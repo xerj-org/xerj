@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **A refused thread no longer aborts the node at the last ten std spawn sites (#1122, #3750).** Creating or restoring a database source at the thread or memory limit used to abort the node (`Builder::spawn(..).expect(..)`). Now the source shows `state: error` with a message, and the node stays up. Hybrid search legs, the `.seg`/`.sidx` and batch fsync helpers, the trash reaper, three child reapers, the autoindex search helpers and the per-folder skill watches now start through `xerj_common::thread_spawn`. When a thread is refused, the work runs on the calling thread, is left to the boot sweep, or is reported, depending on the site. Under the memory gate, hybrid legs run one after another. `engine/clippy.toml` makes the four std spawns a clippy error so they cannot come back.
 
+### Added
+
+- Declarative TOML pack recipe format (`xerj-recipe/v1`) and deterministic Rust
+  executor in `xerj_common::pack_recipe` (Refs #2762, #2769): embeds built-in
+  Writing (`write.outline`), Bio (`bio.evidence`) and Cyber
+  (`cyber.target_surface`) recipes, projects recipes into MCP `tools/list`
+  schemas (`to_mcp_tool_spec`), enforces `LicenceClass` redistribution and
+  `ScopeGuard` gates, validates output JSON against the recipe's declared
+  schema, runs deterministic citation/anti-slop/token/notice checks, and seals
+  reports with an RFC 8785 SHA-256 receipt.
+
 ## [1.0.0-rc.105] - 2026-11-23
 
 <!-- notes-exempt: #3341 #3343 (CLA signatures, .contributors only) -->
