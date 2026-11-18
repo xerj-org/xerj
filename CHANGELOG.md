@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **A refused thread no longer aborts the node at the last ten std spawn sites (#1122, #3750).** Creating or restoring a database source at the thread or memory limit used to abort the node (`Builder::spawn(..).expect(..)`). Now the source shows `state: error` with a message, and the node stays up. Hybrid search legs, the `.seg`/`.sidx` and batch fsync helpers, the trash reaper, three child reapers, the autoindex search helpers and the per-folder skill watches now start through `xerj_common::thread_spawn`. When a thread is refused, the work runs on the calling thread, is left to the boot sweep, or is reported, depending on the site. Under the memory gate, hybrid legs run one after another. `engine/clippy.toml` makes the four std spawns a clippy error so they cannot come back.
 
+### Added
+
+- Deterministic `cyber.score` calculator in `xerj_common::cyber_score`
+  (Refs #2775, #2767, #2769): native CVSS v3.1 (Base, Temporal, Environmental)
+  and CVSS v4.0 (CVSS-B, CVSS-BT, CVSS-BE, CVSS-BTE via MacroVector `EQ1..EQ6`
+  lookup and severity-distance interpolation) calculators in Rust, EPSS and
+  CISA KEV context with hub corpus provenance and fetch dates (absent data
+  stated explicitly, never guessed), asset-driven business-impact priority
+  notes, and `ScopeGuard` enforcement when an endpoint target is named.
+
 ## [1.0.0-rc.105] - 2026-11-23
 
 <!-- notes-exempt: #3341 #3343 (CLA signatures, .contributors only) -->
