@@ -52,6 +52,7 @@
 )]
 
 pub mod argv;
+pub mod bio_pack;
 pub mod calibration;
 pub mod code_query;
 pub mod config;
