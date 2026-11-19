@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **A refused thread no longer aborts the node at the last ten std spawn sites (#1122, #3750).** Creating or restoring a database source at the thread or memory limit used to abort the node (`Builder::spawn(..).expect(..)`). Now the source shows `state: error` with a message, and the node stays up. Hybrid search legs, the `.seg`/`.sidx` and batch fsync helpers, the trash reaper, three child reapers, the autoindex search helpers and the per-folder skill watches now start through `xerj_common::thread_spawn`. When a thread is refused, the work runs on the calling thread, is left to the boot sweep, or is reported, depending on the site. Under the memory gate, hybrid legs run one after another. `engine/clippy.toml` makes the four std spawns a clippy error so they cannot come back.
 
+### Added
+
+- **Writing pack `write.outline` and `write.section` primitives (#2763, #2764, #2769).**
+  `xerj_common::writing_pack` clusters verified Corpus Hub citations into
+  deterministic `WriteOutline` chapters (`thesis`, `evidence`, `source_ids`)
+  scaled by `OutlineLength` (`Brief`, `Standard`, `Comprehensive`), refuses
+  insufficient evidence instead of padding, and resolves per-chapter
+  `WriteSectionPacket` bundles (`facts`, `quotes`, `counterpoints`,
+  `style_rules`) with `file:line`/byte-span provenance, deterministic token
+  budgeting, and RFC 8785 (JCS) SHA-256 receipts (`docs/writing-pack.md`).
+
 ## [1.0.0-rc.105] - 2026-11-23
 
 <!-- notes-exempt: #3341 #3343 (CLA signatures, .contributors only) -->
