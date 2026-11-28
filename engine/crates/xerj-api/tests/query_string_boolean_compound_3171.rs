@@ -213,3 +213,46 @@ async fn numeric_lenient_and_other_fields_unchanged() {
         assert_eq!(st, StatusCode::BAD_REQUEST, "{path} {strict}");
     }
 }
+
+/// Review follow-up: a lenient `match` on a boolean field whose value is a
+/// mixed-case spelling (`"TRUE"`, `"True"`, `"FALSE"`) is not a boolean to
+/// the engine, whose check is case-sensitive (`typed_value_error` in
+/// `xerj-engine/src/index.rs` accepts exactly `true`/`false`, as ES's
+/// `Booleans.parseBoolean` does). The rewrite used `eq_ignore_ascii_case`,
+/// so it turned the clause into `term {active: "TRUE"}` and the request
+/// failed with 400 "Can't parse boolean value [TRUE]". A lenient clause
+/// must answer 200 with no hits instead, as ES does (its lenient `match`
+/// turns the refused value into `MatchNoDocsQuery`), on `_search` and on
+/// `_count` (which this PR routes through the same rewrite). Leaving the
+/// clause a `match` is not enough: the engine's tokenizer case-folds
+/// "TRUE" and matched all 137 `active: true` docs.
+#[tokio::test]
+async fn lenient_mixed_case_boolean_match_answers_no_hits() {
+    let (app, _dir) = seeded().await;
+    for value in ["TRUE", "True", "FALSE", "False"] {
+        let query = json!({"match": {"active": {"query": value, "lenient": true}}});
+        for path in ["/p/_search", "/p/_count"] {
+            let (st, got) = hits(&app, path, &query).await;
+            assert_eq!(st, StatusCode::OK, "{path} lenient {value}: {got}");
+            assert_eq!(got, json!(0), "{path} lenient {value}");
+        }
+        // The same clause inside a compound query must not fail the
+        // request either.
+        let compound = json!({"bool": {"must": [
+            {"term": {"tag": "red"}},
+            {"match": {"active": {"query": value, "lenient": true}}}
+        ]}});
+        let (st, got) = hits(&app, "/p/_count", &compound).await;
+        assert_eq!(st, StatusCode::OK, "compound lenient {value}: {got}");
+        assert_eq!(got, json!(0), "compound lenient {value}");
+    }
+    // Without `lenient` the same value is still ES's 400 (#3511).
+    let strict = json!({"match": {"active": {"query": "TRUE"}}});
+    let (st, got) = hits(&app, "/p/_search", &strict).await;
+    assert_eq!(st, StatusCode::BAD_REQUEST, "non-lenient TRUE: {got}");
+    // Lowercase still rewrites to the exact term and counts as before.
+    let query = json!({"match": {"active": {"query": "false", "lenient": true}}});
+    let (st, got) = hits(&app, "/p/_count", &query).await;
+    assert_eq!(st, StatusCode::OK, "{got}");
+    assert_eq!(got, json!(163));
+}

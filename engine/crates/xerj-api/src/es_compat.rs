@@ -17389,20 +17389,33 @@ fn rewrite_exact_value_matches(
                                     && value
                                         .as_str()
                                         .is_some_and(|s| s.trim().parse::<f64>().is_err());
+                                // Exact spelling only. ES's boolean field
+                                // (`BooleanFieldMapper.indexedValueForSearch`)
+                                // and the engine (`typed_value_error`) both
+                                // accept exactly `true`/`false`: "TRUE" is not
+                                // a boolean. A `term` built from it 400s.
                                 let boolean_invalid = boolean.contains(field)
                                     && !matches!(&value, Value::Bool(_))
-                                    && !value.as_str().is_some_and(|s| {
-                                        s.eq_ignore_ascii_case("true")
-                                            || s.eq_ignore_ascii_case("false")
-                                    });
+                                    && !value.as_str().is_some_and(|s| s == "true" || s == "false");
                                 let s_owned = match &value {
                                     Value::String(s) => Some(s.clone()),
                                     Value::Number(n) => Some(n.to_string()),
                                     _ => None,
                                 };
                                 let split_field = split.contains(field);
-                                if lenient_non_numeric || boolean_invalid {
-                                    // Leave the clause as written.
+                                if boolean_invalid && lenient {
+                                    // ES answers a lenient clause whose value
+                                    // the boolean field refuses with no hits.
+                                    // Left a `match`, the engine's tokenizer
+                                    // case-folds "TRUE" and matched every
+                                    // `true` doc, so say "no hits" directly.
+                                    new_node =
+                                        Some(("match_none".to_string(), serde_json::json!({})));
+                                } else if lenient_non_numeric || boolean_invalid {
+                                    // Leave the clause as written. A
+                                    // non-lenient invalid boolean value stays
+                                    // a `match`, which the engine refuses with
+                                    // ES's 400 (#3511).
                                 } else if split_field {
                                     if let Some(s) = s_owned.as_deref() {
                                         let toks: Vec<&str> = s.split_whitespace().collect();
