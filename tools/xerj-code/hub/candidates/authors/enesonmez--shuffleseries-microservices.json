@@ -1,0 +1,23 @@
+{
+ "corpus": "enesonmez--shuffleseries-microservices",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on C# queries this for how enesonmez/shuffleseries_microservices implements it: enesonmez/shuffleseries_microservices (C#) (selected work: ShuffleSeries.Catalog, ShuffleSeries.Shared.Core, ShuffleSeries.Identity)",
+ "repos": [
+  {
+   "repo": "shuffleseries_microservices",
+   "url": "https://github.com/enesonmez/shuffleseries_microservices",
+   "sha": "4bc93a56645911574a3e7995b051edcedfa137f3",
+   "licence": "Apache-2.0 (LICENSE file at pin 4bc93a566459, GitHub licence API 2026-11-28)",
+   "review": {
+    "spdx": "Apache-2.0",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-11-18T14:36Z",
+    "consent_receipt": "92122eed20db",
+    "note": "Inclusion consented by the commit author by email at 2026-11-18T14:36Z (receipt 92122eed20db); selected commit 4bc93a566459: \"feat(catalog): implement full DDD domain model, multi-language suppor\u2026\". LICENSE file at pin 4bc93a566459 detected as Apache-2.0 by the GitHub licence API on 2026-11-28; used under that licence with attribution."
+   }
+  }
+ ]
+}

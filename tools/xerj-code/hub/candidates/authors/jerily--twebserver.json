@@ -1,0 +1,23 @@
+{
+ "corpus": "jerily--twebserver",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "WEB",
+ "domain": "an agent working on C queries this for how jerily/twebserver implements it: TCL Web Server (HTTP & HTTPS) Extension (selected work: src, tests)",
+ "repos": [
+  {
+   "repo": "twebserver",
+   "url": "https://github.com/jerily/twebserver",
+   "sha": "a5dc288ac2335e78f4085d82004688b0351f594d",
+   "licence": "MIT (LICENSE file at pin a5dc288ac233, GitHub licence API 2026-11-28)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-11-02T08:57Z",
+    "consent_receipt": "a7c589c09a8b",
+    "note": "Inclusion consented by the commit author by email at 2026-11-02T08:57Z (receipt a7c589c09a8b); selected commit a5dc288ac233: \"Implemented the fixes while retaining the existing epoll/kqueue desig\u2026\". LICENSE file at pin a5dc288ac233 detected as MIT by the GitHub licence API on 2026-11-28; used under that licence with attribution."
+   }
+  }
+ ]
+}

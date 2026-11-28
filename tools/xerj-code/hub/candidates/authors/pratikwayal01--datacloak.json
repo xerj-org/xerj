@@ -1,0 +1,23 @@
+{
+ "corpus": "pratikwayal01--datacloak",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "AI",
+ "domain": "an agent working on TypeScript queries this for how pratikwayal01/datacloak implements it: DataCloak is a local-first sensitive-data protection layer for AI prompts (selected work: packages/browser-extension)",
+ "repos": [
+  {
+   "repo": "datacloak",
+   "url": "https://github.com/pratikwayal01/datacloak",
+   "sha": "16cda0d89a75721f6d8dfeda8ce9590864a4bb47",
+   "licence": "MIT (LICENSE file at pin 16cda0d89a75, GitHub licence API 2026-11-28)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-11-18T08:09Z",
+    "consent_receipt": "fc949b711f6c",
+    "note": "Inclusion consented by the commit author by email at 2026-11-18T08:09Z (receipt fc949b711f6c); selected commit 16cda0d89a75: \"feat: per-profile UI prefs (blur/review/etc. independent per profile)\". LICENSE file at pin 16cda0d89a75 detected as MIT by the GitHub licence API on 2026-11-28; used under that licence with attribution."
+   }
+  }
+ ]
+}

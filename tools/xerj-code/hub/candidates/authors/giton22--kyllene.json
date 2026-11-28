@@ -2,8 +2,8 @@
  "corpus": "giton22--kyllene",
  "cloned_at": null,
  "status": "draft",
- "shelf": "AI",
- "domain": "an agent working on ai-agent, android, android-app queries this for how Giton22/kyllene implements it: Unofficial Android client for Hermes Agent (selected work: shared)",
+ "shelf": "WEB",
+ "domain": "an agent working on ai-agent, android, android-app queries this for how Giton22/kyllene implements it: Open-source Hermes Agent Android app (with Wear OS, Pebble, and Linux desktop). Chat, approve commands, and manage your self-hosted Hermes g (selected work: shared)",
  "repos": [
   {
    "repo": "herald",

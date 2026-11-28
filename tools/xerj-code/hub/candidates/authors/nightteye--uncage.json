@@ -1,0 +1,23 @@
+{
+ "corpus": "nightteye--uncage",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "WEB",
+ "domain": "an agent working on TypeScript queries this for how Nightteye/uncage implements it: Clone any Framer, Webflow, or modern website into clean, production-ready React or Static HTML code. 100% free, open-source, and runs locall (selected work: src, src/ui, src/formats)",
+ "repos": [
+  {
+   "repo": "uncage",
+   "url": "https://github.com/Nightteye/uncage",
+   "sha": "fa2da7f6a87e6d9bc0017bc3b2507710ef2c810c",
+   "licence": "MIT (LICENSE file at pin fa2da7f6a87e, GitHub licence API 2026-11-28)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-11-09T08:58Z",
+    "consent_receipt": "bf5af810f0ce",
+    "note": "Inclusion consented by the commit author by email at 2026-11-09T08:58Z (receipt bf5af810f0ce); selected commit fa2da7f6a87e: \"feat: add crawl intelligence and plugin hooks\". LICENSE file at pin fa2da7f6a87e detected as MIT by the GitHub licence API on 2026-11-28; used under that licence with attribution."
+   }
+  }
+ ]
+}
