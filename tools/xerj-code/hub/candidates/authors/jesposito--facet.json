@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on go, personal-website, pocketbase queries this for how jesposito/Facet implements it: Self-hostable personal profile and portfolio platform on PocketBase and Svelte. The open-source core behind Facet Cloud (selected work: scripts, docker, frontend)",
+ "domain": "an agent working on go, personal-website, pocketbase queries this for how jesposito/Facet implements it: Open-source, self-hosted personal website and portfolio builder for Docker and Unraid. Publish your projects, r\u00e9sum\u00e9, and talks with views f (selected work: scripts, docker, frontend)",
  "repos": [
   {
    "repo": "Facet",
