@@ -8219,6 +8219,29 @@ fn finalize_terms_result(result: &mut Value, params: &Value, is_multi: bool) {
     result["doc_count_error_upper_bound"] = json!(if count_desc { merged_error } else { 0 });
 }
 
+/// Run `finalize_terms_aggs` only when the aggregations really were merged
+/// from more than one per-index result.
+///
+/// With a single contributing index nothing went through
+/// `merge_bucket_agg`: the engine already applied the terms `order`,
+/// `size` and `min_doc_count` and then the parent-scoped pipelines
+/// declared under the terms agg (`bucket_sort`, `bucket_selector`).
+/// Re-sorting that list by the terms `order` undoes a `bucket_sort`
+/// reorder — the regression #3434 introduced on single-index searches
+/// (`aggregations/bucket_sort.yml`: "sort terms on _key", "sort terms on
+/// _count with secondary sort", "sort is stable").
+fn finalize_cross_index_terms_aggs(
+    results: &mut Value,
+    request: &Value,
+    leaf_names: &[String],
+    agg_sources: usize,
+) {
+    if agg_sources < 2 {
+        return;
+    }
+    finalize_terms_aggs(results, request, leaf_names);
+}
+
 /// Parse a terms `order` the way the engine does (`order_entries` in
 /// `xerj-engine/src/aggs.rs`): an object or an array of objects mapping
 /// `_count`, `_key`, a sub-agg path, or (for `multi_terms`) a term field
@@ -8860,6 +8883,28 @@ mod non_leaf_terms_coordinator_tests {
             json!([{"key":"a","doc_count":4,"g":{"buckets":[{"key":"x","doc_count":3}],"sum_other_doc_count":1,"doc_count_error_upper_bound":0}}])
         );
         assert_eq!(r["t"]["sum_other_doc_count"], 7);
+    }
+
+    #[test]
+    fn single_index_result_keeps_bucket_sort_order() {
+        // `aggregations/bucket_sort.yml` "sort terms on _key": terms
+        // ordered by `v desc` with size 2, then a `bucket_sort` on
+        // `_key asc`. The engine returns the bucket_sort order; with one
+        // contributing index the coordinator must leave it alone.
+        let req = json!({"t":{"terms":{"field":"a","order":[{"v":"desc"}],"size":2},
+            "aggs":{"v":{"max":{"field":"v"}},"sort":{"bucket_sort":{"sort":[{"_key":"asc"}]}}}}});
+        let engine = json!({"t":{"buckets":[
+            {"key":1,"doc_count":1,"v":{"value":1.0}},
+            {"key":9,"doc_count":1,"v":{"value":2.0}}
+        ],"sum_other_doc_count":1,"doc_count_error_upper_bound":0}});
+        let mut r = engine.clone();
+        finalize_cross_index_terms_aggs(&mut r, &req, &[], 1);
+        assert_eq!(r, engine);
+        // Same input treated as a two-index merge is re-finalized by the
+        // terms order (the cross-index path #3434 targets).
+        let mut r = engine.clone();
+        finalize_cross_index_terms_aggs(&mut r, &req, &[], 2);
+        assert_eq!(bucket_keys(&r), vec!["9", "1"]);
     }
 
     #[test]
@@ -19832,6 +19877,9 @@ async fn search_impl(
     let mut total_count: u64 = 0;
     let mut total_relation = "eq".to_string();
     let mut merged_aggs: Option<Value> = None;
+    // How many per-index results contributed an `aggregations` object.
+    // The non-leaf terms finalize only applies to a real cross-index merge.
+    let mut agg_sources: usize = 0;
     // Population max score across ALL matched docs (pre-collapse) merged from
     // each per-index result, so collapse+track_scores reports ES `max_score`.
     let mut merged_population_max: Option<f64> = None;
@@ -20071,6 +20119,7 @@ async fn search_impl(
                         Some(merged_population_max.map_or(ms as f64, |m: f64| m.max(ms as f64)));
                 }
                 if let Some(new_aggs) = result.aggs {
+                    agg_sources += 1;
                     // Cross-index merge shared with `_msearch` (#3358);
                     // the leaf-terms context comes from #3361.
                     merge_cross_index_aggs(
@@ -20126,7 +20175,7 @@ async fn search_impl(
                 &leaf_terms_names,
                 xerj_engine::aggs::max_buckets(),
             );
-            finalize_terms_aggs(m, aggs_req, &leaf_terms_names);
+            finalize_cross_index_terms_aggs(m, aggs_req, &leaf_terms_names, agg_sources);
         }
     }
 
