@@ -6,6 +6,10 @@
 //! the userinfo as Basic auth beside the bearer key. This drives the real
 //! binary with the variable set and checks it refuses, and that a clean value
 //! still boots.
+#![allow(
+    clippy::disallowed_methods,
+    reason = "integration test; the #1122 rule (engine/clippy.toml) guards the shipped node"
+)]
 
 use std::io::Read;
 use std::net::{TcpListener, TcpStream};

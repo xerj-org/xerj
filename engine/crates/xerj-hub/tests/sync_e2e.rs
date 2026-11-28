@@ -21,6 +21,10 @@
 //!    pin that works stays in place and keeps answering, `last_sync` is untouched;
 //! 6. a catalogue whose signature does not verify is refused (exit 1) and changes
 //!    nothing.
+#![allow(
+    clippy::disallowed_methods,
+    reason = "integration test; the #1122 rule (engine/clippy.toml) guards the shipped node"
+)]
 
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};

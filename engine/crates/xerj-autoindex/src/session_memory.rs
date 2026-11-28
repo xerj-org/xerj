@@ -417,7 +417,9 @@ fn spawn(project: &Path) -> Result<()> {
         }
     }
     let mut child = command.spawn()?;
-    std::thread::spawn(move || {
+    // Reap the detached drain when it exits. If no thread can be started
+    // (#1122) the drain still runs; only its exit status goes uncollected.
+    let _ = xerj_common::thread_spawn::try_spawn("xerj-drain-reaper", move || {
         let _ = child.wait();
     });
     Ok(())

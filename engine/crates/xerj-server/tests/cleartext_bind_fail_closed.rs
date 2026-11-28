@@ -14,6 +14,10 @@
 //!
 //! Nothing here binds `0.0.0.0` on purpose — the fixed binary refuses before
 //! any listener exists, and the ports handed to it are free either way.
+#![allow(
+    clippy::disallowed_methods,
+    reason = "integration test; the #1122 rule (engine/clippy.toml) guards the shipped node"
+)]
 
 use std::io::Read;
 use std::net::{Ipv4Addr, Ipv6Addr, SocketAddr, TcpListener};

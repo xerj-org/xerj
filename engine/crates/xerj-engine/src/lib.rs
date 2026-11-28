@@ -7,7 +7,13 @@
 //! - [`Index`]     — per-index coordinator: WAL + storage + FTS
 //! - [`FtsMemtable`] — in-memory inverted index for unflushed documents
 //! - [`bulk`]      — NDJSON bulk operation processing
-
+#![cfg_attr(
+    test,
+    allow(
+        clippy::disallowed_methods,
+        reason = "unit tests may start std threads; the #1122 rule (engine/clippy.toml) guards the shipped node"
+    )
+)]
 // The engine wires aggregation, segment, and memtable pipelines whose closures
 // and columnar accumulators carry deeply-nested generic types (e.g.
 // `Vec<(String, HashMap<String, String>, Arc<Value>)>`). Naming each with a
