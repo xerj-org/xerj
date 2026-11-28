@@ -18648,6 +18648,15 @@ async fn search_impl(
     if let Some(aggs) = body.aggregations.as_mut() {
         rewrite_exact_value_matches(&state, &index_names, aggs);
     }
+    // Alias filters get the same rewrite as the user query (#3065 + #3171):
+    // they used to ride inside `body.query`, so a `match` on a keyword,
+    // numeric or boolean field inside a member filter is rewritten to the
+    // same exact `term` the combined query used to produce.
+    for filters in member_alias_filters.values_mut() {
+        for filter in filters {
+            rewrite_exact_value_matches(&state, &index_names, filter);
+        }
+    }
 
     // Annotate `matrix_stats` aggs with `__xy_f32_fields__`: list of
     // its `fields[]` entries whose mapping declares `type: float`. The
