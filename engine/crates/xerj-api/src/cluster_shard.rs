@@ -1826,6 +1826,7 @@ async fn copy_to_replicas(
                 acked.push(replica.clone());
             }
         }
+        count_nacks(state, targets.len() - acked.len());
         let detail = match mark_stale(state, index, shard, &targets, acked).await {
             Ok(()) => "fewer replicas are in sync than the quorum requires".to_string(),
             Err(err) => format!(
@@ -1850,6 +1851,7 @@ async fn copy_to_replicas(
     if acked.len() == targets.len() {
         return Ok(());
     }
+    count_nacks(state, targets.len() - acked.len());
     let got = acked.len();
     let marked = mark_stale(state, index, shard, &targets, acked).await;
     if got < needed {
@@ -1870,6 +1872,14 @@ async fn copy_to_replicas(
         };
     }
     marked.map_err(|err| quorum_nack(index, needed, got, &err))
+}
+
+/// `xerj_replication_nacks_total`: in-sync replicas that did not confirm a
+/// write this primary applied.
+fn count_nacks(state: &AppState, nacks: usize) {
+    if nacks > 0 {
+        state.metrics.replication_nacks.inc_by(nacks as u64);
+    }
 }
 
 async fn confirm_replica(state: &AppState, replica: &str, op: &ShardOp) -> Result<(), String> {
@@ -2123,6 +2133,7 @@ async fn backfill_replica(
                     "the in-sync set committed without the replica that was filled",
                 );
             }
+            state.metrics.replica_backfill_docs.inc_by(copied as u64);
             tracing::info!(
                 index = %index,
                 shard,
