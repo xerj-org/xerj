@@ -698,7 +698,10 @@ loses its disk loses whatever had not flushed, exactly as in local mode.
 remembers the entity tag of the catalogue it booted from or last published
 and sends `If-Match: <that tag>` (or `If-None-Match: *` when there was no
 catalogue yet). S3, R2 and MinIO refuse the write with `412` when the
-catalogue has moved on. What happens then:
+catalogue has moved on. A `409 ConditionalRequestConflict` (AWS: another
+conditional write to the key is still in flight, which can be this client's
+own earlier attempt) is not treated as a refusal; it is retried like a `503`.
+What happens after a `412`:
 
 - The catalogue keeps the other writer's generation. Nothing this node
   wrote reaches it.
@@ -708,9 +711,12 @@ catalogue has moved on. What happens then:
   bundle is uploaded or deleted any more. Reads keep working. A fenced node
   never deletes a bucket object, because the other writer's catalogue may
   still name it.
-- It writes `object_store_fenced.json` into the index's data directory. While
-  that file exists the index refuses to open, so a restart cannot adopt this
-  node's divergent view over the other writer's catalogue.
+- It writes `object_store_fenced.json` into the index's data directory
+  (tmp file, fsync, rename, directory fsync). While that file exists the
+  index refuses to open, so a restart cannot adopt this node's divergent
+  view over the other writer's catalogue. If that write itself fails, the
+  running node stays fenced and logs an error, but the next open is not
+  blocked by the marker.
 - **Recovery:** stop the node, move the index's data directory
   (`<data_dir>/<index>`) aside, recreate it with only an empty `wal/`
   directory inside (index existence is still local: boot opens the
@@ -719,9 +725,27 @@ catalogue has moved on. What happens then:
   Writes it accepted after it diverged stay in the moved directory (its WAL
   and local segments) and are not merged back.
 
-One false alarm is ruled out: if a retried `PUT` is refused because the first
-attempt landed and only its response was lost, the store re-reads the
-catalogue, finds its own bytes, and carries on.
+Lost responses are told apart from a second writer, within these limits:
+
+- A retried `PUT` refused because its first attempt landed: the store
+  re-reads the catalogue, finds exactly the bytes it is sending, and carries
+  on.
+- A publish that landed but was reported as an error (every retry timed out
+  or got a `5xx`): the store remembers a digest of those catalogue bytes, in
+  memory and in `object_store_base.json`. The next refused `PUT` that finds
+  them in the bucket adopts that version and retries once, and boot accepts
+  them as this directory's own publish. At most the last 64 such attempts
+  are remembered.
+- A `PUT` that landed while the local `object_store_base.json` write failed
+  (disk full, I/O error): the in-memory version still moves on, so the
+  running node keeps publishing. If the node then also crashes before its
+  next successful publish, with a local snapshot ahead of the bucket, the
+  base file is stale and the open is refused (fail-closed, same recovery).
+- If re-reading the catalogue after a `412` fails, the publish is deferred,
+  not fenced; the next publish checks again.
+
+These cases are tested against the in-process simulation with injected
+errors, not against a real endpoint.
 
 **A stale writer is refused at boot too.** Each data directory records the
 tag and generation of the catalogue it last read or published
@@ -983,9 +1007,14 @@ orphan-collection tests in `object_gc.rs`, and the engine journey
 implements the conditional `PUT` (one process-wide lock, a content-hash
 entity tag), so two stores on one simulated bucket behave like two nodes on
 one bucket: `a_second_writer_on_one_prefix_is_refused_and_fenced`,
-`a_stale_writer_whose_local_view_is_ahead_refuses_to_open` and
-`a_lost_response_on_the_catalogue_put_is_not_a_conflict` pin the fencing
-rules. The
+`a_stale_writer_whose_local_view_is_ahead_refuses_to_open`,
+`a_lost_response_on_the_catalogue_put_is_not_a_conflict`,
+`a_publish_that_landed_but_errored_does_not_fence_the_only_writer`,
+`a_restart_after_a_landed_but_errored_publish_opens`,
+`a_failed_base_persist_after_a_landed_publish_does_not_fence` and the two
+controls `a_second_writer_after_an_ambiguous_publish_is_still_fenced` and
+`a_stale_writer_with_an_unconfirmed_publish_still_refuses_to_open` pin the
+fencing rules. The
 integration tests below need an endpoint and **skip with
 a printed reason** when one is absent — verified by running them with the
 environment unset, which prints eight explicit skips rather than eight silent

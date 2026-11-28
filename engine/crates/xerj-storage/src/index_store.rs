@@ -100,7 +100,25 @@ enum CatalogVersion {
 struct ObjectStoreBase {
     etag: String,
     generation: u64,
+    /// Digests ([`catalog_digest`]) of catalogues this directory tried to
+    /// publish after `etag` whose outcome is unknown: the PUT returned an
+    /// error, so it may or may not have landed. Boot accepts a bucket
+    /// catalogue that matches one of them as this directory's own write.
+    /// Absent in files from earlier builds, which means "none".
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pending: Vec<String>,
 }
+
+/// Content digest of serialized catalogue bytes, as stored in
+/// [`ObjectStoreBase::pending`]. Catalogues name segments by random UUID,
+/// so two writers do not produce byte-identical catalogues.
+fn catalog_digest(bytes: &[u8]) -> String {
+    format!("{:032x}", xxhash_rust::xxh3::xxh3_128(bytes))
+}
+
+/// At most this many unconfirmed catalogue attempts are remembered; older
+/// ones are dropped (a later match against them would fence, fail-closed).
+const MAX_UNCONFIRMED_CATALOGS: usize = 64;
 
 /// Contents of `xerj_meta.json`.
 ///
@@ -755,6 +773,11 @@ pub struct IndexStore {
     writer_fenced: AtomicBool,
     /// Why `writer_fenced` was set, for the error every refused write returns.
     writer_fenced_reason: Mutex<Option<String>>,
+    /// Object-store mode: digests of catalogue PUTs since the last
+    /// confirmed version whose outcome is unknown (the call errored, so the
+    /// write may have landed). A refused PUT that finds one of these in the
+    /// bucket is this store's own earlier write, not another writer.
+    unconfirmed_catalogs: Mutex<Vec<String>>,
     #[cfg(test)]
     fail_next_snapshot_save: std::sync::atomic::AtomicBool,
     #[cfg(test)]
@@ -1047,6 +1070,7 @@ impl IndexStore {
             catalog_version: Mutex::new(catalog_version),
             writer_fenced: AtomicBool::new(false),
             writer_fenced_reason: Mutex::new(None),
+            unconfirmed_catalogs: Mutex::new(Vec::new()),
             #[cfg(test)]
             fail_next_snapshot_save: std::sync::atomic::AtomicBool::new(false),
             #[cfg(test)]
@@ -4196,9 +4220,9 @@ impl IndexStore {
         }
         let conditional = backend.supports_conditional_write();
         let local = Self::load_snapshot(data_dir)?;
-        let (bucket, bucket_etag) = match Self::fetch_catalog(backend)? {
-            Some((snap, etag)) => (Some(snap), etag),
-            None => (None, None),
+        let (bucket, bucket_etag, bucket_digest) = match Self::fetch_catalog(backend)? {
+            Some((snap, etag, digest)) => (Some(snap), etag, Some(digest)),
+            None => (None, None, None),
         };
         let listed = block_on_backend({
             let backend = std::sync::Arc::clone(backend);
@@ -4237,7 +4261,20 @@ impl IndexStore {
         if selected_from_local && conditional {
             if let (Some(bucket_snap), Some(bucket_tag)) = (&bucket, &bucket_etag) {
                 if let Some(base) = Self::load_object_store_base(data_dir) {
-                    if &base.etag != bucket_tag {
+                    // The bucket holding one of this directory's own
+                    // unconfirmed publishes (the PUT errored but landed) is
+                    // still this node's view, not another writer's.
+                    let own_unconfirmed = bucket_digest
+                        .as_ref()
+                        .is_some_and(|digest| base.pending.contains(digest));
+                    if own_unconfirmed && &base.etag != bucket_tag {
+                        tracing::info!(
+                            bucket_generation = bucket_snap.generation,
+                            "bucket catalogue is this directory's own earlier publish whose \
+                             response was lost; adopting the newer local snapshot"
+                        );
+                    }
+                    if &base.etag != bucket_tag && !own_unconfirmed {
                         return Err(StorageError::CatalogConflict(format!(
                             "the local snapshot (generation {}) is ahead of the bucket \
                              catalogue (generation {}), but the bucket catalogue is not the \
@@ -4426,19 +4463,38 @@ impl IndexStore {
     /// Durable local record of the catalogue version this directory last
     /// read or published (tmp file, fsync, rename, fsync dir).
     fn persist_object_store_base(data_dir: &Path, etag: &str, generation: u64) -> Result<()> {
-        let bytes = serde_json::to_vec(&ObjectStoreBase {
-            etag: etag.to_owned(),
-            generation,
-        })?;
-        let path = data_dir.join(OBJECT_STORE_BASE_FILE);
+        Self::write_object_store_base(
+            data_dir,
+            &ObjectStoreBase {
+                etag: etag.to_owned(),
+                generation,
+                pending: Vec::new(),
+            },
+        )
+    }
+
+    fn write_object_store_base(data_dir: &Path, base: &ObjectStoreBase) -> Result<()> {
+        Self::write_file_durably(data_dir, OBJECT_STORE_BASE_FILE, &serde_json::to_vec(base)?)
+    }
+
+    /// Write `data_dir/name` so that after a crash it is either the old
+    /// file or the complete new one: tmp file, fsync, rename, fsync dir.
+    /// The tmp file is removed when any step fails.
+    fn write_file_durably(data_dir: &Path, name: &str, bytes: &[u8]) -> Result<()> {
+        let path = data_dir.join(name);
         let tmp = path.with_extension(format!("tmp.{}", Uuid::new_v4().simple()));
-        {
+        let written = (|| -> Result<()> {
             use std::io::Write as _;
             let mut f = std::fs::File::create(&tmp)?;
-            f.write_all(&bytes)?;
+            f.write_all(bytes)?;
             f.sync_all()?;
+            std::fs::rename(&tmp, &path)?;
+            Ok(())
+        })();
+        if let Err(error) = written {
+            let _ = std::fs::remove_file(&tmp);
+            return Err(error);
         }
-        std::fs::rename(&tmp, &path)?;
         xerj_common::fsio::fsync_dir(data_dir)?;
         Ok(())
     }
@@ -4449,7 +4505,7 @@ impl IndexStore {
     /// conditional writes.
     fn fetch_catalog(
         backend: &std::sync::Arc<dyn StorageBackend>,
-    ) -> Result<Option<(IndexSnapshot, Option<String>)>> {
+    ) -> Result<Option<(IndexSnapshot, Option<String>, String)>> {
         let conditional = backend.supports_conditional_write();
         let (bytes, etag) = match block_on_backend({
             let backend = std::sync::Arc::clone(backend);
@@ -4476,7 +4532,7 @@ impl IndexStore {
             }
         };
         match serde_json::from_slice::<IndexSnapshot>(&bytes) {
-            Ok(snap) => Ok(Some((snap, etag))),
+            Ok(snap) => Ok(Some((snap, etag, catalog_digest(&bytes)))),
             Err(e) => Err(StorageError::IncompatibleDataDir(format!(
                 "bucket catalog {} is present but could not be parsed ({e}). Refusing \
                  to open: treating it as empty would make every bucket-resident \
@@ -4599,11 +4655,20 @@ impl IndexStore {
     /// The catalogue PUT itself, as a compare-and-swap against the version
     /// this store last read or wrote. Caller holds `object_publish_lock`.
     ///
-    /// On a refused precondition the catalogue is re-read once: when it
-    /// already holds exactly these bytes, an earlier attempt of this same
-    /// PUT landed and only its response was lost (a retried attempt sees
-    /// its own write as "changed"), so that is a success. Anything else is
-    /// another writer, and the store fences itself.
+    /// Two lost-response cases are told apart from another writer:
+    ///
+    /// - The PUT is refused (412) and the catalogue already holds exactly
+    ///   these bytes: an earlier attempt of this same call landed (a retried
+    ///   attempt sees its own write as "changed"). Success.
+    /// - An earlier publish returned an error but landed (every retry timed
+    ///   out after the first attempt committed). Its digest was remembered
+    ///   in `unconfirmed_catalogs` (and in the base file, for boot); a
+    ///   refused PUT that finds it in the bucket adopts that version and
+    ///   retries once against it.
+    ///
+    /// Anything else in the bucket is another writer, and the store fences
+    /// itself. An error that leaves the outcome unknown is returned without
+    /// fencing; the next publish re-checks.
     fn put_catalog_locked(
         &self,
         backend: &std::sync::Arc<dyn StorageBackend>,
@@ -4611,70 +4676,147 @@ impl IndexStore {
         generation: u64,
     ) -> Result<()> {
         self.ensure_writer_not_fenced()?;
-        let version = self.catalog_version.lock().unwrap().clone();
-        let condition = match version {
-            CatalogVersion::Unconditional => {
-                let backend = std::sync::Arc::clone(backend);
-                return block_on_backend(async move {
-                    backend.write(crate::bundle::CATALOG_KEY, &bytes).await
-                });
-            }
-            CatalogVersion::Absent => crate::backend::WriteCondition::IfAbsent,
-            CatalogVersion::ETag(tag) => crate::backend::WriteCondition::IfMatch(tag),
-        };
-        let outcome = block_on_backend({
-            let backend = std::sync::Arc::clone(backend);
-            let bytes = bytes.clone();
-            let condition = condition.clone();
-            async move {
-                backend
-                    .write_conditional(crate::bundle::CATALOG_KEY, &bytes, condition)
-                    .await
-            }
-        })?;
-        match outcome {
-            crate::backend::ConditionalWrite::Written(tag) => {
-                let tag = match tag {
-                    Some(tag) => Some(tag),
-                    None => Self::catalog_etag(backend)?,
-                };
-                self.adopt_catalog_version(tag, generation)
-            }
-            crate::backend::ConditionalWrite::PreconditionFailed => {
-                let current = block_on_backend({
+        let result = self.put_catalog_cas(backend, &bytes, generation);
+        if result.is_err() && !self.is_writer_fenced() {
+            self.remember_unconfirmed_catalog(catalog_digest(&bytes));
+        }
+        result
+    }
+
+    fn put_catalog_cas(
+        &self,
+        backend: &std::sync::Arc<dyn StorageBackend>,
+        bytes: &[u8],
+        generation: u64,
+    ) -> Result<()> {
+        let mut adopted_own_earlier = false;
+        loop {
+            let version = self.catalog_version.lock().unwrap().clone();
+            let condition = match version {
+                CatalogVersion::Unconditional => {
                     let backend = std::sync::Arc::clone(backend);
-                    async move { backend.read_with_etag(crate::bundle::CATALOG_KEY).await }
-                });
-                let bucket_generation = match &current {
-                    Ok((current_bytes, tag)) if current_bytes[..] == bytes[..] => {
-                        return self.adopt_catalog_version(tag.clone(), generation);
-                    }
-                    Ok((current_bytes, _)) => {
-                        serde_json::from_slice::<IndexSnapshot>(current_bytes)
-                            .map(|snap| snap.generation.to_string())
-                            .unwrap_or_else(|_| "unreadable".into())
-                    }
-                    Err(StorageError::Io(e)) if e.kind() == std::io::ErrorKind::NotFound => {
-                        "deleted".into()
-                    }
-                    Err(e) => format!("unknown ({e})"),
-                };
-                Err(self.fence_writer(format!(
-                    "the bucket catalogue changed under this writer: expected {condition:?}, \
-                     this store's generation {generation}, bucket catalogue generation \
-                     {bucket_generation}"
-                )))
+                    let bytes = bytes.to_vec();
+                    return block_on_backend(async move {
+                        backend.write(crate::bundle::CATALOG_KEY, &bytes).await
+                    });
+                }
+                CatalogVersion::Absent => crate::backend::WriteCondition::IfAbsent,
+                CatalogVersion::ETag(tag) => crate::backend::WriteCondition::IfMatch(tag),
+            };
+            let outcome = block_on_backend({
+                let backend = std::sync::Arc::clone(backend);
+                let bytes = bytes.to_vec();
+                let condition = condition.clone();
+                async move {
+                    backend
+                        .write_conditional(crate::bundle::CATALOG_KEY, &bytes, condition)
+                        .await
+                }
+            })?;
+            match outcome {
+                crate::backend::ConditionalWrite::Written(tag) => {
+                    let tag = match tag {
+                        Some(tag) => Some(tag),
+                        None => Self::catalog_etag(backend)?,
+                    };
+                    return self.adopt_catalog_version(tag, generation);
+                }
+                crate::backend::ConditionalWrite::PreconditionFailed => {
+                    let current = block_on_backend({
+                        let backend = std::sync::Arc::clone(backend);
+                        async move { backend.read_with_etag(crate::bundle::CATALOG_KEY).await }
+                    });
+                    let bucket_generation = match &current {
+                        Ok((current_bytes, tag)) if current_bytes[..] == bytes[..] => {
+                            return self.adopt_catalog_version(tag.clone(), generation);
+                        }
+                        Ok((current_bytes, Some(tag)))
+                            if !adopted_own_earlier
+                                && self
+                                    .unconfirmed_catalogs
+                                    .lock()
+                                    .unwrap()
+                                    .contains(&catalog_digest(current_bytes)) =>
+                        {
+                            let landed_generation =
+                                serde_json::from_slice::<IndexSnapshot>(current_bytes)
+                                    .map(|snap| snap.generation)
+                                    .unwrap_or(generation);
+                            tracing::info!(
+                                landed_generation,
+                                "an earlier catalogue publish reported as failed had landed; \
+                                 adopting its version and retrying"
+                            );
+                            self.adopt_catalog_version(Some(tag.clone()), landed_generation)?;
+                            adopted_own_earlier = true;
+                            continue;
+                        }
+                        Ok((current_bytes, _)) => {
+                            serde_json::from_slice::<IndexSnapshot>(current_bytes)
+                                .map(|snap| snap.generation.to_string())
+                                .unwrap_or_else(|_| "unreadable".into())
+                        }
+                        Err(StorageError::Io(e)) if e.kind() == std::io::ErrorKind::NotFound => {
+                            "deleted".into()
+                        }
+                        // The refusal is real but the re-read failed, so
+                        // whose catalogue it is stays unknown. Do not fence
+                        // on that; the next publish re-checks.
+                        Err(e) => {
+                            return Err(StorageError::Backend(format!(
+                                "the bucket catalogue PUT was refused ({condition:?}) and \
+                                 re-reading the catalogue failed ({e}); publication \
+                                 deferred, the next publish re-checks"
+                            )));
+                        }
+                    };
+                    return Err(self.fence_writer(format!(
+                        "the bucket catalogue changed under this writer: expected \
+                         {condition:?}, this store's generation {generation}, bucket \
+                         catalogue generation {bucket_generation}"
+                    )));
+                }
             }
         }
     }
 
-    /// Record the catalogue version this store just published.
+    /// Remember a catalogue publish whose outcome is unknown, in memory and
+    /// (best effort) in the base file so a restart can recognise it too.
+    fn remember_unconfirmed_catalog(&self, digest: String) {
+        let pending = {
+            let mut unconfirmed = self.unconfirmed_catalogs.lock().unwrap();
+            if !unconfirmed.contains(&digest) {
+                unconfirmed.push(digest);
+                let excess = unconfirmed.len().saturating_sub(MAX_UNCONFIRMED_CATALOGS);
+                unconfirmed.drain(..excess);
+            }
+            unconfirmed.clone()
+        };
+        // Only a directory that has a base record is judged against it at
+        // boot; without one the old "higher generation wins" rule applies
+        // and there is nothing to amend.
+        if let Some(mut base) = Self::load_object_store_base(&self.data_dir) {
+            base.pending = pending;
+            if let Err(error) = Self::write_object_store_base(&self.data_dir, &base) {
+                warn!(
+                    %error,
+                    "could not record an unconfirmed catalogue publish in the base file"
+                );
+            }
+        }
+    }
+
+    /// Record the catalogue version this store just published (or found to
+    /// be its own). The in-memory version moves first, so a failed local
+    /// persist cannot leave the next publish matching a stale tag.
     fn adopt_catalog_version(&self, tag: Option<String>, generation: u64) -> Result<()> {
         let mut version = self.catalog_version.lock().unwrap();
+        self.unconfirmed_catalogs.lock().unwrap().clear();
         match tag {
             Some(tag) => {
+                *version = CatalogVersion::ETag(tag.clone());
+                drop(version);
                 Self::persist_object_store_base(&self.data_dir, &tag, generation)?;
-                *version = CatalogVersion::ETag(tag);
             }
             None => {
                 warn!(
@@ -4709,11 +4851,20 @@ impl IndexStore {
                 .map(|d| d.as_millis() as u64)
                 .unwrap_or(0),
         });
-        if let Err(error) = std::fs::write(
-            self.data_dir.join(OBJECT_STORE_FENCE_FILE),
-            serde_json::to_vec_pretty(&marker).unwrap_or_default(),
+        // Durable (tmp, fsync, rename, fsync dir): a marker lost to a power
+        // cut would let the next boot adopt this node's view again. A
+        // failure still fences this process; it is logged as an error
+        // because the next open is then unguarded.
+        if let Err(error) = Self::write_file_durably(
+            &self.data_dir,
+            OBJECT_STORE_FENCE_FILE,
+            &serde_json::to_vec_pretty(&marker).unwrap_or_default(),
         ) {
-            warn!(%error, "could not write the object-store fence marker");
+            tracing::error!(
+                %error,
+                "could not write the object-store fence marker; the next open of this \
+                 index is not blocked by it"
+            );
         }
         *self.writer_fenced_reason.lock().unwrap() = Some(message.clone());
         self.writer_fenced.store(true, Ordering::Release);
@@ -8064,6 +8215,296 @@ mod tests {
         store.flush().unwrap().unwrap();
         assert!(!store.is_writer_fenced());
         assert_eq!(bucket_catalog(&backend).await.segments.len(), 3);
+    }
+
+    /// Fault modes for [`AmbiguousCatalog`].
+    const CATALOG_PASS: u8 = 0;
+    /// The next conditional catalogue PUT lands, then the caller gets an
+    /// error (every retry timed out after the first attempt committed).
+    const CATALOG_LAND_THEN_ERR: u8 = 1;
+    /// Every conditional catalogue PUT errors without landing.
+    const CATALOG_ERR_NO_LAND: u8 = 2;
+
+    /// A simulated bucket whose conditional catalogue PUT can be made to
+    /// land and still report an error — the lost-response case where the
+    /// retries end in timeouts or 5xx rather than a 412.
+    struct AmbiguousCatalog {
+        inner: crate::backend::SimulatedObjectStore,
+        mode: std::sync::atomic::AtomicU8,
+    }
+
+    #[async_trait::async_trait]
+    impl StorageBackend for AmbiguousCatalog {
+        async fn read_range(&self, p: &str, o: u64, l: u64) -> Result<bytes::Bytes> {
+            self.inner.read_range(p, o, l).await
+        }
+        async fn write(&self, p: &str, d: &[u8]) -> Result<()> {
+            self.inner.write(p, d).await
+        }
+        async fn delete(&self, p: &str) -> Result<()> {
+            self.inner.delete(p).await
+        }
+        async fn exists(&self, p: &str) -> Result<bool> {
+            self.inner.exists(p).await
+        }
+        async fn list(&self, p: &str) -> Result<Vec<String>> {
+            self.inner.list(p).await
+        }
+        async fn metadata(&self, p: &str) -> Result<crate::backend::FileMetadata> {
+            self.inner.metadata(p).await
+        }
+        fn supports_conditional_write(&self) -> bool {
+            true
+        }
+        async fn read_with_etag(&self, p: &str) -> Result<(bytes::Bytes, Option<String>)> {
+            self.inner.read_with_etag(p).await
+        }
+        async fn write_conditional(
+            &self,
+            p: &str,
+            d: &[u8],
+            c: crate::backend::WriteCondition,
+        ) -> Result<crate::backend::ConditionalWrite> {
+            match self.mode.load(Ordering::SeqCst) {
+                CATALOG_LAND_THEN_ERR => {
+                    self.mode.store(CATALOG_PASS, Ordering::SeqCst);
+                    self.inner.write_conditional(p, d, c).await?;
+                    Err(StorageError::Backend(
+                        "PutObject: timed out after 4 attempts".into(),
+                    ))
+                }
+                CATALOG_ERR_NO_LAND => Err(StorageError::Backend(
+                    "PutObject: service unavailable".into(),
+                )),
+                _ => self.inner.write_conditional(p, d, c).await,
+            }
+        }
+    }
+
+    fn ambiguous_backend(s3_dir: &Path) -> (Arc<AmbiguousCatalog>, Arc<dyn StorageBackend>) {
+        let flaky = Arc::new(AmbiguousCatalog {
+            inner: crate::backend::SimulatedObjectStore::new(s3_dir, "b", "xerj/"),
+            mode: std::sync::atomic::AtomicU8::new(CATALOG_PASS),
+        });
+        let backend: Arc<dyn StorageBackend> = flaky.clone();
+        (flaky, backend)
+    }
+
+    /// Review finding 1, scenario A (PR #3758): the catalogue PUT commits,
+    /// the client is told it failed (no 412, just errors), and the flush
+    /// defers. The next publish must recognise its own earlier bytes in the
+    /// bucket and carry on, not fence the only writer.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_publish_that_landed_but_errored_does_not_fence_the_only_writer() {
+        let s3_dir = tempfile::tempdir().unwrap();
+        let (flaky, backend) = ambiguous_backend(s3_dir.path());
+        let dir = tempfile::tempdir().unwrap();
+        let store = open_object_store(dir.path(), &backend);
+        store.index("d-1", serde_json::json!({})).unwrap();
+        store.flush().unwrap().unwrap();
+
+        flaky.mode.store(CATALOG_LAND_THEN_ERR, Ordering::SeqCst);
+        store.index("d-2", serde_json::json!({})).unwrap();
+        // Publication errors are deferred maintenance; flush itself succeeds.
+        let _ = store.flush();
+        assert!(!store.is_writer_fenced());
+        assert_eq!(bucket_catalog(&backend).await.segments.len(), 2);
+
+        store.index("d-3", serde_json::json!({})).unwrap();
+        store.flush().unwrap().unwrap();
+        assert!(
+            !store.is_writer_fenced(),
+            "the bucket held this store's own earlier catalogue, not another writer's"
+        );
+        assert!(!dir.path().join(OBJECT_STORE_FENCE_FILE).exists());
+        assert_eq!(bucket_catalog(&backend).await.segments.len(), 3);
+
+        // The version is right again: one more publish matches cleanly.
+        store.index("d-4", serde_json::json!({})).unwrap();
+        store.flush().unwrap().unwrap();
+        assert_eq!(bucket_catalog(&backend).await.segments.len(), 4);
+    }
+
+    /// The same lost response, then a crash before any clean publish: the
+    /// local snapshot is ahead of the bucket and the base file still names
+    /// the pre-ambiguity tag. Boot must recognise the bucket catalogue as
+    /// this directory's own attempt and open, not refuse as a stale writer.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_restart_after_a_landed_but_errored_publish_opens() {
+        let s3_dir = tempfile::tempdir().unwrap();
+        let (flaky, backend) = ambiguous_backend(s3_dir.path());
+        let dir = tempfile::tempdir().unwrap();
+        {
+            let store = open_object_store(dir.path(), &backend);
+            store.index("d-1", serde_json::json!({})).unwrap();
+            store.flush().unwrap().unwrap();
+            flaky.mode.store(CATALOG_LAND_THEN_ERR, Ordering::SeqCst);
+            store.index("d-2", serde_json::json!({})).unwrap();
+            let _ = store.flush();
+            // The next publish never reaches the bucket at all.
+            flaky.mode.store(CATALOG_ERR_NO_LAND, Ordering::SeqCst);
+            store.index("d-3", serde_json::json!({})).unwrap();
+            let _ = store.flush();
+            assert!(!store.is_writer_fenced());
+            // The local snapshot reaches disk ahead of the bucket.
+            store.save_snapshot().unwrap();
+        }
+        flaky.mode.store(CATALOG_PASS, Ordering::SeqCst);
+        let cache = tempfile::tempdir().unwrap();
+        let store = match IndexStore::open(
+            dir.path(),
+            IndexStoreConfig {
+                sync_mode: SyncMode::Batched,
+                storage_mode: StorageMode::ObjectStore {
+                    backend: Arc::clone(&backend),
+                    cache_dir: cache.keep(),
+                },
+                ..Default::default()
+            },
+        ) {
+            Ok(store) => store,
+            Err(error) => panic!("own landed publish must not refuse the open: {error}"),
+        };
+        store.index("d-4", serde_json::json!({})).unwrap();
+        store.flush().unwrap().unwrap();
+        assert!(!store.is_writer_fenced());
+        assert_eq!(bucket_catalog(&backend).await.segments.len(), 4);
+    }
+
+    /// Review finding 1, scenario B: the PUT lands but the local base-file
+    /// persist fails. The in-memory version must still move to the new tag,
+    /// so the next publish matches instead of fencing.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_failed_base_persist_after_a_landed_publish_does_not_fence() {
+        let s3_dir = tempfile::tempdir().unwrap();
+        let (_sim, backend) = simulated_backend(s3_dir.path());
+        let dir = tempfile::tempdir().unwrap();
+        let store = open_object_store(dir.path(), &backend);
+        store.index("d-1", serde_json::json!({})).unwrap();
+        store.flush().unwrap().unwrap();
+
+        // A non-empty directory where the base file goes: the rename fails.
+        let base = dir.path().join(OBJECT_STORE_BASE_FILE);
+        std::fs::remove_file(&base).unwrap();
+        std::fs::create_dir(&base).unwrap();
+        std::fs::write(base.join("block"), b"x").unwrap();
+        store.index("d-2", serde_json::json!({})).unwrap();
+        let _ = store.flush();
+        assert_eq!(bucket_catalog(&backend).await.segments.len(), 2);
+
+        std::fs::remove_dir_all(&base).unwrap();
+        store.index("d-3", serde_json::json!({})).unwrap();
+        store.flush().unwrap().unwrap();
+        assert!(
+            !store.is_writer_fenced(),
+            "a local disk error is not a conflict"
+        );
+        assert_eq!(bucket_catalog(&backend).await.segments.len(), 3);
+    }
+
+    /// Control for the two tests above: an ambiguous publish does not open
+    /// a hole for a real second writer. B publishes after A's ambiguous
+    /// attempt; A's next publish still fences.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_second_writer_after_an_ambiguous_publish_is_still_fenced() {
+        let s3_dir = tempfile::tempdir().unwrap();
+        let (flaky, backend) = ambiguous_backend(s3_dir.path());
+        let dir_a = tempfile::tempdir().unwrap();
+        let a = open_object_store(dir_a.path(), &backend);
+        a.index("a-1", serde_json::json!({})).unwrap();
+        a.flush().unwrap().unwrap();
+        flaky.mode.store(CATALOG_LAND_THEN_ERR, Ordering::SeqCst);
+        a.index("a-2", serde_json::json!({})).unwrap();
+        let _ = a.flush();
+
+        let dir_b = tempfile::tempdir().unwrap();
+        let b = open_object_store(dir_b.path(), &backend);
+        b.index("b-1", serde_json::json!({})).unwrap();
+        b.flush().unwrap().unwrap();
+        let winner = bucket_catalog(&backend).await;
+
+        a.index("a-3", serde_json::json!({})).unwrap();
+        let _ = a.flush();
+        assert!(a.is_writer_fenced());
+        let after = bucket_catalog(&backend).await;
+        assert_eq!(catalog_ids(&after), catalog_ids(&winner));
+    }
+
+    /// Boot-side control: a recorded unconfirmed publish does not excuse a
+    /// bucket catalogue another writer published. The stale directory still
+    /// refuses to open.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_stale_writer_with_an_unconfirmed_publish_still_refuses_to_open() {
+        let s3_dir = tempfile::tempdir().unwrap();
+        let (flaky, backend) = ambiguous_backend(s3_dir.path());
+        let dir_a = tempfile::tempdir().unwrap();
+        {
+            let a = open_object_store(dir_a.path(), &backend);
+            a.index("a-1", serde_json::json!({})).unwrap();
+            a.flush().unwrap().unwrap();
+            flaky.mode.store(CATALOG_ERR_NO_LAND, Ordering::SeqCst);
+            a.index("a-2", serde_json::json!({})).unwrap();
+            let _ = a.flush();
+            a.index("a-3", serde_json::json!({})).unwrap();
+            let _ = a.flush();
+            a.save_snapshot().unwrap();
+        }
+        let base: ObjectStoreBase = serde_json::from_slice(
+            &std::fs::read(dir_a.path().join(OBJECT_STORE_BASE_FILE)).unwrap(),
+        )
+        .unwrap();
+        assert!(
+            !base.pending.is_empty(),
+            "the unconfirmed attempts are recorded"
+        );
+        flaky.mode.store(CATALOG_PASS, Ordering::SeqCst);
+        {
+            let dir_b = tempfile::tempdir().unwrap();
+            let b = open_object_store(dir_b.path(), &backend);
+            b.index("b-1", serde_json::json!({})).unwrap();
+            b.flush().unwrap().unwrap();
+        }
+        let reopen = IndexStore::open(
+            dir_a.path(),
+            IndexStoreConfig {
+                sync_mode: SyncMode::Batched,
+                storage_mode: StorageMode::ObjectStore {
+                    backend: Arc::clone(&backend),
+                    cache_dir: tempfile::tempdir().unwrap().keep(),
+                },
+                ..Default::default()
+            },
+        );
+        match reopen {
+            Err(StorageError::CatalogConflict(msg)) => {
+                assert!(msg.contains("another writer has published"), "{msg}")
+            }
+            Err(other) => panic!("expected CatalogConflict, got {other}"),
+            Ok(_) => panic!("another writer's catalogue must still refuse the stale open"),
+        }
+    }
+
+    /// Review finding 2: the fence marker goes through the durable
+    /// tmp + fsync + rename path, so a finished write leaves exactly the
+    /// marker and no temporary file.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn the_fence_marker_is_written_whole() {
+        let s3_dir = tempfile::tempdir().unwrap();
+        let (_sim, backend) = simulated_backend(s3_dir.path());
+        let dir = tempfile::tempdir().unwrap();
+        let store = open_object_store(dir.path(), &backend);
+        let _ = store.fence_writer("test".into());
+        let marker: serde_json::Value = serde_json::from_slice(
+            &std::fs::read(dir.path().join(OBJECT_STORE_FENCE_FILE)).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(marker["reason"], "test");
+        let leftovers: Vec<_> = std::fs::read_dir(dir.path())
+            .unwrap()
+            .flatten()
+            .filter(|e| e.file_name().to_string_lossy().contains(".tmp."))
+            .collect();
+        assert!(leftovers.is_empty(), "{leftovers:?}");
     }
 
     /// A flush in object-store mode must leave the bucket holding exactly
