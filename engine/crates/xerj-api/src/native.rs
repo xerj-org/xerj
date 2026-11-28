@@ -319,7 +319,7 @@ async fn index_one_doc(
 ) -> Result<NativeIngestResponse, Response> {
     let id = extract_or_gen_id(&doc);
     match crate::cluster_shard::dispatch_index(
-        state, name, &id, &doc, "index", None, None, None, None,
+        state, name, &id, &doc, "index", None, None, None, None, None,
     )
     .await
     {
@@ -366,7 +366,7 @@ async fn route_native_delete(
     index: &str,
     id: &str,
 ) -> Option<Result<(), (StatusCode, Value)>> {
-    match crate::cluster_shard::dispatch_delete(state, index, id, None, None).await {
+    match crate::cluster_shard::dispatch_delete(state, index, id, None, None, None).await {
         crate::cluster_shard::Dispatch::Local => None,
         crate::cluster_shard::Dispatch::Done(response) => {
             let (status, body) = read_dispatch_body(response).await;

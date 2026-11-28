@@ -9,6 +9,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **A refused thread no longer aborts the node at the last ten std spawn sites (#1122, #3750).** Creating or restoring a database source at the thread or memory limit used to abort the node (`Builder::spawn(..).expect(..)`). Now the source shows `state: error` with a message, and the node stays up. Hybrid search legs, the `.seg`/`.sidx` and batch fsync helpers, the trash reaper, three child reapers, the autoindex search helpers and the per-folder skill watches now start through `xerj_common::thread_spawn`. When a thread is refused, the work runs on the calling thread, is left to the boot sweep, or is reported, depending on the site. Under the memory gate, hybrid legs run one after another. `engine/clippy.toml` makes the four std spawns a clippy error so they cannot come back.
 
+- **`wait_for_active_shards` on document writes (#3757, part of #1170).**
+  Index, auto-id index, `_create`, `_update`, `DELETE /{index}/_doc/{id}`
+  and `_bulk` used to accept the parameter and ignore it. They now read
+  `wait_for_active_shards` (`all` or a non-negative count of copies,
+  primary included) and `timeout` (default `1m`). Before the write is
+  applied or forwarded, the node that received it waits until the shard's
+  primary plus its in-sync replicas reach the count; otherwise it answers
+  `503 unavailable_shards_exception` and writes nothing. In `_bulk` only the
+  affected actions fail, and one `timeout` covers the whole request. `all`
+  means the primary plus every replica the shard plan placed. Single-node
+  mode holds one copy: `all`, `0` and `1` run, `2` or more time out. A bad
+  value is a 400. Without the parameter nothing changes. Not covered yet:
+  `wait_for_active_shards` on create index, the
+  `index.write.wait_for_active_shards` setting, and the native `/v1` routes.
+  The count is read from the receiving node's applied in-sync set; the
+  primary does not check it again.
+
 ## [1.0.0-rc.105] - 2026-11-23
 
 <!-- notes-exempt: #3341 #3343 (CLA signatures, .contributors only) -->
