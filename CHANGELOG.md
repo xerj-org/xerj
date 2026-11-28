@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- **A refused thread no longer aborts the node at the last ten std spawn sites (#1122, #3750).** Creating or restoring a database source at the thread or memory limit used to abort the node (`Builder::spawn(..).expect(..)`). Now the source shows `state: error` with a message, and the node stays up. Hybrid search legs, the `.seg`/`.sidx` and batch fsync helpers, the trash reaper, three child reapers, the autoindex search helpers and the per-folder skill watches now start through `xerj_common::thread_spawn`. When a thread is refused, the work runs on the calling thread, is left to the boot sweep, or is reported, depending on the site. Under the memory gate, hybrid legs run one after another. `engine/clippy.toml` makes the four std spawns a clippy error so they cannot come back.
+
 ### Added
 
 - Add `xerj init` MCP registration and a pack skill for Claude Code, Cursor and
@@ -1066,6 +1068,7 @@ The model, its bundle and its serve rule are those of rc.102.
   per-aggregation cap from `limits.max_buckets` still applies too, so a
   setting above it does not raise that cap. `_async_search`,
   `_search/template` and `_msearch/template` do not read the setting yet.
+- The CSV extractor now caps one record at 16 MiB of decoded bytes (issue [#3201](https://github.com/xerj-org/xerj/issues/3201)). A quoted field may span newlines, so a single record could previously be as large as the whole input stream: the parser buffered it all before returning it. An oversize record is now counted as junk and extraction stops there, with the records before it still indexed; an oversize header row junks the file instead of failing it, so one hostile file cannot abort the whole autoindex run.
 
 ## [1.0.0-rc.102] - 2026-11-06
 

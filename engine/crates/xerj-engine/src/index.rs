@@ -2366,6 +2366,13 @@ mod flush_publication_recovery_tests {
 
     static FLUSH_FAULT_TEST_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
+    /// Hang guard for a wait on an event, not a latency budget. Each wait it
+    /// bounds ends when the event happens, so only an event that never comes
+    /// reaches the guard. A 1 s or 5 s bound on "the search finishes" or "the
+    /// finalizer publishes" fails a correct engine whenever a starved
+    /// runtime does not schedule the task in time (load 200+).
+    const EVENT_HANG_GUARD: std::time::Duration = std::time::Duration::from_secs(60);
+
     fn data_dir_format_version(index: &Index) -> u64 {
         let marker: serde_json::Value =
             serde_json::from_slice(&std::fs::read(index.data_dir.join("xerj_meta.json")).unwrap())
@@ -2547,7 +2554,7 @@ mod flush_publication_recovery_tests {
         let read_idx = Arc::clone(&idx);
         let read_request = request.clone();
         let read = tokio::spawn(async move { read_idx.search(&read_request).await });
-        tokio::time::timeout(std::time::Duration::from_secs(1), async {
+        tokio::time::timeout(EVENT_HANG_GUARD, async {
             while idx.collection_publication.reader_admission_attempts() == attempts_before {
                 tokio::task::yield_now().await;
             }
@@ -2557,14 +2564,22 @@ mod flush_publication_recovery_tests {
         // #1015: the detached finalizer is parked in the BUILD phase, which
         // holds no publication bracket — the search must run to completion
         // against the frozen generation instead of waiting out the flush.
-        let early = tokio::time::timeout(std::time::Duration::from_secs(1), read)
+        // Nothing else can open a bracket while the build is parked, so the
+        // search cannot be refused admission: the bracket count says it,
+        // without reading a clock, and the join below is the event.
+        assert_eq!(
+            idx.collection_publication.state().1,
+            0,
+            "the parked flush build must hold no publication bracket"
+        );
+        let early = tokio::time::timeout(EVENT_HANG_GUARD, read)
             .await
             .expect("search stayed blocked across the detached flush build")
             .unwrap()
             .unwrap();
         assert_eq!(early.hits[0].id, "winner");
         release_tx.send(()).unwrap();
-        tokio::time::timeout(std::time::Duration::from_secs(5), async {
+        tokio::time::timeout(EVENT_HANG_GUARD, async {
             while idx.store.snapshot().segments.is_empty()
                 || idx.dataset_version.load(Ordering::Acquire) == version_before_flush
             {
@@ -23698,31 +23713,17 @@ impl Index {
                 }
             }))
         };
+        // #1122: helpers start through `map_on_threads`, not std's scoped
+        // spawn, whose child panics (and with `panic = "abort"` kills the
+        // node) when its signal stack cannot be mapped. A leg whose thread
+        // is refused, or every leg once the memory gate has closed, runs
+        // here on the request thread.
         let outcomes: Vec<(Result<SearchResult>, Option<String>)> =
             tokio::task::block_in_place(|| {
-                std::thread::scope(|scope| {
-                    let others: Vec<_> = sub_requests[1..]
-                        .iter()
-                        .map(|leg| {
-                            std::thread::Builder::new()
-                                .name("xerj-hybrid-leg".into())
-                                .spawn_scoped(scope, || run_leg(leg))
-                        })
-                        .collect();
-                    let mut outcomes = Vec::with_capacity(sub_requests.len());
-                    outcomes.push(run_leg(&sub_requests[0]));
-                    for (offset, spawned) in others.into_iter().enumerate() {
-                        let outcome = match spawned {
-                            Ok(thread) => thread
-                                .join()
-                                .unwrap_or_else(|panic| std::panic::resume_unwind(panic)),
-                            // The OS refused a thread: run that leg here.
-                            Err(_) => run_leg(&sub_requests[offset + 1]),
-                        };
-                        outcomes.push(outcome);
-                    }
-                    outcomes
-                })
+                xerj_common::thread_spawn::map_on_threads("xerj-hybrid-leg", sub_requests, run_leg)
+                    .into_iter()
+                    .map(|outcome| outcome.unwrap_or_else(|panic| std::panic::resume_unwind(panic)))
+                    .collect()
             });
         outcomes
             .into_iter()
@@ -53004,6 +53005,15 @@ fn query_has_unmapped_leaf_subfield(q: &QueryNode, schema: &Schema) -> bool {
         | QueryNode::Wildcard { field, .. }
         | QueryNode::Fuzzy { field, .. }
         | QueryNode::Intervals { field, .. } => is_unmapped_leaf_subfield(schema, field),
+        // #3533: term-level leaves on an unmapped sub-field are lowered too,
+        // so a bare `term` / `exists` query must also trip this pre-check or
+        // the lowering below never runs for it.
+        QueryNode::Term { field, .. }
+        | QueryNode::Terms { field, .. }
+        | QueryNode::Range { field, .. }
+        | QueryNode::Regexp { field, .. }
+        | QueryNode::SpanTerm { field, .. }
+        | QueryNode::Exists { field } => is_unmapped_leaf_subfield(schema, field),
         QueryNode::MultiMatch { fields, .. } | QueryNode::SimpleQueryString { fields, .. } => {
             fields
                 .iter()
@@ -53824,7 +53834,10 @@ fn lower_lexically_typeless_clauses(
 /// whatever the mapping says, so those clauses are lowered to `match_none`
 /// before any path decision, with the same folds as the typeless pass below.
 fn lower_unmapped_clauses(q: &QueryNode, hidden: &dyn Fn(&str) -> bool) -> QueryNode {
-    lower_clauses_naming(q, hidden, hidden, true)
+    // No unmapped-leaf term lowering here: `hidden` already covers the
+    // `dynamic: false` cases, and a dotted sub-field of a declared leaf is
+    // caught by the `lower_unsatisfiable_clauses` pass instead.
+    lower_clauses_naming(q, hidden, hidden, &|_| false, true)
 }
 
 /// Whether `field` is one a root `dynamic: false` keeps out of the index: a
@@ -53945,7 +53958,10 @@ fn hidden_by_dynamic_false(
 /// naming an undeclared sub-field of a declared leaf field (`title.raw`, #3515)
 /// to `MatchNone`, then fold the resulting `MatchNone` nodes through `Bool`,
 /// `Constant`, and `Boosted` so they never fall back to a stored-doc scan that
-/// strips unknown suffixes or walks unindexed vectors.
+/// strips unknown suffixes or walks unindexed vectors. #3533 extends the same
+/// lowering to the term-level leaves (`term`, `terms`, `range`, `regexp`,
+/// `span_term`) and `exists` on those sub-fields: the field does not exist,
+/// so ES matches nothing there either.
 fn lower_unsatisfiable_clauses(
     q: &QueryNode,
     typeless: &std::collections::HashSet<String>,
@@ -53955,6 +53971,7 @@ fn lower_unsatisfiable_clauses(
         q,
         &|field: &str| typeless.contains(field),
         &|field: &str| typeless.contains(field) || is_unmapped_leaf_subfield(schema, field),
+        &|field: &str| is_unmapped_leaf_subfield(schema, field),
         false,
     )
 }
@@ -53962,13 +53979,16 @@ fn lower_unsatisfiable_clauses(
 /// The shared lowering walk. `unsatisfiable` flags a field no leaf can match
 /// (typeless #328, unmapped under `dynamic: false` #3514); `fulltext_dead`
 /// additionally flags fields only FULL-TEXT leaves and `fields` lists cannot
-/// match (an unmapped sub-field of a declared leaf, #3515) — term-level
-/// leaves on those keep today's behaviour (#3533). `exists_too` also lowers
-/// `exists`.
+/// match (an unmapped sub-field of a declared leaf, #3515); `unmapped_leaf`
+/// flags exactly that unmapped-sub-field case for the TERM-LEVEL leaves and
+/// `exists` (#3533), kept separate from `fulltext_dead` because a typeless
+/// (vector) field is dead for full-text but alive for `exists`, which ES
+/// answers from `_source` / doc values. `exists_too` also lowers `exists`.
 fn lower_clauses_naming(
     q: &QueryNode,
     unsatisfiable: &dyn Fn(&str) -> bool,
     fulltext_dead: &dyn Fn(&str) -> bool,
+    unmapped_leaf: &dyn Fn(&str) -> bool,
     exists_too: bool,
 ) -> QueryNode {
     // One entry of a `fields: [...]` list. `"emb^3"` carries a boost.
@@ -54020,15 +54040,22 @@ fn lower_clauses_naming(
                 .collect(),
         )
     };
-    let recurse = |c: &QueryNode| lower_clauses_naming(c, unsatisfiable, fulltext_dead, exists_too);
+    let recurse = |c: &QueryNode| {
+        lower_clauses_naming(c, unsatisfiable, fulltext_dead, unmapped_leaf, exists_too)
+    };
     match q {
         // ── Leaves that name exactly one field ────────────────────────────
+        // #3533: term-level leaves on an unmapped leaf sub-field lower to
+        // MatchNone like the full-text ones, since the field does not exist, so
+        // ES matches nothing. A typeless (vector) field is already covered
+        // by `unsatisfiable`; a declared multi-field is not unmapped, so it
+        // keeps matching.
         QueryNode::Term { field, .. }
         | QueryNode::Terms { field, .. }
         | QueryNode::Range { field, .. }
         | QueryNode::Regexp { field, .. }
         | QueryNode::SpanTerm { field, .. } => {
-            if unsatisfiable(field) {
+            if unsatisfiable(field) || unmapped_leaf(field) {
                 QueryNode::MatchNone
             } else {
                 q.clone()
@@ -54049,8 +54076,11 @@ fn lower_clauses_naming(
         }
         // `exists` reads `_source` / doc values, which is right for a typeless
         // field (it has a value) and wrong for one `dynamic: false` left
-        // unmapped (ES: no hits), hence the flag.
+        // unmapped (ES: no hits), hence the flag. #3533: it is equally wrong
+        // for an unmapped leaf sub-field (`title.raw` has no value of its
+        // own), so that case lowers regardless of the flag.
         QueryNode::Exists { field } if exists_too && unsatisfiable(field) => QueryNode::MatchNone,
+        QueryNode::Exists { field } if unmapped_leaf(field) => QueryNode::MatchNone,
 
         // ── Multi-field forms: prune the list, empty list → MatchNone ─────
         // The empty case is the specific hole. `query_node_to_fts` returns
@@ -54971,7 +55001,7 @@ mod lexically_typeless_lowering_tests {
     }
 
     #[test]
-    fn unmapped_leaf_subfield_lowering_folds_fulltext_and_leaves_term_untouched() {
+    fn unmapped_leaf_subfield_lowering_folds_fulltext_and_term_level() {
         let mut schema = Schema::empty();
         let mut title = FieldConfig::new("title", FieldType::Text);
         title
@@ -55040,13 +55070,74 @@ mod lexically_typeless_lowering_tests {
             other => panic!("expected bool with MatchNone preserved, got {other:?}"),
         }
 
-        // Mapped multi-field and Term queries remain untouched.
+        // Mapped multi-field match queries remain untouched.
         assert_eq!(
             lower_unsatisfiable_clauses(&m("title.keyword"), &empty_typeless, &schema),
             m("title.keyword")
         );
+        // #3533: term-level leaves on the unmapped sub-field lower to
+        // MatchNone; the same leaves on the mapped multi-field stay.
         let t = term("title.raw", "Fruit");
-        assert_eq!(lower_unsatisfiable_clauses(&t, &empty_typeless, &schema), t);
+        assert!(lower_unsatisfiable_clauses(&t, &empty_typeless, &schema).is_match_none());
+        let tk = term("title.keyword", "Fruit");
+        assert_eq!(
+            lower_unsatisfiable_clauses(&tk, &empty_typeless, &schema),
+            tk
+        );
+        assert!(lower_unsatisfiable_clauses(
+            &QueryNode::Terms {
+                field: "title.raw".into(),
+                values: vec![Value::String("Fruit".into())],
+                boost: None,
+            },
+            &empty_typeless,
+            &schema,
+        )
+        .is_match_none());
+        assert!(lower_unsatisfiable_clauses(
+            &QueryNode::Range {
+                field: "title.raw".into(),
+                gte: Some(Value::String("a".into())),
+                gt: None,
+                lte: None,
+                lt: None,
+                boost: None,
+                lenient: false,
+            },
+            &empty_typeless,
+            &schema,
+        )
+        .is_match_none());
+        assert!(lower_unsatisfiable_clauses(
+            &QueryNode::Regexp {
+                field: "title.raw".into(),
+                pattern: "fru.*".into(),
+                case_insensitive: false,
+            },
+            &empty_typeless,
+            &schema,
+        )
+        .is_match_none());
+        assert!(lower_unsatisfiable_clauses(
+            &QueryNode::Exists {
+                field: "title.raw".into()
+            },
+            &empty_typeless,
+            &schema,
+        )
+        .is_match_none());
+        assert_eq!(
+            lower_unsatisfiable_clauses(
+                &QueryNode::Exists {
+                    field: "title".into()
+                },
+                &empty_typeless,
+                &schema,
+            ),
+            QueryNode::Exists {
+                field: "title".into()
+            }
+        );
 
         // `DisMax` drops dead children, unwraps a single survivor, and folds all-dead to MatchNone.
         assert_eq!(
@@ -59674,6 +59765,16 @@ pub(crate) fn value_present(v: &Value) -> bool {
     }
 }
 
+/// One analysed token of `text` equals `target` under the token rule the
+/// stored scan uses for a `text` field (whitespace split, punctuation
+/// trimmed from the ends, case folded to match the `standard` analyzer).
+fn analyzed_token_matches(text: &str, target: &str) -> bool {
+    text.split_whitespace().any(|t| {
+        t.trim_matches(|c: char| !c.is_alphanumeric())
+            .eq_ignore_ascii_case(target)
+    })
+}
+
 /// Text-field token fallback shared by the stored-scan `term` and `terms`
 /// arms: if the doc value is a string with whitespace (it looks tokenised),
 /// each space-separated token is a candidate match. This mirrors ES running
@@ -59692,10 +59793,34 @@ fn text_tokens_contain(doc_val: &Option<Value>, v: &Value) -> bool {
     if !dv.contains(char::is_whitespace) {
         return false;
     }
-    dv.split_whitespace().any(|t| {
-        t.trim_matches(|c: char| !c.is_alphanumeric())
-            .eq_ignore_ascii_case(&target)
-    })
+    analyzed_token_matches(dv, &target)
+}
+
+/// #3259 remainder: on a mapped, indexed `text` field a `term`/`terms`
+/// value matches only an analysed token, never the whole raw value. ES does
+/// not analyse the term query, so a multi-token raw phrase is not a term of
+/// the field. Same token rule as `text_tokens_contain`, but without its
+/// whitespace precondition, so a single-token value still matches its own
+/// token. Multi-valued fields match when any element does.
+fn text_token_equals(doc_val: &Option<Value>, v: &Value) -> bool {
+    let target = match v {
+        Value::String(s) => s.to_lowercase(),
+        Value::Number(n) => n.to_string(),
+        Value::Bool(b) => b.to_string(),
+        _ => return false,
+    };
+    match doc_val {
+        Some(Value::String(s)) => analyzed_token_matches(s, &target),
+        Some(Value::Number(n)) => n.to_string() == target,
+        Some(Value::Bool(b)) => b.to_string() == target,
+        Some(Value::Array(arr)) => arr.iter().any(|elem| match elem {
+            Value::String(s) => analyzed_token_matches(s, &target),
+            Value::Number(n) => n.to_string() == target,
+            Value::Bool(b) => b.to_string() == target,
+            _ => false,
+        }),
+        _ => false,
+    }
 }
 
 /// Does `schema` declare any keyword normalizer (#3513)? A walk without
@@ -59752,7 +59877,22 @@ pub(crate) fn doc_matches_query_typed(q: &QueryNode, source: &Value, schema: &Sc
         QueryNode::MatchAll => true,
         QueryNode::MatchNone => false,
 
+        // #3533: a term-level leaf on an unmapped sub-field of a declared
+        // leaf (`title.raw` under a `text` field with only `.keyword`) names
+        // a field that does not exist, so it matches nothing, and the stored-doc
+        // scan must not strip the suffix and compare the parent value. The
+        // same guard sits on every term-level arm below, and on `exists`.
+        // A declared multi-field (`title.keyword`, explicit `title.raw`) is
+        // not unmapped and keeps matching. Note the schema here is the LIVE
+        // one: dynamic mapping registers inferred fields, so a schema-less
+        // index whose docs carry the parent field still counts as declared
+        // (this is why `fast_aggs_multifield_suffix`'s brute leg moved to 0
+        // for `term` on `<field>.raw` and its expectations were updated
+        // with the #3533 note there).
         QueryNode::Term { field, value, .. } => {
+            if is_unmapped_leaf_subfield(schema, field) {
+                return false;
+            }
             let doc_val = get_field_value(source, field);
             // Support CIDR notation for IP fields: {"term": {"ip": "192.168.1.0/24"}}
             if let Some(Value::String(query_str)) = value.as_str().map(|_| value) {
@@ -59764,19 +59904,33 @@ pub(crate) fn doc_matches_query_typed(q: &QueryNode, source: &Value, schema: &Sc
                     }
                 }
             }
+            // #3259 remainder: on a mapped, indexed `text` field the term
+            // query is answered from the analysed token stream only. The
+            // whole raw value is not a term (ES does not analyse the term
+            // query), so a multi-token raw phrase must not match. This
+            // check runs before the whole-value comparison below, which
+            // is what used to answer the phrase. The token-only answer
+            // is also what `terms` gives for the same value, so `term`
+            // stays `terms` with one value.
+            if field_is_analyzed_text(schema, field) {
+                return text_token_equals(&doc_val, value);
+            }
             if json_values_equal(&doc_val, value) {
                 return true;
             }
-            // #3259: `term` is `terms` with one value. On a mapped, indexed
-            // `text` field the `terms` arm below also matches the analysed
-            // token stream, so `term: "quick"` returned 0 where
-            // `terms: ["quick"]` returned 2. Same token rule here; the raw
-            // whole-value match above is kept (an open question on #3259).
-            field_is_analyzed_text(schema, field) && text_tokens_contain(&doc_val, value)
+            false
         }
 
         QueryNode::Terms { field, values, .. } => {
+            if is_unmapped_leaf_subfield(schema, field) {
+                return false;
+            }
             let doc_val = get_field_value(source, field);
+            // #3259 remainder: same token-only rule as the `term` arm
+            // above, so a raw phrase matches nothing on analysed text.
+            if field_is_analyzed_text(schema, field) {
+                return values.iter().any(|v| text_token_equals(&doc_val, v));
+            }
             if values.iter().any(|v| json_values_equal(&doc_val, v)) {
                 return true;
             }
@@ -59799,23 +59953,33 @@ pub(crate) fn doc_matches_query_typed(q: &QueryNode, source: &Value, schema: &Sc
             lte,
             lt,
             ..
-        } => match get_field_value(source, field) {
-            Some(dv) => {
-                range_value_matches(&dv, gte.as_ref(), gt.as_ref(), lte.as_ref(), lt.as_ref())
+        } => {
+            if is_unmapped_leaf_subfield(schema, field) {
+                return false;
             }
-            None => false,
-        },
+            match get_field_value(source, field) {
+                Some(dv) => {
+                    range_value_matches(&dv, gte.as_ref(), gt.as_ref(), lte.as_ref(), lt.as_ref())
+                }
+                None => false,
+            }
+        }
 
-        QueryNode::Exists { field } => match field.as_str() {
-            "_id" | "_index" | "_seq_no" | "_version" | "_primary_term" => true,
-            "_routing" => source.get("_routing").is_some(),
-            // ES `exists` matches a field iff it has at least one NON-NULL value.
-            // Plain key-presence wrongly matched an explicit `null`, an empty
-            // array `[]`, and an array of only nulls `[null]`. This aligns the
-            // schemaless source scan with the declared-field paths (a keyword /
-            // numeric dv column has no entry for a null doc).
-            _ => get_field_value(source, field).is_some_and(|v| value_present(&v)),
-        },
+        QueryNode::Exists { field } => {
+            if is_unmapped_leaf_subfield(schema, field) {
+                return false;
+            }
+            match field.as_str() {
+                "_id" | "_index" | "_seq_no" | "_version" | "_primary_term" => true,
+                "_routing" => source.get("_routing").is_some(),
+                // ES `exists` matches a field iff it has at least one NON-NULL value.
+                // Plain key-presence wrongly matched an explicit `null`, an empty
+                // array `[]`, and an array of only nulls `[null]`. This aligns the
+                // schemaless source scan with the declared-field paths (a keyword /
+                // numeric dv column has no entry for a null doc).
+                _ => get_field_value(source, field).is_some_and(|v| value_present(&v)),
+            }
+        }
 
         QueryNode::Prefix {
             field,
@@ -60751,6 +60915,9 @@ pub(crate) fn doc_matches_query_typed(q: &QueryNode, source: &Value, schema: &Sc
             pattern,
             case_insensitive,
         } => {
+            if is_unmapped_leaf_subfield(schema, field) {
+                return false;
+            }
             get_field_value(source, field)
                 .and_then(|v| match v {
                     Value::String(s) => {
@@ -61065,12 +61232,17 @@ pub(crate) fn doc_matches_query_typed(q: &QueryNode, source: &Value, schema: &Sc
         // ── Span queries ──────────────────────────────────────────────────────
 
         // SpanTerm: same as exact field match (Term query semantics).
-        QueryNode::SpanTerm { field, value } => get_field_value(source, field)
-            .map(|v| match v {
-                Value::String(s) => s.to_lowercase() == value.to_lowercase(),
-                _ => false,
-            })
-            .unwrap_or(false),
+        QueryNode::SpanTerm { field, value } => {
+            if is_unmapped_leaf_subfield(schema, field) {
+                return false;
+            }
+            get_field_value(source, field)
+                .map(|v| match v {
+                    Value::String(s) => s.to_lowercase() == value.to_lowercase(),
+                    _ => false,
+                })
+                .unwrap_or(false)
+        }
 
         // SpanNear: tokenize the field, check that each span_term clause appears
         // within `slop` positions.  Optionally enforces `in_order`.
@@ -75411,6 +75583,17 @@ mod exact_scan_hydration_tests {
     /// plus a live memtable, with every awkward document shape the scan has a
     /// rule for.
     async fn seed(idx: &Arc<Index>) {
+        // Hand-driven: every flush and merge below is explicit, so no
+        // background merge may publish under a test. The oracles read the
+        // memtable and then the segments with no publication bracket around
+        // the pair, and the cache test reads a segment snapshot after its
+        // scan; a merge landing in either window shows a segment the other
+        // read never saw. With 60 flush + force_merge rounds running beside
+        // `legacy_scan`, 164 of 10,760 oracle scans came back 1-5
+        // documents short of 282; `run_knn_brute_force`, which validates its
+        // capture against the publication, answered 282 in all 3,621. The
+        // oracle tears; the engine does not.
+        idx.abort_background_tasks();
         let mut rng = Lcg(0x939);
         let shared = rng.vector();
         for id in 0..150 {
@@ -76203,8 +76386,10 @@ mod exact_scan_hydration_tests {
     }
 
     /// #3259: on a mapped, indexed `text` field `term` answers exactly like
-    /// `terms` with one value — token hits added, the raw whole-value hit
-    /// kept. Keyword and undeclared fields keep whole-value `term` matching.
+    /// `terms` with one value, from the analysed tokens only. A multi-token
+    /// raw phrase is not a term, so it matches nothing, while a single-token
+    /// value still matches its own token. Keyword and undeclared fields keep
+    /// whole-value `term` matching.
     #[test]
     fn term_on_indexed_text_matches_tokens_like_terms() {
         let mut schema = Schema::empty();
@@ -76228,6 +76413,7 @@ mod exact_scan_hydration_tests {
             serde_json::json!({ "body": "the quick brown fox", "tag": "a b" }),
             serde_json::json!({ "body": "quick start", "tag": "quick" }),
             serde_json::json!({ "body": "lazy dog", "tag": "c" }),
+            serde_json::json!({ "body": "fox", "tag": "d" }),
         ];
         for v in ["quick", "fox", "the quick brown fox", "slow"] {
             for d in &docs {
@@ -76244,7 +76430,12 @@ mod exact_scan_hydration_tests {
                 .count()
         };
         assert_eq!(hits(&term("body", "quick")), 2);
-        assert_eq!(hits(&term("body", "the quick brown fox")), 1);
+        // #3259 remainder: the whole raw phrase is not an analysed token.
+        assert_eq!(hits(&term("body", "the quick brown fox")), 0);
+        assert_eq!(hits(&terms("body", "the quick brown fox")), 0);
+        // A single-token value still matches its own token.
+        assert_eq!(hits(&term("body", "fox")), 2);
+        assert_eq!(hits(&terms("body", "fox")), 2);
         // Keyword: whole value only, no token fallback for `term`.
         assert_eq!(hits(&term("tag", "a")), 0);
         assert_eq!(hits(&term("tag", "quick")), 1);

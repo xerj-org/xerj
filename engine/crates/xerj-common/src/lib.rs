@@ -43,6 +43,13 @@
 //!   returns
 //! - [`hub`]     — Corpus Hub v2 shared types: the catalogue, pack manifest,
 //!   definition record, and the [`hub::Answer`] every surface renders (#1374)
+#![cfg_attr(
+    test,
+    allow(
+        clippy::disallowed_methods,
+        reason = "unit tests may start std threads; the #1122 rule (engine/clippy.toml) guards the shipped node"
+    )
+)]
 
 pub mod argv;
 pub mod calibration;

@@ -5,6 +5,10 @@
 //! must not attach a GitHub token or an `Authorization` header — the admin key
 //! belongs to the local node, not to this endpoint. Every test here keeps
 //! GitHub out of reach (`--no-github`, or a PATH with no real `gh`).
+#![allow(
+    clippy::disallowed_methods,
+    reason = "integration test; the #1122 rule (engine/clippy.toml) guards the shipped node"
+)]
 
 use std::io::{Read, Write};
 use std::net::TcpListener;

@@ -7915,6 +7915,7 @@ dependencies = [
  "tempfile",
  "tracing",
  "webpki-roots 1.0.10",
+ "xerj-common",
 ]
 
 [[package]]

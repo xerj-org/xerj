@@ -1,0 +1,22 @@
+# Workspace clippy configuration. Clippy reads the first clippy.toml it finds
+# walking up from a crate's manifest directory, so this file applies to every
+# crate in the workspace that does not ship its own.
+
+# #1122: the release profile is `panic = "abort"`. `std::thread::spawn` is
+# `Builder::spawn(..).expect(..)`, so EAGAIN from pthread_create aborts the
+# node, and on Unix every std-started thread (including `Builder::spawn` and
+# scoped spawns) panics *inside the child* when it cannot map its alternate
+# signal stack, after the parent has already seen `Ok`. Neither is
+# recoverable under `panic = "abort"`. Start threads through
+# `xerj_common::thread_spawn` instead: it calls pthread_create directly and
+# hands the closure back on failure so the caller can degrade.
+#
+# A site that must keep a std spawn (the non-Unix fallback inside
+# thread_spawn itself, test code) carries
+# `#[allow(clippy::disallowed_methods, reason = "...")]` saying why.
+disallowed-methods = [
+    { path = "std::thread::spawn", reason = "aborts the node under panic=\"abort\" when a thread cannot be created (#1122); use xerj_common::thread_spawn::try_spawn (or spawn_with_retry / try_spawn_returning) and degrade on Err" },
+    { path = "std::thread::Builder::spawn", reason = "on Unix the child panics, and the node aborts, when its signal stack cannot be mapped even though spawn returned Ok (#1122); use xerj_common::thread_spawn::try_spawn / spawn_detached" },
+    { path = "std::thread::Builder::spawn_scoped", reason = "same child-side signal-stack panic as Builder::spawn (#1122); use xerj_common::thread_spawn::scope" },
+    { path = "std::thread::Scope::spawn", reason = "panics when the thread cannot be created, and the child panics on signal-stack ENOMEM (#1122); use xerj_common::thread_spawn::scope" },
+]

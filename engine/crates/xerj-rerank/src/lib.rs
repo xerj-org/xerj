@@ -59,6 +59,13 @@
 //! document rather than one `choice` across them is deliberate, because real
 //! corpora have more than one relevant document and a `choice` forces a single
 //! winner.
+#![cfg_attr(
+    test,
+    allow(
+        clippy::disallowed_methods,
+        reason = "unit tests may start std threads; the #1122 rule (engine/clippy.toml) guards the shipped node"
+    )
+)]
 
 use std::time::Duration;
 

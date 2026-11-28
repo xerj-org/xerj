@@ -20,6 +20,13 @@
 //! ```text
 //! xerj index --index <name> --file <path.ndjson> [--batch 5000] [--workers N]
 //! ```
+#![cfg_attr(
+    test,
+    allow(
+        clippy::disallowed_methods,
+        reason = "unit tests may start std threads; the #1122 rule (engine/clippy.toml) guards the shipped node"
+    )
+)]
 
 // ── Global allocator ─────────────────────────────────────────────────────────
 // Use jemalloc instead of the system (glibc) malloc.  Under the heavy
