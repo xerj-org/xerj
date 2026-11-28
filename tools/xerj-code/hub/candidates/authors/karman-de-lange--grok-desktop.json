@@ -1,0 +1,23 @@
+{
+ "corpus": "karman-de-lange--grok-desktop",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "WEB",
+ "domain": "an agent working on acp, coding-agent, desktop-app queries this for how karman-de-lange/grok-desktop implements it: Grok-Desktop is a desktop GUI for the Grok Build coding agent. Chat, tools, approvals, and multi-window projects over ACP -- same ~/.grok sk (selected work: src/components, src/styles, test)",
+ "repos": [
+  {
+   "repo": "grok-desktop",
+   "url": "https://github.com/liaan/grok-desktop",
+   "sha": "c03ac60611e63937e7fa9682166187e97a0bce8b",
+   "licence": "MIT (LICENSE file at pin c03ac60611e6, GitHub licence API 2026-11-28)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-11-02T05:04Z",
+    "consent_receipt": "a1399534f127",
+    "note": "Inclusion consented by the commit author by email at 2026-11-02T05:04Z (receipt a1399534f127); selected commit c03ac60611e6: \"Ship v1.4.4: render markdown files in the files preview.\". LICENSE file at pin c03ac60611e6 detected as MIT by the GitHub licence API on 2026-11-28; used under that licence with attribution."
+   }
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "corpus": "aayushch--laya",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "AI",
+ "domain": "an agent working on ai, ai-agents, automation queries this for how aayushch/laya implements it: Laya is an open-source, local-first AI notification command center that aggregates Slack, Gmail, GitHub, Jira, Notion, Outlook, Calendar (an (selected work: engine)",
+ "repos": [
+  {
+   "repo": "laya",
+   "url": "https://github.com/aayushch/laya",
+   "sha": "ea028c3d22ad8066dd7a19844aa4c155fdbb4221",
+   "licence": "Apache-2.0 (LICENSE file at pin ea028c3d22ad, GitHub licence API 2026-11-28)",
+   "review": {
+    "spdx": "Apache-2.0",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-10-27T18:10Z",
+    "consent_receipt": "99eb445d3bb1",
+    "note": "Inclusion consented by the commit author by email at 2026-10-27T18:10Z (receipt 99eb445d3bb1); selected commit ea028c3d22ad: \"Stop logging raw request bodies on validation errors\". LICENSE file at pin ea028c3d22ad detected as Apache-2.0 by the GitHub licence API on 2026-11-28; used under that licence with attribution. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @aayushch, who has not added it."
+   },
+   "paths": [
+    "engine/laya",
+    "engine/tests"
+   ]
+  }
+ ]
+}

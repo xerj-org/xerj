@@ -8,15 +8,15 @@
   {
    "repo": "icycache",
    "url": "https://github.com/MlkBlk-IT/icycache",
-   "sha": "6e61095892ca614cb813b0fb598850449d64be4a",
-   "licence": "MIT (LICENSE file at pin 6e61095892ca, GitHub licence API 2026-11-24)",
+   "sha": "f9f6603ec098e11be861fc86ec25e3719d7f2e27",
+   "licence": "MIT (LICENSE file at pin f9f6603ec098, GitHub licence API 2026-11-28)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-01T04:52Z",
     "consent_receipt": "0eb7925b1f80",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-01T04:52Z (receipt 0eb7925b1f80); pinned to the default-branch head. LICENSE file at pin 6e61095892ca detected as MIT by the GitHub licence API on 2026-11-24; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-01T04:52Z (receipt 0eb7925b1f80); pinned to the default-branch head. LICENSE file at pin f9f6603ec098 detected as MIT by the GitHub licence API on 2026-11-28; used under that licence with attribution."
    }
   }
  ]

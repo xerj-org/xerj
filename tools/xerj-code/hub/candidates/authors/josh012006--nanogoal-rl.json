@@ -8,15 +8,15 @@
   {
    "repo": "NanoGoal-RL",
    "url": "https://github.com/Josh012006/NanoGoal-RL",
-   "sha": "977b90d3f85550b695e6cdd70ae2fc741dad768a",
-   "licence": "MIT (LICENSE file at pin 977b90d3f855, GitHub licence API 2026-11-19)",
+   "sha": "57f997ddfe37b522a687f6ff30cbc3956c84fd9d",
+   "licence": "MIT (LICENSE file at pin 57f997ddfe37, GitHub licence API 2026-11-28)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-30T05:39Z",
     "consent_receipt": "1b02b5eaf73c",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-30T05:39Z (receipt 1b02b5eaf73c); pinned to the default-branch head. LICENSE file at pin 977b90d3f855 detected as MIT by the GitHub licence API on 2026-11-19; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-30T05:39Z (receipt 1b02b5eaf73c); pinned to the default-branch head. LICENSE file at pin 57f997ddfe37 detected as MIT by the GitHub licence API on 2026-11-28; used under that licence with attribution."
    }
   }
  ]
