@@ -405,7 +405,21 @@ impl CyberFinding {
             self.status = FindingStatus::Abstained;
         }
         if unsupported {
-            self.rationale = format!("{} [abstained: no corpus evidence cited]", self.rationale);
+            const NOTE: &str = " [abstained: no corpus evidence cited]";
+            let room = MAX_TEXT - NOTE.chars().count();
+            let len = self.rationale.chars().count();
+            // Make room for the note so a rationale that was valid stays
+            // valid and the finding abstains instead of failing `validate`.
+            // An already over-limit rationale is left alone and refused.
+            if len > room && len <= MAX_TEXT {
+                let cut = self
+                    .rationale
+                    .char_indices()
+                    .nth(room)
+                    .map_or(self.rationale.len(), |(i, _)| i);
+                self.rationale.truncate(cut);
+            }
+            self.rationale.push_str(NOTE);
         }
         self
     }
@@ -1260,5 +1274,30 @@ mod tests {
         let mut bad = f;
         bad.id = "has space".into();
         assert!(CyberFindingReport::finalize("s".into(), vec![bad]).is_err());
+    }
+
+    #[test]
+    fn finalize_abstains_on_a_max_length_rationale_without_evidence() {
+        for len in [MAX_TEXT - 10, MAX_TEXT] {
+            let mut f = finding("f-long", CyberScenario::CodeReview, span());
+            f.evidence.clear();
+            f.rationale = "\u{e9}".repeat(len);
+            let report = CyberFindingReport::finalize("s".into(), vec![f])
+                .unwrap_or_else(|e| panic!("rationale of {len} chars: {e}"));
+            let got = &report.findings[0];
+            assert!(got.abstain && got.status == FindingStatus::Abstained);
+            assert!(got
+                .rationale
+                .ends_with("[abstained: no corpus evidence cited]"));
+            assert!(got.rationale.chars().count() <= MAX_TEXT);
+        }
+        // A rationale that was already over the limit is still refused.
+        let mut f = finding("f-over", CyberScenario::CodeReview, span());
+        f.evidence.clear();
+        f.rationale = "x".repeat(MAX_TEXT + 1);
+        assert!(matches!(
+            CyberFindingReport::finalize("s".into(), vec![f]),
+            Err(FindingError::Invalid { .. })
+        ));
     }
 }
