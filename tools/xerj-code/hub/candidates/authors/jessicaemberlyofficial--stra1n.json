@@ -2,8 +2,8 @@
  "corpus": "jessicaemberlyofficial--stra1n",
  "cloned_at": null,
  "status": "draft",
- "shelf": "CRYPTO",
- "domain": "an agent working on wip queries this for how JessicaEmberlyOfficial/Stra1n implements it: An encryption algorithm extension, built on-top of RSA (selected work: the project root)",
+ "shelf": "API",
+ "domain": "an agent working on wip queries this for how JessicaEmberlyOfficial/Stra1n implements it: An obfuscation layer built on-top of RSA (selected work: the project root)",
  "repos": [
   {
    "repo": "Stra1n",

@@ -1,0 +1,29 @@
+{
+ "corpus": "debezium--debezium",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "DB",
+ "domain": "an agent working on change-data-capture, kafka-connect, apache-kafka queries this for how debezium/debezium implements it: Change data capture for a variety of databases. Please log issues at https://github.com/debezium/dbz/issues (selected work: debezium-connect-plugins)",
+ "repos": [
+  {
+   "repo": "debezium",
+   "url": "https://github.com/debezium/debezium",
+   "sha": "57af375bbd89aee39c462ab8fb4983968ada97ed",
+   "licence": "author's permission (LICENSE at pin 57af375bbd89: NOASSERTION; repository: Apache-2.0)",
+   "review": {
+    "spdx": "NOASSERTION",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-11-10T14:28Z",
+    "consent_receipt": "0e84d3b6e61b",
+    "note": "Inclusion consented by the commit author by email at 2026-11-10T14:28Z (receipt 0e84d3b6e61b); selected commit 57af375bbd89: \"debezium/dbz#2614 Add the FieldValueMatches predicate for value-based\u2026\". LICENSE at pin 57af375bbd89: NOASSERTION (repository: Apache-2.0); used with the author's permission, with attribution. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @debezium, who has not added it."
+   },
+   "paths": [
+    "debezium-connect-plugins/src/main/java/io/debezium/transforms/metadata",
+    "debezium-connect-plugins/src/main/java/io/debezium/transforms/predicates",
+    "debezium-connect-plugins/src/test/java/io/debezium/transforms/predicates",
+    "documentation/modules/ROOT/pages/transformations"
+   ]
+  }
+ ]
+}

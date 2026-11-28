@@ -1,0 +1,23 @@
+{
+ "corpus": "g4m3rm1k3--upskillos",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on algebra, calculus, data queries this for how g4m3rm1k3/upskillos implements it: Open Education Platform (selected work: src/labs, src/courses, src/data)",
+ "repos": [
+  {
+   "repo": "upskillos",
+   "url": "https://github.com/g4m3rm1k3/upskillos",
+   "sha": "96abf7750f66ef27c421f33605c9513f814f1c81",
+   "licence": "GPL-3.0 (LICENSE file at pin 96abf7750f66, GitHub licence API 2026-11-28)",
+   "review": {
+    "spdx": "GPL-3.0",
+    "use": "approach-only",
+    "by": "author-consent",
+    "at": "2026-10-06T10:32Z",
+    "consent_receipt": "e3a6de84dfd7",
+    "note": "Inclusion consented by the commit author by email at 2026-10-06T10:32Z (receipt e3a6de84dfd7); selected commit 96abf7750f66: \"game studio updates\". LICENSE file at pin 96abf7750f66 detected as GPL-3.0 by the GitHub licence API on 2026-11-28; used under that licence with attribution."
+   }
+  }
+ ]
+}

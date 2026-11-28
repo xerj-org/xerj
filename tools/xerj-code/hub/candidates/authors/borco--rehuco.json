@@ -2,8 +2,8 @@
  "corpus": "borco--rehuco",
  "cloned_at": null,
  "status": "draft",
- "shelf": "DB",
- "domain": "an agent working on desktop-app, resource-management, cross-platform queries this for how borco/rehuco implements it: Keep track of the tutorials, courses and reference images you collect, without a database or an account. Cross-platform desktop app (Windows (selected work: packages/rehuco-core, packages/rehuco-agent)",
+ "shelf": "API",
+ "domain": "an agent working on desktop-app, resource-management, cross-platform queries this for how borco/rehuco implements it: Manage your collection of tutorials, reference images, assets and more. Cross-platform desktop app (Windows, macOS, Linux) (selected work: packages/rehuco-core, packages/rehuco-agent)",
  "repos": [
   {
    "repo": "rehuco",
