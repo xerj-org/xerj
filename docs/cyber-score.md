@@ -37,6 +37,22 @@ Both `epss` and `kev` are typed as `ThreatIntelField<T>`:
 `AssetContext` (`criticality`, `data_classification`, `exposure`,
 `compensating_controls`, `endpoint_target`) into a deterministic
 `BusinessImpact` (`PriorityTier::P1..P4` and provenance notes) sealed with an
-RFC 8785 (JCS) `report_sha256`. When `endpoint_target` is set, evaluation
+RFC 8785 (JCS) `report_sha256` (an unkeyed integrity digest, see below).
+When `endpoint_target` is set, evaluation
 requires `CyberScoreReport::evaluate_with_scope` with an active
 `cyber_scope::ScopeGuard`.
+
+## Verifying a report
+
+`CyberScoreReport::verify_json` (and `verify`) re-run the same input checks as
+`evaluate` (finding id, CVE ids, EPSS/KEV ranges and provenance, asset
+context), recompute the CVSS scores and business impact, and recompute the
+digest. Malformed input is an error, never a panic.
+
+`report_sha256` is an unkeyed SHA-256 of the JCS form: it detects accidental
+change, not forgery, because anyone can re-seal an edited report. For the same
+reason `verify_json` does not authorize anything: the echoed `scope` is
+whatever the report claims. Before treating a report with an `endpoint_target`
+as authorized, call `CyberScoreReport::recheck_scope` with your own
+`ScopeGuard`; it requires the echoed `WorkOrder` to equal the guard's scope,
+a trusted origin, a time inside the window, and an in-scope target.

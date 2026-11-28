@@ -1561,6 +1561,14 @@ impl CyberScoreReport {
         Ok(sha256(&bytes))
     }
 
+    /// Re-check every invariant: input validation, deterministic CVSS
+    /// recalculation, business-impact derivation, and the JCS digest.
+    ///
+    /// This proves internal consistency only. `report_sha256` is an unkeyed
+    /// SHA-256, so anyone can re-seal an edited report, and the echoed
+    /// `scope` is whatever the report claims. It does not authorize an
+    /// `endpoint_target`: call `recheck_scope` with the caller's own
+    /// `ScopeGuard` before treating a scoped report as authorized.
     pub fn verify(&self) -> Result<()> {
         if self.report_version != SCORE_REPORT_VERSION {
             return Err(ScoreError::InvalidThreatIntel("unsupported report_version"));
@@ -1607,6 +1615,44 @@ impl CyberScoreReport {
         Ok(())
     }
 
+    /// Re-authorize a (typically deserialized) report against the caller's
+    /// own `ScopeGuard`: the report must verify, its echoed `WorkOrder` must
+    /// equal `guard.scope()` (RFC 8785 comparison), the origin must be the
+    /// authorized control plane, `now` must be inside the window, and any
+    /// `endpoint_target` must be authorized by the guard.
+    pub fn recheck_scope(
+        &self,
+        guard: &ScopeGuard,
+        origin: InputOrigin,
+        now: DateTime<Utc>,
+    ) -> Result<()> {
+        self.verify()?;
+        let echoed = self.scope.as_ref().ok_or(ScoreError::ScopeRequired)?;
+        let same = serde_json_canonicalizer::to_vec(echoed)?
+            == serde_json_canonicalizer::to_vec(guard.scope())?;
+        if !same {
+            return Err(ScoreError::ScopeMismatch);
+        }
+        if origin != InputOrigin::AuthorizedControlPlane {
+            return Err(ScoreError::Scope(ScopeError::UntrustedInput));
+        }
+        let wo = guard.scope();
+        if now < wo.not_before {
+            return Err(ScoreError::Scope(ScopeError::NotYetValid));
+        }
+        if now > wo.expires_at {
+            return Err(ScoreError::Scope(ScopeError::Expired));
+        }
+        if let Some(target) = self
+            .asset_context
+            .as_ref()
+            .and_then(|a| a.endpoint_target.as_deref())
+        {
+            let _ = guard.authorize(target, origin, now)?;
+        }
+        Ok(())
+    }
+
     pub fn to_jcs(&self) -> Result<Vec<u8>> {
         self.verify()?;
         let out = serde_json_canonicalizer::to_vec(self)?;
@@ -1616,6 +1662,9 @@ impl CyberScoreReport {
         Ok(out)
     }
 
+    /// Parse untrusted JSON (duplicate keys and unknown members are errors)
+    /// and run `verify`. Like `verify`, this does not authorize anything;
+    /// use `recheck_scope` for reports that carry a `scope`.
     pub fn verify_json(bytes: &[u8]) -> Result<Self> {
         if bytes.len() > MAX_REPORT_BYTES {
             return Err(ScoreError::InvalidThreatIntel("report exceeds size limit"));
@@ -2610,5 +2659,83 @@ mod tests {
             let res = CyberScoreReport::verify_json(&forge(rep));
             assert!(res.is_err(), "{what}: forged report was accepted");
         }
+    }
+
+    #[test]
+    fn recheck_scope_rejects_a_made_up_scope_that_verify_json_accepts() {
+        let at = |d| Utc.with_ymd_and_hms(2026, 11, d, 0, 0, 0).unwrap();
+        let order = |targets: &[&str]| WorkOrder {
+            id: "wo-2026-11".into(),
+            authorization: "Signed ROE-42".into(),
+            targets: targets.iter().map(|t| (*t).into()).collect(),
+            not_before: at(5),
+            expires_at: at(7),
+        };
+        let trusted = InputOrigin::AuthorizedControlPlane;
+        let guard = ScopeGuard::from_work_order(Some(order(&["10.0.0.5"])), trusted).unwrap();
+        let asset = AssetContext {
+            asset_id: "db-1".into(),
+            criticality: AssetCriticality::High,
+            data_classification: DataClassification::Confidential,
+            exposure: AssetExposure::InternalNetwork,
+            compensating_controls: vec![],
+            endpoint_target: Some("10.0.0.5".into()),
+        };
+        let real = CyberScoreReport::evaluate_with_scope(
+            "finding-db",
+            None,
+            "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+            ThreatIntelField::absent("no EPSS pack"),
+            ThreatIntelField::absent("no KEV pack"),
+            Some(asset),
+            &guard,
+            trusted,
+            at(6),
+        )
+        .unwrap();
+        let real = CyberScoreReport::verify_json(&real.to_jcs().unwrap()).unwrap();
+        real.recheck_scope(&guard, trusted, at(6)).unwrap();
+
+        // A forged report with an invented scope verifies (the digest is
+        // unkeyed) but must not pass the caller's own scope recheck.
+        let mut fake = real.clone();
+        fake.scope = Some(WorkOrder {
+            id: "x".into(),
+            authorization: "x".into(),
+            ..order(&["192.168.0.0/16"])
+        });
+        let fake = CyberScoreReport::verify_json(&forge(fake)).unwrap();
+        assert!(matches!(
+            fake.recheck_scope(&guard, trusted, at(6)),
+            Err(ScoreError::ScopeMismatch)
+        ));
+
+        // Same scope, but the endpoint was swapped for one outside it.
+        let mut swapped = real.clone();
+        swapped.asset_context.as_mut().unwrap().endpoint_target = Some("10.0.0.6".into());
+        swapped.business_impact = derive_business_impact(
+            &swapped.cvss,
+            &swapped.epss,
+            &swapped.kev,
+            swapped.asset_context.as_ref(),
+        );
+        let swapped = CyberScoreReport::verify_json(&forge(swapped)).unwrap();
+        assert!(matches!(
+            swapped.recheck_scope(&guard, trusted, at(6)),
+            Err(ScoreError::Scope(ScopeError::OutOfScope))
+        ));
+
+        assert!(matches!(
+            real.recheck_scope(&guard, trusted, at(8)),
+            Err(ScoreError::Scope(ScopeError::Expired))
+        ));
+        assert!(matches!(
+            real.recheck_scope(&guard, InputOrigin::UntrustedRepository, at(6)),
+            Err(ScoreError::Scope(ScopeError::UntrustedInput))
+        ));
+        assert!(matches!(
+            present_intel_report().recheck_scope(&guard, trusted, at(6)),
+            Err(ScoreError::ScopeRequired)
+        ));
     }
 }
