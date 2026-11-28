@@ -34291,6 +34291,18 @@ impl Index {
         &self.data_dir
     }
 
+    /// A read lease on this index's current segment catalogue (#3745).
+    ///
+    /// While the returned guard is alive, the files of every segment it
+    /// lists stay on disk even if a merge retires them, so a snapshot copy
+    /// can read them all. A flush or merge that publishes during the copy
+    /// swaps in a new catalogue; comparing the lease against a later one
+    /// with `Arc::ptr_eq` detects that (the lease keeps the old `Arc` alive,
+    /// so its address cannot be reused).
+    pub fn segment_catalogue_lease(&self) -> xerj_storage::index_store::SnapshotReadGuard<'_> {
+        self.store.snapshot()
+    }
+
     /// Root of this index's write-ahead log — the directory holding either
     /// `*.wal` files (legacy single-WAL layout) or `s0`, `s1`, … shard
     /// subdirectories.

@@ -1,12 +1,16 @@
 # Snapshot and restore
 
 XERJ implements a subset of the Elasticsearch snapshot API. A snapshot is a
-recursive filesystem copy of one or more index directories into a repository
-directory, plus a `manifest.json` at the snapshot root. A restore copies those
-directories back and reopens the indices.
+filesystem copy of one or more index directories into a repository directory,
+plus a `manifest.json` at the snapshot root that records the size and SHA-256
+of every copied file. A restore copies those directories into a staging area,
+verifies every checksum, and only then swaps them in for the live indices and
+reopens them.
 
-Restore is destructive. It deletes the live index directory before copying the
-snapshot back. Read [Restore replaces index
+Restore replaces the selected indices with their snapshot-time state: every
+write made after the snapshot is gone. It no longer deletes anything before the
+snapshot has been verified, and an index whose reopen fails keeps its previous
+data. Read [Restore replaces index
 directories](#restore-replaces-index-directories) before you run one.
 
 Everything below was read out of the source. The handlers are in
@@ -146,23 +150,48 @@ is superuser-only; see [Authorization](#authorization).
 ### What gets copied, and when
 
 For each selected index the engine flushes the memtable and then copies the
-index directory recursively: WAL files, segment files, and the schema, settings
-and `es_mapping.json` files (`engine.rs:1669-1690`). The flush happens
-immediately before that index's own copy, inside the per-index loop, so indices
-are captured at different instants. There is no cross-index point-in-time
-consistency, and no lock stops writes arriving during the copy.
+index directory: WAL files, segment files, `snapshot.json` (the segment
+catalogue), and the schema, settings and `es_mapping.json` files
+(`Engine::copy_index_for_snapshot` in `engine.rs`, helpers in
+`xerj-engine/src/snapshot_copy.rs`). Each file is hashed with SHA-256 while it
+is copied and `fsync`ed, and each directory is `fsync`ed after its files.
 
-An index named in `indices` that does not exist on the node is skipped
-(`engine.rs:1670-1673`), but it is still listed in the manifest, because the
-manifest records the requested list rather than the copied list
-(`engine.rs:1657-1668`, `engine.rs:1692-1697`).
+Writes, flushes and merges are not stopped during the copy. Instead, each
+index copy is checked for consistency and retried if it is not:
+
+1. The copy holds a segment read lease, so files of segments a merge retires
+   mid-copy stay on disk until the copy is done.
+2. Segment files under `segments/` whose id the leased catalogue does not name
+   (the output of a flush or merge that published during the copy) are not
+   copied. On open, a `.seg` the catalogue does not name is resurrected, so
+   copying one would duplicate documents.
+3. The copy is accepted only if no new catalogue was published while it ran
+   and the copied `snapshot.json` names exactly the leased segment set.
+   Otherwise the index directory in the snapshot is cleared and the copy runs
+   again, up to 5 attempts.
+
+WAL files are copied as they are. A write racing the copy can leave a torn
+last record in the copied WAL, which WAL replay already tolerates after a
+crash; the documents in it were acknowledged after the snapshot started.
+
+Indices are still captured one after another, each at its own instant. There
+is no cross-index point-in-time consistency.
+
+The manifest lists the indices that were actually copied. A requested index
+that is not open on the node, or whose copy could not be made consistent in 5
+attempts, is left out of `indices` and reported in `failures`, and the
+snapshot `state` becomes `PARTIAL` (some indices copied) or `FAILED` (none
+copied). The HTTP status is still 200, as in Elasticsearch.
+
+`manifest.json` is written last, through a temporary file, `fsync` and rename.
+A snapshot directory without a manifest is not a usable snapshot.
 
 ### Response
 
 The operation is synchronous. There is no `wait_for_completion` on create. The
 response is `{"accepted": true, "snapshot": <manifest>}` where the manifest is
-the same JSON written to `manifest.json` (`es_compat.rs:23256-23260`,
-`engine.rs:1692-1712`):
+the JSON written to `manifest.json` without its `xerj_files` key (the per-file
+sizes and digests, which can run to thousands of entries):
 
 ```json
 {
@@ -182,13 +211,26 @@ the same JSON written to `manifest.json` (`es_compat.rs:23256-23260`,
 }
 ```
 
+A requested index that was not copied appears in `failures`:
+
+```json
+"indices": ["logs-2026-08"],
+"state": "PARTIAL",
+"failures": [{"index": "logs-2026-09", "shard_id": 0, "reason": "index not found", "status": "NOT_FOUND"}],
+"shards": {"total": 2, "failed": 1, "successful": 1}
+```
+
+The on-disk `manifest.json` additionally carries
+`"xerj_files": {"<index>": {"<relative path>": {"size": N, "sha256": "<hex>"}}}`,
+which restore verifies.
+
 The timestamps are real. `start_time_in_millis` is sampled before the flush and
 copy work begins and `end_time_in_millis` after it finishes, so
 `duration_in_millis` is the elapsed wall-clock time of the copy
 (`engine.rs:1655`, `engine.rs:1692`, `engine.rs:1702`).
 
-The `shards` counts are index counts, not shard counts: all three are derived
-from the length of the index list (`engine.rs:1704-1707`). `version` is the
+The `shards` counts are index counts, not shard counts: `total` is the number of
+requested indices, `successful` the number copied and `failed` the rest. `version` is the
 hardcoded string `"8.13.0"`, which is the ES protocol version XERJ reports, not
 a XERJ version.
 
@@ -224,25 +266,51 @@ curl -sS -X POST 'localhost:9200/_snapshot/backups/2026-08-04/_restore?wait_for_
   -d '{"indices":"logs-2026-08"}'
 ```
 
-For every index it selects, the restore loop (`engine.rs:1857-1892`):
+A restore runs in two phases (`Engine::restore_snapshot`,
+`Engine::stage_restore` and `Engine::swap_in_restored_index` in `engine.rs`).
 
-1. removes the index from the live index map,
-2. calls `remove_dir_all` on `<data_dir>/<index>`,
-3. recreates the directory and copies the snapshot's copy back,
-4. reopens the index and reloads its persisted ES mapping.
+**Stage and verify.** Every selected index is copied out of the snapshot into
+`<data_dir>/_restore/<uuid>/new/<index>`, hashing each file. When the manifest
+has `xerj_files`, the staged files must match it exactly: a file with a
+different size or SHA-256, a listed file that is missing, or a file the
+manifest does not list refuses the restore. A selected index with no directory
+in the snapshot, or with no checksum entry in a manifest that has
+`xerj_files`, also refuses it. A refusal is an HTTP 500 `store_exception`
+whose reason names the index and the first files that failed. Nothing live has
+been touched at that point: every index keeps serving its current data, and
+the staging directory is removed.
 
-Every document written to that index after the snapshot was taken is gone. So
-is every mapping change. There is no merge mode, no dry run, and no way to
-restore under a different name (see the rejected options below). If the reopen
-in step 4 fails, the index is recorded in the engine's `failed_indices` map and
-the loop continues to the next index (`engine.rs:1895-1898`), so the old data
-is already deleted at that point.
+**Swap.** Then, for each staged index in turn:
 
-The list of index names in the response is the set the filter selected. An
-index whose snapshot directory was missing is skipped with a warning
-(`engine.rs:1836-1840`) and one whose reopen failed is also skipped, but both
-still appear in that list. Treat it as "what was attempted", not as proof of
-success.
+1. the live handle is taken out of service the way a delete does it (merges
+   stopped, a bounded wait for in-flight requests),
+2. `<data_dir>/<index>` is renamed to `_restore/<uuid>/old/<index>`,
+3. the staged copy is renamed to `<data_dir>/<index>`,
+4. the index is reopened and its persisted ES mapping reloaded,
+5. the previous directory is removed through `<data_dir>/_trash`.
+
+If step 4 fails (for example a mapping blob that does not parse), the restored
+copy is moved away, the previous directory is renamed back, and the previous
+handle is put back in service, so that index keeps its previous data and keeps
+accepting writes. The restore then returns HTTP 500 naming each index that was
+rolled back and listing the indices that were restored. Indices restored
+before the failure stay restored: the swap is per index, not across indices.
+
+On success, every document written to a restored index after the snapshot was
+taken is gone, and so is every mapping change. There is no merge mode, no dry
+run, and no way to restore under a different name (see the rejected options
+below). The list of index names in the response is the set that was restored.
+
+**Snapshots without checksums.** A snapshot written before this change, and a
+Corpus Hub pack built from one, has no `xerj_files` in its manifest. It still
+restores through the same staged swap, but its files cannot be verified; a
+warning is logged for each such index.
+
+**Crash during a restore.** The staging directory `<data_dir>/_restore` is not
+opened as an index and is not cleaned at boot. A crash between steps 2 and 3
+leaves the index's only copy at `_restore/<uuid>/old/<index>`; move it back to
+`<data_dir>/<index>` before restarting to recover it. Any other leftover
+`_restore/<uuid>` directory is a staging copy and can be deleted.
 
 ### Selecting indices to restore
 
@@ -428,9 +496,13 @@ Confirmed absent from the code, not merely undocumented:
   `data_dir`.
 - **Compression or encryption of the copy.** Files are copied as they are on
   disk.
-- **Point-in-time consistency across indices,** and any guard against
-  concurrent writes or a concurrent restore. See [What gets copied, and
-  when](#what-gets-copied-and-when).
+- **Point-in-time consistency across indices,** and any guard against a
+  concurrent restore of the same index. Each index copy is made consistent on
+  its own; see [What gets copied, and when](#what-gets-copied-and-when).
+- **Automatic cleanup of an interrupted restore.** See "Crash during a
+  restore" above.
+- **Object-storage (`storage.backend = "s3"`) awareness.** A snapshot copies
+  the node's local index directory; it does not read or write the bucket.
 
 ## Related
 

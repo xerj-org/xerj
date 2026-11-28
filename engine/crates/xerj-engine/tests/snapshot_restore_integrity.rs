@@ -1,0 +1,431 @@
+//! Issue #3745: snapshot create/restore must be something a recovery can
+//! rely on.
+//!
+//! * Restore stages and verifies the snapshot before touching the live index:
+//!   a flipped byte in a snapshot file is refused and the live index keeps
+//!   every document (on main the live directory was deleted first).
+//! * A restore whose reopen fails puts the previous directory and handle back.
+//! * The manifest lists what was copied, not what was asked for, and says
+//!   PARTIAL / FAILED when an index is missing.
+//! * A snapshot taken under a concurrent writer and force-merge restores with
+//!   no duplicated or lost acknowledged documents.
+
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::Arc;
+
+use serde_json::{json, Value};
+use sha2::{Digest, Sha256};
+use tempfile::TempDir;
+use xerj_common::config::Config;
+use xerj_common::types::Schema;
+use xerj_engine::Engine;
+use xerj_query::parse_request;
+
+fn make_engine(dir: &TempDir) -> Engine {
+    let mut config = Config::default();
+    config.server.data_dir = dir.path().to_str().unwrap().to_string();
+    Engine::new(config).expect("engine::new")
+}
+
+async fn count(engine: &Engine, index: &str) -> u64 {
+    let req = parse_request(&json!({
+        "query": {"match_all": {}},
+        "size": 0,
+        "track_total_hits": true
+    }))
+    .unwrap();
+    engine
+        .get_index(index)
+        .expect("index is open")
+        .search(&req)
+        .await
+        .unwrap()
+        .total
+        .value
+}
+
+async fn index_docs(engine: &Engine, index: &str, from: usize, to: usize) {
+    let idx = engine.get_index(index).unwrap();
+    for i in from..to {
+        idx.index_document(
+            Some(format!("d{i}")),
+            json!({"n": i, "body": "hello world"}),
+        )
+        .await
+        .unwrap();
+    }
+}
+
+fn read_manifest(snap: &std::path::Path) -> Value {
+    serde_json::from_slice(&std::fs::read(snap.join("manifest.json")).unwrap()).unwrap()
+}
+
+fn write_manifest(snap: &std::path::Path, m: &Value) {
+    std::fs::write(snap.join("manifest.json"), serde_json::to_vec(m).unwrap()).unwrap();
+}
+
+fn sha256_hex(bytes: &[u8]) -> String {
+    Sha256::digest(bytes)
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect()
+}
+
+fn restore_dir_is_clean(dir: &TempDir) -> bool {
+    let root = dir.path().join(xerj_engine::engine::SNAPSHOT_RESTORE_DIR);
+    match std::fs::read_dir(&root) {
+        Ok(mut rd) => rd.next().is_none(),
+        Err(_) => true,
+    }
+}
+
+/// The largest regular file under `dir/segments` (a `.seg`).
+fn a_segment_file(dir: &std::path::Path) -> std::path::PathBuf {
+    let mut best: Option<(u64, std::path::PathBuf)> = None;
+    for e in std::fs::read_dir(dir.join("segments")).unwrap().flatten() {
+        let p = e.path();
+        if p.extension().and_then(|x| x.to_str()) != Some("seg") {
+            continue;
+        }
+        let len = e.metadata().unwrap().len();
+        if best.as_ref().is_none_or(|(l, _)| len > *l) {
+            best = Some((len, p));
+        }
+    }
+    best.expect("snapshot holds a .seg file").1
+}
+
+#[tokio::test]
+async fn flipped_byte_in_snapshot_is_refused_and_live_index_keeps_every_doc() {
+    let dir = TempDir::new().unwrap();
+    let engine = make_engine(&dir);
+    let repo = dir.path().join("repo");
+    let repo_path = repo.to_str().unwrap();
+
+    engine.create_index("logs", Schema::empty()).unwrap();
+    index_docs(&engine, "logs", 0, 50).await;
+    engine.flush_index("logs").await.unwrap();
+    engine
+        .create_snapshot(repo_path, "s1", Some(vec!["logs".into()]))
+        .await
+        .unwrap();
+
+    // Ten more documents after the snapshot: the live index has 60.
+    index_docs(&engine, "logs", 50, 60).await;
+    assert_eq!(count(&engine, "logs").await, 60);
+
+    // Bit rot in the repository.
+    let seg = a_segment_file(&repo.join("s1").join("logs"));
+    let mut bytes = std::fs::read(&seg).unwrap();
+    let mid = bytes.len() / 2;
+    bytes[mid] ^= 0xff;
+    std::fs::write(&seg, &bytes).unwrap();
+
+    let err = engine
+        .restore_snapshot(repo_path, "s1", Some(vec!["logs".into()]))
+        .await
+        .expect_err("a corrupt snapshot must not restore");
+    let msg = format!("{err}");
+    assert!(msg.contains("checksum"), "error names the cause: {msg}");
+    assert!(
+        msg.contains("sha256 mismatch"),
+        "error names the file: {msg}"
+    );
+
+    // The live index was not touched: still open, still 60 documents.
+    assert_eq!(
+        count(&engine, "logs").await,
+        60,
+        "the live index must survive a refused restore"
+    );
+    assert!(restore_dir_is_clean(&dir), "staging copy cleaned up");
+
+    // A restart sees the same 60 documents (nothing on disk was swapped).
+    drop(engine);
+    let engine = make_engine(&dir);
+    assert_eq!(count(&engine, "logs").await, 60);
+}
+
+#[tokio::test]
+async fn truncated_or_extra_snapshot_file_is_refused() {
+    let dir = TempDir::new().unwrap();
+    let engine = make_engine(&dir);
+    let repo = dir.path().join("repo");
+    let repo_path = repo.to_str().unwrap();
+
+    engine.create_index("a", Schema::empty()).unwrap();
+    index_docs(&engine, "a", 0, 20).await;
+    engine.flush_index("a").await.unwrap();
+    engine
+        .create_snapshot(repo_path, "s1", Some(vec!["a".into()]))
+        .await
+        .unwrap();
+    engine
+        .create_snapshot(repo_path, "s2", Some(vec!["a".into()]))
+        .await
+        .unwrap();
+    index_docs(&engine, "a", 20, 25).await;
+
+    // s1: a truncated segment.
+    let seg = a_segment_file(&repo.join("s1").join("a"));
+    let bytes = std::fs::read(&seg).unwrap();
+    std::fs::write(&seg, &bytes[..bytes.len() - 1]).unwrap();
+    let msg = format!(
+        "{}",
+        engine
+            .restore_snapshot(repo_path, "s1", None)
+            .await
+            .unwrap_err()
+    );
+    assert!(msg.contains("bytes, expected"), "{msg}");
+
+    // s2: a file that is not in the manifest (a stray orphan segment would be
+    // resurrected on open and duplicate documents).
+    std::fs::write(repo.join("s2").join("a").join("stray"), b"x").unwrap();
+    let msg = format!(
+        "{}",
+        engine
+            .restore_snapshot(repo_path, "s2", None)
+            .await
+            .unwrap_err()
+    );
+    assert!(msg.contains("not in the manifest"), "{msg}");
+
+    assert_eq!(count(&engine, "a").await, 25, "live index untouched");
+    assert!(restore_dir_is_clean(&dir));
+}
+
+#[tokio::test]
+async fn failed_reopen_after_verified_copy_puts_the_previous_index_back() {
+    let dir = TempDir::new().unwrap();
+    let engine = make_engine(&dir);
+    let repo = dir.path().join("repo");
+    let repo_path = repo.to_str().unwrap();
+
+    engine.create_index("m", Schema::empty()).unwrap();
+    index_docs(&engine, "m", 0, 30).await;
+    engine
+        .create_snapshot(repo_path, "s1", Some(vec!["m".into()]))
+        .await
+        .unwrap();
+    index_docs(&engine, "m", 30, 40).await;
+
+    // A snapshot whose checksums are consistent but whose mapping blob does
+    // not parse: verification passes, the reopen fails (#202 refuses to serve
+    // an index with a reduced mapping).
+    let snap = repo.join("s1");
+    let bad = b"{ not json";
+    std::fs::write(snap.join("m").join("es_mapping.json"), bad).unwrap();
+    let mut manifest = read_manifest(&snap);
+    manifest["xerj_files"]["m"]["es_mapping.json"] =
+        json!({"size": bad.len(), "sha256": sha256_hex(bad)});
+    write_manifest(&snap, &manifest);
+
+    let err = engine
+        .restore_snapshot(repo_path, "s1", None)
+        .await
+        .expect_err("reopen fails");
+    let msg = format!("{err}");
+    assert!(msg.contains("kept its previous data"), "{msg}");
+
+    // The previous handle is back in service with all 40 documents, and it
+    // still accepts writes.
+    assert_eq!(count(&engine, "m").await, 40);
+    index_docs(&engine, "m", 40, 41).await;
+    assert_eq!(count(&engine, "m").await, 41);
+    assert!(restore_dir_is_clean(&dir));
+
+    drop(engine);
+    let engine = make_engine(&dir);
+    assert_eq!(
+        count(&engine, "m").await,
+        41,
+        "the previous copy is on disk"
+    );
+}
+
+#[tokio::test]
+async fn verified_restore_rolls_back_and_cleans_up() {
+    let dir = TempDir::new().unwrap();
+    let engine = make_engine(&dir);
+    let repo = dir.path().join("repo");
+    let repo_path = repo.to_str().unwrap();
+
+    engine.create_index("r", Schema::empty()).unwrap();
+    index_docs(&engine, "r", 0, 30).await;
+    engine.flush_index("r").await.unwrap();
+    index_docs(&engine, "r", 30, 35).await; // memtable + WAL only
+    let resp = engine
+        .create_snapshot(repo_path, "s1", Some(vec!["r".into()]))
+        .await
+        .unwrap();
+    assert_eq!(resp["state"], "SUCCESS");
+    assert!(
+        resp.get("xerj_files").is_none(),
+        "per-file digests stay out of the response"
+    );
+    let manifest = read_manifest(&repo.join("s1"));
+    let files = manifest["xerj_files"]["r"].as_object().unwrap();
+    assert!(
+        files.keys().any(|k| k.starts_with("segments/")),
+        "{files:?}"
+    );
+    assert!(files
+        .values()
+        .all(|f| f["sha256"].as_str().unwrap().len() == 64));
+
+    index_docs(&engine, "r", 35, 50).await;
+    assert_eq!(count(&engine, "r").await, 50);
+    let restored = engine
+        .restore_snapshot(repo_path, "s1", None)
+        .await
+        .unwrap();
+    assert_eq!(restored, vec!["r".to_string()]);
+    assert_eq!(count(&engine, "r").await, 35);
+    assert!(restore_dir_is_clean(&dir));
+
+    // Restoring an index that no longer exists creates it.
+    engine.delete_index("r").await.unwrap();
+    engine
+        .restore_snapshot(repo_path, "s1", None)
+        .await
+        .unwrap();
+    assert_eq!(count(&engine, "r").await, 35);
+}
+
+#[tokio::test]
+async fn legacy_snapshot_without_checksums_still_restores() {
+    let dir = TempDir::new().unwrap();
+    let engine = make_engine(&dir);
+    let repo = dir.path().join("repo");
+    let repo_path = repo.to_str().unwrap();
+
+    engine.create_index("old", Schema::empty()).unwrap();
+    index_docs(&engine, "old", 0, 12).await;
+    engine
+        .create_snapshot(repo_path, "s1", Some(vec!["old".into()]))
+        .await
+        .unwrap();
+    // What a pre-#3745 build (or a Corpus Hub pack built by one) wrote.
+    let snap = repo.join("s1");
+    let mut manifest = read_manifest(&snap);
+    manifest.as_object_mut().unwrap().remove("xerj_files");
+    write_manifest(&snap, &manifest);
+
+    index_docs(&engine, "old", 12, 20).await;
+    engine
+        .restore_snapshot(repo_path, "s1", None)
+        .await
+        .unwrap();
+    assert_eq!(count(&engine, "old").await, 12);
+}
+
+#[tokio::test]
+async fn manifest_lists_what_was_copied_and_reports_partial() {
+    let dir = TempDir::new().unwrap();
+    let engine = make_engine(&dir);
+    let repo = dir.path().join("repo");
+    let repo_path = repo.to_str().unwrap();
+
+    engine.create_index("a", Schema::empty()).unwrap();
+    index_docs(&engine, "a", 0, 3).await;
+
+    let partial = engine
+        .create_snapshot(repo_path, "p", Some(vec!["a".into(), "ghost".into()]))
+        .await
+        .unwrap();
+    assert_eq!(partial["state"], "PARTIAL", "{partial}");
+    assert_eq!(partial["indices"], json!(["a"]), "only what was copied");
+    assert_eq!(partial["failures"][0]["index"], "ghost");
+    assert_eq!(partial["shards"]["total"], 2);
+    assert_eq!(partial["shards"]["successful"], 1);
+    assert_eq!(partial["shards"]["failed"], 1);
+    assert_eq!(read_manifest(&repo.join("p"))["state"], "PARTIAL");
+
+    let failed = engine
+        .create_snapshot(repo_path, "f", Some(vec!["ghost".into()]))
+        .await
+        .unwrap();
+    assert_eq!(failed["state"], "FAILED", "{failed}");
+    assert_eq!(failed["indices"], json!([]));
+
+    // The PARTIAL snapshot restores the index it does hold.
+    engine.restore_snapshot(repo_path, "p", None).await.unwrap();
+    assert_eq!(count(&engine, "a").await, 3);
+}
+
+/// A snapshot taken while a writer flushes small segments and a merger keeps
+/// force-merging them. Every attempt either copies one coherent catalogue or
+/// retries; the restored index must hold no duplicates (orphan merge output
+/// would be resurrected next to its inputs) and no fewer documents than were
+/// acknowledged before the snapshot started.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn snapshot_under_concurrent_writes_and_merges_restores_consistently() {
+    let dir = TempDir::new().unwrap();
+    let engine = make_engine(&dir);
+    let repo = dir.path().join("repo");
+    let repo_path = repo.to_str().unwrap().to_string();
+    engine.create_index("busy", Schema::empty()).unwrap();
+    index_docs(&engine, "busy", 0, 200).await;
+    engine.flush_index("busy").await.unwrap();
+
+    let acked = Arc::new(AtomicU64::new(200));
+    let stop = Arc::new(AtomicBool::new(false));
+    let writer = {
+        let (engine, acked, stop) = (engine.clone(), acked.clone(), stop.clone());
+        tokio::spawn(async move {
+            let mut i = 200usize;
+            while !stop.load(Ordering::Acquire) {
+                index_docs(&engine, "busy", i, i + 25).await;
+                i += 25;
+                acked.store(i as u64, Ordering::Release);
+                engine.flush_index("busy").await.unwrap();
+            }
+        })
+    };
+    let merger = {
+        let (engine, stop) = (engine.clone(), stop.clone());
+        tokio::spawn(async move {
+            while !stop.load(Ordering::Acquire) {
+                let _ = engine.get_index("busy").unwrap().force_merge(1).await;
+                tokio::task::yield_now().await;
+            }
+        })
+    };
+    tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+
+    let mut states = Vec::new();
+    for round in 0..3 {
+        let before = acked.load(Ordering::Acquire);
+        let snap = engine
+            .create_snapshot(&repo_path, &format!("s{round}"), Some(vec!["busy".into()]))
+            .await
+            .unwrap();
+        let after = acked.load(Ordering::Acquire);
+        states.push((before, after, snap["state"].as_str().unwrap().to_string()));
+    }
+    stop.store(true, Ordering::Release);
+    writer.await.unwrap();
+    merger.await.unwrap();
+
+    for (round, (before, after, state)) in states.into_iter().enumerate() {
+        if state != "SUCCESS" {
+            // Allowed under extreme contention, but then it must say so and
+            // list nothing it did not copy.
+            let m = read_manifest(&repo.join(format!("s{round}")));
+            assert_eq!(m["indices"], json!([]), "{m}");
+            continue;
+        }
+        engine
+            .restore_snapshot(&repo_path, &format!("s{round}"), None)
+            .await
+            .unwrap();
+        let n = count(&engine, "busy").await;
+        let live = engine.get_index("busy").unwrap().live_doc_count();
+        assert!(
+            n >= before && n <= after + 25,
+            "round {round}: restored {n} docs, acked {before}..{after}"
+        );
+        assert_eq!(n, live, "round {round}: search total and live count agree");
+    }
+}
