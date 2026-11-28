@@ -76,7 +76,7 @@ pub use replication::{
     ReplicationEntry, ReplicationMode, ReplicationOp, ReplicationResult, WalReplicator,
 };
 pub use router::jump_hash;
-pub use router::ShardRouter;
+pub use router::{ShardCopies, ShardRouter};
 pub use runner::{ClusterRunner, ClusterRunnerBuilder};
 pub use search::{merge_search_responses, SearchHit, SearchMessage};
 pub use shard::{

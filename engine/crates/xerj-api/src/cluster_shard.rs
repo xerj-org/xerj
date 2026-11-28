@@ -802,6 +802,7 @@ impl xerj_cluster::ShardHandler for ApiShardHandler {
             ShardOp::RetainReplicaDocs { index, shard, ids } => {
                 retain_replica_docs(&self.state, &index, shard, &ids).await
             }
+            ShardOp::Ping => ShardResult::http(200, "{}"),
         }
     }
 }

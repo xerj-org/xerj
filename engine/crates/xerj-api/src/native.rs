@@ -1112,7 +1112,6 @@ pub async fn cluster_health(State(state): State<AppState>) -> impl IntoResponse 
     } else {
         crate::es_compat::configured_node_count(&state.config)
     };
-    let took_ms = started.elapsed().as_millis() as u64;
     let mut data = serde_json::json!({
         "cluster_name": "xerj",
         "status": h.status,
@@ -1125,6 +1124,50 @@ pub async fn cluster_health(State(state): State<AppState>) -> impl IntoResponse 
     if cluster_transport_degraded {
         data["cluster_transport"] = serde_json::json!("degraded");
     }
+    // Cluster mode: the same shard-aware accounting `/_cluster/health` uses
+    // (crate::cluster_health). The status is the worse of the engine's own
+    // health and the shard health, and the node count is the members that
+    // answered the liveness probe.
+    let names = state.engine.index_name_list();
+    if let Some(live) = crate::cluster_health::probe_members(&state, &names).await {
+        let mut active_primary = 0u32;
+        let mut active = 0u32;
+        let mut unassigned_primary = 0u32;
+        let mut unassigned = 0u32;
+        let mut statuses: Vec<&'static str> = Vec::new();
+        for name in names
+            .iter()
+            .filter(|n| !crate::cluster_health::is_replica_store(n))
+        {
+            if let Some(ph) = crate::cluster_health::planned_index_health(&state, name, &live) {
+                active_primary += ph.active_primary_shards();
+                active += ph.active_shards();
+                unassigned_primary += ph.unassigned_primary_shards();
+                unassigned += ph.unassigned_primary_shards() + ph.unassigned_replica_shards();
+                statuses.push(ph.status());
+            }
+        }
+        let engine_status = h.status.to_string();
+        statuses.push(match engine_status.as_str() {
+            "red" => "red",
+            "yellow" => "yellow",
+            _ => "green",
+        });
+        data["status"] = serde_json::json!(crate::cluster_health::worst_status(statuses));
+        if !cluster_transport_degraded {
+            data["number_of_nodes"] = serde_json::json!(live.live_count());
+            data["number_of_data_nodes"] = serde_json::json!(live.live_count());
+        }
+        data["active_primary_shards"] = serde_json::json!(active_primary);
+        data["active_shards"] = serde_json::json!(active);
+        data["unassigned_shards"] = serde_json::json!(unassigned);
+        data["unassigned_primary_shards"] = serde_json::json!(unassigned_primary);
+        let unreachable = live.unreachable();
+        if !unreachable.is_empty() {
+            data["unreachable_nodes"] = serde_json::json!(unreachable);
+        }
+    }
+    let took_ms = started.elapsed().as_millis() as u64;
     let resp = NativeResponse::new(data, took_ms, &request_id);
     Json(resp).into_response()
 }

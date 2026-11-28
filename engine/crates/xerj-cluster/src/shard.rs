@@ -325,6 +325,13 @@ pub enum ShardOp {
         shard: u32,
         ids: Vec<String>,
     },
+    /// Liveness probe. A member that serves shard calls answers 200 and
+    /// does nothing else. `/_cluster/health` sends it to every member to
+    /// decide which primaries and replicas are active.
+    ///
+    /// Appended last so the serialized tags of the variants above do not
+    /// move.
+    Ping,
 }
 
 /// What the owner sends back. `status` is an HTTP status; `body` is JSON.

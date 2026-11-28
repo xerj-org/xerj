@@ -4475,6 +4475,13 @@ impl Engine {
         }
     }
 
+    /// Every shard of `index`'s plan with its primary, placed replicas and
+    /// in-sync replicas, as this node's router holds them. `None` when the
+    /// index has no shard plan (single-node, or created outside the plan).
+    pub fn cluster_shard_copies(&self, index: &str) -> Option<Vec<xerj_cluster::ShardCopies>> {
+        self.shard_router.read().shard_copies(index)
+    }
+
     /// Primary node id for one shard of `index`, when the plan names one.
     pub fn shard_primary(&self, index: &str, shard: u32) -> Option<String> {
         self.shard_router.read().primary_node(index, shard)

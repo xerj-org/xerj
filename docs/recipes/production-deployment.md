@@ -710,6 +710,40 @@ Second, the secret is cluster-*wide*, so it proves "this peer is a cluster
 member", not "this peer is node n2" — a compromised member can impersonate any
 other member. Per-node identity needs mTLS, which is not implemented.
 
+### Cluster health in cluster mode
+
+On a node that is part of a ring, `GET /_cluster/health` and
+`GET /v1/cluster/health` count shard copies rather than configured replicas.
+For each index created through the replicated shard plan, health reads every
+shard's primary, its placed replicas and the in-sync set, and sends one
+liveness probe to every member over the shard-call path:
+
+- a **primary** is active when its node answers the probe;
+- a **replica** is active when it is in the shard's in-sync set *and* its node
+  answers. A replica that missed an acknowledged write stays unassigned until
+  the backfill copies the write and republishes it in sync;
+- `status` is `red` when any primary is not active, `yellow` when every
+  primary is active but some replica is not, and `green` otherwise;
+- `number_of_nodes` is the number of members that answered the probe (this
+  node included), and `xerj_unreachable_nodes` (`unreachable_nodes` on
+  `/v1/cluster/health`) lists the members that did not, only when there are
+  any;
+- `?level=indices` and `?level=shards` report the same counts per index and
+  per shard. The hidden `.xerj_replica_*` stores are counted as replicas of
+  their index, not listed as indices;
+- `wait_for_status`, `wait_for_nodes` and `wait_for_active_shards` are
+  re-checked every 100 ms until `timeout` (default `30s`), then answer `408`
+  with `timed_out: true` if still unmet. `wait_for_status` uses the full
+  ES comparison here (`green` is unmet on a yellow ring).
+
+What it does not do: health reports a stopped primary as `red`, but nothing
+promotes a replica, so writes to that shard keep failing until the node
+returns. `relocating_shards` and `initializing_shards` are always `0` because
+there is no shard relocation. Single-node health is unchanged (configured
+replicas count as unassigned). This behaviour is verified by the in-process
+three-node tests in `engine/crates/xerj-api/tests/cluster_health_shards.rs`,
+not by a live capture against a TCP ring like the rest of this recipe.
+
 Cluster mode remains experimental — cross-cluster replication and disaster
 recovery are out of scope. For production HA today, mirror via snapshot/restore
 on a schedule, or dual-write to two independent single nodes at the application
