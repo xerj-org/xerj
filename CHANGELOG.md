@@ -51,6 +51,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   calculator), black-box and exploitability findings
   require a `ScopeGuard` and echo it, and reports carry an RFC 8785 SHA-256
   receipt. A shared library primitive, not a wired cyber recipe.
+- Deterministic `cyber.fuzz_plan` planner in `xerj_common::cyber_fuzz_plan`
+  (Refs #2773, #2767, #2769), built on the shared finding schema: ranked
+  targets and matched crash buckets are `CyberFinding` values
+  (`scenario: FuzzPlan`, `CorpusEvidenceRef` evidence, `FindingSeverity` as the
+  only severity type) sealed by `CyberFindingReport::finalize`. It ranks
+  parser, decoder, and deserializer entry points by input-surface signals and
+  cited corpus bugs (no model; uncited candidates are abstained), selects seed
+  corpora and dictionaries with an `Excluded` licence gate and pin provenance
+  (an `ApproachOnly` seed or token contributes only hashes and provenance,
+  never corpus bytes, to the report or the harness skeletons), deduplicates
+  crashes by a normalized stack hash, and emits cargo-fuzz, libFuzzer, and
+  AFL++ harness skeletons as text.
 - **`wait_for_active_shards` on document writes (#3757, part of #1170).**
   Index, auto-id index, `_create`, `_update`, `DELETE /{index}/_doc/{id}`
   and `_bulk` used to accept the parameter and ignore it. They now read
