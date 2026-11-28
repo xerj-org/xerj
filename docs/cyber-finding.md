@@ -18,7 +18,7 @@ advisory):
 | `cwe` | Optional `CWE-<digits>` (positive, no leading zero, up to six digits) |
 | `location` | `source_span` (#2771) or `endpoint` (#2772) |
 | `severity` | `info`, `low`, `medium`, `high`, `critical` |
-| `cvss_vector`, `cvss_score` | Optional. A `cvss_vector` must be a complete `CVSS:3.1` base vector, and both `severity` and `cvss_score` (if set) must equal what it computes to (`0.0` info, `<4.0` low, `<7.0` medium, `<9.0` high, else critical); `CVSS:4.0` vectors are refused until the `cyber.score` calculator (#2775) can verify them. With no vector, a score must be finite in `0.0..=10.0` and agree with `severity` |
+| `cvss_vector`, `cvss_score` | Optional. A `cvss_vector` must be a valid `CVSS:3.1` or `CVSS:4.0` vector, and both `severity` and `cvss_score` (if set) must equal the effective score `cyber_score` (#2775) computes for it (`0.0` info, `<4.0` low, `<7.0` medium, `<9.0` high, else critical). With no vector, a score must be finite in `0.0..=10.0` and agree with `severity` |
 | `evidence` | Corpus references (below) |
 | `status` | `confirmed`, `candidate`, `not_reachable`, `abstained` |
 | `confidence` | Optional calibrated `hub_evidence::Confidence` |
@@ -45,11 +45,15 @@ and commit. Duplicate references are refused.
 ### CVSS
 
 The vector is the evidence for the rating, so it is recomputed rather than
-trusted: `severity` and `cvss_score` are checked against the CVSS v3.1 base
-score of `cvss_vector`, so a Critical vector cannot be sealed as Info. Only a
-complete, canonically ordered `CVSS:3.1` base vector is accepted. Temporal or
-Environmental metrics and `CVSS:4.0` vectors are refused until the shared
-calculator in #2775 is available to this module.
+trusted: `severity` and `cvss_score` are checked against the score the shared
+calculator `cyber_score::CvssEvaluation::parse(vector)?.effective_score()`
+gives, so a Critical vector cannot be sealed as Info. That is the same score a
+`cyber_score::CyberScoreReport` reports for the vector: for `CVSS:3.1` the
+Environmental score if any Environmental metric is set, else the Temporal
+score if any Temporal metric is set, else the Base score; for `CVSS:4.0` the
+CVSS-B, -BT, -BE or -BTE score. A vector the calculator rejects (incomplete,
+duplicate or unknown metrics, a `CVSS:4.0` vector out of canonical order,
+`CVSS:3.0`) is refused.
 
 ## No finding without evidence
 
@@ -75,7 +79,13 @@ authorization window and trusted origin are checked for the whole report, each
 endpoint target must be authorized (out-of-scope refuses the whole report, even
 for an abstained finding), `blackbox` findings must be endpoints, and the work
 order is echoed in `scope`. `recheck_scope` re-authorizes a deserialized report
-against the caller's own guard and refuses a mismatched echo. Authorization
+against the caller's own guard and refuses a mismatched echo.
+
+`verify_json` does not check scope. The echoed `scope` in a report is only
+what the report claims, and the receipt is an unkeyed hash, so anyone can
+produce a well-formed report with any `scope`. Before trusting the scope or
+any endpoint finding of a report you did not build yourself, call
+`recheck_scope` with your own `ScopeGuard`. Authorization
 remains the caller's control-plane decision; repository text cannot grant it.
 
 ## Receipt

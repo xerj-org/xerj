@@ -8,6 +8,7 @@
 //! names. Hashes establish integrity of the report, not truth of its claims.
 
 use crate::cyber_scope::{InputOrigin, ScopeError, ScopeGuard, WorkOrder};
+use crate::cyber_score::CvssEvaluation;
 use crate::hub_evidence::{jcs_canonicalize, sha256, Confidence, PinnedCitation};
 use chrono::{DateTime, NaiveDate, Utc};
 use serde::{Deserialize, Serialize};
@@ -129,7 +130,7 @@ pub enum FindingSeverity {
 }
 
 impl FindingSeverity {
-    /// CVSS qualitative rating band for a base score.
+    /// CVSS qualitative rating band for a score (v3.1 and v4.0 share it).
     pub fn from_score(score: f64) -> Self {
         if score >= 9.0 {
             Self::Critical
@@ -190,85 +191,6 @@ pub fn valid_cwe(s: &str) -> bool {
 fn valid_fetched_at(s: &str) -> bool {
     let date = s.len() == 10 && NaiveDate::parse_from_str(s, "%Y-%m-%d").is_ok();
     date || DateTime::parse_from_rfc3339(s).is_ok()
-}
-
-fn next_metric<'a>(parts: &mut std::str::Split<'a, char>, key: &str) -> Option<&'a str> {
-    parts.next()?.strip_prefix(key)?.strip_prefix(':')
-}
-
-/// CVSS v3.1 Base score of a vector, in tenths (FIRST specification,
-/// section 7.1 and Appendix A `Roundup`). Only a complete Base vector in
-/// canonical order is accepted: Temporal and Environmental metrics are
-/// refused, not ignored, so the result is always the score the rating bands
-/// in `FindingSeverity::from_score` are defined over.
-///
-/// This stands in for the shared calculator in `cyber_score` (#3024) until it
-/// lands; `validate` should then call that instead.
-fn cvss31_base_tenths(vector: &str) -> Option<u32> {
-    let mut parts = vector.strip_prefix("CVSS:3.1/")?.split('/');
-    let av = match next_metric(&mut parts, "AV")? {
-        "N" => 0.85,
-        "A" => 0.62,
-        "L" => 0.55,
-        "P" => 0.2,
-        _ => return None,
-    };
-    let ac = match next_metric(&mut parts, "AC")? {
-        "L" => 0.77,
-        "H" => 0.44,
-        _ => return None,
-    };
-    let pr = next_metric(&mut parts, "PR")?;
-    let ui = match next_metric(&mut parts, "UI")? {
-        "N" => 0.85,
-        "R" => 0.62,
-        _ => return None,
-    };
-    let changed = match next_metric(&mut parts, "S")? {
-        "U" => false,
-        "C" => true,
-        _ => return None,
-    };
-    let mut cia = [0.0; 3];
-    for (slot, key) in cia.iter_mut().zip(["C", "I", "A"]) {
-        *slot = match next_metric(&mut parts, key)? {
-            "H" => 0.56,
-            "L" => 0.22,
-            "N" => 0.0,
-            _ => return None,
-        };
-    }
-    if parts.next().is_some() {
-        return None;
-    }
-    let pr = match (pr, changed) {
-        ("N", _) => 0.85,
-        ("L", false) => 0.62,
-        ("L", true) => 0.68,
-        ("H", false) => 0.27,
-        ("H", true) => 0.5,
-        _ => return None,
-    };
-
-    let iss = 1.0 - cia.iter().map(|w| 1.0 - w).product::<f64>();
-    let impact = if changed {
-        7.52 * (iss - 0.029) - 3.25 * (iss - 0.02).powi(15)
-    } else {
-        6.42 * iss
-    };
-    if impact <= 0.0 {
-        return Some(0);
-    }
-    let exploitability = 8.22 * av * ac * pr * ui;
-    let raw = if changed {
-        1.08 * (impact + exploitability)
-    } else {
-        impact + exploitability
-    };
-    // Roundup works on an integer so float noise cannot move the result.
-    let scaled = (raw.min(10.0) * 100_000.0).round() as u64;
-    let tenths = scaled / 10_000 + u64::from(!scaled.is_multiple_of(10_000));
-    u32::try_from(tenths).ok()
 }
 
 fn relative_path(file: &str) -> bool {
@@ -426,16 +348,15 @@ impl CyberFinding {
                 return Err(self.invalid("cvss vector must be a CVSS:3.1 or CVSS:4.0 string"));
             }
             // The vector is the evidence for the rating: the stored score and
-            // severity must both be what the vector computes to.
-            if vector.starts_with("CVSS:4.0/") {
-                return Err(self.invalid(
-                    "cvss v4.0 vectors cannot be verified until the cyber.score calculator lands",
-                ));
-            }
-            let tenths = cvss31_base_tenths(vector).ok_or_else(|| {
-                self.invalid("cvss vector must be a complete CVSS:3.1 base vector")
-            })?;
-            let computed = f64::from(tenths) / 10.0;
+            // severity must both be what the vector computes to. The shared
+            // `cyber_score` calculator scores CVSS v3.1 (Base, Temporal,
+            // Environmental) and v4.0 (CVSS-B/BT/BE/BTE); the effective score
+            // is the one `CyberScoreReport` reports for the same vector.
+            let computed = CvssEvaluation::parse(vector)
+                .map_err(|_| {
+                    self.invalid("cvss vector is not a valid CVSS:3.1 or CVSS:4.0 vector")
+                })?
+                .effective_score();
             if self.cvss_score.is_some_and(|score| score != computed) {
                 return Err(self.invalid("cvss score disagrees with cvss vector"));
             }
@@ -675,6 +596,10 @@ impl CyberFindingReport {
 
     /// Parse into typed structs (unknown members and duplicate keys are
     /// errors) and re-verify every invariant and the digest.
+    ///
+    /// This does not authorize anything: the echoed `scope` is whatever the
+    /// report claims and the digest is unkeyed. Call `recheck_scope` with
+    /// the caller's own `ScopeGuard` before trusting the scope.
     pub fn verify_json(json: &[u8]) -> Result<Self> {
         if json.len() > MAX_REPORT_BYTES {
             return Err(FindingError::Report("report byte limit"));
@@ -1226,47 +1151,88 @@ mod tests {
         let mut f = finding("f1", CyberScenario::Score, span());
         for vector in [
             "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H",
-            "CVSS:3.1/AC:L/AV:N/PR:N/UI:N/S:U/C:H/I:H/A:H",
             "CVSS:3.1/AV:N/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
             "CVSS:3.1/AV:X/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
             "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H/",
-            "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H/E:H",
+            "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H/E:Z",
+            "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N",
+            "CVSS:4.0/AC:L/AV:N/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
         ] {
             f.cvss_vector = Some(vector.into());
             assert!(
-                refusal(&f).contains("complete CVSS:3.1 base vector"),
+                refusal(&f).contains("not a valid CVSS:3.1 or CVSS:4.0 vector"),
                 "{vector}"
             );
-        }
-
-        // No v4.0 calculator yet: refuse rather than trust the stated rating.
-        f.cvss_vector =
-            Some("CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N".into());
-        for score in [None, Some(9.3)] {
-            f.cvss_score = score;
-            assert!(refusal(&f).contains("v4.0 vectors cannot be verified"));
         }
     }
 
     #[test]
-    fn cvss31_base_tenths_matches_first_scores() {
-        for (metrics, tenths) in [
-            ("AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", 98),
-            ("AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N", 75),
-            ("AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H", 100),
-            ("AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H", 81),
-            ("AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N", 61),
-            ("AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H", 78),
-            ("AV:P/AC:H/PR:H/UI:R/S:U/C:L/I:N/A:N", 16),
-            ("AV:N/AC:L/PR:L/UI:N/S:C/C:L/I:L/A:N", 64),
-            ("AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:N/A:N", 31),
-            ("AV:A/AC:L/PR:H/UI:N/S:C/C:H/I:H/A:H", 84),
-            ("AV:L/AC:L/PR:H/UI:N/S:C/C:L/I:N/A:N", 32),
-            ("AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:L", 73),
-            ("AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N", 0),
+    fn cvss_v40_vectors_are_verified_not_refused() {
+        // FIRST v4.0 scores this vector 9.3 (Critical).
+        let mut f = finding("f1", CyberScenario::Score, span());
+        f.cvss_vector =
+            Some("CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N".into());
+        f.cvss_score = Some(9.3);
+        f.severity = FindingSeverity::Critical;
+        assert!(f.validate().is_ok());
+        f.cvss_score = None;
+        assert!(f.validate().is_ok(), "a vector alone is enough");
+
+        // The same downgrades as for v3.1 are refused.
+        f.cvss_score = Some(7.0);
+        f.severity = FindingSeverity::High;
+        assert!(refusal(&f).contains("cvss score disagrees with cvss vector"));
+        f.cvss_score = None;
+        assert!(refusal(&f).contains("severity disagrees with cvss vector"));
+
+        // Threat metrics change the score the vector defines (CVSS-BT 8.1).
+        f.cvss_vector =
+            Some("CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:U".into());
+        f.cvss_score = Some(8.1);
+        assert!(f.validate().is_ok());
+        f.cvss_score = Some(9.3);
+        f.severity = FindingSeverity::Critical;
+        assert!(refusal(&f).contains("cvss score disagrees with cvss vector"));
+    }
+
+    #[test]
+    fn cvss_v31_temporal_metrics_set_the_effective_score() {
+        // Base 9.8, Temporal 7.8 (E:U/RL:O/RC:U): the rating must follow the
+        // effective score, as `cyber_score::CyberScoreReport` reports it.
+        let mut f = finding("f1", CyberScenario::Score, span());
+        f.cvss_vector = Some("CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H/E:U/RL:O/RC:U".into());
+        f.cvss_score = Some(7.8);
+        f.severity = FindingSeverity::High;
+        assert!(f.validate().is_ok());
+        f.cvss_score = Some(9.8);
+        f.severity = FindingSeverity::Critical;
+        assert!(refusal(&f).contains("cvss score disagrees with cvss vector"));
+    }
+
+    #[test]
+    fn cvss_v31_vectors_validate_against_first_scores() {
+        let mut f = finding("f1", CyberScenario::Score, span());
+        for (metrics, score) in [
+            ("AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", 9.8),
+            ("AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N", 7.5),
+            ("AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H", 10.0),
+            ("AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H", 8.1),
+            ("AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N", 6.1),
+            ("AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H", 7.8),
+            ("AV:P/AC:H/PR:H/UI:R/S:U/C:L/I:N/A:N", 1.6),
+            ("AV:N/AC:L/PR:L/UI:N/S:C/C:L/I:L/A:N", 6.4),
+            ("AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:N/A:N", 3.1),
+            ("AV:A/AC:L/PR:H/UI:N/S:C/C:H/I:H/A:H", 8.4),
+            ("AV:L/AC:L/PR:H/UI:N/S:C/C:L/I:N/A:N", 3.2),
+            ("AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:L", 7.3),
+            ("AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N", 0.0),
         ] {
-            let vector = format!("CVSS:3.1/{metrics}");
-            assert_eq!(cvss31_base_tenths(&vector), Some(tenths), "{vector}");
+            f.cvss_vector = Some(format!("CVSS:3.1/{metrics}"));
+            f.cvss_score = Some(score);
+            f.severity = FindingSeverity::from_score(score);
+            assert!(f.validate().is_ok(), "{metrics} {score}");
+            f.cvss_score = Some(score + 0.1);
+            assert!(f.validate().is_err(), "{metrics} {score}+0.1");
         }
     }
 
