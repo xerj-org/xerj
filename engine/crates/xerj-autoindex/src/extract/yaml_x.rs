@@ -2,6 +2,7 @@
 //! sequence of mappings becomes per-element records). 16MB file cap.
 
 use super::{flatten_object, yaml_to_json, ExtractStats, FieldOrigin, RawRecord, Sink};
+use crate::yaml_budget::{document_value, NodeBudget};
 use anyhow::Result;
 use serde_json::{Map, Value};
 use std::path::Path;
@@ -15,9 +16,14 @@ pub fn extract(path: &Path, gzip: bool, sink: Sink) -> Result<ExtractStats> {
         return Ok(stats);
     };
     let (text, _) = crate::sniff::decode_text(&bytes);
+    // One budget for the whole stream (#3157): serde_yaml expands every alias
+    // into a full copy, so a few KB of anchors can ask for gigabytes, and a
+    // stream of many small bombs would otherwise pay the per-document cap once
+    // per document.
+    let budget = NodeBudget::for_input(text.len());
     let mut any = false;
     for (d, de) in serde_yaml::Deserializer::from_str(&text).enumerate() {
-        let yv: serde_yaml::Value = match serde_yaml::Value::deserialize(de) {
+        let yv: serde_yaml::Value = match document_value(de, &budget) {
             Ok(v) => v,
             Err(_) => {
                 // MUST break, never continue: serde_yaml's multi-document
@@ -26,7 +32,8 @@ pub fn extract(path: &Path, gzip: bool, sink: Sink) -> Result<ExtractStats> {
                 // forever (live hang: a markdown task list `- [ ] …` sniffed
                 // as YAML spun autoindex phase A indefinitely). Junk-file the
                 // rest of the stream instead; the loss is recorded, not
-                // hidden.
+                // hidden. A document that spends the node budget lands here
+                // too, and the documents before it have already been emitted.
                 stats.junk += 1;
                 break;
             }
@@ -81,11 +88,11 @@ pub fn extract(path: &Path, gzip: bool, sink: Sink) -> Result<ExtractStats> {
     Ok(stats)
 }
 
-use serde::Deserialize;
-
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::yaml_budget::fixtures::{alias_bomb_body, alias_bomb_file};
+    use std::time::{Duration, Instant};
 
     fn extract_str(text: &str) -> (ExtractStats, usize) {
         let dir = std::env::temp_dir().join(format!(
@@ -124,5 +131,63 @@ mod tests {
         assert_eq!(n, 2);
         assert_eq!(stats.records, 2);
         assert_eq!(stats.junk, 0);
+    }
+
+    /// #3157: nine anchored flow sequences, 7 KB, expanded to 17.85 GiB
+    /// before serde_yaml's own repetition guard tripped. The stream must be
+    /// junk-filed at the node budget, in milliseconds, without fabricating
+    /// records.
+    #[test]
+    fn an_alias_bomb_is_junk_not_materialised() {
+        let started = Instant::now();
+        let (stats, n) = extract_str(&alias_bomb_body());
+        assert!(
+            started.elapsed() < Duration::from_secs(5),
+            "{:?}",
+            started.elapsed()
+        );
+        assert_eq!(n, 0, "the bomb must not fabricate records");
+        assert_eq!(stats.junk, 1);
+    }
+
+    /// The loss is the bomb, not the file: documents that came before it were
+    /// already emitted, as for any later document that fails to parse.
+    #[test]
+    fn documents_before_an_alias_bomb_still_extract() {
+        let (stats, n) = extract_str(&alias_bomb_file());
+        assert_eq!(n, 1, "the `k: v` document before the bomb survives");
+        assert_eq!((stats.records, stats.junk), (1, 1));
+    }
+
+    /// One budget covers the stream, so a file of many small bombs cannot pay
+    /// the per-document cap once per document. Each document here expands to
+    /// about 12,000 nodes from 150 bytes.
+    #[test]
+    fn many_small_bombs_share_one_budget() {
+        let doc = "a: &a [x, x, x, x, x, x, x, x, x, x]\n\
+                   b: &b [*a, *a, *a, *a, *a, *a, *a, *a, *a, *a]\n\
+                   c: &c [*b, *b, *b, *b, *b, *b, *b, *b, *b, *b]\n\
+                   d: [*c, *c, *c, *c, *c, *c, *c, *c, *c, *c]\n";
+        let (stats, n) = extract_str(&vec![doc; 40].join("---\n"));
+        assert!((1..40).contains(&n), "stopped part way through, got {n}");
+        assert_eq!((stats.records as usize, stats.junk), (n, 1));
+    }
+
+    /// The flat 100,000 node budget alone would junk this 1 MB document of
+    /// about 200,000 literal nodes. A stream is budgeted by its own size, so
+    /// legitimate data of any size stays inside it and only expansion beyond
+    /// the text is refused.
+    #[test]
+    fn a_large_legitimate_document_is_not_junked() {
+        let mut text = String::from("items:\n");
+        for i in 0..40_000 {
+            text.push_str(&format!("  - {{id: {i}, name: x}}\n"));
+        }
+        assert!(
+            crate::yaml_budget::value_from_str(&text, &NodeBudget::new()).is_err(),
+            "premise: the flat budget alone would refuse it"
+        );
+        let (stats, n) = extract_str(&text);
+        assert_eq!((n, stats.junk), (1, 0));
     }
 }

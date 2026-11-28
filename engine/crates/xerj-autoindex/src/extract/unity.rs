@@ -15,7 +15,9 @@
 //! Files stream line-by-line (real scenes can exceed 200 MB; a single
 //! AnimationClip document can be tens of MB), with a 16 MiB per-document
 //! cap: over-cap documents are junked and skipped to the next boundary,
-//! the rest of the file survives.
+//! the rest of the file survives. A document whose YAML expands past its node
+//! budget (anchors replayed into gigabytes, #3157) is junked the same way, as
+//! is a `.meta` sidecar.
 //!
 //! Emitted fields per object document:
 //! - `unity_class`      body's top-level key (authoritative), else class-id table
@@ -40,6 +42,7 @@
 //! per-file pure.
 
 use super::{flatten_object, yaml_to_json, ExtractStats, FieldOrigin, RawRecord, Sink, MAX_LINE};
+use crate::yaml_budget::{value_from_str, NodeBudget};
 use anyhow::Result;
 use serde_json::{Map, Value};
 use std::path::Path;
@@ -161,7 +164,10 @@ fn emit_doc(
     sink: Sink,
 ) -> bool {
     let text = String::from_utf8_lossy(body);
-    let parsed: serde_yaml::Value = match serde_yaml::from_str(&text) {
+    // #3157: a document that spends its node budget is junk like one that does
+    // not parse, so an alias bomb costs one record, not the process.
+    let parsed: serde_yaml::Value = match value_from_str(&text, &NodeBudget::for_input(text.len()))
+    {
         Ok(v) => v,
         Err(_) => {
             if !truncated_by_sampling {
@@ -277,7 +283,7 @@ pub fn extract_meta(path: &Path, gzip: bool, sink: Sink) -> Result<ExtractStats>
     };
     let (text, _) = crate::sniff::decode_text(&bytes);
     let text = text.trim_start_matches('\u{feff}');
-    let parsed: serde_yaml::Value = match serde_yaml::from_str(text) {
+    let parsed: serde_yaml::Value = match value_from_str(text, &NodeBudget::for_input(text.len())) {
         Ok(v) => v,
         Err(_) => {
             stats.junk += 1;
@@ -373,6 +379,8 @@ const _: () = assert!(DOC_CAP == MAX_LINE);
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::yaml_budget::fixtures::alias_bomb_body;
+    use std::time::{Duration, Instant};
 
     const SCENE: &str = "\u{feff}%YAML 1.1\n%TAG !u! tag:unity3d.com,2011:\n--- !u!1 &1234567890\nGameObject:\n  m_ObjectHideFlags: 0\n  m_Name: Player\n  m_IsActive: 1\n--- !u!4 &1234567891\nTransform:\n  m_GameObject: {fileID: 1234567890}\n  m_LocalPosition: {x: 0, y: 1.5, z: 0}\n--- !u!114 &1234567892\nMonoBehaviour:\n  m_GameObject: {fileID: 1234567890}\n  m_Script: {fileID: 11500000, guid: abc123def456, type: 3}\n  m_EditorClassIdentifier: \n  speed: 4.5\n  target: {fileID: 5555, guid: fedcba987654, type: 2}\n";
 
@@ -534,5 +542,69 @@ mod tests {
         assert_eq!(stats.records, 0);
         assert!(stats.junk >= 1);
         assert!(recs.is_empty());
+    }
+
+    /// #3157: a Unity document whose anchors replay into gigabytes is junked
+    /// like a corrupt one, in milliseconds, and the documents around it still
+    /// extract. Before the node budget this parse allocated until the process
+    /// died.
+    #[test]
+    fn an_alias_bomb_document_is_junked_and_the_stream_continues() {
+        let text = format!(
+            "%YAML 1.1\n%TAG !u! tag:unity3d.com,2011:\n--- !u!1 &1\nGameObject:\n  m_Name: before\n--- !u!114 &2\n{}--- !u!1 &3\nGameObject:\n  m_Name: after\n",
+            alias_bomb_body()
+        );
+        let started = Instant::now();
+        let (stats, recs) = run(&text, None);
+        assert!(
+            started.elapsed() < Duration::from_secs(5),
+            "{:?}",
+            started.elapsed()
+        );
+        assert_eq!((stats.records, stats.junk), (2, 1));
+        assert_eq!(recs[0].fields["name"], "before");
+        assert_eq!(recs[1].fields["name"], "after");
+    }
+
+    #[test]
+    fn an_alias_bomb_meta_sidecar_is_junked() {
+        let text = format!(
+            "fileFormatVersion: 2\nguid: 9f1c4d0ab2e34f6\n{}",
+            alias_bomb_body()
+        );
+        let started = Instant::now();
+        let (stats, recs) = run_meta(&text, "Bomb.cs.meta");
+        assert!(
+            started.elapsed() < Duration::from_secs(5),
+            "{:?}",
+            started.elapsed()
+        );
+        assert_eq!((stats.records, stats.junk), (0, 1));
+        assert!(recs.is_empty());
+    }
+
+    /// The flat 100,000 node budget would junk a real AnimationClip — this one
+    /// is about 220,000 nodes in 1 MB — which is why `DOC_CAP` is 16 MiB. A
+    /// document is budgeted by its own size, so legitimate data of any size
+    /// stays inside it and only expansion beyond the text is refused.
+    #[test]
+    fn a_large_legitimate_document_is_not_junked() {
+        let mut text = String::from(
+            "%YAML 1.1\n%TAG !u! tag:unity3d.com,2011:\n--- !u!74 &1\nAnimationClip:\n  m_Name: clip\n  m_Keys:\n",
+        );
+        for i in 0..20_000 {
+            text.push_str(&format!(
+                "  - {{time: {i}, value: {{x: 0, y: 1}}, tangentMode: 136}}\n"
+            ));
+        }
+        assert!(text.len() > 500_000, "premise: the document is large");
+        let body = text.split_once("&1\n").unwrap().1;
+        assert!(
+            value_from_str(body, &NodeBudget::new()).is_err(),
+            "premise: the flat budget alone would refuse it"
+        );
+        let (stats, recs) = run(&text, None);
+        assert_eq!((stats.records, stats.junk), (1, 0));
+        assert_eq!(recs[0].fields["name"], "clip");
     }
 }

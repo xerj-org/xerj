@@ -2454,6 +2454,14 @@ fn markdown_signature(nonblank: &[&str]) -> bool {
 /// advance past a document that fails to parse, and this returns on the first
 /// error rather than continuing.
 ///
+/// The parse is bounded by `YAML_MAX_EXPANDED_NODES` (#3157). `serde_yaml`
+/// materialises every alias as a deep copy, so a 7 KB prefix of anchored flow
+/// sequences each referencing the one before it expanded to 17.85 GiB before
+/// the library's own repetition guard tripped, and this runs on every crawled
+/// file before any size gate. A stream that spends the budget is judged the way
+/// one that fails to parse is: not YAML. A genuine stream does not come close —
+/// the 8 KiB prefix holds about 4,000 literal nodes at most.
+///
 /// Residual, stated rather than hidden: a frontmatter body that is *literally*
 /// a YAML mapping written without `key:`-shaped lines (`Last updated: 2026-01-01`
 /// — a key containing a space fails the line-shape regex) parses, so it is
@@ -2461,10 +2469,11 @@ fn markdown_signature(nonblank: &[&str]) -> bool {
 /// containing a list, a table, a fenced block, an emphasis opener or two
 /// consecutive paragraphs does.
 fn parses_as_yaml_stream(text: &str) -> bool {
-    use serde::Deserialize as _;
+    use crate::yaml_budget::{document_value, NodeBudget};
+    let budget = NodeBudget::new();
     let mut structured = 0usize;
     for de in serde_yaml::Deserializer::from_str(text) {
-        match serde_yaml::Value::deserialize(de) {
+        match document_value(de, &budget) {
             Ok(serde_yaml::Value::Mapping(_) | serde_yaml::Value::Sequence(_)) => structured += 1,
             // `---` on its own, or a comment-only document: carries no
             // evidence either way.
@@ -5311,6 +5320,86 @@ mod text_family_tests {
                     ---\n\
                     name: second\n";
         assert_eq!(classify_full(yaml), Family::Yaml);
+    }
+
+    /// #3157: the structure-only half of the parse tier. A 7 KB body of
+    /// anchored flow sequences, each referencing the one before it, is not a
+    /// YAML stream we will build: it is refused at the node budget in
+    /// milliseconds. Unbudgeted, this parse reached 17.85 GiB.
+    #[test]
+    fn an_alias_bomb_is_not_a_yaml_stream() {
+        let body = crate::yaml_budget::fixtures::alias_bomb_body();
+        let started = std::time::Instant::now();
+        assert!(!parses_as_yaml_stream(&body));
+        assert!(
+            started.elapsed() < std::time::Duration::from_secs(5),
+            "{:?}",
+            started.elapsed()
+        );
+    }
+
+    /// #3157, frontmatter call site: every gate before the parse tier passes
+    /// for this file, so only the budget stands between it and the
+    /// materialising parse. It is called prose, as a body that fails to parse
+    /// is, not YAML.
+    #[test]
+    fn an_alias_bomb_behind_frontmatter_does_not_sniff_as_yaml() {
+        let file = crate::yaml_budget::fixtures::alias_bomb_file();
+        let body: Vec<&str> = file
+            .lines()
+            .filter(|l| !l.trim().is_empty())
+            .skip(3)
+            .collect();
+        assert!(
+            yaml_like_count(&body) * 2 < body.len(),
+            "premise: the line-shape gate sends the body to the parse tier"
+        );
+        let started = std::time::Instant::now();
+        let family = classify_full(&file);
+        assert!(
+            started.elapsed() < std::time::Duration::from_secs(5),
+            "{:?}",
+            started.elapsed()
+        );
+        assert_ne!(family, Family::Yaml);
+    }
+
+    /// #3157, `yaml_line_ratio` call site: no frontmatter, a body that is
+    /// majority `key:`-shaped, so the ratio gate passes and only the parse
+    /// decides.
+    #[test]
+    fn an_alias_bomb_over_the_line_ratio_gate_does_not_sniff_as_yaml() {
+        let text: String = crate::yaml_budget::fixtures::alias_bomb_body()
+            .lines()
+            .filter(|l| !l.starts_with('#'))
+            .map(|l| format!("{l}\n"))
+            .collect();
+        let nonblank: Vec<&str> = text.lines().filter(|l| !l.trim().is_empty()).collect();
+        assert!(
+            yaml_line_ratio(&nonblank) >= 0.6,
+            "premise: the ratio gate passes"
+        );
+        let started = std::time::Instant::now();
+        let family = classify_full(&text);
+        assert!(
+            started.elapsed() < std::time::Duration::from_secs(5),
+            "{:?}",
+            started.elapsed()
+        );
+        assert_ne!(family, Family::Yaml);
+    }
+
+    /// #3157 through the public entry point the crawler calls on every file:
+    /// the bomb is read from disk, sniffed and classified without allocating
+    /// its expansion. No wall-clock bound here: in a debug build `sniff` spends
+    /// seconds on this shape outside the YAML parse, with or without aliases.
+    #[test]
+    fn sniffing_an_alias_bomb_file_from_disk_is_not_yaml() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("config.txt");
+        std::fs::write(&path, crate::yaml_budget::fixtures::alias_bomb_file()).unwrap();
+        let sniffed = sniff(&path).unwrap();
+        assert_ne!(sniffed.family, Family::Yaml);
     }
 
     /// Guardrail for the parse tier added in #587 item 2: it must not drag

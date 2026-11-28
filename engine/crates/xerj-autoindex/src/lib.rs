@@ -82,6 +82,7 @@ pub mod walk;
 pub mod watch;
 pub mod worktree;
 pub mod xc;
+mod yaml_budget;
 pub mod zero_hits;
 
 use anyhow::{Context, Result};

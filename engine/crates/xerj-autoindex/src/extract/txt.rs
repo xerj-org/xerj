@@ -25,6 +25,7 @@
 use super::{
     emit_document_extra, ExtractStats, FieldOrigin, RawRecord, Sink, MAX_RECORDS_PER_FILE,
 };
+use crate::yaml_budget::{value_from_str, NodeBudget};
 use anyhow::Result;
 use serde_json::{Map, Value};
 use std::io::Read;
@@ -133,10 +134,11 @@ fn split_frontmatter(text: &str) -> Option<(Option<String>, &str)> {
 
 /// Splits a leading frontmatter block off `text`: its YAML mapping and the
 /// text after the closing fence. The block must parse as a YAML mapping, so
-/// prose between two `---` rules is not frontmatter.
+/// prose between two `---` rules is not frontmatter. A block that expands past
+/// the YAML node budget (an alias bomb, #3157) does not parse.
 fn frontmatter(text: &str) -> Option<(serde_yaml::Mapping, &str)> {
     let (block, rest) = frontmatter_block(text)?;
-    let serde_yaml::Value::Mapping(map) = serde_yaml::from_str(block).ok()? else {
+    let serde_yaml::Value::Mapping(map) = value_from_str(block, &NodeBudget::new()).ok()? else {
         return None;
     };
     Some((map, rest))
@@ -227,12 +229,14 @@ impl SkillCard {
 /// that read it: an `argument-hint: [path] [--dry-run]` line, which 3 of 78
 /// skills in one real library carry, is two flow sequences on one line and a
 /// YAML syntax error. For such a block the two keys are read from their own
-/// lines ([`loose_line`]). A leading byte-order mark, which a Windows editor
+/// lines ([`loose_line`]). A block that expands past the YAML node budget (an
+/// alias bomb, #3157) is refused the same way and read the same way, and never
+/// parsed further. A leading byte-order mark, which a Windows editor
 /// may write, is skipped here only, so no other file's title changes.
 fn skill_card(text: &str) -> Option<SkillCard> {
     let text = text.strip_prefix('\u{feff}').unwrap_or(text);
     let (block, _) = frontmatter_block(text)?;
-    let card = match serde_yaml::from_str(block) {
+    let card = match value_from_str(block, &NodeBudget::new()) {
         Ok(serde_yaml::Value::Mapping(map)) => SkillCard {
             name: frontmatter_line(&map, "name"),
             description: frontmatter_line(&map, "description"),
@@ -508,7 +512,9 @@ fn flush_window(
 #[cfg(test)]
 mod chunk_tests {
     use super::*;
+    use crate::yaml_budget::fixtures::{alias_bomb_body, alias_bomb_frontmatter};
     use std::io::Write;
+    use std::time::{Duration, Instant};
 
     fn run(lines: &[&str]) -> Vec<(String, u64, u64, String)> {
         let dir = std::env::temp_dir().join(format!("xerj-chunk-{}", lines.len()));
@@ -1037,5 +1043,68 @@ mod chunk_tests {
             assert_eq!(records[0].fields["body"], text.trim());
             assert_eq!(records[0].fields["start_line"], 1);
         }
+    }
+
+    /// #3157: a frontmatter block of anchored flow sequences that expands to
+    /// gigabytes is not frontmatter. It is refused at the node budget, as a
+    /// block the YAML parser rejects is, so the page is titled from its first
+    /// line instead of from a parsed mapping.
+    #[test]
+    fn an_alias_bomb_frontmatter_is_not_frontmatter() {
+        let started = Instant::now();
+        let got = prose("bomb.md", &alias_bomb_frontmatter());
+        assert!(
+            started.elapsed() < Duration::from_secs(5),
+            "{:?}",
+            started.elapsed()
+        );
+        assert!(!got.is_empty(), "the file still extracts as prose");
+        assert!(
+            got.iter().all(|(title, _, _)| title == "# c"),
+            "no frontmatter title was read: {:?}",
+            got.iter().map(|g| &g.0).collect::<Vec<_>>()
+        );
+    }
+
+    /// Anchors and aliases within the budget are ordinary YAML.
+    #[test]
+    fn frontmatter_aliases_within_budget_still_parse() {
+        let got = prose(
+            "alias.md",
+            "---\ndefaults: &d {a: 1, b: [x, y]}\nuse: *d\ntitle: Real title\n---\nBody.\n",
+        );
+        assert_eq!(got[0].0, "Real title");
+    }
+
+    /// #3157: a SKILL.md whose frontmatter is the bomb is read the way one
+    /// whose frontmatter YAML refuses is: its `name` and `description` lines
+    /// are taken from their own lines ([`loose_line`]), never from a parse.
+    #[test]
+    fn an_alias_bomb_skill_card_falls_back_to_the_line_reader() {
+        let block = format!(
+            "---\nname: pdf\ndescription: Fill PDF forms\n{}---\nBody.\n",
+            alias_bomb_body()
+        );
+        let started = Instant::now();
+        let card = skill_card(&block).expect("the loose reader still finds the card");
+        assert!(
+            started.elapsed() < Duration::from_secs(5),
+            "{:?}",
+            started.elapsed()
+        );
+        assert_eq!(card.name.as_deref(), Some("pdf"));
+        assert_eq!(card.description.as_deref(), Some("Fill PDF forms"));
+
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("SKILL.md");
+        std::fs::write(&path, &block).unwrap();
+        let mut titles = Vec::new();
+        extract_prose(&path, false, true, &mut |r| {
+            titles.push(r.fields["title"].as_str().unwrap().to_string());
+            true
+        })
+        .unwrap();
+        assert!(!titles.is_empty());
+        assert!(titles.iter().all(|t| t == "pdf"), "{titles:?}");
     }
 }
