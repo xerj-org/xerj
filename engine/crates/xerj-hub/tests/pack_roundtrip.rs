@@ -20,6 +20,10 @@
 //!
 //! One `#[tokio::test]` holds the whole flow because it mutates process-global
 //! env (`XERJ_CODE_HOME`, `XERJ_HUB_HOME`, `XERJ_HUB_PUBKEY`) between scenarios.
+#![allow(
+    clippy::disallowed_methods,
+    reason = "integration test; the #1122 rule (engine/clippy.toml) guards the shipped node"
+)]
 
 use std::path::{Path, PathBuf};
 use std::time::Duration;

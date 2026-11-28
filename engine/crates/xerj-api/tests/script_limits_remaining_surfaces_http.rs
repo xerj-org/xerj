@@ -19,6 +19,10 @@
 //! script merely outside our Painless subset must keep scoring neutrally on a
 //! 200. A "fix" that turns every unparseable script into a 400 passes every
 //! loudness assertion here and breaks the compat surface.
+#![allow(
+    clippy::disallowed_methods,
+    reason = "integration test; the #1122 rule (engine/clippy.toml) guards the shipped node"
+)]
 
 use axum::body::Body;
 use axum::http::{Request, StatusCode};

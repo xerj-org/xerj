@@ -15,6 +15,10 @@
 //! defect is in how `main.rs` sequences the bind against the console
 //! bootstrap, which is invisible from inside `xerj-console-api` (its own unit
 //! tests pass a `bind_url` the caller already built correctly).
+#![allow(
+    clippy::disallowed_methods,
+    reason = "integration test; the #1122 rule (engine/clippy.toml) guards the shipped node"
+)]
 
 use std::io::Read;
 use std::net::TcpListener;

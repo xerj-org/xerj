@@ -21,6 +21,13 @@
 //! kNN/BM25-searchable). An earlier in-RAM `AgentMemory` (O(N²) dedup scan, no
 //! durability, process-lifetime only) was deleted once it reached zero callers:
 //! keeping it around shadowed the real API and invited accidental use.
+#![cfg_attr(
+    test,
+    allow(
+        clippy::disallowed_methods,
+        reason = "unit tests may start std threads; the #1122 rule (engine/clippy.toml) guards the shipped node"
+    )
+)]
 
 pub mod chunker;
 #[cfg(feature = "decide-local")]

@@ -828,6 +828,160 @@ where
     }
 }
 
+/// Run `f` once per item and return the results in item order.
+///
+/// The first item runs on the calling thread. Each other item gets a
+/// scoped helper thread named `name`, started through [`scope`]. An item
+/// whose helper cannot be started runs on the calling thread after the
+/// first, so a refused or failed spawn costs parallelism and never the
+/// work or the process (#1122). After the first failure no further helper
+/// is attempted for this call.
+///
+/// A panic in a helper is that item's `Err` (on an unwind build; the
+/// release profile aborts first), so the caller decides whether to
+/// resume it or map it to an error. A panic in an item run on the calling
+/// thread unwinds out of this function after the helpers are joined.
+///
+/// This consults the process-wide spawn gate. Call
+/// [`map_on_threads_with`] with `allowed = true` for work that should
+/// still try to go parallel above the watermark (a flush-path fsync).
+pub fn map_on_threads<I, T, F>(name: &str, items: &[I], f: F) -> Vec<std::thread::Result<T>>
+where
+    I: Sync,
+    T: Send + 'static,
+    F: Fn(&I) -> T + Sync,
+{
+    map_on_threads_with(&StdSpawn, spawn_allowed(), name, items, f)
+}
+
+/// [`map_on_threads`] with an explicit spawner and gate verdict.
+///
+/// `allowed = false` runs every item on the calling thread without
+/// attempting a spawn, and logs nothing: a closed gate is the expected
+/// degrade under memory pressure, not an event.
+pub fn map_on_threads_with<S, I, T, F>(
+    spawner: &S,
+    allowed: bool,
+    name: &str,
+    items: &[I],
+    f: F,
+) -> Vec<std::thread::Result<T>>
+where
+    S: Spawn + ?Sized,
+    I: Sync,
+    T: Send + 'static,
+    F: Fn(&I) -> T + Sync,
+{
+    let Some((first, rest)) = items.split_first() else {
+        return Vec::new();
+    };
+    if !allowed || rest.is_empty() {
+        return items.iter().map(|item| Ok(f(item))).collect();
+    }
+    let f = &f;
+    scope(|scope| {
+        let mut spawning = true;
+        let helpers: Vec<Option<ScopedJoinHandle<'_, T>>> = rest
+            .iter()
+            .map(|item| {
+                if !spawning {
+                    return None;
+                }
+                match scope.spawn_returning_with(spawner, true, name, move || f(item)) {
+                    Ok(handle) => Some(handle),
+                    Err(_) => {
+                        // Already logged by the scope. The item runs below.
+                        spawning = false;
+                        None
+                    }
+                }
+            })
+            .collect();
+        let mut out = Vec::with_capacity(items.len());
+        out.push(Ok(f(first)));
+        for (item, helper) in rest.iter().zip(helpers) {
+            out.push(match helper {
+                Some(handle) => handle.join(),
+                None => Ok(f(item)),
+            });
+        }
+        out
+    })
+}
+
+/// A job started by [`try_spawn_or_defer`]: running on its own thread, or
+/// waiting to run on whichever thread calls [`join`](Self::join).
+pub enum Deferred<T> {
+    /// The helper thread started; `join` waits for it.
+    Thread(JoinedThread<T>),
+    /// No thread could be started. `join` runs the job on the caller.
+    Inline(Box<dyn FnOnce() -> T + Send + 'static>),
+    /// The spawner reported a failure after the job was consumed, so there
+    /// is no value. `join` returns `Err`.
+    Lost(io::Error),
+}
+
+impl<T> std::fmt::Debug for Deferred<T> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Thread(_) => f.write_str("Deferred::Thread"),
+            Self::Inline(_) => f.write_str("Deferred::Inline"),
+            Self::Lost(error) => write!(f, "Deferred::Lost({error})"),
+        }
+    }
+}
+
+impl<T> Deferred<T> {
+    /// The job's value: from the thread, or computed now on the caller.
+    ///
+    /// `Err` is a panic on the helper thread on an unwind build, the same
+    /// contract as [`JoinedThread::join`]. A panic in an inline job unwinds
+    /// out of this call.
+    pub fn join(self) -> std::thread::Result<T> {
+        match self {
+            Self::Thread(thread) => thread.join(),
+            Self::Inline(job) => Ok(job()),
+            Self::Lost(error) => Err(Box::new(error)),
+        }
+    }
+
+    /// Whether the job got its own thread.
+    pub fn is_threaded(&self) -> bool {
+        matches!(self, Self::Thread(_))
+    }
+}
+
+/// Start `f` on a helper thread so it overlaps the caller's work. If the
+/// thread cannot be started (gate refused, `EAGAIN`, signal-stack
+/// `ENOMEM`), `f` runs at [`Deferred::join`] instead: the overlap is lost,
+/// the result is not, and nothing panics (#1122).
+pub fn try_spawn_or_defer<T, F>(name: &str, f: F) -> Deferred<T>
+where
+    T: Send + 'static,
+    F: FnOnce() -> T + Send + 'static,
+{
+    try_spawn_or_defer_with(&StdSpawn, spawn_allowed(), name, f)
+}
+
+/// [`try_spawn_or_defer`] with an explicit spawner and gate verdict.
+pub fn try_spawn_or_defer_with<S, T, F>(spawner: &S, allowed: bool, name: &str, f: F) -> Deferred<T>
+where
+    S: Spawn + ?Sized,
+    T: Send + 'static,
+    F: FnOnce() -> T + Send + 'static,
+{
+    match try_spawn_returning_with(spawner, allowed, name, f) {
+        Ok(thread) => Deferred::Thread(thread),
+        Err(failure) => match failure.job {
+            Some(job) => Deferred::Inline(Box::new(job)),
+            // Only a spawner that ran the job and then reported failure
+            // gets here (`StdSpawn` never does). The value is gone; `join`
+            // reports that instead of panicking.
+            None => Deferred::Lost(failure.error),
+        },
+    }
+}
+
 fn log_scoped_spawn_failure(name: &str, error: &io::Error) {
     tracing::warn!(
         thread = name,
@@ -1040,6 +1194,10 @@ fn run_job(job: BoxedJob) {
 }
 
 #[cfg(not(unix))]
+#[allow(
+    clippy::disallowed_methods,
+    reason = "this is the non-Unix spawner the lint points to; Builder::spawn returns Err there"
+)]
 fn spawn_std(name: &str, job: BoxedJob, stack_bytes: Option<usize>) -> io::Result<SpawnedThread> {
     // Windows (and any other non-Unix target) has no sigaltstack mmap.
     // `CreateThread` failure is an `Err` from `Builder::spawn`, which is
@@ -1538,5 +1696,160 @@ mod tests {
         // thread's alternate signal stack into `stack`.
         let rc = unsafe { libc::sigaltstack(std::ptr::null(), &mut stack) };
         (rc, stack.ss_flags)
+    }
+
+    /// Counts `spawn` calls and refuses every one, the way an exhausted
+    /// thread limit (`EAGAIN`) does.
+    #[derive(Default)]
+    struct RefuseAll {
+        calls: AtomicU32,
+    }
+
+    impl Spawn for RefuseAll {
+        fn spawn(&self, _name: &str, job: BoxedJob) -> io::Result<SpawnedThread> {
+            self.calls.fetch_add(1, Ordering::SeqCst);
+            drop(job);
+            Err(io::Error::from_raw_os_error(libc::EAGAIN))
+        }
+    }
+
+    fn run_on(item: &u32) -> (u32, Option<String>) {
+        (*item * 10, current_thread_name())
+    }
+
+    #[test]
+    fn map_on_threads_with_a_closed_gate_runs_every_item_inline_without_spawning() {
+        let spawner = RefuseAll::default();
+        let here = current_thread_name();
+        let out = map_on_threads_with(&spawner, false, "xerj-map", &[1u32, 2, 3], run_on);
+        let out: Vec<_> = out.into_iter().map(|r| r.expect("no panic")).collect();
+        assert_eq!(
+            out.iter().map(|(v, _)| *v).collect::<Vec<_>>(),
+            vec![10, 20, 30]
+        );
+        assert!(
+            out.iter().all(|(_, name)| *name == here),
+            "all on the caller"
+        );
+        assert_eq!(
+            spawner.calls.load(Ordering::SeqCst),
+            0,
+            "a closed gate never spawns"
+        );
+    }
+
+    #[test]
+    fn map_on_threads_with_a_failing_spawner_runs_the_refused_items_inline_in_order() {
+        let spawner = RefuseAll::default();
+        let out = map_on_threads_with(&spawner, true, "xerj-map", &[1u32, 2, 3, 4], run_on);
+        let values: Vec<_> = out.into_iter().map(|r| r.expect("no panic").0).collect();
+        assert_eq!(
+            values,
+            vec![10, 20, 30, 40],
+            "every item ran, in item order"
+        );
+        assert_eq!(
+            spawner.calls.load(Ordering::SeqCst),
+            1,
+            "after the first refusal no further helper is attempted"
+        );
+    }
+
+    #[test]
+    fn map_on_threads_with_a_second_spawn_failing_keeps_the_first_helper() {
+        let spawner = FailSecondSpawn::default();
+        let out = map_on_threads_with(&spawner, true, "xerj-map-h", &[1u32, 2, 3], run_on);
+        let out: Vec<_> = out.into_iter().map(|r| r.expect("no panic")).collect();
+        assert_eq!(
+            out.iter().map(|(v, _)| *v).collect::<Vec<_>>(),
+            vec![10, 20, 30]
+        );
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        {
+            assert_eq!(
+                out[1].1.as_deref(),
+                Some("xerj-map-h"),
+                "item 2 got the helper"
+            );
+            assert_ne!(out[2].1.as_deref(), Some("xerj-map-h"), "item 3 ran inline");
+        }
+    }
+
+    #[test]
+    fn map_on_threads_runs_helpers_on_named_threads_and_borrows_the_callers_data() {
+        let base = 7u32;
+        let items = [1u32, 2, 3];
+        let out = map_on_threads("xerj-map-ok", &items, |item| {
+            (item + base, current_thread_name())
+        });
+        let out: Vec<_> = out.into_iter().map(|r| r.expect("no panic")).collect();
+        assert_eq!(
+            out.iter().map(|(v, _)| *v).collect::<Vec<_>>(),
+            vec![8, 9, 10]
+        );
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        assert!(
+            out[1..]
+                .iter()
+                .all(|(_, name)| name.as_deref() == Some("xerj-map-ok")),
+            "{out:?}"
+        );
+    }
+
+    #[cfg(panic = "unwind")]
+    #[test]
+    fn map_on_threads_returns_a_helper_panic_as_that_items_err() {
+        let out = map_on_threads_with(&StdSpawn, true, "xerj-map-p", &[1u32, 2], |item| {
+            if *item == 2 {
+                panic!("helper panics");
+            }
+            *item
+        });
+        assert_eq!(out.len(), 2);
+        assert_eq!(*out[0].as_ref().expect("inline item"), 1);
+        assert!(
+            out[1].is_err(),
+            "the helper's panic is an Err, not an unwind"
+        );
+    }
+
+    #[test]
+    fn map_on_threads_of_nothing_is_empty() {
+        let out = map_on_threads("xerj-map", &[] as &[u32], run_on);
+        assert!(out.is_empty());
+    }
+
+    #[test]
+    fn a_deferred_job_whose_thread_is_refused_runs_at_join_on_the_caller() {
+        let spawner = RefuseAll::default();
+        let here = current_thread_name();
+        let deferred = try_spawn_or_defer_with(&spawner, true, "xerj-defer", move || {
+            (41 + 1, current_thread_name())
+        });
+        assert!(!deferred.is_threaded());
+        let (value, ran_on) = deferred.join().expect("inline value");
+        assert_eq!(value, 42);
+        assert_eq!(ran_on, here, "the refused job ran on the joining thread");
+    }
+
+    #[test]
+    fn a_deferred_job_with_a_closed_gate_never_spawns() {
+        let spawner = RefuseAll::default();
+        let deferred = try_spawn_or_defer_with(&spawner, false, "xerj-defer", || 5u8);
+        assert!(!deferred.is_threaded());
+        assert_eq!(deferred.join().expect("inline value"), 5);
+        assert_eq!(spawner.calls.load(Ordering::SeqCst), 0);
+    }
+
+    #[test]
+    fn a_deferred_job_runs_on_its_own_thread_when_one_starts() {
+        let deferred =
+            try_spawn_or_defer_with(&StdSpawn, true, "xerj-defer-ok", current_thread_name);
+        assert!(deferred.is_threaded());
+        let name = deferred.join().expect("thread value");
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        assert_eq!(name.as_deref(), Some("xerj-defer-ok"));
+        #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+        let _ = name;
     }
 }

@@ -25,6 +25,10 @@
 //! which `block_in_place`'s core hand-off takes. On the unfixed engine the
 //! search never returns; the watchdog turns that into a named failure instead
 //! of a hang, because a regression test for a hang must never hang.
+#![allow(
+    clippy::disallowed_methods,
+    reason = "integration test; the #1122 rule (engine/clippy.toml) guards the shipped node"
+)]
 
 use serde_json::json;
 use std::time::Duration;

@@ -1403,20 +1403,23 @@ fn parse_search_cli(
     }))
 }
 
-/// Entry point for the `search` subcommand. Returns a process exit code.
 /// Start the staleness check on its own thread so it overlaps the search.
-/// The check uses its own blocking client with a short timeout.
+/// The check uses its own blocking client with a short timeout. If no
+/// thread can be started the check runs at `join` instead (#1122): the
+/// overlap is lost, the hint is not, and the CLI does not abort.
 pub(crate) fn spawn_staleness_check(
     url: &str,
     api_key: Option<&str>,
     prefix: &str,
-) -> std::thread::JoinHandle<Option<staleness::StalenessHint>> {
+) -> xerj_common::thread_spawn::Deferred<Option<staleness::StalenessHint>> {
     let (url, api_key, prefix) = (
         url.to_string(),
         api_key.map(str::to_string),
         prefix.to_string(),
     );
-    std::thread::spawn(move || staleness::check(&url, api_key.as_deref(), &prefix))
+    xerj_common::thread_spawn::try_spawn_or_defer("xerj-stale-check", move || {
+        staleness::check(&url, api_key.as_deref(), &prefix)
+    })
 }
 
 /// #3377: does every index behind `pattern` declare a CJK bigram default
@@ -1427,6 +1430,7 @@ pub(crate) fn cjk_bigram_indices(es: &Es, pattern: &str) -> bool {
         .is_some_and(|settings| xerj_common::code_query::settings_use_cjk_bigrams(&settings))
 }
 
+/// Entry point for the `search` subcommand. Returns a process exit code.
 pub fn run_search_cli() -> i32 {
     let url = std::env::var("XERJ_URL")
         .ok()
@@ -1571,7 +1575,9 @@ pub fn run_search_cli() -> i32 {
     let stale = spawn_staleness_check(&url, api_key.as_deref(), &prefix);
     let folders = {
         let (url, api_key, prefix) = (url.to_string(), api_key.clone(), prefix.to_string());
-        std::thread::spawn(move || staleness::fetch_folder_roots(&url, api_key.as_deref(), &prefix))
+        xerj_common::thread_spawn::try_spawn_or_defer("xerj-folder-roots", move || {
+            staleness::fetch_folder_roots(&url, api_key.as_deref(), &prefix)
+        })
     };
     // #3007 opt-in: the all-terms tier first, ranked on its own, then the
     // usual body fills what it left of the page.

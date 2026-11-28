@@ -2,6 +2,10 @@
 //! ring show up on the others. A document written on one member is readable
 //! from the others because it is stored on the shard owner. A ring that is
 //! not running refuses the create instead of applying it locally.
+#![allow(
+    clippy::disallowed_methods,
+    reason = "integration test; the #1122 rule (engine/clippy.toml) guards the shipped node"
+)]
 
 use std::collections::BTreeMap;
 use std::time::{Duration, Instant};
