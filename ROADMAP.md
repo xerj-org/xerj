@@ -20,7 +20,10 @@ merge and search memory work under #2427 (PRs
 issues stay open. #1170 moves forward: native `/v1` document writes run on
 the shard primary (PR [#2380](https://github.com/xerj-org/xerj/pull/2380))
 and `_delete_by_query` runs on every shard primary (PR
-[#2377](https://github.com/xerj-org/xerj/pull/2377)); replica promotion,
+[#2377](https://github.com/xerj-org/xerj/pull/2377)); replica promotion
+has an opt-in first slice (`cluster.primary_failover_timeout_ms`, off by
+default, [#3760](https://github.com/xerj-org/xerj/issues/3760)) that keeps
+writes going on one copy fewer and does not restore the lost copy;
 `wait_for_active_shards` and moving copies when membership changes stay
 open. The window is 63 merged pull requests on `main` since the rc.99 cut
 (the `v1.0.0-rc.99` tag is a backport commit, merged into the release

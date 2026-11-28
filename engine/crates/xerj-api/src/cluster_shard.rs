@@ -19,8 +19,11 @@
 //! answer again, and the primary then publishes it back into the in-sync
 //! set. [`fanout_search`] asks every
 //! primary and merges hits. If a primary does not answer, a GET or a search
-//! of that shard reads a replica copy. Single-node mode (`has_cluster`
-//! false) returns before any of this.
+//! of that shard reads a replica copy. With primary failover enabled
+//! (`cluster.primary_failover_timeout_ms`), the Raft leader moves a silent
+//! member's primaries to an in-sync replica; that node then refuses replica
+//! copies for the shard ([`refuse_copy_onto_primary`]). Single-node mode
+//! (`has_cluster` false) returns before any of this.
 //!
 //! Replica bytes live in a hidden per-shard index, not in the user index, so
 //! a primary search does not count them twice. The owner's handler does not
@@ -829,6 +832,11 @@ async fn local_index(
     replica: bool,
     shard: u32,
 ) -> ShardResult {
+    if replica {
+        if let Some(refused) = refuse_copy_onto_primary(state, index, shard) {
+            return refused;
+        }
+    }
     let store = match doc_store(index, replica, shard) {
         Ok(store) => store,
         Err(result) => return result,
@@ -979,6 +987,11 @@ async fn local_delete(
     replica: bool,
     shard: u32,
 ) -> ShardResult {
+    if replica {
+        if let Some(refused) = refuse_copy_onto_primary(state, index, shard) {
+            return refused;
+        }
+    }
     let store = match doc_store(index, replica, shard) {
         Ok(store) => store,
         Err(result) => return result,
@@ -1071,6 +1084,34 @@ async fn open_store(
             .await;
     }
     state.engine.get_index(name)
+}
+
+/// A replica copy sent to the node that is now the shard's primary.
+///
+/// After a failover the promoted node owns the shard. A copy from the old
+/// primary, which has not applied the move (it is partitioned or behind), is
+/// refused so that the old primary cannot reach its write quorum and must
+/// answer its caller with an error instead of an acknowledgement.
+fn refuse_copy_onto_primary(state: &AppState, index: &str, shard: u32) -> Option<ShardResult> {
+    let me = state.engine.routing_node_id();
+    if state.engine.shard_primary(index, shard).as_deref() != Some(me.as_str()) {
+        return None;
+    }
+    Some(ShardResult::http(
+        409,
+        json!({
+            "error": {
+                "type": "shard_primary_moved",
+                "reason": format!(
+                    "[{index}] shard {shard} is now primary on [{me}]; a replica copy from another node is refused"
+                ),
+                "index": index,
+                "shard": shard
+            },
+            "status": 409
+        })
+        .to_string(),
+    ))
 }
 
 fn doc_store(index: &str, replica: bool, shard: u32) -> Result<String, ShardResult> {
@@ -1589,6 +1630,9 @@ async fn retain_replica_docs(
     shard: u32,
     ids: &[String],
 ) -> ShardResult {
+    if let Some(refused) = refuse_copy_onto_primary(state, index, shard) {
+        return refused;
+    }
     let store = match doc_store(index, true, shard) {
         Ok(store) => store,
         Err(result) => return result,

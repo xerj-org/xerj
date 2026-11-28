@@ -4522,8 +4522,11 @@ impl Engine {
     }
 
     /// Record one primary without dropping the index's other shards.
+    ///
+    /// The new primary leaves the shard's replica list and in-sync set, so a
+    /// promoted replica is not sent copies of its own writes.
     pub fn assign_one_shard(&self, index: &str, shard: u32, node_id: &str) {
-        self.shard_router.write().assign(index, shard, node_id);
+        self.shard_router.write().promote(index, shard, node_id);
     }
 
     /// Drop `index` from the routing table. Called when a delete commits.
