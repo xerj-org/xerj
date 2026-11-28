@@ -4064,7 +4064,10 @@ impl FtsMemtable {
     pub(crate) fn score_tokens_with_global_stats(
         &self,
         work: &[(&str, &Token)],
-        fields: &[&str],
+        // Unused since #3308: callers build `work` from the requested
+        // fields, so the field filter already happened. Kept so the
+        // signature matches its callers.
+        _fields: &[&str],
         limit: usize,
         global_doc_count: u64,
         global_field_doc_count: &std::collections::HashMap<String, u64>,

@@ -6868,13 +6868,6 @@ async fn builtin_english_default_survives_flush() {
     );
 }
 
-/// The #204-style on-disk compatibility arm: an index whose binding marker
-/// predates #937 (no `segment_analyzers` key), which declares a `default`
-/// and already holds documents, must NOT have its segments silently rebound
-/// to the declared analyzer — the pre-fix split is preserved, the decision
-/// is recorded so it cannot flip later, and the memtable keeps the declared
-/// default exactly as pre-#937.
-
 // ── #3308: a per-field analyzer must be honoured, an unknown one rejected ──
 //
 // #937 fixed only the index-default rows: a per-field `analyzer` on a text
@@ -7070,6 +7063,13 @@ async fn per_field_absent_keeps_index_default() {
         "with neither a per-field nor a default analyzer the field stays standard"
     );
 }
+
+/// The #204-style on-disk compatibility arm: an index whose binding marker
+/// predates #937 (no `segment_analyzers` key), which declares a `default`
+/// and already holds documents, must NOT have its segments silently rebound
+/// to the declared analyzer — the pre-fix split is preserved, the decision
+/// is recorded so it cannot flip later, and the memtable keeps the declared
+/// default exactly as pre-#937.
 #[tokio::test]
 async fn pre_937_index_with_documents_keeps_its_standard_segments() {
     let dir = TempDir::new().unwrap();
