@@ -48,6 +48,32 @@ pub struct FileMetadata {
     pub etag: Option<String>,
 }
 
+/// The precondition a [`StorageBackend::write_conditional`] PUT carries.
+///
+/// This is how the one mutable key in an object-store index, the
+/// `snapshot.json` catalogue, is written as a compare-and-swap rather than a
+/// blind overwrite: a writer names the version it last saw, and the store
+/// refuses the PUT when the object has moved on since.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum WriteCondition {
+    /// Write only if the object does not exist yet (`If-None-Match: *`).
+    IfAbsent,
+    /// Write only if the object's current entity tag equals this one
+    /// (`If-Match: <etag>`). The tag is opaque; compare, never parse.
+    IfMatch(String),
+}
+
+/// What a [`StorageBackend::write_conditional`] PUT did.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ConditionalWrite {
+    /// The precondition held and the object now holds the new bytes. The tag
+    /// is the new version's entity tag, when the store returned one.
+    Written(Option<String>),
+    /// The precondition did not hold (HTTP 412, or a 409 for a concurrent
+    /// conditional write). Nothing was written.
+    PreconditionFailed,
+}
+
 // ── Billing-relevant operation accounting ────────────────────────────────────
 
 /// Which billing class an object-store request falls into.
@@ -257,6 +283,45 @@ pub trait StorageBackend: Send + Sync + 'static {
 
     /// Return metadata for `path`.
     async fn metadata(&self, path: &str) -> Result<FileMetadata>;
+
+    /// True when [`write_conditional`](Self::write_conditional) and
+    /// [`read_with_etag`](Self::read_with_etag) are real compare-and-swap
+    /// primitives on this backend. The default is `false`: a backend that
+    /// does not override them gets the old blind-overwrite behaviour, and the
+    /// caller is told so rather than handed a check that cannot hold.
+    fn supports_conditional_write(&self) -> bool {
+        false
+    }
+
+    /// Read the whole object at `path` together with its entity tag, in one
+    /// request where the backend allows it.
+    ///
+    /// The default reads, then asks for metadata — two requests and not
+    /// atomic. Backends that report
+    /// [`supports_conditional_write`](Self::supports_conditional_write)
+    /// override it so the bytes and the tag describe the same version.
+    async fn read_with_etag(&self, path: &str) -> Result<(Bytes, Option<String>)> {
+        let bytes = self.read_range(path, 0, u64::MAX).await?;
+        let etag = self.metadata(path).await?.etag;
+        Ok((bytes, etag))
+    }
+
+    /// Write `data` to `path` only if `condition` holds.
+    ///
+    /// The default refuses: a backend without a conditional PUT must not
+    /// pretend to have one. Callers check
+    /// [`supports_conditional_write`](Self::supports_conditional_write) first.
+    async fn write_conditional(
+        &self,
+        path: &str,
+        data: &[u8],
+        condition: WriteCondition,
+    ) -> Result<ConditionalWrite> {
+        let _ = (data, condition);
+        Err(StorageError::Backend(format!(
+            "conditional writes are not supported by this storage backend (path {path})"
+        )))
+    }
 
     /// Billed-request counters, for backends that send billed requests.
     ///
@@ -596,16 +661,87 @@ impl StorageBackend for SimulatedObjectStore {
     }
 
     /// Return metadata for the object at `path`.
+    ///
+    /// The entity tag is a content hash ([`sim_etag`]), the same property
+    /// S3 gives a single-part upload: equal bytes, equal tag.
     async fn metadata(&self, path: &str) -> Result<FileMetadata> {
         let abs = self.abs(path);
         let meta = tokio::fs::metadata(&abs).await?;
+        let bytes = tokio::fs::read(&abs).await?;
         Ok(FileMetadata {
             size: meta.len(),
             modified: meta.modified()?,
             created: meta.created().ok(),
-            etag: None,
+            etag: Some(sim_etag(&bytes)),
         })
     }
+
+    fn supports_conditional_write(&self) -> bool {
+        true
+    }
+
+    async fn read_with_etag(&self, path: &str) -> Result<(Bytes, Option<String>)> {
+        let abs = self.abs(path);
+        let _cas = SIM_CAS_LOCK.lock().await;
+        let bytes = tokio::fs::read(&abs).await?;
+        let etag = sim_etag(&bytes);
+        Ok((Bytes::from(bytes), Some(etag)))
+    }
+
+    /// Compare-and-swap PUT. Every simulated store in the process shares one
+    /// lock for the check-then-rename, so two store instances pointed at the
+    /// same directory (two "nodes" on one bucket, as the tests build them)
+    /// see the same serialisation a real object store gives two clients.
+    async fn write_conditional(
+        &self,
+        path: &str,
+        data: &[u8],
+        condition: WriteCondition,
+    ) -> Result<ConditionalWrite> {
+        let abs = self.abs(path);
+        let _cas = SIM_CAS_LOCK.lock().await;
+        let current = match tokio::fs::read(&abs).await {
+            Ok(bytes) => Some(sim_etag(&bytes)),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
+            Err(e) => return Err(e.into()),
+        };
+        let holds = match (&condition, &current) {
+            (WriteCondition::IfAbsent, None) => true,
+            (WriteCondition::IfAbsent, Some(_)) => false,
+            (WriteCondition::IfMatch(_), None) => false,
+            (WriteCondition::IfMatch(want), Some(have)) => want == have,
+        };
+        if !holds {
+            debug!(
+                ?abs,
+                ?condition,
+                ?current,
+                "s3_sim conditional write refused"
+            );
+            return Ok(ConditionalWrite::PreconditionFailed);
+        }
+        if let Some(parent) = abs.parent() {
+            tokio::fs::create_dir_all(parent).await?;
+        }
+        let tmp = abs.with_extension("s3tmp");
+        {
+            let mut file = tokio::fs::File::create(&tmp).await?;
+            file.write_all(data).await?;
+            file.flush().await?;
+            file.sync_all().await?;
+        }
+        tokio::fs::rename(&tmp, &abs).await?;
+        Ok(ConditionalWrite::Written(Some(sim_etag(data))))
+    }
+}
+
+/// One process-wide lock for the simulated store's compare-and-swap. A test
+/// double, so a single lock for every key is the simple correct choice.
+static SIM_CAS_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
+/// The simulated store's entity tag: a 128-bit content hash, hex-encoded.
+fn sim_etag(bytes: &[u8]) -> String {
+    format!("{:032x}", xxhash_rust::xxh3::xxh3_128(bytes))
 }
 
 // ── walkdir (needed by list()) ────────────────────────────────────────────────

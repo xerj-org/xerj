@@ -31,12 +31,21 @@ use xerj_query::parse_request;
 /// cannot leak the override into anything that runs after this test in the
 /// same process. The variable is read ONLY in the `backend = "s3"` arm of
 /// `storage_mode_from_config`, so local-mode tests never see it either way.
-struct ObjectStoreDir;
+///
+/// The variable is process-global, so the guard also holds a lock: the tests
+/// in this file run on parallel threads and must not point each other's
+/// engines at the wrong bucket.
+struct ObjectStoreDir(#[allow(dead_code)] std::sync::MutexGuard<'static, ()>);
+
+static OBJECT_STORE_ENV: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
 impl ObjectStoreDir {
     fn set(root: &Path) -> Self {
+        let guard = OBJECT_STORE_ENV
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
         std::env::set_var("XERJ_TEST_OBJECT_STORE_DIR", root);
-        Self
+        Self(guard)
     }
 }
 
@@ -233,6 +242,113 @@ async fn an_s3_index_round_trips_to_a_fresh_node() {
             .any(|o| o.ends_with("indices/objs/snapshot.json")),
         "the catalogue object must still be there after node B published"
     );
+}
+
+/// Two nodes writing one object-store index through the real engine: node B
+/// boots from node A's catalogue, A publishes again, then B flushes. Before
+/// the conditional catalogue PUT, B's flush silently replaced A's catalogue
+/// and A's newest document vanished from what a fresh node serves. Now B's
+/// `_flush` fails with the writer conflict, B refuses further writes, and a
+/// fresh node serves exactly A's documents.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_second_engine_writing_one_s3_index_is_fenced() {
+    let bucket = TempDir::new().unwrap();
+    let _object_store = ObjectStoreDir::set(bucket.path());
+
+    let count = |idx: std::sync::Arc<xerj_engine::Index>| async move {
+        idx.search(
+            &parse_request(&json!({"query": {"match": {"body": "quokka"}}, "size": 0})).unwrap(),
+        )
+        .await
+        .unwrap()
+        .total
+        .value
+    };
+
+    let node_a = TempDir::new().unwrap();
+    let engine_a = object_engine(node_a.path());
+    engine_a.create_index("shared", Schema::empty()).unwrap();
+    let idx_a = engine_a.get_index("shared").unwrap();
+    idx_a
+        .index_document(Some("a-1".into()), json!({"body": "quokka from a one"}))
+        .await
+        .unwrap();
+    engine_a.flush_index("shared").await.unwrap();
+
+    // Node B: fresh disk, same bucket, boots from A's catalogue.
+    let node_b = TempDir::new().unwrap();
+    std::fs::create_dir_all(node_b.path().join("shared").join("wal")).unwrap();
+    let engine_b = object_engine(node_b.path());
+    let idx_b = engine_b.get_index("shared").unwrap();
+    assert_eq!(count(idx_b.clone()).await, 1);
+
+    // A moves the catalogue on.
+    idx_a
+        .index_document(Some("a-2".into()), json!({"body": "quokka from a two"}))
+        .await
+        .unwrap();
+    engine_a.flush_index("shared").await.unwrap();
+
+    // B writes and flushes against the version it booted from.
+    idx_b
+        .index_document(Some("b-1".into()), json!({"body": "quokka from b"}))
+        .await
+        .unwrap();
+    let err = engine_b
+        .flush_index("shared")
+        .await
+        .expect_err("the second writer's flush must fail, not report success");
+    assert!(
+        err.to_string().contains("object-store writer conflict"),
+        "unexpected flush error: {err}"
+    );
+    let err = idx_b
+        .index_document(Some("b-2".into()), json!({"body": "quokka again"}))
+        .await
+        .expect_err("a fenced index must refuse writes");
+    assert!(
+        err.to_string().contains("object-store writer conflict"),
+        "unexpected write error: {err}"
+    );
+    assert!(node_b
+        .path()
+        .join("shared")
+        .join(xerj_storage::index_store::OBJECT_STORE_FENCE_FILE)
+        .exists());
+
+    // The winner keeps working.
+    idx_a
+        .index_document(Some("a-3".into()), json!({"body": "quokka from a three"}))
+        .await
+        .unwrap();
+    engine_a.flush_index("shared").await.unwrap();
+    drop(engine_a);
+
+    // The documented recovery on node B: stop it, move the index directory
+    // aside, leave an empty `wal/` so the node still knows the index exists,
+    // restart. The index hydrates the winner's view: A's three documents,
+    // none of B's.
+    drop(idx_b);
+    drop(engine_b);
+    std::fs::rename(
+        node_b.path().join("shared"),
+        node_b.path().join("shared.fenced"),
+    )
+    .unwrap();
+    std::fs::create_dir_all(node_b.path().join("shared").join("wal")).unwrap();
+    let engine_b = object_engine(node_b.path());
+    let idx_b = engine_b.get_index("shared").unwrap();
+    assert_eq!(
+        count(idx_b.clone()).await,
+        3,
+        "the recovered node must serve A's three documents and none of B's"
+    );
+    idx_b
+        .index_document(Some("b-4".into()), json!({"body": "quokka after recovery"}))
+        .await
+        .expect("the recovered node is the writer now");
+    engine_b.flush_index("shared").await.unwrap();
+    assert_eq!(count(idx_b).await, 4);
 }
 
 /// Files in `dir` (0 when the dir does not exist yet).

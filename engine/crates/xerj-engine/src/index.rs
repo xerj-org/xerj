@@ -33135,8 +33135,21 @@ impl Index {
     // ── Flush ─────────────────────────────────────────────────────────────────
 
     /// Flush the memtable to a new segment on disk, then build the FTS index.
+    ///
+    /// Object-store mode: a flush whose catalogue publish lost a
+    /// compare-and-swap to another writer of the same index returns that
+    /// conflict as an error. The segment is durable on THIS node's disk but
+    /// did not reach the bucket, so reporting success would be a lie.
     pub async fn flush(self: &Arc<Self>) -> Result<()> {
-        self.flush_with(FlushFanout::Parallel).await
+        self.flush_with(FlushFanout::Parallel).await?;
+        self.object_store_writer_check()
+    }
+
+    /// `Err(CatalogConflict)` once this index's store lost a catalogue
+    /// compare-and-swap; see [`IndexStore::is_writer_fenced`].
+    fn object_store_writer_check(&self) -> Result<()> {
+        self.store.ensure_writer_not_fenced()?;
+        Ok(())
     }
 
     /// [`Self::flush`] with one shard building at a time (#2427).
@@ -33151,7 +33164,8 @@ impl Index {
     /// shard's segment publishes and its working set is freed before the
     /// next shard starts.
     pub async fn flush_one_shard_at_a_time(self: &Arc<Self>) -> Result<()> {
-        self.flush_with(FlushFanout::Serial).await
+        self.flush_with(FlushFanout::Serial).await?;
+        self.object_store_writer_check()
     }
 
     async fn flush_with(self: &Arc<Self>, fanout: FlushFanout) -> Result<()> {
