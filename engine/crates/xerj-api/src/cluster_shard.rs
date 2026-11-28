@@ -227,7 +227,22 @@ pub(crate) async fn dispatch_get(
         }
     };
     if owner == state.engine.routing_node_id() {
-        return Dispatch::Local;
+        if !state.engine.shard_adopting(index, shard) {
+            return Dispatch::Local;
+        }
+        // Still adopting the promoted shard: read the frozen replica copy.
+        let result = local_get(
+            state,
+            index,
+            id,
+            params.source.clone(),
+            params.source_includes.clone(),
+            params.source_excludes.clone(),
+            true,
+            shard,
+        )
+        .await;
+        return Dispatch::Done(http_result(result));
     }
     let op = ShardOp::GetDoc {
         index: index.to_string(),
@@ -400,6 +415,13 @@ pub(crate) async fn fanout_search(
     }
     let targets = state.engine.shard_search_targets(index);
     let me = state.engine.routing_node_id();
+    // This node's part of the search reads its user index, which holds only
+    // part of a shard it is still adopting after a promotion.
+    if targets.iter().any(|target| target == &me) {
+        if let Some(refused) = index_adopting_refusal(state, index) {
+            return Some(http_result(refused));
+        }
+    }
     if targets.is_empty() || (targets.len() == 1 && targets[0] == me) {
         return None;
     }
@@ -836,6 +858,8 @@ async fn local_index(
         if let Some(refused) = refuse_copy_onto_primary(state, index, shard) {
             return refused;
         }
+    } else if let Some(refused) = primary_write_refused(state, index, id) {
+        return refused;
     }
     let store = match doc_store(index, replica, shard) {
         Ok(store) => store,
@@ -941,6 +965,22 @@ async fn local_get(
     if !replica && state.engine.closed_indices.contains_key(index) {
         return response_to_result(crate::es_compat::closed_index_error(index)).await;
     }
+    // A primary read of a shard this node is still adopting reads the
+    // replica copy being adopted: it is frozen (replica copies are refused
+    // once the route names this node) and holds every acknowledged document,
+    // while the user index holds only part of the shard.
+    let (replica, shard) = if replica {
+        (replica, shard)
+    } else {
+        let me = state.engine.routing_node_id();
+        match state.engine.primary_of(index, id) {
+            Ok(Some((owned, owner))) if owner != me => {
+                return not_routed_here(index, owned, &owner);
+            }
+            Ok(Some((owned, _))) if state.engine.shard_adopting(index, owned) => (true, owned),
+            _ => (false, shard),
+        }
+    };
     let store = match doc_store(index, replica, shard) {
         Ok(store) => store,
         Err(result) => return result,
@@ -991,6 +1031,8 @@ async fn local_delete(
         if let Some(refused) = refuse_copy_onto_primary(state, index, shard) {
             return refused;
         }
+    } else if let Some(refused) = primary_write_refused(state, index, id) {
+        return refused;
     }
     let store = match doc_store(index, replica, shard) {
         Ok(store) => store,
@@ -1090,8 +1132,10 @@ async fn open_store(
 ///
 /// After a failover the promoted node owns the shard. A copy from the old
 /// primary, which has not applied the move (it is partitioned or behind), is
-/// refused so that the old primary cannot reach its write quorum and must
-/// answer its caller with an error instead of an acknowledgement.
+/// refused. That alone does not stop the old primary from acknowledging when
+/// it has a second replica that accepts the copy; [`replicate_write`] also
+/// checks, after the copies and the in-sync publish, that the writer is
+/// still the primary.
 fn refuse_copy_onto_primary(state: &AppState, index: &str, shard: u32) -> Option<ShardResult> {
     let me = state.engine.routing_node_id();
     if state.engine.shard_primary(index, shard).as_deref() != Some(me.as_str()) {
@@ -1112,6 +1156,89 @@ fn refuse_copy_onto_primary(state: &AppState, index: &str, shard: u32) -> Option
         })
         .to_string(),
     ))
+}
+
+/// `shard_not_ready` while this node adopts its replica copy of `index`
+/// shard `shard` after a promotion. Callers retry it.
+fn adopting_refusal(index: &str, shard: u32) -> ShardResult {
+    ShardResult::http(
+        503,
+        json!({
+            "error": {
+                "type": "shard_not_ready",
+                "reason": format!(
+                    "[{index}] shard {shard} was just promoted to this node and its replica copy is still being adopted; retry"
+                ),
+                "index": index,
+                "shard": shard
+            },
+            "status": 503
+        })
+        .to_string(),
+    )
+}
+
+/// `shard_not_ready` while this node adopts any shard of `index`. For
+/// operations that read or write the whole user index on this node.
+fn index_adopting_refusal(state: &AppState, index: &str) -> Option<ShardResult> {
+    let concrete = concrete_index_name(&state.engine, index);
+    if !state.engine.index_adopting(&concrete) {
+        return None;
+    }
+    Some(ShardResult::http(
+        503,
+        json!({
+            "error": {
+                "type": "shard_not_ready",
+                "reason": format!(
+                    "a shard of [{index}] was just promoted to this node and its replica copy is still being adopted; retry"
+                ),
+                "index": index
+            },
+            "status": 503
+        })
+        .to_string(),
+    ))
+}
+
+/// `shard_not_ready` for a primary operation sent to this node while its
+/// own routing table still names `owner` as the shard's primary.
+fn not_routed_here(index: &str, shard: u32, owner: &str) -> ShardResult {
+    ShardResult::http(
+        503,
+        json!({
+            "error": {
+                "type": "shard_not_ready",
+                "reason": format!(
+                    "[{index}] shard {shard} is primary on [{owner}] in this node's routing table; retry once the move is applied here"
+                ),
+                "index": index,
+                "shard": shard
+            },
+            "status": 503
+        })
+        .to_string(),
+    )
+}
+
+/// Refuse a primary write for `id` that this node may not serve yet.
+///
+/// Another member routes the shard here once it applies a promotion, which
+/// can be before this node applies it. Until this node's own routing table
+/// names it as the primary, the request is answered `shard_not_ready` (the
+/// caller retries), not served from a user index that does not hold the
+/// shard. While the shard's replica copy is being adopted it is refused the
+/// same way, so a write cannot land that the adoption would overwrite.
+fn primary_write_refused(state: &AppState, index: &str, id: &str) -> Option<ShardResult> {
+    let concrete = concrete_index_name(&state.engine, index);
+    let me = state.engine.routing_node_id();
+    match state.engine.primary_of(&concrete, id) {
+        Ok(Some((shard, owner))) if owner != me => Some(not_routed_here(index, shard, &owner)),
+        Ok(Some((shard, _))) if state.engine.shard_adopting(&concrete, shard) => {
+            Some(adopting_refusal(index, shard))
+        }
+        _ => None,
+    }
 }
 
 fn doc_store(index: &str, replica: bool, shard: u32) -> Result<String, ShardResult> {
@@ -1275,7 +1402,44 @@ async fn mark_shard_copies_stale(state: &AppState, index: &str, id: &str) {
 /// the replica again. Two writes of the same shard do not publish different
 /// sets; the primary holds `replica_sync_lock` across the copy and the
 /// publish. Backfill takes that same lock.
+///
+/// The write is acknowledged only if this node is still the shard's primary
+/// after the copies and any in-sync publish. A failover `AssignShard` that
+/// committed while this write was in flight is applied here no later than
+/// that publish (it precedes it in the log), so a primary that was moved
+/// away answers 503 instead of acknowledging a write the new primary may not
+/// hold, whatever the replica count. A write that every in-sync copy
+/// confirmed can still get this 503; the result is then unknown to the
+/// client, as after a timeout.
 async fn replicate_write(
+    state: &AppState,
+    index: &str,
+    id: &str,
+    op: ShardOp,
+) -> Result<(), ShardResult> {
+    copy_to_replicas(state, index, id, op).await?;
+    let me = state.engine.routing_node_id();
+    match state.engine.primary_of(index, id) {
+        Ok(Some((shard, owner))) if owner != me => Err(ShardResult::http(
+            503,
+            json!({
+                "error": {
+                    "type": "shard_primary_moved",
+                    "reason": format!(
+                        "[{index}] shard {shard} moved to [{owner}] while this write was in flight; it was not acknowledged and may or may not be on the new primary"
+                    ),
+                    "index": index,
+                    "shard": shard
+                },
+                "status": 503
+            })
+            .to_string(),
+        )),
+        _ => Ok(()),
+    }
+}
+
+async fn copy_to_replicas(
     state: &AppState,
     index: &str,
     id: &str,
@@ -1771,6 +1935,11 @@ async fn local_search(
             );
         }
     };
+    if !index.starts_with(".xerj_replica_") {
+        if let Some(refused) = index_adopting_refusal(state, index) {
+            return refused;
+        }
+    }
     // The accepting node already passed its auth middleware. This RPC is the
     // cluster transport, not a second client. The local shard of the
     // coordinator still runs under the caller's principal.
@@ -1913,6 +2082,9 @@ async fn local_update(
     let concrete = concrete_index_name(&state.engine, index);
     if state.engine.get_index(&concrete).is_err() {
         return ShardResult::http(503, shard_not_ready_body(index));
+    }
+    if let Some(refused) = primary_write_refused(state, index, id) {
+        return refused;
     }
     let body: EsUpdateBody = match serde_json::from_str(body_json) {
         Ok(body) => body,
@@ -2504,6 +2676,9 @@ fn bulk_refused_here(state: &AppState, pieces: &[BulkPiece]) -> Option<ShardResu
             return Some(ShardResult::http(503, shard_not_ready_body(&piece.index)));
         }
         if state.engine.owns_shard(&concrete, &piece.id) {
+            if let Some(refused) = bulk_adopting_here(state, std::iter::once(piece)) {
+                return Some(refused);
+            }
             continue;
         }
         match state.engine.route_write(&concrete, &piece.id) {
@@ -2512,6 +2687,26 @@ fn bulk_refused_here(state: &AppState, pieces: &[BulkPiece]) -> Option<ShardResu
             }
             Ok(_) => {}
             Err(unassigned) => return Some(shard_not_assigned_result(&concrete, unassigned)),
+        }
+    }
+    None
+}
+
+/// Refuse a bulk group that writes a shard this node is still adopting after
+/// a promotion, before any document is written.
+fn bulk_adopting_here<'a>(
+    state: &AppState,
+    pieces: impl IntoIterator<Item = &'a BulkPiece>,
+) -> Option<ShardResult> {
+    for piece in pieces {
+        if piece.preset.is_some() {
+            continue;
+        }
+        let concrete = concrete_index_name(&state.engine, &piece.index);
+        if let Ok(Some((shard, _))) = state.engine.primary_of(&concrete, &piece.id) {
+            if state.engine.shard_adopting(&concrete, shard) {
+                return Some(adopting_refusal(&piece.index, shard));
+            }
         }
     }
     None
@@ -2594,6 +2789,11 @@ async fn execute_owner_group(
 ) {
     let body = group_ndjson(pieces, &group.pieces);
     if !group.remote {
+        if let Some(refused) = bulk_adopting_here(state, group.pieces.iter().map(|&at| &pieces[at]))
+        {
+            let reason = nack_reason(&refused);
+            return spread_group_failure(pieces, &group.pieces, refused.status, reason);
+        }
         let (result, wire) = run_primary_bulk(state, &body, default_index, opts.clone()).await;
         return align_group(pieces, &group.pieces, result, wire);
     }
@@ -3156,6 +3356,9 @@ async fn handle_update_by_query(
     scroll_size: u64,
     check_only: bool,
 ) -> ShardResult {
+    if let Some(refused) = index_adopting_refusal(state, index) {
+        return refused;
+    }
     if let Err(body) = prepare_update_by_query_wait(state, index, pipeline.as_deref()).await {
         let status = body
             .get("status")
@@ -3480,6 +3683,9 @@ async fn handle_delete_by_query(
     scroll_size: u64,
     check_only: bool,
 ) -> ShardResult {
+    if let Some(refused) = index_adopting_refusal(state, index) {
+        return refused;
+    }
     if let Err(body) = prepare_delete_by_query_wait(state, index).await {
         let status = body
             .get("status")

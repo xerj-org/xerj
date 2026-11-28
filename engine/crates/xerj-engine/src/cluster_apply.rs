@@ -262,25 +262,57 @@ impl Engine {
 
     /// Apply a committed `AssignShard`.
     ///
-    /// When the command makes this node the primary of a shard it held as a
-    /// replica, the replica copy becomes part of the primary store first:
-    /// every live document in the hidden replica index is written into the
-    /// user index, and the replica index is then dropped. Only after that
-    /// does this node route the shard to itself, so a read it serves as the
-    /// new primary sees the adopted documents. Every other member only
-    /// updates its routing table. An adoption failure still moves the route
-    /// (the log is the authority on ownership) and reports `Err`.
+    /// Every member updates its routing table in the same step. A promotion
+    /// target that is a placed replica of the shard but is no longer in its
+    /// in-sync set when the entry applies (a `SetShardInSync` that dropped it
+    /// landed between the leader's choice and this entry) is refused: the
+    /// route does not move on any member, because they all apply the same
+    /// log in the same order, and the entry reports `Err`. The leader's
+    /// failover task chooses again on its next check.
+    ///
+    /// When the command makes this node the primary of a shard whose replica
+    /// copy it holds, the shard is fenced ([`Engine::shard_adopting`]) and
+    /// routed here in this step, and the copy into the user index runs on a
+    /// background task, so the Raft loop is not held for the length of the
+    /// copy. While the fence is up, primary operations on the shard are
+    /// refused with `shard_not_ready` (callers retry), a primary GET reads
+    /// the frozen replica copy, and replica copies are refused because the
+    /// route already names this node. The fence comes down only after the
+    /// replica store is dropped. A copy or drop that fails leaves the fence
+    /// up and the store on disk, so this node serves no primary operation
+    /// for the shard until a restart replays this entry and adopts again
+    /// from the same store; no write can land between the two adoptions.
     pub async fn apply_shard_assignment(
-        &self,
+        self: &Arc<Self>,
         index: &str,
         shard: u32,
         node_id: &str,
     ) -> std::result::Result<(), String> {
         let me = self.routing_node_id();
         let previous = self.shard_primary(index, shard);
-        let mut adopted: std::result::Result<(), String> = Ok(());
+        if previous.as_deref() != Some(node_id) {
+            let router = self.shard_router.read();
+            let placed = router.placed_replicas(index, shard);
+            let in_sync = router.get_replicas(index, shard);
+            if placed.iter().any(|id| id == node_id) && !in_sync.iter().any(|id| id == node_id) {
+                return Err(format!(
+                    "[{index}] shard {shard} was not moved to [{node_id}]: it is a replica that is no longer in sync (in-sync: {in_sync:?})"
+                ));
+            }
+        }
+        let key = (index.to_string(), shard);
+        let mut spawn_adoption = false;
         if node_id == me && previous.as_deref() != Some(me.as_str()) {
-            adopted = self.adopt_replica_copy(index, shard).await;
+            let has_store = xerj_cluster::replica_index_name(index, shard)
+                .is_some_and(|store| self.get_index(&store).is_ok());
+            if has_store {
+                if let dashmap::mapref::entry::Entry::Vacant(slot) =
+                    self.adopting.entry(key.clone())
+                {
+                    slot.insert(None);
+                    spawn_adoption = true;
+                }
+            }
         }
         self.assign_one_shard(index, shard, node_id);
         if let Some(previous) = previous.filter(|p| p != node_id) {
@@ -292,7 +324,40 @@ impl Engine {
                 "shard primary moved"
             );
         }
-        adopted
+        if spawn_adoption {
+            let engine = Arc::clone(self);
+            tokio::spawn(async move {
+                engine.run_adoption(key).await;
+            });
+        }
+        Ok(())
+    }
+
+    /// Background half of a promotion: adopt the replica copy, then lift the
+    /// fence. On failure the fence stays up (see
+    /// [`Engine::apply_shard_assignment`]).
+    async fn run_adoption(self: Arc<Self>, key: (String, u32)) {
+        let hold = self.adoption_hold.lock().clone();
+        if let Some(hold) = hold {
+            let _permit = hold.acquire().await;
+        }
+        let (index, shard) = (&key.0, key.1);
+        match self.adopt_replica_copy(index, shard).await {
+            Ok(()) => {
+                self.adopting.remove(&key);
+            }
+            Err(reason) => {
+                tracing::error!(
+                    index = %index,
+                    shard,
+                    error = %reason,
+                    "promoted replica copy was not adopted; this node refuses the shard's primary operations until a restart adopts it again from the replica store"
+                );
+                if let Some(mut entry) = self.adopting.get_mut(&key) {
+                    *entry = Some(reason);
+                }
+            }
+        }
     }
 
     /// Copy this node's replica store of `index` shard `shard` into the user
@@ -326,8 +391,9 @@ impl Engine {
             copied += 1;
         }
         drop(replica);
-        // Dropped so that a restart, which replays this `AssignShard`, does
-        // not copy an older replica state over the primary's later writes.
+        // Dropped before the fence comes down, so that a restart, which
+        // replays this `AssignShard`, finds no store and does not copy an
+        // older replica state over writes this primary acknowledged later.
         match self.delete_index_local(&store).await {
             Ok(()) => {}
             Err(EngineError::Common(xerj_common::XerjError::IndexNotFound { .. })) => {}
@@ -517,7 +583,7 @@ struct MappingEnvelope {
     add_fields: Vec<FieldConfig>,
 }
 
-async fn apply_committed(engine: &Engine, command: &ClusterCommand) -> ApplyEffect {
+async fn apply_committed(engine: &Arc<Engine>, command: &ClusterCommand) -> ApplyEffect {
     match command {
         ClusterCommand::CreateIndex { name, schema_json } => {
             // Install owners before the index is visible. A GET that observes

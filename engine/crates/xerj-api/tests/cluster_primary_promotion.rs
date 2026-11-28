@@ -17,7 +17,7 @@ use tower::ServiceExt;
 use xerj_api::cluster_shard::ApiShardHandler;
 use xerj_cluster::node::in_memory::{InMemoryBus, InMemoryTransport};
 use xerj_cluster::runner::ClusterRunner;
-use xerj_cluster::{ClusterHandle, ClusterNode, ShardHandler, ShardOp};
+use xerj_cluster::{ClusterCommand, ClusterHandle, ClusterNode, ShardHandler, ShardOp};
 use xerj_engine::EngineMetadataApplier;
 
 /// Hang guard for raft progress, not a timing budget.
@@ -297,6 +297,14 @@ async fn writes_resume_on_a_promoted_replica_after_the_primary_node_stops() {
         .iter()
         .position(|m| m.handle.node_id() == promoted)
         .expect("promoted member");
+    // The copy runs off the Raft loop; the shard is fenced until it is done.
+    tokio::time::timeout(HANG_GUARD, async {
+        while members[promoted_at].engine.shard_adopting("orders", shard) {
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+    })
+    .await
+    .expect("adoption finished");
     let store = xerj_cluster::replica_index_name("orders", shard).expect("store");
     assert!(
         members[promoted_at].engine.get_index(&store).is_err(),
@@ -383,7 +391,7 @@ async fn writes_resume_on_a_promoted_replica_after_the_primary_node_stops() {
     );
 
     // A replica copy that the old primary might still send is refused by the
-    // new primary, so a stale primary cannot reach its write quorum.
+    // new primary.
     let handler = ApiShardHandler::new(members[promoted_at].state.clone());
     let refused = handler
         .handle(ShardOp::IndexDoc {
@@ -405,6 +413,118 @@ async fn writes_resume_on_a_promoted_replica_after_the_primary_node_stops() {
         "{}",
         refused.body
     );
+
+    for member in &members {
+        let _ = member.shutdown.send(true);
+    }
+}
+
+/// Finding 3 of the #3761 review: with two replicas, an old primary that
+/// applied the move only while its write was in flight must not acknowledge
+/// the write. The in-flight window is held open with the shard's
+/// `replica_sync_lock` on the old primary, which the write takes after it
+/// has applied the document locally and before it copies.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_primary_moved_while_a_write_is_in_flight_does_not_acknowledge_it() {
+    let members = ring(None).await;
+    let dead = [false, false, false];
+    let leader_at = wait_leader(&members, &dead).await;
+    let (status, body) = put_json(
+        &members[leader_at].app,
+        "/orders",
+        json!({ "settings": { "index": { "number_of_replicas": 2 } } }),
+    )
+    .await;
+    assert!(status.is_success(), "create: {status} {body}");
+    tokio::time::timeout(HANG_GUARD, async {
+        while members
+            .iter()
+            .any(|m| m.engine.get_index("orders").is_err())
+        {
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+    })
+    .await
+    .expect("orders on every member");
+    wait_replica_stores(&members).await;
+
+    let old_at = (0..3).find(|i| *i != leader_at).expect("a follower");
+    let old_id = members[old_at].handle.node_id().to_string();
+    let shard = members[old_at].engine.shards_owned_by("orders", &old_id)[0];
+    let id = (0..10_000)
+        .map(|n| format!("x{n}"))
+        .find(|id| {
+            members[old_at]
+                .engine
+                .primary_of("orders", id)
+                .ok()
+                .flatten()
+                == Some((shard, old_id.clone()))
+        })
+        .expect("an id on the old primary's shard");
+    let new_primary = members[old_at].engine.replica_nodes("orders", shard)[0].clone();
+    assert_eq!(
+        members[old_at].engine.replica_nodes("orders", shard).len(),
+        2
+    );
+
+    let lock = members[old_at].engine.replica_sync_lock("orders", shard);
+    let guard = lock.clone().lock_owned().await;
+    let app = members[old_at].app.clone();
+    let path = format!("/orders/_doc/{id}");
+    let write = tokio::spawn(async move {
+        let req = Request::builder()
+            .method("PUT")
+            .uri(path)
+            .header("content-type", "application/json")
+            .body(Body::from(json!({ "title": "in flight" }).to_string()))
+            .expect("request");
+        send(&app, req).await
+    });
+    // The old primary has applied the document and waits for the lock.
+    let user_index = members[old_at].engine.get_index("orders").expect("orders");
+    tokio::time::timeout(HANG_GUARD, async {
+        while user_index.get_document(&id).await.ok().flatten().is_none() {
+            tokio::time::sleep(Duration::from_millis(5)).await;
+        }
+    })
+    .await
+    .expect("the write reached the old primary");
+
+    let effect = members[leader_at]
+        .handle
+        .propose(ClusterCommand::AssignShard {
+            index: "orders".to_string(),
+            shard,
+            node_id: new_primary.clone(),
+        })
+        .await
+        .expect("move committed");
+    assert_eq!(effect, xerj_cluster::ApplyEffect::Applied);
+    tokio::time::timeout(HANG_GUARD, async {
+        while members[old_at]
+            .engine
+            .shard_primary("orders", shard)
+            .as_deref()
+            != Some(new_primary.as_str())
+        {
+            tokio::time::sleep(Duration::from_millis(5)).await;
+        }
+    })
+    .await
+    .expect("the old primary applied the move");
+    drop(guard);
+
+    let (status, body) = tokio::time::timeout(HANG_GUARD, write)
+        .await
+        .expect("write finished")
+        .expect("write task");
+    assert_eq!(
+        status,
+        StatusCode::SERVICE_UNAVAILABLE,
+        "a write the moved primary could not hand over is not acknowledged: {body}"
+    );
+    assert!(body.to_string().contains("shard_primary_moved"), "{body}");
 
     for member in &members {
         let _ = member.shutdown.send(true);

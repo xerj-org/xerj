@@ -301,7 +301,9 @@ impl ShardRouter {
     ///
     /// The quorum is computed from this count. A later in-sync shrink does
     /// not change it: losing replicas does not lower the bar to the primary
-    /// alone.
+    /// alone. A failover promotion ([`Self::promote`]) does: the promoted
+    /// replica leaves this list, so with one placed replica the new primary
+    /// acknowledges writes alone until a copy is placed again.
     pub fn placed_replicas(&self, index: &str, shard: u32) -> Vec<String> {
         let key = (index.to_string(), shard);
         let primary = self.routing_table.get(&key);

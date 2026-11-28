@@ -12,8 +12,9 @@
 //! task asks the [`crate::MetadataApplier`] which shard primaries that peer
 //! holds and which in-sync replica takes each one, and proposes the
 //! resulting `AssignShard` commands through the log. The engine applies them
-//! on every member: the promoted node adopts its replica copy, every node
-//! routes the shard to it.
+//! on every member: every node routes the shard to the promoted node, which
+//! adopts its replica copy on a background task and refuses the shard's
+//! primary operations until that copy is done.
 //!
 //! What this does not do yet: the old primary is not re-added as a replica
 //! when it returns, a promoted shard runs with one copy fewer, and Raft
