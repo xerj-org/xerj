@@ -447,6 +447,15 @@ autoindex planning memory (PR [#2417](https://github.com/xerj-org/xerj/pull/2417
 under a merge-pool ceiling below a search read reserve (PRs
 [#2484](https://github.com/xerj-org/xerj/pull/2484) and
 [#2485](https://github.com/xerj-org/xerj/pull/2485)); the issue stays open.
+Unreleased: the four std thread spawns (`std::thread::spawn`,
+`Builder::spawn`, `Builder::spawn_scoped`, `Scope::spawn`) are a clippy
+`disallowed-methods` lint across the workspace (`engine/clippy.toml`; CI's
+`-D warnings` makes it an error), and the ten production sites that lint
+found go through `xerj_common::thread_spawn` and degrade when a thread is
+refused (issue [#3750](https://github.com/xerj-org/xerj/issues/3750)). Test
+code is exempt. tokio's blocking pool and the rayon global pool are not
+covered by this lint, and the memory ceiling (#2427) and the WSL2 VM death
+are unchanged.
 [#1170](https://github.com/xerj-org/xerj/issues/1170) (cluster
 replication). Partial in the rc.99 window: index metadata through the
 Raft log (PR [#2257](https://github.com/xerj-org/xerj/pull/2257)),

@@ -598,12 +598,13 @@ fn start_for_url_in(
 /// Collect the child's exit status when it ends, so a node that dies while
 /// this (long-lived) client runs is not left a zombie that `kill(pid, 0)`
 /// still reports alive.
+///
+/// If no thread can be started the child is not waited for. That is the
+/// zombie this function avoids, not an abort of the client (#1122).
 fn reap_in_background(mut child: Child) {
-    let _ = std::thread::Builder::new()
-        .name("xerj-node-reaper".into())
-        .spawn(move || {
-            let _ = child.wait();
-        });
+    let _ = crate::thread_spawn::try_spawn("xerj-node-reaper", move || {
+        let _ = child.wait();
+    });
 }
 
 /// How [`wait_serving`] ended without an error.

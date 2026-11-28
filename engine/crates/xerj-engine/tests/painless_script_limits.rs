@@ -7,6 +7,10 @@
 //! error channel, so they mapped the limit error to `0.0` / `[]`. A scoring
 //! script that recursed past `MAX_CALL_DEPTH` therefore produced a WRONG SCORE
 //! and reported success. These tests pin the loud behavior.
+#![allow(
+    clippy::disallowed_methods,
+    reason = "integration test; the #1122 rule (engine/clippy.toml) guards the shipped node"
+)]
 
 use serde_json::{json, Value};
 use tempfile::TempDir;

@@ -205,6 +205,16 @@ fn sync_paths_with<'a>(
     len: usize,
     path_at: impl Fn(usize) -> &'a Path + Sync,
 ) -> std::io::Result<()> {
+    sync_paths_using(&crate::thread_spawn::StdSpawn, len, path_at)
+}
+
+/// [`sync_paths_with`] with the spawner injected, so a test can refuse the
+/// helper threads the way an exhausted thread limit does.
+fn sync_paths_using<'a, S: crate::thread_spawn::Spawn + ?Sized>(
+    spawner: &S,
+    len: usize,
+    path_at: impl Fn(usize) -> &'a Path + Sync,
+) -> std::io::Result<()> {
     if len == 0 {
         return Ok(());
     }
@@ -260,17 +270,20 @@ fn sync_paths_with<'a>(
     let mut all_devs: Vec<(u64, usize)> = Vec::new();
     let mut first_error: Option<std::io::Error> = None;
 
-    std::thread::scope(|scope| {
-        let mut handles = Vec::with_capacity(helper_count);
-        for _ in 0..helper_count {
-            // If the OS refuses a helper thread, the calling thread and any
-            // already-spawned helpers still drain the full batch.
-            if let Ok(handle) = std::thread::Builder::new().spawn_scoped(scope, run_worker) {
-                handles.push(handle);
-            }
-        }
-        let local_outcome = run_worker();
-        match local_outcome {
+    // One slot per worker: the calling thread plus `helper_count` helpers.
+    // A helper the OS refuses runs on the calling thread instead (#1122),
+    // where it finds whatever the others left; the batch is still fully
+    // drained. Not gated on the memory watermark: this is the flush path,
+    // and finishing a flush is what lets the node shed memory.
+    let workers = vec![(); helper_count + 1];
+    let outcomes =
+        crate::thread_spawn::map_on_threads_with(spawner, true, "xerj-fsync", &workers, |_| {
+            run_worker()
+        });
+    for outcome in outcomes {
+        let outcome = outcome
+            .unwrap_or_else(|_| Err(std::io::Error::other("batch-file sync thread panicked")));
+        match outcome {
             #[cfg(target_vendor = "apple")]
             Ok(devs) => {
                 for (dev, idx) in devs {
@@ -282,32 +295,12 @@ fn sync_paths_with<'a>(
             #[cfg(not(target_vendor = "apple"))]
             Ok(()) => {}
             Err(error) => {
-                first_error = Some(error);
-            }
-        }
-        for handle in handles {
-            let outcome = handle
-                .join()
-                .unwrap_or_else(|_| Err(std::io::Error::other("batch-file sync thread panicked")));
-            match outcome {
-                #[cfg(target_vendor = "apple")]
-                Ok(devs) => {
-                    for (dev, idx) in devs {
-                        if !all_devs.iter().any(|&(seen, _)| seen == dev) {
-                            all_devs.push((dev, idx));
-                        }
-                    }
-                }
-                #[cfg(not(target_vendor = "apple"))]
-                Ok(()) => {}
-                Err(error) => {
-                    if first_error.is_none() {
-                        first_error = Some(error);
-                    }
+                if first_error.is_none() {
+                    first_error = Some(error);
                 }
             }
         }
-    });
+    }
 
     if let Some(error) = first_error {
         return Err(error);
@@ -1088,6 +1081,65 @@ mod tests {
         let missing_idx = STAGED_SYNC_WORKERS + 2;
         std::fs::remove_file(&paths[missing_idx]).unwrap();
         let error = sync_paths_batch(&paths).unwrap_err();
+        assert_eq!(error.kind(), std::io::ErrorKind::NotFound, "{error}");
+    }
+
+    /// Refuses every helper thread, as `pthread_create` does at the thread
+    /// limit (`EAGAIN`).
+    struct RefuseAllSpawns(std::sync::atomic::AtomicUsize);
+
+    impl crate::thread_spawn::Spawn for RefuseAllSpawns {
+        fn spawn(
+            &self,
+            _name: &str,
+            job: crate::thread_spawn::BoxedJob,
+        ) -> std::io::Result<crate::thread_spawn::SpawnedThread> {
+            self.0.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            drop(job);
+            Err(std::io::Error::from_raw_os_error(11))
+        }
+    }
+
+    /// #1122: with every helper refused, the calling thread syncs the whole
+    /// batch (each path opened exactly once) and nothing panics; a missing
+    /// file is still reported.
+    #[test]
+    fn batch_sync_with_every_helper_refused_still_syncs_every_path_once() {
+        let dir = tempfile::tempdir().unwrap();
+        let n = STAGED_SYNC_WORKERS * 2 + 3;
+        let paths: Vec<_> = (0..n)
+            .map(|i| {
+                let p = dir.path().join(format!("{i:04}"));
+                std::fs::write(&p, format!("payload-{i}\n")).unwrap();
+                p
+            })
+            .collect();
+        let visits: Vec<std::sync::atomic::AtomicUsize> = (0..n)
+            .map(|_| std::sync::atomic::AtomicUsize::new(0))
+            .collect();
+        let spawner = RefuseAllSpawns(std::sync::atomic::AtomicUsize::new(0));
+        sync_paths_using(&spawner, n, |i| {
+            visits[i].fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            paths[i].as_path()
+        })
+        .expect("a refused helper degrades to the calling thread");
+        assert_eq!(
+            spawner.0.load(std::sync::atomic::Ordering::SeqCst),
+            1,
+            "a helper was attempted once, then the caller drained the batch"
+        );
+        for (i, seen) in visits.iter().enumerate() {
+            let seen = seen.load(std::sync::atomic::Ordering::SeqCst);
+            // Apple re-opens one path per filesystem for the closing
+            // F_FULLFSYNC, so there a path can be visited twice.
+            #[cfg(not(target_vendor = "apple"))]
+            assert_eq!(seen, 1, "path {i}");
+            #[cfg(target_vendor = "apple")]
+            assert!(seen >= 1, "path {i}");
+        }
+
+        std::fs::remove_file(&paths[n - 1]).unwrap();
+        let error = sync_paths_using(&spawner, n, |i| paths[i].as_path()).unwrap_err();
         assert_eq!(error.kind(), std::io::ErrorKind::NotFound, "{error}");
     }
 }

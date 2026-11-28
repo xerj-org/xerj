@@ -105,6 +105,13 @@
 //! unbounded. The batch tool and `xerj batch-search` use the same default
 //! over their whole successful JSON response. This word count is neither a
 //! byte cap nor a model/BPE token count and cannot guarantee a host output limit.
+#![cfg_attr(
+    test,
+    allow(
+        clippy::disallowed_methods,
+        reason = "unit tests may start std threads; the #1122 rule (engine/clippy.toml) guards the shipped node"
+    )
+)]
 
 mod batch;
 mod batch_cli;

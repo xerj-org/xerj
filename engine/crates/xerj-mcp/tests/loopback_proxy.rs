@@ -7,6 +7,10 @@
 //!
 //! This is its own test binary because the proxy variables are process-global:
 //! set inside the library tests they would redirect every other HTTP client.
+#![allow(
+    clippy::disallowed_methods,
+    reason = "integration test; the #1122 rule (engine/clippy.toml) guards the shipped node"
+)]
 
 use std::io::{Read, Write};
 use std::net::TcpListener;
