@@ -1,0 +1,23 @@
+{
+ "corpus": "learnerview--simplydone4j",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on Java queries this for how learnerview/SimplyDone4J implements it: A dependecy for Spring Boot (selected work: src/test, src/main)",
+ "repos": [
+  {
+   "repo": "SimplyDone4J",
+   "url": "https://github.com/learnerview/SimplyDone4J",
+   "sha": "3bde73615c55333a719f4bb847dc05d5203fa00f",
+   "licence": "MIT (LICENSE file at pin 3bde73615c55, GitHub licence API 2026-11-28)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-11-27T15:37Z",
+    "consent_receipt": "8ca538282885",
+    "note": "Inclusion consented by the commit author by email at 2026-11-27T15:37Z (receipt 8ca538282885); selected commit 3bde73615c55: \"fix(executor): close lifecycle and watchdog races\". LICENSE file at pin 3bde73615c55 detected as MIT by the GitHub licence API on 2026-11-28; used under that licence with attribution."
+   }
+  }
+ ]
+}

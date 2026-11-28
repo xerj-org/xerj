@@ -1,0 +1,23 @@
+{
+ "corpus": "strucs--pigment",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on C queries this for how Strucs/Pigment implements it: A graphic library written in C using Vulkan API (selected work: src/std, src/core, tests)",
+ "repos": [
+  {
+   "repo": "Pigment",
+   "url": "https://github.com/Strucs/Pigment",
+   "sha": "f5e0a1d499cb62abd3ef5aa787714450cb1566e6",
+   "licence": "Apache-2.0 (LICENSE file at pin f5e0a1d499cb, GitHub licence API 2026-11-28)",
+   "review": {
+    "spdx": "Apache-2.0",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-11-02T12:07Z",
+    "consent_receipt": "79d1938c17f4",
+    "note": "Inclusion consented by the commit author by email at 2026-11-02T12:07Z (receipt 79d1938c17f4); selected commit f5e0a1d499cb: \"replace per-frame descriptor sets with versioned bindless sets\". LICENSE file at pin f5e0a1d499cb detected as Apache-2.0 by the GitHub licence API on 2026-11-28; used under that licence with attribution."
+   }
+  }
+ ]
+}

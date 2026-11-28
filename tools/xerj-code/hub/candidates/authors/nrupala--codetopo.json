@@ -1,0 +1,23 @@
+{
+ "corpus": "nrupala--codetopo",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "AI",
+ "domain": "an agent working on ai-agents, code-graph, code-visualization queries this for how nrupala/codetopo implements it: See your codebase the way an agent sees it. Rust code-graph engine: index any repo, query descendants, blast radius, paths. CLI, HTTP API, a (selected work: crates/codetopo-bridge)",
+ "repos": [
+  {
+   "repo": "codetopo",
+   "url": "https://github.com/nrupala/codetopo",
+   "sha": "40dcbc37368a6f739f37a51222fe822fbd4db3de",
+   "licence": "AGPL-3.0 (LICENSE file at pin 40dcbc37368a, GitHub licence API 2026-11-28)",
+   "review": {
+    "spdx": "AGPL-3.0",
+    "use": "approach-only",
+    "by": "author-consent",
+    "at": "2026-11-07T08:01Z",
+    "consent_receipt": "1015f577ef2c",
+    "note": "Inclusion consented by the commit author by email at 2026-11-07T08:01Z (receipt 1015f577ef2c); selected commit 40dcbc37368a: \"codetopo-bridge: key-email gate fixes \u2014 reject credentials over plain\u2026\". LICENSE file at pin 40dcbc37368a detected as AGPL-3.0 by the GitHub licence API on 2026-11-28; used under that licence with attribution."
+   }
+  }
+ ]
+}

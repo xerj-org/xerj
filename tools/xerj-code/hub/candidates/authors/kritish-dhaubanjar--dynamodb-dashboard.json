@@ -1,0 +1,23 @@
+{
+ "corpus": "kritish-dhaubanjar--dynamodb-dashboard",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "WEB",
+ "domain": "an agent working on dynamodb, dynamodb-admin, dynamodb-local queries this for how kritish-dhaubanjar/dynamodb-dashboard implements it: A Web GUI Dashboard for local or remote DynamoDB (selected work: app/src, server)",
+ "repos": [
+  {
+   "repo": "dynamodb-dashboard",
+   "url": "https://github.com/kritish-dhaubanjar/dynamodb-dashboard",
+   "sha": "8f0c27bf1f2c0085213b66c8d6afbba60a50bdf3",
+   "licence": "MIT (LICENSE file at pin 8f0c27bf1f2c, GitHub licence API 2026-11-28)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-10-20T02:36Z",
+    "consent_receipt": "801e5ee5a059",
+    "note": "Inclusion consented by the commit author by email at 2026-10-20T02:36Z (receipt 801e5ee5a059); selected commit 8f0c27bf1f2c: \"feat: add upload json list for import items\". LICENSE file at pin 8f0c27bf1f2c detected as MIT by the GitHub licence API on 2026-11-28; used under that licence with attribution."
+   }
+  }
+ ]
+}

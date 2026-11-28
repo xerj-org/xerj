@@ -1,0 +1,23 @@
+{
+ "corpus": "asif-nawaz27--dotnet-aspire-forge",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "OPS",
+ "domain": "an agent working on C# queries this for how Asif-Nawaz27/dotnet_aspire_forge implements it: AspireForge helps .NET developers build production-ready ASP.NET Core APIs faster by automating common development and infrastructure setup. (selected work: Tests, Feature)",
+ "repos": [
+  {
+   "repo": "dotnet_aspire_forge",
+   "url": "https://github.com/Asif-Nawaz27/dotnet_aspire_forge",
+   "sha": "3e5fedd39084f96e8e1a92750f0135fd2536a0ad",
+   "licence": "MIT (LICENSE file at pin 3e5fedd39084, GitHub licence API 2026-11-28)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-10-25T12:07Z",
+    "consent_receipt": "fdd1b1e417e6",
+    "note": "Inclusion consented by the commit author by email at 2026-10-25T12:07Z (receipt fdd1b1e417e6); selected commit 3e5fedd39084: \"Feature: add ARCH002 rule for reversed layer dependencies\". LICENSE file at pin 3e5fedd39084 detected as MIT by the GitHub licence API on 2026-11-28; used under that licence with attribution."
+   }
+  }
+ ]
+}
