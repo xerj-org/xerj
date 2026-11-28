@@ -3268,33 +3268,40 @@ async fn execute_scripted_bulk_update(
     // The creation body for a missing document: `upsert`, or `doc` when
     // `doc_as_upsert` is set, the same fallback `_update` applies.
     let upsert_body = upsert.or_else(|| if doc_as_upsert { doc } else { None });
-    // `scripted_upsert: true` runs the script over the upsert body when the
-    // document is missing. Only pre-apply it when the document is actually
-    // missing: on an existing document the transform below runs the script
-    // against the stored source, and pre-applying here would evaluate it a
-    // second time and could fault on a body the request never uses.
-    let upsert_for_create = match idx.get_document(id).await? {
-        None if scripted_upsert => match upsert_body {
-            Some(mut seeded) => {
-                crate::update_script::apply_painless_update(&mut seeded, &src, &params)
-                    .map_err(invalid)?;
-                Some(seeded)
-            }
-            None => None,
-        },
-        _ => upsert_body,
-    };
     let deadline = std::time::Instant::now()
         + std::time::Duration::from_millis(SCRIPTED_BULK_UPDATE_BUDGET_MS);
-    let (transformed, fault) =
-        crate::painless::with_script_fault_capture(crate::painless::with_script_deadline(
-            deadline,
+    let (transformed, fault) = crate::painless::with_script_fault_capture(
+        crate::painless::with_script_deadline(deadline, async move {
+            // `scripted_upsert: true` runs the script over the upsert body
+            // when the document is missing. Only pre-apply it when the
+            // document is actually missing: on an existing document the
+            // transform below runs the script against the stored source,
+            // and pre-applying here would evaluate it a second time and
+            // could fault on a body the request never uses. The lookup is
+            // skipped entirely unless a scripted upsert could need it, and
+            // the pre-apply runs inside the same deadline and fault
+            // capture as the transform, so the item has one budget.
+            let pre_apply =
+                scripted_upsert && upsert_body.is_some() && idx.get_document(id).await?.is_none();
+            let upsert_for_create = match upsert_body {
+                Some(mut seeded) if pre_apply => {
+                    if let Err(error) =
+                        crate::update_script::apply_painless_update(&mut seeded, &src, &params)
+                    {
+                        return Ok(Err(error));
+                    }
+                    Some(seeded)
+                }
+                other => other,
+            };
             idx.transform_document_serialized(id, upsert_for_create, move |mut current| {
                 crate::update_script::apply_painless_update(&mut current, &src, &params)?;
                 Ok::<_, String>(current)
-            }),
-        ))
-        .await;
+            })
+            .await
+        }),
+    )
+    .await;
     if let Some(reason) = fault {
         return Err(invalid(reason));
     }
@@ -4446,6 +4453,23 @@ mod scripted_bulk_update_tests {
         assert_eq!(result.items[0].status, 201);
         assert_eq!(result.items[0].result.as_deref(), Some("created"));
         assert_eq!(get_n(&engine, name, "9").await, Some(2));
+    }
+
+    /// A script fault while seeding a scripted upsert is a per-item 400 and
+    /// creates nothing.
+    #[tokio::test]
+    async fn scripted_upsert_fault_is_a_per_item_error_and_creates_nothing() {
+        let name = "issue-3462-scripted-upsert-fault";
+        let (_dir, engine) = scripted_engine(name);
+        let body = format!(
+            "{{\"update\":{{\"_index\":\"{name}\",\"_id\":\"9\"}}}}\n\
+             {{\"script\":{{\"source\":\"nonsense();\",\"lang\":\"painless\"}},\
+             \"upsert\":{{\"n\":1}},\"scripted_upsert\":true}}\n"
+        );
+        let result = process_bulk(&engine, None, &body).await;
+        assert!(result.errors);
+        assert_eq!(result.items[0].status, 400);
+        assert_eq!(get_n(&engine, name, "9").await, None);
     }
 
     /// The ES default (`scripted_upsert: false`) still creates the upsert
