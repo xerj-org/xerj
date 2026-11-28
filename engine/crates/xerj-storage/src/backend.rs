@@ -69,8 +69,9 @@ pub enum ConditionalWrite {
     /// The precondition held and the object now holds the new bytes. The tag
     /// is the new version's entity tag, when the store returned one.
     Written(Option<String>),
-    /// The precondition did not hold (HTTP 412, or a 409 for a concurrent
-    /// conditional write). Nothing was written.
+    /// The precondition did not hold (HTTP 412). Nothing was written by
+    /// this call. (A 409 for a concurrent conditional write is not reported
+    /// here: it says nothing about the precondition and is retried.)
     PreconditionFailed,
 }
 

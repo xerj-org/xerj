@@ -114,6 +114,9 @@ const RETRYABLE_CODES: &[&str] = &[
     "RequestTimeTooSkewed",
     "ThrottlingException",
     "TooManyRequests",
+    // AWS: another conditional PutObject on the key is in flight. Retrying
+    // after it settles yields a definite answer (Written or 412).
+    "ConditionalRequestConflict",
     "503",
     "500",
 ];
@@ -368,20 +371,25 @@ where
 }
 
 /// True when a conditional `PutObject` was refused because its precondition
-/// did not hold: `412 PreconditionFailed`, or AWS's
-/// `409 ConditionalRequestConflict` for a racing conditional write.
+/// did not hold: `412 PreconditionFailed`. AWS's `409
+/// ConditionalRequestConflict` is NOT one: it means another conditional
+/// write to the key was in flight (possibly this client's own earlier
+/// attempt), so it is retried via [`RETRYABLE_CODES`] instead.
 fn is_precondition_failure<E>(err: &SdkError<E>) -> bool
 where
     E: ProvideErrorMetadata + std::error::Error + Send + Sync + 'static,
 {
-    let code = err.code().unwrap_or_default();
-    if matches!(code, "PreconditionFailed" | "ConditionalRequestConflict") {
-        return true;
-    }
-    match err {
-        SdkError::ServiceError(ctx) => ctx.raw().status().as_u16() == 412,
-        _ => false,
-    }
+    let status = match err {
+        SdkError::ServiceError(ctx) => Some(ctx.raw().status().as_u16()),
+        _ => None,
+    };
+    conditional_put_refused(err.code().unwrap_or_default(), status)
+}
+
+/// The decision behind [`is_precondition_failure`], on the error code and
+/// HTTP status alone.
+fn conditional_put_refused(code: &str, status: Option<u16>) -> bool {
+    code == "PreconditionFailed" || status == Some(412)
 }
 
 // ── S3Backend ────────────────────────────────────────────────────────────────
@@ -728,11 +736,13 @@ impl StorageBackend for S3Backend {
 
     /// Conditional `PutObject` — one **Class A** operation per attempt.
     ///
-    /// `412 PreconditionFailed` (the object moved on) and
-    /// `409 ConditionalRequestConflict` (another conditional write to the same
-    /// key is in flight, AWS only) both come back as
+    /// `412 PreconditionFailed` (the object moved on) comes back as
     /// [`ConditionalWrite::PreconditionFailed`], not as an error and never
-    /// retried: retrying would only fail the same way.
+    /// retried: retrying would only fail the same way. `409
+    /// ConditionalRequestConflict` (another conditional write to the same key
+    /// is in flight, AWS only) is retried like a 503; if the retries run out
+    /// it is an error, which the catalogue publisher treats as an ambiguous
+    /// outcome, not as a refusal.
     ///
     /// A retried attempt can also see 412 when the FIRST attempt landed and
     /// only its response was lost — the object now carries our own bytes.
@@ -990,6 +1000,23 @@ impl StorageBackend for S3Backend {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Review finding 3 (PR #3758): AWS answers `409
+    /// ConditionalRequestConflict` when another conditional write to the key
+    /// is still in flight, and that write can be this client's own earlier
+    /// attempt. It says nothing about whether the precondition held, so it
+    /// must not be reported as a refusal (which the catalogue publisher
+    /// turns into a fence); it is retried like a 503.
+    #[test]
+    fn a_409_conditional_conflict_is_retried_not_a_refusal() {
+        assert!(conditional_put_refused("PreconditionFailed", Some(412)));
+        assert!(conditional_put_refused("", Some(412)));
+        assert!(!conditional_put_refused(
+            "ConditionalRequestConflict",
+            Some(409)
+        ));
+        assert!(RETRYABLE_CODES.contains(&"ConditionalRequestConflict"));
+    }
 
     /// Serialise env-var mutation: `std::env::set_var` is process-global and
     /// cargo runs tests in threads.
