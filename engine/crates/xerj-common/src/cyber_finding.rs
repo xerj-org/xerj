@@ -585,9 +585,18 @@ impl CyberFindingReport {
         origin: InputOrigin,
         now: DateTime<Utc>,
     ) -> Result<()> {
-        let echoed = self.scope.as_ref().ok_or(FindingError::ScopeRequired {
-            scenario: CyberScenario::Blackbox,
-        })?;
+        let echoed = self
+            .scope
+            .as_ref()
+            .ok_or_else(|| FindingError::ScopeRequired {
+                // Name a finding that actually needs the scope, not a fixed one.
+                scenario: self
+                    .findings
+                    .iter()
+                    .find(|f| needs_scope(f))
+                    .or(self.findings.first())
+                    .map_or(CyberScenario::Blackbox, |f| f.scenario),
+            })?;
         let same = jcs_canonicalize(echoed).ok() == jcs_canonicalize(guard.scope()).ok();
         if !same {
             return Err(FindingError::ScopeMismatch);
@@ -1298,6 +1307,38 @@ mod tests {
         assert!(matches!(
             CyberFindingReport::finalize("s".into(), vec![f]),
             Err(FindingError::Invalid { .. })
+        ));
+    }
+
+    #[test]
+    fn recheck_scope_without_scope_names_the_scenario_that_needs_it() {
+        let report = CyberFindingReport {
+            report_version: REPORT_VERSION.into(),
+            session_id: "s".into(),
+            findings: vec![
+                finding("f-review", CyberScenario::CodeReview, span()),
+                finding("f-exploit", CyberScenario::Exploitability, span()),
+            ],
+            scope: None,
+            report_sha256: String::new(),
+        };
+        let g = guard(&["example.com"]);
+        assert!(matches!(
+            report.recheck_scope(&g, TRUSTED, at(150)),
+            Err(FindingError::ScopeRequired {
+                scenario: CyberScenario::Exploitability
+            })
+        ));
+        let unscoped = CyberFindingReport::finalize(
+            "s".into(),
+            vec![finding("f-score", CyberScenario::Score, span())],
+        )
+        .unwrap();
+        assert!(matches!(
+            unscoped.recheck_scope(&g, TRUSTED, at(150)),
+            Err(FindingError::ScopeRequired {
+                scenario: CyberScenario::Score
+            })
         ));
     }
 }
