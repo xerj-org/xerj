@@ -19087,12 +19087,20 @@ async fn search_impl(
     // (the field is materially unqueryable). Do this against each
     // participating index's mapping, applying the `match_none`
     // substitution when the field is unqueryable in *every* index.
-    if exists_on_source_field(&[
+    //
+    // #3185 follow-up: the request-level checks below (`_source` exists,
+    // `search.allow_expensive_queries`, `_seq_no`, the `ids` window) used to
+    // see alias filters because they rode inside `body.query`. Since #3065
+    // they are kept per member, so each check walks them explicitly; without
+    // that a filtered alias bypassed every one of these refusals.
+    let mut source_exists_roots = vec![
         body.query.as_ref(),
         body.post_filter.as_ref(),
         body.aggs.as_ref(),
         body.aggregations.as_ref(),
-    ]) {
+    ];
+    source_exists_roots.extend(member_alias_filters.values().flatten().map(Some));
+    if exists_on_source_field(&source_exists_roots) {
         return (
             StatusCode::BAD_REQUEST,
             Json(search_shard_failure_body(
@@ -19266,20 +19274,29 @@ async fn search_impl(
             return bucket_metric_path_error(&reason);
         }
     }
-    if let Some(query) = body.query.as_ref() {
-        if !allow_expensive_queries(&state).await {
+    if (body.query.is_some() || !member_alias_filters.is_empty())
+        && !allow_expensive_queries(&state).await
+    {
+        let mapping_of = |ix: &str| state.engine.index_mappings.get(ix).map(|m| m.clone());
+        if let Some(query) = body.query.as_ref() {
             let mappings: Vec<Value> = participating_indices
                 .iter()
-                .filter_map(|ix| {
-                    state
-                        .engine
-                        .index_mappings
-                        .get(ix.as_str())
-                        .map(|m| m.clone())
-                })
+                .filter_map(|ix| mapping_of(ix))
                 .collect();
             if let Some(reason) = find_disallowed_expensive_query(query, &mappings) {
                 return search_shard_validation_error(&reason);
+            }
+        }
+        // An alias filter runs only on the member it was declared on, so its
+        // field-dependent clauses are judged against that member's mapping
+        // alone (ES builds the filter into that shard's query and refuses it
+        // there).
+        for (member, filters) in &member_alias_filters {
+            let mappings: Vec<Value> = mapping_of(member).into_iter().collect();
+            for filter in filters {
+                if let Some(reason) = find_disallowed_expensive_query(filter, &mappings) {
+                    return search_shard_validation_error(&reason);
+                }
             }
         }
     }
@@ -19287,7 +19304,7 @@ async fn search_impl(
     // Enforce per-index `index.disable_sequence_numbers` setting:
     // reject queries/sorts that touch `_seq_no` with ES's specific
     // error messages.
-    let any_disabled_seqno = participating_indices.iter().any(|ix| {
+    let seqno_disabled = |ix: &str| {
         state
             .engine
             .index_settings
@@ -19310,7 +19327,8 @@ async fn search_impl(
                         .unwrap_or(false)
             })
             .unwrap_or(false)
-    });
+    };
+    let any_disabled_seqno = participating_indices.iter().any(|ix| seqno_disabled(ix));
     if any_disabled_seqno {
         fn mentions_seq_no(v: &Value) -> bool {
             match v {
@@ -19329,12 +19347,14 @@ async fn search_impl(
                 _ => false,
             }
         }
-        if let Some(q) = body.query.as_ref() {
-            if mentions_seq_no(q) {
-                let reason = "failed to create query: Cannot query field [_seq_no]: _seq_no cannot be queried when [index.disable_sequence_numbers] is [true]";
-                return ApiError::new(xerj_common::XerjError::invalid_query(reason))
-                    .into_response();
-            }
+        // A member's alias filter is refused when that member has sequence
+        // numbers disabled.
+        let filter_mentions_seq_no = member_alias_filters
+            .iter()
+            .any(|(member, filters)| seqno_disabled(member) && filters.iter().any(mentions_seq_no));
+        if filter_mentions_seq_no || body.query.as_ref().is_some_and(mentions_seq_no) {
+            let reason = "failed to create query: Cannot query field [_seq_no]: _seq_no cannot be queried when [index.disable_sequence_numbers] is [true]";
+            return ApiError::new(xerj_common::XerjError::invalid_query(reason)).into_response();
         }
         // Sort by `_seq_no` → illegal_argument_exception (NOT query_shard).
         fn sort_mentions_seq_no(v: &Value) -> bool {
@@ -19426,15 +19446,21 @@ async fn search_impl(
                 _ => 0,
             }
         }
-        if let Some(q) = body.query.as_ref() {
-            if max_ids_in_json(q) > max_w {
-                let reason = format!(
-                    "failed to create query: Too many ids specified, allowed max result window is [{}]",
-                    max_w
-                );
-                return ApiError::new(xerj_common::XerjError::invalid_query(reason))
-                    .into_response();
-            }
+        // The member's own alias filters count against its window too.
+        let filter_over = member_alias_filters
+            .get(ix.as_str())
+            .is_some_and(|filters| filters.iter().any(|f| max_ids_in_json(f) > max_w));
+        if filter_over
+            || body
+                .query
+                .as_ref()
+                .is_some_and(|q| max_ids_in_json(q) > max_w)
+        {
+            let reason = format!(
+                "failed to create query: Too many ids specified, allowed max result window is [{}]",
+                max_w
+            );
+            return ApiError::new(xerj_common::XerjError::invalid_query(reason)).into_response();
         }
     }
 
@@ -21182,7 +21208,16 @@ async fn search_impl(
             };
             // Build explanation if requested.
             let explanation = if explain {
-                let base = build_explanation(h.score, &search_req.query);
+                // #3185 follow-up: the member's alias filters are part of
+                // the query that ran for this hit (they used to ride inside
+                // `search_req.query`), so the explanation describes them.
+                let base = match parsed_alias_filters.get(idx_name.as_str()) {
+                    Some(filters) => build_explanation(
+                        h.score,
+                        &apply_alias_filters(search_req.query.clone(), filters),
+                    ),
+                    None => build_explanation(h.score, &search_req.query),
+                };
                 // Detect script-rescore stages in the request and
                 // wrap the base explanation with the ES-format
                 // `{description: "script score function", details:
