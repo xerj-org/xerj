@@ -2578,18 +2578,46 @@ fn unescape_sqs(s: &str) -> String {
 
 /// Whether the `flags` of a `simple_query_string` enable the PREFIX operator.
 /// ES flags are a `|`-separated, case-insensitive list (`"AND|PREFIX"`), or the
-/// integer bit mask (`-1` = ALL, PREFIX = 1 << 4). Absent means ALL. Unknown
-/// names are ignored here; only PREFIX is consulted so far (#3662 review).
-fn sqs_prefix_enabled(flags: Option<&Value>) -> bool {
-    const PREFIX_BIT: i64 = 1 << 4;
+/// integer bit mask of Lucene `SimpleQueryParser` (`-1` = ALL, `PREFIX_OPERATOR`
+/// = 1 << 3; 1 << 4 is `PHRASE_OPERATOR`). Absent, null or an empty string
+/// means ALL, as in ES `SimpleQueryStringFlag.resolveFlags`. Unknown flag names
+/// are rejected like ES does. Only PREFIX is consulted so far (#3662 review).
+fn sqs_prefix_enabled(flags: Option<&Value>) -> Result<bool> {
+    const PREFIX_BIT: i64 = 1 << 3;
+    const KNOWN: [&str; 13] = [
+        "ALL",
+        "NONE",
+        "AND",
+        "NOT",
+        "OR",
+        "PREFIX",
+        "PHRASE",
+        "PRECEDENCE",
+        "ESCAPE",
+        "WHITESPACE",
+        "FUZZY",
+        "NEAR",
+        "SLOP",
+    ];
     match flags {
-        None | Some(Value::Null) => true,
-        Some(Value::String(s)) => s
-            .split('|')
-            .map(str::trim)
-            .any(|f| f.eq_ignore_ascii_case("ALL") || f.eq_ignore_ascii_case("PREFIX")),
-        Some(Value::Number(n)) => n.as_i64().is_some_and(|b| b == -1 || b & PREFIX_BIT != 0),
-        Some(_) => true,
+        None | Some(Value::Null) => Ok(true),
+        Some(Value::String(s)) if s.is_empty() => Ok(true),
+        Some(Value::String(s)) => {
+            let mut prefix = false;
+            for f in s.split('|') {
+                let name = f.trim().to_ascii_uppercase();
+                if !KNOWN.contains(&name.as_str()) {
+                    return Err(qerr(format!(
+                        "Unknown simple_query_string flag [{}]",
+                        f.trim()
+                    )));
+                }
+                prefix |= name == "ALL" || name == "PREFIX";
+            }
+            Ok(prefix)
+        }
+        Some(Value::Number(n)) => Ok(n.as_i64().is_some_and(|b| b & PREFIX_BIT != 0)),
+        Some(_) => Ok(true),
     }
 }
 
@@ -2847,7 +2875,7 @@ fn parse_simple_query_string(params: &Value) -> Result<QueryNode> {
     // #1284: same default as `multi_match` / `query_string`.
     let lenient = parse_lenient(obj.get("lenient")).unwrap_or_else(|| targets_every_field(&fields));
 
-    let toks = tokenize_simple_query_string(&query, sqs_prefix_enabled(obj.get("flags")));
+    let toks = tokenize_simple_query_string(&query, sqs_prefix_enabled(obj.get("flags"))?);
     let mut pos = 0;
     let parsed = parse_sqs_level(&toks, &mut pos, &fields, lenient, default_and);
 
@@ -2918,7 +2946,7 @@ fn make_simple_query_node(
         }
     } else if let Some(prefix) = term
         .strip_suffix('*')
-        .filter(|p| is_prefix && !p.is_empty() && !p.contains('*'))
+        .filter(|p| is_prefix && !p.is_empty())
     {
         // ES `simple_query_string` prefix operator (`FRU*`, #3640).
         if targets_every_field(fields) {
@@ -7551,8 +7579,17 @@ mod tests {
                 "flags `{flags}` enables PREFIX: {leaf:?}"
             );
         }
-        // The integer bit mask form: 0 = NONE, 16 = PREFIX, -1 = ALL.
-        for (mask, prefix) in [(0, false), (1 | 2 | 4, false), (16, true), (-1, true)] {
+        // The integer bit mask form (Lucene SimpleQueryParser): 0 = NONE,
+        // 8 = PREFIX_OPERATOR, 16 = PHRASE_OPERATOR, -1 = ALL. 23 is
+        // AND|NOT|OR|PHRASE without PREFIX (#3662 round-2 review).
+        for (mask, prefix) in [
+            (0, false),
+            (1 | 2 | 4, false),
+            (8, true),
+            (16, false),
+            (23, false),
+            (-1, true),
+        ] {
             let leaf = sqs_leaf(json!({ "query": "foo*", "fields": ["title"], "flags": mask }));
             assert_eq!(
                 matches!(&leaf, QueryNode::Prefix { .. }),
@@ -7560,5 +7597,39 @@ mod tests {
                 "flags mask {mask}: {leaf:?}"
             );
         }
+    }
+
+    #[test]
+    fn simple_query_string_empty_flags_mean_all_3662() {
+        // ES `SimpleQueryStringFlag.resolveFlags("")` returns ALL.
+        let leaf = sqs_leaf(json!({ "query": "foo*", "fields": ["title"], "flags": "" }));
+        assert!(
+            matches!(&leaf, QueryNode::Prefix { value, .. } if value == "foo"),
+            "empty flags = ALL, so PREFIX stays on: {leaf:?}"
+        );
+    }
+
+    #[test]
+    fn simple_query_string_unknown_flag_is_rejected_3662() {
+        let err = parse_query(&json!({
+            "simple_query_string": { "query": "foo*", "fields": ["title"], "flags": "AND|BOGUS" }
+        }))
+        .expect_err("ES rejects unknown simple_query_string flags");
+        assert!(
+            err.to_string()
+                .contains("Unknown simple_query_string flag [BOGUS]"),
+            "{err}"
+        );
+    }
+
+    #[test]
+    fn simple_query_string_escaped_star_before_prefix_star_3662() {
+        // `foo\**`: the escaped `*` is literal and the bare trailing `*` is
+        // the PREFIX operator, so this is a prefix query on literal `foo*`.
+        let leaf = sqs_leaf(json!({ "query": "foo\\**", "fields": ["title"] }));
+        assert!(
+            matches!(&leaf, QueryNode::Prefix { value, .. } if value == "foo*"),
+            "{leaf:?}"
+        );
     }
 }
