@@ -19,8 +19,21 @@
 //! answer again, and the primary then publishes it back into the in-sync
 //! set. [`fanout_search`] asks every
 //! primary and merges hits. If a primary does not answer, a GET or a search
-//! of that shard reads a replica copy. Single-node mode (`has_cluster`
-//! false) returns before any of this.
+//! of that shard reads a replica copy. With primary failover enabled
+//! (`cluster.primary_failover_timeout_ms`), the Raft leader moves a silent
+//! member's primaries to an in-sync replica; that node then refuses replica
+//! copies for the shard ([`refuse_copy_onto_primary`]). Single-node mode
+//! (`has_cluster` false) returns before any of this.
+//!
+//! `wait_for_active_shards` on index, `_create`, `_update`, `DELETE _doc`,
+//! and `_bulk` is checked by [`require_active_copies`] on the node that
+//! received the write, before it is applied or forwarded: that node polls
+//! its applied in-sync set, probes each listed replica, and counts the
+//! primary plus the replicas that answer. Once they reach the count the write
+//! runs; otherwise it answers `503 unavailable_shards_exception` after
+//! `timeout` with nothing written. Like ES's, the check runs before the
+//! write: a replica that dies between the probe and the copy still leaves the
+//! write on the primary, reported by the replication path.
 //!
 //! Replica bytes live in a hidden per-shard index, not in the user index, so
 //! a primary search does not count them twice. The owner's handler does not
@@ -116,6 +129,332 @@ fn shard_not_assigned_result(index: &str, unassigned: ShardUnassigned) -> ShardR
     )
 }
 
+// ── `wait_for_active_shards` on writes ──────────────────────────────────────
+
+/// Default `timeout` of a write that names `wait_for_active_shards`: ES's 1m.
+const ACTIVE_SHARD_DEFAULT_TIMEOUT: Duration = Duration::from_secs(60);
+
+/// How often a write waiting for active copies re-reads the in-sync set.
+const ACTIVE_SHARD_POLL: Duration = Duration::from_millis(25);
+
+/// The copy count a write asked for.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum ActiveShardCount {
+    /// The primary plus every replica the shard plan placed.
+    All,
+    /// This many copies, the primary included. `0` and `1` never wait.
+    Count(u32),
+}
+
+/// A parsed `wait_for_active_shards` plus the request `timeout`.
+#[derive(Clone, Debug)]
+pub(crate) struct ActiveShardWait {
+    pub count: ActiveShardCount,
+    pub timeout: Duration,
+    /// The timeout as the caller wrote it, echoed in the 503.
+    pub timeout_label: String,
+}
+
+/// Parse `wait_for_active_shards` and `timeout`.
+///
+/// `Ok(None)` when the caller did not name `wait_for_active_shards` (the
+/// write needs only the primary, as before). An unknown or negative count
+/// and an unparseable `timeout` are a 400 before anything is written.
+pub(crate) fn parse_active_shard_wait(
+    wait: Option<&str>,
+    timeout: Option<&str>,
+) -> Result<Option<ActiveShardWait>, Response> {
+    let Some(raw) = wait.map(str::trim) else {
+        return Ok(None);
+    };
+    let count = if raw.eq_ignore_ascii_case("all") {
+        ActiveShardCount::All
+    } else {
+        match raw.parse::<i64>() {
+            Ok(n) if n >= 0 => ActiveShardCount::Count(u32::try_from(n).unwrap_or(u32::MAX)),
+            Ok(_) => {
+                return Err(active_shard_bad_request(format!(
+                    "shard count cannot be a negative value: wait_for_active_shards [{raw}]"
+                )))
+            }
+            Err(_) => {
+                return Err(active_shard_bad_request(format!(
+                    "wait_for_active_shards must be `all` or a non-negative number of shard copies, got [{raw}]"
+                )))
+            }
+        }
+    };
+    let (timeout, timeout_label) = match timeout.map(str::trim) {
+        None | Some("") => (ACTIVE_SHARD_DEFAULT_TIMEOUT, "1m".to_string()),
+        Some(text) => match crate::es_compat::parse_time_to_millis(text) {
+            Some(ms) => (Duration::from_millis(ms), text.to_string()),
+            None => {
+                return Err(active_shard_bad_request(format!(
+                    "failed to parse setting [timeout] with value [{text}] as a time value"
+                )))
+            }
+        },
+    };
+    Ok(Some(ActiveShardWait {
+        count,
+        timeout,
+        timeout_label,
+    }))
+}
+
+fn active_shard_bad_request(reason: String) -> Response {
+    (
+        StatusCode::BAD_REQUEST,
+        Json(json!({
+            "error": {
+                "root_cause": [{ "type": "illegal_argument_exception", "reason": reason }],
+                "type": "illegal_argument_exception",
+                "reason": reason
+            },
+            "status": 400
+        })),
+    )
+        .into_response()
+}
+
+/// Longest a single liveness probe may take when the request's own deadline
+/// is nearer. A probe is one shard round trip; a `timeout=0s` write still
+/// gets this long to hear from its replicas.
+const ACTIVE_SHARD_PROBE_FLOOR: Duration = Duration::from_millis(500);
+
+/// Wait between two checks after a replica did not answer a probe. Longer
+/// than [`ACTIVE_SHARD_POLL`] so a dead TCP peer is not dialled every 25 ms.
+const ACTIVE_SHARD_PROBE_RETRY: Duration = Duration::from_millis(200);
+
+/// One check of the shard `id` routes to.
+struct CopyCheck {
+    shard: u32,
+    active: usize,
+    wanted: usize,
+    /// A listed replica did not answer its probe.
+    probe_failed: bool,
+}
+
+/// Active and wanted copies of the shard `id` routes to.
+///
+/// Active is the primary plus each replica in this node's applied in-sync
+/// set that answers a liveness probe ([`replica_answers`]) right now. The
+/// in-sync set alone is not enough: it only shrinks after a write fails
+/// against a replica, so a replica that died since the last write is still
+/// listed. `All` wants the primary plus every placed replica. Single-node
+/// mode, an index with no shard plan, and a write with no id hold one copy.
+///
+/// `None` in cluster mode when the index has no plan and does not exist: the
+/// write path answers that request (404 for a delete, auto-create for an
+/// index) exactly as it did before the parameter was read.
+async fn active_and_wanted(
+    state: &AppState,
+    index: &str,
+    id: Option<&str>,
+    count: ActiveShardCount,
+    deadline: Instant,
+) -> Option<CopyCheck> {
+    let routed = if state.engine.has_cluster() {
+        match id.map(|id| state.engine.primary_of(index, id)) {
+            Some(Ok(Some((shard, _)))) => Some(shard),
+            Some(Ok(None)) => {
+                let concrete = concrete_index_name(&state.engine, index);
+                if state.engine.get_index(&concrete).is_err() {
+                    return None;
+                }
+                None
+            }
+            _ => None,
+        }
+    } else {
+        None
+    };
+    let (shard, listed, total) = match routed {
+        Some(shard) => (
+            shard,
+            state.engine.replica_nodes(index, shard),
+            1 + state.engine.placed_replica_nodes(index, shard).len(),
+        ),
+        None => (0, Vec::new(), 1),
+    };
+    let wanted = match count {
+        ActiveShardCount::All => total,
+        ActiveShardCount::Count(n) => n as usize,
+    };
+    if 1 + listed.len() < wanted || wanted <= 1 {
+        // Short even if every listed replica is alive, or only the primary
+        // is asked for: nothing to probe.
+        return Some(CopyCheck {
+            shard,
+            active: 1 + listed.len(),
+            wanted,
+            probe_failed: false,
+        });
+    }
+    let budget = deadline
+        .saturating_duration_since(Instant::now())
+        .max(ACTIVE_SHARD_PROBE_FLOOR);
+    let me = state.engine.routing_node_id();
+    let mut probes = tokio::task::JoinSet::new();
+    let mut active = 1usize;
+    for replica in listed {
+        if replica == me {
+            active += 1;
+            continue;
+        }
+        let engine = Arc::clone(&state.engine);
+        let index = index.to_string();
+        let id = id.unwrap_or_default().to_string();
+        probes.spawn(async move {
+            replica_answers(&engine, &replica, &index, &id, shard, budget).await
+        });
+    }
+    let mut probe_failed = false;
+    while let Some(joined) = probes.join_next().await {
+        if matches!(joined, Ok(true)) {
+            active += 1;
+        } else {
+            probe_failed = true;
+        }
+    }
+    Some(CopyCheck {
+        shard,
+        active,
+        wanted,
+        probe_failed,
+    })
+}
+
+/// Whether `replica`'s shard handler answers within `budget`.
+///
+/// The probe is a replica-store `GetDoc` with `_source=false`: an existing
+/// op, so a member on an older build decodes it, and a read, so it changes
+/// nothing on the replica. Any [`ShardResult`] (a 404 or a not-ready 503
+/// included) means the member is up and serving shard calls; a transport
+/// error or no answer within `budget` means it is not.
+async fn replica_answers(
+    engine: &xerj_engine::Engine,
+    replica: &str,
+    index: &str,
+    id: &str,
+    shard: u32,
+    budget: Duration,
+) -> bool {
+    let op = ShardOp::GetDoc {
+        index: index.to_string(),
+        id: id.to_string(),
+        source: Some("false".to_string()),
+        source_includes: None,
+        source_excludes: None,
+        replica: true,
+        shard,
+    };
+    matches!(
+        tokio::time::timeout(budget, engine.forward_shard(replica, op)).await,
+        Ok(Ok(_))
+    )
+}
+
+/// The reason of an `unavailable_shards_exception`, ES's wording.
+fn unavailable_shards_reason(
+    index: &str,
+    shard: u32,
+    wait: &ActiveShardWait,
+    active: usize,
+    wanted: usize,
+) -> String {
+    let asked = match wait.count {
+        ActiveShardCount::All => "ALL".to_string(),
+        ActiveShardCount::Count(n) => n.to_string(),
+    };
+    format!(
+        "[{index}][{shard}] Not enough active copies to meet shard count of [{asked}] (have {active}, needed {wanted}). Timeout: [{}]. Nothing was written",
+        wait.timeout_label
+    )
+}
+
+pub(crate) fn unavailable_shards_body(index: &str, shard: u32, reason: &str) -> Value {
+    json!({
+        "error": {
+            "root_cause": [{ "type": "unavailable_shards_exception", "reason": reason }],
+            "type": "unavailable_shards_exception",
+            "reason": reason,
+            "index": index,
+            "shard": shard.to_string()
+        },
+        "status": 503
+    })
+}
+
+/// Wait until the shard `id` routes to has `wait`'s copies active.
+///
+/// Runs on the node that received the write, before it is applied or
+/// forwarded, against this node's applied in-sync set (a raft-replicated
+/// `SetShardInSync`) filtered by a liveness probe of each listed replica.
+/// `Err` carries `(shard, reason)` once `timeout` passes with fewer copies;
+/// the caller writes nothing. `Ok` is a pre-write check, not a guarantee:
+/// a replica that stops answering after its probe and before the primary
+/// copies the write is handled by the replication path as before.
+pub(crate) async fn await_active_copies(
+    state: &AppState,
+    index: &str,
+    id: Option<&str>,
+    wait: &ActiveShardWait,
+) -> Result<(), (u32, String)> {
+    await_active_copies_until(state, index, id, wait, Instant::now() + wait.timeout).await
+}
+
+/// [`await_active_copies`] with a deadline the caller shares across shards.
+async fn await_active_copies_until(
+    state: &AppState,
+    index: &str,
+    id: Option<&str>,
+    wait: &ActiveShardWait,
+    deadline: Instant,
+) -> Result<(), (u32, String)> {
+    loop {
+        let Some(check) = active_and_wanted(state, index, id, wait.count, deadline).await else {
+            return Ok(());
+        };
+        if check.active >= check.wanted {
+            return Ok(());
+        }
+        let now = Instant::now();
+        if now >= deadline {
+            return Err((
+                check.shard,
+                unavailable_shards_reason(index, check.shard, wait, check.active, check.wanted),
+            ));
+        }
+        let pause = if check.probe_failed {
+            ACTIVE_SHARD_PROBE_RETRY
+        } else {
+            ACTIVE_SHARD_POLL
+        };
+        tokio::time::sleep(pause.min(deadline - now)).await;
+    }
+}
+
+/// [`await_active_copies`] as an HTTP 503 `unavailable_shards_exception`.
+pub(crate) async fn require_active_copies(
+    state: &AppState,
+    index: &str,
+    id: Option<&str>,
+    wait: Option<&ActiveShardWait>,
+) -> Result<(), Response> {
+    let Some(wait) = wait else {
+        return Ok(());
+    };
+    match await_active_copies(state, index, id, wait).await {
+        Ok(()) => Ok(()),
+        Err((shard, reason)) => Err((
+            StatusCode::SERVICE_UNAVAILABLE,
+            Json(unavailable_shards_body(index, shard, &reason)),
+        )
+            .into_response()),
+    }
+}
+
 fn http_result(result: ShardResult) -> Response {
     let status = StatusCode::from_u16(result.status).unwrap_or(StatusCode::BAD_GATEWAY);
     let value: Value = serde_json::from_str(&result.body).unwrap_or(Value::Null);
@@ -158,6 +497,7 @@ pub(crate) async fn dispatch_index(
     if_primary_term: Option<u64>,
     version: Option<u64>,
     version_type: Option<String>,
+    wait: Option<&ActiveShardWait>,
 ) -> Dispatch {
     if !state.engine.has_cluster() {
         return Dispatch::Local;
@@ -166,6 +506,9 @@ pub(crate) async fn dispatch_index(
         if let Err(err) = state.engine.ensure_replicated_index(index).await {
             return Dispatch::Done(engine_error_response(err));
         }
+    }
+    if let Err(response) = require_active_copies(state, index, Some(id), wait).await {
+        return Dispatch::Done(response);
     }
     let source_json = doc.to_string();
     if state.engine.owns_shard(index, id) {
@@ -224,7 +567,22 @@ pub(crate) async fn dispatch_get(
         }
     };
     if owner == state.engine.routing_node_id() {
-        return Dispatch::Local;
+        if !state.engine.shard_adopting(index, shard) {
+            return Dispatch::Local;
+        }
+        // Still adopting the promoted shard: read the frozen replica copy.
+        let result = local_get(
+            state,
+            index,
+            id,
+            params.source.clone(),
+            params.source_includes.clone(),
+            params.source_excludes.clone(),
+            true,
+            shard,
+        )
+        .await;
+        return Dispatch::Done(http_result(result));
     }
     let op = ShardOp::GetDoc {
         index: index.to_string(),
@@ -279,9 +637,13 @@ pub(crate) async fn dispatch_delete(
     id: &str,
     if_seq_no: Option<u64>,
     if_primary_term: Option<u64>,
+    wait: Option<&ActiveShardWait>,
 ) -> Dispatch {
     if !state.engine.has_cluster() {
         return Dispatch::Local;
+    }
+    if let Err(response) = require_active_copies(state, index, Some(id), wait).await {
+        return Dispatch::Done(response);
     }
     if state.engine.owns_shard(index, id) {
         let result = local_delete(state, index, id, if_seq_no, if_primary_term, false, 0).await;
@@ -316,6 +678,7 @@ pub(crate) async fn dispatch_update(
     id: &str,
     body: &EsUpdateBody,
     params: &UpdateDocParams,
+    wait: Option<&ActiveShardWait>,
 ) -> Dispatch {
     if !state.engine.has_cluster() {
         return Dispatch::Local;
@@ -324,6 +687,9 @@ pub(crate) async fn dispatch_update(
         Ok(name) => name,
         Err(err) => return Dispatch::Done(ensure_fail_response(index, err)),
     };
+    if let Err(response) = require_active_copies(state, &concrete, Some(id), wait).await {
+        return Dispatch::Done(response);
+    }
     let body_json = match serde_json::to_string(body) {
         Ok(json) => json,
         Err(err) => {
@@ -397,6 +763,13 @@ pub(crate) async fn fanout_search(
     }
     let targets = state.engine.shard_search_targets(index);
     let me = state.engine.routing_node_id();
+    // This node's part of the search reads its user index, which holds only
+    // part of a shard it is still adopting after a promotion.
+    if targets.iter().any(|target| target == &me) {
+        if let Some(refused) = index_adopting_refusal(state, index) {
+            return Some(http_result(refused));
+        }
+    }
     if targets.is_empty() || (targets.len() == 1 && targets[0] == me) {
         return None;
     }
@@ -802,6 +1175,15 @@ impl xerj_cluster::ShardHandler for ApiShardHandler {
             ShardOp::RetainReplicaDocs { index, shard, ids } => {
                 retain_replica_docs(&self.state, &index, shard, &ids).await
             }
+            ShardOp::Ping { stores } => {
+                // Report which of the named stores this node holds open, so
+                // health counts a copy only where it exists.
+                let open: Vec<&String> = stores
+                    .iter()
+                    .filter(|store| self.state.engine.serves_store(store))
+                    .collect();
+                ShardResult::http(200, json!({ "open": open }).to_string())
+            }
         }
     }
 }
@@ -829,6 +1211,13 @@ async fn local_index(
     replica: bool,
     shard: u32,
 ) -> ShardResult {
+    if replica {
+        if let Some(refused) = refuse_copy_onto_primary(state, index, shard) {
+            return refused;
+        }
+    } else if let Some(refused) = primary_write_refused(state, index, id) {
+        return refused;
+    }
     let store = match doc_store(index, replica, shard) {
         Ok(store) => store,
         Err(result) => return result,
@@ -933,6 +1322,22 @@ async fn local_get(
     if !replica && state.engine.closed_indices.contains_key(index) {
         return response_to_result(crate::es_compat::closed_index_error(index)).await;
     }
+    // A primary read of a shard this node is still adopting reads the
+    // replica copy being adopted: it is frozen (replica copies are refused
+    // once the route names this node) and holds every acknowledged document,
+    // while the user index holds only part of the shard.
+    let (replica, shard) = if replica {
+        (replica, shard)
+    } else {
+        let me = state.engine.routing_node_id();
+        match state.engine.primary_of(index, id) {
+            Ok(Some((owned, owner))) if owner != me => {
+                return not_routed_here(index, owned, &owner);
+            }
+            Ok(Some((owned, _))) if state.engine.shard_adopting(index, owned) => (true, owned),
+            _ => (false, shard),
+        }
+    };
     let store = match doc_store(index, replica, shard) {
         Ok(store) => store,
         Err(result) => return result,
@@ -979,6 +1384,13 @@ async fn local_delete(
     replica: bool,
     shard: u32,
 ) -> ShardResult {
+    if replica {
+        if let Some(refused) = refuse_copy_onto_primary(state, index, shard) {
+            return refused;
+        }
+    } else if let Some(refused) = primary_write_refused(state, index, id) {
+        return refused;
+    }
     let store = match doc_store(index, replica, shard) {
         Ok(store) => store,
         Err(result) => return result,
@@ -1071,6 +1483,119 @@ async fn open_store(
             .await;
     }
     state.engine.get_index(name)
+}
+
+/// A replica copy sent to the node that is now the shard's primary.
+///
+/// After a failover the promoted node owns the shard. A copy from the old
+/// primary, which has not applied the move (it is partitioned or behind), is
+/// refused. That alone does not stop the old primary from acknowledging when
+/// it has a second replica that accepts the copy; [`replicate_write`] also
+/// checks, after the copies and the in-sync publish, that the writer is
+/// still the primary.
+fn refuse_copy_onto_primary(state: &AppState, index: &str, shard: u32) -> Option<ShardResult> {
+    let me = state.engine.routing_node_id();
+    if state.engine.shard_primary(index, shard).as_deref() != Some(me.as_str()) {
+        return None;
+    }
+    Some(ShardResult::http(
+        409,
+        json!({
+            "error": {
+                "type": "shard_primary_moved",
+                "reason": format!(
+                    "[{index}] shard {shard} is now primary on [{me}]; a replica copy from another node is refused"
+                ),
+                "index": index,
+                "shard": shard
+            },
+            "status": 409
+        })
+        .to_string(),
+    ))
+}
+
+/// `shard_not_ready` while this node adopts its replica copy of `index`
+/// shard `shard` after a promotion. Callers retry it.
+fn adopting_refusal(index: &str, shard: u32) -> ShardResult {
+    ShardResult::http(
+        503,
+        json!({
+            "error": {
+                "type": "shard_not_ready",
+                "reason": format!(
+                    "[{index}] shard {shard} was just promoted to this node and its replica copy is still being adopted; retry"
+                ),
+                "index": index,
+                "shard": shard
+            },
+            "status": 503
+        })
+        .to_string(),
+    )
+}
+
+/// `shard_not_ready` while this node adopts any shard of `index`. For
+/// operations that read or write the whole user index on this node.
+fn index_adopting_refusal(state: &AppState, index: &str) -> Option<ShardResult> {
+    let concrete = concrete_index_name(&state.engine, index);
+    if !state.engine.index_adopting(&concrete) {
+        return None;
+    }
+    Some(ShardResult::http(
+        503,
+        json!({
+            "error": {
+                "type": "shard_not_ready",
+                "reason": format!(
+                    "a shard of [{index}] was just promoted to this node and its replica copy is still being adopted; retry"
+                ),
+                "index": index
+            },
+            "status": 503
+        })
+        .to_string(),
+    ))
+}
+
+/// `shard_not_ready` for a primary operation sent to this node while its
+/// own routing table still names `owner` as the shard's primary.
+fn not_routed_here(index: &str, shard: u32, owner: &str) -> ShardResult {
+    ShardResult::http(
+        503,
+        json!({
+            "error": {
+                "type": "shard_not_ready",
+                "reason": format!(
+                    "[{index}] shard {shard} is primary on [{owner}] in this node's routing table; retry once the move is applied here"
+                ),
+                "index": index,
+                "shard": shard
+            },
+            "status": 503
+        })
+        .to_string(),
+    )
+}
+
+/// Refuse a primary write for `id` that this node may not serve yet.
+///
+/// Another member routes the shard here once it applies a promotion, which
+/// can be before this node applies it. Until this node's own routing table
+/// names it as the primary, the request is answered `shard_not_ready` (the
+/// caller retries), not served from a user index that does not hold the
+/// shard. While the shard's replica copy is being adopted it is refused the
+/// same way, so a write cannot land that the adoption would overwrite.
+fn primary_write_refused(state: &AppState, index: &str, id: &str) -> Option<ShardResult> {
+    let concrete = concrete_index_name(&state.engine, index);
+    let me = state.engine.routing_node_id();
+    match state.engine.primary_of(&concrete, id) {
+        Ok(Some((shard, owner))) if owner != me => Some(not_routed_here(index, shard, &owner)),
+        Ok(Some((shard, _))) if state.engine.shard_adopting(&concrete, shard) => {
+            Some(adopting_refusal(index, shard))
+        }
+        _ => None,
+    }
 }
 
 fn doc_store(index: &str, replica: bool, shard: u32) -> Result<String, ShardResult> {
@@ -1167,6 +1692,10 @@ async fn publish_in_sync(
 /// Drop every replica of `index` shard `shard` that is not in `keep` from
 /// the in-sync set. Used when the primary applied a write that some copies
 /// did not confirm. The caller holds `replica_sync_lock`.
+///
+/// Each such replica counts once in `xerj_replication_nacks_total` here,
+/// whether or not the shrink commits, so every path that drops copies
+/// (quorum-short, normal, and [`mark_shard_copies_stale`]) is counted.
 async fn mark_stale(
     state: &AppState,
     index: &str,
@@ -1178,6 +1707,7 @@ async fn mark_stale(
     if stale.is_empty() {
         return Ok(());
     }
+    count_nacks(state, stale.len());
     match publish_in_sync(state, index, shard, keep).await {
         Ok(()) => {
             tracing::warn!(
@@ -1218,6 +1748,13 @@ async fn mark_shard_copies_stale(state: &AppState, index: &str, id: &str) {
     let _ = mark_stale(state, index, shard, &targets, Vec::new()).await;
 }
 
+/// [`mark_shard_copies_stale`] for integration tests, which cannot make a
+/// primary's read-back fail on demand.
+#[doc(hidden)]
+pub async fn mark_shard_copies_stale_for_test(state: &AppState, index: &str, id: &str) {
+    mark_shard_copies_stale(state, index, id).await;
+}
+
 /// Copy `op` onto the in-sync replicas and wait for a quorum.
 ///
 /// The quorum is a majority of the copies placed at create (the primary,
@@ -1234,7 +1771,44 @@ async fn mark_shard_copies_stale(state: &AppState, index: &str, id: &str) {
 /// the replica again. Two writes of the same shard do not publish different
 /// sets; the primary holds `replica_sync_lock` across the copy and the
 /// publish. Backfill takes that same lock.
+///
+/// The write is acknowledged only if this node is still the shard's primary
+/// after the copies and any in-sync publish. A failover `AssignShard` that
+/// committed while this write was in flight is applied here no later than
+/// that publish (it precedes it in the log), so a primary that was moved
+/// away answers 503 instead of acknowledging a write the new primary may not
+/// hold, whatever the replica count. A write that every in-sync copy
+/// confirmed can still get this 503; the result is then unknown to the
+/// client, as after a timeout.
 async fn replicate_write(
+    state: &AppState,
+    index: &str,
+    id: &str,
+    op: ShardOp,
+) -> Result<(), ShardResult> {
+    copy_to_replicas(state, index, id, op).await?;
+    let me = state.engine.routing_node_id();
+    match state.engine.primary_of(index, id) {
+        Ok(Some((shard, owner))) if owner != me => Err(ShardResult::http(
+            503,
+            json!({
+                "error": {
+                    "type": "shard_primary_moved",
+                    "reason": format!(
+                        "[{index}] shard {shard} moved to [{owner}] while this write was in flight; it was not acknowledged and may or may not be on the new primary"
+                    ),
+                    "index": index,
+                    "shard": shard
+                },
+                "status": 503
+            })
+            .to_string(),
+        )),
+        _ => Ok(()),
+    }
+}
+
+async fn copy_to_replicas(
     state: &AppState,
     index: &str,
     id: &str,
@@ -1308,6 +1882,14 @@ async fn replicate_write(
         };
     }
     marked.map_err(|err| quorum_nack(index, needed, got, &err))
+}
+
+/// `xerj_replication_nacks_total`: in-sync replicas that did not confirm a
+/// write this primary applied. Called from [`mark_stale`] only.
+fn count_nacks(state: &AppState, nacks: usize) {
+    if nacks > 0 {
+        state.metrics.replication_nacks.inc_by(nacks as u64);
+    }
 }
 
 async fn confirm_replica(state: &AppState, replica: &str, op: &ShardOp) -> Result<(), String> {
@@ -1561,6 +2143,7 @@ async fn backfill_replica(
                     "the in-sync set committed without the replica that was filled",
                 );
             }
+            state.metrics.replica_backfill_docs.inc_by(copied as u64);
             tracing::info!(
                 index = %index,
                 shard,
@@ -1589,6 +2172,9 @@ async fn retain_replica_docs(
     shard: u32,
     ids: &[String],
 ) -> ShardResult {
+    if let Some(refused) = refuse_copy_onto_primary(state, index, shard) {
+        return refused;
+    }
     let store = match doc_store(index, true, shard) {
         Ok(store) => store,
         Err(result) => return result,
@@ -1727,6 +2313,11 @@ async fn local_search(
             );
         }
     };
+    if !index.starts_with(".xerj_replica_") {
+        if let Some(refused) = index_adopting_refusal(state, index) {
+            return refused;
+        }
+    }
     // The accepting node already passed its auth middleware. This RPC is the
     // cluster transport, not a second client. The local shard of the
     // coordinator still runs under the caller's principal.
@@ -1869,6 +2460,9 @@ async fn local_update(
     let concrete = concrete_index_name(&state.engine, index);
     if state.engine.get_index(&concrete).is_err() {
         return ShardResult::http(503, shard_not_ready_body(index));
+    }
+    if let Some(refused) = primary_write_refused(state, index, id) {
+        return refused;
     }
     let body: EsUpdateBody = match serde_json::from_str(body_json) {
         Ok(body) => body,
@@ -2460,6 +3054,9 @@ fn bulk_refused_here(state: &AppState, pieces: &[BulkPiece]) -> Option<ShardResu
             return Some(ShardResult::http(503, shard_not_ready_body(&piece.index)));
         }
         if state.engine.owns_shard(&concrete, &piece.id) {
+            if let Some(refused) = bulk_adopting_here(state, std::iter::once(piece)) {
+                return Some(refused);
+            }
             continue;
         }
         match state.engine.route_write(&concrete, &piece.id) {
@@ -2468,6 +3065,26 @@ fn bulk_refused_here(state: &AppState, pieces: &[BulkPiece]) -> Option<ShardResu
             }
             Ok(_) => {}
             Err(unassigned) => return Some(shard_not_assigned_result(&concrete, unassigned)),
+        }
+    }
+    None
+}
+
+/// Refuse a bulk group that writes a shard this node is still adopting after
+/// a promotion, before any document is written.
+fn bulk_adopting_here<'a>(
+    state: &AppState,
+    pieces: impl IntoIterator<Item = &'a BulkPiece>,
+) -> Option<ShardResult> {
+    for piece in pieces {
+        if piece.preset.is_some() {
+            continue;
+        }
+        let concrete = concrete_index_name(&state.engine, &piece.index);
+        if let Ok(Some((shard, _))) = state.engine.primary_of(&concrete, &piece.id) {
+            if state.engine.shard_adopting(&concrete, shard) {
+                return Some(adopting_refusal(&piece.index, shard));
+            }
         }
     }
     None
@@ -2550,6 +3167,11 @@ async fn execute_owner_group(
 ) {
     let body = group_ndjson(pieces, &group.pieces);
     if !group.remote {
+        if let Some(refused) = bulk_adopting_here(state, group.pieces.iter().map(|&at| &pieces[at]))
+        {
+            let reason = nack_reason(&refused);
+            return spread_group_failure(pieces, &group.pieces, refused.status, reason);
+        }
         let (result, wire) = run_primary_bulk(state, &body, default_index, opts.clone()).await;
         return align_group(pieces, &group.pieces, result, wire);
     }
@@ -2654,6 +3276,7 @@ pub(crate) async fn bulk_on_primaries(
     default_index: Option<&str>,
     body: &str,
     opts: xerj_engine::bulk::BulkOpts,
+    wait: Option<&ActiveShardWait>,
 ) -> (xerj_engine::bulk::BulkResult, Vec<Option<(u64, u64)>>) {
     let started = Instant::now();
     let line_count = body.lines().filter(|line| !line.trim().is_empty()).count();
@@ -2714,6 +3337,49 @@ pub(crate) async fn bulk_on_primaries(
                 503,
                 reason,
             ));
+        }
+    }
+
+    // `wait_for_active_shards`: an action whose shard has fewer active
+    // copies than asked fails alone with `unavailable_shards_exception` and
+    // is not written; the other actions run. One deadline covers every
+    // shard the request touches, so the wait is `timeout`, not one per shard.
+    if let Some(wait) = wait {
+        let deadline = Instant::now() + wait.timeout;
+        let mut verdicts: HashMap<(String, Option<u32>), Option<String>> = HashMap::new();
+        for piece in &mut pieces {
+            if piece.preset.is_some() {
+                continue;
+            }
+            let shard = state
+                .engine
+                .primary_of(&piece.concrete, &piece.id)
+                .ok()
+                .flatten()
+                .map(|(shard, _)| shard);
+            let key = (piece.concrete.clone(), shard);
+            if !verdicts.contains_key(&key) {
+                let verdict = await_active_copies_until(
+                    state,
+                    &piece.concrete,
+                    Some(&piece.id),
+                    wait,
+                    deadline,
+                )
+                .await
+                .err()
+                .map(|(_, reason)| reason);
+                verdicts.insert(key.clone(), verdict);
+            }
+            if let Some(Some(reason)) = verdicts.get(&key) {
+                piece.preset = Some(bulk_item_error(
+                    &piece.action,
+                    &piece.index,
+                    &piece.id,
+                    503,
+                    reason.clone(),
+                ));
+            }
         }
     }
 
@@ -2795,6 +3461,48 @@ pub(crate) async fn bulk_on_primaries(
     )
 }
 
+/// Single-node `_bulk` with `wait_for_active_shards` above the one copy a
+/// node holds.
+///
+/// `None` when the request can run (no wait, `all`, `0`, or `1`). Otherwise
+/// it waits `timeout`, as ES does on a one-node cluster, and every action
+/// fails with `unavailable_shards_exception`; nothing is written.
+pub(crate) async fn bulk_short_of_copies_single_node(
+    default_index: Option<&str>,
+    body: &str,
+    wait: Option<&ActiveShardWait>,
+) -> Option<xerj_engine::bulk::BulkResult> {
+    let wait = wait?;
+    let wanted = match wait.count {
+        ActiveShardCount::All => 1,
+        ActiveShardCount::Count(n) => n as usize,
+    };
+    if wanted <= 1 {
+        return None;
+    }
+    let started = Instant::now();
+    tokio::time::sleep(wait.timeout).await;
+    let items: Vec<_> = split_bulk_pieces(body, default_index)
+        .into_iter()
+        .map(|piece| {
+            piece.preset.unwrap_or_else(|| {
+                bulk_item_error(
+                    &piece.action,
+                    &piece.index,
+                    &piece.id,
+                    503,
+                    unavailable_shards_reason(&piece.index, 0, wait, 1, wanted),
+                )
+            })
+        })
+        .collect();
+    Some(xerj_engine::bulk::BulkResult {
+        took_ms: started.elapsed().as_millis() as u64,
+        errors: !items.is_empty(),
+        items,
+    })
+}
+
 // ── `_update_by_query` on every primary ─────────────────────────────────────
 
 /// One `_update_by_query` after the accepting node has validated the query.
@@ -2804,10 +3512,26 @@ pub(crate) async fn bulk_on_primaries(
 #[derive(Clone)]
 pub(crate) struct UpdateByQueryParts {
     pub query: Value,
+    /// One effective query per member index (#3065): each member's own
+    /// alias filter ANDed onto the user query. Empty when the coordinator
+    /// sent a single shared query (shard-side receipt, or no alias
+    /// involved); `query_for` falls back to `query` then.
+    pub queries_by_index: HashMap<String, Value>,
     pub script: Option<(String, Value)>,
     pub pipeline: Option<String>,
     pub max_docs: Option<u64>,
     pub scroll_size: usize,
+}
+
+impl UpdateByQueryParts {
+    /// The query to run against `index`: its own alias-filtered query when
+    /// the coordinator paired one (#3065), else the shared query.
+    pub(crate) fn query_for(&self, index: &str) -> Value {
+        self.queries_by_index
+            .get(index)
+            .cloned()
+            .unwrap_or_else(|| self.query.clone())
+    }
 }
 
 /// Box the per-index fan-out so it is not inlined into `update_by_query`.
@@ -2831,7 +3555,7 @@ fn update_by_query_op(
 ) -> ShardOp {
     ShardOp::UpdateByQuery {
         index: index.to_string(),
-        query_json: parts.query.to_string(),
+        query_json: parts.query_for(index).to_string(),
         script_source: parts.script.as_ref().map(|(source, _)| source.clone()),
         script_params_json: parts.script.as_ref().map(|(_, params)| params.to_string()),
         pipeline: parts.pipeline.clone(),
@@ -3054,7 +3778,7 @@ async fn apply_update_by_query_here(
         .map(|name| (std::sync::Arc::clone(&state.engine), name.clone()));
     let mut body = crate::es_compat::run_update_by_query_recorded_boxed(
         idx,
-        parts.query.clone(),
+        parts.query_for(index),
         max_docs,
         parts.scroll_size,
         parts.script.clone(),
@@ -3112,6 +3836,9 @@ async fn handle_update_by_query(
     scroll_size: u64,
     check_only: bool,
 ) -> ShardResult {
+    if let Some(refused) = index_adopting_refusal(state, index) {
+        return refused;
+    }
     if let Err(body) = prepare_update_by_query_wait(state, index, pipeline.as_deref()).await {
         let status = body
             .get("status")
@@ -3148,6 +3875,7 @@ async fn handle_update_by_query(
     });
     let parts = UpdateByQueryParts {
         query,
+        queries_by_index: HashMap::new(),
         script,
         pipeline,
         max_docs,
@@ -3248,8 +3976,24 @@ pub(crate) async fn update_by_query_on_primaries(
 #[derive(Clone)]
 pub(crate) struct DeleteByQueryParts {
     pub query: Value,
+    /// One effective query per member index (#3065): each member's own
+    /// alias filter ANDed onto the user query. Empty when the coordinator
+    /// sent a single shared query (shard-side receipt, or no alias
+    /// involved); `query_for` falls back to `query` then.
+    pub queries_by_index: HashMap<String, Value>,
     pub max_docs: Option<u64>,
     pub scroll_size: usize,
+}
+
+impl DeleteByQueryParts {
+    /// The query to run against `index`: its own alias-filtered query when
+    /// the coordinator paired one (#3065), else the shared query.
+    pub(crate) fn query_for(&self, index: &str) -> Value {
+        self.queries_by_index
+            .get(index)
+            .cloned()
+            .unwrap_or_else(|| self.query.clone())
+    }
 }
 
 /// Box the per-index fan-out so it is not inlined into `delete_by_query`.
@@ -3273,7 +4017,7 @@ fn delete_by_query_op(
 ) -> ShardOp {
     ShardOp::DeleteByQuery {
         index: index.to_string(),
-        query_json: parts.query.to_string(),
+        query_json: parts.query_for(index).to_string(),
         max_docs,
         scroll_size: parts.scroll_size as u64,
         check_only,
@@ -3384,7 +4128,7 @@ async fn apply_delete_by_query_here(
     let recorded = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
     let mut body = crate::es_compat::run_delete_by_query_recorded_boxed(
         idx,
-        parts.query.clone(),
+        parts.query_for(index),
         max_docs,
         parts.scroll_size,
         Some(std::sync::Arc::clone(&recorded)),
@@ -3436,6 +4180,9 @@ async fn handle_delete_by_query(
     scroll_size: u64,
     check_only: bool,
 ) -> ShardResult {
+    if let Some(refused) = index_adopting_refusal(state, index) {
+        return refused;
+    }
     if let Err(body) = prepare_delete_by_query_wait(state, index).await {
         let status = body
             .get("status")
@@ -3465,6 +4212,7 @@ async fn handle_delete_by_query(
     };
     let parts = DeleteByQueryParts {
         query,
+        queries_by_index: HashMap::new(),
         max_docs,
         scroll_size: scroll_size.max(1) as usize,
     };

@@ -7,13 +7,13 @@
 //! ## Design philosophy
 //!
 //! Unlike Elasticsearch's 3000+ configuration knobs, xerj deliberately exposes
-//! **139 settings**, each meaningful and production-tested. Every default
+//! **140 settings**, each meaningful and production-tested. Every default
 //! is chosen so that a fresh deployment with zero configuration changes performs
 //! well for the majority of workloads.
 //!
 //! ## Modules
 //!
-//! - [`config`]  — TOML-based configuration (139 settings)
+//! - [`config`]  — TOML-based configuration (140 settings)
 //! - [`code_query`] — query shaping shared by `xerj search` and the
 //!   `xerj_search` MCP tool (multi-word glue-token stripping, #1364)
 //! - [`feedback`] — the bug/UX-report invitation shared by every `--help`
@@ -43,13 +43,22 @@
 //!   returns
 //! - [`hub`]     — Corpus Hub v2 shared types: the catalogue, pack manifest,
 //!   definition record, and the [`hub::Answer`] every surface renders (#1374)
+#![cfg_attr(
+    test,
+    allow(
+        clippy::disallowed_methods,
+        reason = "unit tests may start std threads; the #1122 rule (engine/clippy.toml) guards the shipped node"
+    )
+)]
 
 pub mod argv;
 pub mod calibration;
 pub mod code_query;
 pub mod config;
 pub mod corpus_feedback;
+pub mod cyber_finding;
 pub mod cyber_scope;
+pub mod cyber_score;
 pub mod disk_hint;
 pub mod document_limit;
 pub mod error;

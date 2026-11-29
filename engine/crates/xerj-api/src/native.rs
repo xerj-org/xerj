@@ -319,7 +319,7 @@ async fn index_one_doc(
 ) -> Result<NativeIngestResponse, Response> {
     let id = extract_or_gen_id(&doc);
     match crate::cluster_shard::dispatch_index(
-        state, name, &id, &doc, "index", None, None, None, None,
+        state, name, &id, &doc, "index", None, None, None, None, None,
     )
     .await
     {
@@ -366,7 +366,7 @@ async fn route_native_delete(
     index: &str,
     id: &str,
 ) -> Option<Result<(), (StatusCode, Value)>> {
-    match crate::cluster_shard::dispatch_delete(state, index, id, None, None).await {
+    match crate::cluster_shard::dispatch_delete(state, index, id, None, None, None).await {
         crate::cluster_shard::Dispatch::Local => None,
         crate::cluster_shard::Dispatch::Done(response) => {
             let (status, body) = read_dispatch_body(response).await;
@@ -1112,7 +1112,6 @@ pub async fn cluster_health(State(state): State<AppState>) -> impl IntoResponse 
     } else {
         crate::es_compat::configured_node_count(&state.config)
     };
-    let took_ms = started.elapsed().as_millis() as u64;
     let mut data = serde_json::json!({
         "cluster_name": "xerj",
         "status": h.status,
@@ -1125,6 +1124,58 @@ pub async fn cluster_health(State(state): State<AppState>) -> impl IntoResponse 
     if cluster_transport_degraded {
         data["cluster_transport"] = serde_json::json!("degraded");
     }
+    // Cluster mode: the same shard-aware accounting `/_cluster/health` uses
+    // (crate::cluster_health). The status is the worse of the engine's own
+    // health and the shard health, and the node count is the members that
+    // answered the liveness probe.
+    let names = state.engine.index_name_list();
+    if let Some(live) = crate::cluster_health::probe_members(&state, &names).await {
+        let mut active_primary = 0u32;
+        let mut active = 0u32;
+        let mut unassigned_primary = 0u32;
+        let mut unassigned = 0u32;
+        let mut statuses: Vec<&'static str> = Vec::new();
+        for name in names
+            .iter()
+            .filter(|n| !crate::cluster_health::is_replica_store(n))
+        {
+            if let Some(ph) = crate::cluster_health::planned_index_health(&state, name, &live) {
+                active_primary += ph.active_primary_shards();
+                active += ph.active_shards();
+                unassigned_primary += ph.unassigned_primary_shards();
+                unassigned += ph.unassigned_primary_shards() + ph.unassigned_replica_shards();
+                statuses.push(ph.status());
+            }
+        }
+        // The engine is red when any store failed to open. A failed
+        // `.xerj_replica_*` store is a missing replica of its user index,
+        // already counted unassigned above, so on its own it is yellow.
+        let only_replica_stores_failed = state
+            .engine
+            .failed_indices
+            .iter()
+            .all(|f| crate::cluster_health::is_replica_store(f.key()));
+        statuses.push(match h.status.as_str() {
+            "red" if only_replica_stores_failed => "yellow",
+            "red" => "red",
+            "yellow" => "yellow",
+            _ => "green",
+        });
+        data["status"] = serde_json::json!(crate::cluster_health::worst_status(statuses));
+        if !cluster_transport_degraded {
+            data["number_of_nodes"] = serde_json::json!(live.live_count());
+            data["number_of_data_nodes"] = serde_json::json!(live.live_count());
+        }
+        data["active_primary_shards"] = serde_json::json!(active_primary);
+        data["active_shards"] = serde_json::json!(active);
+        data["unassigned_shards"] = serde_json::json!(unassigned);
+        data["unassigned_primary_shards"] = serde_json::json!(unassigned_primary);
+        let unreachable = live.unreachable();
+        if !unreachable.is_empty() {
+            data["unreachable_nodes"] = serde_json::json!(unreachable);
+        }
+    }
+    let took_ms = started.elapsed().as_millis() as u64;
     let resp = NativeResponse::new(data, took_ms, &request_id);
     Json(resp).into_response()
 }
@@ -1415,7 +1466,62 @@ pub async fn rbac_delete_role(
 // Handler: GET /v1/metrics
 // ─────────────────────────────────────────────────────────────────────────────
 
+/// Serializes `/v1/metrics` scrapes. The shard gauges are reset and rebuilt,
+/// and the breaker-rejection counters are raised by a delta, on every scrape;
+/// two overlapping scrapes would otherwise see a half-built series set or add
+/// the same delta twice.
+static SCRAPE_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
+/// Refresh the cluster and memory-governor series from this node's own
+/// state: the Raft view on its cluster handle, its applied shard routing
+/// table, and the process-wide governor. Cheap: a few atomic loads and one
+/// pass over the routing table under its read lock.
+pub fn refresh_sla_gauges(state: &AppState) {
+    use xerj_common::metrics::{ClusterSample, ShardReplicationSample};
+    let sample = state.engine.cluster_handle().map(|handle| ClusterSample {
+        term: handle.term(),
+        is_leader: handle.is_leader(),
+        commit_index: handle.commit_index(),
+        applied_index: handle.applied_index(),
+        members: handle.members().len(),
+    });
+    state.metrics.set_cluster(sample);
+    let rows: Vec<ShardReplicationSample> = state
+        .engine
+        .shard_replication_counts()
+        .into_iter()
+        .map(
+            |(index, shard, placed_replicas, in_sync_replicas)| ShardReplicationSample {
+                index,
+                shard,
+                placed_replicas,
+                in_sync_replicas,
+            },
+        )
+        .collect();
+    state.metrics.set_shard_replication(&rows);
+    if let Some(g) = xerj_engine::governor::global() {
+        state.metrics.set_memory_governor(
+            g.process_memory_limit_bytes(),
+            g.memory_watermark_bytes(),
+            &[
+                ("memory", g.memory_breaker_engaged()),
+                ("memtable", g.memtable_breaker_engaged()),
+            ],
+        );
+        for kind in xerj_engine::governor::BreakerRejection::ALL {
+            state
+                .metrics
+                .sync_breaker_rejections(kind.as_str(), g.breaker_rejections(kind));
+        }
+    }
+}
+
 pub async fn metrics(State(state): State<AppState>) -> impl IntoResponse {
+    let _scrape = SCRAPE_LOCK.lock().await;
+    // Cluster SLA series (Raft term/leader/commit/apply lag, per-shard
+    // in-sync counts) and the memory governor's breaker state.
+    refresh_sla_gauges(&state);
     // RC4-W4 item 4: reconcile the query-cache gauges from the engine's own
     // per-index counters at scrape time (the engine owns the truth; Prometheus
     // lives at the API layer). Cheap: a sum over the open-index set.

@@ -128,6 +128,9 @@ struct Kept {
 
 pub struct RemoveRequest {
     pub url: String,
+    /// `--ca-cert` for a remote node serving its self-signed certificate;
+    /// `None` falls back to `XERJ_CA_CERT` (see `Es::with_ca_cert`).
+    pub ca_cert: Option<PathBuf>,
     pub api_key: Option<String>,
     pub prefix: String,
     pub root: Option<String>,
@@ -155,7 +158,7 @@ pub struct RemoveReport {
 }
 
 pub fn execute(req: RemoveRequest) -> Result<RemoveReport> {
-    let es = Es::new(&req.url, req.api_key.clone())?;
+    let es = Es::with_ca_cert(&req.url, req.api_key.clone(), req.ca_cert.clone())?;
     es.ping().with_context(|| {
         format!(
             "autoindex remove: no node at {} — start one, then rerun the same command",
@@ -1904,6 +1907,7 @@ mod tests {
         let (url, log) = spawn_catalog_server(&two_roots());
         let report = execute(RemoveRequest {
             url,
+            ca_cert: None,
             api_key: None,
             prefix: "ax".into(),
             root: None,
@@ -1938,6 +1942,7 @@ mod tests {
         let (url, log) = spawn_catalog_server(&two_roots());
         let report = execute(RemoveRequest {
             url,
+            ca_cert: None,
             api_key: None,
             prefix: "ax".into(),
             root: None,
@@ -1967,6 +1972,7 @@ mod tests {
         let (url, log) = spawn_catalog_server(&two_roots());
         let report = execute(RemoveRequest {
             url,
+            ca_cert: None,
             api_key: None,
             prefix: "ax".into(),
             root: Some("/data/a".into()),
@@ -2018,6 +2024,7 @@ mod tests {
         let live = ["zq-docs", "zq-code", "zq-2-docs"];
         let request = |url: String, uncataloged: bool| RemoveRequest {
             url,
+            ca_cert: None,
             api_key: None,
             prefix: "zq".into(),
             root: None,
@@ -2530,6 +2537,7 @@ mod tests {
         .unwrap();
         let report = execute(RemoveRequest {
             url,
+            ca_cert: None,
             api_key: None,
             prefix: "wp-rebuild".into(),
             root: Some("/site".into()),

@@ -658,12 +658,22 @@ enum CatalogErr {
 
 impl CatalogClient {
     fn new(url: &str, api_key: Option<&str>) -> Option<Self> {
-        let http = reqwest::blocking::Client::builder()
-            .timeout(CATALOG_TIMEOUT)
-            .connect_timeout(Duration::from_secs(1))
-            .danger_accept_invalid_certs(true)
-            .build()
+        // No flag reaches these side reads, so `XERJ_CA_CERT` is their
+        // escape hatch; a bad file degrades to `None` like any failure here.
+        let ca_cert = crate::esclient::env_ca_cert()
+            .map(|path| crate::esclient::load_ca_cert(&path))
+            .transpose()
             .ok()?;
+        let http = crate::esclient::with_node_tls_policy(
+            reqwest::blocking::Client::builder()
+                .timeout(CATALOG_TIMEOUT)
+                .connect_timeout(Duration::from_secs(1)),
+            url,
+            ca_cert.as_ref(),
+        )
+        .ok()?
+        .build()
+        .ok()?;
         let api_key = api_key
             .map(str::trim)
             .filter(|key| !key.is_empty())
