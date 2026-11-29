@@ -389,7 +389,11 @@ pub fn extract_lines(
         let start = offset;
         offset += n as u64;
         line_no += 1;
-        let (line, _) = crate::sniff::decode_text(&buf);
+        let (line, encoding) = crate::sniff::decode_text(&buf);
+        // A Windows-1252 decode maps every raw byte to exactly one char (a
+        // high byte grows to 2-3 UTF-8 bytes); a UTF-8 decode keeps the raw
+        // bytes. Piece offsets below must count raw bytes, not decoded ones.
+        let one_byte_per_char = encoding == crate::sniff::WINDOWS_1252_LOSSY;
         let line = line.trim_end_matches(['\n', '\r']);
         let blank = line.trim().is_empty();
         if blank && window.is_empty() {
@@ -401,7 +405,10 @@ pub fn extract_lines(
         // oversize line into <=8 KiB pieces keeps the window at most
         // 40 x 8 KiB and no chunk over the cap, without dropping any bytes:
         // every piece keeps the line's number, and its byte offset advances
-        // so the chunk locator still points at the piece it starts on.
+        // by the piece's RAW length so the chunk locator points at the raw
+        // byte the piece starts on and stays inside its own line. Advancing
+        // by the decoded length let the tail of a long Windows-1252 line
+        // claim the next line's offset, so two chunks shared one doc id.
         if blank {
             window.push(WindowLine {
                 text: String::new(),
@@ -419,7 +426,11 @@ pub fn extract_lines(
                 byte: piece_start,
                 blank: false,
             });
-            piece_start += piece.len() as u64;
+            piece_start += if one_byte_per_char {
+                piece.chars().count()
+            } else {
+                piece.len()
+            } as u64;
             filled += 1;
             if filled >= CHUNK_LINES {
                 let ok = flush_window(&mut window, &extra, false, &mut stats, sink);
@@ -710,6 +721,54 @@ mod chunk_tests {
         assert!(
             out.iter().any(|(t, _, _, _)| t.contains('é')),
             "multi-byte chars must survive the split intact"
+        );
+    }
+
+    /// FAIL-BEFORE (review of #3213): a piece's byte offset advanced by the
+    /// DECODED length, but a non-UTF-8 line is decoded as Windows-1252, where
+    /// every high byte grows to 2 UTF-8 bytes. The tail piece of line 1 then
+    /// claimed raw offset 8192, which is where line 2 really starts, so both
+    /// chunks got locator `b8192`, the same doc id, and the tail of line 1 was
+    /// overwritten. Every locator must be distinct and every piece's offset
+    /// must stay inside its own line's raw byte range.
+    #[test]
+    fn split_windows_1252_line_keeps_raw_offsets_so_locators_never_collide() {
+        let mut raw = vec![0xE9u8; CHUNK_MAX_BYTES - 1];
+        raw.push(b'\n');
+        raw.extend(std::iter::repeat_n(b'a', 9000));
+        raw.push(b'\n');
+        let line2_start = CHUNK_MAX_BYTES as u64;
+        let out = run_bytes(&raw);
+        let locators: Vec<&str> = out.iter().map(|(_, _, _, l)| l.as_str()).collect();
+        let distinct: std::collections::HashSet<&str> = locators.iter().copied().collect();
+        assert_eq!(
+            distinct.len(),
+            locators.len(),
+            "duplicate chunk locators: {locators:?}"
+        );
+        for (t, s, _, loc) in &out {
+            let byte: u64 = loc.trim_start_matches('b').parse().unwrap();
+            if *s == 1 {
+                assert!(
+                    byte < line2_start,
+                    "line-1 piece at raw {byte} runs into line 2"
+                );
+            } else {
+                assert!(
+                    byte >= line2_start,
+                    "line-2 piece at raw {byte} before line 2"
+                );
+            }
+            assert!(t.len() <= CHUNK_MAX_BYTES);
+        }
+        let e_count: usize = out
+            .iter()
+            .filter(|(_, s, _, _)| *s == 1)
+            .map(|(t, _, _, _)| t.chars().filter(|c| *c == '\u{e9}').count())
+            .sum();
+        assert!(
+            e_count >= CHUNK_MAX_BYTES - 1,
+            "every byte of line 1 must survive the split, got {e_count}"
         );
     }
 
