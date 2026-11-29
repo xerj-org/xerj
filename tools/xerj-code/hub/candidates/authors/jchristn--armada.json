@@ -8,15 +8,15 @@
   {
    "repo": "Armada",
    "url": "https://github.com/jchristn/Armada",
-   "sha": "1c60fa5550408dde5f52ab77d48c8a8f3292aab3",
-   "licence": "MIT (LICENSE file at pin 1c60fa555040, GitHub licence API 2026-11-29)",
+   "sha": "656aebb53268dd7e3b9b83a7bdc5db303a9fbf9d",
+   "licence": "MIT (LICENSE file at pin 656aebb53268, GitHub licence API 2026-11-29)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T22:23Z",
     "consent_receipt": "6bf4ee83c63b",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:23Z (receipt 6bf4ee83c63b); pinned to the default-branch head. LICENSE file at pin 1c60fa555040 detected as MIT by the GitHub licence API on 2026-11-29; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:23Z (receipt 6bf4ee83c63b); pinned to the default-branch head. LICENSE file at pin 656aebb53268 detected as MIT by the GitHub licence API on 2026-11-29; used under that licence with attribution."
    }
   }
  ]

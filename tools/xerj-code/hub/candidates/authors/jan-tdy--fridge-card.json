@@ -8,15 +8,15 @@
   {
    "repo": "fridge-card",
    "url": "https://github.com/jan-tdy/fridge-card",
-   "sha": "6fa52ffb98af45b0426de58a340307fdfd47b1dc",
-   "licence": "MIT (LICENSE file at pin 6fa52ffb98af, GitHub licence API 2026-11-06)",
+   "sha": "79ac071361192f228132111dae8400643bfb8359",
+   "licence": "MIT (LICENSE file at pin 79ac07136119, GitHub licence API 2026-11-29)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T19:53Z",
     "consent_receipt": "91de2bff1ca2",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T19:53Z (receipt 91de2bff1ca2); pinned to the default-branch head. LICENSE file at pin 6fa52ffb98af detected as MIT by the GitHub licence API on 2026-11-06; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T19:53Z (receipt 91de2bff1ca2); pinned to the default-branch head. LICENSE file at pin 79ac07136119 detected as MIT by the GitHub licence API on 2026-11-29; used under that licence with attribution."
    }
   }
  ]

@@ -1,9 +1,9 @@
 {
- "corpus": "andriitk--cc-unibrow",
+ "corpus": "andriitk--unibrow",
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-agents, anthropic, claude queries this for how andriitk/cc-unibrow implements it: Approve Claude Code from your MacBook notch: permission prompts, questions and finished turns from every session in one list (selected work: plugin, the project root)",
+ "domain": "an agent working on ai-agents, anthropic, claude queries this for how andriitk/unibrow implements it: Approve Claude Code from your MacBook notch: permission prompts, questions and finished turns from every session in one list (selected work: plugin, the project root)",
  "repos": [
   {
    "repo": "cc-unibrow",
