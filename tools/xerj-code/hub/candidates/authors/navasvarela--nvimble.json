@@ -1,9 +1,9 @@
 {
- "corpus": "navasvarela--vimdojo",
+ "corpus": "navasvarela--nvimble",
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on game, learning, lua queries this for how navasvarela/vimdojo implements it: A Vim puzzle game in real Neovim: learn motions, workflows and your own init.lua, scored on keystrokes against par. Daily challenge in the b (selected work: web, lua)",
+ "domain": "an agent working on game, learning, lua queries this for how navasvarela/nvimble implements it: A Vim puzzle game in real Neovim: learn motions, workflows and your own init.lua, scored on keystrokes against par. Daily challenge in the b (selected work: web, lua)",
  "repos": [
   {
    "repo": "vimdojo",

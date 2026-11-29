@@ -8,15 +8,15 @@
   {
    "repo": "shipyard",
    "url": "https://github.com/AryanSharma48/shipyard",
-   "sha": "7b605067ad891396a55a758bf7cdd692413704ed",
-   "licence": "author's permission (LICENSE at pin 7b605067ad89: NONE; repository: none)",
+   "sha": "14f1351f60b3a0bce2d9ab91942e2a52d9210dc5",
+   "licence": "author's permission (LICENSE at pin 14f1351f60b3: NONE; repository: none)",
    "review": {
     "spdx": "NONE",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-31T19:04Z",
     "consent_receipt": "bbd067eb33fc",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-31T19:04Z (receipt bbd067eb33fc); pinned to the default-branch head. LICENSE at pin 7b605067ad89: NONE (repository: none); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-31T19:04Z (receipt bbd067eb33fc); pinned to the default-branch head. LICENSE at pin 14f1351f60b3: NONE (repository: none); used with the author's permission, with attribution."
    }
   }
  ]

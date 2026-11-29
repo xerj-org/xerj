@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on C++ queries this for how 2127d/win-global implements it: Polished desktop theming kit for KDE Plasma 6.7.5 (Currently only tested on fedora 44 kde latest) (selected work: tools, widgets, desktop)",
+ "domain": "an agent working on C++ queries this for how 2127d/win-global implements it: Polished desktop theming kit for KDE Plasma. Supports Fedora 45 with the latest KDE (selected work: tools, widgets, desktop)",
  "repos": [
   {
    "repo": "win-global",
