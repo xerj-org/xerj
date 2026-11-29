@@ -1,9 +1,9 @@
 {
- "corpus": "galaxyhaze--zith-lang",
+ "corpus": "zith-lang--zith",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on ast, compiler, cpp queries this for how GalaxyHaze/Zith-Lang implements it: Zith is a new system programming languages focused on expressiveness & readability (selected work: src/cli, tests, src/vm)",
+ "domain": "an agent working on ast, compiler, cpp queries this for how Zith-Lang/Zith-- implements it: Zith is a new system programming languages focused on expressiveness & readability (selected work: src/cli, tests, src/vm)",
  "repos": [
   {
    "repo": "Zith-Lang",
