@@ -49,3 +49,58 @@ setup:
           index: test_sqs_ops
           body: { query: { simple_query_string: { query: "(fox | bear) + brown", fields: ["title"], default_operator: "and" } } }
   - match: { count: 2 }
+
+---
+"simple_query_string trailing * is the prefix operator, escaped \\* is literal (#3662)":
+  - do:
+      count:
+          index: test_sqs_ops
+          body: { query: { simple_query_string: { query: "bro*", fields: ["title"] } } }
+  - match: { count: 2 }
+
+  - do:
+      count:
+          index: test_sqs_ops
+          body: { query: { simple_query_string: { query: "bro\\*", fields: ["title"] } } }
+  - match: { count: 0 }
+
+  # `flags` without PREFIX turns the operator off: `*` goes to the analyzer.
+  - do:
+      count:
+          index: test_sqs_ops
+          body: { query: { simple_query_string: { query: "bro*", fields: ["title"], flags: "NONE" } } }
+  - match: { count: 0 }
+
+  - do:
+      count:
+          index: test_sqs_ops
+          body: { query: { simple_query_string: { query: "bro*", fields: ["title"], flags: "AND|PREFIX" } } }
+  - match: { count: 2 }
+
+---
+"simple_query_string integer flags use Lucene bits, PREFIX = 8; empty = ALL; unknown name rejected (#3662)":
+  # PREFIX_OPERATOR alone.
+  - do:
+      count:
+          index: test_sqs_ops
+          body: { query: { simple_query_string: { query: "bro*", fields: ["title"], flags: 8 } } }
+  - match: { count: 2 }
+
+  # AND|NOT|OR|PHRASE (1|2|4|16), no PREFIX: `*` is literal.
+  - do:
+      count:
+          index: test_sqs_ops
+          body: { query: { simple_query_string: { query: "bro*", fields: ["title"], flags: 23 } } }
+  - match: { count: 0 }
+
+  - do:
+      count:
+          index: test_sqs_ops
+          body: { query: { simple_query_string: { query: "bro*", fields: ["title"], flags: "" } } }
+  - match: { count: 2 }
+
+  - do:
+      catch: bad_request
+      count:
+          index: test_sqs_ops
+          body: { query: { simple_query_string: { query: "bro*", fields: ["title"], flags: "AND|BOGUS" } } }
