@@ -5719,6 +5719,11 @@ async fn async_main() -> Result<()> {
             xerj_api::cluster_shard::ApiShardHandler::new(state.clone()),
         ));
         node.replay_committed().await;
+        if cfg.cluster.primary_failover_timeout_ms > 0 {
+            node.set_primary_failover_timeout(Some(std::time::Duration::from_millis(
+                cfg.cluster.primary_failover_timeout_ms,
+            )));
+        }
         let mut runner = ClusterRunner::new(node, tick, shutdown_rx);
         info!(node = %node_id, "Starting cluster runner (Raft mode)");
         tokio::spawn(async move { runner.run().await });

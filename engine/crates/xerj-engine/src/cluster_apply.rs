@@ -42,6 +42,10 @@ impl MetadataApplier for EngineMetadataApplier {
     async fn backfill_local_replicas(&self) {
         self.engine.backfill_out_of_sync_replicas().await;
     }
+
+    async fn primary_promotions(&self, down: &[String]) -> Vec<ClusterCommand> {
+        self.engine.primary_promotions(down)
+    }
 }
 
 pub(crate) fn propose_error(err: ProposeError) -> EngineError {
@@ -217,6 +221,197 @@ impl Engine {
         }
     }
 
+    /// `AssignShard` commands that move every primary held by a node in
+    /// `down` to the first live in-sync replica of that shard.
+    ///
+    /// Read from this node's routing table, which every member builds from
+    /// the same log. Only a replica in the in-sync set is a candidate: a
+    /// replica that missed an acknowledged write left that set through the
+    /// log before the write was acknowledged. A shard with no live in-sync
+    /// replica is not moved, so its writes stay refused rather than losing
+    /// acknowledged documents.
+    pub fn primary_promotions(&self, down: &[String]) -> Vec<ClusterCommand> {
+        let mut commands = Vec::new();
+        let router = self.shard_router.read();
+        for dead in down {
+            for (index, shard) in router.primaries_on(dead) {
+                let mut candidates: Vec<String> = router
+                    .get_replicas(&index, shard)
+                    .into_iter()
+                    .filter(|id| id != dead && !down.contains(id))
+                    .collect();
+                candidates.sort();
+                if let Some(node_id) = candidates.into_iter().next() {
+                    commands.push(ClusterCommand::AssignShard {
+                        index,
+                        shard,
+                        node_id,
+                    });
+                } else {
+                    tracing::warn!(
+                        index = %index,
+                        shard,
+                        primary = %dead,
+                        "shard primary is down and no live in-sync replica can take it"
+                    );
+                }
+            }
+        }
+        commands
+    }
+
+    /// Apply a committed `AssignShard`.
+    ///
+    /// Every member updates its routing table in the same step. A promotion
+    /// target that is a placed replica of the shard but is no longer in its
+    /// in-sync set when the entry applies (a `SetShardInSync` that dropped it
+    /// landed between the leader's choice and this entry) is refused: the
+    /// route does not move on any member, because they all apply the same
+    /// log in the same order, and the entry reports `Err`. The leader's
+    /// failover task chooses again on its next check.
+    ///
+    /// When the command makes this node the primary of a shard whose replica
+    /// copy it holds, the shard is fenced ([`Engine::shard_adopting`]) and
+    /// routed here in this step, and the copy into the user index runs on a
+    /// background task, so the Raft loop is not held for the length of the
+    /// copy. While the fence is up, primary operations on the shard are
+    /// refused with `shard_not_ready` (callers retry), a primary GET reads
+    /// the frozen replica copy, and replica copies are refused because the
+    /// route already names this node. The fence comes down only after the
+    /// replica store is dropped. A copy or drop that fails leaves the fence
+    /// up and the store on disk, so this node serves no primary operation
+    /// for the shard until a restart replays this entry and adopts again
+    /// from the same store; no write can land between the two adoptions.
+    pub async fn apply_shard_assignment(
+        self: &Arc<Self>,
+        index: &str,
+        shard: u32,
+        node_id: &str,
+    ) -> std::result::Result<(), String> {
+        let me = self.routing_node_id();
+        let previous = self.shard_primary(index, shard);
+        if previous.as_deref() != Some(node_id) {
+            let router = self.shard_router.read();
+            let placed = router.placed_replicas(index, shard);
+            let in_sync = router.get_replicas(index, shard);
+            if placed.iter().any(|id| id == node_id) && !in_sync.iter().any(|id| id == node_id) {
+                return Err(format!(
+                    "[{index}] shard {shard} was not moved to [{node_id}]: it is a replica that is no longer in sync (in-sync: {in_sync:?})"
+                ));
+            }
+        }
+        let key = (index.to_string(), shard);
+        let mut spawn_adoption = false;
+        if node_id == me && previous.as_deref() != Some(me.as_str()) {
+            let has_store = xerj_cluster::replica_index_name(index, shard)
+                .is_some_and(|store| self.get_index(&store).is_ok());
+            if has_store {
+                if let dashmap::mapref::entry::Entry::Vacant(slot) =
+                    self.adopting.entry(key.clone())
+                {
+                    slot.insert(None);
+                    spawn_adoption = true;
+                }
+            }
+        }
+        self.assign_one_shard(index, shard, node_id);
+        if let Some(previous) = previous.filter(|p| p != node_id) {
+            tracing::info!(
+                index = %index,
+                shard,
+                from = %previous,
+                to = %node_id,
+                "shard primary moved"
+            );
+        }
+        if spawn_adoption {
+            let engine = Arc::clone(self);
+            tokio::spawn(async move {
+                engine.run_adoption(key).await;
+            });
+        }
+        Ok(())
+    }
+
+    /// Background half of a promotion: adopt the replica copy, then lift the
+    /// fence. On failure the fence stays up (see
+    /// [`Engine::apply_shard_assignment`]).
+    async fn run_adoption(self: Arc<Self>, key: (String, u32)) {
+        let hold = self.adoption_hold.lock().clone();
+        if let Some(hold) = hold {
+            let _permit = hold.acquire().await;
+        }
+        let (index, shard) = (&key.0, key.1);
+        match self.adopt_replica_copy(index, shard).await {
+            Ok(()) => {
+                self.adopting.remove(&key);
+            }
+            Err(reason) => {
+                tracing::error!(
+                    index = %index,
+                    shard,
+                    error = %reason,
+                    "promoted replica copy was not adopted; this node refuses the shard's primary operations until a restart adopts it again from the replica store"
+                );
+                if let Some(mut entry) = self.adopting.get_mut(&key) {
+                    *entry = Some(reason);
+                }
+            }
+        }
+    }
+
+    /// Copy this node's replica store of `index` shard `shard` into the user
+    /// index, then drop the replica store. A node with no replica store for
+    /// the shard has nothing to adopt.
+    async fn adopt_replica_copy(&self, index: &str, shard: u32) -> std::result::Result<(), String> {
+        let Some(store) = xerj_cluster::replica_index_name(index, shard) else {
+            return Err(format!(
+                "replica index name for [{index}] shard {shard} is not a valid index name"
+            ));
+        };
+        let Ok(replica) = self.get_index(&store) else {
+            return Ok(());
+        };
+        let primary = self
+            .get_index(index)
+            .map_err(|err| format!("promoted primary index [{index}] is not open: {err}"))?;
+        let mut copied = 0usize;
+        for id in replica.live_document_ids() {
+            let source = match replica.get_document(&id).await {
+                Ok(Some(source)) => source,
+                Ok(None) => continue,
+                Err(err) => return Err(format!("reading [{store}] document [{id}]: {err}")),
+            };
+            primary
+                .index_document_with_version(Some(id.clone()), source, None, None)
+                .await
+                .map_err(|err| {
+                    format!("adopting [{store}] document [{id}] into [{index}]: {err}")
+                })?;
+            copied += 1;
+        }
+        drop(replica);
+        // Dropped before the fence comes down, so that a restart, which
+        // replays this `AssignShard`, finds no store and does not copy an
+        // older replica state over writes this primary acknowledged later.
+        match self.delete_index_local(&store).await {
+            Ok(()) => {}
+            Err(EngineError::Common(xerj_common::XerjError::IndexNotFound { .. })) => {}
+            Err(err) => {
+                return Err(format!(
+                    "adopted {copied} documents from [{store}] but could not drop it: {err}"
+                ))
+            }
+        }
+        tracing::info!(
+            index = %index,
+            shard,
+            copied,
+            "promoted replica copy adopted into the primary store"
+        );
+        Ok(())
+    }
+
     /// Forward one shard operation to `owner`. A failure is not a local write.
     pub async fn forward_shard(
         &self,
@@ -388,7 +583,7 @@ struct MappingEnvelope {
     add_fields: Vec<FieldConfig>,
 }
 
-async fn apply_committed(engine: &Engine, command: &ClusterCommand) -> ApplyEffect {
+async fn apply_committed(engine: &Arc<Engine>, command: &ClusterCommand) -> ApplyEffect {
     match command {
         ClusterCommand::CreateIndex { name, schema_json } => {
             // Install owners before the index is visible. A GET that observes
@@ -428,10 +623,10 @@ async fn apply_committed(engine: &Engine, command: &ClusterCommand) -> ApplyEffe
             index,
             shard,
             node_id,
-        } => {
-            engine.assign_one_shard(index, *shard, node_id);
-            ApplyEffect::Applied
-        }
+        } => match engine.apply_shard_assignment(index, *shard, node_id).await {
+            Ok(()) => ApplyEffect::Applied,
+            Err(reason) => ApplyEffect::Failed(reason),
+        },
         ClusterCommand::SetShardInSync {
             index,
             shard,

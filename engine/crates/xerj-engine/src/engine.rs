@@ -1255,6 +1255,19 @@ pub struct Engine {
     /// on its primary, so this is what keeps two of those writes from
     /// publishing different in-sync sets.
     replica_sync: Arc<DashMap<(String, u32), Arc<tokio::sync::Mutex<()>>>>,
+    /// Shards this node was promoted to primary of and whose replica copy it
+    /// is still adopting into the user index. While a shard is listed, its
+    /// primary operations on this node are refused with `shard_not_ready`
+    /// (a primary GET reads the frozen replica copy instead), so no client
+    /// sees a half-adopted shard and no write lands that the adoption could
+    /// overwrite. The entry is removed only after the replica store is
+    /// dropped. In memory only: a restart replays the `AssignShard` and
+    /// lists the shard again while it re-adopts.
+    /// The value is `None` while the copy runs and the failure reason once
+    /// it has failed (the fence then stays up).
+    pub(crate) adopting: Arc<DashMap<(String, u32), Option<String>>>,
+    /// Test hook: when set, an adoption waits for one permit before it copies.
+    pub(crate) adoption_hold: Arc<parking_lot::Mutex<Option<Arc<tokio::sync::Semaphore>>>>,
 
     /// Exclusive lock on `<data_dir>/node.lock`, held for the engine's
     /// whole lifetime (RC4 blocker 13). Acquired in [`Engine::new`] BEFORE
@@ -1489,6 +1502,8 @@ impl Engine {
                 xerj_cluster::router::ShardRouter::new(1),
             )),
             replica_sync: Arc::new(DashMap::new()),
+            adopting: Arc::new(DashMap::new()),
+            adoption_hold: Arc::new(parking_lot::Mutex::new(None)),
             _node_lock: node_lock,
             cluster_state_write: Arc::new(parking_lot::Mutex::new(())),
             cluster_state_boot: Arc::new(cluster_state_status),
@@ -4529,13 +4544,43 @@ impl Engine {
     }
 
     /// Record one primary without dropping the index's other shards.
+    ///
+    /// The new primary leaves the shard's replica list and in-sync set, so a
+    /// promoted replica is not sent copies of its own writes.
     pub fn assign_one_shard(&self, index: &str, shard: u32, node_id: &str) {
-        self.shard_router.write().assign(index, shard, node_id);
+        self.shard_router.write().promote(index, shard, node_id);
     }
 
     /// Drop `index` from the routing table. Called when a delete commits.
     pub fn clear_shard_plan(&self, index: &str) {
         self.shard_router.write().clear_index(index);
+        self.adopting.retain(|(name, _), _| name != index);
+    }
+
+    /// `true` while this node is adopting its replica copy of `index` shard
+    /// `shard` after a promotion (see [`Engine::apply_shard_assignment`]).
+    pub fn shard_adopting(&self, index: &str, shard: u32) -> bool {
+        self.adopting.contains_key(&(index.to_string(), shard))
+    }
+
+    /// Why the adoption of `index` shard `shard` failed, while its fence is
+    /// still up because of that failure.
+    pub fn shard_adoption_failure(&self, index: &str, shard: u32) -> Option<String> {
+        self.adopting
+            .get(&(index.to_string(), shard))
+            .and_then(|entry| entry.value().clone())
+    }
+
+    /// `true` while this node is adopting any shard of `index`.
+    pub fn index_adopting(&self, index: &str) -> bool {
+        self.adopting.iter().any(|entry| entry.key().0 == index)
+    }
+
+    /// Test hook: make every later adoption wait for a permit of `hold`
+    /// before it copies. `None` removes the hold.
+    #[doc(hidden)]
+    pub fn set_adoption_hold(&self, hold: Option<Arc<tokio::sync::Semaphore>>) {
+        *self.adoption_hold.lock() = hold;
     }
 
     /// Read-only view of the single-node id (`"local"` unless a test

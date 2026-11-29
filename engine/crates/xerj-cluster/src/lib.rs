@@ -48,6 +48,7 @@
 
 pub mod auth;
 pub mod coordinator;
+pub mod failover;
 pub mod metadata;
 pub mod node;
 pub mod propose;
@@ -67,6 +68,7 @@ pub use auth::{ClusterSecret, SecretError};
 pub use coordinator::{
     IndexResponse, LocalSearcher, MergedSearchResult, SearchCoordinator, SearchTransport,
 };
+pub use failover::PeerContact;
 pub use metadata::{ClusterMetadata, IndexMetadata, NodeInfo, NodeState};
 pub use node::{ClusterNode, ClusterTransport};
 pub use propose::{ApplyEffect, ClusterHandle, MetadataApplier, ProposeError};
