@@ -161,7 +161,10 @@ async fn significant_text_profile_debug_counts_only_documents_the_alias_admits()
     assert_eq!(through_alias["values_fetched"], 1, "{through_alias}");
     assert_eq!(through_alias["chars_fetched"], 10, "{through_alias}");
     assert_eq!(through_alias["total_buckets"], 2, "{through_alias}");
-    assert_eq!(through_alias["collect_analyzed_count"], 2, "{through_alias}");
+    assert_eq!(
+        through_alias["collect_analyzed_count"], 2,
+        "{through_alias}"
+    );
 }
 
 /// A zero-hit `term` on `kind` through the alias still gets the hint, but
@@ -181,7 +184,10 @@ async fn zero_hit_value_hint_names_only_values_the_alias_admits() {
     .await;
     assert_eq!(st, StatusCode::OK, "_search status: {body}");
     assert_eq!(body["hits"]["total"]["value"], 0, "{body}");
-    let hints = body["_xerj"]["hints"].as_array().cloned().unwrap_or_default();
+    let hints = body["_xerj"]["hints"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default();
     let hint = hints
         .iter()
         .find(|h| h["code"].as_str() == Some("unknown_value"))
