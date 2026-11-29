@@ -21,6 +21,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `report_sha256` is an unkeyed integrity digest, so `verify_json` checks
   consistency only; `CyberScoreReport::recheck_scope` re-authorizes a
   deserialized report against the caller's own `ScopeGuard`.
+- A shared cyber finding schema and evidence-gated report (Refs #2767, #2769):
+  a typed `CyberFinding` (scenario, CWE, source or endpoint location,
+  severity/CVSS, corpus evidence, status, confidence/abstain) in
+  `xerj_common::cyber_finding`. Non-abstained findings without evidence are
+  refused or turned into abstentions, a CVSS v3.1 or v4.0 vector must agree
+  with the stored score and severity (checked with the `cyber_score`
+  calculator), black-box and exploitability findings
+  require a `ScopeGuard` and echo it, and reports carry an RFC 8785 SHA-256
+  receipt. A shared library primitive, not a wired cyber recipe.
 - **`wait_for_active_shards` on document writes (#3757, part of #1170).**
   Index, auto-id index, `_create`, `_update`, `DELETE /{index}/_doc/{id}`
   and `_bulk` used to accept the parameter and ignore it. They now read
