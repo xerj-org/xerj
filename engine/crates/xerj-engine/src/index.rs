@@ -16080,11 +16080,10 @@ impl Index {
         let collection_publication = Arc::clone(&self.collection_publication);
         let registry = Arc::clone(&self.registry);
         let data_dir = self.data_dir.clone();
-        let field_analyzers = self.segment_field_analyzers_snapshot();
         let field_configs = self.flush_signal.field_configs(
             &self.schema,
             self.segment_text_analyzer(),
-            &field_analyzers,
+            &self.segment_field_analyzers,
         );
         let excluded_fts_fields = self.flush_signal.fts_excluded_fields(&self.schema);
         let dv_skip = self.flush_signal.doc_values_skip_set(&self.schema);
@@ -34483,11 +34482,13 @@ impl Index {
         if let Some(embedder) = activated {
             *self.embedder.write().await = embedder;
         }
-        *schema = candidate;
-        drop(schema);
         // #3308: publish the per-field segment-analyzer decisions decided
         // above, and drop the cached flush field configs so the next flush
-        // builds them from the new map.
+        // builds them from the new map. Done while the schema write lock is
+        // still held, BEFORE the new schema becomes visible: every flush /
+        // merge config build reads the map under the schema read lock, so
+        // none can pair the new schema with the old map (which wrote the
+        // new field with the index default and recorded that in `.ftsan`).
         if !field_analyzer_updates.is_empty() {
             if let Ok(mut map) = self.segment_field_analyzers.write() {
                 for (name, effective) in &field_analyzer_updates {
@@ -34504,6 +34505,8 @@ impl Index {
             }
             self.flush_signal.invalidate_field_configs();
         }
+        *schema = candidate;
+        drop(schema);
         // #392: a mapping update can introduce a `scalar8` field — create
         // its code store now and walk the live docs (the index may already
         // carry documents predating the handle).
@@ -43928,6 +43931,10 @@ pub(crate) struct SyncFlushCoord {
     /// single `schema.read().await` under block_on) and reused.
     field_configs_cache:
         parking_lot::RwLock<Option<HashMap<String, xerj_fts::index::FieldIndexConfig>>>,
+    /// Bumped by every `invalidate_field_configs` (#3308 review). A build
+    /// that started before an invalidation must not repopulate the cache
+    /// with configs derived from the pre-invalidation schema/analyzer map.
+    field_configs_gen: AtomicU64,
     /// Drain-complete signal.  Back-pressure in `index_batch_sync_raw`
     /// used `std::thread::sleep(5 ms) × 10` loops while memtable was
     /// above soft-block — 50 ms of wasted wall-time per batch even if
@@ -43943,6 +43950,7 @@ impl SyncFlushCoord {
         Self {
             rt: tokio::runtime::Handle::try_current().ok(),
             field_configs_cache: parking_lot::RwLock::new(None),
+            field_configs_gen: AtomicU64::new(0),
             drain_mu: parking_lot::Mutex::new(()),
             drain_cv: parking_lot::Condvar::new(),
         }
@@ -43972,7 +43980,9 @@ impl SyncFlushCoord {
     /// changed per-field analyzer) makes them stale. Called from
     /// `Index::add_fields` after the schema save.
     pub(crate) fn invalidate_field_configs(&self) {
-        *self.field_configs_cache.write() = None;
+        let mut cache = self.field_configs_cache.write();
+        self.field_configs_gen.fetch_add(1, Ordering::AcqRel);
+        *cache = None;
     }
 
     /// Get the cached field_configs, or build + cache them on first call.
@@ -43980,11 +43990,18 @@ impl SyncFlushCoord {
     /// index open, so caching the configs against it is sound; the
     /// per-field map (#3308) is likewise fixed between mapping changes,
     /// and `invalidate_field_configs` clears the cache when one lands.
+    ///
+    /// The per-field map is snapshotted UNDER the schema read lock, the
+    /// same lock `Index::add_fields` holds while it publishes a new schema
+    /// together with its map, so the pair is always consistent: a snapshot
+    /// taken before waiting on the lock could pair the new schema with the
+    /// old map and write the new field with the index default analyzer.
+    /// A build that raced an invalidation is returned but not cached.
     fn field_configs(
         &self,
         schema: &Arc<RwLock<ManagedSchema>>,
         text_analyzer: &str,
-        field_analyzers: &HashMap<String, String>,
+        field_analyzers: &std::sync::RwLock<HashMap<String, String>>,
     ) -> HashMap<String, xerj_fts::index::FieldIndexConfig> {
         if let Some(cfg) = self.field_configs_cache.read().as_ref() {
             return cfg.clone();
@@ -43993,11 +44010,19 @@ impl SyncFlushCoord {
             Some(rt) => rt,
             None => return HashMap::new(),
         };
+        let generation = self.field_configs_gen.load(Ordering::Acquire);
         let cfg = rt.block_on(async {
             let guard = schema.read().await;
-            build_fts_field_configs(&guard.schema, text_analyzer, field_analyzers)
+            let field_analyzers = field_analyzers
+                .read()
+                .map(|map| map.clone())
+                .unwrap_or_default();
+            build_fts_field_configs(&guard.schema, text_analyzer, &field_analyzers)
         });
-        *self.field_configs_cache.write() = Some(cfg.clone());
+        let mut cache = self.field_configs_cache.write();
+        if self.field_configs_gen.load(Ordering::Acquire) == generation {
+            *cache = Some(cfg.clone());
+        }
         cfg
     }
 
@@ -79038,3 +79063,64 @@ mod bool_flush_parity_tests;
 #[cfg(test)]
 #[path = "filter_should_fast_path_tests.rs"]
 mod filter_should_fast_path_tests;
+
+#[cfg(test)]
+mod field_configs_mapping_race_3308_tests {
+    use super::*;
+
+    /// Review finding on #3316: `SyncFlushCoord::field_configs` took the
+    /// per-field analyzer map snapshot from its caller BEFORE waiting on
+    /// `schema.read()`. A flush that started while `PUT _mapping` held the
+    /// schema write lock therefore paired the NEW schema (with the new
+    /// field) with the OLD map, built the field with the index default
+    /// analyzer, and cached that until the next mapping change. The map
+    /// must be read under the same schema lock the mapping update holds.
+    #[test]
+    fn flush_configs_built_during_mapping_update_see_the_new_field_analyzer() {
+        let rt = tokio::runtime::Builder::new_multi_thread()
+            .worker_threads(1)
+            .enable_all()
+            .build()
+            .unwrap();
+        let coord = Arc::new(rt.block_on(async { SyncFlushCoord::new() }));
+        let schema = Arc::new(RwLock::new(ManagedSchema::dynamic()));
+        let field_analyzers = Arc::new(std::sync::RwLock::new(HashMap::<String, String>::new()));
+
+        // The mapping update takes the schema write lock first ...
+        let mut write = schema.blocking_write();
+        // ... and a flush starts building its field configs meanwhile.
+        let flusher = {
+            let (coord, schema, field_analyzers) = (
+                Arc::clone(&coord),
+                Arc::clone(&schema),
+                Arc::clone(&field_analyzers),
+            );
+            std::thread::spawn(move || coord.field_configs(&schema, "standard", &field_analyzers))
+        };
+        std::thread::sleep(std::time::Duration::from_millis(200));
+        // `add_fields`: new schema + its per-field decision, published
+        // together under the write lock, then the cache is invalidated.
+        let mut title = FieldConfig::new("title", FieldType::Text);
+        title.options.analyzer = Some("english".to_string());
+        write.add_field(title).unwrap();
+        field_analyzers
+            .write()
+            .unwrap()
+            .insert("title".to_string(), "english".to_string());
+        coord.invalidate_field_configs();
+        drop(write);
+
+        let built = flusher.join().unwrap();
+        assert_eq!(
+            built.get("title").map(|c| c.analyzer.as_str()),
+            Some("english"),
+            "a flush racing the mapping update must not write the new field with the default"
+        );
+        let cached = coord.field_configs(&schema, "standard", &field_analyzers);
+        assert_eq!(
+            cached.get("title").map(|c| c.analyzer.as_str()),
+            Some("english"),
+            "the cached configs must carry the new field's analyzer"
+        );
+    }
+}
