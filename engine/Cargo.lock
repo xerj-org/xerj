@@ -7509,10 +7509,12 @@ dependencies = [
  "pdf_oxide",
  "quick-xml 0.41.0",
  "rayon",
+ "rcgen",
  "regex",
  "reqwest",
  "ring",
  "rusqlite",
+ "rustls",
  "serde",
  "serde_json",
  "serde_yaml",
@@ -7522,6 +7524,7 @@ dependencies = [
  "tar",
  "tempfile",
  "tokio",
+ "tokio-rustls",
  "toml",
  "tree-sitter",
  "tree-sitter-bash",
@@ -7915,6 +7918,7 @@ dependencies = [
  "tempfile",
  "tracing",
  "webpki-roots 1.0.10",
+ "xerj-common",
 ]
 
 [[package]]
