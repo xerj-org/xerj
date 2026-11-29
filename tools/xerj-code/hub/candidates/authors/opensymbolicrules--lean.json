@@ -2,8 +2,8 @@
  "corpus": "opensymbolicrules--lean",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Lean queries this for how OpenSymbolicRules/Lean implements it: OpenSymbolicRules/Lean (Lean) (selected work: OSR, scripts, OSRTest)",
+ "shelf": "WRITE",
+ "domain": "an agent working on Lean queries this for how OpenSymbolicRules/Lean implements it: Symbolic rewriting rules authored in Lean 4 (selected work: OSR, scripts, OSRTest)",
  "repos": [
   {
    "repo": "Lean",

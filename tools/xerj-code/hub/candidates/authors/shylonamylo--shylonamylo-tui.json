@@ -1,9 +1,9 @@
 {
- "corpus": "shylonamylo--tui-test-1",
+ "corpus": "shylonamylo--shylonamylo-tui",
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on C# queries this for how Shylonamylo/TUI_test_1 implements it: TUI \u0434\u043b\u044f C# (selected work: TUI_test_1, TUI_Lib)",
+ "domain": "an agent working on C# queries this for how Shylonamylo/Shylonamylo.TUI implements it: TUI \u0434\u043b\u044f C# (selected work: TUI_test_1, TUI_Lib)",
  "repos": [
   {
    "repo": "TUI_test_1",
