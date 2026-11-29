@@ -4562,6 +4562,29 @@ impl Engine {
             .collect()
     }
 
+    /// Whether this node has the store `name` open and can serve it now.
+    ///
+    /// Cluster-internal: the shard-copy probe behind `/_cluster/health` asks
+    /// it for the user index of a primary and for `.xerj_replica_*` stores,
+    /// on behalf of the node, not of a caller, so no visibility guard
+    /// applies. A store that failed to open (in `failed_indices`), was never
+    /// created here, or sits behind a blocked boot is not served.
+    pub fn serves_store(&self, name: &str) -> bool {
+        self.cluster_state_boot.is_writable() && self.indices.contains_key(name)
+    }
+
+    /// Test hook: put `name` into the state a failed open on restart leaves
+    /// it in (unregistered, recorded in `failed_indices`), without touching
+    /// disk or proposing anything. Lets an in-process ring test a member
+    /// that answers shard calls but no longer holds a copy.
+    #[cfg(any(test, feature = "store-test-hook"))]
+    pub fn fail_store_for_test(&self, name: &str, reason: &str) {
+        if let Some((_, idx)) = self.indices.remove(name) {
+            idx.abort_background_tasks();
+        }
+        self.record_failed_index(name, reason.to_string());
+    }
+
     /// Cheap O(1) sync check whether an open index with `name` exists and is
     /// visible to the current request (issue #79), avoiding `list_indices()`
     /// or full-map enumeration on single-index operations (#1226).

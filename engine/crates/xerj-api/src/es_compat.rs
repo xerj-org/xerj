@@ -401,10 +401,16 @@ async fn cluster_health_eval(
     // the one condition this endpoint used to ignore entirely, so an operator
     // watching the ES-compatible surface never saw the failure that
     // `/v1/health` was already reporting (issue #206).
+    //
+    // In cluster mode a `.xerj_replica_*` store that failed to open is a
+    // missing replica of its user index, not a primary of its own: the
+    // shard-aware accounting below already counts it unassigned (the probe
+    // does not report it open), which makes the index yellow, not red.
     let selected_failed: Vec<xerj_engine::engine::FailedIndex> = state
         .engine
         .list_failed_indices()
         .into_iter()
+        .filter(|f| liveness.is_none() || !crate::cluster_health::is_replica_store(&f.name))
         .filter(|f| match &index_filter {
             None => true,
             Some(sel) => sel

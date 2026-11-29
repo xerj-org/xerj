@@ -1147,8 +1147,16 @@ pub async fn cluster_health(State(state): State<AppState>) -> impl IntoResponse 
                 statuses.push(ph.status());
             }
         }
-        let engine_status = h.status.to_string();
-        statuses.push(match engine_status.as_str() {
+        // The engine is red when any store failed to open. A failed
+        // `.xerj_replica_*` store is a missing replica of its user index,
+        // already counted unassigned above, so on its own it is yellow.
+        let only_replica_stores_failed = state
+            .engine
+            .failed_indices
+            .iter()
+            .all(|f| crate::cluster_health::is_replica_store(f.key()));
+        statuses.push(match h.status.as_str() {
+            "red" if only_replica_stores_failed => "yellow",
             "red" => "red",
             "yellow" => "yellow",
             _ => "green",

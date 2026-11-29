@@ -453,3 +453,94 @@ async fn a_stopped_replica_is_yellow_and_a_stopped_primary_is_red() {
         let _ = member.shutdown.send(true);
     }
 }
+
+/// A member that answers shard calls but does not hold a copy (its store
+/// failed to open on restart, or it has not applied the create) is not an
+/// active copy. Before, any answer to the probe counted: a ring whose
+/// primary store had failed to open on its node reported green on every
+/// other member while each write to that shard failed, and a replica store
+/// that failed to open made its own node report a red, unassigned primary.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_reachable_member_without_the_copy_is_not_active() {
+    let members = ring().await;
+    let leader = wait_leader(&members).await;
+    members[leader]
+        .handle
+        .propose(create_with_replicas(
+            "orders",
+            &[(0, "n1", &["n2", "n3"]), (1, "n2", &["n1", "n3"])],
+        ))
+        .await
+        .expect("create");
+    wait_planned(&members, "orders").await;
+    let (_, body) = get(&members[0].app, "/_cluster/health").await;
+    assert_eq!(body["status"], "green", "{body}");
+
+    // ── n3's replica store of shard 0 fails to open; n3 still answers.
+    let replica0 = xerj_cluster::replica_index_name("orders", 0).expect("name");
+    members[2]
+        .engine
+        .fail_store_for_test(&replica0, "simulated open failure");
+    for member in &members {
+        let (status, body) = get(&member.app, "/_cluster/health/orders?level=shards").await;
+        let me = member.handle.node_id();
+        assert_eq!(status, StatusCode::OK, "{me}: {body}");
+        assert_eq!(body["status"], "yellow", "{me}: {body}");
+        assert_eq!(
+            u(&body, "number_of_nodes"),
+            3,
+            "{me}: n3 is reachable: {body}"
+        );
+        assert_eq!(u(&body, "active_primary_shards"), 2, "{me}: {body}");
+        assert_eq!(u(&body, "active_shards"), 5, "{me}: {body}");
+        assert_eq!(u(&body, "unassigned_shards"), 1, "{me}: {body}");
+        assert_eq!(u(&body, "unassigned_primary_shards"), 0, "{me}: {body}");
+        let shards = &body["indices"]["orders"]["shards"];
+        assert_eq!(shards["0"]["status"], "yellow", "{me}: {body}");
+        assert_eq!(shards["1"]["status"], "green", "{me}: {body}");
+    }
+    // Unfiltered, the failed `.xerj_replica_*` store on n3 is a missing
+    // replica of `orders`, not a red primary of its own.
+    let (_, body) = get(&members[2].app, "/_cluster/health").await;
+    assert_eq!(body["status"], "yellow", "n3 unfiltered: {body}");
+    assert_eq!(
+        u(&body, "unassigned_primary_shards"),
+        0,
+        "n3 unfiltered: {body}"
+    );
+    assert_eq!(u(&body, "unassigned_shards"), 1, "n3 unfiltered: {body}");
+    let (_, native) = get(&members[2].native, "/v1/cluster/health").await;
+    let data = native.get("data").unwrap_or(&native);
+    assert_eq!(data["status"], "yellow", "native on n3: {native}");
+
+    // ── n2's primary store (shard 1) fails to open; n2 still answers.
+    members[1]
+        .engine
+        .fail_store_for_test("orders", "simulated open failure");
+    for observer in [&members[0], &members[2]] {
+        let me = observer.handle.node_id();
+        let (status, body) = get(&observer.app, "/_cluster/health/orders?level=shards").await;
+        assert_eq!(status, StatusCode::OK, "{me}: {body}");
+        assert_eq!(body["status"], "red", "{me}: {body}");
+        assert_eq!(u(&body, "number_of_nodes"), 3, "{me}: {body}");
+        assert_eq!(u(&body, "active_primary_shards"), 1, "{me}: {body}");
+        assert_eq!(u(&body, "unassigned_primary_shards"), 1, "{me}: {body}");
+        let shards = &body["indices"]["orders"]["shards"];
+        assert_eq!(shards["1"]["primary_active"], false, "{me}: {body}");
+        assert_eq!(shards["1"]["status"], "red", "{me}: {body}");
+        assert!(body.get("xerj_unreachable_nodes").is_none(), "{me}: {body}");
+
+        let (_, native) = get(&observer.native, "/v1/cluster/health").await;
+        let data = native.get("data").unwrap_or(&native);
+        assert_eq!(data["status"], "red", "native on {me}: {native}");
+        assert_eq!(
+            u(data, "unassigned_primary_shards"),
+            1,
+            "native on {me}: {native}"
+        );
+    }
+
+    for member in &members {
+        let _ = member.shutdown.send(true);
+    }
+}
