@@ -8,15 +8,15 @@
   {
    "repo": "Garrison",
    "url": "https://github.com/jchristn/Garrison",
-   "sha": "34922afe032ee19fdfa2141799cc10f7047b362a",
-   "licence": "MIT (LICENSE file at pin 34922afe032e, GitHub licence API 2026-11-29)",
+   "sha": "0a9d34c549f9ea066d875bfb61784fbbe131c0ca",
+   "licence": "MIT (LICENSE file at pin 0a9d34c549f9, GitHub licence API 2026-11-29)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T22:23Z",
     "consent_receipt": "50eb587e7579",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:23Z (receipt 50eb587e7579); pinned to the default-branch head. LICENSE file at pin 34922afe032e detected as MIT by the GitHub licence API on 2026-11-29; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:23Z (receipt 50eb587e7579); pinned to the default-branch head. LICENSE file at pin 0a9d34c549f9 detected as MIT by the GitHub licence API on 2026-11-29; used under that licence with attribution."
    }
   }
  ]

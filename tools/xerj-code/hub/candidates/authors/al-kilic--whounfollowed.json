@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on client-side, follower-tracker, gdpr queries this for how al-kilic/WhoUnfollowed implements it: Privacy-first Instagram follower analysis. Upload your own data export, see who doesn't follow back. No password, no server (selected work: apps/web)",
+ "domain": "an agent working on client-side, follower-tracker, gdpr queries this for how al-kilic/WhoUnfollowed implements it: Privacy-first follower analysis for Instagram, Threads and TikTok. Upload your own data export, see who doesn't follow back. No password, no (selected work: apps/web)",
  "repos": [
   {
    "repo": "WhoUnfollowed",
