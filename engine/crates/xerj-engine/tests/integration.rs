@@ -7064,6 +7064,114 @@ async fn per_field_absent_keeps_index_default() {
     );
 }
 
+/// Review finding on #3316: `multi_match` and field-less `query_string` over
+/// fields with DIFFERENT effective analyzers (`title` english, `body`
+/// standard) declined the segment projection, and the stored-doc scan they
+/// fell back to split non-phrase queries on non-alphanumerics with no
+/// analyzer. `runs` therefore hit "running dogs" in the memtable (which
+/// stems per field) and missed it after `_flush`, and whatever the scan did
+/// find was scored by summed field boosts instead of BM25. Each listed
+/// field must use its own analyzer's tokens on both sides of the flush, and
+/// the flushed score must be the postings (BM25) score.
+#[tokio::test]
+async fn per_field_mixed_analyzers_multi_match_and_query_string_survive_flush() {
+    let dir = TempDir::new().unwrap();
+    let engine = make_engine(&dir);
+    let mut schema = per_field_analyzer_schema("title", "english");
+    schema
+        .add_field(FieldConfig::new("body", FieldType::Text))
+        .unwrap();
+    engine
+        .create_index_with_settings("pf_mixed", schema, Value::Null)
+        .unwrap();
+    let idx = engine.get_index("pf_mixed").unwrap();
+    idx.index_document(
+        Some("1".into()),
+        json!({ "title": "running dogs", "body": "a quiet afternoon" }),
+    )
+    .await
+    .unwrap();
+
+    let queries: Vec<(&str, Value)> = vec![
+        (
+            "best_fields",
+            json!({"multi_match": {"query": "runs", "fields": ["title", "body"]}}),
+        ),
+        (
+            "most_fields",
+            json!({"multi_match": {"query": "runs", "fields": ["title", "body"], "type": "most_fields"}}),
+        ),
+        (
+            "cross_fields",
+            json!({"multi_match": {"query": "runs", "fields": ["title", "body"], "type": "cross_fields"}}),
+        ),
+        (
+            "best_fields and",
+            json!({"multi_match": {"query": "runs dog", "fields": ["title", "body"], "operator": "and"}}),
+        ),
+        (
+            "phrase",
+            json!({"multi_match": {"query": "runs dog", "fields": ["title", "body"], "type": "phrase"}}),
+        ),
+        (
+            "cross_fields and",
+            json!({"multi_match": {"query": "runs dog", "fields": ["title", "body"], "type": "cross_fields", "operator": "and"}}),
+        ),
+        ("query_string", json!({"query_string": {"query": "runs"}})),
+    ];
+    // Every failure is collected so one run shows the whole picture.
+    let mut failures: Vec<String> = Vec::new();
+    for (label, q) in &queries {
+        let res = idx.search(&make_search(q.clone())).await.unwrap();
+        if res.total.value != 1 {
+            failures.push(format!("{label}: memtable hits {}", res.total.value));
+        }
+    }
+    idx.flush().await.unwrap();
+    let title_score = idx
+        .search(&make_search(json!({"match": {"title": "runs"}})))
+        .await
+        .unwrap()
+        .hits[0]
+        .score;
+    for (label, q) in &queries {
+        let res = idx.search(&make_search(q.clone())).await.unwrap();
+        if res.total.value != 1 {
+            failures.push(format!("{label}: flushed hits {}", res.total.value));
+            continue;
+        }
+        // The flushed score is the postings (BM25) score of the one
+        // matching field, not the stored scan's summed field boosts.
+        if matches!(*label, "best_fields" | "most_fields" | "query_string")
+            && (res.hits[0].score - title_score).abs() >= 1e-6
+        {
+            failures.push(format!(
+                "{label}: flushed score {} != BM25 score of `title` {title_score}",
+                res.hits[0].score
+            ));
+        }
+    }
+    assert!(failures.is_empty(), "{failures:#?}");
+    // The sibling field keeps standard analysis: `runs` is not stemmed there.
+    idx.index_document(
+        Some("2".into()),
+        json!({ "title": "a quiet afternoon", "body": "running dogs" }),
+    )
+    .await
+    .unwrap();
+    idx.flush().await.unwrap();
+    let res = idx
+        .search(&make_search(
+            json!({"multi_match": {"query": "runs", "fields": ["title", "body"]}}),
+        ))
+        .await
+        .unwrap();
+    assert_eq!(
+        res.total.value, 1,
+        "body stays standard: `runs` misses `running`"
+    );
+}
+
 /// The #204-style on-disk compatibility arm: an index whose binding marker
 /// predates #937 (no `segment_analyzers` key), which declares a `default`
 /// and already holds documents, must NOT have its segments silently rebound

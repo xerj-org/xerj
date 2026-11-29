@@ -60014,6 +60014,91 @@ fn multi_match_phrase_hit(
     })
 }
 
+/// True when the scan walk carries a recorded per-field analyzer for any of
+/// the listed `multi_match` fields (#3308). Only then do the non-phrase
+/// arms switch from the historical alphanumeric split to per-field analyzer
+/// tokens, so indexes without per-field analyzers keep their exact answers.
+fn multi_match_scan_has_per_field(fields: &[String]) -> bool {
+    SCAN_ANALYZERS.with(|cell| {
+        cell.borrow().as_ref().is_some_and(|a| {
+            fields.iter().any(|spec| {
+                let (field, _) = parse_field_boost(spec);
+                a.per_field.contains_key(field)
+            })
+        })
+    })
+}
+
+/// Non-phrase `multi_match` hit on ONE field with that field's analyzer
+/// (#3308 review): the query and the values tokenize with the field's own
+/// pipeline, so `runs` meets the `run` an `english` field indexed. `is_and`
+/// requires every query token in this field (best_fields/most_fields AND),
+/// else any one. A query that analyses to nothing here is a non-match for
+/// this field.
+fn multi_match_field_token_hit(
+    field: &str,
+    field_values_lc: &[String],
+    query: &str,
+    is_and: bool,
+) -> bool {
+    let query_tokens = phrase_tokens_for(field, query);
+    if query_tokens.is_empty() {
+        return false;
+    }
+    let field_tokens: HashSet<String> = field_values_lc
+        .iter()
+        .flat_map(|value| phrase_tokens_for(field, value))
+        .collect();
+    if is_and {
+        query_tokens.iter().all(|t| field_tokens.contains(t))
+    } else {
+        query_tokens.iter().any(|t| field_tokens.contains(t))
+    }
+}
+
+/// `cross_fields` pooling with per-field analyzers (#3308 review): each
+/// query word counts once; it is considered when at least one listed field
+/// analyses it to something, and matched when some field holds all of the
+/// word's tokens under that field's analyzer. Returns `(matched,
+/// considered)`.
+fn multi_match_cross_word_hits(
+    field_value_lists: &[(String, Vec<String>)],
+    words: &[String],
+) -> (usize, usize) {
+    let field_tokens: Vec<(&str, HashSet<String>)> = field_value_lists
+        .iter()
+        .map(|(field, values)| {
+            (
+                field.as_str(),
+                values
+                    .iter()
+                    .flat_map(|value| phrase_tokens_for(field, value))
+                    .collect(),
+            )
+        })
+        .collect();
+    let mut matched = 0;
+    let mut considered = 0;
+    for word in words {
+        let mut word_considered = false;
+        let mut word_matched = false;
+        for (field, tokens) in &field_tokens {
+            let word_tokens = phrase_tokens_for(field, word);
+            if word_tokens.is_empty() {
+                continue;
+            }
+            word_considered = true;
+            if word_tokens.iter().all(|t| tokens.contains(t)) {
+                word_matched = true;
+                break;
+            }
+        }
+        considered += usize::from(word_considered);
+        matched += usize::from(word_matched);
+    }
+    (matched, considered)
+}
+
 /// Per-element lowercased values of `field` in one stored source document, as
 /// the `multi_match` arms need them.
 ///
@@ -61017,6 +61102,26 @@ pub(crate) fn doc_matches_query_typed(q: &QueryNode, source: &Value, schema: &Sc
                 field_value_lists.iter().any(|(field, values)| {
                     multi_match_phrase_hit(field, values, query, is_phrase_prefix, *slop)
                 })
+            } else if !tokens.is_empty() && multi_match_scan_has_per_field(fields) {
+                // #3308 review: a listed field carries its own analyzer, so
+                // the shared alphanumeric split below cannot serve it (it
+                // compared the unstemmed `runs` with an `english` field's
+                // `running`, and the hit set changed at `_flush`). Each
+                // field tokenizes the query and its values with its own
+                // analyzer, the term space its segments hold.
+                if is_cross {
+                    let (matched, considered) =
+                        multi_match_cross_word_hits(&field_value_lists, &tokens);
+                    if is_and {
+                        considered > 0 && matched == considered
+                    } else {
+                        matched > 0
+                    }
+                } else {
+                    field_value_lists.iter().any(|(field, values)| {
+                        multi_match_field_token_hit(field, values, query, is_and)
+                    })
+                }
             } else if is_cross && is_and && !tokens.is_empty() {
                 // cross_fields + operator AND: every token must appear in
                 // at least one listed field (combined perspective).
@@ -63103,6 +63208,9 @@ fn score_query_against_doc(q: &QueryNode, source: &Value, schema: &Schema) -> f3
                     let (field, _) = parse_field_boost(field_spec);
                     !phrase_tokens_for(field, query).is_empty()
                 });
+            // #3308 review: per-field analyzer tokens, as in
+            // `doc_matches_query`, when a listed field carries its own.
+            let per_field_tokens = !q_tokens.is_empty() && multi_match_scan_has_per_field(fields);
             let field_hit = |field: &str, values_lc: &[String]| -> bool {
                 if phrase_q_nonempty {
                     return multi_match_phrase_hit(
@@ -63112,6 +63220,9 @@ fn score_query_against_doc(q: &QueryNode, source: &Value, schema: &Schema) -> f3
                         is_phrase_prefix,
                         *slop,
                     );
+                }
+                if per_field_tokens {
+                    return multi_match_field_token_hit(field, values_lc, query, is_and);
                 }
                 let text_lc = &values_lc.join(" ");
                 if q_tokens.is_empty() {
@@ -63158,7 +63269,24 @@ fn score_query_against_doc(q: &QueryNode, source: &Value, schema: &Schema) -> f3
                 // hits score non-zero (was returning 0.0 → dropped by scored
                 // paths / rescore). Score is the fraction of query tokens
                 // present in the pooled text, times the outer boost.
-                if is_cross {
+                if is_cross && per_field_tokens {
+                    let field_value_lists: Vec<(String, Vec<String>)> = fields
+                        .iter()
+                        .filter_map(|fs| {
+                            let (f, _) = parse_field_boost(fs);
+                            if is_unmapped_leaf_subfield(schema, f) {
+                                return None;
+                            }
+                            multi_match_field_values_lc(source, f)
+                                .map(|values| (f.to_string(), values))
+                        })
+                        .collect();
+                    let (matched, considered) =
+                        multi_match_cross_word_hits(&field_value_lists, &q_tokens);
+                    if matched > 0 && considered > 0 {
+                        return (matched as f32 / considered as f32) * outer_boost;
+                    }
+                } else if is_cross {
                     let tokens: Vec<&str> = q_lower
                         .split(|c: char| !c.is_alphanumeric())
                         .filter(|t| !t.is_empty())
@@ -66790,24 +66918,23 @@ fn query_node_to_fts_projected(
             if field_specs.is_empty() {
                 return None;
             }
-            // #3308: one token list is shared by every field below, so it
-            // is only valid when every listed field was indexed with the
-            // SAME analyzer. Mixed-analyzer fields decline to the stored-doc
-            // scan, which analyses per field; keyword (exact) fields do not
-            // take part in the token comparison (they match whole-value).
+            // #3308: one token list serves every field below only when
+            // every listed text field was indexed with the SAME analyzer;
+            // keyword (exact) fields do not take part in the token
+            // comparison (they match whole-value). Mixed-analyzer fields
+            // tokenize the query PER FIELD instead (#3308 review: declining
+            // to the stored scan lost hits after `_flush`, scored by field
+            // boosts instead of BM25, and cost an O(N) scan per query).
             let text_field_specs: Vec<&(String, f32)> = field_specs
                 .iter()
                 .filter(|(f, _)| !exact_fields.contains(f.as_str()))
                 .collect();
-            if let Some(first) = text_field_specs.first() {
+            let mixed_analyzers = text_field_specs.first().is_some_and(|first| {
                 let shared = binding.effective_name(&first.0);
-                if text_field_specs
+                text_field_specs
                     .iter()
                     .any(|(f, _)| binding.effective_name(f) != shared)
-                {
-                    return None;
-                }
-            }
+            });
             // #937: the field's indexing analyzer (declared `default` else
             // `standard`) for unnamed clauses / an explicit `standard`; a
             // named non-standard analyzer still tokenises with the resolved
@@ -66815,14 +66942,38 @@ fn query_node_to_fts_projected(
             // #3308: resolved against the first listed text field, so a
             // shared per-field analyzer is the one tokenised with.
             let first_text_field = text_field_specs.first().map(|(f, _)| f.as_str());
-            let analyzer = binding.resolve(
-                first_text_field,
-                match query_analyzer_name {
-                    Some("standard") => Some("standard"),
-                    _ => None,
-                },
-            )?;
+            let requested_analyzer = match query_analyzer_name {
+                Some("standard") => Some("standard"),
+                _ => None,
+            };
+            let analyzer = binding.resolve(first_text_field, requested_analyzer)?;
             let tokens = analyzer.analyze(query);
+            // Mixed analyzers: each text field's own tokens. Uniform: the
+            // shared list above, so those plans are unchanged.
+            let mut mixed_tokens: HashMap<&str, Vec<xerj_fts::analyzer::Token>> = HashMap::new();
+            if mixed_analyzers {
+                for (field, _) in &text_field_specs {
+                    let pipeline = binding.resolve(Some(field.as_str()), requested_analyzer)?;
+                    mixed_tokens.insert(field.as_str(), pipeline.analyze(query));
+                }
+            }
+            let tokens_for = |field: &str| -> &[xerj_fts::analyzer::Token] {
+                if mixed_analyzers {
+                    mixed_tokens.get(field).map(Vec::as_slice).unwrap_or(&[])
+                } else {
+                    &tokens
+                }
+            };
+            let any_text_tokens = if mixed_analyzers {
+                mixed_tokens.values().any(|t| !t.is_empty())
+            } else {
+                !tokens.is_empty()
+            };
+            let max_text_tokens = if mixed_analyzers {
+                mixed_tokens.values().map(Vec::len).max().unwrap_or(0)
+            } else {
+                tokens.len()
+            };
             // ── phrase: one positional clause per field ──
             if is_phrase_type {
                 // `phrase_prefix` deliberately keeps the DECLINED /
@@ -66845,7 +66996,6 @@ fn query_node_to_fts_projected(
                 if is_phrase_prefix {
                     return None;
                 }
-                let terms: Vec<String> = tokens.iter().map(|t| t.text.clone()).collect();
                 // Every listed field must be an ANALYZED TEXT field with a
                 // positions side-car, and the query must analyze to at least
                 // one term, or the projection is declined WHOLE and the
@@ -66863,7 +67013,7 @@ fn query_node_to_fts_projected(
                 //     declines on the same condition).
                 // Dropping just the offending field instead would shrink the
                 // disjunction and under-match.
-                if terms.is_empty()
+                if !any_text_tokens
                     || !matches!(query_analyzer_name, None | Some("standard"))
                     || field_specs.iter().any(|(f, _)| {
                         exact_fields.contains(f.as_str()) || !text_fields.iter().any(|t| t == f)
@@ -66874,6 +67024,14 @@ fn query_node_to_fts_projected(
                 let outer = boost.unwrap_or(1.0);
                 let mut per_field: Vec<FtsQuery> = Vec::with_capacity(field_specs.len());
                 for (field, fb) in &field_specs {
+                    let terms: Vec<String> =
+                        tokens_for(field).iter().map(|t| t.text.clone()).collect();
+                    // Mixed analyzers only: a field whose analyzer drops the
+                    // whole query (stop words) cannot match the phrase; the
+                    // stored scan's `multi_match_phrase_hit` agrees.
+                    if terms.is_empty() {
+                        continue;
+                    }
                     per_field.push(if terms.len() == 1 {
                         // A one-term phrase is just a term query — and scores
                         // identically to `match_phrase` on that field.
@@ -66922,7 +67080,7 @@ fn query_node_to_fts_projected(
             // together already mean, so that shape keeps the postings path.
             let is_and = matches!(operator, Some(xerj_query::ast::BoolOperator::And));
             if is_and
-                && tokens.len() > 1
+                && max_text_tokens > 1
                 && matches!(match_type, xerj_query::ast::MultiMatchType::CrossFields)
             {
                 return None;
@@ -66931,7 +67089,7 @@ fn query_node_to_fts_projected(
             // case-preserved keyword-analyzer token per value), so an empty
             // standard-token set only kills the projection when no keyword
             // field could still match the raw query string.
-            if tokens.is_empty()
+            if !any_text_tokens
                 && !field_specs
                     .iter()
                     .any(|(f, _)| exact_fields.contains(f.as_str()))
@@ -66956,12 +67114,12 @@ fn query_node_to_fts_projected(
                         query.as_str(),
                         *fb,
                     )));
-                } else if tokens.is_empty() {
+                } else if tokens_for(field).is_empty() {
                     continue;
-                } else if tokens.len() == 1 {
+                } else if tokens_for(field).len() == 1 {
                     per_field.push(FtsQuery::Term(FtsTerm::boosted(
                         field.as_str(),
-                        &tokens[0].text,
+                        &tokens_for(field)[0].text,
                         *fb,
                     )));
                 } else {
@@ -66972,7 +67130,7 @@ fn query_node_to_fts_projected(
                     // tokens on segments while the memtable required every
                     // one — the hit set changed at _flush (issue #218).
                     let mut field_bool = FtsBool::new().boost(*fb);
-                    for token in &tokens {
+                    for token in tokens_for(field) {
                         let term = FtsQuery::Term(FtsTerm::new(field.as_str(), &token.text));
                         field_bool = if is_and {
                             field_bool.must(term)
@@ -67316,6 +67474,9 @@ fn query_node_to_fts_projected(
             // spanning indices with different schemas, undercounted matches
             // by two orders of magnitude (18 of ~14,074) because only one
             // unrelated field was ever checked.
+            // Clause cap for the field-less form; see the comment at its
+            // use below.
+            const MAX_QS_CROSS_PRODUCT: usize = 4_096;
             let fallback = ["_all".to_string()];
             let fields: &[String] = if text_fields.is_empty() {
                 &fallback
@@ -67323,14 +67484,34 @@ fn query_node_to_fts_projected(
                 text_fields
             };
             // #937: same resolution as the default_field arm above.
-            // #3308: one token list is shared by every field below, so
-            // mixed-analyzer fields decline to the stored-doc scan, which
-            // analyses per field.
+            // #3308: one token list serves every field below only when they
+            // share an analyzer. Mixed-analyzer fields get each field's own
+            // tokens (#3308 review: declining to the stored scan lost hits
+            // after `_flush`, scored without BM25, and cost an O(N) scan on
+            // every field-less `query_string` once any text field declared
+            // its own analyzer). The cross-product cap below bounds the
+            // total clause count the same way.
             if fields
                 .iter()
                 .any(|f| binding.effective_name(f) != binding.effective_name(&fields[0]))
             {
-                return None;
+                let mut per_field: Vec<(&str, Vec<xerj_fts::analyzer::Token>)> =
+                    Vec::with_capacity(fields.len());
+                for field in fields {
+                    let pipeline = binding.resolve(Some(field.as_str()), None)?;
+                    per_field.push((field.as_str(), pipeline.analyze(query)));
+                }
+                let clauses: usize = per_field.iter().map(|(_, t)| t.len()).sum();
+                if clauses == 0 || clauses > MAX_QS_CROSS_PRODUCT {
+                    return None;
+                }
+                let mut bool_q = FtsBool::new().boost(b);
+                for (field, tokens) in &per_field {
+                    for token in tokens {
+                        bool_q = bool_q.should(FtsQuery::Term(FtsTerm::new(*field, &token.text)));
+                    }
+                }
+                return Some(FtsQuery::Bool(Box::new(bool_q)));
             }
             let analyzer = binding.resolve(Some(fields[0].as_str()), None)?;
             let tokens = analyzer.analyze(query);
@@ -67364,7 +67545,6 @@ fn query_node_to_fts_projected(
             // a lot of text fields. 4 096 is the MLT cross-product cap and
             // also ES's default `indices.query.bool.max_clause_count` —
             // where ES rejects the query outright, we degrade to the scan.
-            const MAX_QS_CROSS_PRODUCT: usize = 4_096;
             if tokens.len().saturating_mul(fields.len()) > MAX_QS_CROSS_PRODUCT {
                 return None;
             }
