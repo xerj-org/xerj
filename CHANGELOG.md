@@ -20,7 +20,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add `xerj init --skills`. With `--remove` it rolls back what `xerj init`
   wrote: the `xerj` entry init added to `.mcp.json`, `.cursor/mcp.json` and
   `.codex/config.toml`, the teaching files nobody edited, and the AGENTS.md
-  block between the `xerj-init-managed` markers. `--remove` still needs an
+  block between the `xerj-init-managed` markers. An MCP entry or Codex block
+  the user edited is kept, and so are MCP entries and AGENTS.md sections an
+  init from before these markers wrote: on such an install the rollback is
+  partial and removes only the teaching files nobody edited. Each file is
+  copied to `<file>.remove.bak` before it changes, so `<file>.bak` keeps the
+  copy from before init. `--remove` still needs an
   explicit target (`--skills`, `--memory` or `--hooks`): a bare
   `xerj init --remove` is refused with a usage error, as before, so existing
   `--memory --remove` and `--hooks --remove` behaviour is unchanged.

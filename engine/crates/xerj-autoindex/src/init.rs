@@ -79,9 +79,12 @@ OPTIONS:
     --hooks         opt in to advisory search hints (macOS/Linux)
     --host <HOST>   with --hooks: claude (default) or gemini
     --skills        the default wiring above, named explicitly; with --remove,
-                    roll back what init wrote: the MCP registration, the teaching
-                    files nobody edited, and the AGENTS.md block between its
-                    xerj-init-managed markers. Other servers and settings stay
+                    roll back what init wrote: the marked xerj MCP entries
+                    nobody edited, the teaching files nobody edited, and the
+                    AGENTS.md block between its xerj-init-managed markers.
+                    Other servers and settings stay, and so do MCP entries and
+                    AGENTS.md sections from an init older than these markers.
+                    Each file is copied to <file>.remove.bak before it changes
     --remove        needs --skills, --memory or --hooks; a bare `xerj init --remove`
                     is refused. With --memory or --hooks, remove only that
                     feature and keep its data
