@@ -1692,6 +1692,10 @@ async fn publish_in_sync(
 /// Drop every replica of `index` shard `shard` that is not in `keep` from
 /// the in-sync set. Used when the primary applied a write that some copies
 /// did not confirm. The caller holds `replica_sync_lock`.
+///
+/// Each such replica counts once in `xerj_replication_nacks_total` here,
+/// whether or not the shrink commits, so every path that drops copies
+/// (quorum-short, normal, and [`mark_shard_copies_stale`]) is counted.
 async fn mark_stale(
     state: &AppState,
     index: &str,
@@ -1703,6 +1707,7 @@ async fn mark_stale(
     if stale.is_empty() {
         return Ok(());
     }
+    count_nacks(state, stale.len());
     match publish_in_sync(state, index, shard, keep).await {
         Ok(()) => {
             tracing::warn!(
@@ -1741,6 +1746,13 @@ async fn mark_shard_copies_stale(state: &AppState, index: &str, id: &str) {
     let _sync = sync.lock().await;
     let targets = state.engine.replica_nodes(index, shard);
     let _ = mark_stale(state, index, shard, &targets, Vec::new()).await;
+}
+
+/// [`mark_shard_copies_stale`] for integration tests, which cannot make a
+/// primary's read-back fail on demand.
+#[doc(hidden)]
+pub async fn mark_shard_copies_stale_for_test(state: &AppState, index: &str, id: &str) {
+    mark_shard_copies_stale(state, index, id).await;
 }
 
 /// Copy `op` onto the in-sync replicas and wait for a quorum.
@@ -1870,6 +1882,14 @@ async fn copy_to_replicas(
         };
     }
     marked.map_err(|err| quorum_nack(index, needed, got, &err))
+}
+
+/// `xerj_replication_nacks_total`: in-sync replicas that did not confirm a
+/// write this primary applied. Called from [`mark_stale`] only.
+fn count_nacks(state: &AppState, nacks: usize) {
+    if nacks > 0 {
+        state.metrics.replication_nacks.inc_by(nacks as u64);
+    }
 }
 
 async fn confirm_replica(state: &AppState, replica: &str, op: &ShardOp) -> Result<(), String> {
@@ -2123,6 +2143,7 @@ async fn backfill_replica(
                     "the in-sync set committed without the replica that was filled",
                 );
             }
+            state.metrics.replica_backfill_docs.inc_by(copied as u64);
             tracing::info!(
                 index = %index,
                 shard,

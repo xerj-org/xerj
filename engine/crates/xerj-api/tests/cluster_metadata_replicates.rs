@@ -4002,3 +4002,210 @@ async fn a_replica_that_misses_a_refused_write_leaves_the_in_sync_set_and_is_bac
         let _ = member.shutdown.send(true);
     }
 }
+
+/// `/v1/metrics` text of one member, through the real handler.
+async fn scrape(member: &Member) -> String {
+    use axum::response::IntoResponse;
+    let response = xerj_api::native::metrics(axum::extract::State(member.state.clone()))
+        .await
+        .into_response();
+    assert_eq!(response.status(), StatusCode::OK);
+    let bytes = axum::body::to_bytes(response.into_body(), usize::MAX)
+        .await
+        .expect("metrics body");
+    String::from_utf8(bytes.to_vec()).expect("utf8 metrics")
+}
+
+/// Value of the sample whose name-and-labels part is exactly `series`.
+fn sample(text: &str, series: &str) -> Option<f64> {
+    text.lines()
+        .filter(|line| !line.starts_with('#'))
+        .find_map(|line| {
+            let (name, value) = line.rsplit_once(' ')?;
+            (name == series).then(|| value.parse().ok()).flatten()
+        })
+}
+
+/// The SLA series an operator alerts on follow the ring: one leader on one
+/// term, a replica that misses a write counted as a nack and shown as an
+/// under-replicated shard on every member, and the backfill that brings it
+/// back counted on the primary.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn sla_metrics_show_leadership_a_missed_copy_and_its_backfill() {
+    let members = ring(true).await;
+    let _leader = wait_leader(&members, &[false, false, false]).await;
+
+    let (status, body) = put_json(
+        &members[0].app,
+        "/orders",
+        json!({ "settings": { "index": { "number_of_replicas": 2 } } }),
+    )
+    .await;
+    assert!(status.is_success(), "create: {status} {body}");
+    for member in &members {
+        wait_status(&members, member, "/orders", StatusCode::OK).await;
+    }
+    wait_replica_stores(&members).await;
+
+    let mut placed = None;
+    for n in 0..64 {
+        let id = format!("m{n}");
+        let Some(primary) = members
+            .iter()
+            .position(|member| member.engine.owns_shard("orders", &id))
+        else {
+            continue;
+        };
+        let (shard, _) = members[primary]
+            .engine
+            .primary_of("orders", &id)
+            .ok()
+            .flatten()
+            .expect("placement");
+        let replicas = members[primary]
+            .engine
+            .placed_replica_nodes("orders", shard);
+        if replicas.len() != 2 {
+            continue;
+        }
+        let at = |node: &str| {
+            members
+                .iter()
+                .position(|member| member.handle.node_id() == node)
+                .expect("replica is a member")
+        };
+        placed = Some((id, primary, at(&replicas[0]), at(&replicas[1]), shard));
+        break;
+    }
+    let (id, primary, replica_a, replica_b, shard) = placed.expect("a shard with two replicas");
+    let in_sync_series =
+        format!("xerj_shard_in_sync_replicas{{index=\"orders\",shard=\"{shard}\"}}");
+    let placed_series = format!("xerj_shard_placed_replicas{{index=\"orders\",shard=\"{shard}\"}}");
+
+    // Leadership: exactly one member reports itself leader, all on a term
+    // past the first election, each with a committed log. The three scrapes
+    // are not one atomic read, and a loaded runner can start an election
+    // between them, so a snapshot that straddles a leader change is taken
+    // again (a hang guard counted in elections, as in `wait_leader`).
+    let mut attempts = 0u64;
+    loop {
+        wait_leader(&members, &[false, false, false]).await;
+        let mut leaders = 0;
+        let mut terms = Vec::new();
+        for member in &members {
+            let text = scrape(member).await;
+            leaders += sample(&text, "xerj_raft_is_leader").expect("is_leader") as u64;
+            let term = sample(&text, "xerj_raft_term").expect("term");
+            assert!(term >= 1.0, "{text}");
+            terms.push(term as u64);
+            assert!(
+                sample(&text, "xerj_raft_commit_index").expect("commit") >= 1.0,
+                "{text}"
+            );
+            assert!(sample(&text, "xerj_raft_apply_lag").is_some(), "{text}");
+            assert_eq!(sample(&text, "xerj_cluster_members"), Some(3.0), "{text}");
+            assert_eq!(sample(&text, &placed_series), Some(2.0), "{text}");
+            assert_eq!(sample(&text, &in_sync_series), Some(2.0), "{text}");
+        }
+        if leaders == 1 && terms.iter().all(|t| *t == terms[0]) {
+            break;
+        }
+        attempts += 1;
+        assert!(
+            attempts < ELECTION_GUARD,
+            "no scrape showed exactly one xerj_raft_is_leader on one term (last: {leaders} leaders, terms {terms:?})"
+        );
+    }
+    assert_eq!(
+        sample(
+            &scrape(&members[primary]).await,
+            "xerj_replication_nacks_total"
+        ),
+        Some(0.0)
+    );
+
+    let (status, body) = put_json(
+        &members[primary].app,
+        &format!("/orders/_doc/{id}"),
+        json!({ "title": "first" }),
+    )
+    .await;
+    assert!(status.is_success(), "first write: {status} {body}");
+
+    // One replica stops answering: the write still reaches a quorum, the
+    // missed copy is one nack on the primary, and the shard shows one of two
+    // placed replicas in sync on every member.
+    members[replica_a].handle.clear_shard_handler();
+    let (status, body) = put_json(
+        &members[primary].app,
+        &format!("/orders/_doc/{id}"),
+        json!({ "title": "second" }),
+    )
+    .await;
+    assert!(status.is_success(), "quorum write: {status} {body}");
+    assert_eq!(
+        sample(
+            &scrape(&members[primary]).await,
+            "xerj_replication_nacks_total"
+        ),
+        Some(1.0)
+    );
+    let live_id = members[replica_b].handle.node_id().to_string();
+    wait_in_sync(&members, shard, std::slice::from_ref(&live_id)).await;
+    for member in &members {
+        let text = scrape(member).await;
+        assert_eq!(sample(&text, &in_sync_series), Some(1.0), "{text}");
+        assert_eq!(sample(&text, &placed_series), Some(2.0), "{text}");
+    }
+
+    // The replica comes back: backfill copies the primary's documents and
+    // the primary counts them; the shard is fully in sync again.
+    members[replica_a]
+        .handle
+        .set_shard_handler(std::sync::Arc::new(ApiShardHandler::new(
+            members[replica_a].state.clone(),
+        )));
+    let want = vec![live_id, members[replica_a].handle.node_id().to_string()];
+    wait_in_sync(&members, shard, &want).await;
+    let deadline = Instant::now() + RAFT_HANG_GUARD;
+    loop {
+        let text = scrape(&members[primary]).await;
+        let copied = sample(&text, "xerj_replica_backfill_docs_total").expect("backfill");
+        if copied >= 1.0 {
+            assert_eq!(sample(&text, &in_sync_series), Some(2.0), "{text}");
+            assert_eq!(
+                sample(&text, "xerj_replication_nacks_total"),
+                Some(1.0),
+                "a backfill is not a nack: {text}"
+            );
+            break;
+        }
+        assert!(
+            Instant::now() < deadline,
+            "the primary never counted the backfilled documents:\n{text}"
+        );
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+
+    // Review of #3749, finding 3a: a write the primary applied but could
+    // not copy at all (its read-back failed) drops every in-sync replica.
+    // Each dropped replica is a nack, as on the normal path: 1 + 2.
+    xerj_api::cluster_shard::mark_shard_copies_stale_for_test(
+        &members[primary].state,
+        "orders",
+        &id,
+    )
+    .await;
+    assert_eq!(
+        sample(
+            &scrape(&members[primary]).await,
+            "xerj_replication_nacks_total"
+        ),
+        Some(3.0),
+        "both in-sync replicas dropped after an uncopyable write are nacks"
+    );
+
+    for member in &members {
+        let _ = member.shutdown.send(true);
+    }
+}

@@ -22,7 +22,7 @@
 
 use prometheus::{
     exponential_buckets, histogram_opts, Histogram, HistogramOpts, HistogramVec, IntCounter,
-    IntCounterVec, IntGauge, Opts, Registry,
+    IntCounterVec, IntGauge, IntGaugeVec, Opts, Registry,
 };
 
 use crate::error::XerjError;
@@ -134,6 +134,78 @@ pub struct Metrics {
     /// Tokens the provider reported, by `kind` (`input` / `output`). Zero when
     /// the provider omits usage — this is its meter reading, not an estimate.
     pub rerank_provider_tokens: IntCounterVec,
+
+    // ── Cluster (refreshed at scrape time) ────────────────────────────────────
+    // Read from the node's own Raft view and shard routing table by the
+    // `/v1/metrics` handler. A node with no cluster handle reports 0 for all
+    // of them and no `xerj_shard_*` series.
+    /// This node's current Raft term.
+    pub raft_term: IntGauge,
+    /// 1 when this node is the Raft leader, otherwise 0.
+    pub raft_is_leader: IntGauge,
+    /// Highest Raft log index this node knows is committed on a majority.
+    pub raft_commit_index: IntGauge,
+    /// Highest Raft log index this node has applied (engine applier included).
+    pub raft_applied_index: IntGauge,
+    /// `commit_index - applied_index`: committed entries not yet applied here.
+    pub raft_apply_lag: IntGauge,
+    /// Members of the configured ring, this node included. Configured, not
+    /// live: this gauge does not count which peers answer
+    /// (`/_cluster/health` probes them).
+    pub cluster_members: IntGauge,
+    /// Replicas of a shard currently in the in-sync set (primary excluded),
+    /// by `index` and `shard`.
+    pub shard_in_sync_replicas: IntGaugeVec,
+    /// Replicas placed for a shard at index create, less any replica later
+    /// promoted to primary (primary excluded), by `index` and `shard`. `placed - in_sync > 0` is an under-replicated
+    /// shard.
+    pub shard_placed_replicas: IntGaugeVec,
+    /// In-sync replicas dropped after a write the primary applied: one did
+    /// not acknowledge its copy, or the primary could not build the copy at
+    /// all. Counted per replica per write; the replica leaves the in-sync set
+    /// only when that shrink commits through Raft.
+    pub replication_nacks: IntCounter,
+    /// Documents a primary copied onto a lagging replica in backfill passes
+    /// that completed and re-published the replica as in sync.
+    pub replica_backfill_docs: IntCounter,
+
+    // ── Memory governor (refreshed at scrape time) ────────────────────────────
+    /// 1 while a parent breaker is engaged, by `breaker` (`memory`,
+    /// `memtable`). While engaged, writes are refused with HTTP 429.
+    pub breaker_engaged: IntGaugeVec,
+    /// Refusals the memory governor returned as a 429
+    /// `circuit_breaking_exception`, by `breaker`. One per refusing call, not
+    /// per HTTP request: a bulk that touches N indices while a latch is
+    /// engaged can add up to N, and one refused shared segment load adds 1
+    /// however many readers get its 429.
+    pub breaker_rejections: IntCounterVec,
+    /// Resolved process memory limit in bytes (the machine size when the
+    /// config sets no cap). 0 when no governor is installed.
+    pub memory_limit_bytes: IntGauge,
+    /// RSS watermark at which the memory breaker engages, in bytes. 0 when
+    /// the check is off or no governor is installed.
+    pub memory_watermark_bytes: IntGauge,
+}
+
+/// One scrape-time sample of this node's Raft view, for
+/// [`Metrics::set_cluster`]. Plain numbers so `xerj-common` does not depend
+/// on `xerj-cluster`.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct ClusterSample {
+    pub term: u64,
+    pub is_leader: bool,
+    pub commit_index: u64,
+    pub applied_index: u64,
+    pub members: usize,
+}
+
+/// One shard's replica counts, for [`Metrics::set_shard_replication`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ShardReplicationSample {
+    pub index: String,
+    pub shard: u32,
+    pub placed_replicas: usize,
+    pub in_sync_replicas: usize,
 }
 
 impl Metrics {
@@ -317,6 +389,83 @@ impl Metrics {
         )
         .map_err(|e| XerjError::internal(format!("metrics: {e}")))?;
 
+        // ── Cluster / governor (scrape-time) ──────────────────────────────────
+        let gauge = |name: &str, help: &str| {
+            IntGauge::with_opts(Opts::new(name, help))
+                .map_err(|e| XerjError::internal(format!("metrics: {e}")))
+        };
+        let raft_term = gauge("xerj_raft_term", "This node's current Raft term")?;
+        let raft_is_leader = gauge(
+            "xerj_raft_is_leader",
+            "1 when this node is the Raft leader, otherwise 0",
+        )?;
+        let raft_commit_index = gauge(
+            "xerj_raft_commit_index",
+            "Highest Raft log index this node knows is committed",
+        )?;
+        let raft_applied_index = gauge(
+            "xerj_raft_applied_index",
+            "Highest Raft log index this node has applied",
+        )?;
+        let raft_apply_lag = gauge(
+            "xerj_raft_apply_lag",
+            "Committed Raft entries this node has not applied yet (commit_index - applied_index)",
+        )?;
+        let cluster_members = gauge(
+            "xerj_cluster_members",
+            "Members of the configured cluster ring, this node included (configured, not live); 0 on a single node",
+        )?;
+        let shard_in_sync_replicas = IntGaugeVec::new(
+            Opts::new(
+                "xerj_shard_in_sync_replicas",
+                "Replicas of a shard in the in-sync set, primary excluded",
+            ),
+            &["index", "shard"],
+        )
+        .map_err(|e| XerjError::internal(format!("metrics: {e}")))?;
+        let shard_placed_replicas = IntGaugeVec::new(
+            Opts::new(
+                "xerj_shard_placed_replicas",
+                "Replicas placed for a shard at index create, less any promoted to primary; primary excluded",
+            ),
+            &["index", "shard"],
+        )
+        .map_err(|e| XerjError::internal(format!("metrics: {e}")))?;
+        let replication_nacks = IntCounter::with_opts(Opts::new(
+            "xerj_replication_nacks_total",
+            "In-sync replicas that did not receive and acknowledge a write the primary applied, per replica per write",
+        ))
+        .map_err(|e| XerjError::internal(format!("metrics: {e}")))?;
+        let replica_backfill_docs = IntCounter::with_opts(Opts::new(
+            "xerj_replica_backfill_docs_total",
+            "Documents copied from a primary onto a lagging replica by completed backfill passes",
+        ))
+        .map_err(|e| XerjError::internal(format!("metrics: {e}")))?;
+        let breaker_engaged = IntGaugeVec::new(
+            Opts::new(
+                "xerj_breaker_engaged",
+                "1 while a parent memory breaker is engaged and writes are refused with 429",
+            ),
+            &["breaker"],
+        )
+        .map_err(|e| XerjError::internal(format!("metrics: {e}")))?;
+        let breaker_rejections = IntCounterVec::new(
+            Opts::new(
+                "xerj_breaker_rejections_total",
+                "Memory-governor refusals returned as a 429 circuit_breaking_exception (one per refusing call, not per HTTP request)",
+            ),
+            &["breaker"],
+        )
+        .map_err(|e| XerjError::internal(format!("metrics: {e}")))?;
+        let memory_limit_bytes = gauge(
+            "xerj_memory_limit_bytes",
+            "Resolved process memory limit in bytes (machine size when uncapped)",
+        )?;
+        let memory_watermark_bytes = gauge(
+            "xerj_memory_watermark_bytes",
+            "RSS watermark at which the memory breaker engages, in bytes (0 = off)",
+        )?;
+
         // ── Register everything ───────────────────────────────────────────────
         macro_rules! reg {
             ($metric:expr) => {
@@ -348,6 +497,20 @@ impl Metrics {
         reg!(rerank_requests);
         reg!(rerank_documents_judged);
         reg!(rerank_provider_tokens);
+        reg!(raft_term);
+        reg!(raft_is_leader);
+        reg!(raft_commit_index);
+        reg!(raft_applied_index);
+        reg!(raft_apply_lag);
+        reg!(cluster_members);
+        reg!(shard_in_sync_replicas);
+        reg!(shard_placed_replicas);
+        reg!(replication_nacks);
+        reg!(replica_backfill_docs);
+        reg!(breaker_engaged);
+        reg!(breaker_rejections);
+        reg!(memory_limit_bytes);
+        reg!(memory_watermark_bytes);
 
         Ok(Self {
             registry,
@@ -373,7 +536,81 @@ impl Metrics {
             rerank_requests,
             rerank_documents_judged,
             rerank_provider_tokens,
+            raft_term,
+            raft_is_leader,
+            raft_commit_index,
+            raft_applied_index,
+            raft_apply_lag,
+            cluster_members,
+            shard_in_sync_replicas,
+            shard_placed_replicas,
+            replication_nacks,
+            replica_backfill_docs,
+            breaker_engaged,
+            breaker_rejections,
+            memory_limit_bytes,
+            memory_watermark_bytes,
         })
+    }
+
+    /// Set the Raft gauges from one sample of this node's view. `None` (no
+    /// cluster handle: a single node) zeroes them.
+    pub fn set_cluster(&self, sample: Option<ClusterSample>) {
+        let s = sample.unwrap_or_default();
+        self.raft_term.set(clamp_i64(s.term));
+        self.raft_is_leader.set(i64::from(s.is_leader));
+        self.raft_commit_index.set(clamp_i64(s.commit_index));
+        self.raft_applied_index.set(clamp_i64(s.applied_index));
+        self.raft_apply_lag
+            .set(clamp_i64(s.commit_index.saturating_sub(s.applied_index)));
+        self.cluster_members.set(clamp_i64(s.members as u64));
+    }
+
+    /// Replace every `xerj_shard_*` series with `rows`. Series of shards that
+    /// are no longer planned (a deleted index) disappear. The caller
+    /// serializes scrapes, so a concurrent scrape never sees the reset
+    /// half-way.
+    pub fn set_shard_replication(&self, rows: &[ShardReplicationSample]) {
+        self.shard_in_sync_replicas.reset();
+        self.shard_placed_replicas.reset();
+        for row in rows {
+            let shard = row.shard.to_string();
+            let labels = [row.index.as_str(), shard.as_str()];
+            self.shard_in_sync_replicas
+                .with_label_values(&labels)
+                .set(clamp_i64(row.in_sync_replicas as u64));
+            self.shard_placed_replicas
+                .with_label_values(&labels)
+                .set(clamp_i64(row.placed_replicas as u64));
+        }
+    }
+
+    /// Set the governor gauges. `engaged` is `(breaker, engaged)`.
+    pub fn set_memory_governor(
+        &self,
+        limit_bytes: u64,
+        watermark_bytes: u64,
+        engaged: &[(&str, bool)],
+    ) {
+        self.memory_limit_bytes.set(clamp_i64(limit_bytes));
+        self.memory_watermark_bytes.set(clamp_i64(watermark_bytes));
+        for (breaker, on) in engaged {
+            self.breaker_engaged
+                .with_label_values(&[breaker])
+                .set(i64::from(*on));
+        }
+    }
+
+    /// Raise `xerj_breaker_rejections_total{breaker}` to `total`, the
+    /// governor's own cumulative count. The counter never goes down: a
+    /// smaller `total` (a different governor in a test process) is ignored.
+    /// The caller serializes scrapes, so two scrapes never add the same delta.
+    pub fn sync_breaker_rejections(&self, breaker: &str, total: u64) {
+        let counter = self.breaker_rejections.with_label_values(&[breaker]);
+        let seen = counter.get();
+        if total > seen {
+            counter.inc_by(total - seen);
+        }
     }
 
     /// Reconcile the query-cache gauges from the engine's cumulative counters.
@@ -532,6 +769,10 @@ impl Metrics {
     }
 }
 
+fn clamp_i64(v: u64) -> i64 {
+    i64::try_from(v).unwrap_or(i64::MAX)
+}
+
 /// RAII guard for the `active_searches` gauge.
 pub struct ActiveSearchGuard {
     gauge: IntGauge,
@@ -638,6 +879,97 @@ mod tests {
             text.lines()
                 .any(|l| l == "xerj_docs_indexed_by_index_total{index=\"my-index\"} 2"),
             "missing/incorrect labelled sample line:\n{text}"
+        );
+    }
+
+    /// The SLA series an operator alerts on render under their documented
+    /// names once a scrape has set them.
+    #[test]
+    fn sla_series_render_under_their_names() {
+        let m = Metrics::new().unwrap();
+        m.set_cluster(Some(ClusterSample {
+            term: 7,
+            is_leader: true,
+            commit_index: 42,
+            applied_index: 40,
+            members: 3,
+        }));
+        m.set_shard_replication(&[ShardReplicationSample {
+            index: "orders".into(),
+            shard: 1,
+            placed_replicas: 2,
+            in_sync_replicas: 1,
+        }]);
+        m.replication_nacks.inc();
+        m.replica_backfill_docs.inc_by(5);
+        m.set_memory_governor(1 << 30, 900 << 20, &[("memory", true), ("memtable", false)]);
+        m.sync_breaker_rejections("memory", 3);
+        let text = m.gather_text().unwrap();
+        for line in [
+            "xerj_raft_term 7",
+            "xerj_raft_is_leader 1",
+            "xerj_raft_commit_index 42",
+            "xerj_raft_applied_index 40",
+            "xerj_raft_apply_lag 2",
+            "xerj_cluster_members 3",
+            "xerj_shard_in_sync_replicas{index=\"orders\",shard=\"1\"} 1",
+            "xerj_shard_placed_replicas{index=\"orders\",shard=\"1\"} 2",
+            "xerj_replication_nacks_total 1",
+            "xerj_replica_backfill_docs_total 5",
+            "xerj_breaker_engaged{breaker=\"memory\"} 1",
+            "xerj_breaker_engaged{breaker=\"memtable\"} 0",
+            "xerj_breaker_rejections_total{breaker=\"memory\"} 3",
+            "xerj_memory_limit_bytes 1073741824",
+            "xerj_memory_watermark_bytes 943718400",
+        ] {
+            assert!(text.lines().any(|l| l == line), "missing `{line}`:\n{text}");
+        }
+        assert!(text.contains("# TYPE xerj_replication_nacks_total counter"));
+        assert!(text.contains("# TYPE xerj_breaker_rejections_total counter"));
+    }
+
+    /// A single node (no cluster handle) reports zeros, and a deleted index's
+    /// shard series disappear on the next scrape instead of lingering.
+    #[test]
+    fn cluster_gauges_zero_without_a_handle_and_shard_series_are_replaced() {
+        let m = Metrics::new().unwrap();
+        m.set_cluster(Some(ClusterSample {
+            term: 2,
+            is_leader: true,
+            commit_index: 5,
+            applied_index: 5,
+            members: 3,
+        }));
+        m.set_cluster(None);
+        assert_eq!(m.raft_term.get(), 0);
+        assert_eq!(m.raft_is_leader.get(), 0);
+        assert_eq!(m.cluster_members.get(), 0);
+
+        let row = |index: &str| ShardReplicationSample {
+            index: index.into(),
+            shard: 0,
+            placed_replicas: 1,
+            in_sync_replicas: 1,
+        };
+        m.set_shard_replication(&[row("old"), row("kept")]);
+        m.set_shard_replication(&[row("kept")]);
+        let text = m.gather_text().unwrap();
+        assert!(!text.contains("index=\"old\""), "{text}");
+        assert!(text.contains("index=\"kept\""), "{text}");
+    }
+
+    /// The rejection counter follows the governor's cumulative count and
+    /// never goes backwards.
+    #[test]
+    fn breaker_rejections_catch_up_and_never_decrease() {
+        let m = Metrics::new().unwrap();
+        m.sync_breaker_rejections("memtable", 2);
+        m.sync_breaker_rejections("memtable", 2);
+        m.sync_breaker_rejections("memtable", 5);
+        m.sync_breaker_rejections("memtable", 1);
+        assert_eq!(
+            m.breaker_rejections.with_label_values(&["memtable"]).get(),
+            5
         );
     }
 

@@ -4516,6 +4516,13 @@ impl Engine {
         self.shard_router.read().placed_replicas(index, shard)
     }
 
+    /// `(index, shard, placed replicas, in-sync replicas)` for every shard
+    /// in this node's routing table, from the applied Raft state. Empty on a
+    /// single node. See [`xerj_cluster::router::ShardRouter::replication_counts`].
+    pub fn shard_replication_counts(&self) -> Vec<(String, u32, usize, usize)> {
+        self.shard_router.read().replication_counts()
+    }
+
     /// Record the replicas that may serve a later read of this shard.
     ///
     /// Ids outside the create-time list are ignored. A shard with no placed

@@ -650,7 +650,66 @@ pub struct ResourceGovernor {
     /// Resident bytes reserved with [`Self::reserve_resident`]: memory the
     /// node holds before any write (runtime, opened indices, a loaded model).
     resident_reserved_bytes: AtomicU64,
+    /// Refusals returned as a 429 `circuit_breaking_exception`, by kind.
+    /// One per refusing call, not per HTTP request: a bulk that touches N
+    /// indices while a latch is engaged can count up to N. Read by
+    /// `/v1/metrics` as `xerj_breaker_rejections_total`.
+    rejections: BreakerRejectionCounts,
 }
+
+/// What a governor refusal was for. The label of
+/// `xerj_breaker_rejections_total`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BreakerRejection {
+    /// A write refused while the summed-memtable budget breaker is engaged.
+    Memtable,
+    /// A write refused while the RSS (parent) memory breaker is engaged.
+    Memory,
+    /// A bulk or document batch whose analysis reservation does not fit
+    /// under the watermark.
+    Analyze,
+    /// A search-time transient (stored-values decode, vector column) that
+    /// would cross the process memory limit.
+    ReadTransient,
+    /// A search still over the memory limit after waiting for the drain.
+    Search,
+    /// A query whose estimated allocation (result-window hydration,
+    /// aggregation corpus materialisation) exceeds
+    /// `limits.max_query_memory_mb`.
+    Query,
+}
+
+impl BreakerRejection {
+    /// Every kind, in label order.
+    pub const ALL: [BreakerRejection; 6] = [
+        BreakerRejection::Memtable,
+        BreakerRejection::Memory,
+        BreakerRejection::Analyze,
+        BreakerRejection::ReadTransient,
+        BreakerRejection::Search,
+        BreakerRejection::Query,
+    ];
+
+    /// Metric label value.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            BreakerRejection::Memtable => "memtable",
+            BreakerRejection::Memory => "memory",
+            BreakerRejection::Analyze => "analyze",
+            BreakerRejection::ReadTransient => "read_transient",
+            BreakerRejection::Search => "search",
+            BreakerRejection::Query => "query",
+        }
+    }
+
+    fn slot(self) -> usize {
+        self as usize
+    }
+}
+
+/// Cumulative refusal counts, one relaxed atomic per [`BreakerRejection`].
+#[derive(Debug, Default)]
+struct BreakerRejectionCounts([AtomicU64; BreakerRejection::ALL.len()]);
 
 /// What [`ResourceGovernor::reserve_resident`] did, for the boot log.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -755,6 +814,7 @@ impl ResourceGovernor {
     /// the parent breaker that turns the OOM into a survivable 429.
     pub fn check_ingest_admission(&self) -> Result<(), XerjError> {
         if self.memtable_tripped.load(Ordering::Relaxed) {
+            self.note_rejection(BreakerRejection::Memtable);
             let used = self.memtable_used_bytes.load(Ordering::Relaxed);
             return Err(XerjError::circuit_breaking(format!(
                 "[parent] memtable byte budget exceeded: used={}MB, limit={}MB across all \
@@ -766,6 +826,7 @@ impl ResourceGovernor {
             )));
         }
         if self.memory_tripped.load(Ordering::Relaxed) {
+            self.note_rejection(BreakerRejection::Memory);
             let rss = self.rss_bytes.load(Ordering::Relaxed);
             let watermark = self.memory_watermark_bytes.load(Ordering::Relaxed);
             let starved = self.commit_starved.load(Ordering::Relaxed);
@@ -806,6 +867,16 @@ impl ResourceGovernor {
     /// add so two bulks cannot both pass the same snapshot. A watermark of
     /// `0`, or a zero request, reserves nothing. The guard releases on drop.
     pub(crate) fn reserve_analyze(&self, bytes: u64) -> Result<AnalyzeReservation, XerjError> {
+        let reserved = self.try_reserve_analyze(bytes);
+        if reserved.is_err() {
+            self.note_rejection(BreakerRejection::Analyze);
+        }
+        reserved
+    }
+
+    /// [`Self::reserve_analyze`] without counting a refusal: for a caller
+    /// that falls back or waits instead of returning the 429.
+    fn try_reserve_analyze(&self, bytes: u64) -> Result<AnalyzeReservation, XerjError> {
         if bytes == 0 || self.memory_watermark_bytes.load(Ordering::Relaxed) == 0 {
             return Ok(AnalyzeReservation::none());
         }
@@ -961,7 +1032,7 @@ impl ResourceGovernor {
             return Ok(Some(AnalyzeReservation::none()));
         }
         self.check_ingest_admission()?;
-        if let Ok(reservation) = self.reserve_analyze(bytes) {
+        if let Ok(reservation) = self.try_reserve_analyze(bytes) {
             return Ok(Some(reservation));
         }
         let observed = self.observed_process_memory();
@@ -1000,6 +1071,7 @@ impl ResourceGovernor {
                 return Ok(reservation);
             }
             if tokio::time::Instant::now() >= deadline {
+                self.note_rejection(BreakerRejection::Analyze);
                 return Err(self.analyze_reservation_refused(bytes));
             }
             tokio::time::sleep(SEMANTIC_EMBED_ADMISSION_POLL).await;
@@ -1065,6 +1137,17 @@ impl ResourceGovernor {
     /// platform cannot read process memory.
     pub fn observed_rss_bytes(&self) -> u64 {
         self.observed_process_memory()
+    }
+
+    /// Count one refusal of `kind`. Called only where the 429 is returned
+    /// to a caller, never on a speculative check that falls back.
+    fn note_rejection(&self, kind: BreakerRejection) {
+        self.rejections.0[kind.slot()].fetch_add(1, Ordering::Relaxed);
+    }
+
+    /// Cumulative refusals of `kind` since this governor was built.
+    pub fn breaker_rejections(&self, kind: BreakerRejection) -> u64 {
+        self.rejections.0[kind.slot()].load(Ordering::Relaxed)
     }
 
     /// Whether the parent RSS memory breaker is currently engaged (issue
@@ -1643,8 +1726,13 @@ impl ResourceGovernor {
     /// query whose *estimated* peak allocation (`bytes`) exceeds the budget,
     /// before the allocation is made, with a 429 `circuit_breaking_exception`.
     /// `label` names the allocation site (e.g. "hydrate", "terms-agg").
+    ///
+    /// Counted under [`BreakerRejection::Query`]: the caller returns this 429
+    /// to the client. A caller that only picks a cheaper path uses the
+    /// uncounted [`Self::query_alloc_fits`] instead.
     pub fn check_query_alloc(&self, bytes: u64, label: &str) -> Result<(), XerjError> {
-        if self.max_query_memory_bytes != 0 && bytes > self.max_query_memory_bytes {
+        if !self.query_alloc_fits(bytes) {
+            self.note_rejection(BreakerRejection::Query);
             return Err(XerjError::circuit_breaking(format!(
                 "[request] query allocation ({}) would exceed limits.max_query_memory_mb={}MB \
                  at [{label}]; reduce size/aggregation cardinality",
@@ -1653,6 +1741,13 @@ impl ResourceGovernor {
             )));
         }
         Ok(())
+    }
+
+    /// Whether `bytes` fits under `limits.max_query_memory_mb` (always true
+    /// when the budget is 0). Counts nothing: for a caller that falls back
+    /// to another path instead of refusing (the fast-aggs live view).
+    pub fn query_alloc_fits(&self, bytes: u64) -> bool {
+        self.max_query_memory_bytes == 0 || bytes <= self.max_query_memory_bytes
     }
 
     /// Whether the per-query memory guard is active (non-zero budget).
@@ -1719,7 +1814,10 @@ impl ResourceGovernor {
         loop {
             match self.check_search_hard_limit() {
                 Ok(()) => return Ok(()),
-                Err(e) if tokio::time::Instant::now() >= deadline => return Err(e),
+                Err(e) if tokio::time::Instant::now() >= deadline => {
+                    self.note_rejection(BreakerRejection::Search);
+                    return Err(e);
+                }
                 Err(_) => tokio::time::sleep(SEARCH_HEADROOM_POLL).await,
             }
         }
@@ -1756,6 +1854,7 @@ impl ResourceGovernor {
         let limit = self.search_hard_limit_bytes();
         let rss = self.search_admission_rss();
         if limit != 0 && rss.saturating_add(bytes) > limit {
+            self.note_rejection(BreakerRejection::ReadTransient);
             return Err(XerjError::circuit_breaking(format!(
                 "[parent] Data too large: data for [{label}] would be [{}/{}], which is larger than the memory limit of [{limit}/{}] (process memory [{rss}/{}], transient read [{bytes}/{}]); search rejected",
                 rss.saturating_add(bytes),
@@ -2737,6 +2836,7 @@ fn build(config: &Config) -> ResourceGovernor {
                 .unwrap_or(0),
         ),
         commit_starved: AtomicBool::new(startup_starved),
+        rejections: BreakerRejectionCounts::default(),
         commit_capped,
         auto_tier: resolved_process_cap.auto_tier,
         resident_reserved_bytes: AtomicU64::new(0),
@@ -4261,6 +4361,58 @@ mod tests {
         assert!(unlimited.check_read_transient(u64::MAX, "x").is_ok());
     }
 
+    /// `xerj_breaker_rejections_total` reads these counts: each 429 the
+    /// governor returns is counted once under its kind, an admitted request
+    /// counts nothing, and the engaged flag the gauge reads follows the
+    /// latch.
+    #[test]
+    fn each_refusal_is_counted_once_under_its_kind() {
+        const MIB: u64 = 1024 * 1024;
+        let mut cfg = Config::default();
+        cfg.limits.max_total_memtable_mb = 100;
+        cfg.limits.memory_watermark_percent = 0;
+        let g = build(&cfg);
+        assert!(g.check_ingest_admission().is_ok());
+        assert!(!g.memtable_breaker_engaged());
+        for kind in BreakerRejection::ALL {
+            assert_eq!(g.breaker_rejections(kind), 0, "{kind:?}");
+        }
+
+        g.refresh(200 * MIB, 0, 0);
+        assert!(g.memtable_breaker_engaged());
+        assert!(g.check_ingest_admission().is_err());
+        assert!(g.check_ingest_admission().is_err());
+        assert_eq!(g.breaker_rejections(BreakerRejection::Memtable), 2);
+        assert_eq!(g.breaker_rejections(BreakerRejection::Memory), 0);
+
+        g.refresh(10 * MIB, 0, 0);
+        assert!(!g.memtable_breaker_engaged());
+        assert!(g.check_ingest_admission().is_ok());
+        assert_eq!(g.breaker_rejections(BreakerRejection::Memtable), 2);
+
+        let t = ResourceGovernor::with_rss_and_limit_for_test(900 * MIB, 1000 * MIB);
+        assert!(t.check_read_transient(100 * MIB, "x").is_ok());
+        assert!(t.check_read_transient(100 * MIB + 1, "x").is_err());
+        assert_eq!(t.breaker_rejections(BreakerRejection::ReadTransient), 1);
+    }
+
+    /// An analysis reservation that does not fit is counted when it is
+    /// refused to the caller, and not when the semantic-embed path only
+    /// probes it and waits.
+    #[test]
+    fn analyze_refusal_counts_and_a_waiting_probe_does_not() {
+        let g = semantic_embed_governor(1024 * MB, 4096 * MB);
+        let held = g
+            .try_reserve_semantic_embed(600 * MB)
+            .unwrap()
+            .expect("fits under the watermark");
+        assert!(g.try_reserve_semantic_embed(600 * MB).unwrap().is_none());
+        assert_eq!(g.breaker_rejections(BreakerRejection::Analyze), 0);
+        assert!(g.reserve_analyze(600 * MB).is_err());
+        assert_eq!(g.breaker_rejections(BreakerRejection::Analyze), 1);
+        drop(held);
+    }
+
     #[test]
     fn memtable_budget_trips_on_refresh() {
         let mut cfg = Config::default();
@@ -4830,6 +4982,59 @@ mod tests {
             0,
             "a disabled watermark must not be armed by a runtime override"
         );
+    }
+
+    /// Review of #3749, finding 1: `check_query_alloc` is the 429 that
+    /// result-window hydration and aggregation corpus materialisation return
+    /// to the client, so each refusal counts under `query`. The fast-aggs
+    /// live-view probe falls back to the brute path instead of refusing, so
+    /// it goes through the uncounted `query_alloc_fits` and counts nothing.
+    #[test]
+    fn query_alloc_refusal_counts_and_the_fallback_probe_does_not() {
+        let mut cfg = Config::default();
+        cfg.limits.max_query_memory_mb = 1; // 1 MiB
+        let g = build(&cfg);
+        assert!(g.check_query_alloc(512 * 1024, "t").is_ok());
+        assert_eq!(g.breaker_rejections(BreakerRejection::Query), 0);
+
+        assert!(!g.query_alloc_fits(4 * 1024 * 1024));
+        assert!(g.query_alloc_fits(512 * 1024));
+        assert_eq!(
+            g.breaker_rejections(BreakerRejection::Query),
+            0,
+            "a probe that picks a fallback is not a refusal"
+        );
+
+        let err = g.check_query_alloc(4 * 1024 * 1024, "t").unwrap_err();
+        assert_eq!(err.http_status(), 429);
+        assert_eq!(g.breaker_rejections(BreakerRejection::Query), 1);
+        for kind in BreakerRejection::ALL {
+            if kind != BreakerRejection::Query {
+                assert_eq!(g.breaker_rejections(kind), 0, "{kind:?}");
+            }
+        }
+    }
+
+    /// Review of #3749, finding 4: a search still over the hard limit after
+    /// the drain wait counts once under `search`; one admitted after the
+    /// limit clears counts nothing more.
+    #[tokio::test(start_paused = true)]
+    async fn search_headroom_refusal_counts_once_under_search() {
+        let mut cfg = Config::default();
+        cfg.limits.max_total_memtable_mb = 0;
+        cfg.limits.memory_watermark_percent = 95;
+        let g = build(&cfg);
+        let limit = g.search_hard_limit_bytes();
+        assert!(limit > 0, "this test needs a live memory limit");
+
+        g.refresh(0, limit, 0);
+        assert!(g.acquire_search().await.is_err());
+        assert_eq!(g.breaker_rejections(BreakerRejection::Search), 1);
+        assert_eq!(g.breaker_rejections(BreakerRejection::ReadTransient), 0);
+
+        g.refresh(0, limit - 1, 0);
+        assert!(g.acquire_search().await.is_ok());
+        assert_eq!(g.breaker_rejections(BreakerRejection::Search), 1);
     }
 
     #[test]

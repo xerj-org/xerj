@@ -354,6 +354,26 @@ impl ShardRouter {
         )
     }
 
+    /// `(index, shard, placed replicas, in-sync replicas)` for every planned
+    /// shard, sorted by index then shard. Primaries are excluded from both
+    /// counts. Read by `/v1/metrics` for the `xerj_shard_*` gauges.
+    pub fn replication_counts(&self) -> Vec<(String, u32, usize, usize)> {
+        let mut rows: Vec<(String, u32, usize, usize)> = self
+            .routing_table
+            .keys()
+            .map(|(index, shard)| {
+                (
+                    index.clone(),
+                    *shard,
+                    self.placed_replicas(index, *shard).len(),
+                    self.get_replicas(index, *shard).len(),
+                )
+            })
+            .collect();
+        rows.sort();
+        rows
+    }
+
     /// Publish the replicas that confirmed the last acknowledged write.
     ///
     /// Ids that are not placed replicas of this shard are dropped. A shard
@@ -664,6 +684,55 @@ mod tests {
             assert!(node.is_some());
         }
         assert!(matches!(router.route("other", &id), Route::NoPlan { .. }));
+    }
+
+    #[test]
+    fn replication_counts_follow_placement_and_the_in_sync_set() {
+        let mut router = ShardRouter::new(1);
+        router.assign("orders", 1, "n1");
+        router.add_replica("orders", 1, "n2");
+        router.add_replica("orders", 1, "n3");
+        router.assign("orders", 0, "n2");
+        router.assign("logs", 0, "n3");
+        assert_eq!(
+            router.replication_counts(),
+            vec![
+                ("logs".to_string(), 0, 0, 0),
+                ("orders".to_string(), 0, 0, 0),
+                ("orders".to_string(), 1, 2, 2),
+            ]
+        );
+        router.set_in_sync("orders", 1, &["n3".into()]);
+        assert_eq!(
+            router.replication_counts()[2],
+            ("orders".to_string(), 1, 2, 1)
+        );
+        router.clear_index("orders");
+        assert_eq!(
+            router.replication_counts(),
+            vec![("logs".to_string(), 0, 0, 0)]
+        );
+    }
+
+    /// metrics.html says a promotion lowers the placed count with the
+    /// in-sync count, so `placed - in_sync` does not show the lost copy.
+    #[test]
+    fn promotion_lowers_placed_and_in_sync_together() {
+        let mut router = ShardRouter::new(1);
+        router.assign("orders", 0, "n1");
+        router.add_replica("orders", 0, "n2");
+        router.add_replica("orders", 0, "n3");
+        router.set_in_sync("orders", 0, &["n2".to_string(), "n3".to_string()]);
+        assert_eq!(
+            router.replication_counts(),
+            vec![("orders".to_string(), 0, 2, 2)]
+        );
+        router.promote("orders", 0, "n2");
+        assert_eq!(
+            router.replication_counts(),
+            vec![("orders".to_string(), 0, 1, 1)],
+            "placed - in_sync stays 0 after a promotion"
+        );
     }
 
     #[test]

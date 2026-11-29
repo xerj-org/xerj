@@ -1466,7 +1466,62 @@ pub async fn rbac_delete_role(
 // Handler: GET /v1/metrics
 // ─────────────────────────────────────────────────────────────────────────────
 
+/// Serializes `/v1/metrics` scrapes. The shard gauges are reset and rebuilt,
+/// and the breaker-rejection counters are raised by a delta, on every scrape;
+/// two overlapping scrapes would otherwise see a half-built series set or add
+/// the same delta twice.
+static SCRAPE_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
+/// Refresh the cluster and memory-governor series from this node's own
+/// state: the Raft view on its cluster handle, its applied shard routing
+/// table, and the process-wide governor. Cheap: a few atomic loads and one
+/// pass over the routing table under its read lock.
+pub fn refresh_sla_gauges(state: &AppState) {
+    use xerj_common::metrics::{ClusterSample, ShardReplicationSample};
+    let sample = state.engine.cluster_handle().map(|handle| ClusterSample {
+        term: handle.term(),
+        is_leader: handle.is_leader(),
+        commit_index: handle.commit_index(),
+        applied_index: handle.applied_index(),
+        members: handle.members().len(),
+    });
+    state.metrics.set_cluster(sample);
+    let rows: Vec<ShardReplicationSample> = state
+        .engine
+        .shard_replication_counts()
+        .into_iter()
+        .map(
+            |(index, shard, placed_replicas, in_sync_replicas)| ShardReplicationSample {
+                index,
+                shard,
+                placed_replicas,
+                in_sync_replicas,
+            },
+        )
+        .collect();
+    state.metrics.set_shard_replication(&rows);
+    if let Some(g) = xerj_engine::governor::global() {
+        state.metrics.set_memory_governor(
+            g.process_memory_limit_bytes(),
+            g.memory_watermark_bytes(),
+            &[
+                ("memory", g.memory_breaker_engaged()),
+                ("memtable", g.memtable_breaker_engaged()),
+            ],
+        );
+        for kind in xerj_engine::governor::BreakerRejection::ALL {
+            state
+                .metrics
+                .sync_breaker_rejections(kind.as_str(), g.breaker_rejections(kind));
+        }
+    }
+}
+
 pub async fn metrics(State(state): State<AppState>) -> impl IntoResponse {
+    let _scrape = SCRAPE_LOCK.lock().await;
+    // Cluster SLA series (Raft term/leader/commit/apply lag, per-shard
+    // in-sync counts) and the memory governor's breaker state.
+    refresh_sla_gauges(&state);
     // RC4-W4 item 4: reconcile the query-cache gauges from the engine's own
     // per-index counters at scrape time (the engine owns the truth; Prometheus
     // lives at the API layer). Cheap: a sum over the open-index set.
