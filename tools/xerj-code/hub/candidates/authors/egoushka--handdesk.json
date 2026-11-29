@@ -1,0 +1,23 @@
+{
+ "corpus": "egoushka--handdesk",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on TypeScript queries this for how Egoushka/handdesk implements it: Use your Mac on a Meta Quest 3 with your hands: pinch, scroll, zoom, Space swipes and a virtual keyboard",
+ "repos": [
+  {
+   "repo": "handdesk",
+   "url": "https://github.com/Egoushka/handdesk",
+   "sha": "46863e1ea98f7c7ec251ca8327cff06161ac828e",
+   "licence": "MIT (LICENSE file at pin 46863e1ea98f, GitHub licence API 2026-11-29)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-11-29T10:20Z",
+    "consent_receipt": "e53110f3dbc0",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-29T10:20Z (receipt e53110f3dbc0); pinned to the default-branch head. LICENSE file at pin 46863e1ea98f detected as MIT by the GitHub licence API on 2026-11-29; used under that licence with attribution."
+   }
+  }
+ ]
+}

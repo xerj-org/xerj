@@ -8,15 +8,15 @@
   {
    "repo": "chargehand",
    "url": "https://github.com/Egoushka/chargehand",
-   "sha": "0366894fc764c0155db0cb46bcd842b36d627443",
-   "licence": "author's permission (LICENSE at pin 0366894fc764: NOASSERTION; repository: NOASSERTION)",
+   "sha": "e55546e6a74f5d3f2569837134e5362f74e02111",
+   "licence": "author's permission (LICENSE at pin e55546e6a74f: NOASSERTION; repository: NOASSERTION)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-07T15:00Z",
     "consent_receipt": "60cf668be461",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-07T15:00Z (receipt 60cf668be461); pinned to the default-branch head. LICENSE at pin 0366894fc764: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-07T15:00Z (receipt 60cf668be461); pinned to the default-branch head. LICENSE at pin e55546e6a74f: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
    }
   }
  ]

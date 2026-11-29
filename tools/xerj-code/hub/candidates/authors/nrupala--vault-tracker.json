@@ -1,0 +1,23 @@
+{
+ "corpus": "nrupala--vault-tracker",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "CRYPTO",
+ "domain": "an agent working on blob-storage, browser, encrypted queries this for how nrupala/vault-tracker implements it: Zero trust self-contained, offline, vault based expense tracker (ledger), habit tracker, notes engine, and tasklist with reminder notificati",
+ "repos": [
+  {
+   "repo": "vault-tracker",
+   "url": "https://github.com/nrupala/vault-tracker",
+   "sha": "379547455bbd25b3404654d39a5425e0556555d3",
+   "licence": "Apache-2.0 (LICENSE file at pin 379547455bbd, GitHub licence API 2026-11-29)",
+   "review": {
+    "spdx": "Apache-2.0",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-11-29T10:57Z",
+    "consent_receipt": "931bf3cdc4e9",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-29T10:57Z (receipt 931bf3cdc4e9); pinned to the default-branch head. LICENSE file at pin 379547455bbd detected as Apache-2.0 by the GitHub licence API on 2026-11-29; used under that licence with attribution."
+   }
+  }
+ ]
+}

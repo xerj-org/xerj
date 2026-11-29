@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "NET",
- "domain": "an agent working on Kotlin queries this for how kalvsupu/disAD implements it: \u514d Root \u672c\u5730\u5e7f\u544a\u62e6\u622a \u00b7 Root-free local ad blocker \u2014 VpnService DNS \u8fc7\u6ee4 + \u65e0\u969c\u788d\u8f85\u52a9\u70b9\u6389\u300c\u8df3\u8fc7\u300d\uff0c\u4f53\u79ef <1 MB\uff0c\u7eaf\u672c\u5730\u3001\u4e0d\u8054\u7f51\u3001\u4e0d\u91c7\u96c6\u3002\u9644\u6280\u672f\u8fb9\u754c\u8bf4\u660e\uff1a\u4e3a\u4ec0\u4e48\u817e\u8baf\u7cfb\u548c\u5fae\u4fe1\u5185\u7684\u5e7f\u544a\u62e6\u4e0d\u4f4f\u3002 (selected work: app/src, the project root, app)",
+ "domain": "an agent working on accessibility-service, ad-skipper, adblock queries this for how kalvsupu/disAD implements it: \u514d Root \u672c\u5730\u5e7f\u544a\u62e6\u622a\uff1aVpnService \u505a DNS \u8fc7\u6ee4\uff0c\u65e0\u969c\u788d + \u6253\u5305\u5728 APK \u5185\u7684 PP-OCRv4 \u515c\u5e95\u8df3\u8fc7\u5f00\u5c4f\u5e7f\u544a\u3002\u7eaf\u672c\u5730\u3001\u4e0d\u8054\u7f51\u3001\u4e0d\u6536\u96c6\u6570\u636e\uff0c\u652f\u6301 Android 8.0+\uff08arm64\uff09\u3002 (selected work: app/src, the project root, app)",
  "repos": [
   {
    "repo": "disAD",

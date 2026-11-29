@@ -1,0 +1,23 @@
+{
+ "corpus": "nrupala--zerok-cli",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "CRYPTO",
+ "domain": "an agent working on Go queries this for how nrupala/zerok-cli implements it: Zerok Go CLI - Zero-knowledge encrypted vault command-line tool",
+ "repos": [
+  {
+   "repo": "zerok-cli",
+   "url": "https://github.com/nrupala/zerok-cli",
+   "sha": "eff2d23236420105963f47c2d6b248fea32a79ac",
+   "licence": "MIT (LICENSE file at pin eff2d2323642, GitHub licence API 2026-11-29)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-11-29T10:57Z",
+    "consent_receipt": "d160429ea4bc",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-29T10:57Z (receipt d160429ea4bc); pinned to the default-branch head. LICENSE file at pin eff2d2323642 detected as MIT by the GitHub licence API on 2026-11-29; used under that licence with attribution."
+   }
+  }
+ ]
+}

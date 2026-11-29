@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "NET",
- "domain": "an agent working on proxy, client-server, networ queries this for how Richard-Zhang1019/Crossbow implements it: Proxy Client (selected work: apps/desktop)",
+ "domain": "an agent working on proxy, client-server, network queries this for how Richard-Zhang1019/Crossbow implements it: Proxy Client (selected work: apps/desktop)",
  "repos": [
   {
    "repo": "Crossbow",

@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on esp32, fastapi, home-assistant queries this for how zavaruev/voice_gateway implements it: Real-time voice gateway for Xiaozhi ESP32 speakers and OpenIPC IP cameras: Silero VAD + openWakeWord, Whisper STT, speaker ID, a 3-level LLM (selected work: the project root, tests)",
+ "domain": "an agent working on esp32, fastapi, home-assistant queries this for how zavaruev/voice_gateway implements it: Voice gateway for OpenIPC IP cameras: RTSP mic, decoding wake word, Whisper STT, speaker ID, a 3-level LLM cascade, and replies through each (selected work: the project root, tests)",
  "repos": [
   {
    "repo": "voice_gateway",

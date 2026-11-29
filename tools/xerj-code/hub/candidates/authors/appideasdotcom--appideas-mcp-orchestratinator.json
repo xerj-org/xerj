@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on JavaScript queries this for how appideasDOTcom/appideas-mcp-orchestratinator implements it: Orchestrate conversations between agents on related projects (selected work: test, src, src/ui)",
+ "domain": "an agent working on agentic-ai, agentic-coding, agentic-workflow queries this for how appideasDOTcom/appideas-mcp-orchestratinator implements it: Run a team of Claude Code agents from one window, and remain the one who decides (selected work: test, src, src/ui)",
  "repos": [
   {
    "repo": "appideas-mcp-orchestratinator",

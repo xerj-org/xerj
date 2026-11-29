@@ -1,0 +1,23 @@
+{
+ "corpus": "nrupala--release-gate-program",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "SEC",
+ "domain": "an agent working on Python queries this for how nrupala/release-gate-program implements it: Release testing & cybersecurity program: evidence-based release gates, MITRE ATT&CK-measured coverage, zero-trust / zero-knowledge and agent",
+ "repos": [
+  {
+   "repo": "release-gate-program",
+   "url": "https://github.com/nrupala/release-gate-program",
+   "sha": "8c42fca4bc8433987d87865abcfcc9cb1e51ec2d",
+   "licence": "Apache-2.0 (LICENSE file at pin 8c42fca4bc84, GitHub licence API 2026-11-29)",
+   "review": {
+    "spdx": "Apache-2.0",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-11-29T10:57Z",
+    "consent_receipt": "01e38c642de1",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-29T10:57Z (receipt 01e38c642de1); pinned to the default-branch head. LICENSE file at pin 8c42fca4bc84 detected as Apache-2.0 by the GitHub licence API on 2026-11-29; used under that licence with attribution."
+   }
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "corpus": "nrupala--reader-core",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "WEB",
+ "domain": "an agent working on accessibility, browser-extension, javascript queries this for how nrupala/reader-core implements it: Portable read-aloud engine: chunked speech synthesis with keep-alive, sentence highlighting, and last-read-point resume",
+ "repos": [
+  {
+   "repo": "reader-core",
+   "url": "https://github.com/nrupala/reader-core",
+   "sha": "ff9af61ea87735c4e018d9f0e8b9ff8b6ecd361e",
+   "licence": "Apache-2.0 (LICENSE file at pin ff9af61ea877, GitHub licence API 2026-11-29)",
+   "review": {
+    "spdx": "Apache-2.0",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-11-29T10:57Z",
+    "consent_receipt": "21548a724b0a",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-29T10:57Z (receipt 21548a724b0a); pinned to the default-branch head. LICENSE file at pin ff9af61ea877 detected as Apache-2.0 by the GitHub licence API on 2026-11-29; used under that licence with attribution."
+   }
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "corpus": "nrupala--platform-ci-scaffolding",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on Python queries this for how nrupala/platform-ci-scaffolding implements it: Reusable GitHub Actions scaffolding for proving our software on Windows, macOS and Linux \u2014 reusable build/test matrix, macOS E2E proof templ",
+ "repos": [
+  {
+   "repo": "platform-ci-scaffolding",
+   "url": "https://github.com/nrupala/platform-ci-scaffolding",
+   "sha": "35c8c282f6d508568196647d756f1d5929c7538e",
+   "licence": "Apache-2.0 (LICENSE file at pin 35c8c282f6d5, GitHub licence API 2026-11-29)",
+   "review": {
+    "spdx": "Apache-2.0",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-11-29T10:57Z",
+    "consent_receipt": "7c023436babf",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-29T10:57Z (receipt 7c023436babf); pinned to the default-branch head. LICENSE file at pin 35c8c282f6d5 detected as Apache-2.0 by the GitHub licence API on 2026-11-29; used under that licence with attribution."
+   }
+  }
+ ]
+}
