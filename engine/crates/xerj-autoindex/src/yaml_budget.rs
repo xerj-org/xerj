@@ -31,12 +31,24 @@ pub const YAML_NODE_BUDGET: usize = 100_000;
 /// most about one node per 2 bytes (a node needs at least a key or scalar
 /// plus its punctuation, and the record-style files the extractor sees
 /// run closer to one node per 5 bytes), so a stream that needs more nodes
-/// than half its bytes must be expanding aliases. Kept as a divisor so
-/// the budget stays in integer arithmetic.
+/// than half its bytes is almost always expanding aliases. A few legal
+/// but unusual shapes are denser: a flow mapping of bare keys with
+/// implicit null values (`{a,b,c}` is 7 bytes and 7 nodes) or a local
+/// tag on every scalar (`!t 0,` is 5 bytes and 3 nodes). Past the floor
+/// such a file is junked like a bomb; that is a deliberate trade-off.
+/// Kept as a divisor so the budget stays in integer arithmetic.
 const YAML_NODE_BUDGET_BYTES_PER_NODE: usize = 2;
 
+/// Nodes added on top of the per-byte share, so a stream exactly at the
+/// one-node-per-two-bytes density still fits: its enclosing collection
+/// and document nodes come on top of the per-scalar share, and the
+/// integer division rounds down. `[0,1,...]` with n elements and no
+/// trailing newline is 2n+1 bytes and n+1 nodes, one more than len/2.
+const YAML_NODE_BUDGET_SLACK: usize = 64;
+
 /// Budget for one stream of `text`: the floor, or one node per
-/// [`YAML_NODE_BUDGET_BYTES_PER_NODE`] input bytes, whichever is larger.
+/// [`YAML_NODE_BUDGET_BYTES_PER_NODE`] input bytes plus
+/// [`YAML_NODE_BUDGET_SLACK`], whichever is larger.
 /// A large but ordinary file scales up with its size instead of being
 /// junked whole: 20k list items with 4 fields each (about 1 MB, roughly
 /// 180k nodes) gets a budget of about 500k, while the 7,351 byte alias
@@ -49,7 +61,7 @@ const YAML_NODE_BUDGET_BYTES_PER_NODE: usize = 2;
 /// budget capped. What the scaling still stops is the bomb shape: a large
 /// expansion from a small input, which is what an alias bomb is.
 pub fn yaml_node_budget(text: &str) -> usize {
-    YAML_NODE_BUDGET.max(text.len() / YAML_NODE_BUDGET_BYTES_PER_NODE)
+    YAML_NODE_BUDGET.max(text.len() / YAML_NODE_BUDGET_BYTES_PER_NODE + YAML_NODE_BUDGET_SLACK)
 }
 
 /// Floor for the scalar byte budget (see [`yaml_scalar_byte_budget`]).
@@ -489,14 +501,30 @@ mod tests {
         );
     }
 
+    /// FAIL-BEFORE (review of #3159): a compact flow sequence of
+    /// one-character scalars sits exactly at one node per two bytes, plus
+    /// the sequence node itself. 200,000 elements with no trailing newline
+    /// are 400,001 bytes and 200,001 nodes against a len/2 budget of
+    /// 200,000, so an ordinary file was junked whole.
+    #[test]
+    fn densest_flow_sequence_fits_the_scaled_budget() {
+        let s = format!("[{}]", vec!["0"; 200_000].join(","));
+        assert_eq!(s.len(), 400_001);
+        assert_eq!(
+            check_yaml_node_budget(&s, yaml_node_budget(&s)),
+            YamlBudgetOutcome::WithinBudget(200_001)
+        );
+    }
+
     #[test]
     fn budget_scales_with_input_size() {
         // Small inputs keep the floor.
         assert_eq!(yaml_node_budget("a: 1\n"), 100_000);
-        assert_eq!(yaml_node_budget(&"x".repeat(199_999)), 100_000);
-        // Past the floor the budget is one node per two input bytes.
-        assert_eq!(yaml_node_budget(&"x".repeat(1_000_000)), 500_000);
-        assert_eq!(yaml_node_budget(&"x".repeat(16 << 20)), 8_388_608);
+        assert_eq!(yaml_node_budget(&"x".repeat(199_870)), 100_000);
+        // Past the floor the budget is one node per two input bytes, plus
+        // the slack.
+        assert_eq!(yaml_node_budget(&"x".repeat(1_000_000)), 500_064);
+        assert_eq!(yaml_node_budget(&"x".repeat(16 << 20)), 8_388_672);
     }
 
     /// The maintainer's example: 20k list items with 4 fields each, about
