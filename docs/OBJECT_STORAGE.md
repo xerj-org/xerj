@@ -7,7 +7,9 @@ mistake this page exists to prevent:
   Part 1, "Indexing object storage".
 - **As a HOME for the index itself** — segments living in a bucket, wired as of
   issue #965: one immutable bundle object per segment plus a `snapshot.json`
-  catalogue, single-writer v1. The WAL stays local. Part 2, "Object storage".
+  catalogue, single writer per index (a second writer is detected by a
+  conditional catalogue PUT and refused). The WAL stays local. Part 2,
+  "Object storage".
 
 ---
 
@@ -686,11 +688,131 @@ says so — rather than serving a subset of the index. The per-index meta files
 `es_mapping.json`) ride the same bucket under `meta/`, so a fresh node
 re-creates the same index, not a dynamically re-mapped lookalike.
 
-**Single-writer v1.** One node writes an index at a time. Two writers would
-clobber each other's catalogue generations; nothing in v1 detects or prevents
-that except this paragraph. The WAL stays **local** — the bucket holds
-segments, not the write-ahead log, so a node that loses its disk loses
-whatever had not flushed, exactly as in local mode.
+**Single writer per index, enforced at the catalogue.** One node writes an
+index at a time. The contract is unchanged; what changed is that breaking it
+is now detected instead of silently losing a writer's segments. The WAL stays
+**local**: the bucket holds segments, not the write-ahead log, so a node that
+loses its disk loses whatever had not flushed, exactly as in local mode.
+
+**Writer fencing.** Every catalogue `PUT` is a compare-and-swap. A store
+remembers the entity tag of the catalogue it booted from or last published
+and sends `If-Match: <that tag>` (or `If-None-Match: *` when there was no
+catalogue yet). S3, R2 and MinIO refuse the write with `412` when the
+catalogue has moved on. A `409 ConditionalRequestConflict` (AWS: another
+conditional write to the key is still in flight, which can be this client's
+own earlier attempt) is not treated as a refusal; it is retried like a `503`.
+What happens after a `412`:
+
+- The catalogue keeps the other writer's generation. Nothing this node
+  wrote reaches it.
+- This node fences the index: every write (index, bulk, delete, the WAL-only
+  turbo paths) fails with `object-store writer conflict: …` (a storage
+  error, HTTP 500, over the API), `_flush` returns the same error, and no
+  bundle is uploaded or deleted any more. Reads keep working. A fenced node
+  never deletes a bucket object, because the other writer's catalogue may
+  still name it.
+- It writes `object_store_fenced.json` into the index's data directory
+  (tmp file, fsync, rename, directory fsync). While that file exists the
+  index refuses to open, so a restart cannot adopt this node's divergent
+  view over the other writer's catalogue. If that write itself fails, the
+  running node stays fenced and logs an error, but the next open is not
+  blocked by the marker.
+- **Recovery:** stop the node, move the index's data directory
+  (`<data_dir>/<index>`) aside, recreate it with only an empty `wal/`
+  directory inside (index existence is still local: boot opens the
+  directories that have a `wal/`), and start again. The index hydrates from
+  the bucket, i.e. from the winner's view, and this node can write again.
+  Writes it accepted after it diverged stay in the moved directory (its WAL
+  and local segments) and are not merged back.
+
+Lost responses are told apart from a second writer, within these limits:
+
+- A retried `PUT` refused because its first attempt landed: the store
+  re-reads the catalogue, finds exactly the bytes it is sending, and carries
+  on.
+- A publish that landed but was reported as an error (every retry timed out
+  or got a `5xx`): the store remembers a digest of those catalogue bytes, in
+  memory and in `object_store_base.json`. The next refused `PUT` that finds
+  them in the bucket adopts that version and retries once. Boot, with a
+  local snapshot ahead of the bucket, accepts them as this directory's own
+  publish and records that bucket version as the directory's new base, and
+  the remembered digests carry over to the reopened store, so a further
+  failed publish and crash still reopen. At most the last 64 such attempts
+  are remembered; a match against an older, dropped one is treated as
+  another writer (fail-closed).
+- A `PUT` that landed while the local `object_store_base.json` write failed
+  (disk full, I/O error): the in-memory version still moves on, so the
+  running node keeps publishing. If the node then also crashes before its
+  next successful publish, with a local snapshot ahead of the bucket, the
+  base file is stale and the open is refused (fail-closed, same recovery).
+- If re-reading the catalogue after a `412` fails, the publish is deferred,
+  not fenced; the next publish checks again.
+
+These cases are tested against the in-process simulation with injected
+errors, not against a real endpoint.
+
+**A stale writer is refused at boot too.** Each data directory records the
+tag and generation of the catalogue it last read or published
+(`object_store_base.json`). Boot normally lets the higher generation win, so
+a local snapshot ahead of the bucket (this node's own publish was deferred,
+e.g. by a network failure) is adopted and published. If the bucket catalogue
+is no longer the version the directory last saw, another node has published
+since, and adopting the local view would overwrite it: the open is refused,
+with the same recovery. A directory written by an older binary has no record
+and keeps the old rule.
+
+What this does **not** cover:
+
+- A provider that ignores `If-Match` / `If-None-Match` on `PutObject` turns
+  the conditional `PUT` back into a blind overwrite, and the client cannot
+  tell. AWS S3, Cloudflare R2 and MinIO document both headers. Check any
+  other S3-compatible store before relying on the fence.
+- Only the catalogue is fenced. The bundle a losing writer uploaded just
+  before its catalogue `PUT` was refused stays in the bucket as an orphan
+  (see the next paragraph).
+- There is no lease and no automatic hand-over: the fence detects a second
+  writer at its first catalogue publish, it does not stop a second node from
+  starting. Fencing is tested against the in-process simulation, not yet
+  against a real endpoint.
+
+**Collecting orphan bundles: `xerj storage gc`.**
+
+```sh
+xerj storage gc --index logs --config /etc/xerj/xerj.toml            # dry run
+xerj storage gc --index logs --config /etc/xerj/xerj.toml --yes      # delete
+```
+
+It reads the node's `[storage]` section, opens the same per-index namespace
+the node uses (`<s3_prefix>/indices/<name>/`), lists `segments/*.bundle`,
+reads `snapshot.json`, and deletes every bundle the catalogue does not name
+that is older than `--grace-hours` (default 24). Without `--yes` it deletes
+nothing. The JSON report on stdout lists every bundle it deleted (or would
+delete), every unreferenced bundle it kept as too young, and the catalogue
+generation it judged against. The node does not need to be running, and the
+command needs the node's credentials in the environment.
+
+The order and the grace period are what make it safe next to a live writer:
+
+- It **lists before it reads the catalogue**. A writer uploads a bundle
+  before the catalogue that names it, so any listed bundle that has been
+  catalogued by the time the catalogue is read is protected by name.
+- The **grace period** protects a bundle a live writer has uploaded but not
+  catalogued yet: the window inside one flush, or a catalogue publish
+  deferred by an outage and retried on the next flush. Set it longer than the
+  longest catalogue outage you expect a writer to ride out.
+- **No catalogue, no collection.** Without `snapshot.json`, or with one that
+  does not parse, it refuses and deletes nothing.
+- A node that booted from an older catalogue and has not hydrated a segment
+  yet would fail that hydration if the segment's bundle is collected. The
+  grace period bounds this too: a bundle is only collected once the
+  catalogue has stopped naming it and its upload is older than the grace
+  period.
+
+Cost: one `ListObjectsV2` page (Class A) per 1,000 objects under `segments/`,
+one catalogue `GET` and one `HeadObject` per unreferenced bundle (Class B),
+and one `DeleteObject` (free on R2) per deletion. Exit codes: 0 done, 1 error,
+2 usage. Tested against the in-process simulation
+(`object_gc.rs` unit tests), not against a real endpoint.
 
 **Costs worth knowing before opting in:**
 
@@ -703,9 +825,11 @@ whatever had not flushed, exactly as in local mode.
 - Bundles are packed **in memory** before the single `PUT`, and the client has
   no multipart upload, so a segment family must fit both RAM and the
   provider's 5 GiB single-PUT ceiling.
-- Orphan bundles — a crash between bundle and catalogue, or retired inputs a
-  crash saved from deletion — accumulate until a GC command exists; none ships
-  in v1.
+- Orphan bundles — a crash between bundle and catalogue, a retired input a
+  crash saved from deletion, or the last bundle of a fenced writer —
+  accumulate until you run `xerj storage gc`. Nothing runs it on a schedule.
+- The conditional catalogue `PUT` costs nothing extra: still one Class A
+  request per publish. A refused publish adds one catalogue `GET`.
 
 ## The read-through cache
 
@@ -855,12 +979,14 @@ after — the fail-before evidence for the change.
 
 What remains deliberately unwired:
 
-- **Multi-writer publication.** v1 is single-writer per index: one node at a
-  time, enforced by this paragraph rather than by a lock, because a scheme
-  that survives two nodes writing one catalogue (conditional writes, a lease,
-  or per-node prefixes plus a merge step) is a design problem of its own.
-  Until it lands, two writers on one index clobber each other's catalogue
-  generations.
+- **Multi-writer publication.** One node writes an index at a time. A second
+  writer is now detected at its first catalogue publish and fenced (see
+  [Writer fencing](#the-index-path)), so two writers no longer clobber each
+  other's catalogue on providers that honour `If-Match`. Still not built: a
+  scheme where two nodes can both keep writing one index (per-node prefixes
+  plus a merge step, or immutable gen-N catalogues plus a `CURRENT` pointer),
+  a lease that stops a second writer before it starts, a lease fallback for
+  providers without conditional `PUT`, and automatic hand-over.
 - **Multipart upload.** The client implements none, so an object is capped at
   the provider's 5 GiB single-PUT limit — and because the bundle is packed in
   memory, RAM runs out long before that on most boxes.
@@ -868,10 +994,9 @@ What remains deliberately unwired:
   process mid-upload. Everything the wiring claims about crashes is pinned
   against the in-process simulation; a real endpoint can reorder, throttle and
   tear in ways the simulation explicitly does not reproduce.
-- **A GC command for orphan bundles.** Deletes ride segment retirement, but a
-  crash between bundle and catalogue, or a retired input a crash saved from
-  deletion, leaves objects nothing lists. They are harmless and they cost
-  storage, and today the only removal tool is the provider's console.
+- **Scheduled orphan collection.** `xerj storage gc` removes orphan bundles
+  when an operator runs it; the node never runs it by itself. It covers
+  `segments/*.bundle` only, not `meta/` objects.
 
 Also not implemented, unchanged from before #965 and independent of the index
 path: bulk delete, server-side copy, object tagging, versioning, SSE-C.
@@ -880,8 +1005,21 @@ path: bulk delete, server-side copy, object tagging, versioning, SSE-C.
 
 Unit tests need nothing. The index-path suites (issue #965) also need nothing:
 they run against the in-process filesystem simulation, not an endpoint — the
-object-store tests in `index_store.rs`, the `bundle.rs` unit tests, and the
-engine journey `object_storage_e2e.rs` all pass with a clean environment. The
+object-store tests in `index_store.rs`, the `bundle.rs` unit tests, the
+orphan-collection tests in `object_gc.rs`, and the engine journey
+`object_storage_e2e.rs` all pass with a clean environment. The simulation
+implements the conditional `PUT` (one process-wide lock, a content-hash
+entity tag), so two stores on one simulated bucket behave like two nodes on
+one bucket: `a_second_writer_on_one_prefix_is_refused_and_fenced`,
+`a_stale_writer_whose_local_view_is_ahead_refuses_to_open`,
+`a_lost_response_on_the_catalogue_put_is_not_a_conflict`,
+`a_publish_that_landed_but_errored_does_not_fence_the_only_writer`,
+`a_restart_after_a_landed_but_errored_publish_opens`,
+`a_second_restart_after_an_accepted_own_publish_opens`,
+`a_failed_base_persist_after_a_landed_publish_does_not_fence` and the two
+controls `a_second_writer_after_an_ambiguous_publish_is_still_fenced` and
+`a_stale_writer_with_an_unconfirmed_publish_still_refuses_to_open` pin the
+fencing rules. The
 integration tests below need an endpoint and **skip with
 a printed reason** when one is absent — verified by running them with the
 environment unset, which prints eight explicit skips rather than eight silent
