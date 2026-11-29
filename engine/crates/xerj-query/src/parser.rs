@@ -1058,76 +1058,75 @@ fn parse_multi_match(params: &Value) -> Result<QueryNode> {
             "phrase" | "phrase_prefix" => {
                 return invalid(format!("[fuzziness] not allowed for type [{type_str}]"));
             }
-            "best_fields" | "most_fields" | "cross_fields" => {
-                // Field patterns (`*`, `title*`) cannot expand at parse
-                // time, so they fall through to the plain node below, and
-                // fuzziness stays ignored there rather than silently
-                // zeroing the query.
-                if !fields.iter().any(|f| f.contains(['*', '?'])) {
-                    let prefix_length = parse_prefix_length(obj);
-                    let operator = parse_bool_operator(obj.get("operator")).ok();
-                    let operator_and = matches!(operator, Some(BoolOperator::And));
-                    let msm = obj
-                        .get("minimum_should_match")
-                        .map(parse_min_should_match)
-                        .transpose()?;
-                    let analyzer = obj.get("analyzer").and_then(|v| v.as_str());
-                    let boost = obj.get("boost").and_then(|v| v.as_f64()).map(|b| b as f32);
-                    let tie_breaker = obj
-                        .get("tie_breaker")
-                        .and_then(|v| v.as_f64())
-                        .unwrap_or(0.0) as f32;
-                    let mut per_field: Vec<QueryNode> = Vec::new();
-                    for raw_field in &fields {
-                        // Strip any ^boost suffix (e.g. "title^2").
-                        let (field, fb): (&str, Option<f32>) = match raw_field.rfind('^') {
-                            Some(idx) => {
-                                (&raw_field[..idx], raw_field[idx + 1..].parse::<f32>().ok())
-                            }
-                            None => (raw_field.as_str(), None),
-                        };
-                        let clause = fuzzy_match_clause(
-                            field,
-                            &query,
-                            operator_and,
-                            msm.clone(),
-                            analyzer,
-                            fz,
-                            prefix_length,
-                            false,
-                        );
-                        per_field.push(match fb {
-                            Some(b) => QueryNode::Boosted {
-                                boost: b,
-                                query: Box::new(clause),
-                            },
-                            None => clause,
-                        });
-                    }
-                    let combined = if type_str == "best_fields" {
-                        QueryNode::DisMax {
-                            queries: per_field,
-                            tie_breaker,
-                        }
-                    } else {
-                        QueryNode::Bool {
-                            must: vec![],
-                            should: per_field,
-                            filter: vec![],
-                            must_not: vec![],
-                            minimum_should_match: None,
-                        }
+            // Field patterns (`*`, `title*`) cannot expand at parse time,
+            // so they fail this guard and fall through to the plain node
+            // below, and fuzziness stays ignored there rather than silently
+            // zeroing the query.
+            "best_fields" | "most_fields" | "cross_fields"
+                if !fields.iter().any(|f| f.contains(['*', '?'])) =>
+            {
+                let prefix_length = parse_prefix_length(obj);
+                let operator = parse_bool_operator(obj.get("operator")).ok();
+                let operator_and = matches!(operator, Some(BoolOperator::And));
+                let msm = obj
+                    .get("minimum_should_match")
+                    .map(parse_min_should_match)
+                    .transpose()?;
+                let analyzer = obj.get("analyzer").and_then(|v| v.as_str());
+                let boost = obj.get("boost").and_then(|v| v.as_f64()).map(|b| b as f32);
+                let tie_breaker = obj
+                    .get("tie_breaker")
+                    .and_then(|v| v.as_f64())
+                    .unwrap_or(0.0) as f32;
+                let mut per_field: Vec<QueryNode> = Vec::new();
+                for raw_field in &fields {
+                    // Strip any ^boost suffix (e.g. "title^2").
+                    let (field, fb): (&str, Option<f32>) = match raw_field.rfind('^') {
+                        Some(idx) => (&raw_field[..idx], raw_field[idx + 1..].parse::<f32>().ok()),
+                        None => (raw_field.as_str(), None),
                     };
-                    return Ok(match boost {
+                    let clause = fuzzy_match_clause(
+                        field,
+                        &query,
+                        operator_and,
+                        msm.clone(),
+                        analyzer,
+                        fz,
+                        prefix_length,
+                        false,
+                    );
+                    per_field.push(match fb {
                         Some(b) => QueryNode::Boosted {
                             boost: b,
-                            query: Box::new(combined),
+                            query: Box::new(clause),
                         },
-                        None => combined,
+                        None => clause,
                     });
                 }
+                let combined = if type_str == "best_fields" {
+                    QueryNode::DisMax {
+                        queries: per_field,
+                        tie_breaker,
+                    }
+                } else {
+                    QueryNode::Bool {
+                        must: vec![],
+                        should: per_field,
+                        filter: vec![],
+                        must_not: vec![],
+                        minimum_should_match: None,
+                    }
+                };
+                return Ok(match boost {
+                    Some(b) => QueryNode::Boosted {
+                        boost: b,
+                        query: Box::new(combined),
+                    },
+                    None => combined,
+                });
             }
-            // Unknown type: fall through to the error below, as before.
+            // A field pattern on the types above, or an unknown type: fall
+            // through to the plain node or the type error below, as before.
             _ => {}
         }
     }
@@ -5815,6 +5814,21 @@ mod tests {
             format!("{}", err.unwrap_err()).contains("unknown multi_match type"),
             "error should name the unknown type"
         );
+    }
+
+    #[test]
+    fn multi_match_field_pattern_with_fuzziness_falls_through_to_plain_node() {
+        // A field pattern cannot expand at parse time, so a known type with a
+        // pattern reaches the plain multi_match node, not the type error.
+        for ty in ["best_fields", "most_fields", "cross_fields"] {
+            let node = q(json!({
+                "multi_match": {"query": "quikc", "type": ty, "fields": ["title*", "body"], "fuzziness": 1}
+            }));
+            assert!(
+                matches!(node, QueryNode::MultiMatch { .. }),
+                "{ty} with a field pattern should fall through, got {node:?}"
+            );
+        }
     }
 
     /// #1504: a long-form `match` that leaves `operator` out is not the same

@@ -6,9 +6,9 @@
 //! and 3 for a match-all search through the alias, and `_count` is 3.
 //!
 //! xerj collected every member's filter into one list and ANDed it onto the
-//! query for all indices, so `_search` returned only doc 3 and `_count` was
-//! 1. The same combined list fed `_delete_by_query`, which deleted only the
-//! filtered member's slice instead of every member's matching documents.
+//! query for all indices, so `_search` returned only doc 3 and `_count`
+//! was 1. The same combined list fed `_delete_by_query`, which deleted only
+//! the filtered member's slice instead of every member's matching documents.
 //!
 //! These go through the real HTTP routes because that is the only place the
 //! alias resolution and the query fan-out meet.
