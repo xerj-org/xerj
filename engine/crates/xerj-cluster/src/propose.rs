@@ -12,6 +12,7 @@ use std::time::{Duration, Instant};
 
 use tokio::sync::{mpsc, oneshot, watch};
 
+use crate::liveness::PeerLiveness;
 use crate::raft::{ClusterCommand, RaftState};
 use crate::shard::{ShardError, ShardHandler, ShardOp, ShardResult, ShardRpc};
 
@@ -104,6 +105,8 @@ struct ClusterHandleInner {
     next: AtomicU64,
     timeout_ms: AtomicU64,
     view: Arc<RwLock<ClusterView>>,
+    /// See [`ClusterHandle::silent_peers`].
+    liveness: Arc<RwLock<PeerLiveness>>,
     /// The run loop's applied index, published after each entry is applied
     /// and before that entry's waiter is completed.
     applied: watch::Receiver<u64>,
@@ -121,6 +124,7 @@ impl ClusterHandle {
         members: Vec<String>,
         tx: mpsc::UnboundedSender<ProposalRequest>,
         view: Arc<RwLock<ClusterView>>,
+        liveness: Arc<RwLock<PeerLiveness>>,
         signals: RunLoopSignals,
         shard: Arc<dyn ShardRpc>,
     ) -> Self {
@@ -137,6 +141,7 @@ impl ClusterHandle {
                 next: AtomicU64::new(1),
                 timeout_ms: AtomicU64::new(5_000),
                 view,
+                liveness,
                 applied,
                 roles,
                 backfill,
@@ -187,6 +192,30 @@ impl ClusterHandle {
 
     pub fn is_leader(&self) -> bool {
         self.view().state == RaftState::Leader
+    }
+
+    /// Members this node, as leader, has not heard from for `timeout`.
+    ///
+    /// Every other member of the ring is a candidate. Silence runs from the
+    /// later of a member's last Raft message and the moment this node became
+    /// leader. Empty on a node that is not the leader: only the leader's
+    /// view decides that a member is down.
+    pub fn silent_peers(&self, timeout: Duration) -> Vec<String> {
+        if !self.is_leader() {
+            return Vec::new();
+        }
+        let peers: Vec<String> = self
+            .inner
+            .members
+            .iter()
+            .filter(|member| **member != self.inner.node_id)
+            .cloned()
+            .collect();
+        self.inner
+            .liveness
+            .read()
+            .unwrap_or_else(|e| e.into_inner())
+            .silent_peers(&peers, timeout, Instant::now())
     }
 
     pub fn leader_id(&self) -> Option<String> {
@@ -344,4 +373,21 @@ pub trait MetadataApplier: Send + Sync {
     /// documents and to publish this node into the in-sync set. That call
     /// may propose. It is not part of applying a log entry.
     async fn backfill_local_replicas(&self) {}
+
+    /// Whether this node should run [`MetadataApplier::failover_down_primaries`].
+    ///
+    /// The runner starts that loop only when this is `true`. The default is
+    /// `false`: promotion is opt in.
+    fn primary_failover_enabled(&self) -> bool {
+        false
+    }
+
+    /// As the leader, move the primaries of members that have gone silent to
+    /// an in-sync replica.
+    ///
+    /// The runner calls this off the Raft step. The default does nothing. The
+    /// engine implementation proposes an [`ClusterCommand::AssignShard`] for
+    /// each affected shard. That call may propose. It is not part of applying
+    /// a log entry.
+    async fn failover_down_primaries(&self) {}
 }

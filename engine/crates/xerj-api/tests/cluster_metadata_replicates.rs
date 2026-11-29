@@ -35,6 +35,12 @@ struct Member {
 }
 
 async fn ring(start_runners: bool) -> Vec<Member> {
+    ring_with_failover(start_runners, 0).await
+}
+
+/// Same ring as [`ring`], with `cluster.primary_failover_timeout_ms` set on
+/// every member. Only the leader acts on it.
+async fn ring_with_failover(start_runners: bool, failover_ms: u64) -> Vec<Member> {
     let bus = InMemoryBus::new();
     let ids = ["n1", "n2", "n3"];
     let mut members = Vec::new();
@@ -42,6 +48,7 @@ async fn ring(start_runners: bool) -> Vec<Member> {
         let dir = tempfile::tempdir().expect("tempdir");
         let mut config = xerj_common::config::Config::default();
         config.server.data_dir = dir.path().to_string_lossy().into_owned();
+        config.cluster.primary_failover_timeout_ms = failover_ms;
         let metrics = xerj_common::metrics::Metrics::new().expect("metrics");
         let engine = xerj_engine::Engine::new(config.clone()).expect("engine");
         let state = xerj_api::state::AppState::new(config, engine, metrics);
@@ -3997,6 +4004,650 @@ async fn a_replica_that_misses_a_refused_write_leaves_the_in_sync_set_and_is_bac
             "GET {id} after the primary stops: {status} {body}"
         );
     }
+
+    for member in &members {
+        let _ = member.shutdown.send(true);
+    }
+}
+
+// ── Primary promotion (#3760) ──────────────────────────────────────────────
+
+/// Where one shard of `orders` lives in a three-member ring at
+/// `number_of_replicas: 1`.
+struct StoppedPrimary {
+    /// Index in the ring of the member that is primary of `shard`. In
+    /// [`ring_with_a_stopped_primary`] its raft runner and shard handler stop.
+    primary: usize,
+    /// The one in-sync replica of the shard.
+    replica: usize,
+    /// The third member: neither the primary nor the replica of the shard.
+    other: usize,
+    shard: u32,
+    /// Every one of the 100 written documents that lives on `shard`.
+    on_shard: Vec<String>,
+}
+
+impl StoppedPrimary {
+    fn live(&self) -> [usize; 2] {
+        [self.replica, self.other]
+    }
+}
+
+const DOCS_BEFORE_STOP: usize = 100;
+
+fn original_title(n: usize) -> String {
+    format!("title {n}")
+}
+
+/// A running ring with `orders` created at `number_of_replicas: 1` and 100
+/// documents written and replicated. The shard is the one the first member is
+/// primary of. Nothing is stopped.
+async fn ring_with_replicated_orders(failover_ms: u64) -> (Vec<Member>, StoppedPrimary) {
+    let members = ring_with_failover(true, failover_ms).await;
+    let dead = [false, false, false];
+    let _leader = wait_leader(&members, &dead).await;
+
+    let (status, body) = put_json(
+        &members[0].app,
+        "/orders",
+        json!({ "settings": { "index": { "number_of_replicas": 1 } } }),
+    )
+    .await;
+    assert!(status.is_success(), "create: {status} {body}");
+    for member in &members {
+        wait_status(&members, member, "/orders", StatusCode::OK).await;
+    }
+    wait_replica_stores(&members).await;
+
+    for n in 0..DOCS_BEFORE_STOP {
+        let writer = n % members.len();
+        let (status, body) = put_json(
+            &members[writer].app,
+            &format!("/orders/_doc/d{n}"),
+            json!({ "title": original_title(n) }),
+        )
+        .await;
+        assert!(status.is_success(), "write d{n}: {status} {body}");
+    }
+
+    let primary = 0;
+    let primary_id = members[primary].handle.node_id().to_string();
+    let shards = members[primary]
+        .engine
+        .shards_owned_by("orders", &primary_id);
+    assert_eq!(shards.len(), 1, "one primary per member: {shards:?}");
+    let shard = shards[0];
+    let replicas = members[primary].engine.replica_nodes("orders", shard);
+    assert_eq!(replicas.len(), 1, "one replica for shard {shard}");
+    let replica = position_of(&members, &replicas[0]);
+    let other = (0..members.len())
+        .find(|n| *n != primary && *n != replica)
+        .expect("a third member");
+    let on_shard: Vec<String> = (0..DOCS_BEFORE_STOP)
+        .map(|n| format!("d{n}"))
+        .filter(|id| {
+            members[other]
+                .engine
+                .primary_of("orders", id)
+                .ok()
+                .flatten()
+                .is_some_and(|(doc_shard, _)| doc_shard == shard)
+        })
+        .collect();
+    assert!(!on_shard.is_empty(), "no document landed on shard {shard}");
+    let store = xerj_cluster::replica_index_name("orders", shard).expect("store name");
+    assert!(
+        members[replica].engine.get_index(&store).is_ok(),
+        "the replica holds its copy"
+    );
+    (
+        members,
+        StoppedPrimary {
+            primary,
+            replica,
+            other,
+            shard,
+            on_shard,
+        },
+    )
+}
+
+/// [`ring_with_replicated_orders`], then the first member's raft runner and
+/// shard handler stop.
+async fn ring_with_a_stopped_primary(failover_ms: u64) -> (Vec<Member>, StoppedPrimary) {
+    let (mut members, stopped) = ring_with_replicated_orders(failover_ms).await;
+    members[stopped.primary].handle.clear_shard_handler();
+    let _ = members[stopped.primary].shutdown.send(true);
+    join_runner(&mut members[stopped.primary]).await;
+    let mut dead = [false, false, false];
+    dead[stopped.primary] = true;
+    let _leader = wait_leader(&members, &dead).await;
+    (members, stopped)
+}
+
+/// Wait until every live member routes `shard` of `orders` to `want`.
+///
+/// A member's routing changes only when its raft runner applies an entry, so
+/// the check re-runs each time any live member applies a new one, as in
+/// [`wait_in_sync`]. The promoted member changes its routing last, after its
+/// replica copy is in the user index, so this also means the documents are
+/// there. [`RAFT_HANG_GUARD`] is a hang guard. A caller that expects no
+/// promotion wraps this in its own timeout.
+async fn wait_promoted(members: &[Member], live: &[usize], shard: u32, want: &str) {
+    let primaries = || -> Vec<Option<String>> {
+        live.iter()
+            .map(|i| members[*i].engine.shard_primary("orders", shard))
+            .collect()
+    };
+    let promoted = tokio::time::timeout(RAFT_HANG_GUARD, async {
+        loop {
+            let seen: Vec<u64> = live
+                .iter()
+                .map(|i| members[*i].handle.applied_index())
+                .collect();
+            if primaries().iter().all(|got| got.as_deref() == Some(want)) {
+                return;
+            }
+            let mut next = tokio::task::JoinSet::new();
+            for (i, applied) in live.iter().zip(seen) {
+                let handle = members[*i].handle.clone();
+                next.spawn(async move { handle.wait_applied(applied + 1).await });
+            }
+            let first = next.join_next().await.expect("one live member");
+            if let Ok(Err(error)) = first {
+                panic!(
+                    "a live member stopped while shard {shard} was served by {:?} (wanted {want}): {error}",
+                    primaries()
+                );
+            }
+            next.abort_all();
+        }
+    })
+    .await;
+    if promoted.is_err() {
+        panic!("shard {shard} stayed on {:?}, wanted {want}", primaries());
+    }
+}
+
+/// `count` ids that route to `shard`, found through `member`'s routing table.
+fn fresh_ids_on_shard(member: &Member, shard: u32, count: usize) -> Vec<String> {
+    let ids: Vec<String> = (0..4_096)
+        .map(|n| format!("fresh{n}"))
+        .filter(|id| {
+            member
+                .engine
+                .primary_of("orders", id)
+                .ok()
+                .flatten()
+                .is_some_and(|(doc_shard, _)| doc_shard == shard)
+        })
+        .take(count)
+        .collect();
+    assert_eq!(ids.len(), count, "ids routing to shard {shard}");
+    ids
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn an_in_sync_replica_is_promoted_when_its_primary_node_stops() {
+    let (members, stopped) = ring_with_a_stopped_primary(1_000).await;
+    let live = stopped.live();
+    let promoted_id = members[stopped.replica].handle.node_id().to_string();
+    let store = xerj_cluster::replica_index_name("orders", stopped.shard).expect("store name");
+
+    wait_promoted(&members, &live, stopped.shard, &promoted_id).await;
+    for i in live {
+        wait_applied(&members, &members[i]).await;
+        assert!(
+            members[i]
+                .engine
+                .replica_nodes("orders", stopped.shard)
+                .is_empty(),
+            "the new primary left the in-sync list on {}",
+            members[i].handle.node_id()
+        );
+        assert!(
+            members[i]
+                .engine
+                .placed_replica_nodes("orders", stopped.shard)
+                .is_empty(),
+            "the new primary left the replica list on {}",
+            members[i].handle.node_id()
+        );
+    }
+    assert!(
+        members[stopped.replica].engine.get_index(&store).is_err(),
+        "the promoted member dropped its replica store"
+    );
+    for id in &stopped.on_shard {
+        assert!(
+            user_source(&members[stopped.replica], id).await.is_some(),
+            "{id} was copied into the promoted member's user index"
+        );
+    }
+
+    // Writes and updates to the shard succeed, from the new primary and
+    // through a member that only forwards.
+    let fresh = fresh_ids_on_shard(&members[stopped.other], stopped.shard, 4);
+    for (n, id) in fresh.iter().enumerate() {
+        let writer = live[n % 2];
+        let (status, body) = put_json(
+            &members[writer].app,
+            &format!("/orders/_doc/{id}"),
+            json!({ "title": format!("after {n}") }),
+        )
+        .await;
+        assert!(
+            status.is_success(),
+            "write {id} on shard {} through {}: {status} {body}",
+            stopped.shard,
+            members[writer].handle.node_id()
+        );
+    }
+    let updated = &stopped.on_shard[0];
+    let updated_n: usize = updated[1..].parse().expect("document number");
+    for writer in live {
+        let (status, body) = post_json(
+            &members[writer].app,
+            &format!("/orders/_update/{updated}"),
+            json!({ "doc": { "extra": members[writer].handle.node_id() } }),
+        )
+        .await;
+        assert!(
+            status.is_success(),
+            "update {updated} through {}: {status} {body}",
+            members[writer].handle.node_id()
+        );
+    }
+
+    // Every document is readable from every live member and was not lost.
+    for i in live {
+        for n in 0..DOCS_BEFORE_STOP {
+            let id = format!("d{n}");
+            let (status, body) = get(&members[i].app, &format!("/orders/_doc/{id}")).await;
+            assert!(
+                status.is_success(),
+                "GET {id} on {} after the promotion: {status} {body}",
+                members[i].handle.node_id()
+            );
+            assert_eq!(
+                body.pointer("/_source/title").and_then(Value::as_str),
+                Some(original_title(n).as_str()),
+                "{id} on {}: {body}",
+                members[i].handle.node_id()
+            );
+        }
+        let (status, body) = get(&members[i].app, &format!("/orders/_doc/{updated}")).await;
+        assert!(status.is_success(), "GET {updated}: {status} {body}");
+        assert_eq!(
+            body.pointer("/_source/title").and_then(Value::as_str),
+            Some(original_title(updated_n).as_str()),
+            "an update keeps the copied document's fields: {body}"
+        );
+        assert!(
+            body.pointer("/_source/extra").is_some(),
+            "{updated} on {} has the update: {body}",
+            members[i].handle.node_id()
+        );
+        for (k, id) in fresh.iter().enumerate() {
+            let (status, body) = get(&members[i].app, &format!("/orders/_doc/{id}")).await;
+            assert!(status.is_success(), "GET {id}: {status} {body}");
+            assert_eq!(
+                body.pointer("/_source/title").and_then(Value::as_str),
+                Some(format!("after {k}").as_str()),
+                "{body}"
+            );
+        }
+    }
+
+    // A search counts each document once: the promoted member's user index
+    // holds its own shard and the promoted one, and nothing is read twice.
+    let want = DOCS_BEFORE_STOP + fresh.len();
+    for i in live {
+        wait_applied(&members, &members[i]).await;
+        let (status, body) = post_json(
+            &members[i].app,
+            "/orders/_search",
+            json!({ "query": { "match_all": {} }, "size": 500 }),
+        )
+        .await;
+        assert!(status.is_success(), "search on member {i}: {status} {body}");
+        assert_eq!(
+            body.pointer("/hits/total/value").and_then(Value::as_u64),
+            Some(want as u64),
+            "total on member {i}: {body}"
+        );
+        let hit_ids: Vec<&str> = body
+            .pointer("/hits/hits")
+            .and_then(Value::as_array)
+            .expect("hits")
+            .iter()
+            .filter_map(|hit| hit.get("_id").and_then(Value::as_str))
+            .collect();
+        let unique: std::collections::BTreeSet<&str> = hit_ids.iter().copied().collect();
+        assert_eq!(hit_ids.len(), want, "hits on member {i}: {hit_ids:?}");
+        assert_eq!(
+            unique.len(),
+            want,
+            "a document came back twice on member {i}"
+        );
+    }
+
+    // The old primary's view of the shard cannot count the new primary toward
+    // a quorum: a replica copy is refused, and nothing is stored.
+    let stale = "stale-copy";
+    let copy = xerj_cluster::ShardOp::IndexDoc {
+        index: "orders".to_string(),
+        id: stale.to_string(),
+        source_json: json!({ "title": "stale" }).to_string(),
+        op: "index".to_string(),
+        if_seq_no: None,
+        if_primary_term: None,
+        version: None,
+        version_type: None,
+        replica: true,
+        shard: stopped.shard,
+    };
+    let result = members[stopped.other]
+        .handle
+        .shard_call(&promoted_id, copy)
+        .await
+        .expect("the promoted member answers");
+    assert_eq!(result.status, 409, "{}", result.body);
+    assert!(
+        result.body.contains("shard_primary_moved"),
+        "{}",
+        result.body
+    );
+    let delete = xerj_cluster::ShardOp::DeleteDoc {
+        index: "orders".to_string(),
+        id: stopped.on_shard[0].clone(),
+        if_seq_no: None,
+        if_primary_term: None,
+        replica: true,
+        shard: stopped.shard,
+    };
+    let result = members[stopped.other]
+        .handle
+        .shard_call(&promoted_id, delete)
+        .await
+        .expect("the promoted member answers");
+    assert_eq!(result.status, 409, "{}", result.body);
+    assert!(
+        result.body.contains("shard_primary_moved"),
+        "{}",
+        result.body
+    );
+    assert!(user_source(&members[stopped.replica], stale)
+        .await
+        .is_none());
+    assert!(
+        user_source(&members[stopped.replica], &stopped.on_shard[0])
+            .await
+            .is_some(),
+        "a refused delete copy removes nothing"
+    );
+    let (status, _) = get(
+        &members[stopped.other].app,
+        &format!("/orders/_doc/{stale}"),
+    )
+    .await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+
+    for member in &members {
+        let _ = member.shutdown.send(true);
+    }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn without_failover_the_shard_is_not_promoted_and_writes_still_fail() {
+    let (members, stopped) = ring_with_a_stopped_primary(0).await;
+    let live = stopped.live();
+    let primary_id = members[stopped.primary].handle.node_id().to_string();
+    let replica_id = members[stopped.replica].handle.node_id().to_string();
+
+    // Three times the window the other test is promoted within.
+    let promoted = tokio::time::timeout(
+        Duration::from_secs(3),
+        wait_promoted(&members, &live, stopped.shard, &replica_id),
+    )
+    .await;
+    assert!(promoted.is_err(), "nothing proposes a promotion by default");
+    for i in live {
+        assert_eq!(
+            members[i]
+                .engine
+                .shard_primary("orders", stopped.shard)
+                .as_deref(),
+            Some(primary_id.as_str()),
+            "{} still routes the shard to the stopped primary",
+            members[i].handle.node_id()
+        );
+        assert_eq!(
+            members[i].engine.replica_nodes("orders", stopped.shard),
+            vec![replica_id.clone()]
+        );
+    }
+    let store = xerj_cluster::replica_index_name("orders", stopped.shard).expect("store name");
+    assert!(
+        members[stopped.replica].engine.get_index(&store).is_ok(),
+        "the replica keeps its store"
+    );
+
+    let fresh = fresh_ids_on_shard(&members[stopped.other], stopped.shard, 1);
+    let (status, body) = put_json(
+        &members[stopped.other].app,
+        &format!("/orders/_doc/{}", fresh[0]),
+        json!({ "title": "no primary" }),
+    )
+    .await;
+    assert_eq!(
+        status,
+        StatusCode::SERVICE_UNAVAILABLE,
+        "a write still needs the primary: {status} {body}"
+    );
+
+    for member in &members {
+        let _ = member.shutdown.send(true);
+    }
+}
+
+/// Run one forwarded shard operation on `to` from `from` and return the result.
+async fn shard_call(
+    members: &[Member],
+    from: usize,
+    to: usize,
+    op: xerj_cluster::ShardOp,
+) -> xerj_cluster::ShardResult {
+    let to_id = members[to].handle.node_id().to_string();
+    members[from]
+        .handle
+        .shard_call(&to_id, op)
+        .await
+        .unwrap_or_else(|err| panic!("shard call to {to_id}: {err}"))
+}
+
+/// While a replica node copies its store into the index it is about to own,
+/// the index is half full and members that already applied the move forward
+/// the shard's primary operations to it. It refuses those with the retryable
+/// `shard_not_ready`, reads the shard from the frozen replica copy, refuses
+/// replica copies, and leaves its other shard alone.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_node_filling_its_index_from_a_replica_store_fences_the_shard() {
+    use xerj_cluster::ShardOp;
+
+    let (members, placed) = ring_with_replicated_orders(0).await;
+    let (replica, other, shard) = (placed.replica, placed.other, placed.shard);
+    let id = placed.on_shard[0].clone();
+    let own_shard = members[replica]
+        .engine
+        .shards_owned_by("orders", members[replica].handle.node_id());
+    assert_eq!(own_shard.len(), 1, "the replica is primary of one shard");
+    let own_id = (0..4_096)
+        .map(|n| format!("own{n}"))
+        .find(|id| {
+            members[replica]
+                .engine
+                .primary_of("orders", id)
+                .ok()
+                .flatten()
+                .is_some_and(|(doc_shard, _)| doc_shard == own_shard[0])
+        })
+        .expect("an id on the replica's own shard");
+
+    let is_retryable = |result: &xerj_cluster::ShardResult| {
+        result.status == 503 && result.body.contains("shard_not_ready")
+    };
+    let fence = members[replica].engine.begin_promotion("orders", shard);
+
+    let index_doc = |id: &str, replica_copy: bool| ShardOp::IndexDoc {
+        index: "orders".to_string(),
+        id: id.to_string(),
+        source_json: json!({ "title": "during" }).to_string(),
+        op: "index".to_string(),
+        if_seq_no: None,
+        if_primary_term: None,
+        version: None,
+        version_type: None,
+        replica: replica_copy,
+        shard,
+    };
+    let result = shard_call(&members, other, replica, index_doc(&id, false)).await;
+    assert!(is_retryable(&result), "index: {result:?}");
+    let result = shard_call(
+        &members,
+        other,
+        replica,
+        ShardOp::DeleteDoc {
+            index: "orders".to_string(),
+            id: id.clone(),
+            if_seq_no: None,
+            if_primary_term: None,
+            replica: false,
+            shard: 0,
+        },
+    )
+    .await;
+    assert!(is_retryable(&result), "delete: {result:?}");
+    let result = shard_call(
+        &members,
+        other,
+        replica,
+        ShardOp::UpdateDoc {
+            index: "orders".to_string(),
+            id: id.clone(),
+            body_json: json!({ "doc": { "title": "during" } }).to_string(),
+            params_json: "{}".to_string(),
+        },
+    )
+    .await;
+    assert!(is_retryable(&result), "update: {result:?}");
+    let result = shard_call(
+        &members,
+        other,
+        replica,
+        ShardOp::Bulk {
+            body: format!("{{\"index\":{{\"_index\":\"orders\",\"_id\":\"{id}\"}}}}\n{{\"title\":\"during\"}}\n"),
+            default_index: None,
+            require_alias: None,
+            default_pipeline: None,
+            default_source_req_json: None,
+        },
+    )
+    .await;
+    assert!(is_retryable(&result), "bulk: {result:?}");
+    let result = shard_call(
+        &members,
+        other,
+        replica,
+        ShardOp::UpdateByQuery {
+            index: "orders".to_string(),
+            query_json: json!({ "match_all": {} }).to_string(),
+            script_source: None,
+            script_params_json: None,
+            pipeline: None,
+            max_docs: None,
+            scroll_size: 100,
+            check_only: false,
+        },
+    )
+    .await;
+    assert!(is_retryable(&result), "update_by_query: {result:?}");
+    let result = shard_call(
+        &members,
+        other,
+        replica,
+        ShardOp::DeleteByQuery {
+            index: "orders".to_string(),
+            query_json: json!({ "match_all": {} }).to_string(),
+            max_docs: None,
+            scroll_size: 100,
+            check_only: false,
+        },
+    )
+    .await;
+    assert!(is_retryable(&result), "delete_by_query: {result:?}");
+    let result = shard_call(
+        &members,
+        other,
+        replica,
+        ShardOp::Search {
+            index: "orders".to_string(),
+            body_json: json!({ "query": { "match_all": {} } }).to_string(),
+            params_json: "{}".to_string(),
+        },
+    )
+    .await;
+    assert!(is_retryable(&result), "search: {result:?}");
+
+    // A read of the shard is answered from the frozen replica copy, which has
+    // the document; the user index on this member does not.
+    let get = ShardOp::GetDoc {
+        index: "orders".to_string(),
+        id: id.clone(),
+        source: None,
+        source_includes: None,
+        source_excludes: None,
+        replica: false,
+        shard: 0,
+    };
+    let result = shard_call(&members, other, replica, get).await;
+    assert_eq!(result.status, 200, "get: {result:?}");
+    assert!(result.body.contains("title"), "get: {result:?}");
+    assert!(
+        user_source(&members[replica], &id).await.is_none(),
+        "the user index on the replica does not hold {id} yet"
+    );
+
+    // A replica copy is refused, and the shard this member already owns is
+    // not fenced.
+    let result = shard_call(&members, other, replica, index_doc(&id, true)).await;
+    assert_eq!(result.status, 409, "{result:?}");
+    assert!(result.body.contains("shard_primary_moved"), "{result:?}");
+    let result = shard_call(&members, other, replica, index_doc(&own_id, false)).await;
+    assert!(
+        (200..300).contains(&result.status),
+        "a write to the member's own shard: {result:?}"
+    );
+
+    // Dropping the fence lifts every refusal.
+    drop(fence);
+    let result = shard_call(&members, other, replica, index_doc(&id, true)).await;
+    assert!(
+        (200..300).contains(&result.status),
+        "a replica copy after the fence: {result:?}"
+    );
+    let result = shard_call(
+        &members,
+        other,
+        replica,
+        ShardOp::Search {
+            index: "orders".to_string(),
+            body_json: json!({ "query": { "match_all": {} } }).to_string(),
+            params_json: "{}".to_string(),
+        },
+    )
+    .await;
+    assert_eq!(result.status, 200, "search after the fence: {result:?}");
 
     for member in &members {
         let _ = member.shutdown.send(true);

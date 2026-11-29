@@ -19,8 +19,15 @@
 //! answer again, and the primary then publishes it back into the in-sync
 //! set. [`fanout_search`] asks every
 //! primary and merges hits. If a primary does not answer, a GET or a search
-//! of that shard reads a replica copy. Single-node mode (`has_cluster`
-//! false) returns before any of this.
+//! of that shard reads a replica copy. A write to that shard fails until the
+//! leader promotes an in-sync replica (`cluster.primary_failover_timeout_ms`,
+//! off by default). While the promoted node copies its replica store it
+//! answers the shard's primary operations with the retryable `shard_not_ready`
+//! and reads the shard from that store. The new primary then refuses
+//! `replica: true` copies of
+//! the shard with 409 `shard_primary_moved`, so an old primary that has not
+//! applied the move cannot count it toward a write quorum. Single-node mode
+//! (`has_cluster` false) returns before any of this.
 //!
 //! Replica bytes live in a hidden per-shard index, not in the user index, so
 //! a primary search does not count them twice. The owner's handler does not
@@ -460,6 +467,12 @@ pub(crate) async fn fanout_search(
     let mut parts: Vec<Value> = Vec::with_capacity(targets.len());
     for target in &targets {
         let (status, value) = if target == &me {
+            if state.engine.promoting_index(index) {
+                return Some(shard_failure(
+                    target,
+                    "a shard of this index is being filled from its replica copy",
+                ));
+            }
             let response = Box::pin(search_shard_local(
                 state.clone(),
                 index.to_string(),
@@ -643,6 +656,9 @@ impl ApiShardHandler {
 #[async_trait::async_trait]
 impl xerj_cluster::ShardHandler for ApiShardHandler {
     async fn handle(&self, op: ShardOp) -> ShardResult {
+        if let Some(refusal) = refuse_while_promoting(&self.state, &op) {
+            return refusal;
+        }
         match op {
             ShardOp::IndexDoc {
                 index,
@@ -680,6 +696,13 @@ impl xerj_cluster::ShardHandler for ApiShardHandler {
                 replica,
                 shard,
             } => {
+                // While this node copies its replica store into the index,
+                // the index is half full. The store is frozen (it refuses
+                // copies), so read it.
+                let (replica, shard) = match self.state.engine.promoting_shard_of(&index, &id) {
+                    Some(promoting) if !replica => (true, promoting),
+                    _ => (replica, shard),
+                };
                 local_get(
                     &self.state,
                     &index,
@@ -833,6 +856,11 @@ async fn local_index(
         Ok(store) => store,
         Err(result) => return result,
     };
+    if replica {
+        if let Some(refusal) = refuse_copy_to_primary(state, index, shard) {
+            return refusal;
+        }
+    }
     if open_store(state, &store).await.is_err() {
         return ShardResult::http(503, shard_not_ready_body(index));
     }
@@ -983,6 +1011,11 @@ async fn local_delete(
         Ok(store) => store,
         Err(result) => return result,
     };
+    if replica {
+        if let Some(refusal) = refuse_copy_to_primary(state, index, shard) {
+            return refusal;
+        }
+    }
     let idx = match open_store(state, &store).await {
         Ok(idx) => idx,
         Err(_) => return ShardResult::http(503, shard_not_ready_body(index)),
@@ -1090,6 +1123,90 @@ fn doc_store(index: &str, replica: bool, shard: u32) -> Result<String, ShardResu
             .to_string(),
         )
     })
+}
+
+/// Refuse a primary operation that would run while this node is copying a
+/// replica store into the user index it touches.
+///
+/// Members that have applied a promotion already forward the shard's writes
+/// here, but this node's own routing table names the old primary until its
+/// copy ends. A write that landed first could be overwritten by the older
+/// replica copy, a delete could be undone by it, and a search would read a
+/// half-filled index. The answer is the `shard_not_ready` that an index which
+/// is not open yet gets, so a forwarder retries it. A bulk is refused whole
+/// while any shard is being copied. Reads of the shard are served from the
+/// replica store instead (see [`ApiShardHandler`]).
+fn refuse_while_promoting(state: &AppState, op: &ShardOp) -> Option<ShardResult> {
+    if !state.engine.promoting_any() {
+        return None;
+    }
+    let (named, busy) = match op {
+        ShardOp::IndexDoc {
+            replica: false,
+            index,
+            id,
+            ..
+        }
+        | ShardOp::DeleteDoc {
+            replica: false,
+            index,
+            id,
+            ..
+        } => (
+            index.as_str(),
+            state.engine.promoting_shard_of(index, id).is_some(),
+        ),
+        ShardOp::UpdateDoc { index, id, .. } => {
+            let concrete = concrete_index_name(&state.engine, index);
+            (
+                index.as_str(),
+                state.engine.promoting_shard_of(&concrete, id).is_some(),
+            )
+        }
+        ShardOp::Bulk { default_index, .. } => (default_index.as_deref().unwrap_or("_bulk"), true),
+        ShardOp::UpdateByQuery { index, .. } | ShardOp::DeleteByQuery { index, .. } => (
+            index.as_str(),
+            state
+                .engine
+                .promoting_index(&concrete_index_name(&state.engine, index)),
+        ),
+        ShardOp::Search { index, .. } if !index.starts_with(".xerj_replica_") => (
+            index.as_str(),
+            state
+                .engine
+                .promoting_index(&concrete_index_name(&state.engine, index)),
+        ),
+        _ => return None,
+    };
+    busy.then(|| ShardResult::http(503, shard_not_ready_body(named)))
+}
+
+/// The refusal for a `replica: true` copy of a shard this node is the primary
+/// of, or is becoming it.
+///
+/// A copy that arrives here comes from a primary that has not applied the
+/// promotion. It must not be taken: this node would count toward that old
+/// primary's write quorum for a shard it now owns. `None` when this node is
+/// still only a replica of `shard`, so the copy is applied.
+fn refuse_copy_to_primary(state: &AppState, index: &str, shard: u32) -> Option<ShardResult> {
+    if !state.engine.refuses_replica_copies(index, shard) {
+        return None;
+    }
+    Some(ShardResult::http(
+        409,
+        json!({
+            "error": {
+                "type": "shard_primary_moved",
+                "reason": format!(
+                    "[{index}][{shard}] is served by this node as its primary; the replica copy was refused"
+                ),
+                "index": index,
+                "shard": shard
+            },
+            "status": 409
+        })
+        .to_string(),
+    ))
 }
 
 fn quorum_nack(index: &str, needed: usize, got: usize, detail: &str) -> ShardResult {
@@ -1593,6 +1710,9 @@ async fn retain_replica_docs(
         Ok(store) => store,
         Err(result) => return result,
     };
+    if let Some(refusal) = refuse_copy_to_primary(state, index, shard) {
+        return refusal;
+    }
     let idx = match open_store(state, &store).await {
         Ok(idx) => idx,
         Err(_) => return ShardResult::http(503, shard_not_ready_body(index)),

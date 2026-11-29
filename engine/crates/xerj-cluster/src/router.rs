@@ -257,6 +257,50 @@ impl ShardRouter {
         self.routing_table.get(&(index.to_string(), shard)).cloned()
     }
 
+    /// `true` when `index` has a shard plan, even one with a shard that has
+    /// no primary yet.
+    pub fn has_plan(&self, index: &str) -> bool {
+        self.index_shards.contains_key(index)
+    }
+
+    /// Every planned primary as `(index, shard, node_id)`, sorted.
+    pub fn primaries(&self) -> Vec<(String, u32, String)> {
+        let mut rows: Vec<(String, u32, String)> = self
+            .routing_table
+            .iter()
+            .map(|((index, shard), node_id)| (index.clone(), *shard, node_id.clone()))
+            .collect();
+        rows.sort();
+        rows
+    }
+
+    /// Make `node_id` the primary of `shard`, when it is one of that shard's
+    /// placed replicas, and report whether it was.
+    ///
+    /// The new primary leaves the shard's replica and in-sync lists, so a
+    /// later write does not copy to the node that now holds the primary. The
+    /// previous primary is not added to either list. Placement and the
+    /// in-sync set of the other replicas are unchanged. A `node_id` that is
+    /// not a placed replica changes nothing.
+    pub fn promote_replica(&mut self, index: &str, shard: u32, node_id: &str) -> bool {
+        if !self
+            .placed_replicas(index, shard)
+            .iter()
+            .any(|replica| replica == node_id)
+        {
+            return false;
+        }
+        let key = (index.to_string(), shard);
+        self.assign(index, shard, node_id);
+        if let Some(replicas) = self.replica_table.get_mut(&key) {
+            replicas.retain(|replica| replica != node_id);
+        }
+        if let Some(in_sync) = self.in_sync.get_mut(&key) {
+            in_sync.retain(|replica| replica != node_id);
+        }
+        true
+    }
+
     /// Replica node ids a read or a copy uses, excluding the primary.
     ///
     /// This is the in-sync set when one has been published, and otherwise
@@ -600,5 +644,79 @@ mod tests {
 
         router.set_in_sync("missing", 0, &["n2".into()]);
         assert!(router.get_replicas("missing", 0).is_empty());
+    }
+
+    #[test]
+    fn a_promoted_replica_leaves_the_replica_and_in_sync_lists() {
+        let mut router = ShardRouter::new(1);
+        router.assign("orders", 0, "n1");
+        router.add_replica("orders", 0, "n2");
+        router.add_replica("orders", 0, "n3");
+        router.assign("orders", 1, "n2");
+        router.add_replica("orders", 1, "n3");
+
+        assert!(router.promote_replica("orders", 0, "n2"));
+        assert_eq!(router.primary_node("orders", 0).as_deref(), Some("n2"));
+        assert_eq!(router.placed_replicas("orders", 0), vec!["n3".to_string()]);
+        assert_eq!(router.get_replicas("orders", 0), vec!["n3".to_string()]);
+        // The old primary is not added back, and other shards are untouched.
+        assert!(!router
+            .placed_replicas("orders", 0)
+            .contains(&"n1".to_string()));
+        assert_eq!(router.primary_node("orders", 1).as_deref(), Some("n2"));
+        assert_eq!(router.placed_replicas("orders", 1), vec!["n3".to_string()]);
+        assert_eq!(router.shards_owned_by("orders", "n2"), vec![0, 1]);
+        assert!(router.replica_shards_for("orders", "n2").is_empty());
+    }
+
+    #[test]
+    fn promotion_drops_the_node_from_a_published_in_sync_set() {
+        let mut router = ShardRouter::new(1);
+        router.assign("orders", 0, "n1");
+        router.add_replica("orders", 0, "n2");
+        router.add_replica("orders", 0, "n3");
+        router.set_in_sync("orders", 0, &["n2".into(), "n3".into()]);
+
+        assert!(router.promote_replica("orders", 0, "n3"));
+        assert_eq!(router.get_replicas("orders", 0), vec!["n2".to_string()]);
+        assert_eq!(router.placed_replicas("orders", 0), vec!["n2".to_string()]);
+
+        // The last replica going leaves an empty published set, not the
+        // create-time list.
+        assert!(router.promote_replica("orders", 0, "n2"));
+        assert!(router.get_replicas("orders", 0).is_empty());
+        assert!(router.placed_replicas("orders", 0).is_empty());
+    }
+
+    #[test]
+    fn only_a_placed_replica_can_be_promoted() {
+        let mut router = ShardRouter::new(1);
+        router.assign("orders", 0, "n1");
+        router.add_replica("orders", 0, "n2");
+
+        assert!(!router.promote_replica("orders", 0, "n3"));
+        assert!(!router.promote_replica("orders", 0, "n1"));
+        assert!(!router.promote_replica("orders", 9, "n2"));
+        assert!(!router.promote_replica("missing", 0, "n2"));
+        assert_eq!(router.primary_node("orders", 0).as_deref(), Some("n1"));
+        assert_eq!(router.placed_replicas("orders", 0), vec!["n2".to_string()]);
+        assert!(!router.has_plan("missing"));
+        assert!(router.has_plan("orders"));
+    }
+
+    #[test]
+    fn primaries_lists_every_row_sorted() {
+        let mut router = ShardRouter::new(1);
+        router.assign("b", 1, "n2");
+        router.assign("a", 0, "n1");
+        router.assign("b", 0, "n3");
+        assert_eq!(
+            router.primaries(),
+            vec![
+                ("a".to_string(), 0, "n1".to_string()),
+                ("b".to_string(), 0, "n3".to_string()),
+                ("b".to_string(), 1, "n2".to_string()),
+            ]
+        );
     }
 }

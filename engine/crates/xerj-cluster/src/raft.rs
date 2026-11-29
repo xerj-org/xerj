@@ -343,6 +343,8 @@ pub struct RaftNode {
     last_heartbeat: Instant,
     heartbeat_interval: Duration,
     last_heartbeat_sent: Instant,
+    /// When this node last became leader. `None` in any other state.
+    leader_since: Option<Instant>,
 
     // ── Candidate state ──────────────────────────────────────────────────────
     votes_received: usize,
@@ -388,6 +390,7 @@ impl RaftNode {
             last_heartbeat: Instant::now(),
             heartbeat_interval: Duration::from_millis(50),
             last_heartbeat_sent: Instant::now(),
+            leader_since: None,
             votes_received: 0,
         }
     }
@@ -727,6 +730,11 @@ impl RaftNode {
     /// Current role.
     pub fn state(&self) -> &RaftState {
         &self.state
+    }
+
+    /// When this node became leader, or `None` while it is not one.
+    pub fn leader_since(&self) -> Option<Instant> {
+        self.leader_since
     }
 
     /// Force an immediate election timeout — useful in tests and for initial
@@ -1107,6 +1115,7 @@ impl RaftNode {
     fn become_follower(&mut self, leader_id: Option<String>) {
         self.state = RaftState::Follower;
         self.leader_id = leader_id;
+        self.leader_since = None;
         self.votes_received = 0;
         self.election_timeout = Self::random_election_timeout();
         self.last_heartbeat = Instant::now();
@@ -1125,6 +1134,7 @@ impl RaftNode {
         );
         self.state = RaftState::Leader;
         self.leader_id = Some(self.id.clone());
+        self.leader_since = Some(Instant::now());
         self.votes_received = 0;
 
         // Initialize leader volatile state (§5.3)

@@ -17,6 +17,7 @@ use async_trait::async_trait;
 use tokio::sync::{mpsc, watch};
 use tracing::{debug, info, warn};
 
+use crate::liveness::PeerLiveness;
 use crate::metadata::ClusterMetadata;
 use crate::propose::{
     ApplyEffect, ClusterHandle, ClusterView, MetadataApplier, ProposalRequest, ProposeError,
@@ -86,6 +87,9 @@ pub struct ClusterNode {
     waiters: HashMap<u64, Waiter>,
     applier: Option<Arc<dyn MetadataApplier>>,
     view: Arc<RwLock<ClusterView>>,
+    /// Last message per peer and the start of this node's leadership, read
+    /// through [`ClusterHandle::silent_peers`].
+    liveness: Arc<RwLock<PeerLiveness>>,
     /// Applied index for [`ClusterHandle::wait_applied`].
     applied_tx: watch::Sender<u64>,
     /// Role/leader/term change count for [`ClusterHandle::wait_role_change`].
@@ -112,6 +116,7 @@ impl ClusterNode {
         let (applied_tx, applied_rx) = watch::channel(0u64);
         let (roles_tx, roles_rx) = watch::channel(0u64);
         let (backfill_tx, backfill_rx) = watch::channel(0u64);
+        let liveness = Arc::new(RwLock::new(PeerLiveness::default()));
         let shard = transport.shard_rpc();
         let mut members = peers.clone();
         members.push(id.clone());
@@ -122,6 +127,7 @@ impl ClusterNode {
             members,
             tx,
             Arc::clone(&view),
+            Arc::clone(&liveness),
             RunLoopSignals {
                 applied: applied_rx,
                 roles: roles_rx,
@@ -138,6 +144,7 @@ impl ClusterNode {
             waiters: HashMap::new(),
             applier: None,
             view,
+            liveness,
             applied_tx,
             roles_tx,
             backfill_tx: Arc::new(backfill_tx),
@@ -233,7 +240,7 @@ impl ClusterNode {
     /// Process a single inbound message from a peer.
     pub async fn handle_message(&mut self, from: &str, msg: RaftMessage) -> Result<()> {
         debug!(node = %self.raft.id, %from, "Handling inbound Raft message");
-        let _ = from; // currently unused directly — sender is embedded in message
+        self.note_peer_message(from);
         if let RaftMessage::ForwardRejected {
             request_id,
             leader_id,
@@ -327,6 +334,18 @@ impl ClusterNode {
     }
 
     // ── Private helpers ───────────────────────────────────────────────────────
+
+    /// Record that `from` sent this node a message just now. A sender that is
+    /// not a peer is ignored, so the table stays the size of the ring.
+    fn note_peer_message(&self, from: &str) {
+        if !self.raft.peers().iter().any(|peer| peer == from) {
+            return;
+        }
+        self.liveness
+            .write()
+            .unwrap_or_else(|e| e.into_inner())
+            .record_message(from, Instant::now());
+    }
 
     async fn dispatch(&self, msgs: Vec<OutboundMessage>) -> Result<()> {
         for out in msgs {
@@ -424,6 +443,10 @@ impl ClusterNode {
             view.applied_index = view.applied_index.max(applied);
             role_changed
         };
+        self.liveness
+            .write()
+            .unwrap_or_else(|e| e.into_inner())
+            .set_leader_since(self.raft.leader_since());
         if role_changed {
             self.roles_tx.send_modify(|changes| *changes += 1);
         }
@@ -993,5 +1016,125 @@ mod tests {
             leaders, 1,
             "exactly one leader must be elected while ClusterRunner::run() drives the cluster"
         );
+    }
+
+    /// The leader reports a peer silent from the later of its last message and
+    /// the start of the term. A node that is not leader reports nobody, and a
+    /// peer that sent something inside the window is not reported.
+    #[tokio::test]
+    async fn only_the_leader_reports_a_peer_silent_for_the_window() {
+        let mut nodes = make_cluster(&["n1", "n2", "n3"]).await;
+        let mut node = nodes.remove(0);
+        let handle = node.handle();
+        let window = Duration::from_millis(250);
+
+        assert!(handle.silent_peers(Duration::ZERO).is_empty());
+        node.raft.force_election_timeout();
+        node.tick().await.unwrap();
+        assert!(!node.is_leader(), "one vote of three is not a majority");
+        assert!(node.raft.leader_since().is_none());
+        assert!(handle.silent_peers(Duration::ZERO).is_empty());
+
+        let term = node.raft.current_term();
+        node.handle_message(
+            "n2",
+            RaftMessage::RequestVoteResponse {
+                from: "n2".to_string(),
+                term,
+                vote_granted: true,
+            },
+        )
+        .await
+        .unwrap();
+        assert!(node.is_leader());
+        assert!(node.raft.leader_since().is_some());
+
+        // Nobody has spoken since this node took the term.
+        assert!(handle.silent_peers(window).is_empty());
+        tokio::time::sleep(window + Duration::from_millis(50)).await;
+        assert_eq!(
+            handle.silent_peers(window),
+            vec!["n2".to_string(), "n3".to_string()]
+        );
+
+        // Any message from a peer restarts its window.
+        node.handle_message(
+            "n2",
+            RaftMessage::AppendEntriesResponse {
+                from: "n2".to_string(),
+                term,
+                success: true,
+                match_index: 0,
+            },
+        )
+        .await
+        .unwrap();
+        assert_eq!(handle.silent_peers(window), vec!["n3".to_string()]);
+
+        // Stepping down ends the leader's view.
+        node.handle_message(
+            "n3",
+            RaftMessage::RequestVote {
+                term: term + 1,
+                candidate_id: "n3".to_string(),
+                last_log_index: u64::MAX,
+                last_log_term: u64::MAX,
+            },
+        )
+        .await
+        .unwrap();
+        assert!(!node.is_leader());
+        assert!(node.raft.leader_since().is_none());
+        assert!(handle.silent_peers(Duration::ZERO).is_empty());
+    }
+
+    /// The runner starts the failover loop only for an applier that opts in.
+    #[tokio::test]
+    async fn the_runner_runs_primary_failover_only_when_the_applier_opts_in() {
+        use crate::runner::ClusterRunner;
+        use std::sync::atomic::{AtomicU64, Ordering};
+        use tokio::sync::watch;
+
+        struct FailoverApplier {
+            enabled: bool,
+            passes: Arc<AtomicU64>,
+        }
+
+        #[async_trait::async_trait]
+        impl MetadataApplier for FailoverApplier {
+            async fn apply_metadata(&self, _command: &ClusterCommand) -> ApplyEffect {
+                ApplyEffect::Applied
+            }
+            fn primary_failover_enabled(&self) -> bool {
+                self.enabled
+            }
+            async fn failover_down_primaries(&self) {
+                self.passes.fetch_add(1, Ordering::SeqCst);
+            }
+        }
+
+        let mut counts = Vec::new();
+        for enabled in [true, false] {
+            let mut nodes = make_cluster(&["n1"]).await;
+            let mut node = nodes.remove(0);
+            let passes = Arc::new(AtomicU64::new(0));
+            node.set_applier(Arc::new(FailoverApplier {
+                enabled,
+                passes: Arc::clone(&passes),
+            }));
+            let handle = node.handle();
+            let (shutdown, shutdown_rx) = watch::channel(false);
+            let mut runner = ClusterRunner::new(node, Duration::from_millis(5), shutdown_rx);
+            let task = tokio::spawn(async move { runner.run().await });
+            // Two backfill passes are 200 ms apart; the failover loop uses
+            // the same cadence, so it has run by the time the second ends.
+            let first = handle.wait_backfill_pass(0).await.unwrap();
+            handle.wait_backfill_pass(first).await.unwrap();
+            let _ = shutdown.send(true);
+            task.await.unwrap();
+            counts.push(passes.load(Ordering::SeqCst));
+        }
+        assert!(counts[0] >= 1, "an applier that opted in is called");
+        assert_eq!(counts[1], 0, "the default applier is never called");
     }
 }

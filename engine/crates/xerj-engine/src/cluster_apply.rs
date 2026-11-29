@@ -5,7 +5,9 @@
 //! mapping, or settings change on every member. It must not propose.
 
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 
+use dashmap::{DashMap, DashSet};
 use serde::Deserialize;
 use serde_json::Value;
 use xerj_cluster::{ApplyEffect, ClusterCommand, MetadataApplier, ProposeError};
@@ -28,6 +30,79 @@ pub struct ReplicatedIndexSpec {
     pub aliases: Value,
 }
 
+/// Primary-promotion state that lives in memory only.
+///
+/// Nothing here is replicated or persisted. A restart replays the log, which
+/// rebuilds the routing table; this state starts empty.
+#[derive(Default)]
+pub(crate) struct PromotionState {
+    /// Shards whose replica store this node is copying into the user index.
+    promoting: DashSet<(String, u32)>,
+    /// When this node, as leader, last proposed a promotion for a shard.
+    proposed: DashMap<(String, u32), Instant>,
+}
+
+/// Holds a shard in [`PromotionState::promoting`] until it is dropped.
+#[must_use = "the shard is fenced only while this is held"]
+pub struct PromotionFence<'a> {
+    state: &'a PromotionState,
+    key: (String, u32),
+}
+
+impl Drop for PromotionFence<'_> {
+    fn drop(&mut self) {
+        self.state.promoting.remove(&self.key);
+    }
+}
+
+impl PromotionState {
+    /// Mark `shard` as being filled from its replica store.
+    pub(crate) fn begin(&self, index: &str, shard: u32) -> PromotionFence<'_> {
+        let key = (index.to_string(), shard);
+        self.promoting.insert(key.clone());
+        PromotionFence { state: self, key }
+    }
+
+    pub(crate) fn is_promoting(&self, index: &str, shard: u32) -> bool {
+        !self.promoting.is_empty() && self.promoting.contains(&(index.to_string(), shard))
+    }
+
+    pub(crate) fn any_promoting(&self) -> bool {
+        !self.promoting.is_empty()
+    }
+
+    pub(crate) fn index_promoting(&self, index: &str) -> bool {
+        !self.promoting.is_empty() && self.promoting.iter().any(|entry| entry.0 == index)
+    }
+
+    /// `true` when no promotion was proposed for this shard in the last
+    /// `cooldown`, and records one now.
+    ///
+    /// A proposal that is refused or times out is not retried every pass: the
+    /// same refusal would commit another log entry each time.
+    fn claim_proposal(&self, index: &str, shard: u32, cooldown: Duration) -> bool {
+        use dashmap::mapref::entry::Entry;
+        let now = Instant::now();
+        match self.proposed.entry((index.to_string(), shard)) {
+            Entry::Occupied(mut last) => {
+                if now.saturating_duration_since(*last.get()) < cooldown {
+                    return false;
+                }
+                last.insert(now);
+                true
+            }
+            Entry::Vacant(slot) => {
+                slot.insert(now);
+                true
+            }
+        }
+    }
+
+    fn forget_proposal(&self, index: &str, shard: u32) {
+        self.proposed.remove(&(index.to_string(), shard));
+    }
+}
+
 /// Engine applier installed on the cluster node before the runner starts.
 pub struct EngineMetadataApplier {
     pub engine: Arc<Engine>,
@@ -41,6 +116,14 @@ impl MetadataApplier for EngineMetadataApplier {
 
     async fn backfill_local_replicas(&self) {
         self.engine.backfill_out_of_sync_replicas().await;
+    }
+
+    fn primary_failover_enabled(&self) -> bool {
+        self.engine.primary_failover_timeout().is_some()
+    }
+
+    async fn failover_down_primaries(&self) {
+        self.engine.failover_down_primaries().await;
     }
 }
 
@@ -215,6 +298,95 @@ impl Engine {
                 }
             }
         }
+    }
+
+    /// As the Raft leader, move each primary held by a silent member to the
+    /// first live replica in that shard's in-sync set.
+    ///
+    /// One pass. The cluster runner calls it again. A member counts as down
+    /// after `cluster.primary_failover_timeout_ms` with no Raft message,
+    /// measured from the later of its last message and the start of this
+    /// node's term (see [`xerj_cluster::ClusterHandle::silent_peers`]). The
+    /// pass proposes one [`ClusterCommand::AssignShard`] per affected shard
+    /// and waits for each to apply here. A shard whose in-sync set has no
+    /// live replica is left alone, and nothing is proposed when failover is
+    /// off or this node is not the leader.
+    ///
+    /// A promotion that was refused or did not commit is not proposed again
+    /// for another timeout window. A proposal error ends the pass: the same
+    /// error would meet every later shard.
+    pub async fn failover_down_primaries(&self) {
+        let Some(timeout) = self.primary_failover_timeout() else {
+            return;
+        };
+        let Some(handle) = self.cluster_handle() else {
+            return;
+        };
+        let down = handle.silent_peers(timeout);
+        if down.is_empty() {
+            return;
+        }
+        for (index, shard, target) in self.promotion_targets(&down) {
+            if !self.promotion.claim_proposal(&index, shard, timeout) {
+                continue;
+            }
+            let command = ClusterCommand::AssignShard {
+                index: index.clone(),
+                shard,
+                node_id: target.clone(),
+            };
+            match handle.propose(command).await {
+                Ok(ApplyEffect::Applied) => {
+                    self.promotion.forget_proposal(&index, shard);
+                    tracing::info!(
+                        index = %index,
+                        shard,
+                        new_primary = %target,
+                        "promoted an in-sync replica after its primary's node went silent"
+                    );
+                }
+                Ok(other) => {
+                    tracing::warn!(
+                        index = %index,
+                        shard,
+                        target = %target,
+                        effect = ?other,
+                        "primary promotion committed but was not applied"
+                    );
+                }
+                Err(err) => {
+                    tracing::warn!(
+                        index = %index,
+                        shard,
+                        target = %target,
+                        error = %err,
+                        "primary promotion was not acknowledged"
+                    );
+                    break;
+                }
+            }
+        }
+    }
+
+    /// `(index, shard, replica)` for every primary on a node in `down` that
+    /// has a replica to take it.
+    ///
+    /// The replica is the first one in the shard's in-sync list that is not
+    /// itself down. A shard with none is left out.
+    fn promotion_targets(&self, down: &[String]) -> Vec<(String, u32, String)> {
+        let router = self.shard_router.read();
+        router
+            .primaries()
+            .into_iter()
+            .filter(|(_, _, owner)| down.contains(owner))
+            .filter_map(|(index, shard, _)| {
+                let target = router
+                    .get_replicas(&index, shard)
+                    .into_iter()
+                    .find(|replica| !down.contains(replica))?;
+                Some((index, shard, target))
+            })
+            .collect()
     }
 
     /// Forward one shard operation to `owner`. A failure is not a local write.
@@ -428,10 +600,7 @@ async fn apply_committed(engine: &Engine, command: &ClusterCommand) -> ApplyEffe
             index,
             shard,
             node_id,
-        } => {
-            engine.assign_one_shard(index, *shard, node_id);
-            ApplyEffect::Applied
-        }
+        } => apply_assign_shard(engine, index, *shard, node_id).await,
         ClusterCommand::SetShardInSync {
             index,
             shard,
@@ -444,6 +613,119 @@ async fn apply_committed(engine: &Engine, command: &ClusterCommand) -> ApplyEffe
         // They do not change this node's indices.
         _ => ApplyEffect::Applied,
     }
+}
+
+/// Apply a committed `AssignShard`.
+///
+/// Naming one of the shard's placed replicas as primary is a promotion. It
+/// only takes effect when that replica is in the shard's in-sync set at this
+/// log index: a replica that missed an acknowledged write must not become the
+/// primary, so the entry is refused (and refused the same way on every
+/// member). On the promoted node the replica store is copied into the user
+/// index and dropped before the router names this node; on every other
+/// member only the router changes. The new primary leaves the shard's
+/// replica and in-sync lists.
+///
+/// Any other node id is assigned as before. An index with no shard plan here
+/// is left alone: its create was deleted, or never planned, and a stray
+/// primary row would stop a later create from installing its plan.
+async fn apply_assign_shard(
+    engine: &Engine,
+    index: &str,
+    shard: u32,
+    node_id: &str,
+) -> ApplyEffect {
+    if !engine.has_shard_plan(index) {
+        return ApplyEffect::NotFound;
+    }
+    let is_placed_replica = engine
+        .placed_replica_nodes(index, shard)
+        .iter()
+        .any(|id| id == node_id);
+    if !is_placed_replica {
+        engine.assign_one_shard(index, shard, node_id);
+        return ApplyEffect::Applied;
+    }
+    let in_sync = engine
+        .replica_nodes(index, shard)
+        .iter()
+        .any(|id| id == node_id);
+    if !in_sync {
+        return ApplyEffect::Failed(format!(
+            "replica [{node_id}] of [{index}] shard {shard} is not in sync and was not promoted"
+        ));
+    }
+    if node_id != engine.routing_node_id() {
+        engine.promote_shard_replica(index, shard, node_id);
+        return ApplyEffect::Applied;
+    }
+    match promote_local_replica(engine, index, shard).await {
+        Ok(()) => ApplyEffect::Applied,
+        Err(reason) => {
+            tracing::error!(
+                index = %index,
+                shard,
+                error = %reason,
+                "promotion committed but this node could not take the shard; it still routes to the old primary"
+            );
+            ApplyEffect::Failed(reason)
+        }
+    }
+}
+
+/// Copy this node's replica store of `shard` into the user index, drop the
+/// store, and only then route the shard to this node.
+///
+/// Until it finishes, [`Engine::refuses_replica_copies`] is true for the
+/// shard, so an old primary that has not applied the move cannot add a copy
+/// the store is about to lose, and the shard handler refuses the shard's
+/// other primary operations with a retryable `shard_not_ready` (members that
+/// applied the move already forward them here) and reads from the store. A
+/// failure at any step leaves the router as it was: documents already
+/// copied are an upsert of what the store holds, and a retry copies them
+/// again. The copy runs on the Raft task, so its length is the length of the
+/// shard.
+async fn promote_local_replica(
+    engine: &Engine,
+    index: &str,
+    shard: u32,
+) -> std::result::Result<(), String> {
+    let _fence = engine.begin_promotion(index, shard);
+    let store = xerj_cluster::replica_index_name(index, shard).ok_or_else(|| {
+        format!("replica index name for [{index}] shard {shard} is not a valid index name")
+    })?;
+    let source = engine
+        .get_index(&store)
+        .map_err(|err| format!("replica store [{store}] is not open: {err}"))?;
+    let target = engine
+        .get_index(index)
+        .map_err(|err| format!("index [{index}] is not open: {err}"))?;
+    let mut copied = 0usize;
+    for id in source.live_document_ids() {
+        let doc = match source.get_document(&id).await {
+            Ok(Some(doc)) => doc,
+            Ok(None) => continue,
+            Err(err) => return Err(format!("reading [{store}] document [{id}]: {err}")),
+        };
+        target
+            .index_document_with_version(Some(id.clone()), doc, None, None)
+            .await
+            .map_err(|err| format!("copying [{id}] from [{store}] into [{index}]: {err}"))?;
+        copied += 1;
+    }
+    match engine.delete_index_local(&store).await {
+        Ok(()) => {}
+        Err(err) if is_not_found(&err) => {}
+        Err(err) => return Err(format!("removing replica store [{store}]: {err}")),
+    }
+    engine.promote_shard_replica(index, shard, &engine.routing_node_id());
+    tracing::info!(
+        index = %index,
+        shard,
+        copied,
+        "this node is now the primary: copied the replica store into the index and dropped it"
+    );
+    Ok(())
 }
 
 async fn apply_create(engine: &Engine, name: &str, schema_json: &str) -> ApplyEffect {
@@ -612,5 +894,298 @@ async fn apply_settings(engine: &Engine, index: &str, settings_json: &str) -> Ap
         Ok(()) => ApplyEffect::Applied,
         Err(e) if is_not_found(&e) => ApplyEffect::NotFound,
         Err(e) => ApplyEffect::Failed(e.to_string()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+    use xerj_cluster::node::in_memory::{InMemoryBus, InMemoryTransport};
+    use xerj_cluster::ClusterNode;
+
+    struct Member {
+        engine: Arc<Engine>,
+        applier: EngineMetadataApplier,
+        _node: ClusterNode,
+        _dir: tempfile::TempDir,
+    }
+
+    /// Cluster member `id` of `n1..n3`, with `orders` created from a
+    /// one-replica plan: shard 0 on n1 copied to n2, shard 1 on n2 copied to
+    /// n3, shard 2 on n3 copied to n1.
+    async fn member(id: &str) -> Member {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let mut config = xerj_common::config::Config::default();
+        config.server.data_dir = dir.path().to_string_lossy().into_owned();
+        let engine = Arc::new(Engine::new(config).expect("engine"));
+        let ids = ["n1", "n2", "n3"];
+        let peers = ids
+            .iter()
+            .filter(|peer| **peer != id)
+            .map(|peer| (*peer).to_string())
+            .collect();
+        let transport = InMemoryTransport::new(id.to_string(), InMemoryBus::new()).await;
+        let node = ClusterNode::new(id.to_string(), peers, Box::new(transport));
+        engine.attach_cluster(node.handle());
+        let applier = EngineMetadataApplier {
+            engine: Arc::clone(&engine),
+        };
+        let members: Vec<String> = ids.iter().map(|id| (*id).to_string()).collect();
+        let envelope = json!({
+            "v": 1,
+            "kind": "index_create",
+            "schema": serde_json::to_value(Schema::empty()).expect("schema"),
+            "settings": { "index": { "number_of_replicas": 1 } },
+            "mappings": null,
+            "index_settings": null,
+            "aliases": null,
+            "shard_plan": xerj_cluster::shard_plan(&members, 1),
+        });
+        let effect = applier
+            .apply_metadata(&ClusterCommand::CreateIndex {
+                name: "orders".to_string(),
+                schema_json: envelope.to_string(),
+            })
+            .await;
+        assert_eq!(effect, ApplyEffect::Applied);
+        Member {
+            engine,
+            applier,
+            _node: node,
+            _dir: dir,
+        }
+    }
+
+    async fn assign(member: &Member, shard: u32, node_id: &str) -> ApplyEffect {
+        member
+            .applier
+            .apply_metadata(&ClusterCommand::AssignShard {
+                index: "orders".to_string(),
+                shard,
+                node_id: node_id.to_string(),
+            })
+            .await
+    }
+
+    async fn title(engine: &Engine, index: &str, id: &str) -> Option<String> {
+        let doc = engine
+            .get_index(index)
+            .ok()?
+            .get_document(id)
+            .await
+            .expect("get")?;
+        doc.get("title").and_then(Value::as_str).map(str::to_string)
+    }
+
+    async fn fill_store(engine: &Engine, store: &str, ids: &[&str]) {
+        let store = engine.get_index(store).expect("replica store");
+        for id in ids {
+            store
+                .index_document(
+                    Some((*id).to_string()),
+                    json!({ "title": format!("t-{id}") }),
+                )
+                .await
+                .expect("index into store");
+        }
+    }
+
+    #[tokio::test]
+    async fn the_promoted_node_copies_its_store_drops_it_and_routes_to_itself() {
+        let n2 = member("n2").await;
+        let store = ".xerj_replica_orders_0";
+        fill_store(&n2.engine, store, &["a", "b", "c"]).await;
+        assert_eq!(n2.engine.shard_primary("orders", 0).as_deref(), Some("n1"));
+        assert_eq!(n2.engine.replica_nodes("orders", 0), vec!["n2".to_string()]);
+        assert!(!n2.engine.refuses_replica_copies("orders", 0));
+
+        assert_eq!(assign(&n2, 0, "n2").await, ApplyEffect::Applied);
+
+        for id in ["a", "b", "c"] {
+            assert_eq!(
+                title(&n2.engine, "orders", id).await,
+                Some(format!("t-{id}")),
+                "{id} is in the user index"
+            );
+        }
+        assert!(n2.engine.get_index(store).is_err(), "the store is dropped");
+        assert_eq!(n2.engine.shard_primary("orders", 0).as_deref(), Some("n2"));
+        assert!(n2.engine.replica_nodes("orders", 0).is_empty());
+        assert!(n2.engine.placed_replica_nodes("orders", 0).is_empty());
+        assert!(n2.engine.local_replica_shards("orders").is_empty());
+        assert_eq!(n2.engine.shards_owned_by("orders", "n2"), vec![0, 1]);
+        assert!(
+            n2.engine.refuses_replica_copies("orders", 0),
+            "the new primary refuses replica copies of the shard"
+        );
+        assert!(
+            !n2.engine.refuses_replica_copies("orders", 2),
+            "a shard this node does not own is not fenced"
+        );
+
+        // Replaying the committed entry finds the node already primary.
+        assert_eq!(assign(&n2, 0, "n2").await, ApplyEffect::Applied);
+        assert_eq!(n2.engine.shard_primary("orders", 0).as_deref(), Some("n2"));
+    }
+
+    #[tokio::test]
+    async fn a_member_that_is_not_promoted_only_re_routes() {
+        let n3 = member("n3").await;
+        let own_store = ".xerj_replica_orders_1";
+        fill_store(&n3.engine, own_store, &["kept"]).await;
+
+        assert_eq!(assign(&n3, 0, "n2").await, ApplyEffect::Applied);
+
+        assert_eq!(n3.engine.shard_primary("orders", 0).as_deref(), Some("n2"));
+        assert!(n3.engine.replica_nodes("orders", 0).is_empty());
+        assert!(!n3.engine.refuses_replica_copies("orders", 0));
+        assert_eq!(
+            title(&n3.engine, own_store, "kept").await.as_deref(),
+            Some("t-kept"),
+            "its own replica store is untouched"
+        );
+        assert!(title(&n3.engine, "orders", "kept").await.is_none());
+    }
+
+    #[tokio::test]
+    async fn a_replica_that_is_not_in_sync_is_not_promoted() {
+        for id in ["n2", "n3"] {
+            let member = member(id).await;
+            let effect = member
+                .applier
+                .apply_metadata(&ClusterCommand::SetShardInSync {
+                    index: "orders".to_string(),
+                    shard: 0,
+                    nodes: Vec::new(),
+                })
+                .await;
+            assert_eq!(effect, ApplyEffect::Applied);
+
+            assert!(matches!(
+                assign(&member, 0, "n2").await,
+                ApplyEffect::Failed(reason) if reason.contains("not in sync")
+            ));
+            assert_eq!(
+                member.engine.shard_primary("orders", 0).as_deref(),
+                Some("n1"),
+                "{id} keeps the old primary"
+            );
+            assert_eq!(
+                member.engine.placed_replica_nodes("orders", 0),
+                vec!["n2".to_string()]
+            );
+            assert!(!member.engine.refuses_replica_copies("orders", 0));
+        }
+    }
+
+    #[tokio::test]
+    async fn a_promotion_that_cannot_copy_leaves_the_router_alone_and_the_shard_unfenced() {
+        let n2 = member("n2").await;
+        n2.engine
+            .delete_index_local(".xerj_replica_orders_0")
+            .await
+            .expect("drop the store");
+
+        assert!(matches!(
+            assign(&n2, 0, "n2").await,
+            ApplyEffect::Failed(reason) if reason.contains("is not open")
+        ));
+        assert_eq!(n2.engine.shard_primary("orders", 0).as_deref(), Some("n1"));
+        assert_eq!(n2.engine.replica_nodes("orders", 0), vec!["n2".to_string()]);
+        assert!(
+            !n2.engine.refuses_replica_copies("orders", 0),
+            "a failed copy releases the fence"
+        );
+    }
+
+    #[tokio::test]
+    async fn assigning_a_node_that_is_not_a_replica_is_a_plain_assignment() {
+        let n2 = member("n2").await;
+        assert_eq!(assign(&n2, 0, "n3").await, ApplyEffect::Applied);
+        assert_eq!(n2.engine.shard_primary("orders", 0).as_deref(), Some("n3"));
+        assert_eq!(
+            n2.engine.placed_replica_nodes("orders", 0),
+            vec!["n2".to_string()],
+            "placement is not changed"
+        );
+
+        let effect = n2
+            .applier
+            .apply_metadata(&ClusterCommand::AssignShard {
+                index: "ghost".to_string(),
+                shard: 0,
+                node_id: "n2".to_string(),
+            })
+            .await;
+        assert_eq!(effect, ApplyEffect::NotFound);
+        assert!(!n2.engine.has_shard_plan("ghost"));
+        assert!(n2.engine.shard_primary("ghost", 0).is_none());
+    }
+
+    #[test]
+    fn a_proposal_is_not_repeated_inside_its_cooldown() {
+        let state = PromotionState::default();
+        let cooldown = Duration::from_secs(60);
+        assert!(state.claim_proposal("orders", 0, cooldown));
+        assert!(!state.claim_proposal("orders", 0, cooldown));
+        assert!(state.claim_proposal("orders", 1, cooldown));
+        assert!(state.claim_proposal("other", 0, cooldown));
+
+        state.forget_proposal("orders", 0);
+        assert!(state.claim_proposal("orders", 0, cooldown));
+        assert!(state.claim_proposal("orders", 0, Duration::ZERO));
+    }
+
+    #[test]
+    fn the_fence_holds_a_shard_until_it_is_dropped() {
+        let state = PromotionState::default();
+        assert!(!state.is_promoting("orders", 0));
+        assert!(!state.any_promoting());
+        {
+            let _fence = state.begin("orders", 0);
+            assert!(state.is_promoting("orders", 0));
+            assert!(!state.is_promoting("orders", 1));
+            assert!(state.any_promoting());
+            assert!(state.index_promoting("orders"));
+            assert!(!state.index_promoting("other"));
+        }
+        assert!(!state.is_promoting("orders", 0));
+        assert!(!state.any_promoting());
+        assert!(!state.index_promoting("orders"));
+    }
+
+    #[tokio::test]
+    async fn a_fenced_shard_names_only_the_documents_that_route_to_it() {
+        let n2 = member("n2").await;
+        let id_on = |shard: u32| {
+            (0..4_096)
+                .map(|n| format!("doc{n}"))
+                .find(|id| {
+                    n2.engine
+                        .primary_of("orders", id)
+                        .ok()
+                        .flatten()
+                        .is_some_and(|(doc_shard, _)| doc_shard == shard)
+                })
+                .expect("an id on the shard")
+        };
+        let (on_zero, on_one) = (id_on(0), id_on(1));
+        assert_eq!(n2.engine.promoting_shard_of("orders", &on_zero), None);
+        assert!(!n2.engine.promoting_any());
+
+        let fence = n2.engine.begin_promotion("orders", 0);
+        assert_eq!(n2.engine.promoting_shard_of("orders", &on_zero), Some(0));
+        assert_eq!(n2.engine.promoting_shard_of("orders", &on_one), None);
+        assert_eq!(n2.engine.promoting_shard_of("other", &on_zero), None);
+        assert!(n2.engine.promoting_any());
+        assert!(n2.engine.promoting_index("orders"));
+        assert!(!n2.engine.promoting_index("other"));
+        assert!(n2.engine.refuses_replica_copies("orders", 0));
+
+        drop(fence);
+        assert_eq!(n2.engine.promoting_shard_of("orders", &on_zero), None);
+        assert!(!n2.engine.promoting_any());
+        assert!(!n2.engine.refuses_replica_copies("orders", 0));
     }
 }

@@ -1,6 +1,6 @@
 //! xerj configuration system.
 //!
-//! Configuration is intentionally minimal: **139 settings** versus
+//! Configuration is intentionally minimal: **140 settings** versus
 //! Elasticsearch's 3000+. Every option is named, documented, and has a sensible
 //! production-ready default. The format is TOML, loaded from a single file.
 //!
@@ -81,7 +81,7 @@ pub struct Config {
     pub indexing: IndexingConfig,
     /// Engine parallelism and flush deadlines — 6 settings.
     pub engine: EngineConfig,
-    /// Cluster / Raft settings — 5 settings.
+    /// Cluster / Raft settings — 6 settings.
     pub cluster: ClusterConfig,
     /// Point-in-time TTL + sweep cadence — 3 settings.
     pub pit: PitConfig,
@@ -108,7 +108,7 @@ pub struct Config {
     pub hub: HubConfig,
 }
 
-// 24 sub-configs, 139 leaf settings in total. Do not maintain that sum by hand
+// 24 sub-configs, 140 leaf settings in total. Do not maintain that sum by hand
 // — `journey_zero_config` in xerj-engine/tests/product_experience.rs counts a
 // serialised `Config::default()` and fails if this comment and the module
 // header stop matching. `Default` is derived: every field is a sub-config that
@@ -568,7 +568,7 @@ impl Config {
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// Sub-configs  (139 user-facing settings total; counted by
+// Sub-configs  (140 user-facing settings total; counted by
 // `journey_zero_config`, not by hand)
 // ═════════════════════════════════════════════════════════════════════════════
 
@@ -2220,7 +2220,7 @@ impl EngineConfig {
 /// When `enabled = false` (the default), the node runs in single-node mode and
 /// no Raft or TCP transport is initialised.
 ///
-/// **5 settings.**
+/// **6 settings.**
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct ClusterConfig {
@@ -2267,6 +2267,20 @@ pub struct ClusterConfig {
     /// Minimum length [`ClusterConfig::MIN_AUTH_SECRET_LEN`]; generate one with
     /// `openssl rand -hex 32`.
     pub auth_secret: String,
+    /// How long the Raft leader waits for a peer to be silent before it
+    /// promotes an in-sync replica of every primary that peer holds, in
+    /// milliseconds (default: `0`, which turns promotion off).
+    ///
+    /// A non-zero value must be at least
+    /// [`ClusterConfig::MIN_PRIMARY_FAILOVER_TIMEOUT_MS`]; anything between
+    /// 1 and 999 is refused at load. Silence is measured from the later of
+    /// the peer's last Raft message and the moment the leader took
+    /// leadership. A shard with no live in-sync replica is left alone, and
+    /// the old primary is not re-added as a replica when it returns.
+    ///
+    /// With the default, writes to a shard fail while its primary's node is
+    /// down, as before.
+    pub primary_failover_timeout_ms: u64,
 }
 
 impl Default for ClusterConfig {
@@ -2277,6 +2291,7 @@ impl Default for ClusterConfig {
             peers: Vec::new(),
             tick_ms: 50,
             auth_secret: String::new(),
+            primary_failover_timeout_ms: 0,
         }
     }
 }
@@ -2290,6 +2305,25 @@ impl ClusterConfig {
     /// Kept in step with `xerj_cluster::auth::MIN_SECRET_LEN`; the transport
     /// enforces the same floor independently, so a mismatch fails closed.
     pub const MIN_AUTH_SECRET_LEN: usize = 16;
+
+    /// Smallest non-zero `primary_failover_timeout_ms`. A leader's heartbeat
+    /// is 50 ms and a peer under load can miss many in a row; a shorter
+    /// window would promote a replica of a primary that is only slow.
+    pub const MIN_PRIMARY_FAILOVER_TIMEOUT_MS: u64 = 1_000;
+
+    /// How long a peer may stay silent before the leader promotes a replica
+    /// of its primaries. `None` when promotion is off (`0`). A non-zero value
+    /// below [`Self::MIN_PRIMARY_FAILOVER_TIMEOUT_MS`] is raised to it:
+    /// [`Self::validate`] refuses such a file, and this keeps a `Config`
+    /// built in code from running a window the setting does not allow.
+    pub fn primary_failover_timeout(&self) -> Option<std::time::Duration> {
+        (self.primary_failover_timeout_ms != 0).then(|| {
+            std::time::Duration::from_millis(
+                self.primary_failover_timeout_ms
+                    .max(Self::MIN_PRIMARY_FAILOVER_TIMEOUT_MS),
+            )
+        })
+    }
 
     /// The secret actually in force, or `None` if neither source supplied one.
     ///
@@ -2313,6 +2347,16 @@ impl ClusterConfig {
 
     /// Fail-closed validation: cluster mode requires a usable shared secret.
     pub fn validate(&self) -> Result<(), crate::XerjError> {
+        // Checked even with cluster mode off: a typo here should fail at load,
+        // not when the setting is first switched on.
+        if (1..Self::MIN_PRIMARY_FAILOVER_TIMEOUT_MS).contains(&self.primary_failover_timeout_ms) {
+            return Err(crate::XerjError::config(format!(
+                "cluster.primary_failover_timeout_ms = {} is below the minimum of {} ms; \
+                 use 0 to leave primary promotion off",
+                self.primary_failover_timeout_ms,
+                Self::MIN_PRIMARY_FAILOVER_TIMEOUT_MS
+            )));
+        }
         if !self.enabled {
             return Ok(());
         }
@@ -4088,7 +4132,7 @@ mod tests {
         ("limits", 15),
         ("indexing", 3),
         ("engine", 6),
-        ("cluster", 5),
+        ("cluster", 6),
         ("pit", 3),
         ("search_context", 7),
         ("logging", 2),
@@ -4140,7 +4184,7 @@ mod tests {
             "the section table must sum to the whole config"
         );
         assert_eq!(
-            total, 139,
+            total, 140,
             "the total settings count changed. It is quoted in this module's \
              header, in xerj-common/src/lib.rs, in engine/README.md, in \
              xerj.default.toml and in EXPECTED_SETTINGS in \
@@ -4430,6 +4474,38 @@ mod tests {
         Config::default()
             .validate()
             .expect("defaults must validate");
+    }
+
+    #[test]
+    fn primary_failover_is_off_by_default_and_refuses_a_window_under_the_minimum() {
+        let off = Config::default();
+        assert_eq!(off.cluster.primary_failover_timeout_ms, 0);
+        assert_eq!(off.cluster.primary_failover_timeout(), None);
+
+        let cfg = Config::from_toml_str("[cluster]\nprimary_failover_timeout_ms = 1000\n")
+            .expect("the minimum itself is accepted");
+        assert_eq!(
+            cfg.cluster.primary_failover_timeout(),
+            Some(std::time::Duration::from_millis(1_000))
+        );
+
+        for ms in [1, 999] {
+            let err =
+                Config::from_toml_str(&format!("[cluster]\nprimary_failover_timeout_ms = {ms}\n"))
+                    .expect_err("a window under the minimum must not load");
+            assert!(
+                err.to_string().contains("primary_failover_timeout_ms"),
+                "the error should name the setting, got: {err}"
+            );
+        }
+
+        // Built in code rather than loaded: the accessor still honours the floor.
+        let mut short = Config::default();
+        short.cluster.primary_failover_timeout_ms = 10;
+        assert_eq!(
+            short.cluster.primary_failover_timeout(),
+            Some(std::time::Duration::from_millis(1_000))
+        );
     }
 
     // ── Cluster peers / ports: fail at load, not as silent runtime churn

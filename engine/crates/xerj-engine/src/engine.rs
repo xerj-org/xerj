@@ -1255,6 +1255,9 @@ pub struct Engine {
     /// on its primary, so this is what keeps two of those writes from
     /// publishing different in-sync sets.
     replica_sync: Arc<DashMap<(String, u32), Arc<tokio::sync::Mutex<()>>>>,
+    /// In-memory bookkeeping for primary promotion: shards this node is
+    /// filling from a replica store, and the leader's last proposal per shard.
+    pub(crate) promotion: Arc<crate::cluster_apply::PromotionState>,
 
     /// Exclusive lock on `<data_dir>/node.lock`, held for the engine's
     /// whole lifetime (RC4 blocker 13). Acquired in [`Engine::new`] BEFORE
@@ -1489,6 +1492,7 @@ impl Engine {
                 xerj_cluster::router::ShardRouter::new(1),
             )),
             replica_sync: Arc::new(DashMap::new()),
+            promotion: Arc::new(crate::cluster_apply::PromotionState::default()),
             _node_lock: node_lock,
             cluster_state_write: Arc::new(parking_lot::Mutex::new(())),
             cluster_state_boot: Arc::new(cluster_state_status),
@@ -4524,6 +4528,77 @@ impl Engine {
     /// Record one primary without dropping the index's other shards.
     pub fn assign_one_shard(&self, index: &str, shard: u32, node_id: &str) {
         self.shard_router.write().assign(index, shard, node_id);
+    }
+
+    /// `true` when `index` has a shard plan in the routing table.
+    pub fn has_shard_plan(&self, index: &str) -> bool {
+        self.shard_router.read().has_plan(index)
+    }
+
+    /// Make `node_id`, a placed replica of `shard`, its primary. The new
+    /// primary leaves the shard's replica and in-sync lists. `false` and no
+    /// change when `node_id` is not a placed replica.
+    pub fn promote_shard_replica(&self, index: &str, shard: u32, node_id: &str) -> bool {
+        self.shard_router
+            .write()
+            .promote_replica(index, shard, node_id)
+    }
+
+    /// `true` when this node must refuse a `replica: true` copy of `shard`:
+    /// it is the shard's primary, or is filling its user index from the
+    /// replica store so that it can become one.
+    ///
+    /// A copy that reaches a primary comes from a node that has not applied
+    /// the move yet. Taking it would let that old primary count this node
+    /// toward a write quorum for a shard this node now owns.
+    pub fn refuses_replica_copies(&self, index: &str, shard: u32) -> bool {
+        if self.promotion.is_promoting(index, shard) {
+            return true;
+        }
+        let me = self.routing_node_id();
+        self.shard_primary(index, shard)
+            .is_some_and(|primary| primary == me)
+    }
+
+    /// Mark `shard` of `index` as being filled from this node's replica store
+    /// until the returned fence is dropped.
+    ///
+    /// While it is held, [`Engine::refuses_replica_copies`] is true for the
+    /// shard and [`Engine::promoting_shard_of`] and
+    /// [`Engine::promoting_index`] report it, so the shard handler can refuse
+    /// or redirect a primary operation that would meet a half-copied index.
+    pub fn begin_promotion(
+        &self,
+        index: &str,
+        shard: u32,
+    ) -> crate::cluster_apply::PromotionFence<'_> {
+        self.promotion.begin(index, shard)
+    }
+
+    /// The shard `doc_id` routes to in `index`, while this node is copying
+    /// that shard's replica store into the index. `None` otherwise.
+    pub fn promoting_shard_of(&self, index: &str, doc_id: &str) -> Option<u32> {
+        if !self.promotion.any_promoting() {
+            return None;
+        }
+        let shard = self.shard_router.read().route(index, doc_id).shard();
+        self.promotion.is_promoting(index, shard).then_some(shard)
+    }
+
+    /// `true` while this node is copying a replica store of any shard into `index`.
+    pub fn promoting_index(&self, index: &str) -> bool {
+        self.promotion.index_promoting(index)
+    }
+
+    /// `true` while this node is copying a replica store into any index.
+    pub fn promoting_any(&self) -> bool {
+        self.promotion.any_promoting()
+    }
+
+    /// How long a peer may be silent before the leader promotes a replica of
+    /// its primaries. `None` while `cluster.primary_failover_timeout_ms` is 0.
+    pub fn primary_failover_timeout(&self) -> Option<std::time::Duration> {
+        self.config.cluster.primary_failover_timeout()
     }
 
     /// Drop `index` from the routing table. Called when a delete commits.

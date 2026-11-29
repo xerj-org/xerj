@@ -25,6 +25,14 @@ use crate::node::ClusterNode;
 /// of sync does not call a peer.
 const REPLICA_BACKFILL_INTERVAL: Duration = Duration::from_millis(200);
 
+/// How often the leader checks whether a primary's node has gone silent.
+///
+/// A pass that finds every peer alive proposes nothing. The silence window
+/// itself is `cluster.primary_failover_timeout_ms`, at least a second, so a
+/// shorter interval here only bounds how soon after the window a promotion
+/// starts.
+const PRIMARY_FAILOVER_INTERVAL: Duration = Duration::from_millis(200);
+
 // ── ClusterRunner ─────────────────────────────────────────────────────────────
 
 /// Drives the Raft state machine in a background async task.
@@ -104,6 +112,7 @@ impl ClusterRunner {
 
         let tick = self.tick_interval;
         let backfill = self.spawn_replica_backfill();
+        let failover = self.spawn_primary_failover();
         loop {
             // Fast path: already asked to shut down before we start a step.
             if *self.shutdown.borrow() {
@@ -133,6 +142,9 @@ impl ClusterRunner {
         }
 
         backfill.abort();
+        if let Some(failover) = failover {
+            failover.abort();
+        }
         info!(node = %self.node.raft.id, "ClusterRunner stopped");
     }
 
@@ -164,6 +176,37 @@ impl ClusterRunner {
                 }
             }
         })
+    }
+
+    /// Promote replicas of primaries whose node has gone silent.
+    ///
+    /// `None` unless the applier opts in with
+    /// [`crate::propose::MetadataApplier::primary_failover_enabled`]. Runs beside the Raft
+    /// step, like the backfill: a pass proposes and waits for a commit, which
+    /// the step must stay free to drive. The task stops when this runner stops.
+    fn spawn_primary_failover(&self) -> Option<tokio::task::JoinHandle<()>> {
+        let applier = self.node.applier()?;
+        if !applier.primary_failover_enabled() {
+            return None;
+        }
+        info!(node = %self.node.raft.id, "primary failover enabled; a leader will promote replicas of silent members");
+        let mut shutdown = self.shutdown.clone();
+        Some(tokio::spawn(async move {
+            loop {
+                if *shutdown.borrow() {
+                    break;
+                }
+                applier.failover_down_primaries().await;
+                tokio::select! {
+                    changed = shutdown.changed() => {
+                        if changed.is_err() || *shutdown.borrow() {
+                            break;
+                        }
+                    }
+                    _ = tokio::time::sleep(PRIMARY_FAILOVER_INTERVAL) => {}
+                }
+            }
+        }))
     }
 
     /// Whether the node currently believes itself to be the Raft leader.

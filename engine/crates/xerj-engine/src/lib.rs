@@ -60,7 +60,7 @@ mod bounded_ingest_resources_tests;
 
 // ── Re-exports ────────────────────────────────────────────────────────────────
 
-pub use cluster_apply::{EngineMetadataApplier, ReplicatedIndexSpec};
+pub use cluster_apply::{EngineMetadataApplier, PromotionFence, ReplicatedIndexSpec};
 pub use cluster_state::{ClusterStateBlockKind, ClusterStateBootStatus};
 pub use engine::{EmbeddingExecutionIdentity, Engine, HealthStatus, IndexInfo};
 pub use index::{

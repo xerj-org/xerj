@@ -48,6 +48,7 @@
 
 pub mod auth;
 pub mod coordinator;
+pub mod liveness;
 pub mod metadata;
 pub mod node;
 pub mod propose;

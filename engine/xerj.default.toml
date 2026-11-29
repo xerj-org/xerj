@@ -1,6 +1,6 @@
 # xerj Default Configuration
 # ============================================================
-# This file sets 59 of XERJ's 139 user-facing settings to their
+# This file sets 59 of XERJ's 140 user-facing settings to their
 # production-ready defaults, and describes the rest in comments.
 # Every value here IS the default, so copying this file changes
 # nothing until you edit it (a test enforces that). The complete
@@ -592,7 +592,7 @@ flush_admit_timeout_secs = 120
 # Must be at least flush_admit_timeout_secs.
 flush_timeout_secs = 300
 
-# ── Cluster (5 settings, all commented out below) ─────────────────────────────
+# ── Cluster (6 settings, all commented out below) ─────────────────────────────
 #
 # Multi-node cluster mode is OFF by default and is experimental. The whole
 # block is commented out; uncomment it only if you are evaluating clustering.
@@ -616,6 +616,13 @@ flush_timeout_secs = 300
 #               # label must equal address, or the node refuses to start (#1171)
 # tick_ms     = 50
 # auth_secret = ""
+#
+# Promote a replica when a shard's primary node goes silent. Off at 0. The
+# leader treats a peer as down after this many milliseconds with no Raft
+# message from it (minimum 1000), then moves each of that peer's primaries to
+# its first live in-sync replica. A shard with no live in-sync replica is left
+# alone, and the old primary is not re-added as a replica when it returns.
+# primary_failover_timeout_ms = 0
 
 # ── Logging (2 settings) ──────────────────────────────────────────────────────
 
