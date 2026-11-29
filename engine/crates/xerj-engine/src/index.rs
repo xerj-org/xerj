@@ -19126,6 +19126,39 @@ impl Index {
         self.request_merge_check();
     }
 
+    /// Undo all of [`Self::abort_background_tasks`] for an index that goes
+    /// back into service after a rolled-back restore (#3745): resume merge
+    /// scheduling, and restart the HNSW stale rebuild and the SQ8 code-store
+    /// walks that the abort cancelled. Without the restart the ANN and SQ8
+    /// paths stay on the exact brute-force scan until the next open.
+    ///
+    /// An aborted task never reaches its own `rebuilding`/`walking` reset,
+    /// so a flag left `true` with no task handle in its slot is cleared
+    /// before respawning; a task that still holds its slot is left alone.
+    pub fn resume_background_tasks(self: &Arc<Self>) {
+        self.resume_merge_scheduling();
+        if self.hnsw_rebuild_task.lock().is_none() {
+            self.hnsw_rebuilding
+                .store(false, std::sync::atomic::Ordering::Release);
+        }
+        self.spawn_hnsw_rebuild_if_stale();
+        let stalled: Vec<String> = self
+            .sq8_stores
+            .read()
+            .iter()
+            .filter(|(_, h)| {
+                !h.ready.load(std::sync::atomic::Ordering::Acquire) && h.walk_task.lock().is_none()
+            })
+            .map(|(field, _)| field.clone())
+            .collect();
+        for field in stalled {
+            if let Some(h) = self.sq8_store_for(&field) {
+                h.walking.store(false, std::sync::atomic::Ordering::Release);
+            }
+            self.spawn_sq8_walk(&field);
+        }
+    }
+
     /// Stop this index's background merge scheduling permanently and abort
     /// the armed check task, if any.
     ///
@@ -34289,6 +34322,18 @@ impl Index {
     /// Return the data directory path for this index (used by snapshot/restore).
     pub fn data_dir(&self) -> &Path {
         &self.data_dir
+    }
+
+    /// A read lease on this index's current segment catalogue (#3745).
+    ///
+    /// While the returned guard is alive, the files of every segment it
+    /// lists stay on disk even if a merge retires them, so a snapshot copy
+    /// can read them all. A flush or merge that publishes during the copy
+    /// swaps in a new catalogue; comparing the lease against a later one
+    /// with `Arc::ptr_eq` detects that (the lease keeps the old `Arc` alive,
+    /// so its address cannot be reused).
+    pub fn segment_catalogue_lease(&self) -> xerj_storage::index_store::SnapshotReadGuard<'_> {
+        self.store.snapshot()
     }
 
     /// Root of this index's write-ahead log — the directory holding either

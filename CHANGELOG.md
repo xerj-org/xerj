@@ -8,6 +8,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 - **A refused thread no longer aborts the node at the last ten std spawn sites (#1122, #3750).** Creating or restoring a database source at the thread or memory limit used to abort the node (`Builder::spawn(..).expect(..)`). Now the source shows `state: error` with a message, and the node stays up. Hybrid search legs, the `.seg`/`.sidx` and batch fsync helpers, the trash reaper, three child reapers, the autoindex search helpers and the per-folder skill watches now start through `xerj_common::thread_spawn`. When a thread is refused, the work runs on the calling thread, is left to the boot sweep, or is reported, depending on the site. Under the memory gate, hybrid legs run one after another. `engine/clippy.toml` makes the four std spawns a clippy error so they cannot come back.
+- **Snapshot restore verifies before it replaces anything (#3745).** A
+  snapshot now records the size and SHA-256 of every file in
+  `manifest.json` and fsyncs what it copies. Restore stages each index under
+  `<data_dir>/_restore`, refuses the whole restore on any checksum, size,
+  missing-file or extra-file mismatch, and only then swaps the copy in; an
+  index whose reopen fails keeps its previous data and handle. It used to
+  delete the live index first. A snapshot taken during flushes and merges
+  is retried until its segment catalogue and segment files agree, and the
+  manifest now lists the indices actually copied, with `state: PARTIAL` or
+  `FAILED` and `failures` when a requested index is missing. Snapshots
+  written by earlier builds restore unverified. During the swap the index
+  name is reserved, so an auto-creating write is refused instead of opening
+  a second index over the directory; a rollback that itself fails keeps the
+  previous copy under `_restore` and says so. The restore runs on its own
+  task, so a client that disconnects mid-swap no longer leaves the index
+  unregistered with its name free; a `DELETE` of an index whose restore
+  swap is running is refused. A snapshot is built in a
+  hidden directory and renamed in, so retaking a name only replaces the
+  previous snapshot when the new one is `SUCCESS`. A restore needs free
+  space for a full copy of the selected indices. See
+  docs/SNAPSHOT_AND_RESTORE.md.
 
 ### Added
 

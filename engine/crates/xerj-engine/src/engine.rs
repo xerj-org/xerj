@@ -3991,6 +3991,29 @@ impl Engine {
 
     async fn delete_index_local_inner(&self, name: &str) -> Result<()> {
         self.ensure_cluster_state_writable()?;
+        // Reserve the name BEFORE taking the handle out of the map (#3745
+        // review). Inserting it afterwards, unconditionally, overwrote the
+        // reservation of a restore swap that took it in between, and the
+        // delete then freed it while the restore was still renaming the
+        // same directory. A name that is already held belongs to another
+        // delete or a restore swap: refuse, or answer 404 when nothing by
+        // that name is left to delete.
+        let reservation = match NameReservation::take(&self.deleting_names, name) {
+            Some(r) => r,
+            None if !self.indices.contains_key(name) && !self.failed_indices.contains_key(name) => {
+                return Err(EngineError::Common(
+                    xerj_common::XerjError::index_not_found(name),
+                ));
+            }
+            None => {
+                return Err(EngineError::Common(
+                    xerj_common::XerjError::index_unavailable(
+                        name,
+                        "a delete or a restore of this index is in progress",
+                    ),
+                ));
+            }
+        };
         match self.indices.remove(name).map(|(_, v)| v) {
             Some(idx) => {
                 // #3274: the index is unregistered (new requests get 404).
@@ -3999,7 +4022,6 @@ impl Engine {
                 // handles before the directory goes. A handle that outlives
                 // the window does not block the delete: the directory is
                 // renamed into the trash, and its removal is retried there.
-                self.deleting_names.insert(name.to_string(), ());
                 idx.abort_background_tasks();
                 Self::quiesce_for_delete(name, &idx).await;
                 // The handle is pulled out of the map first so no write can
@@ -4014,7 +4036,7 @@ impl Engine {
                 // a delete that did not happen leaves the index addressable
                 // and the operator can retry it.
                 let deleted = idx.delete_all_data().await;
-                self.deleting_names.remove(name);
+                drop(reservation);
                 if let Err(e) = deleted {
                     idx.resume_merge_scheduling();
                     self.indices.insert(name.to_string(), idx);
@@ -4038,6 +4060,7 @@ impl Engine {
                 // the index would reappear on the next boot.
                 self.remove_index_dir(name)?;
                 self.failed_indices.remove(name);
+                drop(reservation);
             }
         }
 
@@ -5814,8 +5837,49 @@ impl Engine {
             &self.config.limits.snapshot_repo_allowlist,
             None,
         )?;
-        std::fs::create_dir_all(&snap_dir).map_err(EngineError::Io)?;
+        // #3745 review: build the snapshot in a sibling directory and swap it
+        // in only once its manifest is durable. Writing into `snap_dir`
+        // directly deleted a previous snapshot of the same name index by
+        // index before the new copy had succeeded. Re-using a name stays
+        // allowed (there is no snapshot DELETE route, and `xerj hub build`
+        // re-snapshots under a fixed name); see `commit_snapshot_dir`.
+        let repo_dir = snap_dir
+            .parent()
+            .map(std::path::Path::to_path_buf)
+            .ok_or_else(|| {
+                EngineError::Common(xerj_common::XerjError::invalid_mapping(format!(
+                    "snapshot [{name}] has no repository directory"
+                )))
+            })?;
+        std::fs::create_dir_all(&repo_dir).map_err(EngineError::Io)?;
+        let build_dir = repo_dir.join(format!(
+            ".{name}.building-{}",
+            uuid::Uuid::new_v4().simple()
+        ));
+        std::fs::create_dir(&build_dir).map_err(EngineError::Io)?;
+        let result = self
+            .write_snapshot_into(&build_dir, name, indices)
+            .await
+            .and_then(|manifest| {
+                Self::commit_snapshot_dir(&repo_dir, &build_dir, &snap_dir, name, manifest)
+            });
+        if result.is_err() {
+            let _ = std::fs::remove_dir_all(&build_dir);
+        }
+        let manifest = result?;
+        info!(snapshot = name, repo = repo_path, "snapshot created");
+        Ok(manifest)
+    }
 
+    /// Copy the selected indices and write `manifest.json` into `snap_dir`
+    /// (the build directory of [`Self::create_snapshot`]). Returns the
+    /// response manifest (without per-file digests).
+    async fn write_snapshot_into(
+        &self,
+        snap_dir: &std::path::Path,
+        name: &str,
+        indices: Option<Vec<String>>,
+    ) -> Result<Value> {
         // Wall-clock start, captured BEFORE the flush+copy work so
         // duration_in_millis reflects the real elapsed time (it was hardcoded
         // to 0 because start_time == end_time were sampled at the same instant
@@ -5835,53 +5899,249 @@ impl Engine {
                 .collect(),
         };
 
+        // #3745 — record what was actually copied, with a checksum per file,
+        // instead of echoing the request. A requested index that is not open
+        // here, or whose copy could not be made consistent, is a failure and
+        // turns the snapshot PARTIAL (or FAILED when nothing was copied).
+        let mut copied: Vec<String> = Vec::new();
+        let mut failures: Vec<Value> = Vec::new();
+        let mut files_by_index = serde_json::Map::new();
         for idx_name in &target_indices {
             let idx = match self.indices.get(idx_name.as_str()) {
-                Some(i) => i,
-                None => continue,
+                Some(i) => i.value().clone(),
+                None => {
+                    failures.push(serde_json::json!({
+                        "index": idx_name,
+                        "shard_id": 0,
+                        "reason": "index not found",
+                        "status": "NOT_FOUND",
+                    }));
+                    continue;
+                }
             };
-
-            // Flush memtable so all data is on disk before copying.
-            let _ = idx.flush().await;
-
-            let src_dir = idx.data_dir().to_path_buf();
             let dst_dir = snap_dir.join(idx_name);
-            std::fs::create_dir_all(&dst_dir).map_err(EngineError::Io)?;
-
-            // Copy everything recursively (WAL + segments + schema). The
-            // per-file list is intentionally discarded: it was serialized into
-            // the response as `index_files` (~170 KB of dead weight that ES
-            // never returns and `restore_snapshot` never reads — restore copies
-            // the snapshot dir back wholesale and reopens by index name).
-            let mut files: Vec<String> = Vec::new();
-            copy_dir_recursive(&src_dir, &dst_dir, &mut files).map_err(EngineError::Io)?;
+            match Self::copy_index_for_snapshot(&idx, &dst_dir).await {
+                Ok(digests) => {
+                    files_by_index.insert(
+                        idx_name.clone(),
+                        crate::snapshot_copy::digests_to_json(&digests),
+                    );
+                    copied.push(idx_name.clone());
+                }
+                Err(reason) => {
+                    warn!(index = idx_name, %reason, "snapshot copy failed");
+                    // Leave no half-copied directory behind: restore would
+                    // otherwise find it. The manifest does not list it.
+                    let _ = std::fs::remove_dir_all(&dst_dir);
+                    failures.push(serde_json::json!({
+                        "index": idx_name,
+                        "shard_id": 0,
+                        "reason": reason,
+                        "status": "INTERNAL_SERVER_ERROR",
+                    }));
+                }
+            }
         }
+        // fsync the snapshot root so the per-index directories are durable
+        // before the manifest that names them.
+        xerj_common::fsio::fsync_dir(snap_dir).map_err(EngineError::Io)?;
 
         let end_ms = now_millis();
+        let state = if failures.is_empty() {
+            "SUCCESS"
+        } else if copied.is_empty() {
+            "FAILED"
+        } else {
+            "PARTIAL"
+        };
 
         let manifest = serde_json::json!({
             "snapshot": name,
             "uuid": uuid::Uuid::new_v4().to_string(),
             "version": "8.13.0",
-            "indices": target_indices,
-            "state": "SUCCESS",
+            "indices": copied,
+            "state": state,
             "start_time_in_millis": start_ms,
             "end_time_in_millis": end_ms,
             "duration_in_millis": (end_ms - start_ms).max(0),
-            "failures": [],
+            "failures": failures,
             "shards": {
                 "total": target_indices.len(),
-                "failed": 0,
-                "successful": target_indices.len(),
+                "failed": target_indices.len() - copied.len(),
+                "successful": copied.len(),
             },
         });
 
+        // The on-disk manifest carries the per-file digests restore verifies;
+        // the response does not (it would be O(files) of noise, see the
+        // `index_files` note in git history). Written last, atomically and
+        // durably: a snapshot without a manifest is not a snapshot.
+        let mut on_disk = manifest.clone();
+        on_disk[crate::snapshot_copy::MANIFEST_FILES_KEY] = Value::Object(files_by_index);
         let manifest_path = snap_dir.join("manifest.json");
-        let bytes = serde_json::to_vec_pretty(&manifest).map_err(EngineError::Serde)?;
-        std::fs::write(&manifest_path, bytes).map_err(EngineError::Io)?;
-
-        info!(snapshot = name, repo = repo_path, "snapshot created");
+        let bytes = serde_json::to_vec_pretty(&on_disk).map_err(EngineError::Serde)?;
+        xerj_common::fsio::write_file_durable(&manifest_path, &bytes).map_err(EngineError::Io)?;
         Ok(manifest)
+    }
+
+    /// Publish a finished snapshot build directory under its name (#3745
+    /// review). With no previous snapshot of that name this is one rename.
+    /// A previous snapshot (a directory holding `manifest.json`) is replaced
+    /// only by a `SUCCESS` build: a `PARTIAL` or `FAILED` attempt is
+    /// discarded, the previous snapshot stays as it was, and the response
+    /// says so with `"previous_snapshot_kept": true`. A replacement moves the
+    /// previous directory aside, renames the build in, then removes the
+    /// previous one; a crash between the two renames leaves the previous
+    /// snapshot at `.<name>.replaced-<uuid>` and the new one at
+    /// `.<name>.building-<uuid>` in the repository directory.
+    fn commit_snapshot_dir(
+        repo_dir: &std::path::Path,
+        build_dir: &std::path::Path,
+        snap_dir: &std::path::Path,
+        name: &str,
+        mut manifest: Value,
+    ) -> Result<Value> {
+        let previous_is_snapshot = snap_dir.join("manifest.json").is_file();
+        if previous_is_snapshot && manifest["state"] != "SUCCESS" {
+            warn!(
+                snapshot = name,
+                state = %manifest["state"],
+                "snapshot attempt not complete; previous snapshot of this name kept"
+            );
+            let _ = std::fs::remove_dir_all(build_dir);
+            manifest["previous_snapshot_kept"] = Value::Bool(true);
+            return Ok(manifest);
+        }
+        let aside = if snap_dir.exists() {
+            let aside = repo_dir.join(format!(
+                ".{name}.replaced-{}",
+                uuid::Uuid::new_v4().simple()
+            ));
+            std::fs::rename(snap_dir, &aside).map_err(EngineError::Io)?;
+            Some(aside)
+        } else {
+            None
+        };
+        if let Err(e) = std::fs::rename(build_dir, snap_dir) {
+            if let Some(aside) = &aside {
+                if let Err(re) = std::fs::rename(aside, snap_dir) {
+                    error!(
+                        snapshot = name,
+                        error = %re,
+                        previous = %aside.display(),
+                        "could not move the previous snapshot back"
+                    );
+                }
+            }
+            return Err(EngineError::Io(e));
+        }
+        xerj_common::fsio::fsync_dir(repo_dir).map_err(EngineError::Io)?;
+        if let Some(aside) = aside {
+            if let Err(e) = std::fs::remove_dir_all(&aside) {
+                warn!(snapshot = name, error = %e, path = %aside.display(),
+                    "replaced snapshot directory not removed");
+            }
+        }
+        Ok(manifest)
+    }
+
+    /// How many times a snapshot re-copies one index when a flush or merge
+    /// published a new segment catalogue during the copy (#3745).
+    const SNAPSHOT_COPY_ATTEMPTS: usize = 5;
+
+    /// Copy one index directory into `dst_dir` for a snapshot, consistently.
+    ///
+    /// The live directory keeps changing under a copy: a flush adds a
+    /// segment, a merge publishes its output and retires the inputs, and the
+    /// WAL is appended to. A plain recursive copy could fail half-way on a
+    /// retired file, or capture a `snapshot.json` that names segments it did
+    /// not copy — and any `.seg` the catalogue does not name is resurrected
+    /// on open (`IndexStore::recover_orphaned_segments`), so stray merge
+    /// output duplicates documents. Per attempt this:
+    ///
+    /// 1. flushes the memtable;
+    /// 2. takes a segment read lease, so the files of every leased segment
+    ///    stay on disk even if a merge retires them mid-copy;
+    /// 3. copies the directory, skipping segment files whose id the lease
+    ///    does not name, hashing and fsyncing every file;
+    /// 4. accepts the copy only if no catalogue was published meanwhile
+    ///    (same `Arc` as the lease) and the copied `snapshot.json` names
+    ///    exactly the leased segment set.
+    ///
+    /// Otherwise it retries, up to [`Self::SNAPSHOT_COPY_ATTEMPTS`]. WAL
+    /// files are copied as they are; an append racing the copy leaves at
+    /// most a torn tail record, which WAL replay already tolerates after a
+    /// crash, and the documents in it were acknowledged after the snapshot
+    /// started. Returns the per-file digests, or a reason for the manifest.
+    async fn copy_index_for_snapshot(
+        idx: &Arc<Index>,
+        dst_dir: &std::path::Path,
+    ) -> std::result::Result<crate::snapshot_copy::FileDigests, String> {
+        let src_dir = idx.data_dir().to_path_buf();
+        let mut last_reason = String::new();
+        for attempt in 1..=Self::SNAPSHOT_COPY_ATTEMPTS {
+            // Flush memtable so acknowledged data is in segments / WAL.
+            let _ = idx.flush().await;
+            if dst_dir.exists() {
+                std::fs::remove_dir_all(dst_dir)
+                    .map_err(|e| format!("could not clear [{}]: {e}", dst_dir.display()))?;
+            }
+            let lease = idx.segment_catalogue_lease();
+            let leased: std::collections::HashSet<String> =
+                lease.segments.iter().map(|m| m.id.to_string()).collect();
+            let keep = |rel: &str| match crate::snapshot_copy::segment_file_id(rel) {
+                Some(id) => leased.contains(id),
+                None => true,
+            };
+            let mut digests = crate::snapshot_copy::FileDigests::new();
+            let copy =
+                crate::snapshot_copy::copy_tree_hashed(&src_dir, dst_dir, &keep, &mut digests);
+            let unchanged = {
+                let now = idx.segment_catalogue_lease();
+                Arc::ptr_eq(&*lease, &*now)
+            };
+            drop(lease);
+            match copy {
+                Ok(()) if unchanged => match Self::snapshot_catalogue_ids(dst_dir) {
+                    Ok(ids) if ids == leased => return Ok(digests),
+                    Ok(_) => {
+                        last_reason = "copied snapshot.json does not match the leased segment set"
+                            .to_string();
+                    }
+                    Err(e) => return Err(e),
+                },
+                Ok(()) => {
+                    last_reason = "a flush or merge published during the copy".to_string();
+                }
+                // A file that vanished mid-copy (WAL rotation, a stray temp
+                // file) is a race, not a fault: retry.
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                    last_reason = format!("a file disappeared during the copy: {e}");
+                }
+                Err(e) => return Err(format!("copy failed: {e}")),
+            }
+            tracing::debug!(attempt, reason = %last_reason, "snapshot copy retrying");
+        }
+        Err(format!(
+            "no consistent copy after {} attempts ({last_reason})",
+            Self::SNAPSHOT_COPY_ATTEMPTS
+        ))
+    }
+
+    /// Segment ids named by the `snapshot.json` in a copied index directory
+    /// (empty when the index has never flushed and has no catalogue).
+    fn snapshot_catalogue_ids(
+        dir: &std::path::Path,
+    ) -> std::result::Result<std::collections::HashSet<String>, String> {
+        match std::fs::read(dir.join("snapshot.json")) {
+            Ok(bytes) => serde_json::from_slice::<xerj_storage::IndexSnapshot>(&bytes)
+                .map(|snap| snap.segments.iter().map(|m| m.id.to_string()).collect())
+                .map_err(|e| format!("copied snapshot.json does not parse: {e}")),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                Ok(std::collections::HashSet::new())
+            }
+            Err(e) => Err(format!("could not read copied snapshot.json: {e}")),
+        }
     }
 
     /// Restore a snapshot: copies files back and reopens the indices.
@@ -5898,7 +6158,36 @@ impl Engine {
     /// This filter used to be IGNORED entirely: a restore request naming
     /// one index rewrote EVERY index in the snapshot with snapshot-time
     /// state, destroying all writes made since (live-verified 2026-07-12).
+    ///
+    /// The work runs on its own task, like [`Engine::delete_index_local`]
+    /// (#3274): each swap waits for in-flight holders after the old handle
+    /// has left the index map, and a caller that goes away in that window (a
+    /// client disconnect drops the request future) must not leave the index
+    /// unregistered, its name unreserved and its staged copy behind (#3745
+    /// review). Dropping the returned future does not stop the restore.
     pub async fn restore_snapshot(
+        &self,
+        repo_path: &str,
+        name: &str,
+        indices: Option<Vec<String>>,
+    ) -> Result<Vec<String>> {
+        let engine = self.clone();
+        let (repo, snapshot) = (repo_path.to_string(), name.to_string());
+        match tokio::spawn(async move {
+            engine
+                .restore_snapshot_inner(&repo, &snapshot, indices)
+                .await
+        })
+        .await
+        {
+            Ok(result) => result,
+            Err(e) => Err(EngineError::Common(xerj_common::XerjError::storage(
+                format!("restore of snapshot [{name}] task failed: {e}"),
+            ))),
+        }
+    }
+
+    async fn restore_snapshot_inner(
         &self,
         repo_path: &str,
         name: &str,
@@ -5997,34 +6286,122 @@ impl Engine {
             .canonicalize()
             .unwrap_or_else(|_| self.data_dir.clone());
 
-        for idx_name in &index_names {
-            // Validate the index name BEFORE any filesystem op. Previously the
-            // `IndexName::new` check ran AFTER `remove_dir_all`, so a manifest
-            // carrying `..` as an index name deleted the parent of `data_dir`.
-            // `IndexName::validate` now rejects `.`/`..`/separators/`..`
-            // substrings, so this is belt-and-suspenders against a future
-            // regression in the validator.
-            let index_name = match IndexName::new(idx_name) {
-                Ok(n) => n,
-                Err(e) => {
-                    warn!(index = idx_name, error = %e, "skipping restore of invalid index name");
-                    continue;
-                }
-            };
-
-            let src_dir = snap_dir.join(idx_name.as_str());
-            if !src_dir.exists() {
-                warn!(index = idx_name, "snapshot directory missing, skipping");
-                continue;
+        // #3745 — stage, verify, then swap. Every selected index is copied
+        // into `<data_dir>/_restore/<uuid>/new/<index>` and checked against
+        // the manifest's per-file digests BEFORE any live index is touched;
+        // one bad file refuses the whole restore. The old loop deleted the
+        // live directory first, so a corrupt or unreadable snapshot lost the
+        // data it was meant to recover.
+        let files_by_index = manifest.get(crate::snapshot_copy::MANIFEST_FILES_KEY);
+        let staging_root = self
+            .data_dir
+            .join(SNAPSHOT_RESTORE_DIR)
+            .join(uuid::Uuid::new_v4().simple().to_string());
+        let staged = match self.stage_restore(
+            name,
+            &snap_dir,
+            &index_names,
+            files_by_index,
+            &staging_root,
+        ) {
+            Ok(staged) => staged,
+            Err(e) => {
+                let _ = std::fs::remove_dir_all(&staging_root);
+                return Err(e);
             }
+        };
 
+        let mut restored: Vec<String> = Vec::new();
+        let mut failed: Vec<String> = Vec::new();
+        let mut rollback_failed: Vec<String> = Vec::new();
+        for (idx_name, index_name) in staged {
+            match self
+                .swap_in_restored_index(&idx_name, index_name, &staging_root, &data_dir_canon)
+                .await
+            {
+                Ok(()) => restored.push(idx_name),
+                Err(SwapFailure {
+                    error,
+                    previous_kept,
+                }) => {
+                    if previous_kept {
+                        warn!(index = idx_name, error = %error, "restore of index rolled back");
+                    } else {
+                        rollback_failed.push(idx_name.clone());
+                    }
+                    failed.push(format!("[{idx_name}]: {error}"));
+                }
+            }
+        }
+        if rollback_failed.is_empty() {
+            // Old directories went through the trash; what is left here is
+            // the staged copy of any index whose swap was rolled back.
+            let _ = std::fs::remove_dir_all(&staging_root);
+            if let Ok(mut rd) = std::fs::read_dir(self.data_dir.join(SNAPSHOT_RESTORE_DIR)) {
+                if rd.next().is_none() {
+                    let _ = std::fs::remove_dir(self.data_dir.join(SNAPSHOT_RESTORE_DIR));
+                }
+            }
+        } else {
+            // A failed rollback left an index's only previous copy under
+            // `old/` in this staging directory: removing it would destroy
+            // the data the rollback was meant to keep (#3745 review).
+            error!(
+                snapshot = name,
+                staging = %staging_root.display(),
+                indices = ?rollback_failed,
+                "restore staging directory kept: it holds the previous copy of an index"
+            );
+        }
+
+        if !failed.is_empty() {
+            let kept = if rollback_failed.is_empty() {
+                "each failed index kept its previous data".to_string()
+            } else {
+                format!(
+                    "the rollback failed for {rollback_failed:?}, whose previous copies were \
+                     NOT put back and are kept under [{}]",
+                    staging_root.display()
+                )
+            };
+            return Err(EngineError::Common(xerj_common::XerjError::storage(
+                format!(
+                    "restore of snapshot [{name}] failed for {}; {kept}; restored: {restored:?}",
+                    failed.join("; ")
+                ),
+            )));
+        }
+
+        info!(
+            snapshot = name,
+            repo = repo_path,
+            indices = ?restored,
+            verified = files_by_index.is_some(),
+            "snapshot restored"
+        );
+        Ok(restored)
+    }
+
+    /// Phase 1 of a restore (#3745): copy each selected index out of the
+    /// snapshot into `<staging_root>/new/<index>` and, when the manifest
+    /// carries per-file digests, verify them. Touches nothing live. Any
+    /// problem is an error for the whole restore.
+    fn stage_restore(
+        &self,
+        snapshot: &str,
+        snap_dir: &std::path::Path,
+        index_names: &[String],
+        files_by_index: Option<&Value>,
+        staging_root: &std::path::Path,
+    ) -> Result<Vec<(String, IndexName)>> {
+        let refuse = |msg: String| EngineError::Common(xerj_common::XerjError::storage(msg));
+        let mut staged = Vec::with_capacity(index_names.len());
+        for idx_name in index_names {
+            // Validate the index name BEFORE any filesystem op (a manifest
+            // carrying `..` once deleted the parent of `data_dir`).
+            let index_name = IndexName::new(idx_name).map_err(EngineError::Common)?;
             let dst_dir = self.data_dir.join(idx_name);
-
-            // Containment: lexical check BEFORE any filesystem op. `IndexName`
-            // validation already rejects `.`/`..`/separators/`..` substrings,
-            // so this is a cheap belt-and-suspenders guard against a future
-            // regression in the validator that would let `dst_dir` escape the
-            // data_dir.
+            // Containment: lexical check before any filesystem op.
             if !dst_dir.starts_with(&self.data_dir) {
                 return Err(EngineError::Common(
                     xerj_common::XerjError::invalid_mapping(format!(
@@ -6032,76 +6409,218 @@ impl Engine {
                     )),
                 ));
             }
-
-            // Remove existing index data (if any) and close it.
-            if self.indices.contains_key(idx_name.as_str()) {
-                self.indices.remove(idx_name.as_str());
+            let src_dir = snap_dir.join(idx_name.as_str());
+            if !src_dir.is_dir() {
+                return Err(refuse(format!(
+                    "snapshot [{snapshot}] has no data for index [{idx_name}]"
+                )));
             }
-            if dst_dir.exists() {
-                std::fs::remove_dir_all(&dst_dir).map_err(EngineError::Io)?;
-            }
-            std::fs::create_dir_all(&dst_dir).map_err(EngineError::Io)?;
-
-            // After create_dir_all, re-verify the canonicalized path is still
-            // inside the canonicalized data_dir (catches symlink-based escapes
-            // that the lexical check misses).
-            if let Ok(dst_canon) = dst_dir.canonicalize() {
-                if !dst_canon.starts_with(&data_dir_canon) {
-                    return Err(EngineError::Common(
-                        xerj_common::XerjError::invalid_mapping(format!(
-                            "refusing to restore index [{idx_name}] outside data_dir (canonical)"
-                        )),
-                    ));
+            let staged_dir = staging_root.join("new").join(idx_name);
+            let mut actual = crate::snapshot_copy::FileDigests::new();
+            crate::snapshot_copy::copy_tree_hashed(&src_dir, &staged_dir, &|_| true, &mut actual)
+                .map_err(|e| {
+                refuse(format!(
+                    "snapshot [{snapshot}] index [{idx_name}] could not be read: {e}"
+                ))
+            })?;
+            match files_by_index {
+                Some(all) => {
+                    let expected = all
+                        .get(idx_name.as_str())
+                        .and_then(crate::snapshot_copy::digests_from_json)
+                        .ok_or_else(|| {
+                            refuse(format!(
+                                "snapshot [{snapshot}] manifest has no checksums for index \
+                                 [{idx_name}]"
+                            ))
+                        })?;
+                    crate::snapshot_copy::verify_digests(&expected, &actual).map_err(|why| {
+                        refuse(format!(
+                            "snapshot [{snapshot}] index [{idx_name}] failed checksum \
+                             verification: {why}; nothing was restored"
+                        ))
+                    })?;
+                }
+                None => {
+                    // Written before #3745 (or a hub pack built from such a
+                    // snapshot): nothing to verify against. The staged swap
+                    // below still keeps the live index if the reopen fails.
+                    warn!(
+                        snapshot,
+                        index = idx_name,
+                        "snapshot manifest has no checksums; restoring unverified"
+                    );
                 }
             }
+            staged.push((idx_name.clone(), index_name));
+        }
+        Ok(staged)
+    }
 
-            // Copy snapshot files back.
-            let mut _files: Vec<String> = Vec::new();
-            copy_dir_recursive(&src_dir, &dst_dir, &mut _files).map_err(EngineError::Io)?;
+    /// Phase 2 of a restore (#3745): replace the live index with its staged,
+    /// verified copy by rename, then reopen. If the reopen fails, the staged
+    /// copy is moved away and the previous directory (and, if it was open,
+    /// the previous handle) are put back, so the index keeps its old data.
+    ///
+    /// The name is reserved in `deleting_names` for the whole swap, the same
+    /// reservation a delete takes (#3274), so an auto-create from a bulk or
+    /// index request cannot open a second store over the live directory while
+    /// the old handle drains. If the rollback itself fails, the reservation is
+    /// kept until restart and [`SwapFailure::previous_kept`] is false: the
+    /// previous copy is then still under `staging_root/old/<index>` and the
+    /// caller must not delete it.
+    async fn swap_in_restored_index(
+        &self,
+        idx_name: &str,
+        index_name: IndexName,
+        staging_root: &std::path::Path,
+        data_dir_canon: &std::path::Path,
+    ) -> std::result::Result<(), SwapFailure> {
+        let kept = |error: EngineError| SwapFailure {
+            error,
+            previous_kept: true,
+        };
+        let reservation = match NameReservation::take(&self.deleting_names, idx_name) {
+            Some(r) => r,
+            None => {
+                return Err(kept(EngineError::Common(
+                    xerj_common::XerjError::index_unavailable(
+                        idx_name,
+                        "a delete or another restore of this index is in progress",
+                    ),
+                )))
+            }
+        };
+        let dst_dir = self.data_dir.join(idx_name);
+        let staged_dir = staging_root.join("new").join(idx_name);
+        let old_dir = staging_root.join("old").join(idx_name);
+        let failed_dir = staging_root.join("failed").join(idx_name);
+        std::fs::create_dir_all(staging_root.join("old")).map_err(|e| kept(EngineError::Io(e)))?;
+        std::fs::create_dir_all(staging_root.join("failed"))
+            .map_err(|e| kept(EngineError::Io(e)))?;
 
-            // Reopen the index.
-            match Index::open(index_name, &self.config, &self.data_dir) {
-                Ok(idx) => {
-                    // #320 — a restored index gets the tap's live retention
-                    // floor, not the boot file's.
-                    idx.set_wal_min_retained_generations(self.wal_retention_floor());
-                    // Snapshot dirs carry es_mapping.json — reload it so the
-                    // restored index serves the same mapping it was saved with.
-                    // A corrupt blob in the snapshot fails the restore of that
-                    // index instead of restoring it with a reduced mapping.
-                    if let Err(e) = self.load_persisted_es_mapping(idx_name) {
-                        warn!(index = idx_name, error = %e, "failed to reopen restored index");
-                        self.record_failed_index(idx_name, e.to_string());
-                        continue;
-                    }
-                    if let Some(m) = self.index_mappings.get(idx_name) {
-                        Engine::apply_date_mapping_flags(&idx, m.value());
-                    }
-                    // Replace whatever the live map held. A snapshot created
-                    // without settings must not keep the previous binding.
-                    self.rehydrate_index_settings_from_disk(idx_name);
-                    self.indices.insert(idx_name.clone(), idx);
-                    // Restoring from a snapshot is *the* repair for an index
-                    // that failed to open, so clear the recorded failure —
-                    // otherwise cluster health stays red after the repair
-                    // actually worked.
-                    self.failed_indices.remove(idx_name);
-                    info!(index = idx_name, "index restored from snapshot");
-                }
-                Err(e) => {
-                    warn!(index = idx_name, error = %e, "failed to reopen restored index");
-                    self.record_failed_index(idx_name, e.to_string());
-                }
+        // Take the live handle out of service, the way a delete does
+        // (#3274): stop merges and give in-flight holders a bounded window.
+        let old_handle = self.indices.remove(idx_name).map(|(_, v)| v);
+        if let Some(h) = &old_handle {
+            h.abort_background_tasks();
+            Self::quiesce_for_delete(idx_name, h).await;
+        }
+        let put_back_handle = |engine: &Engine| {
+            if let Some(h) = &old_handle {
+                // Undo the whole abort, not only the merge stop: the HNSW
+                // rebuild and SQ8 walks it cancelled must run again.
+                h.resume_background_tasks();
+                engine.indices.insert(idx_name.to_string(), Arc::clone(h));
+            }
+        };
+
+        let had_old_dir = dst_dir.exists();
+        if had_old_dir {
+            if let Err(e) = std::fs::rename(&dst_dir, &old_dir) {
+                put_back_handle(self);
+                return Err(kept(EngineError::Io(e)));
             }
         }
+        // Undo the swap: staged copy out (if it went in), old directory back.
+        let roll_back = |engine: &Engine, staged_in: bool| -> std::io::Result<()> {
+            if staged_in {
+                std::fs::rename(&dst_dir, &failed_dir)?;
+            }
+            if had_old_dir {
+                #[cfg(test)]
+                restore_fault::check(idx_name)?;
+                std::fs::rename(&old_dir, &dst_dir)?;
+            }
+            let _ = xerj_common::fsio::fsync_dir(&engine.data_dir);
+            put_back_handle(engine);
+            Ok(())
+        };
+        // Roll back after a failed swap step. A rollback that fails leaves
+        // the previous copy under `old/`: say so, keep the name reserved so
+        // nothing is created over the empty slot, and tell the caller.
+        let fail = |error: EngineError, staged_in: bool| -> SwapFailure {
+            match roll_back(self, staged_in) {
+                Ok(()) => kept(error),
+                Err(re) => {
+                    error!(
+                        index = idx_name,
+                        error = %re,
+                        previous_copy = %old_dir.display(),
+                        "restore rollback failed; previous copy left in place"
+                    );
+                    reservation.keep();
+                    SwapFailure {
+                        error: EngineError::Common(xerj_common::XerjError::storage(format!(
+                            "{error}; rollback also failed ({re}): the previous copy of the \
+                             index is at [{}] and was NOT put back; stop the node, move it \
+                             to [{}] and start the node again",
+                            old_dir.display(),
+                            dst_dir.display()
+                        ))),
+                        previous_kept: false,
+                    }
+                }
+            }
+        };
+        if let Err(e) = std::fs::rename(&staged_dir, &dst_dir) {
+            return Err(fail(EngineError::Io(e), false));
+        }
+        let _ = xerj_common::fsio::fsync_dir(&self.data_dir);
 
-        info!(
-            snapshot = name,
-            repo = repo_path,
-            indices = ?index_names,
-            "snapshot restored"
-        );
-        Ok(index_names)
+        // Symlink escape check on the swapped-in directory.
+        let contained = dst_dir
+            .canonicalize()
+            .map(|c| c.starts_with(data_dir_canon))
+            .unwrap_or(false);
+        if !contained {
+            return Err(fail(
+                EngineError::Common(xerj_common::XerjError::invalid_mapping(format!(
+                    "refusing to restore index [{idx_name}] outside data_dir (canonical)"
+                ))),
+                true,
+            ));
+        }
+
+        let opened = match Index::open(index_name, &self.config, &self.data_dir) {
+            Ok(idx) => match self.load_persisted_es_mapping(idx_name) {
+                // A corrupt mapping blob in the snapshot fails the restore of
+                // that index instead of restoring it with a reduced mapping.
+                Ok(()) => Ok(idx),
+                Err(e) => {
+                    idx.abort_background_tasks();
+                    Err(e)
+                }
+            },
+            Err(e) => Err(e),
+        };
+        match opened {
+            Ok(idx) => {
+                // #320 — a restored index gets the tap's live retention
+                // floor, not the boot file's.
+                idx.set_wal_min_retained_generations(self.wal_retention_floor());
+                if let Some(m) = self.index_mappings.get(idx_name) {
+                    Engine::apply_date_mapping_flags(&idx, m.value());
+                }
+                // Replace whatever the live map held. A snapshot created
+                // without settings must not keep the previous binding.
+                self.rehydrate_index_settings_from_disk(idx_name);
+                self.indices.insert(idx_name.to_string(), idx);
+                // Restoring from a snapshot is *the* repair for an index that
+                // failed to open, so clear the recorded failure.
+                self.failed_indices.remove(idx_name);
+                if had_old_dir {
+                    if let Err(e) =
+                        crate::index_trash::retire_dir(&self.data_dir, &old_dir, idx_name)
+                    {
+                        warn!(index = idx_name, error = %e, "previous index copy not removed");
+                    }
+                }
+                info!(index = idx_name, "index restored from snapshot");
+                Ok(())
+            }
+            Err(e) => Err(fail(e, true)),
+        }
     }
 } // end impl Engine
 
@@ -6113,6 +6632,81 @@ fn now_millis() -> i64 {
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap_or_default()
         .as_millis() as i64
+}
+
+/// Directory under `data_dir` where a restore stages and verifies snapshot
+/// copies before swapping them in (#3745). Cannot collide with an index: an
+/// index name must start with a lowercase letter or `.`, and boot discovery
+/// only opens directories that hold a `wal/` subdirectory.
+pub const SNAPSHOT_RESTORE_DIR: &str = "_restore";
+
+/// Why one index's restore swap failed (#3745). `previous_kept` is false
+/// only when the rollback itself failed: the previous copy is then still in
+/// the staging directory and must not be deleted with it.
+struct SwapFailure {
+    error: EngineError,
+    previous_kept: bool,
+}
+
+/// An entry in `Engine::deleting_names` held for the length of a restore
+/// swap (#3745). `create_index_exact` refuses reserved names, so an
+/// auto-create cannot open a second store over the directory being swapped.
+/// Released on drop (every return path, and a cancelled future) unless
+/// [`Self::keep`] was called.
+struct NameReservation<'a> {
+    names: &'a DashMap<String, ()>,
+    name: String,
+    keep: std::sync::atomic::AtomicBool,
+}
+
+impl<'a> NameReservation<'a> {
+    /// Reserve `name`, or `None` when a delete or another restore holds it.
+    fn take(names: &'a DashMap<String, ()>, name: &str) -> Option<Self> {
+        match names.entry(name.to_string()) {
+            dashmap::mapref::entry::Entry::Occupied(_) => None,
+            dashmap::mapref::entry::Entry::Vacant(v) => {
+                v.insert(());
+                Some(Self {
+                    names,
+                    name: name.to_string(),
+                    keep: std::sync::atomic::AtomicBool::new(false),
+                })
+            }
+        }
+    }
+
+    /// Keep the name reserved after this guard is dropped (until restart).
+    fn keep(&self) {
+        self.keep.store(true, std::sync::atomic::Ordering::Relaxed);
+    }
+}
+
+impl Drop for NameReservation<'_> {
+    fn drop(&mut self) {
+        if !self.keep.load(std::sync::atomic::Ordering::Relaxed) {
+            self.names.remove(&self.name);
+        }
+    }
+}
+
+/// Test-only fault injection for the restore rollback (#3745): makes the
+/// rename that puts an index's previous directory back fail, so the
+/// "rollback failed" path can be exercised without root or a broken disk.
+#[cfg(test)]
+pub(crate) mod restore_fault {
+    static ROLLBACK_FAILS_FOR: parking_lot::Mutex<Vec<String>> =
+        parking_lot::Mutex::new(Vec::new());
+
+    pub(crate) fn fail_rollback_of(index: &str) {
+        ROLLBACK_FAILS_FOR.lock().push(index.to_string());
+    }
+
+    pub(crate) fn check(index: &str) -> std::io::Result<()> {
+        if ROLLBACK_FAILS_FOR.lock().iter().any(|n| n == index) {
+            return Err(std::io::Error::other("injected rollback fault"));
+        }
+        Ok(())
+    }
 }
 
 /// A XERJ-internal system index (`.xerj_*`: auth, sessions, dashboards,
@@ -6282,29 +6876,6 @@ fn trusted_hub_pack_root(packs: &std::path::Path) -> Option<std::path::PathBuf> 
         return None;
     }
     Some(canon)
-}
-
-/// Recursively copy all files from `src` to `dst`, recording relative paths in `files`.
-fn copy_dir_recursive(
-    src: &std::path::Path,
-    dst: &std::path::Path,
-    files: &mut Vec<String>,
-) -> std::io::Result<()> {
-    for entry in std::fs::read_dir(src)? {
-        let entry = entry?;
-        let src_path = entry.path();
-        let file_name = entry.file_name();
-        let dst_path = dst.join(&file_name);
-
-        if src_path.is_dir() {
-            std::fs::create_dir_all(&dst_path)?;
-            copy_dir_recursive(&src_path, &dst_path, files)?;
-        } else {
-            std::fs::copy(&src_path, &dst_path)?;
-            files.push(file_name.to_string_lossy().to_string());
-        }
-    }
-    Ok(())
 }
 
 /// What a template DELETE whose name may be a pattern or a list removed.
@@ -7470,5 +8041,119 @@ mod serial_pressure_flush_tests {
             "the refresh ran its shard flushes concurrently"
         );
         assert_eq!(count_all(&engine, "parallel-refresh").await, 400);
+    }
+}
+
+/// #3745 review finding 2: a restore whose rollback itself fails must not
+/// delete the staging directory, because that is where the previous copy of
+/// the index then lives, and its error must not claim the data was kept.
+#[cfg(test)]
+mod restore_rollback_failure_tests {
+    use super::*;
+    use sha2::{Digest, Sha256};
+
+    #[tokio::test]
+    async fn failed_rollback_keeps_the_previous_copy_and_says_so() {
+        let dir = tempfile::TempDir::new().unwrap();
+        let mut config = Config::default();
+        config.server.data_dir = dir.path().to_str().unwrap().to_string();
+        let engine = Engine::new(config).unwrap();
+        let repo = dir.path().join("repo");
+        let repo_path = repo.to_str().unwrap();
+        // A name no other test in this binary uses: the fault is global.
+        let name = "rollback-fault-3745";
+
+        engine.create_index(name, Schema::empty()).unwrap();
+        let idx = engine.get_index(name).unwrap();
+        for i in 0..7 {
+            idx.index_document(Some(format!("d{i}")), serde_json::json!({ "n": i }))
+                .await
+                .unwrap();
+        }
+        drop(idx);
+        engine
+            .create_snapshot(repo_path, "s1", Some(vec![name.into()]))
+            .await
+            .unwrap();
+
+        // Checksums consistent, mapping blob unparsable: verification
+        // passes and the reopen fails, which triggers the rollback.
+        let snap = repo.join("s1");
+        let bad = b"{ not json";
+        std::fs::write(snap.join(name).join("es_mapping.json"), bad).unwrap();
+        let mut manifest: Value =
+            serde_json::from_slice(&std::fs::read(snap.join("manifest.json")).unwrap()).unwrap();
+        let digest: String = Sha256::digest(bad)
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect();
+        manifest["xerj_files"][name]["es_mapping.json"] =
+            serde_json::json!({"size": bad.len(), "sha256": digest});
+        std::fs::write(
+            snap.join("manifest.json"),
+            serde_json::to_vec(&manifest).unwrap(),
+        )
+        .unwrap();
+
+        restore_fault::fail_rollback_of(name);
+        let err = engine
+            .restore_snapshot(repo_path, "s1", None)
+            .await
+            .expect_err("reopen fails and so does the rollback");
+        let msg = err.to_string();
+        assert!(!msg.contains("kept its previous data"), "{msg}");
+        assert!(msg.contains("NOT put back"), "{msg}");
+
+        // The previous copy survives under `_restore/<uuid>/old/<index>`.
+        let restore_root = dir.path().join(SNAPSHOT_RESTORE_DIR);
+        let staged: Vec<_> = std::fs::read_dir(&restore_root)
+            .expect("staging directory kept")
+            .flatten()
+            .collect();
+        assert_eq!(staged.len(), 1, "one staging directory");
+        let old = staged[0].path().join("old").join(name);
+        assert!(old.join("wal").is_dir(), "previous copy at {old:?}");
+        assert!(msg.contains(&old.display().to_string()), "{msg}");
+
+        // The name stays reserved: nothing may be created over the slot.
+        assert!(engine.get_or_create_index(name).is_err());
+    }
+
+    /// #3745 review round 2, finding B: a delete took the handle out of the
+    /// map and only then wrote the name into `deleting_names`
+    /// unconditionally, removing it again when done. A restore swap that
+    /// reserved the name in between had its reservation overwritten and then
+    /// freed by the delete, and both acted on the same directory. The delete
+    /// now takes the reservation first and refuses a name that is held.
+    #[tokio::test]
+    async fn delete_refuses_a_name_a_restore_swap_holds() {
+        let dir = tempfile::TempDir::new().unwrap();
+        let mut config = xerj_common::config::Config::default();
+        config.server.data_dir = dir.path().to_str().unwrap().to_string();
+        let engine = Engine::new(config).unwrap();
+        let name = "held-by-restore-3745";
+        engine.create_index(name, Schema::empty()).unwrap();
+
+        // What a restore swap holds while it works on the directory.
+        let reservation = NameReservation::take(&engine.deleting_names, name).unwrap();
+        let refused = engine.delete_index_local(name).await;
+        assert!(refused.is_err(), "delete of a reserved name is refused");
+        assert!(
+            engine.deleting_names.contains_key(name),
+            "the restore's reservation is still in place"
+        );
+        assert!(engine.get_index(name).is_ok(), "the index was not touched");
+        assert!(
+            dir.path().join(name).is_dir(),
+            "its directory is still there"
+        );
+
+        drop(reservation);
+        engine.delete_index_local(name).await.unwrap();
+        assert!(!engine.deleting_names.contains_key(name));
+        assert!(engine.get_index(name).is_err());
+        // A duplicate delete of a name that is gone is still a 404.
+        let again = engine.delete_index_local(name).await.unwrap_err();
+        assert!(again.to_string().contains("index not found"), "{again}");
     }
 }

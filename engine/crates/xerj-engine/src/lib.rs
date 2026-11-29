@@ -48,6 +48,7 @@ pub mod secret_hash;
 pub mod segment_cache_budget;
 pub mod segment_cache_estimates;
 pub mod slow_query;
+mod snapshot_copy;
 pub mod sql;
 pub mod turbo_ingest;
 pub mod update_script;
