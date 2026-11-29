@@ -49,3 +49,17 @@ setup:
           index: test_sqs_ops
           body: { query: { simple_query_string: { query: "(fox | bear) + brown", fields: ["title"], default_operator: "and" } } }
   - match: { count: 2 }
+
+---
+"simple_query_string trailing * is the prefix operator, escaped \\* is literal (#3662)":
+  - do:
+      count:
+          index: test_sqs_ops
+          body: { query: { simple_query_string: { query: "bro*", fields: ["title"] } } }
+  - match: { count: 2 }
+
+  - do:
+      count:
+          index: test_sqs_ops
+          body: { query: { simple_query_string: { query: "bro\\*", fields: ["title"] } } }
+  - match: { count: 0 }

@@ -2549,7 +2549,10 @@ fn parse_match_phrase_prefix(params: &Value) -> Result<QueryNode> {
 
 #[derive(Debug, Clone, PartialEq)]
 enum SqsTok {
-    Term(String),
+    /// A bare term, plus whether it ends in an *unescaped* `*` (the prefix
+    /// operator). Escapes are stripped from the text, so the flag has to be
+    /// decided on the raw token: `foo\*` is the literal `foo*` (#3662 review).
+    Term(String, bool),
     Phrase(String),
     And,    // `+`
     Or,     // `|`
@@ -2639,20 +2642,24 @@ fn tokenize_simple_query_string(q: &str) -> Vec<SqsTok> {
         // NOTE: '+' or '-' inside a term (e.g. "c++", "node-fetch", "2024-05-01")
         // is part of the term, so we do not stop on '+' or '-' mid-term.
         let start = i;
+        let mut trailing_star = false;
         while i < bytes.len() {
             let ch = bytes[i] as char;
             if ch.is_ascii_whitespace() || ch == '(' || ch == ')' || ch == '|' || ch == '"' {
                 break;
             }
             if ch == '\\' && i + 1 < bytes.len() {
+                // An escaped char (including `\*`) is never an operator.
+                trailing_star = false;
                 i += 2;
                 continue;
             }
+            trailing_star = ch == '*';
             i += 1;
         }
         let tok = unescape_sqs(&q[start..i]);
         if !tok.is_empty() {
-            out.push(SqsTok::Term(tok));
+            out.push(SqsTok::Term(tok, trailing_star));
         }
     }
     out
@@ -2679,13 +2686,15 @@ fn parse_sqs_unary(
             SqsTok::RParen => {
                 *pos += 1;
             }
-            SqsTok::Term(term) => {
+            SqsTok::Term(term, prefix) => {
                 *pos += 1;
-                return Some(make_simple_query_node(term, false, fields, lenient));
+                return Some(make_simple_query_node(
+                    term, false, *prefix, fields, lenient,
+                ));
             }
             SqsTok::Phrase(phrase) => {
                 *pos += 1;
-                return Some(make_simple_query_node(phrase, true, fields, lenient));
+                return Some(make_simple_query_node(phrase, true, false, fields, lenient));
             }
             _ => return None,
         }
@@ -2843,16 +2852,19 @@ fn parse_simple_query_string(params: &Value) -> Result<QueryNode> {
             }
         }
         Some(other) => other,
-        None => make_simple_query_node(&query, false, &fields, lenient),
+        None => make_simple_query_node(&query, false, false, &fields, lenient),
     };
 
     Ok(node)
 }
 
 /// Build a Match, MatchPhrase, Prefix, or MultiMatch node for a term in a simple_query_string.
+/// `is_prefix` is set by the tokenizer only when the raw term ended in an
+/// unescaped `*`; the unescaped `term` text alone cannot tell `foo*` from `foo\*`.
 fn make_simple_query_node(
     term: &str,
     is_phrase: bool,
+    is_prefix: bool,
     fields: &[String],
     lenient: bool,
 ) -> QueryNode {
@@ -2889,7 +2901,7 @@ fn make_simple_query_node(
         }
     } else if let Some(prefix) = term
         .strip_suffix('*')
-        .filter(|p| !p.is_empty() && !p.contains('*'))
+        .filter(|p| is_prefix && !p.is_empty() && !p.contains('*'))
     {
         // ES `simple_query_string` prefix operator (`FRU*`, #3640).
         if targets_every_field(fields) {
@@ -7465,5 +7477,44 @@ mod tests {
         let _ = q(json!({ "simple_query_string": { "query": "(fox | bear" } }));
         let _ = q(json!({ "simple_query_string": { "query": "\"unclosed phrase" } }));
         let _ = q(json!({ "simple_query_string": { "query": "++ -- ||" } }));
+    }
+
+    // ── #3662 review: the simple_query_string prefix operator ──────────────────
+
+    /// The single SQS leaf of a one-term query (the parser wraps it in a Bool).
+    fn sqs_leaf(body: Value) -> QueryNode {
+        match q(json!({ "simple_query_string": body })) {
+            QueryNode::Bool {
+                mut should,
+                mut must,
+                ..
+            } => should.pop().or_else(|| must.pop()).expect("one clause"),
+            other => other,
+        }
+    }
+
+    #[test]
+    fn simple_query_string_unescaped_trailing_star_is_prefix() {
+        let leaf = sqs_leaf(json!({ "query": "foo*", "fields": ["title"] }));
+        assert!(
+            matches!(&leaf, QueryNode::Prefix { field, value, .. } if field == "title" && value == "foo"),
+            "`foo*` must be a prefix query: {leaf:?}"
+        );
+    }
+
+    #[test]
+    fn simple_query_string_escaped_trailing_star_is_literal_3662() {
+        // `foo\*` is an escaped literal `*` in ES, not the prefix operator.
+        let leaf = sqs_leaf(json!({ "query": "foo\\*", "fields": ["title"] }));
+        assert!(
+            matches!(&leaf, QueryNode::Match { field, query, .. } if field == "title" && query == "foo*"),
+            "`foo\\*` must stay a literal Match on `foo*`: {leaf:?}"
+        );
+        // An escaped backslash before the star leaves the star unescaped.
+        let leaf = sqs_leaf(json!({ "query": "foo\\\\*", "fields": ["title"] }));
+        assert!(
+            matches!(&leaf, QueryNode::Prefix { value, .. } if value == "foo\\"),
+            "`foo\\\\*` is prefix `foo\\`: {leaf:?}"
+        );
     }
 }
