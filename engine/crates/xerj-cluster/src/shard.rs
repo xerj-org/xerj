@@ -325,6 +325,23 @@ pub enum ShardOp {
         shard: u32,
         ids: Vec<String>,
     },
+    /// Liveness and copy probe for `/_cluster/health`.
+    ///
+    /// `stores` names the local stores the caller's shard plan expects on
+    /// this member: the user index for a primary it holds, and
+    /// [`replica_index_name`] for a replica. A member that serves shard
+    /// calls answers 200 with `{"open": [...]}`, the subset of `stores` it
+    /// has open now, and does nothing else. Answering at all only proves the
+    /// shard RPC handler is up; the `open` list is what shows a copy exists
+    /// (a store that failed to open, or a create not applied yet, is
+    /// missing from it).
+    ///
+    /// Appended last so the serialized tags of the variants above do not
+    /// move.
+    Ping {
+        #[serde(default)]
+        stores: Vec<String>,
+    },
 }
 
 /// What the owner sends back. `status` is an HTTP status; `body` is JSON.

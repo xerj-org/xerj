@@ -1,6 +1,6 @@
 //! xerj configuration system.
 //!
-//! Configuration is intentionally minimal: **139 settings** versus
+//! Configuration is intentionally minimal: **140 settings** versus
 //! Elasticsearch's 3000+. Every option is named, documented, and has a sensible
 //! production-ready default. The format is TOML, loaded from a single file.
 //!
@@ -81,7 +81,7 @@ pub struct Config {
     pub indexing: IndexingConfig,
     /// Engine parallelism and flush deadlines — 6 settings.
     pub engine: EngineConfig,
-    /// Cluster / Raft settings — 5 settings.
+    /// Cluster / Raft settings — 6 settings.
     pub cluster: ClusterConfig,
     /// Point-in-time TTL + sweep cadence — 3 settings.
     pub pit: PitConfig,
@@ -108,7 +108,7 @@ pub struct Config {
     pub hub: HubConfig,
 }
 
-// 24 sub-configs, 139 leaf settings in total. Do not maintain that sum by hand
+// 24 sub-configs, 140 leaf settings in total. Do not maintain that sum by hand
 // — `journey_zero_config` in xerj-engine/tests/product_experience.rs counts a
 // serialised `Config::default()` and fails if this comment and the module
 // header stop matching. `Default` is derived: every field is a sub-config that
@@ -568,7 +568,7 @@ impl Config {
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// Sub-configs  (139 user-facing settings total; counted by
+// Sub-configs  (140 user-facing settings total; counted by
 // `journey_zero_config`, not by hand)
 // ═════════════════════════════════════════════════════════════════════════════
 
@@ -2220,7 +2220,7 @@ impl EngineConfig {
 /// When `enabled = false` (the default), the node runs in single-node mode and
 /// no Raft or TCP transport is initialised.
 ///
-/// **5 settings.**
+/// **6 settings.**
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct ClusterConfig {
@@ -2267,6 +2267,16 @@ pub struct ClusterConfig {
     /// Minimum length [`ClusterConfig::MIN_AUTH_SECRET_LEN`]; generate one with
     /// `openssl rand -hex 32`.
     pub auth_secret: String,
+    /// Primary failover timeout in milliseconds (default: `0` = off).
+    ///
+    /// When non-zero, the Raft leader moves every shard primary held by a
+    /// member it has not heard from for this long to the first live in-sync
+    /// replica of that shard, and writes to the shard resume on the promoted
+    /// node. The promoted shard then runs with one copy fewer: the old
+    /// primary is not re-added as a replica when it returns. Must be at
+    /// least [`ClusterConfig::MIN_PRIMARY_FAILOVER_TIMEOUT_MS`] so an
+    /// election or a slow heartbeat does not move a live primary.
+    pub primary_failover_timeout_ms: u64,
 }
 
 impl Default for ClusterConfig {
@@ -2277,11 +2287,15 @@ impl Default for ClusterConfig {
             peers: Vec::new(),
             tick_ms: 50,
             auth_secret: String::new(),
+            primary_failover_timeout_ms: 0,
         }
     }
 }
 
 impl ClusterConfig {
+    /// Smallest non-zero `primary_failover_timeout_ms` accepted.
+    pub const MIN_PRIMARY_FAILOVER_TIMEOUT_MS: u64 = 1_000;
+
     /// Environment variable consulted when `auth_secret` is empty.
     pub const AUTH_SECRET_ENV: &'static str = "XERJ_CLUSTER_AUTH_SECRET";
 
@@ -2315,6 +2329,17 @@ impl ClusterConfig {
     pub fn validate(&self) -> Result<(), crate::XerjError> {
         if !self.enabled {
             return Ok(());
+        }
+        if self.primary_failover_timeout_ms != 0
+            && self.primary_failover_timeout_ms < Self::MIN_PRIMARY_FAILOVER_TIMEOUT_MS
+        {
+            return Err(crate::XerjError::config(format!(
+                "cluster.primary_failover_timeout_ms = {} is below the minimum {} ms; \
+                 a shorter timeout can move a live primary during an election. \
+                 Use 0 to disable primary failover.",
+                self.primary_failover_timeout_ms,
+                Self::MIN_PRIMARY_FAILOVER_TIMEOUT_MS
+            )));
         }
         match self.effective_auth_secret() {
             None => Err(crate::XerjError::config(format!(
@@ -4088,7 +4113,7 @@ mod tests {
         ("limits", 15),
         ("indexing", 3),
         ("engine", 6),
-        ("cluster", 5),
+        ("cluster", 6),
         ("pit", 3),
         ("search_context", 7),
         ("logging", 2),
@@ -4140,7 +4165,7 @@ mod tests {
             "the section table must sum to the whole config"
         );
         assert_eq!(
-            total, 139,
+            total, 140,
             "the total settings count changed. It is quoted in this module's \
              header, in xerj-common/src/lib.rs, in engine/README.md, in \
              xerj.default.toml and in EXPECTED_SETTINGS in \
