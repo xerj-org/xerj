@@ -710,6 +710,58 @@ Second, the secret is cluster-*wide*, so it proves "this peer is a cluster
 member", not "this peer is node n2" — a compromised member can impersonate any
 other member. Per-node identity needs mTLS, which is not implemented.
 
+### Cluster health in cluster mode
+
+On a node that is part of a ring, `GET /_cluster/health` and
+`GET /v1/cluster/health` count shard copies rather than configured replicas.
+For each index created through the replicated shard plan, health reads every
+shard's primary, its placed replicas and the in-sync set, and sends one
+probe to every member over the shard-call path. The probe names the stores
+the plan expects on that member, and the member answers with the ones it has
+open:
+
+- a **primary** is active when its node answers the probe *and* reports the
+  index open. A node that is up but whose copy failed to open (listed in
+  `GET /_cluster/indices/failed`) does not count;
+- a **replica** is active when it is in the shard's in-sync set, its node
+  answers, *and* that node reports the replica store open. A replica that
+  missed an acknowledged write stays unassigned until the backfill copies the
+  write and republishes it in sync, and a replica store that failed to open
+  makes its index `yellow`, not `red`;
+- `status` is `red` when any primary is not active, `yellow` when every
+  primary is active but some replica is not, and `green` otherwise;
+- `number_of_nodes` is the number of members that answered the probe (this
+  node included), and `xerj_unreachable_nodes` (`unreachable_nodes` on
+  `/v1/cluster/health`) lists the members that did not, only when there are
+  any;
+- `?level=indices` and `?level=shards` report the same counts per index and
+  per shard. The hidden `.xerj_replica_*` stores are counted as replicas of
+  their index, not listed as indices;
+- `wait_for_status`, `wait_for_nodes` and `wait_for_active_shards` are
+  re-checked every 100 ms until `timeout` (default `30s`), then answer `408`
+  with `timed_out: true` if still unmet. `wait_for_status` uses the full
+  ES comparison here (`green` is unmet on a yellow ring).
+
+Health is the view of the node you ask. Liveness comes from that node's own
+probes and the in-sync set from its own applied log, so during a network
+partition, or while one node's log lags, two members can answer with
+different statuses at the same moment. A load balancer or bootstrap gate
+should ask every node, or the node it routes to, not just any one of them.
+
+Each health call probes every other member once (a new shard-call
+connection per member), and an unmet `wait_for_*` repeats that every 100 ms.
+A member that hangs rather than refusing connections adds up to the 1 s
+probe timeout to each round. Avoid tight polling loops from many clients on
+a large ring.
+
+What it does not do: health reports a stopped primary as `red`, but nothing
+promotes a replica, so writes to that shard keep failing until the node
+returns. `relocating_shards` and `initializing_shards` are always `0` because
+there is no shard relocation. Single-node health is unchanged (configured
+replicas count as unassigned). This behaviour is verified by the in-process
+three-node tests in `engine/crates/xerj-api/tests/cluster_health_shards.rs`,
+not by a live capture against a TCP ring like the rest of this recipe.
+
 Cluster mode remains experimental — cross-cluster replication and disaster
 recovery are out of scope. For production HA today, mirror via snapshot/restore
 on a schedule, or dual-write to two independent single nodes at the application

@@ -93,6 +93,11 @@ pub struct ClusterNode {
     /// Finished backfill passes for [`ClusterHandle::wait_backfill_pass`].
     /// Shared with the runner's backfill task.
     backfill_tx: Arc<watch::Sender<u64>>,
+    /// Last Raft message received from each peer. Read by the failover task.
+    peer_contact: crate::failover::PeerContact,
+    /// Silence after which the leader promotes a peer's primaries. `None`
+    /// (the default) disables primary failover.
+    failover_timeout: Option<Duration>,
 }
 
 impl ClusterNode {
@@ -141,6 +146,8 @@ impl ClusterNode {
             applied_tx,
             roles_tx,
             backfill_tx: Arc::new(backfill_tx),
+            peer_contact: crate::failover::PeerContact::new(),
+            failover_timeout: None,
         }
     }
 
@@ -204,6 +211,24 @@ impl ClusterNode {
         Arc::clone(&self.backfill_tx)
     }
 
+    /// Enable primary failover: while this node is the Raft leader, a peer
+    /// that sends no Raft message for `timeout` has its shard primaries moved
+    /// to an in-sync replica (see [`crate::failover`]). `None` disables it,
+    /// which is the default. Set before the runner starts.
+    pub fn set_primary_failover_timeout(&mut self, timeout: Option<Duration>) {
+        self.failover_timeout = timeout.filter(|t| !t.is_zero());
+    }
+
+    /// The failover timeout, when primary failover is enabled.
+    pub fn primary_failover_timeout(&self) -> Option<Duration> {
+        self.failover_timeout
+    }
+
+    /// Per-peer last-contact clock shared with the runner's failover task.
+    pub(crate) fn peer_contact(&self) -> crate::failover::PeerContact {
+        self.peer_contact.clone()
+    }
+
     /// See [`crate::raft::RaftNode::set_snapshot_every`].
     pub fn set_snapshot_every(&mut self, every: u64) {
         self.raft.set_snapshot_every(every);
@@ -233,7 +258,12 @@ impl ClusterNode {
     /// Process a single inbound message from a peer.
     pub async fn handle_message(&mut self, from: &str, msg: RaftMessage) -> Result<()> {
         debug!(node = %self.raft.id, %from, "Handling inbound Raft message");
-        let _ = from; // currently unused directly — sender is embedded in message
+        let _ = from; // the sender is read from the message itself
+        if let Some(sender) = crate::failover::message_sender(&msg) {
+            if sender != self.raft.id {
+                self.peer_contact.record(sender, Instant::now());
+            }
+        }
         if let RaftMessage::ForwardRejected {
             request_id,
             leader_id,

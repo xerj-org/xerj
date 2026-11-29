@@ -39,7 +39,10 @@ const TXT_CAP: u64 = 16 << 20;
 const CHUNK_LINES: usize = 40;
 const CHUNK_OVERLAP: usize = 10;
 /// Byte ceiling per chunk, so a file of very long lines cannot produce a
-/// multi-megabyte record that would blow up `_source` on every hit.
+/// multi-megabyte record that would blow up `_source` on every hit. Stored
+/// lines are split into pieces of at most this ceiling (see
+/// `extract_lines`): the window holds CHUNK_LINES entries, so an uncut
+/// line is what used to let the window reach 40 x MAX_LINE.
 const CHUNK_MAX_BYTES: usize = 8 << 10;
 /// Largest frontmatter block `split_frontmatter` will hand to the YAML parser.
 /// The sniffer only routes frontmatter here when it closes inside its 8 KiB
@@ -197,6 +200,39 @@ fn frontmatter_line(map: &serde_yaml::Mapping, key: &str) -> Option<String> {
         })
         .map(|t| t.split_whitespace().collect::<Vec<_>>().join(" "))
         .filter(|t| !t.is_empty())
+}
+
+/// `s` cut to at most `max` bytes, on a char boundary.
+fn truncate_to_bytes(s: &str, max: usize) -> &str {
+    if s.len() <= max {
+        return s;
+    }
+    let mut end = max;
+    while !s.is_char_boundary(end) {
+        end -= 1;
+    }
+    &s[..end]
+}
+
+/// `s` split into pieces of at most `max` bytes, each on a char boundary.
+/// An oversize line is split, never truncated, so every byte of it stays
+/// searchable. The cut reuses [`truncate_to_bytes`]; a piece is never empty
+/// while bytes remain, since a single char wider than `max` is kept whole
+/// rather than stalling the split.
+fn split_to_bytes(mut s: &str, max: usize) -> Vec<&str> {
+    let mut pieces = Vec::new();
+    while s.len() > max {
+        let mut piece = truncate_to_bytes(s, max);
+        if piece.is_empty() {
+            piece = &s[..s.chars().next().unwrap().len_utf8()];
+        }
+        pieces.push(piece);
+        s = &s[piece.len()..];
+    }
+    if !s.is_empty() {
+        pieces.push(s);
+    }
+    pieces
 }
 
 /// Whether `logical` is an agent skill's definition file. Skill loaders read a
@@ -374,33 +410,60 @@ pub fn extract_lines(
         let start = offset;
         offset += n as u64;
         line_no += 1;
-        let (line, _) = crate::sniff::decode_text(&buf);
+        let (line, encoding) = crate::sniff::decode_text(&buf);
+        // A Windows-1252 decode maps every raw byte to exactly one char (a
+        // high byte grows to 2-3 UTF-8 bytes); a UTF-8 decode keeps the raw
+        // bytes. Piece offsets below must count raw bytes, not decoded ones.
+        let one_byte_per_char = encoding == crate::sniff::WINDOWS_1252_LOSSY;
         let line = line.trim_end_matches(['\n', '\r']);
         let blank = line.trim().is_empty();
         if blank && window.is_empty() {
             continue;
         }
-        window.push(WindowLine {
-            text: if blank {
-                String::new()
-            } else {
-                line.to_string()
-            },
-            line: line_no,
-            byte: start,
-            blank,
-        });
+        // B8: a stored line used to be kept whole up to MAX_LINE (16 MiB),
+        // so the 40-line window could reach 640 MiB, and the first line of
+        // a chunk was emitted whole however long it was. Splitting each
+        // oversize line into <=8 KiB pieces keeps the window at most
+        // 40 x 8 KiB and no chunk over the cap, without dropping any bytes:
+        // every piece keeps the line's number, and its byte offset advances
+        // by the piece's RAW length so the chunk locator points at the raw
+        // byte the piece starts on and stays inside its own line. Advancing
+        // by the decoded length let the tail of a long Windows-1252 line
+        // claim the next line's offset, so two chunks shared one doc id.
         if blank {
+            window.push(WindowLine {
+                text: String::new(),
+                line: line_no,
+                byte: start,
+                blank: true,
+            });
             continue;
         }
-        filled += 1;
-        if filled >= CHUNK_LINES {
-            let ok = flush_window(&mut window, &extra, false, &mut stats, sink);
-            filled = window.iter().filter(|l| !l.blank).count();
-            if !ok {
-                stopped = true;
-                break;
+        let mut piece_start = start;
+        for piece in split_to_bytes(line, CHUNK_MAX_BYTES) {
+            window.push(WindowLine {
+                text: piece.to_string(),
+                line: line_no,
+                byte: piece_start,
+                blank: false,
+            });
+            piece_start += if one_byte_per_char {
+                piece.chars().count()
+            } else {
+                piece.len()
+            } as u64;
+            filled += 1;
+            if filled >= CHUNK_LINES {
+                let ok = flush_window(&mut window, &extra, false, &mut stats, sink);
+                filled = window.iter().filter(|l| !l.blank).count();
+                if !ok {
+                    stopped = true;
+                    break;
+                }
             }
+        }
+        if stopped {
+            break;
         }
     }
     // Trailing partial window (also the whole-file case for short files).
@@ -614,6 +677,120 @@ mod chunk_tests {
         for (_, s, e, _) in &out {
             assert!(s <= e);
         }
+    }
+
+    /// B8: the line window holds up to CHUNK_LINES lines, and each line is
+    /// capped only by MAX_LINE (16 MiB), so the window itself can reach
+    /// 40 * 16 MiB = 640 MiB. The first line of a chunk is also emitted
+    /// whole however long it is, so one oversize line becomes one oversize
+    /// record. Chunks must stay within the byte cap.
+    #[test]
+    fn a_window_of_oversize_lines_stays_within_the_chunk_byte_cap() {
+        let long = "x".repeat(1 << 20);
+        let lines: Vec<&str> = (0..40).map(|_| long.as_str()).collect();
+        let out = run(&lines);
+        assert!(!out.is_empty(), "oversize lines must still chunk");
+        for (t, _, _, _) in &out {
+            assert!(
+                t.len() <= CHUNK_MAX_BYTES,
+                "chunk of {} bytes exceeds the cap",
+                t.len()
+            );
+        }
+        assert_eq!(out[0].1, 1, "chunking starts at line 1");
+        assert_eq!(
+            out.last().unwrap().2,
+            40,
+            "every line is still covered by some chunk"
+        );
+    }
+
+    /// FAIL-BEFORE (review): an oversize line was truncated to its first
+    /// 8 KiB, so everything past that was dropped and unsearchable. The
+    /// line is split into <=8 KiB pieces instead, so the tail of a 28 KiB
+    /// line must show up in some chunk, with the line's own number on it.
+    /// The cut at 8192 falls inside a multi-byte char, so the split must
+    /// land on a char boundary, never a replacement char.
+    #[test]
+    fn oversize_line_is_split_not_truncated_so_its_tail_stays_searchable() {
+        let mut long = "a".repeat(CHUNK_MAX_BYTES - 1);
+        long.push_str(&"é".repeat(10));
+        long.push_str(&"x".repeat(20_000));
+        long.push_str("TAILMARKER");
+        let out = run(&[long.as_str()]);
+        assert!(!out.is_empty(), "an oversize line must still chunk");
+        for (t, s, e, _) in &out {
+            assert!(
+                t.len() <= CHUNK_MAX_BYTES,
+                "chunk of {} bytes exceeds the cap",
+                t.len()
+            );
+            assert_eq!(
+                (*s, *e),
+                (1, 1),
+                "every piece of the split line keeps its line number"
+            );
+            assert!(
+                !t.contains('\u{FFFD}'),
+                "a split must land on a char boundary, not mid-char"
+            );
+        }
+        assert!(
+            out.iter().any(|(t, _, _, _)| t.contains("TAILMARKER")),
+            "the last bytes of the long line must show up in some chunk"
+        );
+        assert!(
+            out.iter().any(|(t, _, _, _)| t.contains('é')),
+            "multi-byte chars must survive the split intact"
+        );
+    }
+
+    /// FAIL-BEFORE (review of #3213): a piece's byte offset advanced by the
+    /// DECODED length, but a non-UTF-8 line is decoded as Windows-1252, where
+    /// every high byte grows to 2 UTF-8 bytes. The tail piece of line 1 then
+    /// claimed raw offset 8192, which is where line 2 really starts, so both
+    /// chunks got locator `b8192`, the same doc id, and the tail of line 1 was
+    /// overwritten. Every locator must be distinct and every piece's offset
+    /// must stay inside its own line's raw byte range.
+    #[test]
+    fn split_windows_1252_line_keeps_raw_offsets_so_locators_never_collide() {
+        let mut raw = vec![0xE9u8; CHUNK_MAX_BYTES - 1];
+        raw.push(b'\n');
+        raw.extend(std::iter::repeat_n(b'a', 9000));
+        raw.push(b'\n');
+        let line2_start = CHUNK_MAX_BYTES as u64;
+        let out = run_bytes(&raw);
+        let locators: Vec<&str> = out.iter().map(|(_, _, _, l)| l.as_str()).collect();
+        let distinct: std::collections::HashSet<&str> = locators.iter().copied().collect();
+        assert_eq!(
+            distinct.len(),
+            locators.len(),
+            "duplicate chunk locators: {locators:?}"
+        );
+        for (t, s, _, loc) in &out {
+            let byte: u64 = loc.trim_start_matches('b').parse().unwrap();
+            if *s == 1 {
+                assert!(
+                    byte < line2_start,
+                    "line-1 piece at raw {byte} runs into line 2"
+                );
+            } else {
+                assert!(
+                    byte >= line2_start,
+                    "line-2 piece at raw {byte} before line 2"
+                );
+            }
+            assert!(t.len() <= CHUNK_MAX_BYTES);
+        }
+        let e_count: usize = out
+            .iter()
+            .filter(|(_, s, _, _)| *s == 1)
+            .map(|(t, _, _, _)| t.chars().filter(|c| *c == '\u{e9}').count())
+            .sum();
+        assert!(
+            e_count >= CHUNK_MAX_BYTES - 1,
+            "every byte of line 1 must survive the split, got {e_count}"
+        );
     }
 
     /// A file of very long lines must not produce an unbounded record.

@@ -12,6 +12,13 @@
 //! Modules are added step by step per the implementation plan:
 //! pack build/pull (Step 2), definitions (Step 3), catalogue + sketch (Step 4),
 //! router + ask (Step 5). Alongside them this file re-exports the shared types.
+#![cfg_attr(
+    test,
+    allow(
+        clippy::disallowed_methods,
+        reason = "unit tests may start std threads; the #1122 rule (engine/clippy.toml) guards the shipped node"
+    )
+)]
 
 pub mod ask;
 pub mod build_catalogue;

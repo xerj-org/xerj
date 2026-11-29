@@ -3,6 +3,10 @@
 //!
 //! Document bytes are not in this log. These tests stop at the metadata
 //! state machine: the index and the in-sync set.
+#![allow(
+    clippy::disallowed_methods,
+    reason = "integration test; the #1122 rule (engine/clippy.toml) guards the shipped node"
+)]
 
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};

@@ -153,22 +153,69 @@ where
     W: Fn(IndexCfg) -> anyhow::Result<i32> + Send + Sync + Clone + 'static,
     R: Fn(&SkillFolder, &anyhow::Error) -> i32 + Send + Sync + Clone + 'static,
 {
-    let handles: Vec<_> = runs
+    watch_all_using(
+        &xerj_common::thread_spawn::StdSpawn,
+        xerj_common::thread_spawn::spawn_allowed(),
+        runs,
+        watch,
+        report,
+    )
+}
+
+/// [`watch_all`] with the spawner and gate verdict injected.
+///
+/// A folder whose watch thread cannot be started (#1122) is reported
+/// through `report` at once and the others keep watching. It cannot run
+/// inline: a watch does not return, so it would hold up every other folder.
+fn watch_all_using<S, W, R>(
+    spawner: &S,
+    allowed: bool,
+    runs: Vec<(SkillFolder, IndexCfg)>,
+    watch: W,
+    report: R,
+) -> Vec<i32>
+where
+    S: xerj_common::thread_spawn::Spawn + ?Sized,
+    W: Fn(IndexCfg) -> anyhow::Result<i32> + Send + Sync + Clone + 'static,
+    R: Fn(&SkillFolder, &anyhow::Error) -> i32 + Send + Sync + Clone + 'static,
+{
+    let handles: Vec<Result<_, i32>> = runs
         .into_iter()
         .map(|(folder, cfg)| {
-            let (watch, report) = (watch.clone(), report.clone());
+            let (watch, thread_report) = (watch.clone(), report.clone());
+            let thread_folder = folder.clone();
             // Reported here and not at the join: the joins run in order, and
             // a folder still being watched holds up every join after it.
-            std::thread::spawn(move || {
-                match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| watch(cfg))) {
+            xerj_common::thread_spawn::try_spawn_returning_with(
+                spawner,
+                allowed,
+                "xerj-skill-watch",
+                move || match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| watch(cfg)))
+                {
                     Ok(Ok(code)) => code,
-                    Ok(Err(e)) => report(&folder, &e),
-                    Err(_) => report(&folder, &anyhow::anyhow!("the watch stopped unexpectedly")),
-                }
+                    Ok(Err(e)) => thread_report(&thread_folder, &e),
+                    Err(_) => thread_report(
+                        &thread_folder,
+                        &anyhow::anyhow!("the watch stopped unexpectedly"),
+                    ),
+                },
+            )
+            .map_err(|failure| {
+                drop(failure.job);
+                report(
+                    &folder,
+                    &anyhow::anyhow!("could not start a watch thread: {}", failure.error),
+                )
             })
         })
         .collect();
-    handles.into_iter().map(|h| h.join().unwrap_or(1)).collect()
+    handles
+        .into_iter()
+        .map(|h| match h {
+            Ok(thread) => thread.join().unwrap_or(1),
+            Err(code) => code,
+        })
+        .collect()
 }
 
 fn report(error: &anyhow::Error, json: bool) -> i32 {
@@ -348,6 +395,72 @@ mod tests {
         assert_eq!(combined_exit(&[3, 4, 0]), 4);
         assert_eq!(combined_exit(&[4, 1, 3]), 1);
         assert_eq!(combined_exit(&[2, 0]), 2);
+    }
+    /// #1122: a watch thread the OS refuses (or a closed memory gate) is
+    /// reported for that folder with exit 1 instead of aborting the CLI,
+    /// and the watch itself never runs on the caller (it would not return).
+    #[test]
+    fn a_folder_whose_watch_thread_is_refused_is_reported_not_aborted() {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        use std::sync::{Arc, Mutex};
+        struct RefuseSpawn;
+        impl xerj_common::thread_spawn::Spawn for RefuseSpawn {
+            fn spawn(
+                &self,
+                _name: &str,
+                job: xerj_common::thread_spawn::BoxedJob,
+            ) -> std::io::Result<xerj_common::thread_spawn::SpawnedThread> {
+                drop(job);
+                Err(std::io::Error::from_raw_os_error(11))
+            }
+        }
+        let t = template();
+        let runs = || -> Vec<(SkillFolder, IndexCfg)> {
+            ["claude", "codex"]
+                .into_iter()
+                .map(|label| {
+                    let f = SkillFolder {
+                        label,
+                        dir: PathBuf::from(format!("/h/.{label}/skills")),
+                    };
+                    let cfg = run_for(&t, "skills", &f);
+                    (f, cfg)
+                })
+                .collect()
+        };
+        let watched = Arc::new(AtomicUsize::new(0));
+        let counter = Arc::clone(&watched);
+        let watch = move |_cfg: IndexCfg| -> anyhow::Result<i32> {
+            counter.fetch_add(1, Ordering::SeqCst);
+            Ok(0)
+        };
+        let seen = Arc::new(Mutex::new(Vec::<String>::new()));
+        let sink = Arc::clone(&seen);
+        let report = move |f: &SkillFolder, e: &anyhow::Error| {
+            sink.lock().unwrap().push(format!("{}: {e}", f.label));
+            1
+        };
+        let codes = watch_all_using(&RefuseSpawn, true, runs(), watch.clone(), report.clone());
+        assert_eq!(codes, vec![1, 1]);
+        let codes = watch_all_using(
+            &xerj_common::thread_spawn::StdSpawn,
+            false,
+            runs(),
+            watch,
+            report,
+        );
+        assert_eq!(codes, vec![1, 1]);
+        assert_eq!(watched.load(Ordering::SeqCst), 0, "no watch ran inline");
+        let seen = seen.lock().unwrap();
+        assert_eq!(seen.len(), 4, "{seen:?}");
+        assert!(
+            seen[0].starts_with("claude: could not start a watch thread"),
+            "{seen:?}"
+        );
+        assert!(
+            seen[1].starts_with("codex: could not start a watch thread"),
+            "{seen:?}"
+        );
     }
     /// A folder whose watch cannot start (a second `--skills --watch`, say)
     /// must be reported while the other folders are still being watched,

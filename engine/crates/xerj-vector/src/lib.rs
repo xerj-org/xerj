@@ -7,6 +7,13 @@
 //! - [`hnsw`]     — Hierarchical Navigable Small World graph index
 //! - [`quantizer`]— Scalar quantization for memory-efficient storage
 //! - [`search`]   — High-level KNN search interface
+#![cfg_attr(
+    test,
+    allow(
+        clippy::disallowed_methods,
+        reason = "unit tests may start std threads; the #1122 rule (engine/clippy.toml) guards the shipped node"
+    )
+)]
 
 pub mod distance;
 pub mod hnsw;

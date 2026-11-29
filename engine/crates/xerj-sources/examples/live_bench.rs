@@ -7,6 +7,10 @@
 //! live_bench write    <pg_url> <pw> <table> <from> <to> <rate>  paced inserts
 //! live_bench verify   <node> <pg_url> <pw> <table> <index>      no loss, no duplicates
 //! ```
+#![allow(
+    clippy::disallowed_methods,
+    reason = "example binary, not the shipped node"
+)]
 
 use serde_json::{json, Value};
 use std::collections::BTreeMap;

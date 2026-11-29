@@ -7,6 +7,10 @@
 //! cannot help.
 //!
 //! One test in its own binary: it owns the process environment.
+#![allow(
+    clippy::disallowed_methods,
+    reason = "integration test; the #1122 rule (engine/clippy.toml) guards the shipped node"
+)]
 
 use xerj_hub::ask::{self, EXIT_NO_KEY};
 use xerj_hub::cli::{run_ask, run_hub_cli};

@@ -18,6 +18,10 @@
 //! created without settings has no `settings.json`) and must still open with a
 //! dynamic mapping. Unparseable means the mapping is lost, and the index must
 //! refuse to open so the operator sees red instead of quiet data corruption.
+#![allow(
+    clippy::disallowed_methods,
+    reason = "integration test; the #1122 rule (engine/clippy.toml) guards the shipped node"
+)]
 
 use serde_json::json;
 use tempfile::TempDir;

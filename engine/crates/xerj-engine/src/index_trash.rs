@@ -119,10 +119,29 @@ fn reaper_delays() -> impl Iterator<Item = Duration> {
 /// task: the work is blocking filesystem calls, and it must not depend on a
 /// runtime being around (the engine is also driven from sync tests and CLI
 /// paths).
+///
+/// The reaper goes through `try_spawn` (#1122): a thread the OS refuses, or
+/// one the memory gate declines, leaves the directory to the boot sweep
+/// instead of aborting the node.
 fn spawn_reaper(path: PathBuf) {
-    let spawned = std::thread::Builder::new()
-        .name("xerj-trash-reaper".into())
-        .spawn(move || {
+    spawn_reaper_using(
+        &xerj_common::thread_spawn::StdSpawn,
+        xerj_common::thread_spawn::spawn_allowed(),
+        path,
+    );
+}
+
+/// [`spawn_reaper`] with the spawner and gate verdict injected. Returns
+/// whether the reaper started.
+fn spawn_reaper_using<S>(spawner: &S, allowed: bool, path: PathBuf) -> bool
+where
+    S: xerj_common::thread_spawn::Spawn + ?Sized,
+{
+    let spawned = xerj_common::thread_spawn::try_spawn_with(
+        spawner,
+        allowed,
+        "xerj-trash-reaper",
+        move || {
             for delay in reaper_delays() {
                 std::thread::sleep(delay);
                 if remove_tree(&path).is_ok() {
@@ -134,9 +153,15 @@ fn spawn_reaper(path: PathBuf) {
                 path = %path.display(),
                 "trashed index directory still not removable; the next boot sweeps it"
             );
-        });
-    if let Err(e) = spawned {
-        warn!(error = %e, "could not start the trash reaper; the next boot sweeps the trash");
+        },
+    );
+    match spawned {
+        Ok(_detached) => true,
+        Err(failure) => {
+            drop(failure.job);
+            warn!(error = %failure.error, "could not start the trash reaper; the next boot sweeps the trash");
+            false
+        }
     }
 }
 
@@ -176,6 +201,56 @@ pub fn sweep(data_dir: &Path) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Refuses the thread the way `pthread_create` does at the thread limit.
+    struct RefuseSpawn;
+
+    impl xerj_common::thread_spawn::Spawn for RefuseSpawn {
+        fn spawn(
+            &self,
+            _name: &str,
+            job: xerj_common::thread_spawn::BoxedJob,
+        ) -> std::io::Result<xerj_common::thread_spawn::SpawnedThread> {
+            drop(job);
+            Err(std::io::Error::from_raw_os_error(11))
+        }
+    }
+
+    /// #1122: a refused reaper (OS refusal or a closed memory gate) is a
+    /// warning, the directory stays in the trash, and the boot sweep still
+    /// removes it.
+    #[test]
+    fn a_refused_reaper_leaves_the_trash_to_the_boot_sweep() {
+        let root = tempfile::tempdir().unwrap();
+        let trashed = trash_root(root.path()).join("idx-1");
+        std::fs::create_dir_all(&trashed).unwrap();
+        assert!(!spawn_reaper_using(&RefuseSpawn, true, trashed.clone()));
+        assert!(!spawn_reaper_using(
+            &xerj_common::thread_spawn::StdSpawn,
+            false,
+            trashed.clone()
+        ));
+        assert!(trashed.exists(), "nothing ran the removal");
+        assert_eq!(sweep(root.path()), 0);
+        assert!(!trashed.exists(), "the boot sweep removed it");
+    }
+
+    #[test]
+    fn a_started_reaper_removes_the_directory() {
+        let root = tempfile::tempdir().unwrap();
+        let trashed = trash_root(root.path()).join("idx-2");
+        std::fs::create_dir_all(trashed.join("segments")).unwrap();
+        assert!(spawn_reaper_using(
+            &xerj_common::thread_spawn::StdSpawn,
+            true,
+            trashed.clone()
+        ));
+        let deadline = std::time::Instant::now() + Duration::from_secs(10);
+        while trashed.exists() && std::time::Instant::now() < deadline {
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        assert!(!trashed.exists(), "the reaper removed it");
+    }
 
     #[test]
     fn retire_frees_the_name_and_removes_the_bytes() {
