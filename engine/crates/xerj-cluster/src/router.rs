@@ -714,6 +714,27 @@ mod tests {
         );
     }
 
+    /// metrics.html says a promotion lowers the placed count with the
+    /// in-sync count, so `placed - in_sync` does not show the lost copy.
+    #[test]
+    fn promotion_lowers_placed_and_in_sync_together() {
+        let mut router = ShardRouter::new(1);
+        router.assign("orders", 0, "n1");
+        router.add_replica("orders", 0, "n2");
+        router.add_replica("orders", 0, "n3");
+        router.set_in_sync("orders", 0, &["n2".to_string(), "n3".to_string()]);
+        assert_eq!(
+            router.replication_counts(),
+            vec![("orders".to_string(), 0, 2, 2)]
+        );
+        router.promote("orders", 0, "n2");
+        assert_eq!(
+            router.replication_counts(),
+            vec![("orders".to_string(), 0, 1, 1)],
+            "placed - in_sync stays 0 after a promotion"
+        );
+    }
+
     #[test]
     fn in_sync_replaces_the_read_list_and_leaves_placement_alone() {
         let mut router = ShardRouter::new(1);

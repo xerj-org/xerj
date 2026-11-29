@@ -1,7 +1,7 @@
 //! The cluster section of `landing/docs/metrics.html` must not claim that the
 //! cluster series detect a stopped primary (review of PR #3749).
 //!
-//! No series on `/v1/metrics` tracks peer liveness: `xerj_cluster_members` is
+//! No series on `/v1/metrics` reports peer liveness: `xerj_cluster_members` is
 //! the configured ring size, the `xerj_shard_*` gauges leave the primary out,
 //! and `xerj_replication_nacks_total` is raised only on a primary that is up
 //! and marking a replica stale. When a primary that is not the Raft leader
@@ -10,8 +10,10 @@
 //! the documented alerts and believe a dead primary would page them.
 //!
 //! The test pins both halves: the registry exports no liveness series, and
-//! the page says the series do not detect a stopped primary. Adding a
-//! liveness series later fails the first assertion until the page is updated.
+//! the page says the series do not detect a stopped primary and points at
+//! `/_cluster/health`, which probes members (#3753). Adding a liveness series
+//! later fails the first assertion until the page is updated. The page must
+//! also not deny opt-in primary promotion, which shipped in #3760.
 
 use std::path::PathBuf;
 
@@ -71,7 +73,15 @@ fn metrics_page_does_not_claim_a_stopped_primary_is_visible() {
         "metrics.html must say the cluster series do not detect a stopped primary"
     );
     assert!(
-        section.contains("no liveness tracking"),
-        "metrics.html must say there is no liveness tracking yet"
+        section.contains("GET /_cluster/health"),
+        "metrics.html must point at /_cluster/health, which probes primaries"
+    );
+    assert!(
+        !section.contains("Primary promotion is not implemented yet"),
+        "opt-in primary promotion shipped (#3760); metrics.html must not deny it"
+    );
+    assert!(
+        section.contains("primary_failover_timeout_ms"),
+        "metrics.html must name the setting that turns promotion on"
     );
 }

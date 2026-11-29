@@ -150,13 +150,14 @@ pub struct Metrics {
     /// `commit_index - applied_index`: committed entries not yet applied here.
     pub raft_apply_lag: IntGauge,
     /// Members of the configured ring, this node included. Configured, not
-    /// live: the transport does not track peer liveness yet.
+    /// live: this gauge does not count which peers answer
+    /// (`/_cluster/health` probes them).
     pub cluster_members: IntGauge,
     /// Replicas of a shard currently in the in-sync set (primary excluded),
     /// by `index` and `shard`.
     pub shard_in_sync_replicas: IntGaugeVec,
-    /// Replicas placed for a shard at index create (primary excluded), by
-    /// `index` and `shard`. `placed - in_sync > 0` is an under-replicated
+    /// Replicas placed for a shard at index create, less any replica later
+    /// promoted to primary (primary excluded), by `index` and `shard`. `placed - in_sync > 0` is an under-replicated
     /// shard.
     pub shard_placed_replicas: IntGaugeVec,
     /// In-sync replicas dropped after a write the primary applied: one did
@@ -425,7 +426,7 @@ impl Metrics {
         let shard_placed_replicas = IntGaugeVec::new(
             Opts::new(
                 "xerj_shard_placed_replicas",
-                "Replicas placed for a shard at index create, primary excluded",
+                "Replicas placed for a shard at index create, less any promoted to primary; primary excluded",
             ),
             &["index", "shard"],
         )
