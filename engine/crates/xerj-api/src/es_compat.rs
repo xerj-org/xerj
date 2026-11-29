@@ -2430,6 +2430,88 @@ mod runtime_field_type_tests {
         );
     }
 
+    async fn send_json(
+        router: &axum::Router,
+        method: &str,
+        path: &str,
+        body: Value,
+    ) -> (StatusCode, Value) {
+        let response = router
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method(method)
+                    .uri(path)
+                    .header("content-type", "application/json")
+                    .body(Body::from(body.to_string()))
+                    .expect("request"),
+            )
+            .await
+            .expect("response");
+        let status = response.status();
+        let bytes = to_bytes(response.into_body(), usize::MAX)
+            .await
+            .expect("response bytes");
+        (
+            status,
+            serde_json::from_slice(&bytes).unwrap_or(Value::Null),
+        )
+    }
+
+    // #3316 review: adding or changing `analyzer` on an EXISTING text field
+    // through `PUT _mapping` was answered 200, echoed by `GET _mapping`, and
+    // never applied (the handler skips existing fields). ES refuses it with
+    // 400; resending the current value stays a no-op.
+    #[tokio::test]
+    async fn put_mapping_refuses_analyzer_change_on_existing_field() {
+        let router = crate::router::build_es_compat_router(test_state());
+        let (status, body) = send_json(
+            &router,
+            "PUT",
+            "/pf-analyzer-change",
+            json!({"mappings": {"properties": {"title": {"type": "text"}}}}),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        let (status, body) = send_json(
+            &router,
+            "PUT",
+            "/pf-analyzer-change/_mapping",
+            json!({"properties": {"title": {"type": "text", "analyzer": "english"}}}),
+        )
+        .await;
+        assert_eq!(
+            status,
+            StatusCode::BAD_REQUEST,
+            "changing an existing field's analyzer must be refused; got {status} {body}"
+        );
+        assert!(
+            body["error"]["reason"]
+                .as_str()
+                .unwrap_or("")
+                .contains("Cannot update parameter [analyzer] from [default] to [english]"),
+            "{body}"
+        );
+        let (status, body) =
+            send_json(&router, "GET", "/pf-analyzer-change/_mapping", Value::Null).await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        assert!(
+            body["pf-analyzer-change"]["mappings"]["properties"]["title"]
+                .get("analyzer")
+                .is_none(),
+            "the refused analyzer must not be echoed by GET _mapping: {body}"
+        );
+        // Resending the field unchanged is still accepted.
+        let (status, body) = send_json(
+            &router,
+            "PUT",
+            "/pf-analyzer-change/_mapping",
+            json!({"properties": {"title": {"type": "text"}}}),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+    }
+
     #[tokio::test]
     async fn create_index_warns_when_semantic_text_asks_for_another_embedder() {
         let router = crate::router::build_es_compat_router(test_state());
@@ -3442,6 +3524,10 @@ pub async fn put_mapping(
                         return ApiError::new(e).into_response();
                     }
                     if let Some(reason) = normalizer_update_conflict(existing_field, &field) {
+                        let e = xerj_common::XerjError::invalid_mapping(reason);
+                        return ApiError::new(e).into_response();
+                    }
+                    if let Some(reason) = analyzer_update_conflict(existing_field, &field) {
                         let e = xerj_common::XerjError::invalid_mapping(reason);
                         return ApiError::new(e).into_response();
                     }
@@ -26199,6 +26285,31 @@ fn validate_dynamic_template_normalizers(
 /// ES refuses to change a keyword field's normalizer on put-mapping (#3513):
 /// the terms already indexed were normalized with the old one. Compares a
 /// field, and its multi-fields, with the field already mapped under that name.
+/// #3308 review: `analyzer` on an existing text field cannot be added or
+/// changed by `PUT _mapping` (ES: "Cannot update parameter [analyzer]").
+/// Before this check the update was answered 200, the merged
+/// `es_mapping.json` echoed the new analyzer, and nothing applied it: the
+/// #3308 symptom on the update path. An unset analyzer and an explicit
+/// `default` are the same value; resending the current value is a no-op.
+fn analyzer_update_conflict(existing: &FieldConfig, update: &FieldConfig) -> Option<String> {
+    fn shown(f: &FieldConfig) -> &str {
+        f.options.analyzer.as_deref().unwrap_or("default")
+    }
+    if existing.field_type == FieldType::Text
+        && update.field_type == FieldType::Text
+        && shown(existing) != shown(update)
+    {
+        return Some(format!(
+            "Mapper for [{}] conflicts with existing mapper:\n\tCannot update parameter \
+             [analyzer] from [{}] to [{}]",
+            update.name,
+            shown(existing),
+            shown(update)
+        ));
+    }
+    None
+}
+
 fn normalizer_update_conflict(existing: &FieldConfig, update: &FieldConfig) -> Option<String> {
     fn shown(f: &FieldConfig) -> String {
         f.options
