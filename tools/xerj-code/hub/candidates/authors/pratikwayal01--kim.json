@@ -1,0 +1,23 @@
+{
+ "corpus": "pratikwayal01--kim",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on automation, cli-tool, daemon queries this for how pratikwayal01/kim implements it: KIM \u2014 keep in mind \ud83e\udde0",
+ "repos": [
+  {
+   "repo": "kim",
+   "url": "https://github.com/pratikwayal01/kim",
+   "sha": "07c2b683b7ec0b3e5247dd36272e9622272b28bd",
+   "licence": "MIT (LICENSE file at pin 07c2b683b7ec, GitHub licence API 2026-11-29)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-11-29T02:31Z",
+    "consent_receipt": "7dd0661204bb",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-29T02:31Z (receipt 7dd0661204bb); pinned to the default-branch head. LICENSE file at pin 07c2b683b7ec detected as MIT by the GitHub licence API on 2026-11-29; used under that licence with attribution."
+   }
+  }
+ ]
+}
