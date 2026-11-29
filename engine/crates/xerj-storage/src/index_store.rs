@@ -1070,7 +1070,15 @@ impl IndexStore {
             catalog_version: Mutex::new(catalog_version),
             writer_fenced: AtomicBool::new(false),
             writer_fenced_reason: Mutex::new(None),
-            unconfirmed_catalogs: Mutex::new(Vec::new()),
+            // Carry unconfirmed publishes across a restart, so a later
+            // failed publish appends to them instead of overwriting the
+            // record boot relies on. Digests match only this directory's
+            // own catalogue bytes, so seeding cannot excuse another writer.
+            unconfirmed_catalogs: Mutex::new(
+                Self::load_object_store_base(&data_dir)
+                    .map(|base| base.pending)
+                    .unwrap_or_default(),
+            ),
             #[cfg(test)]
             fail_next_snapshot_save: std::sync::atomic::AtomicBool::new(false),
             #[cfg(test)]
@@ -4273,6 +4281,24 @@ impl IndexStore {
                             "bucket catalogue is this directory's own earlier publish whose \
                              response was lost; adopting the newer local snapshot"
                         );
+                        // The bucket version is now this directory's base.
+                        // Without this the file keeps the pre-ambiguity tag,
+                        // and the next unconfirmed publish replaces the
+                        // pending list that made this boot accept, so a
+                        // second crash would refuse the open. If the write
+                        // fails, `open` still seeds the in-memory list from
+                        // the old file's pending set, which keeps the digest.
+                        if let Err(error) = Self::persist_object_store_base(
+                            data_dir,
+                            bucket_tag,
+                            bucket_snap.generation,
+                        ) {
+                            warn!(
+                                %error,
+                                "could not record the accepted bucket catalogue version in \
+                                 the base file"
+                            );
+                        }
                     }
                     if &base.etag != bucket_tag && !own_unconfirmed {
                         return Err(StorageError::CatalogConflict(format!(
@@ -8369,6 +8395,60 @@ mod tests {
         store.flush().unwrap().unwrap();
         assert!(!store.is_writer_fenced());
         assert_eq!(bucket_catalog(&backend).await.segments.len(), 4);
+    }
+
+    /// Review round 2 (PR #3758): the restart above accepts the bucket
+    /// catalogue as this directory's own, then a later publish fails without
+    /// landing and the node crashes again. The accepted publish must still
+    /// be recognised on the second restart; before the fix boot left the
+    /// base file at the pre-ambiguity tag, the failed publish overwrote its
+    /// pending list, and the second open refused as a stale writer.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_second_restart_after_an_accepted_own_publish_opens() {
+        let s3_dir = tempfile::tempdir().unwrap();
+        let (flaky, backend) = ambiguous_backend(s3_dir.path());
+        let dir = tempfile::tempdir().unwrap();
+        let reopen = |what: &str| match IndexStore::open(
+            dir.path(),
+            IndexStoreConfig {
+                sync_mode: SyncMode::Batched,
+                storage_mode: StorageMode::ObjectStore {
+                    backend: Arc::clone(&backend),
+                    cache_dir: tempfile::tempdir().unwrap().keep(),
+                },
+                ..Default::default()
+            },
+        ) {
+            Ok(store) => store,
+            Err(error) => panic!("{what}: own landed publish must not refuse: {error}"),
+        };
+        {
+            let store = open_object_store(dir.path(), &backend);
+            store.index("d-1", serde_json::json!({})).unwrap();
+            store.flush().unwrap().unwrap();
+            flaky.mode.store(CATALOG_LAND_THEN_ERR, Ordering::SeqCst);
+            store.index("d-2", serde_json::json!({})).unwrap();
+            let _ = store.flush();
+            flaky.mode.store(CATALOG_ERR_NO_LAND, Ordering::SeqCst);
+            store.index("d-3", serde_json::json!({})).unwrap();
+            let _ = store.flush();
+            store.save_snapshot().unwrap();
+        }
+        {
+            // First restart during the same outage: boot accepts the landed
+            // publish, the next publish fails again, the node crashes again.
+            let store = reopen("first restart");
+            store.index("d-4", serde_json::json!({})).unwrap();
+            let _ = store.flush();
+            assert!(!store.is_writer_fenced());
+            store.save_snapshot().unwrap();
+        }
+        flaky.mode.store(CATALOG_PASS, Ordering::SeqCst);
+        let store = reopen("second restart");
+        store.index("d-5", serde_json::json!({})).unwrap();
+        store.flush().unwrap().unwrap();
+        assert!(!store.is_writer_fenced());
+        assert_eq!(bucket_catalog(&backend).await.segments.len(), 5);
     }
 
     /// Review finding 1, scenario B: the PUT lands but the local base-file

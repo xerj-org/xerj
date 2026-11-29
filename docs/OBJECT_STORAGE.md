@@ -733,9 +733,13 @@ Lost responses are told apart from a second writer, within these limits:
 - A publish that landed but was reported as an error (every retry timed out
   or got a `5xx`): the store remembers a digest of those catalogue bytes, in
   memory and in `object_store_base.json`. The next refused `PUT` that finds
-  them in the bucket adopts that version and retries once, and boot accepts
-  them as this directory's own publish. At most the last 64 such attempts
-  are remembered.
+  them in the bucket adopts that version and retries once. Boot, with a
+  local snapshot ahead of the bucket, accepts them as this directory's own
+  publish and records that bucket version as the directory's new base, and
+  the remembered digests carry over to the reopened store, so a further
+  failed publish and crash still reopen. At most the last 64 such attempts
+  are remembered; a match against an older, dropped one is treated as
+  another writer (fail-closed).
 - A `PUT` that landed while the local `object_store_base.json` write failed
   (disk full, I/O error): the in-memory version still moves on, so the
   running node keeps publishing. If the node then also crashes before its
@@ -1011,6 +1015,7 @@ one bucket: `a_second_writer_on_one_prefix_is_refused_and_fenced`,
 `a_lost_response_on_the_catalogue_put_is_not_a_conflict`,
 `a_publish_that_landed_but_errored_does_not_fence_the_only_writer`,
 `a_restart_after_a_landed_but_errored_publish_opens`,
+`a_second_restart_after_an_accepted_own_publish_opens`,
 `a_failed_base_persist_after_a_landed_publish_does_not_fence` and the two
 controls `a_second_writer_after_an_ambiguous_publish_is_still_fenced` and
 `a_stale_writer_with_an_unconfirmed_publish_still_refuses_to_open` pin the
