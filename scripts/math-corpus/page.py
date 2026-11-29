@@ -1,9 +1,4 @@
-"""Render landing/math/index.html from the corpus document.
-
-The mission, the vision, and the differentiator are the first text on the
-page. Counts are printed from the document. Nothing in the template is a
-status or a total of its own.
-"""
+"""Render landing/math/index.html. The graph is the page; the copy above it is short."""
 
 from __future__ import annotations
 
@@ -21,25 +16,18 @@ import set_nav  # noqa: E402
 REL = "math/index.html"
 
 MISSION = (
-    "Connect mathematics as written with mathematics as formalized. "
-    "For every theorem and definition, show its names in the literature, "
-    "its Lean and Mathlib declarations, and whether it is formalized, "
-    "partly formalized, or missing."
+    "Unify formulated mathematics with mathematics that a machine can verify, "
+    "so every result exists in one place in both forms: as it is written, "
+    "and as Lean checks it."
 )
 VISION = (
-    "A global map of mathematics where a person or an agent can see what "
-    "exists in Lean, what is new, and where the gaps are, plus a "
-    "dependency-ordered list of the missing pieces to build next so AI "
-    "provers can go further."
+    "Make the boundary between the two visible. What is proved, what is only "
+    "stated, and what is missing becomes the map of where new mathematics "
+    "can be found, and why it is within reach."
 )
 DIFFERENTIATOR = (
-    "TheoremSearch searches arXiv papers. LeanSearch, LeanExplore and Loogle "
-    "search Lean code. Palomar is a small registry of verified results. "
-    "Mathlib keeps its own checklists. Each of those sees one world. XERJ is "
-    "the connection layer between them: one concept per result, linking "
-    "literature names, Lean declarations, and a status with the evidence "
-    "behind it, organized over the Mathematics Subject Classification and "
-    "queryable by agents."
+    "TheoremSearch, LeanSearch, and Mathlib’s checklists each see one side. "
+    "Here a result is both."
 )
 
 STATUS_LABEL = {
@@ -70,7 +58,7 @@ def _census(doc: dict) -> str:
             f'<td class="n">{counts["by_kind_status"][kind][s]}</td>' for s in statuses
         )
         body.append(
-            f"<tr><th scope=\"row\">{_e(KIND_LABEL[kind])}</th>{cells}"
+            f'<tr><th scope="row">{_e(KIND_LABEL[kind])}</th>{cells}'
             f'<td class="n">{counts["by_kind"][kind]}</td></tr>'
         )
     totals = "".join(f'<td class="n">{counts["by_status"][s]}</td>' for s in statuses)
@@ -84,57 +72,14 @@ def _census(doc: dict) -> str:
     )
 
 
-def _areas(doc: dict) -> str:
-    buttons = []
-    for row in doc["msc"]:
-        zero = " is-zero" if row["count"] == 0 else ""
-        name = row["name"] or "Recorded code, not in the MSC 2020 top-level list shipped with 1000-plus"
-        buttons.append(
-            f'<button type="button" class="mh-area{zero}" data-msc="{_e(row["code"])}">'
-            f'<span class="mh-code">{_e(row["code"])}</span>'
-            f'<span class="mh-name">{_e(name)}</span>'
-            f'<span class="mh-count">{row["count"]}</span></button>'
-        )
-    buttons.append(
-        '<button type="button" class="mh-area" data-msc="">'
-        '<span class="mh-code">—</span>'
-        '<span class="mh-name">No MSC code on the entry</span>'
-        f'<span class="mh-count">{doc["unclassified"]}</span></button>'
-    )
-    return "".join(buttons)
-
-
-def _sections(doc: dict) -> str:
-    groups = {"overview": [], "undergrad": []}
-    for row in doc["sections"]:
-        groups.setdefault(row["source"], []).append(row)
-    labels = {
-        "overview": "Mathlib docs/overview.yaml",
-        "undergrad": "Mathlib docs/undergrad.yaml",
-    }
-    html_groups = []
-    for source in ("overview", "undergrad"):
-        buttons = []
-        for row in groups.get(source, []):
-            buttons.append(
-                f'<button type="button" class="mh-area" data-section="{_e(source)}" '
-                f'data-section-name="{_e(row["section"])}">'
-                f'<span class="mh-name">{_e(row["section"])}</span>'
-                f'<span class="mh-count">{row["count"]}</span></button>'
-            )
-        html_groups.append(
-            f'<h3>{_e(labels.get(source, source))}</h3>'
-            f'<div class="mh-areas">{"".join(buttons)}</div>'
-        )
-    return "".join(html_groups)
-
-
 def _rules(text: str) -> str:
     return "".join(f"<p>{_e(line)}</p>" for line in text.strip().splitlines() if line.strip())
 
 
 def render(doc: dict) -> str:
     prov = doc["provenance"]
+    graph = doc.get("graph_summary") or {}
+    counts = doc["counts"]
     sources = []
     for src in prov["sources"]:
         paths = ", ".join(src["paths"])
@@ -149,8 +94,21 @@ def render(doc: dict) -> str:
                 paths=_e(paths),
             )
         )
+    note = _e(graph.get("note") or "")
+    gcounts = graph.get("counts") or {}
+    line = (
+        f'{counts["entries"]} concepts. '
+        f'{counts["by_status"]["formalized"]} formalized, '
+        f'{counts["by_status"]["partly"]} partly formalized, '
+        f'{counts["by_status"]["statement-only"]} statement only, '
+        f'{counts["by_status"]["missing"]} missing. '
+        f'{gcounts.get("modules", "—")} modules, '
+        f'{gcounts.get("import_edges", "—")} import edges, '
+        f'{gcounts.get("placed_concepts", "—")} placed on the import graph, '
+        f'{gcounts.get("unplaced_concepts", "—")} unplaced.'
+    )
     return f"""<!DOCTYPE html>
-<html lang="en" data-theme="day">
+<html lang="en" data-theme="night">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -158,79 +116,89 @@ def render(doc: dict) -> str:
 <meta name="description" content="Mathematics map.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@400;700;800;900&family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Inter:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%230b0b0d'/><text x='50' y='68' font-size='60' font-family='Big Shoulders Display,sans-serif' font-weight='900' fill='%23ffc400' text-anchor='middle'>X</text></svg>">
 <script src="/theme.js"></script>
 <link rel="stylesheet" href="/style.css">
 <style>
-  .mh {{ margin-top: calc(var(--sp-16) * -1 + 28px); }}
+  .mh {{ margin-top: calc(var(--sp-16) * -1 + 20px); }}
   .mh h1 {{
-    font-family: var(--font-display); font-weight: 800;
-    font-size: clamp(40px, 5vw, 68px); line-height: 0.92;
-    letter-spacing: -0.02em; text-transform: uppercase; margin: 0 0 var(--sp-6);
-    max-width: 18ch;
+    font-family: var(--font-display); font-weight: 800; letter-spacing: -0.02em;
+    font-size: clamp(32px, 4vw, 48px); line-height: 0.95; text-transform: uppercase;
+    margin: 0 0 10px;
   }}
-  .mh-statements {{
-    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-    border-top: 1px solid var(--z-line); border-bottom: 1px solid var(--z-line);
-    margin: 0 0 var(--sp-8);
+  .mh-lead {{ margin: 0 0 8px; max-width: 78ch; font-size: 16px; line-height: 1.45; }}
+  .mh-lead strong {{ font-family: var(--font-data); font-weight: 600; letter-spacing: .08em;
+    text-transform: uppercase; font-size: 12px; color: var(--z-accent); margin-right: 8px; }}
+  .mh-controls {{
+    display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: end;
+    margin: 14px 0 8px; font-family: var(--font-data); font-size: 13px;
   }}
-  .mh-statements section {{ padding: var(--sp-5) var(--sp-5) var(--sp-5) 0; }}
-  .mh-statements section + section {{ border-left: 1px solid var(--z-line); padding-left: var(--sp-5); }}
-  .mh-statements h2 {{
-    font-family: var(--font-data); font-size: var(--fs-11); font-weight: 600;
-    letter-spacing: var(--track-ui); text-transform: uppercase; color: var(--z-accent);
-    margin: 0 0 var(--sp-3);
+  .mh-controls label {{ display: flex; flex-direction: column; gap: 4px; color: var(--z-mute); }}
+  .mh-controls select, .mh-controls input[type="search"], .mh-controls input[type="range"] {{
+    background: var(--z-bg); color: var(--z-ink); border: 1px solid var(--z-line);
+    border-radius: 0; font: inherit; padding: 6px 8px;
   }}
-  .mh-statements p {{ margin: 0; max-width: 62ch; }}
-  .mh-mapnote {{ max-width: 78ch; color: var(--z-mute); }}
-  .mh h2.scene {{ font-size: clamp(32px, 4vw, 56px); text-transform: uppercase; }}
-  .mh-census {{ width: 100%; border-collapse: collapse; font-family: var(--font-data); font-size: 14px; margin: var(--sp-4) 0 var(--sp-8); }}
-  .mh-census th, .mh-census td {{ text-align: left; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--z-line); vertical-align: top; }}
-  .mh-census th {{ font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--z-mute); font-weight: 600; }}
-  .mh-census td.n, .mh-count {{ font-variant-numeric: tabular-nums; font-family: var(--font-mono); }}
-  .mh-areas {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0; border-top: 1px solid var(--z-line); border-left: 1px solid var(--z-line); margin: var(--sp-4) 0 var(--sp-8); }}
-  .mh-area {{
-    display: flex; flex-direction: column; gap: 4px; text-align: left;
-    background: transparent; color: var(--z-ink); border: 0;
-    border-right: 1px solid var(--z-line); border-bottom: 1px solid var(--z-line);
-    padding: 12px 14px; cursor: pointer; font: inherit; min-height: 96px;
-  }}
-  .mh-area:hover, .mh-area[aria-pressed="true"] {{ background: var(--z-highlight); }}
-  .mh-area.is-zero .mh-count, .mh-area.is-zero .mh-name {{ color: var(--z-mute); }}
-  .mh-code {{ font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; color: var(--z-accent); }}
-  .mh-name {{ font-size: 14px; line-height: 1.35; }}
-  .mh-count {{ font-size: 18px; }}
-  .mh-filters {{ display: flex; flex-wrap: wrap; gap: 8px; margin: var(--sp-4) 0; }}
-  .mh-filters button, .mh-more {{
+  .mh-controls input[type="search"] {{ min-width: min(320px, 100%); font-size: 16px; }}
+  .mh-controls button {{
     background: transparent; color: var(--z-ink); border: 1px solid var(--z-line);
-    padding: 6px 10px; font: inherit; font-size: 14px; cursor: pointer;
+    border-radius: 0; font: inherit; padding: 6px 10px; cursor: pointer;
   }}
-  .mh-filters button[aria-pressed="true"] {{ border-color: var(--z-accent); color: var(--z-accent); }}
-  .mh-search {{
-    width: 100%; max-width: 720px; box-sizing: border-box;
-    background: transparent; color: var(--z-ink); border: 0; border-bottom: 1px solid var(--z-ink);
-    padding: 10px 0; font: inherit; font-size: 20px;
+  .mh-census-line {{ font-family: var(--font-mono); font-size: 12px; color: var(--z-mute); margin: 0 0 8px; }}
+  .mh-stage {{
+    position: relative; height: calc(100vh - 250px); min-height: 560px;
+    border-top: 1px solid var(--z-line); background: var(--z-bg);
   }}
-  .mh-search:focus {{ outline: 2px solid var(--z-focus); outline-offset: 4px; }}
-  .mh-hit {{
-    display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px 18px;
-    width: 100%; text-align: left; background: transparent; color: inherit;
-    border: 0; border-bottom: 1px solid var(--z-line); padding: 12px 0; cursor: pointer; font: inherit;
+  #mh-graph {{ width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }}
+  #mh-graph:active {{ cursor: grabbing; }}
+  #mh-labels {{ position: absolute; inset: 0; pointer-events: none; overflow: hidden; }}
+  #mh-labels span {{
+    position: absolute; transform: translate(8px, -50%);
+    font-family: var(--font-mono); font-size: 12px; color: var(--z-accent);
+    white-space: nowrap; text-shadow: none;
   }}
-  .mh-hit:hover b, .mh-hit[aria-current="true"] b {{ color: var(--z-accent); }}
-  .mh-hit b {{ font-weight: 600; }}
-  .mh-meta {{ font-family: var(--font-data); font-size: 13px; color: var(--z-mute); }}
-  .mh-detail {{ border-top: 1px solid var(--z-line); padding-top: var(--sp-5); margin-top: var(--sp-5); }}
-  .mh-detail h3 {{ font-family: var(--font-display); font-weight: 800; font-size: clamp(28px, 3vw, 40px); text-transform: uppercase; margin: 0 0 var(--sp-3); }}
-  .mh-detail dt {{ font-family: var(--font-data); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--z-mute); margin-top: 14px; }}
-  .mh-detail dd {{ margin: 4px 0 0; }}
-  .mh-detail ul {{ margin: 4px 0 0; padding-left: 1.1em; }}
+  #mh-panel {{
+    position: absolute; top: 0; right: 0; bottom: 0; width: min(440px, 100%);
+    overflow: auto; border-left: 1px solid var(--z-accent); background: var(--z-bg);
+    padding: 16px 18px 28px;
+  }}
+  #mh-panel h2 {{
+    font-family: var(--font-display); font-weight: 800; text-transform: uppercase;
+    font-size: clamp(26px, 3vw, 36px); line-height: 0.95; margin: 0 0 8px;
+  }}
+  #mh-panel h3 {{
+    font-family: var(--font-data); font-size: 12px; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--z-mute); font-weight: 600; margin: 16px 0 4px;
+  }}
+  #mh-panel pre {{
+    font-family: var(--font-mono); font-size: 13px; line-height: 1.45;
+    white-space: pre-wrap; border-top: 1px solid var(--z-line); padding-top: 8px; margin: 0;
+  }}
+  #mh-panel ul {{ margin: 0; padding-left: 1.1em; }}
+  #mh-panel li {{ margin: 2px 0; }}
+  #mh-hits {{
+    position: absolute; z-index: 2; left: 12px; top: 8px; margin: 0; padding: 0; list-style: none;
+    background: var(--z-bg); border: 1px solid var(--z-line); max-width: min(420px, calc(100% - 24px));
+  }}
+  #mh-hits button {{
+    display: block; width: 100%; text-align: left; background: transparent; color: var(--z-ink);
+    border: 0; border-bottom: 1px solid var(--z-line); border-radius: 0;
+    font: inherit; padding: 8px 10px; cursor: pointer;
+  }}
+  #mh-fallback {{ padding: 12px 0 24px; }}
+  .mh-below {{ max-width: 78ch; padding: 28px 0 48px; }}
+  .mh-below h2 {{
+    font-family: var(--font-display); font-weight: 800; text-transform: uppercase;
+    font-size: 28px; margin: 28px 0 8px;
+  }}
+  .mh-census {{ width: 100%; border-collapse: collapse; font-family: var(--font-data); font-size: 14px; }}
+  .mh-census th, .mh-census td {{ text-align: left; padding: 6px 12px 6px 0; border-bottom: 1px solid var(--z-line); }}
+  .mh-census td.n {{ font-variant-numeric: tabular-nums; font-family: var(--font-mono); }}
   .mh code.inline {{ font-family: var(--font-mono); font-size: 0.92em; }}
-  .mh pre.code {{ overflow-x: auto; border: 1px solid var(--z-line); padding: 12px 14px; font-family: var(--font-mono); font-size: 13px; }}
-  @media (max-width: 900px) {{
-    .mh-statements, .mh-hit {{ grid-template-columns: 1fr; }}
-    .mh-statements section + section {{ border-left: 0; border-top: 1px solid var(--z-line); padding-left: 0; }}
+  @media (max-width: 800px) {{
+    .mh-stage {{ height: auto; min-height: 0; }}
+    #mh-graph {{ height: 72vh; min-height: 420px; }}
+    #mh-panel {{ position: static; width: auto; border-left: 0; border-top: 1px solid var(--z-accent); }}
   }}
 </style>
 </head>
@@ -238,70 +206,80 @@ def render(doc: dict) -> str:
 <nav class="nav" aria-label="Primary"></nav>
 <main class="mh" id="top">
   <p class="kicker">Mathematics Corpus Hub</p>
-  <h1>{_e(MISSION.split(". ")[0])}.</h1>
-  <div class="mh-statements">
-    <section id="mission">
-      <h2>Mission</h2>
-      <p>{_e(MISSION)}</p>
-    </section>
-    <section id="vision">
-      <h2>Vision</h2>
-      <p>{_e(VISION)}</p>
-    </section>
-    <section id="different">
-      <h2>What is different</h2>
-      <p>{_e(DIFFERENTIATOR)}</p>
-    </section>
+  <h1>Mathematics Corpus Hub</h1>
+  <p class="mh-lead"><strong>Mission</strong> {_e(MISSION)}</p>
+  <p class="mh-lead"><strong>Vision</strong> {_e(VISION)}</p>
+  <p class="mh-lead"><strong>What is different</strong> {_e(DIFFERENTIATOR)}</p>
+  <div class="mh-controls">
+    <label>Search
+      <input id="mh-q" type="search" autocomplete="off" placeholder="Name, declaration, or Q-id" aria-keyshortcuts="/">
+    </label>
+    <label>Status
+      <select id="mh-status" aria-label="Slice by status">
+        <option value="">All</option>
+        <option value="formalized">Formalized</option>
+        <option value="partly">Partly formalized</option>
+        <option value="statement-only">Statement only</option>
+        <option value="missing">Missing</option>
+        <option value="gap">Gaps (not formalized)</option>
+      </select>
+    </label>
+    <label>Kind
+      <select id="mh-kind" aria-label="Slice by kind">
+        <option value="">All</option>
+        <option value="theorem">Theorem</option>
+        <option value="conjecture">Conjecture</option>
+        <option value="problem">Textbook problem</option>
+        <option value="topic">Topic</option>
+      </select>
+    </label>
+    <label>MSC
+      <select id="mh-msc" aria-label="Slice by MSC area"><option value="">All</option></select>
+    </label>
+    <label>Depth from <output id="mh-d0v">0</output>
+      <input id="mh-d0" type="range" min="0" max="13" value="0" aria-label="Minimum import depth">
+    </label>
+    <label>to <output id="mh-d1v">13</output>
+      <input id="mh-d1" type="range" min="0" max="13" value="13" aria-label="Maximum import depth">
+    </label>
+    <button type="button" id="mh-reset">Whole map</button>
   </div>
-  <p class="mh-mapnote">This is a map, not a leaderboard. The figures are how many entries in this build carry each label. They are not a score for a person, a project, or a proof assistant. The dependency-ordered list in the vision is not in this version: no ingested source ranks the definitions that block a result.</p>
-
-  <h2 class="scene" id="census">Census of this build</h2>
-  <p>{doc["counts"]["entries"]} entries, from the pinned files named at the bottom of this page. A row is one kind of record. A column is the status those records carry.</p>
-  {_census(doc)}
-
-  <h2 class="scene" id="map">Mathematics Subject Classification</h2>
-  <p>Top-level MSC 2020 areas, named from <code class="inline">_data/msc.yml</code> in 1000-plus. An entry is counted in every area its sources record. A zero means no ingested entry carries that code. It is not a claim that the area is empty in mathematics. {doc["unclassified"]} entries have no MSC code. Mathlib’s overview and undergraduate lists do not record MSC codes; their own headings are the next map.</p>
-  <div class="mh-areas" id="msc-map">{_areas(doc)}</div>
-
-  <h2 class="scene" id="outlines">Mathlib’s own outlines</h2>
-  <p>These headings are the top level of <code class="inline">docs/overview.yaml</code> and <code class="inline">docs/undergrad.yaml</code>. They are Mathlib’s grouping, not MSC codes. An entry named in two sections is counted in each.</p>
-  {_sections(doc)}
-
-  <h2 class="scene" id="list">Entries</h2>
-  <p>Search a literature name, a Lean declaration, or a Wikidata id. Filters use the same records as the census.</p>
-  <label class="kicker" for="mh-q">Search</label>
-  <input id="mh-q" class="mh-search" type="search" autocomplete="off" placeholder="Pythagorean theorem, or irrational_sqrt_two, or Q11518">
-  <div class="mh-filters" id="mh-status" role="group" aria-label="Status"></div>
-  <div class="mh-filters" id="mh-kind" role="group" aria-label="Kind"></div>
-  <p class="mh-meta" id="mh-range"></p>
-  <div id="mh-hits"></div>
-  <button type="button" class="mh-more" id="mh-more" hidden>Show more</button>
-  <article id="mh-detail" class="mh-detail" hidden></article>
-  <noscript><p>The entry list needs JavaScript. The records are in <a href="/math/data.json">/math/data.json</a>.</p></noscript>
-
-  <h2 class="scene" id="status-rules">How a status is assigned</h2>
-  {_rules(prov["status_rules"])}
-  <p>Two entries from the 1000+ list are never merged with each other. An entry from Freek’s list or from a Mathlib outline joins a concept only when its title matches exactly one concept already built. A formal-conjectures declaration joins a concept only when its Lean name matches exactly one declaration already on a concept. Otherwise it stays its own entry.</p>
-
-  <h2 class="scene" id="agents">Asking an agent</h2>
-  <p>There is no new MCP tool. The records are a corpus pack in this repository, and the same JSON this page loads. The field <code class="inline">formalization_status</code> is one of <code class="inline">formalized</code>, <code class="inline">partly</code>, <code class="inline">statement-only</code>, <code class="inline">missing</code>. Declaration names are <code class="inline">lean_declarations</code> and <code class="inline">statement_declarations</code>.</p>
-  <p>Offline, from a checkout:</p>
-  <pre class="code">python3 scripts/math-corpus/lookup.py "Pythagorean theorem"</pre>
-  <p>On a node, the pack recipe is <code class="inline">tools/packs/math-formalization/recipe.toml</code>. After <code class="inline">xerj corpus build</code> and <code class="inline">xerj corpus index</code>, <code class="inline">xerj code math-formalization --def</code> matches the declaration names, and a search of <code class="inline">formalization_status</code> is the status. The deployed copy of the same file is <a href="/math/data.json">/math/data.json</a>. Regenerating both is <code class="inline">python3 scripts/math-corpus/refresh.py</code>.</p>
-
-  <h2 class="scene" id="later">Not in this version</h2>
-  <ul>
-    <li>Paper-level linking. An arXiv or other URL that an ingested file already cites is kept on that entry. There is no paper record, and no join to zbMATH.</li>
-    <li>Blocking-definition ranking. Nothing ingested here lists the definitions a result is waiting on, so there is no order of what to formalize next.</li>
-    <li>Community corrections. The status is the pinned file’s status. This page has no edit path.</li>
-  </ul>
-
-  <h2 class="scene" id="provenance">Sources and licences</h2>
-  <ul>
-    {''.join(sources)}
-  </ul>
-  <p>The 1000-plus files also carry a Lean status. This build does not use it. Mathlib’s yaml is the later pin, and it is the status source for those entries. 1000-plus contributes <code class="inline">msc_classification</code> and <code class="inline">wikipedia_links</code>, joined on the Wikidata key.</p>
-  <p>The Corpus Hub at <a href="https://hub.xerj.org" rel="external">hub.xerj.org</a> catalogues pinned source corpora. This map is a different object: concept records, rendered here and packed as <code class="inline">math-formalization</code>. The pack’s licence is Apache-2.0 because the Mathlib lists and formal-conjectures are Apache-2.0. The MSC names and Wikipedia titles come from the Unlicense 1000-plus repository and stay marked with that licence on the entries that use them.</p>
+  <p class="mh-census-line" id="mh-census-line">{_e(line)}</p>
+  <div class="mh-stage" id="stage">
+    <canvas id="mh-graph" tabindex="0" aria-label="Three-dimensional import graph. Arrow keys orbit, plus and minus zoom, escape leaves a branch."></canvas>
+    <div id="mh-labels" aria-hidden="true"></div>
+    <ul id="mh-hits" hidden></ul>
+    <aside id="mh-panel" hidden aria-live="polite"></aside>
+  </div>
+  <div id="mh-fallback" hidden>
+    <p>This browser has no WebGL. Choosing a result still shows the flattened import path and the declaration source.</p>
+    <ol id="mh-flat"></ol>
+  </div>
+  <div class="mh-below">
+    <h2>What the picture is</h2>
+    <p>{note}</p>
+    <p>Up the stack is farther from the Lean-core boundary. A ring at each height is only a depth mark, not a dependency. Hollow marks are gaps: statement only, partly formalized, or missing. The block to the side is unplaced: the declaration name was not in either checkout, so it has no edge. Selecting a node fades the rest and lays the shortest path flat, root at the bottom. Closer to the stack, every import is drawn; from far away, only the shortest-path tree, so the layers stay readable.</p>
+    <h2>Census</h2>
+    {_census(doc)}
+    <h2>How a status is assigned</h2>
+    {_rules(prov["status_rules"])}
+    <p>Two entries from the 1000+ list are never merged. A Freek-list row or a Mathlib outline topic joins a concept only when the title matches exactly one concept. A formal-conjectures declaration joins only when its Lean name matches exactly one declaration already on a concept.</p>
+    <h2>Asking an agent</h2>
+    <p>There is no new MCP tool. Offline, <code class="inline">python3 scripts/math-corpus/lookup.py "Pythagorean theorem"</code> reads <code class="inline">formalization_status</code>. The pack recipe is <code class="inline">tools/packs/math-formalization/recipe.toml</code>. The same records are <a href="/math/data.json">/math/data.json</a>. The graph is <a href="/math/graph.json">/math/graph.json</a>.</p>
+    <h2>Not in this version</h2>
+    <ul>
+      <li>Declaration-level dependency edges. The lines are module imports, plus the link from a name to the file that contains it.</li>
+      <li>Paper-level linking. A URL an ingested file already cites stays on the entry. There is no zbMATH join.</li>
+      <li>A ranking of blocking definitions. The plain view is the shortest import path, not an ordered work list.</li>
+      <li>Community corrections. Status is the pinned file.</li>
+    </ul>
+    <h2>Sources and licences</h2>
+    <ul>
+      {''.join(sources)}
+    </ul>
+    <p>The 1000-plus files also carry a Lean status. This build does not use it. Mathlib’s yaml is the later pin. 1000-plus contributes <code class="inline">msc_classification</code> and <code class="inline">wikipedia_links</code>, joined on the Wikidata key.</p>
+    <p>The Corpus Hub at <a href="https://hub.xerj.org" rel="external">hub.xerj.org</a> catalogues pinned source corpora. This map is the mathematics graph, packed as <code class="inline">math-formalization</code>. The pack licence is Apache-2.0. MSC names and Wikipedia titles from 1000-plus stay marked Unlicense on the entries that use them.</p>
+  </div>
 </main>
 <script src="/math/math.js" defer></script>
 </body>

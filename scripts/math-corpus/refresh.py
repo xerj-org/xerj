@@ -25,6 +25,7 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 
 import corpus  # noqa: E402
+import graph as graphmod  # noqa: E402
 import page  # noqa: E402
 import parse_lean  # noqa: E402
 import yaml_subset  # noqa: E402
@@ -72,6 +73,8 @@ def _scrub_tree(value):
 
 
 DATA_PATH = ROOT / "landing" / "math" / "data.json"
+GRAPH_PATH = ROOT / "landing" / "math" / "graph.json"
+SNIP_PATH = ROOT / "landing" / "math" / "snippets.json"
 HTML_PATH = ROOT / "landing" / "math" / "index.html"
 JSONL_PATH = ROOT / "tools" / "packs" / "math-formalization" / "records" / "entries.jsonl"
 CACHE = pathlib.Path("/tmp/xerj-math-corpus")
@@ -153,6 +156,28 @@ def fetch_plus() -> tuple[str, dict[str, str]]:
     if not msc or len(theorems) < 1000:
         raise FetchError(f"1000-plus archive missing msc.yml or theorems ({len(theorems)})")
     return msc, theorems
+
+
+def fetch_mathlib_tree() -> pathlib.Path:
+    pin = PINS["mathlib"]
+    dest = CACHE / "mathlib4"
+    commit_file = dest / ".pin"
+    if commit_file.is_file() and commit_file.read_text().strip() == pin["commit"]:
+        return dest
+    if dest.exists():
+        subprocess.run(["rm", "-rf", str(dest)], check=True)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["git", "init", str(dest)], check=True)
+    subprocess.run(["git", "-C", str(dest), "remote", "add", "origin",
+                    f"https://github.com/{pin['repo']}.git"], check=True)
+    subprocess.run(["git", "-C", str(dest), "fetch", "--depth", "1", "origin", pin["commit"]],
+                   check=True)
+    subprocess.run(["git", "-C", str(dest), "checkout", "--detach", "FETCH_HEAD"], check=True)
+    head = subprocess.check_output(["git", "-C", str(dest), "rev-parse", "HEAD"], text=True).strip()
+    if head != pin["commit"]:
+        raise FetchError(f"mathlib4 HEAD {head} != {pin['commit']}")
+    commit_file.write_text(pin["commit"] + "\n", encoding="utf-8")
+    return dest
 
 
 def fetch_formal() -> pathlib.Path:
@@ -267,7 +292,23 @@ def assemble(mathlib_files: dict[str, str], msc_text: str, plus_files: dict[str,
     return document
 
 
-def write_outputs(document: dict):
+def _dump(path: pathlib.Path, obj) -> None:
+    path.write_text(json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n",
+                    encoding="utf-8")
+
+
+def write_outputs(document: dict, built: tuple | None = None):
+    if built is not None:
+        graph, snippets = built
+        document["graph_summary"] = {
+            "note": graph["note"],
+            "counts": graph["counts"],
+            "max_depth": graph["max_depth"],
+            "mathlib_commit": graph["mathlib_commit"],
+            "formal_commit": graph["formal_commit"],
+        }
+        _dump(GRAPH_PATH, _scrub_tree(graph))
+        _dump(SNIP_PATH, _scrub_tree(snippets))
     DATA_PATH.parent.mkdir(parents=True, exist_ok=True)
     JSONL_PATH.parent.mkdir(parents=True, exist_ok=True)
     published = _scrub_tree(document)
@@ -305,9 +346,33 @@ def check():
             ids.append(json.loads(line)["id"])
     if ids != [entry["id"] for entry in entries]:
         raise SystemExit("entries.jsonl ids do not match data.json")
-    for needle in (page.MISSION, page.VISION, "What is different", "not a leaderboard"):
+    for needle in (page.MISSION, page.VISION, page.DIFFERENTIATOR):
         if needle not in rendered:
             raise SystemExit(f"page is missing {needle!r}")
+    summary = document.get("graph_summary")
+    if not summary:
+        raise SystemExit("data.json has no graph_summary")
+    graph = json.loads(GRAPH_PATH.read_text(encoding="utf-8"))
+    if graph.get("counts") != summary["counts"] or graph.get("note") != summary["note"]:
+        raise SystemExit("graph.json does not match graph_summary")
+    modules = graph["modules"]
+    for mod in modules:
+        parent = mod["parent"]
+        if parent is not None:
+            if not 0 <= parent < len(modules):
+                raise SystemExit(f"bad parent on {mod['name']}")
+            if mod["placed"] and modules[parent]["placed"] and modules[parent]["depth"] + 1 != mod["depth"]:
+                raise SystemExit(f"depth is not shortest-path for {mod['name']}")
+        for dest in mod["imports"]:
+            if not 0 <= dest < len(modules):
+                raise SystemExit(f"bad import on {mod['name']}")
+    ids = [c["id"] for c in graph["concepts"]]
+    if len(ids) != len(set(ids)) or set(ids) != {e["id"] for e in entries}:
+        raise SystemExit("graph concepts are not exactly the corpus entries")
+    snippets = json.loads(SNIP_PATH.read_text(encoding="utf-8"))
+    placed = {c["id"] for c in graph["concepts"] if c["placed"]}
+    if not set(snippets) <= placed:
+        raise SystemExit("a snippet exists for a concept that was not placed")
     print(f"ok  {counts['entries']} entries  " +
           "  ".join(f"{name}={counts['by_status'][name]}" for name in corpus.STATUSES))
     return counts
@@ -331,7 +396,11 @@ def main(argv: list[str] | None = None) -> int:
     conjectures, tagged = load_conjectures(formal_root)
     print(f"  {len(conjectures)} category attributes parsed, {tagged} counted")
     document = assemble(mathlib_files, msc_text, plus_files, conjectures)
-    write_outputs(document)
+    print("import graph")
+    mathlib_tree = fetch_mathlib_tree()
+    built = graphmod.build(document["entries"], mathlib_tree, formal_root)
+    print(f"  {built[0]['counts']}")
+    write_outputs(document, built)
     counts = document["counts"]
     print(f"wrote {counts['entries']} entries")
     for kind, total in counts["by_kind"].items():

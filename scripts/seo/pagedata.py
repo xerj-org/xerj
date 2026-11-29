@@ -98,7 +98,7 @@ PAGES: dict[str, dict[str, str]] = {
     "math/index.html": dict(
         label="Mathematics", kind="webpage",
         title="XERJ.ai — Mathematics Corpus Hub",
-        description="The Mathematics Corpus Hub links literature names to Lean declarations and records each result as formalized, partly formalized, statement only, or missing.",
+        description="A 3D map of Lean import depth: proved results, statements, and gaps, with the declaration source when the checkout contains it.",
         updated="2026-11-29",
     ),
     "donate.html": dict(
