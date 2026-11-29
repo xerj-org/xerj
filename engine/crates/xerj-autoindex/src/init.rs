@@ -662,13 +662,25 @@ fn write_teaching_file(path: &Path, content: &str, dry: bool) -> Result<String, 
 /// be written is an error, so the caller never edits a file it could not save
 /// a copy of first.
 fn backup(path: &Path, dry: bool) -> Result<bool, String> {
+    backup_as(path, "bak", dry)
+}
+
+/// The backup `--skills --remove` takes before it edits or deletes a file:
+/// `<file>.remove.bak`. It must not reuse `<file>.bak`, which still holds the
+/// copy from before `xerj init` first edited the file; a rollback is exactly
+/// when the user expects that copy to be there.
+fn backup_before_remove(path: &Path, dry: bool) -> Result<bool, String> {
+    backup_as(path, "remove.bak", dry)
+}
+
+fn backup_as(path: &Path, suffix: &str, dry: bool) -> Result<bool, String> {
     if !path.exists() {
         return Ok(false);
     }
     if !dry {
         let bak = path.with_extension(match path.extension() {
-            Some(e) => format!("{}.bak", e.to_string_lossy()),
-            None => "bak".to_string(),
+            Some(e) => format!("{}.{suffix}", e.to_string_lossy()),
+            None => suffix.to_string(),
         });
         fs::copy(path, &bak).map_err(|e| {
             format!(
@@ -881,7 +893,7 @@ fn remove_mcp(path: &Path, dry: bool) -> Result<String, String> {
     if !servers.get("xerj").is_some_and(managed_mcp_entry) {
         return Ok(report("kept", path, dry));
     }
-    backup(path, dry)?;
+    backup_before_remove(path, dry)?;
     servers.remove("xerj");
     if servers.is_empty() {
         root.as_object_mut()
@@ -913,7 +925,7 @@ fn remove_teaching_file(path: &Path, dry: bool) -> Result<String, String> {
     if !matches!(read_stamp(&text), Stamp::Pristine(_)) {
         return Ok(report("kept", path, dry));
     }
-    backup(path, dry)?;
+    backup_before_remove(path, dry)?;
     if !dry {
         fs::remove_file(path).map_err(|e| e.to_string())?;
     }
@@ -992,7 +1004,7 @@ fn remove_codex_config(path: &Path, dry: bool) -> Result<String, String> {
     let mut merged = String::with_capacity(text.len());
     merged.push_str(&text[..start]);
     merged.push_str(&text[end..]);
-    backup(path, dry)?;
+    backup_before_remove(path, dry)?;
     if !dry {
         if merged.is_empty() {
             fs::remove_file(path).map_err(|e| e.to_string())?;
@@ -1059,7 +1071,7 @@ fn remove_managed_agents(path: &Path, dry: bool) -> Result<String, String> {
         end += 1;
     }
     let merged = format!("{}{}", &text[..start], &text[end..]);
-    backup(path, dry)?;
+    backup_before_remove(path, dry)?;
     if !dry {
         if merged.is_empty() || merged.trim_end() == "# Agent notes" {
             fs::remove_file(path).map_err(|e| e.to_string())?;
@@ -1874,6 +1886,46 @@ mod tests {
             fs::read_to_string(&config).unwrap(),
             "[mcp_servers.other]\r\ncommand = \"other\"\r\n\r\n\r\n[mcp_servers.next]\r\ncommand = \"next\"\r\n"
         );
+    }
+
+    /// `--skills --remove` must not overwrite `<file>.bak`: it holds the
+    /// user's copy from before init first edited the file. The pre-removal
+    /// copy goes to `<file>.remove.bak`.
+    #[test]
+    fn remove_keeps_the_pre_init_backups() {
+        let d = tmp();
+        fs::create_dir_all(d.path().join(".codex")).unwrap();
+        let originals = [
+            (
+                ".mcp.json",
+                r#"{"mcpServers":{"other":{"command":"other"}}}"#,
+            ),
+            (
+                ".codex/config.toml",
+                "[mcp_servers.other]\ncommand = \"other\"\n",
+            ),
+            ("AGENTS.md", "# Existing guidance\n"),
+        ];
+        for (relative, text) in originals {
+            fs::write(d.path().join(relative), text).unwrap();
+        }
+        run_init_in(d.path(), "http://x:1", false).unwrap();
+        let after_init: Vec<String> = originals
+            .iter()
+            .map(|(relative, _)| fs::read_to_string(d.path().join(relative)).unwrap())
+            .collect();
+
+        remove_init_with(d.path(), false).unwrap();
+        for ((relative, original), initialised) in originals.iter().zip(&after_init) {
+            let bak = d.path().join(format!("{relative}.bak"));
+            assert_eq!(&fs::read_to_string(&bak).unwrap(), original, "{relative}");
+            let remove_bak = d.path().join(format!("{relative}.remove.bak"));
+            assert_eq!(
+                &fs::read_to_string(&remove_bak).unwrap(),
+                initialised,
+                "{relative}"
+            );
+        }
     }
 
     #[test]
