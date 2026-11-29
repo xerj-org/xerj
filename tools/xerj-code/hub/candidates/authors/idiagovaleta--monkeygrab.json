@@ -1,9 +1,9 @@
 {
- "corpus": "idiagovaleta--localollamarag",
+ "corpus": "idiagovaleta--monkeygrab",
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on bm25, faiss, hexagonal-architecture queries this for how iDiagoValeta/localOllamaRAG implements it: MonkeyGrab: a local, multilingual (ES/CA/EN) RAG system for PDFs. MinerU parsing, hybrid BM25 + FAISS retrieval with cross-encoder reranking (selected work: tools, tests)",
+ "domain": "an agent working on bm25, faiss, hexagonal-architecture queries this for how iDiagoValeta/MonkeyGrab implements it: MonkeyGrab: a local, multilingual (ES/CA/EN) RAG system for PDFs. MinerU parsing, hybrid BM25 + FAISS retrieval with cross-encoder reranking (selected work: tools, tests)",
  "repos": [
   {
    "repo": "localOllamaRAG",

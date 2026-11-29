@@ -8,15 +8,15 @@
   {
    "repo": "warp-swiftbar",
    "url": "https://github.com/Egoushka/warp-swiftbar",
-   "sha": "a513dcd3e07ee9560896ee2868f69384177dd3ef",
-   "licence": "MIT (LICENSE file at pin a513dcd3e07e, GitHub licence API 2026-11-25)",
+   "sha": "e1e82fa185a4e3580843c1e796b9ee74ba5a4ecf",
+   "licence": "MIT (LICENSE file at pin e1e82fa185a4, GitHub licence API 2026-11-29)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-07T15:00Z",
     "consent_receipt": "60fb30295c3e",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-07T15:00Z (receipt 60fb30295c3e); pinned to the default-branch head. LICENSE file at pin a513dcd3e07e detected as MIT by the GitHub licence API on 2026-11-25; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-07T15:00Z (receipt 60fb30295c3e); pinned to the default-branch head. LICENSE file at pin e1e82fa185a4 detected as MIT by the GitHub licence API on 2026-11-29; used under that licence with attribution."
    }
   }
  ]
