@@ -1150,6 +1150,15 @@ impl xerj_cluster::ShardHandler for ApiShardHandler {
             ShardOp::RetainReplicaDocs { index, shard, ids } => {
                 retain_replica_docs(&self.state, &index, shard, &ids).await
             }
+            ShardOp::Ping { stores } => {
+                // Report which of the named stores this node holds open, so
+                // health counts a copy only where it exists.
+                let open: Vec<&String> = stores
+                    .iter()
+                    .filter(|store| self.state.engine.serves_store(store))
+                    .collect();
+                ShardResult::http(200, json!({ "open": open }).to_string())
+            }
         }
     }
 }

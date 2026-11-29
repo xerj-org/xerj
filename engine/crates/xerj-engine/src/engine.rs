@@ -4475,6 +4475,13 @@ impl Engine {
         }
     }
 
+    /// Every shard of `index`'s plan with its primary, placed replicas and
+    /// in-sync replicas, as this node's router holds them. `None` when the
+    /// index has no shard plan (single-node, or created outside the plan).
+    pub fn cluster_shard_copies(&self, index: &str) -> Option<Vec<xerj_cluster::ShardCopies>> {
+        self.shard_router.read().shard_copies(index)
+    }
+
     /// Primary node id for one shard of `index`, when the plan names one.
     pub fn shard_primary(&self, index: &str, shard: u32) -> Option<String> {
         self.shard_router.read().primary_node(index, shard)
@@ -4553,6 +4560,29 @@ impl Engine {
             .map(|e| e.key().clone())
             .filter(|n| crate::index_guard::visible(n))
             .collect()
+    }
+
+    /// Whether this node has the store `name` open and can serve it now.
+    ///
+    /// Cluster-internal: the shard-copy probe behind `/_cluster/health` asks
+    /// it for the user index of a primary and for `.xerj_replica_*` stores,
+    /// on behalf of the node, not of a caller, so no visibility guard
+    /// applies. A store that failed to open (in `failed_indices`), was never
+    /// created here, or sits behind a blocked boot is not served.
+    pub fn serves_store(&self, name: &str) -> bool {
+        self.cluster_state_boot.is_writable() && self.indices.contains_key(name)
+    }
+
+    /// Test hook: put `name` into the state a failed open on restart leaves
+    /// it in (unregistered, recorded in `failed_indices`), without touching
+    /// disk or proposing anything. Lets an in-process ring test a member
+    /// that answers shard calls but no longer holds a copy.
+    #[cfg(any(test, feature = "store-test-hook"))]
+    pub fn fail_store_for_test(&self, name: &str, reason: &str) {
+        if let Some((_, idx)) = self.indices.remove(name) {
+            idx.abort_background_tasks();
+        }
+        self.record_failed_index(name, reason.to_string());
     }
 
     /// Cheap O(1) sync check whether an open index with `name` exists and is

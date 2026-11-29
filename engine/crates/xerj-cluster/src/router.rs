@@ -71,6 +71,20 @@ pub struct ShardUnassigned {
     pub shard: u32,
 }
 
+/// Every copy the plan names for one shard, as cluster health reads it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ShardCopies {
+    pub shard: u32,
+    /// Primary node, when the plan names one.
+    pub primary: Option<String>,
+    /// Replicas placed at create, excluding the primary.
+    pub placed_replicas: Vec<String>,
+    /// The subset of `placed_replicas` a read or a copy may use: the
+    /// published in-sync set, or every placed replica when none has been
+    /// published.
+    pub in_sync_replicas: Vec<String>,
+}
+
 /// Routes documents and search queries to cluster nodes via consistent hashing.
 ///
 /// The routing table is a snapshot of [`ClusterMetadata::shard_assignments`] and
@@ -290,6 +304,26 @@ impl ShardRouter {
             .unwrap_or_default()
     }
 
+    /// Every shard of `index`'s plan, `0..width`, with its primary, placed
+    /// replicas and in-sync replicas. `None` when the index has no plan.
+    ///
+    /// A shard inside the width that has no primary row is listed with
+    /// `primary: None`, so health can count it as an unassigned primary
+    /// rather than skip it.
+    pub fn shard_copies(&self, index: &str) -> Option<Vec<ShardCopies>> {
+        let width = self.index_shards.get(index).copied()?;
+        Some(
+            (0..width)
+                .map(|shard| ShardCopies {
+                    shard,
+                    primary: self.primary_node(index, shard),
+                    placed_replicas: self.placed_replicas(index, shard),
+                    in_sync_replicas: self.get_replicas(index, shard),
+                })
+                .collect(),
+        )
+    }
+
     /// Publish the replicas that confirmed the last acknowledged write.
     ///
     /// Ids that are not placed replicas of this shard are dropped. A shard
@@ -316,6 +350,28 @@ impl ShardRouter {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn shard_copies_lists_primary_placed_and_in_sync_replicas() {
+        let mut router = ShardRouter::new(1);
+        assert_eq!(router.shard_copies("orders"), None, "no plan, no copies");
+        router.assign("orders", 0, "n1");
+        router.add_replica("orders", 0, "n2");
+        router.add_replica("orders", 0, "n3");
+        router.assign("orders", 2, "n2");
+        let copies = router.shard_copies("orders").expect("planned");
+        assert_eq!(copies.len(), 3, "width covers the highest shard");
+        assert_eq!(copies[0].primary.as_deref(), Some("n1"));
+        assert_eq!(copies[0].placed_replicas, vec!["n2", "n3"]);
+        assert_eq!(copies[0].in_sync_replicas, vec!["n2", "n3"]);
+        assert_eq!(copies[1].primary, None, "a hole in the plan is listed");
+        assert_eq!(copies[2].primary.as_deref(), Some("n2"));
+
+        router.set_in_sync("orders", 0, &["n3".to_string()]);
+        let copies = router.shard_copies("orders").expect("planned");
+        assert_eq!(copies[0].placed_replicas, vec!["n2", "n3"]);
+        assert_eq!(copies[0].in_sync_replicas, vec!["n3"]);
+    }
 
     // ── jump_hash tests ───────────────────────────────────────────────────────
 
