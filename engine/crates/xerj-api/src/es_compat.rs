@@ -154,8 +154,10 @@ pub struct ClusterHealthParams {
     /// The status the caller is waiting for (`green` / `yellow` / `red`).
     /// Consulted: on a **red** cluster a request for `green` or `yellow` is
     /// unmet and the response carries `timed_out: true` / 408. See
-    /// `wait_for_status_unmet` in `cluster_health_inner` for why the check is
-    /// deliberately narrowed to the red case.
+    /// `wait_for_status_unmet` in `cluster_health_eval` for why the check is
+    /// deliberately narrowed to the red case on a single node. In cluster
+    /// mode the full ES comparison applies and an unmet wait is re-checked
+    /// until `timeout`.
     #[serde(default)]
     pub wait_for_status: Option<String>,
     /// Passthroughs — accepted for compatibility and surfaced as `timed_out`
@@ -269,12 +271,73 @@ pub(crate) fn configured_node_count(config: &xerj_common::config::Config) -> u32
     configured_members(config).len() as u32
 }
 
+/// How often a cluster-mode `wait_for_*` request re-evaluates health while
+/// it waits for its condition.
+const CLUSTER_HEALTH_POLL: std::time::Duration = std::time::Duration::from_millis(100);
+
+/// ES's default `timeout` for `_cluster/health` wait conditions.
+const CLUSTER_HEALTH_DEFAULT_TIMEOUT_MS: u64 = 30_000;
+
 async fn cluster_health_inner(
     state: AppState,
     index_filter: Option<String>,
     params: ClusterHealthParams,
 ) -> axum::response::Response {
-    let all_indices = state.engine.list_indices().await;
+    // In cluster mode health is shard-aware (crate::cluster_health) and the
+    // state can change while the caller waits — a member comes back, a
+    // backfill republishes a replica in sync — so an unmet `wait_for_*`
+    // condition is re-evaluated until `timeout` (ES default 30s) instead of
+    // being answered once. Single-node health cannot change by waiting, and
+    // keeps its answer-once behaviour.
+    let clustered = state.engine.has_cluster();
+    let timeout_ms = params
+        .timeout
+        .as_deref()
+        .and_then(parse_time_value_millis)
+        .unwrap_or(CLUSTER_HEALTH_DEFAULT_TIMEOUT_MS);
+    let deadline = std::time::Instant::now() + std::time::Duration::from_millis(timeout_ms);
+    loop {
+        let liveness = if clustered {
+            crate::cluster_health::probe_members(&state, &state.engine.index_name_list()).await
+        } else {
+            None
+        };
+        let (resp, timed_out) =
+            cluster_health_eval(&state, &index_filter, &params, liveness.as_ref()).await;
+        let now = std::time::Instant::now();
+        if timed_out && liveness.is_some() && now < deadline {
+            tokio::time::sleep(CLUSTER_HEALTH_POLL.min(deadline - now)).await;
+            continue;
+        }
+        // ES returns 408 Request Timeout when timed_out is true so clients
+        // can distinguish a wait-exit from a happy cluster.
+        let mut out = Json(resp).into_response();
+        if timed_out {
+            *out.status_mut() = StatusCode::REQUEST_TIMEOUT;
+        }
+        return out;
+    }
+}
+
+/// One evaluation of `_cluster/health`. Returns the body and whether a
+/// `wait_for_*` condition is unmet. `liveness` is `Some` exactly when this
+/// node is part of a ring, and switches planned indices to shard-aware
+/// accounting.
+async fn cluster_health_eval(
+    state: &AppState,
+    index_filter: &Option<String>,
+    params: &ClusterHealthParams,
+    liveness: Option<&crate::cluster_health::Liveness>,
+) -> (Value, bool) {
+    let all_indices: Vec<xerj_engine::engine::IndexInfo> = state
+        .engine
+        .list_indices()
+        .await
+        .into_iter()
+        // The hidden per-shard replica stores are accounted as replicas of
+        // their user index below, not as indices of their own.
+        .filter(|info| liveness.is_none() || !crate::cluster_health::is_replica_store(&info.name))
+        .collect();
 
     // Narrow to the requested index selector if any.
     let selected: Vec<&xerj_engine::engine::IndexInfo> = match &index_filter {
@@ -338,10 +401,16 @@ async fn cluster_health_inner(
     // the one condition this endpoint used to ignore entirely, so an operator
     // watching the ES-compatible surface never saw the failure that
     // `/v1/health` was already reporting (issue #206).
+    //
+    // In cluster mode a `.xerj_replica_*` store that failed to open is a
+    // missing replica of its user index, not a primary of its own: the
+    // shard-aware accounting below already counts it unassigned (the probe
+    // does not report it open), which makes the index yellow, not red.
     let selected_failed: Vec<xerj_engine::engine::FailedIndex> = state
         .engine
         .list_failed_indices()
         .into_iter()
+        .filter(|f| liveness.is_none() || !crate::cluster_health::is_replica_store(&f.name))
         .filter(|f| match &index_filter {
             None => true,
             Some(sel) => sel
@@ -373,11 +442,32 @@ async fn cluster_health_inner(
     let idx_count = (selected.len() + selected_failed.len()) as u32;
     let mut closed_count = 0u32;
     let mut unassigned_replicas: u32 = 0;
+    // Shard-aware health of every selected index that has a shard plan
+    // (cluster mode only). Indices without a plan keep the single-node
+    // accounting below.
+    let planned: std::collections::HashMap<String, crate::cluster_health::PlannedIndexHealth> =
+        match liveness {
+            Some(live) => selected
+                .iter()
+                .filter_map(|info| {
+                    crate::cluster_health::planned_index_health(state, &info.name, live)
+                        .map(|h| (info.name.clone(), h))
+                })
+                .collect(),
+            None => std::collections::HashMap::new(),
+        };
+    let mut planned_unassigned_primaries: u32 = 0;
     for info in &selected {
         if let Some(flag) = state.engine.closed_indices.get(&info.name) {
             if *flag {
                 closed_count += 1;
             }
+        }
+        if let Some(h) = planned.get(&info.name) {
+            unassigned_replicas = unassigned_replicas.saturating_add(h.unassigned_replica_shards());
+            planned_unassigned_primaries =
+                planned_unassigned_primaries.saturating_add(h.unassigned_primary_shards());
+            continue;
         }
         // `mode: time_series` is only meaningful on multi-node
         // deployments; the smoke suite creates these with replicas and
@@ -427,7 +517,7 @@ async fn cluster_health_inner(
     // serving, but not as the clustered node the operator configured.
     let cluster_transport_degraded =
         state.cluster_transport == crate::state::ClusterTransportStatus::Degraded;
-    let unassigned_primaries = selected_failed.len() as u32;
+    let unassigned_primaries = selected_failed.len() as u32 + planned_unassigned_primaries;
     let status = if unassigned_primaries > 0 {
         "red"
     } else if unassigned_replicas > 0 || cluster_transport_degraded {
@@ -441,7 +531,20 @@ async fn cluster_health_inner(
     // the cluster's perspective, so we count them the same way as open
     // ones here (the test suite asserts this explicitly via
     // `expand_wildcards: closed` + `active_shards: N`).
-    let active: u32 = selected.iter().map(|info| shard_count(&info.name)).sum();
+    let active_primaries: u32 = selected
+        .iter()
+        .map(|info| match planned.get(&info.name) {
+            Some(h) => h.active_primary_shards(),
+            None => shard_count(&info.name),
+        })
+        .sum();
+    let active: u32 = selected
+        .iter()
+        .map(|info| match planned.get(&info.name) {
+            Some(h) => h.active_shards(),
+            None => shard_count(&info.name),
+        })
+        .sum();
     let _ = closed_count;
 
     // Wait-for assertions: nothing relocating / initializing, primaries
@@ -525,15 +628,27 @@ async fn cluster_health_inner(
     // is byte-identical to before this change. The residual gap
     // (`wait_for_status=green` still answered permissively on a yellow
     // single-node cluster) is pre-existing and unrelated to #206.
-    let wait_for_status_unmet = status == "red"
-        && matches!(
-            params
-                .wait_for_status
-                .as_deref()
-                .map(|s| s.trim().to_ascii_lowercase())
-                .as_deref(),
-            Some("green") | Some("yellow")
-        );
+    //
+    // In cluster mode health is shard-aware and a replicated index can be
+    // green, so the full ES comparison applies there: unmet iff the observed
+    // status is worse than the requested one.
+    let wait_for_status_unmet = if liveness.is_some() {
+        params
+            .wait_for_status
+            .as_deref()
+            .and_then(crate::cluster_health::status_rank)
+            .is_some_and(|want| crate::cluster_health::status_rank(status).unwrap_or(2) > want)
+    } else {
+        status == "red"
+            && matches!(
+                params
+                    .wait_for_status
+                    .as_deref()
+                    .map(|s| s.trim().to_ascii_lowercase())
+                    .as_deref(),
+                Some("green") | Some("yellow")
+            )
+    };
     // `wait_for_nodes` honored against the real configured membership
     // (#1169): a condition this cluster cannot satisfy (asking 2 nodes of
     // a 1-node cluster) times out immediately — `timed_out: true`, mapped
@@ -548,8 +663,14 @@ async fn cluster_health_inner(
     // transport that would reach them failed to bind — so counting them
     // here would be the same fabrication #1169 removed, wearing the
     // degraded state as a topology.
+    //
+    // In cluster mode the count is the members that answered the liveness
+    // probe (this node included), not the configured list: a stopped member
+    // is not a node of the cluster an operator can use.
     let nodes = if cluster_transport_degraded {
         1
+    } else if let Some(live) = liveness {
+        live.live_count()
     } else {
         configured_node_count(&state.config)
     };
@@ -565,7 +686,7 @@ async fn cluster_health_inner(
         "timed_out": timed_out,
         "number_of_nodes": nodes,
         "number_of_data_nodes": nodes,
-        "active_primary_shards": active,
+        "active_primary_shards": active_primaries,
         "active_shards": active,
         "relocating_shards": 0,
         "initializing_shards": 0,
@@ -575,8 +696,19 @@ async fn cluster_health_inner(
         "number_of_pending_tasks": 0,
         "number_of_in_flight_fetch": 0,
         "task_max_waiting_in_queue_millis": 0,
-        "active_shards_percent_as_number": if idx_count == 0 { 100.0 } else { (active as f64) / (idx_count as f64) * 100.0 },
+        "active_shards_percent_as_number": if liveness.is_some() {
+            let total = active + unassigned_replicas + unassigned_primaries;
+            if total == 0 { 100.0 } else { (active as f64) / (total as f64) * 100.0 }
+        } else if idx_count == 0 { 100.0 } else { (active as f64) / (idx_count as f64) * 100.0 },
     });
+    // Members that did not answer the liveness probe (cluster mode only,
+    // present only when non-empty). Additive like `xerj_cluster_transport`.
+    if let Some(live) = liveness {
+        let unreachable = live.unreachable();
+        if !unreachable.is_empty() {
+            resp["xerj_unreachable_nodes"] = json!(unreachable);
+        }
+    }
     // The one-word reason yellow is yellow when the transport is degraded
     // (#1171): status says *what*, this says *why*, and a client polling
     // health sees the difference between "replicas unassigned" and "you are
@@ -592,6 +724,40 @@ async fn cluster_health_inner(
     if level == "indices" || level == "shards" {
         let mut indices_map = serde_json::Map::new();
         for info in &selected {
+            if let Some(h) = planned.get(&info.name) {
+                let mut idx_obj = json!({
+                    "status": h.status(),
+                    "number_of_shards": h.number_of_shards(),
+                    "number_of_replicas": h.number_of_replicas,
+                    "active_primary_shards": h.active_primary_shards(),
+                    "active_shards": h.active_shards(),
+                    "relocating_shards": 0,
+                    "initializing_shards": 0,
+                    "unassigned_shards": h.unassigned_primary_shards() + h.unassigned_replica_shards(),
+                    "unassigned_primary_shards": h.unassigned_primary_shards(),
+                });
+                if level == "shards" {
+                    let mut shards_map = serde_json::Map::new();
+                    for sh in &h.shards {
+                        let unassigned_primary = u32::from(!sh.primary_active);
+                        shards_map.insert(
+                            sh.shard.to_string(),
+                            json!({
+                                "status": sh.status(),
+                                "primary_active": sh.primary_active,
+                                "active_shards": u32::from(sh.primary_active) + sh.active_replicas,
+                                "relocating_shards": 0,
+                                "initializing_shards": 0,
+                                "unassigned_shards": unassigned_primary + sh.unassigned_replicas,
+                                "unassigned_primary_shards": unassigned_primary,
+                            }),
+                        );
+                    }
+                    idx_obj["shards"] = Value::Object(shards_map);
+                }
+                indices_map.insert(info.name.clone(), idx_obj);
+                continue;
+            }
             let is_closed = state
                 .engine
                 .closed_indices
@@ -674,13 +840,7 @@ async fn cluster_health_inner(
         resp["indices"] = Value::Object(indices_map);
     }
 
-    // ES returns 408 Request Timeout when timed_out is true so clients
-    // can distinguish a wait-exit from a happy cluster.
-    let mut out = Json(resp).into_response();
-    if timed_out {
-        *out.status_mut() = StatusCode::REQUEST_TIMEOUT;
-    }
-    out
+    (resp, timed_out)
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -4010,6 +4170,12 @@ pub struct IndexDocAutoParams {
     /// `pipeline=my_pipeline` — ingest pipeline to run before indexing.
     /// `_none` disables the index's `default_pipeline`; absent falls back to it.
     pub pipeline: Option<String>,
+    /// `wait_for_active_shards=all|N` — copies of the shard (primary
+    /// included) that must be active before the write runs. Absent: the
+    /// primary alone, as before.
+    pub wait_for_active_shards: Option<String>,
+    /// `timeout=1m` — how long `wait_for_active_shards` waits.
+    pub timeout: Option<String>,
 }
 
 /// Resolve the effective ingest pipeline for a single-doc write.
@@ -4090,6 +4256,13 @@ pub async fn index_doc_auto(
 ) -> impl IntoResponse {
     let index = match write_target_or_refusal(&state, &index) {
         Ok(index) => index,
+        Err(resp) => return resp,
+    };
+    let wait = match crate::cluster_shard::parse_active_shard_wait(
+        params.wait_for_active_shards.as_deref(),
+        params.timeout.as_deref(),
+    ) {
+        Ok(wait) => wait,
         Err(resp) => return resp,
     };
     let doc = match parse_indexed_document_body(&body) {
@@ -4174,7 +4347,16 @@ pub async fn index_doc_auto(
     let preset_id = if state.engine.has_cluster() {
         let id = uuid::Uuid::new_v4().to_string();
         match crate::cluster_shard::dispatch_index(
-            &state, &index, &id, &doc, "index", None, None, None, None,
+            &state,
+            &index,
+            &id,
+            &doc,
+            "index",
+            None,
+            None,
+            None,
+            None,
+            wait.as_ref(),
         )
         .await
         {
@@ -4184,6 +4366,13 @@ pub async fn index_doc_auto(
     } else {
         None
     };
+    if !state.engine.has_cluster() {
+        if let Err(resp) =
+            crate::cluster_shard::require_active_copies(&state, &index, None, wait.as_ref()).await
+        {
+            return resp;
+        }
+    }
 
     let idx = if preset_id.is_some() {
         match state.engine.get_index(&index) {
@@ -4237,6 +4426,12 @@ pub struct IndexDocParams {
     /// `_version` to enforce with `version_type=external[_gte]`.
     pub version: Option<u64>,
     pub version_type: Option<String>,
+    /// `wait_for_active_shards=all|N` — copies of the shard (primary
+    /// included) that must be active before the write runs. Absent: the
+    /// primary alone, as before.
+    pub wait_for_active_shards: Option<String>,
+    /// `timeout=1m` — how long `wait_for_active_shards` waits.
+    pub timeout: Option<String>,
 }
 
 pub async fn index_doc(
@@ -4247,6 +4442,13 @@ pub async fn index_doc(
 ) -> impl IntoResponse {
     let index = match write_target_or_refusal(&state, &index) {
         Ok(index) => index,
+        Err(resp) => return resp,
+    };
+    let wait = match crate::cluster_shard::parse_active_shard_wait(
+        params.wait_for_active_shards.as_deref(),
+        params.timeout.as_deref(),
+    ) {
+        Ok(wait) => wait,
         Err(resp) => return resp,
     };
     // Size check before the DOM exists. See [`parse_indexed_document_body`].
@@ -4356,11 +4558,19 @@ pub async fn index_doc(
             params.if_primary_term,
             params.version,
             params.version_type.clone(),
+            wait.as_ref(),
         )
         .await
         {
             crate::cluster_shard::Dispatch::Done(response) => return response,
             crate::cluster_shard::Dispatch::Local => {}
+        }
+    }
+    if !state.engine.has_cluster() {
+        if let Err(resp) =
+            crate::cluster_shard::require_active_copies(&state, &index, None, wait.as_ref()).await
+        {
+            return resp;
         }
     }
 
@@ -4449,6 +4659,12 @@ pub struct CreateDocParams {
     /// `pipeline=my_pipeline` — ingest pipeline to run before indexing.
     /// `_none` disables the index's `default_pipeline`; absent falls back to it.
     pub pipeline: Option<String>,
+    /// `wait_for_active_shards=all|N` — copies of the shard (primary
+    /// included) that must be active before the write runs. Absent: the
+    /// primary alone, as before.
+    pub wait_for_active_shards: Option<String>,
+    /// `timeout=1m` — how long `wait_for_active_shards` waits.
+    pub timeout: Option<String>,
 }
 
 /// `PUT /{index}/_create/{id}` — identical to `PUT /{index}/_doc/{id}?op_type=create`.
@@ -4462,6 +4678,13 @@ pub async fn create_doc(
 ) -> impl IntoResponse {
     let index = match write_target_or_refusal(&state, &index) {
         Ok(index) => index,
+        Err(resp) => return resp,
+    };
+    let wait = match crate::cluster_shard::parse_active_shard_wait(
+        params.wait_for_active_shards.as_deref(),
+        params.timeout.as_deref(),
+    ) {
+        Ok(wait) => wait,
         Err(resp) => return resp,
     };
     let doc = match parse_indexed_document_body(&body) {
@@ -4505,12 +4728,28 @@ pub async fn create_doc(
 
     if state.engine.has_cluster() {
         match crate::cluster_shard::dispatch_index(
-            &state, &index, &id, &doc, "create", None, None, None, None,
+            &state,
+            &index,
+            &id,
+            &doc,
+            "create",
+            None,
+            None,
+            None,
+            None,
+            wait.as_ref(),
         )
         .await
         {
             crate::cluster_shard::Dispatch::Done(response) => return response,
             crate::cluster_shard::Dispatch::Local => {}
+        }
+    }
+    if !state.engine.has_cluster() {
+        if let Err(resp) =
+            crate::cluster_shard::require_active_copies(&state, &index, None, wait.as_ref()).await
+        {
+            return resp;
         }
     }
 
@@ -5064,6 +5303,12 @@ pub struct DeleteDocParams {
     pub if_seq_no: Option<u64>,
     /// Optimistic concurrency: expected primary term (must accompany if_seq_no).
     pub if_primary_term: Option<u64>,
+    /// `wait_for_active_shards=all|N` — copies of the shard (primary
+    /// included) that must be active before the write runs. Absent: the
+    /// primary alone, as before.
+    pub wait_for_active_shards: Option<String>,
+    /// `timeout=1m` — how long `wait_for_active_shards` waits.
+    pub timeout: Option<String>,
 }
 
 pub async fn delete_doc(
@@ -5075,6 +5320,13 @@ pub async fn delete_doc(
         Ok(index) => index,
         Err(resp) => return resp,
     };
+    let wait = match crate::cluster_shard::parse_active_shard_wait(
+        params.wait_for_active_shards.as_deref(),
+        params.timeout.as_deref(),
+    ) {
+        Ok(wait) => wait,
+        Err(resp) => return resp,
+    };
     // Wire → internal seq translation, same convention as the index path.
     let if_seq_no_internal = params.if_seq_no.map(|s| s.saturating_add(1));
 
@@ -5084,6 +5336,7 @@ pub async fn delete_doc(
         &id,
         if_seq_no_internal,
         params.if_primary_term,
+        wait.as_ref(),
     )
     .await
     {
@@ -5094,6 +5347,15 @@ pub async fn delete_doc(
         Ok(i) => i,
         Err(e) => return ApiError::new(xerj_common::XerjError::from(e)).into_response(),
     };
+    // After the index lookup: a missing index answers 404 at once, as it
+    // did before the parameter was read, instead of waiting `timeout`.
+    if !state.engine.has_cluster() {
+        if let Err(resp) =
+            crate::cluster_shard::require_active_copies(&state, &index, None, wait.as_ref()).await
+        {
+            return resp;
+        }
+    }
 
     match idx
         .delete_document_versioned(&id, if_seq_no_internal, params.if_primary_term)
@@ -12148,7 +12410,7 @@ mod pipeline_agg_validation_tests {
 /// `"2m"`, `"1h"`, `"1d"`, `"5micros"`, `"100nanos"`, bare number =
 /// millis. Sub-millisecond values round up to 1 ms so `timeout=100nanos`
 /// still arms a (minimal) deadline instead of none at all.
-fn parse_time_to_millis(s: &str) -> Option<u64> {
+pub(crate) fn parse_time_to_millis(s: &str) -> Option<u64> {
     let s = s.trim();
     if s.is_empty() {
         return None;
@@ -24772,8 +25034,24 @@ pub async fn bulk_ops(
 ) -> impl IntoResponse {
     let started = Instant::now();
     let opts = bulk_opts_from_query(&qp);
+    let wait = match crate::cluster_shard::parse_active_shard_wait(
+        qp.get("wait_for_active_shards").map(String::as_str),
+        qp.get("timeout").map(String::as_str),
+    ) {
+        Ok(wait) => wait,
+        Err(resp) => return resp,
+    };
     let compat_v7 = wants_rest_compat_v7(&headers);
-    process_bulk_body(&state, Some(&index), &body, started, opts, compat_v7).await
+    process_bulk_body(
+        &state,
+        Some(&index),
+        &body,
+        started,
+        opts,
+        compat_v7,
+        wait.as_ref(),
+    )
+    .await
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -24788,8 +25066,15 @@ pub async fn global_bulk(
 ) -> impl IntoResponse {
     let started = Instant::now();
     let opts = bulk_opts_from_query(&qp);
+    let wait = match crate::cluster_shard::parse_active_shard_wait(
+        qp.get("wait_for_active_shards").map(String::as_str),
+        qp.get("timeout").map(String::as_str),
+    ) {
+        Ok(wait) => wait,
+        Err(resp) => return resp,
+    };
     let compat_v7 = wants_rest_compat_v7(&headers);
-    process_bulk_body(&state, None, &body, started, opts, compat_v7).await
+    process_bulk_body(&state, None, &body, started, opts, compat_v7, wait.as_ref()).await
 }
 
 /// A request sent with ES's REST API compatibility header for 7.x
@@ -24894,6 +25179,7 @@ pub(crate) async fn process_bulk_body(
     _started: Instant,
     opts: xerj_engine::bulk::BulkOpts,
     compat_v7: bool,
+    wait: Option<&crate::cluster_shard::ActiveShardWait>,
 ) -> axum::response::Response {
     // The request body remains owned by this handler through parsing,
     // grouping, and publication. The opt-in guard is a single branch and
@@ -24972,7 +25258,11 @@ pub(crate) async fn process_bulk_body(
     // `wire` is the primary's `_version` / `_seq_no`. The accepting node does
     // not have the document, so the lookup below would report a fresh id.
     let (result, wire) = if state.engine.has_cluster() {
-        crate::cluster_shard::bulk_on_primaries(state, default_index, text_ref, opts).await
+        crate::cluster_shard::bulk_on_primaries(state, default_index, text_ref, opts, wait).await
+    } else if let Some(refused) =
+        crate::cluster_shard::bulk_short_of_copies_single_node(default_index, text_ref, wait).await
+    {
+        (refused, Vec::new())
     } else {
         (
             xerj_engine::bulk::process_bulk_with_opts(&state.engine, default_index, text_ref, opts)
@@ -25230,6 +25520,8 @@ fn bulk_item_error_type(e: &str) -> &'static str {
         "illegal_argument_exception"
     } else if e.starts_with("mapping set to strict, dynamic introduction of") {
         xerj_common::mapping_dynamic::STRICT_DYNAMIC_MAPPING_EXCEPTION
+    } else if e.contains("Not enough active copies to meet shard count") {
+        "unavailable_shards_exception"
     } else if e.starts_with("version conflict") {
         "version_conflict_engine_exception"
     } else if e.contains("index not found") || e.starts_with("no such index") {
@@ -27817,6 +28109,14 @@ pub struct UpdateDocParams {
     /// Comma-separated fields to exclude from the `get._source` block.
     #[serde(rename = "_source_excludes")]
     pub source_excludes: Option<String>,
+    /// `wait_for_active_shards=all|N` — copies of the shard (primary
+    /// included) that must be active before the write runs. Absent: the
+    /// primary alone, as before.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub wait_for_active_shards: Option<String>,
+    /// `timeout=1m` — how long `wait_for_active_shards` waits.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub timeout: Option<String>,
 }
 
 /// Whether `_update`'s response should carry a `get` block, per the same
@@ -27905,6 +28205,13 @@ pub async fn update_doc(
         Ok(index) => index,
         Err(resp) => return resp,
     };
+    let wait = match crate::cluster_shard::parse_active_shard_wait(
+        query_params.wait_for_active_shards.as_deref(),
+        query_params.timeout.as_deref(),
+    ) {
+        Ok(wait) => wait,
+        Err(resp) => return resp,
+    };
     // Before `get_or_create_index`, so a refused body does not create an
     // index and does not read or write the document.
     let body = match parse_update_body(&body) {
@@ -27924,10 +28231,25 @@ pub async fn update_doc(
         }
     }
     if state.engine.has_cluster() {
-        match crate::cluster_shard::dispatch_update(&state, &index, &id, &body, &query_params).await
+        match crate::cluster_shard::dispatch_update(
+            &state,
+            &index,
+            &id,
+            &body,
+            &query_params,
+            wait.as_ref(),
+        )
+        .await
         {
             crate::cluster_shard::Dispatch::Done(response) => return response,
             crate::cluster_shard::Dispatch::Local => {}
+        }
+    }
+    if !state.engine.has_cluster() {
+        if let Err(resp) =
+            crate::cluster_shard::require_active_copies(&state, &index, None, wait.as_ref()).await
+        {
+            return resp;
         }
     }
     apply_local_update(&state, &index, &id, body, &query_params)

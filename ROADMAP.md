@@ -20,7 +20,10 @@ merge and search memory work under #2427 (PRs
 issues stay open. #1170 moves forward: native `/v1` document writes run on
 the shard primary (PR [#2380](https://github.com/xerj-org/xerj/pull/2380))
 and `_delete_by_query` runs on every shard primary (PR
-[#2377](https://github.com/xerj-org/xerj/pull/2377)); replica promotion,
+[#2377](https://github.com/xerj-org/xerj/pull/2377)); replica promotion
+has an opt-in first slice (`cluster.primary_failover_timeout_ms`, off by
+default, [#3760](https://github.com/xerj-org/xerj/issues/3760)) that keeps
+writes going on one copy fewer and does not restore the lost copy;
 `wait_for_active_shards` and moving copies when membership changes stay
 open. The window is 63 merged pull requests on `main` since the rc.99 cut
 (the `v1.0.0-rc.99` tag is a backport commit, merged into the release
@@ -483,6 +486,11 @@ In the rc.100 window: native `/v1` document writes on the shard primary
 [#2377](https://github.com/xerj-org/xerj/pull/2377)). Replica promotion,
 `wait_for_active_shards`, and moving copies when membership changes stay
 open.
+On `main` after rc.105, not yet in a release: `wait_for_active_shards`
+on index, `_create`, `_update`, `DELETE _doc` and `_bulk`
+([#3757](https://github.com/xerj-org/xerj/issues/3757); create index and
+the `index.write.wait_for_active_shards` setting are not covered).
+Replica promotion and moving copies when membership changes stay open.
 **Closed inside the rc.99 window and recorded in the CHANGELOG, not
 carried here:** #1110 (an unreadable corpus source fails the build
 instead of pruning, PR
@@ -656,7 +664,7 @@ Built-in non-coding tool sets (Writing, Bio, Cyber), all native Rust in the xerj
   tier. [#295](https://github.com/xerj-org/xerj/issues/295) delivered the expansion to 34
   languages and is closed; the remaining tiers have no tracking issue yet, so this theme is
   a plan rather than a commitment until one exists. Tier 1 (Kotlin, Swift, Scala, Dart, Lua, Perl, R, Julia, Haskell, Elixir) may land earlier in an RC if the grammar/ABI checks prove out.
-- **Distributed clustering maturity** — embedded Raft handles cluster metadata today, but the default run is **single-node**; multi-node sharding/replication hardening is a post-GA track, and XERJ does not claim multi-node production readiness until it is measured.
+- **Distributed clustering maturity** — embedded Raft handles cluster metadata today, but the default run is **single-node**; multi-node sharding/replication hardening is a post-GA track, and XERJ does not claim multi-node production readiness until it is measured. In cluster mode `_cluster/health` is shard-aware (primary liveness and replica in-sync state; see `docs/recipes/production-deployment.md` §5); primary promotion, membership change and shard relocation are not implemented.
 - **Neural embedder ergonomics** — one loaded model is already shared by every index with the same embedder configuration (each index holds its own `NeuralHandle`, and identical configurations resolve to one lazily loaded model — `shared_neural_cell` in `xerj-ai/src/embedder.rs`; corrected 2026-09-18, the previous wording said each index held its own model). Still open: optional pre-warm at startup (the first embed pays the model load) and a larger default model option. The two measured defects this theme used to carry — ingest throughput ([#938](https://github.com/xerj-org/xerj/issues/938)) and the multi-passage exact scan ([#939](https://github.com/xerj-org/xerj/issues/939)) — closed with fixes (PRs [#995](https://github.com/xerj-org/xerj/pull/995) and [#979](https://github.com/xerj-org/xerj/pull/979)) before the rc.77 tag.
 - **Log-analytics data path** — the dedicated `xerj-logs` columnar module is still not invoked from non-test engine/server code; log-shaped analytics run through ZBS2 + the generic aggregation suite. Wire it or remove it. The plan for wiring it is *a block index mode for logs* under *The zero-token direction* above.
 - **Broader aggregation families** — geo/IP/nested/join coverage beyond the current surface; the conformance suite is the measure.

@@ -70,6 +70,7 @@ pub mod authz;
 pub mod binary_protocol;
 mod bulk_action_lines;
 pub mod cat;
+pub(crate) mod cluster_health;
 pub mod cluster_shard;
 pub mod embed_warning;
 pub mod error;

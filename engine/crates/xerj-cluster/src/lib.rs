@@ -48,6 +48,7 @@
 
 pub mod auth;
 pub mod coordinator;
+pub mod failover;
 pub mod metadata;
 pub mod node;
 pub mod propose;
@@ -67,6 +68,7 @@ pub use auth::{ClusterSecret, SecretError};
 pub use coordinator::{
     IndexResponse, LocalSearcher, MergedSearchResult, SearchCoordinator, SearchTransport,
 };
+pub use failover::PeerContact;
 pub use metadata::{ClusterMetadata, IndexMetadata, NodeInfo, NodeState};
 pub use node::{ClusterNode, ClusterTransport};
 pub use propose::{ApplyEffect, ClusterHandle, MetadataApplier, ProposeError};
@@ -76,7 +78,7 @@ pub use replication::{
     ReplicationEntry, ReplicationMode, ReplicationOp, ReplicationResult, WalReplicator,
 };
 pub use router::jump_hash;
-pub use router::ShardRouter;
+pub use router::{ShardCopies, ShardRouter};
 pub use runner::{ClusterRunner, ClusterRunnerBuilder};
 pub use search::{merge_search_responses, SearchHit, SearchMessage};
 pub use shard::{
