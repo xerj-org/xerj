@@ -344,4 +344,14 @@ pub trait MetadataApplier: Send + Sync {
     /// documents and to publish this node into the in-sync set. That call
     /// may propose. It is not part of applying a log entry.
     async fn backfill_local_replicas(&self) {}
+
+    /// Commands that move each shard primary held by a node in `down` to an
+    /// in-sync replica on a live node.
+    ///
+    /// Called by the leader's failover task, off the Raft step, only when
+    /// primary failover is enabled. The default promotes nothing. A shard
+    /// with no live in-sync replica is left where it is.
+    async fn primary_promotions(&self, _down: &[String]) -> Vec<ClusterCommand> {
+        Vec::new()
+    }
 }

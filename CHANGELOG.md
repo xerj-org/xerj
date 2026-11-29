@@ -21,6 +21,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `report_sha256` is an unkeyed integrity digest, so `verify_json` checks
   consistency only; `CyberScoreReport::recheck_scope` re-authorizes a
   deserialized report against the caller's own `ScopeGuard`.
+- **`wait_for_active_shards` on document writes (#3757, part of #1170).**
+  Index, auto-id index, `_create`, `_update`, `DELETE /{index}/_doc/{id}`
+  and `_bulk` used to accept the parameter and ignore it. They now read
+  `wait_for_active_shards` (`all` or a non-negative count of copies,
+  primary included) and `timeout` (default `1m`). Before the write is
+  applied or forwarded, the node that received it waits until the shard's
+  primary plus the replicas that are in its in-sync set and answer a
+  liveness probe reach the count; otherwise it answers
+  `503 unavailable_shards_exception` and writes nothing. A replica that has
+  stopped answering is not counted even before a failed write has dropped
+  it from the in-sync set. The check runs before the write, as in ES: a
+  replica that stops after its probe and before the primary copies the write
+  still leaves the write on the primary (the existing quorum and
+  `replica_not_acknowledged` path). A write to an index that does not exist
+  answers as before (a `DELETE` is a `404` at once). In `_bulk` only the
+  affected actions fail, and one `timeout` covers the whole request. `all`
+  means the primary plus every replica the shard plan placed. Single-node
+  mode holds one copy: `all`, `0` and `1` run, `2` or more time out. A bad
+  value is a 400. Without the parameter nothing changes. Not covered yet:
+  `wait_for_active_shards` on create index, the
+  `index.write.wait_for_active_shards` setting, and the native `/v1` routes.
+  The count is read from the receiving node's applied in-sync set, which can
+  briefly lag the raft log; the primary does not check it again, and the
+  primary itself is counted without a probe.
 
 ## [1.0.0-rc.105] - 2026-11-23
 
@@ -1066,6 +1090,17 @@ The model, its bundle and its serve rule are those of rc.102.
   setting above it does not raise that cap. `_async_search`,
   `_search/template` and `_msearch/template` do not read the setting yet.
 - The CSV extractor now caps one record at 16 MiB of decoded bytes (issue [#3201](https://github.com/xerj-org/xerj/issues/3201)). A quoted field may span newlines, so a single record could previously be as large as the whole input stream: the parser buffered it all before returning it. An oversize record is now counted as junk and extraction stops there, with the records before it still indexed; an oversize header row junks the file instead of failing it, so one hostile file cannot abort the whole autoindex run.
+- An alias filter declared on one member no longer applies to every member:
+  `_search`, `_count`, `_msearch`, `_delete_by_query`, `_update_by_query`,
+  EQL and `_cat/count` now pair each member's filter with its own index, so
+  a partially filtered alias stops silently dropping the unfiltered members'
+  documents (#3065).
+- A malformed alias filter no longer lets `_msearch` / `_msearch/template`
+  run the sub-request unfiltered: the parse failure now fails that item
+  only, instead of adding a second response and leaking the documents the
+  alias hides. Alias filters also get the unqueryable-`exists` rewrite the
+  user query gets, so an `exists` filter on an `index: false` field with no
+  doc values matches nothing instead of matching from source (#3185).
 
 ## [1.0.0-rc.102] - 2026-11-06
 

@@ -104,6 +104,7 @@ impl ClusterRunner {
 
         let tick = self.tick_interval;
         let backfill = self.spawn_replica_backfill();
+        let failover = self.spawn_primary_failover();
         loop {
             // Fast path: already asked to shut down before we start a step.
             if *self.shutdown.borrow() {
@@ -133,6 +134,9 @@ impl ClusterRunner {
         }
 
         backfill.abort();
+        if let Some(failover) = failover {
+            failover.abort();
+        }
         info!(node = %self.node.raft.id, "ClusterRunner stopped");
     }
 
@@ -164,6 +168,26 @@ impl ClusterRunner {
                 }
             }
         })
+    }
+
+    /// Start the leader-side primary failover task, when it is enabled.
+    ///
+    /// `None` when failover is off (the default) or no applier is installed.
+    fn spawn_primary_failover(&self) -> Option<tokio::task::JoinHandle<()>> {
+        let timeout = self.node.primary_failover_timeout()?;
+        let applier = self.node.applier()?;
+        info!(
+            node = %self.node.raft.id,
+            timeout_ms = timeout.as_millis(),
+            "primary failover enabled"
+        );
+        Some(tokio::spawn(crate::failover::run_primary_failover(
+            self.node.handle(),
+            applier,
+            self.node.peer_contact(),
+            timeout,
+            self.shutdown.clone(),
+        )))
     }
 
     /// Whether the node currently believes itself to be the Raft leader.
