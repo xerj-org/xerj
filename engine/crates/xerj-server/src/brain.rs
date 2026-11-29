@@ -350,7 +350,7 @@ fn run(cfg: BrainCfg) -> Result<i32> {
     // success banner instead of the empty-corpus exit.
     if records_live.is_none() {
         eprintln!(
-            "xerj brain: could not verify how many records are live (brain meta is absent or predates nodes_index), so the corpus is not assumed empty."
+            "xerj brain: could not verify how many records are live (the brain meta is absent, predates nodes_index, or names indices that no longer exist), so the corpus is not assumed empty."
         );
     }
 
@@ -467,13 +467,17 @@ fn live_node_docs(es: &Es, brain: &str) -> Result<Option<u64>> {
     // something other than autoindex). That is absence of evidence, not a
     // failure: report it as unknown instead of hard-failing every brain that
     // an older autoindex wrote.
-    let Some(nodes_index) = meta
-        .get("nodes_index")
-        .and_then(Value::as_str)
-        .filter(|s| !s.is_empty())
-    else {
+    let Some(nodes_index) = meta.get("nodes_index").and_then(Value::as_str) else {
         return Ok(None);
     };
+    // A present but empty `nodes_index` is not absence: autoindex writes it
+    // when the run that created the meta planned zero datasets (every file
+    // junk-filed), and a later run with datasets replaces it. No dataset
+    // index has ever been attached to this brain, so zero live nodes is the
+    // authoritative answer and the empty-corpus exit must still fire for it.
+    if nodes_index.split(',').all(|name| name.trim().is_empty()) {
+        return Ok(Some(0));
+    }
     // A meta doc that outlived its nodes index is precisely the wiped-data-dir
     // case this probe exists to catch, so the index being gone must reach
     // `journal_server_disagreement()` as absence. Propagating the 404 would
@@ -1282,6 +1286,26 @@ mod tests {
             ),
         ]);
         assert_eq!(live_node_docs(&es, "brain").unwrap(), Some(0));
+    }
+
+    /// The most common real empty corpus: a first run over a folder where
+    /// every file is junk plans zero datasets, so the graph phase writes the
+    /// meta with `"nodes_index": ""`. That is an authoritative zero, not an
+    /// unknown, so `xerj brain` still takes the "nothing indexable" exit 1.
+    /// No count search follows: there is no index to count.
+    #[test]
+    fn live_node_docs_empty_nodes_index_is_authoritative_zero() {
+        for body in [
+            &br#"{"found":true,"_source":{"nodes_index":""}}"#[..],
+            &br#"{"found":true,"_source":{"nodes_index":" , "}}"#[..],
+        ] {
+            let body: &'static [u8] = body;
+            let (es, seen) = mock_es(vec![("200 OK", body)]);
+            let live = live_node_docs(&es, "brain").unwrap();
+            assert_eq!(live, Some(0), "{}", String::from_utf8_lossy(body));
+            assert!(is_confirmed_empty(live_records_after_run(0, live)));
+            assert_eq!(seen.lock().unwrap().len(), 1, "no count search");
+        }
     }
 
     /// #3077: the decision the caller makes from the probe. Unknown is
