@@ -9,7 +9,11 @@
 //! `Value` is built, and treat an over-budget stream the way each call
 //! site already treats a parse error. The budget scales with the input
 //! size (see [`yaml_node_budget`]): a large ordinary file gets headroom,
-//! a small input that expands hugely does not.
+//! a small input that expands hugely does not. Node count alone does not
+//! bound memory (a few aliases of one long string are few nodes but many
+//! owned copies), so scalar, key and tag bytes are charged against a
+//! byte budget that also scales with the input (see
+//! [`yaml_scalar_byte_budget`]).
 
 use serde::de::{DeserializeSeed, EnumAccess, MapAccess, SeqAccess, VariantAccess, Visitor};
 use std::cell::Cell;
@@ -48,6 +52,28 @@ pub fn yaml_node_budget(text: &str) -> usize {
     YAML_NODE_BUDGET.max(text.len() / YAML_NODE_BUDGET_BYTES_PER_NODE)
 }
 
+/// Floor for the scalar byte budget (see [`yaml_scalar_byte_budget`]).
+pub const YAML_SCALAR_BYTE_BUDGET: usize = 4 << 20;
+
+/// Materialised scalar bytes allowed per input byte. Without aliases a
+/// scalar's decoded text is never much longer than its source: escapes
+/// shrink or grow from 2 to at most 3 bytes (`\L` is U+2028). 4x leaves
+/// headroom; what can multiply materialised bytes is replay, by alias
+/// copies or by a `%TAG` handle resolving to a long local prefix on every
+/// use, and both are charged here.
+const YAML_SCALAR_BYTES_PER_INPUT_BYTE: usize = 4;
+
+/// Scalar byte budget for one stream of `text`: the floor, or
+/// [`YAML_SCALAR_BYTES_PER_INPUT_BYTE`] per input byte, whichever is
+/// larger. The node budget alone does not bound memory: one long anchored
+/// scalar referenced through a few hundred aliases is a few thousand nodes
+/// but as many owned `String` copies of the scalar once materialised, so a
+/// 104 KB input could need about 4 GB. Every string a scalar, key or tag
+/// materialises is charged here by its length.
+pub fn yaml_scalar_byte_budget(text: &str) -> usize {
+    YAML_SCALAR_BYTE_BUDGET.max(text.len().saturating_mul(YAML_SCALAR_BYTES_PER_INPUT_BYTE))
+}
+
 /// Outcome of counting the expanded nodes of a YAML stream without
 /// materialising it.
 #[derive(Debug, PartialEq, Eq)]
@@ -55,7 +81,8 @@ pub enum YamlBudgetOutcome {
     /// Every document parsed and the total expanded node count fits the
     /// budget. Carries the count.
     WithinBudget(usize),
-    /// The expanded node count passed the budget. The stream must be
+    /// The expanded node count passed the budget, or the materialised
+    /// scalar bytes passed [`yaml_scalar_byte_budget`]. The stream must be
     /// treated as hostile; callers use their existing parse-error path.
     OverBudget,
     /// The stream does not parse as YAML. Callers keep their existing
@@ -77,11 +104,17 @@ pub enum YamlBudgetOutcome {
 /// Per-document gating would need re-parsing from the start of the
 /// stream for each document, which is itself a CPU blow-up on
 /// many-document streams.
+///
+/// Scalar, key and tag strings are also charged by length against
+/// [`yaml_scalar_byte_budget`] of `text`, so a few aliases of one long
+/// string cannot pass on node count alone.
 pub fn check_yaml_node_budget(text: &str, budget: usize) -> YamlBudgetOutcome {
     use serde::Deserializer as _;
     let state = Rc::new(BudgetState {
         count: Cell::new(0),
         budget,
+        bytes: Cell::new(0),
+        byte_budget: yaml_scalar_byte_budget(text),
         exceeded: Cell::new(false),
     });
     for de in serde_yaml::Deserializer::from_str(text) {
@@ -101,6 +134,9 @@ pub fn check_yaml_node_budget(text: &str, budget: usize) -> YamlBudgetOutcome {
 struct BudgetState {
     count: Cell<usize>,
     budget: usize,
+    /// Scalar bytes materialised so far, alias copies included.
+    bytes: Cell<usize>,
+    byte_budget: usize,
     exceeded: Cell<bool>,
 }
 
@@ -116,6 +152,22 @@ impl BudgetState {
         if next > self.budget {
             self.exceeded.set(true);
             return Err(E::custom("yaml node budget exceeded"));
+        }
+        Ok(())
+    }
+
+    /// Count one string or byte scalar of `len` bytes: one node, plus its
+    /// length against the byte budget.
+    fn bump_scalar<E>(&self, len: usize) -> Result<(), E>
+    where
+        E: serde::de::Error,
+    {
+        self.bump()?;
+        let next = self.bytes.get().saturating_add(len);
+        self.bytes.set(next);
+        if next > self.byte_budget {
+            self.exceeded.set(true);
+            return Err(E::custom("yaml scalar byte budget exceeded"));
         }
         Ok(())
     }
@@ -174,39 +226,39 @@ impl<'de> Visitor<'de> for CountingVisitor {
         self.state.bump()
     }
 
-    fn visit_str<E>(self, _value: &str) -> Result<(), E>
+    fn visit_str<E>(self, value: &str) -> Result<(), E>
     where
         E: serde::de::Error,
     {
-        self.state.bump()
+        self.state.bump_scalar(value.len())
     }
 
-    fn visit_string<E>(self, _value: String) -> Result<(), E>
+    fn visit_string<E>(self, value: String) -> Result<(), E>
     where
         E: serde::de::Error,
     {
-        self.state.bump()
+        self.state.bump_scalar(value.len())
     }
 
-    fn visit_borrowed_str<E>(self, _value: &'de str) -> Result<(), E>
+    fn visit_borrowed_str<E>(self, value: &'de str) -> Result<(), E>
     where
         E: serde::de::Error,
     {
-        self.state.bump()
+        self.state.bump_scalar(value.len())
     }
 
-    fn visit_bytes<E>(self, _value: &[u8]) -> Result<(), E>
+    fn visit_bytes<E>(self, value: &[u8]) -> Result<(), E>
     where
         E: serde::de::Error,
     {
-        self.state.bump()
+        self.state.bump_scalar(value.len())
     }
 
-    fn visit_byte_buf<E>(self, _value: Vec<u8>) -> Result<(), E>
+    fn visit_byte_buf<E>(self, value: Vec<u8>) -> Result<(), E>
     where
         E: serde::de::Error,
     {
-        self.state.bump()
+        self.state.bump_scalar(value.len())
     }
 
     fn visit_unit<E>(self) -> Result<(), E>
@@ -365,6 +417,72 @@ mod tests {
         assert_eq!(s.len(), 7351, "fixture must match the reported repro size");
         // A 7,351 byte input budgets the 100,000 floor, so the bomb is
         // still rejected at the same place under the scaled rule.
+        assert_eq!(
+            check_yaml_node_budget(&s, yaml_node_budget(&s)),
+            YamlBudgetOutcome::OverBudget
+        );
+    }
+
+    /// The review's long-string bomb: padding so serde_yaml's own jump
+    /// guard (events x 100) does not fire, one anchored scalar of `len`
+    /// bytes, a 200-alias sequence of it, and a 200-alias sequence of that.
+    /// About 40k nodes, far under the node budget, but 40k owned copies of
+    /// the scalar once materialised.
+    fn long_string_alias_bomb(len: usize) -> String {
+        let mut s = String::from("f: [");
+        s.push_str(&vec!["x"; 1000].join(","));
+        s.push_str("]\n");
+        s.push_str(&format!("a0: &a0 \"{}\"\n", "s".repeat(len)));
+        s.push_str("a1: &a1 [");
+        s.push_str(&vec!["*a0"; 200].join(","));
+        s.push_str("]\na2: [");
+        s.push_str(&vec!["*a1"; 200].join(","));
+        s.push_str("]\n");
+        s
+    }
+
+    /// FAIL-BEFORE (review of #3159): scalars cost one node whatever their
+    /// length, so a 10.6 KB input that materialises about 280 MB of string
+    /// copies (and a 104 KB one that needs about 4 GB) came back
+    /// WithinBudget(41409). Scalar bytes are charged against a byte budget.
+    #[test]
+    fn long_string_alias_bomb_is_over_budget() {
+        for len in [7_000usize, 100_000] {
+            let s = long_string_alias_bomb(len);
+            assert_eq!(
+                check_yaml_node_budget(&s, yaml_node_budget(&s)),
+                YamlBudgetOutcome::OverBudget,
+                "a {}-byte long-string alias bomb must be over budget",
+                s.len()
+            );
+        }
+    }
+
+    /// Long scalars without aliases materialise no more bytes than the
+    /// input holds, so a large file of long strings still fits.
+    #[test]
+    fn long_ordinary_strings_fit_the_byte_budget() {
+        let mut s = String::new();
+        for i in 0..2_000usize {
+            s.push_str(&format!("k{i}: \"{}\"\n", "v".repeat(4_000)));
+        }
+        assert!(s.len() > 8_000_000);
+        assert_eq!(
+            check_yaml_node_budget(&s, yaml_node_budget(&s)),
+            YamlBudgetOutcome::WithinBudget(4_001)
+        );
+    }
+
+    /// A `%TAG` handle expands to its full prefix on every use, with no
+    /// alias involved, and a local (`!`) tag is kept as a `Value::Tagged`
+    /// string: 1,000 uses of a 100 KB prefix would materialise 100 MB of
+    /// tag strings from a 106 KB input. Tags are charged by their resolved
+    /// length too.
+    #[test]
+    fn long_tag_prefix_is_over_budget() {
+        let mut s = format!("%TAG !e! !{}:\n---\n[", "p".repeat(100_000));
+        s.push_str(&vec!["!e!a 0"; 1000].join(","));
+        s.push_str("]\n");
         assert_eq!(
             check_yaml_node_budget(&s, yaml_node_budget(&s)),
             YamlBudgetOutcome::OverBudget
