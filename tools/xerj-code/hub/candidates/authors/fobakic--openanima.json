@@ -2,8 +2,8 @@
  "corpus": "fobakic--openanima",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on csharp, dotnet, fluent-design queries this for how fobakic/OpenAnima implements it: High-performance, open-source, ultra-lightweight desktop character overlay engine for Windows (.NET 8 + Rust) (selected work: OpenAnima)",
+ "shelf": "WEB",
+ "domain": "an agent working on desktop-app, desktop-pet-windows, desktop-pets queries this for how fobakic/OpenAnima implements it: Pure-Rust pixel-art desktop overlay & interactive .opanim pet engine for Windows with UE-style Blueprints, Community Hub & optional AI cutou (selected work: OpenAnima)",
  "repos": [
   {
    "repo": "OpenAnima",
