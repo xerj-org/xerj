@@ -7,6 +7,10 @@
 //! for `all` while the replica is still out waits, and is stored once backfill
 //! puts the replica back in sync. Single-node mode holds one copy, so asking
 //! for 2 times out the same way.
+//!
+//! A replica that stops answering while still in the in-sync set is not
+//! counted (each listed replica is probed), and a `DELETE` on a missing index
+//! answers 404 at once instead of waiting for copies.
 
 use std::time::Duration;
 
@@ -580,4 +584,213 @@ async fn single_node_holds_one_copy() {
     )
     .await;
     assert_eq!(status, StatusCode::BAD_REQUEST, "{body}");
+}
+
+/// Create `orders` with two replicas and return
+/// `(id, primary, replica_a, replica_b, shard)` for an id whose shard has a
+/// primary and two placed replicas, with both replica stores open.
+async fn orders_with_two_replicas(members: &[Member]) -> (String, usize, usize, usize, u32) {
+    let settings = json!({ "settings": { "index": { "number_of_replicas": 2 } } }).to_string();
+    let (status, body) = send_retrying(&members[0].app, || {
+        request("PUT", "/orders", "application/json", &settings)
+    })
+    .await;
+    assert!(status.is_success(), "create: {status} {body}");
+    for member in members {
+        wait_open(member, "orders").await;
+    }
+    let found = (0..64)
+        .find_map(|n| {
+            let id = format!("w{n}");
+            let primary = members
+                .iter()
+                .position(|m| m.engine.owns_shard("orders", &id))?;
+            let (shard, _) = members[primary]
+                .engine
+                .primary_of("orders", &id)
+                .ok()
+                .flatten()?;
+            let replicas = members[primary]
+                .engine
+                .placed_replica_nodes("orders", shard);
+            if replicas.len() != 2 {
+                return None;
+            }
+            let at = |node: &str| members.iter().position(|m| m.handle.node_id() == node);
+            Some((id, primary, at(&replicas[0])?, at(&replicas[1])?, shard))
+        })
+        .expect("an id whose shard has two placed replicas");
+    let (_, _, replica_a, replica_b, shard) = &found;
+    for member in [*replica_a, *replica_b] {
+        let store = xerj_cluster::replica_index_name("orders", *shard).expect("store");
+        wait_open(&members[member], &store).await;
+    }
+    found
+}
+
+/// A replica that stopped answering, before any write has failed against it
+/// and shrunk the in-sync set, is not an active copy (review finding 1 on
+/// #3759). Without a liveness probe the check counted it, the write was
+/// forwarded, and the primary stored the document despite `=3`.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_dead_replica_still_in_the_in_sync_set_is_not_an_active_copy() {
+    let members = ring().await;
+    wait_leader(&members).await;
+    let (id, primary, replica_a, replica_b, shard) = orders_with_two_replicas(&members).await;
+    let mut both = vec![
+        members[replica_a].handle.node_id().to_string(),
+        members[replica_b].handle.node_id().to_string(),
+    ];
+    both.sort();
+    wait_in_sync(&members, shard, &both).await;
+
+    // replica_a stops answering shard calls. Nothing shrinks the in-sync set.
+    members[replica_a].handle.clear_shard_handler();
+
+    // Sent through the primary and through the live replica: both nodes'
+    // in-sync sets still list replica_a.
+    for writer in [primary, replica_b] {
+        let (status, body) = send(
+            &members[writer].app,
+            request(
+                "PUT",
+                &format!("/orders/_doc/{id}?wait_for_active_shards=3&timeout=300ms"),
+                "application/json",
+                &json!({ "title": "three" }).to_string(),
+            ),
+        )
+        .await;
+        assert_eq!(
+            status,
+            StatusCode::SERVICE_UNAVAILABLE,
+            "a dead replica is not an active copy (writer {}): {body}",
+            members[writer].handle.node_id()
+        );
+        assert_eq!(
+            error_type(&body),
+            Some("unavailable_shards_exception"),
+            "{body}"
+        );
+        assert!(
+            body.pointer("/error/reason")
+                .and_then(Value::as_str)
+                .is_some_and(|r| r.contains("have 2, needed 3")),
+            "{body}"
+        );
+        for member in &members {
+            assert_eq!(
+                title_on(member, "orders", &id).await,
+                None,
+                "a refused write is not stored on {}",
+                member.handle.node_id()
+            );
+        }
+    }
+    // The refusal changed no cluster state: replica_a is still listed.
+    wait_in_sync(&members, shard, &both).await;
+
+    // `_bulk` probes the same way.
+    let bulk = format!(
+        "{}\n{}\n",
+        json!({ "index": { "_index": "orders", "_id": id } }),
+        json!({ "title": "bulk" })
+    );
+    let (status, body) = send(
+        &members[replica_b].app,
+        request(
+            "POST",
+            "/_bulk?wait_for_active_shards=3&timeout=200ms",
+            "application/x-ndjson",
+            &bulk,
+        ),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "_bulk: {body}");
+    assert_eq!(
+        body.pointer("/items/0/index/error/type")
+            .and_then(Value::as_str),
+        Some("unavailable_shards_exception"),
+        "{body}"
+    );
+    assert_eq!(title_on(&members[primary], "orders", &id).await, None);
+
+    // Once replica_a answers again it counts, with no in-sync change needed.
+    restore_handler(&members[replica_a]);
+    let (status, body) = send(
+        &members[replica_b].app,
+        request(
+            "PUT",
+            &format!("/orders/_doc/{id}?wait_for_active_shards=3&timeout=30s"),
+            "application/json",
+            &json!({ "title": "back" }).to_string(),
+        ),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CREATED, "three live copies: {body}");
+    assert_eq!(
+        title_on(&members[primary], "orders", &id).await.as_deref(),
+        Some("back")
+    );
+
+    for member in &members {
+        let _ = member.shutdown.send(true);
+    }
+}
+
+/// A write to an index that does not exist answers as it did before the
+/// parameter was honoured, instead of waiting `timeout` for copies of an
+/// index that has none (review finding 3 on #3759).
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn delete_on_a_missing_index_does_not_wait_for_copies() {
+    let members = ring().await;
+    wait_leader(&members).await;
+    let (baseline_status, baseline) = send(
+        &members[0].app,
+        Request::delete("/missing/_doc/x")
+            .body(Body::empty())
+            .expect("request"),
+    )
+    .await;
+    assert_eq!(baseline_status, StatusCode::NOT_FOUND, "{baseline}");
+    // `timeout=60s` and a 20s hang guard: waiting for copies fails the guard.
+    let (status, body) = tokio::time::timeout(
+        Duration::from_secs(20),
+        send(
+            &members[0].app,
+            Request::delete("/missing/_doc/x?wait_for_active_shards=2&timeout=60s")
+                .body(Body::empty())
+                .expect("request"),
+        ),
+    )
+    .await
+    .expect("DELETE on a missing index waited for active copies");
+    assert_eq!(status, baseline_status, "{body}");
+    assert_eq!(error_type(&body), error_type(&baseline), "{body}");
+    for member in &members {
+        let _ = member.shutdown.send(true);
+    }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn single_node_delete_on_a_missing_index_does_not_wait_for_copies() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let mut config = xerj_common::config::Config::default();
+    config.server.data_dir = dir.path().to_string_lossy().into_owned();
+    let metrics = xerj_common::metrics::Metrics::new().expect("metrics");
+    let engine = xerj_engine::Engine::new(config.clone()).expect("engine");
+    let state = xerj_api::state::AppState::new(config, engine, metrics);
+    let app = xerj_api::router::build_es_compat_router(state.clone());
+    let (status, body) = tokio::time::timeout(
+        Duration::from_secs(20),
+        send(
+            &app,
+            Request::delete("/missing/_doc/x?wait_for_active_shards=2&timeout=60s")
+                .body(Body::empty())
+                .expect("request"),
+        ),
+    )
+    .await
+    .expect("DELETE on a missing index waited for active copies");
+    assert_eq!(status, StatusCode::NOT_FOUND, "{body}");
+    assert!(state.engine.get_index("missing").is_err());
 }

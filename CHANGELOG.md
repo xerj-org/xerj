@@ -15,16 +15,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `wait_for_active_shards` (`all` or a non-negative count of copies,
   primary included) and `timeout` (default `1m`). Before the write is
   applied or forwarded, the node that received it waits until the shard's
-  primary plus its in-sync replicas reach the count; otherwise it answers
-  `503 unavailable_shards_exception` and writes nothing. In `_bulk` only the
+  primary plus the replicas that are in its in-sync set and answer a
+  liveness probe reach the count; otherwise it answers
+  `503 unavailable_shards_exception` and writes nothing. A replica that has
+  stopped answering is not counted even before a failed write has dropped
+  it from the in-sync set. The check runs before the write, as in ES: a
+  replica that stops after its probe and before the primary copies the write
+  still leaves the write on the primary (the existing quorum and
+  `replica_not_acknowledged` path). A write to an index that does not exist
+  answers as before (a `DELETE` is a `404` at once). In `_bulk` only the
   affected actions fail, and one `timeout` covers the whole request. `all`
   means the primary plus every replica the shard plan placed. Single-node
   mode holds one copy: `all`, `0` and `1` run, `2` or more time out. A bad
   value is a 400. Without the parameter nothing changes. Not covered yet:
   `wait_for_active_shards` on create index, the
   `index.write.wait_for_active_shards` setting, and the native `/v1` routes.
-  The count is read from the receiving node's applied in-sync set; the
-  primary does not check it again.
+  The count is read from the receiving node's applied in-sync set, which can
+  briefly lag the raft log; the primary does not check it again, and the
+  primary itself is counted without a probe.
 
 ## [1.0.0-rc.105] - 2026-11-23
 

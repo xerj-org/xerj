@@ -5182,6 +5182,13 @@ pub async fn delete_doc(
     {
         return response;
     }
+
+    let idx = match state.engine.get_index(&index) {
+        Ok(i) => i,
+        Err(e) => return ApiError::new(xerj_common::XerjError::from(e)).into_response(),
+    };
+    // After the index lookup: a missing index answers 404 at once, as it
+    // did before the parameter was read, instead of waiting `timeout`.
     if !state.engine.has_cluster() {
         if let Err(resp) =
             crate::cluster_shard::require_active_copies(&state, &index, None, wait.as_ref()).await
@@ -5189,11 +5196,6 @@ pub async fn delete_doc(
             return resp;
         }
     }
-
-    let idx = match state.engine.get_index(&index) {
-        Ok(i) => i,
-        Err(e) => return ApiError::new(xerj_common::XerjError::from(e)).into_response(),
-    };
 
     match idx
         .delete_document_versioned(&id, if_seq_no_internal, params.if_primary_term)
