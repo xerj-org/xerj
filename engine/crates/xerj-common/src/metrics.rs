@@ -170,8 +170,11 @@ pub struct Metrics {
     /// 1 while a parent breaker is engaged, by `breaker` (`memory`,
     /// `memtable`). While engaged, writes are refused with HTTP 429.
     pub breaker_engaged: IntGaugeVec,
-    /// Requests the memory governor refused with a 429
-    /// `circuit_breaking_exception`, by `breaker`.
+    /// Refusals the memory governor returned as a 429
+    /// `circuit_breaking_exception`, by `breaker`. One per refusing call, not
+    /// per HTTP request: a bulk that touches N indices while a latch is
+    /// engaged can add up to N, and one refused shared segment load adds 1
+    /// however many readers get its 429.
     pub breaker_rejections: IntCounterVec,
     /// Resolved process memory limit in bytes (the machine size when the
     /// config sets no cap). 0 when no governor is installed.
@@ -446,7 +449,7 @@ impl Metrics {
         let breaker_rejections = IntCounterVec::new(
             Opts::new(
                 "xerj_breaker_rejections_total",
-                "Requests the memory governor refused with a 429 circuit_breaking_exception",
+                "Memory-governor refusals returned as a 429 circuit_breaking_exception (one per refusing call, not per HTTP request)",
             ),
             &["breaker"],
         )

@@ -650,8 +650,10 @@ pub struct ResourceGovernor {
     /// Resident bytes reserved with [`Self::reserve_resident`]: memory the
     /// node holds before any write (runtime, opened indices, a loaded model).
     resident_reserved_bytes: AtomicU64,
-    /// Requests refused with a 429 `circuit_breaking_exception`, by kind.
-    /// Read by `/v1/metrics` as `xerj_breaker_rejections_total`.
+    /// Refusals returned as a 429 `circuit_breaking_exception`, by kind.
+    /// One per refusing call, not per HTTP request: a bulk that touches N
+    /// indices while a latch is engaged can count up to N. Read by
+    /// `/v1/metrics` as `xerj_breaker_rejections_total`.
     rejections: BreakerRejectionCounts,
 }
 
@@ -671,16 +673,21 @@ pub enum BreakerRejection {
     ReadTransient,
     /// A search still over the memory limit after waiting for the drain.
     Search,
+    /// A query whose estimated allocation (result-window hydration,
+    /// aggregation corpus materialisation) exceeds
+    /// `limits.max_query_memory_mb`.
+    Query,
 }
 
 impl BreakerRejection {
     /// Every kind, in label order.
-    pub const ALL: [BreakerRejection; 5] = [
+    pub const ALL: [BreakerRejection; 6] = [
         BreakerRejection::Memtable,
         BreakerRejection::Memory,
         BreakerRejection::Analyze,
         BreakerRejection::ReadTransient,
         BreakerRejection::Search,
+        BreakerRejection::Query,
     ];
 
     /// Metric label value.
@@ -691,6 +698,7 @@ impl BreakerRejection {
             BreakerRejection::Analyze => "analyze",
             BreakerRejection::ReadTransient => "read_transient",
             BreakerRejection::Search => "search",
+            BreakerRejection::Query => "query",
         }
     }
 
@@ -701,7 +709,7 @@ impl BreakerRejection {
 
 /// Cumulative refusal counts, one relaxed atomic per [`BreakerRejection`].
 #[derive(Debug, Default)]
-struct BreakerRejectionCounts([AtomicU64; 5]);
+struct BreakerRejectionCounts([AtomicU64; BreakerRejection::ALL.len()]);
 
 /// What [`ResourceGovernor::reserve_resident`] did, for the boot log.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -1718,8 +1726,13 @@ impl ResourceGovernor {
     /// query whose *estimated* peak allocation (`bytes`) exceeds the budget,
     /// before the allocation is made, with a 429 `circuit_breaking_exception`.
     /// `label` names the allocation site (e.g. "hydrate", "terms-agg").
+    ///
+    /// Counted under [`BreakerRejection::Query`]: the caller returns this 429
+    /// to the client. A caller that only picks a cheaper path uses the
+    /// uncounted [`Self::query_alloc_fits`] instead.
     pub fn check_query_alloc(&self, bytes: u64, label: &str) -> Result<(), XerjError> {
-        if self.max_query_memory_bytes != 0 && bytes > self.max_query_memory_bytes {
+        if !self.query_alloc_fits(bytes) {
+            self.note_rejection(BreakerRejection::Query);
             return Err(XerjError::circuit_breaking(format!(
                 "[request] query allocation ({}) would exceed limits.max_query_memory_mb={}MB \
                  at [{label}]; reduce size/aggregation cardinality",
@@ -1728,6 +1741,13 @@ impl ResourceGovernor {
             )));
         }
         Ok(())
+    }
+
+    /// Whether `bytes` fits under `limits.max_query_memory_mb` (always true
+    /// when the budget is 0). Counts nothing: for a caller that falls back
+    /// to another path instead of refusing (the fast-aggs live view).
+    pub fn query_alloc_fits(&self, bytes: u64) -> bool {
+        self.max_query_memory_bytes == 0 || bytes <= self.max_query_memory_bytes
     }
 
     /// Whether the per-query memory guard is active (non-zero budget).
@@ -4962,6 +4982,59 @@ mod tests {
             0,
             "a disabled watermark must not be armed by a runtime override"
         );
+    }
+
+    /// Review of #3749, finding 1: `check_query_alloc` is the 429 that
+    /// result-window hydration and aggregation corpus materialisation return
+    /// to the client, so each refusal counts under `query`. The fast-aggs
+    /// live-view probe falls back to the brute path instead of refusing, so
+    /// it goes through the uncounted `query_alloc_fits` and counts nothing.
+    #[test]
+    fn query_alloc_refusal_counts_and_the_fallback_probe_does_not() {
+        let mut cfg = Config::default();
+        cfg.limits.max_query_memory_mb = 1; // 1 MiB
+        let g = build(&cfg);
+        assert!(g.check_query_alloc(512 * 1024, "t").is_ok());
+        assert_eq!(g.breaker_rejections(BreakerRejection::Query), 0);
+
+        assert!(!g.query_alloc_fits(4 * 1024 * 1024));
+        assert!(g.query_alloc_fits(512 * 1024));
+        assert_eq!(
+            g.breaker_rejections(BreakerRejection::Query),
+            0,
+            "a probe that picks a fallback is not a refusal"
+        );
+
+        let err = g.check_query_alloc(4 * 1024 * 1024, "t").unwrap_err();
+        assert_eq!(err.http_status(), 429);
+        assert_eq!(g.breaker_rejections(BreakerRejection::Query), 1);
+        for kind in BreakerRejection::ALL {
+            if kind != BreakerRejection::Query {
+                assert_eq!(g.breaker_rejections(kind), 0, "{kind:?}");
+            }
+        }
+    }
+
+    /// Review of #3749, finding 4: a search still over the hard limit after
+    /// the drain wait counts once under `search`; one admitted after the
+    /// limit clears counts nothing more.
+    #[tokio::test(start_paused = true)]
+    async fn search_headroom_refusal_counts_once_under_search() {
+        let mut cfg = Config::default();
+        cfg.limits.max_total_memtable_mb = 0;
+        cfg.limits.memory_watermark_percent = 95;
+        let g = build(&cfg);
+        let limit = g.search_hard_limit_bytes();
+        assert!(limit > 0, "this test needs a live memory limit");
+
+        g.refresh(0, limit, 0);
+        assert!(g.acquire_search().await.is_err());
+        assert_eq!(g.breaker_rejections(BreakerRejection::Search), 1);
+        assert_eq!(g.breaker_rejections(BreakerRejection::ReadTransient), 0);
+
+        g.refresh(0, limit - 1, 0);
+        assert!(g.acquire_search().await.is_ok());
+        assert_eq!(g.breaker_rejections(BreakerRejection::Search), 1);
     }
 
     #[test]

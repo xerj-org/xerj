@@ -281,7 +281,7 @@
     <div class="item">xerj_replication_nacks_total<span class="dsc">Counter. Each in-sync replica that did not confirm a write the primary applied. That replica leaves the in-sync set.</span></div>
     <div class="item">xerj_replica_backfill_docs_total<span class="dsc">Counter, on the primary. Documents copied onto a lagging replica by backfill passes that put it back in sync.</span></div>
     <div class="item">xerj_breaker_engaged<span class="dsc">1 while a parent breaker is engaged, by <em>breaker</em>: memory (RSS) or memtable. While it is 1, writes get HTTP 429.</span></div>
-    <div class="item">xerj_breaker_rejections_total<span class="dsc">Counter. Requests the memory governor refused with a 429 <code>circuit_breaking_exception</code>, by <em>breaker</em>: memtable, memory, analyze, read_transient, search. Disk flood-stage blocks are not counted here.</span></div>
+    <div class="item">xerj_breaker_rejections_total<span class="dsc">Counter. Refusals the memory governor returned as a 429 <code>circuit_breaking_exception</code>, by <em>breaker</em>: memtable, memory, analyze, read_transient, search, query (<code>limits.max_query_memory_mb</code>). It counts refusing calls, not HTTP requests: one bulk that touches several indices while a breaker is engaged can add more than 1. Disk flood-stage blocks are not counted here.</span></div>
     <div class="item">xerj_memory_limit_bytes<span class="dsc">Resolved process memory limit. With no cap configured this is the machine's memory size.</span></div>
     <div class="item">xerj_memory_watermark_bytes<span class="dsc">RSS level at which the memory breaker engages. 0 means the check is off.</span></div>
   </div>
