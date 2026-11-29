@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agentic-ai, autonomous-agents, coding-assistant queries this for how sanyam47/unleash-agent implements it: Autonomous local coding harness for 8B/14B LLMs. AST symbol injection, surgical diff patcher, 4-layer DoD gate, and cloud GPU bridge. 100% o (selected work: backend)",
+ "domain": "an agent working on agentic-ai, autonomous-agents, coding-assistant queries this for how sanyam47/unleash-agent implements it: Offline-first Voice OS Pilot & autonomous local coding harness (1.5B\u201314B+ via Ollama). Silero VAD + Whisper, floating 3D HUD, AST symbol inj (selected work: backend)",
  "repos": [
   {
    "repo": "unleash-agent",

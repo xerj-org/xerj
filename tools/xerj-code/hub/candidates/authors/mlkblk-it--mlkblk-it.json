@@ -8,15 +8,15 @@
   {
    "repo": "MlkBlk-IT",
    "url": "https://github.com/MlkBlk-IT/MlkBlk-IT",
-   "sha": "1c530e2d76b37442a42e969f01b7d04897f5e382",
-   "licence": "author's permission (LICENSE at pin 1c530e2d76b3: NOASSERTION; repository: NOASSERTION)",
+   "sha": "094fda350ad4b81278f9a1f31a9867ca36d46eec",
+   "licence": "author's permission (LICENSE at pin 094fda350ad4: NOASSERTION; repository: NOASSERTION)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-01T04:53Z",
     "consent_receipt": "83a65227ddf5",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-01T04:53Z (receipt 83a65227ddf5); pinned to the default-branch head. LICENSE at pin 1c530e2d76b3: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-01T04:53Z (receipt 83a65227ddf5); pinned to the default-branch head. LICENSE at pin 094fda350ad4: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
    }
   }
  ]

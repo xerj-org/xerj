@@ -8,15 +8,15 @@
   {
    "repo": "SGU_HRM-Project",
    "url": "https://github.com/lpnHai2005/SGU_HRM-Project",
-   "sha": "a8f8382de020a1e0d4ab801eded41c771e9a1bec",
-   "licence": "MIT (LICENSE file at pin a8f8382de020, GitHub licence API 2026-11-29)",
+   "sha": "0c7d063c24f7ca7ec4784ed78d136f9d27c51557",
+   "licence": "MIT (LICENSE file at pin 0c7d063c24f7, GitHub licence API 2026-11-29)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-30T05:13Z",
     "consent_receipt": "abef5cbbf07b",
-    "note": "Inclusion consented by the commit author by email at 2026-10-30T05:13Z (receipt abef5cbbf07b); selected commit a8f8382de020: \"feat: implement AI chatbot backend with tools, security guards, evalu\u2026\". LICENSE file at pin a8f8382de020 detected as MIT by the GitHub licence API on 2026-11-29; used under that licence with attribution. Pinned to head a8f8382de020 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-10-30T05:13Z (receipt abef5cbbf07b); selected commit 0c7d063c24f7: \"feat: implement AI chatbot backend with tools, security guards, evalu\u2026\". LICENSE file at pin 0c7d063c24f7 detected as MIT by the GitHub licence API on 2026-11-29; used under that licence with attribution. Pinned to head 0c7d063c24f7 (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

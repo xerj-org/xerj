@@ -8,15 +8,15 @@
   {
    "repo": "datakable",
    "url": "https://github.com/Ink01101011/datakable",
-   "sha": "3ae317f75de6fe0bfea83bb895100bafe9873863",
-   "licence": "MIT (LICENSE file at pin 3ae317f75de6, GitHub licence API 2026-11-25)",
+   "sha": "613f1dbc34068248a6484b92b4fe13cb1136b2b5",
+   "licence": "MIT (LICENSE file at pin 613f1dbc3406, GitHub licence API 2026-11-29)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-25T10:57Z",
     "consent_receipt": "63f6c890208b",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-25T10:57Z (receipt 63f6c890208b); pinned to the default-branch head. LICENSE file at pin 3ae317f75de6 detected as MIT by the GitHub licence API on 2026-11-25; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-25T10:57Z (receipt 63f6c890208b); pinned to the default-branch head. LICENSE file at pin 613f1dbc3406 detected as MIT by the GitHub licence API on 2026-11-29; used under that licence with attribution."
    }
   }
  ]
