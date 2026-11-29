@@ -63,3 +63,16 @@ setup:
           index: test_sqs_ops
           body: { query: { simple_query_string: { query: "bro\\*", fields: ["title"] } } }
   - match: { count: 0 }
+
+  # `flags` without PREFIX turns the operator off: `*` goes to the analyzer.
+  - do:
+      count:
+          index: test_sqs_ops
+          body: { query: { simple_query_string: { query: "bro*", fields: ["title"], flags: "NONE" } } }
+  - match: { count: 0 }
+
+  - do:
+      count:
+          index: test_sqs_ops
+          body: { query: { simple_query_string: { query: "bro*", fields: ["title"], flags: "AND|PREFIX" } } }
+  - match: { count: 2 }
