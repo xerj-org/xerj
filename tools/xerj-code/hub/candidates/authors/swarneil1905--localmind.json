@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on Python queries this for how Swarneil1905/LocalMind implements it: A local-first desktop AI agent that helps you remember, search, plan, write, and code across personal projects while keeping memory visible, (selected work: scripts, evaluation, apps/desktop)",
+ "domain": "an agent working on Python queries this for how Swarneil1905/LocalMind implements it: A local desktop AI agent that helps you remember, search, plan, write, and code across personal projects while keeping memory visible, edita (selected work: scripts, evaluation, apps/desktop)",
  "repos": [
   {
    "repo": "LocalMind",
