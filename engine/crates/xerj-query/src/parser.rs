@@ -5821,13 +5821,15 @@ mod tests {
         // A field pattern cannot expand at parse time, so a known type with a
         // pattern reaches the plain multi_match node, not the type error.
         for ty in ["best_fields", "most_fields", "cross_fields"] {
-            let node = q(json!({
-                "multi_match": {"query": "quikc", "type": ty, "fields": ["title*", "body"], "fuzziness": 1}
-            }));
-            assert!(
-                matches!(node, QueryNode::MultiMatch { .. }),
-                "{ty} with a field pattern should fall through, got {node:?}"
-            );
+            for pattern in ["title*", "t?tle"] {
+                let node = q(json!({
+                    "multi_match": {"query": "quikc", "type": ty, "fields": [pattern, "body"], "fuzziness": 1}
+                }));
+                assert!(
+                    matches!(node, QueryNode::MultiMatch { .. }),
+                    "{ty} with field pattern {pattern} should fall through, got {node:?}"
+                );
+            }
         }
     }
 
