@@ -6128,7 +6128,36 @@ impl Engine {
     /// This filter used to be IGNORED entirely: a restore request naming
     /// one index rewrote EVERY index in the snapshot with snapshot-time
     /// state, destroying all writes made since (live-verified 2026-07-12).
+    ///
+    /// The work runs on its own task, like [`Engine::delete_index_local`]
+    /// (#3274): each swap waits for in-flight holders after the old handle
+    /// has left the index map, and a caller that goes away in that window (a
+    /// client disconnect drops the request future) must not leave the index
+    /// unregistered, its name unreserved and its staged copy behind (#3745
+    /// review). Dropping the returned future does not stop the restore.
     pub async fn restore_snapshot(
+        &self,
+        repo_path: &str,
+        name: &str,
+        indices: Option<Vec<String>>,
+    ) -> Result<Vec<String>> {
+        let engine = self.clone();
+        let (repo, snapshot) = (repo_path.to_string(), name.to_string());
+        match tokio::spawn(async move {
+            engine
+                .restore_snapshot_inner(&repo, &snapshot, indices)
+                .await
+        })
+        .await
+        {
+            Ok(result) => result,
+            Err(e) => Err(EngineError::Common(xerj_common::XerjError::storage(
+                format!("restore of snapshot [{name}] task failed: {e}"),
+            ))),
+        }
+    }
+
+    async fn restore_snapshot_inner(
         &self,
         repo_path: &str,
         name: &str,

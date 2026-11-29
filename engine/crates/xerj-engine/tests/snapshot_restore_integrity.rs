@@ -480,6 +480,64 @@ async fn restore_swap_reserves_the_name_against_auto_create() {
     assert_eq!(count(&engine, "live").await, 21);
 }
 
+/// #3745 review round 2, finding A: the swap waits for in-flight holders of
+/// the old handle after the handle has left the index map. That wait was the
+/// first await point of the restore, and the HTTP handler awaited the restore
+/// directly, so a client disconnect (which drops the request future) dropped
+/// it there: the old handle was never put back, the name reservation was
+/// released, and the index answered 404 while its directory stayed in place
+/// for the next auto-create to overwrite. The restore now runs on its own
+/// task, so dropping the caller's future does not stop it.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_restore_whose_caller_goes_away_mid_swap_still_finishes() {
+    let dir = TempDir::new().unwrap();
+    let engine = make_engine(&dir);
+    let repo = dir.path().join("repo");
+    let repo_path = repo.to_str().unwrap().to_string();
+
+    engine.create_index("dropped", Schema::empty()).unwrap();
+    index_docs(&engine, "dropped", 0, 20).await;
+    engine
+        .create_snapshot(&repo_path, "s1", Some(vec!["dropped".into()]))
+        .await
+        .unwrap();
+    index_docs(&engine, "dropped", 20, 30).await;
+
+    // An in-flight request holds the handle, so the swap waits in its
+    // quiesce window. Staging is synchronous, so the first poll of the
+    // restore always reaches that wait; the timeout then drops the future
+    // there, the way a client disconnect does.
+    let held = engine.get_index("dropped").unwrap();
+    let cancelled = tokio::time::timeout(
+        std::time::Duration::from_millis(100),
+        engine.restore_snapshot(&repo_path, "s1", None),
+    )
+    .await;
+    assert!(cancelled.is_err(), "the caller gave up mid-swap");
+    drop(held);
+
+    // The restore carries on without its caller and lands.
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+    while engine.get_index("dropped").is_err() || !restore_dir_is_clean(&dir) {
+        assert!(
+            std::time::Instant::now() < deadline,
+            "a restore whose caller went away left the index offline \
+             (open: {}) or its staging copy behind (clean: {})",
+            engine.get_index("dropped").is_ok(),
+            restore_dir_is_clean(&dir)
+        );
+        tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+    }
+    assert_eq!(
+        count(&engine, "dropped").await,
+        20,
+        "the snapshot's documents"
+    );
+    // The name was released, and writes reach the restored index.
+    index_docs(&engine, "dropped", 100, 101).await;
+    assert_eq!(count(&engine, "dropped").await, 21);
+}
+
 /// #3745 review finding 3: taking a snapshot again under an existing name
 /// used to clear the previous copy index by index before the new copy had
 /// succeeded, and then wrote a FAILED manifest over the good one. Now an
