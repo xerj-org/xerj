@@ -745,7 +745,7 @@ fn codex_has_xerj(text: &str) -> bool {
 
 fn codex_mcp_block(url: &str) -> String {
     format!(
-        "# xerj-init-managed-begin\n[mcp_servers.xerj]\ncommand = {}\nargs = [\"mcp\"]\n\n[mcp_servers.xerj.env]\nXERJ_URL = {}\n# xerj-init-managed-end\n",
+        "{CODEX_MANAGED_BEGIN}\n[mcp_servers.xerj]\ncommand = {}\nargs = [\"mcp\"]\n\n[mcp_servers.xerj.env]\nXERJ_URL = {}\n{CODEX_MANAGED_END}\n",
         toml_basic_string(&self_bin()),
         toml_basic_string(url)
     )
@@ -920,6 +920,43 @@ fn remove_teaching_file(path: &Path, dry: bool) -> Result<String, String> {
     Ok(report("removed", path, dry))
 }
 
+const CODEX_MANAGED_BEGIN: &str = "# xerj-init-managed-begin";
+const CODEX_MANAGED_END: &str = "# xerj-init-managed-end";
+
+/// `key = "<basic string>"`, the form `codex_mcp_block` writes for
+/// `command` and `XERJ_URL`.
+fn is_toml_basic_kv(line: &str, key: &str) -> bool {
+    line.strip_prefix(key)
+        .and_then(|rest| rest.strip_prefix(" = \""))
+        .is_some_and(|value| value.ends_with('"'))
+}
+
+/// True when the lines between the Codex markers are exactly the ones
+/// `codex_mcp_block` writes (any `command` and `XERJ_URL` value, LF or
+/// CRLF). A key, comment or table the user added inside the block makes it
+/// theirs, the same rule `managed_mcp_entry` applies to `.mcp.json`.
+fn codex_block_is_init_written(inner: &str) -> bool {
+    let lines: Vec<&str> = inner
+        .lines()
+        .map(|line| line.trim_end_matches('\r'))
+        .collect();
+    matches!(
+        lines.as_slice(),
+        ["[mcp_servers.xerj]", command, "args = [\"mcp\"]", "", "[mcp_servers.xerj.env]", url]
+            if is_toml_basic_kv(command, "command") && is_toml_basic_kv(url, "XERJ_URL")
+    )
+}
+
+/// True when a key follows the end marker before any table header. TOML
+/// gives such a key to the table open at that point, `[mcp_servers.xerj.env]`;
+/// removing the block would hand it to whatever table precedes the block.
+fn codex_key_after_block(rest: &str) -> bool {
+    rest.lines()
+        .map(str::trim)
+        .find(|line| !line.is_empty() && !line.starts_with('#'))
+        .is_some_and(|line| !line.starts_with('['))
+}
+
 fn remove_codex_config(path: &Path, dry: bool) -> Result<String, String> {
     let text = match fs::read_to_string(path) {
         Ok(text) => text,
@@ -931,16 +968,26 @@ fn remove_codex_config(path: &Path, dry: bool) -> Result<String, String> {
             ))
         }
     };
-    let Some(start) = text.find("# xerj-init-managed-begin") else {
+    let Some(start) = text.find(CODEX_MANAGED_BEGIN) else {
         return Ok(report("kept", path, dry));
     };
     let after = &text[start..];
-    let Some(relative_end) = after.find("# xerj-init-managed-end") else {
+    let Some(relative_end) = after.find(CODEX_MANAGED_END) else {
         return Ok(report("kept", path, dry));
     };
-    let mut end = start + relative_end + "# xerj-init-managed-end".len();
-    if text.as_bytes().get(end) == Some(&b'\n') {
+    let inner = &after[CODEX_MANAGED_BEGIN.len()..relative_end];
+    let inner = inner
+        .strip_prefix("\r\n")
+        .or_else(|| inner.strip_prefix('\n'))
+        .unwrap_or(inner);
+    let mut end = start + relative_end + CODEX_MANAGED_END.len();
+    if text[end..].starts_with("\r\n") {
+        end += 2;
+    } else if text[end..].starts_with('\n') {
         end += 1;
+    }
+    if !codex_block_is_init_written(inner) || codex_key_after_block(&text[end..]) {
+        return Ok(report("kept", path, dry));
     }
     let mut merged = String::with_capacity(text.len());
     merged.push_str(&text[..start]);
@@ -1764,6 +1811,69 @@ mod tests {
             "{lines:?}"
         );
         assert_eq!(fs::read_to_string(&agents).unwrap(), original);
+    }
+
+    fn init_with_codex(d: &tempfile::TempDir) -> PathBuf {
+        fs::create_dir_all(d.path().join(".codex")).unwrap();
+        let config = d.path().join(".codex/config.toml");
+        fs::write(&config, "[mcp_servers.other]\ncommand = \"other\"\n").unwrap();
+        run_init_in(d.path(), "http://x:1", false).unwrap();
+        assert!(fs::read_to_string(&config)
+            .unwrap()
+            .contains("[mcp_servers.xerj]"));
+        config
+    }
+
+    /// A key the user added inside the managed Codex block (an API key, a
+    /// second env var) is theirs: `--skills --remove` keeps the block.
+    #[test]
+    fn remove_keeps_an_edited_codex_block() {
+        let d = tmp();
+        let config = init_with_codex(&d);
+        let edited = fs::read_to_string(&config).unwrap().replace(
+            "XERJ_URL = \"http://x:1\"\n",
+            "XERJ_URL = \"http://x:1\"\nXERJ_AUTH = \"ApiKey abc\"\n",
+        );
+        fs::write(&config, &edited).unwrap();
+        let lines = remove_init_with(d.path(), false).unwrap();
+        assert_eq!(fs::read_to_string(&config).unwrap(), edited);
+        assert!(
+            lines
+                .iter()
+                .any(|l| l.contains("kept") && l.contains("config.toml")),
+            "{lines:?}"
+        );
+    }
+
+    /// A key appended after the end marker still belongs to
+    /// `[mcp_servers.xerj.env]` in TOML. Removing the block would move it
+    /// into `[mcp_servers.other]`, so the file is kept.
+    #[test]
+    fn remove_keeps_codex_block_when_a_key_follows_it() {
+        let d = tmp();
+        let config = init_with_codex(&d);
+        let appended = format!("{}EXTRA = \"1\"\n", fs::read_to_string(&config).unwrap());
+        fs::write(&config, &appended).unwrap();
+        remove_init_with(d.path(), false).unwrap();
+        assert_eq!(fs::read_to_string(&config).unwrap(), appended);
+    }
+
+    /// The untouched block still rolls back, also after a CRLF checkout, and
+    /// a table that follows it is not affected.
+    #[test]
+    fn remove_takes_out_a_pristine_codex_block_lf_or_crlf() {
+        let d = tmp();
+        let config = init_with_codex(&d);
+        let with_next = format!(
+            "{}\n[mcp_servers.next]\ncommand = \"next\"\n",
+            fs::read_to_string(&config).unwrap()
+        );
+        fs::write(&config, with_next.replace('\n', "\r\n")).unwrap();
+        remove_init_with(d.path(), false).unwrap();
+        assert_eq!(
+            fs::read_to_string(&config).unwrap(),
+            "[mcp_servers.other]\r\ncommand = \"other\"\r\n\r\n\r\n[mcp_servers.next]\r\ncommand = \"next\"\r\n"
+        );
     }
 
     #[test]
