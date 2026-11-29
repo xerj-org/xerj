@@ -15,7 +15,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>XERJ.ai — Mathematics Corpus Hub</title>
-<meta name="description" content="A 3D map of Lean import depth: proved results, statements, and gaps, with the declaration source when the checkout contains it.">
+<meta name="description" content="A 3D map from Lean’s kernel axioms through named declarations: proved results, statements, and gaps, with the source.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Inter:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -108,7 +108,7 @@
 <meta property="og:site_name" content="XERJ.ai">
 <meta property="og:type" content="website">
 <meta property="og:title" content="XERJ.ai — Mathematics Corpus Hub">
-<meta property="og:description" content="A 3D map of Lean import depth: proved results, statements, and gaps, with the declaration source when the checkout contains it.">
+<meta property="og:description" content="A 3D map from Lean’s kernel axioms through named declarations: proved results, statements, and gaps, with the source.">
 <meta property="og:url" content="https://xerj.org/math/">
 <meta property="og:image" content="https://xerj.org/og/xerj-card.png">
 <meta property="og:image:width" content="1200">
@@ -117,7 +117,7 @@
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="XERJ.ai — Mathematics Corpus Hub">
-<meta name="twitter:description" content="A 3D map of Lean import depth: proved results, statements, and gaps, with the declaration source when the checkout contains it.">
+<meta name="twitter:description" content="A 3D map from Lean’s kernel axioms through named declarations: proved results, statements, and gaps, with the source.">
 <meta name="twitter:image" content="https://xerj.org/og/xerj-card.png">
 <script type="application/ld+json">
 {
@@ -153,7 +153,7 @@
   "@context": "https://schema.org",
   "@type": "WebPage",
   "name": "XERJ.ai — Mathematics Corpus Hub",
-  "description": "A 3D map of Lean import depth: proved results, statements, and gaps, with the declaration source when the checkout contains it.",
+  "description": "A 3D map from Lean’s kernel axioms through named declarations: proved results, statements, and gaps, with the source.",
   "url": "https://xerj.org/math/",
   "image": "https://xerj.org/og/xerj-card.png",
   "inLanguage": "en",
@@ -247,28 +247,28 @@
       <select id="mh-msc" aria-label="Slice by MSC area"><option value="">All</option></select>
     </label>
     <label>Depth from <output id="mh-d0v">0</output>
-      <input id="mh-d0" type="range" min="0" max="13" value="0" aria-label="Minimum import depth">
+      <input id="mh-d0" type="range" min="0" max="13" value="0" aria-label="Minimum declaration distance from an axiom">
     </label>
     <label>to <output id="mh-d1v">13</output>
-      <input id="mh-d1" type="range" min="0" max="13" value="13" aria-label="Maximum import depth">
+      <input id="mh-d1" type="range" min="0" max="13" value="13" aria-label="Maximum declaration distance from an axiom">
     </label>
     <button type="button" id="mh-reset">Whole map</button>
   </div>
-  <p class="mh-census-line" id="mh-census-line">7526 concepts. 2221 formalized, 2 partly formalized, 4150 statement only, 1153 missing. 11263 modules, 36278 import edges, 6293 placed on the import graph, 1233 unplaced.</p>
+  <p class="mh-census-line" id="mh-census-line">7526 concepts. 2221 formalized, 2 partly formalized, 4150 statement only, 1153 missing. 260764 declarations indexed, 2276 with a path to an axiom, 5250 dependency unknown.</p>
   <div class="mh-stage" id="stage">
-    <canvas id="mh-graph" tabindex="0" aria-label="Three-dimensional import graph. Arrow keys orbit, plus and minus zoom, escape leaves a branch."></canvas>
+    <canvas id="mh-graph" tabindex="0" aria-label="Three-dimensional map. Axioms at the base, subjects as columns, gaps as hollow marks. Arrow keys orbit, plus and minus zoom, escape leaves a branch."></canvas>
     <div id="mh-labels" aria-hidden="true"></div>
     <ul id="mh-hits" hidden></ul>
     <aside id="mh-panel" hidden aria-live="polite"></aside>
   </div>
   <div id="mh-fallback" hidden>
-    <p>This browser has no WebGL. Choosing a result still shows the flattened import path and the declaration source.</p>
+    <p>This browser has no WebGL. Choosing a result still shows the flattened declaration path from an axiom and the declaration source.</p>
     <ol id="mh-flat"></ol>
   </div>
   <div class="mh-below">
     <h2>What the picture is</h2>
-    <p>Depth is the number of in-repo imports on the shortest path down to a module that imports no other module in this checkout. Those roots depend on Lean’s Init, Std, or Batteries, which are not files in mathlib4 and are not drawn. This is distance from that boundary, not the height above every dependency: a module may also import something further away. An edge is an import, or the link from a declaration to the file where its name was found. A concept whose declaration was not found is an unplaced gap, with no depth and no edges. The plain view is that shortest path, from a root to the selected file.</p>
-    <p>Up the stack is farther from the Lean-core boundary. A ring at each height is only a depth mark, not a dependency. Hollow marks are gaps: statement only, partly formalized, or missing. The block to the side is unplaced: the declaration name was not in either checkout, so it has no edge. Selecting a node fades the rest and lays the shortest path flat, root at the bottom. Closer to the stack, every import is drawn; from far away, only the shortest-path tree, so the layers stay readable.</p>
+    <p>Layer 0 is the kernel axioms named in Lean 4.37 Init: Quot.sound, propext, and Classical.choice. They come from leanprover/lean4 tag v4.37.0-rc1, the lean-toolchain of this mathlib, together with Batteries at the lake-manifest revision. sorryAx and the lc* compiler axioms are in that Init and are not the base. Height is the number of resolved declaration names between a concept and the nearest of those three. A name is kept only when the type or the first lines of the proof match exactly one indexed declaration. A short bare word is linked only when it is an Init or Batteries declaration, so Nat can reach an axiom and a local name such as add or pair is not treated as a Mathlib theorem. Tactic elaboration and lake were not run. The selected branch is that concept’s own declarations, walked at most six steps by the most specific Mathlib theorem named in each one, then the shortest extracted link from there to a kernel axiom. Init and Batteries names on that link are the bridge into the axiom, not the theorem’s subject. A concept whose names never reach an axiom stays in its subject column, above the known heights, marked dependency unknown. This is not a module-import tree, and it is not every declaration in Mathlib: the chain is computed for the selected concept.</p>
+    <p>Each column is a subject: a Mathematics Subject Classification section when the entry has one, otherwise the Mathlib directory of its declaration, otherwise “Area unknown”. Hollow marks in a column are gaps in that subject (missing, statement only, or partly formalized). A gap with no Lean declaration, or whose extracted names never reach an axiom, stays in that column above the known heights. The panel says the dependency is unknown. There is no separate pile of unplaced gaps. Selecting a node lays its declarations flat: a kernel axiom at the bottom, the Init bridge grouped as one step, then the theorem’s own named declarations.</p>
     <h2>Census</h2>
     <table class="mh-census"><thead><tr><th scope="col">In this build</th><th>Formalized</th><th>Partly formalized</th><th>Statement only</th><th>Missing</th><th>Entries</th></tr></thead><tbody><tr><th scope="row">Theorems</th><td class="n">291</td><td class="n">0</td><td class="n">1</td><td class="n">990</td><td class="n">1282</td></tr><tr><th scope="row">Conjectures</th><td class="n">1174</td><td class="n">2</td><td class="n">3917</td><td class="n">0</td><td class="n">5093</td></tr><tr><th scope="row">Textbook problems</th><td class="n">27</td><td class="n">0</td><td class="n">232</td><td class="n">0</td><td class="n">259</td></tr><tr><th scope="row">Topics</th><td class="n">729</td><td class="n">0</td><td class="n">0</td><td class="n">163</td><td class="n">892</td></tr><tr><th scope="row">All entries</th><td class="n">2221</td><td class="n">2</td><td class="n">4150</td><td class="n">1153</td><td class="n">7526</td></tr></tbody></table>
     <h2>How a status is assigned</h2>
@@ -278,14 +278,14 @@
     <p>There is no new MCP tool. Offline, <code class="inline">python3 scripts/math-corpus/lookup.py "Pythagorean theorem"</code> reads <code class="inline">formalization_status</code>. The pack recipe is <code class="inline">tools/packs/math-formalization/recipe.toml</code>. The same records are <a href="/math/data.json">/math/data.json</a>. The graph is <a href="/math/graph.json">/math/graph.json</a>.</p>
     <h2>Not in this version</h2>
     <ul>
-      <li>Declaration-level dependency edges. The lines are module imports, plus the link from a name to the file that contains it.</li>
+      <li>A declaration edge for every declaration in Mathlib. The chain is computed for the concept you select, down to a kernel axiom. The far view is the subject columns, not those edges.</li>
       <li>Paper-level linking. A URL an ingested file already cites stays on the entry. There is no zbMATH join.</li>
-      <li>A ranking of blocking definitions. The plain view is the shortest import path, not an ordered work list.</li>
+      <li>A ranking of blocking definitions. The plain view is the extracted declaration chain, not an ordered work list.</li>
       <li>Community corrections. Status is the pinned file.</li>
     </ul>
     <h2>Sources and licences</h2>
     <ul>
-      <li><a href="https://github.com/leanprover-community/mathlib4/tree/02a839bc624a28155c9f37ede1e7945c955633f4">leanprover-community/mathlib4</a> at <code class="inline">02a839bc624a28155c9f37ede1e7945c955633f4</code>, Apache-2.0. Lean declaration names and formalization status for the 100 theorems, the 1000+ theorems, the undergraduate list, and the overview. Files: <code class="inline">docs/100.yaml, docs/1000.yaml, docs/undergrad.yaml, docs/overview.yaml</code>.</li><li><a href="https://github.com/1000-plus/1000-plus.github.io/tree/8e04b97dd24adc6e931be78a884da7e935bc8780">1000-plus/1000-plus.github.io</a> at <code class="inline">8e04b97dd24adc6e931be78a884da7e935bc8780</code>, Unlicense. MSC codes and Wikipedia titles, joined on the Wikidata key. The Lean status in these files is not used. Files: <code class="inline">_data/msc.yml, _thm/*.md</code>.</li><li><a href="https://github.com/google-deepmind/formal-conjectures/tree/7efc6d1bc4e8a3ade51d63269ac108058fd6f3cc">google-deepmind/formal-conjectures</a> at <code class="inline">7efc6d1bc4e8a3ade51d63269ac108058fd6f3cc</code>, Apache-2.0. Statements of conjectures and textbook problems, with category, AMS, and formal_proof attributes. Files: <code class="inline">FormalConjectures/**/*.lean</code>.</li>
+      <li><a href="https://github.com/leanprover-community/mathlib4/tree/02a839bc624a28155c9f37ede1e7945c955633f4">leanprover-community/mathlib4</a> at <code class="inline">02a839bc624a28155c9f37ede1e7945c955633f4</code>, Apache-2.0. Lean declaration names and formalization status for the 100 theorems, the 1000+ theorems, the undergraduate list, and the overview. Files: <code class="inline">docs/100.yaml, docs/1000.yaml, docs/undergrad.yaml, docs/overview.yaml</code>.</li><li><a href="https://github.com/1000-plus/1000-plus.github.io/tree/8e04b97dd24adc6e931be78a884da7e935bc8780">1000-plus/1000-plus.github.io</a> at <code class="inline">8e04b97dd24adc6e931be78a884da7e935bc8780</code>, Unlicense. MSC codes and Wikipedia titles, joined on the Wikidata key. The Lean status in these files is not used. Files: <code class="inline">_data/msc.yml, _thm/*.md</code>.</li><li><a href="https://github.com/google-deepmind/formal-conjectures/tree/7efc6d1bc4e8a3ade51d63269ac108058fd6f3cc">google-deepmind/formal-conjectures</a> at <code class="inline">7efc6d1bc4e8a3ade51d63269ac108058fd6f3cc</code>, Apache-2.0. Statements of conjectures and textbook problems, with category, AMS, and formal_proof attributes. Files: <code class="inline">FormalConjectures/**/*.lean</code>.</li><li><a href="https://github.com/leanprover/lean4/tree/0b77e12952ad39077d80d8bd6b66d601f225c321">leanprover/lean4</a> at tag <code class="inline">v4.37.0-rc1</code> (<code class="inline">0b77e12952ad39077d80d8bd6b66d601f225c321</code>), Apache-2.0. Lean Init, including the kernel axioms. File: <code class="inline">src/Init</code>.</li><li><a href="https://github.com/leanprover-community/batteries/tree/5bbf09efdc4bc21d831d1a9764c702af15aa564b">leanprover-community/batteries</a> at <code class="inline">5bbf09efdc4bc21d831d1a9764c702af15aa564b</code>, Apache-2.0. The Batteries revision in this mathlib’s lake-manifest. File: <code class="inline">Batteries</code>.</li>
     </ul>
     <p>The 1000-plus files also carry a Lean status. This build does not use it. Mathlib’s yaml is the later pin. 1000-plus contributes <code class="inline">msc_classification</code> and <code class="inline">wikipedia_links</code>, joined on the Wikidata key.</p>
     <p>The Corpus Hub at <a href="https://hub.xerj.org" rel="external">hub.xerj.org</a> catalogues pinned source corpora. This map is the mathematics graph, packed as <code class="inline">math-formalization</code>. The pack licence is Apache-2.0. MSC names and Wikipedia titles from 1000-plus stay marked Unlicense on the entries that use them.</p>

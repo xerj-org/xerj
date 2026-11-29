@@ -158,6 +158,29 @@ def fetch_plus() -> tuple[str, dict[str, str]]:
     return msc, theorems
 
 
+def _git_pin(dest: pathlib.Path, url: str, rev: str) -> pathlib.Path:
+    commit_file = dest / ".pin"
+    if commit_file.is_file() and commit_file.read_text().strip() == rev:
+        return dest
+    if dest.exists():
+        subprocess.run(["rm", "-rf", str(dest)], check=True)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["git", "init", str(dest)], check=True)
+    subprocess.run(["git", "-C", str(dest), "remote", "add", "origin", url], check=True)
+    subprocess.run(["git", "-C", str(dest), "fetch", "--depth", "1", "origin", rev], check=True)
+    subprocess.run(["git", "-C", str(dest), "checkout", "--detach", "FETCH_HEAD"], check=True)
+    head = subprocess.check_output(["git", "-C", str(dest), "rev-parse", "HEAD"], text=True).strip()
+    commit_file.write_text(rev if not rev.startswith("v") else head, encoding="utf-8")
+    # Tags are stored as the tag name we asked for; commits as the sha.
+    if rev.startswith("v"):
+        commit_file.write_text(rev + "\n", encoding="utf-8")
+    else:
+        if head != rev:
+            raise FetchError(f"{url} HEAD {head} != {rev}")
+        commit_file.write_text(rev + "\n", encoding="utf-8")
+    return dest
+
+
 def fetch_mathlib_tree() -> pathlib.Path:
     pin = PINS["mathlib"]
     dest = CACHE / "mathlib4"
@@ -306,6 +329,9 @@ def write_outputs(document: dict, built: tuple | None = None):
             "max_depth": graph["max_depth"],
             "mathlib_commit": graph["mathlib_commit"],
             "formal_commit": graph["formal_commit"],
+            "lean_tag": graph["lean_tag"],
+            "lean_commit": graph["lean_commit"],
+            "batteries_commit": graph["batteries_commit"],
         }
         _dump(GRAPH_PATH, _scrub_tree(graph))
         _dump(SNIP_PATH, _scrub_tree(snippets))
@@ -355,24 +381,25 @@ def check():
     graph = json.loads(GRAPH_PATH.read_text(encoding="utf-8"))
     if graph.get("counts") != summary["counts"] or graph.get("note") != summary["note"]:
         raise SystemExit("graph.json does not match graph_summary")
-    modules = graph["modules"]
-    for mod in modules:
-        parent = mod["parent"]
-        if parent is not None:
-            if not 0 <= parent < len(modules):
-                raise SystemExit(f"bad parent on {mod['name']}")
-            if mod["placed"] and modules[parent]["placed"] and modules[parent]["depth"] + 1 != mod["depth"]:
-                raise SystemExit(f"depth is not shortest-path for {mod['name']}")
-        for dest in mod["imports"]:
-            if not 0 <= dest < len(modules):
-                raise SystemExit(f"bad import on {mod['name']}")
+    axiom_names = {a["name"] for a in graph["axioms"]}
+    if axiom_names != {"Quot.sound", "propext", "Classical.choice"}:
+        raise SystemExit(f"axiom layer is {axiom_names}")
     ids = [c["id"] for c in graph["concepts"]]
     if len(ids) != len(set(ids)) or set(ids) != {e["id"] for e in entries}:
         raise SystemExit("graph concepts are not exactly the corpus entries")
+    for concept in graph["concepts"]:
+        spine = concept.get("spine") or []
+        if concept["unknown"]:
+            if spine:
+                raise SystemExit(f"{concept['id']} is unknown but has a spine")
+            continue
+        if not spine or not spine[0].get("axiom") or spine[0]["name"] not in axiom_names:
+            raise SystemExit(f"{concept['id']} depth does not start at a kernel axiom")
+        if spine[-1]["depth"] != concept["depth"]:
+            raise SystemExit(f"{concept['id']} spine depth disagrees")
     snippets = json.loads(SNIP_PATH.read_text(encoding="utf-8"))
-    placed = {c["id"] for c in graph["concepts"] if c["placed"]}
-    if not set(snippets) <= placed:
-        raise SystemExit("a snippet exists for a concept that was not placed")
+    if not set(snippets) <= set(ids):
+        raise SystemExit("a snippet exists for an unknown concept id")
     print(f"ok  {counts['entries']} entries  " +
           "  ".join(f"{name}={counts['by_status'][name]}" for name in corpus.STATUSES))
     return counts
@@ -396,9 +423,20 @@ def main(argv: list[str] | None = None) -> int:
     conjectures, tagged = load_conjectures(formal_root)
     print(f"  {len(conjectures)} category attributes parsed, {tagged} counted")
     document = assemble(mathlib_files, msc_text, plus_files, conjectures)
-    print("import graph")
+    print("declaration graph")
     mathlib_tree = fetch_mathlib_tree()
-    built = graphmod.build(document["entries"], mathlib_tree, formal_root)
+    toolchain = (mathlib_tree / "lean-toolchain").read_text(encoding="utf-8").strip()
+    if not toolchain.startswith("leanprover/lean4:"):
+        raise FetchError(f"unexpected lean-toolchain {toolchain}")
+    tag = toolchain.split(":", 1)[1]
+    manifest = json.loads((mathlib_tree / "lake-manifest.json").read_text(encoding="utf-8"))
+    batteries_rev = next(p["rev"] for p in manifest["packages"] if p["name"] == "batteries")
+    lean_root = _git_pin(CACHE / "lean4", "https://github.com/leanprover/lean4.git", tag)
+    batteries_root = _git_pin(
+        CACHE / "batteries", "https://github.com/leanprover-community/batteries.git", batteries_rev)
+    built = graphmod.build(
+        document["entries"], mathlib_tree, formal_root, lean_root, batteries_root,
+        document["msc_names"])
     print(f"  {built[0]['counts']}")
     write_outputs(document, built)
     counts = document["counts"]

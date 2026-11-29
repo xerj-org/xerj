@@ -102,11 +102,29 @@ def render(doc: dict) -> str:
         f'{counts["by_status"]["partly"]} partly formalized, '
         f'{counts["by_status"]["statement-only"]} statement only, '
         f'{counts["by_status"]["missing"]} missing. '
-        f'{gcounts.get("modules", "—")} modules, '
-        f'{gcounts.get("import_edges", "—")} import edges, '
-        f'{gcounts.get("placed_concepts", "—")} placed on the import graph, '
-        f'{gcounts.get("unplaced_concepts", "—")} unplaced.'
+        f'{gcounts.get("declarations_indexed", "—")} declarations indexed, '
+        f'{gcounts.get("with_axiom_path", "—")} with a path to an axiom, '
+        f'{gcounts.get("dependency_unknown", "—")} dependency unknown.'
     )
+    if graph.get("lean_tag") and graph.get("lean_commit"):
+        sources.append(
+            "<li><a href=\"https://github.com/leanprover/lean4/tree/{commit}\">"
+            "leanprover/lean4</a> at tag <code class=\"inline\">{tag}</code> "
+            "(<code class=\"inline\">{commit}</code>), Apache-2.0. Lean Init, "
+            "including the kernel axioms. File: <code class=\"inline\">src/Init</code>.</li>".format(
+                commit=_e(graph["lean_commit"]),
+                tag=_e(graph["lean_tag"]),
+            )
+        )
+    if graph.get("batteries_commit"):
+        sources.append(
+            "<li><a href=\"https://github.com/leanprover-community/batteries/tree/{commit}\">"
+            "leanprover-community/batteries</a> at <code class=\"inline\">{commit}</code>, "
+            "Apache-2.0. The Batteries revision in this mathlib’s lake-manifest. "
+            "File: <code class=\"inline\">Batteries</code>.</li>".format(
+                commit=_e(graph["batteries_commit"]),
+            )
+        )
     return f"""<!DOCTYPE html>
 <html lang="en" data-theme="night">
 <head>
@@ -237,28 +255,28 @@ def render(doc: dict) -> str:
       <select id="mh-msc" aria-label="Slice by MSC area"><option value="">All</option></select>
     </label>
     <label>Depth from <output id="mh-d0v">0</output>
-      <input id="mh-d0" type="range" min="0" max="13" value="0" aria-label="Minimum import depth">
+      <input id="mh-d0" type="range" min="0" max="13" value="0" aria-label="Minimum declaration distance from an axiom">
     </label>
     <label>to <output id="mh-d1v">13</output>
-      <input id="mh-d1" type="range" min="0" max="13" value="13" aria-label="Maximum import depth">
+      <input id="mh-d1" type="range" min="0" max="13" value="13" aria-label="Maximum declaration distance from an axiom">
     </label>
     <button type="button" id="mh-reset">Whole map</button>
   </div>
   <p class="mh-census-line" id="mh-census-line">{_e(line)}</p>
   <div class="mh-stage" id="stage">
-    <canvas id="mh-graph" tabindex="0" aria-label="Three-dimensional import graph. Arrow keys orbit, plus and minus zoom, escape leaves a branch."></canvas>
+    <canvas id="mh-graph" tabindex="0" aria-label="Three-dimensional map. Axioms at the base, subjects as columns, gaps as hollow marks. Arrow keys orbit, plus and minus zoom, escape leaves a branch."></canvas>
     <div id="mh-labels" aria-hidden="true"></div>
     <ul id="mh-hits" hidden></ul>
     <aside id="mh-panel" hidden aria-live="polite"></aside>
   </div>
   <div id="mh-fallback" hidden>
-    <p>This browser has no WebGL. Choosing a result still shows the flattened import path and the declaration source.</p>
+    <p>This browser has no WebGL. Choosing a result still shows the flattened declaration path from an axiom and the declaration source.</p>
     <ol id="mh-flat"></ol>
   </div>
   <div class="mh-below">
     <h2>What the picture is</h2>
     <p>{note}</p>
-    <p>Up the stack is farther from the Lean-core boundary. A ring at each height is only a depth mark, not a dependency. Hollow marks are gaps: statement only, partly formalized, or missing. The block to the side is unplaced: the declaration name was not in either checkout, so it has no edge. Selecting a node fades the rest and lays the shortest path flat, root at the bottom. Closer to the stack, every import is drawn; from far away, only the shortest-path tree, so the layers stay readable.</p>
+    <p>Each column is a subject: a Mathematics Subject Classification section when the entry has one, otherwise the Mathlib directory of its declaration, otherwise “Area unknown”. Hollow marks in a column are gaps in that subject (missing, statement only, or partly formalized). A gap with no Lean declaration, or whose extracted names never reach an axiom, stays in that column above the known heights. The panel says the dependency is unknown. There is no separate pile of unplaced gaps. Selecting a node lays its declarations flat: a kernel axiom at the bottom, the Init bridge grouped as one step, then the theorem’s own named declarations.</p>
     <h2>Census</h2>
     {_census(doc)}
     <h2>How a status is assigned</h2>
@@ -268,9 +286,9 @@ def render(doc: dict) -> str:
     <p>There is no new MCP tool. Offline, <code class="inline">python3 scripts/math-corpus/lookup.py "Pythagorean theorem"</code> reads <code class="inline">formalization_status</code>. The pack recipe is <code class="inline">tools/packs/math-formalization/recipe.toml</code>. The same records are <a href="/math/data.json">/math/data.json</a>. The graph is <a href="/math/graph.json">/math/graph.json</a>.</p>
     <h2>Not in this version</h2>
     <ul>
-      <li>Declaration-level dependency edges. The lines are module imports, plus the link from a name to the file that contains it.</li>
+      <li>A declaration edge for every declaration in Mathlib. The chain is computed for the concept you select, down to a kernel axiom. The far view is the subject columns, not those edges.</li>
       <li>Paper-level linking. A URL an ingested file already cites stays on the entry. There is no zbMATH join.</li>
-      <li>A ranking of blocking definitions. The plain view is the shortest import path, not an ordered work list.</li>
+      <li>A ranking of blocking definitions. The plain view is the extracted declaration chain, not an ordered work list.</li>
       <li>Community corrections. Status is the pinned file.</li>
     </ul>
     <h2>Sources and licences</h2>
