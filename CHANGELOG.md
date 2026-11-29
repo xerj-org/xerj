@@ -18,6 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   CISA KEV context with hub corpus provenance and fetch dates (absent data
   stated explicitly, never guessed), asset-driven business-impact priority
   notes, and `ScopeGuard` enforcement when an endpoint target is named.
+  `report_sha256` is an unkeyed integrity digest, so `verify_json` checks
+  consistency only; `CyberScoreReport::recheck_scope` re-authorizes a
+  deserialized report against the caller's own `ScopeGuard`.
 - A shared cyber finding schema and evidence-gated report (Refs #2767, #2769):
   a typed `CyberFinding` (scenario, CWE, source or endpoint location,
   severity/CVSS, corpus evidence, status, confidence/abstain) in

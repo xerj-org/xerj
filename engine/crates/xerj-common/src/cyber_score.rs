@@ -1519,56 +1519,14 @@ impl CyberScoreReport {
         asset_context: Option<AssetContext>,
         scope: Option<WorkOrder>,
     ) -> Result<Self> {
-        if !valid_slug(&finding_id, 128) {
-            return Err(ScoreError::InvalidThreatIntel(
-                "finding_id must be 1..=128 ASCII [A-Za-z0-9._:-]",
-            ));
-        }
-        if let Some(cve) = &cve_id {
-            validate_cve_id(cve)?;
-        }
+        validate_report_inputs(
+            &finding_id,
+            cve_id.as_deref(),
+            &epss,
+            &kev,
+            asset_context.as_ref(),
+        )?;
         let cvss = CvssEvaluation::parse(cvss_vector)?;
-        match &epss {
-            ThreatIntelField::Present(d) => {
-                d.validate()?;
-                if let Some(cve) = &cve_id {
-                    if &d.cve_id != cve {
-                        return Err(ScoreError::InvalidThreatIntel(
-                            "EPSS cve_id does not match report cve_id",
-                        ));
-                    }
-                }
-            }
-            ThreatIntelField::Absent { reason } => {
-                if !valid_line(reason) {
-                    return Err(ScoreError::InvalidThreatIntel(
-                        "absent EPSS reason must be non-empty single-line text",
-                    ));
-                }
-            }
-        }
-        match &kev {
-            ThreatIntelField::Present(d) => {
-                d.validate()?;
-                if let Some(cve) = &cve_id {
-                    if &d.cve_id != cve {
-                        return Err(ScoreError::InvalidThreatIntel(
-                            "KEV cve_id does not match report cve_id",
-                        ));
-                    }
-                }
-            }
-            ThreatIntelField::Absent { reason } => {
-                if !valid_line(reason) {
-                    return Err(ScoreError::InvalidThreatIntel(
-                        "absent KEV reason must be non-empty single-line text",
-                    ));
-                }
-            }
-        }
-        if let Some(a) = &asset_context {
-            a.validate()?;
-        }
 
         let business_impact = derive_business_impact(&cvss, &epss, &kev, asset_context.as_ref());
         let mut report = Self {
@@ -1603,10 +1561,27 @@ impl CyberScoreReport {
         Ok(sha256(&bytes))
     }
 
+    /// Re-check every invariant: input validation, deterministic CVSS
+    /// recalculation, business-impact derivation, and the JCS digest.
+    ///
+    /// This proves internal consistency only. `report_sha256` is an unkeyed
+    /// SHA-256, so anyone can re-seal an edited report, and the echoed
+    /// `scope` is whatever the report claims. It does not authorize an
+    /// `endpoint_target`: call `recheck_scope` with the caller's own
+    /// `ScopeGuard` before treating a scoped report as authorized.
     pub fn verify(&self) -> Result<()> {
         if self.report_version != SCORE_REPORT_VERSION {
             return Err(ScoreError::InvalidThreatIntel("unsupported report_version"));
         }
+        // Same input rules as `evaluate`, and before `derive_business_impact`,
+        // which formats `pin_sha` and must only ever see validated provenance.
+        validate_report_inputs(
+            &self.finding_id,
+            self.cve_id.as_deref(),
+            &self.epss,
+            &self.kev,
+            self.asset_context.as_ref(),
+        )?;
         let recomputed = CvssEvaluation::parse(self.cvss.vector())?;
         if recomputed != self.cvss {
             return Err(ScoreError::InvalidCvssVector(
@@ -1640,6 +1615,44 @@ impl CyberScoreReport {
         Ok(())
     }
 
+    /// Re-authorize a (typically deserialized) report against the caller's
+    /// own `ScopeGuard`: the report must verify, its echoed `WorkOrder` must
+    /// equal `guard.scope()` (RFC 8785 comparison), the origin must be the
+    /// authorized control plane, `now` must be inside the window, and any
+    /// `endpoint_target` must be authorized by the guard.
+    pub fn recheck_scope(
+        &self,
+        guard: &ScopeGuard,
+        origin: InputOrigin,
+        now: DateTime<Utc>,
+    ) -> Result<()> {
+        self.verify()?;
+        let echoed = self.scope.as_ref().ok_or(ScoreError::ScopeRequired)?;
+        let same = serde_json_canonicalizer::to_vec(echoed)?
+            == serde_json_canonicalizer::to_vec(guard.scope())?;
+        if !same {
+            return Err(ScoreError::ScopeMismatch);
+        }
+        if origin != InputOrigin::AuthorizedControlPlane {
+            return Err(ScoreError::Scope(ScopeError::UntrustedInput));
+        }
+        let wo = guard.scope();
+        if now < wo.not_before {
+            return Err(ScoreError::Scope(ScopeError::NotYetValid));
+        }
+        if now > wo.expires_at {
+            return Err(ScoreError::Scope(ScopeError::Expired));
+        }
+        if let Some(target) = self
+            .asset_context
+            .as_ref()
+            .and_then(|a| a.endpoint_target.as_deref())
+        {
+            let _ = guard.authorize(target, origin, now)?;
+        }
+        Ok(())
+    }
+
     pub fn to_jcs(&self) -> Result<Vec<u8>> {
         self.verify()?;
         let out = serde_json_canonicalizer::to_vec(self)?;
@@ -1649,6 +1662,9 @@ impl CyberScoreReport {
         Ok(out)
     }
 
+    /// Parse untrusted JSON (duplicate keys and unknown members are errors)
+    /// and run `verify`. Like `verify`, this does not authorize anything;
+    /// use `recheck_scope` for reports that carry a `scope`.
     pub fn verify_json(bytes: &[u8]) -> Result<Self> {
         if bytes.len() > MAX_REPORT_BYTES {
             return Err(ScoreError::InvalidThreatIntel("report exceeds size limit"));
@@ -1658,6 +1674,74 @@ impl CyberScoreReport {
         report.verify()?;
         Ok(report)
     }
+}
+
+/// Input checks shared by report construction and `verify()`, so a report
+/// read from untrusted JSON is held to the same rules as one built by
+/// `evaluate` (finding id, CVE id, EPSS/KEV provenance, asset context).
+fn validate_report_inputs(
+    finding_id: &str,
+    cve_id: Option<&str>,
+    epss: &ThreatIntelField<EpssData>,
+    kev: &ThreatIntelField<KevData>,
+    asset_context: Option<&AssetContext>,
+) -> Result<()> {
+    if !valid_slug(finding_id, 128) {
+        return Err(ScoreError::InvalidThreatIntel(
+            "finding_id must be 1..=128 ASCII [A-Za-z0-9._:-]",
+        ));
+    }
+    if let Some(cve) = cve_id {
+        validate_cve_id(cve)?;
+    }
+    match epss {
+        ThreatIntelField::Present(d) => {
+            d.validate()?;
+            if let Some(cve) = cve_id {
+                if d.cve_id != cve {
+                    return Err(ScoreError::InvalidThreatIntel(
+                        "EPSS cve_id does not match report cve_id",
+                    ));
+                }
+            }
+        }
+        ThreatIntelField::Absent { reason } => {
+            if !valid_line(reason) {
+                return Err(ScoreError::InvalidThreatIntel(
+                    "absent EPSS reason must be non-empty single-line text",
+                ));
+            }
+        }
+    }
+    match kev {
+        ThreatIntelField::Present(d) => {
+            d.validate()?;
+            if let Some(cve) = cve_id {
+                if d.cve_id != cve {
+                    return Err(ScoreError::InvalidThreatIntel(
+                        "KEV cve_id does not match report cve_id",
+                    ));
+                }
+            }
+        }
+        ThreatIntelField::Absent { reason } => {
+            if !valid_line(reason) {
+                return Err(ScoreError::InvalidThreatIntel(
+                    "absent KEV reason must be non-empty single-line text",
+                ));
+            }
+        }
+    }
+    if let Some(a) = asset_context {
+        a.validate()?;
+    }
+    Ok(())
+}
+
+/// First 12 characters of a pin for display. Validated pins are 40 ASCII hex,
+/// but this never slices on a byte index, so it cannot panic on any input.
+fn short_pin(pin: &str) -> &str {
+    pin.char_indices().nth(12).map_or(pin, |(i, _)| &pin[..i])
 }
 
 fn derive_business_impact(
@@ -1692,7 +1776,7 @@ fn derive_business_impact(
                     "Listed in CISA KEV (added {}, source {}@{}, fetched {})",
                     k.date_added.as_deref().unwrap_or("unknown"),
                     k.source_corpus,
-                    &k.pin_sha[..12],
+                    short_pin(&k.pin_sha),
                     k.fetched_at
                 ));
                 true
@@ -1700,7 +1784,7 @@ fn derive_business_impact(
                 notes.push(format!(
                     "Not in CISA KEV (source {}@{}, fetched {})",
                     k.source_corpus,
-                    &k.pin_sha[..12],
+                    short_pin(&k.pin_sha),
                     k.fetched_at
                 ));
                 false
@@ -1719,7 +1803,7 @@ fn derive_business_impact(
                 e.score,
                 e.percentile * 100.0,
                 e.source_corpus,
-                &e.pin_sha[..12],
+                short_pin(&e.pin_sha),
                 e.fetched_at
             ));
             e.score >= 0.10
@@ -2467,5 +2551,191 @@ mod tests {
             CyberScoreReport::verify_json(&jcs).unwrap().report_sha256,
             scoped.report_sha256
         );
+    }
+
+    fn present_intel_report() -> CyberScoreReport {
+        CyberScoreReport::evaluate(
+            "finding-log4j",
+            Some("CVE-2021-44228".into()),
+            "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+            ThreatIntelField::Present(EpssData {
+                cve_id: "CVE-2021-44228".into(),
+                score: 0.5,
+                percentile: 0.9,
+                source_corpus: "first-epss".into(),
+                pin_sha: "a".repeat(40),
+                fetched_at: "2026-11-05".into(),
+                pinned_citation: None,
+            }),
+            ThreatIntelField::Present(KevData {
+                cve_id: "CVE-2021-44228".into(),
+                in_kev: false,
+                date_added: None,
+                due_date: None,
+                known_ransomware_campaign_use: None,
+                source_corpus: "cisa-kev".into(),
+                pin_sha: "b".repeat(40),
+                fetched_at: "2026-11-05".into(),
+                pinned_citation: None,
+            }),
+            None,
+        )
+        .unwrap()
+    }
+
+    /// Re-seal a hand-edited report the way an attacker could: the digest is
+    /// unkeyed, so anyone can recompute it after changing fields.
+    fn forge(mut rep: CyberScoreReport) -> Vec<u8> {
+        rep.report_sha256 = rep.compute_digest().unwrap();
+        serde_json::to_vec(&rep).unwrap()
+    }
+
+    #[test]
+    fn verify_json_refuses_short_or_multibyte_pin_sha_without_panicking() {
+        for bad_pin in ["ab".to_string(), "\u{e9}".repeat(20)] {
+            let mut kev_short = present_intel_report();
+            if let ThreatIntelField::Present(k) = &mut kev_short.kev {
+                k.pin_sha = bad_pin.clone();
+            }
+            let mut epss_short = present_intel_report();
+            if let ThreatIntelField::Present(e) = &mut epss_short.epss {
+                e.pin_sha = bad_pin.clone();
+            }
+            for forged in [forge(kev_short), forge(epss_short)] {
+                let res = std::panic::catch_unwind(|| CyberScoreReport::verify_json(&forged));
+                let res = res.unwrap_or_else(|_| panic!("verify_json panicked on pin {bad_pin:?}"));
+                assert!(
+                    matches!(res, Err(ScoreError::InvalidThreatIntel(_))),
+                    "pin {bad_pin:?}: {res:?}"
+                );
+            }
+        }
+        assert_eq!(short_pin("ab"), "ab");
+        assert_eq!(short_pin(&"\u{e9}".repeat(20)), "\u{e9}".repeat(12));
+    }
+
+    #[test]
+    fn verify_json_applies_the_same_input_validation_as_evaluate() {
+        let good = present_intel_report();
+        assert!(CyberScoreReport::verify_json(&forge(good.clone())).is_ok());
+
+        type Edit = fn(&mut CyberScoreReport);
+        let edits: [(&str, Edit); 6] = [
+            ("epss score out of range", |r| {
+                if let ThreatIntelField::Present(e) = &mut r.epss {
+                    e.score = 5.0;
+                }
+            }),
+            ("non-hex pin_sha", |r| {
+                if let ThreatIntelField::Present(e) = &mut r.epss {
+                    e.pin_sha = "z".repeat(40);
+                }
+            }),
+            ("bad fetched_at", |r| {
+                if let ThreatIntelField::Present(k) = &mut r.kev {
+                    k.fetched_at = "yesterday".into();
+                }
+            }),
+            ("epss cve_id differs from report", |r| {
+                if let ThreatIntelField::Present(e) = &mut r.epss {
+                    e.cve_id = "CVE-2020-0001".into();
+                }
+            }),
+            ("finding_id with spaces", |r| {
+                r.finding_id = "not a slug".into()
+            }),
+            ("multi-line absent reason", |r| {
+                r.kev = ThreatIntelField::absent("line one\nline two");
+            }),
+        ];
+        for (what, edit) in edits {
+            let mut rep = good.clone();
+            edit(&mut rep);
+            // Keep business_impact consistent so only input validation can refuse.
+            rep.business_impact = std::panic::catch_unwind(|| {
+                derive_business_impact(&rep.cvss, &rep.epss, &rep.kev, rep.asset_context.as_ref())
+            })
+            .unwrap_or_else(|_| rep.business_impact.clone());
+            let res = CyberScoreReport::verify_json(&forge(rep));
+            assert!(res.is_err(), "{what}: forged report was accepted");
+        }
+    }
+
+    #[test]
+    fn recheck_scope_rejects_a_made_up_scope_that_verify_json_accepts() {
+        let at = |d| Utc.with_ymd_and_hms(2026, 11, d, 0, 0, 0).unwrap();
+        let order = |targets: &[&str]| WorkOrder {
+            id: "wo-2026-11".into(),
+            authorization: "Signed ROE-42".into(),
+            targets: targets.iter().map(|t| (*t).into()).collect(),
+            not_before: at(5),
+            expires_at: at(7),
+        };
+        let trusted = InputOrigin::AuthorizedControlPlane;
+        let guard = ScopeGuard::from_work_order(Some(order(&["10.0.0.5"])), trusted).unwrap();
+        let asset = AssetContext {
+            asset_id: "db-1".into(),
+            criticality: AssetCriticality::High,
+            data_classification: DataClassification::Confidential,
+            exposure: AssetExposure::InternalNetwork,
+            compensating_controls: vec![],
+            endpoint_target: Some("10.0.0.5".into()),
+        };
+        let real = CyberScoreReport::evaluate_with_scope(
+            "finding-db",
+            None,
+            "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+            ThreatIntelField::absent("no EPSS pack"),
+            ThreatIntelField::absent("no KEV pack"),
+            Some(asset),
+            &guard,
+            trusted,
+            at(6),
+        )
+        .unwrap();
+        let real = CyberScoreReport::verify_json(&real.to_jcs().unwrap()).unwrap();
+        real.recheck_scope(&guard, trusted, at(6)).unwrap();
+
+        // A forged report with an invented scope verifies (the digest is
+        // unkeyed) but must not pass the caller's own scope recheck.
+        let mut fake = real.clone();
+        fake.scope = Some(WorkOrder {
+            id: "x".into(),
+            authorization: "x".into(),
+            ..order(&["192.168.0.0/16"])
+        });
+        let fake = CyberScoreReport::verify_json(&forge(fake)).unwrap();
+        assert!(matches!(
+            fake.recheck_scope(&guard, trusted, at(6)),
+            Err(ScoreError::ScopeMismatch)
+        ));
+
+        // Same scope, but the endpoint was swapped for one outside it.
+        let mut swapped = real.clone();
+        swapped.asset_context.as_mut().unwrap().endpoint_target = Some("10.0.0.6".into());
+        swapped.business_impact = derive_business_impact(
+            &swapped.cvss,
+            &swapped.epss,
+            &swapped.kev,
+            swapped.asset_context.as_ref(),
+        );
+        let swapped = CyberScoreReport::verify_json(&forge(swapped)).unwrap();
+        assert!(matches!(
+            swapped.recheck_scope(&guard, trusted, at(6)),
+            Err(ScoreError::Scope(ScopeError::OutOfScope))
+        ));
+
+        assert!(matches!(
+            real.recheck_scope(&guard, trusted, at(8)),
+            Err(ScoreError::Scope(ScopeError::Expired))
+        ));
+        assert!(matches!(
+            real.recheck_scope(&guard, InputOrigin::UntrustedRepository, at(6)),
+            Err(ScoreError::Scope(ScopeError::UntrustedInput))
+        ));
+        assert!(matches!(
+            present_intel_report().recheck_scope(&guard, trusted, at(6)),
+            Err(ScoreError::ScopeRequired)
+        ));
     }
 }
