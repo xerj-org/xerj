@@ -8,15 +8,15 @@
   {
    "repo": "osiris",
    "url": "https://github.com/MlkBlk-IT/osiris",
-   "sha": "941a6a602ee1f273ec3728a4cf4a6e62ad6db4fe",
-   "licence": "MIT (LICENSE file at pin 941a6a602ee1, GitHub licence API 2026-11-29)",
+   "sha": "973079693f753bc59a321ce0ec8c3b73d639a7ea",
+   "licence": "MIT (LICENSE file at pin 973079693f75, GitHub licence API 2026-11-29)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-01T04:52Z",
     "consent_receipt": "5318be73dc4a",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-01T04:52Z (receipt 5318be73dc4a); pinned to the default-branch head. LICENSE file at pin 941a6a602ee1 detected as MIT by the GitHub licence API on 2026-11-29; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-01T04:52Z (receipt 5318be73dc4a); pinned to the default-branch head. LICENSE file at pin 973079693f75 detected as MIT by the GitHub licence API on 2026-11-29; used under that licence with attribution."
    }
   }
  ]

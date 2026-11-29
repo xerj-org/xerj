@@ -2,21 +2,21 @@
  "corpus": "gravion-ux--trishul",
  "cloned_at": null,
  "status": "draft",
- "shelf": "AI",
+ "shelf": "SEC",
  "domain": "an agent working on agents, ai, bug-bounty queries this for how gravion-ux/TRISHUL implements it: TRISHUL - an AI-powered authorized security testing platform with a real tool integration layer (httpx, Nuclei, ffuf, Nmap), ten functional ",
  "repos": [
   {
    "repo": "TRISHUL",
    "url": "https://github.com/gravion-ux/TRISHUL",
-   "sha": "27f7af0369e7146d7d1746ce123a0b3a3145f2a3",
-   "licence": "MIT (LICENSE file at pin 27f7af0369e7, GitHub licence API 2026-11-29)",
+   "sha": "a21d35e8263a2b0318213abfed1634d9f33891d0",
+   "licence": "MIT (LICENSE file at pin a21d35e8263a, GitHub licence API 2026-11-29)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-04T08:03Z",
     "consent_receipt": "59510def4f99",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-04T08:03Z (receipt 59510def4f99); pinned to the default-branch head. LICENSE file at pin 27f7af0369e7 detected as MIT by the GitHub licence API on 2026-11-29; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-04T08:03Z (receipt 59510def4f99); pinned to the default-branch head. LICENSE file at pin a21d35e8263a detected as MIT by the GitHub licence API on 2026-11-29; used under that licence with attribution."
    }
   }
  ]

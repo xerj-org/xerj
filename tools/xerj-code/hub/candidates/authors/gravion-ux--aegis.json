@@ -3,20 +3,20 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agent-orchestration, agents, ai queries this for how gravion-ux/aegis implements it: Experimental \u2014 Project AEGIS multi-agent AI system core. Task lifecycle, persistent memory, provider abstraction, default-deny tool registry",
+ "domain": "an agent working on agent-orchestration, agents, ai queries this for how gravion-ux/aegis implements it: Project AEGIS \u2014 a multi-agent AI system core with default-deny tool registry, persistent memory, budgets, and checkpoint/resume. 315 tests, ",
  "repos": [
   {
    "repo": "aegis",
    "url": "https://github.com/gravion-ux/aegis",
-   "sha": "fe9e93edfa6a8a094d785ee82b5843d919096ac8",
-   "licence": "MIT (LICENSE file at pin fe9e93edfa6a, GitHub licence API 2026-11-29)",
+   "sha": "5aff95b6f3f772f9430381925315cc5f5617599b",
+   "licence": "MIT (LICENSE file at pin 5aff95b6f3f7, GitHub licence API 2026-11-29)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-04T08:03Z",
     "consent_receipt": "d94717c732a7",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-04T08:03Z (receipt d94717c732a7); pinned to the default-branch head. LICENSE file at pin fe9e93edfa6a detected as MIT by the GitHub licence API on 2026-11-29; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-04T08:03Z (receipt d94717c732a7); pinned to the default-branch head. LICENSE file at pin 5aff95b6f3f7 detected as MIT by the GitHub licence API on 2026-11-29; used under that licence with attribution."
    }
   }
  ]

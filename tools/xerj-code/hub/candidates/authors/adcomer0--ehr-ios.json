@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on C# queries this for how adcomer0/ehr-ios implements it: Experimental local EHR / Among Us iOS port using C# NativeAOT and Objective-C++. Incomplete research snapshot; no game binaries (selected work: tests, native, tools)",
+ "domain": "an agent working on C# queries this for how adcomer0/ehr-ios implements it: Source and technical documentation for the EHR iOS compatibility research project (selected work: tests, native, tools)",
  "repos": [
   {
    "repo": "ehr-ios",

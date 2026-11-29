@@ -8,15 +8,15 @@
   {
    "repo": "NeuroForge-HLS",
    "url": "https://github.com/AishikTokdar/NeuroForge-HLS",
-   "sha": "b4a7d856a13a04a6848e0d99a49707086b3118a5",
-   "licence": "MIT (LICENSE file at pin b4a7d856a13a, GitHub licence API 2026-11-25)",
+   "sha": "90d5991bf26e2a77d00e435d42582d67059c1850",
+   "licence": "MIT (LICENSE file at pin 90d5991bf26e, GitHub licence API 2026-11-29)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-10T07:43Z",
     "consent_receipt": "4c620353e41d",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-10T07:43Z (receipt 4c620353e41d); pinned to the default-branch head. LICENSE file at pin b4a7d856a13a detected as MIT by the GitHub licence API on 2026-11-25; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-10T07:43Z (receipt 4c620353e41d); pinned to the default-branch head. LICENSE file at pin 90d5991bf26e detected as MIT by the GitHub licence API on 2026-11-29; used under that licence with attribution."
    }
   }
  ]
