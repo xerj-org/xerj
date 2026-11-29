@@ -429,3 +429,164 @@ async fn snapshot_under_concurrent_writes_and_merges_restores_consistently() {
         assert_eq!(n, live, "round {round}: search total and live count agree");
     }
 }
+
+/// #3745 review finding 1: while a restore swap waits for in-flight holders
+/// of the old handle, the name is missing from the index map. An auto-create
+/// (what a bulk or index request does for an unknown name) used to open a
+/// second store over the still-live directory in that window. The swap now
+/// reserves the name the way a delete does, so the auto-create is refused
+/// and the restore lands cleanly.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn restore_swap_reserves_the_name_against_auto_create() {
+    let dir = TempDir::new().unwrap();
+    let engine = make_engine(&dir);
+    let repo = dir.path().join("repo");
+    let repo_path = repo.to_str().unwrap().to_string();
+
+    engine.create_index("live", Schema::empty()).unwrap();
+    index_docs(&engine, "live", 0, 20).await;
+    engine
+        .create_snapshot(&repo_path, "s1", Some(vec!["live".into()]))
+        .await
+        .unwrap();
+    index_docs(&engine, "live", 20, 30).await;
+
+    // An in-flight request: holding the handle makes the swap wait in its
+    // quiesce window (up to 3 s) with the name out of the index map.
+    let held = engine.get_index("live").unwrap();
+    let restore = {
+        let (engine, repo_path) = (engine.clone(), repo_path.clone());
+        tokio::spawn(async move { engine.restore_snapshot(&repo_path, "s1", None).await })
+    };
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+    while engine.get_index("live").is_ok() {
+        assert!(std::time::Instant::now() < deadline, "swap never started");
+        tokio::time::sleep(std::time::Duration::from_millis(1)).await;
+    }
+    let raced = engine.get_or_create_index("live");
+    assert!(
+        raced.is_err(),
+        "auto-create during the restore swap must be refused"
+    );
+    drop(raced);
+    drop(held);
+
+    let restored = restore.await.unwrap().expect("restore succeeds");
+    assert_eq!(restored, vec!["live".to_string()]);
+    assert_eq!(count(&engine, "live").await, 20);
+    assert!(restore_dir_is_clean(&dir));
+    // The reservation is released: the name is usable again afterwards.
+    index_docs(&engine, "live", 100, 101).await;
+    assert_eq!(count(&engine, "live").await, 21);
+}
+
+/// #3745 review finding 3: taking a snapshot again under an existing name
+/// used to clear the previous copy index by index before the new copy had
+/// succeeded, and then wrote a FAILED manifest over the good one. Now an
+/// attempt that is not SUCCESS leaves the previous snapshot as it was, and a
+/// SUCCESS replaces it whole.
+#[tokio::test]
+async fn retaking_a_snapshot_name_keeps_the_previous_copy_until_the_new_one_succeeds() {
+    let dir = TempDir::new().unwrap();
+    let engine = make_engine(&dir);
+    let repo = dir.path().join("repo");
+    let repo_path = repo.to_str().unwrap();
+
+    engine.create_index("n", Schema::empty()).unwrap();
+    index_docs(&engine, "n", 0, 12).await;
+    let first = engine
+        .create_snapshot(repo_path, "nightly", Some(vec!["n".into()]))
+        .await
+        .unwrap();
+    assert_eq!(first["state"], "SUCCESS");
+    let first_manifest = std::fs::read(repo.join("nightly").join("manifest.json")).unwrap();
+
+    // A failed attempt under the same name.
+    let failed = engine
+        .create_snapshot(repo_path, "nightly", Some(vec!["ghost".into()]))
+        .await
+        .unwrap();
+    assert_eq!(failed["state"], "FAILED", "{failed}");
+    assert_eq!(failed["previous_snapshot_kept"], true, "{failed}");
+    assert_eq!(
+        std::fs::read(repo.join("nightly").join("manifest.json")).unwrap(),
+        first_manifest,
+        "the previous manifest is untouched"
+    );
+
+    // The previous snapshot still restores, verified.
+    index_docs(&engine, "n", 12, 20).await;
+    engine
+        .restore_snapshot(repo_path, "nightly", None)
+        .await
+        .expect("previous snapshot still restores");
+    assert_eq!(count(&engine, "n").await, 12);
+
+    // A successful retake replaces it whole, and leaves no build or
+    // replaced directories in the repository.
+    index_docs(&engine, "n", 12, 15).await;
+    let again = engine
+        .create_snapshot(repo_path, "nightly", Some(vec!["n".into()]))
+        .await
+        .unwrap();
+    assert_eq!(again["state"], "SUCCESS");
+    assert!(again.get("previous_snapshot_kept").is_none());
+    let leftovers: Vec<String> = std::fs::read_dir(&repo)
+        .unwrap()
+        .flatten()
+        .map(|e| e.file_name().to_string_lossy().into_owned())
+        .filter(|n| n != "nightly")
+        .collect();
+    assert!(leftovers.is_empty(), "{leftovers:?}");
+    index_docs(&engine, "n", 15, 18).await;
+    engine
+        .restore_snapshot(repo_path, "nightly", None)
+        .await
+        .unwrap();
+    assert_eq!(count(&engine, "n").await, 15);
+}
+
+/// #3745 review finding 4: the restore swap calls `abort_background_tasks`,
+/// which also cancels the HNSW stale rebuild. Putting the handle back after a
+/// rollback only resumed merges, so the ANN path stayed on brute force until
+/// restart. `resume_background_tasks` (what the rollback now calls) restarts
+/// the rebuild.
+#[tokio::test]
+async fn resume_after_abort_restarts_the_hnsw_stale_rebuild() {
+    use xerj_common::types::{FieldConfig, FieldType};
+    let dir = TempDir::new().unwrap();
+    let mut schema = Schema::empty();
+    let mut vf = FieldConfig::new("v", FieldType::Vector);
+    vf.options.dimensions = Some(4);
+    vf.options.similarity = Some("cosine".to_string());
+    schema.fields.push(vf);
+    {
+        let engine = make_engine(&dir);
+        engine.create_index("vecs", schema).unwrap();
+        let idx = engine.get_index("vecs").unwrap();
+        for i in 0..6 {
+            idx.index_document(Some(format!("d{i}")), json!({ "v": [i, 1.0, 0.5, 0.25] }))
+                .await
+                .unwrap();
+        }
+        idx.flush().await.unwrap();
+    }
+    // Forge the unclean-shutdown stamp mismatch so the graph loads stale.
+    let ids_path = dir.path().join("vecs").join("hnsw").join("ids.json");
+    let mut ids: Value = serde_json::from_slice(&std::fs::read(&ids_path).unwrap()).unwrap();
+    ids["seq_no"] = json!(999_999u64);
+    std::fs::write(&ids_path, serde_json::to_vec(&ids).unwrap()).unwrap();
+
+    // Current-thread runtime: the rebuild spawned at open has not run yet,
+    // so this abort cancels it before it can clear `stale`.
+    let engine = make_engine(&dir);
+    let idx = engine.get_index("vecs").unwrap();
+    idx.abort_background_tasks();
+    assert_eq!(idx.hnsw_stats().await["stale"], json!(true));
+
+    idx.resume_background_tasks();
+    idx.await_hnsw_rebuild().await;
+    let stats = idx.hnsw_stats().await;
+    assert_eq!(stats["stale"], json!(false), "rebuild ran again: {stats}");
+    assert_eq!(stats["rebuilding"], json!(false), "{stats}");
+}
