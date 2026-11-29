@@ -11,6 +11,10 @@
 //! Painless subset must keep degrading quietly, because the ES-compat surface
 //! depends on it. A fix that turns every unparseable script into a 400 would
 //! pass the loudness tests and break real clients.
+#![allow(
+    clippy::disallowed_methods,
+    reason = "integration test; the #1122 rule (engine/clippy.toml) guards the shipped node"
+)]
 
 use axum::body::Body;
 use axum::http::{Request, StatusCode};

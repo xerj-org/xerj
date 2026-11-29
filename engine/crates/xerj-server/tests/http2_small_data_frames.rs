@@ -27,6 +27,10 @@
 //! the advisory was actually filed about must still be cut off, so raising the
 //! headroom for legitimate clients cannot be mistaken for switching the
 //! protection off.
+#![allow(
+    clippy::disallowed_methods,
+    reason = "integration test; the #1122 rule (engine/clippy.toml) guards the shipped node"
+)]
 
 use std::io::Read;
 use std::net::TcpListener;

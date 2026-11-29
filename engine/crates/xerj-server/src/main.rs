@@ -20,6 +20,13 @@
 //! ```text
 //! xerj index --index <name> --file <path.ndjson> [--batch 5000] [--workers N]
 //! ```
+#![cfg_attr(
+    test,
+    allow(
+        clippy::disallowed_methods,
+        reason = "unit tests may start std threads; the #1122 rule (engine/clippy.toml) guards the shipped node"
+    )
+)]
 
 // ── Global allocator ─────────────────────────────────────────────────────────
 // Use jemalloc instead of the system (glibc) malloc.  Under the heavy
@@ -5712,6 +5719,11 @@ async fn async_main() -> Result<()> {
             xerj_api::cluster_shard::ApiShardHandler::new(state.clone()),
         ));
         node.replay_committed().await;
+        if cfg.cluster.primary_failover_timeout_ms > 0 {
+            node.set_primary_failover_timeout(Some(std::time::Duration::from_millis(
+                cfg.cluster.primary_failover_timeout_ms,
+            )));
+        }
         let mut runner = ClusterRunner::new(node, tick, shutdown_rx);
         info!(node = %node_id, "Starting cluster runner (Raft mode)");
         tokio::spawn(async move { runner.run().await });

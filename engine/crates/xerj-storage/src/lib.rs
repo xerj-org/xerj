@@ -23,6 +23,13 @@
 //! | [`version_map`]   | Lock-free doc-id → (seq_no, segment_id) map                |
 //! | [`index_store`]   | Per-index orchestration: WAL + segments + flush            |
 //! | [`merge`]         | Size-tiered merge, tombstone purge, rate-limited I/O       |
+#![cfg_attr(
+    test,
+    allow(
+        clippy::disallowed_methods,
+        reason = "unit tests may start std threads; the #1122 rule (engine/clippy.toml) guards the shipped node"
+    )
+)]
 
 pub mod backend;
 pub mod bundle;

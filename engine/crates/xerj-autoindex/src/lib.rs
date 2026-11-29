@@ -2,6 +2,13 @@
 //! AI-searchable with ZERO configuration. Pure ES-compat HTTP client feature:
 //! it does NOT link xerj-engine, works against any endpoint, and cannot
 //! destabilize the server.
+#![cfg_attr(
+    test,
+    allow(
+        clippy::disallowed_methods,
+        reason = "unit tests may start std threads; the #1122 rule (engine/clippy.toml) guards the shipped node"
+    )
+)]
 
 pub mod archive;
 pub mod budget;
