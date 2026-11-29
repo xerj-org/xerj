@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on TypeScript queries this for how tonyedgal/ui-theme implements it: tonyedgal/ui-theme (TypeScript) (selected work: apps/examples, packages/ui-theme-vue, scripts)",
+ "domain": "an agent working on TypeScript queries this for how tonyedgal/ui-theme implements it: Theming library and registry for all web UI frameworks and build tools (selected work: apps/examples, packages/ui-theme-vue, scripts)",
  "repos": [
   {
    "repo": "ui-theme",

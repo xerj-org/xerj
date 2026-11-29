@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WRITE",
- "domain": "an agent working on kitty-graphics, markdown, markdown-viewer queries this for how junkdog/ada-md implements it: The fastest terminal markdown viewer, for one file or a whole vault of notes (selected work: src, src/ui)",
+ "domain": "an agent working on kitty-graphics, markdown, markdown-viewer queries this for how junkdog/ada-md implements it: The fastest terminal markdown viewer, for one note or a whole vault, and a pager for everything else (selected work: src, src/ui)",
  "repos": [
   {
    "repo": "ada-md",

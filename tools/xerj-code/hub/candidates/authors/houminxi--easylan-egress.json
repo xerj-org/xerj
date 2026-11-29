@@ -1,9 +1,9 @@
 {
- "corpus": "houminxi--surflare-watchdog",
+ "corpus": "houminxi--easylan-egress",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Shell queries this for how HouMinXi/surflare-watchdog implements it: HouMinXi/surflare-watchdog (Shell) (selected work: router, tests, the project root)",
+ "shelf": "NET",
+ "domain": "an agent working on Shell queries this for how HouMinXi/easylan-egress implements it: LAN and Linux egress control plane: split encrypted DNS, nftables policy routing, dual-exit failover, fail-closed killswitch, and atomic rou (selected work: router, tests, the project root)",
  "repos": [
   {
    "repo": "surflare-watchdog",

@@ -9,14 +9,14 @@
    "repo": "AutoECUv2",
    "url": "https://github.com/VHEMaster/AutoECUv2",
    "sha": "e4e0736f81216f9f6ab09ac14801906d7c394afc",
-   "licence": "GPL-2.0 (LICENSE file at pin e4e0736f8121, GitHub licence API 2026-10-24)",
+   "licence": "author's permission (LICENSE at pin e4e0736f8121: GPL-2.0; repository: GPL-3.0)",
    "review": {
     "spdx": "GPL-2.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-16T10:43Z",
     "consent_receipt": "ad488fa01999",
-    "note": "Inclusion consented by the commit author by email at 2026-10-16T10:43Z (receipt ad488fa01999); selected commit e4e0736f8121: \"Signals: implementation\". LICENSE file at pin e4e0736f8121 detected as GPL-2.0 by the GitHub licence API on 2026-10-24; used under that licence with attribution."
+    "note": "Inclusion consented by the commit author by email at 2026-10-16T10:43Z (receipt ad488fa01999); selected commit e4e0736f8121: \"Signals: implementation\". LICENSE at pin e4e0736f8121: GPL-2.0 (repository: GPL-3.0); used with the author's permission, with attribution."
    }
   }
  ]
