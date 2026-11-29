@@ -831,12 +831,19 @@ fn register_mcp(path: &Path, url: &str, dry: bool) -> Result<String, String> {
         }
     };
     if let Some(text) = existing.as_deref() {
-        let root: Value = serde_json::from_str(text).map_err(|e| {
-            format!(
-                "existing {} is not valid JSON ({e}); not touching it",
-                path.display()
-            )
-        })?;
+        let root: Value = match serde_json::from_str(text) {
+            Ok(root) => root,
+            // A file JSON cannot parse (JSONC comments, trailing commas) that
+            // already names a `xerj` server is the user's registration: keep
+            // it and go on with the other surfaces, as main did.
+            Err(_) if text.contains("\"xerj\"") => return Ok(report("kept", path, dry)),
+            Err(e) => {
+                return Err(format!(
+                    "existing {} is not valid JSON ({e}); not touching it",
+                    path.display()
+                ))
+            }
+        };
         if root
             .get("mcpServers")
             .and_then(Value::as_object)
@@ -880,12 +887,11 @@ fn remove_mcp(path: &Path, dry: bool) -> Result<String, String> {
             ))
         }
     };
-    let mut root: Value = serde_json::from_str(&text).map_err(|e| {
-        format!(
-            "existing {} is not valid JSON ({e}); not touching it",
-            path.display()
-        )
-    })?;
+    // Init never writes a file JSON cannot parse, so such a file holds no
+    // init-managed entry. Keep it, and let the rest of the rollback run.
+    let Ok(mut root) = serde_json::from_str::<Value>(&text) else {
+        return Ok(report("kept", path, dry));
+    };
     let servers = match root.get_mut("mcpServers").and_then(Value::as_object_mut) {
         Some(servers) => servers,
         None => return Ok(report("kept", path, dry)),
@@ -1926,6 +1932,30 @@ mod tests {
                 "{relative}"
             );
         }
+    }
+
+    /// A `.mcp.json` with comments (JSONC) that already registers `xerj` was
+    /// "kept" on main and init went on. It must not stop init at step 1, nor
+    /// stop `--skills --remove` before the other surfaces.
+    #[test]
+    fn jsonc_mcp_json_naming_xerj_is_kept_by_init_and_remove() {
+        let d = tmp();
+        let jsonc = "{\n  // mine\n  \"mcpServers\": {\"xerj\": {\"command\": \"xerj\", \"args\": [\"mcp\"]}}\n}\n";
+        let mcp = d.path().join(".mcp.json");
+        fs::write(&mcp, jsonc).unwrap();
+        let lines = run_init_in(d.path(), "http://x:1", false).unwrap();
+        assert!(
+            lines
+                .iter()
+                .any(|l| l.contains("kept") && l.contains(".mcp.json")),
+            "{lines:?}"
+        );
+        assert_eq!(fs::read_to_string(&mcp).unwrap(), jsonc);
+        assert!(d.path().join("AGENTS.md").exists());
+
+        remove_init_with(d.path(), false).unwrap();
+        assert_eq!(fs::read_to_string(&mcp).unwrap(), jsonc);
+        assert!(!d.path().join("AGENTS.md").exists());
     }
 
     #[test]
