@@ -41,8 +41,10 @@ pub struct IndexCfg {
     pub endpoint_url: Option<String>,
     pub url: String,
     /// `--ca-cert <file>` (or `XERJ_CA_CERT`): one PEM certificate to trust
-    /// as the only root for the node at `--url`, for a remote node serving
-    /// the self-signed certificate it minted on first start. Without it a
+    /// for the node at `--url`, instead of the system roots. The node
+    /// presenting exactly this certificate (the self-signed one it minted on
+    /// first start) is accepted at any address; any other certificate must
+    /// chain to it and be valid for the `--url` host. Without it a
     /// non-loopback node must present a certificate the system roots trust.
     pub ca_cert: Option<PathBuf>,
     pub api_key: Option<String>,
@@ -219,6 +221,9 @@ pub struct StatusCfg {
 #[derive(Debug, Clone)]
 pub struct RemoveCfg {
     pub url: String,
+    /// See [`IndexCfg::ca_cert`]: the same escape hatch for the node
+    /// `remove` deletes from.
+    pub ca_cert: Option<PathBuf>,
     pub api_key: Option<String>,
     pub prefix: String,
     pub root: Option<String>,
@@ -382,9 +387,10 @@ pub fn help_text_with(feedback: bool) -> String {
          \x20\x20\x20\x20--url <U>            XERJ endpoint (default http://localhost:9200). XERJ_URL is ignored.\n\
          \x20\x20\x20\x20--api-key <K>        Authorization header (or env XERJ_API_KEY)\n\
          \x20\x20\x20\x20--ca-cert <FILE>    trust only this PEM certificate for the node\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20(or env XERJ_CA_CERT): for a remote node\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20serving the self-signed certificate it minted\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20on first start\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20(or env XERJ_CA_CERT): the node's own self-signed\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20certificate is accepted at any address; a CA\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20certificate verifies certificates it issued for\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20the --url host only (index, map, status, remove)\n\
          \x20\x20\x20\x20--workers <N>        workers for BOTH phases — content hashing/sniffing and\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20indexing (default: every core, reduced if the memory\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20safe zone cannot pay for that many bulk buffers; a\n\
@@ -1911,7 +1917,8 @@ pub fn parse(args: Vec<String>) -> Result<Cmd, String> {
     );
 
     // `--ca-cert` wins over `XERJ_CA_CERT`; resolved once so index, map,
-    // and status trust the same certificate.
+    // status, and remove trust the same certificate.
+    let ca_cert_explicit = ca_cert.is_some();
     let ca_cert = resolve_ca_cert(ca_cert, std::env::var("XERJ_CA_CERT").ok());
 
     // --- object-storage watch routing ------------------------------------
@@ -2021,6 +2028,13 @@ pub fn parse(args: Vec<String>) -> Result<Cmd, String> {
                 "autoindex: --no-fetch --append-only is the cheapest watch there is (one list \
                  call per cycle, no GETs) and the least complete: no deletes, no edits to older \
                  keys, and no content digests."
+            );
+        }
+        if ca_cert_explicit {
+            return Err(
+                "--ca-cert does not apply to --watch on this build: the watch never talks to a \
+                 XERJ node, so there is no node certificate to trust. Drop it"
+                    .into(),
             );
         }
         if url_explicit {
@@ -2146,6 +2160,7 @@ pub fn parse(args: Vec<String>) -> Result<Cmd, String> {
         (Some("remove"), _) => remove_cmd(RemoveParse {
             cfg: RemoveCfg {
                 url,
+                ca_cert: ca_cert.clone(),
                 api_key,
                 prefix,
                 root: remove_root,
@@ -3152,6 +3167,36 @@ mod tests {
             other => panic!("expected status config, got {other:?}"),
         };
         assert_eq!(status.ca_cert, Some(PathBuf::from("/tmp/node.pem")));
+
+        // #3196 review, finding 2: `remove` talks to the node too, so the
+        // flag must reach it instead of being accepted and dropped.
+        let remove = match parse(vec![
+            "remove".into(),
+            "--prefix".into(),
+            "p".into(),
+            "--ca-cert".into(),
+            "/tmp/node.pem".into(),
+        ])
+        .unwrap()
+        {
+            Cmd::Remove(cfg) => cfg,
+            other => panic!("expected remove config, got {other:?}"),
+        };
+        assert_eq!(remove.ca_cert, Some(PathBuf::from("/tmp/node.pem")));
+    }
+
+    /// An object-storage watch never talks to a XERJ node, so `--ca-cert`
+    /// there would be accepted and do nothing (#204): refuse it.
+    #[test]
+    fn watch_refuses_ca_cert() {
+        let err = parse(
+            ["s3://b/", "--watch", "--ca-cert", "/tmp/node.pem"]
+                .iter()
+                .map(|s| s.to_string())
+                .collect(),
+        )
+        .expect_err("--ca-cert must be refused on --watch");
+        assert!(err.contains("--ca-cert"), "{err}");
     }
 
     /// #240 §1/§2: `--workers` capped itself at 8 for no recorded reason and

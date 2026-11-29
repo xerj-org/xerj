@@ -76,6 +76,12 @@ hmac = "0.12"
 # no new native build; here it is only a direct dependency of the corpus-pack
 # publish/verify path.
 ring.workspace = true
+# `--ca-cert` pinning (`esclient::with_node_tls_policy`): a custom server
+# certificate verifier handed to reqwest via `use_preconfigured_tls`, which
+# downcasts to the rustls 0.23 `ClientConfig` reqwest itself links. Same
+# version and feature set as xerj-sources (ring provider, no aws-lc-rs), so
+# this adds no new package to the tree.
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
 
 
 # --- AST code extraction (tree-sitter). Grammars expose a tree-sitter-language

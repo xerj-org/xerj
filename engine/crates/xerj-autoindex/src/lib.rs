@@ -9030,6 +9030,7 @@ fn migrate_legacy_no_graph_state(
     ));
     let report = remove::execute(remove::RemoveRequest {
         url: cfg.url.clone(),
+        ca_cert: cfg.ca_cert.clone(),
         api_key: cfg.api_key.clone(),
         prefix: cfg.prefix.clone(),
         root: Some(root_str.to_owned()),
@@ -14108,7 +14109,7 @@ fn loopback_retry_hint(url: &str) -> Option<String> {
 
 #[cfg(test)]
 mod node_ping_failure_tests {
-    use super::{node_ping_failure, node_ping_failure_text, ExistingNode};
+    use super::{cli, node_ping_failure, node_ping_failure_text, run_status, ExistingNode};
 
     /// A machine with no data dir: the first-run recipe.
     fn no_existing_dir(url: &str, err: &anyhow::Error) -> String {
@@ -14210,6 +14211,26 @@ mod node_ping_failure_tests {
         assert!(!msg.contains("--ca-cert"), "{msg}");
         assert!(!msg.contains("XERJ_CA_CERT"), "{msg}");
     }
+
+    /// #3196 review, finding 3: `autoindex status --ca-cert <missing>` is a
+    /// usage error, not a status with no live indices.
+    #[test]
+    fn status_with_an_unreadable_ca_cert_fails_instead_of_hiding_live_indices() {
+        let dir = tempfile::tempdir().unwrap();
+        let missing = dir.path().join("status-no-such-file.pem");
+        let err = run_status(cli::StatusCfg {
+            url: "https://node.invalid:9200".into(),
+            ca_cert: Some(missing),
+            api_key: None,
+            prefix: "ax".into(),
+            state_dir: Some(dir.path().to_path_buf()),
+            xerj_url_note: None,
+        })
+        .expect_err("a missing --ca-cert file must fail status");
+        let err = format!("{err:#}");
+        assert!(err.contains("status-no-such-file.pem"), "{err}");
+        assert!(err.contains("--ca-cert"), "{err}");
+    }
 }
 
 fn run_remove(cfg: cli::RemoveCfg) -> Result<i32> {
@@ -14224,6 +14245,7 @@ fn run_remove(cfg: cli::RemoveCfg) -> Result<i32> {
     };
     let report = remove::execute(remove::RemoveRequest {
         url: cfg.url,
+        ca_cert: cfg.ca_cert,
         api_key: cfg.api_key,
         prefix: cfg.prefix,
         root: cfg.root,
@@ -14822,6 +14844,13 @@ fn journal_progress_label(finished: bool, journal_url: &str, current_url: &str) 
 fn run_status(cfg: StatusCfg) -> Result<i32> {
     if let Some(note) = &cfg.xerj_url_note {
         eprintln!("autoindex: {note}");
+    }
+    // A bad `--ca-cert` / `XERJ_CA_CERT` is a usage error, as on every
+    // other route. The live-index read below swallows client-build errors
+    // (no node is a normal status answer), so the file is checked here
+    // first instead of silently reporting no live indices.
+    if let Some(path) = &cfg.ca_cert {
+        esclient::load_ca_cert(path)?;
     }
     // journals
     let dirs: Vec<std::path::PathBuf> = match &cfg.state_dir {

@@ -1327,66 +1327,198 @@ pub(crate) fn node_tls_bypass_allowed(url: &str) -> bool {
     xerj_common::localauth::url_is_loopback(url)
 }
 
-/// Load a PEM CA certificate file for `--ca-cert` / `XERJ_CA_CERT`: one
-/// certificate, trusted as the only root for the node it is handed to.
+/// The `XERJ_CA_CERT` fallback for every node client that has no explicit
+/// `--ca-cert`: `xerj search`, `status`, `def`, `eval`, `gain`, `memory`,
+/// `budget`, `xc`, `feedback`, and the catalog side reads all build their
+/// clients without a flag of their own. Since #3195 they fail closed on a
+/// remote node's self-signed certificate, so the env var is their escape
+/// hatch. An empty value counts as unset.
+pub(crate) fn env_ca_cert() -> Option<PathBuf> {
+    std::env::var_os("XERJ_CA_CERT")
+        .filter(|v| !v.is_empty())
+        .map(PathBuf::from)
+}
+
+/// One certificate handed over with `--ca-cert` / `XERJ_CA_CERT`, kept as
+/// DER so the verifier can compare the node's certificate byte for byte.
+#[derive(Clone, Debug)]
+pub(crate) struct NodeCaCert {
+    der: rustls::pki_types::CertificateDer<'static>,
+}
+
+/// Load a PEM certificate file for `--ca-cert` / `XERJ_CA_CERT`.
 /// Fails here, before any request is made, so a bad path is a usage error rather
 /// than a handshake failure halfway through a run. The file must hold
-/// exactly one PEM certificate: `Certificate::from_pem` does not parse
-/// under rustls (it stores the bytes for client build), so the bundle is
-/// parsed here and a file with no certificate, or more than one, is
-/// refused with the path named.
-pub(crate) fn load_ca_cert(path: &Path) -> Result<reqwest::Certificate> {
+/// exactly one PEM certificate; a file with no certificate, or more than
+/// one, is refused with the path named.
+pub(crate) fn load_ca_cert(path: &Path) -> Result<NodeCaCert> {
+    use rustls::pki_types::pem::PemObject;
     let pem = std::fs::read(path).with_context(|| {
         format!(
             "cannot read CA certificate file {} (--ca-cert / XERJ_CA_CERT)",
             path.display()
         )
     })?;
-    let certs = reqwest::Certificate::from_pem_bundle(&pem).with_context(|| {
-        format!(
-            "cannot parse a PEM certificate from {} (--ca-cert / XERJ_CA_CERT)",
-            path.display()
-        )
-    })?;
+    let certs = rustls::pki_types::CertificateDer::pem_slice_iter(&pem)
+        .collect::<std::result::Result<Vec<_>, _>>()
+        .map_err(|e| anyhow!("{e:?}"))
+        .with_context(|| {
+            format!(
+                "cannot parse a PEM certificate from {} (--ca-cert / XERJ_CA_CERT)",
+                path.display()
+            )
+        })?;
     match certs.as_slice() {
-        [cert] => Ok(cert.clone()),
+        [cert] => Ok(NodeCaCert {
+            der: cert.clone().into_owned(),
+        }),
         [] => anyhow::bail!(
             "no PEM certificate found in {} (--ca-cert / XERJ_CA_CERT)",
             path.display()
         ),
         _ => anyhow::bail!(
             "expected exactly one PEM certificate in {} (found {}); pass the node's own \
-             certificate on its own (--ca-cert / XERJ_CA_CERT)",
+             certificate or one CA certificate on its own (--ca-cert / XERJ_CA_CERT)",
             path.display(),
             certs.len()
         ),
     }
 }
 
-/// Apply the node-URL TLS policy to a client builder. A supplied CA
-/// certificate is trusted as the only root and the hostname check is
-/// skipped: the operator pinned that exact certificate, and a node mints
-/// its self-signed certificate for `localhost` only while the operator
-/// reaches it by IP, so a name check against the pinned certificate would
-/// refuse the very certificate that was handed over. Any other
-/// certificate still fails, because no other root is trusted. Without
-/// one, loopback nodes accept their self-signed certificate and anything
-/// else verifies normally.
+/// Server certificate verifier for `--ca-cert`.
+///
+/// Two cases, decided per handshake:
+/// - The node presents exactly the handed-over certificate (the
+///   self-signed one a node mints on first start): accepted without a
+///   hostname check, because that certificate names `localhost` while the
+///   operator reaches the node by IP. Only that certificate passes this
+///   way: a byte-for-byte match on the end-entity DER.
+/// - Anything else must chain to the handed-over certificate as the only
+///   trust anchor AND be valid for the hostname in the URL, exactly like
+///   normal WebPKI verification. So an organisation CA passed as
+///   `--ca-cert corp-ca.pem` does not let any other holder of a corp
+///   certificate impersonate the node (#3196 review).
+///
+/// The handshake signature is always verified against the presented
+/// certificate's key, so presenting the pinned certificate without its
+/// private key fails.
+#[derive(Debug)]
+struct PinnedNodeVerifier {
+    pinned: rustls::pki_types::CertificateDer<'static>,
+    /// `None` when the handed-over certificate cannot serve as a trust
+    /// anchor; then only the exact-match path can succeed.
+    chain: Option<Arc<rustls::client::WebPkiServerVerifier>>,
+    provider: Arc<rustls::crypto::CryptoProvider>,
+}
+
+impl rustls::client::danger::ServerCertVerifier for PinnedNodeVerifier {
+    fn verify_server_cert(
+        &self,
+        end_entity: &rustls::pki_types::CertificateDer<'_>,
+        intermediates: &[rustls::pki_types::CertificateDer<'_>],
+        server_name: &rustls::pki_types::ServerName<'_>,
+        ocsp_response: &[u8],
+        now: rustls::pki_types::UnixTime,
+    ) -> std::result::Result<rustls::client::danger::ServerCertVerified, rustls::Error> {
+        if end_entity.as_ref() == self.pinned.as_ref() {
+            return Ok(rustls::client::danger::ServerCertVerified::assertion());
+        }
+        match &self.chain {
+            Some(chain) => {
+                chain.verify_server_cert(end_entity, intermediates, server_name, ocsp_response, now)
+            }
+            None => Err(rustls::Error::InvalidCertificate(
+                rustls::CertificateError::UnknownIssuer,
+            )),
+        }
+    }
+
+    fn verify_tls12_signature(
+        &self,
+        message: &[u8],
+        cert: &rustls::pki_types::CertificateDer<'_>,
+        dss: &rustls::DigitallySignedStruct,
+    ) -> std::result::Result<rustls::client::danger::HandshakeSignatureValid, rustls::Error> {
+        rustls::crypto::verify_tls12_signature(
+            message,
+            cert,
+            dss,
+            &self.provider.signature_verification_algorithms,
+        )
+    }
+
+    fn verify_tls13_signature(
+        &self,
+        message: &[u8],
+        cert: &rustls::pki_types::CertificateDer<'_>,
+        dss: &rustls::DigitallySignedStruct,
+    ) -> std::result::Result<rustls::client::danger::HandshakeSignatureValid, rustls::Error> {
+        rustls::crypto::verify_tls13_signature(
+            message,
+            cert,
+            dss,
+            &self.provider.signature_verification_algorithms,
+        )
+    }
+
+    fn supported_verify_schemes(&self) -> Vec<rustls::SignatureScheme> {
+        self.provider
+            .signature_verification_algorithms
+            .supported_schemes()
+    }
+}
+
+/// The rustls client config for a `--ca-cert` node: [`PinnedNodeVerifier`]
+/// on the ring provider the rest of the tree uses.
+fn pinned_node_tls_config(cert: &NodeCaCert) -> Result<rustls::ClientConfig> {
+    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    let mut roots = rustls::RootCertStore::empty();
+    let chain = match roots.add(cert.der.clone()) {
+        Ok(()) => Some(
+            rustls::client::WebPkiServerVerifier::builder_with_provider(
+                Arc::new(roots),
+                Arc::clone(&provider),
+            )
+            .build()
+            .context("build the --ca-cert chain verifier")?,
+        ),
+        Err(_) => None,
+    };
+    let verifier = Arc::new(PinnedNodeVerifier {
+        pinned: cert.der.clone(),
+        chain,
+        provider: Arc::clone(&provider),
+    });
+    let mut config = rustls::ClientConfig::builder_with_provider(provider)
+        .with_safe_default_protocol_versions()
+        .context("TLS protocol versions for --ca-cert")?
+        .dangerous()
+        .with_custom_certificate_verifier(verifier)
+        .with_no_client_auth();
+    config.alpn_protocols = vec![b"http/1.1".to_vec()];
+    Ok(config)
+}
+
+/// Apply the node-URL TLS policy to a client builder. With a `--ca-cert`
+/// certificate, [`PinnedNodeVerifier`] decides: the exact handed-over
+/// certificate is accepted for any hostname (a node mints its
+/// self-signed certificate for `localhost` only while the operator
+/// reaches it by IP); any other certificate must chain to it and match the
+/// hostname. No system root is trusted in that mode. Without one,
+/// loopback nodes accept their self-signed certificate and anything else
+/// verifies normally.
 pub(crate) fn with_node_tls_policy(
     builder: reqwest::blocking::ClientBuilder,
     url: &str,
-    ca_cert: Option<&reqwest::Certificate>,
-) -> reqwest::blocking::ClientBuilder {
-    if let Some(cert) = ca_cert {
-        builder
-            .tls_built_in_root_certs(false)
-            .add_root_certificate(cert.clone())
-            .danger_accept_invalid_hostnames(true)
+    ca_cert: Option<&NodeCaCert>,
+) -> Result<reqwest::blocking::ClientBuilder> {
+    Ok(if let Some(cert) = ca_cert {
+        builder.use_preconfigured_tls(pinned_node_tls_config(cert)?)
     } else if node_tls_bypass_allowed(url) {
         builder.danger_accept_invalid_certs(true)
     } else {
         builder
-    }
+    })
 }
 
 impl Es {
@@ -1471,15 +1603,20 @@ impl Es {
         // mints a self-signed one on first start; a non-loopback node must
         // present a certificate the system roots trust, or the admin key
         // this client sends is readable by a man in the middle. A supplied
-        // CA certificate is trusted as an extra root instead: a remote node
-        // serving its own self-signed certificate then verifies, with no
-        // bypass anywhere.
-        let ca_cert = ca_cert.map(|path| load_ca_cert(&path)).transpose()?;
+        // certificate replaces the system roots (see `with_node_tls_policy`):
+        // a remote node serving exactly that self-signed certificate then
+        // verifies, and anything else must chain to it for the right host.
+        // No explicit certificate falls back to `XERJ_CA_CERT`, so every
+        // client built here (not only index/map/status) has the escape hatch.
+        let ca_cert = ca_cert
+            .or_else(env_ca_cert)
+            .map(|path| load_ca_cert(&path))
+            .transpose()?;
         let http = with_node_tls_policy(
             node_blocking_builder(url).timeout(Duration::from_secs(300)),
             url,
             ca_cert.as_ref(),
-        )
+        )?
         .build()
         .context("build http client")?;
         Ok(Es {
@@ -1598,12 +1735,17 @@ impl Es {
     /// True when `ping` failed because the node presented a certificate this
     /// machine does not trust. reqwest's Display hides the source chain, so
     /// this reads the full chain like `ping_failure_is_auth` does: the
-    /// rustls refusal names its cause `UnknownIssuer`, and a certificate
-    /// whose name does not match the address used fails with
-    /// `not valid for name`.
+    /// rustls refusal names its cause `UnknownIssuer`, a certificate whose
+    /// name does not match the address used fails with `not valid for
+    /// name`, and every other certificate refusal (`BadSignature` from a
+    /// different self-signed certificate under a pin, an expired
+    /// certificate) is an `invalid peer certificate` / `InvalidCertificate`.
     pub fn ping_failure_is_tls_cert(err: &anyhow::Error) -> bool {
         let text = format!("{err:#}");
-        text.contains("UnknownIssuer") || text.contains("not valid for name")
+        text.contains("UnknownIssuer")
+            || text.contains("not valid for name")
+            || text.contains("invalid peer certificate")
+            || text.contains("InvalidCertificate")
     }
 
     pub fn ping(&self) -> Result<Value> {
@@ -4672,6 +4814,7 @@ mod tests {
             "https://node.invalid:9200",
             None,
         )
+        .unwrap()
         .timeout(std::time::Duration::from_secs(10))
         .build()
         .unwrap();
@@ -4713,6 +4856,7 @@ mod tests {
             "https://node.invalid:9200",
             None,
         )
+        .unwrap()
         .timeout(std::time::Duration::from_secs(10))
         .build()
         .unwrap();
@@ -4733,6 +4877,7 @@ mod tests {
             "https://node.invalid:9200",
             Some(&cert),
         )
+        .unwrap()
         .timeout(std::time::Duration::from_secs(10))
         .build()
         .unwrap();
@@ -4769,6 +4914,7 @@ mod tests {
             "https://node.invalid:9200",
             Some(&cert),
         )
+        .unwrap()
         .timeout(std::time::Duration::from_secs(10))
         .build()
         .unwrap();
@@ -4808,6 +4954,142 @@ mod tests {
             );
         }
         other_server.join().unwrap();
+    }
+
+    /// A CA certificate (and its private key) plus a leaf for `names` signed
+    /// by it: the shape of an organisation CA handed over as `--ca-cert`.
+    /// Returns (CA PEM, leaf DER, leaf key DER).
+    fn ca_and_leaf_for(
+        ca: &(rcgen::Certificate, rcgen::KeyPair),
+        names: &[&str],
+    ) -> (Vec<u8>, Vec<u8>) {
+        let leaf_key = rcgen::KeyPair::generate().expect("leaf key");
+        let leaf =
+            rcgen::CertificateParams::new(names.iter().map(|n| n.to_string()).collect::<Vec<_>>())
+                .expect("leaf params")
+                .signed_by(&leaf_key, &ca.0, &ca.1)
+                .expect("sign leaf");
+        (leaf.der().to_vec(), leaf_key.serialize_der())
+    }
+
+    fn test_ca() -> (rcgen::Certificate, rcgen::KeyPair) {
+        let key = rcgen::KeyPair::generate().expect("CA key");
+        let mut params = rcgen::CertificateParams::new(Vec::<String>::new()).expect("CA params");
+        params.is_ca = rcgen::IsCa::Ca(rcgen::BasicConstraints::Unconstrained);
+        params
+            .distinguished_name
+            .push(rcgen::DnType::CommonName, "xerj test corp CA");
+        let cert = params.self_signed(&key).expect("self-sign CA");
+        (cert, key)
+    }
+
+    /// #3196 review, finding 1: `--ca-cert corp-ca.pem` must not let any
+    /// other holder of a certificate from that CA impersonate the node. The
+    /// hostname check is skipped only for the exact handed-over
+    /// certificate; a leaf that merely chains to it must match the host in
+    /// the URL. The node URL is `https://node.example:<port>`, resolved to
+    /// the loopback test server, so the name the client checks is
+    /// `node.example` (and the URL is not loopback, so no bypass applies).
+    #[test]
+    fn ca_cert_that_is_a_ca_still_checks_the_hostname_of_chained_leaves() {
+        let ca = test_ca();
+        let ca_pem = ca.0.pem();
+        let dir = tempfile::tempdir().expect("test tempdir");
+        let path = dir.path().join("corp-ca.pem");
+        std::fs::write(&path, &ca_pem).expect("write CA");
+        let cert = super::load_ca_cert(&path).expect("load CA");
+
+        let client_for = |addr: std::net::SocketAddr| {
+            super::with_node_tls_policy(
+                super::node_blocking_builder("https://node.example:9200"),
+                "https://node.example:9200",
+                Some(&cert),
+            )
+            .unwrap()
+            .resolve("node.example", addr)
+            .timeout(std::time::Duration::from_secs(10))
+            .build()
+            .unwrap()
+        };
+
+        // Another host's certificate from the same CA: refused on the name.
+        let (impostor_der, impostor_key) = ca_and_leaf_for(&ca, &["dev.corp"]);
+        let (addr, _, server) = spawn_tls_server(impostor_der, String::new(), impostor_key);
+        let client = client_for(addr);
+        for _ in 0..2 {
+            let debug = format!(
+                "{:?}",
+                client
+                    .get(format!("https://node.example:{}/", addr.port()))
+                    .send()
+                    .expect_err("a dev.corp certificate must not pass for node.example")
+            );
+            assert!(
+                debug.contains("NotValidForName"),
+                "the refusal must be the hostname, got: {debug}"
+            );
+        }
+        server.join().unwrap();
+
+        // The node's own certificate from that CA: verifies normally.
+        let (node_der, node_key) = ca_and_leaf_for(&ca, &["node.example"]);
+        let (addr, _, server) = spawn_tls_server(node_der, String::new(), node_key);
+        let client = client_for(addr);
+        for _ in 0..2 {
+            let resp = client
+                .get(format!("https://node.example:{}/", addr.port()))
+                .send()
+                .expect("a CA-issued certificate for the node's own name must verify");
+            assert!(resp.status().is_success(), "got {}", resp.status());
+        }
+        server.join().unwrap();
+    }
+
+    /// #3196 review, finding 2: every `Es` constructor, including the plain
+    /// `Es::new` that `xerj search`, `remove`, `status`, `def`, `eval`,
+    /// `gain`, `memory`, `budget`, `xc` and `feedback` use, honours
+    /// `XERJ_CA_CERT` when no explicit certificate is passed. Run in a child
+    /// process so the env var never leaks into tests running concurrently.
+    #[test]
+    fn plain_constructors_honour_xerj_ca_cert() {
+        let dir = tempfile::tempdir().expect("test tempdir");
+        let missing = dir.path().join("env-no-such-file.pem");
+        let out = std::process::Command::new(std::env::current_exe().unwrap())
+            .args([
+                "--exact",
+                "esclient::tests::plain_constructors_honour_xerj_ca_cert_child",
+                "--ignored",
+                "--nocapture",
+                "--test-threads=1",
+            ])
+            .env("XERJ_CA_CERT", &missing)
+            .output()
+            .expect("run child test");
+        let text = format!(
+            "{}{}",
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr)
+        );
+        assert!(out.status.success(), "{text}");
+        assert!(
+            text.contains("1 passed"),
+            "the child test must have run: {text}"
+        );
+    }
+
+    #[test]
+    #[ignore = "child half of plain_constructors_honour_xerj_ca_cert"]
+    fn plain_constructors_honour_xerj_ca_cert_child() {
+        let env = std::env::var("XERJ_CA_CERT").expect("run by the parent test only");
+        for built in [
+            Es::new("https://node.invalid:9200", None).map(|_| ()),
+            Es::with_bulk_timeout("https://node.invalid:9200", None, 30).map(|_| ()),
+            Es::with_ca_cert("https://node.invalid:9200", None, None).map(|_| ()),
+        ] {
+            let err = format!("{:#}", built.expect_err("XERJ_CA_CERT must be read"));
+            assert!(err.contains(&env), "{err}");
+            assert!(err.contains("XERJ_CA_CERT"), "{err}");
+        }
     }
 
     /// `--ca-cert` loads a PEM file, and a bad file fails with the path and
@@ -4896,6 +5178,13 @@ mod tests {
             "endpoint unreachable: https://10.200.0.1:9200: certificate not valid for name \"10.200.0.1\""
         );
         assert!(Es::ping_failure_is_tls_cert(&name_err));
+        // #3196 review, finding 4: a different self-signed certificate
+        // under a pin can fail with BadSignature; that is a certificate
+        // refusal too and must get the --ca-cert hint.
+        let bad_sig = anyhow::anyhow!(
+            "endpoint unreachable: https://10.200.0.1:9200: invalid peer certificate: BadSignature"
+        );
+        assert!(Es::ping_failure_is_tls_cert(&bad_sig));
         let conn_err = anyhow::anyhow!(
             "endpoint unreachable: http://127.0.0.1:9: Connection refused (os error 111)"
         );

@@ -3779,6 +3779,7 @@ async fn run_autoindex_remove(ctx: &Ctx, args: &Value) -> Value {
     let api_key = api_key_from_header(ctx.auth.clone());
     let joined = tokio::task::spawn_blocking(move || {
         xerj_autoindex::remove::execute(xerj_autoindex::remove::RemoveRequest {
+            ca_cert: None,
             url,
             api_key,
             prefix,
