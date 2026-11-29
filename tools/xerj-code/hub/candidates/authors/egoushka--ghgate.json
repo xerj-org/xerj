@@ -8,15 +8,15 @@
   {
    "repo": "ghgate",
    "url": "https://github.com/Egoushka/ghgate",
-   "sha": "bfbd4f20c4ec86e1831b7530ccb77e308fdeaa69",
-   "licence": "MIT (LICENSE file at pin bfbd4f20c4ec, GitHub licence API 2026-11-29)",
+   "sha": "cd6bbf6cf1e1c16dc12432eb59b27b491cf12725",
+   "licence": "MIT (LICENSE file at pin cd6bbf6cf1e1, GitHub licence API 2026-11-29)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-29T10:20Z",
     "consent_receipt": "bd91523c19cb",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-29T10:20Z (receipt bd91523c19cb); pinned to the default-branch head. LICENSE file at pin bfbd4f20c4ec detected as MIT by the GitHub licence API on 2026-11-29; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-29T10:20Z (receipt bd91523c19cb); pinned to the default-branch head. LICENSE file at pin cd6bbf6cf1e1 detected as MIT by the GitHub licence API on 2026-11-29; used under that licence with attribution."
    }
   }
  ]

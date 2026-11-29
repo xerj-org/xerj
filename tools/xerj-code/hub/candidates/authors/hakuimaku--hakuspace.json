@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on hyprland-dotfiles, dotfiles, niri-dotfiles queries this for how hakuimaku/hakuspace implements it: This is just a personal dotfiles. Multi-WM support: Hyprland, Niri, MangoWM and Labwc (selected work: src/core, scripts)",
+ "domain": "an agent working on hyprland-dotfiles, dotfiles, niri-dotfiles queries this for how hakuimaku/hakuspace implements it: A custom-designed desktop interface for Linux that lets you switch between a sleek modern look and a nostalgic retro style (selected work: src/core, scripts)",
  "repos": [
   {
    "repo": "hakuspace",
