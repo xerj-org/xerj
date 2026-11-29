@@ -24,12 +24,14 @@ on:
       - 'landing/**'
       - 'content/**'
       - 'scripts/seo/**'
+      - 'scripts/math-corpus/**'
       - '.github/workflows/seo.yml'
   pull_request:
     paths:
       - 'landing/**'
       - 'content/**'
       - 'scripts/seo/**'
+      - 'scripts/math-corpus/**'
       - '.github/workflows/seo.yml'
 
 permissions:
@@ -115,6 +117,11 @@ jobs:
 
       - name: Open Graph card is the committed render
         run: python3 scripts/seo/mk_og_card.py --check
+
+      - name: Mathematics corpus page matches its data
+        run: |
+          python3 scripts/math-corpus/test_math_corpus.py
+          python3 scripts/math-corpus/refresh.py --check
 
       - name: SEO invariants
         run: python3 scripts/seo/seo_lint.py
