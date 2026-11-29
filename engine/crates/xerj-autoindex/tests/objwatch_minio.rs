@@ -20,6 +20,10 @@
 //! ```
 //!
 //! Credentials come from the environment, never from a literal in this file.
+#![allow(
+    clippy::disallowed_methods,
+    reason = "integration test; the #1122 rule (engine/clippy.toml) guards the shipped node"
+)]
 
 use anyhow::Result;
 use std::sync::atomic::{AtomicU64, Ordering};

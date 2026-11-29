@@ -10,6 +10,13 @@
 //!
 //! This crate is engine-agnostic: changes leave through [`change::Sink`],
 //! which the node implements in-process (`xerj-api/src/sources_api.rs`).
+#![cfg_attr(
+    test,
+    allow(
+        clippy::disallowed_methods,
+        reason = "unit tests may start std threads; the #1122 rule (engine/clippy.toml) guards the shipped node"
+    )
+)]
 
 pub mod change;
 pub mod cli;

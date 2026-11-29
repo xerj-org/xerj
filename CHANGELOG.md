@@ -7,6 +7,54 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- **A refused thread no longer aborts the node at the last ten std spawn sites (#1122, #3750).** Creating or restoring a database source at the thread or memory limit used to abort the node (`Builder::spawn(..).expect(..)`). Now the source shows `state: error` with a message, and the node stays up. Hybrid search legs, the `.seg`/`.sidx` and batch fsync helpers, the trash reaper, three child reapers, the autoindex search helpers and the per-folder skill watches now start through `xerj_common::thread_spawn`. When a thread is refused, the work runs on the calling thread, is left to the boot sweep, or is reported, depending on the site. Under the memory gate, hybrid legs run one after another. `engine/clippy.toml` makes the four std spawns a clippy error so they cannot come back.
+
+### Added
+
+- Deterministic `cyber.score` calculator in `xerj_common::cyber_score`
+  (Refs #2775, #2767, #2769): native CVSS v3.1 (Base, Temporal, Environmental)
+  and CVSS v4.0 (CVSS-B, CVSS-BT, CVSS-BE, CVSS-BTE via MacroVector `EQ1..EQ6`
+  lookup and severity-distance interpolation) calculators in Rust, EPSS and
+  CISA KEV context with hub corpus provenance and fetch dates (absent data
+  stated explicitly, never guessed), asset-driven business-impact priority
+  notes, and `ScopeGuard` enforcement when an endpoint target is named.
+  `report_sha256` is an unkeyed integrity digest, so `verify_json` checks
+  consistency only; `CyberScoreReport::recheck_scope` re-authorizes a
+  deserialized report against the caller's own `ScopeGuard`.
+- A shared cyber finding schema and evidence-gated report (Refs #2767, #2769):
+  a typed `CyberFinding` (scenario, CWE, source or endpoint location,
+  severity/CVSS, corpus evidence, status, confidence/abstain) in
+  `xerj_common::cyber_finding`. Non-abstained findings without evidence are
+  refused or turned into abstentions, a CVSS v3.1 or v4.0 vector must agree
+  with the stored score and severity (checked with the `cyber_score`
+  calculator), black-box and exploitability findings
+  require a `ScopeGuard` and echo it, and reports carry an RFC 8785 SHA-256
+  receipt. A shared library primitive, not a wired cyber recipe.
+- **`wait_for_active_shards` on document writes (#3757, part of #1170).**
+  Index, auto-id index, `_create`, `_update`, `DELETE /{index}/_doc/{id}`
+  and `_bulk` used to accept the parameter and ignore it. They now read
+  `wait_for_active_shards` (`all` or a non-negative count of copies,
+  primary included) and `timeout` (default `1m`). Before the write is
+  applied or forwarded, the node that received it waits until the shard's
+  primary plus the replicas that are in its in-sync set and answer a
+  liveness probe reach the count; otherwise it answers
+  `503 unavailable_shards_exception` and writes nothing. A replica that has
+  stopped answering is not counted even before a failed write has dropped
+  it from the in-sync set. The check runs before the write, as in ES: a
+  replica that stops after its probe and before the primary copies the write
+  still leaves the write on the primary (the existing quorum and
+  `replica_not_acknowledged` path). A write to an index that does not exist
+  answers as before (a `DELETE` is a `404` at once). In `_bulk` only the
+  affected actions fail, and one `timeout` covers the whole request. `all`
+  means the primary plus every replica the shard plan placed. Single-node
+  mode holds one copy: `all`, `0` and `1` run, `2` or more time out. A bad
+  value is a 400. Without the parameter nothing changes. Not covered yet:
+  `wait_for_active_shards` on create index, the
+  `index.write.wait_for_active_shards` setting, and the native `/v1` routes.
+  The count is read from the receiving node's applied in-sync set, which can
+  briefly lag the raft log; the primary does not check it again, and the
+  primary itself is counted without a probe.
+
 ## [1.0.0-rc.105] - 2026-11-23
 
 <!-- notes-exempt: #3341 #3343 (CLA signatures, .contributors only) -->
@@ -1052,6 +1100,19 @@ The model, its bundle and its serve rule are those of rc.102.
   `_search/template` and `_msearch/template` do not read the setting yet.
 - The CSV extractor now caps one record at 16 MiB of decoded bytes (issue [#3201](https://github.com/xerj-org/xerj/issues/3201)). A quoted field may span newlines, so a single record could previously be as large as the whole input stream: the parser buffered it all before returning it. An oversize record is now counted as junk and extraction stops there, with the records before it still indexed; an oversize header row junks the file instead of failing it, so one hostile file cannot abort the whole autoindex run.
 - The SQL dump, XML, log and plain-text extractors now cap per-unit allocations (issue [#3211](https://github.com/xerj-org/xerj/issues/3211)). One tuple with more values than the 512-field per-record cap keeps only the first 512, and one quoted SQL string value is truncated at the 1 MiB head cap; XML elements nested past 128 deep have their subtree skipped instead of growing record keys quadratically; log `key=value` lifting stops at the 512-field cap; plain-text lines stored in the chunk window are truncated to the 8 KiB chunk cap, so the window can no longer reach 640 MiB. In every case the rest of the file still extracts.
+- `xerj brain` no longer reports "nothing indexable" when the brain meta document is absent or predates `nodes_index`: an unanswerable live-node count is now reported as unverified instead of being read as zero, while a confirmed zero still takes the empty-corpus exit. (issue [#3077](https://github.com/xerj-org/xerj/issues/3077))
+- Autoindex clients no longer accept any TLS certificate on non-loopback node URLs: the certificate bypass now applies only to loopback nodes, which mint a self-signed certificate on first start, and a non-loopback node must present a certificate the system roots trust. Before this, the bulk client sent the admin API key over a connection that accepted any certificate, so a man in the middle on a non-loopback node URL could read the key and every indexed document. This covers every autoindex-family node client (index, map, status, remove, `xerj search`, `status`, `def`, `eval`, `gain`, `memory`, `budget`, `xc`, feedback and the catalog side reads), so a non-loopback node that serves the self-signed certificate it minted on first start now needs `XERJ_CA_CERT=<file>` (or `--ca-cert <file>` on `autoindex` index, map, status and remove). The node presenting exactly that certificate is accepted at any address; any other certificate must chain to it and be valid for the URL's host, so passing an organisation CA does not let other holders of its certificates impersonate the node. (issue [#3195](https://github.com/xerj-org/xerj/issues/3195))
+- An alias filter declared on one member no longer applies to every member:
+  `_search`, `_count`, `_msearch`, `_delete_by_query`, `_update_by_query`,
+  EQL and `_cat/count` now pair each member's filter with its own index, so
+  a partially filtered alias stops silently dropping the unfiltered members'
+  documents (#3065).
+- A malformed alias filter no longer lets `_msearch` / `_msearch/template`
+  run the sub-request unfiltered: the parse failure now fails that item
+  only, instead of adding a second response and leaking the documents the
+  alias hides. Alias filters also get the unqueryable-`exists` rewrite the
+  user query gets, so an `exists` filter on an `index: false` field with no
+  doc values matches nothing instead of matching from source (#3185).
 
 ## [1.0.0-rc.102] - 2026-11-06
 
