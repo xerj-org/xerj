@@ -3991,6 +3991,29 @@ impl Engine {
 
     async fn delete_index_local_inner(&self, name: &str) -> Result<()> {
         self.ensure_cluster_state_writable()?;
+        // Reserve the name BEFORE taking the handle out of the map (#3745
+        // review). Inserting it afterwards, unconditionally, overwrote the
+        // reservation of a restore swap that took it in between, and the
+        // delete then freed it while the restore was still renaming the
+        // same directory. A name that is already held belongs to another
+        // delete or a restore swap: refuse, or answer 404 when nothing by
+        // that name is left to delete.
+        let reservation = match NameReservation::take(&self.deleting_names, name) {
+            Some(r) => r,
+            None if !self.indices.contains_key(name) && !self.failed_indices.contains_key(name) => {
+                return Err(EngineError::Common(
+                    xerj_common::XerjError::index_not_found(name),
+                ));
+            }
+            None => {
+                return Err(EngineError::Common(
+                    xerj_common::XerjError::index_unavailable(
+                        name,
+                        "a delete or a restore of this index is in progress",
+                    ),
+                ));
+            }
+        };
         match self.indices.remove(name).map(|(_, v)| v) {
             Some(idx) => {
                 // #3274: the index is unregistered (new requests get 404).
@@ -3999,7 +4022,6 @@ impl Engine {
                 // handles before the directory goes. A handle that outlives
                 // the window does not block the delete: the directory is
                 // renamed into the trash, and its removal is retried there.
-                self.deleting_names.insert(name.to_string(), ());
                 idx.abort_background_tasks();
                 Self::quiesce_for_delete(name, &idx).await;
                 // The handle is pulled out of the map first so no write can
@@ -4014,7 +4036,7 @@ impl Engine {
                 // a delete that did not happen leaves the index addressable
                 // and the operator can retry it.
                 let deleted = idx.delete_all_data().await;
-                self.deleting_names.remove(name);
+                drop(reservation);
                 if let Err(e) = deleted {
                     idx.resume_merge_scheduling();
                     self.indices.insert(name.to_string(), idx);
@@ -4038,6 +4060,7 @@ impl Engine {
                 // the index would reappear on the next boot.
                 self.remove_index_dir(name)?;
                 self.failed_indices.remove(name);
+                drop(reservation);
             }
         }
 
@@ -8087,5 +8110,43 @@ mod restore_rollback_failure_tests {
 
         // The name stays reserved: nothing may be created over the slot.
         assert!(engine.get_or_create_index(name).is_err());
+    }
+
+    /// #3745 review round 2, finding B: a delete took the handle out of the
+    /// map and only then wrote the name into `deleting_names`
+    /// unconditionally, removing it again when done. A restore swap that
+    /// reserved the name in between had its reservation overwritten and then
+    /// freed by the delete, and both acted on the same directory. The delete
+    /// now takes the reservation first and refuses a name that is held.
+    #[tokio::test]
+    async fn delete_refuses_a_name_a_restore_swap_holds() {
+        let dir = tempfile::TempDir::new().unwrap();
+        let mut config = xerj_common::config::Config::default();
+        config.server.data_dir = dir.path().to_str().unwrap().to_string();
+        let engine = Engine::new(config).unwrap();
+        let name = "held-by-restore-3745";
+        engine.create_index(name, Schema::empty()).unwrap();
+
+        // What a restore swap holds while it works on the directory.
+        let reservation = NameReservation::take(&engine.deleting_names, name).unwrap();
+        let refused = engine.delete_index_local(name).await;
+        assert!(refused.is_err(), "delete of a reserved name is refused");
+        assert!(
+            engine.deleting_names.contains_key(name),
+            "the restore's reservation is still in place"
+        );
+        assert!(engine.get_index(name).is_ok(), "the index was not touched");
+        assert!(
+            dir.path().join(name).is_dir(),
+            "its directory is still there"
+        );
+
+        drop(reservation);
+        engine.delete_index_local(name).await.unwrap();
+        assert!(!engine.deleting_names.contains_key(name));
+        assert!(engine.get_index(name).is_err());
+        // A duplicate delete of a name that is gone is still a 404.
+        let again = engine.delete_index_local(name).await.unwrap_err();
+        assert!(again.to_string().contains("index not found"), "{again}");
     }
 }
