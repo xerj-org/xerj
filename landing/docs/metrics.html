@@ -285,7 +285,7 @@
     <div class="item">xerj_memory_limit_bytes<span class="dsc">Resolved process memory limit. With no cap configured this is the machine's memory size.</span></div>
     <div class="item">xerj_memory_watermark_bytes<span class="dsc">RSS level at which the memory breaker engages. 0 means the check is off.</span></div>
   </div>
-  <p>Alert examples: <code>sum(xerj_raft_is_leader) != 1</code>, <code>max by (index, shard) (xerj_shard_placed_replicas - xerj_shard_in_sync_replicas) &gt; 0</code>, <code>rate(xerj_breaker_rejections_total[5m]) &gt; 0</code>. Primary promotion is not implemented yet (<a href="https://github.com/xerj-org/xerj/issues/1170" rel="external">#1170</a>). If a primary's node stops, these series show it, but writes to that shard keep failing until the node comes back.</p>
+  <p>Alert examples: <code>sum(xerj_raft_is_leader) != 1</code>, <code>max by (index, shard) (xerj_shard_placed_replicas - xerj_shard_in_sync_replicas) &gt; 0</code>, <code>rate(xerj_breaker_rejections_total[5m]) &gt; 0</code>. Primary promotion is not implemented yet (<a href="https://github.com/xerj-org/xerj/issues/1170" rel="external">#1170</a>). These series do not detect a stopped primary: there is no liveness tracking yet, <code>xerj_cluster_members</code> counts configured members, the <code>xerj_shard_*</code> gauges leave the primary out, and nacks are counted only by a primary that is running. If a primary's node stops, writes to its shards fail until the node comes back, and the shard and nack alerts above stay silent. If that node was also the Raft leader, the survivors elect a new one (<code>xerj_raft_term</code> goes up), which says nothing about its shards.</p>
 
   <h2>Scrape config</h2>
 <pre class="code"># prometheus.yml
