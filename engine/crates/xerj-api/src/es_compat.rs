@@ -3424,6 +3424,14 @@ pub async fn put_mapping(
                     return ApiError::new(e).into_response();
                 }
             };
+            // #3308 review: unknown per-field analyzers are refused HERE, in
+            // the plan phase, for every target. `add_fields` checks too, but
+            // in cluster mode the update is committed to the cluster log
+            // first and only fails when each node applies it, which the
+            // client saw as a 500 (and every replay failed again).
+            if let Err(error) = idx.validate_mapping_analyzers(&parsed) {
+                return ApiError::new(xerj_common::XerjError::from(error)).into_response();
+            }
             for field in parsed {
                 if let Some(existing_field) = current.field(&field.name) {
                     if existing_field.field_type != field.field_type {

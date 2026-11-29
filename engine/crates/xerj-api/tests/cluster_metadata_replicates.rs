@@ -472,6 +472,56 @@ async fn index_metadata_propagates_and_a_new_leader_still_commits() {
     }
 }
 
+/// #3316 review: an unknown per-field analyzer in `PUT _mapping` was
+/// checked only by `Index::add_fields`, which in cluster mode runs when each
+/// member APPLIES the already-committed mapping command. The client got a
+/// 500 internal error instead of the 400 `mapper_parsing_exception`, and the
+/// failing command stayed in the log. The handler's plan phase must refuse
+/// it before anything is proposed.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn put_mapping_with_an_unknown_analyzer_is_a_400_before_it_is_proposed() {
+    let members = ring(true).await;
+    let dead = [false, false, false];
+    let leader = wait_leader(&members, &dead).await;
+    let follower = (0..3).find(|i| *i != leader).expect("a follower");
+    let (status, body) = put_json(
+        &members[follower].app,
+        "/pf_unknown",
+        json!({ "mappings": { "properties": { "title": { "type": "text" } } } }),
+    )
+    .await;
+    assert!(status.is_success(), "create: {status} {body}");
+    for member in &members {
+        wait_status(&members, member, "/pf_unknown", StatusCode::OK).await;
+    }
+    let (status, body) = put_json(
+        &members[follower].app,
+        "/pf_unknown/_mapping",
+        json!({ "properties": { "body": { "type": "text", "analyzer": "nope" } } }),
+    )
+    .await;
+    assert_eq!(
+        status,
+        StatusCode::BAD_REQUEST,
+        "unknown analyzer must be refused with 400: {body}"
+    );
+    assert_eq!(body["error"]["type"], "mapper_parsing_exception", "{body}");
+    assert!(
+        body.to_string().contains("unknown analyzer [nope]"),
+        "{body}"
+    );
+    for member in &members {
+        let (_, mapping) = get(&member.app, "/pf_unknown/_mapping").await;
+        assert!(
+            !mapping.to_string().contains("nope"),
+            "the refused field must not reach any member: {mapping}"
+        );
+    }
+    for member in &members {
+        let _ = member.shutdown.send(true);
+    }
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_ring_with_no_leader_does_not_create_the_index() {
     let members = ring(false).await;

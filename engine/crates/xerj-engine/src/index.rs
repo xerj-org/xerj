@@ -34358,17 +34358,24 @@ impl Index {
     /// companion together. Validate and persist the complete candidate schema
     /// before publishing it so a later-field failure cannot leave half of that
     /// contract visible.
+    /// #3308: refuse an unknown per-field analyzer (recursing into
+    /// multi-fields) against this index's live analyzer registry, as a
+    /// 400-class invalid-mapping error. `add_fields` calls it; mapping
+    /// handlers call it in their plan phase too, before anything is
+    /// published or (in cluster mode) committed to the cluster log, where a
+    /// late failure would surface as an internal error on every apply.
+    pub fn validate_mapping_analyzers(&self, fields: &[FieldConfig]) -> Result<()> {
+        validate_field_analyzers(fields, &self.registry)
+            .map_err(|reason| EngineError::Common(xerj_common::XerjError::invalid_mapping(reason)))
+    }
+
     pub async fn add_fields(self: &Arc<Self>, fields: Vec<FieldConfig>) -> Result<()> {
         if fields.is_empty() {
             return Ok(());
         }
         // #3308: refuse an unknown per-field analyzer against the live
         // registry before any schema mutation.
-        if let Err(reason) = validate_field_analyzers(&fields, &self.registry) {
-            return Err(EngineError::Common(
-                xerj_common::XerjError::invalid_mapping(reason),
-            ));
-        }
+        self.validate_mapping_analyzers(&fields)?;
         let mut schema = self.schema.write().await;
         let current = schema.clone();
         let activates_embedder =
