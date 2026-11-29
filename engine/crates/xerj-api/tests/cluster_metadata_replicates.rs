@@ -4187,6 +4187,24 @@ async fn sla_metrics_show_leadership_a_missed_copy_and_its_backfill() {
         tokio::time::sleep(Duration::from_millis(20)).await;
     }
 
+    // Review of #3749, finding 3a: a write the primary applied but could
+    // not copy at all (its read-back failed) drops every in-sync replica.
+    // Each dropped replica is a nack, as on the normal path: 1 + 2.
+    xerj_api::cluster_shard::mark_shard_copies_stale_for_test(
+        &members[primary].state,
+        "orders",
+        &id,
+    )
+    .await;
+    assert_eq!(
+        sample(
+            &scrape(&members[primary]).await,
+            "xerj_replication_nacks_total"
+        ),
+        Some(3.0),
+        "both in-sync replicas dropped after an uncopyable write are nacks"
+    );
+
     for member in &members {
         let _ = member.shutdown.send(true);
     }

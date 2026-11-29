@@ -159,8 +159,10 @@ pub struct Metrics {
     /// `index` and `shard`. `placed - in_sync > 0` is an under-replicated
     /// shard.
     pub shard_placed_replicas: IntGaugeVec,
-    /// Replica copies of an applied primary write that did not acknowledge
-    /// it (each such replica leaves the in-sync set).
+    /// In-sync replicas dropped after a write the primary applied: one did
+    /// not acknowledge its copy, or the primary could not build the copy at
+    /// all. Counted per replica per write; the replica leaves the in-sync set
+    /// only when that shrink commits through Raft.
     pub replication_nacks: IntCounter,
     /// Documents a primary copied onto a lagging replica in backfill passes
     /// that completed and re-published the replica as in sync.
@@ -430,7 +432,7 @@ impl Metrics {
         .map_err(|e| XerjError::internal(format!("metrics: {e}")))?;
         let replication_nacks = IntCounter::with_opts(Opts::new(
             "xerj_replication_nacks_total",
-            "Replica copies of an applied primary write that did not acknowledge it",
+            "In-sync replicas that did not receive and acknowledge a write the primary applied, per replica per write",
         ))
         .map_err(|e| XerjError::internal(format!("metrics: {e}")))?;
         let replica_backfill_docs = IntCounter::with_opts(Opts::new(
