@@ -1,9 +1,9 @@
 {
- "corpus": "larsboes--sjel",
+ "corpus": "larsboes--sjel-archive",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Rust queries this for how larsboes/Sjel implements it: Your life's data on your own devices, with one assistant that can act on it (selected work: capabilities, dashboard)",
+ "domain": "an agent working on Rust queries this for how larsboes/sjel-archive implements it: Your life's data on your own devices, with one assistant that can act on it (selected work: capabilities, dashboard)",
  "repos": [
   {
    "repo": "Sjel",
