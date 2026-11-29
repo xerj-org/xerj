@@ -18,7 +18,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   is retried until its segment catalogue and segment files agree, and the
   manifest now lists the indices actually copied, with `state: PARTIAL` or
   `FAILED` and `failures` when a requested index is missing. Snapshots
-  written by earlier builds restore unverified. See
+  written by earlier builds restore unverified. During the swap the index
+  name is reserved, so an auto-creating write is refused instead of opening
+  a second index over the directory; a rollback that itself fails keeps the
+  previous copy under `_restore` and says so. A snapshot is built in a
+  hidden directory and renamed in, so retaking a name only replaces the
+  previous snapshot when the new one is `SUCCESS`. A restore needs free
+  space for a full copy of the selected indices. See
   docs/SNAPSHOT_AND_RESTORE.md.
 
 ### Added

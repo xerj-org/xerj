@@ -186,6 +186,25 @@ copied). The HTTP status is still 200, as in Elasticsearch.
 `manifest.json` is written last, through a temporary file, `fsync` and rename.
 A snapshot directory without a manifest is not a usable snapshot.
 
+The whole snapshot is first built in a hidden sibling directory,
+`<location>/.<snapshot>.building-<uuid>`, and renamed to `<location>/<snapshot>`
+only after its manifest is on disk. Taking a snapshot again under a name that
+already holds one (a directory with a `manifest.json`) is allowed, since there
+is no route to delete a snapshot:
+
+- a `SUCCESS` attempt replaces the previous snapshot: the old directory is
+  renamed to `.<snapshot>.replaced-<uuid>`, the new one is renamed in, and the
+  old one is then removed;
+- a `PARTIAL` or `FAILED` attempt is discarded and the previous snapshot stays
+  exactly as it was. The response carries the attempt's own `state` and
+  `failures` plus `"previous_snapshot_kept": true`.
+
+A crash during a create leaves at most a `.<snapshot>.building-<uuid>` (and,
+mid-replacement, a `.<snapshot>.replaced-<uuid>`) directory in the repository.
+Neither is cleaned up automatically. A `.replaced-` directory is a complete
+earlier snapshot: rename it back to `<snapshot>` if `<snapshot>` is missing.
+A `.building-` directory without a `manifest.json` can be deleted.
+
 ### Response
 
 The operation is synchronous. There is no `wait_for_completion` on create. The
@@ -289,10 +308,27 @@ the staging directory is removed.
 4. the index is reopened and its persisted ES mapping reloaded,
 5. the previous directory is removed through `<data_dir>/_trash`.
 
+During steps 1 to 4 the index name is reserved the same way a delete reserves
+it, so a bulk or index request that would auto-create the index is refused
+(`resource_already_exists_exception`) instead of opening a second, empty index
+over the directory being swapped. Requests in that window fail; they are not
+queued. A restore of an index that is being deleted, or whose swap another
+restore is running, is refused for that index.
+
 If step 4 fails (for example a mapping blob that does not parse), the restored
 copy is moved away, the previous directory is renamed back, and the previous
 handle is put back in service, so that index keeps its previous data and keeps
-accepting writes. The restore then returns HTTP 500 naming each index that was
+accepting writes. Its merge scheduling, HNSW stale rebuild and SQ8 code-store
+walks are restarted.
+
+If that rollback itself fails (one of its renames returns an error), the
+previous copy is left at `_restore/<uuid>/old/<index>`, the staging directory
+is not removed, and the error says the previous copy was NOT put back and
+names its path. The index name stays reserved until the node restarts, so
+nothing is created in its place. To recover: stop the node, move
+`_restore/<uuid>/old/<index>` to `<data_dir>/<index>` (remove whatever is at
+`<data_dir>/<index>` first, after checking it is not the only copy), and start
+the node. The restore then returns HTTP 500 naming each index that was
 rolled back and listing the indices that were restored. Indices restored
 before the failure stay restored: the swap is per index, not across indices.
 
@@ -305,6 +341,13 @@ below). The list of index names in the response is the set that was restored.
 Corpus Hub pack built from one, has no `xerj_files` in its manifest. It still
 restores through the same staged swap, but its files cannot be verified; a
 warning is logged for each such index.
+
+**Disk space.** Staging holds a full copy of every selected index under
+`<data_dir>/_restore` next to the live indices until each swap is done, so a
+restore needs free space on the `data_dir` filesystem at least equal to the
+total size of the selected indices in the snapshot. Every staged file is also
+`fsync`ed. If the disk fills during staging, the restore fails before anything
+live is touched and the staging directory is removed.
 
 **Crash during a restore.** The staging directory `<data_dir>/_restore` is not
 opened as an index and is not cleaned at boot. A crash between steps 2 and 3
@@ -496,9 +539,15 @@ Confirmed absent from the code, not merely undocumented:
   `data_dir`.
 - **Compression or encryption of the copy.** Files are copied as they are on
   disk.
-- **Point-in-time consistency across indices,** and any guard against a
-  concurrent restore of the same index. Each index copy is made consistent on
-  its own; see [What gets copied, and when](#what-gets-copied-and-when).
+- **Point-in-time consistency across indices,** and a lock against two
+  restores of the same index. Each index copy is made consistent on its own;
+  see [What gets copied, and when](#what-gets-copied-and-when). Only the swap
+  step of a restore is exclusive per index; two restores can stage the same
+  index at the same time, and the later swap wins.
+- **Fencing late writers after a restore.** A request that still holds the old
+  index handle after the 3-second swap wait can, in principle, still write a
+  file into the restored directory by path. Delete fences this case
+  (#3274); restore does not yet.
 - **Automatic cleanup of an interrupted restore.** See "Crash during a
   restore" above.
 - **Object-storage (`storage.backend = "s3"`) awareness.** A snapshot copies
