@@ -20,6 +20,10 @@
 //! first two hold a port for real and assert the binary dies; the third holds
 //! nothing and asserts it still lives, so a binary that refused to start for
 //! any unrelated reason cannot pass this file.
+#![allow(
+    clippy::disallowed_methods,
+    reason = "integration test; the #1122 rule (engine/clippy.toml) guards the shipped node"
+)]
 
 use std::io::Read;
 use std::net::TcpListener;
