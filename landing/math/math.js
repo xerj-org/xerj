@@ -12,7 +12,7 @@
 
   var scriptSrc = document.currentScript && document.currentScript.src;
   function asset(name) { return scriptSrc ? new URL(name, scriptSrc).href : name; }
-  var graph, entries = {}, snippets = {}, concepts = [], byId = {}, axioms = [];
+  var graph, entries = {}, snippets = {}, envById = {}, concepts = [], byId = {}, axioms = [];
   var gl, prog, posBuf, styleBuf, edgeBuf;
   var cam = { yaw: 0.15, pitch: 0.45, dist: 42, tx: 20, ty: 6, tz: 0 };
   var homeCam = null, targetCam = null;
@@ -137,6 +137,17 @@
       panel.appendChild(el("p", snip.origin + "  " + snip.path + ":" + snip.line));
       panel.appendChild(el("pre", snip.code));
     } else panel.appendChild(el("p", "Source was not found for this entry at the pinned commits."));
+    var env = envById[c.id];
+    if (env) {
+      panel.appendChild(el("h3", "Elaborated by Lean"));
+      var ax = (env.axioms && env.axioms.length) ? env.axioms.join(", ") : "none";
+      panel.appendChild(el("p", "Axiom closure of " + env.decl + " (" + env.kind + "): " + ax + ". Read from the olean with collectAxioms. Not a name match."));
+      panel.appendChild(el("p", "Constants in the type and the value:"));
+      var eu = el("ul");
+      (env.direct || []).forEach(function (d) { eu.appendChild(el("li", d.kind + "  " + d.name)); });
+      if (!eu.childNodes.length) eu.appendChild(el("li", "None."));
+      panel.appendChild(eu);
+    }
     panel.appendChild(el("h3", "Depends on (names in the source)"));
     var down = el("ul");
     (c.dependsOn || []).forEach(function (d) {
@@ -156,8 +167,8 @@
     });
     if (!up.childNodes.length) up.appendChild(el("li", "No other indexed declaration names this one."));
     panel.appendChild(up);
-    panel.appendChild(el("h3", "Path down to an axiom"));
-    panel.appendChild(el("p", "The upper names are the most specific Mathlib theorem written in each declaration, at most six steps. Names marked Init are the shortest extracted bridge from there to a kernel axiom."));
+    panel.appendChild(el("h3", env ? "Name match, not the elaborated proof" : "Path down to an axiom"));
+    panel.appendChild(el("p", "The upper names are the most specific Mathlib theorem written in each declaration, at most six steps. Names marked Init are the shortest extracted bridge from there to a kernel axiom. This path is a name match on source text."));
     var ol = el("ol");
     (c.spine || []).forEach(function (s) {
       var prefix = s.axiom ? "axiom  " : (s.tier === "init" ? "Init  " : "");
@@ -185,7 +196,7 @@
     panel.appendChild(close);
     if (flatList) {
       flatList.textContent = "";
-      plainRungs(c.spine).forEach(function (s) { flatList.appendChild(el("li", s.axiom ? "axiom  " + s.label : s.label)); });
+      displayRungs(c).forEach(function (s) { flatList.appendChild(el("li", s.label)); });
     }
     if (fallback) fallback.hidden = !!gl;
   }
@@ -194,7 +205,7 @@
     var c = byId[id]; if (!c) return;
     plain = c; wantPlain = 1;
     if (reduced) plainT = 1;
-    var top = (plainRungs(c.spine).length || 1) * 1.55;
+    var top = (displayRungs(c).length || 1) * 1.55;
     targetCam = { yaw: 0.05, pitch: 0.05, dist: Math.max(16, top * 1.15), tx: -2.2, ty: top * 0.46, tz: 0 };
     if (!fly || reduced) {
       cam.yaw = targetCam.yaw; cam.pitch = targetCam.pitch; cam.dist = targetCam.dist;
@@ -288,10 +299,29 @@
     flush();
     return rungs;
   }
+  function displayRungs(c) {
+    var e = c && envById[c.id];
+    if (!e) return plainRungs(c && c.spine);
+    var rungs = [];
+    (e.axioms || []).forEach(function (n) {
+      rungs.push({ label: "axiom  " + n, axiom: true, tier: "axiom" });
+    });
+    if (!rungs.length) rungs.push({ label: "no kernel axiom", axiom: false, tier: "init" });
+    (e.direct || []).forEach(function (d) {
+      if (d.kind !== "theorem") return;
+      var short = d.name;
+      if (short.length > 48) short = short.slice(0, 46) + "…";
+      rungs.push({ label: short, axiom: false, tier: "subject" });
+    });
+    var topName = e.decl || c.title || "";
+    if (topName.length > 48) topName = topName.slice(0, 46) + "…";
+    rungs.push({ label: topName, axiom: false, tier: "subject" });
+    return rungs;
+  }
   var Y = 3.6;
   function nodePos(c) {
-    if (!(plain && plainT > 0 && plain.id === c.id && c.spine && c.spine.length)) return [c.x, c.y * Y, c.z];
-    var top = (plainRungs(c.spine).length - 1) * 1.55;
+    if (!(plain && plainT > 0 && plain.id === c.id && displayRungs(c).length)) return [c.x, c.y * Y, c.z];
+    var top = (displayRungs(c).length - 1) * 1.55;
     var t = plainT;
     return [c.x * (1 - t), c.y * Y * (1 - t) + top * t, c.z * (1 - t)];
   }
@@ -324,7 +354,7 @@
       edges.push(x1, y1, z1, col[0], col[1], col[2], a, x2, y2, z2, col[0], col[1], col[2], a);
     }
     if (plain && plain.spine && plainT > 0.05) {
-      var rungs = plainRungs(plain.spine);
+      var rungs = displayRungs(plain);
       for (var i = 1; i < rungs.length; i++) line(0, (i - 1) * 1.55, 0, 0, i * 1.55, 0, accent, 1);
       rungs.forEach(function (s, i) {
         if (s.axiom || i === rungs.length - 1) return;
@@ -392,7 +422,7 @@
       labelLayer.appendChild(span);
     }
     if (plain && plain.spine && plainT > 0.4) {
-      plainRungs(plain.spine).forEach(function (s, i) {
+      displayRungs(plain).forEach(function (s, i) {
         add(s.label, -0.15, i * 1.55, 0, "var(--z-accent)", "left");
       });
       return;
@@ -563,7 +593,8 @@
       },
       orbit: function (dy) { cam.yaw += dy; dirty = true; schedule(); },
       plain: function () { return plain && plain.id; },
-      spine: function () { return plain && (plain.spine || []).map(function (s) { return s.name; }); },
+      spine: function () { return plain && displayRungs(plain).map(function (s) { return s.label; }); },
+      elaborated: function () { return plain && envById[plain.id] ? envById[plain.id].axioms : null; },
       areas: (g.areas || []).map(function (a) { return { name: a.name, x: a.x, major: a.major }; }),
       look: function (x, y, dist) {
         cam.tx = x; cam.ty = y * 3.6; cam.dist = dist; cam.yaw = 0.35; cam.pitch = 0.22;
@@ -588,10 +619,12 @@
   Promise.all([
     fetch(asset("graph.json")).then(function (r) { if (!r.ok) throw new Error("graph " + r.status); return r.json(); }),
     fetch(asset("data.json")).then(function (r) { return r.ok ? r.json() : { entries: [] }; }),
-    fetch(asset("snippets.json")).then(function (r) { return r.ok ? r.json() : {}; })
+    fetch(asset("snippets.json")).then(function (r) { return r.ok ? r.json() : {}; }),
+    fetch(asset("environment.json")).then(function (r) { return r.ok ? r.json() : { concepts: {} }; })
   ]).then(function (parts) {
     (parts[1].entries || []).forEach(function (e) { entries[e.id] = e; });
     snippets = parts[2] || {};
+    envById = (parts[3] && parts[3].concepts) || {};
     boot(parts[0]);
   }).catch(function (err) {
     if (fallback) { fallback.hidden = false; fallback.appendChild(el("p", "The graph did not load (" + err.message + ").")); }

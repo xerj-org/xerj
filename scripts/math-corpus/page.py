@@ -276,7 +276,8 @@ def render(doc: dict) -> str:
   <div class="mh-below">
     <h2>What the picture is</h2>
     <p>{note}</p>
-    <p>Each column is a subject: a Mathematics Subject Classification section when the entry has one, otherwise the Mathlib directory of its declaration, otherwise “Area unknown”. Hollow marks in a column are gaps in that subject (missing, statement only, or partly formalized). A gap with no Lean declaration, or whose extracted names never reach an axiom, stays in that column above the known heights. The panel says the dependency is unknown. There is no separate pile of unplaced gaps. Selecting a node lays its declarations flat: a kernel axiom at the bottom, the Init bridge grouped as one step, then the theorem’s own named declarations.</p>
+    <p>Each column is a subject: a Mathematics Subject Classification section when the entry has one, otherwise the Mathlib directory of its declaration, otherwise “Area unknown”. Hollow marks in a column are gaps in that subject (missing, statement only, or partly formalized). A gap with no Lean declaration, or whose extracted names never reach an axiom, stays in that column above the known heights. The panel says the dependency is unknown. There is no separate pile of unplaced gaps. Selecting a node lays its declarations flat: a kernel axiom at the bottom, the Init bridge grouped as one step, then the theorem’s own named declarations. That path is a name match on source text. It is not what Lean elaborated.</p>
+    <p>For 866 concepts whose declaration file is in the mathlib olean cache, the panel also shows the constants Lean’s own environment records. Those come from <code class="inline">collectAxioms</code> and <code class="inline">getUsedConstantsAsSet</code> on oleans for mathlib <code class="inline">02a839bc624a28155c9f37ede1e7945c955633f4</code>, read by Lean <code class="inline">v4.37.0-rc1</code>. The file is <a href="/math/environment.json">/math/environment.json</a>. 730 declarations are in it. 585 of them close under <code class="inline">Classical.choice</code>, <code class="inline">Quot.sound</code>, and <code class="inline">propext</code>. 100 record no kernel axiom. Two named declarations were not in the environment. The other concepts on the map are not in that file. A missing entry has no declaration, so the environment has nothing to say about it.</p>
     <h2>Census</h2>
     {_census(doc)}
     <h2>How a status is assigned</h2>
@@ -286,7 +287,7 @@ def render(doc: dict) -> str:
     <p>There is no new MCP tool. Offline, <code class="inline">python3 scripts/math-corpus/lookup.py "Pythagorean theorem"</code> reads <code class="inline">formalization_status</code>. The pack recipe is <code class="inline">tools/packs/math-formalization/recipe.toml</code>. The same records are <a href="/math/data.json">/math/data.json</a>. The graph is <a href="/math/graph.json">/math/graph.json</a>.</p>
     <h2>Not in this version</h2>
     <ul>
-      <li>A declaration edge for every declaration in Mathlib. The chain is computed for the concept you select, down to a kernel axiom. The far view is the subject columns, not those edges.</li>
+      <li>An elaborated edge for every declaration in Mathlib. The environment file covers 730 declarations (866 concepts) whose files were in the mathlib olean cache. Everything else on the map is the name match described above.</li>
       <li>Paper-level linking. A URL an ingested file already cites stays on the entry. There is no zbMATH join.</li>
       <li>A ranking of blocking definitions. The plain view is the extracted declaration chain, not an ordered work list.</li>
       <li>Community corrections. Status is the pinned file.</li>
