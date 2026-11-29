@@ -5914,7 +5914,7 @@ impl Engine {
         }
         // fsync the snapshot root so the per-index directories are durable
         // before the manifest that names them.
-        xerj_common::fsio::fsync_dir(&snap_dir).map_err(EngineError::Io)?;
+        xerj_common::fsio::fsync_dir(snap_dir).map_err(EngineError::Io)?;
 
         let end_ms = now_millis();
         let state = if failures.is_empty() {
