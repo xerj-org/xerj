@@ -256,8 +256,12 @@ fn agents_md_section() -> String {
         .to_string()
 }
 
-const AGENTS_MANAGED_BEGIN: &str = "<!-- xerj-init-managed-begin -->\n";
-const AGENTS_MANAGED_END: &str = "<!-- xerj-init-managed-end -->\n";
+/// The AGENTS.md block markers, without a line ending: an AGENTS.md checked
+/// out with CRLF (Windows, `core.autocrlf=true`) or saved by a CRLF editor
+/// must still match, or every run would append another block and
+/// `--skills --remove` would find none.
+const AGENTS_MANAGED_BEGIN: &str = "<!-- xerj-init-managed-begin -->";
+const AGENTS_MANAGED_END: &str = "<!-- xerj-init-managed-end -->";
 
 fn pack_agents_section(packs: &[Pack]) -> String {
     let list = packs
@@ -282,7 +286,7 @@ fn managed_agents_section(include_code_search: bool, packs: &[Pack]) -> String {
     } else {
         pack_agents_section(packs)
     };
-    format!("{AGENTS_MANAGED_BEGIN}{body}{AGENTS_MANAGED_END}")
+    format!("{AGENTS_MANAGED_BEGIN}\n{body}{AGENTS_MANAGED_END}\n")
 }
 
 /// The second teaching file (Corpus Hub v2, plan section 9): when to ask the
@@ -1000,11 +1004,17 @@ fn remove_managed_agents(path: &Path, dry: bool) -> Result<String, String> {
     let Some(relative_end) = after.find(AGENTS_MANAGED_END) else {
         return Ok(report("kept", path, dry));
     };
-    let end = start + relative_end + AGENTS_MANAGED_END.len();
+    let mut end = start + relative_end + AGENTS_MANAGED_END.len();
+    // The end marker's own line ending, LF or CRLF.
+    if text[end..].starts_with("\r\n") {
+        end += 2;
+    } else if text[end..].starts_with('\n') {
+        end += 1;
+    }
     let merged = format!("{}{}", &text[..start], &text[end..]);
     backup(path, dry)?;
     if !dry {
-        if merged.is_empty() || merged == "# Agent notes\n" {
+        if merged.is_empty() || merged.trim_end() == "# Agent notes" {
             fs::remove_file(path).map_err(|e| e.to_string())?;
         } else {
             write_file(path, &merged, false).map_err(|e| e.to_string())?;
@@ -1722,6 +1732,38 @@ mod tests {
             fs::read_to_string(d.path().join(".mcp.json")).unwrap(),
             original
         );
+    }
+
+    /// Windows checkouts with `core.autocrlf=true` (or a CRLF editor) turn
+    /// every `\n` in AGENTS.md into `\r\n`. The managed block must still be
+    /// found: init keeps it instead of appending a second one, and
+    /// `--skills --remove` takes it out with its line ending.
+    #[test]
+    fn crlf_agents_md_keeps_one_managed_block_and_rolls_back() {
+        let d = tmp();
+        let original = "# Existing guidance\r\n\r\nKeep this.\r\n";
+        let agents = d.path().join("AGENTS.md");
+        fs::write(&agents, original).unwrap();
+        run_init_in(d.path(), "http://x:1", false).unwrap();
+        let crlf = fs::read_to_string(&agents)
+            .unwrap()
+            .replace("\r\n", "\n")
+            .replace('\n', "\r\n");
+        fs::write(&agents, &crlf).unwrap();
+
+        run_init_in(d.path(), "http://x:1", false).unwrap();
+        let text = fs::read_to_string(&agents).unwrap();
+        assert_eq!(text, crlf, "a second run must keep the CRLF block as is");
+        assert_eq!(text.matches(AGENTS_MANAGED_BEGIN).count(), 1, "{text}");
+
+        let lines = remove_init_with(d.path(), false).unwrap();
+        assert!(
+            lines
+                .iter()
+                .any(|l| l.contains("removed") && l.contains("AGENTS.md")),
+            "{lines:?}"
+        );
+        assert_eq!(fs::read_to_string(&agents).unwrap(), original);
     }
 
     #[test]
