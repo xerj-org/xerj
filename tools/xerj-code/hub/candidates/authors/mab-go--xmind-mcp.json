@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on awesome-mcp-servers, claude, golang queries this for how mab-go/xmind-mcp implements it: An MCP server for reading and writing local XMind mind map files. Exposes 27 tools that let any MCP-compatible AI client create, navigate, a (selected work: internal/xmind, internal/server)",
+ "domain": "an agent working on awesome-mcp-servers, claude, golang queries this for how mab-go/xmind-mcp implements it: An unofficial MCP server for reading and writing local XMind mind map files. Exposes 27 tools that let any MCP-compatible AI client create,  (selected work: internal/xmind, internal/server)",
  "repos": [
   {
    "repo": "xmind-mcp",
