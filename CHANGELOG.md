@@ -21,7 +21,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   written by earlier builds restore unverified. During the swap the index
   name is reserved, so an auto-creating write is refused instead of opening
   a second index over the directory; a rollback that itself fails keeps the
-  previous copy under `_restore` and says so. A snapshot is built in a
+  previous copy under `_restore` and says so. The restore runs on its own
+  task, so a client that disconnects mid-swap no longer leaves the index
+  unregistered with its name free; a `DELETE` of an index whose restore
+  swap is running is refused. A snapshot is built in a
   hidden directory and renamed in, so retaking a name only replaces the
   previous snapshot when the new one is `SUCCESS`. A restore needs free
   space for a full copy of the selected indices. See

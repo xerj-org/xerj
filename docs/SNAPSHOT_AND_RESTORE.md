@@ -313,7 +313,17 @@ it, so a bulk or index request that would auto-create the index is refused
 (`resource_already_exists_exception`) instead of opening a second, empty index
 over the directory being swapped. Requests in that window fail; they are not
 queued. A restore of an index that is being deleted, or whose swap another
-restore is running, is refused for that index.
+restore is running, is refused for that index. The other way round, a
+`DELETE` of an index whose restore swap is running is refused (HTTP 503
+`no_shard_available_action_exception`, whose reason says a delete or a
+restore of the index is in progress); a `DELETE` of a name that no longer
+exists still answers 404.
+
+The restore runs on its own server task. If the client disconnects or times
+out (for example behind a proxy with a shorter timeout than the restore), the
+restore does not stop: it finishes or rolls back exactly as described here,
+and the outcome is only in the server log. Check `_cat/indices` or the
+index's document count before retrying.
 
 If step 4 fails (for example a mapping blob that does not parse), the restored
 copy is moved away, the previous directory is renamed back, and the previous
