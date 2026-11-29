@@ -2512,6 +2512,73 @@ mod runtime_field_type_tests {
         assert_eq!(status, StatusCode::OK, "{body}");
     }
 
+    // #3316 round-2 review: an index created before #3308 has
+    // `options.analyzer == None` in its persisted schema while its stored
+    // `es_mapping.json` (what GET _mapping returns) still says `english`.
+    // Clients that sync their mapping at startup (elasticsearch-dsl
+    // `Index.save()`, Spring Data ES putMapping) resend that same mapping;
+    // ES and pre-PR builds answer 200, so the conflict check must read the
+    // declared analyzer, not only the schema's.
+    #[tokio::test]
+    async fn put_mapping_accepts_resent_analyzer_on_pre_3308_index() {
+        let state = test_state();
+        let router = crate::router::build_es_compat_router(state.clone());
+        let (status, body) = send_json(
+            &router,
+            "PUT",
+            "/pf-legacy-analyzer",
+            json!({"mappings": {"properties": {
+                "title": {"type": "text"},
+                "obj": {"properties": {"body": {"type": "text"}}}
+            }}}),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        // Simulate the pre-#3308 on-disk state: the schema carries no
+        // analyzer (the create above never set one) while the stored raw
+        // mapping declares `english`, exactly as a pre-PR build persisted
+        // `{"type":"text","analyzer":"english"}`.
+        state.engine.index_mappings.insert(
+            "pf-legacy-analyzer".to_string(),
+            json!({"properties": {
+                "title": {"type": "text", "analyzer": "english"},
+                "obj": {"properties": {"body": {"type": "text", "analyzer": "english"}}}
+            }}),
+        );
+        let (status, body) = send_json(
+            &router,
+            "PUT",
+            "/pf-legacy-analyzer/_mapping",
+            json!({"properties": {
+                "title": {"type": "text", "analyzer": "english"},
+                "obj": {"properties": {"body": {"type": "text", "analyzer": "english"}}}
+            }}),
+        )
+        .await;
+        assert_eq!(
+            status,
+            StatusCode::OK,
+            "resending the mapping GET _mapping shows must be a no-op; got {status} {body}"
+        );
+        // A real change is still refused, and reported against the analyzer
+        // the index declares.
+        let (status, body) = send_json(
+            &router,
+            "PUT",
+            "/pf-legacy-analyzer/_mapping",
+            json!({"properties": {"title": {"type": "text", "analyzer": "whitespace"}}}),
+        )
+        .await;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{body}");
+        assert!(
+            body["error"]["reason"]
+                .as_str()
+                .unwrap_or("")
+                .contains("Cannot update parameter [analyzer] from [english] to [whitespace]"),
+            "{body}"
+        );
+    }
+
     #[tokio::test]
     async fn create_index_warns_when_semantic_text_asks_for_another_embedder() {
         let router = crate::router::build_es_compat_router(test_state());
@@ -3449,6 +3516,9 @@ pub async fn put_mapping(
             .get(idx_name)
             .map(|v| v.clone())
             .unwrap_or(json!({}));
+        // The mapping as stored before this request merges into it: the
+        // analyzer conflict check reads declared analyzers from it.
+        let stored_mapping = existing.clone();
         if let Some(obj) = existing.as_object_mut() {
             if let Some(new_props) = body.get("properties").and_then(Value::as_object) {
                 let merged_props = obj
@@ -3527,7 +3597,11 @@ pub async fn put_mapping(
                         let e = xerj_common::XerjError::invalid_mapping(reason);
                         return ApiError::new(e).into_response();
                     }
-                    if let Some(reason) = analyzer_update_conflict(existing_field, &field) {
+                    if let Some(reason) = analyzer_update_conflict(
+                        existing_field,
+                        stored_mapping_analyzer(&stored_mapping, &field.name),
+                        &field,
+                    ) {
                         let e = xerj_common::XerjError::invalid_mapping(reason);
                         return ApiError::new(e).into_response();
                     }
@@ -26282,34 +26356,61 @@ fn validate_dynamic_template_normalizers(
     Ok(())
 }
 
-/// ES refuses to change a keyword field's normalizer on put-mapping (#3513):
-/// the terms already indexed were normalized with the old one. Compares a
-/// field, and its multi-fields, with the field already mapped under that name.
 /// #3308 review: `analyzer` on an existing text field cannot be added or
 /// changed by `PUT _mapping` (ES: "Cannot update parameter [analyzer]").
 /// Before this check the update was answered 200, the merged
 /// `es_mapping.json` echoed the new analyzer, and nothing applied it: the
 /// #3308 symptom on the update path. An unset analyzer and an explicit
 /// `default` are the same value; resending the current value is a no-op.
-fn analyzer_update_conflict(existing: &FieldConfig, update: &FieldConfig) -> Option<String> {
-    fn shown(f: &FieldConfig) -> &str {
-        f.options.analyzer.as_deref().unwrap_or("default")
+///
+/// `stored_analyzer` is the analyzer the index's stored raw mapping
+/// (`es_mapping.json`, what GET _mapping returns) declares for this field.
+/// Indexes created before #3308 persisted `options.analyzer == None` even
+/// when the mapping said `english`, so the schema alone would refuse a
+/// client resending the exact mapping GET _mapping shows (#3316 round-2
+/// review). The schema's value wins when it is set; otherwise the stored
+/// declaration stands in for it.
+fn analyzer_update_conflict(
+    existing: &FieldConfig,
+    stored_analyzer: Option<&str>,
+    update: &FieldConfig,
+) -> Option<String> {
+    if existing.field_type != FieldType::Text || update.field_type != FieldType::Text {
+        return None;
     }
-    if existing.field_type == FieldType::Text
-        && update.field_type == FieldType::Text
-        && shown(existing) != shown(update)
-    {
+    let current = existing
+        .options
+        .analyzer
+        .as_deref()
+        .or(stored_analyzer)
+        .unwrap_or("default");
+    let requested = update.options.analyzer.as_deref().unwrap_or("default");
+    if current != requested {
         return Some(format!(
             "Mapper for [{}] conflicts with existing mapper:\n\tCannot update parameter \
-             [analyzer] from [{}] to [{}]",
+             [analyzer] from [{current}] to [{requested}]",
             update.name,
-            shown(existing),
-            shown(update)
         ));
     }
     None
 }
 
+/// The `analyzer` a stored raw ES mapping declares for a (possibly dotted)
+/// field path. Each path segment is looked up under `properties` (object
+/// fields) or `fields` (multi-fields), matching how mappings are stored.
+fn stored_mapping_analyzer<'a>(mapping: &'a Value, field: &str) -> Option<&'a str> {
+    let mut node = mapping;
+    for segment in field.split('.') {
+        node = ["properties", "fields"]
+            .iter()
+            .find_map(|key| node.get(*key).and_then(|children| children.get(segment)))?;
+    }
+    node.get("analyzer").and_then(Value::as_str)
+}
+
+/// ES refuses to change a keyword field's normalizer on put-mapping (#3513):
+/// the terms already indexed were normalized with the old one. Compares a
+/// field, and its multi-fields, with the field already mapped under that name.
 fn normalizer_update_conflict(existing: &FieldConfig, update: &FieldConfig) -> Option<String> {
     fn shown(f: &FieldConfig) -> String {
         f.options

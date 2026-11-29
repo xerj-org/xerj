@@ -34352,12 +34352,6 @@ impl Index {
         self.add_fields(vec![field]).await
     }
 
-    /// Atomically add several fields to the schema.
-    ///
-    /// Mapping updates can introduce a semantic source and its derived vector
-    /// companion together. Validate and persist the complete candidate schema
-    /// before publishing it so a later-field failure cannot leave half of that
-    /// contract visible.
     /// #3308: refuse an unknown per-field analyzer (recursing into
     /// multi-fields) against this index's live analyzer registry, as a
     /// 400-class invalid-mapping error. `add_fields` calls it; mapping
@@ -34369,6 +34363,12 @@ impl Index {
             .map_err(|reason| EngineError::Common(xerj_common::XerjError::invalid_mapping(reason)))
     }
 
+    /// Atomically add several fields to the schema.
+    ///
+    /// Mapping updates can introduce a semantic source and its derived vector
+    /// companion together. Validate and persist the complete candidate schema
+    /// before publishing it so a later-field failure cannot leave half of that
+    /// contract visible.
     pub async fn add_fields(self: &Arc<Self>, fields: Vec<FieldConfig>) -> Result<()> {
         if fields.is_empty() {
             return Ok(());
