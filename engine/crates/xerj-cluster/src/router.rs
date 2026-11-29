@@ -71,6 +71,20 @@ pub struct ShardUnassigned {
     pub shard: u32,
 }
 
+/// Every copy the plan names for one shard, as cluster health reads it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ShardCopies {
+    pub shard: u32,
+    /// Primary node, when the plan names one.
+    pub primary: Option<String>,
+    /// Replicas placed at create, excluding the primary.
+    pub placed_replicas: Vec<String>,
+    /// The subset of `placed_replicas` a read or a copy may use: the
+    /// published in-sync set, or every placed replica when none has been
+    /// published.
+    pub in_sync_replicas: Vec<String>,
+}
+
 /// Routes documents and search queries to cluster nodes via consistent hashing.
 ///
 /// The routing table is a snapshot of [`ClusterMetadata::shard_assignments`] and
@@ -213,6 +227,34 @@ impl ShardRouter {
         *width = (*width).max(shard.saturating_add(1));
     }
 
+    /// Move a shard's primary to `node_id` after a failover.
+    ///
+    /// Like [`Self::assign`], and `node_id` also leaves the shard's replica
+    /// list and in-sync set: a node is never a replica of the shard it is
+    /// primary of, so a write is not copied back onto the new primary.
+    pub fn promote(&mut self, index: &str, shard: u32, node_id: &str) {
+        self.assign(index, shard, node_id);
+        let key = (index.to_string(), shard);
+        if let Some(replicas) = self.replica_table.get_mut(&key) {
+            replicas.retain(|id| id != node_id);
+        }
+        if let Some(in_sync) = self.in_sync.get_mut(&key) {
+            in_sync.retain(|id| id != node_id);
+        }
+    }
+
+    /// Every `(index, shard)` whose primary is `node_id`, sorted.
+    pub fn primaries_on(&self, node_id: &str) -> Vec<(String, u32)> {
+        let mut out: Vec<(String, u32)> = self
+            .routing_table
+            .iter()
+            .filter(|(_, owner)| owner.as_str() == node_id)
+            .map(|((index, shard), _)| (index.clone(), *shard))
+            .collect();
+        out.sort();
+        out
+    }
+
     /// Register a replica node for a shard.
     ///
     /// The replica list is separate from the primary routing table — a node can
@@ -273,7 +315,9 @@ impl ShardRouter {
     ///
     /// The quorum is computed from this count. A later in-sync shrink does
     /// not change it: losing replicas does not lower the bar to the primary
-    /// alone.
+    /// alone. A failover promotion ([`Self::promote`]) does: the promoted
+    /// replica leaves this list, so with one placed replica the new primary
+    /// acknowledges writes alone until a copy is placed again.
     pub fn placed_replicas(&self, index: &str, shard: u32) -> Vec<String> {
         let key = (index.to_string(), shard);
         let primary = self.routing_table.get(&key);
@@ -288,6 +332,26 @@ impl ShardRouter {
                     .collect()
             })
             .unwrap_or_default()
+    }
+
+    /// Every shard of `index`'s plan, `0..width`, with its primary, placed
+    /// replicas and in-sync replicas. `None` when the index has no plan.
+    ///
+    /// A shard inside the width that has no primary row is listed with
+    /// `primary: None`, so health can count it as an unassigned primary
+    /// rather than skip it.
+    pub fn shard_copies(&self, index: &str) -> Option<Vec<ShardCopies>> {
+        let width = self.index_shards.get(index).copied()?;
+        Some(
+            (0..width)
+                .map(|shard| ShardCopies {
+                    shard,
+                    primary: self.primary_node(index, shard),
+                    placed_replicas: self.placed_replicas(index, shard),
+                    in_sync_replicas: self.get_replicas(index, shard),
+                })
+                .collect(),
+        )
     }
 
     /// Publish the replicas that confirmed the last acknowledged write.
@@ -316,6 +380,28 @@ impl ShardRouter {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn shard_copies_lists_primary_placed_and_in_sync_replicas() {
+        let mut router = ShardRouter::new(1);
+        assert_eq!(router.shard_copies("orders"), None, "no plan, no copies");
+        router.assign("orders", 0, "n1");
+        router.add_replica("orders", 0, "n2");
+        router.add_replica("orders", 0, "n3");
+        router.assign("orders", 2, "n2");
+        let copies = router.shard_copies("orders").expect("planned");
+        assert_eq!(copies.len(), 3, "width covers the highest shard");
+        assert_eq!(copies[0].primary.as_deref(), Some("n1"));
+        assert_eq!(copies[0].placed_replicas, vec!["n2", "n3"]);
+        assert_eq!(copies[0].in_sync_replicas, vec!["n2", "n3"]);
+        assert_eq!(copies[1].primary, None, "a hole in the plan is listed");
+        assert_eq!(copies[2].primary.as_deref(), Some("n2"));
+
+        router.set_in_sync("orders", 0, &["n3".to_string()]);
+        let copies = router.shard_copies("orders").expect("planned");
+        assert_eq!(copies[0].placed_replicas, vec!["n2", "n3"]);
+        assert_eq!(copies[0].in_sync_replicas, vec!["n3"]);
+    }
 
     // ── jump_hash tests ───────────────────────────────────────────────────────
 
@@ -600,5 +686,24 @@ mod tests {
 
         router.set_in_sync("missing", 0, &["n2".into()]);
         assert!(router.get_replicas("missing", 0).is_empty());
+    }
+
+    #[test]
+    fn promote_moves_the_primary_and_drops_it_from_the_replicas() {
+        let mut router = ShardRouter::new(1);
+        router.assign("orders", 0, "n1");
+        router.add_replica("orders", 0, "n2");
+        router.add_replica("orders", 0, "n3");
+        router.set_in_sync("orders", 0, &["n2".to_string(), "n3".to_string()]);
+        assert_eq!(router.primaries_on("n1"), vec![("orders".to_string(), 0)]);
+
+        router.promote("orders", 0, "n2");
+
+        assert_eq!(router.primary_node("orders", 0).as_deref(), Some("n2"));
+        assert_eq!(router.get_replicas("orders", 0), vec!["n3".to_string()]);
+        assert_eq!(router.placed_replicas("orders", 0), vec!["n3".to_string()]);
+        assert!(router.replica_shards_for("orders", "n2").is_empty());
+        assert!(router.primaries_on("n1").is_empty());
+        assert_eq!(router.primaries_on("n2"), vec![("orders".to_string(), 0)]);
     }
 }

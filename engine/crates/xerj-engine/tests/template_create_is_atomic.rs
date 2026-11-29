@@ -5,6 +5,10 @@
 //! succeed, the second silently overwriting the first. The engine checks and
 //! inserts under the map's entry lock, so exactly one caller wins, the winner's
 //! body is what is stored, and that result survives a reopen.
+#![allow(
+    clippy::disallowed_methods,
+    reason = "integration test; the #1122 rule (engine/clippy.toml) guards the shipped node"
+)]
 
 use std::sync::{Arc, Barrier};
 

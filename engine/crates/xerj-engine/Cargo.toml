@@ -87,6 +87,9 @@ stackprobe = []
 refresh-test-hook = []
 # Schema-lock hold for HTTP deletion/listing liveness tests. Dev-only.
 lock-test-hook = []
+# `Engine::fail_store_for_test`: simulate a store that failed to open on a
+# live cluster member (cluster health tests). Dev-only.
+store-test-hook = []
 
 [dev-dependencies]
 xerj-storage = { path = "../xerj-storage", features = ["test-hooks"] }

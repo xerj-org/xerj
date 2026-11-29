@@ -7,6 +7,10 @@
 //! One test, scenarios in order: they share process-global environment
 //! (`XERJ_HUB_HOME`, `XERJ_CODE_HOME`, `XERJ_HUB_URL`). It is its own test
 //! binary so that environment never races the crate's unit tests.
+#![allow(
+    clippy::disallowed_methods,
+    reason = "integration test; the #1122 rule (engine/clippy.toml) guards the shipped node"
+)]
 
 use std::path::Path;
 

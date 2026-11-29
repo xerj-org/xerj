@@ -102,6 +102,7 @@ new targets up automatically.
 ## Code style
 
 - Format with `cargo fmt` and keep `cargo clippy` clean (`cargo clippy --all-targets -- -D warnings`). CI enforces both.
+- Start threads through `xerj_common::thread_spawn` (`try_spawn`, `spawn_with_retry`, `try_spawn_or_defer`, `scope`, `map_on_threads`), not `std::thread`. The release build is `panic = "abort"`, and a std spawn that cannot get a thread or its signal stack kills the whole node (#1122). `engine/clippy.toml` turns the std spawns into a clippy error; test code is exempt.
 - Match the style, naming, and comment density of the surrounding code.
 - Comments should explain constraints and non-obvious *why*, not narrate the code.
 

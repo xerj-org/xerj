@@ -12,6 +12,13 @@
 //! Usage:
 //!   es-yaml-runner --url http://localhost:9200 --dir yaml/search
 //!   es-yaml-runner --url http://localhost:9200 --file yaml/bulk/10_basic.yml
+#![cfg_attr(
+    test,
+    allow(
+        clippy::disallowed_methods,
+        reason = "unit tests may start std threads; the #1122 rule (engine/clippy.toml) guards the shipped node"
+    )
+)]
 
 use clap::Parser;
 use colored::*;
