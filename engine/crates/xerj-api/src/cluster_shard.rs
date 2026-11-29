@@ -22,6 +22,16 @@
 //! of that shard reads a replica copy. Single-node mode (`has_cluster`
 //! false) returns before any of this.
 //!
+//! `wait_for_active_shards` on index, `_create`, `_update`, `DELETE _doc`,
+//! and `_bulk` is checked by [`require_active_copies`] on the node that
+//! received the write, before it is applied or forwarded: that node polls
+//! its applied in-sync set, probes each listed replica, and counts the
+//! primary plus the replicas that answer. Once they reach the count the write
+//! runs; otherwise it answers `503 unavailable_shards_exception` after
+//! `timeout` with nothing written. Like ES's, the check runs before the
+//! write: a replica that dies between the probe and the copy still leaves the
+//! write on the primary, reported by the replication path.
+//!
 //! Replica bytes live in a hidden per-shard index, not in the user index, so
 //! a primary search does not count them twice. The owner's handler does not
 //! route a `replica` apply again.
@@ -116,6 +126,332 @@ fn shard_not_assigned_result(index: &str, unassigned: ShardUnassigned) -> ShardR
     )
 }
 
+// ── `wait_for_active_shards` on writes ──────────────────────────────────────
+
+/// Default `timeout` of a write that names `wait_for_active_shards`: ES's 1m.
+const ACTIVE_SHARD_DEFAULT_TIMEOUT: Duration = Duration::from_secs(60);
+
+/// How often a write waiting for active copies re-reads the in-sync set.
+const ACTIVE_SHARD_POLL: Duration = Duration::from_millis(25);
+
+/// The copy count a write asked for.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum ActiveShardCount {
+    /// The primary plus every replica the shard plan placed.
+    All,
+    /// This many copies, the primary included. `0` and `1` never wait.
+    Count(u32),
+}
+
+/// A parsed `wait_for_active_shards` plus the request `timeout`.
+#[derive(Clone, Debug)]
+pub(crate) struct ActiveShardWait {
+    pub count: ActiveShardCount,
+    pub timeout: Duration,
+    /// The timeout as the caller wrote it, echoed in the 503.
+    pub timeout_label: String,
+}
+
+/// Parse `wait_for_active_shards` and `timeout`.
+///
+/// `Ok(None)` when the caller did not name `wait_for_active_shards` (the
+/// write needs only the primary, as before). An unknown or negative count
+/// and an unparseable `timeout` are a 400 before anything is written.
+pub(crate) fn parse_active_shard_wait(
+    wait: Option<&str>,
+    timeout: Option<&str>,
+) -> Result<Option<ActiveShardWait>, Response> {
+    let Some(raw) = wait.map(str::trim) else {
+        return Ok(None);
+    };
+    let count = if raw.eq_ignore_ascii_case("all") {
+        ActiveShardCount::All
+    } else {
+        match raw.parse::<i64>() {
+            Ok(n) if n >= 0 => ActiveShardCount::Count(u32::try_from(n).unwrap_or(u32::MAX)),
+            Ok(_) => {
+                return Err(active_shard_bad_request(format!(
+                    "shard count cannot be a negative value: wait_for_active_shards [{raw}]"
+                )))
+            }
+            Err(_) => {
+                return Err(active_shard_bad_request(format!(
+                    "wait_for_active_shards must be `all` or a non-negative number of shard copies, got [{raw}]"
+                )))
+            }
+        }
+    };
+    let (timeout, timeout_label) = match timeout.map(str::trim) {
+        None | Some("") => (ACTIVE_SHARD_DEFAULT_TIMEOUT, "1m".to_string()),
+        Some(text) => match crate::es_compat::parse_time_to_millis(text) {
+            Some(ms) => (Duration::from_millis(ms), text.to_string()),
+            None => {
+                return Err(active_shard_bad_request(format!(
+                    "failed to parse setting [timeout] with value [{text}] as a time value"
+                )))
+            }
+        },
+    };
+    Ok(Some(ActiveShardWait {
+        count,
+        timeout,
+        timeout_label,
+    }))
+}
+
+fn active_shard_bad_request(reason: String) -> Response {
+    (
+        StatusCode::BAD_REQUEST,
+        Json(json!({
+            "error": {
+                "root_cause": [{ "type": "illegal_argument_exception", "reason": reason }],
+                "type": "illegal_argument_exception",
+                "reason": reason
+            },
+            "status": 400
+        })),
+    )
+        .into_response()
+}
+
+/// Longest a single liveness probe may take when the request's own deadline
+/// is nearer. A probe is one shard round trip; a `timeout=0s` write still
+/// gets this long to hear from its replicas.
+const ACTIVE_SHARD_PROBE_FLOOR: Duration = Duration::from_millis(500);
+
+/// Wait between two checks after a replica did not answer a probe. Longer
+/// than [`ACTIVE_SHARD_POLL`] so a dead TCP peer is not dialled every 25 ms.
+const ACTIVE_SHARD_PROBE_RETRY: Duration = Duration::from_millis(200);
+
+/// One check of the shard `id` routes to.
+struct CopyCheck {
+    shard: u32,
+    active: usize,
+    wanted: usize,
+    /// A listed replica did not answer its probe.
+    probe_failed: bool,
+}
+
+/// Active and wanted copies of the shard `id` routes to.
+///
+/// Active is the primary plus each replica in this node's applied in-sync
+/// set that answers a liveness probe ([`replica_answers`]) right now. The
+/// in-sync set alone is not enough: it only shrinks after a write fails
+/// against a replica, so a replica that died since the last write is still
+/// listed. `All` wants the primary plus every placed replica. Single-node
+/// mode, an index with no shard plan, and a write with no id hold one copy.
+///
+/// `None` in cluster mode when the index has no plan and does not exist: the
+/// write path answers that request (404 for a delete, auto-create for an
+/// index) exactly as it did before the parameter was read.
+async fn active_and_wanted(
+    state: &AppState,
+    index: &str,
+    id: Option<&str>,
+    count: ActiveShardCount,
+    deadline: Instant,
+) -> Option<CopyCheck> {
+    let routed = if state.engine.has_cluster() {
+        match id.map(|id| state.engine.primary_of(index, id)) {
+            Some(Ok(Some((shard, _)))) => Some(shard),
+            Some(Ok(None)) => {
+                let concrete = concrete_index_name(&state.engine, index);
+                if state.engine.get_index(&concrete).is_err() {
+                    return None;
+                }
+                None
+            }
+            _ => None,
+        }
+    } else {
+        None
+    };
+    let (shard, listed, total) = match routed {
+        Some(shard) => (
+            shard,
+            state.engine.replica_nodes(index, shard),
+            1 + state.engine.placed_replica_nodes(index, shard).len(),
+        ),
+        None => (0, Vec::new(), 1),
+    };
+    let wanted = match count {
+        ActiveShardCount::All => total,
+        ActiveShardCount::Count(n) => n as usize,
+    };
+    if 1 + listed.len() < wanted || wanted <= 1 {
+        // Short even if every listed replica is alive, or only the primary
+        // is asked for: nothing to probe.
+        return Some(CopyCheck {
+            shard,
+            active: 1 + listed.len(),
+            wanted,
+            probe_failed: false,
+        });
+    }
+    let budget = deadline
+        .saturating_duration_since(Instant::now())
+        .max(ACTIVE_SHARD_PROBE_FLOOR);
+    let me = state.engine.routing_node_id();
+    let mut probes = tokio::task::JoinSet::new();
+    let mut active = 1usize;
+    for replica in listed {
+        if replica == me {
+            active += 1;
+            continue;
+        }
+        let engine = Arc::clone(&state.engine);
+        let index = index.to_string();
+        let id = id.unwrap_or_default().to_string();
+        probes.spawn(async move {
+            replica_answers(&engine, &replica, &index, &id, shard, budget).await
+        });
+    }
+    let mut probe_failed = false;
+    while let Some(joined) = probes.join_next().await {
+        if matches!(joined, Ok(true)) {
+            active += 1;
+        } else {
+            probe_failed = true;
+        }
+    }
+    Some(CopyCheck {
+        shard,
+        active,
+        wanted,
+        probe_failed,
+    })
+}
+
+/// Whether `replica`'s shard handler answers within `budget`.
+///
+/// The probe is a replica-store `GetDoc` with `_source=false`: an existing
+/// op, so a member on an older build decodes it, and a read, so it changes
+/// nothing on the replica. Any [`ShardResult`] (a 404 or a not-ready 503
+/// included) means the member is up and serving shard calls; a transport
+/// error or no answer within `budget` means it is not.
+async fn replica_answers(
+    engine: &xerj_engine::Engine,
+    replica: &str,
+    index: &str,
+    id: &str,
+    shard: u32,
+    budget: Duration,
+) -> bool {
+    let op = ShardOp::GetDoc {
+        index: index.to_string(),
+        id: id.to_string(),
+        source: Some("false".to_string()),
+        source_includes: None,
+        source_excludes: None,
+        replica: true,
+        shard,
+    };
+    matches!(
+        tokio::time::timeout(budget, engine.forward_shard(replica, op)).await,
+        Ok(Ok(_))
+    )
+}
+
+/// The reason of an `unavailable_shards_exception`, ES's wording.
+fn unavailable_shards_reason(
+    index: &str,
+    shard: u32,
+    wait: &ActiveShardWait,
+    active: usize,
+    wanted: usize,
+) -> String {
+    let asked = match wait.count {
+        ActiveShardCount::All => "ALL".to_string(),
+        ActiveShardCount::Count(n) => n.to_string(),
+    };
+    format!(
+        "[{index}][{shard}] Not enough active copies to meet shard count of [{asked}] (have {active}, needed {wanted}). Timeout: [{}]. Nothing was written",
+        wait.timeout_label
+    )
+}
+
+pub(crate) fn unavailable_shards_body(index: &str, shard: u32, reason: &str) -> Value {
+    json!({
+        "error": {
+            "root_cause": [{ "type": "unavailable_shards_exception", "reason": reason }],
+            "type": "unavailable_shards_exception",
+            "reason": reason,
+            "index": index,
+            "shard": shard.to_string()
+        },
+        "status": 503
+    })
+}
+
+/// Wait until the shard `id` routes to has `wait`'s copies active.
+///
+/// Runs on the node that received the write, before it is applied or
+/// forwarded, against this node's applied in-sync set (a raft-replicated
+/// `SetShardInSync`) filtered by a liveness probe of each listed replica.
+/// `Err` carries `(shard, reason)` once `timeout` passes with fewer copies;
+/// the caller writes nothing. `Ok` is a pre-write check, not a guarantee:
+/// a replica that stops answering after its probe and before the primary
+/// copies the write is handled by the replication path as before.
+pub(crate) async fn await_active_copies(
+    state: &AppState,
+    index: &str,
+    id: Option<&str>,
+    wait: &ActiveShardWait,
+) -> Result<(), (u32, String)> {
+    await_active_copies_until(state, index, id, wait, Instant::now() + wait.timeout).await
+}
+
+/// [`await_active_copies`] with a deadline the caller shares across shards.
+async fn await_active_copies_until(
+    state: &AppState,
+    index: &str,
+    id: Option<&str>,
+    wait: &ActiveShardWait,
+    deadline: Instant,
+) -> Result<(), (u32, String)> {
+    loop {
+        let Some(check) = active_and_wanted(state, index, id, wait.count, deadline).await else {
+            return Ok(());
+        };
+        if check.active >= check.wanted {
+            return Ok(());
+        }
+        let now = Instant::now();
+        if now >= deadline {
+            return Err((
+                check.shard,
+                unavailable_shards_reason(index, check.shard, wait, check.active, check.wanted),
+            ));
+        }
+        let pause = if check.probe_failed {
+            ACTIVE_SHARD_PROBE_RETRY
+        } else {
+            ACTIVE_SHARD_POLL
+        };
+        tokio::time::sleep(pause.min(deadline - now)).await;
+    }
+}
+
+/// [`await_active_copies`] as an HTTP 503 `unavailable_shards_exception`.
+pub(crate) async fn require_active_copies(
+    state: &AppState,
+    index: &str,
+    id: Option<&str>,
+    wait: Option<&ActiveShardWait>,
+) -> Result<(), Response> {
+    let Some(wait) = wait else {
+        return Ok(());
+    };
+    match await_active_copies(state, index, id, wait).await {
+        Ok(()) => Ok(()),
+        Err((shard, reason)) => Err((
+            StatusCode::SERVICE_UNAVAILABLE,
+            Json(unavailable_shards_body(index, shard, &reason)),
+        )
+            .into_response()),
+    }
+}
+
 fn http_result(result: ShardResult) -> Response {
     let status = StatusCode::from_u16(result.status).unwrap_or(StatusCode::BAD_GATEWAY);
     let value: Value = serde_json::from_str(&result.body).unwrap_or(Value::Null);
@@ -158,6 +494,7 @@ pub(crate) async fn dispatch_index(
     if_primary_term: Option<u64>,
     version: Option<u64>,
     version_type: Option<String>,
+    wait: Option<&ActiveShardWait>,
 ) -> Dispatch {
     if !state.engine.has_cluster() {
         return Dispatch::Local;
@@ -166,6 +503,9 @@ pub(crate) async fn dispatch_index(
         if let Err(err) = state.engine.ensure_replicated_index(index).await {
             return Dispatch::Done(engine_error_response(err));
         }
+    }
+    if let Err(response) = require_active_copies(state, index, Some(id), wait).await {
+        return Dispatch::Done(response);
     }
     let source_json = doc.to_string();
     if state.engine.owns_shard(index, id) {
@@ -279,9 +619,13 @@ pub(crate) async fn dispatch_delete(
     id: &str,
     if_seq_no: Option<u64>,
     if_primary_term: Option<u64>,
+    wait: Option<&ActiveShardWait>,
 ) -> Dispatch {
     if !state.engine.has_cluster() {
         return Dispatch::Local;
+    }
+    if let Err(response) = require_active_copies(state, index, Some(id), wait).await {
+        return Dispatch::Done(response);
     }
     if state.engine.owns_shard(index, id) {
         let result = local_delete(state, index, id, if_seq_no, if_primary_term, false, 0).await;
@@ -316,6 +660,7 @@ pub(crate) async fn dispatch_update(
     id: &str,
     body: &EsUpdateBody,
     params: &UpdateDocParams,
+    wait: Option<&ActiveShardWait>,
 ) -> Dispatch {
     if !state.engine.has_cluster() {
         return Dispatch::Local;
@@ -324,6 +669,9 @@ pub(crate) async fn dispatch_update(
         Ok(name) => name,
         Err(err) => return Dispatch::Done(ensure_fail_response(index, err)),
     };
+    if let Err(response) = require_active_copies(state, &concrete, Some(id), wait).await {
+        return Dispatch::Done(response);
+    }
     let body_json = match serde_json::to_string(body) {
         Ok(json) => json,
         Err(err) => {
@@ -2654,6 +3002,7 @@ pub(crate) async fn bulk_on_primaries(
     default_index: Option<&str>,
     body: &str,
     opts: xerj_engine::bulk::BulkOpts,
+    wait: Option<&ActiveShardWait>,
 ) -> (xerj_engine::bulk::BulkResult, Vec<Option<(u64, u64)>>) {
     let started = Instant::now();
     let line_count = body.lines().filter(|line| !line.trim().is_empty()).count();
@@ -2714,6 +3063,49 @@ pub(crate) async fn bulk_on_primaries(
                 503,
                 reason,
             ));
+        }
+    }
+
+    // `wait_for_active_shards`: an action whose shard has fewer active
+    // copies than asked fails alone with `unavailable_shards_exception` and
+    // is not written; the other actions run. One deadline covers every
+    // shard the request touches, so the wait is `timeout`, not one per shard.
+    if let Some(wait) = wait {
+        let deadline = Instant::now() + wait.timeout;
+        let mut verdicts: HashMap<(String, Option<u32>), Option<String>> = HashMap::new();
+        for piece in &mut pieces {
+            if piece.preset.is_some() {
+                continue;
+            }
+            let shard = state
+                .engine
+                .primary_of(&piece.concrete, &piece.id)
+                .ok()
+                .flatten()
+                .map(|(shard, _)| shard);
+            let key = (piece.concrete.clone(), shard);
+            if !verdicts.contains_key(&key) {
+                let verdict = await_active_copies_until(
+                    state,
+                    &piece.concrete,
+                    Some(&piece.id),
+                    wait,
+                    deadline,
+                )
+                .await
+                .err()
+                .map(|(_, reason)| reason);
+                verdicts.insert(key.clone(), verdict);
+            }
+            if let Some(Some(reason)) = verdicts.get(&key) {
+                piece.preset = Some(bulk_item_error(
+                    &piece.action,
+                    &piece.index,
+                    &piece.id,
+                    503,
+                    reason.clone(),
+                ));
+            }
         }
     }
 
@@ -2793,6 +3185,48 @@ pub(crate) async fn bulk_on_primaries(
         },
         wire,
     )
+}
+
+/// Single-node `_bulk` with `wait_for_active_shards` above the one copy a
+/// node holds.
+///
+/// `None` when the request can run (no wait, `all`, `0`, or `1`). Otherwise
+/// it waits `timeout`, as ES does on a one-node cluster, and every action
+/// fails with `unavailable_shards_exception`; nothing is written.
+pub(crate) async fn bulk_short_of_copies_single_node(
+    default_index: Option<&str>,
+    body: &str,
+    wait: Option<&ActiveShardWait>,
+) -> Option<xerj_engine::bulk::BulkResult> {
+    let wait = wait?;
+    let wanted = match wait.count {
+        ActiveShardCount::All => 1,
+        ActiveShardCount::Count(n) => n as usize,
+    };
+    if wanted <= 1 {
+        return None;
+    }
+    let started = Instant::now();
+    tokio::time::sleep(wait.timeout).await;
+    let items: Vec<_> = split_bulk_pieces(body, default_index)
+        .into_iter()
+        .map(|piece| {
+            piece.preset.unwrap_or_else(|| {
+                bulk_item_error(
+                    &piece.action,
+                    &piece.index,
+                    &piece.id,
+                    503,
+                    unavailable_shards_reason(&piece.index, 0, wait, 1, wanted),
+                )
+            })
+        })
+        .collect();
+    Some(xerj_engine::bulk::BulkResult {
+        took_ms: started.elapsed().as_millis() as u64,
+        errors: !items.is_empty(),
+        items,
+    })
 }
 
 // ── `_update_by_query` on every primary ─────────────────────────────────────

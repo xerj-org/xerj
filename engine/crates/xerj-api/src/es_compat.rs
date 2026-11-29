@@ -4010,6 +4010,12 @@ pub struct IndexDocAutoParams {
     /// `pipeline=my_pipeline` — ingest pipeline to run before indexing.
     /// `_none` disables the index's `default_pipeline`; absent falls back to it.
     pub pipeline: Option<String>,
+    /// `wait_for_active_shards=all|N` — copies of the shard (primary
+    /// included) that must be active before the write runs. Absent: the
+    /// primary alone, as before.
+    pub wait_for_active_shards: Option<String>,
+    /// `timeout=1m` — how long `wait_for_active_shards` waits.
+    pub timeout: Option<String>,
 }
 
 /// Resolve the effective ingest pipeline for a single-doc write.
@@ -4090,6 +4096,13 @@ pub async fn index_doc_auto(
 ) -> impl IntoResponse {
     let index = match write_target_or_refusal(&state, &index) {
         Ok(index) => index,
+        Err(resp) => return resp,
+    };
+    let wait = match crate::cluster_shard::parse_active_shard_wait(
+        params.wait_for_active_shards.as_deref(),
+        params.timeout.as_deref(),
+    ) {
+        Ok(wait) => wait,
         Err(resp) => return resp,
     };
     let doc = match parse_indexed_document_body(&body) {
@@ -4174,7 +4187,16 @@ pub async fn index_doc_auto(
     let preset_id = if state.engine.has_cluster() {
         let id = uuid::Uuid::new_v4().to_string();
         match crate::cluster_shard::dispatch_index(
-            &state, &index, &id, &doc, "index", None, None, None, None,
+            &state,
+            &index,
+            &id,
+            &doc,
+            "index",
+            None,
+            None,
+            None,
+            None,
+            wait.as_ref(),
         )
         .await
         {
@@ -4184,6 +4206,13 @@ pub async fn index_doc_auto(
     } else {
         None
     };
+    if !state.engine.has_cluster() {
+        if let Err(resp) =
+            crate::cluster_shard::require_active_copies(&state, &index, None, wait.as_ref()).await
+        {
+            return resp;
+        }
+    }
 
     let idx = if preset_id.is_some() {
         match state.engine.get_index(&index) {
@@ -4237,6 +4266,12 @@ pub struct IndexDocParams {
     /// `_version` to enforce with `version_type=external[_gte]`.
     pub version: Option<u64>,
     pub version_type: Option<String>,
+    /// `wait_for_active_shards=all|N` — copies of the shard (primary
+    /// included) that must be active before the write runs. Absent: the
+    /// primary alone, as before.
+    pub wait_for_active_shards: Option<String>,
+    /// `timeout=1m` — how long `wait_for_active_shards` waits.
+    pub timeout: Option<String>,
 }
 
 pub async fn index_doc(
@@ -4247,6 +4282,13 @@ pub async fn index_doc(
 ) -> impl IntoResponse {
     let index = match write_target_or_refusal(&state, &index) {
         Ok(index) => index,
+        Err(resp) => return resp,
+    };
+    let wait = match crate::cluster_shard::parse_active_shard_wait(
+        params.wait_for_active_shards.as_deref(),
+        params.timeout.as_deref(),
+    ) {
+        Ok(wait) => wait,
         Err(resp) => return resp,
     };
     // Size check before the DOM exists. See [`parse_indexed_document_body`].
@@ -4356,11 +4398,19 @@ pub async fn index_doc(
             params.if_primary_term,
             params.version,
             params.version_type.clone(),
+            wait.as_ref(),
         )
         .await
         {
             crate::cluster_shard::Dispatch::Done(response) => return response,
             crate::cluster_shard::Dispatch::Local => {}
+        }
+    }
+    if !state.engine.has_cluster() {
+        if let Err(resp) =
+            crate::cluster_shard::require_active_copies(&state, &index, None, wait.as_ref()).await
+        {
+            return resp;
         }
     }
 
@@ -4449,6 +4499,12 @@ pub struct CreateDocParams {
     /// `pipeline=my_pipeline` — ingest pipeline to run before indexing.
     /// `_none` disables the index's `default_pipeline`; absent falls back to it.
     pub pipeline: Option<String>,
+    /// `wait_for_active_shards=all|N` — copies of the shard (primary
+    /// included) that must be active before the write runs. Absent: the
+    /// primary alone, as before.
+    pub wait_for_active_shards: Option<String>,
+    /// `timeout=1m` — how long `wait_for_active_shards` waits.
+    pub timeout: Option<String>,
 }
 
 /// `PUT /{index}/_create/{id}` — identical to `PUT /{index}/_doc/{id}?op_type=create`.
@@ -4462,6 +4518,13 @@ pub async fn create_doc(
 ) -> impl IntoResponse {
     let index = match write_target_or_refusal(&state, &index) {
         Ok(index) => index,
+        Err(resp) => return resp,
+    };
+    let wait = match crate::cluster_shard::parse_active_shard_wait(
+        params.wait_for_active_shards.as_deref(),
+        params.timeout.as_deref(),
+    ) {
+        Ok(wait) => wait,
         Err(resp) => return resp,
     };
     let doc = match parse_indexed_document_body(&body) {
@@ -4505,12 +4568,28 @@ pub async fn create_doc(
 
     if state.engine.has_cluster() {
         match crate::cluster_shard::dispatch_index(
-            &state, &index, &id, &doc, "create", None, None, None, None,
+            &state,
+            &index,
+            &id,
+            &doc,
+            "create",
+            None,
+            None,
+            None,
+            None,
+            wait.as_ref(),
         )
         .await
         {
             crate::cluster_shard::Dispatch::Done(response) => return response,
             crate::cluster_shard::Dispatch::Local => {}
+        }
+    }
+    if !state.engine.has_cluster() {
+        if let Err(resp) =
+            crate::cluster_shard::require_active_copies(&state, &index, None, wait.as_ref()).await
+        {
+            return resp;
         }
     }
 
@@ -5064,6 +5143,12 @@ pub struct DeleteDocParams {
     pub if_seq_no: Option<u64>,
     /// Optimistic concurrency: expected primary term (must accompany if_seq_no).
     pub if_primary_term: Option<u64>,
+    /// `wait_for_active_shards=all|N` — copies of the shard (primary
+    /// included) that must be active before the write runs. Absent: the
+    /// primary alone, as before.
+    pub wait_for_active_shards: Option<String>,
+    /// `timeout=1m` — how long `wait_for_active_shards` waits.
+    pub timeout: Option<String>,
 }
 
 pub async fn delete_doc(
@@ -5075,6 +5160,13 @@ pub async fn delete_doc(
         Ok(index) => index,
         Err(resp) => return resp,
     };
+    let wait = match crate::cluster_shard::parse_active_shard_wait(
+        params.wait_for_active_shards.as_deref(),
+        params.timeout.as_deref(),
+    ) {
+        Ok(wait) => wait,
+        Err(resp) => return resp,
+    };
     // Wire → internal seq translation, same convention as the index path.
     let if_seq_no_internal = params.if_seq_no.map(|s| s.saturating_add(1));
 
@@ -5084,6 +5176,7 @@ pub async fn delete_doc(
         &id,
         if_seq_no_internal,
         params.if_primary_term,
+        wait.as_ref(),
     )
     .await
     {
@@ -5094,6 +5187,15 @@ pub async fn delete_doc(
         Ok(i) => i,
         Err(e) => return ApiError::new(xerj_common::XerjError::from(e)).into_response(),
     };
+    // After the index lookup: a missing index answers 404 at once, as it
+    // did before the parameter was read, instead of waiting `timeout`.
+    if !state.engine.has_cluster() {
+        if let Err(resp) =
+            crate::cluster_shard::require_active_copies(&state, &index, None, wait.as_ref()).await
+        {
+            return resp;
+        }
+    }
 
     match idx
         .delete_document_versioned(&id, if_seq_no_internal, params.if_primary_term)
@@ -12148,7 +12250,7 @@ mod pipeline_agg_validation_tests {
 /// `"2m"`, `"1h"`, `"1d"`, `"5micros"`, `"100nanos"`, bare number =
 /// millis. Sub-millisecond values round up to 1 ms so `timeout=100nanos`
 /// still arms a (minimal) deadline instead of none at all.
-fn parse_time_to_millis(s: &str) -> Option<u64> {
+pub(crate) fn parse_time_to_millis(s: &str) -> Option<u64> {
     let s = s.trim();
     if s.is_empty() {
         return None;
@@ -24772,8 +24874,24 @@ pub async fn bulk_ops(
 ) -> impl IntoResponse {
     let started = Instant::now();
     let opts = bulk_opts_from_query(&qp);
+    let wait = match crate::cluster_shard::parse_active_shard_wait(
+        qp.get("wait_for_active_shards").map(String::as_str),
+        qp.get("timeout").map(String::as_str),
+    ) {
+        Ok(wait) => wait,
+        Err(resp) => return resp,
+    };
     let compat_v7 = wants_rest_compat_v7(&headers);
-    process_bulk_body(&state, Some(&index), &body, started, opts, compat_v7).await
+    process_bulk_body(
+        &state,
+        Some(&index),
+        &body,
+        started,
+        opts,
+        compat_v7,
+        wait.as_ref(),
+    )
+    .await
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -24788,8 +24906,15 @@ pub async fn global_bulk(
 ) -> impl IntoResponse {
     let started = Instant::now();
     let opts = bulk_opts_from_query(&qp);
+    let wait = match crate::cluster_shard::parse_active_shard_wait(
+        qp.get("wait_for_active_shards").map(String::as_str),
+        qp.get("timeout").map(String::as_str),
+    ) {
+        Ok(wait) => wait,
+        Err(resp) => return resp,
+    };
     let compat_v7 = wants_rest_compat_v7(&headers);
-    process_bulk_body(&state, None, &body, started, opts, compat_v7).await
+    process_bulk_body(&state, None, &body, started, opts, compat_v7, wait.as_ref()).await
 }
 
 /// A request sent with ES's REST API compatibility header for 7.x
@@ -24894,6 +25019,7 @@ pub(crate) async fn process_bulk_body(
     _started: Instant,
     opts: xerj_engine::bulk::BulkOpts,
     compat_v7: bool,
+    wait: Option<&crate::cluster_shard::ActiveShardWait>,
 ) -> axum::response::Response {
     // The request body remains owned by this handler through parsing,
     // grouping, and publication. The opt-in guard is a single branch and
@@ -24972,7 +25098,11 @@ pub(crate) async fn process_bulk_body(
     // `wire` is the primary's `_version` / `_seq_no`. The accepting node does
     // not have the document, so the lookup below would report a fresh id.
     let (result, wire) = if state.engine.has_cluster() {
-        crate::cluster_shard::bulk_on_primaries(state, default_index, text_ref, opts).await
+        crate::cluster_shard::bulk_on_primaries(state, default_index, text_ref, opts, wait).await
+    } else if let Some(refused) =
+        crate::cluster_shard::bulk_short_of_copies_single_node(default_index, text_ref, wait).await
+    {
+        (refused, Vec::new())
     } else {
         (
             xerj_engine::bulk::process_bulk_with_opts(&state.engine, default_index, text_ref, opts)
@@ -25230,6 +25360,8 @@ fn bulk_item_error_type(e: &str) -> &'static str {
         "illegal_argument_exception"
     } else if e.starts_with("mapping set to strict, dynamic introduction of") {
         xerj_common::mapping_dynamic::STRICT_DYNAMIC_MAPPING_EXCEPTION
+    } else if e.contains("Not enough active copies to meet shard count") {
+        "unavailable_shards_exception"
     } else if e.starts_with("version conflict") {
         "version_conflict_engine_exception"
     } else if e.contains("index not found") || e.starts_with("no such index") {
@@ -27817,6 +27949,14 @@ pub struct UpdateDocParams {
     /// Comma-separated fields to exclude from the `get._source` block.
     #[serde(rename = "_source_excludes")]
     pub source_excludes: Option<String>,
+    /// `wait_for_active_shards=all|N` — copies of the shard (primary
+    /// included) that must be active before the write runs. Absent: the
+    /// primary alone, as before.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub wait_for_active_shards: Option<String>,
+    /// `timeout=1m` — how long `wait_for_active_shards` waits.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub timeout: Option<String>,
 }
 
 /// Whether `_update`'s response should carry a `get` block, per the same
@@ -27905,6 +28045,13 @@ pub async fn update_doc(
         Ok(index) => index,
         Err(resp) => return resp,
     };
+    let wait = match crate::cluster_shard::parse_active_shard_wait(
+        query_params.wait_for_active_shards.as_deref(),
+        query_params.timeout.as_deref(),
+    ) {
+        Ok(wait) => wait,
+        Err(resp) => return resp,
+    };
     // Before `get_or_create_index`, so a refused body does not create an
     // index and does not read or write the document.
     let body = match parse_update_body(&body) {
@@ -27924,10 +28071,25 @@ pub async fn update_doc(
         }
     }
     if state.engine.has_cluster() {
-        match crate::cluster_shard::dispatch_update(&state, &index, &id, &body, &query_params).await
+        match crate::cluster_shard::dispatch_update(
+            &state,
+            &index,
+            &id,
+            &body,
+            &query_params,
+            wait.as_ref(),
+        )
+        .await
         {
             crate::cluster_shard::Dispatch::Done(response) => return response,
             crate::cluster_shard::Dispatch::Local => {}
+        }
+    }
+    if !state.engine.has_cluster() {
+        if let Err(resp) =
+            crate::cluster_shard::require_active_copies(&state, &index, None, wait.as_ref()).await
+        {
+            return resp;
         }
     }
     apply_local_update(&state, &index, &id, body, &query_params)

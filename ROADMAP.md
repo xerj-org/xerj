@@ -483,6 +483,11 @@ In the rc.100 window: native `/v1` document writes on the shard primary
 [#2377](https://github.com/xerj-org/xerj/pull/2377)). Replica promotion,
 `wait_for_active_shards`, and moving copies when membership changes stay
 open.
+On `main` after rc.105, not yet in a release: `wait_for_active_shards`
+on index, `_create`, `_update`, `DELETE _doc` and `_bulk`
+([#3757](https://github.com/xerj-org/xerj/issues/3757); create index and
+the `index.write.wait_for_active_shards` setting are not covered).
+Replica promotion and moving copies when membership changes stay open.
 **Closed inside the rc.99 window and recorded in the CHANGELOG, not
 carried here:** #1110 (an unreadable corpus source fails the build
 instead of pruning, PR
