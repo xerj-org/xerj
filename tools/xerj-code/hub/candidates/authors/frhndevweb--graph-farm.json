@@ -8,15 +8,15 @@
   {
    "repo": "graph-farm",
    "url": "https://github.com/frhndevweb/graph-farm",
-   "sha": "6014547437110b420b716f094ec2e12173beb3f4",
-   "licence": "MIT (LICENSE file at pin 601454743711, GitHub licence API 2026-11-30)",
+   "sha": "5d104dcb0748518fceb1411c8e4b63bf732acd70",
+   "licence": "MIT (LICENSE file at pin 5d104dcb0748, GitHub licence API 2026-11-30)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-16T00:56Z",
     "consent_receipt": "d920eb9a43f9",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-16T00:56Z (receipt d920eb9a43f9); pinned to the default-branch head. LICENSE file at pin 601454743711 detected as MIT by the GitHub licence API on 2026-11-30; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-16T00:56Z (receipt d920eb9a43f9); pinned to the default-branch head. LICENSE file at pin 5d104dcb0748 detected as MIT by the GitHub licence API on 2026-11-30; used under that licence with attribution."
    }
   }
  ]

@@ -1,9 +1,9 @@
 {
- "corpus": "holzfa--vura-intelij",
+ "corpus": "holzfa--vura-intellij",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Kotlin queries this for how holzfa/Vura-Intelij implements it: The official IntelIj plugin for the Vura language (selected work: src/main, the project root, gradle)",
+ "domain": "an agent working on Kotlin queries this for how holzfa/Vura-Intellij implements it: The official IntelIj plugin for the Vura language (selected work: src/main, the project root, gradle)",
  "repos": [
   {
    "repo": "Vura-Intelij",

@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai, ai-agent, ai-coding queries this for how aceFelix/jarvis implements it: An AI butler tailored for personal computers - paying tribute to Jarvis from \"Iron Man\". It engages in conversation with you, assists you in (selected work: tests, agent)",
+ "domain": "an agent working on ai, ai-agent, claude-code queries this for how aceFelix/jarvis implements it: An AI butler tailored for personal computers - paying tribute to Jarvis from \"Iron Man\". It engages in conversation with you, assists you in (selected work: tests, agent)",
  "repos": [
   {
    "repo": "jarvis",

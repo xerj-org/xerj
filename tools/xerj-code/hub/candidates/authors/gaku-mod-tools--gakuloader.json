@@ -8,15 +8,15 @@
   {
    "repo": "GakuLoader",
    "url": "https://github.com/Gaku-Mod-Tools/GakuLoader",
-   "sha": "b0bde5298306b1fad595afbc29e82ca8ac1f5669",
-   "licence": "GPL-3.0 (LICENSE file at pin b0bde5298306, GitHub licence API 2026-11-30)",
+   "sha": "157e6d3c5e04ea968d2e4aadfb3bf16dc48c0954",
+   "licence": "GPL-3.0 (LICENSE file at pin 157e6d3c5e04, GitHub licence API 2026-11-30)",
    "review": {
     "spdx": "GPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-11-12T15:35Z",
     "consent_receipt": "63eb44cedc7c",
-    "note": "Inclusion consented by the commit author by email at 2026-11-12T15:35Z (receipt 63eb44cedc7c); selected commit b0bde5298306: \"fix: isolate loader root and route shell file drops\". LICENSE file at pin b0bde5298306 detected as GPL-3.0 by the GitHub licence API on 2026-11-30; used under that licence with attribution. Pinned to head b0bde5298306 (contains the selected commit): the LICENSE at the selected commit was MIT. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @Gaku-Mod-Tools, who has not added it."
+    "note": "Inclusion consented by the commit author by email at 2026-11-12T15:35Z (receipt 63eb44cedc7c); selected commit 157e6d3c5e04: \"fix: isolate loader root and route shell file drops\". LICENSE file at pin 157e6d3c5e04 detected as GPL-3.0 by the GitHub licence API on 2026-11-30; used under that licence with attribution. Pinned to head 157e6d3c5e04 (contains the selected commit): the LICENSE at the selected commit was MIT. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @Gaku-Mod-Tools, who has not added it."
    },
    "paths": [
     "docs",
