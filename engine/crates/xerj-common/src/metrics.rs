@@ -185,6 +185,27 @@ pub struct Metrics {
     /// RSS watermark at which the memory breaker engages, in bytes. 0 when
     /// the check is off or no governor is installed.
     pub memory_watermark_bytes: IntGauge,
+
+    // ── Object storage (COS / S3) ────────────────────────────────────────────
+    /// Wire-attempt count of object-store requests, labelled by `backend`,
+    /// `op`, `class` (`class_a` / `class_b` / `free`), and `outcome`
+    /// (`ok` / `retry` / `error` / `refused`).
+    pub object_store_requests: IntCounterVec,
+    /// Per-attempt object-store request latency in seconds, labelled by
+    /// `backend` and `op`.
+    pub object_store_request_duration: HistogramVec,
+    /// Actual object-store bytes transferred, labelled by `backend` and
+    /// `direction` (`read` / `write`).
+    pub object_store_bytes: IntCounterVec,
+    /// Multipart upload lifecycle counts, labelled by `backend` and `outcome`
+    /// (`completed` / `aborted` / `failed`).
+    pub object_store_multipart_uploads: IntCounterVec,
+    /// End-to-end CRC64 mismatch count, labelled by `backend` and `direction`
+    /// (`read` / `write`). Normally 0.
+    pub object_store_crc64_mismatch: IntCounterVec,
+    /// Number of times an index writer was fenced due to a catalogue conflict,
+    /// labelled by `index`.
+    pub object_store_writer_fenced: IntCounterVec,
 }
 
 /// One scrape-time sample of this node's Raft view, for
@@ -466,6 +487,61 @@ impl Metrics {
             "RSS watermark at which the memory breaker engages, in bytes (0 = off)",
         )?;
 
+        let object_store_requests = IntCounterVec::new(
+            Opts::new(
+                "xerj_object_store_requests_total",
+                "Object-store wire attempts by backend, operation, billing class, and outcome",
+            ),
+            &["backend", "op", "class", "outcome"],
+        )
+        .map_err(|e| XerjError::internal(format!("metrics: {e}")))?;
+
+        let object_store_request_duration = HistogramVec::new(
+            histogram_opts!(
+                "xerj_object_store_request_duration_seconds",
+                "Single object-store request attempt latency in seconds",
+                exponential_buckets(0.002, 2.0, 15).expect("valid")
+            ),
+            &["backend", "op"],
+        )
+        .map_err(|e| XerjError::internal(format!("metrics: {e}")))?;
+
+        let object_store_bytes = IntCounterVec::new(
+            Opts::new(
+                "xerj_object_store_bytes_total",
+                "Bytes transferred to/from object storage by backend and direction",
+            ),
+            &["backend", "direction"],
+        )
+        .map_err(|e| XerjError::internal(format!("metrics: {e}")))?;
+
+        let object_store_multipart_uploads = IntCounterVec::new(
+            Opts::new(
+                "xerj_object_store_multipart_uploads_total",
+                "Object-store multipart upload outcomes (completed, aborted, failed)",
+            ),
+            &["backend", "outcome"],
+        )
+        .map_err(|e| XerjError::internal(format!("metrics: {e}")))?;
+
+        let object_store_crc64_mismatch = IntCounterVec::new(
+            Opts::new(
+                "xerj_object_store_crc64_mismatch_total",
+                "Object-store end-to-end CRC64 checksum mismatches by backend and direction",
+            ),
+            &["backend", "direction"],
+        )
+        .map_err(|e| XerjError::internal(format!("metrics: {e}")))?;
+
+        let object_store_writer_fenced = IntCounterVec::new(
+            Opts::new(
+                "xerj_object_store_writer_fenced_total",
+                "Object-store single-writer fencing events by index",
+            ),
+            &["index"],
+        )
+        .map_err(|e| XerjError::internal(format!("metrics: {e}")))?;
+
         // ── Register everything ───────────────────────────────────────────────
         macro_rules! reg {
             ($metric:expr) => {
@@ -511,6 +587,12 @@ impl Metrics {
         reg!(breaker_rejections);
         reg!(memory_limit_bytes);
         reg!(memory_watermark_bytes);
+        reg!(object_store_requests);
+        reg!(object_store_request_duration);
+        reg!(object_store_bytes);
+        reg!(object_store_multipart_uploads);
+        reg!(object_store_crc64_mismatch);
+        reg!(object_store_writer_fenced);
 
         Ok(Self {
             registry,
@@ -550,6 +632,12 @@ impl Metrics {
             breaker_rejections,
             memory_limit_bytes,
             memory_watermark_bytes,
+            object_store_requests,
+            object_store_request_duration,
+            object_store_bytes,
+            object_store_multipart_uploads,
+            object_store_crc64_mismatch,
+            object_store_writer_fenced,
         })
     }
 
@@ -766,6 +854,57 @@ impl Metrics {
     /// Observe one end-to-end indexing (ingest) operation latency, in seconds.
     pub fn observe_index(&self, secs: f64) {
         self.index_latency.observe(secs);
+    }
+
+    // ── Object-storage recording helpers ──────────────────────────────────────
+
+    /// Record one object-store wire attempt and its latency.
+    pub fn record_object_store_request(
+        &self,
+        backend: &str,
+        op: &str,
+        class: &str,
+        outcome: &str,
+        duration_secs: Option<f64>,
+    ) {
+        self.object_store_requests
+            .with_label_values(&[backend, op, class, outcome])
+            .inc();
+        if let Some(secs) = duration_secs {
+            self.object_store_request_duration
+                .with_label_values(&[backend, op])
+                .observe(secs);
+        }
+    }
+
+    /// Record bytes transferred to or from an object-store backend.
+    pub fn record_object_store_bytes(&self, backend: &str, direction: &str, bytes: u64) {
+        if bytes != 0 {
+            self.object_store_bytes
+                .with_label_values(&[backend, direction])
+                .inc_by(bytes);
+        }
+    }
+
+    /// Record a multipart upload outcome (`completed` / `aborted` / `failed`).
+    pub fn record_object_store_multipart(&self, backend: &str, outcome: &str) {
+        self.object_store_multipart_uploads
+            .with_label_values(&[backend, outcome])
+            .inc();
+    }
+
+    /// Record an end-to-end CRC64 mismatch on object-store `read` or `write`.
+    pub fn record_object_store_crc64_mismatch(&self, backend: &str, direction: &str) {
+        self.object_store_crc64_mismatch
+            .with_label_values(&[backend, direction])
+            .inc();
+    }
+
+    /// Record a single-writer fencing event for `index`.
+    pub fn record_object_store_writer_fenced(&self, index: &str) {
+        self.object_store_writer_fenced
+            .with_label_values(&[index])
+            .inc();
     }
 }
 

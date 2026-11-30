@@ -57,6 +57,12 @@ pub const BUNDLE_FORMAT_VERSION: u32 = 1;
 /// magic.
 pub const BUNDLE_TRAILER_LEN: usize = 16;
 
+/// Isolated temporary directory under `<index_dir>/.bundle_tmp/` for
+/// streaming bundle pack/hydrate files. Kept outside `segments/` so
+/// `cleanup_orphaned_segment_files` and `snapshot_copy` never confuse
+/// transient bundle files with segment families.
+pub const BUNDLE_TMP_DIR: &str = ".bundle_tmp";
+
 /// Object key for a segment's bundle, under the backend's prefix.
 pub fn bundle_key(segment_id: &str) -> String {
     format!("segments/{segment_id}.bundle")
@@ -68,6 +74,212 @@ pub const CATALOG_KEY: &str = "snapshot.json";
 /// Object key for an auxiliary index meta file (settings, schema).
 pub fn aux_key(name: &str) -> String {
     format!("meta/{name}")
+}
+
+/// Object key for an HNSW vector snapshot bundle at `seq_no`.
+pub fn vector_bundle_key(seq_no: u64) -> String {
+    format!("vectors/hnsw-{seq_no}.bundle")
+}
+
+/// Magic header for HNSW vector snapshot bundles (`graph.bin` + `ids.json`).
+const VECTOR_BUNDLE_MAGIC: &[u8; 4] = b"ZVB1";
+const VECTOR_BUNDLE_FILES: &[&str] = &["graph.bin", "ids.json"];
+
+/// Stream-pack `<hnsw_dir>/graph.bin` and `<hnsw_dir>/ids.json` into a single
+/// CRC32-verified bundle file (`ZVB1`) using a 64 KiB buffer (constant RAM).
+///
+/// Layout (all integers little-endian):
+/// ```text
+/// [b"ZVB1"]
+/// [file_count u32 = 2]
+///   per file: [name_len u16][name][len u64][crc32 u32]
+/// [header_crc32 u32]   (over magic + file table)
+/// [file_0 bytes][file_1 bytes]
+/// ```
+pub fn pack_vector_bundle_to_file(hnsw_dir: &Path, dest_file: &Path) -> Result<u64> {
+    use std::io::{Read as _, Write as _};
+
+    let mut entries: Vec<(&str, u64, u32)> = Vec::with_capacity(VECTOR_BUNDLE_FILES.len());
+    for &name in VECTOR_BUNDLE_FILES {
+        let path = hnsw_dir.join(name);
+        let len = std::fs::metadata(&path)?.len();
+        let crc = file_crc32(&path)?;
+        entries.push((name, len, crc));
+    }
+
+    if let Some(parent) = dest_file.parent() {
+        std::fs::create_dir_all(parent)?;
+    }
+
+    let write_res = (|| -> Result<u64> {
+        let mut header = Vec::with_capacity(128);
+        header.extend_from_slice(VECTOR_BUNDLE_MAGIC);
+        header.extend_from_slice(&(entries.len() as u32).to_le_bytes());
+        for &(name, len, crc) in &entries {
+            header.extend_from_slice(&(name.len() as u16).to_le_bytes());
+            header.extend_from_slice(name.as_bytes());
+            header.extend_from_slice(&len.to_le_bytes());
+            header.extend_from_slice(&crc.to_le_bytes());
+        }
+        let header_crc = crc32fast::hash(&header);
+        header.extend_from_slice(&header_crc.to_le_bytes());
+
+        let file = std::fs::File::create(dest_file)?;
+        let mut writer = std::io::BufWriter::with_capacity(64 * 1024, file);
+        writer.write_all(&header)?;
+        let mut total = header.len() as u64;
+
+        let mut buf = [0u8; 64 * 1024];
+        for &(name, len, _) in &entries {
+            let mut src = std::fs::File::open(hnsw_dir.join(name))?;
+            let mut copied = 0u64;
+            loop {
+                let n = src.read(&mut buf)?;
+                if n == 0 {
+                    break;
+                }
+                writer.write_all(&buf[..n])?;
+                copied += n as u64;
+            }
+            if copied != len {
+                return Err(StorageError::Backend(format!(
+                    "HNSW file {name} changed size during vector bundle pack \
+                     (expected {len}, copied {copied})"
+                )));
+            }
+            total += copied;
+        }
+        writer.flush()?;
+        Ok(total)
+    })();
+
+    if write_res.is_err() {
+        let _ = std::fs::remove_file(dest_file);
+    }
+    write_res
+}
+
+/// Stream-unpack and verify a `ZVB1` vector snapshot bundle into `hnsw_dir`.
+///
+/// Pass 1 validates the header CRC32 and every file's payload CRC32 before
+/// touching `hnsw_dir`; Pass 2 writes `graph.bin` then `ids.json` durably via
+/// [`xerj_common::fsio::write_file_durable_streaming`].
+pub fn unpack_vector_bundle_from_file(bundle_file: &Path, hnsw_dir: &Path) -> Result<()> {
+    use std::io::{Read as _, Seek as _, SeekFrom, Write as _};
+
+    let mut file = std::fs::File::open(bundle_file)?;
+    let total_len = file.metadata()?.len();
+    if total_len < 12 {
+        return Err(StorageError::Backend(format!(
+            "vector bundle too short ({total_len} bytes)"
+        )));
+    }
+
+    let mut prefix = [0u8; 8];
+    file.read_exact(&mut prefix)?;
+    if &prefix[..4] != VECTOR_BUNDLE_MAGIC {
+        return Err(StorageError::InvalidMagic {
+            expected: VECTOR_BUNDLE_MAGIC,
+            actual: prefix[..4].to_vec(),
+        });
+    }
+    let count = u32::from_le_bytes(prefix[4..8].try_into().unwrap());
+    if count == 0 || count > 16 {
+        return Err(StorageError::Backend(format!(
+            "vector bundle file count out of range: {count}"
+        )));
+    }
+
+    let mut header_hasher = crc32fast::Hasher::new();
+    header_hasher.update(&prefix);
+    let mut entries: Vec<(String, u64, u32)> = Vec::with_capacity(count as usize);
+    for _ in 0..count {
+        let mut nlen_b = [0u8; 2];
+        file.read_exact(&mut nlen_b)?;
+        header_hasher.update(&nlen_b);
+        let nlen = u16::from_le_bytes(nlen_b) as usize;
+        if nlen == 0 || nlen > 128 {
+            return Err(StorageError::Backend(format!(
+                "vector bundle entry name length out of range: {nlen}"
+            )));
+        }
+        let mut name_b = vec![0u8; nlen];
+        file.read_exact(&mut name_b)?;
+        header_hasher.update(&name_b);
+        let name = String::from_utf8(name_b).map_err(|_| {
+            StorageError::Backend("vector bundle entry name is not valid UTF-8".into())
+        })?;
+        if !VECTOR_BUNDLE_FILES.contains(&name.as_str()) {
+            return Err(StorageError::Backend(format!(
+                "unexpected file {name:?} in vector bundle"
+            )));
+        }
+        let mut meta_b = [0u8; 12];
+        file.read_exact(&mut meta_b)?;
+        header_hasher.update(&meta_b);
+        let len = u64::from_le_bytes(meta_b[..8].try_into().unwrap());
+        let crc = u32::from_le_bytes(meta_b[8..12].try_into().unwrap());
+        entries.push((name, len, crc));
+    }
+    let mut crc_b = [0u8; 4];
+    file.read_exact(&mut crc_b)?;
+    let expected_hdr_crc = u32::from_le_bytes(crc_b);
+    let actual_hdr_crc = header_hasher.finalize();
+    if actual_hdr_crc != expected_hdr_crc {
+        return Err(StorageError::ChecksumMismatch {
+            expected: expected_hdr_crc,
+            actual: actual_hdr_crc,
+        });
+    }
+
+    let payload_start = file.stream_position()?;
+    let expected_payload: u64 = entries.iter().map(|(_, len, _)| *len).sum();
+    if payload_start.checked_add(expected_payload) != Some(total_len) {
+        return Err(StorageError::Backend(format!(
+            "vector bundle length mismatch: header claims {} bytes, file is {total_len}",
+            payload_start.saturating_add(expected_payload)
+        )));
+    }
+
+    // Pass 1: verify every file's CRC-32 before touching `hnsw_dir`.
+    let mut buf = [0u8; 64 * 1024];
+    for (_, len, expected_crc) in &entries {
+        let mut remaining = *len;
+        let mut hasher = crc32fast::Hasher::new();
+        while remaining > 0 {
+            let want = (remaining as usize).min(buf.len());
+            file.read_exact(&mut buf[..want])?;
+            hasher.update(&buf[..want]);
+            remaining -= want as u64;
+        }
+        let actual = hasher.finalize();
+        if actual != *expected_crc {
+            return Err(StorageError::ChecksumMismatch {
+                expected: *expected_crc,
+                actual,
+            });
+        }
+    }
+
+    // Pass 2: stream files durably into `hnsw_dir` (`graph.bin` then `ids.json`).
+    std::fs::create_dir_all(hnsw_dir)?;
+    file.seek(SeekFrom::Start(payload_start))?;
+    for (name, len, _) in &entries {
+        let dest = hnsw_dir.join(name);
+        let len = *len;
+        xerj_common::fsio::write_file_durable_streaming(&dest, |out| {
+            let mut writer = std::io::BufWriter::with_capacity(64 * 1024, out);
+            let mut remaining = len;
+            while remaining > 0 {
+                let want = (remaining as usize).min(buf.len());
+                file.read_exact(&mut buf[..want])?;
+                writer.write_all(&buf[..want])?;
+                remaining -= want as u64;
+            }
+            writer.flush()
+        })?;
+    }
+    Ok(())
 }
 
 /// Upper bound on files in one bundle — same order as ZCM1's artifact cap.
@@ -291,6 +503,124 @@ pub fn pack(segments_dir: &Path, meta: &SegmentMeta) -> Result<Vec<u8>> {
     Ok(out)
 }
 
+/// Streaming equivalent of [`pack`]: writes the exact same ZBM1 bundle bytes
+/// directly into `dest_file` with a 64 KiB buffer (constant peak RSS
+/// regardless of segment size). Returns total bytes written.
+pub fn pack_to_file(segments_dir: &Path, meta: &SegmentMeta, dest_file: &Path) -> Result<u64> {
+    use std::io::{Read as _, Write as _};
+
+    let prefix = format!("{}.", meta.id);
+    let mut artifacts: Vec<(String, u64, u32)> = Vec::new();
+    for entry in std::fs::read_dir(segments_dir)? {
+        let entry = entry?;
+        let name = entry.file_name().to_string_lossy().into_owned();
+        if !name.starts_with(&prefix) || name.ends_with(".complete") {
+            continue;
+        }
+        let metadata = entry.metadata()?;
+        let crc = file_crc32(&entry.path())?;
+        artifacts.push((name, metadata.len(), crc));
+    }
+    artifacts.sort_unstable_by(|left, right| left.0.cmp(&right.0));
+    if !valid_flush_artifact_set(&meta.id, &artifacts) {
+        return Err(StorageError::Backend(format!(
+            "cannot pack segment {}: artifact set is incomplete or contains an unknown role",
+            meta.id
+        )));
+    }
+
+    let complete_name = format!("{}.complete", meta.id);
+    let complete_bytes = complete_manifest_bytes(meta, &artifacts);
+    let complete_crc = crc32fast::hash(&complete_bytes);
+
+    let mut merged = artifacts
+        .iter()
+        .map(|(name, len, crc)| (name.clone(), *len, *crc))
+        .collect::<Vec<_>>();
+    merged.push((
+        complete_name.clone(),
+        complete_bytes.len() as u64,
+        complete_crc,
+    ));
+    merged.sort_unstable_by(|left, right| left.0.cmp(&right.0));
+
+    if let Some(parent) = dest_file.parent() {
+        std::fs::create_dir_all(parent)?;
+    }
+    let write_res = (|| -> Result<u64> {
+        let file = std::fs::File::create(dest_file)?;
+        let mut writer = std::io::BufWriter::with_capacity(64 * 1024, file);
+        let mut buf = [0u8; 64 * 1024];
+        let mut entries: Vec<BundleFileEntry> = Vec::with_capacity(merged.len());
+        let mut offset: u64 = 0;
+
+        for (name, len, crc) in &merged {
+            if *name == complete_name {
+                writer.write_all(&complete_bytes)?;
+            } else {
+                let mut src = std::fs::File::open(segments_dir.join(name))?;
+                let mut copied: u64 = 0;
+                loop {
+                    let n = src.read(&mut buf)?;
+                    if n == 0 {
+                        break;
+                    }
+                    writer.write_all(&buf[..n])?;
+                    copied += n as u64;
+                }
+                if copied != *len {
+                    return Err(StorageError::Backend(format!(
+                        "segment file {name} changed size while streaming into bundle \
+                         (expected {len} bytes, copied {copied})"
+                    )));
+                }
+            }
+            entries.push(BundleFileEntry {
+                name: name.clone(),
+                offset,
+                len: *len,
+                crc32: *crc,
+            });
+            offset += *len;
+        }
+
+        let footer_start = offset;
+        let mut footer = Vec::with_capacity(64 + entries.len() * 32);
+        footer.extend_from_slice(b"ZBM1");
+        footer.extend_from_slice(&(meta.id.len() as u16).to_le_bytes());
+        footer.extend_from_slice(meta.id.as_bytes());
+        footer.extend_from_slice(&meta.doc_count.to_le_bytes());
+        footer.extend_from_slice(&meta.min_seq_no.to_le_bytes());
+        footer.extend_from_slice(&meta.max_seq_no.to_le_bytes());
+        footer.extend_from_slice(&(entries.len() as u32).to_le_bytes());
+        for entry in &entries {
+            footer.extend_from_slice(&(entry.name.len() as u16).to_le_bytes());
+            footer.extend_from_slice(entry.name.as_bytes());
+            footer.extend_from_slice(&entry.offset.to_le_bytes());
+            footer.extend_from_slice(&entry.len.to_le_bytes());
+            footer.extend_from_slice(&entry.crc32.to_le_bytes());
+        }
+        let envelope_crc = crc32fast::hash(&footer);
+        footer.extend_from_slice(&envelope_crc.to_le_bytes());
+        let footer_len = footer.len() as u32;
+
+        writer.write_all(&footer)?;
+        writer.write_all(&footer_len.to_le_bytes())?;
+        writer.write_all(&footer_start.to_le_bytes())?;
+        writer.write_all(&BUNDLE_FORMAT_VERSION.to_le_bytes())?;
+        writer.write_all(BUNDLE_MAGIC)?;
+        writer.flush()?;
+
+        let total_bytes = footer_start + footer.len() as u64 + 4 + BUNDLE_TRAILER_LEN as u64;
+        Ok(total_bytes)
+    })();
+
+    if write_res.is_err() {
+        let _ = std::fs::remove_file(dest_file);
+    }
+    write_res
+}
+
 /// Parse and structurally validate a bundle's footer + trailer.
 ///
 /// Returns the footer and the byte offset the footer starts at. Does NOT
@@ -303,7 +633,48 @@ pub fn parse_footer(bytes: &[u8]) -> Result<(BundleFooter, usize)> {
             "bundle too short ({total} bytes) to carry a footer"
         )));
     }
-    let trailer = &bytes[total - BUNDLE_TRAILER_LEN..];
+    let tail = &bytes[total - BUNDLE_TRAILER_LEN - 4..];
+    let (footer_start, footer_len) = parse_tail(tail, total as u64)?;
+    let footer_end = footer_start + footer_len;
+    let footer = parse_footer_slice(
+        &bytes[footer_start as usize..footer_end as usize],
+        footer_start,
+    )?;
+    Ok((footer, footer_start as usize))
+}
+
+/// Parse and structurally validate a bundle's footer + trailer directly from
+/// a file without loading the bundle body into memory.
+pub fn parse_footer_from_file(file: &mut std::fs::File) -> Result<(BundleFooter, u64)> {
+    use std::io::{Read as _, Seek as _, SeekFrom};
+
+    let total = file.metadata()?.len();
+    if total < (BUNDLE_TRAILER_LEN + 4) as u64 {
+        return Err(StorageError::Backend(format!(
+            "bundle too short ({total} bytes) to carry a footer"
+        )));
+    }
+    let mut tail = [0u8; BUNDLE_TRAILER_LEN + 4];
+    file.seek(SeekFrom::Start(total - (BUNDLE_TRAILER_LEN + 4) as u64))?;
+    file.read_exact(&mut tail)?;
+    let (footer_start, footer_len) = parse_tail(&tail, total)?;
+    // Cap footer allocation: 4096 files * ~540 bytes < 4 MiB.
+    if footer_len > 16 * 1024 * 1024 {
+        return Err(StorageError::Backend(format!(
+            "bundle footer length {footer_len} exceeds safety limit"
+        )));
+    }
+    let mut footer_bytes = vec![0u8; footer_len as usize];
+    file.seek(SeekFrom::Start(footer_start))?;
+    file.read_exact(&mut footer_bytes)?;
+    let footer = parse_footer_slice(&footer_bytes, footer_start)?;
+    Ok((footer, footer_start))
+}
+
+fn parse_tail(tail: &[u8], total: u64) -> Result<(u64, u64)> {
+    debug_assert_eq!(tail.len(), BUNDLE_TRAILER_LEN + 4);
+    let footer_len = u32::from_le_bytes(tail[..4].try_into().unwrap()) as u64;
+    let trailer = &tail[4..];
     if &trailer[12..] != BUNDLE_MAGIC {
         return Err(StorageError::InvalidMagic {
             expected: BUNDLE_MAGIC,
@@ -314,23 +685,19 @@ pub fn parse_footer(bytes: &[u8]) -> Result<(BundleFooter, usize)> {
     if version != BUNDLE_FORMAT_VERSION {
         return Err(StorageError::UnsupportedVersion(version as u16));
     }
-    let footer_start = u64::from_le_bytes(trailer[..8].try_into().unwrap()) as usize;
-    let footer_len = u32::from_le_bytes(
-        bytes[total - BUNDLE_TRAILER_LEN - 4..total - BUNDLE_TRAILER_LEN]
-            .try_into()
-            .unwrap(),
-    ) as usize;
-    let footer_end = total - BUNDLE_TRAILER_LEN - 4;
-    if footer_start >= footer_end
-        || footer_len != footer_end - footer_start
-        || footer_end.checked_sub(footer_start).is_none()
-    {
+    let footer_start = u64::from_le_bytes(trailer[..8].try_into().unwrap());
+    let footer_end = total - (BUNDLE_TRAILER_LEN + 4) as u64;
+    if footer_start >= footer_end || footer_len != footer_end - footer_start {
         return Err(StorageError::Backend(format!(
             "bundle trailer is inconsistent: footer_start={footer_start}, \
              footer_len={footer_len}, object_len={total}"
         )));
     }
-    let footer = &mut &bytes[footer_start..footer_end];
+    Ok((footer_start, footer_len))
+}
+
+fn parse_footer_slice(raw_footer: &[u8], footer_start: u64) -> Result<BundleFooter> {
+    let footer = &mut &raw_footer[..];
     if footer.len() < 4 + 2 + 8 * 3 + 4 + 4 || footer[..4] != *b"ZBM1" {
         return Err(StorageError::InvalidMagic {
             expected: b"ZBM1",
@@ -341,10 +708,11 @@ pub fn parse_footer(bytes: &[u8]) -> Result<(BundleFooter, usize)> {
     // discipline as ZCM1's validator (magic-inclusive payload).
     let envelope_crc = u32::from_le_bytes(footer[footer.len() - 4..].try_into().unwrap());
     let payload_len = footer.len() - 4;
-    if crc32fast::hash(&footer[..payload_len]) != envelope_crc {
+    let actual_crc = crc32fast::hash(&footer[..payload_len]);
+    if actual_crc != envelope_crc {
         return Err(StorageError::ChecksumMismatch {
             expected: envelope_crc,
-            actual: crc32fast::hash(&footer[..payload_len]),
+            actual: actual_crc,
         });
     }
     *footer = &footer[4..payload_len];
@@ -380,6 +748,11 @@ pub fn parse_footer(bytes: &[u8]) -> Result<(BundleFooter, usize)> {
     let segment_id = std::str::from_utf8(id_bytes)
         .map_err(|_| StorageError::Backend("bundle segment id is not UTF-8".into()))?
         .to_owned();
+    if segment_id.contains('/') || segment_id.contains('\\') || segment_id.contains("..") {
+        return Err(StorageError::Backend(format!(
+            "bundle segment id contains unsafe path characters: {segment_id:?}"
+        )));
+    }
     let doc_count = take_u64(footer).ok_or_else(missing("doc_count"))?;
     let min_seq_no = take_u64(footer).ok_or_else(missing("min_seq_no"))?;
     let max_seq_no = take_u64(footer).ok_or_else(missing("max_seq_no"))?;
@@ -407,13 +780,10 @@ pub fn parse_footer(bytes: &[u8]) -> Result<(BundleFooter, usize)> {
         let offset = take_u64(footer).ok_or_else(missing("offset"))?;
         let len = take_u64(footer).ok_or_else(missing("len"))?;
         let crc32 = take_u32(footer).ok_or_else(missing("crc32"))?;
-        // Every file's bytes must live inside the body region, before the
-        // footer — a table claiming to reach into the footer or past the
-        // object end is corruption, not data.
         let end = offset.checked_add(len).ok_or_else(|| {
             StorageError::Backend(format!("bundle file {name} overflows the object size"))
         })?;
-        if end > footer_start as u64 {
+        if end > footer_start {
             return Err(StorageError::Backend(format!(
                 "bundle file {name} claims bytes [{offset}, {end}) past the body region \
                  ({footer_start})"
@@ -448,20 +818,68 @@ pub fn parse_footer(bytes: &[u8]) -> Result<(BundleFooter, usize)> {
             "bundle for {segment_id} has an incomplete artifact set or an unknown role"
         )));
     }
-    Ok((
-        BundleFooter {
-            segment_id,
-            doc_count,
-            min_seq_no,
-            max_seq_no,
-            files,
-        },
-        footer_start,
-    ))
+    Ok(BundleFooter {
+        segment_id,
+        doc_count,
+        min_seq_no,
+        max_seq_no,
+        files,
+    })
 }
 
 fn missing(field: &'static str) -> impl Fn() -> StorageError {
     move || StorageError::Backend(format!("bundle footer truncated at {field}"))
+}
+
+/// Streaming equivalent of [`unpack`]: verifies every per-file CRC-32 directly
+/// from `bundle_file` (64 KiB buffer) before touching `into_dir`, then streams
+/// each file out through [`xerj_common::fsio::write_file_durable_streaming`].
+pub fn unpack_from_file(bundle_file: &Path, into_dir: &Path) -> Result<BundleFooter> {
+    use std::io::{Read as _, Seek as _, SeekFrom, Write as _};
+
+    let mut file = std::fs::File::open(bundle_file)?;
+    let (footer, _footer_start) = parse_footer_from_file(&mut file)?;
+    let mut buf = [0u8; 64 * 1024];
+
+    // Pass 1: verify EVERY file's IEEE CRC-32 before writing anything to `into_dir`.
+    for entry in &footer.files {
+        file.seek(SeekFrom::Start(entry.offset))?;
+        let mut remaining = entry.len;
+        let mut hasher = crc32fast::Hasher::new();
+        while remaining > 0 {
+            let want = (remaining as usize).min(buf.len());
+            file.read_exact(&mut buf[..want])?;
+            hasher.update(&buf[..want]);
+            remaining -= want as u64;
+        }
+        let actual = hasher.finalize();
+        if actual != entry.crc32 {
+            return Err(StorageError::ChecksumMismatch {
+                expected: entry.crc32,
+                actual,
+            });
+        }
+    }
+
+    // Pass 2: stream each verified file durably into `into_dir`.
+    std::fs::create_dir_all(into_dir)?;
+    for entry in &footer.files {
+        file.seek(SeekFrom::Start(entry.offset))?;
+        let path = into_dir.join(&entry.name);
+        let len = entry.len;
+        xerj_common::fsio::write_file_durable_streaming(&path, |out| {
+            let mut writer = std::io::BufWriter::with_capacity(64 * 1024, out);
+            let mut remaining = len;
+            while remaining > 0 {
+                let want = (remaining as usize).min(buf.len());
+                file.read_exact(&mut buf[..want])?;
+                writer.write_all(&buf[..want])?;
+                remaining -= want as u64;
+            }
+            writer.flush()
+        })?;
+    }
+    Ok(footer)
 }
 
 /// Validate every per-file CRC and materialize the family into `into_dir`.
@@ -611,5 +1029,100 @@ mod tests {
         std::fs::remove_file(dir.path().join(format!("{}.ids", meta.id))).unwrap();
         let err = pack(dir.path(), &meta).unwrap_err();
         assert!(err.to_string().contains("artifact set"), "{err}");
+    }
+
+    #[test]
+    fn pack_to_file_is_byte_identical_to_pack_and_unpack_from_file_round_trips() {
+        let dir = tempfile::tempdir().unwrap();
+        let meta = synthetic_family(dir.path(), "aaaaaaaa-bbbb-cccc-dddd-eeeeffff0006", 11);
+        // Make one file > 64 KiB to exercise multi-chunk streaming copy + CRC.
+        let large = vec![0x3Cu8; 150 * 1024];
+        std::fs::write(dir.path().join(format!("{}.seg", meta.id)), &large).unwrap();
+
+        let in_mem = pack(dir.path(), &meta).unwrap();
+        let tmp = tempfile::tempdir().unwrap();
+        let bundle_path = tmp.path().join("stream.bundle");
+        let written = pack_to_file(dir.path(), &meta, &bundle_path).unwrap();
+        let on_disk = std::fs::read(&bundle_path).unwrap();
+        assert_eq!(written as usize, in_mem.len());
+        assert_eq!(
+            on_disk, in_mem,
+            "pack_to_file must be byte-identical to pack"
+        );
+
+        let out = tempfile::tempdir().unwrap();
+        let footer = unpack_from_file(&bundle_path, out.path()).unwrap();
+        assert_eq!(footer.segment_id, meta.id);
+        assert_eq!(footer.doc_count, 11);
+        assert_eq!(
+            std::fs::read(out.path().join(format!("{}.seg", meta.id))).unwrap(),
+            large
+        );
+        assert!(out.path().join(format!("{}.complete", meta.id)).exists());
+    }
+
+    #[test]
+    fn unpack_from_file_rejects_flipped_byte_without_touching_dest() {
+        let dir = tempfile::tempdir().unwrap();
+        let meta = synthetic_family(dir.path(), "aaaaaaaa-bbbb-cccc-dddd-eeeeffff0007", 2);
+        let tmp = tempfile::tempdir().unwrap();
+        let bundle_path = tmp.path().join("corrupt.bundle");
+        pack_to_file(dir.path(), &meta, &bundle_path).unwrap();
+
+        let mut bytes = std::fs::read(&bundle_path).unwrap();
+        bytes[2] ^= 0xAA;
+        std::fs::write(&bundle_path, &bytes).unwrap();
+
+        let out = tempfile::tempdir().unwrap();
+        let err = unpack_from_file(&bundle_path, out.path()).unwrap_err();
+        assert!(
+            matches!(err, StorageError::ChecksumMismatch { .. }),
+            "{err:?}"
+        );
+        assert_eq!(
+            std::fs::read_dir(out.path()).unwrap().count(),
+            0,
+            "destination dir must remain untouched when verification fails"
+        );
+    }
+
+    #[test]
+    fn vector_bundle_round_trip_and_corruption_rejection() {
+        let src = tempfile::tempdir().unwrap();
+        let graph_bytes = vec![0x42u8; 100 * 1024];
+        let ids_bytes =
+            br#"{"next_id":3,"map":{"d1":1,"d2":2},"field":"vec","seq_no":2,"stale":false}"#;
+        std::fs::write(src.path().join("graph.bin"), &graph_bytes).unwrap();
+        std::fs::write(src.path().join("ids.json"), ids_bytes).unwrap();
+
+        let tmp = tempfile::tempdir().unwrap();
+        let bundle = tmp.path().join("hnsw-2.bundle");
+        let sz = pack_vector_bundle_to_file(src.path(), &bundle).unwrap();
+        assert!(sz > graph_bytes.len() as u64);
+
+        let dst = tempfile::tempdir().unwrap();
+        unpack_vector_bundle_from_file(&bundle, dst.path()).unwrap();
+        assert_eq!(
+            std::fs::read(dst.path().join("graph.bin")).unwrap(),
+            graph_bytes
+        );
+        assert_eq!(
+            std::fs::read(dst.path().join("ids.json")).unwrap(),
+            ids_bytes
+        );
+
+        // Flip a payload byte -> ChecksumMismatch and destination untouched.
+        let mut corrupt = std::fs::read(&bundle).unwrap();
+        let last = corrupt.len() - 1;
+        corrupt[last] ^= 0xFF;
+        std::fs::write(&bundle, &corrupt).unwrap();
+        let dst2 = tempfile::tempdir().unwrap();
+        let err = unpack_vector_bundle_from_file(&bundle, dst2.path()).unwrap_err();
+        assert!(
+            matches!(err, StorageError::ChecksumMismatch { .. }),
+            "{err:?}"
+        );
+        assert!(!dst2.path().join("graph.bin").exists());
+        assert!(!dst2.path().join("ids.json").exists());
     }
 }

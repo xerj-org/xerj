@@ -83,6 +83,217 @@ pub const OBJECT_STORE_FENCE_FILE: &str = "object_store_fenced.json";
 /// local snapshot) from "someone else published since" (refuse).
 const OBJECT_STORE_BASE_FILE: &str = "object_store_base.json";
 
+/// Key prefix for immutable Sequential Catalog entries (COS default fencing).
+pub const SEQUENTIAL_CATALOG_PREFIX: &str = "catalogs/seq-";
+
+/// Format the immutable object key for sequential catalog number `seq`.
+pub fn sequential_catalog_key(seq: u64) -> String {
+    format!("{SEQUENTIAL_CATALOG_PREFIX}{seq:020}.json")
+}
+
+/// Parse the sequence number from a key formatted by [`sequential_catalog_key`].
+pub fn parse_sequential_catalog_seq(key: &str) -> Option<u64> {
+    let digits = key
+        .strip_prefix(SEQUENTIAL_CATALOG_PREFIX)?
+        .strip_suffix(".json")?;
+    if digits.len() == 20 && digits.bytes().all(|b| b.is_ascii_digit()) {
+        digits.parse::<u64>().ok()
+    } else {
+        None
+    }
+}
+
+/// JSON payload stored in each immutable `catalogs/seq-{S:020}.json` object.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SequentialCatalogEntry {
+    pub catalog_seq: u64,
+    pub parent_seq: u64,
+    pub writer_id: String,
+    pub snapshot: IndexSnapshot,
+}
+
+/// The authoritative catalogue fetched from an object-store backend.
+#[derive(Debug, Clone)]
+pub struct AuthoritativeCatalog {
+    pub snapshot: IndexSnapshot,
+    pub etag: Option<String>,
+    pub catalog_seq: Option<u64>,
+    pub digest: String,
+}
+
+/// Fetch the authoritative catalogue from `backend`, shared by
+/// [`IndexStore`] boot and [`crate::object_gc`].
+///
+/// - When `backend.uses_sequential_catalog()` is true, reads the highest
+///   `catalogs/seq-{S:020}.json` object (never trusting the best-effort
+///   `snapshot.json` mirror when sequential entries exist). If no sequential
+///   entries exist yet, falls back to legacy `snapshot.json` as `seq = 0`.
+/// - Otherwise reads `snapshot.json` (with ETag when conditional writes are
+///   supported).
+pub async fn fetch_authoritative_catalog(
+    backend: &dyn StorageBackend,
+) -> Result<Option<AuthoritativeCatalog>> {
+    fetch_authoritative_catalog_hinted(backend, None).await
+}
+
+/// Like [`fetch_authoritative_catalog`], but when `hint_seq` is `Some(seq)`
+/// (`seq > 0`), lists `catalogs/seq-*` starting after `seq - 1` first (1 page
+/// on warm restarts even when thousands of historical catalogs are retained),
+/// falling back to a full listing only if the hinted slice is empty.
+pub async fn fetch_authoritative_catalog_hinted(
+    backend: &dyn StorageBackend,
+    hint_seq: Option<u64>,
+) -> Result<Option<AuthoritativeCatalog>> {
+    if backend.uses_sequential_catalog() {
+        let mut listed = match hint_seq.filter(|&s| s > 0) {
+            Some(s) => {
+                let start_after = sequential_catalog_key(s - 1);
+                backend
+                    .list_after(SEQUENTIAL_CATALOG_PREFIX, &start_after, usize::MAX)
+                    .await?
+            }
+            None => Vec::new(),
+        };
+        if listed.is_empty() {
+            listed = backend.list(SEQUENTIAL_CATALOG_PREFIX).await?;
+        }
+        let highest = listed
+            .into_iter()
+            .filter_map(|k| parse_sequential_catalog_seq(&k).map(|seq| (seq, k)))
+            .max_by_key(|(seq, _)| *seq);
+
+        if let Some((max_seq, key)) = highest {
+            let bytes = match backend.read_range(&key, 0, u64::MAX).await {
+                Ok(b) => b,
+                Err(e) => {
+                    return Err(StorageError::Backend(format!(
+                        "fetching sequential catalog {key} failed: {e}"
+                    )));
+                }
+            };
+            let entry: SequentialCatalogEntry = serde_json::from_slice(&bytes).map_err(|e| {
+                StorageError::IncompatibleDataDir(format!(
+                    "sequential catalog {key} is present but could not be parsed ({e}). \
+                     Refusing to open: treating it as empty would make every bucket-resident \
+                     segment invisible."
+                ))
+            })?;
+            if entry.catalog_seq != max_seq {
+                return Err(StorageError::IncompatibleDataDir(format!(
+                    "sequential catalog {key} declares catalog_seq={} (expected {max_seq})",
+                    entry.catalog_seq
+                )));
+            }
+            return Ok(Some(AuthoritativeCatalog {
+                snapshot: entry.snapshot,
+                etag: None,
+                catalog_seq: Some(max_seq),
+                digest: catalog_digest(&bytes),
+            }));
+        }
+
+        // Migration fallback: no `catalogs/seq-*` exists yet; check legacy `snapshot.json`.
+        let bytes = match backend
+            .read_range(crate::bundle::CATALOG_KEY, 0, u64::MAX)
+            .await
+        {
+            Ok(b) => b,
+            Err(StorageError::Io(e)) if e.kind() == std::io::ErrorKind::NotFound => {
+                return Ok(None);
+            }
+            Err(e) => {
+                return Err(StorageError::Backend(format!(
+                    "fetching legacy bucket catalog {} failed: {e}",
+                    crate::bundle::CATALOG_KEY
+                )));
+            }
+        };
+        let snapshot: IndexSnapshot = serde_json::from_slice(&bytes).map_err(|e| {
+            StorageError::IncompatibleDataDir(format!(
+                "bucket catalog {} is present but could not be parsed ({e}). Refusing to open.",
+                crate::bundle::CATALOG_KEY
+            ))
+        })?;
+        return Ok(Some(AuthoritativeCatalog {
+            snapshot,
+            etag: None,
+            catalog_seq: Some(0),
+            digest: catalog_digest(&bytes),
+        }));
+    }
+
+    let conditional = backend.supports_conditional_write();
+    let (bytes, etag) = match if conditional {
+        backend.read_with_etag(crate::bundle::CATALOG_KEY).await
+    } else {
+        backend
+            .read_range(crate::bundle::CATALOG_KEY, 0, u64::MAX)
+            .await
+            .map(|b| (b, None))
+    } {
+        Ok(read) => read,
+        Err(StorageError::Io(e)) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(e) => {
+            return Err(StorageError::Backend(format!(
+                "fetching the bucket catalog {} failed: {e}",
+                crate::bundle::CATALOG_KEY
+            )));
+        }
+    };
+    let snapshot: IndexSnapshot = serde_json::from_slice(&bytes).map_err(|e| {
+        StorageError::IncompatibleDataDir(format!(
+            "bucket catalog {} is present but could not be parsed ({e}). Refusing \
+             to open: treating it as empty would make every bucket-resident \
+             segment invisible.",
+            crate::bundle::CATALOG_KEY
+        ))
+    })?;
+    Ok(Some(AuthoritativeCatalog {
+        snapshot,
+        etag,
+        catalog_seq: None,
+        digest: catalog_digest(&bytes),
+    }))
+}
+
+/// RAII guard that removes a transient `.bundle_tmp/` file on drop.
+struct TempFileGuard(PathBuf);
+
+impl Drop for TempFileGuard {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_file(&self.0);
+    }
+}
+
+/// Allocate a unique transient file path under `<data_dir>/.bundle_tmp/`.
+fn bundle_tmp_file(data_dir: &Path, kind: &str, segment_id: &str) -> Result<TempFileGuard> {
+    let dir = data_dir.join(crate::bundle::BUNDLE_TMP_DIR);
+    std::fs::create_dir_all(&dir)?;
+    Ok(TempFileGuard(dir.join(format!(
+        "{kind}-{segment_id}-{}.tmp",
+        Uuid::new_v4().simple()
+    ))))
+}
+
+/// Remove crash leftovers in `<data_dir>/.bundle_tmp/` at open time.
+fn clear_bundle_tmp_dir(data_dir: &Path) {
+    let dir = data_dir.join(crate::bundle::BUNDLE_TMP_DIR);
+    if !dir.exists() {
+        return;
+    }
+    if let Ok(entries) = std::fs::read_dir(&dir) {
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if path.is_file() {
+                let _ = std::fs::remove_file(&path);
+            }
+        }
+    }
+}
+
+/// Bounded concurrency for boot-time segment bundle hydration.
+const BOOT_HYDRATE_CONCURRENCY: usize = 4;
+
 /// What this store knows about the bucket catalogue's current version.
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum CatalogVersion {
@@ -93,17 +304,26 @@ enum CatalogVersion {
     Absent,
     /// The catalogue this store last read or wrote carries this tag.
     ETag(String),
+    /// Sequential Catalog mode: strictly monotonic `catalogs/seq-{S:020}.json`
+    /// claimed with `IfAbsent` (`x-cos-forbid-overwrite: true`) and verified
+    /// with a `list_after` high-water probe.
+    Sequential { seq: u64, writer_id: String },
 }
 
 /// Contents of [`OBJECT_STORE_BASE_FILE`].
 #[derive(Debug, Clone, Serialize, Deserialize)]
 struct ObjectStoreBase {
+    #[serde(default)]
     etag: String,
     generation: u64,
+    /// Last confirmed bucket-level sequential catalog number (0 when unused
+    /// or before first sequential publish).
+    #[serde(default)]
+    catalog_seq: u64,
     /// Digests ([`catalog_digest`]) of catalogues this directory tried to
-    /// publish after `etag` whose outcome is unknown: the PUT returned an
-    /// error, so it may or may not have landed. Boot accepts a bucket
-    /// catalogue that matches one of them as this directory's own write.
+    /// publish after `etag` / `catalog_seq` whose outcome is unknown: the PUT
+    /// returned an error, so it may or may not have landed. Boot accepts a
+    /// bucket catalogue that matches one of them as this directory's own write.
     /// Absent in files from earlier builds, which means "none".
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pending: Vec<String>,
@@ -152,6 +372,19 @@ struct DataDirMeta {
 /// every segment on disk. The other fields carry `#[serde(default)]` so a
 /// manifest written by a different xerj version, missing one of them, still
 /// loads.
+/// Pointer to the latest persisted HNSW vector snapshot bundle in object
+/// storage (`vectors/hnsw-<seq_no>.bundle`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct VectorSnapshotRef {
+    /// Object key relative to the index namespace (`vectors/hnsw-<seq>.bundle`).
+    pub key: String,
+    /// Store sequence number captured when `graph.bin` + `ids.json` were saved.
+    pub seq_no: SeqNo,
+    /// Bundle size in bytes.
+    #[serde(default)]
+    pub bytes: u64,
+}
+
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct IndexSnapshot {
     /// Ordered list of active segments (oldest first).
@@ -162,6 +395,11 @@ pub struct IndexSnapshot {
     /// The highest seq_no covered by segments in this snapshot.
     #[serde(default)]
     pub max_seq_no: SeqNo,
+    /// Optional latest HNSW vector snapshot bundle in object storage.
+    /// Absent in older manifests (`#[serde(default)]` preserves full backward
+    /// compatibility).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub vector_snapshot: Option<VectorSnapshotRef>,
 }
 
 impl IndexSnapshot {
@@ -170,6 +408,7 @@ impl IndexSnapshot {
             segments: Vec::new(),
             generation: 0,
             max_seq_no: 0,
+            vector_snapshot: None,
         }
     }
 
@@ -181,6 +420,7 @@ impl IndexSnapshot {
             segments,
             generation: self.generation + 1,
             max_seq_no,
+            vector_snapshot: self.vector_snapshot.clone(),
         }
     }
 
@@ -199,6 +439,7 @@ impl IndexSnapshot {
             segments,
             generation: self.generation + 1,
             max_seq_no,
+            vector_snapshot: self.vector_snapshot.clone(),
         }
     }
 }
@@ -876,6 +1117,15 @@ fn segment_bundle_key(segment_id: &str) -> String {
 ///
 /// The futures driven here are plain backend I/O and never re-enter
 /// `block_on_backend`, so the dedicated runtime cannot nest `block_on`.
+/// Drive a storage-backend future from synchronous callers (safe on both
+/// Tokio worker threads via `block_in_place` and native threads via the
+/// `#1122`-compliant `current_thread` `object_io_runtime`).
+pub fn block_on_storage_future<T>(
+    fut: impl std::future::Future<Output = crate::Result<T>>,
+) -> crate::Result<T> {
+    block_on_backend(fut)
+}
+
 fn block_on_backend<T>(
     fut: impl std::future::Future<Output = crate::Result<T>>,
 ) -> crate::Result<T> {
@@ -1283,11 +1533,13 @@ impl IndexStore {
             .max(snap.max_seq_no);
         let removed = missing.len();
         let generation = snap.generation.saturating_add(1);
+        let vector_snapshot = snap.vector_snapshot.clone();
         drop(snap);
         self.snapshot.store(Arc::new(IndexSnapshot {
             segments,
             generation,
             max_seq_no,
+            vector_snapshot,
         }));
         if let Err(error) = self.save_snapshot() {
             // The in-memory view is already repaired. Failing open would
@@ -1878,15 +2130,24 @@ impl IndexStore {
             // writer's catalogue may still name these segments, so their
             // bundles stay. GC reclaims what nothing names.
             if tokio::runtime::Handle::try_current().is_ok() && !self.is_writer_fenced() {
-                for id in &ids {
-                    match block_on_backend(backend.delete(&segment_bundle_key(id))) {
-                        Ok(()) => {}
-                        Err(error) => warn!(
-                            error = %error,
-                            segment_id = *id,
-                            "bucket bundle delete failed; orphaned object remains (GC will reclaim)"
-                        ),
+                let keys: Vec<String> = ids.iter().map(|id| segment_bundle_key(id)).collect();
+                match block_on_backend(backend.delete_batch(&keys)) {
+                    Ok(errors) => {
+                        for err in errors {
+                            warn!(
+                                key = %err.path,
+                                code = %err.code,
+                                message = %err.message,
+                                "bucket bundle batch delete reported per-key failure; \
+                                 orphaned object remains (GC will reclaim)"
+                            );
+                        }
                     }
+                    Err(error) => warn!(
+                        error = %error,
+                        count = keys.len(),
+                        "bucket bundle batch delete failed; orphaned objects remain (GC will reclaim)"
+                    ),
                 }
             }
             self.durable_bundles
@@ -4209,6 +4470,7 @@ impl IndexStore {
         std::collections::HashSet<SegmentId>,
         CatalogVersion,
     )> {
+        clear_bundle_tmp_dir(data_dir);
         let fence_path = data_dir.join(OBJECT_STORE_FENCE_FILE);
         if fence_path.exists() {
             let detail = std::fs::read_to_string(&fence_path).unwrap_or_default();
@@ -4226,11 +4488,17 @@ impl IndexStore {
                 data_dir.display()
             )));
         }
+        let sequential = backend.uses_sequential_catalog();
         let conditional = backend.supports_conditional_write();
         let local = Self::load_snapshot(data_dir)?;
-        let (bucket, bucket_etag, bucket_digest) = match Self::fetch_catalog(backend)? {
-            Some((snap, etag, digest)) => (Some(snap), etag, Some(digest)),
-            None => (None, None, None),
+        let hint_seq = Self::load_object_store_base(data_dir).map(|b| b.catalog_seq);
+        let auth_cat = block_on_backend({
+            let backend = std::sync::Arc::clone(backend);
+            async move { fetch_authoritative_catalog_hinted(&*backend, hint_seq).await }
+        })?;
+        let (bucket, bucket_etag, bucket_seq, bucket_digest) = match auth_cat {
+            Some(c) => (Some(c.snapshot), c.etag, c.catalog_seq, Some(c.digest)),
+            None => (None, None, None, None),
         };
         let listed = block_on_backend({
             let backend = std::sync::Arc::clone(backend);
@@ -4266,7 +4534,53 @@ impl IndexStore {
         // published in between. A directory written by a binary that
         // predates the base file has nothing to compare and keeps the old
         // behaviour.
-        if selected_from_local && conditional {
+        if selected_from_local && sequential {
+            if let (Some(bucket_snap), Some(b_seq)) = (&bucket, bucket_seq) {
+                if let Some(base) = Self::load_object_store_base(data_dir) {
+                    let own_unconfirmed = bucket_digest
+                        .as_ref()
+                        .is_some_and(|digest| base.pending.contains(digest));
+                    if own_unconfirmed && base.catalog_seq != b_seq {
+                        tracing::info!(
+                            bucket_generation = bucket_snap.generation,
+                            bucket_seq = b_seq,
+                            "bucket sequential catalog is this directory's own earlier publish \
+                             whose response was lost; adopting the newer local snapshot"
+                        );
+                        if let Err(error) = Self::persist_object_store_base_seq(
+                            data_dir,
+                            b_seq,
+                            bucket_snap.generation,
+                        ) {
+                            warn!(
+                                %error,
+                                "could not record the accepted bucket sequential catalog in \
+                                 the base file"
+                            );
+                        }
+                    }
+                    if base.catalog_seq != b_seq && !own_unconfirmed {
+                        return Err(StorageError::CatalogConflict(format!(
+                            "the local snapshot (generation {}) is ahead of the bucket \
+                             catalogue (generation {}, seq {}), but the bucket catalogue is not \
+                             the version this directory last published (last seen seq {}, \
+                             generation {}): another writer has published this index since. \
+                             Refusing to open, because adopting the local view would overwrite \
+                             that writer's catalogue. To serve the bucket's current view, move \
+                             the index directory {} aside, recreate it with only an empty wal/ \
+                             directory inside, and restart; it hydrates from the bucket. Run \
+                             one writer per index (docs/OBJECT_STORAGE.md).",
+                            selected.generation,
+                            bucket_snap.generation,
+                            b_seq,
+                            base.catalog_seq,
+                            base.generation,
+                            data_dir.display()
+                        )));
+                    }
+                }
+            }
+        } else if selected_from_local && conditional {
             if let (Some(bucket_snap), Some(bucket_tag)) = (&bucket, &bucket_etag) {
                 if let Some(base) = Self::load_object_store_base(data_dir) {
                     // The bucket holding one of this directory's own
@@ -4281,13 +4595,6 @@ impl IndexStore {
                             "bucket catalogue is this directory's own earlier publish whose \
                              response was lost; adopting the newer local snapshot"
                         );
-                        // The bucket version is now this directory's base.
-                        // Without this the file keeps the pre-ambiguity tag,
-                        // and the next unconfirmed publish replaces the
-                        // pending list that made this boot accept, so a
-                        // second crash would refuse the open. If the write
-                        // fails, `open` still seeds the in-memory list from
-                        // the old file's pending set, which keeps the digest.
                         if let Err(error) = Self::persist_object_store_base(
                             data_dir,
                             bucket_tag,
@@ -4328,18 +4635,15 @@ impl IndexStore {
             );
         }
 
-        // Converge the local manifest with the selection so the GC passes in
-        // `open` judge the same segment set the bucket will. `IndexSnapshot`
-        // has no `PartialEq`; the generation (monotonic per publish) is the
-        // identity that matters here — an equal generation means the local
-        // file already names the same view.
         if bucket.is_some()
             && local.as_ref().map(|snap| snap.generation) != Some(selected.generation)
         {
             Self::persist_snapshot_file(data_dir, &selected)?;
         }
 
-        // Hydrate every catalogued family that is not on local disk yet.
+        // Fail-Closed check BEFORE downloading anything: every missing local
+        // segment must have a durable bundle in the bucket.
+        let mut to_hydrate: Vec<SegmentMeta> = Vec::new();
         for meta in &selected.segments {
             let seg_local = segments_dir.join(&meta.seg_path);
             if seg_local.exists() {
@@ -4353,48 +4657,110 @@ impl IndexStore {
                     meta.id, key
                 )));
             }
-            let bytes = block_on_backend({
-                let backend = std::sync::Arc::clone(backend);
-                let key = key.clone();
-                async move { backend.read_range(&key, 0, u64::MAX).await }
-            })?
-            .to_vec();
-            crate::bundle::unpack(&bytes, &segments_dir).map_err(|error| {
-                StorageError::Backend(format!(
-                    "bundle {} failed validation while hydrating segment {}: {error}",
-                    key, meta.id
-                ))
-            })?;
-            tracing::info!(segment_id = %meta.id, "segment family hydrated from object store");
+            to_hydrate.push(meta.clone());
         }
 
-        // Adoption / self-heal: upload bundles for catalogued segments that
-        // are local but not yet durable in the bucket.
+        // Hydrate missing segment families via streaming download + streaming
+        // unpack (bounded concurrency, constant peak RSS).
+        if !to_hydrate.is_empty() {
+            let data_dir_buf = data_dir.to_path_buf();
+            let segments_dir_buf = segments_dir.clone();
+            block_on_backend({
+                let backend = std::sync::Arc::clone(backend);
+                async move {
+                    let sem =
+                        std::sync::Arc::new(tokio::sync::Semaphore::new(BOOT_HYDRATE_CONCURRENCY));
+                    let mut join_set: tokio::task::JoinSet<Result<String>> =
+                        tokio::task::JoinSet::new();
+                    for meta in to_hydrate {
+                        let permit = sem.clone().acquire_owned().await.map_err(|_| {
+                            StorageError::Backend("boot hydration semaphore closed".into())
+                        })?;
+                        let backend = std::sync::Arc::clone(&backend);
+                        let data_dir = data_dir_buf.clone();
+                        let seg_dir = segments_dir_buf.clone();
+                        join_set.spawn(async move {
+                            let _permit = permit;
+                            let key = segment_bundle_key(&meta.id);
+                            let tmp = bundle_tmp_file(&data_dir, "hydrate", &meta.id)?;
+                            backend.read_to_file(&key, &tmp.0).await?;
+                            let unpack_path = tmp.0.clone();
+                            let seg_id = meta.id.clone();
+                            let key_err = key.clone();
+                            tokio::task::spawn_blocking(move || {
+                                crate::bundle::unpack_from_file(&unpack_path, &seg_dir).map_err(
+                                    |error| {
+                                        StorageError::Backend(format!(
+                                            "bundle {key_err} failed validation while hydrating \
+                                             segment {seg_id}: {error}"
+                                        ))
+                                    },
+                                )
+                            })
+                            .await
+                            .map_err(|e| {
+                                StorageError::Backend(format!("boot hydrate unpack task: {e}"))
+                            })??;
+                            drop(tmp);
+                            Ok(meta.id)
+                        });
+                    }
+                    while let Some(res) = join_set.join_next().await {
+                        match res {
+                            Ok(Ok(seg_id)) => {
+                                tracing::info!(
+                                    segment_id = %seg_id,
+                                    "segment family hydrated from object store"
+                                );
+                            }
+                            Ok(Err(e)) => {
+                                join_set.abort_all();
+                                return Err(e);
+                            }
+                            Err(e) => {
+                                join_set.abort_all();
+                                return Err(StorageError::Backend(format!(
+                                    "boot hydration task failed: {e}"
+                                )));
+                            }
+                        }
+                    }
+                    Ok(())
+                }
+            })?;
+        }
+
+        // Adoption / self-heal: stream-pack and upload bundles for catalogued
+        // segments that are local but not yet durable in the bucket.
         for meta in &selected.segments {
             if durable.contains(&meta.id) {
                 continue;
             }
-            let bytes = crate::bundle::pack(&segments_dir, meta)?;
+            let tmp = bundle_tmp_file(data_dir, "pack", &meta.id)?;
+            crate::bundle::pack_to_file(&segments_dir, meta, &tmp.0)?;
             let key = segment_bundle_key(&meta.id);
+            let tmp_path = tmp.0.clone();
             block_on_backend({
                 let backend = std::sync::Arc::clone(backend);
-                async move { backend.write(&key, &bytes).await }
+                async move { backend.write_from_file(&key, &tmp_path).await }
             })?;
+            drop(tmp);
             durable.insert(meta.id.clone());
             tracing::info!(segment_id = %meta.id, "segment bundle uploaded (adoption backfill)");
         }
 
-        // First publication for an adopted directory: every catalogued
-        // segment now has a durable bundle, so the catalog can safely name
-        // them all.
-        let mut version = if !conditional {
+        // Determine initial catalogue version tracking state.
+        let mut version = if sequential {
+            CatalogVersion::Sequential {
+                seq: bucket_seq.unwrap_or(0),
+                writer_id: Uuid::new_v4().to_string(),
+            }
+        } else if !conditional {
             CatalogVersion::Unconditional
         } else {
             match &bucket_etag {
                 Some(tag) => CatalogVersion::ETag(tag.clone()),
                 None if bucket.is_none() => CatalogVersion::Absent,
-                // A catalogue with no tag: nothing to match against. Publish
-                // blind rather than refuse every write forever.
                 None => {
                     warn!(
                         "bucket catalogue has no entity tag; publishing without a \
@@ -4405,7 +4771,11 @@ impl IndexStore {
             }
         };
         if !selected_from_local {
-            if let (Some(snap), Some(tag)) = (&bucket, &bucket_etag) {
+            if sequential {
+                if let (Some(snap), Some(seq)) = (&bucket, bucket_seq) {
+                    Self::persist_object_store_base_seq(data_dir, seq, snap.generation)?;
+                }
+            } else if let (Some(snap), Some(tag)) = (&bucket, &bucket_etag) {
                 Self::persist_object_store_base(data_dir, tag, snap.generation)?;
             }
         }
@@ -4414,13 +4784,92 @@ impl IndexStore {
             && !selected.segments.is_empty()
             && selected.segments.iter().all(|m| durable.contains(&m.id))
         {
-            let bytes = serde_json::to_vec(&selected)?;
-            if conditional {
-                // `If-None-Match: *`: a writer that created the catalogue
-                // between our fetch and now wins, and this open is refused.
+            let snap_bytes = serde_json::to_vec(&selected)?;
+            if sequential {
+                let writer_id = match &version {
+                    CatalogVersion::Sequential { writer_id, .. } => writer_id.clone(),
+                    _ => Uuid::new_v4().to_string(),
+                };
+                let target_seq = 1u64;
+                let claimed_key = sequential_catalog_key(target_seq);
+                let entry = SequentialCatalogEntry {
+                    catalog_seq: target_seq,
+                    parent_seq: 0,
+                    writer_id: writer_id.clone(),
+                    snapshot: selected.clone(),
+                };
+                let entry_bytes = serde_json::to_vec(&entry)?;
                 let outcome = block_on_backend({
                     let backend = std::sync::Arc::clone(backend);
-                    let bytes = bytes.clone();
+                    let claimed_key = claimed_key.clone();
+                    let entry_bytes = entry_bytes.clone();
+                    async move {
+                        backend
+                            .write_conditional(
+                                &claimed_key,
+                                &entry_bytes,
+                                crate::backend::WriteCondition::IfAbsent,
+                            )
+                            .await
+                    }
+                })?;
+                match outcome {
+                    crate::backend::ConditionalWrite::Written(_) => {
+                        let higher = block_on_backend({
+                            let backend = std::sync::Arc::clone(backend);
+                            let claimed_key = claimed_key.clone();
+                            async move {
+                                backend
+                                    .list_after(SEQUENTIAL_CATALOG_PREFIX, &claimed_key, 1)
+                                    .await
+                            }
+                        })?;
+                        if !higher.is_empty() {
+                            let _ = block_on_backend({
+                                let backend = std::sync::Arc::clone(backend);
+                                async move { backend.delete(&claimed_key).await }
+                            });
+                            return Err(StorageError::CatalogConflict(format!(
+                                "another writer already published higher sequential catalog {} \
+                                 while this node was adopting its local segments into the bucket. \
+                                 Refusing to open. Run one writer per index \
+                                 (docs/OBJECT_STORAGE.md).",
+                                higher[0]
+                            )));
+                        }
+                        Self::persist_object_store_base_seq(
+                            data_dir,
+                            target_seq,
+                            selected.generation,
+                        )?;
+                        version = CatalogVersion::Sequential {
+                            seq: target_seq,
+                            writer_id,
+                        };
+                        if let Err(err) = block_on_backend({
+                            let backend = std::sync::Arc::clone(backend);
+                            async move { backend.write(crate::bundle::CATALOG_KEY, &snap_bytes).await }
+                        }) {
+                            warn!(
+                                %err,
+                                "best-effort snapshot.json mirror update failed after sequential adoption"
+                            );
+                        }
+                    }
+                    crate::backend::ConditionalWrite::PreconditionFailed => {
+                        return Err(StorageError::CatalogConflict(
+                            "another writer created this index's bucket catalogue while \
+                             this node was adopting its local segments into the bucket. \
+                             Refusing to open. Run one writer per index \
+                             (docs/OBJECT_STORAGE.md)."
+                                .into(),
+                        ));
+                    }
+                }
+            } else if conditional {
+                let outcome = block_on_backend({
+                    let backend = std::sync::Arc::clone(backend);
+                    let bytes = snap_bytes.clone();
                     async move {
                         backend
                             .write_conditional(
@@ -4462,7 +4911,7 @@ impl IndexStore {
             } else {
                 block_on_backend({
                     let backend = std::sync::Arc::clone(backend);
-                    async move { backend.write(crate::bundle::CATALOG_KEY, &bytes).await }
+                    async move { backend.write(crate::bundle::CATALOG_KEY, &snap_bytes).await }
                 })?;
             }
             tracing::info!("bucket catalog published (adoption)");
@@ -4494,6 +4943,23 @@ impl IndexStore {
             &ObjectStoreBase {
                 etag: etag.to_owned(),
                 generation,
+                catalog_seq: 0,
+                pending: Vec::new(),
+            },
+        )
+    }
+
+    fn persist_object_store_base_seq(
+        data_dir: &Path,
+        catalog_seq: u64,
+        generation: u64,
+    ) -> Result<()> {
+        Self::write_object_store_base(
+            data_dir,
+            &ObjectStoreBase {
+                etag: String::new(),
+                generation,
+                catalog_seq,
                 pending: Vec::new(),
             },
         )
@@ -4525,49 +4991,6 @@ impl IndexStore {
         Ok(())
     }
 
-    /// Fetch and parse the bucket catalogue with its entity tag.
-    /// `Ok(None)` = genuinely absent. A PRESENT-but-unparseable catalogue is
-    /// a refuse-to-open error. The tag is `None` on a backend without
-    /// conditional writes.
-    fn fetch_catalog(
-        backend: &std::sync::Arc<dyn StorageBackend>,
-    ) -> Result<Option<(IndexSnapshot, Option<String>, String)>> {
-        let conditional = backend.supports_conditional_write();
-        let (bytes, etag) = match block_on_backend({
-            let backend = std::sync::Arc::clone(backend);
-            async move {
-                if conditional {
-                    backend.read_with_etag(crate::bundle::CATALOG_KEY).await
-                } else {
-                    backend
-                        .read_range(crate::bundle::CATALOG_KEY, 0, u64::MAX)
-                        .await
-                        .map(|bytes| (bytes, None))
-                }
-            }
-        }) {
-            Ok(read) => read,
-            Err(StorageError::Io(e)) if e.kind() == std::io::ErrorKind::NotFound => {
-                return Ok(None)
-            }
-            Err(e) => {
-                return Err(StorageError::Backend(format!(
-                    "fetching the bucket catalog {} failed: {e}",
-                    crate::bundle::CATALOG_KEY
-                )))
-            }
-        };
-        match serde_json::from_slice::<IndexSnapshot>(&bytes) {
-            Ok(snap) => Ok(Some((snap, etag, catalog_digest(&bytes)))),
-            Err(e) => Err(StorageError::IncompatibleDataDir(format!(
-                "bucket catalog {} is present but could not be parsed ({e}). Refusing \
-                 to open: treating it as empty would make every bucket-resident \
-                 segment invisible.",
-                crate::bundle::CATALOG_KEY
-            ))),
-        }
-    }
-
     /// True when this store publishes to an object-storage backend.
     pub fn is_object_store_mode(&self) -> bool {
         matches!(self.config.storage_mode, StorageMode::ObjectStore { .. })
@@ -4580,34 +5003,30 @@ impl IndexStore {
         }
     }
 
-    /// Pack one segment family and PUT it as a single bundle object, then
-    /// record the id as durable. Caller holds no snapshot locks; the
-    /// publication lock serializes pack→PUT against concurrent publishers.
+    /// Pack one segment family via streaming `.bundle_tmp/` file and upload it
+    /// via [`StorageBackend::write_from_file`], then record the id as durable.
     fn upload_segment_bundle(&self, meta: &SegmentMeta) -> Result<()> {
         let Some(backend) = self.backend() else {
             return Ok(());
         };
         let _guard = self.object_publish_lock.lock().unwrap();
         self.ensure_writer_not_fenced()?;
-        let bytes = crate::bundle::pack(&self.data_dir.join("segments"), meta)?;
+        let tmp = bundle_tmp_file(&self.data_dir, "pack", &meta.id)?;
+        crate::bundle::pack_to_file(&self.data_dir.join("segments"), meta, &tmp.0)?;
         let key = segment_bundle_key(&meta.id);
+        let tmp_path = tmp.0.clone();
         block_on_backend({
             let backend = std::sync::Arc::clone(&backend);
             let key = key.clone();
-            async move { backend.write(&key, &bytes).await }
+            async move { backend.write_from_file(&key, &tmp_path).await }
         })?;
+        drop(tmp);
         self.durable_bundles.lock().unwrap().insert(meta.id.clone());
         info!(segment_id = %meta.id, key = %key, "segment bundle uploaded");
         Ok(())
     }
 
     /// Upload bundles for every snapshot-referenced segment that lacks one.
-    ///
-    /// This is the self-healing half of the durability order: a catalog PUT
-    /// may only reference bundles that are already durable, so a segment that
-    /// is snapshot-listed with a complete local family but no bundle (crash
-    /// between local flush and bundle PUT, orphan recovery) is uploaded here
-    /// rather than blocking publication forever.
     ///
     /// Caller holds `object_publish_lock`.
     fn ensure_bundles_for_snapshot_locked(&self) -> Result<()> {
@@ -4624,10 +5043,13 @@ impl IndexStore {
             .cloned()
             .collect();
         for meta in &metas {
-            let bytes = crate::bundle::pack(&self.data_dir.join("segments"), meta)?;
+            let tmp = bundle_tmp_file(&self.data_dir, "pack", &meta.id)?;
+            crate::bundle::pack_to_file(&self.data_dir.join("segments"), meta, &tmp.0)?;
             let key = segment_bundle_key(&meta.id);
+            let tmp_path = tmp.0.clone();
             let backend = std::sync::Arc::clone(&backend);
-            block_on_backend(async move { backend.write(&key, &bytes).await })?;
+            block_on_backend(async move { backend.write_from_file(&key, &tmp_path).await })?;
+            drop(tmp);
             self.durable_bundles.lock().unwrap().insert(meta.id.clone());
         }
         Ok(())
@@ -4672,41 +5094,236 @@ impl IndexStore {
             }
         }
         let snap = self.snapshot.load_full();
-        let bytes = serde_json::to_vec(&*snap)?;
-        self.put_catalog_locked(&backend, bytes, snap.generation)?;
+        self.put_catalog_locked(&backend, &snap)?;
         debug!(generation = snap.generation, "bucket catalog published");
         Ok(())
     }
 
-    /// The catalogue PUT itself, as a compare-and-swap against the version
-    /// this store last read or wrote. Caller holds `object_publish_lock`.
-    ///
-    /// Two lost-response cases are told apart from another writer:
-    ///
-    /// - The PUT is refused (412) and the catalogue already holds exactly
-    ///   these bytes: an earlier attempt of this same call landed (a retried
-    ///   attempt sees its own write as "changed"). Success.
-    /// - An earlier publish returned an error but landed (every retry timed
-    ///   out after the first attempt committed). Its digest was remembered
-    ///   in `unconfirmed_catalogs` (and in the base file, for boot); a
-    ///   refused PUT that finds it in the bucket adopts that version and
-    ///   retries once against it.
-    ///
-    /// Anything else in the bucket is another writer, and the store fences
-    /// itself. An error that leaves the outcome unknown is returned without
-    /// fencing; the next publish re-checks.
+    /// The catalogue PUT itself, dispatching across Sequential Catalog,
+    /// single-key `If-Match` CAS, or unconditional overwrite.
+    /// Caller holds `object_publish_lock`.
     fn put_catalog_locked(
         &self,
         backend: &std::sync::Arc<dyn StorageBackend>,
-        bytes: Vec<u8>,
-        generation: u64,
+        snap: &IndexSnapshot,
     ) -> Result<()> {
         self.ensure_writer_not_fenced()?;
-        let result = self.put_catalog_cas(backend, &bytes, generation);
+        let is_seq = matches!(
+            *self.catalog_version.lock().unwrap(),
+            CatalogVersion::Sequential { .. }
+        );
+        if is_seq {
+            let mut attempted_digest: Option<String> = None;
+            let result = self.put_catalog_sequential(backend, snap, &mut attempted_digest);
+            if result.is_err() && !self.is_writer_fenced() {
+                if let Some(digest) = attempted_digest {
+                    self.remember_unconfirmed_catalog(digest);
+                }
+            }
+            return result;
+        }
+        let bytes = serde_json::to_vec(snap)?;
+        let result = self.put_catalog_cas(backend, &bytes, snap.generation);
         if result.is_err() && !self.is_writer_fenced() {
             self.remember_unconfirmed_catalog(catalog_digest(&bytes));
         }
         result
+    }
+
+    /// Sequential Catalog publication (`catalogs/seq-{S+1}` + `IfAbsent` +
+    /// high-water `list_after` confirmation + best-effort `snapshot.json` mirror).
+    fn put_catalog_sequential(
+        &self,
+        backend: &std::sync::Arc<dyn StorageBackend>,
+        snap: &IndexSnapshot,
+        attempted_digest: &mut Option<String>,
+    ) -> Result<()> {
+        let mut adopted_own_earlier = false;
+        let snap_bytes = serde_json::to_vec(snap)?;
+        loop {
+            let (last_seq, writer_id) = match self.catalog_version.lock().unwrap().clone() {
+                CatalogVersion::Sequential { seq, writer_id } => (seq, writer_id),
+                _ => {
+                    return Err(StorageError::Backend(
+                        "put_catalog_sequential called outside Sequential catalog mode".into(),
+                    ));
+                }
+            };
+            let target_seq = last_seq + 1;
+            let claimed_key = sequential_catalog_key(target_seq);
+            let entry = SequentialCatalogEntry {
+                catalog_seq: target_seq,
+                parent_seq: last_seq,
+                writer_id: writer_id.clone(),
+                snapshot: snap.clone(),
+            };
+            let entry_bytes = serde_json::to_vec(&entry)?;
+            *attempted_digest = Some(catalog_digest(&entry_bytes));
+
+            let outcome = block_on_backend({
+                let backend = std::sync::Arc::clone(backend);
+                let claimed_key = claimed_key.clone();
+                let entry_bytes = entry_bytes.clone();
+                async move {
+                    backend
+                        .write_conditional(
+                            &claimed_key,
+                            &entry_bytes,
+                            crate::backend::WriteCondition::IfAbsent,
+                        )
+                        .await
+                }
+            })?;
+
+            match outcome {
+                crate::backend::ConditionalWrite::Written(_) => {
+                    // Invariant 2: verify no higher sequential catalog already
+                    // exists (closes stale-slot reuse after GC pruning).
+                    let higher = block_on_backend({
+                        let backend = std::sync::Arc::clone(backend);
+                        let claimed_key = claimed_key.clone();
+                        async move {
+                            backend
+                                .list_after(SEQUENTIAL_CATALOG_PREFIX, &claimed_key, 1)
+                                .await
+                        }
+                    })?;
+                    if !higher.is_empty() {
+                        let _ = block_on_backend({
+                            let backend = std::sync::Arc::clone(backend);
+                            let claimed_key = claimed_key.clone();
+                            async move { backend.delete(&claimed_key).await }
+                        });
+                        return Err(self.fence_writer(format!(
+                            "stale sequential catalog slot reuse detected: claimed {} but \
+                             higher catalog {} already exists",
+                            claimed_key, higher[0]
+                        )));
+                    }
+                    self.adopt_sequential_version(target_seq, writer_id, snap.generation)?;
+                    // Best-effort mirror to `snapshot.json` for operator visibility.
+                    if let Err(err) = block_on_backend({
+                        let backend = std::sync::Arc::clone(backend);
+                        let snap_bytes = snap_bytes.clone();
+                        async move { backend.write(crate::bundle::CATALOG_KEY, &snap_bytes).await }
+                    }) {
+                        warn!(
+                            %err,
+                            catalog_seq = target_seq,
+                            "best-effort snapshot.json mirror update failed after sequential publish"
+                        );
+                    }
+                    return Ok(());
+                }
+                crate::backend::ConditionalWrite::PreconditionFailed => {
+                    let current = block_on_backend({
+                        let backend = std::sync::Arc::clone(backend);
+                        let claimed_key = claimed_key.clone();
+                        async move { backend.read_range(&claimed_key, 0, u64::MAX).await }
+                    });
+                    let detail = match &current {
+                        Ok(current_bytes) if current_bytes[..] == entry_bytes[..] => {
+                            // Earlier attempt of this exact call landed; verify high-water.
+                            let higher = block_on_backend({
+                                let backend = std::sync::Arc::clone(backend);
+                                let claimed_key = claimed_key.clone();
+                                async move {
+                                    backend
+                                        .list_after(SEQUENTIAL_CATALOG_PREFIX, &claimed_key, 1)
+                                        .await
+                                }
+                            })?;
+                            if !higher.is_empty() {
+                                return Err(self.fence_writer(format!(
+                                    "higher sequential catalog {} exists beyond own {}",
+                                    higher[0], claimed_key
+                                )));
+                            }
+                            self.adopt_sequential_version(target_seq, writer_id, snap.generation)?;
+                            let _ = block_on_backend({
+                                let backend = std::sync::Arc::clone(backend);
+                                let snap_bytes = snap_bytes.clone();
+                                async move {
+                                    backend.write(crate::bundle::CATALOG_KEY, &snap_bytes).await
+                                }
+                            });
+                            return Ok(());
+                        }
+                        Ok(current_bytes)
+                            if !adopted_own_earlier
+                                && self
+                                    .unconfirmed_catalogs
+                                    .lock()
+                                    .unwrap()
+                                    .contains(&catalog_digest(current_bytes)) =>
+                        {
+                            let landed_gen =
+                                serde_json::from_slice::<SequentialCatalogEntry>(current_bytes)
+                                    .map(|e| e.snapshot.generation)
+                                    .unwrap_or(snap.generation);
+                            let higher = block_on_backend({
+                                let backend = std::sync::Arc::clone(backend);
+                                let claimed_key = claimed_key.clone();
+                                async move {
+                                    backend
+                                        .list_after(SEQUENTIAL_CATALOG_PREFIX, &claimed_key, 1)
+                                        .await
+                                }
+                            })?;
+                            if !higher.is_empty() {
+                                return Err(self.fence_writer(format!(
+                                    "higher sequential catalog {} exists beyond earlier \
+                                     unconfirmed {}",
+                                    higher[0], claimed_key
+                                )));
+                            }
+                            tracing::info!(
+                                catalog_seq = target_seq,
+                                landed_generation = landed_gen,
+                                "an earlier sequential catalogue publish reported as failed had \
+                                 landed; adopting its seq and retrying"
+                            );
+                            self.adopt_sequential_version(target_seq, writer_id, landed_gen)?;
+                            adopted_own_earlier = true;
+                            continue;
+                        }
+                        Ok(current_bytes) => {
+                            serde_json::from_slice::<SequentialCatalogEntry>(current_bytes)
+                                .map(|e| {
+                                    format!(
+                                        "writer_id={}, generation={}",
+                                        e.writer_id, e.snapshot.generation
+                                    )
+                                })
+                                .unwrap_or_else(|_| "unreadable".into())
+                        }
+                        Err(StorageError::Io(e)) if e.kind() == std::io::ErrorKind::NotFound => {
+                            "deleted".into()
+                        }
+                        Err(e) => {
+                            return Err(StorageError::Backend(format!(
+                                "sequential catalog PUT for {claimed_key} was refused and \
+                                 re-reading it failed ({e}); publication deferred"
+                            )));
+                        }
+                    };
+                    return Err(self.fence_writer(format!(
+                        "sequential catalog slot {claimed_key} already claimed by another writer \
+                         ({detail}); this store's generation {}",
+                        snap.generation
+                    )));
+                }
+            }
+        }
+    }
+
+    fn adopt_sequential_version(&self, seq: u64, writer_id: String, generation: u64) -> Result<()> {
+        let mut version = self.catalog_version.lock().unwrap();
+        self.unconfirmed_catalogs.lock().unwrap().clear();
+        *version = CatalogVersion::Sequential { seq, writer_id };
+        drop(version);
+        Self::persist_object_store_base_seq(&self.data_dir, seq, generation)?;
+        Ok(())
     }
 
     fn put_catalog_cas(
@@ -4728,6 +5345,11 @@ impl IndexStore {
                 }
                 CatalogVersion::Absent => crate::backend::WriteCondition::IfAbsent,
                 CatalogVersion::ETag(tag) => crate::backend::WriteCondition::IfMatch(tag),
+                CatalogVersion::Sequential { .. } => {
+                    return Err(StorageError::Backend(
+                        "put_catalog_cas called in Sequential catalog mode".into(),
+                    ));
+                }
             };
             let outcome = block_on_backend({
                 let backend = std::sync::Arc::clone(backend);
@@ -4894,6 +5516,14 @@ impl IndexStore {
         }
         *self.writer_fenced_reason.lock().unwrap() = Some(message.clone());
         self.writer_fenced.store(true, Ordering::Release);
+        if let Some(m) = xerj_common::metrics::global_metrics() {
+            let index_label = self
+                .data_dir
+                .file_name()
+                .map(|n| n.to_string_lossy().into_owned())
+                .unwrap_or_else(|| "unknown".into());
+            m.record_object_store_writer_fenced(&index_label);
+        }
         StorageError::CatalogConflict(message)
     }
 
@@ -4975,23 +5605,151 @@ impl IndexStore {
         Ok(true)
     }
 
-    /// Fetch a segment bundle and materialize the family into
-    /// `data_dir/segments` (every per-file CRC re-verified; a flipped byte is
-    /// a typed checksum error, never silently wrong data).
+    /// Pack `<hnsw_dir>/graph.bin` + `ids.json` into a streaming `ZVB1` bundle,
+    /// upload to `vectors/hnsw-<seq_no>.bundle`, record the reference in
+    /// [`IndexSnapshot::vector_snapshot`], publish the updated catalogue, and
+    /// best-effort retire the previously referenced vector bundle.
+    ///
+    /// Returns `Ok(false)` in local mode or when the store already holds a
+    /// vector snapshot for the exact same `seq_no`.
+    pub fn publish_vector_snapshot(&self, hnsw_dir: &Path, seq_no: SeqNo) -> Result<bool> {
+        let Some(backend) = self.backend() else {
+            return Ok(false);
+        };
+        let _guard = self.object_publish_lock.lock().unwrap();
+        self.ensure_writer_not_fenced()?;
+
+        let prev_key = self
+            .snapshot
+            .load()
+            .vector_snapshot
+            .as_ref()
+            .map(|v| (v.key.clone(), v.seq_no));
+        if let Some((_, prev_seq)) = &prev_key {
+            if *prev_seq == seq_no {
+                return Ok(false);
+            }
+        }
+
+        // Only publish a catalogue referencing bundles we know are durable.
+        self.ensure_bundles_for_snapshot_locked()?;
+
+        let key = crate::bundle::vector_bundle_key(seq_no);
+        let tmp = bundle_tmp_file(&self.data_dir, "vec", &format!("hnsw-{seq_no}"))?;
+        let bytes = crate::bundle::pack_vector_bundle_to_file(hnsw_dir, &tmp.0)?;
+        let tmp_path = tmp.0.clone();
+        block_on_backend({
+            let backend = std::sync::Arc::clone(&backend);
+            let key = key.clone();
+            async move { backend.write_from_file(&key, &tmp_path).await }
+        })?;
+        drop(tmp);
+
+        let new_ref = VectorSnapshotRef {
+            key: key.clone(),
+            seq_no,
+            bytes,
+        };
+        let updated = self.snapshot.rcu(|current| {
+            let mut next = (**current).clone();
+            next.generation = next.generation.saturating_add(1);
+            next.vector_snapshot = Some(new_ref.clone());
+            Arc::new(next)
+        });
+        // Persist local snapshot.json so a restart sees the updated vector ref.
+        let current_snap = self.snapshot.load_full();
+        let _ = updated;
+        Self::persist_snapshot_file(&self.data_dir, &current_snap)?;
+        self.put_catalog_locked(&backend, &current_snap)?;
+
+        // Best-effort retire superseded vector bundle strictly AFTER catalogue publish.
+        if let Some((old_key, _)) = prev_key {
+            if old_key != key && !self.is_writer_fenced() {
+                if let Err(err) = block_on_backend({
+                    let backend = std::sync::Arc::clone(&backend);
+                    async move { backend.delete(&old_key).await }
+                }) {
+                    warn!(
+                        %err,
+                        "best-effort deletion of superseded vector bundle failed (GC will reclaim)"
+                    );
+                }
+            }
+        }
+        info!(key = %key, seq_no, bytes, "HNSW vector snapshot published to object store");
+        Ok(true)
+    }
+
+    /// On cold start (when `hnsw_dir/graph.bin` or `ids.json` is absent
+    /// locally), stream-download and CRC-verify the vector snapshot referenced
+    /// by `self.snapshot().vector_snapshot` into `hnsw_dir`.
+    ///
+    /// Returns `Ok(true)` if hydrated, `Ok(false)` if not needed or unavailable
+    /// (missing/corrupt vector snapshots log a warning and allow `Index::open`
+    /// to fall back cleanly to rebuilding HNSW from hydrated segments).
+    pub fn hydrate_vector_snapshot_if_needed(&self, hnsw_dir: &Path) -> Result<bool> {
+        let Some(backend) = self.backend() else {
+            return Ok(false);
+        };
+        if hnsw_dir.join("graph.bin").exists() && hnsw_dir.join("ids.json").exists() {
+            return Ok(false);
+        }
+        let Some(vs) = self.snapshot.load().vector_snapshot.clone() else {
+            return Ok(false);
+        };
+        let tmp = bundle_tmp_file(
+            &self.data_dir,
+            "vec-hydrate",
+            &format!("hnsw-{}", vs.seq_no),
+        )?;
+        let tmp_path = tmp.0.clone();
+        if let Err(err) = block_on_backend({
+            let backend = std::sync::Arc::clone(&backend);
+            let key = vs.key.clone();
+            async move { backend.read_to_file(&key, &tmp_path).await }
+        }) {
+            warn!(
+                key = %vs.key,
+                seq_no = vs.seq_no,
+                %err,
+                "could not download HNSW vector snapshot from object store; falling back to rebuild"
+            );
+            return Ok(false);
+        }
+        if let Err(err) = crate::bundle::unpack_vector_bundle_from_file(&tmp.0, hnsw_dir) {
+            warn!(
+                key = %vs.key,
+                seq_no = vs.seq_no,
+                %err,
+                "HNSW vector snapshot failed verification; falling back to rebuild"
+            );
+            return Ok(false);
+        }
+        drop(tmp);
+        info!(
+            key = %vs.key,
+            seq_no = vs.seq_no,
+            "HNSW vector snapshot hydrated from object store"
+        );
+        Ok(true)
+    }
+
+    /// Fetch a segment bundle via streaming `.bundle_tmp/` file and materialize
+    /// the family into `data_dir/segments` (every per-file CRC re-verified
+    /// before any file lands).
     fn fetch_and_hydrate_segment(&self, segment_id: &str) -> Result<()> {
         let Some(backend) = self.backend() else {
             return Ok(());
         };
         let key = segment_bundle_key(segment_id);
-        let bytes = match block_on_backend({
+        let tmp = bundle_tmp_file(&self.data_dir, "hydrate", segment_id)?;
+        let tmp_path = tmp.0.clone();
+        match block_on_backend({
             let backend = std::sync::Arc::clone(&backend);
             let key = key.clone();
-            async move { backend.read_range(&key, 0, u64::MAX).await }
+            async move { backend.read_to_file(&key, &tmp_path).await }
         }) {
-            Ok(bytes) => bytes.to_vec(),
-            // Typed miss: `open_segment_arc` maps this to SegmentNotFound so
-            // a retired/unknown id keeps its "skip / stale snapshot"
-            // contract (RC4 W2 #15) instead of surfacing as a 500.
+            Ok(()) => {}
             Err(StorageError::Io(e)) if e.kind() == std::io::ErrorKind::NotFound => {
                 return Err(StorageError::Backend(format!(
                     "bundle object not found: {key}"
@@ -5002,13 +5760,14 @@ impl IndexStore {
                     "fetching bundle {key} for segment {segment_id} failed: {e}"
                 )));
             }
-        };
+        }
         let segments_dir = self.data_dir.join("segments");
-        crate::bundle::unpack(&bytes, &segments_dir).map_err(|error| {
+        crate::bundle::unpack_from_file(&tmp.0, &segments_dir).map_err(|error| {
             StorageError::Backend(format!(
                 "bundle {key} failed validation while hydrating segment {segment_id}: {error}"
             ))
         })?;
+        drop(tmp);
         debug!(segment_id, "segment family hydrated from object store");
         Ok(())
     }
@@ -5745,6 +6504,7 @@ impl IndexStore {
                     segments,
                     generation: current.generation + 1,
                     max_seq_no,
+                    vector_snapshot: current.vector_snapshot.clone(),
                 })
             });
             // The initial error can occur after rename. Best-effort persist
@@ -8585,6 +9345,135 @@ mod tests {
             .filter(|e| e.file_name().to_string_lossy().contains(".tmp."))
             .collect();
         assert!(leftovers.is_empty(), "{leftovers:?}");
+    }
+
+    /// COS Sequential Catalog Invariant 1 (Gap Bypass): even when a lagging
+    /// writer's local `snapshot.generation` jumps ahead of the bucket's
+    /// generation (e.g. multiple local flushes/merges while offline), it must
+    /// still claim strictly `last_confirmed_seq + 1` with `IfAbsent`, collide
+    /// with the winner, and fence itself.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn sequential_catalog_fences_gap_bypass_writer() {
+        let cos_dir = tempfile::tempdir().unwrap();
+        let sim = crate::backend::SimulatedObjectStore::new(
+            cos_dir.path(),
+            "b-125",
+            "xerj/indices/cos-gap/",
+        )
+        .with_sequential_catalog(true);
+        let backend: Arc<dyn StorageBackend> = Arc::new(sim);
+
+        let dir_a = tempfile::tempdir().unwrap();
+        let dir_b = tempfile::tempdir().unwrap();
+        let a = open_object_store(dir_a.path(), &backend);
+        a.index("a-1", serde_json::json!({"w": "a"})).unwrap();
+        a.flush().unwrap().unwrap();
+        assert!(backend.exists(&sequential_catalog_key(1)).await.unwrap());
+
+        // B boots from seq-1.
+        let b = open_object_store(dir_b.path(), &backend);
+        assert_eq!(b.snapshot().segments.len(), 1);
+
+        // A advances the bucket to seq-2.
+        a.index("a-2", serde_json::json!({"w": "a"})).unwrap();
+        a.flush().unwrap().unwrap();
+        assert!(backend.exists(&sequential_catalog_key(2)).await.unwrap());
+
+        // Simulate B jumping its local snapshot generation ahead (gap bypass attempt).
+        {
+            let cur = b.snapshot();
+            let mut jumped = (**cur).clone();
+            jumped.generation += 5;
+            b.snapshot.store(Arc::new(jumped));
+        }
+
+        // B flushes with local generation far ahead of bucket generation, yet
+        // Sequential Catalog forces it to claim seq-2, colliding with A.
+        b.index("b-1", serde_json::json!({"w": "b"})).unwrap();
+        let _ = b.flush().unwrap();
+
+        assert!(b.is_writer_fenced(), "gap-bypass writer must be fenced");
+        assert!(dir_b.path().join(OBJECT_STORE_FENCE_FILE).exists());
+        assert!(
+            !backend.exists(&sequential_catalog_key(3)).await.unwrap(),
+            "fenced writer must not have skipped ahead to a higher seq"
+        );
+        let auth = fetch_authoritative_catalog(&*backend)
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(auth.catalog_seq, Some(2));
+        assert_eq!(auth.snapshot.segments.len(), 2);
+
+        // Winner A keeps publishing cleanly as seq-3.
+        a.index("a-3", serde_json::json!({"w": "a"})).unwrap();
+        a.flush().unwrap().unwrap();
+        let auth = fetch_authoritative_catalog(&*backend)
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(auth.catalog_seq, Some(3));
+        assert_eq!(auth.snapshot.segments.len(), 3);
+    }
+
+    /// COS Sequential Catalog Invariant 2 (Stale-Slot Reuse after GC Prune):
+    /// if GC has pruned an old sequential slot `seq-2` while the winner is at
+    /// `seq-4`, a stale writer waking up from `seq-1` succeeds on `IfAbsent`
+    /// for `seq-2` — the immediate `list_after` high-water probe catches the
+    /// higher `seq-3`/`seq-4`, deletes the misplaced `seq-2`, and fences the
+    /// stale writer before it can update the mirror or retire any segments.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn sequential_catalog_fences_stale_writer_after_gc_prune() {
+        let cos_dir = tempfile::tempdir().unwrap();
+        let sim = crate::backend::SimulatedObjectStore::new(
+            cos_dir.path(),
+            "b-125",
+            "xerj/indices/cos-gc/",
+        )
+        .with_sequential_catalog(true);
+        let backend: Arc<dyn StorageBackend> = Arc::new(sim);
+
+        let dir_a = tempfile::tempdir().unwrap();
+        let dir_b = tempfile::tempdir().unwrap();
+        let a = open_object_store(dir_a.path(), &backend);
+        a.index("a-1", serde_json::json!({"w": "a"})).unwrap();
+        a.flush().unwrap().unwrap(); // seq-1
+
+        // B boots from seq-1 and then stalls.
+        let b = open_object_store(dir_b.path(), &backend);
+
+        // A advances to seq-4.
+        for i in 2..=4u32 {
+            a.index(&format!("a-{i}"), serde_json::json!({"w": "a"}))
+                .unwrap();
+            a.flush().unwrap().unwrap();
+        }
+        assert!(backend.exists(&sequential_catalog_key(4)).await.unwrap());
+
+        // Simulate GC pruning seq-1 and seq-2, opening up slot seq-2.
+        backend.delete(&sequential_catalog_key(1)).await.unwrap();
+        backend.delete(&sequential_catalog_key(2)).await.unwrap();
+        assert!(!backend.exists(&sequential_catalog_key(2)).await.unwrap());
+
+        // Stale writer B wakes up and flushes (claims seq-2 -> IfAbsent succeeds
+        // -> high-water list_after spots seq-3 -> deletes misplaced seq-2 & fences!).
+        b.index("b-stale", serde_json::json!({"w": "b"})).unwrap();
+        let _ = b.flush().unwrap();
+
+        assert!(
+            b.is_writer_fenced(),
+            "stale writer reclaiming a GC-pruned slot must be fenced"
+        );
+        assert!(
+            !backend.exists(&sequential_catalog_key(2)).await.unwrap(),
+            "misplaced seq-2 written by stale writer must be deleted immediately"
+        );
+        let auth = fetch_authoritative_catalog(&*backend)
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(auth.catalog_seq, Some(4));
+        assert_eq!(auth.snapshot.segments.len(), 4);
     }
 
     /// A flush in object-store mode must leave the bucket holding exactly

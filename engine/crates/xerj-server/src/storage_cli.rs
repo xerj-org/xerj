@@ -1,43 +1,52 @@
-//! `xerj storage gc` — orphan-bundle collection for an object-store index.
+//! `xerj storage gc` & `xerj storage purge` — bucket maintenance commands for
+//! object-store indices (`storage.backend = "s3"` or `"cos"`).
 //!
-//! An index on `storage.backend = "s3"` keeps one bundle object per segment
-//! and a `snapshot.json` catalogue naming the live ones. A crash between a
-//! bundle PUT and the catalogue PUT, or a retired merge input a crash saved
-//! from deletion, leaves bundles nothing names. This command lists them and,
-//! with `--yes`, deletes the ones older than the grace period. The rules
-//! (list before reading the catalogue, grace period, refuse without a
-//! catalogue) live in `xerj_storage::object_gc`.
+//! - `xerj storage gc`: removes orphan segment/vector bundles and stale
+//!   incomplete multipart uploads older than the grace period (and optionally
+//!   prunes old `catalogs/seq-*` files when `--prune-catalogs` is passed).
+//! - `xerj storage purge`: safely removes an entire index's bucket namespace
+//!   in strict visibility-first order: catalogs (`catalogs/*`, `snapshot.json`)
+//!   FIRST, then `segments/*`, `vectors/*`, `meta/*`, and incomplete uploads.
 //!
-//! It talks to the bucket directly, with the same `[storage]` section and
-//! the same per-index key namespace the node uses, so it needs the node's
-//! config file and the same credentials in the environment. It does not
-//! need the node to be running.
+//! Both commands default to dry-run and delete nothing without `--yes`.
 
 use std::path::PathBuf;
 use std::time::Duration;
 
 const USAGE: &str = "\
-xerj storage gc --index <NAME> [--config <PATH>] [--grace-hours <N>] [--yes]
+xerj storage gc --index <NAME> [--config <PATH>] [--grace-hours <N>]
+                [--skip-incomplete-uploads] [--prune-catalogs]
+                [--catalog-retain-days <N>] [--yes]
 
-List the orphan segment bundles of one object-store index (storage.backend =
-\"s3\"): bundle objects under the index's segments/ prefix that its
-snapshot.json catalogue does not name and that are older than the grace
-period. Without --yes nothing is deleted (a dry run); the JSON report on
-stdout lists what would go.
+xerj storage purge --index <NAME> [--config <PATH>] [--yes]
 
-OPTIONS:
-    --index <NAME>        the index whose bucket namespace to collect
-    --config, -c <PATH>   node config file with the [storage] section
-                          (default: $XERJ_CONFIG, else built-in defaults)
-    --grace-hours <N>     keep unreferenced bundles younger than N hours
-                          (default 24). A live writer uploads a bundle
-                          before the catalogue that names it, so set this
-                          longer than any catalogue outage you expect.
-    --yes                 delete the listed bundles
+SUBCOMMANDS:
+    gc       List and collect orphan bundles, stale incomplete multipart
+             uploads, and (optionally) old sequential catalogs for one index.
+    purge    Safely delete an entire index's object-store namespace (catalogs
+             first, then segments, vectors, meta, and incomplete uploads).
+
+COMMON OPTIONS:
+    --index <NAME>               the index whose bucket namespace to act on
+    --config, -c <PATH>          node config file with the [storage] section
+                                 (default: $XERJ_CONFIG, else built-in defaults)
+    --yes                        apply deletions/aborts (default is dry run)
+
+GC OPTIONS:
+    --grace-hours <N>            keep unreferenced bundles and incomplete uploads
+                                 younger than N hours (default 24)
+    --skip-incomplete-uploads    do not list or abort incomplete multipart uploads
+    --prune-catalogs             (COS Sequential Catalog) also prune old
+                                 catalogs/seq-* files older than
+                                 --catalog-retain-days AND outside the newest
+                                 storage.cos_catalog_retain_generations window
+    --catalog-retain-days <N>    minimum age in days before pruning sequential
+                                 catalogs when --prune-catalogs is set (default 30)
 
 Credentials come from the environment, as for the node
-(AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY). Exit codes: 0 done, 1 error,
-2 usage. See docs/OBJECT_STORAGE.md.
+(AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY for S3;
+ COS_SECRET_ID / COS_SECRET_KEY or TENCENTCLOUD_SECRET_ID / TENCENTCLOUD_SECRET_KEY
+ for COS). Exit codes: 0 done, 1 error, 2 usage. See docs/OBJECT_STORAGE.md.
 ";
 
 #[derive(Debug, PartialEq, Eq)]
@@ -45,6 +54,16 @@ pub(crate) struct GcArgs {
     pub index: String,
     pub config: Option<PathBuf>,
     pub grace: Duration,
+    pub include_incomplete_uploads: bool,
+    pub prune_catalogs: bool,
+    pub catalog_retain_age: Duration,
+    pub apply: bool,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) struct PurgeArgs {
+    pub index: String,
+    pub config: Option<PathBuf>,
     pub apply: bool,
 }
 
@@ -52,20 +71,25 @@ pub(crate) struct GcArgs {
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum Parsed {
     Gc(GcArgs),
+    Purge(PurgeArgs),
     Help,
 }
 
 /// Parse the arguments after `xerj storage`.
 pub(crate) fn parse(args: &[String]) -> Result<Parsed, String> {
     let mut it = args.iter();
-    match it.next().map(String::as_str) {
-        Some("gc") => {}
+    let sub = match it.next().map(String::as_str) {
+        Some("gc") => "gc",
+        Some("purge") => "purge",
         None | Some("--help") | Some("-h") | Some("help") => return Ok(Parsed::Help),
         Some(other) => return Err(format!("unknown storage subcommand {other:?}")),
-    }
+    };
     let mut index = None;
     let mut config = None;
     let mut grace_hours: u64 = 24;
+    let mut include_incomplete_uploads = true;
+    let mut prune_catalogs = false;
+    let mut catalog_retain_days: u64 = 30;
     let mut apply = false;
     while let Some(arg) = it.next() {
         let mut value = |flag: &str| {
@@ -76,10 +100,18 @@ pub(crate) fn parse(args: &[String]) -> Result<Parsed, String> {
         match arg.as_str() {
             "--index" => index = Some(value("--index")?),
             "--config" | "-c" => config = Some(PathBuf::from(value("--config")?)),
-            "--grace-hours" => {
+            "--grace-hours" if sub == "gc" => {
                 let raw = value("--grace-hours")?;
                 grace_hours = raw.parse().map_err(|_| {
                     format!("--grace-hours takes a whole number of hours, got {raw:?}")
+                })?;
+            }
+            "--skip-incomplete-uploads" if sub == "gc" => include_incomplete_uploads = false,
+            "--prune-catalogs" if sub == "gc" => prune_catalogs = true,
+            "--catalog-retain-days" if sub == "gc" => {
+                let raw = value("--catalog-retain-days")?;
+                catalog_retain_days = raw.parse().map_err(|_| {
+                    format!("--catalog-retain-days takes a whole number of days, got {raw:?}")
                 })?;
             }
             "--yes" | "-y" => apply = true,
@@ -88,62 +120,112 @@ pub(crate) fn parse(args: &[String]) -> Result<Parsed, String> {
         }
     }
     let index = index.ok_or_else(|| "--index <NAME> is required".to_string())?;
-    Ok(Parsed::Gc(GcArgs {
-        index,
-        config,
-        grace: Duration::from_secs(grace_hours.saturating_mul(3600)),
-        apply,
-    }))
+    if sub == "purge" {
+        Ok(Parsed::Purge(PurgeArgs {
+            index,
+            config,
+            apply,
+        }))
+    } else {
+        Ok(Parsed::Gc(GcArgs {
+            index,
+            config,
+            grace: Duration::from_secs(grace_hours.saturating_mul(3600)),
+            include_incomplete_uploads,
+            prune_catalogs,
+            catalog_retain_age: Duration::from_secs(catalog_retain_days.saturating_mul(24 * 3600)),
+            apply,
+        }))
+    }
 }
 
 /// `xerj storage …` entry point. Returns the process exit code.
 pub(crate) async fn run(args: &[String]) -> i32 {
-    let gc = match parse(args) {
+    match parse(args) {
         Ok(Parsed::Help) => {
             print!("{USAGE}");
-            return 0;
-        }
-        Ok(Parsed::Gc(gc)) => gc,
-        Err(e) => {
-            eprintln!("error: {e}\n\n{USAGE}");
-            return 2;
-        }
-    };
-    match run_gc(&gc).await {
-        Ok(report) => {
-            println!(
-                "{}",
-                serde_json::to_string_pretty(&report).unwrap_or_else(|_| "{}".into())
-            );
-            let verb = if report.applied {
-                "deleted"
-            } else {
-                "would be deleted (dry run; pass --yes to delete)"
-            };
-            eprintln!(
-                "storage gc [{}]: catalogue generation {}, {} bundles listed, {} referenced, \
-                 {} unreferenced ({} bytes) {}, {} kept as younger than the grace period",
-                gc.index,
-                report.catalog_generation,
-                report.bundles_listed,
-                report.referenced,
-                report.deleted.len(),
-                report.deleted_bytes,
-                verb,
-                report.kept_young.len()
-            );
             0
         }
+        Ok(Parsed::Gc(gc)) => match run_gc(&gc).await {
+            Ok(report) => {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report).unwrap_or_else(|_| "{}".into())
+                );
+                let verb = if report.applied {
+                    "deleted"
+                } else {
+                    "would be deleted (dry run; pass --yes to delete)"
+                };
+                let seq_info = match report.catalog_seq {
+                    Some(seq) => format!(" (seq {seq})"),
+                    None => String::new(),
+                };
+                eprintln!(
+                    "storage gc [{}]: catalogue generation {}{}, {} bundles listed, {} referenced, \
+                     {} unreferenced ({} bytes) {}, {} kept as younger than the grace period, \
+                     {} stale multipart uploads, {} pruned catalogs",
+                    gc.index,
+                    report.catalog_generation,
+                    seq_info,
+                    report.bundles_listed,
+                    report.referenced,
+                    report.deleted.len(),
+                    report.deleted_bytes,
+                    verb,
+                    report.kept_young.len(),
+                    report.aborted_uploads.len(),
+                    report.pruned_catalogs.len()
+                );
+                0
+            }
+            Err(e) => {
+                eprintln!("error: storage gc [{}]: {e}", gc.index);
+                1
+            }
+        },
+        Ok(Parsed::Purge(purge)) => match run_purge(&purge).await {
+            Ok(report) => {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report).unwrap_or_else(|_| "{}".into())
+                );
+                let verb = if report.applied {
+                    "deleted"
+                } else {
+                    "would be deleted (dry run; pass --yes to delete)"
+                };
+                eprintln!(
+                    "storage purge [{}]: {} catalog(s) and {} object(s) {}, {} multipart upload(s) aborted",
+                    purge.index,
+                    report.deleted_catalogs.len(),
+                    report.deleted_objects.len(),
+                    verb,
+                    report.aborted_uploads.len()
+                );
+                0
+            }
+            Err(e) => {
+                eprintln!("error: storage purge [{}]: {e}", purge.index);
+                1
+            }
+        },
         Err(e) => {
-            eprintln!("error: storage gc [{}]: {e}", gc.index);
-            1
+            eprintln!("error: {e}\n\n{USAGE}");
+            2
         }
     }
 }
 
-async fn run_gc(gc: &GcArgs) -> anyhow::Result<xerj_storage::object_gc::GcReport> {
+fn load_config_and_backend(
+    config: &Option<PathBuf>,
+    index: &str,
+) -> anyhow::Result<(
+    xerj_common::config::Config,
+    std::sync::Arc<dyn xerj_storage::StorageBackend>,
+)> {
     use anyhow::Context as _;
-    let config_path = gc.config.clone().or_else(|| {
+    let config_path = config.clone().or_else(|| {
         std::env::var("XERJ_CONFIG")
             .ok()
             .filter(|p| !p.trim().is_empty())
@@ -158,7 +240,7 @@ async fn run_gc(gc: &GcArgs) -> anyhow::Result<xerj_storage::object_gc::GcReport
         }
         None => xerj_common::config::Config::default(),
     };
-    let mode = xerj_engine::storage_mode_from_config(&cfg.storage, &gc.index)?;
+    let mode = xerj_engine::storage_mode_from_config(&cfg.storage, index)?;
     let backend = match mode {
         xerj_storage::StorageMode::ObjectStore { backend, .. } => backend,
         xerj_storage::StorageMode::Local => anyhow::bail!(
@@ -170,7 +252,25 @@ async fn run_gc(gc: &GcArgs) -> anyhow::Result<xerj_storage::object_gc::GcReport
                 .unwrap_or_else(|| " (no config file given)".into())
         ),
     };
-    Ok(xerj_storage::object_gc::collect_orphan_bundles(&*backend, gc.grace, gc.apply).await?)
+    Ok((cfg, backend))
+}
+
+async fn run_gc(gc: &GcArgs) -> anyhow::Result<xerj_storage::object_gc::GcReport> {
+    let (cfg, backend) = load_config_and_backend(&gc.config, &gc.index)?;
+    let opts = xerj_storage::object_gc::GcOptions {
+        grace: gc.grace,
+        apply: gc.apply,
+        include_incomplete_uploads: gc.include_incomplete_uploads,
+        prune_catalogs: gc.prune_catalogs,
+        catalog_retain_generations: cfg.storage.cos_catalog_retain_generations,
+        catalog_retain_age: gc.catalog_retain_age,
+    };
+    Ok(xerj_storage::object_gc::collect_with_options(&*backend, &opts).await?)
+}
+
+async fn run_purge(purge: &PurgeArgs) -> anyhow::Result<xerj_storage::object_gc::PurgeReport> {
+    let (_cfg, backend) = load_config_and_backend(&purge.config, &purge.index)?;
+    Ok(xerj_storage::object_gc::purge_index_namespace(&*backend, purge.apply).await?)
 }
 
 #[cfg(test)]
@@ -189,6 +289,9 @@ mod tests {
                 index: "logs".into(),
                 config: None,
                 grace: Duration::from_secs(24 * 3600),
+                include_incomplete_uploads: true,
+                prune_catalogs: false,
+                catalog_retain_age: Duration::from_secs(30 * 24 * 3600),
                 apply: false,
             })
         );
@@ -205,6 +308,10 @@ mod tests {
                 "/etc/xerj.toml",
                 "--grace-hours",
                 "2",
+                "--skip-incomplete-uploads",
+                "--prune-catalogs",
+                "--catalog-retain-days",
+                "45",
                 "--yes",
             ]))
             .unwrap(),
@@ -212,19 +319,53 @@ mod tests {
                 index: "logs".into(),
                 config: Some(PathBuf::from("/etc/xerj.toml")),
                 grace: Duration::from_secs(2 * 3600),
+                include_incomplete_uploads: false,
+                prune_catalogs: true,
+                catalog_retain_age: Duration::from_secs(45 * 24 * 3600),
                 apply: true,
             })
         );
     }
 
     #[test]
+    fn parses_purge_subcommand() {
+        assert_eq!(
+            parse(&args(&["purge", "--index", "logs", "-c", "/etc/cos.toml"])).unwrap(),
+            Parsed::Purge(PurgeArgs {
+                index: "logs".into(),
+                config: Some(PathBuf::from("/etc/cos.toml")),
+                apply: false,
+            })
+        );
+        assert_eq!(
+            parse(&args(&["purge", "--index", "logs", "--yes"])).unwrap(),
+            Parsed::Purge(PurgeArgs {
+                index: "logs".into(),
+                config: None,
+                apply: true,
+            })
+        );
+        assert!(parse(&args(&["purge", "--index", "logs", "--prune-catalogs"])).is_err());
+    }
+
+    #[test]
     fn rejects_missing_index_bad_grace_and_unknown_input() {
         assert!(parse(&args(&["gc"])).unwrap_err().contains("--index"));
+        assert!(parse(&args(&["purge"])).unwrap_err().contains("--index"));
         assert!(
             parse(&args(&["gc", "--index", "x", "--grace-hours", "soon"]))
                 .unwrap_err()
                 .contains("whole number")
         );
+        assert!(parse(&args(&[
+            "gc",
+            "--index",
+            "x",
+            "--catalog-retain-days",
+            "many"
+        ]))
+        .unwrap_err()
+        .contains("whole number"));
         assert!(parse(&args(&["gc", "--index"]))
             .unwrap_err()
             .contains("needs a value"));
@@ -243,12 +384,24 @@ mod tests {
         std::fs::write(&path, "[storage]\nbackend = \"local\"\n").unwrap();
         let err = run_gc(&GcArgs {
             index: "logs".into(),
-            config: Some(path),
+            config: Some(path.clone()),
             grace: Duration::ZERO,
+            include_incomplete_uploads: true,
+            prune_catalogs: false,
+            catalog_retain_age: Duration::from_secs(30 * 24 * 3600),
             apply: true,
         })
         .await
         .unwrap_err();
         assert!(err.to_string().contains("no bucket to collect"), "{err}");
+
+        let err2 = run_purge(&PurgeArgs {
+            index: "logs".into(),
+            config: Some(path),
+            apply: true,
+        })
+        .await
+        .unwrap_err();
+        assert!(err2.to_string().contains("no bucket to collect"), "{err2}");
     }
 }

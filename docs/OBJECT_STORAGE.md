@@ -1052,3 +1052,198 @@ The same suite ran green against R2 once, on 2026-09-19, by pointing
 does it: every number this repository re-verifies comes from MinIO. Read the
 operation counts each test prints before you point it at a metered bucket —
 the pagination test alone is 1,200 Class A operations.
+
+---
+
+# Part 3 — Tencent Cloud COS (`storage.backend = "cos"`)
+
+XERJ also includes a first-class, pure-Rust Tencent Cloud COS backend
+(`CosBackend`, talking directly to the COS XML REST API over `rustls` + `ring`)
+designed for persisting index segments, catalogues, and index metadata directly
+to Tencent Cloud Object Storage.
+
+## Configuration
+
+```toml
+[storage]
+backend = "cos"
+cos_bucket = "my-xerj-index-1250000000"   # or bare name + cos_appid
+cos_region = "ap-guangzhou"
+cos_prefix = "xerj/"
+cos_use_internal_endpoint = true          # VPC internal endpoint (recommended on CVM/TKE)
+cos_storage_class = "STANDARD"
+cos_multipart_threshold_mb = 64
+cos_multipart_part_size_mb = 16           # >= 5 MiB (COS protocol minimum)
+cos_multipart_concurrency = 4
+cos_verify_crc64 = true
+cos_conditional_if_match = false          # default: Sequential Catalog fencing
+cos_catalog_retain_generations = 1000
+cos_auto_discover_indices = false         # set true for empty-disk auto-discovery
+cos_delete_on_index_drop = false          # default false; set true or use `xerj storage purge`
+```
+
+Endpoint routing:
+- Public virtual-hosted (default): `https://<bucket>-<appid>.cos.<region>.myqcloud.com`
+- VPC internal (`cos_use_internal_endpoint = true`): `https://<bucket>-<appid>.cos-internal.<region>.tencentcos.cn`
+- Custom suffix (`cos_endpoint = "cos.accelerate.myqcloud.com"`): `{scheme}://<bucket>-<appid>.<suffix>`
+- Full URL (`cos_endpoint = "http://127.0.0.1:18080"`): path-style for local stubs or private gateways
+
+If you prefer the S3-compatible endpoint via `storage.backend = "s3"`, set
+`storage.s3_force_path_style = false` to force virtual-hosted addressing.
+
+## Credentials
+
+By default (`cos_credentials_source = "env"`), credentials come only from the
+environment — never from `xerj.toml`, URLs, or implicit network probes:
+
+1. `COS_SECRET_ID` + `COS_SECRET_KEY` (optional `COS_SESSION_TOKEN` for STS)
+2. Fallback: `TENCENTCLOUD_SECRET_ID` + `TENCENTCLOUD_SECRET_KEY` (optional `TENCENTCLOUD_SECURITY_TOKEN`)
+
+On CVM/TKE instances, you may explicitly opt in to
+`cos_credentials_source = "cvm_metadata"` (with optional `cos_cam_role`) to
+fetch and auto-refresh temporary CAM role credentials from the instance
+metadata endpoint.
+
+## Writer Fencing on COS (Sequential Catalog)
+
+Because `If-Match` conditional overwrites are not uniformly enabled across all
+COS regions/gateways, `CosBackend` defaults (`cos_conditional_if_match = false`)
+to **Sequential Catalog** fencing, which relies only on COS's universal
+`x-cos-forbid-overwrite: true` and strongly consistent `ListObjectsV2`:
+
+1. Every publication strictly claims `catalogs/seq-{last_confirmed_seq + 1:020}.json`
+   with `x-cos-forbid-overwrite: true` — independent of local `snapshot.generation`
+   so a lagging writer whose local generation jumped ahead still collides on the
+   exact next sequence slot (`409 ObjectAlreadyExists` → Writer Fencing).
+2. Immediately after claiming `seq-{S+1}`, the writer issues a 1-key
+   `list_after("catalogs/seq-", claimed_key, 1)` probe. If any higher sequence
+   key already exists (stale-slot reuse after historical catalog GC), the writer
+   deletes its misplaced object and fences itself immediately.
+3. After high-water confirmation, `snapshot.json` is updated best-effort as a
+   human-readable mirror. Both boot and `xerj storage gc` treat the highest
+   `catalogs/seq-*` entry as authoritative.
+
+## Bidirectional Streaming, Multipart Upload, and CRC-64/XZ
+
+- Segment bundles are streamed to `<index_dir>/.bundle_tmp/` via
+  `bundle::pack_to_file` (excluded from `_snapshot` copies and cleared on boot)
+  and uploaded via `CosBackend::write_from_file`: single `PUT` up to
+  `cos_multipart_threshold_mb`, concurrent COS Multipart Upload above it, with
+  automatic `AbortMultipartUpload` on part failure.
+- Cold hydration downloads via `CosBackend::read_to_file` (256 KiB stream buffer)
+  and unpacks via `bundle::unpack_from_file` (verifying every ZBM1 per-file
+  CRC-32 before touching `segments/`).
+- With `cos_verify_crc64 = true`, `x-cos-hash-crc64ecma` (CRC-64/XZ) is verified
+  on single PUTs, multipart uploads (via GF(2) `crc64_combine`), and full
+  `200 OK` GETs (never on `206 Partial Content` range reads).
+
+## Garbage Collection (`xerj storage gc`)
+
+```sh
+# Dry run: list orphan bundles and stale incomplete multipart uploads
+COS_SECRET_ID=... COS_SECRET_KEY=... \
+  xerj storage gc --index logs --config /etc/xerj/cos.toml
+
+# Apply: batch-delete orphan bundles (POST /?delete) and abort stale uploads
+COS_SECRET_ID=... COS_SECRET_KEY=... \
+  xerj storage gc --index logs --config /etc/xerj/cos.toml --grace-hours 24 --yes
+
+# Optional: also prune historical catalogs/seq-* older than 30 days outside retention window
+COS_SECRET_ID=... COS_SECRET_KEY=... \
+  xerj storage gc --index logs --config /etc/xerj/cos.toml \
+  --grace-hours 24 --prune-catalogs --catalog-retain-days 30 --yes
+
+# Explicit index purge (dry run by default; deletes catalogs first, then segments/vectors/meta)
+COS_SECRET_ID=... COS_SECRET_KEY=... \
+  xerj storage purge --index logs --config /etc/xerj/cos.toml --yes
+```
+
+## Vector Snapshots and Stateless Cold Start
+
+- **HNSW vector snapshot persistence**: `Index::save_hnsw_to_disk` stream-packs
+  `hnsw/graph.bin` and `hnsw/ids.json` into a CRC32-verified `ZVB1` bundle at
+  `vectors/hnsw-<seq_no>.bundle`, records its pointer in
+  `IndexSnapshot::vector_snapshot`, and publishes the catalogue. Fresh nodes
+  hydrate `hnsw/` from `vectors/hnsw-<seq_no>.bundle` on boot, avoiding an
+  O(N log N) HNSW rebuild (and fall back cleanly to rebuild if unavailable).
+- **Stateless empty-disk auto-discovery**: with `cos_auto_discover_indices = true`,
+  `Engine::new` enumerates `<cos_prefix>/indices/` with `delimiter="/"`
+  (`CommonPrefixes`) and automatically creates local skeleton `wal/` directories
+  so a brand-new empty node boots and hydrates every index in the prefix.
+
+## Running the COS Integration Tests
+
+```sh
+export XERJ_COS_TEST_BUCKET="xerj-ci-1250000000"
+export XERJ_COS_TEST_REGION="ap-guangzhou"
+export COS_SECRET_ID="..."
+export COS_SECRET_KEY="..."
+
+cd engine
+cargo test -p xerj-storage --test cos_object_store -- --nocapture
+```
+
+## Measured COS Runs
+
+Verified against live Tencent Cloud COS (`b-1253121517`, region `ap-guangzhou`,
+public virtual-hosted endpoint, `cos_verify_crc64 = true`, Sequential Catalog
+fencing enabled):
+
+1. **`cos_object_store` integration suite** (4 tests, **2.89 s**, 0 failed):
+   - `cos_small_object_range_head_and_crc64`: CAM SHA-1 signing, `Content-MD5`,
+     `HEAD` `x-cos-hash-crc64ecma`, `200 OK` CRC-64/XZ verification, `206`
+     partial range read without false CRC64 rejection.
+   - `cos_multipart_streaming_upload_and_download`: 11 MiB 3-part streaming
+     upload (`5 + 5 + 1 MiB`) + GF(2) `crc64_combine` verification + streaming
+     download to file.
+   - `cos_forbid_overwrite_and_batch_delete`: real `x-cos-forbid-overwrite: true`
+     HTTP 409 conflict mapped to `PreconditionFailed`, `POST /?delete` batch
+     delete with `Content-MD5`, and `ListMultipartUploads`.
+   - `cos_index_store_round_trip_and_cold_hydrate`: `IndexStore` flush to COS
+     and empty-dir cold hydration.
+
+2. **Apples-to-apples frozen GooseFS `branch-2.0.2` benchmark vs Local-FS**
+   (commit `0f392fcde92`, `git archive` clean snapshot: 3,683 regular files +
+   1 symlink, 52.8 MiB, 2,830 Java, 152 Markdown; `--release` fat-LTO binary;
+   `--no-ignore --fresh --progress plain` with graph enabled, prefix `gfs202`,
+   COS prefix `gfs202-bench/`, Apple M4 Pro 14c / 48 GiB macOS):
+
+   | Metric | Local-FS (macOS M4 Pro) | Local-FS (Linux 48c EPYC) | COS `b-1253121517` (macOS M4 Pro, public) |
+   |---|---:|---:|---:|
+   | `autoindex` files / records / datasets | 3,591 / 48,121 / 14 | 3,591 / 48,121 / 14 | **3,591 / 48,121 / 14** (bit-exact parity) |
+   | Code files indexed / junk | 3,046 / 0 (32 binary junk) | 3,046 / 0 (32 binary junk) | **3,046 / 0** (32 binary junk) |
+   | Full index wall `T_index` | 65.7 s | 15.6 s | **166.0 s** (+100.3 s public COS upload; 0 COS retries/errors) |
+   | Writer RSS (before → peak → after) | 111 → 2,257 → 2,021 MiB | ~111 → 1,800 → 904 MiB | **117 → 2,815 → 1,292 MiB** |
+   | Empty-disk cold boot + auto-discover | N/A (local disk only) | N/A (local disk only) | **88.0 s** (30 indices auto-discovered + HNSW hydrated, 0 WARN/ERROR) |
+   | Hydrated reader steady-state RSS | 2,021 MiB (writer node) | 904 MiB (writer node) | **126 MiB** (`129,248 KB`, 16× lower than macOS writer) |
+   | 10-symbol `xerj def` acceptance | 10 / 10 HIT | 10 / 10 HIT | **10 / 10 HIT** (on COS-hydrated Node B) |
+   | Hot query `X-http` median (M1–M10) | 0.21–0.49 ms | 0.27–0.81 ms | **0.19–0.55 ms** (local mmap, 0 COS calls) |
+   | Hot query `X-mcp` median / `xerj_map` | 184.7–200.8 ms / 3.92 ms | 27.0–31.3 ms / 5.60 ms | **184.1–189.0 ms / 3.63 ms** |
+   | Hot query `X-cli` median (M1–M10) | 470.0–538.8 ms | 501.0–519.4 ms | **477.0–519.4 ms** |
+
+   - **HNSW vector snapshot hydration**: empty-disk Node B hydrated
+     `vectors/hnsw-49501.bundle` (`gfs202-docs`, 45,980 docs / 35.8 MB) and
+     `vectors/hnsw-228.bundle` (`gfs202-conf`, 225 docs) directly from COS.
+   - **GC dry run (`xerj storage gc --index gfs202-docs`)**: verified
+     authoritative sequential catalog `catalog_seq = 25` (`catalog_generation = 25`),
+     2/2 live compacted bundles referenced, 0 orphans, 0 stale multipart uploads.
+   - **Amortization (`X-http` vs `rg` on M1)**: single-node public COS write
+     raises break-even from ~893 (macOS Local-FS) to ~2,328 queries; for
+     stateless multi-node / CI-indexed fleets, indexing once into COS allows
+     any empty-disk reader to hydrate at 126 MiB RSS with 0.19–0.55 ms queries
+     and no source checkout.
+
+   (An earlier `--no-graph` workspace run into `goosefs-branch-2.0.2/` also
+   completed in 105.9 s for 3,432 files / 47,089 records and hydrated 27
+   indices onto an empty disk in 89.8 s with 0 COS warnings/errors.)
+
+During initial live concurrency testing on this dataset, sharing a single
+pooled `reqwest::Client` across Tokio `MultiThread` HTTP workers and the
+off-runtime `CurrentThread` `object_io_runtime` exposed a 30 s keep-alive stall
+when a worker borrowed a connection whose hyper driver was parked on the idle
+`current_thread` runtime. Splitting `CosBackend` into an HTTP/1.1 pooled client
+for `MultiThread` and a `pool_max_idle_per_host(0)` client for `CurrentThread`
+eliminated every stall (regression test:
+`cos::tests::current_thread_request_does_not_poison_multi_thread_pool`).
+
+

@@ -110,6 +110,11 @@ fn copy_tree_inner(
         };
         let dst_path = dst.join(entry.file_name());
         if src_path.is_dir() {
+            // Transient streaming pack/hydrate workspace (COS/S3): never copy
+            // in-flight bundle temp files into snapshots.
+            if name == xerj_storage::bundle::BUNDLE_TMP_DIR {
+                continue;
+            }
             copy_tree_inner(&src_path, &dst_path, &rel, keep, out)?;
         } else {
             if !keep(&rel) {
@@ -250,5 +255,26 @@ mod tests {
         assert!(verify_digests(&first, &extra)
             .unwrap_err()
             .contains("not in the manifest"));
+    }
+
+    #[test]
+    fn copy_tree_skips_bundle_tmp_directory() {
+        let dir = tempfile::TempDir::new().unwrap();
+        let src = dir.path().join("src");
+        std::fs::create_dir_all(src.join(xerj_storage::bundle::BUNDLE_TMP_DIR)).unwrap();
+        std::fs::write(src.join("snapshot.json"), b"{}").unwrap();
+        std::fs::write(
+            src.join(xerj_storage::bundle::BUNDLE_TMP_DIR)
+                .join("pack-inflight.tmp"),
+            b"half-written-bundle",
+        )
+        .unwrap();
+
+        let dst = dir.path().join("dst");
+        let mut digests = FileDigests::new();
+        copy_tree_hashed(&src, &dst, &|_| true, &mut digests).unwrap();
+        assert!(digests.contains_key("snapshot.json"));
+        assert!(!dst.join(xerj_storage::bundle::BUNDLE_TMP_DIR).exists());
+        assert_eq!(digests.len(), 1);
     }
 }

@@ -1,6 +1,6 @@
 //! xerj configuration system.
 //!
-//! Configuration is intentionally minimal: **140 settings** versus
+//! Configuration is intentionally minimal: **160 settings** versus
 //! Elasticsearch's 3000+. Every option is named, documented, and has a sensible
 //! production-ready default. The format is TOML, loaded from a single file.
 //!
@@ -345,6 +345,114 @@ impl Config {
             ));
         }
 
+        if self.storage.backend == StorageBackendType::Cos {
+            let bucket = self.storage.cos_bucket.trim();
+            if bucket.is_empty() {
+                return Err(XerjError::config(
+                    "storage.backend = \"cos\" requires storage.cos_bucket to name an existing \
+                     Tencent Cloud COS bucket — XERJ never creates one, so there is no default \
+                     to fall back to. See docs/OBJECT_STORAGE.md",
+                ));
+            }
+            if bucket.starts_with('-')
+                || bucket.ends_with('-')
+                || !bucket
+                    .chars()
+                    .all(|ch| matches!(ch, 'a'..='z' | '0'..='9' | '-'))
+            {
+                return Err(XerjError::config(format!(
+                    "storage.cos_bucket ({bucket:?}) must contain only lowercase ASCII letters, \
+                     digits, and hyphens, and cannot start or end with a hyphen"
+                )));
+            }
+            let appid = self.storage.cos_appid.trim();
+            if !appid.is_empty() && !appid.chars().all(|ch| ch.is_ascii_digit()) {
+                return Err(XerjError::config(format!(
+                    "storage.cos_appid ({appid:?}) must contain only ASCII digits"
+                )));
+            }
+            let effective_bucket = if !appid.is_empty() && !bucket.ends_with(&format!("-{appid}")) {
+                format!("{bucket}-{appid}")
+            } else {
+                bucket.to_owned()
+            };
+            if self.storage.cos_endpoint.trim().is_empty() {
+                let has_appid_suffix =
+                    effective_bucket
+                        .rsplit_once('-')
+                        .is_some_and(|(name, digits)| {
+                            !name.is_empty()
+                                && !digits.is_empty()
+                                && digits.chars().all(|ch| ch.is_ascii_digit())
+                        });
+                if !has_appid_suffix {
+                    return Err(XerjError::config(format!(
+                        "storage.cos_bucket ({effective_bucket:?}) must include the Tencent \
+                         Cloud APPID suffix (<name>-<appid>) or set storage.cos_appid when \
+                         using standard COS endpoints"
+                    )));
+                }
+                if self.storage.cos_region.trim().is_empty() {
+                    return Err(XerjError::config(
+                        "storage.backend = \"cos\" requires storage.cos_region (e.g. \
+                         \"ap-guangzhou\") when storage.cos_endpoint is empty",
+                    ));
+                }
+            }
+            if self.storage.cos_multipart_part_size_mb < 5 {
+                return Err(XerjError::config(format!(
+                    "storage.cos_multipart_part_size_mb ({}) must be at least 5 (COS minimum \
+                     multipart part size is 5 MiB)",
+                    self.storage.cos_multipart_part_size_mb
+                )));
+            }
+            if self.storage.cos_multipart_threshold_mb < self.storage.cos_multipart_part_size_mb {
+                return Err(XerjError::config(format!(
+                    "storage.cos_multipart_threshold_mb ({}) must be >= \
+                     storage.cos_multipart_part_size_mb ({})",
+                    self.storage.cos_multipart_threshold_mb,
+                    self.storage.cos_multipart_part_size_mb
+                )));
+            }
+            if !(1..=16).contains(&self.storage.cos_multipart_concurrency) {
+                return Err(XerjError::config(format!(
+                    "storage.cos_multipart_concurrency ({}) must be in 1..=16",
+                    self.storage.cos_multipart_concurrency
+                )));
+            }
+            if !matches!(
+                self.storage.cos_storage_class.as_str(),
+                "" | "STANDARD" | "STANDARD_IA" | "MAZ_STANDARD" | "MAZ_STANDARD_IA"
+            ) {
+                return Err(XerjError::config(format!(
+                    "storage.cos_storage_class ({:?}) must be one of \"\", \"STANDARD\", \
+                     \"STANDARD_IA\", \"MAZ_STANDARD\", or \"MAZ_STANDARD_IA\"",
+                    self.storage.cos_storage_class
+                )));
+            }
+            if !matches!(self.storage.cos_sse.as_str(), "" | "AES256") {
+                return Err(XerjError::config(format!(
+                    "storage.cos_sse ({:?}) must be \"\" or \"AES256\"",
+                    self.storage.cos_sse
+                )));
+            }
+            if !matches!(
+                self.storage.cos_credentials_source.as_str(),
+                "env" | "cvm_metadata"
+            ) {
+                return Err(XerjError::config(format!(
+                    "storage.cos_credentials_source ({:?}) must be \"env\" or \"cvm_metadata\"",
+                    self.storage.cos_credentials_source
+                )));
+            }
+            if self.storage.cos_catalog_retain_generations < 16 {
+                return Err(XerjError::config(format!(
+                    "storage.cos_catalog_retain_generations ({}) must be at least 16",
+                    self.storage.cos_catalog_retain_generations
+                )));
+            }
+        }
+
         // Merge: only the size-tiered policy is implemented. `run_merge_once`
         // (xerj-engine/src/index.rs) always builds a `SizeTieredMergePolicy`;
         // nothing anywhere reads `merge.strategy`. Accepting `log_structured`
@@ -568,7 +676,7 @@ impl Config {
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// Sub-configs  (140 user-facing settings total; counted by
+// Sub-configs  (160 user-facing settings total; counted by
 // `journey_zero_config`, not by hand)
 // ═════════════════════════════════════════════════════════════════════════════
 
@@ -898,7 +1006,7 @@ pub struct TlsConfig {
 
 /// Write-ahead log, flush, and object-store settings.
 ///
-/// **12 settings** (6 WAL/flush + 6 object-store).
+/// **32 settings** (6 WAL/flush + 7 S3/common object-store + 19 Tencent Cloud COS).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct StorageConfig {
@@ -971,10 +1079,15 @@ pub struct StorageConfig {
     /// Optional S3-compatible endpoint override (default: `""` — AWS S3).
     /// `"https://<account>.r2.cloudflarestages.com"` for Cloudflare R2,
     /// `"http://127.0.0.1:9000"` for MinIO. When set, requests address the
-    /// bucket path-style (`<endpoint>/<bucket>/<key>`), which both R2 and
-    /// AWS accept and MinIO requires.
+    /// bucket path-style (`<endpoint>/<bucket>/<key>`) unless
+    /// `s3_force_path_style` overrides it.
     pub s3_endpoint: String,
-    /// Local NVMe cache directory for S3 segments (default: `"./cache"`).
+    /// Optional explicit override for S3 path-style addressing (`None` preserves
+    /// the default: path-style when `s3_endpoint` is set, virtual-hosted when
+    /// empty). Set `false` to talk to S3-compatible virtual-hosted endpoints
+    /// such as Tencent Cloud COS via `backend = "s3"`.
+    pub s3_force_path_style: Option<bool>,
+    /// Local NVMe cache directory for S3/COS segments (default: `"./cache"`).
     ///
     /// **Dormant as of #965**: segment families now materialize in
     /// `data_dir/segments` (at flush time, and on read/boot when absent —
@@ -984,6 +1097,67 @@ pub struct StorageConfig {
     /// wired"); until then the setting is accepted and validated, and the
     /// path is used only by the dormant `SegmentCache` machinery.
     pub local_cache_dir: String,
+
+    // ── Tencent Cloud COS native backend (`backend = "cos"`) ──────────────────
+    /// Tencent Cloud COS bucket name (required when `backend = "cos"`; must
+    /// already exist). Accepts `<name>-<appid>` or bare `<name>` paired with
+    /// `cos_appid`.
+    pub cos_bucket: String,
+    /// Tencent Cloud COS region, e.g. `"ap-guangzhou"` (required when
+    /// `backend = "cos"` and `cos_endpoint` is empty).
+    pub cos_region: String,
+    /// Optional Tencent Cloud APPID appended as `-{cos_appid}` when
+    /// `cos_bucket` does not already carry that suffix.
+    pub cos_appid: String,
+    /// Key prefix prepended to every COS object (default: `"xerj/"`). Each
+    /// index gets `<cos_prefix>/indices/<name>/`.
+    pub cos_prefix: String,
+    /// Optional COS endpoint suffix (e.g. `"cos.accelerate.myqcloud.com"`) or
+    /// full URL with scheme (e.g. `"http://127.0.0.1:18080"` for local stubs /
+    /// private gateways). Empty uses standard virtual-hosted COS endpoints.
+    pub cos_endpoint: String,
+    /// Use Tencent Cloud VPC internal endpoint
+    /// (`cos-internal.<region>.tencentcos.cn`) when `cos_endpoint` is empty
+    /// (default: `false`; recommended `true` in same-region CVM/TKE).
+    pub cos_use_internal_endpoint: bool,
+    /// Use HTTPS for COS virtual-hosted endpoints (default: `true`).
+    pub cos_use_https: bool,
+    /// COS object storage class (`"STANDARD"`, `"STANDARD_IA"`,
+    /// `"MAZ_STANDARD"`, `"MAZ_STANDARD_IA"`, or `""`; default: `"STANDARD"`).
+    pub cos_storage_class: String,
+    /// Optional COS server-side encryption header (`""` or `"AES256"`).
+    pub cos_sse: String,
+    /// COS credentials provider: `"env"` (default) or `"cvm_metadata"`.
+    pub cos_credentials_source: String,
+    /// Optional CAM role name for `cos_credentials_source = "cvm_metadata"`.
+    pub cos_cam_role: String,
+    /// Threshold in MiB above which segment bundle uploads switch from single
+    /// PUT to COS Multipart Upload (default: `64`; must be `>= cos_multipart_part_size_mb`).
+    pub cos_multipart_threshold_mb: u64,
+    /// Multipart upload part size in MiB (default: `16`; COS requires `>= 5`).
+    pub cos_multipart_part_size_mb: u64,
+    /// Concurrent multipart part uploads per bundle (default: `4`; `1..=16`).
+    pub cos_multipart_concurrency: usize,
+    /// Verify end-to-end CRC-64/XZ (`x-cos-hash-crc64ecma`) on COS PUTs,
+    /// multipart completions, and full-object GETs (default: `true`).
+    pub cos_verify_crc64: bool,
+    /// Use single-key `snapshot.json` + `If-Match` CAS instead of the default
+    /// Sequential Catalog (`catalogs/seq-*` + `x-cos-forbid-overwrite: true`)
+    /// (default: `false`).
+    pub cos_conditional_if_match: bool,
+    /// Minimum number of latest sequential catalog objects retained when
+    /// `xerj storage gc --prune-catalogs` is invoked (default: `1000`; `>= 16`).
+    pub cos_catalog_retain_generations: usize,
+    /// When `true` and `backend = "cos"`, `Engine::new` discovers existing
+    /// indices in COS via `ListObjectsV2(prefix="<cos_prefix>/indices/", delimiter="/")`
+    /// on startup and creates local skeleton directories so an empty-disk node
+    /// cold-starts without pre-creating `<data_dir>/<index>/wal/` (default: `false`).
+    pub cos_auto_discover_indices: bool,
+    /// When `true` and `backend = "cos"`, `DELETE /{index}` also purges the
+    /// index's COS namespace (catalogs first, then segments/vectors/meta).
+    /// Defaults to `false` to prevent accidental bucket data loss; use
+    /// `xerj storage purge --index <name> --yes` for explicit cleanup.
+    pub cos_delete_on_index_drop: bool,
 }
 
 impl Default for StorageConfig {
@@ -1000,7 +1174,27 @@ impl Default for StorageConfig {
             s3_prefix: "xerj/".into(),
             s3_region: "us-east-1".into(),
             s3_endpoint: String::new(),
+            s3_force_path_style: None,
             local_cache_dir: "./cache".into(),
+            cos_bucket: String::new(),
+            cos_region: String::new(),
+            cos_appid: String::new(),
+            cos_prefix: "xerj/".into(),
+            cos_endpoint: String::new(),
+            cos_use_internal_endpoint: false,
+            cos_use_https: true,
+            cos_storage_class: "STANDARD".into(),
+            cos_sse: String::new(),
+            cos_credentials_source: "env".into(),
+            cos_cam_role: String::new(),
+            cos_multipart_threshold_mb: 64,
+            cos_multipart_part_size_mb: 16,
+            cos_multipart_concurrency: 4,
+            cos_verify_crc64: true,
+            cos_conditional_if_match: false,
+            cos_catalog_retain_generations: 1000,
+            cos_auto_discover_indices: false,
+            cos_delete_on_index_drop: false,
         }
     }
 }
@@ -1018,6 +1212,18 @@ impl StorageConfig {
                  materialize in data_dir/segments (#965)",
             ));
         }
+        if self.backend != StorageBackendType::Cos && !self.cos_bucket.trim().is_empty() {
+            out.push((
+                "storage.cos_bucket",
+                "ignored because storage.backend is not \"cos\"",
+            ));
+        }
+        if self.backend == StorageBackendType::Cos && !self.s3_bucket.trim().is_empty() {
+            out.push((
+                "storage.s3_bucket",
+                "ignored because storage.backend is \"cos\"",
+            ));
+        }
         out
     }
 }
@@ -1028,8 +1234,10 @@ impl StorageConfig {
 pub enum StorageBackendType {
     /// Local filesystem only (default).
     Local,
-    /// AWS S3 (or compatible, e.g. MinIO).
+    /// AWS S3 (or compatible, e.g. MinIO, Cloudflare R2).
     S3,
+    /// Tencent Cloud Object Storage (COS) native XML API backend.
+    Cos,
 }
 
 /// WAL fsync strategy.
@@ -3414,10 +3622,144 @@ mod tests {
             backend = "s3"
             s3_bucket = "my-bucket"
             s3_endpoint = "http://127.0.0.1:9000"
+            s3_force_path_style = false
             "#,
         )
         .expect("s3 endpoint override must load");
         assert_eq!(cfg.storage.s3_endpoint, "http://127.0.0.1:9000");
+        assert_eq!(cfg.storage.s3_force_path_style, Some(false));
+    }
+
+    #[test]
+    fn cos_backend_validation_and_defaults() {
+        // Missing bucket rejected.
+        let err = Config::from_toml_str(
+            r#"
+            [storage]
+            backend = "cos"
+            cos_region = "ap-guangzhou"
+            "#,
+        )
+        .unwrap_err();
+        assert!(err.to_string().contains("cos_bucket"), "got: {err}");
+
+        // Standard endpoint requires -appid suffix and cos_region.
+        let err = Config::from_toml_str(
+            r#"
+            [storage]
+            backend = "cos"
+            cos_bucket = "my-bucket"
+            cos_region = "ap-guangzhou"
+            "#,
+        )
+        .unwrap_err();
+        assert!(err.to_string().contains("APPID"), "got: {err}");
+
+        // Valid with cos_appid.
+        let cfg = Config::from_toml_str(
+            r#"
+            [storage]
+            backend = "cos"
+            cos_bucket = "my-bucket"
+            cos_appid = "1250000000"
+            cos_region = "ap-guangzhou"
+            "#,
+        )
+        .expect("cos config with appid must validate");
+        assert_eq!(cfg.storage.backend, StorageBackendType::Cos);
+        assert_eq!(cfg.storage.cos_multipart_threshold_mb, 64);
+        assert_eq!(cfg.storage.cos_multipart_part_size_mb, 16);
+        assert_eq!(cfg.storage.cos_multipart_concurrency, 4);
+        assert!(cfg.storage.cos_verify_crc64);
+        assert!(!cfg.storage.cos_conditional_if_match);
+
+        // Valid with explicit full URL endpoint (no region / appid required for local stub).
+        let cfg = Config::from_toml_str(
+            r#"
+            [storage]
+            backend = "cos"
+            cos_bucket = "local-test"
+            cos_endpoint = "http://127.0.0.1:18080"
+            "#,
+        )
+        .expect("cos config with endpoint override must validate");
+        assert_eq!(cfg.storage.cos_endpoint, "http://127.0.0.1:18080");
+
+        // Invalid multipart part size (< 5 MiB) rejected.
+        let err = Config::from_toml_str(
+            r#"
+            [storage]
+            backend = "cos"
+            cos_bucket = "my-bucket-1250000000"
+            cos_region = "ap-guangzhou"
+            cos_multipart_part_size_mb = 4
+            "#,
+        )
+        .unwrap_err();
+        assert!(
+            err.to_string().contains("cos_multipart_part_size_mb"),
+            "got: {err}"
+        );
+
+        // Threshold < part_size rejected.
+        let err = Config::from_toml_str(
+            r#"
+            [storage]
+            backend = "cos"
+            cos_bucket = "my-bucket-1250000000"
+            cos_region = "ap-guangzhou"
+            cos_multipart_part_size_mb = 16
+            cos_multipart_threshold_mb = 8
+            "#,
+        )
+        .unwrap_err();
+        assert!(
+            err.to_string().contains("cos_multipart_threshold_mb"),
+            "got: {err}"
+        );
+
+        // Invalid storage class rejected.
+        let err = Config::from_toml_str(
+            r#"
+            [storage]
+            backend = "cos"
+            cos_bucket = "my-bucket-1250000000"
+            cos_region = "ap-guangzhou"
+            cos_storage_class = "ARCHIVE"
+            "#,
+        )
+        .unwrap_err();
+        assert!(err.to_string().contains("cos_storage_class"), "got: {err}");
+
+        // Dormant override check: setting cos_bucket under backend = "local" warns.
+        let cfg = Config::from_toml_str(
+            r#"
+            [storage]
+            backend = "local"
+            cos_bucket = "unused-1250000000"
+            "#,
+        )
+        .unwrap();
+        assert!(cfg
+            .dormant_overrides()
+            .iter()
+            .any(|(k, _)| *k == "storage.cos_bucket"));
+
+        // Dormant override check: setting s3_bucket under backend = "cos" warns.
+        let cfg = Config::from_toml_str(
+            r#"
+            [storage]
+            backend = "cos"
+            cos_bucket = "used-1250000000"
+            cos_region = "ap-guangzhou"
+            s3_bucket = "unused-s3"
+            "#,
+        )
+        .unwrap();
+        assert!(cfg
+            .dormant_overrides()
+            .iter()
+            .any(|(k, _)| *k == "storage.s3_bucket"));
     }
 
     #[test]
@@ -4103,7 +4445,7 @@ mod tests {
         ("auth", 3),
         ("cors", 2),
         ("tls", 4),
-        ("storage", 12),
+        ("storage", 32),
         ("merge", 8),
         ("compression", 3),
         ("fts", 1),
@@ -4165,7 +4507,7 @@ mod tests {
             "the section table must sum to the whole config"
         );
         assert_eq!(
-            total, 140,
+            total, 160,
             "the total settings count changed. It is quoted in this module's \
              header, in xerj-common/src/lib.rs, in engine/README.md, in \
              xerj.default.toml and in EXPECTED_SETTINGS in \

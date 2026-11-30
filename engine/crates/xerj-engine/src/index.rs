@@ -14064,6 +14064,13 @@ impl Index {
         // the SQ8 handle setup at the end of open can read the mapping.
         let schema_for_sq8 = schema.schema.clone();
 
+        // In object-store mode, hydrate any persisted HNSW snapshot
+        // (`vectors/hnsw-<seq>.bundle`) into `index_dir/hnsw/` if absent
+        // locally so cold-start nodes skip the O(N log N) graph rebuild.
+        if let Err(err) = store.hydrate_vector_snapshot_if_needed(&index_dir.join("hnsw")) {
+            warn!(error = %err, "HNSW object-store hydration failed; falling back to rebuild");
+        }
+
         // Try to reload a previously-persisted HNSW snapshot. If both
         // graph.bin and ids.json exist, validate, and the pinned field is
         // dense_vector-mapped (RC4 W2 item 16 — unmapped/legacy graphs are
@@ -24764,6 +24771,19 @@ impl Index {
         {
             warn!(error = %e, "HNSW save: ids.json write failed");
             return Ok(());
+        }
+        // In object-store mode, upload the fresh compacted HNSW graph
+        // + ids.json bundle to `vectors/hnsw-<seq_no>.bundle` and record its
+        // pointer in the bucket catalogue (best-effort; missing vector
+        // snapshots always fall back to rebuilding from hydrated segments).
+        if !snapshot_stale && self.store.is_object_store_mode() {
+            if let Err(err) = self.store.publish_vector_snapshot(&dir, seq_before) {
+                warn!(
+                    error = %err,
+                    seq_no = seq_before,
+                    "HNSW object-store publish failed; local graph.bin/ids.json remain intact"
+                );
+            }
         }
         debug!(
             graph = %self.hnsw_graph_path().display(),
@@ -50561,10 +50581,11 @@ pub fn storage_mode_from_config(
                             prefix,
                             region: storage.s3_region.clone(),
                             endpoint_url: (!endpoint.is_empty()).then(|| endpoint.to_owned()),
-                            // An explicit endpoint means R2/MinIO-style
-                            // hosting; both accept path-style, and MinIO
-                            // requires it (no wildcard TLS).
-                            force_path_style: !endpoint.is_empty(),
+                            // Explicit override wins; otherwise an explicit
+                            // endpoint defaults to path-style (R2/MinIO).
+                            force_path_style: storage
+                                .s3_force_path_style
+                                .unwrap_or(!endpoint.is_empty()),
                             ..xerj_storage::S3Config::default()
                         };
                         std::sync::Arc::new(xerj_storage::S3Backend::connect(cfg)?)
@@ -50579,7 +50600,109 @@ pub fn storage_mode_from_config(
                 }),
             })
         }
+        StorageBackendType::Cos => {
+            let base = storage.cos_prefix.trim().trim_end_matches('/');
+            let prefix = if base.is_empty() {
+                format!("indices/{index_name}/")
+            } else {
+                format!("{base}/indices/{index_name}/")
+            };
+            let backend = build_cos_backend_for_prefix(storage, prefix)?;
+            Ok(xerj_storage::StorageMode::ObjectStore {
+                backend,
+                cache_dir: std::path::PathBuf::from(if storage.local_cache_dir.trim().is_empty() {
+                    "cache".to_string()
+                } else {
+                    storage.local_cache_dir.clone()
+                }),
+            })
+        }
     }
+}
+
+fn build_cos_backend_for_prefix(
+    storage: &xerj_common::config::StorageConfig,
+    prefix: String,
+) -> std::result::Result<std::sync::Arc<dyn xerj_storage::StorageBackend>, xerj_storage::StorageError>
+{
+    match std::env::var("XERJ_TEST_OBJECT_STORE_DIR") {
+        Ok(dir) if !dir.trim().is_empty() => Ok(std::sync::Arc::new(
+            xerj_storage::SimulatedObjectStore::new(dir.trim(), storage.cos_bucket.clone(), prefix)
+                .with_sequential_catalog(!storage.cos_conditional_if_match),
+        )),
+        _ => {
+            let credentials_source = match storage.cos_credentials_source.as_str() {
+                "cvm_metadata" => xerj_storage::CosCredentialsSource::CvmMetadata {
+                    role: (!storage.cos_cam_role.trim().is_empty())
+                        .then(|| storage.cos_cam_role.trim().to_owned()),
+                    metadata_base_url: None,
+                },
+                _ => xerj_storage::CosCredentialsSource::Env,
+            };
+            let endpoint = storage.cos_endpoint.trim();
+            let appid = storage.cos_appid.trim();
+            let sc = storage.cos_storage_class.trim();
+            let sse = storage.cos_sse.trim();
+            let cfg = xerj_storage::CosConfig {
+                bucket: storage.cos_bucket.clone(),
+                appid: (!appid.is_empty()).then(|| appid.to_owned()),
+                region: storage.cos_region.clone(),
+                prefix,
+                endpoint_override: (!endpoint.is_empty()).then(|| endpoint.to_owned()),
+                use_internal_endpoint: storage.cos_use_internal_endpoint,
+                use_https: storage.cos_use_https,
+                storage_class: (!sc.is_empty()).then(|| sc.to_owned()),
+                server_side_encryption: (!sse.is_empty()).then(|| sse.to_owned()),
+                credentials_source,
+                multipart_threshold_bytes: storage
+                    .cos_multipart_threshold_mb
+                    .saturating_mul(1024 * 1024),
+                multipart_part_size_bytes: storage
+                    .cos_multipart_part_size_mb
+                    .saturating_mul(1024 * 1024),
+                multipart_concurrency: storage.cos_multipart_concurrency,
+                verify_crc64: storage.cos_verify_crc64,
+                conditional_if_match: storage.cos_conditional_if_match,
+                ..xerj_storage::CosConfig::default()
+            };
+            Ok(std::sync::Arc::new(xerj_storage::CosBackend::connect(cfg)?))
+        }
+    }
+}
+
+/// Discover all index names present under `<cos_prefix>/indices/` via one
+/// `ListObjectsV2(prefix="indices/", delimiter="/")` CommonPrefixes listing
+/// for stateless empty-disk cold boot.
+pub fn discover_object_store_indices(
+    storage: &xerj_common::config::StorageConfig,
+) -> std::result::Result<Vec<String>, xerj_storage::StorageError> {
+    if storage.backend != xerj_common::config::StorageBackendType::Cos {
+        return Ok(Vec::new());
+    }
+    let base = storage.cos_prefix.trim().trim_end_matches('/');
+    let root_prefix = if base.is_empty() {
+        String::new()
+    } else {
+        format!("{base}/")
+    };
+    let backend = build_cos_backend_for_prefix(storage, root_prefix)?;
+    let prefixes = xerj_storage::block_on_storage_future(async move {
+        backend.list_common_prefixes("indices/", "/").await
+    })?;
+    let mut names = Vec::new();
+    for cp in prefixes {
+        if let Some(name) = cp
+            .strip_prefix("indices/")
+            .and_then(|rest| rest.strip_suffix('/'))
+        {
+            if !name.is_empty() && !name.contains('/') && IndexName::new(name).is_ok() {
+                names.push(name.to_owned());
+            }
+        }
+    }
+    names.sort();
+    names.dedup();
+    Ok(names)
 }
 
 /// Per-process sequence that makes every in-flight temp file name unique.
