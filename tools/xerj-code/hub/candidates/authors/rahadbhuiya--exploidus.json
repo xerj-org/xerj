@@ -8,15 +8,15 @@
   {
    "repo": "Exploidus",
    "url": "https://github.com/rahadbhuiya/Exploidus",
-   "sha": "d75d3c4bbd1532ed0068f72d0d228731cda3b801",
-   "licence": "AGPL-3.0 (LICENSE file at pin d75d3c4bbd15, GitHub licence API 2026-11-25)",
+   "sha": "6c26a9d23e70050d14df14a3fd759906964243d2",
+   "licence": "AGPL-3.0 (LICENSE file at pin 6c26a9d23e70, GitHub licence API 2026-11-30)",
    "review": {
     "spdx": "AGPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-11-20T04:24Z",
     "consent_receipt": "20a914af75d2",
-    "note": "Inclusion consented by the commit author by email at 2026-11-20T04:24Z (receipt 20a914af75d2); selected commit d75d3c4bbd15: \"feat(arch): implement SMP multi-core initialization via INIT-SIPI-SIP\u2026\". LICENSE file at pin d75d3c4bbd15 detected as AGPL-3.0 by the GitHub licence API on 2026-11-25; used under that licence with attribution. Pinned to head d75d3c4bbd15 (contains the selected commit): the LICENSE at the selected commit was MIT."
+    "note": "Inclusion consented by the commit author by email at 2026-11-20T04:24Z (receipt 20a914af75d2); selected commit 6c26a9d23e70: \"feat(arch): implement SMP multi-core initialization via INIT-SIPI-SIP\u2026\". LICENSE file at pin 6c26a9d23e70 detected as AGPL-3.0 by the GitHub licence API on 2026-11-30; used under that licence with attribution. Pinned to head 6c26a9d23e70 (contains the selected commit): the LICENSE at the selected commit was MIT."
    }
   }
  ]
