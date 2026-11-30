@@ -8,15 +8,15 @@
   {
    "repo": "OgnelissMail",
    "url": "https://github.com/oedante/OgnelissMail",
-   "sha": "f8efc1b179956060352d699596bf811b693bea40",
-   "licence": "Apache-2.0 (LICENSE file at pin f8efc1b17995, GitHub licence API 2026-11-30)",
+   "sha": "f7f3999004c064898d1803c67d1286f1206f5bff",
+   "licence": "Apache-2.0 (LICENSE file at pin f7f3999004c0, GitHub licence API 2026-11-30)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-31T05:13Z",
     "consent_receipt": "02248a10ef66",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-31T05:13Z (receipt 02248a10ef66); pinned to the default-branch head. LICENSE file at pin f8efc1b17995 detected as Apache-2.0 by the GitHub licence API on 2026-11-30; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-31T05:13Z (receipt 02248a10ef66); pinned to the default-branch head. LICENSE file at pin f7f3999004c0 detected as Apache-2.0 by the GitHub licence API on 2026-11-30; used under that licence with attribution."
    }
   }
  ]

@@ -8,15 +8,15 @@
   {
    "repo": "dsh-pet-plugin",
    "url": "https://github.com/zuoyunlai/dsh-pet-plugin",
-   "sha": "9687fbabc75e287fdd254b1b9846acf35097748b",
-   "licence": "MIT (LICENSE file at pin 9687fbabc75e, GitHub licence API 2026-11-28)",
+   "sha": "d9d3f21c89338745afc482121a0aee5f9abc8033",
+   "licence": "MIT (LICENSE file at pin d9d3f21c8933, GitHub licence API 2026-11-30)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-21T04:34Z",
     "consent_receipt": "201ef0706902",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-21T04:34Z (receipt 201ef0706902); pinned to the default-branch head. LICENSE file at pin 9687fbabc75e detected as MIT by the GitHub licence API on 2026-11-28; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-21T04:34Z (receipt 201ef0706902); pinned to the default-branch head. LICENSE file at pin d9d3f21c8933 detected as MIT by the GitHub licence API on 2026-11-30; used under that licence with attribution."
    }
   }
  ]
