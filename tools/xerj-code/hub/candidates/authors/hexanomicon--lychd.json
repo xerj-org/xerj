@@ -2,21 +2,21 @@
  "corpus": "hexanomicon--lychd",
  "cloned_at": null,
  "status": "draft",
- "shelf": "AI",
- "domain": "an agent working on ai-agents, litestar, llm queries this for how hexanomicon/lychd implements it: A self-hosted LLM-animated daemon for AI agents, local models, and persistent workflows. Use the Altar web interface on Linux, macOS, and Wi (selected work: clients, tests, src/lychd)",
+ "shelf": "API",
+ "domain": "an agent working on code queries this for how hexanomicon/lychd implements it: Greenfield (selected work: clients, tests, src/lychd)",
  "repos": [
   {
    "repo": "lychd",
    "url": "https://github.com/hexanomicon/lychd",
    "sha": "d389a12dc721708a38d404ab3de5bffb97a7ac2c",
-   "licence": "MPL-2.0 (LICENSE file at pin d389a12dc721, GitHub licence API 2026-10-24)",
+   "licence": "author's permission (LICENSE at pin d389a12dc721: MPL-2.0; repository: none)",
    "review": {
     "spdx": "MPL-2.0",
-    "use": "approach-only",
+    "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-18T03:25Z",
     "consent_receipt": "1bf4b555b4f3",
-    "note": "Inclusion consented by the commit author by email at 2026-10-18T03:25Z (receipt 1bf4b555b4f3); selected commit d389a12dc721: \"feat(altar): admit public-source Creation investigations from Bridge\". LICENSE file at pin d389a12dc721 detected as MPL-2.0 by the GitHub licence API on 2026-10-24; used under that licence with attribution. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @hexanomicon, who has not added it."
+    "note": "Inclusion consented by the commit author by email at 2026-10-18T03:25Z (receipt 1bf4b555b4f3); selected commit d389a12dc721: \"feat(altar): admit public-source Creation investigations from Bridge\". LICENSE at pin d389a12dc721: MPL-2.0 (repository: none); used with the author's permission, with attribution. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @hexanomicon, who has not added it."
    },
    "paths": [
     "clients/web/src/lib/api",

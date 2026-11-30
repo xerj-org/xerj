@@ -8,15 +8,15 @@
   {
    "repo": "LUGA2",
    "url": "https://github.com/irukoa/LUGA2",
-   "sha": "74f79459f03808647e9035ae1af8b95f39b7858d",
-   "licence": "GPL-3.0 (LICENSE file at pin 74f79459f038, GitHub licence API 2026-10-28)",
+   "sha": "cd17bfe1bb144b1c4e003750ae82babcbf164126",
+   "licence": "MIT (LICENSE file at pin cd17bfe1bb14, GitHub licence API 2026-11-30)",
    "review": {
-    "spdx": "GPL-3.0",
-    "use": "approach-only",
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T07:23Z",
     "consent_receipt": "0b7fba9d92ac",
-    "note": "Inclusion consented by the commit author by email at 2026-10-28T07:23Z (receipt 0b7fba9d92ac); selected commit 74f79459f038: \"C-side GRTP module.\". LICENSE file at pin 74f79459f038 detected as GPL-3.0 by the GitHub licence API on 2026-10-28; used under that licence with attribution."
+    "note": "Inclusion consented by the commit author by email at 2026-10-28T07:23Z (receipt 0b7fba9d92ac); selected commit cd17bfe1bb14: \"C-side GRTP module.\". LICENSE file at pin cd17bfe1bb14 detected as MIT by the GitHub licence API on 2026-11-30; used under that licence with attribution. Pinned to head cd17bfe1bb14 (contains the selected commit): the LICENSE at the selected commit was GPL-3.0."
    }
   }
  ]

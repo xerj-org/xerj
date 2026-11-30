@@ -8,15 +8,15 @@
   {
    "repo": "handdesk",
    "url": "https://github.com/Egoushka/handdesk",
-   "sha": "b0d0613982e51c458edb89a11ee4d7b42b81208a",
-   "licence": "MIT (LICENSE file at pin b0d0613982e5, GitHub licence API 2026-11-29)",
+   "sha": "dc1489222015bb36660e6224f4750fa5cdeb6ccf",
+   "licence": "MIT (LICENSE file at pin dc1489222015, GitHub licence API 2026-11-30)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-29T10:20Z",
     "consent_receipt": "e53110f3dbc0",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-29T10:20Z (receipt e53110f3dbc0); pinned to the default-branch head. LICENSE file at pin b0d0613982e5 detected as MIT by the GitHub licence API on 2026-11-29; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-29T10:20Z (receipt e53110f3dbc0); pinned to the default-branch head. LICENSE file at pin dc1489222015 detected as MIT by the GitHub licence API on 2026-11-30; used under that licence with attribution."
    }
   }
  ]

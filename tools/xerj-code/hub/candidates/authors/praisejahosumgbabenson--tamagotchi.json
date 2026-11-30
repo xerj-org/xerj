@@ -1,0 +1,23 @@
+{
+ "corpus": "praisejahosumgbabenson--tamagotchi",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on Go queries this for how PraisejahOsumgbaBenson/tamagotchi implements it: A photorealistic Tamagotchi P1 that floats on your macOS desktop (selected work: shell)",
+ "repos": [
+  {
+   "repo": "tamagotchi",
+   "url": "https://github.com/PraisejahOsumgbaBenson/tamagotchi",
+   "sha": "8aee0b8f4fe173346690d401871091ee557bf3a2",
+   "licence": "MIT (LICENSE file at pin 8aee0b8f4fe1, GitHub licence API 2026-11-30)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-11-30T17:07Z",
+    "consent_receipt": "e924f0702068",
+    "note": "Inclusion consented by the commit author by email at 2026-11-30T17:07Z (receipt e924f0702068); selected commit 8aee0b8f4fe1: \"feat(shell): print real shell designs onto the device\". LICENSE file at pin 8aee0b8f4fe1 detected as MIT by the GitHub licence API on 2026-11-30; used under that licence with attribution."
+   }
+  }
+ ]
+}
