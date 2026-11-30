@@ -1521,6 +1521,44 @@ impl Engine {
             // #3274: finish deletes whose bytes could not be removed last
             // run. Nothing is open yet, so nothing in the trash is mapped.
             crate::index_trash::sweep(&data_dir);
+
+            // COS stateless empty-disk index auto-discovery. When
+            // `storage.backend = "cos"` and `cos_auto_discover_indices = true`,
+            // enumerate `<cos_prefix>/indices/` via CommonPrefixes and create
+            // local `<data_dir>/<name>/wal/` skeletons so the standard open
+            // loop below hydrates every index automatically.
+            if engine.config.storage.backend == xerj_common::config::StorageBackendType::Cos
+                && engine.config.storage.cos_auto_discover_indices
+            {
+                match crate::index::discover_object_store_indices(&engine.config.storage) {
+                    Ok(discovered) => {
+                        for name in discovered {
+                            let wal_dir = data_dir.join(&name).join("wal");
+                            if !wal_dir.exists() {
+                                if let Err(err) = std::fs::create_dir_all(&wal_dir) {
+                                    warn!(
+                                        name = name.as_str(),
+                                        error = %err,
+                                        "COS auto-discover: failed to create local skeleton wal dir"
+                                    );
+                                } else {
+                                    info!(
+                                        name = name.as_str(),
+                                        "COS auto-discover: prepared local skeleton for hydration"
+                                    );
+                                }
+                            }
+                        }
+                    }
+                    Err(err) => {
+                        warn!(
+                            error = %err,
+                            "COS auto-discover failed; continuing with locally present indices only"
+                        );
+                    }
+                }
+            }
+
             // Scan data_dir for existing index directories.
             if let Ok(read_dir) = std::fs::read_dir(&data_dir) {
                 for entry in read_dir.flatten() {
@@ -4042,6 +4080,40 @@ impl Engine {
                     self.indices.insert(name.to_string(), idx);
                     warn!(name, error = %e, "index delete failed; index left in service");
                     return Err(e);
+                }
+                // Opt-in COS namespace purge on DELETE /{index}
+                // (catalogs FIRST, then segments/vectors/meta). Default false
+                // protects bucket data from accidental deletes.
+                if self.config.storage.backend == xerj_common::config::StorageBackendType::Cos
+                    && self.config.storage.cos_delete_on_index_drop
+                {
+                    match crate::index::storage_mode_from_config(&self.config.storage, name) {
+                        Ok(xerj_storage::StorageMode::ObjectStore { backend, .. }) => {
+                            match xerj_storage::object_gc::purge_index_namespace(&*backend, true)
+                                .await
+                            {
+                                Ok(report) => info!(
+                                    name,
+                                    catalogs = report.deleted_catalogs.len(),
+                                    objects = report.deleted_objects.len(),
+                                    aborted_uploads = report.aborted_uploads.len(),
+                                    "purged COS index namespace on index drop"
+                                ),
+                                Err(err) => warn!(
+                                    name,
+                                    error = %err,
+                                    "COS purge on index drop failed; run `xerj storage purge --index {} --yes`",
+                                    name
+                                ),
+                            }
+                        }
+                        Ok(xerj_storage::StorageMode::Local) => {}
+                        Err(err) => warn!(
+                            name,
+                            error = %err,
+                            "could not construct COS backend for index drop purge"
+                        ),
+                    }
                 }
             }
             None => {

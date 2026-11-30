@@ -46,6 +46,29 @@ pub struct FileMetadata {
     /// opaque, comparable string (it is an MD5 for single-part uploads and
     /// something else entirely for multipart ones).
     pub etag: Option<String>,
+    /// Server-side CRC-64/XZ checksum (`x-cos-hash-crc64ecma` on Tencent Cloud
+    /// COS), when the backend reports one.
+    pub crc64ecma: Option<u64>,
+}
+
+/// An incomplete multipart upload tracked by an object store, used by
+/// `xerj storage gc` to abort stale uploads left behind by crashes.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+pub struct IncompleteUpload {
+    /// Object key relative to the backend's prefix.
+    pub path: String,
+    /// Provider upload identifier passed to `AbortMultipartUpload`.
+    pub upload_id: String,
+    /// Timestamp when the multipart upload was initiated.
+    pub initiated: SystemTime,
+}
+
+/// One per-key failure reported by a batch delete (`POST /?delete`).
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+pub struct BatchDeleteError {
+    pub path: String,
+    pub code: String,
+    pub message: String,
 }
 
 /// The precondition a [`StorageBackend::write_conditional`] PUT carries.
@@ -324,6 +347,103 @@ pub trait StorageBackend: Send + Sync + 'static {
         )))
     }
 
+    /// True when this backend uses immutable sequential catalogue objects
+    /// (`catalogs/seq-{S:020}.json` claimed via `IfAbsent` + high-water
+    /// `list_after`) for single-writer fencing instead of single-key
+    /// `snapshot.json` + `If-Match`.
+    ///
+    /// Orthogonal to [`supports_conditional_write`](Self::supports_conditional_write):
+    /// `supports_conditional_write()` is `true` only when the backend honours
+    /// both `IfAbsent` and `IfMatch` on a mutable key. `IndexStore` dispatches
+    /// catalogue publication in three explicit branches:
+    /// 1. `uses_sequential_catalog()` → Sequential Catalog (`IfAbsent` + high-water check);
+    /// 2. `supports_conditional_write()` → single-key `snapshot.json` `If-Match` CAS;
+    /// 3. otherwise → unconditional overwrite fallback.
+    fn uses_sequential_catalog(&self) -> bool {
+        false
+    }
+
+    /// List up to `max_keys` keys under `prefix` strictly greater than
+    /// `start_after` in lexicographic order. Used by Sequential Catalog for
+    /// O(1) high-water probes (`max_keys = 1` is one Class A request).
+    async fn list_after(
+        &self,
+        prefix: &str,
+        start_after: &str,
+        max_keys: usize,
+    ) -> Result<Vec<String>> {
+        if max_keys == 0 {
+            return Ok(Vec::new());
+        }
+        let mut all = self.list(prefix).await?;
+        all.sort();
+        Ok(all
+            .into_iter()
+            .filter(|k| k.as_str() > start_after)
+            .take(max_keys)
+            .collect())
+    }
+
+    /// Batch-delete multiple objects (COS `POST /?delete` in chunks of 1,000).
+    ///
+    /// Transport/auth/HTTP errors return `Err`; per-key provider errors are
+    /// returned in `Ok(Vec<BatchDeleteError>)`.
+    async fn delete_batch(&self, paths: &[String]) -> Result<Vec<BatchDeleteError>> {
+        for p in paths {
+            self.delete(p).await?;
+        }
+        Ok(Vec::new())
+    }
+
+    /// Stream-upload a local file: backends that support multipart uploads
+    /// switch automatically above their threshold, abort on error, and verify
+    /// end-to-end checksums.
+    async fn write_from_file(&self, path: &str, local_file: &std::path::Path) -> Result<()> {
+        let bytes = tokio::fs::read(local_file).await?;
+        self.write(path, &bytes).await
+    }
+
+    /// Stream-download an object directly to `local_file` with bounded memory
+    /// and end-to-end checksum verification where supported.
+    async fn read_to_file(&self, path: &str, local_file: &std::path::Path) -> Result<()> {
+        let bytes = self.read_range(path, 0, u64::MAX).await?;
+        tokio::fs::write(local_file, &bytes).await?;
+        Ok(())
+    }
+
+    /// List incomplete multipart uploads under `prefix` (for `xerj storage gc`).
+    async fn list_incomplete_uploads(&self, _prefix: &str) -> Result<Vec<IncompleteUpload>> {
+        Ok(Vec::new())
+    }
+
+    /// Abort one incomplete multipart upload (idempotent if already gone).
+    async fn abort_incomplete_upload(&self, _path: &str, _upload_id: &str) -> Result<()> {
+        Ok(())
+    }
+
+    /// List unique immediate common prefixes under `prefix` grouped by
+    /// `delimiter` (typically `"/"`), with the backend's own prefix stripped.
+    ///
+    /// Used by COS stateless cold-boot index auto-discovery
+    /// (`list_common_prefixes("indices/", "/")` -> `["indices/logs/", ...]`).
+    /// Backends that support native `ListObjectsV2` `delimiter` override this
+    /// to avoid scanning every object under every index.
+    async fn list_common_prefixes(&self, prefix: &str, delimiter: &str) -> Result<Vec<String>> {
+        if delimiter.is_empty() {
+            return Ok(Vec::new());
+        }
+        let keys = self.list(prefix).await?;
+        let mut set = std::collections::BTreeSet::new();
+        for key in keys {
+            if let Some(rest) = key.strip_prefix(prefix) {
+                if let Some(idx) = rest.find(delimiter) {
+                    set.insert(format!("{prefix}{}{delimiter}", &rest[..idx]));
+                }
+            }
+        }
+        Ok(set.into_iter().collect())
+    }
+
     /// Billed-request counters, for backends that send billed requests.
     ///
     /// Local-filesystem backends return `None` — there is nothing to bill.
@@ -456,6 +576,7 @@ impl StorageBackend for LocalFsBackend {
             modified: meta.modified()?,
             created: meta.created().ok(),
             etag: None,
+            crc64ecma: None,
         })
     }
 }
@@ -494,6 +615,12 @@ pub struct SimulatedObjectStore {
     pub bucket: String,
     /// Key prefix prepended to every object path.
     pub prefix: String,
+    /// When true, acts like `CosBackend` in default Sequential Catalog mode
+    /// (`uses_sequential_catalog() == true`, `supports_conditional_write() == false`,
+    /// `write_conditional(IfAbsent)` supported, `IfMatch` rejected).
+    sequential_catalog: bool,
+    /// Simulated incomplete multipart uploads (for GC tests).
+    incomplete_uploads: std::sync::Arc<std::sync::Mutex<Vec<IncompleteUpload>>>,
 }
 
 impl SimulatedObjectStore {
@@ -513,7 +640,24 @@ impl SimulatedObjectStore {
             base_dir: dir,
             bucket: bucket.into(),
             prefix: prefix.into(),
+            sequential_catalog: false,
+            incomplete_uploads: std::sync::Arc::new(std::sync::Mutex::new(Vec::new())),
         }
+    }
+
+    /// Enable or disable Sequential Catalog mode (mimicking `CosBackend`'s
+    /// default `x-cos-forbid-overwrite` fencing contract).
+    pub fn with_sequential_catalog(mut self, enabled: bool) -> Self {
+        self.sequential_catalog = enabled;
+        self
+    }
+
+    /// Record a simulated incomplete multipart upload for GC testing.
+    pub fn add_simulated_incomplete_upload(&self, upload: IncompleteUpload) {
+        self.incomplete_uploads
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .push(upload);
     }
 
     /// Build the full local path for a given object `path`, applying the
@@ -674,11 +818,37 @@ impl StorageBackend for SimulatedObjectStore {
             modified: meta.modified()?,
             created: meta.created().ok(),
             etag: Some(sim_etag(&bytes)),
+            crc64ecma: None,
         })
     }
 
     fn supports_conditional_write(&self) -> bool {
-        true
+        !self.sequential_catalog
+    }
+
+    fn uses_sequential_catalog(&self) -> bool {
+        self.sequential_catalog
+    }
+
+    async fn list_incomplete_uploads(&self, prefix: &str) -> Result<Vec<IncompleteUpload>> {
+        let uploads = self
+            .incomplete_uploads
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        Ok(uploads
+            .iter()
+            .filter(|u| u.path.starts_with(prefix))
+            .cloned()
+            .collect())
+    }
+
+    async fn abort_incomplete_upload(&self, path: &str, upload_id: &str) -> Result<()> {
+        let mut uploads = self
+            .incomplete_uploads
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        uploads.retain(|u| !(u.path == path && u.upload_id == upload_id));
+        Ok(())
     }
 
     async fn read_with_etag(&self, path: &str) -> Result<(Bytes, Option<String>)> {
@@ -700,6 +870,11 @@ impl StorageBackend for SimulatedObjectStore {
         condition: WriteCondition,
     ) -> Result<ConditionalWrite> {
         let abs = self.abs(path);
+        if self.sequential_catalog && matches!(condition, WriteCondition::IfMatch(_)) {
+            return Err(StorageError::Backend(format!(
+                "IfMatch conditional write is disabled in sequential-catalog mode (path {path})"
+            )));
+        }
         let _cas = SIM_CAS_LOCK.lock().await;
         let current = match tokio::fs::read(&abs).await {
             Ok(bytes) => Some(sim_etag(&bytes)),
