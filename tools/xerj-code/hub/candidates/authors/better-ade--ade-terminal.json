@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agent, agent-skill, agent-skills queries this for how better-ade/ade-terminal implements it: Better Agentic Development Environment (selected work: scripts, src/lib, src/stores)",
+ "domain": "an agent working on agent, agent-skill, agent-skills queries this for how better-ade/ade-terminal implements it: ade desktop terminal (selected work: scripts, src/lib, src/stores)",
  "repos": [
   {
    "repo": "better-agentic-ide",

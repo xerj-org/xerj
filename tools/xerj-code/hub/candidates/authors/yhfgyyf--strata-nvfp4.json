@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on C++ queries this for how yhfgyyf/strata-nvfp4 implements it: NVIDIA Qwen3.8-Flash-Next-NVFP4 on one RTX 4090 48GB PC (i7-13700KF, 64GB RAM), powered by Strata. W4A16 R256, 256K context, prefill up to 4 (selected work: bench, tests, tools)",
+ "domain": "an agent working on C++ queries this for how yhfgyyf/strata-nvfp4 implements it: NVIDIA Qwen3.8-Flash-Next-NVFP4 on one RTX 4090 48GB PC (i7-13700KF, 64GB RAM), powered by Strata. Direct NVFP4 + DFlash2, 256K context, pre (selected work: bench, tests, tools)",
  "repos": [
   {
    "repo": "strata-nvfp4",
