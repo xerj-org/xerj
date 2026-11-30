@@ -3,7 +3,8 @@
 # boolean field and runs on the fields that remain; with none left it matches
 # nothing (#3764). Before the fix XERJ case-folded `TRUE` into `true` on a
 # boolean field until a flush, and in some compound and phrase forms after it.
-# A strict clause is still refused with a 400.
+# A strict clause is still refused with a 400. A lenient `simple_query_string`
+# over several fields lowers to the same `multi_match` and follows it.
 setup:
   - do:
       indices.create:
@@ -64,6 +65,14 @@ setup:
         index: mmbl
         body:
           query: { multi_match: { query: "TRUE", fields: [ "active", "title" ], lenient: true } }
+  - match: { hits.total.value: 1 }
+  - match: { hits.hits.0._id: "3" }
+
+  - do:
+      search:
+        index: mmbl
+        body:
+          query: { simple_query_string: { query: "TRUE", fields: [ "active", "title" ], lenient: true } }
   - match: { hits.total.value: 1 }
   - match: { hits.hits.0._id: "3" }
 

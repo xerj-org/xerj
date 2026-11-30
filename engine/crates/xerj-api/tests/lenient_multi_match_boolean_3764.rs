@@ -185,6 +185,27 @@ fn unreadable_cases() -> Vec<(String, Value, u64)> {
             0,
         ),
         (
+            "phrase_prefix [active] TRUE".into(),
+            mm_typed("TRUE", &["active"], "phrase_prefix"),
+            0,
+        ),
+        (
+            "cross_fields [active, title] TRUE".into(),
+            mm_typed("TRUE", &["active", "title"], "cross_fields"),
+            1,
+        ),
+        // `simple_query_string` lowers a term over several fields to a
+        // `multi_match` and carries `lenient` along.
+        (
+            "simple_query_string [active, title] TRUE".into(),
+            json!({"simple_query_string": {
+                "query": "TRUE",
+                "fields": ["active", "title"],
+                "lenient": true
+            }}),
+            1,
+        ),
+        (
             "bool.filter [active^2, tag] True".into(),
             json!({"bool": {"filter": [mm("True", &["active^2", "tag"])]}}),
             0,
