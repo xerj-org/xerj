@@ -1,9 +1,9 @@
 {
- "corpus": "andreypfau--mcrs",
+ "corpus": "pfaulabs--mcrs",
  "cloned_at": null,
  "status": "draft",
  "shelf": "NET",
- "domain": "an agent working on bevy, ecs, minecraft queries this for how andreypfau/mcrs implements it: Minecraft Java Edition in Rust on Bevy ECS: modular crates for protocol, world data, worldgen and rendering, plus a server and a client (selected work: crates/mcrs_minecraft_item_stack, crates/mcrs_minecraft_inventory_plan, crates/mcrs_minecraft_nbt)",
+ "domain": "an agent working on bevy, ecs, minecraft queries this for how PfauLabs/mcrs implements it: Minecraft Java Edition in Rust on Bevy ECS: modular crates for protocol, world data, worldgen and rendering, plus a server and a client (selected work: crates/mcrs_minecraft_item_stack, crates/mcrs_minecraft_inventory_plan, crates/mcrs_minecraft_nbt)",
  "repos": [
   {
    "repo": "mcrs",

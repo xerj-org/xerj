@@ -1,9 +1,9 @@
 {
- "corpus": "noblobs--imagination-bxe-2-32",
+ "corpus": "noblobs--imagination-rogue",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on C queries this for how NoBlobs/Imagination_BXE-2-32 implements it: Imagination Rogue BXE-2-32 clean-room implementation firmware in GNU C23, GPLv3+ (selected work: src, src/include)",
+ "domain": "an agent working on C queries this for how NoBlobs/Imagination_Rogue implements it: Imagination Rogue clean-room implementation firmware in GNU C23 - GPLv3+ (selected work: src, src/include)",
  "repos": [
   {
    "repo": "Imagination_BXE-2-32",

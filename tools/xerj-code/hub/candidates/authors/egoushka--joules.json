@@ -8,15 +8,15 @@
   {
    "repo": "joules",
    "url": "https://github.com/Egoushka/joules",
-   "sha": "7c4ca0fbcf3d5309e427e24363b4100be5deb3a3",
-   "licence": "MIT (LICENSE file at pin 7c4ca0fbcf3d, GitHub licence API 2026-11-29)",
+   "sha": "021e50b78a3178b3b3f8b2db24e270fd9cb56485",
+   "licence": "MIT (LICENSE file at pin 021e50b78a31, GitHub licence API 2026-11-29)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-29T10:20Z",
     "consent_receipt": "21519781bcd2",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-29T10:20Z (receipt 21519781bcd2); pinned to the default-branch head. LICENSE file at pin 7c4ca0fbcf3d detected as MIT by the GitHub licence API on 2026-11-29; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-29T10:20Z (receipt 21519781bcd2); pinned to the default-branch head. LICENSE file at pin 021e50b78a31 detected as MIT by the GitHub licence API on 2026-11-29; used under that licence with attribution."
    }
   }
  ]

@@ -8,15 +8,15 @@
   {
    "repo": "personal-website",
    "url": "https://github.com/Egoushka/personal-website",
-   "sha": "d2a0629ed83df0712a5d51bdde63038dd43d48d2",
-   "licence": "author's permission (LICENSE at pin d2a0629ed83d: NOASSERTION; repository: Apache-2.0)",
+   "sha": "dd9ca7e0fa6f37fded803b485542a1e67ba76e37",
+   "licence": "author's permission (LICENSE at pin dd9ca7e0fa6f: NOASSERTION; repository: Apache-2.0)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-07T15:00Z",
     "consent_receipt": "87a07067b9d1",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-07T15:00Z (receipt 87a07067b9d1); pinned to the default-branch head. LICENSE at pin d2a0629ed83d: NOASSERTION (repository: Apache-2.0); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-07T15:00Z (receipt 87a07067b9d1); pinned to the default-branch head. LICENSE at pin dd9ca7e0fa6f: NOASSERTION (repository: Apache-2.0); used with the author's permission, with attribution."
    }
   }
  ]

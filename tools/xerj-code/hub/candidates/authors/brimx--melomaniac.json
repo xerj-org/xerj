@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on music, transfer-music, manager queries this for how Brimx/Melomaniac implements it: A transfer and manage program for playlists, with a variety of functions ( Apple Music, Youtube Music, Spotify ) (selected work: engine, tests, services)",
+ "domain": "an agent working on music, transfer-music, music-library queries this for how Brimx/Melomaniac implements it: Transfer playlists between Spotify, Apple Music and YouTube Music. Organize, download and play them locally. Free and open source for Window (selected work: engine, tests, services)",
  "repos": [
   {
    "repo": "Melomaniac",
