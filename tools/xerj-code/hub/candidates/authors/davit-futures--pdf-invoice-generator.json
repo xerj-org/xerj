@@ -8,15 +8,15 @@
   {
    "repo": "Pdf_Invoice_generator",
    "url": "https://github.com/DavIT-Futures/Pdf_Invoice_generator",
-   "sha": "8f577d96a6873a12e2932daf5a458bf8ca9f34bb",
-   "licence": "MIT (LICENSE file at pin 8f577d96a687, GitHub licence API 2026-11-29)",
+   "sha": "908ed1f5d3a513fbc446473c4a9d7ffc85080465",
+   "licence": "MIT (LICENSE file at pin 908ed1f5d3a5, GitHub licence API 2026-11-30)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-30T08:10Z",
     "consent_receipt": "6bfcc1208fe9",
-    "note": "Inclusion consented by the commit author by email at 2026-10-30T08:10Z (receipt 6bfcc1208fe9); selected commit 8f577d96a687: \"Add invoice generator (.NET 8 WPF) with personal data removed\". LICENSE file at pin 8f577d96a687 detected as MIT by the GitHub licence API on 2026-11-29; used under that licence with attribution. Pinned to head 8f577d96a687 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-10-30T08:10Z (receipt 6bfcc1208fe9); selected commit 908ed1f5d3a5: \"Add invoice generator (.NET 8 WPF) with personal data removed\". LICENSE file at pin 908ed1f5d3a5 detected as MIT by the GitHub licence API on 2026-11-30; used under that licence with attribution. Pinned to head 908ed1f5d3a5 (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

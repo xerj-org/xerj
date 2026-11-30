@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai, api-gateway, authentication queries this for how dickyj-grc/Amoeba implements it: The Amoeba Compute Orchestrator is an edge-aware, scale-to-zero L7 application and compute gateway written in Rust (Axum). It manages the li (selected work: src/apps, web, src/lifecycle)",
+ "domain": "an agent working on ai, api-gateway, authentication queries this for how dickyj-grc/Amoeba implements it: Let AI build and deploy your internal apps, safely. One binary, no Kubernetes, idle apps cost nothing (selected work: src/apps, web, src/lifecycle)",
  "repos": [
   {
    "repo": "Amoeba",

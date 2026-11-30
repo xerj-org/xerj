@@ -1,0 +1,23 @@
+{
+ "corpus": "strange-quark-007--swiss-tools",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "WEB",
+ "domain": "an agent working on nextjs, reactjs, typescript queries this for how Strange-Quark-007/Swiss-Tools implements it: Swiss Tools is a modular, privacy-first developer toolbox designed to provide developers with a set of handy utilities in one place (selected work: src/features, src/hooks, src/app)",
+ "repos": [
+  {
+   "repo": "Swiss-Tools",
+   "url": "https://github.com/Strange-Quark-007/Swiss-Tools",
+   "sha": "cefd265b01c6c5a3073f1a78ed36b364e08b6f9d",
+   "licence": "AGPL-3.0 (LICENSE file at pin cefd265b01c6, GitHub licence API 2026-11-30)",
+   "review": {
+    "spdx": "AGPL-3.0",
+    "use": "approach-only",
+    "by": "author-consent",
+    "at": "2026-11-30T08:52Z",
+    "consent_receipt": "4680f59270aa",
+    "note": "Inclusion consented by the commit author by email at 2026-11-30T08:52Z (receipt 4680f59270aa); selected commit cefd265b01c6: \"feat: add regex tester module (#157)\". LICENSE file at pin cefd265b01c6 detected as AGPL-3.0 by the GitHub licence API on 2026-11-30; used under that licence with attribution."
+   }
+  }
+ ]
+}
