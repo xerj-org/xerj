@@ -878,6 +878,82 @@ mod collection_publication_fail_closed_tests {
         assert!(!scan("true", json!({"other": true})));
     }
 
+    #[test]
+    fn lenient_multi_match_drops_a_boolean_field_it_cannot_read() {
+        // #3764: a lenient `multi_match` skips a `boolean` field whose text is
+        // not exactly `true` / `false`, and keeps the rest of the clause.
+        let mut schema = Schema::empty();
+        for (name, ty) in [
+            ("flag", FieldType::Boolean),
+            ("tag", FieldType::Keyword),
+            ("title", FieldType::Text),
+        ] {
+            schema.add_field(FieldConfig::new(name, ty)).unwrap();
+        }
+        let mm = |fields: &[&str], query: &str, lenient: bool| QueryNode::MultiMatch {
+            fields: fields.iter().map(|f| f.to_string()).collect(),
+            query: query.into(),
+            match_type: xerj_query::ast::MultiMatchType::BestFields,
+            operator: None,
+            analyzer: None,
+            boost: None,
+            slop: 0,
+            max_expansions: 50,
+            lenient,
+        };
+        let fields_of = |q: &QueryNode| match q {
+            QueryNode::MultiMatch { fields, .. } => fields.clone(),
+            other => panic!("want a multi_match, got {other:?}"),
+        };
+        let rw = |q: &QueryNode| rewrite_keyword_full_text_to_term(q, &schema);
+
+        for text in ["TRUE", "True", "false ", "yes", "true false"] {
+            for fields in [&["flag"][..], &["flag^2"][..]] {
+                assert!(
+                    matches!(rw(&mm(fields, text, true)), QueryNode::MatchNone),
+                    "`{text}` over {fields:?} reads nothing"
+                );
+            }
+            assert_eq!(
+                fields_of(&rw(&mm(&["flag^2", "title^3"], text, true))),
+                vec!["title^3".to_string()],
+                "`{text}`: only the text field is left"
+            );
+            // The keyword split still runs on what is left.
+            match rw(&mm(&["flag", "tag"], text, true)) {
+                QueryNode::Term { field, value, .. } => {
+                    assert_eq!(field, "tag");
+                    assert_eq!(value, json!(text));
+                }
+                other => panic!("`{text}` over [flag, tag] is the tag term, got {other:?}"),
+            }
+        }
+
+        // Exact text, and a strict clause, keep the boolean field.
+        for text in ["true", "false"] {
+            assert_eq!(
+                fields_of(&rw(&mm(&["flag", "title"], text, true))),
+                ["flag", "title"]
+            );
+        }
+        assert_eq!(fields_of(&rw(&mm(&["flag"], "TRUE", false))), ["flag"]);
+
+        // Inside a compound query the clause is rewritten too.
+        let wrapped = QueryNode::Bool {
+            must: Vec::new(),
+            should: Vec::new(),
+            must_not: vec![mm(&["flag"], "TRUE", true)],
+            filter: Vec::new(),
+            minimum_should_match: None,
+        };
+        match rw(&wrapped) {
+            QueryNode::Bool { must_not, .. } => {
+                assert!(matches!(must_not.as_slice(), [QueryNode::MatchNone]));
+            }
+            other => panic!("want the bool back, got {other:?}"),
+        }
+    }
+
     async fn assert_active_reader_waits_for_commit<F, Fut>(
         idx: &Arc<Index>,
         id: &'static str,
@@ -56861,6 +56937,44 @@ fn rewrite_keyword_full_text_to_term(q: &QueryNode, schema: &Schema) -> QueryNod
             constant_score: false,
             case_insensitive: false,
         },
+        // #3764: a `multi_match` reads its text on each field the way `match`
+        // does, so a `boolean` field in `fields` reads only exactly `true` or
+        // `false` (the boolean `Match` arm above). Other text builds no term
+        // on that field, and a lenient clause skips the field instead of
+        // failing (`MultiMatchQueryBuilder` `lenient`, read for semantics
+        // only). Before this, the field stayed in the clause: the stored-doc
+        // scan case-folded "TRUE" into `true` and matched every `true` doc
+        // before a `_flush`, and a phrase or `must_not` clause still did
+        // after one. The other fields go on through the keyword split
+        // below, and a clause with no field left matches nothing. A strict
+        // clause never gets here with such text: `mistyped_term_value`
+        // refuses it with a 400 first. The field name is read without its
+        // `^boost`, and patterns were expanded at the top of this function.
+        QueryNode::MultiMatch {
+            fields,
+            query,
+            lenient: true,
+            ..
+        } if exact_boolean(query).is_none()
+            && fields
+                .iter()
+                .any(|f| field_is_boolean(schema, parse_field_boost(f).0)) =>
+        {
+            let kept: Vec<String> = fields
+                .iter()
+                .filter(|f| !field_is_boolean(schema, parse_field_boost(f).0))
+                .cloned()
+                .collect();
+            if kept.is_empty() {
+                QueryNode::MatchNone
+            } else {
+                let mut reduced = q.clone();
+                if let QueryNode::MultiMatch { fields, .. } = &mut reduced {
+                    *fields = kept;
+                }
+                rewrite_keyword_full_text_to_term(&reduced, schema)
+            }
+        }
         QueryNode::MultiMatch {
             fields,
             query,
