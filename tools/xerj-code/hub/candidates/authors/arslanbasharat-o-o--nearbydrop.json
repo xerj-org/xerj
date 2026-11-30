@@ -8,15 +8,15 @@
   {
    "repo": "NearByDrop",
    "url": "https://github.com/arslanbasharat-o-o/NearByDrop",
-   "sha": "bca167848acbf7aab27ab4b7ec7c7725357a0421",
-   "licence": "author's permission (LICENSE at pin bca167848acb: NOASSERTION; repository: NOASSERTION)",
+   "sha": "9739d1752fcea79a40e556f9fe197063ce46d7ee",
+   "licence": "author's permission (LICENSE at pin 9739d1752fce: NOASSERTION; repository: NOASSERTION)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T17:49Z",
     "consent_receipt": "79be906dce48",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T17:49Z (receipt 79be906dce48); pinned to the default-branch head. LICENSE at pin bca167848acb: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T17:49Z (receipt 79be906dce48); pinned to the default-branch head. LICENSE at pin 9739d1752fce: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
    }
   }
  ]
