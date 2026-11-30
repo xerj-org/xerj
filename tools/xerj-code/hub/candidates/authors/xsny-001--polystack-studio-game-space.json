@@ -1,9 +1,9 @@
 {
- "corpus": "xsny-001--cuiyanbin-game-space",
+ "corpus": "xsny-001--polystack-studio-game-space",
  "cloned_at": null,
  "status": "draft",
  "shelf": "OPS",
- "domain": "an agent working on canvas, cloudflare-pages, games queries this for how Xsny-001/cuiyanbin-game-space implements it: \u5d14\u5f66\u658c\u7684\u6e38\u620f\u7a7a\u95f4 \u2014\u2014 8 \u6b3e\u514d\u8d39\u5728\u7ebf\u5c0f\u6e38\u620f\uff0c\u7eaf\u9759\u6001\u3001\u96f6\u4f9d\u8d56\uff0c\u652f\u6301 Cloudflare Pages \u90e8\u7f72 (selected work: assets, supabase, tools)",
+ "domain": "an agent working on canvas, cloudflare-pages, games queries this for how Xsny-001/polystack-studio-game-space implements it: Polystack Studio\u7684\u6e38\u620f\u7a7a\u95f4 \u2014\u2014 8 \u6b3e\u514d\u8d39\u5728\u7ebf\u5c0f\u6e38\u620f\uff0c\u7eaf\u9759\u6001\u3001\u96f6\u4f9d\u8d56\uff0c\u652f\u6301 Cloudflare Pages \u90e8\u7f72 (selected work: assets, supabase, tools)",
  "repos": [
   {
    "repo": "cuiyanbin-game-space",
