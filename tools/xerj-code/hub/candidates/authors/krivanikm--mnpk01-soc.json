@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on computer-architecture, cpu, fpga queries this for how krivanikm/mnpk01-soc implements it: Custom 16-bit SoC design from gate-level RTL to physical PCB. Featuring MNPK-01 core architecture, memory-mapped I/O, and SPI flash integrat (selected work: rtl, the project root)",
+ "domain": "an agent working on computer-architecture, cpu, fpga queries this for how krivanikm/mnpk01-soc implements it: 16-bit CPU/SoC written in SystemVerilog: custom ISA, multi-cycle FSM control unit, memory-mapped I/O, UART and serial bootloader. Verilator- (selected work: rtl, the project root)",
  "repos": [
   {
    "repo": "mnpk01-soc",

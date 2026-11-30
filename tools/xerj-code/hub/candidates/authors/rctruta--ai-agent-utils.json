@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on gates, portfolio queries this for how rctruta/ai-agent-utils implements it: Develope toolkit for AI coding agents: git guardrails, agent contracts, and claim integrity gates (selected work: templates, the project root)",
+ "domain": "an agent working on gates, portfolio, ai-security queries this for how rctruta/ai-agent-utils implements it: Develope toolkit for AI coding agents: git guardrails, agent contracts, and claim integrity gates (selected work: templates, the project root)",
  "repos": [
   {
    "repo": "ai-agent-utils",
