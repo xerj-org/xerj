@@ -8,15 +8,15 @@
   {
    "repo": "amazon-forest-dl-s2",
    "url": "https://github.com/ahsan-tariq-09/amazon-forest-dl-s2",
-   "sha": "968a1aafc174370ca3149f1e377b05de6377ddd4",
-   "licence": "MIT (LICENSE file at pin 968a1aafc174, GitHub licence API 2026-10-30)",
+   "sha": "c1c4737d92b5a39f7959cc9840b7fc4a52b37f8d",
+   "licence": "MIT (LICENSE file at pin c1c4737d92b5, GitHub licence API 2026-11-30)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-30T19:48Z",
     "consent_receipt": "a092a5091ca3",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-30T19:48Z (receipt a092a5091ca3); pinned to the default-branch head. LICENSE file at pin 968a1aafc174 detected as MIT by the GitHub licence API on 2026-10-30; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-30T19:48Z (receipt a092a5091ca3); pinned to the default-branch head. LICENSE file at pin c1c4737d92b5 detected as MIT by the GitHub licence API on 2026-11-30; used under that licence with attribution."
    }
   }
  ]

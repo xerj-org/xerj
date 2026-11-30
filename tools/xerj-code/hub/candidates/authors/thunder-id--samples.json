@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on CSS queries this for how thunder-id/samples implements it: Samples to help developers build with ThunderID (selected work: samples)",
+ "domain": "an agent working on TypeScript queries this for how thunder-id/samples implements it: Samples to help developers build with ThunderID (selected work: samples)",
  "repos": [
   {
    "repo": "samples",

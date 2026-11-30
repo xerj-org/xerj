@@ -1,0 +1,27 @@
+{
+ "corpus": "onaio--ona-oidc",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on Python queries this for how onaio/ona-oidc implements it: A pluggable django application that adds OpenID connect client functionality (selected work: tests, oidc)",
+ "repos": [
+  {
+   "repo": "ona-oidc",
+   "url": "https://github.com/onaio/ona-oidc",
+   "sha": "f5b0f7825b790b425358ff76f1c6b77ea4ad806e",
+   "licence": "Apache-2.0 (LICENSE file at pin f5b0f7825b79, GitHub licence API 2026-11-30)",
+   "review": {
+    "spdx": "Apache-2.0",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-11-30T07:02Z",
+    "consent_receipt": "a486576cc753",
+    "note": "Inclusion consented by the commit author by email at 2026-11-30T07:02Z (receipt a486576cc753); selected commit f5b0f7825b79: \"fix: expire SSO tokens and require a signing secret (#153)\". LICENSE file at pin f5b0f7825b79 detected as Apache-2.0 by the GitHub licence API on 2026-11-30; used under that licence with attribution. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @onaio, who has not added it."
+   },
+   "paths": [
+    "oidc",
+    "tests"
+   ]
+  }
+ ]
+}
