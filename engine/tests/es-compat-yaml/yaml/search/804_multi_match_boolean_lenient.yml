@@ -1,0 +1,148 @@
+# A boolean field reads a full-text value only as exactly `true` or `false`,
+# so a lenient `multi_match` with other text (`TRUE`, `True`, `red`) skips the
+# boolean field and runs on the fields that remain; with none left it matches
+# nothing (#3764). Before the fix XERJ case-folded `TRUE` into `true` on a
+# boolean field until a flush, and in some compound and phrase forms after it.
+# A strict clause is still refused with a 400. A lenient `simple_query_string`
+# over several fields lowers to the same `multi_match` and follows it.
+setup:
+  - do:
+      indices.create:
+        index: mmbl
+        body:
+          settings:
+            number_of_shards: 1
+          mappings:
+            properties:
+              active: { type: boolean }
+              tag: { type: keyword }
+              title: { type: text }
+  - do:
+      bulk:
+        refresh: true
+        body:
+          - '{"index": {"_index": "mmbl", "_id": "1"}}'
+          - '{"active": true, "tag": "red", "title": "red apple"}'
+          - '{"index": {"_index": "mmbl", "_id": "2"}}'
+          - '{"active": false, "tag": "red", "title": "green pear"}'
+          - '{"index": {"_index": "mmbl", "_id": "3"}}'
+          - '{"active": true, "tag": "blue", "title": "a true story"}'
+          - '{"index": {"_index": "mmbl", "_id": "4"}}'
+          - '{"active": false, "tag": "blue", "title": "blue sky"}'
+
+---
+"lenient multi_match skips a boolean field it cannot read":
+  - do:
+      search:
+        index: mmbl
+        body:
+          query: { multi_match: { query: "TRUE", fields: [ "active" ], lenient: true } }
+  - match: { hits.total.value: 0 }
+
+  - do:
+      search:
+        index: mmbl
+        body:
+          query: { multi_match: { query: "True", fields: [ "active^2" ], lenient: true } }
+  - match: { hits.total.value: 0 }
+
+  - do:
+      search:
+        index: mmbl
+        body:
+          query: { multi_match: { query: "TRUE", fields: [ "active", "tag" ], lenient: true } }
+  - match: { hits.total.value: 0 }
+
+  - do:
+      search:
+        index: mmbl
+        body:
+          query: { multi_match: { query: "red", fields: [ "active", "tag" ], lenient: true } }
+  - match: { hits.total.value: 2 }
+
+  - do:
+      search:
+        index: mmbl
+        body:
+          query: { multi_match: { query: "TRUE", fields: [ "active", "title" ], lenient: true } }
+  - match: { hits.total.value: 1 }
+  - match: { hits.hits.0._id: "3" }
+
+  - do:
+      search:
+        index: mmbl
+        body:
+          query: { simple_query_string: { query: "TRUE", fields: [ "active", "title" ], lenient: true } }
+  - match: { hits.total.value: 1 }
+  - match: { hits.hits.0._id: "3" }
+
+  - do:
+      count:
+        index: mmbl
+        body:
+          query: { bool: { must_not: { multi_match: { query: "TRUE", fields: [ "active" ], lenient: true } } } }
+  - match: { count: 4 }
+
+  - do:
+      count:
+        index: mmbl
+        body:
+          query: { bool: { filter: { multi_match: { query: "True", fields: [ "active^2", "tag" ], lenient: true } } } }
+  - match: { count: 0 }
+
+---
+"the same answers after a flush":
+  - do:
+      indices.flush:
+        index: mmbl
+
+  - do:
+      search:
+        index: mmbl
+        body:
+          query: { multi_match: { query: "TRUE", fields: [ "active" ], lenient: true, type: phrase } }
+  - match: { hits.total.value: 0 }
+
+  - do:
+      search:
+        index: mmbl
+        body:
+          query: { multi_match: { query: "red", fields: [ "active", "tag" ], lenient: true } }
+  - match: { hits.total.value: 2 }
+
+  - do:
+      search:
+        index: mmbl
+        body:
+          query: { multi_match: { query: "TRUE", fields: [ "active", "title" ], lenient: true } }
+  - match: { hits.total.value: 1 }
+
+  - do:
+      count:
+        index: mmbl
+        body:
+          query: { bool: { must_not: { multi_match: { query: "TRUE", fields: [ "active" ], lenient: true } } } }
+  - match: { count: 4 }
+
+---
+"exact true and false still match, and a strict clause is refused":
+  - do:
+      search:
+        index: mmbl
+        body:
+          query: { multi_match: { query: "true", fields: [ "active" ], lenient: true } }
+  - match: { hits.total.value: 2 }
+
+  - do:
+      search:
+        index: mmbl
+        body:
+          query: { multi_match: { query: "false", fields: [ "active", "tag" ] } }
+  - match: { hits.total.value: 2 }
+
+  - do:
+      catch: bad_request
+      search:
+        index: mmbl
+        body:
+          query: { multi_match: { query: "TRUE", fields: [ "active" ] } }
