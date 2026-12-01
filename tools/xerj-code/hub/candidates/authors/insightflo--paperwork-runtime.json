@@ -8,15 +8,15 @@
   {
    "repo": "papercompany-runtime",
    "url": "https://github.com/insightflo/papercompany-runtime",
-   "sha": "5525ba29a9bea8b20973f5cdbe4ec802f4b7c0a4",
-   "licence": "AGPL-3.0 (LICENSE file at pin 5525ba29a9be, GitHub licence API 2026-12-01)",
+   "sha": "6fb48416e81f52bd612b735b6191e4578073374d",
+   "licence": "AGPL-3.0 (LICENSE file at pin 6fb48416e81f, GitHub licence API 2026-12-01)",
    "review": {
     "spdx": "AGPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-14T21:50Z",
     "consent_receipt": "9e9b7b24e2a7",
-    "note": "Inclusion consented by the commit author by email at 2026-10-14T21:50Z (receipt 9e9b7b24e2a7); selected commit 5525ba29a9be: \"feat(search): experimental broad-search allowlists (company/mission/a\u2026\". LICENSE file at pin 5525ba29a9be detected as AGPL-3.0 by the GitHub licence API on 2026-12-01; used under that licence with attribution. Pinned to head 5525ba29a9be (contains the selected commit): the LICENSE at the selected commit was MIT."
+    "note": "Inclusion consented by the commit author by email at 2026-10-14T21:50Z (receipt 9e9b7b24e2a7); selected commit 6fb48416e81f: \"feat(search): experimental broad-search allowlists (company/mission/a\u2026\". LICENSE file at pin 6fb48416e81f detected as AGPL-3.0 by the GitHub licence API on 2026-12-01; used under that licence with attribution. Pinned to head 6fb48416e81f (contains the selected commit): the LICENSE at the selected commit was MIT."
    }
   }
  ]
