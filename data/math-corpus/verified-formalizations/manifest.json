@@ -1,0 +1,14 @@
+{
+  "kind": "verified-formalizations",
+  "mathlib_commit": "02a839bc624a28155c9f37ede1e7945c955633f4",
+  "records": 681,
+  "shards": [
+    {
+      "bytes": 38909,
+      "file": "shards/part-000.jsonl.gz",
+      "records": 681,
+      "sha256": "303acace7252e0337903517a96b710178470d0f4adb5d4b5940e2451c1501a62"
+    }
+  ],
+  "status": "formalized"
+}
