@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on TypeScript queries this for how nodemode-dev/formvis implements it: FormVis - instead of Photoshop: the layered image editor from the FormAI family of apps. Tools, blend modes, adjustment layers, layer styles (selected work: demos, frontend, demo)",
+ "domain": "an agent working on adjustment-layers, agentic-ai, ai-assisted queries this for how nodemode-dev/formvis implements it: FormVis - instead of Photoshop: the layered image editor from the FormAI family of apps. Tools, blend modes, adjustment layers, layer styles (selected work: demos, frontend, demo)",
  "repos": [
   {
    "repo": "formvis",
