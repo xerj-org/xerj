@@ -8,15 +8,15 @@
   {
    "repo": "Calculator",
    "url": "https://github.com/Marc-NUNES-FR/Calculator",
-   "sha": "bcb974da02e57d4cfc8802ca5de59402f69a6ac7",
-   "licence": "GPL-3.0 (LICENSE file at pin bcb974da02e5, GitHub licence API 2026-11-30)",
+   "sha": "5bf430f86d283769cc8778f4500ef6fba83e3c75",
+   "licence": "GPL-3.0 (LICENSE file at pin 5bf430f86d28, GitHub licence API 2026-12-01)",
    "review": {
     "spdx": "GPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-29T11:44Z",
     "consent_receipt": "6d0152163f25",
-    "note": "Inclusion consented by the commit author by email at 2026-10-29T11:44Z (receipt 6d0152163f25); selected commit bcb974da02e5: \"Projet complet : calculatrice, convertisseur, param\u00e8tres, i18n (strin\u2026\". LICENSE file at pin bcb974da02e5 detected as GPL-3.0 by the GitHub licence API on 2026-11-30; used under that licence with attribution. Pinned to head bcb974da02e5 (contains the selected commit): the LICENSE at the selected commit was MIT."
+    "note": "Inclusion consented by the commit author by email at 2026-10-29T11:44Z (receipt 6d0152163f25); selected commit 5bf430f86d28: \"Projet complet : calculatrice, convertisseur, param\u00e8tres, i18n (strin\u2026\". LICENSE file at pin 5bf430f86d28 detected as GPL-3.0 by the GitHub licence API on 2026-12-01; used under that licence with attribution. Pinned to head 5bf430f86d28 (contains the selected commit): the LICENSE at the selected commit was MIT."
    }
   }
  ]
