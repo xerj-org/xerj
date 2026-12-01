@@ -12,11 +12,15 @@ and `provenance/`.
 | …top-level `NN-XX` / three-digit / five-digit / hyphen | 63 / 534 / 5503 / 503 |
 | Reservoir packages (`manifest.json` bundled 2026-11-30T20:53:09Z) | 969 |
 | …keyword-tagged with an MSC branch / math-related | 22 / 198 |
-| Elaborated declarations (3 Mathlib modules) | 70 |
-| Envelopes and records after `xerj corpus build` | 7733 → 7733 |
-| Pack hash shards / index-time source files | 64 / 161 |
-| `xerj corpus build` wall | 1.146 s |
-| `xerj corpus index` wall (`xerj-done`) | 3.0 s |
+| Mathlib declarations with a kernel signature | 385823 |
+| …modules that contained at least one | 8577 |
+| …`uses_sorry` true | 0 |
+| …`@[simp]` / `@[stacks]` / `@[wikidata]` after the source merge | 41828 / 511 / 157 |
+| Reservoir repos cloned / clone-failed / skipped | 184 / 3 / 11 |
+| Reservoir source-header declarations (no kernel signature) | 2981090 |
+| Reservoir repos whose `lake exe cache get` returned in time | 0 |
+| `xerj corpus build` | 393395 records in 51.166 s |
+| `xerj corpus index` (`xerj-done`) | wall 66.8 s, 393395 records |
 
 The MSC file and the MSC 2020 TeX from the same site contain the same
 6603 codes (`tex_csv_equal` in `provenance/msc.json`). The prose on
@@ -25,30 +29,38 @@ sentences do not match the CSV or the TeX, so the pack follows the files.
 
 ## What is indexed
 
-Declaration rows come from `scripts/lean-ast-index/` run against Mathlib
-`ea064f7f72334cc02af2bd7c0e61b8bdb9826e10` (Lean `v4.37.0-rc1`) with
-`lake exe cache get` oleans already on disk. The extractor wall for the
-three modules was 2025 ms:
-
-| Module | Declarations | Syntax nodes |
-|---|---|---|
-| `Mathlib.Geometry.Euclidean.Angle.Unoriented.RightAngle` | 54 | 54 |
-| `Mathlib.Topology.Spectral.Basic` | 11 | 2 |
-| `Mathlib.RingTheory.LocalRing.ResidueField.Defs` | 5 | 3 |
+Mathlib rows are compact signatures from every module under the imported
+`Mathlib` environment at `ea064f7f72334cc02af2bd7c0e61b8bdb9826e10`
+(Lean `v4.37.0-rc1`). The local-disk pass loaded 11221 modules in 3298 ms
+and then wrote 378865 declarations from 8585 modules in 983374 ms.
+Together with 165 modules already on disk, the JSONL is 8750 files,
+385823 lines, 8158831588 bytes. That JSONL is not in git. `data/scale/`
+is the compact form (head, typeclasses, signature key, constant-pair
+fingerprint, attributes). Kind counts: theorem 292789, def 79333,
+constructor 5073, recursor 4145, inductive 4139, opaque 344.
 
 `EuclideanGeometry.dist_sq_eq_dist_sq_add_dist_sq_iff_angle_eq_pi_div_two`
-is in the first module. Its elaborated conclusion head is `Iff`. Its
-typeclass binders are `NormedAddCommGroup`, `InnerProductSpace`,
-`MetricSpace`, and `NormedAddTorsor`. `collectAxioms` reported
-`Classical.choice`, `Quot.sound`, and `propext`. `uses_sorry` is false.
-The source excerpt begins with the docstring “Pythagorean theorem”.
+has conclusion head `Iff` and typeclasses `NormedAddCommGroup`,
+`InnerProductSpace`, `MetricSpace`, `NormedAddTorsor`.
+`Sylow.exists_subgroup_card_pow_prime` has head `Exists` and typeclasses
+`Group`, `Finite`, `Fact`. `CategoryTheory.yonedaLemma` has head
+`CategoryTheory.Iso`, typeclass `CategoryTheory.Category`, and attribute
+`stacks`. `Algebra.ZariskisMainProperty.of_finiteType` has head
+`Algebra.ZariskisMainProperty`. Each of those four is the only hit of a
+lookup on its head, typeclass list, and constant-pair fingerprint
+(1.8–6.4 ms against the in-memory index). `collectAxioms` on all four
+reported `Classical.choice`, `Quot.sound`, and `propext`. None of the
+385823 Mathlib declarations had `uses_sorry` true.
 
-`SpectralSpace` carries the source attribute `stacks`. `IsLocalRing.ResidueField`
-carries `wikidata`. A local fixture under `scripts/lean-ast-index/fixtures/`
-checks `simp`, a typeclass binder, and `sorryAx`; it is not part of this pack.
-
-This is not a full Mathlib index. The Reservoir rows are the public Lean 4
-package list and the queue for later `.olean` extraction.
+Of the 198 math-related Reservoir packages, 9 are GPL, `mathlib` is the
+olean extract above, and `PFR` was skipped by name. 187 were eligible.
+184 cloned. Three clones 404'd (`Mintpath/p-neq-np-lean`,
+`Project-Navi/ordvec-formalization`, `rainrzk/LeanPolyLog`). `lake exe
+cache get` did not return within 6 seconds on any clone (20 seconds for
+the first three). All 184 were therefore scanned as source headers only,
+2981090 declarations, and none of those rows carries a kernel signature.
+`FLT`, `PrimeNumberTheoremAnd`, and `carleson` are in the catalog but were
+not math-related under the keyword rule, so they were not in the 198.
 
 ## Shard keys
 
@@ -57,7 +69,7 @@ writes one `records.jsonl` per recipe source, so the source slug is the
 index-time shard:
 
 - `msc-NN` — one two-digit MSC branch and every sub-branch under it
-- `d-<msc>-<module>-<part>` — at most two declarations from one module
+- `sc-NN` — compact Mathlib signatures for that MSC branch, at most 2000 records per file
 - `res-00` … `res-0f` — Reservoir packages, `sha256(id)` mod 16
 - `ixh-` / `ixt-` / `ixp-` — inverted postings by conclusion head,
   typeclass, and constant-pair fingerprint, two postings lists per file
@@ -81,23 +93,20 @@ xerj corpus index lean-structural-index
 xerj code lean-structural-index "51A05"
 ```
 
-Measured with `xerj v1.0.0-rc.105` against a local `--insecure` node
-(`-k 5 --json` unless noted):
+Measured with `xerj v1.0.0-rc.105` after `xerj-done wall=66.8s records=393395`:
 
-| Query | Wall | Top hit |
+| Query | Client wall | Top hit |
 |---|---|---|
-| `dist_sq_eq_dist_sq_add_dist_sq_iff_angle_eq_pi_div_two` | 29 ms | that theorem (1 hit) |
-| `Pythagorean theorem iff angle` | 179 ms | the norm-add form of the same statement; the dist form is 3rd |
-| `51-XX Geometry` | 32 ms | `51-XX Geometry` |
-| `51A05` | 23 ms | `51A05 General theory of linear incidence geometry…` (1 hit) |
-| `leanprover-community mathlib` | 33 ms | `mathlib` |
-| `SpectralSpace stacks 08YG` | 164 ms | `SpectralSpace` |
-| `ResidueField wikidata Q7315530` | 160 ms | `IsLocalRing.ResidueField` |
+| the full Pythagorean declaration name | 115 ms | that declaration (1 hit, server `took` 1 ms) |
+| `CategoryTheory.yonedaLemma` | under 1 s | `CategoryTheory.yonedaLemma` (1 hit) |
+| `Sylow` | 26 ms | MSC `20D20`, then `Sylow` |
+| `51-XX Geometry` | 30 ms | `51-XX Geometry` |
+| `leanprover-community mathlib` | 67 ms | `mathlib` |
 
-The inverted index in `provenance/inverted-index.json` returns the
-Pythagorean declaration from its conclusion head, typeclass set, and
-constant-pair fingerprint without using the declaration name as the
-lookup key. `python3 -m unittest` in `scripts/lean-ast-index` checks that.
+The structural lookup (head + typeclass list + constant-pair fingerprint,
+name not used as a key) returns exactly one hit for each of the four
+declarations above. That index file is 185MB and is not committed; it is
+rebuilt by `build_scale_pack.py`.
 
 ## Licences
 
@@ -109,9 +118,9 @@ Apache-2.0. The Reservoir manifest is taken from
 
 ## Honest limits
 
-- Three Mathlib modules, not Mathlib. Syntax coverage is incomplete on
-  the two short modules (2 of 11 and 3 of 5 declarations matched a source
-  command; the geometry module matched 54 of 54).
+- Reservoir rows are source headers. `lake exe cache get` timed out on
+  every clone (6 s, or 20 s for the first three), so those 2981090 names
+  have no elaborated type. Mathlib rows do. No repository mixed the two.
 - Universe parameters print as `u0`, `u1`, … and binders as `x0`, `x1`, …
   in first-appearance order. `Sort 0` prints `Prop` and `Sort 1` prints
   `Type`. Constant names are not renamed.

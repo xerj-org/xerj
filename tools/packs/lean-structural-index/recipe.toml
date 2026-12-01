@@ -1,18 +1,11 @@
-# lean-structural-index — Lean 4 elaborated signatures, the MSC 2020
-# taxonomy, and the public Lean Reservoir catalog.
-#
-# Source slugs are the index-time shard keys. `xerj corpus add`
-# writes one records.jsonl per slug, and `xerj code` keeps at most
-# two hits per source file. Declaration slugs hold at most two
-# records (one module, one MSC branch). MSC codes share the slug of
-# their two-digit branch. Reservoir packages are hashed into 16
-# buckets. `emit.shards` is the pack format's hash bucketing; add
-# recombines those files per source.
+# lean-structural-index — MSC 2020, Reservoir, and compact Mathlib signatures.
+# Declaration shards (sc-NN) hold at most 2000 compact records per file,
+# grouped by MSC branch. Full 8GB JSONL is not in git.
 
 [recipe]
 format = 1
 name = "lean-structural-index"
-description = "Lean 4 AST and elaborated type-signature index, MSC 2020 branches, and the Lean Reservoir package catalog"
+description = "MSC 2020, Lean Reservoir, and compact Mathlib elaborated-signature records"
 
 [envelope]
 id_from = ["id"]
@@ -525,294 +518,6 @@ format = "flat"
 licence = "CC-BY-NC-SA-4.0"
 
 [[sources]]
-slug = "d-13-defs-707330db-00"
-kind = "dir"
-path = "data/decls/d-13-defs-707330db-00"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "d-13-defs-707330db-01"
-kind = "dir"
-path = "data/decls/d-13-defs-707330db-01"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "d-13-defs-707330db-02"
-kind = "dir"
-path = "data/decls/d-13-defs-707330db-02"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "d-51-rightangle-4e706b7d-00"
-kind = "dir"
-path = "data/decls/d-51-rightangle-4e706b7d-00"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "d-51-rightangle-4e706b7d-01"
-kind = "dir"
-path = "data/decls/d-51-rightangle-4e706b7d-01"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "d-51-rightangle-4e706b7d-02"
-kind = "dir"
-path = "data/decls/d-51-rightangle-4e706b7d-02"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "d-51-rightangle-4e706b7d-03"
-kind = "dir"
-path = "data/decls/d-51-rightangle-4e706b7d-03"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "d-51-rightangle-4e706b7d-04"
-kind = "dir"
-path = "data/decls/d-51-rightangle-4e706b7d-04"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "d-51-rightangle-4e706b7d-05"
-kind = "dir"
-path = "data/decls/d-51-rightangle-4e706b7d-05"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "d-51-rightangle-4e706b7d-06"
-kind = "dir"
-path = "data/decls/d-51-rightangle-4e706b7d-06"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "d-51-rightangle-4e706b7d-07"
-kind = "dir"
-path = "data/decls/d-51-rightangle-4e706b7d-07"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "d-51-rightangle-4e706b7d-08"
-kind = "dir"
-path = "data/decls/d-51-rightangle-4e706b7d-08"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "d-51-rightangle-4e706b7d-09"
-kind = "dir"
-path = "data/decls/d-51-rightangle-4e706b7d-09"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "d-51-rightangle-4e706b7d-10"
-kind = "dir"
-path = "data/decls/d-51-rightangle-4e706b7d-10"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "d-51-rightangle-4e706b7d-11"
-kind = "dir"
-path = "data/decls/d-51-rightangle-4e706b7d-11"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "d-51-rightangle-4e706b7d-12"
-kind = "dir"
-path = "data/decls/d-51-rightangle-4e706b7d-12"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "d-51-rightangle-4e706b7d-13"
-kind = "dir"
-path = "data/decls/d-51-rightangle-4e706b7d-13"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "d-51-rightangle-4e706b7d-14"
-kind = "dir"
-path = "data/decls/d-51-rightangle-4e706b7d-14"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "d-51-rightangle-4e706b7d-15"
-kind = "dir"
-path = "data/decls/d-51-rightangle-4e706b7d-15"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "d-51-rightangle-4e706b7d-16"
-kind = "dir"
-path = "data/decls/d-51-rightangle-4e706b7d-16"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "d-51-rightangle-4e706b7d-17"
-kind = "dir"
-path = "data/decls/d-51-rightangle-4e706b7d-17"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "d-51-rightangle-4e706b7d-18"
-kind = "dir"
-path = "data/decls/d-51-rightangle-4e706b7d-18"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "d-51-rightangle-4e706b7d-19"
-kind = "dir"
-path = "data/decls/d-51-rightangle-4e706b7d-19"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "d-51-rightangle-4e706b7d-20"
-kind = "dir"
-path = "data/decls/d-51-rightangle-4e706b7d-20"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "d-51-rightangle-4e706b7d-21"
-kind = "dir"
-path = "data/decls/d-51-rightangle-4e706b7d-21"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "d-51-rightangle-4e706b7d-22"
-kind = "dir"
-path = "data/decls/d-51-rightangle-4e706b7d-22"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "d-51-rightangle-4e706b7d-23"
-kind = "dir"
-path = "data/decls/d-51-rightangle-4e706b7d-23"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "d-51-rightangle-4e706b7d-24"
-kind = "dir"
-path = "data/decls/d-51-rightangle-4e706b7d-24"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "d-51-rightangle-4e706b7d-25"
-kind = "dir"
-path = "data/decls/d-51-rightangle-4e706b7d-25"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "d-51-rightangle-4e706b7d-26"
-kind = "dir"
-path = "data/decls/d-51-rightangle-4e706b7d-26"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "d-54-basic-5ecf1512-00"
-kind = "dir"
-path = "data/decls/d-54-basic-5ecf1512-00"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "d-54-basic-5ecf1512-01"
-kind = "dir"
-path = "data/decls/d-54-basic-5ecf1512-01"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "d-54-basic-5ecf1512-02"
-kind = "dir"
-path = "data/decls/d-54-basic-5ecf1512-02"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "d-54-basic-5ecf1512-03"
-kind = "dir"
-path = "data/decls/d-54-basic-5ecf1512-03"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "d-54-basic-5ecf1512-04"
-kind = "dir"
-path = "data/decls/d-54-basic-5ecf1512-04"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "d-54-basic-5ecf1512-05"
-kind = "dir"
-path = "data/decls/d-54-basic-5ecf1512-05"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
 slug = "res-00"
 kind = "dir"
 path = "data/reservoir/00"
@@ -941,369 +646,209 @@ format = "flat"
 licence = "Apache-2.0"
 
 [[sources]]
-slug = "ixh-0000"
+slug = "sc-03"
 kind = "dir"
-path = "data/index/ixh-0000"
+path = "data/scale/03"
 glob = "**/*.json"
 format = "flat"
 licence = "Apache-2.0"
 
 [[sources]]
-slug = "ixh-0001"
+slug = "sc-05"
 kind = "dir"
-path = "data/index/ixh-0001"
+path = "data/scale/05"
 glob = "**/*.json"
 format = "flat"
 licence = "Apache-2.0"
 
 [[sources]]
-slug = "ixh-0002"
+slug = "sc-06"
 kind = "dir"
-path = "data/index/ixh-0002"
+path = "data/scale/06"
 glob = "**/*.json"
 format = "flat"
 licence = "Apache-2.0"
 
 [[sources]]
-slug = "ixh-0003"
+slug = "sc-11"
 kind = "dir"
-path = "data/index/ixh-0003"
+path = "data/scale/11"
 glob = "**/*.json"
 format = "flat"
 licence = "Apache-2.0"
 
 [[sources]]
-slug = "ixh-0004"
+slug = "sc-12"
 kind = "dir"
-path = "data/index/ixh-0004"
+path = "data/scale/12"
 glob = "**/*.json"
 format = "flat"
 licence = "Apache-2.0"
 
 [[sources]]
-slug = "ixh-0005"
+slug = "sc-13"
 kind = "dir"
-path = "data/index/ixh-0005"
+path = "data/scale/13"
 glob = "**/*.json"
 format = "flat"
 licence = "Apache-2.0"
 
 [[sources]]
-slug = "ixh-0006"
+slug = "sc-14"
 kind = "dir"
-path = "data/index/ixh-0006"
+path = "data/scale/14"
 glob = "**/*.json"
 format = "flat"
 licence = "Apache-2.0"
 
 [[sources]]
-slug = "ixp-0000"
+slug = "sc-15"
 kind = "dir"
-path = "data/index/ixp-0000"
+path = "data/scale/15"
 glob = "**/*.json"
 format = "flat"
 licence = "Apache-2.0"
 
 [[sources]]
-slug = "ixp-0001"
+slug = "sc-16"
 kind = "dir"
-path = "data/index/ixp-0001"
+path = "data/scale/16"
 glob = "**/*.json"
 format = "flat"
 licence = "Apache-2.0"
 
 [[sources]]
-slug = "ixp-0002"
+slug = "sc-17"
 kind = "dir"
-path = "data/index/ixp-0002"
+path = "data/scale/17"
 glob = "**/*.json"
 format = "flat"
 licence = "Apache-2.0"
 
 [[sources]]
-slug = "ixp-0003"
+slug = "sc-18"
 kind = "dir"
-path = "data/index/ixp-0003"
+path = "data/scale/18"
 glob = "**/*.json"
 format = "flat"
 licence = "Apache-2.0"
 
 [[sources]]
-slug = "ixp-0004"
+slug = "sc-20"
 kind = "dir"
-path = "data/index/ixp-0004"
+path = "data/scale/20"
 glob = "**/*.json"
 format = "flat"
 licence = "Apache-2.0"
 
 [[sources]]
-slug = "ixp-0005"
+slug = "sc-26"
 kind = "dir"
-path = "data/index/ixp-0005"
+path = "data/scale/26"
 glob = "**/*.json"
 format = "flat"
 licence = "Apache-2.0"
 
 [[sources]]
-slug = "ixp-0006"
+slug = "sc-28"
 kind = "dir"
-path = "data/index/ixp-0006"
+path = "data/scale/28"
 glob = "**/*.json"
 format = "flat"
 licence = "Apache-2.0"
 
 [[sources]]
-slug = "ixp-0007"
+slug = "sc-30"
 kind = "dir"
-path = "data/index/ixp-0007"
+path = "data/scale/30"
 glob = "**/*.json"
 format = "flat"
 licence = "Apache-2.0"
 
 [[sources]]
-slug = "ixp-0008"
+slug = "sc-33"
 kind = "dir"
-path = "data/index/ixp-0008"
+path = "data/scale/33"
 glob = "**/*.json"
 format = "flat"
 licence = "Apache-2.0"
 
 [[sources]]
-slug = "ixp-0009"
+slug = "sc-37"
 kind = "dir"
-path = "data/index/ixp-0009"
+path = "data/scale/37"
 glob = "**/*.json"
 format = "flat"
 licence = "Apache-2.0"
 
 [[sources]]
-slug = "ixp-0010"
+slug = "sc-42"
 kind = "dir"
-path = "data/index/ixp-0010"
+path = "data/scale/42"
 glob = "**/*.json"
 format = "flat"
 licence = "Apache-2.0"
 
 [[sources]]
-slug = "ixp-0011"
+slug = "sc-46"
 kind = "dir"
-path = "data/index/ixp-0011"
+path = "data/scale/46"
 glob = "**/*.json"
 format = "flat"
 licence = "Apache-2.0"
 
 [[sources]]
-slug = "ixp-0012"
+slug = "sc-51"
 kind = "dir"
-path = "data/index/ixp-0012"
+path = "data/scale/51"
 glob = "**/*.json"
 format = "flat"
 licence = "Apache-2.0"
 
 [[sources]]
-slug = "ixp-0013"
+slug = "sc-53"
 kind = "dir"
-path = "data/index/ixp-0013"
+path = "data/scale/53"
 glob = "**/*.json"
 format = "flat"
 licence = "Apache-2.0"
 
 [[sources]]
-slug = "ixp-0014"
+slug = "sc-54"
 kind = "dir"
-path = "data/index/ixp-0014"
+path = "data/scale/54"
 glob = "**/*.json"
 format = "flat"
 licence = "Apache-2.0"
 
 [[sources]]
-slug = "ixp-0015"
+slug = "sc-55"
 kind = "dir"
-path = "data/index/ixp-0015"
+path = "data/scale/55"
 glob = "**/*.json"
 format = "flat"
 licence = "Apache-2.0"
 
 [[sources]]
-slug = "ixp-0016"
+slug = "sc-60"
 kind = "dir"
-path = "data/index/ixp-0016"
+path = "data/scale/60"
 glob = "**/*.json"
 format = "flat"
 licence = "Apache-2.0"
 
 [[sources]]
-slug = "ixp-0017"
+slug = "sc-68"
 kind = "dir"
-path = "data/index/ixp-0017"
+path = "data/scale/68"
 glob = "**/*.json"
 format = "flat"
 licence = "Apache-2.0"
 
 [[sources]]
-slug = "ixp-0018"
+slug = "sc-unmapped"
 kind = "dir"
-path = "data/index/ixp-0018"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "ixp-0019"
-kind = "dir"
-path = "data/index/ixp-0019"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "ixp-0020"
-kind = "dir"
-path = "data/index/ixp-0020"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "ixp-0021"
-kind = "dir"
-path = "data/index/ixp-0021"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "ixp-0022"
-kind = "dir"
-path = "data/index/ixp-0022"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "ixp-0023"
-kind = "dir"
-path = "data/index/ixp-0023"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "ixp-0024"
-kind = "dir"
-path = "data/index/ixp-0024"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "ixp-0025"
-kind = "dir"
-path = "data/index/ixp-0025"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "ixp-0026"
-kind = "dir"
-path = "data/index/ixp-0026"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "ixp-0027"
-kind = "dir"
-path = "data/index/ixp-0027"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "ixp-0028"
-kind = "dir"
-path = "data/index/ixp-0028"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "ixp-0029"
-kind = "dir"
-path = "data/index/ixp-0029"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "ixp-0030"
-kind = "dir"
-path = "data/index/ixp-0030"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "ixp-0031"
-kind = "dir"
-path = "data/index/ixp-0031"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "ixt-0000"
-kind = "dir"
-path = "data/index/ixt-0000"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "ixt-0001"
-kind = "dir"
-path = "data/index/ixt-0001"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "ixt-0002"
-kind = "dir"
-path = "data/index/ixt-0002"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "ixt-0003"
-kind = "dir"
-path = "data/index/ixt-0003"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "ixt-0004"
-kind = "dir"
-path = "data/index/ixt-0004"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "ixt-0005"
-kind = "dir"
-path = "data/index/ixt-0005"
-glob = "**/*.json"
-format = "flat"
-licence = "Apache-2.0"
-
-[[sources]]
-slug = "ixt-0006"
-kind = "dir"
-path = "data/index/ixt-0006"
+path = "data/scale/unmapped"
 glob = "**/*.json"
 format = "flat"
 licence = "Apache-2.0"
@@ -1319,3 +864,4 @@ shards = 64
 
 [suggest]
 sample = 64
+

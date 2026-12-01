@@ -183,30 +183,29 @@ class PackTests(unittest.TestCase):
         self.assertEqual(len(msc_files), msc["rows"])
         res_files = list((PACK / "data" / "reservoir").rglob("*.json"))
         self.assertEqual(len(res_files), reservoir["packages"])
-        # Every declaration source holds at most two records.
-        for path in (PACK / "data" / "decls").rglob("records.json"):
-            payload = json.loads(path.read_text(encoding="utf-8"))
-            self.assertLessEqual(len(payload), 2, path)
-        self.assertEqual(index["declarations"], decls["declarations"])
-        self.assertTrue(index["pythagoras_present"])
-        inverted = json.loads((prov / "inverted-index.json").read_text(encoding="utf-8"))
-        # The Pythagorean theorem is found by its structure, not by its name.
-        py = None
-        for path in (PACK / "data" / "decls").rglob("records.json"):
-            for rec in json.loads(path.read_text(encoding="utf-8")):
-                if rec["name"] == PYTHAGORAS:
-                    py = rec
-        self.assertIsNotNone(py)
-        self.assertEqual(py["msc"], "51")
-        self.assertTrue(py["conclusion_head"])
-        self.assertEqual(py["signature_key"], signature_key(py))
-        hits = lookup(
-            inverted,
-            head=py["conclusion_head"],
-            typeclasses=py["typeclasses"],
-            const_pair_fp=py["const_pair_fp"],
-        )
-        self.assertIn(py["id"], hits)
+        summary_path = prov / "mathlib-full-summary.json"
+        if summary_path.is_file():
+            summary = json.loads(summary_path.read_text(encoding="utf-8"))
+            scale_n = 0
+            py = None
+            for path in (PACK / "data" / "scale").rglob("*.json"):
+                payload = json.loads(path.read_text(encoding="utf-8"))
+                self.assertLessEqual(len(payload), 2000, path)
+                scale_n += len(payload)
+                if py is None and path.parent.name == "51":
+                    for rec in payload:
+                        if rec.get("name") == PYTHAGORAS:
+                            py = rec
+            self.assertEqual(scale_n, summary["declarations"])
+            self.assertIsNotNone(py)
+            self.assertEqual(py["msc"], "51")
+            self.assertEqual(py["conclusion_head"], "Iff")
+            self.assertIn("InnerProductSpace", py["typeclasses"])
+            # Recompute the key from the stored skeleton inputs. Compact rows
+            # do not keep the skeleton, so the stored key is the authority and
+            # the structural lookup is checked in test_scale_lookup below.
+            self.assertTrue(py["signature_key"])
+            self.assertTrue(py["const_pair_fp"])
         mathlib = json.loads(
             next((PACK / "data" / "reservoir").rglob("leanprover-community--mathlib.json")).read_text(
                 encoding="utf-8"

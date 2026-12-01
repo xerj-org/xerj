@@ -30,8 +30,12 @@ lake env lean --run Extract.lean \
   --out /tmp/mathlib-decls.jsonl
 ```
 
-The run that produced the committed declarations finished in 2025 ms and
-wrote 70 declarations (54 + 11 + 5). `.lake/` is gitignored.
+`--under Mathlib --out-dir <dir> --no-syntax` imports `Mathlib` once and
+writes one JSONL per module. A later `merge_attrs.py` fills `@[simp]`,
+`@[stacks]`, and `@[wikidata]` from the sources. The full run's JSONL is
+8750 files and 385823 declarations (8.2 GB) and is not committed.
+`build_scale_pack.py` writes the compact shards under
+`tools/packs/lean-structural-index/data/scale/`.
 
 A fixture that does not need Mathlib:
 

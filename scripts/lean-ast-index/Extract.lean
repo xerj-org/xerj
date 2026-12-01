@@ -371,7 +371,11 @@ def joptS (o : Option String) : Json :=
   | some s => Json.str s
   | none => .null
 
-def whnfHead? (e : Expr) : MetaM (Option String) := do
+/-- `doWhnf` is false unless `--whnf`. Whnf is a separate reduction and can
+walk a long way; the conclusion head is still the kernel head. -/
+def whnfHead? (doWhnf : Bool) (e : Expr) : MetaM (Option String) := do
+  if !doWhnf then
+    return none
   tryCatch
     (do
       let b ← whnf e
@@ -380,7 +384,7 @@ def whnfHead? (e : Expr) : MetaM (Option String) := do
         | _ => none)
     (fun _ => pure none)
 
-def classSplit (type : Expr) : MetaM (Array String × Array String × Option String) := do
+def classSplit (doWhnf : Bool) (type : Expr) : MetaM (Array String × Array String × Option String) := do
   forallTelescope type fun fvars body => do
     let mut tcs : Array String := #[]
     let mut binders : Array String := #[]
@@ -389,16 +393,16 @@ def classSplit (type : Expr) : MetaM (Array String × Array String × Option Str
       match ← isClass? t with
       | some cls => tcs := tcs.push cls.toString
       | none => binders := binders.push (runSkel t)
-    let headW ← whnfHead? body
+    let headW ← whnfHead? doWhnf body
     return (tcs, binders, headW)
 
-def analyze (info : ConstantInfo) (moduleName : String) (imports : Array String)
+def analyze (doWhnf : Bool) (info : ConstantInfo) (moduleName : String) (imports : Array String)
     (syn? : Option SynDecl) : MetaM Json := do
   let type := info.type
   let skelType := runSkel type
   let skelConc := runSkel (skipBinders type)
   let head := (headConst? type).map (·.toString)
-  let split ← tryCatch (some <$> classSplit type) (fun _ => pure none)
+  let split ← tryCatch (some <$> classSplit doWhnf type) (fun _ => pure none)
   let (tcs, binders, headW) := split.getD (#[], #[], none)
   let axioms ← tryCatch (collectAxioms info.name) (fun _ => pure (#[] : Array Name))
   let axioms := sortNames axioms
@@ -413,7 +417,19 @@ def analyze (info : ConstantInfo) (moduleName : String) (imports : Array String)
   let attrs := match syn? with
     | some s => s.attrs
     | none => #[]
-  let doc := syn?.bind (·.doc)
+  let doc ← match syn?.bind (·.doc) with
+    | some d => pure (some d)
+    | none => findSimpleDocString? (← getEnv) info.name
+  let mut sl := syn?.bind (·.startLine)
+  let mut sc := syn?.bind (·.startColumn)
+  let mut el := syn?.bind (·.endLine)
+  let mut ec := syn?.bind (·.endColumn)
+  if sl.isNone then
+    if let some ranges ← findDeclarationRanges? info.name then
+      sl := some ranges.range.pos.line
+      sc := some ranges.range.pos.column
+      el := some ranges.range.endPos.line
+      ec := some ranges.range.endPos.column
   return Json.mkObj [
     ("name", Json.str info.name.toString),
     ("module", Json.str moduleName),
@@ -423,10 +439,10 @@ def analyze (info : ConstantInfo) (moduleName : String) (imports : Array String)
     ("attrs", Json.arr (attrs.map Json.str)),
     ("doc", joptS doc),
     ("imports", Json.arr (imports.map Json.str)),
-    ("span_start_line", joptN (syn?.bind (·.startLine))),
-    ("span_start_column", joptN (syn?.bind (·.startColumn))),
-    ("span_end_line", joptN (syn?.bind (·.endLine))),
-    ("span_end_column", joptN (syn?.bind (·.endColumn))),
+    ("span_start_line", joptN sl),
+    ("span_start_column", joptN sc),
+    ("span_end_line", joptN el),
+    ("span_end_column", joptN ec),
     ("source_excerpt", joptS (syn?.bind (·.excerpt))),
     ("level_params", Json.arr (info.levelParams.toArray.map (fun n => Json.str n.toString))),
     ("conclusion_head", joptS head),
@@ -442,11 +458,25 @@ def analyze (info : ConstantInfo) (moduleName : String) (imports : Array String)
   ]
 
 def coreCtx : Core.Context :=
-  { fileName := "<lean-ast-index>", fileMap := default }
+  let opts := maxHeartbeats.set {} 100000000
+  { fileName := "<lean-ast-index>", fileMap := default, options := opts }
+
+def runMetaJsons (env : Environment) (x : MetaM (Array Json)) : IO (Array Json) := do
+  let (js, _) ← x.run'.toIO coreCtx { env }
+  return js
 
 def runMeta (env : Environment) (x : MetaM Json) : IO Json := do
-  let (j, _) ← x.run'.toIO coreCtx { env }
-  return j
+  let js ← runMetaJsons env (do return #[← x])
+  return js[0]!
+
+/-- One MetaM for every declaration in a module. Restarting CoreM per
+declaration dominated the three-module run. -/
+def analyzeAll (doWhnf : Bool) (pairs : Array (ConstantInfo × Option SynDecl)) (moduleName : String)
+    (imports : Array String) : MetaM (Array Json) := do
+  let mut out : Array Json := #[]
+  for (info, syn?) in pairs do
+    out := out.push (← analyze doWhnf info moduleName imports syn?)
+  return out
 
 def constsOfModule (env : Environment) (mod : Name) : IO (Array ConstantInfo × Array String) := do
   let names := env.header.moduleNames
@@ -473,19 +503,21 @@ def findSource (srcs : Array String) (mod : Name) : IO (Option String) := do
       return some p.toString
   return none
 
-def emitConsts (env : Environment) (moduleName : String) (imports : Array String)
+def emitConsts (doWhnf : Bool) (env : Environment) (moduleName : String) (imports : Array String)
     (infos : Array ConstantInfo) (syn : Array SynDecl) (includeAux : Bool)
     (handle : IO.FS.Handle) : IO Nat := do
-  let mut n : Nat := 0
-  let mut infos := infos.qsort fun a b => a.name.toString < b.name.toString
+  let infos := infos.qsort fun a b => a.name.toString < b.name.toString
+  let mut pairs : Array (ConstantInfo × Option SynDecl) := #[]
   for info in infos do
     if !includeAux && info.name.isInternal then
       continue
-    let syn? := matchSyn info.name syn
-    let j ← runMeta env (analyze info moduleName imports syn?)
+    pairs := pairs.push (info, matchSyn info.name syn)
+  if pairs.isEmpty then
+    return 0
+  let js ← runMetaJsons env (analyzeAll doWhnf pairs moduleName imports)
+  for j in js do
     handle.putStrLn j.compress
-    n := n + 1
-  return n
+  return js.size
 
 def loadSyntax (env : Environment) (path : String) : IO (Array SynDecl) := do
   let input ← IO.FS.readFile path
@@ -493,24 +525,37 @@ def loadSyntax (env : Environment) (path : String) : IO (Array SynDecl) := do
 
 structure Config where
   modules : Array Name := #[]
+  modulesFile : String := ""
   elaborate : Array String := #[]
   elaborateModule : Option Name := none
   srcs : Array String := #[]
   out : String := ""
+  /-- Import this module and emit every module whose name is under it. -/
+  under : Option Name := none
+  /-- One `<out-dir>/<Module/Path>.jsonl` per module. Existing non-empty files are skipped. -/
+  outDir : String := ""
   includeAux : Bool := false
+  /-- Skip per-file syntax parsing (kernel fields only). -/
+  noSyntax : Bool := false
+  /-- Also store the whnf conclusion head. -/
+  whnfHead : Bool := false
 
 def parseArgs (args : List String) : Except String Config :=
   let rec go (args : List String) (cfg : Config) : Except String Config :=
     match args with
     | [] =>
-      if cfg.out == "" then
-        throw "missing --out <jsonl>"
-      else if cfg.modules.isEmpty && cfg.elaborate.isEmpty then
-        throw "pass --module <Name> and/or --elaborate <file.lean>"
+      if cfg.out == "" && cfg.outDir == "" then
+        throw "missing --out <jsonl> or --out-dir <dir>"
+      else if cfg.modules.isEmpty && cfg.elaborate.isEmpty && cfg.under.isNone && cfg.modulesFile == "" then
+        throw "pass --module <Name>, --modules-file <path>, --under <Name>, and/or --elaborate <file.lean>"
       else
         pure cfg
     | "--module" :: m :: rest =>
       go rest { cfg with modules := cfg.modules.push m.toName }
+    | "--modules-file" :: p :: rest =>
+      go rest { cfg with modulesFile := p }
+    | "--under" :: m :: rest =>
+      go rest { cfg with under := some m.toName }
     | "--elaborate" :: f :: rest =>
       go rest { cfg with elaborate := cfg.elaborate.push f }
     | "--module-name" :: m :: rest =>
@@ -519,11 +564,61 @@ def parseArgs (args : List String) : Except String Config :=
       go rest { cfg with srcs := cfg.srcs.push s }
     | "--out" :: o :: rest =>
       go rest { cfg with out := o }
+    | "--out-dir" :: o :: rest =>
+      go rest { cfg with outDir := o }
     | "--include-aux" :: rest =>
       go rest { cfg with includeAux := true }
+    | "--no-syntax" :: rest =>
+      go rest { cfg with noSyntax := true }
+    | "--whnf" :: rest =>
+      go rest { cfg with whnfHead := true }
     | other :: _ =>
       throw s!"unknown argument {other}"
   go args {}
+
+def moduleFile (dir : String) (mod : Name) : System.FilePath :=
+  System.FilePath.mk dir / (mod.toString.replace "." "/" ++ ".jsonl")
+
+def emitModule (env : Environment) (mod : Name) (cfg : Config) (handle : IO.FS.Handle) : IO Nat := do
+  let (infos, imports) ← constsOfModule env mod
+  let syn ← if cfg.noSyntax then pure (#[] : Array SynDecl) else
+    match ← findSource cfg.srcs mod with
+    | some p => loadSyntax env p
+    | none => pure (#[] : Array SynDecl)
+  emitConsts cfg.whnfHead env mod.toString imports infos syn cfg.includeAux handle
+
+def emitUnder (env : Environment) (root : Name) (cfg : Config) : IO (Nat × Nat × Nat) := do
+  let names := env.header.moduleNames
+  let mut mods : Array (Nat × Name) := #[]
+  for i in [0:names.size] do
+    let n := names[i]!
+    if n == root || root.isPrefixOf n then
+      mods := mods.push (i, n)
+  mods := mods.qsort fun a b => a.2.toString < b.2.toString
+  let mut total : Nat := 0
+  let mut skipped : Nat := 0
+  let mut done : Nat := 0
+  for (_, mod) in mods do
+    if cfg.outDir != "" then
+      let path := moduleFile cfg.outDir mod
+      if ← path.pathExists then
+        let handle ← IO.FS.Handle.mk path .read
+        let chunk ← handle.read 1
+        if !chunk.isEmpty then
+          skipped := skipped + 1
+          continue
+      if let some parent := path.parent then
+        IO.FS.createDirAll parent
+      let t0 ← IO.monoNanosNow
+      let n ← IO.FS.withFile path .write fun handle =>
+        emitModule env mod cfg handle
+      let ms := ((← IO.monoNanosNow) - t0) / 1000000
+      IO.eprintln s!"extract-module module={mod} decls={n} ms={ms}"
+      total := total + n
+      done := done + 1
+    else
+      throw <| IO.userError "--under requires --out-dir"
+  return (done, skipped, total)
 
 def elaborateFile (path : String) (modName : Name) : IO Environment := do
   let input ← IO.FS.readFile path
@@ -544,9 +639,24 @@ unsafe def main (args : List String) : IO UInt32 := do
     | .ok c => pure c
     | .error e =>
       IO.eprintln s!"extract: {e}"
-      IO.eprintln "usage: extract --out <jsonl> [--module <Name>]... [--src <dir>]... [--elaborate <file.lean>] [--module-name <Name>] [--include-aux]"
+      IO.eprintln "usage: extract (--out <jsonl> | --out-dir <dir>) [--module <Name>]... [--under <Name>] [--src <dir>]... [--elaborate <file.lean>] [--module-name <Name>] [--include-aux] [--no-syntax]"
       return 2
   let t0 ← IO.monoNanosNow
+  if let some root := cfg.under then
+    if cfg.outDir == "" then
+      IO.eprintln "extract: --under requires --out-dir"
+      return 2
+    IO.eprintln s!"extract-import module={root}"
+    let env ← importModules #[{ module := root }] {} (loadExts := true) (leakEnv := true)
+    let importMs := ((← IO.monoNanosNow) - t0) / 1000000
+    IO.eprintln s!"extract-import-done module={root} loaded={env.header.moduleNames.size} ms={importMs}"
+    let (done, skipped, total) ← emitUnder env root cfg
+    let wall := ((← IO.monoNanosNow) - t0) / 1000000
+    IO.eprintln s!"extract-under-done modules={done} skipped={skipped} decls={total} wall_ms={wall}"
+    return 0
+  if cfg.out == "" then
+    IO.eprintln "extract: --out is required unless --under --out-dir is used"
+    return 2
   IO.FS.withFile cfg.out .write fun handle => do
     -- Elaborated source files (no olean). One environment each.
     for path in cfg.elaborate do
@@ -555,18 +665,25 @@ unsafe def main (args : List String) : IO UInt32 := do
       let input ← IO.FS.readFile path
       let syn ← parseSyntax env input path
       let imports := env.header.imports.map fun i => i.module.toString
-      let n ← emitConsts env modName.toString imports (currentConsts env) syn cfg.includeAux handle
+      let n ← emitConsts cfg.whnfHead env modName.toString imports (currentConsts env) syn cfg.includeAux handle
       IO.eprintln s!"extract-done mode=elaborate module={modName} decls={n} file={path}"
     -- Olean modules, one import batch so a shared dependency cone is loaded once.
-    if !cfg.modules.isEmpty then
-      let imports : Array Import := cfg.modules.map fun m => { module := m }
+    let mut moduleNames := cfg.modules
+    if cfg.modulesFile != "" then
+      let text ← IO.FS.readFile cfg.modulesFile
+      for line in text.splitOn "\n" do
+        let line := line.trimAscii.toString
+        if line != "" && !line.startsWith "#" then
+          moduleNames := moduleNames.push line.toName
+    if !moduleNames.isEmpty then
+      let imports : Array Import := moduleNames.map fun m => { module := m }
       let env ← importModules imports {} (loadExts := true) (leakEnv := true)
-      for mod in cfg.modules do
+      for mod in moduleNames do
         let (infos, imps) ← constsOfModule env mod
         let syn ← match ← findSource cfg.srcs mod with
           | some p => loadSyntax env p
           | none => pure (#[] : Array SynDecl)
-        let n ← emitConsts env mod.toString imps infos syn cfg.includeAux handle
+        let n ← emitConsts cfg.whnfHead env mod.toString imps infos syn cfg.includeAux handle
         IO.eprintln s!"extract-done mode=olean module={mod} decls={n} syntax={syn.size}"
   let t1 ← IO.monoNanosNow
   let ms := (t1 - t0) / 1000000
