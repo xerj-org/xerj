@@ -433,7 +433,7 @@ def render(doc: dict) -> str:
   <p class="mh-lead"><strong>Vision</strong> {_e(VISION)}</p>
   <section id="observatory" aria-labelledby="obs-title">
   <h2 class="xm-obs-title" id="obs-title">Observatory</h2>
-  <p class="xm-dek" id="obs-dek">Five layouts of the same 7,526 concepts. Every axis is a field already on the record.</p>
+  <p class="xm-dek" id="obs-dek">The floor is MSC group by record kind. Ochre arcs lift the dated records onto the timeline.</p>
   <div class="mh-controls">
     <label>Search
       <input id="mh-q" type="search" autocomplete="off" placeholder="Name, declaration, or Q-id" aria-keyshortcuts="/">
@@ -470,13 +470,9 @@ def render(doc: dict) -> str:
   </div>
   <p class="mh-census-line" id="mh-census-line">{_e(line)}</p>
   <div class="xm-switch" id="mh-switch" role="tablist" aria-label="Observatory layout">
-    <button type="button" role="tab" data-view="1" aria-pressed="true">1 Type × domain</button>
-    <button type="button" role="tab" data-view="2" aria-pressed="false">2 Radial atlas</button>
-    <button type="button" role="tab" data-view="3" aria-pressed="false">3 Timeline × type</button>
-    <button type="button" role="tab" data-view="4" aria-pressed="false">4 Timeline × shape</button>
-    <button type="button" role="tab" data-view="5" aria-pressed="false">5 Landscape + history</button>
-    <button type="button" class="xm-pill" id="mh-undated" hidden>Show undated</button>
-    <button type="button" class="xm-pill" id="mh-hist" hidden>History only</button>
+    <button type="button" role="tab" data-view="landscape" aria-pressed="true">Landscape + history</button>
+    <button type="button" role="tab" data-view="radial" aria-pressed="false">Radial atlas</button>
+    <button type="button" class="xm-pill" id="mh-hist" aria-pressed="false">History only</button>
   </div>
   <div class="mh-stage" id="stage">
     <canvas id="mh-graph" tabindex="0" aria-label="Layered observatory. Kernel axioms at the base, centuries across, MSC sections in depth, height as declaration distance. Arrow keys orbit, plus and minus zoom, escape leaves a walk."></canvas>
