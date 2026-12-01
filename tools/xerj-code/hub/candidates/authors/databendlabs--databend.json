@@ -8,15 +8,15 @@
   {
    "repo": "databend",
    "url": "https://github.com/databendlabs/databend",
-   "sha": "bce149c0a1e8f6acdd4db1cff693ca7bc4b25122",
-   "licence": "Apache-2.0 (LICENSE file at pin bce149c0a1e8, GitHub licence API 2026-12-01)",
+   "sha": "b327d5ad4e16f3e08c9b65f5093837e8c86b54fe",
+   "licence": "Apache-2.0 (LICENSE file at pin b327d5ad4e16, GitHub licence API 2026-12-01)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-06T14:33Z",
     "consent_receipt": "8db8760cb067",
-    "note": "Inclusion consented by the commit author by email at 2026-11-06T14:33Z (receipt 8db8760cb067); selected commit bce149c0a1e8: \"refactor(query): simplify inverted index cache warmup (#20641)\". LICENSE file at pin bce149c0a1e8 detected as Apache-2.0 by the GitHub licence API on 2026-12-01; used under that licence with attribution. Pinned to head bce149c0a1e8 (contains the selected commit): the LICENSE at the selected commit was NOASSERTION. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @databendlabs, who has not added it."
+    "note": "Inclusion consented by the commit author by email at 2026-11-06T14:33Z (receipt 8db8760cb067); selected commit b327d5ad4e16: \"refactor(query): simplify inverted index cache warmup (#20641)\". LICENSE file at pin b327d5ad4e16 detected as Apache-2.0 by the GitHub licence API on 2026-12-01; used under that licence with attribution. Pinned to head b327d5ad4e16 (contains the selected commit): the LICENSE at the selected commit was NOASSERTION. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @databendlabs, who has not added it."
    },
    "paths": [
     "src/query/config/src",
