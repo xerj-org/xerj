@@ -8,15 +8,15 @@
   {
    "repo": "lifepot",
    "url": "https://github.com/tugrulguner/lifepot",
-   "sha": "8d0be04898294acb838faf46e9e006f016584e76",
-   "licence": "MIT (LICENSE file at pin 8d0be0489829, GitHub licence API 2026-11-30)",
+   "sha": "71057c65bc35b5855e9324f0ca19ddb93b268cac",
+   "licence": "MIT (LICENSE file at pin 71057c65bc35, GitHub licence API 2026-12-01)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T22:45Z",
     "consent_receipt": "97d955cdf44e",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:45Z (receipt 97d955cdf44e); pinned to the default-branch head. LICENSE file at pin 8d0be0489829 detected as MIT by the GitHub licence API on 2026-11-30; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:45Z (receipt 97d955cdf44e); pinned to the default-branch head. LICENSE file at pin 71057c65bc35 detected as MIT by the GitHub licence API on 2026-12-01; used under that licence with attribution."
    }
   }
  ]

@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on a2a, agent-workflows, ai-agents queries this for how AIpRoBuilder/FlowX implements it: A workflow compiler for AI agents. Turn natural-language intent into executable workflows that can be built, tested, run, and evolved throug (selected work: packages/core, packages/mcp)",
+ "domain": "an agent working on agent-workflows, ai-agents, ai-agents-automation queries this for how AIpRoBuilder/FlowX implements it: A workflow compiler for AI agents. Turn natural-language intent into executable workflows that can be built, tested, run, and evolved throug (selected work: packages/core, packages/mcp)",
  "repos": [
   {
    "repo": "FlowX",
