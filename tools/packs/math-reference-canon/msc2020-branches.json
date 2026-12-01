@@ -1,0 +1,326 @@
+{
+  "licence": "CC-BY-NC-SA-4.0",
+  "source_url": "https://msc2020.org/MSC_2020.csv",
+  "source_page": "https://msc2020.org/",
+  "attribution": "Mathematics Subject Classification 2020 is jointly published by Mathematical Reviews and zbMATH under CC BY-NC-SA 4.0. This file vendors only the 63 top-level -XX branch rows (code and short text), not the full schedule.",
+  "source_sha256": "f7c889354c202551fe01f89bad2ae95ccadec4c57ac1f6f9de38bbd658d3c78c",
+  "source_bytes": 797211,
+  "rows_in_source_csv": 6603,
+  "branches": [
+    {
+      "code": "00-XX",
+      "branch": "00",
+      "text": "General and overarching topics; collections"
+    },
+    {
+      "code": "01-XX",
+      "branch": "01",
+      "text": "History and biography"
+    },
+    {
+      "code": "03-XX",
+      "branch": "03",
+      "text": "Mathematical logic and foundations"
+    },
+    {
+      "code": "05-XX",
+      "branch": "05",
+      "text": "Combinatorics"
+    },
+    {
+      "code": "06-XX",
+      "branch": "06",
+      "text": "Order, lattices, ordered algebraic structures"
+    },
+    {
+      "code": "08-XX",
+      "branch": "08",
+      "text": "General algebraic systems"
+    },
+    {
+      "code": "11-XX",
+      "branch": "11",
+      "text": "Number theory"
+    },
+    {
+      "code": "12-XX",
+      "branch": "12",
+      "text": "Field theory and polynomials"
+    },
+    {
+      "code": "13-XX",
+      "branch": "13",
+      "text": "Commutative algebra"
+    },
+    {
+      "code": "14-XX",
+      "branch": "14",
+      "text": "Algebraic geometry"
+    },
+    {
+      "code": "15-XX",
+      "branch": "15",
+      "text": "Linear and multilinear algebra; matrix theory"
+    },
+    {
+      "code": "16-XX",
+      "branch": "16",
+      "text": "Associative rings and algebras"
+    },
+    {
+      "code": "17-XX",
+      "branch": "17",
+      "text": "Nonassociative rings and algebras"
+    },
+    {
+      "code": "18-XX",
+      "branch": "18",
+      "text": "Category theory; homological algebra"
+    },
+    {
+      "code": "19-XX",
+      "branch": "19",
+      "text": "\\(K\\)-theory"
+    },
+    {
+      "code": "20-XX",
+      "branch": "20",
+      "text": "Group theory and generalizations"
+    },
+    {
+      "code": "22-XX",
+      "branch": "22",
+      "text": "Topological groups, Lie groups"
+    },
+    {
+      "code": "26-XX",
+      "branch": "26",
+      "text": "Real functions"
+    },
+    {
+      "code": "28-XX",
+      "branch": "28",
+      "text": "Measure and integration"
+    },
+    {
+      "code": "30-XX",
+      "branch": "30",
+      "text": "Functions of a complex variable"
+    },
+    {
+      "code": "31-XX",
+      "branch": "31",
+      "text": "Potential theory"
+    },
+    {
+      "code": "32-XX",
+      "branch": "32",
+      "text": "Several complex variables and analytic spaces"
+    },
+    {
+      "code": "33-XX",
+      "branch": "33",
+      "text": "Special functions"
+    },
+    {
+      "code": "34-XX",
+      "branch": "34",
+      "text": "Ordinary differential equations"
+    },
+    {
+      "code": "35-XX",
+      "branch": "35",
+      "text": "Partial differential equations"
+    },
+    {
+      "code": "37-XX",
+      "branch": "37",
+      "text": "Dynamical systems and ergodic theory"
+    },
+    {
+      "code": "39-XX",
+      "branch": "39",
+      "text": "Difference and functional equations"
+    },
+    {
+      "code": "40-XX",
+      "branch": "40",
+      "text": "Sequences, series, summability"
+    },
+    {
+      "code": "41-XX",
+      "branch": "41",
+      "text": "Approximations and expansions"
+    },
+    {
+      "code": "42-XX",
+      "branch": "42",
+      "text": "Harmonic analysis on Euclidean spaces"
+    },
+    {
+      "code": "43-XX",
+      "branch": "43",
+      "text": "Abstract harmonic analysis"
+    },
+    {
+      "code": "44-XX",
+      "branch": "44",
+      "text": "Integral transforms, operational calculus"
+    },
+    {
+      "code": "45-XX",
+      "branch": "45",
+      "text": "Integral equations"
+    },
+    {
+      "code": "46-XX",
+      "branch": "46",
+      "text": "Functional analysis"
+    },
+    {
+      "code": "47-XX",
+      "branch": "47",
+      "text": "Operator theory"
+    },
+    {
+      "code": "49-XX",
+      "branch": "49",
+      "text": "Calculus of variations and optimal control; optimization"
+    },
+    {
+      "code": "51-XX",
+      "branch": "51",
+      "text": "Geometry"
+    },
+    {
+      "code": "52-XX",
+      "branch": "52",
+      "text": "Convex and discrete geometry"
+    },
+    {
+      "code": "53-XX",
+      "branch": "53",
+      "text": "Differential geometry"
+    },
+    {
+      "code": "54-XX",
+      "branch": "54",
+      "text": "General topology"
+    },
+    {
+      "code": "55-XX",
+      "branch": "55",
+      "text": "Algebraic topology"
+    },
+    {
+      "code": "57-XX",
+      "branch": "57",
+      "text": "Manifolds and cell complexes"
+    },
+    {
+      "code": "58-XX",
+      "branch": "58",
+      "text": "Global analysis, analysis on manifolds"
+    },
+    {
+      "code": "60-XX",
+      "branch": "60",
+      "text": "Probability theory and stochastic processes"
+    },
+    {
+      "code": "62-XX",
+      "branch": "62",
+      "text": "Statistics"
+    },
+    {
+      "code": "65-XX",
+      "branch": "65",
+      "text": "Numerical analysis"
+    },
+    {
+      "code": "68-XX",
+      "branch": "68",
+      "text": "Computer science"
+    },
+    {
+      "code": "70-XX",
+      "branch": "70",
+      "text": "Mechanics of particles and systems"
+    },
+    {
+      "code": "74-XX",
+      "branch": "74",
+      "text": "Mechanics of deformable solids"
+    },
+    {
+      "code": "76-XX",
+      "branch": "76",
+      "text": "Fluid mechanics"
+    },
+    {
+      "code": "78-XX",
+      "branch": "78",
+      "text": "Optics, electromagnetic theory"
+    },
+    {
+      "code": "80-XX",
+      "branch": "80",
+      "text": "Classical thermodynamics, heat transfer"
+    },
+    {
+      "code": "81-XX",
+      "branch": "81",
+      "text": "Quantum theory"
+    },
+    {
+      "code": "82-XX",
+      "branch": "82",
+      "text": "Statistical mechanics, structure of matter"
+    },
+    {
+      "code": "83-XX",
+      "branch": "83",
+      "text": "Relativity and gravitational theory"
+    },
+    {
+      "code": "85-XX",
+      "branch": "85",
+      "text": "Astronomy and astrophysics"
+    },
+    {
+      "code": "86-XX",
+      "branch": "86",
+      "text": "Geophysics"
+    },
+    {
+      "code": "90-XX",
+      "branch": "90",
+      "text": "Operations research, mathematical programming"
+    },
+    {
+      "code": "91-XX",
+      "branch": "91",
+      "text": "Game theory, economics, finance, and other social and behavioral sciences"
+    },
+    {
+      "code": "92-XX",
+      "branch": "92",
+      "text": "Biology and other natural sciences"
+    },
+    {
+      "code": "93-XX",
+      "branch": "93",
+      "text": "Systems theory; control"
+    },
+    {
+      "code": "94-XX",
+      "branch": "94",
+      "text": "Information and communication theory, circuits"
+    },
+    {
+      "code": "97-XX",
+      "branch": "97",
+      "text": "Mathematics education"
+    }
+  ]
+}
