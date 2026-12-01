@@ -7,14 +7,14 @@
   "P577"
  ],
  "rule": "Earliest mainsnak year on P575, else P571, else P577. Precision 9 or finer is a year. Precision 8 is a decade and only chooses the century. Reference dates, qualifiers, and the Mathlib list date are not used.",
- "dated": 86,
+ "dated": 191,
  "entries_total": 7526,
  "by_century": {
-  "c20": 53,
-  "c18": 2,
+  "c20": 120,
+  "c18": 7,
   "c17": 7,
-  "c19": 21,
-  "c21": 3
+  "c19": 52,
+  "c21": 5
  },
  "by_property": {
   "P575": 38,
@@ -597,6 +597,846 @@
    "property": "wikipedia-intro",
    "phrase": "discovered in 1899",
    "title": "Morley's trisector theorem"
+  },
+  "Q733081": {
+   "qid": "Q733081",
+   "year": 1837,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Angle trisection"
+  },
+  "Q4801563": {
+   "qid": "Q4801563",
+   "year": 1983,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proof",
+   "title": "Artstein's theorem"
+  },
+  "Q1052678": {
+   "qid": "Q1052678",
+   "year": 1914,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "shown",
+   "title": "Baire category theorem"
+  },
+  "Q1188048": {
+   "qid": "Q1188048",
+   "year": 1860,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "published",
+   "title": "Barbier's theorem"
+  },
+  "Q4865980": {
+   "qid": "Q4865980",
+   "year": 1967,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Barwise compactness theorem"
+  },
+  "Q4894565": {
+   "qid": "Q4894565",
+   "year": 1912,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Bernstein's theorem"
+  },
+  "Q632546": {
+   "qid": "Q632546",
+   "year": 1845,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "conjectured",
+   "title": "Bertrand's postulate"
+  },
+  "Q794269": {
+   "qid": "Q794269",
+   "year": 1872,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "discovered",
+   "title": "Betti's theorem"
+  },
+  "Q2621667": {
+   "qid": "Q2621667",
+   "year": 1950,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "published",
+   "title": "Bing metrization theorem"
+  },
+  "Q865665": {
+   "qid": "Q865665",
+   "year": 1921,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proven",
+   "title": "Birkhoff's theorem"
+  },
+  "Q1751105": {
+   "qid": "Q1751105",
+   "year": 1967,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "stated",
+   "title": "Blum's speedup theorem"
+  },
+  "Q4942215": {
+   "qid": "Q4942215",
+   "year": 1867,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Bonnet theorem"
+  },
+  "Q1144897": {
+   "qid": "Q1144897",
+   "year": 1910,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Brouwer fixed-point theorem"
+  },
+  "Q844612": {
+   "qid": "Q844612",
+   "year": 1919,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Brun's theorem"
+  },
+  "Q5001327": {
+   "qid": "Q5001327",
+   "year": 1949,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Busemann's theorem"
+  },
+  "Q4378889": {
+   "qid": "Q4378889",
+   "year": 1913,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "published",
+   "title": "Carath\u00e9odory's theorem"
+  },
+  "Q174955": {
+   "qid": "Q174955",
+   "year": 2002,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proven",
+   "title": "Catalan's conjecture"
+  },
+  "Q656772": {
+   "qid": "Q656772",
+   "year": 1853,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Cayley\u2013Hamilton theorem"
+  },
+  "Q1317350": {
+   "qid": "Q1317350",
+   "year": 1966,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proven",
+   "title": "Chen's theorem"
+  },
+  "Q1052021": {
+   "qid": "Q1052021",
+   "year": 1959,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Craig interpolation"
+  },
+  "Q55647729": {
+   "qid": "Q55647729",
+   "year": 1938,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "shown",
+   "title": "Cram\u00e9r's theorem (large deviations)"
+  },
+  "Q676413": {
+   "qid": "Q676413",
+   "year": 1822,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "discovered",
+   "title": "Dandelin spheres"
+  },
+  "Q1855610": {
+   "qid": "Q1855610",
+   "year": 1738,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "published",
+   "title": "De Moivre\u2013Laplace theorem"
+  },
+  "Q230848": {
+   "qid": "Q230848",
+   "year": 1844,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proven",
+   "title": "Euclidean algorithm"
+  },
+  "Q193910": {
+   "qid": "Q193910",
+   "year": 1736,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "published",
+   "title": "Euler's theorem"
+  },
+  "Q240950": {
+   "qid": "Q240950",
+   "year": 1922,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "conjectured",
+   "title": "Faltings' theorem"
+  },
+  "Q2190744": {
+   "qid": "Q2190744",
+   "year": 1822,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "published",
+   "title": "Feuerbach point"
+  },
+  "Q17089994": {
+   "qid": "Q17089994",
+   "year": 1922,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Fixed-point theorems in infinite-dimensional spaces"
+  },
+  "Q1059151": {
+   "qid": "Q1059151",
+   "year": 1907,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "introduced",
+   "title": "Frisch\u2013Waugh\u2013Lovell theorem"
+  },
+  "Q1361031": {
+   "qid": "Q1361031",
+   "year": 1877,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Frobenius theorem"
+  },
+  "Q1424481": {
+   "qid": "Q1424481",
+   "year": 1936,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "conjectured",
+   "title": "Frucht's theorem"
+  },
+  "Q1149022": {
+   "qid": "Q1149022",
+   "year": 1909,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "introduced",
+   "title": "Fubini's theorem"
+  },
+  "Q112659261": {
+   "qid": "Q112659261",
+   "year": 1988,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proven",
+   "title": "Gamas's Theorem"
+  },
+  "Q11704319": {
+   "qid": "Q11704319",
+   "year": 1944,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "published",
+   "title": "Generalized Gauss-Bonnet theorem"
+  },
+  "Q5566491": {
+   "qid": "Q5566491",
+   "year": 1748,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "established",
+   "title": "Glaisher's theorem"
+  },
+  "Q1149185": {
+   "qid": "Q1149185",
+   "year": 1944,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Goodstein's theorem"
+  },
+  "Q200787": {
+   "qid": "Q200787",
+   "year": 1931,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "published",
+   "title": "G\u00f6del's incompleteness theorems"
+  },
+  "Q3527209": {
+   "qid": "Q3527209",
+   "year": 1902,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Hasse norm theorem"
+  },
+  "Q3502015": {
+   "qid": "Q3502015",
+   "year": 1933,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proven",
+   "title": "Hasse's theorem on elliptic curves"
+  },
+  "Q1632433": {
+   "qid": "Q1632433",
+   "year": 1913,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "discovered",
+   "title": "Helly's theorem"
+  },
+  "Q985009": {
+   "qid": "Q985009",
+   "year": 1858,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "published",
+   "title": "Helmholtz's theorems"
+  },
+  "Q656645": {
+   "qid": "Q656645",
+   "year": 1890,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Hilbert's basis theorem"
+  },
+  "Q779220": {
+   "qid": "Q779220",
+   "year": 1890,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Hilbert's syzygy theorem"
+  },
+  "Q1139430": {
+   "qid": "Q1139430",
+   "year": 1898,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Hurwitz's theorem"
+  },
+  "Q1995468": {
+   "qid": "Q1995468",
+   "year": 1887,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "H\u00f6lder's theorem"
+  },
+  "Q25378690": {
+   "qid": "Q25378690",
+   "year": 1949,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Ionescu-Tulcea theorem"
+  },
+  "Q1699024": {
+   "qid": "Q1699024",
+   "year": 1948,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "John ellipsoid"
+  },
+  "Q260928": {
+   "qid": "Q260928",
+   "year": 1887,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "formulated",
+   "title": "Jordan curve theorem"
+  },
+  "Q104871594": {
+   "qid": "Q104871594",
+   "year": 1867,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "published",
+   "title": "Joubert's theorem"
+  },
+  "Q2226691": {
+   "qid": "Q2226691",
+   "year": 1958,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "published",
+   "title": "Kirchhoff's theorem"
+  },
+  "Q1933521": {
+   "qid": "Q1933521",
+   "year": 1938,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Kleene's recursion theorem"
+  },
+  "Q588218": {
+   "qid": "Q588218",
+   "year": 1916,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proven",
+   "title": "Koebe quarter theorem"
+  },
+  "Q756946": {
+   "qid": "Q756946",
+   "year": 1770,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proven",
+   "title": "Lagrange's four-square theorem"
+  },
+  "Q425432": {
+   "qid": "Q425432",
+   "year": 1843,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "published",
+   "title": "Laurent series"
+  },
+  "Q6501470": {
+   "qid": "Q6501470",
+   "year": 1912,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Lauricella's theorem"
+  },
+  "Q1572474": {
+   "qid": "Q1572474",
+   "year": 1882,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Lindemann\u2013Weierstrass theorem"
+  },
+  "Q4454976": {
+   "qid": "Q4454976",
+   "year": 1850,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Liouville's theorem"
+  },
+  "Q576478": {
+   "qid": "Q576478",
+   "year": 1844,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proven",
+   "title": "Liouville's theorem"
+  },
+  "Q1056283": {
+   "qid": "Q1056283",
+   "year": 1952,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "published",
+   "title": "May's theorem"
+  },
+  "Q928813": {
+   "qid": "Q928813",
+   "year": 1927,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Menger's theorem"
+  },
+  "Q4454989": {
+   "qid": "Q4454989",
+   "year": 1776,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "announced",
+   "title": "Meusnier's theorem"
+  },
+  "Q1097021": {
+   "qid": "Q1097021",
+   "year": 1889,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Minkowski's theorem"
+  },
+  "Q284960": {
+   "qid": "Q284960",
+   "year": 1922,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proven",
+   "title": "Mordell\u2013Weil theorem"
+  },
+  "Q6935403": {
+   "qid": "Q6935403",
+   "year": 1967,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Mumford vanishing theorem"
+  },
+  "Q2916568": {
+   "qid": "Q2916568",
+   "year": 1946,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "posed",
+   "title": "Mutilated chessboard problem"
+  },
+  "Q929547": {
+   "qid": "Q929547",
+   "year": 1855,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Myers's theorem"
+  },
+  "Q3527129": {
+   "qid": "Q3527129",
+   "year": 1914,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "M\u00fcntz\u2013Sz\u00e1sz theorem"
+  },
+  "Q1130846": {
+   "qid": "Q1130846",
+   "year": 1975,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "shown",
+   "title": "NP-intermediate"
+  },
+  "Q1306092": {
+   "qid": "Q1306092",
+   "year": 1954,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "published",
+   "title": "Nash embedding theorem"
+  },
+  "Q112740521": {
+   "qid": "Q112740521",
+   "year": 1878,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proven",
+   "title": "Netto's theorem"
+  },
+  "Q1259814": {
+   "qid": "Q1259814",
+   "year": 1921,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Nielsen\u2013Schreier theorem"
+  },
+  "Q3527214": {
+   "qid": "Q3527214",
+   "year": 1985,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proven",
+   "title": "Non-squeezing theorem"
+  },
+  "Q1119094": {
+   "qid": "Q1119094",
+   "year": 1934,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "introduced",
+   "title": "Paley\u2013Wiener theorem"
+  },
+  "Q2096184": {
+   "qid": "Q2096184",
+   "year": 1910,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proven",
+   "title": "Plancherel theorem"
+  },
+  "Q1471282": {
+   "qid": "Q1471282",
+   "year": 1921,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "published",
+   "title": "Radon's theorem"
+  },
+  "Q10942247": {
+   "qid": "Q10942247",
+   "year": 1964,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Resolution of singularities"
+  },
+  "Q205966": {
+   "qid": "Q205966",
+   "year": 1859,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "posed",
+   "title": "Riemann hypothesis"
+  },
+  "Q3527155": {
+   "qid": "Q3527155",
+   "year": 1937,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "conjectured",
+   "title": "Robertson\u2013Seymour theorem"
+  },
+  "Q867839": {
+   "qid": "Q867839",
+   "year": 1999,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Rosser's theorem"
+  },
+  "Q4455015": {
+   "qid": "Q4455015",
+   "year": 1895,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Routh\u2013Hurwitz theorem"
+  },
+  "Q3699212": {
+   "qid": "Q3699212",
+   "year": 1856,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "conjectured",
+   "title": "Saint-Venant's theorem"
+  },
+  "Q954210": {
+   "qid": "Q954210",
+   "year": 1970,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Savitch's theorem"
+  },
+  "Q1276318": {
+   "qid": "Q1276318",
+   "year": 1952,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "published",
+   "title": "Schwartz kernel theorem"
+  },
+  "Q942046": {
+   "qid": "Q942046",
+   "year": 1973,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Schwarz\u2013Ahlfors\u2013Pick theorem"
+  },
+  "Q7455422": {
+   "qid": "Q7455422",
+   "year": 1955,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Serre\u2013Swan theorem"
+  },
+  "Q3001796": {
+   "qid": "Q3001796",
+   "year": 1927,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "published",
+   "title": "Skolem\u2013Noether theorem"
+  },
+  "Q7606897": {
+   "qid": "Q7606897",
+   "year": 1922,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "publication",
+   "title": "Steinitz's theorem"
+  },
+  "Q939927": {
+   "qid": "Q939927",
+   "year": 1885,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "established",
+   "title": "Stone\u2013Weierstrass theorem"
+  },
+  "Q869647": {
+   "qid": "Q869647",
+   "year": 1930,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Szpilrajn extension theorem"
+  },
+  "Q574902": {
+   "qid": "Q574902",
+   "year": 1933,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Tarski's undefinability theorem"
+  },
+  "Q1048874": {
+   "qid": "Q1048874",
+   "year": 1827,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Theorema Egregium"
+  },
+  "Q2378270": {
+   "qid": "Q2378270",
+   "year": 1909,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Thue equation"
+  },
+  "Q7809920": {
+   "qid": "Q7809920",
+   "year": 1926,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proven",
+   "title": "Titchmarsh convolution theorem"
+  },
+  "Q1047749": {
+   "qid": "Q1047749",
+   "year": 1907,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "stated",
+   "title": "Tur\u00e1n's theorem"
+  },
+  "Q7857350": {
+   "qid": "Q7857350",
+   "year": 1966,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "stated",
+   "title": "Tverberg's theorem"
+  },
+  "Q764287": {
+   "qid": "Q764287",
+   "year": 1921,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "conjectured",
+   "title": "Van der Waerden's theorem"
+  },
+  "Q3527279": {
+   "qid": "Q3527279",
+   "year": 1932,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Wiener's Tauberian theorem"
+  },
+  "Q1724049": {
+   "qid": "Q1724049",
+   "year": 1862,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Wolstenholme's theorem"
+  },
+  "Q716171": {
+   "qid": "Q716171",
+   "year": 2003,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "Zero-sum problem"
+  },
+  "Q105222412": {
+   "qid": "Q105222412",
+   "year": 1890,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proved",
+   "title": "five color theorem"
+  },
+  "Q913849": {
+   "qid": "Q913849",
+   "year": 1928,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "published",
+   "title": "minimax theorem"
+  },
+  "Q1376515": {
+   "qid": "Q1376515",
+   "year": 1967,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "shown",
+   "title": "no-hair theorem"
+  },
+  "Q4455025": {
+   "qid": "Q4455025",
+   "year": 1985,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proven",
+   "title": "no-wandering-domain theorem"
+  },
+  "Q5251122": {
+   "qid": "Q5251122",
+   "year": 1972,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "proven",
+   "title": "time hierarchy theorem"
+  },
+  "Q1426292": {
+   "qid": "Q1426292",
+   "year": 1927,
+   "precision": 9,
+   "property": "theorem-dates",
+   "cue": "published",
+   "title": "uniform boundedness principle"
   }
  },
  "dated_before_v9": 56,
@@ -611,5 +1451,20 @@
   "p585_mainsnak_year": 0,
   "planetmath_date_field": 0,
   "rule": "A Wikipedia extract is used only when the first 700 characters contain exactly one phrase of the form proved/published/stated/discovered/introduced/established/formulated/announced in YEAR, and that Wikidata id is already on a concept in this corpus. P585 mainsnaks at year precision were checked for 1,182 concept ids and none qualified."
+ },
+ "v11": {
+  "theorem_dates_file_rows": 481,
+  "theorem_dates_with_year": 478,
+  "joined_to_core_by_qid": 182,
+  "added_to_undated": 105,
+  "year_conflicts_left_unchanged": 6,
+  "rule": "A theorem-dates.json row is applied only when its Wikidata id is already on a concept in this corpus and the row has an integer year. The earliest such year is stored. An existing year is not replaced."
+ },
+ "by_century_before_v11": {
+  "c20": 53,
+  "c18": 2,
+  "c17": 7,
+  "c19": 21,
+  "c21": 3
  }
 }

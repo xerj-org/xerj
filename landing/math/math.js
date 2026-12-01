@@ -962,10 +962,47 @@
       disk(svg2, 500, 270, Math.max(11, Rm * Math.sqrt(lean.msc_codes / base)), "rgba(107,68,0,0.18)", lean.msc_codes + " MSC 2020 codes");
       var foot = svgEl("text", { x: 16, y: 308, "font-size": "12" });
       foot.textContent = "External projects " + lean.external_declarations.toLocaleString("en-US") +
-        ". Reservoir " + lean.reservoir_packages + " (" + lean.reservoir_math_related + " math-related). MSC codes " + lean.msc_codes + ". These are not subsets of one another.";
+        ". Reservoir " + lean.reservoir_packages + " (" + lean.reservoir_math_related + " math-related). MSC codes " + lean.msc_codes +
+        (lean.kernel_declarations ? ". Kernel signatures " + lean.kernel_declarations.toLocaleString("en-US") + ", a different count from the surface declarations." : "") +
+        " These are not subsets of one another.";
       svg2.appendChild(foot);
       leanHost.appendChild(svg2);
     }
+  }
+
+  function renderBacklog() {
+    var host = document.getElementById("mh-backlog");
+    if (!host || !canonDoc || !canonDoc.backlog) return;
+    host.textContent = "";
+    canonDoc.backlog.forEach(function (row) {
+      var box = document.createElement("div");
+      box.className = "xm-progress";
+      var lab = document.createElement("div");
+      lab.className = "lab";
+      var name = document.createElement("span");
+      name.textContent = row.label;
+      var frac = document.createElement("span");
+      var pctText = "";
+      if (row.total) {
+        var pct = Math.round(10000 * row.done / row.total) / 100;
+        pctText = pct + "%";
+        frac.textContent = row.done.toLocaleString("en-US") + " / " + row.total.toLocaleString("en-US") + "  " + pctText;
+      } else {
+        frac.textContent = row.done.toLocaleString("en-US");
+      }
+      lab.appendChild(name); lab.appendChild(frac);
+      var track = document.createElement("div");
+      track.className = "track";
+      var fill = document.createElement("div");
+      fill.className = "fill";
+      fill.style.width = (row.total ? Math.min(100, 100 * row.done / row.total) : 0) + "%";
+      track.appendChild(fill);
+      var note = document.createElement("p");
+      note.className = "xm-note";
+      note.textContent = row.note;
+      box.appendChild(lab); box.appendChild(track); box.appendChild(note);
+      host.appendChild(box);
+    });
   }
 
   function renderGaps() {
@@ -1011,6 +1048,7 @@
     var hero = document.getElementById("xm-hero-stat");
     if (hero) hero.textContent = thMiss + " of " + thAll + " theorems have no Lean declaration (" + pct(thMiss, thAll) + "%).";
     renderCanon();
+    renderBacklog();
     var copy = document.getElementById("xm-copy");
     if (copy && !copy.dataset.bound) {
       copy.dataset.bound = "1";
@@ -1151,6 +1189,8 @@
         (dateDoc.dated_before_v9 != null ? (dateDoc.dated_before_v9 + " of those years are Wikidata P575, P571, or P577. " +
           ((dateDoc.v9 && dateDoc.v9.wikipedia_intro_added) || 0) + " more come from one explicit Wikipedia phrase, and P585 added " +
           ((dateDoc.v9 && dateDoc.v9.p585_mainsnak_year) || 0) + ". ") : "") +
+        (dateDoc.v11 ? (dateDoc.v11.added_to_undated + " concepts gained a year from theorem-dates.json when the Wikidata id matched and the concept had none. " +
+          dateDoc.v11.year_conflicts_left_unchanged + " already had a different year and were left unchanged. ") : "") +
         "Q11518 has no such year, so the Pythagorean theorem is in that lane. " +
         "A Mathlib list date is the year that list recorded a formalization, and it is not on this axis. " +
         "Height is declaration distance from a kernel axiom. Cyan is formalized with no sorryAx. " +

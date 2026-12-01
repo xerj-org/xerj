@@ -207,6 +207,14 @@ def render(doc: dict) -> str:
     padding: 8px 14px; cursor: pointer; white-space: nowrap;
     background: #FFC400; color: #1A1A1A; border: 1px solid #8A5A00;
   }}
+  .xm-progress {{ margin: 14px 0; max-width: 880px; }}
+  .xm-progress .lab {{
+    display: flex; justify-content: space-between; gap: 12px;
+    font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 14px; color: var(--z-ink);
+  }}
+  .xm-progress .lab span:last-child {{ font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; color: #6B4400; }}
+  .xm-progress .track {{ height: 3px; background: #E7E5DE; margin: 6px 0 4px; }}
+  .xm-progress .fill {{ height: 3px; background: #6B4400; }}
   .xm-set {{ width: 100%; height: auto; display: block; }}
   .xm-set text {{ font-family: "IBM Plex Sans", Inter, sans-serif; fill: #1A1A1A; }}
   html[data-theme="night"] .xm-set text {{ fill: var(--xm-ink); }}
@@ -505,6 +513,10 @@ def render(doc: dict) -> str:
       <div id="mh-gap-msc"></div>
       <p class="xm-note">A one-digit code in the source is read as its two-digit section. A row shows the entries whose first code falls in that section.</p>
     </figure>
+  </section>
+  <section id="backlog" aria-labelledby="backlog-title">
+    <h2 class="xm-obs-title" id="backlog-title">Data ingestion and backlog</h2>
+    <div id="mh-backlog"></div>
   </section>
   <div id="mh-fallback" hidden>
     <p>This browser has no WebGL. Choosing a result still shows the flattened declaration path from an axiom and the declaration source.</p>
