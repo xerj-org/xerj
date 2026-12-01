@@ -225,3 +225,10 @@ scripts/seo/evidence/
 
 # Writing review API documentation
 !docs/writing-review.md
+
+# Mathlib declaration catalog. The extractor and the alignment pipeline are
+# tracked; the generated JSONL (hundreds of MB) is not.
+scripts/mathlib-index/out/
+
+# Extractor notes. The blanket *.md rule would drop this README.
+!scripts/mathlib-index/**/*.md

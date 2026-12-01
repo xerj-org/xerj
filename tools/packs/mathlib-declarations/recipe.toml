@@ -1,0 +1,42 @@
+# mathlib-declarations — one record per user-facing Mathlib declaration.
+#
+# The records are produced by scripts/mathlib-index/extract.sh from the
+# oleans of mathlib4 commit 02a839bc624a28155c9f37ede1e7945c955633f4
+# (Lean v4.37.0-rc1). `lake exe cache get` downloads those oleans. The
+# extractor does not rebuild Mathlib.
+#
+# Mathlib is Apache-2.0. This pack is a catalog of names, kinds, module
+# paths, type signatures, and docstrings from that tree. It is not a copy
+# of the sources or the oleans.
+#
+# `path` is relative to this file. Generate the directory first:
+#   bash scripts/mathlib-index/extract.sh
+
+[recipe]
+format = 1
+name = "mathlib-declarations"
+description = "Mathlib declaration catalog at 02a839bc (Lean v4.37.0-rc1): name, kind, module, signature, docstring"
+
+[[sources]]
+slug = "mathlib"
+kind = "dir"
+path = "../../../scripts/mathlib-index/out/records"
+glob = "**/*.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[envelope]
+id_from = ["name"]
+title_from = ["name"]
+body_join = ["docstring", "signature", "kind", "module", "source"]
+defs_from = ["name"]
+
+[identity]
+edges = [{ field = "name" }]
+canonical_source_order = ["mathlib"]
+
+[merge]
+precedence = ["mathlib"]
+
+[emit]
+shards = 32
