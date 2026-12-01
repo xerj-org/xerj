@@ -14,7 +14,8 @@
   function asset(name) { return scriptSrc ? new URL(name, scriptSrc).href : name; }
   var graph, entries = {}, snippets = {}, envById = {}, concepts = [], byId = {}, axioms = [];
   var entryList = [], mscNames = {}, auditDoc = null;
-  var gl, prog, posBuf, styleBuf, edgeBuf;
+  var gl, prog, posBuf, rgbBuf, metaBuf, edgeBuf;
+  var hoverId = null;
   var cam = { yaw: 0.15, pitch: 0.45, dist: 42, tx: 20, ty: 6, tz: 0 };
   var homeCam = null, targetCam = null;
   var plain = null, plainT = 0, wantPlain = 0, frames = 0, dirty = true, raf = 0;
@@ -29,14 +30,36 @@
     var m = /^#([0-9a-f]{6})$/i.exec(raw);
     return hex(m ? "#" + m[1] : (document.documentElement.getAttribute("data-theme") === "day" ? day : night));
   }
+  function nightTheme() { return document.documentElement.getAttribute("data-theme") !== "day"; }
   function palette() {
-    return {
-      bg: css("--z-bg", "#0B0B0D", "#FAFAF7"),
-      ink: css("--z-ink", "#F4F2EC", "#1A1A1A"),
-      mute: css("--z-mute", "#A8A49D", "#4A4843"),
-      faint: css("--z-faint", "#3A3836", "#D4D1C7"),
-      accent: css("--z-accent", "#FFC400", "#6B4400")
+    if (nightTheme()) return {
+      bg: hex("#070A12"), ink: hex("#E8EEF7"), mute: hex("#94A3B8"), faint: hex("#334155"),
+      proved: hex("#2DD4BF"), sorry: hex("#F59E0B"), gap: hex("#F43F5E"), axiom: hex("#FDE68A"), paper: hex("#FFFFFF")
     };
+    return {
+      bg: hex("#F8F7F3"), ink: hex("#111827"), mute: hex("#4B5563"), faint: hex("#CBD5E1"),
+      proved: hex("#0F766E"), sorry: hex("#B45309"), gap: hex("#BE123C"), axiom: hex("#92400E"), paper: hex("#FFFFFF")
+    };
+  }
+  function statusPhrase(c) {
+    if (!c) return "";
+    if (c.status === "missing") return "Missing gap";
+    if (c.status === "partly") return "Partly formalized";
+    if (c.status === "statement-only") return c.sorry ? "Statement only, uses sorryAx" : "Statement only";
+    if (c.status === "formalized" && c.sorry) return "Formalized, uses sorryAx";
+    if (c.status === "formalized") return "Proved in Lean";
+    return c.status || "";
+  }
+  function statusClass(c) {
+    if (c.status === "missing") return "gap";
+    if (c.status === "formalized" && !c.sorry) return "proved";
+    return "sorry";
+  }
+  function nodeRgb(c, colors) {
+    if (c.status === "missing") return colors.gap;
+    if (c.status === "statement-only" || c.status === "partly" || c.sorry) return colors.sorry;
+    if (c.status === "formalized") return colors.proved;
+    return colors.mute;
   }
   function mul(a, b) {
     var o = new Float32Array(16);
@@ -148,43 +171,88 @@
     return "";
   }
 
+  function highlight(code) {
+    var pre = document.createElement("pre");
+    pre.className = "xm-code";
+    var re = /(--[^\n]*)|(\/-(?:[\s\S]*?)-\/)|(@[A-Za-z0-9_.]+)|(\b(?:theorem|lemma|def|abbrev|instance|axiom|structure|class|inductive|where|by|have|let|fun|forall|noncomputable|sorryAx|sorry)\b)|([^]+?)/g;
+    var m, last = 0, s = code || "";
+    re.lastIndex = 0;
+    while ((m = re.exec(s))) {
+      if (m.index > last) pre.appendChild(document.createTextNode(s.slice(last, m.index)));
+      var span = document.createElement("span");
+      var bit = m[0];
+      if (m[1] || m[2]) span.className = "xm-cmt";
+      else if (m[3]) span.className = "xm-attr";
+      else if (m[4]) span.className = (bit === "sorry" || bit === "sorryAx") ? "xm-sorry" : "xm-kw";
+      span.textContent = bit;
+      if (span.className) pre.appendChild(span);
+      else pre.appendChild(document.createTextNode(bit));
+      last = m.index + bit.length;
+      if (m[0].length === 0) break;
+    }
+    if (last < s.length) pre.appendChild(document.createTextNode(s.slice(last)));
+    return pre;
+  }
   function showPanel(c) {
     var entry = entries[c.id] || {};
     var snip = snippets[c.id];
     panel.hidden = false;
     panel.textContent = "";
-    panel.appendChild(el("p", c.id));
-    var h = el("h2", c.title);
-    panel.appendChild(h);
-    panel.appendChild(el("p", (c.status || "").replace("statement-only", "statement only") + " · " + (c.kind || "") + " · " + c.area));
-    if (c.unknown) panel.appendChild(el("p", "Dependency unknown. This entry has no located declaration, or no name in that declaration reaches Quot.sound, propext, or Classical.choice. It stays in its subject column, placed by MSC when the source has one, otherwise by Mathlib directory."));
-    panel.appendChild(el("h3", "Lean"));
-    if (snip && snip.code) {
-      panel.appendChild(el("p", snip.origin + "  " + snip.path + ":" + snip.line));
-      panel.appendChild(el("pre", snip.code));
-    } else panel.appendChild(el("p", "Source was not found for this entry at the pinned commits."));
+    var idLine = el("p", c.id + (c.msc ? "  ·  MSC " + msc2(c.msc) : "") + (c.area ? "  ·  " + c.area : ""));
+    idLine.className = "xm-id";
+    panel.appendChild(idLine);
+    panel.appendChild(el("h2", c.title));
+    var pills = document.createElement("div");
+    pills.className = "xm-pills";
+    var pill = el("span", statusPhrase(c));
+    pill.className = "xm-pill " + statusClass(c);
+    pills.appendChild(pill);
+    if (c.kind) pills.appendChild(Object.assign(el("span", c.kind), { className: "xm-pill" }));
+    pills.appendChild(Object.assign(el("span", "depth " + c.depth), { className: "xm-pill" }));
+    panel.appendChild(pills);
+    if (c.unknown) panel.appendChild(el("p", "Dependency unknown. No located declaration reaches propext, Classical.choice, or Quot.sound. The point stays in its subject column."));
+    var kernels = (c.axioms && c.axioms.length) ? c.axioms : (c.spine || []).filter(function (s) { return s.axiom; }).map(function (s) { return s.name; });
+    if (kernels.length) {
+      panel.appendChild(el("h3", "Kernel axioms"));
+      var kp = document.createElement("div");
+      kp.className = "xm-pills";
+      kernels.forEach(function (name) {
+        var b = el("span", name);
+        b.className = "xm-pill axiom";
+        kp.appendChild(b);
+      });
+      panel.appendChild(kp);
+    }
     if (c.elaborated) {
-      var label = c.status === "missing" ? "Missing: no Lean declaration." :
-        (c.status === "formalized" && !c.sorry ? "Proved in Lean." :
-          (c.status === "formalized" && c.sorry ? "Corpus status formalized. The olean value uses sorryAx." :
-            (c.status === "statement-only" ? "Statement only, from the source attributes." :
-              (c.status === "partly" ? "Partly formalized, from the source attributes." : c.status))));
-      if (c.sorry && c.status !== "formalized") label += " The olean value uses sorryAx.";
-      panel.appendChild(el("p", label));
-      if (c.typeSignature) panel.appendChild(el("pre", c.typeSignature));
-      panel.appendChild(el("h3", "Walk to a kernel axiom"));
-      panel.appendChild(el("p", "Each step is a constant in the previous declaration’s type or value. The longest named theorem is taken, then the shortest continuation through definitions to propext, Classical.choice, or Quot.sound."));
+      panel.appendChild(el("h3", "Walk from a kernel axiom"));
+      panel.appendChild(el("p", "Each step is a constant in the previous declaration’s type or value. The longest named theorem is taken, then the shortest continuation through definitions."));
+      var ol = el("ol");
+      displayRungs(c).forEach(function (s) {
+        var li = el("li", s.label);
+        if (s.axiom) li.className = "axiom";
+        ol.appendChild(li);
+      });
+      panel.appendChild(ol);
+      if (c.typeSignature) {
+        panel.appendChild(el("h3", "Type"));
+        panel.appendChild(highlight(c.typeSignature));
+      }
     } else {
       panel.appendChild(el("p", "No olean record for this concept. It is not on the elaborated graph."));
     }
-    panel.appendChild(el("h3", "Depends on"));
+    panel.appendChild(el("h3", "Declaration"));
+    if (snip && snip.code) {
+      panel.appendChild(el("p", snip.origin + "  " + snip.path + ":" + snip.line));
+      panel.appendChild(highlight(snip.code));
+    } else panel.appendChild(el("p", "Source was not found for this entry at the pinned commits."));
+    panel.appendChild(el("h3", "Direct dependencies"));
     var down = el("ul");
     (c.dependsOn || []).forEach(function (d) {
-      down.appendChild(el("li", (d.axiom ? "axiom  " : "") + d.name));
+      down.appendChild(el("li", (d.kind ? d.kind + "  " : "") + d.name));
     });
-    if (!c.dependsOn || !c.dependsOn.length) down.appendChild(el("li", "No unambiguous declaration name in the extracted text."));
+    if (!c.dependsOn || !c.dependsOn.length) down.appendChild(el("li", "No direct dependency was recorded for this declaration."));
     panel.appendChild(down);
-    panel.appendChild(el("h3", "Used by"));
+    panel.appendChild(el("h3", "What depends on it"));
     var up = el("ul");
     (c.usedBy || []).forEach(function (u) {
       if (u.id && byId[u.id]) {
@@ -196,10 +264,6 @@
     });
     if (!up.childNodes.length) up.appendChild(el("li", "No other indexed declaration names this one."));
     panel.appendChild(up);
-    var ol = el("ol");
-    displayRungs(c).forEach(function (s) { ol.appendChild(el("li", s.label)); });
-    if (!c.elaborated) ol.appendChild(el("li", "No elaborated walk."));
-    panel.appendChild(ol);
     if (entry.links && entry.links.length) {
       panel.appendChild(el("h3", "Literature"));
       var ul = el("ul");
@@ -214,7 +278,7 @@
       panel.appendChild(el("h3", "Authors, as the source wrote them"));
       panel.appendChild(el("p", entry.authors.join("; ")));
     }
-    var close = el("button", "Show the whole map");
+    var close = el("button", "Reset view");
     close.type = "button";
     close.addEventListener("click", clearSelection);
     panel.appendChild(close);
@@ -306,7 +370,7 @@
     if (!scored.length) { hitsEl.appendChild(el("li", "No concept matches.")); return; }
     scored.slice(0, 8).forEach(function (hit) {
       var c = byId[hit.id];
-      var b3 = el("button", c.title + "  ·  " + c.status.replace("statement-only", "statement only"));
+      var b3 = el("button", c.title + "  ·  " + statusPhrase(c));
       b3.type = "button";
       b3.addEventListener("click", function () { hitsEl.hidden = true; select(c.id, true); });
       var li = el("li"); li.appendChild(b3); hitsEl.appendChild(li);
@@ -327,8 +391,8 @@
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
     return p;
   }
-  var PVS = "attribute vec3 aPos;attribute vec3 aStyle;uniform mat4 uMVP;uniform float uScale;varying vec3 vS;void main(){gl_Position=uMVP*vec4(aPos,1.0);float size=6.0;if(aStyle.z>2.5)size=4.0;else if(aStyle.z>1.5)size=16.0;else if(aStyle.x>0.5)size=8.0;if(aStyle.y>0.5)size=14.0;gl_PointSize=size*uScale;vS=aStyle;}";
-  var PFS = "precision mediump float;varying vec3 vS;uniform vec3 uInk;uniform vec3 uGap;uniform vec3 uSel;uniform vec3 uMute;void main(){if(vS.y<-0.5)discard;vec2 p=gl_PointCoord*2.0-1.0;float r=dot(p,p);if(r>1.0)discard;if((vS.x>0.5||vS.z>2.5)&&r<0.42)discard;vec3 col=vS.y>0.5||vS.z>1.5&&vS.z<2.5?uSel:(vS.x>0.5||vS.z>2.5?uGap:(vS.z>0.5?uMute:uInk));float a=vS.z>2.5?0.45:(vS.y>0.5?1.0:(vS.y<0.2?0.08:0.9));gl_FragColor=vec4(col,a);}";
+  var PVS = "attribute vec3 aPos;attribute vec3 aRgb;attribute vec3 aMeta;uniform mat4 uMVP;uniform float uScale;varying vec3 vRgb;varying vec3 vMeta;void main(){gl_Position=uMVP*vec4(aPos,1.0);float size=5.5;if(aMeta.x>2.5)size=4.5;else if(aMeta.x>1.5)size=12.0;else if(aMeta.x>0.5)size=7.5;if(aMeta.z>0.5)size=size+6.0;gl_PointSize=size*uScale;vRgb=aRgb;vMeta=aMeta;}";
+  var PFS = "precision mediump float;varying vec3 vRgb;varying vec3 vMeta;void main(){if(vMeta.y<0.0)discard;vec2 p=gl_PointCoord*2.0-1.0;float r=dot(p,p);float k=vMeta.x;if(k>0.5&&k<1.5){if(r>1.0||r<0.34)discard;}else if(k>2.5){if(r>1.0||r<0.46)discard;}else if(r>1.0)discard;float a=vMeta.y*smoothstep(1.0,0.55,r);vec3 col=vRgb;if(k>1.5&&k<2.5&&r<0.22)col=vec3(1.0);gl_FragColor=vec4(col,a);}";
   var LVS = "attribute vec3 aPos;attribute vec4 aCol;uniform mat4 uMVP;varying vec4 vCol;void main(){gl_Position=uMVP*vec4(aPos,1.0);vCol=aCol;}";
   var LFS = "precision mediump float;varying vec4 vCol;void main(){gl_FragColor=vCol;}";
 
@@ -336,7 +400,7 @@
     gl = canvas.getContext("webgl", { antialias: false, alpha: false });
     if (!gl) return false;
     prog = { p: program(PVS, PFS), l: program(LVS, LFS) };
-    posBuf = gl.createBuffer(); styleBuf = gl.createBuffer(); edgeBuf = gl.createBuffer();
+    posBuf = gl.createBuffer(); rgbBuf = gl.createBuffer(); metaBuf = gl.createBuffer(); edgeBuf = gl.createBuffer();
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     return true;
   }
@@ -393,42 +457,74 @@
     resize();
     var colors = palette();
     var f = filters();
-    var pos = [], style = [], edges = [];
-    function pushPoint(x, y, z, gap, sel, kind) {
-      pos.push(x, y, z); style.push(gap, sel, kind);
+    var pos = [], rgb = [], meta = [], edges = [];
+    function pushPoint(x, y, z, col, alpha, kind, emph) {
+      pos.push(x, y, z);
+      rgb.push(col[0], col[1], col[2]);
+      meta.push(kind, alpha, emph ? 1 : 0);
     }
-    axioms.forEach(function (a) {
-      var on = plain && plain.spine && plain.spine[0] && plain.spine[0].name === a.name;
-      var x = a.x, y = 0, z = a.z;
-      if (on && plainT > 0) { x = a.x * (1 - plainT); y = 0; z = a.z * (1 - plainT); }
-      var sel = plain && plainT > 0.02 ? (on ? 1 : 0.05) : 0.4;
-      pushPoint(x, y, z, 0, sel, 2);
-    });
-    var showUnknown = f.st === "gap" || f.st === "missing" || f.st === "statement-only" || f.st === "partly";
-    concepts.forEach(function (c) {
-      var show = passes(c, f) && (!c.unknown || showUnknown);
-      var p = nodePos(c);
-      var sel = !show ? -1 : (plain && plainT > 0.02 ? (plain.id === c.id ? 1 : 0.05) : 0.4);
-      pushPoint(p[0], p[1], p[2], isGap(c) ? 1 : 0, sel, c.unknown ? 3 : 0);
-    });
-    var accent = colors.accent, faint = colors.faint;
     function line(x1, y1, z1, x2, y2, z2, col, a) {
       edges.push(x1, y1, z1, col[0], col[1], col[2], a, x2, y2, z2, col[0], col[1], col[2], a);
     }
+    var span = (graph.areas && graph.areas.length) ? graph.areas[graph.areas.length - 1].x : 0;
+    var layers = Math.max(1, graph.max_depth || 1);
+    var stratumA = plain && plainT > 0.05 ? 0.04 : 0.16;
+    for (var d = 0; d <= layers; d++) {
+      var yL = d * Y;
+      var colL = d === 0 ? colors.axiom : colors.faint;
+      var aL = d === 0 ? Math.min(0.9, stratumA * 3.4) : stratumA;
+      line(-2, yL, -1.6, span + 2, yL, -1.6, colL, aL);
+      line(-2, yL, 1.4, span + 2, yL, 1.4, colL, aL * 0.55);
+      if (d % 5 === 0) {
+        line(-2.4, yL, -1.6, 0, yL, -1.6, colors.axiom, 0.7);
+        var step = Math.max(18, span / 14);
+        for (var gx = 0; gx <= span; gx += step) line(gx, yL, -1.6, gx, yL, 1.4, colL, aL * 0.85);
+      }
+    }
+    (graph.areas || []).forEach(function (area) {
+      if (!area.major) return;
+      line(area.x, 0, 0, area.x, layers * Y, 0, colors.faint, plain && plainT > 0.2 ? 0.04 : 0.22);
+    });
+    axioms.forEach(function (a) {
+      var on = plain && plain.spine && plain.spine[0] && plain.spine[0].name === a.name;
+      var x = a.x, y = 0, z = a.z;
+      if (on && plainT > 0) { x = a.x * (1 - plainT); z = a.z * (1 - plainT); }
+      var alpha = plain && plainT > 0.02 ? (on ? 1 : 0.12) : 0.95;
+      pushPoint(x, y, z, colors.axiom, alpha, 2, on);
+    });
+    var showUnknown = f.st === "gap" || f.st === "missing" || f.st === "statement-only" || f.st === "partly";
+    var shown = 0;
+    concepts.forEach(function (c) { if (passes(c, f) && (!c.unknown || showUnknown)) shown++; });
+    var perPoint = shown < 900 && !(plain && plainT > 0.35);
+    var columns = {};
+    concepts.forEach(function (c) {
+      var show = passes(c, f) && (!c.unknown || showUnknown);
+      var p = nodePos(c);
+      var alpha = !show ? -1 : (plain && plainT > 0.02 ? (plain.id === c.id ? 1 : 0.045) : (hoverId === c.id ? 1 : 0.88));
+      var kind = c.status === "missing" ? 1 : (c.unknown ? 3 : 0);
+      pushPoint(p[0], p[1], p[2], nodeRgb(c, colors), alpha, kind, hoverId === c.id || (plain && plain.id === c.id));
+      if (!show || !c.elaborated || (plain && plainT > 0.35)) return;
+      if (hoverId === c.id) line(c.x, 0, c.z, c.x, c.y * Y, c.z, nodeRgb(c, colors), 0.7);
+      else if (perPoint) line(c.x, 0, c.z, c.x, c.y * Y, c.z, nodeRgb(c, colors), 0.16);
+      else {
+        var key = String(Math.round(c.x));
+        var prev = columns[key];
+        if (!prev || c.y > prev.y) columns[key] = { x: c.x, y: c.y, z: c.z, col: nodeRgb(c, colors) };
+      }
+    });
+    if (!perPoint) {
+      Object.keys(columns).forEach(function (key) {
+        var colu = columns[key];
+        line(colu.x, 0, 0, colu.x, colu.y * Y, 0, colu.col, 0.28);
+      });
+    }
     if (plain && plain.spine && plainT > 0.05) {
       var rungs = displayRungs(plain);
-      for (var i = 1; i < rungs.length; i++) line(0, (i - 1) * 1.55, 0, 0, i * 1.55, 0, accent, 1);
+      for (var i = 1; i < rungs.length; i++) line(0, (i - 1) * 1.55, 0, 0, i * 1.55, 0, colors.proved, 0.95);
       rungs.forEach(function (s, i) {
-        if (s.axiom || i === rungs.length - 1) return;
-        pushPoint(0, i * 1.55, 0, s.tier === "init" ? 1 : 0, 1, 1);
-      });
-    } else {
-      var span = (graph.areas && graph.areas.length) ? graph.areas[graph.areas.length - 1].x : 0;
-      line(0, 0, -1.2, span, 0, -1.2, accent, 0.85);
-      (graph.areas || []).forEach(function (area) {
-        if (!area.major) return;
-        var top = (graph.max_depth + 4) * 1.15 * Y;
-        line(area.x, 0, 0, area.x, top, 0, faint, 0.45);
+        if (i === rungs.length - 1) return;
+        var col = s.axiom ? colors.axiom : colors.proved;
+        pushPoint(0, i * 1.55, 0, col, 1, s.axiom ? 2 : 0, 1);
       });
     }
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -445,21 +541,20 @@
     if (edges.length) gl.drawArrays(gl.LINES, 0, edges.length / 7);
     gl.useProgram(prog.p);
     gl.uniformMatrix4fv(gl.getUniformLocation(prog.p, "uMVP"), false, mvp);
-    gl.uniform3fv(gl.getUniformLocation(prog.p, "uInk"), colors.ink);
-    gl.uniform3fv(gl.getUniformLocation(prog.p, "uGap"), colors.accent);
-    gl.uniform3fv(gl.getUniformLocation(prog.p, "uSel"), colors.accent);
-    gl.uniform3fv(gl.getUniformLocation(prog.p, "uMute"), colors.mute);
     var px = Math.max(0.85, Math.min(canvas.width, canvas.height) / 800) * (window.devicePixelRatio || 1);
     var maxPoint = (gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE) || [1, 64])[1];
     if (18 * px > maxPoint) px = maxPoint / 18;
     gl.uniform1f(gl.getUniformLocation(prog.p, "uScale"), px);
-    gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pos), gl.DYNAMIC_DRAW);
-    var ap = gl.getAttribLocation(prog.p, "aPos"), as = gl.getAttribLocation(prog.p, "aStyle");
-    gl.enableVertexAttribArray(ap); gl.vertexAttribPointer(ap, 3, gl.FLOAT, false, 12, 0);
-    gl.bindBuffer(gl.ARRAY_BUFFER, styleBuf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(style), gl.DYNAMIC_DRAW);
-    gl.enableVertexAttribArray(as); gl.vertexAttribPointer(as, 3, gl.FLOAT, false, 12, 0);
+    function attrib(buf, locName, data, size) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.DYNAMIC_DRAW);
+      var at = gl.getAttribLocation(prog.p, locName);
+      gl.enableVertexAttribArray(at);
+      gl.vertexAttribPointer(at, size, gl.FLOAT, false, 0, 0);
+    }
+    attrib(posBuf, "aPos", pos, 3);
+    attrib(rgbBuf, "aRgb", rgb, 3);
+    attrib(metaBuf, "aMeta", meta, 3);
     gl.drawArrays(gl.POINTS, 0, pos.length / 3);
     labels(mvp, f);
   }
@@ -485,11 +580,15 @@
     }
     if (plain && plain.spine && plainT > 0.4) {
       displayRungs(plain).forEach(function (s, i) {
-        add(s.label, -0.15, i * 1.55, 0, "var(--z-accent)", "left");
+        add(s.label, -0.15, i * 1.55, 0, s.axiom ? "var(--xm-axiom)" : "var(--xm-proved)", "left");
       });
       return;
     }
-    if (axioms.length) add("axioms", axioms[0].x, -0.2 * Y, axioms[0].z, "var(--z-accent)");
+    if (axioms.length) add("layer 0  kernel axioms", axioms[0].x, -0.35 * Y, axioms[0].z, "var(--xm-axiom)");
+    var depthMax = graph.max_depth || 0;
+    for (var d = 0; d <= depthMax; d += 5) {
+      add(d === 0 ? "L0" : "L" + d, -1.4, d * Y, -1.35, "var(--xm-axiom)");
+    }
     var placed = [];
     (graph.areas || []).forEach(function (area) {
       if (!area.major) return;
@@ -498,11 +597,10 @@
       if (placed.some(function (px) { return Math.abs(px - s[0]) < 110; })) return;
       placed.push(s[0]);
       var name = area.name.length > 28 ? area.name.slice(0, 26) + "…" : area.name;
-      add(name, area.x, -1.6, 0, "var(--z-mute)");
+      add(name, area.x, -1.8, 0, "var(--xm-mute)");
     });
-    add("declaration distance from an axiom", (graph.areas[0] || { x: 0 }).x, (graph.max_depth || 0) * 1.15 * Y * 0.45, 0, "var(--z-mute)");
     if (f.st === "gap" || f.st === "missing" || f.st === "statement-only" || f.st === "partly") {
-      add("dependency unknown, in the subject column", (graph.areas[0] || { x: 0 }).x, (graph.max_depth + 3) * 1.15 * Y, 0, "var(--z-accent)");
+      add("dependency unknown, in the subject column", (graph.areas[0] || { x: 0 }).x, (graph.max_depth + 3) * 1.15 * Y, 0, "var(--xm-sorry)");
     }
   }
 
@@ -512,7 +610,7 @@
     var w = Math.max(2, Math.floor(rect.width * dpr)), h = Math.max(2, Math.floor(rect.height * dpr));
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
   }
-  function pick(ev) {
+  function pickNode(ev, limit) {
     var rect = canvas.getBoundingClientRect();
     var ndx = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
     var ndy = 1 - ((ev.clientY - rect.top) / rect.height) * 2;
@@ -527,7 +625,7 @@
     var dir = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
     var dl = Math.hypot(dir[0], dir[1], dir[2]) || 1;
     dir = [dir[0] / dl, dir[1] / dl, dir[2] / dl];
-    var f = filters(), best = null, bestD = 0.7;
+    var f = filters(), best = null, bestD = limit;
     concepts.forEach(function (c) {
       if (!passes(c, f)) return;
       var p = nodePos(c);
@@ -536,7 +634,29 @@
       var dist = Math.hypot(ox + dir[0] * t, oy + dir[1] * t, oz + dir[2] * t);
       if (dist < bestD) { bestD = dist; best = c; }
     });
-    if (best) select(best.id, true);
+    return best;
+  }
+  function hoverAt(ev) {
+    var tip = document.getElementById("mh-tip");
+    var c = pickNode(ev, 0.9);
+    if (!c) {
+      if (hoverId) { hoverId = null; dirty = true; schedule(); }
+      if (tip) tip.hidden = true;
+      return;
+    }
+    if (hoverId !== c.id) { hoverId = c.id; dirty = true; schedule(); }
+    if (!tip) return;
+    tip.hidden = false;
+    tip.textContent = "";
+    tip.appendChild(el("strong", c.title));
+    tip.appendChild(el("span", statusPhrase(c)));
+    tip.appendChild(el("span", (c.msc ? "MSC " + msc2(c.msc) + " · " : "") + (c.area || "") + " · depth " + c.depth));
+    var stage = document.getElementById("stage").getBoundingClientRect();
+    var left = ev.clientX - stage.left + 14;
+    var top = ev.clientY - stage.top + 14;
+    if (left > stage.width - 260) left = ev.clientX - stage.left - 240;
+    tip.style.left = Math.max(8, left) + "px";
+    tip.style.top = Math.max(8, top) + "px";
   }
   function tick() {
     var moving = false;
@@ -561,14 +681,20 @@
       canvas.setPointerCapture(ev.pointerId);
     });
     canvas.addEventListener("pointermove", function (ev) {
-      if (!drag) return;
+      if (!drag) { hoverAt(ev); return; }
       var dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
       if (Math.hypot(dx, dy) > 3) drag.moved = true;
       cam.yaw = drag.yaw - dx * 0.005;
       cam.pitch = Math.max(-1.1, Math.min(1.2, drag.pitch + dy * 0.004));
       targetCam = null; dirty = true; schedule();
     });
-    canvas.addEventListener("pointerup", function (ev) { if (drag && !drag.moved) pick(ev); drag = null; });
+    canvas.addEventListener("pointerleave", function () {
+      hoverId = null;
+      var tip = document.getElementById("mh-tip");
+      if (tip) tip.hidden = true;
+      dirty = true; schedule();
+    });
+    canvas.addEventListener("pointerup", function (ev) { if (drag && !drag.moved) { var hit = pickNode(ev, 0.7); if (hit) select(hit.id, true); } drag = null; });
     canvas.addEventListener("wheel", function (ev) {
       ev.preventDefault();
       cam.dist = Math.max(6, Math.min(180, cam.dist * (ev.deltaY > 0 ? 1.08 : 0.92)));
@@ -823,7 +949,7 @@
     var spanX = g.areas && g.areas.length ? g.areas[g.areas.length - 1].x : 0;
     var midX = spanX * 0.42;
     var midY = Math.max(12, depthMax * 1.15 * 3.6 * 0.45);
-    homeCam = { yaw: 1.05, pitch: 0.34, dist: Math.max(55, spanX * 0.34), tx: midX, ty: midY, tz: 0 };
+    homeCam = { yaw: 0.72, pitch: 0.58, dist: Math.max(78, spanX * 0.48), tx: midX, ty: midY * 0.72, tz: 0 };
     cam = { yaw: homeCam.yaw, pitch: homeCam.pitch, dist: homeCam.dist, tx: midX, ty: midY, tz: 0 };
     window.__mh = {
       get frames() { return frames; }, ready: true,

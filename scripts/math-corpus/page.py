@@ -130,83 +130,150 @@ def render(doc: dict) -> str:
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mathematics Corpus Hub</title>
-<meta name="description" content="Mathematics map.">
+<title>Xerj Math</title>
+<meta name="description" content="Xerj Math is an observatory of paper mathematics against Lean.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Inter:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%230b0b0d'/><text x='50' y='68' font-size='60' font-family='Big Shoulders Display,sans-serif' font-weight='900' fill='%23ffc400' text-anchor='middle'>X</text></svg>">
 <script src="/theme.js"></script>
 <link rel="stylesheet" href="style.css">
 <style>
-  .mh {{ margin-top: calc(var(--sp-16) * -1 + 20px); }}
-  .mh h1 {{
-    font-family: var(--font-display); font-weight: 800; letter-spacing: -0.02em;
-    font-size: clamp(32px, 4vw, 48px); line-height: 0.95; text-transform: uppercase;
-    margin: 0 0 10px;
+  html[data-theme="night"] {{
+    --xm-bg: #070A12; --xm-panel: #0E1320; --xm-ink: #E8EEF7; --xm-mute: #94A3B8;
+    --xm-line: rgba(148,163,184,0.16); --xm-proved: #2DD4BF; --xm-sorry: #F59E0B;
+    --xm-gap: #F43F5E; --xm-axiom: #FDE68A; --xm-on-proved: #042f2e; --xm-on-sorry: #1c1404; --xm-on-gap: #fff;
+    --z-bg: #070A12; --z-ink: #E8EEF7; --z-mute: #94A3B8; --z-faint: #162033; --z-line: #243044;
+    --z-accent: #2DD4BF; --z-link: #5EEAD4; --z-focus: #2DD4BF;
   }}
-  .mh-lead {{ margin: 0 0 8px; max-width: 78ch; font-size: 16px; line-height: 1.45; }}
-  .mh-lead strong {{ font-family: var(--font-data); font-weight: 600; letter-spacing: .08em;
-    text-transform: uppercase; font-size: 12px; color: var(--z-accent); margin-right: 8px; }}
+  html[data-theme="day"] {{
+    --xm-bg: #F8F7F3; --xm-panel: #FFFFFF; --xm-ink: #111827; --xm-mute: #4B5563;
+    --xm-line: rgba(17,24,39,0.12); --xm-proved: #0F766E; --xm-sorry: #B45309;
+    --xm-gap: #BE123C; --xm-axiom: #92400E; --xm-on-proved: #fff; --xm-on-sorry: #fff; --xm-on-gap: #fff;
+    --z-bg: #F8F7F3; --z-ink: #111827; --z-mute: #4B5563; --z-faint: #E7E5DE; --z-line: #D6D3CB;
+    --z-accent: #0F766E; --z-link: #0F766E; --z-focus: #0F766E;
+  }}
+  body {{ background: var(--xm-bg); color: var(--xm-ink); }}
+  .mh {{
+    margin-top: calc(var(--sp-16) * -1 + 12px);
+    font-family: "Source Serif 4", Georgia, "Times New Roman", serif;
+    background-image: linear-gradient(var(--xm-line) 1px, transparent 1px), linear-gradient(90deg, var(--xm-line) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }}
+  .xm-kicker {{
+    font-family: "IBM Plex Sans", Inter, sans-serif; letter-spacing: .16em;
+    text-transform: uppercase; font-size: 12px; color: var(--xm-mute); margin: 0 0 6px;
+  }}
+  .xm-kicker b {{ color: var(--xm-proved); font-weight: 600; margin-right: 8px; }}
+  .mh h1 {{
+    font-family: "Source Serif 4", Georgia, serif; font-weight: 600; letter-spacing: -0.03em;
+    font-size: clamp(44px, 6vw, 72px); line-height: 0.95; margin: 0 0 8px; text-transform: none;
+  }}
+  .xm-dek {{ max-width: 62ch; margin: 0 0 14px; font-size: 18px; line-height: 1.45; color: var(--xm-mute); }}
+  .mh-lead {{ margin: 0 0 8px; max-width: 78ch; font-size: 17px; line-height: 1.5; }}
+  .mh-lead strong {{ font-family: "IBM Plex Sans", Inter, sans-serif; font-weight: 600; letter-spacing: .12em;
+    text-transform: uppercase; font-size: 12px; color: var(--xm-proved); margin-right: 8px; }}
   .mh-controls {{
     display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: end;
-    margin: 14px 0 8px; font-family: var(--font-data); font-size: 13px;
+    margin: 14px 0 8px; font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 13px;
   }}
-  .mh-controls label {{ display: flex; flex-direction: column; gap: 4px; color: var(--z-mute); }}
+  .mh-controls label {{ display: flex; flex-direction: column; gap: 4px; color: var(--xm-mute); }}
   .mh-controls select, .mh-controls input[type="search"], .mh-controls input[type="range"] {{
-    background: var(--z-bg); color: var(--z-ink); border: 1px solid var(--z-line);
+    background: var(--xm-panel); color: var(--xm-ink); border: 1px solid var(--xm-line);
     border-radius: 0; font: inherit; padding: 6px 8px;
   }}
   .mh-controls input[type="search"] {{ min-width: min(320px, 100%); font-size: 16px; }}
   .mh-controls button {{
-    background: transparent; color: var(--z-ink); border: 1px solid var(--z-line);
+    background: transparent; color: var(--xm-ink); border: 1px solid var(--xm-line);
     border-radius: 0; font: inherit; padding: 6px 10px; cursor: pointer;
   }}
-  .mh-census-line {{ font-family: var(--font-mono); font-size: 12px; color: var(--z-mute); margin: 0 0 8px; }}
+  .mh-census-line {{ font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; color: var(--xm-mute); margin: 0 0 8px; }}
+  .xm-obs-title {{
+    font-family: "Source Serif 4", Georgia, serif; font-weight: 600; font-size: 28px;
+    margin: 22px 0 4px;
+  }}
   .mh-stage {{
-    position: relative; height: calc(100vh - 250px); min-height: 560px;
-    border-top: 1px solid var(--z-line); background: var(--z-bg);
+    position: relative; height: 78vh; min-height: 640px;
+    border: 1px solid var(--xm-line); background: var(--xm-bg);
   }}
   #mh-graph {{ width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }}
   #mh-graph:active {{ cursor: grabbing; }}
   #mh-labels {{ position: absolute; inset: 0; pointer-events: none; overflow: hidden; }}
   #mh-labels span {{
     position: absolute; transform: translate(8px, -50%);
-    font-family: var(--font-mono); font-size: 12px; color: var(--z-accent);
+    font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11px; color: var(--xm-axiom);
     white-space: nowrap; text-shadow: none;
   }}
+  .xm-key {{
+    position: absolute; left: 12px; bottom: 12px; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px 12px;
+    font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 12px; color: var(--xm-mute);
+    background: color-mix(in srgb, var(--xm-panel) 88%, transparent); border: 1px solid var(--xm-line); padding: 6px 8px;
+  }}
+  .xm-key i {{ display: inline-block; width: 9px; height: 9px; margin-right: 4px; vertical-align: -1px; border-radius: 50%; }}
+  .xm-key i.proved {{ background: var(--xm-proved); }}
+  .xm-key i.sorry {{ background: var(--xm-sorry); }}
+  .xm-key i.gap {{ background: transparent; box-shadow: inset 0 0 0 1.5px var(--xm-gap); }}
+  .xm-key i.axiom {{ background: var(--xm-axiom); }}
+  #mh-tip {{
+    position: absolute; z-index: 3; max-width: 280px; pointer-events: none;
+    background: var(--xm-panel); color: var(--xm-ink); border: 1px solid var(--xm-line); padding: 8px 10px;
+    font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 13px;
+  }}
+  #mh-tip strong {{ display: block; font-family: "Source Serif 4", Georgia, serif; font-size: 16px; font-weight: 600; }}
+  #mh-tip span {{ display: block; color: var(--xm-mute); }}
   #mh-panel {{
-    position: absolute; top: 0; right: 0; bottom: 0; width: min(440px, 100%);
-    overflow: auto; border-left: 1px solid var(--z-accent); background: var(--z-bg);
-    padding: 16px 18px 28px;
+    position: absolute; top: 0; right: 0; bottom: 0; width: min(420px, 100%);
+    overflow: auto; border-left: 1px solid var(--xm-line); background: var(--xm-panel);
+    padding: 16px 18px 28px; font-family: "IBM Plex Sans", Inter, sans-serif;
   }}
   #mh-panel h2 {{
-    font-family: var(--font-display); font-weight: 800; text-transform: uppercase;
-    font-size: clamp(26px, 3vw, 36px); line-height: 0.95; margin: 0 0 8px;
+    font-family: "Source Serif 4", Georgia, serif; font-weight: 600; text-transform: none;
+    font-size: clamp(26px, 3vw, 34px); line-height: 1.05; margin: 4px 0 8px;
   }}
   #mh-panel h3 {{
-    font-family: var(--font-data); font-size: 12px; letter-spacing: .08em;
-    text-transform: uppercase; color: var(--z-mute); font-weight: 600; margin: 16px 0 4px;
+    font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 11px; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--xm-mute); font-weight: 600; margin: 16px 0 6px;
   }}
-  #mh-panel pre {{
-    font-family: var(--font-mono); font-size: 13px; line-height: 1.45;
-    white-space: pre-wrap; border-top: 1px solid var(--z-line); padding-top: 8px; margin: 0;
+  #mh-panel pre, #mh-panel .xm-code {{
+    font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; line-height: 1.5;
+    white-space: pre-wrap; border: 1px solid var(--xm-line); padding: 8px 10px; margin: 0;
+    max-height: 220px; overflow: auto; background: color-mix(in srgb, var(--xm-bg) 70%, transparent);
   }}
+  .xm-id {{ font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; color: var(--xm-mute); }}
+  .xm-pills {{ display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }}
+  .xm-pill {{
+    font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 12px; letter-spacing: .04em;
+    border: 1px solid var(--xm-line); padding: 2px 8px; border-radius: 99px;
+  }}
+  .xm-pill.proved {{ color: var(--xm-on-proved); background: var(--xm-proved); border-color: var(--xm-proved); }}
+  .xm-pill.sorry {{ color: var(--xm-on-sorry); background: var(--xm-sorry); border-color: var(--xm-sorry); }}
+  .xm-pill.gap {{ color: var(--xm-on-gap); background: var(--xm-gap); border-color: var(--xm-gap); }}
+  .xm-pill.axiom {{ color: #1c1404; background: var(--xm-axiom); border-color: var(--xm-axiom); font-family: "JetBrains Mono", ui-monospace, monospace; }}
+  html[data-theme="day"] .xm-pill.axiom {{ color: #fff; }}
+  .xm-kw {{ color: var(--xm-proved); }}
+  .xm-cmt {{ color: var(--xm-mute); }}
+  .xm-sorry {{ color: var(--xm-sorry); }}
+  .xm-attr {{ color: var(--xm-axiom); }}
+  #mh-panel button.xm-link, #mh-panel li button {{
+    background: transparent; color: var(--xm-proved); border: 0; padding: 0; font: inherit; cursor: pointer; text-align: left;
+  }}
+  #mh-panel ol {{ font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; padding-left: 1.3em; }}
+  #mh-panel ol li.axiom {{ color: var(--xm-axiom); }}
   #mh-panel ul {{ margin: 0; padding-left: 1.1em; }}
   #mh-panel li {{ margin: 2px 0; }}
   #mh-hits {{
     position: absolute; z-index: 2; left: 12px; top: 8px; margin: 0; padding: 0; list-style: none;
-    background: var(--z-bg); border: 1px solid var(--z-line); max-width: min(420px, calc(100% - 24px));
+    background: var(--xm-panel); border: 1px solid var(--xm-line); max-width: min(420px, calc(100% - 24px));
   }}
   #mh-hits button {{
-    display: block; width: 100%; text-align: left; background: transparent; color: var(--z-ink);
-    border: 0; border-bottom: 1px solid var(--z-line); border-radius: 0;
-    font: inherit; padding: 8px 10px; cursor: pointer;
+    display: block; width: 100%; text-align: left; background: transparent; color: var(--xm-ink);
+    border: 0; border-bottom: 1px solid var(--xm-line); border-radius: 0;
+    font-family: "Source Serif 4", Georgia, serif; padding: 8px 10px; cursor: pointer;
   }}
   #mh-fallback {{ padding: 12px 0 24px; }}
   .mh-below {{ max-width: 78ch; padding: 28px 0 48px; }}
   .mh-below h2 {{
-    font-family: var(--font-display); font-weight: 800; text-transform: uppercase;
+    font-family: "Source Serif 4", Georgia, serif; font-weight: 600; text-transform: none;
     font-size: 28px; margin: 28px 0 8px;
   }}
   .mh-census {{ width: 100%; border-collapse: collapse; font-family: var(--font-data); font-size: 14px; }}
@@ -215,64 +282,72 @@ def render(doc: dict) -> str:
   .mh code.inline {{ font-family: var(--font-mono); font-size: 0.92em; }}
   .mh-gap {{ max-width: 92ch; margin: 18px 0 8px; }}
   .mh-gap h2 {{
-    font-family: var(--font-display); font-weight: 800; text-transform: uppercase;
-    font-size: clamp(26px, 3vw, 36px); line-height: 0.95; margin: 0 0 8px;
+    font-family: "Source Serif 4", Georgia, serif; font-weight: 600; text-transform: none;
+    font-size: clamp(28px, 3vw, 40px); line-height: 1.05; margin: 8px 0 8px;
   }}
-  .mh-gap h3 {{
-    font-family: var(--font-data); font-size: 13px; letter-spacing: .06em;
-    text-transform: uppercase; font-weight: 600; margin: 18px 0 6px;
+  .xm-fig {{
+    margin: 16px 0; padding: 12px 14px 10px; background: var(--xm-panel);
+    border: 1px solid var(--xm-line); max-width: 980px;
   }}
+  .xm-fig figcaption {{
+    font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 13px; letter-spacing: .04em;
+    margin: 0 0 8px; color: var(--xm-ink);
+  }}
+  .xm-fig figcaption span {{
+    font-family: "JetBrains Mono", ui-monospace, monospace; color: var(--xm-proved); margin-right: 8px;
+  }}
+  .xm-note {{ font-size: 14px; color: var(--xm-mute); margin: 8px 0 0; }}
   .mh-gap p {{ margin: 0 0 8px; font-size: 16px; line-height: 1.45; }}
   .mh-gap ol {{ margin: 0 0 10px; padding-left: 1.2em; }}
   .mh-gap li {{ margin: 4px 0; }}
-  .mh-legend {{ display: flex; flex-wrap: wrap; gap: 8px 14px; font-family: var(--font-mono); font-size: 12px; margin: 6px 0; }}
-  .mh-legend i {{ display: inline-block; width: 12px; height: 12px; margin-right: 4px; vertical-align: -2px; border: 1px solid var(--z-line); }}
-  .mh-sw-formalized {{ background: var(--z-ink); }}
-  .mh-sw-partly {{ background: var(--z-mute); }}
-  .mh-sw-statement-only {{ background: transparent; border-color: var(--z-ink); }}
-  .mh-sw-missing {{ background: var(--z-accent); }}
-  .mh-bar-row {{ display: grid; grid-template-columns: minmax(7.5rem, 11rem) 1fr auto; gap: 8px; align-items: center; margin: 6px 0; }}
-  .mh-bar-row span {{ font-family: var(--font-data); font-size: 13px; }}
-  .mh-bar {{ display: flex; height: 22px; border: 1px solid var(--z-line); background: var(--z-bg); }}
+  .mh-legend {{ display: flex; flex-wrap: wrap; gap: 8px 14px; font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 12px; margin: 6px 0; }}
+  .mh-legend i {{ display: inline-block; width: 12px; height: 12px; margin-right: 4px; vertical-align: -2px; }}
+  .mh-sw-formalized {{ background: var(--xm-proved); }}
+  .mh-sw-partly {{ background: transparent; box-shadow: inset 0 0 0 1.5px var(--xm-sorry); }}
+  .mh-sw-statement-only {{ background: var(--xm-sorry); }}
+  .mh-sw-missing {{ background: var(--xm-gap); }}
+  .mh-bar-row {{ display: grid; grid-template-columns: minmax(8rem, 16rem) 1fr auto; gap: 8px; align-items: center; margin: 5px 0; }}
+  .mh-bar-row span, .mh-bar-row > button {{ font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 13px; color: var(--xm-ink); }}
+  .mh-bar {{ display: flex; height: 18px; background: color-mix(in srgb, var(--xm-ink) 6%, transparent); }}
   .mh-bar button {{
-    height: 100%; border: 0; border-right: 1px solid var(--z-bg); padding: 0;
-    font-family: var(--font-mono); font-size: 11px; color: var(--z-bg); cursor: pointer;
-    min-width: 3px; overflow: hidden;
+    height: 100%; border: 0; padding: 0; font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 11px; cursor: pointer; min-width: 3px; overflow: hidden;
   }}
-  .mh-bar button.formalized {{ background: var(--z-ink); color: var(--z-bg); }}
-  .mh-bar button.partly {{ background: var(--z-mute); color: var(--z-bg); }}
-  .mh-bar button.statement-only {{ background: transparent; color: var(--z-ink); box-shadow: inset 0 0 0 1px var(--z-ink); }}
-  .mh-bar button.missing {{ background: var(--z-accent); color: var(--z-bg); }}
-  html[data-theme="night"] .mh-bar button.formalized {{ color: var(--z-bg); }}
-  html[data-theme="night"] .mh-bar button.missing {{ color: #1a1a1a; }}
-  .mh-bar-n {{ font-family: var(--font-mono); font-size: 12px; color: var(--z-mute); }}
+  .mh-bar button.formalized {{ background: var(--xm-proved); color: var(--xm-on-proved); }}
+  .mh-bar button.partly {{ background: transparent; color: var(--xm-sorry); box-shadow: inset 0 0 0 1px var(--xm-sorry); }}
+  .mh-bar button.statement-only {{ background: var(--xm-sorry); color: var(--xm-on-sorry); }}
+  .mh-bar button.missing {{ background: var(--xm-gap); color: var(--xm-on-gap); }}
+  .mh-bar-n {{ font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; color: var(--xm-mute); font-variant-numeric: tabular-nums; }}
   .mh-funnel button {{
-    display: block; text-align: left; margin: 4px 0; border: 1px solid var(--z-line);
-    background: var(--z-bg); color: var(--z-ink); font: inherit; padding: 4px 8px; cursor: default;
+    display: block; text-align: left; margin: 5px 0; border: 0; border-left: 3px solid var(--xm-proved);
+    background: color-mix(in srgb, var(--xm-proved) 16%, var(--xm-panel)); color: var(--xm-ink);
+    font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; padding: 6px 8px; cursor: default;
   }}
   .mh-callout {{
-    display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid var(--z-line); margin-top: 8px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid var(--xm-line); margin-top: 8px;
   }}
   .mh-callout button {{
-    grid-column: 1 / -1; text-align: left; background: transparent; color: var(--z-ink);
-    border: 0; border-top: 1px solid var(--z-line); font: inherit; padding: 8px 10px; cursor: pointer;
+    grid-column: 1 / -1; text-align: left; background: transparent; color: var(--xm-proved);
+    border: 0; border-top: 1px solid var(--xm-line); font-family: "IBM Plex Sans", Inter, sans-serif;
+    font-size: 13px; padding: 8px 10px; cursor: pointer;
   }}
   .mh-callout div {{ padding: 8px 10px; }}
   .mh-callout strong {{
-    display: block; font-family: var(--font-data); font-size: 12px; letter-spacing: .08em;
-    text-transform: uppercase; color: var(--z-accent); font-weight: 600;
+    display: block; font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 11px; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--xm-mute); font-weight: 600;
   }}
-  .mh-callout code {{ font-family: var(--font-mono); font-size: 13px; word-break: break-all; }}
+  .mh-callout code {{ font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; word-break: break-all; }}
   .mh-toggle {{ display: flex; gap: 8px; margin: 4px 0 8px; }}
   .mh-toggle button {{
-    background: transparent; color: var(--z-ink); border: 1px solid var(--z-line);
-    font: inherit; padding: 4px 8px; cursor: pointer;
+    background: transparent; color: var(--xm-ink); border: 1px solid var(--xm-line);
+    font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 13px; padding: 4px 8px; cursor: pointer;
   }}
-  .mh-toggle button[aria-pressed="true"] {{ border-color: var(--z-accent); color: var(--z-accent); }}
+  .mh-toggle button[aria-pressed="true"] {{ border-color: var(--xm-proved); color: var(--xm-proved); }}
   @media (max-width: 800px) {{
     .mh-stage {{ height: auto; min-height: 0; }}
-    #mh-graph {{ height: 72vh; min-height: 420px; }}
-    #mh-panel {{ position: static; width: auto; border-left: 0; border-top: 1px solid var(--z-accent); }}
+    #mh-graph {{ height: 70vh; min-height: 420px; }}
+    #mh-panel {{ position: static; width: auto; border-left: 0; border-top: 1px solid var(--xm-line); }}
+    .xm-key {{ position: static; margin: 8px; }}
     .mh-bar-row {{ grid-template-columns: 1fr; }}
     .mh-callout {{ grid-template-columns: 1fr; }}
   }}
@@ -281,37 +356,44 @@ def render(doc: dict) -> str:
 <body>
 <nav class="nav" aria-label="Primary"></nav>
 <main class="mh" id="top">
-  <p class="kicker">Mathematics Corpus Hub</p>
-  <h1>Mathematics Corpus Hub</h1>
+  <p class="xm-kicker"><b>XERJ</b> math.xerj.org</p>
+  <h1>Xerj Math</h1>
+  <p class="xm-dek">An observatory of formulated mathematics against the Lean library. The counts below are this build, not a forecast.</p>
   <p class="mh-lead"><strong>Mission</strong> {_e(MISSION)}</p>
   <p class="mh-lead"><strong>Vision</strong> {_e(VISION)}</p>
-  <p class="mh-lead"><strong>What is different</strong> {_e(DIFFERENTIATOR)}</p>
   <section class="mh-gap" id="gap" aria-labelledby="gap-title">
     <h2 id="gap-title">The gap between paper math and Lean</h2>
-    <p>Paper mathematics is a literature of names and sketches. Lean is a library where every step is a declaration. This page is the overlap we can point at, not a scoreboard.</p>
+    <p>Paper mathematics is a literature of names and sketches. Lean is a library where every step is a declaration. {_e(DIFFERENTIATOR)}</p>
     <ol>
-      <li><strong>Coverage.</strong> <span id="mh-gap-cov">Of the theorems gathered here, most still have no Lean declaration. Thousands of formal-conjectures entries are statements whose proofs are not finished.</span></li>
-      <li><strong>Names.</strong> A paper says “Pythagorean theorem”. This mathlib states <code class="inline">EuclideanGeometry.dist_sq_eq_dist_sq_add_dist_sq_iff_angle_eq_pi_div_two</code>. Most library declarations have no docstring, and almost none cite a paper, so a search for the English name is not a search for that declaration.</li>
-      <li><strong>Compression.</strong> A paper omits the routine steps. The elaborated walk of this theorem still passes through <code class="inline">Rat.linearOrder</code>, <code class="inline">Real.instMul</code>, and <code class="inline">NormedDivisionRing.toNormMulClass</code> on the way to the inner-product lemmas.</li>
-      <li><strong>The right statement.</strong> A formalization has to be a theorem about the library’s shared definitions. An isolated encoding of one paper does not connect to the rest of the graph.</li>
+      <li><strong>Coverage.</strong> <span id="mh-gap-cov">Of the theorems gathered here, most still have no Lean declaration. formal-conjectures contributes statement-only entries, and not every one of those contains sorryAx.</span></li>
+      <li><strong>Names.</strong> A paper says “Pythagorean theorem”. This mathlib states <code class="inline">EuclideanGeometry.dist_sq_eq_dist_sq_add_dist_sq_iff_angle_eq_pi_div_two</code>. Most surface declarations have no docstring, and almost none cite a paper.</li>
+      <li><strong>Compression.</strong> A paper omits the routine steps. The elaborated walk of this theorem still passes through <code class="inline">Rat.linearOrder</code>, <code class="inline">Real.instMul</code>, and <code class="inline">NormedDivisionRing.toNormMulClass</code>.</li>
+      <li><strong>The right statement.</strong> A formalization has to be a theorem about the library’s shared definitions. An isolated encoding of one paper does not meet the rest of the graph.</li>
     </ol>
-    <h3>Coverage and proof, by source</h3>
-    <div class="mh-legend" id="mh-gap-legend"></div>
-    <div id="mh-gap-coverage"></div>
-    <h3>Naming</h3>
-    <p id="mh-gap-funnel-note"></p>
-    <div id="mh-gap-funnel"></div>
-    <div class="mh-callout">
-      <div><strong>Paper</strong> Pythagorean theorem</div>
-      <div><strong>Lean</strong> <code>EuclideanGeometry.dist_sq_eq_dist_sq_add_dist_sq_iff_angle_eq_pi_div_two</code></div>
-      <button type="button" id="mh-pyth">Show this theorem on the map</button>
-    </div>
-    <h3>MSC sections</h3>
-    <div class="mh-toggle">
-      <button type="button" id="mh-msc-gaps" aria-pressed="true">Most gaps</button>
-      <button type="button" id="mh-msc-all" aria-pressed="false">Most concepts</button>
-    </div>
-    <div id="mh-gap-msc"></div>
+    <figure class="xm-fig">
+      <figcaption><span>Fig. 1</span> Coverage and proof gap by source</figcaption>
+      <div class="mh-legend" id="mh-gap-legend"></div>
+      <div id="mh-gap-coverage"></div>
+    </figure>
+    <figure class="xm-fig">
+      <figcaption><span>Fig. 2</span> Naming and identity funnel</figcaption>
+      <p class="xm-note" id="mh-gap-funnel-note"></p>
+      <div id="mh-gap-funnel"></div>
+      <div class="mh-callout">
+        <div><strong>Paper</strong> Pythagorean theorem</div>
+        <div><strong>Lean</strong> <code>EuclideanGeometry.dist_sq_eq_dist_sq_add_dist_sq_iff_angle_eq_pi_div_two</code></div>
+        <button type="button" id="mh-pyth">Open this theorem in the observatory</button>
+      </div>
+    </figure>
+    <figure class="xm-fig">
+      <figcaption><span>Fig. 3</span> MSC 2020 coverage and gaps</figcaption>
+      <div class="mh-toggle">
+        <button type="button" id="mh-msc-gaps" aria-pressed="true">Most gaps</button>
+        <button type="button" id="mh-msc-all" aria-pressed="false">Most concepts</button>
+      </div>
+      <div id="mh-gap-msc"></div>
+      <p class="xm-note">A one-digit code in the source is read as its two-digit section. A row shows the entries whose first code falls in that section.</p>
+    </figure>
   </section>
   <div class="mh-controls">
     <label>Search
@@ -345,12 +427,20 @@ def render(doc: dict) -> str:
     <label>to <output id="mh-d1v">13</output>
       <input id="mh-d1" type="range" min="0" max="13" value="13" aria-label="Maximum declaration distance from an axiom">
     </label>
-    <button type="button" id="mh-reset">Whole map</button>
+    <button type="button" id="mh-reset">Reset view</button>
   </div>
+  <h2 class="xm-obs-title">Observatory</h2>
   <p class="mh-census-line" id="mh-census-line">{_e(line)}</p>
   <div class="mh-stage" id="stage">
-    <canvas id="mh-graph" tabindex="0" aria-label="Three-dimensional map. Axioms at the base, subjects as columns, gaps as hollow marks. Arrow keys orbit, plus and minus zoom, escape leaves a branch."></canvas>
+    <canvas id="mh-graph" tabindex="0" aria-label="Layered observatory. Kernel axioms at the base, subjects as columns, height as declaration distance. Arrow keys orbit, plus and minus zoom, escape leaves a walk."></canvas>
     <div id="mh-labels" aria-hidden="true"></div>
+    <div class="xm-key" aria-hidden="true">
+      <span><i class="proved"></i>Proved</span>
+      <span><i class="sorry"></i>sorryAx or statement</span>
+      <span><i class="gap"></i>Missing</span>
+      <span><i class="axiom"></i>Kernel axiom</span>
+    </div>
+    <div id="mh-tip" hidden></div>
     <ul id="mh-hits" hidden></ul>
     <aside id="mh-panel" hidden aria-live="polite"></aside>
   </div>
@@ -361,7 +451,7 @@ def render(doc: dict) -> str:
   <div class="mh-below">
     <h2>What the picture is</h2>
     <p>{note}</p>
-    <p>Each column is a subject: a Mathematics Subject Classification section when the entry has one, otherwise the Mathlib directory of its declaration, otherwise “Area unknown”. Hollow marks are gaps: statement only, partly formalized, or missing. A concept with no olean record stays in that column above the placed heights. Selecting a placed node lays its walk flat, kernel axiom at the bottom. Proved means the corpus status is formalized and the olean has no sorryAx. Statement only means the statement is in Lean and the proof is open. Missing means there is no Lean declaration.</p>
+    <p>Each column is a subject: a Mathematics Subject Classification section when the entry has one, otherwise the Mathlib directory of its declaration, otherwise “Area unknown”. Horizontal lines are layers of declaration distance. Layer 0 is the kernel axioms. A faint vertical is that concept’s measured distance from an axiom. It is not an edge to a neighboring theorem. Selecting a node dims the rest and lays its extracted constant walk out as a stack, kernel axiom at the bottom. Cyan is formalized with no sorryAx. Amber is statement only, partly formalized, or a formalized record whose value uses sorryAx. A coral ring is missing. Gold is a kernel axiom.</p>
     <p>The records are <a href="environment.json">environment.json</a>. Mathlib declarations were read from the olean cache of <code class="inline">02a839bc624a28155c9f37ede1e7945c955633f4</code> with Lean <code class="inline">v4.37.0-rc1</code>. formal-conjectures declarations were read from that repository at <code class="inline">7efc6d1bc4e8a3ade51d63269ac108058fd6f3cc</code>, whose own toolchain is Lean <code class="inline">v4.33.1</code> and mathlib tag <code class="inline">v4.33.1</code>.</p>
     <h2>Census</h2>
     {_census(doc)}
