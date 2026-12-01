@@ -1,0 +1,29 @@
+Statement text in this directory is not covered by the Apache-2.0 license
+of the XERJ source tree.
+
+Primary source
+  Hugging Face dataset: uw-math-ai/theorem-search-dataset-permissive
+  https://huggingface.co/datasets/uw-math-ai/theorem-search-dataset-permissive
+  Dataset license: CC BY 4.0
+  Paper: https://arxiv.org/abs/2602.05216
+
+The dataset card states that it keeps arXiv papers under CC0, CC BY 4.0,
+CC BY 3.0, or CC public domain, plus the Open Logic Project. This pipeline
+drops the Open Logic Project rows (they have no arXiv id) and drops every
+paper whose license URL is not one of:
+
+  CC BY 2.0, CC BY 3.0, CC BY 4.0, CC0 1.0, CC public domain
+
+Natural-language slogans in theorem_slogan.parquet are model-generated and
+are not part of this corpus.
+
+Direct extracts (source_method ar5iv-html and arxiv-eprint-latex) are taken
+only from arXiv ids already kept from that permissive paper table. Each
+paper's license URL is stored in papers.jsonl.gz.
+
+arXiv papers under the arXiv non-exclusive distribution license are not
+redistributed here. Metadata harvested from the arXiv OAI-PMH endpoint is
+used only to attach MSC codes when a record was actually returned.
+
+Attribution required by CC BY 4.0: UW Math AI Lab, Theorem Search Dataset
+(permissive subset), and the authors of each paper identified by arxiv_id.
