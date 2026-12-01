@@ -373,7 +373,7 @@ def check():
             ids.append(json.loads(line)["id"])
     if ids != [entry["id"] for entry in entries]:
         raise SystemExit("entries.jsonl ids do not match data.json")
-    for needle in (page.MISSION, page.VISION, page.DIFFERENTIATOR):
+    for needle in (page.MISSION, page.DIFFERENTIATOR):
         if needle not in rendered:
             raise SystemExit(f"page is missing {needle!r}")
     summary = document.get("graph_summary")

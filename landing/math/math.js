@@ -1042,222 +1042,92 @@
   function backlogRow(id) {
     return ((canonDoc && canonDoc.backlog) || []).filter(function (row) { return row.id === id; })[0] || null;
   }
-  function sciTrack(host, spec) {
-    var box = document.createElement("div");
-    box.className = "xm-sci";
-    var top = document.createElement("div");
-    top.className = "xm-sci-top";
-    var left = document.createElement("div");
-    var k = document.createElement("p");
-    k.className = "xm-sci-k";
-    k.textContent = spec.kicker;
-    var name = document.createElement("p");
-    name.className = "xm-sci-name";
-    name.textContent = spec.name;
-    left.appendChild(k); left.appendChild(name);
-    var frac = document.createElement("p");
-    frac.className = "xm-sci-frac";
-    var big = document.createElement("b");
-    big.textContent = spec.percent;
-    var small = document.createElement("span");
-    small.textContent = spec.fraction;
-    frac.appendChild(big); frac.appendChild(small);
-    top.appendChild(left); top.appendChild(frac);
-    var rail = document.createElement("div");
-    rail.className = "xm-rail";
-    rail.setAttribute("role", "img");
-    rail.setAttribute("aria-label", spec.label);
-    spec.parts.forEach(function (part) {
-      if (!part.n) return;
-      var seg = document.createElement("i");
-      seg.className = part.cls;
-      seg.style.width = (100 * part.n / spec.total) + "%";
-      rail.appendChild(seg);
-    });
-    var ticks = document.createElement("div");
-    ticks.className = "xm-ticks";
-    ["0%", "25%", "50%", "75%", "100%"].forEach(function (mark) {
-      var s = document.createElement("span");
-      s.textContent = mark;
-      ticks.appendChild(s);
-    });
-    var legend = document.createElement("p");
-    legend.className = "xm-legend";
-    legend.innerHTML = spec.legend;
-    box.appendChild(top); box.appendChild(rail); box.appendChild(ticks); box.appendChild(legend);
-    (spec.extra || []).forEach(function (extra) {
-      var sub = document.createElement("p");
-      sub.className = "xm-sci-k";
-      sub.textContent = extra.kicker;
-      var subRail = document.createElement("div");
-      subRail.className = "xm-rail";
-      subRail.setAttribute("role", "img");
-      subRail.setAttribute("aria-label", extra.label);
-      extra.parts.forEach(function (part) {
-        if (!part.n) return;
-        var seg = document.createElement("i");
-        seg.className = part.cls;
-        seg.style.width = (100 * part.n / extra.total) + "%";
-        subRail.appendChild(seg);
-      });
-      var subLegend = document.createElement("p");
-      subLegend.className = "xm-legend";
-      subLegend.innerHTML = extra.legend;
-      box.appendChild(sub); box.appendChild(subRail); box.appendChild(subLegend);
-    });
-    if (spec.scale) {
-      var scale = document.createElement("p");
-      scale.className = "xm-scale";
-      scale.textContent = spec.scale;
-      box.appendChild(scale);
-    }
-    host.appendChild(box);
-  }
   function renderTrajectory() {
-    var host = document.getElementById("mh-tracks");
-    var pipe = document.getElementById("mh-pipe");
-    if (!host || !pipe || !entryList.length || !canonDoc) return;
+    var svg = document.getElementById("mh-set");
+    var snap = document.getElementById("mh-snap");
+    if (!svg || !entryList.length || !canonDoc) return;
     var status = { formalized: 0, partly: 0, "statement-only": 0, missing: 0 };
-    var th = { formalized: 0, partly: 0, "statement-only": 0, missing: 0, n: 0 };
     var formalClear = 0;
     entryList.forEach(function (e) {
       var st = e.formalization_status || "missing";
       if (status[st] != null) status[st]++;
       if (st === "formalized" && !e.olean_sorry) formalClear++;
-      if (e.kind !== "theorem") return;
-      th.n++;
-      if (th[st] != null) th[st]++;
     });
     var total = entryList.length;
+    var stated = status.formalized + status.partly + status["statement-only"];
+    function rad(n) { return 96 * Math.sqrt(n / total); }
+    var cx = 250, cy = 168, gx = 860;
+    svg.textContent = "";
+    svg.setAttribute("aria-label",
+      status.formalized + " formalized of " + total + ", " + formalClear + " with no olean sorry, " +
+      status["statement-only"] + " statement-only, " + status.missing + " missing. Target is the full " + total + " machine-checked.");
+    function add(name, attrs) { var node = svgEl(name, attrs); svg.appendChild(node); return node; }
+    function rim(deg, r) {
+      var a = deg * Math.PI / 180;
+      return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+    }
+    add("circle", { cx: cx, cy: cy, r: rad(total), fill: "#E7E1D6" });
+    add("circle", { cx: cx, cy: cy, r: rad(stated), fill: "#B45309" });
+    add("circle", { cx: cx, cy: cy, r: rad(status.formalized), fill: "#0F766E" });
+    add("circle", { cx: cx, cy: cy, r: rad(formalClear), fill: "#115E59", stroke: "#F4EFE4", "stroke-width": "1.5" });
+    add("circle", { cx: cx, cy: cy, r: rad(total), fill: "none", stroke: "#1A1A1A", "stroke-width": "1.25", "stroke-dasharray": "3 3" });
+    add("line", { x1: cx + rad(total) + 18, y1: cy, x2: gx - rad(total) - 28, y2: cy, stroke: "#6B4400", "stroke-width": "1.5" });
+    add("polygon", {
+      points: (gx - rad(total) - 8) + "," + (cy - 6) + " " + (gx - rad(total) - 8) + "," + (cy + 6) + " " + (gx - rad(total) + 4) + "," + cy,
+      fill: "#6B4400"
+    });
+    add("circle", { cx: gx, cy: cy, r: rad(total), fill: "#0F766E" });
+    function label(text, x, y, size, anchor, weight, family) {
+      var t = add("text", {
+        x: x, y: y, "text-anchor": anchor || "start", "font-size": size || "13",
+        "font-family": family || "IBM Plex Sans, Inter, sans-serif",
+        "font-weight": weight || "600"
+      });
+      t.textContent = text;
+      return t;
+    }
+    function lead(x1, y1, x2, y2) {
+      add("line", { x1: x1, y1: y1, x2: x2, y2: y2, stroke: "#6B4400", "stroke-width": "1" });
+    }
+    var miss = rim(215, rad(total));
+    lead(miss[0], miss[1], 18, 86);
+    label(commas(status.missing) + " missing", 18, 82, "14");
+    var stmt = rim(140, (rad(status.formalized) + rad(stated)) / 2);
+    lead(stmt[0], stmt[1], 18, 236);
+    label(commas(status["statement-only"]) + " statement-only", 18, 232, "14");
+    var form = rim(-35, rad(status.formalized));
+    lead(form[0], form[1], 392, 78);
+    label(commas(status.formalized) + " formalized", 396, 74, "14");
+    var core = rim(25, rad(formalClear));
+    lead(core[0], core[1], 392, 214);
+    label(commas(formalClear) + " no sorry", 396, 210, "14");
+    label("WHERE WE ARE", cx, 16, "11", "middle", "600");
+    label(pctOf(status.formalized, total, 1) + "%", cx, 58, "28", "middle", "800", "Big Shoulders Display, Inter, sans-serif");
+    label("WHERE WE GO", gx, 16, "11", "middle", "600");
+    label("100%", gx, 58, "28", "middle", "800", "Big Shoulders Display, Inter, sans-serif");
+    label(commas(total) + " machine-checked", gx, 292, "13", "middle", "600");
+    label(status.partly + " partly, too few to draw", cx, 292, "12", "middle", "500");
+    if (!snap) return;
     var dated = dateDoc && dateDoc.dated != null ? dateDoc.dated : 0;
-    var dateTotal = dateDoc && dateDoc.entries_total ? dateDoc.entries_total : total;
-    function row(id) { return backlogRow(id); }
-    var committed = row("arxiv-committed");
-    var bulk = row("arxiv-bulk");
-    var reservoir = row("reservoir");
-    var kernel = row("mathlib-kernel");
-    var proofwiki = row("proofwiki");
-    var nlab = row("nlab");
-    var cross = row("cross-prover");
-    var lean = canonDoc.lean || {};
-    var now = document.getElementById("mh-now");
-    var nowSub = document.getElementById("mh-now-sub");
-    var goalSub = document.getElementById("mh-goal-sub");
-    if (now) now.textContent = pctOf(status.formalized, total, 1) + "%";
-    if (nowSub) nowSub.textContent = commas(status.formalized) + " formalized of " + commas(total) + " concepts. " + commas(formalClear) + " of those have olean_sorry false.";
-    if (goalSub) goalSub.textContent = commas(total) + " concepts machine-checked, 0 sorryAx";
-    pipe.textContent = "";
-    [
-      ["Raw literature", commas(committed && committed.total) + " arXiv math.* papers"],
-      ["Parsed and indexed", commas(committed && committed.done) + " committed · " + commas(bulk && bulk.done) + " bulk"],
-      ["Statement only", commas(status["statement-only"]) + " concepts, sorryAx or no proof"],
-      ["Machine-checked", commas(status.formalized) + " formalized · " + commas(formalClear) + " with no olean sorry"]
-    ].forEach(function (item) {
-      var li = document.createElement("li");
-      var b = document.createElement("b");
-      b.textContent = item[0];
-      var s = document.createElement("span");
-      s.textContent = item[1];
-      li.appendChild(b); li.appendChild(s);
-      pipe.appendChild(li);
-    });
-    host.textContent = "";
-    sciTrack(host, {
-      kicker: "01 · Tracked corpus",
-      name: "Formalized against the Lean 4 kernel",
-      percent: pctOf(status.formalized, total, 1) + "%",
-      fraction: commas(status.formalized) + " / " + commas(total),
-      total: total,
-      label: status.formalized + " formalized, " + status.partly + " partly, " + status["statement-only"] + " statement-only, " + status.missing + " missing, of " + total,
-      parts: [
-        { cls: "proved", n: status.formalized },
-        { cls: "partly", n: status.partly },
-        { cls: "stmt", n: status["statement-only"] },
-        { cls: "miss", n: status.missing }
-      ],
-      legend: "<b>" + commas(status.formalized) + "</b> formalized (" + pctOf(status.formalized, total, 1) + "%) · <b>" + status.partly + "</b> partly · <b>" + commas(status["statement-only"]) + "</b> statement-only (" + pctOf(status["statement-only"], total, 1) + "%) · <b>" + commas(status.missing) + "</b> missing (" + pctOf(status.missing, total, 1) + "%). Target " + commas(total) + "."
-    });
-    sciTrack(host, {
-      kicker: "02 · Named theorems",
-      name: "Formalized theorems, of the tracked theorem list",
-      percent: pctOf(th.formalized, th.n, 1) + "%",
-      fraction: commas(th.formalized) + " / " + commas(th.n),
-      total: th.n,
-      label: th.formalized + " formalized, " + th["statement-only"] + " statement-only, " + th.missing + " missing, of " + th.n + " theorems",
-      parts: [
-        { cls: "proved", n: th.formalized },
-        { cls: "stmt", n: th["statement-only"] },
-        { cls: "miss", n: th.missing }
-      ],
-      legend: "<b>" + commas(th.formalized) + "</b> formalized (" + pctOf(th.formalized, th.n, 1) + "%). <b>" + th["statement-only"] + "</b> statement-only, so <b>" + commas(th.formalized + th["statement-only"]) + "</b> have a Lean declaration. <b>" + commas(th.missing) + "</b> missing (" + pctOf(th.missing, th.n, 1) + "%)."
-    });
-    if (committed && bulk && committed.total) {
-      sciTrack(host, {
-        kicker: "03 · arXiv math.*",
-        name: "Committed extract, of the arXiv math.* total",
-        percent: pctOf(committed.done, committed.total, 2) + "%",
-        fraction: commas(committed.done) + " / " + commas(committed.total),
-        total: committed.total,
-        label: committed.done + " committed and " + bulk.done + " in the bulk export, of " + committed.total,
-        parts: [{ cls: "proved", n: committed.done }],
-        legend: "Committed <b>" + commas(committed.done) + "</b> (" + pctOf(committed.done, committed.total, 2) + "%). Papers not in the bulk export: <b>" + commas(committed.total - bulk.done) + "</b>. The two extracts are not added together.",
-        extra: [{
-          kicker: "Bulk export · " + commas(bulk.done) + " / " + commas(bulk.total) + " · " + pctOf(bulk.done, bulk.total, 2) + "%",
-          total: bulk.total,
-          label: bulk.done + " papers in the bulk export of " + bulk.total,
-          parts: [{ cls: "bulk", n: bulk.done }],
-          legend: "Same arXiv math.* total, ochre. Not added to the committed count."
-        }]
-      });
+    var committed = backlogRow("arxiv-committed");
+    var bulk = backlogRow("arxiv-bulk");
+    var kernel = backlogRow("mathlib-kernel");
+    var cross = backlogRow("cross-prover");
+    var when = "";
+    if (dateDoc && dateDoc.retrieved) {
+      var parts = String(dateDoc.retrieved).split("-");
+      var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      if (parts.length === 3) when = parseInt(parts[2], 10) + " " + months[parseInt(parts[1], 10) - 1] + " " + parts[0];
     }
-    if (kernel && reservoir && proofwiki) {
-      sciTrack(host, {
-        kicker: "04 · Formal foundations indexed",
-        name: "Mathlib kernel signatures",
-        percent: pctOf(kernel.done, kernel.total, 0) + "%",
-        fraction: commas(kernel.done) + " / " + commas(kernel.total),
-        total: kernel.total,
-        label: kernel.done + " of " + kernel.total + " kernel signatures. uses_sorry " + (lean.kernel_sorry != null ? lean.kernel_sorry : "unread"),
-        parts: [{ cls: "proved", n: kernel.done }],
-        legend: "uses_sorry <b>" + (lean.kernel_sorry != null ? lean.kernel_sorry : "—") + "</b> on this index. The per-repository notes stay in the backlog below.",
-        extra: [
-          {
-            kicker: "Reservoir · " + commas(reservoir.done) + " / " + commas(reservoir.total) + " · " + pctOf(reservoir.done, reservoir.total, 1) + "%",
-            total: reservoir.total,
-            label: reservoir.done + " of " + reservoir.total + " eligible repositories cloned",
-            parts: [{ cls: "proved", n: reservoir.done }],
-            legend: "Eligible math repositories cloned."
-          },
-          {
-            kicker: "ProofWiki · " + commas(proofwiki.done) + " / " + commas(proofwiki.total) + " · " + pctOf(proofwiki.done, proofwiki.total, 1) + "%",
-            total: proofwiki.total,
-            label: proofwiki.done + " of " + proofwiki.total + " classified lead statements kept",
-            parts: [{ cls: "proved", n: proofwiki.done }],
-            legend: "Lead statements kept after the licence check."
-          }
-        ]
-      });
-      var scaleBits = [];
-      if (cross) scaleBits.push("Cross-prover declarations in this snapshot " + commas(cross.done));
-      if (nlab) scaleBits.push("nLab pages " + commas(nlab.done));
-      if (scaleBits.length) {
-        var note = document.createElement("p");
-        note.className = "xm-scale";
-        note.textContent = scaleBits.join(" · ") + ". These are measured sizes of the reference corpora, not a fraction of a larger target.";
-        host.appendChild(note);
-      }
-    }
-    sciTrack(host, {
-      kicker: "05 · Verified historical dates",
-      name: "Concepts with a sourced year, Antiquity through 2026",
-      percent: pctOf(dated, dateTotal, 2) + "%",
-      fraction: commas(dated) + " / " + commas(dateTotal),
-      total: dateTotal,
-      label: dated + " dated of " + dateTotal + ". " + (dateTotal - dated) + " undated.",
-      parts: [{ cls: "proved", n: dated }],
-      legend: "<b>" + commas(dateTotal - dated) + "</b> undated. A year is stored only with its source and the sentence or Wikidata time it came from."
-    });
+    var bits = [];
+    bits.push(commas(dated) + " sourced years");
+    if (committed) bits.push(commas(committed.done) + " arXiv math.* papers committed");
+    if (bulk) bits.push(commas(bulk.done) + " bulk extracted");
+    if (kernel) bits.push(commas(kernel.done) + " Mathlib kernel signatures");
+    if (cross) bits.push(commas(cross.done) + " cross-prover declarations");
+    snap.textContent = "Latest snapshot" + (when ? " · " + when : "") + " · In this corpus, not a one-day count: " + bits.join(" · ");
   }
+
   function renderBacklog() {
     var host = document.getElementById("mh-backlog");
     if (!host || !canonDoc || !canonDoc.backlog) return;
