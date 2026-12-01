@@ -8,15 +8,15 @@
   {
    "repo": "Rewind",
    "url": "https://github.com/strangedoctor073-alt/Rewind",
-   "sha": "eb97e92ac80e22a530870aa76dd67b6bbfcfb8c1",
-   "licence": "MIT (LICENSE file at pin eb97e92ac80e, GitHub licence API 2026-12-01)",
+   "sha": "6c7ff07e6b8df2eff1d2646a3bea6ede91823fc8",
+   "licence": "MIT (LICENSE file at pin 6c7ff07e6b8d, GitHub licence API 2026-12-01)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T10:14Z",
     "consent_receipt": "f7362bc49d97",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T10:14Z (receipt f7362bc49d97); pinned to the default-branch head. LICENSE file at pin eb97e92ac80e detected as MIT by the GitHub licence API on 2026-12-01; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T10:14Z (receipt f7362bc49d97); pinned to the default-branch head. LICENSE file at pin 6c7ff07e6b8d detected as MIT by the GitHub licence API on 2026-12-01; used under that licence with attribution."
    }
   }
  ]

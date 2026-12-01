@@ -1,0 +1,23 @@
+{
+ "corpus": "mannansaood--gudra",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on cuda, cuda-kernels, cutile queries this for how MannanSaood/gudra implements it: Weighted Jacobi stencil in Rust with cuTile CUDA (selected work: scripts, src/gpu, tests)",
+ "repos": [
+  {
+   "repo": "gudra",
+   "url": "https://github.com/MannanSaood/gudra",
+   "sha": "6c720c0bdb82d1a04ac4ed5a650ccbb89496497c",
+   "licence": "MIT (LICENSE file at pin 6c720c0bdb82, GitHub licence API 2026-12-01)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-11-30T19:12Z",
+    "consent_receipt": "6f352d8d24dd",
+    "note": "Inclusion consented by the commit author by email at 2026-11-30T19:12Z (receipt 6f352d8d24dd); selected commit 6c720c0bdb82: \"Prepare Gudra 0.1.0-rc.1 source release candidate (#4)\". LICENSE file at pin 6c720c0bdb82 detected as MIT by the GitHub licence API on 2026-12-01; used under that licence with attribution."
+   }
+  }
+ ]
+}
