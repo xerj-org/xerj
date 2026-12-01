@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai, dashboard, geopolitics queries this for how koala73/worldmonitor implements it: Real-time global intelligence dashboard. AI-powered news aggregation, geopolitical monitoring, and infrastructure tracking in a unified situ (selected work: tests, src/components, src)",
+ "domain": "an agent working on ai, dashboard, geopolitics queries this for how koala73/worldmonitor implements it: Open-source real-time global intelligence dashboard, REST API, and MCP server \u2014 live geopolitics, conflicts, shipping chokepoints, markets,  (selected work: tests, src/components, src)",
  "repos": [
   {
    "repo": "worldmonitor",
