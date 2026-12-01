@@ -1044,8 +1044,11 @@
   }
   function renderTrajectory() {
     var svg = document.getElementById("mh-set");
+    var dial = document.getElementById("mh-dial");
+    var readout = document.getElementById("mh-readout");
+    var pills = document.getElementById("mh-pills");
     var snap = document.getElementById("mh-snap");
-    if (!svg || !entryList.length || !canonDoc) return;
+    if (!svg || !readout || !entryList.length || !canonDoc) return;
     var status = { formalized: 0, partly: 0, "statement-only": 0, missing: 0 };
     var formalClear = 0;
     entryList.forEach(function (e) {
@@ -1054,59 +1057,161 @@
       if (st === "formalized" && !e.olean_sorry) formalClear++;
     });
     var total = entryList.length;
-    var stated = status.formalized + status.partly + status["statement-only"];
-    function rad(n) { return 96 * Math.sqrt(n / total); }
-    var cx = 250, cy = 168, gx = 860;
+    var slices = [
+      { id: "kernel", n: formalClear, color: "#0B5B55", filter: "formalized", name: "Kernel-verified",
+        explain: "Formalized, and the stored olean does not use sorry.",
+        pred: function (e) { return e.formalization_status === "formalized" && !e.olean_sorry; } },
+      { id: "formal", n: status.formalized - formalClear, color: "#0F766E", filter: "formalized", name: "Formalized, uses sorry",
+        explain: "Formalized, and the stored olean still uses sorry.",
+        pred: function (e) { return e.formalization_status === "formalized" && !!e.olean_sorry; } },
+      { id: "statement", n: status["statement-only"], color: "#B45309", filter: "statement-only", name: "Statement only",
+        explain: "A statement is recorded, and it is not a finished proof.",
+        pred: function (e) { return e.formalization_status === "statement-only"; } },
+      { id: "missing", n: status.missing, color: "#991B1B", filter: "missing", name: "Missing",
+        explain: "No Lean declaration is on this concept.",
+        pred: function (e) { return e.formalization_status === "missing"; } }
+    ];
+    function examples(pred) {
+      var out = [];
+      function take(wantWords) {
+        entryList.forEach(function (e) {
+          if (out.length >= 2 || !pred(e)) return;
+          var title = String(e.title || "").replace(/\$/g, "").replace(/\s+/g, " ").trim();
+          var letters = (title.match(/[A-Za-z]/g) || []).length;
+          if (letters < 8) return;
+          if (wantWords && title.indexOf(" ") < 0) return;
+          if (title.length > 36) title = title.slice(0, 34) + "…";
+          if (out.indexOf(title) >= 0) return;
+          out.push(title);
+        });
+      }
+      take(true);
+      if (out.length < 2) take(false);
+      return out;
+    }
+    slices.forEach(function (s) { s.examples = examples(s.pred); s.pct = pctOf(s.n, total, 1); });
+    var cx = 220, cy = 220, r = 148;
     svg.textContent = "";
-    svg.setAttribute("aria-label",
-      status.formalized + " formalized of " + total + ", " + formalClear + " with no olean sorry, " +
-      status["statement-only"] + " statement-only, " + status.missing + " missing. Target is the full " + total + " machine-checked.");
     function add(name, attrs) { var node = svgEl(name, attrs); svg.appendChild(node); return node; }
-    function rim(deg, r) {
-      var a = deg * Math.PI / 180;
+    function pt(deg) {
+      var a = (deg - 90) * Math.PI / 180;
       return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
     }
-    add("circle", { cx: cx, cy: cy, r: rad(total), fill: "#E7E1D6" });
-    add("circle", { cx: cx, cy: cy, r: rad(stated), fill: "#B45309" });
-    add("circle", { cx: cx, cy: cy, r: rad(status.formalized), fill: "#0F766E" });
-    add("circle", { cx: cx, cy: cy, r: rad(formalClear), fill: "#115E59", stroke: "#F4EFE4", "stroke-width": "1.5" });
-    add("circle", { cx: cx, cy: cy, r: rad(total), fill: "none", stroke: "#1A1A1A", "stroke-width": "1.25", "stroke-dasharray": "3 3" });
-    add("line", { x1: cx + rad(total) + 18, y1: cy, x2: gx - rad(total) - 28, y2: cy, stroke: "#6B4400", "stroke-width": "1.5" });
-    add("polygon", {
-      points: (gx - rad(total) - 8) + "," + (cy - 6) + " " + (gx - rad(total) - 8) + "," + (cy + 6) + " " + (gx - rad(total) + 4) + "," + cy,
-      fill: "#6B4400"
-    });
-    add("circle", { cx: gx, cy: cy, r: rad(total), fill: "#0F766E" });
-    function label(text, x, y, size, anchor, weight, family) {
-      var t = add("text", {
-        x: x, y: y, "text-anchor": anchor || "start", "font-size": size || "13",
-        "font-family": family || "IBM Plex Sans, Inter, sans-serif",
-        "font-weight": weight || "600"
+    function arc(a0, a1) {
+      var p0 = pt(a0), p1 = pt(a1);
+      var large = (a1 - a0) > 180 ? 1 : 0;
+      return "M " + p0[0].toFixed(2) + " " + p0[1].toFixed(2) + " A " + r + " " + r + " 0 " + large + " 1 " + p1[0].toFixed(2) + " " + p1[1].toFixed(2);
+    }
+    for (var t = 0; t < 100; t += 5) {
+      var major = t % 25 === 0;
+      var a = (t - 90) * Math.PI / 180;
+      var inner = major ? 168 : 174;
+      var outer = major ? 190 : 184;
+      add("line", {
+        x1: (cx + inner * Math.cos(a)).toFixed(2), y1: (cy + inner * Math.sin(a)).toFixed(2),
+        x2: (cx + outer * Math.cos(a)).toFixed(2), y2: (cy + outer * Math.sin(a)).toFixed(2),
+        stroke: "#1A1A1A", "stroke-width": major ? "1.25" : "0.6"
       });
-      t.textContent = text;
-      return t;
     }
-    function lead(x1, y1, x2, y2) {
-      add("line", { x1: x1, y1: y1, x2: x2, y2: y2, stroke: "#6B4400", "stroke-width": "1" });
+    function tickLabel(frac, text, anchor) {
+      var a = (frac * 360 - 90) * Math.PI / 180;
+      var x = cx + 204 * Math.cos(a);
+      var y = cy + 204 * Math.sin(a);
+      var node = add("text", {
+        x: x.toFixed(2), y: (y + 4).toFixed(2), "text-anchor": anchor,
+        "font-size": "11", "font-family": "IBM Plex Mono, JetBrains Mono, ui-monospace, monospace"
+      });
+      node.textContent = text;
     }
-    var miss = rim(215, rad(total));
-    lead(miss[0], miss[1], 18, 86);
-    label(commas(status.missing) + " missing", 18, 82, "14");
-    var stmt = rim(140, (rad(status.formalized) + rad(stated)) / 2);
-    lead(stmt[0], stmt[1], 18, 236);
-    label(commas(status["statement-only"]) + " statement-only", 18, 232, "14");
-    var form = rim(-35, rad(status.formalized));
-    lead(form[0], form[1], 392, 78);
-    label(commas(status.formalized) + " formalized", 396, 74, "14");
-    var core = rim(25, rad(formalClear));
-    lead(core[0], core[1], 392, 214);
-    label(commas(formalClear) + " no sorry", 396, 210, "14");
-    label("WHERE WE ARE", cx, 16, "11", "middle", "600");
-    label(pctOf(status.formalized, total, 1) + "%", cx, 58, "28", "middle", "800", "Big Shoulders Display, Inter, sans-serif");
-    label("WHERE WE GO", gx, 16, "11", "middle", "600");
-    label("100%", gx, 58, "28", "middle", "800", "Big Shoulders Display, Inter, sans-serif");
-    label(commas(total) + " machine-checked", gx, 292, "13", "middle", "600");
-    label(status.partly + " partly, too few to draw", cx, 292, "12", "middle", "500");
+    tickLabel(0, "0%  ·  100%", "middle");
+    tickLabel(0.25, "25%", "start");
+    tickLabel(0.5, "50%", "middle");
+    tickLabel(0.75, "75%", "end");
+    var cursor = 0;
+    slices.forEach(function (s) {
+      var sweep = 360 * s.n / total;
+      var a0 = cursor, a1 = cursor + sweep;
+      cursor = a1;
+      if (s.id === "missing") {
+        add("path", { d: arc(a0, a1), class: "arc tint", stroke: "#F6E4E1", "pointer-events": "none" });
+      }
+      var path = add("path", {
+        d: arc(a0 + 0.15, a1 - 0.15), class: "arc" + (s.id === "missing" ? " miss" : ""),
+        stroke: s.color, "data-slice": s.id
+      });
+      if (s.id === "missing") path.setAttribute("stroke-dasharray", "7 4");
+      path.addEventListener("mouseenter", function () { show(s.id); });
+      path.addEventListener("focus", function () { show(s.id); });
+      path.addEventListener("click", function () { choose(s); });
+    });
+    if (pills) {
+      pills.textContent = "";
+      slices.forEach(function (s) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "xm-pill";
+        btn.setAttribute("data-slice", s.id);
+        var swatch = document.createElement("i");
+        swatch.style.background = s.id === "missing" ? "transparent" : s.color;
+        swatch.style.boxShadow = s.id === "missing" ? "inset 0 0 0 1.5px #991B1B" : "";
+        var name = document.createElement("span");
+        name.textContent = s.name;
+        var num = document.createElement("b");
+        num.textContent = commas(s.n) + " · " + s.pct + "%";
+        btn.appendChild(swatch); btn.appendChild(name); btn.appendChild(num);
+        btn.addEventListener("mouseenter", function () { show(s.id); });
+        btn.addEventListener("focus", function () { show(s.id); });
+        btn.addEventListener("click", function () { choose(s); });
+        pills.appendChild(btn);
+      });
+      var note = document.createElement("p");
+      note.className = "xm-pill-note";
+      note.textContent = status.partly + " partly formalized. Too few to draw on the ring.";
+      pills.appendChild(note);
+    }
+    function fillReadout(s) {
+      var pct = s ? s.pct + "%" : pctOf(status.formalized, total, 1) + "%";
+      var lab = s ? s.name.toUpperCase() : "FORMALIZED";
+      var frac = s ? (commas(s.n) + " concepts · " + s.pct + "%") : (commas(status.formalized) + " / " + commas(total) + " concepts");
+      var say = s ? s.explain : "Goal: 100% machine-checked";
+      var ex = s && s.examples.length ? s.examples[0] : "";
+      var hint = s ? "Click to filter observatory" : "";
+      readout.innerHTML = "";
+      [["pct", pct], ["lab", lab], ["frac", frac], ["say", say], ["ex", ex], ["hint", hint]].forEach(function (pair) {
+        if (!pair[1]) return;
+        var eln = document.createElement("span");
+        eln.className = pair[0];
+        eln.textContent = pair[1];
+        readout.appendChild(eln);
+      });
+    }
+    function show(id) {
+      if (dial) dial.classList.add("is-on");
+      Array.prototype.forEach.call(svg.querySelectorAll(".arc"), function (node) {
+        node.classList.toggle("hot", node.getAttribute("data-slice") === id);
+      });
+      Array.prototype.forEach.call(document.querySelectorAll(".xm-pill"), function (node) {
+        node.classList.toggle("hot", node.getAttribute("data-slice") === id);
+      });
+      fillReadout(slices.filter(function (s) { return s.id === id; })[0]);
+    }
+    function rest() {
+      if (dial) dial.classList.remove("is-on");
+      Array.prototype.forEach.call(svg.querySelectorAll(".arc"), function (node) { node.classList.remove("hot"); });
+      Array.prototype.forEach.call(document.querySelectorAll(".xm-pill"), function (node) { node.classList.remove("hot"); });
+      fillReadout(null);
+    }
+    function choose(s) {
+      setStatus(s.filter);
+    }
+    readout.onclick = function () { setStatus(""); rest(); };
+    if (dial) {
+      dial.onmouseleave = function () { rest(); };
+    }
+    fillReadout(null);
+    svg.setAttribute("aria-label",
+      status.formalized + " formalized of " + total + ", of which " + formalClear + " use no sorry. " +
+      status["statement-only"] + " statement-only. " + status.missing + " missing. " + status.partly + " partly.");
     if (!snap) return;
     var dated = dateDoc && dateDoc.dated != null ? dateDoc.dated : 0;
     var committed = backlogRow("arxiv-committed");
@@ -1119,8 +1224,7 @@
       var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
       if (parts.length === 3) when = parseInt(parts[2], 10) + " " + months[parseInt(parts[1], 10) - 1] + " " + parts[0];
     }
-    var bits = [];
-    bits.push(commas(dated) + " sourced years");
+    var bits = [commas(dated) + " sourced years"];
     if (committed) bits.push(commas(committed.done) + " arXiv math.* papers committed");
     if (bulk) bits.push(commas(bulk.done) + " bulk extracted");
     if (kernel) bits.push(commas(kernel.done) + " Mathlib kernel signatures");
