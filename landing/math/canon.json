@@ -136,9 +136,9 @@
   {
    "id": "dates",
    "label": "Historical years on concepts in this map",
-   "done": 191,
+   "done": 328,
    "total": 7526,
-   "note": "theorem-dates.json has 481 rows (478 with an integer year). 182 share a Wikidata id with a concept here. 105 of those concepts had no year and received the earliest stated year. 6 already had a different year and were left unchanged."
+   "note": "328 concepts have a verified year. 137 were added from one English Wikipedia sentence that states a single year and does not mention a birth or a death. 4 are in 500 CE or earlier. 6 are from 501 through 1600. Wikidata P575, P571, P577, and P585 at year precision were checked for 1,182 concept ids and added no further year. An existing year was not replaced. theorem-dates.json has 481 rows (478 with an integer year). 182 share a Wikidata id with a concept here. 105 of those concepts had no year and received the earliest stated year. 6 already had a different year and were left unchanged."
   },
   {
    "id": "reservoir",

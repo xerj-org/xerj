@@ -14,20 +14,35 @@
   function asset(name) { return scriptSrc ? new URL(name, scriptSrc).href : name; }
   var graph, entries = {}, snippets = {}, envById = {}, concepts = [], byId = {}, axioms = [];
   var entryList = [], mscNames = {}, auditDoc = null, dateDoc = null, canonDoc = null, ground = null;
-  var CENTURIES = [
-    ["le1600", "≤1600"], ["c17", "17th c."], ["c18", "18th c."],
-    ["c19", "19th c."], ["c20", "20th c."], ["c21", "21st c."], ["undated", "Undated"]
+  var SEGMENTS = [
+    { id: "ant", label: "Antiquity", y0: -800, y1: 500 },
+    { id: "mr", label: "500–1600", y0: 500, y1: 1600, gap: 10 },
+    { id: "e17", label: "1600–1750", y0: 1600, y1: 1750 },
+    { id: "e18", label: "1750–1850", y0: 1750, y1: 1850 },
+    { id: "e19a", label: "1850–1900", y0: 1850, y1: 1900 },
+    { id: "d1900", label: "1900–1930", y0: 1900, y1: 1930 },
+    { id: "d1930", label: "1930–1960", y0: 1930, y1: 1960 },
+    { id: "d1960", label: "1960–1980", y0: 1960, y1: 1980 },
+    { id: "d1980", label: "1980–2000", y0: 1980, y1: 2000 },
+    { id: "y2000", label: "2000–2015", y0: 2000, y1: 2015 },
+    { id: "y2015", label: "2015–2026", y0: 2015, y1: 2026 },
+    { id: "undated", label: "Undated", gap: 22 }
   ];
-  function centuryKey(rec) {
-    if (!rec || rec.year == null) return "undated";
-    var y = rec.year;
-    if (y <= 1600) return "le1600";
-    if (y <= 1700) return "c17";
-    if (y <= 1800) return "c18";
-    if (y <= 1900) return "c19";
-    if (y <= 2000) return "c20";
-    if (y <= 2026) return "c21";
-    return "undated";
+  function segmentFor(year) {
+    if (year == null || year > 2026) return SEGMENTS[SEGMENTS.length - 1];
+    for (var i = 0; i < SEGMENTS.length - 1; i++) {
+      if (year <= SEGMENTS[i].y1) return SEGMENTS[i];
+    }
+    return SEGMENTS[SEGMENTS.length - 1];
+  }
+  function xInSegment(seg, year) {
+    if (!seg || seg.gap || year == null) return (seg.x0 + seg.x1) / 2;
+    var a = seg.id === "ant" ? -800 : seg.y0;
+    var span = seg.y1 - a || 1;
+    var t = (year - a) / span;
+    if (t < 0) t = 0;
+    if (t > 1) t = 1;
+    return seg.x0 + t * (seg.x1 - seg.x0);
   }
   function jitter(id) {
     var h = 2166136261;
@@ -657,25 +672,44 @@
       });
       return;
     }
+    var used = [];
     if (ground) {
-      ground.centuries.forEach(function (lane) {
-        add(lane.label, lane.x, -1.1, ground.z0 - 2.4, "var(--xm-ink)");
+      ground.centuries.forEach(function (lane, i) {
+        var yLab = i % 2 === 0 ? -2.4 : -6.8;
+        var s = project(mvp, lane.x, yLab, ground.z0 - 1);
+        if (s && used.some(function (p) { return Math.abs(p[0] - s[0]) < 78 && Math.abs(p[1] - s[1]) < 16; })) return;
+        if (s) used.push(s);
+        add(lane.label, lane.x, yLab, ground.z0 - 1, "var(--xm-ink)");
+      });
+      (ground.breaks || []).forEach(function (bx) {
+        var s = project(mvp, bx, -9.4, ground.z0 - 1);
+        if (s && used.some(function (p) { return Math.abs(p[0] - s[0]) < 36 && Math.abs(p[1] - s[1]) < 16; })) return;
+        if (s) used.push(s);
+        add("//", bx, -9.4, ground.z0 - 1, "var(--xm-mute)");
       });
       var placed = [];
+      var kernelAt = project(mvp, -14, 7.5, -16);
       ground.branches.forEach(function (branch) {
         var s = project(mvp, -1.5, 0.2, branch.z);
         if (!s) return;
+        if (kernelAt && Math.abs(kernelAt[0] - s[0]) < 96 && Math.abs(kernelAt[1] - s[1]) < 18) return;
         if (placed.some(function (p) { return Math.abs(p[0] - s[0]) < 36 && Math.abs(p[1] - s[1]) < 14; })) return;
+        if (used.some(function (p) { return Math.abs(p[0] - s[0]) < 48 && Math.abs(p[1] - s[1]) < 16; })) return;
         placed.push(s);
         add(branch.label, -1.6, 0.15, branch.z, "var(--xm-mute)");
       });
-      add("kernel axioms", axioms.length ? axioms[Math.floor(axioms.length / 2)].x : 0, 0.4, -10, "var(--xm-axiom)");
+      if (kernelAt) used.push(kernelAt);
+      add("kernel axioms", -14, 7.5, -16, "var(--xm-axiom)");
     } else if (axioms.length) {
       add("layer 0  kernel axioms", axioms[0].x, -0.35 * Y, axioms[0].z, "var(--xm-axiom)");
     }
     var depthMax = graph.max_depth || 0;
     for (var d = 0; d <= depthMax; d += 5) {
-      add(d === 0 ? "L0" : "L" + d, -2.2, d * Y, ground ? ground.z0 : -1.35, "var(--xm-axiom)");
+      var lx = -18, ly = d * Y, lz = ground ? -4 : -1.35;
+      var ls = project(mvp, lx, ly, lz);
+      if (ls && used.some(function (p) { return Math.abs(p[0] - ls[0]) < 88 && Math.abs(p[1] - ls[1]) < 16; })) continue;
+      if (ls) used.push(ls);
+      add(d === 0 ? "L0" : "L" + d, lx, ly, lz, "var(--xm-axiom)");
     }
     if (f.st === "gap" || f.st === "missing" || f.st === "statement-only" || f.st === "partly") {
       add("dependency unknown, in the subject column", (graph.areas[0] || { x: 0 }).x, (graph.max_depth + 3) * 1.15 * Y, 0, "var(--xm-sorry)");
@@ -1152,46 +1186,59 @@
       }
     });
     branches.sort(function (a, b) { return a.code < b.code ? -1 : 1; });
-    var xStep = 18, zStep = 6.5;
-    var xOf = {}, zOf = {};
-    var centuries = CENTURIES.map(function (pair, i) {
-      xOf[pair[0]] = i * xStep;
-      return { id: pair[0], label: pair[1], x: i * xStep };
+    var width = 18, zStep = 6.5, x = 0, breaks = [];
+    var centuries = SEGMENTS.map(function (seg) {
+      var g = seg.gap || 0;
+      if (g) {
+        breaks.push(x + g / 2);
+        x += g;
+      }
+      seg.x0 = x;
+      seg.x1 = x + width;
+      var lane = { id: seg.id, label: seg.label, x: (seg.x0 + seg.x1) / 2 };
+      x += width;
+      return lane;
     });
+    var zOf = {};
     branches.forEach(function (b, i) { b.z = i * zStep; zOf[b.code] = b.z; });
     concepts.forEach(function (c) {
       var rec = byIdDate[c.id];
-      c.century = centuryKey(rec);
       c.year = rec ? rec.year : null;
       c.yearProperty = rec ? rec.property : "";
+      var seg = segmentFor(c.year);
+      c.century = seg.id;
       var j = jitter(c.id || "");
       var code = c.msc ? msc2(c.msc) : "none";
-      c.x = xOf[c.century] + j[0] * 2.2;
+      c.x = xInSegment(seg, c.year);
       c.z = zOf[code] + j[1] * 1.1;
     });
     axioms.forEach(function (a, i) {
-      a.x = (centuries.length * xStep) * (i + 1) / (axioms.length + 1);
+      a.x = -4 + i * 3;
       a.z = -8;
       a.y = 0;
     });
     ground = {
-      x0: 0, x1: (centuries.length - 1) * xStep, z0: 0,
+      x0: 0, x1: x, z0: 0,
       z1: Math.max(0, (branches.length - 1) * zStep),
-      centuries: centuries, branches: branches
+      centuries: centuries, branches: branches, breaks: breaks
     };
     var note = document.getElementById("mh-date-note");
     if (note && dateDoc) {
       var dated = dateDoc.dated || 0;
       var total = dateDoc.entries_total || concepts.length;
+      var py = byIdDate.Q11518;
       note.textContent = dated + " of " + total +
         " concepts have a verified year. " +
-        (total - dated) + " are Undated. " +
+        (total - dated) + " are Undated, on a separate rail. " +
+        "The time axis is gapped: Antiquity, then centuries, then decades and years. A dated concept sits at its verified year inside its segment. " +
         (dateDoc.dated_before_v9 != null ? (dateDoc.dated_before_v9 + " of those years are Wikidata P575, P571, or P577. " +
           ((dateDoc.v9 && dateDoc.v9.wikipedia_intro_added) || 0) + " more come from one explicit Wikipedia phrase, and P585 added " +
           ((dateDoc.v9 && dateDoc.v9.p585_mainsnak_year) || 0) + ". ") : "") +
         (dateDoc.v11 ? (dateDoc.v11.added_to_undated + " concepts gained a year from theorem-dates.json when the Wikidata id matched and the concept had none. " +
           dateDoc.v11.year_conflicts_left_unchanged + " already had a different year and were left unchanged. ") : "") +
-        "Q11518 has no such year, so the Pythagorean theorem is in that lane. " +
+        (dateDoc.v12 ? (dateDoc.v12.added + " concepts gained a year in this pass. ") : "") +
+        (py ? ("The Pythagorean theorem (Q11518) is at year " + py.year + ". ") :
+          "Q11518 has no verified year, so the Pythagorean theorem stays in the Undated lane. ") +
         "A Mathlib list date is the year that list recorded a formalization, and it is not on this axis. " +
         "Height is declaration distance from a kernel axiom. Cyan is formalized with no sorryAx. " +
         "Amber is statement only, partly formalized, or a formalized record whose value uses sorryAx. " +
@@ -1225,9 +1272,9 @@
     var spanZ = ground ? ground.z1 : 10;
     var midY = Math.max(8, depthMax * Y * 0.35);
     homeCam = {
-      yaw: 0.62, pitch: 0.72,
-      dist: Math.max(70, Math.max(spanX, spanZ) * 0.72),
-      tx: spanX * 0.42, ty: midY, tz: spanZ * 0.38
+      yaw: 0.38, pitch: 0.58,
+      dist: Math.max(120, spanX * 0.92),
+      tx: spanX * 0.46, ty: Math.min(midY, 14), tz: 22
     };
     cam = { yaw: homeCam.yaw, pitch: homeCam.pitch, dist: homeCam.dist, tx: homeCam.tx, ty: homeCam.ty, tz: homeCam.tz };
     window.__mh = {

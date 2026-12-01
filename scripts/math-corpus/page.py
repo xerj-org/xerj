@@ -420,6 +420,7 @@ def render(doc: dict) -> str:
   <p class="mh-lead"><strong>Vision</strong> {_e(VISION)}</p>
   <section id="observatory" aria-labelledby="obs-title">
   <h2 class="xm-obs-title" id="obs-title">Centuries and branches</h2>
+  <p class="xm-dek">Gapped timeline: Antiquity → centuries → decades → years; Undated separated.</p>
   <div class="mh-controls">
     <label>Search
       <input id="mh-q" type="search" autocomplete="off" placeholder="Name, declaration, or Q-id" aria-keyshortcuts="/">
@@ -525,7 +526,7 @@ def render(doc: dict) -> str:
   <div class="mh-below">
     <h2>What the picture is</h2>
     <p>{note}</p>
-    <p id="mh-date-note">One horizontal axis is the century of a Wikidata year. The other is the MSC section. Height is declaration distance from a kernel axiom. A record with no P575, P571, or P577 year is in the Undated lane. The Mathlib list date is a formalization year and is not used here. Selecting a node dims the rest and lays its extracted constant walk out as a stack. Cyan is formalized with no sorryAx. Amber is statement only, partly formalized, or a formalized record whose value uses sorryAx. A coral ring is missing. Gold is a kernel axiom.</p>
+    <p id="mh-date-note">The time axis is gapped: Antiquity, then centuries, then decades and years. A dated concept sits at its verified year inside its segment. Undated is a separate rail. The other axis is the MSC section. Height is declaration distance from a kernel axiom. A Mathlib list date is a formalization year and is not used here. Selecting a node dims the rest and lays its extracted constant walk out as a stack. Cyan is formalized with no sorryAx. Amber is statement only, partly formalized, or a formalized record whose value uses sorryAx. A coral ring is missing. Gold is a kernel axiom.</p>
     <p>The records are <a href="environment.json">environment.json</a>. Mathlib declarations were read from the olean cache of <code class="inline">02a839bc624a28155c9f37ede1e7945c955633f4</code> with Lean <code class="inline">v4.37.0-rc1</code>. formal-conjectures declarations were read from that repository at <code class="inline">7efc6d1bc4e8a3ade51d63269ac108058fd6f3cc</code>, whose own toolchain is Lean <code class="inline">v4.33.1</code> and mathlib tag <code class="inline">v4.33.1</code>.</p>
     <h2>Census</h2>
     {_census(doc)}
