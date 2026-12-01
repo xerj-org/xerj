@@ -1,9 +1,9 @@
 {
- "corpus": "dotsystemsdevs--commitmentissues",
+ "corpus": "dotsystemsdevs--commitmentissues-website",
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on github-api, nextjs, stripe queries this for how dotsystemsdevs/commitmentissues implements it: Official death certificates for abandoned GitHub repos (selected work: src/app, src/lib)",
+ "domain": "an agent working on github-api, nextjs, stripe queries this for how dotsystemsdevs/commitmentissues-website implements it: Official death certificates for abandoned GitHub repos (selected work: src/app, src/lib)",
  "repos": [
   {
    "repo": "commitmentissues",

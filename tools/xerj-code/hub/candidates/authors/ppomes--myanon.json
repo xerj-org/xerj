@@ -8,15 +8,15 @@
   {
    "repo": "myanon",
    "url": "https://github.com/ppomes/myanon",
-   "sha": "a34124232c92057bade253cb92d047f8a9f05059",
-   "licence": "author's permission (LICENSE at pin a34124232c92: NOASSERTION; repository: NOASSERTION)",
+   "sha": "4732c807f8045bab8f63a66a346a5b160d5128d1",
+   "licence": "author's permission (LICENSE at pin 4732c807f804: NOASSERTION; repository: NOASSERTION)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T21:30Z",
     "consent_receipt": "b48620d18809",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T21:30Z (receipt b48620d18809); pinned to the default-branch head. LICENSE at pin a34124232c92: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T21:30Z (receipt b48620d18809); pinned to the default-branch head. LICENSE at pin 4732c807f804: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
    }
   }
  ]

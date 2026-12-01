@@ -8,15 +8,15 @@
   {
    "repo": "stepstones",
    "url": "https://github.com/dropout/stepstones",
-   "sha": "88f725419eeac6565c441c7c0d0e05f6b514bb56",
-   "licence": "GPL-3.0 (LICENSE file at pin 88f725419eea, GitHub licence API 2026-11-30)",
+   "sha": "d0344009d47a12a4a2cb98a3bbec17cce4143cb8",
+   "licence": "GPL-3.0 (LICENSE file at pin d0344009d47a, GitHub licence API 2026-12-01)",
    "review": {
     "spdx": "GPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-11-11T19:57Z",
     "consent_receipt": "bcc07f3dcec1",
-    "note": "Inclusion consented by the commit author by email at 2026-11-11T19:57Z (receipt bcc07f3dcec1); selected commit 88f725419eea: \"fix: failing social and stats module tests\". LICENSE file at pin 88f725419eea detected as GPL-3.0 by the GitHub licence API on 2026-11-30; used under that licence with attribution. Pinned to head 88f725419eea (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-11-11T19:57Z (receipt bcc07f3dcec1); selected commit d0344009d47a: \"fix: failing social and stats module tests\". LICENSE file at pin d0344009d47a detected as GPL-3.0 by the GitHub licence API on 2026-12-01; used under that licence with attribution. Pinned to head d0344009d47a (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]
