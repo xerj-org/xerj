@@ -49,8 +49,14 @@
       return;
     }
     if (reduced) return;
+    var stage = document.getElementById("stage");
+    var limit = 720;
+    if (stage) {
+      var top = stage.getBoundingClientRect().top + (window.scrollY || 0);
+      limit = Math.max(240, top);
+    }
     var y = window.scrollY || 0;
-    var t = Math.max(0, Math.min(1, y / 1600));
+    var t = Math.max(0, Math.min(1, y / limit));
     var r = Math.round(237 + (255 - 237) * t);
     var g = Math.round(233 + (255 - 233) * t);
     var b = Math.round(223 + (255 - 223) * t);
@@ -215,6 +221,20 @@
     return "";
   }
 
+  function fillPrompt(c) {
+    var pre = document.getElementById("xm-prompt");
+    if (!pre || !c) return;
+    var msc = c.msc ? msc2(c.msc) : "";
+    pre.textContent = "Help formalize this Xerj Math gap (math.xerj.org).\n\n"
+      + "Name: " + c.title + "\n"
+      + "Id: " + c.id + "\n"
+      + "MSC: " + (msc || "none recorded") + "\n"
+      + "Status: " + statusPhrase(c) + "\n\n"
+      + "1. Write a Lean 4 statement and proof of this result against current Mathlib, using definitions Mathlib already has. Do not use sorry. Do not add axioms beyond the standard Lean kernel axioms.\n"
+      + "2. Check it with lake build.\n"
+      + "3. Bring back the statement, the proof, the declaration name, and the check. Do not open a pull request to Mathlib. There is no bounty and no leaderboard.";
+  }
+
   function highlight(code) {
     var pre = document.createElement("pre");
     pre.className = "xm-code";
@@ -323,20 +343,9 @@
       panel.appendChild(el("h3", "Authors, as the source wrote them"));
       panel.appendChild(el("p", entry.authors.join("; ")));
     }
-    if (c.status === "missing" || c.status === "statement-only") {
-      var invite = document.createElement("div");
-      invite.className = "xm-invite";
-      invite.appendChild(el("h3", "Help formalize this gap"));
-      invite.appendChild(el("p", "One prompt, your tokens. No leaderboard, no bounty, and no pull request to Mathlib."));
-      var cmd = el("p", "python3 scripts/math-corpus/lookup.py " + c.id);
-      cmd.style.fontFamily = '"JetBrains Mono", ui-monospace, monospace';
-      cmd.style.fontSize = "12px";
-      invite.appendChild(cmd);
-      var prompt = document.createElement("pre");
-      prompt.className = "xm-prompt";
-      prompt.textContent = "Using your own model, read " + c.title + " (" + c.id + ", " + statusPhrase(c) + ") with python3 scripts/math-corpus/lookup.py " + c.id + ". Draft a Lean 4 formalization against the pinned Mathlib and check it with lake. Do not open a Mathlib pull request.";
-      invite.appendChild(prompt);
-      panel.appendChild(invite);
+    if (c.status === "missing" || c.status === "statement-only" || c.status === "partly") {
+      fillPrompt(c);
+      panel.appendChild(el("p", "The agent prompt is filled with this gap."));
     }
     var close = el("button", "Reset view");
     close.type = "button";
@@ -842,107 +851,120 @@
       host.appendChild(wrap);
     });
   }
+  function svgEl(name, attrs) {
+    var node = document.createElementNS("http://www.w3.org/2000/svg", name);
+    Object.keys(attrs || {}).forEach(function (k) { node.setAttribute(k, attrs[k]); });
+    return node;
+  }
+  function disk(svg, cx, cy, r, fill, title, onClick) {
+    var c = svgEl("circle", { cx: cx, cy: cy, r: Math.max(1, r), fill: fill, stroke: "#1A1A1A", "stroke-width": "1" });
+    if (title) { var t = svgEl("title"); t.textContent = title; c.appendChild(t); }
+    if (onClick) { c.style.cursor = "pointer"; c.addEventListener("click", onClick); }
+    svg.appendChild(c);
+  }
+  function leader(svg, x1, y1, x2, y2, label) {
+    svg.appendChild(svgEl("line", { x1: x1, y1: y1, x2: x2, y2: y2, stroke: "#6B4400", "stroke-width": "1" }));
+    var t = svgEl("text", { x: x2 + 4, y: y2 + 4, "font-size": "12" });
+    t.textContent = label;
+    svg.appendChild(t);
+  }
   function renderCanon() {
     if (!canonDoc) return;
     var named = canonDoc.named || {};
     var lean = canonDoc.lean || {};
+    var st = named.status || {};
     var hero = document.getElementById("xm-hero-union");
-    if (hero) {
+    if (hero && named.deduplicated) {
       hero.textContent = named.deduplicated.toLocaleString("en-US") +
         " named records after joining this corpus, the literature bridge, and the encyclopedia canon. " +
         "The same Wikidata id, or the same unique title, is counted once.";
     }
-    var host = document.getElementById("mh-gap-union");
-    var note = document.getElementById("mh-gap-union-note");
-    if (host && named.status) {
-      var order = ["formalized", "partly", "statement-only", "missing", "no-lean-status"];
-      var labels = {
-        formalized: "Formalized",
-        partly: "Partly",
-        "statement-only": "Statement only",
-        missing: "Missing",
-        "no-lean-status": "No Lean status"
-      };
+    var cov = document.getElementById("mh-gap-coverage");
+    if (cov && st.formalized) {
+      var formal = st.formalized;
+      var stated = (st["statement-only"] || 0) + (st.partly || 0);
+      var outerN = (st.missing || 0) + (st["no-lean-status"] || 0);
       var total = named.deduplicated;
-      host.textContent = "";
-      var wrap = document.createElement("div");
-      wrap.className = "mh-bar-row";
-      var lab = document.createElement("span");
-      lab.textContent = "Joined records";
-      var bar = document.createElement("div");
-      bar.className = "mh-bar";
-      order.forEach(function (st) {
-        if (!named.status[st]) return;
-        var b = document.createElement("button");
-        b.type = "button";
-        b.className = st;
-        b.style.width = (100 * named.status[st] / total) + "%";
-        b.textContent = named.status[st] / total > 0.08 ? String(named.status[st]) : "";
-        b.title = labels[st] + " " + named.status[st];
-        b.style.cursor = "default";
-        bar.appendChild(b);
+      var th = { formalized: 0, "statement-only": 0, missing: 0, all: 0 };
+      entryList.forEach(function (e) {
+        if (e.kind !== "theorem") return;
+        th.all++;
+        th[e.formalization_status] = (th[e.formalization_status] || 0) + 1;
       });
-      var n = document.createElement("span");
-      n.className = "mh-bar-n";
-      n.textContent = String(total);
-      wrap.appendChild(lab); wrap.appendChild(bar); wrap.appendChild(n);
-      host.appendChild(wrap);
+      cov.textContent = "";
+      var svg = svgEl("svg", { class: "xm-set", viewBox: "0 0 760 340", role: "img" });
+      var R = 128, cx = 150, cy = 176;
+      var rForm = R * Math.sqrt(formal / total);
+      var rStated = R * Math.sqrt((formal + stated) / total);
+      disk(svg, cx, cy, R, "rgba(107,68,0,0.12)", "Missing " + st.missing + ". Encyclopedia only " + st["no-lean-status"] + ".", function () { setStatus("missing"); });
+      disk(svg, cx, cy, rStated, "rgba(255,196,0,0.55)", "Statement only " + st["statement-only"] + ". Partly " + st.partly + ".", function () { setStatus("statement-only"); });
+      disk(svg, cx, cy, rForm, "#1A1A1A", "Formalized " + formal, function () { setStatus("formalized"); });
+      leader(svg, cx + rForm, cy - 8, 300, 78, formal.toLocaleString("en-US") + " formalized");
+      leader(svg, cx + rStated, cy - 20, 300, 118, stated.toLocaleString("en-US") + " statement or partly");
+      leader(svg, cx + R, cy + 16, 300, 164, outerN.toLocaleString("en-US") + " missing or encyclopedia-only");
+      var cap = svgEl("text", { x: 16, y: 24, "font-size": "13" });
+      cap.textContent = total.toLocaleString("en-US") + " joined records. The rings partition that total.";
+      svg.appendChild(cap);
+      var miss = th.missing || 0;
+      var inLean = th.all - miss;
+      var lensX = 600, lensY = 168, rAll = 72;
+      var rIn = th.all ? rAll * Math.sqrt(Math.max(inLean, 1) / th.all) : 8;
+      disk(svg, lensX, lensY, rAll, "rgba(143,36,39,0.16)", miss + " of " + th.all + " theorems have no Lean declaration", function () {
+        document.getElementById("mh-kind").value = "theorem";
+        setStatus("missing");
+      });
+      disk(svg, lensX, lensY, rIn, "#6B4400", (th.formalized || 0) + " formalized and " + (th["statement-only"] || 0) + " statement only", function () {
+        document.getElementById("mh-kind").value = "theorem";
+        setStatus("formalized");
+      });
+      var side = svgEl("text", { x: 500, y: 268, "font-size": "12" });
+      side.textContent = miss.toLocaleString("en-US") + " of " + th.all + " theorems missing (" + pct(miss, th.all) + "%)";
+      svg.appendChild(side);
+      cov.appendChild(svg);
     }
+    var note = document.getElementById("mh-gap-union-note");
     if (note && named.clusters_by_family) {
-      var f = named.clusters_by_family;
+      var fam = named.clusters_by_family;
+      var shared = named.deduplicated - fam.literature_only - fam.encyclopedia_only - fam.core_only;
       note.textContent = "Raw records " + named.raw.toLocaleString("en-US") +
-        ". After the join: literature only " + f.literature_only.toLocaleString("en-US") +
-        ", encyclopedia only " + f.encyclopedia_only.toLocaleString("en-US") +
-        ", this corpus only " + f.core_only.toLocaleString("en-US") +
-        ", shared " + (named.deduplicated - f.literature_only - f.encyclopedia_only - f.core_only).toLocaleString("en-US") +
-        ". Missing means a source recorded no Lean declaration. No Lean status means the record is only in an encyclopedia and this build did not judge it. " +
-        "Mathlib surface declarations on this pin: " + lean.mathlib_surface_declarations.toLocaleString("en-US") +
-        ". External Lean 4 declarations: " + lean.external_declarations.toLocaleString("en-US") +
-        ". Reservoir packages: " + lean.reservoir_packages + " (" + lean.reservoir_math_related + " math-related). MSC 2020 codes: " + lean.msc_codes + ".";
+        ". After the join: literature only " + fam.literature_only.toLocaleString("en-US") +
+        ", encyclopedia only " + fam.encyclopedia_only.toLocaleString("en-US") +
+        ", this corpus only " + fam.core_only.toLocaleString("en-US") +
+        ", shared " + shared.toLocaleString("en-US") +
+        ". Missing means a source recorded no Lean declaration. No Lean status means the record is only in an encyclopedia.";
     }
     var leanHost = document.getElementById("mh-gap-lean");
-    if (leanHost && lean.external_projects) {
+    if (leanHost && lean.mathlib_surface_declarations) {
       leanHost.textContent = "";
-      var cap = document.createElement("p");
-      cap.className = "xm-note";
-      cap.textContent = "Declarations read from six external Lean 4 projects. Proved here means the extractor marked the declaration proved. sorry is the extractor's sorry count. These are not added to the named-record total.";
-      leanHost.appendChild(cap);
-      lean.external_projects.forEach(function (p) {
-        var wrap = document.createElement("div");
-        wrap.className = "mh-bar-row";
-        var lab = document.createElement("span");
-        lab.textContent = p.id;
-        var bar = document.createElement("div");
-        bar.className = "mh-bar";
-        var proved = document.createElement("button");
-        proved.type = "button";
-        proved.className = "formalized";
-        proved.style.width = (100 * p.proved / p.declarations) + "%";
-        proved.textContent = String(p.proved);
-        proved.title = "proved " + p.proved;
-        var sorry = document.createElement("button");
-        sorry.type = "button";
-        sorry.className = "statement-only";
-        if (p.sorry) {
-          sorry.style.width = (100 * p.sorry / p.declarations) + "%";
-          sorry.textContent = p.sorry / p.declarations > 0.08 ? String(p.sorry) : "";
-          sorry.title = "sorry " + p.sorry;
-        }
-        var rest = document.createElement("button");
-        rest.type = "button";
-        rest.className = "no-lean-status";
-        var other = p.declarations - p.proved - p.sorry;
-        rest.style.width = (100 * other / p.declarations) + "%";
-        rest.title = "other declarations " + other;
-        bar.appendChild(proved);
-        if (p.sorry) bar.appendChild(sorry);
-        if (other > 0) bar.appendChild(rest);
-        var n = document.createElement("span");
-        n.className = "mh-bar-n";
-        n.textContent = String(p.declarations);
-        wrap.appendChild(lab); wrap.appendChild(bar); wrap.appendChild(n);
-        leanHost.appendChild(wrap);
+      var svg2 = svgEl("svg", { class: "xm-set", viewBox: "0 0 760 320", role: "img" });
+      var base = lean.mathlib_surface_declarations;
+      var Rm = 100;
+      disk(svg2, 130, 140, Rm, "rgba(26,26,26,0.08)", "Mathlib surface declarations " + base);
+      var docN = (auditDoc && auditDoc.with_docstring) || 0;
+      var citeN = (auditDoc && auditDoc.with_citation) || 0;
+      if (docN) disk(svg2, 130, 140, Rm * Math.sqrt(docN / base), "rgba(107,68,0,0.38)", docN + " with a docstring");
+      if (citeN) disk(svg2, 130, 140, Math.max(5, Rm * Math.sqrt(citeN / base)), "#FFC400", citeN + " docstrings cite a URL, DOI, or arXiv");
+      leader(svg2, 230, 140, 250, 36, base.toLocaleString("en-US") + " Mathlib surface");
+      leader(svg2, 130, 40, 250, 64, docN.toLocaleString("en-US") + " with a docstring");
+      leader(svg2, 150, 140, 250, 92, citeN.toLocaleString("en-US") + " with a citation");
+      (lean.external_projects || []).forEach(function (proj, i) {
+        var ang = -1.1 + i * 0.42;
+        var rad = Math.max(8, Rm * Math.sqrt(proj.declarations / base));
+        var px = 560 + Math.cos(ang) * 78;
+        var py = 130 + Math.sin(ang) * 88;
+        disk(svg2, px, py, rad, "rgba(255,196,0,0.5)", proj.id + ": " + proj.declarations + " declarations, " + proj.proved + " proved, " + proj.sorry + " sorry");
+        var short = proj.id.replace("mathlib-", "");
+        var lab = svgEl("text", { x: px, y: py - rad - 4, "text-anchor": "middle", "font-size": "11" });
+        lab.textContent = short + " " + proj.declarations.toLocaleString("en-US");
+        svg2.appendChild(lab);
       });
+      disk(svg2, 400, 270, Math.max(9, Rm * Math.sqrt(lean.reservoir_packages / base)), "#FFFFFF", lean.reservoir_packages + " Reservoir packages, " + lean.reservoir_math_related + " math-related");
+      disk(svg2, 500, 270, Math.max(11, Rm * Math.sqrt(lean.msc_codes / base)), "rgba(107,68,0,0.18)", lean.msc_codes + " MSC 2020 codes");
+      var foot = svgEl("text", { x: 16, y: 308, "font-size": "12" });
+      foot.textContent = "External projects " + lean.external_declarations.toLocaleString("en-US") +
+        ". Reservoir " + lean.reservoir_packages + " (" + lean.reservoir_math_related + " math-related). MSC codes " + lean.msc_codes + ". These are not subsets of one another.";
+      svg2.appendChild(foot);
+      leanHost.appendChild(svg2);
     }
   }
 
@@ -993,45 +1015,15 @@
     if (copy && !copy.dataset.bound) {
       copy.dataset.bound = "1";
       copy.addEventListener("click", function () {
-        var text = document.getElementById("xm-cmd").textContent;
+        var text = document.getElementById("xm-prompt").textContent;
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).catch(function () {});
       });
     }
-    var kinds = [
-      ["theorem", "Theorems"],
-      ["conjecture", "Conjectures"],
-      ["problem", "Textbook problems"],
-      ["topic", "Topics"]
-    ];
-    renderBars(cov, kinds.map(function (pair) {
-      var counts = { formalized: 0, partly: 0, "statement-only": 0, missing: 0 };
-      var total = 0;
-      entryList.forEach(function (e) {
-        if (e.kind !== pair[0]) return;
-        total++;
-        counts[e.formalization_status] = (counts[e.formalization_status] || 0) + 1;
-      });
-      return { label: pair[1], counts: counts, total: total };
-    }));
-    if (funnel && auditDoc) {
-      var steps = [
-        [auditDoc.surface, "surface declarations"],
-        [auditDoc.with_docstring, "with a docstring"],
-        [auditDoc.with_citation, "docstring cites a URL, DOI, or arXiv"],
-        [auditDoc.identity_attribute_lines, "@[wikidata] or @[stacks] lines"]
-      ];
-      var logMax = Math.log(steps[0][0]) / Math.LN10;
-      funnel.textContent = "";
-      steps.forEach(function (step) {
-        var b = document.createElement("button");
-        b.type = "button";
-        b.style.width = Math.max(18, 100 * (Math.log(step[0]) / Math.LN10) / logMax) + "%";
-        b.textContent = step[0].toLocaleString("en-US") + "  " + step[1] + "  (" + pct(step[0], steps[0][0]) + "%)";
-        funnel.appendChild(b);
-      });
-      var note = document.getElementById("mh-gap-funnel-note");
-      if (note) note.textContent = "Mathlib " + auditDoc.commit.slice(0, 12) + ", Lean " + auditDoc.lean +
-        ". Bar length is the log of the count. " + auditDoc.method;
+    if (funnel) funnel.textContent = "";
+    if (auditDoc) {
+      var noteF = document.getElementById("mh-gap-funnel-note");
+      if (noteF) noteF.textContent = "Mathlib " + auditDoc.commit.slice(0, 12) + ", Lean " + auditDoc.lean +
+        ". Disk area follows the count. " + auditDoc.method;
     }
     var py = document.getElementById("mh-pyth");
     if (py && !py.dataset.bound) {

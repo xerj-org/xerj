@@ -188,34 +188,28 @@ def render(doc: dict) -> str:
     font-family: "Big Shoulders Display", Inter, sans-serif; font-weight: 700;
     font-size: clamp(28px, 3vw, 40px); line-height: 0.95; margin: 12px 0 10px; max-width: 22ch;
   }}
-  .xm-invite {{
-    background: #FFFFFF; border: 1px solid var(--z-line); padding: 16px 16px 14px;
-    font-family: Inter, system-ui, sans-serif; border-radius: 0;
+  .xm-prompt-card {{
+    background: #FFFFFF; border: 1px solid var(--z-brand-deep, #8A5A00); margin: 0;
   }}
-  .xm-invite h2 {{
-    font-family: "Big Shoulders Display", Inter, sans-serif; font-weight: 800;
-    font-size: 32px; margin: 0 0 8px; line-height: 0.92; text-transform: none;
-  }}
-  .xm-invite p {{ margin: 0 0 8px; font-size: 15px; line-height: 1.4; }}
-  .xm-cmd {{
-    display: flex; gap: 8px; align-items: center; background: var(--z-code-bg, #F3F4F6);
-    border: 1px solid var(--z-line); padding: 6px 8px; margin: 0 0 8px; border-radius: 0;
-  }}
-  .xm-cmd code {{
-    font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px;
-    white-space: nowrap; overflow-x: auto; flex: 1;
-  }}
-  .xm-cmd button, .xm-invite button {{
+  .xm-prompt-card .bar {{
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 10px 14px; border-bottom: 1px solid var(--z-line);
     font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 12px; font-weight: 600;
-    letter-spacing: 0.08em; text-transform: uppercase;
-    background: var(--z-brand, #FFC400); color: var(--z-on-brand, #1A1A1A); border: 0;
-    border-radius: 0; padding: 6px 10px; cursor: pointer;
+    letter-spacing: 0.08em; text-transform: uppercase; color: var(--z-mute);
   }}
-  .xm-prompt {{
-    font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; line-height: 1.45;
-    white-space: pre-wrap; margin: 0; max-height: 180px; overflow: auto;
-    border-top: 1px solid var(--xm-line); padding-top: 8px;
+  .xm-prompt-card pre {{
+    white-space: pre-wrap; overflow-wrap: anywhere; font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 13px; line-height: 1.55; margin: 0; padding: 14px; color: var(--z-ink);
+    background: none; border: 0; max-height: 280px; overflow: auto;
   }}
+  .xm-prompt-card .copy {{
+    font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 14px; font-weight: 600;
+    padding: 8px 14px; cursor: pointer; white-space: nowrap;
+    background: #FFC400; color: #1A1A1A; border: 1px solid #8A5A00;
+  }}
+  .xm-set {{ width: 100%; height: auto; display: block; }}
+  .xm-set text {{ font-family: "IBM Plex Sans", Inter, sans-serif; fill: #1A1A1A; }}
+  html[data-theme="night"] .xm-set text {{ fill: var(--xm-ink); }}
   .mh-lead {{ margin: 0 0 4px; max-width: 78ch; font-size: 15px; line-height: 1.4; }}
   .mh-lead strong {{ font-family: "IBM Plex Sans", Inter, sans-serif; font-weight: 600; letter-spacing: 0.14em;
     text-transform: uppercase; font-size: 12px; color: var(--z-accent); margin-right: 8px; }}
@@ -241,7 +235,7 @@ def render(doc: dict) -> str:
     line-height: 0.92; margin: 28px 0 8px; text-transform: none;
   }}
   .mh-stage {{
-    position: relative; height: 78vh; min-height: 640px;
+    position: relative; height: 520px; min-height: 480px;
     border: 1px solid var(--z-line); background: #FFFFFF;
   }}
   html[data-theme="night"] .mh-stage {{ background: #070A12; border-color: var(--xm-line); }}
@@ -339,7 +333,7 @@ def render(doc: dict) -> str:
     margin: 0; padding: 14px 16px 12px; background: #FFFFFF;
     border: 1px solid var(--z-line); border-radius: 0; max-width: none;
   }}
-  html[data-theme="night"] .xm-fig, html[data-theme="night"] .xm-invite {{
+  html[data-theme="night"] .xm-fig, html[data-theme="night"] .xm-prompt-card {{
     background: var(--xm-panel); border-color: var(--xm-line);
   }}
   .xm-fig figcaption {{
@@ -416,51 +410,8 @@ def render(doc: dict) -> str:
   <h1>Xerj Math</h1>
   <p class="mh-lead"><strong>Mission</strong> {_e(MISSION)}</p>
   <p class="mh-lead"><strong>Vision</strong> {_e(VISION)}</p>
-  <p class="xm-hero-stat" id="xm-hero-stat">The paper-to-Lean gap in this build.</p>
-  <p class="xm-dek" id="xm-hero-union"></p>
-  <section class="mh-gap" id="gap" aria-labelledby="gap-title">
-    <h2 id="gap-title" class="xm-sr">The gap between paper math and Lean</h2>
-    <div class="xm-fold">
-      <figure class="xm-fig">
-        <figcaption><span>Fig. 1</span> Coverage and proof gap by source</figcaption>
-        <div class="mh-legend" id="mh-gap-legend"></div>
-        <div id="mh-gap-coverage"></div>
-        <p class="xm-note" id="mh-gap-cov">Counts load with the corpus.</p>
-        <div id="mh-gap-union"></div>
-        <p class="xm-note" id="mh-gap-union-note"></p>
-      </figure>
-      <aside class="xm-invite" id="xm-invite">
-        <h2>Help formalize the missing math</h2>
-        <p>One prompt, your tokens. Look up an open gap, draft the Lean 4 statement in your own agent, and check it locally. No leaderboard, no bounty, and no pull request to Mathlib.</p>
-        <div class="xm-cmd">
-          <code id="xm-cmd">python3 scripts/math-corpus/lookup.py --gaps</code>
-          <button type="button" id="xm-copy">Copy</button>
-        </div>
-        <pre class="xm-prompt" id="xm-prompt">Using your own model, read an open Xerj Math gap with python3 scripts/math-corpus/lookup.py --gaps. Draft a Lean 4 formalization of one missing or statement-only result against the pinned Mathlib. Check it with lake on your machine. Send the statement and the check back as a note on this corpus. Do not open a Mathlib pull request.</pre>
-      </aside>
-    </div>
-    <p>{_e(DIFFERENTIATOR)} A paper says “Pythagorean theorem”. This mathlib states <code class="inline">EuclideanGeometry.dist_sq_eq_dist_sq_add_dist_sq_iff_angle_eq_pi_div_two</code>. The elaborated walk still passes through <code class="inline">Rat.linearOrder</code>, <code class="inline">Real.instMul</code>, and <code class="inline">NormedDivisionRing.toNormMulClass</code>.</p>
-    <figure class="xm-fig">
-      <figcaption><span>Fig. 2</span> Naming and identity funnel</figcaption>
-      <p class="xm-note" id="mh-gap-funnel-note"></p>
-      <div id="mh-gap-funnel"></div>
-      <div id="mh-gap-lean"></div>
-      <div class="mh-callout">
-        <div><strong>Paper</strong> Pythagorean theorem</div>
-        <div><strong>Lean</strong> <code>EuclideanGeometry.dist_sq_eq_dist_sq_add_dist_sq_iff_angle_eq_pi_div_two</code></div>
-        <button type="button" id="mh-pyth">Open this theorem in the observatory</button>
-      </div>
-    </figure>
-    <figure class="xm-fig">
-      <figcaption><span>Fig. 3</span> MSC 2020 coverage and gaps</figcaption>
-      <div class="mh-toggle">
-        <button type="button" id="mh-msc-gaps" aria-pressed="true">Most gaps</button>
-        <button type="button" id="mh-msc-all" aria-pressed="false">Most concepts</button>
-      </div>
-      <div id="mh-gap-msc"></div>
-      <p class="xm-note">A one-digit code in the source is read as its two-digit section. A row shows the entries whose first code falls in that section.</p>
-    </figure>
-  </section>
+  <section id="observatory" aria-labelledby="obs-title">
+  <h2 class="xm-obs-title" id="obs-title">Centuries and branches</h2>
   <div class="mh-controls">
     <label>Search
       <input id="mh-q" type="search" autocomplete="off" placeholder="Name, declaration, or Q-id" aria-keyshortcuts="/">
@@ -495,10 +446,9 @@ def render(doc: dict) -> str:
     </label>
     <button type="button" id="mh-reset">Reset view</button>
   </div>
-  <h2 class="xm-obs-title">Centuries and branches</h2>
   <p class="mh-census-line" id="mh-census-line">{_e(line)}</p>
   <div class="mh-stage" id="stage">
-    <canvas id="mh-graph" tabindex="0" aria-label="Layered observatory. Kernel axioms at the base, subjects as columns, height as declaration distance. Arrow keys orbit, plus and minus zoom, escape leaves a walk."></canvas>
+    <canvas id="mh-graph" tabindex="0" aria-label="Layered observatory. Kernel axioms at the base, centuries across, MSC sections in depth, height as declaration distance. Arrow keys orbit, plus and minus zoom, escape leaves a walk."></canvas>
     <div id="mh-labels" aria-hidden="true"></div>
     <div class="xm-key" aria-hidden="true">
       <span><i class="proved"></i>Proved</span>
@@ -510,6 +460,52 @@ def render(doc: dict) -> str:
     <ul id="mh-hits" hidden></ul>
     <aside id="mh-panel" hidden aria-live="polite"></aside>
   </div>
+  </section>
+  <p class="xm-hero-stat" id="xm-hero-stat">The paper-to-Lean gap in this build.</p>
+  <p class="xm-dek" id="xm-hero-union"></p>
+  <section class="mh-gap" id="gap" aria-labelledby="gap-title">
+    <h2 id="gap-title" class="xm-sr">The gap between paper math and Lean</h2>
+    <div class="xm-fold">
+      <figure class="xm-fig">
+        <figcaption><span>Fig. 1</span> The formalization gap as superposed sets</figcaption>
+        <div class="mh-legend" id="mh-gap-legend"></div>
+        <div id="mh-gap-coverage"></div>
+        <p class="xm-note" id="mh-gap-cov">Counts load with the corpus.</p>
+        <div id="mh-gap-union"></div>
+        <p class="xm-note" id="mh-gap-union-note"></p>
+      </figure>
+      <div class="xm-prompt-card" id="xm-invite">
+        <div class="bar"><span>Give this to your AI agent</span><button type="button" class="copy" id="xm-copy">Copy the prompt</button></div>
+        <pre id="xm-prompt">Help formalize one open gap in Xerj Math (math.xerj.org).
+
+1. Pick a missing theorem from the observatory. Prefer one with a Wikidata id or an MSC section.
+2. Write a Lean 4 statement and proof of that result against current Mathlib, using definitions Mathlib already has. Do not use sorry. Do not add axioms beyond the standard Lean kernel axioms.
+3. Check it with lake build.
+4. Bring back the statement, the proof, the declaration name, and the check. Do not open a pull request to Mathlib. There is no bounty and no leaderboard.</pre>
+      </div>
+    </div>
+    <p>{_e(DIFFERENTIATOR)} A paper says “Pythagorean theorem”. This mathlib states <code class="inline">EuclideanGeometry.dist_sq_eq_dist_sq_add_dist_sq_iff_angle_eq_pi_div_two</code>. The elaborated walk still passes through <code class="inline">Rat.linearOrder</code>, <code class="inline">Real.instMul</code>, and <code class="inline">NormedDivisionRing.toNormMulClass</code>.</p>
+    <figure class="xm-fig">
+      <figcaption><span>Fig. 2</span> Lean declarations as proportioned sets</figcaption>
+      <p class="xm-note" id="mh-gap-funnel-note"></p>
+      <div id="mh-gap-funnel"></div>
+      <div id="mh-gap-lean"></div>
+      <div class="mh-callout">
+        <div><strong>Paper</strong> Pythagorean theorem</div>
+        <div><strong>Lean</strong> <code>EuclideanGeometry.dist_sq_eq_dist_sq_add_dist_sq_iff_angle_eq_pi_div_two</code></div>
+        <button type="button" id="mh-pyth">Open this theorem in the observatory</button>
+      </div>
+    </figure>
+    <figure class="xm-fig">
+      <figcaption><span>Fig. 3</span> MSC 2020 coverage and gaps</figcaption>
+      <div class="mh-toggle">
+        <button type="button" id="mh-msc-gaps" aria-pressed="true">Most gaps</button>
+        <button type="button" id="mh-msc-all" aria-pressed="false">Most concepts</button>
+      </div>
+      <div id="mh-gap-msc"></div>
+      <p class="xm-note">A one-digit code in the source is read as its two-digit section. A row shows the entries whose first code falls in that section.</p>
+    </figure>
+  </section>
   <div id="mh-fallback" hidden>
     <p>This browser has no WebGL. Choosing a result still shows the flattened declaration path from an axiom and the declaration source.</p>
     <ol id="mh-flat"></ol>
@@ -525,7 +521,7 @@ def render(doc: dict) -> str:
     {_rules(prov["status_rules"])}
     <p>Two entries from the 1000+ list are never merged. A Freek-list row or a Mathlib outline topic joins a concept only when the title matches exactly one concept. A formal-conjectures declaration joins only when its Lean name matches exactly one declaration already on a concept.</p>
     <h2>Asking an agent</h2>
-    <p>There is no new MCP tool. Offline, <code class="inline">python3 scripts/math-corpus/lookup.py "Pythagorean theorem"</code> reads <code class="inline">formalization_status</code>. The pack recipe is <code class="inline">tools/packs/math-formalization/recipe.toml</code>. The same records are <a href="data.json">data.json</a>. The graph is <a href="graph.json">graph.json</a>.</p>
+    <p>There is no new MCP tool. The prompt under the figures is what an agent should receive. The same records are <a href="data.json">data.json</a>. The graph is <a href="graph.json">graph.json</a>. The joined counts are <a href="canon.json">canon.json</a>.</p>
     <h2>Not in this version</h2>
     <ul>
       <li>An olean for a declaration that was not in either cache. Those concepts stay unplaced. Nothing is filled in by matching names in source text.</li>
