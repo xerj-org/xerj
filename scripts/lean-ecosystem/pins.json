@@ -1,0 +1,77 @@
+{
+  "note": "Pinned public commits ingested by scripts/lean-ecosystem/extract.py. Mathlib is limited to Archive/ and Counterexamples/.",
+  "projects": [
+    {
+      "id": "flt",
+      "title": "Fermat's Last Theorem",
+      "github": "ImperialCollegeLondon/FLT",
+      "url": "https://github.com/ImperialCollegeLondon/FLT",
+      "clone": "FLT",
+      "commit": "9b206551518fab091d7c5170fece4e0f414646cc",
+      "lean_toolchain": "leanprover/lean4:v4.36.0-rc1",
+      "license": "Apache-2.0",
+      "include": [],
+      "olean_prefixes": ["FLT", "FLTTest", "FermatsLastTheorem"]
+    },
+    {
+      "id": "pnt",
+      "title": "Prime Number Theorem",
+      "github": "AlexKontorovich/PrimeNumberTheoremAnd",
+      "url": "https://github.com/AlexKontorovich/PrimeNumberTheoremAnd",
+      "clone": "PrimeNumberTheoremAnd",
+      "commit": "471f10c8164d59ed782680c5cd5d884e632e43c9",
+      "lean_toolchain": "leanprover/lean4:v4.36.0",
+      "license": "Apache-2.0",
+      "include": [],
+      "olean_prefixes": ["PrimeNumberTheoremAnd"]
+    },
+    {
+      "id": "pfr",
+      "title": "Polynomial Freiman-Ruzsa",
+      "github": "teorth/pfr",
+      "url": "https://github.com/teorth/pfr",
+      "clone": "pfr",
+      "commit": "e41b48166c47ec1bbd9af95cb500a8f69b7bd7a8",
+      "lean_toolchain": "leanprover/lean4:v4.37.0-rc1",
+      "license": "Apache-2.0",
+      "include": [],
+      "olean_prefixes": ["PFR", "PFRPalomar"]
+    },
+    {
+      "id": "carleson",
+      "title": "Carleson's theorem",
+      "github": "fpvandoorn/carleson",
+      "url": "https://github.com/fpvandoorn/carleson",
+      "clone": "carleson",
+      "commit": "f7487cc9da4d1e73f009dc0280cd5b958f3e2c78",
+      "lean_toolchain": "leanprover/lean4:v4.36.0-rc1",
+      "license": "Apache-2.0",
+      "include": [],
+      "olean_prefixes": ["Carleson", "Challenge", "Solution"]
+    },
+    {
+      "id": "mathlib-archive",
+      "title": "Mathlib Archive",
+      "github": "leanprover-community/mathlib4",
+      "url": "https://github.com/leanprover-community/mathlib4",
+      "clone": "mathlib4",
+      "commit": "02a839bc624a28155c9f37ede1e7945c955633f4",
+      "lean_toolchain": "leanprover/lean4:v4.37.0-rc1",
+      "license": "Apache-2.0",
+      "include": ["Archive"],
+      "olean_prefixes": ["Archive"]
+    },
+    {
+      "id": "mathlib-counterexamples",
+      "title": "Mathlib Counterexamples",
+      "github": "leanprover-community/mathlib4",
+      "url": "https://github.com/leanprover-community/mathlib4",
+      "clone": "mathlib4",
+      "commit": "02a839bc624a28155c9f37ede1e7945c955633f4",
+      "lean_toolchain": "leanprover/lean4:v4.37.0-rc1",
+      "license": "Apache-2.0",
+      "include": ["Counterexamples"],
+      "olean_prefixes": ["Counterexamples"]
+    }
+  ]
+}

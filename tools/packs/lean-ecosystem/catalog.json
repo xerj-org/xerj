@@ -1,0 +1,212 @@
+{
+  "extract_seconds": 10.629,
+  "projects": [
+    {
+      "blueprint_commands": {
+        "lean": 187,
+        "leanok": 270,
+        "uses": 219
+      },
+      "blueprint_linked_theorems": 99,
+      "blueprint_nodes": 187,
+      "by_kind": {
+        "abbrev": 135,
+        "class": 37,
+        "def": 686,
+        "lemma": 1372,
+        "structure": 22,
+        "theorem": 1026
+      },
+      "commit": "9b206551518fab091d7c5170fece4e0f414646cc",
+      "declarations": 3278,
+      "extraction_method": "olean",
+      "github": "ImperialCollegeLondon/FLT",
+      "id": "flt",
+      "include": [],
+      "lean_files_checkout": 265,
+      "lean_files_indexed": 239,
+      "lean_toolchain": "leanprover/lean4:v4.36.0-rc1",
+      "license": "Apache-2.0",
+      "proved": 2351,
+      "sorry": 47,
+      "sorry_any_kind": 70,
+      "theorems_and_lemmas": 2398,
+      "title": "Fermat's Last Theorem",
+      "url": "https://github.com/ImperialCollegeLondon/FLT"
+    },
+    {
+      "blueprint_commands": {
+        "lean": 2,
+        "leanok": 3,
+        "uses": 10
+      },
+      "blueprint_linked_theorems": 1,
+      "blueprint_nodes": 2,
+      "by_kind": {
+        "abbrev": 38,
+        "class": 2,
+        "def": 647,
+        "lemma": 2460,
+        "structure": 16,
+        "theorem": 3950
+      },
+      "commit": "471f10c8164d59ed782680c5cd5d884e632e43c9",
+      "declarations": 7113,
+      "extraction_method": "source",
+      "github": "AlexKontorovich/PrimeNumberTheoremAnd",
+      "id": "pnt",
+      "include": [],
+      "lean_files_checkout": 235,
+      "lean_files_indexed": 227,
+      "lean_toolchain": "leanprover/lean4:v4.36.0",
+      "license": "Apache-2.0",
+      "proved": 6185,
+      "sorry": 225,
+      "sorry_any_kind": 227,
+      "theorems_and_lemmas": 6410,
+      "title": "Prime Number Theorem",
+      "url": "https://github.com/AlexKontorovich/PrimeNumberTheoremAnd"
+    },
+    {
+      "blueprint_commands": {
+        "lean": 213,
+        "leanok": 409,
+        "uses": 233
+      },
+      "blueprint_linked_theorems": 225,
+      "blueprint_nodes": 213,
+      "by_kind": {
+        "abbrev": 22,
+        "class": 3,
+        "def": 110,
+        "inductive": 4,
+        "lemma": 832,
+        "structure": 5,
+        "theorem": 153
+      },
+      "commit": "e41b48166c47ec1bbd9af95cb500a8f69b7bd7a8",
+      "declarations": 1129,
+      "extraction_method": "olean",
+      "github": "teorth/pfr",
+      "id": "pfr",
+      "include": [],
+      "lean_files_checkout": 74,
+      "lean_files_indexed": 68,
+      "lean_toolchain": "leanprover/lean4:v4.37.0-rc1",
+      "license": "Apache-2.0",
+      "proved": 973,
+      "sorry": 12,
+      "sorry_any_kind": 12,
+      "theorems_and_lemmas": 985,
+      "title": "Polynomial Freiman-Ruzsa",
+      "url": "https://github.com/teorth/pfr"
+    },
+    {
+      "blueprint_commands": {
+        "lean": 281,
+        "leanok": 361,
+        "uses": 118
+      },
+      "blueprint_linked_theorems": 229,
+      "blueprint_nodes": 179,
+      "by_kind": {
+        "abbrev": 48,
+        "class": 23,
+        "def": 443,
+        "inductive": 2,
+        "lemma": 2050,
+        "structure": 15,
+        "theorem": 554
+      },
+      "commit": "f7487cc9da4d1e73f009dc0280cd5b958f3e2c78",
+      "declarations": 3135,
+      "extraction_method": "olean",
+      "github": "fpvandoorn/carleson",
+      "id": "carleson",
+      "include": [],
+      "lean_files_checkout": 127,
+      "lean_files_indexed": 126,
+      "lean_toolchain": "leanprover/lean4:v4.36.0-rc1",
+      "license": "Apache-2.0",
+      "proved": 2581,
+      "sorry": 23,
+      "sorry_any_kind": 27,
+      "theorems_and_lemmas": 2604,
+      "title": "Carleson's theorem",
+      "url": "https://github.com/fpvandoorn/carleson"
+    },
+    {
+      "blueprint_commands": {
+        "lean": 0,
+        "leanok": 0,
+        "uses": 0
+      },
+      "blueprint_linked_theorems": 0,
+      "blueprint_nodes": 0,
+      "by_kind": {
+        "abbrev": 19,
+        "class": 3,
+        "def": 189,
+        "inductive": 9,
+        "lemma": 414,
+        "structure": 12,
+        "theorem": 489
+      },
+      "commit": "02a839bc624a28155c9f37ede1e7945c955633f4",
+      "declarations": 1135,
+      "extraction_method": "source",
+      "github": "leanprover-community/mathlib4",
+      "id": "mathlib-archive",
+      "include": [
+        "Archive"
+      ],
+      "lean_files_checkout": 87,
+      "lean_files_indexed": 85,
+      "lean_toolchain": "leanprover/lean4:v4.37.0-rc1",
+      "license": "Apache-2.0",
+      "proved": 903,
+      "sorry": 0,
+      "sorry_any_kind": 0,
+      "theorems_and_lemmas": 903,
+      "title": "Mathlib Archive",
+      "url": "https://github.com/leanprover-community/mathlib4"
+    },
+    {
+      "blueprint_commands": {
+        "lean": 0,
+        "leanok": 0,
+        "uses": 0
+      },
+      "blueprint_linked_theorems": 0,
+      "blueprint_nodes": 0,
+      "by_kind": {
+        "abbrev": 38,
+        "def": 88,
+        "inductive": 3,
+        "lemma": 110,
+        "structure": 3,
+        "theorem": 287
+      },
+      "commit": "02a839bc624a28155c9f37ede1e7945c955633f4",
+      "declarations": 529,
+      "extraction_method": "source",
+      "github": "leanprover-community/mathlib4",
+      "id": "mathlib-counterexamples",
+      "include": [
+        "Counterexamples"
+      ],
+      "lean_files_checkout": 31,
+      "lean_files_indexed": 30,
+      "lean_toolchain": "leanprover/lean4:v4.37.0-rc1",
+      "license": "Apache-2.0",
+      "proved": 397,
+      "sorry": 0,
+      "sorry_any_kind": 0,
+      "theorems_and_lemmas": 397,
+      "title": "Mathlib Counterexamples",
+      "url": "https://github.com/leanprover-community/mathlib4"
+    }
+  ],
+  "records": 16319,
+  "shard_files": 775
+}
