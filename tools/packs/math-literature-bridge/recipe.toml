@@ -1,0 +1,1321 @@
+# math-literature-bridge — human mathematics catalogs joined to Mathlib.
+#
+# Each shard file is its own source. `xerj corpus add` writes one
+# records.jsonl per source slug, and `xerj code` keeps at most two hits
+# from one source file. One file for the whole catalog would cap every
+# query at two passages. Shards follow the catalog section (Stacks tag
+# prefix, MSC section, or the 100-theorems block), a small bucket, and a
+# status letter (`f` formalized, `m` missing) so neighbouring entries, and a
+# formalized row sitting next to missing ones, are not forced into one file.
+#
+# Stacks excerpts are GFDL-1.2 (see STACKS-GFDL-1.2.txt). Wikidata text
+# is CC0-1.0. The 100 theorems list is Mathlib's Apache-2.0 docs/100.yaml.
+
+[recipe]
+format = 1
+name = "math-literature-bridge"
+description = "Stacks Project tags, Wikidata theorems and conjectures, and the Mathlib 100 theorems, each marked formalized or missing against Mathlib 02a839bc"
+
+[[sources]]
+slug = "hundred-00-f"
+kind = "dir"
+path = "shards"
+glob = "hundred-00-f.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "hundred-00-m"
+kind = "dir"
+path = "shards"
+glob = "hundred-00-m.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "hundred-01-f"
+kind = "dir"
+path = "shards"
+glob = "hundred-01-f.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "hundred-01-m"
+kind = "dir"
+path = "shards"
+glob = "hundred-01-m.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "hundred-02-f"
+kind = "dir"
+path = "shards"
+glob = "hundred-02-f.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "hundred-02-m"
+kind = "dir"
+path = "shards"
+glob = "hundred-02-m.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "hundred-03-f"
+kind = "dir"
+path = "shards"
+glob = "hundred-03-f.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "hundred-03-m"
+kind = "dir"
+path = "shards"
+glob = "hundred-03-m.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "stacks-00-0-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-00-0-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-00-0-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-00-0-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-00-1-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-00-1-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-00-1-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-00-1-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-00-2-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-00-2-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-00-2-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-00-2-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-00-3-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-00-3-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-00-3-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-00-3-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-01-0-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-01-0-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-01-0-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-01-0-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-01-1-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-01-1-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-01-1-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-01-1-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-01-2-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-01-2-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-01-2-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-01-2-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-01-3-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-01-3-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-01-3-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-01-3-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-02-0-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-02-0-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-02-0-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-02-0-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-02-1-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-02-1-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-02-1-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-02-1-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-02-2-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-02-2-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-02-2-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-02-2-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-02-3-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-02-3-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-02-3-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-02-3-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-03-0-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-03-0-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-03-0-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-03-0-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-03-1-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-03-1-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-03-1-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-03-1-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-03-2-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-03-2-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-03-2-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-03-2-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-03-3-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-03-3-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-03-3-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-03-3-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-04-0-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-04-0-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-04-0-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-04-0-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-04-1-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-04-1-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-04-1-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-04-1-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-04-2-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-04-2-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-04-2-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-04-2-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-04-3-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-04-3-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-04-3-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-04-3-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-05-0-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-05-0-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-05-0-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-05-0-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-05-1-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-05-1-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-05-1-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-05-1-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-05-2-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-05-2-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-05-2-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-05-2-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-05-3-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-05-3-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-05-3-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-05-3-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-06-0-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-06-0-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-06-0-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-06-0-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-06-1-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-06-1-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-06-2-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-06-2-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-06-3-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-06-3-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-06-3-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-06-3-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-07-0-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-07-0-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-07-1-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-07-1-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-07-1-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-07-1-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-07-2-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-07-2-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-07-3-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-07-3-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-07-3-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-07-3-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-08-0-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-08-0-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-08-0-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-08-0-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-08-1-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-08-1-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-08-1-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-08-1-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-08-2-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-08-2-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-08-3-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-08-3-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-08-3-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-08-3-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-09-0-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-09-0-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-09-0-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-09-0-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-09-1-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-09-1-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-09-1-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-09-1-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-09-2-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-09-2-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-09-2-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-09-2-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-09-3-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-09-3-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-09-3-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-09-3-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0a-0-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-0a-0-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0a-0-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-0a-0-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0a-1-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-0a-1-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0a-1-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-0a-1-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0a-2-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-0a-2-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0a-2-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-0a-2-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0a-3-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-0a-3-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0a-3-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-0a-3-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0b-0-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-0b-0-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0b-0-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-0b-0-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0b-1-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-0b-1-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0b-1-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-0b-1-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0b-2-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-0b-2-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0b-2-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-0b-2-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0b-3-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-0b-3-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0b-3-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-0b-3-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0c-0-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-0c-0-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0c-1-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-0c-1-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0c-1-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-0c-1-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0c-2-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-0c-2-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0c-2-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-0c-2-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0c-3-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-0c-3-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0c-3-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-0c-3-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0d-0-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-0d-0-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0d-0-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-0d-0-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0d-1-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-0d-1-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0d-2-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-0d-2-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0d-2-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-0d-2-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0d-3-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-0d-3-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0e-0-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-0e-0-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0e-0-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-0e-0-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0e-1-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-0e-1-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0e-2-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-0e-2-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0e-2-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-0e-2-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0e-3-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-0e-3-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0f-0-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-0f-0-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0f-0-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-0f-0-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0f-1-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-0f-1-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0f-1-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-0f-1-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0f-2-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-0f-2-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0f-2-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-0f-2-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0f-3-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-0f-3-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0f-3-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-0f-3-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0g-0-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-0g-0-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0g-1-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-0g-1-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0g-2-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-0g-2-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0g-2-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-0g-2-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0g-3-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-0g-3-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0h-0-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-0h-0-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0h-1-f"
+kind = "dir"
+path = "shards"
+glob = "stacks-0h-1-f.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0h-1-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-0h-1-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0h-2-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-0h-2-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "stacks-0h-3-m"
+kind = "dir"
+path = "shards"
+glob = "stacks-0h-3-m.jsonl"
+format = "flat"
+licence = "GFDL-1.2"
+
+[[sources]]
+slug = "wikidata-03-0-m"
+kind = "dir"
+path = "shards"
+glob = "wikidata-03-0-m.jsonl"
+format = "flat"
+licence = "CC0-1.0"
+
+[[sources]]
+slug = "wikidata-03-4-m"
+kind = "dir"
+path = "shards"
+glob = "wikidata-03-4-m.jsonl"
+format = "flat"
+licence = "CC0-1.0"
+
+[[sources]]
+slug = "wikidata-08-4-m"
+kind = "dir"
+path = "shards"
+glob = "wikidata-08-4-m.jsonl"
+format = "flat"
+licence = "CC0-1.0"
+
+[[sources]]
+slug = "wikidata-26-3-m"
+kind = "dir"
+path = "shards"
+glob = "wikidata-26-3-m.jsonl"
+format = "flat"
+licence = "CC0-1.0"
+
+[[sources]]
+slug = "wikidata-30-0-m"
+kind = "dir"
+path = "shards"
+glob = "wikidata-30-0-m.jsonl"
+format = "flat"
+licence = "CC0-1.0"
+
+[[sources]]
+slug = "wikidata-35-4-m"
+kind = "dir"
+path = "shards"
+glob = "wikidata-35-4-m.jsonl"
+format = "flat"
+licence = "CC0-1.0"
+
+[[sources]]
+slug = "wikidata-35-6-m"
+kind = "dir"
+path = "shards"
+glob = "wikidata-35-6-m.jsonl"
+format = "flat"
+licence = "CC0-1.0"
+
+[[sources]]
+slug = "wikidata-35-7-m"
+kind = "dir"
+path = "shards"
+glob = "wikidata-35-7-m.jsonl"
+format = "flat"
+licence = "CC0-1.0"
+
+[[sources]]
+slug = "wikidata-60-5-m"
+kind = "dir"
+path = "shards"
+glob = "wikidata-60-5-m.jsonl"
+format = "flat"
+licence = "CC0-1.0"
+
+[[sources]]
+slug = "wikidata-na-0-f"
+kind = "dir"
+path = "shards"
+glob = "wikidata-na-0-f.jsonl"
+format = "flat"
+licence = "CC0-1.0"
+
+[[sources]]
+slug = "wikidata-na-0-m"
+kind = "dir"
+path = "shards"
+glob = "wikidata-na-0-m.jsonl"
+format = "flat"
+licence = "CC0-1.0"
+
+[[sources]]
+slug = "wikidata-na-1-f"
+kind = "dir"
+path = "shards"
+glob = "wikidata-na-1-f.jsonl"
+format = "flat"
+licence = "CC0-1.0"
+
+[[sources]]
+slug = "wikidata-na-1-m"
+kind = "dir"
+path = "shards"
+glob = "wikidata-na-1-m.jsonl"
+format = "flat"
+licence = "CC0-1.0"
+
+[[sources]]
+slug = "wikidata-na-2-f"
+kind = "dir"
+path = "shards"
+glob = "wikidata-na-2-f.jsonl"
+format = "flat"
+licence = "CC0-1.0"
+
+[[sources]]
+slug = "wikidata-na-2-m"
+kind = "dir"
+path = "shards"
+glob = "wikidata-na-2-m.jsonl"
+format = "flat"
+licence = "CC0-1.0"
+
+[[sources]]
+slug = "wikidata-na-3-f"
+kind = "dir"
+path = "shards"
+glob = "wikidata-na-3-f.jsonl"
+format = "flat"
+licence = "CC0-1.0"
+
+[[sources]]
+slug = "wikidata-na-3-m"
+kind = "dir"
+path = "shards"
+glob = "wikidata-na-3-m.jsonl"
+format = "flat"
+licence = "CC0-1.0"
+
+[[sources]]
+slug = "wikidata-na-4-f"
+kind = "dir"
+path = "shards"
+glob = "wikidata-na-4-f.jsonl"
+format = "flat"
+licence = "CC0-1.0"
+
+[[sources]]
+slug = "wikidata-na-4-m"
+kind = "dir"
+path = "shards"
+glob = "wikidata-na-4-m.jsonl"
+format = "flat"
+licence = "CC0-1.0"
+
+[[sources]]
+slug = "wikidata-na-5-f"
+kind = "dir"
+path = "shards"
+glob = "wikidata-na-5-f.jsonl"
+format = "flat"
+licence = "CC0-1.0"
+
+[[sources]]
+slug = "wikidata-na-5-m"
+kind = "dir"
+path = "shards"
+glob = "wikidata-na-5-m.jsonl"
+format = "flat"
+licence = "CC0-1.0"
+
+[[sources]]
+slug = "wikidata-na-6-f"
+kind = "dir"
+path = "shards"
+glob = "wikidata-na-6-f.jsonl"
+format = "flat"
+licence = "CC0-1.0"
+
+[[sources]]
+slug = "wikidata-na-6-m"
+kind = "dir"
+path = "shards"
+glob = "wikidata-na-6-m.jsonl"
+format = "flat"
+licence = "CC0-1.0"
+
+[[sources]]
+slug = "wikidata-na-7-f"
+kind = "dir"
+path = "shards"
+glob = "wikidata-na-7-f.jsonl"
+format = "flat"
+licence = "CC0-1.0"
+
+[[sources]]
+slug = "wikidata-na-7-m"
+kind = "dir"
+path = "shards"
+glob = "wikidata-na-7-m.jsonl"
+format = "flat"
+licence = "CC0-1.0"
+
+[envelope]
+id_from = ["literature_id"]
+title_from = ["title"]
+body_join = ["body_text"]
+defs_from = ["lean_declarations"]
+
+[identity]
+edges = [{ field = "literature_id" }]
+canonical_source_order = ["hundred-00-f", "hundred-00-m", "hundred-01-f", "hundred-01-m", "hundred-02-f", "hundred-02-m", "hundred-03-f", "hundred-03-m", "stacks-00-0-f", "stacks-00-0-m", "stacks-00-1-f", "stacks-00-1-m", "stacks-00-2-f", "stacks-00-2-m", "stacks-00-3-f", "stacks-00-3-m", "stacks-01-0-f", "stacks-01-0-m", "stacks-01-1-f", "stacks-01-1-m", "stacks-01-2-f", "stacks-01-2-m", "stacks-01-3-f", "stacks-01-3-m", "stacks-02-0-f", "stacks-02-0-m", "stacks-02-1-f", "stacks-02-1-m", "stacks-02-2-f", "stacks-02-2-m", "stacks-02-3-f", "stacks-02-3-m", "stacks-03-0-f", "stacks-03-0-m", "stacks-03-1-f", "stacks-03-1-m", "stacks-03-2-f", "stacks-03-2-m", "stacks-03-3-f", "stacks-03-3-m", "stacks-04-0-f", "stacks-04-0-m", "stacks-04-1-f", "stacks-04-1-m", "stacks-04-2-f", "stacks-04-2-m", "stacks-04-3-f", "stacks-04-3-m", "stacks-05-0-f", "stacks-05-0-m", "stacks-05-1-f", "stacks-05-1-m", "stacks-05-2-f", "stacks-05-2-m", "stacks-05-3-f", "stacks-05-3-m", "stacks-06-0-f", "stacks-06-0-m", "stacks-06-1-m", "stacks-06-2-m", "stacks-06-3-f", "stacks-06-3-m", "stacks-07-0-m", "stacks-07-1-f", "stacks-07-1-m", "stacks-07-2-m", "stacks-07-3-f", "stacks-07-3-m", "stacks-08-0-f", "stacks-08-0-m", "stacks-08-1-f", "stacks-08-1-m", "stacks-08-2-m", "stacks-08-3-f", "stacks-08-3-m", "stacks-09-0-f", "stacks-09-0-m", "stacks-09-1-f", "stacks-09-1-m", "stacks-09-2-f", "stacks-09-2-m", "stacks-09-3-f", "stacks-09-3-m", "stacks-0a-0-f", "stacks-0a-0-m", "stacks-0a-1-f", "stacks-0a-1-m", "stacks-0a-2-f", "stacks-0a-2-m", "stacks-0a-3-f", "stacks-0a-3-m", "stacks-0b-0-f", "stacks-0b-0-m", "stacks-0b-1-f", "stacks-0b-1-m", "stacks-0b-2-f", "stacks-0b-2-m", "stacks-0b-3-f", "stacks-0b-3-m", "stacks-0c-0-m", "stacks-0c-1-f", "stacks-0c-1-m", "stacks-0c-2-f", "stacks-0c-2-m", "stacks-0c-3-f", "stacks-0c-3-m", "stacks-0d-0-f", "stacks-0d-0-m", "stacks-0d-1-m", "stacks-0d-2-f", "stacks-0d-2-m", "stacks-0d-3-m", "stacks-0e-0-f", "stacks-0e-0-m", "stacks-0e-1-m", "stacks-0e-2-f", "stacks-0e-2-m", "stacks-0e-3-m", "stacks-0f-0-f", "stacks-0f-0-m", "stacks-0f-1-f", "stacks-0f-1-m", "stacks-0f-2-f", "stacks-0f-2-m", "stacks-0f-3-f", "stacks-0f-3-m", "stacks-0g-0-m", "stacks-0g-1-m", "stacks-0g-2-f", "stacks-0g-2-m", "stacks-0g-3-m", "stacks-0h-0-m", "stacks-0h-1-f", "stacks-0h-1-m", "stacks-0h-2-m", "stacks-0h-3-m", "wikidata-03-0-m", "wikidata-03-4-m", "wikidata-08-4-m", "wikidata-26-3-m", "wikidata-30-0-m", "wikidata-35-4-m", "wikidata-35-6-m", "wikidata-35-7-m", "wikidata-60-5-m", "wikidata-na-0-f", "wikidata-na-0-m", "wikidata-na-1-f", "wikidata-na-1-m", "wikidata-na-2-f", "wikidata-na-2-m", "wikidata-na-3-f", "wikidata-na-3-m", "wikidata-na-4-f", "wikidata-na-4-m", "wikidata-na-5-f", "wikidata-na-5-m", "wikidata-na-6-f", "wikidata-na-6-m", "wikidata-na-7-f", "wikidata-na-7-m"]
+
+[merge]
+precedence = ["hundred-00-f", "hundred-00-m", "hundred-01-f", "hundred-01-m", "hundred-02-f", "hundred-02-m", "hundred-03-f", "hundred-03-m", "stacks-00-0-f", "stacks-00-0-m", "stacks-00-1-f", "stacks-00-1-m", "stacks-00-2-f", "stacks-00-2-m", "stacks-00-3-f", "stacks-00-3-m", "stacks-01-0-f", "stacks-01-0-m", "stacks-01-1-f", "stacks-01-1-m", "stacks-01-2-f", "stacks-01-2-m", "stacks-01-3-f", "stacks-01-3-m", "stacks-02-0-f", "stacks-02-0-m", "stacks-02-1-f", "stacks-02-1-m", "stacks-02-2-f", "stacks-02-2-m", "stacks-02-3-f", "stacks-02-3-m", "stacks-03-0-f", "stacks-03-0-m", "stacks-03-1-f", "stacks-03-1-m", "stacks-03-2-f", "stacks-03-2-m", "stacks-03-3-f", "stacks-03-3-m", "stacks-04-0-f", "stacks-04-0-m", "stacks-04-1-f", "stacks-04-1-m", "stacks-04-2-f", "stacks-04-2-m", "stacks-04-3-f", "stacks-04-3-m", "stacks-05-0-f", "stacks-05-0-m", "stacks-05-1-f", "stacks-05-1-m", "stacks-05-2-f", "stacks-05-2-m", "stacks-05-3-f", "stacks-05-3-m", "stacks-06-0-f", "stacks-06-0-m", "stacks-06-1-m", "stacks-06-2-m", "stacks-06-3-f", "stacks-06-3-m", "stacks-07-0-m", "stacks-07-1-f", "stacks-07-1-m", "stacks-07-2-m", "stacks-07-3-f", "stacks-07-3-m", "stacks-08-0-f", "stacks-08-0-m", "stacks-08-1-f", "stacks-08-1-m", "stacks-08-2-m", "stacks-08-3-f", "stacks-08-3-m", "stacks-09-0-f", "stacks-09-0-m", "stacks-09-1-f", "stacks-09-1-m", "stacks-09-2-f", "stacks-09-2-m", "stacks-09-3-f", "stacks-09-3-m", "stacks-0a-0-f", "stacks-0a-0-m", "stacks-0a-1-f", "stacks-0a-1-m", "stacks-0a-2-f", "stacks-0a-2-m", "stacks-0a-3-f", "stacks-0a-3-m", "stacks-0b-0-f", "stacks-0b-0-m", "stacks-0b-1-f", "stacks-0b-1-m", "stacks-0b-2-f", "stacks-0b-2-m", "stacks-0b-3-f", "stacks-0b-3-m", "stacks-0c-0-m", "stacks-0c-1-f", "stacks-0c-1-m", "stacks-0c-2-f", "stacks-0c-2-m", "stacks-0c-3-f", "stacks-0c-3-m", "stacks-0d-0-f", "stacks-0d-0-m", "stacks-0d-1-m", "stacks-0d-2-f", "stacks-0d-2-m", "stacks-0d-3-m", "stacks-0e-0-f", "stacks-0e-0-m", "stacks-0e-1-m", "stacks-0e-2-f", "stacks-0e-2-m", "stacks-0e-3-m", "stacks-0f-0-f", "stacks-0f-0-m", "stacks-0f-1-f", "stacks-0f-1-m", "stacks-0f-2-f", "stacks-0f-2-m", "stacks-0f-3-f", "stacks-0f-3-m", "stacks-0g-0-m", "stacks-0g-1-m", "stacks-0g-2-f", "stacks-0g-2-m", "stacks-0g-3-m", "stacks-0h-0-m", "stacks-0h-1-f", "stacks-0h-1-m", "stacks-0h-2-m", "stacks-0h-3-m", "wikidata-03-0-m", "wikidata-03-4-m", "wikidata-08-4-m", "wikidata-26-3-m", "wikidata-30-0-m", "wikidata-35-4-m", "wikidata-35-6-m", "wikidata-35-7-m", "wikidata-60-5-m", "wikidata-na-0-f", "wikidata-na-0-m", "wikidata-na-1-f", "wikidata-na-1-m", "wikidata-na-2-f", "wikidata-na-2-m", "wikidata-na-3-f", "wikidata-na-3-m", "wikidata-na-4-f", "wikidata-na-4-m", "wikidata-na-5-f", "wikidata-na-5-m", "wikidata-na-6-f", "wikidata-na-6-m", "wikidata-na-7-f", "wikidata-na-7-m"]
+
+[emit]
+shards = 8
