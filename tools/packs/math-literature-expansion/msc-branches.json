@@ -1,0 +1,318 @@
+{
+  "licence": "CC-BY-SA-3.0",
+  "attribution": "Labels are PlanetMath fem2016 repository names from https://github.com/planetmath/fem2016/blob/master/README.md . The MSC2020 schedule at https://msc2020.org/ is CC BY-NC-SA 4.0 and its description text was not copied.",
+  "source_readme_status": 200,
+  "license_file_prefix": "                             Creative Commons\n\nCreative Commons Legal Code\n\nAttribution-ShareAlike 3.0 Unported\n\n     CREATIVE COMMONS CORPORATION IS NOT A LAW FIRM AND DOES NOT PR",
+  "branches": [
+    {
+      "code": "00",
+      "repo": "00_General",
+      "label": "General"
+    },
+    {
+      "code": "01",
+      "repo": "01_History_and_biography",
+      "label": "History and biography"
+    },
+    {
+      "code": "03",
+      "repo": "03_Mathematical_logic_and_foundations",
+      "label": "Mathematical logic and foundations"
+    },
+    {
+      "code": "05",
+      "repo": "05_Combinatorics",
+      "label": "Combinatorics"
+    },
+    {
+      "code": "06",
+      "repo": "06_Order_lattices_ordered_algebraic_structures",
+      "label": "Order lattices ordered algebraic structures"
+    },
+    {
+      "code": "08",
+      "repo": "08_General_algebraic_systems",
+      "label": "General algebraic systems"
+    },
+    {
+      "code": "11",
+      "repo": "11_Number_theory",
+      "label": "Number theory"
+    },
+    {
+      "code": "12",
+      "repo": "12_Field_theory_and_polynomials",
+      "label": "Field theory and polynomials"
+    },
+    {
+      "code": "13",
+      "repo": "13_Commutative_rings_and_algebras",
+      "label": "Commutative rings and algebras"
+    },
+    {
+      "code": "14",
+      "repo": "14_Algebraic_geometry",
+      "label": "Algebraic geometry"
+    },
+    {
+      "code": "15",
+      "repo": "15_Linear_and_multilinear_algebra_matrix_theory",
+      "label": "Linear and multilinear algebra matrix theory"
+    },
+    {
+      "code": "16",
+      "repo": "16_Associative_rings_and_algebras",
+      "label": "Associative rings and algebras"
+    },
+    {
+      "code": "17",
+      "repo": "17_Nonassociative_rings_and_algebras",
+      "label": "Nonassociative rings and algebras"
+    },
+    {
+      "code": "18",
+      "repo": "18_Category_theory_homological_algebra",
+      "label": "Category theory homological algebra"
+    },
+    {
+      "code": "20",
+      "repo": "20_Group_theory_and_generalizations",
+      "label": "Group theory and generalizations"
+    },
+    {
+      "code": "22",
+      "repo": "22_Topological_groups_Lie_groups",
+      "label": "Topological groups Lie groups"
+    },
+    {
+      "code": "26",
+      "repo": "26_Real_functions",
+      "label": "Real functions"
+    },
+    {
+      "code": "28",
+      "repo": "28_Measure_and_integration",
+      "label": "Measure and integration"
+    },
+    {
+      "code": "30",
+      "repo": "30_Functions_of_a_complex_variable",
+      "label": "Functions of a complex variable"
+    },
+    {
+      "code": "31",
+      "repo": "31_Potential_theory",
+      "label": "Potential theory"
+    },
+    {
+      "code": "32",
+      "repo": "32_Several_complex_variables_and_analytic_spaces",
+      "label": "Several complex variables and analytic spaces"
+    },
+    {
+      "code": "33",
+      "repo": "33_Special_functions",
+      "label": "Special functions"
+    },
+    {
+      "code": "34",
+      "repo": "34_Ordinary_differential_equations",
+      "label": "Ordinary differential equations"
+    },
+    {
+      "code": "35",
+      "repo": "35_Partial_differential_equations",
+      "label": "Partial differential equations"
+    },
+    {
+      "code": "37",
+      "repo": "37_Dynamical_systems_and_ergodic_theory",
+      "label": "Dynamical systems and ergodic theory"
+    },
+    {
+      "code": "39",
+      "repo": "39_Difference_and_functional_equations",
+      "label": "Difference and functional equations"
+    },
+    {
+      "code": "40",
+      "repo": "40_Sequences_series_summability",
+      "label": "Sequences series summability"
+    },
+    {
+      "code": "41",
+      "repo": "41_Approximations_and_expansions",
+      "label": "Approximations and expansions"
+    },
+    {
+      "code": "42",
+      "repo": "42_Fourier_analysis",
+      "label": "Fourier analysis"
+    },
+    {
+      "code": "43",
+      "repo": "43_Abstract_harmonic_analysis",
+      "label": "Abstract harmonic analysis"
+    },
+    {
+      "code": "44",
+      "repo": "44_Integral_transforms_operational_calculus",
+      "label": "Integral transforms operational calculus"
+    },
+    {
+      "code": "45",
+      "repo": "45_Integral_equations",
+      "label": "Integral equations"
+    },
+    {
+      "code": "46",
+      "repo": "46_Functional_analysis",
+      "label": "Functional analysis"
+    },
+    {
+      "code": "47",
+      "repo": "47_Operator_theory",
+      "label": "Operator theory"
+    },
+    {
+      "code": "49",
+      "repo": "49_Calculus_of_variations_and_optimal_control_optimization",
+      "label": "Calculus of variations and optimal control optimization"
+    },
+    {
+      "code": "51",
+      "repo": "51_Geometry",
+      "label": "Geometry"
+    },
+    {
+      "code": "52",
+      "repo": "52_Convex_and_discrete_geometry",
+      "label": "Convex and discrete geometry"
+    },
+    {
+      "code": "53",
+      "repo": "53_Differential_geometry",
+      "label": "Differential geometry"
+    },
+    {
+      "code": "54",
+      "repo": "54_General_topology",
+      "label": "General topology"
+    },
+    {
+      "code": "55",
+      "repo": "55_Algebraic_topology",
+      "label": "Algebraic topology"
+    },
+    {
+      "code": "57",
+      "repo": "57_Manifolds_and_cell_complexes",
+      "label": "Manifolds and cell complexes"
+    },
+    {
+      "code": "58",
+      "repo": "58_Global_analysis_analysis_on_manifolds",
+      "label": "Global analysis analysis on manifolds"
+    },
+    {
+      "code": "60",
+      "repo": "60_Probability_theory_and_stochastic_processes",
+      "label": "Probability theory and stochastic processes"
+    },
+    {
+      "code": "62",
+      "repo": "62_Statistics",
+      "label": "Statistics"
+    },
+    {
+      "code": "65",
+      "repo": "65_Numerical_analysis",
+      "label": "Numerical analysis"
+    },
+    {
+      "code": "68",
+      "repo": "68_Computer_science",
+      "label": "Computer science"
+    },
+    {
+      "code": "70",
+      "repo": "70_Mechanics_of_particles_and_systems",
+      "label": "Mechanics of particles and systems"
+    },
+    {
+      "code": "74",
+      "repo": "74_Mechanics_of_deformable_solids",
+      "label": "Mechanics of deformable solids"
+    },
+    {
+      "code": "76",
+      "repo": "76_Fluid_mechanics",
+      "label": "Fluid mechanics"
+    },
+    {
+      "code": "78",
+      "repo": "78_Optics_electromagnetic_theory",
+      "label": "Optics electromagnetic theory"
+    },
+    {
+      "code": "80",
+      "repo": "80_Classical_thermodynamics_heat_transfer",
+      "label": "Classical thermodynamics heat transfer"
+    },
+    {
+      "code": "81",
+      "repo": "81_Quantum_theory",
+      "label": "Quantum theory"
+    },
+    {
+      "code": "82",
+      "repo": "82_Statistical_mechanics_structure_of_matter",
+      "label": "Statistical mechanics structure of matter"
+    },
+    {
+      "code": "83",
+      "repo": "83_Relativity_and_gravitational_theory",
+      "label": "Relativity and gravitational theory"
+    },
+    {
+      "code": "85",
+      "repo": "85_Astronomy_and_astrophysics",
+      "label": "Astronomy and astrophysics"
+    },
+    {
+      "code": "86",
+      "repo": "86_Geophysics",
+      "label": "Geophysics"
+    },
+    {
+      "code": "90",
+      "repo": "90_Operations_research_mathematical_programming",
+      "label": "Operations research mathematical programming"
+    },
+    {
+      "code": "91",
+      "repo": "91_Game_theory_economics_social_and_behavioral_sciences",
+      "label": "Game theory economics social and behavioral sciences"
+    },
+    {
+      "code": "92",
+      "repo": "92_Biology_and_other_natural_sciences",
+      "label": "Biology and other natural sciences"
+    },
+    {
+      "code": "93",
+      "repo": "93_Systems_theory_control",
+      "label": "Systems theory control"
+    },
+    {
+      "code": "94",
+      "repo": "94_Information_and_communication_circuits",
+      "label": "Information and communication circuits"
+    },
+    {
+      "code": "97",
+      "repo": "97_Mathematics_education",
+      "label": "Mathematics education"
+    }
+  ]
+}
