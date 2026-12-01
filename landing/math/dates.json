@@ -7,13 +7,14 @@
   "P577"
  ],
  "rule": "Earliest mainsnak year on P575, else P571, else P577. Precision 9 or finer is a year. Precision 8 is a decade and only chooses the century. Reference dates, qualifiers, and the Mathlib list date are not used.",
- "dated": 56,
+ "dated": 86,
  "entries_total": 7526,
  "by_century": {
-  "c20": 31,
+  "c20": 53,
   "c18": 2,
   "c17": 7,
-  "c19": 16
+  "c19": 21,
+  "c21": 3
  },
  "by_property": {
   "P575": 38,
@@ -356,6 +357,259 @@
    "year": 1905,
    "precision": 9,
    "property": "P575"
+  },
+  "Q2993026": {
+   "qid": "Q2993026",
+   "year": 1953,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "published in 1953",
+   "title": "Ankeny\u2013Artin\u2013Chowla congruence"
+  },
+  "Q1576235": {
+   "qid": "Q1576235",
+   "year": 1964,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "published in 1964",
+   "title": "Lochs's theorem"
+  },
+  "Q225973": {
+   "qid": "Q225973",
+   "year": 1960,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "proved in 1960",
+   "title": "Ore's theorem"
+  },
+  "Q8064722": {
+   "qid": "Q8064722",
+   "year": 1941,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "published in 1941",
+   "title": "Zahorski theorem"
+  },
+  "Q859122": {
+   "qid": "Q859122",
+   "year": 1821,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "published in 1821",
+   "title": "Cauchy\u2013Hadamard theorem"
+  },
+  "Q5530454": {
+   "qid": "Q5530454",
+   "year": 1951,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "proved in 1951",
+   "title": "Gell-Mann and Low theorem"
+  },
+  "Q97359729": {
+   "qid": "Q97359729",
+   "year": 2011,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "proved in 2011",
+   "title": "Stahl's theorem"
+  },
+  "Q780763": {
+   "qid": "Q780763",
+   "year": 2000,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "published in 2000",
+   "title": "15 and 290 theorems"
+  },
+  "Q5278348": {
+   "qid": "Q5278348",
+   "year": 1994,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "proved in 1994",
+   "title": "Dinitz theorem"
+  },
+  "Q5874979": {
+   "qid": "Q5874979",
+   "year": 1965,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "proved in 1965",
+   "title": "Hobby\u2013Rice theorem"
+  },
+  "Q1888583": {
+   "qid": "Q1888583",
+   "year": 1858,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "published in 1858",
+   "title": "Holditch's theorem"
+  },
+  "Q5362000": {
+   "qid": "Q5362000",
+   "year": 1975,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "proved in 1975",
+   "title": "Elitzur's theorem"
+  },
+  "Q5385323": {
+   "qid": "Q5385323",
+   "year": 1960,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "published in 1960",
+   "title": "Erd\u0151s\u2013Gallai theorem"
+  },
+  "Q5494134": {
+   "qid": "Q5494134",
+   "year": 1991,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "proved in 1991",
+   "title": "Fra\u0148kov\u00e1\u2013Helly selection theorem"
+  },
+  "Q951327": {
+   "qid": "Q951327",
+   "year": 1882,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "stated in 1882",
+   "title": "Pasch's theorem"
+  },
+  "Q1455794": {
+   "qid": "Q1455794",
+   "year": 1937,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "proved in 1937",
+   "title": "Freudenthal suspension theorem"
+  },
+  "Q17098075": {
+   "qid": "Q17098075",
+   "year": 1965,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "proved in 1965",
+   "title": "Jurkat\u2013Richert theorem"
+  },
+  "Q25304301": {
+   "qid": "Q25304301",
+   "year": 1973,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "proved in 1973",
+   "title": "Bregman\u2013Minc inequality"
+  },
+  "Q5675112": {
+   "qid": "Q5675112",
+   "year": 1931,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "proved in 1931",
+   "title": "Hartogs\u2013Rosenthal theorem"
+  },
+  "Q1308502": {
+   "qid": "Q1308502",
+   "year": 1936,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "proved in 1936",
+   "title": "Church\u2013Rosser theorem"
+  },
+  "Q18206032": {
+   "qid": "Q18206032",
+   "year": 1930,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "published in 1930",
+   "title": "Closed subgroup theorem"
+  },
+  "Q16680059": {
+   "qid": "Q16680059",
+   "year": 2002,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "announced in 2002",
+   "title": "Strong perfect graph theorem"
+  },
+  "Q17098379": {
+   "qid": "Q17098379",
+   "year": 2003,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "proved in 2003",
+   "title": "Kaplansky's theorem on quadratic forms"
+  },
+  "Q2799491": {
+   "qid": "Q2799491",
+   "year": 1890,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "formulated in 1890",
+   "title": "Heawood conjecture"
+  },
+  "Q7911648": {
+   "qid": "Q7911648",
+   "year": 1986,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "published in 1986",
+   "title": "Valiant\u2013Vazirani theorem"
+  },
+  "Q1249069": {
+   "qid": "Q1249069",
+   "year": 1968,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "proved in 1968",
+   "title": "Richardson's theorem"
+  },
+  "Q5445112": {
+   "qid": "Q5445112",
+   "year": 1970,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "proved in 1970",
+   "title": "Fernique's theorem"
+  },
+  "Q586051": {
+   "qid": "Q586051",
+   "year": 1975,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "proved in 1975",
+   "title": "Haag\u2013\u0141opusza\u0144ski\u2013Sohnius theorem"
+  },
+  "Q2558669": {
+   "qid": "Q2558669",
+   "year": 1930,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "published in 1930",
+   "title": "Artin\u2013Zorn theorem"
+  },
+  "Q913447": {
+   "qid": "Q913447",
+   "year": 1899,
+   "precision": 9,
+   "property": "wikipedia-intro",
+   "phrase": "discovered in 1899",
+   "title": "Morley's trisector theorem"
   }
+ },
+ "dated_before_v9": 56,
+ "by_century_before_v9": {
+  "c20": 31,
+  "c18": 2,
+  "c17": 7,
+  "c19": 16
+ },
+ "v9": {
+  "wikipedia_intro_added": 30,
+  "p585_mainsnak_year": 0,
+  "planetmath_date_field": 0,
+  "rule": "A Wikipedia extract is used only when the first 700 characters contain exactly one phrase of the form proved/published/stated/discovered/introduced/established/formulated/announced in YEAR, and that Wikidata id is already on a concept in this corpus. P585 mainsnaks at year precision were checked for 1,182 concept ids and none qualified."
  }
 }

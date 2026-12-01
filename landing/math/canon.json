@@ -1,0 +1,96 @@
+{
+ "built": "2026-12-01",
+ "branches": {
+  "literature": "f249b2717b65369f8b12e09c96e630798aeafbe3",
+  "structural": "e35dde3edf382405cda9405a21a18d75cf974fc1",
+  "ecosystem": "e1d266d45b65682716ce327873aacecffcf00975",
+  "canon": "f553e28499c5468787e142a3b5001e119b6110f1"
+ },
+ "named": {
+  "raw": 38025,
+  "deduplicated": 34318,
+  "qid_groups": 3839,
+  "title_unions_across_families": 593,
+  "rule": "Records join when they share a Wikidata Q-id. A title joins across core, the literature bridge, and the encyclopedia canon only when the normalized title is at least 12 characters, unique inside each family, and the Q-ids do not conflict. Stacks tags, declarations, and MSC codes are not added into this total.",
+  "raw_by_source": {
+   "core": 7526,
+   "stacks": 14853,
+   "wikidata": 3473,
+   "hundred": 100,
+   "planetmath_mentions": 6315,
+   "kerodon_mentions": 3245,
+   "nlab_mentions": 592,
+   "wikipedia_mentions": 2559,
+   "encyclopedia_records_already_deduped": 12073,
+   "literature_records": 18426
+  },
+  "clusters_by_family": {
+   "literature_only": 16138,
+   "encyclopedia_only": 9694,
+   "core_only": 6083,
+   "core_literature_encyclopedia": 1172,
+   "literature_encyclopedia": 986,
+   "core_literature": 127,
+   "core_encyclopedia": 118
+  },
+  "status": {
+   "formalized": 2608,
+   "partly": 2,
+   "statement-only": 4150,
+   "missing": 17864,
+   "no-lean-status": 9694
+  }
+ },
+ "lean": {
+  "concepts": 7526,
+  "kernel_walks": 5362,
+  "mathlib_surface_declarations": 357964,
+  "mathlib_surface_note": "import Mathlib at 02a839bc, Name.isInternalDetail excluded, constructors, recursors, and quotients excluded. A figure of 344,220 user-facing declarations is not in these packs and is not used.",
+  "with_docstring": 93588,
+  "with_citation": 438,
+  "identity_attribute_lines": 774,
+  "external_declarations": 16319,
+  "external_projects": [
+   {
+    "id": "flt",
+    "declarations": 3278,
+    "proved": 2351,
+    "sorry": 47
+   },
+   {
+    "id": "pnt",
+    "declarations": 7113,
+    "proved": 6185,
+    "sorry": 225
+   },
+   {
+    "id": "pfr",
+    "declarations": 1129,
+    "proved": 973,
+    "sorry": 12
+   },
+   {
+    "id": "carleson",
+    "declarations": 3135,
+    "proved": 2581,
+    "sorry": 23
+   },
+   {
+    "id": "mathlib-archive",
+    "declarations": 1135,
+    "proved": 903,
+    "sorry": 0
+   },
+   {
+    "id": "mathlib-counterexamples",
+    "declarations": 529,
+    "proved": 397,
+    "sorry": 0
+   }
+  ],
+  "reservoir_packages": 969,
+  "reservoir_math_related": 198,
+  "reservoir_msc_tagged": 22,
+  "msc_codes": 6603
+ }
+}

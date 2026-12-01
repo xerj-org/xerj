@@ -13,7 +13,7 @@
   var scriptSrc = document.currentScript && document.currentScript.src;
   function asset(name) { return scriptSrc ? new URL(name, scriptSrc).href : name; }
   var graph, entries = {}, snippets = {}, envById = {}, concepts = [], byId = {}, axioms = [];
-  var entryList = [], mscNames = {}, auditDoc = null, dateDoc = null, ground = null;
+  var entryList = [], mscNames = {}, auditDoc = null, dateDoc = null, canonDoc = null, ground = null;
   var CENTURIES = [
     ["le1600", "≤1600"], ["c17", "17th c."], ["c18", "18th c."],
     ["c19", "19th c."], ["c20", "20th c."], ["c21", "21st c."], ["undated", "Undated"]
@@ -842,6 +842,110 @@
       host.appendChild(wrap);
     });
   }
+  function renderCanon() {
+    if (!canonDoc) return;
+    var named = canonDoc.named || {};
+    var lean = canonDoc.lean || {};
+    var hero = document.getElementById("xm-hero-union");
+    if (hero) {
+      hero.textContent = named.deduplicated.toLocaleString("en-US") +
+        " named records after joining this corpus, the literature bridge, and the encyclopedia canon. " +
+        "The same Wikidata id, or the same unique title, is counted once.";
+    }
+    var host = document.getElementById("mh-gap-union");
+    var note = document.getElementById("mh-gap-union-note");
+    if (host && named.status) {
+      var order = ["formalized", "partly", "statement-only", "missing", "no-lean-status"];
+      var labels = {
+        formalized: "Formalized",
+        partly: "Partly",
+        "statement-only": "Statement only",
+        missing: "Missing",
+        "no-lean-status": "No Lean status"
+      };
+      var total = named.deduplicated;
+      host.textContent = "";
+      var wrap = document.createElement("div");
+      wrap.className = "mh-bar-row";
+      var lab = document.createElement("span");
+      lab.textContent = "Joined records";
+      var bar = document.createElement("div");
+      bar.className = "mh-bar";
+      order.forEach(function (st) {
+        if (!named.status[st]) return;
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = st;
+        b.style.width = (100 * named.status[st] / total) + "%";
+        b.textContent = named.status[st] / total > 0.08 ? String(named.status[st]) : "";
+        b.title = labels[st] + " " + named.status[st];
+        b.style.cursor = "default";
+        bar.appendChild(b);
+      });
+      var n = document.createElement("span");
+      n.className = "mh-bar-n";
+      n.textContent = String(total);
+      wrap.appendChild(lab); wrap.appendChild(bar); wrap.appendChild(n);
+      host.appendChild(wrap);
+    }
+    if (note && named.clusters_by_family) {
+      var f = named.clusters_by_family;
+      note.textContent = "Raw records " + named.raw.toLocaleString("en-US") +
+        ". After the join: literature only " + f.literature_only.toLocaleString("en-US") +
+        ", encyclopedia only " + f.encyclopedia_only.toLocaleString("en-US") +
+        ", this corpus only " + f.core_only.toLocaleString("en-US") +
+        ", shared " + (named.deduplicated - f.literature_only - f.encyclopedia_only - f.core_only).toLocaleString("en-US") +
+        ". Missing means a source recorded no Lean declaration. No Lean status means the record is only in an encyclopedia and this build did not judge it. " +
+        "Mathlib surface declarations on this pin: " + lean.mathlib_surface_declarations.toLocaleString("en-US") +
+        ". External Lean 4 declarations: " + lean.external_declarations.toLocaleString("en-US") +
+        ". Reservoir packages: " + lean.reservoir_packages + " (" + lean.reservoir_math_related + " math-related). MSC 2020 codes: " + lean.msc_codes + ".";
+    }
+    var leanHost = document.getElementById("mh-gap-lean");
+    if (leanHost && lean.external_projects) {
+      leanHost.textContent = "";
+      var cap = document.createElement("p");
+      cap.className = "xm-note";
+      cap.textContent = "Declarations read from six external Lean 4 projects. Proved here means the extractor marked the declaration proved. sorry is the extractor's sorry count. These are not added to the named-record total.";
+      leanHost.appendChild(cap);
+      lean.external_projects.forEach(function (p) {
+        var wrap = document.createElement("div");
+        wrap.className = "mh-bar-row";
+        var lab = document.createElement("span");
+        lab.textContent = p.id;
+        var bar = document.createElement("div");
+        bar.className = "mh-bar";
+        var proved = document.createElement("button");
+        proved.type = "button";
+        proved.className = "formalized";
+        proved.style.width = (100 * p.proved / p.declarations) + "%";
+        proved.textContent = String(p.proved);
+        proved.title = "proved " + p.proved;
+        var sorry = document.createElement("button");
+        sorry.type = "button";
+        sorry.className = "statement-only";
+        if (p.sorry) {
+          sorry.style.width = (100 * p.sorry / p.declarations) + "%";
+          sorry.textContent = p.sorry / p.declarations > 0.08 ? String(p.sorry) : "";
+          sorry.title = "sorry " + p.sorry;
+        }
+        var rest = document.createElement("button");
+        rest.type = "button";
+        rest.className = "no-lean-status";
+        var other = p.declarations - p.proved - p.sorry;
+        rest.style.width = (100 * other / p.declarations) + "%";
+        rest.title = "other declarations " + other;
+        bar.appendChild(proved);
+        if (p.sorry) bar.appendChild(sorry);
+        if (other > 0) bar.appendChild(rest);
+        var n = document.createElement("span");
+        n.className = "mh-bar-n";
+        n.textContent = String(p.declarations);
+        wrap.appendChild(lab); wrap.appendChild(bar); wrap.appendChild(n);
+        leanHost.appendChild(wrap);
+      });
+    }
+  }
+
   function renderGaps() {
     var legend = document.getElementById("mh-gap-legend");
     var cov = document.getElementById("mh-gap-coverage");
@@ -884,6 +988,7 @@
     }
     var hero = document.getElementById("xm-hero-stat");
     if (hero) hero.textContent = thMiss + " of " + thAll + " theorems have no Lean declaration (" + pct(thMiss, thAll) + "%).";
+    renderCanon();
     var copy = document.getElementById("xm-copy");
     if (copy && !copy.dataset.bound) {
       copy.dataset.bound = "1";
@@ -1049,8 +1154,12 @@
       var dated = dateDoc.dated || 0;
       var total = dateDoc.entries_total || concepts.length;
       note.textContent = dated + " of " + total +
-        " concepts have a Wikidata year on P575 (discovery), P571 (inception), or P577 (publication). " +
-        (total - dated) + " are Undated. Q11518 has no such year, so the Pythagorean theorem is in that lane. " +
+        " concepts have a verified year. " +
+        (total - dated) + " are Undated. " +
+        (dateDoc.dated_before_v9 != null ? (dateDoc.dated_before_v9 + " of those years are Wikidata P575, P571, or P577. " +
+          ((dateDoc.v9 && dateDoc.v9.wikipedia_intro_added) || 0) + " more come from one explicit Wikipedia phrase, and P585 added " +
+          ((dateDoc.v9 && dateDoc.v9.p585_mainsnak_year) || 0) + ". ") : "") +
+        "Q11518 has no such year, so the Pythagorean theorem is in that lane. " +
         "A Mathlib list date is the year that list recorded a formalization, and it is not on this axis. " +
         "Height is declaration distance from a kernel axiom. Cyan is formalized with no sorryAx. " +
         "Amber is statement only, partly formalized, or a formalized record whose value uses sorryAx. " +
@@ -1135,7 +1244,8 @@
     fetch(asset("snippets.json")).then(function (r) { return r.ok ? r.json() : {}; }),
     fetch(asset("environment.json")).then(function (r) { return r.ok ? r.json() : { concepts: {} }; }),
     fetch(asset("audit.json")).then(function (r) { return r.ok ? r.json() : null; }),
-    fetch(asset("dates.json")).then(function (r) { return r.ok ? r.json() : null; })
+    fetch(asset("dates.json")).then(function (r) { return r.ok ? r.json() : null; }),
+    fetch(asset("canon.json")).then(function (r) { return r.ok ? r.json() : null; })
   ]).then(function (parts) {
     entryList = parts[1].entries || [];
     mscNames = parts[1].msc_names || {};
@@ -1144,6 +1254,7 @@
     envById = (parts[3] && parts[3].concepts) || {};
     auditDoc = parts[4];
     dateDoc = parts[5];
+    canonDoc = parts[6];
     boot(parts[0]);
   }).catch(function (err) {
     if (fallback) { fallback.hidden = false; fallback.appendChild(el("p", "The graph did not load (" + err.message + ").")); }

@@ -243,6 +243,7 @@
   .mh-sw-partly { background: transparent; box-shadow: inset 0 0 0 1.5px var(--xm-sorry); }
   .mh-sw-statement-only { background: var(--xm-sorry); }
   .mh-sw-missing { background: var(--xm-gap); }
+  .mh-sw-no-lean-status { background: transparent; box-shadow: inset 0 0 0 1.5px var(--z-line); }
   .mh-bar-row { display: grid; grid-template-columns: minmax(8rem, 16rem) 1fr auto; gap: 8px; align-items: center; margin: 5px 0; }
   .mh-bar-row span, .mh-bar-row > button { font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 13px; color: var(--xm-ink); }
   .mh-bar { display: flex; height: 18px; background: color-mix(in srgb, var(--xm-ink) 6%, transparent); }
@@ -254,6 +255,7 @@
   .mh-bar button.partly { background: transparent; color: var(--xm-sorry); box-shadow: inset 0 0 0 1px var(--xm-sorry); }
   .mh-bar button.statement-only { background: var(--xm-sorry); color: var(--xm-on-sorry); }
   .mh-bar button.missing { background: var(--xm-gap); color: var(--xm-on-gap); }
+  .mh-bar button.no-lean-status { background: transparent; color: var(--z-ink); box-shadow: inset 0 0 0 1px var(--z-line); }
   .mh-bar-n { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; color: var(--xm-mute); font-variant-numeric: tabular-nums; }
   .mh-funnel button {
     display: block; text-align: left; margin: 5px 0; border: 0; border-left: 3px solid var(--xm-proved);
@@ -407,6 +409,7 @@
   <p class="mh-lead"><strong>Mission</strong> Unify formulated mathematics with mathematics that a machine can verify, so every result exists in one place in both forms: as it is written, and as Lean checks it.</p>
   <p class="mh-lead"><strong>Vision</strong> Make the boundary between the two visible. What is proved, what is only stated, and what is missing becomes the map of where new mathematics can be found, and why it is within reach.</p>
   <p class="xm-hero-stat" id="xm-hero-stat">The paper-to-Lean gap in this build.</p>
+  <p class="xm-dek" id="xm-hero-union"></p>
   <section class="mh-gap" id="gap" aria-labelledby="gap-title">
     <h2 id="gap-title" class="xm-sr">The gap between paper math and Lean</h2>
     <div class="xm-fold">
@@ -415,6 +418,8 @@
         <div class="mh-legend" id="mh-gap-legend"></div>
         <div id="mh-gap-coverage"></div>
         <p class="xm-note" id="mh-gap-cov">Counts load with the corpus.</p>
+        <div id="mh-gap-union"></div>
+        <p class="xm-note" id="mh-gap-union-note"></p>
       </figure>
       <aside class="xm-invite" id="xm-invite">
         <h2>Help formalize the missing math</h2>
@@ -431,6 +436,7 @@
       <figcaption><span>Fig. 2</span> Naming and identity funnel</figcaption>
       <p class="xm-note" id="mh-gap-funnel-note"></p>
       <div id="mh-gap-funnel"></div>
+      <div id="mh-gap-lean"></div>
       <div class="mh-callout">
         <div><strong>Paper</strong> Pythagorean theorem</div>
         <div><strong>Lean</strong> <code>EuclideanGeometry.dist_sq_eq_dist_sq_add_dist_sq_iff_angle_eq_pi_div_two</code></div>
