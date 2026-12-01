@@ -1,0 +1,5037 @@
+{
+  "rule": "Joined only on the shared Wiedijk number. Metamath labels and HOL names are then looked up by exact string equality in the indexed catalogs.",
+  "metamath_page_stated_proved_count": 75,
+  "metamath_proved_ids": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    7,
+    8,
+    9,
+    10,
+    11,
+    14,
+    15,
+    17,
+    18,
+    19,
+    20,
+    22,
+    23,
+    25,
+    26,
+    27,
+    30,
+    31,
+    34,
+    35,
+    37,
+    38,
+    39,
+    42,
+    44,
+    45,
+    46,
+    48,
+    49,
+    51,
+    52,
+    54,
+    55,
+    57,
+    58,
+    60,
+    61,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    83,
+    85,
+    86,
+    87,
+    88,
+    89,
+    90,
+    91,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98
+  ],
+  "metamath_not_formalized_ids": [
+    6,
+    12,
+    13,
+    16,
+    21,
+    24,
+    28,
+    29,
+    32,
+    33,
+    36,
+    40,
+    41,
+    43,
+    47,
+    50,
+    53,
+    56,
+    59,
+    62,
+    82,
+    84,
+    92,
+    99,
+    100
+  ],
+  "hol_page_ids": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    60,
+    61,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98,
+    100
+  ],
+  "hol_anchor_disagreements": [
+    {
+      "printed_number": 50,
+      "anchor_name": "48",
+      "title": "The Number of Platonic Solids"
+    },
+    {
+      "printed_number": 82,
+      "anchor_name": "81",
+      "title": "Dissection of Cubes (J.E. Littlewood's \"elegant\" proof)"
+    }
+  ],
+  "by_id": [
+    {
+      "id": 1,
+      "metamath_mm100": [
+        {
+          "label": "sqrt2irr",
+          "href": "mpeuni/sqrt2irr.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            191422
+          ]
+        },
+        {
+          "label": "sqrt2irrap",
+          "href": "https://us.metamath.org/ileuni/sqrt2irrap.html",
+          "database": "iset.mm",
+          "found_in_indexed_set_mm": null,
+          "lines": []
+        }
+      ],
+      "hol_light_page": {
+        "title": "The Irrationality of the Square Root of 2",
+        "anchor_name": "1",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "SQRT_2_IRRATIONAL",
+            "href": "../comparison/files/hol.ml",
+            "indexed_binding_locations": []
+          }
+        ],
+        "statements": [
+          "|- ~rational(sqrt(&2))"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "many versions",
+          "link": "https://github.com/coq-community/qarith-stern-brocot/blob/master/theories/sqrt2.v",
+          "comment": "One of many proofs",
+          "constructive": "yes",
+          "reproducibility": "Good (CI)",
+          "statement": "Theorem sqrt2_not_rational : forall p q : nat, q <> 0 -> p * p = 2 * (q * q) -> False.",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "metamath_mm100": [
+        {
+          "label": "fta",
+          "href": "mpeuni/fta.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            402141
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "Fundamental Theorem of Algebra",
+        "anchor_name": "2",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "FTA",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/fta.ml",
+                "line": 92,
+                "binder": "prove"
+              },
+              {
+                "file": "Multivariate/cauchy.ml",
+                "line": 8808,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !a n. a(0) = Cx(&0) \\/ ~(!k. k IN 1..n ==> a(k) = Cx(&0)) ==> ?z. vsum(0..n) (\\i. a(i) * z pow i) = Cx(&0)"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Herman Geuvers et al.",
+          "link": "https://github.com/coq-community/corn/blob/master/fta/FTA.v#L188",
+          "comment": null,
+          "constructive": "yes",
+          "reproducibility": "Good (CI)",
+          "statement": "Lemma FTA : forall f : CCX, nonConst _ f -> {z : CC | f ! z [=] [0]}.",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "metamath_mm100": [
+        {
+          "label": "qnnen",
+          "href": "mpeuni/qnnen.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            190678
+          ]
+        },
+        {
+          "label": "qnnen",
+          "href": "https://us.metamath.org/ileuni/qnnen.html",
+          "database": "iset.mm",
+          "found_in_indexed_set_mm": null,
+          "lines": []
+        }
+      ],
+      "hol_light_page": {
+        "title": "The Denumerability of the Rational Numbers",
+        "anchor_name": "3",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "DENUMERABLE_RATIONALS",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/ratcountable.ml",
+                "line": 49,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- denumerable { x:real | rational(x)}"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Milad Niqui",
+          "link": "https://github.com/coq-community/qarith-stern-brocot/blob/master/theories/Q_denumerable.v",
+          "comment": null,
+          "constructive": "yes",
+          "reproducibility": "Good (CI)",
+          "statement": "Definition same_cardinality (A:Type) (B:Type) :=\n  { f : A -> B & { g : B -> A |\n    forall b,(compose _ _ _ f g) b = (identity B) b /\\\n    forall a,(compose _ _ _ g f) a = (identity A) a } }.\n\nDefinition is_denumerable A := same_cardinality A nat.\n\nTheorem Q_is_denumerable: is_denumerable Q.",
+          "statement_truncated": false
+        },
+        {
+          "authors": "Daniel Schepler",
+          "link": "https://github.com/coq-community/topology/blob/master/theories/ZornsLemma/CountableTypes.v",
+          "comment": null,
+          "constructive": "yes",
+          "reproducibility": "Good (CI)",
+          "statement": "Inductive CountableT (X:Type) : Prop :=\n  | intro_nat_injection: forall f:X->nat, injective f -> CountableT X.\n\nLemma Q_countable: CountableT Q.",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "metamath_mm100": [
+        {
+          "label": "cphpyth",
+          "href": "mpeuni/cphpyth.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            354617
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "Pythagorean Theorem",
+        "anchor_name": "4",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "PYTHAGORAS",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/pythagoras.ml",
+                "line": 13,
+                "binder": "prove"
+              },
+              {
+                "file": "100/pythagoras.ml",
+                "line": 24,
+                "binder": "prove"
+              },
+              {
+                "file": "Examples/solovay.ml",
+                "line": 302,
+                "binder": "prove"
+              },
+              {
+                "file": "Examples/solovay.ml",
+                "line": 311,
+                "binder": "prove"
+              },
+              {
+                "file": "Multivariate/geom.ml",
+                "line": 13,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !A B C:real^2. orthogonal (A - B) (C - B) ==> norm(C - A) pow 2 = norm(B - A) pow 2 + norm(C - B) pow 2"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Frédérique Guilhot",
+          "link": "https://github.com/coq-community/HighSchoolGeometry/blob/master/theories/euclidien_classiques.v",
+          "comment": null,
+          "constructive": "no",
+          "reproducibility": "Good (CI)",
+          "statement": "Theorem Pythagore :\n  forall A B C : PO,\n  orthogonal (vec A B) (vec A C) <->\n  Rsqr (distance B C) = Rsqr (distance A B) + Rsqr (distance A C) :>R.",
+          "statement_truncated": false
+        },
+        {
+          "authors": "Gabriel Braun",
+          "link": "https://github.com/GeoCoq/GeoCoq/blob/master/Tarski_dev/Ch15_lengths.v",
+          "comment": "A synthetic proof in the context of Tarski's axioms.",
+          "constructive": "hypotheses partially classical",
+          "reproducibility": "last checked December 2022 with Coq 8.16",
+          "statement": "Lemma pythagoras :\n  forall\n    (Tn : Tarski_neutral_dimensionless)\n    (TnEQD : Tarski_neutral_dimensionless_with_decidable_point_equality Tn),\n  Tarski_2D TnEQD ->\n  Tarski_euclidean TnEQD ->\n  forall\n    O E E' A B C AC BC AB AC2 BC2\n     AB2 : Tpoint,\n  O <> E ->\n  Per A C B ->\n  Length O E E' A B AB ->\n  Length O E E' A C AC ->\n  Length O E E' B C BC ->\n  Prod O E E' AC AC AC2 ->\n  Prod O E E' BC BC BC2 ->\n  Prod O E E' AB AB AB2 ->\n  Sum O E E' AC2 BC2 AB2.",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "metamath_mm100": [
+        {
+          "label": "pnt",
+          "href": "mpeuni/pnt.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            419917
+          ]
+        },
+        {
+          "label": "pnt2",
+          "href": "mpeuni/pnt2.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            419895
+          ]
+        },
+        {
+          "label": "pnt3",
+          "href": "mpeuni/pnt3.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            419871
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "Prime Number Theorem",
+        "anchor_name": "5",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "PNT",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/pnt.ml",
+                "line": 3932,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- ((\\n. &(CARD {p | prime p /\\ p <= n}) / (&n / log(&n))) ---> &1) sequentially"
+        ]
+      },
+      "coq_100_statements": []
+    },
+    {
+      "id": 6,
+      "metamath_mm100": [],
+      "hol_light_page": {
+        "title": "Gödel's Incompleteness Theorem",
+        "anchor_name": "6",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "G1_TRAD",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "Arithmetic/godel.ml",
+                "line": 523,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !A. consistent A /\\ complete_for (SIGMA 1 INTER closed) A /\\ definable_by (SIGMA 1) (IMAGE gform A) ==> ?G. PI 1 G /\\ closed G /\\ true G /\\ ~(A |-- G) /\\ (sound_for (SIGMA 1 INTER closed) A ==> ~(A |-- Not G))"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Russell O'Connor",
+          "link": "https://github.com/coq-community/hydra-battles/blob/master/theories/goedel/",
+          "comment": "The second theorem assumes the last two Hilbert-Bernays-Loeb derivability conditions.",
+          "constructive": "yes",
+          "reproducibility": "Good (CI)",
+          "statement": "(* in goedel1.v *)\nTheorem Goedel'sIncompleteness1st :\n  wConsistent T ->\n  exists f : Formula,\n    ~ SysPrf T f /\\\n    ~ SysPrf T (notH f) /\\ (forall v : nat, ~ In v (freeVarFormula LNN f)).\n\n(* in goedel2.v *)\nHypothesis HBL2 : forall f, SysPrf T (impH (box f) (box (box f))).\n\nHypothesis HBL3 : forall f g, SysPrf T (impH (box (impH f g)) (impH (box f) (box g))).\n\nTheorem SecondIncompletness :\n  SysPrf T Con -> Inconsistent LNT T.",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "metamath_mm100": [
+        {
+          "label": "lgsquad",
+          "href": "mpeuni/lgsquad.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            410307
+          ]
+        },
+        {
+          "label": "lgsquad",
+          "href": "https://us.metamath.org/ileuni/lgsquad.html",
+          "database": "iset.mm",
+          "found_in_indexed_set_mm": null,
+          "lines": []
+        }
+      ],
+      "hol_light_page": {
+        "title": "Law of Quadratic Reciprocity",
+        "anchor_name": "7",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "RECIPROCITY_LEGENDRE",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/reciprocity.ml",
+                "line": 706,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !p q. prime p /\\ prime q /\\ ODD p /\\ ODD q /\\ ~(p = q) ==> legendre(p,q) * legendre(q,p) = --(&1) pow ((p - 1) DIV 2 * (q - 1) DIV 2)"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Nathanaëlle Courant",
+          "link": "https://github.com/Ekdohibs/coq-proofs/blob/master/Reciprocity/Reciprocity.v#L1560",
+          "comment": null,
+          "constructive": "no",
+          "reproducibility": "last checked December 2022 with Coq 8.16",
+          "statement": "Theorem Quadratic_reciprocity :\n  (legendre p q) * (legendre q p) = (-1) ^ (((p - 1) / 2) * ((q - 1) / 2)).",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "metamath_mm100": [
+        {
+          "label": "trisecnconstr",
+          "href": "mpeuni/trisecnconstr.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            553209
+          ]
+        },
+        {
+          "label": "2sqr3nconstr",
+          "href": "mpeuni/2sqr3nconstr.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            552778
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "The Impossibility of Trisecting the Angle and Doubling the Cube",
+        "anchor_name": "8",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "TRISECT_60_DEGREES",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/constructible.ml",
+                "line": 889,
+                "binder": "prove"
+              }
+            ]
+          },
+          {
+            "name": "DOUBLE_THE_CUBE",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/constructible.ml",
+                "line": 842,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !y. ~(constructible(vector[cos(pi / &9); y]))",
+          "|- !x. x pow 3 = &2 ==> ~(constructible(vector[x; &0]))"
+        ]
+      },
+      "coq_100_statements": []
+    },
+    {
+      "id": 9,
+      "metamath_mm100": [
+        {
+          "label": "areacirc",
+          "href": "https://us.metamath.org/mpeuni/areacirc.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            638190
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "The Area of a Circle",
+        "anchor_name": "9",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "AREA_OF_CIRCLE",
+            "href": null,
+            "indexed_binding_locations": []
+          }
+        ],
+        "statements": [
+          "|- !a:real^2 r. measurable {z | dist(a,z) <= r} /\\ (&0 <= r ==> measure {z | dist(a,z) <= r} = pi * r pow 2)"
+        ]
+      },
+      "coq_100_statements": []
+    },
+    {
+      "id": 10,
+      "metamath_mm100": [
+        {
+          "label": "eulerth",
+          "href": "mpeuni/eulerth.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            200400
+          ]
+        },
+        {
+          "label": "eulerth",
+          "href": "https://us.metamath.org/ileuni/eulerth.html",
+          "database": "iset.mm",
+          "found_in_indexed_set_mm": null,
+          "lines": []
+        }
+      ],
+      "hol_light_page": {
+        "title": "Euler's Generalization of Fermat's Little Theorem",
+        "anchor_name": "10",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "FERMAT_LITTLE",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "Library/pocklington.ml",
+                "line": 1502,
+                "binder": "prove"
+              },
+              {
+                "file": "Library/pratt.ml",
+                "line": 341,
+                "binder": "prove"
+              },
+              {
+                "file": "Tutorial/Number_theory.ml",
+                "line": 67,
+                "binder": "prove"
+              },
+              {
+                "file": "Tutorial/all.ml",
+                "line": 1066,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !a n. coprime(a,n) ==> (a EXP (phi n) == 1) (mod n)"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Laurent Théry",
+          "link": "https://github.com/math-comp/math-comp/blob/master/mathcomp/solvable/cyclic.v",
+          "comment": null,
+          "constructive": "yes",
+          "reproducibility": "Good (CI)",
+          "statement": "Theorem Euler_exp_totient a n : coprime a n -> a ^ totient n = 1 %[mod n].",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "metamath_mm100": [
+        {
+          "label": "infpn2",
+          "href": "mpeuni/infpn2.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            203342
+          ]
+        },
+        {
+          "label": "infpn2",
+          "href": "https://us.metamath.org/ileuni/infpn2.html",
+          "database": "iset.mm",
+          "found_in_indexed_set_mm": null,
+          "lines": []
+        }
+      ],
+      "hol_light_page": {
+        "title": "The Infinitude of Primes",
+        "anchor_name": "11",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "PRIMES_INFINITE",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "Library/prime.ml",
+                "line": 1100,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- INFINITE {p | prime p}"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Russell O'Connor",
+          "link": "https://web.archive.org/web/20151210214004/coq.inria.fr/cocorico/NotFinitePrimes",
+          "comment": "This statement was formerly in cocorico, compatible with Coq 7.3",
+          "constructive": "yes",
+          "reproducibility": "old proof compatible with Coq 7.3",
+          "statement": "Theorem ManyPrimes : ~(EX l:(list Prime) | (p:Prime)(In p l)).",
+          "statement_truncated": false
+        },
+        {
+          "authors": "Georges Gonthier",
+          "link": "https://x80.org/rhino-coq/",
+          "comment": "There are other proofs of this theorem but you can browse this one in your browser with JsCoq.",
+          "constructive": "yes",
+          "reproducibility": "last checked December 2022 with Coq 8.16",
+          "statement": "Lemma prime_above m : {p | m < p & prime p}.",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "metamath_mm100": [],
+      "hol_light_page": {
+        "title": "The Independence of the Parallel Postulate",
+        "anchor_name": "12",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "AXIOM_10_EUCLIDEAN",
+            "href": null,
+            "indexed_binding_locations": []
+          },
+          {
+            "name": "NOT_AXIOM_10_NONEUCLIDEAN",
+            "href": null,
+            "indexed_binding_locations": []
+          }
+        ],
+        "statements": [
+          "|- !a b c d t:real^N. between d (a,t) /\\ between d (b,c) /\\ ~(a = d) ==> ?x y. between b (a,x) /\\ between c (a,y) /\\ between t (x,y)",
+          "|- ~(!a b c d t. B a d t /\\ B b d c /\\ ~(a = d) ==> ?x y. B a b x /\\ B a c y /\\ B x t y"
+        ]
+      },
+      "coq_100_statements": []
+    },
+    {
+      "id": 13,
+      "metamath_mm100": [],
+      "hol_light_page": {
+        "title": "Polyhedron Formula",
+        "anchor_name": "13",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "EULER_RELATION",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/polyhedron.ml",
+                "line": 2178,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !p:real^3->bool. polytope p /\\ aff_dim p =&3 ==> (CARD {v | v face_of p /\\ aff_dim(v) =&0} + CARD {f | f face_of p /\\ aff_dim(f) =&2}) - CARD {e | e face_of p /\\ aff_dim(e) =&1} = 2"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Jean-François Dufourd",
+          "link": "https://github.com/coq-contribs/euler-formula/blob/master/Euler3.v",
+          "comment": null,
+          "constructive": "to be determined",
+          "reproducibility": "as of December 2022, build success with Coq 8.13.2, failure with 8.14.1 (using git tag v8.11.0)",
+          "statement": "(* nc : number of connected components\n   nv : number of vertices\n   ne : number of edges\n   nf : number of faces\n   nd : number of darts\n   plf m : m is a planar formation\n   inv_qhmap : see Euler1.v *)\n\nTheorem Euler_Poincare_criterion: forall m:fmap,\n  inv_qhmap m -> (plf m <-> (nv m + ne m + nf m - nd m) / 2 = nc m).",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "metamath_mm100": [
+        {
+          "label": "basel",
+          "href": "mpeuni/basel.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            402738
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "Euler's Summation of 1 + (1/2)^2 + (1/3)^2 + ....",
+        "anchor_name": "14",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "EULER_HARMONIC_SUM",
+            "href": null,
+            "indexed_binding_locations": []
+          }
+        ],
+        "statements": [
+          "|- (\\m. inv (&(m + 1) pow 2)) sums pi pow 2 / &6"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Jean-Marie Madiot",
+          "link": "https://github.com/coq-community/coqtail-math/blob/master/Reals/Rzeta2.v",
+          "comment": null,
+          "constructive": "no",
+          "reproducibility": "Good (CI)",
+          "statement": "Theorem zeta2_pi_2_6 : Rser_cv (fun n => 1 / (n + 1) ^ 2) (PI ^ 2 / 6).",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "metamath_mm100": [
+        {
+          "label": "ftc1",
+          "href": "mpeuni/ftc1.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            376734
+          ]
+        },
+        {
+          "label": "ftc2",
+          "href": "mpeuni/ftc2.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            376790
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "Fundamental Theorem of Integral Calculus",
+        "anchor_name": "15",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "FTC1",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "Library/transc.ml",
+                "line": 4267,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !f f' a b. a <= b /\\ (!x. a <= x /\\ x <= b ==> (f diffl f'(x))(x)) ==> defint(a,b) f' (f(b) - f(a))"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Luís Cruz-Filipe",
+          "link": "https://github.com/coq-community/corn/blob/master/ftc/FTC.v#L181",
+          "comment": null,
+          "constructive": "yes",
+          "reproducibility": "Good (CI)",
+          "statement": "Theorem FTC1 : Derivative J pJ G F.\nTheorem FTC2 : {c : IR | Feq J (G{-}G0) [-C-]c}.",
+          "statement_truncated": false
+        },
+        {
+          "authors": "The Coq development team",
+          "link": "https://rocq-prover.org/doc/V9.0.0/stdlib/Stdlib.Reals.RiemannInt.html",
+          "comment": null,
+          "constructive": "no",
+          "reproducibility": "Good (CI)",
+          "statement": "Lemma FTC_Riemann :\n  forall (f:C1_fun) (a b:R) (pr:Riemann_integrable (derive f (diff0 f)) a b),\n  RiemannInt pr = f b - f a.",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "metamath_mm100": [],
+      "hol_light_page": {
+        "title": "Insolvability of General Higher Degree Equations",
+        "anchor_name": "16",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "NOT_RADICAL_QUINTIC_ROOT",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/unsolvability.ml",
+                "line": 483,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- ~(exists z. radical_number z /\\ z pow 5 - Cx(&4) * z + Cx(&2) = Cx(&0))"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Sophie Bernard, Cyril Cohen, Assia Mahboubi, Pierre-Yves Strub",
+          "link": "https://github.com/math-comp/Abel/blob/7a85e03fcd1b8d772d592fd53afe753b49f8fe96/theories/abel.v#L1454-L1455",
+          "comment": null,
+          "constructive": "yes",
+          "reproducibility": "Good (CI)",
+          "statement": "Lemma example_not_solvable_by_radicals :\n  ~ solvable_by_radical_poly ('X^5 - 4 *: 'X + 2 : {poly rat}).",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "metamath_mm100": [
+        {
+          "label": "demoivreALT",
+          "href": "mpeuni/demoivreALT.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            190465
+          ]
+        },
+        {
+          "label": "demoivre",
+          "href": "mpeuni/demoivre.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            190451
+          ]
+        },
+        {
+          "label": "demoivreALT",
+          "href": "https://us.metamath.org/ileuni/demoivreALT.html",
+          "database": "iset.mm",
+          "found_in_indexed_set_mm": null,
+          "lines": []
+        },
+        {
+          "label": "demoivre",
+          "href": "https://us.metamath.org/ileuni/demoivre.html",
+          "database": "iset.mm",
+          "found_in_indexed_set_mm": null,
+          "lines": []
+        }
+      ],
+      "hol_light_page": {
+        "title": "De Moivre's Theorem",
+        "anchor_name": "17",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "DEMOIVRE",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "Complex/complex_transc.ml",
+                "line": 205,
+                "binder": "prove"
+              },
+              {
+                "file": "Multivariate/transcendentals.ml",
+                "line": 443,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !t n. (Cx(cos t) + ii * Cx(sin t)) pow n = Cx(cos(&n * t)) + ii * Cx(sin(&n * t))"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Coqtail team",
+          "link": "https://github.com/coq-community/coqtail-math/blob/master/Complex/Cexp.v",
+          "comment": "De Moivre's formula is easily deduced from Euler's formula thanks to e^(n*z)=(e^z)^n.",
+          "constructive": "no",
+          "reproducibility": "Good (CI)",
+          "statement": "Lemma Cexp_trigo_compat : forall a, Cexp (0 +i a) = cos a +i sin a.\nLemma Cexp_mult : forall a n, Cexp (INC n * a) = (Cexp a) ^ n.",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "metamath_mm100": [
+        {
+          "label": "aaliou",
+          "href": "mpeuni/aaliou.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            384799
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "Liouville's Theorem and the Construction of Trancendental Numbers",
+        "anchor_name": "18",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": false,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "LIOUVILLE",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/liouville.ml",
+                "line": 175,
+                "binder": "prove"
+              }
+            ]
+          },
+          {
+            "name": "TRANSCENDENTAL_LIOUVILLE",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/liouville.ml",
+                "line": 351,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !x. algebraic x ==> ?n c. c > &0 /\\ !p q. ~(q = 0) ==> &p / &q = x \\/ abs(x - &p / &q) > c / &q pow n",
+          "|- transcendental(liouville)"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Valentin Blot",
+          "link": "https://github.com/coq-community/corn/blob/master/liouville/Liouville.v",
+          "comment": null,
+          "constructive": "yes",
+          "reproducibility": "Good (CI)",
+          "statement": "Theorem Liouville_theorem2 :\n  {n : nat | {C : IR | Zero [<] C | forall (x : Q),\n       (C[*]inj_Q IR (1#Qden x)%Q[^]n) [<=] AbsIR (inj_Q _ x [-] a)}}.",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "metamath_mm100": [
+        {
+          "label": "4sq",
+          "href": "mpeuni/4sq.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            204815
+          ]
+        },
+        {
+          "label": "4sq",
+          "href": "https://us.metamath.org/ileuni/4sq.html",
+          "database": "iset.mm",
+          "found_in_indexed_set_mm": null,
+          "lines": []
+        }
+      ],
+      "hol_light_page": {
+        "title": "Four Squares Theorem",
+        "anchor_name": "19",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "LAGRANGE_INT",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/four_squares.ml",
+                "line": 900,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !a. &0 <= a <=> ?w x y z. a = w pow 2 + x pow 2 + y pow 2 + z pow 2"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Guillaume Allais, Jean-Marie Madiot",
+          "link": "https://github.com/coq-community/coqtail-math/blob/master/Arith/Lagrange_four_square.v",
+          "comment": "Coq extraction produces a program that indeed computes a, b, c, d",
+          "constructive": "yes",
+          "reproducibility": "Good (CI)",
+          "statement": "Theorem lagrange_4_square_theorem : forall n, 0 <= n ->\n  { a : _ & { b: _ & { c : _ & { d |\n    n = a * a + b * b + c * c + d * d } } } }.",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "metamath_mm100": [
+        {
+          "label": "2sq",
+          "href": "mpeuni/2sq.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            411435
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "All Primes (1 mod 4) Equal the Sum of Two Squares",
+        "anchor_name": "20",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "SUM_OF_TWO_SQUARES",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/four_squares.ml",
+                "line": 187,
+                "binder": "prove"
+              },
+              {
+                "file": "100/two_squares.ml",
+                "line": 186,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !p k. prime(p) /\\ (p = 4 * k + 1) ==> ?x y. p = x EXP 2 + y EXP 2"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Laurent Théry",
+          "link": "https://github.com/coq-contribs/sum-of-two-square/blob/master/TwoSquares.v#L641",
+          "comment": null,
+          "constructive": "yes",
+          "reproducibility": "as of December 2022, build success with Coq 8.10.2, failure with 8.11.2 (using git tag v8.10.0)",
+          "statement": "Definition sum_of_two_squares :=\n  fun p => exists a , exists b , p = a * a + b * b.\n\nTheorem two_squares_exists:\n  forall p, prime p -> p = 2 \\/ Zis_mod p 1 4 -> sum_of_two_squares p.",
+          "statement_truncated": false
+        },
+        {
+          "authors": "Laurent Théry",
+          "link": "https://github.com/thery/twoSquare/blob/master/fermat2.v",
+          "comment": "proof using gaussian integers and mathcomp",
+          "constructive": "yes",
+          "reproducibility": "last checked December 2022 with Coq 8.16",
+          "statement": "Lemma sum2sprime p :\n  odd p -> prime p -> p \\is a sum_of_two_square = (p %% 4 == 1).",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "metamath_mm100": [],
+      "hol_light_page": {
+        "title": "Green's Theorem",
+        "anchor_name": "21",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "GREEN_THEOREM_CURL",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/green.ml",
+                "line": 4754,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !f:real^2->real^2 g u. g absolutely_continuous_on interval[vec 0,vec 1] /\\ pathfinish g = pathstart g /\\ (!z. z IN inside(path_image g) ==> winding_number(g,z) = Cx(&1)) /\\ open u /\\ inside(path_image g) UNION path_image g SUBSET u /\\ f differentiable_on u /\\ (!h:real^2. (\\z. frechet_derivative f (at z) h) continuous_on u) ==> (\\z. lift(frechet_derivative f (at z) (basis 1) $1 - frechet_derivative f (at z) (basis 2) $2)) integrable_on inside(path_image g) /\\ (\\t. lift(f(g t)$2 * vector_derivative g (at t) $1 + f(g t)$1 * vector_derivative g (at t) $2)) integrable_on interval[vec 0,vec 1] /\\ integral (interval[vec 0,vec 1]) (\\t. lift(f(g t)$2 * vector_derivative g (at t) $1 + f(g t)$1 * vector_derivative g (at t) $2)) = integral (inside(path_image g)) (\\z. lift(frechet_derivative f (at z) (basis 1) $1 - frechet_derivative f (at z) (basis 2) $2))"
+        ]
+      },
+      "coq_100_statements": []
+    },
+    {
+      "id": 22,
+      "metamath_mm100": [
+        {
+          "label": "ruc",
+          "href": "mpeuni/ruc.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            191318
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "The Non-Denumerability of the Continuum",
+        "anchor_name": "22",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "UNCOUNTABLE_REALS",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/realsuncountable.ml",
+                "line": 237,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- ~countable(UNIV:real->bool)"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Pierre-Marie Pédrot",
+          "link": "https://github.com/coq-community/coqtail-math/blob/master/Reals/Logic/Runcountable.v",
+          "comment": null,
+          "constructive": "no",
+          "reproducibility": "Good (CI)",
+          "statement": "Theorem R_uncountable : forall (f : nat -> R),\n  {l : R | forall n, l <> f n}.\n\nTheorem R_uncountable_strong : forall (f : nat -> R) (x y : R),\n  x < y -> {l : R | forall n, l <> f n & x <= l <= y}.",
+          "statement_truncated": false
+        },
+        {
+          "authors": "C-CoRN team",
+          "link": "https://github.com/coq-community/corn/blob/master/reals/RealCount.v#L362",
+          "comment": null,
+          "constructive": "yes",
+          "reproducibility": "Good (CI)",
+          "statement": "Theorem reals_not_countable :\n  forall (f : nat -> IR), {x :IR | forall n : nat, x [#] (f n)}.",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "metamath_mm100": [
+        {
+          "label": "pythagtrip",
+          "href": "mpeuni/pythagtrip.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            201507
+          ]
+        },
+        {
+          "label": "pythagtrip",
+          "href": "https://us.metamath.org/ileuni/pythagtrip.html",
+          "database": "iset.mm",
+          "found_in_indexed_set_mm": null,
+          "lines": []
+        }
+      ],
+      "hol_light_page": {
+        "title": "Formula for Pythagorean Triples",
+        "anchor_name": "23",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "PYTHAG_COCLASSIFY",
+            "href": null,
+            "indexed_binding_locations": []
+          }
+        ],
+        "statements": [
+          "|- !u v w. ((u EXP 2) + (v EXP 2) = w EXP 2) /\\ coprime(u,v) /\\ (EVEN(u) /\\ ODD(v) /\\ ODD(w)) ==> ?p q. coprime(p,q) /\\ (u = 2 * p * q) /\\ (v = (p EXP 2) - (q EXP 2)) /\\ (w = (p EXP 2) + (q EXP 2))"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "David Delahaye",
+          "link": "https://github.com/coq-contribs/fermat4/blob/master/Pythagorean.v",
+          "comment": null,
+          "constructive": "no",
+          "reproducibility": "as of December 2022, build success with Coq 8.11.2, failure with 8.12.2 (using git tag v8.10.0)",
+          "statement": "Lemma pytha_thm3 : forall a b c : Z,\n  is_pytha a b c -> Zodd a ->\n  exists p : Z, exists q : Z, exists m : Z,\n    a = m * (q * q - p * p) /\\ b = 2 * m * (p * q) /\\\n    c = m * (p * p + q * q) /\\ m >= 0 /\\\n    p >= 0 /\\ q > 0 /\\ p <= q /\\ (rel_prime p q) /\\\n    (distinct_parity p q).",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "metamath_mm100": [],
+      "hol_light_page": {
+        "title": "The Undecidability of the Continuum Hypothesis",
+        "anchor_name": "24",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "CON_ZF_IMP_CON_ZFC_CH",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "Autoformalization/godel_completeness.ml",
+                "line": 848,
+                "binder": "prove"
+              }
+            ]
+          },
+          {
+            "name": "CON_ZF_IMP_CON_ZFC_NOT_CH",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "Autoformalization/godel_completeness.ml",
+                "line": 852,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- consistent ZF_AX ==> consistent (ch_ax INSERT choice_ax INSERT ZF_AX)",
+          "|- consistent ZF_AX ==> consistent (Not ch_ax INSERT choice_ax INSERT ZF_AX)"
+        ]
+      },
+      "coq_100_statements": []
+    },
+    {
+      "id": 25,
+      "metamath_mm100": [
+        {
+          "label": "sbth",
+          "href": "mpeuni/sbth.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            95881
+          ]
+        },
+        {
+          "label": "exmidsbth",
+          "href": "https://us.metamath.org/ileuni/exmidsbth.html",
+          "database": "iset.mm",
+          "found_in_indexed_set_mm": null,
+          "lines": []
+        }
+      ],
+      "hol_light_page": {
+        "title": "Schroeder-Bernstein Theorem",
+        "anchor_name": "25",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "CARD_LE_ANTISYM",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "Library/card.ml",
+                "line": 229,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !s:A->bool t:B->bool. s <=_c t /\\ t <=_c s <=> (s =_c t)"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Hugo Herbelin",
+          "link": "https://github.com/coq-contribs/schroeder/blob/master/Schroeder.v",
+          "comment": null,
+          "constructive": "no",
+          "reproducibility": "as of December 2022, build success with Coq 8.16 (using git tag v8.11.0)",
+          "statement": "Theorem Schroeder : A <=_card B -> B <=_card A -> A =_card B.",
+          "statement_truncated": false
+        },
+        {
+          "authors": "Daniel Schepler",
+          "link": "https://github.com/coq-community/topology/blob/master/theories/ZornsLemma/CSB.v",
+          "comment": null,
+          "constructive": "no",
+          "reproducibility": "Good (CI)",
+          "statement": "Theorem CSB (X Y : Type) (f : X -> Y) (g : Y -> X) :\n  injective f ->\n  injective g ->\n  exists h : X -> Y, bijective h.",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "metamath_mm100": [
+        {
+          "label": "leibpi",
+          "href": "mpeuni/leibpi.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            397913
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "Leibniz's Series for Pi",
+        "anchor_name": "26",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "LEIBNIZ_PI",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/leibniz.ml",
+                "line": 203,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- (\\n. (-- &1) pow n / &(2 * n + 1)) sums (pi / &4)"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Guillaume Allais",
+          "link": "https://rocq-prover.org/doc/V9.0.0/stdlib/Stdlib.Reals.Ratan.html",
+          "comment": null,
+          "constructive": "no",
+          "reproducibility": "Good (CI)",
+          "statement": "Lemma PI_2_aux : {z : R | 7 / 8 <= z <= 7 / 4 /\\ - cos z = 0}.\nDefinition PI := 2 * proj1_sig PI_2_aux.\n\nDefinition PI_tg n := / INR (2 * n + 1).\nLemma exists_PI : {l:R | Un_cv (fun N => sum_f_R0 (tg_alt PI_tg) N) l}.\nDefinition Alt_PI : R := 4 * (let (a,_) := exist_PI in a).\n\nTheorem Alt_PI_eq : Alt_PI = PI.",
+          "statement_truncated": false
+        },
+        {
+          "authors": "Luís Cruz-Filipe",
+          "link": "https://github.com/coq-community/corn/blob/master/transc/MoreArcTan.v#L553",
+          "comment": null,
+          "constructive": "yes",
+          "reproducibility": "Good (CI)",
+          "statement": "Lemma ArcTan_one : ArcTan One[=]Pi[/]FourNZ.\n\nLemma arctan_series : forall c : IR,\n  forall (Hs :\n    fun_series_convergent_IR\n      (olor ([--]One) One)\n      (fun i =>\n        (([--]One)[^]i[/]nring (S (2*i))\n        [//] nringS_ap_zero _ (2*i)){**}Fid IR{^}(2*i+1)))\n    Hc,\n       FSeries_Sum Hs c Hc[=]ArcTan c.",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "metamath_mm100": [
+        {
+          "label": "ang180",
+          "href": "mpeuni/ang180.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            394540
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "Sum of the Angles of a Triangle",
+        "anchor_name": "27",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "TRIANGLE_ANGLE_SUM",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/cosine.ml",
+                "line": 197,
+                "binder": "prove"
+              },
+              {
+                "file": "Multivariate/geom.ml",
+                "line": 799,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !A B C:real^N. ~(A = B /\\ B = C /\\ A = C) ==> angle(B,A,C) + angle(A,B,C) + angle(B,C,A) = pi"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Frédérique Guilhot",
+          "link": "https://github.com/coq-community/HighSchoolGeometry/blob/master/theories/angles_vecteurs.v",
+          "comment": null,
+          "constructive": "no",
+          "reproducibility": "Good (CI)",
+          "statement": "Theorem somme_triangle :\n  forall A B C : PO,\n  A <> B :>PO ->\n  A <> C :>PO ->\n  B <> C :>PO ->\n  plus (cons_AV (vec A B) (vec A C))\n    (plus (cons_AV (vec B C) (vec B A)) (cons_AV (vec C A) (vec C B))) =\n  image_angle pi :>AV.",
+          "statement_truncated": false
+        },
+        {
+          "authors": "Boutry, Gries, Narboux",
+          "link": "https://github.com/GeoCoq/GeoCoq/blob/master/Meta_theory/Parallel_postulates/parallel_postulates.v",
+          "comment": "It is shown that the sum of angles is two rights is equivalent to other versions of the parallel postulate",
+          "constructive": "yes",
+          "reproducibility": "last checked December 2022 with Coq 8.16",
+          "statement": "Theorem equivalent_postulates_assuming_greenberg_s_axiom :\n  greenberg_s_axiom ->\n  all_equiv\n    (alternate_interior_angles_postulate::\n     alternative_playfair_s_postulate::\n     alternative_proclus_postulate::\n     alternative_strong_parallel_postulate::\n     consecutive_interior_angles_postulate::\n     euclid_5::\n     euclid_s_parallel_postulate::\n     existential_playfair_s_postulate::\n     existential_thales_postulate::\n     inverse_projection_postulate::\n     midpoint_converse_postulate::\n     perpendicular_transversal_postulate::\n     postulate_of_transitivity_of_parallelism::\n     playfair_s_postulate::\n     posidonius_postulate::\n     universal_posidonius_postulate::\n     postulate_of_existence_of_a_right_lambert_quadrilateral::\n     postulate_of_existence_of_a_right_saccheri_qu",
+          "statement_truncated": true
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "metamath_mm100": [],
+      "hol_light_page": {
+        "title": "Pascal's Hexagon Theorem",
+        "anchor_name": "28",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "PASCAL_AFFINE_CIRCLE",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/pascal.ml",
+                "line": 596,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !c r x1 x2 x3 x4 x5 x6 x7 x8 x9:real^2. PAIRWISE (\\x y. ~(x = y)) [x1;x2;x3;x4;x5;x6] /\\ dist(c,x1) = r /\\ dist(c,x2) = r /\\ dist(c,x3) = r /\\ dist(c,x4) = r /\\ dist(c,x5) = r /\\ dist(c,x6) = r /\\ collinear {x1,x9,x5} /\\ collinear {x1,x8,x6} /\\ collinear {x2,x9,x4} /\\ collinear {x2,x7,x6} /\\ collinear {x3,x8,x4} /\\ collinear {x3,x7,x5} ==> collinear {x7,x8,x9}"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Magaud and Narboux",
+          "link": "https://github.com/coq-contribs/projective-geometry/blob/master/Plane/hexamys.v",
+          "comment": null,
+          "constructive": "no",
+          "reproducibility": "as of December 2022, build success with Coq 8.13.2, failure with 8.14.1 (using git tag v8.10.0)",
+          "statement": "Definition is_hexamy A B C D E F :=\n  (A<>B / A<>C / A<>D / A<>E / A<>F /\n  B<>C / B<>D / B<>E / B<>F /\n  C<>D / C<>E / C<>F /\n  D<>E / D<>F /\n  E<>F) /\n  let a:= inter (line B C) (line E F) in\n  let b:= inter (line C D) (line F A) in\n  let c:= inter (line A B) (line D E) in\n  Col a b c.\n\nLemma hexamy_prop: pappus_strong -> forall A B C D E F,\n  (line C D) <> (line A F) ->\n  (line B C) <> (line E F) ->\n  (line A B) <> (line D E) ->\n  \n  (line A C) <> (line E F) ->\n  (line B F) <> (line C D) ->\n  is_hexamy A B C D E F -> is_hexamy B A C D E F.",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "metamath_mm100": [],
+      "hol_light_page": {
+        "title": "Feuerbach's Theorem",
+        "anchor_name": "29",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "FEUERBACH",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/feuerbach.ml",
+                "line": 111,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !a b c mbc mac mab pbc pac pab ncenter icenter nradius iradius. ~(collinear {a,b,c}) /\\ midpoint(a,b) = mab /\\ midpoint(b,c) = mbc /\\ midpoint(c,a) = mac /\\ dist(ncenter,mbc) = nradius /\\ dist(ncenter,mac) = nradius /\\ dist(ncenter,mab) = nradius /\\ dist(icenter,pbc) = iradius /\\ dist(icenter,pac) = iradius /\\ dist(icenter,pab) = iradius /\\ collinear {a,b,pab} /\\ orthogonal (a - b) (icenter - pab) /\\ collinear {b,c,pbc} /\\ orthogonal (b - c) (icenter - pbc) /\\ collinear {a,c,pac} /\\ orthogonal (a - c) (icenter - pac) ==> ncenter = icenter /\\ nradius = iradius \\/ ?!x:real^2. dist(ncenter,x) = nradius /\\ dist(icenter,x) = iradius"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Benjamin Grégoire, Loïc Pottier, and Laurent Théry",
+          "link": "https://github.com/coq/coq/blob/master/test-suite/success/Nsatz.v#L376",
+          "comment": null,
+          "constructive": "no",
+          "reproducibility": "Good (CI)",
+          "statement": "Lemma Feuerbach:  forall A B C A1 B1 C1 O A2 B2 C2 O2:point,\n  forall r r2:R,\n  X A = 0 -> Y A =  0 -> X B = 1 -> Y B =  0->\n  middle A B C1 -> middle B C A1 -> middle C A B1 ->\n  distance2 O A1 = distance2 O B1 ->\n  distance2 O A1 = distance2 O C1 ->\n  collinear A B C2 -> orthogonal A B O2 C2 ->\n  collinear B C A2 -> orthogonal B C O2 A2 ->\n  collinear A C B2 -> orthogonal A C O2 B2 ->\n  distance2 O2 A2 = distance2 O2 B2 ->\n  distance2 O2 A2 = distance2 O2 C2 ->\n  r^2%Z = distance2 O A1 ->\n  r2^2%Z = distance2 O2 A2 ->\n  distance2 O O2 = (r + r2)^2%Z\n  \\/ distance2 O O2 = (r - r2)^2%Z\n  \\/ collinear A B C.",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "metamath_mm100": [
+        {
+          "label": "ballotth",
+          "href": "mpeuni/ballotth.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            569503
+          ]
+        },
+        {
+          "label": "ballotfi",
+          "href": "https://us.metamath.org/ileuni/ballotfi.html",
+          "database": "iset.mm",
+          "found_in_indexed_set_mm": null,
+          "lines": []
+        }
+      ],
+      "hol_light_page": {
+        "title": "The Ballot Problem",
+        "anchor_name": "30",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": false,
+        "names": [
+          {
+            "name": "BALLOT",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/ballot.ml",
+                "line": 331,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- all_countings a b = let n = a + b in CARD {f | f IN (1..n --> {A,B}) /\\ CARD { i | i IN 1..n /\\ f(i) = A} = a /\\ CARD { i | i IN 1..n /\\ f(i) = B} = b}",
+          "|- valid_countings a b = let n = a + b in CARD {f | f IN (1..n --> {A,B}) /\\ CARD { i | i IN 1..n /\\ f(i) = A} = a /\\ CARD { i | i IN 1..n /\\ f(i) = B} = b /\\ !m. 1 <= m /\\ m <= n ==> CARD { i | i IN 1..m /\\ f(i) = A} > CARD { i | i IN 1..m /\\ f(i) = B}}",
+          "|- !a b. &(valid_countings a b) = if a <= b then if b = 0 then &1 else &0 else (&a - &b) / (&a + &b) * &(all_countings a b)"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Jean-Marie Madiot",
+          "link": "https://github.com/coq-community/coq-100-theorems/blob/master/ballot.v",
+          "comment": null,
+          "constructive": "yes",
+          "reproducibility": "Good (CI)",
+          "statement": "Theorem bertrand_ballot p q :\n  let l := filter (fun votes => count_votes votes \"A\" =? p) (picks (p + q) [\"A\"; \"B\"]) in\n  p >= q ->\n  (p + q) * List.length (filter (throughout (wins \"A\" \"B\")) l) =\n  (p - q) * List.length (filter (wins \"A\" \"B\") l).",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "metamath_mm100": [
+        {
+          "label": "ramsey",
+          "href": "mpeuni/ramsey.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            206604
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "Ramsey's Theorem",
+        "anchor_name": "31",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "RAMSEY",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/ramsey.ml",
+                "line": 1266,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !M N C s. INFINITE(s:A->bool) /\\ (!t. t SUBSET s /\\ t HAS_SIZE N ==> C(t) <= M) ==> ?t c. INFINITE(t) /\\ t SUBSET s /\\ (!u. u SUBSET t /\\ u HAS_SIZE N ==> (C(u) = c))"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Frédéric Blanqui",
+          "link": "https://github.com/fblanqui/color/blob/master/Util/Set_/Ramsey.v",
+          "comment": null,
+          "constructive": "no",
+          "reproducibility": "Good (CI)",
+          "statement": "Theorem ramsey A (W : set A) n (P : Pinf W) B : forall (C : Pf B)\n  (f : Pcard P (S n) -> elts C), Proper (Pcard_equiv ==> elts_eq) f ->\n  exists c (Q : Pinf P), forall X : Pcard Q (S n), f (Pcard_subset Q X) = c.",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "metamath_mm100": [],
+      "hol_light_page": {
+        "title": "The Four Color Problem",
+        "anchor_name": "32",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "FOUR_COLOR_MAP",
+            "href": null,
+            "indexed_binding_locations": []
+          }
+        ],
+        "statements": [
+          "|- forall M. plane_map M ==> map_colorable 4 M"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Georges Gonthier, Benjamin Werner",
+          "link": "https://github.com/coq-community/fourcolor/blob/master/theories/fourcolor.v",
+          "comment": null,
+          "constructive": "yes",
+          "reproducibility": "Good (CI)",
+          "statement": "Theorem four_color m : simple_map m -> colorable_with 4 m.",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "metamath_mm100": [],
+      "hol_light_page": null,
+      "coq_100_statements": []
+    },
+    {
+      "id": 34,
+      "metamath_mm100": [
+        {
+          "label": "harmonic",
+          "href": "mpeuni/harmonic.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            183931
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "Divergence of the Harmonic Series",
+        "anchor_name": "34",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "HARMONIC_DIVERGES",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/divharmonic.ml",
+                "line": 7,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- ~(convergent (\\n. sum(1..n) (\\i. &1 / &i)))"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Coqtail",
+          "link": "https://github.com/coq-community/coqtail-math/blob/master/Reals/Rseries/Rseries_RiemannInt.v",
+          "comment": null,
+          "constructive": "no",
+          "reproducibility": "Good (CI)",
+          "statement": "Lemma harmonic_series_equiv : (sum_f_R0 (fun n ⇒ / (S n))) ~ (fun n ⇒ ln (S (S n))).",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "metamath_mm100": [
+        {
+          "label": "taylth",
+          "href": "mpeuni/taylth.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            385920
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "Taylor's Theorem",
+        "anchor_name": "35",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "MCLAURIN",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "Library/transc.ml",
+                "line": 5458,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !f diff h n. &0 < h /\\ 0 < n /\\ (diff(0) = f) /\\ (!m t. m < n /\\ &0 <= t /\\ t <= h ==> (diff(m) diffl diff(SUC m)(t))(t)) ==> (?t. &0 < t /\\ t < h /\\ (f(h) = sum(0,n)(\\m. (diff(m)(&0) / &(FACT m)) * (h pow m)) + ((diff(n)(t) / &(FACT n)) * (h pow n))))"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Luís Cruz-Filipe",
+          "link": "https://github.com/coq-community/corn/blob/master/ftc/Taylor.v#L355",
+          "comment": null,
+          "constructive": "yes",
+          "reproducibility": "Good (CI)",
+          "statement": "Theorem Taylor : forall e, Zero [<] e -> forall Hb',\n  {c : IR | Compact (Min_leEq_Max a b) c |\n    forall Hc, AbsIR (F b Hb'[-]Part _ _ Taylor_aux[-]deriv_Sn c Hc[*] (b[-]a)) [<=] e}.",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "metamath_mm100": [],
+      "hol_light_page": {
+        "title": "Brouwer Fixed Point Theorem",
+        "anchor_name": "36",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "BROUWER",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "Multivariate/degree.ml",
+                "line": 1224,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !f:real^N->real^N s. compact s /\\ convex s /\\ ~(s = {}) /\\ f continuous_on s /\\ IMAGE f s SUBSET s ==> ?x. x IN s /\\ f x = x"
+        ]
+      },
+      "coq_100_statements": []
+    },
+    {
+      "id": 37,
+      "metamath_mm100": [
+        {
+          "label": "cubic",
+          "href": "mpeuni/cubic.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            395876
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "The Solution of a Cubic",
+        "anchor_name": "37",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "CUBIC",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/cubic.ml",
+                "line": 61,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- ~(a = Cx(&0)) ==> let p = (Cx(&3) * a * c - b pow 2) / (Cx(&9) * a pow 2) and q = (Cx(&9) * a * b * c - Cx(&2) * b pow 3 - Cx(&27) * a pow 2 * d) / (Cx(&54) * a pow 3) in let s = csqrt(q pow 2 + p pow 3) in let s1 = if p = Cx(&0) then ccbrt(Cx(&2) * q) else ccbrt(q + s) in let s2 = --s1 * (Cx(&1) + ii * csqrt(Cx(&3))) / Cx(&2) and s3 = --s1 * (Cx(&1) - ii * csqrt(Cx(&3))) / Cx(&2) in if p = Cx(&0) then a * x pow 3 + b * x pow 2 + c * x + d = Cx(&0) <=> x = s1 - b / (Cx(&3) * a) \\/ x = s2 - b / (Cx(&3) * a) \\/ x = s3 - b / (Cx(&3) * a) else ~(s1 = Cx(&0)) /\\ (a * x pow 3 + b * x pow 2 + c * x + d = Cx(&0) <=> x = s1 - p / s1 - b / (Cx(&3) * a) \\/ x = s2 - p / s2 - b / (Cx(&3) * a) \\/ x = s3 - p / s3 - b / (Cx(&3) * a))"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Frédéric Chardard",
+          "link": "https://github.com/coq-community/coq-100-theorems/blob/master/cardan_ferrari.v",
+          "comment": null,
+          "constructive": "no",
+          "reproducibility": "Good (CI)",
+          "statement": "Definition Cardan_Tartaglia_formula:=fun (a1:C) (a2:C) (a3:C) (n:nat) =>\n  let s:=-a1/3 in\n  let p:=a2+2*s*a1+3*Cpow s 2 in\n  let q:=a3+a2*s+a1*Cpow s 2+Cpow s 3 in\n  let Delta:=(Cpow (q/2) 2)+(Cpow (p/3) 3) in\n  let alpha : C :=if(Ceq_dec p 0) then (RtoC 0) else (cubicroot (-(q/2)+Csqrt Delta)) in\n  let beta:=if(Ceq_dec p 0) then -cubicroot q else -(p/3)/alpha in\n  s+(alpha*Cpow CJ n+beta*Cpow CJ (n+n)).\n\nTheorem Cardan_Tartaglia : forall a1 a2 a3 :C,\n  let u1:=(Cardan_Tartaglia_formula a1 a2 a3 0) in\n  let u2:=(Cardan_Tartaglia_formula a1 a2 a3 1) in\n  let u3:=(Cardan_Tartaglia_formula a1 a2 a3 2) in\n  forall u:C, (u-u1)*(u-u2)*(u-u3)=Cpow u 3+a1*Cpow u 2+a2*u+a3.",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "metamath_mm100": [
+        {
+          "label": "amgm",
+          "href": "mpeuni/amgm.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            399757
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "Arithmetic Mean/Geometric Mean",
+        "anchor_name": "38",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "AGM_ROOT",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/arithmetic_geometric_mean.ml",
+                "line": 83,
+                "binder": "prove"
+              },
+              {
+                "file": "Multivariate/realanalysis.ml",
+                "line": 8081,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !n a. 1 <= n /\\ (!i. 1 <= i /\\ i <= n ==> &0 <= a(i)) ==> root n (product(1..n) a) <= sum(1..n) a / &n"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Jean-Marie Madiot",
+          "link": "https://github.com/coq-community/coq-100-theorems/blob/master/mean.v",
+          "comment": "using forward-backward induction",
+          "constructive": "no",
+          "reproducibility": "Good (CI)",
+          "statement": "Theorem geometric_arithmetic_mean (a : nat -> R) (n : nat) :\n  n <> O ->\n  (forall i, (i < n)%nat -> 0 <= a i) ->\n  prod n a <= (sum n a / INR n) ^ n\n  /\\\n  (prod n a = (sum n a / INR n) ^ n -> forall i, (i < n)%nat -> a i = a O).",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "metamath_mm100": [
+        {
+          "label": "rmxycomplete",
+          "href": "mpeuni/rmxycomplete.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            739190
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "Solutions to Pell's Equation",
+        "anchor_name": "39",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "SOLUTIONS_ARE_XY",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "Examples/pell.ml",
+                "line": 523,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !a x y. ~(a = 0) /\\ (x EXP 2 = (a EXP 2 - 1) * y EXP 2 + 1) ==> ?n. (x = X a n) /\\ (y = Y a n)"
+        ]
+      },
+      "coq_100_statements": []
+    },
+    {
+      "id": 40,
+      "metamath_mm100": [],
+      "hol_light_page": {
+        "title": "Minkowski's Fundamental Theorem",
+        "anchor_name": "40",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "MINKOWSKI",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/minkowski.ml",
+                "line": 184,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !s:real^N->bool. convex s /\\ bounded s /\\ (!x. x IN s ==> (--x) IN s) /\\ &2 pow dimindex(:N) < measure s ==> ?u. ~(u = vec 0) /\\ (!i. 1 <= i /\\ i <= dimindex(:N) ==> integer(u$i)) /\\ u IN s"
+        ]
+      },
+      "coq_100_statements": []
+    },
+    {
+      "id": 41,
+      "metamath_mm100": [],
+      "hol_light_page": {
+        "title": "Puiseux's Theorem",
+        "anchor_name": "41",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "ALGEBRAICALLY_CLOSED_PUISEUX_RING",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "Autoformalization/puiseux.ml",
+                "line": 1913,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- forall k. algebraically_closed_field k /\\ ring_char k = 0 ==> algebraically_closed_field (puiseux_ring k)"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Daniel de Rauglaudre",
+          "link": "https://github.com/roglo/puiseuxth/blob/master/coq/Puiseux.v",
+          "comment": null,
+          "constructive": "no",
+          "reproducibility": "as of December 2022, build success with Coq 8.16",
+          "statement": "Theorem puiseux_series_algeb_closed : ∀ (α : Type) (R : ring α) (K : field R),\n  algeb_closed_field K\n  → ∀ pol : polynomial (puiseux_series α),\n    degree (ps_zerop K) pol ≥ 1\n    → ∃ s : puiseux_series α, (ps_pol_apply pol s = 0)%ps.",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "metamath_mm100": [
+        {
+          "label": "trirecip",
+          "href": "mpeuni/trirecip.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            184042
+          ]
+        },
+        {
+          "label": "trirecip",
+          "href": "https://us.metamath.org/ileuni/trirecip.html",
+          "database": "iset.mm",
+          "found_in_indexed_set_mm": null,
+          "lines": []
+        }
+      ],
+      "hol_light_page": {
+        "title": "Sum of the Reciprocals of the Triangular Numbers",
+        "anchor_name": "42",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "TRIANGLE_CONVERGES",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/triangular.ml",
+                "line": 44,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- (\\n. sum(1..n) (\\k. &1 / &(triangle k))) --> &2"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Coqtail",
+          "link": "https://github.com/coq-community/coqtail-math/blob/master/Reals/Triangular.v",
+          "comment": null,
+          "constructive": "no",
+          "reproducibility": "Good (CI)",
+          "statement": "Lemma sum_reciprocal_triangular : Rser_cv (fun n => / triangle (S n)) 2.",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "metamath_mm100": [],
+      "hol_light_page": {
+        "title": "The Isoperimetric Theorem",
+        "anchor_name": "43",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "ISOPERIMETRIC_THEOREM",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/isoperimetric.ml",
+                "line": 3139,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !L g. rectifiable_path g /\\ simple_path g /\\ pathfinish g = pathstart g /\\ path_length g = L ==> measure(inside (path_image g)) <= L pow 2 / (&4 * pi) /\\ (measure(inside (path_image g)) = L pow 2 / (&4 * pi) ==> (?a r. path_image g = sphere (a,r)))"
+        ]
+      },
+      "coq_100_statements": []
+    },
+    {
+      "id": 44,
+      "metamath_mm100": [
+        {
+          "label": "binom",
+          "href": "mpeuni/binom.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            183052
+          ]
+        },
+        {
+          "label": "binom",
+          "href": "https://us.metamath.org/ileuni/binom.html",
+          "database": "iset.mm",
+          "found_in_indexed_set_mm": null,
+          "lines": []
+        }
+      ],
+      "hol_light_page": {
+        "title": "The Binomial Theorem",
+        "anchor_name": "44",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "REAL_BINOMIAL_THEOREM",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "Library/binomial.ml",
+                "line": 172,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !n. (x + y) pow n = sum(0..n) (\\k. &(binom(n,k)) * x pow k * y pow (n - k))"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "The Coq development team",
+          "link": "https://rocq-prover.org/doc/V9.0.0/stdlib/Stdlib.Reals.Binomial.html",
+          "comment": "For the non-constructive type R",
+          "constructive": "no",
+          "reproducibility": "Good (CI)",
+          "statement": "Lemma binomial :\n  forall (x y:R) (n:nat),\n    (x + y) ^ n = sum_f_R0 (fun i:nat => C n i * x ^ i * y ^ (n - i)) n.",
+          "statement_truncated": false
+        },
+        {
+          "authors": "Laurent Thery & Jose C. Almeida",
+          "link": "https://github.com/coq-contribs/rsa/blob/master/Binomials.v",
+          "comment": "For the type nat",
+          "constructive": "yes",
+          "reproducibility": "last checked December 2022 with Coq 8.16",
+          "statement": "Theorem exp_Pascal :\n  forall a b n : nat,\n  power (a + b) n =\n  sum_nm n 0 (fun k : nat => binomial n k * (power a (n - k) * power b k)).",
+          "statement_truncated": false
+        },
+        {
+          "authors": "Jean-Marie Madiot",
+          "link": "https://github.com/coq-community/coqtail-math/blob/master/Hierarchy/Commutative_ring_binomial.v#L271",
+          "comment": "For any commutative ring X.",
+          "constructive": "yes",
+          "reproducibility": "Good (CI)",
+          "statement": "Definition newton_sum n a b : X :=\n  CRsum (fun k => (Nbinomial n k) ** (a ^ k) * (b ^ (n - k))) n.\n\nTheorem Newton : forall n a b, (a + b) ^ n == newton_sum n a b.",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 45,
+      "metamath_mm100": [
+        {
+          "label": "eulerpart",
+          "href": "mpeuni/eulerpart.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            566440
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "The Partition Theorem",
+        "anchor_name": "45",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "EULER_PARTITION_THEOREM",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/euler.ml",
+                "line": 375,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- FINITE {p | p partitions n /\\ !i. p(i) <= 1} /\\ FINITE {p | p partitions n /\\ !i. ~(p(i) = 0) ==> ODD i} /\\ CARD {p | p partitions n /\\ !i. p(i) <= 1} = CARD {p | p partitions n /\\ !i. ~(p(i) = 0) ==> ODD i}"
+        ]
+      },
+      "coq_100_statements": []
+    },
+    {
+      "id": 46,
+      "metamath_mm100": [
+        {
+          "label": "quart",
+          "href": "mpeuni/quart.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            396388
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "The Solution of the General Quartic Equation",
+        "anchor_name": "46",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "QUARTIC_SOLUTION",
+            "href": null,
+            "indexed_binding_locations": []
+          }
+        ],
+        "statements": [
+          "|- y pow 3 - b * y pow 2 + (a * c - Cx(&4) * d) * y - a pow 2 * d + Cx(&4) * b * d - c pow 2 = Cx(&0) ==> let R = csqrt(a pow 2 / Cx(&4) - b + y) in let s = csqrt(y pow 2 - Cx(&4) * d) in let D = csqrt(if R = Cx(&0) then Cx(&3) * a pow 2 / Cx(&4) - Cx(&2) * b + Cx(&2) * s else Cx(&3) * a pow 2 / Cx(&4) - R pow 2 - Cx(&2) * b + (Cx(&4) * a * b - Cx(&8) * c - a pow 3) / (Cx(&4) * R)) in let E = csqrt(if R = Cx(&0) then Cx(&3) * a pow 2 / Cx(&4) - Cx(&2) * b - Cx(&2) * s else Cx(&3) * a pow 2 / Cx(&4) - R pow 2 - Cx(&2) * b - (Cx(&4) * a * b - Cx(&8) * c - a pow 3) / (Cx(&4) * R)) in x pow 4 + a * x pow 3 + b * x pow 2 + c * x + d = Cx(&0) <=> x = --a / Cx(&4) + R / Cx(&2) + D / Cx(&2) \\/ x = --a / Cx(&4) + R / Cx(&2) - D / Cx(&2) \\/ x = --a / Cx(&4) - R / Cx(&2) + E / Cx(&2) \\/ x = --a / Cx(&4) - R / Cx(&2) - E / Cx(&2)"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Frédéric Chardard",
+          "link": "https://github.com/coq-community/coq-100-theorems/blob/master/cardan_ferrari.v",
+          "comment": "For the non-constructive type R",
+          "constructive": "no",
+          "reproducibility": "Good (CI)",
+          "statement": "Theorem Ferrari_formula: forall (a:C) (b:C) (c:C) (d:C),\n  let s:=-a/4 in\n  let p:= b+3*s*a+6*Cpow s 2 in\n  let q:= c+2*b*s+3*a*Cpow s 2+4*Cpow s 3 in\n  let r:= d+c*s+b*Cpow s 2+a*Cpow s 3+Cpow s 4 in\n  let lambda:=Cardan_Tartaglia_formula (-p/2) (-r) (r*p/2-/8*Cpow q 2) 0 in\n  let A:=Csqrt(2*lambda-p) in\n  let cond:=(Ceq_dec (2*lambda) p) in\n  let B:=if cond then (RtoC 0) else (-q/(2*A)) in\n  let z1:=if cond then Csqrt (binom_solution p r 0)\n                  else binom_solution A (B+lambda) 0 in\n  let z2:=if cond then -Csqrt (binom_solution p r 0)\n                  else binom_solution A (B+lambda) 1 in\n  let z3:=if cond then Csqrt (binom_solution p r 1)\n                  else binom_solution (-A) (-B+lambda) 0 in\n  let z4:=if cond then -Csqrt (binom_solution p r 1)\n                  else ",
+          "statement_truncated": true
+        }
+      ]
+    },
+    {
+      "id": 47,
+      "metamath_mm100": [],
+      "hol_light_page": null,
+      "coq_100_statements": []
+    },
+    {
+      "id": 48,
+      "metamath_mm100": [
+        {
+          "label": "dirith",
+          "href": "mpeuni/dirith.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            415374
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "Dirichlet's Theorem",
+        "anchor_name": "48",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "DIRICHLET",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/dirichlet.ml",
+                "line": 2053,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !d k. 1 <= d /\\ coprime(k,d) ==> INFINITE {p | prime p /\\ (p == k) (mod d)}"
+        ]
+      },
+      "coq_100_statements": []
+    },
+    {
+      "id": 49,
+      "metamath_mm100": [
+        {
+          "label": "cayleyhamilton",
+          "href": "mpeuni/cayleyhamilton.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            314774
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "The Cayley-Hamilton Theorem",
+        "anchor_name": "49",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "CAYLEY_HAMILTON",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/cayley_hamilton.ml",
+                "line": 310,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !A. msum(0..dimindex(:N)) (\\i. char_poly A i %% A mpow i) = mat 0"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Sidi Ould Biha",
+          "link": "https://github.com/math-comp/math-comp/blob/master/mathcomp/algebra/mxpoly.v#L412",
+          "comment": null,
+          "constructive": "yes",
+          "reproducibility": "Good (CI)",
+          "statement": "Theorem Cayley_Hamilton (R : comRingType) n' (A : 'M[R]_n'.+1) :\n  horner_mx A (char_poly A) = 0.",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 50,
+      "metamath_mm100": [],
+      "hol_light_page": {
+        "title": "The Number of Platonic Solids",
+        "anchor_name": "48",
+        "anchor_matches_printed_number": false,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "PLATONIC_SOLIDS",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/platonic.ml",
+                "line": 1829,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !m n. (?p:real^3->bool. polytope p /\\ aff_dim p =&3 /\\ (!f. f face_of p /\\ aff_dim(f) =&2 ==> CARD {e | e face_of p /\\ aff_dim(e) =&1 /\\ e SUBSET f} = m) /\\ (!v. v face_of p /\\ aff_dim(v) =&0 ==> CARD {e | e face_of p /\\ aff_dim(e) =&1 /\\ v SUBSET e} = n)) <=> m = 3 /\\ n = 3 \\/ // Tetrahedron m = 4 /\\ n = 3 \\/ // Cube m = 3 /\\ n = 4 \\/ // Octahedron m = 5 /\\ n = 3 \\/ // Dodecahedron m = 3 /\\ n = 5 // Icosahedron"
+        ]
+      },
+      "coq_100_statements": []
+    },
+    {
+      "id": 51,
+      "metamath_mm100": [
+        {
+          "label": "wilth",
+          "href": "mpeuni/wilth.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            401733
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "Wilson's Theorem",
+        "anchor_name": "51",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "WILSON_EQ",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/wilson.ml",
+                "line": 165,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !p. ~(p = 1) ==> (prime p <=> (FACT(p - 1) == p - 1) (mod p))"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "unknown (Inria, Microsoft)",
+          "link": "https://github.com/math-comp/math-comp/blob/master/mathcomp/ssreflect/binomial.v#L52",
+          "comment": "(c) Copyright 2006-2016 Microsoft Corporation and Inria. Distributed under the terms of CeCILL-B.",
+          "constructive": "yes",
+          "reproducibility": "Good (CI)",
+          "statement": "Theorem Wilson : forall p, p > 1 -> prime p = (p %| ((p.-1)`!).+1).",
+          "statement_truncated": false
+        },
+        {
+          "authors": "Laurent Théry",
+          "link": "https://github.com/coq-contribs/sum-of-two-square/blob/master/Wilson.v",
+          "comment": "LGPL licence",
+          "constructive": "yes",
+          "reproducibility": "see <a href=\"#20\">#20</a>",
+          "statement": "Theorem wilson: forall p, prime p ->  Zis_mod (Zfact (p - 1)) (- 1) p.",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 52,
+      "metamath_mm100": [
+        {
+          "label": "pw2en",
+          "href": "mpeuni/pw2en.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            95687
+          ]
+        },
+        {
+          "label": "exmidpw2en",
+          "href": "https://us.metamath.org/ileuni/exmidpw2en.html",
+          "database": "iset.mm",
+          "found_in_indexed_set_mm": null,
+          "lines": []
+        }
+      ],
+      "hol_light_page": {
+        "title": "The Number of Subsets of a Set",
+        "anchor_name": "52",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "HAS_SIZE_POWERSET",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "sets.ml",
+                "line": 3439,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !(s:A->bool) n. s HAS_SIZE n ==> {t | t SUBSET s} HAS_SIZE (2 EXP n)"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "unknown (Inria, Microsoft)",
+          "link": "https://github.com/math-comp/math-comp/blob/master/mathcomp/ssreflect/finset.v#L1542",
+          "comment": null,
+          "constructive": "yes",
+          "reproducibility": "Good (CI)",
+          "statement": "Lemma card_powerset (T : finType) (A : {set T}) : #|powerset A| = 2 ^ #|A|.",
+          "statement_truncated": false
+        },
+        {
+          "authors": "Pierre Letouzey",
+          "link": "https://github.com/coq-contribs/fsets/blob/master/PowerSet.v#L214",
+          "comment": null,
+          "constructive": "yes",
+          "reproducibility": "as of December 2022, build success with Coq 8.10.2, failure with 8.11.2 (using git tag v8.10.0)",
+          "statement": "Lemma powerset_cardinal:\n  forall s, MM.cardinal (powerset s) = two_power (M.cardinal s).",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 53,
+      "metamath_mm100": [],
+      "hol_light_page": {
+        "title": "Pi is Transcendental",
+        "anchor_name": "53",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": false,
+        "names": [],
+        "statements": [
+          "|- ~algebraic_number (Cx pi)"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Sophie Bernard and Laurence Rideau",
+          "link": "https://github.com/Sobernard/Lindemann/blob/master/LindemannTheorem.v",
+          "comment": "The concept algebraicOver is from the Mathematical Components library, and the definition of PI is from the Coq standard library.",
+          "constructive": null,
+          "reproducibility": null,
+          "statement": "Notation \"x 'is_algebraic'\" := (algebraicOver QtoC x) (at level 55).\nTheorem Pi_trans_by_LB : ~ (RtoC Rtrigo1.PI is_algebraic).",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 54,
+      "metamath_mm100": [
+        {
+          "label": "konigsberg",
+          "href": "mpeuni/konigsberg.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            477257
+          ]
+        },
+        {
+          "label": "konigsberg",
+          "href": "https://us.metamath.org/ileuni/konigsberg.html",
+          "database": "iset.mm",
+          "found_in_indexed_set_mm": null,
+          "lines": []
+        }
+      ],
+      "hol_light_page": {
+        "title": "Konigsberg Bridges Problem",
+        "anchor_name": "54",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "KOENIGSBERG",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/konigsberg.ml",
+                "line": 187,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !G. vertices(G) = {0,1,2,3} /\\ edges(G) = {10,20,30,40,50,60,70} /\\ termini G (10) = {0,1} /\\ termini G (20) = {0,2} /\\ termini G (30) = {0,3} /\\ termini G (40) = {1,2} /\\ termini G (50) = {1,2} /\\ termini G (60) = {2,3} /\\ termini G (70) = {2,3} ==> ~(?es a b. eulerian G es (a,b))"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Jean-Marie Madiot",
+          "link": "https://github.com/coq-community/coq-100-theorems/blob/master/konigsberg_bridges.v",
+          "comment": null,
+          "constructive": "yes",
+          "reproducibility": "Good (CI)",
+          "statement": "Theorem konigsberg_bridges :\n  let E := [(0, 1); (0, 2); (0, 3); (1, 2); (1, 2); (2, 3); (2, 3)] in\n  forall p, path p -> eulerian E p -> False.",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 55,
+      "metamath_mm100": [
+        {
+          "label": "chordthm",
+          "href": "mpeuni/chordthm.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            395188
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "Product of Segments of Chords",
+        "anchor_name": "55",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "SEGMENT_CHORDS",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/chords.ml",
+                "line": 46,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !centre radius q r s t b. between b (q,r) /\\ between b (s,t) /\\ length(q,centre) = radius /\\ length(r,centre) = radius /\\ length(s,centre) = radius /\\ length(t,centre) = radius ==> length(q,b) * length(b,r) = length(s,b) * length(b,t)"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Benjamin Grégoire, Loïc Pottier, and Laurent Théry",
+          "link": "https://github.com/coq/coq/blob/master/test-suite/success/Nsatz.v#L454",
+          "comment": null,
+          "constructive": "no",
+          "reproducibility": "Good (CI)",
+          "statement": "Lemma chords: forall O A B C D M:point,\n  equaldistance O A O B ->\n  equaldistance O A O C ->\n  equaldistance O A O D ->\n  collinear A B M -> collinear C D M ->\n  scalarproduct A M B = scalarproduct C M D\n  \\/ parallel A B C D.",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 56,
+      "metamath_mm100": [],
+      "hol_light_page": {
+        "title": "The Hermite-Lindemann Transcendence Theorem",
+        "anchor_name": "56",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": false,
+        "names": [],
+        "statements": [
+          "|- !a. algebraic_number a /\\ algebraic_number(cexp a) ==> a = Cx(&0)",
+          "|- !S B. FINITE S /\\ S SUBSET algebraic_number /\\ (!s. s IN S ==> algebraic_number (B s)) /\\ ring_sum complex_ring S (\\s. (B s) * cexp s) = Cx(&0) ==> (!s. s IN S ==> B s = Cx(&0))"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Sophie Bernard",
+          "link": "https://github.com/Sobernard/Lindemann/blob/master/LindemannTheorem.v",
+          "comment": "The concept algebraicOver is from the Mathematical Components library.",
+          "constructive": null,
+          "reproducibility": null,
+          "statement": "Notation \"x 'is_algebraic'\" := (algebraicOver QtoC x) (at level 55).\n\nTheorem HermiteLindemann (x : complexR) :\n  x != 0 -> x is_algebraic -> ~ ((Cexp x) is_algebraic).",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 57,
+      "metamath_mm100": [
+        {
+          "label": "heron",
+          "href": "mpeuni/heron.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            395226
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "Heron's Formula",
+        "anchor_name": "57",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "HERON",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/heron.ml",
+                "line": 26,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !A B C:real^2. let a = dist(C,B) and b = dist(A,C) and c = dist(B,A) in let s = (a + b + c) / &2 in measure(convex hull {A,B,C}) = sqrt(s * (s - a) * (s - b) * (s - c))"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Julien Narboux",
+          "link": "https://github.com/coq-contribs/area-method/blob/master/pythagoras_difference_lemmas.v",
+          "comment": null,
+          "constructive": "no",
+          "reproducibility": "as of December 2022, build success with Coq 8.13.2 and 8.14.1, failure with 8.15.2 and 8.16.0 (using git tag v8.10.0)",
+          "statement": "Definition Py A B C := A**B * A**B + B**C * B**C - A**C * A**C.\n\nLemma herron_qin : forall A B C,\n  S A B C * S A B C = 1 / (2*2*2*2) * (Py A B A * Py A C A - Py B A C * Py B A C).",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 58,
+      "metamath_mm100": [
+        {
+          "label": "hashbc",
+          "href": "mpeuni/hashbc.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            162473
+          ]
+        },
+        {
+          "label": "hashfibc",
+          "href": "https://us.metamath.org/ileuni/hashfibc.html",
+          "database": "iset.mm",
+          "found_in_indexed_set_mm": null,
+          "lines": []
+        }
+      ],
+      "hol_light_page": {
+        "title": "Formula for the Number of Combinations",
+        "anchor_name": "58",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "NUMBER_OF_COMBINATIONS",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/combinations.ml",
+                "line": 11,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !n m s:A->bool. s HAS_SIZE n ==> {t | t SUBSET s /\\ t HAS_SIZE m} HAS_SIZE binom(n,m)"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Pierre Letouzey",
+          "link": "https://github.com/coq-contribs/fsets/blob/master/PowerSet.v#L261",
+          "comment": null,
+          "constructive": "yes",
+          "reproducibility": "see <a href=\"#52\">#52</a>",
+          "statement": "Lemma powerset_k_cardinal : forall s k,\n  MM.cardinal (powerset_k s k) = binomial (M.cardinal s) k.",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 59,
+      "metamath_mm100": [],
+      "hol_light_page": null,
+      "coq_100_statements": [
+        {
+          "authors": "Avraham Shinnar, Barry Trager",
+          "link": "https://github.com/IBM/FormalML/blob/b9a36a612c01d6f7e05ae7f68a057d3a4728761d/coq/QLearn/slln.v#L7287",
+          "comment": null,
+          "constructive": "no",
+          "reproducibility": "as of December 2022, build success with Coq 8.12 (use the provided .opam file with an additional coq <= 8.12.1 constraint)",
+          "statement": "Lemma Ash_6_2_5\n  {Ts:Type} {dom: SigmaAlgebra Ts} {Prts: ProbSpace dom}.\n  (X : nat -> Ts -> R) (mu : R)\n  {rv : forall n, RandomVariable dom borel_sa (X n)}\n  {isfe : forall n, IsFiniteExpectation Prts (X n)} :\n  (forall n, FiniteExpectation Prts (X n) = mu) ->\n  iid_rv_collection Prts borel_sa X ->\n  almost Prts (fun omega => is_lim_seq (fun n => ((rvsum X n) omega)/(INR (S n))) mu).",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 60,
+      "metamath_mm100": [
+        {
+          "label": "bezout",
+          "href": "mpeuni/bezout.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            196029
+          ]
+        },
+        {
+          "label": "bezout",
+          "href": "https://us.metamath.org/ileuni/bezout.html",
+          "database": "iset.mm",
+          "found_in_indexed_set_mm": null,
+          "lines": []
+        }
+      ],
+      "hol_light_page": {
+        "title": "Bezout's Theorem",
+        "anchor_name": "60",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "INT_GCD_EXISTS_POS",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "int.ml",
+                "line": 1962,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !a b. ?d. &0 <= d /\\ d divides a /\\ d divides b /\\ ?x y. d = a * x + b * y"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "The Coq development team",
+          "link": "https://rocq-prover.org/doc/V9.0.0/stdlib/Stdlib.ZArith.Znumtheory.html",
+          "comment": null,
+          "constructive": "yes",
+          "reproducibility": "Good (CI)",
+          "statement": "Inductive Zdivide (a b:Z) : Prop :=\n  Zdivide_intro : forall q:Z, b = q * a -> Zdivide a b.\n\nNotation \"( a | b )\" := (Zdivide a b) (at level 0) : Z_scope.\n\nInductive Zis_gcd (a b d:Z) : Prop :=\n  Zis_gcd_intro :\n  (d | a) ->\n  (d | b) ->\n  (forall x:Z, (x | a) -> (x | b) -> (x | d)) ->\n    Zis_gcd a b d.\n\nInductive Bezout (a b d:Z) : Prop :=\n  Bezout_intro : forall u v:Z, u * a + v * b = d -> Bezout a b d.\n\nLemma Zis_gcd_bezout : forall a b d:Z, Zis_gcd a b d -> Bezout a b d.",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 61,
+      "metamath_mm100": [
+        {
+          "label": "cevath",
+          "href": "mpeuni/cevath.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            834603
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "Theorem of Ceva",
+        "anchor_name": "61",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "CEVA",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/ceva.ml",
+                "line": 95,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !A B C X Y Z:real^2. ~(collinear {A,B,C}) /\\ between X (B,C) /\\ between Y (C,A) /\\ between Z (A,B) ==> (dist(B,X) * dist(C,Y) * dist(A,Z) = dist(X,C) * dist(Y,A) * dist(Z,B) <=> (?P. between P (A,X) /\\ between P (B,Y) /\\ between P (C,Z)))"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Julien Narboux",
+          "link": "https://github.com/coq-contribs/area-method/blob/master/examples_2.v",
+          "comment": null,
+          "constructive": "no",
+          "reproducibility": "see <a href=\"#57\">#57</a>",
+          "statement": "Theorem Ceva :\n  forall A B C D E F G P : Point,\n  inter_ll D B C A P ->\n  inter_ll E A C B P ->\n  inter_ll F A B C P ->\n  F <> B ->\n  D <> C ->\n  E <> A ->\n  parallel A F F B ->\n  parallel B D D C ->\n  parallel C E E A ->\n  (A ** F / F ** B) * (B ** D / D ** C) * (C ** E / E ** A) = 1.",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 62,
+      "metamath_mm100": [],
+      "hol_light_page": null,
+      "coq_100_statements": [
+        {
+          "authors": "Avraham Shinnar, Barry Trager",
+          "link": "https://github.com/IBM/FormalML/blob/b9a36a612c01d6f7e05ae7f68a057d3a4728761d/coq/ProbTheory/MartingaleStopped.v#L1404-L1504",
+          "comment": "<a href=\"https://formalml.github.io/DSML22/documentation/html/FormalML.ProbTheory.MartingaleStopped.html#optional_stopping_time\">Documentation with comments</a>",
+          "constructive": "no",
+          "reproducibility": "see <a href=\"#59\">#59</a>",
+          "statement": "Context\n  {Ts:Type}\n  {σ: SigmaAlgebra Ts}\n  (prts: ProbSpace σ)\n  \n  (F : nat -> SigmaAlgebra Ts)\n  {filt:IsFiltration F}\n  {sub:IsSubAlgebras σ F}\n      \n  (τ:Ts -> option nat)\n  {is_stop:IsStoppingTime τ F}\n  \n  (Y : nat -> Ts -> R)\n  {rv:forall n, RandomVariable σ borel_sa (Y n)}\n  {isfe:forall n, IsFiniteExpectation prts (Y n)}\n  {adapt:IsAdapted borel_sa Y F}\n  \n  (conditions:\n    (exists (N:nat),\n        almost prts (fun ω => match τ ω with\n                           | Some k => (k <= N)%nat\n                           | None => False\n                           end))\n            \n    \\/\n      (almost prts (fun ω => τ ω <> None)\n       /\\ exists (K:R),\n          (forall n, almost prts (fun ω => Rabs (Y n ω) < K)))\n    \\/\n      (Rbar_IsFiniteExpectation\n         prts\n         (fun ω =>",
+          "statement_truncated": true
+        }
+      ]
+    },
+    {
+      "id": 63,
+      "metamath_mm100": [
+        {
+          "label": "canth2",
+          "href": "mpeuni/canth2.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            96168
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "Cantor's Theorem",
+        "anchor_name": "63",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "CANTOR_THM",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "Library/card.ml",
+                "line": 1575,
+                "binder": "prove"
+              },
+              {
+                "file": "Tutorial/Sets_and_functions.ml",
+                "line": 46,
+                "binder": "prove"
+              },
+              {
+                "file": "Tutorial/all.ml",
+                "line": 562,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !s:A->bool. s <_c {t | t SUBSET s}"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Gilles Kahn, Gerard Huet",
+          "link": "https://rocq-prover.org/doc/V9.0.0/stdlib/Stdlib.Sets.Powerset.html",
+          "comment": "Naive Set Theory in Coq",
+          "constructive": "no (extensionality)",
+          "reproducibility": "Good (CI)",
+          "statement": "Theorem Strict_Rel_is_Strict_Included :\n  same_relation (Ensemble U) (Strict_Included U)\n    (Strict_Rel_of (Ensemble U) (Power_set_PO (Full_set U))).",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 64,
+      "metamath_mm100": [
+        {
+          "label": "lhop",
+          "href": "mpeuni/lhop.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            375249
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "L'Hôpital's Rule",
+        "anchor_name": "64",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "LHOPITAL",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/lhopital.ml",
+                "line": 176,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !f g f' g' c L d. &0 < d /\\ (!x. &0 < abs(x - c) /\\ abs(x - c) < d ==> (f diffl f'(x)) x /\\ (g diffl g'(x)) x /\\ ~(g'(x) = &0)) /\\ (f --> &0) c /\\ (g --> &0) c /\\ ((\\x. f'(x) / g'(x)) --> L) c ==> ((\\x. f(x) / g(x)) --> L) c"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Sylvain Dailler",
+          "link": "https://github.com/coq-community/coqtail-math/blob/master/Reals/Hopital.v",
+          "comment": "Many other versions in the file, for example depending on whether the limits are finite or not.",
+          "constructive": "no",
+          "reproducibility": "Good (CI)",
+          "statement": "Variables f g : R → R.\nVariables a b L : R.\nHypothesis Hab : a < b.\nHypotheses (Df : ∀ x, open_interval a b x → derivable_pt f x)\n           (Dg : ∀ x, open_interval a b x → derivable_pt g x).\nHypotheses (Cf : ∀ x, a ≤ x ≤ b → continuity_pt f x)\n           (Cg : ∀ x, a ≤ x ≤ b → continuity_pt g x).\nHypothesis (Zf : limit1_in f (open_interval a b) 0 a).\nHypothesis (Zg : limit1_in g (open_interval a b) 0 a).\n\nHypothesis (g_not_0 : ∀ x (Hopen: open_interval a b x), derive_pt g x (Dg x Hopen) ≠ 0 ∧ g x ≠ 0)\nHypothesis (Hlimder : ∀ eps, eps > 0 →\n  ∃ alp,\n    alp > 0 ∧\n    (∀ x (Hopen : open_interval a b x), R_dist x a < alp →\n      R_dist (derive_pt f x (Df x Hopen) / derive_pt g x (Dg x Hopen)) L < eps)).\n\nTheorem Hopital_g0_Lfin_right : limit1_in (fun x ⇒ f x / g x) (open_interval a b) L a.",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 65,
+      "metamath_mm100": [
+        {
+          "label": "isosctr",
+          "href": "https://us.metamath.org/mpeuni/isosctr.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            394760
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "Isosceles Triangle Theorem",
+        "anchor_name": "65",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "ISOSCELES_TRIANGLE_THEOREM",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/isosceles.ml",
+                "line": 11,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !A B C:real^N. dist(A,C) = dist(B,C) ==> angle(C,A,B) = angle(A,B,C)"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Frédérique Guilhot",
+          "link": "https://github.com/coq-community/HighSchoolGeometry/blob/master/theories/isocele.v",
+          "comment": null,
+          "constructive": "no",
+          "reproducibility": "Good (CI)",
+          "statement": "Lemma isocele_angles_base :\n  isocele A B C -> cons_AV (vec B C) (vec B A) = cons_AV (vec C A) (vec C B).",
+          "statement_truncated": false
+        },
+        {
+          "authors": "GeoCoq team",
+          "link": "https://github.com/GeoCoq/GeoCoq/blob/master/Highschool/triangles.v",
+          "comment": null,
+          "constructive": "hypotheses partially classical",
+          "reproducibility": "last checked December 2022 with Coq 8.16",
+          "statement": "Lemma isosceles_conga :\n  forall Tn : Tarski_neutral_dimensionless,\n  Tarski_neutral_dimensionless_with_decidable_point_equality Tn ->\n  forall A B C : Tpoint,\n  A <> C ->\n  A <> B ->\n  isosceles A B C -> CongA C A B A C B.",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 66,
+      "metamath_mm100": [
+        {
+          "label": "geoser",
+          "href": "mpeuni/geoser.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            184157
+          ]
+        },
+        {
+          "label": "geoserap",
+          "href": "https://us.metamath.org/ileuni/geoserap.html",
+          "database": "iset.mm",
+          "found_in_indexed_set_mm": null,
+          "lines": []
+        }
+      ],
+      "hol_light_page": {
+        "title": "Sum of a Geometric Series",
+        "anchor_name": "66",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "GP_FINITE",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "Library/analysis.ml",
+                "line": 4546,
+                "binder": "prove"
+              }
+            ]
+          },
+          {
+            "name": "GP",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "Library/analysis.ml",
+                "line": 4567,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !x. ~(x = &1) ==> !n. (sum(0,n) (\\n. x pow n) = ((x pow n) - &1) / (x - &1))",
+          "|- !x. abs(x) < &1 ==> (\\n. x pow n) sums inv(&1 - x)"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Luís Cruz-Filipe",
+          "link": "https://github.com/coq-community/corn/blob/master/ftc/MoreFunSeries.v#L994",
+          "comment": null,
+          "constructive": "yes",
+          "reproducibility": "Good (CI)",
+          "statement": "Lemma fun_power_series_conv_IR :\n  fun_series_convergent_IR\n  (olor ([--][1]) [1])\n  (fun (i:nat) => Fid IR{^}i).",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 67,
+      "metamath_mm100": [
+        {
+          "label": "etransc",
+          "href": "mpeuni/etransc.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            817579
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "e is Transcendental",
+        "anchor_name": "67",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": false,
+        "names": [
+          {
+            "name": "E_IS_TRANSCEDENTAL",
+            "href": null,
+            "indexed_binding_locations": []
+          }
+        ],
+        "statements": [
+          "|- transcedental (x:real) = ~ ? c. (ALL is_int c) /\\ ((LENGTH c) > 1) /\\ ((poly c x) = &0) /\\ (HD c) > &0",
+          "|- napier_e = exp (&1)",
+          "|- transcedental napier_e"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Sophie Bernard and Laurence Rideau",
+          "link": "https://github.com/Sobernard/Lindemann/blob/master/LindemannTheorem.v",
+          "comment": "The concept algebraicOver is from the Mathematical Components library, and the definition of exp is from the Coq standard library.",
+          "constructive": null,
+          "reproducibility": null,
+          "statement": "Notation \"x 'is_algebraic'\" := (algebraicOver QtoC x) (at level 55).\n\nTheorem e_trans_by_LB : ~ (RtoC (Rtrigo_def.exp 1) is_algebraic).",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 68,
+      "metamath_mm100": [
+        {
+          "label": "arisum",
+          "href": "mpeuni/arisum.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            183970
+          ]
+        },
+        {
+          "label": "arisum",
+          "href": "https://us.metamath.org/ileuni/arisum.html",
+          "database": "iset.mm",
+          "found_in_indexed_set_mm": null,
+          "lines": []
+        }
+      ],
+      "hol_light_page": {
+        "title": "Sum of an arithmetic series",
+        "anchor_name": "68",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "ARITHMETIC_PROGRESSION",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/arithmetic.ml",
+                "line": 9,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !n. 1 <= n ==> nsum(0..n-1) (\\i. a + d * i) = (n * (2 * a + (n - 1) * d)) DIV 2"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "many versions",
+          "link": "https://github.com/coq-community/coq-100-theorems/blob/master/sumarith.v",
+          "comment": null,
+          "constructive": "yes",
+          "reproducibility": "Good (CI)",
+          "statement": "Theorem arith_sum a b n : 2 * sum (fun i => a + i * b) n = S n * (2 * a + n * b).",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 69,
+      "metamath_mm100": [
+        {
+          "label": "eucalg",
+          "href": "mpeuni/eucalg.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            196908
+          ]
+        },
+        {
+          "label": "eucalg",
+          "href": "https://us.metamath.org/ileuni/eucalg.html",
+          "database": "iset.mm",
+          "found_in_indexed_set_mm": null,
+          "lines": []
+        }
+      ],
+      "hol_light_page": {
+        "title": "Greatest Common Divisor Algorithm",
+        "anchor_name": "69",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": false,
+        "names": [
+          {
+            "name": "EGCD",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/gcd.ml",
+                "line": 38,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- egcd(m,n) = if m = 0 then n else if n = 0 then m else if m <= n then egcd(m,n - m) else egcd(m - n,n)",
+          "|- !a b. (egcd (a,b) divides a /\\ egcd (a,b) divides b) /\\ (!e. e divides a /\\ e divides b ==> e divides egcd (a,b))"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "The Coq development team",
+          "link": "https://rocq-prover.org/doc/V9.0.0/stdlib/Stdlib.ZArith.Znumtheory.html",
+          "comment": "The following statement handle binary integers; other types are handled in the same file.",
+          "constructive": "yes",
+          "reproducibility": "Good (CI)",
+          "statement": "Fixpoint Pgcdn (n: nat) (a b : positive) : positive :=\n  match n with\n  | O => 1\n  | S n =>\n    match a,b with\n    | xH, _ => 1\n    | _, xH => 1\n    | xO a, xO b => xO (Pgcdn n a b)\n    | a, xO b => Pgcdn n a b\n    | xO a, b => Pgcdn n a b\n    | xI a', xI b' =>\n      match Pcompare a' b' Eq with\n      | Eq => a\n      | Lt => Pgcdn  n (b'-a') a\n      | Gt => Pgcdn n (a'-b') b\n      end\n    end\n  end.\n\nDefinition Zgcd (a b : Z) : Z :=\n  match a,b with\n  | Z0, _ => Zabs b\n  | _, Z0 => Zabs a\n  | Zpos a, Zpos b => Zpos (Pgcd a b)\n  | Zpos a, Zneg b => Zpos (Pgcd a b)\n  | Zneg a, Zpos b => Zpos (Pgcd a b)\n  | Zneg a, Zneg b => Zpos (Pgcd a b)\n  end.\n\nLemma Zgcd_is_gcd : forall a b, Zis_gcd a b (Zgcd a b).",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 70,
+      "metamath_mm100": [
+        {
+          "label": "perfect",
+          "href": "mpeuni/perfect.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            405684
+          ]
+        },
+        {
+          "label": "perfect",
+          "href": "https://us.metamath.org/ileuni/perfect.html",
+          "database": "iset.mm",
+          "found_in_indexed_set_mm": null,
+          "lines": []
+        }
+      ],
+      "hol_light_page": {
+        "title": "The Perfect Number Theorem",
+        "anchor_name": "70",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "PERFECT_EULER",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/perfect.ml",
+                "line": 235,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !n. EVEN(n) /\\ perfect(n) ==> ?k. prime(2 EXP k - 1) /\\ n = 2 EXP (k - 1) * (2 EXP k - 1)"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Raül Espejo Boix",
+          "link": "https://github.com/The-busy-man/Perfect-Number-s-Theorem/blob/main/perf_numT.v",
+          "comment": "uses mathcomp",
+          "constructive": "yes",
+          "reproducibility": "as of December 2022, build success with Coq 8.16",
+          "statement": "Theorem EulerT p: perfect p -> 2%|p -> p > 0 ->\n  exists n, (p = (2^n-1)*2^n.-1)/\\(prime (2^n - 1)).",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 71,
+      "metamath_mm100": [
+        {
+          "label": "lagsubg",
+          "href": "mpeuni/lagsubg.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            242011
+          ]
+        },
+        {
+          "label": "lagsubg2",
+          "href": "mpeuni/lagsubg2.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            241995
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "Order of a Subgroup",
+        "anchor_name": "71",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "GROUP_LAGRANGE_COSETS",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/lagrange.ml",
+                "line": 31,
+                "binder": "prove"
+              },
+              {
+                "file": "miz3/Samples/lagrange1.ml",
+                "line": 20,
+                "binder": "thm"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !g h ( ** ) i e. group (g,( ** ),i,e:A) /\\ subgroup h (g,( ** ),i,e) /\\ FINITE g ==> ?q. (CARD(g) = CARD(q) * CARD(h)) /\\ (!b. b IN g ==> ?a x. a IN q /\\ x IN h /\\ (b = a ** x))"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "unknown (Laurent Théry?)",
+          "link": "https://github.com/math-comp/math-comp/blob/master/mathcomp/fingroup/fingroup.v#L1976",
+          "comment": null,
+          "constructive": "yes",
+          "reproducibility": "Good (CI)",
+          "statement": "Theorem Lagrange (gT : finGroupType) (G H : {group gT}) :\n  H \\subset G -> (#|H| * #|G : H|)%N = #|G|",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 72,
+      "metamath_mm100": [
+        {
+          "label": "sylow1",
+          "href": "mpeuni/sylow1.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            248749
+          ]
+        },
+        {
+          "label": "sylow2",
+          "href": "mpeuni/sylow2.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            249382
+          ]
+        },
+        {
+          "label": "sylow2b",
+          "href": "mpeuni/sylow2b.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            249288
+          ]
+        },
+        {
+          "label": "sylow3",
+          "href": "mpeuni/sylow3.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            249638
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "Sylow's Theorem",
+        "anchor_name": "72",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": false,
+        "names": [],
+        "statements": [
+          "|- !e op i G p. group (G,op,i,e) ==> FINITE G ==> prime p ==> (!n. p EXP n divides CARD G ==> (?H. subgroup op i H G /\\ CARD H = p EXP n))",
+          "|- !e p G op i. group (G,op,i,e) ==> FINITE G ==> prime p ==> (!n H K. ~(p EXP SUC n divides CARD G) ==> subgroup op i H G ==> subgroup op i K G ==> CARD H = p EXP n ==> CARD K = p EXP n ==> (?g. g IN G /\\ H = set_op1 (conjg (op,i) g) K)",
+          "|- !e p op i G. group (G,op,i,e) ==> FINITE G ==> prime p ==> (!n H. ~(p EXP SUC n divides CARD G) ==> subgroup op i H G ==> CARD H = p EXP n ==> CARD {K | subgroup op i K G /\\ CARD K = p EXP n} = CARD (cosets op G (normalizer op i G H)))",
+          "|- !e op i G p. group (G,op,i,e) ==> FINITE G ==> prime p ==> (!n m. CARD G = p EXP n * m ==> coprime (p,m) ==> CARD {K | subgroup op i K G /\\ CARD K = p EXP n} divides m)",
+          "|- !e op i G p. group (G,op,i,e) ==> FINITE G ==> prime p ==> (!n m. CARD G = p EXP n * m ==> coprime (p,m) ==> CARD {K | subgroup op i K G /\\ CARD K = p EXP n} MOD p = 1)"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Laurent Théry",
+          "link": "https://github.com/math-comp/math-comp/blob/master/mathcomp/solvable/sylow.v#L91",
+          "comment": null,
+          "constructive": "yes",
+          "reproducibility": "Good (CI)",
+          "statement": "Theorem Sylow's_theorem (p : nat) (gT : finGroupType) (G : {group gT}) :\n  [/\\ forall P, [max P | p.-subgroup(G) P] = p.-Sylow(G) P,\n      [transitive G, on 'Syl_p(G) | 'JG],\n      forall P, p.-Sylow(G) P -> #|'Syl_p(G)| = #|G : 'N_G(P)|\n   &  prime p -> #|'Syl_p(G)| %% p = 1%N].",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 73,
+      "metamath_mm100": [
+        {
+          "label": "erdsze",
+          "href": "mpeuni/erdsze.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            588338
+          ]
+        },
+        {
+          "label": "erdsze2",
+          "href": "mpeuni/erdsze2.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            588450
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "Ascending or Descending Sequences",
+        "anchor_name": "73",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "ERDOS_SZEKERES",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/subsequence.ml",
+                "line": 56,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !f:num->real m n. (?s. s SUBSET (1..m*n+1) /\\ s HAS_SIZE (m + 1) /\\ mono_on f (<=) s) \\/ (?s. s SUBSET (1..m*n+1) /\\ s HAS_SIZE (n + 1) /\\ mono_on f (>=) s)"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Florent Hivert",
+          "link": "https://github.com/hivert/Coq-Combi/blob/master/theories/Erdos_Szekeres/Erdos_Szekeres.v",
+          "comment": null,
+          "constructive": "yes",
+          "reproducibility": "CI for Coq 8.15, build success with Coq 8.16 after minor adaptations",
+          "statement": "Variable T : ordType. (* a totally ordered type *)\n  (* <= is denoted (leqX T) *)\n  (* >  is denoted (gtnX T) *)\n\nTheorem Erdos_Szekeres (m n : nat) (s : seq T) :\n  (size s) > (m * n) ->\n  (exists t, subseq t s /\\ sorted (leqX T) t /\\ size t > m) \\/\n  (exists t, subseq t s /\\ sorted (gtnX T) t /\\ size t > n).",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 74,
+      "metamath_mm100": [
+        {
+          "label": "finds",
+          "href": "mpeuni/finds.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            78738
+          ]
+        },
+        {
+          "label": "findes",
+          "href": "mpeuni/findes.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            78831
+          ]
+        },
+        {
+          "label": "nnind",
+          "href": "mpeuni/nnind.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            138809
+          ]
+        },
+        {
+          "label": "finds",
+          "href": "https://us.metamath.org/ileuni/finds.html",
+          "database": "iset.mm",
+          "found_in_indexed_set_mm": null,
+          "lines": []
+        },
+        {
+          "label": "bj-findes",
+          "href": "https://us.metamath.org/ileuni/bj-findes.html",
+          "database": "iset.mm",
+          "found_in_indexed_set_mm": null,
+          "lines": []
+        }
+      ],
+      "hol_light_page": {
+        "title": "The Principle of Mathematical Induction",
+        "anchor_name": "74",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": false,
+        "names": [],
+        "statements": [
+          "|- !P. P 0 /\\ (!n. P(n) ==> P(SUC n)) ==> (!n. P n)"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Coq's type theory",
+          "link": "https://rocq-prover.org/doc/V9.0.0/stdlib/Stdlib.Init.Datatypes.html",
+          "comment": "The induction principle is automatically provided by Coq when defining unary natural numbers.",
+          "constructive": "yes",
+          "reproducibility": "Good (CI)",
+          "statement": "Inductive nat : Set :=  O : nat | S : nat -> nat.\n\nnat_ind :\n  forall P : nat -> Prop,\n  P 0 ->\n  (forall n : nat, P n -> P (S n)) ->\n  forall n : nat, P n",
+          "statement_truncated": false
+        },
+        {
+          "authors": "The Coq development team",
+          "link": "https://rocq-prover.org/doc/V9.0.0/stdlib/Stdlib.NArith.BinNat.html#N.peano_rect",
+          "comment": "Peano's induction principle is manually proved for binary natural integers.",
+          "constructive": "yes",
+          "reproducibility": "Good (CI)",
+          "statement": "peano_rect : forall (P : N -> Type),\n  P 0 ->\n  (forall n : N, P n -> P (succ n)) ->\n  forall (n : N), P n",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 75,
+      "metamath_mm100": [
+        {
+          "label": "mvth",
+          "href": "mpeuni/mvth.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            373891
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "The Mean Value Theorem",
+        "anchor_name": "75",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "MVT",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "Library/analysis.ml",
+                "line": 5894,
+                "binder": "prove"
+              },
+              {
+                "file": "Multivariate/derivatives.ml",
+                "line": 1144,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !f a b. a < b /\\ (!x. a <= x /\\ x <= b ==> f contl x) /\\ (!x. a < x /\\ x < b ==> f differentiable x) ==> ?l z. a < z /\\ z < b /\\ (f diffl l)(z) /\\ (f(b) - f(a) = (b - a) * l)"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Luís Cruz-Filipe",
+          "link": "https://github.com/coq-community/corn/blob/master/ftc/Rolle.v#L689",
+          "comment": null,
+          "constructive": "yes",
+          "reproducibility": "Good (CI)",
+          "statement": "Theorem Law_of_the_Mean : forall a b, I a -> I b -> forall e, Zero [<] e ->\n  {x : IR | Compact (Min_leEq_Max a b) x | forall Ha Hb Hx,\n   AbsIR (F b Hb[-]F a Ha[-]F' x Hx[*] (b[-]a)) [<=] e}.",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 76,
+      "metamath_mm100": [
+        {
+          "label": "fourier",
+          "href": "mpeuni/fourier.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            814629
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "Fourier Series",
+        "anchor_name": "76",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "FOURIER_FEJER_CESARO_SUMMABLE",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/fourier.ml",
+                "line": 4404,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !f x l r. f absolutely_real_integrable_on real_interval[--pi,pi] /\\ (!x. f(x + &2 * pi) = f x) /\\ (f ---> l) (atreal x within {x' | x' <= x}) /\\ (f ---> r) (atreal x within {x' | x' >= x}) ==> ((\\n. sum(0..n-1) (\\m. sum (0..2*m) (\\k. fourier_coefficient f k * trigonometric_set k x)) / &n) ---> (l + r) / &2) sequentially"
+        ]
+      },
+      "coq_100_statements": []
+    },
+    {
+      "id": 77,
+      "metamath_mm100": [
+        {
+          "label": "fsumkthpow",
+          "href": "mpeuni/fsumkthpow.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            188309
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "Sum of kth powers",
+        "anchor_name": "77",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "SUM_OF_POWERS",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/bernoulli.ml",
+                "line": 135,
+                "binder": "prove"
+              },
+              {
+                "file": "Multivariate/realanalysis.ml",
+                "line": 15111,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !n. sum(0..n) (\\k. &k pow m) = (bernpoly(SUC m) (&n + &1) - bernpoly(SUC m) (&0)) / (&m + &1)"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Frédéric Chardard",
+          "link": "https://github.com/coq-community/coq-100-theorems/blob/master/sumkthpowers.v",
+          "comment": null,
+          "constructive": "no",
+          "reproducibility": "Good (CI)",
+          "statement": "Lemma sum_kthpowers : forall r:nat, forall n:nat,\n  (0<r)%nat->\n  sum_f_R0 (fun k => ((INR k)^r)%R) n\n  =((bernoulli_polynomial (S r) (INR n+1))-(bernoulli_polynomial (S r) 0))/(INR r+1).",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 78,
+      "metamath_mm100": [
+        {
+          "label": "ipcau",
+          "href": "mpeuni/ipcau.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            355050
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "The Cauchy-Schwarz Inequality",
+        "anchor_name": "78",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "NORM_CAUCHY_SCHWARZ_ABS",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "Multivariate/vectors.ml",
+                "line": 507,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !x:real^N y. abs(x dot y) <= norm(x) * norm(y)"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Daniel de Rauglaudre",
+          "link": "https://github.com/roglo/cauchy_schwarz/blob/master/Cauchy_Schwarz.v",
+          "comment": null,
+          "constructive": "no",
+          "reproducibility": "as of December 2022, build success with Coq 8.16",
+          "statement": "Notation \"'Σ' ( i = b , e ) , g\" := (summation b e (λ i, (g)%R)).\nNotation \"u .[ i ]\" := (List.nth (pred i) u 0%R).\n\nTheorem Cauchy_Schwarz_inequality : ∀ (u v : list R) n,\n  ((Σ (k = 1, n), (u.[k] * v.[k]))² ≤\n   Σ (k = 1, n), (u.[k]²) * Σ (k = 1, n), (v.[k]²))%R.",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 79,
+      "metamath_mm100": [
+        {
+          "label": "ivth",
+          "href": "mpeuni/ivth.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            359822
+          ]
+        },
+        {
+          "label": "ivthinc",
+          "href": "https://us.metamath.org/ileuni/ivthinc.html",
+          "database": "iset.mm",
+          "found_in_indexed_set_mm": null,
+          "lines": []
+        },
+        {
+          "label": "ivthdich",
+          "href": "https://us.metamath.org/ileuni/ivthdich.html",
+          "database": "iset.mm",
+          "found_in_indexed_set_mm": null,
+          "lines": []
+        }
+      ],
+      "hol_light_page": {
+        "title": "The Intermediate Value Theorem",
+        "anchor_name": "79",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "IVT",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "Library/analysis.ml",
+                "line": 4971,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !f a b y. a <= b /\\ (f(a) <= y /\\ y <= f(b)) /\\ (!x. a <= x /\\ x <= b ==> f contl x) ==> (?x. a <= x /\\ x <= b /\\ (f(x) = y))"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "The Coq development team",
+          "link": "https://rocq-prover.org/doc/V9.0.0/stdlib/Stdlib.Reals.Rsqrt_def.html",
+          "comment": "non constructive version in Coq's standard library",
+          "constructive": "no",
+          "reproducibility": "Good (CI)",
+          "statement": "Lemma IVT_cor :\n  forall (f:R -> R) (x y:R),\n    continuity f ->\n    x <= y -> f x * f y <= 0 ->\n    { z:R | x <= z <= y /\\ f z = 0 }.",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 80,
+      "metamath_mm100": [
+        {
+          "label": "1arith2",
+          "href": "mpeuni/1arith2.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            203961
+          ]
+        },
+        {
+          "label": "1arith2",
+          "href": "https://us.metamath.org/ileuni/1arith2.html",
+          "database": "iset.mm",
+          "found_in_indexed_set_mm": null,
+          "lines": []
+        }
+      ],
+      "hol_light_page": {
+        "title": "The Fundamental Theorem of Arithmetic",
+        "anchor_name": "80",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "FTA",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/fta.ml",
+                "line": 92,
+                "binder": "prove"
+              },
+              {
+                "file": "Multivariate/cauchy.ml",
+                "line": 8808,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !n. ~(n = 0) ==> ?!i. FINITE {p | ~(i p = 0)} /\\ (!p. ~(i p = 0) ==> prime p) /\\ n = product {p | ~(i p = 0)} (\\p. p EXP (i p))"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "unknown (Inria, Microsoft)",
+          "link": "https://math-comp.github.io/htmldoc/mathcomp.ssreflect.prime.html",
+          "comment": null,
+          "constructive": "yes",
+          "reproducibility": "Good (CI)",
+          "statement": "Lemma divisors_correct : forall n, n > 0 ->\n  [/\\ uniq (divisors n), sorted leq (divisors n)\n    & forall d, (d \\in divisors n) = (d %| n)].",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 81,
+      "metamath_mm100": [
+        {
+          "label": "prmrec",
+          "href": "mpeuni/prmrec.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            203840
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "Divergence of the Prime Reciprocal Series",
+        "anchor_name": "81",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "PRIMERECIP_DIVERGES",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/primerecip.ml",
+                "line": 314,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- ~(convergent (\\n. sum {p | prime p /\\ p <= n} (\\p. &1 / &p)))"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Lucas Malaizier and Quentin Vermande",
+          "link": "https://github.com/math-comp/analysis/blob/5515349723a482acb1450ee77108dc995563344c/theories/showcase/pnt.v#L412-L413",
+          "comment": null,
+          "constructive": "no",
+          "reproducibility": "Good (CI)",
+          "statement": "Theorem dvg_sum_inv_prime_seq (R : realType) :\n  (\\sum_(0 <= i < n) (((prime_seq i)%:R : R)^-1)%:E)%R @[n --> \\oo] --> +oo%E.",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 82,
+      "metamath_mm100": [],
+      "hol_light_page": {
+        "title": "Dissection of Cubes (J.E. Littlewood's \"elegant\" proof)",
+        "anchor_name": "81",
+        "anchor_matches_printed_number": false,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "ONLY_TRIVIAL_CUBE_DISSECTION",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/cubedissection.ml",
+                "line": 1606,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !D:(real^3->bool)->bool. cube_dissection D /\\ cube(UNIONS D) ==> D = {UNIONS D}"
+        ]
+      },
+      "coq_100_statements": []
+    },
+    {
+      "id": 83,
+      "metamath_mm100": [
+        {
+          "label": "friendship",
+          "href": "mpeuni/friendship.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            480394
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "The Friendship Theorem",
+        "anchor_name": "83",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "FRIENDSHIP",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/friendship.ml",
+                "line": 539,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !friend:person->person->bool. FINITE(:person) /\\ (!x. ~(friend x x)) /\\ (!x y. friend x y ==> friend y x) /\\ (!x y. ~(x = y) ==> ?!z. friend x z /\\ friend y z) ==> ?u. !v. ~(v = u) ==> friend u v"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Alex Loiko",
+          "link": "https://github.com/aleloi/coq-friendship-theorem",
+          "comment": null,
+          "constructive": "yes",
+          "reproducibility": "as of December 2022, build success with Coq 8.16",
+          "statement": "Theorem Friendship\n  (T: finType) (T_nonempty: [set: T] != set0)\n  (F : rel T) (Fsym: symmetric F) (Firr: irreflexive F) :\n  (forall (u v: T), u != v -> #|[set w | F u w & F v w]| == 1) ->\n  {u : T | forall v : T, u != v -> F u v}.",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 84,
+      "metamath_mm100": [],
+      "hol_light_page": {
+        "title": "Morley's Theorem",
+        "anchor_name": "84",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "MORLEY",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/morley.ml",
+                "line": 301,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !A B C:real^2 P Q R. ~collinear{A,B,C} /\\ {P,Q,R} SUBSET convex hull {A,B,C} /\\ angle(A,B,R) = angle(A,B,C) / &3 /\\ angle(B,A,R) = angle(B,A,C) / &3 /\\ angle(B,C,P) = angle(B,C,A) / &3 /\\ angle(C,B,P) = angle(C,B,A) / &3 /\\ angle(C,A,Q) = angle(C,A,B) / &3 /\\ angle(A,C,Q) = angle(A,C,B) / &3 ==> dist(R,P) = dist(P,Q) /\\ dist(Q,R) = dist(P,Q)"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Frédérique Guilhot",
+          "link": "https://github.com/coq-community/HighSchoolGeometry/blob/master/theories/exercice_morley.v",
+          "comment": null,
+          "constructive": "no",
+          "reproducibility": "Good (CI)",
+          "statement": "Theorem Morley:\n  forall (a b c : R) (A B C P Q T : PO),\n  0 < a ->\n  0 < b ->\n  0 < c ->\n  (a + b) + c = pisurtrois ->\n  A <> B ->\n  A <> C ->\n  B <> C ->\n  B <> P ->\n  B <> Q ->\n  A <> T ->\n  C <> T ->\n  image_angle b = cons_AV (vec B C) (vec B P) ->\n  image_angle b = cons_AV (vec B P) (vec B Q) ->\n  image_angle b = cons_AV (vec B Q) (vec B A) ->\n  image_angle c = cons_AV (vec C P) (vec C B) ->\n  image_angle c = cons_AV (vec C T) (vec C P) ->\n  image_angle a = cons_AV (vec A B) (vec A Q) ->\n  image_angle a = cons_AV (vec A Q) (vec A T) ->\n  image_angle a = cons_AV (vec A T) (vec A C) -> equilateral P Q T.",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 85,
+      "metamath_mm100": [
+        {
+          "label": "3dvds",
+          "href": "mpeuni/3dvds.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            192463
+          ]
+        },
+        {
+          "label": "3dvds",
+          "href": "https://us.metamath.org/ileuni/3dvds.html",
+          "database": "iset.mm",
+          "found_in_indexed_set_mm": null,
+          "lines": []
+        }
+      ],
+      "hol_light_page": {
+        "title": "Divisibility by 3 Rule",
+        "anchor_name": "85",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "DIVISIBILITY_BY_3",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/div3.ml",
+                "line": 24,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- 3 divides (nsum(0..n) (\\i. 10 EXP i * d(i))) <=> 3 divides (nsum(0..n) (\\i. d i))"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "many versions",
+          "link": "https://github.com/coq-community/coq-100-theorems/blob/master/div3.v",
+          "comment": null,
+          "constructive": "yes",
+          "reproducibility": "Good (CI)",
+          "statement": "Theorem div3 : forall n d,\n  (number n d) mod 3 = (sumdigits n d) mod 3.",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 86,
+      "metamath_mm100": [
+        {
+          "label": "itgcl",
+          "href": "mpeuni/itgcl.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            368788
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "Lebesgue Measure and Integration",
+        "anchor_name": "86",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "MEASURABLE_ON_PREIMAGE_OPEN_HALFSPACE_COMPONENT_GE",
+            "href": null,
+            "indexed_binding_locations": []
+          }
+        ],
+        "statements": [
+          "|- !f:real^M->real^N. f measurable_on (:real^M) <=> !a k. 1 <= k /\\ k <= dimindex(:N) ==> lebesgue_measurable {x | f(x)$k >= a}"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Sylvie Boldo, François Clément, Florian Faissole, Vincent Martin, Micaela Mayero, Houda Mouhcine",
+          "link": "https://lipn.univ-paris13.fr/coq-num-analysis/tree/Tonelli.1.0/Lebesgue/",
+          "comment": ">-",
+          "constructive": "no",
+          "reproducibility": "as of December 2022, build success with Coq 8.16",
+          "statement": "(* From LInt_p.v *)\nDefinition LInt_p : (E -> Rbar) -> Rbar :=\n  fun f => Rbar_lub (fun z : Rbar =>\n    exists (g : E -> R), exists (Hg : SF gen g),\n      non_neg g /\\ (forall x, Rbar_le (g x) (f x)) /\\\n      LInt_SFp mu g Hg = z).\n\n(* From BInt_Bif.v *)\nDefinition BInt {f : X -> E} (bf : Bif μ f) :=\n  lim_seq (fun n => BInt_sf μ (seq bf n)).\n\n(* From measure_R.v *)\nDefinition Lebesgue_measure : measure cal_L :=\n  mk_measure cal_L lambda_star\n    lambda_star_False lambda_star_ge_0 Lebesgue_sigma_additivity.",
+          "statement_truncated": false
+        },
+        {
+          "authors": "Reynald Affeldt and Cyril Cohen",
+          "link": "https://github.com/math-comp/analysis/tree/master/theories",
+          "comment": "Mathcomp analysis has a formalization of Lebesgue measure and Lebesgue integration. Some definitions below.",
+          "constructive": "yes",
+          "reproducibility": "Good (CI)",
+          "statement": "(* in lebesgue_measure.v *)\nDefinition lebesgue_measure : {measure set gssets -> \\bar R} :=\n  Hahn_ext (@slength_measure R).\n\n(* in lebesgue_integral.v *)\nDefinition nnintegral D (f : T -> \\bar R) :=\n  ereal_sup [set sintegral mu D g | g in\n    [set g : nnsfun T R | forall x, D x -> (g x)%:E <= f x]].\n\nDefinition integral D (f : T -> \\bar R) :=\n  nnintegral D (f ^\\+) - nnintegral D (f ^\\-).",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 87,
+      "metamath_mm100": [
+        {
+          "label": "dath",
+          "href": "mpeuni/dath.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            670478
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "Desargues's Theorem",
+        "anchor_name": "87",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "DESARGUES_DIRECT",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/desargues.ml",
+                "line": 324,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "~COLLINEAR {A',B,S} /\\ ~COLLINEAR {A,P,C} /\\ ~COLLINEAR {A,P,R} /\\ ~COLLINEAR {A,C,B} /\\ ~COLLINEAR {A,B,R} /\\ ~COLLINEAR {C',P,A'} /\\ ~COLLINEAR {C',P,B} /\\ ~COLLINEAR {C',P,B'} /\\ ~COLLINEAR {C',A',S} /\\ ~COLLINEAR {C',A',B'} /\\ ~COLLINEAR {P,C,A'} /\\ ~COLLINEAR {P,C,B} /\\ ~COLLINEAR {P,A',R} /\\ ~COLLINEAR {P,B,Q} /\\ ~COLLINEAR {P,Q,B'} /\\ ~COLLINEAR {C,B,S} /\\ ~COLLINEAR {A',Q,B'} ==> COLLINEAR {A,A',P} /\\ COLLINEAR {B,B',P} /\\ COLLINEAR {C,C',P} /\\ COLLINEAR {B,C,Q} /\\ COLLINEAR {B',C',Q} /\\ COLLINEAR {A,C,R} /\\ COLLINEAR {A',C',R} /\\ COLLINEAR {A,B,S} /\\ COLLINEAR {A',B',S} ==> COLLINEAR {Q,R,S}"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Frédérique Guilhot",
+          "link": "https://github.com/coq-community/HighSchoolGeometry/blob/master/theories/affine_classiques.v",
+          "comment": null,
+          "constructive": "no",
+          "reproducibility": "Good (CI)",
+          "statement": "Theorem Desargues :\n  forall A B C A1 B1 C1 S : PO,\n  C <> C1 -> B <> B1 -> C <> S -> B <> S -> C1 <> S ->\n  B1 <> S -> A1 <> B1 -> A1 <> C1 -> B <> C -> B1 <> C1 ->\n  triangle A A1 B ->\n  triangle A A1 C ->\n  alignes A A1 S ->\n  alignes B B1 S ->\n  alignes C C1 S ->\n  paralleles (droite A B) (droite A1 B1) ->\n  paralleles (droite A C) (droite A1 C1) ->\n  paralleles (droite B C) (droite B1 C1).",
+          "statement_truncated": false
+        },
+        {
+          "authors": "Julien Narboux",
+          "link": "https://github.com/coq-contribs/area-method/blob/master/examples_2.v",
+          "comment": "Proved with the area_method tactic.",
+          "constructive": "no",
+          "reproducibility": "see <a href=\"#57\">#57</a>",
+          "statement": "Theorem Desargues :\n  forall A B C X A' B' C' : Point, A' <>C' -> A' <> B' ->\n  on_line A' X A ->\n  on_inter_line_parallel B' A' X B A B ->\n  on_inter_line_parallel C' A' X C A C ->\n  parallel B C B' C'.",
+          "statement_truncated": false
+        },
+        {
+          "authors": "Gabriel Braun",
+          "link": "https://geocoq.github.io/GeoCoq/html/GeoCoq.Tarski_dev.Ch13_6_Desargues_Hessenberg.html",
+          "comment": "Hessenberg's proof following the book of Tarski.",
+          "constructive": "hypotheses partially classical",
+          "reproducibility": "last checked December 2022 with Coq 8.16",
+          "statement": "Lemma l13_15 : forall A B C A' B' C' O ,\n  ~Col A B C ->\n  Par_strict A B A' B' ->\n  Par_strict A C A' C' ->\n  Col O A A' ->\n  Col O B B' ->\n  Col O C C' ->\n  Par B C B' C'.\n\nLemma l13_18 : forall A B C A' B' C' O,\n  ~Col A B C /\\ Par_strict A B A' B' /\\  Par_strict A C A' C' ->\n  (Par_strict B C B' C' /\\ Col O A A' /\\ Col O B B' -> Col O C C') /\\\n  ((Par_strict B C B' C' /\\ Par A A' B B') ->\n  (Par C C' A A' /\\ Par C C' B B'))  /\\\n  (Par A A' B B' /\\ Par A A' C C' -> Par B C B' C').\n\n(* Common Section hypotheses:\n  (Tn : Tarski_neutral_dimensionless)\n  (TnEQD : Tarski_neutral_dimensionless_with_decidable_point_equality Tn)\n  Tarski_euclidean TnEQD *)",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 88,
+      "metamath_mm100": [
+        {
+          "label": "derangfmla",
+          "href": "mpeuni/derangfmla.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            588053
+          ]
+        },
+        {
+          "label": "subfaclim",
+          "href": "mpeuni/subfaclim.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            587964
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "Derangements Formula",
+        "anchor_name": "88",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "THE_DERANGEMENTS_FORMULA",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/derangements.ml",
+                "line": 590,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !n s. s HAS_SIZE n /\\ ~(n = 0) ==> FINITE {p | p deranges s} /\\ let e = exp(&1) in &(CARD {p | p deranges s}) = round(&(FACT n) / e)"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Fabian Wolff",
+          "link": "https://github.com/FabianWolff/coq-derangements-formula",
+          "comment": null,
+          "constructive": "no",
+          "reproducibility": "as of December 2022, build success with Coq 8.16",
+          "statement": "Theorem drm_formula: forall n, n > 0 ->\n  round ((INR (fact n)) * (exp (-1))) = Some (Z.of_nat (length (drm_construct n))).",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 89,
+      "metamath_mm100": [
+        {
+          "label": "facth",
+          "href": "mpeuni/facth.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            383008
+          ]
+        },
+        {
+          "label": "plyrem",
+          "href": "mpeuni/plyrem.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            382976
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "The Factor and Remainder Theorems",
+        "anchor_name": "89",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": false,
+        "names": [
+          {
+            "name": "POLY_LINEAR_DIVIDES",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "Complex/cpoly.ml",
+                "line": 171,
+                "binder": "prove"
+              },
+              {
+                "file": "Library/poly.ml",
+                "line": 415,
+                "binder": "prove"
+              }
+            ]
+          },
+          {
+            "name": "POLY_LINEAR_REM",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "Complex/cpoly.ml",
+                "line": 152,
+                "binder": "prove"
+              },
+              {
+                "file": "Library/poly.ml",
+                "line": 397,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !m n. ~(n = 0) ==> (m = m DIV n * n + m MOD n) /\\ m MOD n < n",
+          "|- !a p. (poly p a = &0) <=> (p = []) \\/ ?q. p = [--a; &1] ** q",
+          "|- !t h. ?q r. CONS h t = [r] ++ [--a; &1] ** q"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "unknown ((c) Microsoft Corporation and Inria)",
+          "link": "https://github.com/math-comp/math-comp/blob/master/mathcomp/algebra/polydiv.v",
+          "comment": null,
+          "constructive": "yes",
+          "reproducibility": "Good (CI)",
+          "statement": "CoInductive edivp_spec m d : nat * {poly F} * {poly F} -> Type :=\n  EdivpSpec n q r of\n  m = q * d + r & (d != 0) ==> (size r < size d) : edivp_spec m d (n, q, r).\n\nLemma edivpP m d : edivp_spec m d (edivp m d).",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 90,
+      "metamath_mm100": [
+        {
+          "label": "stirling",
+          "href": "mpeuni/stirling.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            802432
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "Stirling's Formula",
+        "anchor_name": "90",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "STIRLING",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/stirling.ml",
+                "line": 527,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- (\\n. ln(&(FACT n)) - ((&n + &1 / &2) * ln(&n) - &n + ln(&2 * pi) / &2)) --> &0"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Coqtail team",
+          "link": "https://github.com/coq-community/coqtail-math/blob/master/Reals/RStirling.v",
+          "comment": null,
+          "constructive": "no",
+          "reproducibility": "Good (CI)",
+          "statement": "Lemma Stirling_equiv :\n  Rseq_fact ~ (fun n => sqrt (2 × PI) × (INR n) ^ n × exp (- (INR n)) × sqrt (INR n)).",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 91,
+      "metamath_mm100": [
+        {
+          "label": "abstrii",
+          "href": "mpeuni/abstrii.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            175382
+          ]
+        },
+        {
+          "label": "abstrii",
+          "href": "https://us.metamath.org/ileuni/abstrii.html",
+          "database": "iset.mm",
+          "found_in_indexed_set_mm": null,
+          "lines": []
+        }
+      ],
+      "hol_light_page": {
+        "title": "The Triangle Inequality",
+        "anchor_name": "91",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "NORM_TRIANGLE",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "Multivariate/vectors.ml",
+                "line": 528,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !x y. norm(x + y) <= norm(x) + norm(y)"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "The Coq Development Team",
+          "link": "https://github.com/coq/coq/blob/trunk/theories/Reals/Rgeom.v",
+          "comment": null,
+          "constructive": "no",
+          "reproducibility": "Good (CI)",
+          "statement": "Lemma triangle :\n  forall x0 y0 x1 y1 x2 y2:R,\n    dist_euc x0 y0 x1 y1 <= dist_euc x0 y0 x2 y2 + dist_euc x2 y2 x1 y1.",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 92,
+      "metamath_mm100": [],
+      "hol_light_page": {
+        "title": "Pick's Theorem",
+        "anchor_name": "92",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "PICK",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/pick.ml",
+                "line": 3079,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !p:(real^2)list. (!x. MEM x p ==> integral_vector x) /\\ simple_path (polygonal_path p) /\\ pathfinish (polygonal_path p) = pathstart (polygonal_path p) ==> measure(inside(path_image(polygonal_path p))) = &(CARD {x | x IN inside(path_image(polygonal_path p)) /\\ integral_vector x}) + &(CARD {x | x IN path_image(polygonal_path p) /\\ integral_vector x}) / &2 - &1"
+        ]
+      },
+      "coq_100_statements": []
+    },
+    {
+      "id": 93,
+      "metamath_mm100": [
+        {
+          "label": "birthday",
+          "href": "mpeuni/birthday.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            398528
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "The Birthday Problem",
+        "anchor_name": "93",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "BIRTHDAY_THM_EXPLICIT",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/birthday.ml",
+                "line": 218,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !s t. s HAS_SIZE 23 /\\ t HAS_SIZE 365 ==> 2 * CARD {f | f IN (s -> t) /\\ ?x y. x IN s /\\ y IN s /\\ ~(x = y) /\\ f(x) = f(y)} >= CARD (s -> t)"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Jean-Marie Madiot",
+          "link": "https://github.com/coq-community/coq-100-theorems/blob/master/birthday.v",
+          "comment": "This formalization uses lists of natural numbers to model sets",
+          "constructive": "yes",
+          "reproducibility": "Good (CI)",
+          "statement": "Theorem birthday_paradox :\n  let l := picks 23 (enumerate 365) in\n  2 * length (filter collision l) > length l.\n\nTheorem birthday_paradox_min :\n  let l := picks 22 (enumerate 365) in\n  2 * length (filter collision l) < length l.",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 94,
+      "metamath_mm100": [
+        {
+          "label": "lawcos",
+          "href": "mpeuni/lawcos.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            394612
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "The Law of Cosines",
+        "anchor_name": "94",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "LAW_OF_COSINES",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/cosine.ml",
+                "line": 121,
+                "binder": "prove"
+              },
+              {
+                "file": "Multivariate/geom.ml",
+                "line": 723,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !A B C:real^2. length(B,C) pow 2 = length(A,B) pow 2 + length(A,C) pow 2 - &2 * length(A,B) * length(A,C) * cos(angle(B,A,C))"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Frédérique Guilhot",
+          "link": "https://github.com/coq-community/HighSchoolGeometry/blob/master/theories/metrique_triangle.v",
+          "comment": null,
+          "constructive": "no",
+          "reproducibility": "Good (CI)",
+          "statement": "Theorem Al_Kashi :\n  forall (A B C : PO) (a : R),\n  A <> B ->\n  A <> C ->\n  image_angle a = cons_AV (vec A B) (vec A C) ->\n  Rsqr (distance B C) =\n  Rsqr (distance A B) + Rsqr (distance A C) -\n  2 * distance A B * distance A C * cos a.",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 95,
+      "metamath_mm100": [
+        {
+          "label": "ptolemy",
+          "href": "mpeuni/ptolemy.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            388851
+          ]
+        },
+        {
+          "label": "ptolemy",
+          "href": "https://us.metamath.org/ileuni/ptolemy.html",
+          "database": "iset.mm",
+          "found_in_indexed_set_mm": null,
+          "lines": []
+        }
+      ],
+      "hol_light_page": {
+        "title": "Ptolemy's Theorem",
+        "anchor_name": "95",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "PTOLEMY",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/ptolemy.ml",
+                "line": 45,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !A B C D:real^2 a b c d centre radius. A = centre + radius % vector [cos(a);sin(a)] /\\ B = centre + radius % vector [cos(b);sin(b)] /\\ C = centre + radius % vector [cos(c);sin(c)] /\\ D = centre + radius % vector [cos(d);sin(d)] /\\ &0 <= radius /\\ &0 <= a /\\ a <= b /\\ b <= c /\\ c <= d /\\ d <= &2 * pi ==> dist(A,C) * dist(B,D) = dist(A,B) * dist(C,D) + dist(A,D) * dist(B,C)"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Tuan-Minh Pham",
+          "link": "https://github.com/coq-community/HighSchoolGeometry/blob/master/theories/Ptolemee.v",
+          "comment": null,
+          "constructive": "no",
+          "reproducibility": "Good (CI)",
+          "statement": "Theorem Ptolemee:\n  forall (A B C D : PO),\n  orient A B C -> orient A B D ->\n  orient C D A -> orient C D B ->\n  sont_cocycliques A B C D ->\n  (distance A B  * distance C D) + (distance B C * distance D A) =\n  distance A C  * distance B D.",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 96,
+      "metamath_mm100": [
+        {
+          "label": "incexc",
+          "href": "mpeuni/incexc.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            183250
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "Principle of Inclusion/Exclusion",
+        "anchor_name": "96",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "INCLUSION_EXCLUSION_USUAL",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/inclusion_exclusion.ml",
+                "line": 201,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !s:(A->bool)->bool. FINITE s /\\ (!k. k IN s ==> FINITE k) ==> &(CARD(UNIONS s)) = sum (1..CARD s) (\\n. (-- &1) pow (n + 1) * sum {t | t SUBSET s /\\ t HAS_SIZE n} (\\t. &(CARD(INTERS t))))"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Jean-Marie Madiot",
+          "link": "https://github.com/coq-community/coq-100-theorems/blob/master/inclusionexclusion.v",
+          "comment": null,
+          "constructive": "yes",
+          "reproducibility": "Good (CI)",
+          "statement": "Theorem inclusion_exclusion (X : Set) (enum_X : list X) (l : list (set X)) :\n  cardinal (list_union l) =\n  sum\n    (map (fun l' => cardinal (list_intersection l') *\n                 alternating_sign (1 + length l'))\n         (filter nonempty (sublists l))).",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 97,
+      "metamath_mm100": [
+        {
+          "label": "cramer",
+          "href": "mpeuni/cramer.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            308721
+          ]
+        }
+      ],
+      "hol_light_page": {
+        "title": "Cramer's Rule",
+        "anchor_name": "97",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "CRAMER",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "Multivariate/determinants.ml",
+                "line": 829,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !A:real^N^N x b. ~(det(A) = &0) ==> (A ** x = b <=> x = lambda k. det((lambda i j. if j = k then b$i else A$i$j):real^N^N) / det(A))"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Georges Gonthier et al.",
+          "link": "https://math-comp.github.io/htmldoc/mathcomp.algebra.matrix.html",
+          "comment": null,
+          "constructive": "yes",
+          "reproducibility": "Good (CI)",
+          "statement": "Lemma mul_mx_adj : forall n (A : 'M[R]_n), A *m \\adj A = (\\det A)%:M.\n\nLemma trmx_adj : forall n (A : 'M[R]_n), (\\adj A)^T = \\adj A^T.\n\nLemma mul_adj_mx : forall n (A : 'M[R]_n), \\adj A *m A = (\\det A)%:M.",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 98,
+      "metamath_mm100": [
+        {
+          "label": "bpos",
+          "href": "mpeuni/bpos.html",
+          "database": "set.mm",
+          "found_in_indexed_set_mm": true,
+          "lines": [
+            407728
+          ]
+        },
+        {
+          "label": "bpos",
+          "href": "https://us.metamath.org/ileuni/bpos.html",
+          "database": "iset.mm",
+          "found_in_indexed_set_mm": null,
+          "lines": []
+        }
+      ],
+      "hol_light_page": {
+        "title": "Bertrand's Postulate",
+        "anchor_name": "98",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "BERTRAND",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/bertrand.ml",
+                "line": 512,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "|- !n. ~(n = 0) ==> ?p. prime p /\\ n <= p /\\ p <= 2 * n"
+        ]
+      },
+      "coq_100_statements": [
+        {
+          "authors": "Laurent Théry",
+          "link": "https://github.com/coq-community/bertrand/blob/master/theories/Bertrand.v",
+          "comment": null,
+          "constructive": "no",
+          "reproducibility": "Good (CI)",
+          "statement": "Theorem Bertrand : forall n : nat, 2 <= n -> exists p : nat, prime p /\\ n < p /\\ p < 2 * n.",
+          "statement_truncated": false
+        }
+      ]
+    },
+    {
+      "id": 99,
+      "metamath_mm100": [],
+      "hol_light_page": null,
+      "coq_100_statements": []
+    },
+    {
+      "id": 100,
+      "metamath_mm100": [],
+      "hol_light_page": {
+        "title": "Descartes Rule of Signs",
+        "anchor_name": "100",
+        "anchor_matches_printed_number": true,
+        "title_equals_wiedijk": true,
+        "paired_names_and_statements": true,
+        "names": [
+          {
+            "name": "DESCARTES_RULE_OF_SIGNS",
+            "href": null,
+            "indexed_binding_locations": [
+              {
+                "file": "100/descartes.ml",
+                "line": 746,
+                "binder": "prove"
+              }
+            ]
+          }
+        ],
+        "statements": [
+          "DESCARTES_RULE_OF_SIGNS = |- !f a n. f = (\\x. sum(0..n) (\\i. a i * x pow i)) /\\ (?i. i IN 0..n /\\ ~(a i = &0)) ==> ?d. EVEN d /\\ variation(0..n) a = nsum {r | &0 < r /\\ f(r) = &0} (\\r. multiplicity f r) + d"
+        ]
+      },
+      "coq_100_statements": []
+    }
+  ]
+}
