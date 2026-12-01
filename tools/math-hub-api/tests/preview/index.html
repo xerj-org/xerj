@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>XERJ.ai — Mathematics Corpus Hub</title>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="mh" id="top">
+  <p class="kicker">Mathematics Corpus Hub</p>
+  <h1>Mathematics Corpus Hub</h1>
+  <p class="mh-lead"><strong>Mission</strong> Unify formulated mathematics with mathematics that a machine can verify, so every result exists in one place in both forms: as it is written, and as Lean checks it.</p>
+  <p class="mh-lead"><strong>Vision</strong> Make the boundary between the two visible. What is proved, what is only stated, and what is missing becomes the map of where new mathematics can be found, and why it is within reach.</p>
+  <div class="mh-controls">
+    <label>Search
+      <input id="mh-q" type="search" autocomplete="off" placeholder="Name, declaration, or Q-id">
+    </label>
+    <label>Status
+      <select id="mh-status" aria-label="Slice by status">
+        <option value="">All</option>
+        <option value="formalized">Formalized</option>
+        <option value="partly">Partly formalized</option>
+        <option value="statement-only">Statement only</option>
+        <option value="missing">Missing</option>
+        <option value="gap">Gaps (not formalized)</option>
+      </select>
+    </label>
+    <label>MSC
+      <select id="mh-msc" aria-label="Slice by MSC area"><option value="">All</option></select>
+    </label>
+  </div>
+  <div class="mh-stage">
+    <canvas id="mh-graph" width="640" height="480" aria-label="Three-dimensional map"></canvas>
+    <ul id="mh-hits" hidden></ul>
+    <aside id="mh-panel" hidden></aside>
+  </div>
+</main>
+<footer class="site-footer">
+  <span class="theme"><button type="button" data-theme="day">Day</button><span class="dash">·</span><button type="button" data-theme="night">Night</button></span>
+</footer>
+<script src="math.js" defer></script>
+</body>
+</html>

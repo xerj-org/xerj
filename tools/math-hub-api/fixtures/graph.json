@@ -1,0 +1,285 @@
+{
+  "areas": [
+    { "count": 2, "major": false, "name": "11 Number theory", "x": 0 },
+    { "count": 5, "major": true, "name": "51 Geometry", "x": 12 }
+  ],
+  "axioms": [
+    {
+      "name": "Classical.choice",
+      "kind": "axiom",
+      "path": "Init/Prelude.lean",
+      "line": 865,
+      "x": 0,
+      "y": 0,
+      "z": -1.2
+    },
+    {
+      "name": "propext",
+      "kind": "axiom",
+      "path": "Init/Core.lean",
+      "line": 1,
+      "x": 4,
+      "y": 0,
+      "z": -1.2
+    },
+    {
+      "name": "Quot.sound",
+      "kind": "axiom",
+      "path": "Init/Core.lean",
+      "line": 2,
+      "x": 8,
+      "y": 0,
+      "z": -1.2
+    }
+  ],
+  "batteries_commit": "5bbf09efdc4bc21d831d1a9764c702af15aa564b",
+  "formal_commit": "7efc6d1bc4e8a3ade51d63269ac108058fd6f3cc",
+  "lean_commit": "0b77e12952ad39077d80d8bd6b66d601f225c321",
+  "lean_tag": "v4.37.0-rc1",
+  "mathlib_commit": "02a839bc624a28155c9f37ede1e7945c955633f4",
+  "max_depth": 9,
+  "note": "Fixture slice. Layer 0 names the kernel axioms. The spine on Q11518 is the old name match, not collectAxioms.",
+  "counts": {
+    "areas": 2,
+    "axioms": 3,
+    "concepts": 11,
+    "declarations_indexed": 11,
+    "declarations_reaching_an_axiom": 1,
+    "dependency_unknown": 1,
+    "with_axiom_path": 1
+  },
+  "concepts": [
+    {
+      "id": "Q11518",
+      "title": "Pythagorean theorem",
+      "status": "formalized",
+      "kind": "theorem",
+      "msc": "51",
+      "area": "51 Geometry",
+      "column": 31,
+      "depth": 9,
+      "unknown": false,
+      "x": 12,
+      "y": 9,
+      "z": 0,
+      "dependsOn": [
+        {
+          "axiom": false,
+          "depth": 8,
+          "kind": "theorem",
+          "name": "dist_eq_norm_vsub",
+          "origin": "mathlib",
+          "tier": "subject"
+        }
+      ],
+      "usedBy": [
+        {
+          "axiom": false,
+          "depth": 10,
+          "kind": "theorem",
+          "name": "Geom.thmA",
+          "origin": "mathlib",
+          "tier": "subject"
+        }
+      ],
+      "spine": [
+        { "axiom": true, "depth": 0, "kind": "axiom", "name": "Classical.choice", "origin": "init", "tier": "axiom" },
+        { "axiom": false, "depth": 1, "kind": "class", "name": "Inhabited", "origin": "init", "tier": "init" },
+        { "axiom": false, "depth": 2, "kind": "inductive", "name": "Option", "origin": "init", "tier": "init" },
+        { "axiom": false, "depth": 3, "kind": "class", "name": "Std.Stream", "origin": "init", "tier": "init" },
+        { "axiom": false, "depth": 4, "kind": "abbrev", "name": "Stream", "origin": "init", "tier": "init" },
+        { "axiom": false, "depth": 5, "kind": "theorem", "name": "identity", "origin": "mathlib", "tier": "subject" },
+        {
+          "axiom": false,
+          "depth": 9,
+          "kind": "theorem",
+          "name": "EuclideanGeometry.dist_sq_eq_dist_sq_add_dist_sq_iff_angle_eq_pi_div_two",
+          "origin": "mathlib",
+          "tier": "subject"
+        }
+      ]
+    },
+    {
+      "id": "freek-23",
+      "title": "Formula for Pythagorean Triples",
+      "status": "formalized",
+      "kind": "theorem",
+      "msc": "11",
+      "area": "11 Number theory",
+      "column": 1,
+      "depth": 4,
+      "unknown": false,
+      "x": 0,
+      "y": 4,
+      "z": 0,
+      "dependsOn": [],
+      "usedBy": [],
+      "spine": []
+    },
+    {
+      "id": "note-pythag",
+      "title": "Area remark",
+      "status": "formalized",
+      "kind": "topic",
+      "msc": "51",
+      "area": "51 Geometry",
+      "column": 31,
+      "depth": 2,
+      "unknown": false,
+      "x": 14,
+      "y": 2,
+      "z": 1,
+      "dependsOn": [],
+      "usedBy": [],
+      "spine": []
+    },
+    {
+      "id": "gap-parallel",
+      "title": "Parallel postulate",
+      "status": "statement-only",
+      "kind": "theorem",
+      "msc": "51",
+      "area": "51 Geometry",
+      "column": 31,
+      "depth": 0,
+      "unknown": false,
+      "x": 16,
+      "y": 0,
+      "z": 2,
+      "dependsOn": [],
+      "usedBy": [
+        { "axiom": false, "kind": "theorem", "name": "Geom.thmA", "tier": "subject" },
+        { "axiom": false, "kind": "theorem", "name": "Geom.thmB", "tier": "subject" },
+        { "axiom": false, "kind": "theorem", "name": "Field.thmC", "tier": "subject" }
+      ],
+      "spine": []
+    },
+    {
+      "id": "gap-implied",
+      "title": "Implied missing lemma",
+      "status": "statement-only",
+      "kind": "conjecture",
+      "msc": "12",
+      "area": "12 Field theory",
+      "column": 8,
+      "depth": 0,
+      "unknown": false,
+      "x": 8,
+      "y": 0,
+      "z": 3,
+      "dependsOn": [],
+      "usedBy": [],
+      "spine": []
+    },
+    {
+      "id": "gap-lonely",
+      "title": "Odd perfect numbers",
+      "status": "missing",
+      "kind": "theorem",
+      "msc": "11",
+      "area": "11 Number theory",
+      "column": 1,
+      "depth": 0,
+      "unknown": true,
+      "x": 2,
+      "y": 0,
+      "z": 4,
+      "dependsOn": [],
+      "usedBy": [],
+      "spine": []
+    },
+    {
+      "id": "partly-class",
+      "title": "Partial classification",
+      "status": "partly",
+      "kind": "topic",
+      "msc": "20",
+      "area": "20 Group theory",
+      "column": 12,
+      "depth": 1,
+      "unknown": false,
+      "x": 20,
+      "y": 1,
+      "z": 0,
+      "dependsOn": [],
+      "usedBy": [],
+      "spine": []
+    },
+    {
+      "id": "thm-a",
+      "title": "Right triangle consequence",
+      "status": "formalized",
+      "kind": "theorem",
+      "msc": "51",
+      "area": "51 Geometry",
+      "column": 31,
+      "depth": 10,
+      "unknown": false,
+      "x": 12,
+      "y": 10,
+      "z": 1,
+      "dependsOn": [
+        { "axiom": false, "kind": "theorem", "name": "Parallel.unresolved", "tier": "subject" }
+      ],
+      "usedBy": [],
+      "spine": []
+    },
+    {
+      "id": "thm-b",
+      "title": "Second geometry consequence",
+      "status": "formalized",
+      "kind": "theorem",
+      "msc": "51",
+      "area": "51 Geometry",
+      "column": 31,
+      "depth": 6,
+      "unknown": false,
+      "x": 13,
+      "y": 6,
+      "z": 1,
+      "dependsOn": [
+        { "axiom": false, "kind": "theorem", "name": "Parallel.unresolved", "tier": "subject" }
+      ],
+      "usedBy": [],
+      "spine": []
+    },
+    {
+      "id": "thm-c",
+      "title": "Field consequence",
+      "status": "formalized",
+      "kind": "theorem",
+      "msc": "12",
+      "area": "12 Field theory",
+      "column": 8,
+      "depth": 5,
+      "unknown": false,
+      "x": 9,
+      "y": 5,
+      "z": 1,
+      "dependsOn": [
+        { "axiom": false, "kind": "theorem", "name": "Parallel.unresolved", "tier": "subject" }
+      ],
+      "usedBy": [],
+      "spine": []
+    },
+    {
+      "id": "thm-d",
+      "title": "Lemma waiting on a statement",
+      "status": "formalized",
+      "kind": "theorem",
+      "msc": "12",
+      "area": "12 Field theory",
+      "column": 8,
+      "depth": 3,
+      "unknown": false,
+      "x": 10,
+      "y": 3,
+      "z": 2,
+      "dependsOn": [
+        { "axiom": false, "kind": "theorem", "name": "Implied.missing", "tier": "subject" }
+      ],
+      "usedBy": [],
+      "spine": []
+    }
+  ]
+}

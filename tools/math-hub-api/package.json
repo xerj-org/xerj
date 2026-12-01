@@ -1,0 +1,19 @@
+{
+  "name": "xerj-math-hub-api",
+  "private": true,
+  "type": "module",
+  "description": "Standalone Cloudflare Worker search and graph API for the XERJ mathematics corpus, plus a preview verifier.",
+  "scripts": {
+    "test": "node --test tests/bm25.test.mjs tests/api.test.mjs tests/e2e_local.test.mjs",
+    "serve": "node src/serve.mjs --dir fixtures",
+    "dev": "wrangler dev",
+    "e2e": "node tests/e2e_preview.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "playwright": "^1.56.1",
+    "wrangler": "^4.50.0"
+  }
+}
