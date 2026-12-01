@@ -21,7 +21,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Inter:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%230b0b0d'/><text x='50' y='68' font-size='60' font-family='Big Shoulders Display,sans-serif' font-weight='900' fill='%23ffc400' text-anchor='middle'>X</text></svg>">
 <script src="/theme.js"></script>
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="style.css">
 <style>
   .mh { margin-top: calc(var(--sp-16) * -1 + 20px); }
   .mh h1 {
@@ -190,13 +190,13 @@
 </head>
 <body>
 <nav class="nav" aria-label="Primary">
-  <a href="/" class="brand">XERJ</a>
+  <a href="https://xerj.org/" class="brand">XERJ</a>
   <span class="nav-links">
-    <a href="/xerj-query-1">Query-1</a>
-    <a href="/#use-cases">Use cases</a>
-    <a href="/benchmarks/">Benchmarks</a>
-    <a href="/docs/">Docs</a>
-    <a href="/blog/">Blog</a>
+    <a href="https://xerj.org/xerj-query-1">Query-1</a>
+    <a href="https://xerj.org/#use-cases">Use cases</a>
+    <a href="https://xerj.org/benchmarks/">Benchmarks</a>
+    <a href="https://xerj.org/docs/">Docs</a>
+    <a href="https://xerj.org/blog/">Blog</a>
     <a href="https://hub.xerj.org" rel="external">Hub</a>
   </span>
   <span class="spacer"></span>
@@ -204,11 +204,11 @@
   <details class="nav-menu">
     <summary>Menu</summary>
     <span class="nav-menu-list">
-      <a href="/xerj-query-1">Query-1</a>
-      <a href="/#use-cases">Use cases</a>
-      <a href="/benchmarks/">Benchmarks</a>
-      <a href="/docs/">Docs</a>
-      <a href="/blog/">Blog</a>
+      <a href="https://xerj.org/xerj-query-1">Query-1</a>
+      <a href="https://xerj.org/#use-cases">Use cases</a>
+      <a href="https://xerj.org/benchmarks/">Benchmarks</a>
+      <a href="https://xerj.org/docs/">Docs</a>
+      <a href="https://xerj.org/blog/">Blog</a>
       <a href="https://hub.xerj.org" rel="external">Hub</a>
       <a href="https://github.com/xerj-org/xerj" rel="external">GitHub</a>
     </span>
@@ -254,7 +254,7 @@
     </label>
     <button type="button" id="mh-reset">Whole map</button>
   </div>
-  <p class="mh-census-line" id="mh-census-line">7526 concepts. 2221 formalized, 2 partly formalized, 4150 statement only, 1153 missing. 260764 declarations indexed, 2276 with a path to an axiom, 5250 dependency unknown.</p>
+  <p class="mh-census-line" id="mh-census-line">7526 concepts. 2221 formalized, 2 partly formalized, 4150 statement only, 1153 missing. 260764 declarations indexed, 5362 with a path to an axiom, 1442 dependency unknown.</p>
   <div class="mh-stage" id="stage">
     <canvas id="mh-graph" tabindex="0" aria-label="Three-dimensional map. Axioms at the base, subjects as columns, gaps as hollow marks. Arrow keys orbit, plus and minus zoom, escape leaves a branch."></canvas>
     <div id="mh-labels" aria-hidden="true"></div>
@@ -267,19 +267,19 @@
   </div>
   <div class="mh-below">
     <h2>What the picture is</h2>
-    <p>Layer 0 is the kernel axioms named in Lean 4.37 Init: Quot.sound, propext, and Classical.choice. They come from leanprover/lean4 tag v4.37.0-rc1, the lean-toolchain of this mathlib, together with Batteries at the lake-manifest revision. sorryAx and the lc* compiler axioms are in that Init and are not the base. Height is the number of resolved declaration names between a concept and the nearest of those three. A name is kept only when the type or the first lines of the proof match exactly one indexed declaration. A short bare word is linked only when it is an Init or Batteries declaration, so Nat can reach an axiom and a local name such as add or pair is not treated as a Mathlib theorem. Tactic elaboration and lake were not run. The selected branch is that concept’s own declarations, walked at most six steps by the most specific Mathlib theorem named in each one, then the shortest extracted link from there to a kernel axiom. Init and Batteries names on that link are the bridge into the axiom, not the theorem’s subject. A concept whose names never reach an axiom stays in its subject column, above the known heights, marked dependency unknown. This is not a module-import tree, and it is not every declaration in Mathlib: the chain is computed for the selected concept.</p>
-    <p>Each column is a subject: a Mathematics Subject Classification section when the entry has one, otherwise the Mathlib directory of its declaration, otherwise “Area unknown”. Hollow marks in a column are gaps in that subject (missing, statement only, or partly formalized). A gap with no Lean declaration, or whose extracted names never reach an axiom, stays in that column above the known heights. The panel says the dependency is unknown. There is no separate pile of unplaced gaps. Selecting a node lays its declarations flat: a kernel axiom at the bottom, the Init bridge grouped as one step, then the theorem’s own named declarations. That path is a name match on source text. It is not what Lean elaborated.</p>
-    <p>For 866 concepts whose declaration file is in the mathlib olean cache, the panel also shows the constants Lean’s own environment records. Those come from <code class="inline">collectAxioms</code> and <code class="inline">getUsedConstantsAsSet</code> on oleans for mathlib <code class="inline">02a839bc624a28155c9f37ede1e7945c955633f4</code>, read by Lean <code class="inline">v4.37.0-rc1</code>. The file is <a href="/math/environment.json">/math/environment.json</a>. 730 declarations are in it. 585 of them close under <code class="inline">Classical.choice</code>, <code class="inline">Quot.sound</code>, and <code class="inline">propext</code>. 100 record no kernel axiom. Two named declarations were not in the environment. The other concepts on the map are not in that file. A missing entry has no declaration, so the environment has nothing to say about it.</p>
+    <p>Layer 0 is Quot.sound, propext, and Classical.choice. Height is the number of steps in a walk of getUsedConstants from the declaration to one of those axioms: at each step the longest named theorem in the term, then the shortest continuation through definitions. A declaration whose closure contains none of the three has height 0. sorryAx is not a layer. Mathlib oleans are commit 02a839bc624a28155c9f37ede1e7945c955633f4, Lean v4.37.0-rc1. formal-conjectures oleans are commit 7efc6d1bc4e8a3ade51d63269ac108058fd6f3cc, Lean v4.33.1, mathlib tag v4.33.1, which is the pin in that repository. A concept with no record was not in either elaborated environment. The walk reads constants from the elaborated declaration.</p>
+    <p>Each column is a subject: a Mathematics Subject Classification section when the entry has one, otherwise the Mathlib directory of its declaration, otherwise “Area unknown”. Hollow marks are gaps: statement only, partly formalized, or missing. A concept with no olean record stays in that column above the placed heights. Selecting a placed node lays its walk flat, kernel axiom at the bottom. Proved means the corpus status is formalized and the olean has no sorryAx. Statement only means the statement is in Lean and the proof is open. Missing means there is no Lean declaration.</p>
+    <p>The records are <a href="environment.json">environment.json</a>. Mathlib declarations were read from the olean cache of <code class="inline">02a839bc624a28155c9f37ede1e7945c955633f4</code> with Lean <code class="inline">v4.37.0-rc1</code>. formal-conjectures declarations were read from that repository at <code class="inline">7efc6d1bc4e8a3ade51d63269ac108058fd6f3cc</code>, whose own toolchain is Lean <code class="inline">v4.33.1</code> and mathlib tag <code class="inline">v4.33.1</code>.</p>
     <h2>Census</h2>
     <table class="mh-census"><thead><tr><th scope="col">In this build</th><th>Formalized</th><th>Partly formalized</th><th>Statement only</th><th>Missing</th><th>Entries</th></tr></thead><tbody><tr><th scope="row">Theorems</th><td class="n">291</td><td class="n">0</td><td class="n">1</td><td class="n">990</td><td class="n">1282</td></tr><tr><th scope="row">Conjectures</th><td class="n">1174</td><td class="n">2</td><td class="n">3917</td><td class="n">0</td><td class="n">5093</td></tr><tr><th scope="row">Textbook problems</th><td class="n">27</td><td class="n">0</td><td class="n">232</td><td class="n">0</td><td class="n">259</td></tr><tr><th scope="row">Topics</th><td class="n">729</td><td class="n">0</td><td class="n">0</td><td class="n">163</td><td class="n">892</td></tr><tr><th scope="row">All entries</th><td class="n">2221</td><td class="n">2</td><td class="n">4150</td><td class="n">1153</td><td class="n">7526</td></tr></tbody></table>
     <h2>How a status is assigned</h2>
     <p>An entry is formalized when a Mathlib list records a decl or decls name, when a topic list records a Lean name (a value that does not contain &quot;/&quot;), or when a formal-conjectures attribute says formal_proof using lean4 or formal_proof using formal_conjectures and that attribute is not conditional.</p><p>An entry is partly formalized when its only Lean proof attribute is conditional formal_proof using lean4 or formal_conjectures, and nothing above marks it formalized. The Mathlib lists have no partial-proof field, so a comment there never produces this status.</p><p>An entry is statement only when a Mathlib list records a statement name and no decl, or when a formal-conjectures theorem is tagged category and has no Lean formal_proof. formal_proof using other_system is recorded as a link and does not count as Lean.</p><p>An entry is missing when the list names it and none of the above applies. A url or links value is shown and does not change the status.</p><p>When sources merge, the stronger status is kept and every source stays in the evidence. Stronger means formalized, then partly formalized, then statement only, then missing.</p>
     <p>Two entries from the 1000+ list are never merged. A Freek-list row or a Mathlib outline topic joins a concept only when the title matches exactly one concept. A formal-conjectures declaration joins only when its Lean name matches exactly one declaration already on a concept.</p>
     <h2>Asking an agent</h2>
-    <p>There is no new MCP tool. Offline, <code class="inline">python3 scripts/math-corpus/lookup.py "Pythagorean theorem"</code> reads <code class="inline">formalization_status</code>. The pack recipe is <code class="inline">tools/packs/math-formalization/recipe.toml</code>. The same records are <a href="/math/data.json">/math/data.json</a>. The graph is <a href="/math/graph.json">/math/graph.json</a>.</p>
+    <p>There is no new MCP tool. Offline, <code class="inline">python3 scripts/math-corpus/lookup.py "Pythagorean theorem"</code> reads <code class="inline">formalization_status</code>. The pack recipe is <code class="inline">tools/packs/math-formalization/recipe.toml</code>. The same records are <a href="data.json">data.json</a>. The graph is <a href="graph.json">graph.json</a>.</p>
     <h2>Not in this version</h2>
     <ul>
-      <li>An elaborated edge for every declaration in Mathlib. The environment file covers 730 declarations (866 concepts) whose files were in the mathlib olean cache. Everything else on the map is the name match described above.</li>
+      <li>An olean for a declaration that was not in either cache. Those concepts stay unplaced. Nothing is filled in by matching names in source text.</li>
       <li>Paper-level linking. A URL an ingested file already cites stays on the entry. There is no zbMATH join.</li>
       <li>A ranking of blocking definitions. The plain view is the extracted declaration chain, not an ordered work list.</li>
       <li>Community corrections. Status is the pinned file.</li>
@@ -294,37 +294,37 @@
 </main>
 <!-- seo:footer-begin — generated by scripts/seo/fix_links.py · do not hand-edit -->
 <footer class="site-footer">
-<div class="sf-brand"><a href="/" class="brand">XERJ</a><p>The search engine built for AI agents.</p></div>
+<div class="sf-brand"><a href="https://xerj.org/" class="brand">XERJ</a><p>The search engine built for AI agents.</p></div>
 <nav class="footer-map" aria-label="Site map">
   <div class="fm-col">
     <span class="fm-h">Product</span>
-    <a href="/product">Product overview</a>
-    <a href="/xerj-query-1">XERJ Query-1</a>
-    <a href="/case-studies/reference-coding">Reference coding</a>
-    <a href="/docs/recipes/zero-config-autoindex">Search files</a>
-    <a href="/docs/recipes/agentic-memory">Agent memory</a>
-    <a href="/integrations/cohere">On-prem with Cohere</a>
-    <a href="/use-cases">All use cases</a>
+    <a href="https://xerj.org/product">Product overview</a>
+    <a href="https://xerj.org/xerj-query-1">XERJ Query-1</a>
+    <a href="https://xerj.org/case-studies/reference-coding">Reference coding</a>
+    <a href="https://xerj.org/docs/recipes/zero-config-autoindex">Search files</a>
+    <a href="https://xerj.org/docs/recipes/agentic-memory">Agent memory</a>
+    <a href="https://xerj.org/integrations/cohere">On-prem with Cohere</a>
+    <a href="https://xerj.org/use-cases">All use cases</a>
     <a href="https://hub.xerj.org" rel="external">Corpus Hub</a>
-    <a href="/math/">Mathematics</a>
+    <a href="https://xerj.org/math/">Mathematics</a>
   </div>
   <div class="fm-col">
     <span class="fm-h">Developers</span>
-    <a href="/docs/">Docs</a>
-    <a href="/docs/quickstart">Quickstart</a>
-    <a href="/docs/install">Install</a>
-    <a href="/for-agents">For AI agents</a>
-    <a href="/llms.txt">llms.txt</a>
-    <a href="/docs/migration-from-es">Migrate from Elasticsearch</a>
-    <a href="/answers/">Answers</a>
+    <a href="https://xerj.org/docs/">Docs</a>
+    <a href="https://xerj.org/docs/quickstart">Quickstart</a>
+    <a href="https://xerj.org/docs/install">Install</a>
+    <a href="https://xerj.org/for-agents">For AI agents</a>
+    <a href="https://xerj.org/llms.txt">llms.txt</a>
+    <a href="https://xerj.org/docs/migration-from-es">Migrate from Elasticsearch</a>
+    <a href="https://xerj.org/answers/">Answers</a>
   </div>
   <div class="fm-col">
     <span class="fm-h">Proof</span>
-    <a href="/benchmarks/">Benchmarks</a>
-    <a href="/benchmarks/elasticsearch">Elasticsearch scorecard</a>
-    <a href="/case-studies">Case studies</a>
-    <a href="/compare/">Comparisons</a>
-    <a href="/blog/">Blog</a>
+    <a href="https://xerj.org/benchmarks/">Benchmarks</a>
+    <a href="https://xerj.org/benchmarks/elasticsearch">Elasticsearch scorecard</a>
+    <a href="https://xerj.org/case-studies">Case studies</a>
+    <a href="https://xerj.org/compare/">Comparisons</a>
+    <a href="https://xerj.org/blog/">Blog</a>
   </div>
   <div class="fm-col">
     <span class="fm-h">Project</span>
@@ -332,7 +332,7 @@
     <a href="https://github.com/xerj-org/xerj/releases" rel="external">Releases</a>
     <a href="https://discord.com/invite/yetXFusXfs" rel="external">Discord</a>
     <a href="https://x.com/xerj_org" rel="external">X</a>
-    <a href="/donate">Donate</a>
+    <a href="https://xerj.org/donate">Donate</a>
     <a href="https://github.com/xerj-org/xerj/blob/main/SECURITY.md" rel="external">Security policy</a>
     <a href="https://github.com/xerj-org/xerj/blob/main/LICENSE" rel="external">License (Apache-2.0)</a>
   </div>
@@ -340,6 +340,6 @@
 <div class="footer-bar"><span>&copy; 2026 XERJ &middot; the engine is Apache-2.0</span><span class="theme"><button type="button" data-theme="day" class="active">Day</button><span class="dash">&middot;</span><button type="button" data-theme="night">Night</button></span></div>
 </footer>
 <!-- seo:footer-end -->
-<script src="/math/math.js" defer></script>
+<script src="math.js" defer></script>
 </body>
 </html>

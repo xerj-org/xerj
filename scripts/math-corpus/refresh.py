@@ -27,6 +27,7 @@ sys.path.insert(0, str(HERE))
 import corpus  # noqa: E402
 import graph as graphmod  # noqa: E402
 import page  # noqa: E402
+import real_graph  # noqa: E402
 import parse_lean  # noqa: E402
 import yaml_subset  # noqa: E402
 
@@ -389,14 +390,21 @@ def check():
         raise SystemExit("graph concepts are not exactly the corpus entries")
     for concept in graph["concepts"]:
         spine = concept.get("spine") or []
-        if concept["unknown"]:
+        if concept["unknown"] or not concept.get("elaborated"):
             if spine:
-                raise SystemExit(f"{concept['id']} is unknown but has a spine")
+                raise SystemExit(f"{concept['id']} is unelaborated but has a spine")
             continue
-        if not spine or not spine[0].get("axiom") or spine[0]["name"] not in axiom_names:
-            raise SystemExit(f"{concept['id']} depth does not start at a kernel axiom")
-        if spine[-1]["depth"] != concept["depth"]:
-            raise SystemExit(f"{concept['id']} spine depth disagrees")
+        if not concept.get("axioms"):
+            if concept["depth"] != 0:
+                raise SystemExit(f"{concept['id']} has no kernel axiom but depth {concept['depth']}")
+            continue
+        if spine and spine[0].get("axiom"):
+            if spine[0]["name"] not in axiom_names:
+                raise SystemExit(f"{concept['id']} spine starts at {spine[0]['name']}")
+            if concept["depth"] != len(spine) - 1:
+                raise SystemExit(f"{concept['id']} depth disagrees with its spine")
+        elif concept["depth"] != max(0, len(spine) - 1):
+            raise SystemExit(f"{concept['id']} depth disagrees with its partial spine")
     snippets = json.loads(SNIP_PATH.read_text(encoding="utf-8"))
     if not set(snippets) <= set(ids):
         raise SystemExit("a snippet exists for an unknown concept id")
@@ -437,6 +445,17 @@ def main(argv: list[str] | None = None) -> int:
     built = graphmod.build(
         document["entries"], mathlib_tree, formal_root, lean_root, batteries_root,
         document["msc_names"])
+    env_path = ROOT / "landing" / "math" / "environment.json"
+    if env_path.exists():
+        env = json.loads(env_path.read_text(encoding="utf-8"))
+        graph, snippets = built
+        graph = real_graph.apply(graph, document["entries"], env)
+        for entry in document["entries"]:
+            sn = snippets.get(entry["id"])
+            if sn and sn.get("path"):
+                entry["lean_module"] = sn["path"]
+        built = (graph, snippets)
+        print(f"  olean overlay {graph['counts']}")
     print(f"  {built[0]['counts']}")
     write_outputs(document, built)
     counts = document["counts"]

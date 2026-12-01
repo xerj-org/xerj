@@ -648,6 +648,10 @@ def search_text(entry: dict) -> str:
     parts.extend(entry["lean_declarations"])
     parts.extend(entry["statement_declarations"])
     parts.extend(entry["msc"])
+    parts.append(entry.get("type_signature") or "")
+    parts.append(entry.get("lean_module") or "")
+    parts.extend(entry.get("kernel_axioms") or [])
+    parts.extend(entry.get("direct_dependencies") or [])
     parts.extend(item["page"] for item in entry["wikipedia"])
     parts.extend(
         " / ".join(section["path"]) for section in entry["mathlib_sections"]
@@ -673,4 +677,12 @@ def pack_record(entry: dict) -> dict:
         "names_text": "\n".join([entry["title"], *entry["names"]]),
         "search_text": search_text(entry),
         "summary": entry["summary"],
+        "type_signature": entry.get("type_signature") or "",
+        "lean_module": entry.get("lean_module") or "",
+        "kernel_axioms": entry.get("kernel_axioms") or [],
+        "dependency_depth": entry.get("dependency_depth"),
+        "direct_dependencies": entry.get("direct_dependencies") or [],
+        "reverse_dependencies": entry.get("reverse_dependencies") or [],
+        "environment": entry.get("environment") or "none",
+        "olean_sorry": bool(entry.get("olean_sorry")),
     }

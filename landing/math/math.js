@@ -137,18 +137,21 @@
       panel.appendChild(el("p", snip.origin + "  " + snip.path + ":" + snip.line));
       panel.appendChild(el("pre", snip.code));
     } else panel.appendChild(el("p", "Source was not found for this entry at the pinned commits."));
-    var env = envById[c.id];
-    if (env) {
-      panel.appendChild(el("h3", "Elaborated by Lean"));
-      var ax = (env.axioms && env.axioms.length) ? env.axioms.join(", ") : "none";
-      panel.appendChild(el("p", "Axiom closure of " + env.decl + " (" + env.kind + "): " + ax + ". Read from the olean with collectAxioms. Not a name match."));
-      panel.appendChild(el("p", "Constants in the type and the value:"));
-      var eu = el("ul");
-      (env.direct || []).forEach(function (d) { eu.appendChild(el("li", d.kind + "  " + d.name)); });
-      if (!eu.childNodes.length) eu.appendChild(el("li", "None."));
-      panel.appendChild(eu);
+    if (c.elaborated) {
+      var label = c.status === "missing" ? "Missing: no Lean declaration." :
+        (c.status === "formalized" && !c.sorry ? "Proved in Lean." :
+          (c.status === "formalized" && c.sorry ? "Corpus status formalized. The olean value uses sorryAx." :
+            (c.status === "statement-only" ? "Statement only, from the source attributes." :
+              (c.status === "partly" ? "Partly formalized, from the source attributes." : c.status))));
+      if (c.sorry && c.status !== "formalized") label += " The olean value uses sorryAx.";
+      panel.appendChild(el("p", label));
+      if (c.typeSignature) panel.appendChild(el("pre", c.typeSignature));
+      panel.appendChild(el("h3", "Walk to a kernel axiom"));
+      panel.appendChild(el("p", "Each step is a constant in the previous declaration’s type or value. The longest named theorem is taken, then the shortest continuation through definitions to propext, Classical.choice, or Quot.sound."));
+    } else {
+      panel.appendChild(el("p", "No olean record for this concept. It is not on the elaborated graph."));
     }
-    panel.appendChild(el("h3", "Depends on (names in the source)"));
+    panel.appendChild(el("h3", "Depends on"));
     var down = el("ul");
     (c.dependsOn || []).forEach(function (d) {
       down.appendChild(el("li", (d.axiom ? "axiom  " : "") + d.name));
@@ -167,14 +170,9 @@
     });
     if (!up.childNodes.length) up.appendChild(el("li", "No other indexed declaration names this one."));
     panel.appendChild(up);
-    panel.appendChild(el("h3", env ? "Name match, not the elaborated proof" : "Path down to an axiom"));
-    panel.appendChild(el("p", "The upper names are the most specific Mathlib theorem written in each declaration, at most six steps. Names marked Init are the shortest extracted bridge from there to a kernel axiom. This path is a name match on source text."));
     var ol = el("ol");
-    (c.spine || []).forEach(function (s) {
-      var prefix = s.axiom ? "axiom  " : (s.tier === "init" ? "Init  " : "");
-      ol.appendChild(el("li", prefix + s.name));
-    });
-    if (!c.spine || !c.spine.length) ol.appendChild(el("li", "No extracted path reaches a kernel axiom."));
+    displayRungs(c).forEach(function (s) { ol.appendChild(el("li", s.label)); });
+    if (!c.elaborated) ol.appendChild(el("li", "No elaborated walk."));
     panel.appendChild(ol);
     if (entry.links && entry.links.length) {
       panel.appendChild(el("h3", "Literature"));
@@ -212,6 +210,7 @@
       cam.tx = targetCam.tx; cam.ty = targetCam.ty; cam.tz = 0; targetCam = null;
     }
     showPanel(c);
+    if (hitsEl) hitsEl.hidden = true;
     location.hash = encodeURIComponent(id);
     dirty = true; schedule();
   }
@@ -224,23 +223,67 @@
     dirty = true; schedule();
   }
 
+  var bm25Docs = null;
+  function tokensOf(s) {
+    return (s || "").toLowerCase().split(/[^a-z0-9]+/).filter(function (t) { return t.length > 1; });
+  }
+  function buildIndex() {
+    var df = {};
+    var docs = concepts.map(function (c) {
+      var e = entries[c.id] || {};
+      var blob = [
+        c.title, c.id, c.status, c.kind, c.area, c.msc,
+        (e.names || []).join(" "),
+        (e.lean_declarations || []).join(" "),
+        (e.statement_declarations || []).join(" "),
+        (e.msc || []).join(" "),
+        e.summary || "", e.type_signature || c.typeSignature || "",
+        e.lean_module || "", (e.kernel_axioms || c.axioms || []).join(" ")
+      ].join("\n");
+      var tf = {};
+      var toks = tokensOf(blob);
+      toks.forEach(function (t) { tf[t] = (tf[t] || 0) + 1; });
+      Object.keys(tf).forEach(function (t) { df[t] = (df[t] || 0) + 1; });
+      return { id: c.id, tf: tf, len: toks.length || 1 };
+    });
+    var avg = 0;
+    docs.forEach(function (d) { avg += d.len; });
+    avg = avg / (docs.length || 1);
+    bm25Docs = { docs: docs, df: df, avg: avg, n: docs.length };
+  }
   function search(q) {
     hitsEl.textContent = "";
     q = q.trim().toLowerCase();
     if (!q) { hitsEl.hidden = true; return; }
-    var found = [];
-    for (var i = 0; i < concepts.length && found.length < 8; i++) {
-      var c = concepts[i];
-      var blob = (c.title + "\n" + (c.decl || "") + "\n" + c.id).toLowerCase();
-      if (blob.indexOf(q) !== -1) found.push(c);
-    }
+    if (!bm25Docs) buildIndex();
+    var qs = tokensOf(q);
+    if (!qs.length) { hitsEl.hidden = true; return; }
+    var k1 = 1.2, b = 0.75, n = bm25Docs.n, avg = bm25Docs.avg;
+    var scored = [];
+    bm25Docs.docs.forEach(function (d) {
+      var score = 0;
+      for (var qi = 0; qi < qs.length; qi++) {
+        if (!d.tf[qs[qi]]) return;
+      }
+      qs.forEach(function (t) {
+        var f = d.tf[t] || 0;
+        var df = bm25Docs.df[t] || 0;
+        var idf = Math.log(1 + (n - df + 0.5) / (df + 0.5));
+        score += idf * (f * (k1 + 1)) / (f + k1 * (1 - b + b * d.len / avg));
+      });
+      var title = ((byId[d.id] && byId[d.id].title) || "").toLowerCase();
+      if (title.indexOf(q) !== -1) score += 8;
+      if (score > 0) scored.push({ id: d.id, score: score });
+    });
+    scored.sort(function (a, b2) { return b2.score - a.score; });
     hitsEl.hidden = false;
-    if (!found.length) { hitsEl.appendChild(el("li", "No concept matches.")); return; }
-    found.forEach(function (c) {
-      var b = el("button", c.title + "  ·  " + c.status.replace("statement-only", "statement only"));
-      b.type = "button";
-      b.addEventListener("click", function () { hitsEl.hidden = true; select(c.id, true); });
-      var li = el("li"); li.appendChild(b); hitsEl.appendChild(li);
+    if (!scored.length) { hitsEl.appendChild(el("li", "No concept matches.")); return; }
+    scored.slice(0, 8).forEach(function (hit) {
+      var c = byId[hit.id];
+      var b3 = el("button", c.title + "  ·  " + c.status.replace("statement-only", "statement only"));
+      b3.type = "button";
+      b3.addEventListener("click", function () { hitsEl.hidden = true; select(c.id, true); });
+      var li = el("li"); li.appendChild(b3); hitsEl.appendChild(li);
     });
   }
 
@@ -300,23 +343,16 @@
     return rungs;
   }
   function displayRungs(c) {
-    var e = c && envById[c.id];
-    if (!e) return plainRungs(c && c.spine);
-    var rungs = [];
-    (e.axioms || []).forEach(function (n) {
-      rungs.push({ label: "axiom  " + n, axiom: true, tier: "axiom" });
+    if (!(c && c.elaborated && c.spine && c.spine.length)) {
+      return [{ label: "no olean record", axiom: false, tier: "init" }];
+    }
+    return c.spine.map(function (s) {
+      var short = s.name || "";
+      if (short.indexOf("_private.") === 0) short = "private definition";
+      if (short.length > 52) short = short.slice(0, 50) + "…";
+      var kind = s.axiom ? "axiom" : (s.kind || "");
+      return { label: kind ? kind + "  " + short : short, axiom: !!s.axiom, tier: s.axiom ? "axiom" : "subject" };
     });
-    if (!rungs.length) rungs.push({ label: "no kernel axiom", axiom: false, tier: "init" });
-    (e.direct || []).forEach(function (d) {
-      if (d.kind !== "theorem") return;
-      var short = d.name;
-      if (short.length > 48) short = short.slice(0, 46) + "…";
-      rungs.push({ label: short, axiom: false, tier: "subject" });
-    });
-    var topName = e.decl || c.title || "";
-    if (topName.length > 48) topName = topName.slice(0, 46) + "…";
-    rungs.push({ label: topName, axiom: false, tier: "subject" });
-    return rungs;
   }
   var Y = 3.6;
   function nodePos(c) {
@@ -593,8 +629,8 @@
       },
       orbit: function (dy) { cam.yaw += dy; dirty = true; schedule(); },
       plain: function () { return plain && plain.id; },
-      spine: function () { return plain && displayRungs(plain).map(function (s) { return s.label; }); },
-      elaborated: function () { return plain && envById[plain.id] ? envById[plain.id].axioms : null; },
+      spine: function () { return plain && (plain.spine || []).map(function (s) { return s.name; }); },
+      elaborated: function () { return plain && plain.elaborated ? (plain.axioms || []) : null; },
       areas: (g.areas || []).map(function (a) { return { name: a.name, x: a.x, major: a.major }; }),
       look: function (x, y, dist) {
         cam.tx = x; cam.ty = y * 3.6; cam.dist = dist; cam.yaw = 0.35; cam.pitch = 0.22;

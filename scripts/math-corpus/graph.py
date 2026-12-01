@@ -34,26 +34,14 @@ END_RE = re.compile(r"^end(?:\s+\S+)?\s*$")
 AXIOM_NAMES = ("Quot.sound", "propext", "Classical.choice")
 
 GRAPH_NOTE = (
-    "Layer 0 is the kernel axioms named in Lean 4.37 Init: Quot.sound, "
-    "propext, and Classical.choice. They come from leanprover/lean4 tag "
-    "v4.37.0-rc1, the lean-toolchain of this mathlib, together with Batteries "
-    "at the lake-manifest revision. sorryAx and the lc* compiler axioms are "
-    "in that Init and are not the base. Height is the number of resolved "
-    "declaration names between a concept and the nearest of those three. A "
-    "name is kept only when the type or the first lines of the proof match "
-    "exactly one indexed declaration. A short bare word is linked only when "
-    "it is an Init or Batteries declaration, so Nat can reach an axiom and a "
-    "local name such as add or pair is not treated as a Mathlib theorem. "
-    "Tactic "
-    "elaboration and lake were not "
-    "run. The selected branch is that concept’s own declarations, walked at "
-    "most six steps by the most specific Mathlib theorem named in each one, "
-    "then the shortest extracted link from there to a kernel axiom. Init and "
-    "Batteries names on that link are the bridge into the axiom, not the "
-    "theorem’s subject. A concept whose names never reach an axiom stays in "
-    "its subject column, above the known heights, marked dependency unknown. "
-    "This is not a module-import tree, and it is not every declaration in "
-    "Mathlib: the chain is computed for the selected concept."
+    "Layer 0 is Quot.sound, propext, and Classical.choice. "
+    "A placed concept’s height is the number of steps in a walk of "
+    "getUsedConstants from that declaration to one of those axioms: at each "
+    "step the longest named theorem in the term, then the shortest continuation "
+    "through definitions. sorryAx is not a layer. A declaration whose closure "
+    "contains none of the three axioms has height 0. A concept with no olean "
+    "record stays in its subject column above the placed heights. "
+    "The walk is not a name match on source text."
 )
 
 

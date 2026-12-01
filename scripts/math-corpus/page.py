@@ -137,7 +137,7 @@ def render(doc: dict) -> str:
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Inter:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%230b0b0d'/><text x='50' y='68' font-size='60' font-family='Big Shoulders Display,sans-serif' font-weight='900' fill='%23ffc400' text-anchor='middle'>X</text></svg>">
 <script src="/theme.js"></script>
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="style.css">
 <style>
   .mh {{ margin-top: calc(var(--sp-16) * -1 + 20px); }}
   .mh h1 {{
@@ -276,18 +276,18 @@ def render(doc: dict) -> str:
   <div class="mh-below">
     <h2>What the picture is</h2>
     <p>{note}</p>
-    <p>Each column is a subject: a Mathematics Subject Classification section when the entry has one, otherwise the Mathlib directory of its declaration, otherwise “Area unknown”. Hollow marks in a column are gaps in that subject (missing, statement only, or partly formalized). A gap with no Lean declaration, or whose extracted names never reach an axiom, stays in that column above the known heights. The panel says the dependency is unknown. There is no separate pile of unplaced gaps. Selecting a node lays its declarations flat: a kernel axiom at the bottom, the Init bridge grouped as one step, then the theorem’s own named declarations. That path is a name match on source text. It is not what Lean elaborated.</p>
-    <p>For 866 concepts whose declaration file is in the mathlib olean cache, the panel also shows the constants Lean’s own environment records. Those come from <code class="inline">collectAxioms</code> and <code class="inline">getUsedConstantsAsSet</code> on oleans for mathlib <code class="inline">02a839bc624a28155c9f37ede1e7945c955633f4</code>, read by Lean <code class="inline">v4.37.0-rc1</code>. The file is <a href="/math/environment.json">/math/environment.json</a>. 730 declarations are in it. 585 of them close under <code class="inline">Classical.choice</code>, <code class="inline">Quot.sound</code>, and <code class="inline">propext</code>. 100 record no kernel axiom. Two named declarations were not in the environment. The other concepts on the map are not in that file. A missing entry has no declaration, so the environment has nothing to say about it.</p>
+    <p>Each column is a subject: a Mathematics Subject Classification section when the entry has one, otherwise the Mathlib directory of its declaration, otherwise “Area unknown”. Hollow marks are gaps: statement only, partly formalized, or missing. A concept with no olean record stays in that column above the placed heights. Selecting a placed node lays its walk flat, kernel axiom at the bottom. Proved means the corpus status is formalized and the olean has no sorryAx. Statement only means the statement is in Lean and the proof is open. Missing means there is no Lean declaration.</p>
+    <p>The records are <a href="environment.json">environment.json</a>. Mathlib declarations were read from the olean cache of <code class="inline">02a839bc624a28155c9f37ede1e7945c955633f4</code> with Lean <code class="inline">v4.37.0-rc1</code>. formal-conjectures declarations were read from that repository at <code class="inline">7efc6d1bc4e8a3ade51d63269ac108058fd6f3cc</code>, whose own toolchain is Lean <code class="inline">v4.33.1</code> and mathlib tag <code class="inline">v4.33.1</code>.</p>
     <h2>Census</h2>
     {_census(doc)}
     <h2>How a status is assigned</h2>
     {_rules(prov["status_rules"])}
     <p>Two entries from the 1000+ list are never merged. A Freek-list row or a Mathlib outline topic joins a concept only when the title matches exactly one concept. A formal-conjectures declaration joins only when its Lean name matches exactly one declaration already on a concept.</p>
     <h2>Asking an agent</h2>
-    <p>There is no new MCP tool. Offline, <code class="inline">python3 scripts/math-corpus/lookup.py "Pythagorean theorem"</code> reads <code class="inline">formalization_status</code>. The pack recipe is <code class="inline">tools/packs/math-formalization/recipe.toml</code>. The same records are <a href="/math/data.json">/math/data.json</a>. The graph is <a href="/math/graph.json">/math/graph.json</a>.</p>
+    <p>There is no new MCP tool. Offline, <code class="inline">python3 scripts/math-corpus/lookup.py "Pythagorean theorem"</code> reads <code class="inline">formalization_status</code>. The pack recipe is <code class="inline">tools/packs/math-formalization/recipe.toml</code>. The same records are <a href="data.json">data.json</a>. The graph is <a href="graph.json">graph.json</a>.</p>
     <h2>Not in this version</h2>
     <ul>
-      <li>An elaborated edge for every declaration in Mathlib. The environment file covers 730 declarations (866 concepts) whose files were in the mathlib olean cache. Everything else on the map is the name match described above.</li>
+      <li>An olean for a declaration that was not in either cache. Those concepts stay unplaced. Nothing is filled in by matching names in source text.</li>
       <li>Paper-level linking. A URL an ingested file already cites stays on the entry. There is no zbMATH join.</li>
       <li>A ranking of blocking definitions. The plain view is the extracted declaration chain, not an ordered work list.</li>
       <li>Community corrections. Status is the pinned file.</li>
@@ -300,15 +300,21 @@ def render(doc: dict) -> str:
     <p>The Corpus Hub at <a href="https://hub.xerj.org" rel="external">hub.xerj.org</a> catalogues pinned source corpora. This map is the mathematics graph, packed as <code class="inline">math-formalization</code>. The pack licence is Apache-2.0. MSC names and Wikipedia titles from 1000-plus stay marked Unlicense on the entries that use them.</p>
   </div>
 </main>
-<script src="/math/math.js" defer></script>
+<script src="math.js" defer></script>
 </body>
 </html>
 """
 
 
 def finalize(page: str, path: pathlib.Path) -> str:
-    """Apply the same nav, head, and footer generators the rest of the site uses."""
+    """Apply the same nav, head, and footer generators the rest of the site uses.
+
+    Footer and nav links are then absolute ``xerj.org`` URLs so the same file
+    works at ``/math/`` and at the root of a preview host. Styles, scripts, and
+    JSON stay relative to the page.
+    """
     page = set_nav.transform(REL, page)
     page = fix_heads.transform(REL, page, fix_heads.urlmap.DateSource(fix_heads.urlmap.repo_root()), path)
     page = fix_links.transform(REL, page)
+    page = page.replace('href="/', 'href="https://xerj.org/')
     return page
