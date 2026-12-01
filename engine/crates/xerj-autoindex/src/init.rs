@@ -53,6 +53,8 @@ config for each — with a .bak backup for any file it edits:
 {hub_skill}    .cursor/rules/xerj.mdc       same teaching file for Cursor (if .cursor/)
 {hub_rule}    .codex/config.toml           register `xerj mcp` for Codex (if .codex/;
                                  trusted projects only; other servers kept)
+    opencode.json                register `xerj mcp` for OpenCode (if the
+                                 project has one; `mcp.servers`, one command array)
     AGENTS.md                    a short XERJ section (appended if the file
                                  exists, created otherwise)
 
@@ -671,6 +673,65 @@ fn register_mcp(path: &Path, url: &str, dry: bool) -> Result<String, String> {
     Ok(report(if had { "merged" } else { "wrote" }, path, dry))
 }
 
+/// OpenCode's project MCP shape: `mcp.servers.xerj` — one `command` array,
+/// `environment` (not `env`), `type: "local"` (README, client table). The file
+/// is only edited when it parses as a JSON object; every other key is kept.
+fn merged_opencode_json(existing: Option<&str>, url: &str) -> Result<String, String> {
+    let bin = self_bin();
+    let entry = json!({
+        "type": "local",
+        "command": [bin, "mcp"],
+        "environment": { "XERJ_URL": url }
+    });
+    let mut root: Value = match existing {
+        Some(text) => serde_json::from_str(text).map_err(|e| {
+            format!("existing opencode.json is not valid JSON ({e}); not touching it")
+        })?,
+        None => json!({}),
+    };
+    if !root.is_object() {
+        return Err("existing opencode.json is not a JSON object; not touching it".into());
+    }
+    let mcp = root
+        .as_object_mut()
+        .expect("checked object above")
+        .entry("mcp")
+        .or_insert_with(|| json!({}));
+    if !mcp.is_object() {
+        return Err("existing opencode.json mcp is not an object; not touching it".into());
+    }
+    let servers = mcp
+        .as_object_mut()
+        .expect("checked object above")
+        .entry("servers")
+        .or_insert_with(|| json!({}));
+    if !servers.is_object() {
+        return Err("existing opencode.json mcp.servers is not an object; not touching it".into());
+    }
+    servers
+        .as_object_mut()
+        .expect("checked object above")
+        .insert("xerj".into(), entry);
+    serde_json::to_string_pretty(&root).map_err(|e| e.to_string())
+}
+
+/// [`register_mcp`] for OpenCode's own key layout. Same promise: a `.bak`
+/// before any edit, and a file that is not ours is never rewritten.
+fn write_opencode_config(path: &Path, url: &str, dry: bool) -> Result<String, String> {
+    let existing = fs::read_to_string(path).ok();
+    let already = existing
+        .as_deref()
+        .map(|t| t.contains("\"xerj\""))
+        .unwrap_or(false);
+    if already {
+        return Ok(report("kept", path, dry));
+    }
+    let merged = merged_opencode_json(existing.as_deref(), url)?;
+    let had = backup(path, dry)?;
+    write_file(path, &merged, dry).map_err(|e| e.to_string())?;
+    Ok(report(if had { "merged" } else { "wrote" }, path, dry))
+}
+
 struct InitFlags {
     url: String,
     dry: bool,
@@ -938,6 +999,17 @@ pub(crate) fn run_init_with(
         )?);
     }
 
+    // 4b) OpenCode — only when the project already has an `opencode.json` (its
+    //     project config, README client table). The shape is not `.mcp.json`'s:
+    //     `mcp.servers.xerj`, one `command` array, `environment` not `env`.
+    if cwd.join("opencode.json").is_file() {
+        out.push(write_opencode_config(
+            &cwd.join("opencode.json"),
+            url,
+            dry,
+        )?);
+    }
+
     // 5) AGENTS.md — the cross-agent convention. Append a short section if the
     //    file exists without one; create the file if absent.
     let agents = cwd.join("AGENTS.md");
@@ -1124,6 +1196,72 @@ mod tests {
         fs::create_dir(dry.path().join(".codex")).unwrap();
         run_init_in(dry.path(), "http://127.0.0.1:9200", true).unwrap();
         assert!(!dry.path().join(".codex/config.toml").exists());
+    }
+
+    /// OpenCode's project config is not `.mcp.json`'s shape: the entry goes
+    /// under `mcp.servers`, `command` is one array, and the env key is
+    /// `environment`. Init only touches a file that is already there.
+    #[test]
+    fn opencode_config_is_merged_only_when_the_file_exists() {
+        let bare = tmp();
+        run_init_in(bare.path(), "http://127.0.0.1:9200", false).unwrap();
+        assert!(
+            !bare.path().join("opencode.json").exists(),
+            "init must not create opencode.json"
+        );
+
+        let d = tmp();
+        let original = r#"{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "agnes/agnes-2.0-flash"
+}"#;
+        fs::write(d.path().join("opencode.json"), original).unwrap();
+        let lines = run_init_in(d.path(), "http://127.0.0.1:9200", false).unwrap();
+        assert!(has_report(&lines, "merged", "opencode.json"), "{lines:?}");
+        let text = fs::read_to_string(d.path().join("opencode.json")).unwrap();
+        let root: Value = serde_json::from_str(&text).unwrap();
+        // Not `.mcp.json`'s shape: the root key is `mcp.servers`.
+        assert!(root["mcpServers"].is_null(), "{text}");
+        let entry = &root["mcp"]["servers"]["xerj"];
+        assert_eq!(entry["type"], "local");
+        assert_eq!(entry["command"][1], "mcp");
+        assert!(!entry["command"][0].as_str().unwrap_or("").is_empty());
+        assert_eq!(entry["environment"]["XERJ_URL"], "http://127.0.0.1:9200");
+        assert!(
+            entry["env"].is_null(),
+            "OpenCode reads `environment`, not `env`: {text}"
+        );
+        // Everything the user had is kept.
+        assert_eq!(root["$schema"], "https://opencode.ai/config.json");
+        assert_eq!(root["model"], "agnes/agnes-2.0-flash");
+        assert!(d.path().join("opencode.json.bak").exists());
+
+        // Second run: kept, byte-identical.
+        let again = run_init_in(d.path(), "http://127.0.0.1:9", false).unwrap();
+        assert!(has_report(&again, "kept", "opencode.json"), "{again:?}");
+        assert_eq!(
+            fs::read_to_string(d.path().join("opencode.json")).unwrap(),
+            text
+        );
+
+        // A file that is not valid JSON is never rewritten.
+        let broken = tmp();
+        fs::write(broken.path().join("opencode.json"), "{not json").unwrap();
+        let err = run_init_in(broken.path(), "http://127.0.0.1:9200", false).unwrap_err();
+        assert!(err.contains("not valid JSON"), "{err}");
+        assert_eq!(
+            fs::read_to_string(broken.path().join("opencode.json")).unwrap(),
+            "{not json"
+        );
+
+        // Dry run writes nothing.
+        let dry = tmp();
+        fs::write(dry.path().join("opencode.json"), "{}").unwrap();
+        run_init_in(dry.path(), "http://127.0.0.1:9200", true).unwrap();
+        assert_eq!(
+            fs::read_to_string(dry.path().join("opencode.json")).unwrap(),
+            "{}"
+        );
     }
 
     #[test]
