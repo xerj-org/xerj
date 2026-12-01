@@ -15,11 +15,7 @@ import set_nav  # noqa: E402
 
 REL = "math/index.html"
 
-MISSION = (
-    "Unify formulated mathematics with mathematics that a machine can verify, "
-    "so every result exists in one place in both forms: as it is written, "
-    "and as Lean checks it."
-)
+MISSION = "See what is proved, only stated, and still missing."
 VISION = (
     "Make the boundary between the two visible. What is proved, what is only "
     "stated, and what is missing becomes the map of where new mathematics "
@@ -256,8 +252,65 @@ def render(doc: dict) -> str:
     line-height: 0.92; margin: 28px 0 8px; text-transform: none;
   }}
   .mh-stage {{
-    position: relative; height: 520px; min-height: 480px;
+    position: relative; height: 68vh; min-height: 520px;
     border: 1px solid var(--z-line); background: #FFFFFF;
+  }}
+  .xm-hud {{
+    position: absolute; z-index: 3; left: 14px; top: 12px; max-width: min(520px, calc(100% - 280px));
+    pointer-events: none;
+  }}
+  .xm-hud-pct {{ margin: 0; line-height: 0.85; }}
+  .xm-hud-pct b {{
+    font-family: "Big Shoulders Display", Inter, sans-serif; font-weight: 800;
+    font-size: clamp(56px, 6vw, 84px); letter-spacing: -0.03em;
+  }}
+  .xm-hud-pct span {{
+    font-family: "Big Shoulders Display", Inter, sans-serif; font-weight: 700;
+    font-size: clamp(28px, 3vw, 40px); color: #0F766E;
+  }}
+  .xm-chips {{ pointer-events: auto; }}
+  .xm-stage-tools {{
+    position: absolute; z-index: 3; right: 12px; top: 12px;
+    display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; max-width: min(460px, 46%);
+  }}
+  .xm-band {{
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start;
+    margin: 14px 0;
+  }}
+  .xm-search label {{
+    display: block; font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 12px;
+    letter-spacing: 0.12em; text-transform: uppercase; color: #6B4400; margin-bottom: 6px;
+  }}
+  .xm-search input {{
+    width: 100%; box-sizing: border-box; background: #fff; color: #1A1A1A;
+    border: 1px solid #D4D1C7; font: 16px Inter, system-ui, sans-serif; padding: 10px 12px;
+  }}
+  #mh-hits {{
+    position: static; max-width: none; margin-top: 6px; max-height: 220px; overflow: auto;
+  }}
+  .xm-scale-row {{
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 8px 0 12px;
+    border-top: 1px solid #1A1A1A; padding-top: 10px;
+  }}
+  .xm-scale-row b {{
+    display: block; font-family: "Big Shoulders Display", Inter, sans-serif;
+    font-weight: 800; font-size: clamp(28px, 3vw, 40px); line-height: 0.9; letter-spacing: -0.02em;
+  }}
+  .xm-scale-row span {{
+    display: block; margin-top: 2px; font-family: "IBM Plex Mono", "JetBrains Mono", ui-monospace, monospace;
+    font-size: 12px; color: #3F3A32;
+  }}
+  .xm-drawer {{ margin: 4px 0 18px; }}
+  .xm-drawer summary {{
+    cursor: pointer; font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 13px;
+    letter-spacing: 0.08em; text-transform: uppercase; color: #6B4400;
+  }}
+  .xm-foot {{
+    margin: 0; font-family: "IBM Plex Mono", "JetBrains Mono", ui-monospace, monospace;
+    font-size: 12px; color: #6B4400;
+  }}
+  .xm-off {{
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0);
   }}
   html[data-theme="night"] .mh-stage {{ background: #070A12; border-color: var(--xm-line); }}
   #mh-graph {{ width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }}
@@ -326,8 +379,8 @@ def render(doc: dict) -> str:
   #mh-panel ul {{ margin: 0; padding-left: 1.1em; }}
   #mh-panel li {{ margin: 2px 0; }}
   #mh-hits {{
-    position: absolute; z-index: 2; left: 12px; top: 8px; margin: 0; padding: 0; list-style: none;
-    background: var(--xm-panel); border: 1px solid var(--xm-line); max-width: min(420px, calc(100% - 24px));
+    position: static; z-index: 2; margin: 6px 0 0; padding: 0; list-style: none;
+    background: var(--xm-panel); border: 1px solid var(--xm-line); max-height: 220px; overflow: auto;
   }}
   #mh-hits button {{
     display: block; width: 100%; text-align: left; background: transparent; color: var(--z-ink);
@@ -453,19 +506,15 @@ def render(doc: dict) -> str:
     font-size: 11px; line-height: 1.35; color: #3F3A32;
   }}
   .xm-readout .hint {{ color: #6B4400; margin-top: 2px; }}
-  .xm-pills {{ display: flex; flex-direction: column; gap: 0; }}
-  .xm-pill {{
-    display: grid; grid-template-columns: 12px 1fr auto; gap: 8px; align-items: center;
-    width: 100%; margin: 0; padding: 7px 4px; border: 0; border-bottom: 1px solid #C8C2B4;
-    background: transparent; color: inherit; text-align: left; cursor: pointer;
-    font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 14px;
+  .xm-chips {{ display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }}
+  .xm-chip {{
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.86); color: #1A1A1A; border: 1px solid #D4D1C7;
+    font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 13px; font-weight: 600;
+    padding: 5px 8px; cursor: pointer;
   }}
-  .xm-pill i {{ width: 12px; height: 12px; display: block; }}
-  .xm-pill b {{ font-family: "IBM Plex Mono", "JetBrains Mono", ui-monospace, monospace; font-weight: 500; font-size: 13px; }}
-  .xm-pill.hot {{ background: rgba(107, 68, 0, 0.06); }}
-  .xm-pill-note {{
-    margin: 6px 0 0; font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 12px; color: #6B4400;
-  }}
+  .xm-chip[aria-pressed="true"] {{ background: #1A1A1A; color: #fff; border-color: #1A1A1A; }}
+  .xm-chip i {{ width: 9px; height: 9px; display: inline-block; border-radius: 50%; }}
   .xm-snap {{
     margin: 6px 0 0; padding-top: 6px; border-top: 1px solid #C8C2B4;
     font-family: "IBM Plex Mono", "JetBrains Mono", ui-monospace, monospace;
@@ -483,8 +532,10 @@ def render(doc: dict) -> str:
     .mh-callout {{ grid-template-columns: 1fr; }}
     .xm-fold {{ grid-template-columns: 1fr; }}
     .xm-fig0 h2 {{ font-size: 22px; }}
-    .xm-dial {{ grid-template-columns: 1fr; }}
-    .xm-readout .pct {{ font-size: 44px; }}
+    .xm-band, .xm-scale-row {{ grid-template-columns: 1fr; }}
+    .xm-hud {{ max-width: calc(100% - 24px); }}
+    .xm-stage-tools {{ max-width: none; position: static; padding: 8px; }}
+    .mh-stage {{ height: auto; min-height: 0; }}
   }}
 </style>
 </head>
@@ -493,26 +544,11 @@ def render(doc: dict) -> str:
 <main class="mh" id="top">
   <p class="xm-kicker"><b>XERJ</b> math.xerj.org</p>
   <h1>Xerj Math</h1>
-  <p class="mh-lead"><strong>Mission</strong> {_e(MISSION)}</p>
-  <figure class="xm-fig0" id="mh-trajectory" aria-labelledby="fig0-title">
-    <p class="xm-fig0-kicker">Fig. 0 · State of the corpus</p>
-    <h2 id="fig0-title">Where we are → where we are going</h2>
-    <div class="xm-dial" id="mh-dial">
-      <div class="xm-ring">
-        <svg class="xm-set0" id="mh-set" viewBox="-36 -8 500 456" role="img" aria-labelledby="fig0-title"></svg>
-        <button type="button" class="xm-readout" id="mh-readout"></button>
-      </div>
-      <div class="xm-pills" id="mh-pills"></div>
-    </div>
-    <p class="xm-snap" id="mh-snap"></p>
-  </figure>
+  <p class="mh-lead">{_e(MISSION)}</p>
   <section id="observatory" aria-labelledby="obs-title">
-  <h2 class="xm-obs-title" id="obs-title">Observatory</h2>
-  <p class="xm-dek" id="obs-dek">The floor is MSC group by record kind. Ochre arcs lift the dated records onto the timeline.</p>
-  <div class="mh-controls">
-    <label>Search
-      <input id="mh-q" type="search" autocomplete="off" placeholder="Name, declaration, or Q-id" aria-keyshortcuts="/">
-    </label>
+  <h2 class="xm-sr" id="obs-title">Observatory</h2>
+  <p class="xm-sr" id="obs-dek"></p>
+  <div class="xm-off">
     <label>Status
       <select id="mh-status" aria-label="Slice by status">
         <option value="">All</option>
@@ -536,111 +572,60 @@ def render(doc: dict) -> str:
       <select id="mh-msc" aria-label="Slice by MSC area"><option value="">All</option></select>
     </label>
     <label>Depth from <output id="mh-d0v">0</output>
-      <input id="mh-d0" type="range" min="0" max="13" value="0" aria-label="Minimum declaration distance from an axiom">
+      <input id="mh-d0" type="range" min="0" max="19" value="0" aria-label="Minimum declaration distance from an axiom">
     </label>
-    <label>to <output id="mh-d1v">13</output>
-      <input id="mh-d1" type="range" min="0" max="13" value="13" aria-label="Maximum declaration distance from an axiom">
+    <label>to <output id="mh-d1v">19</output>
+      <input id="mh-d1" type="range" min="0" max="19" value="19" aria-label="Maximum declaration distance from an axiom">
     </label>
-    <button type="button" id="mh-reset">Reset view</button>
-  </div>
-  <p class="mh-census-line" id="mh-census-line">{_e(line)}</p>
-  <div class="xm-switch" id="mh-switch" role="tablist" aria-label="Observatory layout">
-    <button type="button" role="tab" data-view="landscape" aria-pressed="true">Landscape + history</button>
-    <button type="button" role="tab" data-view="radial" aria-pressed="false">Radial atlas</button>
-    <button type="button" class="xm-pill" id="mh-hist" aria-pressed="false">History only</button>
   </div>
   <div class="mh-stage" id="stage">
-    <canvas id="mh-graph" tabindex="0" aria-label="Layered observatory. Kernel axioms at the base, centuries across, MSC sections in depth, height as declaration distance. Arrow keys orbit, plus and minus zoom, escape leaves a walk."></canvas>
-    <div id="mh-labels" aria-hidden="true"></div>
-    <div class="xm-key" aria-hidden="true">
-      <span><i class="proved"></i>Proved</span>
-      <span><i class="sorry"></i>sorryAx or statement</span>
-      <span><i class="gap"></i>Missing</span>
-      <span><i class="axiom"></i>Kernel axiom</span>
+    <div class="xm-hud">
+      <p class="xm-hud-pct"><b id="mh-cov">—</b> <span>→ 100%</span></p>
+      <div class="xm-chips" id="mh-chips"></div>
     </div>
+    <div class="xm-stage-tools">
+      <div class="xm-switch" id="mh-switch" role="tablist" aria-label="Observatory layout">
+        <button type="button" role="tab" data-view="landscape" aria-pressed="true">Landscape + history</button>
+        <button type="button" role="tab" data-view="radial" aria-pressed="false">Radial atlas</button>
+        <button type="button" id="mh-hist" aria-pressed="false">History only</button>
+      </div>
+      <button type="button" id="mh-reset">Reset</button>
+    </div>
+    <canvas id="mh-graph" tabindex="0" aria-label="Three-dimensional map. Solid teal is formalized. Ochre frames are statement only. Faint marks are missing. Arrow keys orbit, plus and minus zoom, escape leaves a walk."></canvas>
+    <div id="mh-labels" aria-hidden="true"></div>
     <div id="mh-tip" hidden></div>
-    <ul id="mh-hits" hidden></ul>
     <aside id="mh-panel" hidden aria-live="polite"></aside>
   </div>
   </section>
-  <p class="xm-hero-stat" id="xm-hero-stat">The paper-to-Lean gap in this build.</p>
-  <p class="xm-dek" id="xm-hero-union"></p>
-  <section class="mh-gap" id="gap" aria-labelledby="gap-title">
-    <h2 id="gap-title" class="xm-sr">The gap between paper math and Lean</h2>
-    <div class="xm-fold">
-      <figure class="xm-fig">
-        <figcaption><span>Fig. 1</span> The formalization gap as superposed sets</figcaption>
-        <div class="mh-legend" id="mh-gap-legend"></div>
-        <div id="mh-gap-coverage"></div>
-        <p class="xm-note" id="mh-gap-cov">Counts load with the corpus.</p>
-        <div id="mh-gap-union"></div>
-        <p class="xm-note" id="mh-gap-union-note"></p>
-      </figure>
-      <div class="xm-prompt-card" id="xm-invite">
-        <div class="bar"><span>Give this to your AI agent</span><button type="button" class="copy" id="xm-copy">Copy the prompt</button></div>
-        <pre id="xm-prompt">Help formalize one open gap in Xerj Math (math.xerj.org).
-
-1. Pick a missing theorem from the observatory. Prefer one with a Wikidata id or an MSC section.
-2. Write a Lean 4 statement and proof of that result against current Mathlib, using definitions Mathlib already has. Do not use sorry. Do not add axioms beyond the standard Lean kernel axioms.
-3. Check it with lake build.
-4. Bring back the statement, the proof, the declaration name, and the check. Do not open a pull request to Mathlib. There is no bounty and no leaderboard.</pre>
-      </div>
+  <div class="xm-band">
+    <div class="xm-search">
+      <label for="mh-q">Search</label>
+      <input id="mh-q" type="search" autocomplete="off" placeholder="Search {doc['counts']['entries']:,} concepts" aria-keyshortcuts="/">
+      <ul id="mh-hits"></ul>
     </div>
-    <p>{_e(DIFFERENTIATOR)} A paper says “Pythagorean theorem”. This mathlib states <code class="inline">EuclideanGeometry.dist_sq_eq_dist_sq_add_dist_sq_iff_angle_eq_pi_div_two</code>. The elaborated walk still passes through <code class="inline">Rat.linearOrder</code>, <code class="inline">Real.instMul</code>, and <code class="inline">NormedDivisionRing.toNormMulClass</code>.</p>
-    <figure class="xm-fig">
-      <figcaption><span>Fig. 2</span> Lean declarations as proportioned sets</figcaption>
-      <p class="xm-note" id="mh-gap-funnel-note"></p>
-      <div id="mh-gap-funnel"></div>
-      <div id="mh-gap-lean"></div>
-      <div class="mh-callout">
-        <div><strong>Paper</strong> Pythagorean theorem</div>
-        <div><strong>Lean</strong> <code>EuclideanGeometry.dist_sq_eq_dist_sq_add_dist_sq_iff_angle_eq_pi_div_two</code></div>
-        <button type="button" id="mh-pyth">Open this theorem in the observatory</button>
-      </div>
-    </figure>
-    <figure class="xm-fig">
-      <figcaption><span>Fig. 3</span> MSC 2020 coverage and gaps</figcaption>
-      <div class="mh-toggle">
-        <button type="button" id="mh-msc-gaps" aria-pressed="true">Most gaps</button>
-        <button type="button" id="mh-msc-all" aria-pressed="false">Most concepts</button>
-      </div>
-      <div id="mh-gap-msc"></div>
-      <p class="xm-note">A one-digit code in the source is read as its two-digit section. A row shows the entries whose first code falls in that section.</p>
-    </figure>
-  </section>
-  <section id="backlog" aria-labelledby="backlog-title">
-    <h2 class="xm-obs-title" id="backlog-title">Data ingestion and backlog</h2>
-    <div id="mh-backlog"></div>
-  </section>
-  <div id="mh-fallback" hidden>
-    <p>This browser has no WebGL. Choosing a result still shows the flattened declaration path from an axiom and the declaration source.</p>
-    <ol id="mh-flat"></ol>
+    <div class="xm-prompt-card" id="xm-invite">
+      <div class="bar"><span>Give this to your AI agent</span><button type="button" class="copy" id="xm-copy">Copy the prompt</button></div>
+      <pre id="xm-prompt">Help formalize one open gap in Xerj Math (math.xerj.org).
+
+1. Pick a missing theorem from the observatory.
+2. Write a Lean 4 statement and proof against current Mathlib. Do not use sorry. Do not add axioms beyond the standard Lean kernel axioms.
+3. Check it with lake build.
+4. Bring back the statement, the proof, the declaration name, and the check. Do not open a pull request to Mathlib.</pre>
+    </div>
   </div>
-  <div class="mh-below">
-    <h2>What the picture is</h2>
+  <div class="xm-scale-row" id="mh-scale"></div>
+  <p class="xm-foot" id="mh-foot">Snapshot</p>
+  <details class="xm-drawer">
+    <summary>Sources, methodology and full backlog</summary>
+    <div id="mh-backlog"></div>
     <p>{note}</p>
-    <p id="mh-date-note">The time axis is gapped: Antiquity, then centuries, then decades and years. A dated concept sits at its verified year inside its segment. Undated is a separate rail. The other axis is the MSC section. Height is declaration distance from a kernel axiom. A Mathlib list date is a formalization year and is not used here. Selecting a node dims the rest and lays its extracted constant walk out as a stack. Cyan is formalized with no sorryAx. Amber is statement only, partly formalized, or a formalized record whose value uses sorryAx. A coral ring is missing. Gold is a kernel axiom.</p>
-    <p>The records are <a href="environment.json">environment.json</a>. Mathlib declarations were read from the olean cache of <code class="inline">02a839bc624a28155c9f37ede1e7945c955633f4</code> with Lean <code class="inline">v4.37.0-rc1</code>. formal-conjectures declarations were read from that repository at <code class="inline">7efc6d1bc4e8a3ade51d63269ac108058fd6f3cc</code>, whose own toolchain is Lean <code class="inline">v4.33.1</code> and mathlib tag <code class="inline">v4.33.1</code>.</p>
-    <h2>Census</h2>
-    {_census(doc)}
-    <h2>How a status is assigned</h2>
-    {_rules(prov["status_rules"])}
-    <p>Two entries from the 1000+ list are never merged. A Freek-list row or a Mathlib outline topic joins a concept only when the title matches exactly one concept. A formal-conjectures declaration joins only when its Lean name matches exactly one declaration already on a concept.</p>
-    <h2>Asking an agent</h2>
-    <p>There is no new MCP tool. The prompt under the figures is what an agent should receive. The same records are <a href="data.json">data.json</a>. The graph is <a href="graph.json">graph.json</a>. The joined counts are <a href="canon.json">canon.json</a>.</p>
-    <h2>Not in this version</h2>
-    <ul>
-      <li>An olean for a declaration that was not in either cache. Those concepts stay unplaced. Nothing is filled in by matching names in source text.</li>
-      <li>Paper-level linking. A URL an ingested file already cites stays on the entry. There is no zbMATH join.</li>
-      <li>A ranking of blocking definitions. The plain view is the extracted declaration chain, not an ordered work list.</li>
-      <li>Community corrections. Status is the pinned file.</li>
-    </ul>
-    <h2>Sources and licences</h2>
-    <ul>
-      {''.join(sources)}
-    </ul>
-    <p>The 1000-plus files also carry a Lean status. This build does not use it. Mathlib’s yaml is the later pin. 1000-plus contributes <code class="inline">msc_classification</code> and <code class="inline">wikipedia_links</code>, joined on the Wikidata key.</p>
-    <p>The Corpus Hub at <a href="https://hub.xerj.org" rel="external">hub.xerj.org</a> catalogues pinned source corpora. This map is the mathematics graph, packed as <code class="inline">math-formalization</code>. The pack licence is Apache-2.0. MSC names and Wikipedia titles from 1000-plus stay marked Unlicense on the entries that use them.</p>
+    <p id="mh-date-note"></p>
+    <p>Records: <a href="data.json">data.json</a>, <a href="graph.json">graph.json</a>, <a href="canon.json">canon.json</a>, <a href="dates.json">dates.json</a>, <a href="audit.json">audit.json</a>.</p>
+    <ul>{''.join(sources)}</ul>
+  </details>
+  <div id="mh-fallback" hidden>
+    <p>This browser has no WebGL.</p>
+    <ol id="mh-flat"></ol>
   </div>
 </main>
 <script src="math.js" defer></script>

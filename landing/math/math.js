@@ -144,11 +144,11 @@
   function palette() {
     if (nightTheme()) return {
       bg: hex("#070A12"), ink: hex("#E8EEF7"), mute: hex("#94A3B8"), faint: hex("#334155"),
-      proved: hex("#2DD4BF"), sorry: hex("#F59E0B"), gap: hex("#F43F5E"), axiom: hex("#FDE68A"), paper: hex("#FFFFFF")
+      proved: hex("#2DD4BF"), core: hex("#0B5B55"), sorry: hex("#F59E0B"), gap: hex("#F43F5E"), axiom: hex("#FDE68A"), paper: hex("#FFFFFF")
     };
     return {
       bg: hex("#FFFFFF"), ink: hex("#1A1A1A"), mute: hex("#4A4843"), faint: hex("#D4D1C7"),
-      proved: hex("#0F766E"), sorry: hex("#B45309"), gap: hex("#8F2427"), axiom: hex("#6B4400"), paper: hex("#FFFFFF")
+      proved: hex("#0F766E"), core: hex("#0B5B55"), sorry: hex("#B45309"), gap: hex("#991B1B"), axiom: hex("#6B4400"), paper: hex("#FFFFFF")
     };
   }
   function statusPhrase(c) {
@@ -168,8 +168,15 @@
   function nodeRgb(c, colors) {
     if (c.status === "missing") return colors.gap;
     if (c.status === "statement-only" || c.status === "partly" || c.sorry) return colors.sorry;
+    if (c.status === "formalized" && !c.sorry) return colors.core || colors.proved;
     if (c.status === "formalized") return colors.proved;
     return colors.mute;
+  }
+  function ruinScale(c) {
+    if (!c || c.axiom) return 1;
+    if (c.status === "missing") return 0.04;
+    if (c.status === "statement-only" || c.status === "partly") return 0.42;
+    return 1;
   }
   function mul(a, b) {
     var o = new Float32Array(16);
@@ -429,6 +436,7 @@
       cam.tx = targetCam.tx; cam.ty = targetCam.ty; cam.tz = 0; targetCam = null;
     }
     showPanel(c);
+    fillPrompt(c);
     if (hitsEl) hitsEl.hidden = true;
     location.hash = encodeURIComponent(id);
     dirty = true; schedule();
@@ -470,10 +478,31 @@
     avg = avg / (docs.length || 1);
     bm25Docs = { docs: docs, df: df, avg: avg, n: docs.length };
   }
+  function showDefaultGaps() {
+    if (!hitsEl) return;
+    hitsEl.textContent = "";
+    hitsEl.hidden = false;
+    var gaps = [];
+    concepts.forEach(function (c) {
+      if (c.kind === "theorem" && c.status === "missing") gaps.push(c);
+    });
+    gaps.sort(function (a, b) {
+      var aw = (entries[a.id] || {}).wikidata ? 1 : 0;
+      var bw = (entries[b.id] || {}).wikidata ? 1 : 0;
+      if (aw !== bw) return bw - aw;
+      return String(a.title || "").localeCompare(String(b.title || ""));
+    });
+    gaps.slice(0, 6).forEach(function (c) {
+      var b3 = el("button", c.title);
+      b3.type = "button";
+      b3.addEventListener("click", function () { select(c.id, true); });
+      var li = el("li"); li.appendChild(b3); hitsEl.appendChild(li);
+    });
+  }
   function search(q) {
     hitsEl.textContent = "";
-    q = q.trim().toLowerCase();
-    if (!q) { hitsEl.hidden = true; return; }
+    q = (q || "").trim().toLowerCase();
+    if (!q) { showDefaultGaps(); return; }
     if (!bm25Docs) buildIndex();
     var qs = tokensOf(q);
     if (!qs.length) { hitsEl.hidden = true; return; }
@@ -575,7 +604,7 @@
   }
   var Y = 3.6;
   function nodePos(c) {
-    var hy = c.h != null ? c.h : c.y * Y;
+    var hy = (c.h != null ? c.h : c.y * Y) * ruinScale(c);
     if (!(plain && plainT > 0 && plain.id === c.id && displayRungs(c).length)) return [c.x, hy, c.z];
     var top = (displayRungs(c).length - 1) * 1.55;
     var t = plainT;
@@ -628,22 +657,22 @@
     concepts.forEach(function (c) {
       var show = passes(c, f) && inView(c);
       var p = nodePos(c);
-      var alpha = !show ? -1 : (plain && plainT > 0.02 ? (plain.id === c.id ? 1 : 0.045) : (hoverId === c.id ? 1 : 0.88));
-      var kind = c.status === "missing" ? 1 : (c.unknown ? 3 : 0);
+      var alpha = !show ? -1 : (plain && plainT > 0.02 ? (plain.id === c.id ? 1 : 0.045) : (hoverId === c.id ? 1 : 0.9));
+      if (show && c.status === "missing" && f.st !== "missing") alpha = Math.min(alpha, 0.22);
+      if (show && (c.status === "statement-only" || c.status === "partly") && !f.st) alpha = Math.min(alpha, 0.72);
+      var kind = c.status === "missing" ? 3 : ((c.status === "statement-only" || c.status === "partly") ? 1 : 0);
       pushPoint(p[0], p[1], p[2], nodeRgb(c, colors), alpha, kind, hoverId === c.id || (plain && plain.id === c.id));
       if (show && viewMode === "landscape" && !historyOnly && c.year != null && c.sx != null) {
         line(c.x, c.h || 0, c.z, c.sx, c.sy, c.sz, colors.axiom, 0.22);
         pushPoint(c.sx, c.sy, c.sz, colors.axiom, 0.95, 2, hoverId === c.id);
       }
-      if (!show || !c.elaborated || (plain && plainT > 0.35)) return;
+      if (!show || c.status === "missing" || (plain && plainT > 0.35)) return;
       var base = ground && ground.yFloor != null ? ground.yFloor : 0;
-      if (hoverId === c.id) line(c.x, base, c.z, c.x, c.h || 0, c.z, nodeRgb(c, colors), 0.7);
-      else if (perPoint) line(c.x, base, c.z, c.x, c.h || 0, c.z, nodeRgb(c, colors), 0.16);
-      else {
-        var key = (c.laneKey || c.id);
-        var prev = columns[key];
-        if (!prev || (c.h || 0) > prev.y) columns[key] = { x: c.x, y: c.h || 0, z: c.z, col: nodeRgb(c, colors) };
-      }
+      var top = p[1];
+      if (top <= base + 0.35) return;
+      var spine = c.status === "formalized" ? 0.42 : 0.2;
+      if (hoverId === c.id) spine = 0.85;
+      line(c.x, base, c.z, c.x, top, c.z, nodeRgb(c, colors), spine);
     });
     if (!perPoint) {
       Object.keys(columns).forEach(function (key) {
@@ -1267,12 +1296,120 @@
     });
   }
 
+  function bindCopy() {
+    var copy = document.getElementById("xm-copy");
+    if (copy && !copy.dataset.bound) {
+      copy.dataset.bound = "1";
+      copy.addEventListener("click", function () {
+        var text = document.getElementById("xm-prompt").textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).catch(function () {});
+      });
+    }
+  }
+  function renderScale() {
+    var host = document.getElementById("mh-scale");
+    var foot = document.getElementById("mh-foot");
+    if (!host || !canonDoc) return;
+    function row(id) {
+      return ((canonDoc.backlog) || []).filter(function (r) { return r.id === id; })[0] || null;
+    }
+    var kernel = row("mathlib-kernel");
+    var bulk = row("arxiv-bulk");
+    var committed = row("arxiv-committed");
+    var cross = row("cross-prover");
+    var dated = dateDoc && dateDoc.dated != null ? dateDoc.dated : 0;
+    var years = [];
+    if (dateDoc && dateDoc.entries) {
+      Object.keys(dateDoc.entries).forEach(function (id) {
+        var y = dateDoc.entries[id].year;
+        if (typeof y === "number") years.push(y);
+      });
+    }
+    var lo = years.length ? Math.min.apply(null, years) : null;
+    var hi = years.length ? Math.max.apply(null, years) : null;
+    function era(y) {
+      if (y == null) return "";
+      if (y < 0) return Math.abs(y) + " BCE";
+      return String(y);
+    }
+    function cell(num, label) {
+      var box = document.createElement("div");
+      var b = document.createElement("b");
+      b.textContent = num;
+      var s = document.createElement("span");
+      s.textContent = label;
+      box.appendChild(b); box.appendChild(s);
+      return box;
+    }
+    host.textContent = "";
+    if (kernel) host.appendChild(cell(kernel.done.toLocaleString("en-US"), "Mathlib signatures · " + ((canonDoc.lean && canonDoc.lean.kernel_sorry) || 0) + " sorry"));
+    if (bulk && committed) {
+      var pctB = (Math.round(1000 * bulk.done / bulk.total) / 10).toFixed(1);
+      var pctC = (Math.round(1000 * committed.done / committed.total) / 10).toFixed(1);
+      host.appendChild(cell(bulk.done.toLocaleString("en-US") + " / " + bulk.total.toLocaleString("en-US"), "arXiv math.* · " + pctB + "% bulk · " + pctC + "% committed"));
+    }
+    if (cross) host.appendChild(cell(cross.done.toLocaleString("en-US"), "Cross-prover declarations"));
+    host.appendChild(cell(dated.toLocaleString("en-US"), "Dated concepts · " + era(lo) + " – " + era(hi)));
+    if (foot && dateDoc && dateDoc.retrieved) {
+      var parts = String(dateDoc.retrieved).split("-");
+      var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      if (parts.length === 3) foot.textContent = "Snapshot " + parseInt(parts[2], 10) + " " + months[parseInt(parts[1], 10) - 1] + " " + parts[0];
+    }
+  }
+  function renderChips() {
+    var host = document.getElementById("mh-chips");
+    var cov = document.getElementById("mh-cov");
+    if (!host || !concepts.length) return;
+    var counts = { formalized: 0, "statement-only": 0, missing: 0, clear: 0 };
+    concepts.forEach(function (c) {
+      if (counts[c.status] != null) counts[c.status]++;
+      if (c.status === "formalized" && !c.sorry) counts.clear++;
+    });
+    var total = concepts.length;
+    if (cov) cov.textContent = pctOf(counts.formalized, total, 1) + "%";
+    var rows = [
+      ["formalized", "proved", pctOf(counts.formalized, total, 1) + "% Proved", counts.formalized],
+      ["statement-only", "sorry", pctOf(counts["statement-only"], total, 1) + "% Stated", counts["statement-only"]],
+      ["missing", "gap", pctOf(counts.missing, total, 1) + "% Missing", counts.missing]
+    ];
+    host.textContent = "";
+    rows.forEach(function (row) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "xm-chip";
+      btn.dataset.st = row[0];
+      var i = document.createElement("i");
+      i.style.background = row[1] === "proved" ? "#0F766E" : (row[1] === "sorry" ? "#B45309" : "transparent");
+      if (row[1] === "gap") i.style.boxShadow = "inset 0 0 0 1.5px #991B1B";
+      btn.appendChild(i);
+      btn.appendChild(document.createTextNode(row[2] + " (" + row[3].toLocaleString("en-US") + ")"));
+      btn.addEventListener("click", function () {
+        var cur = document.getElementById("mh-status").value;
+        setStatus(cur === row[0] ? "" : row[0]);
+        syncChips();
+      });
+      host.appendChild(btn);
+    });
+    syncChips();
+  }
+  function syncChips() {
+    var cur = document.getElementById("mh-status") ? document.getElementById("mh-status").value : "";
+    Array.prototype.forEach.call(document.querySelectorAll(".xm-chip"), function (btn) {
+      btn.setAttribute("aria-pressed", btn.dataset.st === cur ? "true" : "false");
+    });
+  }
   function renderGaps() {
     var legend = document.getElementById("mh-gap-legend");
     var cov = document.getElementById("mh-gap-coverage");
     var funnel = document.getElementById("mh-gap-funnel");
     var mscHost = document.getElementById("mh-gap-msc");
-    if (!cov || !entryList.length) return;
+    if (!cov || !entryList.length) {
+      renderBacklog();
+      renderScale();
+      renderChips();
+      bindCopy();
+      return;
+    }
     var statuses = [
       ["formalized", "Formalized"],
       ["partly", "Partly"],
@@ -1628,6 +1765,7 @@
       opt.value = code; opt.textContent = code; sel.appendChild(opt);
     });
     placeHistory();
+    showDefaultGaps();
     window.__mh = {
       get frames() { return frames; }, ready: true,
       concepts: concepts.length, axioms: axioms.map(function (a) { return a.name; }),
