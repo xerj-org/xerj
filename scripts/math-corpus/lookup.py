@@ -4,6 +4,7 @@
     python3 scripts/math-corpus/lookup.py "Pythagorean theorem"
     python3 scripts/math-corpus/lookup.py Q11518
     python3 scripts/math-corpus/lookup.py irrational_sqrt_two
+    python3 scripts/math-corpus/lookup.py --gaps
 
 Prints matching concepts and their formalization_status. No network, no node.
 The same records are landing/math/data.json and the math-formalization pack.
@@ -71,6 +72,16 @@ def main(argv: list[str] | None = None) -> int:
               file=sys.stderr)
         return 1
     document = json.loads(DATA.read_text(encoding="utf-8"))
+    if argv == ["--gaps"]:
+        gaps = [
+            entry for entry in document["entries"]
+            if entry.get("formalization_status") in ("missing", "statement-only")
+        ]
+        gaps.sort(key=lambda entry: (entry.get("formalization_status") or "", entry.get("title") or "", entry.get("id") or ""))
+        print(f"{len(gaps)} open (missing or statement-only)")
+        for entry in gaps:
+            print(f"{entry.get('formalization_status')}\t{entry.get('id')}\t{entry.get('title')}")
+        return 0
     found = search(document["entries"], " ".join(argv))
     if not found:
         print("no matching entry")

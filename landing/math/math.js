@@ -13,7 +13,28 @@
   var scriptSrc = document.currentScript && document.currentScript.src;
   function asset(name) { return scriptSrc ? new URL(name, scriptSrc).href : name; }
   var graph, entries = {}, snippets = {}, envById = {}, concepts = [], byId = {}, axioms = [];
-  var entryList = [], mscNames = {}, auditDoc = null;
+  var entryList = [], mscNames = {}, auditDoc = null, dateDoc = null, ground = null;
+  var CENTURIES = [
+    ["le1600", "≤1600"], ["c17", "17th c."], ["c18", "18th c."],
+    ["c19", "19th c."], ["c20", "20th c."], ["c21", "21st c."], ["undated", "Undated"]
+  ];
+  function centuryKey(rec) {
+    if (!rec || rec.year == null) return "undated";
+    var y = rec.year;
+    if (y <= 1600) return "le1600";
+    if (y <= 1700) return "c17";
+    if (y <= 1800) return "c18";
+    if (y <= 1900) return "c19";
+    if (y <= 2000) return "c20";
+    if (y <= 2026) return "c21";
+    return "undated";
+  }
+  function jitter(id) {
+    var h = 2166136261;
+    for (var i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619);
+    h = h >>> 0;
+    return [(h % 100) / 100 - 0.5, ((h >>> 8) % 100) / 100 - 0.5];
+  }
   var gl, prog, posBuf, rgbBuf, metaBuf, edgeBuf;
   var hoverId = null;
   var cam = { yaw: 0.15, pitch: 0.45, dist: 42, tx: 20, ty: 6, tz: 0 };
@@ -210,7 +231,8 @@
     if (c.kind) pills.appendChild(Object.assign(el("span", c.kind), { className: "xm-pill" }));
     pills.appendChild(Object.assign(el("span", "depth " + c.depth), { className: "xm-pill" }));
     panel.appendChild(pills);
-    if (c.unknown) panel.appendChild(el("p", "Dependency unknown. No located declaration reaches propext, Classical.choice, or Quot.sound. The point stays in its subject column."));
+    panel.appendChild(el("p", (c.year != null ? "Wikidata year " + c.year + " (" + (c.yearProperty || "") + ")." : "Undated. No Wikidata P575, P571, or P577 year.")));
+    if (c.unknown) panel.appendChild(el("p", "Dependency unknown. No located declaration reaches propext, Classical.choice, or Quot.sound. The point stays in its branch lane."));
     var kernels = (c.axioms && c.axioms.length) ? c.axioms : (c.spine || []).filter(function (s) { return s.axiom; }).map(function (s) { return s.name; });
     if (kernels.length) {
       panel.appendChild(el("h3", "Kernel axioms"));
@@ -277,6 +299,21 @@
     if (entry.authors && entry.authors.length) {
       panel.appendChild(el("h3", "Authors, as the source wrote them"));
       panel.appendChild(el("p", entry.authors.join("; ")));
+    }
+    if (c.status === "missing" || c.status === "statement-only") {
+      var invite = document.createElement("div");
+      invite.className = "xm-invite";
+      invite.appendChild(el("h3", "Help formalize this gap"));
+      invite.appendChild(el("p", "One prompt, your tokens. No leaderboard, no bounty, and no pull request to Mathlib."));
+      var cmd = el("p", "python3 scripts/math-corpus/lookup.py " + c.id);
+      cmd.style.fontFamily = '"JetBrains Mono", ui-monospace, monospace';
+      cmd.style.fontSize = "12px";
+      invite.appendChild(cmd);
+      var prompt = document.createElement("pre");
+      prompt.className = "xm-prompt";
+      prompt.textContent = "Using your own model, read " + c.title + " (" + c.id + ", " + statusPhrase(c) + ") with python3 scripts/math-corpus/lookup.py " + c.id + ". Draft a Lean 4 formalization against the pinned Mathlib and check it with lake. Do not open a Mathlib pull request.";
+      invite.appendChild(prompt);
+      panel.appendChild(invite);
     }
     var close = el("button", "Reset view");
     close.type = "button";
@@ -466,25 +503,29 @@
     function line(x1, y1, z1, x2, y2, z2, col, a) {
       edges.push(x1, y1, z1, col[0], col[1], col[2], a, x2, y2, z2, col[0], col[1], col[2], a);
     }
-    var span = (graph.areas && graph.areas.length) ? graph.areas[graph.areas.length - 1].x : 0;
+    var span = ground ? ground.x1 : ((graph.areas && graph.areas.length) ? graph.areas[graph.areas.length - 1].x : 0);
+    var z0 = ground ? ground.z0 : -1.6;
+    var z1 = ground ? ground.z1 : 1.4;
     var layers = Math.max(1, graph.max_depth || 1);
-    var stratumA = plain && plainT > 0.05 ? 0.04 : 0.16;
-    for (var d = 0; d <= layers; d++) {
+    var stratumA = plain && plainT > 0.05 ? 0.035 : 0.14;
+    for (var d = 0; d <= layers; d += (d === 0 ? 5 : 5)) {
       var yL = d * Y;
       var colL = d === 0 ? colors.axiom : colors.faint;
-      var aL = d === 0 ? Math.min(0.9, stratumA * 3.4) : stratumA;
-      line(-2, yL, -1.6, span + 2, yL, -1.6, colL, aL);
-      line(-2, yL, 1.4, span + 2, yL, 1.4, colL, aL * 0.55);
-      if (d % 5 === 0) {
-        line(-2.4, yL, -1.6, 0, yL, -1.6, colors.axiom, 0.7);
-        var step = Math.max(18, span / 14);
-        for (var gx = 0; gx <= span; gx += step) line(gx, yL, -1.6, gx, yL, 1.4, colL, aL * 0.85);
+      var aL = d === 0 ? 0.55 : stratumA;
+      line(-2, yL, z0, span + 2, yL, z0, colL, aL);
+      line(-2, yL, z1, span + 2, yL, z1, colL, aL * 0.7);
+      if (ground && d % 5 === 0) {
+        ground.centuries.forEach(function (lane) {
+          line(lane.x, yL, z0, lane.x, yL, z1, colL, aL * 0.65);
+        });
       }
     }
-    (graph.areas || []).forEach(function (area) {
-      if (!area.major) return;
-      line(area.x, 0, 0, area.x, layers * Y, 0, colors.faint, plain && plainT > 0.2 ? 0.04 : 0.22);
-    });
+    if (ground) {
+      ground.branches.forEach(function (branch, bi) {
+        if (bi % 2) return;
+        line(0, 0, branch.z, span, 0, branch.z, colors.faint, 0.2);
+      });
+    }
     axioms.forEach(function (a) {
       var on = plain && plain.spine && plain.spine[0] && plain.spine[0].name === a.name;
       var x = a.x, y = 0, z = a.z;
@@ -507,7 +548,7 @@
       if (hoverId === c.id) line(c.x, 0, c.z, c.x, c.y * Y, c.z, nodeRgb(c, colors), 0.7);
       else if (perPoint) line(c.x, 0, c.z, c.x, c.y * Y, c.z, nodeRgb(c, colors), 0.16);
       else {
-        var key = String(Math.round(c.x));
+        var key = (c.century || "undated") + ":" + msc2(c.msc || "none");
         var prev = columns[key];
         if (!prev || c.y > prev.y) columns[key] = { x: c.x, y: c.y, z: c.z, col: nodeRgb(c, colors) };
       }
@@ -515,7 +556,7 @@
     if (!perPoint) {
       Object.keys(columns).forEach(function (key) {
         var colu = columns[key];
-        line(colu.x, 0, 0, colu.x, colu.y * Y, 0, colu.col, 0.28);
+        line(colu.x, 0, colu.z, colu.x, colu.y * Y, colu.z, colu.col, 0.28);
       });
     }
     if (plain && plain.spine && plainT > 0.05) {
@@ -584,21 +625,26 @@
       });
       return;
     }
-    if (axioms.length) add("layer 0  kernel axioms", axioms[0].x, -0.35 * Y, axioms[0].z, "var(--xm-axiom)");
+    if (ground) {
+      ground.centuries.forEach(function (lane) {
+        add(lane.label, lane.x, -1.1, ground.z0 - 2.4, "var(--xm-ink)");
+      });
+      var placed = [];
+      ground.branches.forEach(function (branch) {
+        var s = project(mvp, -1.5, 0.2, branch.z);
+        if (!s) return;
+        if (placed.some(function (p) { return Math.abs(p[0] - s[0]) < 36 && Math.abs(p[1] - s[1]) < 14; })) return;
+        placed.push(s);
+        add(branch.label, -1.6, 0.15, branch.z, "var(--xm-mute)");
+      });
+      add("kernel axioms", axioms.length ? axioms[Math.floor(axioms.length / 2)].x : 0, 0.4, -10, "var(--xm-axiom)");
+    } else if (axioms.length) {
+      add("layer 0  kernel axioms", axioms[0].x, -0.35 * Y, axioms[0].z, "var(--xm-axiom)");
+    }
     var depthMax = graph.max_depth || 0;
     for (var d = 0; d <= depthMax; d += 5) {
-      add(d === 0 ? "L0" : "L" + d, -1.4, d * Y, -1.35, "var(--xm-axiom)");
+      add(d === 0 ? "L0" : "L" + d, -2.2, d * Y, ground ? ground.z0 : -1.35, "var(--xm-axiom)");
     }
-    var placed = [];
-    (graph.areas || []).forEach(function (area) {
-      if (!area.major) return;
-      var s = project(mvp, area.x, -0.9, 0);
-      if (!s) return;
-      if (placed.some(function (px) { return Math.abs(px - s[0]) < 110; })) return;
-      placed.push(s[0]);
-      var name = area.name.length > 28 ? area.name.slice(0, 26) + "…" : area.name;
-      add(name, area.x, -1.8, 0, "var(--xm-mute)");
-    });
     if (f.st === "gap" || f.st === "missing" || f.st === "statement-only" || f.st === "partly") {
       add("dependency unknown, in the subject column", (graph.areas[0] || { x: 0 }).x, (graph.max_depth + 3) * 1.15 * Y, 0, "var(--xm-sorry)");
     }
@@ -650,7 +696,7 @@
     tip.textContent = "";
     tip.appendChild(el("strong", c.title));
     tip.appendChild(el("span", statusPhrase(c)));
-    tip.appendChild(el("span", (c.msc ? "MSC " + msc2(c.msc) + " · " : "") + (c.area || "") + " · depth " + c.depth));
+    tip.appendChild(el("span", (c.year != null ? String(c.year) : "Undated") + (c.msc ? " · MSC " + msc2(c.msc) : "") + " · depth " + c.depth));
     var stage = document.getElementById("stage").getBoundingClientRect();
     var left = ev.clientX - stage.left + 14;
     var top = ev.clientY - stage.top + 14;
@@ -813,6 +859,16 @@
         stmtFc + " formal-conjectures entries are statement-only. " +
         sorry + " of " + stmt + " statement-only records contain sorryAx in the olean value.";
     }
+    var hero = document.getElementById("xm-hero-stat");
+    if (hero) hero.textContent = thMiss + " of " + thAll + " theorems have no Lean declaration (" + pct(thMiss, thAll) + "%).";
+    var copy = document.getElementById("xm-copy");
+    if (copy && !copy.dataset.bound) {
+      copy.dataset.bound = "1";
+      copy.addEventListener("click", function () {
+        var text = document.getElementById("xm-cmd").textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).catch(function () {});
+      });
+    }
     var kinds = [
       ["theorem", "Theorems"],
       ["conjecture", "Conjectures"],
@@ -925,6 +981,60 @@
     press("gaps");
   }
 
+  function placeHistory() {
+    var byIdDate = (dateDoc && dateDoc.entries) || {};
+    var seen = {};
+    var branches = [];
+    concepts.forEach(function (c) {
+      var code = c.msc ? msc2(c.msc) : "none";
+      if (!seen[code]) {
+        seen[code] = true;
+        var name = code === "none" ? "No MSC" : (mscNames[code] || "");
+        branches.push({ code: code, label: code === "none" ? "No MSC" : code, name: name, z: 0 });
+      }
+    });
+    branches.sort(function (a, b) { return a.code < b.code ? -1 : 1; });
+    var xStep = 18, zStep = 6.5;
+    var xOf = {}, zOf = {};
+    var centuries = CENTURIES.map(function (pair, i) {
+      xOf[pair[0]] = i * xStep;
+      return { id: pair[0], label: pair[1], x: i * xStep };
+    });
+    branches.forEach(function (b, i) { b.z = i * zStep; zOf[b.code] = b.z; });
+    concepts.forEach(function (c) {
+      var rec = byIdDate[c.id];
+      c.century = centuryKey(rec);
+      c.year = rec ? rec.year : null;
+      c.yearProperty = rec ? rec.property : "";
+      var j = jitter(c.id || "");
+      var code = c.msc ? msc2(c.msc) : "none";
+      c.x = xOf[c.century] + j[0] * 2.2;
+      c.z = zOf[code] + j[1] * 1.1;
+    });
+    axioms.forEach(function (a, i) {
+      a.x = (centuries.length * xStep) * (i + 1) / (axioms.length + 1);
+      a.z = -8;
+      a.y = 0;
+    });
+    ground = {
+      x0: 0, x1: (centuries.length - 1) * xStep, z0: 0,
+      z1: Math.max(0, (branches.length - 1) * zStep),
+      centuries: centuries, branches: branches
+    };
+    var note = document.getElementById("mh-date-note");
+    if (note && dateDoc) {
+      var dated = dateDoc.dated || 0;
+      var total = dateDoc.entries_total || concepts.length;
+      note.textContent = dated + " of " + total +
+        " concepts have a Wikidata year on P575 (discovery), P571 (inception), or P577 (publication). " +
+        (total - dated) + " are Undated. Q11518 has no such year, so the Pythagorean theorem is in that lane. " +
+        "A Mathlib list date is the year that list recorded a formalization, and it is not on this axis. " +
+        "Height is declaration distance from a kernel axiom. Cyan is formalized with no sorryAx. " +
+        "Amber is statement only, partly formalized, or a formalized record whose value uses sorryAx. " +
+        "A coral ring is missing. Gold is a kernel axiom.";
+    }
+  }
+
   function boot(g) {
     graph = g;
     axioms = g.axioms || [];
@@ -946,11 +1056,16 @@
       var opt = document.createElement("option");
       opt.value = code; opt.textContent = code; sel.appendChild(opt);
     });
-    var spanX = g.areas && g.areas.length ? g.areas[g.areas.length - 1].x : 0;
-    var midX = spanX * 0.42;
-    var midY = Math.max(12, depthMax * 1.15 * 3.6 * 0.45);
-    homeCam = { yaw: 0.72, pitch: 0.58, dist: Math.max(78, spanX * 0.48), tx: midX, ty: midY * 0.72, tz: 0 };
-    cam = { yaw: homeCam.yaw, pitch: homeCam.pitch, dist: homeCam.dist, tx: midX, ty: midY, tz: 0 };
+    placeHistory();
+    var spanX = ground ? ground.x1 : 40;
+    var spanZ = ground ? ground.z1 : 10;
+    var midY = Math.max(8, depthMax * Y * 0.35);
+    homeCam = {
+      yaw: 0.62, pitch: 0.72,
+      dist: Math.max(70, Math.max(spanX, spanZ) * 0.72),
+      tx: spanX * 0.42, ty: midY, tz: spanZ * 0.38
+    };
+    cam = { yaw: homeCam.yaw, pitch: homeCam.pitch, dist: homeCam.dist, tx: homeCam.tx, ty: homeCam.ty, tz: homeCam.tz };
     window.__mh = {
       get frames() { return frames; }, ready: true,
       concepts: concepts.length, axioms: axioms.map(function (a) { return a.name; }),
@@ -996,7 +1111,8 @@
     fetch(asset("data.json")).then(function (r) { return r.ok ? r.json() : { entries: [] }; }),
     fetch(asset("snippets.json")).then(function (r) { return r.ok ? r.json() : {}; }),
     fetch(asset("environment.json")).then(function (r) { return r.ok ? r.json() : { concepts: {} }; }),
-    fetch(asset("audit.json")).then(function (r) { return r.ok ? r.json() : null; })
+    fetch(asset("audit.json")).then(function (r) { return r.ok ? r.json() : null; }),
+    fetch(asset("dates.json")).then(function (r) { return r.ok ? r.json() : null; })
   ]).then(function (parts) {
     entryList = parts[1].entries || [];
     mscNames = parts[1].msc_names || {};
@@ -1004,6 +1120,7 @@
     snippets = parts[2] || {};
     envById = (parts[3] && parts[3].concepts) || {};
     auditDoc = parts[4];
+    dateDoc = parts[5];
     boot(parts[0]);
   }).catch(function (err) {
     if (fallback) { fallback.hidden = false; fallback.appendChild(el("p", "The graph did not load (" + err.message + ").")); }

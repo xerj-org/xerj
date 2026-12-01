@@ -1,0 +1,361 @@
+{
+ "retrieved": "2026-12-01",
+ "source": "Wikidata wbgetentities mainsnak",
+ "properties": [
+  "P575",
+  "P571",
+  "P577"
+ ],
+ "rule": "Earliest mainsnak year on P575, else P571, else P577. Precision 9 or finer is a year. Precision 8 is a decade and only chooses the century. Reference dates, qualifiers, and the Mathlib list date are not used.",
+ "dated": 56,
+ "entries_total": 7526,
+ "by_century": {
+  "c20": 31,
+  "c18": 2,
+  "c17": 7,
+  "c19": 16
+ },
+ "by_property": {
+  "P575": 38,
+  "P571": 8,
+  "P577": 10
+ },
+ "entries": {
+  "Q1068283": {
+   "qid": "Q1068283",
+   "year": 1915,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q1068385": {
+   "qid": "Q1068385",
+   "year": 1743,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q1137014": {
+   "qid": "Q1137014",
+   "year": 1930,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q1146791": {
+   "qid": "Q1146791",
+   "year": 1638,
+   "precision": 9,
+   "property": "P571"
+  },
+  "Q1153441": {
+   "qid": "Q1153441",
+   "year": 1960,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q117553": {
+   "qid": "Q117553",
+   "year": 1958,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q1186134": {
+   "qid": "Q1186134",
+   "year": 1822,
+   "precision": 9,
+   "property": "P571"
+  },
+  "Q1196729": {
+   "qid": "Q1196729",
+   "year": 1874,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q132469": {
+   "qid": "Q132469",
+   "year": 1638,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q1330788": {
+   "qid": "Q1330788",
+   "year": 1876,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q1370316": {
+   "qid": "Q1370316",
+   "year": 1888,
+   "precision": 9,
+   "property": "P577"
+  },
+  "Q15830473": {
+   "qid": "Q15830473",
+   "year": 1965,
+   "precision": 9,
+   "property": "P571"
+  },
+  "Q15895894": {
+   "qid": "Q15895894",
+   "year": 1937,
+   "precision": 9,
+   "property": "P577"
+  },
+  "Q17103352": {
+   "qid": "Q17103352",
+   "year": 1840,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q179467": {
+   "qid": "Q179467",
+   "year": 1822,
+   "precision": 9,
+   "property": "P571"
+  },
+  "Q179692": {
+   "qid": "Q179692",
+   "year": 1904,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q182505": {
+   "qid": "Q182505",
+   "year": 1763,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q188295": {
+   "qid": "Q188295",
+   "year": 1640,
+   "precision": 11,
+   "property": "P571"
+  },
+  "Q2063099": {
+   "qid": "Q2063099",
+   "year": 1893,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q208416": {
+   "qid": "Q208416",
+   "year": 1877,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q220680": {
+   "qid": "Q220680",
+   "year": 1922,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q2226698": {
+   "qid": "Q2226698",
+   "year": 1948,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q2277040": {
+   "qid": "Q2277040",
+   "year": 1854,
+   "precision": 9,
+   "property": "P571"
+  },
+  "Q257387": {
+   "qid": "Q257387",
+   "year": 1905,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q2635326": {
+   "qid": "Q2635326",
+   "year": 1966,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q33481": {
+   "qid": "Q33481",
+   "year": 1950,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q3526982": {
+   "qid": "Q3526982",
+   "year": 1945,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q3527241": {
+   "qid": "Q3527241",
+   "year": 1928,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q3661294": {
+   "qid": "Q3661294",
+   "year": 1849,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q377047": {
+   "qid": "Q377047",
+   "year": 1803,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q3771212": {
+   "qid": "Q3771212",
+   "year": 1878,
+   "precision": 9,
+   "property": "P577"
+  },
+  "Q388525": {
+   "qid": "Q388525",
+   "year": 1964,
+   "precision": 9,
+   "property": "P571"
+  },
+  "Q401319": {
+   "qid": "Q401319",
+   "year": 1676,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q5141331": {
+   "qid": "Q5141331",
+   "year": 1946,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q5178114": {
+   "qid": "Q5178114",
+   "year": 1990,
+   "precision": 9,
+   "property": "P577"
+  },
+  "Q5195996": {
+   "qid": "Q5195996",
+   "year": 1969,
+   "precision": 9,
+   "property": "P577"
+  },
+  "Q528955": {
+   "qid": "Q528955",
+   "year": 1967,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q5438320": {
+   "qid": "Q5438320",
+   "year": 1849,
+   "precision": 9,
+   "property": "P577"
+  },
+  "Q5656673": {
+   "qid": "Q5656673",
+   "year": 1914,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q594571": {
+   "qid": "Q594571",
+   "year": 1878,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q649977": {
+   "qid": "Q649977",
+   "year": 1933,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q671663": {
+   "qid": "Q671663",
+   "year": 1967,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q6757284": {
+   "qid": "Q6757284",
+   "year": 1939,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q7042801": {
+   "qid": "Q7042801",
+   "year": 1982,
+   "precision": 9,
+   "property": "P577"
+  },
+  "Q7098850": {
+   "qid": "Q7098850",
+   "year": 1963,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q7103669": {
+   "qid": "Q7103669",
+   "year": 1970,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q7140218": {
+   "qid": "Q7140218",
+   "year": 1970,
+   "precision": 9,
+   "property": "P577"
+  },
+  "Q737851": {
+   "qid": "Q737851",
+   "year": 1924,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q7525341": {
+   "qid": "Q7525341",
+   "year": 1958,
+   "precision": 9,
+   "property": "P577"
+  },
+  "Q810431": {
+   "qid": "Q810431",
+   "year": 1650,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q853067": {
+   "qid": "Q853067",
+   "year": 1657,
+   "precision": 9,
+   "property": "P571"
+  },
+  "Q858978": {
+   "qid": "Q858978",
+   "year": 1875,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q899853": {
+   "qid": "Q899853",
+   "year": 1872,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q902052": {
+   "qid": "Q902052",
+   "year": 1929,
+   "precision": 9,
+   "property": "P575"
+  },
+  "Q914517": {
+   "qid": "Q914517",
+   "year": 1625,
+   "precision": 9,
+   "property": "P577"
+  },
+  "Q943246": {
+   "qid": "Q943246",
+   "year": 1905,
+   "precision": 9,
+   "property": "P575"
+  }
+ }
+}
