@@ -13,6 +13,7 @@
   var scriptSrc = document.currentScript && document.currentScript.src;
   function asset(name) { return scriptSrc ? new URL(name, scriptSrc).href : name; }
   var graph, entries = {}, snippets = {}, envById = {}, concepts = [], byId = {}, axioms = [];
+  var entryList = [], mscNames = {}, auditDoc = null;
   var gl, prog, posBuf, styleBuf, edgeBuf;
   var cam = { yaw: 0.15, pitch: 0.45, dist: 42, tx: 20, ty: 6, tz: 0 };
   var homeCam = null, targetCam = null;
@@ -105,11 +106,36 @@
     if (f.st === "gap" && c.status === "formalized") return false;
     if (f.st && f.st !== "gap" && c.status !== f.st) return false;
     if (f.kind && c.kind !== f.kind) return false;
-    if (f.msc && c.msc !== f.msc) return false;
+    if (f.msc && msc2(c.msc) !== msc2(f.msc)) return false;
     if (c.unknown) return f.full;
     return c.depth >= f.d0 && c.depth <= f.d1;
   }
   function isGap(c) { return !c.axiom && c.status !== "formalized"; }
+  function msc2(code) {
+    code = String(code || "");
+    if (code.length === 1) code = "0" + code;
+    return code.slice(0, 2);
+  }
+  function goStage() {
+    var stage = document.getElementById("stage");
+    if (stage && stage.scrollIntoView) stage.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function setStatus(v) {
+    var st = document.getElementById("mh-status");
+    var ms = document.getElementById("mh-msc");
+    st.value = v || "";
+    ms.value = "";
+    st.dispatchEvent(new Event("input"));
+    goStage();
+  }
+  function setMsc(code) {
+    var st = document.getElementById("mh-status");
+    var ms = document.getElementById("mh-msc");
+    st.value = "";
+    ms.value = code;
+    st.dispatchEvent(new Event("input"));
+    goStage();
+  }
 
   function el(tag, text) {
     var n = document.createElement(tag);
@@ -590,6 +616,189 @@
     window.addEventListener("resize", function () { dirty = true; schedule(); });
   }
 
+  function pct(n, d) { return d ? Math.round(1000 * n / d) / 10 : 0; }
+  function barButton(status, count, total) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = status;
+    b.style.width = (total ? (100 * count / total) : 0) + "%";
+    b.textContent = count && (count / total) > 0.12 ? String(count) : "";
+    b.title = status + " " + count + " (" + pct(count, total) + "%)";
+    b.addEventListener("click", function () { setStatus(status); });
+    return b;
+  }
+  function renderBars(host, rows) {
+    host.textContent = "";
+    rows.forEach(function (row) {
+      var wrap = document.createElement("div");
+      wrap.className = "mh-bar-row";
+      var lab = document.createElement("span");
+      lab.textContent = row.label;
+      var bar = document.createElement("div");
+      bar.className = "mh-bar";
+      ["formalized", "partly", "statement-only", "missing"].forEach(function (st) {
+        if (!row.counts[st]) return;
+        bar.appendChild(barButton(st, row.counts[st], row.total));
+      });
+      var n = document.createElement("span");
+      n.className = "mh-bar-n";
+      n.textContent = String(row.total);
+      wrap.appendChild(lab); wrap.appendChild(bar); wrap.appendChild(n);
+      host.appendChild(wrap);
+    });
+  }
+  function renderGaps() {
+    var legend = document.getElementById("mh-gap-legend");
+    var cov = document.getElementById("mh-gap-coverage");
+    var funnel = document.getElementById("mh-gap-funnel");
+    var mscHost = document.getElementById("mh-gap-msc");
+    if (!cov || !entryList.length) return;
+    var statuses = [
+      ["formalized", "Formalized"],
+      ["partly", "Partly"],
+      ["statement-only", "Statement only"],
+      ["missing", "Missing"]
+    ];
+    if (legend && !legend.childNodes.length) {
+      statuses.forEach(function (pair) {
+        var s = document.createElement("span");
+        var i = document.createElement("i");
+        i.className = "mh-sw-" + pair[0];
+        s.appendChild(i);
+        s.appendChild(document.createTextNode(pair[1]));
+        legend.appendChild(s);
+      });
+    }
+    var sorry = 0, stmt = 0, stmtFc = 0;
+    concepts.forEach(function (c) {
+      if (c.status !== "statement-only") return;
+      stmt++;
+      var e = entries[c.id] || {};
+      var path = (e.lean_module || "");
+      if (path.indexOf("FormalConjectures") === 0 || (snippets[c.id] && (snippets[c.id].origin === "formal"))) stmtFc++;
+      if (c.sorry) sorry++;
+    });
+    var thMiss = 0, thAll = 0;
+    entryList.forEach(function (e) { if (e.kind === "theorem") { thAll++; if (e.formalization_status === "missing") thMiss++; } });
+    var covText = document.getElementById("mh-gap-cov");
+    if (covText) {
+      covText.textContent = "Of " + thAll + " theorems in this corpus, " + thMiss +
+        " (" + pct(thMiss, thAll) + "%) have no Lean declaration. " +
+        stmtFc + " formal-conjectures entries are statement-only. " +
+        sorry + " of " + stmt + " statement-only records contain sorryAx in the olean value.";
+    }
+    var kinds = [
+      ["theorem", "Theorems"],
+      ["conjecture", "Conjectures"],
+      ["problem", "Textbook problems"],
+      ["topic", "Topics"]
+    ];
+    renderBars(cov, kinds.map(function (pair) {
+      var counts = { formalized: 0, partly: 0, "statement-only": 0, missing: 0 };
+      var total = 0;
+      entryList.forEach(function (e) {
+        if (e.kind !== pair[0]) return;
+        total++;
+        counts[e.formalization_status] = (counts[e.formalization_status] || 0) + 1;
+      });
+      return { label: pair[1], counts: counts, total: total };
+    }));
+    if (funnel && auditDoc) {
+      var steps = [
+        [auditDoc.surface, "surface declarations"],
+        [auditDoc.with_docstring, "with a docstring"],
+        [auditDoc.with_citation, "docstring cites a URL, DOI, or arXiv"],
+        [auditDoc.identity_attribute_lines, "@[wikidata] or @[stacks] lines"]
+      ];
+      var logMax = Math.log(steps[0][0]) / Math.LN10;
+      funnel.textContent = "";
+      steps.forEach(function (step) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.style.width = Math.max(18, 100 * (Math.log(step[0]) / Math.LN10) / logMax) + "%";
+        b.textContent = step[0].toLocaleString("en-US") + "  " + step[1] + "  (" + pct(step[0], steps[0][0]) + "%)";
+        funnel.appendChild(b);
+      });
+      var note = document.getElementById("mh-gap-funnel-note");
+      if (note) note.textContent = "Mathlib " + auditDoc.commit.slice(0, 12) + ", Lean " + auditDoc.lean +
+        ". Bar length is the log of the count. " + auditDoc.method;
+    }
+    var py = document.getElementById("mh-pyth");
+    if (py && !py.dataset.bound) {
+      py.dataset.bound = "1";
+      py.addEventListener("click", function () { select("Q11518", true); goStage(); });
+    }
+    var mode = "gaps";
+    function drawMsc() {
+      var buckets = {};
+      entryList.forEach(function (e) {
+        var codes = e.msc || [];
+        if (!codes.length) return;
+        var code = msc2(codes[0]);
+        if (!buckets[code]) buckets[code] = { formalized: 0, partly: 0, "statement-only": 0, missing: 0, total: 0 };
+        buckets[code].total++;
+        buckets[code][e.formalization_status] = (buckets[code][e.formalization_status] || 0) + 1;
+      });
+      var rows = Object.keys(buckets).map(function (code) {
+        var b = buckets[code];
+        var name = mscNames[code] || "";
+        return {
+          label: code + (name ? " " + name : ""),
+          code: code,
+          counts: b,
+          total: b.total,
+          gaps: b.total - b.formalized
+        };
+      });
+      rows.sort(function (a, b) { return mode === "gaps" ? b.gaps - a.gaps : b.total - a.total; });
+      var top = rows.slice(0, 12);
+      mscHost.textContent = "";
+      top.forEach(function (row) {
+        var wrap = document.createElement("div");
+        wrap.className = "mh-bar-row";
+        var lab = document.createElement("button");
+        lab.type = "button";
+        lab.textContent = row.label;
+        lab.style.cssText = "text-align:left;background:transparent;color:inherit;border:0;font:inherit;cursor:pointer;padding:0;";
+        lab.addEventListener("click", function () { setMsc(row.code); });
+        var bar = document.createElement("div");
+        bar.className = "mh-bar";
+        ["formalized", "partly", "statement-only", "missing"].forEach(function (st) {
+          if (!row.counts[st]) return;
+          var b = barButton(st, row.counts[st], row.total);
+          var status = st;
+          b.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            document.getElementById("mh-status").value = status;
+            document.getElementById("mh-msc").value = row.code;
+            document.getElementById("mh-status").dispatchEvent(new Event("input"));
+            goStage();
+          });
+          bar.appendChild(b);
+        });
+        var n = document.createElement("span");
+        n.className = "mh-bar-n";
+        n.textContent = String(row.total);
+        wrap.appendChild(lab); wrap.appendChild(bar); wrap.appendChild(n);
+        mscHost.appendChild(wrap);
+      });
+    }
+    var gbtn = document.getElementById("mh-msc-gaps");
+    var abtn = document.getElementById("mh-msc-all");
+    function press(which) {
+      mode = which;
+      if (gbtn) gbtn.setAttribute("aria-pressed", which === "gaps" ? "true" : "false");
+      if (abtn) abtn.setAttribute("aria-pressed", which === "all" ? "true" : "false");
+      drawMsc();
+    }
+    if (gbtn && !gbtn.dataset.bound) {
+      gbtn.dataset.bound = "1";
+      gbtn.addEventListener("click", function () { press("gaps"); });
+      abtn.addEventListener("click", function () { press("all"); });
+    }
+    press("gaps");
+  }
+
   function boot(g) {
     graph = g;
     axioms = g.axioms || [];
@@ -605,7 +814,7 @@
     d1.value = String(depthMax);
     document.getElementById("mh-d1v").textContent = String(depthMax);
     var seen = {};
-    concepts.forEach(function (c) { if (c.msc) seen[c.msc] = true; });
+    concepts.forEach(function (c) { if (c.msc) seen[msc2(c.msc)] = true; });
     var sel = document.getElementById("mh-msc");
     Object.keys(seen).sort().forEach(function (code) {
       var opt = document.createElement("option");
@@ -619,7 +828,9 @@
     window.__mh = {
       get frames() { return frames; }, ready: true,
       concepts: concepts.length, axioms: axioms.map(function (a) { return a.name; }),
-      select: function (id) { select(id, false); },
+      select: function (id) { select(id, false); goStage(); },
+      filterStatus: setStatus,
+      filterMsc: setMsc,
       sliceDepth: function (a, b) {
         d0.value = String(a); d1.value = String(b); d0.dispatchEvent(new Event("input"));
       },
@@ -642,11 +853,13 @@
     if (!initGL()) {
       if (fallback) fallback.hidden = false;
       bind();
+      renderGaps();
       var hash = decodeURIComponent((location.hash || "").replace(/^#/, ""));
       if (byId[hash]) select(hash, false);
       return;
     }
     bind();
+    renderGaps();
     var hash2 = decodeURIComponent((location.hash || "").replace(/^#/, ""));
     if (byId[hash2]) select(hash2, false);
     dirty = true; schedule();
@@ -656,11 +869,15 @@
     fetch(asset("graph.json")).then(function (r) { if (!r.ok) throw new Error("graph " + r.status); return r.json(); }),
     fetch(asset("data.json")).then(function (r) { return r.ok ? r.json() : { entries: [] }; }),
     fetch(asset("snippets.json")).then(function (r) { return r.ok ? r.json() : {}; }),
-    fetch(asset("environment.json")).then(function (r) { return r.ok ? r.json() : { concepts: {} }; })
+    fetch(asset("environment.json")).then(function (r) { return r.ok ? r.json() : { concepts: {} }; }),
+    fetch(asset("audit.json")).then(function (r) { return r.ok ? r.json() : null; })
   ]).then(function (parts) {
-    (parts[1].entries || []).forEach(function (e) { entries[e.id] = e; });
+    entryList = parts[1].entries || [];
+    mscNames = parts[1].msc_names || {};
+    entryList.forEach(function (e) { entries[e.id] = e; });
     snippets = parts[2] || {};
     envById = (parts[3] && parts[3].concepts) || {};
+    auditDoc = parts[4];
     boot(parts[0]);
   }).catch(function (err) {
     if (fallback) { fallback.hidden = false; fallback.appendChild(el("p", "The graph did not load (" + err.message + ").")); }
