@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:riccardobrasca/math2001",
+  "name": "math2001",
+  "owner": "riccardobrasca",
+  "full_name": "riccardobrasca/math2001",
+  "repo_url": "https://github.com/riccardobrasca/demontrer2025",
+  "git_url": "https://github.com/riccardobrasca/demontrer2025",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=3",
+  "created_at_text": "created=2024-11-26T10:18:10Z",
+  "updated_at_text": "updated=2025-06-16T08:06:00Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.3.0",
+  "revision": "816d8ffe9b0e8a4338fe6c356dd3e99652dfc8d9",
+  "dependencies": [
+    "mathlib@0.0.0",
+    "Duper@0.0.0",
+    "autograder@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=5",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "math2001\nriccardobrasca/math2001\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.3.0\nrepo https://github.com/riccardobrasca/demontrer2025\nkeywords \nmsc \ndependencies mathlib@0.0.0 Duper@0.0.0 autograder@0.0.0\nstars stars=3\nupdated updated=2025-06-16T08:06:00Z",
+  "defs": [
+    "math2001",
+    "riccardobrasca/math2001"
+  ]
+}

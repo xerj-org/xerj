@@ -1,0 +1,14 @@
+{
+  "id": "msc:60G44",
+  "name": "60G44 Martingales with continuous parameter",
+  "code": "60G44",
+  "level": "five",
+  "parent": "60Gxx",
+  "top": "60",
+  "text": "Martingales with continuous parameter",
+  "description": "Martingales with continuous parameter",
+  "body": "60G44\nMartingales with continuous parameter\nMartingales with continuous parameter",
+  "defs": [
+    "60G44"
+  ]
+}

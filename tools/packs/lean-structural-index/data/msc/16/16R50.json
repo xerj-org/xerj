@@ -1,0 +1,14 @@
+{
+  "id": "msc:16R50",
+  "name": "16R50 Other kinds of identities (generalized polynomial, rational, involution)",
+  "code": "16R50",
+  "level": "five",
+  "parent": "16Rxx",
+  "top": "16",
+  "text": "Other kinds of identities (generalized polynomial, rational, involution)",
+  "description": "Other kinds of identities (generalized polynomial, rational, involution)",
+  "body": "16R50\nOther kinds of identities (generalized polynomial, rational, involution)\nOther kinds of identities (generalized polynomial, rational, involution)",
+  "defs": [
+    "16R50"
+  ]
+}

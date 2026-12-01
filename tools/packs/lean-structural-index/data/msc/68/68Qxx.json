@@ -1,0 +1,14 @@
+{
+  "id": "msc:68Qxx",
+  "name": "68Qxx Theory of computing",
+  "code": "68Qxx",
+  "level": "three",
+  "parent": "68-XX",
+  "top": "68",
+  "text": "Theory of computing",
+  "description": "Theory of computing",
+  "body": "68Qxx\nTheory of computing\nTheory of computing",
+  "defs": [
+    "68Qxx"
+  ]
+}

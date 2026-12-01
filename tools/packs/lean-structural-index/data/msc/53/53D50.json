@@ -1,0 +1,14 @@
+{
+  "id": "msc:53D50",
+  "name": "53D50 Geometric quantization",
+  "code": "53D50",
+  "level": "five",
+  "parent": "53Dxx",
+  "top": "53",
+  "text": "Geometric quantization",
+  "description": "Geometric quantization",
+  "body": "53D50\nGeometric quantization\nGeometric quantization",
+  "defs": [
+    "53D50"
+  ]
+}

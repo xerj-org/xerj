@@ -1,0 +1,14 @@
+{
+  "id": "msc:53-03",
+  "name": "53-03 History of differential geometry",
+  "code": "53-03",
+  "level": "hyphen",
+  "parent": "53-XX",
+  "top": "53",
+  "text": "History of differential geometry",
+  "description": "History of differential geometry [Consider also classification numbers from Section 01-XX]",
+  "body": "53-03\nHistory of differential geometry\nHistory of differential geometry [Consider also classification numbers from Section 01-XX]",
+  "defs": [
+    "53-03"
+  ]
+}

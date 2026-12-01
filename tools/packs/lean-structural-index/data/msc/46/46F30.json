@@ -1,0 +1,14 @@
+{
+  "id": "msc:46F30",
+  "name": "46F30 Generalized functions for nonlinear analysis (Rosinger, Colombeau, nonstandard, etc.)",
+  "code": "46F30",
+  "level": "five",
+  "parent": "46Fxx",
+  "top": "46",
+  "text": "Generalized functions for nonlinear analysis (Rosinger, Colombeau, nonstandard, etc.)",
+  "description": "Generalized functions for nonlinear analysis (Rosinger, Colombeau, nonstandard, etc.)",
+  "body": "46F30\nGeneralized functions for nonlinear analysis (Rosinger, Colombeau, nonstandard, etc.)\nGeneralized functions for nonlinear analysis (Rosinger, Colombeau, nonstandard, etc.)",
+  "defs": [
+    "46F30"
+  ]
+}

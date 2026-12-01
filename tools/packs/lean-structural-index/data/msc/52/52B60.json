@@ -1,0 +1,14 @@
+{
+  "id": "msc:52B60",
+  "name": "52B60 Isoperimetric problems for polytopes",
+  "code": "52B60",
+  "level": "five",
+  "parent": "52Bxx",
+  "top": "52",
+  "text": "Isoperimetric problems for polytopes",
+  "description": "Isoperimetric problems for polytopes",
+  "body": "52B60\nIsoperimetric problems for polytopes\nIsoperimetric problems for polytopes",
+  "defs": [
+    "52B60"
+  ]
+}

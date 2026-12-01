@@ -1,0 +1,14 @@
+{
+  "id": "msc:35A16",
+  "name": "35A16 Topological and monotonicity methods applied to PDEs",
+  "code": "35A16",
+  "level": "five",
+  "parent": "35Axx",
+  "top": "35",
+  "text": "Topological and monotonicity methods applied to PDEs",
+  "description": "Topological and monotonicity methods applied to PDEs",
+  "body": "35A16\nTopological and monotonicity methods applied to PDEs\nTopological and monotonicity methods applied to PDEs",
+  "defs": [
+    "35A16"
+  ]
+}

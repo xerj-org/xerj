@@ -1,0 +1,14 @@
+{
+  "id": "msc:17B37",
+  "name": "17B37 Quantum groups (quantized enveloping algebras) and related deformations",
+  "code": "17B37",
+  "level": "five",
+  "parent": "17Bxx",
+  "top": "17",
+  "text": "Quantum groups (quantized enveloping algebras) and related deformations",
+  "description": "Quantum groups (quantized enveloping algebras) and related deformations [See also 16T20, 20G42, 81R50, 82B23]",
+  "body": "17B37\nQuantum groups (quantized enveloping algebras) and related deformations\nQuantum groups (quantized enveloping algebras) and related deformations [See also 16T20, 20G42, 81R50, 82B23]",
+  "defs": [
+    "17B37"
+  ]
+}

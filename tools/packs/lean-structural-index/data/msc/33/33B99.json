@@ -1,0 +1,14 @@
+{
+  "id": "msc:33B99",
+  "name": "33B99 Elementary classical functions",
+  "code": "33B99",
+  "level": "five",
+  "parent": "33Bxx",
+  "top": "33",
+  "text": "Elementary classical functions",
+  "description": "None of the above, but in this section",
+  "body": "33B99\nElementary classical functions\nNone of the above, but in this section",
+  "defs": [
+    "33B99"
+  ]
+}

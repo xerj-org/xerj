@@ -1,0 +1,14 @@
+{
+  "id": "msc:92Exx",
+  "name": "92Exx Chemistry",
+  "code": "92Exx",
+  "level": "three",
+  "parent": "92-XX",
+  "top": "92",
+  "text": "Chemistry",
+  "description": "Chemistry \\{For biochemistry, see 92C40\\}",
+  "body": "92Exx\nChemistry\nChemistry \\{For biochemistry, see 92C40\\}",
+  "defs": [
+    "92Exx"
+  ]
+}

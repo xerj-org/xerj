@@ -1,0 +1,14 @@
+{
+  "id": "msc:47J30",
+  "name": "47J30 Variational methods involving nonlinear operators",
+  "code": "47J30",
+  "level": "five",
+  "parent": "47Jxx",
+  "top": "47",
+  "text": "Variational methods involving nonlinear operators",
+  "description": "Variational methods involving nonlinear operators [See also 58Exx]",
+  "body": "47J30\nVariational methods involving nonlinear operators\nVariational methods involving nonlinear operators [See also 58Exx]",
+  "defs": [
+    "47J30"
+  ]
+}

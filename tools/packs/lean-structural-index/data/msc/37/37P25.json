@@ -1,0 +1,14 @@
+{
+  "id": "msc:37P25",
+  "name": "37P25 Dynamical systems over finite ground fields",
+  "code": "37P25",
+  "level": "five",
+  "parent": "37Pxx",
+  "top": "37",
+  "text": "Dynamical systems over finite ground fields",
+  "description": "Dynamical systems over finite ground fields",
+  "body": "37P25\nDynamical systems over finite ground fields\nDynamical systems over finite ground fields",
+  "defs": [
+    "37P25"
+  ]
+}

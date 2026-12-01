@@ -1,0 +1,14 @@
+{
+  "id": "msc:13F40",
+  "name": "13F40 Excellent rings",
+  "code": "13F40",
+  "level": "five",
+  "parent": "13Fxx",
+  "top": "13",
+  "text": "Excellent rings",
+  "description": "Excellent rings",
+  "body": "13F40\nExcellent rings\nExcellent rings",
+  "defs": [
+    "13F40"
+  ]
+}

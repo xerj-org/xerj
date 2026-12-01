@@ -1,0 +1,14 @@
+{
+  "id": "msc:13M10",
+  "name": "13M10 Polynomials and finite commutative rings",
+  "code": "13M10",
+  "level": "five",
+  "parent": "13Mxx",
+  "top": "13",
+  "text": "Polynomials and finite commutative rings",
+  "description": "Polynomials and finite commutative rings",
+  "body": "13M10\nPolynomials and finite commutative rings\nPolynomials and finite commutative rings",
+  "defs": [
+    "13M10"
+  ]
+}

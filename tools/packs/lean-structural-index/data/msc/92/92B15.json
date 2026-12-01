@@ -1,0 +1,14 @@
+{
+  "id": "msc:92B15",
+  "name": "92B15 General biostatistics",
+  "code": "92B15",
+  "level": "five",
+  "parent": "92Bxx",
+  "top": "92",
+  "text": "General biostatistics",
+  "description": "General biostatistics [See also 62P10]",
+  "body": "92B15\nGeneral biostatistics\nGeneral biostatistics [See also 62P10]",
+  "defs": [
+    "92B15"
+  ]
+}

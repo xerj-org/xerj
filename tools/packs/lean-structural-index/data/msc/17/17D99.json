@@ -1,0 +1,14 @@
+{
+  "id": "msc:17D99",
+  "name": "17D99 Other nonassociative rings and algebras",
+  "code": "17D99",
+  "level": "five",
+  "parent": "17Dxx",
+  "top": "17",
+  "text": "Other nonassociative rings and algebras",
+  "description": "None of the above, but in this section",
+  "body": "17D99\nOther nonassociative rings and algebras\nNone of the above, but in this section",
+  "defs": [
+    "17D99"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:20F18",
+  "name": "20F18 Nilpotent groups",
+  "code": "20F18",
+  "level": "five",
+  "parent": "20Fxx",
+  "top": "20",
+  "text": "Nilpotent groups",
+  "description": "Nilpotent groups [See also 20D15]",
+  "body": "20F18\nNilpotent groups\nNilpotent groups [See also 20D15]",
+  "defs": [
+    "20F18"
+  ]
+}

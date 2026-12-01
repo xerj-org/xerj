@@ -1,0 +1,14 @@
+{
+  "id": "msc:05A15",
+  "name": "05A15 Exact enumeration problems, generating functions",
+  "code": "05A15",
+  "level": "five",
+  "parent": "05Axx",
+  "top": "05",
+  "text": "Exact enumeration problems, generating functions",
+  "description": "Exact enumeration problems, generating functions [See also 33Cxx, 33Dxx]",
+  "body": "05A15\nExact enumeration problems, generating functions\nExact enumeration problems, generating functions [See also 33Cxx, 33Dxx]",
+  "defs": [
+    "05A15"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:05C20",
+  "name": "05C20 Directed graphs (digraphs), tournaments",
+  "code": "05C20",
+  "level": "five",
+  "parent": "05Cxx",
+  "top": "05",
+  "text": "Directed graphs (digraphs), tournaments",
+  "description": "Directed graphs (digraphs), tournaments",
+  "body": "05C20\nDirected graphs (digraphs), tournaments\nDirected graphs (digraphs), tournaments",
+  "defs": [
+    "05C20"
+  ]
+}

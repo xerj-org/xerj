@@ -1,0 +1,14 @@
+{
+  "id": "msc:74H55",
+  "name": "74H55 Stability of dynamical problems in solid mechanics",
+  "code": "74H55",
+  "level": "five",
+  "parent": "74Hxx",
+  "top": "74",
+  "text": "Stability of dynamical problems in solid mechanics",
+  "description": "Stability of dynamical problems in solid mechanics",
+  "body": "74H55\nStability of dynamical problems in solid mechanics\nStability of dynamical problems in solid mechanics",
+  "defs": [
+    "74H55"
+  ]
+}

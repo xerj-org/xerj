@@ -1,0 +1,14 @@
+{
+  "id": "msc:20M20",
+  "name": "20M20 Semigroups of transformations, relations, partitions, etc.",
+  "code": "20M20",
+  "level": "five",
+  "parent": "20Mxx",
+  "top": "20",
+  "text": "Semigroups of transformations, relations, partitions, etc.",
+  "description": "Semigroups of transformations, relations, partitions, etc. [See also 47D03, 47H20, 54H15]",
+  "body": "20M20\nSemigroups of transformations, relations, partitions, etc.\nSemigroups of transformations, relations, partitions, etc. [See also 47D03, 47H20, 54H15]",
+  "defs": [
+    "20M20"
+  ]
+}

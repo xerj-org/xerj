@@ -1,0 +1,14 @@
+{
+  "id": "msc:65J20",
+  "name": "65J20 Numerical solutions of ill-posed problems in abstract spaces; regularization",
+  "code": "65J20",
+  "level": "five",
+  "parent": "65Jxx",
+  "top": "65",
+  "text": "Numerical solutions of ill-posed problems in abstract spaces; regularization",
+  "description": "Numerical solutions of ill-posed problems in abstract spaces; regularization",
+  "body": "65J20\nNumerical solutions of ill-posed problems in abstract spaces; regularization\nNumerical solutions of ill-posed problems in abstract spaces; regularization",
+  "defs": [
+    "65J20"
+  ]
+}

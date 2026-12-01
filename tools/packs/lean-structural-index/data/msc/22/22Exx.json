@@ -1,0 +1,14 @@
+{
+  "id": "msc:22Exx",
+  "name": "22Exx Lie groups",
+  "code": "22Exx",
+  "level": "three",
+  "parent": "22-XX",
+  "top": "22",
+  "text": "Lie groups",
+  "description": "Lie groups \\{For the topology of Lie groups and homogeneous spaces, see 57Sxx, 57Txx; for analysis thereon, see 43A80, 43A85, 43A90\\}",
+  "body": "22Exx\nLie groups\nLie groups \\{For the topology of Lie groups and homogeneous spaces, see 57Sxx, 57Txx; for analysis thereon, see 43A80, 43A85, 43A90\\}",
+  "defs": [
+    "22Exx"
+  ]
+}

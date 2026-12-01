@@ -1,0 +1,14 @@
+{
+  "id": "msc:14B05",
+  "name": "14B05 Singularities in algebraic geometry",
+  "code": "14B05",
+  "level": "five",
+  "parent": "14Bxx",
+  "top": "14",
+  "text": "Singularities in algebraic geometry",
+  "description": "Singularities in algebraic geometry [See also 14E15, 14H20, 14J17, 32Sxx, 58Kxx]",
+  "body": "14B05\nSingularities in algebraic geometry\nSingularities in algebraic geometry [See also 14E15, 14H20, 14J17, 32Sxx, 58Kxx]",
+  "defs": [
+    "14B05"
+  ]
+}

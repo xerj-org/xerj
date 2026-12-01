@@ -1,0 +1,14 @@
+{
+  "id": "msc:37A15",
+  "name": "37A15 General groups of measure-preserving transformations and dynamical systems",
+  "code": "37A15",
+  "level": "five",
+  "parent": "37Axx",
+  "top": "37",
+  "text": "General groups of measure-preserving transformations and dynamical systems",
+  "description": "General groups of measure-preserving transformations and dynamical systems [See mainly 22Fxx]",
+  "body": "37A15\nGeneral groups of measure-preserving transformations and dynamical systems\nGeneral groups of measure-preserving transformations and dynamical systems [See mainly 22Fxx]",
+  "defs": [
+    "37A15"
+  ]
+}

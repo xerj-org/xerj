@@ -1,0 +1,14 @@
+{
+  "id": "msc:35B32",
+  "name": "35B32 Bifurcations in context of PDEs",
+  "code": "35B32",
+  "level": "five",
+  "parent": "35Bxx",
+  "top": "35",
+  "text": "Bifurcations in context of PDEs",
+  "description": "Bifurcations in context of PDEs [See also 34C23, 34F10, 34H20, 37F46, 37Gxx, 37H20, 37J20, 37K50, 37L10, 37M20, 47J15, 58E05, 58E07, 58J55]",
+  "body": "35B32\nBifurcations in context of PDEs\nBifurcations in context of PDEs [See also 34C23, 34F10, 34H20, 37F46, 37Gxx, 37H20, 37J20, 37K50, 37L10, 37M20, 47J15, 58E05, 58E07, 58J55]",
+  "defs": [
+    "35B32"
+  ]
+}

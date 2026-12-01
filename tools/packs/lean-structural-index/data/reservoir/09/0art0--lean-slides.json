@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:0art0/lean-slides",
+  "name": "lean-slides",
+  "owner": "0art0",
+  "full_name": "0art0/lean-slides",
+  "repo_url": "https://github.com/0art0/lean-slides",
+  "git_url": "https://github.com/0art0/lean-slides",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "A tool to auto-generate and render slides from Markdown comments in the Lean editor.",
+  "package_license": "GPL-3.0",
+  "version_license": "",
+  "stars_text": "stars=29",
+  "created_at_text": "created=2023-07-30T12:49:43Z",
+  "updated_at_text": "updated=2026-11-23T19:41:39Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.36.0-rc2",
+  "revision": "eb5f98fd9619aec9e9262382223c3d68fe208356",
+  "dependencies": [
+    "leanprover-community/proofwidgets@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "lean-slides\n0art0/lean-slides\nA tool to auto-generate and render slides from Markdown comments in the Lean editor.\nlicense GPL-3.0\ntoolchain leanprover/lean4:v4.36.0-rc2\nrepo https://github.com/0art0/lean-slides\nkeywords \nmsc \ndependencies leanprover-community/proofwidgets@0.0.0\nstars stars=29\nupdated updated=2026-11-23T19:41:39Z",
+  "defs": [
+    "lean-slides",
+    "0art0/lean-slides"
+  ]
+}

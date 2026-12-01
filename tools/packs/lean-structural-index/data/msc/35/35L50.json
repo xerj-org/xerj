@@ -1,0 +1,14 @@
+{
+  "id": "msc:35L50",
+  "name": "35L50 Initial-boundary value problems for first-order hyperbolic systems",
+  "code": "35L50",
+  "level": "five",
+  "parent": "35Lxx",
+  "top": "35",
+  "text": "Initial-boundary value problems for first-order hyperbolic systems",
+  "description": "Initial-boundary value problems for first-order hyperbolic systems",
+  "body": "35L50\nInitial-boundary value problems for first-order hyperbolic systems\nInitial-boundary value problems for first-order hyperbolic systems",
+  "defs": [
+    "35L50"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:74N99",
+  "name": "74N99 Phase transformations in solids",
+  "code": "74N99",
+  "level": "five",
+  "parent": "74Nxx",
+  "top": "74",
+  "text": "Phase transformations in solids",
+  "description": "None of the above, but in this section",
+  "body": "74N99\nPhase transformations in solids\nNone of the above, but in this section",
+  "defs": [
+    "74N99"
+  ]
+}

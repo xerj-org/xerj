@@ -1,0 +1,14 @@
+{
+  "id": "msc:65D07",
+  "name": "65D07 Numerical computation using splines",
+  "code": "65D07",
+  "level": "five",
+  "parent": "65Dxx",
+  "top": "65",
+  "text": "Numerical computation using splines",
+  "description": "Numerical computation using splines",
+  "body": "65D07\nNumerical computation using splines\nNumerical computation using splines",
+  "defs": [
+    "65D07"
+  ]
+}

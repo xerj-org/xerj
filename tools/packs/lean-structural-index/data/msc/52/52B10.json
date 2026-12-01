@@ -1,0 +1,14 @@
+{
+  "id": "msc:52B10",
+  "name": "52B10 Three-dimensional polytopes",
+  "code": "52B10",
+  "level": "five",
+  "parent": "52Bxx",
+  "top": "52",
+  "text": "Three-dimensional polytopes",
+  "description": "Three-dimensional polytopes",
+  "body": "52B10\nThree-dimensional polytopes\nThree-dimensional polytopes",
+  "defs": [
+    "52B10"
+  ]
+}

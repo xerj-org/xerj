@@ -1,0 +1,14 @@
+{
+  "id": "msc:51E12",
+  "name": "51E12 Generalized quadrangles and generalized polygons in finite geometry",
+  "code": "51E12",
+  "level": "five",
+  "parent": "51Exx",
+  "top": "51",
+  "text": "Generalized quadrangles and generalized polygons in finite geometry",
+  "description": "Generalized quadrangles and generalized polygons in finite geometry",
+  "body": "51E12\nGeneralized quadrangles and generalized polygons in finite geometry\nGeneralized quadrangles and generalized polygons in finite geometry",
+  "defs": [
+    "51E12"
+  ]
+}

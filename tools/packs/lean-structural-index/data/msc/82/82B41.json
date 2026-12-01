@@ -1,0 +1,14 @@
+{
+  "id": "msc:82B41",
+  "name": "82B41 Random walks, random surfaces, lattice animals, etc. in equilibrium statistical mechanics",
+  "code": "82B41",
+  "level": "five",
+  "parent": "82Bxx",
+  "top": "82",
+  "text": "Random walks, random surfaces, lattice animals, etc. in equilibrium statistical mechanics",
+  "description": "Random walks, random surfaces, lattice animals, etc. in equilibrium statistical mechanics [See also 60G50, 82C41]",
+  "body": "82B41\nRandom walks, random surfaces, lattice animals, etc. in equilibrium statistical mechanics\nRandom walks, random surfaces, lattice animals, etc. in equilibrium statistical mechanics [See also 60G50, 82C41]",
+  "defs": [
+    "82B41"
+  ]
+}

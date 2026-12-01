@@ -1,0 +1,14 @@
+{
+  "id": "msc:60J27",
+  "name": "60J27 Continuous-time Markov processes on discrete state spaces",
+  "code": "60J27",
+  "level": "five",
+  "parent": "60Jxx",
+  "top": "60",
+  "text": "Continuous-time Markov processes on discrete state spaces",
+  "description": "Continuous-time Markov processes on discrete state spaces",
+  "body": "60J27\nContinuous-time Markov processes on discrete state spaces\nContinuous-time Markov processes on discrete state spaces",
+  "defs": [
+    "60J27"
+  ]
+}

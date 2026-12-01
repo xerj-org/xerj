@@ -1,0 +1,14 @@
+{
+  "id": "msc:15-01",
+  "name": "15-01 Introductory exposition (textbooks, tutorial papers, etc.) pertaining to linear algebra",
+  "code": "15-01",
+  "level": "hyphen",
+  "parent": "15-XX",
+  "top": "15",
+  "text": "Introductory exposition (textbooks, tutorial papers, etc.) pertaining to linear algebra",
+  "description": "Introductory exposition (textbooks, tutorial papers, etc.) pertaining to linear algebra",
+  "body": "15-01\nIntroductory exposition (textbooks, tutorial papers, etc.) pertaining to linear algebra\nIntroductory exposition (textbooks, tutorial papers, etc.) pertaining to linear algebra",
+  "defs": [
+    "15-01"
+  ]
+}

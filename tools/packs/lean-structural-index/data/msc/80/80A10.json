@@ -1,0 +1,14 @@
+{
+  "id": "msc:80A10",
+  "name": "80A10 Classical and relativistic thermodynamics",
+  "code": "80A10",
+  "level": "five",
+  "parent": "80Axx",
+  "top": "80",
+  "text": "Classical and relativistic thermodynamics",
+  "description": "Classical and relativistic thermodynamics",
+  "body": "80A10\nClassical and relativistic thermodynamics\nClassical and relativistic thermodynamics",
+  "defs": [
+    "80A10"
+  ]
+}

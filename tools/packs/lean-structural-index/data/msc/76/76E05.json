@@ -1,0 +1,14 @@
+{
+  "id": "msc:76E05",
+  "name": "76E05 Parallel shear flows in hydrodynamic stability",
+  "code": "76E05",
+  "level": "five",
+  "parent": "76Exx",
+  "top": "76",
+  "text": "Parallel shear flows in hydrodynamic stability",
+  "description": "Parallel shear flows in hydrodynamic stability",
+  "body": "76E05\nParallel shear flows in hydrodynamic stability\nParallel shear flows in hydrodynamic stability",
+  "defs": [
+    "76E05"
+  ]
+}

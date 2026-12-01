@@ -1,0 +1,14 @@
+{
+  "id": "msc:32G05",
+  "name": "32G05 Deformations of complex structures",
+  "code": "32G05",
+  "level": "five",
+  "parent": "32Gxx",
+  "top": "32",
+  "text": "Deformations of complex structures",
+  "description": "Deformations of complex structures [See also 13D10, 16S80, 58H10, 58H15]",
+  "body": "32G05\nDeformations of complex structures\nDeformations of complex structures [See also 13D10, 16S80, 58H10, 58H15]",
+  "defs": [
+    "32G05"
+  ]
+}

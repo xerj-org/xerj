@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:optsuite/optlib",
+  "name": "optlib",
+  "owner": "optsuite",
+  "full_name": "optsuite/optlib",
+  "repo_url": "https://github.com/optsuite/optlib",
+  "git_url": "https://github.com/optsuite/optlib",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=117",
+  "created_at_text": "created=2023-09-13T11:02:59Z",
+  "updated_at_text": "updated=2026-11-23T19:20:52Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.13.0",
+  "revision": "5da27c5f95aa6a8a45b8c14b968ade4c13ff18c3",
+  "dependencies": [
+    "mathlib@0.0.0",
+    "doc-gen4@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=11",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "optlib\noptsuite/optlib\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.13.0\nrepo https://github.com/optsuite/optlib\nkeywords \nmsc \ndependencies mathlib@0.0.0 doc-gen4@0.0.0\nstars stars=117\nupdated updated=2026-11-23T19:20:52Z",
+  "defs": [
+    "optlib",
+    "optsuite/optlib"
+  ]
+}

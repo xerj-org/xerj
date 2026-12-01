@@ -1,0 +1,14 @@
+{
+  "id": "msc:35C05",
+  "name": "35C05 Solutions to PDEs in closed form",
+  "code": "35C05",
+  "level": "five",
+  "parent": "35Cxx",
+  "top": "35",
+  "text": "Solutions to PDEs in closed form",
+  "description": "Solutions to PDEs in closed form",
+  "body": "35C05\nSolutions to PDEs in closed form\nSolutions to PDEs in closed form",
+  "defs": [
+    "35C05"
+  ]
+}

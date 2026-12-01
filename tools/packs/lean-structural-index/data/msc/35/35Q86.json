@@ -1,0 +1,14 @@
+{
+  "id": "msc:35Q86",
+  "name": "35Q86 PDEs in connection with geophysics",
+  "code": "35Q86",
+  "level": "five",
+  "parent": "35Qxx",
+  "top": "35",
+  "text": "PDEs in connection with geophysics",
+  "description": "PDEs in connection with geophysics",
+  "body": "35Q86\nPDEs in connection with geophysics\nPDEs in connection with geophysics",
+  "defs": [
+    "35Q86"
+  ]
+}

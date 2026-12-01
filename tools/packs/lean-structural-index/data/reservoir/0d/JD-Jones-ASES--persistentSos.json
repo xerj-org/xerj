@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:JD-Jones-ASES/persistentSos",
+  "name": "persistentSos",
+  "owner": "JD-Jones-ASES",
+  "full_name": "JD-Jones-ASES/persistentSos",
+  "repo_url": "https://github.com/JD-Jones-ASES/persistent-sos",
+  "git_url": "https://github.com/JD-Jones-ASES/persistent-sos",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Explicit persistent failure of Euclidean quartic sum-of-squares exactness, formalized in Lean.",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2026-10-10T20:06:07Z",
+  "updated_at_text": "updated=2026-10-18T23:13:01Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.35.0-rc3",
+  "revision": "54dc5a01cc16e850e3350ba0aa1bd8a8e5b67c5d",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "persistentSos\nJD-Jones-ASES/persistentSos\nExplicit persistent failure of Euclidean quartic sum-of-squares exactness, formalized in Lean.\nlicense MIT\ntoolchain leanprover/lean4:v4.35.0-rc3\nrepo https://github.com/JD-Jones-ASES/persistent-sos\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=2\nupdated updated=2026-10-18T23:13:01Z",
+  "defs": [
+    "persistentSos",
+    "JD-Jones-ASES/persistentSos"
+  ]
+}

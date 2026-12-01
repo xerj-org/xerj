@@ -1,0 +1,14 @@
+{
+  "id": "msc:35E15",
+  "name": "35E15 Initial value problems for PDEs and systems of PDEs with constant coefficients",
+  "code": "35E15",
+  "level": "five",
+  "parent": "35Exx",
+  "top": "35",
+  "text": "Initial value problems for PDEs and systems of PDEs with constant coefficients",
+  "description": "Initial value problems for PDEs and systems of PDEs with constant coefficients",
+  "body": "35E15\nInitial value problems for PDEs and systems of PDEs with constant coefficients\nInitial value problems for PDEs and systems of PDEs with constant coefficients",
+  "defs": [
+    "35E15"
+  ]
+}

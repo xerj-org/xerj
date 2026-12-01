@@ -1,0 +1,14 @@
+{
+  "id": "msc:32A08",
+  "name": "32A08 Polynomials and rational functions of several complex variables",
+  "code": "32A08",
+  "level": "five",
+  "parent": "32Axx",
+  "top": "32",
+  "text": "Polynomials and rational functions of several complex variables",
+  "description": "Polynomials and rational functions of several complex variables",
+  "body": "32A08\nPolynomials and rational functions of several complex variables\nPolynomials and rational functions of several complex variables",
+  "defs": [
+    "32A08"
+  ]
+}

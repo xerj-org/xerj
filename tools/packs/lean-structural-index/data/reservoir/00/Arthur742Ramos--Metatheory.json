@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:Arthur742Ramos/Metatheory",
+  "name": "Metatheory",
+  "owner": "Arthur742Ramos",
+  "full_name": "Arthur742Ramos/Metatheory",
+  "repo_url": "https://github.com/Arthur742Ramos/Metatheory",
+  "git_url": "https://github.com/Arthur742Ramos/Metatheory",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=7",
+  "created_at_text": "created=2025-12-08T00:06:57Z",
+  "updated_at_text": "updated=2026-09-01T21:05:41Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.24.0",
+  "revision": "70bae8432e9eafb1cb91a0cab9c89932820873ac",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Metatheory\nArthur742Ramos/Metatheory\n\nlicense MIT\ntoolchain leanprover/lean4:v4.24.0\nrepo https://github.com/Arthur742Ramos/Metatheory\nkeywords \nmsc \ndependencies \nstars stars=7\nupdated updated=2026-09-01T21:05:41Z",
+  "defs": [
+    "Metatheory",
+    "Arthur742Ramos/Metatheory"
+  ]
+}

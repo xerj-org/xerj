@@ -1,0 +1,14 @@
+{
+  "id": "msc:11R42",
+  "name": "11R42 Zeta functions and \\(L\\)-functions of number fields",
+  "code": "11R42",
+  "level": "five",
+  "parent": "11Rxx",
+  "top": "11",
+  "text": "Zeta functions and \\(L\\)-functions of number fields",
+  "description": "Zeta functions and \\(L\\)-functions of number fields [See also 11M41, 19F27]",
+  "body": "11R42\nZeta functions and \\(L\\)-functions of number fields\nZeta functions and \\(L\\)-functions of number fields [See also 11M41, 19F27]",
+  "defs": [
+    "11R42"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:11B83",
+  "name": "11B83 Special sequences and polynomials",
+  "code": "11B83",
+  "level": "five",
+  "parent": "11Bxx",
+  "top": "11",
+  "text": "Special sequences and polynomials",
+  "description": "Special sequences and polynomials",
+  "body": "11B83\nSpecial sequences and polynomials\nSpecial sequences and polynomials",
+  "defs": [
+    "11B83"
+  ]
+}

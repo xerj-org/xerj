@@ -1,0 +1,14 @@
+{
+  "id": "msc:11J25",
+  "name": "11J25 Diophantine inequalities",
+  "code": "11J25",
+  "level": "five",
+  "parent": "11Jxx",
+  "top": "11",
+  "text": "Diophantine inequalities",
+  "description": "Diophantine inequalities [See also 11D75]",
+  "body": "11J25\nDiophantine inequalities\nDiophantine inequalities [See also 11D75]",
+  "defs": [
+    "11J25"
+  ]
+}

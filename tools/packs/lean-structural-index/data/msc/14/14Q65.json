@@ -1,0 +1,14 @@
+{
+  "id": "msc:14Q65",
+  "name": "14Q65 Geometric aspects of numerical algebraic geometry",
+  "code": "14Q65",
+  "level": "five",
+  "parent": "14Qxx",
+  "top": "14",
+  "text": "Geometric aspects of numerical algebraic geometry",
+  "description": "Geometric aspects of numerical algebraic geometry [See also 65H14]",
+  "body": "14Q65\nGeometric aspects of numerical algebraic geometry\nGeometric aspects of numerical algebraic geometry [See also 65H14]",
+  "defs": [
+    "14Q65"
+  ]
+}

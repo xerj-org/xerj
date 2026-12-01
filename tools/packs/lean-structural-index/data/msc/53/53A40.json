@@ -1,0 +1,14 @@
+{
+  "id": "msc:53A40",
+  "name": "53A40 Other special differential geometries",
+  "code": "53A40",
+  "level": "five",
+  "parent": "53Axx",
+  "top": "53",
+  "text": "Other special differential geometries",
+  "description": "Other special differential geometries",
+  "body": "53A40\nOther special differential geometries\nOther special differential geometries",
+  "defs": [
+    "53A40"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:google-deepmind/minif2f",
+  "name": "minif2f",
+  "owner": "google-deepmind",
+  "full_name": "google-deepmind/minif2f",
+  "repo_url": "https://github.com/google-deepmind/miniF2F",
+  "git_url": "https://github.com/google-deepmind/miniF2F",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "A fork of openai/miniF2F adapted to Lean 4, with corrections to formalizations and informal descriptions. for human readers.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=15",
+  "created_at_text": "created=2025-08-01T18:01:14Z",
+  "updated_at_text": "updated=2026-10-08T04:13:23Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.27.0",
+  "revision": "f0a20e14c1eeccd859d51bb4c2b3ee487889c303",
+  "dependencies": [
+    "google-deepmind/formal_conjectures@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=9",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "minif2f\ngoogle-deepmind/minif2f\nA fork of openai/miniF2F adapted to Lean 4, with corrections to formalizations and informal descriptions. for human readers.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.27.0\nrepo https://github.com/google-deepmind/miniF2F\nkeywords \nmsc \ndependencies google-deepmind/formal_conjectures@0.0.0\nstars stars=15\nupdated updated=2026-10-08T04:13:23Z",
+  "defs": [
+    "minif2f",
+    "google-deepmind/minif2f"
+  ]
+}

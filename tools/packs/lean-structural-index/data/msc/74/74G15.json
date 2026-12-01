@@ -1,0 +1,14 @@
+{
+  "id": "msc:74G15",
+  "name": "74G15 Numerical approximation of solutions of equilibrium problems in solid mechanics",
+  "code": "74G15",
+  "level": "five",
+  "parent": "74Gxx",
+  "top": "74",
+  "text": "Numerical approximation of solutions of equilibrium problems in solid mechanics",
+  "description": "Numerical approximation of solutions of equilibrium problems in solid mechanics",
+  "body": "74G15\nNumerical approximation of solutions of equilibrium problems in solid mechanics\nNumerical approximation of solutions of equilibrium problems in solid mechanics",
+  "defs": [
+    "74G15"
+  ]
+}

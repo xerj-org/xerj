@@ -1,0 +1,14 @@
+{
+  "id": "msc:76A30",
+  "name": "76A30 Traffic and pedestrian flow models",
+  "code": "76A30",
+  "level": "five",
+  "parent": "76Axx",
+  "top": "76",
+  "text": "Traffic and pedestrian flow models",
+  "description": "Traffic and pedestrian flow models",
+  "body": "76A30\nTraffic and pedestrian flow models\nTraffic and pedestrian flow models",
+  "defs": [
+    "76A30"
+  ]
+}

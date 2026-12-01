@@ -1,0 +1,14 @@
+{
+  "id": "msc:11F80",
+  "name": "11F80 Galois representations",
+  "code": "11F80",
+  "level": "five",
+  "parent": "11Fxx",
+  "top": "11",
+  "text": "Galois representations",
+  "description": "Galois representations",
+  "body": "11F80\nGalois representations\nGalois representations",
+  "defs": [
+    "11F80"
+  ]
+}

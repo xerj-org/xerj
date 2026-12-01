@@ -1,0 +1,14 @@
+{
+  "id": "msc:22A26",
+  "name": "22A26 Topological semilattices, lattices and applications",
+  "code": "22A26",
+  "level": "five",
+  "parent": "22Axx",
+  "top": "22",
+  "text": "Topological semilattices, lattices and applications",
+  "description": "Topological semilattices, lattices and applications [See also 06B30, 06B35, 06F30]",
+  "body": "22A26\nTopological semilattices, lattices and applications\nTopological semilattices, lattices and applications [See also 06B30, 06B35, 06F30]",
+  "defs": [
+    "22A26"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:06F20",
+  "name": "06F20 Ordered abelian groups, Riesz groups, ordered linear spaces",
+  "code": "06F20",
+  "level": "five",
+  "parent": "06Fxx",
+  "top": "06",
+  "text": "Ordered abelian groups, Riesz groups, ordered linear spaces",
+  "description": "Ordered abelian groups, Riesz groups, ordered linear spaces [See also 46A40]",
+  "body": "06F20\nOrdered abelian groups, Riesz groups, ordered linear spaces\nOrdered abelian groups, Riesz groups, ordered linear spaces [See also 46A40]",
+  "defs": [
+    "06F20"
+  ]
+}

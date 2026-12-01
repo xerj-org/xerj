@@ -1,0 +1,14 @@
+{
+  "id": "msc:55N07",
+  "name": "55N07 Steenrod-Sitnikov homologies",
+  "code": "55N07",
+  "level": "five",
+  "parent": "55Nxx",
+  "top": "55",
+  "text": "Steenrod-Sitnikov homologies",
+  "description": "Steenrod-Sitnikov homologies",
+  "body": "55N07\nSteenrod-Sitnikov homologies\nSteenrod-Sitnikov homologies",
+  "defs": [
+    "55N07"
+  ]
+}

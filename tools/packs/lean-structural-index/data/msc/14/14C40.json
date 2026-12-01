@@ -1,0 +1,14 @@
+{
+  "id": "msc:14C40",
+  "name": "14C40 Riemann-Roch theorems",
+  "code": "14C40",
+  "level": "five",
+  "parent": "14Cxx",
+  "top": "14",
+  "text": "Riemann-Roch theorems",
+  "description": "Riemann-Roch theorems [See also 19E20, 19L10]",
+  "body": "14C40\nRiemann-Roch theorems\nRiemann-Roch theorems [See also 19E20, 19L10]",
+  "defs": [
+    "14C40"
+  ]
+}

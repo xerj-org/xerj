@@ -1,0 +1,14 @@
+{
+  "id": "msc:70F15",
+  "name": "70F15 Celestial mechanics",
+  "code": "70F15",
+  "level": "five",
+  "parent": "70Fxx",
+  "top": "70",
+  "text": "Celestial mechanics",
+  "description": "Celestial mechanics",
+  "body": "70F15\nCelestial mechanics\nCelestial mechanics",
+  "defs": [
+    "70F15"
+  ]
+}

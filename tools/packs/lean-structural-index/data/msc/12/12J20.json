@@ -1,0 +1,14 @@
+{
+  "id": "msc:12J20",
+  "name": "12J20 General valuation theory for fields",
+  "code": "12J20",
+  "level": "five",
+  "parent": "12Jxx",
+  "top": "12",
+  "text": "General valuation theory for fields",
+  "description": "General valuation theory for fields [See also 13A18]",
+  "body": "12J20\nGeneral valuation theory for fields\nGeneral valuation theory for fields [See also 13A18]",
+  "defs": [
+    "12J20"
+  ]
+}

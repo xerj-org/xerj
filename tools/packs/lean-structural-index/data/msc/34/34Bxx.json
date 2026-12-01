@@ -1,0 +1,14 @@
+{
+  "id": "msc:34Bxx",
+  "name": "34Bxx Boundary value problems for ordinary differential equations",
+  "code": "34Bxx",
+  "level": "three",
+  "parent": "34-XX",
+  "top": "34",
+  "text": "Boundary value problems for ordinary differential equations",
+  "description": "Boundary value problems for ordinary differential equations \\{For ordinary differential operators, see 34Lxx\\}",
+  "body": "34Bxx\nBoundary value problems for ordinary differential equations\nBoundary value problems for ordinary differential equations \\{For ordinary differential operators, see 34Lxx\\}",
+  "defs": [
+    "34Bxx"
+  ]
+}

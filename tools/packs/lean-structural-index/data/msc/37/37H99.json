@@ -1,0 +1,14 @@
+{
+  "id": "msc:37H99",
+  "name": "37H99 Random dynamical systems",
+  "code": "37H99",
+  "level": "five",
+  "parent": "37Hxx",
+  "top": "37",
+  "text": "Random dynamical systems",
+  "description": "None of the above, but in this section",
+  "body": "37H99\nRandom dynamical systems\nNone of the above, but in this section",
+  "defs": [
+    "37H99"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:35L35",
+  "name": "35L35 Initial-boundary value problems for higher-order hyperbolic equations",
+  "code": "35L35",
+  "level": "five",
+  "parent": "35Lxx",
+  "top": "35",
+  "text": "Initial-boundary value problems for higher-order hyperbolic equations",
+  "description": "Initial-boundary value problems for higher-order hyperbolic equations",
+  "body": "35L35\nInitial-boundary value problems for higher-order hyperbolic equations\nInitial-boundary value problems for higher-order hyperbolic equations",
+  "defs": [
+    "35L35"
+  ]
+}

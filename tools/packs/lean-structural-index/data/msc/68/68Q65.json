@@ -1,0 +1,14 @@
+{
+  "id": "msc:68Q65",
+  "name": "68Q65 Abstract data types; algebraic specification",
+  "code": "68Q65",
+  "level": "five",
+  "parent": "68Qxx",
+  "top": "68",
+  "text": "Abstract data types; algebraic specification",
+  "description": "Abstract data types; algebraic specification [See also 18C50]",
+  "body": "68Q65\nAbstract data types; algebraic specification\nAbstract data types; algebraic specification [See also 18C50]",
+  "defs": [
+    "68Q65"
+  ]
+}

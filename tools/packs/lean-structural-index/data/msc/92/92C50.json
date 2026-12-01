@@ -1,0 +1,14 @@
+{
+  "id": "msc:92C50",
+  "name": "92C50 Medical applications (general)",
+  "code": "92C50",
+  "level": "five",
+  "parent": "92Cxx",
+  "top": "92",
+  "text": "Medical applications (general)",
+  "description": "Medical applications (general)",
+  "body": "92C50\nMedical applications (general)\nMedical applications (general)",
+  "defs": [
+    "92C50"
+  ]
+}

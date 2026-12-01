@@ -1,0 +1,14 @@
+{
+  "id": "msc:32U40",
+  "name": "32U40 Currents",
+  "code": "32U40",
+  "level": "five",
+  "parent": "32Uxx",
+  "top": "32",
+  "text": "Currents",
+  "description": "Currents",
+  "body": "32U40\nCurrents\nCurrents",
+  "defs": [
+    "32U40"
+  ]
+}

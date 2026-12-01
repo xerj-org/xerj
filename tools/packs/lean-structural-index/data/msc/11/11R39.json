@@ -1,0 +1,14 @@
+{
+  "id": "msc:11R39",
+  "name": "11R39 Langlands-Weil conjectures, nonabelian class field theory",
+  "code": "11R39",
+  "level": "five",
+  "parent": "11Rxx",
+  "top": "11",
+  "text": "Langlands-Weil conjectures, nonabelian class field theory",
+  "description": "Langlands-Weil conjectures, nonabelian class field theory [See also 11Fxx, 22E55]",
+  "body": "11R39\nLanglands-Weil conjectures, nonabelian class field theory\nLanglands-Weil conjectures, nonabelian class field theory [See also 11Fxx, 22E55]",
+  "defs": [
+    "11R39"
+  ]
+}

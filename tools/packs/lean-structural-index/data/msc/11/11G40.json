@@ -1,0 +1,14 @@
+{
+  "id": "msc:11G40",
+  "name": "11G40 \\(L\\)-functions of varieties over global fields; Birch-Swinnerton-Dyer conjecture",
+  "code": "11G40",
+  "level": "five",
+  "parent": "11Gxx",
+  "top": "11",
+  "text": "\\(L\\)-functions of varieties over global fields; Birch-Swinnerton-Dyer conjecture",
+  "description": "\\(L\\)-functions of varieties over global fields; Birch-Swinnerton-Dyer conjecture [See also 14G10]",
+  "body": "11G40\n\\(L\\)-functions of varieties over global fields; Birch-Swinnerton-Dyer conjecture\n\\(L\\)-functions of varieties over global fields; Birch-Swinnerton-Dyer conjecture [See also 14G10]",
+  "defs": [
+    "11G40"
+  ]
+}

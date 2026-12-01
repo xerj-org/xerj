@@ -1,0 +1,14 @@
+{
+  "id": "msc:14K25",
+  "name": "14K25 Theta functions and abelian varieties",
+  "code": "14K25",
+  "level": "five",
+  "parent": "14Kxx",
+  "top": "14",
+  "text": "Theta functions and abelian varieties",
+  "description": "Theta functions and abelian varieties [See also 14H42]",
+  "body": "14K25\nTheta functions and abelian varieties\nTheta functions and abelian varieties [See also 14H42]",
+  "defs": [
+    "14K25"
+  ]
+}

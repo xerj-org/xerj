@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:Geoc2022/Game",
+  "name": "Game",
+  "owner": "Geoc2022",
+  "full_name": "Geoc2022/Game",
+  "repo_url": "https://github.com/Geoc2022/AlgebraGame",
+  "git_url": "https://github.com/Geoc2022/AlgebraGame",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=3",
+  "created_at_text": "created=2024-01-03T17:26:02Z",
+  "updated_at_text": "updated=2026-01-11T00:04:39Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.23.0",
+  "revision": "8d7511517ed6c55ee04ae01cbf7d78409111444c",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0",
+    "hhu-adam/GameServer@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=9",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Game\nGeoc2022/Game\n\nlicense MIT\ntoolchain leanprover/lean4:v4.23.0\nrepo https://github.com/Geoc2022/AlgebraGame\nkeywords \nmsc \ndependencies leanprover-community/mathlib@0.0.0 hhu-adam/GameServer@0.0.0\nstars stars=3\nupdated updated=2026-01-11T00:04:39Z",
+  "defs": [
+    "Game",
+    "Geoc2022/Game"
+  ]
+}

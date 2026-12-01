@@ -1,0 +1,14 @@
+{
+  "id": "msc:22E50",
+  "name": "22E50 Representations of Lie and linear algebraic groups over local fields",
+  "code": "22E50",
+  "level": "five",
+  "parent": "22Exx",
+  "top": "22",
+  "text": "Representations of Lie and linear algebraic groups over local fields",
+  "description": "Representations of Lie and linear algebraic groups over local fields [See also 11F70, 20G05]",
+  "body": "22E50\nRepresentations of Lie and linear algebraic groups over local fields\nRepresentations of Lie and linear algebraic groups over local fields [See also 11F70, 20G05]",
+  "defs": [
+    "22E50"
+  ]
+}

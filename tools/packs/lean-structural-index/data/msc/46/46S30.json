@@ -1,0 +1,14 @@
+{
+  "id": "msc:46S30",
+  "name": "46S30 Constructive functional analysis",
+  "code": "46S30",
+  "level": "five",
+  "parent": "46Sxx",
+  "top": "46",
+  "text": "Constructive functional analysis",
+  "description": "Constructive functional analysis [See also 03F60]",
+  "body": "46S30\nConstructive functional analysis\nConstructive functional analysis [See also 03F60]",
+  "defs": [
+    "46S30"
+  ]
+}

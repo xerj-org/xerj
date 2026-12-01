@@ -1,0 +1,14 @@
+{
+  "id": "msc:74N15",
+  "name": "74N15 Analysis of microstructure in solids",
+  "code": "74N15",
+  "level": "five",
+  "parent": "74Nxx",
+  "top": "74",
+  "text": "Analysis of microstructure in solids",
+  "description": "Analysis of microstructure in solids",
+  "body": "74N15\nAnalysis of microstructure in solids\nAnalysis of microstructure in solids",
+  "defs": [
+    "74N15"
+  ]
+}

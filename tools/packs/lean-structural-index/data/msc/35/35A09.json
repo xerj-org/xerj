@@ -1,0 +1,14 @@
+{
+  "id": "msc:35A09",
+  "name": "35A09 Classical solutions to PDEs",
+  "code": "35A09",
+  "level": "five",
+  "parent": "35Axx",
+  "top": "35",
+  "text": "Classical solutions to PDEs",
+  "description": "Classical solutions to PDEs",
+  "body": "35A09\nClassical solutions to PDEs\nClassical solutions to PDEs",
+  "defs": [
+    "35A09"
+  ]
+}

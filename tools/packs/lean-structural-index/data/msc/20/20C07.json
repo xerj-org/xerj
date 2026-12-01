@@ -1,0 +1,14 @@
+{
+  "id": "msc:20C07",
+  "name": "20C07 Group rings of infinite groups and their modules (group-theoretic aspects)",
+  "code": "20C07",
+  "level": "five",
+  "parent": "20Cxx",
+  "top": "20",
+  "text": "Group rings of infinite groups and their modules (group-theoretic aspects)",
+  "description": "Group rings of infinite groups and their modules (group-theoretic aspects) [See also 16S34]",
+  "body": "20C07\nGroup rings of infinite groups and their modules (group-theoretic aspects)\nGroup rings of infinite groups and their modules (group-theoretic aspects) [See also 16S34]",
+  "defs": [
+    "20C07"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:82D77",
+  "name": "82D77 Quantum waveguides, quantum wires",
+  "code": "82D77",
+  "level": "five",
+  "parent": "82Dxx",
+  "top": "82",
+  "text": "Quantum waveguides, quantum wires",
+  "description": "Quantum waveguides, quantum wires [See also 78A50]",
+  "body": "82D77\nQuantum waveguides, quantum wires\nQuantum waveguides, quantum wires [See also 78A50]",
+  "defs": [
+    "82D77"
+  ]
+}

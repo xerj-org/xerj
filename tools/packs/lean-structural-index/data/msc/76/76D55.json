@@ -1,0 +1,14 @@
+{
+  "id": "msc:76D55",
+  "name": "76D55 Flow control and optimization for incompressible viscous fluids",
+  "code": "76D55",
+  "level": "five",
+  "parent": "76Dxx",
+  "top": "76",
+  "text": "Flow control and optimization for incompressible viscous fluids",
+  "description": "Flow control and optimization for incompressible viscous fluids [See also 49Q10, 93C20, 93C95]",
+  "body": "76D55\nFlow control and optimization for incompressible viscous fluids\nFlow control and optimization for incompressible viscous fluids [See also 49Q10, 93C20, 93C95]",
+  "defs": [
+    "76D55"
+  ]
+}

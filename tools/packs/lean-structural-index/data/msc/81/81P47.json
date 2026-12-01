@@ -1,0 +1,14 @@
+{
+  "id": "msc:81P47",
+  "name": "81P47 Quantum channels, fidelity",
+  "code": "81P47",
+  "level": "five",
+  "parent": "81Pxx",
+  "top": "81",
+  "text": "Quantum channels, fidelity",
+  "description": "Quantum channels, fidelity [See also 94A40]",
+  "body": "81P47\nQuantum channels, fidelity\nQuantum channels, fidelity [See also 94A40]",
+  "defs": [
+    "81P47"
+  ]
+}

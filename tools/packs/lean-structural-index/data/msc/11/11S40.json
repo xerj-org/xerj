@@ -1,0 +1,14 @@
+{
+  "id": "msc:11S40",
+  "name": "11S40 Zeta functions and \\(L\\)-functions",
+  "code": "11S40",
+  "level": "five",
+  "parent": "11Sxx",
+  "top": "11",
+  "text": "Zeta functions and \\(L\\)-functions",
+  "description": "Zeta functions and \\(L\\)-functions [See also 11M41, 19F27]",
+  "body": "11S40\nZeta functions and \\(L\\)-functions\nZeta functions and \\(L\\)-functions [See also 11M41, 19F27]",
+  "defs": [
+    "11S40"
+  ]
+}

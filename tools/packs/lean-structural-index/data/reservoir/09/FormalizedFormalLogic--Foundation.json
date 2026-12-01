@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:FormalizedFormalLogic/Foundation",
+  "name": "Foundation",
+  "owner": "FormalizedFormalLogic",
+  "full_name": "FormalizedFormalLogic/Foundation",
+  "repo_url": "https://github.com/FormalizedFormalLogic/Foundation",
+  "git_url": "https://github.com/FormalizedFormalLogic/Foundation",
+  "default_branch": "master",
+  "homepage": "https://formalizedformallogic.github.io/Foundation/",
+  "description": "Formalization of Mathematical Logic",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=302",
+  "created_at_text": "created=2023-02-11T18:48:33Z",
+  "updated_at_text": "updated=2026-11-30T19:27:17Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "revision": "72f15f8215b14627a2375d8e17ab31ea54cd3061",
+  "dependencies": [
+    "Forgive@0.0.0",
+    "leanprover/doc-gen4@0.0.0",
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=12",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Foundation\nFormalizedFormalLogic/Foundation\nFormalization of Mathematical Logic\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.36.0\nrepo https://github.com/FormalizedFormalLogic/Foundation\nkeywords \nmsc \ndependencies Forgive@0.0.0 leanprover/doc-gen4@0.0.0 leanprover-community/mathlib@0.0.0\nstars stars=302\nupdated updated=2026-11-30T19:27:17Z",
+  "defs": [
+    "Foundation",
+    "FormalizedFormalLogic/Foundation"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:11G25",
+  "name": "11G25 Varieties over finite and local fields",
+  "code": "11G25",
+  "level": "five",
+  "parent": "11Gxx",
+  "top": "11",
+  "text": "Varieties over finite and local fields",
+  "description": "Varieties over finite and local fields [See also 14G15, 14G20]",
+  "body": "11G25\nVarieties over finite and local fields\nVarieties over finite and local fields [See also 14G15, 14G20]",
+  "defs": [
+    "11G25"
+  ]
+}

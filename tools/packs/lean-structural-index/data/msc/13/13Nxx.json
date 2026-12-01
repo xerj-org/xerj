@@ -1,0 +1,14 @@
+{
+  "id": "msc:13Nxx",
+  "name": "13Nxx Differential algebra",
+  "code": "13Nxx",
+  "level": "three",
+  "parent": "13-XX",
+  "top": "13",
+  "text": "Differential algebra",
+  "description": "Differential algebra [See also 12H05, 14F10]",
+  "body": "13Nxx\nDifferential algebra\nDifferential algebra [See also 12H05, 14F10]",
+  "defs": [
+    "13Nxx"
+  ]
+}

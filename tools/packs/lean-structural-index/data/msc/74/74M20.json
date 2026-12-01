@@ -1,0 +1,14 @@
+{
+  "id": "msc:74M20",
+  "name": "74M20 Impact in solid mechanics",
+  "code": "74M20",
+  "level": "five",
+  "parent": "74Mxx",
+  "top": "74",
+  "text": "Impact in solid mechanics",
+  "description": "Impact in solid mechanics",
+  "body": "74M20\nImpact in solid mechanics\nImpact in solid mechanics",
+  "defs": [
+    "74M20"
+  ]
+}

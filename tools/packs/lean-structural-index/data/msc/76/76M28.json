@@ -1,0 +1,14 @@
+{
+  "id": "msc:76M28",
+  "name": "76M28 Particle methods and lattice-gas methods",
+  "code": "76M28",
+  "level": "five",
+  "parent": "76Mxx",
+  "top": "76",
+  "text": "Particle methods and lattice-gas methods",
+  "description": "Particle methods and lattice-gas methods",
+  "body": "76M28\nParticle methods and lattice-gas methods\nParticle methods and lattice-gas methods",
+  "defs": [
+    "76M28"
+  ]
+}

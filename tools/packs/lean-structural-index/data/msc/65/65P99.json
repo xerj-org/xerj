@@ -1,0 +1,14 @@
+{
+  "id": "msc:65P99",
+  "name": "65P99 Numerical problems in dynamical systems",
+  "code": "65P99",
+  "level": "five",
+  "parent": "65Pxx",
+  "top": "65",
+  "text": "Numerical problems in dynamical systems",
+  "description": "None of the above, but in this section",
+  "body": "65P99\nNumerical problems in dynamical systems\nNone of the above, but in this section",
+  "defs": [
+    "65P99"
+  ]
+}

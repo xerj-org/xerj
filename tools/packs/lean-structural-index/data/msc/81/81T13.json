@@ -1,0 +1,14 @@
+{
+  "id": "msc:81T13",
+  "name": "81T13 Yang-Mills and other gauge theories in quantum field theory",
+  "code": "81T13",
+  "level": "five",
+  "parent": "81Txx",
+  "top": "81",
+  "text": "Yang-Mills and other gauge theories in quantum field theory",
+  "description": "Yang-Mills and other gauge theories in quantum field theory [See also 53C07, 58E15]",
+  "body": "81T13\nYang-Mills and other gauge theories in quantum field theory\nYang-Mills and other gauge theories in quantum field theory [See also 53C07, 58E15]",
+  "defs": [
+    "81T13"
+  ]
+}

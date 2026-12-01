@@ -1,0 +1,14 @@
+{
+  "id": "msc:34M99",
+  "name": "34M99 Ordinary differential equations in the complex domain",
+  "code": "34M99",
+  "level": "five",
+  "parent": "34Mxx",
+  "top": "34",
+  "text": "Ordinary differential equations in the complex domain",
+  "description": "None of the above, but in this section",
+  "body": "34M99\nOrdinary differential equations in the complex domain\nNone of the above, but in this section",
+  "defs": [
+    "34M99"
+  ]
+}

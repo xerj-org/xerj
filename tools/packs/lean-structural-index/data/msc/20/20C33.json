@@ -1,0 +1,14 @@
+{
+  "id": "msc:20C33",
+  "name": "20C33 Representations of finite groups of Lie type",
+  "code": "20C33",
+  "level": "five",
+  "parent": "20Cxx",
+  "top": "20",
+  "text": "Representations of finite groups of Lie type",
+  "description": "Representations of finite groups of Lie type",
+  "body": "20C33\nRepresentations of finite groups of Lie type\nRepresentations of finite groups of Lie type",
+  "defs": [
+    "20C33"
+  ]
+}

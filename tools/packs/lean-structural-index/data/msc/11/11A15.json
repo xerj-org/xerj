@@ -1,0 +1,14 @@
+{
+  "id": "msc:11A15",
+  "name": "11A15 Power residues, reciprocity",
+  "code": "11A15",
+  "level": "five",
+  "parent": "11Axx",
+  "top": "11",
+  "text": "Power residues, reciprocity",
+  "description": "Power residues, reciprocity",
+  "body": "11A15\nPower residues, reciprocity\nPower residues, reciprocity",
+  "defs": [
+    "11A15"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:62P20",
+  "name": "62P20 Applications of statistics to economics",
+  "code": "62P20",
+  "level": "five",
+  "parent": "62Pxx",
+  "top": "62",
+  "text": "Applications of statistics to economics",
+  "description": "Applications of statistics to economics [See also 91Bxx]",
+  "body": "62P20\nApplications of statistics to economics\nApplications of statistics to economics [See also 91Bxx]",
+  "defs": [
+    "62P20"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:45E05",
+  "name": "45E05 Integral equations with kernels of Cauchy type",
+  "code": "45E05",
+  "level": "five",
+  "parent": "45Exx",
+  "top": "45",
+  "text": "Integral equations with kernels of Cauchy type",
+  "description": "Integral equations with kernels of Cauchy type [See also 35J15]",
+  "body": "45E05\nIntegral equations with kernels of Cauchy type\nIntegral equations with kernels of Cauchy type [See also 35J15]",
+  "defs": [
+    "45E05"
+  ]
+}

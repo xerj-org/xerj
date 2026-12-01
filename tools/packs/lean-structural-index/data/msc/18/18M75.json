@@ -1,0 +1,14 @@
+{
+  "id": "msc:18M75",
+  "name": "18M75 Topological and simplicial operads",
+  "code": "18M75",
+  "level": "five",
+  "parent": "18Mxx",
+  "top": "18",
+  "text": "Topological and simplicial operads",
+  "description": "Topological and simplicial operads [See also 18N60]",
+  "body": "18M75\nTopological and simplicial operads\nTopological and simplicial operads [See also 18N60]",
+  "defs": [
+    "18M75"
+  ]
+}

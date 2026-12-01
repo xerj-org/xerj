@@ -1,0 +1,14 @@
+{
+  "id": "msc:74J05",
+  "name": "74J05 Linear waves in solid mechanics",
+  "code": "74J05",
+  "level": "five",
+  "parent": "74Jxx",
+  "top": "74",
+  "text": "Linear waves in solid mechanics",
+  "description": "Linear waves in solid mechanics",
+  "body": "74J05\nLinear waves in solid mechanics\nLinear waves in solid mechanics",
+  "defs": [
+    "74J05"
+  ]
+}

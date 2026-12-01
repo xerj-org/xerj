@@ -1,0 +1,14 @@
+{
+  "id": "msc:30C35",
+  "name": "30C35 General theory of conformal mappings",
+  "code": "30C35",
+  "level": "five",
+  "parent": "30Cxx",
+  "top": "30",
+  "text": "General theory of conformal mappings",
+  "description": "General theory of conformal mappings",
+  "body": "30C35\nGeneral theory of conformal mappings\nGeneral theory of conformal mappings",
+  "defs": [
+    "30C35"
+  ]
+}

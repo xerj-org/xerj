@@ -1,0 +1,14 @@
+{
+  "id": "msc:19-XX",
+  "name": "19-XX \\(K\\)-theory",
+  "code": "19-XX",
+  "level": "top",
+  "parent": "",
+  "top": "19",
+  "text": "\\(K\\)-theory",
+  "description": "\\(K\\)-theory [See also 16E20, 18F25]",
+  "body": "19-XX\n\\(K\\)-theory\n\\(K\\)-theory [See also 16E20, 18F25]",
+  "defs": [
+    "19-XX"
+  ]
+}

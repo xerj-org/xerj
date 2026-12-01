@@ -1,0 +1,14 @@
+{
+  "id": "msc:92E20",
+  "name": "92E20 Classical flows, reactions, etc. in chemistry",
+  "code": "92E20",
+  "level": "five",
+  "parent": "92Exx",
+  "top": "92",
+  "text": "Classical flows, reactions, etc. in chemistry",
+  "description": "Classical flows, reactions, etc. in chemistry [See also 80A30, 80A32]",
+  "body": "92E20\nClassical flows, reactions, etc. in chemistry\nClassical flows, reactions, etc. in chemistry [See also 80A30, 80A32]",
+  "defs": [
+    "92E20"
+  ]
+}

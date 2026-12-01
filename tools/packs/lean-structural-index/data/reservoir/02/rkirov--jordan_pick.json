@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:rkirov/jordan_pick",
+  "name": "jordan_pick",
+  "owner": "rkirov",
+  "full_name": "rkirov/jordan_pick",
+  "repo_url": "https://github.com/rkirov/jordan_pick",
+  "git_url": "https://github.com/rkirov/jordan_pick",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2026-07-01T05:39:33Z",
+  "updated_at_text": "updated=2026-08-05T06:39:02Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.32.2",
+  "revision": "2f997357a47a732b5e5afb7e42857c6225649845",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "jordan_pick\nrkirov/jordan_pick\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.32.2\nrepo https://github.com/rkirov/jordan_pick\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=2\nupdated updated=2026-08-05T06:39:02Z",
+  "defs": [
+    "jordan_pick",
+    "rkirov/jordan_pick"
+  ]
+}

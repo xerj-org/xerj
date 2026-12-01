@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:mortarsanjaya/IMOSLLean4",
+  "name": "IMOSLLean4",
+  "owner": "mortarsanjaya",
+  "full_name": "mortarsanjaya/IMOSLLean4",
+  "repo_url": "https://github.com/mortarsanjaya/IMOSLLean4",
+  "git_url": "https://github.com/mortarsanjaya/IMOSLLean4",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Formalization of IMO shortlist problems in Lean 4",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=28",
+  "created_at_text": "created=2023-11-09T20:58:17Z",
+  "updated_at_text": "updated=2026-11-11T03:31:42Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.35.0",
+  "revision": "883b0326e585ac9a2148e5d67a4c335bb4f798be",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "IMOSLLean4\nmortarsanjaya/IMOSLLean4\nFormalization of IMO shortlist problems in Lean 4\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.35.0\nrepo https://github.com/mortarsanjaya/IMOSLLean4\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=28\nupdated updated=2026-11-11T03:31:42Z",
+  "defs": [
+    "IMOSLLean4",
+    "mortarsanjaya/IMOSLLean4"
+  ]
+}

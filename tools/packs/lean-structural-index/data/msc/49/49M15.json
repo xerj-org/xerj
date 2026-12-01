@@ -1,0 +1,14 @@
+{
+  "id": "msc:49M15",
+  "name": "49M15 Newton-type methods",
+  "code": "49M15",
+  "level": "five",
+  "parent": "49Mxx",
+  "top": "49",
+  "text": "Newton-type methods",
+  "description": "Newton-type methods [See also 90C53]",
+  "body": "49M15\nNewton-type methods\nNewton-type methods [See also 90C53]",
+  "defs": [
+    "49M15"
+  ]
+}

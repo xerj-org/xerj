@@ -1,0 +1,14 @@
+{
+  "id": "msc:13H05",
+  "name": "13H05 Regular local rings",
+  "code": "13H05",
+  "level": "five",
+  "parent": "13Hxx",
+  "top": "13",
+  "text": "Regular local rings",
+  "description": "Regular local rings",
+  "body": "13H05\nRegular local rings\nRegular local rings",
+  "defs": [
+    "13H05"
+  ]
+}

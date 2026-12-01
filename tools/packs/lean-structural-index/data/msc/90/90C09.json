@@ -1,0 +1,14 @@
+{
+  "id": "msc:90C09",
+  "name": "90C09 Boolean programming",
+  "code": "90C09",
+  "level": "five",
+  "parent": "90Cxx",
+  "top": "90",
+  "text": "Boolean programming",
+  "description": "Boolean programming",
+  "body": "90C09\nBoolean programming\nBoolean programming",
+  "defs": [
+    "90C09"
+  ]
+}

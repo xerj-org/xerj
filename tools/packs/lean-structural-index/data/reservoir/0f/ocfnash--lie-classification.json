@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:ocfnash/lie-classification",
+  "name": "lie-classification",
+  "owner": "ocfnash",
+  "full_name": "ocfnash/lie-classification",
+  "repo_url": "https://github.com/ocfnash/LieClassification",
+  "git_url": "https://github.com/ocfnash/LieClassification",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "Classification of Lie algebras in Lean",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=6",
+  "created_at_text": "created=2025-05-15T16:38:05Z",
+  "updated_at_text": "updated=2026-06-20T10:41:56Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.31.0",
+  "revision": "b5e92a588192be087da8533cc44718002bfa1df1",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "lie-classification\nocfnash/lie-classification\nClassification of Lie algebras in Lean\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.31.0\nrepo https://github.com/ocfnash/LieClassification\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=6\nupdated updated=2026-06-20T10:41:56Z",
+  "defs": [
+    "lie-classification",
+    "ocfnash/lie-classification"
+  ]
+}

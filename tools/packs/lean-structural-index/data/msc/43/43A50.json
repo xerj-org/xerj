@@ -1,0 +1,14 @@
+{
+  "id": "msc:43A50",
+  "name": "43A50 Convergence of Fourier series and of inverse transforms",
+  "code": "43A50",
+  "level": "five",
+  "parent": "43Axx",
+  "top": "43",
+  "text": "Convergence of Fourier series and of inverse transforms",
+  "description": "Convergence of Fourier series and of inverse transforms",
+  "body": "43A50\nConvergence of Fourier series and of inverse transforms\nConvergence of Fourier series and of inverse transforms",
+  "defs": [
+    "43A50"
+  ]
+}

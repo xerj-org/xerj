@@ -1,0 +1,14 @@
+{
+  "id": "msc:51F15",
+  "name": "51F15 Reflection groups, reflection geometries",
+  "code": "51F15",
+  "level": "five",
+  "parent": "51Fxx",
+  "top": "51",
+  "text": "Reflection groups, reflection geometries",
+  "description": "Reflection groups, reflection geometries [See also 20H10, 20H15] \\{For Coxeter groups, see 20F55\\}",
+  "body": "51F15\nReflection groups, reflection geometries\nReflection groups, reflection geometries [See also 20H10, 20H15] \\{For Coxeter groups, see 20F55\\}",
+  "defs": [
+    "51F15"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:60J05",
+  "name": "60J05 Discrete-time Markov processes on general state spaces",
+  "code": "60J05",
+  "level": "five",
+  "parent": "60Jxx",
+  "top": "60",
+  "text": "Discrete-time Markov processes on general state spaces",
+  "description": "Discrete-time Markov processes on general state spaces",
+  "body": "60J05\nDiscrete-time Markov processes on general state spaces\nDiscrete-time Markov processes on general state spaces",
+  "defs": [
+    "60J05"
+  ]
+}

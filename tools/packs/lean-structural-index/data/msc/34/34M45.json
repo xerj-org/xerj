@@ -1,0 +1,14 @@
+{
+  "id": "msc:34M45",
+  "name": "34M45 Ordinary differential equations on complex manifolds",
+  "code": "34M45",
+  "level": "five",
+  "parent": "34Mxx",
+  "top": "34",
+  "text": "Ordinary differential equations on complex manifolds",
+  "description": "Ordinary differential equations on complex manifolds",
+  "body": "34M45\nOrdinary differential equations on complex manifolds\nOrdinary differential equations on complex manifolds",
+  "defs": [
+    "34M45"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:90B80",
+  "name": "90B80 Discrete location and assignment",
+  "code": "90B80",
+  "level": "five",
+  "parent": "90Bxx",
+  "top": "90",
+  "text": "Discrete location and assignment",
+  "description": "Discrete location and assignment [See also 90C10]",
+  "body": "90B80\nDiscrete location and assignment\nDiscrete location and assignment [See also 90C10]",
+  "defs": [
+    "90B80"
+  ]
+}

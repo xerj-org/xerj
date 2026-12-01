@@ -1,0 +1,38 @@
+{
+  "id": "reservoir:paulch42/leanSpec",
+  "name": "leanSpec",
+  "owner": "paulch42",
+  "full_name": "paulch42/leanSpec",
+  "repo_url": "https://github.com/paulch42/lean-spec",
+  "git_url": "https://github.com/paulch42/lean-spec",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Program Specification in Lean 4",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=29",
+  "created_at_text": "created=2023-02-16T09:07:27Z",
+  "updated_at_text": "updated=2026-11-27T02:59:25Z",
+  "keywords": [
+    "formal-specification",
+    "dependent-types"
+  ],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.5.0-rc1",
+  "revision": "11bea8b249a2711b84df98ea786c9a40968d3b38",
+  "dependencies": [
+    "std@0.0.0",
+    "mdgen@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "leanSpec\npaulch42/leanSpec\nProgram Specification in Lean 4\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.5.0-rc1\nrepo https://github.com/paulch42/lean-spec\nkeywords formal-specification dependent-types\nmsc \ndependencies std@0.0.0 mdgen@0.0.0\nstars stars=29\nupdated updated=2026-11-27T02:59:25Z",
+  "defs": [
+    "leanSpec",
+    "paulch42/leanSpec"
+  ]
+}

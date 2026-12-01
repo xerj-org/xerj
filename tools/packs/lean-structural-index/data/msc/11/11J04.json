@@ -1,0 +1,14 @@
+{
+  "id": "msc:11J04",
+  "name": "11J04 Homogeneous approximation to one number",
+  "code": "11J04",
+  "level": "five",
+  "parent": "11Jxx",
+  "top": "11",
+  "text": "Homogeneous approximation to one number",
+  "description": "Homogeneous approximation to one number",
+  "body": "11J04\nHomogeneous approximation to one number\nHomogeneous approximation to one number",
+  "defs": [
+    "11J04"
+  ]
+}

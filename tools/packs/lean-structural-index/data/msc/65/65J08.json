@@ -1,0 +1,14 @@
+{
+  "id": "msc:65J08",
+  "name": "65J08 Numerical solutions to abstract evolution equations",
+  "code": "65J08",
+  "level": "five",
+  "parent": "65Jxx",
+  "top": "65",
+  "text": "Numerical solutions to abstract evolution equations",
+  "description": "Numerical solutions to abstract evolution equations",
+  "body": "65J08\nNumerical solutions to abstract evolution equations\nNumerical solutions to abstract evolution equations",
+  "defs": [
+    "65J08"
+  ]
+}

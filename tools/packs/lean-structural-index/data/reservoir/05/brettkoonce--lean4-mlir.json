@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:brettkoonce/lean4-mlir",
+  "name": "lean4-mlir",
+  "owner": "brettkoonce",
+  "full_name": "brettkoonce/lean4-mlir",
+  "repo_url": "https://github.com/brettkoonce/lean4-mlir",
+  "git_url": "https://github.com/brettkoonce/lean4-mlir",
+  "default_branch": "main",
+  "homepage": "https://lean.brettkoonce.com/blueprint",
+  "description": "Lean specification of neural architectures with verified GPU codegen.",
+  "package_license": "BSD-3-Clause",
+  "version_license": "",
+  "stars_text": "stars=50",
+  "created_at_text": "created=2026-04-03T01:28:57Z",
+  "updated_at_text": "updated=2026-11-29T02:39:11Z",
+  "keywords": [],
+  "version": "0.8.0",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "revision": "855ff2a5591e2283b05dd1dbfa27325b848898b5",
+  "dependencies": [
+    "checkdecls@0.0.0",
+    "mathlib@0.0.0",
+    "doc-gen4@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=12",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "lean4-mlir\nbrettkoonce/lean4-mlir\nLean specification of neural architectures with verified GPU codegen.\nlicense BSD-3-Clause\ntoolchain leanprover/lean4:v4.36.0\nrepo https://github.com/brettkoonce/lean4-mlir\nkeywords \nmsc \ndependencies checkdecls@0.0.0 mathlib@0.0.0 doc-gen4@0.0.0\nstars stars=50\nupdated updated=2026-11-29T02:39:11Z",
+  "defs": [
+    "lean4-mlir",
+    "brettkoonce/lean4-mlir"
+  ]
+}

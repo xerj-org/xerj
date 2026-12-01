@@ -1,0 +1,14 @@
+{
+  "id": "msc:13Pxx",
+  "name": "13Pxx Computational aspects and applications of commutative rings",
+  "code": "13Pxx",
+  "level": "three",
+  "parent": "13-XX",
+  "top": "13",
+  "text": "Computational aspects and applications of commutative rings",
+  "description": "Computational aspects and applications of commutative rings [See also 14Qxx, 68W30] \\{For software etc., see 13-04\\}",
+  "body": "13Pxx\nComputational aspects and applications of commutative rings\nComputational aspects and applications of commutative rings [See also 14Qxx, 68W30] \\{For software etc., see 13-04\\}",
+  "defs": [
+    "13Pxx"
+  ]
+}

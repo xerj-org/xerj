@@ -1,0 +1,14 @@
+{
+  "id": "msc:11G05",
+  "name": "11G05 Elliptic curves over global fields",
+  "code": "11G05",
+  "level": "five",
+  "parent": "11Gxx",
+  "top": "11",
+  "text": "Elliptic curves over global fields",
+  "description": "Elliptic curves over global fields [See also 14H52]",
+  "body": "11G05\nElliptic curves over global fields\nElliptic curves over global fields [See also 14H52]",
+  "defs": [
+    "11G05"
+  ]
+}

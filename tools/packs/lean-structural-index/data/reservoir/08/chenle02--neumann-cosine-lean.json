@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:chenle02/neumann-cosine-lean",
+  "name": "neumann-cosine-lean",
+  "owner": "chenle02",
+  "full_name": "chenle02/neumann-cosine-lean",
+  "repo_url": "https://github.com/chenle02/neumann-cosine-lean",
+  "git_url": "https://github.com/chenle02/neumann-cosine-lean",
+  "default_branch": "main",
+  "homepage": "https://chenle02.github.io/neumann-cosine-lean/",
+  "description": "Neumann cosine series on [0,L] and the discrete Neumann Laplacian in Lean 4 and Mathlib",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=3",
+  "created_at_text": "created=2026-10-19T18:36:57Z",
+  "updated_at_text": "updated=2026-11-07T06:10:31Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.35.0",
+  "revision": "384daeca3fbf74fa51c077fe1dba2337495b97a6",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "neumann-cosine-lean\nchenle02/neumann-cosine-lean\nNeumann cosine series on [0,L] and the discrete Neumann Laplacian in Lean 4 and Mathlib\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.35.0\nrepo https://github.com/chenle02/neumann-cosine-lean\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=3\nupdated updated=2026-11-07T06:10:31Z",
+  "defs": [
+    "neumann-cosine-lean",
+    "chenle02/neumann-cosine-lean"
+  ]
+}

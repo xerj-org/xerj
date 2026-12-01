@@ -1,0 +1,14 @@
+{
+  "id": "msc:78A20",
+  "name": "78A20 Space charge waves",
+  "code": "78A20",
+  "level": "five",
+  "parent": "78Axx",
+  "top": "78",
+  "text": "Space charge waves",
+  "description": "Space charge waves",
+  "body": "78A20\nSpace charge waves\nSpace charge waves",
+  "defs": [
+    "78A20"
+  ]
+}

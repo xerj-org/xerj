@@ -1,0 +1,14 @@
+{
+  "id": "msc:13J10",
+  "name": "13J10 Complete rings, completion",
+  "code": "13J10",
+  "level": "five",
+  "parent": "13Jxx",
+  "top": "13",
+  "text": "Complete rings, completion",
+  "description": "Complete rings, completion [See also 13B35]",
+  "body": "13J10\nComplete rings, completion\nComplete rings, completion [See also 13B35]",
+  "defs": [
+    "13J10"
+  ]
+}

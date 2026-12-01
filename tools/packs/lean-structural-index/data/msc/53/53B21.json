@@ -1,0 +1,14 @@
+{
+  "id": "msc:53B21",
+  "name": "53B21 Methods of local Riemannian geometry",
+  "code": "53B21",
+  "level": "five",
+  "parent": "53Bxx",
+  "top": "53",
+  "text": "Methods of local Riemannian geometry",
+  "description": "Methods of local Riemannian geometry",
+  "body": "53B21\nMethods of local Riemannian geometry\nMethods of local Riemannian geometry",
+  "defs": [
+    "53B21"
+  ]
+}

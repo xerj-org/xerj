@@ -1,0 +1,14 @@
+{
+  "id": "msc:68P15",
+  "name": "68P15 Database theory",
+  "code": "68P15",
+  "level": "five",
+  "parent": "68Pxx",
+  "top": "68",
+  "text": "Database theory",
+  "description": "Database theory",
+  "body": "68P15\nDatabase theory\nDatabase theory",
+  "defs": [
+    "68P15"
+  ]
+}

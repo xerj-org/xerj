@@ -1,0 +1,14 @@
+{
+  "id": "msc:85A99",
+  "name": "85A99 Astronomy and astrophysics",
+  "code": "85A99",
+  "level": "five",
+  "parent": "85Axx",
+  "top": "85",
+  "text": "Astronomy and astrophysics",
+  "description": "None of the above, but in this section",
+  "body": "85A99\nAstronomy and astrophysics\nNone of the above, but in this section",
+  "defs": [
+    "85A99"
+  ]
+}

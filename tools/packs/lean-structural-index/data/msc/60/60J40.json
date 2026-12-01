@@ -1,0 +1,14 @@
+{
+  "id": "msc:60J40",
+  "name": "60J40 Right processes",
+  "code": "60J40",
+  "level": "five",
+  "parent": "60Jxx",
+  "top": "60",
+  "text": "Right processes",
+  "description": "Right processes",
+  "body": "60J40\nRight processes\nRight processes",
+  "defs": [
+    "60J40"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:90C30",
+  "name": "90C30 Nonlinear programming",
+  "code": "90C30",
+  "level": "five",
+  "parent": "90Cxx",
+  "top": "90",
+  "text": "Nonlinear programming",
+  "description": "Nonlinear programming",
+  "body": "90C30\nNonlinear programming\nNonlinear programming",
+  "defs": [
+    "90C30"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:92C70",
+  "name": "92C70 Microbiology",
+  "code": "92C70",
+  "level": "five",
+  "parent": "92Cxx",
+  "top": "92",
+  "text": "Microbiology",
+  "description": "Microbiology",
+  "body": "92C70\nMicrobiology\nMicrobiology",
+  "defs": [
+    "92C70"
+  ]
+}

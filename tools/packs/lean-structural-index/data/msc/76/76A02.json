@@ -1,0 +1,14 @@
+{
+  "id": "msc:76A02",
+  "name": "76A02 Foundations of fluid mechanics",
+  "code": "76A02",
+  "level": "five",
+  "parent": "76Axx",
+  "top": "76",
+  "text": "Foundations of fluid mechanics",
+  "description": "Foundations of fluid mechanics",
+  "body": "76A02\nFoundations of fluid mechanics\nFoundations of fluid mechanics",
+  "defs": [
+    "76A02"
+  ]
+}

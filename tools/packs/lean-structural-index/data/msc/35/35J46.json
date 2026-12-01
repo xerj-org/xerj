@@ -1,0 +1,14 @@
+{
+  "id": "msc:35J46",
+  "name": "35J46 First-order elliptic systems",
+  "code": "35J46",
+  "level": "five",
+  "parent": "35Jxx",
+  "top": "35",
+  "text": "First-order elliptic systems",
+  "description": "First-order elliptic systems",
+  "body": "35J46\nFirst-order elliptic systems\nFirst-order elliptic systems",
+  "defs": [
+    "35J46"
+  ]
+}

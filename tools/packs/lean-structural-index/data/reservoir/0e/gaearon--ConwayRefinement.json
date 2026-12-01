@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:gaearon/ConwayRefinement",
+  "name": "ConwayRefinement",
+  "owner": "gaearon",
+  "full_name": "gaearon/ConwayRefinement",
+  "repo_url": "https://github.com/gaearon/conway-refinement",
+  "git_url": "https://github.com/gaearon/conway-refinement",
+  "default_branch": "main",
+  "homepage": "http://gaearon.github.io/conway-refinement/",
+  "description": "A proof of Conway's refinement conjecture in Lean",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=58",
+  "created_at_text": "created=2026-08-28T03:27:04Z",
+  "updated_at_text": "updated=2026-11-22T05:05:01Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.31.0",
+  "revision": "860ddaf65f944ef5ec1ee8d4fb20a3d05457b217",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0",
+    "CombinatorialGames@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "ConwayRefinement\ngaearon/ConwayRefinement\nA proof of Conway's refinement conjecture in Lean\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.31.0\nrepo https://github.com/gaearon/conway-refinement\nkeywords \nmsc \ndependencies leanprover-community/mathlib@0.0.0 CombinatorialGames@0.0.0\nstars stars=58\nupdated updated=2026-11-22T05:05:01Z",
+  "defs": [
+    "ConwayRefinement",
+    "gaearon/ConwayRefinement"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:13F30",
+  "name": "13F30 Valuation rings",
+  "code": "13F30",
+  "level": "five",
+  "parent": "13Fxx",
+  "top": "13",
+  "text": "Valuation rings",
+  "description": "Valuation rings [See also 13A18]",
+  "body": "13F30\nValuation rings\nValuation rings [See also 13A18]",
+  "defs": [
+    "13F30"
+  ]
+}

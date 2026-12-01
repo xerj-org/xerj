@@ -1,0 +1,14 @@
+{
+  "id": "msc:46A13",
+  "name": "46A13 Spaces defined by inductive or projective limits (LB, LF, etc.)",
+  "code": "46A13",
+  "level": "five",
+  "parent": "46Axx",
+  "top": "46",
+  "text": "Spaces defined by inductive or projective limits (LB, LF, etc.)",
+  "description": "Spaces defined by inductive or projective limits (LB, LF, etc.) [See also 46M40]",
+  "body": "46A13\nSpaces defined by inductive or projective limits (LB, LF, etc.)\nSpaces defined by inductive or projective limits (LB, LF, etc.) [See also 46M40]",
+  "defs": [
+    "46A13"
+  ]
+}

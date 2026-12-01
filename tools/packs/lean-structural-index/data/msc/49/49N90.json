@@ -1,0 +1,14 @@
+{
+  "id": "msc:49N90",
+  "name": "49N90 Applications of optimal control and differential games",
+  "code": "49N90",
+  "level": "five",
+  "parent": "49Nxx",
+  "top": "49",
+  "text": "Applications of optimal control and differential games",
+  "description": "Applications of optimal control and differential games [See also 90C90, 91A80, 93C95]",
+  "body": "49N90\nApplications of optimal control and differential games\nApplications of optimal control and differential games [See also 90C90, 91A80, 93C95]",
+  "defs": [
+    "49N90"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:74N05",
+  "name": "74N05 Crystals in solids",
+  "code": "74N05",
+  "level": "five",
+  "parent": "74Nxx",
+  "top": "74",
+  "text": "Crystals in solids",
+  "description": "Crystals in solids",
+  "body": "74N05\nCrystals in solids\nCrystals in solids",
+  "defs": [
+    "74N05"
+  ]
+}

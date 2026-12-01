@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:Mintpath/p_ne_np",
+  "name": "p_ne_np",
+  "owner": "Mintpath",
+  "full_name": "Mintpath/p_ne_np",
+  "repo_url": "https://github.com/Mintpath/p-neq-np-lean",
+  "git_url": "https://github.com/Mintpath/p-neq-np-lean",
+  "default_branch": "main",
+  "homepage": "https://doi.org/10.5281/zenodo.19103648",
+  "description": "Machine-verified proof (0 sorries, 2 axioms) that P ≠ NP via exponential circuit lower bounds for Hamiltonian Cycle. Lean 4 formalization with Mathlib. Proves SIZE(HAM_n) ≥ 2^{Ω(n)} using frontier analysis, switch blocks, cross-pattern mixing, recursive funnel magnification, continuation packets, rooted descent, and signature rigidity.",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2026-03-24T00:43:38Z",
+  "updated_at_text": "updated=2026-07-25T20:16:17Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.28.0",
+  "revision": "f46d48e5b127f18245429d18b74aef8f030f773a",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "p_ne_np\nMintpath/p_ne_np\nMachine-verified proof (0 sorries, 2 axioms) that P ≠ NP via exponential circuit lower bounds for Hamiltonian Cycle. Lean 4 formalization with Mathlib. Proves SIZE(HAM_n) ≥ 2^{Ω(n)} using frontier analysis, switch blocks, cross-pattern mixing, recursive funnel magnification, continuation packets, rooted descent, and signature rigidity.\nlicense MIT\ntoolchain leanprover/lean4:v4.28.0\nrepo https://github.com/Mintpath/p-neq-np-lean\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=2\nupdated updated=2026-07-25T20:16:17Z",
+  "defs": [
+    "p_ne_np",
+    "Mintpath/p_ne_np"
+  ]
+}

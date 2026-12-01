@@ -1,0 +1,14 @@
+{
+  "id": "msc:65M50",
+  "name": "65M50 Mesh generation, refinement, and adaptive methods for the numerical solution of initial value and initial-boundary value problems involving PDEs",
+  "code": "65M50",
+  "level": "five",
+  "parent": "65Mxx",
+  "top": "65",
+  "text": "Mesh generation, refinement, and adaptive methods for the numerical solution of initial value and initial-boundary value problems involving PDEs",
+  "description": "Mesh generation, refinement, and adaptive methods for the numerical solution of initial value and initial-boundary value problems involving PDEs",
+  "body": "65M50\nMesh generation, refinement, and adaptive methods for the numerical solution of initial value and initial-boundary value problems involving PDEs\nMesh generation, refinement, and adaptive methods for the numerical solution of initial value and initial-boundary value problems involving PDEs",
+  "defs": [
+    "65M50"
+  ]
+}

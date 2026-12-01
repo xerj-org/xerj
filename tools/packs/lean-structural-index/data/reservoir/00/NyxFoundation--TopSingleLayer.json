@@ -1,0 +1,37 @@
+{
+  "id": "reservoir:NyxFoundation/TopSingleLayer",
+  "name": "TopSingleLayer",
+  "owner": "NyxFoundation",
+  "full_name": "NyxFoundation/TopSingleLayer",
+  "repo_url": "https://github.com/NyxFoundation/tsl-formal-verification",
+  "git_url": "https://github.com/NyxFoundation/tsl-formal-verification",
+  "default_branch": "main",
+  "homepage": "https://deepwiki.com/NyxFoundation/tsl-formal-verification",
+  "description": "Formal Verification of Top Single Layer Encoding",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=11",
+  "created_at_text": "created=2025-09-28T05:31:58Z",
+  "updated_at_text": "updated=2026-03-25T07:42:22Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.24.0-rc1",
+  "revision": "424267464048d73f8492e7dcf7ceb4fd9806f985",
+  "dependencies": [
+    "VCVio@0.0.0",
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "TopSingleLayer\nNyxFoundation/TopSingleLayer\nFormal Verification of Top Single Layer Encoding\nlicense MIT\ntoolchain leanprover/lean4:v4.24.0-rc1\nrepo https://github.com/NyxFoundation/tsl-formal-verification\nkeywords math\nmsc \ndependencies VCVio@0.0.0 leanprover-community/mathlib@0.0.0\nstars stars=11\nupdated updated=2026-03-25T07:42:22Z",
+  "defs": [
+    "TopSingleLayer",
+    "NyxFoundation/TopSingleLayer"
+  ]
+}

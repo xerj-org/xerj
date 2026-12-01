@@ -1,0 +1,14 @@
+{
+  "id": "msc:65F50",
+  "name": "65F50 Computational methods for sparse matrices",
+  "code": "65F50",
+  "level": "five",
+  "parent": "65Fxx",
+  "top": "65",
+  "text": "Computational methods for sparse matrices",
+  "description": "Computational methods for sparse matrices",
+  "body": "65F50\nComputational methods for sparse matrices\nComputational methods for sparse matrices",
+  "defs": [
+    "65F50"
+  ]
+}

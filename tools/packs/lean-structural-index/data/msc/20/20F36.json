@@ -1,0 +1,14 @@
+{
+  "id": "msc:20F36",
+  "name": "20F36 Braid groups; Artin groups",
+  "code": "20F36",
+  "level": "five",
+  "parent": "20Fxx",
+  "top": "20",
+  "text": "Braid groups; Artin groups",
+  "description": "Braid groups; Artin groups",
+  "body": "20F36\nBraid groups; Artin groups\nBraid groups; Artin groups",
+  "defs": [
+    "20F36"
+  ]
+}

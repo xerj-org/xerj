@@ -1,0 +1,14 @@
+{
+  "id": "msc:60J60",
+  "name": "60J60 Diffusion processes",
+  "code": "60J60",
+  "level": "five",
+  "parent": "60Jxx",
+  "top": "60",
+  "text": "Diffusion processes",
+  "description": "Diffusion processes [See also 58J65]",
+  "body": "60J60\nDiffusion processes\nDiffusion processes [See also 58J65]",
+  "defs": [
+    "60J60"
+  ]
+}

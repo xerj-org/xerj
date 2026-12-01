@@ -1,0 +1,14 @@
+{
+  "id": "msc:60B12",
+  "name": "60B12 Limit theorems for vector-valued random variables (infinite-dimensional case)",
+  "code": "60B12",
+  "level": "five",
+  "parent": "60Bxx",
+  "top": "60",
+  "text": "Limit theorems for vector-valued random variables (infinite-dimensional case)",
+  "description": "Limit theorems for vector-valued random variables (infinite-dimensional case)",
+  "body": "60B12\nLimit theorems for vector-valued random variables (infinite-dimensional case)\nLimit theorems for vector-valued random variables (infinite-dimensional case)",
+  "defs": [
+    "60B12"
+  ]
+}

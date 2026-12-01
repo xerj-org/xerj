@@ -1,0 +1,14 @@
+{
+  "id": "msc:47D03",
+  "name": "47D03 Groups and semigroups of linear operators",
+  "code": "47D03",
+  "level": "five",
+  "parent": "47Dxx",
+  "top": "47",
+  "text": "Groups and semigroups of linear operators",
+  "description": "Groups and semigroups of linear operators [See also 20M20] \\{For nonlinear operators, see 47H20\\}",
+  "body": "47D03\nGroups and semigroups of linear operators\nGroups and semigroups of linear operators [See also 20M20] \\{For nonlinear operators, see 47H20\\}",
+  "defs": [
+    "47D03"
+  ]
+}

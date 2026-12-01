@@ -1,0 +1,14 @@
+{
+  "id": "msc:35Q07",
+  "name": "35Q07 Fuchsian PDEs",
+  "code": "35Q07",
+  "level": "five",
+  "parent": "35Qxx",
+  "top": "35",
+  "text": "Fuchsian PDEs",
+  "description": "Fuchsian PDEs",
+  "body": "35Q07\nFuchsian PDEs\nFuchsian PDEs",
+  "defs": [
+    "35Q07"
+  ]
+}

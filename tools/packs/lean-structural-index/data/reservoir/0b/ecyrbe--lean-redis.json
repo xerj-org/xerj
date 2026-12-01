@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:ecyrbe/lean-redis",
+  "name": "lean-redis",
+  "owner": "ecyrbe",
+  "full_name": "ecyrbe/lean-redis",
+  "repo_url": "https://github.com/ecyrbe/lean-redis",
+  "git_url": "https://github.com/ecyrbe/lean-redis",
+  "default_branch": "main",
+  "homepage": "https://ecyrbe.github.io/lean-redis/docs/",
+  "description": "full featured async redis client for lean 4",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=7",
+  "created_at_text": "created=2026-05-28T22:00:32Z",
+  "updated_at_text": "updated=2026-08-10T18:44:42Z",
+  "keywords": [],
+  "version": "0.4.0",
+  "toolchain": "leanprover/lean4:v4.32.0",
+  "revision": "91685c1e77c84228ba54c1ab39f15288a8179b28",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "lean-redis\necyrbe/lean-redis\nfull featured async redis client for lean 4\nlicense MIT\ntoolchain leanprover/lean4:v4.32.0\nrepo https://github.com/ecyrbe/lean-redis\nkeywords \nmsc \ndependencies \nstars stars=7\nupdated updated=2026-08-10T18:44:42Z",
+  "defs": [
+    "lean-redis",
+    "ecyrbe/lean-redis"
+  ]
+}

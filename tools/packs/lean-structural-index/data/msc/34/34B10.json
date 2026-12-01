@@ -1,0 +1,14 @@
+{
+  "id": "msc:34B10",
+  "name": "34B10 Nonlocal and multipoint boundary value problems for ordinary differential equations",
+  "code": "34B10",
+  "level": "five",
+  "parent": "34Bxx",
+  "top": "34",
+  "text": "Nonlocal and multipoint boundary value problems for ordinary differential equations",
+  "description": "Nonlocal and multipoint boundary value problems for ordinary differential equations",
+  "body": "34B10\nNonlocal and multipoint boundary value problems for ordinary differential equations\nNonlocal and multipoint boundary value problems for ordinary differential equations",
+  "defs": [
+    "34B10"
+  ]
+}

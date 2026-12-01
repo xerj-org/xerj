@@ -1,0 +1,14 @@
+{
+  "id": "msc:32N10",
+  "name": "32N10 Automorphic forms in several complex variables",
+  "code": "32N10",
+  "level": "five",
+  "parent": "32Nxx",
+  "top": "32",
+  "text": "Automorphic forms in several complex variables",
+  "description": "Automorphic forms in several complex variables",
+  "body": "32N10\nAutomorphic forms in several complex variables\nAutomorphic forms in several complex variables",
+  "defs": [
+    "32N10"
+  ]
+}

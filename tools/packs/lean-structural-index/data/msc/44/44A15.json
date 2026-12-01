@@ -1,0 +1,14 @@
+{
+  "id": "msc:44A15",
+  "name": "44A15 Special integral transforms (Legendre, Hilbert, etc.)",
+  "code": "44A15",
+  "level": "five",
+  "parent": "44Axx",
+  "top": "44",
+  "text": "Special integral transforms (Legendre, Hilbert, etc.)",
+  "description": "Special integral transforms (Legendre, Hilbert, etc.)",
+  "body": "44A15\nSpecial integral transforms (Legendre, Hilbert, etc.)\nSpecial integral transforms (Legendre, Hilbert, etc.)",
+  "defs": [
+    "44A15"
+  ]
+}

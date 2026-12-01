@@ -1,0 +1,14 @@
+{
+  "id": "msc:34C45",
+  "name": "34C45 Invariant manifolds for ordinary differential equations",
+  "code": "34C45",
+  "level": "five",
+  "parent": "34Cxx",
+  "top": "34",
+  "text": "Invariant manifolds for ordinary differential equations",
+  "description": "Invariant manifolds for ordinary differential equations",
+  "body": "34C45\nInvariant manifolds for ordinary differential equations\nInvariant manifolds for ordinary differential equations",
+  "defs": [
+    "34C45"
+  ]
+}

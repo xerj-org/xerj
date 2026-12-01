@@ -1,0 +1,14 @@
+{
+  "id": "msc:46Bxx",
+  "name": "46Bxx Normed linear spaces and Banach spaces; Banach lattices",
+  "code": "46Bxx",
+  "level": "three",
+  "parent": "46-XX",
+  "top": "46",
+  "text": "Normed linear spaces and Banach spaces; Banach lattices",
+  "description": "Normed linear spaces and Banach spaces; Banach lattices \\{For function spaces, see 46Exx\\}",
+  "body": "46Bxx\nNormed linear spaces and Banach spaces; Banach lattices\nNormed linear spaces and Banach spaces; Banach lattices \\{For function spaces, see 46Exx\\}",
+  "defs": [
+    "46Bxx"
+  ]
+}

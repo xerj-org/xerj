@@ -1,0 +1,38 @@
+{
+  "id": "reservoir:Shreyas4991/Algolean",
+  "name": "Algolean",
+  "owner": "Shreyas4991",
+  "full_name": "Shreyas4991/Algolean",
+  "repo_url": "https://github.com/Shreyas4991/Algolean",
+  "git_url": "https://github.com/Shreyas4991/Algolean",
+  "default_branch": "main",
+  "homepage": "https://shreyas4991.github.io/Algolean/",
+  "description": "Algorithms and Complexity Library using the lightweight query combinator framework called \"Prog\"",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=34",
+  "created_at_text": "created=2026-03-17T18:37:02Z",
+  "updated_at_text": "updated=2026-11-30T14:03:22Z",
+  "keywords": [
+    "computer science",
+    "algorithms"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "revision": "8c6e8f66f8bc8784acfcfd4181f906b44c778fe9",
+  "dependencies": [
+    "Physlib@0.0.0",
+    "leanprover/Cslib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=9",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Algolean\nShreyas4991/Algolean\nAlgorithms and Complexity Library using the lightweight query combinator framework called \"Prog\"\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.36.0\nrepo https://github.com/Shreyas4991/Algolean\nkeywords computer science algorithms\nmsc \ndependencies Physlib@0.0.0 leanprover/Cslib@0.0.0\nstars stars=34\nupdated updated=2026-11-30T14:03:22Z",
+  "defs": [
+    "Algolean",
+    "Shreyas4991/Algolean"
+  ]
+}

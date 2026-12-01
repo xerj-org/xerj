@@ -1,0 +1,14 @@
+{
+  "id": "msc:03F99",
+  "name": "03F99 Proof theory and constructive mathematics",
+  "code": "03F99",
+  "level": "five",
+  "parent": "03Fxx",
+  "top": "03",
+  "text": "Proof theory and constructive mathematics",
+  "description": "None of the above, but in this section",
+  "body": "03F99\nProof theory and constructive mathematics\nNone of the above, but in this section",
+  "defs": [
+    "03F99"
+  ]
+}

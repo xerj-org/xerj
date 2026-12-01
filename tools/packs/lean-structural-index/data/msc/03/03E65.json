@@ -1,0 +1,14 @@
+{
+  "id": "msc:03E65",
+  "name": "03E65 Other set-theoretic hypotheses and axioms",
+  "code": "03E65",
+  "level": "five",
+  "parent": "03Exx",
+  "top": "03",
+  "text": "Other set-theoretic hypotheses and axioms",
+  "description": "Other set-theoretic hypotheses and axioms",
+  "body": "03E65\nOther set-theoretic hypotheses and axioms\nOther set-theoretic hypotheses and axioms",
+  "defs": [
+    "03E65"
+  ]
+}

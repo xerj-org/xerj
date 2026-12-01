@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:okcontract/zean",
+  "name": "zean",
+  "owner": "okcontract",
+  "full_name": "okcontract/zean",
+  "repo_url": "https://github.com/okcontract/zean",
+  "git_url": "https://github.com/okcontract/zean",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Translate Zig functions into executable Lean models and prove their behavior",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=52",
+  "created_at_text": "created=2026-11-16T14:07:46Z",
+  "updated_at_text": "updated=2026-11-29T14:30:47Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.35.0",
+  "revision": "68f76f88e57704c54c64f8885fbe44f27fe4019f",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "zean\nokcontract/zean\nTranslate Zig functions into executable Lean models and prove their behavior\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.35.0\nrepo https://github.com/okcontract/zean\nkeywords \nmsc \ndependencies \nstars stars=52\nupdated updated=2026-11-29T14:30:47Z",
+  "defs": [
+    "zean",
+    "okcontract/zean"
+  ]
+}

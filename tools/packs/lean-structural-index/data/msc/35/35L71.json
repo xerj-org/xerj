@@ -1,0 +1,14 @@
+{
+  "id": "msc:35L71",
+  "name": "35L71 Second-order semilinear hyperbolic equations",
+  "code": "35L71",
+  "level": "five",
+  "parent": "35Lxx",
+  "top": "35",
+  "text": "Second-order semilinear hyperbolic equations",
+  "description": "Second-order semilinear hyperbolic equations",
+  "body": "35L71\nSecond-order semilinear hyperbolic equations\nSecond-order semilinear hyperbolic equations",
+  "defs": [
+    "35L71"
+  ]
+}

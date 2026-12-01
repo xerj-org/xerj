@@ -1,0 +1,14 @@
+{
+  "id": "msc:93D99",
+  "name": "93D99 Stability of control systems",
+  "code": "93D99",
+  "level": "five",
+  "parent": "93Dxx",
+  "top": "93",
+  "text": "Stability of control systems",
+  "description": "None of the above, but in this section",
+  "body": "93D99\nStability of control systems\nNone of the above, but in this section",
+  "defs": [
+    "93D99"
+  ]
+}

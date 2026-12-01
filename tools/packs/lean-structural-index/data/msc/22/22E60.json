@@ -1,0 +1,14 @@
+{
+  "id": "msc:22E60",
+  "name": "22E60 Lie algebras of Lie groups",
+  "code": "22E60",
+  "level": "five",
+  "parent": "22Exx",
+  "top": "22",
+  "text": "Lie algebras of Lie groups",
+  "description": "Lie algebras of Lie groups \\{For the algebraic theory of Lie algebras, see 17Bxx\\}",
+  "body": "22E60\nLie algebras of Lie groups\nLie algebras of Lie groups \\{For the algebraic theory of Lie algebras, see 17Bxx\\}",
+  "defs": [
+    "22E60"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:51E20",
+  "name": "51E20 Combinatorial structures in finite projective spaces",
+  "code": "51E20",
+  "level": "five",
+  "parent": "51Exx",
+  "top": "51",
+  "text": "Combinatorial structures in finite projective spaces",
+  "description": "Combinatorial structures in finite projective spaces [See also 05Bxx]",
+  "body": "51E20\nCombinatorial structures in finite projective spaces\nCombinatorial structures in finite projective spaces [See also 05Bxx]",
+  "defs": [
+    "51E20"
+  ]
+}

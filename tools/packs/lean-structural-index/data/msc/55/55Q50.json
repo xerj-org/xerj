@@ -1,0 +1,14 @@
+{
+  "id": "msc:55Q50",
+  "name": "55Q50 \\(J\\)-morphism",
+  "code": "55Q50",
+  "level": "five",
+  "parent": "55Qxx",
+  "top": "55",
+  "text": "\\(J\\)-morphism",
+  "description": "\\(J\\)-morphism [See also 19L20]",
+  "body": "55Q50\n\\(J\\)-morphism\n\\(J\\)-morphism [See also 19L20]",
+  "defs": [
+    "55Q50"
+  ]
+}

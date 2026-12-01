@@ -1,0 +1,14 @@
+{
+  "id": "msc:22F30",
+  "name": "22F30 Homogeneous spaces",
+  "code": "22F30",
+  "level": "five",
+  "parent": "22Fxx",
+  "top": "22",
+  "text": "Homogeneous spaces",
+  "description": "Homogeneous spaces \\{For general actions on manifolds or preserving geometrical structures, see 57M60, 57Sxx; for discrete subgroups of Lie groups, see especially 22E40\\}",
+  "body": "22F30\nHomogeneous spaces\nHomogeneous spaces \\{For general actions on manifolds or preserving geometrical structures, see 57M60, 57Sxx; for discrete subgroups of Lie groups, see especially 22E40\\}",
+  "defs": [
+    "22F30"
+  ]
+}

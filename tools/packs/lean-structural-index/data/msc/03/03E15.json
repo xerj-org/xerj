@@ -1,0 +1,14 @@
+{
+  "id": "msc:03E15",
+  "name": "03E15 Descriptive set theory",
+  "code": "03E15",
+  "level": "five",
+  "parent": "03Exx",
+  "top": "03",
+  "text": "Descriptive set theory",
+  "description": "Descriptive set theory [See also 28A05, 54H05]",
+  "body": "03E15\nDescriptive set theory\nDescriptive set theory [See also 28A05, 54H05]",
+  "defs": [
+    "03E15"
+  ]
+}

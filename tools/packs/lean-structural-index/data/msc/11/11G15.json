@@ -1,0 +1,14 @@
+{
+  "id": "msc:11G15",
+  "name": "11G15 Complex multiplication and moduli of abelian varieties",
+  "code": "11G15",
+  "level": "five",
+  "parent": "11Gxx",
+  "top": "11",
+  "text": "Complex multiplication and moduli of abelian varieties",
+  "description": "Complex multiplication and moduli of abelian varieties [See also 14K22]",
+  "body": "11G15\nComplex multiplication and moduli of abelian varieties\nComplex multiplication and moduli of abelian varieties [See also 14K22]",
+  "defs": [
+    "11G15"
+  ]
+}

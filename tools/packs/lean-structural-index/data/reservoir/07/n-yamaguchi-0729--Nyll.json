@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:n-yamaguchi-0729/Nyll",
+  "name": "Nyll",
+  "owner": "n-yamaguchi-0729",
+  "full_name": "n-yamaguchi-0729/Nyll",
+  "repo_url": "https://github.com/n-yamaguchi-0729/ClassFieldTheory",
+  "git_url": "https://github.com/n-yamaguchi-0729/ClassFieldTheory",
+  "default_branch": "main",
+  "homepage": "https://n-yamaguchi-0729.github.io/NYLL/libraries/class-field-theory/",
+  "description": "Local class field theory and global class field theory for number fields and function fields in Lean 4.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=3",
+  "created_at_text": "created=2026-08-13T03:32:31Z",
+  "updated_at_text": "updated=2026-10-25T07:33:02Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0-dev",
+  "toolchain": "leanprover/lean4:v4.35.0-rc2",
+  "revision": "fbd320cd8b1b06487c58227e92eb135794267709",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Nyll\nn-yamaguchi-0729/Nyll\nLocal class field theory and global class field theory for number fields and function fields in Lean 4.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.35.0-rc2\nrepo https://github.com/n-yamaguchi-0729/ClassFieldTheory\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=3\nupdated updated=2026-10-25T07:33:02Z",
+  "defs": [
+    "Nyll",
+    "n-yamaguchi-0729/Nyll"
+  ]
+}

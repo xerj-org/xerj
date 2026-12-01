@@ -1,0 +1,14 @@
+{
+  "id": "msc:68U03",
+  "name": "68U03 Computational aspects of digital topology",
+  "code": "68U03",
+  "level": "five",
+  "parent": "68Uxx",
+  "top": "68",
+  "text": "Computational aspects of digital topology",
+  "description": "Computational aspects of digital topology \\{For topological aspects, see 54H30; for homological aspects, see 55-XX\\}",
+  "body": "68U03\nComputational aspects of digital topology\nComputational aspects of digital topology \\{For topological aspects, see 54H30; for homological aspects, see 55-XX\\}",
+  "defs": [
+    "68U03"
+  ]
+}

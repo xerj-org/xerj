@@ -1,0 +1,14 @@
+{
+  "id": "msc:32A27",
+  "name": "32A27 Residues for several complex variables",
+  "code": "32A27",
+  "level": "five",
+  "parent": "32Axx",
+  "top": "32",
+  "text": "Residues for several complex variables",
+  "description": "Residues for several complex variables [See also 32C30]",
+  "body": "32A27\nResidues for several complex variables\nResidues for several complex variables [See also 32C30]",
+  "defs": [
+    "32A27"
+  ]
+}

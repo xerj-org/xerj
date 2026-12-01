@@ -1,0 +1,14 @@
+{
+  "id": "msc:39B12",
+  "name": "39B12 Iteration theory, iterative and composite equations",
+  "code": "39B12",
+  "level": "five",
+  "parent": "39Bxx",
+  "top": "39",
+  "text": "Iteration theory, iterative and composite equations",
+  "description": "Iteration theory, iterative and composite equations [See also 26A18, 30D05, 37-XX]",
+  "body": "39B12\nIteration theory, iterative and composite equations\nIteration theory, iterative and composite equations [See also 26A18, 30D05, 37-XX]",
+  "defs": [
+    "39B12"
+  ]
+}

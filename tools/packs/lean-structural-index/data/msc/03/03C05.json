@@ -1,0 +1,14 @@
+{
+  "id": "msc:03C05",
+  "name": "03C05 Equational classes, universal algebra in model theory",
+  "code": "03C05",
+  "level": "five",
+  "parent": "03Cxx",
+  "top": "03",
+  "text": "Equational classes, universal algebra in model theory",
+  "description": "Equational classes, universal algebra in model theory [See also 08Axx, 08Bxx, 18C05]",
+  "body": "03C05\nEquational classes, universal algebra in model theory\nEquational classes, universal algebra in model theory [See also 08Axx, 08Bxx, 18C05]",
+  "defs": [
+    "03C05"
+  ]
+}

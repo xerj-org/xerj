@@ -1,0 +1,14 @@
+{
+  "id": "msc:14-02",
+  "name": "14-02 Research exposition (monographs, survey articles) pertaining to algebraic geometry",
+  "code": "14-02",
+  "level": "hyphen",
+  "parent": "14-XX",
+  "top": "14",
+  "text": "Research exposition (monographs, survey articles) pertaining to algebraic geometry",
+  "description": "Research exposition (monographs, survey articles) pertaining to algebraic geometry",
+  "body": "14-02\nResearch exposition (monographs, survey articles) pertaining to algebraic geometry\nResearch exposition (monographs, survey articles) pertaining to algebraic geometry",
+  "defs": [
+    "14-02"
+  ]
+}

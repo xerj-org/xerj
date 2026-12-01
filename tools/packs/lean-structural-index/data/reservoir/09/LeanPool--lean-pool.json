@@ -1,0 +1,37 @@
+{
+  "id": "reservoir:LeanPool/lean-pool",
+  "name": "lean-pool",
+  "owner": "LeanPool",
+  "full_name": "LeanPool/lean-pool",
+  "repo_url": "https://github.com/LeanPool/lean-pool",
+  "git_url": "https://github.com/LeanPool/lean-pool",
+  "default_branch": "main",
+  "homepage": "https://leanpool.github.io/lean-pool/",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=157",
+  "created_at_text": "created=2026-05-09T17:10:00Z",
+  "updated_at_text": "updated=2026-11-29T19:31:51Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "revision": "02d8d044b2bb3cab70f902df0ee53842887253f7",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0",
+    "TauCeti@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "lean-pool\nLeanPool/lean-pool\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.36.0\nrepo https://github.com/LeanPool/lean-pool\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0 TauCeti@0.0.0\nstars stars=157\nupdated updated=2026-11-29T19:31:51Z",
+  "defs": [
+    "lean-pool",
+    "LeanPool/lean-pool"
+  ]
+}

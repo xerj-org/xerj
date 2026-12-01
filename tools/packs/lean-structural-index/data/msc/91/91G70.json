@@ -1,0 +1,14 @@
+{
+  "id": "msc:91G70",
+  "name": "91G70 Statistical methods; risk measures",
+  "code": "91G70",
+  "level": "five",
+  "parent": "91Gxx",
+  "top": "91",
+  "text": "Statistical methods; risk measures",
+  "description": "Statistical methods; risk measures [See also 62P05, 62P20]",
+  "body": "91G70\nStatistical methods; risk measures\nStatistical methods; risk measures [See also 62P05, 62P20]",
+  "defs": [
+    "91G70"
+  ]
+}

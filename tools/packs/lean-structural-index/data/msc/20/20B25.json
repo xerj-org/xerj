@@ -1,0 +1,14 @@
+{
+  "id": "msc:20B25",
+  "name": "20B25 Finite automorphism groups of algebraic, geometric, or combinatorial structures",
+  "code": "20B25",
+  "level": "five",
+  "parent": "20Bxx",
+  "top": "20",
+  "text": "Finite automorphism groups of algebraic, geometric, or combinatorial structures",
+  "description": "Finite automorphism groups of algebraic, geometric, or combinatorial structures [See also 05Bxx, 12F10, 20G40, 20H30, 51-XX]",
+  "body": "20B25\nFinite automorphism groups of algebraic, geometric, or combinatorial structures\nFinite automorphism groups of algebraic, geometric, or combinatorial structures [See also 05Bxx, 12F10, 20G40, 20H30, 51-XX]",
+  "defs": [
+    "20B25"
+  ]
+}

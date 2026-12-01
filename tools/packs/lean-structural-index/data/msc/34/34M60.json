@@ -1,0 +1,14 @@
+{
+  "id": "msc:34M60",
+  "name": "34M60 Singular perturbation problems for ordinary differential equations in the complex domain (complex WKB, turning points, steepest descent)",
+  "code": "34M60",
+  "level": "five",
+  "parent": "34Mxx",
+  "top": "34",
+  "text": "Singular perturbation problems for ordinary differential equations in the complex domain (complex WKB, turning points, steepest descent)",
+  "description": "Singular perturbation problems for ordinary differential equations in the complex domain (complex WKB, turning points, steepest descent) [See also 34E20]",
+  "body": "34M60\nSingular perturbation problems for ordinary differential equations in the complex domain (complex WKB, turning points, steepest descent)\nSingular perturbation problems for ordinary differential equations in the complex domain (complex WKB, turning points, steepest descent) [See also 34E20]",
+  "defs": [
+    "34M60"
+  ]
+}

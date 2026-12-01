@@ -1,0 +1,14 @@
+{
+  "id": "msc:65B99",
+  "name": "65B99 Acceleration of convergence in numerical analysis",
+  "code": "65B99",
+  "level": "five",
+  "parent": "65Bxx",
+  "top": "65",
+  "text": "Acceleration of convergence in numerical analysis",
+  "description": "None of the above, but in this section",
+  "body": "65B99\nAcceleration of convergence in numerical analysis\nNone of the above, but in this section",
+  "defs": [
+    "65B99"
+  ]
+}

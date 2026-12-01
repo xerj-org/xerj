@@ -1,0 +1,14 @@
+{
+  "id": "msc:47J10",
+  "name": "47J10 Nonlinear spectral theory, nonlinear eigenvalue problems",
+  "code": "47J10",
+  "level": "five",
+  "parent": "47Jxx",
+  "top": "47",
+  "text": "Nonlinear spectral theory, nonlinear eigenvalue problems",
+  "description": "Nonlinear spectral theory, nonlinear eigenvalue problems [See also 49R05]",
+  "body": "47J10\nNonlinear spectral theory, nonlinear eigenvalue problems\nNonlinear spectral theory, nonlinear eigenvalue problems [See also 49R05]",
+  "defs": [
+    "47J10"
+  ]
+}

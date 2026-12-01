@@ -1,0 +1,14 @@
+{
+  "id": "msc:35Q61",
+  "name": "35Q61 Maxwell equations",
+  "code": "35Q61",
+  "level": "five",
+  "parent": "35Qxx",
+  "top": "35",
+  "text": "Maxwell equations",
+  "description": "Maxwell equations \\{For optics and electromagnetic theory, see 78A25; for relativity and gravitational theory, see 83C22\\}",
+  "body": "35Q61\nMaxwell equations\nMaxwell equations \\{For optics and electromagnetic theory, see 78A25; for relativity and gravitational theory, see 83C22\\}",
+  "defs": [
+    "35Q61"
+  ]
+}

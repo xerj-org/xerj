@@ -1,0 +1,14 @@
+{
+  "id": "msc:47L20",
+  "name": "47L20 Operator ideals",
+  "code": "47L20",
+  "level": "five",
+  "parent": "47Lxx",
+  "top": "47",
+  "text": "Operator ideals",
+  "description": "Operator ideals [See also 47B10]",
+  "body": "47L20\nOperator ideals\nOperator ideals [See also 47B10]",
+  "defs": [
+    "47L20"
+  ]
+}

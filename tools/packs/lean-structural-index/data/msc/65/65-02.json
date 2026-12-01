@@ -1,0 +1,14 @@
+{
+  "id": "msc:65-02",
+  "name": "65-02 Research exposition (monographs, survey articles) pertaining to numerical analysis",
+  "code": "65-02",
+  "level": "hyphen",
+  "parent": "65-XX",
+  "top": "65",
+  "text": "Research exposition (monographs, survey articles) pertaining to numerical analysis",
+  "description": "Research exposition (monographs, survey articles) pertaining to numerical analysis",
+  "body": "65-02\nResearch exposition (monographs, survey articles) pertaining to numerical analysis\nResearch exposition (monographs, survey articles) pertaining to numerical analysis",
+  "defs": [
+    "65-02"
+  ]
+}

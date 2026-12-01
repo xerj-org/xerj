@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:MichaelStollBayreuth/legendre_QF",
+  "name": "legendre_QF",
+  "owner": "MichaelStollBayreuth",
+  "full_name": "MichaelStollBayreuth/legendre_QF",
+  "repo_url": "https://github.com/MichaelStollBayreuth/LegendreQF",
+  "git_url": "https://github.com/MichaelStollBayreuth/LegendreQF",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Lean code formalizing a proof of Legendre's theorem on diagonal ternary quadratic forms",
+  "package_license": "GPL-2.0",
+  "version_license": "",
+  "stars_text": "stars=4",
+  "created_at_text": "created=2023-08-07T18:47:53Z",
+  "updated_at_text": "updated=2026-09-17T19:15:55Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.34.0",
+  "revision": "db812acce46c2c3920ca76abe8b202db2f4caed4",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "legendre_QF\nMichaelStollBayreuth/legendre_QF\nLean code formalizing a proof of Legendre's theorem on diagonal ternary quadratic forms\nlicense GPL-2.0\ntoolchain leanprover/lean4:v4.34.0\nrepo https://github.com/MichaelStollBayreuth/LegendreQF\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=4\nupdated updated=2026-09-17T19:15:55Z",
+  "defs": [
+    "legendre_QF",
+    "MichaelStollBayreuth/legendre_QF"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:47B38",
+  "name": "47B38 Linear operators on function spaces (general)",
+  "code": "47B38",
+  "level": "five",
+  "parent": "47Bxx",
+  "top": "47",
+  "text": "Linear operators on function spaces (general)",
+  "description": "Linear operators on function spaces (general)",
+  "body": "47B38\nLinear operators on function spaces (general)\nLinear operators on function spaces (general)",
+  "defs": [
+    "47B38"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:14R20",
+  "name": "14R20 Group actions on affine varieties",
+  "code": "14R20",
+  "level": "five",
+  "parent": "14Rxx",
+  "top": "14",
+  "text": "Group actions on affine varieties",
+  "description": "Group actions on affine varieties [See also 13A50, 14L30]",
+  "body": "14R20\nGroup actions on affine varieties\nGroup actions on affine varieties [See also 13A50, 14L30]",
+  "defs": [
+    "14R20"
+  ]
+}

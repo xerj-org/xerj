@@ -1,0 +1,14 @@
+{
+  "id": "msc:11N25",
+  "name": "11N25 Distribution of integers with specified multiplicative constraints",
+  "code": "11N25",
+  "level": "five",
+  "parent": "11Nxx",
+  "top": "11",
+  "text": "Distribution of integers with specified multiplicative constraints",
+  "description": "Distribution of integers with specified multiplicative constraints",
+  "body": "11N25\nDistribution of integers with specified multiplicative constraints\nDistribution of integers with specified multiplicative constraints",
+  "defs": [
+    "11N25"
+  ]
+}

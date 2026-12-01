@@ -1,0 +1,14 @@
+{
+  "id": "msc:46F20",
+  "name": "46F20 Distributions and ultradistributions as boundary values of analytic functions",
+  "code": "46F20",
+  "level": "five",
+  "parent": "46Fxx",
+  "top": "46",
+  "text": "Distributions and ultradistributions as boundary values of analytic functions",
+  "description": "Distributions and ultradistributions as boundary values of analytic functions [See also 30D40, 30E25, 32A40]",
+  "body": "46F20\nDistributions and ultradistributions as boundary values of analytic functions\nDistributions and ultradistributions as boundary values of analytic functions [See also 30D40, 30E25, 32A40]",
+  "defs": [
+    "46F20"
+  ]
+}

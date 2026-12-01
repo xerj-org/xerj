@@ -1,0 +1,14 @@
+{
+  "id": "msc:20D06",
+  "name": "20D06 Simple groups: alternating groups and groups of Lie type",
+  "code": "20D06",
+  "level": "five",
+  "parent": "20Dxx",
+  "top": "20",
+  "text": "Simple groups: alternating groups and groups of Lie type",
+  "description": "Simple groups: alternating groups and groups of Lie type [See also 20Gxx]",
+  "body": "20D06\nSimple groups: alternating groups and groups of Lie type\nSimple groups: alternating groups and groups of Lie type [See also 20Gxx]",
+  "defs": [
+    "20D06"
+  ]
+}

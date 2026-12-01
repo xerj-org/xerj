@@ -1,0 +1,14 @@
+{
+  "id": "msc:81P20",
+  "name": "81P20 Stochastic mechanics (including stochastic electrodynamics)",
+  "code": "81P20",
+  "level": "five",
+  "parent": "81Pxx",
+  "top": "81",
+  "text": "Stochastic mechanics (including stochastic electrodynamics)",
+  "description": "Stochastic mechanics (including stochastic electrodynamics)",
+  "body": "81P20\nStochastic mechanics (including stochastic electrodynamics)\nStochastic mechanics (including stochastic electrodynamics)",
+  "defs": [
+    "81P20"
+  ]
+}

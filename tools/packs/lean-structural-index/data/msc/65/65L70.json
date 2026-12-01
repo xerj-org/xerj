@@ -1,0 +1,14 @@
+{
+  "id": "msc:65L70",
+  "name": "65L70 Error bounds for numerical methods for ordinary differential equations",
+  "code": "65L70",
+  "level": "five",
+  "parent": "65Lxx",
+  "top": "65",
+  "text": "Error bounds for numerical methods for ordinary differential equations",
+  "description": "Error bounds for numerical methods for ordinary differential equations",
+  "body": "65L70\nError bounds for numerical methods for ordinary differential equations\nError bounds for numerical methods for ordinary differential equations",
+  "defs": [
+    "65L70"
+  ]
+}

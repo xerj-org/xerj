@@ -1,0 +1,14 @@
+{
+  "id": "msc:37N10",
+  "name": "37N10 Dynamical systems in fluid mechanics, oceanography and meteorology",
+  "code": "37N10",
+  "level": "five",
+  "parent": "37Nxx",
+  "top": "37",
+  "text": "Dynamical systems in fluid mechanics, oceanography and meteorology",
+  "description": "Dynamical systems in fluid mechanics, oceanography and meteorology [See mainly 76-XX, especially 76D05, 76F20, 86A05, 86A10]",
+  "body": "37N10\nDynamical systems in fluid mechanics, oceanography and meteorology\nDynamical systems in fluid mechanics, oceanography and meteorology [See mainly 76-XX, especially 76D05, 76F20, 86A05, 86A10]",
+  "defs": [
+    "37N10"
+  ]
+}

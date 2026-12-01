@@ -1,0 +1,14 @@
+{
+  "id": "msc:60L99",
+  "name": "60L99 Rough analysis",
+  "code": "60L99",
+  "level": "five",
+  "parent": "60Lxx",
+  "top": "60",
+  "text": "Rough analysis",
+  "description": "None of the above, but in this section",
+  "body": "60L99\nRough analysis\nNone of the above, but in this section",
+  "defs": [
+    "60L99"
+  ]
+}

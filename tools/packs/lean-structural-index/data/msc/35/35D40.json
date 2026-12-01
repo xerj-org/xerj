@@ -1,0 +1,14 @@
+{
+  "id": "msc:35D40",
+  "name": "35D40 Viscosity solutions to PDEs",
+  "code": "35D40",
+  "level": "five",
+  "parent": "35Dxx",
+  "top": "35",
+  "text": "Viscosity solutions to PDEs",
+  "description": "Viscosity solutions to PDEs",
+  "body": "35D40\nViscosity solutions to PDEs\nViscosity solutions to PDEs",
+  "defs": [
+    "35D40"
+  ]
+}

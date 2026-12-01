@@ -1,0 +1,14 @@
+{
+  "id": "msc:76B07",
+  "name": "76B07 Free-surface potential flows for incompressible inviscid fluids",
+  "code": "76B07",
+  "level": "five",
+  "parent": "76Bxx",
+  "top": "76",
+  "text": "Free-surface potential flows for incompressible inviscid fluids",
+  "description": "Free-surface potential flows for incompressible inviscid fluids",
+  "body": "76B07\nFree-surface potential flows for incompressible inviscid fluids\nFree-surface potential flows for incompressible inviscid fluids",
+  "defs": [
+    "76B07"
+  ]
+}

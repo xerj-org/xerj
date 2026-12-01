@@ -1,0 +1,14 @@
+{
+  "id": "msc:26A16",
+  "name": "26A16 Lipschitz (Hölder) classes",
+  "code": "26A16",
+  "level": "five",
+  "parent": "26Axx",
+  "top": "26",
+  "text": "Lipschitz (Hölder) classes",
+  "description": "Lipschitz (Hölder) classes",
+  "body": "26A16\nLipschitz (Hölder) classes\nLipschitz (Hölder) classes",
+  "defs": [
+    "26A16"
+  ]
+}

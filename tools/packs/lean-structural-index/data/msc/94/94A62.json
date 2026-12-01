@@ -1,0 +1,14 @@
+{
+  "id": "msc:94A62",
+  "name": "94A62 Authentication, digital signatures and secret sharing",
+  "code": "94A62",
+  "level": "five",
+  "parent": "94Axx",
+  "top": "94",
+  "text": "Authentication, digital signatures and secret sharing",
+  "description": "Authentication, digital signatures and secret sharing",
+  "body": "94A62\nAuthentication, digital signatures and secret sharing\nAuthentication, digital signatures and secret sharing",
+  "defs": [
+    "94A62"
+  ]
+}

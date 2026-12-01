@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:JadAbouHawili/Game",
+  "name": "Game",
+  "owner": "JadAbouHawili",
+  "full_name": "JadAbouHawili/Game",
+  "repo_url": "https://github.com/JadAbouHawili/KnightsAndKnaves-Lean4Game",
+  "git_url": "https://github.com/JadAbouHawili/KnightsAndKnaves-Lean4Game",
+  "default_branch": "main",
+  "homepage": "https://adam.math.hhu.de/#/g/JadAbouHawili/KnightsAndKnaves-Lean4Game",
+  "description": "Knights and Knaves Educational Game in Lean 4",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=9",
+  "created_at_text": "created=2024-04-27T14:55:44Z",
+  "updated_at_text": "updated=2026-11-04T14:46:20Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.29.1",
+  "revision": "bd4ab6e6d00fbbfb95b17e66589c07e75bb9d56c",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0",
+    "hhu-adam/GameServer@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=9",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Game\nJadAbouHawili/Game\nKnights and Knaves Educational Game in Lean 4\nlicense MIT\ntoolchain leanprover/lean4:v4.29.1\nrepo https://github.com/JadAbouHawili/KnightsAndKnaves-Lean4Game\nkeywords \nmsc \ndependencies leanprover-community/mathlib@0.0.0 hhu-adam/GameServer@0.0.0\nstars stars=9\nupdated updated=2026-11-04T14:46:20Z",
+  "defs": [
+    "Game",
+    "JadAbouHawili/Game"
+  ]
+}

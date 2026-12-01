@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:anlucia/chromatic_polynomial",
+  "name": "chromatic_polynomial",
+  "owner": "anlucia",
+  "full_name": "anlucia/chromatic_polynomial",
+  "repo_url": "https://github.com/anlucia/ChromaticPolynomial",
+  "git_url": "https://github.com/anlucia/ChromaticPolynomial",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Chromatic polynomial in Lean4",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=4",
+  "created_at_text": "created=2024-08-05T12:51:50Z",
+  "updated_at_text": "updated=2025-03-24T15:26:18Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.11.0-rc1",
+  "revision": "6fe1fcdab3684ad78cbdf08d1124b4f0fdac7a8b",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=6",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "chromatic_polynomial\nanlucia/chromatic_polynomial\nChromatic polynomial in Lean4\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.11.0-rc1\nrepo https://github.com/anlucia/ChromaticPolynomial\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=4\nupdated updated=2025-03-24T15:26:18Z",
+  "defs": [
+    "chromatic_polynomial",
+    "anlucia/chromatic_polynomial"
+  ]
+}

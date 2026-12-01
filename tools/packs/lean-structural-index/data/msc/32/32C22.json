@@ -1,0 +1,14 @@
+{
+  "id": "msc:32C22",
+  "name": "32C22 Embedding of analytic spaces",
+  "code": "32C22",
+  "level": "five",
+  "parent": "32Cxx",
+  "top": "32",
+  "text": "Embedding of analytic spaces",
+  "description": "Embedding of analytic spaces",
+  "body": "32C22\nEmbedding of analytic spaces\nEmbedding of analytic spaces",
+  "defs": [
+    "32C22"
+  ]
+}

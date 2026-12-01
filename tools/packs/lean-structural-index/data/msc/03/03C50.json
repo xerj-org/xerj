@@ -1,0 +1,14 @@
+{
+  "id": "msc:03C50",
+  "name": "03C50 Models with special properties (saturated, rigid, etc.)",
+  "code": "03C50",
+  "level": "five",
+  "parent": "03Cxx",
+  "top": "03",
+  "text": "Models with special properties (saturated, rigid, etc.)",
+  "description": "Models with special properties (saturated, rigid, etc.)",
+  "body": "03C50\nModels with special properties (saturated, rigid, etc.)\nModels with special properties (saturated, rigid, etc.)",
+  "defs": [
+    "03C50"
+  ]
+}

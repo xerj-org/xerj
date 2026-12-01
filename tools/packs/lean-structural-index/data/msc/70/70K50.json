@@ -1,0 +1,14 @@
+{
+  "id": "msc:70K50",
+  "name": "70K50 Bifurcations and instability for nonlinear problems in mechanics",
+  "code": "70K50",
+  "level": "five",
+  "parent": "70Kxx",
+  "top": "70",
+  "text": "Bifurcations and instability for nonlinear problems in mechanics",
+  "description": "Bifurcations and instability for nonlinear problems in mechanics",
+  "body": "70K50\nBifurcations and instability for nonlinear problems in mechanics\nBifurcations and instability for nonlinear problems in mechanics",
+  "defs": [
+    "70K50"
+  ]
+}

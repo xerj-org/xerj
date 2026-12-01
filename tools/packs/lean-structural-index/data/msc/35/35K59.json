@@ -1,0 +1,14 @@
+{
+  "id": "msc:35K59",
+  "name": "35K59 Quasilinear parabolic equations",
+  "code": "35K59",
+  "level": "five",
+  "parent": "35Kxx",
+  "top": "35",
+  "text": "Quasilinear parabolic equations",
+  "description": "Quasilinear parabolic equations",
+  "body": "35K59\nQuasilinear parabolic equations\nQuasilinear parabolic equations",
+  "defs": [
+    "35K59"
+  ]
+}

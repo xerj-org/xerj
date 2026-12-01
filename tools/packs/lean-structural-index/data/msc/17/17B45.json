@@ -1,0 +1,14 @@
+{
+  "id": "msc:17B45",
+  "name": "17B45 Lie algebras of linear algebraic groups",
+  "code": "17B45",
+  "level": "five",
+  "parent": "17Bxx",
+  "top": "17",
+  "text": "Lie algebras of linear algebraic groups",
+  "description": "Lie algebras of linear algebraic groups [See also 14Lxx and 20Gxx]",
+  "body": "17B45\nLie algebras of linear algebraic groups\nLie algebras of linear algebraic groups [See also 14Lxx and 20Gxx]",
+  "defs": [
+    "17B45"
+  ]
+}

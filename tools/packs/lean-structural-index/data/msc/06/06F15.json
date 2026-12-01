@@ -1,0 +1,14 @@
+{
+  "id": "msc:06F15",
+  "name": "06F15 Ordered groups",
+  "code": "06F15",
+  "level": "five",
+  "parent": "06Fxx",
+  "top": "06",
+  "text": "Ordered groups",
+  "description": "Ordered groups [See also 20F60]",
+  "body": "06F15\nOrdered groups\nOrdered groups [See also 20F60]",
+  "defs": [
+    "06F15"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:93B10",
+  "name": "93B10 Canonical structure",
+  "code": "93B10",
+  "level": "five",
+  "parent": "93Bxx",
+  "top": "93",
+  "text": "Canonical structure",
+  "description": "Canonical structure",
+  "body": "93B10\nCanonical structure\nCanonical structure",
+  "defs": [
+    "93B10"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:62N02",
+  "name": "62N02 Estimation in survival analysis and censored data",
+  "code": "62N02",
+  "level": "five",
+  "parent": "62Nxx",
+  "top": "62",
+  "text": "Estimation in survival analysis and censored data",
+  "description": "Estimation in survival analysis and censored data",
+  "body": "62N02\nEstimation in survival analysis and censored data\nEstimation in survival analysis and censored data",
+  "defs": [
+    "62N02"
+  ]
+}

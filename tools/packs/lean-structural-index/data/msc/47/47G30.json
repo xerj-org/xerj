@@ -1,0 +1,14 @@
+{
+  "id": "msc:47G30",
+  "name": "47G30 Pseudodifferential operators",
+  "code": "47G30",
+  "level": "five",
+  "parent": "47Gxx",
+  "top": "47",
+  "text": "Pseudodifferential operators",
+  "description": "Pseudodifferential operators [See also 35Sxx, 58Jxx]",
+  "body": "47G30\nPseudodifferential operators\nPseudodifferential operators [See also 35Sxx, 58Jxx]",
+  "defs": [
+    "47G30"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:60Gxx",
+  "name": "60Gxx Stochastic processes",
+  "code": "60Gxx",
+  "level": "three",
+  "parent": "60-XX",
+  "top": "60",
+  "text": "Stochastic processes",
+  "description": "Stochastic processes",
+  "body": "60Gxx\nStochastic processes\nStochastic processes",
+  "defs": [
+    "60Gxx"
+  ]
+}

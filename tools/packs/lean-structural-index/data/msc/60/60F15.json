@@ -1,0 +1,14 @@
+{
+  "id": "msc:60F15",
+  "name": "60F15 Strong limit theorems",
+  "code": "60F15",
+  "level": "five",
+  "parent": "60Fxx",
+  "top": "60",
+  "text": "Strong limit theorems",
+  "description": "Strong limit theorems",
+  "body": "60F15\nStrong limit theorems\nStrong limit theorems",
+  "defs": [
+    "60F15"
+  ]
+}

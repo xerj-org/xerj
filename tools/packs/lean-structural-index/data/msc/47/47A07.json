@@ -1,0 +1,14 @@
+{
+  "id": "msc:47A07",
+  "name": "47A07 Forms (bilinear, sesquilinear, multilinear)",
+  "code": "47A07",
+  "level": "five",
+  "parent": "47Axx",
+  "top": "47",
+  "text": "Forms (bilinear, sesquilinear, multilinear)",
+  "description": "Forms (bilinear, sesquilinear, multilinear)",
+  "body": "47A07\nForms (bilinear, sesquilinear, multilinear)\nForms (bilinear, sesquilinear, multilinear)",
+  "defs": [
+    "47A07"
+  ]
+}

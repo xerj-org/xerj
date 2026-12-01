@@ -1,0 +1,14 @@
+{
+  "id": "msc:51D10",
+  "name": "51D10 Abstract geometries with exchange axiom",
+  "code": "51D10",
+  "level": "five",
+  "parent": "51Dxx",
+  "top": "51",
+  "text": "Abstract geometries with exchange axiom",
+  "description": "Abstract geometries with exchange axiom",
+  "body": "51D10\nAbstract geometries with exchange axiom\nAbstract geometries with exchange axiom",
+  "defs": [
+    "51D10"
+  ]
+}

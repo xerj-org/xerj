@@ -1,0 +1,14 @@
+{
+  "id": "msc:90C46",
+  "name": "90C46 Optimality conditions and duality in mathematical programming",
+  "code": "90C46",
+  "level": "five",
+  "parent": "90Cxx",
+  "top": "90",
+  "text": "Optimality conditions and duality in mathematical programming",
+  "description": "Optimality conditions and duality in mathematical programming [See also 49N15]",
+  "body": "90C46\nOptimality conditions and duality in mathematical programming\nOptimality conditions and duality in mathematical programming [See also 49N15]",
+  "defs": [
+    "90C46"
+  ]
+}

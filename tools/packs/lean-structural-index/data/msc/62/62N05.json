@@ -1,0 +1,14 @@
+{
+  "id": "msc:62N05",
+  "name": "62N05 Reliability and life testing",
+  "code": "62N05",
+  "level": "five",
+  "parent": "62Nxx",
+  "top": "62",
+  "text": "Reliability and life testing",
+  "description": "Reliability and life testing [See also 90B25]",
+  "body": "62N05\nReliability and life testing\nReliability and life testing [See also 90B25]",
+  "defs": [
+    "62N05"
+  ]
+}

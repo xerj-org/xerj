@@ -1,0 +1,14 @@
+{
+  "id": "msc:65E10",
+  "name": "65E10 Numerical methods in conformal mappings",
+  "code": "65E10",
+  "level": "five",
+  "parent": "65Exx",
+  "top": "65",
+  "text": "Numerical methods in conformal mappings",
+  "description": "Numerical methods in conformal mappings [See also 30C30]",
+  "body": "65E10\nNumerical methods in conformal mappings\nNumerical methods in conformal mappings [See also 30C30]",
+  "defs": [
+    "65E10"
+  ]
+}

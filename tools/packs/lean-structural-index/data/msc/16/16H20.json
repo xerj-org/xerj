@@ -1,0 +1,14 @@
+{
+  "id": "msc:16H20",
+  "name": "16H20 Lattices over orders",
+  "code": "16H20",
+  "level": "five",
+  "parent": "16Hxx",
+  "top": "16",
+  "text": "Lattices over orders",
+  "description": "Lattices over orders",
+  "body": "16H20\nLattices over orders\nLattices over orders",
+  "defs": [
+    "16H20"
+  ]
+}

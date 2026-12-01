@@ -1,0 +1,14 @@
+{
+  "id": "msc:18N50",
+  "name": "18N50 Simplicial sets, simplicial objects",
+  "code": "18N50",
+  "level": "five",
+  "parent": "18Nxx",
+  "top": "18",
+  "text": "Simplicial sets, simplicial objects",
+  "description": "Simplicial sets, simplicial objects [See also 55U10]",
+  "body": "18N50\nSimplicial sets, simplicial objects\nSimplicial sets, simplicial objects [See also 55U10]",
+  "defs": [
+    "18N50"
+  ]
+}

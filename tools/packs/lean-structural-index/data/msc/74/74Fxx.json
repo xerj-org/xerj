@@ -1,0 +1,14 @@
+{
+  "id": "msc:74Fxx",
+  "name": "74Fxx Coupling of solid mechanics with other effects",
+  "code": "74Fxx",
+  "level": "three",
+  "parent": "74-XX",
+  "top": "74",
+  "text": "Coupling of solid mechanics with other effects",
+  "description": "Coupling of solid mechanics with other effects",
+  "body": "74Fxx\nCoupling of solid mechanics with other effects\nCoupling of solid mechanics with other effects",
+  "defs": [
+    "74Fxx"
+  ]
+}

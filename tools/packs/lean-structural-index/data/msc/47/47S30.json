@@ -1,0 +1,14 @@
+{
+  "id": "msc:47S30",
+  "name": "47S30 Constructive operator theory",
+  "code": "47S30",
+  "level": "five",
+  "parent": "47Sxx",
+  "top": "47",
+  "text": "Constructive operator theory",
+  "description": "Constructive operator theory [See also 03F60]",
+  "body": "47S30\nConstructive operator theory\nConstructive operator theory [See also 03F60]",
+  "defs": [
+    "47S30"
+  ]
+}

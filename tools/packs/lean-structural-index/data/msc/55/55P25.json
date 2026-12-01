@@ -1,0 +1,14 @@
+{
+  "id": "msc:55P25",
+  "name": "55P25 Spanier-Whitehead duality",
+  "code": "55P25",
+  "level": "five",
+  "parent": "55Pxx",
+  "top": "55",
+  "text": "Spanier-Whitehead duality",
+  "description": "Spanier-Whitehead duality",
+  "body": "55P25\nSpanier-Whitehead duality\nSpanier-Whitehead duality",
+  "defs": [
+    "55P25"
+  ]
+}

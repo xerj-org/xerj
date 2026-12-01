@@ -1,0 +1,14 @@
+{
+  "id": "msc:68Nxx",
+  "name": "68Nxx Theory of software",
+  "code": "68Nxx",
+  "level": "three",
+  "parent": "68-XX",
+  "top": "68",
+  "text": "Theory of software",
+  "description": "Theory of software",
+  "body": "68Nxx\nTheory of software\nTheory of software",
+  "defs": [
+    "68Nxx"
+  ]
+}

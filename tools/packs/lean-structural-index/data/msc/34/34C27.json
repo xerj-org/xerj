@@ -1,0 +1,14 @@
+{
+  "id": "msc:34C27",
+  "name": "34C27 Almost and pseudo-almost periodic solutions to ordinary differential equations",
+  "code": "34C27",
+  "level": "five",
+  "parent": "34Cxx",
+  "top": "34",
+  "text": "Almost and pseudo-almost periodic solutions to ordinary differential equations",
+  "description": "Almost and pseudo-almost periodic solutions to ordinary differential equations",
+  "body": "34C27\nAlmost and pseudo-almost periodic solutions to ordinary differential equations\nAlmost and pseudo-almost periodic solutions to ordinary differential equations",
+  "defs": [
+    "34C27"
+  ]
+}

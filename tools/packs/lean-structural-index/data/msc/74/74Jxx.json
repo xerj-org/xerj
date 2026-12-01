@@ -1,0 +1,14 @@
+{
+  "id": "msc:74Jxx",
+  "name": "74Jxx Waves in solid mechanics",
+  "code": "74Jxx",
+  "level": "three",
+  "parent": "74-XX",
+  "top": "74",
+  "text": "Waves in solid mechanics",
+  "description": "Waves in solid mechanics",
+  "body": "74Jxx\nWaves in solid mechanics\nWaves in solid mechanics",
+  "defs": [
+    "74Jxx"
+  ]
+}

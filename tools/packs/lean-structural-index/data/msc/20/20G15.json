@@ -1,0 +1,14 @@
+{
+  "id": "msc:20G15",
+  "name": "20G15 Linear algebraic groups over arbitrary fields",
+  "code": "20G15",
+  "level": "five",
+  "parent": "20Gxx",
+  "top": "20",
+  "text": "Linear algebraic groups over arbitrary fields",
+  "description": "Linear algebraic groups over arbitrary fields",
+  "body": "20G15\nLinear algebraic groups over arbitrary fields\nLinear algebraic groups over arbitrary fields",
+  "defs": [
+    "20G15"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:55T20",
+  "name": "55T20 Eilenberg-Moore spectral sequences",
+  "code": "55T20",
+  "level": "five",
+  "parent": "55Txx",
+  "top": "55",
+  "text": "Eilenberg-Moore spectral sequences",
+  "description": "Eilenberg-Moore spectral sequences [See also 57T35]",
+  "body": "55T20\nEilenberg-Moore spectral sequences\nEilenberg-Moore spectral sequences [See also 57T35]",
+  "defs": [
+    "55T20"
+  ]
+}

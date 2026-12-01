@@ -1,0 +1,14 @@
+{
+  "id": "msc:30J15",
+  "name": "30J15 Singular inner functions of one complex variable",
+  "code": "30J15",
+  "level": "five",
+  "parent": "30Jxx",
+  "top": "30",
+  "text": "Singular inner functions of one complex variable",
+  "description": "Singular inner functions of one complex variable",
+  "body": "30J15\nSingular inner functions of one complex variable\nSingular inner functions of one complex variable",
+  "defs": [
+    "30J15"
+  ]
+}

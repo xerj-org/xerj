@@ -1,0 +1,14 @@
+{
+  "id": "msc:55M15",
+  "name": "55M15 Absolute neighborhood retracts",
+  "code": "55M15",
+  "level": "five",
+  "parent": "55Mxx",
+  "top": "55",
+  "text": "Absolute neighborhood retracts",
+  "description": "Absolute neighborhood retracts [See also 54C55]",
+  "body": "55M15\nAbsolute neighborhood retracts\nAbsolute neighborhood retracts [See also 54C55]",
+  "defs": [
+    "55M15"
+  ]
+}

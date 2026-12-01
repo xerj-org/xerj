@@ -1,0 +1,14 @@
+{
+  "id": "msc:53D25",
+  "name": "53D25 Geodesic flows in symplectic geometry and contact geometry",
+  "code": "53D25",
+  "level": "five",
+  "parent": "53Dxx",
+  "top": "53",
+  "text": "Geodesic flows in symplectic geometry and contact geometry",
+  "description": "Geodesic flows in symplectic geometry and contact geometry",
+  "body": "53D25\nGeodesic flows in symplectic geometry and contact geometry\nGeodesic flows in symplectic geometry and contact geometry",
+  "defs": [
+    "53D25"
+  ]
+}

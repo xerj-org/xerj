@@ -1,0 +1,14 @@
+{
+  "id": "msc:65Kxx",
+  "name": "65Kxx Numerical methods for mathematical programming, optimization and variational techniques",
+  "code": "65Kxx",
+  "level": "three",
+  "parent": "65-XX",
+  "top": "65",
+  "text": "Numerical methods for mathematical programming, optimization and variational techniques",
+  "description": "Numerical methods for mathematical programming, optimization and variational techniques",
+  "body": "65Kxx\nNumerical methods for mathematical programming, optimization and variational techniques\nNumerical methods for mathematical programming, optimization and variational techniques",
+  "defs": [
+    "65Kxx"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:47N40",
+  "name": "47N40 Applications of operator theory in numerical analysis",
+  "code": "47N40",
+  "level": "five",
+  "parent": "47Nxx",
+  "top": "47",
+  "text": "Applications of operator theory in numerical analysis",
+  "description": "Applications of operator theory in numerical analysis [See also 65Jxx]",
+  "body": "47N40\nApplications of operator theory in numerical analysis\nApplications of operator theory in numerical analysis [See also 65Jxx]",
+  "defs": [
+    "47N40"
+  ]
+}

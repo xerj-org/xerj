@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:tukamilano/automated_Theory_Construction",
+  "name": "automated_Theory_Construction",
+  "owner": "tukamilano",
+  "full_name": "tukamilano/automated_Theory_Construction",
+  "repo_url": "https://github.com/tukamilano/automated-theory-construction-lean",
+  "git_url": "https://github.com/tukamilano/automated-theory-construction-lean",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "A prototype framework for automated theory construction in Lean 4.",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=7",
+  "created_at_text": "created=2026-03-16T15:25:28Z",
+  "updated_at_text": "updated=2026-04-24T14:20:58Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.29.0-rc6",
+  "revision": "b5ba91ddd8e1f77cf33deb416cb92829bf16d740",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "automated_Theory_Construction\ntukamilano/automated_Theory_Construction\nA prototype framework for automated theory construction in Lean 4.\nlicense MIT\ntoolchain leanprover/lean4:v4.29.0-rc6\nrepo https://github.com/tukamilano/automated-theory-construction-lean\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=7\nupdated updated=2026-04-24T14:20:58Z",
+  "defs": [
+    "automated_Theory_Construction",
+    "tukamilano/automated_Theory_Construction"
+  ]
+}

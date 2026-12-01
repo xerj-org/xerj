@@ -1,0 +1,14 @@
+{
+  "id": "msc:47N20",
+  "name": "47N20 Applications of operator theory to differential and integral equations",
+  "code": "47N20",
+  "level": "five",
+  "parent": "47Nxx",
+  "top": "47",
+  "text": "Applications of operator theory to differential and integral equations",
+  "description": "Applications of operator theory to differential and integral equations",
+  "body": "47N20\nApplications of operator theory to differential and integral equations\nApplications of operator theory to differential and integral equations",
+  "defs": [
+    "47N20"
+  ]
+}

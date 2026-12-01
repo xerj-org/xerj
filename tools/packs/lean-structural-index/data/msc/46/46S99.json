@@ -1,0 +1,14 @@
+{
+  "id": "msc:46S99",
+  "name": "46S99 Other (nonclassical) types of functional analysis",
+  "code": "46S99",
+  "level": "five",
+  "parent": "46Sxx",
+  "top": "46",
+  "text": "Other (nonclassical) types of functional analysis",
+  "description": "None of the above, but in this section",
+  "body": "46S99\nOther (nonclassical) types of functional analysis\nNone of the above, but in this section",
+  "defs": [
+    "46S99"
+  ]
+}

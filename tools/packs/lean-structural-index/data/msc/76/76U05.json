@@ -1,0 +1,14 @@
+{
+  "id": "msc:76U05",
+  "name": "76U05 General theory of rotating fluids",
+  "code": "76U05",
+  "level": "five",
+  "parent": "76Uxx",
+  "top": "76",
+  "text": "General theory of rotating fluids",
+  "description": "General theory of rotating fluids",
+  "body": "76U05\nGeneral theory of rotating fluids\nGeneral theory of rotating fluids",
+  "defs": [
+    "76U05"
+  ]
+}

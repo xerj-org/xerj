@@ -1,0 +1,14 @@
+{
+  "id": "msc:35B08",
+  "name": "35B08 Entire solutions to PDEs",
+  "code": "35B08",
+  "level": "five",
+  "parent": "35Bxx",
+  "top": "35",
+  "text": "Entire solutions to PDEs",
+  "description": "Entire solutions to PDEs",
+  "body": "35B08\nEntire solutions to PDEs\nEntire solutions to PDEs",
+  "defs": [
+    "35B08"
+  ]
+}

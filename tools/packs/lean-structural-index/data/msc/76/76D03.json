@@ -1,0 +1,14 @@
+{
+  "id": "msc:76D03",
+  "name": "76D03 Existence, uniqueness, and regularity theory for incompressible viscous fluids",
+  "code": "76D03",
+  "level": "five",
+  "parent": "76Dxx",
+  "top": "76",
+  "text": "Existence, uniqueness, and regularity theory for incompressible viscous fluids",
+  "description": "Existence, uniqueness, and regularity theory for incompressible viscous fluids [See also 35Q30]",
+  "body": "76D03\nExistence, uniqueness, and regularity theory for incompressible viscous fluids\nExistence, uniqueness, and regularity theory for incompressible viscous fluids [See also 35Q30]",
+  "defs": [
+    "76D03"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:74E30",
+  "name": "74E30 Composite and mixture properties",
+  "code": "74E30",
+  "level": "five",
+  "parent": "74Exx",
+  "top": "74",
+  "text": "Composite and mixture properties",
+  "description": "Composite and mixture properties",
+  "body": "74E30\nComposite and mixture properties\nComposite and mixture properties",
+  "defs": [
+    "74E30"
+  ]
+}

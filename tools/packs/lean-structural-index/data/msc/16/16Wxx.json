@@ -1,0 +1,14 @@
+{
+  "id": "msc:16Wxx",
+  "name": "16Wxx Associative rings and algebras with additional structure",
+  "code": "16Wxx",
+  "level": "three",
+  "parent": "16-XX",
+  "top": "16",
+  "text": "Associative rings and algebras with additional structure",
+  "description": "Associative rings and algebras with additional structure",
+  "body": "16Wxx\nAssociative rings and algebras with additional structure\nAssociative rings and algebras with additional structure",
+  "defs": [
+    "16Wxx"
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "reservoir:JD-Jones-ASES/l2Lean",
+  "name": "l2Lean",
+  "owner": "JD-Jones-ASES",
+  "full_name": "JD-Jones-ASES/l2Lean",
+  "repo_url": "https://github.com/JD-Jones-ASES/l2-lean",
+  "git_url": "https://github.com/JD-Jones-ASES/l2-lean",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Two-fold Langford sequences exist exactly when 3l >= 2d - 1: a Lean 4 proof, with the m-fold counting bound attained for every m",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2026-09-27T12:23:09Z",
+  "updated_at_text": "updated=2026-09-30T11:12:01Z",
+  "keywords": [
+    "mathematics",
+    "combinatorics",
+    "palomar"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.35.0-rc2",
+  "revision": "c4cbeafac7e44ebcbbee9a8839f70278bb19b6ab",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "05",
+  "msc_tag_rule": "keyword:combinatorics",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "l2Lean\nJD-Jones-ASES/l2Lean\nTwo-fold Langford sequences exist exactly when 3l >= 2d - 1: a Lean 4 proof, with the m-fold counting bound attained for every m\nlicense MIT\ntoolchain leanprover/lean4:v4.35.0-rc2\nrepo https://github.com/JD-Jones-ASES/l2-lean\nkeywords mathematics combinatorics palomar\nmsc 05\ndependencies leanprover-community/mathlib@0.0.0\nstars stars=2\nupdated updated=2026-09-30T11:12:01Z",
+  "defs": [
+    "l2Lean",
+    "JD-Jones-ASES/l2Lean"
+  ]
+}

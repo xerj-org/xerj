@@ -1,0 +1,14 @@
+{
+  "id": "msc:14M99",
+  "name": "14M99 Special varieties",
+  "code": "14M99",
+  "level": "five",
+  "parent": "14Mxx",
+  "top": "14",
+  "text": "Special varieties",
+  "description": "None of the above, but in this section",
+  "body": "14M99\nSpecial varieties\nNone of the above, but in this section",
+  "defs": [
+    "14M99"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:03C80",
+  "name": "03C80 Logic with extra quantifiers and operators",
+  "code": "03C80",
+  "level": "five",
+  "parent": "03Cxx",
+  "top": "03",
+  "text": "Logic with extra quantifiers and operators",
+  "description": "Logic with extra quantifiers and operators [See also 03B42, 03B44, 03B45, 03B48]",
+  "body": "03C80\nLogic with extra quantifiers and operators\nLogic with extra quantifiers and operators [See also 03B42, 03B44, 03B45, 03B48]",
+  "defs": [
+    "03C80"
+  ]
+}

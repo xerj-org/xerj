@@ -1,0 +1,14 @@
+{
+  "id": "msc:94C12",
+  "name": "94C12 Fault detection; testing in circuits and networks",
+  "code": "94C12",
+  "level": "five",
+  "parent": "94Cxx",
+  "top": "94",
+  "text": "Fault detection; testing in circuits and networks",
+  "description": "Fault detection; testing in circuits and networks",
+  "body": "94C12\nFault detection; testing in circuits and networks\nFault detection; testing in circuits and networks",
+  "defs": [
+    "94C12"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:TristanCacqueray/advent-of-lean",
+  "name": "advent-of-lean",
+  "owner": "TristanCacqueray",
+  "full_name": "TristanCacqueray/advent-of-lean",
+  "repo_url": "https://github.com/TristanCacqueray/advent-of-lean",
+  "git_url": "https://github.com/TristanCacqueray/advent-of-lean",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=5",
+  "created_at_text": "created=2023-11-27T23:51:36Z",
+  "updated_at_text": "updated=2026-06-24T00:04:31Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.3.0",
+  "revision": "9704a783fbd0250f3d6c996f4f3125267adcc03f",
+  "dependencies": [
+    "std@0.0.0",
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=4",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "advent-of-lean\nTristanCacqueray/advent-of-lean\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.3.0\nrepo https://github.com/TristanCacqueray/advent-of-lean\nkeywords \nmsc \ndependencies std@0.0.0 mathlib@0.0.0\nstars stars=5\nupdated updated=2026-06-24T00:04:31Z",
+  "defs": [
+    "advent-of-lean",
+    "TristanCacqueray/advent-of-lean"
+  ]
+}

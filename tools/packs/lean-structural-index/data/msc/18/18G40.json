@@ -1,0 +1,14 @@
+{
+  "id": "msc:18G40",
+  "name": "18G40 Spectral sequences, hypercohomology",
+  "code": "18G40",
+  "level": "five",
+  "parent": "18Gxx",
+  "top": "18",
+  "text": "Spectral sequences, hypercohomology",
+  "description": "Spectral sequences, hypercohomology [See also 55Txx]",
+  "body": "18G40\nSpectral sequences, hypercohomology\nSpectral sequences, hypercohomology [See also 55Txx]",
+  "defs": [
+    "18G40"
+  ]
+}

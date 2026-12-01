@@ -1,0 +1,14 @@
+{
+  "id": "msc:65Exx",
+  "name": "65Exx Numerical methods in complex analysis (potential theory, etc.)",
+  "code": "65Exx",
+  "level": "three",
+  "parent": "65-XX",
+  "top": "65",
+  "text": "Numerical methods in complex analysis (potential theory, etc.)",
+  "description": "Numerical methods in complex analysis (potential theory, etc.)",
+  "body": "65Exx\nNumerical methods in complex analysis (potential theory, etc.)\nNumerical methods in complex analysis (potential theory, etc.)",
+  "defs": [
+    "65Exx"
+  ]
+}

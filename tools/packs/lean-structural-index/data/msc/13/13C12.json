@@ -1,0 +1,14 @@
+{
+  "id": "msc:13C12",
+  "name": "13C12 Torsion modules and ideals in commutative rings",
+  "code": "13C12",
+  "level": "five",
+  "parent": "13Cxx",
+  "top": "13",
+  "text": "Torsion modules and ideals in commutative rings",
+  "description": "Torsion modules and ideals in commutative rings",
+  "body": "13C12\nTorsion modules and ideals in commutative rings\nTorsion modules and ideals in commutative rings",
+  "defs": [
+    "13C12"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:78A37",
+  "name": "78A37 Ion traps",
+  "code": "78A37",
+  "level": "five",
+  "parent": "78Axx",
+  "top": "78",
+  "text": "Ion traps",
+  "description": "Ion traps",
+  "body": "78A37\nIon traps\nIon traps",
+  "defs": [
+    "78A37"
+  ]
+}

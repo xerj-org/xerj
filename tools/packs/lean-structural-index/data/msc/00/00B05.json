@@ -1,0 +1,14 @@
+{
+  "id": "msc:00B05",
+  "name": "00B05 Collections of abstracts of lectures",
+  "code": "00B05",
+  "level": "five",
+  "parent": "00Bxx",
+  "top": "00",
+  "text": "Collections of abstracts of lectures",
+  "description": "Collections of abstracts of lectures",
+  "body": "00B05\nCollections of abstracts of lectures\nCollections of abstracts of lectures",
+  "defs": [
+    "00B05"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:11N80",
+  "name": "11N80 Generalized primes and integers",
+  "code": "11N80",
+  "level": "five",
+  "parent": "11Nxx",
+  "top": "11",
+  "text": "Generalized primes and integers",
+  "description": "Generalized primes and integers",
+  "body": "11N80\nGeneralized primes and integers\nGeneralized primes and integers",
+  "defs": [
+    "11N80"
+  ]
+}

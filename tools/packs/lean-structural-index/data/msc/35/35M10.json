@@ -1,0 +1,14 @@
+{
+  "id": "msc:35M10",
+  "name": "35M10 PDEs of mixed type",
+  "code": "35M10",
+  "level": "five",
+  "parent": "35Mxx",
+  "top": "35",
+  "text": "PDEs of mixed type",
+  "description": "PDEs of mixed type",
+  "body": "35M10\nPDEs of mixed type\nPDEs of mixed type",
+  "defs": [
+    "35M10"
+  ]
+}

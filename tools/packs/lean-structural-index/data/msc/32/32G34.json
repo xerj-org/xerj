@@ -1,0 +1,14 @@
+{
+  "id": "msc:32G34",
+  "name": "32G34 Moduli and deformations for ordinary differential equations (e.g., Knizhnik-Zamolodchikov equation)",
+  "code": "32G34",
+  "level": "five",
+  "parent": "32Gxx",
+  "top": "32",
+  "text": "Moduli and deformations for ordinary differential equations (e.g., Knizhnik-Zamolodchikov equation)",
+  "description": "Moduli and deformations for ordinary differential equations (e.g., Knizhnik-Zamolodchikov equation) [See also 34Mxx]",
+  "body": "32G34\nModuli and deformations for ordinary differential equations (e.g., Knizhnik-Zamolodchikov equation)\nModuli and deformations for ordinary differential equations (e.g., Knizhnik-Zamolodchikov equation) [See also 34Mxx]",
+  "defs": [
+    "32G34"
+  ]
+}

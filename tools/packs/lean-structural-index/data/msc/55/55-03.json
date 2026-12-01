@@ -1,0 +1,14 @@
+{
+  "id": "msc:55-03",
+  "name": "55-03 History of algebraic topology",
+  "code": "55-03",
+  "level": "hyphen",
+  "parent": "55-XX",
+  "top": "55",
+  "text": "History of algebraic topology",
+  "description": "History of algebraic topology [Consider also classification numbers from Section 01-XX]",
+  "body": "55-03\nHistory of algebraic topology\nHistory of algebraic topology [Consider also classification numbers from Section 01-XX]",
+  "defs": [
+    "55-03"
+  ]
+}

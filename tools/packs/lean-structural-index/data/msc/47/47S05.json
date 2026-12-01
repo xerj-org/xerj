@@ -1,0 +1,14 @@
+{
+  "id": "msc:47S05",
+  "name": "47S05 Quaternionic operator theory",
+  "code": "47S05",
+  "level": "five",
+  "parent": "47Sxx",
+  "top": "47",
+  "text": "Quaternionic operator theory",
+  "description": "Quaternionic operator theory",
+  "body": "47S05\nQuaternionic operator theory\nQuaternionic operator theory",
+  "defs": [
+    "47S05"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:28A05",
+  "name": "28A05 Classes of sets (Borel fields, \\(\\sigma\\)-rings, etc.), measurable sets, Suslin sets, analytic sets",
+  "code": "28A05",
+  "level": "five",
+  "parent": "28Axx",
+  "top": "28",
+  "text": "Classes of sets (Borel fields, \\(\\sigma\\)-rings, etc.), measurable sets, Suslin sets, analytic sets",
+  "description": "Classes of sets (Borel fields, \\(\\sigma\\)-rings, etc.), measurable sets, Suslin sets, analytic sets [See also 03E15, 26A21, 54H05]",
+  "body": "28A05\nClasses of sets (Borel fields, \\(\\sigma\\)-rings, etc.), measurable sets, Suslin sets, analytic sets\nClasses of sets (Borel fields, \\(\\sigma\\)-rings, etc.), measurable sets, Suslin sets, analytic sets [See also 03E15, 26A21, 54H05]",
+  "defs": [
+    "28A05"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:08B20",
+  "name": "08B20 Free algebras",
+  "code": "08B20",
+  "level": "five",
+  "parent": "08Bxx",
+  "top": "08",
+  "text": "Free algebras",
+  "description": "Free algebras",
+  "body": "08B20\nFree algebras\nFree algebras",
+  "defs": [
+    "08B20"
+  ]
+}

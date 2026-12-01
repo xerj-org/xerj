@@ -1,0 +1,14 @@
+{
+  "id": "msc:35K55",
+  "name": "35K55 Nonlinear parabolic equations",
+  "code": "35K55",
+  "level": "five",
+  "parent": "35Kxx",
+  "top": "35",
+  "text": "Nonlinear parabolic equations",
+  "description": "Nonlinear parabolic equations",
+  "body": "35K55\nNonlinear parabolic equations\nNonlinear parabolic equations",
+  "defs": [
+    "35K55"
+  ]
+}

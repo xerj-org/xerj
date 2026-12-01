@@ -1,0 +1,14 @@
+{
+  "id": "msc:20D25",
+  "name": "20D25 Special subgroups (Frattini, Fitting, etc.)",
+  "code": "20D25",
+  "level": "five",
+  "parent": "20Dxx",
+  "top": "20",
+  "text": "Special subgroups (Frattini, Fitting, etc.)",
+  "description": "Special subgroups (Frattini, Fitting, etc.)",
+  "body": "20D25\nSpecial subgroups (Frattini, Fitting, etc.)\nSpecial subgroups (Frattini, Fitting, etc.)",
+  "defs": [
+    "20D25"
+  ]
+}

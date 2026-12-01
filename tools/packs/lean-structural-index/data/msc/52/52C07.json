@@ -1,0 +1,14 @@
+{
+  "id": "msc:52C07",
+  "name": "52C07 Lattices and convex bodies in \\(n\\) dimensions (aspects of discrete geometry)",
+  "code": "52C07",
+  "level": "five",
+  "parent": "52Cxx",
+  "top": "52",
+  "text": "Lattices and convex bodies in \\(n\\) dimensions (aspects of discrete geometry)",
+  "description": "Lattices and convex bodies in \\(n\\) dimensions (aspects of discrete geometry) [See also 11H06, 11H31, 11P21]",
+  "body": "52C07\nLattices and convex bodies in \\(n\\) dimensions (aspects of discrete geometry)\nLattices and convex bodies in \\(n\\) dimensions (aspects of discrete geometry) [See also 11H06, 11H31, 11P21]",
+  "defs": [
+    "52C07"
+  ]
+}

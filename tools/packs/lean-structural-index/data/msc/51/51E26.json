@@ -1,0 +1,14 @@
+{
+  "id": "msc:51E26",
+  "name": "51E26 Other finite linear geometries",
+  "code": "51E26",
+  "level": "five",
+  "parent": "51Exx",
+  "top": "51",
+  "text": "Other finite linear geometries",
+  "description": "Other finite linear geometries",
+  "body": "51E26\nOther finite linear geometries\nOther finite linear geometries",
+  "defs": [
+    "51E26"
+  ]
+}

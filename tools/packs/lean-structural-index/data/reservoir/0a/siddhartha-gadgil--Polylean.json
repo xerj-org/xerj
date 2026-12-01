@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:siddhartha-gadgil/Polylean",
+  "name": "Polylean",
+  "owner": "siddhartha-gadgil",
+  "full_name": "siddhartha-gadgil/Polylean",
+  "repo_url": "https://github.com/siddhartha-gadgil/Polylean",
+  "git_url": "https://github.com/siddhartha-gadgil/Polylean",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=8",
+  "created_at_text": "created=2021-10-24T15:03:33Z",
+  "updated_at_text": "updated=2025-06-02T20:39:48Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.19.0-rc3",
+  "revision": "b2379c538307b2ce4a9f9969587232f9d94dd438",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Polylean\nsiddhartha-gadgil/Polylean\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.19.0-rc3\nrepo https://github.com/siddhartha-gadgil/Polylean\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=8\nupdated updated=2025-06-02T20:39:48Z",
+  "defs": [
+    "Polylean",
+    "siddhartha-gadgil/Polylean"
+  ]
+}

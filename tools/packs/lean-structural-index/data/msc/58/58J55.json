@@ -1,0 +1,14 @@
+{
+  "id": "msc:58J55",
+  "name": "58J55 Bifurcation theory for PDEs on manifolds",
+  "code": "58J55",
+  "level": "five",
+  "parent": "58Jxx",
+  "top": "58",
+  "text": "Bifurcation theory for PDEs on manifolds",
+  "description": "Bifurcation theory for PDEs on manifolds [See also 35B32]",
+  "body": "58J55\nBifurcation theory for PDEs on manifolds\nBifurcation theory for PDEs on manifolds [See also 35B32]",
+  "defs": [
+    "58J55"
+  ]
+}

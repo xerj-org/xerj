@@ -1,0 +1,14 @@
+{
+  "id": "msc:34C05",
+  "name": "34C05 Topological structure of integral curves, singular points, limit cycles of ordinary differential equations",
+  "code": "34C05",
+  "level": "five",
+  "parent": "34Cxx",
+  "top": "34",
+  "text": "Topological structure of integral curves, singular points, limit cycles of ordinary differential equations",
+  "description": "Topological structure of integral curves, singular points, limit cycles of ordinary differential equations",
+  "body": "34C05\nTopological structure of integral curves, singular points, limit cycles of ordinary differential equations\nTopological structure of integral curves, singular points, limit cycles of ordinary differential equations",
+  "defs": [
+    "34C05"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:78M10",
+  "name": "78M10 Finite element, Galerkin and related methods applied to problems in optics and electromagnetic theory",
+  "code": "78M10",
+  "level": "five",
+  "parent": "78Mxx",
+  "top": "78",
+  "text": "Finite element, Galerkin and related methods applied to problems in optics and electromagnetic theory",
+  "description": "Finite element, Galerkin and related methods applied to problems in optics and electromagnetic theory",
+  "body": "78M10\nFinite element, Galerkin and related methods applied to problems in optics and electromagnetic theory\nFinite element, Galerkin and related methods applied to problems in optics and electromagnetic theory",
+  "defs": [
+    "78M10"
+  ]
+}

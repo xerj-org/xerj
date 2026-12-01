@@ -1,0 +1,14 @@
+{
+  "id": "msc:20N20",
+  "name": "20N20 Hypergroups",
+  "code": "20N20",
+  "level": "five",
+  "parent": "20Nxx",
+  "top": "20",
+  "text": "Hypergroups",
+  "description": "Hypergroups",
+  "body": "20N20\nHypergroups\nHypergroups",
+  "defs": [
+    "20N20"
+  ]
+}

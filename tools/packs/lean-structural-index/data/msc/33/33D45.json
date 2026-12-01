@@ -1,0 +1,14 @@
+{
+  "id": "msc:33D45",
+  "name": "33D45 Basic orthogonal polynomials and functions (Askey-Wilson polynomials, etc.)",
+  "code": "33D45",
+  "level": "five",
+  "parent": "33Dxx",
+  "top": "33",
+  "text": "Basic orthogonal polynomials and functions (Askey-Wilson polynomials, etc.)",
+  "description": "Basic orthogonal polynomials and functions (Askey-Wilson polynomials, etc.)",
+  "body": "33D45\nBasic orthogonal polynomials and functions (Askey-Wilson polynomials, etc.)\nBasic orthogonal polynomials and functions (Askey-Wilson polynomials, etc.)",
+  "defs": [
+    "33D45"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:45H99",
+  "name": "45H99 Integral equations with miscellaneous special kernels",
+  "code": "45H99",
+  "level": "five",
+  "parent": "45Hxx",
+  "top": "45",
+  "text": "Integral equations with miscellaneous special kernels",
+  "description": "None of the above, but in this section",
+  "body": "45H99\nIntegral equations with miscellaneous special kernels\nNone of the above, but in this section",
+  "defs": [
+    "45H99"
+  ]
+}

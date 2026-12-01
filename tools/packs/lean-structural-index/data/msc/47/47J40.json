@@ -1,0 +1,14 @@
+{
+  "id": "msc:47J40",
+  "name": "47J40 Equations with nonlinear hysteresis operators",
+  "code": "47J40",
+  "level": "five",
+  "parent": "47Jxx",
+  "top": "47",
+  "text": "Equations with nonlinear hysteresis operators",
+  "description": "Equations with nonlinear hysteresis operators [See also 34C55, 74N30]",
+  "body": "47J40\nEquations with nonlinear hysteresis operators\nEquations with nonlinear hysteresis operators [See also 34C55, 74N30]",
+  "defs": [
+    "47J40"
+  ]
+}

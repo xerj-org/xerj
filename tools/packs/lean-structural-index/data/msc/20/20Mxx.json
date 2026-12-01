@@ -1,0 +1,14 @@
+{
+  "id": "msc:20Mxx",
+  "name": "20Mxx Semigroups",
+  "code": "20Mxx",
+  "level": "three",
+  "parent": "20-XX",
+  "top": "20",
+  "text": "Semigroups",
+  "description": "Semigroups",
+  "body": "20Mxx\nSemigroups\nSemigroups",
+  "defs": [
+    "20Mxx"
+  ]
+}

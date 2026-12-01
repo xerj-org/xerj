@@ -1,0 +1,14 @@
+{
+  "id": "msc:03B38",
+  "name": "03B38 Type theory",
+  "code": "03B38",
+  "level": "five",
+  "parent": "03Bxx",
+  "top": "03",
+  "text": "Type theory",
+  "description": "Type theory",
+  "body": "03B38\nType theory\nType theory",
+  "defs": [
+    "03B38"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:92B05",
+  "name": "92B05 General biology and biomathematics",
+  "code": "92B05",
+  "level": "five",
+  "parent": "92Bxx",
+  "top": "92",
+  "text": "General biology and biomathematics",
+  "description": "General biology and biomathematics",
+  "body": "92B05\nGeneral biology and biomathematics\nGeneral biology and biomathematics",
+  "defs": [
+    "92B05"
+  ]
+}

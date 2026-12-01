@@ -1,0 +1,14 @@
+{
+  "id": "msc:82D05",
+  "name": "82D05 Statistical mechanics of gases",
+  "code": "82D05",
+  "level": "five",
+  "parent": "82Dxx",
+  "top": "82",
+  "text": "Statistical mechanics of gases",
+  "description": "Statistical mechanics of gases",
+  "body": "82D05\nStatistical mechanics of gases\nStatistical mechanics of gases",
+  "defs": [
+    "82D05"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:11K45",
+  "name": "11K45 Pseudo-random numbers; Monte Carlo methods",
+  "code": "11K45",
+  "level": "five",
+  "parent": "11Kxx",
+  "top": "11",
+  "text": "Pseudo-random numbers; Monte Carlo methods",
+  "description": "Pseudo-random numbers; Monte Carlo methods [See also 65C05, 65C10]",
+  "body": "11K45\nPseudo-random numbers; Monte Carlo methods\nPseudo-random numbers; Monte Carlo methods [See also 65C05, 65C10]",
+  "defs": [
+    "11K45"
+  ]
+}

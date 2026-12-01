@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:Beneficial-AI-Foundation/FloatSpec",
+  "name": "FloatSpec",
+  "owner": "Beneficial-AI-Foundation",
+  "full_name": "Beneficial-AI-Foundation/FloatSpec",
+  "repo_url": "https://github.com/Beneficial-AI-Foundation/FloatSpec",
+  "git_url": "https://github.com/Beneficial-AI-Foundation/FloatSpec",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Formally Verified Float Implementation with lean4",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=27",
+  "created_at_text": "created=2025-07-21T02:05:35Z",
+  "updated_at_text": "updated=2026-11-24T10:34:13Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.34.0-rc2",
+  "revision": "158263e983ec3925e02b10f5b312498bf414e0f1",
+  "dependencies": [
+    "mathlib@0.0.0",
+    "cslib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "FloatSpec\nBeneficial-AI-Foundation/FloatSpec\nFormally Verified Float Implementation with lean4\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.34.0-rc2\nrepo https://github.com/Beneficial-AI-Foundation/FloatSpec\nkeywords \nmsc \ndependencies mathlib@0.0.0 cslib@0.0.0\nstars stars=27\nupdated updated=2026-11-24T10:34:13Z",
+  "defs": [
+    "FloatSpec",
+    "Beneficial-AI-Foundation/FloatSpec"
+  ]
+}

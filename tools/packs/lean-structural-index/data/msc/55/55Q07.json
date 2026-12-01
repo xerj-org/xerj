@@ -1,0 +1,14 @@
+{
+  "id": "msc:55Q07",
+  "name": "55Q07 Shape groups",
+  "code": "55Q07",
+  "level": "five",
+  "parent": "55Qxx",
+  "top": "55",
+  "text": "Shape groups",
+  "description": "Shape groups",
+  "body": "55Q07\nShape groups\nShape groups",
+  "defs": [
+    "55Q07"
+  ]
+}

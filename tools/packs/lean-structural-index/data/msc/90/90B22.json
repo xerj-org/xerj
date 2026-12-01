@@ -1,0 +1,14 @@
+{
+  "id": "msc:90B22",
+  "name": "90B22 Queues and service in operations research",
+  "code": "90B22",
+  "level": "five",
+  "parent": "90Bxx",
+  "top": "90",
+  "text": "Queues and service in operations research",
+  "description": "Queues and service in operations research [See also 60K25, 68M20]",
+  "body": "90B22\nQueues and service in operations research\nQueues and service in operations research [See also 60K25, 68M20]",
+  "defs": [
+    "90B22"
+  ]
+}

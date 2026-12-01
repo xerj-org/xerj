@@ -1,0 +1,14 @@
+{
+  "id": "msc:14E15",
+  "name": "14E15 Global theory and resolution of singularities (algebro-geometric aspects)",
+  "code": "14E15",
+  "level": "five",
+  "parent": "14Exx",
+  "top": "14",
+  "text": "Global theory and resolution of singularities (algebro-geometric aspects)",
+  "description": "Global theory and resolution of singularities (algebro-geometric aspects) [See also 14B05, 32S20, 32S45]",
+  "body": "14E15\nGlobal theory and resolution of singularities (algebro-geometric aspects)\nGlobal theory and resolution of singularities (algebro-geometric aspects) [See also 14B05, 32S20, 32S45]",
+  "defs": [
+    "14E15"
+  ]
+}

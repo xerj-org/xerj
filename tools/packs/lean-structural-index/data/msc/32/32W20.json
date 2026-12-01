@@ -1,0 +1,14 @@
+{
+  "id": "msc:32W20",
+  "name": "32W20 Complex Monge-Ampère operators",
+  "code": "32W20",
+  "level": "five",
+  "parent": "32Wxx",
+  "top": "32",
+  "text": "Complex Monge-Ampère operators",
+  "description": "Complex Monge-Ampère operators",
+  "body": "32W20\nComplex Monge-Ampère operators\nComplex Monge-Ampère operators",
+  "defs": [
+    "32W20"
+  ]
+}

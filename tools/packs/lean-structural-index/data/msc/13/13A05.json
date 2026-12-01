@@ -1,0 +1,14 @@
+{
+  "id": "msc:13A05",
+  "name": "13A05 Divisibility and factorizations in commutative rings",
+  "code": "13A05",
+  "level": "five",
+  "parent": "13Axx",
+  "top": "13",
+  "text": "Divisibility and factorizations in commutative rings",
+  "description": "Divisibility and factorizations in commutative rings [See also 13F15]",
+  "body": "13A05\nDivisibility and factorizations in commutative rings\nDivisibility and factorizations in commutative rings [See also 13F15]",
+  "defs": [
+    "13A05"
+  ]
+}

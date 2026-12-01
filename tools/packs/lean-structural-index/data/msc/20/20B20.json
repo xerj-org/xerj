@@ -1,0 +1,14 @@
+{
+  "id": "msc:20B20",
+  "name": "20B20 Multiply transitive finite groups",
+  "code": "20B20",
+  "level": "five",
+  "parent": "20Bxx",
+  "top": "20",
+  "text": "Multiply transitive finite groups",
+  "description": "Multiply transitive finite groups",
+  "body": "20B20\nMultiply transitive finite groups\nMultiply transitive finite groups",
+  "defs": [
+    "20B20"
+  ]
+}

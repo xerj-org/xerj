@@ -1,0 +1,14 @@
+{
+  "id": "msc:15-02",
+  "name": "15-02 Research exposition (monographs, survey articles) pertaining to linear algebra",
+  "code": "15-02",
+  "level": "hyphen",
+  "parent": "15-XX",
+  "top": "15",
+  "text": "Research exposition (monographs, survey articles) pertaining to linear algebra",
+  "description": "Research exposition (monographs, survey articles) pertaining to linear algebra",
+  "body": "15-02\nResearch exposition (monographs, survey articles) pertaining to linear algebra\nResearch exposition (monographs, survey articles) pertaining to linear algebra",
+  "defs": [
+    "15-02"
+  ]
+}

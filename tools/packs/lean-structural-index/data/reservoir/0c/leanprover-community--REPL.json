@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:leanprover-community/REPL",
+  "name": "REPL",
+  "owner": "leanprover-community",
+  "full_name": "leanprover-community/REPL",
+  "repo_url": "https://github.com/leanprover-community/repl",
+  "git_url": "https://github.com/leanprover-community/repl",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "A simple REPL for Lean 4, returning information about errors and sorries.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=242",
+  "created_at_text": "created=2023-03-30T23:12:19Z",
+  "updated_at_text": "updated=2026-11-26T11:15:54Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.37.0-rc1",
+  "revision": "ca348e9dcc2eeb58e88af4b4324214e248b2d7f9",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "REPL\nleanprover-community/REPL\nA simple REPL for Lean 4, returning information about errors and sorries.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.37.0-rc1\nrepo https://github.com/leanprover-community/repl\nkeywords \nmsc \ndependencies \nstars stars=242\nupdated updated=2026-11-26T11:15:54Z",
+  "defs": [
+    "REPL",
+    "leanprover-community/REPL"
+  ]
+}

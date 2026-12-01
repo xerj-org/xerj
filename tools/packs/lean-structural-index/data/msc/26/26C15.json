@@ -1,0 +1,14 @@
+{
+  "id": "msc:26C15",
+  "name": "26C15 Real rational functions",
+  "code": "26C15",
+  "level": "five",
+  "parent": "26Cxx",
+  "top": "26",
+  "text": "Real rational functions",
+  "description": "Real rational functions [See also 14Pxx]",
+  "body": "26C15\nReal rational functions\nReal rational functions [See also 14Pxx]",
+  "defs": [
+    "26C15"
+  ]
+}

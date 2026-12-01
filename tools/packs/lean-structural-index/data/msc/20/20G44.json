@@ -1,0 +1,14 @@
+{
+  "id": "msc:20G44",
+  "name": "20G44 Kac-Moody groups",
+  "code": "20G44",
+  "level": "five",
+  "parent": "20Gxx",
+  "top": "20",
+  "text": "Kac-Moody groups",
+  "description": "Kac-Moody groups",
+  "body": "20G44\nKac-Moody groups\nKac-Moody groups",
+  "defs": [
+    "20G44"
+  ]
+}

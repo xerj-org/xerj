@@ -1,0 +1,14 @@
+{
+  "id": "msc:53D35",
+  "name": "53D35 Global theory of symplectic and contact manifolds",
+  "code": "53D35",
+  "level": "five",
+  "parent": "53Dxx",
+  "top": "53",
+  "text": "Global theory of symplectic and contact manifolds",
+  "description": "Global theory of symplectic and contact manifolds [See also 57Rxx]",
+  "body": "53D35\nGlobal theory of symplectic and contact manifolds\nGlobal theory of symplectic and contact manifolds [See also 57Rxx]",
+  "defs": [
+    "53D35"
+  ]
+}

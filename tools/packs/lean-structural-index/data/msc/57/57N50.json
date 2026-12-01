@@ -1,0 +1,14 @@
+{
+  "id": "msc:57N50",
+  "name": "57N50 \\(S^{n-1}\\subset E^n\\), Schoenflies problem",
+  "code": "57N50",
+  "level": "five",
+  "parent": "57Nxx",
+  "top": "57",
+  "text": "\\(S^{n-1}\\subset E^n\\), Schoenflies problem",
+  "description": "\\(S^{n-1}\\subset E^n\\), Schoenflies problem",
+  "body": "57N50\n\\(S^{n-1}\\subset E^n\\), Schoenflies problem\n\\(S^{n-1}\\subset E^n\\), Schoenflies problem",
+  "defs": [
+    "57N50"
+  ]
+}

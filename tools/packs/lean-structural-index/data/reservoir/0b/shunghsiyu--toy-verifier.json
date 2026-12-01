@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:shunghsiyu/toy-verifier",
+  "name": "toy-verifier",
+  "owner": "shunghsiyu",
+  "full_name": "shunghsiyu/toy-verifier",
+  "repo_url": "https://github.com/shunghsiyu/toy-verifier",
+  "git_url": "https://github.com/shunghsiyu/toy-verifier",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Minimal static analysis based verifier for educational purpose",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2025-11-15T05:54:41Z",
+  "updated_at_text": "updated=2026-02-01T16:30:32Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.25.0",
+  "revision": "5fcb5e4f98b5b2b21150df9034aa9fa528c0623d",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "toy-verifier\nshunghsiyu/toy-verifier\nMinimal static analysis based verifier for educational purpose\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.25.0\nrepo https://github.com/shunghsiyu/toy-verifier\nkeywords \nmsc \ndependencies \nstars stars=2\nupdated updated=2026-02-01T16:30:32Z",
+  "defs": [
+    "toy-verifier",
+    "shunghsiyu/toy-verifier"
+  ]
+}

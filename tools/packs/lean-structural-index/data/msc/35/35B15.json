@@ -1,0 +1,14 @@
+{
+  "id": "msc:35B15",
+  "name": "35B15 Almost and pseudo-almost periodic solutions to PDEs",
+  "code": "35B15",
+  "level": "five",
+  "parent": "35Bxx",
+  "top": "35",
+  "text": "Almost and pseudo-almost periodic solutions to PDEs",
+  "description": "Almost and pseudo-almost periodic solutions to PDEs",
+  "body": "35B15\nAlmost and pseudo-almost periodic solutions to PDEs\nAlmost and pseudo-almost periodic solutions to PDEs",
+  "defs": [
+    "35B15"
+  ]
+}

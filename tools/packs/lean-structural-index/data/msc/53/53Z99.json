@@ -1,0 +1,14 @@
+{
+  "id": "msc:53Z99",
+  "name": "53Z99 Applications of differential geometry to sciences and engineering",
+  "code": "53Z99",
+  "level": "five",
+  "parent": "53Zxx",
+  "top": "53",
+  "text": "Applications of differential geometry to sciences and engineering",
+  "description": "None of the above, but in this section",
+  "body": "53Z99\nApplications of differential geometry to sciences and engineering\nNone of the above, but in this section",
+  "defs": [
+    "53Z99"
+  ]
+}

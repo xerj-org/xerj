@@ -1,0 +1,14 @@
+{
+  "id": "msc:32F18",
+  "name": "32F18 Finite-type conditions for the boundary of a domain",
+  "code": "32F18",
+  "level": "five",
+  "parent": "32Fxx",
+  "top": "32",
+  "text": "Finite-type conditions for the boundary of a domain",
+  "description": "Finite-type conditions for the boundary of a domain",
+  "body": "32F18\nFinite-type conditions for the boundary of a domain\nFinite-type conditions for the boundary of a domain",
+  "defs": [
+    "32F18"
+  ]
+}

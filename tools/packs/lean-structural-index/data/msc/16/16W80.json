@@ -1,0 +1,14 @@
+{
+  "id": "msc:16W80",
+  "name": "16W80 Topological and ordered rings and modules",
+  "code": "16W80",
+  "level": "five",
+  "parent": "16Wxx",
+  "top": "16",
+  "text": "Topological and ordered rings and modules",
+  "description": "Topological and ordered rings and modules [See also 06F25, 13Jxx]",
+  "body": "16W80\nTopological and ordered rings and modules\nTopological and ordered rings and modules [See also 06F25, 13Jxx]",
+  "defs": [
+    "16W80"
+  ]
+}

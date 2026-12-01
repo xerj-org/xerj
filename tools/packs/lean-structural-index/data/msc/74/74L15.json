@@ -1,0 +1,14 @@
+{
+  "id": "msc:74L15",
+  "name": "74L15 Biomechanical solid mechanics",
+  "code": "74L15",
+  "level": "five",
+  "parent": "74Lxx",
+  "top": "74",
+  "text": "Biomechanical solid mechanics",
+  "description": "Biomechanical solid mechanics [See also 92C10]",
+  "body": "74L15\nBiomechanical solid mechanics\nBiomechanical solid mechanics [See also 92C10]",
+  "defs": [
+    "74L15"
+  ]
+}

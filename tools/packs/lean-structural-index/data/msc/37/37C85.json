@@ -1,0 +1,14 @@
+{
+  "id": "msc:37C85",
+  "name": "37C85 Dynamics induced by group actions other than \\(\\mathbb{Z}\\) and \\(\\mathbb{R}\\), and \\(\\mathbb{C}\\)",
+  "code": "37C85",
+  "level": "five",
+  "parent": "37Cxx",
+  "top": "37",
+  "text": "Dynamics induced by group actions other than \\(\\mathbb{Z}\\) and \\(\\mathbb{R}\\), and \\(\\mathbb{C}\\)",
+  "description": "Dynamics induced by group actions other than \\(\\mathbb{Z}\\) and \\(\\mathbb{R}\\), and \\(\\mathbb{C}\\) [See mainly 22Fxx, and also 32M25, 57R30, 57Sxx]",
+  "body": "37C85\nDynamics induced by group actions other than \\(\\mathbb{Z}\\) and \\(\\mathbb{R}\\), and \\(\\mathbb{C}\\)\nDynamics induced by group actions other than \\(\\mathbb{Z}\\) and \\(\\mathbb{R}\\), and \\(\\mathbb{C}\\) [See mainly 22Fxx, and also 32M25, 57R30, 57Sxx]",
+  "defs": [
+    "37C85"
+  ]
+}

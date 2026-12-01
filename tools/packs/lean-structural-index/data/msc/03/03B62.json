@@ -1,0 +1,14 @@
+{
+  "id": "msc:03B62",
+  "name": "03B62 Combined logics",
+  "code": "03B62",
+  "level": "five",
+  "parent": "03Bxx",
+  "top": "03",
+  "text": "Combined logics",
+  "description": "Combined logics",
+  "body": "03B62\nCombined logics\nCombined logics",
+  "defs": [
+    "03B62"
+  ]
+}

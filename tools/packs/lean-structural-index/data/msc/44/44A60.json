@@ -1,0 +1,14 @@
+{
+  "id": "msc:44A60",
+  "name": "44A60 Moment problems",
+  "code": "44A60",
+  "level": "five",
+  "parent": "44Axx",
+  "top": "44",
+  "text": "Moment problems",
+  "description": "Moment problems \\{For trigonometric moment problems, see 42A70\\}",
+  "body": "44A60\nMoment problems\nMoment problems \\{For trigonometric moment problems, see 42A70\\}",
+  "defs": [
+    "44A60"
+  ]
+}

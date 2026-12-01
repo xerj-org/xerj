@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:tim-br/lean-test",
+  "name": "lean-test",
+  "owner": "tim-br",
+  "full_name": "tim-br/lean-test",
+  "repo_url": "https://github.com/tim-br/LeanTest",
+  "git_url": "https://github.com/tim-br/LeanTest",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "lean4 unit testing framework",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=4",
+  "created_at_text": "created=2026-01-03T00:27:23Z",
+  "updated_at_text": "updated=2026-07-24T13:58:49Z",
+  "keywords": [],
+  "version": "0.1.1",
+  "toolchain": "leanprover/lean4:v4.25.2",
+  "revision": "33873b9d68adaafa0d2987cb9a3adfef97733e95",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "lean-test\ntim-br/lean-test\nlean4 unit testing framework\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.25.2\nrepo https://github.com/tim-br/LeanTest\nkeywords \nmsc \ndependencies \nstars stars=4\nupdated updated=2026-07-24T13:58:49Z",
+  "defs": [
+    "lean-test",
+    "tim-br/lean-test"
+  ]
+}

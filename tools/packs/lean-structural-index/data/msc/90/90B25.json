@@ -1,0 +1,14 @@
+{
+  "id": "msc:90B25",
+  "name": "90B25 Reliability, availability, maintenance, inspection in operations research",
+  "code": "90B25",
+  "level": "five",
+  "parent": "90Bxx",
+  "top": "90",
+  "text": "Reliability, availability, maintenance, inspection in operations research",
+  "description": "Reliability, availability, maintenance, inspection in operations research [See also 60K10, 62N05]",
+  "body": "90B25\nReliability, availability, maintenance, inspection in operations research\nReliability, availability, maintenance, inspection in operations research [See also 60K10, 62N05]",
+  "defs": [
+    "90B25"
+  ]
+}

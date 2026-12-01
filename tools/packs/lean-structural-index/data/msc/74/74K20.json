@@ -1,0 +1,14 @@
+{
+  "id": "msc:74K20",
+  "name": "74K20 Plates",
+  "code": "74K20",
+  "level": "five",
+  "parent": "74Kxx",
+  "top": "74",
+  "text": "Plates",
+  "description": "Plates",
+  "body": "74K20\nPlates\nPlates",
+  "defs": [
+    "74K20"
+  ]
+}

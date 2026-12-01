@@ -1,0 +1,14 @@
+{
+  "id": "msc:51E30",
+  "name": "51E30 Other finite incidence structures (geometric aspects)",
+  "code": "51E30",
+  "level": "five",
+  "parent": "51Exx",
+  "top": "51",
+  "text": "Other finite incidence structures (geometric aspects)",
+  "description": "Other finite incidence structures (geometric aspects) [See also 05B30]",
+  "body": "51E30\nOther finite incidence structures (geometric aspects)\nOther finite incidence structures (geometric aspects) [See also 05B30]",
+  "defs": [
+    "51E30"
+  ]
+}

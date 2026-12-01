@@ -1,0 +1,14 @@
+{
+  "id": "msc:60-03",
+  "name": "60-03 History of probability theory",
+  "code": "60-03",
+  "level": "hyphen",
+  "parent": "60-XX",
+  "top": "60",
+  "text": "History of probability theory",
+  "description": "History of probability theory [Consider also classification numbers from Section 01-XX]",
+  "body": "60-03\nHistory of probability theory\nHistory of probability theory [Consider also classification numbers from Section 01-XX]",
+  "defs": [
+    "60-03"
+  ]
+}

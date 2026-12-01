@@ -1,0 +1,14 @@
+{
+  "id": "msc:46A22",
+  "name": "46A22 Theorems of Hahn-Banach type; extension and lifting of functionals and operators",
+  "code": "46A22",
+  "level": "five",
+  "parent": "46Axx",
+  "top": "46",
+  "text": "Theorems of Hahn-Banach type; extension and lifting of functionals and operators",
+  "description": "Theorems of Hahn-Banach type; extension and lifting of functionals and operators [See also 46M10]",
+  "body": "46A22\nTheorems of Hahn-Banach type; extension and lifting of functionals and operators\nTheorems of Hahn-Banach type; extension and lifting of functionals and operators [See also 46M10]",
+  "defs": [
+    "46A22"
+  ]
+}

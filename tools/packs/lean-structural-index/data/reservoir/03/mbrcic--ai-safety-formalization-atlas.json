@@ -1,0 +1,37 @@
+{
+  "id": "reservoir:mbrcic/ai-safety-formalization-atlas",
+  "name": "ai-safety-formalization-atlas",
+  "owner": "mbrcic",
+  "full_name": "mbrcic/ai-safety-formalization-atlas",
+  "repo_url": "https://github.com/mbrcic/ai-safety-formalization-atlas",
+  "git_url": "https://github.com/mbrcic/ai-safety-formalization-atlas",
+  "default_branch": "main",
+  "homepage": "https://mbrcic.github.io/ai-safety-formalization-atlas/",
+  "description": "The open workbench for AI safety, made formal. Turn safety questions into machine-checked Lean proofs — a shared launchpad where researchers and AI agents build provable safety together.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=15",
+  "created_at_text": "created=2026-07-18T11:21:05Z",
+  "updated_at_text": "updated=2026-11-30T15:47:25Z",
+  "keywords": [],
+  "version": "0.10.1",
+  "toolchain": "leanprover/lean4:v4.33.0",
+  "revision": "013976accc28359648bae03b99e4e3710e119d92",
+  "dependencies": [
+    "Causalean@0.0.0",
+    "PFR@0.0.0",
+    "Foundation@0.0.0",
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=18",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "ai-safety-formalization-atlas\nmbrcic/ai-safety-formalization-atlas\nThe open workbench for AI safety, made formal. Turn safety questions into machine-checked Lean proofs — a shared launchpad where researchers and AI agents build provable safety together.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.33.0\nrepo https://github.com/mbrcic/ai-safety-formalization-atlas\nkeywords \nmsc \ndependencies Causalean@0.0.0 PFR@0.0.0 Foundation@0.0.0 mathlib@0.0.0\nstars stars=15\nupdated updated=2026-11-30T15:47:25Z",
+  "defs": [
+    "ai-safety-formalization-atlas",
+    "mbrcic/ai-safety-formalization-atlas"
+  ]
+}

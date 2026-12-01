@@ -1,0 +1,14 @@
+{
+  "id": "msc:35Q99",
+  "name": "35Q99 Partial differential equations of mathematical physics and other areas of application",
+  "code": "35Q99",
+  "level": "five",
+  "parent": "35Qxx",
+  "top": "35",
+  "text": "Partial differential equations of mathematical physics and other areas of application",
+  "description": "None of the above, but in this section",
+  "body": "35Q99\nPartial differential equations of mathematical physics and other areas of application\nNone of the above, but in this section",
+  "defs": [
+    "35Q99"
+  ]
+}

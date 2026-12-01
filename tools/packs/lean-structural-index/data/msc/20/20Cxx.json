@@ -1,0 +1,14 @@
+{
+  "id": "msc:20Cxx",
+  "name": "20Cxx Representation theory of groups",
+  "code": "20Cxx",
+  "level": "three",
+  "parent": "20-XX",
+  "top": "20",
+  "text": "Representation theory of groups",
+  "description": "Representation theory of groups \\{For representation rings and Burnside rings, see also 19A22\\}",
+  "body": "20Cxx\nRepresentation theory of groups\nRepresentation theory of groups \\{For representation rings and Burnside rings, see also 19A22\\}",
+  "defs": [
+    "20Cxx"
+  ]
+}

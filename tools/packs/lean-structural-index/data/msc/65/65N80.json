@@ -1,0 +1,14 @@
+{
+  "id": "msc:65N80",
+  "name": "65N80 Fundamental solutions, Green's function methods, etc. for boundary value problems involving PDEs",
+  "code": "65N80",
+  "level": "five",
+  "parent": "65Nxx",
+  "top": "65",
+  "text": "Fundamental solutions, Green's function methods, etc. for boundary value problems involving PDEs",
+  "description": "Fundamental solutions, Green's function methods, etc. for boundary value problems involving PDEs",
+  "body": "65N80\nFundamental solutions, Green's function methods, etc. for boundary value problems involving PDEs\nFundamental solutions, Green's function methods, etc. for boundary value problems involving PDEs",
+  "defs": [
+    "65N80"
+  ]
+}

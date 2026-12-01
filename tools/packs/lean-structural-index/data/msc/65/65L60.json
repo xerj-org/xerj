@@ -1,0 +1,14 @@
+{
+  "id": "msc:65L60",
+  "name": "65L60 Finite element, Rayleigh-Ritz, Galerkin and collocation methods for ordinary differential equations",
+  "code": "65L60",
+  "level": "five",
+  "parent": "65Lxx",
+  "top": "65",
+  "text": "Finite element, Rayleigh-Ritz, Galerkin and collocation methods for ordinary differential equations",
+  "description": "Finite element, Rayleigh-Ritz, Galerkin and collocation methods for ordinary differential equations",
+  "body": "65L60\nFinite element, Rayleigh-Ritz, Galerkin and collocation methods for ordinary differential equations\nFinite element, Rayleigh-Ritz, Galerkin and collocation methods for ordinary differential equations",
+  "defs": [
+    "65L60"
+  ]
+}

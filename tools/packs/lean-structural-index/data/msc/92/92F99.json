@@ -1,0 +1,14 @@
+{
+  "id": "msc:92F99",
+  "name": "92F99 Other natural sciences (mathematical treatment)",
+  "code": "92F99",
+  "level": "five",
+  "parent": "92Fxx",
+  "top": "92",
+  "text": "Other natural sciences (mathematical treatment)",
+  "description": "None of the above, but in this section",
+  "body": "92F99\nOther natural sciences (mathematical treatment)\nNone of the above, but in this section",
+  "defs": [
+    "92F99"
+  ]
+}

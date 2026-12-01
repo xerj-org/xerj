@@ -1,0 +1,14 @@
+{
+  "id": "msc:13B02",
+  "name": "13B02 Extension theory of commutative rings",
+  "code": "13B02",
+  "level": "five",
+  "parent": "13Bxx",
+  "top": "13",
+  "text": "Extension theory of commutative rings",
+  "description": "Extension theory of commutative rings",
+  "body": "13B02\nExtension theory of commutative rings\nExtension theory of commutative rings",
+  "defs": [
+    "13B02"
+  ]
+}

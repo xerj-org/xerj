@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:krzysztofwos/hyperreals-formalization",
+  "name": "hyperreals-formalization",
+  "owner": "krzysztofwos",
+  "full_name": "krzysztofwos/hyperreals-formalization",
+  "repo_url": "https://github.com/krzysztofwos/hyperreals",
+  "git_url": "https://github.com/krzysztofwos/hyperreals",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Hyperreal arithmetic with SAT-backed lazy ultrafilters for non-standard analysis and automatic differentiation",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2025-09-11T09:47:57Z",
+  "updated_at_text": "updated=2026-10-05T05:30:06Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.33.0",
+  "revision": "bbf476cd0d3f3dff13ecea27faeea1aed8215a7b",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "hyperreals-formalization\nkrzysztofwos/hyperreals-formalization\nHyperreal arithmetic with SAT-backed lazy ultrafilters for non-standard analysis and automatic differentiation\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.33.0\nrepo https://github.com/krzysztofwos/hyperreals\nkeywords \nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=2\nupdated updated=2026-10-05T05:30:06Z",
+  "defs": [
+    "hyperreals-formalization",
+    "krzysztofwos/hyperreals-formalization"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:35J66",
+  "name": "35J66 Nonlinear boundary value problems for nonlinear elliptic equations",
+  "code": "35J66",
+  "level": "five",
+  "parent": "35Jxx",
+  "top": "35",
+  "text": "Nonlinear boundary value problems for nonlinear elliptic equations",
+  "description": "Nonlinear boundary value problems for nonlinear elliptic equations",
+  "body": "35J66\nNonlinear boundary value problems for nonlinear elliptic equations\nNonlinear boundary value problems for nonlinear elliptic equations",
+  "defs": [
+    "35J66"
+  ]
+}

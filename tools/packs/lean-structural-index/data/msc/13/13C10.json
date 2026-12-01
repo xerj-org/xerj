@@ -1,0 +1,14 @@
+{
+  "id": "msc:13C10",
+  "name": "13C10 Projective and free modules and ideals in commutative rings",
+  "code": "13C10",
+  "level": "five",
+  "parent": "13Cxx",
+  "top": "13",
+  "text": "Projective and free modules and ideals in commutative rings",
+  "description": "Projective and free modules and ideals in commutative rings [See also 19A13]",
+  "body": "13C10\nProjective and free modules and ideals in commutative rings\nProjective and free modules and ideals in commutative rings [See also 19A13]",
+  "defs": [
+    "13C10"
+  ]
+}

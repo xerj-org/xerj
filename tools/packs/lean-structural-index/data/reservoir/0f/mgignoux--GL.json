@@ -1,0 +1,37 @@
+{
+  "id": "reservoir:mgignoux/GL",
+  "name": "GL",
+  "owner": "mgignoux",
+  "full_name": "mgignoux/GL",
+  "repo_url": "https://github.com/mgignoux/lean4-gl-coalgebras",
+  "git_url": "https://github.com/mgignoux/lean4-gl-coalgebras",
+  "default_branch": "main",
+  "homepage": "https://mgignoux.github.io/lean4-gl-coalgebras/docs/GL.html",
+  "description": "Craig interpolation for GL in Lean",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=5",
+  "created_at_text": "created=2025-08-03T12:11:56Z",
+  "updated_at_text": "updated=2026-06-29T20:14:58Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.28.0",
+  "revision": "1faed382f0c4d2b6656801a595b9dd2a4b0c2ea6",
+  "dependencies": [
+    "pdl@0.0.0",
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "GL\nmgignoux/GL\nCraig interpolation for GL in Lean\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.28.0\nrepo https://github.com/mgignoux/lean4-gl-coalgebras\nkeywords math\nmsc \ndependencies pdl@0.0.0 leanprover-community/mathlib@0.0.0\nstars stars=5\nupdated updated=2026-06-29T20:14:58Z",
+  "defs": [
+    "GL",
+    "mgignoux/GL"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:35F35",
+  "name": "35F35 Systems of linear first-order PDEs",
+  "code": "35F35",
+  "level": "five",
+  "parent": "35Fxx",
+  "top": "35",
+  "text": "Systems of linear first-order PDEs",
+  "description": "Systems of linear first-order PDEs",
+  "body": "35F35\nSystems of linear first-order PDEs\nSystems of linear first-order PDEs",
+  "defs": [
+    "35F35"
+  ]
+}

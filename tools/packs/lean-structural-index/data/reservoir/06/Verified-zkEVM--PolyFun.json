@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:Verified-zkEVM/PolyFun",
+  "name": "PolyFun",
+  "owner": "Verified-zkEVM",
+  "full_name": "Verified-zkEVM/PolyFun",
+  "repo_url": "https://github.com/Verified-zkEVM/PolyFun",
+  "git_url": "https://github.com/Verified-zkEVM/PolyFun",
+  "default_branch": "main",
+  "homepage": "https://verified-zkevm.github.io/PolyFun/docs/",
+  "description": "Lean 4 library for polynomial functors, interaction trees, and frameworks for modeling interactive and effectful protocols",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=21",
+  "created_at_text": "created=2026-05-08T13:26:16Z",
+  "updated_at_text": "updated=2026-11-30T20:45:59Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "revision": "763245b3e84f3d96ba7e21da209ed96aea555b2d",
+  "dependencies": [
+    "leanprover/cslib@0.0.0",
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "PolyFun\nVerified-zkEVM/PolyFun\nLean 4 library for polynomial functors, interaction trees, and frameworks for modeling interactive and effectful protocols\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.36.0\nrepo https://github.com/Verified-zkEVM/PolyFun\nkeywords \nmsc \ndependencies leanprover/cslib@0.0.0 leanprover-community/mathlib@0.0.0\nstars stars=21\nupdated updated=2026-11-30T20:45:59Z",
+  "defs": [
+    "PolyFun",
+    "Verified-zkEVM/PolyFun"
+  ]
+}

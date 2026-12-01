@@ -1,0 +1,14 @@
+{
+  "id": "msc:30Axx",
+  "name": "30Axx General properties of functions of one complex variable",
+  "code": "30Axx",
+  "level": "three",
+  "parent": "30-XX",
+  "top": "30",
+  "text": "General properties of functions of one complex variable",
+  "description": "General properties of functions of one complex variable",
+  "body": "30Axx\nGeneral properties of functions of one complex variable\nGeneral properties of functions of one complex variable",
+  "defs": [
+    "30Axx"
+  ]
+}

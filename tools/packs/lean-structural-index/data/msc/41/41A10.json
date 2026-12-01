@@ -1,0 +1,14 @@
+{
+  "id": "msc:41A10",
+  "name": "41A10 Approximation by polynomials",
+  "code": "41A10",
+  "level": "five",
+  "parent": "41Axx",
+  "top": "41",
+  "text": "Approximation by polynomials",
+  "description": "Approximation by polynomials \\{For approximation by trigonometric polynomials, see 42A10\\}",
+  "body": "41A10\nApproximation by polynomials\nApproximation by polynomials \\{For approximation by trigonometric polynomials, see 42A10\\}",
+  "defs": [
+    "41A10"
+  ]
+}

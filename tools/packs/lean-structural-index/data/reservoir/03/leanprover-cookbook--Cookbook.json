@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:leanprover-cookbook/Cookbook",
+  "name": "Cookbook",
+  "owner": "leanprover-cookbook",
+  "full_name": "leanprover-cookbook/Cookbook",
+  "repo_url": "https://github.com/leanprover-cookbook/lean-metaprogramming-recipes",
+  "git_url": "https://github.com/leanprover-cookbook/lean-metaprogramming-recipes",
+  "default_branch": "main",
+  "homepage": "https://leanprover-cookbook.github.io/lean-metaprogramming-recipes/",
+  "description": "A cookbook for Metaprogramming in Lean4 containing code snippets to help you code!",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=19",
+  "created_at_text": "created=2026-03-02T09:04:02Z",
+  "updated_at_text": "updated=2026-11-30T16:17:44Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.28.0",
+  "revision": "18c12de7a681c856a96e4a594fec6d39d952f7f3",
+  "dependencies": [
+    "verso@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=3",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Cookbook\nleanprover-cookbook/Cookbook\nA cookbook for Metaprogramming in Lean4 containing code snippets to help you code!\nlicense MIT\ntoolchain leanprover/lean4:v4.28.0\nrepo https://github.com/leanprover-cookbook/lean-metaprogramming-recipes\nkeywords \nmsc \ndependencies verso@0.0.0\nstars stars=19\nupdated updated=2026-11-30T16:17:44Z",
+  "defs": [
+    "Cookbook",
+    "leanprover-cookbook/Cookbook"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:58-XX",
+  "name": "58-XX Global analysis, analysis on manifolds",
+  "code": "58-XX",
+  "level": "top",
+  "parent": "",
+  "top": "58",
+  "text": "Global analysis, analysis on manifolds",
+  "description": "Global analysis, analysis on manifolds [See also 32Cxx, 32Fxx, 32Wxx, 46-XX, 53Cxx] \\{For nonlinear operators, see 47Hxx; for geometric integration theory, see 49Q15\\}",
+  "body": "58-XX\nGlobal analysis, analysis on manifolds\nGlobal analysis, analysis on manifolds [See also 32Cxx, 32Fxx, 32Wxx, 46-XX, 53Cxx] \\{For nonlinear operators, see 47Hxx; for geometric integration theory, see 49Q15\\}",
+  "defs": [
+    "58-XX"
+  ]
+}

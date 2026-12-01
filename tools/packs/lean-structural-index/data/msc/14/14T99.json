@@ -1,0 +1,14 @@
+{
+  "id": "msc:14T99",
+  "name": "14T99 Tropical geometry",
+  "code": "14T99",
+  "level": "five",
+  "parent": "14Txx",
+  "top": "14",
+  "text": "Tropical geometry",
+  "description": "None of the above, but in this section",
+  "body": "14T99\nTropical geometry\nNone of the above, but in this section",
+  "defs": [
+    "14T99"
+  ]
+}

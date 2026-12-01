@@ -1,0 +1,14 @@
+{
+  "id": "msc:86A40",
+  "name": "86A40 Glaciology",
+  "code": "86A40",
+  "level": "five",
+  "parent": "86Axx",
+  "top": "86",
+  "text": "Glaciology",
+  "description": "Glaciology",
+  "body": "86A40\nGlaciology\nGlaciology",
+  "defs": [
+    "86A40"
+  ]
+}

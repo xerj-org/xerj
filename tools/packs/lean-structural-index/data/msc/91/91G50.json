@@ -1,0 +1,14 @@
+{
+  "id": "msc:91G50",
+  "name": "91G50 Corporate finance (dividends, real options, etc.)",
+  "code": "91G50",
+  "level": "five",
+  "parent": "91Gxx",
+  "top": "91",
+  "text": "Corporate finance (dividends, real options, etc.)",
+  "description": "Corporate finance (dividends, real options, etc.)",
+  "body": "91G50\nCorporate finance (dividends, real options, etc.)\nCorporate finance (dividends, real options, etc.)",
+  "defs": [
+    "91G50"
+  ]
+}

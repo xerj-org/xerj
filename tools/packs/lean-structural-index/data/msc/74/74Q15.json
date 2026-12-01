@@ -1,0 +1,14 @@
+{
+  "id": "msc:74Q15",
+  "name": "74Q15 Effective constitutive equations in solid mechanics",
+  "code": "74Q15",
+  "level": "five",
+  "parent": "74Qxx",
+  "top": "74",
+  "text": "Effective constitutive equations in solid mechanics",
+  "description": "Effective constitutive equations in solid mechanics",
+  "body": "74Q15\nEffective constitutive equations in solid mechanics\nEffective constitutive equations in solid mechanics",
+  "defs": [
+    "74Q15"
+  ]
+}

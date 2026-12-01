@@ -1,0 +1,14 @@
+{
+  "id": "msc:20N25",
+  "name": "20N25 Fuzzy groups",
+  "code": "20N25",
+  "level": "five",
+  "parent": "20Nxx",
+  "top": "20",
+  "text": "Fuzzy groups",
+  "description": "Fuzzy groups [See also 03E72]",
+  "body": "20N25\nFuzzy groups\nFuzzy groups [See also 03E72]",
+  "defs": [
+    "20N25"
+  ]
+}

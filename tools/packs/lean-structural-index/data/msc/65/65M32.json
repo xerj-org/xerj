@@ -1,0 +1,14 @@
+{
+  "id": "msc:65M32",
+  "name": "65M32 Numerical methods for inverse problems for initial value and initial-boundary value problems involving PDEs",
+  "code": "65M32",
+  "level": "five",
+  "parent": "65Mxx",
+  "top": "65",
+  "text": "Numerical methods for inverse problems for initial value and initial-boundary value problems involving PDEs",
+  "description": "Numerical methods for inverse problems for initial value and initial-boundary value problems involving PDEs",
+  "body": "65M32\nNumerical methods for inverse problems for initial value and initial-boundary value problems involving PDEs\nNumerical methods for inverse problems for initial value and initial-boundary value problems involving PDEs",
+  "defs": [
+    "65M32"
+  ]
+}

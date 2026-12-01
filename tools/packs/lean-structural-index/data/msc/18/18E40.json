@@ -1,0 +1,14 @@
+{
+  "id": "msc:18E40",
+  "name": "18E40 Torsion theories, radicals",
+  "code": "18E40",
+  "level": "five",
+  "parent": "18Exx",
+  "top": "18",
+  "text": "Torsion theories, radicals",
+  "description": "Torsion theories, radicals [See also 13D30, 16S90]",
+  "body": "18E40\nTorsion theories, radicals\nTorsion theories, radicals [See also 13D30, 16S90]",
+  "defs": [
+    "18E40"
+  ]
+}

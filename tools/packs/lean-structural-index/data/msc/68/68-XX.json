@@ -1,0 +1,14 @@
+{
+  "id": "msc:68-XX",
+  "name": "68-XX Computer science",
+  "code": "68-XX",
+  "level": "top",
+  "parent": "",
+  "top": "68",
+  "text": "Computer science",
+  "description": "Computer science \\{For papers containing software, source code, etc. in a specific mathematical area, see the classification number --04 in that area\\}",
+  "body": "68-XX\nComputer science\nComputer science \\{For papers containing software, source code, etc. in a specific mathematical area, see the classification number --04 in that area\\}",
+  "defs": [
+    "68-XX"
+  ]
+}

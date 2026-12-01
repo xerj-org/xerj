@@ -1,0 +1,14 @@
+{
+  "id": "msc:81P65",
+  "name": "81P65 Quantum gates",
+  "code": "81P65",
+  "level": "five",
+  "parent": "81Pxx",
+  "top": "81",
+  "text": "Quantum gates",
+  "description": "Quantum gates",
+  "body": "81P65\nQuantum gates\nQuantum gates",
+  "defs": [
+    "81P65"
+  ]
+}

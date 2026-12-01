@@ -1,0 +1,14 @@
+{
+  "id": "msc:90C40",
+  "name": "90C40 Markov and semi-Markov decision processes",
+  "code": "90C40",
+  "level": "five",
+  "parent": "90Cxx",
+  "top": "90",
+  "text": "Markov and semi-Markov decision processes",
+  "description": "Markov and semi-Markov decision processes",
+  "body": "90C40\nMarkov and semi-Markov decision processes\nMarkov and semi-Markov decision processes",
+  "defs": [
+    "90C40"
+  ]
+}

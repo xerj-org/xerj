@@ -1,0 +1,14 @@
+{
+  "id": "msc:81V27",
+  "name": "81V27 Anyons",
+  "code": "81V27",
+  "level": "five",
+  "parent": "81Vxx",
+  "top": "81",
+  "text": "Anyons",
+  "description": "Anyons",
+  "body": "81V27\nAnyons\nAnyons",
+  "defs": [
+    "81V27"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:43A55",
+  "name": "43A55 Summability methods on groups, semigroups, etc.",
+  "code": "43A55",
+  "level": "five",
+  "parent": "43Axx",
+  "top": "43",
+  "text": "Summability methods on groups, semigroups, etc.",
+  "description": "Summability methods on groups, semigroups, etc. [See also 40J05]",
+  "body": "43A55\nSummability methods on groups, semigroups, etc.\nSummability methods on groups, semigroups, etc. [See also 40J05]",
+  "defs": [
+    "43A55"
+  ]
+}

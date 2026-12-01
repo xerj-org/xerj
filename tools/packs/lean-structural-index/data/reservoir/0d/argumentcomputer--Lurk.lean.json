@@ -1,0 +1,41 @@
+{
+  "id": "reservoir:argumentcomputer/Lurk.lean",
+  "name": "Lurk.lean",
+  "owner": "argumentcomputer",
+  "full_name": "argumentcomputer/Lurk.lean",
+  "repo_url": "https://github.com/argumentcomputer/Lurk.lean",
+  "git_url": "https://github.com/argumentcomputer/Lurk.lean",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "A Lean 4 implementation of the Lurk Language for recursive zkSNARKS",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=9",
+  "created_at_text": "created=2022-07-15T20:43:34Z",
+  "updated_at_text": "updated=2026-01-30T20:46:18Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:nightly-2023-01-10",
+  "revision": "283a4008a606bccb109eda55c80a5eae39a62788",
+  "dependencies": [
+    "Megaparsec@0.0.0",
+    "YatimaStdLib@0.0.0",
+    "Straume@0.0.0",
+    "LSpec@0.0.0",
+    "Poseidon@0.0.0",
+    "Cli@0.0.0",
+    "LightData@0.0.0",
+    "std@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Lurk.lean\nargumentcomputer/Lurk.lean\nA Lean 4 implementation of the Lurk Language for recursive zkSNARKS\nlicense MIT\ntoolchain leanprover/lean4:nightly-2023-01-10\nrepo https://github.com/argumentcomputer/Lurk.lean\nkeywords \nmsc \ndependencies Megaparsec@0.0.0 YatimaStdLib@0.0.0 Straume@0.0.0 LSpec@0.0.0 Poseidon@0.0.0 Cli@0.0.0 LightData@0.0.0 std@0.0.0\nstars stars=9\nupdated updated=2026-01-30T20:46:18Z",
+  "defs": [
+    "Lurk.lean",
+    "argumentcomputer/Lurk.lean"
+  ]
+}

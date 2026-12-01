@@ -1,0 +1,38 @@
+{
+  "id": "reservoir:kmill/msri2023_graphs",
+  "name": "msri2023_graphs",
+  "owner": "kmill",
+  "full_name": "kmill/msri2023_graphs",
+  "repo_url": "https://github.com/kmill/msri2023_graphs",
+  "git_url": "https://github.com/kmill/msri2023_graphs",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Repository for graph theory & combinatorics group at the MSRI Lean summer school",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=4",
+  "created_at_text": "created=2023-06-12T21:10:59Z",
+  "updated_at_text": "updated=2026-07-11T06:42:40Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:nightly-2023-06-10",
+  "revision": "c87c12d835cabc843f7f9c83d4c947c11d8ff043",
+  "dependencies": [
+    "proofwidgets@0.0.0",
+    "mathlib@0.0.0",
+    "Qq@0.0.0",
+    "aesop@0.0.0",
+    "std@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "msri2023_graphs\nkmill/msri2023_graphs\nRepository for graph theory & combinatorics group at the MSRI Lean summer school\nlicense Apache-2.0\ntoolchain leanprover/lean4:nightly-2023-06-10\nrepo https://github.com/kmill/msri2023_graphs\nkeywords \nmsc \ndependencies proofwidgets@0.0.0 mathlib@0.0.0 Qq@0.0.0 aesop@0.0.0 std@0.0.0\nstars stars=4\nupdated updated=2026-07-11T06:42:40Z",
+  "defs": [
+    "msri2023_graphs",
+    "kmill/msri2023_graphs"
+  ]
+}

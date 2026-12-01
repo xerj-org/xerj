@@ -1,0 +1,14 @@
+{
+  "id": "msc:76P05",
+  "name": "76P05 Rarefied gas flows, Boltzmann equation in fluid mechanics",
+  "code": "76P05",
+  "level": "five",
+  "parent": "76Pxx",
+  "top": "76",
+  "text": "Rarefied gas flows, Boltzmann equation in fluid mechanics",
+  "description": "Rarefied gas flows, Boltzmann equation in fluid mechanics [See also 82B40, 82C40, 82D05]",
+  "body": "76P05\nRarefied gas flows, Boltzmann equation in fluid mechanics\nRarefied gas flows, Boltzmann equation in fluid mechanics [See also 82B40, 82C40, 82D05]",
+  "defs": [
+    "76P05"
+  ]
+}

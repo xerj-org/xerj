@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:ulfjack/ryu",
+  "name": "ryu",
+  "owner": "ulfjack",
+  "full_name": "ulfjack/ryu",
+  "repo_url": "https://github.com/ulfjack/ryu",
+  "git_url": "https://github.com/ulfjack/ryu",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "Converts floating point numbers to decimal strings",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=1360",
+  "created_at_text": "created=2018-02-14T21:07:38Z",
+  "updated_at_text": "updated=2026-11-30T06:16:47Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.27.0-rc1",
+  "revision": "4c0618b0e44f7ef027ebae05d2cc7812048f7c8f",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "ryu\nulfjack/ryu\nConverts floating point numbers to decimal strings\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.27.0-rc1\nrepo https://github.com/ulfjack/ryu\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=1360\nupdated updated=2026-11-30T06:16:47Z",
+  "defs": [
+    "ryu",
+    "ulfjack/ryu"
+  ]
+}

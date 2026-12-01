@@ -1,0 +1,14 @@
+{
+  "id": "msc:90Cxx",
+  "name": "90Cxx Mathematical programming",
+  "code": "90Cxx",
+  "level": "three",
+  "parent": "90-XX",
+  "top": "90",
+  "text": "Mathematical programming",
+  "description": "Mathematical programming \\{For numerical methods, see also 49Mxx, 65Kxx\\}",
+  "body": "90Cxx\nMathematical programming\nMathematical programming \\{For numerical methods, see also 49Mxx, 65Kxx\\}",
+  "defs": [
+    "90Cxx"
+  ]
+}

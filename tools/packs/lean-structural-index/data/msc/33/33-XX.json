@@ -1,0 +1,14 @@
+{
+  "id": "msc:33-XX",
+  "name": "33-XX Special functions",
+  "code": "33-XX",
+  "level": "top",
+  "parent": "",
+  "top": "33",
+  "text": "Special functions",
+  "description": "Special functions (33-XX deals with the properties of functions as functions) \\{For orthogonal functions, see 42Cxx; for aspects of combinatorics, see 05Axx; for number-theoretic aspects, see 11-XX; for representation theory, see 22Exx\\}",
+  "body": "33-XX\nSpecial functions\nSpecial functions (33-XX deals with the properties of functions as functions) \\{For orthogonal functions, see 42Cxx; for aspects of combinatorics, see 05Axx; for number-theoretic aspects, see 11-XX; for representation theory, see 22Exx\\}",
+  "defs": [
+    "33-XX"
+  ]
+}

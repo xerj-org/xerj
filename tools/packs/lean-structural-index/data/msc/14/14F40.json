@@ -1,0 +1,14 @@
+{
+  "id": "msc:14F40",
+  "name": "14F40 de Rham cohomology and algebraic geometry",
+  "code": "14F40",
+  "level": "five",
+  "parent": "14Fxx",
+  "top": "14",
+  "text": "de Rham cohomology and algebraic geometry",
+  "description": "de Rham cohomology and algebraic geometry [See also 14C30, 32C35, 32L10]",
+  "body": "14F40\nde Rham cohomology and algebraic geometry\nde Rham cohomology and algebraic geometry [See also 14C30, 32C35, 32L10]",
+  "defs": [
+    "14F40"
+  ]
+}

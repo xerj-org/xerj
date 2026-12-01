@@ -1,0 +1,14 @@
+{
+  "id": "msc:47H40",
+  "name": "47H40 Random nonlinear operators",
+  "code": "47H40",
+  "level": "five",
+  "parent": "47Hxx",
+  "top": "47",
+  "text": "Random nonlinear operators",
+  "description": "Random nonlinear operators [See also 47B80, 60H25]",
+  "body": "47H40\nRandom nonlinear operators\nRandom nonlinear operators [See also 47B80, 60H25]",
+  "defs": [
+    "47H40"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:70K28",
+  "name": "70K28 Parametric resonances for nonlinear problems in mechanics",
+  "code": "70K28",
+  "level": "five",
+  "parent": "70Kxx",
+  "top": "70",
+  "text": "Parametric resonances for nonlinear problems in mechanics",
+  "description": "Parametric resonances for nonlinear problems in mechanics",
+  "body": "70K28\nParametric resonances for nonlinear problems in mechanics\nParametric resonances for nonlinear problems in mechanics",
+  "defs": [
+    "70K28"
+  ]
+}

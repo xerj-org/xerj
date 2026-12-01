@@ -1,0 +1,14 @@
+{
+  "id": "msc:11R18",
+  "name": "11R18 Cyclotomic extensions",
+  "code": "11R18",
+  "level": "five",
+  "parent": "11Rxx",
+  "top": "11",
+  "text": "Cyclotomic extensions",
+  "description": "Cyclotomic extensions",
+  "body": "11R18\nCyclotomic extensions\nCyclotomic extensions",
+  "defs": [
+    "11R18"
+  ]
+}

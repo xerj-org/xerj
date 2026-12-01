@@ -1,0 +1,14 @@
+{
+  "id": "msc:14N25",
+  "name": "14N25 Varieties of low degree",
+  "code": "14N25",
+  "level": "five",
+  "parent": "14Nxx",
+  "top": "14",
+  "text": "Varieties of low degree",
+  "description": "Varieties of low degree",
+  "body": "14N25\nVarieties of low degree\nVarieties of low degree",
+  "defs": [
+    "14N25"
+  ]
+}

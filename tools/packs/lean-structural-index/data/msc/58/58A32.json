@@ -1,0 +1,14 @@
+{
+  "id": "msc:58A32",
+  "name": "58A32 Natural bundles",
+  "code": "58A32",
+  "level": "five",
+  "parent": "58Axx",
+  "top": "58",
+  "text": "Natural bundles",
+  "description": "Natural bundles",
+  "body": "58A32\nNatural bundles\nNatural bundles",
+  "defs": [
+    "58A32"
+  ]
+}

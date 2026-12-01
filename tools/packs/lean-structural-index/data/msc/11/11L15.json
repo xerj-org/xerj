@@ -1,0 +1,14 @@
+{
+  "id": "msc:11L15",
+  "name": "11L15 Weyl sums",
+  "code": "11L15",
+  "level": "five",
+  "parent": "11Lxx",
+  "top": "11",
+  "text": "Weyl sums",
+  "description": "Weyl sums",
+  "body": "11L15\nWeyl sums\nWeyl sums",
+  "defs": [
+    "11L15"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:41A30",
+  "name": "41A30 Approximation by other special function classes",
+  "code": "41A30",
+  "level": "five",
+  "parent": "41Axx",
+  "top": "41",
+  "text": "Approximation by other special function classes",
+  "description": "Approximation by other special function classes",
+  "body": "41A30\nApproximation by other special function classes\nApproximation by other special function classes",
+  "defs": [
+    "41A30"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:94C15",
+  "name": "94C15 Applications of graph theory to circuits and networks",
+  "code": "94C15",
+  "level": "five",
+  "parent": "94Cxx",
+  "top": "94",
+  "text": "Applications of graph theory to circuits and networks",
+  "description": "Applications of graph theory to circuits and networks [See also 05Cxx, 68R10]",
+  "body": "94C15\nApplications of graph theory to circuits and networks\nApplications of graph theory to circuits and networks [See also 05Cxx, 68R10]",
+  "defs": [
+    "94C15"
+  ]
+}

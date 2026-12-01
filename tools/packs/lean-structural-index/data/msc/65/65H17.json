@@ -1,0 +1,14 @@
+{
+  "id": "msc:65H17",
+  "name": "65H17 Numerical solution of nonlinear eigenvalue and eigenvector problems",
+  "code": "65H17",
+  "level": "five",
+  "parent": "65Hxx",
+  "top": "65",
+  "text": "Numerical solution of nonlinear eigenvalue and eigenvector problems",
+  "description": "Numerical solution of nonlinear eigenvalue and eigenvector problems [See also 47Hxx, 47Jxx, 58C40, 58E07, 90C30]",
+  "body": "65H17\nNumerical solution of nonlinear eigenvalue and eigenvector problems\nNumerical solution of nonlinear eigenvalue and eigenvector problems [See also 47Hxx, 47Jxx, 58C40, 58E07, 90C30]",
+  "defs": [
+    "65H17"
+  ]
+}

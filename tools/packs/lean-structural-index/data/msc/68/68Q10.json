@@ -1,0 +1,14 @@
+{
+  "id": "msc:68Q10",
+  "name": "68Q10 Modes of computation (nondeterministic, parallel, interactive, probabilistic, etc.)",
+  "code": "68Q10",
+  "level": "five",
+  "parent": "68Qxx",
+  "top": "68",
+  "text": "Modes of computation (nondeterministic, parallel, interactive, probabilistic, etc.)",
+  "description": "Modes of computation (nondeterministic, parallel, interactive, probabilistic, etc.) [See also 68Q85]",
+  "body": "68Q10\nModes of computation (nondeterministic, parallel, interactive, probabilistic, etc.)\nModes of computation (nondeterministic, parallel, interactive, probabilistic, etc.) [See also 68Q85]",
+  "defs": [
+    "68Q10"
+  ]
+}

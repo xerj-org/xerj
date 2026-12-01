@@ -1,0 +1,14 @@
+{
+  "id": "msc:03B45",
+  "name": "03B45 Modal logic (including the logic of norms)",
+  "code": "03B45",
+  "level": "five",
+  "parent": "03Bxx",
+  "top": "03",
+  "text": "Modal logic (including the logic of norms)",
+  "description": "Modal logic (including the logic of norms) \\{For knowledge and belief, see 03B42; for temporal logic, see 03B44; for provability logic, see also 03F45\\}",
+  "body": "03B45\nModal logic (including the logic of norms)\nModal logic (including the logic of norms) \\{For knowledge and belief, see 03B42; for temporal logic, see 03B44; for provability logic, see also 03F45\\}",
+  "defs": [
+    "03B45"
+  ]
+}

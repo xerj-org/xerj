@@ -1,0 +1,14 @@
+{
+  "id": "msc:43A80",
+  "name": "43A80 Analysis on other specific Lie groups",
+  "code": "43A80",
+  "level": "five",
+  "parent": "43Axx",
+  "top": "43",
+  "text": "Analysis on other specific Lie groups",
+  "description": "Analysis on other specific Lie groups [See also 22Exx]",
+  "body": "43A80\nAnalysis on other specific Lie groups\nAnalysis on other specific Lie groups [See also 22Exx]",
+  "defs": [
+    "43A80"
+  ]
+}

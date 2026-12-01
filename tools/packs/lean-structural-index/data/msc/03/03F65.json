@@ -1,0 +1,14 @@
+{
+  "id": "msc:03F65",
+  "name": "03F65 Other constructive mathematics",
+  "code": "03F65",
+  "level": "five",
+  "parent": "03Fxx",
+  "top": "03",
+  "text": "Other constructive mathematics",
+  "description": "Other constructive mathematics [See also 03D45]",
+  "body": "03F65\nOther constructive mathematics\nOther constructive mathematics [See also 03D45]",
+  "defs": [
+    "03F65"
+  ]
+}

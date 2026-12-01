@@ -1,0 +1,18 @@
+{
+  "files": [
+    {
+      "path": "/tmp/mathlib-decls.jsonl",
+      "lines": 70,
+      "bytes": 370899
+    }
+  ],
+  "declarations": 70,
+  "modules": [
+    "Mathlib.Geometry.Euclidean.Angle.Unoriented.RightAngle",
+    "Mathlib.RingTheory.LocalRing.ResidueField.Defs",
+    "Mathlib.Topology.Spectral.Basic"
+  ],
+  "measured_at": "2026-12-01T09:45:02Z",
+  "toolchain": "leanprover/lean4:v4.37.0-rc1",
+  "mathlib_rev": "ea064f7f72334cc02af2bd7c0e61b8bdb9826e10"
+}

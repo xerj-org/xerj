@@ -1,0 +1,14 @@
+{
+  "id": "msc:60Fxx",
+  "name": "60Fxx Limit theorems in probability theory",
+  "code": "60Fxx",
+  "level": "three",
+  "parent": "60-XX",
+  "top": "60",
+  "text": "Limit theorems in probability theory",
+  "description": "Limit theorems in probability theory [See also 28Dxx, 60B12]",
+  "body": "60Fxx\nLimit theorems in probability theory\nLimit theorems in probability theory [See also 28Dxx, 60B12]",
+  "defs": [
+    "60Fxx"
+  ]
+}

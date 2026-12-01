@@ -1,0 +1,14 @@
+{
+  "id": "msc:74S25",
+  "name": "74S25 Spectral and related methods applied to problems in solid mechanics",
+  "code": "74S25",
+  "level": "five",
+  "parent": "74Sxx",
+  "top": "74",
+  "text": "Spectral and related methods applied to problems in solid mechanics",
+  "description": "Spectral and related methods applied to problems in solid mechanics",
+  "body": "74S25\nSpectral and related methods applied to problems in solid mechanics\nSpectral and related methods applied to problems in solid mechanics",
+  "defs": [
+    "74S25"
+  ]
+}

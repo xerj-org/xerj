@@ -1,0 +1,14 @@
+{
+  "id": "msc:49N10",
+  "name": "49N10 Linear-quadratic optimal control problems",
+  "code": "49N10",
+  "level": "five",
+  "parent": "49Nxx",
+  "top": "49",
+  "text": "Linear-quadratic optimal control problems",
+  "description": "Linear-quadratic optimal control problems",
+  "body": "49N10\nLinear-quadratic optimal control problems\nLinear-quadratic optimal control problems",
+  "defs": [
+    "49N10"
+  ]
+}

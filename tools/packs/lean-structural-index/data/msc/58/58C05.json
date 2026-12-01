@@ -1,0 +1,14 @@
+{
+  "id": "msc:58C05",
+  "name": "58C05 Real-valued functions on manifolds",
+  "code": "58C05",
+  "level": "five",
+  "parent": "58Cxx",
+  "top": "58",
+  "text": "Real-valued functions on manifolds",
+  "description": "Real-valued functions on manifolds",
+  "body": "58C05\nReal-valued functions on manifolds\nReal-valued functions on manifolds",
+  "defs": [
+    "58C05"
+  ]
+}

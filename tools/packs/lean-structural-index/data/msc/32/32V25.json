@@ -1,0 +1,14 @@
+{
+  "id": "msc:32V25",
+  "name": "32V25 Extension of functions and other analytic objects from CR manifolds",
+  "code": "32V25",
+  "level": "five",
+  "parent": "32Vxx",
+  "top": "32",
+  "text": "Extension of functions and other analytic objects from CR manifolds",
+  "description": "Extension of functions and other analytic objects from CR manifolds",
+  "body": "32V25\nExtension of functions and other analytic objects from CR manifolds\nExtension of functions and other analytic objects from CR manifolds",
+  "defs": [
+    "32V25"
+  ]
+}

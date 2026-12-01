@@ -1,0 +1,14 @@
+{
+  "id": "msc:41A29",
+  "name": "41A29 Approximation with constraints",
+  "code": "41A29",
+  "level": "five",
+  "parent": "41Axx",
+  "top": "41",
+  "text": "Approximation with constraints",
+  "description": "Approximation with constraints",
+  "body": "41A29\nApproximation with constraints\nApproximation with constraints",
+  "defs": [
+    "41A29"
+  ]
+}

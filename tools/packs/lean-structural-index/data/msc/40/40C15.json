@@ -1,0 +1,14 @@
+{
+  "id": "msc:40C15",
+  "name": "40C15 Function-theoretic methods (including power series methods and semicontinuous methods) for summability",
+  "code": "40C15",
+  "level": "five",
+  "parent": "40Cxx",
+  "top": "40",
+  "text": "Function-theoretic methods (including power series methods and semicontinuous methods) for summability",
+  "description": "Function-theoretic methods (including power series methods and semicontinuous methods) for summability",
+  "body": "40C15\nFunction-theoretic methods (including power series methods and semicontinuous methods) for summability\nFunction-theoretic methods (including power series methods and semicontinuous methods) for summability",
+  "defs": [
+    "40C15"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:13M05",
+  "name": "13M05 Structure of finite commutative rings",
+  "code": "13M05",
+  "level": "five",
+  "parent": "13Mxx",
+  "top": "13",
+  "text": "Structure of finite commutative rings",
+  "description": "Structure of finite commutative rings",
+  "body": "13M05\nStructure of finite commutative rings\nStructure of finite commutative rings",
+  "defs": [
+    "13M05"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:92C20",
+  "name": "92C20 Neural biology",
+  "code": "92C20",
+  "level": "five",
+  "parent": "92Cxx",
+  "top": "92",
+  "text": "Neural biology",
+  "description": "Neural biology",
+  "body": "92C20\nNeural biology\nNeural biology",
+  "defs": [
+    "92C20"
+  ]
+}

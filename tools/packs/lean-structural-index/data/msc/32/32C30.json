@@ -1,0 +1,14 @@
+{
+  "id": "msc:32C30",
+  "name": "32C30 Integration on analytic sets and spaces, currents",
+  "code": "32C30",
+  "level": "five",
+  "parent": "32Cxx",
+  "top": "32",
+  "text": "Integration on analytic sets and spaces, currents",
+  "description": "Integration on analytic sets and spaces, currents [See also 32A25, 32A27]",
+  "body": "32C30\nIntegration on analytic sets and spaces, currents\nIntegration on analytic sets and spaces, currents [See also 32A25, 32A27]",
+  "defs": [
+    "32C30"
+  ]
+}

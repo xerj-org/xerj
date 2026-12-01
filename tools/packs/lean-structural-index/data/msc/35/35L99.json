@@ -1,0 +1,14 @@
+{
+  "id": "msc:35L99",
+  "name": "35L99 Hyperbolic equations and hyperbolic systems",
+  "code": "35L99",
+  "level": "five",
+  "parent": "35Lxx",
+  "top": "35",
+  "text": "Hyperbolic equations and hyperbolic systems",
+  "description": "None of the above, but in this section",
+  "body": "35L99\nHyperbolic equations and hyperbolic systems\nNone of the above, but in this section",
+  "defs": [
+    "35L99"
+  ]
+}

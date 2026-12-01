@@ -1,0 +1,14 @@
+{
+  "id": "msc:03D70",
+  "name": "03D70 Inductive definability",
+  "code": "03D70",
+  "level": "five",
+  "parent": "03Dxx",
+  "top": "03",
+  "text": "Inductive definability",
+  "description": "Inductive definability",
+  "body": "03D70\nInductive definability\nInductive definability",
+  "defs": [
+    "03D70"
+  ]
+}

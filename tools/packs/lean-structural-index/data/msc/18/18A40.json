@@ -1,0 +1,14 @@
+{
+  "id": "msc:18A40",
+  "name": "18A40 Adjoint functors (universal constructions, reflective subcategories, Kan extensions, etc.)",
+  "code": "18A40",
+  "level": "five",
+  "parent": "18Axx",
+  "top": "18",
+  "text": "Adjoint functors (universal constructions, reflective subcategories, Kan extensions, etc.)",
+  "description": "Adjoint functors (universal constructions, reflective subcategories, Kan extensions, etc.)",
+  "body": "18A40\nAdjoint functors (universal constructions, reflective subcategories, Kan extensions, etc.)\nAdjoint functors (universal constructions, reflective subcategories, Kan extensions, etc.)",
+  "defs": [
+    "18A40"
+  ]
+}

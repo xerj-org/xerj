@@ -1,0 +1,14 @@
+{
+  "id": "msc:57S12",
+  "name": "57S12 Toric topology",
+  "code": "57S12",
+  "level": "five",
+  "parent": "57Sxx",
+  "top": "57",
+  "text": "Toric topology",
+  "description": "Toric topology",
+  "body": "57S12\nToric topology\nToric topology",
+  "defs": [
+    "57S12"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:34E05",
+  "name": "34E05 Asymptotic expansions of solutions to ordinary differential equations",
+  "code": "34E05",
+  "level": "five",
+  "parent": "34Exx",
+  "top": "34",
+  "text": "Asymptotic expansions of solutions to ordinary differential equations",
+  "description": "Asymptotic expansions of solutions to ordinary differential equations",
+  "body": "34E05\nAsymptotic expansions of solutions to ordinary differential equations\nAsymptotic expansions of solutions to ordinary differential equations",
+  "defs": [
+    "34E05"
+  ]
+}

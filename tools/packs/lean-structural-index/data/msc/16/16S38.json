@@ -1,0 +1,14 @@
+{
+  "id": "msc:16S38",
+  "name": "16S38 Rings arising from noncommutative algebraic geometry",
+  "code": "16S38",
+  "level": "five",
+  "parent": "16Sxx",
+  "top": "16",
+  "text": "Rings arising from noncommutative algebraic geometry",
+  "description": "Rings arising from noncommutative algebraic geometry [See also 14A22]",
+  "body": "16S38\nRings arising from noncommutative algebraic geometry\nRings arising from noncommutative algebraic geometry [See also 14A22]",
+  "defs": [
+    "16S38"
+  ]
+}

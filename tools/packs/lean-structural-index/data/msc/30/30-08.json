@@ -1,0 +1,14 @@
+{
+  "id": "msc:30-08",
+  "name": "30-08 Computational methods for problems pertaining to functions of a complex variable",
+  "code": "30-08",
+  "level": "hyphen",
+  "parent": "30-XX",
+  "top": "30",
+  "text": "Computational methods for problems pertaining to functions of a complex variable",
+  "description": "Computational methods for problems pertaining to functions of a complex variable [See also 65Exx]",
+  "body": "30-08\nComputational methods for problems pertaining to functions of a complex variable\nComputational methods for problems pertaining to functions of a complex variable [See also 65Exx]",
+  "defs": [
+    "30-08"
+  ]
+}

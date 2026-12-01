@@ -1,0 +1,14 @@
+{
+  "id": "msc:53C08",
+  "name": "53C08 Differential geometric aspects of gerbes and differential characters",
+  "code": "53C08",
+  "level": "five",
+  "parent": "53Cxx",
+  "top": "53",
+  "text": "Differential geometric aspects of gerbes and differential characters",
+  "description": "Differential geometric aspects of gerbes and differential characters",
+  "body": "53C08\nDifferential geometric aspects of gerbes and differential characters\nDifferential geometric aspects of gerbes and differential characters",
+  "defs": [
+    "53C08"
+  ]
+}

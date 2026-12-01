@@ -1,0 +1,14 @@
+{
+  "id": "msc:15A16",
+  "name": "15A16 Matrix exponential and similar functions of matrices",
+  "code": "15A16",
+  "level": "five",
+  "parent": "15Axx",
+  "top": "15",
+  "text": "Matrix exponential and similar functions of matrices",
+  "description": "Matrix exponential and similar functions of matrices",
+  "body": "15A16\nMatrix exponential and similar functions of matrices\nMatrix exponential and similar functions of matrices",
+  "defs": [
+    "15A16"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:16P60",
+  "name": "16P60 Chain conditions on annihilators and summands: Goldie-type conditions",
+  "code": "16P60",
+  "level": "five",
+  "parent": "16Pxx",
+  "top": "16",
+  "text": "Chain conditions on annihilators and summands: Goldie-type conditions",
+  "description": "Chain conditions on annihilators and summands: Goldie-type conditions [See also 16U20], Krull dimension (associative rings and algebras)",
+  "body": "16P60\nChain conditions on annihilators and summands: Goldie-type conditions\nChain conditions on annihilators and summands: Goldie-type conditions [See also 16U20], Krull dimension (associative rings and algebras)",
+  "defs": [
+    "16P60"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:20C30",
+  "name": "20C30 Representations of finite symmetric groups",
+  "code": "20C30",
+  "level": "five",
+  "parent": "20Cxx",
+  "top": "20",
+  "text": "Representations of finite symmetric groups",
+  "description": "Representations of finite symmetric groups",
+  "body": "20C30\nRepresentations of finite symmetric groups\nRepresentations of finite symmetric groups",
+  "defs": [
+    "20C30"
+  ]
+}

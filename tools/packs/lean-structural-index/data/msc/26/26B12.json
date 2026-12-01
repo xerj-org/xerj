@@ -1,0 +1,14 @@
+{
+  "id": "msc:26B12",
+  "name": "26B12 Calculus of vector functions",
+  "code": "26B12",
+  "level": "five",
+  "parent": "26Bxx",
+  "top": "26",
+  "text": "Calculus of vector functions",
+  "description": "Calculus of vector functions",
+  "body": "26B12\nCalculus of vector functions\nCalculus of vector functions",
+  "defs": [
+    "26B12"
+  ]
+}

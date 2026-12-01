@@ -1,0 +1,14 @@
+{
+  "id": "msc:06C10",
+  "name": "06C10 Semimodular lattices, geometric lattices",
+  "code": "06C10",
+  "level": "five",
+  "parent": "06Cxx",
+  "top": "06",
+  "text": "Semimodular lattices, geometric lattices",
+  "description": "Semimodular lattices, geometric lattices",
+  "body": "06C10\nSemimodular lattices, geometric lattices\nSemimodular lattices, geometric lattices",
+  "defs": [
+    "06C10"
+  ]
+}

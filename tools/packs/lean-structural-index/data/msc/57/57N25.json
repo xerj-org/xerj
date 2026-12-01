@@ -1,0 +1,14 @@
+{
+  "id": "msc:57N25",
+  "name": "57N25 Shapes (aspects of topological manifolds)",
+  "code": "57N25",
+  "level": "five",
+  "parent": "57Nxx",
+  "top": "57",
+  "text": "Shapes (aspects of topological manifolds)",
+  "description": "Shapes (aspects of topological manifolds) [See also 54C56, 55P55, 55Q07]",
+  "body": "57N25\nShapes (aspects of topological manifolds)\nShapes (aspects of topological manifolds) [See also 54C56, 55P55, 55Q07]",
+  "defs": [
+    "57N25"
+  ]
+}

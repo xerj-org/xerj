@@ -1,0 +1,37 @@
+{
+  "id": "reservoir:argumentcomputer/Vero",
+  "name": "Vero",
+  "owner": "argumentcomputer",
+  "full_name": "argumentcomputer/Vero",
+  "repo_url": "https://github.com/argumentcomputer/Vero",
+  "git_url": "https://github.com/argumentcomputer/Vero",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=4",
+  "created_at_text": "created=2022-10-26T01:37:49Z",
+  "updated_at_text": "updated=2023-03-23T22:01:42Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:nightly-2023-01-10",
+  "revision": "d35e4c6289e88626e64697df1ad6a77b0d64932c",
+  "dependencies": [
+    "YatimaStdLib@0.0.0",
+    "LSpec@0.0.0",
+    "Poseidon@0.0.0",
+    "std@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Vero\nargumentcomputer/Vero\n\nlicense MIT\ntoolchain leanprover/lean4:nightly-2023-01-10\nrepo https://github.com/argumentcomputer/Vero\nkeywords \nmsc \ndependencies YatimaStdLib@0.0.0 LSpec@0.0.0 Poseidon@0.0.0 std@0.0.0\nstars stars=4\nupdated updated=2023-03-23T22:01:42Z",
+  "defs": [
+    "Vero",
+    "argumentcomputer/Vero"
+  ]
+}

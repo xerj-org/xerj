@@ -1,0 +1,14 @@
+{
+  "id": "msc:70B05",
+  "name": "70B05 Kinematics of a particle",
+  "code": "70B05",
+  "level": "five",
+  "parent": "70Bxx",
+  "top": "70",
+  "text": "Kinematics of a particle",
+  "description": "Kinematics of a particle",
+  "body": "70B05\nKinematics of a particle\nKinematics of a particle",
+  "defs": [
+    "70B05"
+  ]
+}

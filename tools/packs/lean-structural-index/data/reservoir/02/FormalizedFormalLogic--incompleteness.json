@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:FormalizedFormalLogic/incompleteness",
+  "name": "incompleteness",
+  "owner": "FormalizedFormalLogic",
+  "full_name": "FormalizedFormalLogic/incompleteness",
+  "repo_url": "https://github.com/FormalizedFormalLogic/Incompleteness",
+  "git_url": "https://github.com/FormalizedFormalLogic/Incompleteness",
+  "default_branch": "master",
+  "homepage": "https://formalizedformallogic.github.io/Incompleteness/docs",
+  "description": "Formalize Incompleness Theorem Related Results",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=8",
+  "created_at_text": "created=2024-07-25T12:39:49Z",
+  "updated_at_text": "updated=2025-09-23T22:29:34Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.16.0-rc2",
+  "revision": "52232b787a6e3a048ccb447383a842a84b711bb8",
+  "dependencies": [
+    "FormalizedFormalLogic/arithmetization@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=10",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "incompleteness\nFormalizedFormalLogic/incompleteness\nFormalize Incompleness Theorem Related Results\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.16.0-rc2\nrepo https://github.com/FormalizedFormalLogic/Incompleteness\nkeywords \nmsc \ndependencies FormalizedFormalLogic/arithmetization@0.0.0\nstars stars=8\nupdated updated=2025-09-23T22:29:34Z",
+  "defs": [
+    "incompleteness",
+    "FormalizedFormalLogic/incompleteness"
+  ]
+}

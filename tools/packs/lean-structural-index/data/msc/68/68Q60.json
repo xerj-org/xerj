@@ -1,0 +1,14 @@
+{
+  "id": "msc:68Q60",
+  "name": "68Q60 Specification and verification (program logics, model checking, etc.)",
+  "code": "68Q60",
+  "level": "five",
+  "parent": "68Qxx",
+  "top": "68",
+  "text": "Specification and verification (program logics, model checking, etc.)",
+  "description": "Specification and verification (program logics, model checking, etc.) [See also 03B70]",
+  "body": "68Q60\nSpecification and verification (program logics, model checking, etc.)\nSpecification and verification (program logics, model checking, etc.) [See also 03B70]",
+  "defs": [
+    "68Q60"
+  ]
+}

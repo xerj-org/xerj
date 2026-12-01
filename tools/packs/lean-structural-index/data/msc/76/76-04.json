@@ -1,0 +1,14 @@
+{
+  "id": "msc:76-04",
+  "name": "76-04 Software, source code, etc. for problems pertaining to fluid mechanics",
+  "code": "76-04",
+  "level": "hyphen",
+  "parent": "76-XX",
+  "top": "76",
+  "text": "Software, source code, etc. for problems pertaining to fluid mechanics",
+  "description": "Software, source code, etc. for problems pertaining to fluid mechanics",
+  "body": "76-04\nSoftware, source code, etc. for problems pertaining to fluid mechanics\nSoftware, source code, etc. for problems pertaining to fluid mechanics",
+  "defs": [
+    "76-04"
+  ]
+}

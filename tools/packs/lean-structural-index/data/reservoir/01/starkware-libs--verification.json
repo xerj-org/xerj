@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:starkware-libs/verification",
+  "name": "verification",
+  "owner": "starkware-libs",
+  "full_name": "starkware-libs/verification",
+  "repo_url": "https://github.com/starkware-libs/formal-proofs",
+  "git_url": "https://github.com/starkware-libs/formal-proofs",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=78",
+  "created_at_text": "created=2021-09-26T07:03:10Z",
+  "updated_at_text": "updated=2026-11-23T19:22:41Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.13.0-rc3",
+  "revision": "d0dd8279612a248cbc6bf6d286030bf0bb2a37ff",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=7",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "verification\nstarkware-libs/verification\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.13.0-rc3\nrepo https://github.com/starkware-libs/formal-proofs\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=78\nupdated updated=2026-11-23T19:22:41Z",
+  "defs": [
+    "verification",
+    "starkware-libs/verification"
+  ]
+}

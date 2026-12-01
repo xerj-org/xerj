@@ -1,0 +1,37 @@
+{
+  "id": "reservoir:Seasawher/mdgen",
+  "name": "mdgen",
+  "owner": "Seasawher",
+  "full_name": "Seasawher/mdgen",
+  "repo_url": "https://github.com/Seasawher/mdgen",
+  "git_url": "https://github.com/Seasawher/mdgen",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Tool to generate markdown files from lean files.",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=25",
+  "created_at_text": "created=2023-12-29T14:29:58Z",
+  "updated_at_text": "updated=2026-11-08T11:24:53Z",
+  "keywords": [
+    "cli",
+    "markdown"
+  ],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.36.0-rc2",
+  "revision": "9b7930ebdf8c61e2020ab83d60fc306979974dfc",
+  "dependencies": [
+    "Cli@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "mdgen\nSeasawher/mdgen\nTool to generate markdown files from lean files.\nlicense MIT\ntoolchain leanprover/lean4:v4.36.0-rc2\nrepo https://github.com/Seasawher/mdgen\nkeywords cli markdown\nmsc \ndependencies Cli@0.0.0\nstars stars=25\nupdated updated=2026-11-08T11:24:53Z",
+  "defs": [
+    "mdgen",
+    "Seasawher/mdgen"
+  ]
+}

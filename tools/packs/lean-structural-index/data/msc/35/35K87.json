@@ -1,0 +1,14 @@
+{
+  "id": "msc:35K87",
+  "name": "35K87 Unilateral problems for parabolic systems and systems of variational inequalities with parabolic operators",
+  "code": "35K87",
+  "level": "five",
+  "parent": "35Kxx",
+  "top": "35",
+  "text": "Unilateral problems for parabolic systems and systems of variational inequalities with parabolic operators",
+  "description": "Unilateral problems for parabolic systems and systems of variational inequalities with parabolic operators [See also 35R35, 49J40]",
+  "body": "35K87\nUnilateral problems for parabolic systems and systems of variational inequalities with parabolic operators\nUnilateral problems for parabolic systems and systems of variational inequalities with parabolic operators [See also 35R35, 49J40]",
+  "defs": [
+    "35K87"
+  ]
+}

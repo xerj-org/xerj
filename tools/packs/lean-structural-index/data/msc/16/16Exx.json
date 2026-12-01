@@ -1,0 +1,14 @@
+{
+  "id": "msc:16Exx",
+  "name": "16Exx Homological methods in associative algebras",
+  "code": "16Exx",
+  "level": "three",
+  "parent": "16-XX",
+  "top": "16",
+  "text": "Homological methods in associative algebras",
+  "description": "Homological methods in associative algebras \\{For commutative rings, see 13Dxx; for general categories, see 18Gxx\\}",
+  "body": "16Exx\nHomological methods in associative algebras\nHomological methods in associative algebras \\{For commutative rings, see 13Dxx; for general categories, see 18Gxx\\}",
+  "defs": [
+    "16Exx"
+  ]
+}

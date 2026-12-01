@@ -1,0 +1,14 @@
+{
+  "id": "msc:11R70",
+  "name": "11R70 \\(K\\)-theory of global fields",
+  "code": "11R70",
+  "level": "five",
+  "parent": "11Rxx",
+  "top": "11",
+  "text": "\\(K\\)-theory of global fields",
+  "description": "\\(K\\)-theory of global fields [See also 19Fxx]",
+  "body": "11R70\n\\(K\\)-theory of global fields\n\\(K\\)-theory of global fields [See also 19Fxx]",
+  "defs": [
+    "11R70"
+  ]
+}

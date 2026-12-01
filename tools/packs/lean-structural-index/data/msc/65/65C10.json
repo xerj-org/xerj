@@ -1,0 +1,14 @@
+{
+  "id": "msc:65C10",
+  "name": "65C10 Random number generation in numerical analysis",
+  "code": "65C10",
+  "level": "five",
+  "parent": "65Cxx",
+  "top": "65",
+  "text": "Random number generation in numerical analysis",
+  "description": "Random number generation in numerical analysis [See also 11K45]",
+  "body": "65C10\nRandom number generation in numerical analysis\nRandom number generation in numerical analysis [See also 11K45]",
+  "defs": [
+    "65C10"
+  ]
+}

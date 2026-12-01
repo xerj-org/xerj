@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:thefundamentaltheor3m/SpherePacking",
+  "name": "SpherePacking",
+  "owner": "thefundamentaltheor3m",
+  "full_name": "thefundamentaltheor3m/SpherePacking",
+  "repo_url": "https://github.com/thefundamentaltheor3m/Sphere-Packing-Lean",
+  "git_url": "https://github.com/thefundamentaltheor3m/Sphere-Packing-Lean",
+  "default_branch": "main",
+  "homepage": "https://thefundamentaltheor3m.github.io/Sphere-Packing-Lean/",
+  "description": "A Lean formalisation of Maryna Viazovska's Fields Medal-winning solution to the sphere packing problem in dimension 8.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=114",
+  "created_at_text": "created=2024-02-28T08:44:32Z",
+  "updated_at_text": "updated=2026-11-30T18:39:15Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.37.0-rc1",
+  "revision": "03cb63c9bf51a7c879f5ace0d88fc784c6e84121",
+  "dependencies": [
+    "checkdecls@0.0.0",
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "SpherePacking\nthefundamentaltheor3m/SpherePacking\nA Lean formalisation of Maryna Viazovska's Fields Medal-winning solution to the sphere packing problem in dimension 8.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.37.0-rc1\nrepo https://github.com/thefundamentaltheor3m/Sphere-Packing-Lean\nkeywords \nmsc \ndependencies checkdecls@0.0.0 mathlib@0.0.0\nstars stars=114\nupdated updated=2026-11-30T18:39:15Z",
+  "defs": [
+    "SpherePacking",
+    "thefundamentaltheor3m/SpherePacking"
+  ]
+}

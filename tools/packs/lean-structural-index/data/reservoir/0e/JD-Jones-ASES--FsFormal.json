@@ -1,0 +1,38 @@
+{
+  "id": "reservoir:JD-Jones-ASES/FsFormal",
+  "name": "FsFormal",
+  "owner": "JD-Jones-ASES",
+  "full_name": "JD-Jones-ASES/FsFormal",
+  "repo_url": "https://github.com/JD-Jones-ASES/fs-formal",
+  "git_url": "https://github.com/JD-Jones-ASES/fs-formal",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Palomar-ready Lean formalization of an improved Furstenberg-Sarkozy lower bound",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2026-08-26T09:40:18Z",
+  "updated_at_text": "updated=2026-08-26T22:48:26Z",
+  "keywords": [
+    "mathematics",
+    "additive-combinatorics",
+    "palomar"
+  ],
+  "version": "1.0.0",
+  "toolchain": "leanprover/lean4:v4.33.0",
+  "revision": "4e796565301b1425c53e807a6edf408535b2e922",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "05",
+  "msc_tag_rule": "keyword:additive-combinatorics",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "FsFormal\nJD-Jones-ASES/FsFormal\nPalomar-ready Lean formalization of an improved Furstenberg-Sarkozy lower bound\nlicense MIT\ntoolchain leanprover/lean4:v4.33.0\nrepo https://github.com/JD-Jones-ASES/fs-formal\nkeywords mathematics additive-combinatorics palomar\nmsc 05\ndependencies leanprover-community/mathlib@0.0.0\nstars stars=2\nupdated updated=2026-08-26T22:48:26Z",
+  "defs": [
+    "FsFormal",
+    "JD-Jones-ASES/FsFormal"
+  ]
+}

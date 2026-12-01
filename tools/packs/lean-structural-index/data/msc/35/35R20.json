@@ -1,0 +1,14 @@
+{
+  "id": "msc:35R20",
+  "name": "35R20 Operator partial differential equations (= PDEs on finite-dimensional spaces for abstract space valued functions)",
+  "code": "35R20",
+  "level": "five",
+  "parent": "35Rxx",
+  "top": "35",
+  "text": "Operator partial differential equations (= PDEs on finite-dimensional spaces for abstract space valued functions)",
+  "description": "Operator partial differential equations (= PDEs on finite-dimensional spaces for abstract space valued functions) [See also 34Gxx, 47A50, 47D03, 47D06, 47D09, 47H20, 47Jxx]",
+  "body": "35R20\nOperator partial differential equations (= PDEs on finite-dimensional spaces for abstract space valued functions)\nOperator partial differential equations (= PDEs on finite-dimensional spaces for abstract space valued functions) [See also 34Gxx, 47A50, 47D03, 47D06, 47D09, 47H20, 47Jxx]",
+  "defs": [
+    "35R20"
+  ]
+}

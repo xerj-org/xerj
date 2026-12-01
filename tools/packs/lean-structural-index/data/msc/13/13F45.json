@@ -1,0 +1,14 @@
+{
+  "id": "msc:13F45",
+  "name": "13F45 Seminormal rings",
+  "code": "13F45",
+  "level": "five",
+  "parent": "13Fxx",
+  "top": "13",
+  "text": "Seminormal rings",
+  "description": "Seminormal rings",
+  "body": "13F45\nSeminormal rings\nSeminormal rings",
+  "defs": [
+    "13F45"
+  ]
+}

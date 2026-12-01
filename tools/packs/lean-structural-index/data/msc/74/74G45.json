@@ -1,0 +1,14 @@
+{
+  "id": "msc:74G45",
+  "name": "74G45 Bounds for solutions of equilibrium problems in solid mechanics",
+  "code": "74G45",
+  "level": "five",
+  "parent": "74Gxx",
+  "top": "74",
+  "text": "Bounds for solutions of equilibrium problems in solid mechanics",
+  "description": "Bounds for solutions of equilibrium problems in solid mechanics",
+  "body": "74G45\nBounds for solutions of equilibrium problems in solid mechanics\nBounds for solutions of equilibrium problems in solid mechanics",
+  "defs": [
+    "74G45"
+  ]
+}

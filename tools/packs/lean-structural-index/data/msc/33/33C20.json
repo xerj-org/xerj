@@ -1,0 +1,14 @@
+{
+  "id": "msc:33C20",
+  "name": "33C20 Generalized hypergeometric series, \\({}_pF_q\\)",
+  "code": "33C20",
+  "level": "five",
+  "parent": "33Cxx",
+  "top": "33",
+  "text": "Generalized hypergeometric series, \\({}_pF_q\\)",
+  "description": "Generalized hypergeometric series, \\({}_pF_q\\)",
+  "body": "33C20\nGeneralized hypergeometric series, \\({}_pF_q\\)\nGeneralized hypergeometric series, \\({}_pF_q\\)",
+  "defs": [
+    "33C20"
+  ]
+}

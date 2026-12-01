@@ -1,0 +1,14 @@
+{
+  "id": "msc:43A35",
+  "name": "43A35 Positive definite functions on groups, semigroups, etc.",
+  "code": "43A35",
+  "level": "five",
+  "parent": "43Axx",
+  "top": "43",
+  "text": "Positive definite functions on groups, semigroups, etc.",
+  "description": "Positive definite functions on groups, semigroups, etc.",
+  "body": "43A35\nPositive definite functions on groups, semigroups, etc.\nPositive definite functions on groups, semigroups, etc.",
+  "defs": [
+    "43A35"
+  ]
+}

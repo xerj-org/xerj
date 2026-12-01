@@ -1,0 +1,14 @@
+{
+  "id": "msc:33C70",
+  "name": "33C70 Other hypergeometric functions and integrals in several variables",
+  "code": "33C70",
+  "level": "five",
+  "parent": "33Cxx",
+  "top": "33",
+  "text": "Other hypergeometric functions and integrals in several variables",
+  "description": "Other hypergeometric functions and integrals in several variables",
+  "body": "33C70\nOther hypergeometric functions and integrals in several variables\nOther hypergeometric functions and integrals in several variables",
+  "defs": [
+    "33C70"
+  ]
+}

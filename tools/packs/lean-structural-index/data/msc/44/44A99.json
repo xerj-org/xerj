@@ -1,0 +1,14 @@
+{
+  "id": "msc:44A99",
+  "name": "44A99 Integral transforms, operational calculus",
+  "code": "44A99",
+  "level": "five",
+  "parent": "44Axx",
+  "top": "44",
+  "text": "Integral transforms, operational calculus",
+  "description": "None of the above, but in this section",
+  "body": "44A99\nIntegral transforms, operational calculus\nNone of the above, but in this section",
+  "defs": [
+    "44A99"
+  ]
+}

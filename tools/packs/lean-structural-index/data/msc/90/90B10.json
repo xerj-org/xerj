@@ -1,0 +1,14 @@
+{
+  "id": "msc:90B10",
+  "name": "90B10 Deterministic network models in operations research",
+  "code": "90B10",
+  "level": "five",
+  "parent": "90Bxx",
+  "top": "90",
+  "text": "Deterministic network models in operations research",
+  "description": "Deterministic network models in operations research \\{For network control, see 93B70\\}",
+  "body": "90B10\nDeterministic network models in operations research\nDeterministic network models in operations research \\{For network control, see 93B70\\}",
+  "defs": [
+    "90B10"
+  ]
+}

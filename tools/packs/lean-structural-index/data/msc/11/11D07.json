@@ -1,0 +1,14 @@
+{
+  "id": "msc:11D07",
+  "name": "11D07 The Frobenius problem",
+  "code": "11D07",
+  "level": "five",
+  "parent": "11Dxx",
+  "top": "11",
+  "text": "The Frobenius problem",
+  "description": "The Frobenius problem",
+  "body": "11D07\nThe Frobenius problem\nThe Frobenius problem",
+  "defs": [
+    "11D07"
+  ]
+}

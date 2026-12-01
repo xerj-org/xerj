@@ -1,0 +1,14 @@
+{
+  "id": "msc:35R10",
+  "name": "35R10 Partial functional-differential equations",
+  "code": "35R10",
+  "level": "five",
+  "parent": "35Rxx",
+  "top": "35",
+  "text": "Partial functional-differential equations",
+  "description": "Partial functional-differential equations",
+  "body": "35R10\nPartial functional-differential equations\nPartial functional-differential equations",
+  "defs": [
+    "35R10"
+  ]
+}

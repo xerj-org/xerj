@@ -1,0 +1,14 @@
+{
+  "id": "msc:60J20",
+  "name": "60J20 Applications of Markov chains and discrete-time Markov processes on general state spaces (social mobility, learning theory, industrial processes, etc.)",
+  "code": "60J20",
+  "level": "five",
+  "parent": "60Jxx",
+  "top": "60",
+  "text": "Applications of Markov chains and discrete-time Markov processes on general state spaces (social mobility, learning theory, industrial processes, etc.)",
+  "description": "Applications of Markov chains and discrete-time Markov processes on general state spaces (social mobility, learning theory, industrial processes, etc.) [See also 90B30, 91D10, 91E40]",
+  "body": "60J20\nApplications of Markov chains and discrete-time Markov processes on general state spaces (social mobility, learning theory, industrial processes, etc.)\nApplications of Markov chains and discrete-time Markov processes on general state spaces (social mobility, learning theory, industrial processes, etc.) [See also 90B30, 91D10, 91E40]",
+  "defs": [
+    "60J20"
+  ]
+}

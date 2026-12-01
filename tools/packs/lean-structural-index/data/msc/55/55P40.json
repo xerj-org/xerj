@@ -1,0 +1,14 @@
+{
+  "id": "msc:55P40",
+  "name": "55P40 Suspensions",
+  "code": "55P40",
+  "level": "five",
+  "parent": "55Pxx",
+  "top": "55",
+  "text": "Suspensions",
+  "description": "Suspensions",
+  "body": "55P40\nSuspensions\nSuspensions",
+  "defs": [
+    "55P40"
+  ]
+}

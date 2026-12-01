@@ -1,0 +1,14 @@
+{
+  "id": "msc:14Rxx",
+  "name": "14Rxx Affine geometry",
+  "code": "14Rxx",
+  "level": "three",
+  "parent": "14-XX",
+  "top": "14",
+  "text": "Affine geometry",
+  "description": "Affine geometry",
+  "body": "14Rxx\nAffine geometry\nAffine geometry",
+  "defs": [
+    "14Rxx"
+  ]
+}

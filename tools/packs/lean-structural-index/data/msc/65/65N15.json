@@ -1,0 +1,14 @@
+{
+  "id": "msc:65N15",
+  "name": "65N15 Error bounds for boundary value problems involving PDEs",
+  "code": "65N15",
+  "level": "five",
+  "parent": "65Nxx",
+  "top": "65",
+  "text": "Error bounds for boundary value problems involving PDEs",
+  "description": "Error bounds for boundary value problems involving PDEs",
+  "body": "65N15\nError bounds for boundary value problems involving PDEs\nError bounds for boundary value problems involving PDEs",
+  "defs": [
+    "65N15"
+  ]
+}

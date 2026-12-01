@@ -1,0 +1,14 @@
+{
+  "id": "msc:92C30",
+  "name": "92C30 Physiology (general)",
+  "code": "92C30",
+  "level": "five",
+  "parent": "92Cxx",
+  "top": "92",
+  "text": "Physiology (general)",
+  "description": "Physiology (general)",
+  "body": "92C30\nPhysiology (general)\nPhysiology (general)",
+  "defs": [
+    "92C30"
+  ]
+}

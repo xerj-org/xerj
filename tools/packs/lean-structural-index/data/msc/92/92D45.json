@@ -1,0 +1,14 @@
+{
+  "id": "msc:92D45",
+  "name": "92D45 Pest management",
+  "code": "92D45",
+  "level": "five",
+  "parent": "92Dxx",
+  "top": "92",
+  "text": "Pest management",
+  "description": "Pest management",
+  "body": "92D45\nPest management\nPest management",
+  "defs": [
+    "92D45"
+  ]
+}

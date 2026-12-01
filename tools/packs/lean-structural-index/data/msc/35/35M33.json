@@ -1,0 +1,14 @@
+{
+  "id": "msc:35M33",
+  "name": "35M33 Initial-boundary value problems for mixed-type systems of PDEs",
+  "code": "35M33",
+  "level": "five",
+  "parent": "35Mxx",
+  "top": "35",
+  "text": "Initial-boundary value problems for mixed-type systems of PDEs",
+  "description": "Initial-boundary value problems for mixed-type systems of PDEs",
+  "body": "35M33\nInitial-boundary value problems for mixed-type systems of PDEs\nInitial-boundary value problems for mixed-type systems of PDEs",
+  "defs": [
+    "35M33"
+  ]
+}

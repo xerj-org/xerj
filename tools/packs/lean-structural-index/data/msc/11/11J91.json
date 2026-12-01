@@ -1,0 +1,14 @@
+{
+  "id": "msc:11J91",
+  "name": "11J91 Transcendence theory of other special functions",
+  "code": "11J91",
+  "level": "five",
+  "parent": "11Jxx",
+  "top": "11",
+  "text": "Transcendence theory of other special functions",
+  "description": "Transcendence theory of other special functions",
+  "body": "11J91\nTranscendence theory of other special functions\nTranscendence theory of other special functions",
+  "defs": [
+    "11J91"
+  ]
+}

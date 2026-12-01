@@ -1,0 +1,14 @@
+{
+  "id": "msc:11S25",
+  "name": "11S25 Galois cohomology",
+  "code": "11S25",
+  "level": "five",
+  "parent": "11Sxx",
+  "top": "11",
+  "text": "Galois cohomology",
+  "description": "Galois cohomology [See also 12Gxx, 16H05]",
+  "body": "11S25\nGalois cohomology\nGalois cohomology [See also 12Gxx, 16H05]",
+  "defs": [
+    "11S25"
+  ]
+}

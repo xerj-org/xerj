@@ -1,0 +1,14 @@
+{
+  "id": "msc:35B40",
+  "name": "35B40 Asymptotic behavior of solutions to PDEs",
+  "code": "35B40",
+  "level": "five",
+  "parent": "35Bxx",
+  "top": "35",
+  "text": "Asymptotic behavior of solutions to PDEs",
+  "description": "Asymptotic behavior of solutions to PDEs",
+  "body": "35B40\nAsymptotic behavior of solutions to PDEs\nAsymptotic behavior of solutions to PDEs",
+  "defs": [
+    "35B40"
+  ]
+}

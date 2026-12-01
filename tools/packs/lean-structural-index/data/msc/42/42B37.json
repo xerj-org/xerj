@@ -1,0 +1,14 @@
+{
+  "id": "msc:42B37",
+  "name": "42B37 Harmonic analysis and PDEs",
+  "code": "42B37",
+  "level": "five",
+  "parent": "42Bxx",
+  "top": "42",
+  "text": "Harmonic analysis and PDEs",
+  "description": "Harmonic analysis and PDEs [See also 35-XX]",
+  "body": "42B37\nHarmonic analysis and PDEs\nHarmonic analysis and PDEs [See also 35-XX]",
+  "defs": [
+    "42B37"
+  ]
+}

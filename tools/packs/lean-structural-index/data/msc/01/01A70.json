@@ -1,0 +1,14 @@
+{
+  "id": "msc:01A70",
+  "name": "01A70 Biographies, obituaries, personalia, bibliographies",
+  "code": "01A70",
+  "level": "five",
+  "parent": "01Axx",
+  "top": "01",
+  "text": "Biographies, obituaries, personalia, bibliographies",
+  "description": "Biographies, obituaries, personalia, bibliographies",
+  "body": "01A70\nBiographies, obituaries, personalia, bibliographies\nBiographies, obituaries, personalia, bibliographies",
+  "defs": [
+    "01A70"
+  ]
+}

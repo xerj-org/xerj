@@ -1,0 +1,14 @@
+{
+  "id": "msc:03C90",
+  "name": "03C90 Nonclassical models (Boolean-valued, sheaf, etc.)",
+  "code": "03C90",
+  "level": "five",
+  "parent": "03Cxx",
+  "top": "03",
+  "text": "Nonclassical models (Boolean-valued, sheaf, etc.)",
+  "description": "Nonclassical models (Boolean-valued, sheaf, etc.)",
+  "body": "03C90\nNonclassical models (Boolean-valued, sheaf, etc.)\nNonclassical models (Boolean-valued, sheaf, etc.)",
+  "defs": [
+    "03C90"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:lambda-fairy/taleve",
+  "name": "taleve",
+  "owner": "lambda-fairy",
+  "full_name": "lambda-fairy/taleve",
+  "repo_url": "https://github.com/lambda-fairy/taleve",
+  "git_url": "https://github.com/lambda-fairy/taleve",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Formal model of stacker games in Lean",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=3",
+  "created_at_text": "created=2025-02-04T13:34:18Z",
+  "updated_at_text": "updated=2026-03-07T22:45:12Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.23.0-rc2",
+  "revision": "f8fce3e68d03ecc0fd9be971628a55385b1228e1",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "taleve\nlambda-fairy/taleve\nFormal model of stacker games in Lean\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.23.0-rc2\nrepo https://github.com/lambda-fairy/taleve\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=3\nupdated updated=2026-03-07T22:45:12Z",
+  "defs": [
+    "taleve",
+    "lambda-fairy/taleve"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:53D12",
+  "name": "53D12 Lagrangian submanifolds; Maslov index",
+  "code": "53D12",
+  "level": "five",
+  "parent": "53Dxx",
+  "top": "53",
+  "text": "Lagrangian submanifolds; Maslov index",
+  "description": "Lagrangian submanifolds; Maslov index",
+  "body": "53D12\nLagrangian submanifolds; Maslov index\nLagrangian submanifolds; Maslov index",
+  "defs": [
+    "53D12"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:76Exx",
+  "name": "76Exx Hydrodynamic stability",
+  "code": "76Exx",
+  "level": "three",
+  "parent": "76-XX",
+  "top": "76",
+  "text": "Hydrodynamic stability",
+  "description": "Hydrodynamic stability",
+  "body": "76Exx\nHydrodynamic stability\nHydrodynamic stability",
+  "defs": [
+    "76Exx"
+  ]
+}

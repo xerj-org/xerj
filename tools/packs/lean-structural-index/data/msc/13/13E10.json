@@ -1,0 +1,14 @@
+{
+  "id": "msc:13E10",
+  "name": "13E10 Commutative Artinian rings and modules, finite-dimensional algebras",
+  "code": "13E10",
+  "level": "five",
+  "parent": "13Exx",
+  "top": "13",
+  "text": "Commutative Artinian rings and modules, finite-dimensional algebras",
+  "description": "Commutative Artinian rings and modules, finite-dimensional algebras",
+  "body": "13E10\nCommutative Artinian rings and modules, finite-dimensional algebras\nCommutative Artinian rings and modules, finite-dimensional algebras",
+  "defs": [
+    "13E10"
+  ]
+}

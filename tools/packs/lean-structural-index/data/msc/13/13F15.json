@@ -1,0 +1,14 @@
+{
+  "id": "msc:13F15",
+  "name": "13F15 Commutative rings defined by factorization properties (e.g., atomic, factorial, half-factorial)",
+  "code": "13F15",
+  "level": "five",
+  "parent": "13Fxx",
+  "top": "13",
+  "text": "Commutative rings defined by factorization properties (e.g., atomic, factorial, half-factorial)",
+  "description": "Commutative rings defined by factorization properties (e.g., atomic, factorial, half-factorial) [See also 13A05, 14M05]",
+  "body": "13F15\nCommutative rings defined by factorization properties (e.g., atomic, factorial, half-factorial)\nCommutative rings defined by factorization properties (e.g., atomic, factorial, half-factorial) [See also 13A05, 14M05]",
+  "defs": [
+    "13F15"
+  ]
+}

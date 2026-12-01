@@ -1,0 +1,14 @@
+{
+  "id": "msc:53B99",
+  "name": "53B99 Local differential geometry",
+  "code": "53B99",
+  "level": "five",
+  "parent": "53Bxx",
+  "top": "53",
+  "text": "Local differential geometry",
+  "description": "None of the above, but in this section",
+  "body": "53B99\nLocal differential geometry\nNone of the above, but in this section",
+  "defs": [
+    "53B99"
+  ]
+}

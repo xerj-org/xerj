@@ -1,0 +1,37 @@
+{
+  "id": "reservoir:urkud/SardMoreira",
+  "name": "SardMoreira",
+  "owner": "urkud",
+  "full_name": "urkud/SardMoreira",
+  "repo_url": "https://github.com/urkud/SardMoreira",
+  "git_url": "https://github.com/urkud/SardMoreira",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Formalization of Moreira's version of Sard's Theorem",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=6",
+  "created_at_text": "created=2024-12-09T20:39:47Z",
+  "updated_at_text": "updated=2025-12-27T22:11:49Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.27.0-rc1",
+  "revision": "14bc8a1eeaedb14f9ae95e125c95a5eb4f47f8c5",
+  "dependencies": [
+    "PatrickMassot/checkdecls@0.0.0",
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "SardMoreira\nurkud/SardMoreira\nFormalization of Moreira's version of Sard's Theorem\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.27.0-rc1\nrepo https://github.com/urkud/SardMoreira\nkeywords math\nmsc \ndependencies PatrickMassot/checkdecls@0.0.0 leanprover-community/mathlib@0.0.0\nstars stars=6\nupdated updated=2025-12-27T22:11:49Z",
+  "defs": [
+    "SardMoreira",
+    "urkud/SardMoreira"
+  ]
+}

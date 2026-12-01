@@ -1,0 +1,14 @@
+{
+  "id": "msc:76B70",
+  "name": "76B70 Stratification effects in inviscid fluids",
+  "code": "76B70",
+  "level": "five",
+  "parent": "76Bxx",
+  "top": "76",
+  "text": "Stratification effects in inviscid fluids",
+  "description": "Stratification effects in inviscid fluids",
+  "body": "76B70\nStratification effects in inviscid fluids\nStratification effects in inviscid fluids",
+  "defs": [
+    "76B70"
+  ]
+}

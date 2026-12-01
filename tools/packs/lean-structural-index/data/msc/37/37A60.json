@@ -1,0 +1,14 @@
+{
+  "id": "msc:37A60",
+  "name": "37A60 Dynamical aspects of statistical mechanics",
+  "code": "37A60",
+  "level": "five",
+  "parent": "37Axx",
+  "top": "37",
+  "text": "Dynamical aspects of statistical mechanics",
+  "description": "Dynamical aspects of statistical mechanics [See also 82Cxx]",
+  "body": "37A60\nDynamical aspects of statistical mechanics\nDynamical aspects of statistical mechanics [See also 82Cxx]",
+  "defs": [
+    "37A60"
+  ]
+}

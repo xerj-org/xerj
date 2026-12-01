@@ -1,0 +1,14 @@
+{
+  "id": "msc:53B30",
+  "name": "53B30 Local differential geometry of Lorentz metrics, indefinite metrics",
+  "code": "53B30",
+  "level": "five",
+  "parent": "53Bxx",
+  "top": "53",
+  "text": "Local differential geometry of Lorentz metrics, indefinite metrics",
+  "description": "Local differential geometry of Lorentz metrics, indefinite metrics",
+  "body": "53B30\nLocal differential geometry of Lorentz metrics, indefinite metrics\nLocal differential geometry of Lorentz metrics, indefinite metrics",
+  "defs": [
+    "53B30"
+  ]
+}

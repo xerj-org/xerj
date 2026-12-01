@@ -1,0 +1,14 @@
+{
+  "id": "msc:40A10",
+  "name": "40A10 Convergence and divergence of integrals",
+  "code": "40A10",
+  "level": "five",
+  "parent": "40Axx",
+  "top": "40",
+  "text": "Convergence and divergence of integrals",
+  "description": "Convergence and divergence of integrals",
+  "body": "40A10\nConvergence and divergence of integrals\nConvergence and divergence of integrals",
+  "defs": [
+    "40A10"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:anoma/juvix-lean",
+  "name": "juvix-lean",
+  "owner": "anoma",
+  "full_name": "anoma/juvix-lean",
+  "repo_url": "https://github.com/anoma/juvix-lean",
+  "git_url": "https://github.com/anoma/juvix-lean",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Juvix Lean library for compiler run verification",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=7",
+  "created_at_text": "created=2024-12-12T18:59:33Z",
+  "updated_at_text": "updated=2026-07-13T12:56:33Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.19.0-rc2",
+  "revision": "f202e04219a84ce8f56b2c3fffa3409237c5daea",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "juvix-lean\nanoma/juvix-lean\nJuvix Lean library for compiler run verification\nlicense MIT\ntoolchain leanprover/lean4:v4.19.0-rc2\nrepo https://github.com/anoma/juvix-lean\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=7\nupdated updated=2026-07-13T12:56:33Z",
+  "defs": [
+    "juvix-lean",
+    "anoma/juvix-lean"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:35L82",
+  "name": "35L82 Pseudohyperbolic equations",
+  "code": "35L82",
+  "level": "five",
+  "parent": "35Lxx",
+  "top": "35",
+  "text": "Pseudohyperbolic equations",
+  "description": "Pseudohyperbolic equations",
+  "body": "35L82\nPseudohyperbolic equations\nPseudohyperbolic equations",
+  "defs": [
+    "35L82"
+  ]
+}

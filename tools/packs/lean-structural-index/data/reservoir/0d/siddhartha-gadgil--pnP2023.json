@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:siddhartha-gadgil/pnP2023",
+  "name": "pnP2023",
+  "owner": "siddhartha-gadgil",
+  "full_name": "siddhartha-gadgil/pnP2023",
+  "repo_url": "https://github.com/siddhartha-gadgil/proofs-and-programs-2023",
+  "git_url": "https://github.com/siddhartha-gadgil/proofs-and-programs-2023",
+  "default_branch": "main",
+  "homepage": "http://math.iisc.ac.in/~gadgil/proofs-and-programs-2023/index.html",
+  "description": "Code and source for website for the course \"Proofs and Programs\", January 2023, Indian Institute of Science",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=9",
+  "created_at_text": "created=2022-11-25T06:16:57Z",
+  "updated_at_text": "updated=2025-04-18T11:06:18Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.7.0",
+  "revision": "92fd2d8464d8687b5b0bcd7b17612440c304d19c",
+  "dependencies": [
+    "mathlib@0.0.0",
+    "doc-gen4@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=9",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "pnP2023\nsiddhartha-gadgil/pnP2023\nCode and source for website for the course \"Proofs and Programs\", January 2023, Indian Institute of Science\nlicense MIT\ntoolchain leanprover/lean4:v4.7.0\nrepo https://github.com/siddhartha-gadgil/proofs-and-programs-2023\nkeywords \nmsc \ndependencies mathlib@0.0.0 doc-gen4@0.0.0\nstars stars=9\nupdated updated=2025-04-18T11:06:18Z",
+  "defs": [
+    "pnP2023",
+    "siddhartha-gadgil/pnP2023"
+  ]
+}

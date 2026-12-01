@@ -1,0 +1,14 @@
+{
+  "id": "msc:32V30",
+  "name": "32V30 Embeddings of CR manifolds",
+  "code": "32V30",
+  "level": "five",
+  "parent": "32Vxx",
+  "top": "32",
+  "text": "Embeddings of CR manifolds",
+  "description": "Embeddings of CR manifolds",
+  "body": "32V30\nEmbeddings of CR manifolds\nEmbeddings of CR manifolds",
+  "defs": [
+    "32V30"
+  ]
+}

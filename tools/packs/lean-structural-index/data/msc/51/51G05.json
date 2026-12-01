@@ -1,0 +1,14 @@
+{
+  "id": "msc:51G05",
+  "name": "51G05 Ordered geometries (ordered incidence structures, etc.)",
+  "code": "51G05",
+  "level": "five",
+  "parent": "51Gxx",
+  "top": "51",
+  "text": "Ordered geometries (ordered incidence structures, etc.)",
+  "description": "Ordered geometries (ordered incidence structures, etc.)",
+  "body": "51G05\nOrdered geometries (ordered incidence structures, etc.)\nOrdered geometries (ordered incidence structures, etc.)",
+  "defs": [
+    "51G05"
+  ]
+}

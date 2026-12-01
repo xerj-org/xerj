@@ -1,0 +1,14 @@
+{
+  "id": "msc:20F10",
+  "name": "20F10 Word problems, other decision problems, connections with logic and automata (group-theoretic aspects)",
+  "code": "20F10",
+  "level": "five",
+  "parent": "20Fxx",
+  "top": "20",
+  "text": "Word problems, other decision problems, connections with logic and automata (group-theoretic aspects)",
+  "description": "Word problems, other decision problems, connections with logic and automata (group-theoretic aspects) [See also 03B25, 03D05, 03D40, 06B25, 08A50, 20M05, 68Q70]",
+  "body": "20F10\nWord problems, other decision problems, connections with logic and automata (group-theoretic aspects)\nWord problems, other decision problems, connections with logic and automata (group-theoretic aspects) [See also 03B25, 03D05, 03D40, 06B25, 08A50, 20M05, 68Q70]",
+  "defs": [
+    "20F10"
+  ]
+}

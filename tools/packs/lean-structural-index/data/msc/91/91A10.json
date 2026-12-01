@@ -1,0 +1,14 @@
+{
+  "id": "msc:91A10",
+  "name": "91A10 Noncooperative games",
+  "code": "91A10",
+  "level": "five",
+  "parent": "91Axx",
+  "top": "91",
+  "text": "Noncooperative games",
+  "description": "Noncooperative games",
+  "body": "91A10\nNoncooperative games\nNoncooperative games",
+  "defs": [
+    "91A10"
+  ]
+}

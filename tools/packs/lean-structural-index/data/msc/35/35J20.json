@@ -1,0 +1,14 @@
+{
+  "id": "msc:35J20",
+  "name": "35J20 Variational methods for second-order elliptic equations",
+  "code": "35J20",
+  "level": "five",
+  "parent": "35Jxx",
+  "top": "35",
+  "text": "Variational methods for second-order elliptic equations",
+  "description": "Variational methods for second-order elliptic equations",
+  "body": "35J20\nVariational methods for second-order elliptic equations\nVariational methods for second-order elliptic equations",
+  "defs": [
+    "35J20"
+  ]
+}

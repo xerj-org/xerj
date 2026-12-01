@@ -1,0 +1,14 @@
+{
+  "id": "msc:76D08",
+  "name": "76D08 Lubrication theory",
+  "code": "76D08",
+  "level": "five",
+  "parent": "76Dxx",
+  "top": "76",
+  "text": "Lubrication theory",
+  "description": "Lubrication theory",
+  "body": "76D08\nLubrication theory\nLubrication theory",
+  "defs": [
+    "76D08"
+  ]
+}

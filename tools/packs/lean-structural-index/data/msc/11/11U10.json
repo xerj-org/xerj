@@ -1,0 +1,14 @@
+{
+  "id": "msc:11U10",
+  "name": "11U10 Nonstandard arithmetic (number-theoretic aspects)",
+  "code": "11U10",
+  "level": "five",
+  "parent": "11Uxx",
+  "top": "11",
+  "text": "Nonstandard arithmetic (number-theoretic aspects)",
+  "description": "Nonstandard arithmetic (number-theoretic aspects) [See also 03H15]",
+  "body": "11U10\nNonstandard arithmetic (number-theoretic aspects)\nNonstandard arithmetic (number-theoretic aspects) [See also 03H15]",
+  "defs": [
+    "11U10"
+  ]
+}

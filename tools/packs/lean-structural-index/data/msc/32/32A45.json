@@ -1,0 +1,14 @@
+{
+  "id": "msc:32A45",
+  "name": "32A45 Hyperfunctions",
+  "code": "32A45",
+  "level": "five",
+  "parent": "32Axx",
+  "top": "32",
+  "text": "Hyperfunctions",
+  "description": "Hyperfunctions [See also 46F15]",
+  "body": "32A45\nHyperfunctions\nHyperfunctions [See also 46F15]",
+  "defs": [
+    "32A45"
+  ]
+}

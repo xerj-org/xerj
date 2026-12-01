@@ -1,0 +1,14 @@
+{
+  "id": "msc:53C25",
+  "name": "53C25 Special Riemannian manifolds (Einstein, Sasakian, etc.)",
+  "code": "53C25",
+  "level": "five",
+  "parent": "53Cxx",
+  "top": "53",
+  "text": "Special Riemannian manifolds (Einstein, Sasakian, etc.)",
+  "description": "Special Riemannian manifolds (Einstein, Sasakian, etc.)",
+  "body": "53C25\nSpecial Riemannian manifolds (Einstein, Sasakian, etc.)\nSpecial Riemannian manifolds (Einstein, Sasakian, etc.)",
+  "defs": [
+    "53C25"
+  ]
+}

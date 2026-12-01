@@ -1,0 +1,14 @@
+{
+  "id": "msc:93C05",
+  "name": "93C05 Linear systems in control theory",
+  "code": "93C05",
+  "level": "five",
+  "parent": "93Cxx",
+  "top": "93",
+  "text": "Linear systems in control theory",
+  "description": "Linear systems in control theory",
+  "body": "93C05\nLinear systems in control theory\nLinear systems in control theory",
+  "defs": [
+    "93C05"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:06D30",
+  "name": "06D30 De Morgan algebras, ?ukasiewicz algebras (lattice-theoretic aspects)",
+  "code": "06D30",
+  "level": "five",
+  "parent": "06Dxx",
+  "top": "06",
+  "text": "De Morgan algebras, ?ukasiewicz algebras (lattice-theoretic aspects)",
+  "description": "De Morgan algebras, ?ukasiewicz algebras (lattice-theoretic aspects) [See also 03G20]",
+  "body": "06D30\nDe Morgan algebras, ?ukasiewicz algebras (lattice-theoretic aspects)\nDe Morgan algebras, ?ukasiewicz algebras (lattice-theoretic aspects) [See also 03G20]",
+  "defs": [
+    "06D30"
+  ]
+}

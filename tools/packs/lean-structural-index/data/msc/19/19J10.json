@@ -1,0 +1,14 @@
+{
+  "id": "msc:19J10",
+  "name": "19J10 Whitehead (and related) torsion",
+  "code": "19J10",
+  "level": "five",
+  "parent": "19Jxx",
+  "top": "19",
+  "text": "Whitehead (and related) torsion",
+  "description": "Whitehead (and related) torsion",
+  "body": "19J10\nWhitehead (and related) torsion\nWhitehead (and related) torsion",
+  "defs": [
+    "19J10"
+  ]
+}

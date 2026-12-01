@@ -1,0 +1,14 @@
+{
+  "id": "msc:20C12",
+  "name": "20C12 Integral representations of infinite groups",
+  "code": "20C12",
+  "level": "five",
+  "parent": "20Cxx",
+  "top": "20",
+  "text": "Integral representations of infinite groups",
+  "description": "Integral representations of infinite groups",
+  "body": "20C12\nIntegral representations of infinite groups\nIntegral representations of infinite groups",
+  "defs": [
+    "20C12"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:40C99",
+  "name": "40C99 General summability methods",
+  "code": "40C99",
+  "level": "five",
+  "parent": "40Cxx",
+  "top": "40",
+  "text": "General summability methods",
+  "description": "None of the above, but in this section",
+  "body": "40C99\nGeneral summability methods\nNone of the above, but in this section",
+  "defs": [
+    "40C99"
+  ]
+}

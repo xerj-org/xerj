@@ -1,0 +1,14 @@
+{
+  "id": "msc:68Q80",
+  "name": "68Q80 Cellular automata (computational aspects)",
+  "code": "68Q80",
+  "level": "five",
+  "parent": "68Qxx",
+  "top": "68",
+  "text": "Cellular automata (computational aspects)",
+  "description": "Cellular automata (computational aspects) \\{For cellular automata as dynamical systems, see 37B15\\}",
+  "body": "68Q80\nCellular automata (computational aspects)\nCellular automata (computational aspects) \\{For cellular automata as dynamical systems, see 37B15\\}",
+  "defs": [
+    "68Q80"
+  ]
+}

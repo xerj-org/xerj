@@ -1,0 +1,14 @@
+{
+  "id": "msc:26A42",
+  "name": "26A42 Integrals of Riemann, Stieltjes and Lebesgue type",
+  "code": "26A42",
+  "level": "five",
+  "parent": "26Axx",
+  "top": "26",
+  "text": "Integrals of Riemann, Stieltjes and Lebesgue type",
+  "description": "Integrals of Riemann, Stieltjes and Lebesgue type [See also 28-XX]",
+  "body": "26A42\nIntegrals of Riemann, Stieltjes and Lebesgue type\nIntegrals of Riemann, Stieltjes and Lebesgue type [See also 28-XX]",
+  "defs": [
+    "26A42"
+  ]
+}

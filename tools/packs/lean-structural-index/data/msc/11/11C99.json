@@ -1,0 +1,14 @@
+{
+  "id": "msc:11C99",
+  "name": "11C99 Polynomials and matrices",
+  "code": "11C99",
+  "level": "five",
+  "parent": "11Cxx",
+  "top": "11",
+  "text": "Polynomials and matrices",
+  "description": "None of the above, but in this section",
+  "body": "11C99\nPolynomials and matrices\nNone of the above, but in this section",
+  "defs": [
+    "11C99"
+  ]
+}

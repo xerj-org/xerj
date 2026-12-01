@@ -1,0 +1,14 @@
+{
+  "id": "msc:60Dxx",
+  "name": "60Dxx Geometric probability and stochastic geometry",
+  "code": "60Dxx",
+  "level": "three",
+  "parent": "60-XX",
+  "top": "60",
+  "text": "Geometric probability and stochastic geometry",
+  "description": "Geometric probability and stochastic geometry [See also 52A22, 53C65]",
+  "body": "60Dxx\nGeometric probability and stochastic geometry\nGeometric probability and stochastic geometry [See also 52A22, 53C65]",
+  "defs": [
+    "60Dxx"
+  ]
+}

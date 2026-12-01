@@ -1,0 +1,14 @@
+{
+  "id": "msc:12H25",
+  "name": "12H25 \\(p\\)-adic differential equations",
+  "code": "12H25",
+  "level": "five",
+  "parent": "12Hxx",
+  "top": "12",
+  "text": "\\(p\\)-adic differential equations",
+  "description": "\\(p\\)-adic differential equations [See also 11S80, 14G20]",
+  "body": "12H25\n\\(p\\)-adic differential equations\n\\(p\\)-adic differential equations [See also 11S80, 14G20]",
+  "defs": [
+    "12H25"
+  ]
+}

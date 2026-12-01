@@ -1,0 +1,14 @@
+{
+  "id": "msc:47L05",
+  "name": "47L05 Linear spaces of operators",
+  "code": "47L05",
+  "level": "five",
+  "parent": "47Lxx",
+  "top": "47",
+  "text": "Linear spaces of operators",
+  "description": "Linear spaces of operators [See also 46A32, 46B28]",
+  "body": "47L05\nLinear spaces of operators\nLinear spaces of operators [See also 46A32, 46B28]",
+  "defs": [
+    "47L05"
+  ]
+}

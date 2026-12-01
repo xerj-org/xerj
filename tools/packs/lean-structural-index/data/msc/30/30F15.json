@@ -1,0 +1,14 @@
+{
+  "id": "msc:30F15",
+  "name": "30F15 Harmonic functions on Riemann surfaces",
+  "code": "30F15",
+  "level": "five",
+  "parent": "30Fxx",
+  "top": "30",
+  "text": "Harmonic functions on Riemann surfaces",
+  "description": "Harmonic functions on Riemann surfaces",
+  "body": "30F15\nHarmonic functions on Riemann surfaces\nHarmonic functions on Riemann surfaces",
+  "defs": [
+    "30F15"
+  ]
+}

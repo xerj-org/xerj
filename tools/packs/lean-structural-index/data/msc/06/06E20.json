@@ -1,0 +1,14 @@
+{
+  "id": "msc:06E20",
+  "name": "06E20 Ring-theoretic properties of Boolean algebras",
+  "code": "06E20",
+  "level": "five",
+  "parent": "06Exx",
+  "top": "06",
+  "text": "Ring-theoretic properties of Boolean algebras",
+  "description": "Ring-theoretic properties of Boolean algebras [See also 16E50, 16G30]",
+  "body": "06E20\nRing-theoretic properties of Boolean algebras\nRing-theoretic properties of Boolean algebras [See also 16E50, 16G30]",
+  "defs": [
+    "06E20"
+  ]
+}

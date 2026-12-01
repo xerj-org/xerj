@@ -1,0 +1,39 @@
+{
+  "id": "reservoir:subfish-zhou/goldbach",
+  "name": "goldbach",
+  "owner": "subfish-zhou",
+  "full_name": "subfish-zhou/goldbach",
+  "repo_url": "https://github.com/subfish-zhou/goldbach-lean",
+  "git_url": "https://github.com/subfish-zhou/goldbach-lean",
+  "default_branch": "main",
+  "homepage": "https://subfish-zhou.github.io/goldbach-lean/",
+  "description": "A Lean 4 formalization of Chen's theorem (Goldbach 1+2).",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=23",
+  "created_at_text": "created=2026-09-05T13:34:26Z",
+  "updated_at_text": "updated=2026-11-16T17:05:40Z",
+  "keywords": [
+    "mathematics",
+    "number-theory",
+    "chen-theorem"
+  ],
+  "version": "1.0.0",
+  "toolchain": "leanprover/lean4:v4.33.0-rc1",
+  "revision": "9d4c3a4010d42aedd9e7231bf94386019cfffccc",
+  "dependencies": [
+    "mathlib@0.0.0",
+    "LeanArchitect@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "11",
+  "msc_tag_rule": "keyword:number-theory",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "goldbach\nsubfish-zhou/goldbach\nA Lean 4 formalization of Chen's theorem (Goldbach 1+2).\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.33.0-rc1\nrepo https://github.com/subfish-zhou/goldbach-lean\nkeywords mathematics number-theory chen-theorem\nmsc 11\ndependencies mathlib@0.0.0 LeanArchitect@0.0.0\nstars stars=23\nupdated updated=2026-11-16T17:05:40Z",
+  "defs": [
+    "goldbach",
+    "subfish-zhou/goldbach"
+  ]
+}

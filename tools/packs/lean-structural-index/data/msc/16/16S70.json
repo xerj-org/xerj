@@ -1,0 +1,14 @@
+{
+  "id": "msc:16S70",
+  "name": "16S70 Extensions of associative rings by ideals",
+  "code": "16S70",
+  "level": "five",
+  "parent": "16Sxx",
+  "top": "16",
+  "text": "Extensions of associative rings by ideals",
+  "description": "Extensions of associative rings by ideals",
+  "body": "16S70\nExtensions of associative rings by ideals\nExtensions of associative rings by ideals",
+  "defs": [
+    "16S70"
+  ]
+}

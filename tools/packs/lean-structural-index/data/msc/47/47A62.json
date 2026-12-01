@@ -1,0 +1,14 @@
+{
+  "id": "msc:47A62",
+  "name": "47A62 Equations involving linear operators, with operator unknowns",
+  "code": "47A62",
+  "level": "five",
+  "parent": "47Axx",
+  "top": "47",
+  "text": "Equations involving linear operators, with operator unknowns",
+  "description": "Equations involving linear operators, with operator unknowns",
+  "body": "47A62\nEquations involving linear operators, with operator unknowns\nEquations involving linear operators, with operator unknowns",
+  "defs": [
+    "47A62"
+  ]
+}

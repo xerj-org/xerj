@@ -1,0 +1,14 @@
+{
+  "id": "msc:51D05",
+  "name": "51D05 Abstract (Maeda) geometries",
+  "code": "51D05",
+  "level": "five",
+  "parent": "51Dxx",
+  "top": "51",
+  "text": "Abstract (Maeda) geometries",
+  "description": "Abstract (Maeda) geometries",
+  "body": "51D05\nAbstract (Maeda) geometries\nAbstract (Maeda) geometries",
+  "defs": [
+    "51D05"
+  ]
+}

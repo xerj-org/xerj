@@ -1,0 +1,14 @@
+{
+  "id": "msc:33D15",
+  "name": "33D15 Basic hypergeometric functions in one variable, \\({}_r\\phi_s\\)",
+  "code": "33D15",
+  "level": "five",
+  "parent": "33Dxx",
+  "top": "33",
+  "text": "Basic hypergeometric functions in one variable, \\({}_r\\phi_s\\)",
+  "description": "Basic hypergeometric functions in one variable, \\({}_r\\phi_s\\)",
+  "body": "33D15\nBasic hypergeometric functions in one variable, \\({}_r\\phi_s\\)\nBasic hypergeometric functions in one variable, \\({}_r\\phi_s\\)",
+  "defs": [
+    "33D15"
+  ]
+}

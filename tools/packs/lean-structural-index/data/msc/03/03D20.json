@@ -1,0 +1,14 @@
+{
+  "id": "msc:03D20",
+  "name": "03D20 Recursive functions and relations, subrecursive hierarchies",
+  "code": "03D20",
+  "level": "five",
+  "parent": "03Dxx",
+  "top": "03",
+  "text": "Recursive functions and relations, subrecursive hierarchies",
+  "description": "Recursive functions and relations, subrecursive hierarchies",
+  "body": "03D20\nRecursive functions and relations, subrecursive hierarchies\nRecursive functions and relations, subrecursive hierarchies",
+  "defs": [
+    "03D20"
+  ]
+}

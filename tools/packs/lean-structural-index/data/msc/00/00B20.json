@@ -1,0 +1,14 @@
+{
+  "id": "msc:00B20",
+  "name": "00B20 Proceedings of conferences of general interest",
+  "code": "00B20",
+  "level": "five",
+  "parent": "00Bxx",
+  "top": "00",
+  "text": "Proceedings of conferences of general interest",
+  "description": "Proceedings of conferences of general interest",
+  "body": "00B20\nProceedings of conferences of general interest\nProceedings of conferences of general interest",
+  "defs": [
+    "00B20"
+  ]
+}

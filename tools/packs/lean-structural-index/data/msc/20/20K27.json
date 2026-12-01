@@ -1,0 +1,14 @@
+{
+  "id": "msc:20K27",
+  "name": "20K27 Subgroups of abelian groups",
+  "code": "20K27",
+  "level": "five",
+  "parent": "20Kxx",
+  "top": "20",
+  "text": "Subgroups of abelian groups",
+  "description": "Subgroups of abelian groups",
+  "body": "20K27\nSubgroups of abelian groups\nSubgroups of abelian groups",
+  "defs": [
+    "20K27"
+  ]
+}

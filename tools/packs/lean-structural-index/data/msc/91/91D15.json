@@ -1,0 +1,14 @@
+{
+  "id": "msc:91D15",
+  "name": "91D15 Social learning",
+  "code": "91D15",
+  "level": "five",
+  "parent": "91Dxx",
+  "top": "91",
+  "text": "Social learning",
+  "description": "Social learning",
+  "body": "91D15\nSocial learning\nSocial learning",
+  "defs": [
+    "91D15"
+  ]
+}

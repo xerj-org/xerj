@@ -1,0 +1,14 @@
+{
+  "id": "msc:37D15",
+  "name": "37D15 Morse-Smale systems",
+  "code": "37D15",
+  "level": "five",
+  "parent": "37Dxx",
+  "top": "37",
+  "text": "Morse-Smale systems",
+  "description": "Morse-Smale systems",
+  "body": "37D15\nMorse-Smale systems\nMorse-Smale systems",
+  "defs": [
+    "37D15"
+  ]
+}

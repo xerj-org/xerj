@@ -1,0 +1,14 @@
+{
+  "id": "msc:90B18",
+  "name": "90B18 Communication networks in operations research",
+  "code": "90B18",
+  "level": "five",
+  "parent": "90Bxx",
+  "top": "90",
+  "text": "Communication networks in operations research",
+  "description": "Communication networks in operations research [See also 68M10, 68M12, 68M18, 94A05] \\{For networks as computational models, see 68Q06\\}",
+  "body": "90B18\nCommunication networks in operations research\nCommunication networks in operations research [See also 68M10, 68M12, 68M18, 94A05] \\{For networks as computational models, see 68Q06\\}",
+  "defs": [
+    "90B18"
+  ]
+}

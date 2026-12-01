@@ -1,0 +1,14 @@
+{
+  "id": "msc:68P30",
+  "name": "68P30 Coding and information theory (compaction, compression, models of communication, encoding schemes, etc.) (aspects in computer science)",
+  "code": "68P30",
+  "level": "five",
+  "parent": "68Pxx",
+  "top": "68",
+  "text": "Coding and information theory (compaction, compression, models of communication, encoding schemes, etc.) (aspects in computer science)",
+  "description": "Coding and information theory (compaction, compression, models of communication, encoding schemes, etc.) (aspects in computer science) [See also 94Axx, 94Bxx]",
+  "body": "68P30\nCoding and information theory (compaction, compression, models of communication, encoding schemes, etc.) (aspects in computer science)\nCoding and information theory (compaction, compression, models of communication, encoding schemes, etc.) (aspects in computer science) [See also 94Axx, 94Bxx]",
+  "defs": [
+    "68P30"
+  ]
+}

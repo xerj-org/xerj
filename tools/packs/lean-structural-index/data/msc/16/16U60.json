@@ -1,0 +1,14 @@
+{
+  "id": "msc:16U60",
+  "name": "16U60 Units, groups of units (associative rings and algebras)",
+  "code": "16U60",
+  "level": "five",
+  "parent": "16Uxx",
+  "top": "16",
+  "text": "Units, groups of units (associative rings and algebras)",
+  "description": "Units, groups of units (associative rings and algebras)",
+  "body": "16U60\nUnits, groups of units (associative rings and algebras)\nUnits, groups of units (associative rings and algebras)",
+  "defs": [
+    "16U60"
+  ]
+}

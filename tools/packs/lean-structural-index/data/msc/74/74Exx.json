@@ -1,0 +1,14 @@
+{
+  "id": "msc:74Exx",
+  "name": "74Exx Material properties given special treatment",
+  "code": "74Exx",
+  "level": "three",
+  "parent": "74-XX",
+  "top": "74",
+  "text": "Material properties given special treatment",
+  "description": "Material properties given special treatment",
+  "body": "74Exx\nMaterial properties given special treatment\nMaterial properties given special treatment",
+  "defs": [
+    "74Exx"
+  ]
+}

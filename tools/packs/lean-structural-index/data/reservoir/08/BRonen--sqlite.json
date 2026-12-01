@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:BRonen/sqlite",
+  "name": "sqlite",
+  "owner": "BRonen",
+  "full_name": "BRonen/sqlite",
+  "repo_url": "https://github.com/BRonen/sqlite-lean",
+  "git_url": "https://github.com/BRonen/sqlite-lean",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "Sqlite3 bindings for lean4",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=12",
+  "created_at_text": "created=2025-02-19T00:41:25Z",
+  "updated_at_text": "updated=2026-09-21T20:29:23Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.25.1",
+  "revision": "5b9091e8a3b6043f0f5b5d15f63c3ba6ed5dd547",
+  "dependencies": [
+    "LSpec@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "sqlite\nBRonen/sqlite\nSqlite3 bindings for lean4\nlicense MIT\ntoolchain leanprover/lean4:v4.25.1\nrepo https://github.com/BRonen/sqlite-lean\nkeywords \nmsc \ndependencies LSpec@0.0.0\nstars stars=12\nupdated updated=2026-09-21T20:29:23Z",
+  "defs": [
+    "sqlite",
+    "BRonen/sqlite"
+  ]
+}

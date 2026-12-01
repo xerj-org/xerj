@@ -1,0 +1,14 @@
+{
+  "id": "msc:78-XX",
+  "name": "78-XX Optics, electromagnetic theory",
+  "code": "78-XX",
+  "level": "top",
+  "parent": "",
+  "top": "78",
+  "text": "Optics, electromagnetic theory",
+  "description": "Optics, electromagnetic theory \\{For quantum optics, see 81V80\\}",
+  "body": "78-XX\nOptics, electromagnetic theory\nOptics, electromagnetic theory \\{For quantum optics, see 81V80\\}",
+  "defs": [
+    "78-XX"
+  ]
+}

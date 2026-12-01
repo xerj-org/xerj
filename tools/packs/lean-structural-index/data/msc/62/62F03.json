@@ -1,0 +1,14 @@
+{
+  "id": "msc:62F03",
+  "name": "62F03 Parametric hypothesis testing",
+  "code": "62F03",
+  "level": "five",
+  "parent": "62Fxx",
+  "top": "62",
+  "text": "Parametric hypothesis testing",
+  "description": "Parametric hypothesis testing",
+  "body": "62F03\nParametric hypothesis testing\nParametric hypothesis testing",
+  "defs": [
+    "62F03"
+  ]
+}

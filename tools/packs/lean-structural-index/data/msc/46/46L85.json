@@ -1,0 +1,14 @@
+{
+  "id": "msc:46L85",
+  "name": "46L85 Noncommutative topology",
+  "code": "46L85",
+  "level": "five",
+  "parent": "46Lxx",
+  "top": "46",
+  "text": "Noncommutative topology",
+  "description": "Noncommutative topology [See also 58B32, 58B34, 58J22]",
+  "body": "46L85\nNoncommutative topology\nNoncommutative topology [See also 58B32, 58B34, 58J22]",
+  "defs": [
+    "46L85"
+  ]
+}

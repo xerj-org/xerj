@@ -1,0 +1,14 @@
+{
+  "id": "msc:13-00",
+  "name": "13-00 General reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to commutative algebra",
+  "code": "13-00",
+  "level": "hyphen",
+  "parent": "13-XX",
+  "top": "13",
+  "text": "General reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to commutative algebra",
+  "description": "General reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to commutative algebra",
+  "body": "13-00\nGeneral reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to commutative algebra\nGeneral reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to commutative algebra",
+  "defs": [
+    "13-00"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:37Cxx",
+  "name": "37Cxx Smooth dynamical systems: general theory",
+  "code": "37Cxx",
+  "level": "three",
+  "parent": "37-XX",
+  "top": "37",
+  "text": "Smooth dynamical systems: general theory",
+  "description": "Smooth dynamical systems: general theory [See also 34Cxx, 34Dxx]",
+  "body": "37Cxx\nSmooth dynamical systems: general theory\nSmooth dynamical systems: general theory [See also 34Cxx, 34Dxx]",
+  "defs": [
+    "37Cxx"
+  ]
+}

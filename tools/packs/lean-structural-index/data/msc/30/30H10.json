@@ -1,0 +1,14 @@
+{
+  "id": "msc:30H10",
+  "name": "30H10 Hardy spaces",
+  "code": "30H10",
+  "level": "five",
+  "parent": "30Hxx",
+  "top": "30",
+  "text": "Hardy spaces",
+  "description": "Hardy spaces [See also 42B30, 46E30]",
+  "body": "30H10\nHardy spaces\nHardy spaces [See also 42B30, 46E30]",
+  "defs": [
+    "30H10"
+  ]
+}

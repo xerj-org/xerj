@@ -1,0 +1,14 @@
+{
+  "id": "msc:47J25",
+  "name": "47J25 Iterative procedures involving nonlinear operators",
+  "code": "47J25",
+  "level": "five",
+  "parent": "47Jxx",
+  "top": "47",
+  "text": "Iterative procedures involving nonlinear operators",
+  "description": "Iterative procedures involving nonlinear operators [See also 47J26, 65J15]",
+  "body": "47J25\nIterative procedures involving nonlinear operators\nIterative procedures involving nonlinear operators [See also 47J26, 65J15]",
+  "defs": [
+    "47J25"
+  ]
+}

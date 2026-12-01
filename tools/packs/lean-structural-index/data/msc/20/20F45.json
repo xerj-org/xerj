@@ -1,0 +1,14 @@
+{
+  "id": "msc:20F45",
+  "name": "20F45 Engel conditions",
+  "code": "20F45",
+  "level": "five",
+  "parent": "20Fxx",
+  "top": "20",
+  "text": "Engel conditions",
+  "description": "Engel conditions",
+  "body": "20F45\nEngel conditions\nEngel conditions",
+  "defs": [
+    "20F45"
+  ]
+}

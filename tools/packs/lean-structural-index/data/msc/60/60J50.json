@@ -1,0 +1,14 @@
+{
+  "id": "msc:60J50",
+  "name": "60J50 Boundary theory for Markov processes",
+  "code": "60J50",
+  "level": "five",
+  "parent": "60Jxx",
+  "top": "60",
+  "text": "Boundary theory for Markov processes",
+  "description": "Boundary theory for Markov processes",
+  "body": "60J50\nBoundary theory for Markov processes\nBoundary theory for Markov processes",
+  "defs": [
+    "60J50"
+  ]
+}

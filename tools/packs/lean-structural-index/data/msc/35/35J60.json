@@ -1,0 +1,14 @@
+{
+  "id": "msc:35J60",
+  "name": "35J60 Nonlinear elliptic equations",
+  "code": "35J60",
+  "level": "five",
+  "parent": "35Jxx",
+  "top": "35",
+  "text": "Nonlinear elliptic equations",
+  "description": "Nonlinear elliptic equations",
+  "body": "35J60\nNonlinear elliptic equations\nNonlinear elliptic equations",
+  "defs": [
+    "35J60"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:92C99",
+  "name": "92C99 Physiological, cellular and medical topics",
+  "code": "92C99",
+  "level": "five",
+  "parent": "92Cxx",
+  "top": "92",
+  "text": "Physiological, cellular and medical topics",
+  "description": "None of the above, but in this section",
+  "body": "92C99\nPhysiological, cellular and medical topics\nNone of the above, but in this section",
+  "defs": [
+    "92C99"
+  ]
+}

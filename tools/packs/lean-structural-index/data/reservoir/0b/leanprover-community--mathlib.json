@@ -1,0 +1,40 @@
+{
+  "id": "reservoir:leanprover-community/mathlib",
+  "name": "mathlib",
+  "owner": "leanprover-community",
+  "full_name": "leanprover-community/mathlib",
+  "repo_url": "https://github.com/leanprover-community/mathlib4",
+  "git_url": "https://github.com/leanprover-community/mathlib4",
+  "default_branch": "master",
+  "homepage": "https://leanprover-community.github.io/mathlib4_docs",
+  "description": "The math library of Lean 4",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=4722",
+  "created_at_text": "created=2021-05-09T07:52:01Z",
+  "updated_at_text": "updated=2026-11-30T20:12:41Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.37.0-rc1",
+  "revision": "ea064f7f72334cc02af2bd7c0e61b8bdb9826e10",
+  "dependencies": [
+    "leanprover-community/plausible@0.0.0",
+    "leanprover-community/LeanSearchClient@0.0.0",
+    "leanprover-community/importGraph@0.0.0",
+    "leanprover-community/proofwidgets@0.0.0",
+    "leanprover-community/aesop@0.0.0",
+    "leanprover-community/Qq@0.0.0",
+    "leanprover-community/batteries@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=1",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "mathlib\nleanprover-community/mathlib\nThe math library of Lean 4\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.37.0-rc1\nrepo https://github.com/leanprover-community/mathlib4\nkeywords \nmsc \ndependencies leanprover-community/plausible@0.0.0 leanprover-community/LeanSearchClient@0.0.0 leanprover-community/importGraph@0.0.0 leanprover-community/proofwidgets@0.0.0 leanprover-community/aesop@0.0.0 leanprover-community/Qq@0.0.0 leanprover-community/batteries@0.0.0\nstars stars=4722\nupdated updated=2026-11-30T20:12:41Z",
+  "defs": [
+    "mathlib",
+    "leanprover-community/mathlib"
+  ]
+}

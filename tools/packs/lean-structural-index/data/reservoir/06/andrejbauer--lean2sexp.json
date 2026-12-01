@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:andrejbauer/lean2sexp",
+  "name": "lean2sexp",
+  "owner": "andrejbauer",
+  "full_name": "andrejbauer/lean2sexp",
+  "repo_url": "https://github.com/andrejbauer/lean2sexp",
+  "git_url": "https://github.com/andrejbauer/lean2sexp",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Convert Lean .olean files to s-expressions",
+  "package_license": "BSD-2-Clause",
+  "version_license": "",
+  "stars_text": "stars=7",
+  "created_at_text": "created=2023-06-01T15:48:55Z",
+  "updated_at_text": "updated=2025-04-21T15:33:54Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:nightly",
+  "revision": "7da759ce26c8aba7b2b459bebad9b248e4c197b8",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "lean2sexp\nandrejbauer/lean2sexp\nConvert Lean .olean files to s-expressions\nlicense BSD-2-Clause\ntoolchain leanprover/lean4:nightly\nrepo https://github.com/andrejbauer/lean2sexp\nkeywords \nmsc \ndependencies \nstars stars=7\nupdated updated=2025-04-21T15:33:54Z",
+  "defs": [
+    "lean2sexp",
+    "andrejbauer/lean2sexp"
+  ]
+}

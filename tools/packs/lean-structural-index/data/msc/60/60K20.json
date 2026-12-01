@@ -1,0 +1,14 @@
+{
+  "id": "msc:60K20",
+  "name": "60K20 Applications of Markov renewal processes (reliability, queueing networks, etc.)",
+  "code": "60K20",
+  "level": "five",
+  "parent": "60Kxx",
+  "top": "60",
+  "text": "Applications of Markov renewal processes (reliability, queueing networks, etc.)",
+  "description": "Applications of Markov renewal processes (reliability, queueing networks, etc.) [See also 90Bxx]",
+  "body": "60K20\nApplications of Markov renewal processes (reliability, queueing networks, etc.)\nApplications of Markov renewal processes (reliability, queueing networks, etc.) [See also 90Bxx]",
+  "defs": [
+    "60K20"
+  ]
+}

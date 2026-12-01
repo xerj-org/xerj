@@ -1,0 +1,14 @@
+{
+  "id": "msc:20G30",
+  "name": "20G30 Linear algebraic groups over global fields and their integers",
+  "code": "20G30",
+  "level": "five",
+  "parent": "20Gxx",
+  "top": "20",
+  "text": "Linear algebraic groups over global fields and their integers",
+  "description": "Linear algebraic groups over global fields and their integers",
+  "body": "20G30\nLinear algebraic groups over global fields and their integers\nLinear algebraic groups over global fields and their integers",
+  "defs": [
+    "20G30"
+  ]
+}

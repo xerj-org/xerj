@@ -1,0 +1,14 @@
+{
+  "id": "msc:32A55",
+  "name": "32A55 Singular integrals of functions in several complex variables",
+  "code": "32A55",
+  "level": "five",
+  "parent": "32Axx",
+  "top": "32",
+  "text": "Singular integrals of functions in several complex variables",
+  "description": "Singular integrals of functions in several complex variables",
+  "body": "32A55\nSingular integrals of functions in several complex variables\nSingular integrals of functions in several complex variables",
+  "defs": [
+    "32A55"
+  ]
+}

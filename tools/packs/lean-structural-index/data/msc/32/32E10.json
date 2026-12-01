@@ -1,0 +1,14 @@
+{
+  "id": "msc:32E10",
+  "name": "32E10 Stein spaces",
+  "code": "32E10",
+  "level": "five",
+  "parent": "32Exx",
+  "top": "32",
+  "text": "Stein spaces",
+  "description": "Stein spaces",
+  "body": "32E10\nStein spaces\nStein spaces",
+  "defs": [
+    "32E10"
+  ]
+}

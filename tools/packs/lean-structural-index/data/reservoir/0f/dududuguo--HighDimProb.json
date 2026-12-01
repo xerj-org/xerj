@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:dududuguo/HighDimProb",
+  "name": "HighDimProb",
+  "owner": "dududuguo",
+  "full_name": "dududuguo/HighDimProb",
+  "repo_url": "https://github.com/dududuguo/HighDimProb",
+  "git_url": "https://github.com/dududuguo/HighDimProb",
+  "default_branch": "main",
+  "homepage": "https://dududuguo.github.io/HighDimProb/",
+  "description": "Lean 4 formalizations for high-dimensional probability, random matrices, concentration inequalities, and matrix Bernstein bounds.",
+  "package_license": "Apache-2.0",
+  "version_license": "Apache-2.0",
+  "stars_text": "stars=6",
+  "created_at_text": "created=2026-05-27T09:44:34Z",
+  "updated_at_text": "updated=2026-09-13T02:47:05Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.29.1",
+  "revision": "c0cb8d9e0ff2c3408c92681eb8bf0232e4673bae",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "HighDimProb\ndududuguo/HighDimProb\nLean 4 formalizations for high-dimensional probability, random matrices, concentration inequalities, and matrix Bernstein bounds.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.29.1\nrepo https://github.com/dududuguo/HighDimProb\nkeywords \nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=6\nupdated updated=2026-09-13T02:47:05Z",
+  "defs": [
+    "HighDimProb",
+    "dududuguo/HighDimProb"
+  ]
+}

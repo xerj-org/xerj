@@ -1,0 +1,14 @@
+{
+  "id": "msc:92C55",
+  "name": "92C55 Biomedical imaging and signal processing",
+  "code": "92C55",
+  "level": "five",
+  "parent": "92Cxx",
+  "top": "92",
+  "text": "Biomedical imaging and signal processing",
+  "description": "Biomedical imaging and signal processing [See also 44A12, 65R10, 94A08, 94A12]",
+  "body": "92C55\nBiomedical imaging and signal processing\nBiomedical imaging and signal processing [See also 44A12, 65R10, 94A08, 94A12]",
+  "defs": [
+    "92C55"
+  ]
+}

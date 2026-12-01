@@ -1,0 +1,14 @@
+{
+  "id": "msc:97-XX",
+  "name": "97-XX Mathematics education",
+  "code": "97-XX",
+  "level": "top",
+  "parent": "",
+  "top": "97",
+  "text": "Mathematics education",
+  "description": "Mathematics education",
+  "body": "97-XX\nMathematics education\nMathematics education",
+  "defs": [
+    "97-XX"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:40A99",
+  "name": "40A99 Convergence and divergence of infinite limiting processes",
+  "code": "40A99",
+  "level": "five",
+  "parent": "40Axx",
+  "top": "40",
+  "text": "Convergence and divergence of infinite limiting processes",
+  "description": "None of the above, but in this section",
+  "body": "40A99\nConvergence and divergence of infinite limiting processes\nNone of the above, but in this section",
+  "defs": [
+    "40A99"
+  ]
+}

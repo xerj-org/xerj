@@ -1,0 +1,14 @@
+{
+  "id": "msc:35J91",
+  "name": "35J91 Semilinear elliptic equations with Laplacian, bi-Laplacian or poly-Laplacian",
+  "code": "35J91",
+  "level": "five",
+  "parent": "35Jxx",
+  "top": "35",
+  "text": "Semilinear elliptic equations with Laplacian, bi-Laplacian or poly-Laplacian",
+  "description": "Semilinear elliptic equations with Laplacian, bi-Laplacian or poly-Laplacian",
+  "body": "35J91\nSemilinear elliptic equations with Laplacian, bi-Laplacian or poly-Laplacian\nSemilinear elliptic equations with Laplacian, bi-Laplacian or poly-Laplacian",
+  "defs": [
+    "35J91"
+  ]
+}

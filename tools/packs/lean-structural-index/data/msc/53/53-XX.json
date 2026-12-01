@@ -1,0 +1,14 @@
+{
+  "id": "msc:53-XX",
+  "name": "53-XX Differential geometry",
+  "code": "53-XX",
+  "level": "top",
+  "parent": "",
+  "top": "53",
+  "text": "Differential geometry",
+  "description": "Differential geometry \\{For differential topology, see 57Rxx; for foundational questions of differentiable manifolds, see 58Axx\\}",
+  "body": "53-XX\nDifferential geometry\nDifferential geometry \\{For differential topology, see 57Rxx; for foundational questions of differentiable manifolds, see 58Axx\\}",
+  "defs": [
+    "53-XX"
+  ]
+}

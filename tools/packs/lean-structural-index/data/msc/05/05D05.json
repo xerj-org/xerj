@@ -1,0 +1,14 @@
+{
+  "id": "msc:05D05",
+  "name": "05D05 Extremal set theory",
+  "code": "05D05",
+  "level": "five",
+  "parent": "05Dxx",
+  "top": "05",
+  "text": "Extremal set theory",
+  "description": "Extremal set theory",
+  "body": "05D05\nExtremal set theory\nExtremal set theory",
+  "defs": [
+    "05D05"
+  ]
+}

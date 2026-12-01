@@ -1,0 +1,14 @@
+{
+  "id": "msc:11E16",
+  "name": "11E16 General binary quadratic forms",
+  "code": "11E16",
+  "level": "five",
+  "parent": "11Exx",
+  "top": "11",
+  "text": "General binary quadratic forms",
+  "description": "General binary quadratic forms",
+  "body": "11E16\nGeneral binary quadratic forms\nGeneral binary quadratic forms",
+  "defs": [
+    "11E16"
+  ]
+}

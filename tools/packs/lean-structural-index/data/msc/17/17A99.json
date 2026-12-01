@@ -1,0 +1,14 @@
+{
+  "id": "msc:17A99",
+  "name": "17A99 General nonassociative rings",
+  "code": "17A99",
+  "level": "five",
+  "parent": "17Axx",
+  "top": "17",
+  "text": "General nonassociative rings",
+  "description": "None of the above, but in this section",
+  "body": "17A99\nGeneral nonassociative rings\nNone of the above, but in this section",
+  "defs": [
+    "17A99"
+  ]
+}

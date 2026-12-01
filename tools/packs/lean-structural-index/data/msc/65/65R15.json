@@ -1,0 +1,14 @@
+{
+  "id": "msc:65R15",
+  "name": "65R15 Numerical methods for eigenvalue problems in integral equations",
+  "code": "65R15",
+  "level": "five",
+  "parent": "65Rxx",
+  "top": "65",
+  "text": "Numerical methods for eigenvalue problems in integral equations",
+  "description": "Numerical methods for eigenvalue problems in integral equations",
+  "body": "65R15\nNumerical methods for eigenvalue problems in integral equations\nNumerical methods for eigenvalue problems in integral equations",
+  "defs": [
+    "65R15"
+  ]
+}

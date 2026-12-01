@@ -1,0 +1,14 @@
+{
+  "id": "msc:55P55",
+  "name": "55P55 Shape theory",
+  "code": "55P55",
+  "level": "five",
+  "parent": "55Pxx",
+  "top": "55",
+  "text": "Shape theory",
+  "description": "Shape theory [See also 54C56, 55Q07]",
+  "body": "55P55\nShape theory\nShape theory [See also 54C56, 55Q07]",
+  "defs": [
+    "55P55"
+  ]
+}

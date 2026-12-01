@@ -1,0 +1,14 @@
+{
+  "id": "msc:58D20",
+  "name": "58D20 Measures (Gaussian, cylindrical, etc.) on manifolds of maps",
+  "code": "58D20",
+  "level": "five",
+  "parent": "58Dxx",
+  "top": "58",
+  "text": "Measures (Gaussian, cylindrical, etc.) on manifolds of maps",
+  "description": "Measures (Gaussian, cylindrical, etc.) on manifolds of maps [See also 28Cxx, 46T12]",
+  "body": "58D20\nMeasures (Gaussian, cylindrical, etc.) on manifolds of maps\nMeasures (Gaussian, cylindrical, etc.) on manifolds of maps [See also 28Cxx, 46T12]",
+  "defs": [
+    "58D20"
+  ]
+}

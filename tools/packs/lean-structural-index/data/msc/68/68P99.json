@@ -1,0 +1,14 @@
+{
+  "id": "msc:68P99",
+  "name": "68P99 Theory of data",
+  "code": "68P99",
+  "level": "five",
+  "parent": "68Pxx",
+  "top": "68",
+  "text": "Theory of data",
+  "description": "None of the above, but in this section",
+  "body": "68P99\nTheory of data\nNone of the above, but in this section",
+  "defs": [
+    "68P99"
+  ]
+}

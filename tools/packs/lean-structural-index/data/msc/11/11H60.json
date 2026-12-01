@@ -1,0 +1,14 @@
+{
+  "id": "msc:11H60",
+  "name": "11H60 Mean value and transfer theorems",
+  "code": "11H60",
+  "level": "five",
+  "parent": "11Hxx",
+  "top": "11",
+  "text": "Mean value and transfer theorems",
+  "description": "Mean value and transfer theorems",
+  "body": "11H60\nMean value and transfer theorems\nMean value and transfer theorems",
+  "defs": [
+    "11H60"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "reservoir:mccorvie/ClassificationOfSurfaces",
+  "name": "ClassificationOfSurfaces",
+  "owner": "mccorvie",
+  "full_name": "mccorvie/ClassificationOfSurfaces",
+  "repo_url": "https://github.com/mccorvie/classification-of-surfaces",
+  "git_url": "https://github.com/mccorvie/classification-of-surfaces",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=6",
+  "created_at_text": "created=2026-07-01T03:32:00Z",
+  "updated_at_text": "updated=2026-08-29T08:04:39Z",
+  "keywords": [
+    "math",
+    "topology",
+    "lean-eval"
+  ],
+  "version": "0.2.0",
+  "toolchain": "leanprover/lean4:v4.32.0",
+  "revision": "e3c7230fe78d7b056a415d9ecae6f77887046b32",
+  "dependencies": [
+    "mathlib@0.0.0",
+    "checkdecls@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "ClassificationOfSurfaces\nmccorvie/ClassificationOfSurfaces\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.32.0\nrepo https://github.com/mccorvie/classification-of-surfaces\nkeywords math topology lean-eval\nmsc \ndependencies mathlib@0.0.0 checkdecls@0.0.0\nstars stars=6\nupdated updated=2026-08-29T08:04:39Z",
+  "defs": [
+    "ClassificationOfSurfaces",
+    "mccorvie/ClassificationOfSurfaces"
+  ]
+}

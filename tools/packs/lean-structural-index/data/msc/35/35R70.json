@@ -1,0 +1,14 @@
+{
+  "id": "msc:35R70",
+  "name": "35R70 PDEs with multivalued right-hand sides",
+  "code": "35R70",
+  "level": "five",
+  "parent": "35Rxx",
+  "top": "35",
+  "text": "PDEs with multivalued right-hand sides",
+  "description": "PDEs with multivalued right-hand sides",
+  "body": "35R70\nPDEs with multivalued right-hand sides\nPDEs with multivalued right-hand sides",
+  "defs": [
+    "35R70"
+  ]
+}

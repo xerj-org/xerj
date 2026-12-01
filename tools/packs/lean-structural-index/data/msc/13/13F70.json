@@ -1,0 +1,14 @@
+{
+  "id": "msc:13F70",
+  "name": "13F70 Other commutative rings defined by combinatorial properties",
+  "code": "13F70",
+  "level": "five",
+  "parent": "13Fxx",
+  "top": "13",
+  "text": "Other commutative rings defined by combinatorial properties",
+  "description": "Other commutative rings defined by combinatorial properties",
+  "body": "13F70\nOther commutative rings defined by combinatorial properties\nOther commutative rings defined by combinatorial properties",
+  "defs": [
+    "13F70"
+  ]
+}
