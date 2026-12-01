@@ -134,7 +134,7 @@ def render(doc: dict) -> str:
 <meta name="description" content="Xerj Math is an observatory of paper mathematics against Lean.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%230b0b0d'/><text x='50' y='68' font-size='60' font-family='Big Shoulders Display,sans-serif' font-weight='900' fill='%23ffc400' text-anchor='middle'>X</text></svg>">
 <script src="/theme.js"></script>
 <link rel="stylesheet" href="style.css">
@@ -413,6 +413,115 @@ def render(doc: dict) -> str:
     font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 13px; padding: 4px 8px; cursor: pointer;
   }}
   .mh-toggle button[aria-pressed="true"] {{ border-color: var(--xm-proved); color: var(--xm-proved); }}
+  .xm-fig0 {{
+    margin: 14px 0 6px; padding: 12px 16px 10px;
+    border: 1px solid var(--z-line); background: transparent;
+  }}
+  .xm-fig0-cap {{
+    display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: baseline;
+    margin: 0 0 8px; padding-bottom: 6px; border-bottom: 1px solid #1A1A1A;
+  }}
+  .xm-fig0-kicker {{
+    font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 12px; font-weight: 600;
+    letter-spacing: 0.16em; text-transform: uppercase; color: #6B4400;
+  }}
+  .xm-fig0-cap h2 {{
+    margin: 0; font-family: "Big Shoulders Display", Inter, sans-serif;
+    font-weight: 800; font-size: 28px; line-height: 0.95; letter-spacing: 0;
+  }}
+  .xm-ends {{
+    display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: end;
+    margin: 0 0 8px;
+  }}
+  .xm-ends p {{ margin: 0; }}
+  .xm-ends .where {{
+    font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 12px; font-weight: 600;
+    letter-spacing: 0.14em; text-transform: uppercase; color: #6B4400;
+  }}
+  .xm-ends .big {{
+    font-family: "Big Shoulders Display", Inter, sans-serif; font-weight: 800;
+    font-size: 52px; line-height: 0.86; letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
+  }}
+  .xm-ends .go {{ text-align: right; }}
+  .xm-ends .go .big {{ color: #0F766E; }}
+  .xm-ends .sub {{
+    font-family: "IBM Plex Mono", "JetBrains Mono", ui-monospace, monospace;
+    font-size: 12px; color: #3F3A32; margin-top: 4px;
+  }}
+  .xm-arrow {{
+    font-family: "Big Shoulders Display", Inter, sans-serif; font-size: 28px; font-weight: 700;
+    color: #6B4400; padding-bottom: 4px;
+  }}
+  .xm-pipe {{
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 0;
+    list-style: none; padding: 0; margin: 0 0 10px;
+  }}
+  .xm-pipe li {{
+    border-top: 1px solid #1A1A1A; padding: 6px 12px 0 0;
+  }}
+  .xm-pipe li + li {{ border-left: 1px solid #C8C2B4; padding-left: 12px; }}
+  .xm-pipe b {{
+    display: block; font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 13px; font-weight: 600;
+  }}
+  .xm-pipe span {{
+    display: block; margin-top: 4px; font-family: "IBM Plex Mono", "JetBrains Mono", ui-monospace, monospace;
+    font-size: 12px; line-height: 1.35; color: #3F3A32;
+  }}
+  .xm-sci {{ margin: 0 0 8px; }}
+  @media (min-width: 960px) {{
+    #mh-tracks {{ display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; align-items: start; }}
+    #mh-tracks .xm-scale {{ grid-column: 1 / -1; }}
+  }}
+  .xm-sci-top {{
+    display: flex; justify-content: space-between; gap: 16px; align-items: baseline;
+  }}
+  .xm-sci-name {{
+    margin: 0; font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 15px; font-weight: 600;
+  }}
+  .xm-sci-k {{
+    margin: 0; font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 11px; font-weight: 600;
+    letter-spacing: 0.12em; text-transform: uppercase; color: #6B4400;
+  }}
+  .xm-sci-frac {{
+    margin: 0; text-align: right; font-family: "IBM Plex Mono", "JetBrains Mono", ui-monospace, monospace;
+    font-size: 13px; font-variant-numeric: tabular-nums;
+  }}
+  .xm-sci-frac b {{
+    display: block; font-family: "Big Shoulders Display", Inter, sans-serif;
+    font-weight: 800; font-size: 28px; line-height: 0.85; letter-spacing: -0.02em;
+  }}
+  .xm-rail {{
+    position: relative; display: flex; height: 16px; margin: 4px 0 0;
+    background: #E7E5DE;
+  }}
+  .xm-rail i {{ display: block; height: 100%; }}
+  .xm-rail i.proved {{ background: #0F766E; }}
+  .xm-rail i.partly {{ background: #6B4400; }}
+  .xm-rail i.stmt {{ background: #B45309; }}
+  .xm-rail i.miss {{ background: #991B1B; }}
+  .xm-rail i.bulk {{ background: #B45309; }}
+  .xm-rail::after {{
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(90deg, transparent 0, transparent calc(25% - 0.5px), rgba(26,26,26,0.55) calc(25% - 0.5px), rgba(26,26,26,0.55) calc(25% + 0.5px));
+  }}
+  .xm-ticks {{
+    display: flex; justify-content: space-between; margin: 3px 0 0;
+    font-family: "IBM Plex Mono", "JetBrains Mono", ui-monospace, monospace;
+    font-size: 11px; color: #6B4400; font-variant-numeric: tabular-nums;
+  }}
+  .xm-legend {{
+    margin: 2px 0 0; font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 12px; line-height: 1.35; color: #3F3A32;
+  }}
+  .xm-legend b {{ font-weight: 600; color: #1A1A1A; font-variant-numeric: tabular-nums; }}
+  .xm-scale {{
+    display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 2px 0 0;
+    font-family: "IBM Plex Mono", "JetBrains Mono", ui-monospace, monospace; font-size: 12px;
+  }}
+  html[data-theme="night"] .xm-fig0 {{ border-color: var(--xm-line); }}
+  html[data-theme="night"] .xm-fig0-cap {{ border-bottom-color: var(--xm-line); }}
+  html[data-theme="night"] .xm-pipe li {{ border-top-color: var(--xm-line); }}
+  html[data-theme="night"] .xm-rail {{ background: #241c14; }}
+  html[data-theme="night"] .xm-legend b {{ color: var(--xm-ink); }}
   @media (max-width: 800px) {{
     .mh-stage {{ height: auto; min-height: 0; }}
     #mh-graph {{ height: 70vh; min-height: 420px; }}
@@ -421,6 +530,12 @@ def render(doc: dict) -> str:
     .mh-bar-row {{ grid-template-columns: 1fr; }}
     .mh-callout {{ grid-template-columns: 1fr; }}
     .xm-fold {{ grid-template-columns: 1fr; }}
+    .xm-ends {{ grid-template-columns: 1fr; }}
+    .xm-ends .go {{ text-align: left; }}
+    .xm-arrow {{ display: none; }}
+    .xm-pipe {{ grid-template-columns: 1fr 1fr; }}
+    #mh-tracks {{ display: block; }}
+    .xm-ends .big {{ font-size: 48px; }}
   }}
 </style>
 </head>
@@ -431,6 +546,27 @@ def render(doc: dict) -> str:
   <h1>Xerj Math</h1>
   <p class="mh-lead"><strong>Mission</strong> {_e(MISSION)}</p>
   <p class="mh-lead"><strong>Vision</strong> {_e(VISION)}</p>
+  <figure class="xm-fig0" id="mh-trajectory" aria-labelledby="fig0-title">
+    <div class="xm-fig0-cap">
+      <p class="xm-fig0-kicker">Fig. 0 · State of the corpus</p>
+      <h2 id="fig0-title">Where we are → where we are going</h2>
+    </div>
+    <div class="xm-ends">
+      <div>
+        <p class="where">Where we are</p>
+        <p class="big" id="mh-now">—</p>
+        <p class="sub" id="mh-now-sub">Formalized concepts, counted from data.json</p>
+      </div>
+      <p class="xm-arrow" aria-hidden="true">→</p>
+      <div class="go">
+        <p class="where">Where we are going</p>
+        <p class="big" id="mh-goal">100%</p>
+        <p class="sub" id="mh-goal-sub">Every tracked concept machine-checked</p>
+      </div>
+    </div>
+    <ol class="xm-pipe" id="mh-pipe"></ol>
+    <div id="mh-tracks"></div>
+  </figure>
   <section id="observatory" aria-labelledby="obs-title">
   <h2 class="xm-obs-title" id="obs-title">Observatory</h2>
   <p class="xm-dek" id="obs-dek">The floor is MSC group by record kind. Ochre arcs lift the dated records onto the timeline.</p>

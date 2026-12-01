@@ -1033,6 +1033,231 @@
     }
   }
 
+  function pctOf(n, d, digits) {
+    if (!d) return (0).toFixed(digits);
+    var scale = Math.pow(10, digits);
+    return (Math.round((n / d) * 100 * scale) / scale).toFixed(digits);
+  }
+  function commas(n) { return (n || 0).toLocaleString("en-US"); }
+  function backlogRow(id) {
+    return ((canonDoc && canonDoc.backlog) || []).filter(function (row) { return row.id === id; })[0] || null;
+  }
+  function sciTrack(host, spec) {
+    var box = document.createElement("div");
+    box.className = "xm-sci";
+    var top = document.createElement("div");
+    top.className = "xm-sci-top";
+    var left = document.createElement("div");
+    var k = document.createElement("p");
+    k.className = "xm-sci-k";
+    k.textContent = spec.kicker;
+    var name = document.createElement("p");
+    name.className = "xm-sci-name";
+    name.textContent = spec.name;
+    left.appendChild(k); left.appendChild(name);
+    var frac = document.createElement("p");
+    frac.className = "xm-sci-frac";
+    var big = document.createElement("b");
+    big.textContent = spec.percent;
+    var small = document.createElement("span");
+    small.textContent = spec.fraction;
+    frac.appendChild(big); frac.appendChild(small);
+    top.appendChild(left); top.appendChild(frac);
+    var rail = document.createElement("div");
+    rail.className = "xm-rail";
+    rail.setAttribute("role", "img");
+    rail.setAttribute("aria-label", spec.label);
+    spec.parts.forEach(function (part) {
+      if (!part.n) return;
+      var seg = document.createElement("i");
+      seg.className = part.cls;
+      seg.style.width = (100 * part.n / spec.total) + "%";
+      rail.appendChild(seg);
+    });
+    var ticks = document.createElement("div");
+    ticks.className = "xm-ticks";
+    ["0%", "25%", "50%", "75%", "100%"].forEach(function (mark) {
+      var s = document.createElement("span");
+      s.textContent = mark;
+      ticks.appendChild(s);
+    });
+    var legend = document.createElement("p");
+    legend.className = "xm-legend";
+    legend.innerHTML = spec.legend;
+    box.appendChild(top); box.appendChild(rail); box.appendChild(ticks); box.appendChild(legend);
+    (spec.extra || []).forEach(function (extra) {
+      var sub = document.createElement("p");
+      sub.className = "xm-sci-k";
+      sub.textContent = extra.kicker;
+      var subRail = document.createElement("div");
+      subRail.className = "xm-rail";
+      subRail.setAttribute("role", "img");
+      subRail.setAttribute("aria-label", extra.label);
+      extra.parts.forEach(function (part) {
+        if (!part.n) return;
+        var seg = document.createElement("i");
+        seg.className = part.cls;
+        seg.style.width = (100 * part.n / extra.total) + "%";
+        subRail.appendChild(seg);
+      });
+      var subLegend = document.createElement("p");
+      subLegend.className = "xm-legend";
+      subLegend.innerHTML = extra.legend;
+      box.appendChild(sub); box.appendChild(subRail); box.appendChild(subLegend);
+    });
+    if (spec.scale) {
+      var scale = document.createElement("p");
+      scale.className = "xm-scale";
+      scale.textContent = spec.scale;
+      box.appendChild(scale);
+    }
+    host.appendChild(box);
+  }
+  function renderTrajectory() {
+    var host = document.getElementById("mh-tracks");
+    var pipe = document.getElementById("mh-pipe");
+    if (!host || !pipe || !entryList.length || !canonDoc) return;
+    var status = { formalized: 0, partly: 0, "statement-only": 0, missing: 0 };
+    var th = { formalized: 0, partly: 0, "statement-only": 0, missing: 0, n: 0 };
+    var formalClear = 0;
+    entryList.forEach(function (e) {
+      var st = e.formalization_status || "missing";
+      if (status[st] != null) status[st]++;
+      if (st === "formalized" && !e.olean_sorry) formalClear++;
+      if (e.kind !== "theorem") return;
+      th.n++;
+      if (th[st] != null) th[st]++;
+    });
+    var total = entryList.length;
+    var dated = dateDoc && dateDoc.dated != null ? dateDoc.dated : 0;
+    var dateTotal = dateDoc && dateDoc.entries_total ? dateDoc.entries_total : total;
+    function row(id) { return backlogRow(id); }
+    var committed = row("arxiv-committed");
+    var bulk = row("arxiv-bulk");
+    var reservoir = row("reservoir");
+    var kernel = row("mathlib-kernel");
+    var proofwiki = row("proofwiki");
+    var nlab = row("nlab");
+    var cross = row("cross-prover");
+    var lean = canonDoc.lean || {};
+    var now = document.getElementById("mh-now");
+    var nowSub = document.getElementById("mh-now-sub");
+    var goalSub = document.getElementById("mh-goal-sub");
+    if (now) now.textContent = pctOf(status.formalized, total, 1) + "%";
+    if (nowSub) nowSub.textContent = commas(status.formalized) + " formalized of " + commas(total) + " concepts. " + commas(formalClear) + " of those have olean_sorry false.";
+    if (goalSub) goalSub.textContent = commas(total) + " concepts machine-checked, 0 sorryAx";
+    pipe.textContent = "";
+    [
+      ["Raw literature", commas(committed && committed.total) + " arXiv math.* papers"],
+      ["Parsed and indexed", commas(committed && committed.done) + " committed · " + commas(bulk && bulk.done) + " bulk"],
+      ["Statement only", commas(status["statement-only"]) + " concepts, sorryAx or no proof"],
+      ["Machine-checked", commas(status.formalized) + " formalized · " + commas(formalClear) + " with no olean sorry"]
+    ].forEach(function (item) {
+      var li = document.createElement("li");
+      var b = document.createElement("b");
+      b.textContent = item[0];
+      var s = document.createElement("span");
+      s.textContent = item[1];
+      li.appendChild(b); li.appendChild(s);
+      pipe.appendChild(li);
+    });
+    host.textContent = "";
+    sciTrack(host, {
+      kicker: "01 · Tracked corpus",
+      name: "Formalized against the Lean 4 kernel",
+      percent: pctOf(status.formalized, total, 1) + "%",
+      fraction: commas(status.formalized) + " / " + commas(total),
+      total: total,
+      label: status.formalized + " formalized, " + status.partly + " partly, " + status["statement-only"] + " statement-only, " + status.missing + " missing, of " + total,
+      parts: [
+        { cls: "proved", n: status.formalized },
+        { cls: "partly", n: status.partly },
+        { cls: "stmt", n: status["statement-only"] },
+        { cls: "miss", n: status.missing }
+      ],
+      legend: "<b>" + commas(status.formalized) + "</b> formalized (" + pctOf(status.formalized, total, 1) + "%) · <b>" + status.partly + "</b> partly · <b>" + commas(status["statement-only"]) + "</b> statement-only (" + pctOf(status["statement-only"], total, 1) + "%) · <b>" + commas(status.missing) + "</b> missing (" + pctOf(status.missing, total, 1) + "%). Target " + commas(total) + "."
+    });
+    sciTrack(host, {
+      kicker: "02 · Named theorems",
+      name: "Formalized theorems, of the tracked theorem list",
+      percent: pctOf(th.formalized, th.n, 1) + "%",
+      fraction: commas(th.formalized) + " / " + commas(th.n),
+      total: th.n,
+      label: th.formalized + " formalized, " + th["statement-only"] + " statement-only, " + th.missing + " missing, of " + th.n + " theorems",
+      parts: [
+        { cls: "proved", n: th.formalized },
+        { cls: "stmt", n: th["statement-only"] },
+        { cls: "miss", n: th.missing }
+      ],
+      legend: "<b>" + commas(th.formalized) + "</b> formalized (" + pctOf(th.formalized, th.n, 1) + "%). <b>" + th["statement-only"] + "</b> statement-only, so <b>" + commas(th.formalized + th["statement-only"]) + "</b> have a Lean declaration. <b>" + commas(th.missing) + "</b> missing (" + pctOf(th.missing, th.n, 1) + "%)."
+    });
+    if (committed && bulk && committed.total) {
+      sciTrack(host, {
+        kicker: "03 · arXiv math.*",
+        name: "Committed extract, of the arXiv math.* total",
+        percent: pctOf(committed.done, committed.total, 2) + "%",
+        fraction: commas(committed.done) + " / " + commas(committed.total),
+        total: committed.total,
+        label: committed.done + " committed and " + bulk.done + " in the bulk export, of " + committed.total,
+        parts: [{ cls: "proved", n: committed.done }],
+        legend: "Committed <b>" + commas(committed.done) + "</b> (" + pctOf(committed.done, committed.total, 2) + "%). Papers not in the bulk export: <b>" + commas(committed.total - bulk.done) + "</b>. The two extracts are not added together.",
+        extra: [{
+          kicker: "Bulk export · " + commas(bulk.done) + " / " + commas(bulk.total) + " · " + pctOf(bulk.done, bulk.total, 2) + "%",
+          total: bulk.total,
+          label: bulk.done + " papers in the bulk export of " + bulk.total,
+          parts: [{ cls: "bulk", n: bulk.done }],
+          legend: "Same arXiv math.* total, ochre. Not added to the committed count."
+        }]
+      });
+    }
+    if (kernel && reservoir && proofwiki) {
+      sciTrack(host, {
+        kicker: "04 · Formal foundations indexed",
+        name: "Mathlib kernel signatures",
+        percent: pctOf(kernel.done, kernel.total, 0) + "%",
+        fraction: commas(kernel.done) + " / " + commas(kernel.total),
+        total: kernel.total,
+        label: kernel.done + " of " + kernel.total + " kernel signatures. uses_sorry " + (lean.kernel_sorry != null ? lean.kernel_sorry : "unread"),
+        parts: [{ cls: "proved", n: kernel.done }],
+        legend: "uses_sorry <b>" + (lean.kernel_sorry != null ? lean.kernel_sorry : "—") + "</b> on this index. The per-repository notes stay in the backlog below.",
+        extra: [
+          {
+            kicker: "Reservoir · " + commas(reservoir.done) + " / " + commas(reservoir.total) + " · " + pctOf(reservoir.done, reservoir.total, 1) + "%",
+            total: reservoir.total,
+            label: reservoir.done + " of " + reservoir.total + " eligible repositories cloned",
+            parts: [{ cls: "proved", n: reservoir.done }],
+            legend: "Eligible math repositories cloned."
+          },
+          {
+            kicker: "ProofWiki · " + commas(proofwiki.done) + " / " + commas(proofwiki.total) + " · " + pctOf(proofwiki.done, proofwiki.total, 1) + "%",
+            total: proofwiki.total,
+            label: proofwiki.done + " of " + proofwiki.total + " classified lead statements kept",
+            parts: [{ cls: "proved", n: proofwiki.done }],
+            legend: "Lead statements kept after the licence check."
+          }
+        ]
+      });
+      var scaleBits = [];
+      if (cross) scaleBits.push("Cross-prover declarations in this snapshot " + commas(cross.done));
+      if (nlab) scaleBits.push("nLab pages " + commas(nlab.done));
+      if (scaleBits.length) {
+        var note = document.createElement("p");
+        note.className = "xm-scale";
+        note.textContent = scaleBits.join(" · ") + ". These are measured sizes of the reference corpora, not a fraction of a larger target.";
+        host.appendChild(note);
+      }
+    }
+    sciTrack(host, {
+      kicker: "05 · Verified historical dates",
+      name: "Concepts with a sourced year, Antiquity through 2026",
+      percent: pctOf(dated, dateTotal, 2) + "%",
+      fraction: commas(dated) + " / " + commas(dateTotal),
+      total: dateTotal,
+      label: dated + " dated of " + dateTotal + ". " + (dateTotal - dated) + " undated.",
+      parts: [{ cls: "proved", n: dated }],
+      legend: "<b>" + commas(dateTotal - dated) + "</b> undated. A year is stored only with its source and the sentence or Wikidata time it came from."
+    });
+  }
   function renderBacklog() {
     var host = document.getElementById("mh-backlog");
     if (!host || !canonDoc || !canonDoc.backlog) return;
@@ -1111,6 +1336,7 @@
     var hero = document.getElementById("xm-hero-stat");
     if (hero) hero.textContent = thMiss + " of " + thAll + " theorems have no Lean declaration (" + pct(thMiss, thAll) + "%).";
     renderCanon();
+    renderTrajectory();
     renderBacklog();
     var copy = document.getElementById("xm-copy");
     if (copy && !copy.dataset.bound) {
