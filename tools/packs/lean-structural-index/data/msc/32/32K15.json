@@ -1,0 +1,14 @@
+{
+  "id": "msc:32K15",
+  "name": "32K15 Differentiable functions on analytic spaces, differentiable spaces",
+  "code": "32K15",
+  "level": "five",
+  "parent": "32Kxx",
+  "top": "32",
+  "text": "Differentiable functions on analytic spaces, differentiable spaces",
+  "description": "Differentiable functions on analytic spaces, differentiable spaces [See also 58C25]",
+  "body": "32K15\nDifferentiable functions on analytic spaces, differentiable spaces\nDifferentiable functions on analytic spaces, differentiable spaces [See also 58C25]",
+  "defs": [
+    "32K15"
+  ]
+}

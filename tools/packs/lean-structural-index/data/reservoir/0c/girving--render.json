@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:girving/render",
+  "name": "render",
+  "owner": "girving",
+  "full_name": "girving/render",
+  "repo_url": "https://github.com/girving/ray-render",
+  "git_url": "https://github.com/girving/ray-render",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Verified renders of the Mandelbrot set",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=8",
+  "created_at_text": "created=2025-08-12T09:52:38Z",
+  "updated_at_text": "updated=2026-08-10T05:04:37Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.27.0-rc1",
+  "revision": "9979eff532eed6eec997445810894c6d6338fbb5",
+  "dependencies": [
+    "girving/ray@0.0.0",
+    "girving/interval@0.0.0",
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "render\ngirving/render\nVerified renders of the Mandelbrot set\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.27.0-rc1\nrepo https://github.com/girving/ray-render\nkeywords \nmsc \ndependencies girving/ray@0.0.0 girving/interval@0.0.0 leanprover-community/mathlib@0.0.0\nstars stars=8\nupdated updated=2026-08-10T05:04:37Z",
+  "defs": [
+    "render",
+    "girving/render"
+  ]
+}

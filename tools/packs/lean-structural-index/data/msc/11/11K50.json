@@ -1,0 +1,14 @@
+{
+  "id": "msc:11K50",
+  "name": "11K50 Metric theory of continued fractions",
+  "code": "11K50",
+  "level": "five",
+  "parent": "11Kxx",
+  "top": "11",
+  "text": "Metric theory of continued fractions",
+  "description": "Metric theory of continued fractions [See also 11A55, 11J70]",
+  "body": "11K50\nMetric theory of continued fractions\nMetric theory of continued fractions [See also 11A55, 11J70]",
+  "defs": [
+    "11K50"
+  ]
+}

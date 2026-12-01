@@ -1,0 +1,14 @@
+{
+  "id": "msc:70Exx",
+  "name": "70Exx Dynamics of a rigid body and of multibody systems",
+  "code": "70Exx",
+  "level": "three",
+  "parent": "70-XX",
+  "top": "70",
+  "text": "Dynamics of a rigid body and of multibody systems",
+  "description": "Dynamics of a rigid body and of multibody systems",
+  "body": "70Exx\nDynamics of a rigid body and of multibody systems\nDynamics of a rigid body and of multibody systems",
+  "defs": [
+    "70Exx"
+  ]
+}

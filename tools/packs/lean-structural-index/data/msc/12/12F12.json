@@ -1,0 +1,14 @@
+{
+  "id": "msc:12F12",
+  "name": "12F12 Inverse Galois theory",
+  "code": "12F12",
+  "level": "five",
+  "parent": "12Fxx",
+  "top": "12",
+  "text": "Inverse Galois theory",
+  "description": "Inverse Galois theory",
+  "body": "12F12\nInverse Galois theory\nInverse Galois theory",
+  "defs": [
+    "12F12"
+  ]
+}

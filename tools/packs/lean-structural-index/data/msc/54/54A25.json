@@ -1,0 +1,14 @@
+{
+  "id": "msc:54A25",
+  "name": "54A25 Cardinality properties (cardinal functions and inequalities, discrete subsets)",
+  "code": "54A25",
+  "level": "five",
+  "parent": "54Axx",
+  "top": "54",
+  "text": "Cardinality properties (cardinal functions and inequalities, discrete subsets)",
+  "description": "Cardinality properties (cardinal functions and inequalities, discrete subsets) [See also 03Exx] \\{For ultrafilters, see 54D80\\}",
+  "body": "54A25\nCardinality properties (cardinal functions and inequalities, discrete subsets)\nCardinality properties (cardinal functions and inequalities, discrete subsets) [See also 03Exx] \\{For ultrafilters, see 54D80\\}",
+  "defs": [
+    "54A25"
+  ]
+}

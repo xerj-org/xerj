@@ -1,0 +1,14 @@
+{
+  "id": "msc:18B15",
+  "name": "18B15 Embedding theorems, universal categories",
+  "code": "18B15",
+  "level": "five",
+  "parent": "18Bxx",
+  "top": "18",
+  "text": "Embedding theorems, universal categories",
+  "description": "Embedding theorems, universal categories [See also 18E20]",
+  "body": "18B15\nEmbedding theorems, universal categories\nEmbedding theorems, universal categories [See also 18E20]",
+  "defs": [
+    "18B15"
+  ]
+}

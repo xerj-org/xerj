@@ -1,0 +1,14 @@
+{
+  "id": "msc:52A21",
+  "name": "52A21 Convexity and finite-dimensional Banach spaces (including special norms, zonoids, etc.) (aspects of convex geometry)",
+  "code": "52A21",
+  "level": "five",
+  "parent": "52Axx",
+  "top": "52",
+  "text": "Convexity and finite-dimensional Banach spaces (including special norms, zonoids, etc.) (aspects of convex geometry)",
+  "description": "Convexity and finite-dimensional Banach spaces (including special norms, zonoids, etc.) (aspects of convex geometry) [See also 46Bxx]",
+  "body": "52A21\nConvexity and finite-dimensional Banach spaces (including special norms, zonoids, etc.) (aspects of convex geometry)\nConvexity and finite-dimensional Banach spaces (including special norms, zonoids, etc.) (aspects of convex geometry) [See also 46Bxx]",
+  "defs": [
+    "52A21"
+  ]
+}

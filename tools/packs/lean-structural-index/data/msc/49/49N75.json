@@ -1,0 +1,14 @@
+{
+  "id": "msc:49N75",
+  "name": "49N75 Pursuit and evasion games",
+  "code": "49N75",
+  "level": "five",
+  "parent": "49Nxx",
+  "top": "49",
+  "text": "Pursuit and evasion games",
+  "description": "Pursuit and evasion games [See also 91A24]",
+  "body": "49N75\nPursuit and evasion games\nPursuit and evasion games [See also 91A24]",
+  "defs": [
+    "49N75"
+  ]
+}

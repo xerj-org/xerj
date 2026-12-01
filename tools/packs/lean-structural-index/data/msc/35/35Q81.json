@@ -1,0 +1,14 @@
+{
+  "id": "msc:35Q81",
+  "name": "35Q81 PDEs in connection with semiconductor devices",
+  "code": "35Q81",
+  "level": "five",
+  "parent": "35Qxx",
+  "top": "35",
+  "text": "PDEs in connection with semiconductor devices",
+  "description": "PDEs in connection with semiconductor devices \\{For statistical mechanics, see 82D37\\}",
+  "body": "35Q81\nPDEs in connection with semiconductor devices\nPDEs in connection with semiconductor devices \\{For statistical mechanics, see 82D37\\}",
+  "defs": [
+    "35Q81"
+  ]
+}

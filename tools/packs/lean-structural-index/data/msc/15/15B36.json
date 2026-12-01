@@ -1,0 +1,14 @@
+{
+  "id": "msc:15B36",
+  "name": "15B36 Matrices of integers",
+  "code": "15B36",
+  "level": "five",
+  "parent": "15Bxx",
+  "top": "15",
+  "text": "Matrices of integers",
+  "description": "Matrices of integers [See also 11C20]",
+  "body": "15B36\nMatrices of integers\nMatrices of integers [See also 11C20]",
+  "defs": [
+    "15B36"
+  ]
+}

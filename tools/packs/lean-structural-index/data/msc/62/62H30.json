@@ -1,0 +1,14 @@
+{
+  "id": "msc:62H30",
+  "name": "62H30 Classification and discrimination; cluster analysis (statistical aspects)",
+  "code": "62H30",
+  "level": "five",
+  "parent": "62Hxx",
+  "top": "62",
+  "text": "Classification and discrimination; cluster analysis (statistical aspects)",
+  "description": "Classification and discrimination; cluster analysis (statistical aspects) [See also 68T10, 91C20]; mixture models",
+  "body": "62H30\nClassification and discrimination; cluster analysis (statistical aspects)\nClassification and discrimination; cluster analysis (statistical aspects) [See also 68T10, 91C20]; mixture models",
+  "defs": [
+    "62H30"
+  ]
+}

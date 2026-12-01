@@ -1,0 +1,14 @@
+{
+  "id": "msc:93D05",
+  "name": "93D05 Lyapunov and other classical stabilities (Lagrange, Poisson, \\(L^p, l^p\\), etc.) in control theory",
+  "code": "93D05",
+  "level": "five",
+  "parent": "93Dxx",
+  "top": "93",
+  "text": "Lyapunov and other classical stabilities (Lagrange, Poisson, \\(L^p, l^p\\), etc.) in control theory",
+  "description": "Lyapunov and other classical stabilities (Lagrange, Poisson, \\(L^p, l^p\\), etc.) in control theory",
+  "body": "93D05\nLyapunov and other classical stabilities (Lagrange, Poisson, \\(L^p, l^p\\), etc.) in control theory\nLyapunov and other classical stabilities (Lagrange, Poisson, \\(L^p, l^p\\), etc.) in control theory",
+  "defs": [
+    "93D05"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:51H25",
+  "name": "51H25 Geometries with differentiable structure",
+  "code": "51H25",
+  "level": "five",
+  "parent": "51Hxx",
+  "top": "51",
+  "text": "Geometries with differentiable structure",
+  "description": "Geometries with differentiable structure [See also 53Cxx, especially 53C70]",
+  "body": "51H25\nGeometries with differentiable structure\nGeometries with differentiable structure [See also 53Cxx, especially 53C70]",
+  "defs": [
+    "51H25"
+  ]
+}

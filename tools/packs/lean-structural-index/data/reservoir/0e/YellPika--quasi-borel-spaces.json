@@ -1,0 +1,37 @@
+{
+  "id": "reservoir:YellPika/quasi-borel-spaces",
+  "name": "quasi-borel-spaces",
+  "owner": "YellPika",
+  "full_name": "YellPika/quasi-borel-spaces",
+  "repo_url": "https://github.com/YellPika/quasi-borel-spaces",
+  "git_url": "https://github.com/YellPika/quasi-borel-spaces",
+  "default_branch": "main",
+  "homepage": "https://yellpika.github.io/quasi-borel-spaces/docs",
+  "description": "A formalization of Quasi-Borel Spaces in Lean 4",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=11",
+  "created_at_text": "created=2025-09-17T02:59:30Z",
+  "updated_at_text": "updated=2026-09-11T02:01:54Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.28.0-rc1",
+  "revision": "f8c77bcb9db5975c1aa74d49c364ec289c91d79b",
+  "dependencies": [
+    "rose-tree@0.0.0",
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "quasi-borel-spaces\nYellPika/quasi-borel-spaces\nA formalization of Quasi-Borel Spaces in Lean 4\nlicense MIT\ntoolchain leanprover/lean4:v4.28.0-rc1\nrepo https://github.com/YellPika/quasi-borel-spaces\nkeywords math\nmsc \ndependencies rose-tree@0.0.0 leanprover-community/mathlib@0.0.0\nstars stars=11\nupdated updated=2026-09-11T02:01:54Z",
+  "defs": [
+    "quasi-borel-spaces",
+    "YellPika/quasi-borel-spaces"
+  ]
+}

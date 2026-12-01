@@ -1,0 +1,14 @@
+{
+  "id": "msc:57S30",
+  "name": "57S30 Discontinuous groups of transformations",
+  "code": "57S30",
+  "level": "five",
+  "parent": "57Sxx",
+  "top": "57",
+  "text": "Discontinuous groups of transformations",
+  "description": "Discontinuous groups of transformations",
+  "body": "57S30\nDiscontinuous groups of transformations\nDiscontinuous groups of transformations",
+  "defs": [
+    "57S30"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:18M30",
+  "name": "18M30 String diagrams and graphical calculi",
+  "code": "18M30",
+  "level": "five",
+  "parent": "18Mxx",
+  "top": "18",
+  "text": "String diagrams and graphical calculi",
+  "description": "String diagrams and graphical calculi",
+  "body": "18M30\nString diagrams and graphical calculi\nString diagrams and graphical calculi",
+  "defs": [
+    "18M30"
+  ]
+}

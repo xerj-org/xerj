@@ -1,0 +1,14 @@
+{
+  "id": "msc:74K10",
+  "name": "74K10 Rods (beams, columns, shafts, arches, rings, etc.)",
+  "code": "74K10",
+  "level": "five",
+  "parent": "74Kxx",
+  "top": "74",
+  "text": "Rods (beams, columns, shafts, arches, rings, etc.)",
+  "description": "Rods (beams, columns, shafts, arches, rings, etc.)",
+  "body": "74K10\nRods (beams, columns, shafts, arches, rings, etc.)\nRods (beams, columns, shafts, arches, rings, etc.)",
+  "defs": [
+    "74K10"
+  ]
+}

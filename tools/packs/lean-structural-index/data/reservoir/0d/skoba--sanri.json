@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:skoba/sanri",
+  "name": "sanri",
+  "owner": "skoba",
+  "full_name": "skoba/sanri",
+  "repo_url": "https://github.com/skoba/sanri",
+  "git_url": "https://github.com/skoba/sanri",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Lean formalization of Japanese medical fee schedule rules",
+  "package_license": "GPL-3.0",
+  "version_license": "",
+  "stars_text": "stars=4",
+  "created_at_text": "created=2026-10-22T04:05:06Z",
+  "updated_at_text": "updated=2026-11-29T10:26:19Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.35.0",
+  "revision": "bbabce0e90b23ccb3f8bd272b397ea9225904c31",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "sanri\nskoba/sanri\nLean formalization of Japanese medical fee schedule rules\nlicense GPL-3.0\ntoolchain leanprover/lean4:v4.35.0\nrepo https://github.com/skoba/sanri\nkeywords \nmsc \ndependencies \nstars stars=4\nupdated updated=2026-11-29T10:26:19Z",
+  "defs": [
+    "sanri",
+    "skoba/sanri"
+  ]
+}

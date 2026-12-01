@@ -1,0 +1,14 @@
+{
+  "id": "msc:60G09",
+  "name": "60G09 Exchangeability for stochastic processes",
+  "code": "60G09",
+  "level": "five",
+  "parent": "60Gxx",
+  "top": "60",
+  "text": "Exchangeability for stochastic processes",
+  "description": "Exchangeability for stochastic processes",
+  "body": "60G09\nExchangeability for stochastic processes\nExchangeability for stochastic processes",
+  "defs": [
+    "60G09"
+  ]
+}

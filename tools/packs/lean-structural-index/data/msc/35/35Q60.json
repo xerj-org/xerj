@@ -1,0 +1,14 @@
+{
+  "id": "msc:35Q60",
+  "name": "35Q60 PDEs in connection with optics and electromagnetic theory",
+  "code": "35Q60",
+  "level": "five",
+  "parent": "35Qxx",
+  "top": "35",
+  "text": "PDEs in connection with optics and electromagnetic theory",
+  "description": "PDEs in connection with optics and electromagnetic theory",
+  "body": "35Q60\nPDEs in connection with optics and electromagnetic theory\nPDEs in connection with optics and electromagnetic theory",
+  "defs": [
+    "35Q60"
+  ]
+}

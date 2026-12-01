@@ -1,0 +1,40 @@
+{
+  "id": "reservoir:YaelDillies/ForbiddenMatrix",
+  "name": "ForbiddenMatrix",
+  "owner": "YaelDillies",
+  "full_name": "YaelDillies/ForbiddenMatrix",
+  "repo_url": "https://github.com/YaelDillies/forbidden-matrix",
+  "git_url": "https://github.com/YaelDillies/forbidden-matrix",
+  "default_branch": "master",
+  "homepage": "https://yaeldillies.github.io/forbidden-matrix/",
+  "description": "Formalisation of forbidden matrix theory",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2024-09-06T13:36:19Z",
+  "updated_at_text": "updated=2026-07-16T20:45:29Z",
+  "keywords": [
+    "math",
+    "combinatorics",
+    "extremal-combinatorics",
+    "forbidden-matrix-theory"
+  ],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.33.0-rc1",
+  "revision": "12b158ad9e769bbef95aa44df0b5535cc6c6d797",
+  "dependencies": [
+    "mathlib@0.0.0",
+    "checkdecls@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "05",
+  "msc_tag_rule": "keyword:combinatorics",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "ForbiddenMatrix\nYaelDillies/ForbiddenMatrix\nFormalisation of forbidden matrix theory\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.33.0-rc1\nrepo https://github.com/YaelDillies/forbidden-matrix\nkeywords math combinatorics extremal-combinatorics forbidden-matrix-theory\nmsc 05\ndependencies mathlib@0.0.0 checkdecls@0.0.0\nstars stars=2\nupdated updated=2026-07-16T20:45:29Z",
+  "defs": [
+    "ForbiddenMatrix",
+    "YaelDillies/ForbiddenMatrix"
+  ]
+}

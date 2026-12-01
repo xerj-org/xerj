@@ -1,0 +1,14 @@
+{
+  "id": "msc:40G10",
+  "name": "40G10 Abel, Borel and power series methods",
+  "code": "40G10",
+  "level": "five",
+  "parent": "40Gxx",
+  "top": "40",
+  "text": "Abel, Borel and power series methods",
+  "description": "Abel, Borel and power series methods",
+  "body": "40G10\nAbel, Borel and power series methods\nAbel, Borel and power series methods",
+  "defs": [
+    "40G10"
+  ]
+}

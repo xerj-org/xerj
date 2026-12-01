@@ -1,0 +1,14 @@
+{
+  "id": "msc:90C20",
+  "name": "90C20 Quadratic programming",
+  "code": "90C20",
+  "level": "five",
+  "parent": "90Cxx",
+  "top": "90",
+  "text": "Quadratic programming",
+  "description": "Quadratic programming",
+  "body": "90C20\nQuadratic programming\nQuadratic programming",
+  "defs": [
+    "90C20"
+  ]
+}

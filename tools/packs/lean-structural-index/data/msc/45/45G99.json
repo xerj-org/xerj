@@ -1,0 +1,14 @@
+{
+  "id": "msc:45G99",
+  "name": "45G99 Nonlinear integral equations",
+  "code": "45G99",
+  "level": "five",
+  "parent": "45Gxx",
+  "top": "45",
+  "text": "Nonlinear integral equations",
+  "description": "None of the above, but in this section",
+  "body": "45G99\nNonlinear integral equations\nNone of the above, but in this section",
+  "defs": [
+    "45G99"
+  ]
+}

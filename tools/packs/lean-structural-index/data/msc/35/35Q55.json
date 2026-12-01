@@ -1,0 +1,14 @@
+{
+  "id": "msc:35Q55",
+  "name": "35Q55 NLS equations (nonlinear Schrödinger equations)",
+  "code": "35Q55",
+  "level": "five",
+  "parent": "35Qxx",
+  "top": "35",
+  "text": "NLS equations (nonlinear Schrödinger equations)",
+  "description": "NLS equations (nonlinear Schrödinger equations) \\{For dynamical systems and ergodic theory, see 37K10\\}",
+  "body": "35Q55\nNLS equations (nonlinear Schrödinger equations)\nNLS equations (nonlinear Schrödinger equations) \\{For dynamical systems and ergodic theory, see 37K10\\}",
+  "defs": [
+    "35Q55"
+  ]
+}

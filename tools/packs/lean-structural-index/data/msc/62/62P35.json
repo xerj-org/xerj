@@ -1,0 +1,14 @@
+{
+  "id": "msc:62P35",
+  "name": "62P35 Applications of statistics to physics",
+  "code": "62P35",
+  "level": "five",
+  "parent": "62Pxx",
+  "top": "62",
+  "text": "Applications of statistics to physics",
+  "description": "Applications of statistics to physics",
+  "body": "62P35\nApplications of statistics to physics\nApplications of statistics to physics",
+  "defs": [
+    "62P35"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:runbikeswim/lean-semver",
+  "name": "lean-semver",
+  "owner": "runbikeswim",
+  "full_name": "runbikeswim/lean-semver",
+  "repo_url": "https://github.com/runbikeswim/lean-semver",
+  "git_url": "https://github.com/runbikeswim/lean-semver",
+  "default_branch": "main",
+  "homepage": "https://runbikeswim.github.io/lean-semver/SemVer/Basic.html",
+  "description": "Semantic Versioning in Lean4",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=7",
+  "created_at_text": "created=2025-09-07T07:23:13Z",
+  "updated_at_text": "updated=2026-09-24T03:14:08Z",
+  "keywords": [],
+  "version": "1.0.1",
+  "toolchain": "leanprover/lean4:v4.30.0",
+  "revision": "b818b68404b788acc8521ebc5d1db7913d543337",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "lean-semver\nrunbikeswim/lean-semver\nSemantic Versioning in Lean4\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.30.0\nrepo https://github.com/runbikeswim/lean-semver\nkeywords \nmsc \ndependencies \nstars stars=7\nupdated updated=2026-09-24T03:14:08Z",
+  "defs": [
+    "lean-semver",
+    "runbikeswim/lean-semver"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:argumentcomputer/Megaparsec.lean",
+  "name": "Megaparsec.lean",
+  "owner": "argumentcomputer",
+  "full_name": "argumentcomputer/Megaparsec.lean",
+  "repo_url": "https://github.com/argumentcomputer/Megaparsec.lean",
+  "git_url": "https://github.com/argumentcomputer/Megaparsec.lean",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Lean 4 port of Megaparsec",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=37",
+  "created_at_text": "created=2022-06-03T21:53:36Z",
+  "updated_at_text": "updated=2026-07-13T01:02:30Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.0.0",
+  "revision": "8fe9efef4d0ab1f18838aa71f1d2df9906f5212a",
+  "dependencies": [
+    "YatimaStdLib@0.0.0",
+    "Straume@0.0.0",
+    "LSpec@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=1",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Megaparsec.lean\nargumentcomputer/Megaparsec.lean\nLean 4 port of Megaparsec\nlicense MIT\ntoolchain leanprover/lean4:v4.0.0\nrepo https://github.com/argumentcomputer/Megaparsec.lean\nkeywords \nmsc \ndependencies YatimaStdLib@0.0.0 Straume@0.0.0 LSpec@0.0.0\nstars stars=37\nupdated updated=2026-07-13T01:02:30Z",
+  "defs": [
+    "Megaparsec.lean",
+    "argumentcomputer/Megaparsec.lean"
+  ]
+}

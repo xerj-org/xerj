@@ -1,0 +1,14 @@
+{
+  "id": "msc:35R25",
+  "name": "35R25 Ill-posed problems for PDEs",
+  "code": "35R25",
+  "level": "five",
+  "parent": "35Rxx",
+  "top": "35",
+  "text": "Ill-posed problems for PDEs",
+  "description": "Ill-posed problems for PDEs",
+  "body": "35R25\nIll-posed problems for PDEs\nIll-posed problems for PDEs",
+  "defs": [
+    "35R25"
+  ]
+}

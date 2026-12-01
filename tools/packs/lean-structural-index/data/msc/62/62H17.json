@@ -1,0 +1,14 @@
+{
+  "id": "msc:62H17",
+  "name": "62H17 Contingency tables",
+  "code": "62H17",
+  "level": "five",
+  "parent": "62Hxx",
+  "top": "62",
+  "text": "Contingency tables",
+  "description": "Contingency tables",
+  "body": "62H17\nContingency tables\nContingency tables",
+  "defs": [
+    "62H17"
+  ]
+}

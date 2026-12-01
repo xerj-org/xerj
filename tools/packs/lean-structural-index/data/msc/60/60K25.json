@@ -1,0 +1,14 @@
+{
+  "id": "msc:60K25",
+  "name": "60K25 Queueing theory (aspects of probability theory)",
+  "code": "60K25",
+  "level": "five",
+  "parent": "60Kxx",
+  "top": "60",
+  "text": "Queueing theory (aspects of probability theory)",
+  "description": "Queueing theory (aspects of probability theory) [See also 68M20, 90B22]",
+  "body": "60K25\nQueueing theory (aspects of probability theory)\nQueueing theory (aspects of probability theory) [See also 68M20, 90B22]",
+  "defs": [
+    "60K25"
+  ]
+}

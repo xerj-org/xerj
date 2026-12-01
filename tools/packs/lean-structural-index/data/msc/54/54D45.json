@@ -1,0 +1,14 @@
+{
+  "id": "msc:54D45",
+  "name": "54D45 Local compactness, \\(\\sigma\\)-compactness",
+  "code": "54D45",
+  "level": "five",
+  "parent": "54Dxx",
+  "top": "54",
+  "text": "Local compactness, \\(\\sigma\\)-compactness",
+  "description": "Local compactness, \\(\\sigma\\)-compactness",
+  "body": "54D45\nLocal compactness, \\(\\sigma\\)-compactness\nLocal compactness, \\(\\sigma\\)-compactness",
+  "defs": [
+    "54D45"
+  ]
+}

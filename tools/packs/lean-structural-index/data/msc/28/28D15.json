@@ -1,0 +1,14 @@
+{
+  "id": "msc:28D15",
+  "name": "28D15 General groups of measure-preserving transformations",
+  "code": "28D15",
+  "level": "five",
+  "parent": "28Dxx",
+  "top": "28",
+  "text": "General groups of measure-preserving transformations",
+  "description": "General groups of measure-preserving transformations \\{For dynamical systems aspects, see 37A15\\}",
+  "body": "28D15\nGeneral groups of measure-preserving transformations\nGeneral groups of measure-preserving transformations \\{For dynamical systems aspects, see 37A15\\}",
+  "defs": [
+    "28D15"
+  ]
+}

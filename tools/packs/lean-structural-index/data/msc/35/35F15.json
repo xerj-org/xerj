@@ -1,0 +1,14 @@
+{
+  "id": "msc:35F15",
+  "name": "35F15 Boundary value problems for linear first-order PDEs",
+  "code": "35F15",
+  "level": "five",
+  "parent": "35Fxx",
+  "top": "35",
+  "text": "Boundary value problems for linear first-order PDEs",
+  "description": "Boundary value problems for linear first-order PDEs",
+  "body": "35F15\nBoundary value problems for linear first-order PDEs\nBoundary value problems for linear first-order PDEs",
+  "defs": [
+    "35F15"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:82C41",
+  "name": "82C41 Dynamics of random walks, random surfaces, lattice animals, etc. in time-dependent statistical mechanics",
+  "code": "82C41",
+  "level": "five",
+  "parent": "82Cxx",
+  "top": "82",
+  "text": "Dynamics of random walks, random surfaces, lattice animals, etc. in time-dependent statistical mechanics",
+  "description": "Dynamics of random walks, random surfaces, lattice animals, etc. in time-dependent statistical mechanics [See also 60G50]",
+  "body": "82C41\nDynamics of random walks, random surfaces, lattice animals, etc. in time-dependent statistical mechanics\nDynamics of random walks, random surfaces, lattice animals, etc. in time-dependent statistical mechanics [See also 60G50]",
+  "defs": [
+    "82C41"
+  ]
+}

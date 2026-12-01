@@ -1,0 +1,14 @@
+{
+  "id": "msc:11B37",
+  "name": "11B37 Recurrences",
+  "code": "11B37",
+  "level": "five",
+  "parent": "11Bxx",
+  "top": "11",
+  "text": "Recurrences",
+  "description": "Recurrences \\{For applications to special functions, see 33-XX\\}",
+  "body": "11B37\nRecurrences\nRecurrences \\{For applications to special functions, see 33-XX\\}",
+  "defs": [
+    "11B37"
+  ]
+}

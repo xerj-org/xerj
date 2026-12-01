@@ -1,0 +1,14 @@
+{
+  "id": "msc:74C10",
+  "name": "74C10 Small-strain, rate-dependent theories of plasticity (including theories of viscoplasticity)",
+  "code": "74C10",
+  "level": "five",
+  "parent": "74Cxx",
+  "top": "74",
+  "text": "Small-strain, rate-dependent theories of plasticity (including theories of viscoplasticity)",
+  "description": "Small-strain, rate-dependent theories of plasticity (including theories of viscoplasticity)",
+  "body": "74C10\nSmall-strain, rate-dependent theories of plasticity (including theories of viscoplasticity)\nSmall-strain, rate-dependent theories of plasticity (including theories of viscoplasticity)",
+  "defs": [
+    "74C10"
+  ]
+}

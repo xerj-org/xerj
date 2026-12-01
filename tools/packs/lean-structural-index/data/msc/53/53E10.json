@@ -1,0 +1,14 @@
+{
+  "id": "msc:53E10",
+  "name": "53E10 Flows related to mean curvature",
+  "code": "53E10",
+  "level": "five",
+  "parent": "53Exx",
+  "top": "53",
+  "text": "Flows related to mean curvature",
+  "description": "Flows related to mean curvature",
+  "body": "53E10\nFlows related to mean curvature\nFlows related to mean curvature",
+  "defs": [
+    "53E10"
+  ]
+}

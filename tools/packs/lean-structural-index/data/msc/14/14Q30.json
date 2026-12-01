@@ -1,0 +1,14 @@
+{
+  "id": "msc:14Q30",
+  "name": "14Q30 Computational real algebraic geometry",
+  "code": "14Q30",
+  "level": "five",
+  "parent": "14Qxx",
+  "top": "14",
+  "text": "Computational real algebraic geometry",
+  "description": "Computational real algebraic geometry [See also 14Pxx]",
+  "body": "14Q30\nComputational real algebraic geometry\nComputational real algebraic geometry [See also 14Pxx]",
+  "defs": [
+    "14Q30"
+  ]
+}

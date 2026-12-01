@@ -1,0 +1,14 @@
+{
+  "id": "msc:08C20",
+  "name": "08C20 Natural dualities for classes of algebras",
+  "code": "08C20",
+  "level": "five",
+  "parent": "08Cxx",
+  "top": "08",
+  "text": "Natural dualities for classes of algebras",
+  "description": "Natural dualities for classes of algebras [See also 06E15, 18A40, 22A30]",
+  "body": "08C20\nNatural dualities for classes of algebras\nNatural dualities for classes of algebras [See also 06E15, 18A40, 22A30]",
+  "defs": [
+    "08C20"
+  ]
+}

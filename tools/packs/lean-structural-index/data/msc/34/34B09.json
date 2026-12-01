@@ -1,0 +1,14 @@
+{
+  "id": "msc:34B09",
+  "name": "34B09 Boundary eigenvalue problems for ordinary differential equations",
+  "code": "34B09",
+  "level": "five",
+  "parent": "34Bxx",
+  "top": "34",
+  "text": "Boundary eigenvalue problems for ordinary differential equations",
+  "description": "Boundary eigenvalue problems for ordinary differential equations",
+  "body": "34B09\nBoundary eigenvalue problems for ordinary differential equations\nBoundary eigenvalue problems for ordinary differential equations",
+  "defs": [
+    "34B09"
+  ]
+}

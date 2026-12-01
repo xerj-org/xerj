@@ -1,0 +1,14 @@
+{
+  "id": "msc:18B20",
+  "name": "18B20 Categories of machines, automata",
+  "code": "18B20",
+  "level": "five",
+  "parent": "18Bxx",
+  "top": "18",
+  "text": "Categories of machines, automata",
+  "description": "Categories of machines, automata [See also 03D05, 68Qxx]",
+  "body": "18B20\nCategories of machines, automata\nCategories of machines, automata [See also 03D05, 68Qxx]",
+  "defs": [
+    "18B20"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:91A11",
+  "name": "91A11 Equilibrium refinements",
+  "code": "91A11",
+  "level": "five",
+  "parent": "91Axx",
+  "top": "91",
+  "text": "Equilibrium refinements",
+  "description": "Equilibrium refinements",
+  "body": "91A11\nEquilibrium refinements\nEquilibrium refinements",
+  "defs": [
+    "91A11"
+  ]
+}

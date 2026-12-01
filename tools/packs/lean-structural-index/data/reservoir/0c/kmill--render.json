@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:kmill/render",
+  "name": "render",
+  "owner": "kmill",
+  "full_name": "kmill/render",
+  "repo_url": "https://github.com/kmill/lean4-raytracer",
+  "git_url": "https://github.com/kmill/lean4-raytracer",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "A simple raytracer written in Lean 4",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=147",
+  "created_at_text": "created=2021-01-31T19:48:50Z",
+  "updated_at_text": "updated=2026-10-25T17:28:57Z",
+  "keywords": [
+    "raytracing"
+  ],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.8.0-rc1",
+  "revision": "205143b32c006199c914cf6f340004137aaaa72a",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "render\nkmill/render\nA simple raytracer written in Lean 4\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.8.0-rc1\nrepo https://github.com/kmill/lean4-raytracer\nkeywords raytracing\nmsc \ndependencies \nstars stars=147\nupdated updated=2026-10-25T17:28:57Z",
+  "defs": [
+    "render",
+    "kmill/render"
+  ]
+}

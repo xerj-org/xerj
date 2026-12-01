@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:vihdzp/Rubik",
+  "name": "Rubik",
+  "owner": "vihdzp",
+  "full_name": "vihdzp/Rubik",
+  "repo_url": "https://github.com/vihdzp/rubik-lean4",
+  "git_url": "https://github.com/vihdzp/rubik-lean4",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "Lean 4 formalization of Rubik's cubes",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=37",
+  "created_at_text": "created=2024-09-09T04:25:50Z",
+  "updated_at_text": "updated=2026-11-05T05:54:48Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.17.0-rc1",
+  "revision": "b8a5a09c8fa715f643d936230852059cc82462f2",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Rubik\nvihdzp/Rubik\nLean 4 formalization of Rubik's cubes\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.17.0-rc1\nrepo https://github.com/vihdzp/rubik-lean4\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=37\nupdated updated=2026-11-05T05:54:48Z",
+  "defs": [
+    "Rubik",
+    "vihdzp/Rubik"
+  ]
+}

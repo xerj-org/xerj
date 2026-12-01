@@ -1,0 +1,14 @@
+{
+  "id": "msc:34B40",
+  "name": "34B40 Boundary value problems on infinite intervals for ordinary differential equations",
+  "code": "34B40",
+  "level": "five",
+  "parent": "34Bxx",
+  "top": "34",
+  "text": "Boundary value problems on infinite intervals for ordinary differential equations",
+  "description": "Boundary value problems on infinite intervals for ordinary differential equations",
+  "body": "34B40\nBoundary value problems on infinite intervals for ordinary differential equations\nBoundary value problems on infinite intervals for ordinary differential equations",
+  "defs": [
+    "34B40"
+  ]
+}

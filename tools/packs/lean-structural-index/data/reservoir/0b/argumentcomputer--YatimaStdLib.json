@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:argumentcomputer/YatimaStdLib",
+  "name": "YatimaStdLib",
+  "owner": "argumentcomputer",
+  "full_name": "argumentcomputer/YatimaStdLib",
+  "repo_url": "https://github.com/argumentcomputer/YatimaStdLib.lean",
+  "git_url": "https://github.com/argumentcomputer/YatimaStdLib.lean",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=9",
+  "created_at_text": "created=2022-06-24T12:30:28Z",
+  "updated_at_text": "updated=2026-02-24T10:47:18Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.4.0-rc1",
+  "revision": "3037f0c14128751b95510c2723f067ec7a494f08",
+  "dependencies": [
+    "std@0.0.0",
+    "LSpec@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "YatimaStdLib\nargumentcomputer/YatimaStdLib\n\nlicense MIT\ntoolchain leanprover/lean4:v4.4.0-rc1\nrepo https://github.com/argumentcomputer/YatimaStdLib.lean\nkeywords \nmsc \ndependencies std@0.0.0 LSpec@0.0.0\nstars stars=9\nupdated updated=2026-02-24T10:47:18Z",
+  "defs": [
+    "YatimaStdLib",
+    "argumentcomputer/YatimaStdLib"
+  ]
+}

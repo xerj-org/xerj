@@ -1,0 +1,14 @@
+{
+  "id": "msc:60G18",
+  "name": "60G18 Self-similar stochastic processes",
+  "code": "60G18",
+  "level": "five",
+  "parent": "60Gxx",
+  "top": "60",
+  "text": "Self-similar stochastic processes",
+  "description": "Self-similar stochastic processes",
+  "body": "60G18\nSelf-similar stochastic processes\nSelf-similar stochastic processes",
+  "defs": [
+    "60G18"
+  ]
+}

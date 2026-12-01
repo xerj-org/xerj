@@ -1,0 +1,14 @@
+{
+  "id": "msc:80M99",
+  "name": "80M99 Basic methods in thermodynamics and heat transfer",
+  "code": "80M99",
+  "level": "five",
+  "parent": "80Mxx",
+  "top": "80",
+  "text": "Basic methods in thermodynamics and heat transfer",
+  "description": "None of the above, but in this section",
+  "body": "80M99\nBasic methods in thermodynamics and heat transfer\nNone of the above, but in this section",
+  "defs": [
+    "80M99"
+  ]
+}

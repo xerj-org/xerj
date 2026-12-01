@@ -1,0 +1,14 @@
+{
+  "id": "msc:74E05",
+  "name": "74E05 Inhomogeneity in solid mechanics",
+  "code": "74E05",
+  "level": "five",
+  "parent": "74Exx",
+  "top": "74",
+  "text": "Inhomogeneity in solid mechanics",
+  "description": "Inhomogeneity in solid mechanics",
+  "body": "74E05\nInhomogeneity in solid mechanics\nInhomogeneity in solid mechanics",
+  "defs": [
+    "74E05"
+  ]
+}

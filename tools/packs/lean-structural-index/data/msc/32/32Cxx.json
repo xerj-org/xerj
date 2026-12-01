@@ -1,0 +1,14 @@
+{
+  "id": "msc:32Cxx",
+  "name": "32Cxx Analytic spaces",
+  "code": "32Cxx",
+  "level": "three",
+  "parent": "32-XX",
+  "top": "32",
+  "text": "Analytic spaces",
+  "description": "Analytic spaces",
+  "body": "32Cxx\nAnalytic spaces\nAnalytic spaces",
+  "defs": [
+    "32Cxx"
+  ]
+}

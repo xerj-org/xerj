@@ -1,0 +1,14 @@
+{
+  "id": "msc:91A50",
+  "name": "91A50 Discrete-time games",
+  "code": "91A50",
+  "level": "five",
+  "parent": "91Axx",
+  "top": "91",
+  "text": "Discrete-time games",
+  "description": "Discrete-time games",
+  "body": "91A50\nDiscrete-time games\nDiscrete-time games",
+  "defs": [
+    "91A50"
+  ]
+}

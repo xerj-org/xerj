@@ -1,0 +1,14 @@
+{
+  "id": "msc:76D06",
+  "name": "76D06 Statistical solutions of Navier-Stokes and related equations",
+  "code": "76D06",
+  "level": "five",
+  "parent": "76Dxx",
+  "top": "76",
+  "text": "Statistical solutions of Navier-Stokes and related equations",
+  "description": "Statistical solutions of Navier-Stokes and related equations [See also 60H30, 76M35]",
+  "body": "76D06\nStatistical solutions of Navier-Stokes and related equations\nStatistical solutions of Navier-Stokes and related equations [See also 60H30, 76M35]",
+  "defs": [
+    "76D06"
+  ]
+}

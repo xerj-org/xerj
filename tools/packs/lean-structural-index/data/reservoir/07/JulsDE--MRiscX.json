@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:JulsDE/MRiscX",
+  "name": "MRiscX",
+  "owner": "JulsDE",
+  "full_name": "JulsDE/MRiscX",
+  "repo_url": "https://github.com/JulsDE/MRiscX",
+  "git_url": "https://github.com/JulsDE/MRiscX",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "A certified RISC-V Interpreter with Hoare-logic in Lean",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=23",
+  "created_at_text": "created=2026-01-21T11:44:44Z",
+  "updated_at_text": "updated=2026-10-11T21:23:42Z",
+  "keywords": [],
+  "version": "0.1.0-v4.33.0",
+  "toolchain": "leanprover/lean4:v4.33.0",
+  "revision": "5dc879f717cf69d76805a38927ef086d0c2ea257",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "MRiscX\nJulsDE/MRiscX\nA certified RISC-V Interpreter with Hoare-logic in Lean\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.33.0\nrepo https://github.com/JulsDE/MRiscX\nkeywords \nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=23\nupdated updated=2026-10-11T21:23:42Z",
+  "defs": [
+    "MRiscX",
+    "JulsDE/MRiscX"
+  ]
+}

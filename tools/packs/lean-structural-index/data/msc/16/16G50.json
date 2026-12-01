@@ -1,0 +1,14 @@
+{
+  "id": "msc:16G50",
+  "name": "16G50 Cohen-Macaulay modules in associative algebras",
+  "code": "16G50",
+  "level": "five",
+  "parent": "16Gxx",
+  "top": "16",
+  "text": "Cohen-Macaulay modules in associative algebras",
+  "description": "Cohen-Macaulay modules in associative algebras",
+  "body": "16G50\nCohen-Macaulay modules in associative algebras\nCohen-Macaulay modules in associative algebras",
+  "defs": [
+    "16G50"
+  ]
+}

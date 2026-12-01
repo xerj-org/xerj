@@ -1,0 +1,14 @@
+{
+  "id": "msc:13J30",
+  "name": "13J30 Real algebra",
+  "code": "13J30",
+  "level": "five",
+  "parent": "13Jxx",
+  "top": "13",
+  "text": "Real algebra",
+  "description": "Real algebra [See also 12D15, 14Pxx]",
+  "body": "13J30\nReal algebra\nReal algebra [See also 12D15, 14Pxx]",
+  "defs": [
+    "13J30"
+  ]
+}

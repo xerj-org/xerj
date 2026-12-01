@@ -1,0 +1,14 @@
+{
+  "id": "msc:14E30",
+  "name": "14E30 Minimal model program (Mori theory, extremal rays)",
+  "code": "14E30",
+  "level": "five",
+  "parent": "14Exx",
+  "top": "14",
+  "text": "Minimal model program (Mori theory, extremal rays)",
+  "description": "Minimal model program (Mori theory, extremal rays)",
+  "body": "14E30\nMinimal model program (Mori theory, extremal rays)\nMinimal model program (Mori theory, extremal rays)",
+  "defs": [
+    "14E30"
+  ]
+}

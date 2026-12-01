@@ -1,0 +1,39 @@
+{
+  "id": "reservoir:jcreinhold/lean-fmt",
+  "name": "lean-fmt",
+  "owner": "jcreinhold",
+  "full_name": "jcreinhold/lean-fmt",
+  "repo_url": "https://github.com/jcreinhold/lean-fmt",
+  "git_url": "https://github.com/jcreinhold/lean-fmt",
+  "default_branch": "main",
+  "homepage": "https://jcreinhold.github.io/lean-fmt/",
+  "description": "Code formatter and linter for Lean 4, with editor and CI integration.",
+  "package_license": "Apache-2.0",
+  "version_license": "Apache-2.0",
+  "stars_text": "stars=3",
+  "created_at_text": "created=2026-07-14T02:45:14Z",
+  "updated_at_text": "updated=2026-08-17T17:43:07Z",
+  "keywords": [
+    "formatter",
+    "linter",
+    "formatting",
+    "static-analysis",
+    "code-formatter",
+    "lean4"
+  ],
+  "version": "4.34.0-rc1",
+  "toolchain": "leanprover/lean4:v4.34.0-rc1",
+  "revision": "1e38b5b460ae809aad3d4e5fd7067f92e2a5180a",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "lean-fmt\njcreinhold/lean-fmt\nCode formatter and linter for Lean 4, with editor and CI integration.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.34.0-rc1\nrepo https://github.com/jcreinhold/lean-fmt\nkeywords formatter linter formatting static-analysis code-formatter lean4\nmsc \ndependencies \nstars stars=3\nupdated updated=2026-08-17T17:43:07Z",
+  "defs": [
+    "lean-fmt",
+    "jcreinhold/lean-fmt"
+  ]
+}

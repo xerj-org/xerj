@@ -1,0 +1,14 @@
+{
+  "id": "msc:53A60",
+  "name": "53A60 Differential geometry of webs",
+  "code": "53A60",
+  "level": "five",
+  "parent": "53Axx",
+  "top": "53",
+  "text": "Differential geometry of webs",
+  "description": "Differential geometry of webs [See also 14C21, 20N05]",
+  "body": "53A60\nDifferential geometry of webs\nDifferential geometry of webs [See also 14C21, 20N05]",
+  "defs": [
+    "53A60"
+  ]
+}

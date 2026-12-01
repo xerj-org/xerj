@@ -1,0 +1,14 @@
+{
+  "id": "msc:74M10",
+  "name": "74M10 Friction in solid mechanics",
+  "code": "74M10",
+  "level": "five",
+  "parent": "74Mxx",
+  "top": "74",
+  "text": "Friction in solid mechanics",
+  "description": "Friction in solid mechanics",
+  "body": "74M10\nFriction in solid mechanics\nFriction in solid mechanics",
+  "defs": [
+    "74M10"
+  ]
+}

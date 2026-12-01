@@ -1,0 +1,14 @@
+{
+  "id": "msc:16T05",
+  "name": "16T05 Hopf algebras and their applications",
+  "code": "16T05",
+  "level": "five",
+  "parent": "16Txx",
+  "top": "16",
+  "text": "Hopf algebras and their applications",
+  "description": "Hopf algebras and their applications [See also 16S40, 57T05]",
+  "body": "16T05\nHopf algebras and their applications\nHopf algebras and their applications [See also 16S40, 57T05]",
+  "defs": [
+    "16T05"
+  ]
+}

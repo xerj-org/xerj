@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:kbuzzard/ComplexNumberGame",
+  "name": "ComplexNumberGame",
+  "owner": "kbuzzard",
+  "full_name": "kbuzzard/ComplexNumberGame",
+  "repo_url": "https://github.com/kbuzzard/ComplexNumberGame",
+  "git_url": "https://github.com/kbuzzard/ComplexNumberGame",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "The Complex Number Game, ported to Lean 4",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2026-10-08T17:47:38Z",
+  "updated_at_text": "updated=2026-10-09T09:40:34Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "revision": "b3bf4f90dad6ca448f671b3532db8eae06d758e5",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "ComplexNumberGame\nkbuzzard/ComplexNumberGame\nThe Complex Number Game, ported to Lean 4\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.34.1\nrepo https://github.com/kbuzzard/ComplexNumberGame\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=2\nupdated updated=2026-10-09T09:40:34Z",
+  "defs": [
+    "ComplexNumberGame",
+    "kbuzzard/ComplexNumberGame"
+  ]
+}

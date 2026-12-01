@@ -1,0 +1,134 @@
+[
+  {
+    "attrs": [],
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "binder_signatures": [
+      "(Sort (succ u0))",
+      "(forall x0 : ((SpectralSpace u0) x1 x2), (Sort u1))",
+      "(forall x0 : ((T0Space u0) x1 x2), (forall x3 : ((CompactSpace u0) x1 x2), (forall x4 : ((QuasiSober u0) x1 x2), (forall x5 : ((QuasiSeparatedSpace u0) x1 x2), (forall x6 : ((PrespectralSpace u0) x1 x2), (x7 ((SpectralSpace.mk u0) x1 x2 x0 x3 x4 x5 x6)))))))"
+    ],
+    "conclusion_head": null,
+    "conclusion_head_whnf": null,
+    "conclusion_skeleton": "(#2 #1)",
+    "decl_kind": "def",
+    "doc": null,
+    "imports": [
+      "Init",
+      "Init",
+      "Mathlib.Topology.Sober",
+      "Mathlib.Topology.Spectral.Prespectral"
+    ],
+    "level_params": [
+      "u",
+      "u_3"
+    ],
+    "module": "Mathlib.Topology.Spectral.Basic",
+    "name": "SpectralSpace.recOn",
+    "source_excerpt": null,
+    "span_end_column": null,
+    "span_end_line": null,
+    "span_start_column": null,
+    "span_start_line": null,
+    "syntax_kind": null,
+    "syntax_matched": "bool=false",
+    "type_constants": [
+      "CompactSpace",
+      "PrespectralSpace",
+      "QuasiSeparatedSpace",
+      "QuasiSober",
+      "SpectralSpace",
+      "SpectralSpace.mk",
+      "T0Space",
+      "TopologicalSpace"
+    ],
+    "type_skeleton": "(forall x0 : (Sort (succ u0)), (forall x1 : ((TopologicalSpace u0) x0), (forall x2 : (forall x3 : ((SpectralSpace u0) x0 x1), (Sort u1)), (forall x4 : ((SpectralSpace u0) x0 x1), (forall x5 : (forall x6 : ((T0Space u0) x0 x1), (forall x7 : ((CompactSpace u0) x0 x1), (forall x8 : ((QuasiSober u0) x0 x1), (forall x9 : ((QuasiSeparatedSpace u0) x0 x1), (forall x10 : ((PrespectralSpace u0) x0 x1), (x2 ((SpectralSpace.mk u0) x0 x1 x6 x7 x8 x9 x10))))))), (x2 x4))))))",
+    "typeclasses": [
+      "TopologicalSpace",
+      "SpectralSpace"
+    ],
+    "uses_sorry": "bool=false",
+    "value_constants": [
+      "SpectralSpace.casesOn"
+    ],
+    "const_set_fp": "43c8c57fdd7c7408750e7b1cd8b2debb447ddd65a5036cc0084300beeaa084a0",
+    "const_pair_fp": "90e5f5239f5e144fbec219c8e0e16a8c76f5fd64c3df0d13ade65995017eee8f",
+    "const_pair_truncated": "bool=false",
+    "signature_key": "d9b53c8ac6ab6d128e5d5162e59ecef6287b527f5d3d7937d6302a29a7684f28",
+    "msc": "54",
+    "msc_prefix": "Mathlib.Topology",
+    "id": "lean:Mathlib.Topology.Spectral.Basic:SpectralSpace.recOn",
+    "body": "SpectralSpace.recOn\nmodule Mathlib.Topology.Spectral.Basic\nmsc 54\nkind def\nhead \ntypeclasses TopologicalSpace SpectralSpace\nskeleton (forall x0 : (Sort (succ u0)), (forall x1 : ((TopologicalSpace u0) x0), (forall x2 : (forall x3 : ((SpectralSpace u0) x0 x1), (Sort u1)), (forall x4 : ((SpectralSpace u0) x0 x1), (forall x5 : (forall x6 : ((T0Space u0) x0 x1), (forall x7 : ((CompactSpace u0) x0 x1), (forall x8 : ((QuasiSober u0) x0 x1), (forall x9 : ((QuasiSeparatedSpace u0) x0 x1), (forall x10 : ((PrespectralSpace u0) x0 x1), (x2 ((SpectralSpace.mk u0) x0 x1 x6 x7 x8 x9 x10))))))), (x2 x4))))))\nsignature d9b53c8ac6ab6d128e5d5162e59ecef6287b527f5d3d7937d6302a29a7684f28",
+    "defs": [
+      "SpectralSpace.recOn",
+      "TopologicalSpace",
+      "SpectralSpace"
+    ]
+  },
+  {
+    "attrs": [],
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "binder_signatures": [
+      "(Sort (succ u0))"
+    ],
+    "conclusion_head": "CompactSpace",
+    "conclusion_head_whnf": "CompactSpace",
+    "conclusion_skeleton": "((CompactSpace u0) #2 #1)",
+    "decl_kind": "theorem",
+    "doc": null,
+    "imports": [
+      "Init",
+      "Init",
+      "Mathlib.Topology.Sober",
+      "Mathlib.Topology.Spectral.Prespectral"
+    ],
+    "level_params": [
+      "u_3"
+    ],
+    "module": "Mathlib.Topology.Spectral.Basic",
+    "name": "SpectralSpace.toCompactSpace",
+    "source_excerpt": null,
+    "span_end_column": null,
+    "span_end_line": null,
+    "span_start_column": null,
+    "span_start_line": null,
+    "syntax_kind": null,
+    "syntax_matched": "bool=false",
+    "type_constants": [
+      "CompactSpace",
+      "SpectralSpace",
+      "TopologicalSpace"
+    ],
+    "type_skeleton": "(forall x0 : (Sort (succ u0)), (forall x1 : ((TopologicalSpace u0) x0), (forall x2 : ((SpectralSpace u0) x0 x1), ((CompactSpace u0) x0 x1))))",
+    "typeclasses": [
+      "TopologicalSpace",
+      "SpectralSpace"
+    ],
+    "uses_sorry": "bool=false",
+    "value_constants": [
+      "SpectralSpace",
+      "TopologicalSpace"
+    ],
+    "const_set_fp": "d8e957aec18f491dcf1f195a3bb6ea0d6ba12b49e51d6b4e9894d6fbc16492d1",
+    "const_pair_fp": "7c4d5b6c9e085893b156992b498db3d642b26b35bf094af6d707b23aa309615a",
+    "const_pair_truncated": "bool=false",
+    "signature_key": "b2c4c60d2f59d639e35bb84a150767a5ad742409bc300e861b4fe9f0e1229cc6",
+    "msc": "54",
+    "msc_prefix": "Mathlib.Topology",
+    "id": "lean:Mathlib.Topology.Spectral.Basic:SpectralSpace.toCompactSpace",
+    "body": "SpectralSpace.toCompactSpace\nmodule Mathlib.Topology.Spectral.Basic\nmsc 54\nkind theorem\nhead CompactSpace\ntypeclasses TopologicalSpace SpectralSpace\nskeleton (forall x0 : (Sort (succ u0)), (forall x1 : ((TopologicalSpace u0) x0), (forall x2 : ((SpectralSpace u0) x0 x1), ((CompactSpace u0) x0 x1))))\nsignature b2c4c60d2f59d639e35bb84a150767a5ad742409bc300e861b4fe9f0e1229cc6",
+    "defs": [
+      "SpectralSpace.toCompactSpace",
+      "CompactSpace",
+      "TopologicalSpace",
+      "SpectralSpace"
+    ]
+  }
+]

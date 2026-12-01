@@ -1,0 +1,14 @@
+{
+  "id": "msc:81Q37",
+  "name": "81Q37 Quantum dots, waveguides, ratchets, etc.",
+  "code": "81Q37",
+  "level": "five",
+  "parent": "81Qxx",
+  "top": "81",
+  "text": "Quantum dots, waveguides, ratchets, etc.",
+  "description": "Quantum dots, waveguides, ratchets, etc. [See also 82D20, 82D77]",
+  "body": "81Q37\nQuantum dots, waveguides, ratchets, etc.\nQuantum dots, waveguides, ratchets, etc. [See also 82D20, 82D77]",
+  "defs": [
+    "81Q37"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:74P99",
+  "name": "74P99 Optimization problems in solid mechanics",
+  "code": "74P99",
+  "level": "five",
+  "parent": "74Pxx",
+  "top": "74",
+  "text": "Optimization problems in solid mechanics",
+  "description": "None of the above, but in this section",
+  "body": "74P99\nOptimization problems in solid mechanics\nNone of the above, but in this section",
+  "defs": [
+    "74P99"
+  ]
+}

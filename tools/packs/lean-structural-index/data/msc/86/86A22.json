@@ -1,0 +1,14 @@
+{
+  "id": "msc:86A22",
+  "name": "86A22 Inverse problems in geophysics",
+  "code": "86A22",
+  "level": "five",
+  "parent": "86Axx",
+  "top": "86",
+  "text": "Inverse problems in geophysics",
+  "description": "Inverse problems in geophysics [See also 35R30]",
+  "body": "86A22\nInverse problems in geophysics\nInverse problems in geophysics [See also 35R30]",
+  "defs": [
+    "86A22"
+  ]
+}

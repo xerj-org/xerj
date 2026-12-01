@@ -1,0 +1,14 @@
+{
+  "id": "msc:18F05",
+  "name": "18F05 Local categories and functors",
+  "code": "18F05",
+  "level": "five",
+  "parent": "18Fxx",
+  "top": "18",
+  "text": "Local categories and functors",
+  "description": "Local categories and functors",
+  "body": "18F05\nLocal categories and functors\nLocal categories and functors",
+  "defs": [
+    "18F05"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:korrektness/chartreux",
+  "name": "chartreux",
+  "owner": "korrektness",
+  "full_name": "korrektness/chartreux",
+  "repo_url": "https://github.com/korrektness/chartreux",
+  "git_url": "https://github.com/korrektness/chartreux",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Verified Dataflow Analysis in Lean",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2026-05-11T08:44:58Z",
+  "updated_at_text": "updated=2026-10-15T11:31:51Z",
+  "keywords": [
+    "programs"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.30.0",
+  "revision": "31c3e5acd4693d35e3c246276572b5dccb48449d",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "chartreux\nkorrektness/chartreux\nVerified Dataflow Analysis in Lean\nlicense MIT\ntoolchain leanprover/lean4:v4.30.0\nrepo https://github.com/korrektness/chartreux\nkeywords programs\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=2\nupdated updated=2026-10-15T11:31:51Z",
+  "defs": [
+    "chartreux",
+    "korrektness/chartreux"
+  ]
+}

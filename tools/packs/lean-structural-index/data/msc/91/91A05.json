@@ -1,0 +1,14 @@
+{
+  "id": "msc:91A05",
+  "name": "91A05 2-person games",
+  "code": "91A05",
+  "level": "five",
+  "parent": "91Axx",
+  "top": "91",
+  "text": "2-person games",
+  "description": "2-person games",
+  "body": "91A05\n2-person games\n2-person games",
+  "defs": [
+    "91A05"
+  ]
+}

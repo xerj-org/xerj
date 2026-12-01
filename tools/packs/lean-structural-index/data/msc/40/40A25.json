@@ -1,0 +1,14 @@
+{
+  "id": "msc:40A25",
+  "name": "40A25 Approximation to limiting values (summation of series, etc.)",
+  "code": "40A25",
+  "level": "five",
+  "parent": "40Axx",
+  "top": "40",
+  "text": "Approximation to limiting values (summation of series, etc.)",
+  "description": "Approximation to limiting values (summation of series, etc.) \\{For the Euler-Maclaurin summation formula, see 65B15\\}",
+  "body": "40A25\nApproximation to limiting values (summation of series, etc.)\nApproximation to limiting values (summation of series, etc.) \\{For the Euler-Maclaurin summation formula, see 65B15\\}",
+  "defs": [
+    "40A25"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:53D45",
+  "name": "53D45 Gromov-Witten invariants, quantum cohomology, Frobenius manifolds",
+  "code": "53D45",
+  "level": "five",
+  "parent": "53Dxx",
+  "top": "53",
+  "text": "Gromov-Witten invariants, quantum cohomology, Frobenius manifolds",
+  "description": "Gromov-Witten invariants, quantum cohomology, Frobenius manifolds [See also 14N35]",
+  "body": "53D45\nGromov-Witten invariants, quantum cohomology, Frobenius manifolds\nGromov-Witten invariants, quantum cohomology, Frobenius manifolds [See also 14N35]",
+  "defs": [
+    "53D45"
+  ]
+}

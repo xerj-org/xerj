@@ -1,0 +1,14 @@
+{
+  "id": "msc:81-03",
+  "name": "81-03 History of quantum theory",
+  "code": "81-03",
+  "level": "hyphen",
+  "parent": "81-XX",
+  "top": "81",
+  "text": "History of quantum theory",
+  "description": "History of quantum theory [Consider also classification numbers from Section 01-XX]",
+  "body": "81-03\nHistory of quantum theory\nHistory of quantum theory [Consider also classification numbers from Section 01-XX]",
+  "defs": [
+    "81-03"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:Alektronnik/Quantum4Lean",
+  "name": "Quantum4Lean",
+  "owner": "Alektronnik",
+  "full_name": "Alektronnik/Quantum4Lean",
+  "repo_url": "https://github.com/Alektronnik/Quantum4Lean",
+  "git_url": "https://github.com/Alektronnik/Quantum4Lean",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Verified quantum computing in Lean 4 with FFI bridge to Apple Silicon (Metal 3). Full NISQ stack, dependent types, formal circuit verification, and mathematical translators to Hamiltonians for autonomous AI.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=7",
+  "created_at_text": "created=2026-07-04T09:06:14Z",
+  "updated_at_text": "updated=2026-09-24T03:10:52Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.31.0",
+  "revision": "0a4ec3a76464fd36dea0150e571daa356350d0bf",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Quantum4Lean\nAlektronnik/Quantum4Lean\nVerified quantum computing in Lean 4 with FFI bridge to Apple Silicon (Metal 3). Full NISQ stack, dependent types, formal circuit verification, and mathematical translators to Hamiltonians for autonomous AI.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.31.0\nrepo https://github.com/Alektronnik/Quantum4Lean\nkeywords \nmsc \ndependencies \nstars stars=7\nupdated updated=2026-09-24T03:10:52Z",
+  "defs": [
+    "Quantum4Lean",
+    "Alektronnik/Quantum4Lean"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:55P20",
+  "name": "55P20 Eilenberg-Mac Lane spaces",
+  "code": "55P20",
+  "level": "five",
+  "parent": "55Pxx",
+  "top": "55",
+  "text": "Eilenberg-Mac Lane spaces",
+  "description": "Eilenberg-Mac Lane spaces",
+  "body": "55P20\nEilenberg-Mac Lane spaces\nEilenberg-Mac Lane spaces",
+  "defs": [
+    "55P20"
+  ]
+}

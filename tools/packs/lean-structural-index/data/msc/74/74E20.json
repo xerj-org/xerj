@@ -1,0 +1,14 @@
+{
+  "id": "msc:74E20",
+  "name": "74E20 Granularity",
+  "code": "74E20",
+  "level": "five",
+  "parent": "74Exx",
+  "top": "74",
+  "text": "Granularity",
+  "description": "Granularity",
+  "body": "74E20\nGranularity\nGranularity",
+  "defs": [
+    "74E20"
+  ]
+}

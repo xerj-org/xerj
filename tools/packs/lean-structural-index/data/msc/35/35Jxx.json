@@ -1,0 +1,14 @@
+{
+  "id": "msc:35Jxx",
+  "name": "35Jxx Elliptic equations and elliptic systems",
+  "code": "35Jxx",
+  "level": "three",
+  "parent": "35-XX",
+  "top": "35",
+  "text": "Elliptic equations and elliptic systems",
+  "description": "Elliptic equations and elliptic systems \\{For global analysis, analysis on manifolds, see 58J10, 58J20\\}",
+  "body": "35Jxx\nElliptic equations and elliptic systems\nElliptic equations and elliptic systems \\{For global analysis, analysis on manifolds, see 58J10, 58J20\\}",
+  "defs": [
+    "35Jxx"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:49J55",
+  "name": "49J55 Existence of optimal solutions to problems involving randomness",
+  "code": "49J55",
+  "level": "five",
+  "parent": "49Jxx",
+  "top": "49",
+  "text": "Existence of optimal solutions to problems involving randomness",
+  "description": "Existence of optimal solutions to problems involving randomness [See also 93E20]",
+  "body": "49J55\nExistence of optimal solutions to problems involving randomness\nExistence of optimal solutions to problems involving randomness [See also 93E20]",
+  "defs": [
+    "49J55"
+  ]
+}

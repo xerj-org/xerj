@@ -1,0 +1,14 @@
+{
+  "id": "msc:30Lxx",
+  "name": "30Lxx Analysis on metric spaces",
+  "code": "30Lxx",
+  "level": "three",
+  "parent": "30-XX",
+  "top": "30",
+  "text": "Analysis on metric spaces",
+  "description": "Analysis on metric spaces",
+  "body": "30Lxx\nAnalysis on metric spaces\nAnalysis on metric spaces",
+  "defs": [
+    "30Lxx"
+  ]
+}

@@ -1,0 +1,30 @@
+[
+  {
+    "id": "ix:pair:1bff63f8bdab31cd7c9f1d2ff8cdbb3f00355f292434a378cf62244beb433eb6",
+    "name": "constant-pair 1bff63f8bdab",
+    "kind": "inverted-const-pair",
+    "const_pair_fp": "1bff63f8bdab31cd7c9f1d2ff8cdbb3f00355f292434a378cf62244beb433eb6",
+    "decl_ids": [
+      "lean:Mathlib.Geometry.Euclidean.Angle.Unoriented.RightAngle:InnerProductGeometry.angle_add_pos_of_inner_eq_zero"
+    ],
+    "count": "n=1",
+    "body": "constant-pair 1bff63f8bdab31cd7c9f1d2ff8cdbb3f00355f292434a378cf62244beb433eb6\nlean:Mathlib.Geometry.Euclidean.Angle.Unoriented.RightAngle:InnerProductGeometry.angle_add_pos_of_inner_eq_zero",
+    "defs": [
+      "1bff63f8bdab31cd7c9f1d2ff8cdbb3f00355f292434a378cf62244beb433eb6"
+    ]
+  },
+  {
+    "id": "ix:pair:1d7f3ac3d8f0df1f26dbad03a723408d956caedc2605eb19f2046f3a13996275",
+    "name": "constant-pair 1d7f3ac3d8f0",
+    "kind": "inverted-const-pair",
+    "const_pair_fp": "1d7f3ac3d8f0df1f26dbad03a723408d956caedc2605eb19f2046f3a13996275",
+    "decl_ids": [
+      "lean:Mathlib.Geometry.Euclidean.Angle.Unoriented.RightAngle:EuclideanGeometry.tan_angle_of_angle_eq_pi_div_two"
+    ],
+    "count": "n=1",
+    "body": "constant-pair 1d7f3ac3d8f0df1f26dbad03a723408d956caedc2605eb19f2046f3a13996275\nlean:Mathlib.Geometry.Euclidean.Angle.Unoriented.RightAngle:EuclideanGeometry.tan_angle_of_angle_eq_pi_div_two",
+    "defs": [
+      "1d7f3ac3d8f0df1f26dbad03a723408d956caedc2605eb19f2046f3a13996275"
+    ]
+  }
+]

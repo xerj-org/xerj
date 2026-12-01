@@ -1,0 +1,14 @@
+{
+  "id": "msc:11F77",
+  "name": "11F77 Automorphic forms and their relations with perfectoid spaces",
+  "code": "11F77",
+  "level": "five",
+  "parent": "11Fxx",
+  "top": "11",
+  "text": "Automorphic forms and their relations with perfectoid spaces",
+  "description": "Automorphic forms and their relations with perfectoid spaces [See also 14G45]",
+  "body": "11F77\nAutomorphic forms and their relations with perfectoid spaces\nAutomorphic forms and their relations with perfectoid spaces [See also 14G45]",
+  "defs": [
+    "11F77"
+  ]
+}

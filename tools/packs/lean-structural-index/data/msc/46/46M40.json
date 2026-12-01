@@ -1,0 +1,14 @@
+{
+  "id": "msc:46M40",
+  "name": "46M40 Inductive and projective limits in functional analysis",
+  "code": "46M40",
+  "level": "five",
+  "parent": "46Mxx",
+  "top": "46",
+  "text": "Inductive and projective limits in functional analysis",
+  "description": "Inductive and projective limits in functional analysis [See also 46A13]",
+  "body": "46M40\nInductive and projective limits in functional analysis\nInductive and projective limits in functional analysis [See also 46A13]",
+  "defs": [
+    "46M40"
+  ]
+}

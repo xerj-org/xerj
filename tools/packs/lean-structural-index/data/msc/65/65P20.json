@@ -1,0 +1,14 @@
+{
+  "id": "msc:65P20",
+  "name": "65P20 Numerical chaos",
+  "code": "65P20",
+  "level": "five",
+  "parent": "65Pxx",
+  "top": "65",
+  "text": "Numerical chaos",
+  "description": "Numerical chaos",
+  "body": "65P20\nNumerical chaos\nNumerical chaos",
+  "defs": [
+    "65P20"
+  ]
+}

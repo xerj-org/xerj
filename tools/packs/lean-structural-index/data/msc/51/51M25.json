@@ -1,0 +1,14 @@
+{
+  "id": "msc:51M25",
+  "name": "51M25 Length, area and volume in real or complex geometry",
+  "code": "51M25",
+  "level": "five",
+  "parent": "51Mxx",
+  "top": "51",
+  "text": "Length, area and volume in real or complex geometry",
+  "description": "Length, area and volume in real or complex geometry [See also 26B15]",
+  "body": "51M25\nLength, area and volume in real or complex geometry\nLength, area and volume in real or complex geometry [See also 26B15]",
+  "defs": [
+    "51M25"
+  ]
+}

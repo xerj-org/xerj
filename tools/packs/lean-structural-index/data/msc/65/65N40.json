@@ -1,0 +1,14 @@
+{
+  "id": "msc:65N40",
+  "name": "65N40 Method of lines for boundary value problems involving PDEs",
+  "code": "65N40",
+  "level": "five",
+  "parent": "65Nxx",
+  "top": "65",
+  "text": "Method of lines for boundary value problems involving PDEs",
+  "description": "Method of lines for boundary value problems involving PDEs",
+  "body": "65N40\nMethod of lines for boundary value problems involving PDEs\nMethod of lines for boundary value problems involving PDEs",
+  "defs": [
+    "65N40"
+  ]
+}

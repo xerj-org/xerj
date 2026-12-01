@@ -1,0 +1,14 @@
+{
+  "id": "msc:91A22",
+  "name": "91A22 Evolutionary games",
+  "code": "91A22",
+  "level": "five",
+  "parent": "91Axx",
+  "top": "91",
+  "text": "Evolutionary games",
+  "description": "Evolutionary games",
+  "body": "91A22\nEvolutionary games\nEvolutionary games",
+  "defs": [
+    "91A22"
+  ]
+}

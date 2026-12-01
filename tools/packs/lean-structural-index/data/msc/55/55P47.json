@@ -1,0 +1,14 @@
+{
+  "id": "msc:55P47",
+  "name": "55P47 Infinite loop spaces",
+  "code": "55P47",
+  "level": "five",
+  "parent": "55Pxx",
+  "top": "55",
+  "text": "Infinite loop spaces",
+  "description": "Infinite loop spaces",
+  "body": "55P47\nInfinite loop spaces\nInfinite loop spaces",
+  "defs": [
+    "55P47"
+  ]
+}

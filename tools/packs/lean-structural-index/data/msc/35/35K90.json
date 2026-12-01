@@ -1,0 +1,14 @@
+{
+  "id": "msc:35K90",
+  "name": "35K90 Abstract parabolic equations",
+  "code": "35K90",
+  "level": "five",
+  "parent": "35Kxx",
+  "top": "35",
+  "text": "Abstract parabolic equations",
+  "description": "Abstract parabolic equations",
+  "body": "35K90\nAbstract parabolic equations\nAbstract parabolic equations",
+  "defs": [
+    "35K90"
+  ]
+}

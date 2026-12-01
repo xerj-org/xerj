@@ -1,0 +1,14 @@
+{
+  "id": "msc:35P05",
+  "name": "35P05 General topics in linear spectral theory for PDEs",
+  "code": "35P05",
+  "level": "five",
+  "parent": "35Pxx",
+  "top": "35",
+  "text": "General topics in linear spectral theory for PDEs",
+  "description": "General topics in linear spectral theory for PDEs",
+  "body": "35P05\nGeneral topics in linear spectral theory for PDEs\nGeneral topics in linear spectral theory for PDEs",
+  "defs": [
+    "35P05"
+  ]
+}

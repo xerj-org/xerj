@@ -1,0 +1,14 @@
+{
+  "id": "msc:30F45",
+  "name": "30F45 Conformal metrics (hyperbolic, Poincaré, distance functions)",
+  "code": "30F45",
+  "level": "five",
+  "parent": "30Fxx",
+  "top": "30",
+  "text": "Conformal metrics (hyperbolic, Poincaré, distance functions)",
+  "description": "Conformal metrics (hyperbolic, Poincaré, distance functions)",
+  "body": "30F45\nConformal metrics (hyperbolic, Poincaré, distance functions)\nConformal metrics (hyperbolic, Poincaré, distance functions)",
+  "defs": [
+    "30F45"
+  ]
+}

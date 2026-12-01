@@ -1,0 +1,14 @@
+{
+  "id": "msc:65C30",
+  "name": "65C30 Numerical solutions to stochastic differential and integral equations",
+  "code": "65C30",
+  "level": "five",
+  "parent": "65Cxx",
+  "top": "65",
+  "text": "Numerical solutions to stochastic differential and integral equations",
+  "description": "Numerical solutions to stochastic differential and integral equations \\{For theoretical aspects, see 60H35\\} [See also 65M75, 65N75]",
+  "body": "65C30\nNumerical solutions to stochastic differential and integral equations\nNumerical solutions to stochastic differential and integral equations \\{For theoretical aspects, see 60H35\\} [See also 65M75, 65N75]",
+  "defs": [
+    "65C30"
+  ]
+}

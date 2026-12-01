@@ -1,0 +1,14 @@
+{
+  "id": "msc:40E10",
+  "name": "40E10 Growth estimates",
+  "code": "40E10",
+  "level": "five",
+  "parent": "40Exx",
+  "top": "40",
+  "text": "Growth estimates",
+  "description": "Growth estimates",
+  "body": "40E10\nGrowth estimates\nGrowth estimates",
+  "defs": [
+    "40E10"
+  ]
+}

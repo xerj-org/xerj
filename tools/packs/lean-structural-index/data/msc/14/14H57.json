@@ -1,0 +1,14 @@
+{
+  "id": "msc:14H57",
+  "name": "14H57 Dessins d'enfants theory",
+  "code": "14H57",
+  "level": "five",
+  "parent": "14Hxx",
+  "top": "14",
+  "text": "Dessins d'enfants theory",
+  "description": "Dessins d'enfants theory \\{For arithmetic aspects, see 11G32\\}",
+  "body": "14H57\nDessins d'enfants theory\nDessins d'enfants theory \\{For arithmetic aspects, see 11G32\\}",
+  "defs": [
+    "14H57"
+  ]
+}

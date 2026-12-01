@@ -1,0 +1,14 @@
+{
+  "id": "msc:16G10",
+  "name": "16G10 Representations of associative Artinian rings",
+  "code": "16G10",
+  "level": "five",
+  "parent": "16Gxx",
+  "top": "16",
+  "text": "Representations of associative Artinian rings",
+  "description": "Representations of associative Artinian rings",
+  "body": "16G10\nRepresentations of associative Artinian rings\nRepresentations of associative Artinian rings",
+  "defs": [
+    "16G10"
+  ]
+}

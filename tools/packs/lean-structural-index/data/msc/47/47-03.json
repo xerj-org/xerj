@@ -1,0 +1,14 @@
+{
+  "id": "msc:47-03",
+  "name": "47-03 History of operator theory",
+  "code": "47-03",
+  "level": "hyphen",
+  "parent": "47-XX",
+  "top": "47",
+  "text": "History of operator theory",
+  "description": "History of operator theory [Consider also classification numbers from Section 01-XX]",
+  "body": "47-03\nHistory of operator theory\nHistory of operator theory [Consider also classification numbers from Section 01-XX]",
+  "defs": [
+    "47-03"
+  ]
+}

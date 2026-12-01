@@ -1,0 +1,14 @@
+{
+  "id": "msc:05C82",
+  "name": "05C82 Small world graphs, complex networks (graph-theoretic aspects)",
+  "code": "05C82",
+  "level": "five",
+  "parent": "05Cxx",
+  "top": "05",
+  "text": "Small world graphs, complex networks (graph-theoretic aspects)",
+  "description": "Small world graphs, complex networks (graph-theoretic aspects) [See also 90Bxx, 91D30]",
+  "body": "05C82\nSmall world graphs, complex networks (graph-theoretic aspects)\nSmall world graphs, complex networks (graph-theoretic aspects) [See also 90Bxx, 91D30]",
+  "defs": [
+    "05C82"
+  ]
+}

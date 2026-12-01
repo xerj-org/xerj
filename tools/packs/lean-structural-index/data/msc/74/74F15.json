@@ -1,0 +1,14 @@
+{
+  "id": "msc:74F15",
+  "name": "74F15 Electromagnetic effects in solid mechanics",
+  "code": "74F15",
+  "level": "five",
+  "parent": "74Fxx",
+  "top": "74",
+  "text": "Electromagnetic effects in solid mechanics",
+  "description": "Electromagnetic effects in solid mechanics",
+  "body": "74F15\nElectromagnetic effects in solid mechanics\nElectromagnetic effects in solid mechanics",
+  "defs": [
+    "74F15"
+  ]
+}

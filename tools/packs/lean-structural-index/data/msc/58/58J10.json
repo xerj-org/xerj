@@ -1,0 +1,14 @@
+{
+  "id": "msc:58J10",
+  "name": "58J10 Differential complexes",
+  "code": "58J10",
+  "level": "five",
+  "parent": "58Jxx",
+  "top": "58",
+  "text": "Differential complexes",
+  "description": "Differential complexes [See also 35Nxx]; elliptic complexes",
+  "body": "58J10\nDifferential complexes\nDifferential complexes [See also 35Nxx]; elliptic complexes",
+  "defs": [
+    "58J10"
+  ]
+}

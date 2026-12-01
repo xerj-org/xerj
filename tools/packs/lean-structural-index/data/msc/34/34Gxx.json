@@ -1,0 +1,14 @@
+{
+  "id": "msc:34Gxx",
+  "name": "34Gxx Differential equations in abstract spaces",
+  "code": "34Gxx",
+  "level": "three",
+  "parent": "34-XX",
+  "top": "34",
+  "text": "Differential equations in abstract spaces",
+  "description": "Differential equations in abstract spaces [See also 34K30, 47Jxx, 58D25]",
+  "body": "34Gxx\nDifferential equations in abstract spaces\nDifferential equations in abstract spaces [See also 34K30, 47Jxx, 58D25]",
+  "defs": [
+    "34Gxx"
+  ]
+}

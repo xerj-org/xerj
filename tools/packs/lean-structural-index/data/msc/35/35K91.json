@@ -1,0 +1,14 @@
+{
+  "id": "msc:35K91",
+  "name": "35K91 Semilinear parabolic equations with Laplacian, bi-Laplacian or poly-Laplacian",
+  "code": "35K91",
+  "level": "five",
+  "parent": "35Kxx",
+  "top": "35",
+  "text": "Semilinear parabolic equations with Laplacian, bi-Laplacian or poly-Laplacian",
+  "description": "Semilinear parabolic equations with Laplacian, bi-Laplacian or poly-Laplacian",
+  "body": "35K91\nSemilinear parabolic equations with Laplacian, bi-Laplacian or poly-Laplacian\nSemilinear parabolic equations with Laplacian, bi-Laplacian or poly-Laplacian",
+  "defs": [
+    "35K91"
+  ]
+}

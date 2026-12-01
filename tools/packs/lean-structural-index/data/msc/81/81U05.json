@@ -1,0 +1,14 @@
+{
+  "id": "msc:81U05",
+  "name": "81U05 \\(2\\)-body potential quantum scattering theory",
+  "code": "81U05",
+  "level": "five",
+  "parent": "81Uxx",
+  "top": "81",
+  "text": "\\(2\\)-body potential quantum scattering theory",
+  "description": "\\(2\\)-body potential quantum scattering theory \\{For WKB methods, see also 34E20\\}",
+  "body": "81U05\n\\(2\\)-body potential quantum scattering theory\n\\(2\\)-body potential quantum scattering theory \\{For WKB methods, see also 34E20\\}",
+  "defs": [
+    "81U05"
+  ]
+}

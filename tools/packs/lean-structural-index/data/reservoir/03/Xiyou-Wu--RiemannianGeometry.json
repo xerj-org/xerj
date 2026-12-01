@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:Xiyou-Wu/RiemannianGeometry",
+  "name": "RiemannianGeometry",
+  "owner": "Xiyou-Wu",
+  "full_name": "Xiyou-Wu/RiemannianGeometry",
+  "repo_url": "https://github.com/Xiyou-Wu/RiemannianGeometry",
+  "git_url": "https://github.com/Xiyou-Wu/RiemannianGeometry",
+  "default_branch": "main",
+  "homepage": "https://Xiyou-Wu.github.io/RiemannianGeometry",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2024-09-20T05:29:10Z",
+  "updated_at_text": "updated=2026-01-01T20:07:49Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.12.0",
+  "revision": "d0166ede0e7a36bfff411d8bdb24ae988ed71db8",
+  "dependencies": [
+    "mathlib@0.0.0",
+    "checkdecls@0.0.0",
+    "doc-gen4@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=10",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "RiemannianGeometry\nXiyou-Wu/RiemannianGeometry\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.12.0\nrepo https://github.com/Xiyou-Wu/RiemannianGeometry\nkeywords \nmsc \ndependencies mathlib@0.0.0 checkdecls@0.0.0 doc-gen4@0.0.0\nstars stars=2\nupdated updated=2026-01-01T20:07:49Z",
+  "defs": [
+    "RiemannianGeometry",
+    "Xiyou-Wu/RiemannianGeometry"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:Rickerd1234/RelationalAlgebra",
+  "name": "RelationalAlgebra",
+  "owner": "Rickerd1234",
+  "full_name": "Rickerd1234/RelationalAlgebra",
+  "repo_url": "https://github.com/Rickerd1234/RelationalAlgebra",
+  "git_url": "https://github.com/Rickerd1234/RelationalAlgebra",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "University Master Thesis",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=7",
+  "created_at_text": "created=2025-02-25T14:44:19Z",
+  "updated_at_text": "updated=2026-06-29T17:06:33Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.24.0",
+  "revision": "50633954d05cc0a5b60876c168d983ad3b4e5274",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "RelationalAlgebra\nRickerd1234/RelationalAlgebra\nUniversity Master Thesis\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.24.0\nrepo https://github.com/Rickerd1234/RelationalAlgebra\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=7\nupdated updated=2026-06-29T17:06:33Z",
+  "defs": [
+    "RelationalAlgebra",
+    "Rickerd1234/RelationalAlgebra"
+  ]
+}

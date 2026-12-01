@@ -1,0 +1,14 @@
+{
+  "id": "msc:12F15",
+  "name": "12F15 Inseparable field extensions",
+  "code": "12F15",
+  "level": "five",
+  "parent": "12Fxx",
+  "top": "12",
+  "text": "Inseparable field extensions",
+  "description": "Inseparable field extensions",
+  "body": "12F15\nInseparable field extensions\nInseparable field extensions",
+  "defs": [
+    "12F15"
+  ]
+}

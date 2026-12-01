@@ -1,0 +1,14 @@
+{
+  "id": "msc:93B35",
+  "name": "93B35 Sensitivity (robustness)",
+  "code": "93B35",
+  "level": "five",
+  "parent": "93Bxx",
+  "top": "93",
+  "text": "Sensitivity (robustness)",
+  "description": "Sensitivity (robustness)",
+  "body": "93B35\nSensitivity (robustness)\nSensitivity (robustness)",
+  "defs": [
+    "93B35"
+  ]
+}

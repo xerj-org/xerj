@@ -1,0 +1,14 @@
+{
+  "id": "msc:32S45",
+  "name": "32S45 Modifications; resolution of singularities (complex-analytic aspects)",
+  "code": "32S45",
+  "level": "five",
+  "parent": "32Sxx",
+  "top": "32",
+  "text": "Modifications; resolution of singularities (complex-analytic aspects)",
+  "description": "Modifications; resolution of singularities (complex-analytic aspects) [See also 14E15]",
+  "body": "32S45\nModifications; resolution of singularities (complex-analytic aspects)\nModifications; resolution of singularities (complex-analytic aspects) [See also 14E15]",
+  "defs": [
+    "32S45"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:20K10",
+  "name": "20K10 Torsion groups, primary groups and generalized primary groups",
+  "code": "20K10",
+  "level": "five",
+  "parent": "20Kxx",
+  "top": "20",
+  "text": "Torsion groups, primary groups and generalized primary groups",
+  "description": "Torsion groups, primary groups and generalized primary groups",
+  "body": "20K10\nTorsion groups, primary groups and generalized primary groups\nTorsion groups, primary groups and generalized primary groups",
+  "defs": [
+    "20K10"
+  ]
+}

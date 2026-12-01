@@ -1,0 +1,14 @@
+{
+  "id": "msc:35Q83",
+  "name": "35Q83 Vlasov equations",
+  "code": "35Q83",
+  "level": "five",
+  "parent": "35Qxx",
+  "top": "35",
+  "text": "Vlasov equations",
+  "description": "Vlasov equations \\{For statistical mechanics, see 82C70, 82D75\\}",
+  "body": "35Q83\nVlasov equations\nVlasov equations \\{For statistical mechanics, see 82C70, 82D75\\}",
+  "defs": [
+    "35Q83"
+  ]
+}

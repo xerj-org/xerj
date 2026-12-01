@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:alok/Leantix",
+  "name": "Leantix",
+  "owner": "alok",
+  "full_name": "alok/Leantix",
+  "repo_url": "https://github.com/alok/Leantix",
+  "git_url": "https://github.com/alok/Leantix",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Lean 4 port of the Golitex typesetting system for LaTeX-like document processing",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2025-06-12T08:38:18Z",
+  "updated_at_text": "updated=2026-01-06T15:39:08Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4-nightly:nightly-2025-06-09",
+  "revision": "8c0e578a9c8a149ea9744903942276ee3e54bb9f",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Leantix\nalok/Leantix\nLean 4 port of the Golitex typesetting system for LaTeX-like document processing\nlicense Apache-2.0\ntoolchain leanprover/lean4-nightly:nightly-2025-06-09\nrepo https://github.com/alok/Leantix\nkeywords \nmsc \ndependencies \nstars stars=2\nupdated updated=2026-01-06T15:39:08Z",
+  "defs": [
+    "Leantix",
+    "alok/Leantix"
+  ]
+}

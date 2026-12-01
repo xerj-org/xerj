@@ -1,0 +1,14 @@
+{
+  "id": "msc:35Q92",
+  "name": "35Q92 PDEs in connection with biology, chemistry and other natural sciences",
+  "code": "35Q92",
+  "level": "five",
+  "parent": "35Qxx",
+  "top": "35",
+  "text": "PDEs in connection with biology, chemistry and other natural sciences",
+  "description": "PDEs in connection with biology, chemistry and other natural sciences",
+  "body": "35Q92\nPDEs in connection with biology, chemistry and other natural sciences\nPDEs in connection with biology, chemistry and other natural sciences",
+  "defs": [
+    "35Q92"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:26D20",
+  "name": "26D20 Other analytical inequalities",
+  "code": "26D20",
+  "level": "five",
+  "parent": "26Dxx",
+  "top": "26",
+  "text": "Other analytical inequalities",
+  "description": "Other analytical inequalities",
+  "body": "26D20\nOther analytical inequalities\nOther analytical inequalities",
+  "defs": [
+    "26D20"
+  ]
+}

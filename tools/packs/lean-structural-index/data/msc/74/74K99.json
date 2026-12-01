@@ -1,0 +1,14 @@
+{
+  "id": "msc:74K99",
+  "name": "74K99 Thin bodies, structures",
+  "code": "74K99",
+  "level": "five",
+  "parent": "74Kxx",
+  "top": "74",
+  "text": "Thin bodies, structures",
+  "description": "None of the above, but in this section",
+  "body": "74K99\nThin bodies, structures\nNone of the above, but in this section",
+  "defs": [
+    "74K99"
+  ]
+}

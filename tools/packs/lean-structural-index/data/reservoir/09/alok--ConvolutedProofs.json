@@ -1,0 +1,41 @@
+{
+  "id": "reservoir:alok/ConvolutedProofs",
+  "name": "ConvolutedProofs",
+  "owner": "alok",
+  "full_name": "alok/ConvolutedProofs",
+  "repo_url": "https://github.com/alok/ConvolutedProofs",
+  "git_url": "https://github.com/alok/ConvolutedProofs",
+  "default_branch": "main",
+  "homepage": "https://github.com/alokbeniwal/ConvolutedProofs",
+  "description": "Absurdly sophisticated proofs of simple mathematical facts in Lean 4",
+  "package_license": "MIT",
+  "version_license": "Apache-2.0",
+  "stars_text": "stars=3",
+  "created_at_text": "created=2025-07-26T07:11:32Z",
+  "updated_at_text": "updated=2026-01-30T12:56:02Z",
+  "keywords": [
+    "math",
+    "proof",
+    "lean4",
+    "formalization",
+    "ultrafilters",
+    "dirichlet"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.22.0-rc4",
+  "revision": "44733fbcdc57d0c10b40e103e92517911c27d252",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "ConvolutedProofs\nalok/ConvolutedProofs\nAbsurdly sophisticated proofs of simple mathematical facts in Lean 4\nlicense MIT\ntoolchain leanprover/lean4:v4.22.0-rc4\nrepo https://github.com/alok/ConvolutedProofs\nkeywords math proof lean4 formalization ultrafilters dirichlet\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=3\nupdated updated=2026-01-30T12:56:02Z",
+  "defs": [
+    "ConvolutedProofs",
+    "alok/ConvolutedProofs"
+  ]
+}

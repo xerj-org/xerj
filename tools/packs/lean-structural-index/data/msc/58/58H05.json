@@ -1,0 +1,14 @@
+{
+  "id": "msc:58H05",
+  "name": "58H05 Pseudogroups and differentiable groupoids",
+  "code": "58H05",
+  "level": "five",
+  "parent": "58Hxx",
+  "top": "58",
+  "text": "Pseudogroups and differentiable groupoids",
+  "description": "Pseudogroups and differentiable groupoids [See also 22A22, 22E65]",
+  "body": "58H05\nPseudogroups and differentiable groupoids\nPseudogroups and differentiable groupoids [See also 22A22, 22E65]",
+  "defs": [
+    "58H05"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:54G12",
+  "name": "54G12 Scattered spaces",
+  "code": "54G12",
+  "level": "five",
+  "parent": "54Gxx",
+  "top": "54",
+  "text": "Scattered spaces",
+  "description": "Scattered spaces",
+  "body": "54G12\nScattered spaces\nScattered spaces",
+  "defs": [
+    "54G12"
+  ]
+}

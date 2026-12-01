@@ -1,0 +1,14 @@
+{
+  "id": "msc:94B75",
+  "name": "94B75 Applications of the theory of convex sets and geometry of numbers (covering radius, etc.) to coding theory",
+  "code": "94B75",
+  "level": "five",
+  "parent": "94Bxx",
+  "top": "94",
+  "text": "Applications of the theory of convex sets and geometry of numbers (covering radius, etc.) to coding theory",
+  "description": "Applications of the theory of convex sets and geometry of numbers (covering radius, etc.) to coding theory [See also 11H31, 11H71]",
+  "body": "94B75\nApplications of the theory of convex sets and geometry of numbers (covering radius, etc.) to coding theory\nApplications of the theory of convex sets and geometry of numbers (covering radius, etc.) to coding theory [See also 11H31, 11H71]",
+  "defs": [
+    "94B75"
+  ]
+}

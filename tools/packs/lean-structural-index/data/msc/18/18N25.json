@@ -1,0 +1,14 @@
+{
+  "id": "msc:18N25",
+  "name": "18N25 Categorification",
+  "code": "18N25",
+  "level": "five",
+  "parent": "18Nxx",
+  "top": "18",
+  "text": "Categorification",
+  "description": "Categorification",
+  "body": "18N25\nCategorification\nCategorification",
+  "defs": [
+    "18N25"
+  ]
+}

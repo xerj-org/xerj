@@ -1,0 +1,14 @@
+{
+  "id": "msc:33C50",
+  "name": "33C50 Orthogonal polynomials and functions in several variables expressible in terms of special functions in one variable",
+  "code": "33C50",
+  "level": "five",
+  "parent": "33Cxx",
+  "top": "33",
+  "text": "Orthogonal polynomials and functions in several variables expressible in terms of special functions in one variable",
+  "description": "Orthogonal polynomials and functions in several variables expressible in terms of special functions in one variable",
+  "body": "33C50\nOrthogonal polynomials and functions in several variables expressible in terms of special functions in one variable\nOrthogonal polynomials and functions in several variables expressible in terms of special functions in one variable",
+  "defs": [
+    "33C50"
+  ]
+}

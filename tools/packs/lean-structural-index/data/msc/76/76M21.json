@@ -1,0 +1,14 @@
+{
+  "id": "msc:76M21",
+  "name": "76M21 Inverse problems in fluid mechanics",
+  "code": "76M21",
+  "level": "five",
+  "parent": "76Mxx",
+  "top": "76",
+  "text": "Inverse problems in fluid mechanics",
+  "description": "Inverse problems in fluid mechanics",
+  "body": "76M21\nInverse problems in fluid mechanics\nInverse problems in fluid mechanics",
+  "defs": [
+    "76M21"
+  ]
+}

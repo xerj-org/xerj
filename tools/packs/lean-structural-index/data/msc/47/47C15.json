@@ -1,0 +1,14 @@
+{
+  "id": "msc:47C15",
+  "name": "47C15 Linear operators in \\(C^*\\)- or von Neumann algebras",
+  "code": "47C15",
+  "level": "five",
+  "parent": "47Cxx",
+  "top": "47",
+  "text": "Linear operators in \\(C^*\\)- or von Neumann algebras",
+  "description": "Linear operators in \\(C^*\\)- or von Neumann algebras",
+  "body": "47C15\nLinear operators in \\(C^*\\)- or von Neumann algebras\nLinear operators in \\(C^*\\)- or von Neumann algebras",
+  "defs": [
+    "47C15"
+  ]
+}

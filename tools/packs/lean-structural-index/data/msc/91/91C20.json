@@ -1,0 +1,14 @@
+{
+  "id": "msc:91C20",
+  "name": "91C20 Clustering in the social and behavioral sciences",
+  "code": "91C20",
+  "level": "five",
+  "parent": "91Cxx",
+  "top": "91",
+  "text": "Clustering in the social and behavioral sciences",
+  "description": "Clustering in the social and behavioral sciences [See also 62H30]",
+  "body": "91C20\nClustering in the social and behavioral sciences\nClustering in the social and behavioral sciences [See also 62H30]",
+  "defs": [
+    "91C20"
+  ]
+}

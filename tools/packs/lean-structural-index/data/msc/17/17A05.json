@@ -1,0 +1,14 @@
+{
+  "id": "msc:17A05",
+  "name": "17A05 Power-associative rings",
+  "code": "17A05",
+  "level": "five",
+  "parent": "17Axx",
+  "top": "17",
+  "text": "Power-associative rings",
+  "description": "Power-associative rings",
+  "body": "17A05\nPower-associative rings\nPower-associative rings",
+  "defs": [
+    "17A05"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:11N05",
+  "name": "11N05 Distribution of primes",
+  "code": "11N05",
+  "level": "five",
+  "parent": "11Nxx",
+  "top": "11",
+  "text": "Distribution of primes",
+  "description": "Distribution of primes",
+  "body": "11N05\nDistribution of primes\nDistribution of primes",
+  "defs": [
+    "11N05"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:16U20",
+  "name": "16U20 Ore rings, multiplicative sets, Ore localization",
+  "code": "16U20",
+  "level": "five",
+  "parent": "16Uxx",
+  "top": "16",
+  "text": "Ore rings, multiplicative sets, Ore localization",
+  "description": "Ore rings, multiplicative sets, Ore localization",
+  "body": "16U20\nOre rings, multiplicative sets, Ore localization\nOre rings, multiplicative sets, Ore localization",
+  "defs": [
+    "16U20"
+  ]
+}

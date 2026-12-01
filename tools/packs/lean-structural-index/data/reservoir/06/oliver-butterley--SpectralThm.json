@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:oliver-butterley/SpectralThm",
+  "name": "SpectralThm",
+  "owner": "oliver-butterley",
+  "full_name": "oliver-butterley/SpectralThm",
+  "repo_url": "https://github.com/oliver-butterley/SpectralThm",
+  "git_url": "https://github.com/oliver-butterley/SpectralThm",
+  "default_branch": "main",
+  "homepage": "https://oliver-butterley.github.io/SpectralThm/",
+  "description": "Ongoing project to formalise The Spectral Theorem in Lean prover",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=10",
+  "created_at_text": "created=2025-02-14T10:27:17Z",
+  "updated_at_text": "updated=2026-11-30T12:34:59Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.37.0-rc1",
+  "revision": "648dbb54a43bc14774d7e51b496ef38df00b7b5c",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "SpectralThm\noliver-butterley/SpectralThm\nOngoing project to formalise The Spectral Theorem in Lean prover\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.37.0-rc1\nrepo https://github.com/oliver-butterley/SpectralThm\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=10\nupdated updated=2026-11-30T12:34:59Z",
+  "defs": [
+    "SpectralThm",
+    "oliver-butterley/SpectralThm"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:06B99",
+  "name": "06B99 Lattices",
+  "code": "06B99",
+  "level": "five",
+  "parent": "06Bxx",
+  "top": "06",
+  "text": "Lattices",
+  "description": "None of the above, but in this section",
+  "body": "06B99\nLattices\nNone of the above, but in this section",
+  "defs": [
+    "06B99"
+  ]
+}

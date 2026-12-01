@@ -1,0 +1,14 @@
+{
+  "id": "msc:54A40",
+  "name": "54A40 Fuzzy topology",
+  "code": "54A40",
+  "level": "five",
+  "parent": "54Axx",
+  "top": "54",
+  "text": "Fuzzy topology",
+  "description": "Fuzzy topology [See also 03E72]",
+  "body": "54A40\nFuzzy topology\nFuzzy topology [See also 03E72]",
+  "defs": [
+    "54A40"
+  ]
+}

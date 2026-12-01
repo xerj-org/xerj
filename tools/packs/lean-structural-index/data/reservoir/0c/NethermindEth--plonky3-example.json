@@ -1,0 +1,37 @@
+{
+  "id": "reservoir:NethermindEth/plonky3-example",
+  "name": "plonky3-example",
+  "owner": "NethermindEth",
+  "full_name": "NethermindEth/plonky3-example",
+  "repo_url": "https://github.com/NethermindEth/CertiPlonk",
+  "git_url": "https://github.com/NethermindEth/CertiPlonk",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "A framework for extracting and formally verifying constraint systems from the Plonky3 zkDSL in Lean.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=20",
+  "created_at_text": "created=2025-09-23T20:09:54Z",
+  "updated_at_text": "updated=2026-11-23T20:03:27Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.23.0-rc2",
+  "revision": "3f04c97b67e2c42e6dbf0b38df8fa61977d3ae0d",
+  "dependencies": [
+    "LeanZKCircuit_Plonky3@0.0.0",
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "plonky3-example\nNethermindEth/plonky3-example\nA framework for extracting and formally verifying constraint systems from the Plonky3 zkDSL in Lean.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.23.0-rc2\nrepo https://github.com/NethermindEth/CertiPlonk\nkeywords math\nmsc \ndependencies LeanZKCircuit_Plonky3@0.0.0 leanprover-community/mathlib@0.0.0\nstars stars=20\nupdated updated=2026-11-23T20:03:27Z",
+  "defs": [
+    "plonky3-example",
+    "NethermindEth/plonky3-example"
+  ]
+}

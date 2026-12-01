@@ -1,0 +1,14 @@
+{
+  "id": "msc:34K50",
+  "name": "34K50 Stochastic functional-differential equations",
+  "code": "34K50",
+  "level": "five",
+  "parent": "34Kxx",
+  "top": "34",
+  "text": "Stochastic functional-differential equations",
+  "description": "Stochastic functional-differential equations [See also 34Fxx, 60Hxx]",
+  "body": "34K50\nStochastic functional-differential equations\nStochastic functional-differential equations [See also 34Fxx, 60Hxx]",
+  "defs": [
+    "34K50"
+  ]
+}

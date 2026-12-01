@@ -1,0 +1,14 @@
+{
+  "id": "msc:51J15",
+  "name": "51J15 Kinematic spaces",
+  "code": "51J15",
+  "level": "five",
+  "parent": "51Jxx",
+  "top": "51",
+  "text": "Kinematic spaces",
+  "description": "Kinematic spaces",
+  "body": "51J15\nKinematic spaces\nKinematic spaces",
+  "defs": [
+    "51J15"
+  ]
+}

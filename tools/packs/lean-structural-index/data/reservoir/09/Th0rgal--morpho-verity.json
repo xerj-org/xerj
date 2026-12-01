@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:Th0rgal/morpho-verity",
+  "name": "morpho-verity",
+  "owner": "Th0rgal",
+  "full_name": "Th0rgal/morpho-verity",
+  "repo_url": "https://github.com/Th0rgal/morpho-verity",
+  "git_url": "https://github.com/Th0rgal/morpho-verity",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "Formal verification of Morpho Blue lending protocol using Verity (Lean 4)",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=4",
+  "created_at_text": "created=2026-02-19T08:11:56Z",
+  "updated_at_text": "updated=2026-07-08T09:45:56Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.22.0",
+  "revision": "59362257390b9fc2cb031919be9beec1cf866764",
+  "dependencies": [
+    "verity@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=10",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "morpho-verity\nTh0rgal/morpho-verity\nFormal verification of Morpho Blue lending protocol using Verity (Lean 4)\nlicense MIT\ntoolchain leanprover/lean4:v4.22.0\nrepo https://github.com/Th0rgal/morpho-verity\nkeywords \nmsc \ndependencies verity@0.0.0\nstars stars=4\nupdated updated=2026-07-08T09:45:56Z",
+  "defs": [
+    "morpho-verity",
+    "Th0rgal/morpho-verity"
+  ]
+}

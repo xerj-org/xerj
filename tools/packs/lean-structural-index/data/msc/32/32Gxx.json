@@ -1,0 +1,14 @@
+{
+  "id": "msc:32Gxx",
+  "name": "32Gxx Deformations of analytic structures",
+  "code": "32Gxx",
+  "level": "three",
+  "parent": "32-XX",
+  "top": "32",
+  "text": "Deformations of analytic structures",
+  "description": "Deformations of analytic structures",
+  "body": "32Gxx\nDeformations of analytic structures\nDeformations of analytic structures",
+  "defs": [
+    "32Gxx"
+  ]
+}

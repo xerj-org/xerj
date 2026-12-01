@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:metamatematico/metamath_prover",
+  "name": "metamath_prover",
+  "owner": "metamatematico",
+  "full_name": "metamatematico/metamath_prover",
+  "repo_url": "https://github.com/metamatematico/Metamatematico---Razonamiento-Formal-con-Lean",
+  "git_url": "https://github.com/metamatematico/Metamatematico---Razonamiento-Formal-con-Lean",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Demostrador de enunciados matemáticos con base Lean",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=3",
+  "created_at_text": "created=2026-02-07T23:07:03Z",
+  "updated_at_text": "updated=2026-06-25T16:16:13Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.29.0-rc4",
+  "revision": "ac0a40f360a4b258c9f1df71c7cc2e9a181827bc",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "metamath_prover\nmetamatematico/metamath_prover\nDemostrador de enunciados matemáticos con base Lean\nlicense MIT\ntoolchain leanprover/lean4:v4.29.0-rc4\nrepo https://github.com/metamatematico/Metamatematico---Razonamiento-Formal-con-Lean\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=3\nupdated updated=2026-06-25T16:16:13Z",
+  "defs": [
+    "metamath_prover",
+    "metamatematico/metamath_prover"
+  ]
+}

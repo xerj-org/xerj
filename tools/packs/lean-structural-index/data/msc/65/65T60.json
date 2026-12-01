@@ -1,0 +1,14 @@
+{
+  "id": "msc:65T60",
+  "name": "65T60 Numerical methods for wavelets",
+  "code": "65T60",
+  "level": "five",
+  "parent": "65Txx",
+  "top": "65",
+  "text": "Numerical methods for wavelets",
+  "description": "Numerical methods for wavelets",
+  "body": "65T60\nNumerical methods for wavelets\nNumerical methods for wavelets",
+  "defs": [
+    "65T60"
+  ]
+}

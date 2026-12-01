@@ -1,0 +1,14 @@
+{
+  "id": "msc:35L86",
+  "name": "35L86 Unilateral problems for nonlinear hyperbolic equations and variational inequalities with nonlinear hyperbolic operators",
+  "code": "35L86",
+  "level": "five",
+  "parent": "35Lxx",
+  "top": "35",
+  "text": "Unilateral problems for nonlinear hyperbolic equations and variational inequalities with nonlinear hyperbolic operators",
+  "description": "Unilateral problems for nonlinear hyperbolic equations and variational inequalities with nonlinear hyperbolic operators [See also 35R35, 49J40]",
+  "body": "35L86\nUnilateral problems for nonlinear hyperbolic equations and variational inequalities with nonlinear hyperbolic operators\nUnilateral problems for nonlinear hyperbolic equations and variational inequalities with nonlinear hyperbolic operators [See also 35R35, 49J40]",
+  "defs": [
+    "35L86"
+  ]
+}

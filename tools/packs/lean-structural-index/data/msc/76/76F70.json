@@ -1,0 +1,14 @@
+{
+  "id": "msc:76F70",
+  "name": "76F70 Control of turbulent flows",
+  "code": "76F70",
+  "level": "five",
+  "parent": "76Fxx",
+  "top": "76",
+  "text": "Control of turbulent flows",
+  "description": "Control of turbulent flows",
+  "body": "76F70\nControl of turbulent flows\nControl of turbulent flows",
+  "defs": [
+    "76F70"
+  ]
+}

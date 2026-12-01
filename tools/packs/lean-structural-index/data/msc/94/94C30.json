@@ -1,0 +1,14 @@
+{
+  "id": "msc:94C30",
+  "name": "94C30 Applications of design theory to circuits and networks",
+  "code": "94C30",
+  "level": "five",
+  "parent": "94Cxx",
+  "top": "94",
+  "text": "Applications of design theory to circuits and networks",
+  "description": "Applications of design theory to circuits and networks [See also 05Bxx]",
+  "body": "94C30\nApplications of design theory to circuits and networks\nApplications of design theory to circuits and networks [See also 05Bxx]",
+  "defs": [
+    "94C30"
+  ]
+}

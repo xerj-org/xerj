@@ -1,0 +1,14 @@
+{
+  "id": "msc:31C10",
+  "name": "31C10 Pluriharmonic and plurisubharmonic functions",
+  "code": "31C10",
+  "level": "five",
+  "parent": "31Cxx",
+  "top": "31",
+  "text": "Pluriharmonic and plurisubharmonic functions",
+  "description": "Pluriharmonic and plurisubharmonic functions [See also 32U05]",
+  "body": "31C10\nPluriharmonic and plurisubharmonic functions\nPluriharmonic and plurisubharmonic functions [See also 32U05]",
+  "defs": [
+    "31C10"
+  ]
+}

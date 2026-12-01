@@ -1,0 +1,14 @@
+{
+  "id": "msc:42A75",
+  "name": "42A75 Classical almost periodic functions, mean periodic functions",
+  "code": "42A75",
+  "level": "five",
+  "parent": "42Axx",
+  "top": "42",
+  "text": "Classical almost periodic functions, mean periodic functions",
+  "description": "Classical almost periodic functions, mean periodic functions [See also 43A60]",
+  "body": "42A75\nClassical almost periodic functions, mean periodic functions\nClassical almost periodic functions, mean periodic functions [See also 43A60]",
+  "defs": [
+    "42A75"
+  ]
+}

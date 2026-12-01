@@ -1,0 +1,14 @@
+{
+  "id": "msc:82C28",
+  "name": "82C28 Dynamic renormalization group methods applied to problems in time-dependent statistical mechanics",
+  "code": "82C28",
+  "level": "five",
+  "parent": "82Cxx",
+  "top": "82",
+  "text": "Dynamic renormalization group methods applied to problems in time-dependent statistical mechanics",
+  "description": "Dynamic renormalization group methods applied to problems in time-dependent statistical mechanics [See also 81T17]",
+  "body": "82C28\nDynamic renormalization group methods applied to problems in time-dependent statistical mechanics\nDynamic renormalization group methods applied to problems in time-dependent statistical mechanics [See also 81T17]",
+  "defs": [
+    "82C28"
+  ]
+}

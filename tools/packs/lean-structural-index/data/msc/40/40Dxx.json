@@ -1,0 +1,14 @@
+{
+  "id": "msc:40Dxx",
+  "name": "40Dxx Direct theorems on summability",
+  "code": "40Dxx",
+  "level": "three",
+  "parent": "40-XX",
+  "top": "40",
+  "text": "Direct theorems on summability",
+  "description": "Direct theorems on summability",
+  "body": "40Dxx\nDirect theorems on summability\nDirect theorems on summability",
+  "defs": [
+    "40Dxx"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:11F60",
+  "name": "11F60 Hecke-Petersson operators, differential operators (several variables)",
+  "code": "11F60",
+  "level": "five",
+  "parent": "11Fxx",
+  "top": "11",
+  "text": "Hecke-Petersson operators, differential operators (several variables)",
+  "description": "Hecke-Petersson operators, differential operators (several variables)",
+  "body": "11F60\nHecke-Petersson operators, differential operators (several variables)\nHecke-Petersson operators, differential operators (several variables)",
+  "defs": [
+    "11F60"
+  ]
+}

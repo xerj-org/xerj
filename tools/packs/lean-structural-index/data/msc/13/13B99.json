@@ -1,0 +1,14 @@
+{
+  "id": "msc:13B99",
+  "name": "13B99 Commutative ring extensions and related topics",
+  "code": "13B99",
+  "level": "five",
+  "parent": "13Bxx",
+  "top": "13",
+  "text": "Commutative ring extensions and related topics",
+  "description": "None of the above, but in this section",
+  "body": "13B99\nCommutative ring extensions and related topics\nNone of the above, but in this section",
+  "defs": [
+    "13B99"
+  ]
+}

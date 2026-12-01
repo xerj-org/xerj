@@ -1,0 +1,14 @@
+{
+  "id": "msc:40B05",
+  "name": "40B05 Multiple sequences and series",
+  "code": "40B05",
+  "level": "five",
+  "parent": "40Bxx",
+  "top": "40",
+  "text": "Multiple sequences and series",
+  "description": "Multiple sequences and series [Should also be assigned at least one other classification number in this section]",
+  "body": "40B05\nMultiple sequences and series\nMultiple sequences and series [Should also be assigned at least one other classification number in this section]",
+  "defs": [
+    "40B05"
+  ]
+}

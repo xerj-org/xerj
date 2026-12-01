@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:dwrensha/animate",
+  "name": "animate",
+  "owner": "dwrensha",
+  "full_name": "dwrensha/animate",
+  "repo_url": "https://github.com/dwrensha/animate-lean-proofs",
+  "git_url": "https://github.com/dwrensha/animate-lean-proofs",
+  "default_branch": "main",
+  "homepage": "https://youtu.be/KuxFWwwlEtc",
+  "description": "tool for turning Lean proofs into Blender animations",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=104",
+  "created_at_text": "created=2024-03-06T18:59:35Z",
+  "updated_at_text": "updated=2026-11-23T19:41:42Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.26.0",
+  "revision": "587735b4d3b589dc63779182bf6d1b07946564d6",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "animate\ndwrensha/animate\ntool for turning Lean proofs into Blender animations\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.26.0\nrepo https://github.com/dwrensha/animate-lean-proofs\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=104\nupdated updated=2026-11-23T19:41:42Z",
+  "defs": [
+    "animate",
+    "dwrensha/animate"
+  ]
+}

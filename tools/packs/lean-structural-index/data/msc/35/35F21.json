@@ -1,0 +1,14 @@
+{
+  "id": "msc:35F21",
+  "name": "35F21 Hamilton-Jacobi equations",
+  "code": "35F21",
+  "level": "five",
+  "parent": "35Fxx",
+  "top": "35",
+  "text": "Hamilton-Jacobi equations",
+  "description": "Hamilton-Jacobi equations \\{For calculus of variations and optimal control, see 49Lxx; for mechanics of particles and systems, see 70H20\\}",
+  "body": "35F21\nHamilton-Jacobi equations\nHamilton-Jacobi equations \\{For calculus of variations and optimal control, see 49Lxx; for mechanics of particles and systems, see 70H20\\}",
+  "defs": [
+    "35F21"
+  ]
+}

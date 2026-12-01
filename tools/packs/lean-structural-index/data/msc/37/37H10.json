@@ -1,0 +1,14 @@
+{
+  "id": "msc:37H10",
+  "name": "37H10 Generation, random and stochastic difference and differential equations",
+  "code": "37H10",
+  "level": "five",
+  "parent": "37Hxx",
+  "top": "37",
+  "text": "Generation, random and stochastic difference and differential equations",
+  "description": "Generation, random and stochastic difference and differential equations [See also 34F05, 34K50, 60H10, 60H15]",
+  "body": "37H10\nGeneration, random and stochastic difference and differential equations\nGeneration, random and stochastic difference and differential equations [See also 34F05, 34K50, 60H10, 60H15]",
+  "defs": [
+    "37H10"
+  ]
+}

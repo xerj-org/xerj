@@ -1,0 +1,14 @@
+{
+  "id": "msc:13D30",
+  "name": "13D30 Torsion theory for commutative rings",
+  "code": "13D30",
+  "level": "five",
+  "parent": "13Dxx",
+  "top": "13",
+  "text": "Torsion theory for commutative rings",
+  "description": "Torsion theory for commutative rings [See also 13C12, 18E40]",
+  "body": "13D30\nTorsion theory for commutative rings\nTorsion theory for commutative rings [See also 13C12, 18E40]",
+  "defs": [
+    "13D30"
+  ]
+}

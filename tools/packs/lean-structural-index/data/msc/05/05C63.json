@@ -1,0 +1,14 @@
+{
+  "id": "msc:05C63",
+  "name": "05C63 Infinite graphs",
+  "code": "05C63",
+  "level": "five",
+  "parent": "05Cxx",
+  "top": "05",
+  "text": "Infinite graphs",
+  "description": "Infinite graphs",
+  "body": "05C63\nInfinite graphs\nInfinite graphs",
+  "defs": [
+    "05C63"
+  ]
+}

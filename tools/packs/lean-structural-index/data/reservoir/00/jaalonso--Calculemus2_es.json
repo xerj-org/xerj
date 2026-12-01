@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:jaalonso/Calculemus2_es",
+  "name": "Calculemus2_es",
+  "owner": "jaalonso",
+  "full_name": "jaalonso/Calculemus2_es",
+  "repo_url": "https://github.com/jaalonso/Calculemus2_es",
+  "git_url": "https://github.com/jaalonso/Calculemus2_es",
+  "default_branch": "main",
+  "homepage": "https://jaalonso.github.io/calculemus/",
+  "description": "Ejercicios de demostración con Lean4 e Isabelle/HOL.",
+  "package_license": "GPL-3.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2024-08-26T09:44:14Z",
+  "updated_at_text": "updated=2025-12-23T18:02:46Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.15.0-rc1",
+  "revision": "97403148a5b88eb677359fa376fa6171a345b1fd",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Calculemus2_es\njaalonso/Calculemus2_es\nEjercicios de demostración con Lean4 e Isabelle/HOL.\nlicense GPL-3.0\ntoolchain leanprover/lean4:v4.15.0-rc1\nrepo https://github.com/jaalonso/Calculemus2_es\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=2\nupdated updated=2025-12-23T18:02:46Z",
+  "defs": [
+    "Calculemus2_es",
+    "jaalonso/Calculemus2_es"
+  ]
+}

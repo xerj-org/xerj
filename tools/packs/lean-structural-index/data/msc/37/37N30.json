@@ -1,0 +1,14 @@
+{
+  "id": "msc:37N30",
+  "name": "37N30 Dynamical systems in numerical analysis",
+  "code": "37N30",
+  "level": "five",
+  "parent": "37Nxx",
+  "top": "37",
+  "text": "Dynamical systems in numerical analysis",
+  "description": "Dynamical systems in numerical analysis [See also 65-XX]",
+  "body": "37N30\nDynamical systems in numerical analysis\nDynamical systems in numerical analysis [See also 65-XX]",
+  "defs": [
+    "37N30"
+  ]
+}

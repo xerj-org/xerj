@@ -1,0 +1,14 @@
+{
+  "id": "msc:33B15",
+  "name": "33B15 Gamma, beta and polygamma functions",
+  "code": "33B15",
+  "level": "five",
+  "parent": "33Bxx",
+  "top": "33",
+  "text": "Gamma, beta and polygamma functions",
+  "description": "Gamma, beta and polygamma functions",
+  "body": "33B15\nGamma, beta and polygamma functions\nGamma, beta and polygamma functions",
+  "defs": [
+    "33B15"
+  ]
+}

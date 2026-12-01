@@ -1,0 +1,14 @@
+{
+  "id": "msc:13J07",
+  "name": "13J07 Analytical algebras and rings",
+  "code": "13J07",
+  "level": "five",
+  "parent": "13Jxx",
+  "top": "13",
+  "text": "Analytical algebras and rings",
+  "description": "Analytical algebras and rings [See also 32B05]",
+  "body": "13J07\nAnalytical algebras and rings\nAnalytical algebras and rings [See also 32B05]",
+  "defs": [
+    "13J07"
+  ]
+}

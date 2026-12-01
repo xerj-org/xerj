@@ -1,0 +1,14 @@
+{
+  "id": "msc:51C05",
+  "name": "51C05 Ring geometry (Hjelmslev, Barbilian, etc.)",
+  "code": "51C05",
+  "level": "five",
+  "parent": "51Cxx",
+  "top": "51",
+  "text": "Ring geometry (Hjelmslev, Barbilian, etc.)",
+  "description": "Ring geometry (Hjelmslev, Barbilian, etc.)",
+  "body": "51C05\nRing geometry (Hjelmslev, Barbilian, etc.)\nRing geometry (Hjelmslev, Barbilian, etc.)",
+  "defs": [
+    "51C05"
+  ]
+}

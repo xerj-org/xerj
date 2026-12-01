@@ -1,0 +1,14 @@
+{
+  "id": "msc:16B70",
+  "name": "16B70 Applications of logic in associative algebras",
+  "code": "16B70",
+  "level": "five",
+  "parent": "16Bxx",
+  "top": "16",
+  "text": "Applications of logic in associative algebras",
+  "description": "Applications of logic in associative algebras [See also 03Cxx]",
+  "body": "16B70\nApplications of logic in associative algebras\nApplications of logic in associative algebras [See also 03Cxx]",
+  "defs": [
+    "16B70"
+  ]
+}

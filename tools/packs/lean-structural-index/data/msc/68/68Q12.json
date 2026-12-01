@@ -1,0 +1,14 @@
+{
+  "id": "msc:68Q12",
+  "name": "68Q12 Quantum algorithms and complexity in the theory of computing",
+  "code": "68Q12",
+  "level": "five",
+  "parent": "68Qxx",
+  "top": "68",
+  "text": "Quantum algorithms and complexity in the theory of computing",
+  "description": "Quantum algorithms and complexity in the theory of computing [See also 68Q09, 81P68]",
+  "body": "68Q12\nQuantum algorithms and complexity in the theory of computing\nQuantum algorithms and complexity in the theory of computing [See also 68Q09, 81P68]",
+  "defs": [
+    "68Q12"
+  ]
+}

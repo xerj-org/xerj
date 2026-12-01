@@ -1,0 +1,14 @@
+{
+  "id": "msc:82M10",
+  "name": "82M10 Finite element, Galerkin and related methods applied to problems in statistical mechanics",
+  "code": "82M10",
+  "level": "five",
+  "parent": "82Mxx",
+  "top": "82",
+  "text": "Finite element, Galerkin and related methods applied to problems in statistical mechanics",
+  "description": "Finite element, Galerkin and related methods applied to problems in statistical mechanics",
+  "body": "82M10\nFinite element, Galerkin and related methods applied to problems in statistical mechanics\nFinite element, Galerkin and related methods applied to problems in statistical mechanics",
+  "defs": [
+    "82M10"
+  ]
+}

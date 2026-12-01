@@ -1,0 +1,14 @@
+{
+  "id": "msc:81T35",
+  "name": "81T35 Correspondence, duality, holography (AdS/CFT, gauge/gravity, etc.)",
+  "code": "81T35",
+  "level": "five",
+  "parent": "81Txx",
+  "top": "81",
+  "text": "Correspondence, duality, holography (AdS/CFT, gauge/gravity, etc.)",
+  "description": "Correspondence, duality, holography (AdS/CFT, gauge/gravity, etc.) [See also 83E05]",
+  "body": "81T35\nCorrespondence, duality, holography (AdS/CFT, gauge/gravity, etc.)\nCorrespondence, duality, holography (AdS/CFT, gauge/gravity, etc.) [See also 83E05]",
+  "defs": [
+    "81T35"
+  ]
+}

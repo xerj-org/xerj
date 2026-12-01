@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:edu-ap/legal-lean",
+  "name": "legal-lean",
+  "owner": "edu-ap",
+  "full_name": "edu-ap/legal-lean",
+  "repo_url": "https://github.com/edu-ap/legal-lean",
+  "git_url": "https://github.com/edu-ap/legal-lean",
+  "default_branch": "main",
+  "homepage": "https://legal-lean.aguilar-pelaez.co.uk",
+  "description": "LegalLean: Verified Legal Reasoning in Lean 4. Framework for encoding laws as machine-checkable types with FormalisationBoundary encoding Hart's open texture.",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2026-03-24T17:47:31Z",
+  "updated_at_text": "updated=2026-10-18T04:21:59Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.29.1",
+  "revision": "629d404fbfb352c27af2e1e106d7f309e7a87b7c",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "legal-lean\nedu-ap/legal-lean\nLegalLean: Verified Legal Reasoning in Lean 4. Framework for encoding laws as machine-checkable types with FormalisationBoundary encoding Hart's open texture.\nlicense MIT\ntoolchain leanprover/lean4:v4.29.1\nrepo https://github.com/edu-ap/legal-lean\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=2\nupdated updated=2026-10-18T04:21:59Z",
+  "defs": [
+    "legal-lean",
+    "edu-ap/legal-lean"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:11R32",
+  "name": "11R32 Galois theory",
+  "code": "11R32",
+  "level": "five",
+  "parent": "11Rxx",
+  "top": "11",
+  "text": "Galois theory",
+  "description": "Galois theory",
+  "body": "11R32\nGalois theory\nGalois theory",
+  "defs": [
+    "11R32"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:35C08",
+  "name": "35C08 Soliton solutions",
+  "code": "35C08",
+  "level": "five",
+  "parent": "35Cxx",
+  "top": "35",
+  "text": "Soliton solutions",
+  "description": "Soliton solutions [See also 37K40]",
+  "body": "35C08\nSoliton solutions\nSoliton solutions [See also 37K40]",
+  "defs": [
+    "35C08"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:37D20",
+  "name": "37D20 Uniformly hyperbolic systems (expanding, Anosov, Axiom A, etc.)",
+  "code": "37D20",
+  "level": "five",
+  "parent": "37Dxx",
+  "top": "37",
+  "text": "Uniformly hyperbolic systems (expanding, Anosov, Axiom A, etc.)",
+  "description": "Uniformly hyperbolic systems (expanding, Anosov, Axiom A, etc.)",
+  "body": "37D20\nUniformly hyperbolic systems (expanding, Anosov, Axiom A, etc.)\nUniformly hyperbolic systems (expanding, Anosov, Axiom A, etc.)",
+  "defs": [
+    "37D20"
+  ]
+}

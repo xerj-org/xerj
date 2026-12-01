@@ -1,0 +1,30 @@
+[
+  {
+    "id": "ix:pair:654cd47ac9e4b942b0f945bd50880dc41a46278b6e515063030eb00e787efc38",
+    "name": "constant-pair 654cd47ac9e4",
+    "kind": "inverted-const-pair",
+    "const_pair_fp": "654cd47ac9e4b942b0f945bd50880dc41a46278b6e515063030eb00e787efc38",
+    "decl_ids": [
+      "lean:Mathlib.Topology.Spectral.Basic:SpectralSpace.mk"
+    ],
+    "count": "n=1",
+    "body": "constant-pair 654cd47ac9e4b942b0f945bd50880dc41a46278b6e515063030eb00e787efc38\nlean:Mathlib.Topology.Spectral.Basic:SpectralSpace.mk",
+    "defs": [
+      "654cd47ac9e4b942b0f945bd50880dc41a46278b6e515063030eb00e787efc38"
+    ]
+  },
+  {
+    "id": "ix:pair:66a4a85aba67b34aeddec886e0fd911f00f8a5733eba005229f1359a918e67e9",
+    "name": "constant-pair 66a4a85aba67",
+    "kind": "inverted-const-pair",
+    "const_pair_fp": "66a4a85aba67b34aeddec886e0fd911f00f8a5733eba005229f1359a918e67e9",
+    "decl_ids": [
+      "lean:Mathlib.Geometry.Euclidean.Angle.Unoriented.RightAngle:EuclideanGeometry.cos_angle_mul_dist_of_angle_eq_pi_div_two"
+    ],
+    "count": "n=1",
+    "body": "constant-pair 66a4a85aba67b34aeddec886e0fd911f00f8a5733eba005229f1359a918e67e9\nlean:Mathlib.Geometry.Euclidean.Angle.Unoriented.RightAngle:EuclideanGeometry.cos_angle_mul_dist_of_angle_eq_pi_div_two",
+    "defs": [
+      "66a4a85aba67b34aeddec886e0fd911f00f8a5733eba005229f1359a918e67e9"
+    ]
+  }
+]

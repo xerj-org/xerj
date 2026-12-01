@@ -1,0 +1,14 @@
+{
+  "id": "msc:14F22",
+  "name": "14F22 Brauer groups of schemes",
+  "code": "14F22",
+  "level": "five",
+  "parent": "14Fxx",
+  "top": "14",
+  "text": "Brauer groups of schemes",
+  "description": "Brauer groups of schemes [See also 12G05, 16K50]",
+  "body": "14F22\nBrauer groups of schemes\nBrauer groups of schemes [See also 12G05, 16K50]",
+  "defs": [
+    "14F22"
+  ]
+}

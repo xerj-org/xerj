@@ -1,0 +1,14 @@
+{
+  "id": "msc:91F20",
+  "name": "91F20 Linguistics",
+  "code": "91F20",
+  "level": "five",
+  "parent": "91Fxx",
+  "top": "91",
+  "text": "Linguistics",
+  "description": "Linguistics [See also 03B65, 68T50]",
+  "body": "91F20\nLinguistics\nLinguistics [See also 03B65, 68T50]",
+  "defs": [
+    "91F20"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:20A99",
+  "name": "20A99 Foundations",
+  "code": "20A99",
+  "level": "five",
+  "parent": "20Axx",
+  "top": "20",
+  "text": "Foundations",
+  "description": "None of the above, but in this section",
+  "body": "20A99\nFoundations\nNone of the above, but in this section",
+  "defs": [
+    "20A99"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:35K96",
+  "name": "35K96 Parabolic Monge-Ampère equations",
+  "code": "35K96",
+  "level": "five",
+  "parent": "35Kxx",
+  "top": "35",
+  "text": "Parabolic Monge-Ampère equations",
+  "description": "Parabolic Monge-Ampère equations",
+  "body": "35K96\nParabolic Monge-Ampère equations\nParabolic Monge-Ampère equations",
+  "defs": [
+    "35K96"
+  ]
+}

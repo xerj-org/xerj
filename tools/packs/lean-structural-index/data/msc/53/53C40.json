@@ -1,0 +1,14 @@
+{
+  "id": "msc:53C40",
+  "name": "53C40 Global submanifolds",
+  "code": "53C40",
+  "level": "five",
+  "parent": "53Cxx",
+  "top": "53",
+  "text": "Global submanifolds",
+  "description": "Global submanifolds [See also 53B25]",
+  "body": "53C40\nGlobal submanifolds\nGlobal submanifolds [See also 53B25]",
+  "defs": [
+    "53C40"
+  ]
+}

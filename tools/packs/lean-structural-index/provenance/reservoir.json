@@ -1,0 +1,15 @@
+{
+  "source_url": "https://reservoir.lean-lang.org/index/manifest.json",
+  "index_repo": "https://github.com/leanprover/reservoir-index",
+  "licence": "Apache-2.0",
+  "sha256": "5c8bc124eba666585df90b9bbac2985cfad415ee7776cb1e7e352cadd0afbc83",
+  "bytes": 80134290,
+  "bundled_at": "2026-11-30T20:53:09Z",
+  "packages": 969,
+  "toolchains": 143,
+  "package_aliases": 551,
+  "msc_tagged": 22,
+  "msc_conflicts": 6,
+  "math_related": 198,
+  "measured_at": "2026-12-01T09:45:02Z"
+}

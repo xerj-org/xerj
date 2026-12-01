@@ -1,0 +1,14 @@
+{
+  "id": "msc:05Axx",
+  "name": "05Axx Enumerative combinatorics",
+  "code": "05Axx",
+  "level": "three",
+  "parent": "05-XX",
+  "top": "05",
+  "text": "Enumerative combinatorics",
+  "description": "Enumerative combinatorics \\{For enumeration in graph theory, see 05C30\\}",
+  "body": "05Axx\nEnumerative combinatorics\nEnumerative combinatorics \\{For enumeration in graph theory, see 05C30\\}",
+  "defs": [
+    "05Axx"
+  ]
+}

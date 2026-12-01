@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:katzenpost/crypt_walker",
+  "name": "crypt_walker",
+  "owner": "katzenpost",
+  "full_name": "katzenpost/crypt_walker",
+  "repo_url": "https://github.com/katzenpost/crypt_walker",
+  "git_url": "https://github.com/katzenpost/crypt_walker",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Lean and Rust based cryptographic protocol framework for formally proving protocol properties",
+  "package_license": "AGPL-3.0",
+  "version_license": "",
+  "stars_text": "stars=3",
+  "created_at_text": "created=2024-07-16T02:57:33Z",
+  "updated_at_text": "updated=2024-08-24T02:42:19Z",
+  "keywords": [],
+  "version": "",
+  "toolchain": "",
+  "revision": "",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "crypt_walker\nkatzenpost/crypt_walker\nLean and Rust based cryptographic protocol framework for formally proving protocol properties\nlicense AGPL-3.0\ntoolchain \nrepo https://github.com/katzenpost/crypt_walker\nkeywords \nmsc \ndependencies \nstars stars=3\nupdated updated=2024-08-24T02:42:19Z",
+  "defs": [
+    "crypt_walker",
+    "katzenpost/crypt_walker"
+  ]
+}

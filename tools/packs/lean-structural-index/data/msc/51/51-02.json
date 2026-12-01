@@ -1,0 +1,14 @@
+{
+  "id": "msc:51-02",
+  "name": "51-02 Research exposition (monographs, survey articles) pertaining to geometry",
+  "code": "51-02",
+  "level": "hyphen",
+  "parent": "51-XX",
+  "top": "51",
+  "text": "Research exposition (monographs, survey articles) pertaining to geometry",
+  "description": "Research exposition (monographs, survey articles) pertaining to geometry",
+  "body": "51-02\nResearch exposition (monographs, survey articles) pertaining to geometry\nResearch exposition (monographs, survey articles) pertaining to geometry",
+  "defs": [
+    "51-02"
+  ]
+}

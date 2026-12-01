@@ -1,0 +1,14 @@
+{
+  "id": "msc:35A08",
+  "name": "35A08 Fundamental solutions to PDEs",
+  "code": "35A08",
+  "level": "five",
+  "parent": "35Axx",
+  "top": "35",
+  "text": "Fundamental solutions to PDEs",
+  "description": "Fundamental solutions to PDEs",
+  "body": "35A08\nFundamental solutions to PDEs\nFundamental solutions to PDEs",
+  "defs": [
+    "35A08"
+  ]
+}

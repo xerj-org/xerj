@@ -1,0 +1,14 @@
+{
+  "id": "msc:14J25",
+  "name": "14J25 Special surfaces",
+  "code": "14J25",
+  "level": "five",
+  "parent": "14Jxx",
+  "top": "14",
+  "text": "Special surfaces",
+  "description": "Special surfaces \\{For Hilbert modular surfaces, see 14G35\\}",
+  "body": "14J25\nSpecial surfaces\nSpecial surfaces \\{For Hilbert modular surfaces, see 14G35\\}",
+  "defs": [
+    "14J25"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:86A05",
+  "name": "86A05 Hydrology, hydrography, oceanography",
+  "code": "86A05",
+  "level": "five",
+  "parent": "86Axx",
+  "top": "86",
+  "text": "Hydrology, hydrography, oceanography",
+  "description": "Hydrology, hydrography, oceanography [See also 76Bxx, 76E20, 76Q05, 76Rxx, 76Uxx]",
+  "body": "86A05\nHydrology, hydrography, oceanography\nHydrology, hydrography, oceanography [See also 76Bxx, 76E20, 76Q05, 76Rxx, 76Uxx]",
+  "defs": [
+    "86A05"
+  ]
+}

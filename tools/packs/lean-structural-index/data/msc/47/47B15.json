@@ -1,0 +1,14 @@
+{
+  "id": "msc:47B15",
+  "name": "47B15 Hermitian and normal operators (spectral measures, functional calculus, etc.)",
+  "code": "47B15",
+  "level": "five",
+  "parent": "47Bxx",
+  "top": "47",
+  "text": "Hermitian and normal operators (spectral measures, functional calculus, etc.)",
+  "description": "Hermitian and normal operators (spectral measures, functional calculus, etc.)",
+  "body": "47B15\nHermitian and normal operators (spectral measures, functional calculus, etc.)\nHermitian and normal operators (spectral measures, functional calculus, etc.)",
+  "defs": [
+    "47B15"
+  ]
+}

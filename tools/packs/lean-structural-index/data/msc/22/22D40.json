@@ -1,0 +1,14 @@
+{
+  "id": "msc:22D40",
+  "name": "22D40 Ergodic theory on groups",
+  "code": "22D40",
+  "level": "five",
+  "parent": "22Dxx",
+  "top": "22",
+  "text": "Ergodic theory on groups",
+  "description": "Ergodic theory on groups [See also 28Dxx]",
+  "body": "22D40\nErgodic theory on groups\nErgodic theory on groups [See also 28Dxx]",
+  "defs": [
+    "22D40"
+  ]
+}

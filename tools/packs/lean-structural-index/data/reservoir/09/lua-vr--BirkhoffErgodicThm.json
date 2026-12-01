@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:lua-vr/BirkhoffErgodicThm",
+  "name": "BirkhoffErgodicThm",
+  "owner": "lua-vr",
+  "full_name": "lua-vr/BirkhoffErgodicThm",
+  "repo_url": "https://github.com/lua-vr/pointwise-birkhoff",
+  "git_url": "https://github.com/lua-vr/pointwise-birkhoff",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "A proof of Pointwise Birkhoff Ergodic Theorem in Lean",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=3",
+  "created_at_text": "created=2024-05-24T04:45:05Z",
+  "updated_at_text": "updated=2025-06-20T05:06:42Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.20.0-rc5",
+  "revision": "fc06094ca0506d8d74eba8b45b34882ce5930bf4",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "BirkhoffErgodicThm\nlua-vr/BirkhoffErgodicThm\nA proof of Pointwise Birkhoff Ergodic Theorem in Lean\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.20.0-rc5\nrepo https://github.com/lua-vr/pointwise-birkhoff\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=3\nupdated updated=2025-06-20T05:06:42Z",
+  "defs": [
+    "BirkhoffErgodicThm",
+    "lua-vr/BirkhoffErgodicThm"
+  ]
+}

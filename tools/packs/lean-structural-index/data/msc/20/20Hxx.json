@@ -1,0 +1,14 @@
+{
+  "id": "msc:20Hxx",
+  "name": "20Hxx Other groups of matrices",
+  "code": "20Hxx",
+  "level": "three",
+  "parent": "20-XX",
+  "top": "20",
+  "text": "Other groups of matrices",
+  "description": "Other groups of matrices [See also 15A30]",
+  "body": "20Hxx\nOther groups of matrices\nOther groups of matrices [See also 15A30]",
+  "defs": [
+    "20Hxx"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:58E12",
+  "name": "58E12 Variational problems concerning minimal surfaces (problems in two independent variables)",
+  "code": "58E12",
+  "level": "five",
+  "parent": "58Exx",
+  "top": "58",
+  "text": "Variational problems concerning minimal surfaces (problems in two independent variables)",
+  "description": "Variational problems concerning minimal surfaces (problems in two independent variables) [See also 49Q05]",
+  "body": "58E12\nVariational problems concerning minimal surfaces (problems in two independent variables)\nVariational problems concerning minimal surfaces (problems in two independent variables) [See also 49Q05]",
+  "defs": [
+    "58E12"
+  ]
+}

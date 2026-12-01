@@ -1,0 +1,14 @@
+{
+  "id": "msc:11R47",
+  "name": "11R47 Other analytic theory",
+  "code": "11R47",
+  "level": "five",
+  "parent": "11Rxx",
+  "top": "11",
+  "text": "Other analytic theory",
+  "description": "Other analytic theory [See also 11Nxx]",
+  "body": "11R47\nOther analytic theory\nOther analytic theory [See also 11Nxx]",
+  "defs": [
+    "11R47"
+  ]
+}

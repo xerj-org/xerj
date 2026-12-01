@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:utensil/GinacLean",
+  "name": "GinacLean",
+  "owner": "utensil",
+  "full_name": "utensil/GinacLean",
+  "repo_url": "https://github.com/utensil/ginac-lean",
+  "git_url": "https://github.com/utensil/ginac-lean",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "A work-in-progress Lean 4 binding to GiNaC",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=5",
+  "created_at_text": "created=2023-09-18T04:11:45Z",
+  "updated_at_text": "updated=2024-10-09T05:33:24Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.8.0",
+  "revision": "67cfb123ad8605dd4101a24f4d285bf1f348c0d4",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "GinacLean\nutensil/GinacLean\nA work-in-progress Lean 4 binding to GiNaC\nlicense MIT\ntoolchain leanprover/lean4:v4.8.0\nrepo https://github.com/utensil/ginac-lean\nkeywords \nmsc \ndependencies \nstars stars=5\nupdated updated=2024-10-09T05:33:24Z",
+  "defs": [
+    "GinacLean",
+    "utensil/GinacLean"
+  ]
+}

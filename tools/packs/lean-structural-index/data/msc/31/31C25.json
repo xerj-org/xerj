@@ -1,0 +1,14 @@
+{
+  "id": "msc:31C25",
+  "name": "31C25 Dirichlet forms",
+  "code": "31C25",
+  "level": "five",
+  "parent": "31Cxx",
+  "top": "31",
+  "text": "Dirichlet forms",
+  "description": "Dirichlet forms",
+  "body": "31C25\nDirichlet forms\nDirichlet forms",
+  "defs": [
+    "31C25"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:68V20",
+  "name": "68V20 Formalization of mathematics in connection with theorem provers",
+  "code": "68V20",
+  "level": "five",
+  "parent": "68Vxx",
+  "top": "68",
+  "text": "Formalization of mathematics in connection with theorem provers",
+  "description": "Formalization of mathematics in connection with theorem provers [See also 03B35, 68V15]",
+  "body": "68V20\nFormalization of mathematics in connection with theorem provers\nFormalization of mathematics in connection with theorem provers [See also 03B35, 68V15]",
+  "defs": [
+    "68V20"
+  ]
+}

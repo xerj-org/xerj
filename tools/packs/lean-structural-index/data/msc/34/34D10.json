@@ -1,0 +1,14 @@
+{
+  "id": "msc:34D10",
+  "name": "34D10 Perturbations of ordinary differential equations",
+  "code": "34D10",
+  "level": "five",
+  "parent": "34Dxx",
+  "top": "34",
+  "text": "Perturbations of ordinary differential equations",
+  "description": "Perturbations of ordinary differential equations",
+  "body": "34D10\nPerturbations of ordinary differential equations\nPerturbations of ordinary differential equations",
+  "defs": [
+    "34D10"
+  ]
+}

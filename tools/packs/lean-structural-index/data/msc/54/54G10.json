@@ -1,0 +1,14 @@
+{
+  "id": "msc:54G10",
+  "name": "54G10 \\(P\\)-spaces",
+  "code": "54G10",
+  "level": "five",
+  "parent": "54Gxx",
+  "top": "54",
+  "text": "\\(P\\)-spaces",
+  "description": "\\(P\\)-spaces",
+  "body": "54G10\n\\(P\\)-spaces\n\\(P\\)-spaces",
+  "defs": [
+    "54G10"
+  ]
+}

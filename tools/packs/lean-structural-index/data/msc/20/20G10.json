@@ -1,0 +1,14 @@
+{
+  "id": "msc:20G10",
+  "name": "20G10 Cohomology theory for linear algebraic groups",
+  "code": "20G10",
+  "level": "five",
+  "parent": "20Gxx",
+  "top": "20",
+  "text": "Cohomology theory for linear algebraic groups",
+  "description": "Cohomology theory for linear algebraic groups",
+  "body": "20G10\nCohomology theory for linear algebraic groups\nCohomology theory for linear algebraic groups",
+  "defs": [
+    "20G10"
+  ]
+}

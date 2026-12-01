@@ -1,0 +1,14 @@
+{
+  "id": "msc:62F30",
+  "name": "62F30 Parametric inference under constraints",
+  "code": "62F30",
+  "level": "five",
+  "parent": "62Fxx",
+  "top": "62",
+  "text": "Parametric inference under constraints",
+  "description": "Parametric inference under constraints",
+  "body": "62F30\nParametric inference under constraints\nParametric inference under constraints",
+  "defs": [
+    "62F30"
+  ]
+}

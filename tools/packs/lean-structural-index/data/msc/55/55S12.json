@@ -1,0 +1,14 @@
+{
+  "id": "msc:55S12",
+  "name": "55S12 Dyer-Lashof operations",
+  "code": "55S12",
+  "level": "five",
+  "parent": "55Sxx",
+  "top": "55",
+  "text": "Dyer-Lashof operations",
+  "description": "Dyer-Lashof operations",
+  "body": "55S12\nDyer-Lashof operations\nDyer-Lashof operations",
+  "defs": [
+    "55S12"
+  ]
+}

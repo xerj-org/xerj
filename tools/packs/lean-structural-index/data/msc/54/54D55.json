@@ -1,0 +1,14 @@
+{
+  "id": "msc:54D55",
+  "name": "54D55 Sequential spaces",
+  "code": "54D55",
+  "level": "five",
+  "parent": "54Dxx",
+  "top": "54",
+  "text": "Sequential spaces",
+  "description": "Sequential spaces",
+  "body": "54D55\nSequential spaces\nSequential spaces",
+  "defs": [
+    "54D55"
+  ]
+}

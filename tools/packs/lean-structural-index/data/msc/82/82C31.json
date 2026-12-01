@@ -1,0 +1,14 @@
+{
+  "id": "msc:82C31",
+  "name": "82C31 Stochastic methods (Fokker-Planck, Langevin, etc.) applied to problems in time-dependent statistical mechanics",
+  "code": "82C31",
+  "level": "five",
+  "parent": "82Cxx",
+  "top": "82",
+  "text": "Stochastic methods (Fokker-Planck, Langevin, etc.) applied to problems in time-dependent statistical mechanics",
+  "description": "Stochastic methods (Fokker-Planck, Langevin, etc.) applied to problems in time-dependent statistical mechanics [See also 60H10]",
+  "body": "82C31\nStochastic methods (Fokker-Planck, Langevin, etc.) applied to problems in time-dependent statistical mechanics\nStochastic methods (Fokker-Planck, Langevin, etc.) applied to problems in time-dependent statistical mechanics [See also 60H10]",
+  "defs": [
+    "82C31"
+  ]
+}

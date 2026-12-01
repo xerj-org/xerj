@@ -1,0 +1,14 @@
+{
+  "id": "msc:57S17",
+  "name": "57S17 Finite transformation groups",
+  "code": "57S17",
+  "level": "five",
+  "parent": "57Sxx",
+  "top": "57",
+  "text": "Finite transformation groups",
+  "description": "Finite transformation groups",
+  "body": "57S17\nFinite transformation groups\nFinite transformation groups",
+  "defs": [
+    "57S17"
+  ]
+}

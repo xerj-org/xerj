@@ -1,0 +1,14 @@
+{
+  "id": "msc:60J99",
+  "name": "60J99 Markov processes",
+  "code": "60J99",
+  "level": "five",
+  "parent": "60Jxx",
+  "top": "60",
+  "text": "Markov processes",
+  "description": "None of the above, but in this section",
+  "body": "60J99\nMarkov processes\nNone of the above, but in this section",
+  "defs": [
+    "60J99"
+  ]
+}

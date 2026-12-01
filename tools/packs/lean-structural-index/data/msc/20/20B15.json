@@ -1,0 +1,14 @@
+{
+  "id": "msc:20B15",
+  "name": "20B15 Primitive groups",
+  "code": "20B15",
+  "level": "five",
+  "parent": "20Bxx",
+  "top": "20",
+  "text": "Primitive groups",
+  "description": "Primitive groups",
+  "body": "20B15\nPrimitive groups\nPrimitive groups",
+  "defs": [
+    "20B15"
+  ]
+}

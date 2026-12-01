@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:fgdorais/lean4-automata",
+  "name": "lean4-automata",
+  "owner": "fgdorais",
+  "full_name": "fgdorais/lean4-automata",
+  "repo_url": "https://github.com/fgdorais/lean4-automata",
+  "git_url": "https://github.com/fgdorais/lean4-automata",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2024-09-05T20:59:56Z",
+  "updated_at_text": "updated=2025-08-14T08:50:30Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.23.0-rc1",
+  "revision": "498abd233d7ac51d104d5c3e01eafbb59587bece",
+  "dependencies": [
+    "extra@0.0.0",
+    "batteries@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "lean4-automata\nfgdorais/lean4-automata\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.23.0-rc1\nrepo https://github.com/fgdorais/lean4-automata\nkeywords \nmsc \ndependencies extra@0.0.0 batteries@0.0.0\nstars stars=2\nupdated updated=2025-08-14T08:50:30Z",
+  "defs": [
+    "lean4-automata",
+    "fgdorais/lean4-automata"
+  ]
+}

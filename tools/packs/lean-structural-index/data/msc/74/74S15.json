@@ -1,0 +1,14 @@
+{
+  "id": "msc:74S15",
+  "name": "74S15 Boundary element methods applied to problems in solid mechanics",
+  "code": "74S15",
+  "level": "five",
+  "parent": "74Sxx",
+  "top": "74",
+  "text": "Boundary element methods applied to problems in solid mechanics",
+  "description": "Boundary element methods applied to problems in solid mechanics",
+  "body": "74S15\nBoundary element methods applied to problems in solid mechanics\nBoundary element methods applied to problems in solid mechanics",
+  "defs": [
+    "74S15"
+  ]
+}

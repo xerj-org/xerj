@@ -1,0 +1,14 @@
+{
+  "id": "msc:06A05",
+  "name": "06A05 Total orders",
+  "code": "06A05",
+  "level": "five",
+  "parent": "06Axx",
+  "top": "06",
+  "text": "Total orders",
+  "description": "Total orders",
+  "body": "06A05\nTotal orders\nTotal orders",
+  "defs": [
+    "06A05"
+  ]
+}

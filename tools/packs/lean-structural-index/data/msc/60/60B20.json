@@ -1,0 +1,14 @@
+{
+  "id": "msc:60B20",
+  "name": "60B20 Random matrices (probabilistic aspects)",
+  "code": "60B20",
+  "level": "five",
+  "parent": "60Bxx",
+  "top": "60",
+  "text": "Random matrices (probabilistic aspects)",
+  "description": "Random matrices (probabilistic aspects) \\{For algebraic aspects, see 15B52\\}",
+  "body": "60B20\nRandom matrices (probabilistic aspects)\nRandom matrices (probabilistic aspects) \\{For algebraic aspects, see 15B52\\}",
+  "defs": [
+    "60B20"
+  ]
+}

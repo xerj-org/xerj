@@ -1,0 +1,135 @@
+[
+  {
+    "attrs": [
+      "stacks"
+    ],
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "binder_signatures": [
+      "(Sort (succ u0))"
+    ],
+    "conclusion_head": null,
+    "conclusion_head_whnf": null,
+    "conclusion_skeleton": "Prop",
+    "decl_kind": "inductive",
+    "doc": "A topological space is spectral if it is T0, compact, sober, quasi-separated, and its compact open\nsubsets form an open basis.",
+    "imports": [
+      "Init",
+      "Init",
+      "Mathlib.Topology.Sober",
+      "Mathlib.Topology.Spectral.Prespectral"
+    ],
+    "level_params": [
+      "u_3"
+    ],
+    "module": "Mathlib.Topology.Spectral.Basic",
+    "name": "SpectralSpace",
+    "source_excerpt": "/--\nA topological space is spectral if it is T0, compact, sober, quasi-separated, and its compact open\nsubsets form an open basis.\n-/\n@[stacks 08YG]\nclass SpectralSpace (X : Type*) [TopologicalSpace X] : Prop extends\n  T0Space X, CompactSpace X, QuasiSober X, QuasiSeparatedSpace X, PrespectralSpace X",
+    "span_end_column": "n=84",
+    "span_end_line": "n=39",
+    "span_start_column": "n=0",
+    "span_start_line": "n=33",
+    "syntax_kind": "Lean.Parser.Command.structure",
+    "syntax_matched": "bool=true",
+    "type_constants": [
+      "TopologicalSpace"
+    ],
+    "type_skeleton": "(forall x0 : (Sort (succ u0)), (forall x1 : ((TopologicalSpace u0) x0), Prop))",
+    "typeclasses": [
+      "TopologicalSpace"
+    ],
+    "uses_sorry": "bool=false",
+    "value_constants": [],
+    "const_set_fp": "1fbeaf15e8a4045f83348cd8c70c915d25d78f23579889afe3436b1eacf55b0b",
+    "const_pair_fp": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "const_pair_truncated": "bool=false",
+    "signature_key": "d6e8fe8ab4da46bbe5c9e5ee2bbe2f64cb74a7a925432cc63a86df0c56e96509",
+    "msc": "54",
+    "msc_prefix": "Mathlib.Topology",
+    "id": "lean:Mathlib.Topology.Spectral.Basic:SpectralSpace",
+    "body": "SpectralSpace\nmodule Mathlib.Topology.Spectral.Basic\nmsc 54\nkind inductive\nhead \ntypeclasses TopologicalSpace\nskeleton (forall x0 : (Sort (succ u0)), (forall x1 : ((TopologicalSpace u0) x0), Prop))\nsignature d6e8fe8ab4da46bbe5c9e5ee2bbe2f64cb74a7a925432cc63a86df0c56e96509\nA topological space is spectral if it is T0, compact, sober, quasi-separated, and its compact open\nsubsets form an open basis.\n/--\nA topological space is spectral if it is T0, compact, sober, quasi-separated, and its compact open\nsubsets form an open basis.\n-/\n@[stacks 08YG]\nclass SpectralSpace (X : Type*) [TopologicalSpace X] : Prop extends\n  T0Space X, CompactSpace X, QuasiSober X, QuasiSeparatedSpace X, PrespectralSpace X",
+    "defs": [
+      "SpectralSpace",
+      "TopologicalSpace"
+    ]
+  },
+  {
+    "attrs": [],
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "binder_signatures": [
+      "(Sort (succ u0))",
+      "(forall x0 : ((SpectralSpace u0) x1 x2), (Sort u1))",
+      "(forall x0 : ((T0Space u0) x1 x2), (forall x3 : ((CompactSpace u0) x1 x2), (forall x4 : ((QuasiSober u0) x1 x2), (forall x5 : ((QuasiSeparatedSpace u0) x1 x2), (forall x6 : ((PrespectralSpace u0) x1 x2), (x7 ((SpectralSpace.mk u0) x1 x2 x0 x3 x4 x5 x6)))))))"
+    ],
+    "conclusion_head": null,
+    "conclusion_head_whnf": null,
+    "conclusion_skeleton": "(#2 #1)",
+    "decl_kind": "def",
+    "doc": null,
+    "imports": [
+      "Init",
+      "Init",
+      "Mathlib.Topology.Sober",
+      "Mathlib.Topology.Spectral.Prespectral"
+    ],
+    "level_params": [
+      "u",
+      "u_3"
+    ],
+    "module": "Mathlib.Topology.Spectral.Basic",
+    "name": "SpectralSpace.casesOn",
+    "source_excerpt": null,
+    "span_end_column": null,
+    "span_end_line": null,
+    "span_start_column": null,
+    "span_start_line": null,
+    "syntax_kind": null,
+    "syntax_matched": "bool=false",
+    "type_constants": [
+      "CompactSpace",
+      "PrespectralSpace",
+      "QuasiSeparatedSpace",
+      "QuasiSober",
+      "SpectralSpace",
+      "SpectralSpace.mk",
+      "T0Space",
+      "TopologicalSpace"
+    ],
+    "type_skeleton": "(forall x0 : (Sort (succ u0)), (forall x1 : ((TopologicalSpace u0) x0), (forall x2 : (forall x3 : ((SpectralSpace u0) x0 x1), (Sort u1)), (forall x4 : ((SpectralSpace u0) x0 x1), (forall x5 : (forall x6 : ((T0Space u0) x0 x1), (forall x7 : ((CompactSpace u0) x0 x1), (forall x8 : ((QuasiSober u0) x0 x1), (forall x9 : ((QuasiSeparatedSpace u0) x0 x1), (forall x10 : ((PrespectralSpace u0) x0 x1), (x2 ((SpectralSpace.mk u0) x0 x1 x6 x7 x8 x9 x10))))))), (x2 x4))))))",
+    "typeclasses": [
+      "TopologicalSpace",
+      "SpectralSpace"
+    ],
+    "uses_sorry": "bool=false",
+    "value_constants": [
+      "CompactSpace",
+      "PrespectralSpace",
+      "QuasiSeparatedSpace",
+      "QuasiSober",
+      "SpectralSpace",
+      "SpectralSpace.mk",
+      "T0Space",
+      "TopologicalSpace"
+    ],
+    "const_set_fp": "43c8c57fdd7c7408750e7b1cd8b2debb447ddd65a5036cc0084300beeaa084a0",
+    "const_pair_fp": "90e5f5239f5e144fbec219c8e0e16a8c76f5fd64c3df0d13ade65995017eee8f",
+    "const_pair_truncated": "bool=false",
+    "signature_key": "d9b53c8ac6ab6d128e5d5162e59ecef6287b527f5d3d7937d6302a29a7684f28",
+    "msc": "54",
+    "msc_prefix": "Mathlib.Topology",
+    "id": "lean:Mathlib.Topology.Spectral.Basic:SpectralSpace.casesOn",
+    "body": "SpectralSpace.casesOn\nmodule Mathlib.Topology.Spectral.Basic\nmsc 54\nkind def\nhead \ntypeclasses TopologicalSpace SpectralSpace\nskeleton (forall x0 : (Sort (succ u0)), (forall x1 : ((TopologicalSpace u0) x0), (forall x2 : (forall x3 : ((SpectralSpace u0) x0 x1), (Sort u1)), (forall x4 : ((SpectralSpace u0) x0 x1), (forall x5 : (forall x6 : ((T0Space u0) x0 x1), (forall x7 : ((CompactSpace u0) x0 x1), (forall x8 : ((QuasiSober u0) x0 x1), (forall x9 : ((QuasiSeparatedSpace u0) x0 x1), (forall x10 : ((PrespectralSpace u0) x0 x1), (x2 ((SpectralSpace.mk u0) x0 x1 x6 x7 x8 x9 x10))))))), (x2 x4))))))\nsignature d9b53c8ac6ab6d128e5d5162e59ecef6287b527f5d3d7937d6302a29a7684f28",
+    "defs": [
+      "SpectralSpace.casesOn",
+      "TopologicalSpace",
+      "SpectralSpace"
+    ]
+  }
+]

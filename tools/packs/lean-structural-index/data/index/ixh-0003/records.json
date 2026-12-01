@@ -1,0 +1,37 @@
+[
+  {
+    "id": "ix:head:LE.le",
+    "name": "conclusion head LE.le",
+    "kind": "inverted-head",
+    "head": "LE.le",
+    "decl_ids": [
+      "lean:Mathlib.Geometry.Euclidean.Angle.Unoriented.RightAngle:EuclideanGeometry.angle_le_pi_div_two_of_angle_eq_pi_div_two",
+      "lean:Mathlib.Geometry.Euclidean.Angle.Unoriented.RightAngle:InnerProductGeometry.angle_add_le_pi_div_two_of_inner_eq_zero",
+      "lean:Mathlib.Geometry.Euclidean.Angle.Unoriented.RightAngle:InnerProductGeometry.angle_sub_le_pi_div_two_of_inner_eq_zero"
+    ],
+    "count": "n=3",
+    "body": "conclusion head LE.le\nlean:Mathlib.Geometry.Euclidean.Angle.Unoriented.RightAngle:EuclideanGeometry.angle_le_pi_div_two_of_angle_eq_pi_div_two\nlean:Mathlib.Geometry.Euclidean.Angle.Unoriented.RightAngle:InnerProductGeometry.angle_add_le_pi_div_two_of_inner_eq_zero\nlean:Mathlib.Geometry.Euclidean.Angle.Unoriented.RightAngle:InnerProductGeometry.angle_sub_le_pi_div_two_of_inner_eq_zero",
+    "defs": [
+      "LE.le"
+    ]
+  },
+  {
+    "id": "ix:head:LT.lt",
+    "name": "conclusion head LT.lt",
+    "kind": "inverted-head",
+    "head": "LT.lt",
+    "decl_ids": [
+      "lean:Mathlib.Geometry.Euclidean.Angle.Unoriented.RightAngle:EuclideanGeometry.angle_lt_pi_div_two_of_angle_eq_pi_div_two",
+      "lean:Mathlib.Geometry.Euclidean.Angle.Unoriented.RightAngle:EuclideanGeometry.angle_pos_of_angle_eq_pi_div_two",
+      "lean:Mathlib.Geometry.Euclidean.Angle.Unoriented.RightAngle:InnerProductGeometry.angle_add_lt_pi_div_two_of_inner_eq_zero",
+      "lean:Mathlib.Geometry.Euclidean.Angle.Unoriented.RightAngle:InnerProductGeometry.angle_add_pos_of_inner_eq_zero",
+      "lean:Mathlib.Geometry.Euclidean.Angle.Unoriented.RightAngle:InnerProductGeometry.angle_sub_lt_pi_div_two_of_inner_eq_zero",
+      "lean:Mathlib.Geometry.Euclidean.Angle.Unoriented.RightAngle:InnerProductGeometry.angle_sub_pos_of_inner_eq_zero"
+    ],
+    "count": "n=6",
+    "body": "conclusion head LT.lt\nlean:Mathlib.Geometry.Euclidean.Angle.Unoriented.RightAngle:EuclideanGeometry.angle_lt_pi_div_two_of_angle_eq_pi_div_two\nlean:Mathlib.Geometry.Euclidean.Angle.Unoriented.RightAngle:EuclideanGeometry.angle_pos_of_angle_eq_pi_div_two\nlean:Mathlib.Geometry.Euclidean.Angle.Unoriented.RightAngle:InnerProductGeometry.angle_add_lt_pi_div_two_of_inner_eq_zero\nlean:Mathlib.Geometry.Euclidean.Angle.Unoriented.RightAngle:InnerProductGeometry.angle_add_pos_of_inner_eq_zero\nlean:Mathlib.Geometry.Euclidean.Angle.Unoriented.RightAngle:InnerProductGeometry.angle_sub_lt_pi_div_two_of_inner_eq_zero\nlean:Mathlib.Geometry.Euclidean.Angle.Unoriented.RightAngle:InnerProductGeometry.angle_sub_pos_of_inner_eq_zero",
+    "defs": [
+      "LT.lt"
+    ]
+  }
+]

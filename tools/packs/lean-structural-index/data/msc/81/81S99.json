@@ -1,0 +1,14 @@
+{
+  "id": "msc:81S99",
+  "name": "81S99 General quantum mechanics and problems of quantization",
+  "code": "81S99",
+  "level": "five",
+  "parent": "81Sxx",
+  "top": "81",
+  "text": "General quantum mechanics and problems of quantization",
+  "description": "None of the above, but in this section",
+  "body": "81S99\nGeneral quantum mechanics and problems of quantization\nNone of the above, but in this section",
+  "defs": [
+    "81S99"
+  ]
+}

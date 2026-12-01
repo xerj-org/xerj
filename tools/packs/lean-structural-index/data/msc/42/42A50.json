@@ -1,0 +1,14 @@
+{
+  "id": "msc:42A50",
+  "name": "42A50 Conjugate functions, conjugate series, singular integrals",
+  "code": "42A50",
+  "level": "five",
+  "parent": "42Axx",
+  "top": "42",
+  "text": "Conjugate functions, conjugate series, singular integrals",
+  "description": "Conjugate functions, conjugate series, singular integrals",
+  "body": "42A50\nConjugate functions, conjugate series, singular integrals\nConjugate functions, conjugate series, singular integrals",
+  "defs": [
+    "42A50"
+  ]
+}

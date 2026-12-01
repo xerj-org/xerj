@@ -1,0 +1,40 @@
+{
+  "id": "reservoir:JD-Jones-ASES/spernerT7Lean",
+  "name": "spernerT7Lean",
+  "owner": "JD-Jones-ASES",
+  "full_name": "JD-Jones-ASES/spernerT7Lean",
+  "repo_url": "https://github.com/JD-Jones-ASES/sperner-t7-lean",
+  "git_url": "https://github.com/JD-Jones-ASES/sperner-t7-lean",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "A 7-vertex tournament whose Sperner capacity exceeds the order of its largest transitive subtournament (Lean 4, kernel-only)",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2026-10-09T03:33:12Z",
+  "updated_at_text": "updated=2026-10-11T06:37:49Z",
+  "keywords": [
+    "mathematics",
+    "combinatorics",
+    "sperner-capacity",
+    "tournaments",
+    "palomar"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.35.0-rc2",
+  "revision": "0e846b6144d2c5954a983d2d97e90e02169d9809",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "05",
+  "msc_tag_rule": "keyword:combinatorics",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "spernerT7Lean\nJD-Jones-ASES/spernerT7Lean\nA 7-vertex tournament whose Sperner capacity exceeds the order of its largest transitive subtournament (Lean 4, kernel-only)\nlicense MIT\ntoolchain leanprover/lean4:v4.35.0-rc2\nrepo https://github.com/JD-Jones-ASES/sperner-t7-lean\nkeywords mathematics combinatorics sperner-capacity tournaments palomar\nmsc 05\ndependencies leanprover-community/mathlib@0.0.0\nstars stars=2\nupdated updated=2026-10-11T06:37:49Z",
+  "defs": [
+    "spernerT7Lean",
+    "JD-Jones-ASES/spernerT7Lean"
+  ]
+}

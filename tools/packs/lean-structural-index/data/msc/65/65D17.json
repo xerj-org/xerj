@@ -1,0 +1,14 @@
+{
+  "id": "msc:65D17",
+  "name": "65D17 Computer-aided design (modeling of curves and surfaces)",
+  "code": "65D17",
+  "level": "five",
+  "parent": "65Dxx",
+  "top": "65",
+  "text": "Computer-aided design (modeling of curves and surfaces)",
+  "description": "Computer-aided design (modeling of curves and surfaces) [See also 68U07]",
+  "body": "65D17\nComputer-aided design (modeling of curves and surfaces)\nComputer-aided design (modeling of curves and surfaces) [See also 68U07]",
+  "defs": [
+    "65D17"
+  ]
+}

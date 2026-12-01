@@ -1,0 +1,14 @@
+{
+  "id": "msc:35R03",
+  "name": "35R03 PDEs on Heisenberg groups, Lie groups, Carnot groups, etc.",
+  "code": "35R03",
+  "level": "five",
+  "parent": "35Rxx",
+  "top": "35",
+  "text": "PDEs on Heisenberg groups, Lie groups, Carnot groups, etc.",
+  "description": "PDEs on Heisenberg groups, Lie groups, Carnot groups, etc.",
+  "body": "35R03\nPDEs on Heisenberg groups, Lie groups, Carnot groups, etc.\nPDEs on Heisenberg groups, Lie groups, Carnot groups, etc.",
+  "defs": [
+    "35R03"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:33D05",
+  "name": "33D05 \\(q\\)-gamma functions, \\(q\\)-beta functions and integrals",
+  "code": "33D05",
+  "level": "five",
+  "parent": "33Dxx",
+  "top": "33",
+  "text": "\\(q\\)-gamma functions, \\(q\\)-beta functions and integrals",
+  "description": "\\(q\\)-gamma functions, \\(q\\)-beta functions and integrals",
+  "body": "33D05\n\\(q\\)-gamma functions, \\(q\\)-beta functions and integrals\n\\(q\\)-gamma functions, \\(q\\)-beta functions and integrals",
+  "defs": [
+    "33D05"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:03F30",
+  "name": "03F30 First-order arithmetic and fragments",
+  "code": "03F30",
+  "level": "five",
+  "parent": "03Fxx",
+  "top": "03",
+  "text": "First-order arithmetic and fragments",
+  "description": "First-order arithmetic and fragments",
+  "body": "03F30\nFirst-order arithmetic and fragments\nFirst-order arithmetic and fragments",
+  "defs": [
+    "03F30"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:14H60",
+  "name": "14H60 Vector bundles on curves and their moduli",
+  "code": "14H60",
+  "level": "five",
+  "parent": "14Hxx",
+  "top": "14",
+  "text": "Vector bundles on curves and their moduli",
+  "description": "Vector bundles on curves and their moduli [See also 14D20, 14F06, 14J60]",
+  "body": "14H60\nVector bundles on curves and their moduli\nVector bundles on curves and their moduli [See also 14D20, 14F06, 14J60]",
+  "defs": [
+    "14H60"
+  ]
+}

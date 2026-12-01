@@ -1,0 +1,14 @@
+{
+  "id": "msc:76F50",
+  "name": "76F50 Compressibility effects in turbulence",
+  "code": "76F50",
+  "level": "five",
+  "parent": "76Fxx",
+  "top": "76",
+  "text": "Compressibility effects in turbulence",
+  "description": "Compressibility effects in turbulence",
+  "body": "76F50\nCompressibility effects in turbulence\nCompressibility effects in turbulence",
+  "defs": [
+    "76F50"
+  ]
+}

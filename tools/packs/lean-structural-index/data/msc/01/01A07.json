@@ -1,0 +1,14 @@
+{
+  "id": "msc:01A07",
+  "name": "01A07 Ethnomathematics (general)",
+  "code": "01A07",
+  "level": "five",
+  "parent": "01Axx",
+  "top": "01",
+  "text": "Ethnomathematics (general)",
+  "description": "Ethnomathematics (general)",
+  "body": "01A07\nEthnomathematics (general)\nEthnomathematics (general)",
+  "defs": [
+    "01A07"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:20C32",
+  "name": "20C32 Representations of infinite symmetric groups",
+  "code": "20C32",
+  "level": "five",
+  "parent": "20Cxx",
+  "top": "20",
+  "text": "Representations of infinite symmetric groups",
+  "description": "Representations of infinite symmetric groups",
+  "body": "20C32\nRepresentations of infinite symmetric groups\nRepresentations of infinite symmetric groups",
+  "defs": [
+    "20C32"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:62R10",
+  "name": "62R10 Functional data analysis",
+  "code": "62R10",
+  "level": "five",
+  "parent": "62Rxx",
+  "top": "62",
+  "text": "Functional data analysis",
+  "description": "Functional data analysis",
+  "body": "62R10\nFunctional data analysis\nFunctional data analysis",
+  "defs": [
+    "62R10"
+  ]
+}

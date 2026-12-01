@@ -1,0 +1,14 @@
+{
+  "id": "msc:34K16",
+  "name": "34K16 Heteroclinic and homoclinic orbits of functional-differential equations",
+  "code": "34K16",
+  "level": "five",
+  "parent": "34Kxx",
+  "top": "34",
+  "text": "Heteroclinic and homoclinic orbits of functional-differential equations",
+  "description": "Heteroclinic and homoclinic orbits of functional-differential equations [See also 37C29]",
+  "body": "34K16\nHeteroclinic and homoclinic orbits of functional-differential equations\nHeteroclinic and homoclinic orbits of functional-differential equations [See also 37C29]",
+  "defs": [
+    "34K16"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:65F40",
+  "name": "65F40 Numerical computation of determinants",
+  "code": "65F40",
+  "level": "five",
+  "parent": "65Fxx",
+  "top": "65",
+  "text": "Numerical computation of determinants",
+  "description": "Numerical computation of determinants",
+  "body": "65F40\nNumerical computation of determinants\nNumerical computation of determinants",
+  "defs": [
+    "65F40"
+  ]
+}

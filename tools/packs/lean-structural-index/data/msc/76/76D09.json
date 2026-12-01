@@ -1,0 +1,14 @@
+{
+  "id": "msc:76D09",
+  "name": "76D09 Viscous-inviscid interaction",
+  "code": "76D09",
+  "level": "five",
+  "parent": "76Dxx",
+  "top": "76",
+  "text": "Viscous-inviscid interaction",
+  "description": "Viscous-inviscid interaction",
+  "body": "76D09\nViscous-inviscid interaction\nViscous-inviscid interaction",
+  "defs": [
+    "76D09"
+  ]
+}

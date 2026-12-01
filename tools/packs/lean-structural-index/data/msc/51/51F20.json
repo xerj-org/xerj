@@ -1,0 +1,14 @@
+{
+  "id": "msc:51F20",
+  "name": "51F20 Congruence and orthogonality in metric geometry",
+  "code": "51F20",
+  "level": "five",
+  "parent": "51Fxx",
+  "top": "51",
+  "text": "Congruence and orthogonality in metric geometry",
+  "description": "Congruence and orthogonality in metric geometry [See also 20H05]",
+  "body": "51F20\nCongruence and orthogonality in metric geometry\nCongruence and orthogonality in metric geometry [See also 20H05]",
+  "defs": [
+    "51F20"
+  ]
+}

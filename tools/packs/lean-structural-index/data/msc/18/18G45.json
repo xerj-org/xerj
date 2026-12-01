@@ -1,0 +1,14 @@
+{
+  "id": "msc:18G45",
+  "name": "18G45 2-groups, crossed modules, crossed complexes",
+  "code": "18G45",
+  "level": "five",
+  "parent": "18Gxx",
+  "top": "18",
+  "text": "2-groups, crossed modules, crossed complexes",
+  "description": "2-groups, crossed modules, crossed complexes",
+  "body": "18G45\n2-groups, crossed modules, crossed complexes\n2-groups, crossed modules, crossed complexes",
+  "defs": [
+    "18G45"
+  ]
+}

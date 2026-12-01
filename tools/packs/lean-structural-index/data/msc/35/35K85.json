@@ -1,0 +1,14 @@
+{
+  "id": "msc:35K85",
+  "name": "35K85 Unilateral problems for linear parabolic equations and variational inequalities with linear parabolic operators",
+  "code": "35K85",
+  "level": "five",
+  "parent": "35Kxx",
+  "top": "35",
+  "text": "Unilateral problems for linear parabolic equations and variational inequalities with linear parabolic operators",
+  "description": "Unilateral problems for linear parabolic equations and variational inequalities with linear parabolic operators [See also 35R35, 49J40]",
+  "body": "35K85\nUnilateral problems for linear parabolic equations and variational inequalities with linear parabolic operators\nUnilateral problems for linear parabolic equations and variational inequalities with linear parabolic operators [See also 35R35, 49J40]",
+  "defs": [
+    "35K85"
+  ]
+}

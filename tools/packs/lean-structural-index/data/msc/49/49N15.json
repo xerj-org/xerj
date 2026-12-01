@@ -1,0 +1,14 @@
+{
+  "id": "msc:49N15",
+  "name": "49N15 Duality theory (optimization)",
+  "code": "49N15",
+  "level": "five",
+  "parent": "49Nxx",
+  "top": "49",
+  "text": "Duality theory (optimization)",
+  "description": "Duality theory (optimization) [See also 90C46]",
+  "body": "49N15\nDuality theory (optimization)\nDuality theory (optimization) [See also 90C46]",
+  "defs": [
+    "49N15"
+  ]
+}

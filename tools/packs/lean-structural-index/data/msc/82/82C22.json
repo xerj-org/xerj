@@ -1,0 +1,14 @@
+{
+  "id": "msc:82C22",
+  "name": "82C22 Interacting particle systems in time-dependent statistical mechanics",
+  "code": "82C22",
+  "level": "five",
+  "parent": "82Cxx",
+  "top": "82",
+  "text": "Interacting particle systems in time-dependent statistical mechanics",
+  "description": "Interacting particle systems in time-dependent statistical mechanics [See also 60K35]",
+  "body": "82C22\nInteracting particle systems in time-dependent statistical mechanics\nInteracting particle systems in time-dependent statistical mechanics [See also 60K35]",
+  "defs": [
+    "82C22"
+  ]
+}

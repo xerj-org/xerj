@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:1a776/mathmatic_in_elementary_number_th",
+  "name": "mathmatic_in_elementary_number_th",
+  "owner": "1a776",
+  "full_name": "1a776/mathmatic_in_elementary_number_th",
+  "repo_url": "https://github.com/1a776/IMO-",
+  "git_url": "https://github.com/1a776/IMO-",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "IMO题目的形式化2个题",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2025-10-13T10:23:02Z",
+  "updated_at_text": "updated=2025-11-10T13:50:34Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.24.0-rc1",
+  "revision": "5bd21e622cca564602dde5d21bb4514ebcdd17aa",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "mathmatic_in_elementary_number_th\n1a776/mathmatic_in_elementary_number_th\nIMO题目的形式化2个题\nlicense MIT\ntoolchain leanprover/lean4:v4.24.0-rc1\nrepo https://github.com/1a776/IMO-\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=2\nupdated updated=2025-11-10T13:50:34Z",
+  "defs": [
+    "mathmatic_in_elementary_number_th",
+    "1a776/mathmatic_in_elementary_number_th"
+  ]
+}

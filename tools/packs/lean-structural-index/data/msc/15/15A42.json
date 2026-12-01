@@ -1,0 +1,14 @@
+{
+  "id": "msc:15A42",
+  "name": "15A42 Inequalities involving eigenvalues and eigenvectors",
+  "code": "15A42",
+  "level": "five",
+  "parent": "15Axx",
+  "top": "15",
+  "text": "Inequalities involving eigenvalues and eigenvectors",
+  "description": "Inequalities involving eigenvalues and eigenvectors",
+  "body": "15A42\nInequalities involving eigenvalues and eigenvectors\nInequalities involving eigenvalues and eigenvectors",
+  "defs": [
+    "15A42"
+  ]
+}

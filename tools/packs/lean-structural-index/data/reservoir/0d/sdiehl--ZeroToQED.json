@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:sdiehl/ZeroToQED",
+  "name": "ZeroToQED",
+  "owner": "sdiehl",
+  "full_name": "sdiehl/ZeroToQED",
+  "repo_url": "https://github.com/sdiehl/zero-to-qed",
+  "git_url": "https://github.com/sdiehl/zero-to-qed",
+  "default_branch": "main",
+  "homepage": "https://sdiehl.github.io/zero-to-qed/",
+  "description": "From Zero to QED: An informal introduction to formality with Lean 4",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=136",
+  "created_at_text": "created=2025-12-13T22:49:12Z",
+  "updated_at_text": "updated=2026-11-26T12:35:48Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "revision": "ddc2866a7dd5f03ad840881b3fb8149554021402",
+  "dependencies": [
+    "batteries@0.0.0",
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=7",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "ZeroToQED\nsdiehl/ZeroToQED\nFrom Zero to QED: An informal introduction to formality with Lean 4\nlicense MIT\ntoolchain leanprover/lean4:v4.34.1\nrepo https://github.com/sdiehl/zero-to-qed\nkeywords \nmsc \ndependencies batteries@0.0.0 mathlib@0.0.0\nstars stars=136\nupdated updated=2026-11-26T12:35:48Z",
+  "defs": [
+    "ZeroToQED",
+    "sdiehl/ZeroToQED"
+  ]
+}

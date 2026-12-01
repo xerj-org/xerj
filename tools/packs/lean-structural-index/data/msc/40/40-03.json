@@ -1,0 +1,14 @@
+{
+  "id": "msc:40-03",
+  "name": "40-03 History of sequences, series, summability",
+  "code": "40-03",
+  "level": "hyphen",
+  "parent": "40-XX",
+  "top": "40",
+  "text": "History of sequences, series, summability",
+  "description": "History of sequences, series, summability [Consider also classification numbers from Section 01-XX]",
+  "body": "40-03\nHistory of sequences, series, summability\nHistory of sequences, series, summability [Consider also classification numbers from Section 01-XX]",
+  "defs": [
+    "40-03"
+  ]
+}

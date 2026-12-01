@@ -1,0 +1,14 @@
+{
+  "id": "msc:40A15",
+  "name": "40A15 Convergence and divergence of continued fractions",
+  "code": "40A15",
+  "level": "five",
+  "parent": "40Axx",
+  "top": "40",
+  "text": "Convergence and divergence of continued fractions",
+  "description": "Convergence and divergence of continued fractions [See also 30B70]",
+  "body": "40A15\nConvergence and divergence of continued fractions\nConvergence and divergence of continued fractions [See also 30B70]",
+  "defs": [
+    "40A15"
+  ]
+}

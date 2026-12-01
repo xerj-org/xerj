@@ -1,0 +1,14 @@
+{
+  "id": "msc:91A43",
+  "name": "91A43 Games involving graphs",
+  "code": "91A43",
+  "level": "five",
+  "parent": "91Axx",
+  "top": "91",
+  "text": "Games involving graphs",
+  "description": "Games involving graphs \\{For games on graphs, see also 05C57\\}",
+  "body": "91A43\nGames involving graphs\nGames involving graphs \\{For games on graphs, see also 05C57\\}",
+  "defs": [
+    "91A43"
+  ]
+}

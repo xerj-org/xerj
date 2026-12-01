@@ -1,0 +1,14 @@
+{
+  "id": "msc:20G20",
+  "name": "20G20 Linear algebraic groups over the reals, the complexes, the quaternions",
+  "code": "20G20",
+  "level": "five",
+  "parent": "20Gxx",
+  "top": "20",
+  "text": "Linear algebraic groups over the reals, the complexes, the quaternions",
+  "description": "Linear algebraic groups over the reals, the complexes, the quaternions",
+  "body": "20G20\nLinear algebraic groups over the reals, the complexes, the quaternions\nLinear algebraic groups over the reals, the complexes, the quaternions",
+  "defs": [
+    "20G20"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:47S20",
+  "name": "47S20 Nonstandard operator theory",
+  "code": "47S20",
+  "level": "five",
+  "parent": "47Sxx",
+  "top": "47",
+  "text": "Nonstandard operator theory",
+  "description": "Nonstandard operator theory [See also 03H05]",
+  "body": "47S20\nNonstandard operator theory\nNonstandard operator theory [See also 03H05]",
+  "defs": [
+    "47S20"
+  ]
+}

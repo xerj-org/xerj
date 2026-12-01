@@ -1,0 +1,14 @@
+{
+  "id": "msc:47H11",
+  "name": "47H11 Degree theory for nonlinear operators",
+  "code": "47H11",
+  "level": "five",
+  "parent": "47Hxx",
+  "top": "47",
+  "text": "Degree theory for nonlinear operators",
+  "description": "Degree theory for nonlinear operators [See also 55M25, 58C30]",
+  "body": "47H11\nDegree theory for nonlinear operators\nDegree theory for nonlinear operators [See also 55M25, 58C30]",
+  "defs": [
+    "47H11"
+  ]
+}

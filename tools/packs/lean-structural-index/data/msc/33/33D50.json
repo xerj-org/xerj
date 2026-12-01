@@ -1,0 +1,14 @@
+{
+  "id": "msc:33D50",
+  "name": "33D50 Orthogonal polynomials and functions in several variables expressible in terms of basic hypergeometric functions in one variable",
+  "code": "33D50",
+  "level": "five",
+  "parent": "33Dxx",
+  "top": "33",
+  "text": "Orthogonal polynomials and functions in several variables expressible in terms of basic hypergeometric functions in one variable",
+  "description": "Orthogonal polynomials and functions in several variables expressible in terms of basic hypergeometric functions in one variable",
+  "body": "33D50\nOrthogonal polynomials and functions in several variables expressible in terms of basic hypergeometric functions in one variable\nOrthogonal polynomials and functions in several variables expressible in terms of basic hypergeometric functions in one variable",
+  "defs": [
+    "33D50"
+  ]
+}

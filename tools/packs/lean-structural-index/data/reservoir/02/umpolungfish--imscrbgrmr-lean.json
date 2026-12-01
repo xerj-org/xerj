@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:umpolungfish/imscrbgrmr-lean",
+  "name": "imscrbgrmr-lean",
+  "owner": "umpolungfish",
+  "full_name": "umpolungfish/imscrbgrmr-lean",
+  "repo_url": "https://github.com/umpolungfish/Imscribing_Grammar",
+  "git_url": "https://github.com/umpolungfish/Imscribing_Grammar",
+  "default_branch": "main",
+  "homepage": "https://imscribe.com/",
+  "description": "A 12-primitive measurement apparatus for the structural type of any system — 17,280,000-address Crystal of Types",
+  "package_license": "Unlicense",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2026-05-01T18:45:11Z",
+  "updated_at_text": "updated=2026-07-26T01:42:23Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.28.0",
+  "revision": "6505fe2322129a3933ef2777c06c2de569bc6174",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "imscrbgrmr-lean\numpolungfish/imscrbgrmr-lean\nA 12-primitive measurement apparatus for the structural type of any system — 17,280,000-address Crystal of Types\nlicense Unlicense\ntoolchain leanprover/lean4:v4.28.0\nrepo https://github.com/umpolungfish/Imscribing_Grammar\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=2\nupdated updated=2026-07-26T01:42:23Z",
+  "defs": [
+    "imscrbgrmr-lean",
+    "umpolungfish/imscrbgrmr-lean"
+  ]
+}

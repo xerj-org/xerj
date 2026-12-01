@@ -1,0 +1,14 @@
+{
+  "id": "msc:51E05",
+  "name": "51E05 General block designs in finite geometry",
+  "code": "51E05",
+  "level": "five",
+  "parent": "51Exx",
+  "top": "51",
+  "text": "General block designs in finite geometry",
+  "description": "General block designs in finite geometry [See also 05B05]",
+  "body": "51E05\nGeneral block designs in finite geometry\nGeneral block designs in finite geometry [See also 05B05]",
+  "defs": [
+    "51E05"
+  ]
+}

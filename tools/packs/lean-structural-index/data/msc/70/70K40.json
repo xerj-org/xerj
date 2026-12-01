@@ -1,0 +1,14 @@
+{
+  "id": "msc:70K40",
+  "name": "70K40 Forced motions for nonlinear problems in mechanics",
+  "code": "70K40",
+  "level": "five",
+  "parent": "70Kxx",
+  "top": "70",
+  "text": "Forced motions for nonlinear problems in mechanics",
+  "description": "Forced motions for nonlinear problems in mechanics",
+  "body": "70K40\nForced motions for nonlinear problems in mechanics\nForced motions for nonlinear problems in mechanics",
+  "defs": [
+    "70K40"
+  ]
+}

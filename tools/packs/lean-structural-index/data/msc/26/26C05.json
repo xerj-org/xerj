@@ -1,0 +1,14 @@
+{
+  "id": "msc:26C05",
+  "name": "26C05 Real polynomials: analytic properties, etc.",
+  "code": "26C05",
+  "level": "five",
+  "parent": "26Cxx",
+  "top": "26",
+  "text": "Real polynomials: analytic properties, etc.",
+  "description": "Real polynomials: analytic properties, etc. [See also 12Dxx, 12Exx]",
+  "body": "26C05\nReal polynomials: analytic properties, etc.\nReal polynomials: analytic properties, etc. [See also 12Dxx, 12Exx]",
+  "defs": [
+    "26C05"
+  ]
+}

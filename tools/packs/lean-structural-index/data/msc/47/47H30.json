@@ -1,0 +1,14 @@
+{
+  "id": "msc:47H30",
+  "name": "47H30 Particular nonlinear operators (superposition, Hammerstein, Nemytski?, Uryson, etc.)",
+  "code": "47H30",
+  "level": "five",
+  "parent": "47Hxx",
+  "top": "47",
+  "text": "Particular nonlinear operators (superposition, Hammerstein, Nemytski?, Uryson, etc.)",
+  "description": "Particular nonlinear operators (superposition, Hammerstein, Nemytski?, Uryson, etc.) [See also 45Gxx, 45P05]",
+  "body": "47H30\nParticular nonlinear operators (superposition, Hammerstein, Nemytski?, Uryson, etc.)\nParticular nonlinear operators (superposition, Hammerstein, Nemytski?, Uryson, etc.) [See also 45Gxx, 45P05]",
+  "defs": [
+    "47H30"
+  ]
+}

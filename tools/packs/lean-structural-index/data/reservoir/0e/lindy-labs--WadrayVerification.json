@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:lindy-labs/WadrayVerification",
+  "name": "WadrayVerification",
+  "owner": "lindy-labs",
+  "full_name": "lindy-labs/WadrayVerification",
+  "repo_url": "https://github.com/lindy-labs/wadray_verification",
+  "git_url": "https://github.com/lindy-labs/wadray_verification",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Verification of the Wadray library",
+  "package_license": "GPL-3.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2024-01-02T09:42:56Z",
+  "updated_at_text": "updated=2024-06-21T16:04:03Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.9.0-rc2",
+  "revision": "2e0d2e5d2397fd3cdfd1ff289674e915d5ed5905",
+  "dependencies": [
+    "corelib_verification@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "WadrayVerification\nlindy-labs/WadrayVerification\nVerification of the Wadray library\nlicense GPL-3.0\ntoolchain leanprover/lean4:v4.9.0-rc2\nrepo https://github.com/lindy-labs/wadray_verification\nkeywords \nmsc \ndependencies corelib_verification@0.0.0\nstars stars=2\nupdated updated=2024-06-21T16:04:03Z",
+  "defs": [
+    "WadrayVerification",
+    "lindy-labs/WadrayVerification"
+  ]
+}

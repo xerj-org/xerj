@@ -1,0 +1,14 @@
+{
+  "id": "msc:82D25",
+  "name": "82D25 Statistical mechanics of crystals",
+  "code": "82D25",
+  "level": "five",
+  "parent": "82Dxx",
+  "top": "82",
+  "text": "Statistical mechanics of crystals",
+  "description": "Statistical mechanics of crystals \\{For crystallographic group theory, see 20H15\\}",
+  "body": "82D25\nStatistical mechanics of crystals\nStatistical mechanics of crystals \\{For crystallographic group theory, see 20H15\\}",
+  "defs": [
+    "82D25"
+  ]
+}

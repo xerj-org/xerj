@@ -1,0 +1,14 @@
+{
+  "id": "msc:14B10",
+  "name": "14B10 Infinitesimal methods in algebraic geometry",
+  "code": "14B10",
+  "level": "five",
+  "parent": "14Bxx",
+  "top": "14",
+  "text": "Infinitesimal methods in algebraic geometry",
+  "description": "Infinitesimal methods in algebraic geometry [See also 13D10]",
+  "body": "14B10\nInfinitesimal methods in algebraic geometry\nInfinitesimal methods in algebraic geometry [See also 13D10]",
+  "defs": [
+    "14B10"
+  ]
+}

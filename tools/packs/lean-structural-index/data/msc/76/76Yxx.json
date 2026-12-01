@@ -1,0 +1,14 @@
+{
+  "id": "msc:76Yxx",
+  "name": "76Yxx Quantum hydrodynamics and relativistic hydrodynamics",
+  "code": "76Yxx",
+  "level": "three",
+  "parent": "76-XX",
+  "top": "76",
+  "text": "Quantum hydrodynamics and relativistic hydrodynamics",
+  "description": "Quantum hydrodynamics and relativistic hydrodynamics [See also 82D50, 83C55, 85A30]",
+  "body": "76Yxx\nQuantum hydrodynamics and relativistic hydrodynamics\nQuantum hydrodynamics and relativistic hydrodynamics [See also 82D50, 83C55, 85A30]",
+  "defs": [
+    "76Yxx"
+  ]
+}

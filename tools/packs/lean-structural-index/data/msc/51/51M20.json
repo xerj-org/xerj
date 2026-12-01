@@ -1,0 +1,14 @@
+{
+  "id": "msc:51M20",
+  "name": "51M20 Polyhedra and polytopes; regular figures, division of spaces",
+  "code": "51M20",
+  "level": "five",
+  "parent": "51Mxx",
+  "top": "51",
+  "text": "Polyhedra and polytopes; regular figures, division of spaces",
+  "description": "Polyhedra and polytopes; regular figures, division of spaces [See also 51F15]",
+  "body": "51M20\nPolyhedra and polytopes; regular figures, division of spaces\nPolyhedra and polytopes; regular figures, division of spaces [See also 51F15]",
+  "defs": [
+    "51M20"
+  ]
+}

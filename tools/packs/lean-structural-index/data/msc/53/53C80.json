@@ -1,0 +1,14 @@
+{
+  "id": "msc:53C80",
+  "name": "53C80 Applications of global differential geometry to the sciences",
+  "code": "53C80",
+  "level": "five",
+  "parent": "53Cxx",
+  "top": "53",
+  "text": "Applications of global differential geometry to the sciences",
+  "description": "Applications of global differential geometry to the sciences",
+  "body": "53C80\nApplications of global differential geometry to the sciences\nApplications of global differential geometry to the sciences",
+  "defs": [
+    "53C80"
+  ]
+}

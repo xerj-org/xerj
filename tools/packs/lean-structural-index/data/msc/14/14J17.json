@@ -1,0 +1,14 @@
+{
+  "id": "msc:14J17",
+  "name": "14J17 Singularities of surfaces or higher-dimensional varieties",
+  "code": "14J17",
+  "level": "five",
+  "parent": "14Jxx",
+  "top": "14",
+  "text": "Singularities of surfaces or higher-dimensional varieties",
+  "description": "Singularities of surfaces or higher-dimensional varieties [See also 14B05, 14E15, 32S05, 32S25]",
+  "body": "14J17\nSingularities of surfaces or higher-dimensional varieties\nSingularities of surfaces or higher-dimensional varieties [See also 14B05, 14E15, 32S05, 32S25]",
+  "defs": [
+    "14J17"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:68M14",
+  "name": "68M14 Distributed systems",
+  "code": "68M14",
+  "level": "five",
+  "parent": "68Mxx",
+  "top": "68",
+  "text": "Distributed systems",
+  "description": "Distributed systems",
+  "body": "68M14\nDistributed systems\nDistributed systems",
+  "defs": [
+    "68M14"
+  ]
+}

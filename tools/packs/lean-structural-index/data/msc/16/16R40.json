@@ -1,0 +1,14 @@
+{
+  "id": "msc:16R40",
+  "name": "16R40 Identities other than those of matrices over commutative rings",
+  "code": "16R40",
+  "level": "five",
+  "parent": "16Rxx",
+  "top": "16",
+  "text": "Identities other than those of matrices over commutative rings",
+  "description": "Identities other than those of matrices over commutative rings",
+  "body": "16R40\nIdentities other than those of matrices over commutative rings\nIdentities other than those of matrices over commutative rings",
+  "defs": [
+    "16R40"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:40Gxx",
+  "name": "40Gxx Special methods of summability",
+  "code": "40Gxx",
+  "level": "three",
+  "parent": "40-XX",
+  "top": "40",
+  "text": "Special methods of summability",
+  "description": "Special methods of summability",
+  "body": "40Gxx\nSpecial methods of summability\nSpecial methods of summability",
+  "defs": [
+    "40Gxx"
+  ]
+}

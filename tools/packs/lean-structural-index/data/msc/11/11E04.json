@@ -1,0 +1,14 @@
+{
+  "id": "msc:11E04",
+  "name": "11E04 Quadratic forms over general fields",
+  "code": "11E04",
+  "level": "five",
+  "parent": "11Exx",
+  "top": "11",
+  "text": "Quadratic forms over general fields",
+  "description": "Quadratic forms over general fields",
+  "body": "11E04\nQuadratic forms over general fields\nQuadratic forms over general fields",
+  "defs": [
+    "11E04"
+  ]
+}

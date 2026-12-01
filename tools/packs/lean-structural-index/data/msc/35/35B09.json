@@ -1,0 +1,14 @@
+{
+  "id": "msc:35B09",
+  "name": "35B09 Positive solutions to PDEs",
+  "code": "35B09",
+  "level": "five",
+  "parent": "35Bxx",
+  "top": "35",
+  "text": "Positive solutions to PDEs",
+  "description": "Positive solutions to PDEs",
+  "body": "35B09\nPositive solutions to PDEs\nPositive solutions to PDEs",
+  "defs": [
+    "35B09"
+  ]
+}

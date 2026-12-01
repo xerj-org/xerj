@@ -1,0 +1,14 @@
+{
+  "id": "msc:35R07",
+  "name": "35R07 PDEs on time scales",
+  "code": "35R07",
+  "level": "five",
+  "parent": "35Rxx",
+  "top": "35",
+  "text": "PDEs on time scales",
+  "description": "PDEs on time scales",
+  "body": "35R07\nPDEs on time scales\nPDEs on time scales",
+  "defs": [
+    "35R07"
+  ]
+}

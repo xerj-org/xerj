@@ -1,0 +1,14 @@
+{
+  "id": "msc:70H99",
+  "name": "70H99 Hamiltonian and Lagrangian mechanics",
+  "code": "70H99",
+  "level": "five",
+  "parent": "70Hxx",
+  "top": "70",
+  "text": "Hamiltonian and Lagrangian mechanics",
+  "description": "None of the above, but in this section",
+  "body": "70H99\nHamiltonian and Lagrangian mechanics\nNone of the above, but in this section",
+  "defs": [
+    "70H99"
+  ]
+}

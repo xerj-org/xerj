@@ -1,0 +1,14 @@
+{
+  "id": "msc:53C75",
+  "name": "53C75 Geometric orders, order geometry",
+  "code": "53C75",
+  "level": "five",
+  "parent": "53Cxx",
+  "top": "53",
+  "text": "Geometric orders, order geometry",
+  "description": "Geometric orders, order geometry [See also 51Lxx]",
+  "body": "53C75\nGeometric orders, order geometry\nGeometric orders, order geometry [See also 51Lxx]",
+  "defs": [
+    "53C75"
+  ]
+}

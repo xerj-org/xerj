@@ -1,0 +1,30 @@
+[
+  {
+    "id": "ix:pair:e25d6aa31729a0e67a23c4854b09adf4ab5bcaf42aa1f0bea555be26654651ce",
+    "name": "constant-pair e25d6aa31729",
+    "kind": "inverted-const-pair",
+    "const_pair_fp": "e25d6aa31729a0e67a23c4854b09adf4ab5bcaf42aa1f0bea555be26654651ce",
+    "decl_ids": [
+      "lean:Mathlib.Geometry.Euclidean.Angle.Unoriented.RightAngle:InnerProductGeometry.angle_add_eq_arcsin_of_inner_eq_zero"
+    ],
+    "count": "n=1",
+    "body": "constant-pair e25d6aa31729a0e67a23c4854b09adf4ab5bcaf42aa1f0bea555be26654651ce\nlean:Mathlib.Geometry.Euclidean.Angle.Unoriented.RightAngle:InnerProductGeometry.angle_add_eq_arcsin_of_inner_eq_zero",
+    "defs": [
+      "e25d6aa31729a0e67a23c4854b09adf4ab5bcaf42aa1f0bea555be26654651ce"
+    ]
+  },
+  {
+    "id": "ix:pair:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "name": "constant-pair e3b0c44298fc",
+    "kind": "inverted-const-pair",
+    "const_pair_fp": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "decl_ids": [
+      "lean:Mathlib.Topology.Spectral.Basic:SpectralSpace"
+    ],
+    "count": "n=1",
+    "body": "constant-pair e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\nlean:Mathlib.Topology.Spectral.Basic:SpectralSpace",
+    "defs": [
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ]
+  }
+]

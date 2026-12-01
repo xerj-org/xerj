@@ -1,0 +1,14 @@
+{
+  "id": "msc:60G30",
+  "name": "60G30 Continuity and singularity of induced measures",
+  "code": "60G30",
+  "level": "five",
+  "parent": "60Gxx",
+  "top": "60",
+  "text": "Continuity and singularity of induced measures",
+  "description": "Continuity and singularity of induced measures",
+  "body": "60G30\nContinuity and singularity of induced measures\nContinuity and singularity of induced measures",
+  "defs": [
+    "60G30"
+  ]
+}

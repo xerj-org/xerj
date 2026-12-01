@@ -1,0 +1,14 @@
+{
+  "id": "msc:11L26",
+  "name": "11L26 Sums over arbitrary intervals",
+  "code": "11L26",
+  "level": "five",
+  "parent": "11Lxx",
+  "top": "11",
+  "text": "Sums over arbitrary intervals",
+  "description": "Sums over arbitrary intervals",
+  "body": "11L26\nSums over arbitrary intervals\nSums over arbitrary intervals",
+  "defs": [
+    "11L26"
+  ]
+}

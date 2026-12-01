@@ -1,0 +1,14 @@
+{
+  "id": "msc:32G15",
+  "name": "32G15 Moduli of Riemann surfaces, Teichmüller theory (complex-analytic aspects in several variables)",
+  "code": "32G15",
+  "level": "five",
+  "parent": "32Gxx",
+  "top": "32",
+  "text": "Moduli of Riemann surfaces, Teichmüller theory (complex-analytic aspects in several variables)",
+  "description": "Moduli of Riemann surfaces, Teichmüller theory (complex-analytic aspects in several variables) [See also 14H15, 30Fxx]",
+  "body": "32G15\nModuli of Riemann surfaces, Teichmüller theory (complex-analytic aspects in several variables)\nModuli of Riemann surfaces, Teichmüller theory (complex-analytic aspects in several variables) [See also 14H15, 30Fxx]",
+  "defs": [
+    "32G15"
+  ]
+}

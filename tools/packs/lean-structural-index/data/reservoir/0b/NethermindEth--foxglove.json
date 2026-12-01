@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:NethermindEth/foxglove",
+  "name": "foxglove",
+  "owner": "NethermindEth",
+  "full_name": "NethermindEth/foxglove",
+  "repo_url": "https://github.com/NethermindEth/Foxglove",
+  "git_url": "https://github.com/NethermindEth/Foxglove",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "A formalisation of Foxglove, a modification of the Bluebell paper (See https://arxiv.org/pdf/2402.18708), adapted to functional programs.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2026-09-08T05:04:59Z",
+  "updated_at_text": "updated=2026-11-13T11:24:26Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.34.0",
+  "revision": "526a6965e2ec0a25c9a390996be6a0dcb595ca85",
+  "dependencies": [
+    "VCVio@0.0.0",
+    "iris-lean@0.0.0",
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=10",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "foxglove\nNethermindEth/foxglove\nA formalisation of Foxglove, a modification of the Bluebell paper (See https://arxiv.org/pdf/2402.18708), adapted to functional programs.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.34.0\nrepo https://github.com/NethermindEth/Foxglove\nkeywords \nmsc \ndependencies VCVio@0.0.0 iris-lean@0.0.0 leanprover-community/mathlib@0.0.0\nstars stars=2\nupdated updated=2026-11-13T11:24:26Z",
+  "defs": [
+    "foxglove",
+    "NethermindEth/foxglove"
+  ]
+}

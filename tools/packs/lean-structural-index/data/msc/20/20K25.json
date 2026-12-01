@@ -1,0 +1,14 @@
+{
+  "id": "msc:20K25",
+  "name": "20K25 Direct sums, direct products, etc. for abelian groups",
+  "code": "20K25",
+  "level": "five",
+  "parent": "20Kxx",
+  "top": "20",
+  "text": "Direct sums, direct products, etc. for abelian groups",
+  "description": "Direct sums, direct products, etc. for abelian groups",
+  "body": "20K25\nDirect sums, direct products, etc. for abelian groups\nDirect sums, direct products, etc. for abelian groups",
+  "defs": [
+    "20K25"
+  ]
+}

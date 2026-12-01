@@ -1,0 +1,14 @@
+{
+  "id": "msc:40A20",
+  "name": "40A20 Convergence and divergence of infinite products",
+  "code": "40A20",
+  "level": "five",
+  "parent": "40Axx",
+  "top": "40",
+  "text": "Convergence and divergence of infinite products",
+  "description": "Convergence and divergence of infinite products",
+  "body": "40A20\nConvergence and divergence of infinite products\nConvergence and divergence of infinite products",
+  "defs": [
+    "40A20"
+  ]
+}

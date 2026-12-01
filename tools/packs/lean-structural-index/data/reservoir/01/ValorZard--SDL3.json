@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:ValorZard/SDL3",
+  "name": "SDL3",
+  "owner": "ValorZard",
+  "full_name": "ValorZard/SDL3",
+  "repo_url": "https://github.com/ValorZard/lean-sdl3",
+  "git_url": "https://github.com/ValorZard/lean-sdl3",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=17",
+  "created_at_text": "created=2025-09-20T23:11:43Z",
+  "updated_at_text": "updated=2026-02-24T10:40:49Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.23.0",
+  "revision": "0134d7bf5538b1f55aba39822e484d9747f0f550",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "SDL3\nValorZard/SDL3\n\nlicense MIT\ntoolchain leanprover/lean4:v4.23.0\nrepo https://github.com/ValorZard/lean-sdl3\nkeywords \nmsc \ndependencies \nstars stars=17\nupdated updated=2026-02-24T10:40:49Z",
+  "defs": [
+    "SDL3",
+    "ValorZard/SDL3"
+  ]
+}

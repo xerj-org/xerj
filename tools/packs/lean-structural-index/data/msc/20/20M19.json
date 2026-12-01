@@ -1,0 +1,14 @@
+{
+  "id": "msc:20M19",
+  "name": "20M19 Orthodox semigroups",
+  "code": "20M19",
+  "level": "five",
+  "parent": "20Mxx",
+  "top": "20",
+  "text": "Orthodox semigroups",
+  "description": "Orthodox semigroups",
+  "body": "20M19\nOrthodox semigroups\nOrthodox semigroups",
+  "defs": [
+    "20M19"
+  ]
+}

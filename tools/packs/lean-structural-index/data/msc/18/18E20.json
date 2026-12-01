@@ -1,0 +1,14 @@
+{
+  "id": "msc:18E20",
+  "name": "18E20 Categorical embedding theorems",
+  "code": "18E20",
+  "level": "five",
+  "parent": "18Exx",
+  "top": "18",
+  "text": "Categorical embedding theorems",
+  "description": "Categorical embedding theorems [See also 18B15]",
+  "body": "18E20\nCategorical embedding theorems\nCategorical embedding theorems [See also 18B15]",
+  "defs": [
+    "18E20"
+  ]
+}

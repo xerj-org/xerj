@@ -1,0 +1,14 @@
+{
+  "id": "msc:17D05",
+  "name": "17D05 Alternative rings",
+  "code": "17D05",
+  "level": "five",
+  "parent": "17Dxx",
+  "top": "17",
+  "text": "Alternative rings",
+  "description": "Alternative rings",
+  "body": "17D05\nAlternative rings\nAlternative rings",
+  "defs": [
+    "17D05"
+  ]
+}

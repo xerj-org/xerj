@@ -1,0 +1,14 @@
+{
+  "id": "msc:51B15",
+  "name": "51B15 Laguerre geometries",
+  "code": "51B15",
+  "level": "five",
+  "parent": "51Bxx",
+  "top": "51",
+  "text": "Laguerre geometries",
+  "description": "Laguerre geometries",
+  "body": "51B15\nLaguerre geometries\nLaguerre geometries",
+  "defs": [
+    "51B15"
+  ]
+}

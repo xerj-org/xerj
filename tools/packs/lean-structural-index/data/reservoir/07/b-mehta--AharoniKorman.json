@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:b-mehta/AharoniKorman",
+  "name": "AharoniKorman",
+  "owner": "b-mehta",
+  "full_name": "b-mehta/AharoniKorman",
+  "repo_url": "https://github.com/b-mehta/AharoniKorman",
+  "git_url": "https://github.com/b-mehta/AharoniKorman",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "Disproof of the Aharoni–Korman conjecture",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=12",
+  "created_at_text": "created=2025-01-14T20:12:59Z",
+  "updated_at_text": "updated=2025-12-01T23:46:31Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.16.0-rc2",
+  "revision": "ea16ed47faa49d6d815c8fb397b02e71b231781b",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "AharoniKorman\nb-mehta/AharoniKorman\nDisproof of the Aharoni–Korman conjecture\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.16.0-rc2\nrepo https://github.com/b-mehta/AharoniKorman\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=12\nupdated updated=2025-12-01T23:46:31Z",
+  "defs": [
+    "AharoniKorman",
+    "b-mehta/AharoniKorman"
+  ]
+}

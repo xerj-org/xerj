@@ -1,0 +1,14 @@
+{
+  "id": "msc:46S20",
+  "name": "46S20 Nonstandard functional analysis",
+  "code": "46S20",
+  "level": "five",
+  "parent": "46Sxx",
+  "top": "46",
+  "text": "Nonstandard functional analysis",
+  "description": "Nonstandard functional analysis [See also 03H05]",
+  "body": "46S20\nNonstandard functional analysis\nNonstandard functional analysis [See also 03H05]",
+  "defs": [
+    "46S20"
+  ]
+}

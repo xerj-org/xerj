@@ -1,0 +1,14 @@
+{
+  "id": "msc:11G09",
+  "name": "11G09 Drinfel'd modules; higher-dimensional motives, etc.",
+  "code": "11G09",
+  "level": "five",
+  "parent": "11Gxx",
+  "top": "11",
+  "text": "Drinfel'd modules; higher-dimensional motives, etc.",
+  "description": "Drinfel'd modules; higher-dimensional motives, etc. [See also 14L05]",
+  "body": "11G09\nDrinfel'd modules; higher-dimensional motives, etc.\nDrinfel'd modules; higher-dimensional motives, etc. [See also 14L05]",
+  "defs": [
+    "11G09"
+  ]
+}

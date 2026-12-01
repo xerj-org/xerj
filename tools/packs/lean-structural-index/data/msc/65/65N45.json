@@ -1,0 +1,14 @@
+{
+  "id": "msc:65N45",
+  "name": "65N45 Method of contraction of the boundary for boundary value problems involving PDEs",
+  "code": "65N45",
+  "level": "five",
+  "parent": "65Nxx",
+  "top": "65",
+  "text": "Method of contraction of the boundary for boundary value problems involving PDEs",
+  "description": "Method of contraction of the boundary for boundary value problems involving PDEs",
+  "body": "65N45\nMethod of contraction of the boundary for boundary value problems involving PDEs\nMethod of contraction of the boundary for boundary value problems involving PDEs",
+  "defs": [
+    "65N45"
+  ]
+}

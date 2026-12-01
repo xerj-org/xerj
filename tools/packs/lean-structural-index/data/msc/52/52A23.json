@@ -1,0 +1,14 @@
+{
+  "id": "msc:52A23",
+  "name": "52A23 Asymptotic theory of convex bodies",
+  "code": "52A23",
+  "level": "five",
+  "parent": "52Axx",
+  "top": "52",
+  "text": "Asymptotic theory of convex bodies",
+  "description": "Asymptotic theory of convex bodies [See also 46B06]",
+  "body": "52A23\nAsymptotic theory of convex bodies\nAsymptotic theory of convex bodies [See also 46B06]",
+  "defs": [
+    "52A23"
+  ]
+}

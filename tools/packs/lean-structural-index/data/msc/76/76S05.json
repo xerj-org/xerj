@@ -1,0 +1,14 @@
+{
+  "id": "msc:76S05",
+  "name": "76S05 Flows in porous media; filtration; seepage",
+  "code": "76S05",
+  "level": "five",
+  "parent": "76Sxx",
+  "top": "76",
+  "text": "Flows in porous media; filtration; seepage",
+  "description": "Flows in porous media; filtration; seepage",
+  "body": "76S05\nFlows in porous media; filtration; seepage\nFlows in porous media; filtration; seepage",
+  "defs": [
+    "76S05"
+  ]
+}

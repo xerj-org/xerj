@@ -1,0 +1,14 @@
+{
+  "id": "msc:74S05",
+  "name": "74S05 Finite element methods applied to problems in solid mechanics",
+  "code": "74S05",
+  "level": "five",
+  "parent": "74Sxx",
+  "top": "74",
+  "text": "Finite element methods applied to problems in solid mechanics",
+  "description": "Finite element methods applied to problems in solid mechanics",
+  "body": "74S05\nFinite element methods applied to problems in solid mechanics\nFinite element methods applied to problems in solid mechanics",
+  "defs": [
+    "74S05"
+  ]
+}

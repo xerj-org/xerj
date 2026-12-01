@@ -1,0 +1,14 @@
+{
+  "id": "msc:11B73",
+  "name": "11B73 Bell and Stirling numbers",
+  "code": "11B73",
+  "level": "five",
+  "parent": "11Bxx",
+  "top": "11",
+  "text": "Bell and Stirling numbers",
+  "description": "Bell and Stirling numbers",
+  "body": "11B73\nBell and Stirling numbers\nBell and Stirling numbers",
+  "defs": [
+    "11B73"
+  ]
+}

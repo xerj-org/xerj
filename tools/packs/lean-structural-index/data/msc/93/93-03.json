@@ -1,0 +1,14 @@
+{
+  "id": "msc:93-03",
+  "name": "93-03 History of systems and control theory",
+  "code": "93-03",
+  "level": "hyphen",
+  "parent": "93-XX",
+  "top": "93",
+  "text": "History of systems and control theory",
+  "description": "History of systems and control theory [Consider also classification numbers from Section 01-XX]",
+  "body": "93-03\nHistory of systems and control theory\nHistory of systems and control theory [Consider also classification numbers from Section 01-XX]",
+  "defs": [
+    "93-03"
+  ]
+}

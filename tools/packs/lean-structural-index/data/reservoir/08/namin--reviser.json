@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:namin/reviser",
+  "name": "reviser",
+  "owner": "namin",
+  "full_name": "namin/reviser",
+  "repo_url": "https://github.com/namin/reviser",
+  "git_url": "https://github.com/namin/reviser",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "LCF checks theorem construction; reviser checks belief revision",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=3",
+  "created_at_text": "created=2026-05-08T01:03:01Z",
+  "updated_at_text": "updated=2026-06-19T04:38:39Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.30.0",
+  "revision": "34ea0476ca44f62f0e24c0d185de66aac2f46408",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "reviser\nnamin/reviser\nLCF checks theorem construction; reviser checks belief revision\nlicense MIT\ntoolchain leanprover/lean4:v4.30.0\nrepo https://github.com/namin/reviser\nkeywords \nmsc \ndependencies \nstars stars=3\nupdated updated=2026-06-19T04:38:39Z",
+  "defs": [
+    "reviser",
+    "namin/reviser"
+  ]
+}

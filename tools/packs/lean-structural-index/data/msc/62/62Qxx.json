@@ -1,0 +1,14 @@
+{
+  "id": "msc:62Qxx",
+  "name": "62Qxx Statistical tables",
+  "code": "62Qxx",
+  "level": "three",
+  "parent": "62-XX",
+  "top": "62",
+  "text": "Statistical tables",
+  "description": "Statistical tables",
+  "body": "62Qxx\nStatistical tables\nStatistical tables",
+  "defs": [
+    "62Qxx"
+  ]
+}

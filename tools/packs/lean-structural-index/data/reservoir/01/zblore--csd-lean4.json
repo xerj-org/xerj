@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:zblore/csd-lean4",
+  "name": "csd-lean4",
+  "owner": "zblore",
+  "full_name": "zblore/csd-lean4",
+  "repo_url": "https://github.com/zblore/csd-lean4",
+  "git_url": "https://github.com/zblore/csd-lean4",
+  "default_branch": "main",
+  "homepage": "https://www.constraintsurfacedynamics.com",
+  "description": "Lean 4 formalisation of a deterministic reconstruction of finite-dimensional quantum mechanics: the Born rule as a Liouville volume ratio",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=7",
+  "created_at_text": "created=2026-03-27T21:50:31Z",
+  "updated_at_text": "updated=2026-11-19T21:18:39Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.34.0",
+  "revision": "f0c78dd5f23269083805927c7a80e28e4531dbb8",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "csd-lean4\nzblore/csd-lean4\nLean 4 formalisation of a deterministic reconstruction of finite-dimensional quantum mechanics: the Born rule as a Liouville volume ratio\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.34.0\nrepo https://github.com/zblore/csd-lean4\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=7\nupdated updated=2026-11-19T21:18:39Z",
+  "defs": [
+    "csd-lean4",
+    "zblore/csd-lean4"
+  ]
+}

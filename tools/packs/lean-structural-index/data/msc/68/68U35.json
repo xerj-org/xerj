@@ -1,0 +1,14 @@
+{
+  "id": "msc:68U35",
+  "name": "68U35 Computing methodologies for information systems (hypertext navigation, interfaces, decision support, etc.)",
+  "code": "68U35",
+  "level": "five",
+  "parent": "68Uxx",
+  "top": "68",
+  "text": "Computing methodologies for information systems (hypertext navigation, interfaces, decision support, etc.)",
+  "description": "Computing methodologies for information systems (hypertext navigation, interfaces, decision support, etc.) [See also 68M11]",
+  "body": "68U35\nComputing methodologies for information systems (hypertext navigation, interfaces, decision support, etc.)\nComputing methodologies for information systems (hypertext navigation, interfaces, decision support, etc.) [See also 68M11]",
+  "defs": [
+    "68U35"
+  ]
+}

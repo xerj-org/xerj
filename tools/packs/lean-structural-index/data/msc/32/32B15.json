@@ -1,0 +1,14 @@
+{
+  "id": "msc:32B15",
+  "name": "32B15 Analytic subsets of affine space",
+  "code": "32B15",
+  "level": "five",
+  "parent": "32Bxx",
+  "top": "32",
+  "text": "Analytic subsets of affine space",
+  "description": "Analytic subsets of affine space",
+  "body": "32B15\nAnalytic subsets of affine space\nAnalytic subsets of affine space",
+  "defs": [
+    "32B15"
+  ]
+}

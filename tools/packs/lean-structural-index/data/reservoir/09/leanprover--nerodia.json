@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:leanprover/nerodia",
+  "name": "nerodia",
+  "owner": "leanprover",
+  "full_name": "leanprover/nerodia",
+  "repo_url": "https://github.com/leanprover/nerodia",
+  "git_url": "https://github.com/leanprover/nerodia",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "Write Python modules in Lean! (WIP)",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=0",
+  "created_at_text": "created=2026-03-30T20:46:24Z",
+  "updated_at_text": "updated=2026-08-10T04:32:17Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.33.0-rc1",
+  "revision": "6f5d99c498be7d72f740b2a0a18763f6e7a221b3",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "nerodia\nleanprover/nerodia\nWrite Python modules in Lean! (WIP)\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.33.0-rc1\nrepo https://github.com/leanprover/nerodia\nkeywords \nmsc \ndependencies \nstars stars=0\nupdated updated=2026-08-10T04:32:17Z",
+  "defs": [
+    "nerodia",
+    "leanprover/nerodia"
+  ]
+}

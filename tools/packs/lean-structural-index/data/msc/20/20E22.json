@@ -1,0 +1,14 @@
+{
+  "id": "msc:20E22",
+  "name": "20E22 Extensions, wreath products, and other compositions of groups",
+  "code": "20E22",
+  "level": "five",
+  "parent": "20Exx",
+  "top": "20",
+  "text": "Extensions, wreath products, and other compositions of groups",
+  "description": "Extensions, wreath products, and other compositions of groups [See also 20J05]",
+  "body": "20E22\nExtensions, wreath products, and other compositions of groups\nExtensions, wreath products, and other compositions of groups [See also 20J05]",
+  "defs": [
+    "20E22"
+  ]
+}

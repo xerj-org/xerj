@@ -1,0 +1,14 @@
+{
+  "id": "msc:35B41",
+  "name": "35B41 Attractors",
+  "code": "35B41",
+  "level": "five",
+  "parent": "35Bxx",
+  "top": "35",
+  "text": "Attractors",
+  "description": "Attractors [See also 34D45, 37B35, 37C70, 37D45, 37G35, 37L30, 37M22]",
+  "body": "35B41\nAttractors\nAttractors [See also 34D45, 37B35, 37C70, 37D45, 37G35, 37L30, 37M22]",
+  "defs": [
+    "35B41"
+  ]
+}

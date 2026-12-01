@@ -1,0 +1,14 @@
+{
+  "id": "msc:53B50",
+  "name": "53B50 Applications of local differential geometry to the sciences",
+  "code": "53B50",
+  "level": "five",
+  "parent": "53Bxx",
+  "top": "53",
+  "text": "Applications of local differential geometry to the sciences",
+  "description": "Applications of local differential geometry to the sciences",
+  "body": "53B50\nApplications of local differential geometry to the sciences\nApplications of local differential geometry to the sciences",
+  "defs": [
+    "53B50"
+  ]
+}

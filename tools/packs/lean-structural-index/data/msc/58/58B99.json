@@ -1,0 +1,14 @@
+{
+  "id": "msc:58B99",
+  "name": "58B99 Infinite-dimensional manifolds",
+  "code": "58B99",
+  "level": "five",
+  "parent": "58Bxx",
+  "top": "58",
+  "text": "Infinite-dimensional manifolds",
+  "description": "None of the above, but in this section",
+  "body": "58B99\nInfinite-dimensional manifolds\nNone of the above, but in this section",
+  "defs": [
+    "58B99"
+  ]
+}

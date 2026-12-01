@@ -1,0 +1,14 @@
+{
+  "id": "msc:41A21",
+  "name": "41A21 Padé approximation",
+  "code": "41A21",
+  "level": "five",
+  "parent": "41Axx",
+  "top": "41",
+  "text": "Padé approximation",
+  "description": "Padé approximation",
+  "body": "41A21\nPadé approximation\nPadé approximation",
+  "defs": [
+    "41A21"
+  ]
+}

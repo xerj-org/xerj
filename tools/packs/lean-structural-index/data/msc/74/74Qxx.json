@@ -1,0 +1,14 @@
+{
+  "id": "msc:74Qxx",
+  "name": "74Qxx Homogenization, determination of effective properties in solid mechanics",
+  "code": "74Qxx",
+  "level": "three",
+  "parent": "74-XX",
+  "top": "74",
+  "text": "Homogenization, determination of effective properties in solid mechanics",
+  "description": "Homogenization, determination of effective properties in solid mechanics",
+  "body": "74Qxx\nHomogenization, determination of effective properties in solid mechanics\nHomogenization, determination of effective properties in solid mechanics",
+  "defs": [
+    "74Qxx"
+  ]
+}

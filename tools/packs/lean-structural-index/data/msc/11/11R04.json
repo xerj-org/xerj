@@ -1,0 +1,14 @@
+{
+  "id": "msc:11R04",
+  "name": "11R04 Algebraic numbers; rings of algebraic integers",
+  "code": "11R04",
+  "level": "five",
+  "parent": "11Rxx",
+  "top": "11",
+  "text": "Algebraic numbers; rings of algebraic integers",
+  "description": "Algebraic numbers; rings of algebraic integers",
+  "body": "11R04\nAlgebraic numbers; rings of algebraic integers\nAlgebraic numbers; rings of algebraic integers",
+  "defs": [
+    "11R04"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:34Hxx",
+  "name": "34Hxx Control problems involving ordinary differential equations",
+  "code": "34Hxx",
+  "level": "three",
+  "parent": "34-XX",
+  "top": "34",
+  "text": "Control problems involving ordinary differential equations",
+  "description": "Control problems involving ordinary differential equations [See also 49J15, 49K15, 93C15]",
+  "body": "34Hxx\nControl problems involving ordinary differential equations\nControl problems involving ordinary differential equations [See also 49J15, 49K15, 93C15]",
+  "defs": [
+    "34Hxx"
+  ]
+}

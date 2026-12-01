@@ -1,0 +1,14 @@
+{
+  "id": "msc:12Jxx",
+  "name": "12Jxx Topological fields",
+  "code": "12Jxx",
+  "level": "three",
+  "parent": "12-XX",
+  "top": "12",
+  "text": "Topological fields",
+  "description": "Topological fields",
+  "body": "12Jxx\nTopological fields\nTopological fields",
+  "defs": [
+    "12Jxx"
+  ]
+}

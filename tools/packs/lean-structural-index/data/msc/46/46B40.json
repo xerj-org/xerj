@@ -1,0 +1,14 @@
+{
+  "id": "msc:46B40",
+  "name": "46B40 Ordered normed spaces",
+  "code": "46B40",
+  "level": "five",
+  "parent": "46Bxx",
+  "top": "46",
+  "text": "Ordered normed spaces",
+  "description": "Ordered normed spaces [See also 46A40, 46B42]",
+  "body": "46B40\nOrdered normed spaces\nOrdered normed spaces [See also 46A40, 46B42]",
+  "defs": [
+    "46B40"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:11Z99",
+  "name": "11Z99 Miscellaneous applications of number theory",
+  "code": "11Z99",
+  "level": "five",
+  "parent": "11Zxx",
+  "top": "11",
+  "text": "Miscellaneous applications of number theory",
+  "description": "None of the above, but in this section",
+  "body": "11Z99\nMiscellaneous applications of number theory\nNone of the above, but in this section",
+  "defs": [
+    "11Z99"
+  ]
+}

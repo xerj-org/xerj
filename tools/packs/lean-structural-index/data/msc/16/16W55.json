@@ -1,0 +1,14 @@
+{
+  "id": "msc:16W55",
+  "name": "16W55 ``Super'' (or ``skew'') structure",
+  "code": "16W55",
+  "level": "five",
+  "parent": "16Wxx",
+  "top": "16",
+  "text": "``Super'' (or ``skew'') structure",
+  "description": "``Super'' (or ``skew'') structure [See also 17A70, 17Bxx, 17C70] \\{For exterior algebras, see 15A75; for Clifford algebras, see 11E88, 15A66\\}",
+  "body": "16W55\n``Super'' (or ``skew'') structure\n``Super'' (or ``skew'') structure [See also 17A70, 17Bxx, 17C70] \\{For exterior algebras, see 15A75; for Clifford algebras, see 11E88, 15A66\\}",
+  "defs": [
+    "16W55"
+  ]
+}

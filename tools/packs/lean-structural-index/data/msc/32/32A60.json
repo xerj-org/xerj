@@ -1,0 +1,14 @@
+{
+  "id": "msc:32A60",
+  "name": "32A60 Zero sets of holomorphic functions of several complex variables",
+  "code": "32A60",
+  "level": "five",
+  "parent": "32Axx",
+  "top": "32",
+  "text": "Zero sets of holomorphic functions of several complex variables",
+  "description": "Zero sets of holomorphic functions of several complex variables",
+  "body": "32A60\nZero sets of holomorphic functions of several complex variables\nZero sets of holomorphic functions of several complex variables",
+  "defs": [
+    "32A60"
+  ]
+}

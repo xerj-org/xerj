@@ -1,0 +1,14 @@
+{
+  "id": "msc:35C07",
+  "name": "35C07 Traveling wave solutions",
+  "code": "35C07",
+  "level": "five",
+  "parent": "35Cxx",
+  "top": "35",
+  "text": "Traveling wave solutions",
+  "description": "Traveling wave solutions",
+  "body": "35C07\nTraveling wave solutions\nTraveling wave solutions",
+  "defs": [
+    "35C07"
+  ]
+}

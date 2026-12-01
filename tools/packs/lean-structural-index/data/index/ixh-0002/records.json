@@ -1,0 +1,34 @@
+[
+  {
+    "id": "ix:head:Iff",
+    "name": "conclusion head Iff",
+    "kind": "inverted-head",
+    "head": "Iff",
+    "decl_ids": [
+      "lean:Mathlib.Geometry.Euclidean.Angle.Unoriented.RightAngle:EuclideanGeometry.dist_sq_add_dist_sq_le_dist_sq_iff_pi_div_two_le_angle",
+      "lean:Mathlib.Geometry.Euclidean.Angle.Unoriented.RightAngle:EuclideanGeometry.dist_sq_eq_dist_mul_dist_iff_angle_eq_pi_div_two",
+      "lean:Mathlib.Geometry.Euclidean.Angle.Unoriented.RightAngle:EuclideanGeometry.dist_sq_eq_dist_sq_add_dist_sq_iff_angle_eq_pi_div_two",
+      "lean:Mathlib.Geometry.Euclidean.Angle.Unoriented.RightAngle:InnerProductGeometry.norm_add_sq_eq_norm_sq_add_norm_sq_iff_angle_eq_pi_div_two",
+      "lean:Mathlib.Geometry.Euclidean.Angle.Unoriented.RightAngle:InnerProductGeometry.norm_sub_sq_eq_norm_sq_add_norm_sq_iff_angle_eq_pi_div_two"
+    ],
+    "count": "n=5",
+    "body": "conclusion head Iff\nlean:Mathlib.Geometry.Euclidean.Angle.Unoriented.RightAngle:EuclideanGeometry.dist_sq_add_dist_sq_le_dist_sq_iff_pi_div_two_le_angle\nlean:Mathlib.Geometry.Euclidean.Angle.Unoriented.RightAngle:EuclideanGeometry.dist_sq_eq_dist_mul_dist_iff_angle_eq_pi_div_two\nlean:Mathlib.Geometry.Euclidean.Angle.Unoriented.RightAngle:EuclideanGeometry.dist_sq_eq_dist_sq_add_dist_sq_iff_angle_eq_pi_div_two\nlean:Mathlib.Geometry.Euclidean.Angle.Unoriented.RightAngle:InnerProductGeometry.norm_add_sq_eq_norm_sq_add_norm_sq_iff_angle_eq_pi_div_two\nlean:Mathlib.Geometry.Euclidean.Angle.Unoriented.RightAngle:InnerProductGeometry.norm_sub_sq_eq_norm_sq_add_norm_sq_iff_angle_eq_pi_div_two",
+    "defs": [
+      "Iff"
+    ]
+  },
+  {
+    "id": "ix:head:Inhabited",
+    "name": "conclusion head Inhabited",
+    "kind": "inverted-head",
+    "head": "Inhabited",
+    "decl_ids": [
+      "lean:Mathlib.RingTheory.LocalRing.ResidueField.Defs:IsLocalRing.instInhabitedResidueField"
+    ],
+    "count": "n=1",
+    "body": "conclusion head Inhabited\nlean:Mathlib.RingTheory.LocalRing.ResidueField.Defs:IsLocalRing.instInhabitedResidueField",
+    "defs": [
+      "Inhabited"
+    ]
+  }
+]

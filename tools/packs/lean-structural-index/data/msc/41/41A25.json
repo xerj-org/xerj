@@ -1,0 +1,14 @@
+{
+  "id": "msc:41A25",
+  "name": "41A25 Rate of convergence, degree of approximation",
+  "code": "41A25",
+  "level": "five",
+  "parent": "41Axx",
+  "top": "41",
+  "text": "Rate of convergence, degree of approximation",
+  "description": "Rate of convergence, degree of approximation",
+  "body": "41A25\nRate of convergence, degree of approximation\nRate of convergence, degree of approximation",
+  "defs": [
+    "41A25"
+  ]
+}

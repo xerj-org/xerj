@@ -1,0 +1,14 @@
+{
+  "id": "msc:76N06",
+  "name": "76N06 Compressible Navier-Stokes equations",
+  "code": "76N06",
+  "level": "five",
+  "parent": "76Nxx",
+  "top": "76",
+  "text": "Compressible Navier-Stokes equations",
+  "description": "Compressible Navier-Stokes equations",
+  "body": "76N06\nCompressible Navier-Stokes equations\nCompressible Navier-Stokes equations",
+  "defs": [
+    "76N06"
+  ]
+}

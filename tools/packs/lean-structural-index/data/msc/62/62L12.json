@@ -1,0 +1,14 @@
+{
+  "id": "msc:62L12",
+  "name": "62L12 Sequential estimation",
+  "code": "62L12",
+  "level": "five",
+  "parent": "62Lxx",
+  "top": "62",
+  "text": "Sequential estimation",
+  "description": "Sequential estimation",
+  "body": "62L12\nSequential estimation\nSequential estimation",
+  "defs": [
+    "62L12"
+  ]
+}

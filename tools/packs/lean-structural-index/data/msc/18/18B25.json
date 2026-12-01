@@ -1,0 +1,14 @@
+{
+  "id": "msc:18B25",
+  "name": "18B25 Topoi",
+  "code": "18B25",
+  "level": "five",
+  "parent": "18Bxx",
+  "top": "18",
+  "text": "Topoi",
+  "description": "Topoi [See also 03G30, 18F10]",
+  "body": "18B25\nTopoi\nTopoi [See also 03G30, 18F10]",
+  "defs": [
+    "18B25"
+  ]
+}

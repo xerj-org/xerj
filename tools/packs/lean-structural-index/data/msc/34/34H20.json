@@ -1,0 +1,14 @@
+{
+  "id": "msc:34H20",
+  "name": "34H20 Bifurcation control of ordinary differential equations",
+  "code": "34H20",
+  "level": "five",
+  "parent": "34Hxx",
+  "top": "34",
+  "text": "Bifurcation control of ordinary differential equations",
+  "description": "Bifurcation control of ordinary differential equations",
+  "body": "34H20\nBifurcation control of ordinary differential equations\nBifurcation control of ordinary differential equations",
+  "defs": [
+    "34H20"
+  ]
+}

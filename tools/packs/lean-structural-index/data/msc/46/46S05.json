@@ -1,0 +1,14 @@
+{
+  "id": "msc:46S05",
+  "name": "46S05 Quaternionic functional analysis",
+  "code": "46S05",
+  "level": "five",
+  "parent": "46Sxx",
+  "top": "46",
+  "text": "Quaternionic functional analysis",
+  "description": "Quaternionic functional analysis",
+  "body": "46S05\nQuaternionic functional analysis\nQuaternionic functional analysis",
+  "defs": [
+    "46S05"
+  ]
+}

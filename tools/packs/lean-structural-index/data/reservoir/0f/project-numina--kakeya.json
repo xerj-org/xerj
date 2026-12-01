@@ -1,0 +1,37 @@
+{
+  "id": "reservoir:project-numina/kakeya",
+  "name": "kakeya",
+  "owner": "project-numina",
+  "full_name": "project-numina/kakeya",
+  "repo_url": "https://github.com/project-numina/kakeya-3d",
+  "git_url": "https://github.com/project-numina/kakeya-3d",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=32",
+  "created_at_text": "created=2026-09-08T08:17:44Z",
+  "updated_at_text": "updated=2026-11-21T00:15:38Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.32.0-rc1",
+  "revision": "a26427e3c2fcaf9f98694fbd0d4dd49e41dcf5e3",
+  "dependencies": [
+    "checkdecls@0.0.0",
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "kakeya\nproject-numina/kakeya\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.32.0-rc1\nrepo https://github.com/project-numina/kakeya-3d\nkeywords math\nmsc \ndependencies checkdecls@0.0.0 leanprover-community/mathlib@0.0.0\nstars stars=32\nupdated updated=2026-11-21T00:15:38Z",
+  "defs": [
+    "kakeya",
+    "project-numina/kakeya"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:26E05",
+  "name": "26E05 Real-analytic functions",
+  "code": "26E05",
+  "level": "five",
+  "parent": "26Exx",
+  "top": "26",
+  "text": "Real-analytic functions",
+  "description": "Real-analytic functions [See also 32B05, 32C05]",
+  "body": "26E05\nReal-analytic functions\nReal-analytic functions [See also 32B05, 32C05]",
+  "defs": [
+    "26E05"
+  ]
+}

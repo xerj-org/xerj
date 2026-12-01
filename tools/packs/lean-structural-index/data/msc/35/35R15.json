@@ -1,0 +1,14 @@
+{
+  "id": "msc:35R15",
+  "name": "35R15 PDEs on infinite-dimensional (e.g., function) spaces (= PDEs in infinitely many variables)",
+  "code": "35R15",
+  "level": "five",
+  "parent": "35Rxx",
+  "top": "35",
+  "text": "PDEs on infinite-dimensional (e.g., function) spaces (= PDEs in infinitely many variables)",
+  "description": "PDEs on infinite-dimensional (e.g., function) spaces (= PDEs in infinitely many variables) [See also 46Gxx, 58D25]",
+  "body": "35R15\nPDEs on infinite-dimensional (e.g., function) spaces (= PDEs in infinitely many variables)\nPDEs on infinite-dimensional (e.g., function) spaces (= PDEs in infinitely many variables) [See also 46Gxx, 58D25]",
+  "defs": [
+    "35R15"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:90C10",
+  "name": "90C10 Integer programming",
+  "code": "90C10",
+  "level": "five",
+  "parent": "90Cxx",
+  "top": "90",
+  "text": "Integer programming",
+  "description": "Integer programming",
+  "body": "90C10\nInteger programming\nInteger programming",
+  "defs": [
+    "90C10"
+  ]
+}

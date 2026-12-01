@@ -1,0 +1,14 @@
+{
+  "id": "msc:18C10",
+  "name": "18C10 Theories (e.g., algebraic theories), structure, and semantics",
+  "code": "18C10",
+  "level": "five",
+  "parent": "18Cxx",
+  "top": "18",
+  "text": "Theories (e.g., algebraic theories), structure, and semantics",
+  "description": "Theories (e.g., algebraic theories), structure, and semantics [See also 03G30]",
+  "body": "18C10\nTheories (e.g., algebraic theories), structure, and semantics\nTheories (e.g., algebraic theories), structure, and semantics [See also 03G30]",
+  "defs": [
+    "18C10"
+  ]
+}

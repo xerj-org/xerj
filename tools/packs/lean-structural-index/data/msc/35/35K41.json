@@ -1,0 +1,14 @@
+{
+  "id": "msc:35K41",
+  "name": "35K41 Higher-order parabolic systems",
+  "code": "35K41",
+  "level": "five",
+  "parent": "35Kxx",
+  "top": "35",
+  "text": "Higher-order parabolic systems",
+  "description": "Higher-order parabolic systems",
+  "body": "35K41\nHigher-order parabolic systems\nHigher-order parabolic systems",
+  "defs": [
+    "35K41"
+  ]
+}

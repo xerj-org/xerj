@@ -1,0 +1,14 @@
+{
+  "id": "msc:90C22",
+  "name": "90C22 Semidefinite programming",
+  "code": "90C22",
+  "level": "five",
+  "parent": "90Cxx",
+  "top": "90",
+  "text": "Semidefinite programming",
+  "description": "Semidefinite programming",
+  "body": "90C22\nSemidefinite programming\nSemidefinite programming",
+  "defs": [
+    "90C22"
+  ]
+}

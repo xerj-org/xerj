@@ -1,0 +1,14 @@
+{
+  "id": "msc:16K50",
+  "name": "16K50 Brauer groups (algebraic aspects)",
+  "code": "16K50",
+  "level": "five",
+  "parent": "16Kxx",
+  "top": "16",
+  "text": "Brauer groups (algebraic aspects)",
+  "description": "Brauer groups (algebraic aspects) [See also 12G05, 14F22]",
+  "body": "16K50\nBrauer groups (algebraic aspects)\nBrauer groups (algebraic aspects) [See also 12G05, 14F22]",
+  "defs": [
+    "16K50"
+  ]
+}

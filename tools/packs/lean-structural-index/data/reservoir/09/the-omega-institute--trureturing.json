@@ -1,0 +1,38 @@
+{
+  "id": "reservoir:the-omega-institute/trureturing",
+  "name": "trureturing",
+  "owner": "the-omega-institute",
+  "full_name": "the-omega-institute/trureturing",
+  "repo_url": "https://github.com/the-omega-institute/trureturing",
+  "git_url": "https://github.com/the-omega-institute/trureturing",
+  "default_branch": "dev",
+  "homepage": "https://the-omega-institute.github.io/trureturing-pages/atlas.html",
+  "description": "A library for discovering truth: questions, computation, reusable proofs, and an open frontier.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=18",
+  "created_at_text": "created=2026-07-10T18:31:21Z",
+  "updated_at_text": "updated=2026-11-29T19:33:01Z",
+  "keywords": [
+    "mathematics",
+    "formalization"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.35.0",
+  "revision": "0709f8824b36cb00eb89a373e65ea2974e52f4d9",
+  "dependencies": [
+    "omegamath@0.0.0",
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "trureturing\nthe-omega-institute/trureturing\nA library for discovering truth: questions, computation, reusable proofs, and an open frontier.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.35.0\nrepo https://github.com/the-omega-institute/trureturing\nkeywords mathematics formalization\nmsc \ndependencies omegamath@0.0.0 leanprover-community/mathlib@0.0.0\nstars stars=18\nupdated updated=2026-11-29T19:33:01Z",
+  "defs": [
+    "trureturing",
+    "the-omega-institute/trureturing"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:57R05",
+  "name": "57R05 Triangulating",
+  "code": "57R05",
+  "level": "five",
+  "parent": "57Rxx",
+  "top": "57",
+  "text": "Triangulating",
+  "description": "Triangulating",
+  "body": "57R05\nTriangulating\nTriangulating",
+  "defs": [
+    "57R05"
+  ]
+}

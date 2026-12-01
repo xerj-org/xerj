@@ -1,0 +1,14 @@
+{
+  "id": "msc:82B30",
+  "name": "82B30 Statistical thermodynamics",
+  "code": "82B30",
+  "level": "five",
+  "parent": "82Bxx",
+  "top": "82",
+  "text": "Statistical thermodynamics",
+  "description": "Statistical thermodynamics [See also 80-XX]",
+  "body": "82B30\nStatistical thermodynamics\nStatistical thermodynamics [See also 80-XX]",
+  "defs": [
+    "82B30"
+  ]
+}

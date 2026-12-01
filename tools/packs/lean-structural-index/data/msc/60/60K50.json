@@ -1,0 +1,14 @@
+{
+  "id": "msc:60K50",
+  "name": "60K50 Anomalous diffusion models (subdiffusion, superdiffusion, continuous-time random walks, etc.)",
+  "code": "60K50",
+  "level": "five",
+  "parent": "60Kxx",
+  "top": "60",
+  "text": "Anomalous diffusion models (subdiffusion, superdiffusion, continuous-time random walks, etc.)",
+  "description": "Anomalous diffusion models (subdiffusion, superdiffusion, continuous-time random walks, etc.) [See also 60G22, 60G55, 60J74, 60J76] \\{For applications to physics and the sciences, see 76-XX, 82Cxx, 92-XX\\}",
+  "body": "60K50\nAnomalous diffusion models (subdiffusion, superdiffusion, continuous-time random walks, etc.)\nAnomalous diffusion models (subdiffusion, superdiffusion, continuous-time random walks, etc.) [See also 60G22, 60G55, 60J74, 60J76] \\{For applications to physics and the sciences, see 76-XX, 82Cxx, 92-XX\\}",
+  "defs": [
+    "60K50"
+  ]
+}

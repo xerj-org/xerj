@@ -1,0 +1,14 @@
+{
+  "id": "msc:12-01",
+  "name": "12-01 Introductory exposition (textbooks, tutorial papers, etc.) pertaining to field theory",
+  "code": "12-01",
+  "level": "hyphen",
+  "parent": "12-XX",
+  "top": "12",
+  "text": "Introductory exposition (textbooks, tutorial papers, etc.) pertaining to field theory",
+  "description": "Introductory exposition (textbooks, tutorial papers, etc.) pertaining to field theory",
+  "body": "12-01\nIntroductory exposition (textbooks, tutorial papers, etc.) pertaining to field theory\nIntroductory exposition (textbooks, tutorial papers, etc.) pertaining to field theory",
+  "defs": [
+    "12-01"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:53C21",
+  "name": "53C21 Methods of global Riemannian geometry, including PDE methods; curvature restrictions",
+  "code": "53C21",
+  "level": "five",
+  "parent": "53Cxx",
+  "top": "53",
+  "text": "Methods of global Riemannian geometry, including PDE methods; curvature restrictions",
+  "description": "Methods of global Riemannian geometry, including PDE methods; curvature restrictions [See also 58J60]",
+  "body": "53C21\nMethods of global Riemannian geometry, including PDE methods; curvature restrictions\nMethods of global Riemannian geometry, including PDE methods; curvature restrictions [See also 58J60]",
+  "defs": [
+    "53C21"
+  ]
+}

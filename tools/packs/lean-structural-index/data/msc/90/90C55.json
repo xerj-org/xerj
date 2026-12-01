@@ -1,0 +1,14 @@
+{
+  "id": "msc:90C55",
+  "name": "90C55 Methods of successive quadratic programming type",
+  "code": "90C55",
+  "level": "five",
+  "parent": "90Cxx",
+  "top": "90",
+  "text": "Methods of successive quadratic programming type",
+  "description": "Methods of successive quadratic programming type",
+  "body": "90C55\nMethods of successive quadratic programming type\nMethods of successive quadratic programming type",
+  "defs": [
+    "90C55"
+  ]
+}

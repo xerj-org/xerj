@@ -1,0 +1,141 @@
+[
+  {
+    "attrs": [],
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "binder_signatures": [
+      "(Sort (succ u0))"
+    ],
+    "conclusion_head": "SpectralSpace",
+    "conclusion_head_whnf": "SpectralSpace",
+    "conclusion_skeleton": "((SpectralSpace u0) #6 #5)",
+    "decl_kind": "constructor",
+    "doc": null,
+    "imports": [
+      "Init",
+      "Init",
+      "Mathlib.Topology.Sober",
+      "Mathlib.Topology.Spectral.Prespectral"
+    ],
+    "level_params": [
+      "u_3"
+    ],
+    "module": "Mathlib.Topology.Spectral.Basic",
+    "name": "SpectralSpace.mk",
+    "source_excerpt": null,
+    "span_end_column": null,
+    "span_end_line": null,
+    "span_start_column": null,
+    "span_start_line": null,
+    "syntax_kind": null,
+    "syntax_matched": "bool=false",
+    "type_constants": [
+      "CompactSpace",
+      "PrespectralSpace",
+      "QuasiSeparatedSpace",
+      "QuasiSober",
+      "SpectralSpace",
+      "T0Space",
+      "TopologicalSpace"
+    ],
+    "type_skeleton": "(forall x0 : (Sort (succ u0)), (forall x1 : ((TopologicalSpace u0) x0), (forall x2 : ((T0Space u0) x0 x1), (forall x3 : ((CompactSpace u0) x0 x1), (forall x4 : ((QuasiSober u0) x0 x1), (forall x5 : ((QuasiSeparatedSpace u0) x0 x1), (forall x6 : ((PrespectralSpace u0) x0 x1), ((SpectralSpace u0) x0 x1))))))))",
+    "typeclasses": [
+      "TopologicalSpace",
+      "T0Space",
+      "CompactSpace",
+      "QuasiSober",
+      "QuasiSeparatedSpace",
+      "PrespectralSpace"
+    ],
+    "uses_sorry": "bool=false",
+    "value_constants": [],
+    "const_set_fp": "ecb447ac24302a919e9a88c90d081c5429f1a297dec106f01a2c2663e77e2eaf",
+    "const_pair_fp": "654cd47ac9e4b942b0f945bd50880dc41a46278b6e515063030eb00e787efc38",
+    "const_pair_truncated": "bool=false",
+    "signature_key": "f613548f6dce04035d845dc04807f92d86a2882d442488638f7717fa7441190e",
+    "msc": "54",
+    "msc_prefix": "Mathlib.Topology",
+    "id": "lean:Mathlib.Topology.Spectral.Basic:SpectralSpace.mk",
+    "body": "SpectralSpace.mk\nmodule Mathlib.Topology.Spectral.Basic\nmsc 54\nkind constructor\nhead SpectralSpace\ntypeclasses TopologicalSpace T0Space CompactSpace QuasiSober QuasiSeparatedSpace PrespectralSpace\nskeleton (forall x0 : (Sort (succ u0)), (forall x1 : ((TopologicalSpace u0) x0), (forall x2 : ((T0Space u0) x0 x1), (forall x3 : ((CompactSpace u0) x0 x1), (forall x4 : ((QuasiSober u0) x0 x1), (forall x5 : ((QuasiSeparatedSpace u0) x0 x1), (forall x6 : ((PrespectralSpace u0) x0 x1), ((SpectralSpace u0) x0 x1))))))))\nsignature f613548f6dce04035d845dc04807f92d86a2882d442488638f7717fa7441190e",
+    "defs": [
+      "SpectralSpace.mk",
+      "SpectralSpace",
+      "TopologicalSpace",
+      "T0Space",
+      "CompactSpace",
+      "QuasiSober",
+      "QuasiSeparatedSpace",
+      "PrespectralSpace"
+    ]
+  },
+  {
+    "attrs": [],
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "binder_signatures": [
+      "(Sort (succ u0))",
+      "(forall x0 : ((SpectralSpace u0) x1 x2), (Sort u1))",
+      "(forall x0 : ((T0Space u0) x1 x2), (forall x3 : ((CompactSpace u0) x1 x2), (forall x4 : ((QuasiSober u0) x1 x2), (forall x5 : ((QuasiSeparatedSpace u0) x1 x2), (forall x6 : ((PrespectralSpace u0) x1 x2), (x7 ((SpectralSpace.mk u0) x1 x2 x0 x3 x4 x5 x6)))))))"
+    ],
+    "conclusion_head": null,
+    "conclusion_head_whnf": null,
+    "conclusion_skeleton": "(#2 #0)",
+    "decl_kind": "recursor",
+    "doc": null,
+    "imports": [
+      "Init",
+      "Init",
+      "Mathlib.Topology.Sober",
+      "Mathlib.Topology.Spectral.Prespectral"
+    ],
+    "level_params": [
+      "u",
+      "u_3"
+    ],
+    "module": "Mathlib.Topology.Spectral.Basic",
+    "name": "SpectralSpace.rec",
+    "source_excerpt": null,
+    "span_end_column": null,
+    "span_end_line": null,
+    "span_start_column": null,
+    "span_start_line": null,
+    "syntax_kind": null,
+    "syntax_matched": "bool=false",
+    "type_constants": [
+      "CompactSpace",
+      "PrespectralSpace",
+      "QuasiSeparatedSpace",
+      "QuasiSober",
+      "SpectralSpace",
+      "SpectralSpace.mk",
+      "T0Space",
+      "TopologicalSpace"
+    ],
+    "type_skeleton": "(forall x0 : (Sort (succ u0)), (forall x1 : ((TopologicalSpace u0) x0), (forall x2 : (forall x3 : ((SpectralSpace u0) x0 x1), (Sort u1)), (forall x4 : (forall x5 : ((T0Space u0) x0 x1), (forall x6 : ((CompactSpace u0) x0 x1), (forall x7 : ((QuasiSober u0) x0 x1), (forall x8 : ((QuasiSeparatedSpace u0) x0 x1), (forall x9 : ((PrespectralSpace u0) x0 x1), (x2 ((SpectralSpace.mk u0) x0 x1 x5 x6 x7 x8 x9))))))), (forall x10 : ((SpectralSpace u0) x0 x1), (x2 x10))))))",
+    "typeclasses": [
+      "TopologicalSpace",
+      "SpectralSpace"
+    ],
+    "uses_sorry": "bool=false",
+    "value_constants": [],
+    "const_set_fp": "43c8c57fdd7c7408750e7b1cd8b2debb447ddd65a5036cc0084300beeaa084a0",
+    "const_pair_fp": "90e5f5239f5e144fbec219c8e0e16a8c76f5fd64c3df0d13ade65995017eee8f",
+    "const_pair_truncated": "bool=false",
+    "signature_key": "8e16bec1743ba8cb833e69283e4112b761fa609ea0c32b62b9bdcfaecd7fe7ba",
+    "msc": "54",
+    "msc_prefix": "Mathlib.Topology",
+    "id": "lean:Mathlib.Topology.Spectral.Basic:SpectralSpace.rec",
+    "body": "SpectralSpace.rec\nmodule Mathlib.Topology.Spectral.Basic\nmsc 54\nkind recursor\nhead \ntypeclasses TopologicalSpace SpectralSpace\nskeleton (forall x0 : (Sort (succ u0)), (forall x1 : ((TopologicalSpace u0) x0), (forall x2 : (forall x3 : ((SpectralSpace u0) x0 x1), (Sort u1)), (forall x4 : (forall x5 : ((T0Space u0) x0 x1), (forall x6 : ((CompactSpace u0) x0 x1), (forall x7 : ((QuasiSober u0) x0 x1), (forall x8 : ((QuasiSeparatedSpace u0) x0 x1), (forall x9 : ((PrespectralSpace u0) x0 x1), (x2 ((SpectralSpace.mk u0) x0 x1 x5 x6 x7 x8 x9))))))), (forall x10 : ((SpectralSpace u0) x0 x1), (x2 x10))))))\nsignature 8e16bec1743ba8cb833e69283e4112b761fa609ea0c32b62b9bdcfaecd7fe7ba",
+    "defs": [
+      "SpectralSpace.rec",
+      "TopologicalSpace",
+      "SpectralSpace"
+    ]
+  }
+]

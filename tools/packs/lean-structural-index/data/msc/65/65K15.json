@@ -1,0 +1,14 @@
+{
+  "id": "msc:65K15",
+  "name": "65K15 Numerical methods for variational inequalities and related problems",
+  "code": "65K15",
+  "level": "five",
+  "parent": "65Kxx",
+  "top": "65",
+  "text": "Numerical methods for variational inequalities and related problems",
+  "description": "Numerical methods for variational inequalities and related problems",
+  "body": "65K15\nNumerical methods for variational inequalities and related problems\nNumerical methods for variational inequalities and related problems",
+  "defs": [
+    "65K15"
+  ]
+}

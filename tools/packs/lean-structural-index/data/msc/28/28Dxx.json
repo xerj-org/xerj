@@ -1,0 +1,14 @@
+{
+  "id": "msc:28Dxx",
+  "name": "28Dxx Measure-theoretic ergodic theory",
+  "code": "28Dxx",
+  "level": "three",
+  "parent": "28-XX",
+  "top": "28",
+  "text": "Measure-theoretic ergodic theory",
+  "description": "Measure-theoretic ergodic theory [See also 11K50, 11K55, 22D40, 37Axx, 47A35, 60Fxx, 60G10]",
+  "body": "28Dxx\nMeasure-theoretic ergodic theory\nMeasure-theoretic ergodic theory [See also 11K50, 11K55, 22D40, 37Axx, 47A35, 60Fxx, 60G10]",
+  "defs": [
+    "28Dxx"
+  ]
+}

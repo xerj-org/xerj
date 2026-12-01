@@ -1,0 +1,14 @@
+{
+  "id": "msc:11Lxx",
+  "name": "11Lxx Exponential sums and character sums",
+  "code": "11Lxx",
+  "level": "three",
+  "parent": "11-XX",
+  "top": "11",
+  "text": "Exponential sums and character sums",
+  "description": "Exponential sums and character sums \\{For finite fields, see~11Txx\\}",
+  "body": "11Lxx\nExponential sums and character sums\nExponential sums and character sums \\{For finite fields, see~11Txx\\}",
+  "defs": [
+    "11Lxx"
+  ]
+}

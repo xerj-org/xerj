@@ -1,0 +1,14 @@
+{
+  "id": "msc:05C30",
+  "name": "05C30 Enumeration in graph theory",
+  "code": "05C30",
+  "level": "five",
+  "parent": "05Cxx",
+  "top": "05",
+  "text": "Enumeration in graph theory",
+  "description": "Enumeration in graph theory",
+  "body": "05C30\nEnumeration in graph theory\nEnumeration in graph theory",
+  "defs": [
+    "05C30"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:05A10",
+  "name": "05A10 Factorials, binomial coefficients, combinatorial functions",
+  "code": "05A10",
+  "level": "five",
+  "parent": "05Axx",
+  "top": "05",
+  "text": "Factorials, binomial coefficients, combinatorial functions",
+  "description": "Factorials, binomial coefficients, combinatorial functions [See also 11B65, 33Cxx]",
+  "body": "05A10\nFactorials, binomial coefficients, combinatorial functions\nFactorials, binomial coefficients, combinatorial functions [See also 11B65, 33Cxx]",
+  "defs": [
+    "05A10"
+  ]
+}

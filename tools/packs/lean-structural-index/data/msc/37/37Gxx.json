@@ -1,0 +1,14 @@
+{
+  "id": "msc:37Gxx",
+  "name": "37Gxx Local and nonlocal bifurcation theory for dynamical systems",
+  "code": "37Gxx",
+  "level": "three",
+  "parent": "37-XX",
+  "top": "37",
+  "text": "Local and nonlocal bifurcation theory for dynamical systems",
+  "description": "Local and nonlocal bifurcation theory for dynamical systems [See also 34C23, 34K18]",
+  "body": "37Gxx\nLocal and nonlocal bifurcation theory for dynamical systems\nLocal and nonlocal bifurcation theory for dynamical systems [See also 34C23, 34K18]",
+  "defs": [
+    "37Gxx"
+  ]
+}

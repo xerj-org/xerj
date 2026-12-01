@@ -1,0 +1,14 @@
+{
+  "id": "msc:22Axx",
+  "name": "22Axx Topological and differentiable algebraic systems",
+  "code": "22Axx",
+  "level": "three",
+  "parent": "22-XX",
+  "top": "22",
+  "text": "Topological and differentiable algebraic systems",
+  "description": "Topological and differentiable algebraic systems \\{For topological rings and fields, see 12Jxx, 13Jxx, 16W80\\}",
+  "body": "22Axx\nTopological and differentiable algebraic systems\nTopological and differentiable algebraic systems \\{For topological rings and fields, see 12Jxx, 13Jxx, 16W80\\}",
+  "defs": [
+    "22Axx"
+  ]
+}

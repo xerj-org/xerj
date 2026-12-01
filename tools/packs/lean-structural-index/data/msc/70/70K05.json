@@ -1,0 +1,14 @@
+{
+  "id": "msc:70K05",
+  "name": "70K05 Phase plane analysis, limit cycles for nonlinear problems in mechanics",
+  "code": "70K05",
+  "level": "five",
+  "parent": "70Kxx",
+  "top": "70",
+  "text": "Phase plane analysis, limit cycles for nonlinear problems in mechanics",
+  "description": "Phase plane analysis, limit cycles for nonlinear problems in mechanics",
+  "body": "70K05\nPhase plane analysis, limit cycles for nonlinear problems in mechanics\nPhase plane analysis, limit cycles for nonlinear problems in mechanics",
+  "defs": [
+    "70K05"
+  ]
+}

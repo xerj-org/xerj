@@ -1,0 +1,30 @@
+[
+  {
+    "id": "ix:pair:7c4d5b6c9e085893b156992b498db3d642b26b35bf094af6d707b23aa309615a",
+    "name": "constant-pair 7c4d5b6c9e08",
+    "kind": "inverted-const-pair",
+    "const_pair_fp": "7c4d5b6c9e085893b156992b498db3d642b26b35bf094af6d707b23aa309615a",
+    "decl_ids": [
+      "lean:Mathlib.Topology.Spectral.Basic:SpectralSpace.toCompactSpace"
+    ],
+    "count": "n=1",
+    "body": "constant-pair 7c4d5b6c9e085893b156992b498db3d642b26b35bf094af6d707b23aa309615a\nlean:Mathlib.Topology.Spectral.Basic:SpectralSpace.toCompactSpace",
+    "defs": [
+      "7c4d5b6c9e085893b156992b498db3d642b26b35bf094af6d707b23aa309615a"
+    ]
+  },
+  {
+    "id": "ix:pair:7d30ffdba526be1d1a10ba615aedd36c26b314276a3d5fe55b694d3d1e6bba13",
+    "name": "constant-pair 7d30ffdba526",
+    "kind": "inverted-const-pair",
+    "const_pair_fp": "7d30ffdba526be1d1a10ba615aedd36c26b314276a3d5fe55b694d3d1e6bba13",
+    "decl_ids": [
+      "lean:Mathlib.Geometry.Euclidean.Angle.Unoriented.RightAngle:InnerProductGeometry.angle_add_eq_arccos_of_inner_eq_zero"
+    ],
+    "count": "n=1",
+    "body": "constant-pair 7d30ffdba526be1d1a10ba615aedd36c26b314276a3d5fe55b694d3d1e6bba13\nlean:Mathlib.Geometry.Euclidean.Angle.Unoriented.RightAngle:InnerProductGeometry.angle_add_eq_arccos_of_inner_eq_zero",
+    "defs": [
+      "7d30ffdba526be1d1a10ba615aedd36c26b314276a3d5fe55b694d3d1e6bba13"
+    ]
+  }
+]

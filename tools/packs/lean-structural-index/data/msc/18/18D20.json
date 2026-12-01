@@ -1,0 +1,14 @@
+{
+  "id": "msc:18D20",
+  "name": "18D20 Enriched categories (over closed or monoidal categories)",
+  "code": "18D20",
+  "level": "five",
+  "parent": "18Dxx",
+  "top": "18",
+  "text": "Enriched categories (over closed or monoidal categories)",
+  "description": "Enriched categories (over closed or monoidal categories)",
+  "body": "18D20\nEnriched categories (over closed or monoidal categories)\nEnriched categories (over closed or monoidal categories)",
+  "defs": [
+    "18D20"
+  ]
+}

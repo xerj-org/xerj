@@ -1,0 +1,14 @@
+{
+  "id": "msc:53A10",
+  "name": "53A10 Minimal surfaces in differential geometry, surfaces with prescribed mean curvature",
+  "code": "53A10",
+  "level": "five",
+  "parent": "53Axx",
+  "top": "53",
+  "text": "Minimal surfaces in differential geometry, surfaces with prescribed mean curvature",
+  "description": "Minimal surfaces in differential geometry, surfaces with prescribed mean curvature [See also 49Q05, 49Q10, 53C42]",
+  "body": "53A10\nMinimal surfaces in differential geometry, surfaces with prescribed mean curvature\nMinimal surfaces in differential geometry, surfaces with prescribed mean curvature [See also 49Q05, 49Q10, 53C42]",
+  "defs": [
+    "53A10"
+  ]
+}

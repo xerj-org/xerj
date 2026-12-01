@@ -1,0 +1,14 @@
+{
+  "id": "msc:91A25",
+  "name": "91A25 Dynamic games",
+  "code": "91A25",
+  "level": "five",
+  "parent": "91Axx",
+  "top": "91",
+  "text": "Dynamic games",
+  "description": "Dynamic games",
+  "body": "91A25\nDynamic games\nDynamic games",
+  "defs": [
+    "91A25"
+  ]
+}

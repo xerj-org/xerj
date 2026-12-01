@@ -1,0 +1,14 @@
+{
+  "id": "msc:32V40",
+  "name": "32V40 Real submanifolds in complex manifolds",
+  "code": "32V40",
+  "level": "five",
+  "parent": "32Vxx",
+  "top": "32",
+  "text": "Real submanifolds in complex manifolds",
+  "description": "Real submanifolds in complex manifolds",
+  "body": "32V40\nReal submanifolds in complex manifolds\nReal submanifolds in complex manifolds",
+  "defs": [
+    "32V40"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:94A05",
+  "name": "94A05 Communication theory",
+  "code": "94A05",
+  "level": "five",
+  "parent": "94Axx",
+  "top": "94",
+  "text": "Communication theory",
+  "description": "Communication theory [See also 60G35, 90B18]",
+  "body": "94A05\nCommunication theory\nCommunication theory [See also 60G35, 90B18]",
+  "defs": [
+    "94A05"
+  ]
+}

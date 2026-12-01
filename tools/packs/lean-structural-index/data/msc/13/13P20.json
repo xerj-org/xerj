@@ -1,0 +1,14 @@
+{
+  "id": "msc:13P20",
+  "name": "13P20 Computational homological algebra",
+  "code": "13P20",
+  "level": "five",
+  "parent": "13Pxx",
+  "top": "13",
+  "text": "Computational homological algebra",
+  "description": "Computational homological algebra [See also 13Dxx]",
+  "body": "13P20\nComputational homological algebra\nComputational homological algebra [See also 13Dxx]",
+  "defs": [
+    "13P20"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:46B70",
+  "name": "46B70 Interpolation between normed linear spaces",
+  "code": "46B70",
+  "level": "five",
+  "parent": "46Bxx",
+  "top": "46",
+  "text": "Interpolation between normed linear spaces",
+  "description": "Interpolation between normed linear spaces [See also 46M35]",
+  "body": "46B70\nInterpolation between normed linear spaces\nInterpolation between normed linear spaces [See also 46M35]",
+  "defs": [
+    "46B70"
+  ]
+}

@@ -1,0 +1,30 @@
+[
+  {
+    "id": "ix:pair:5b1eea916a093d0416cb04cb6a93db1e47ca1943d5e1b1af70fd6200141780a5",
+    "name": "constant-pair 5b1eea916a09",
+    "kind": "inverted-const-pair",
+    "const_pair_fp": "5b1eea916a093d0416cb04cb6a93db1e47ca1943d5e1b1af70fd6200141780a5",
+    "decl_ids": [
+      "lean:Mathlib.RingTheory.LocalRing.ResidueField.Defs:IsLocalRing.instInhabitedResidueField"
+    ],
+    "count": "n=1",
+    "body": "constant-pair 5b1eea916a093d0416cb04cb6a93db1e47ca1943d5e1b1af70fd6200141780a5\nlean:Mathlib.RingTheory.LocalRing.ResidueField.Defs:IsLocalRing.instInhabitedResidueField",
+    "defs": [
+      "5b1eea916a093d0416cb04cb6a93db1e47ca1943d5e1b1af70fd6200141780a5"
+    ]
+  },
+  {
+    "id": "ix:pair:5f66051b0f058b336642decadad0f81edd8ebe52626dd1a5afcc03147d7a7550",
+    "name": "constant-pair 5f66051b0f05",
+    "kind": "inverted-const-pair",
+    "const_pair_fp": "5f66051b0f058b336642decadad0f81edd8ebe52626dd1a5afcc03147d7a7550",
+    "decl_ids": [
+      "lean:Mathlib.Geometry.Euclidean.Angle.Unoriented.RightAngle:InnerProductGeometry.norm_div_tan_angle_sub_of_inner_eq_zero"
+    ],
+    "count": "n=1",
+    "body": "constant-pair 5f66051b0f058b336642decadad0f81edd8ebe52626dd1a5afcc03147d7a7550\nlean:Mathlib.Geometry.Euclidean.Angle.Unoriented.RightAngle:InnerProductGeometry.norm_div_tan_angle_sub_of_inner_eq_zero",
+    "defs": [
+      "5f66051b0f058b336642decadad0f81edd8ebe52626dd1a5afcc03147d7a7550"
+    ]
+  }
+]

@@ -1,0 +1,14 @@
+{
+  "id": "msc:70-XX",
+  "name": "70-XX Mechanics of particles and systems",
+  "code": "70-XX",
+  "level": "top",
+  "parent": "",
+  "top": "70",
+  "text": "Mechanics of particles and systems",
+  "description": "Mechanics of particles and systems \\{For relativistic mechanics, see 83A05, 83C10; for statistical mechanics, see 82-XX\\}",
+  "body": "70-XX\nMechanics of particles and systems\nMechanics of particles and systems \\{For relativistic mechanics, see 83A05, 83C10; for statistical mechanics, see 82-XX\\}",
+  "defs": [
+    "70-XX"
+  ]
+}

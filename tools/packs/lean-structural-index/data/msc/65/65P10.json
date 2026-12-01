@@ -1,0 +1,14 @@
+{
+  "id": "msc:65P10",
+  "name": "65P10 Numerical methods for Hamiltonian systems including symplectic integrators",
+  "code": "65P10",
+  "level": "five",
+  "parent": "65Pxx",
+  "top": "65",
+  "text": "Numerical methods for Hamiltonian systems including symplectic integrators",
+  "description": "Numerical methods for Hamiltonian systems including symplectic integrators",
+  "body": "65P10\nNumerical methods for Hamiltonian systems including symplectic integrators\nNumerical methods for Hamiltonian systems including symplectic integrators",
+  "defs": [
+    "65P10"
+  ]
+}

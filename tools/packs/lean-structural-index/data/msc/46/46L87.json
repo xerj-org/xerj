@@ -1,0 +1,14 @@
+{
+  "id": "msc:46L87",
+  "name": "46L87 Noncommutative differential geometry",
+  "code": "46L87",
+  "level": "five",
+  "parent": "46Lxx",
+  "top": "46",
+  "text": "Noncommutative differential geometry",
+  "description": "Noncommutative differential geometry [See also 58B32, 58B34, 58J22]",
+  "body": "46L87\nNoncommutative differential geometry\nNoncommutative differential geometry [See also 58B32, 58B34, 58J22]",
+  "defs": [
+    "46L87"
+  ]
+}

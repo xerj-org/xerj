@@ -1,0 +1,14 @@
+{
+  "id": "msc:11D61",
+  "name": "11D61 Exponential Diophantine equations",
+  "code": "11D61",
+  "level": "five",
+  "parent": "11Dxx",
+  "top": "11",
+  "text": "Exponential Diophantine equations",
+  "description": "Exponential Diophantine equations",
+  "body": "11D61\nExponential Diophantine equations\nExponential Diophantine equations",
+  "defs": [
+    "11D61"
+  ]
+}

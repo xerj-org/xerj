@@ -1,0 +1,14 @@
+{
+  "id": "msc:35B65",
+  "name": "35B65 Smoothness and regularity of solutions to PDEs",
+  "code": "35B65",
+  "level": "five",
+  "parent": "35Bxx",
+  "top": "35",
+  "text": "Smoothness and regularity of solutions to PDEs",
+  "description": "Smoothness and regularity of solutions to PDEs",
+  "body": "35B65\nSmoothness and regularity of solutions to PDEs\nSmoothness and regularity of solutions to PDEs",
+  "defs": [
+    "35B65"
+  ]
+}

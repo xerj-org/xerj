@@ -1,0 +1,14 @@
+{
+  "id": "msc:62G20",
+  "name": "62G20 Asymptotic properties of nonparametric inference",
+  "code": "62G20",
+  "level": "five",
+  "parent": "62Gxx",
+  "top": "62",
+  "text": "Asymptotic properties of nonparametric inference",
+  "description": "Asymptotic properties of nonparametric inference",
+  "body": "62G20\nAsymptotic properties of nonparametric inference\nAsymptotic properties of nonparametric inference",
+  "defs": [
+    "62G20"
+  ]
+}

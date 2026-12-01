@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:VTrelat/BEer",
+  "name": "BEer",
+  "owner": "VTrelat",
+  "full_name": "VTrelat/BEer",
+  "repo_url": "https://github.com/VTrelat/BEer",
+  "git_url": "https://github.com/VTrelat/BEer",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Higher-order encoder for B proof obligations to SMT-LIB 2.7",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=6",
+  "created_at_text": "created=2025-10-21T08:20:58Z",
+  "updated_at_text": "updated=2026-09-04T13:50:53Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.27.0",
+  "revision": "d846712bf296520d4f4b39d0e0ae48211a7e4e15",
+  "dependencies": [
+    "ZFLean@0.0.0",
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "BEer\nVTrelat/BEer\nHigher-order encoder for B proof obligations to SMT-LIB 2.7\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.27.0\nrepo https://github.com/VTrelat/BEer\nkeywords \nmsc \ndependencies ZFLean@0.0.0 leanprover-community/mathlib@0.0.0\nstars stars=6\nupdated updated=2026-09-04T13:50:53Z",
+  "defs": [
+    "BEer",
+    "VTrelat/BEer"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:55P35",
+  "name": "55P35 Loop spaces",
+  "code": "55P35",
+  "level": "five",
+  "parent": "55Pxx",
+  "top": "55",
+  "text": "Loop spaces",
+  "description": "Loop spaces",
+  "body": "55P35\nLoop spaces\nLoop spaces",
+  "defs": [
+    "55P35"
+  ]
+}

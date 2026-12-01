@@ -1,0 +1,14 @@
+{
+  "id": "msc:34C41",
+  "name": "34C41 Equivalence and asymptotic equivalence of ordinary differential equations",
+  "code": "34C41",
+  "level": "five",
+  "parent": "34Cxx",
+  "top": "34",
+  "text": "Equivalence and asymptotic equivalence of ordinary differential equations",
+  "description": "Equivalence and asymptotic equivalence of ordinary differential equations",
+  "body": "34C41\nEquivalence and asymptotic equivalence of ordinary differential equations\nEquivalence and asymptotic equivalence of ordinary differential equations",
+  "defs": [
+    "34C41"
+  ]
+}

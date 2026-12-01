@@ -1,0 +1,14 @@
+{
+  "id": "msc:45Gxx",
+  "name": "45Gxx Nonlinear integral equations",
+  "code": "45Gxx",
+  "level": "three",
+  "parent": "45-XX",
+  "top": "45",
+  "text": "Nonlinear integral equations",
+  "description": "Nonlinear integral equations [See also 47H30, 47Jxx]",
+  "body": "45Gxx\nNonlinear integral equations\nNonlinear integral equations [See also 47H30, 47Jxx]",
+  "defs": [
+    "45Gxx"
+  ]
+}

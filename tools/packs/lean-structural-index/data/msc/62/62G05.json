@@ -1,0 +1,14 @@
+{
+  "id": "msc:62G05",
+  "name": "62G05 Nonparametric estimation",
+  "code": "62G05",
+  "level": "five",
+  "parent": "62Gxx",
+  "top": "62",
+  "text": "Nonparametric estimation",
+  "description": "Nonparametric estimation",
+  "body": "62G05\nNonparametric estimation\nNonparametric estimation",
+  "defs": [
+    "62G05"
+  ]
+}

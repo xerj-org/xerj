@@ -1,0 +1,14 @@
+{
+  "id": "msc:42B05",
+  "name": "42B05 Fourier series and coefficients in several variables",
+  "code": "42B05",
+  "level": "five",
+  "parent": "42Bxx",
+  "top": "42",
+  "text": "Fourier series and coefficients in several variables",
+  "description": "Fourier series and coefficients in several variables",
+  "body": "42B05\nFourier series and coefficients in several variables\nFourier series and coefficients in several variables",
+  "defs": [
+    "42B05"
+  ]
+}

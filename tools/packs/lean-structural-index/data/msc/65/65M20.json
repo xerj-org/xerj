@@ -1,0 +1,14 @@
+{
+  "id": "msc:65M20",
+  "name": "65M20 Method of lines for initial value and initial-boundary value problems involving PDEs",
+  "code": "65M20",
+  "level": "five",
+  "parent": "65Mxx",
+  "top": "65",
+  "text": "Method of lines for initial value and initial-boundary value problems involving PDEs",
+  "description": "Method of lines for initial value and initial-boundary value problems involving PDEs",
+  "body": "65M20\nMethod of lines for initial value and initial-boundary value problems involving PDEs\nMethod of lines for initial value and initial-boundary value problems involving PDEs",
+  "defs": [
+    "65M20"
+  ]
+}

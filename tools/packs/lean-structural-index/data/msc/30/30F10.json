@@ -1,0 +1,14 @@
+{
+  "id": "msc:30F10",
+  "name": "30F10 Compact Riemann surfaces and uniformization",
+  "code": "30F10",
+  "level": "five",
+  "parent": "30Fxx",
+  "top": "30",
+  "text": "Compact Riemann surfaces and uniformization",
+  "description": "Compact Riemann surfaces and uniformization [See also 14H15, 32G15]",
+  "body": "30F10\nCompact Riemann surfaces and uniformization\nCompact Riemann surfaces and uniformization [See also 14H15, 32G15]",
+  "defs": [
+    "30F10"
+  ]
+}

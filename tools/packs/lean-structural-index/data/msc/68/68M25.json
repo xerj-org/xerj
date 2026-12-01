@@ -1,0 +1,14 @@
+{
+  "id": "msc:68M25",
+  "name": "68M25 Computer security",
+  "code": "68M25",
+  "level": "five",
+  "parent": "68Mxx",
+  "top": "68",
+  "text": "Computer security",
+  "description": "Computer security",
+  "body": "68M25\nComputer security\nComputer security",
+  "defs": [
+    "68M25"
+  ]
+}

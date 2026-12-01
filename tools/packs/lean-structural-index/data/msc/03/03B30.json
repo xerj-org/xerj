@@ -1,0 +1,14 @@
+{
+  "id": "msc:03B30",
+  "name": "03B30 Foundations of classical theories (including reverse mathematics)",
+  "code": "03B30",
+  "level": "five",
+  "parent": "03Bxx",
+  "top": "03",
+  "text": "Foundations of classical theories (including reverse mathematics)",
+  "description": "Foundations of classical theories (including reverse mathematics) [See also 03F35]",
+  "body": "03B30\nFoundations of classical theories (including reverse mathematics)\nFoundations of classical theories (including reverse mathematics) [See also 03F35]",
+  "defs": [
+    "03B30"
+  ]
+}

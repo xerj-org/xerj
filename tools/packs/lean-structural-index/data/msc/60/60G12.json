@@ -1,0 +1,14 @@
+{
+  "id": "msc:60G12",
+  "name": "60G12 General second-order stochastic processes",
+  "code": "60G12",
+  "level": "five",
+  "parent": "60Gxx",
+  "top": "60",
+  "text": "General second-order stochastic processes",
+  "description": "General second-order stochastic processes",
+  "body": "60G12\nGeneral second-order stochastic processes\nGeneral second-order stochastic processes",
+  "defs": [
+    "60G12"
+  ]
+}

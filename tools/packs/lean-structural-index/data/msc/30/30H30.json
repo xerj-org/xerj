@@ -1,0 +1,14 @@
+{
+  "id": "msc:30H30",
+  "name": "30H30 Bloch spaces",
+  "code": "30H30",
+  "level": "five",
+  "parent": "30Hxx",
+  "top": "30",
+  "text": "Bloch spaces",
+  "description": "Bloch spaces",
+  "body": "30H30\nBloch spaces\nBloch spaces",
+  "defs": [
+    "30H30"
+  ]
+}

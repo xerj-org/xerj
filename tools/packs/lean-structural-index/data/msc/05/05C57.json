@@ -1,0 +1,14 @@
+{
+  "id": "msc:05C57",
+  "name": "05C57 Games on graphs (graph-theoretic aspects)",
+  "code": "05C57",
+  "level": "five",
+  "parent": "05Cxx",
+  "top": "05",
+  "text": "Games on graphs (graph-theoretic aspects)",
+  "description": "Games on graphs (graph-theoretic aspects) [See also 91A43, 91A46]",
+  "body": "05C57\nGames on graphs (graph-theoretic aspects)\nGames on graphs (graph-theoretic aspects) [See also 91A43, 91A46]",
+  "defs": [
+    "05C57"
+  ]
+}

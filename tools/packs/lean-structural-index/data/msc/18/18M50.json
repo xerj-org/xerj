@@ -1,0 +1,14 @@
+{
+  "id": "msc:18M50",
+  "name": "18M50 Bimonoidal, skew-monoidal, duoidal categories",
+  "code": "18M50",
+  "level": "five",
+  "parent": "18Mxx",
+  "top": "18",
+  "text": "Bimonoidal, skew-monoidal, duoidal categories",
+  "description": "Bimonoidal, skew-monoidal, duoidal categories",
+  "body": "18M50\nBimonoidal, skew-monoidal, duoidal categories\nBimonoidal, skew-monoidal, duoidal categories",
+  "defs": [
+    "18M50"
+  ]
+}

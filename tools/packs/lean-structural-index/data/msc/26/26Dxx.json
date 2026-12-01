@@ -1,0 +1,14 @@
+{
+  "id": "msc:26Dxx",
+  "name": "26Dxx Inequalities in real analysis",
+  "code": "26Dxx",
+  "level": "three",
+  "parent": "26-XX",
+  "top": "26",
+  "text": "Inequalities in real analysis",
+  "description": "Inequalities in real analysis \\{For maximal function inequalities, see 42B25; for functional inequalities, see 39B72; for probabilistic inequalities, see 60E15\\}",
+  "body": "26Dxx\nInequalities in real analysis\nInequalities in real analysis \\{For maximal function inequalities, see 42B25; for functional inequalities, see 39B72; for probabilistic inequalities, see 60E15\\}",
+  "defs": [
+    "26Dxx"
+  ]
+}

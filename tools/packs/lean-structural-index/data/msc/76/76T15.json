@@ -1,0 +1,14 @@
+{
+  "id": "msc:76T15",
+  "name": "76T15 Dusty-gas two-phase flows",
+  "code": "76T15",
+  "level": "five",
+  "parent": "76Txx",
+  "top": "76",
+  "text": "Dusty-gas two-phase flows",
+  "description": "Dusty-gas two-phase flows",
+  "body": "76T15\nDusty-gas two-phase flows\nDusty-gas two-phase flows",
+  "defs": [
+    "76T15"
+  ]
+}

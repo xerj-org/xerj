@@ -1,0 +1,14 @@
+{
+  "id": "msc:49M37",
+  "name": "49M37 Numerical methods based on nonlinear programming",
+  "code": "49M37",
+  "level": "five",
+  "parent": "49Mxx",
+  "top": "49",
+  "text": "Numerical methods based on nonlinear programming",
+  "description": "Numerical methods based on nonlinear programming [See also 65Kxx, 90C30]",
+  "body": "49M37\nNumerical methods based on nonlinear programming\nNumerical methods based on nonlinear programming [See also 65Kxx, 90C30]",
+  "defs": [
+    "49M37"
+  ]
+}

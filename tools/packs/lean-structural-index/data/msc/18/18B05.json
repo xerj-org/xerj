@@ -1,0 +1,14 @@
+{
+  "id": "msc:18B05",
+  "name": "18B05 Categories of sets, characterizations",
+  "code": "18B05",
+  "level": "five",
+  "parent": "18Bxx",
+  "top": "18",
+  "text": "Categories of sets, characterizations",
+  "description": "Categories of sets, characterizations [See also 03-XX]",
+  "body": "18B05\nCategories of sets, characterizations\nCategories of sets, characterizations [See also 03-XX]",
+  "defs": [
+    "18B05"
+  ]
+}

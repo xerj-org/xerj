@@ -1,0 +1,39 @@
+{
+  "id": "reservoir:ImperialCollegeLondon/M1F-explained",
+  "name": "M1F-explained",
+  "owner": "ImperialCollegeLondon",
+  "full_name": "ImperialCollegeLondon/M1F-explained",
+  "repo_url": "https://github.com/ImperialCollegeLondon/M1F-explained",
+  "git_url": "https://github.com/ImperialCollegeLondon/M1F-explained",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "A computer formalisation of parts of Martin Liebeck's book \"a concise introduction to pure mathematics\"",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=11",
+  "created_at_text": "created=2023-07-03T09:43:26Z",
+  "updated_at_text": "updated=2025-05-29T16:43:12Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:nightly-2023-08-05",
+  "revision": "10bdd7ff1d59bdfb67828495abb6cca81135cca8",
+  "dependencies": [
+    "proofwidgets@0.0.0",
+    "Cli@0.0.0",
+    "mathlib@0.0.0",
+    "Qq@0.0.0",
+    "aesop@0.0.0",
+    "std@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "M1F-explained\nImperialCollegeLondon/M1F-explained\nA computer formalisation of parts of Martin Liebeck's book \"a concise introduction to pure mathematics\"\nlicense Apache-2.0\ntoolchain leanprover/lean4:nightly-2023-08-05\nrepo https://github.com/ImperialCollegeLondon/M1F-explained\nkeywords \nmsc \ndependencies proofwidgets@0.0.0 Cli@0.0.0 mathlib@0.0.0 Qq@0.0.0 aesop@0.0.0 std@0.0.0\nstars stars=11\nupdated updated=2025-05-29T16:43:12Z",
+  "defs": [
+    "M1F-explained",
+    "ImperialCollegeLondon/M1F-explained"
+  ]
+}

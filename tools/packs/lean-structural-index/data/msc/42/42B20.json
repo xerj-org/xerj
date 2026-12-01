@@ -1,0 +1,14 @@
+{
+  "id": "msc:42B20",
+  "name": "42B20 Singular and oscillatory integrals (Calderón-Zygmund, etc.)",
+  "code": "42B20",
+  "level": "five",
+  "parent": "42Bxx",
+  "top": "42",
+  "text": "Singular and oscillatory integrals (Calderón-Zygmund, etc.)",
+  "description": "Singular and oscillatory integrals (Calderón-Zygmund, etc.)",
+  "body": "42B20\nSingular and oscillatory integrals (Calderón-Zygmund, etc.)\nSingular and oscillatory integrals (Calderón-Zygmund, etc.)",
+  "defs": [
+    "42B20"
+  ]
+}

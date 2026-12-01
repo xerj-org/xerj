@@ -1,0 +1,14 @@
+{
+  "id": "msc:43A70",
+  "name": "43A70 Analysis on specific locally compact and other abelian groups",
+  "code": "43A70",
+  "level": "five",
+  "parent": "43Axx",
+  "top": "43",
+  "text": "Analysis on specific locally compact and other abelian groups",
+  "description": "Analysis on specific locally compact and other abelian groups [See also 11R56, 22B05]",
+  "body": "43A70\nAnalysis on specific locally compact and other abelian groups\nAnalysis on specific locally compact and other abelian groups [See also 11R56, 22B05]",
+  "defs": [
+    "43A70"
+  ]
+}

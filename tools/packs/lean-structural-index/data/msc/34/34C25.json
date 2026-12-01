@@ -1,0 +1,14 @@
+{
+  "id": "msc:34C25",
+  "name": "34C25 Periodic solutions to ordinary differential equations",
+  "code": "34C25",
+  "level": "five",
+  "parent": "34Cxx",
+  "top": "34",
+  "text": "Periodic solutions to ordinary differential equations",
+  "description": "Periodic solutions to ordinary differential equations",
+  "body": "34C25\nPeriodic solutions to ordinary differential equations\nPeriodic solutions to ordinary differential equations",
+  "defs": [
+    "34C25"
+  ]
+}

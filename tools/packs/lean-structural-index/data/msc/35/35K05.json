@@ -1,0 +1,14 @@
+{
+  "id": "msc:35K05",
+  "name": "35K05 Heat equation",
+  "code": "35K05",
+  "level": "five",
+  "parent": "35Kxx",
+  "top": "35",
+  "text": "Heat equation",
+  "description": "Heat equation",
+  "body": "35K05\nHeat equation\nHeat equation",
+  "defs": [
+    "35K05"
+  ]
+}

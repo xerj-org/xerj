@@ -1,0 +1,14 @@
+{
+  "id": "msc:70E20",
+  "name": "70E20 Perturbation methods for rigid body dynamics",
+  "code": "70E20",
+  "level": "five",
+  "parent": "70Exx",
+  "top": "70",
+  "text": "Perturbation methods for rigid body dynamics",
+  "description": "Perturbation methods for rigid body dynamics",
+  "body": "70E20\nPerturbation methods for rigid body dynamics\nPerturbation methods for rigid body dynamics",
+  "defs": [
+    "70E20"
+  ]
+}

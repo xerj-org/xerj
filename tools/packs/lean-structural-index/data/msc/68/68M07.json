@@ -1,0 +1,14 @@
+{
+  "id": "msc:68M07",
+  "name": "68M07 Mathematical problems of computer architecture",
+  "code": "68M07",
+  "level": "five",
+  "parent": "68Mxx",
+  "top": "68",
+  "text": "Mathematical problems of computer architecture",
+  "description": "Mathematical problems of computer architecture [See also 68W35]",
+  "body": "68M07\nMathematical problems of computer architecture\nMathematical problems of computer architecture [See also 68W35]",
+  "defs": [
+    "68M07"
+  ]
+}

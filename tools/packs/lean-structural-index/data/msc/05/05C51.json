@@ -1,0 +1,14 @@
+{
+  "id": "msc:05C51",
+  "name": "05C51 Graph designs and isomorphic decomposition",
+  "code": "05C51",
+  "level": "five",
+  "parent": "05Cxx",
+  "top": "05",
+  "text": "Graph designs and isomorphic decomposition",
+  "description": "Graph designs and isomorphic decomposition [See also 05B30]",
+  "body": "05C51\nGraph designs and isomorphic decomposition\nGraph designs and isomorphic decomposition [See also 05B30]",
+  "defs": [
+    "05C51"
+  ]
+}

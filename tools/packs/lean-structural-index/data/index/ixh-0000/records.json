@@ -1,0 +1,30 @@
+[
+  {
+    "id": "ix:head:CommRing",
+    "name": "conclusion head CommRing",
+    "kind": "inverted-head",
+    "head": "CommRing",
+    "decl_ids": [
+      "lean:Mathlib.RingTheory.LocalRing.ResidueField.Defs:IsLocalRing.instCommRingResidueField"
+    ],
+    "count": "n=1",
+    "body": "conclusion head CommRing\nlean:Mathlib.RingTheory.LocalRing.ResidueField.Defs:IsLocalRing.instCommRingResidueField",
+    "defs": [
+      "CommRing"
+    ]
+  },
+  {
+    "id": "ix:head:CompactSpace",
+    "name": "conclusion head CompactSpace",
+    "kind": "inverted-head",
+    "head": "CompactSpace",
+    "decl_ids": [
+      "lean:Mathlib.Topology.Spectral.Basic:SpectralSpace.toCompactSpace"
+    ],
+    "count": "n=1",
+    "body": "conclusion head CompactSpace\nlean:Mathlib.Topology.Spectral.Basic:SpectralSpace.toCompactSpace",
+    "defs": [
+      "CompactSpace"
+    ]
+  }
+]

@@ -1,0 +1,14 @@
+{
+  "id": "msc:70F20",
+  "name": "70F20 Holonomic systems related to the dynamics of a system of particles",
+  "code": "70F20",
+  "level": "five",
+  "parent": "70Fxx",
+  "top": "70",
+  "text": "Holonomic systems related to the dynamics of a system of particles",
+  "description": "Holonomic systems related to the dynamics of a system of particles",
+  "body": "70F20\nHolonomic systems related to the dynamics of a system of particles\nHolonomic systems related to the dynamics of a system of particles",
+  "defs": [
+    "70F20"
+  ]
+}

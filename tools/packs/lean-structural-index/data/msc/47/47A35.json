@@ -1,0 +1,14 @@
+{
+  "id": "msc:47A35",
+  "name": "47A35 Ergodic theory of linear operators",
+  "code": "47A35",
+  "level": "five",
+  "parent": "47Axx",
+  "top": "47",
+  "text": "Ergodic theory of linear operators",
+  "description": "Ergodic theory of linear operators [See also 28Dxx, 37Axx]",
+  "body": "47A35\nErgodic theory of linear operators\nErgodic theory of linear operators [See also 28Dxx, 37Axx]",
+  "defs": [
+    "47A35"
+  ]
+}

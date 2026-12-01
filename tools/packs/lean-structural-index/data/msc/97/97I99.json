@@ -1,0 +1,14 @@
+{
+  "id": "msc:97I99",
+  "name": "97I99 Analysis education",
+  "code": "97I99",
+  "level": "five",
+  "parent": "97Ixx",
+  "top": "97",
+  "text": "Analysis education",
+  "description": "None of the above, but in this section",
+  "body": "97I99\nAnalysis education\nNone of the above, but in this section",
+  "defs": [
+    "97I99"
+  ]
+}

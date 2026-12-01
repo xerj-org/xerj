@@ -1,0 +1,14 @@
+{
+  "id": "msc:34A25",
+  "name": "34A25 Analytical theory of ordinary differential equations: series, transformations, transforms, operational calculus, etc.",
+  "code": "34A25",
+  "level": "five",
+  "parent": "34Axx",
+  "top": "34",
+  "text": "Analytical theory of ordinary differential equations: series, transformations, transforms, operational calculus, etc.",
+  "description": "Analytical theory of ordinary differential equations: series, transformations, transforms, operational calculus, etc. [See also 44-XX]",
+  "body": "34A25\nAnalytical theory of ordinary differential equations: series, transformations, transforms, operational calculus, etc.\nAnalytical theory of ordinary differential equations: series, transformations, transforms, operational calculus, etc. [See also 44-XX]",
+  "defs": [
+    "34A25"
+  ]
+}

@@ -1,0 +1,191 @@
+[
+  {
+    "attrs": [],
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "binder_signatures": [
+      "(Sort (succ u0))"
+    ],
+    "conclusion_head": "CommRing",
+    "conclusion_head_whnf": "CommRing",
+    "conclusion_skeleton": "((CommRing u0) ((IsLocalRing.ResidueField u0) #2 #1 #0))",
+    "decl_kind": "def",
+    "doc": null,
+    "imports": [
+      "Init",
+      "Init",
+      "Mathlib.RingTheory.LocalRing.MaximalIdeal.Basic"
+    ],
+    "level_params": [
+      "u_1"
+    ],
+    "module": "Mathlib.RingTheory.LocalRing.ResidueField.Defs",
+    "name": "IsLocalRing.instCommRingResidueField",
+    "source_excerpt": null,
+    "span_end_column": null,
+    "span_end_line": null,
+    "span_start_column": null,
+    "span_start_line": null,
+    "syntax_kind": null,
+    "syntax_matched": "bool=false",
+    "type_constants": [
+      "CommRing",
+      "CommRing.toCommSemiring",
+      "CommSemiring.toSemiring",
+      "IsLocalRing",
+      "IsLocalRing.ResidueField"
+    ],
+    "type_skeleton": "(forall x0 : (Sort (succ u0)), (forall x1 : ((CommRing u0) x0), (forall x2 : ((IsLocalRing u0) x0 ((CommSemiring.toSemiring u0) x0 ((CommRing.toCommSemiring u0) x0 x1))), ((CommRing u0) ((IsLocalRing.ResidueField u0) x0 x1 x2)))))",
+    "typeclasses": [
+      "CommRing",
+      "IsLocalRing"
+    ],
+    "uses_sorry": "bool=false",
+    "value_constants": [
+      "Add.mk",
+      "AddCommMonoid.mk",
+      "AddMonoid.mk",
+      "CommRing",
+      "CommRing.mk",
+      "CommRing.toCommSemiring",
+      "CommSemiring.toSemiring",
+      "IntCast.mk",
+      "IsLocalRing",
+      "IsLocalRing.ResidueField",
+      "IsLocalRing.instCommRingResidueField._aux_1",
+      "IsLocalRing.instCommRingResidueField._aux_13",
+      "IsLocalRing.instCommRingResidueField._aux_15",
+      "IsLocalRing.instCommRingResidueField._aux_20",
+      "IsLocalRing.instCommRingResidueField._aux_28",
+      "IsLocalRing.instCommRingResidueField._aux_3",
+      "IsLocalRing.instCommRingResidueField._aux_32",
+      "IsLocalRing.instCommRingResidueField._aux_34",
+      "IsLocalRing.instCommRingResidueField._aux_36",
+      "IsLocalRing.instCommRingResidueField._aux_43",
+      "IsLocalRing.instCommRingResidueField._aux_8",
+      "IsLocalRing.instCommRingResidueField._proof_10",
+      "IsLocalRing.instCommRingResidueField._proof_11",
+      "IsLocalRing.instCommRingResidueField._proof_12",
+      "IsLocalRing.instCommRingResidueField._proof_17",
+      "IsLocalRing.instCommRingResidueField._proof_18",
+      "IsLocalRing.instCommRingResidueField._proof_19",
+      "IsLocalRing.instCommRingResidueField._proof_22",
+      "IsLocalRing.instCommRingResidueField._proof_23",
+      "IsLocalRing.instCommRingResidueField._proof_24",
+      "IsLocalRing.instCommRingResidueField._proof_25",
+      "IsLocalRing.instCommRingResidueField._proof_26",
+      "IsLocalRing.instCommRingResidueField._proof_27",
+      "IsLocalRing.instCommRingResidueField._proof_30",
+      "IsLocalRing.instCommRingResidueField._proof_31",
+      "IsLocalRing.instCommRingResidueField._proof_38",
+      "IsLocalRing.instCommRingResidueField._proof_39",
+      "IsLocalRing.instCommRingResidueField._proof_40",
+      "IsLocalRing.instCommRingResidueField._proof_41",
+      "IsLocalRing.instCommRingResidueField._proof_42",
+      "IsLocalRing.instCommRingResidueField._proof_45",
+      "IsLocalRing.instCommRingResidueField._proof_46",
+      "IsLocalRing.instCommRingResidueField._proof_47",
+      "IsLocalRing.instCommRingResidueField._proof_5",
+      "IsLocalRing.instCommRingResidueField._proof_6",
+      "IsLocalRing.instCommRingResidueField._proof_7",
+      "Monoid.mk",
+      "Mul.mk",
+      "NPow.mk",
+      "NSMul.mk",
+      "NatCast.mk",
+      "Neg.mk",
+      "One.mk",
+      "Ring.mk",
+      "Semiring.mk",
+      "Sub.mk",
+      "ZSMul.mk",
+      "Zero.mk"
+    ],
+    "const_set_fp": "a0be57eece1396a4747e80b031a0a5e8c348053dde6024ca6afd20ad88c3c2c3",
+    "const_pair_fp": "e42e24a863f9775ac5a420ed1cb219bb2333a664a2bc4502009620cc7db7d31d",
+    "const_pair_truncated": "bool=false",
+    "signature_key": "892dd1ef15243b6f1ae3c848fc563190908f290d6a5c76d9c422b93416d18b0f",
+    "msc": "13",
+    "msc_prefix": "Mathlib.RingTheory",
+    "id": "lean:Mathlib.RingTheory.LocalRing.ResidueField.Defs:IsLocalRing.instCommRingResidueField",
+    "body": "IsLocalRing.instCommRingResidueField\nmodule Mathlib.RingTheory.LocalRing.ResidueField.Defs\nmsc 13\nkind def\nhead CommRing\ntypeclasses CommRing IsLocalRing\nskeleton (forall x0 : (Sort (succ u0)), (forall x1 : ((CommRing u0) x0), (forall x2 : ((IsLocalRing u0) x0 ((CommSemiring.toSemiring u0) x0 ((CommRing.toCommSemiring u0) x0 x1))), ((CommRing u0) ((IsLocalRing.ResidueField u0) x0 x1 x2)))))\nsignature 892dd1ef15243b6f1ae3c848fc563190908f290d6a5c76d9c422b93416d18b0f",
+    "defs": [
+      "IsLocalRing.instCommRingResidueField",
+      "CommRing",
+      "IsLocalRing"
+    ]
+  },
+  {
+    "attrs": [],
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "binder_signatures": [
+      "(Sort (succ u0))"
+    ],
+    "conclusion_head": "Inhabited",
+    "conclusion_head_whnf": "Inhabited",
+    "conclusion_skeleton": "((Inhabited (succ u0)) ((IsLocalRing.ResidueField u0) #2 #1 #0))",
+    "decl_kind": "def",
+    "doc": null,
+    "imports": [
+      "Init",
+      "Init",
+      "Mathlib.RingTheory.LocalRing.MaximalIdeal.Basic"
+    ],
+    "level_params": [
+      "u_1"
+    ],
+    "module": "Mathlib.RingTheory.LocalRing.ResidueField.Defs",
+    "name": "IsLocalRing.instInhabitedResidueField",
+    "source_excerpt": null,
+    "span_end_column": null,
+    "span_end_line": null,
+    "span_start_column": null,
+    "span_start_line": null,
+    "syntax_kind": null,
+    "syntax_matched": "bool=false",
+    "type_constants": [
+      "CommRing",
+      "CommRing.toCommSemiring",
+      "CommSemiring.toSemiring",
+      "Inhabited",
+      "IsLocalRing",
+      "IsLocalRing.ResidueField"
+    ],
+    "type_skeleton": "(forall x0 : (Sort (succ u0)), (forall x1 : ((CommRing u0) x0), (forall x2 : ((IsLocalRing u0) x0 ((CommSemiring.toSemiring u0) x0 ((CommRing.toCommSemiring u0) x0 x1))), ((Inhabited (succ u0)) ((IsLocalRing.ResidueField u0) x0 x1 x2)))))",
+    "typeclasses": [
+      "CommRing",
+      "IsLocalRing"
+    ],
+    "uses_sorry": "bool=false",
+    "value_constants": [
+      "CommRing",
+      "CommRing.toCommSemiring",
+      "CommSemiring.toSemiring",
+      "Inhabited.mk",
+      "IsLocalRing",
+      "IsLocalRing.ResidueField",
+      "IsLocalRing.instInhabitedResidueField._aux_1"
+    ],
+    "const_set_fp": "1dea163e11216b4482d1bd76c5ea6b3281937bf078f2c5adebb88d5878105ad9",
+    "const_pair_fp": "5b1eea916a093d0416cb04cb6a93db1e47ca1943d5e1b1af70fd6200141780a5",
+    "const_pair_truncated": "bool=false",
+    "signature_key": "fb4411a9fd8f64bac1c0341153792e1c9f8b8422b8d76ffec41564b836f27d49",
+    "msc": "13",
+    "msc_prefix": "Mathlib.RingTheory",
+    "id": "lean:Mathlib.RingTheory.LocalRing.ResidueField.Defs:IsLocalRing.instInhabitedResidueField",
+    "body": "IsLocalRing.instInhabitedResidueField\nmodule Mathlib.RingTheory.LocalRing.ResidueField.Defs\nmsc 13\nkind def\nhead Inhabited\ntypeclasses CommRing IsLocalRing\nskeleton (forall x0 : (Sort (succ u0)), (forall x1 : ((CommRing u0) x0), (forall x2 : ((IsLocalRing u0) x0 ((CommSemiring.toSemiring u0) x0 ((CommRing.toCommSemiring u0) x0 x1))), ((Inhabited (succ u0)) ((IsLocalRing.ResidueField u0) x0 x1 x2)))))\nsignature fb4411a9fd8f64bac1c0341153792e1c9f8b8422b8d76ffec41564b836f27d49",
+    "defs": [
+      "IsLocalRing.instInhabitedResidueField",
+      "Inhabited",
+      "CommRing",
+      "IsLocalRing"
+    ]
+  }
+]

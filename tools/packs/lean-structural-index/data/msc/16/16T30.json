@@ -1,0 +1,14 @@
+{
+  "id": "msc:16T30",
+  "name": "16T30 Connections of Hopf algebras with combinatorics",
+  "code": "16T30",
+  "level": "five",
+  "parent": "16Txx",
+  "top": "16",
+  "text": "Connections of Hopf algebras with combinatorics",
+  "description": "Connections of Hopf algebras with combinatorics [See also 05Exx]",
+  "body": "16T30\nConnections of Hopf algebras with combinatorics\nConnections of Hopf algebras with combinatorics [See also 05Exx]",
+  "defs": [
+    "16T30"
+  ]
+}

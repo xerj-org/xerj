@@ -1,0 +1,14 @@
+{
+  "id": "msc:16S90",
+  "name": "16S90 Torsion theories; radicals on module categories (associative algebraic aspects)",
+  "code": "16S90",
+  "level": "five",
+  "parent": "16Sxx",
+  "top": "16",
+  "text": "Torsion theories; radicals on module categories (associative algebraic aspects)",
+  "description": "Torsion theories; radicals on module categories (associative algebraic aspects) [See also 13D30, 18E40] \\{For radicals of rings, see 16Nxx\\}",
+  "body": "16S90\nTorsion theories; radicals on module categories (associative algebraic aspects)\nTorsion theories; radicals on module categories (associative algebraic aspects) [See also 13D30, 18E40] \\{For radicals of rings, see 16Nxx\\}",
+  "defs": [
+    "16S90"
+  ]
+}

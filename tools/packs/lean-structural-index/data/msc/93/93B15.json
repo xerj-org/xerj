@@ -1,0 +1,14 @@
+{
+  "id": "msc:93B15",
+  "name": "93B15 Realizations from input-output data",
+  "code": "93B15",
+  "level": "five",
+  "parent": "93Bxx",
+  "top": "93",
+  "text": "Realizations from input-output data",
+  "description": "Realizations from input-output data",
+  "body": "93B15\nRealizations from input-output data\nRealizations from input-output data",
+  "defs": [
+    "93B15"
+  ]
+}

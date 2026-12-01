@@ -1,0 +1,14 @@
+{
+  "id": "msc:32C15",
+  "name": "32C15 Complex spaces",
+  "code": "32C15",
+  "level": "five",
+  "parent": "32Cxx",
+  "top": "32",
+  "text": "Complex spaces",
+  "description": "Complex spaces",
+  "body": "32C15\nComplex spaces\nComplex spaces",
+  "defs": [
+    "32C15"
+  ]
+}

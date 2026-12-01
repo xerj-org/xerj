@@ -1,0 +1,14 @@
+{
+  "id": "msc:13B30",
+  "name": "13B30 Rings of fractions and localization for commutative rings",
+  "code": "13B30",
+  "level": "five",
+  "parent": "13Bxx",
+  "top": "13",
+  "text": "Rings of fractions and localization for commutative rings",
+  "description": "Rings of fractions and localization for commutative rings [See also 16S85]",
+  "body": "13B30\nRings of fractions and localization for commutative rings\nRings of fractions and localization for commutative rings [See also 16S85]",
+  "defs": [
+    "13B30"
+  ]
+}

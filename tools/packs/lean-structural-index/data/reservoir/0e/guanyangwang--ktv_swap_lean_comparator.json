@@ -1,0 +1,40 @@
+{
+  "id": "reservoir:guanyangwang/ktv_swap_lean_comparator",
+  "name": "ktv_swap_lean_comparator",
+  "owner": "guanyangwang",
+  "full_name": "guanyangwang/ktv_swap_lean_comparator",
+  "repo_url": "https://github.com/guanyangwang/ktv-swap-lean-comparator",
+  "git_url": "https://github.com/guanyangwang/ktv-swap-lean-comparator",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2026-07-01T02:27:56Z",
+  "updated_at_text": "updated=2026-08-20T05:40:30Z",
+  "keywords": [
+    "math",
+    "markov-chain",
+    "spectral-gap",
+    "comparator"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.31.0",
+  "revision": "fd4dc985900b1fba59791067dcf3bf9341a94bda",
+  "dependencies": [
+    "ktv_proof@0.0.0",
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "ktv_swap_lean_comparator\nguanyangwang/ktv_swap_lean_comparator\n\nlicense MIT\ntoolchain leanprover/lean4:v4.31.0\nrepo https://github.com/guanyangwang/ktv-swap-lean-comparator\nkeywords math markov-chain spectral-gap comparator\nmsc \ndependencies ktv_proof@0.0.0 leanprover-community/mathlib@0.0.0\nstars stars=2\nupdated updated=2026-08-20T05:40:30Z",
+  "defs": [
+    "ktv_swap_lean_comparator",
+    "guanyangwang/ktv_swap_lean_comparator"
+  ]
+}

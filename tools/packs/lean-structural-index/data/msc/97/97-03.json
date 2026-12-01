@@ -1,0 +1,14 @@
+{
+  "id": "msc:97-03",
+  "name": "97-03 History of mathematics education",
+  "code": "97-03",
+  "level": "hyphen",
+  "parent": "97-XX",
+  "top": "97",
+  "text": "History of mathematics education",
+  "description": "History of mathematics education [Consider also classification numbers from Section 01-XX]",
+  "body": "97-03\nHistory of mathematics education\nHistory of mathematics education [Consider also classification numbers from Section 01-XX]",
+  "defs": [
+    "97-03"
+  ]
+}

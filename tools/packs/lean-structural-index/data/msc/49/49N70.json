@@ -1,0 +1,14 @@
+{
+  "id": "msc:49N70",
+  "name": "49N70 Differential games and control",
+  "code": "49N70",
+  "level": "five",
+  "parent": "49Nxx",
+  "top": "49",
+  "text": "Differential games and control",
+  "description": "Differential games and control [See also 91A23]",
+  "body": "49N70\nDifferential games and control\nDifferential games and control [See also 91A23]",
+  "defs": [
+    "49N70"
+  ]
+}

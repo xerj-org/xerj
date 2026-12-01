@@ -1,0 +1,14 @@
+{
+  "id": "msc:03E05",
+  "name": "03E05 Other combinatorial set theory",
+  "code": "03E05",
+  "level": "five",
+  "parent": "03Exx",
+  "top": "03",
+  "text": "Other combinatorial set theory",
+  "description": "Other combinatorial set theory",
+  "body": "03E05\nOther combinatorial set theory\nOther combinatorial set theory",
+  "defs": [
+    "03E05"
+  ]
+}

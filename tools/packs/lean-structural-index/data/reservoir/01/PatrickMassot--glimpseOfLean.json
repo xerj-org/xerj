@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:PatrickMassot/glimpseOfLean",
+  "name": "glimpseOfLean",
+  "owner": "PatrickMassot",
+  "full_name": "PatrickMassot/glimpseOfLean",
+  "repo_url": "https://github.com/PatrickMassot/GlimpseOfLean",
+  "git_url": "https://github.com/PatrickMassot/GlimpseOfLean",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "An introduction to theorem proving in Lean for the impatient.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=441",
+  "created_at_text": "created=2023-05-08T22:01:10Z",
+  "updated_at_text": "updated=2026-11-30T03:26:38Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.27.0",
+  "revision": "7dc816910638406f4232d23977bbcc59a335393c",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "glimpseOfLean\nPatrickMassot/glimpseOfLean\nAn introduction to theorem proving in Lean for the impatient.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.27.0\nrepo https://github.com/PatrickMassot/GlimpseOfLean\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=441\nupdated updated=2026-11-30T03:26:38Z",
+  "defs": [
+    "glimpseOfLean",
+    "PatrickMassot/glimpseOfLean"
+  ]
+}

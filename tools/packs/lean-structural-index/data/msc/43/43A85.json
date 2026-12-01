@@ -1,0 +1,14 @@
+{
+  "id": "msc:43A85",
+  "name": "43A85 Harmonic analysis on homogeneous spaces",
+  "code": "43A85",
+  "level": "five",
+  "parent": "43Axx",
+  "top": "43",
+  "text": "Harmonic analysis on homogeneous spaces",
+  "description": "Harmonic analysis on homogeneous spaces",
+  "body": "43A85\nHarmonic analysis on homogeneous spaces\nHarmonic analysis on homogeneous spaces",
+  "defs": [
+    "43A85"
+  ]
+}

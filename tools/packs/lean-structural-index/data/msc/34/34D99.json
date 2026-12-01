@@ -1,0 +1,14 @@
+{
+  "id": "msc:34D99",
+  "name": "34D99 Stability theory for ordinary differential equations",
+  "code": "34D99",
+  "level": "five",
+  "parent": "34Dxx",
+  "top": "34",
+  "text": "Stability theory for ordinary differential equations",
+  "description": "None of the above, but in this section",
+  "body": "34D99\nStability theory for ordinary differential equations\nNone of the above, but in this section",
+  "defs": [
+    "34D99"
+  ]
+}

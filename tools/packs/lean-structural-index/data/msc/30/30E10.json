@@ -1,0 +1,14 @@
+{
+  "id": "msc:30E10",
+  "name": "30E10 Approximation in the complex plane",
+  "code": "30E10",
+  "level": "five",
+  "parent": "30Exx",
+  "top": "30",
+  "text": "Approximation in the complex plane",
+  "description": "Approximation in the complex plane",
+  "body": "30E10\nApproximation in the complex plane\nApproximation in the complex plane",
+  "defs": [
+    "30E10"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:26A09",
+  "name": "26A09 Elementary functions",
+  "code": "26A09",
+  "level": "five",
+  "parent": "26Axx",
+  "top": "26",
+  "text": "Elementary functions",
+  "description": "Elementary functions",
+  "body": "26A09\nElementary functions\nElementary functions",
+  "defs": [
+    "26A09"
+  ]
+}

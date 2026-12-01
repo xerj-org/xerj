@@ -1,0 +1,14 @@
+{
+  "id": "msc:45F05",
+  "name": "45F05 Systems of nonsingular linear integral equations",
+  "code": "45F05",
+  "level": "five",
+  "parent": "45Fxx",
+  "top": "45",
+  "text": "Systems of nonsingular linear integral equations",
+  "description": "Systems of nonsingular linear integral equations",
+  "body": "45F05\nSystems of nonsingular linear integral equations\nSystems of nonsingular linear integral equations",
+  "defs": [
+    "45F05"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:49K27",
+  "name": "49K27 Optimality conditions for problems in abstract spaces",
+  "code": "49K27",
+  "level": "five",
+  "parent": "49Kxx",
+  "top": "49",
+  "text": "Optimality conditions for problems in abstract spaces",
+  "description": "Optimality conditions for problems in abstract spaces [See also 90C48, 93C25]",
+  "body": "49K27\nOptimality conditions for problems in abstract spaces\nOptimality conditions for problems in abstract spaces [See also 90C48, 93C25]",
+  "defs": [
+    "49K27"
+  ]
+}

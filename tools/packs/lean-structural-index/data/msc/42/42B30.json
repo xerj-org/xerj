@@ -1,0 +1,14 @@
+{
+  "id": "msc:42B30",
+  "name": "42B30 \\(H^p\\)-spaces",
+  "code": "42B30",
+  "level": "five",
+  "parent": "42Bxx",
+  "top": "42",
+  "text": "\\(H^p\\)-spaces",
+  "description": "\\(H^p\\)-spaces",
+  "body": "42B30\n\\(H^p\\)-spaces\n\\(H^p\\)-spaces",
+  "defs": [
+    "42B30"
+  ]
+}

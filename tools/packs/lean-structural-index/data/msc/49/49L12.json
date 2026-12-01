@@ -1,0 +1,14 @@
+{
+  "id": "msc:49L12",
+  "name": "49L12 Hamilton-Jacobi equations in optimal control and differential games",
+  "code": "49L12",
+  "level": "five",
+  "parent": "49Lxx",
+  "top": "49",
+  "text": "Hamilton-Jacobi equations in optimal control and differential games",
+  "description": "Hamilton-Jacobi equations in optimal control and differential games",
+  "body": "49L12\nHamilton-Jacobi equations in optimal control and differential games\nHamilton-Jacobi equations in optimal control and differential games",
+  "defs": [
+    "49L12"
+  ]
+}

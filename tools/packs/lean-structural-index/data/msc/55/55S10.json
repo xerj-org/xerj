@@ -1,0 +1,14 @@
+{
+  "id": "msc:55S10",
+  "name": "55S10 Steenrod algebra",
+  "code": "55S10",
+  "level": "five",
+  "parent": "55Sxx",
+  "top": "55",
+  "text": "Steenrod algebra",
+  "description": "Steenrod algebra",
+  "body": "55S10\nSteenrod algebra\nSteenrod algebra",
+  "defs": [
+    "55S10"
+  ]
+}

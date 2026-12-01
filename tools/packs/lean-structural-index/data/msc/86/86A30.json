@@ -1,0 +1,14 @@
+{
+  "id": "msc:86A30",
+  "name": "86A30 Geodesy, mapping problems",
+  "code": "86A30",
+  "level": "five",
+  "parent": "86Axx",
+  "top": "86",
+  "text": "Geodesy, mapping problems",
+  "description": "Geodesy, mapping problems",
+  "body": "86A30\nGeodesy, mapping problems\nGeodesy, mapping problems",
+  "defs": [
+    "86A30"
+  ]
+}

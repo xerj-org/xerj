@@ -1,0 +1,14 @@
+{
+  "id": "msc:15A12",
+  "name": "15A12 Conditioning of matrices",
+  "code": "15A12",
+  "level": "five",
+  "parent": "15Axx",
+  "top": "15",
+  "text": "Conditioning of matrices",
+  "description": "Conditioning of matrices [See also 65F35]",
+  "body": "15A12\nConditioning of matrices\nConditioning of matrices [See also 65F35]",
+  "defs": [
+    "15A12"
+  ]
+}

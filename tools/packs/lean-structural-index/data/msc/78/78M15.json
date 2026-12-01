@@ -1,0 +1,14 @@
+{
+  "id": "msc:78M15",
+  "name": "78M15 Boundary element methods applied to problems in optics and electromagnetic theory",
+  "code": "78M15",
+  "level": "five",
+  "parent": "78Mxx",
+  "top": "78",
+  "text": "Boundary element methods applied to problems in optics and electromagnetic theory",
+  "description": "Boundary element methods applied to problems in optics and electromagnetic theory",
+  "body": "78M15\nBoundary element methods applied to problems in optics and electromagnetic theory\nBoundary element methods applied to problems in optics and electromagnetic theory",
+  "defs": [
+    "78M15"
+  ]
+}

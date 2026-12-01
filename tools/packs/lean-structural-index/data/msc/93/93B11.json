@@ -1,0 +1,14 @@
+{
+  "id": "msc:93B11",
+  "name": "93B11 System structure simplification",
+  "code": "93B11",
+  "level": "five",
+  "parent": "93Bxx",
+  "top": "93",
+  "text": "System structure simplification",
+  "description": "System structure simplification",
+  "body": "93B11\nSystem structure simplification\nSystem structure simplification",
+  "defs": [
+    "93B11"
+  ]
+}

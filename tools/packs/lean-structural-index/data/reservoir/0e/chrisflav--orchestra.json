@@ -1,0 +1,37 @@
+{
+  "id": "reservoir:chrisflav/orchestra",
+  "name": "orchestra",
+  "owner": "chrisflav",
+  "full_name": "chrisflav/orchestra",
+  "repo_url": "https://github.com/chrisflav/orchestra",
+  "git_url": "https://github.com/chrisflav/orchestra",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "A daemon running agentic coding tasks queried from listeners.",
+  "package_license": "AGPL-3.0",
+  "version_license": "",
+  "stars_text": "stars=3",
+  "created_at_text": "created=2026-03-13T13:20:37Z",
+  "updated_at_text": "updated=2026-09-15T19:29:20Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.31.0",
+  "revision": "555e192a62e6d65d2c575c651a2dfdcdcfac1485",
+  "dependencies": [
+    "db@0.0.0",
+    "Taxis@0.0.0",
+    "Yaml@0.0.0",
+    "Cli@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=5",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "orchestra\nchrisflav/orchestra\nA daemon running agentic coding tasks queried from listeners.\nlicense AGPL-3.0\ntoolchain leanprover/lean4:v4.31.0\nrepo https://github.com/chrisflav/orchestra\nkeywords \nmsc \ndependencies db@0.0.0 Taxis@0.0.0 Yaml@0.0.0 Cli@0.0.0\nstars stars=3\nupdated updated=2026-09-15T19:29:20Z",
+  "defs": [
+    "orchestra",
+    "chrisflav/orchestra"
+  ]
+}

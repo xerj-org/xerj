@@ -1,0 +1,14 @@
+{
+  "id": "msc:97P99",
+  "name": "97P99 Computer science (educational aspects)",
+  "code": "97P99",
+  "level": "five",
+  "parent": "97Pxx",
+  "top": "97",
+  "text": "Computer science (educational aspects)",
+  "description": "None of the above, but in this section",
+  "body": "97P99\nComputer science (educational aspects)\nNone of the above, but in this section",
+  "defs": [
+    "97P99"
+  ]
+}

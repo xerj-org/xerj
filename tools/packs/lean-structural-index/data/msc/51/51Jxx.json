@@ -1,0 +1,14 @@
+{
+  "id": "msc:51Jxx",
+  "name": "51Jxx Incidence groups",
+  "code": "51Jxx",
+  "level": "three",
+  "parent": "51-XX",
+  "top": "51",
+  "text": "Incidence groups",
+  "description": "Incidence groups",
+  "body": "51Jxx\nIncidence groups\nIncidence groups",
+  "defs": [
+    "51Jxx"
+  ]
+}

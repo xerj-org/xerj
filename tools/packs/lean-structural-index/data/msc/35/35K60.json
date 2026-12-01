@@ -1,0 +1,14 @@
+{
+  "id": "msc:35K60",
+  "name": "35K60 Nonlinear initial, boundary and initial-boundary value problems for linear parabolic equations",
+  "code": "35K60",
+  "level": "five",
+  "parent": "35Kxx",
+  "top": "35",
+  "text": "Nonlinear initial, boundary and initial-boundary value problems for linear parabolic equations",
+  "description": "Nonlinear initial, boundary and initial-boundary value problems for linear parabolic equations",
+  "body": "35K60\nNonlinear initial, boundary and initial-boundary value problems for linear parabolic equations\nNonlinear initial, boundary and initial-boundary value problems for linear parabolic equations",
+  "defs": [
+    "35K60"
+  ]
+}

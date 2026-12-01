@@ -1,0 +1,14 @@
+{
+  "id": "msc:55-02",
+  "name": "55-02 Research exposition (monographs, survey articles) pertaining to algebraic topology",
+  "code": "55-02",
+  "level": "hyphen",
+  "parent": "55-XX",
+  "top": "55",
+  "text": "Research exposition (monographs, survey articles) pertaining to algebraic topology",
+  "description": "Research exposition (monographs, survey articles) pertaining to algebraic topology",
+  "body": "55-02\nResearch exposition (monographs, survey articles) pertaining to algebraic topology\nResearch exposition (monographs, survey articles) pertaining to algebraic topology",
+  "defs": [
+    "55-02"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:60Cxx",
+  "name": "60Cxx Combinatorial probability",
+  "code": "60Cxx",
+  "level": "three",
+  "parent": "60-XX",
+  "top": "60",
+  "text": "Combinatorial probability",
+  "description": "Combinatorial probability",
+  "body": "60Cxx\nCombinatorial probability\nCombinatorial probability",
+  "defs": [
+    "60Cxx"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:11Y16",
+  "name": "11Y16 Number-theoretic algorithms; complexity",
+  "code": "11Y16",
+  "level": "five",
+  "parent": "11Yxx",
+  "top": "11",
+  "text": "Number-theoretic algorithms; complexity",
+  "description": "Number-theoretic algorithms; complexity [See also 68Q25]",
+  "body": "11Y16\nNumber-theoretic algorithms; complexity\nNumber-theoretic algorithms; complexity [See also 68Q25]",
+  "defs": [
+    "11Y16"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:14M10",
+  "name": "14M10 Complete intersections",
+  "code": "14M10",
+  "level": "five",
+  "parent": "14Mxx",
+  "top": "14",
+  "text": "Complete intersections",
+  "description": "Complete intersections [See also 13C40]",
+  "body": "14M10\nComplete intersections\nComplete intersections [See also 13C40]",
+  "defs": [
+    "14M10"
+  ]
+}

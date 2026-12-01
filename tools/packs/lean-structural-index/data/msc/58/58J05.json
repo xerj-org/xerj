@@ -1,0 +1,14 @@
+{
+  "id": "msc:58J05",
+  "name": "58J05 Elliptic equations on manifolds, general theory",
+  "code": "58J05",
+  "level": "five",
+  "parent": "58Jxx",
+  "top": "58",
+  "text": "Elliptic equations on manifolds, general theory",
+  "description": "Elliptic equations on manifolds, general theory [See also 35Jxx]",
+  "body": "58J05\nElliptic equations on manifolds, general theory\nElliptic equations on manifolds, general theory [See also 35Jxx]",
+  "defs": [
+    "58J05"
+  ]
+}

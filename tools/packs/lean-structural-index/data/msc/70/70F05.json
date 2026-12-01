@@ -1,0 +1,14 @@
+{
+  "id": "msc:70F05",
+  "name": "70F05 Two-body problems",
+  "code": "70F05",
+  "level": "five",
+  "parent": "70Fxx",
+  "top": "70",
+  "text": "Two-body problems",
+  "description": "Two-body problems",
+  "body": "70F05\nTwo-body problems\nTwo-body problems",
+  "defs": [
+    "70F05"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:37N25",
+  "name": "37N25 Dynamical systems in biology",
+  "code": "37N25",
+  "level": "five",
+  "parent": "37Nxx",
+  "top": "37",
+  "text": "Dynamical systems in biology",
+  "description": "Dynamical systems in biology [See also 92-XX]",
+  "body": "37N25\nDynamical systems in biology\nDynamical systems in biology [See also 92-XX]",
+  "defs": [
+    "37N25"
+  ]
+}

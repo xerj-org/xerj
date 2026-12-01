@@ -1,0 +1,14 @@
+{
+  "id": "msc:35F10",
+  "name": "35F10 Initial value problems for linear first-order PDEs",
+  "code": "35F10",
+  "level": "five",
+  "parent": "35Fxx",
+  "top": "35",
+  "text": "Initial value problems for linear first-order PDEs",
+  "description": "Initial value problems for linear first-order PDEs",
+  "body": "35F10\nInitial value problems for linear first-order PDEs\nInitial value problems for linear first-order PDEs",
+  "defs": [
+    "35F10"
+  ]
+}

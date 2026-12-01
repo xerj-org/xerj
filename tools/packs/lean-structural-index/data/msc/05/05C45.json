@@ -1,0 +1,14 @@
+{
+  "id": "msc:05C45",
+  "name": "05C45 Eulerian and Hamiltonian graphs",
+  "code": "05C45",
+  "level": "five",
+  "parent": "05Cxx",
+  "top": "05",
+  "text": "Eulerian and Hamiltonian graphs",
+  "description": "Eulerian and Hamiltonian graphs",
+  "body": "05C45\nEulerian and Hamiltonian graphs\nEulerian and Hamiltonian graphs",
+  "defs": [
+    "05C45"
+  ]
+}

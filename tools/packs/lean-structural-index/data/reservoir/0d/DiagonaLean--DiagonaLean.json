@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:DiagonaLean/DiagonaLean",
+  "name": "DiagonaLean",
+  "owner": "DiagonaLean",
+  "full_name": "DiagonaLean/DiagonaLean",
+  "repo_url": "https://github.com/DiagonaLean/DiagonaLean",
+  "git_url": "https://github.com/DiagonaLean/DiagonaLean",
+  "default_branch": "main",
+  "homepage": "https://diagonalean.vercel.app/",
+  "description": "A compositional toolkit for mechanised undecidability in Lean 4.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2026-06-18T10:34:46Z",
+  "updated_at_text": "updated=2026-08-07T10:39:44Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.33.0-rc1",
+  "revision": "9d91fb2a28b69e9871e41dd73d25df31ea49c6d7",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0",
+    "leanprover/cslib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "DiagonaLean\nDiagonaLean/DiagonaLean\nA compositional toolkit for mechanised undecidability in Lean 4.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.33.0-rc1\nrepo https://github.com/DiagonaLean/DiagonaLean\nkeywords \nmsc \ndependencies leanprover-community/mathlib@0.0.0 leanprover/cslib@0.0.0\nstars stars=2\nupdated updated=2026-08-07T10:39:44Z",
+  "defs": [
+    "DiagonaLean",
+    "DiagonaLean/DiagonaLean"
+  ]
+}

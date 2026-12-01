@@ -1,0 +1,14 @@
+{
+  "id": "msc:00A05",
+  "name": "00A05 Mathematics in general",
+  "code": "00A05",
+  "level": "five",
+  "parent": "00Axx",
+  "top": "00",
+  "text": "Mathematics in general",
+  "description": "Mathematics in general",
+  "body": "00A05\nMathematics in general\nMathematics in general",
+  "defs": [
+    "00A05"
+  ]
+}

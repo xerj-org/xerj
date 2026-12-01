@@ -1,0 +1,14 @@
+{
+  "id": "msc:49-XX",
+  "name": "49-XX Calculus of variations and optimal control; optimization",
+  "code": "49-XX",
+  "level": "top",
+  "parent": "",
+  "top": "49",
+  "text": "Calculus of variations and optimal control; optimization",
+  "description": "Calculus of variations and optimal control; optimization [See also 34H05, 34K35, 65Kxx, 90Cxx, 93-XX]",
+  "body": "49-XX\nCalculus of variations and optimal control; optimization\nCalculus of variations and optimal control; optimization [See also 34H05, 34K35, 65Kxx, 90Cxx, 93-XX]",
+  "defs": [
+    "49-XX"
+  ]
+}

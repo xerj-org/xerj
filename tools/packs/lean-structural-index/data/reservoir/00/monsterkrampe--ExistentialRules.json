@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:monsterkrampe/ExistentialRules",
+  "name": "ExistentialRules",
+  "owner": "monsterkrampe",
+  "full_name": "monsterkrampe/ExistentialRules",
+  "repo_url": "https://github.com/monsterkrampe/Existential-Rules-in-Lean",
+  "git_url": "https://github.com/monsterkrampe/Existential-Rules-in-Lean",
+  "default_branch": "main",
+  "homepage": "https://monsterkrampe.github.io/Existential-Rules-in-Lean/",
+  "description": "This repo contains formalizations around Existential Rules (aka. Tuple-Generating Dependencies) with disjunctions and the Chase algorithm. Mostly this will be about (basics of) my own formal works.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=5",
+  "created_at_text": "created=2024-04-19T14:54:37Z",
+  "updated_at_text": "updated=2026-09-16T08:01:49Z",
+  "keywords": [],
+  "version": "0.2.0",
+  "toolchain": "leanprover/lean4:v4.34.0",
+  "revision": "da214448e82186aa6f6a853c9e9f59c08be54c59",
+  "dependencies": [
+    "PossiblyInfiniteTrees@0.0.0",
+    "BasicLeanDatastructures@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "ExistentialRules\nmonsterkrampe/ExistentialRules\nThis repo contains formalizations around Existential Rules (aka. Tuple-Generating Dependencies) with disjunctions and the Chase algorithm. Mostly this will be about (basics of) my own formal works.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.34.0\nrepo https://github.com/monsterkrampe/Existential-Rules-in-Lean\nkeywords \nmsc \ndependencies PossiblyInfiniteTrees@0.0.0 BasicLeanDatastructures@0.0.0\nstars stars=5\nupdated updated=2026-09-16T08:01:49Z",
+  "defs": [
+    "ExistentialRules",
+    "monsterkrampe/ExistentialRules"
+  ]
+}

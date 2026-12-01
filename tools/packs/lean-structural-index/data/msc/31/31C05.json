@@ -1,0 +1,14 @@
+{
+  "id": "msc:31C05",
+  "name": "31C05 Harmonic, subharmonic, superharmonic functions on other spaces",
+  "code": "31C05",
+  "level": "five",
+  "parent": "31Cxx",
+  "top": "31",
+  "text": "Harmonic, subharmonic, superharmonic functions on other spaces",
+  "description": "Harmonic, subharmonic, superharmonic functions on other spaces",
+  "body": "31C05\nHarmonic, subharmonic, superharmonic functions on other spaces\nHarmonic, subharmonic, superharmonic functions on other spaces",
+  "defs": [
+    "31C05"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:62M20",
+  "name": "62M20 Inference from stochastic processes and prediction",
+  "code": "62M20",
+  "level": "five",
+  "parent": "62Mxx",
+  "top": "62",
+  "text": "Inference from stochastic processes and prediction",
+  "description": "Inference from stochastic processes and prediction [See also 60G25]; filtering [See also 60G35, 93E10, 93E11]",
+  "body": "62M20\nInference from stochastic processes and prediction\nInference from stochastic processes and prediction [See also 60G25]; filtering [See also 60G35, 93E10, 93E11]",
+  "defs": [
+    "62M20"
+  ]
+}

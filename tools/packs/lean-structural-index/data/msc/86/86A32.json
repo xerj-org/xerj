@@ -1,0 +1,14 @@
+{
+  "id": "msc:86A32",
+  "name": "86A32 Geostatistics",
+  "code": "86A32",
+  "level": "five",
+  "parent": "86Axx",
+  "top": "86",
+  "text": "Geostatistics",
+  "description": "Geostatistics",
+  "body": "86A32\nGeostatistics\nGeostatistics",
+  "defs": [
+    "86A32"
+  ]
+}

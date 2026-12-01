@@ -1,0 +1,14 @@
+{
+  "id": "msc:53C35",
+  "name": "53C35 Differential geometry of symmetric spaces",
+  "code": "53C35",
+  "level": "five",
+  "parent": "53Cxx",
+  "top": "53",
+  "text": "Differential geometry of symmetric spaces",
+  "description": "Differential geometry of symmetric spaces [See also 32M15, 57T15]",
+  "body": "53C35\nDifferential geometry of symmetric spaces\nDifferential geometry of symmetric spaces [See also 32M15, 57T15]",
+  "defs": [
+    "53C35"
+  ]
+}

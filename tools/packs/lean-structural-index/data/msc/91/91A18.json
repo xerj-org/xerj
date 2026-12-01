@@ -1,0 +1,14 @@
+{
+  "id": "msc:91A18",
+  "name": "91A18 Games in extensive form",
+  "code": "91A18",
+  "level": "five",
+  "parent": "91Axx",
+  "top": "91",
+  "text": "Games in extensive form",
+  "description": "Games in extensive form",
+  "body": "91A18\nGames in extensive form\nGames in extensive form",
+  "defs": [
+    "91A18"
+  ]
+}

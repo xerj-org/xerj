@@ -1,0 +1,14 @@
+{
+  "id": "msc:11F25",
+  "name": "11F25 Hecke-Petersson operators, differential operators (one variable)",
+  "code": "11F25",
+  "level": "five",
+  "parent": "11Fxx",
+  "top": "11",
+  "text": "Hecke-Petersson operators, differential operators (one variable)",
+  "description": "Hecke-Petersson operators, differential operators (one variable)",
+  "body": "11F25\nHecke-Petersson operators, differential operators (one variable)\nHecke-Petersson operators, differential operators (one variable)",
+  "defs": [
+    "11F25"
+  ]
+}

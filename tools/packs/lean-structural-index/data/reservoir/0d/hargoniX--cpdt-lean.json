@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:hargoniX/cpdt-lean",
+  "name": "cpdt-lean",
+  "owner": "hargoniX",
+  "full_name": "hargoniX/cpdt-lean",
+  "repo_url": "https://github.com/hargoniX/cpdt-lean",
+  "git_url": "https://github.com/hargoniX/cpdt-lean",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Lean implementations of things found in Certified Programming with Dependent Types",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=16",
+  "created_at_text": "created=2022-04-17T13:27:48Z",
+  "updated_at_text": "updated=2026-11-20T09:10:09Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:nightly-2022-06-05",
+  "revision": "65896137166a8ef74e816efc187346bc8f8bbd22",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "cpdt-lean\nhargoniX/cpdt-lean\nLean implementations of things found in Certified Programming with Dependent Types\nlicense Apache-2.0\ntoolchain leanprover/lean4:nightly-2022-06-05\nrepo https://github.com/hargoniX/cpdt-lean\nkeywords \nmsc \ndependencies \nstars stars=16\nupdated updated=2026-11-20T09:10:09Z",
+  "defs": [
+    "cpdt-lean",
+    "hargoniX/cpdt-lean"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:40D05",
+  "name": "40D05 General theorems on summability",
+  "code": "40D05",
+  "level": "five",
+  "parent": "40Dxx",
+  "top": "40",
+  "text": "General theorems on summability",
+  "description": "General theorems on summability",
+  "body": "40D05\nGeneral theorems on summability\nGeneral theorems on summability",
+  "defs": [
+    "40D05"
+  ]
+}

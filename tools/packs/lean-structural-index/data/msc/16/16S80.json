@@ -1,0 +1,14 @@
+{
+  "id": "msc:16S80",
+  "name": "16S80 Deformations of associative rings",
+  "code": "16S80",
+  "level": "five",
+  "parent": "16Sxx",
+  "top": "16",
+  "text": "Deformations of associative rings",
+  "description": "Deformations of associative rings [See also 13D10, 14D15]",
+  "body": "16S80\nDeformations of associative rings\nDeformations of associative rings [See also 13D10, 14D15]",
+  "defs": [
+    "16S80"
+  ]
+}

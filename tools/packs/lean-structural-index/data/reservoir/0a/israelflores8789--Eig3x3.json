@@ -1,0 +1,40 @@
+{
+  "id": "reservoir:israelflores8789/Eig3x3",
+  "name": "Eig3x3",
+  "owner": "israelflores8789",
+  "full_name": "israelflores8789/Eig3x3",
+  "repo_url": "https://github.com/israelflores8789/eig3x3-lean",
+  "git_url": "https://github.com/israelflores8789/eig3x3-lean",
+  "default_branch": "main",
+  "homepage": "https://israelflores8789.github.io/eig3x3-lean",
+  "description": "Fast, numerically-stable, pure Lean4 closed-form floating-point eigensolver of 3x3 symmetric matrices",
+  "package_license": "Apache-2.0",
+  "version_license": "Apache-2.0",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2026-08-23T04:16:54Z",
+  "updated_at_text": "updated=2026-09-30T22:35:03Z",
+  "keywords": [
+    "linear-algebra",
+    "matrix",
+    "symmetric",
+    "eigenvalues",
+    "eigenvectors",
+    "eigendecomposition",
+    "eigensolver"
+  ],
+  "version": "1.0.0",
+  "toolchain": "leanprover/lean4:v4.34.0-rc2",
+  "revision": "841347a64f951ae792de9dc79498118509432790",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Eig3x3\nisraelflores8789/Eig3x3\nFast, numerically-stable, pure Lean4 closed-form floating-point eigensolver of 3x3 symmetric matrices\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.34.0-rc2\nrepo https://github.com/israelflores8789/eig3x3-lean\nkeywords linear-algebra matrix symmetric eigenvalues eigenvectors eigendecomposition eigensolver\nmsc \ndependencies \nstars stars=2\nupdated updated=2026-09-30T22:35:03Z",
+  "defs": [
+    "Eig3x3",
+    "israelflores8789/Eig3x3"
+  ]
+}

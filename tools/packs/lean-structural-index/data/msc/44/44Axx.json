@@ -1,0 +1,14 @@
+{
+  "id": "msc:44Axx",
+  "name": "44Axx Integral transforms, operational calculus",
+  "code": "44Axx",
+  "level": "three",
+  "parent": "44-XX",
+  "top": "44",
+  "text": "Integral transforms, operational calculus",
+  "description": "Integral transforms, operational calculus \\{For fractional derivatives and integrals, see 26A33; for Fourier transforms, see 42A38, 42B10; for integral transforms in distribution spaces, see 46F12; for numerical methods, see 65R10\\}",
+  "body": "44Axx\nIntegral transforms, operational calculus\nIntegral transforms, operational calculus \\{For fractional derivatives and integrals, see 26A33; for Fourier transforms, see 42A38, 42B10; for integral transforms in distribution spaces, see 46F12; for numerical methods, see 65R10\\}",
+  "defs": [
+    "44Axx"
+  ]
+}

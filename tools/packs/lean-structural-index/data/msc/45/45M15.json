@@ -1,0 +1,14 @@
+{
+  "id": "msc:45M15",
+  "name": "45M15 Periodic solutions of integral equations",
+  "code": "45M15",
+  "level": "five",
+  "parent": "45Mxx",
+  "top": "45",
+  "text": "Periodic solutions of integral equations",
+  "description": "Periodic solutions of integral equations",
+  "body": "45M15\nPeriodic solutions of integral equations\nPeriodic solutions of integral equations",
+  "defs": [
+    "45M15"
+  ]
+}

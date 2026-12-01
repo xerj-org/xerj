@@ -1,0 +1,14 @@
+{
+  "id": "msc:90-01",
+  "name": "90-01 Introductory exposition (textbooks, tutorial papers, etc.) pertaining to operations research and mathematical programming",
+  "code": "90-01",
+  "level": "hyphen",
+  "parent": "90-XX",
+  "top": "90",
+  "text": "Introductory exposition (textbooks, tutorial papers, etc.) pertaining to operations research and mathematical programming",
+  "description": "Introductory exposition (textbooks, tutorial papers, etc.) pertaining to operations research and mathematical programming",
+  "body": "90-01\nIntroductory exposition (textbooks, tutorial papers, etc.) pertaining to operations research and mathematical programming\nIntroductory exposition (textbooks, tutorial papers, etc.) pertaining to operations research and mathematical programming",
+  "defs": [
+    "90-01"
+  ]
+}

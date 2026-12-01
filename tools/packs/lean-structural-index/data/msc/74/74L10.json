@@ -1,0 +1,14 @@
+{
+  "id": "msc:74L10",
+  "name": "74L10 Soil and rock mechanics",
+  "code": "74L10",
+  "level": "five",
+  "parent": "74Lxx",
+  "top": "74",
+  "text": "Soil and rock mechanics",
+  "description": "Soil and rock mechanics",
+  "body": "74L10\nSoil and rock mechanics\nSoil and rock mechanics",
+  "defs": [
+    "74L10"
+  ]
+}

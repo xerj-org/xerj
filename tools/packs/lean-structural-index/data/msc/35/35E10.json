@@ -1,0 +1,14 @@
+{
+  "id": "msc:35E10",
+  "name": "35E10 Convexity properties of solutions to PDEs with constant coefficients",
+  "code": "35E10",
+  "level": "five",
+  "parent": "35Exx",
+  "top": "35",
+  "text": "Convexity properties of solutions to PDEs with constant coefficients",
+  "description": "Convexity properties of solutions to PDEs with constant coefficients",
+  "body": "35E10\nConvexity properties of solutions to PDEs with constant coefficients\nConvexity properties of solutions to PDEs with constant coefficients",
+  "defs": [
+    "35E10"
+  ]
+}

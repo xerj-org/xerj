@@ -1,0 +1,14 @@
+{
+  "id": "msc:32Mxx",
+  "name": "32Mxx Complex spaces with a group of automorphisms",
+  "code": "32Mxx",
+  "level": "three",
+  "parent": "32-XX",
+  "top": "32",
+  "text": "Complex spaces with a group of automorphisms",
+  "description": "Complex spaces with a group of automorphisms",
+  "body": "32Mxx\nComplex spaces with a group of automorphisms\nComplex spaces with a group of automorphisms",
+  "defs": [
+    "32Mxx"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:17D25",
+  "name": "17D25 Lie-admissible algebras",
+  "code": "17D25",
+  "level": "five",
+  "parent": "17Dxx",
+  "top": "17",
+  "text": "Lie-admissible algebras",
+  "description": "Lie-admissible algebras",
+  "body": "17D25\nLie-admissible algebras\nLie-admissible algebras",
+  "defs": [
+    "17D25"
+  ]
+}

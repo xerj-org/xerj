@@ -1,0 +1,14 @@
+{
+  "id": "msc:65Q10",
+  "name": "65Q10 Numerical methods for difference equations",
+  "code": "65Q10",
+  "level": "five",
+  "parent": "65Qxx",
+  "top": "65",
+  "text": "Numerical methods for difference equations",
+  "description": "Numerical methods for difference equations",
+  "body": "65Q10\nNumerical methods for difference equations\nNumerical methods for difference equations",
+  "defs": [
+    "65Q10"
+  ]
+}

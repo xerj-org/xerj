@@ -1,0 +1,37 @@
+{
+  "id": "reservoir:rbeauchamp/regula",
+  "name": "regula",
+  "owner": "rbeauchamp",
+  "full_name": "rbeauchamp/regula",
+  "repo_url": "https://github.com/rbeauchamp/regula",
+  "git_url": "https://github.com/rbeauchamp/regula",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "A checker of Lean builds: proof holes, project axioms, native proofs, axioms outside a profile, unsafe and partial declarations, Lean's loop constructs, constants whose compiled code is replaced, constants whose value mentions a panic form, and a closed language checked before anything is compiled.",
+  "package_license": "MIT",
+  "version_license": "MIT",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2026-09-14T03:29:55Z",
+  "updated_at_text": "updated=2026-11-12T09:14:09Z",
+  "keywords": [
+    "linter",
+    "devtool",
+    "formal-verification",
+    "software-verification"
+  ],
+  "version": "0.13.0",
+  "toolchain": "leanprover/lean4:v4.35.0",
+  "revision": "1daff50b062676b2012ee92cae4e43faa59e03a7",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "regula\nrbeauchamp/regula\nA checker of Lean builds: proof holes, project axioms, native proofs, axioms outside a profile, unsafe and partial declarations, Lean's loop constructs, constants whose compiled code is replaced, constants whose value mentions a panic form, and a closed language checked before anything is compiled.\nlicense MIT\ntoolchain leanprover/lean4:v4.35.0\nrepo https://github.com/rbeauchamp/regula\nkeywords linter devtool formal-verification software-verification\nmsc \ndependencies \nstars stars=2\nupdated updated=2026-11-12T09:14:09Z",
+  "defs": [
+    "regula",
+    "rbeauchamp/regula"
+  ]
+}

@@ -1,0 +1,77 @@
+[
+  {
+    "attrs": [],
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "binder_signatures": [
+      "(Sort (succ u0))"
+    ],
+    "conclusion_head": "RingHom",
+    "conclusion_head_whnf": "RingHom",
+    "conclusion_skeleton": "((RingHom u0 u0) #2 ((IsLocalRing.ResidueField u0) #2 #1 #0) ((Semiring.toNonAssocSemiring u0) #2 ((CommSemiring.toSemiring u0) #2 ((CommRing.toCommSemiring u0) #2 #1))) ((Semiring.toNonAssocSemiring u0) ((IsLocalRing.ResidueField u0) #2 #1 #0) ((CommSemiring.toSemiring u0) ((IsLocalRing.ResidueField u0) #2 #1 #0) ((Semifield.toCommSemiring u0) ((IsLocalRing.ResidueField u0) #2 #1 #0) ((Field.toSemifield u0) ((IsLocalRing.ResidueField u0) #2 #1 #0) ((IsLocalRing.ResidueField.field u0) #2 #1 #0))))))",
+    "decl_kind": "def",
+    "doc": "The quotient map from a local ring to its residue field.",
+    "imports": [
+      "Init",
+      "Init",
+      "Mathlib.RingTheory.LocalRing.MaximalIdeal.Basic"
+    ],
+    "level_params": [
+      "u_1"
+    ],
+    "module": "Mathlib.RingTheory.LocalRing.ResidueField.Defs",
+    "name": "IsLocalRing.residue",
+    "source_excerpt": "/-- The quotient map from a local ring to its residue field. -/\ndef residue : R →+* ResidueField R :=\n  Ideal.Quotient.mk _",
+    "span_end_column": "n=21",
+    "span_end_line": "n=39",
+    "span_start_column": "n=0",
+    "span_start_line": "n=37",
+    "syntax_kind": "Lean.Parser.Command.definition",
+    "syntax_matched": "bool=true",
+    "type_constants": [
+      "CommRing",
+      "CommRing.toCommSemiring",
+      "CommSemiring.toSemiring",
+      "Field.toSemifield",
+      "IsLocalRing",
+      "IsLocalRing.ResidueField",
+      "IsLocalRing.ResidueField.field",
+      "RingHom",
+      "Semifield.toCommSemiring",
+      "Semiring.toNonAssocSemiring"
+    ],
+    "type_skeleton": "(forall x0 : (Sort (succ u0)), (forall x1 : ((CommRing u0) x0), (forall x2 : ((IsLocalRing u0) x0 ((CommSemiring.toSemiring u0) x0 ((CommRing.toCommSemiring u0) x0 x1))), ((RingHom u0 u0) x0 ((IsLocalRing.ResidueField u0) x0 x1 x2) ((Semiring.toNonAssocSemiring u0) x0 ((CommSemiring.toSemiring u0) x0 ((CommRing.toCommSemiring u0) x0 x1))) ((Semiring.toNonAssocSemiring u0) ((IsLocalRing.ResidueField u0) x0 x1 x2) ((CommSemiring.toSemiring u0) ((IsLocalRing.ResidueField u0) x0 x1 x2) ((Semifield.toCommSemiring u0) ((IsLocalRing.ResidueField u0) x0 x1 x2) ((Field.toSemifield u0) ((IsLocalRing.ResidueField u0) x0 x1 x2) ((IsLocalRing.ResidueField.field u0) x0 x1 x2)))))))))",
+    "typeclasses": [
+      "CommRing",
+      "IsLocalRing"
+    ],
+    "uses_sorry": "bool=false",
+    "value_constants": [
+      "CommRing",
+      "CommRing.toCommSemiring",
+      "CommRing.toRing",
+      "CommSemiring.toSemiring",
+      "Ideal.Quotient.mk",
+      "IsLocalRing",
+      "IsLocalRing.ResidueField.field._proof_12",
+      "IsLocalRing.maximalIdeal"
+    ],
+    "const_set_fp": "e67d65e83f3d83bb33684f8e70ef2871cf7d6a5510c8021a822f8dc77746f1b1",
+    "const_pair_fp": "af8bae220500b116fb5b9e32035dbd37dc7d2367c6d394616c080496427d562a",
+    "const_pair_truncated": "bool=false",
+    "signature_key": "f509c0860a7d816aa226be15c271e99009163ad91817e5ad6e57daa64bf8e051",
+    "msc": "13",
+    "msc_prefix": "Mathlib.RingTheory",
+    "id": "lean:Mathlib.RingTheory.LocalRing.ResidueField.Defs:IsLocalRing.residue",
+    "body": "IsLocalRing.residue\nmodule Mathlib.RingTheory.LocalRing.ResidueField.Defs\nmsc 13\nkind def\nhead RingHom\ntypeclasses CommRing IsLocalRing\nskeleton (forall x0 : (Sort (succ u0)), (forall x1 : ((CommRing u0) x0), (forall x2 : ((IsLocalRing u0) x0 ((CommSemiring.toSemiring u0) x0 ((CommRing.toCommSemiring u0) x0 x1))), ((RingHom u0 u0) x0 ((IsLocalRing.ResidueField u0) x0 x1 x2) ((Semiring.toNonAssocSemiring u0) x0 ((CommSemiring.toSemiring u0) x0 ((CommRing.toCommSemiring u0) x0 x1))) ((Semiring.toNonAssocSemiring u0) ((IsLocalRing.ResidueField u0) x0 x1 x2) ((CommSemiring.toSemiring u0) ((IsLocalRing.ResidueField u0) x0 x1 x2) ((Semifield.toCommSemiring u0) ((IsLocalRing.ResidueField u0) x0 x1 x2) ((Field.toSemifield u0) ((IsLocalRing.ResidueField u0) x0 x1 x2) ((IsLocalRing.ResidueField.field u0) x0 x1 x2)))))))))\nsignature f509c0860a7d816aa226be15c271e99009163ad91817e5ad6e57daa64bf8e051\nThe quotient map from a local ring to its residue field.\n/-- The quotient map from a local ring to its residue field. -/\ndef residue : R →+* ResidueField R :=\n  Ideal.Quotient.mk _",
+    "defs": [
+      "IsLocalRing.residue",
+      "RingHom",
+      "CommRing",
+      "IsLocalRing"
+    ]
+  }
+]

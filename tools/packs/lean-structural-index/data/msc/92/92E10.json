@@ -1,0 +1,14 @@
+{
+  "id": "msc:92E10",
+  "name": "92E10 Molecular structure (graph-theoretic methods, methods of differential topology, etc.)",
+  "code": "92E10",
+  "level": "five",
+  "parent": "92Exx",
+  "top": "92",
+  "text": "Molecular structure (graph-theoretic methods, methods of differential topology, etc.)",
+  "description": "Molecular structure (graph-theoretic methods, methods of differential topology, etc.) [See also 05C92]",
+  "body": "92E10\nMolecular structure (graph-theoretic methods, methods of differential topology, etc.)\nMolecular structure (graph-theoretic methods, methods of differential topology, etc.) [See also 05C92]",
+  "defs": [
+    "92E10"
+  ]
+}

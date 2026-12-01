@@ -1,0 +1,14 @@
+{
+  "id": "msc:47E07",
+  "name": "47E07 Functional-differential and differential-difference operators",
+  "code": "47E07",
+  "level": "five",
+  "parent": "47Exx",
+  "top": "47",
+  "text": "Functional-differential and differential-difference operators",
+  "description": "Functional-differential and differential-difference operators [See also 34K08]",
+  "body": "47E07\nFunctional-differential and differential-difference operators\nFunctional-differential and differential-difference operators [See also 34K08]",
+  "defs": [
+    "47E07"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:SauersML/GroupApproximation",
+  "name": "GroupApproximation",
+  "owner": "SauersML",
+  "full_name": "SauersML/GroupApproximation",
+  "repo_url": "https://github.com/SauersML/group-approximation",
+  "git_url": "https://github.com/SauersML/group-approximation",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=3",
+  "created_at_text": "created=2026-08-01T05:09:32Z",
+  "updated_at_text": "updated=2026-09-18T20:07:47Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.32.0",
+  "revision": "5419db01a0fe34cba3995e77a3e9350edfa7ec3e",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "GroupApproximation\nSauersML/GroupApproximation\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.32.0\nrepo https://github.com/SauersML/group-approximation\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=3\nupdated updated=2026-09-18T20:07:47Z",
+  "defs": [
+    "GroupApproximation",
+    "SauersML/GroupApproximation"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:55T10",
+  "name": "55T10 Serre spectral sequences",
+  "code": "55T10",
+  "level": "five",
+  "parent": "55Txx",
+  "top": "55",
+  "text": "Serre spectral sequences",
+  "description": "Serre spectral sequences",
+  "body": "55T10\nSerre spectral sequences\nSerre spectral sequences",
+  "defs": [
+    "55T10"
+  ]
+}

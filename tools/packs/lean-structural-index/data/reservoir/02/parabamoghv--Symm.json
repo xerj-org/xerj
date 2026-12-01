@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:parabamoghv/Symm",
+  "name": "Symm",
+  "owner": "parabamoghv",
+  "full_name": "parabamoghv/Symm",
+  "repo_url": "https://github.com/parabamoghv/DashedMonoids",
+  "git_url": "https://github.com/parabamoghv/DashedMonoids",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Formalization of a new data structure: Dashed-Monoids",
+  "package_license": "GPL-3.0",
+  "version_license": "",
+  "stars_text": "stars=4",
+  "created_at_text": "created=2024-04-29T01:17:06Z",
+  "updated_at_text": "updated=2026-02-01T19:04:47Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.7.0",
+  "revision": "41d80695ec4bce84b4b85b7feb90c31caa0f9932",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=6",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Symm\nparabamoghv/Symm\nFormalization of a new data structure: Dashed-Monoids\nlicense GPL-3.0\ntoolchain leanprover/lean4:v4.7.0\nrepo https://github.com/parabamoghv/DashedMonoids\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=4\nupdated updated=2026-02-01T19:04:47Z",
+  "defs": [
+    "Symm",
+    "parabamoghv/Symm"
+  ]
+}

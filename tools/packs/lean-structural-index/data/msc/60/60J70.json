@@ -1,0 +1,14 @@
+{
+  "id": "msc:60J70",
+  "name": "60J70 Applications of Brownian motions and diffusion theory (population genetics, absorption problems, etc.)",
+  "code": "60J70",
+  "level": "five",
+  "parent": "60Jxx",
+  "top": "60",
+  "text": "Applications of Brownian motions and diffusion theory (population genetics, absorption problems, etc.)",
+  "description": "Applications of Brownian motions and diffusion theory (population genetics, absorption problems, etc.) [See also 92Dxx]",
+  "body": "60J70\nApplications of Brownian motions and diffusion theory (population genetics, absorption problems, etc.)\nApplications of Brownian motions and diffusion theory (population genetics, absorption problems, etc.) [See also 92Dxx]",
+  "defs": [
+    "60J70"
+  ]
+}

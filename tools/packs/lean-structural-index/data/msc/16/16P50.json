@@ -1,0 +1,14 @@
+{
+  "id": "msc:16P50",
+  "name": "16P50 Localization and associative Noetherian rings",
+  "code": "16P50",
+  "level": "five",
+  "parent": "16Pxx",
+  "top": "16",
+  "text": "Localization and associative Noetherian rings",
+  "description": "Localization and associative Noetherian rings [See also 16U20]",
+  "body": "16P50\nLocalization and associative Noetherian rings\nLocalization and associative Noetherian rings [See also 16U20]",
+  "defs": [
+    "16P50"
+  ]
+}

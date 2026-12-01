@@ -1,0 +1,14 @@
+{
+  "id": "msc:93C30",
+  "name": "93C30 Control/observation systems governed by functional relations other than differential equations (such as hybrid and switching systems)",
+  "code": "93C30",
+  "level": "five",
+  "parent": "93Cxx",
+  "top": "93",
+  "text": "Control/observation systems governed by functional relations other than differential equations (such as hybrid and switching systems)",
+  "description": "Control/observation systems governed by functional relations other than differential equations (such as hybrid and switching systems)",
+  "body": "93C30\nControl/observation systems governed by functional relations other than differential equations (such as hybrid and switching systems)\nControl/observation systems governed by functional relations other than differential equations (such as hybrid and switching systems)",
+  "defs": [
+    "93C30"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:05B05",
+  "name": "05B05 Combinatorial aspects of block designs",
+  "code": "05B05",
+  "level": "five",
+  "parent": "05Bxx",
+  "top": "05",
+  "text": "Combinatorial aspects of block designs",
+  "description": "Combinatorial aspects of block designs [See also 51E05, 62K10]",
+  "body": "05B05\nCombinatorial aspects of block designs\nCombinatorial aspects of block designs [See also 51E05, 62K10]",
+  "defs": [
+    "05B05"
+  ]
+}

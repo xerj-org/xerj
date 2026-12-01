@@ -1,0 +1,14 @@
+{
+  "id": "msc:37C25",
+  "name": "37C25 Fixed points and periodic points of dynamical systems; fixed-point index theory; local dynamics",
+  "code": "37C25",
+  "level": "five",
+  "parent": "37Cxx",
+  "top": "37",
+  "text": "Fixed points and periodic points of dynamical systems; fixed-point index theory; local dynamics",
+  "description": "Fixed points and periodic points of dynamical systems; fixed-point index theory; local dynamics",
+  "body": "37C25\nFixed points and periodic points of dynamical systems; fixed-point index theory; local dynamics\nFixed points and periodic points of dynamical systems; fixed-point index theory; local dynamics",
+  "defs": [
+    "37C25"
+  ]
+}

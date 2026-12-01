@@ -1,0 +1,14 @@
+{
+  "id": "msc:65T50",
+  "name": "65T50 Numerical methods for discrete and fast Fourier transforms",
+  "code": "65T50",
+  "level": "five",
+  "parent": "65Txx",
+  "top": "65",
+  "text": "Numerical methods for discrete and fast Fourier transforms",
+  "description": "Numerical methods for discrete and fast Fourier transforms",
+  "body": "65T50\nNumerical methods for discrete and fast Fourier transforms\nNumerical methods for discrete and fast Fourier transforms",
+  "defs": [
+    "65T50"
+  ]
+}

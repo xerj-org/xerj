@@ -1,0 +1,14 @@
+{
+  "id": "msc:22E70",
+  "name": "22E70 Applications of Lie groups to the sciences; explicit representations",
+  "code": "22E70",
+  "level": "five",
+  "parent": "22Exx",
+  "top": "22",
+  "text": "Applications of Lie groups to the sciences; explicit representations",
+  "description": "Applications of Lie groups to the sciences; explicit representations [See also 81R05, 81R10]",
+  "body": "22E70\nApplications of Lie groups to the sciences; explicit representations\nApplications of Lie groups to the sciences; explicit representations [See also 81R05, 81R10]",
+  "defs": [
+    "22E70"
+  ]
+}

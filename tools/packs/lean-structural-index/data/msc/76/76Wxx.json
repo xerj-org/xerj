@@ -1,0 +1,14 @@
+{
+  "id": "msc:76Wxx",
+  "name": "76Wxx Magnetohydrodynamics and electrohydrodynamics",
+  "code": "76Wxx",
+  "level": "three",
+  "parent": "76-XX",
+  "top": "76",
+  "text": "Magnetohydrodynamics and electrohydrodynamics",
+  "description": "Magnetohydrodynamics and electrohydrodynamics",
+  "body": "76Wxx\nMagnetohydrodynamics and electrohydrodynamics\nMagnetohydrodynamics and electrohydrodynamics",
+  "defs": [
+    "76Wxx"
+  ]
+}

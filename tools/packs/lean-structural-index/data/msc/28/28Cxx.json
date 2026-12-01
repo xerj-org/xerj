@@ -1,0 +1,14 @@
+{
+  "id": "msc:28Cxx",
+  "name": "28Cxx Set functions and measures on spaces with additional structure",
+  "code": "28Cxx",
+  "level": "three",
+  "parent": "28-XX",
+  "top": "28",
+  "text": "Set functions and measures on spaces with additional structure",
+  "description": "Set functions and measures on spaces with additional structure [See also 46G12, 58C35, 58D20]",
+  "body": "28Cxx\nSet functions and measures on spaces with additional structure\nSet functions and measures on spaces with additional structure [See also 46G12, 58C35, 58D20]",
+  "defs": [
+    "28Cxx"
+  ]
+}

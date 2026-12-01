@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:jongwony/epistemic-protocols",
+  "name": "epistemic-protocols",
+  "owner": "jongwony",
+  "full_name": "jongwony/epistemic-protocols",
+  "repo_url": "https://github.com/jongwony/epistemic-protocols",
+  "git_url": "https://github.com/jongwony/epistemic-protocols",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Epistemic protocols for Claude Code — structure human-AI interaction quality at every decision point - https://epistemic-protocols.com",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=176",
+  "created_at_text": "created=2025-12-25T12:47:46Z",
+  "updated_at_text": "updated=2026-11-26T09:28:52Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.34.0",
+  "revision": "c30aed0ecee28d41da1f38680741470c085b4763",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "epistemic-protocols\njongwony/epistemic-protocols\nEpistemic protocols for Claude Code — structure human-AI interaction quality at every decision point - https://epistemic-protocols.com\nlicense MIT\ntoolchain leanprover/lean4:v4.34.0\nrepo https://github.com/jongwony/epistemic-protocols\nkeywords \nmsc \ndependencies \nstars stars=176\nupdated updated=2026-11-26T09:28:52Z",
+  "defs": [
+    "epistemic-protocols",
+    "jongwony/epistemic-protocols"
+  ]
+}

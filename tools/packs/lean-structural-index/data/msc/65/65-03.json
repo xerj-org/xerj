@@ -1,0 +1,14 @@
+{
+  "id": "msc:65-03",
+  "name": "65-03 History of numerical analysis",
+  "code": "65-03",
+  "level": "hyphen",
+  "parent": "65-XX",
+  "top": "65",
+  "text": "History of numerical analysis",
+  "description": "History of numerical analysis [Consider also classification numbers from Section 01-XX]",
+  "body": "65-03\nHistory of numerical analysis\nHistory of numerical analysis [Consider also classification numbers from Section 01-XX]",
+  "defs": [
+    "65-03"
+  ]
+}

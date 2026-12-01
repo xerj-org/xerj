@@ -1,0 +1,14 @@
+{
+  "id": "msc:15Axx",
+  "name": "15Axx Basic linear algebra",
+  "code": "15Axx",
+  "level": "three",
+  "parent": "15-XX",
+  "top": "15",
+  "text": "Basic linear algebra",
+  "description": "Basic linear algebra",
+  "body": "15Axx\nBasic linear algebra\nBasic linear algebra",
+  "defs": [
+    "15Axx"
+  ]
+}

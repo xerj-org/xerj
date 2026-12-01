@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:competemath/tengoku",
+  "name": "tengoku",
+  "owner": "competemath",
+  "full_name": "competemath/tengoku",
+  "repo_url": "https://github.com/competemath/tengoku",
+  "git_url": "https://github.com/competemath/tengoku",
+  "default_branch": "main",
+  "homepage": "https://competemath.com/tengoku",
+  "description": "An AI-first formal mathematics library for Lean 4 agentic theorem provers.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2026-09-10T13:22:00Z",
+  "updated_at_text": "updated=2026-10-25T19:20:53Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.34.0-rc2",
+  "revision": "0d69a61b77905175f35973e11f8a3f6e6fb67fb0",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "tengoku\ncompetemath/tengoku\nAn AI-first formal mathematics library for Lean 4 agentic theorem provers.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.34.0-rc2\nrepo https://github.com/competemath/tengoku\nkeywords \nmsc \ndependencies \nstars stars=2\nupdated updated=2026-10-25T19:20:53Z",
+  "defs": [
+    "tengoku",
+    "competemath/tengoku"
+  ]
+}

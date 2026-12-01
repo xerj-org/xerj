@@ -1,0 +1,14 @@
+{
+  "id": "msc:30F50",
+  "name": "30F50 Klein surfaces",
+  "code": "30F50",
+  "level": "five",
+  "parent": "30Fxx",
+  "top": "30",
+  "text": "Klein surfaces",
+  "description": "Klein surfaces",
+  "body": "30F50\nKlein surfaces\nKlein surfaces",
+  "defs": [
+    "30F50"
+  ]
+}

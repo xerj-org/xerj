@@ -1,0 +1,14 @@
+{
+  "id": "msc:74B20",
+  "name": "74B20 Nonlinear elasticity",
+  "code": "74B20",
+  "level": "five",
+  "parent": "74Bxx",
+  "top": "74",
+  "text": "Nonlinear elasticity",
+  "description": "Nonlinear elasticity",
+  "body": "74B20\nNonlinear elasticity\nNonlinear elasticity",
+  "defs": [
+    "74B20"
+  ]
+}

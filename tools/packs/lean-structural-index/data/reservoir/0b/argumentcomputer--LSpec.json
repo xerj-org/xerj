@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:argumentcomputer/LSpec",
+  "name": "LSpec",
+  "owner": "argumentcomputer",
+  "full_name": "argumentcomputer/LSpec",
+  "repo_url": "https://github.com/argumentcomputer/LSpec",
+  "git_url": "https://github.com/argumentcomputer/LSpec",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "A Testing Framework for Lean",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=86",
+  "created_at_text": "created=2022-05-12T20:09:28Z",
+  "updated_at_text": "updated=2026-11-30T15:19:54Z",
+  "keywords": [],
+  "version": "2.0.0",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "revision": "d8eb3e0d9a8e33fc116e6700df0418a1d8114508",
+  "dependencies": [
+    "plausible@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "LSpec\nargumentcomputer/LSpec\nA Testing Framework for Lean\nlicense MIT\ntoolchain leanprover/lean4:v4.34.1\nrepo https://github.com/argumentcomputer/LSpec\nkeywords \nmsc \ndependencies plausible@0.0.0\nstars stars=86\nupdated updated=2026-11-30T15:19:54Z",
+  "defs": [
+    "LSpec",
+    "argumentcomputer/LSpec"
+  ]
+}

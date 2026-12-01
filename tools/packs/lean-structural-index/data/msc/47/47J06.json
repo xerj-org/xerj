@@ -1,0 +1,14 @@
+{
+  "id": "msc:47J06",
+  "name": "47J06 Nonlinear ill-posed problems",
+  "code": "47J06",
+  "level": "five",
+  "parent": "47Jxx",
+  "top": "47",
+  "text": "Nonlinear ill-posed problems",
+  "description": "Nonlinear ill-posed problems [See also 35R25, 47A52, 65F22, 65J20, 65L08, 65M30, 65R30]",
+  "body": "47J06\nNonlinear ill-posed problems\nNonlinear ill-posed problems [See also 35R25, 47A52, 65F22, 65J20, 65L08, 65M30, 65R30]",
+  "defs": [
+    "47J06"
+  ]
+}
