@@ -42,6 +42,29 @@
   var plain = null, plainT = 0, wantPlain = 0, frames = 0, dirty = true, raf = 0;
   var reduced = false;
   try { reduced = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  function paintPaper() {
+    var root = document.documentElement;
+    if (root.getAttribute("data-theme") === "night") {
+      if (document.body) document.body.style.backgroundColor = "";
+      return;
+    }
+    if (reduced) return;
+    var y = window.scrollY || 0;
+    var t = Math.max(0, Math.min(1, y / 1600));
+    var r = Math.round(237 + (255 - 237) * t);
+    var g = Math.round(233 + (255 - 233) * t);
+    var b = Math.round(223 + (255 - 223) * t);
+    var color = "rgb(" + r + "," + g + "," + b + ")";
+    root.style.setProperty("--paper-bg", color);
+    if (document.body) document.body.style.backgroundColor = color;
+  }
+  var paperRaf = 0;
+  window.addEventListener("scroll", function () {
+    if (paperRaf) return;
+    paperRaf = requestAnimationFrame(function () { paperRaf = 0; paintPaper(); });
+  }, { passive: true });
+  paintPaper();
+  new MutationObserver(paintPaper).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
   function hex(h) {
     return [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
@@ -58,8 +81,8 @@
       proved: hex("#2DD4BF"), sorry: hex("#F59E0B"), gap: hex("#F43F5E"), axiom: hex("#FDE68A"), paper: hex("#FFFFFF")
     };
     return {
-      bg: hex("#F8F7F3"), ink: hex("#111827"), mute: hex("#4B5563"), faint: hex("#CBD5E1"),
-      proved: hex("#0F766E"), sorry: hex("#B45309"), gap: hex("#BE123C"), axiom: hex("#92400E"), paper: hex("#FFFFFF")
+      bg: hex("#FFFFFF"), ink: hex("#1A1A1A"), mute: hex("#4A4843"), faint: hex("#D4D1C7"),
+      proved: hex("#0F766E"), sorry: hex("#B45309"), gap: hex("#8F2427"), axiom: hex("#6B4400"), paper: hex("#FFFFFF")
     };
   }
   function statusPhrase(c) {

@@ -147,52 +147,69 @@ def render(doc: dict) -> str:
     --z-accent: #2DD4BF; --z-link: #5EEAD4; --z-focus: #2DD4BF;
   }}
   html[data-theme="day"] {{
-    --xm-bg: #FAF9F5; --xm-panel: #FFFFFF; --xm-ink: #141413; --xm-mute: #5C5852;
-    --xm-line: rgba(20,20,19,0.16); --xm-proved: #0F766E; --xm-sorry: #B45309;
-    --xm-gap: #BE123C; --xm-axiom: #7A5B00; --xm-on-proved: #fff; --xm-on-sorry: #fff; --xm-on-gap: #fff;
-    --z-bg: #FAF9F5; --z-ink: #141413; --z-mute: #5C5852; --z-faint: #E6E2D6; --z-line: #D9D4C8;
-    --z-accent: #0F766E; --z-link: #0F766E; --z-focus: #0F766E;
+    --paper-bg: #EDE9DF;
+    --xm-bg: var(--paper-bg); --xm-panel: #FFFFFF; --xm-ink: #1A1A1A; --xm-mute: #4A4843;
+    --xm-line: #D4D1C7; --xm-proved: #0F766E; --xm-sorry: #B45309;
+    --xm-gap: #8F2427; --xm-axiom: #6B4400; --xm-on-proved: #fff; --xm-on-sorry: #fff; --xm-on-gap: #fff;
+    --z-bg: var(--paper-bg); --z-ink: #1A1A1A; --z-mute: #4A4843; --z-faint: #E7E5DE; --z-line: #D4D1C7;
+    --z-accent: #6B4400; --z-link: #6B4400; --z-focus: #8A5A00;
+    --z-brand: #FFC400; --z-on-brand: #1A1A1A;
   }}
-  body {{ background: var(--xm-bg); color: var(--xm-ink); }}
+  html, body {{ background-color: var(--paper-bg, #EDE9DF); background-image: none; color: var(--xm-ink); }}
+  html body::before {{ display: none; }}
+  html[data-theme="day"] body {{ background-color: var(--paper-bg, #EDE9DF); background-image: none; }}
+  html[data-theme="night"], html[data-theme="night"] body {{ background-color: #070A12; background-image: none; }}
+  @media (prefers-reduced-motion: reduce) {{
+    html[data-theme="day"], html[data-theme="day"] body {{
+      background-color: #FFFFFF;
+      background-image: linear-gradient(to bottom, #EDE9DF 0, #FFFFFF 72vh);
+      background-attachment: fixed;
+      background-repeat: no-repeat;
+    }}
+  }}
   .mh {{
     margin-top: calc(var(--sp-16) * -1 + 12px);
-    font-family: "Source Serif 4", Georgia, "Times New Roman", serif;
-    background-image: linear-gradient(var(--xm-line) 1px, transparent 1px), linear-gradient(90deg, var(--xm-line) 1px, transparent 1px);
-    background-size: 64px 64px;
+    font-family: Inter, system-ui, sans-serif;
+    background: none;
   }}
   .xm-kicker {{
-    font-family: "IBM Plex Sans", Inter, sans-serif; letter-spacing: .16em;
-    text-transform: uppercase; font-size: 12px; color: var(--xm-mute); margin: 0 0 6px;
+    font-family: "IBM Plex Sans", Inter, sans-serif; letter-spacing: 0.14em;
+    text-transform: uppercase; font-size: 12px; font-weight: 500; color: var(--z-mute); margin: 0 0 8px;
   }}
+  .xm-kicker b {{ color: var(--z-accent); font-weight: 600; letter-spacing: 0.24em; margin-right: 8px; }}
   .xm-sr {{ position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }}
   .mh h1 {{
-    font-family: "Source Serif 4", Georgia, serif; font-weight: 600; letter-spacing: -0.03em;
-    font-size: clamp(40px, 5vw, 56px); line-height: 0.95; margin: 0 0 4px; text-transform: none;
+    font-family: "Big Shoulders Display", Inter, sans-serif; font-weight: 800; letter-spacing: -0.02em;
+    font-size: clamp(56px, 7vw, 88px); line-height: 0.88; margin: 0 0 8px; text-transform: none;
   }}
   .xm-dek {{ max-width: 68ch; margin: 0 0 8px; font-size: 16px; line-height: 1.4; color: var(--xm-mute); }}
   .xm-fold {{ display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.8fr); gap: 16px; align-items: start; margin: 8px 0 12px; }}
   .xm-hero-stat {{
-    font-family: "Source Serif 4", Georgia, serif; font-size: clamp(22px, 2.4vw, 30px);
-    line-height: 1.2; margin: 8px 0 6px; max-width: 40ch;
+    font-family: "Big Shoulders Display", Inter, sans-serif; font-weight: 700;
+    font-size: clamp(28px, 3vw, 40px); line-height: 0.95; margin: 12px 0 10px; max-width: 22ch;
   }}
   .xm-invite {{
-    background: var(--xm-panel); border: 1px solid var(--xm-line); padding: 12px 14px;
-    font-family: "Source Serif 4", Georgia, serif;
+    background: #FFFFFF; border: 1px solid var(--z-line); padding: 16px 16px 14px;
+    font-family: Inter, system-ui, sans-serif; border-radius: 0;
   }}
-  .xm-invite h2 {{ font-size: 22px; font-weight: 600; margin: 0 0 6px; line-height: 1.15; }}
+  .xm-invite h2 {{
+    font-family: "Big Shoulders Display", Inter, sans-serif; font-weight: 800;
+    font-size: 32px; margin: 0 0 8px; line-height: 0.92; text-transform: none;
+  }}
   .xm-invite p {{ margin: 0 0 8px; font-size: 15px; line-height: 1.4; }}
   .xm-cmd {{
-    display: flex; gap: 8px; align-items: center; background: var(--xm-bg);
-    border: 1px solid var(--xm-line); padding: 6px 8px; margin: 0 0 8px;
+    display: flex; gap: 8px; align-items: center; background: var(--z-code-bg, #F3F4F6);
+    border: 1px solid var(--z-line); padding: 6px 8px; margin: 0 0 8px; border-radius: 0;
   }}
   .xm-cmd code {{
     font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px;
     white-space: nowrap; overflow-x: auto; flex: 1;
   }}
   .xm-cmd button, .xm-invite button {{
-    font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 12px;
-    background: transparent; color: var(--xm-ink); border: 1px solid var(--xm-line);
-    padding: 4px 8px; cursor: pointer;
+    font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 12px; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    background: var(--z-brand, #FFC400); color: var(--z-on-brand, #1A1A1A); border: 0;
+    border-radius: 0; padding: 6px 10px; cursor: pointer;
   }}
   .xm-prompt {{
     font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; line-height: 1.45;
@@ -200,8 +217,8 @@ def render(doc: dict) -> str:
     border-top: 1px solid var(--xm-line); padding-top: 8px;
   }}
   .mh-lead {{ margin: 0 0 4px; max-width: 78ch; font-size: 15px; line-height: 1.4; }}
-  .mh-lead strong {{ font-family: "IBM Plex Sans", Inter, sans-serif; font-weight: 600; letter-spacing: .12em;
-    text-transform: uppercase; font-size: 12px; color: var(--xm-proved); margin-right: 8px; }}
+  .mh-lead strong {{ font-family: "IBM Plex Sans", Inter, sans-serif; font-weight: 600; letter-spacing: 0.14em;
+    text-transform: uppercase; font-size: 12px; color: var(--z-accent); margin-right: 8px; }}
   .mh-controls {{
     display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: end;
     margin: 14px 0 8px; font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 13px;
@@ -213,18 +230,21 @@ def render(doc: dict) -> str:
   }}
   .mh-controls input[type="search"] {{ min-width: min(320px, 100%); font-size: 16px; }}
   .mh-controls button {{
-    background: transparent; color: var(--xm-ink); border: 1px solid var(--xm-line);
-    border-radius: 0; font: inherit; padding: 6px 10px; cursor: pointer;
+    background: transparent; color: var(--z-ink); border: 1px solid var(--z-line);
+    border-radius: 0; font-family: "IBM Plex Sans", Inter, sans-serif;
+    letter-spacing: 0.08em; text-transform: uppercase; font-size: 12px; font-weight: 600;
+    padding: 6px 10px; cursor: pointer;
   }}
   .mh-census-line {{ font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; color: var(--xm-mute); margin: 0 0 8px; }}
   .xm-obs-title {{
-    font-family: "Source Serif 4", Georgia, serif; font-weight: 600; font-size: 28px;
-    margin: 22px 0 4px;
+    font-family: "Big Shoulders Display", Inter, sans-serif; font-weight: 800; font-size: 40px;
+    line-height: 0.92; margin: 28px 0 8px; text-transform: none;
   }}
   .mh-stage {{
     position: relative; height: 78vh; min-height: 640px;
-    border: 1px solid var(--xm-line); background: var(--xm-bg);
+    border: 1px solid var(--z-line); background: #FFFFFF;
   }}
+  html[data-theme="night"] .mh-stage {{ background: #070A12; border-color: var(--xm-line); }}
   #mh-graph {{ width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }}
   #mh-graph:active {{ cursor: grabbing; }}
   #mh-labels {{ position: absolute; inset: 0; pointer-events: none; overflow: hidden; }}
@@ -248,7 +268,7 @@ def render(doc: dict) -> str:
     background: var(--xm-panel); color: var(--xm-ink); border: 1px solid var(--xm-line); padding: 8px 10px;
     font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 13px;
   }}
-  #mh-tip strong {{ display: block; font-family: "Source Serif 4", Georgia, serif; font-size: 16px; font-weight: 600; }}
+  #mh-tip strong {{ display: block; font-family: "Big Shoulders Display", Inter, sans-serif; font-size: 22px; font-weight: 700; line-height: 0.95; }}
   #mh-tip span {{ display: block; color: var(--xm-mute); }}
   #mh-panel {{
     position: absolute; top: 0; right: 0; bottom: 0; width: min(420px, 100%);
@@ -256,8 +276,8 @@ def render(doc: dict) -> str:
     padding: 16px 18px 28px; font-family: "IBM Plex Sans", Inter, sans-serif;
   }}
   #mh-panel h2 {{
-    font-family: "Source Serif 4", Georgia, serif; font-weight: 600; text-transform: none;
-    font-size: clamp(26px, 3vw, 34px); line-height: 1.05; margin: 4px 0 8px;
+    font-family: "Big Shoulders Display", Inter, sans-serif; font-weight: 800; text-transform: none;
+    font-size: clamp(28px, 3vw, 40px); line-height: 0.92; margin: 4px 0 8px;
   }}
   #mh-panel h3 {{
     font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 11px; letter-spacing: .14em;
@@ -295,35 +315,39 @@ def render(doc: dict) -> str:
     background: var(--xm-panel); border: 1px solid var(--xm-line); max-width: min(420px, calc(100% - 24px));
   }}
   #mh-hits button {{
-    display: block; width: 100%; text-align: left; background: transparent; color: var(--xm-ink);
-    border: 0; border-bottom: 1px solid var(--xm-line); border-radius: 0;
-    font-family: "Source Serif 4", Georgia, serif; padding: 8px 10px; cursor: pointer;
+    display: block; width: 100%; text-align: left; background: transparent; color: var(--z-ink);
+    border: 0; border-bottom: 1px solid var(--z-line); border-radius: 0;
+    font-family: Inter, system-ui, sans-serif; padding: 8px 10px; cursor: pointer;
   }}
   #mh-fallback {{ padding: 12px 0 24px; }}
   .mh-below {{ max-width: 78ch; padding: 28px 0 48px; }}
   .mh-below h2 {{
-    font-family: "Source Serif 4", Georgia, serif; font-weight: 600; text-transform: none;
-    font-size: 28px; margin: 28px 0 8px;
+    font-family: "Big Shoulders Display", Inter, sans-serif; font-weight: 800; text-transform: none;
+    font-size: 36px; line-height: 0.95; margin: 28px 0 8px;
   }}
   .mh-census {{ width: 100%; border-collapse: collapse; font-family: var(--font-data); font-size: 14px; }}
   .mh-census th, .mh-census td {{ text-align: left; padding: 6px 12px 6px 0; border-bottom: 1px solid var(--z-line); }}
   .mh-census td.n {{ font-variant-numeric: tabular-nums; font-family: var(--font-mono); }}
   .mh code.inline {{ font-family: var(--font-mono); font-size: 0.92em; }}
-  .mh-gap {{ max-width: 92ch; margin: 18px 0 8px; }}
+  .mh-gap {{ max-width: none; margin: 8px 0 12px; }}
+  .mh-gap > p {{ max-width: 68ch; }}
   .mh-gap h2 {{
-    font-family: "Source Serif 4", Georgia, serif; font-weight: 600; text-transform: none;
-    font-size: clamp(28px, 3vw, 40px); line-height: 1.05; margin: 8px 0 8px;
+    font-family: "Big Shoulders Display", Inter, sans-serif; font-weight: 800; text-transform: none;
+    font-size: clamp(28px, 3vw, 40px); line-height: 0.95; margin: 8px 0 8px;
   }}
   .xm-fig {{
-    margin: 16px 0; padding: 12px 14px 10px; background: var(--xm-panel);
-    border: 1px solid var(--xm-line); max-width: 980px;
+    margin: 0; padding: 14px 16px 12px; background: #FFFFFF;
+    border: 1px solid var(--z-line); border-radius: 0; max-width: none;
+  }}
+  html[data-theme="night"] .xm-fig, html[data-theme="night"] .xm-invite {{
+    background: var(--xm-panel); border-color: var(--xm-line);
   }}
   .xm-fig figcaption {{
-    font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 13px; letter-spacing: .04em;
-    margin: 0 0 8px; color: var(--xm-ink);
+    font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 12px; font-weight: 600;
+    letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 8px; color: var(--z-ink);
   }}
   .xm-fig figcaption span {{
-    font-family: "JetBrains Mono", ui-monospace, monospace; color: var(--xm-proved); margin-right: 8px;
+    font-family: "IBM Plex Sans", Inter, sans-serif; color: var(--z-accent); margin-right: 8px;
   }}
   .xm-note {{ font-size: 14px; color: var(--xm-mute); margin: 8px 0 0; }}
   .mh-gap p {{ margin: 0 0 8px; font-size: 16px; line-height: 1.45; }}
