@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "DB",
- "domain": "an agent working on clickhouse, database, database-client queries this for how t8y2/dbx implements it: 25 MB lightweight cross-platform database client for 100+ databases, including MySQL, PostgreSQL, SQLite, Redis, MongoDB, DuckDB, SQL Server (selected work: crates/dbx-sql-schema, apps/desktop)",
+ "domain": "an agent working on clickhouse, database, database-client queries this for how t8y2/dbx implements it: lightweight cross-platform database client for 100+ databases, including MySQL, PostgreSQL, SQLite, Redis, MongoDB, DuckDB, SQL Server, and  (selected work: crates/dbx-sql-schema, apps/desktop)",
  "repos": [
   {
    "repo": "dbx",

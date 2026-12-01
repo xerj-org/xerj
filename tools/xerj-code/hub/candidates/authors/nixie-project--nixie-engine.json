@@ -1,9 +1,9 @@
 {
- "corpus": "saghamaliyev--pixel-engine",
+ "corpus": "nixie-project--nixie-engine",
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on computer-graphics, game-engine, graphics-programming queries this for how SAghamaliyev/PIXEL_ENGINE implements it: A modular 3D engine and interactive scene editor developed in C++ and OpenGL, featuring entity management, asset serialization, and an integ (selected work: src, src/Systems, src/Core)",
+ "domain": "an agent working on computer-graphics, game-engine, graphics-programming queries this for how Nixie-Project/Nixie-Engine implements it: A modular 3D engine and interactive scene editor developed in C++ and OpenGL, featuring entity management, asset serialization, and an integ (selected work: src, src/Systems, src/Core)",
  "repos": [
   {
    "repo": "PIXEL_ENGINE",

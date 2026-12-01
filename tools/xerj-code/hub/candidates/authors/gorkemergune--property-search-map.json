@@ -1,0 +1,23 @@
+{
+ "corpus": "gorkemergune--property-search-map",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "WEB",
+ "domain": "an agent working on frontend, map, poc queries this for how gorkemergune/property-search-map implements it: Property search with map and filters: Iceberg X R&D frontend mission (working POC) (selected work: src/lib, src/data, src/components)",
+ "repos": [
+  {
+   "repo": "property-search-map",
+   "url": "https://github.com/gorkemergune/property-search-map",
+   "sha": "d17a956f478f74f17330decc27437a9f24bef09e",
+   "licence": "Apache-2.0 (LICENSE file at pin d17a956f478f, GitHub licence API 2026-12-01)",
+   "review": {
+    "spdx": "Apache-2.0",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-01T08:35Z",
+    "consent_receipt": "850c159e907c",
+    "note": "Inclusion consented by the commit author by email at 2026-12-01T08:35Z (receipt 850c159e907c); selected commit d17a956f478f: \"all filter properties ready for live\". LICENSE file at pin d17a956f478f detected as Apache-2.0 by the GitHub licence API on 2026-12-01; used under that licence with attribution."
+   }
+  }
+ ]
+}

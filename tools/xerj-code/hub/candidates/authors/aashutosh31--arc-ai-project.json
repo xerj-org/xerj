@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agentic-ai, ai-agent, ai-assistant queries this for how Aashutosh31/arc-ai-project implements it: Realtime multimodal AI agent with voice streaming, RAG memory, and autonomous workflows (selected work: client, server)",
+ "domain": "an agent working on agentic-ai, ai-agent, ai-assistant queries this for how Aashutosh31/arc-ai-project implements it: Persistent, workspace-scoped AI assistant \u2014 conversational voice, live vision, RAG memory, 22 autonomous tools, and Groq + Gemini orchestrat (selected work: client, server)",
  "repos": [
   {
    "repo": "arc-ai-project",
