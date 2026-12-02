@@ -6,10 +6,39 @@ import io
 import json
 import pathlib
 import tempfile
+import threading
 import unittest
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from unittest.mock import patch
 
 import verify_live
+
+
+class FetchTests(unittest.TestCase):
+    def test_truncated_error_response_is_reported(self):
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                self.send_response(502)
+                self.send_header("Content-Length", "20")
+                self.end_headers()
+                self.wfile.write(b"partial")
+
+            def log_message(self, *args):
+                pass
+
+        with HTTPServer(("127.0.0.1", 0), Handler) as server:
+            server.timeout = 2
+            thread = threading.Thread(target=server.handle_request)
+            thread.start()
+            try:
+                result = verify_live.check_one(
+                    f"http://127.0.0.1:{server.server_port}/test", None, 2)
+            finally:
+                thread.join()
+
+        self.assertFalse(result.ok)
+        self.assertIn("HTTP 502", result.error)
+        self.assertIn("IncompleteRead", result.error)
 
 
 class CanonicalTests(unittest.TestCase):
