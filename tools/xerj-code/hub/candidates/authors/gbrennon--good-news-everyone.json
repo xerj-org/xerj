@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on TypeScript queries this for how gbrennon/good-news-everyone implements it: Notifications from your AI agent, both the good and the not-so-good",
+ "domain": "an agent working on agent-hooks, notifier, omp-extension queries this for how gbrennon/good-news-everyone implements it: Notifications from your AI agent, both the good and the not-so-good",
  "repos": [
   {
    "repo": "good-news-everyone",

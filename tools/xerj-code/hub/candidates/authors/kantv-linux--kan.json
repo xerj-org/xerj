@@ -1,9 +1,9 @@
 {
- "corpus": "kan-linux--kan",
+ "corpus": "kantv-linux--kan",
  "cloned_at": null,
  "status": "draft",
  "shelf": "SEC",
- "domain": "an agent working on C queries this for how kan-linux/kan implements it: build a concise, secure, agent-first Linux distro from scratch within a single repository. https://github.com/kan-linux/kan/discussions/54 (selected work: toolchain, the project root)",
+ "domain": "an agent working on C queries this for how kantv-linux/kan implements it: build a concise, secure, agent-first Linux distro from scratch within a single repository. https://github.com/kan-linux/kan/discussions/54 (selected work: toolchain, the project root)",
  "repos": [
   {
    "repo": "kan",
