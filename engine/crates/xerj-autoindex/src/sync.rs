@@ -744,14 +744,18 @@ pub fn reconcile_groups(
             // former group; path ownership must not veto this normal merge.
             owner.group_id.clone()
         } else if path_owners.len() == 1 {
-            path_owners.pop_first().unwrap().to_string()
+            let owner = path_owners.pop_first().unwrap().to_string();
+            // One retired predecessor can own several paths whose content has
+            // since diverged. The first group keeps its identity; later ones
+            // are new groups, otherwise the second claim aborts the pass
+            // (#3831: "group claimed twice").
+            if claimed.contains(&owner) {
+                derived_group_id(&candidate.content_id, &canonical)
+            } else {
+                owner
+            }
         } else if path_owners.is_empty() {
-            format!(
-                "axg1-{:032x}",
-                xxhash_rust::xxh3::xxh3_128(
-                    format!("{}\0{}", candidate.content_id, canonical.path_id).as_bytes()
-                )
-            )
+            derived_group_id(&candidate.content_id, &canonical)
         } else {
             anyhow::bail!("desired content merges multiple historical groups");
         };
@@ -775,6 +779,14 @@ pub fn reconcile_groups(
     }
     result.sort_by(|left, right| left.group_id.cmp(&right.group_id));
     Ok(result)
+}
+
+#[cfg_attr(not(test), allow(dead_code))]
+fn derived_group_id(content_id: &str, canonical: &ManifestPath) -> String {
+    format!(
+        "axg1-{:032x}",
+        xxhash_rust::xxh3::xxh3_128(format!("{content_id}\0{}", canonical.path_id).as_bytes())
+    )
 }
 
 #[cfg_attr(not(test), allow(dead_code))]
@@ -1827,6 +1839,48 @@ mod tests {
                 .unwrap()
                 .group_id,
             "logical"
+        );
+    }
+
+    #[test]
+    fn diverged_identical_pair_does_not_claim_one_group_twice() {
+        let mut old = group("logical", "old-content", path("61", false));
+        old.aliases.push(path("62", false));
+        let result = reconcile_groups(
+            &[old.clone()],
+            vec![
+                desired("content-a", vec![path("61", false)]),
+                desired("content-b", vec![path("62", false)]),
+            ],
+        )
+        .unwrap();
+        assert_eq!(result.len(), 2);
+        let ids: BTreeSet<&str> = result.iter().map(|group| group.group_id.as_str()).collect();
+        assert_eq!(ids.len(), 2);
+        assert_eq!(
+            result
+                .iter()
+                .filter(|group| group.content_id == "content-a")
+                .next()
+                .unwrap()
+                .group_id,
+            "logical"
+        );
+        let operations = plan_operations(&[old], &result);
+        assert_eq!(operations.len(), 2);
+        assert!(operations
+            .iter()
+            .all(|op| op.kind == SyncOperationKind::Upsert));
+        assert_eq!(
+            reconcile_groups(
+                &result,
+                vec![
+                    desired("content-a", vec![path("61", false)]),
+                    desired("content-b", vec![path("62", false)]),
+                ]
+            )
+            .unwrap(),
+            result
         );
     }
 
