@@ -1422,6 +1422,27 @@ pub(crate) fn spawn_staleness_check(
     })
 }
 
+/// Like [`spawn_staleness_check`], but the check also returns the index
+/// stamp, so `xerj def` can verify its hits against the folder when the
+/// walk raised no hint (#3818).
+pub(crate) fn spawn_staleness_check_with_stamp(
+    url: &str,
+    api_key: Option<&str>,
+    prefix: &str,
+) -> xerj_common::thread_spawn::Deferred<(
+    Option<staleness::StalenessHint>,
+    Option<staleness::IndexStamp>,
+)> {
+    let (url, api_key, prefix) = (
+        url.to_string(),
+        api_key.map(str::to_string),
+        prefix.to_string(),
+    );
+    xerj_common::thread_spawn::try_spawn_or_defer("xerj-stale-check", move || {
+        staleness::check_with_stamp(&url, api_key.as_deref(), &prefix)
+    })
+}
+
 /// #3377: does every index behind `pattern` declare a CJK bigram default
 /// analyzer? An unreadable settings body answers `false`.
 pub(crate) fn cjk_bigram_indices(es: &Es, pattern: &str) -> bool {
