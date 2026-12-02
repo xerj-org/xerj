@@ -8,15 +8,15 @@
   {
    "repo": "loophalt",
    "url": "https://github.com/rootsiemen/loophalt",
-   "sha": "c1d6d67490f3a98c2aa005b8a056c15e79010371",
-   "licence": "MIT (LICENSE file at pin c1d6d67490f3, GitHub licence API 2026-12-01)",
+   "sha": "53db64c25eedb522e0f7ddedb838e59ab2ff84b1",
+   "licence": "MIT (LICENSE file at pin 53db64c25eed, GitHub licence API 2026-12-02)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-18T06:11Z",
     "consent_receipt": "2326b418ef8f",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-18T06:11Z (receipt 2326b418ef8f); pinned to the default-branch head. LICENSE file at pin c1d6d67490f3 detected as MIT by the GitHub licence API on 2026-12-01; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-18T06:11Z (receipt 2326b418ef8f); pinned to the default-branch head. LICENSE file at pin 53db64c25eed detected as MIT by the GitHub licence API on 2026-12-02; used under that licence with attribution."
    }
   }
  ]

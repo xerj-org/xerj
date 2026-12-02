@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on code queries this for how ATOMSLab/LeanSMILES implements it: Formally verified molecular representations (selected work: client, server)",
+ "domain": "an agent working on Lean queries this for how ATOMSLab/LeanSMILES implements it: Formally verified molecular representations (selected work: client, server)",
  "repos": [
   {
    "repo": "LeanSMILES",
