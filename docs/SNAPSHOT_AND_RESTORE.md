@@ -28,7 +28,7 @@ Everything below was read out of the source. The handlers are in
 | `GET` | `/_snapshot/{repo}` | read a repository config (`*` or `_all` returns all of them) |
 | `DELETE` | `/_snapshot/{repo}` | deregister a repository |
 | `PUT` | `/_snapshot/{repo}/{snapshot}` | take a snapshot |
-| `GET` | `/_snapshot/{repo}/{snapshot}` | read one snapshot's info |
+| `GET` | `/_snapshot/{repo}/{snapshot}` | read one snapshot's info (`_all` or `*` lists snapshots) |
 | `POST` | `/_snapshot/{repo}/{snapshot}/_restore` | restore |
 | `GET` | `/_cat/repositories` | plain-text `name type` lines, one per repository, no header row |
 
@@ -267,14 +267,15 @@ Returns `{"snapshots": [<manifest>]}`, or 404
 `index_not_found_exception` if either the repository or the snapshot is unknown
 (`es_compat.rs:23265-23283`).
 
-This handler reads an in-memory map keyed by `"{repo}/{snapshot}"`, populated
-when the snapshot was taken in this process (`es_compat.rs:23257-23258`). After
-a restart it returns 404 even though the files are still on disk. Restore does
-not use that map: it reads `manifest.json` from the repository directory, so
-restoring a snapshot taken before a restart still works.
+The handler reads committed `manifest.json` files from the registered
+filesystem repository. An exact name remains readable after restarting and
+re-registering the repository. Internal file checksums are omitted from the
+response.
 
-There is no `GET /_snapshot/{repo}/_all` and no wildcard listing of snapshots;
-the lookup is an exact key match.
+`GET /_snapshot/{repo}/_all` and `GET /_snapshot/{repo}/*` return snapshots
+sorted by name. An empty repository returns `{"snapshots":[]}`. Unpublished
+build and replacement directories are excluded. A corrupt manifest fails the
+request so a partial list cannot be mistaken for a complete inventory.
 
 ## Restore replaces index directories
 
@@ -527,8 +528,8 @@ Confirmed absent from the code, not merely undocumented:
   them.
 - **`GET /_snapshot`** with no repository. The route is `/_snapshot/:repo`; use
   `GET /_snapshot/_all` or `GET /_snapshot/*` to list repositories.
-- **Listing snapshots in a repository.** `GET /_snapshot/{repo}/{snapshot}` is
-  an exact key lookup; `_all` and wildcards are not handled.
+- **Snapshot selector patterns.** Only exact names, `_all`, and `*` are
+  supported. Partial patterns and comma-separated selectors are not expanded.
 - **Anything but a local filesystem repository.** The `type` field you send is
   stored and echoed by `_cat/repositories` but is never acted on. There is no
   S3, GCS, Azure or HDFS implementation; the engine always does a local
@@ -543,8 +544,8 @@ Confirmed absent from the code, not merely undocumented:
   Rejected with 400, as listed above.
 - **`ignore_unavailable`, `include_global_state`, `partial`,
   `include_aliases`.** Not parsed on either verb.
-- **Persistent repository and snapshot metadata.** Both maps are in-memory and
-  are lost on restart.
+- **Persistent repository registration.** Repository configurations are lost
+  on restart. Re-register the same location to list and restore its snapshots.
 - **Cluster-wide coordination.** Both operations act on the local node's
   `data_dir`.
 - **Compression or encryption of the copy.** Files are copied as they are on

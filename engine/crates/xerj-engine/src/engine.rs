@@ -5810,6 +5810,100 @@ impl Engine {
 
     // ── Snapshot / Restore ────────────────────────────────────────────────────
 
+    /// Read published snapshot metadata, including snapshots from prior processes.
+    /// Directory copies without a manifest are still being prepared and are
+    /// excluded from listings. Restore's file digests stay private to the engine.
+    pub fn get_snapshots(&self, repo_path: &str, selector: &str) -> Result<Vec<Value>> {
+        let repo = std::path::Path::new(repo_path);
+        let hub_packs = if self.config.limits.hub_pack_restore {
+            xerj_common::hub::hub_packs_dir()
+        } else {
+            None
+        };
+        let all = selector == "_all" || selector == "*";
+        validate_snapshot_path(
+            repo_path,
+            selector,
+            &repo.join(selector),
+            &self.data_dir,
+            &self.config.limits.snapshot_repo_allowlist,
+            hub_packs.as_deref(),
+        )?;
+        let names = if all {
+            let entries = match std::fs::read_dir(repo) {
+                Ok(entries) => entries,
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+                Err(e) => return Err(EngineError::Io(e)),
+            };
+            let mut names = Vec::new();
+            for entry in entries {
+                let entry = entry.map_err(EngineError::Io)?;
+                if entry.file_type().map_err(EngineError::Io)?.is_dir() {
+                    if let Some(name) = entry.file_name().to_str() {
+                        names.push(name.to_owned());
+                    }
+                }
+            }
+            names.sort();
+            names
+        } else {
+            vec![selector.to_owned()]
+        };
+        let mut snapshots = Vec::new();
+        for name in names {
+            // Snapshot creation publishes by renaming these sibling work
+            // directories. They can already contain a complete manifest.
+            let work_dir = name.starts_with('.')
+                && [".building-", ".replaced-"].iter().any(|marker| {
+                    name.rsplit_once(marker)
+                        .is_some_and(|(_, suffix)| uuid::Uuid::parse_str(suffix).is_ok())
+                });
+            if name.contains("..") {
+                continue;
+            }
+            let directory = validate_snapshot_path(
+                repo_path,
+                &name,
+                &repo.join(&name),
+                &self.data_dir,
+                &self.config.limits.snapshot_repo_allowlist,
+                hub_packs.as_deref(),
+            )?;
+            let manifest = directory.join("manifest.json");
+            let metadata = match std::fs::symlink_metadata(&manifest) {
+                Ok(metadata) => metadata,
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => continue,
+                Err(e) => return Err(EngineError::Io(e)),
+            };
+            if !metadata.file_type().is_file() {
+                return Err(EngineError::Common(xerj_common::XerjError::storage(
+                    format!("snapshot [{name}] manifest must be a regular file"),
+                )));
+            }
+            let bytes = std::fs::read(&manifest).map_err(EngineError::Io)?;
+            let mut info: Value = serde_json::from_slice(&bytes).map_err(EngineError::Serde)?;
+            // A published snapshot may itself have a work-directory-shaped
+            // name. Its manifest names that directory; staging manifests name
+            // the final destination instead.
+            if work_dir && info.get("snapshot").and_then(Value::as_str) != Some(name.as_str()) {
+                continue;
+            }
+            if info.get("snapshot").and_then(Value::as_str) != Some(name.as_str())
+                || !info.get("indices").is_some_and(Value::is_array)
+                || !info.get("state").is_some_and(Value::is_string)
+            {
+                return Err(EngineError::Common(xerj_common::XerjError::storage(
+                    format!("snapshot [{name}] has an invalid manifest"),
+                )));
+            }
+            info.as_object_mut()
+                .expect("validated snapshot object")
+                .remove(crate::snapshot_copy::MANIFEST_FILES_KEY);
+            snapshots.push(info);
+        }
+        Ok(snapshots)
+    }
+
     /// Create a filesystem snapshot of all (or named) indices.
     ///
     /// For each index this copies:
