@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on C++ queries this for how SamKuler/Moonwake implements it: SamKuler/Moonwake (C++) (selected work: Source, Tests)",
+ "domain": "an agent working on audio-player, audio-unit, cpp queries this for how SamKuler/Moonwake implements it: A multichannel music player and audio effects host for macOS, with VST3 and Audio Unit support, flexible speaker routing, and customizable s (selected work: Source, Tests)",
  "repos": [
   {
    "repo": "Moonwake",

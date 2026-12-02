@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on TypeScript queries this for how Phloem-AI/Phloem-Core implements it: AI-Native Plugin Harness for Web-testing locally (selected work: src/assert, src, the project root)",
+ "domain": "an agent working on TypeScript queries this for how Phloem-AI/Phloem-Core implements it: AI-Native web testing locally (selected work: src/assert, src, the project root)",
  "repos": [
   {
    "repo": "Phloem-Core",

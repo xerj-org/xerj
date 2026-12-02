@@ -8,15 +8,15 @@
   {
    "repo": "CodeHost",
    "url": "https://github.com/Arsh-Pathan/CodeHost",
-   "sha": "ab5aba5c9349a87cac0f36771e99aa400062e10b",
-   "licence": "MIT (LICENSE file at pin ab5aba5c9349, GitHub licence API 2026-12-02)",
+   "sha": "060d2ee9fb9c06bce8330ab1c6dc56bbd305e700",
+   "licence": "MIT (LICENSE file at pin 060d2ee9fb9c, GitHub licence API 2026-12-02)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-19T07:13Z",
     "consent_receipt": "562af4839061",
-    "note": "Inclusion consented by the commit author by email at 2026-10-19T07:13Z (receipt 562af4839061); selected commit ab5aba5c9349: \"perf: optimize dashboard LCP with immediate h1 SSR, font display swap\u2026\". LICENSE file at pin ab5aba5c9349 detected as MIT by the GitHub licence API on 2026-12-02; used under that licence with attribution. Pinned to head ab5aba5c9349 (contains the selected commit): the LICENSE at the selected commit was Apache-2.0."
+    "note": "Inclusion consented by the commit author by email at 2026-10-19T07:13Z (receipt 562af4839061); selected commit 060d2ee9fb9c: \"perf: optimize dashboard LCP with immediate h1 SSR, font display swap\u2026\". LICENSE file at pin 060d2ee9fb9c detected as MIT by the GitHub licence API on 2026-12-02; used under that licence with attribution. Pinned to head 060d2ee9fb9c (contains the selected commit): the LICENSE at the selected commit was Apache-2.0."
    }
   }
  ]

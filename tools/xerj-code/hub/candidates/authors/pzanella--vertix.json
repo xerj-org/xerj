@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on computer-vision, face-detection, onnx queries this for how pzanella/vertix implements it: Turns 16:9 video into 9:16 right in your browser - Rust/WASM face detection finds speakers, auto-frames 1, 2, or 3+ of them, and keeps the c (selected work: src/core, scripts, src/components)",
+ "domain": "an agent working on computer-vision, face-detection, onnx queries this for how pzanella/vertix implements it: Turns 16:9 video into 9:16 right in your browser: Rust/WASM face detection, shot-aware framing and a short lookahead so the crop changes on  (selected work: src/core, scripts, src/components)",
  "repos": [
   {
    "repo": "vertix",
