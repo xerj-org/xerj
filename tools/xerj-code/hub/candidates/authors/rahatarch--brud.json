@@ -8,15 +8,15 @@
   {
    "repo": "brud",
    "url": "https://github.com/rahatarch/brud",
-   "sha": "7d024b446358f07992d8fbd9ad8ec6229745fd76",
-   "licence": "Apache-2.0 (LICENSE file at pin 7d024b446358, GitHub licence API 2026-12-02)",
+   "sha": "18f945258699fccf13ae1379b69cfd82c3ff7a03",
+   "licence": "Apache-2.0 (LICENSE file at pin 18f945258699, GitHub licence API 2026-12-02)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-11T05:12Z",
     "consent_receipt": "b91fb2dc4ed0",
-    "note": "Inclusion consented by the commit author by email at 2026-10-11T05:12Z (receipt b91fb2dc4ed0); selected commit 7d024b446358: \"feat(kernel): introduce standalone microkernel architecture and capab\u2026\". LICENSE file at pin 7d024b446358 detected as Apache-2.0 by the GitHub licence API on 2026-12-02; used under that licence with attribution. Pinned to head 7d024b446358 (contains the selected commit): the LICENSE at the selected commit was MIT."
+    "note": "Inclusion consented by the commit author by email at 2026-10-11T05:12Z (receipt b91fb2dc4ed0); selected commit 18f945258699: \"feat(kernel): introduce standalone microkernel architecture and capab\u2026\". LICENSE file at pin 18f945258699 detected as Apache-2.0 by the GitHub licence API on 2026-12-02; used under that licence with attribution. Pinned to head 18f945258699 (contains the selected commit): the LICENSE at the selected commit was MIT."
    }
   }
  ]

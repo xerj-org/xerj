@@ -1,9 +1,9 @@
 {
- "corpus": "omarhossdev--yalla-english",
+ "corpus": "omarhossam-dev--yalla-english",
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on ai, arabic, digital-public-good queries this for how omarhossdev/yalla-english implements it: YallaEnglish, Learn English in Arabic, fully free (selected work: client)",
+ "domain": "an agent working on ai, arabic, digital-public-good queries this for how omarhossam-dev/yalla-english implements it: YallaEnglish, Learn English in Arabic, fully free (selected work: client)",
  "repos": [
   {
    "repo": "openling",

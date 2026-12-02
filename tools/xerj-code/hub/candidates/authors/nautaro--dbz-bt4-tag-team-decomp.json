@@ -1,9 +1,9 @@
 {
- "corpus": "nautaro---stopped-dbz-bt4-tag-team-decomp",
+ "corpus": "nautaro--dbz-bt4-tag-team-decomp",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on decompilation, dragon-ball, multiplayer queries this for how NauTaro/-Stopped-DBZ-BT4-Tag-Team-Decomp implements it: Dragon Ball Z: Budokai Tenkaichi 4 Decomp for Windows, Linux and macOS. Based on Tenkaichi3Decomp! (selected work: port, src/menu, the project root)",
+ "domain": "an agent working on decompilation, dragon-ball, multiplayer queries this for how NauTaro/DBZ-BT4-Tag-Team-Decomp implements it: Dragon Ball Z: Budokai Tenkaichi 4 Decomp for Windows, Linux and macOS. Based on Tenkaichi3Decomp! (selected work: port, src/menu, the project root)",
  "repos": [
   {
    "repo": "DBZ-BT4-Tag-Team-Decomp",

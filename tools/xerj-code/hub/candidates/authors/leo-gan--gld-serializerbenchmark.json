@@ -8,15 +8,15 @@
   {
    "repo": "GLD.SerializerBenchmark",
    "url": "https://github.com/leo-gan/GLD.SerializerBenchmark",
-   "sha": "cbcab21840c8d179a8e33f3015accd34fde1cc10",
-   "licence": "MIT (LICENSE file at pin cbcab21840c8, GitHub licence API 2026-11-30)",
+   "sha": "8a55441ff4981c067c49caff8cd2869c3d0ec088",
+   "licence": "MIT (LICENSE file at pin 8a55441ff498, GitHub licence API 2026-12-02)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-05T23:52Z",
     "consent_receipt": "5a5386deb175",
-    "note": "Inclusion consented by the commit author by email at 2026-10-05T23:52Z (receipt 5a5386deb175); selected commit cbcab21840c8: \"Cache language builds so PR checks skip cold compiles (#325)\". LICENSE file at pin cbcab21840c8 detected as MIT by the GitHub licence API on 2026-11-30; used under that licence with attribution."
+    "note": "Inclusion consented by the commit author by email at 2026-10-05T23:52Z (receipt 5a5386deb175); selected commit 8a55441ff498: \"fix(javascript): pin tar to 8.0.5 (#326)\". LICENSE file at pin 8a55441ff498 detected as MIT by the GitHub licence API on 2026-12-02; used under that licence with attribution."
    }
   }
  ]
