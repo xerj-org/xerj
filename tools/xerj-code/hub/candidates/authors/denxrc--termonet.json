@@ -8,15 +8,15 @@
   {
    "repo": "termonet",
    "url": "https://github.com/Denxrc/termonet",
-   "sha": "f38a1ad2ab748ab311940bb3970e327276fef45b",
-   "licence": "MIT (LICENSE file at pin f38a1ad2ab74, GitHub licence API 2026-11-30)",
+   "sha": "0f8f055620b6456ac1cb1c78d56fbe6bb8dc452d",
+   "licence": "MIT (LICENSE file at pin 0f8f055620b6, GitHub licence API 2026-12-02)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-09T08:07Z",
     "consent_receipt": "b797bddcab70",
-    "note": "Inclusion consented by the commit author by email at 2026-11-09T08:07Z (receipt b797bddcab70); selected commit f38a1ad2ab74: \"feat(v0.3.0): manual wallpaper path input in TUI, tilde expansion, an\u2026\". LICENSE file at pin f38a1ad2ab74 detected as MIT by the GitHub licence API on 2026-11-30; used under that licence with attribution. Pinned to head f38a1ad2ab74 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-11-09T08:07Z (receipt b797bddcab70); selected commit 0f8f055620b6: \"feat(v0.3.0): manual wallpaper path input in TUI, tilde expansion, an\u2026\". LICENSE file at pin 0f8f055620b6 detected as MIT by the GitHub licence API on 2026-12-02; used under that licence with attribution. Pinned to head 0f8f055620b6 (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

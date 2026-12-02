@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on QML queries this for how BBerryLife/Zalo10 implements it: Zalo10: a native Zalo client for Blackberry 10 (selected work: assets, src, src/core)",
+ "domain": "an agent working on C++ queries this for how BBerryLife/Zalo10 implements it: Zalo10: a native Zalo client for Blackberry 10 (selected work: assets, src, src/core)",
  "repos": [
   {
    "repo": "Zalo10",
