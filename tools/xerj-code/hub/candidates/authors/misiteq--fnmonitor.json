@@ -8,15 +8,15 @@
   {
    "repo": "fnmonitor",
    "url": "https://github.com/MisiteQ/fnmonitor",
-   "sha": "40a6b09152c528dd4bda71138043da482e054dbc",
-   "licence": "MIT (LICENSE file at pin 40a6b09152c5, GitHub licence API 2026-12-01)",
+   "sha": "adeeaab81f15e1b6bb4376485358a11e2b4a89ea",
+   "licence": "MIT (LICENSE file at pin adeeaab81f15, GitHub licence API 2026-12-02)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-17T11:46Z",
     "consent_receipt": "e6f0de38bd02",
-    "note": "Inclusion consented by the commit author by email at 2026-10-17T11:46Z (receipt e6f0de38bd02); selected commit 40a6b09152c5: \"v2.17.0 \u767b\u5f55\u53e3\u4ee4\u529f\u80fd + \u9762\u677f\u62d6\u62fd\u4ec5\u6807\u9898\u680f + cmd manifest \u540c\u6b65\". LICENSE file at pin 40a6b09152c5 detected as MIT by the GitHub licence API on 2026-12-01; used under that licence with attribution. Pinned to head 40a6b09152c5 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-10-17T11:46Z (receipt e6f0de38bd02); selected commit adeeaab81f15: \"v2.17.0 \u767b\u5f55\u53e3\u4ee4\u529f\u80fd + \u9762\u677f\u62d6\u62fd\u4ec5\u6807\u9898\u680f + cmd manifest \u540c\u6b65\". LICENSE file at pin adeeaab81f15 detected as MIT by the GitHub licence API on 2026-12-02; used under that licence with attribution. Pinned to head adeeaab81f15 (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

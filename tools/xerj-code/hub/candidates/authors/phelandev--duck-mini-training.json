@@ -8,15 +8,15 @@
   {
    "repo": "DUCK_MINI_TRAINING",
    "url": "https://github.com/PhelanDev/DUCK_MINI_TRAINING",
-   "sha": "410482caa29f621ae71c1f5f8ea64a517ccab86b",
-   "licence": "MIT (LICENSE file at pin 410482caa29f, GitHub licence API 2026-12-01)",
+   "sha": "742d3639a7791cd92e0f6b07b8b3a2688573da87",
+   "licence": "MIT (LICENSE file at pin 742d3639a779, GitHub licence API 2026-12-02)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-10T18:57Z",
     "consent_receipt": "0b0e72f2518e",
-    "note": "Inclusion consented by the commit author by email at 2026-11-10T18:57Z (receipt 0b0e72f2518e); selected commit 410482caa29f: \"feat(pizero2w): add decoupled real-time inference runtime for Pi Zero\u2026\". LICENSE file at pin 410482caa29f detected as MIT by the GitHub licence API on 2026-12-01; used under that licence with attribution. Pinned to head 410482caa29f (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-11-10T18:57Z (receipt 0b0e72f2518e); selected commit 742d3639a779: \"feat(pizero2w): add decoupled real-time inference runtime for Pi Zero\u2026\". LICENSE file at pin 742d3639a779 detected as MIT by the GitHub licence API on 2026-12-02; used under that licence with attribution. Pinned to head 742d3639a779 (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

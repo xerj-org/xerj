@@ -1,9 +1,9 @@
 {
- "corpus": "monesyilya3-niko--novel-dissection-lab",
+ "corpus": "monesyilya3-niko--exoscribe",
  "cloned_at": null,
  "status": "draft",
- "shelf": "WRITE",
- "domain": "an agent working on creative-writing, echarts, local-first queries this for how monesyilya3-Niko/novel-dissection-lab implements it: \u5c0f\u8bf4\u62c6\u4e66\u7cfb\u7edf\uff1a\u7f51\u6587\u62c6\u4e66\u4e0e AI \u8f85\u52a9\u521b\u4f5c\u5de5\u4f5c\u53f0\uff08CLI + GUI\uff0c\u672c\u5730\u4f18\u5148\uff09 (selected work: assets, gui, tests)",
+ "shelf": "AI",
+ "domain": "an agent working on creative-writing, echarts, local-first queries this for how monesyilya3-Niko/exoscribe implements it: Local-first narrative engineering runtime & zero-dependency Python MCP server \u2014 computational narratology, deterministic stylometric linting (selected work: assets, gui, tests)",
  "repos": [
   {
    "repo": "novel-lab",
