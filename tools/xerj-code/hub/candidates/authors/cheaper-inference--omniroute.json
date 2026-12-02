@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on a2a, ai-agents, ai-gateway queries this for how cheaper-inference/OmniRoute implements it: Never stop coding. Free MIT AI gateway: one endpoint, 375 providers (150+ free), 1,400+ models Kimi, Claude, GPT, Gemini, GLM, DeepSeek, Min (selected work: tests, src/app, src/lib)",
+ "domain": "an agent working on a2a, ai-agents, ai-gateway queries this for how cheaper-inference/OmniRoute implements it: OmniRoute is a free, open-source (MIT) AI gateway: one OpenAI-compatible endpoint for 375 providers and 1,400+ models, with smart routing, q (selected work: tests, src/app, src/lib)",
  "repos": [
   {
    "repo": "OmniRoute",

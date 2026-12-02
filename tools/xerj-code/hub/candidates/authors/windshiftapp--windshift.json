@@ -1,9 +1,9 @@
 {
- "corpus": "windshiftapp--core",
+ "corpus": "windshiftapp--windshift",
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agile, agpl, docker queries this for how Windshiftapp/core implements it: Self-hosted, open-source work management platform and Jira alternative (AGPL v3) (selected work: frontend)",
+ "domain": "an agent working on agile, agpl, docker queries this for how Windshiftapp/windshift implements it: Self-hosted, open-source work management platform and Jira alternative (AGPL v3) (selected work: frontend)",
  "repos": [
   {
    "repo": "core",
