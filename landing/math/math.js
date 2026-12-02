@@ -162,7 +162,7 @@
   }
   function nodeRgb(c, colors) {
     if (c.status === "missing") return colors.gap;
-    if (c.status === "statement-only" || c.status === "partly" || c.sorry) return colors.sorry;
+    if (c.status === "statement-only" || c.status === "partly") return colors.sorry;
     if (c.status === "formalized" && !c.sorry) return colors.core || colors.proved;
     if (c.status === "formalized") return colors.proved;
     return colors.mute;
@@ -740,7 +740,7 @@
         line(tk.x, rb.y, rb.z, tk.x, rb.y + 1.1, rb.z, colors.axiom, 0.55);
       });
     }
-    (ground && ground.arcs || []).forEach(function (a) {
+    if (!f.st) (ground && ground.arcs || []).forEach(function (a) {
       line(a.sx, a.sy, a.sz, a.x, a.y, a.z, colors.axiom, 0.12);
     });
     if (!f.st) axioms.forEach(function (a) {
@@ -757,11 +757,14 @@
     concepts.forEach(function (c) {
       var show = passes(c, f) && inView(c);
       var p = nodePos(c);
-      var alpha = !show ? -1 : (plain && plainT > 0.02 ? (plain.id === c.id ? 1 : 0.045) : (hoverId === c.id ? 1 : 0.9));
-      if (show && plain && plainT < 0.2 && plain.id !== c.id) alpha = Math.min(alpha, 0.18);
-      if (show && plain && plain.id === c.id) alpha = 1;
-      if (show && c.status === "missing" && f.st !== "missing" && !(plain && plain.id === c.id)) alpha = Math.min(alpha, 0.22);
-      if (show && (c.status === "statement-only" || c.status === "partly") && !f.st && !(plain && plain.id === c.id)) alpha = Math.min(alpha, 0.72);
+      if (!show) {
+        return;
+      }
+      var alpha = plain && plainT > 0.02 ? (plain.id === c.id ? 1 : 0.045) : (hoverId === c.id ? 1 : 0.9);
+      if (plain && plainT < 0.2 && plain.id !== c.id) alpha = Math.min(alpha, 0.18);
+      if (plain && plain.id === c.id) alpha = 1;
+      if (c.status === "missing" && f.st !== "missing" && !(plain && plain.id === c.id)) alpha = Math.min(alpha, 0.22);
+      if ((c.status === "statement-only" || c.status === "partly") && !f.st && !(plain && plain.id === c.id)) alpha = Math.min(alpha, 0.72);
       var kind = c.status === "missing" ? 3 : ((c.status === "statement-only" || c.status === "partly") ? 1 : 0);
       pushPoint(p[0], p[1], p[2], nodeRgb(c, colors), alpha, kind, hoverId === c.id || (plain && plain.id === c.id));
       if (show && viewMode === "landscape" && !historyOnly && c.year != null && c.sx != null && (hoverId === c.id || (plain && plain.id === c.id))) {
@@ -1025,6 +1028,7 @@
       search(qbox ? qbox.value : "");
       layoutActive();
       frameCamera();
+      targetCam = null;
       syncSwitch();
       dirty = true; schedule();
     });
@@ -1811,7 +1815,9 @@
         pushLabel(labels, tk.label, tk.x, ribbonY + (i % 2 ? 3.8 : 2.1), ribbonZ - 1.2, "", true);
       });
       if (historyOnly) {
-        DOMAINS.forEach(function (d, i) { pushLabel(labels, d.label, -8, 0.8, (i - 4) * 3.2); });
+        DOMAINS.forEach(function (d, i) {
+          pushLabel(labels, d.label, -4, 0.5, (i - 4) * 9);
+        });
       } else {
         DOMAINS.forEach(function (d, i) { pushLabel(labels, d.label, i * xStep, 2.2, zStep * 3 + 6); });
         KIND_LANES.forEach(function (k, i) { pushLabel(labels, k.label, -12, 1.5, i * zStep); });
@@ -1872,14 +1878,17 @@
     }
     if (ground && ground.labels) ground.labels.forEach(function (lab) { take(lab.x, lab.y, lab.z); });
     axioms.forEach(function (a) { take(a.x, a.y || 0, a.z); });
+    if (viewMode === "landscape" && historyOnly) {
+      x0 -= 12; x1 += 12;
+    }
     var sx = Math.max(12, x1 - x0), sy = Math.max(6, y1 - y0), sz = Math.max(12, z1 - z0);
-    var yaw = 0.7, pitch = 0.72, mul = 1.08;
+    var yaw = 0.7, pitch = 0.68, mul = 1.12;
     if (viewMode === "radial") { yaw = 0.4; pitch = 0.95; mul = 1.02; }
-    if (viewMode === "landscape" && historyOnly) { yaw = 0.22; pitch = 0.55; mul = 0.58; }
+    if (viewMode === "landscape" && historyOnly) { yaw = 0.16; pitch = 0.46; mul = 0.82; }
     homeCam = {
       yaw: yaw, pitch: pitch,
       dist: Math.max(sx, sz, sy * 1.2) * mul,
-      tx: (x0 + x1) / 2, ty: (y0 + y1) / 2, tz: (z0 + z1) / 2
+      tx: (x0 + x1) / 2, ty: y0 + (y1 - y0) * 0.36, tz: (z0 + z1) / 2
     };
     cam = { yaw: homeCam.yaw, pitch: homeCam.pitch, dist: homeCam.dist, tx: homeCam.tx, ty: homeCam.ty, tz: homeCam.tz };
   }

@@ -168,7 +168,7 @@ def render(doc: dict) -> str:
   .xm-sr {{ position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }}
   .mh h1 {{
     font-family: "Big Shoulders Display", Inter, sans-serif; font-weight: 800; letter-spacing: -0.02em;
-    font-size: clamp(36px, 4vw, 52px); line-height: 0.86; margin: 0; text-transform: none;
+    font-size: clamp(36px, 4vw, 52px); line-height: 0.86; margin: 0 0 8px; text-transform: none;
   }}
   .xm-dek {{ max-width: 68ch; margin: 0 0 8px; font-size: 16px; line-height: 1.4; color: var(--xm-mute); }}
   .xm-fold {{ display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.8fr); gap: 16px; align-items: start; margin: 8px 0 12px; }}
@@ -298,6 +298,7 @@ def render(doc: dict) -> str:
     margin: 0 0 2px; text-align: center;
     font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 11px; color: #6d675c;
   }}
+  .xm-filter[hidden] {{ display: none; }}
   .xm-filter {{
     display: inline-flex; align-items: center; gap: 6px;
     font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 12px; font-weight: 600;
