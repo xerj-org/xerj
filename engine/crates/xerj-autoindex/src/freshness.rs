@@ -67,6 +67,20 @@ impl IndexedTree {
         })
     }
 
+    /// From a stamp the staleness check loaded, with the caller's grace.
+    /// `None` when the recorded root is not a directory here.
+    pub fn from_stamp(stamp: &staleness::IndexStamp, grace: Duration) -> Option<Self> {
+        let root = PathBuf::from(stamp.root.trim());
+        if !root.is_dir() {
+            return None;
+        }
+        Some(Self {
+            root,
+            indexed_at: stamp.indexed_at,
+            grace,
+        })
+    }
+
     fn changed(&self, mtime: SystemTime) -> bool {
         mtime
             .duration_since(self.indexed_at)
@@ -492,6 +506,42 @@ pub fn correct_definition_response(
     correct_definition_hits(hits, &tree, query, kind, lang, k)
 }
 
+/// Verify the hits in `response["hits"]["hits"]` against the folder the
+/// stamp describes, with no mtime grace (#3818).
+///
+/// The staleness walk keeps its grace so coarse filesystem clocks do not
+/// raise false hints, but that also hides an edit made within the grace
+/// window after the run: the walk reports fresh, no hint fires, and the
+/// correction above never runs, so `xerj def` prints a definition the
+/// file no longer holds. A returned hit can be checked exactly instead:
+/// a hit file whose mtime is after the stamp is re-read, and the hit is
+/// kept, re-anchored, or dropped by its content. A file untouched since
+/// the run costs one stat and no read. The unindexed pass does not run
+/// here; it stays behind the hint, where a changed tree is proven.
+pub fn verify_definition_response(
+    response: &mut Value,
+    stamp: &staleness::IndexStamp,
+) -> Correction {
+    let Some(tree) = IndexedTree::from_stamp(stamp, Duration::ZERO) else {
+        return Correction::default();
+    };
+    let Some(slot) = response.pointer_mut("/hits/hits") else {
+        return Correction::default();
+    };
+    let Some(hits) = slot.as_array_mut() else {
+        return Correction::default();
+    };
+    let (reanchored, dropped) = reanchor_hits(hits, &tree);
+    // Two indexed hits can land on one line once re-anchored.
+    let mut seen = std::collections::BTreeSet::new();
+    hits.retain(|h| seen.insert(crate::search::hit_location(h)));
+    Correction {
+        reanchored,
+        dropped,
+        unindexed: 0,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -641,6 +691,113 @@ mod tests {
         let mut py = Vec::new();
         correct_definition_hits(&mut py, &fx.tree, "brand_new", None, Some("python"), 5);
         assert!(py.is_empty());
+    }
+
+    fn stamp_for(root: &Path, indexed_at: SystemTime) -> staleness::IndexStamp {
+        staleness::IndexStamp {
+            prefix: "staleprobe".into(),
+            run_id: "run-test".into(),
+            root: root.to_string_lossy().into_owned(),
+            indexed_at,
+            indexed_at_raw: "2026-12-02T05:05:23Z".into(),
+        }
+    }
+
+    fn response_with(hits: Vec<Value>) -> Value {
+        json!({"hits": {"total": {"value": hits.len(), "relation": "eq"}, "hits": hits}})
+    }
+
+    /// #3818: the file was edited one second after the run, inside the
+    /// walk's two-second grace window, so no hint fires. Verification by
+    /// content still drops the definition the file no longer holds.
+    #[test]
+    fn verify_drops_a_hit_removed_inside_the_grace_window() {
+        let dir = tempfile::tempdir().unwrap();
+        let indexed_at = SystemTime::now() - Duration::from_secs(3600);
+        let path = dir.path().join("settings.py");
+        fs::write(&path, "def save_settings():\n    return 1\n").unwrap();
+        touch(&path, indexed_at + Duration::from_secs(1));
+        let mut resp = response_with(vec![symbol_hit(
+            "settings.py",
+            "load_settings",
+            "function",
+            1,
+            "def load_settings():",
+        )]);
+        let fixed = verify_definition_response(&mut resp, &stamp_for(dir.path(), indexed_at));
+        assert_eq!(
+            (fixed.reanchored, fixed.dropped, fixed.unindexed),
+            (0, 1, 0)
+        );
+        assert_eq!(resp["hits"]["hits"].as_array().unwrap().len(), 0);
+    }
+
+    /// #3818: an edit inside the grace window that leaves the definition
+    /// where it was keeps the hit byte-identical.
+    #[test]
+    fn verify_keeps_a_hit_still_present_inside_the_grace_window() {
+        let dir = tempfile::tempdir().unwrap();
+        let indexed_at = SystemTime::now() - Duration::from_secs(3600);
+        let path = dir.path().join("settings.py");
+        fs::write(&path, "def load_settings():\n    return 2\n").unwrap();
+        touch(&path, indexed_at + Duration::from_secs(1));
+        let hit = symbol_hit(
+            "settings.py",
+            "load_settings",
+            "function",
+            1,
+            "def load_settings():",
+        );
+        let mut resp = response_with(vec![hit.clone()]);
+        let fixed = verify_definition_response(&mut resp, &stamp_for(dir.path(), indexed_at));
+        assert!(fixed.is_empty(), "{fixed:?}");
+        assert_eq!(resp["hits"]["hits"][0], hit);
+    }
+
+    /// #3818: a definition moved inside the grace window is re-anchored
+    /// to its current line.
+    #[test]
+    fn verify_reanchors_a_hit_moved_inside_the_grace_window() {
+        let dir = tempfile::tempdir().unwrap();
+        let indexed_at = SystemTime::now() - Duration::from_secs(3600);
+        let path = dir.path().join("settings.py");
+        fs::write(&path, "# a\n# b\ndef load_settings():\n    return 1\n").unwrap();
+        touch(&path, indexed_at + Duration::from_secs(1));
+        let mut resp = response_with(vec![symbol_hit(
+            "settings.py",
+            "load_settings",
+            "function",
+            1,
+            "def load_settings():",
+        )]);
+        let fixed = verify_definition_response(&mut resp, &stamp_for(dir.path(), indexed_at));
+        assert_eq!((fixed.reanchored, fixed.dropped), (1, 0));
+        assert_eq!(resp["hits"]["hits"][0]["_source"]["line"], 3);
+        assert_eq!(resp["hits"]["hits"][0]["reanchored"], true);
+        assert_eq!(resp["hits"]["hits"][0]["indexed_line"], 1);
+    }
+
+    /// A hit file untouched since the run is not read: its mtime is not
+    /// after the stamp, so the hit stands even if the content on disk
+    /// would not match. The stat is the whole cost on a fresh tree.
+    #[test]
+    fn verify_keeps_a_hit_whose_file_predates_the_stamp() {
+        let dir = tempfile::tempdir().unwrap();
+        let indexed_at = SystemTime::now() - Duration::from_secs(3600);
+        let path = dir.path().join("settings.py");
+        fs::write(&path, "def save_settings():\n    return 1\n").unwrap();
+        touch(&path, indexed_at - Duration::from_secs(60));
+        let hit = symbol_hit(
+            "settings.py",
+            "load_settings",
+            "function",
+            1,
+            "def load_settings():",
+        );
+        let mut resp = response_with(vec![hit.clone()]);
+        let fixed = verify_definition_response(&mut resp, &stamp_for(dir.path(), indexed_at));
+        assert!(fixed.is_empty(), "{fixed:?}");
+        assert_eq!(resp["hits"]["hits"][0], hit);
     }
 
     #[test]

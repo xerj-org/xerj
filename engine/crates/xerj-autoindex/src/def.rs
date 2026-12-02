@@ -750,7 +750,7 @@ pub fn run_def_cli() -> i32 {
     // Same catalog + mtime check as `xerj search` (#2345), run beside the
     // query: a definition from an index older than the folder can be stale
     // or missing (#2426), and the lookup should say so.
-    let stale = crate::search::spawn_staleness_check(&url, api_key.as_deref(), &prefix);
+    let stale = crate::search::spawn_staleness_check_with_stamp(&url, api_key.as_deref(), &prefix);
     let mut resp = match es.search(&pattern, &body) {
         Ok(v) => v,
         Err(e) => {
@@ -760,27 +760,35 @@ pub fn run_def_cli() -> i32 {
     };
 
     let mut hits = finalize_definition_response(&mut resp, &query, k);
-    let hint = stale.finish();
+    let (hint, stamp) = stale.finish_with_stamp();
     // #3268: only a prefix the check found stale is compared with the
     // folder, so a fresh tree reads no file and prints what it always did.
-    let correction = hint.as_ref().map(|hint| {
-        let fixed = crate::freshness::correct_definition_response(
+    // #3818: an edit inside the walk's mtime grace window raises no hint,
+    // so when the check found a stamp but no hint, the returned hits are
+    // still verified against their files. There the mtime only decides
+    // whether to read; the content decides whether the hit stands, so a
+    // file untouched since the run costs one stat and prints as before.
+    let correction = match (&hint, &stamp) {
+        (Some(hint), _) => Some(crate::freshness::correct_definition_response(
             &mut resp,
             hint,
             &query,
             kind.as_deref(),
             lang.as_deref(),
             k,
-        );
-        if !fixed.is_empty() {
-            hits = resp
-                .pointer("/hits/hits")
-                .and_then(Value::as_array)
-                .cloned()
-                .unwrap_or_default();
-        }
-        fixed
-    });
+        )),
+        (None, Some(stamp)) => Some(crate::freshness::verify_definition_response(
+            &mut resp, stamp,
+        )),
+        (None, None) => None,
+    };
+    if correction.as_ref().is_some_and(|fixed| !fixed.is_empty()) {
+        hits = resp
+            .pointer("/hits/hits")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default();
+    }
 
     if as_json {
         if let Some(hint) = &hint {

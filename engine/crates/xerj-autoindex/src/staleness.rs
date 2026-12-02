@@ -144,7 +144,7 @@ pub fn check(url: &str, api_key: Option<&str>, prefix: &str) -> Option<Staleness
 /// A staleness check running on its own thread.
 #[derive(Debug)]
 pub struct PendingHint {
-    answer: Option<mpsc::Receiver<Option<StalenessHint>>>,
+    answer: Option<mpsc::Receiver<(Option<StalenessHint>, Option<IndexStamp>)>>,
     deadline: Instant,
 }
 
@@ -152,9 +152,21 @@ impl PendingHint {
     /// The hint, if the check has one by its deadline. A check that is still
     /// running is left behind; its walk stops at the same deadline.
     pub fn finish(self) -> Option<StalenessHint> {
-        let answer = self.answer?;
+        self.finish_with_stamp().0
+    }
+
+    /// The hint and the stamp the check compared against, when one was
+    /// found. `xerj def` uses the stamp to verify returned hits against
+    /// the folder even when the walk found nothing beyond the grace window
+    /// (#3818): the walk's grace keeps coarse filesystem clocks from
+    /// raising false hints, but a definition hit can be checked by content
+    /// exactly. A check with no answer by its deadline yields neither.
+    pub fn finish_with_stamp(self) -> (Option<StalenessHint>, Option<IndexStamp>) {
+        let Some(answer) = self.answer else {
+            return (None, None);
+        };
         let left = self.deadline.saturating_duration_since(Instant::now());
-        answer.recv_timeout(left).ok().flatten()
+        answer.recv_timeout(left).ok().unwrap_or((None, None))
     }
 }
 
@@ -163,6 +175,12 @@ impl PendingHint {
 /// is no hint (#1122: the CLI does not abort, and does not run the walk on
 /// the thread that prints).
 pub fn spawn_check(url: &str, api_key: Option<&str>, prefix: &str) -> PendingHint {
+    spawn_check_within(url, api_key, prefix, HINT_DEADLINE)
+}
+
+/// Like [`spawn_check`], but the caller also collects the index stamp, so
+/// `xerj def` can verify its hits when the walk raised no hint (#3818).
+pub fn spawn_check_with_stamp(url: &str, api_key: Option<&str>, prefix: &str) -> PendingHint {
     spawn_check_within(url, api_key, prefix, HINT_DEADLINE)
 }
 
@@ -190,31 +208,41 @@ fn spawn_check_within(
 
 /// The check itself, on the calling thread. The walk's wall clock is cut to
 /// what is left before `deadline`, so time spent on the catalog counts.
+/// The stamp is returned whenever the catalog named one, even when the walk
+/// had no time left and raised no hint, so the caller can still verify
+/// individual hits against the folder by content (#3818).
 fn check_by(
     url: &str,
     api_key: Option<&str>,
     prefix: &str,
     deadline: Instant,
-) -> Option<StalenessHint> {
+) -> (Option<StalenessHint>, Option<IndexStamp>) {
     let prefix = prefix.trim();
     let url = url.trim().trim_end_matches('/');
     if prefix.is_empty() || url.is_empty() {
-        return None;
+        return (None, None);
     }
-    let client = CatalogClient::new(url, api_key)?;
-    let runs = fetch_runs(&client, prefix)?;
-    let stamp = latest_stamp(&runs, prefix)?;
+    let Some(client) = CatalogClient::new(url, api_key) else {
+        return (None, None);
+    };
+    let Some(runs) = fetch_runs(&client, prefix) else {
+        return (None, None);
+    };
+    let Some(stamp) = latest_stamp(&runs, prefix) else {
+        return (None, None);
+    };
     let left = deadline.saturating_duration_since(Instant::now());
     if left.is_zero() {
-        return None;
+        return (None, Some(stamp));
     }
     let limits = WalkLimits {
         wall: WALK_WALL.min(left),
         ..WalkLimits::default()
     };
-    hint_for_stamp(&stamp, &limits, || {
+    let hint = hint_for_stamp(&stamp, &limits, || {
         fetch_files(&client, prefix).unwrap_or_default()
-    })
+    });
+    (hint, Some(stamp))
 }
 
 /// Decide from an already-loaded stamp. `files` runs only when a directory
