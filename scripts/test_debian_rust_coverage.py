@@ -53,6 +53,19 @@ version = "1.0.0"
     def test_complete_overlap(self):
         self.assert_counts(["rust-serde", "rust-serde-derive"], 2, 0, "100.0")
 
+    def test_workspace_only_lockfile_has_no_third_party_crates(self):
+        self.lock.write_text('''version = 4
+
+[[package]]
+name = "xerj-server"
+version = "1.0.0"
+''')
+        result = self.report(["rust-unrelated"])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("0 unique names", result.stdout)
+        self.assertRegex(result.stdout, r"packaged in Debian unstable \(rust-\*\):\s+0 \(n/a\)")
+        self.assertRegex(result.stdout, r"NOT in Debian unstable:\s+0")
+
     def test_empty_index_still_refuses_measurement(self):
         result = self.report([])
         self.assertNotEqual(result.returncode, 0)
