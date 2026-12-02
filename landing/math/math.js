@@ -89,6 +89,12 @@
   function viewFromUrl() {
     var v = (new URLSearchParams(location.search).get("view") || "").toLowerCase();
     if (v === "radial" || v === "2") return "radial";
+    if (v === "history") return "history";
+    return "landscape";
+  }
+  function activeViewName() {
+    if (viewMode === "radial") return "radial";
+    if (historyOnly) return "history";
     return "landscape";
   }
   function inView(c) {
@@ -99,10 +105,10 @@
   var hoverId = null;
   var cam = { yaw: 0.15, pitch: 0.45, dist: 42, tx: 20, ty: 6, tz: 0 };
   var homeCam = null, targetCam = null;
-  var plain = null, plainT = 0, wantPlain = 0, frames = 0, dirty = true, raf = 0;
+  var plain = null, plainT = 0, wantPlain = 0, walkOn = false, frames = 0, dirty = true, raf = 0;
   var reduced = false;
   try { reduced = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
-  var PAPER = "#F5F2EB";
+  var PAPER = "#EDE9DF";
   function paintPaper() {
     var root = document.documentElement;
     if (root.getAttribute("data-theme") === "night") {
@@ -245,9 +251,14 @@
     if (code.length === 1) code = "0" + code;
     return code.slice(0, 2);
   }
-  function goStage() {
+  function goStage() { /* Stat filters stay put. Search results call frameStage. */ }
+  function frameStage() {
     var stage = document.getElementById("stage");
-    if (stage && stage.scrollIntoView) stage.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (!stage) return;
+    var rect = stage.getBoundingClientRect();
+    if (rect.top < 4 || rect.bottom > window.innerHeight - 4) {
+      window.scrollTo({ top: Math.max(0, window.scrollY + rect.top - 8), behavior: "smooth" });
+    }
   }
   function setStatus(v) {
     var st = document.getElementById("mh-status");
@@ -255,7 +266,31 @@
     st.value = v || "";
     ms.value = "";
     st.dispatchEvent(new Event("input"));
-    goStage();
+    syncFilterBadge();
+    var q = document.getElementById("mh-q");
+    if (q) search(q.value);
+  }
+  function syncFilterBadge() {
+    var el = document.getElementById("mh-filter");
+    if (!el) return;
+    var v = document.getElementById("mh-status") ? document.getElementById("mh-status").value : "";
+    var names = {
+      formalized: "Formalized",
+      "statement-only": "Statement only",
+      missing: "Missing",
+      partly: "Partly formalized",
+      gap: "Gaps"
+    };
+    el.textContent = "";
+    if (!v || !names[v]) { el.hidden = true; return; }
+    el.hidden = false;
+    el.appendChild(document.createTextNode("Filtered: " + names[v] + " "));
+    var x = document.createElement("button");
+    x.type = "button";
+    x.setAttribute("aria-label", "Clear filter");
+    x.textContent = "×";
+    x.addEventListener("click", function () { setStatus(""); });
+    el.appendChild(x);
   }
   function setMsc(code) {
     var st = document.getElementById("mh-status");
@@ -279,16 +314,23 @@
 
   function fillPrompt(c) {
     var pre = document.getElementById("xm-prompt");
+    var lab = document.getElementById("xm-prompt-for");
     if (!pre || !c) return;
     var msc = c.msc ? msc2(c.msc) : "";
-    pre.textContent = "Help formalize this Xerj Math gap (math.xerj.org).\n\n"
-      + "Name: " + c.title + "\n"
-      + "Id: " + c.id + "\n"
-      + "MSC: " + (msc || "none recorded") + "\n"
-      + "Status: " + statusPhrase(c) + "\n\n"
-      + "1. Write a Lean 4 statement and proof of this result against current Mathlib, using definitions Mathlib already has. Do not use sorry. Do not add axioms beyond the standard Lean kernel axioms.\n"
-      + "2. Check it with lake build.\n"
-      + "3. Bring back the statement, the proof, the declaration name, and the check. Do not open a pull request to Mathlib. There is no bounty and no leaderboard.";
+    if (lab) lab.textContent = "Prompt for: " + c.title;
+    var head = "Name: " + c.title + "\nId: " + c.id + "\nMSC: " + (msc || "none recorded") + "\nStatus: " + statusPhrase(c) + "\n\n";
+    if (c.status === "missing" || c.status === "statement-only" || c.status === "partly") {
+      pre.textContent = "Help formalize this Xerj Math gap (math.xerj.org).\n\n" + head
+        + "1. Write a Lean 4 statement and proof of this result against current Mathlib, using definitions Mathlib already has. Do not use sorry. Do not add axioms beyond the standard Lean kernel axioms.\n"
+        + "2. Check it with lake build.\n"
+        + "3. Bring back the statement, the proof, the declaration name, and the check. Do not open a pull request to Mathlib.";
+    } else {
+      pre.textContent = "Explore or extend this proved Xerj Math concept (math.xerj.org).\n\n" + head
+        + "This concept is already proved in Lean. Do not treat it as an open gap.\n"
+        + "1. Read the declaration and the constants it depends on.\n"
+        + "2. Suggest one neighboring statement that is still missing or only stated.\n"
+        + "3. If you draft Lean, do not use sorry and do not add axioms beyond the standard Lean kernel axioms.";
+    }
   }
 
   function highlight(code) {
@@ -313,11 +355,27 @@
     if (last < s.length) pre.appendChild(document.createTextNode(s.slice(last)));
     return pre;
   }
+  function hideTip() {
+    hoverId = null;
+    var tip = document.getElementById("mh-tip");
+    if (tip) tip.hidden = true;
+  }
   function showPanel(c) {
     var entry = entries[c.id] || {};
     var snip = snippets[c.id];
     panel.hidden = false;
+    var stage = document.getElementById("stage");
+    if (stage) stage.classList.add("has-panel");
     panel.textContent = "";
+    var head = document.createElement("div");
+    head.className = "xm-panel-head";
+    var close = el("button", "×");
+    close.type = "button";
+    close.className = "xm-close";
+    close.setAttribute("aria-label", "Close");
+    close.addEventListener("click", function () { hideTip(); clearSelection(); });
+    head.appendChild(close);
+    panel.appendChild(head);
     var idLine = el("p", c.id + (c.msc ? "  ·  MSC " + msc2(c.msc) : "") + (c.area ? "  ·  " + c.area : ""));
     idLine.className = "xm-id";
     panel.appendChild(idLine);
@@ -330,7 +388,7 @@
     if (c.kind) pills.appendChild(Object.assign(el("span", c.kind), { className: "xm-pill" }));
     pills.appendChild(Object.assign(el("span", "depth " + c.depth), { className: "xm-pill" }));
     panel.appendChild(pills);
-    panel.appendChild(el("p", (c.year != null ? "Wikidata year " + c.year + " (" + (c.yearProperty || "") + ")." : "Undated. No Wikidata P575, P571, or P577 year.")));
+    panel.appendChild(el("p", c.year != null ? (c.year < 0 ? Math.abs(c.year) + " BCE" : String(c.year)) : "Undated"));
     if (c.unknown) panel.appendChild(el("p", "Dependency unknown. No located declaration reaches propext, Classical.choice, or Quot.sound. The point stays in its branch lane."));
     var kernels = (c.axioms && c.axioms.length) ? c.axioms : (c.spine || []).filter(function (s) { return s.axiom; }).map(function (s) { return s.name; });
     if (kernels.length) {
@@ -344,16 +402,34 @@
       });
       panel.appendChild(kp);
     }
-    if (c.elaborated) {
-      panel.appendChild(el("h3", "Walk from a kernel axiom"));
-      panel.appendChild(el("p", "Each step is a constant in the previous declaration’s type or value. The longest named theorem is taken, then the shortest continuation through definitions."));
+    if (c.elaborated && c.spine && c.spine.length) {
+      panel.appendChild(el("h3", "Kernel walk"));
+      if (walkOn) {
+        var back = el("button", "← Back to landscape");
+        back.type = "button";
+        back.className = "xm-walk";
+        back.addEventListener("click", exitWalk);
+        panel.appendChild(back);
+      } else {
+        var walk = el("button", "View proof walk in 3D");
+        walk.type = "button";
+        walk.className = "xm-walk";
+        walk.addEventListener("click", enterWalk);
+        panel.appendChild(walk);
+      }
+      var det = document.createElement("details");
+      if (walkOn) det.open = true;
+      var sum = document.createElement("summary");
+      sum.textContent = "Proof walk";
+      det.appendChild(sum);
       var ol = el("ol");
       displayRungs(c).forEach(function (s) {
         var li = el("li", s.label);
         if (s.axiom) li.className = "axiom";
         ol.appendChild(li);
       });
-      panel.appendChild(ol);
+      det.appendChild(ol);
+      panel.appendChild(det);
       if (c.typeSignature) {
         panel.appendChild(el("h3", "Type"));
         panel.appendChild(highlight(c.typeSignature));
@@ -399,14 +475,7 @@
       panel.appendChild(el("h3", "Authors, as the source wrote them"));
       panel.appendChild(el("p", entry.authors.join("; ")));
     }
-    if (c.status === "missing" || c.status === "statement-only" || c.status === "partly") {
-      fillPrompt(c);
-      panel.appendChild(el("p", "The agent prompt is filled with this gap."));
-    }
-    var close = el("button", "Reset view");
-    close.type = "button";
-    close.addEventListener("click", clearSelection);
-    panel.appendChild(close);
+    fillPrompt(c);
     if (flatList) {
       flatList.textContent = "";
       displayRungs(c).forEach(function (s) { flatList.appendChild(el("li", s.label)); });
@@ -414,27 +483,44 @@
     if (fallback) fallback.hidden = !!gl;
   }
 
-  function select(id, fly) {
-    var c = byId[id]; if (!c) return;
-    plain = c; wantPlain = 1;
+  function enterWalk() {
+    if (!plain || !(plain.spine && plain.spine.length)) return;
+    walkOn = true;
+    wantPlain = 1;
     if (reduced) plainT = 1;
-    var top = (displayRungs(c).length || 1) * 1.55;
+    var top = (displayRungs(plain).length || 1) * 1.55;
     targetCam = { yaw: 0.05, pitch: 0.05, dist: Math.max(16, top * 1.15), tx: -2.2, ty: top * 0.46, tz: 0 };
-    if (!fly || reduced) {
-      cam.yaw = targetCam.yaw; cam.pitch = targetCam.pitch; cam.dist = targetCam.dist;
-      cam.tx = targetCam.tx; cam.ty = targetCam.ty; cam.tz = 0; targetCam = null;
-    }
-    showPanel(c);
-    fillPrompt(c);
-    if (hitsEl) hitsEl.hidden = true;
-    location.hash = encodeURIComponent(id);
+    showPanel(plain);
     dirty = true; schedule();
   }
-  function clearSelection() {
-    plain = null; wantPlain = 0;
+  function exitWalk() {
+    walkOn = false;
+    wantPlain = 0;
     if (reduced) plainT = 0;
     if (homeCam) targetCam = { yaw: homeCam.yaw, pitch: homeCam.pitch, dist: homeCam.dist, tx: homeCam.tx, ty: homeCam.ty, tz: homeCam.tz };
+    if (plain) showPanel(plain);
+    dirty = true; schedule();
+  }
+  function select(id, fly) {
+    var c = byId[id]; if (!c) return;
+    walkOn = false;
+    plain = c; wantPlain = 0;
+    if (reduced) plainT = 0;
+    hideTip();
+    showPanel(c);
+    fillPrompt(c);
+    location.hash = encodeURIComponent(id);
+    dirty = true; schedule();
+    if (fly) frameStage();
+  }
+  function clearSelection() {
+    plain = null; wantPlain = 0; walkOn = false;
+    if (reduced) plainT = 0;
+    hideTip();
+    if (homeCam) targetCam = { yaw: homeCam.yaw, pitch: homeCam.pitch, dist: homeCam.dist, tx: homeCam.tx, ty: homeCam.ty, tz: homeCam.tz };
     panel.hidden = true; panel.textContent = "";
+    var stage = document.getElementById("stage");
+    if (stage) stage.classList.remove("has-panel");
     if (location.hash) history.replaceState(null, "", location.pathname + location.search);
     dirty = true; schedule();
   }
@@ -467,14 +553,51 @@
     avg = avg / (docs.length || 1);
     bm25Docs = { docs: docs, df: df, avg: avg, n: docs.length };
   }
+  function statusFilterValue() {
+    var st = document.getElementById("mh-status");
+    return st ? st.value : "";
+  }
+  function matchesStatus(c) {
+    var st = statusFilterValue();
+    if (!st) return true;
+    if (st === "gap") return c.status !== "formalized";
+    return c.status === st;
+  }
+  function humanTitle(title) {
+    return /\s/.test(title || "") || (title || "").indexOf("'") >= 0 || (title || "").indexOf("’") >= 0;
+  }
+  function noteEmpty(becauseFilter) {
+    hitsEl.hidden = false;
+    var li = el("li");
+    if (becauseFilter) {
+      var b = el("button", "No concepts match that filter — Clear filter");
+      b.type = "button";
+      b.addEventListener("click", function () { setStatus(""); });
+      li.appendChild(b);
+    } else li.textContent = "No concept matches.";
+    hitsEl.appendChild(li);
+  }
+  function hitButton(c) {
+    var b3 = document.createElement("button");
+    b3.type = "button";
+    var name = document.createElement("b");
+    name.textContent = c.title;
+    var meta = document.createElement("span");
+    meta.textContent = statusPhrase(c);
+    b3.appendChild(name);
+    b3.appendChild(meta);
+    b3.addEventListener("click", function () { select(c.id, true); });
+    return b3;
+  }
   function showDefaultGaps() {
     if (!hitsEl) return;
     hitsEl.textContent = "";
     hitsEl.hidden = false;
     var gaps = [];
     concepts.forEach(function (c) {
-      if (c.kind === "theorem" && c.status === "missing") gaps.push(c);
+      if (c.kind === "theorem" && c.status === "missing" && matchesStatus(c)) gaps.push(c);
     });
+    if (!gaps.length) { noteEmpty(!!statusFilterValue()); return; }
     gaps.sort(function (a, b) {
       var aw = (entries[a.id] || {}).wikidata ? 1 : 0;
       var bw = (entries[b.id] || {}).wikidata ? 1 : 0;
@@ -482,10 +605,7 @@
       return String(a.title || "").localeCompare(String(b.title || ""));
     });
     gaps.slice(0, 6).forEach(function (c) {
-      var b3 = el("button", c.title);
-      b3.type = "button";
-      b3.addEventListener("click", function () { select(c.id, true); });
-      var li = el("li"); li.appendChild(b3); hitsEl.appendChild(li);
+      var li = el("li"); li.appendChild(hitButton(c)); hitsEl.appendChild(li);
     });
   }
   function search(q) {
@@ -494,7 +614,7 @@
     if (!q) { showDefaultGaps(); return; }
     if (!bm25Docs) buildIndex();
     var qs = tokensOf(q);
-    if (!qs.length) { hitsEl.hidden = true; return; }
+    if (!qs.length) { showDefaultGaps(); return; }
     var k1 = 1.2, b = 0.75, n = bm25Docs.n, avg = bm25Docs.avg;
     var scored = [];
     bm25Docs.docs.forEach(function (d) {
@@ -508,19 +628,18 @@
         var idf = Math.log(1 + (n - df + 0.5) / (df + 0.5));
         score += idf * (f * (k1 + 1)) / (f + k1 * (1 - b + b * d.len / avg));
       });
-      var title = ((byId[d.id] && byId[d.id].title) || "").toLowerCase();
-      if (title.indexOf(q) !== -1) score += 8;
+      var concept = byId[d.id];
+      if (!concept || !matchesStatus(concept)) return;
+      var title = (concept.title || "").toLowerCase();
+      if (title.indexOf(q) !== -1) score += humanTitle(concept.title) ? 28 : 4;
       if (score > 0) scored.push({ id: d.id, score: score });
     });
     scored.sort(function (a, b2) { return b2.score - a.score; });
     hitsEl.hidden = false;
-    if (!scored.length) { hitsEl.appendChild(el("li", "No concept matches.")); return; }
+    if (!scored.length) { noteEmpty(!!statusFilterValue()); return; }
     scored.slice(0, 8).forEach(function (hit) {
       var c = byId[hit.id];
-      var b3 = el("button", c.title + "  ·  " + statusPhrase(c));
-      b3.type = "button";
-      b3.addEventListener("click", function () { hitsEl.hidden = true; select(c.id, true); });
-      var li = el("li"); li.appendChild(b3); hitsEl.appendChild(li);
+      var li = el("li"); li.appendChild(hitButton(c)); hitsEl.appendChild(li);
     });
   }
 
@@ -614,10 +733,17 @@
     function line(x1, y1, z1, x2, y2, z2, col, a) {
       edges.push(x1, y1, z1, col[0], col[1], col[2], a, x2, y2, z2, col[0], col[1], col[2], a);
     }
-    if (ground && ground.radial) {
-      /* The atlas floats on the page. No floor grid. */
+    if (ground && ground.ribbon) {
+      var rb = ground.ribbon;
+      line(rb.x0, rb.y, rb.z, rb.x1, rb.y, rb.z, colors.axiom, 0.7);
+      (ground.ticks || []).forEach(function (tk) {
+        line(tk.x, rb.y, rb.z, tk.x, rb.y + 1.1, rb.z, colors.axiom, 0.55);
+      });
     }
-    axioms.forEach(function (a) {
+    (ground && ground.arcs || []).forEach(function (a) {
+      line(a.sx, a.sy, a.sz, a.x, a.y, a.z, colors.axiom, 0.12);
+    });
+    if (!f.st) axioms.forEach(function (a) {
       var on = plain && plain.spine && plain.spine[0] && plain.spine[0].name === a.name;
       var x = a.x, y = a.y || 0, z = a.z;
       if (on && plainT > 0) { x = a.x * (1 - plainT); y = (a.y || 0) * (1 - plainT); z = a.z * (1 - plainT); }
@@ -632,13 +758,14 @@
       var show = passes(c, f) && inView(c);
       var p = nodePos(c);
       var alpha = !show ? -1 : (plain && plainT > 0.02 ? (plain.id === c.id ? 1 : 0.045) : (hoverId === c.id ? 1 : 0.9));
-      if (show && c.status === "missing" && f.st !== "missing") alpha = Math.min(alpha, 0.22);
-      if (show && (c.status === "statement-only" || c.status === "partly") && !f.st) alpha = Math.min(alpha, 0.72);
+      if (show && plain && plainT < 0.2 && plain.id !== c.id) alpha = Math.min(alpha, 0.18);
+      if (show && plain && plain.id === c.id) alpha = 1;
+      if (show && c.status === "missing" && f.st !== "missing" && !(plain && plain.id === c.id)) alpha = Math.min(alpha, 0.22);
+      if (show && (c.status === "statement-only" || c.status === "partly") && !f.st && !(plain && plain.id === c.id)) alpha = Math.min(alpha, 0.72);
       var kind = c.status === "missing" ? 3 : ((c.status === "statement-only" || c.status === "partly") ? 1 : 0);
       pushPoint(p[0], p[1], p[2], nodeRgb(c, colors), alpha, kind, hoverId === c.id || (plain && plain.id === c.id));
-      if (show && viewMode === "landscape" && !historyOnly && c.year != null && c.sx != null) {
-        line(c.x, c.h || 0, c.z, c.sx, c.sy, c.sz, colors.axiom, 0.22);
-        pushPoint(c.sx, c.sy, c.sz, colors.axiom, 0.95, 2, hoverId === c.id);
+      if (show && viewMode === "landscape" && !historyOnly && c.year != null && c.sx != null && (hoverId === c.id || (plain && plain.id === c.id))) {
+        line(c.x, c.h || 0, c.z, c.sx, c.sy, c.sz, colors.axiom, 0.9);
       }
       if (!show || c.status === "missing" || (plain && plainT > 0.35)) return;
       var base = ground && ground.yFloor != null ? ground.yFloor : 0;
@@ -725,7 +852,7 @@
       ground.labels.forEach(function (lab) {
         var s = project(mvp, lab.x, lab.y, lab.z);
         if (!s) return;
-        if (used.some(function (p) { return Math.abs(p[0] - s[0]) < 108 && Math.abs(p[1] - s[1]) < 15; })) return;
+        if (!lab.tick && used.some(function (p) { return Math.abs(p[0] - s[0]) < 96 && Math.abs(p[1] - s[1]) < 14; })) return;
         used.push(s);
         add(lab.text, lab.x, lab.y, lab.z, lab.color || "var(--xm-ink)");
       });
@@ -822,11 +949,18 @@
       if (tip) tip.hidden = true;
       dirty = true; schedule();
     });
-    canvas.addEventListener("pointerup", function (ev) { if (drag && !drag.moved) { var hit = pickNode(ev, 0.7); if (hit) select(hit.id, true); } drag = null; });
+    canvas.addEventListener("pointerup", function (ev) {
+      if (drag && !drag.moved) {
+        var hit = pickNode(ev, 0.7);
+        hideTip();
+        if (hit) select(hit.id, false);
+      }
+      drag = null;
+    });
     canvas.addEventListener("wheel", function (ev) {
+      if (!(ev.ctrlKey || ev.metaKey)) return;
       ev.preventDefault();
-      cam.dist = Math.max(6, Math.min(180, cam.dist * (ev.deltaY > 0 ? 1.08 : 0.92)));
-      targetCam = null; dirty = true; schedule();
+      zoomBy(ev.deltaY > 0 ? 1.08 : 0.92);
     }, { passive: false });
     canvas.addEventListener("keydown", function (ev) {
       if (ev.key === "ArrowLeft") cam.yaw -= 0.08;
@@ -843,10 +977,11 @@
     q.addEventListener("input", function () { search(q.value); });
     q.addEventListener("keydown", function (ev) {
       if (ev.key === "Enter") { var b = hitsEl.querySelector("button"); if (b) b.click(); }
-      else if (ev.key === "Escape") { q.value = ""; hitsEl.hidden = true; }
+      else if (ev.key === "Escape") { q.value = ""; search(""); hideTip(); }
     });
     document.addEventListener("keydown", function (ev) {
       if (ev.key === "/" && document.activeElement !== q) { ev.preventDefault(); q.focus(); }
+      else if (ev.key === "Escape") { hideTip(); if (walkOn) exitWalk(); else if (plain) clearSelection(); }
     });
     ["mh-status", "mh-kind", "mh-msc", "mh-d0", "mh-d1"].forEach(function (id) {
       document.getElementById(id).addEventListener("input", function () {
@@ -861,12 +996,14 @@
       switcher.querySelectorAll("[data-view]").forEach(function (btn) {
         btn.addEventListener("click", function () { setView(btn.getAttribute("data-view")); });
       });
-      var histBtn = document.getElementById("mh-hist");
-      if (histBtn) histBtn.addEventListener("click", function () {
-        historyOnly = !historyOnly;
-        layoutActive(); frameCamera(); syncSwitch(); dirty = true; schedule();
-      });
     }
+    function zoomBy(factor) {
+      cam.dist = Math.max(8, Math.min(160, cam.dist * factor));
+      targetCam = null; dirty = true; schedule();
+    }
+    var zin = document.getElementById("mh-zoom-in"), zout = document.getElementById("mh-zoom-out");
+    if (zin) zin.addEventListener("click", function () { zoomBy(0.88); });
+    if (zout) zout.addEventListener("click", function () { zoomBy(1.12); });
     document.getElementById("mh-reset").addEventListener("click", function () {
       document.getElementById("mh-status").value = "";
       document.getElementById("mh-kind").value = "";
@@ -875,15 +1012,40 @@
       document.getElementById("mh-d1").value = document.getElementById("mh-d1").max;
       document.getElementById("mh-d0v").textContent = "0";
       document.getElementById("mh-d1v").textContent = document.getElementById("mh-d1").max;
+      viewMode = "landscape";
+      historyOnly = false;
+      var url = new URL(location.href);
+      url.searchParams.delete("view");
+      url.hash = "";
+      history.replaceState(null, "", url.pathname);
       clearSelection();
-      if (homeCam) {
-        cam = { yaw: homeCam.yaw, pitch: homeCam.pitch, dist: homeCam.dist, tx: homeCam.tx, ty: homeCam.ty, tz: homeCam.tz };
-        dirty = true; schedule();
-      }
+      syncChips();
+      syncFilterBadge();
+      var qbox = document.getElementById("mh-q");
+      search(qbox ? qbox.value : "");
+      layoutActive();
+      frameCamera();
+      syncSwitch();
+      dirty = true; schedule();
+    });
+    var drawer = document.querySelector(".xm-drawer");
+    if (drawer) drawer.addEventListener("toggle", function () {
+      if (drawer.open) drawer.scrollIntoView({ behavior: "smooth", block: "start" });
     });
     new MutationObserver(function () { dirty = true; schedule(); })
       .observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    window.addEventListener("resize", function () { dirty = true; schedule(); });
+    function fitStage() {
+      var stage = document.getElementById("stage");
+      if (!stage || window.scrollY > 8) return;
+      var top = stage.getBoundingClientRect().top;
+      var avail = Math.round(window.innerHeight - top - 10);
+      if (avail < 260) avail = 260;
+      stage.style.height = avail + "px";
+      dirty = true; schedule();
+    }
+    fitStage();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitStage);
+    window.addEventListener("resize", function () { fitStage(); dirty = true; schedule(); });
   }
 
   function pct(n, d) { return d ? Math.round(1000 * n / d) / 10 : 0; }
@@ -1276,7 +1438,12 @@
       copy.dataset.bound = "1";
       copy.addEventListener("click", function () {
         var text = document.getElementById("xm-prompt").textContent;
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).catch(function () {});
+        var done = function () {
+          copy.textContent = "Copied ✓";
+          setTimeout(function () { copy.textContent = "Copy the prompt"; }, 2000);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, done);
+        else done();
       });
     }
   }
@@ -1438,7 +1605,12 @@
       copy.dataset.bound = "1";
       copy.addEventListener("click", function () {
         var text = document.getElementById("xm-prompt").textContent;
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).catch(function () {});
+        var done = function () {
+          copy.textContent = "Copied ✓";
+          setTimeout(function () { copy.textContent = "Copy the prompt"; }, 2000);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, done);
+        else done();
       });
     }
     if (funnel) funnel.textContent = "";
@@ -1523,35 +1695,50 @@
     press("gaps");
   }
 
-  function buildTimeline(includeUndated) {
-    var list = SEGMENTS.filter(function (s) { return s.id !== "undated" || includeUndated; });
-    var width = 16, x = 0, breaks = [], lanes = [];
-    list.forEach(function (seg) {
-      var g = seg.gap || 0;
-      if (g) { breaks.push({ x: x + g / 2 }); x += g; }
-      lanes.push({
-        id: seg.id, label: seg.label, x0: x, x1: x + width,
-        y0: seg.y0, y1: seg.y1, mid: x + width / 2
-      });
-      x += width;
+  function fmtYear(y) {
+    if (y < 0) return Math.abs(y) + " BCE";
+    return String(y);
+  }
+  function maxDatedYear() {
+    var hi = null;
+    var src = (dateDoc && dateDoc.entries) || {};
+    Object.keys(src).forEach(function (id) {
+      var y = src[id] && src[id].year;
+      if (typeof y === "number" && (hi == null || y > hi)) hi = y;
     });
-    return { lanes: lanes, breaks: breaks, x0: 0, x1: x };
+    return hi == null ? 0 : hi;
+  }
+  function buildTimeline() {
+    var maxYear = maxDatedYear();
+    var marks = [-360, 1600, 1800, 1900, 1950, 2000].filter(function (y) { return y < maxYear; });
+    if (maxYear) marks.push(maxYear);
+    if (marks.length < 2) marks = [maxYear || 0, maxYear || 0];
+    var x = 0, lanes = [], ticks = [];
+    ticks.push({ year: marks[0], x: 0, label: fmtYear(marks[0]) });
+    for (var i = 0; i < marks.length - 1; i++) {
+      var span = marks[i + 1] - marks[i];
+      var w = span > 400 ? 28 : 18;
+      var x1 = x + w;
+      lanes.push({ y0: marks[i], y1: marks[i + 1], x0: x, x1: x1 });
+      x = x1;
+      ticks.push({ year: marks[i + 1], x: x, label: fmtYear(marks[i + 1]) });
+    }
+    return { lanes: lanes, ticks: ticks, x0: 0, x1: x, maxYear: maxYear };
   }
   function xOnTimeline(tl, year) {
-    var lane = tl.lanes[tl.lanes.length - 1];
-    if (year != null) {
-      for (var i = 0; i < tl.lanes.length; i++) {
-        if (tl.lanes[i].id === "undated") continue;
-        if (year <= tl.lanes[i].y1) { lane = tl.lanes[i]; break; }
+    if (!tl.lanes.length) return 0;
+    if (year == null) return tl.x1;
+    if (year <= tl.lanes[0].y0) return tl.lanes[0].x0;
+    for (var i = 0; i < tl.lanes.length; i++) {
+      var lane = tl.lanes[i];
+      if (year <= lane.y1) {
+        var t = (year - lane.y0) / ((lane.y1 - lane.y0) || 1);
+        if (t < 0) t = 0;
+        if (t > 1) t = 1;
+        return lane.x0 + t * (lane.x1 - lane.x0);
       }
     }
-    if (year == null || lane.id === "undated" || lane.y1 == null) return (lane.x0 + lane.x1) / 2;
-    var a = lane.id === "ant" ? -800 : lane.y0;
-    var span = (lane.y1 - a) || 1;
-    var t = (year - a) / span;
-    if (t < 0) t = 0;
-    if (t > 1) t = 1;
-    return lane.x0 + t * (lane.x1 - lane.x0);
+    return tl.x1;
   }
   function depthHeight(c) {
     if (c.unknown) return -3.4;
@@ -1560,8 +1747,8 @@
   function linkDegree(c) {
     return (c.dependsOn ? c.dependsOn.length : 0) + (c.usedBy ? c.usedBy.length : 0);
   }
-  function pushLabel(labels, text, x, y, z, color) {
-    labels.push({ text: text, x: x, y: y, z: z, color: color || "" });
+  function pushLabel(labels, text, x, y, z, color, tick) {
+    labels.push({ text: text, x: x, y: y, z: z, color: color || "", tick: !!tick });
   }
   function layoutActive() {
     var labels = [];
@@ -1590,51 +1777,68 @@
         pushLabel(labels, s.label, Math.cos(s.a) * (rUnknown + 2.2), 4.5, Math.sin(s.a) * (rUnknown + 2.2));
       });
       pushLabel(labels, "kernel", 0, 6.5, 0, "var(--xm-axiom)");
-      pushLabel(labels, "L0", 8.5, 2.2, 0, "var(--xm-mute)");
-      pushLabel(labels, "L19", 3.4 + 19 * 1.28, 2.2, 0, "var(--xm-mute)");
       ground = { radial: true, rMax: rUnknown + 1.5, sectors: sectors, labels: labels, yFloor: 0 };
     } else {
-      var xStep5 = 16, zStep5 = 14;
-      var tl5 = buildTimeline(false);
+      var xStep = 14, zStep = 10;
+      var tl = buildTimeline();
+      var ribbonY = historyOnly ? 0.2 : 6.5;
+      var ribbonZ = historyOnly ? -4 : -8;
       concepts.forEach(function (c) {
         var j = jitter(c.id || "");
         var di = domainIndex(c.msc), ki = kindIndex(c.kind);
+        c.sx = null;
         if (historyOnly) {
-          c.x = c.year == null ? tl5.x1 + 40 : xOnTimeline(tl5, c.year) + j[0] * 1.1;
-          c.z = di * 12 + j[1] * 2;
-          c.h = depthHeight(c);
-          c.sx = null;
+          c.x = xOnTimeline(tl, c.year) + j[0] * 0.35;
+          c.z = (di - 4) * 3.2 + j[1] * 0.7;
+          c.h = 0.35 + (c.unknown ? 0 : Math.min(c.depth || 0, 10) * 0.16);
         } else {
-          c.x = di * xStep5 + j[0] * 6;
-          c.z = ki * zStep5 + j[1] * 4;
-          c.h = 0;
+          c.x = di * xStep + j[0] * 3.2;
+          c.z = ki * zStep + j[1] * 2.2;
+          c.h = c.unknown ? 0.4 : 0.9 + Math.min(c.depth || 0, 14) * 0.38;
           if (c.year != null) {
-            c.sx = xOnTimeline(tl5, c.year);
-            c.sz = -36;
-            c.sy = 26 + (c.unknown ? 0 : (c.depth || 0) * 0.35);
+            c.sx = xOnTimeline(tl, c.year);
+            c.sy = ribbonY;
+            c.sz = ribbonZ;
           }
         }
       });
       axioms.forEach(function (a, i) {
-        a.x = historyOnly ? -8 + i * 2 : 4 * xStep5;
-        a.z = historyOnly ? -8 : -6 + i * 1.4;
-        a.y = 0.6;
+        a.x = historyOnly ? 6 + i * 3 : 4 * xStep;
+        a.z = historyOnly ? -2 : 1.5 * zStep;
+        a.y = 0.4;
+      });
+      tl.ticks.forEach(function (tk, i) {
+        pushLabel(labels, tk.label, tk.x, ribbonY + (i % 2 ? 3.8 : 2.1), ribbonZ - 1.2, "", true);
       });
       if (historyOnly) {
-        tl5.lanes.forEach(function (lane, i) { pushLabel(labels, lane.label, lane.mid, i % 2 ? -5 : -2, -4); });
-        DOMAINS.forEach(function (d, i) { pushLabel(labels, d.label, tl5.x1 + 3, 0, i * 12); });
-        ground = { x0: 0, x1: tl5.x1, z0: -2, z1: 8 * 12, yFloor: 0, xMarks: tl5.lanes.map(function (l) { return { x: l.x0 }; }), zMarks: DOMAINS.map(function (d, i) { return { z: i * 12 }; }), labels: labels };
+        DOMAINS.forEach(function (d, i) { pushLabel(labels, d.label, -8, 0.8, (i - 4) * 3.2); });
       } else {
-        DOMAINS.forEach(function (d, i) { pushLabel(labels, d.label, i * xStep5, 11 + (i % 2) * 6, -16); });
-        KIND_LANES.forEach(function (k, i) { pushLabel(labels, k.label, -12, 4 + i * 6, i * zStep5); });
-        tl5.lanes.forEach(function (lane, i) { pushLabel(labels, lane.label, lane.mid, 22 + (i % 2) * 7, -42, "var(--xm-axiom)"); });
-        ground = {
-          x0: -2, x1: Math.max(8 * xStep5, tl5.x1), z0: -28, z1: 3 * zStep5 + 4, yFloor: 0,
-          xMarks: DOMAINS.map(function (d, i) { return { x: i * xStep5 }; }),
-          zMarks: KIND_LANES.map(function (k, i) { return { z: i * zStep5 }; }),
-          labels: labels
-        };
+        DOMAINS.forEach(function (d, i) { pushLabel(labels, d.label, i * xStep, 2.2, zStep * 3 + 6); });
+        KIND_LANES.forEach(function (k, i) { pushLabel(labels, k.label, -12, 1.5, i * zStep); });
       }
+      var arcs = [];
+      if (!historyOnly) {
+        var buckets = {};
+        concepts.forEach(function (c) {
+          if (c.year == null) return;
+          var di = domainIndex(c.msc);
+          (buckets[di] = buckets[di] || []).push(c);
+        });
+        Object.keys(buckets).forEach(function (di) {
+          var list = buckets[di];
+          var years = list.map(function (c) { return c.year; }).sort(function (a, b) { return a - b; });
+          var mid = years[Math.floor(years.length / 2)];
+          var cx = 0, cy = 0, cz = 0;
+          list.forEach(function (c) { cx += c.x; cy += (c.h || 0) * 0.35; cz += c.z; });
+          var n = list.length || 1;
+          arcs.push({ x: cx / n, y: cy / n, z: cz / n, sx: xOnTimeline(tl, mid), sy: ribbonY, sz: ribbonZ });
+        });
+      }
+      ground = {
+        x0: 0, x1: tl.x1, z0: ribbonZ, z1: historyOnly ? 8 * 8 : 3 * zStep, yFloor: 0,
+        labels: labels, ticks: tl.ticks, arcs: arcs,
+        ribbon: { x0: tl.x0, x1: tl.x1, y: ribbonY, z: ribbonZ }
+      };
     }
     var note = document.getElementById("mh-date-note");
     if (note && dateDoc) {
@@ -1660,17 +1864,18 @@
     }
     concepts.forEach(function (c) {
       if (!inView(c)) return;
-      take(c.x, c.h || 0, c.z);
-      if (viewMode === "landscape" && !historyOnly && c.sx != null) take(c.sx, c.sy, c.sz);
+      take(c.x, (c.h || 0) * (c.status === "missing" ? 0.2 : 1), c.z);
     });
-    axioms.forEach(function (a) { take(a.x, a.y || 0, a.z); });
-    if (ground && ground.labels) {
-      ground.labels.forEach(function (lab) { take(lab.x, lab.y, lab.z); });
+    if (ground && ground.ribbon) {
+      take(ground.ribbon.x0, ground.ribbon.y, ground.ribbon.z);
+      take(ground.ribbon.x1, ground.ribbon.y + 2, ground.ribbon.z);
     }
-    var sx = Math.max(12, x1 - x0), sy = Math.max(8, y1 - y0), sz = Math.max(12, z1 - z0);
-    var yaw = 0.7, pitch = 0.62, mul = 1.16;
-    if (viewMode === "radial") { yaw = 0.35; pitch = 0.9; mul = 1.46; }
-    if (viewMode === "landscape" && historyOnly) { yaw = 0.5; pitch = 0.58; mul = 1.05; }
+    if (ground && ground.labels) ground.labels.forEach(function (lab) { take(lab.x, lab.y, lab.z); });
+    axioms.forEach(function (a) { take(a.x, a.y || 0, a.z); });
+    var sx = Math.max(12, x1 - x0), sy = Math.max(6, y1 - y0), sz = Math.max(12, z1 - z0);
+    var yaw = 0.7, pitch = 0.72, mul = 1.08;
+    if (viewMode === "radial") { yaw = 0.4; pitch = 0.95; mul = 1.02; }
+    if (viewMode === "landscape" && historyOnly) { yaw = 0.22; pitch = 0.55; mul = 0.58; }
     homeCam = {
       yaw: yaw, pitch: pitch,
       dist: Math.max(sx, sz, sy * 1.2) * mul,
@@ -1679,32 +1884,24 @@
     cam = { yaw: homeCam.yaw, pitch: homeCam.pitch, dist: homeCam.dist, tx: homeCam.tx, ty: homeCam.ty, tz: homeCam.tz };
   }
   function syncSwitch() {
-    var buttons = document.querySelectorAll("#mh-switch [data-view]");
-    buttons.forEach(function (btn) {
-      btn.setAttribute("aria-pressed", btn.getAttribute("data-view") === viewMode ? "true" : "false");
+    var name = activeViewName();
+    document.querySelectorAll("#mh-switch [data-view]").forEach(function (btn) {
+      var on = btn.getAttribute("data-view") === name;
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      btn.hidden = false;
     });
-    var hist = document.getElementById("mh-hist");
-    var nDated = 0;
-    concepts.forEach(function (c) { if (c.year != null) nDated++; });
-    if (hist) {
-      hist.hidden = viewMode !== "landscape";
-      hist.textContent = historyOnly ? "Full landscape" : "History only";
-      hist.setAttribute("aria-pressed", historyOnly ? "true" : "false");
-    }
-    var dek = document.getElementById("obs-dek");
-    if (!dek) return;
-    dek.textContent = viewMode === "radial"
-      ? "Angle: MSC 2020 group, full circle around the three kernel axioms. Radius: declaration distance from the kernel. Records with no extracted walk sit on the outer ring. Height: log of the real link degree, dependsOn plus usedBy."
-      : "Floor: MSC group by record kind. Ochre arcs lift the " + nDated + " dated records onto a timeline from Antiquity through 2026. History only keeps that spine.";
   }
   function writeViewUrl() {
     var url = new URL(location.href);
-    url.searchParams.set("view", viewMode === "radial" ? "radial" : "landscape");
+    var name = activeViewName();
+    if (name === "landscape") url.searchParams.delete("view");
+    else url.searchParams.set("view", name);
     history.replaceState(null, "", url.pathname + url.search + url.hash);
   }
   function setView(name) {
-    viewMode = name === "radial" ? "radial" : "landscape";
-    if (viewMode !== "landscape") historyOnly = false;
+    if (name === "radial") { viewMode = "radial"; historyOnly = false; }
+    else if (name === "history") { viewMode = "landscape"; historyOnly = true; }
+    else { viewMode = "landscape"; historyOnly = false; }
     writeViewUrl();
     layoutActive();
     frameCamera();
@@ -1713,9 +1910,10 @@
     schedule();
   }
   function placeHistory() {
-    var raw = (new URLSearchParams(location.search).get("view") || "").toLowerCase();
-    viewMode = viewFromUrl();
-    if (raw && raw !== viewMode) writeViewUrl();
+    var name = viewFromUrl();
+    if (name === "radial") { viewMode = "radial"; historyOnly = false; }
+    else if (name === "history") { viewMode = "landscape"; historyOnly = true; }
+    else { viewMode = "landscape"; historyOnly = false; }
     var byIdDate = (dateDoc && dateDoc.entries) || {};
     concepts.forEach(function (c) {
       var rec = byIdDate[c.id];

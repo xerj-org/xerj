@@ -31,31 +31,32 @@
     --z-accent: #2DD4BF; --z-link: #5EEAD4; --z-focus: #2DD4BF;
   }
   html[data-theme="day"] {
-    --paper-bg: #F5F2EB;
-    --xm-bg: var(--paper-bg); --xm-panel: #F5F2EB; --xm-ink: #141413; --xm-mute: #4A4843;
+    --paper-bg: #EDE9DF;
+    --xm-bg: var(--paper-bg); --xm-panel: #EDE9DF; --xm-ink: #141413; --xm-mute: #4A4843;
     --xm-line: #D4D1C7; --xm-proved: #0F766E; --xm-sorry: #B45309;
     --xm-gap: #8F2427; --xm-axiom: #6B4400; --xm-on-proved: #fff; --xm-on-sorry: #fff; --xm-on-gap: #fff;
     --z-bg: var(--paper-bg); --z-ink: #1A1A1A; --z-mute: #4A4843; --z-faint: #E7E5DE; --z-line: #D4D1C7;
     --z-accent: #6B4400; --z-link: #6B4400; --z-focus: #8A5A00;
     --z-brand: #FFC400; --z-on-brand: #1A1A1A;
   }
-  html, body { background-color: var(--paper-bg, #F5F2EB); background-image: none; color: var(--xm-ink); }
+  html, body { background-color: var(--paper-bg, #EDE9DF); background-image: none; color: var(--xm-ink); }
   html body::before { display: none; }
-  html[data-theme="day"], html[data-theme="day"] body { background-color: #F5F2EB; background-image: none; }
+  html[data-theme="day"], html[data-theme="day"] body { background-color: #EDE9DF; background-image: none; padding-top: 4px; }
+  .nav { margin-bottom: 0; padding-bottom: 4px; }
   html[data-theme="night"], html[data-theme="night"] body { background-color: #070A12; background-image: none; }
   .mh {
-    margin-top: calc(var(--sp-16) * -1 + 12px);
+    margin-top: 0;
     font-family: Inter, system-ui, sans-serif;
     background: none;
   }
   .xm-eyebrow {
     font-family: "IBM Plex Sans", Inter, sans-serif; letter-spacing: 0.14em;
-    text-transform: uppercase; font-size: 12px; font-weight: 500; color: var(--z-mute); margin: 28px 0 18px;
+    text-transform: uppercase; font-size: 11px; font-weight: 500; color: var(--z-mute); margin: 2px 0 6px;
   }
   .xm-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
   .mh h1 {
     font-family: "Big Shoulders Display", Inter, sans-serif; font-weight: 800; letter-spacing: -0.02em;
-    font-size: clamp(56px, 7vw, 88px); line-height: 0.88; margin: 0 0 14px; text-transform: none;
+    font-size: clamp(36px, 4vw, 52px); line-height: 0.86; margin: 0; text-transform: none;
   }
   .xm-dek { max-width: 68ch; margin: 0 0 8px; font-size: 16px; line-height: 1.4; color: var(--xm-mute); }
   .xm-fold { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.8fr); gap: 16px; align-items: start; margin: 8px 0 12px; }
@@ -72,17 +73,26 @@
     font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 12px; font-weight: 600;
     letter-spacing: 0.08em; text-transform: uppercase; color: var(--z-mute);
   }
+  #xm-prompt-for {
+    flex: 1; font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 12px; font-weight: 500;
+    letter-spacing: 0; text-transform: none; color: #3f3a32;
+  }
   .xm-prompt-card pre {
     white-space: pre-wrap; overflow-wrap: anywhere; font-family: "IBM Plex Mono", ui-monospace, monospace;
     font-size: 13px; line-height: 1.55; margin: 0; padding: 4px 0 0; color: var(--z-ink);
-    background: none; border: 0; max-height: 220px; overflow: auto;
+    background: none; border: 0; max-height: none; overflow: visible;
   }
   .xm-prompt-card .copy {
     font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 14px; font-weight: 600;
     padding: 8px 16px; cursor: pointer; white-space: nowrap; border-radius: 999px;
     background: #FFC400; color: #141413; border: 0;
   }
-  .xm-progress { margin: 14px 0; max-width: 880px; }
+  .xm-drawer[open] { width: 100%; }
+  #mh-backlog {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px 36px; width: 100%;
+  }
+  .xm-drawer ul { columns: 2; column-gap: 36px; }
+  .xm-progress { margin: 8px 0; max-width: none; }
   .xm-progress .lab {
     display: flex; justify-content: space-between; gap: 12px;
     font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 14px; color: var(--z-ink);
@@ -93,7 +103,7 @@
   .xm-set { width: 100%; height: auto; display: block; }
   .xm-set text { font-family: "IBM Plex Sans", Inter, sans-serif; fill: #1A1A1A; }
   html[data-theme="night"] .xm-set text { fill: var(--xm-ink); }
-  .mh-lead { margin: 0 0 28px; max-width: 42ch; font-size: 18px; line-height: 1.4; color: #141413; }
+  .mh-lead { margin: 0 0 6px; max-width: 42ch; font-size: 15px; line-height: 1.3; color: #141413; }
   .mh-lead strong { font-family: "IBM Plex Sans", Inter, sans-serif; font-weight: 600; letter-spacing: 0.14em;
     text-transform: uppercase; font-size: 12px; color: var(--z-accent); margin-right: 8px; }
   .mh-controls {
@@ -116,12 +126,12 @@
     display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center;
     margin: 0; font-family: "IBM Plex Sans", Inter, sans-serif;
   }
-  .xm-switch button, #mh-reset {
+  .xm-switch button, #mh-reset, #mh-zoom-in, #mh-zoom-out {
     background: transparent; color: #141413; border: 1px solid rgba(20, 20, 19, 0.16);
     border-radius: 999px; font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 13px; font-weight: 500;
     letter-spacing: 0; padding: 7px 14px; cursor: pointer;
   }
-  .xm-switch button[aria-pressed="true"] { background: #141413; color: #F5F2EB; border-color: #141413; }
+  .xm-switch button[aria-pressed="true"] { background: #141413; color: #EDE9DF; border-color: #141413; }
   .xm-switch button.xm-pill { letter-spacing: 0.02em; }
   html[data-theme="night"] .xm-switch button { background: transparent; color: var(--xm-ink); border-color: var(--xm-line); }
   html[data-theme="night"] .xm-switch button[aria-pressed="true"] { background: var(--xm-axiom); color: #070A12; border-color: var(--xm-axiom); }
@@ -131,7 +141,7 @@
     line-height: 0.92; margin: 28px 0 8px; text-transform: none;
   }
   .xm-metrics {
-    display: flex; flex-wrap: wrap; gap: 8px 48px; margin: 0 0 28px;
+    display: flex; flex-wrap: wrap; gap: 4px 36px; margin: 0 0 8px;
   }
   .xm-metric {
     display: block; text-align: left; background: transparent; color: #141413;
@@ -140,7 +150,7 @@
   }
   .xm-metric b {
     display: block; font-family: "Big Shoulders Display", Inter, sans-serif;
-    font-weight: 800; font-size: clamp(40px, 4.4vw, 56px); line-height: 0.86; letter-spacing: -0.03em;
+    font-weight: 800; font-size: clamp(28px, 2.8vw, 36px); line-height: 0.84; letter-spacing: -0.03em;
   }
   .xm-metric span {
     display: block; margin-top: 6px; font-family: "IBM Plex Sans", Inter, sans-serif;
@@ -152,12 +162,38 @@
   }
   .xm-metric[aria-pressed="true"] { border-bottom-color: currentColor; }
   .mh-stage {
-    position: relative; height: 56vh; min-height: 440px;
+    position: relative; display: flex; align-items: stretch; gap: 0;
+    height: calc(100vh - 210px); min-height: 300px; max-height: none;
     border: 0; background: transparent;
   }
+  .xm-canvas-wrap { position: relative; flex: 1 1 auto; min-width: 0; height: 100%; }
   .xm-stage-tools {
-    display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center;
-    margin: 0 0 4px;
+    position: relative; display: flex; justify-content: center; align-items: center;
+    min-height: 36px; margin: 0;
+  }
+  .xm-tool-extra {
+    position: absolute; right: 0; top: 0; display: flex; gap: 6px; align-items: center;
+  }
+  .xm-legend {
+    margin: 2px 0 4px; text-align: center;
+    font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 12px; color: #3f3a32;
+  }
+  .xm-legend i {
+    display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin: 0 5px 0 12px; vertical-align: 0;
+  }
+  .xm-legend i:first-child { margin-left: 0; }
+  .xm-hint {
+    margin: 0 0 2px; text-align: center;
+    font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 11px; color: #6d675c;
+  }
+  .xm-filter {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 12px; font-weight: 600;
+    border: 1px solid rgba(20, 20, 19, 0.16); border-radius: 999px; padding: 4px 8px 4px 10px;
+    background: transparent;
+  }
+  .xm-filter button {
+    border: 0; background: transparent; cursor: pointer; font-size: 14px; line-height: 1; padding: 0 2px;
   }
   .xm-band {
     display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start;
@@ -205,9 +241,9 @@
   #mh-graph:active { cursor: grabbing; }
   #mh-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
   #mh-labels span {
-    position: absolute; transform: translate(8px, -50%);
-    font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11px; color: var(--xm-axiom);
-    white-space: nowrap; text-shadow: none;
+    position: absolute; transform: translate(-50%, -50%);
+    font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 12px; line-height: 1.2; color: #141413;
+    white-space: nowrap; background: rgba(237, 233, 223, 0.92); border-radius: 999px; padding: 1px 5px;
   }
   .xm-key {
     position: absolute; left: 12px; bottom: 12px; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px 12px;
@@ -221,29 +257,41 @@
   .xm-key i.axiom { background: var(--xm-axiom); }
   #mh-tip {
     position: absolute; z-index: 3; max-width: 280px; pointer-events: none;
-    background: #F5F2EB; color: var(--xm-ink); border: 0;
+    background: #EDE9DF; color: var(--xm-ink); border: 0;
     box-shadow: inset 0 -1px 0 rgba(20, 20, 19, 0.12); padding: 8px 10px;
     font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 13px;
   }
   #mh-tip strong { display: block; font-family: "Big Shoulders Display", Inter, sans-serif; font-size: 22px; font-weight: 700; line-height: 0.95; }
   #mh-tip span { display: block; color: var(--xm-mute); }
   #mh-panel {
-    position: absolute; top: 0; right: 0; bottom: 0; width: min(420px, 100%);
-    overflow: auto; border-left: 1px solid var(--xm-line); background: var(--xm-panel);
-    padding: 16px 18px 28px; font-family: "IBM Plex Sans", Inter, sans-serif;
+    position: relative; flex: 0 0 320px; width: 320px; max-width: 100%;
+    overflow-x: hidden; overflow-y: auto; border-left: 1px solid rgba(20, 20, 19, 0.12);
+    background: transparent; padding: 4px 12px 16px; font-family: "IBM Plex Sans", Inter, sans-serif;
+  }
+  #mh-panel[hidden] { display: none; }
+  .xm-panel-head { display: flex; justify-content: flex-end; position: sticky; top: 0; background: #EDE9DF; z-index: 2; }
+  .xm-close {
+    width: 32px; height: 32px; border-radius: 999px; border: 1px solid rgba(20, 20, 19, 0.16);
+    background: transparent; color: #141413; font-size: 18px; line-height: 1; cursor: pointer;
+  }
+  .xm-walk {
+    display: inline-block; margin: 8px 0; border-radius: 999px; border: 1px solid rgba(20, 20, 19, 0.16);
+    background: transparent; color: #141413; font-family: "IBM Plex Sans", Inter, sans-serif;
+    font-size: 13px; padding: 6px 12px; cursor: pointer;
   }
   #mh-panel h2 {
     font-family: "Big Shoulders Display", Inter, sans-serif; font-weight: 800; text-transform: none;
-    font-size: clamp(28px, 3vw, 40px); line-height: 0.92; margin: 4px 0 8px;
+    font-size: 24px; line-height: 1.05; margin: 0 0 8px; overflow-wrap: anywhere;
   }
+  #mh-panel pre, #mh-panel .xm-code, #mh-panel p, #mh-panel li { overflow-wrap: anywhere; max-width: 100%; }
   #mh-panel h3 {
     font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 11px; letter-spacing: .14em;
     text-transform: uppercase; color: var(--xm-mute); font-weight: 600; margin: 16px 0 6px;
   }
   #mh-panel pre, #mh-panel .xm-code {
     font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; line-height: 1.5;
-    white-space: pre-wrap; border: 1px solid var(--xm-line); padding: 8px 10px; margin: 0;
-    max-height: 220px; overflow: auto; background: color-mix(in srgb, var(--xm-bg) 70%, transparent);
+    white-space: pre-wrap; border: 0; padding: 8px 0; margin: 0;
+    max-height: none; overflow: visible; background: rgba(20, 20, 19, 0.035);
   }
   .xm-id { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; color: var(--xm-mute); }
   .xm-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
@@ -272,10 +320,13 @@
     background: transparent; border: 0; max-height: 240px; overflow: auto;
   }
   #mh-hits button {
-    display: block; width: 100%; text-align: left; background: transparent; color: #141413;
+    display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+    width: 100%; text-align: left; background: transparent; color: #141413;
     border: 0; border-bottom: 1px solid rgba(20, 20, 19, 0.12); border-radius: 0;
     font-family: Inter, system-ui, sans-serif; padding: 10px 2px; cursor: pointer;
   }
+  #mh-hits button b { font-weight: 550; overflow-wrap: anywhere; }
+  #mh-hits button span { flex: none; color: #6d675c; font-size: 12px; }
   #mh-hits button:hover { background: rgba(20, 20, 19, 0.035); }
   #mh-fallback { padding: 12px 0 24px; }
   .mh-below { max-width: 78ch; padding: 28px 0 48px; }
@@ -414,9 +465,10 @@
   html[data-theme="night"] .xm-snap, html[data-theme="night"] .xm-readout .frac { color: var(--xm-mute); }
   html[data-theme="night"] .xm-pill { border-bottom-color: var(--xm-line); }
   @media (max-width: 800px) {
-    .mh-stage { height: 62vh; min-height: 420px; }
-    #mh-graph { height: 100%; min-height: 420px; }
-    #mh-panel { position: static; width: auto; border-left: 0; border-top: 1px solid var(--xm-line); }
+    .mh-stage { height: 68vh; min-height: 360px; max-height: none; flex-direction: column; }
+    #mh-graph { height: 100%; min-height: 320px; }
+    #mh-panel { position: relative; flex: none; width: auto; height: auto; max-height: 46vh; border-left: 0; border-top: 1px solid rgba(20, 20, 19, 0.12); }
+    #mh-backlog, .xm-drawer ul { display: block; columns: 1; }
     .xm-key { position: static; margin: 8px; }
     .mh-bar-row { grid-template-columns: 1fr; }
     .mh-callout { grid-template-columns: 1fr; }
@@ -579,15 +631,24 @@
   <div class="xm-stage-tools">
     <div class="xm-switch" id="mh-switch" role="tablist" aria-label="Observatory layout">
       <button type="button" role="tab" data-view="landscape" aria-pressed="true">Landscape + history</button>
+      <button type="button" role="tab" data-view="history" aria-pressed="false">History only</button>
       <button type="button" role="tab" data-view="radial" aria-pressed="false">Radial atlas</button>
-      <button type="button" id="mh-hist" aria-pressed="false">History only</button>
     </div>
-    <button type="button" id="mh-reset">Reset</button>
+    <div class="xm-tool-extra">
+      <span class="xm-filter" id="mh-filter" hidden></span>
+      <button type="button" id="mh-zoom-out" aria-label="Zoom out">−</button>
+      <button type="button" id="mh-zoom-in" aria-label="Zoom in">+</button>
+      <button type="button" id="mh-reset">Reset</button>
+    </div>
   </div>
+  <p class="xm-legend"><i style="background:#0F766E"></i>Formalized in Lean<i style="background:#B45309"></i>Statement only<i style="background:#991B1B"></i>Missing</p>
+  <p class="xm-hint">Drag to orbit</p>
   <div class="mh-stage" id="stage">
-    <canvas id="mh-graph" tabindex="0" aria-label="Three-dimensional map. Solid teal is formalized. Ochre frames are statement only. Faint marks are missing. Arrow keys orbit, plus and minus zoom, escape leaves a walk."></canvas>
-    <div id="mh-labels" aria-hidden="true"></div>
-    <div id="mh-tip" hidden></div>
+    <div class="xm-canvas-wrap">
+      <canvas id="mh-graph" tabindex="0" aria-label="Three-dimensional map. Solid teal is formalized. Ochre frames are statement only. Faint marks are missing. Drag to orbit. Plus and minus zoom. Escape closes the detail."></canvas>
+      <div id="mh-labels" aria-hidden="true"></div>
+      <div id="mh-tip" hidden></div>
+    </div>
     <aside id="mh-panel" hidden aria-live="polite"></aside>
   </div>
   </section>
@@ -598,7 +659,7 @@
       <ul id="mh-hits"></ul>
     </div>
     <div class="xm-prompt-card" id="xm-invite">
-      <div class="bar"><span>Give this to your AI agent</span><button type="button" class="copy" id="xm-copy">Copy the prompt</button></div>
+      <div class="bar"><span>Give this to your AI agent</span><span id="xm-prompt-for"></span><button type="button" class="copy" id="xm-copy">Copy the prompt</button></div>
       <pre id="xm-prompt">Help formalize one open gap in Xerj Math (math.xerj.org).
 
 1. Pick a missing theorem from the observatory.
