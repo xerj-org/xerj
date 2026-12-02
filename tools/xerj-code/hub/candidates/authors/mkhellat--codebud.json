@@ -8,15 +8,15 @@
   {
    "repo": "codebud",
    "url": "https://github.com/mkhellat/codebud",
-   "sha": "1297619c3d318e30d5f0c07d304a9b170a9cd86d",
-   "licence": "GPL-3.0 (LICENSE file at pin 1297619c3d31, GitHub licence API 2026-12-02)",
+   "sha": "b8ccdb218dd9d99e65869a3d4941272a394de04f",
+   "licence": "GPL-3.0 (LICENSE file at pin b8ccdb218dd9, GitHub licence API 2026-12-02)",
    "review": {
     "spdx": "GPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-27T05:10Z",
     "consent_receipt": "a50e8b31956c",
-    "note": "Inclusion consented by the commit author by email at 2026-10-27T05:10Z (receipt a50e8b31956c); selected commit 1297619c3d31: \"feat(agent): add agent modes enforced by SafetyEngine and Executor\". LICENSE file at pin 1297619c3d31 detected as GPL-3.0 by the GitHub licence API on 2026-12-02; used under that licence with attribution. Pinned to head 1297619c3d31 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-10-27T05:10Z (receipt a50e8b31956c); selected commit b8ccdb218dd9: \"feat(agent): add agent modes enforced by SafetyEngine and Executor\". LICENSE file at pin b8ccdb218dd9 detected as GPL-3.0 by the GitHub licence API on 2026-12-02; used under that licence with attribution. Pinned to head b8ccdb218dd9 (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

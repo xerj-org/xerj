@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on code queries this for how hexanomicon/lychd implements it: Greenfield (selected work: clients, tests, src/lychd)",
+ "domain": "an agent working on Python queries this for how hexanomicon/lychd implements it: Greenfield (selected work: clients, tests, src/lychd)",
  "repos": [
   {
    "repo": "lychd",

@@ -2,8 +2,8 @@
  "corpus": "pythondeveloper6--redline",
  "cloned_at": null,
  "status": "draft",
- "shelf": "WEB",
- "domain": "an agent working on Python queries this for how Pythondeveloper6/redline implements it: Request profiler, backend analyzer and load tester for Django and FastAPI \u2014 N+1 fix diffs, EXPLAIN, flamegraphs, modern UI",
+ "shelf": "DB",
+ "domain": "an agent working on django, fastapi, flask queries this for how Pythondeveloper6/redline implements it: Multi-framework request profiling, SQL analysis, and performance diagnostics for Python web applications",
  "repos": [
   {
    "repo": "redline",

@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Python queries this for how Pythondeveloper6/django-vantage implements it: A smart, beautiful admin panel for Django. Zero config to start, one line to override anything",
+ "domain": "an agent working on dashboard, django, django-admin queries this for how Pythondeveloper6/django-vantage implements it: An extensible Django admin platform with analytics, permissions, and multi-tenancy",
  "repos": [
   {
    "repo": "django-vantage",

@@ -8,15 +8,15 @@
   {
    "repo": "notes-app",
    "url": "https://github.com/Ahmed-Farook/notes-app",
-   "sha": "048f91c7cee38cc72f7f200bf378959f690bc908",
-   "licence": "MIT (LICENSE file at pin 048f91c7cee3, GitHub licence API 2026-12-02)",
+   "sha": "90999508e32f30b02d5d7686e20bcb755509435b",
+   "licence": "MIT (LICENSE file at pin 90999508e32f, GitHub licence API 2026-12-02)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-13T02:49Z",
     "consent_receipt": "0aa848d4bbac",
-    "note": "Inclusion consented by the commit author by email at 2026-11-13T02:49Z (receipt 0aa848d4bbac); selected commit 048f91c7cee3: \"feat: add PDF export including drawings (single & bulk ZIP), Apple No\u2026\". LICENSE file at pin 048f91c7cee3 detected as MIT by the GitHub licence API on 2026-12-02; used under that licence with attribution. Pinned to head 048f91c7cee3 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-11-13T02:49Z (receipt 0aa848d4bbac); selected commit 90999508e32f: \"feat: add PDF export including drawings (single & bulk ZIP), Apple No\u2026\". LICENSE file at pin 90999508e32f detected as MIT by the GitHub licence API on 2026-12-02; used under that licence with attribution. Pinned to head 90999508e32f (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "OPS",
- "domain": "an agent working on celery, celery-beat, dashboard queries this for how Pythondeveloper6/celery-manager implements it: A dashboard and control API for Celery background tasks \u2014 see, control, and pause single occurrences of periodic tasks. Works with Django, F",
+ "domain": "an agent working on celery, celery-beat, dashboard queries this for how Pythondeveloper6/celery-manager implements it: Operational control, monitoring, and workflow management for distributed Celery workloads",
  "repos": [
   {
    "repo": "celery-manager",
