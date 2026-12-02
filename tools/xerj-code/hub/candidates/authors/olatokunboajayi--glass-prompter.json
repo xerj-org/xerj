@@ -8,15 +8,15 @@
   {
    "repo": "glass-prompter",
    "url": "https://github.com/OlatokunboAjayi/glass-prompter",
-   "sha": "ded65c800dbb7430b925cea6fddcd507e6d87d5e",
-   "licence": "MIT (LICENSE file at pin ded65c800dbb, GitHub licence API 2026-11-19)",
+   "sha": "519bcb0a9fa165b7e4ad478b07c259a59c880596",
+   "licence": "MIT (LICENSE file at pin 519bcb0a9fa1, GitHub licence API 2026-12-02)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T22:53Z",
     "consent_receipt": "5770187225e6",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:53Z (receipt 5770187225e6); pinned to the default-branch head. LICENSE file at pin ded65c800dbb detected as MIT by the GitHub licence API on 2026-11-19; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:53Z (receipt 5770187225e6); pinned to the default-branch head. LICENSE file at pin 519bcb0a9fa1 detected as MIT by the GitHub licence API on 2026-12-02; used under that licence with attribution."
    }
   }
  ]

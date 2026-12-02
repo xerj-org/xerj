@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on Rust queries this for how gusahlg/sighurt implements it: An extremely modular entirely FOSS browser. Designed for privacy, minimalism and customization (selected work: frontends, crates/sighurt-runtime)",
+ "domain": "an agent working on Rust queries this for how gusahlg/sighurt implements it: An extremely modular, entirely free and open-source browser. Designed for privacy, minimalism and customization (selected work: frontends, crates/sighurt-runtime)",
  "repos": [
   {
    "repo": "sighurt",
