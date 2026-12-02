@@ -7,6 +7,7 @@ import hashlib
 import json
 import pathlib
 import sys
+import zlib
 
 
 def sha256(path):
@@ -40,9 +41,13 @@ def main():
     if heap.exists():
         try:
             with gzip.open(heap, "rb") as source:
-                if not source.read(1):
+                if not source.read(1024 * 1024):
                     errors.append("empty heap protobuf")
-        except OSError:
+                else:
+                    # gzip checks the trailer only when the reader reaches EOF.
+                    while source.read(1024 * 1024):
+                        pass
+        except (OSError, EOFError, zlib.error):
             errors.append("heap.pb.gz is not valid gzip")
     cpu = bundle / "cpu.pb"
     if cpu.exists() and cpu.stat().st_size == 0:
