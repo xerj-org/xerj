@@ -1,0 +1,27 @@
+{
+ "corpus": "oro-computer--runtime",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "WEB",
+ "domain": "an agent working on android, ios, runtime queries this for how oro-computer/runtime implements it: Build native desktop and mobile apps with HTML, CSS, and JavaScript. A C++ runtime with native APIs, platform WebViews, and one CLI (selected work: src/runtime, test)",
+ "repos": [
+  {
+   "repo": "runtime",
+   "url": "https://github.com/oro-computer/runtime",
+   "sha": "242cc30d744e0b374ac951a23dadf41c8618a4e6",
+   "licence": "Apache-2.0 (LICENSE file at pin 242cc30d744e, GitHub licence API 2026-10-24)",
+   "review": {
+    "spdx": "Apache-2.0",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-10-15T20:51Z",
+    "consent_receipt": "185ed5926d61",
+    "note": "Inclusion consented by the commit author by email at 2026-10-15T20:51Z (receipt 185ed5926d61); selected commit 242cc30d744e: \"fix(runtime/tls): retain static provider registration during linking\". LICENSE file at pin 242cc30d744e detected as Apache-2.0 by the GitHub licence API on 2026-10-24; used under that licence with attribution. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @oro-computer, who has not added it."
+   },
+   "paths": [
+    "src/runtime/tls",
+    "test/src"
+   ]
+  }
+ ]
+}

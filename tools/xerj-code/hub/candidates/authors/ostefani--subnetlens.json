@@ -1,0 +1,23 @@
+{
+ "corpus": "ostefani--subnetlens",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "NET",
+ "domain": "an agent working on go, go-package, network queries this for how ostefani/subnetlens implements it: A fast, concurrent open-source network scanner with a TUI and plain-text CLI, built in Go. It discovers live hosts on your network, scans th (selected work: scanner, ui)",
+ "repos": [
+  {
+   "repo": "subnetlens",
+   "url": "https://github.com/ostefani/subnetlens",
+   "sha": "188ff4f5df8b8ec76e9700a3b59fc6d5a6cf9308",
+   "licence": "MIT (LICENSE file at pin 188ff4f5df8b, GitHub licence API 2026-10-24)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-10-11T06:25Z",
+    "consent_receipt": "268aefd134d4",
+    "note": "Inclusion consented by the commit author by email at 2026-10-11T06:25Z (receipt 268aefd134d4); selected commit 188ff4f5df8b: \"refactor(scanner): remove progress data race, move throttling into en\u2026\". LICENSE file at pin 188ff4f5df8b detected as MIT by the GitHub licence API on 2026-10-24; used under that licence with attribution."
+   }
+  }
+ ]
+}

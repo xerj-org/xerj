@@ -1,9 +1,9 @@
 {
- "corpus": "lniosy--dsh-tool-grok-bot",
+ "corpus": "lniosy--grok-bot-relay",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on JavaScript queries this for how Lniosy/dsh-tool-grok-bot implements it: \u5728 DSH \u91cc\u628a\u4e00\u53e5\u8bdd\u53d1\u7ed9\u6307\u5b9a\u7684 Grok Bot\u3002 (selected work: the project root)",
+ "shelf": "AI",
+ "domain": "an agent working on claude-code, codex, deepseek-harness queries this for how Lniosy/grok-bot-relay implements it: Grok Bot Relay\uff08Grok Bot \u4e2d\u7ee7\uff09\u2014 Connect Grok Bot across DeepSeek Harness, Claude Code, Codex, ZCode, Cursor & any MCP/CLI agent (selected work: the project root)",
  "repos": [
   {
    "repo": "dsh-tool-grok-bot",

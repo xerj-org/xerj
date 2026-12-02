@@ -8,15 +8,15 @@
   {
    "repo": "noctalia-nixos-updates",
    "url": "https://github.com/dMopp/noctalia-nixos-updates",
-   "sha": "e1e7e51bcdcc336bbbe9e5405056eb3d352e9c10",
-   "licence": "MIT (LICENSE file at pin e1e7e51bcdcc, GitHub licence API 2026-11-30)",
+   "sha": "bf32129675b065f60ff7439145bc8b3921595213",
+   "licence": "MIT (LICENSE file at pin bf32129675b0, GitHub licence API 2026-12-02)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-30T20:24Z",
     "consent_receipt": "1ca3f3cadad7",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-30T20:24Z (receipt 1ca3f3cadad7); pinned to the default-branch head. LICENSE file at pin e1e7e51bcdcc detected as MIT by the GitHub licence API on 2026-11-30; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-30T20:24Z (receipt 1ca3f3cadad7); pinned to the default-branch head. LICENSE file at pin bf32129675b0 detected as MIT by the GitHub licence API on 2026-12-02; used under that licence with attribution."
    }
   }
  ]

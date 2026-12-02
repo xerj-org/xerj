@@ -1,0 +1,23 @@
+{
+ "corpus": "orxfun--orx-parallel-wasm-demos",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "WEB",
+ "domain": "an agent working on Rust queries this for how orxfun/orx-parallel-wasm-demos implements it: Demonstrations for using orx-parallel with WebAssembly (selected work: tsp, mini)",
+ "repos": [
+  {
+   "repo": "orx-parallel-wasm-demos",
+   "url": "https://github.com/orxfun/orx-parallel-wasm-demos",
+   "sha": "420f43acb462ac277b865dadd146edc5eb0385b4",
+   "licence": "author's permission (LICENSE at pin 420f43acb462: NOASSERTION; repository: Apache-2.0)",
+   "review": {
+    "spdx": "NOASSERTION",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-10-23T21:12Z",
+    "consent_receipt": "de084fd6435e",
+    "note": "Inclusion consented by the commit author by email at 2026-10-23T21:12Z (receipt de084fd6435e); selected commit 420f43acb462: \"Fix  documentation (#3)\". LICENSE at pin 420f43acb462: NOASSERTION (repository: Apache-2.0); used with the author's permission, with attribution."
+   }
+  }
+ ]
+}
