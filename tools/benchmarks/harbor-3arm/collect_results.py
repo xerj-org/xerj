@@ -104,7 +104,9 @@ def main():
             continue
         bench, model, arm = parts[0], ".".join(parts[1:-1]), parts[-1]
         for task, t in load_trials(job_dir):
-            cells[(bench, model, arm)][task] = t
+            tasks = cells[(bench, model, arm)]
+            if t["reward"] is not None or task not in tasks:
+                tasks[task] = t
             cell_trials[(bench, model, arm)].append(t)
 
     if not cells:
