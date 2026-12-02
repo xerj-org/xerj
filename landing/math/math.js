@@ -102,27 +102,16 @@
   var plain = null, plainT = 0, wantPlain = 0, frames = 0, dirty = true, raf = 0;
   var reduced = false;
   try { reduced = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  var PAPER = "#F5F2EB";
   function paintPaper() {
     var root = document.documentElement;
     if (root.getAttribute("data-theme") === "night") {
       if (document.body) document.body.style.backgroundColor = "";
       return;
     }
-    if (reduced) return;
-    var stage = document.getElementById("stage");
-    var limit = 720;
-    if (stage) {
-      var top = stage.getBoundingClientRect().top + (window.scrollY || 0);
-      limit = Math.max(240, top);
-    }
-    var y = window.scrollY || 0;
-    var t = Math.max(0, Math.min(1, y / limit));
-    var r = Math.round(237 + (255 - 237) * t);
-    var g = Math.round(233 + (255 - 233) * t);
-    var b = Math.round(223 + (255 - 223) * t);
-    var color = "rgb(" + r + "," + g + "," + b + ")";
-    root.style.setProperty("--paper-bg", color);
-    if (document.body) document.body.style.backgroundColor = color;
+    root.style.setProperty("--paper-bg", PAPER);
+    root.style.setProperty("--z-bg", PAPER);
+    if (document.body) document.body.style.backgroundColor = PAPER;
   }
   var paperRaf = 0;
   window.addEventListener("scroll", function () {
@@ -147,8 +136,8 @@
       proved: hex("#2DD4BF"), core: hex("#0B5B55"), sorry: hex("#F59E0B"), gap: hex("#F43F5E"), axiom: hex("#FDE68A"), paper: hex("#FFFFFF")
     };
     return {
-      bg: hex("#FFFFFF"), ink: hex("#1A1A1A"), mute: hex("#4A4843"), faint: hex("#D4D1C7"),
-      proved: hex("#0F766E"), core: hex("#0B5B55"), sorry: hex("#B45309"), gap: hex("#991B1B"), axiom: hex("#6B4400"), paper: hex("#FFFFFF")
+      bg: hex(PAPER), ink: hex("#141413"), mute: hex("#4A4843"), faint: hex("#D4D1C7"),
+      proved: hex("#0F766E"), core: hex("#0B5B55"), sorry: hex("#B45309"), gap: hex("#991B1B"), axiom: hex("#6B4400"), paper: hex(PAPER)
     };
   }
   function statusPhrase(c) {
@@ -626,22 +615,7 @@
       edges.push(x1, y1, z1, col[0], col[1], col[2], a, x2, y2, z2, col[0], col[1], col[2], a);
     }
     if (ground && ground.radial) {
-      var rim = ground.rMax || 28;
-      for (var k = 0; k < 72; k++) {
-        var a0 = (k / 72) * Math.PI * 2, a1 = ((k + 1) / 72) * Math.PI * 2;
-        line(Math.cos(a0) * rim, 0, Math.sin(a0) * rim, Math.cos(a1) * rim, 0, Math.sin(a1) * rim, colors.faint, 0.45);
-      }
-      (ground.sectors || []).forEach(function (s) {
-        line(0, 0, 0, Math.cos(s.a) * rim, 0, Math.sin(s.a) * rim, colors.faint, 0.28);
-      });
-    } else if (ground) {
-      var gy = ground.yFloor || 0;
-      (ground.xMarks || []).forEach(function (m) {
-        line(m.x, gy, ground.z0, m.x, gy, ground.z1, colors.faint, 0.3);
-      });
-      (ground.zMarks || []).forEach(function (m) {
-        line(ground.x0, gy, m.z, ground.x1, gy, m.z, colors.faint, 0.22);
-      });
+      /* The atlas floats on the page. No floor grid. */
     }
     axioms.forEach(function (a) {
       var on = plain && plain.spine && plain.spine[0] && plain.spine[0].name === a.name;
@@ -1350,11 +1324,16 @@
     }
     if (cross) host.appendChild(cell(cross.done.toLocaleString("en-US"), "Cross-prover declarations"));
     host.appendChild(cell(dated.toLocaleString("en-US"), "Dated concepts · " + era(lo) + " – " + era(hi)));
-    if (foot && dateDoc && dateDoc.retrieved) {
+    var eye = document.getElementById("mh-eyebrow");
+    if (eye && dateDoc && dateDoc.retrieved) {
       var parts = String(dateDoc.retrieved).split("-");
-      var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-      if (parts.length === 3) foot.textContent = "Snapshot " + parseInt(parts[2], 10) + " " + months[parseInt(parts[1], 10) - 1] + " " + parts[0];
+      var months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+      if (parts.length === 3) {
+        eye.textContent = "UPDATED " + months[parseInt(parts[1], 10) - 1] + " " + parseInt(parts[2], 10) + ", " + parts[0]
+          + " · " + concepts.length.toLocaleString("en-US") + " TRACKED CONCEPTS";
+      }
     }
+    if (foot) foot.textContent = "";
   }
   function renderChips() {
     var host = document.getElementById("mh-chips");
@@ -1368,21 +1347,26 @@
     var total = concepts.length;
     if (cov) cov.textContent = pctOf(counts.formalized, total, 1) + "%";
     var rows = [
-      ["formalized", "proved", pctOf(counts.formalized, total, 1) + "% Proved", counts.formalized],
-      ["statement-only", "sorry", pctOf(counts["statement-only"], total, 1) + "% Stated", counts["statement-only"]],
-      ["missing", "gap", pctOf(counts.missing, total, 1) + "% Missing", counts.missing]
+      ["formalized", "#0F766E", "Formalized", counts.formalized],
+      ["statement-only", "#B45309", "Statement only", counts["statement-only"]],
+      ["missing", "#8F2427", "Missing", counts.missing]
     ];
     host.textContent = "";
     rows.forEach(function (row) {
       var btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "xm-chip";
+      btn.className = "xm-metric";
       btn.dataset.st = row[0];
-      var i = document.createElement("i");
-      i.style.background = row[1] === "proved" ? "#0F766E" : (row[1] === "sorry" ? "#B45309" : "transparent");
-      if (row[1] === "gap") i.style.boxShadow = "inset 0 0 0 1.5px #991B1B";
-      btn.appendChild(i);
-      btn.appendChild(document.createTextNode(row[2] + " (" + row[3].toLocaleString("en-US") + ")"));
+      var b = document.createElement("b");
+      b.textContent = pctOf(row[3], total, 1) + "%";
+      b.style.color = row[1];
+      var s = document.createElement("span");
+      s.textContent = row[2];
+      var em = document.createElement("em");
+      em.textContent = row[3].toLocaleString("en-US");
+      btn.appendChild(b);
+      btn.appendChild(s);
+      btn.appendChild(em);
       btn.addEventListener("click", function () {
         var cur = document.getElementById("mh-status").value;
         setStatus(cur === row[0] ? "" : row[0]);
@@ -1394,7 +1378,7 @@
   }
   function syncChips() {
     var cur = document.getElementById("mh-status") ? document.getElementById("mh-status").value : "";
-    Array.prototype.forEach.call(document.querySelectorAll(".xm-chip"), function (btn) {
+    Array.prototype.forEach.call(document.querySelectorAll(".xm-metric"), function (btn) {
       btn.setAttribute("aria-pressed", btn.dataset.st === cur ? "true" : "false");
     });
   }
