@@ -1,0 +1,22 @@
+{
+  "corpus": "reliable-requests",
+  "cloned_at": "2026-12-03T20:46:10Z",
+  "repos": [
+    {
+      "repo": "reliable-requests",
+      "url": "https://github.com/Stairrax/reliable-requests.git",
+      "licence": "MIT",
+      "sha": "39659ea1b565de697428c18e4fc469896799c286",
+      "files": 67,
+      "bytes": 306987,
+      "review": {
+        "spdx": "MIT",
+        "use": "adapt-with-attribution",
+        "by": "Codex (for @Stairrax)",
+        "at": "2026-12-03",
+        "note": "Read LICENSE at the pinned v0.3.1 commit: MIT License, Copyright (c) 2026 Stairrax. The tracked tree contains no other LICENSE or NOTICE files. Retain the copyright and permission notice in copies or substantial portions, and cite source file:line when adapting code. Source: https://github.com/Stairrax/reliable-requests/blob/39659ea1b565de697428c18e4fc469896799c286/LICENSE"
+      }
+    }
+  ]
+}
+
