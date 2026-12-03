@@ -8,15 +8,15 @@
   {
    "repo": "claimflow",
    "url": "https://github.com/Hollowpath/claimflow",
-   "sha": "b6e0bcc8c007d10e5c273ba63733753747ed3bf7",
-   "licence": "MIT (LICENSE file at pin b6e0bcc8c007, GitHub licence API 2026-12-02)",
+   "sha": "c1c502c372778189e37f44b1e042e908dd6d9bac",
+   "licence": "MIT (LICENSE file at pin c1c502c37277, GitHub licence API 2026-12-03)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-21T20:24Z",
     "consent_receipt": "0efd80540130",
-    "note": "Inclusion consented by the commit author by email at 2026-10-21T20:24Z (receipt 0efd80540130); selected commit b6e0bcc8c007: \"feat(api): strengthen DynamoDB claim reader\". LICENSE file at pin b6e0bcc8c007 detected as MIT by the GitHub licence API on 2026-12-02; used under that licence with attribution. Pinned to head b6e0bcc8c007 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-10-21T20:24Z (receipt 0efd80540130); selected commit c1c502c37277: \"feat(api): strengthen DynamoDB claim reader\". LICENSE file at pin c1c502c37277 detected as MIT by the GitHub licence API on 2026-12-03; used under that licence with attribution. Pinned to head c1c502c37277 (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

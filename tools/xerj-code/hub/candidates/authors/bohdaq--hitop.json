@@ -8,15 +8,15 @@
   {
    "repo": "hitop",
    "url": "https://github.com/bohdaq/hitop",
-   "sha": "dca12518e8b3e52abaff6dcce4b1302a1ad777fd",
-   "licence": "MIT (LICENSE file at pin dca12518e8b3, GitHub licence API 2026-12-03)",
+   "sha": "c9b58187fa4327339c34e1f436c9e3e9433627db",
+   "licence": "MIT (LICENSE file at pin c9b58187fa43, GitHub licence API 2026-12-03)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-06T09:37Z",
     "consent_receipt": "04471601807d",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-06T09:37Z (receipt 04471601807d); pinned to the default-branch head. LICENSE file at pin dca12518e8b3 detected as MIT by the GitHub licence API on 2026-12-03; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-06T09:37Z (receipt 04471601807d); pinned to the default-branch head. LICENSE file at pin c9b58187fa43 detected as MIT by the GitHub licence API on 2026-12-03; used under that licence with attribution."
    }
   }
  ]

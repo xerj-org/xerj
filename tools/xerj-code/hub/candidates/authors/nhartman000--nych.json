@@ -8,15 +8,15 @@
   {
    "repo": "nych",
    "url": "https://github.com/nhartman000/nych",
-   "sha": "8018f212704876c8e2c1729a16051c63ca3b472f",
-   "licence": "MIT (LICENSE file at pin 8018f2127048, GitHub licence API 2026-12-02)",
+   "sha": "9eb4651ba0eb65ff7458ef5a48e860492b41d832",
+   "licence": "MIT (LICENSE file at pin 9eb4651ba0eb, GitHub licence API 2026-12-03)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-01T12:50Z",
     "consent_receipt": "464ab5c8d15c",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-01T12:50Z (receipt 464ab5c8d15c); pinned to the default-branch head. LICENSE file at pin 8018f2127048 detected as MIT by the GitHub licence API on 2026-12-02; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-01T12:50Z (receipt 464ab5c8d15c); pinned to the default-branch head. LICENSE file at pin 9eb4651ba0eb detected as MIT by the GitHub licence API on 2026-12-03; used under that licence with attribution."
    }
   }
  ]
