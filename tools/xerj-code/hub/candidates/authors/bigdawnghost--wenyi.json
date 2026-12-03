@@ -8,15 +8,15 @@
   {
    "repo": "wenyi",
    "url": "https://github.com/BigDawnGhost/wenyi",
-   "sha": "f36e56bd4be9e5b79face6911a55678be8a8ab1d",
-   "licence": "GPL-3.0 (LICENSE file at pin f36e56bd4be9, GitHub licence API 2026-12-02)",
+   "sha": "92cbeaec32f145d8c88bc264a93c8b9880280190",
+   "licence": "GPL-3.0 (LICENSE file at pin 92cbeaec32f1, GitHub licence API 2026-12-03)",
    "review": {
     "spdx": "GPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-06T11:19Z",
     "consent_receipt": "8eb2267fef13",
-    "note": "Inclusion consented by the commit author by email at 2026-10-06T11:19Z (receipt 8eb2267fef13); selected commit f36e56bd4be9: \"fix(types): align backend adapter contracts for static checks\". LICENSE file at pin f36e56bd4be9 detected as GPL-3.0 by the GitHub licence API on 2026-12-02; used under that licence with attribution. Pinned to head f36e56bd4be9 (contains the selected commit): the LICENSE at the selected commit was MIT."
+    "note": "Inclusion consented by the commit author by email at 2026-10-06T11:19Z (receipt 8eb2267fef13); selected commit 92cbeaec32f1: \"fix(types): align backend adapter contracts for static checks\". LICENSE file at pin 92cbeaec32f1 detected as GPL-3.0 by the GitHub licence API on 2026-12-03; used under that licence with attribution. Pinned to head 92cbeaec32f1 (contains the selected commit): the LICENSE at the selected commit was MIT."
    }
   }
  ]

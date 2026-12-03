@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on c-language, daemon, linux queries this for how muslimtify-org/muslimtify implements it: A daily prayer notification & reminder for Muslims on Windows and Linux, supporting 21 global standard calculation methods, all madzhab, all (selected work: tests, src/platform, src/cli)",
+ "domain": "an agent working on c-language, daemon, linux queries this for how muslimtify-org/muslimtify implements it: A daily prayer notification & reminder for Muslims on Windows and Linux, supporting all global standard calculation methods, all madzhab, al (selected work: tests, src/platform, src/cli)",
  "repos": [
   {
    "repo": "muslimtify",
