@@ -1,0 +1,23 @@
+{
+ "corpus": "sulcantonin--metalsq-public",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on Python queries this for how sulcantonin/metalsq-public implements it: sulcantonin/metalsq-public (Python)",
+ "repos": [
+  {
+   "repo": "metalsq-public",
+   "url": "https://github.com/sulcantonin/metalsq-public",
+   "sha": "5127e84c66e43eb00760944777a6a9788b728f0d",
+   "licence": "MIT (LICENSE file at pin 5127e84c66e4, GitHub licence API 2026-12-03)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-03T11:12Z",
+    "consent_receipt": "176b308c365a",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-03T11:12Z (receipt 176b308c365a); pinned to the default-branch head. LICENSE file at pin 5127e84c66e4 detected as MIT by the GitHub licence API on 2026-12-03; used under that licence with attribution."
+   }
+  }
+ ]
+}

@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on react, react-native, skia queries this for how wcandillon/react-native-skia implements it: High-performance React Native Graphics using Skia (selected work: packages/skia)",
+ "domain": "an agent working on react, react-native, skia queries this for how wcandillon/react-native-skia implements it: High performance 2D graphics. Powered by WebGPU (selected work: packages/skia)",
  "repos": [
   {
    "repo": "react-native-skia",

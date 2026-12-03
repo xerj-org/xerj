@@ -8,15 +8,15 @@
   {
    "repo": "cuda-rust",
    "url": "https://github.com/NVIDIA/cuda-rust",
-   "sha": "a7a56ffebbadaf6a590792c8dec5b591283a3501",
-   "licence": "Apache-2.0 (LICENSE file at pin a7a56ffebbad, GitHub licence API 2026-12-03)",
+   "sha": "cd86c9bbfe147294c44f3708fb2f3a7ae4dd4738",
+   "licence": "Apache-2.0 (LICENSE file at pin cd86c9bbfe14, GitHub licence API 2026-12-03)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-16T02:18Z",
     "consent_receipt": "c78880a9014a",
-    "note": "Inclusion consented by the commit author by email at 2026-10-16T02:18Z (receipt c78880a9014a); selected commit a7a56ffebbad: \"refactor(llvm): use upstream inline asm semantics\". LICENSE file at pin a7a56ffebbad detected as Apache-2.0 by the GitHub licence API on 2026-12-03; used under that licence with attribution. Pinned to head a7a56ffebbad (contains the selected commit): the LICENSE at the selected commit was NOASSERTION. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @NVIDIA, who has not added it."
+    "note": "Inclusion consented by the commit author by email at 2026-10-16T02:18Z (receipt c78880a9014a); selected commit cd86c9bbfe14: \"refactor(llvm): use upstream inline asm semantics\". LICENSE file at pin cd86c9bbfe14 detected as Apache-2.0 by the GitHub licence API on 2026-12-03; used under that licence with attribution. Pinned to head cd86c9bbfe14 (contains the selected commit): the LICENSE at the selected commit was NOASSERTION. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @NVIDIA, who has not added it."
    },
    "paths": [
     "crates/dialect-mir/src/ops",

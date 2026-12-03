@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on chinese, chinese-input-method, english-learning queries this for how qingjian-team/qingjian implements it: \u9752\u7b80 Qingjian\uff1a\u7528 Rust \u5199\u7684\u62fc\u97f3\u8f93\u5165\u6cd5\uff0c\u5019\u9009\u8bcd\u65c1\u591a\u4e00\u6761\u6b63\u5728\u5b66\u7684\u8bed\u8a00\u7684\u8bd1\u8bcd (selected work: apps/windows, apps/settings, crates/qingjian-platform)",
+ "domain": "an agent working on chinese, chinese-input-method, english-learning queries this for how qingjian-team/qingjian implements it: \u9752\u7b80 Qingjian\uff1a\u5f00\u6e90\u3001\u8de8\u5e73\u53f0\u7684\u667a\u80fd\u8f93\u5165\u6cd5\u3002\u6574\u53e5\u3001\u7ea0\u9519\u4e0e\u5b66\u4e60\u90fd\u5728\u4f60\u7684\u8bbe\u5907\u4e0a\u5b8c\u6210\uff0c\u652f\u6301\u62fc\u97f3\u3001\u53cc\u62fc\u4e0e\u4e94\u7b14\u3002 (selected work: apps/windows, apps/settings, crates/qingjian-platform)",
  "repos": [
   {
    "repo": "qingjian",
