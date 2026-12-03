@@ -873,19 +873,20 @@
     }
     if (ground && ground.labels) {
       ground.labels.forEach(function (lab) {
+        if (historyOnly && lab.subject) {
+          var half = Math.min(W * 0.28, Math.max(36, String(lab.text).length * 3.6));
+          var step = Math.max(20, (H * 0.62) / DOMAINS.length);
+          queued.push({ text: String(lab.text), s: [half + 8, 14 + lab.slot * step], color: lab.color || "" });
+          return;
+        }
         queue(lab.text, lab.x, lab.y, lab.z, lab.color || "var(--xm-ink)");
+        if (historyOnly && lab.tick && queued.length) {
+          var last = queued[queued.length - 1];
+          last.s[0] = Math.max(210, last.s[0]);
+        }
       });
     }
-    var used = [];
     queued.forEach(function (it) {
-      var guard = 0;
-      while (guard < 14 && used.some(function (p) {
-        return Math.abs(p[0] - it.s[0]) < 8 && Math.abs(p[1] - it.s[1]) < 13;
-      })) {
-        it.s[1] = Math.min(H - 12, it.s[1] + 14);
-        guard++;
-      }
-      used.push([it.s[0], it.s[1]]);
       var span = document.createElement("span");
       span.textContent = it.text;
       span.style.left = it.s[0] + "px";
@@ -893,6 +894,40 @@
       if (it.color) span.style.color = it.color;
       labelLayer.appendChild(span);
     });
+    unstackLabels();
+  }
+  function unstackLabels() {
+    var layer = labelLayer.getBoundingClientRect();
+    var spans = [].slice.call(labelLayer.querySelectorAll("span"));
+    for (var pass = 0; pass < 40; pass++) {
+      var hit = false;
+      var boxes = spans.map(function (el) {
+        var r = el.getBoundingClientRect();
+        return { el: el, l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height };
+      });
+      for (var i = 0; i < boxes.length; i++) {
+        for (var j = i + 1; j < boxes.length; j++) {
+          var A = boxes[i], B = boxes[j];
+          var ox = Math.min(A.r, B.r) - Math.max(A.l, B.l);
+          var oy = Math.min(A.b, B.b) - Math.max(A.t, B.t);
+          if (ox > 0.5 && oy > 0.5) {
+            var mover = (A.t + A.b) <= (B.t + B.b) ? B : A;
+            var top = parseFloat(mover.el.style.top) || 0;
+            var next = top + oy + 3;
+            var visibleBottom = Math.min(layer.bottom, window.innerHeight - 6);
+            var maxTop = visibleBottom - layer.top - mover.h / 2 - 2;
+            if (next > maxTop) {
+              var left = parseFloat(mover.el.style.left) || 0;
+              mover.el.style.left = Math.min(layer.width - mover.w / 2 - 2, left + ox + 8) + "px";
+            } else {
+              mover.el.style.top = next + "px";
+            }
+            hit = true;
+          }
+        }
+      }
+      if (!hit) break;
+    }
   }
 
   function resize() {
@@ -1076,10 +1111,12 @@
       var wrap = stage && stage.querySelector(".xm-canvas-wrap");
       if (!stage || !wrap || window.scrollY > 8) return;
       var top = wrap.getBoundingClientRect().top;
-      var avail = Math.round(window.innerHeight - top - 8);
-      if (avail < 300) avail = 300;
+      var floorH = window.innerHeight >= 860 ? 620 : 520;
+      var avail = Math.round(window.innerHeight - top - 4);
+      if (avail < floorH) avail = floorH;
       wrap.style.height = avail + "px";
       stage.style.height = "auto";
+      frameCamera();
       dirty = true; schedule();
     }
     fitStage();
@@ -1804,8 +1841,11 @@
   function linkDegree(c) {
     return (c.dependsOn ? c.dependsOn.length : 0) + (c.usedBy ? c.usedBy.length : 0);
   }
-  function pushLabel(labels, text, x, y, z, color, tick) {
-    labels.push({ text: text, x: x, y: y, z: z, color: color || "", tick: !!tick });
+  function pushLabel(labels, text, x, y, z, color, tick, subjectSlot) {
+    labels.push({
+      text: text, x: x, y: y, z: z, color: color || "", tick: !!tick,
+      subject: subjectSlot != null, slot: subjectSlot
+    });
   }
   function layoutActive() {
     var labels = [];
@@ -1869,7 +1909,7 @@
       });
       if (historyOnly) {
         DOMAINS.forEach(function (d, i) {
-          pushLabel(labels, d.label, -2, 1.5, (i - 4) * 8.5);
+          pushLabel(labels, d.label, tl.x0, ribbonY, (i - 4) * 8.5, "", false, i);
         });
       } else {
         DOMAINS.forEach(function (d, i) { pushLabel(labels, d.label, i * xStep, 2.2, zStep * 3 + 6); });
@@ -1936,13 +1976,19 @@
       x0 -= 12; x1 += 12;
     }
     var sx = Math.max(12, x1 - x0), sy = Math.max(6, y1 - y0), sz = Math.max(12, z1 - z0);
-    var yaw = 0.62, pitch = 0.84, mul = 0.88;
-    if (viewMode === "radial") { yaw = 0.38; pitch = 0.92; mul = 0.9; }
-    if (viewMode === "landscape" && historyOnly) { yaw = 0.42; pitch = 0.95; mul = 0.72; }
+    var yaw = 0.58, pitch = 0.7;
+    if (viewMode === "radial") { yaw = 0.36; pitch = 1.0; }
+    if (viewMode === "landscape" && historyOnly) { yaw = 0.28; pitch = 1.05; }
+    var fovy = 0.75, tan = Math.tan(fovy / 2);
+    var rect = canvas.getBoundingClientRect();
+    var aspect = Math.max(0.6, rect.width / Math.max(1, rect.height));
+    var pw = Math.abs(sx * Math.cos(yaw)) + Math.abs(sz * Math.sin(yaw));
+    var ph = Math.abs((sx * Math.sin(yaw) + sz * Math.cos(yaw)) * Math.sin(pitch)) + Math.abs(sy * Math.cos(pitch));
+    var fill = historyOnly ? 0.72 : 0.8;
+    var dist = Math.max(pw / (2 * tan * aspect * fill), ph / (2 * tan * fill), 14);
     homeCam = {
-      yaw: yaw, pitch: pitch,
-      dist: Math.max(sx, sz * 0.85, sy * 1.1) * mul,
-      tx: (x0 + x1) / 2, ty: y0 + (y1 - y0) * 0.46, tz: (z0 + z1) / 2
+      yaw: yaw, pitch: pitch, dist: dist,
+      tx: (x0 + x1) / 2, ty: y0 + (y1 - y0) * (historyOnly ? 0.4 : 0.45), tz: (z0 + z1) / 2
     };
     cam = { yaw: homeCam.yaw, pitch: homeCam.pitch, dist: homeCam.dist, tx: homeCam.tx, ty: homeCam.ty, tz: homeCam.tz };
   }

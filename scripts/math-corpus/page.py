@@ -161,14 +161,15 @@ def render(doc: dict) -> str:
     font-family: Inter, system-ui, sans-serif;
     background: none;
   }}
+  .nav {{ margin-bottom: 8px; padding-bottom: 6px; }}
   .xm-eyebrow {{
     font-family: "IBM Plex Sans", Inter, sans-serif; letter-spacing: 0.14em;
-    text-transform: uppercase; font-size: 11px; font-weight: 500; color: var(--z-mute); margin: 2px 0 6px;
+    text-transform: uppercase; font-size: 11px; font-weight: 500; color: var(--z-mute); margin: 0 0 2px;
   }}
   .xm-sr {{ position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }}
   .mh h1 {{
     font-family: "Big Shoulders Display", Inter, sans-serif; font-weight: 800; letter-spacing: -0.02em;
-    font-size: clamp(36px, 4vw, 52px); line-height: 0.86; margin: 0 0 8px; text-transform: none;
+    font-size: clamp(34px, 3.4vw, 46px); line-height: 0.86; margin: 0 0 8px; text-transform: none;
   }}
   .xm-dek {{ max-width: 68ch; margin: 0 0 8px; font-size: 16px; line-height: 1.4; color: var(--xm-mute); }}
   .xm-fold {{ display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.8fr); gap: 16px; align-items: start; margin: 8px 0 12px; }}
@@ -215,7 +216,7 @@ def render(doc: dict) -> str:
   .xm-set {{ width: 100%; height: auto; display: block; }}
   .xm-set text {{ font-family: "IBM Plex Sans", Inter, sans-serif; fill: #1A1A1A; }}
   html[data-theme="night"] .xm-set text {{ fill: var(--xm-ink); }}
-  .mh-lead {{ margin: 0 0 6px; max-width: 42ch; font-size: 15px; line-height: 1.3; color: #141413; }}
+  .mh-lead {{ margin: 0 0 4px; max-width: 42ch; font-size: 15px; line-height: 1.25; color: #141413; }}
   .mh-lead strong {{ font-family: "IBM Plex Sans", Inter, sans-serif; font-weight: 600; letter-spacing: 0.14em;
     text-transform: uppercase; font-size: 12px; color: var(--z-accent); margin-right: 8px; }}
   .mh-controls {{
@@ -253,23 +254,23 @@ def render(doc: dict) -> str:
     line-height: 0.92; margin: 28px 0 8px; text-transform: none;
   }}
   .xm-metrics {{
-    display: flex; flex-wrap: wrap; gap: 4px 36px; margin: 0 0 8px;
+    display: flex; flex-wrap: wrap; gap: 2px 28px; margin: 0 0 4px;
   }}
   .xm-metric {{
     display: block; text-align: left; background: transparent; color: #141413;
     border: 0; border-bottom: 2px solid transparent; border-radius: 0;
-    padding: 0 2px 8px; cursor: pointer;
+    padding: 0 2px 4px; cursor: pointer;
   }}
   .xm-metric b {{
     display: block; font-family: "Big Shoulders Display", Inter, sans-serif;
-    font-weight: 800; font-size: clamp(28px, 2.8vw, 36px); line-height: 0.84; letter-spacing: -0.03em;
+    font-weight: 800; font-size: clamp(26px, 2.4vw, 32px); line-height: 0.84; letter-spacing: -0.03em;
   }}
   .xm-metric span {{
-    display: block; margin-top: 6px; font-family: "IBM Plex Sans", Inter, sans-serif;
+    display: inline; margin-left: 8px; font-family: "IBM Plex Sans", Inter, sans-serif;
     font-size: 14px; font-weight: 500;
   }}
   .xm-metric em {{
-    display: block; margin-top: 2px; font-style: normal;
+    display: inline; margin-left: 6px; font-style: normal;
     font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12px; color: #5c574e;
   }}
   .xm-metric[aria-pressed="true"] {{ border-bottom-color: currentColor; }}
@@ -281,14 +282,19 @@ def render(doc: dict) -> str:
   .xm-canvas-wrap {{ position: relative; flex: 1 1 auto; min-width: 0; height: 100%; }}
   .xm-stage-tools {{
     position: relative; display: flex; justify-content: center; align-items: center;
-    min-height: 36px; margin: 0;
+    min-height: 30px; margin: 0 0 2px;
   }}
   .xm-tool-extra {{
     position: absolute; right: 0; top: 0; display: flex; gap: 6px; align-items: center;
   }}
-  .xm-legend {{
-    margin: 2px 0 4px; text-align: center;
+  .xm-meta {{
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 2px 14px;
+    margin: 0 0 2px; max-width: 100%;
     font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 12px; color: #3f3a32;
+  }}
+  .xm-legend {{
+    margin: 0; text-align: center;
+    font-family: inherit; font-size: 12px; color: #3f3a32;
   }}
   .xm-legend i {{
     display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin: 0 5px 0 12px; vertical-align: 0;
@@ -298,7 +304,6 @@ def render(doc: dict) -> str:
     margin: 0; text-align: center;
     font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 12px; color: #6d675c;
   }}
-  .xm-span {{ margin: 0 0 4px; }}
   .xm-filter[hidden] {{ display: none; }}
   .xm-filter {{
     display: inline-flex; align-items: center; gap: 6px;
@@ -648,9 +653,11 @@ def render(doc: dict) -> str:
       <button type="button" id="mh-reset">Reset</button>
     </div>
   </div>
-  <p class="xm-legend"><i style="background:#0F766E"></i>Formalized in Lean<i style="background:#B45309"></i>Statement only<i style="background:#991B1B"></i>Missing</p>
-  <p class="xm-hint">Drag to orbit</p>
-  <p class="xm-span" id="mh-span"></p>
+  <p class="xm-meta">
+    <span class="xm-legend"><i style="background:#0F766E"></i>Formalized in Lean<i style="background:#B45309"></i>Statement only<i style="background:#991B1B"></i>Missing</span>
+    <span class="xm-hint">Drag to orbit</span>
+    <span class="xm-span" id="mh-span"></span>
+  </p>
   <div class="mh-stage" id="stage">
     <div class="xm-canvas-wrap">
       <canvas id="mh-graph" tabindex="0" aria-label="Three-dimensional map. Solid teal is formalized. Ochre frames are statement only. Faint marks are missing. Drag to orbit. Plus and minus zoom. Escape closes the detail."></canvas>
