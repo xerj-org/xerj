@@ -2,8 +2,8 @@
  "corpus": "tylixjs--tylix",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on JavaScript queries this for how tylixjs/tylix implements it: The full-stack framework with a reactive compiler, powerful CLI, built-in ORM, authentication, routing, and hot module reloading. Define you (selected work: packages/core, packages/tylix-icons, packages/create-tylix)",
+ "shelf": "WEB",
+ "domain": "an agent working on authentication, cli, database queries this for how tylixjs/tylix implements it: The full-stack framework with a reactive compiler, powerful CLI, built-in ORM, authentication, routing, and hot module reloading. Define you (selected work: packages/core, packages/tylix-icons, packages/create-tylix)",
  "repos": [
   {
    "repo": "tylix",

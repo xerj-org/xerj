@@ -1,9 +1,9 @@
 {
- "corpus": "loeness--gptexporter",
+ "corpus": "loeness--ai-conversation-exporter",
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on JavaScript queries this for how loeness/GptExporter implements it: loeness/GptExporter (JavaScript) (selected work: extension, tests, scripts)",
+ "domain": "an agent working on JavaScript queries this for how loeness/ai-conversation-exporter implements it: Local-first browser extension for exporting Claude, Gemini, Grok, ChatGPT, and other AI conversations to PDF, Markdown, and more (selected work: extension, tests, scripts)",
  "repos": [
   {
    "repo": "GptExporter",

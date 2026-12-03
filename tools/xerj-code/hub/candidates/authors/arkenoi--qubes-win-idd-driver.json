@@ -8,15 +8,15 @@
   {
    "repo": "qubes-win-idd-driver",
    "url": "https://github.com/arkenoi/qubes-win-idd-driver",
-   "sha": "9df6040fb8a8f073a86dada5d1adc0547bd76cc8",
-   "licence": "author's permission (LICENSE at pin 9df6040fb8a8: NONE; repository: none)",
+   "sha": "56725dc6f8c86d14ad33aff9482398ce4410fae4",
+   "licence": "author's permission (LICENSE at pin 56725dc6f8c8: NONE; repository: none)",
    "review": {
     "spdx": "NONE",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-18T14:45Z",
     "consent_receipt": "004b397257a1",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-18T14:45Z (receipt 004b397257a1); pinned to the default-branch head. LICENSE at pin 9df6040fb8a8: NONE (repository: none); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-18T14:45Z (receipt 004b397257a1); pinned to the default-branch head. LICENSE at pin 56725dc6f8c8: NONE (repository: none); used with the author's permission, with attribution."
    }
   }
  ]

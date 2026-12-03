@@ -8,15 +8,15 @@
   {
    "repo": "dependency-checker",
    "url": "https://github.com/steventimes/dependency-checker",
-   "sha": "baaab10731f7432d96d650ca5cc27b53c5273cf1",
-   "licence": "Apache-2.0 (LICENSE file at pin baaab10731f7, GitHub licence API 2026-12-02)",
+   "sha": "1ec94299cde66d6a7a855feaa539e108298129ad",
+   "licence": "Apache-2.0 (LICENSE file at pin 1ec94299cde6, GitHub licence API 2026-12-03)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T22:33Z",
     "consent_receipt": "8f2c36fbb5ac",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:33Z (receipt 8f2c36fbb5ac); pinned to the default-branch head. LICENSE file at pin baaab10731f7 detected as Apache-2.0 by the GitHub licence API on 2026-12-02; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:33Z (receipt 8f2c36fbb5ac); pinned to the default-branch head. LICENSE file at pin 1ec94299cde6 detected as Apache-2.0 by the GitHub licence API on 2026-12-03; used under that licence with attribution."
    }
   }
  ]
