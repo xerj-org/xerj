@@ -1,9 +1,9 @@
 {
- "corpus": "ugurturna--eft-quest-helper",
+ "corpus": "ominousama--eft-quest-helper",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on C# queries this for how ugurturna/eft_quest_helper implements it: ugurturna/eft_quest_helper (C#) (selected work: TarkovQuestTracker, TarkovQuestTracker.Core)",
+ "domain": "an agent working on C# queries this for how ominousama/eft_quest_helper implements it: ominousama/eft_quest_helper (C#) (selected work: TarkovQuestTracker, TarkovQuestTracker.Core)",
  "repos": [
   {
    "repo": "eft_quest_helper",

@@ -8,15 +8,15 @@
   {
    "repo": "Yutani-GPUInfo",
    "url": "https://github.com/LaMitaOne/Yutani-GPUInfo",
-   "sha": "18945a5821a342d418de9b6f6f1333ddef6a11d7",
-   "licence": "MIT (LICENSE file at pin 18945a5821a3, GitHub licence API 2026-11-15)",
+   "sha": "ba09365e818046d2ba33cfc29603ae96e5b5bac5",
+   "licence": "MIT (LICENSE file at pin ba09365e8180, GitHub licence API 2026-12-03)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-15T18:06Z",
     "consent_receipt": "254b629394c5",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-15T18:06Z (receipt 254b629394c5); pinned to the default-branch head. LICENSE file at pin 18945a5821a3 detected as MIT by the GitHub licence API on 2026-11-15; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-15T18:06Z (receipt 254b629394c5); pinned to the default-branch head. LICENSE file at pin ba09365e8180 detected as MIT by the GitHub licence API on 2026-12-03; used under that licence with attribution."
    }
   }
  ]

@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on gemini-cli-extension, mcp-server queries this for how DrVelvetFog/kaspa-script-mcp implements it: MCP server for Kaspa (Toccata) script tooling: disassemble scripts, estimate compute cost, and explain txscript errors. Pure TS, generated f",
+ "domain": "an agent working on gemini-cli-extension, mcp-server, bitcoin-script queries this for how DrVelvetFog/kaspa-script-mcp implements it: MCP server for Kaspa (Toccata) script tooling: disassemble scripts, estimate compute cost, and explain txscript errors. Pure TS, generated f",
  "repos": [
   {
    "repo": "kaspa-script-mcp",
