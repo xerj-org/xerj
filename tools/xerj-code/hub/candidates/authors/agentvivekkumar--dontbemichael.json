@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agentic, ai queries this for how agentvivekkumar/dontbemichael implements it: A local multi-agent harness that works with your existing Claude Code, Codex subscriptions, allows you to run an office of agents (selected work: src/shared, test, src/main)",
+ "domain": "an agent working on agentic, ai, agentic-ai queries this for how agentvivekkumar/dontbemichael implements it: A local multi-agent harness that works with your existing Claude Code subscription, allows you to run an office of agents (selected work: src/shared, test, src/main)",
  "repos": [
   {
    "repo": "dontbemichael",

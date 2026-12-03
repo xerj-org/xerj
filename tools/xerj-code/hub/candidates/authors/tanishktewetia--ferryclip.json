@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "CRYPTO",
- "domain": "an agent working on Kotlin queries this for how Tanishktewetia/FerryClip implements it: Private, local-network clipboard sync between Windows and Android, with TLS 1.3, multi-PC pairing, and encrypted local clipboard history (selected work: android)",
+ "domain": "an agent working on android, clipboard-sync, csharp queries this for how Tanishktewetia/FerryClip implements it: Open-source clipboard sync between Android, Windows and macOS over your local network. Mutual TLS 1.3, six-digit pairing, encrypted history. (selected work: android)",
  "repos": [
   {
    "repo": "FerryClip",
