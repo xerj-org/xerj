@@ -93,6 +93,14 @@ PAGES: dict[str, dict[str, str]] = {
         title="XERJ Query-1: prompts to verifiable search programs",
         description="XERJ Query-1 compiles a plain question into a program the engine runs over your facts and shows step by step. Six capabilities, real examples, compared with RAG.",
     ),
+    # Mathematics Corpus Hub. Counts on the page are generated from
+    # landing/math/data.json by scripts/math-corpus/refresh.py.
+    "math/index.html": dict(
+        label="Mathematics", kind="webpage",
+        title="Xerj Math",
+        description="Xerj Math is an observatory of paper mathematics against Lean: kernel axioms, proved declarations, statement-only entries, and missing results, with the source.",
+        updated="2026-11-29",
+    ),
     "donate.html": dict(
         label="Donate", kind="webpage",
         title="Donate to XERJ: fund GPU hours for the XERJ Query-1 model",

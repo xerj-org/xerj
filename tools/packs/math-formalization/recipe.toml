@@ -1,0 +1,51 @@
+# math-formalization — one concept per theorem, topic, or conjecture,
+# joining literature names to Lean declarations.
+#
+# The records are produced by scripts/math-corpus/refresh.py from three
+# pinned sources (commits are in landing/math/data.json):
+#
+# - leanprover-community/mathlib4 docs/100.yaml, docs/1000.yaml,
+#   docs/undergrad.yaml, docs/overview.yaml. Apache-2.0.
+#   These files are the status source. A `decl` / `decls` name is
+#   formalized, a `statement` name with no decl is statement-only,
+#   and a name with neither is missing.
+# - 1000-plus/1000-plus.github.io _thm/*.md, Unlicense. Used only for
+#   msc_classification and wikipedia_links, joined on the Wikidata key.
+#   That repository's own Lean status is not copied: Mathlib's yaml is
+#   the later pin.
+# - google-deepmind/formal-conjectures FormalConjectures/**/*.lean,
+#   Apache-2.0. Status comes from the category / formal_proof attributes.
+#   @[category test] and @[category API] are not included.
+#
+# The pack licence is Apache-2.0, the most restrictive of those inputs.
+# Entries that carry 1000-plus MSC codes or Wikipedia titles name that
+# Unlicense source in their evidence.
+
+[recipe]
+format = 1
+name = "math-formalization"
+description = "Theorems, topics, and conjectures with a Lean formalization status, literature names, and MSC codes where a source recorded one"
+
+[[sources]]
+slug = "math-formalization"
+kind = "dir"
+path = "records"
+glob = "*.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[envelope]
+id_from = ["id"]
+title_from = ["title"]
+body_join = ["search_text"]
+defs_from = ["lean_declarations"]
+
+[identity]
+edges = [{ field = "id" }]
+canonical_source_order = ["math-formalization"]
+
+[merge]
+precedence = ["math-formalization"]
+
+[emit]
+shards = 4
