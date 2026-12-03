@@ -1,0 +1,23 @@
+{
+ "corpus": "wazyf-cell--qingdan",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "WEB",
+ "domain": "an agent working on agpl, android, chaoxing queries this for how wazyf-cell/qingdan implements it: \u81ea\u7528\u4efb\u52a1\u6e05\u5355\uff08Android\uff09\uff1a\u672c\u5730 SQLite\u3001\u53ef\u9009 WebDAV\u3001\u8bfe\u8868\u4e0e\u5b66\u4e60\u901a\u5f85\u529e\uff1b\u65e0\u81ea\u5efa\u670d\u52a1\u7aef\u3002 (selected work: lib/update, test, lib/features)",
+ "repos": [
+  {
+   "repo": "qingdan",
+   "url": "https://github.com/wazyf-cell/qingdan",
+   "sha": "37afda9ce327d56af34183557ad3a128a74e341c",
+   "licence": "AGPL-3.0 (LICENSE file at pin 37afda9ce327, GitHub licence API 2026-11-07)",
+   "review": {
+    "spdx": "AGPL-3.0",
+    "use": "approach-only",
+    "by": "author-consent",
+    "at": "2026-10-25T18:41Z",
+    "consent_receipt": "d48df78063e8",
+    "note": "Inclusion consented by the commit author by email at 2026-10-25T18:41Z (receipt d48df78063e8); selected commit 37afda9ce327: \"\u7248\u672c 1.0.10 build 12\uff1a\u51b7\u542f\u52a8\u81ea\u52a8\u68c0\u67e5\u66f4\u65b0\u3001ETag \u9650\u6d41\u4f18\u5316\". LICENSE file at pin 37afda9ce327 detected as AGPL-3.0 by the GitHub licence API on 2026-11-07; used under that licence with attribution. Pinned to head 37afda9ce327 (contains the selected commit): the LICENSE at the selected commit was NOASSERTION."
+   }
+  }
+ ]
+}

@@ -8,15 +8,15 @@
   {
    "repo": "tokage",
    "url": "https://github.com/iwpz/tokage",
-   "sha": "d427c67b70433b63d511336b9ade888424c90f17",
-   "licence": "MIT (LICENSE file at pin d427c67b7043, GitHub licence API 2026-12-03)",
+   "sha": "5c975c1d516b76e3825d215ec468cf2f04a412a2",
+   "licence": "MIT (LICENSE file at pin 5c975c1d516b, GitHub licence API 2026-12-03)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-23T19:58Z",
     "consent_receipt": "25342d7f4b56",
-    "note": "Inclusion consented by the commit author by email at 2026-10-23T19:58Z (receipt 25342d7f4b56); selected commit d427c67b7043: \"fix(ui): sh4c-ui3 preserve plan and pipeline layout with WebKit regre\u2026\". LICENSE file at pin d427c67b7043 detected as MIT by the GitHub licence API on 2026-12-03; used under that licence with attribution. Pinned to head d427c67b7043 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-10-23T19:58Z (receipt 25342d7f4b56); selected commit 5c975c1d516b: \"fix(ui): sh4c-ui3 preserve plan and pipeline layout with WebKit regre\u2026\". LICENSE file at pin 5c975c1d516b detected as MIT by the GitHub licence API on 2026-12-03; used under that licence with attribution. Pinned to head 5c975c1d516b (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

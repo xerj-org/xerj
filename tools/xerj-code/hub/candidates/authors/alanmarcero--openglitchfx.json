@@ -8,15 +8,15 @@
   {
    "repo": "openGlitchFX",
    "url": "https://github.com/alanmarcero/openGlitchFX",
-   "sha": "4b8503ea213a2b227c1e829f4437e7b006889de7",
-   "licence": "AGPL-3.0 (LICENSE file at pin 4b8503ea213a, GitHub licence API 2026-12-02)",
+   "sha": "409f5693d832bbbeeb2a2af4613b738fc26a320f",
+   "licence": "AGPL-3.0 (LICENSE file at pin 409f5693d832, GitHub licence API 2026-12-03)",
    "review": {
     "spdx": "AGPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-22T11:51Z",
     "consent_receipt": "50f5e1364fc6",
-    "note": "Inclusion consented by the commit author by email at 2026-10-22T11:51Z (receipt 50f5e1364fc6); selected commit 4b8503ea213a: \"feat(dsp,ui): upgrade 10-FX DSP algorithms with Hermite interpolation\u2026\". LICENSE file at pin 4b8503ea213a detected as AGPL-3.0 by the GitHub licence API on 2026-12-02; used under that licence with attribution. Pinned to head 4b8503ea213a (contains the selected commit): the LICENSE at the selected commit was MIT."
+    "note": "Inclusion consented by the commit author by email at 2026-10-22T11:51Z (receipt 50f5e1364fc6); selected commit 409f5693d832: \"feat(dsp,ui): upgrade 10-FX DSP algorithms with Hermite interpolation\u2026\". LICENSE file at pin 409f5693d832 detected as AGPL-3.0 by the GitHub licence API on 2026-12-03; used under that licence with attribution. Pinned to head 409f5693d832 (contains the selected commit): the LICENSE at the selected commit was MIT."
    }
   }
  ]

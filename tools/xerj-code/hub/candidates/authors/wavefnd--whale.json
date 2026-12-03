@@ -1,0 +1,30 @@
+{
+ "corpus": "wavefnd--whale",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on wave-lang queries this for how wavefnd/Whale implements it: Whale Compiler Toolchain (selected work: ir, tests, src/commands)",
+ "repos": [
+  {
+   "repo": "Whale",
+   "url": "https://github.com/wavefnd/Whale",
+   "sha": "ff38baf14dc5076ae5eea8ac78e8bc422d00b8c2",
+   "licence": "author's permission (LICENSE at pin ff38baf14dc5: NOASSERTION; repository: MPL-2.0)",
+   "review": {
+    "spdx": "NOASSERTION",
+    "use": "approach-only",
+    "by": "author-consent",
+    "at": "2026-10-12T02:20Z",
+    "consent_receipt": "eba871a12f4d",
+    "note": "Inclusion consented by the commit author by email at 2026-10-12T02:20Z (receipt eba871a12f4d); selected commit ff38baf14dc5: \"feat(ir): execute tracked stack memory and enforce initialized reads \u2026\". LICENSE at pin ff38baf14dc5: NOASSERTION (repository: MPL-2.0); used with the author's permission, with attribution. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @wavefnd, who has not added it."
+   },
+   "paths": [
+    "ir/src",
+    "ir/tests",
+    "src/commands",
+    "tests",
+    "tools"
+   ]
+  }
+ ]
+}
