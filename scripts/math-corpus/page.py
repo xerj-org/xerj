@@ -293,8 +293,15 @@ def render(doc: dict) -> str:
     font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12px; color: #5c574e;
   }}
   .xm-metric[aria-pressed="true"] {{ background: rgba(20, 20, 19, 0.045); }}
-  .xm-side .xm-hint, .xm-side .xm-span {{
-    display: block; text-align: left; margin: 8px 0 0; font-size: 12px; color: #6d675c;
+  .xm-k {{
+    margin: 8px 0 4px; font-family: "IBM Plex Sans", Inter, sans-serif;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: #6B4400;
+  }}
+  .xm-lit {{ margin: 0; font-size: 13px; line-height: 1.35; }}
+  .xm-lit b {{ font-family: "Big Shoulders Display", Inter, sans-serif; font-size: 28px; font-weight: 800; letter-spacing: -0.03em; }}
+  .xm-stone {{ display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #8C867C; margin-right: 6px; }}
+  .xm-side .xm-span {{
+    display: block; text-align: left; margin: 8px 0 0; font-size: 12px; color: #6d675c; line-height: 1.35;
   }}
   .mh-stage {{
     position: relative; display: flex; align-items: stretch; gap: 0;
@@ -687,9 +694,11 @@ def render(doc: dict) -> str:
   </div>
   <div class="xm-work">
     <aside class="xm-side">
+      <p class="xm-k">Published math</p>
+      <div id="mh-lit"></div>
+      <p class="xm-k">Tracked named list</p>
       <div class="xm-metrics" id="mh-chips" role="group" aria-label="Coverage"></div>
       <p class="xm-filter" id="mh-filter" hidden></p>
-      <p class="xm-hint">Drag to orbit</p>
       <p class="xm-span" id="mh-span"></p>
     </aside>
     <div class="mh-stage" id="stage">

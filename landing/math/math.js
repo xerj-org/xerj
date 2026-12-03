@@ -13,7 +13,7 @@
   var scriptSrc = document.currentScript && document.currentScript.src;
   function asset(name) { return scriptSrc ? new URL(name, scriptSrc).href : name; }
   var graph, entries = {}, snippets = {}, envById = {}, concepts = [], byId = {}, axioms = [];
-  var entryList = [], mscNames = {}, auditDoc = null, dateDoc = null, canonDoc = null, ground = null;
+  var entryList = [], mscNames = {}, auditDoc = null, dateDoc = null, canonDoc = null, literatureDoc = null, ground = null;
   var SEGMENTS = [
     { id: "ant", label: "Antiquity", y0: -800, y1: 500 },
     { id: "mr", label: "500–1600", y0: 500, y1: 1600, gap: 10 },
@@ -139,11 +139,11 @@
   function palette() {
     if (nightTheme()) return {
       bg: hex("#070A12"), ink: hex("#E8EEF7"), mute: hex("#94A3B8"), faint: hex("#334155"),
-      proved: hex("#2DD4BF"), core: hex("#0B5B55"), sorry: hex("#F59E0B"), gap: hex("#F43F5E"), axiom: hex("#FDE68A"), paper: hex("#FFFFFF")
+      proved: hex("#2DD4BF"), core: hex("#0B5B55"), sorry: hex("#F59E0B"), gap: hex("#F43F5E"), axiom: hex("#FDE68A"), paper: hex("#FFFFFF"), stone: hex("#8C867C")
     };
     return {
       bg: hex(PAPER), ink: hex("#141413"), mute: hex("#4A4843"), faint: hex("#D4D1C7"),
-      proved: hex("#0F766E"), core: hex("#0B5B55"), sorry: hex("#B45309"), gap: hex("#991B1B"), axiom: hex("#6B4400"), paper: hex(PAPER)
+      proved: hex("#0F766E"), core: hex("#0B5B55"), sorry: hex("#B45309"), gap: hex("#991B1B"), axiom: hex("#6B4400"), paper: hex(PAPER), stone: hex("#8C867C")
     };
   }
   function statusPhrase(c) {
@@ -359,6 +359,47 @@
     hoverId = null;
     var tip = document.getElementById("mh-tip");
     if (tip) tip.hidden = true;
+  }
+  function showBranch(pillar) {
+    plain = null; wantPlain = 0; walkOn = false; hideTip();
+    panel.hidden = false;
+    panel.textContent = "";
+    var head = document.createElement("div");
+    head.className = "xm-panel-head";
+    var close = el("button", "×");
+    close.type = "button";
+    close.className = "xm-close";
+    close.setAttribute("aria-label", "Close");
+    close.addEventListener("click", function () { hideTip(); clearSelection(); });
+    head.appendChild(close);
+    panel.appendChild(head);
+    panel.appendChild(el("h2", pillar.code + " " + pillar.name));
+    panel.appendChild(el("p", (pillar.documents || 0).toLocaleString("en-US") + " zbMATH Open documents. A paper can carry more than one MSC code, so this count is not a share of the catalog total."));
+    var counts = { formalized: 0, "statement-only": 0, missing: 0, partly: 0 };
+    var list = [];
+    concepts.forEach(function (c) {
+      if (msc2(c.msc) !== pillar.code) return;
+      if (counts[c.status] != null) counts[c.status]++;
+      list.push(c);
+    });
+    var tracked = list.length;
+    panel.appendChild(el("p", tracked
+      ? tracked.toLocaleString("en-US") + " tracked. Formalized " + counts.formalized.toLocaleString("en-US")
+        + ". Statement only " + counts["statement-only"].toLocaleString("en-US")
+        + ". Missing " + counts.missing.toLocaleString("en-US") + "."
+      : "0 tracked in Lean."));
+    list.sort(function (a, b) { return String(a.title).localeCompare(String(b.title)); });
+    if (list.length) {
+      var ul = el("ul");
+      list.forEach(function (c) {
+        var b = el("button", c.title + " · " + statusPhrase(c));
+        b.type = "button";
+        b.addEventListener("click", function () { select(c.id, false); });
+        var li = el("li"); li.appendChild(b); ul.appendChild(li);
+      });
+      panel.appendChild(ul);
+    }
+    dirty = true; schedule();
   }
   function showPanel(c) {
     var entry = entries[c.id] || {};
@@ -712,7 +753,8 @@
   }
   var Y = 3.6;
   function nodePos(c) {
-    var hy = (c.h != null ? c.h : c.y * Y) * ruinScale(c);
+    var hy = (c.h != null ? c.h : c.y * Y);
+    if (!c.overlay) hy *= ruinScale(c);
     if (!(plain && plainT > 0 && plain.id === c.id && displayRungs(c).length)) return [c.x, hy, c.z];
     var top = (displayRungs(c).length - 1) * 1.55;
     var t = plainT;
@@ -733,6 +775,11 @@
     function line(x1, y1, z1, x2, y2, z2, col, a) {
       edges.push(x1, y1, z1, col[0], col[1], col[2], a, x2, y2, z2, col[0], col[1], col[2], a);
     }
+    var stone = colors.stone || colors.mute;
+    (ground && ground.pillars || []).forEach(function (p) {
+      line(p.x, 0, p.z, p.x, p.h, p.z, stone, 0.9);
+      line(p.x + 0.28, 0, p.z + 0.28, p.x + 0.28, p.h, p.z + 0.28, stone, 0.45);
+    });
     if (ground && ground.ribbon) {
       var rb = ground.ribbon;
       line(rb.x0, rb.y, rb.z, rb.x1, rb.y, rb.z, colors.axiom, 0.7);
@@ -776,15 +823,15 @@
       var alpha = plain && plainT > 0.02 ? (plain.id === c.id ? 1 : 0.045) : (hoverId === c.id ? 1 : 0.9);
       if (plain && plainT < 0.2 && plain.id !== c.id) alpha = Math.min(alpha, 0.18);
       if (plain && plain.id === c.id) alpha = 1;
-      if (c.status === "missing" && f.st !== "missing" && !(plain && plain.id === c.id)) alpha = Math.min(alpha, 0.22);
-      if ((c.status === "statement-only" || c.status === "partly") && !f.st && !(plain && plain.id === c.id)) alpha = Math.min(alpha, 0.72);
+      if (!c.overlay && c.status === "missing" && f.st !== "missing" && !(plain && plain.id === c.id)) alpha = Math.min(alpha, 0.22);
+      if (!c.overlay && (c.status === "statement-only" || c.status === "partly") && !f.st && !(plain && plain.id === c.id)) alpha = Math.min(alpha, 0.72);
       var kind = c.status === "missing" ? 3 : ((c.status === "statement-only" || c.status === "partly") ? 1 : 0);
       pushPoint(p[0], p[1], p[2], nodeRgb(c, colors), alpha, kind, hoverId === c.id || (plain && plain.id === c.id));
       if (viewMode === "landscape" && !historyOnly && c.year != null && c.sx != null && (hoverId === c.id || (plain && plain.id === c.id))) {
         line(c.x, p[1], c.z, c.sx, c.sy, c.sz, colors.axiom, 0.9);
         audit.push({ kind: "link", id: c.id, ok: true });
       }
-      if (!show || c.status === "missing" || (plain && plainT > 0.35)) return;
+      if (c.overlay || c.status === "missing" || (plain && plainT > 0.35)) return;
       var base = ground && ground.yFloor != null ? ground.yFloor : 0;
       var top = p[1];
       if (top <= base + 0.35) return;
@@ -960,11 +1007,49 @@
       var dist = Math.hypot(ox + dir[0] * t, oy + dir[1] * t, oz + dir[2] * t);
       if (dist < bestD) { bestD = dist; best = c; }
     });
+    var pillar = pickPillar(a, dir, best ? bestD : limit);
+    if (pillar && (!best || pillar.dist + 0.15 < bestD)) return { pillar: pillar.pillar };
     return best;
+  }
+  function pickPillar(origin, dir, limit) {
+    if (!ground || !ground.pillars) return null;
+    var best = null, bestD = limit;
+    ground.pillars.forEach(function (p) {
+      var ox = origin[0] - p.x, oz = origin[2] - p.z;
+      var t = -(ox * dir[0] + (origin[1] - p.h * 0.5) * dir[1] + oz * dir[2]);
+      var y = origin[1] + dir[1] * t;
+      if (y < -0.4 || y > p.h + 0.6) return;
+      var dist = Math.hypot(ox + dir[0] * t, 0, oz + dir[2] * t);
+      if (dist < bestD) { bestD = dist; best = { pillar: p, dist: dist }; }
+    });
+    return best;
+  }
+  function placeTip(ev, tip) {
+    var stage = document.getElementById("stage").getBoundingClientRect();
+    var left = ev.clientX - stage.left + 14;
+    var top = ev.clientY - stage.top + 14;
+    if (left > stage.width - 260) left = ev.clientX - stage.left - 240;
+    tip.style.left = Math.max(8, left) + "px";
+    tip.style.top = Math.max(8, top) + "px";
   }
   function hoverAt(ev) {
     var tip = document.getElementById("mh-tip");
-    var c = pickNode(ev, 1.35);
+    var hit = pickNode(ev, 1.35);
+    if (hit && hit.pillar) {
+      hoverId = null;
+      if (!tip) return;
+      tip.hidden = false;
+      tip.textContent = "";
+      tip.appendChild(el("strong", hit.pillar.code + " " + hit.pillar.name));
+      tip.appendChild(el("span", (hit.pillar.documents || 0).toLocaleString("en-US") + " zbMATH documents"));
+      var tracked = 0;
+      concepts.forEach(function (c) { if (msc2(c.msc) === hit.pillar.code) tracked++; });
+      tip.appendChild(el("span", tracked ? tracked.toLocaleString("en-US") + " tracked" : "0 tracked in Lean"));
+      placeTip(ev, tip);
+      dirty = true; schedule();
+      return;
+    }
+    var c = hit;
     if (!c) {
       if (hoverId) { hoverId = null; dirty = true; schedule(); }
       if (tip) tip.hidden = true;
@@ -977,12 +1062,7 @@
     tip.appendChild(el("strong", c.title));
     tip.appendChild(el("span", statusPhrase(c)));
     tip.appendChild(el("span", (c.year != null ? String(c.year) : "Undated") + (c.msc ? " · MSC " + msc2(c.msc) : "") + " · depth " + c.depth));
-    var stage = document.getElementById("stage").getBoundingClientRect();
-    var left = ev.clientX - stage.left + 14;
-    var top = ev.clientY - stage.top + 14;
-    if (left > stage.width - 260) left = ev.clientX - stage.left - 240;
-    tip.style.left = Math.max(8, left) + "px";
-    tip.style.top = Math.max(8, top) + "px";
+    placeTip(ev, tip);
   }
   function tick() {
     var moving = false;
@@ -1024,7 +1104,8 @@
       if (drag && !drag.moved) {
         var hit = pickNode(ev, 1.15);
         hideTip();
-        if (hit) select(hit.id, false);
+        if (hit && hit.pillar) showBranch(hit.pillar);
+        else if (hit) select(hit.id, false);
       }
       drag = null;
     });
@@ -1578,6 +1659,28 @@
     }
     if (foot) foot.textContent = "";
   }
+  function renderLiterature() {
+    var host = document.getElementById("mh-lit");
+    if (!host || !literatureDoc) return;
+    host.textContent = "";
+    var total = literatureDoc.total_documents || 0;
+    var shown = (Math.round(total / 1e4) / 100).toFixed(2) + "M";
+    var head = document.createElement("p");
+    head.className = "xm-lit";
+    var sw = document.createElement("i");
+    sw.className = "xm-stone";
+    var b = document.createElement("b");
+    b.textContent = shown;
+    head.appendChild(sw);
+    head.appendChild(b);
+    head.appendChild(document.createTextNode(" (" + total.toLocaleString("en-US") + ") documents · " + ((literatureDoc.branches || []).length) + " MSC branches"));
+    host.appendChild(head);
+    var surface = auditDoc && auditDoc.surface ? auditDoc.surface : 0;
+    var cite = auditDoc && auditDoc.with_citation ? auditDoc.with_citation : 0;
+    var share = total ? (100 * cite / total) : 0;
+    var shareText = share < 0.01 ? "<0.01%" : (Math.round(share * 100) / 100) + "%";
+    host.appendChild(el("p", surface.toLocaleString("en-US") + " Mathlib declarations. " + cite.toLocaleString("en-US") + " docstrings cite a paper (" + shareText + " of these documents)."));
+  }
   function renderChips() {
     var host = document.getElementById("mh-chips");
     var cov = document.getElementById("mh-cov");
@@ -1637,6 +1740,7 @@
       renderBacklog();
       renderScale();
       renderChips();
+      renderLiterature();
       bindCopy();
       return;
     }
@@ -1794,7 +1898,7 @@
     if (!el) return;
     var span = datedSpan();
     if (span.lo == null || span.hi == null) return;
-    el.textContent = "Dated theorems span " + fmtYear(span.lo) + "–" + fmtYear(span.hi) + ". No later year is stored.";
+    el.textContent = "Drag to orbit. Log-scaled paper bars. Dated theorems span " + fmtYear(span.lo) + "–" + fmtYear(span.hi) + ".";
   }
   function maxDatedYear() {
     var hi = null;
@@ -1879,68 +1983,81 @@
       pushLabel(labels, "kernel", 0, 6.5, 0, "var(--xm-axiom)");
       ground = { radial: true, rMax: rUnknown + 1.5, sectors: sectors, labels: labels, yFloor: 0 };
     } else {
-      var xStep = 16, zStep = 12;
-      var tl = buildTimeline();
-      var ribbonY = historyOnly ? 0.2 : 6.5;
-      var ribbonZ = historyOnly ? -4 : -8;
-      concepts.forEach(function (c) {
-        var j = jitter(c.id || "");
-        var di = domainIndex(c.msc), ki = kindIndex(c.kind);
-        c.sx = null;
-        if (historyOnly) {
+      concepts.forEach(function (c) { c.overlay = false; c.sx = null; });
+      if (historyOnly) {
+        var tl = buildTimeline();
+        var ribbonY = 0.2, ribbonZ = -4;
+        concepts.forEach(function (c) {
+          var j = jitter(c.id || "");
+          var di = domainIndex(c.msc);
           c.x = xOnTimeline(tl, c.year) + j[0] * 0.4;
           c.z = (di - 4) * 8.5 + j[1] * 1.1;
           c.h = 0.8 + (c.unknown ? 0 : Math.min(c.depth || 0, 8) * 0.45);
-        } else {
-          c.x = di * xStep + j[0] * 3.2;
-          c.z = ki * zStep + j[1] * 2.2;
-          c.h = c.unknown ? 0.4 : 0.9 + Math.min(c.depth || 0, 14) * 0.38;
-          if (c.year != null) {
-            c.sx = xOnTimeline(tl, c.year);
-            c.sy = ribbonY;
-            c.sz = ribbonZ;
-          }
-        }
-      });
-      axioms.forEach(function (a, i) {
-        a.x = historyOnly ? 6 + i * 3 : 4 * xStep;
-        a.z = historyOnly ? -2 : 1.5 * zStep;
-        a.y = 0.4;
-      });
-      tl.ticks.forEach(function (tk, i) {
-        pushLabel(labels, tk.label, tk.x, ribbonY + (i % 2 ? 3.8 : 2.1), ribbonZ - 1.2, "", true);
-      });
-      if (historyOnly) {
+        });
+        axioms.forEach(function (a, i) { a.x = 6 + i * 3; a.z = -2; a.y = 0.4; });
+        tl.ticks.forEach(function (tk, i) {
+          pushLabel(labels, tk.label, tk.x, ribbonY + (i % 2 ? 3.8 : 2.1), ribbonZ - 1.2, "", true);
+        });
         DOMAINS.forEach(function (d, i) {
           pushLabel(labels, d.label, tl.x0, ribbonY, (i - 4) * 8.5, "", false, i);
         });
+        ground = {
+          yFloor: 0, labels: labels, ticks: tl.ticks, pillars: [],
+          ribbon: { x0: tl.x0, x1: tl.x1, y: ribbonY, z: ribbonZ }
+        };
       } else {
-        DOMAINS.forEach(function (d, i) { pushLabel(labels, d.label, i * xStep, 2.2, zStep * 3 + 6); });
-        KIND_LANES.forEach(function (k, i) { pushLabel(labels, k.label, -12, 1.5, i * zStep); });
-      }
-      var arcs = [];
-      if (!historyOnly) {
-        var buckets = {};
+        var macros = [
+          ["General", ["00", "01", "97"]],
+          ["Discrete", ["03", "05", "06", "08"]],
+          ["Number theory", ["11"]],
+          ["Algebra", ["12", "13", "15", "16", "17", "18", "19", "20", "22"]],
+          ["Geometry", ["14", "51", "52", "53", "54", "55", "57", "58"]],
+          ["Analysis", ["26", "28", "30", "31", "32", "33", "34", "35", "37", "39", "40", "41", "42", "43", "44", "45", "46", "47", "49"]],
+          ["Stochastic", ["60", "62", "65", "68"]],
+          ["Applied", ["70", "74", "76", "78", "80", "81", "82", "83", "85", "86", "90", "91", "92", "93", "94"]]
+        ];
+        var byLit = {};
+        ((literatureDoc && literatureDoc.branches) || []).forEach(function (b) { byLit[b.code] = b; });
+        var maxDocs = 1;
+        Object.keys(byLit).forEach(function (k) { if (byLit[k].documents > maxDocs) maxDocs = byLit[k].documents; });
+        var logMax = Math.log10(maxDocs + 1) || 1;
+        var grouped = {};
         concepts.forEach(function (c) {
-          if (c.year == null) return;
-          var di = domainIndex(c.msc);
-          (buckets[di] = buckets[di] || []).push(c);
+          var code = msc2(c.msc);
+          if (!byLit[code]) code = "";
+          (grouped[code] = grouped[code] || []).push(c);
         });
-        Object.keys(buckets).forEach(function (di) {
-          var list = buckets[di];
-          var years = list.map(function (c) { return c.year; }).sort(function (a, b) { return a - b; });
-          var mid = years[Math.floor(years.length / 2)];
-          var cx = 0, cy = 0, cz = 0;
-          list.forEach(function (c) { cx += c.x; cy += (c.h || 0) * 0.35; cz += c.z; });
-          var n = list.length || 1;
-          arcs.push({ x: cx / n, y: cy / n, z: cz / n, sx: xOnTimeline(tl, mid), sy: ribbonY, sz: ribbonZ });
+        var pillars = [];
+        var xGap = 5.4, zGap = 13;
+        macros.forEach(function (macro, mi) {
+          macro[1].forEach(function (code, bi) {
+            var lit = byLit[code] || { documents: 0, name: mscNames[code] || "" };
+            var h = 16 * Math.log10((lit.documents || 0) + 1) / logMax;
+            if (h < 0.8) h = 0.8;
+            var x = bi * xGap, z = mi * zGap;
+            pillars.push({ code: code, name: lit.name || mscNames[code] || "", x: x, z: z, h: h, documents: lit.documents || 0 });
+            (grouped[code] || []).forEach(function (c) {
+              var j = jitter(c.id || "");
+              c.overlay = true;
+              c.x = x + j[0] * 0.9;
+              c.z = z + j[1] * 0.9;
+              c.h = h + 1.5;
+            });
+          });
+          pushLabel(labels, macro[0], (macro[1].length - 1) * xGap * 0.5, 2.4, mi * zGap - 5);
         });
+        var looseX = 12 * xGap, looseZ = 0;
+        (grouped[""] || []).forEach(function (c) {
+          var j = jitter(c.id || "");
+          c.overlay = true;
+          c.x = looseX + j[0] * 2;
+          c.z = looseZ + j[1] * 2;
+          c.h = 3;
+        });
+        if ((grouped[""] || []).length) pushLabel(labels, "Unclassified", looseX, 2.4, looseZ - 4);
+        axioms.forEach(function (a, i) { a.x = -6; a.z = i * 2; a.y = 0.3; });
+        ground = { yFloor: 0, labels: labels, pillars: pillars, ticks: [], arcs: [] };
       }
-      ground = {
-        x0: 0, x1: tl.x1, z0: ribbonZ, z1: historyOnly ? 8 * 8 : 3 * zStep, yFloor: 0,
-        labels: labels, ticks: tl.ticks, arcs: arcs,
-        ribbon: { x0: tl.x0, x1: tl.x1, y: ribbonY, z: ribbonZ }
-      };
     }
     var note = document.getElementById("mh-date-note");
     if (note && dateDoc) {
@@ -1967,8 +2084,11 @@
     }
     concepts.forEach(function (c) {
       if (!inView(c)) return;
-      take(c.x, (c.h || 0) * (c.status === "missing" ? 0.2 : 1), c.z);
+      take(c.x, (c.h || 0) * (c.overlay || c.status !== "missing" ? 1 : 0.2), c.z);
     });
+    if (ground && ground.pillars) {
+      ground.pillars.forEach(function (p) { take(p.x, 0, p.z); take(p.x, p.h + 2, p.z); });
+    }
     if (ground && ground.ribbon) {
       take(ground.ribbon.x0, ground.ribbon.y, ground.ribbon.z);
       take(ground.ribbon.x1, ground.ribbon.y + 2, ground.ribbon.z);
@@ -2065,6 +2185,11 @@
       concepts: concepts.length, axioms: axioms.map(function (a) { return a.name; }),
       view: function () { return viewMode; },
       lines: function () { return lastAudit; },
+      pillars: function () { return (ground && ground.pillars) || []; },
+      openBranch: function (code) {
+        var p = ((ground && ground.pillars) || []).filter(function (x) { return x.code === code; })[0];
+        if (p) showBranch(p);
+      },
       select: function (id) { select(id, false); goStage(); },
       filterStatus: setStatus,
       filterMsc: setMsc,
@@ -2109,7 +2234,8 @@
     fetch(asset("environment.json")).then(function (r) { return r.ok ? r.json() : { concepts: {} }; }),
     fetch(asset("audit.json")).then(function (r) { return r.ok ? r.json() : null; }),
     fetch(asset("dates.json")).then(function (r) { return r.ok ? r.json() : null; }),
-    fetch(asset("canon.json")).then(function (r) { return r.ok ? r.json() : null; })
+    fetch(asset("canon.json")).then(function (r) { return r.ok ? r.json() : null; }),
+    fetch(asset("literature.json")).then(function (r) { return r.ok ? r.json() : null; })
   ]).then(function (parts) {
     entryList = parts[1].entries || [];
     mscNames = parts[1].msc_names || {};
@@ -2119,6 +2245,7 @@
     auditDoc = parts[4];
     dateDoc = parts[5];
     canonDoc = parts[6];
+    literatureDoc = parts[7];
     boot(parts[0]);
   }).catch(function (err) {
     if (fallback) { fallback.hidden = false; fallback.appendChild(el("p", "The graph did not load (" + err.message + ").")); }

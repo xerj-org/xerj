@@ -174,10 +174,15 @@ def _decl_files(lean_root: Path, batteries_root: Path, mathlib_root: Path,
     return out
 
 
+def _msc2(code: str) -> str:
+    match = re.match(r"(\d{1,2})", str(code).strip())
+    return match.group(1).zfill(2) if match else ""
+
+
 def _area_label(entry: dict, decl_path: str, msc_names: dict) -> str:
     codes = entry.get("msc") or []
     if codes:
-        top = str(codes[0])[:2]
+        top = _msc2(codes[0])
         name = msc_names.get(top) or msc_names.get(str(codes[0]))
         if name:
             return f"{top} {name}"
@@ -438,7 +443,7 @@ def build(entries: list[dict], mathlib_root: Path, formal_root: Path | None,
             "status": entry["formalization_status"],
             "kind": entry["kind"],
             "area": area,
-            "msc": (str(entry["msc"][0])[:2] if entry.get("msc") else ""),
+            "msc": (_msc2(entry["msc"][0]) if entry.get("msc") else ""),
             "depth": depth if depth is not None else -1,
             "unknown": depth is None,
             "dependsOn": depends,

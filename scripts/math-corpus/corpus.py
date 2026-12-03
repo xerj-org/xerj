@@ -85,8 +85,13 @@ def parse_wikilink(raw: str):
 
 
 def toplevel_msc(code: str) -> str:
-    match = re.match(r"(\d{2})", str(code).strip())
-    return match.group(1) if match else ""
+    """MSC 2020 two-digit section. A one-digit code is zero-padded.
+
+    formal-conjectures writes ``AMS 5`` for combinatorics. That is section
+    05, not an unknown code.
+    """
+    match = re.match(r"(\d{1,2})", str(code).strip())
+    return match.group(1).zfill(2) if match else ""
 
 
 def _strings(value) -> list[str]:
@@ -187,9 +192,11 @@ class Entry:
         self.add_link(label or page, wiki_url(page), "wikipedia")
 
     def add_msc(self, code: str):
-        code = str(code).strip()
-        if code and code not in self.msc:
-            self.msc.append(code)
+        raw = str(code).strip()
+        if re.fullmatch(r"\d", raw):
+            raw = raw.zfill(2)
+        if raw and raw not in self.msc:
+            self.msc.append(raw)
 
     def add_section(self, source: str, path: list[str]):
         row = {"source": source, "path": list(path)}
