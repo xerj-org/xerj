@@ -105,7 +105,7 @@
   var hoverId = null;
   var cam = { yaw: 0.15, pitch: 0.45, dist: 42, tx: 20, ty: 6, tz: 0 };
   var homeCam = null, targetCam = null;
-  var plain = null, plainT = 0, wantPlain = 0, walkOn = false, frames = 0, dirty = true, raf = 0;
+  var plain = null, plainT = 0, wantPlain = 0, walkOn = false, frames = 0, dirty = true, raf = 0, lastAudit = [];
   var reduced = false;
   try { reduced = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
   var PAPER = "#EDE9DF";
@@ -657,7 +657,7 @@
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
     return p;
   }
-  var PVS = "attribute vec3 aPos;attribute vec3 aRgb;attribute vec3 aMeta;uniform mat4 uMVP;uniform float uScale;varying vec3 vRgb;varying vec3 vMeta;void main(){gl_Position=uMVP*vec4(aPos,1.0);float size=5.5;if(aMeta.x>2.5)size=4.5;else if(aMeta.x>1.5)size=12.0;else if(aMeta.x>0.5)size=7.5;if(aMeta.z>0.5)size=size+6.0;gl_PointSize=size*uScale;vRgb=aRgb;vMeta=aMeta;}";
+  var PVS = "attribute vec3 aPos;attribute vec3 aRgb;attribute vec3 aMeta;uniform mat4 uMVP;uniform float uScale;varying vec3 vRgb;varying vec3 vMeta;void main(){gl_Position=uMVP*vec4(aPos,1.0);float size=8.0;if(aMeta.x>2.5)size=6.5;else if(aMeta.x>1.5)size=14.0;else if(aMeta.x>0.5)size=10.0;if(aMeta.z>0.5)size=size+7.0;gl_PointSize=size*uScale;vRgb=aRgb;vMeta=aMeta;}";
   var PFS = "precision mediump float;varying vec3 vRgb;varying vec3 vMeta;void main(){if(vMeta.y<0.0)discard;vec2 p=gl_PointCoord*2.0-1.0;float r=dot(p,p);float k=vMeta.x;if(k>0.5&&k<1.5){if(r>1.0||r<0.34)discard;}else if(k>2.5){if(r>1.0||r<0.46)discard;}else if(r>1.0)discard;float a=vMeta.y*smoothstep(1.0,0.55,r);vec3 col=vRgb;if(k>1.5&&k<2.5&&r<0.22)col=vec3(1.0);gl_FragColor=vec4(col,a);}";
   var LVS = "attribute vec3 aPos;attribute vec4 aCol;uniform mat4 uMVP;varying vec4 vCol;void main(){gl_Position=uMVP*vec4(aPos,1.0);vCol=aCol;}";
   var LFS = "precision mediump float;varying vec4 vCol;void main(){gl_FragColor=vCol;}";
@@ -724,7 +724,7 @@
     resize();
     var colors = palette();
     var f = filters();
-    var pos = [], rgb = [], meta = [], edges = [];
+    var pos = [], rgb = [], meta = [], edges = [], audit = [];
     function pushPoint(x, y, z, col, alpha, kind, emph) {
       pos.push(x, y, z);
       rgb.push(col[0], col[1], col[2]);
@@ -740,9 +740,22 @@
         line(tk.x, rb.y, rb.z, tk.x, rb.y + 1.1, rb.z, colors.axiom, 0.55);
       });
     }
-    if (!f.st) (ground && ground.arcs || []).forEach(function (a) {
-      line(a.sx, a.sy, a.sz, a.x, a.y, a.z, colors.axiom, 0.12);
-    });
+    if (viewMode === "landscape" && !historyOnly && ground && ground.ribbon) {
+      var buckets = {};
+      concepts.forEach(function (c) {
+        if (c.year == null || c.sx == null || !passes(c, f) || !inView(c)) return;
+        var di = domainIndex(c.msc);
+        var bag = buckets[di] || (buckets[di] = []);
+        bag.push(c);
+      });
+      Object.keys(buckets).forEach(function (di) {
+        var list = buckets[di];
+        list.sort(function (a, b) { return a.year - b.year; });
+        var c = list[Math.floor(list.length / 2)];
+        line(c.x, (c.h || 0) * ruinScale(c), c.z, c.sx, c.sy, c.sz, colors.axiom, 0.16);
+        audit.push({ kind: "arc", id: c.id, ok: passes(c, f) && inView(c) && c.sx != null });
+      });
+    }
     if (!f.st) axioms.forEach(function (a) {
       var on = plain && plain.spine && plain.spine[0] && plain.spine[0].name === a.name;
       var x = a.x, y = a.y || 0, z = a.z;
@@ -767,8 +780,9 @@
       if ((c.status === "statement-only" || c.status === "partly") && !f.st && !(plain && plain.id === c.id)) alpha = Math.min(alpha, 0.72);
       var kind = c.status === "missing" ? 3 : ((c.status === "statement-only" || c.status === "partly") ? 1 : 0);
       pushPoint(p[0], p[1], p[2], nodeRgb(c, colors), alpha, kind, hoverId === c.id || (plain && plain.id === c.id));
-      if (show && viewMode === "landscape" && !historyOnly && c.year != null && c.sx != null && (hoverId === c.id || (plain && plain.id === c.id))) {
-        line(c.x, c.h || 0, c.z, c.sx, c.sy, c.sz, colors.axiom, 0.9);
+      if (viewMode === "landscape" && !historyOnly && c.year != null && c.sx != null && (hoverId === c.id || (plain && plain.id === c.id))) {
+        line(c.x, p[1], c.z, c.sx, c.sy, c.sz, colors.axiom, 0.9);
+        audit.push({ kind: "link", id: c.id, ok: true });
       }
       if (!show || c.status === "missing" || (plain && plainT > 0.35)) return;
       var base = ground && ground.yFloor != null ? ground.yFloor : 0;
@@ -823,6 +837,7 @@
     attrib(metaBuf, "aMeta", meta, 3);
     gl.drawArrays(gl.POINTS, 0, pos.length / 3);
     labels(mvp, f);
+    lastAudit = audit;
   }
 
   function project(mvp, x, y, z) {
@@ -835,31 +850,49 @@
   }
   function labels(mvp, f) {
     labelLayer.textContent = "";
-    function add(text, x, y, z, color, align) {
-      var s = project(mvp, x, y, z); if (!s) return;
-      if (s[0] < -20 || s[1] < -20 || s[0] > canvas.getBoundingClientRect().width + 20) return;
-      var span = document.createElement("span");
-      span.textContent = text; span.style.left = s[0] + "px"; span.style.top = s[1] + "px";
-      if (align === "left") span.style.transform = "translate(-8px, -50%) translateX(-100%)";
-      if (color) span.style.color = color;
-      labelLayer.appendChild(span);
+    var rect = canvas.getBoundingClientRect();
+    var W = Math.max(40, rect.width), H = Math.max(40, rect.height);
+    var queued = [];
+    function queue(text, x, y, z, color) {
+      if (!text) return;
+      var s = project(mvp, x, y, z);
+      if (!s) {
+        var e = eye();
+        s = project(mvp, e[0] + (x - e[0]) * 0.05, e[1] + (y - e[1]) * 0.05, e[2] + (z - e[2]) * 0.05);
+      }
+      if (!s) s = [W * 0.5, 18];
+      var half = Math.min(W * 0.42, Math.max(24, String(text).length * 3.5));
+      s[0] = Math.max(half + 4, Math.min(W - half - 4, s[0]));
+      s[1] = Math.max(12, Math.min(H - 12, s[1]));
+      queued.push({ text: String(text), s: s, color: color || "" });
     }
     if (plain && plain.spine && plainT > 0.4) {
       displayRungs(plain).forEach(function (s, i) {
-        add(s.label, -0.15, i * 1.55, 0, s.axiom ? "var(--xm-axiom)" : "var(--xm-proved)", "left");
+        queue(s.label, -0.15, i * 1.55, 0, s.axiom ? "var(--xm-axiom)" : "var(--xm-proved)");
       });
-      return;
     }
     if (ground && ground.labels) {
-      var used = [];
       ground.labels.forEach(function (lab) {
-        var s = project(mvp, lab.x, lab.y, lab.z);
-        if (!s) return;
-        if (!lab.tick && used.some(function (p) { return Math.abs(p[0] - s[0]) < 96 && Math.abs(p[1] - s[1]) < 14; })) return;
-        used.push(s);
-        add(lab.text, lab.x, lab.y, lab.z, lab.color || "var(--xm-ink)");
+        queue(lab.text, lab.x, lab.y, lab.z, lab.color || "var(--xm-ink)");
       });
     }
+    var used = [];
+    queued.forEach(function (it) {
+      var guard = 0;
+      while (guard < 14 && used.some(function (p) {
+        return Math.abs(p[0] - it.s[0]) < 8 && Math.abs(p[1] - it.s[1]) < 13;
+      })) {
+        it.s[1] = Math.min(H - 12, it.s[1] + 14);
+        guard++;
+      }
+      used.push([it.s[0], it.s[1]]);
+      var span = document.createElement("span");
+      span.textContent = it.text;
+      span.style.left = it.s[0] + "px";
+      span.style.top = it.s[1] + "px";
+      if (it.color) span.style.color = it.color;
+      labelLayer.appendChild(span);
+    });
   }
 
   function resize() {
@@ -896,7 +929,7 @@
   }
   function hoverAt(ev) {
     var tip = document.getElementById("mh-tip");
-    var c = pickNode(ev, 0.9);
+    var c = pickNode(ev, 1.35);
     if (!c) {
       if (hoverId) { hoverId = null; dirty = true; schedule(); }
       if (tip) tip.hidden = true;
@@ -954,7 +987,7 @@
     });
     canvas.addEventListener("pointerup", function (ev) {
       if (drag && !drag.moved) {
-        var hit = pickNode(ev, 0.7);
+        var hit = pickNode(ev, 1.15);
         hideTip();
         if (hit) select(hit.id, false);
       }
@@ -1040,11 +1073,13 @@
       .observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     function fitStage() {
       var stage = document.getElementById("stage");
-      if (!stage || window.scrollY > 8) return;
-      var top = stage.getBoundingClientRect().top;
-      var avail = Math.round(window.innerHeight - top - 10);
-      if (avail < 260) avail = 260;
-      stage.style.height = avail + "px";
+      var wrap = stage && stage.querySelector(".xm-canvas-wrap");
+      if (!stage || !wrap || window.scrollY > 8) return;
+      var top = wrap.getBoundingClientRect().top;
+      var avail = Math.round(window.innerHeight - top - 8);
+      if (avail < 300) avail = 300;
+      wrap.style.height = avail + "px";
+      stage.style.height = "auto";
       dirty = true; schedule();
     }
     fitStage();
@@ -1703,6 +1738,24 @@
     if (y < 0) return Math.abs(y) + " BCE";
     return String(y);
   }
+  function datedSpan() {
+    var lo = null, hi = null;
+    var src = (dateDoc && dateDoc.entries) || {};
+    Object.keys(src).forEach(function (id) {
+      var y = src[id] && src[id].year;
+      if (typeof y !== "number") return;
+      if (lo == null || y < lo) lo = y;
+      if (hi == null || y > hi) hi = y;
+    });
+    return { lo: lo, hi: hi };
+  }
+  function writeSpanNote() {
+    var el = document.getElementById("mh-span");
+    if (!el) return;
+    var span = datedSpan();
+    if (span.lo == null || span.hi == null) return;
+    el.textContent = "Dated theorems in this corpus span " + fmtYear(span.lo) + "–" + fmtYear(span.hi) + ". No later year is stored.";
+  }
   function maxDatedYear() {
     var hi = null;
     var src = (dateDoc && dateDoc.entries) || {};
@@ -1783,7 +1836,7 @@
       pushLabel(labels, "kernel", 0, 6.5, 0, "var(--xm-axiom)");
       ground = { radial: true, rMax: rUnknown + 1.5, sectors: sectors, labels: labels, yFloor: 0 };
     } else {
-      var xStep = 14, zStep = 10;
+      var xStep = 16, zStep = 12;
       var tl = buildTimeline();
       var ribbonY = historyOnly ? 0.2 : 6.5;
       var ribbonZ = historyOnly ? -4 : -8;
@@ -1792,9 +1845,9 @@
         var di = domainIndex(c.msc), ki = kindIndex(c.kind);
         c.sx = null;
         if (historyOnly) {
-          c.x = xOnTimeline(tl, c.year) + j[0] * 0.35;
-          c.z = (di - 4) * 3.2 + j[1] * 0.7;
-          c.h = 0.35 + (c.unknown ? 0 : Math.min(c.depth || 0, 10) * 0.16);
+          c.x = xOnTimeline(tl, c.year) + j[0] * 0.4;
+          c.z = (di - 4) * 8.5 + j[1] * 1.1;
+          c.h = 0.8 + (c.unknown ? 0 : Math.min(c.depth || 0, 8) * 0.45);
         } else {
           c.x = di * xStep + j[0] * 3.2;
           c.z = ki * zStep + j[1] * 2.2;
@@ -1816,7 +1869,7 @@
       });
       if (historyOnly) {
         DOMAINS.forEach(function (d, i) {
-          pushLabel(labels, d.label, -4, 0.5, (i - 4) * 9);
+          pushLabel(labels, d.label, -2, 1.5, (i - 4) * 8.5);
         });
       } else {
         DOMAINS.forEach(function (d, i) { pushLabel(labels, d.label, i * xStep, 2.2, zStep * 3 + 6); });
@@ -1860,6 +1913,7 @@
         "Cyan is formalized with no sorryAx. Amber is statement only, partly formalized, or uses sorryAx. " +
         "A coral ring is missing. A hollow ring has no extracted walk. Gold is a kernel axiom.";
     }
+    writeSpanNote();
   }
   function frameCamera() {
     var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9;
@@ -1882,13 +1936,13 @@
       x0 -= 12; x1 += 12;
     }
     var sx = Math.max(12, x1 - x0), sy = Math.max(6, y1 - y0), sz = Math.max(12, z1 - z0);
-    var yaw = 0.7, pitch = 0.68, mul = 1.12;
-    if (viewMode === "radial") { yaw = 0.4; pitch = 0.95; mul = 1.02; }
-    if (viewMode === "landscape" && historyOnly) { yaw = 0.16; pitch = 0.46; mul = 0.82; }
+    var yaw = 0.62, pitch = 0.84, mul = 0.88;
+    if (viewMode === "radial") { yaw = 0.38; pitch = 0.92; mul = 0.9; }
+    if (viewMode === "landscape" && historyOnly) { yaw = 0.42; pitch = 0.95; mul = 0.72; }
     homeCam = {
       yaw: yaw, pitch: pitch,
-      dist: Math.max(sx, sz, sy * 1.2) * mul,
-      tx: (x0 + x1) / 2, ty: y0 + (y1 - y0) * 0.36, tz: (z0 + z1) / 2
+      dist: Math.max(sx, sz * 0.85, sy * 1.1) * mul,
+      tx: (x0 + x1) / 2, ty: y0 + (y1 - y0) * 0.46, tz: (z0 + z1) / 2
     };
     cam = { yaw: homeCam.yaw, pitch: homeCam.pitch, dist: homeCam.dist, tx: homeCam.tx, ty: homeCam.ty, tz: homeCam.tz };
   }
@@ -1961,6 +2015,7 @@
       get frames() { return frames; }, ready: true,
       concepts: concepts.length, axioms: axioms.map(function (a) { return a.name; }),
       view: function () { return viewMode; },
+      lines: function () { return lastAudit; },
       select: function (id) { select(id, false); goStage(); },
       filterStatus: setStatus,
       filterMsc: setMsc,

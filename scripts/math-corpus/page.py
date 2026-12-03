@@ -294,10 +294,11 @@ def render(doc: dict) -> str:
     display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin: 0 5px 0 12px; vertical-align: 0;
   }}
   .xm-legend i:first-child {{ margin-left: 0; }}
-  .xm-hint {{
-    margin: 0 0 2px; text-align: center;
-    font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 11px; color: #6d675c;
+  .xm-hint, .xm-span {{
+    margin: 0; text-align: center;
+    font-family: "IBM Plex Sans", Inter, sans-serif; font-size: 12px; color: #6d675c;
   }}
+  .xm-span {{ margin: 0 0 4px; }}
   .xm-filter[hidden] {{ display: none; }}
   .xm-filter {{
     display: inline-flex; align-items: center; gap: 6px;
@@ -323,7 +324,7 @@ def render(doc: dict) -> str:
     font: 16px Inter, system-ui, sans-serif; padding: 8px 0;
   }}
   #mh-hits {{
-    position: static; max-width: none; margin-top: 6px; max-height: 220px; overflow: auto;
+    position: static; max-width: none; margin-top: 6px; max-height: none; overflow: visible;
   }}
   .xm-scale-row {{
     display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin: 8px 0 16px;
@@ -377,8 +378,9 @@ def render(doc: dict) -> str:
   #mh-tip strong {{ display: block; font-family: "Big Shoulders Display", Inter, sans-serif; font-size: 22px; font-weight: 700; line-height: 0.95; }}
   #mh-tip span {{ display: block; color: var(--xm-mute); }}
   #mh-panel {{
-    position: relative; flex: 0 0 320px; width: 320px; max-width: 100%;
-    overflow-x: hidden; overflow-y: auto; border-left: 1px solid rgba(20, 20, 19, 0.12);
+    position: relative; flex: 0 0 340px; width: 340px; max-width: 100%;
+    overflow: visible; height: auto; max-height: none; align-self: flex-start;
+    border-left: 1px solid rgba(20, 20, 19, 0.12);
     background: transparent; padding: 4px 12px 16px; font-family: "IBM Plex Sans", Inter, sans-serif;
   }}
   #mh-panel[hidden] {{ display: none; }}
@@ -430,7 +432,7 @@ def render(doc: dict) -> str:
   #mh-panel li {{ margin: 2px 0; }}
   #mh-hits {{
     position: static; z-index: 2; margin: 10px 0 0; padding: 0; list-style: none;
-    background: transparent; border: 0; max-height: 240px; overflow: auto;
+    background: transparent; border: 0; max-height: none; overflow: visible;
   }}
   #mh-hits button {{
     display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
@@ -580,7 +582,7 @@ def render(doc: dict) -> str:
   @media (max-width: 800px) {{
     .mh-stage {{ height: 68vh; min-height: 360px; max-height: none; flex-direction: column; }}
     #mh-graph {{ height: 100%; min-height: 320px; }}
-    #mh-panel {{ position: relative; flex: none; width: auto; height: auto; max-height: 46vh; border-left: 0; border-top: 1px solid rgba(20, 20, 19, 0.12); }}
+    #mh-panel {{ position: relative; flex: none; width: auto; height: auto; max-height: none; overflow: visible; border-left: 0; border-top: 1px solid rgba(20, 20, 19, 0.12); }}
     #mh-backlog, .xm-drawer ul {{ display: block; columns: 1; }}
     .xm-key {{ position: static; margin: 8px; }}
     .mh-bar-row {{ grid-template-columns: 1fr; }}
@@ -648,6 +650,7 @@ def render(doc: dict) -> str:
   </div>
   <p class="xm-legend"><i style="background:#0F766E"></i>Formalized in Lean<i style="background:#B45309"></i>Statement only<i style="background:#991B1B"></i>Missing</p>
   <p class="xm-hint">Drag to orbit</p>
+  <p class="xm-span" id="mh-span"></p>
   <div class="mh-stage" id="stage">
     <div class="xm-canvas-wrap">
       <canvas id="mh-graph" tabindex="0" aria-label="Three-dimensional map. Solid teal is formalized. Ochre frames are statement only. Faint marks are missing. Drag to orbit. Plus and minus zoom. Escape closes the detail."></canvas>
