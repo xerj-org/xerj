@@ -8,15 +8,15 @@
   {
    "repo": "stepdown-rule",
    "url": "https://github.com/graffhyrum/stepdown-rule",
-   "sha": "20e9ef8d830003bbff4b0488c4481aa46f70c216",
-   "licence": "MIT (LICENSE file at pin 20e9ef8d8300, GitHub licence API 2026-12-02)",
+   "sha": "e4da072060b64c7dce85c75c256339a9aa9916dc",
+   "licence": "MIT (LICENSE file at pin e4da072060b6, GitHub licence API 2026-12-03)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T01:58Z",
     "consent_receipt": "ff6d08d848e9",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T01:58Z (receipt ff6d08d848e9); pinned to the default-branch head. LICENSE file at pin 20e9ef8d8300 detected as MIT by the GitHub licence API on 2026-12-02; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T01:58Z (receipt ff6d08d848e9); pinned to the default-branch head. LICENSE file at pin e4da072060b6 detected as MIT by the GitHub licence API on 2026-12-03; used under that licence with attribution."
    }
   }
  ]
