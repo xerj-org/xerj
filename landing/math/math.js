@@ -1111,9 +1111,9 @@
       var wrap = stage && stage.querySelector(".xm-canvas-wrap");
       if (!stage || !wrap || window.scrollY > 8) return;
       var top = wrap.getBoundingClientRect().top;
-      var floorH = window.innerHeight >= 860 ? 620 : 520;
-      var avail = Math.round(window.innerHeight - top - 4);
-      if (avail < floorH) avail = floorH;
+      var avail = Math.round(window.innerHeight - top - 8);
+      if (avail < 280) avail = 280;
+      if (avail > 680) avail = 680;
       wrap.style.height = avail + "px";
       stage.style.height = "auto";
       frameCamera();
@@ -1590,9 +1590,9 @@
     var total = concepts.length;
     if (cov) cov.textContent = pctOf(counts.formalized, total, 1) + "%";
     var rows = [
-      ["formalized", "#0F766E", "Formalized", counts.formalized],
+      ["formalized", "#0F766E", "Formalized in Lean", counts.formalized],
       ["statement-only", "#B45309", "Statement only", counts["statement-only"]],
-      ["missing", "#8F2427", "Missing", counts.missing]
+      ["missing", "#991B1B", "Missing", counts.missing]
     ];
     host.textContent = "";
     rows.forEach(function (row) {
@@ -1600,6 +1600,8 @@
       btn.type = "button";
       btn.className = "xm-metric";
       btn.dataset.st = row[0];
+      var sw = document.createElement("i");
+      sw.style.background = row[1];
       var b = document.createElement("b");
       b.textContent = pctOf(row[3], total, 1) + "%";
       b.style.color = row[1];
@@ -1607,6 +1609,7 @@
       s.textContent = row[2];
       var em = document.createElement("em");
       em.textContent = row[3].toLocaleString("en-US");
+      btn.appendChild(sw);
       btn.appendChild(b);
       btn.appendChild(s);
       btn.appendChild(em);
@@ -1791,7 +1794,7 @@
     if (!el) return;
     var span = datedSpan();
     if (span.lo == null || span.hi == null) return;
-    el.textContent = "Dated theorems in this corpus span " + fmtYear(span.lo) + "–" + fmtYear(span.hi) + ". No later year is stored.";
+    el.textContent = "Dated theorems span " + fmtYear(span.lo) + "–" + fmtYear(span.hi) + ". No later year is stored.";
   }
   function maxDatedYear() {
     var hi = null;

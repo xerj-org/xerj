@@ -253,27 +253,49 @@ def render(doc: dict) -> str:
     font-family: "Big Shoulders Display", Inter, sans-serif; font-weight: 800; font-size: 40px;
     line-height: 0.92; margin: 28px 0 8px; text-transform: none;
   }}
+  .xm-hero {{
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 16px;
+    margin: 0 0 8px;
+  }}
+  .xm-hero-copy {{ min-width: 0; }}
+  .xm-hero-tools {{
+    display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex: 0 0 auto;
+  }}
+  .xm-work {{
+    display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 8px 16px; align-items: stretch;
+  }}
+  .xm-side {{
+    border-right: 1px solid rgba(20, 20, 19, 0.12); padding: 2px 12px 0 0; background: transparent;
+  }}
   .xm-metrics {{
-    display: flex; flex-wrap: wrap; gap: 2px 28px; margin: 0 0 4px;
+    display: flex; flex-direction: column; gap: 0; margin: 0;
   }}
   .xm-metric {{
-    display: block; text-align: left; background: transparent; color: #141413;
-    border: 0; border-bottom: 2px solid transparent; border-radius: 0;
-    padding: 0 2px 4px; cursor: pointer;
+    display: grid; grid-template-columns: 12px 1fr auto; grid-template-rows: auto auto;
+    column-gap: 8px; row-gap: 0; width: 100%; text-align: left;
+    background: transparent; color: #141413; border: 0;
+    border-bottom: 1px solid rgba(20, 20, 19, 0.12); border-radius: 0;
+    padding: 8px 0; cursor: pointer;
+  }}
+  .xm-metric i {{
+    grid-row: 1 / span 2; align-self: center; width: 10px; height: 10px; border-radius: 50%;
   }}
   .xm-metric b {{
-    display: block; font-family: "Big Shoulders Display", Inter, sans-serif;
-    font-weight: 800; font-size: clamp(26px, 2.4vw, 32px); line-height: 0.84; letter-spacing: -0.03em;
+    grid-column: 2; font-family: "Big Shoulders Display", Inter, sans-serif;
+    font-weight: 800; font-size: 28px; line-height: 0.86; letter-spacing: -0.03em;
   }}
   .xm-metric span {{
-    display: inline; margin-left: 8px; font-family: "IBM Plex Sans", Inter, sans-serif;
-    font-size: 14px; font-weight: 500;
+    grid-column: 2; font-family: "IBM Plex Sans", Inter, sans-serif;
+    font-size: 13px; font-weight: 500;
   }}
   .xm-metric em {{
-    display: inline; margin-left: 6px; font-style: normal;
+    grid-column: 3; grid-row: 1 / span 2; align-self: center; font-style: normal;
     font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12px; color: #5c574e;
   }}
-  .xm-metric[aria-pressed="true"] {{ border-bottom-color: currentColor; }}
+  .xm-metric[aria-pressed="true"] {{ background: rgba(20, 20, 19, 0.045); }}
+  .xm-side .xm-hint, .xm-side .xm-span {{
+    display: block; text-align: left; margin: 8px 0 0; font-size: 12px; color: #6d675c;
+  }}
   .mh-stage {{
     position: relative; display: flex; align-items: stretch; gap: 0;
     height: calc(100vh - 210px); min-height: 300px; max-height: none;
@@ -285,7 +307,7 @@ def render(doc: dict) -> str:
     min-height: 30px; margin: 0 0 2px;
   }}
   .xm-tool-extra {{
-    position: absolute; right: 0; top: 0; display: flex; gap: 6px; align-items: center;
+    position: static; display: flex; gap: 6px; align-items: center;
   }}
   .xm-meta {{
     display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 2px 14px;
@@ -584,6 +606,12 @@ def render(doc: dict) -> str:
   html[data-theme="night"] .xm-fig0 {{ border-color: var(--xm-line); }}
   html[data-theme="night"] .xm-snap, html[data-theme="night"] .xm-readout .frac {{ color: var(--xm-mute); }}
   html[data-theme="night"] .xm-pill {{ border-bottom-color: var(--xm-line); }}
+  @media (max-width: 960px) {{
+    .xm-hero {{ flex-direction: column; align-items: flex-start; }}
+    .xm-hero-tools {{ align-items: flex-start; }}
+    .xm-work {{ grid-template-columns: 1fr; }}
+    .xm-side {{ border-right: 0; border-bottom: 1px solid rgba(20, 20, 19, 0.12); padding: 0 0 8px; }}
+  }}
   @media (max-width: 800px) {{
     .mh-stage {{ height: 68vh; min-height: 360px; max-height: none; flex-direction: column; }}
     #mh-graph {{ height: 100%; min-height: 320px; }}
@@ -595,18 +623,35 @@ def render(doc: dict) -> str:
     .xm-fold {{ grid-template-columns: 1fr; }}
     .xm-fig0 h2 {{ font-size: 22px; }}
     .xm-band, .xm-scale-row {{ grid-template-columns: 1fr; }}
-    .xm-metrics {{ gap: 16px 24px; }}
-    .xm-stage-tools {{ justify-content: flex-start; }}
+    .xm-hero {{ flex-direction: column; align-items: flex-start; }}
+    .xm-hero-tools, .xm-stage-tools {{ align-items: flex-start; }}
+    .xm-work {{ grid-template-columns: 1fr; }}
+    .xm-side {{ border-right: 0; border-bottom: 1px solid rgba(20, 20, 19, 0.12); padding: 0 0 8px; }}
   }}
 </style>
 </head>
 <body>
 <nav class="nav" aria-label="Primary"></nav>
 <main class="mh" id="top">
-  <p class="xm-eyebrow" id="mh-eyebrow">Updated</p>
-  <h1>Xerj Math</h1>
-  <p class="mh-lead">{_e(MISSION)}</p>
-  <div class="xm-metrics" id="mh-chips" role="group" aria-label="Coverage"></div>
+  <header class="xm-hero">
+    <div class="xm-hero-copy">
+      <p class="xm-eyebrow" id="mh-eyebrow">Updated</p>
+      <h1>Xerj Math</h1>
+      <p class="mh-lead">{_e(MISSION)}</p>
+    </div>
+    <div class="xm-hero-tools">
+      <div class="xm-switch" id="mh-switch" role="tablist" aria-label="Observatory layout">
+        <button type="button" role="tab" data-view="landscape" aria-pressed="true">Landscape + history</button>
+        <button type="button" role="tab" data-view="history" aria-pressed="false">History only</button>
+        <button type="button" role="tab" data-view="radial" aria-pressed="false">Radial atlas</button>
+      </div>
+      <div class="xm-tool-extra">
+        <button type="button" id="mh-zoom-out" aria-label="Zoom out">−</button>
+        <button type="button" id="mh-zoom-in" aria-label="Zoom in">+</button>
+        <button type="button" id="mh-reset">Reset</button>
+      </div>
+    </div>
+  </header>
   <section id="observatory" aria-labelledby="obs-title">
   <h2 class="xm-sr" id="obs-title">Observatory</h2>
   <p class="xm-sr" id="obs-dek"></p>
@@ -640,32 +685,22 @@ def render(doc: dict) -> str:
       <input id="mh-d1" type="range" min="0" max="19" value="19" aria-label="Maximum declaration distance from an axiom">
     </label>
   </div>
-  <div class="xm-stage-tools">
-    <div class="xm-switch" id="mh-switch" role="tablist" aria-label="Observatory layout">
-      <button type="button" role="tab" data-view="landscape" aria-pressed="true">Landscape + history</button>
-      <button type="button" role="tab" data-view="history" aria-pressed="false">History only</button>
-      <button type="button" role="tab" data-view="radial" aria-pressed="false">Radial atlas</button>
-    </div>
-    <div class="xm-tool-extra">
-      <span class="xm-filter" id="mh-filter" hidden></span>
-      <button type="button" id="mh-zoom-out" aria-label="Zoom out">−</button>
-      <button type="button" id="mh-zoom-in" aria-label="Zoom in">+</button>
-      <button type="button" id="mh-reset">Reset</button>
+  <div class="xm-work">
+    <aside class="xm-side">
+      <div class="xm-metrics" id="mh-chips" role="group" aria-label="Coverage"></div>
+      <p class="xm-filter" id="mh-filter" hidden></p>
+      <p class="xm-hint">Drag to orbit</p>
+      <p class="xm-span" id="mh-span"></p>
+    </aside>
+    <div class="mh-stage" id="stage">
+      <div class="xm-canvas-wrap">
+        <canvas id="mh-graph" tabindex="0" aria-label="Three-dimensional map. Solid teal is formalized. Ochre frames are statement only. Faint marks are missing. Drag to orbit. Plus and minus zoom. Escape closes the detail."></canvas>
+        <div id="mh-labels" aria-hidden="true"></div>
+        <div id="mh-tip" hidden></div>
+      </div>
     </div>
   </div>
-  <p class="xm-meta">
-    <span class="xm-legend"><i style="background:#0F766E"></i>Formalized in Lean<i style="background:#B45309"></i>Statement only<i style="background:#991B1B"></i>Missing</span>
-    <span class="xm-hint">Drag to orbit</span>
-    <span class="xm-span" id="mh-span"></span>
-  </p>
-  <div class="mh-stage" id="stage">
-    <div class="xm-canvas-wrap">
-      <canvas id="mh-graph" tabindex="0" aria-label="Three-dimensional map. Solid teal is formalized. Ochre frames are statement only. Faint marks are missing. Drag to orbit. Plus and minus zoom. Escape closes the detail."></canvas>
-      <div id="mh-labels" aria-hidden="true"></div>
-      <div id="mh-tip" hidden></div>
-    </div>
-    <aside id="mh-panel" hidden aria-live="polite"></aside>
-  </div>
+  <aside id="mh-panel" hidden aria-live="polite"></aside>
   </section>
   <div class="xm-band">
     <div class="xm-search">
