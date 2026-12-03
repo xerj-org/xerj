@@ -8,15 +8,15 @@
   {
    "repo": "mutate4ts",
    "url": "https://github.com/graffhyrum/mutate4ts",
-   "sha": "0ebf4b46f1271dba5fb707e1099eddfccea3469e",
-   "licence": "MIT (LICENSE file at pin 0ebf4b46f127, GitHub licence API 2026-12-03)",
+   "sha": "5ec3e1876d3ce21d7e8a841d9baf8d4fd685fe84",
+   "licence": "MIT (LICENSE file at pin 5ec3e1876d3c, GitHub licence API 2026-12-03)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T01:58Z",
     "consent_receipt": "a71634f5466e",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T01:58Z (receipt a71634f5466e); pinned to the default-branch head. LICENSE file at pin 0ebf4b46f127 detected as MIT by the GitHub licence API on 2026-12-03; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T01:58Z (receipt a71634f5466e); pinned to the default-branch head. LICENSE file at pin 5ec3e1876d3c detected as MIT by the GitHub licence API on 2026-12-03; used under that licence with attribution."
    }
   }
  ]

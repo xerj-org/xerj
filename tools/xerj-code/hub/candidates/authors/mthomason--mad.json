@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "DB",
- "domain": "an agent working on business-intelligence, ios, mysql queries this for how mthomason/MAD implements it: Native macOS / iOS SQL query builder and banded report designer. An open format and embeddable engine for relational reporting - where every (selected work: Mac, MADSqlite3, MAD)",
+ "domain": "an agent working on business-intelligence, ios, mysql queries this for how mthomason/MAD implements it: Native macOS / iOS / Windows / Linux SQL query builder and banded report designer. An open format and embeddable engine for relational repor (selected work: Mac, MADSqlite3, MAD)",
  "repos": [
   {
    "repo": "MAD",

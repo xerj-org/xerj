@@ -1,0 +1,23 @@
+{
+ "corpus": "root-lr--observaboard",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "OPS",
+ "domain": "an agent working on alertmanager, docker, docker-compose queries this for how root-lr/observaboard implements it: Self-hosted observability for Docker apps in one command. Deploys Grafana, Prometheus, Loki, Tempo and Alertmanager, detects Django, FastAPI (selected work: internal/cli, internal/dashboards, internal/central)",
+ "repos": [
+  {
+   "repo": "observaboard",
+   "url": "https://github.com/root-lr/observaboard",
+   "sha": "baefefeb1590485ba0393c4e5fd222cfc6742c3f",
+   "licence": "MIT (LICENSE file at pin baefefeb1590, GitHub licence API 2026-12-03)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-03T18:32Z",
+    "consent_receipt": "4872a1614464",
+    "note": "Inclusion consented by the commit author by email at 2026-12-03T18:32Z (receipt 4872a1614464); selected commit baefefeb1590: \"Translate the project to English\". LICENSE file at pin baefefeb1590 detected as MIT by the GitHub licence API on 2026-12-03; used under that licence with attribution."
+   }
+  }
+ ]
+}

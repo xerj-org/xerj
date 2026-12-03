@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on TypeScript queries this for how sst-community/sst implements it: Community-maintained fork of SST (anomalyco/sst). Not affiliated with SST or Anomaly (selected work: packages/svelte-kit-sst)",
+ "domain": "an agent working on Go queries this for how sst-community/sst implements it: Community-maintained fork of SST (anomalyco/sst). Not affiliated with SST or Anomaly (selected work: packages/svelte-kit-sst)",
  "repos": [
   {
    "repo": "sst",

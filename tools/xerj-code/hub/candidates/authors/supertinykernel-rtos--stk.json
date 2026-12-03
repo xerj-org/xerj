@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on arm, cortex-m, risc-v queries this for how SuperTinyKernel-RTOS/stk implements it: Lightweight, high-performance, deterministic, bare-metal C++ RTOS for resource-constrained embedded systems based on ARM Cortex-M/R and RISC (selected work: test, stk)",
+ "domain": "an agent working on arm, cortex-m, risc-v queries this for how SuperTinyKernel-RTOS/stk implements it: SuperTinyKernel RTOS is a lightweight, high-performance, deterministic, bare-metal C++ RTOS for resource-constrained embedded systems based  (selected work: test, stk)",
  "repos": [
   {
    "repo": "stk",

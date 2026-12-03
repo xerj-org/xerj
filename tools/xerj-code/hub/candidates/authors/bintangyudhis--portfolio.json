@@ -8,15 +8,15 @@
   {
    "repo": "portfolio",
    "url": "https://github.com/bintangyudhis/portfolio",
-   "sha": "54001a3513dd0cd150091a6d70bac68cb929c595",
-   "licence": "MIT (LICENSE file at pin 54001a3513dd, GitHub licence API 2026-12-03)",
+   "sha": "7525d82e584d7070949d484998e01a0c4c140943",
+   "licence": "MIT (LICENSE file at pin 7525d82e584d, GitHub licence API 2026-12-03)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-27T18:18Z",
     "consent_receipt": "6c2c62c23697",
-    "note": "Inclusion consented by the commit author by email at 2026-10-27T18:18Z (receipt 6c2c62c23697); selected commit 54001a3513dd: \"Statistik GitHub persis ala referensi: kartu ikon berlima dan kartu r\u2026\". LICENSE file at pin 54001a3513dd detected as MIT by the GitHub licence API on 2026-12-03; used under that licence with attribution. Pinned to head 54001a3513dd (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-10-27T18:18Z (receipt 6c2c62c23697); selected commit 7525d82e584d: \"Statistik GitHub persis ala referensi: kartu ikon berlima dan kartu r\u2026\". LICENSE file at pin 7525d82e584d detected as MIT by the GitHub licence API on 2026-12-03; used under that licence with attribution. Pinned to head 7525d82e584d (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]
