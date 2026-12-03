@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on TypeScript queries this for how graffhyrum/stepdown-rule implements it: A TS CLI to apply the Stepdown rule to TS code",
+ "domain": "an agent working on TypeScript queries this for how graffhyrum/stepdown-rule implements it: Deprecated mirror. Canonical source: packages/stepdown-rule in graffhyrum/ts-quality",
  "repos": [
   {
    "repo": "stepdown-rule",

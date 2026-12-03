@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on TypeScript queries this for how graffhyrum/crap4ts implements it: CRAP (Change Risk Analysis and Predictions) score calculator for TypeScript and JavaScript codebases. Identifies high-risk functions by comb",
+ "domain": "an agent working on TypeScript queries this for how graffhyrum/crap4ts implements it: Deprecated mirror. Canonical source: packages/crap4ts in graffhyrum/ts-quality",
  "repos": [
   {
    "repo": "crap4ts",

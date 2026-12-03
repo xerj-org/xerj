@@ -1,0 +1,23 @@
+{
+ "corpus": "lemionlalemon--ware-on",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on Lua queries this for how LemionLaLemon/ware-on implements it: Warehouse management suite for ComputerCraft",
+ "repos": [
+  {
+   "repo": "ware-on",
+   "url": "https://github.com/LemionLaLemon/ware-on",
+   "sha": "97ce7f6f03fd66b9e0e90f5cf876d4260e4292e0",
+   "licence": "GPL-3.0 (LICENSE file at pin 97ce7f6f03fd, GitHub licence API 2026-12-03)",
+   "review": {
+    "spdx": "GPL-3.0",
+    "use": "approach-only",
+    "by": "author-consent",
+    "at": "2026-12-03T20:25Z",
+    "consent_receipt": "afbaaf100f90",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-03T20:25Z (receipt afbaaf100f90); pinned to the default-branch head. LICENSE file at pin 97ce7f6f03fd detected as GPL-3.0 by the GitHub licence API on 2026-12-03; used under that licence with attribution."
+   }
+  }
+ ]
+}

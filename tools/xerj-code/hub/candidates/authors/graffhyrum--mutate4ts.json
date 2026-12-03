@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on TypeScript queries this for how graffhyrum/mutate4ts implements it: Mutation testing engine for TypeScript",
+ "domain": "an agent working on TypeScript queries this for how graffhyrum/mutate4ts implements it: Deprecated mirror. Canonical source: packages/mutate4ts in graffhyrum/ts-quality",
  "repos": [
   {
    "repo": "mutate4ts",
