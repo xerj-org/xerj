@@ -1,9 +1,9 @@
 {
- "corpus": "mevarx--gocode",
+ "corpus": "mevarx--perrin",
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on cli, go, golang queries this for how mevarx/GoCode implements it: GoCode is a lightweight, high-performance terminal AI coding agent written in Go. It operates directly inside your terminal, assisting you w (selected work: internal/tui, internal/provider, internal/tools)",
+ "domain": "an agent working on cli, go, golang queries this for how mevarx/Perrin implements it: Perrin is a lightweight, high-performance terminal AI agent Harness written in Go. It operates directly inside your terminal, assisting you  (selected work: internal/tui, internal/provider, internal/tools)",
  "repos": [
   {
    "repo": "GoCode",

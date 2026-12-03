@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on android, calibre-web, compose queries this for how vitofico/quire implements it: Self-hosted EPUB reading stack: native Android reader (Quire) + FastAPI sync server (opds-sync), backed by calibre-web. No telemetry, no clo (selected work: server, app/src, the project root)",
+ "domain": "an agent working on android, calibre-web, compose queries this for how vitofico/quire implements it: Quinio is an offline EPUB reader for Android and the web, with OPDS catalogs and optional self-hosted sync (selected work: server, app/src, the project root)",
  "repos": [
   {
    "repo": "quire",
