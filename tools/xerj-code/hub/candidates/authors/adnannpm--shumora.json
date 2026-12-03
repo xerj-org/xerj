@@ -8,15 +8,15 @@
   {
    "repo": "Shumora",
    "url": "https://github.com/adnannpm/Shumora",
-   "sha": "4a271dcee8502c1184a7edf4014353732d2225dd",
-   "licence": "MIT (LICENSE file at pin 4a271dcee850, GitHub licence API 2026-12-02)",
+   "sha": "c592b415294e8affbc9798d52452f751e7a2285d",
+   "licence": "MIT (LICENSE file at pin c592b415294e, GitHub licence API 2026-12-03)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-27T03:47Z",
     "consent_receipt": "f745fa25eb35",
-    "note": "Inclusion consented by the commit author by email at 2026-10-27T03:47Z (receipt f745fa25eb35); selected commit 4a271dcee850: \"feat(ui): add session sidebar and persistent split terminal views\". LICENSE file at pin 4a271dcee850 detected as MIT by the GitHub licence API on 2026-12-02; used under that licence with attribution. Pinned to head 4a271dcee850 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-10-27T03:47Z (receipt f745fa25eb35); selected commit c592b415294e: \"feat(ui): add session sidebar and persistent split terminal views\". LICENSE file at pin c592b415294e detected as MIT by the GitHub licence API on 2026-12-03; used under that licence with attribution. Pinned to head c592b415294e (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]
