@@ -1,9 +1,9 @@
 {
- "corpus": "pacificcommunity--geonode-mcp",
+ "corpus": "pacificcommunity--mcp-geonode",
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on geonode, mcp-server queries this for how PacificCommunity/geonode-mcp implements it: MCP gateway for Geonode (selected work: the project root, mcp_geonode)",
+ "domain": "an agent working on geonode, mcp-server queries this for how PacificCommunity/mcp-geonode implements it: MCP gateway for Geonode (selected work: the project root, mcp_geonode)",
  "repos": [
   {
    "repo": "geonode-mcp",

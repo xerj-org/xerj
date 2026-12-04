@@ -1,9 +1,9 @@
 {
- "corpus": "beeson-group--slides",
+ "corpus": "beeson-group--tycho-talk",
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on JavaScript queries this for how beeson-group/slides implements it: Template and editor for Beeson group HTML presentations (selected work: src/editor, theme, src)",
+ "domain": "an agent working on JavaScript queries this for how beeson-group/tycho-talk implements it: Template and editor for Beeson group HTML presentations (selected work: src/editor, theme, src)",
  "repos": [
   {
    "repo": "slides",
