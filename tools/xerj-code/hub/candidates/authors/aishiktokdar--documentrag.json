@@ -8,15 +8,15 @@
   {
    "repo": "DocumentRAG",
    "url": "https://github.com/AishikTokdar/DocumentRAG",
-   "sha": "b23e260bb075a7227aab901e23fc226a2f22b9b6",
-   "licence": "author's permission (LICENSE at pin b23e260bb075: NOASSERTION; repository: NOASSERTION)",
+   "sha": "a643adaa27402b8d827f7c6519b841767d0d4324",
+   "licence": "author's permission (LICENSE at pin a643adaa2740: NOASSERTION; repository: NOASSERTION)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-10T07:43Z",
     "consent_receipt": "875113620a4f",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-10T07:43Z (receipt 875113620a4f); pinned to the default-branch head. LICENSE at pin b23e260bb075: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-10T07:43Z (receipt 875113620a4f); pinned to the default-branch head. LICENSE at pin a643adaa2740: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
    }
   }
  ]

@@ -8,15 +8,15 @@
   {
    "repo": "obsidian-lifeline",
    "url": "https://github.com/Aaqil101/obsidian-lifeline",
-   "sha": "0183b501fa5ea8d39b6729a9f39213c22f0b7294",
-   "licence": "GPL-3.0 (LICENSE file at pin 0183b501fa5e, GitHub licence API 2026-12-03)",
+   "sha": "a751b2e4f7f5ac790115d7dc32d392b38aa6647f",
+   "licence": "GPL-3.0 (LICENSE file at pin a751b2e4f7f5, GitHub licence API 2026-12-04)",
    "review": {
     "spdx": "GPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-11-01T02:14Z",
     "consent_receipt": "887b0c45b9ff",
-    "note": "Inclusion consented by the commit author by email at 2026-11-01T02:14Z (receipt 887b0c45b9ff); selected commit 0183b501fa5e: \"Add playlist-owner avatars to video bullets\". LICENSE file at pin 0183b501fa5e detected as GPL-3.0 by the GitHub licence API on 2026-12-03; used under that licence with attribution. Pinned to head 0183b501fa5e (contains the selected commit): the LICENSE at the selected commit was 0BSD."
+    "note": "Inclusion consented by the commit author by email at 2026-11-01T02:14Z (receipt 887b0c45b9ff); selected commit a751b2e4f7f5: \"Add playlist-owner avatars to video bullets\". LICENSE file at pin a751b2e4f7f5 detected as GPL-3.0 by the GitHub licence API on 2026-12-04; used under that licence with attribution. Pinned to head a751b2e4f7f5 (contains the selected commit): the LICENSE at the selected commit was 0BSD."
    }
   }
  ]
