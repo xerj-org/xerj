@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on linux, cpp, cpp20 queries this for how ssserch/Kaint implements it: Paint.NET-like editor for Linux (and Windows) (selected work: src/app, KaintHTML, data)",
+ "domain": "an agent working on linux, cpp, cpp20 queries this for how ssserch/Kaint implements it: Paint.NET-like image editor for Linux, Windows, macOS, FreeBSD, Android, and Web (selected work: src/app, KaintHTML, data)",
  "repos": [
   {
    "repo": "Kaint",

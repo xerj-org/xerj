@@ -8,15 +8,15 @@
   {
    "repo": "termux-app-store",
    "url": "https://github.com/djunekz/termux-app-store",
-   "sha": "fe09556d61fa5cf42c3e7a03c148096bc0821cb7",
-   "licence": "MIT (LICENSE file at pin fe09556d61fa, GitHub licence API 2026-12-04)",
+   "sha": "a78f8eccc904246b79fbc7672f77ab44b72fbf14",
+   "licence": "MIT (LICENSE file at pin a78f8eccc904, GitHub licence API 2026-12-04)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T04:34Z",
     "consent_receipt": "64f5a04a94a7",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T04:34Z (receipt 64f5a04a94a7); pinned to the default-branch head. LICENSE file at pin fe09556d61fa detected as MIT by the GitHub licence API on 2026-12-04; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T04:34Z (receipt 64f5a04a94a7); pinned to the default-branch head. LICENSE file at pin a78f8eccc904 detected as MIT by the GitHub licence API on 2026-12-04; used under that licence with attribution."
    }
   }
  ]

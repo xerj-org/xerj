@@ -2,8 +2,8 @@
  "corpus": "predabr--luxmc",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Rust queries this for how predabr/luxmc implements it: predabr/luxmc (Rust) (selected work: src-tauri, src/lib, tests)",
+ "shelf": "NET",
+ "domain": "an agent working on Rust queries this for how predabr/luxmc implements it: Free, open-source Minecraft launcher for Windows, Linux & macOS (v4.1.5) \u2014 Modrinth, CurseForge, HD Voice Chat, Screen Share, NameMC & P2P L (selected work: src-tauri, src/lib, tests)",
  "repos": [
   {
    "repo": "luxmc",

@@ -3,20 +3,20 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on city-builder-game, city-building queries this for how jmkekala/metrum_rise implements it: Open Source City Building with Godot and Rust (selected work: rust)",
+ "domain": "an agent working on gdextension, godot-rust, godot4 queries this for how jmkekala/metrum_rise implements it: Open Source City Building with Godot and Rust (selected work: rust)",
  "repos": [
   {
    "repo": "metrum_rise",
    "url": "https://github.com/jmkekala/metrum_rise",
-   "sha": "03c1cf4549ff8ac026f9bf6887aea1ac8d4bf9f6",
-   "licence": "GPL-2.0 (LICENSE file at pin 03c1cf4549ff, GitHub licence API 2026-10-24)",
+   "sha": "9137cb261c8bd2487c13aac7f2ddecc6aea58e88",
+   "licence": "GPL-3.0 (LICENSE file at pin 9137cb261c8b, GitHub licence API 2026-12-04)",
    "review": {
-    "spdx": "GPL-2.0",
+    "spdx": "GPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-13T13:19Z",
     "consent_receipt": "845ff6f8022f",
-    "note": "Inclusion consented by the commit author by email at 2026-10-13T13:19Z (receipt 845ff6f8022f); selected commit 03c1cf4549ff: \"\u001b[200~perf(economy): hourly frontage prices, profit proof\". LICENSE file at pin 03c1cf4549ff detected as GPL-2.0 by the GitHub licence API on 2026-10-24; used under that licence with attribution."
+    "note": "Inclusion consented by the commit author by email at 2026-10-13T13:19Z (receipt 845ff6f8022f); selected commit 9137cb261c8b: \"\u001b[200~perf(economy): hourly frontage prices, profit proof\". LICENSE file at pin 9137cb261c8b detected as GPL-3.0 by the GitHub licence API on 2026-12-04; used under that licence with attribution. Pinned to head 9137cb261c8b (contains the selected commit): the LICENSE at the selected commit was GPL-2.0."
    }
   }
  ]

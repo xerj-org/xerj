@@ -1,9 +1,9 @@
 {
- "corpus": "dexoron--dcr",
+ "corpus": "dexoron-dev--dcr",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on c, cpp, linux queries this for how dexoron/dcr implements it: DCR is a utility for managing C/C++ projects in a Cargo-like style (selected work: src/cli, the project root, src/utils)",
+ "domain": "an agent working on c, cpp, linux queries this for how dexoron-dev/dcr implements it: DCR is a utility for managing C/C++ projects in a Cargo-like style (selected work: src/cli, the project root, src/utils)",
  "repos": [
   {
    "repo": "dcr",
