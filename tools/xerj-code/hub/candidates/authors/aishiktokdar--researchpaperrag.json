@@ -8,15 +8,15 @@
   {
    "repo": "ResearchPaperRAG",
    "url": "https://github.com/AishikTokdar/ResearchPaperRAG",
-   "sha": "eec25a38be777e0a920351cb2311384293c4ad63",
-   "licence": "author's permission (LICENSE at pin eec25a38be77: NOASSERTION; repository: NOASSERTION)",
+   "sha": "a1db7fa1ebd2fe1a873a051c07798fd82335a42c",
+   "licence": "author's permission (LICENSE at pin a1db7fa1ebd2: NOASSERTION; repository: NOASSERTION)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-10T07:43Z",
     "consent_receipt": "8e501def023f",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-10T07:43Z (receipt 8e501def023f); pinned to the default-branch head. LICENSE at pin eec25a38be77: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-10T07:43Z (receipt 8e501def023f); pinned to the default-branch head. LICENSE at pin a1db7fa1ebd2: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
    }
   }
  ]
