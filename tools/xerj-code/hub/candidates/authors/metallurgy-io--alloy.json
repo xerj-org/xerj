@@ -1,9 +1,9 @@
 {
- "corpus": "layerdynamics--alloy",
+ "corpus": "metallurgy-io--alloy",
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on Rust queries this for how LayerDynamics/alloy implements it: An Apple-Silicon-native agent harness with a pure-Rust MLX engine (selected work: crates/engine, crates/alloyd)",
+ "domain": "an agent working on Rust queries this for how Metallurgy-io/alloy implements it: An Apple-Silicon-native agent harness with a pure-Rust MLX engine (selected work: crates/engine, crates/alloyd)",
  "repos": [
   {
    "repo": "alloy",

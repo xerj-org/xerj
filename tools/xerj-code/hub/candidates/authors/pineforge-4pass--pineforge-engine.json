@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "CRYPTO",
- "domain": "an agent working on algorithmic-trading, backtesting, c-api queries this for how pineforge-4pass/pineforge-engine implements it: Open-source C++17 engine for backtesting and forward execution, with a versioned C ABI; Pine Script v6 runs through code generation. Against (selected work: tests, src)",
+ "domain": "an agent working on algorithmic-trading, backtesting, c-api queries this for how pineforge-4pass/pineforge-engine implements it: Native C++ engine for deterministic backtesting and forward execution, with a C ABI and PineScript support through a separate code generator (selected work: tests, src)",
  "repos": [
   {
    "repo": "pineforge-engine",

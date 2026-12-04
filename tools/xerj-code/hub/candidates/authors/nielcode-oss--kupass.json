@@ -1,9 +1,9 @@
 {
- "corpus": "kudanilll--kupass",
+ "corpus": "nielcode-oss--kupass",
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on password-manager, android, kotlin queries this for how kudanilll/kupass implements it: Kupass, Open source password manager application (selected work: app/src, app)",
+ "domain": "an agent working on password-manager, android, kotlin queries this for how nielcode-oss/kupass implements it: Kupass, Open source password manager application (selected work: app/src, app)",
  "repos": [
   {
    "repo": "kupass",
