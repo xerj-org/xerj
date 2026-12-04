@@ -8,15 +8,15 @@
   {
    "repo": "galley",
    "url": "https://github.com/vitofico/galley",
-   "sha": "af4e75413fdbec33d752884c6abd08b65f8994a2",
-   "licence": "AGPL-3.0 (LICENSE file at pin af4e75413fdb, GitHub licence API 2026-12-02)",
+   "sha": "e967127de5ed9ea62d68513c042e9a3339fb1c77",
+   "licence": "AGPL-3.0 (LICENSE file at pin e967127de5ed, GitHub licence API 2026-12-04)",
    "review": {
     "spdx": "AGPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-11-24T10:44Z",
     "consent_receipt": "33d5f90a3e46",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-24T10:44Z (receipt 33d5f90a3e46); pinned to the default-branch head. LICENSE file at pin af4e75413fdb detected as AGPL-3.0 by the GitHub licence API on 2026-12-02; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-24T10:44Z (receipt 33d5f90a3e46); pinned to the default-branch head. LICENSE file at pin e967127de5ed detected as AGPL-3.0 by the GitHub licence API on 2026-12-04; used under that licence with attribution."
    }
   }
  ]

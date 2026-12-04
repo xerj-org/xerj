@@ -8,15 +8,15 @@
   {
    "repo": "JavaEmulator",
    "url": "https://github.com/EriArk/JavaEmulator",
-   "sha": "52cc6b4accecea631ee0f50591ed9e3be9241110",
-   "licence": "GPL-3.0 (LICENSE file at pin 52cc6b4accec, GitHub licence API 2026-12-03)",
+   "sha": "801fcb1facb0651c31e8faabae3011ee01ff220b",
+   "licence": "GPL-3.0 (LICENSE file at pin 801fcb1facb0, GitHub licence API 2026-12-04)",
    "review": {
     "spdx": "GPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-17T17:57Z",
     "consent_receipt": "1f1993fa99c1",
-    "note": "Inclusion consented by the commit author by email at 2026-10-17T17:57Z (receipt 1f1993fa99c1); selected commit 52cc6b4accec: \"Add optimized M3G upgrade rehearsal and fix release-only regressions\". LICENSE file at pin 52cc6b4accec detected as GPL-3.0 by the GitHub licence API on 2026-12-03; used under that licence with attribution. Pinned to head 52cc6b4accec (contains the selected commit): the LICENSE at the selected commit was Apache-2.0."
+    "note": "Inclusion consented by the commit author by email at 2026-10-17T17:57Z (receipt 1f1993fa99c1); selected commit 801fcb1facb0: \"Add optimized M3G upgrade rehearsal and fix release-only regressions\". LICENSE file at pin 801fcb1facb0 detected as GPL-3.0 by the GitHub licence API on 2026-12-04; used under that licence with attribution. Pinned to head 801fcb1facb0 (contains the selected commit): the LICENSE at the selected commit was Apache-2.0."
    }
   }
  ]
