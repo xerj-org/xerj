@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agent, ai, claude-code queries this for how opok-ops/MindForge implements it: Production-grade lifelong memory for AI agents \u2014 4-tier memory, knowledge graph, E2EE, federated P2P, MCP server (selected work: scripts, tests, mindforge)",
+ "domain": "an agent working on agent, ai, memory queries this for how opok-ops/MindForge implements it: Lifelong memory for AI agents in one local SQLite file \u2014 encrypted at rest, millisecond recall, no cloud. MCP/CLI/REST (selected work: scripts, tests, mindforge)",
  "repos": [
   {
    "repo": "MindForge",

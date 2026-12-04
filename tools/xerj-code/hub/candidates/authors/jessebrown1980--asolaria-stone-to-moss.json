@@ -8,15 +8,15 @@
   {
    "repo": "asolaria-stone-to-moss",
    "url": "https://github.com/JesseBrown1980/asolaria-stone-to-moss",
-   "sha": "943c101d9699f1da66e4d5f96f08aba5d8ebdc74",
-   "licence": "author's permission (LICENSE at pin 943c101d9699: NONE; repository: none)",
+   "sha": "e5afc841d3a6ca32f60d7a19925745ec269ce5d2",
+   "licence": "author's permission (LICENSE at pin e5afc841d3a6: NONE; repository: none)",
    "review": {
     "spdx": "NONE",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-05T14:53Z",
     "consent_receipt": "62b0d9faf262",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-05T14:53Z (receipt 62b0d9faf262); pinned to the default-branch head. LICENSE at pin 943c101d9699: NONE (repository: none); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-05T14:53Z (receipt 62b0d9faf262); pinned to the default-branch head. LICENSE at pin e5afc841d3a6: NONE (repository: none); used with the author's permission, with attribution."
    }
   }
  ]

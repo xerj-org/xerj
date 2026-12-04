@@ -8,15 +8,15 @@
   {
    "repo": "Axis",
    "url": "https://github.com/PR0Gorib/Axis",
-   "sha": "11b764706351640d891fa5981898afe341fc6cf2",
-   "licence": "MIT (LICENSE file at pin 11b764706351, GitHub licence API 2026-12-02)",
+   "sha": "fc3ffa2f9b2a9a2e1ba7071cba1c90342a5782c1",
+   "licence": "MIT (LICENSE file at pin fc3ffa2f9b2a, GitHub licence API 2026-12-04)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-01T16:12Z",
     "consent_receipt": "743730e27766",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-01T16:12Z (receipt 743730e27766); pinned to the default-branch head. LICENSE file at pin 11b764706351 detected as MIT by the GitHub licence API on 2026-12-02; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-01T16:12Z (receipt 743730e27766); pinned to the default-branch head. LICENSE file at pin fc3ffa2f9b2a detected as MIT by the GitHub licence API on 2026-12-04; used under that licence with attribution."
    }
   }
  ]
