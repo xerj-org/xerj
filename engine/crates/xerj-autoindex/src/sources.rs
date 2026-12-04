@@ -99,16 +99,16 @@ pub const SOURCES: &[Source] = &[
         note: "signed record packs",
     },
     Source {
+        name: "Vector DB importers (Qdrant, Chroma, Pinecone, pgvector)",
+        command: "xerj autoindex qdrant://..., chroma://..., pinecone://..., or postgres://... --pgvector-table",
+        status: Status::Available,
+        note: "copies vectors, ids, and payload with dense_vector mapping, resume journal, and kNN verify; see docs/VECTOR_IMPORT.md",
+    },
+    Source {
         name: "Live Postgres / MySQL",
         command: "xerj autoindex postgres://... or mysql://...",
         status: Status::InProgress,
         note: "today: a dump file, or the Postgres CDC example in docs/case-studies",
-    },
-    Source {
-        name: "Vector DB importers (Qdrant, Pinecone, Chroma, pgvector)",
-        command: "xerj import <vendor> ...",
-        status: Status::InProgress,
-        note: "today: export and post through _bulk",
     },
     Source {
         name: "Table rows as facts",

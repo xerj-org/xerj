@@ -32,6 +32,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Vector-DB importers under `xerj autoindex` (#2999):** `xerj autoindex
+  qdrant://...`, `chroma://...`, `pinecone://...`, and `postgres://...
+  --pgvector-table <table>` import vectors, ids, and payloads into XERJ with
+  an auto-created `dense_vector` mapping matching the source's dimensions and
+  similarity, parallel `_bulk` writers, a resumable journal, progress/ETA,
+  a post-import source-count check, and optional kNN top-1 verification
+  (`--verify`). Updated `xerj sources --types` (`xerj-autoindex/src/sources.rs`)
+  and `docs/SOURCES.md` to list the importers as available under
+  `xerj autoindex`, and added `docs/VECTOR_IMPORT.md`. Replaced the prototype's
+  separate `postgres` 0.19 (`tokio-postgres`) dependency with `xerj-sources`'s
+  pure-Rust `PgConn` client, adding `rustls` TLS (`sslmode=require`) without
+  growing `Cargo.lock`. Live container checks ran against Qdrant (20,000
+  points), Chroma (3,000 points), and pgvector (5,000 rows) with 100/100
+  perturbed top-1 agreement; Pinecone is tested against a mocked HTTP server,
+  and a 1M-vector throughput/memory run has not yet been recorded.
 - Deterministic `cyber.score` calculator in `xerj_common::cyber_score`
   (Refs #2775, #2767, #2769): native CVSS v3.1 (Base, Temporal, Environmental)
   and CVSS v4.0 (CVSS-B, CVSS-BT, CVSS-BE, CVSS-BTE via MacroVector `EQ1..EQ6`
