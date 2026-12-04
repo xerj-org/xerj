@@ -8,15 +8,15 @@
   {
    "repo": "slides",
    "url": "https://github.com/beeson-group/slides",
-   "sha": "7b0f9878643fd68f2114e800329f4e818d74bfda",
-   "licence": "AGPL-3.0 (LICENSE file at pin 7b0f9878643f, GitHub licence API 2026-12-04)",
+   "sha": "db2f47c79c01ff6190f917cd1bb93ab2fcb58c62",
+   "licence": "AGPL-3.0 (LICENSE file at pin db2f47c79c01, GitHub licence API 2026-12-04)",
    "review": {
     "spdx": "AGPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-11-11T04:53Z",
     "consent_receipt": "2ff3e0f0124a",
-    "note": "Inclusion consented by the commit author by email at 2026-11-11T04:53Z (receipt 2ff3e0f0124a); selected commit 7b0f9878643f: \"edit a slide with faded-out elements one layer at a time, open a file\u2026\". LICENSE file at pin 7b0f9878643f detected as AGPL-3.0 by the GitHub licence API on 2026-12-04; used under that licence with attribution. Pinned to head 7b0f9878643f (contains the selected commit): the LICENSE at the selected commit was MIT. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @beeson-group, who has not added it."
+    "note": "Inclusion consented by the commit author by email at 2026-11-11T04:53Z (receipt 2ff3e0f0124a); selected commit db2f47c79c01: \"edit a slide with faded-out elements one layer at a time, open a file\u2026\". LICENSE file at pin db2f47c79c01 detected as AGPL-3.0 by the GitHub licence API on 2026-12-04; used under that licence with attribution. Pinned to head db2f47c79c01 (contains the selected commit): the LICENSE at the selected commit was MIT. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @beeson-group, who has not added it."
    },
    "paths": [
     "src",

@@ -8,15 +8,15 @@
   {
    "repo": "XMLuvation",
    "url": "https://github.com/zaricj/XMLuvation",
-   "sha": "4dddf5ff52d9e2c91d36efd8f0641e33c7b754ad",
-   "licence": "MIT (LICENSE file at pin 4dddf5ff52d9, GitHub licence API 2026-12-04)",
+   "sha": "3153efcd4c0cc6c389a2be233224ea52db67b08d",
+   "licence": "MIT (LICENSE file at pin 3153efcd4c0c, GitHub licence API 2026-12-04)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-14T09:47Z",
     "consent_receipt": "3048d4d9ee51",
-    "note": "Inclusion consented by the commit author by email at 2026-11-14T09:47Z (receipt 3048d4d9ee51); selected commit 4dddf5ff52d9: \"Update: Add XML toolkit\". LICENSE file at pin 4dddf5ff52d9 detected as MIT by the GitHub licence API on 2026-12-04; used under that licence with attribution. Pinned to head 4dddf5ff52d9 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-11-14T09:47Z (receipt 3048d4d9ee51); selected commit 3153efcd4c0c: \"Update: Add XML toolkit\". LICENSE file at pin 3153efcd4c0c detected as MIT by the GitHub licence API on 2026-12-04; used under that licence with attribution. Pinned to head 3153efcd4c0c (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]
