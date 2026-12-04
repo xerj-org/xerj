@@ -8,15 +8,15 @@
   {
    "repo": "LightLine",
    "url": "https://github.com/mehmoodulhaq570/LightLine",
-   "sha": "fc0497aea011440dc41f7c234e86b921ed0a878e",
-   "licence": "MIT (LICENSE file at pin fc0497aea011, GitHub licence API 2026-12-04)",
+   "sha": "db76dae6f74ce080693ddc70b0d3634dfb5ebd92",
+   "licence": "MIT (LICENSE file at pin db76dae6f74c, GitHub licence API 2026-12-04)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-01T01:45Z",
     "consent_receipt": "8232bf2c8d86",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-01T01:45Z (receipt 8232bf2c8d86); pinned to the default-branch head. LICENSE file at pin fc0497aea011 detected as MIT by the GitHub licence API on 2026-12-04; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-01T01:45Z (receipt 8232bf2c8d86); pinned to the default-branch head. LICENSE file at pin db76dae6f74c detected as MIT by the GitHub licence API on 2026-12-04; used under that licence with attribution."
    }
   }
  ]

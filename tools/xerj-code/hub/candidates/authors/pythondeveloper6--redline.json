@@ -8,15 +8,15 @@
   {
    "repo": "redline",
    "url": "https://github.com/Pythondeveloper6/redline",
-   "sha": "94de4c7252bda5eff71d5befb53b87ef52d1b715",
-   "licence": "MIT (LICENSE file at pin 94de4c7252bd, GitHub licence API 2026-11-26)",
+   "sha": "ff12484282e721def624f210586606f89b961786",
+   "licence": "MIT (LICENSE file at pin ff12484282e7, GitHub licence API 2026-12-04)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T05:16Z",
     "consent_receipt": "3d18f44f32d0",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T05:16Z (receipt 3d18f44f32d0); pinned to the default-branch head. LICENSE file at pin 94de4c7252bd detected as MIT by the GitHub licence API on 2026-11-26; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T05:16Z (receipt 3d18f44f32d0); pinned to the default-branch head. LICENSE file at pin ff12484282e7 detected as MIT by the GitHub licence API on 2026-12-04; used under that licence with attribution."
    }
   }
  ]

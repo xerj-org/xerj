@@ -8,15 +8,15 @@
   {
    "repo": "django-vantage",
    "url": "https://github.com/Pythondeveloper6/django-vantage",
-   "sha": "04a79c549183ab48618d713b04041c7947d7d80c",
-   "licence": "MIT (LICENSE file at pin 04a79c549183, GitHub licence API 2026-11-23)",
+   "sha": "5854580f3f484c328a8dd39607a9894109c91c99",
+   "licence": "MIT (LICENSE file at pin 5854580f3f48, GitHub licence API 2026-12-04)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T05:16Z",
     "consent_receipt": "b592043227b3",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T05:16Z (receipt b592043227b3); pinned to the default-branch head. LICENSE file at pin 04a79c549183 detected as MIT by the GitHub licence API on 2026-11-23; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T05:16Z (receipt b592043227b3); pinned to the default-branch head. LICENSE file at pin 5854580f3f48 detected as MIT by the GitHub licence API on 2026-12-04; used under that licence with attribution."
    }
   }
  ]
