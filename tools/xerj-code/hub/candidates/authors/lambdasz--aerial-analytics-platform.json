@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Rust queries this for how Lambdasz/Aerial-Analytics-Platform implements it: The Aerial Analytics Platform is designed to process and analyze RGB aerial imagery captured using standard drones (selected work: src-tauri, src/modules, src/shell)",
+ "domain": "an agent working on aerial-image-detection, aerial-imagery, aerial-images queries this for how Lambdasz/Aerial-Analytics-Platform implements it: The Aerial Analytics Platform is designed to process and analyze RGB aerial imagery captured using standard drones (selected work: src-tauri, src/modules, src/shell)",
  "repos": [
   {
    "repo": "Aerial-Analytics-Platform",

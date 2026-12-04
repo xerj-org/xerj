@@ -8,15 +8,15 @@
   {
    "repo": "agentic-task-manager",
    "url": "https://github.com/hakanserce/agentic-task-manager",
-   "sha": "c2792968c673c3521ca4f9c75a2a92bea6d89194",
-   "licence": "Apache-2.0 (LICENSE file at pin c2792968c673, GitHub licence API 2026-12-03)",
+   "sha": "32788182cdb786ae2f93130cf672638e5af84037",
+   "licence": "Apache-2.0 (LICENSE file at pin 32788182cdb7, GitHub licence API 2026-12-04)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-26T19:58Z",
     "consent_receipt": "7da83b280c74",
-    "note": "Inclusion consented by the commit author by email at 2026-10-26T19:58Z (receipt 7da83b280c74); selected commit c2792968c673: \"feat(T-204): Share blocked and in-review tasks across worktrees\". LICENSE file at pin c2792968c673 detected as Apache-2.0 by the GitHub licence API on 2026-12-03; used under that licence with attribution. Pinned to head c2792968c673 (contains the selected commit): the LICENSE at the selected commit was MIT."
+    "note": "Inclusion consented by the commit author by email at 2026-10-26T19:58Z (receipt 7da83b280c74); selected commit 32788182cdb7: \"feat(T-204): Share blocked and in-review tasks across worktrees\". LICENSE file at pin 32788182cdb7 detected as Apache-2.0 by the GitHub licence API on 2026-12-04; used under that licence with attribution. Pinned to head 32788182cdb7 (contains the selected commit): the LICENSE at the selected commit was MIT."
    }
   }
  ]

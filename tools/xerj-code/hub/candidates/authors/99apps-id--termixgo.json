@@ -8,15 +8,15 @@
   {
    "repo": "termixgo",
    "url": "https://github.com/99apps-id/termixgo",
-   "sha": "8f4ee5dcd5228dc0aefa3118b4c8a31a1a85f93a",
-   "licence": "Apache-2.0 (LICENSE file at pin 8f4ee5dcd522, GitHub licence API 2026-12-04)",
+   "sha": "1c50b6a130f7b2ca88beefbcb07fa63c139bbe37",
+   "licence": "Apache-2.0 (LICENSE file at pin 1c50b6a130f7, GitHub licence API 2026-12-04)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-01T01:32Z",
     "consent_receipt": "36720fcc4108",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-01T01:32Z (receipt 36720fcc4108); pinned to the default-branch head. LICENSE file at pin 8f4ee5dcd522 detected as Apache-2.0 by the GitHub licence API on 2026-12-04; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-01T01:32Z (receipt 36720fcc4108); pinned to the default-branch head. LICENSE file at pin 1c50b6a130f7 detected as Apache-2.0 by the GitHub licence API on 2026-12-04; used under that licence with attribution."
    }
   }
  ]

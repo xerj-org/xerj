@@ -1,9 +1,9 @@
 {
- "corpus": "woojinahn--cursor-docs-crawler",
+ "corpus": "woojinahn--grok-build-docs-crawler",
  "cloned_at": null,
  "status": "draft",
  "shelf": "WRITE",
- "domain": "an agent working on crawler, cursor, documentation queries this for how WoojinAhn/cursor-docs-crawler implements it: Cursor documentation crawler - Convert docs.cursor.com to PDF (selected work: tests, scripts)",
+ "domain": "an agent working on crawler, cursor, documentation queries this for how WoojinAhn/grok-build-docs-crawler implements it: Grok Build documentation crawler (formerly Cursor Docs Crawler). Exports technical reference and help as separate PDFs (selected work: tests, scripts)",
  "repos": [
   {
    "repo": "cursor-docs-crawler",
