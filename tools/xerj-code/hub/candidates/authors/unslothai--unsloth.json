@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on fine-tuning, llama, llms queries this for how unslothai/unsloth implements it: Local UI to run and train LLMs and diffusion models. Supports GGUF, MLX, Qwen3.8, DeepSeek-V4.1, MiniMax-H3, Gemma 4, FLUX and more (selected work: tests, unsloth)",
+ "domain": "an agent working on fine-tuning, llama, llms queries this for how unslothai/unsloth implements it: Local UI to run and train LLMs and diffusion models. Supports GGUF, MLX, Qwen4, DeepSeek-V4.1, MiniMax-H3, Gemma 4, FLUX and more (selected work: tests, unsloth)",
  "repos": [
   {
    "repo": "unsloth",
