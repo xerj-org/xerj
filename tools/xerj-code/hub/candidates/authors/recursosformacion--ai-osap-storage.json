@@ -8,15 +8,15 @@
   {
    "repo": "AI_osap-storage",
    "url": "https://github.com/recursosformacion/AI_osap-storage",
-   "sha": "50c6206e73eb242834256acbf7f81837b0275d94",
-   "licence": "AGPL-3.0 (LICENSE file at pin 50c6206e73eb, GitHub licence API 2026-12-04)",
+   "sha": "4ad73afe3a0d7632ba236f3cfda780c92d0f438e",
+   "licence": "AGPL-3.0 (LICENSE file at pin 4ad73afe3a0d, GitHub licence API 2026-12-04)",
    "review": {
     "spdx": "AGPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-11-22T12:02Z",
     "consent_receipt": "ee6b268e53c2",
-    "note": "Inclusion consented by the commit author by email at 2026-11-22T12:02Z (receipt ee6b268e53c2); selected commit 50c6206e73eb: \"5.7 prep: pipeline de obras con Gemini, lotes y aplicador con joins\". LICENSE file at pin 50c6206e73eb detected as AGPL-3.0 by the GitHub licence API on 2026-12-04; used under that licence with attribution. Pinned to head 50c6206e73eb (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-11-22T12:02Z (receipt ee6b268e53c2); selected commit 4ad73afe3a0d: \"5.7 prep: pipeline de obras con Gemini, lotes y aplicador con joins\". LICENSE file at pin 4ad73afe3a0d detected as AGPL-3.0 by the GitHub licence API on 2026-12-04; used under that licence with attribution. Pinned to head 4ad73afe3a0d (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

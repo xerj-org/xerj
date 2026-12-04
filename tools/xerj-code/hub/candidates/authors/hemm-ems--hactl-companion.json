@@ -3,20 +3,20 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Python queries this for how hemm-ems/hactl-companion implements it: a companion for the hactl cli. extends the cli to create update and delete Home Assistant configured entities (selected work: tests, src/companion)",
+ "domain": "an agent working on home-assistant, home-assistant-addon, home-automation queries this for how hemm-ems/hactl-companion implements it: a companion for the hactl cli. extends the cli to create update and delete Home Assistant configured entities (selected work: tests, src/companion)",
  "repos": [
   {
    "repo": "hactl-companion",
    "url": "https://github.com/hemm-ems/hactl-companion",
-   "sha": "8488baee45119e40eb69c10a74d50919ef25aa82",
-   "licence": "MIT (LICENSE file at pin 8488baee4511, GitHub licence API 2026-12-01)",
+   "sha": "a086369c2ce2d4f63c5493e85bf2dace9ff0eb64",
+   "licence": "MIT (LICENSE file at pin a086369c2ce2, GitHub licence API 2026-12-04)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-13T09:21Z",
     "consent_receipt": "9e52183c3ed5",
-    "note": "Inclusion consented by the commit author by email at 2026-10-13T09:21Z (receipt 9e52183c3ed5); selected commit 8488baee4511: \"fix(resolver): !include_dir_* reads the files HA reads, merged the wa\u2026\". LICENSE file at pin 8488baee4511 detected as MIT by the GitHub licence API on 2026-12-01; used under that licence with attribution. Pinned to head 8488baee4511 (contains the selected commit): the LICENSE at the selected commit was NONE. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @hemm-ems, who has not added it."
+    "note": "Inclusion consented by the commit author by email at 2026-10-13T09:21Z (receipt 9e52183c3ed5); selected commit a086369c2ce2: \"fix(resolver): !include_dir_* reads the files HA reads, merged the wa\u2026\". LICENSE file at pin a086369c2ce2 detected as MIT by the GitHub licence API on 2026-12-04; used under that licence with attribution. Pinned to head a086369c2ce2 (contains the selected commit): the LICENSE at the selected commit was NONE. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @hemm-ems, who has not added it."
    },
    "paths": [
     "docs",

@@ -2,8 +2,8 @@
  "corpus": "quantumbreakz--ali-ahmed",
  "cloned_at": null,
  "status": "draft",
- "shelf": "WEB",
- "domain": "an agent working on MDX queries this for how QuantumBreakz/Ali-Ahmed implements it: Personal Website inspired by a friend of mine (selected work: src/pages, src/data, src/components)",
+ "shelf": "AI",
+ "domain": "an agent working on ai-engineering, astro, blog queries this for how QuantumBreakz/Ali-Ahmed implements it: Source of aliahmed.si: an Astro site with 120+ tested articles on LLM engineering, AI agents, RAG and KYC computer vision (selected work: src/pages, src/data, src/components)",
  "repos": [
   {
    "repo": "Ali-Ahmed",
