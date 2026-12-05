@@ -1,9 +1,9 @@
 {
- "corpus": "n0ss4--grafta",
+ "corpus": "grafta-design--grafta",
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agent, design, figma queries this for how n0ss4/grafta implements it: Talk to your Figma through the AI you already use: Claude, ChatGPT, Cursor, OpenCode and more (selected work: crates/toolkit, crates/adapters)",
+ "domain": "an agent working on agent, design, figma queries this for how grafta-design/grafta implements it: Talk to your Figma through the AI you already use: Claude, ChatGPT, Cursor, OpenCode and more (selected work: crates/toolkit, crates/adapters)",
  "repos": [
   {
    "repo": "grafta",
