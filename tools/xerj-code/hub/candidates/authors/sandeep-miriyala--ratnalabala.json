@@ -8,15 +8,15 @@
   {
    "repo": "Ratnalabala",
    "url": "https://github.com/sandeep-miriyala/Ratnalabala",
-   "sha": "1d831341445c478d67536a938ac5360d82414fc3",
-   "licence": "author's permission (LICENSE at pin 1d831341445c: NONE; repository: none)",
+   "sha": "3ce49f546b125ee70bcdbc4e60ee25395cd26724",
+   "licence": "author's permission (LICENSE at pin 3ce49f546b12: NONE; repository: none)",
    "review": {
     "spdx": "NONE",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T03:39Z",
     "consent_receipt": "95ef913be7cd",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T03:39Z (receipt 95ef913be7cd); pinned to the default-branch head. LICENSE at pin 1d831341445c: NONE (repository: none); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T03:39Z (receipt 95ef913be7cd); pinned to the default-branch head. LICENSE at pin 3ce49f546b12: NONE (repository: none); used with the author's permission, with attribution."
    }
   }
  ]
