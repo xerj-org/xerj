@@ -1,9 +1,9 @@
 {
- "corpus": "devswha--ovis",
+ "corpus": "ovis-sh--ovis",
  "cloned_at": null,
  "status": "draft",
- "shelf": "WEB",
- "domain": "an agent working on bun, herdr, pwa queries this for how devswha/ovis implements it: Ovis (formerly herdr web UI): free, open-source browser and phone client for herdr. Chat and live terminal for Claude Code, Codex and every  (selected work: server)",
+ "shelf": "AI",
+ "domain": "an agent working on bun, herdr, pwa queries this for how ovis-sh/ovis implements it: Your coding agents, on desktop, phone and browser. Chat with Claude Code, Codex and other agents running on your computer, and answer them w (selected work: server)",
  "repos": [
   {
    "repo": "ovis",

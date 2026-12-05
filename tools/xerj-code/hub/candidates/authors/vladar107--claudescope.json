@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on analytics, claude, claude-code queries this for how vladar107/claudescope implements it: git log for your coding agents \u2014 a local, read-only app to read, search, price and watch Claude Code, Codex, Copilot CLI, Junie, opencode, p (selected work: packages/web)",
+ "domain": "an agent working on analytics, claude, claude-code queries this for how vladar107/claudescope implements it: git log for your coding agents \u2013 a local, read-only app to read, search, price and watch Claude Code, Codex, Copilot CLI, Junie, opencode, p (selected work: packages/web)",
  "repos": [
   {
    "repo": "claudescope",

@@ -1,9 +1,9 @@
 {
- "corpus": "rdrsss--planar",
+ "corpus": "locumipsum--planar",
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on Python queries this for how rdrsss/planar implements it: Spec-driven development plugin and agent ecosystem (selected work: src/engine, src/cmd, src/lib)",
+ "domain": "an agent working on Python queries this for how locumipsum/planar implements it: Spec-driven development plugin and agent ecosystem (selected work: src/engine, src/cmd, src/lib)",
  "repos": [
   {
    "repo": "planar",

@@ -2,8 +2,8 @@
  "corpus": "ichigomazone--klygo",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Jupyter Notebook queries this for how IchigoMazone/klygo implements it: IchigoMazone/klygo (Jupyter Notebook) (selected work: klygo, test, examples)",
+ "shelf": "AI",
+ "domain": "an agent working on computer-vision, data-mining, dataset-curation queries this for how IchigoMazone/klygo implements it: Unified high-performance Python toolkit for file operations, archives, configuration, dataset management, and multi-backend object-detection (selected work: klygo, test, examples)",
  "repos": [
   {
    "repo": "klygo",
