@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Rust queries this for how eisewilliam/project-lyra implements it: Cross-Platform Desktop lyrics companion app (selected work: crates/lyra-core, apps/desktop-tauri)",
+ "domain": "an agent working on linux, lrc, lrclib queries this for how eisewilliam/project-lyra implements it: Lyra Desktop, a free synced lyrics companion for Mac, Windows and Linux, not a streaming app (selected work: crates/lyra-core, apps/desktop-tauri)",
  "repos": [
   {
    "repo": "project-lyra",

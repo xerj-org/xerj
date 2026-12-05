@@ -1,9 +1,9 @@
 {
- "corpus": "larens--octop-android",
+ "corpus": "larens--linoni-assistant",
  "cloned_at": null,
  "status": "draft",
- "shelf": "WEB",
- "domain": "an agent working on ai-agent, android, octop queries this for how larens/octop-android implements it: \u9762\u5411\u81ea\u6258\u7ba1 Octop \u7684\u539f\u751f Android \u5de5\u4f5c\u53f0\uff1a\u4e00\u6761\u4e3b\u4f1a\u8bdd\u7edf\u7b79 Router\u3001\u4e13\u5bb6 Agent\u3001\u4efb\u52a1\u5ba1\u6279\u3001Today \u4e0e\u957f\u671f\u8bb0\u5fc6\u3002Native workbench for self-hosted Octop (selected work: app/src)",
+ "shelf": "AI",
+ "domain": "an agent working on ai-agent, android, octop queries this for how larens/linoni-assistant implements it: Linoni Personal Assistant \u2014 your gentle thought muse (selected work: app/src)",
  "repos": [
   {
    "repo": "octop-android",

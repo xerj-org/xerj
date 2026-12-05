@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on TypeScript queries this for how lepfinder/AgentDeck implements it: Collect every coding-agent session and message on your machine into one place \u2014 manage, search, and analyze them from a single native deskto (selected work: src/lib, src/components)",
+ "domain": "an agent working on Rust queries this for how lepfinder/AgentDeck implements it: Collect every coding-agent session and message on your machine into one place \u2014 manage, search, and analyze them from a single native deskto (selected work: src/lib, src/components)",
  "repos": [
   {
    "repo": "AgentDeck",

@@ -2,7 +2,7 @@
  "corpus": "raeq--disarm",
  "cloned_at": null,
  "status": "draft",
- "shelf": "AI",
+ "shelf": "SEC",
  "domain": "an agent working on abjad, cjk, confusables queries this for how raeq/disarm implements it: Canonicalize and neutralize adversarial Unicode \u2014 homoglyph/bidi/zalgo/invisibles \u2014 before it reaches your classifiers, indexes, and identif (selected work: tests, src/py, formal)",
  "repos": [
   {
