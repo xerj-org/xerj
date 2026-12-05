@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on ppt, pptx, slideshare queries this for how ricker72/slidedownloader implements it: SlideDownloader: Web app to download SlideShare presentations as PPTX/PDF/DOCX with responsive design and multilingual support (selected work: slides_downloader, the project root)",
+ "domain": "an agent working on ppt, pptx, slideshare queries this for how ricker72/slidedownloader implements it: Free web app to download public SlideShare & Scribd presentations as PPTX, PDF, DOCX and more. Includes slide preview, HD quality, multiling (selected work: slides_downloader, the project root)",
  "repos": [
   {
    "repo": "slidedownloader",

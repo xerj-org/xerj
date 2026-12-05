@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on cli, yini, configuration queries this for how YINI-lang/yini-cli implements it: Official command-line tool for validating and converting YINI files \u2014 YINI is an INI-inspired, indentation-insensitive configuration format  (selected work: tests, src/commands, src)",
+ "domain": "an agent working on cli, yini, configuration queries this for how YINI-lang/yini-cli implements it: Check and convert YINI config format files from the command line (selected work: tests, src/commands, src)",
  "repos": [
   {
    "repo": "yini-cli",
