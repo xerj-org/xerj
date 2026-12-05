@@ -8,15 +8,15 @@
   {
    "repo": "memty",
    "url": "https://github.com/memtylabs/memty",
-   "sha": "13215bf49d0b717b95ba8ea26cce025b0af48a81",
-   "licence": "Apache-2.0 (LICENSE file at pin 13215bf49d0b, GitHub licence API 2026-11-29)",
+   "sha": "1f3367da7536e5122d4597babc1d3b49f4dd1e0c",
+   "licence": "Apache-2.0 (LICENSE file at pin 1f3367da7536, GitHub licence API 2026-12-05)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-09T07:55Z",
     "consent_receipt": "12fd36febc18",
-    "note": "Inclusion consented by the commit author by email at 2026-11-09T07:55Z (receipt 12fd36febc18); selected commit 13215bf49d0b: \"Add cross-client Memty MCP sync and setup\". LICENSE file at pin 13215bf49d0b detected as Apache-2.0 by the GitHub licence API on 2026-11-29; used under that licence with attribution. Pinned to head 13215bf49d0b (contains the selected commit): the LICENSE at the selected commit was MIT. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @memtylabs, who has not added it."
+    "note": "Inclusion consented by the commit author by email at 2026-11-09T07:55Z (receipt 12fd36febc18); selected commit 1f3367da7536: \"Add cross-client Memty MCP sync and setup\". LICENSE file at pin 1f3367da7536 detected as Apache-2.0 by the GitHub licence API on 2026-12-05; used under that licence with attribution. Pinned to head 1f3367da7536 (contains the selected commit): the LICENSE at the selected commit was MIT. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @memtylabs, who has not added it."
    },
    "paths": [
     "memty",

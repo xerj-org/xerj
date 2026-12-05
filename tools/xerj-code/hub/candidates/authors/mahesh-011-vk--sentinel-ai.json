@@ -1,9 +1,9 @@
 {
- "corpus": "mahesh-011-vk--sentinal-ai",
+ "corpus": "mahesh-011-vk--sentinel-ai",
  "cloned_at": null,
  "status": "draft",
  "shelf": "SEC",
- "domain": "an agent working on Python queries this for how Mahesh-011-vk/SENTINAL-AI implements it: Evidence-driven Application Security Intelligence Platform combining multi-engine deterministic scanners (SAST, Secrets, SCA, DAST), determi (selected work: frontend, backend)",
+ "domain": "an agent working on Python queries this for how Mahesh-011-vk/SENTINEL-AI implements it: Evidence-driven Application Security Intelligence Platform combining multi-engine deterministic scanners (SAST, Secrets, SCA, DAST), determi (selected work: frontend, backend)",
  "repos": [
   {
    "repo": "SENTINAL-AI",

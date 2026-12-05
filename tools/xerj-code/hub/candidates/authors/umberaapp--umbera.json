@@ -8,15 +8,15 @@
   {
    "repo": "UMBERA",
    "url": "https://github.com/UmberaAPP/UMBERA",
-   "sha": "eba02965136b8b48070eabddbef3d932b06e06d1",
-   "licence": "Apache-2.0 (LICENSE file at pin eba02965136b, GitHub licence API 2026-12-05)",
+   "sha": "70f8bbcd9f274ef8086b588375edf73f53cf462a",
+   "licence": "Apache-2.0 (LICENSE file at pin 70f8bbcd9f27, GitHub licence API 2026-12-05)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-07T17:32Z",
     "consent_receipt": "14cba1e68958",
-    "note": "Inclusion consented by the commit author by email at 2026-11-07T17:32Z (receipt 14cba1e68958); selected commit eba02965136b: \"Add files via upload\". LICENSE file at pin eba02965136b detected as Apache-2.0 by the GitHub licence API on 2026-12-05; used under that licence with attribution. Pinned to head eba02965136b (contains the selected commit): the LICENSE at the selected commit was NOASSERTION."
+    "note": "Inclusion consented by the commit author by email at 2026-11-07T17:32Z (receipt 14cba1e68958); selected commit 70f8bbcd9f27: \"Add files via upload\". LICENSE file at pin 70f8bbcd9f27 detected as Apache-2.0 by the GitHub licence API on 2026-12-05; used under that licence with attribution. Pinned to head 70f8bbcd9f27 (contains the selected commit): the LICENSE at the selected commit was NOASSERTION."
    }
   }
  ]
