@@ -66,6 +66,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   calculator), black-box and exploitability findings
   require a `ScopeGuard` and echo it, and reports carry an RFC 8785 SHA-256
   receipt. A shared library primitive, not a wired cyber recipe.
+- Deterministic `cyber.exploitability` analysis in
+  `xerj_common::cyber_exploitability` (Refs #2774, #2767, #2769), built on the
+  shared finding schema: the verdict is a `CyberFinding`
+  (`scenario: Exploitability`, `Endpoint` location, `CorpusEvidenceRef`
+  evidence) sealed by `CyberFindingReport::verify_with_scope`, so the work
+  order, window, origin and target check and the scope echo exist in one
+  place. Reachability from declared entry points to an indexed sink (reachable,
+  not-reachable, or unknown; never guessed), configuration, authentication and
+  version preconditions, and a non-weaponized PoC strategy outline stay in the
+  module as scenario detail.
 - **`wait_for_active_shards` on document writes (#3757, part of #1170).**
   Index, auto-id index, `_create`, `_update`, `DELETE /{index}/_doc/{id}`
   and `_bulk` used to accept the parameter and ignore it. They now read
