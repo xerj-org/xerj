@@ -1,3 +1,5 @@
+import gzip
+import hashlib
 import json
 import pathlib
 import stat
@@ -11,6 +13,30 @@ HERE = pathlib.Path(__file__).resolve().parent
 
 
 class CaptureToolingTests(unittest.TestCase):
+    def test_inspect_checks_the_entire_heap_stream(self):
+        complete = gzip.compress(b"x" * (1024 * 1024 + 1))
+        for label, contents, errors in (
+            ("complete", complete, []),
+            ("missing trailer", complete[:-8], ["heap.pb.gz is not valid gzip"]),
+            ("empty", gzip.compress(b""), ["empty heap protobuf"]),
+        ):
+            with self.subTest(label=label), tempfile.TemporaryDirectory() as parent:
+                bundle = pathlib.Path(parent)
+                (bundle / "heap.pb.gz").write_bytes(contents)
+                manifest = {
+                    "status": "complete",
+                    "artifacts": {"heap.pb.gz": {"sha256": hashlib.sha256(contents).hexdigest()}},
+                }
+                (bundle / "manifest.json").write_text(json.dumps(manifest))
+                result = subprocess.run(
+                    [sys.executable, str(HERE / "inspect.py"), str(bundle)],
+                    capture_output=True, text=True,
+                )
+                summary = json.loads(result.stdout)
+                self.assertEqual(summary["errors"], errors)
+                self.assertEqual(summary["valid"], not errors)
+                self.assertEqual(result.returncode, 1 if errors else 0)
+
     def test_missing_requested_profile_is_machine_readable_failure(self):
         with tempfile.TemporaryDirectory() as parent:
             output = pathlib.Path(parent) / "capture"
