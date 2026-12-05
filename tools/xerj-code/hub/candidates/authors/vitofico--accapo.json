@@ -1,9 +1,9 @@
 {
- "corpus": "vitofico--galley",
+ "corpus": "vitofico--accapo",
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agents, ai, crdt queries this for how vitofico/galley implements it: Accapo (formerly Galley) is a local-first Typst editor with an AI agent that compiles its edits before you review and accept them",
+ "domain": "an agent working on agents, ai, crdt queries this for how vitofico/accapo implements it: Accapo (formerly Galley) is a local-first Typst editor with an AI agent that compiles its edits before you review and accept them",
  "repos": [
   {
    "repo": "galley",

@@ -2,8 +2,8 @@
  "corpus": "mmgghh--toolbox",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Python queries this for how mmgghh/toolbox implements it: mmgghh/toolbox (Python) (selected work: pytoolbox, tests)",
+ "shelf": "WRITE",
+ "domain": "an agent working on cli, data-conversion, document-conversion queries this for how mmgghh/toolbox implements it: Python CLI for Markdown, Word, PDF, and HTML conversion, JSON and CSV inspection, Jalali dates, file utilities, and time tracking (selected work: pytoolbox, tests)",
  "repos": [
   {
    "repo": "toolbox",
