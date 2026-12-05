@@ -93,7 +93,7 @@ The manifest also contains the full server command. Do not put passwords, API ke
 
 CPU sampling uses `SIGPROF` and libgcc unwinding. Upstream `pprof-rs` explicitly documents signal-safety limitations, so this tooling is for controlled debugging builds, not an always-on production profiler. Jemalloc allocation sampling is compiled only into this feature and starts inactive; cumulative allocation profiling remains disabled to avoid retaining every unique backtrace.
 
-Prefer separate CPU-only and heap-only repetitions. A combined capture is convenient for smoke testing but the profilers can perturb one another, so its throughput and overhead results are confounded.
+Prefer separate CPU-only and heap-only repetitions. With `capture.py`, omitting a duration disables that profiler even if its duration environment variable is set in the calling shell. A combined capture is convenient for smoke testing but the profilers can perturb one another, so its throughput and overhead results are confounded.
 
 ## Fair A/B protocol
 

@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from os import environ
 
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -60,6 +61,59 @@ class CaptureToolingTests(unittest.TestCase):
             )
             self.assertEqual(inspect.returncode, 1)
             self.assertFalse(json.loads(inspect.stdout)["valid"])
+
+    def test_capture_durations_override_inherited_profilers(self):
+        # The child writes a marker for each profiler enabled via its environment.
+        child = """
+import os
+from pathlib import Path
+
+output = Path(os.environ["XERJ_DEBUG_PROFILE_DIR"])
+for profiler, filename in (("CPU", "cpu.pb"), ("HEAP", "heap.pb.gz")):
+    duration = os.environ.get(f"XERJ_DEBUG_{profiler}_SECONDS")
+    if duration:
+        (output / filename).write_text(duration)
+"""
+        for kind, requested, unrequested in (
+            ("cpu", "cpu.pb", "heap.pb.gz"),
+            ("heap", "heap.pb.gz", "cpu.pb"),
+        ):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as parent:
+                output = pathlib.Path(parent) / "capture"
+                subprocess.run(
+                    [
+                        sys.executable,
+                        str(HERE / "capture.py"),
+                        "--output",
+                        str(output),
+                        f"--{kind}-seconds",
+                        "1",
+                        "--workload",
+                        "capture-mode-smoke",
+                        "--corpus",
+                        "none",
+                        "--concurrency",
+                        "1",
+                        "--cache-state",
+                        "cold",
+                        "--build-features",
+                        "debug-profiling",
+                        "--build-profile",
+                        "debug",
+                        "--",
+                        sys.executable,
+                        "-c",
+                        child,
+                    ],
+                    env=dict(
+                        environ,
+                        XERJ_DEBUG_CPU_SECONDS="9",
+                        XERJ_DEBUG_HEAP_SECONDS="9",
+                    ),
+                    check=True,
+                )
+                self.assertEqual((output / requested).read_text(), "1")
+                self.assertFalse((output / unrequested).exists())
 
     def test_stop_after_requires_publication_grace(self):
         result = subprocess.run(

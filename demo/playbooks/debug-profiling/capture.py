@@ -214,8 +214,12 @@ def main():
     environment["XERJ_DEBUG_PROFILE_DELAY_SECONDS"] = str(args.delay_seconds)
     if args.cpu_seconds:
         environment["XERJ_DEBUG_CPU_SECONDS"] = str(args.cpu_seconds)
+    else:
+        environment.pop("XERJ_DEBUG_CPU_SECONDS", None)
     if args.heap_seconds:
         environment["XERJ_DEBUG_HEAP_SECONDS"] = str(args.heap_seconds)
+    else:
+        environment.pop("XERJ_DEBUG_HEAP_SECONDS", None)
 
     log_path = output / "server.log"
     log_fd = os.open(log_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
