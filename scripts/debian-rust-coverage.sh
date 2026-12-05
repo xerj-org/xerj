@@ -56,10 +56,15 @@ done
 # multi-line and the name must be tied to its [[package]] stanza.
 CRATES=$(awk '
   /^\[\[package\]\]$/ { in_pkg = 1; next }
-  in_pkg && /^name = "/ { gsub(/"/, "", $3); print $3; in_pkg = 0; next }
+  in_pkg && /^name = "/ {
+    gsub(/"/, "", $3)
+    if ($3 !~ /^xerj-/) print $3
+    in_pkg = 0
+    next
+  }
   /^$/ { in_pkg = 0 }
-' "$LOCK" | grep -v '^xerj-' | sort -u)
-TOTAL=$(printf '%s\n' "$CRATES" | wc -l | tr -d ' ')
+' "$LOCK" | sort -u)
+TOTAL=$(printf '%s\n' "$CRATES" | awk 'NF { count++ } END { print count + 0 }')
 
 if [ -n "$INDEX" ]; then
   [ -f "$INDEX" ] || { echo "no such index file: $INDEX" >&2; exit 2; }
@@ -87,7 +92,7 @@ printf '%s\n' "$DEB_PACKAGES" > "$JOIN.pkgs"
 printf '%s\n' "$CRATES" > "$JOIN.crates"
 RESULT=$(awk '
   NR == FNR { pkgs[$0] = 1; next }
-  {
+  NF {
     name = $0
     gsub(/_/, "-", name)
     if (pkgs["rust-" name]) print "P\t" $0; else print "M\t" $0
@@ -97,7 +102,7 @@ PRESENT=$(printf '%s\n' "$RESULT" | awk '/^P/ { count++ } END { print count + 0 
 MISSING=$(printf '%s\n' "$RESULT" | sed -n 's/^M\t//p')
 
 MISSING_COUNT=$((TOTAL - PRESENT))
-PCT=$(awk -v p="$PRESENT" -v t="$TOTAL" 'BEGIN { if (t == 0) print "n/a"; else printf "%.1f", 100 * p / t }')
+PCT=$(awk -v p="$PRESENT" -v t="$TOTAL" 'BEGIN { if (t == 0) print "n/a"; else printf "%.1f%%", 100 * p / t }')
 
 if [ -n "$INDEX" ]; then
   INDEX_LINE="index: $INDEX (local copy)"
@@ -106,7 +111,7 @@ else
 fi
 
 echo "third-party crates in $LOCK:            $TOTAL unique names"
-echo "packaged in Debian unstable (rust-*):   $PRESENT ($PCT%)"
+echo "packaged in Debian unstable (rust-*):   $PRESENT ($PCT)"
 echo "NOT in Debian unstable:                 $MISSING_COUNT"
 echo "$INDEX_LINE — $(date -u +%Y-%m-%d)"
 echo "presence only; packaged versions were NOT compared against Cargo.lock pins"
