@@ -684,6 +684,17 @@ pub fn help_text_with(feedback: bool) -> String {
          \x20\x20\x20\x20short/structured datasets may infer none). Use --dry-run or `autoindex map` to\n\
          \x20\x20\x20\x20confirm a semantic field before attributing an indexing result to embeddings.\n\
          \n\
+         ANALYZERS:\n\
+         \x20\x20\x20\x20The text analyzer is elected ONCE, when the dataset index is created: a\n\
+         \x20\x20\x20\x20CJK-dominant sample gets xerj_cjk (bigrams, Traditional folded to Simplified;\n\
+         \x20\x20\x20\x20kana gets plain cjk), prose gets the stemmer, everything else standard\n\
+         \x20\x20\x20\x20(#3377, #3396). Analysis settings are fixed at creation, so --fresh rebuilds\n\
+         \x20\x20\x20\x20documents but reuses the existing mapping: an index an older build created\n\
+         \x20\x20\x20\x20keeps its analyzer however often it is rebuilt. To re-elect after upgrading,\n\
+         \x20\x20\x20\x20delete the corpus's indices and index again: `xerj autoindex remove --prefix\n\
+         \x20\x20\x20\x20<p>` deletes the <p>-* indices, or DELETE /<p>-* directly. --code-analyzer\n\
+         \x20\x20\x20\x20applies to newly created indices only.\n\
+         \n\
          PROGRESS STREAM:\n\
          \x20\x20\x20\x20stdout is the RESULT, stderr is PROGRESS — pipe them separately.\n\
          \x20\x20\x20\x20Every run that reaches an exit — success OR error — ends with one\n\
@@ -3000,6 +3011,21 @@ mod tests {
     fn the_help_documents_skills() {
         let help = super::help_text_with(false);
         assert!(help.contains("xerj autoindex --skills"), "{help}");
+    }
+
+    /// #3841: `--fresh` rebuilds documents but reuses the mapping, so an index
+    /// an older build created keeps its analyzer. The help must say so, and
+    /// name the way to re-elect (delete the indices), because the rc.105 note
+    /// said "until reindexed" and --fresh reads as a reindex.
+    #[test]
+    fn the_help_says_the_analyzer_is_fixed_at_index_creation() {
+        let help = super::help_text_with(false);
+        assert!(help.contains("ANALYZERS:"), "{help}");
+        assert!(
+            help.contains("Analysis settings are fixed at creation"),
+            "{help}"
+        );
+        assert!(help.contains("autoindex remove --prefix"), "{help}");
     }
 
     /// The `--watch` refusal must name the limitation it actually has.
