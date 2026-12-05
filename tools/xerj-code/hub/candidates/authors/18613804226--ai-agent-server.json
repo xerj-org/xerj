@@ -8,15 +8,15 @@
   {
    "repo": "ai-agent-server",
    "url": "https://github.com/18613804226/ai-agent-server",
-   "sha": "42fc45b626ce595ab1ea4b54763a0e82bdfdd2b7",
-   "licence": "author's permission (LICENSE at pin 42fc45b626ce: NONE; repository: none)",
+   "sha": "567517463179fce5c7ff8ffc479bc94136528463",
+   "licence": "author's permission (LICENSE at pin 567517463179: NONE; repository: none)",
    "review": {
     "spdx": "NONE",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-16T01:14Z",
     "consent_receipt": "9de788ffc15f",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-16T01:14Z (receipt 9de788ffc15f); pinned to the default-branch head. LICENSE at pin 42fc45b626ce: NONE (repository: none); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-16T01:14Z (receipt 9de788ffc15f); pinned to the default-branch head. LICENSE at pin 567517463179: NONE (repository: none); used with the author's permission, with attribution."
    }
   }
  ]

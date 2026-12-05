@@ -8,15 +8,15 @@
   {
    "repo": "monuments-of-india",
    "url": "https://github.com/amananandrai/monuments-of-india",
-   "sha": "31679de0398e0f2810c5e2ec8858a8370cf798f0",
-   "licence": "MIT (LICENSE file at pin 31679de0398e, GitHub licence API 2026-12-05)",
+   "sha": "a2180a4d5d507028749faf3e20bd44756edeb1d7",
+   "licence": "MIT (LICENSE file at pin a2180a4d5d50, GitHub licence API 2026-12-05)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-11T16:49Z",
     "consent_receipt": "057b896c7e9f",
-    "note": "Inclusion consented by the commit author by email at 2026-11-11T16:49Z (receipt 057b896c7e9f); selected commit 31679de0398e: \"feat: implement interactive 3D monuments of India explorer web app\". LICENSE file at pin 31679de0398e detected as MIT by the GitHub licence API on 2026-12-05; used under that licence with attribution. Pinned to head 31679de0398e (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-11-11T16:49Z (receipt 057b896c7e9f); selected commit a2180a4d5d50: \"feat: implement interactive 3D monuments of India explorer web app\". LICENSE file at pin a2180a4d5d50 detected as MIT by the GitHub licence API on 2026-12-05; used under that licence with attribution. Pinned to head a2180a4d5d50 (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]
