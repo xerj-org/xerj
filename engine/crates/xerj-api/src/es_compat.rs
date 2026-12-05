@@ -44753,19 +44753,56 @@ pub async fn get_snapshot(
     State(state): State<AppState>,
     Path((repo, snapshot)): Path<(String, String)>,
 ) -> impl IntoResponse {
-    if !state.engine.snapshot_repos.contains_key(&repo) {
-        let e = xerj_common::XerjError::index_not_found(format!("repository [{repo}] missing"));
-        return ApiError::new(e).into_response();
-    }
-    let key = format!("{}/{}", repo, snapshot);
-    match state.engine.snapshots.get(&key) {
-        Some(info) => Json(json!({ "snapshots": [info.clone()] })).into_response(),
+    let config = match state.engine.snapshot_repos.get(&repo) {
+        Some(config) => config.clone(),
         None => {
-            let e = xerj_common::XerjError::index_not_found(format!(
-                "snapshot [{snapshot}] missing in repository [{repo}]"
-            ));
-            ApiError::new(e).into_response()
+            let e = xerj_common::XerjError::index_not_found(format!("repository [{repo}] missing"));
+            return ApiError::new(e).into_response();
         }
+    };
+    let location = config
+        .pointer("/settings/location")
+        .and_then(Value::as_str)
+        .unwrap_or("/tmp/xerj-snapshots")
+        .to_owned();
+    let engine = state.engine.clone();
+    let selector = snapshot.clone();
+    let result =
+        tokio::task::spawn_blocking(move || engine.get_snapshots(&location, &selector)).await;
+    match result {
+        Ok(Ok(mut infos)) => {
+            // Apply request visibility after the blocking read, back inside
+            // the authorization task-local. Hide a whole snapshot if its
+            // metadata would disclose an inaccessible index.
+            infos.retain(|info| {
+                info["indices"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .filter_map(Value::as_str)
+                    .chain(
+                        info["failures"]
+                            .as_array()
+                            .into_iter()
+                            .flatten()
+                            .filter_map(|failure| failure["index"].as_str()),
+                    )
+                    .all(xerj_engine::index_guard::visible)
+            });
+            if !infos.is_empty() || snapshot == "_all" || snapshot == "*" {
+                Json(json!({ "snapshots": infos })).into_response()
+            } else {
+                let e = xerj_common::XerjError::index_not_found(format!(
+                    "snapshot [{snapshot}] missing in repository [{repo}]"
+                ));
+                ApiError::new(e).into_response()
+            }
+        }
+        Ok(Err(e)) => ApiError::new(xerj_common::XerjError::from(e)).into_response(),
+        Err(e) => ApiError::new(xerj_common::XerjError::storage(format!(
+            "snapshot metadata read failed: {e}"
+        )))
+        .into_response(),
     }
 }
 
