@@ -8,15 +8,15 @@
   {
    "repo": "implock",
    "url": "https://github.com/Egoushka/implock",
-   "sha": "2e76f61322d19752e3da1a66dbf72107a43a90e2",
-   "licence": "MIT (LICENSE file at pin 2e76f61322d1, GitHub licence API 2026-11-30)",
+   "sha": "f0a03368eef6607bd378717a3fa0e2ec6edbe49e",
+   "licence": "MIT (LICENSE file at pin f0a03368eef6, GitHub licence API 2026-12-02)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-29T10:20Z",
     "consent_receipt": "23f92e4c1a79",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-29T10:20Z (receipt 23f92e4c1a79); pinned to the default-branch head. LICENSE file at pin 2e76f61322d1 detected as MIT by the GitHub licence API on 2026-11-30; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-29T10:20Z (receipt 23f92e4c1a79); pinned to the default-branch head. LICENSE file at pin f0a03368eef6 detected as MIT by the GitHub licence API on 2026-12-02; used under that licence with attribution."
    }
   }
  ]

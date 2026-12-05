@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on geocoding, gis, haversine queries this for how DoguH72/osm-simplify implements it: A high-performance, resilient Python client library for querying OpenStreetMap (OSM) data via Nominatim and Overpass APIs with automatic fai (selected work: osm_simplify, the project root)",
+ "domain": "an agent working on geocoding, gis, lightweight queries this for how DoguH72/osm-simplify implements it: Lightweight OpenStreetMap POI search for Python, with offline PBF and XML support, Overpass queries, GeoJSON and NumPy exports (selected work: osm_simplify, the project root)",
  "repos": [
   {
    "repo": "osm-simplify",

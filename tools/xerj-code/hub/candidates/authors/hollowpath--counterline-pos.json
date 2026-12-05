@@ -3,20 +3,20 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "OPS",
- "domain": "an agent working on aws-cdk, docker, github-actions queries this for how Hollowpath/counterline-pos implements it: Full-stack multi-outlet POS system with React, Spring Boot, PostgreSQL, Docker, automated testing, and AWS CDK infrastructure",
+ "domain": "an agent working on aws-cdk, docker, github-actions queries this for how Hollowpath/counterline-pos implements it: Multi-outlet retail POS with a cashier till, a customer-facing display, and a head-office sales dashboard. Try the verified local walkthroug",
  "repos": [
   {
    "repo": "counterline-pos",
    "url": "https://github.com/Hollowpath/counterline-pos",
-   "sha": "4635ddb3beb44ea93fccd5c58d4564e43f69e949",
-   "licence": "MIT (LICENSE file at pin 4635ddb3beb4, GitHub licence API 2026-11-09)",
+   "sha": "5d142c193c7bb454dcc70f3607229e057bc6adb5",
+   "licence": "MIT (LICENSE file at pin 5d142c193c7b, GitHub licence API 2026-12-03)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-01T09:23Z",
     "consent_receipt": "861872bb556e",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-01T09:23Z (receipt 861872bb556e); pinned to the default-branch head. LICENSE file at pin 4635ddb3beb4 detected as MIT by the GitHub licence API on 2026-11-09; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-01T09:23Z (receipt 861872bb556e); pinned to the default-branch head. LICENSE file at pin 5d142c193c7b detected as MIT by the GitHub licence API on 2026-12-03; used under that licence with attribution."
    }
   }
  ]

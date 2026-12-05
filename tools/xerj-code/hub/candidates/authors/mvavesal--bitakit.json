@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on JavaScript queries this for how mvavesal/bitakit implements it: BitaKit is an AI-friendly composition layer for building extensible apps\u2014designed for developers and AI agents to work together (selected work: apps/landing, apps)",
+ "domain": "an agent working on ai-agents, developer-tools, modular-architecture queries this for how mvavesal/bitakit implements it: BitaKit is an AI-friendly composition layer for building extensible apps\u2014designed for developers and AI agents to work together (selected work: apps/landing, apps)",
  "repos": [
   {
    "repo": "bitakit",

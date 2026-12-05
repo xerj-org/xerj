@@ -1,0 +1,23 @@
+{
+ "corpus": "traliran--notess",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on c, fast-notes, linux queries this for how Traliran/notess implements it: Ultra-light desktop app for fast text-note capture to Memos API v1. Pure C, GTK 4, libcurl. No JSON libraries, no bloat \u2014 KISS",
+ "repos": [
+  {
+   "repo": "notess",
+   "url": "https://github.com/Traliran/notess",
+   "sha": "142549ad64fcecb61b7b8bd6ca6bd09c61055fc7",
+   "licence": "GPL-3.0 (LICENSE file at pin 142549ad64fc, GitHub licence API 2026-12-04)",
+   "review": {
+    "spdx": "GPL-3.0",
+    "use": "approach-only",
+    "by": "author-consent",
+    "at": "2026-12-04T13:03Z",
+    "consent_receipt": "f1d951a07e45",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-04T13:03Z (receipt f1d951a07e45); pinned to the default-branch head. LICENSE file at pin 142549ad64fc detected as GPL-3.0 by the GitHub licence API on 2026-12-04; used under that licence with attribution."
+   }
+  }
+ ]
+}

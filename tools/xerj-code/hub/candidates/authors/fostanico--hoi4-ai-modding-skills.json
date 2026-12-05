@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agent-skills, claude, codex queries this for how Fostanico/hoi4-ai-modding-skills implements it: HOI4 Agent Skills for mod development, maintenance, Mod Doctor diagnostics, regression testing, and media optimization (selected work: skills)",
+ "domain": "an agent working on agent-skills, claude, codex queries this for how Fostanico/hoi4-ai-modding-skills implements it: Hearts of Iron IV (1.20) Agent Skills & local MCP servers (hoi4_local, hoi4_desktop) for mod development, Mod Doctor diagnostics, 458-comman (selected work: skills)",
  "repos": [
   {
    "repo": "hoi4-ai-modding-skills",

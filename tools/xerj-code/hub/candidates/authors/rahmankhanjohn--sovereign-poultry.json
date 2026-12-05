@@ -1,0 +1,23 @@
+{
+ "corpus": "rahmankhanjohn--sovereign-poultry",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "AI",
+ "domain": "an agent working on agri-tech, air-gapped-ai, bangladesh queries this for how rahmankhanjohn/sovereign-poultry implements it: Offline-first, air-gapped sovereign AI for poultry disease surveillance in Bangladesh. Data stays local. Built on the airgap-ai-stack princi",
+ "repos": [
+  {
+   "repo": "sovereign-poultry",
+   "url": "https://github.com/rahmankhanjohn/sovereign-poultry",
+   "sha": "695ecbe5f9571923a862bef42075f2f0b6b05098",
+   "licence": "MIT (LICENSE file at pin 695ecbe5f957, GitHub licence API 2026-12-01)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-01T11:07Z",
+    "consent_receipt": "8b821b2a6cc2",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-01T11:07Z (receipt 8b821b2a6cc2); pinned to the default-branch head. LICENSE file at pin 695ecbe5f957 detected as MIT by the GitHub licence API on 2026-12-01; used under that licence with attribution."
+   }
+  }
+ ]
+}

@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on dashboard, opencode, python queries this for how hamidi-dev/opentab implements it: \ud83d\udcca Browse your AI coding spend in the terminal \u2014 OpenCode, Claude Code, Codex & friends (selected work: tests, src/opentab)",
+ "domain": "an agent working on dashboard, opencode, python queries this for how hamidi-dev/opentab implements it: \ud83d\udcca Explore what your coding agents did and what it cost, from session down to tool call. Terminal or browser \u00b7 Claude Code, Codex, OpenCode & (selected work: tests, src/opentab)",
  "repos": [
   {
    "repo": "opentab",

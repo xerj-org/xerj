@@ -8,15 +8,15 @@
   {
    "repo": "pie-qti",
    "url": "https://github.com/pie-framework/pie-qti",
-   "sha": "57f38652882b2d3ce46e475bfc15373709eae7dc",
-   "licence": "MIT (LICENSE file at pin 57f38652882b, GitHub licence API 2026-11-18)",
+   "sha": "3cd0273f86e1e0999b0c472ed56f39aded07d683",
+   "licence": "MIT (LICENSE file at pin 3cd0273f86e1, GitHub licence API 2026-12-03)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-17T18:29Z",
     "consent_receipt": "4a4b497c3521",
-    "note": "Inclusion consented by the commit author by email at 2026-10-17T18:29Z (receipt 4a4b497c3521); selected commit 57f38652882b: \"feat(pie-to-qti2): add a QTI 3.0 export\". LICENSE file at pin 57f38652882b detected as MIT by the GitHub licence API on 2026-11-18; used under that licence with attribution. Pinned to head 57f38652882b (contains the selected commit): the LICENSE at the selected commit was ISC. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @pie-framework, who has not added it."
+    "note": "Inclusion consented by the commit author by email at 2026-10-17T18:29Z (receipt 4a4b497c3521); selected commit 3cd0273f86e1: \"feat(pie-to-qti2): add a QTI 3.0 export\". LICENSE file at pin 3cd0273f86e1 detected as MIT by the GitHub licence API on 2026-12-03; used under that licence with attribution. Pinned to head 3cd0273f86e1 (contains the selected commit): the LICENSE at the selected commit was ISC. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @pie-framework, who has not added it."
    },
    "paths": [
     ".changeset",

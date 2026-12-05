@@ -2,8 +2,8 @@
  "corpus": "peryixing-lab--lexiglow",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on JavaScript queries this for how peryixing-lab/LexiGlow implements it: \u8bcd\u8424 \u00b7 LexiGlow \u2014 HarmonyOS \u82f1\u8bed\u5355\u8bcd\u8bb0\u5fc6\u5e94\u7528\uff08\u95f4\u9694\u91cd\u590d \u00b7 \u79bb\u7ebf\u8bcd\u5e93 \u00b7 \u684c\u9762\u5361\u7247\uff09 (selected work: entry, tools, AppScope)",
+ "shelf": "WEB",
+ "domain": "an agent working on arkts, arkui, english-learning queries this for how peryixing-lab/LexiGlow implements it: \u8bcd\u8424 \u00b7 LexiGlow \u2014 HarmonyOS \u82f1\u8bed\u5355\u8bcd\u8bb0\u5fc6\u5e94\u7528\uff08\u95f4\u9694\u91cd\u590d \u00b7 \u79bb\u7ebf\u8bcd\u5e93 \u00b7 \u684c\u9762\u5361\u7247\uff09 (selected work: entry, tools, AppScope)",
  "repos": [
   {
    "repo": "LexiGlow",

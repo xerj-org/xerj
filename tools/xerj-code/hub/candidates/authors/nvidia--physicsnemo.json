@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on deep-learning, machine-learning, nvidia-gpu queries this for how NVIDIA/physicsnemo implements it: Open-source deep-learning framework for building, training, and fine-tuning deep learning models using state-of-the-art Physics-ML methods (selected work: test, physicsnemo)",
+ "domain": "an agent working on deep-learning, machine-learning, nvidia-gpu queries this for how NVIDIA/physicsnemo implements it: PhysicsNeMo is an open-source framework for researching, implementing, training, and deploying state-of-the-art Physics-AI models (selected work: test, physicsnemo)",
  "repos": [
   {
    "repo": "physicsnemo",

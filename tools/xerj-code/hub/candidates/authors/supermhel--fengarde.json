@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "SEC",
- "domain": "an agent working on docker, homelab, intrusion-detection queries this for how supermhel/fengarde implements it: Open-source, self-hosted security pipeline for IT, AI and OT. Logs in. Evidence out.: OCSF normalization, 46 detection rules (MITRE/ATLAS/IC (selected work: services, the project root)",
+ "domain": "an agent working on docker, homelab, intrusion-detection queries this for how supermhel/fengarde implements it: Security evidence pipeline for IT, OT and AI agents: an open-source SIEM alternative. OCSF normalization, 58 detection rules, correlation, c (selected work: services, the project root)",
  "repos": [
   {
    "repo": "fengarde",

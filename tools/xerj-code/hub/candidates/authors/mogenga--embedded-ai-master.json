@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on TypeScript queries this for how mogenga/Embedded-Ai-Master implements it: \u5d4c\u5165\u5f0fAI\u5927\u5e08 (selected work: tests, src/ui, src/loop)",
+ "domain": "an agent working on ai-agent, datasheet, debugging queries this for how mogenga/Embedded-Ai-Master implements it: \u5d4c\u5165\u5f0fAI\u5927\u5e08 (selected work: tests, src/ui, src/loop)",
  "repos": [
   {
    "repo": "Embedded-Ai-Master",

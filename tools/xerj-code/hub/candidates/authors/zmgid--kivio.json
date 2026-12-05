@@ -2,8 +2,8 @@
  "corpus": "zmgid--kivio",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Rust queries this for how ZMGID/kivio implements it: ZMGID/kivio (Rust) (selected work: src-tauri)",
+ "shelf": "AI",
+ "domain": "an agent working on ai-agent, byok, claude-code queries this for how ZMGID/kivio implements it: Open-source desktop workspace for the coding CLIs you already use (Claude Code, Codex, OpenCode, and more), plus a Rust agent, translation,  (selected work: src-tauri)",
  "repos": [
   {
    "repo": "kivio",

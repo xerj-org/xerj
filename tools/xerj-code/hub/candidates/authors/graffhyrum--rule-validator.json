@@ -2,8 +2,8 @@
  "corpus": "graffhyrum--rule-validator",
  "cloned_at": null,
  "status": "draft",
- "shelf": "AI",
- "domain": "an agent working on TypeScript queries this for how graffhyrum/rule-validator implements it: An AI Agent-native TypeScript static analysis and linting tool (selected work: src/rules, src, src/typescript)",
+ "shelf": "API",
+ "domain": "an agent working on TypeScript queries this for how graffhyrum/rule-validator implements it: Deprecated mirror. Canonical source: packages/rule-validator in graffhyrum/ts-quality (selected work: src/rules, src, src/typescript)",
  "repos": [
   {
    "repo": "rule-validator",

@@ -8,15 +8,15 @@
   {
    "repo": "ai_agent_chat",
    "url": "https://github.com/DuNorth595/ai_agent_chat",
-   "sha": "6386bb68eccb73c20605f9ab6c3792411b61a4c9",
-   "licence": "MIT (LICENSE file at pin 6386bb68eccb, GitHub licence API 2026-10-29)",
+   "sha": "e6db088ca4f26c843c10a1a08f4feef0299adb8f",
+   "licence": "MIT (LICENSE file at pin e6db088ca4f2, GitHub licence API 2026-12-04)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T19:14Z",
     "consent_receipt": "f0322cb7bf9e",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T19:14Z (receipt f0322cb7bf9e); pinned to the default-branch head. LICENSE file at pin 6386bb68eccb detected as MIT by the GitHub licence API on 2026-10-29; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T19:14Z (receipt f0322cb7bf9e); pinned to the default-branch head. LICENSE file at pin e6db088ca4f2 detected as MIT by the GitHub licence API on 2026-12-04; used under that licence with attribution."
    }
   }
  ]

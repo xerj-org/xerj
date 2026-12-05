@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agentic-ai, agentic-web, ai queries this for how DibbayajyotiRoy/AHTML implements it: Write your page once \u2014 AHTML emits MCP, OpenAPI, JSON-LD & llms.txt for AI agents from your existing Next.js, Vite or SvelteKit app. Zero mi (selected work: packages/schema, packages/cli, packages/agent)",
+ "domain": "an agent working on agentic-ai, agentic-web, ai queries this for how DibbayajyotiRoy/AHTML implements it: Make your site ready for AI agents: a clean agent-readable version of every page, typed actions with cost/undo/confirmation rules, and auto- (selected work: packages/schema, packages/cli, packages/agent)",
  "repos": [
   {
    "repo": "AHTML",

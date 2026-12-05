@@ -2,8 +2,8 @@
  "corpus": "snrboi--sky-watch-dashboard",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on TypeScript queries this for how Snrboi/sky-watch-dashboard implements it: Snrboi/sky-watch-dashboard (TypeScript) (selected work: frontend, backend, the project root)",
+ "shelf": "WEB",
+ "domain": "an agent working on TypeScript queries this for how Snrboi/sky-watch-dashboard implements it: A full-stack dashboard for tracking the International Space Station, viewing weather forecasts, and exploring space-related imagery and stat (selected work: frontend, backend, the project root)",
  "repos": [
   {
    "repo": "sky-watch-dashboard",

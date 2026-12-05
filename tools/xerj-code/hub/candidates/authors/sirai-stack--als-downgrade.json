@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on ableton, ableton-live, als queries this for how SirAI-stack/als-downgrade implements it: Open newer Ableton Live projects (.als) in an older version of Live. Free macOS app to downgrade Ableton projects: fixes the \"created with a (selected work: the project root, app)",
+ "domain": "an agent working on ableton, ableton-live, als queries this for how SirAI-stack/als-downgrade implements it: Open newer Ableton Live projects (.als) in an older version of Live. Free app for Mac and Windows to downgrade Ableton projects: fixes the \" (selected work: the project root, app)",
  "repos": [
   {
    "repo": "als-downgrade",

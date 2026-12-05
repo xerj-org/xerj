@@ -8,15 +8,15 @@
   {
    "repo": "Set-Stereo-Default",
    "url": "https://github.com/tronyx/Set-Stereo-Default",
-   "sha": "b6516b65561616381bdad75df940ab1919756d2a",
-   "licence": "MIT (LICENSE file at pin b6516b655616, GitHub licence API 2026-11-24)",
+   "sha": "2d70cf6c6a49ad5ddd14bef6da7a0c6021ad4773",
+   "licence": "MIT (LICENSE file at pin 2d70cf6c6a49, GitHub licence API 2026-12-03)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-24T01:42Z",
     "consent_receipt": "e2f2588c2fb1",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-24T01:42Z (receipt e2f2588c2fb1); pinned to the default-branch head. LICENSE file at pin b6516b655616 detected as MIT by the GitHub licence API on 2026-11-24; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-24T01:42Z (receipt e2f2588c2fb1); pinned to the default-branch head. LICENSE file at pin 2d70cf6c6a49 detected as MIT by the GitHub licence API on 2026-12-03; used under that licence with attribution."
    }
   }
  ]

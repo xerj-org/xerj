@@ -2,8 +2,8 @@
  "corpus": "dante383--gkbus",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Python queries this for how Dante383/gkbus implements it: High level KWP over K-line/CANbus library (selected work: gkbus, tests)",
+ "shelf": "NET",
+ "domain": "an agent working on Python queries this for how Dante383/gkbus implements it: High level automotive protocol library (selected work: gkbus, tests)",
  "repos": [
   {
    "repo": "gkbus",

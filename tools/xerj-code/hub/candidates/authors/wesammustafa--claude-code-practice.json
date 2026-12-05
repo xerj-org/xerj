@@ -9,14 +9,14 @@
    "repo": "claude-code-practice",
    "url": "https://github.com/wesammustafa/claude-code-practice",
    "sha": "ba0849b651a99413bceb1b4a5502254aeb799663",
-   "licence": "MIT (LICENSE file at pin ba0849b651a9, GitHub licence API 2026-10-24)",
+   "licence": "author's permission (LICENSE at pin ba0849b651a9: MIT; repository: none)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-17T06:58Z",
     "consent_receipt": "04e457b249b3",
-    "note": "Inclusion consented by the commit author by email at 2026-10-17T06:58Z (receipt 04e457b249b3); selected commit ba0849b651a9: \"Learn: the check-only card names its page and fills its item window, \u2026\". LICENSE file at pin ba0849b651a9 detected as MIT by the GitHub licence API on 2026-10-24; used under that licence with attribution."
+    "note": "Inclusion consented by the commit author by email at 2026-10-17T06:58Z (receipt 04e457b249b3); selected commit ba0849b651a9: \"Learn: the check-only card names its page and fills its item window, \u2026\". LICENSE at pin ba0849b651a9: MIT (repository: none); used with the author's permission, with attribution."
    }
   }
  ]

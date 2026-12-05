@@ -2,8 +2,8 @@
  "corpus": "abeeropu--reo",
  "cloned_at": null,
  "status": "draft",
- "shelf": "OPS",
- "domain": "an agent working on TypeScript queries this for how abeeropu/REO implements it: Reverse Engineering Orchestrator (REO) \u2014 Autonomous SRE Conductor for Ghidra, REA, and ECC (selected work: src/updater, src, src/mcp)",
+ "shelf": "AI",
+ "domain": "an agent working on ai-agents, mcp, orchestrator queries this for how abeeropu/REO implements it: Reverse Engineering Orchestrator (REO) \u2014 Autonomous SRE Conductor for Ghidra, REA, and ECC (selected work: src/updater, src, src/mcp)",
  "repos": [
   {
    "repo": "REO",

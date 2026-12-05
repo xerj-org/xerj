@@ -1,0 +1,23 @@
+{
+ "corpus": "sulcantonin--enn-public",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on Python queries this for how sulcantonin/enn-public implements it: sulcantonin/enn-public (Python) (selected work: experiments, mpenn, scripts)",
+ "repos": [
+  {
+   "repo": "enn-public",
+   "url": "https://github.com/sulcantonin/enn-public",
+   "sha": "faf05dff0715bf4c879b8009df8bf55a786b9c2f",
+   "licence": "MIT (LICENSE file at pin faf05dff0715, GitHub licence API 2026-12-03)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-03T11:12Z",
+    "consent_receipt": "51b874fefdc9",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-03T11:12Z (receipt 51b874fefdc9); selected commit faf05dff0715: \"code release for ENN @ BELIEF 2026\". LICENSE file at pin faf05dff0715 detected as MIT by the GitHub licence API on 2026-12-03; used under that licence with attribution."
+   }
+  }
+ ]
+}

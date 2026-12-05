@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai, bar, hyprland queries this for how 77-223255/omarchy-muster implements it: Live coding-agent sessions in the Omarchy bar: who is running, who needs you, and a chime when a run finishes (selected work: the project root, bin, pi)",
+ "domain": "an agent working on ai, bar, hyprland queries this for how 77-223255/omarchy-muster implements it: Live status for your coding agents in the Omarchy bar: who is working, who needs you, and a chime and notification when a run finishes (selected work: the project root, bin, pi)",
  "repos": [
   {
    "repo": "omarchy-muster",

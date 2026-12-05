@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Rust queries this for how quarto-dev/q2 implements it: q2 is the experimental implementation of Quarto 2 in Rust (selected work: hub-client, claude-notes)",
+ "domain": "an agent working on Rust queries this for how quarto-dev/q2 implements it: Quarto 2: a faster, more collaborative major new version of Quarto (selected work: hub-client, claude-notes)",
  "repos": [
   {
    "repo": "q2",
