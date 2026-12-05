@@ -8158,3 +8158,155 @@ fn no_graph_batch_synced_snapshot_and_unsynced_committed_converge_end_to_end() {
         "edited file content must be live in gen 2"
     );
 }
+
+/// Rewrite the pending generation's sealed plan the way builds before the
+/// junk-ownership rule sealed it: an indexed file whose content key also has a
+/// stale skipped row, and one junk file listed twice (its rejection, then the
+/// quarantine of the same content). The manifest digest is recomputed, so the
+/// journal stays internally valid — only the plan repeats keys.
+fn seal_repeated_junk_keys(state_dir: &Path, live_rel: &str, junk_rel: &str) {
+    let path = state_dir.join("journal.ndjson");
+    let mut lines: Vec<String> = fs::read_to_string(&path)
+        .unwrap()
+        .lines()
+        .map(str::to_owned)
+        .collect();
+    let index = lines
+        .iter()
+        .rposition(|line| {
+            serde_json::from_str::<Value>(line)
+                .ok()
+                .is_some_and(|event| event["kind"] == "sync_begin")
+        })
+        .expect("a pending generation was sealed");
+    let mut sync: crate::sync::PendingSync = serde_json::from_str(&lines[index]).unwrap();
+    let live_key = sync
+        .desired
+        .plan
+        .files
+        .iter()
+        .find(|(_, assignment)| assignment.rel == live_rel)
+        .map(|(key, _)| key.clone())
+        .expect("the changed file is indexed by the sealed generation");
+    let rejected = sync
+        .desired
+        .plan
+        .junk_files
+        .iter()
+        .find(|junk| junk.rel == junk_rel)
+        .cloned()
+        .expect("the binary file is junk in the sealed generation");
+    sync.desired.plan.junk_files.push(JunkFile {
+        file_key: live_key,
+        rel: live_rel.into(),
+        format: "csv".into(),
+        status: "skipped".into(),
+        reason: "changed while this run was reading it".into(),
+        bytes: 1,
+    });
+    sync.desired.plan.junk_files.push(JunkFile {
+        status: "skipped".into(),
+        reason: "changed while this run was reading it".into(),
+        ..rejected
+    });
+    sync.desired_manifest_digest = crate::sync::manifest_digest(&sync.desired).unwrap();
+    let mut record = serde_json::to_value(&sync).unwrap();
+    record["kind"] = Value::String("sync_begin".into());
+    lines[index] = record.to_string();
+    fs::write(&path, lines.join("\n") + "\n").unwrap();
+}
+
+/// #3805: `watch: pass 0 FAILED: catalog projection contains duplicate document
+/// ID file:…`. A generation sealed with a plan that names one content key twice
+/// is replayed from the journal, never rebuilt, so every pass and every restart
+/// died at the same catalog projection and the index stopped updating for good.
+/// The restart must publish that generation and converge on what a fresh run
+/// builds, keeping the newest bytes of the file that was being rewritten.
+#[test]
+fn a_sealed_generation_that_repeats_a_content_key_publishes_after_a_restart() {
+    let _guard = HTTP_E2E_LOCK.lock().unwrap_or_else(|p| p.into_inner());
+    let corpus = tempfile::tempdir().unwrap();
+    let state_dir = tempfile::tempdir().unwrap();
+    let root = corpus.path().canonicalize().unwrap();
+    fs::write(root.join("a.csv"), "id,value\n1,alpha\n").unwrap();
+    fs::write(root.join("b.csv"), "id,value\n2,beta\n").unwrap();
+    fs::write(
+        root.join("blob.bin"),
+        b"\x00\x01\x02\x03 not a document \x00",
+    )
+    .unwrap();
+    let endpoint = HttpEndpoint::start();
+    let config = cfg(&root, state_dir.path(), &endpoint.url, false);
+    let mut carry = crate::watch::Carry::default();
+    crate::watch::one_pass(&config, &root, &mut carry, &crate::watch::ChangeSet::full())
+        .0
+        .unwrap();
+
+    // The file is rewritten and the pass that publishes it is cut short after
+    // its generation was sealed.
+    fs::write(root.join("a.csv"), "id,value\n1,alpha-two\n").unwrap();
+    endpoint.state.lock().unwrap().fail_next_data_bulk = true;
+    let burst = crate::watch::ChangeSet::from_paths(&[root.join("a.csv")]);
+    let (outcome, _) = crate::watch::one_pass(&config, &root, &mut carry, &burst);
+    assert!(outcome.is_err(), "the injected bulk failure fails the pass");
+    assert_eq!(journal_events(state_dir.path(), "sync_begin"), 2);
+    assert_eq!(journal_events(state_dir.path(), "sync_commit"), 1);
+    seal_repeated_junk_keys(state_dir.path(), "a.csv", "blob.bin");
+
+    // `watch::run`'s pass 0 after a restart: an empty cache and a full burst.
+    let mut restarted = crate::watch::Carry::default();
+    let (outcome, _) = crate::watch::one_pass(
+        &config,
+        &root,
+        &mut restarted,
+        &crate::watch::ChangeSet::full(),
+    );
+    let message = outcome
+        .as_ref()
+        .err()
+        .map(|error| format!("{error:#}"))
+        .unwrap_or_default();
+    assert!(
+        !message.contains("duplicate document ID"),
+        "a repeated content key must not wedge the restart: {message}"
+    );
+    assert!(matches!(outcome, Ok((0 | 3, _))), "{message}");
+    assert_eq!(journal_events(state_dir.path(), "sync_commit"), 2);
+
+    // One catalog document per file, naming the status the file really has.
+    let file_docs = |rel: &str| -> Vec<Value> {
+        endpoint
+            .catalog_docs()
+            .into_iter()
+            .filter(|doc| doc["doc_kind"] == "file" && doc["path"] == rel)
+            .collect()
+    };
+    let indexed = file_docs("a.csv");
+    assert_eq!(indexed.len(), 1, "{indexed:?}");
+    assert_eq!(indexed[0]["status"], "indexed", "{}", indexed[0]);
+    let values: Vec<String> = endpoint
+        .data_docs()
+        .iter()
+        .filter_map(|doc| doc.get("value").and_then(Value::as_str))
+        .map(str::to_owned)
+        .collect();
+    assert!(
+        values.iter().any(|value| value == "alpha-two"),
+        "{values:?}"
+    );
+    assert!(!values.iter().any(|value| value == "alpha"), "{values:?}");
+
+    // The committed plan still carries the repeated rows; the next pass
+    // reconciles them away and converges on a fresh full run.
+    crate::watch::one_pass(
+        &config,
+        &root,
+        &mut restarted,
+        &crate::watch::ChangeSet::full(),
+    )
+    .0
+    .unwrap();
+    a_rerun_changes_nothing(&config, &endpoint, "after the repeated keys were published");
+    let (reference, _reference_state) = fresh_full_index(&root);
+    assert_eq!(published(&endpoint), published(&reference));
+}
