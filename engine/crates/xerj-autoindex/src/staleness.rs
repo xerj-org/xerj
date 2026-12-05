@@ -124,17 +124,37 @@ pub struct IndexStamp {
 /// `None` on every failure: a catalog the node does not have, a transport
 /// error, an unreadable folder. The caller prints the search either way.
 pub fn check(url: &str, api_key: Option<&str>, prefix: &str) -> Option<StalenessHint> {
+    check_with_stamp(url, api_key, prefix).0
+}
+
+/// Like [`check`], but also returns the stamp the check compared against,
+/// when one was found. `xerj def` uses it to verify returned hits against
+/// the folder even when the walk found nothing beyond the grace window
+/// (#3818): the walk's grace keeps coarse filesystem clocks from raising
+/// false hints, but a definition hit can be checked by content exactly.
+pub fn check_with_stamp(
+    url: &str,
+    api_key: Option<&str>,
+    prefix: &str,
+) -> (Option<StalenessHint>, Option<IndexStamp>) {
     let prefix = prefix.trim();
     let url = url.trim().trim_end_matches('/');
     if prefix.is_empty() || url.is_empty() {
-        return None;
+        return (None, None);
     }
-    let client = CatalogClient::new(url, api_key)?;
-    let runs = fetch_runs(&client, prefix)?;
-    let stamp = latest_stamp(&runs, prefix)?;
-    hint_for_stamp(&stamp, &WalkLimits::default(), || {
+    let Some(client) = CatalogClient::new(url, api_key) else {
+        return (None, None);
+    };
+    let Some(runs) = fetch_runs(&client, prefix) else {
+        return (None, None);
+    };
+    let Some(stamp) = latest_stamp(&runs, prefix) else {
+        return (None, None);
+    };
+    let hint = hint_for_stamp(&stamp, &WalkLimits::default(), || {
         fetch_files(&client, prefix).unwrap_or_default()
-    })
+    });
+    (hint, Some(stamp))
 }
 
 /// Decide from an already-loaded stamp. `files` runs only when a directory
