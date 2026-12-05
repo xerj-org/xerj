@@ -8,15 +8,15 @@
   {
    "repo": "intelligent_uv",
    "url": "https://github.com/PieroFra/intelligent_uv",
-   "sha": "823cce9bc66fde46f02c751a97bec2d293aa1b30",
-   "licence": "GPL-3.0 (LICENSE file at pin 823cce9bc66f, GitHub licence API 2026-12-05)",
+   "sha": "de1568c250dd111915d185a3c73bd2dbe328c05a",
+   "licence": "GPL-3.0 (LICENSE file at pin de1568c250dd, GitHub licence API 2026-12-05)",
    "review": {
     "spdx": "GPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-12-01T23:18Z",
     "consent_receipt": "5c558f642165",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-01T23:18Z (receipt 5c558f642165); pinned to the default-branch head. LICENSE file at pin 823cce9bc66f detected as GPL-3.0 by the GitHub licence API on 2026-12-05; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-01T23:18Z (receipt 5c558f642165); pinned to the default-branch head. LICENSE file at pin de1568c250dd detected as GPL-3.0 by the GitHub licence API on 2026-12-05; used under that licence with attribution."
    }
   }
  ]

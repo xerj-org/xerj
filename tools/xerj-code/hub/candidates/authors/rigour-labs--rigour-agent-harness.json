@@ -1,9 +1,9 @@
 {
- "corpus": "rigour-labs--rigour",
+ "corpus": "rigour-labs--rigour-agent-harness",
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agentic-workflow, ai, ai-agents queries this for how rigour-labs/rigour implements it: The immune system for AI coding agents (selected work: packages/rigour-core, packages/rigour-cli, packages/rigour-mcp)",
+ "domain": "an agent working on agent-harness, agent-memory, agentic queries this for how rigour-labs/rigour-agent-harness implements it: Self-improving harness for AI coding agents. Persistent team memory, real-time guardrails, quality gates and automated code review for Claud (selected work: packages/rigour-core, packages/rigour-cli, packages/rigour-mcp)",
  "repos": [
   {
    "repo": "rigour",

@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-agent, desktop-agent, electron queries this for how Code-Amadeus/Amadeus implements it: Real-time multimodal desktop agent evolving toward a persistent AI OS interface (0.18 \u03b1) (selected work: tests, server, agent_host)",
+ "domain": "an agent working on ai-agent, desktop-agent, electron queries this for how Code-Amadeus/Amadeus implements it: Real-time multimodal desktop agent evolving toward a persistent AI OS interface (0.17 \u03b1) (selected work: tests, server, agent_host)",
  "repos": [
   {
    "repo": "Amadeus",

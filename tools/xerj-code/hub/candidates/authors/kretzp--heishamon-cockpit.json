@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "NET",
- "domain": "an agent working on TypeScript queries this for how kretzp/heishamon-cockpit implements it: A self-hosted heat pump dashboard and control interface built on HeishaMon. Requires HeishaMon and an MQTT broker (selected work: tests, src/Cockpit.Infrastructure, src/Cockpit.Application)",
+ "domain": "an agent working on aquarea, heatpump, panasonic queries this for how kretzp/heishamon-cockpit implements it: A self-hosted heat pump dashboard and control interface built on HeishaMon. Requires HeishaMon and an MQTT broker (selected work: tests, src/Cockpit.Infrastructure, src/Cockpit.Application)",
  "repos": [
   {
    "repo": "heishamon-cockpit",
