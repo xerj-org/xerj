@@ -66,6 +66,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   calculator), black-box and exploitability findings
   require a `ScopeGuard` and echo it, and reports carry an RFC 8785 SHA-256
   receipt. A shared library primitive, not a wired cyber recipe.
+- Deterministic `cyber.blackbox` attack-surface mapper and test planner in
+  `xerj_common::cyber_blackbox` (Refs #2772, #2767, #2769), built on the shared
+  finding schema: each planned test case is a `CyberFinding`
+  (`scenario: Blackbox`, `Endpoint` location, `CorpusEvidenceRef` with
+  `pin_sha` and `fetched_at`), an endpoint that matches no corpus pattern is an
+  abstained finding, and the plan is sealed by `CyberFindingReport` so the work
+  order, window, origin and target checks live in one place. The module keeps
+  only the surface map, OWASP category, verification check and abstention
+  index. Sending traffic is out of scope.
 - **`wait_for_active_shards` on document writes (#3757, part of #1170).**
   Index, auto-id index, `_create`, `_update`, `DELETE /{index}/_doc/{id}`
   and `_bulk` used to accept the parameter and ignore it. They now read
