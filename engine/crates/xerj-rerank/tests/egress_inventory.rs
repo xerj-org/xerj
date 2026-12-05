@@ -167,6 +167,22 @@ const KNOWN: &[(&str, Role)] = &[
         "xerj-autoindex/src/objwatch/s3.rs",
         Role::Client("`xerj autoindex s3:// --watch`"),
     ),
+    // Vector-database importers (#2999): CLI commands that read vectors, ids
+    // and payload from the operator-named Qdrant, Chroma or Pinecone endpoint
+    // into the target XERJ node. Read-only against the source (plus top-1
+    // verification queries for sampled perturbed vectors when --verify > 0).
+    (
+        "xerj-autoindex/src/vecimport/qdrant.rs",
+        Role::Client("`xerj autoindex qdrant://`"),
+    ),
+    (
+        "xerj-autoindex/src/vecimport/chroma.rs",
+        Role::Client("`xerj autoindex chroma://`"),
+    ),
+    (
+        "xerj-autoindex/src/vecimport/pinecone.rs",
+        Role::Client("`xerj autoindex pinecone://`"),
+    ),
     // The corpus builder's http-zip fetcher (#1046). Read-only: sources come
     // IN (a GET per http-zip source per build); no document text is ever
     // sent upstream, so DATA_EGRESS and the air-gapped rows do not change.

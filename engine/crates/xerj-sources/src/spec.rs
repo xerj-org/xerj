@@ -240,6 +240,17 @@ fn pct_decode(s: &str) -> String {
 /// Parse `postgres://user@host:port/db?sslmode=…`. A password in the URL is
 /// refused with the way to pass one instead.
 pub fn parse_url(url: &str) -> Result<ConnParams> {
+    parse_url_inner(url, false).map(|(cp, _)| cp)
+}
+
+/// Parse `postgres://user[:password]@host:port/db?sslmode=…` for one-shot CLI
+/// tools (such as `xerj autoindex --pgvector-table`) that never persist the
+/// URL to disk.
+pub fn parse_url_with_password(url: &str) -> Result<(ConnParams, Option<String>)> {
+    parse_url_inner(url, true)
+}
+
+fn parse_url_inner(url: &str, allow_password: bool) -> Result<(ConnParams, Option<String>)> {
     let rest = if let Some(r) = url.strip_prefix("postgres://") {
         r
     } else if let Some(r) = url.strip_prefix("postgresql://") {
@@ -265,18 +276,28 @@ pub fn parse_url(url: &str) -> Result<ConnParams> {
         Some((a, h)) => (Some(a), h),
         None => (None, main),
     };
-    let user = match auth {
+    let (user, mut password) = match auth {
         Some(a) => {
-            let decoded = pct_decode(a);
-            if a.contains(':') || decoded.contains(':') {
-                bail!(
-                    "the URL carries a password; XERJ never stores one. Remove it from the URL and \
-                     pass password_env (a variable in the node's environment) or password_file"
-                );
+            if !allow_password {
+                let decoded = pct_decode(a);
+                if a.contains(':') || decoded.contains(':') {
+                    bail!(
+                        "the URL carries a password; XERJ never stores one. Remove it from the URL and \
+                         pass password_env (a variable in the node's environment) or password_file"
+                    );
+                }
+                (decoded, None)
+            } else {
+                match a.split_once(':') {
+                    Some((u, p)) => (pct_decode(u), Some(pct_decode(p))),
+                    None => (pct_decode(a), None),
+                }
             }
-            decoded
         }
-        None => std::env::var("USER").unwrap_or_else(|_| "postgres".into()),
+        None => (
+            std::env::var("USER").unwrap_or_else(|_| "postgres".into()),
+            None,
+        ),
     };
     let (hostport, db) = match hostpath.split_once('/') {
         Some((h, d)) => (h, pct_decode(d)),
@@ -303,6 +324,11 @@ pub fn parse_url(url: &str) -> Result<ConnParams> {
                 let dec = pct_decode(kv);
                 match dec.split_once('=') {
                     Some((k, _)) if k.eq_ignore_ascii_case("password") => {
+                        if allow_password {
+                            let (_, v) = dec.split_once('=').unwrap();
+                            password = Some(v.to_string());
+                            continue;
+                        }
                         bail!(
                             "the URL carries a password; pass password_env or password_file instead"
                         )
@@ -326,20 +352,27 @@ pub fn parse_url(url: &str) -> Result<ConnParams> {
                 }
             }
             "password" => {
-                bail!("the URL carries a password; pass password_env or password_file instead")
+                if allow_password {
+                    password = Some(v_dec);
+                } else {
+                    bail!("the URL carries a password; pass password_env or password_file instead")
+                }
             }
             "application_name" | "connect_timeout" => {}
             _ => bail!("unsupported URL parameter {k_dec:?} (supported: sslmode)"),
         }
     }
     let dbname = if db.is_empty() { user.clone() } else { db };
-    Ok(ConnParams {
-        user,
-        host,
-        port,
-        dbname,
-        sslmode,
-    })
+    Ok((
+        ConnParams {
+            user,
+            host,
+            port,
+            dbname,
+            sslmode,
+        },
+        password,
+    ))
 }
 
 #[cfg(test)]
@@ -392,6 +425,13 @@ mod tests {
             "the refusal must not echo the password: {e}"
         );
         assert!(parse_url("postgres://app@h/db?password=x").is_err());
+        let (cp, pw) =
+            parse_url_with_password("postgres://app:s%3Aecret@db.local:6543/shop?sslmode=require")
+                .unwrap();
+        assert_eq!(pw.as_deref(), Some("s:ecret"));
+        assert_eq!(cp.sslmode, SslMode::Require);
+        let (_, pw2) = parse_url_with_password("postgres://app@db.local/shop?password=abc").unwrap();
+        assert_eq!(pw2.as_deref(), Some("abc"));
     }
 
     #[test]

@@ -22,6 +22,7 @@ built and are not in a released binary yet; they say what to do today instead.
 | Agent memory | `xerj memory / MCP xerj_memory_* tools` | Store, recall and forget notes for agents. Recall is lexical today. |
 | Facts for XERJ Query-1 | `POST /_facts/<ns>/_bulk` | Needs a release binary started with `xerj --facts-model-dir <DIR>` (not in the public build: a node built from this source has no `/_facts` route). Give each subject a `subject_id`; counting needs it. See [FACTS_API.md](FACTS_API.md). |
 | Hub corpus packs | `xerj hub` | Signed record packs from the corpus hub. |
+| Vector DB importers (Qdrant, Chroma, Pinecone, pgvector) | `xerj autoindex qdrant://..., chroma://..., pinecone://..., or postgres://... --pgvector-table` | Copies vectors, ids, and payload with an auto-created `dense_vector` mapping, resumable journal, count check, and kNN top-1 verification. See [VECTOR_IMPORT.md](VECTOR_IMPORT.md). |
 
 Verify any folder run:
 
@@ -37,7 +38,6 @@ xerj search "<a word you know is in there>"
 | Source | Command | Today, instead |
 |---|---|---|
 | Live Postgres / MySQL | `xerj autoindex postgres://... or mysql://...` | Index a dump file, or run the Postgres CDC example in [case-studies/daily-dev-postgres-cdc](case-studies/daily-dev-postgres-cdc/). |
-| Vector DB importers (Qdrant, Pinecone, Chroma, pgvector) | `xerj import <vendor> ...` | Export your vectors and post them through `_bulk` with a `dense_vector` mapping. |
 | Table rows as facts | `rows become facts with subject_id = primary key` | Write facts with `/_facts/<ns>/_bulk`, one `subject_id` per row. |
 
 These have no release date. They will move to the table above when a released
