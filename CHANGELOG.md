@@ -66,6 +66,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   calculator), black-box and exploitability findings
   require a `ScopeGuard` and echo it, and reports carry an RFC 8785 SHA-256
   receipt. A shared library primitive, not a wired cyber recipe.
+- Added evidence-gated `cyber.code_review` source-to-sink review in
+  `xerj_common::cyber_code_review` (Refs #2771, #2767, #2769), built on the
+  shared finding schema: ranked candidates are `CyberFinding` values
+  (`scenario: CodeReview`, `SourceSpan` location, `CorpusEvidenceRef` evidence
+  whose `fetched_at` must be `YYYY-MM-DD` or RFC 3339) sealed by
+  `CyberFindingReport::finalize`, and candidates with no rule, a sanitizer or
+  no corpus evidence are explicit abstentions. The module keeps only the rules,
+  ranking and abstention logic. `evaluate_seeded_benchmark` is a four-case unit
+  fixture for that logic, not a benchmark result: its perfect precision, recall
+  and F1 on four hand-built cases say nothing about real code.
 - **`wait_for_active_shards` on document writes (#3757, part of #1170).**
   Index, auto-id index, `_create`, `_update`, `DELETE /{index}/_doc/{id}`
   and `_bulk` used to accept the parameter and ignore it. They now read
