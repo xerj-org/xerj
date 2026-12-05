@@ -2389,6 +2389,18 @@ fn begin_non_graph_generation(
             if quarantined {
                 continue;
             }
+            // #3805: the plan is about to become durable, and the catalog
+            // publishes one document per content key. A junk row that shares a
+            // key with an indexed file, or with a newer junk row, would make
+            // this generation unpublishable — and a sealed generation is
+            // replayed, never rebuilt, so it would fail on every later pass.
+            let settled = plan.settle_junk_ownership();
+            if settled > 0 {
+                pr.note(&format!(
+                    "autoindex: dropped {settled} superseded junk row(s) that shared a catalog \
+                     identity with a newer row for the same content"
+                ));
+            }
             // #1723: derive the content groups and check the plan's projection
             // onto them BEFORE sealing. A plan that cannot be accepted used to
             // be refused only after the whole corpus was sealed.

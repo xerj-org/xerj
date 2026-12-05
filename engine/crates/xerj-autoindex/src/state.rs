@@ -672,6 +672,46 @@ pub struct RefusedDataset {
 }
 
 impl Plan {
+    /// Whether every junk row owns its catalog document outright (#3805).
+    ///
+    /// A catalog file document is keyed by content identity alone
+    /// ([`crate::catalog::file_id`]), so across `files` and `junk_files`
+    /// together a content key may appear once. Two rows with one key project
+    /// to one `_id`, and which of them survived would depend on write order.
+    pub(crate) fn junk_ownership_is_settled(&self) -> bool {
+        let mut seen = std::collections::HashSet::with_capacity(self.junk_files.len());
+        self.junk_files.iter().all(|junk| {
+            !self.files.contains_key(&junk.file_key) && seen.insert(junk.file_key.as_str())
+        })
+    }
+
+    /// Reduce `junk_files` to one row per catalog identity (#3805), returning
+    /// how many rows were dropped.
+    ///
+    /// Content that is indexed is the live truth for its key: a junk or skipped
+    /// row left under the same key is stale, and publishing both aborted the
+    /// catalog projection. Among several junk rows for one key the newest wins —
+    /// the one appended last, because a file's status only ever moves forward
+    /// (a rejection, then the quarantine of the same content). Surviving rows
+    /// keep their order, so a plan that was already settled is untouched.
+    pub(crate) fn settle_junk_ownership(&mut self) -> usize {
+        if self.junk_ownership_is_settled() {
+            return 0;
+        }
+        let before = self.junk_files.len();
+        let mut seen = std::collections::HashSet::with_capacity(before);
+        let mut keep = vec![false; before];
+        for (index, junk) in self.junk_files.iter().enumerate().rev() {
+            if !self.files.contains_key(&junk.file_key) && seen.insert(junk.file_key.as_str()) {
+                keep[index] = true;
+            }
+        }
+        let mut keep = keep.into_iter();
+        self.junk_files
+            .retain(|_| keep.next().expect("one flag per row"));
+        before - self.junk_files.len()
+    }
+
     /// `Some(n)` when every PDF in this plan failed because the isolated
     /// parser could not start, and none was indexed (#2336).
     ///
@@ -3240,5 +3280,69 @@ mod pdf_worker_unavailable_tests {
         assert_eq!(indexed.pdf_worker_unavailable_count(), None);
 
         assert_eq!(Plan::default().pdf_worker_unavailable_count(), None);
+    }
+}
+
+#[cfg(test)]
+mod junk_ownership_tests {
+    use super::{FileAssignment, JunkFile, Plan};
+
+    fn junk(key: &str, status: &str) -> JunkFile {
+        JunkFile {
+            file_key: key.into(),
+            rel: format!("{key}.bin"),
+            format: "binary".into(),
+            status: status.into(),
+            reason: format!("{status} row"),
+            bytes: 1,
+        }
+    }
+
+    fn rows(plan: &Plan) -> Vec<(&str, &str)> {
+        plan.junk_files
+            .iter()
+            .map(|row| (row.file_key.as_str(), row.status.as_str()))
+            .collect()
+    }
+
+    #[test]
+    fn a_settled_plan_is_left_exactly_as_it_was() {
+        let mut plan = Plan {
+            junk_files: vec![junk("b", "junk"), junk("a", "skipped")],
+            ..Plan::default()
+        };
+        assert!(plan.junk_ownership_is_settled());
+        assert_eq!(plan.settle_junk_ownership(), 0);
+        assert_eq!(rows(&plan), [("b", "junk"), ("a", "skipped")]);
+    }
+
+    #[test]
+    fn indexed_content_and_the_newest_row_own_their_catalog_identity() {
+        let mut plan = Plan {
+            junk_files: vec![
+                junk("repeat", "junk"),
+                junk("live", "skipped"),
+                junk("other", "junk"),
+                junk("repeat", "skipped"),
+            ],
+            ..Plan::default()
+        };
+        plan.files.insert(
+            "live".into(),
+            FileAssignment {
+                rel: "live.csv".into(),
+                path_id: "live.csv".into(),
+                is_symlink: Some(false),
+                family: "csv".into(),
+                gzip: false,
+                content_digest: None,
+                assignments: Vec::new(),
+                as_document: false,
+            },
+        );
+        assert!(!plan.junk_ownership_is_settled());
+        assert_eq!(plan.settle_junk_ownership(), 2);
+        assert_eq!(rows(&plan), [("other", "junk"), ("repeat", "skipped")]);
+        assert!(plan.junk_ownership_is_settled());
     }
 }
