@@ -352,6 +352,103 @@ mod frozen_generation_tests {
         assert!(mem.shards[shard].read().frozen.is_empty());
         assert_eq!(mem.size_bytes(), 0, "retire returns the generation's bytes");
     }
+
+    /// #2929: a single claim can span multiple shards so a small refresh or
+    /// parallel flush coalesces them into one segment without sacrificing
+    /// visibility during the build or atomic retirement at publish.
+    #[test]
+    fn multi_shard_claim_stays_visible_and_retires_atomically() {
+        let mem = Arc::new(ShardedFtsMemtable::with_registry_and_shards(
+            Arc::new(AnalyzerRegistry::default()),
+            16,
+        ));
+        let mut expected_shards = std::collections::BTreeSet::new();
+        for i in 0..10 {
+            let id = format!("multi-{i}");
+            insert(&mem, &id, &format!("quokka item{i}"), (i + 1) as u64);
+            expected_shards.insert(shard_of(&mem, &id));
+        }
+        assert!(expected_shards.len() > 1, "docs must span >1 shard");
+        let shard_list: Vec<usize> = expected_shards.iter().copied().collect();
+        let bytes_at_freeze = mem.size_bytes();
+
+        // Duplicate shard indices and empty shards must be handled cleanly.
+        let mut with_dups = shard_list.clone();
+        with_dups.push(shard_list[0]);
+        let empty_shard = (0..16).find(|s| !expected_shards.contains(s)).unwrap();
+        with_dups.push(empty_shard);
+
+        let (entries, claim) =
+            mem.freeze_shards_accounted_for_test(&with_dups, false, test_ledger());
+        assert_eq!(entries.len(), 10);
+        // Sorted by WAL seq_no across all shards.
+        assert!(entries.windows(2).all(|w| w[0].0 < w[1].0));
+        assert_eq!(mem.size_bytes(), bytes_at_freeze);
+
+        // New active writes into one of the claimed shards stay isolated from
+        // the claim and survive its retire.
+        insert(&mem, "multi-live", "wallaby active", 100);
+        for i in 0..10 {
+            assert!(mem.contains(&format!("multi-{i}")));
+        }
+        assert_eq!(hit_ids(&mem, "quokka").len(), 10);
+        assert_eq!(hit_ids(&mem, "wallaby"), vec!["multi-live"]);
+
+        drop(claim.retire());
+        for i in 0..10 {
+            assert!(!mem.contains(&format!("multi-{i}")));
+        }
+        assert!(mem.contains("multi-live"));
+        for &s in &shard_list {
+            assert!(
+                mem.shards[s].read().frozen.is_empty(),
+                "shard {s} must have zero frozen generations after retire"
+            );
+        }
+    }
+
+    /// #2929: mid-build deletes and failure-side `release()` work across every
+    /// shard in a coalesced claim, and the retry recycles without stacking.
+    #[test]
+    fn multi_shard_delete_during_claim_and_release_recycles_all_shards() {
+        let mem = Arc::new(ShardedFtsMemtable::with_registry_and_shards(
+            Arc::new(AnalyzerRegistry::default()),
+            16,
+        ));
+        let mut shards = std::collections::BTreeSet::new();
+        for i in 0..8 {
+            let id = format!("rec-{i}");
+            insert(&mem, &id, "potoroo shared", (i + 1) as u64);
+            shards.insert(shard_of(&mem, &id));
+        }
+        assert!(shards.len() > 1);
+        let shard_list: Vec<usize> = shards.iter().copied().collect();
+        let bytes_at_freeze = mem.size_bytes();
+
+        let (_entries, claim) =
+            mem.freeze_shards_accounted_for_test(&shard_list, false, test_ledger());
+        mem.remove("rec-0");
+        assert!(!mem.contains("rec-0"));
+        assert_eq!(hit_ids(&mem, "potoroo").len(), 7);
+
+        claim.release();
+        assert_eq!(hit_ids(&mem, "potoroo").len(), 7);
+        assert!(mem.size_bytes() <= bytes_at_freeze);
+
+        let (retried, claim2) =
+            mem.freeze_shards_accounted_for_test(&shard_list, false, test_ledger());
+        assert_eq!(retried.len(), 7);
+        for &s in &shard_list {
+            assert!(
+                mem.shards[s].read().frozen.len() <= 1,
+                "shard {s} must recycle instead of stacking frozen generations"
+            );
+        }
+
+        drop(claim2.retire());
+        assert_eq!(mem.doc_count(), 0);
+        assert_eq!(mem.size_bytes(), 0);
+    }
 }
 
 /// Entry stored in the memtable.
@@ -1226,18 +1323,19 @@ pub(crate) struct FrozenGen {
     pub(crate) claimed: bool,
 }
 
-/// The flush's handle on the generations it drained (#1015).
+/// The flush's handle on the generations it drained (#1015, #2929).
 ///
-/// Produced by [`ShardedFtsMemtable::freeze_shard_accounted`].  The flush
-/// holds the claim across the segment build; `retire` (inside the
-/// publication bracket, alongside the snapshot swap) drops the generations
-/// from the reader view, and `release` (failure) leaves them visible and
-/// recyclable.  A claim that is simply dropped releases — the safe failure
-/// mode keeps the docs reader-visible.
+/// Produced by [`ShardedFtsMemtable::freeze_shard_accounted`] or
+/// [`ShardedFtsMemtable::freeze_shards_accounted`].  The flush holds the claim
+/// across the segment build (possibly spanning multiple shards when a small
+/// refresh/flush coalesces into one segment); `retire` (inside the publication
+/// bracket, alongside the snapshot swap) drops the generations from the reader
+/// view, and `release` (failure) leaves them visible and recyclable.  A claim
+/// that is simply dropped releases — the safe failure mode keeps the docs
+/// reader-visible.
 pub(crate) struct FrozenClaim {
     memtable: Arc<ShardedFtsMemtable>,
-    shard_idx: usize,
-    gens: Vec<Arc<parking_lot::RwLock<FtsMemtable>>>,
+    shard_gens: Vec<(usize, Vec<Arc<parking_lot::RwLock<FtsMemtable>>>)>,
     finished: bool,
     /// Where `retire` charges the freed bytes.  Defaults to the thread's
     /// active ingest ledger; tests override it to assert attribution.
@@ -3043,20 +3141,30 @@ impl ShardedFtsMemtable {
     /// M5.11 — entries with `source = Value::Null` but non-empty
     /// `source_bytes` are lazily parsed here on the flush thread,
     /// keeping the ingest hot path free of `serde_json::from_str`.
-    pub(crate) fn freeze_shard_accounted(
+    /// Freeze one or more shards into a single coalesced drain + [`FrozenClaim`]
+    /// (#1015, #2929).
+    ///
+    /// Deduplicates and sorts `shard_indices` ascending, then claims each
+    /// shard's flushable generations (active + unclaimed frozen leftovers) one
+    /// shard lock at a time, snapshots entries in WAL-sequence order, and
+    /// returns a single [`FrozenClaim`] whose `retire()` / `release()`
+    /// manages every claimed generation across all spanned shards.
+    pub(crate) fn freeze_shards_accounted(
         self: &Arc<Self>,
-        shard_idx: usize,
+        shard_indices: &[usize],
         skip_parse: bool,
     ) -> (Vec<(u64, String, Arc<Value>, Arc<[u8]>)>, FrozenClaim) {
-        // Claim phase — one hold of the shard write lock.  Pointer moves
-        // only (O(1) per generation): the old drain's argument for moving
-        // the heavy deallocation off the lock applies unchanged, and here
-        // there is no deallocation at all yet — the maps stay live for
-        // readers until retire.
-        let (claimed, keyword_normalizers): (
-            Vec<Arc<parking_lot::RwLock<FtsMemtable>>>,
-            Arc<KeywordNormalizers>,
-        ) = {
+        let mut unique_shards: Vec<usize> = shard_indices.to_vec();
+        unique_shards.sort_unstable();
+        unique_shards.dedup();
+
+        // Claim phase — one hold of each shard's write lock at a time.
+        // Pointer moves only (O(1) per generation): maps stay live for
+        // readers until `retire()`.
+        let mut shard_gens: Vec<(usize, Vec<Arc<parking_lot::RwLock<FtsMemtable>>>)> =
+            Vec::with_capacity(unique_shards.len());
+        let mut keyword_normalizers: Option<Arc<KeywordNormalizers>> = None;
+        for shard_idx in unique_shards {
             let mut g = self.shards[shard_idx].write();
             let mut claimed = Vec::new();
             // Recycle failed-flush leftovers first: their docs ride THIS
@@ -3084,32 +3192,38 @@ impl ShardedFtsMemtable {
                 });
                 claimed.push(frozen_gen);
             }
-            // Capture the normalizers under the same shard write lock as the
-            // drain (#3640). Lock order matches `push_doc_values`:
-            // `shards[shard_idx].write()` -> `keyword_normalizers.read()`.
-            let normalizers = Arc::clone(&g.keyword_normalizers.read());
-            (claimed, normalizers)
-        };
+            if !claimed.is_empty() {
+                // Capture the normalizers under the same shard write lock as the
+                // drain (#3640). Lock order matches `push_doc_values`:
+                // `shards[shard_idx].write()` -> `keyword_normalizers.read()`.
+                keyword_normalizers = Some(Arc::clone(&g.keyword_normalizers.read()));
+                shard_gens.push((shard_idx, claimed));
+            }
+        }
+        let keyword_normalizers =
+            keyword_normalizers.unwrap_or_else(|| Arc::clone(&self.keyword_normalizers.read()));
         // Snapshot phase — read each claimed generation under its own read
         // lock and build the drain tuples.  The generations stay mutable
         // (deletes land in them during the build), which is why this is a
         // snapshot by VALUE for the source Arcs, not a borrow of the maps.
         let mut out: Vec<(u64, String, Arc<Value>, Arc<[u8]>)> = Vec::new();
-        for gen in &claimed {
-            let m = gen.read();
-            for e in &m.docs {
-                let raw = e.source_bytes.clone();
-                let source = if skip_parse {
-                    Arc::clone(&e.source)
-                } else if e.source.is_null() && !raw.is_empty() {
-                    match serde_json::from_slice::<Value>(&raw) {
-                        Ok(v) => Arc::new(v),
-                        Err(_) => Arc::new(Value::Null),
-                    }
-                } else {
-                    Arc::clone(&e.source)
-                };
-                out.push((e.seq_no, e.doc_id.clone(), source, raw));
+        for (_, gens) in &shard_gens {
+            for gen in gens {
+                let m = gen.read();
+                for e in &m.docs {
+                    let raw = e.source_bytes.clone();
+                    let source = if skip_parse {
+                        Arc::clone(&e.source)
+                    } else if e.source.is_null() && !raw.is_empty() {
+                        match serde_json::from_slice::<Value>(&raw) {
+                            Ok(v) => Arc::new(v),
+                            Err(_) => Arc::new(Value::Null),
+                        }
+                    } else {
+                        Arc::clone(&e.source)
+                    };
+                    out.push((e.seq_no, e.doc_id.clone(), source, raw));
+                }
             }
         }
         out.sort_by_key(|(seq, _, _, _)| *seq);
@@ -3117,8 +3231,7 @@ impl ShardedFtsMemtable {
             out,
             FrozenClaim {
                 memtable: Arc::clone(self),
-                shard_idx,
-                gens: claimed,
+                shard_gens,
                 finished: false,
                 ledger: crate::ingest_memory::active_ledger(),
                 keyword_normalizers,
@@ -3136,7 +3249,17 @@ impl ShardedFtsMemtable {
         skip_parse: bool,
         ledger: &'static crate::ingest_memory::Ledger,
     ) -> (Vec<(u64, String, Arc<Value>, Arc<[u8]>)>, FrozenClaim) {
-        let (rows, mut claim) = self.freeze_shard_accounted(shard_idx, skip_parse);
+        self.freeze_shards_accounted_for_test(&[shard_idx], skip_parse, ledger)
+    }
+
+    #[cfg(test)]
+    pub(crate) fn freeze_shards_accounted_for_test(
+        self: &Arc<Self>,
+        shard_indices: &[usize],
+        skip_parse: bool,
+        ledger: &'static crate::ingest_memory::Ledger,
+    ) -> (Vec<(u64, String, Arc<Value>, Arc<[u8]>)>, FrozenClaim) {
+        let (rows, mut claim) = self.freeze_shards_accounted(shard_indices, skip_parse);
         claim.ledger = Some(ledger);
         (rows, claim)
     }
@@ -3233,11 +3356,14 @@ impl FrozenClaim {
     /// bytes attributed until then).
     pub(crate) fn retire(mut self) -> Option<crate::ingest_memory::Retained<'static>> {
         self.finished = true;
-        let gens = std::mem::take(&mut self.gens);
+        let shard_gens = std::mem::take(&mut self.shard_gens);
         let mut dead: Vec<Arc<parking_lot::RwLock<FtsMemtable>>> = Vec::new();
         let mut removed_bytes: usize = 0;
-        {
-            let mut g = self.memtable.shards[self.shard_idx].write();
+        for (shard_idx, gens) in shard_gens {
+            if gens.is_empty() {
+                continue;
+            }
+            let mut g = self.memtable.shards[shard_idx].write();
             g.frozen.retain(|fg| {
                 if gens.iter().any(|c| Arc::ptr_eq(c, &fg.gen)) {
                     removed_bytes += fg.gen.read().total_bytes;
@@ -3290,6 +3416,21 @@ impl FrozenClaim {
         guard
     }
 
+    fn release_claimed(&mut self) {
+        let shard_gens = std::mem::take(&mut self.shard_gens);
+        for (shard_idx, gens) in shard_gens {
+            if gens.is_empty() {
+                continue;
+            }
+            let mut g = self.memtable.shards[shard_idx].write();
+            for fg in &mut g.frozen {
+                if gens.iter().any(|c| Arc::ptr_eq(c, &fg.gen)) {
+                    fg.claimed = false;
+                }
+            }
+        }
+    }
+
     /// Failure-side release (#1015): keep the claimed generations
     /// reader-visible and unclaim them, so the shard's next flush drains
     /// them again.  This is the generation twin of the old
@@ -3299,13 +3440,7 @@ impl FrozenClaim {
     /// needed for the same reason.
     pub(crate) fn release(mut self) {
         self.finished = true;
-        let gens = std::mem::take(&mut self.gens);
-        let mut g = self.memtable.shards[self.shard_idx].write();
-        for fg in &mut g.frozen {
-            if gens.iter().any(|c| Arc::ptr_eq(c, &fg.gen)) {
-                fg.claimed = false;
-            }
-        }
+        self.release_claimed();
     }
 }
 
@@ -3315,13 +3450,7 @@ impl Drop for FrozenClaim {
     fn drop(&mut self) {
         if !self.finished {
             self.finished = true;
-            let gens = std::mem::take(&mut self.gens);
-            let mut g = self.memtable.shards[self.shard_idx].write();
-            for fg in &mut g.frozen {
-                if gens.iter().any(|c| Arc::ptr_eq(c, &fg.gen)) {
-                    fg.claimed = false;
-                }
-            }
+            self.release_claimed();
         }
     }
 }
@@ -7276,8 +7405,8 @@ mod aggregate_bytes_tests {
         // the docs remain reader-visible through the build) and retires it
         // at publish (bytes leave the aggregate).  A released claim (failed
         // flush) must keep its bytes charged — release moves nothing.
-        let (_, claim) = mem.freeze_shard_accounted(0, false);
-        check("freeze_shard_accounted(0)");
+        let (_, claim) = mem.freeze_shards_accounted(&[0], false);
+        check("freeze_shards_accounted(&[0])");
         let frozen_bytes = mem.size_bytes();
         let _retained = claim.retire();
         assert!(
@@ -7286,8 +7415,8 @@ mod aggregate_bytes_tests {
         );
         check("retire");
 
-        let (_, claim) = mem.freeze_shard_accounted(1, false);
-        check("freeze_shard_accounted(1)");
+        let (_, claim) = mem.freeze_shards_accounted(&[1], false);
+        check("freeze_shards_accounted(&[1])");
         claim.release();
         check("release (failed flush keeps its bytes charged)");
 
