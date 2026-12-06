@@ -8,15 +8,15 @@
   {
    "repo": "Mcp-QadGraph",
    "url": "https://github.com/MlkBlk-IT/Mcp-QadGraph",
-   "sha": "9a00edf22f89e8b42b08bc7ff74c11d42b6547f7",
-   "licence": "MIT (LICENSE file at pin 9a00edf22f89, GitHub licence API 2026-12-02)",
+   "sha": "17ebda4b043413622be5d6c0dee2913de9a92d87",
+   "licence": "MIT (LICENSE file at pin 17ebda4b0434, GitHub licence API 2026-12-06)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-01T04:52Z",
     "consent_receipt": "2de24d778516",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-01T04:52Z (receipt 2de24d778516); pinned to the default-branch head. LICENSE file at pin 9a00edf22f89 detected as MIT by the GitHub licence API on 2026-12-02; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-01T04:52Z (receipt 2de24d778516); pinned to the default-branch head. LICENSE file at pin 17ebda4b0434 detected as MIT by the GitHub licence API on 2026-12-06; used under that licence with attribution."
    }
   }
  ]
