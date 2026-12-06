@@ -1057,6 +1057,17 @@ fn render_hit(
         ""
     };
     let mut out = format!("\n─── {loc}  ({shown}{lic_part}{weak_part}{archived_part})\n");
+    if let Some(ctx) = h
+        .get("_context")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+    {
+        out.push_str(&format!(
+            "    context: {}\n",
+            ctx.replace(['\r', '\n'], " ")
+        ));
+    }
 
     // `body` is the content field of every family EXCEPT plain text (`.txt`
     // mirrors put their passage in `text`, #1139) and `*-symbols` records

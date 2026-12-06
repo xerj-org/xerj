@@ -821,6 +821,14 @@ pub fn run_def_cli() -> i32 {
         let loc = hit_location(h);
         let tag = hit_tag(h);
         println!("\n─── {loc}{tag}");
+        if let Some(ctx) = h
+            .get(crate::context::CONTEXT_FIELD)
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+        {
+            println!("    context: {}", ctx.replace(['\r', '\n'], " "));
+        }
         // The declaration, not the file: `code` on symbol docs is the
         // signature block; `_passage` covers file-level hits. The preview
         // keeps later short lines up to 600 characters — `xerj search
