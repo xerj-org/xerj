@@ -1,0 +1,33 @@
+{
+  "batteries_commit": "5bbf09efdc4bc21d831d1a9764c702af15aa564b",
+  "lean_commit": "0b77e12952ad39077d80d8bd6b66d601f225c321",
+  "lean_tag": "v4.37.0-rc1",
+  "mathlib_commit": "02a839bc624a28155c9f37ede1e7945c955633f4",
+  "note": "Axiom closure and direct constants from Lean's environment, read off imported oleans. This fixture keeps the Q11518 closure and drops the rest of the census.",
+  "counts": {
+    "concepts": 1,
+    "declarations": 1,
+    "with_all_three_axioms": 1,
+    "with_no_kernel_axiom": 0
+  },
+  "concepts": {
+    "Q11518": {
+      "decl": "EuclideanGeometry.dist_sq_eq_dist_sq_add_dist_sq_iff_angle_eq_pi_div_two",
+      "kind": "theorem",
+      "axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "direct": [
+        { "kind": "theorem", "name": "dist_comm" },
+        { "kind": "theorem", "name": "dist_eq_norm_vsub" },
+        { "kind": "theorem", "name": "norm_neg" },
+        { "kind": "theorem", "name": "neg_vsub_eq_vsub_rev" },
+        { "kind": "theorem", "name": "vsub_sub_vsub_cancel_right" },
+        {
+          "kind": "theorem",
+          "name": "InnerProductGeometry.norm_sub_sq_eq_norm_sq_add_norm_sq_iff_angle_eq_pi_div_two"
+        },
+        { "kind": "def", "name": "id" },
+        { "kind": "axiom", "name": "propext" }
+      ]
+    }
+  }
+}
