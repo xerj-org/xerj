@@ -215,6 +215,7 @@ pub(crate) struct Found {
     pub line: u64,
     pub text: String,
     pub enclosing: Option<(String, String, u64)>,
+    pub context: Option<String>,
 }
 
 impl Found {
@@ -222,6 +223,9 @@ impl Found {
         let mut v = json!({ "path": self.path, "line": self.line, "text": self.text });
         if let Some((name, kind, line)) = &self.enclosing {
             v["enclosing"] = json!({ "name": name, "kind": kind, "line": line });
+        }
+        if let Some(ctx) = &self.context {
+            v["context"] = json!(ctx);
         }
         v
     }
@@ -237,6 +241,7 @@ pub(crate) struct Unlocated {
     pub path: String,
     pub section: String,
     pub text: String,
+    pub context: Option<String>,
 }
 
 /// What one hit's scan found.
@@ -251,6 +256,12 @@ pub(crate) struct Scan {
 pub(crate) fn scan_hit(hit: &Value, symbol: &str) -> Scan {
     let mut out = Scan::default();
     let src = &hit["_source"];
+    let hit_context = hit
+        .get(xerj_autoindex::context::CONTEXT_FIELD)
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_string);
     let Some(body) = TEXT_FIELDS
         .iter()
         .find_map(|f| src.get(*f).and_then(Value::as_str))
@@ -281,6 +292,7 @@ pub(crate) fn scan_hit(hit: &Value, symbol: &str) -> Scan {
                 path: path.clone(),
                 section: section.clone(),
                 text: clip(text),
+                context: hit_context.clone(),
             })
             .collect();
         return out;
@@ -304,6 +316,7 @@ pub(crate) fn scan_hit(hit: &Value, symbol: &str) -> Scan {
             line,
             text: clip(text),
             enclosing,
+            context: hit_context.clone(),
         };
         if is_def {
             out.defs.push(found);
@@ -548,7 +561,13 @@ pub(crate) async fn run(ctx: &Ctx, args: &Value) -> Value {
             "unlocated": unlocated
                 .iter()
                 .take(MAX_UNLOCATED)
-                .map(|u| json!({ "path": u.path, "section": u.section, "text": u.text }))
+                .map(|u| {
+                    let mut v = json!({ "path": u.path, "section": u.section, "text": u.text });
+                    if let Some(ctx) = &u.context {
+                        v["context"] = json!(ctx);
+                    }
+                    v
+                })
                 .collect::<Vec<_>>(),
             "scanned_files": scanned,
             "engine_files_matched": matched,
@@ -698,8 +717,25 @@ mod tests {
                 path: "views/alias_util.volt".into(),
                 section: "s1".into(),
                 text: "ajaxCall('/api/x');".into(),
+                context: None,
             }]
         );
+    }
+
+    #[test]
+    fn scan_hit_carries_hit_context_to_found_json() {
+        let hit = json!({
+            "_context": "Personal notes",
+            "_source": {
+                "ax_path": "notes/helper.rs",
+                "start_line": 1,
+                "end_line": 3,
+                "body": "fn run() {\n    target_fn();\n}"
+            }
+        });
+        let found = scan_hit(&hit, "target_fn");
+        assert_eq!(found.refs.len(), 1);
+        assert_eq!(found.refs[0].to_json()["context"], "Personal notes");
     }
 
     #[test]

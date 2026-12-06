@@ -15086,6 +15086,103 @@ fn es_hits_into_value(hits: Vec<EsHit>) -> Value {
     )
 }
 
+async fn load_context_resolver(
+    state: &AppState,
+) -> Option<xerj_autoindex::context::ContextResolver> {
+    let idx = state
+        .engine
+        .get_index(xerj_common::AUTOINDEX_CATALOG_INDEX)
+        .ok()?;
+    let ctx_req = parse_request(&json!({
+        "query": { "term": { "doc_kind": xerj_autoindex::context::CONTEXT_DOC_KIND } },
+        "size": 1000,
+        "_source": true,
+    }))
+    .ok()?;
+    let ctx_res = idx.search(&ctx_req).await.ok()?;
+    if ctx_res.hits.is_empty() {
+        return None;
+    }
+    let rules: Vec<xerj_autoindex::context::ContextRule> = ctx_res
+        .hits
+        .iter()
+        .filter_map(|h| xerj_autoindex::context::rule_from_catalog_doc(&h.id, &h.source))
+        .collect();
+    if rules.is_empty() {
+        return None;
+    }
+    let mut roots = std::collections::BTreeMap::new();
+    if rules.iter().any(|r| r.abs_path.is_some()) {
+        if let Ok(run_req) = parse_request(&json!({
+            "query": { "term": { "doc_kind": "run" } },
+            "size": 500,
+            "_source": [
+                "doc_kind",
+                "prefix",
+                "corpus_scope",
+                "root",
+                "started",
+                "summary_generated_at",
+                "run_id"
+            ],
+        })) {
+            if let Ok(run_res) = idx.search(&run_req).await {
+                let run_docs: Vec<Value> = run_res.hits.into_iter().map(|h| h.source).collect();
+                roots = xerj_autoindex::context::roots_from_runs(&run_docs);
+            }
+        }
+    }
+    Some(xerj_autoindex::context::ContextResolver::new(rules, roots))
+}
+
+fn should_skip_context_lookup(index: &str) -> bool {
+    index == xerj_common::AUTOINDEX_CATALOG_INDEX || index.starts_with('.')
+}
+
+async fn attach_hit_contexts_es(state: &AppState, index: &str, hits: &mut [EsHit]) {
+    if hits.is_empty() || should_skip_context_lookup(index) {
+        return;
+    }
+    let Some(resolver) = load_context_resolver(state).await else {
+        return;
+    };
+    for hit in hits {
+        if should_skip_context_lookup(&hit.index) {
+            continue;
+        }
+        if let Some(note) = resolver.resolve(&hit.index, hit.source.as_ref()) {
+            hit.context = Some(note.to_string());
+        }
+    }
+}
+
+fn attach_hit_contexts_values(
+    resolver: &xerj_autoindex::context::ContextResolver,
+    hits: &mut [Value],
+) {
+    for hit in hits {
+        let Some(hit_index) = hit
+            .get("_index")
+            .and_then(Value::as_str)
+            .map(str::to_string)
+        else {
+            continue;
+        };
+        if should_skip_context_lookup(&hit_index) {
+            continue;
+        }
+        let note = resolver
+            .resolve(&hit_index, hit.get("_source"))
+            .map(str::to_string);
+        if let (Some(note), Some(obj)) = (note, hit.as_object_mut()) {
+            obj.insert(
+                xerj_autoindex::context::CONTEXT_FIELD.to_string(),
+                Value::String(note),
+            );
+        }
+    }
+}
+
 fn search_response_hint(index: &str, body: &EsSearchBody, hits: &[EsHit]) -> Option<Value> {
     // Trigger on the SIZE of what we are about to return, not on whether the
     // caller projected `_source`.
@@ -23851,6 +23948,7 @@ async fn search_impl(
                 ignored: ignored_list,
                 ignored_field_values,
                 p_relevant: None,
+                context: None,
             }
         })
         .collect();
@@ -24230,6 +24328,8 @@ async fn search_impl(
         }
     }
     let response_hint = (!all_hints.is_empty()).then(|| json!({ "hints": all_hints }));
+
+    attach_hit_contexts_es(&state, &index, &mut hits).await;
 
     let mut response_body = if track_total_disabled {
         if want_int_total {
@@ -32955,6 +33055,7 @@ pub async fn search_with_scroll(
                     ignored: None,
                     ignored_field_values: None,
                     p_relevant: None,
+                    context: None,
                 }
             })
             .collect();
@@ -33099,6 +33200,7 @@ pub async fn search_with_scroll(
             ignored: None,
             ignored_field_values: None,
             p_relevant: None,
+            context: None,
         })
         .collect();
 
@@ -33380,6 +33482,7 @@ async fn scroll_page_response(
                         ignored: None,
                         ignored_field_values: None,
                         p_relevant: None,
+                        context: None,
                     }
                 })
                 .collect();
@@ -36277,6 +36380,7 @@ async fn msearch_impl(
         return action_request_validation_error(&pit_errors);
     }
 
+    let mut context_resolver: Option<Option<xerj_autoindex::context::ContextResolver>> = None;
     let mut i = 0;
     while i + 1 < lines.len() {
         let header_line = lines[i].trim();
@@ -36703,7 +36807,7 @@ async fn msearch_impl(
             }
         }
 
-        let hits: Vec<Value> = merged_hits
+        let mut hits: Vec<Value> = merged_hits
             .into_iter()
             .map(|(idx_name, h)| {
                 let source = if h.source.is_null() {
@@ -36725,6 +36829,17 @@ async fn msearch_impl(
                 hit
             })
             .collect();
+        if !hits.is_empty() && !should_skip_context_lookup(&index_name) {
+            let resolver = match &context_resolver {
+                Some(cached) => cached.as_ref(),
+                None => context_resolver
+                    .insert(load_context_resolver(&state).await)
+                    .as_ref(),
+            };
+            if let Some(resolver) = resolver {
+                attach_hit_contexts_values(resolver, &mut hits);
+            }
+        }
 
         if item_timed_out {
             // A partial count is a lower bound, as in `_search`.

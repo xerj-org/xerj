@@ -355,6 +355,9 @@ pub struct EsHit {
     /// an absolute scale `_score` never had.
     #[serde(rename = "_p_relevant", skip_serializing_if = "Option::is_none")]
     pub p_relevant: Option<f64>,
+    /// Nearest matching folder/prefix context note (`xerj autoindex context`, #3802).
+    #[serde(rename = "_context", skip_serializing_if = "Option::is_none", default)]
+    pub context: Option<String>,
 }
 
 /// The `total` sub-object in `hits`.
