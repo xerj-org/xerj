@@ -1,9 +1,9 @@
 {
- "corpus": "node-q--hbench",
+ "corpus": "actuaria-io--hbench",
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on Rust queries this for how node-q/hbench implements it: Benchmark runner for coding-agent harnesses, the engine behind Harness Playground (selected work: src, src/oci)",
+ "domain": "an agent working on Rust queries this for how Actuaria-io/hbench implements it: Benchmark runner for coding-agent harnesses, the engine behind Harness Playground (selected work: src, src/oci)",
  "repos": [
   {
    "repo": "hbench",

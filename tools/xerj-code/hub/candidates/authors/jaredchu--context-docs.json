@@ -8,15 +8,15 @@
   {
    "repo": "context-docs",
    "url": "https://github.com/jaredchu/context-docs",
-   "sha": "b5f60a77da86170df5c9034ec851d1f366e9a11c",
-   "licence": "MIT (LICENSE file at pin b5f60a77da86, GitHub licence API 2026-12-02)",
+   "sha": "da791605abe6f04b3e37e63981719932d3a1df03",
+   "licence": "MIT (LICENSE file at pin da791605abe6, GitHub licence API 2026-12-06)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-06T13:09Z",
     "consent_receipt": "38f94c54e49f",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-06T13:09Z (receipt 38f94c54e49f); pinned to the default-branch head. LICENSE file at pin b5f60a77da86 detected as MIT by the GitHub licence API on 2026-12-02; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-06T13:09Z (receipt 38f94c54e49f); pinned to the default-branch head. LICENSE file at pin da791605abe6 detected as MIT by the GitHub licence API on 2026-12-06; used under that licence with attribution."
    }
   }
  ]

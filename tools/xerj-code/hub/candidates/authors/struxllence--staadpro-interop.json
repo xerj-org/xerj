@@ -3,20 +3,20 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on bentley, com-interop, csharp queries this for how StruXllence/StaadPro.Interop implements it: Strongly typed C#/.NET Framework wrapper for Bentley STAAD.Pro OpenSTAAD, with geometry, loads, properties, results and automation examples (selected work: tests, src/StaadPro.Interop, eng)",
+ "domain": "an agent working on bentley, com-interop, csharp queries this for how StruXllence/StaadPro.Interop implements it: C# OpenSTAAD API for Bentley STAAD.Pro automation on Windows and .NET Framework 4.8.1. Typed geometry, loads, properties, supports and analy (selected work: tests, src/StaadPro.Interop, eng)",
  "repos": [
   {
    "repo": "StaadPro.Interop",
    "url": "https://github.com/StruXllence/StaadPro.Interop",
-   "sha": "5314b44ce14032b9ff5cbeccf782881247cc3e78",
-   "licence": "Apache-2.0 (LICENSE file at pin 5314b44ce140, GitHub licence API 2026-12-05)",
+   "sha": "881ae78d1e2911166f675f0fcb6909bd9f95e179",
+   "licence": "Apache-2.0 (LICENSE file at pin 881ae78d1e29, GitHub licence API 2026-12-06)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-02T11:35Z",
     "consent_receipt": "280b4be66896",
-    "note": "Inclusion consented by the commit author by email at 2026-11-02T11:35Z (receipt 280b4be66896); selected commit 5314b44ce140: \"feat(view): Added rear and left orientation requests\". LICENSE file at pin 5314b44ce140 detected as Apache-2.0 by the GitHub licence API on 2026-12-05; used under that licence with attribution. Pinned to head 5314b44ce140 (contains the selected commit): the LICENSE at the selected commit was NOASSERTION. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @StruXllence, who has not added it."
+    "note": "Inclusion consented by the commit author by email at 2026-11-02T11:35Z (receipt 280b4be66896); selected commit 881ae78d1e29: \"feat(view): Added rear and left orientation requests\". LICENSE file at pin 881ae78d1e29 detected as Apache-2.0 by the GitHub licence API on 2026-12-06; used under that licence with attribution. Pinned to head 881ae78d1e29 (contains the selected commit): the LICENSE at the selected commit was NOASSERTION. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @StruXllence, who has not added it."
    },
    "paths": [
     "docs",

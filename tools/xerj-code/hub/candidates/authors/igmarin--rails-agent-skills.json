@@ -8,15 +8,15 @@
   {
    "repo": "rails-agent-skills",
    "url": "https://github.com/igmarin/rails-agent-skills",
-   "sha": "a7ae16dc72d33d9a01a91d94ced61828097b8995",
-   "licence": "MIT (LICENSE file at pin a7ae16dc72d3, GitHub licence API 2026-12-06)",
+   "sha": "3274b05001cd53e171499ece0c2aaa99cec7fe0a",
+   "licence": "MIT (LICENSE file at pin 3274b05001cd, GitHub licence API 2026-12-06)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T22:01Z",
     "consent_receipt": "02d0a4d7111b",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:01Z (receipt 02d0a4d7111b); pinned to the default-branch head. LICENSE file at pin a7ae16dc72d3 detected as MIT by the GitHub licence API on 2026-12-06; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:01Z (receipt 02d0a4d7111b); pinned to the default-branch head. LICENSE file at pin 3274b05001cd detected as MIT by the GitHub licence API on 2026-12-06; used under that licence with attribution."
    }
   }
  ]
