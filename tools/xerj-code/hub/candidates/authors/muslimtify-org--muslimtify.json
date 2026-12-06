@@ -8,15 +8,15 @@
   {
    "repo": "muslimtify",
    "url": "https://github.com/muslimtify-org/muslimtify",
-   "sha": "1d3b58f5739e339e2a2f91c4d13d6fc44e61b5d3",
-   "licence": "GPL-3.0 (LICENSE file at pin 1d3b58f5739e, GitHub licence API 2026-12-05)",
+   "sha": "2250412b2e387f3d00be14cdc82ab323adf45bb1",
+   "licence": "GPL-3.0 (LICENSE file at pin 2250412b2e38, GitHub licence API 2026-12-06)",
    "review": {
     "spdx": "GPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-08T16:34Z",
     "consent_receipt": "355f30b41e7d",
-    "note": "Inclusion consented by the commit author by email at 2026-10-08T16:34Z (receipt 355f30b41e7d); selected commit 1d3b58f5739e: \"windows daemon management through the library (#100)\". LICENSE file at pin 1d3b58f5739e detected as GPL-3.0 by the GitHub licence API on 2026-12-05; used under that licence with attribution. Pinned to head 1d3b58f5739e (contains the selected commit): the LICENSE at the selected commit was MIT. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @muslimtify-org, who has not added it."
+    "note": "Inclusion consented by the commit author by email at 2026-10-08T16:34Z (receipt 355f30b41e7d); selected commit 2250412b2e38: \"windows daemon management through the library (#100)\". LICENSE file at pin 2250412b2e38 detected as GPL-3.0 by the GitHub licence API on 2026-12-06; used under that licence with attribution. Pinned to head 2250412b2e38 (contains the selected commit): the LICENSE at the selected commit was MIT. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @muslimtify-org, who has not added it."
    },
    "paths": [
     "include",
