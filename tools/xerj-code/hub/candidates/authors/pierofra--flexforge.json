@@ -8,15 +8,15 @@
   {
    "repo": "FlexForge",
    "url": "https://github.com/PieroFra/FlexForge",
-   "sha": "0fd8451cc6a380f0ad0e47da25442596826152c6",
-   "licence": "author's permission (LICENSE at pin 0fd8451cc6a3: NONE; repository: none)",
+   "sha": "4ee44fc53e97c80a6cff3aabff7c0d73e3aaa053",
+   "licence": "author's permission (LICENSE at pin 4ee44fc53e97: NONE; repository: none)",
    "review": {
     "spdx": "NONE",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-12-01T23:18Z",
     "consent_receipt": "acaacba778c5",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-01T23:18Z (receipt acaacba778c5); pinned to the default-branch head. LICENSE at pin 0fd8451cc6a3: NONE (repository: none); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-01T23:18Z (receipt acaacba778c5); pinned to the default-branch head. LICENSE at pin 4ee44fc53e97: NONE (repository: none); used with the author's permission, with attribution."
    }
   }
  ]
