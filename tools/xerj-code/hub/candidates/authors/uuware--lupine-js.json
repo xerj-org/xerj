@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on TypeScript queries this for how uuware/lupine.js implements it: lupine.js is a full-featured web application that includes both Front-End and Back-End services. The Front-End, lupine.web, is an extremely  (selected work: packages/lupine.components)",
+ "domain": "an agent working on TypeScript queries this for how uuware/lupine.js implements it: One TypeScript codebase for websites, Node.js backends, and native apps on iOS, Android, macOS, and Windows. Features lupine.web (an ultra-l (selected work: packages/lupine.components)",
  "repos": [
   {
    "repo": "lupine.js",
