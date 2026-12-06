@@ -8,15 +8,15 @@
   {
    "repo": "Zonuly",
    "url": "https://github.com/Tejmul/Zonuly",
-   "sha": "81a2d4cd7e070c156077d1a8df8fad19a695a109",
-   "licence": "MIT (LICENSE file at pin 81a2d4cd7e07, GitHub licence API 2026-12-06)",
+   "sha": "86def7ce29604ed4f45db718f569c87501d8fbee",
+   "licence": "MIT (LICENSE file at pin 86def7ce2960, GitHub licence API 2026-12-06)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-11T22:57Z",
     "consent_receipt": "d993dd4c4bca",
-    "note": "Inclusion consented by the commit author by email at 2026-11-11T22:57Z (receipt d993dd4c4bca); selected commit 81a2d4cd7e07: \"Pay is the bar, not DSA: a CSV needs proved \u20b920L, no guessed address \u2026\". LICENSE file at pin 81a2d4cd7e07 detected as MIT by the GitHub licence API on 2026-12-06; used under that licence with attribution. Pinned to head 81a2d4cd7e07 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-11-11T22:57Z (receipt d993dd4c4bca); selected commit 86def7ce2960: \"Pay is the bar, not DSA: a CSV needs proved \u20b920L, no guessed address \u2026\". LICENSE file at pin 86def7ce2960 detected as MIT by the GitHub licence API on 2026-12-06; used under that licence with attribution. Pinned to head 86def7ce2960 (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

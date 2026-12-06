@@ -1,9 +1,9 @@
 {
- "corpus": "osmanhadzic--agronode",
+ "corpus": "agronode--agronode",
  "cloned_at": null,
  "status": "draft",
  "shelf": "NET",
- "domain": "an agent working on agriculture, esp32, iot queries this for how osmanhadzic/agronode implements it: ESP32 IoT monitoring platform with MQTT, real-time telemetry, and dynamic sensors (selected work: agronode)",
+ "domain": "an agent working on agriculture, esp32, iot queries this for how AgroNode/agronode implements it: ESP32 IoT monitoring platform with MQTT, real-time telemetry, and dynamic sensors (selected work: agronode)",
  "repos": [
   {
    "repo": "agronode",

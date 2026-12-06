@@ -1,9 +1,9 @@
 {
- "corpus": "ichigomazone--klygo",
+ "corpus": "klygo-dev--klygo",
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on computer-vision, data-mining, dataset-curation queries this for how IchigoMazone/klygo implements it: Unified high-performance Python toolkit for file operations, archives, configuration, dataset management, and multi-backend object-detection (selected work: klygo, test, examples)",
+ "domain": "an agent working on computer-vision, data-mining, dataset-curation queries this for how klygo-dev/klygo implements it: Unified high-performance Python toolkit for file operations, archives, configuration, dataset management, and multi-backend object-detection (selected work: klygo, test, examples)",
  "repos": [
   {
    "repo": "klygo",
