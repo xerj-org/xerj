@@ -68,6 +68,7 @@ FOOTER_MAP: list[tuple[str, list[tuple[str, str]]]] = [
         ("/integrations/cohere", "On-prem with Cohere"),
         ("/use-cases", "All use cases"),
         ("https://hub.xerj.org", "Corpus Hub"),
+        ("/math/", "Mathematics"),
     ]),
     ("Developers", [
         ("/docs/", "Docs"),

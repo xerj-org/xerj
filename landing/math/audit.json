@@ -1,0 +1,11 @@
+{
+  "commit": "02a839bc624a28155c9f37ede1e7945c955633f4",
+  "lean": "v4.37.0-rc1",
+  "surface": 357964,
+  "with_docstring": 93588,
+  "with_citation": 438,
+  "wikidata_attribute_lines": 180,
+  "stacks_attribute_lines": 600,
+  "identity_attribute_lines": 774,
+  "method": "import Mathlib on this commit. A surface declaration is a constant whose module name starts with Mathlib, whose name is not Name.isInternalDetail, and whose kind is not a constructor, recursor, or quotient. Docstrings are findDocString?. A citation is a docstring containing http, doi.org, or arXiv. Attribute lines are source matches of @[...wikidata or @[...stacks in Mathlib/**/*.lean."
+}

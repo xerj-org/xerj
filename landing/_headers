@@ -100,6 +100,16 @@
 # Public Agent Skills Discovery v0.2.0. Keep the single-file skill's bytes
 # unchanged: index.json carries its SHA-256 digest. Revalidate both artifacts
 # so clients can detect updates without a long-lived cache of either side.
+# The mathematics map's records. Same file the page fetches. no-cache so a
+# regenerated corpus is not stuck behind a stale copy; CORS so an agent page
+# on another origin can read the status list.
+/math/data.json
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Cache-Control: no-cache
+/math/math.js
+  Cache-Control: no-cache
+
 /.well-known/agent-skills/index.json
   Content-Type: application/json; charset=utf-8
   Access-Control-Allow-Origin: *
