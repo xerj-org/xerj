@@ -2,8 +2,8 @@
  "corpus": "k-692--synwave",
  "cloned_at": null,
  "status": "draft",
- "shelf": "AI",
- "domain": "an agent working on music-visualizer, youtube, synwave queries this for how K-692/Synwave implements it: Autonomous Procedural 3D Concert Stage Simulator & Neural Music Player (selected work: src, the project root, src/services)",
+ "shelf": "WEB",
+ "domain": "an agent working on music-visualizer, youtube, synwave queries this for how K-692/Synwave implements it: Procedural 3D concert stage simulator with a neural music player and music visualizer (selected work: src, the project root, src/services)",
  "repos": [
   {
    "repo": "Synwave",
