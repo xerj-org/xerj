@@ -1,0 +1,23 @@
+{
+ "corpus": "sandeep-miriyala--padyalavala",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on TypeScript queries this for how sandeep-miriyala/padyalavala implements it: sandeep-miriyala/padyalavala (TypeScript)",
+ "repos": [
+  {
+   "repo": "padyalavala",
+   "url": "https://github.com/sandeep-miriyala/padyalavala",
+   "sha": "171db5a5ed56334f28f7ee7f69ebe0ff474f6e96",
+   "licence": "author's permission (LICENSE at pin 171db5a5ed56: NONE; repository: none)",
+   "review": {
+    "spdx": "NONE",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-11-30T10:42Z",
+    "consent_receipt": "61d9e7ff7868",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-30T10:42Z (receipt 61d9e7ff7868); pinned to the default-branch head. LICENSE at pin 171db5a5ed56: NONE (repository: none); used with the author's permission, with attribution."
+   }
+  }
+ ]
+}

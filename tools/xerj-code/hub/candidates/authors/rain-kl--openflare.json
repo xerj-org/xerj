@@ -2,8 +2,8 @@
  "corpus": "rain-kl--openflare",
  "cloned_at": null,
  "status": "draft",
- "shelf": "NET",
- "domain": "an agent working on cdn, network, reverse-proxy queries this for how Rain-kl/OpenFlare implements it: Distributed Reverse Proxy, Edge Security Gateway, and SmartDNS (selected work: frontend, internal/apps, the project root)",
+ "shelf": "SEC",
+ "domain": "an agent working on cdn, network, reverse-proxy queries this for how Rain-kl/OpenFlare implements it: Lightweight, Secure, High-Performance. Build Your Own Self-Hosted CDN (selected work: frontend, internal/apps, the project root)",
  "repos": [
   {
    "repo": "OpenFlare",

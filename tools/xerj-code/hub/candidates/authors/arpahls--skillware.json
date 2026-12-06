@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agent-skills, skillware, ai-agents queries this for how ARPAHLS/skillware implements it: A Python framework for modular, self-contained skill management for machines (selected work: skills, scripts, examples)",
+ "domain": "an agent working on agent-skills, skillware, ai-agents queries this for how ARPAHLS/skillware implements it: Tested Python tool bundles for LLM agents. One skill for any model, executable code instead of markdown (selected work: skills, scripts, examples)",
  "repos": [
   {
    "repo": "skillware",

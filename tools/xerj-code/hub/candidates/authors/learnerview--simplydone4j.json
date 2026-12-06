@@ -2,8 +2,8 @@
  "corpus": "learnerview--simplydone4j",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Java queries this for how learnerview/SimplyDone4J implements it: A dependecy for Spring Boot (selected work: src/test, src/main)",
+ "shelf": "DB",
+ "domain": "an agent working on java, lua, redis queries this for how learnerview/SimplyDone4J implements it: Redis-backed background job scheduling library for Spring Boot (selected work: src/test, src/main)",
  "repos": [
   {
    "repo": "SimplyDone4J",

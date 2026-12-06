@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "NET",
- "domain": "an agent working on OCaml queries this for how MarcosAsh/protocol-emulator implements it: Programmable protocol emulator for Tiny Tapeout, written in Hardcaml (selected work: formal, the project root)",
+ "domain": "an agent working on asic, formal-verification, fpga queries this for how MarcosAsh/protocol-emulator implements it: A protocol chip that won't start firmware whose timing it can't prove. Written in Hardcaml for Tiny Tapeout (selected work: formal, the project root)",
  "repos": [
   {
    "repo": "protocol-emulator",

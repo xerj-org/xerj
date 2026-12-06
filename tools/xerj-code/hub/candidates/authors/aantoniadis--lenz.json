@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on diff, diff-tool, diff-viewer queries this for how aantoniadis/lenz implements it: Code reader, side-by-side diff viewer, git client and merge tool for Linux and macOS, with native GUI and terminal frontends, built in Rust (selected work: crates/reader-core, crates/reader-tui, crates/reader-gui)",
+ "domain": "an agent working on diff, diff-tool, diff-viewer queries this for how aantoniadis/lenz implements it: Code editor, side-by-side diff viewer, git client and merge tool for Linux and macOS, with native GUI and terminal frontends, built in Rust (selected work: crates/reader-core, crates/reader-tui, crates/reader-gui)",
  "repos": [
   {
    "repo": "lenz",

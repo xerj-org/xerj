@@ -8,15 +8,15 @@
   {
    "repo": "sacrysty",
    "url": "https://github.com/nisavid/sacrysty",
-   "sha": "62a0e7c78544d76ce12f1d0f33fd11048d5034d5",
-   "licence": "Apache-2.0 (LICENSE file at pin 62a0e7c78544, GitHub licence API 2026-11-29)",
+   "sha": "ea007199f91bb907837a45dda2d6aedd9a13dc68",
+   "licence": "Apache-2.0 (LICENSE file at pin ea007199f91b, GitHub licence API 2026-12-05)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-06T21:16Z",
     "consent_receipt": "7c1c061b047e",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-06T21:16Z (receipt 7c1c061b047e); pinned to the default-branch head. LICENSE file at pin 62a0e7c78544 detected as Apache-2.0 by the GitHub licence API on 2026-11-29; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-06T21:16Z (receipt 7c1c061b047e); pinned to the default-branch head. LICENSE file at pin ea007199f91b detected as Apache-2.0 by the GitHub licence API on 2026-12-05; used under that licence with attribution."
    }
   }
  ]

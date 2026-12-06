@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on android, jetpack-compose, kotlin queries this for how ShounakPatra/Solus implements it: 100% offline local AI for Android. Zero-telemetry chat, vision, Rust RAG & neural TTS via llama.cpp (Vulkan), LiteRT, ONNX & Candle (selected work: app/src)",
+ "domain": "an agent working on android, jetpack-compose, litert queries this for how ShounakPatra/Solus implements it: 100% offline Android AI studio: hands-free voice, 512\u00d7512 image gen, Hexagon & MediaTek NPU, Rust RAG & free local API \u2014 zero paywalls (selected work: app/src)",
  "repos": [
   {
    "repo": "Solus",

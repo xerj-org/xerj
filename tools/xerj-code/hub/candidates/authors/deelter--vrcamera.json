@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Java queries this for how DeelTer/VRCamera implements it: Automatic third-person camera for Minecraft VR. Vivecraft addon for streaming and recording (selected work: src/client)",
+ "domain": "an agent working on HTML queries this for how DeelTer/VRCamera implements it: Automatic third-person camera for Minecraft VR. Vivecraft addon for streaming and recording (selected work: src/client)",
  "repos": [
   {
    "repo": "VRCamera",

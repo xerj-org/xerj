@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agy, ai-agents, antigravity queries this for how mountaser/agy-foreman implements it: Hand plan tasks from Claude Code to Gemini 3.8 Flash through the Antigravity CLI, and merge only what passes your tests (selected work: src, test)",
+ "domain": "an agent working on agy, ai-agents, antigravity queries this for how mountaser/agy-foreman implements it: Hand plan tasks from Claude Code to Gemini through the Antigravity CLI, and merge only what passes your tests (selected work: src, test)",
  "repos": [
   {
    "repo": "agy-foreman",

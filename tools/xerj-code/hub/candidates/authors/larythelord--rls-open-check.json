@@ -8,15 +8,15 @@
   {
    "repo": "rls-open-check",
    "url": "https://github.com/LarytheLord/rls-open-check",
-   "sha": "a8ab8f7f7264d1a08513f5d26b5da463ee052130",
-   "licence": "MIT (LICENSE file at pin a8ab8f7f7264, GitHub licence API 2026-11-24)",
+   "sha": "a34893aef89f8f526b8f604079115dd7d018ac0b",
+   "licence": "MIT (LICENSE file at pin a34893aef89f, GitHub licence API 2026-12-05)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-16T04:12Z",
     "consent_receipt": "48e719615d48",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-16T04:12Z (receipt 48e719615d48); pinned to the default-branch head. LICENSE file at pin a8ab8f7f7264 detected as MIT by the GitHub licence API on 2026-11-24; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-16T04:12Z (receipt 48e719615d48); pinned to the default-branch head. LICENSE file at pin a34893aef89f detected as MIT by the GitHub licence API on 2026-12-05; used under that licence with attribution."
    }
   }
  ]

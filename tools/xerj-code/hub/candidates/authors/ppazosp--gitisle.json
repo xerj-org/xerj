@@ -2,8 +2,8 @@
  "corpus": "ppazosp--gitisle",
  "cloned_at": null,
  "status": "draft",
- "shelf": "AI",
- "domain": "an agent working on Swift queries this for how ppazosp/gitisle implements it: Your agents and PRs, in one island. Native macOS GitHub, Codex and Claude Code companion (selected work: Sources, Tests)",
+ "shelf": "API",
+ "domain": "an agent working on Swift queries this for how ppazosp/gitisle implements it: Your pull requests, in the notch (selected work: Sources, Tests)",
  "repos": [
   {
    "repo": "gitisle",

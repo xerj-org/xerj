@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agent, agent-framework, ai-agent queries this for how ChrisVip001/Jeeves implements it: Jeeves \u2014 a local-first personal assistant for complex, persistent, verifiable work (selected work: joy-rs, the project root)",
+ "domain": "an agent working on agent, agent-framework, ai-agent queries this for how ChrisVip001/Jeeves implements it: Jeeves \u2014 a general-purpose Agent Runtime and Harness platform: protocol, state, security, tools, memory, verification, planner, harness and  (selected work: joy-rs, the project root)",
  "repos": [
   {
    "repo": "joyczl-agent",

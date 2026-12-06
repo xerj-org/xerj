@@ -8,15 +8,15 @@
   {
    "repo": "Portfolio",
    "url": "https://github.com/aryan-dani/Portfolio",
-   "sha": "e5080e67ae51d888631996f765def34549abf834",
-   "licence": "MIT (LICENSE file at pin e5080e67ae51, GitHub licence API 2026-11-29)",
+   "sha": "e0fdf95982e3d3b22cd527cf0319f363b198dd2d",
+   "licence": "MIT (LICENSE file at pin e0fdf95982e3, GitHub licence API 2026-12-05)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T06:46Z",
     "consent_receipt": "ed8186b63e89",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T06:46Z (receipt ed8186b63e89); pinned to the default-branch head. LICENSE file at pin e5080e67ae51 detected as MIT by the GitHub licence API on 2026-11-29; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T06:46Z (receipt ed8186b63e89); pinned to the default-branch head. LICENSE file at pin e0fdf95982e3 detected as MIT by the GitHub licence API on 2026-12-05; used under that licence with attribution."
    }
   }
  ]

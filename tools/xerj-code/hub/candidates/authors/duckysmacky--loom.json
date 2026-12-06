@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on HTML queries this for how duckysmacky/loom implements it: A flexible self-hosted manager for everything you're building, studying, and dreaming up (selected work: frontend, backend)",
+ "domain": "an agent working on Rust queries this for how duckysmacky/loom implements it: A flexible self-hosted manager for everything you're building, studying, and dreaming up (selected work: frontend, backend)",
  "repos": [
   {
    "repo": "loom",

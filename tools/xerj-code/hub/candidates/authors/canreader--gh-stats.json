@@ -1,0 +1,23 @@
+{
+ "corpus": "canreader--gh-stats",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on cli, gh-extension, github-api queries this for how CanReader/gh-stats implements it: GitHub stats for any user, org or repo in your terminal: contribution heatmap, languages, compare, SVG cards and a GitHub Action (selected work: src, the project root)",
+ "repos": [
+  {
+   "repo": "gh-stats",
+   "url": "https://github.com/CanReader/gh-stats",
+   "sha": "8955cb33a3e3acb68ae0068f404ff9cf1536c6c0",
+   "licence": "MIT (LICENSE file at pin 8955cb33a3e3, GitHub licence API 2026-12-03)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-10-29T21:32Z",
+    "consent_receipt": "bee0ef69c8d4",
+    "note": "Inclusion consented by the commit author by email at 2026-10-29T21:32Z (receipt bee0ef69c8d4); selected commit 8955cb33a3e3: \"feat(cli): add repo stats, --year and light theme for cards\". LICENSE file at pin 8955cb33a3e3 detected as MIT by the GitHub licence API on 2026-12-03; used under that licence with attribution."
+   }
+  }
+ ]
+}

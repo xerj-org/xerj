@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "DB",
- "domain": "an agent working on C queries this for how jamiebullock/LibXtract implements it: A portable C99 library of feature extraction functions for time series and other numeric data (selected work: tests, src, include)",
+ "domain": "an agent working on Lean queries this for how jamiebullock/LibXtract implements it: A portable C99 library of feature extraction functions for time series and other numeric data (selected work: tests, src, include)",
  "repos": [
   {
    "repo": "LibXtract",

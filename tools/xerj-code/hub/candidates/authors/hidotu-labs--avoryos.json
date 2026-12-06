@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on osdev, osdev-project, osdev-projects queries this for how Hidotu-Labs/AvoryOS implements it: 64 bit Open source Hobby Operating system https://discord.gg/2kdRMbjTfu (selected work: scripts, kernel)",
+ "domain": "an agent working on osdev, osdev-project, osdev-projects queries this for how Hidotu-Labs/AvoryOS implements it: 64 bit Open source Operating System that is compatible with linux ABI https://discord.gg/2kdRMbjTfu (selected work: scripts, kernel)",
  "repos": [
   {
    "repo": "AvoryOS",

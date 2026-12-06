@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on android, android-auto, bit-perfect queries this for how Rueded/AURALIS implements it: A USB bit-perfect lossless music player for Android. Bypasses the system mixer on Android 14+, shows the real sample rate and bit depth, wit (selected work: app/src)",
+ "domain": "an agent working on android, android-auto, bit-perfect queries this for how Rueded/AURALIS implements it: USB bit-perfect Hi-Fi player for Android. Lossless, DSD (DoP), 10-band PEQ, multi-source lyrics, LAN transfer, Android Auto. | Android USB b (selected work: app/src)",
  "repos": [
   {
    "repo": "AURALIS",

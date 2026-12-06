@@ -2,7 +2,7 @@
  "corpus": "xiex16070-jpg--dsh-learn",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
+ "shelf": "AI",
  "domain": "an agent working on cordis, deepseek-harness, dsh queries this for how xiex16070-jpg/dsh-learn implements it: Persistent learning for DeepSeek Harness: turn a session's corrections, failures and fixes into ordinary DSH skills. Zero extra model calls (selected work: lib, scripts, the project root)",
  "repos": [
   {

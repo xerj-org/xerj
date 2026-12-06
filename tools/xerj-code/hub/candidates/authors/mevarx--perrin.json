@@ -1,0 +1,23 @@
+{
+ "corpus": "mevarx--perrin",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "AI",
+ "domain": "an agent working on cli, go, golang queries this for how mevarx/Perrin implements it: Perrin is a lightweight, high-performance terminal AI agent Harness written in Go. It operates directly inside your terminal, assisting you  (selected work: internal/tui, internal/provider, internal/tools)",
+ "repos": [
+  {
+   "repo": "GoCode",
+   "url": "https://github.com/mevarx/GoCode",
+   "sha": "44b5781050258afa84d0e7a87bd274de9ae2b1f8",
+   "licence": "MIT (LICENSE file at pin 44b578105025, GitHub licence API 2026-10-24)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-10-08T06:46Z",
+    "consent_receipt": "f52d708517b8",
+    "note": "Inclusion consented by the commit author by email at 2026-10-08T06:46Z (receipt f52d708517b8); selected commit 44b578105025: \"v0.7.0: bubbletea v2 migration, audit fixes, tool cards\". LICENSE file at pin 44b578105025 detected as MIT by the GitHub licence API on 2026-10-24; used under that licence with attribution."
+   }
+  }
+ ]
+}

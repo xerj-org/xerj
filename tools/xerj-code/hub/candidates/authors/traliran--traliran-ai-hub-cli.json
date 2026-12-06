@@ -1,0 +1,23 @@
+{
+ "corpus": "traliran--traliran-ai-hub-cli",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "AI",
+ "domain": "an agent working on ai, c, c11 queries this for how Traliran/traliran-ai-hub-cli implements it: A lightweight, serverless, and privacy-first AI terminal client (TUI) written in native C11 (ncurses + libcurl). Features parallel multi-mod",
+ "repos": [
+  {
+   "repo": "traliran-ai-hub-cli",
+   "url": "https://github.com/Traliran/traliran-ai-hub-cli",
+   "sha": "eaeae9d9d8e0c3b606b1b0e74e2165b5081b090f",
+   "licence": "AGPL-3.0 (LICENSE file at pin eaeae9d9d8e0, GitHub licence API 2026-12-04)",
+   "review": {
+    "spdx": "AGPL-3.0",
+    "use": "approach-only",
+    "by": "author-consent",
+    "at": "2026-12-04T13:03Z",
+    "consent_receipt": "388a5c44b051",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-04T13:03Z (receipt 388a5c44b051); pinned to the default-branch head. LICENSE file at pin eaeae9d9d8e0 detected as AGPL-3.0 by the GitHub licence API on 2026-12-04; used under that licence with attribution."
+   }
+  }
+ ]
+}

@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai, computer-vision, homelab queries this for how open-nvr/open-nvr implements it: The open platform for AI on your cameras: a self-hosted NVR (ONVIF/RTSP, recording, WebRTC) running any AI model through one open contract,  (selected work: server, app/src, app/tests)",
+ "domain": "an agent working on computer-vision, ip-camera, nvr queries this for how open-nvr/open-nvr implements it: Open vision AI platform for the cameras you already have. Records like an NVR, runs any AI model through one open contract, and ships apps:  (selected work: server, app/src, app/tests)",
  "repos": [
   {
    "repo": "open-nvr",

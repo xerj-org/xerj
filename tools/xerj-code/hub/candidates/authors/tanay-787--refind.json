@@ -2,8 +2,8 @@
  "corpus": "tanay-787--refind",
  "cloned_at": null,
  "status": "draft",
- "shelf": "WEB",
- "domain": "an agent working on expo, react-native, typescript queries this for how tanay-787/refind implements it: A privacy-first way of searching your screenshots, powered by ondevice OCR (selected work: src/core, src/hooks)",
+ "shelf": "DB",
+ "domain": "an agent working on expo, react-native, drizzle-orm queries this for how tanay-787/refind implements it: A privacy-first way of searching your screenshots, powered by ondevice OCR (selected work: src/core, src/hooks)",
  "repos": [
   {
    "repo": "refind",

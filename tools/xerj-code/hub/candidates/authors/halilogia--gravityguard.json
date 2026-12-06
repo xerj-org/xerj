@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-agents, antigravity, code-quality queries this for how halilogia/GravityGuard implements it: Deterministic guardrails for AI coding agents (Claude Code, Antigravity): blocks leaked secrets, silenced tests and silent exceptions before (selected work: src/webview, engine, tests)",
+ "domain": "an agent working on ai-agents, ai-safety, antigravity queries this for how halilogia/GravityGuard implements it: Deterministic guardrails for AI coding agents (Claude Code, Antigravity): blocks leaked secrets, silenced tests and silent exceptions before (selected work: src/webview, engine, tests)",
  "repos": [
   {
    "repo": "GravityGuard",

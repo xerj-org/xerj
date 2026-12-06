@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on android, audio-streaming, bluetooth queries this for how diveshpatil9104/owlmic implements it: Turn your Android phone into a high-quality PC webcam & studio microphone! Stream 1080p video & low-latency Opus audio over USB (ADB), Wi-Fi (selected work: landing)",
+ "domain": "an agent working on android, audio-streaming, bluetooth queries this for how diveshpatil9104/owlmic implements it: Use your Android phone or mobile as a Windows & Linux PC mic, 1080p 60fps webcam & speaker loopback. Low-latency wireless Wi-Fi, USB tetheri (selected work: landing)",
  "repos": [
   {
    "repo": "owlmic",

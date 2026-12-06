@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai, canvas, claude queries this for how penecho/penecho implements it: Think with AI beyond the chat box. A shared canvas for handwriting, equations, diagrams, and spatial reasoning (selected work: desktop, scripts, test)",
+ "domain": "an agent working on ai, canvas, claude queries this for how penecho/penecho implements it: Run Claude Code, Codex, Antigravity, Kimi and more agents, together. A better way to work with your agents (selected work: desktop, scripts, test)",
  "repos": [
   {
    "repo": "penecho",

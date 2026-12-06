@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on Python queries this for how Eman2123/Shelf-Ready implements it: Make small online stores buyable by AI shopping agents: audit product data, fix it with evidence, and open a rule-guarded PayPal checkout. B (selected work: backend)",
+ "domain": "an agent working on Python queries this for how Eman2123/Shelf-Ready implements it: Make small online stores buyable by AI shopping agents: audit product data, fix it with evidence, and open a rule-guarded PayPal checkout (selected work: backend)",
  "repos": [
   {
    "repo": "Shelf-Ready",

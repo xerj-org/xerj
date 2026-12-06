@@ -8,15 +8,15 @@
   {
    "repo": "MolecularClockSimulation",
    "url": "https://github.com/davewalker5/MolecularClockSimulation",
-   "sha": "19a9e5a3254217d3694cd66d6e9f2a7c0e712d1a",
-   "licence": "MIT (LICENSE file at pin 19a9e5a32542, GitHub licence API 2026-10-31)",
+   "sha": "c11a1f77383316f896cf4e141c565dbf4d2fdd95",
+   "licence": "MIT (LICENSE file at pin c11a1f773833, GitHub licence API 2026-12-02)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-31T10:04Z",
     "consent_receipt": "eeba7dd059bd",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-31T10:04Z (receipt eeba7dd059bd); pinned to the default-branch head. LICENSE file at pin 19a9e5a32542 detected as MIT by the GitHub licence API on 2026-10-31; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-31T10:04Z (receipt eeba7dd059bd); pinned to the default-branch head. LICENSE file at pin c11a1f773833 detected as MIT by the GitHub licence API on 2026-12-02; used under that licence with attribution."
    }
   }
  ]

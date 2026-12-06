@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Rust queries this for how Cricle/pir implements it: Cricle/pir (Rust) (selected work: src/tui, src/agent_session, src/coding_agent)",
+ "domain": "an agent working on Rust queries this for how Cricle/pir implements it: https://dfyg.online (selected work: src/tui, src/agent_session, src/coding_agent)",
  "repos": [
   {
    "repo": "pir",

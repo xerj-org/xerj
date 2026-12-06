@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "OPS",
- "domain": "an agent working on diffusion-policy, docker, fastapi queries this for how Nawfal-AI/manipulation-policy-pipeline implements it: Imitation-learning policy (BC and Diffusion Policy) for a manipulation task, with a full deployment pipeline. FastAPI serving, Docker, Kuber (selected work: mlflow, benchmarks, ansible)",
+ "domain": "an agent working on diffusion-policy, docker, fastapi queries this for how Nawfal-AI/manipulation-policy-pipeline implements it: Shared multi-tenant ML platform for robotics policy learning. Multi-model serving, automated promotion gates (accuracy/latency/drift), heter (selected work: mlflow, benchmarks, ansible)",
  "repos": [
   {
    "repo": "manipulation-policy-pipeline",

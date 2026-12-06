@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on padmint queries this for how chrissotraidis/bluewake implements it: The Legend of Zelda: The Wind Waker Recompiled. Native for MacOS, iOS, Windows, Linux, and Android (selected work: scripts, tests)",
+ "domain": "an agent working on padmint, android, game-port queries this for how chrissotraidis/bluewake implements it: The Legend of Zelda: The Wind Waker Recompiled. Native for macOS, iOS, Windows, Linux, and Android (selected work: scripts, tests)",
  "repos": [
   {
    "repo": "bluewake",

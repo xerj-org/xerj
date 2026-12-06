@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on TypeScript queries this for how push-based/vite-plugin-ngp implements it: Vite plugin that compiles Angular with ngp, Angular's hybrid Rust/TypeScript preprocessor (selected work: toolchain, packages/vite-plugin-ngp, the project root)",
+ "domain": "an agent working on angular, hmr, ngp queries this for how push-based/vite-plugin-ngp implements it: Vite plugin that compiles Angular with ngp, Angular's hybrid Rust/TypeScript preprocessor (selected work: toolchain, packages/vite-plugin-ngp, the project root)",
  "repos": [
   {
    "repo": "vite-plugin-ngp",

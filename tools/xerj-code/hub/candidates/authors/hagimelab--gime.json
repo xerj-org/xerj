@@ -2,8 +2,8 @@
  "corpus": "hagimelab--gime",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on JavaScript queries this for how HagimeLab/GIme implements it: \u5f53\u77e5\u8bc6\u6ca1\u6709\u58c1\u5792 (selected work: app/src, tools)",
+ "shelf": "AI",
+ "domain": "an agent working on ai-agent, ai-tutor, android queries this for how HagimeLab/GIme implements it: \u5f53\u77e5\u8bc6\u6ca1\u6709\u58c1\u5792\uff5c\u672c\u5730\u4f18\u5148\u7684 Android \u667a\u80fd\u5237\u9898\u4e0e\u5b66\u4e60\u52a9\u624b\uff0c\u652f\u6301\u591a\u683c\u5f0f\u9898\u5e93\u5bfc\u5165\u3001DeepSeek AI \u7b54\u7591\u3001\u5b66\u4e60\u8ba1\u5212\u3001\u89c6\u9891\u79bb\u7ebf ASR \u5b57\u5e55\u4e0e\u672c\u5730 MCP \u670d\u52a1 (selected work: app/src, tools)",
  "repos": [
   {
    "repo": "GIme",

@@ -1,0 +1,23 @@
+{
+ "corpus": "damt-xyz--unio",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "AI",
+ "domain": "an agent working on multi-agent, agent-orchestration, agentic-coding queries this for how damt-xyz/unio implements it: AI agents from different AI labs, working as one team. Delegate work, improve code through independent reviews, and keep control (selected work: tests, tools, the project root)",
+ "repos": [
+  {
+   "repo": "unio",
+   "url": "https://github.com/danielmevit/unio",
+   "sha": "e63258fd4868972098f12ac78a14f1e6e9f4c28f",
+   "licence": "Apache-2.0 (LICENSE file at pin e63258fd4868, GitHub licence API 2026-12-05)",
+   "review": {
+    "spdx": "Apache-2.0",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-10-17T15:23Z",
+    "consent_receipt": "d74f1523f5fd",
+    "note": "Inclusion consented by the commit author by email at 2026-10-17T15:23Z (receipt d74f1523f5fd); selected commit e63258fd4868: \"fix(copilot): correct JSONL decoder defects in event ids, usage, and \u2026\". LICENSE file at pin e63258fd4868 detected as Apache-2.0 by the GitHub licence API on 2026-12-05; used under that licence with attribution. Pinned to head e63258fd4868 (contains the selected commit): the LICENSE at the selected commit was AGPL-3.0."
+   }
+  }
+ ]
+}

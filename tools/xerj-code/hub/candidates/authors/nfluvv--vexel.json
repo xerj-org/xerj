@@ -2,8 +2,8 @@
  "corpus": "nfluvv--vexel",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on TypeScript queries this for how nfluvv/vexel implements it: Open-source Quizlet alternative demo (selected work: src/widgets, src/views, src/entities)",
+ "shelf": "WEB",
+ "domain": "an agent working on TypeScript queries this for how nfluvv/vexel implements it: Open-source Quizlet alternative built with Next.js 16, React 19, TypeScript, and Prisma, featuring a server-side SM-2 spaced repetition engi (selected work: src/widgets, src/views, src/entities)",
  "repos": [
   {
    "repo": "vexel",

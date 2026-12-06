@@ -2,8 +2,8 @@
  "corpus": "manuel-arguelles-ai--enrutador-contenido",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on JavaScript queries this for how manuel-arguelles-ai/enrutador-contenido implements it: Enrutador portable de contenido con b\u00fasqueda h\u00edbrida BM25 + multilingual E5 + RRF (selected work: src, tests, schemas)",
+ "shelf": "NET",
+ "domain": "an agent working on JavaScript queries this for how manuel-arguelles-ai/enrutador-contenido implements it: Portable content router: hybrid BM25 + multilingual E5 + RRF search with an auditable auto-confirm / human-review policy (selected work: src, tests, schemas)",
  "repos": [
   {
    "repo": "enrutador-contenido",

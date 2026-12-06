@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on agent, android, codex queries this for how Mcpasi/AGENTCODI-Package-Edition implements it: Run Codex and development tools on Android with Arch Linux ARM, pacman, a built-in terminal, and a native workspace editor (selected work: app/src, tests, modules/android-freedom)",
+ "domain": "an agent working on agent, android, codex queries this for how Mcpasi/AGENTCODI-Package-Edition implements it: Native Codex development environment for Android with Arch Linux, a built-in editor, and Git-free diffs (selected work: app/src, tests, modules/android-freedom)",
  "repos": [
   {
    "repo": "AGENTCODI-Package-Edition",

@@ -8,15 +8,15 @@
   {
    "repo": "Recovering-computer-vision-annotations",
    "url": "https://github.com/vickysharma-prog/Recovering-computer-vision-annotations",
-   "sha": "3d1d9c61f16b889b77c46c5ec486a2211d0065e3",
-   "licence": "MIT (LICENSE file at pin 3d1d9c61f16b, GitHub licence API 2026-10-29)",
+   "sha": "7237333244b74aa584f7380966b4c5181d70c115",
+   "licence": "MIT (LICENSE file at pin 7237333244b7, GitHub licence API 2026-12-01)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T00:05Z",
     "consent_receipt": "15772e8a9723",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T00:05Z (receipt 15772e8a9723); pinned to the default-branch head. LICENSE file at pin 3d1d9c61f16b detected as MIT by the GitHub licence API on 2026-10-29; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T00:05Z (receipt 15772e8a9723); pinned to the default-branch head. LICENSE file at pin 7237333244b7 detected as MIT by the GitHub licence API on 2026-12-01; used under that licence with attribution."
    }
   }
  ]

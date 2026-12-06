@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on C# queries this for how mikidaren/Magpie-Rhino implements it: Magpie-Rhino: streaming AI modeling in Rhino 9 with Magpie model groups, routing strategies and Rhino MCP (selected work: src/RhinoMagpie.Plugin, tests, src/RhinoMagpie.Agent)",
+ "domain": "an agent working on JavaScript queries this for how mikidaren/Magpie-Rhino implements it: Magpie-Rhino: streaming AI modeling in Rhino 9 with Magpie model groups, routing strategies and Rhino MCP (selected work: src/RhinoMagpie.Plugin, tests, src/RhinoMagpie.Agent)",
  "repos": [
   {
    "repo": "Magpie-Rhino",

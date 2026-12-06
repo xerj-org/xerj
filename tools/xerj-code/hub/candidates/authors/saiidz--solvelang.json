@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on rust, ai-agents, code-context queries this for how saiidz/solvelang implements it: Read-only MCP server and workflow language that gives AI coding agents repository context \u2014 context packs, impact analysis, validation (selected work: services)",
+ "domain": "an agent working on rust, ai-agents, code-context queries this for how saiidz/solvelang implements it: SolveLang fixes code: Repo Fix Audit ($399 \u2014 graded report + one fix PR), verification for AI-generated code, and a 32-tool MCP server (v0.5 (selected work: services)",
  "repos": [
   {
    "repo": "solvelang",

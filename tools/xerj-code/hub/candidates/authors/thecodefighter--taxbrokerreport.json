@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on C++ queries this for how TheCodeFighter/TaxBrokerReport implements it: Automated Tax Reporting: From Broker Statements to Slovenian Tax Filings (selected work: tools, tests, src/processors)",
+ "domain": "an agent working on cpp, cpp20, edavki queries this for how TheCodeFighter/TaxBrokerReport implements it: Automated Tax Reporting: From Broker Statements to Slovenian Tax Filings. Trade Republic & IBKR \u2192 FURS eDavki XML (Doh-KDVP, Doh-Div, Doh-DH (selected work: tools, tests, src/processors)",
  "repos": [
   {
    "repo": "TaxBrokerReport",

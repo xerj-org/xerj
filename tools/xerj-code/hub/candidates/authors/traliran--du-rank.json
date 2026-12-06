@@ -1,0 +1,23 @@
+{
+ "corpus": "traliran--du-rank",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on analyzer, cli, disk-usage queries this for how Traliran/du-rank implements it: A tiny, single-file disk usage analyzer for Linux / POSIX systems. It tells you which directories and files are eating the most space on you",
+ "repos": [
+  {
+   "repo": "du-rank",
+   "url": "https://github.com/Traliran/du-rank",
+   "sha": "144f6a0133d364ca9ee11cd9500bc77becdb71ff",
+   "licence": "GPL-3.0 (LICENSE file at pin 144f6a0133d3, GitHub licence API 2026-12-04)",
+   "review": {
+    "spdx": "GPL-3.0",
+    "use": "approach-only",
+    "by": "author-consent",
+    "at": "2026-12-04T13:03Z",
+    "consent_receipt": "512fdfdb6cc9",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-04T13:03Z (receipt 512fdfdb6cc9); pinned to the default-branch head. LICENSE file at pin 144f6a0133d3 detected as GPL-3.0 by the GitHub licence API on 2026-12-04; used under that licence with attribution."
+   }
+  }
+ ]
+}

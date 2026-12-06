@@ -8,15 +8,15 @@
   {
    "repo": "DowFlow",
    "url": "https://github.com/diego1505-Art/DowFlow",
-   "sha": "6ccb053a76743a9590fe1c16cf91b75338a3a711",
-   "licence": "Apache-2.0 (LICENSE file at pin 6ccb053a7674, GitHub licence API 2026-11-01)",
+   "sha": "1fa48647037755a78c28a911ee98bce84e066d3b",
+   "licence": "AGPL-3.0 (LICENSE file at pin 1fa486470377, GitHub licence API 2026-12-06)",
    "review": {
-    "spdx": "Apache-2.0",
-    "use": "adapt-with-attribution",
+    "spdx": "AGPL-3.0",
+    "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-23T21:52Z",
     "consent_receipt": "cea506e613d5",
-    "note": "Inclusion consented by the commit author by email at 2026-10-23T21:52Z (receipt cea506e613d5); selected commit 6ccb053a7674: \"v11: multi-category menu and full music space\". LICENSE file at pin 6ccb053a7674 detected as Apache-2.0 by the GitHub licence API on 2026-11-01; used under that licence with attribution."
+    "note": "Inclusion consented by the commit author by email at 2026-10-23T21:52Z (receipt cea506e613d5); selected commit 1fa486470377: \"v11: multi-category menu and full music space\". LICENSE file at pin 1fa486470377 detected as AGPL-3.0 by the GitHub licence API on 2026-12-06; used under that licence with attribution. Pinned to head 1fa486470377 (contains the selected commit): the LICENSE at the selected commit was Apache-2.0."
    }
   }
  ]

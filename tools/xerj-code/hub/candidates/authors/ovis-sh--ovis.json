@@ -1,0 +1,28 @@
+{
+ "corpus": "ovis-sh--ovis",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "AI",
+ "domain": "an agent working on bun, herdr, pwa queries this for how ovis-sh/ovis implements it: Your coding agents, on desktop, phone and browser. Chat with Claude Code, Codex and other agents running on your computer, and answer them w (selected work: server)",
+ "repos": [
+  {
+   "repo": "ovis",
+   "url": "https://github.com/devswha/ovis",
+   "sha": "ce819acfbddb30842bed91523d64ac07093d7f2c",
+   "licence": "MIT (LICENSE file at pin ce819acfbddb, GitHub licence API 2026-11-11)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-11-01T14:58Z",
+    "consent_receipt": "8a45b80a2932",
+    "note": "Inclusion consented by the commit author by email at 2026-11-01T14:58Z (receipt 8a45b80a2932); selected commit ce819acfbddb: \"fix(codex): read native chat behind Kiro terminal wrapper (#2420)\". LICENSE file at pin ce819acfbddb detected as MIT by the GitHub licence API on 2026-11-11; used under that licence with attribution. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @devswha, who has not added it."
+   },
+   "paths": [
+    "changelog.d",
+    "docs",
+    "server"
+   ]
+  }
+ ]
+}

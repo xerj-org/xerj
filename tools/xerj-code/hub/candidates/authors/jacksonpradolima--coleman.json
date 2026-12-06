@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "NET",
- "domain": "an agent working on tcpci, ci, tcp queries this for how jacksonpradolima/coleman implements it: COLEMAN (Combinatorial VOlatiLE Multi-Armed BANdit) - and strategies for HCS context (selected work: tests, coleman)",
+ "domain": "an agent working on tcpci, ci, tcp queries this for how jacksonpradolima/coleman implements it: COLEMAN (Combinatorial VOlatiLE Multi-Armed BANdit): Modular, typed decision-lifecycle platform for Python 3.14+ \u2014 37 MAB policies, learners (selected work: tests, coleman)",
  "repos": [
   {
    "repo": "coleman",

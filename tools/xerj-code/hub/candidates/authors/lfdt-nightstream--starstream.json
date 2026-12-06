@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Rust queries this for how LFDT-Nightstream/Starstream implements it: Implementation experiments as part of the design process of Starstream VM (selected work: starstream-language-server, starstream-types, starstream-compiler)",
+ "domain": "an agent working on KCL queries this for how LFDT-Nightstream/Starstream implements it: Implementation experiments as part of the design process of Starstream VM (selected work: starstream-language-server, starstream-types, starstream-compiler)",
  "repos": [
   {
    "repo": "Starstream",

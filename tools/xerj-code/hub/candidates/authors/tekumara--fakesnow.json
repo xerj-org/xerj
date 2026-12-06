@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "DB",
- "domain": "an agent working on local, mock, snowflakedb queries this for how tekumara/fakesnow implements it: Run, mock and test fake Snowflake databases locally (selected work: fakesnow, tests, the project root)",
+ "domain": "an agent working on local, mock, snowflakedb queries this for how tekumara/fakesnow implements it: Run, mock, emulate and test fake Snowflake databases locally (selected work: fakesnow, tests, the project root)",
  "repos": [
   {
    "repo": "fakesnow",

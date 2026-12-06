@@ -1,0 +1,23 @@
+{
+ "corpus": "reborn-android-live-wallpapers--re-android-live-wallpapers",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "WEB",
+ "domain": "an agent working on android, live-wallpaper, opengles queries this for how Reborn-Android-Live-Wallpapers/RE-Android-Live-Wallpapers implements it: An Android live wallpaper collection that ports classic AOSP / MediaTek wallpapers from RenderScript to OpenGL ES 3.2 and Vulkan, allowing t (selected work: app/src, scripts)",
+ "repos": [
+  {
+   "repo": "RE-Android-Live-Wallpapers",
+   "url": "https://github.com/dynnbw/RE-Android-Live-Wallpapers",
+   "sha": "d5ee640e8a0f3517229f52995c8a4105e3dee0bd",
+   "licence": "author's permission (LICENSE at pin d5ee640e8a0f: NOASSERTION; repository: Apache-2.0)",
+   "review": {
+    "spdx": "NOASSERTION",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-10-10T09:25Z",
+    "consent_receipt": "645d2cfd1030",
+    "note": "Inclusion consented by the commit author by email at 2026-10-10T09:25Z (receipt 645d2cfd1030); selected commit d5ee640e8a0f: \"feat: show GitHub contributors on the About page\". LICENSE at pin d5ee640e8a0f: NOASSERTION (repository: Apache-2.0); used with the author's permission, with attribution."
+   }
+  }
+ ]
+}

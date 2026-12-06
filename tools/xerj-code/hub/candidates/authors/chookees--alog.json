@@ -8,15 +8,15 @@
   {
    "repo": "ALog",
    "url": "https://github.com/Chookees/ALog",
-   "sha": "c4603246cc5ae62a6bcae1f2b8a3e78677fce2b1",
-   "licence": "Apache-2.0 (LICENSE file at pin c4603246cc5a, GitHub licence API 2026-11-27)",
+   "sha": "f3a8cad047dc4903eed2f32e78f49827d40e10a3",
+   "licence": "Apache-2.0 (LICENSE file at pin f3a8cad047dc, GitHub licence API 2026-12-04)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-18T07:03Z",
     "consent_receipt": "75761ffc90c6",
-    "note": "Inclusion consented by the commit author by email at 2026-10-18T07:03Z (receipt 75761ffc90c6); selected commit c4603246cc5a: \"Z1-Mini: synchronous writes no longer deadlock on a SynchronizationCo\u2026\". LICENSE file at pin c4603246cc5a detected as Apache-2.0 by the GitHub licence API on 2026-11-27; used under that licence with attribution. Pinned to head c4603246cc5a (contains the selected commit): the LICENSE at the selected commit was MIT."
+    "note": "Inclusion consented by the commit author by email at 2026-10-18T07:03Z (receipt 75761ffc90c6); selected commit f3a8cad047dc: \"Z1-Mini: synchronous writes no longer deadlock on a SynchronizationCo\u2026\". LICENSE file at pin f3a8cad047dc detected as Apache-2.0 by the GitHub licence API on 2026-12-04; used under that licence with attribution. Pinned to head f3a8cad047dc (contains the selected commit): the LICENSE at the selected commit was MIT."
    }
   }
  ]
