@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on Dart queries this for how YannVanneth/asset-generator implements it: A Dart/Flutter package to generate asset classes from your asset folders (selected work: test, lib/lazy_asset_generator, the project root)",
+ "domain": "an agent working on asset-management, assets, build-runner queries this for how YannVanneth/asset-generator implements it: Type-safe Flutter asset paths, generated. Turns your assets/ folder into typed Dart accessors with IDE autocomplete via build_runner or a st (selected work: test, lib/lazy_asset_generator, the project root)",
  "repos": [
   {
    "repo": "asset-generator",
