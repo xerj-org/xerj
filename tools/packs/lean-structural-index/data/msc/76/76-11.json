@@ -1,0 +1,14 @@
+{
+  "id": "msc:76-11",
+  "name": "76-11 Research data for problems pertaining to fluid mechanics",
+  "code": "76-11",
+  "level": "hyphen",
+  "parent": "76-XX",
+  "top": "76",
+  "text": "Research data for problems pertaining to fluid mechanics",
+  "description": "Research data for problems pertaining to fluid mechanics",
+  "body": "76-11\nResearch data for problems pertaining to fluid mechanics\nResearch data for problems pertaining to fluid mechanics",
+  "defs": [
+    "76-11"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:83C99",
+  "name": "83C99 General relativity",
+  "code": "83C99",
+  "level": "five",
+  "parent": "83Cxx",
+  "top": "83",
+  "text": "General relativity",
+  "description": "None of the above, but in this section",
+  "body": "83C99\nGeneral relativity\nNone of the above, but in this section",
+  "defs": [
+    "83C99"
+  ]
+}

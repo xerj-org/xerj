@@ -1,0 +1,14 @@
+{
+  "id": "msc:65A05",
+  "name": "65A05 Tables in numerical analysis",
+  "code": "65A05",
+  "level": "five",
+  "parent": "65Axx",
+  "top": "65",
+  "text": "Tables in numerical analysis",
+  "description": "Tables in numerical analysis",
+  "body": "65A05\nTables in numerical analysis\nTables in numerical analysis",
+  "defs": [
+    "65A05"
+  ]
+}

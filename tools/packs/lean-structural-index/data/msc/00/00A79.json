@@ -1,0 +1,14 @@
+{
+  "id": "msc:00A79",
+  "name": "00A79 Physics",
+  "code": "00A79",
+  "level": "five",
+  "parent": "00Axx",
+  "top": "00",
+  "text": "Physics",
+  "description": "Physics [Use more specific entries from Sections 70-XX through 86-XX when possible]",
+  "body": "00A79\nPhysics\nPhysics [Use more specific entries from Sections 70-XX through 86-XX when possible]",
+  "defs": [
+    "00A79"
+  ]
+}

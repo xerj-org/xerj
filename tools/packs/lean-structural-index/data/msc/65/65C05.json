@@ -1,0 +1,14 @@
+{
+  "id": "msc:65C05",
+  "name": "65C05 Monte Carlo methods",
+  "code": "65C05",
+  "level": "five",
+  "parent": "65Cxx",
+  "top": "65",
+  "text": "Monte Carlo methods",
+  "description": "Monte Carlo methods [See also 82M31]",
+  "body": "65C05\nMonte Carlo methods\nMonte Carlo methods [See also 82M31]",
+  "defs": [
+    "65C05"
+  ]
+}

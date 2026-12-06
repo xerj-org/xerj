@@ -1,0 +1,14 @@
+{
+  "id": "msc:94A11",
+  "name": "94A11 Application of orthogonal and other special functions",
+  "code": "94A11",
+  "level": "five",
+  "parent": "94Axx",
+  "top": "94",
+  "text": "Application of orthogonal and other special functions",
+  "description": "Application of orthogonal and other special functions",
+  "body": "94A11\nApplication of orthogonal and other special functions\nApplication of orthogonal and other special functions",
+  "defs": [
+    "94A11"
+  ]
+}

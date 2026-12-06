@@ -1,0 +1,14 @@
+{
+  "id": "msc:76B99",
+  "name": "76B99 Incompressible inviscid fluids",
+  "code": "76B99",
+  "level": "five",
+  "parent": "76Bxx",
+  "top": "76",
+  "text": "Incompressible inviscid fluids",
+  "description": "None of the above, but in this section",
+  "body": "76B99\nIncompressible inviscid fluids\nNone of the above, but in this section",
+  "defs": [
+    "76B99"
+  ]
+}

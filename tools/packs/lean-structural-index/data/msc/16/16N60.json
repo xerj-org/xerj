@@ -1,0 +1,14 @@
+{
+  "id": "msc:16N60",
+  "name": "16N60 Prime and semiprime associative rings",
+  "code": "16N60",
+  "level": "five",
+  "parent": "16Nxx",
+  "top": "16",
+  "text": "Prime and semiprime associative rings",
+  "description": "Prime and semiprime associative rings [See also 16D60, 16U10]",
+  "body": "16N60\nPrime and semiprime associative rings\nPrime and semiprime associative rings [See also 16D60, 16U10]",
+  "defs": [
+    "16N60"
+  ]
+}

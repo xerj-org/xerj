@@ -1,0 +1,14 @@
+{
+  "id": "msc:45E10",
+  "name": "45E10 Integral equations of the convolution type (Abel, Picard, Toeplitz and Wiener-Hopf type)",
+  "code": "45E10",
+  "level": "five",
+  "parent": "45Exx",
+  "top": "45",
+  "text": "Integral equations of the convolution type (Abel, Picard, Toeplitz and Wiener-Hopf type)",
+  "description": "Integral equations of the convolution type (Abel, Picard, Toeplitz and Wiener-Hopf type) [See also 47B35]",
+  "body": "45E10\nIntegral equations of the convolution type (Abel, Picard, Toeplitz and Wiener-Hopf type)\nIntegral equations of the convolution type (Abel, Picard, Toeplitz and Wiener-Hopf type) [See also 47B35]",
+  "defs": [
+    "45E10"
+  ]
+}

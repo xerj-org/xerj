@@ -1,0 +1,14 @@
+{
+  "id": "msc:19A13",
+  "name": "19A13 Stability for projective modules",
+  "code": "19A13",
+  "level": "five",
+  "parent": "19Axx",
+  "top": "19",
+  "text": "Stability for projective modules",
+  "description": "Stability for projective modules [See also 13C10]",
+  "body": "19A13\nStability for projective modules\nStability for projective modules [See also 13C10]",
+  "defs": [
+    "19A13"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:54C55",
+  "name": "54C55 Absolute neighborhood extensor, absolute extensor, absolute neighborhood retract (ANR), absolute retract spaces (general properties)",
+  "code": "54C55",
+  "level": "five",
+  "parent": "54Cxx",
+  "top": "54",
+  "text": "Absolute neighborhood extensor, absolute extensor, absolute neighborhood retract (ANR), absolute retract spaces (general properties)",
+  "description": "Absolute neighborhood extensor, absolute extensor, absolute neighborhood retract (ANR), absolute retract spaces (general properties) [See also 55M15]",
+  "body": "54C55\nAbsolute neighborhood extensor, absolute extensor, absolute neighborhood retract (ANR), absolute retract spaces (general properties)\nAbsolute neighborhood extensor, absolute extensor, absolute neighborhood retract (ANR), absolute retract spaces (general properties) [See also 55M15]",
+  "defs": [
+    "54C55"
+  ]
+}

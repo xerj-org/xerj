@@ -1,0 +1,14 @@
+{
+  "id": "msc:30B40",
+  "name": "30B40 Analytic continuation of functions of one complex variable",
+  "code": "30B40",
+  "level": "five",
+  "parent": "30Bxx",
+  "top": "30",
+  "text": "Analytic continuation of functions of one complex variable",
+  "description": "Analytic continuation of functions of one complex variable",
+  "body": "30B40\nAnalytic continuation of functions of one complex variable\nAnalytic continuation of functions of one complex variable",
+  "defs": [
+    "30B40"
+  ]
+}

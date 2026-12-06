@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:loganrjmurphy/lib",
+  "name": "lib",
+  "owner": "loganrjmurphy",
+  "full_name": "loganrjmurphy/lib",
+  "repo_url": "https://github.com/loganrjmurphy/LeanEuclid",
+  "git_url": "https://github.com/loganrjmurphy/LeanEuclid",
+  "default_branch": "master",
+  "homepage": "http://arxiv.org/abs/2405.17216",
+  "description": "LeanEuclid is a benchmark for autoformalization in the domain of Euclidean geometry, targeting the proof assistant Lean.",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=149",
+  "created_at_text": "created=2024-05-27T03:14:02Z",
+  "updated_at_text": "updated=2026-11-29T21:57:50Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.19.0",
+  "revision": "33a72c0fa83914202532998a2e7b8771295c3cc7",
+  "dependencies": [
+    "checkdecls@0.0.0",
+    "smt@0.0.0",
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "lib\nloganrjmurphy/lib\nLeanEuclid is a benchmark for autoformalization in the domain of Euclidean geometry, targeting the proof assistant Lean.\nlicense MIT\ntoolchain leanprover/lean4:v4.19.0\nrepo https://github.com/loganrjmurphy/LeanEuclid\nkeywords \nmsc \ndependencies checkdecls@0.0.0 smt@0.0.0 mathlib@0.0.0\nstars stars=149\nupdated updated=2026-11-29T21:57:50Z",
+  "defs": [
+    "lib",
+    "loganrjmurphy/lib"
+  ]
+}

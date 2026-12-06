@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:JonRademacher/SigmaR",
+  "name": "SigmaR",
+  "owner": "JonRademacher",
+  "full_name": "JonRademacher/SigmaR",
+  "repo_url": "https://github.com/JonRademacher/standing-algebra",
+  "git_url": "https://github.com/JonRademacher/standing-algebra",
+  "default_branch": "main",
+  "homepage": "https://zenodo.org/records/19656146",
+  "description": "Standing Algebra (Σᴿ): A Closure-Theoretic Operator for Constraining Domination and Preserving Autonomy",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2026-04-08T15:11:51Z",
+  "updated_at_text": "updated=2026-10-22T21:05:19Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.35.0",
+  "revision": "1cac229fbc2b0b26e008c6f58714dce394bff564",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "SigmaR\nJonRademacher/SigmaR\nStanding Algebra (Σᴿ): A Closure-Theoretic Operator for Constraining Domination and Preserving Autonomy\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.35.0\nrepo https://github.com/JonRademacher/standing-algebra\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=2\nupdated updated=2026-10-22T21:05:19Z",
+  "defs": [
+    "SigmaR",
+    "JonRademacher/SigmaR"
+  ]
+}

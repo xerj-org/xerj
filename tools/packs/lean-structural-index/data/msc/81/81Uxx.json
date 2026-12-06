@@ -1,0 +1,14 @@
+{
+  "id": "msc:81Uxx",
+  "name": "81Uxx Quantum scattering theory",
+  "code": "81Uxx",
+  "level": "three",
+  "parent": "81-XX",
+  "top": "81",
+  "text": "Quantum scattering theory",
+  "description": "Quantum scattering theory [See also 34A55, 34L25, 34L40, 35P25, 47A40]",
+  "body": "81Uxx\nQuantum scattering theory\nQuantum scattering theory [See also 34A55, 34L25, 34L40, 35P25, 47A40]",
+  "defs": [
+    "81Uxx"
+  ]
+}

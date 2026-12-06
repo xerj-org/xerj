@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:SamuelSchlesinger/complexitylib-v1",
+  "name": "complexitylib-v1",
+  "owner": "SamuelSchlesinger",
+  "full_name": "SamuelSchlesinger/complexitylib-v1",
+  "repo_url": "https://github.com/SamuelSchlesinger/complexitylib-v1",
+  "git_url": "https://github.com/SamuelSchlesinger/complexitylib-v1",
+  "default_branch": "dev",
+  "homepage": "https://samuelschlesinger.github.io/complexitylib-v1/",
+  "description": "Legacy Complexitylib V1; development continues at cslib-community/complexitylib.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=33",
+  "created_at_text": "created=2026-03-06T05:36:35Z",
+  "updated_at_text": "updated=2026-11-27T16:06:10Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.35.0-rc3",
+  "revision": "1d31cd7627ebca5290ae808c15ed74a49d227baa",
+  "dependencies": [
+    "cslib@0.0.0",
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "complexitylib-v1\nSamuelSchlesinger/complexitylib-v1\nLegacy Complexitylib V1; development continues at cslib-community/complexitylib.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.35.0-rc3\nrepo https://github.com/SamuelSchlesinger/complexitylib-v1\nkeywords \nmsc \ndependencies cslib@0.0.0 leanprover-community/mathlib@0.0.0\nstars stars=33\nupdated updated=2026-11-27T16:06:10Z",
+  "defs": [
+    "complexitylib-v1",
+    "SamuelSchlesinger/complexitylib-v1"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:47H60",
+  "name": "47H60 Multilinear and polynomial operators",
+  "code": "47H60",
+  "level": "five",
+  "parent": "47Hxx",
+  "top": "47",
+  "text": "Multilinear and polynomial operators",
+  "description": "Multilinear and polynomial operators [See also 46G25]",
+  "body": "47H60\nMultilinear and polynomial operators\nMultilinear and polynomial operators [See also 46G25]",
+  "defs": [
+    "47H60"
+  ]
+}

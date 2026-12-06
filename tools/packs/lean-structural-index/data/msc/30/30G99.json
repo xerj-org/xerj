@@ -1,0 +1,14 @@
+{
+  "id": "msc:30G99",
+  "name": "30G99 Generalized function theory",
+  "code": "30G99",
+  "level": "five",
+  "parent": "30Gxx",
+  "top": "30",
+  "text": "Generalized function theory",
+  "description": "None of the above, but in this section",
+  "body": "30G99\nGeneralized function theory\nNone of the above, but in this section",
+  "defs": [
+    "30G99"
+  ]
+}

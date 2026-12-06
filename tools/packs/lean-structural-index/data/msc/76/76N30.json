@@ -1,0 +1,14 @@
+{
+  "id": "msc:76N30",
+  "name": "76N30 Waves in compressible fluids",
+  "code": "76N30",
+  "level": "five",
+  "parent": "76Nxx",
+  "top": "76",
+  "text": "Waves in compressible fluids",
+  "description": "Waves in compressible fluids",
+  "body": "76N30\nWaves in compressible fluids\nWaves in compressible fluids",
+  "defs": [
+    "76N30"
+  ]
+}

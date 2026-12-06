@@ -1,0 +1,14 @@
+{
+  "id": "msc:54H30",
+  "name": "54H30 Applications of general topology to computer science (e.g., digital topology, image processing)",
+  "code": "54H30",
+  "level": "five",
+  "parent": "54Hxx",
+  "top": "54",
+  "text": "Applications of general topology to computer science (e.g., digital topology, image processing)",
+  "description": "Applications of general topology to computer science (e.g., digital topology, image processing) [See also 68U03]",
+  "body": "54H30\nApplications of general topology to computer science (e.g., digital topology, image processing)\nApplications of general topology to computer science (e.g., digital topology, image processing) [See also 68U03]",
+  "defs": [
+    "54H30"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:14F06",
+  "name": "14F06 Sheaves in algebraic geometry",
+  "code": "14F06",
+  "level": "five",
+  "parent": "14Fxx",
+  "top": "14",
+  "text": "Sheaves in algebraic geometry",
+  "description": "Sheaves in algebraic geometry [See also 14F08, 14H60, 14J60, 18F20, 32L10, 46M20]",
+  "body": "14F06\nSheaves in algebraic geometry\nSheaves in algebraic geometry [See also 14F08, 14H60, 14J60, 18F20, 32L10, 46M20]",
+  "defs": [
+    "14F06"
+  ]
+}

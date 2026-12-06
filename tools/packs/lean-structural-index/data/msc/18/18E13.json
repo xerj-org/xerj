@@ -1,0 +1,14 @@
+{
+  "id": "msc:18E13",
+  "name": "18E13 Protomodular categories, semi-abelian categories, Mal'tsev categories",
+  "code": "18E13",
+  "level": "five",
+  "parent": "18Exx",
+  "top": "18",
+  "text": "Protomodular categories, semi-abelian categories, Mal'tsev categories",
+  "description": "Protomodular categories, semi-abelian categories, Mal'tsev categories [See also 08B05 and 08B10]",
+  "body": "18E13\nProtomodular categories, semi-abelian categories, Mal'tsev categories\nProtomodular categories, semi-abelian categories, Mal'tsev categories [See also 08B05 and 08B10]",
+  "defs": [
+    "18E13"
+  ]
+}

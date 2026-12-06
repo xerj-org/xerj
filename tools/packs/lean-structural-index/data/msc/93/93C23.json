@@ -1,0 +1,14 @@
+{
+  "id": "msc:93C23",
+  "name": "93C23 Control/observation systems governed by functional-differential equations",
+  "code": "93C23",
+  "level": "five",
+  "parent": "93Cxx",
+  "top": "93",
+  "text": "Control/observation systems governed by functional-differential equations",
+  "description": "Control/observation systems governed by functional-differential equations [See also 34K35]",
+  "body": "93C23\nControl/observation systems governed by functional-differential equations\nControl/observation systems governed by functional-differential equations [See also 34K35]",
+  "defs": [
+    "93C23"
+  ]
+}

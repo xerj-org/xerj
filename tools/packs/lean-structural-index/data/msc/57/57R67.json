@@ -1,0 +1,14 @@
+{
+  "id": "msc:57R67",
+  "name": "57R67 Surgery obstructions, Wall groups",
+  "code": "57R67",
+  "level": "five",
+  "parent": "57Rxx",
+  "top": "57",
+  "text": "Surgery obstructions, Wall groups",
+  "description": "Surgery obstructions, Wall groups [See also 19J25]",
+  "body": "57R67\nSurgery obstructions, Wall groups\nSurgery obstructions, Wall groups [See also 19J25]",
+  "defs": [
+    "57R67"
+  ]
+}

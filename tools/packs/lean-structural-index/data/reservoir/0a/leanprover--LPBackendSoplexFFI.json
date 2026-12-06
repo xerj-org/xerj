@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:leanprover/LPBackendSoplexFFI",
+  "name": "LPBackendSoplexFFI",
+  "owner": "leanprover",
+  "full_name": "leanprover/LPBackendSoplexFFI",
+  "repo_url": "https://github.com/leanprover/lp-backend-soplex-ffi",
+  "git_url": "https://github.com/leanprover/lp-backend-soplex-ffi",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "LPBackend adapter for kim-em/soplex-ffi. Priority 10 (FFI band). The native backend kim-em/soplex defaults to.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2026-05-21T08:32:43Z",
+  "updated_at_text": "updated=2026-07-02T13:26:55Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.31.0",
+  "revision": "5378518e4e975fed56ffa9a07ef49d8ead74ce1f",
+  "dependencies": [
+    "SoplexFFI@0.0.0",
+    "LPTactic@0.0.0",
+    "LPCore@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=1",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "LPBackendSoplexFFI\nleanprover/LPBackendSoplexFFI\nLPBackend adapter for kim-em/soplex-ffi. Priority 10 (FFI band). The native backend kim-em/soplex defaults to.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.31.0\nrepo https://github.com/leanprover/lp-backend-soplex-ffi\nkeywords \nmsc \ndependencies SoplexFFI@0.0.0 LPTactic@0.0.0 LPCore@0.0.0\nstars stars=2\nupdated updated=2026-07-02T13:26:55Z",
+  "defs": [
+    "LPBackendSoplexFFI",
+    "leanprover/LPBackendSoplexFFI"
+  ]
+}

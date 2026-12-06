@@ -1,0 +1,14 @@
+{
+  "id": "msc:76K99",
+  "name": "76K99 Hypersonic flows",
+  "code": "76K99",
+  "level": "five",
+  "parent": "76Kxx",
+  "top": "76",
+  "text": "Hypersonic flows",
+  "description": "None of the above, but in this section",
+  "body": "76K99\nHypersonic flows\nNone of the above, but in this section",
+  "defs": [
+    "76K99"
+  ]
+}

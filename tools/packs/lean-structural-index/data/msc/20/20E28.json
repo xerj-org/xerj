@@ -1,0 +1,14 @@
+{
+  "id": "msc:20E28",
+  "name": "20E28 Maximal subgroups",
+  "code": "20E28",
+  "level": "five",
+  "parent": "20Exx",
+  "top": "20",
+  "text": "Maximal subgroups",
+  "description": "Maximal subgroups",
+  "body": "20E28\nMaximal subgroups\nMaximal subgroups",
+  "defs": [
+    "20E28"
+  ]
+}

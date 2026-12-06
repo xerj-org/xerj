@@ -1,0 +1,14 @@
+{
+  "id": "msc:20F50",
+  "name": "20F50 Periodic groups; locally finite groups",
+  "code": "20F50",
+  "level": "five",
+  "parent": "20Fxx",
+  "top": "20",
+  "text": "Periodic groups; locally finite groups",
+  "description": "Periodic groups; locally finite groups",
+  "body": "20F50\nPeriodic groups; locally finite groups\nPeriodic groups; locally finite groups",
+  "defs": [
+    "20F50"
+  ]
+}

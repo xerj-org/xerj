@@ -1,0 +1,14 @@
+{
+  "id": "msc:35P30",
+  "name": "35P30 Nonlinear eigenvalue problems and nonlinear spectral theory for PDEs",
+  "code": "35P30",
+  "level": "five",
+  "parent": "35Pxx",
+  "top": "35",
+  "text": "Nonlinear eigenvalue problems and nonlinear spectral theory for PDEs",
+  "description": "Nonlinear eigenvalue problems and nonlinear spectral theory for PDEs",
+  "body": "35P30\nNonlinear eigenvalue problems and nonlinear spectral theory for PDEs\nNonlinear eigenvalue problems and nonlinear spectral theory for PDEs",
+  "defs": [
+    "35P30"
+  ]
+}

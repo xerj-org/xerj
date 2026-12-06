@@ -1,0 +1,14 @@
+{
+  "id": "msc:30-01",
+  "name": "30-01 Introductory exposition (textbooks, tutorial papers, etc.) pertaining to functions of a complex variable",
+  "code": "30-01",
+  "level": "hyphen",
+  "parent": "30-XX",
+  "top": "30",
+  "text": "Introductory exposition (textbooks, tutorial papers, etc.) pertaining to functions of a complex variable",
+  "description": "Introductory exposition (textbooks, tutorial papers, etc.) pertaining to functions of a complex variable",
+  "body": "30-01\nIntroductory exposition (textbooks, tutorial papers, etc.) pertaining to functions of a complex variable\nIntroductory exposition (textbooks, tutorial papers, etc.) pertaining to functions of a complex variable",
+  "defs": [
+    "30-01"
+  ]
+}

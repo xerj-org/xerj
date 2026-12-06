@@ -1,0 +1,14 @@
+{
+  "id": "msc:51F25",
+  "name": "51F25 Orthogonal and unitary groups in metric geometry",
+  "code": "51F25",
+  "level": "five",
+  "parent": "51Fxx",
+  "top": "51",
+  "text": "Orthogonal and unitary groups in metric geometry",
+  "description": "Orthogonal and unitary groups in metric geometry [See also 20H05]",
+  "body": "51F25\nOrthogonal and unitary groups in metric geometry\nOrthogonal and unitary groups in metric geometry [See also 20H05]",
+  "defs": [
+    "51F25"
+  ]
+}

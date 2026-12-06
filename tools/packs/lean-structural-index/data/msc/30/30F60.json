@@ -1,0 +1,14 @@
+{
+  "id": "msc:30F60",
+  "name": "30F60 Teichmüller theory for Riemann surfaces",
+  "code": "30F60",
+  "level": "five",
+  "parent": "30Fxx",
+  "top": "30",
+  "text": "Teichmüller theory for Riemann surfaces",
+  "description": "Teichmüller theory for Riemann surfaces [See also 32G15]",
+  "body": "30F60\nTeichmüller theory for Riemann surfaces\nTeichmüller theory for Riemann surfaces [See also 32G15]",
+  "defs": [
+    "30F60"
+  ]
+}

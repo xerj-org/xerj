@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:hargoniX/leanwuzla",
+  "name": "leanwuzla",
+  "owner": "hargoniX",
+  "full_name": "hargoniX/leanwuzla",
+  "repo_url": "https://github.com/hargoniX/Leanwuzla",
+  "git_url": "https://github.com/hargoniX/Leanwuzla",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Connecting bv_decide to SMTLIB.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=22",
+  "created_at_text": "created=2024-09-24T08:38:49Z",
+  "updated_at_text": "updated=2026-11-30T09:39:20Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:nightly-2026-10-17",
+  "revision": "b752f8b2f8f420aa95a106cc57dd5ea8e9794ab9",
+  "dependencies": [
+    "leanprover/Cli@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "leanwuzla\nhargoniX/leanwuzla\nConnecting bv_decide to SMTLIB.\nlicense Apache-2.0\ntoolchain leanprover/lean4:nightly-2026-10-17\nrepo https://github.com/hargoniX/Leanwuzla\nkeywords \nmsc \ndependencies leanprover/Cli@0.0.0\nstars stars=22\nupdated updated=2026-11-30T09:39:20Z",
+  "defs": [
+    "leanwuzla",
+    "hargoniX/leanwuzla"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:41A63",
+  "name": "41A63 Multidimensional problems",
+  "code": "41A63",
+  "level": "five",
+  "parent": "41Axx",
+  "top": "41",
+  "text": "Multidimensional problems",
+  "description": "Multidimensional problems [Should also be assigned at least one other classification number from Section 41-XX]",
+  "body": "41A63\nMultidimensional problems\nMultidimensional problems [Should also be assigned at least one other classification number from Section 41-XX]",
+  "defs": [
+    "41A63"
+  ]
+}

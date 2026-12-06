@@ -1,0 +1,14 @@
+{
+  "id": "msc:11Y35",
+  "name": "11Y35 Analytic computations",
+  "code": "11Y35",
+  "level": "five",
+  "parent": "11Yxx",
+  "top": "11",
+  "text": "Analytic computations",
+  "description": "Analytic computations",
+  "body": "11Y35\nAnalytic computations\nAnalytic computations",
+  "defs": [
+    "11Y35"
+  ]
+}

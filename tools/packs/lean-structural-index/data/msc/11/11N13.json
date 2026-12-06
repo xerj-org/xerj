@@ -1,0 +1,14 @@
+{
+  "id": "msc:11N13",
+  "name": "11N13 Primes in congruence classes",
+  "code": "11N13",
+  "level": "five",
+  "parent": "11Nxx",
+  "top": "11",
+  "text": "Primes in congruence classes",
+  "description": "Primes in congruence classes",
+  "body": "11N13\nPrimes in congruence classes\nPrimes in congruence classes",
+  "defs": [
+    "11N13"
+  ]
+}

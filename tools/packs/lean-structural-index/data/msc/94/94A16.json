@@ -1,0 +1,14 @@
+{
+  "id": "msc:94A16",
+  "name": "94A16 Informational aspects of data analysis and big data",
+  "code": "94A16",
+  "level": "five",
+  "parent": "94Axx",
+  "top": "94",
+  "text": "Informational aspects of data analysis and big data",
+  "description": "Informational aspects of data analysis and big data [See also 62R07, 68T09] \\{For homological aspects, see 55N31\\}",
+  "body": "94A16\nInformational aspects of data analysis and big data\nInformational aspects of data analysis and big data [See also 62R07, 68T09] \\{For homological aspects, see 55N31\\}",
+  "defs": [
+    "94A16"
+  ]
+}

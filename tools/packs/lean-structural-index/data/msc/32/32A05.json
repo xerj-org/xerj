@@ -1,0 +1,14 @@
+{
+  "id": "msc:32A05",
+  "name": "32A05 Power series, series of functions of several complex variables",
+  "code": "32A05",
+  "level": "five",
+  "parent": "32Axx",
+  "top": "32",
+  "text": "Power series, series of functions of several complex variables",
+  "description": "Power series, series of functions of several complex variables",
+  "body": "32A05\nPower series, series of functions of several complex variables\nPower series, series of functions of several complex variables",
+  "defs": [
+    "32A05"
+  ]
+}

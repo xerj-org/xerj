@@ -1,0 +1,14 @@
+{
+  "id": "msc:33C10",
+  "name": "33C10 Bessel and Airy functions, cylinder functions, \\({}_0F_1\\)",
+  "code": "33C10",
+  "level": "five",
+  "parent": "33Cxx",
+  "top": "33",
+  "text": "Bessel and Airy functions, cylinder functions, \\({}_0F_1\\)",
+  "description": "Bessel and Airy functions, cylinder functions, \\({}_0F_1\\)",
+  "body": "33C10\nBessel and Airy functions, cylinder functions, \\({}_0F_1\\)\nBessel and Airy functions, cylinder functions, \\({}_0F_1\\)",
+  "defs": [
+    "33C10"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:91B14",
+  "name": "91B14 Social choice",
+  "code": "91B14",
+  "level": "five",
+  "parent": "91Bxx",
+  "top": "91",
+  "text": "Social choice",
+  "description": "Social choice",
+  "body": "91B14\nSocial choice\nSocial choice",
+  "defs": [
+    "91B14"
+  ]
+}

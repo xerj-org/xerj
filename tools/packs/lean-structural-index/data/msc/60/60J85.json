@@ -1,0 +1,14 @@
+{
+  "id": "msc:60J85",
+  "name": "60J85 Applications of branching processes",
+  "code": "60J85",
+  "level": "five",
+  "parent": "60Jxx",
+  "top": "60",
+  "text": "Applications of branching processes",
+  "description": "Applications of branching processes [See also 92Dxx]",
+  "body": "60J85\nApplications of branching processes\nApplications of branching processes [See also 92Dxx]",
+  "defs": [
+    "60J85"
+  ]
+}

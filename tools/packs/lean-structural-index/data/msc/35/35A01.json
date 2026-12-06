@@ -1,0 +1,14 @@
+{
+  "id": "msc:35A01",
+  "name": "35A01 Existence problems for PDEs: global existence, local existence, non-existence",
+  "code": "35A01",
+  "level": "five",
+  "parent": "35Axx",
+  "top": "35",
+  "text": "Existence problems for PDEs: global existence, local existence, non-existence",
+  "description": "Existence problems for PDEs: global existence, local existence, non-existence",
+  "body": "35A01\nExistence problems for PDEs: global existence, local existence, non-existence\nExistence problems for PDEs: global existence, local existence, non-existence",
+  "defs": [
+    "35A01"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:16U30",
+  "name": "16U30 Divisibility, noncommutative UFDs",
+  "code": "16U30",
+  "level": "five",
+  "parent": "16Uxx",
+  "top": "16",
+  "text": "Divisibility, noncommutative UFDs",
+  "description": "Divisibility, noncommutative UFDs",
+  "body": "16U30\nDivisibility, noncommutative UFDs\nDivisibility, noncommutative UFDs",
+  "defs": [
+    "16U30"
+  ]
+}

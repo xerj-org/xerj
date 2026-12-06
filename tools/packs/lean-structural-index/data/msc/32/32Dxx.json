@@ -1,0 +1,14 @@
+{
+  "id": "msc:32Dxx",
+  "name": "32Dxx Analytic continuation",
+  "code": "32Dxx",
+  "level": "three",
+  "parent": "32-XX",
+  "top": "32",
+  "text": "Analytic continuation",
+  "description": "Analytic continuation",
+  "body": "32Dxx\nAnalytic continuation\nAnalytic continuation",
+  "defs": [
+    "32Dxx"
+  ]
+}

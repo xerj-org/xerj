@@ -1,0 +1,14 @@
+{
+  "id": "msc:03F15",
+  "name": "03F15 Recursive ordinals and ordinal notations",
+  "code": "03F15",
+  "level": "five",
+  "parent": "03Fxx",
+  "top": "03",
+  "text": "Recursive ordinals and ordinal notations",
+  "description": "Recursive ordinals and ordinal notations",
+  "body": "03F15\nRecursive ordinals and ordinal notations\nRecursive ordinals and ordinal notations",
+  "defs": [
+    "03F15"
+  ]
+}

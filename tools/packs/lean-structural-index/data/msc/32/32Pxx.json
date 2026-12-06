@@ -1,0 +1,14 @@
+{
+  "id": "msc:32Pxx",
+  "name": "32Pxx Non-Archimedean analysis",
+  "code": "32Pxx",
+  "level": "three",
+  "parent": "32-XX",
+  "top": "32",
+  "text": "Non-Archimedean analysis",
+  "description": "Non-Archimedean analysis [Should also be assigned at least one other classification number from Section 32-XX describing the type of problem]",
+  "body": "32Pxx\nNon-Archimedean analysis\nNon-Archimedean analysis [Should also be assigned at least one other classification number from Section 32-XX describing the type of problem]",
+  "defs": [
+    "32Pxx"
+  ]
+}

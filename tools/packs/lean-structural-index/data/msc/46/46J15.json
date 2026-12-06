@@ -1,0 +1,14 @@
+{
+  "id": "msc:46J15",
+  "name": "46J15 Banach algebras of differentiable or analytic functions, \\(H^p\\)-spaces",
+  "code": "46J15",
+  "level": "five",
+  "parent": "46Jxx",
+  "top": "46",
+  "text": "Banach algebras of differentiable or analytic functions, \\(H^p\\)-spaces",
+  "description": "Banach algebras of differentiable or analytic functions, \\(H^p\\)-spaces [See also 30H10, 32A35, 32A37, 32A38, 42B30]",
+  "body": "46J15\nBanach algebras of differentiable or analytic functions, \\(H^p\\)-spaces\nBanach algebras of differentiable or analytic functions, \\(H^p\\)-spaces [See also 30H10, 32A35, 32A37, 32A38, 42B30]",
+  "defs": [
+    "46J15"
+  ]
+}

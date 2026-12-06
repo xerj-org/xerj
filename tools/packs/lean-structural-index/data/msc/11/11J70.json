@@ -1,0 +1,14 @@
+{
+  "id": "msc:11J70",
+  "name": "11J70 Continued fractions and generalizations",
+  "code": "11J70",
+  "level": "five",
+  "parent": "11Jxx",
+  "top": "11",
+  "text": "Continued fractions and generalizations",
+  "description": "Continued fractions and generalizations [See also 11A55, 11K50]",
+  "body": "11J70\nContinued fractions and generalizations\nContinued fractions and generalizations [See also 11A55, 11K50]",
+  "defs": [
+    "11J70"
+  ]
+}

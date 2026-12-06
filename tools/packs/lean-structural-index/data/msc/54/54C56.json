@@ -1,0 +1,14 @@
+{
+  "id": "msc:54C56",
+  "name": "54C56 Shape theory in general topology",
+  "code": "54C56",
+  "level": "five",
+  "parent": "54Cxx",
+  "top": "54",
+  "text": "Shape theory in general topology",
+  "description": "Shape theory in general topology [See also 55P55, 57N25]",
+  "body": "54C56\nShape theory in general topology\nShape theory in general topology [See also 55P55, 57N25]",
+  "defs": [
+    "54C56"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:65B10",
+  "name": "65B10 Numerical summation of series",
+  "code": "65B10",
+  "level": "five",
+  "parent": "65Bxx",
+  "top": "65",
+  "text": "Numerical summation of series",
+  "description": "Numerical summation of series",
+  "body": "65B10\nNumerical summation of series\nNumerical summation of series",
+  "defs": [
+    "65B10"
+  ]
+}

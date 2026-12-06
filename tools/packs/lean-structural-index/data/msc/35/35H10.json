@@ -1,0 +1,14 @@
+{
+  "id": "msc:35H10",
+  "name": "35H10 Hypoelliptic equations",
+  "code": "35H10",
+  "level": "five",
+  "parent": "35Hxx",
+  "top": "35",
+  "text": "Hypoelliptic equations",
+  "description": "Hypoelliptic equations",
+  "body": "35H10\nHypoelliptic equations\nHypoelliptic equations",
+  "defs": [
+    "35H10"
+  ]
+}

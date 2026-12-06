@@ -1,0 +1,14 @@
+{
+  "id": "msc:37A30",
+  "name": "37A30 Ergodic theorems, spectral theory, Markov operators",
+  "code": "37A30",
+  "level": "five",
+  "parent": "37Axx",
+  "top": "37",
+  "text": "Ergodic theorems, spectral theory, Markov operators",
+  "description": "Ergodic theorems, spectral theory, Markov operators \\{For operator ergodic theory, see mainly 47A35\\}",
+  "body": "37A30\nErgodic theorems, spectral theory, Markov operators\nErgodic theorems, spectral theory, Markov operators \\{For operator ergodic theory, see mainly 47A35\\}",
+  "defs": [
+    "37A30"
+  ]
+}

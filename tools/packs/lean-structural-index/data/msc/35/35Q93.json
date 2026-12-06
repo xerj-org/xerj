@@ -1,0 +1,14 @@
+{
+  "id": "msc:35Q93",
+  "name": "35Q93 PDEs in connection with control and optimization",
+  "code": "35Q93",
+  "level": "five",
+  "parent": "35Qxx",
+  "top": "35",
+  "text": "PDEs in connection with control and optimization",
+  "description": "PDEs in connection with control and optimization",
+  "body": "35Q93\nPDEs in connection with control and optimization\nPDEs in connection with control and optimization",
+  "defs": [
+    "35Q93"
+  ]
+}

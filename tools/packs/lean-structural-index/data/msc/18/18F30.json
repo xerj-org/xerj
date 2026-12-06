@@ -1,0 +1,14 @@
+{
+  "id": "msc:18F30",
+  "name": "18F30 Grothendieck groups (category-theoretic aspects)",
+  "code": "18F30",
+  "level": "five",
+  "parent": "18Fxx",
+  "top": "18",
+  "text": "Grothendieck groups (category-theoretic aspects)",
+  "description": "Grothendieck groups (category-theoretic aspects) [See also 13D15, 16E20, 19Axx]",
+  "body": "18F30\nGrothendieck groups (category-theoretic aspects)\nGrothendieck groups (category-theoretic aspects) [See also 13D15, 16E20, 19Axx]",
+  "defs": [
+    "18F30"
+  ]
+}

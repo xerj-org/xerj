@@ -1,0 +1,14 @@
+{
+  "id": "msc:54E30",
+  "name": "54E30 Moore spaces",
+  "code": "54E30",
+  "level": "five",
+  "parent": "54Exx",
+  "top": "54",
+  "text": "Moore spaces",
+  "description": "Moore spaces",
+  "body": "54E30\nMoore spaces\nMoore spaces",
+  "defs": [
+    "54E30"
+  ]
+}

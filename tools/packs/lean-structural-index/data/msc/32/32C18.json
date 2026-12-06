@@ -1,0 +1,14 @@
+{
+  "id": "msc:32C18",
+  "name": "32C18 Topology of analytic spaces",
+  "code": "32C18",
+  "level": "five",
+  "parent": "32Cxx",
+  "top": "32",
+  "text": "Topology of analytic spaces",
+  "description": "Topology of analytic spaces",
+  "body": "32C18\nTopology of analytic spaces\nTopology of analytic spaces",
+  "defs": [
+    "32C18"
+  ]
+}

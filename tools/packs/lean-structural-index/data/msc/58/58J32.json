@@ -1,0 +1,14 @@
+{
+  "id": "msc:58J32",
+  "name": "58J32 Boundary value problems on manifolds",
+  "code": "58J32",
+  "level": "five",
+  "parent": "58Jxx",
+  "top": "58",
+  "text": "Boundary value problems on manifolds",
+  "description": "Boundary value problems on manifolds",
+  "body": "58J32\nBoundary value problems on manifolds\nBoundary value problems on manifolds",
+  "defs": [
+    "58J32"
+  ]
+}

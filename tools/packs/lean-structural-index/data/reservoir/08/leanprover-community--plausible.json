@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:leanprover-community/plausible",
+  "name": "plausible",
+  "owner": "leanprover-community",
+  "full_name": "leanprover-community/plausible",
+  "repo_url": "https://github.com/leanprover-community/plausible",
+  "git_url": "https://github.com/leanprover-community/plausible",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=131",
+  "created_at_text": "created=2024-10-23T23:42:28Z",
+  "updated_at_text": "updated=2026-11-30T20:49:24Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.37.0-rc1",
+  "revision": "0d8633efc105d6b15b59a8103614ae0291ee8827",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "plausible\nleanprover-community/plausible\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.37.0-rc1\nrepo https://github.com/leanprover-community/plausible\nkeywords \nmsc \ndependencies \nstars stars=131\nupdated updated=2026-11-30T20:49:24Z",
+  "defs": [
+    "plausible",
+    "leanprover-community/plausible"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:68Q25",
+  "name": "68Q25 Analysis of algorithms and problem complexity",
+  "code": "68Q25",
+  "level": "five",
+  "parent": "68Qxx",
+  "top": "68",
+  "text": "Analysis of algorithms and problem complexity",
+  "description": "Analysis of algorithms and problem complexity [See also 68W40]",
+  "body": "68Q25\nAnalysis of algorithms and problem complexity\nAnalysis of algorithms and problem complexity [See also 68W40]",
+  "defs": [
+    "68Q25"
+  ]
+}

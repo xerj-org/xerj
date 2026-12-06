@@ -1,0 +1,14 @@
+{
+  "id": "msc:11P84",
+  "name": "11P84 Partition identities; identities of Rogers-Ramanujan type",
+  "code": "11P84",
+  "level": "five",
+  "parent": "11Pxx",
+  "top": "11",
+  "text": "Partition identities; identities of Rogers-Ramanujan type",
+  "description": "Partition identities; identities of Rogers-Ramanujan type",
+  "body": "11P84\nPartition identities; identities of Rogers-Ramanujan type\nPartition identities; identities of Rogers-Ramanujan type",
+  "defs": [
+    "11P84"
+  ]
+}

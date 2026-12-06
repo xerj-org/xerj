@@ -1,0 +1,14 @@
+{
+  "id": "msc:42A32",
+  "name": "42A32 Trigonometric series of special types (positive coefficients, monotonic coefficients, etc.)",
+  "code": "42A32",
+  "level": "five",
+  "parent": "42Axx",
+  "top": "42",
+  "text": "Trigonometric series of special types (positive coefficients, monotonic coefficients, etc.)",
+  "description": "Trigonometric series of special types (positive coefficients, monotonic coefficients, etc.)",
+  "body": "42A32\nTrigonometric series of special types (positive coefficients, monotonic coefficients, etc.)\nTrigonometric series of special types (positive coefficients, monotonic coefficients, etc.)",
+  "defs": [
+    "42A32"
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "id": "reservoir:ixaxaar/monoid.space",
+  "name": "monoid.space",
+  "owner": "ixaxaar",
+  "full_name": "ixaxaar/monoid.space",
+  "repo_url": "https://github.com/ixaxaar/monoid.space",
+  "git_url": "https://github.com/ixaxaar/monoid.space",
+  "default_branch": "master",
+  "homepage": "http://monoid.space",
+  "description": "Learn pure math with agda :rocket:",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=16",
+  "created_at_text": "created=2019-04-05T18:00:17Z",
+  "updated_at_text": "updated=2026-10-02T14:21:53Z",
+  "keywords": [
+    "type-theory",
+    "agda",
+    "category-theory",
+    "abstract-algebra",
+    "algebraic-geometry",
+    "homotopy-type-theory"
+  ],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.24.0-rc1",
+  "revision": "ea169b34c4cc01b59cdbf1dd922a0a1cfa7f09b6",
+  "dependencies": [
+    "leanprover-community/batteries@0.0.0",
+    "aesop@0.0.0",
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=6",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [
+    "03",
+    "14"
+  ],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "monoid.space\nixaxaar/monoid.space\nLearn pure math with agda :rocket:\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.24.0-rc1\nrepo https://github.com/ixaxaar/monoid.space\nkeywords type-theory agda category-theory abstract-algebra algebraic-geometry homotopy-type-theory\nmsc \ndependencies leanprover-community/batteries@0.0.0 aesop@0.0.0 leanprover-community/mathlib@0.0.0\nstars stars=16\nupdated updated=2026-10-02T14:21:53Z",
+  "defs": [
+    "monoid.space",
+    "ixaxaar/monoid.space"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:74Pxx",
+  "name": "74Pxx Optimization problems in solid mechanics",
+  "code": "74Pxx",
+  "level": "three",
+  "parent": "74-XX",
+  "top": "74",
+  "text": "Optimization problems in solid mechanics",
+  "description": "Optimization problems in solid mechanics [See also 49Qxx]",
+  "body": "74Pxx\nOptimization problems in solid mechanics\nOptimization problems in solid mechanics [See also 49Qxx]",
+  "defs": [
+    "74Pxx"
+  ]
+}

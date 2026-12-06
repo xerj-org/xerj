@@ -1,0 +1,14 @@
+{
+  "id": "msc:03B65",
+  "name": "03B65 Logic of natural languages",
+  "code": "03B65",
+  "level": "five",
+  "parent": "03Bxx",
+  "top": "03",
+  "text": "Logic of natural languages",
+  "description": "Logic of natural languages [See also 68T50, 91F20]",
+  "body": "03B65\nLogic of natural languages\nLogic of natural languages [See also 68T50, 91F20]",
+  "defs": [
+    "03B65"
+  ]
+}

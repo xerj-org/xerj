@@ -1,0 +1,14 @@
+{
+  "id": "msc:28D10",
+  "name": "28D10 One-parameter continuous families of measure-preserving transformations",
+  "code": "28D10",
+  "level": "five",
+  "parent": "28Dxx",
+  "top": "28",
+  "text": "One-parameter continuous families of measure-preserving transformations",
+  "description": "One-parameter continuous families of measure-preserving transformations \\{For dynamical systems aspect, see 37A10\\}",
+  "body": "28D10\nOne-parameter continuous families of measure-preserving transformations\nOne-parameter continuous families of measure-preserving transformations \\{For dynamical systems aspect, see 37A10\\}",
+  "defs": [
+    "28D10"
+  ]
+}

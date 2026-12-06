@@ -1,0 +1,14 @@
+{
+  "id": "msc:45G05",
+  "name": "45G05 Singular nonlinear integral equations",
+  "code": "45G05",
+  "level": "five",
+  "parent": "45Gxx",
+  "top": "45",
+  "text": "Singular nonlinear integral equations",
+  "description": "Singular nonlinear integral equations",
+  "body": "45G05\nSingular nonlinear integral equations\nSingular nonlinear integral equations",
+  "defs": [
+    "45G05"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:mroximut/dLean",
+  "name": "dLean",
+  "owner": "mroximut",
+  "full_name": "mroximut/dLean",
+  "repo_url": "https://github.com/mroximut/dLean",
+  "git_url": "https://github.com/mroximut/dLean",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2026-09-02T09:06:43Z",
+  "updated_at_text": "updated=2026-09-05T19:27:12Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.34.0-rc2",
+  "revision": "ed6ab14cd07e12c34b5f38533a6d9346325394f3",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "dLean\nmroximut/dLean\n\nlicense MIT\ntoolchain leanprover/lean4:v4.34.0-rc2\nrepo https://github.com/mroximut/dLean\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=2\nupdated updated=2026-09-05T19:27:12Z",
+  "defs": [
+    "dLean",
+    "mroximut/dLean"
+  ]
+}

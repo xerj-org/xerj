@@ -1,0 +1,14 @@
+{
+  "id": "msc:65G30",
+  "name": "65G30 Interval and finite arithmetic",
+  "code": "65G30",
+  "level": "five",
+  "parent": "65Gxx",
+  "top": "65",
+  "text": "Interval and finite arithmetic",
+  "description": "Interval and finite arithmetic",
+  "body": "65G30\nInterval and finite arithmetic\nInterval and finite arithmetic",
+  "defs": [
+    "65G30"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:08A45",
+  "name": "08A45 Equational compactness",
+  "code": "08A45",
+  "level": "five",
+  "parent": "08Axx",
+  "top": "08",
+  "text": "Equational compactness",
+  "description": "Equational compactness",
+  "body": "08A45\nEquational compactness\nEquational compactness",
+  "defs": [
+    "08A45"
+  ]
+}

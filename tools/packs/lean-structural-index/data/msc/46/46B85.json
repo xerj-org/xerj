@@ -1,0 +1,14 @@
+{
+  "id": "msc:46B85",
+  "name": "46B85 Embeddings of discrete metric spaces into Banach spaces; applications in topology and computer science",
+  "code": "46B85",
+  "level": "five",
+  "parent": "46Bxx",
+  "top": "46",
+  "text": "Embeddings of discrete metric spaces into Banach spaces; applications in topology and computer science",
+  "description": "Embeddings of discrete metric spaces into Banach spaces; applications in topology and computer science [See also 05C12, 68Rxx]",
+  "body": "46B85\nEmbeddings of discrete metric spaces into Banach spaces; applications in topology and computer science\nEmbeddings of discrete metric spaces into Banach spaces; applications in topology and computer science [See also 05C12, 68Rxx]",
+  "defs": [
+    "46B85"
+  ]
+}

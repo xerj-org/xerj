@@ -1,0 +1,14 @@
+{
+  "id": "msc:43A99",
+  "name": "43A99 Abstract harmonic analysis",
+  "code": "43A99",
+  "level": "five",
+  "parent": "43Axx",
+  "top": "43",
+  "text": "Abstract harmonic analysis",
+  "description": "None of the above, but in this section",
+  "body": "43A99\nAbstract harmonic analysis\nNone of the above, but in this section",
+  "defs": [
+    "43A99"
+  ]
+}

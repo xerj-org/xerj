@@ -1,0 +1,14 @@
+{
+  "id": "msc:17Bxx",
+  "name": "17Bxx Lie algebras and Lie superalgebras",
+  "code": "17Bxx",
+  "level": "three",
+  "parent": "17-XX",
+  "top": "17",
+  "text": "Lie algebras and Lie superalgebras",
+  "description": "Lie algebras and Lie superalgebras \\{For Lie groups, see 22Exx\\}",
+  "body": "17Bxx\nLie algebras and Lie superalgebras\nLie algebras and Lie superalgebras \\{For Lie groups, see 22Exx\\}",
+  "defs": [
+    "17Bxx"
+  ]
+}

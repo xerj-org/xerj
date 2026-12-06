@@ -1,0 +1,14 @@
+{
+  "id": "msc:15A72",
+  "name": "15A72 Vector and tensor algebra, theory of invariants",
+  "code": "15A72",
+  "level": "five",
+  "parent": "15Axx",
+  "top": "15",
+  "text": "Vector and tensor algebra, theory of invariants",
+  "description": "Vector and tensor algebra, theory of invariants [See also 13A50, 14L24]",
+  "body": "15A72\nVector and tensor algebra, theory of invariants\nVector and tensor algebra, theory of invariants [See also 13A50, 14L24]",
+  "defs": [
+    "15A72"
+  ]
+}

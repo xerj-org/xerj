@@ -1,0 +1,14 @@
+{
+  "id": "msc:76M12",
+  "name": "76M12 Finite volume methods applied to problems in fluid mechanics",
+  "code": "76M12",
+  "level": "five",
+  "parent": "76Mxx",
+  "top": "76",
+  "text": "Finite volume methods applied to problems in fluid mechanics",
+  "description": "Finite volume methods applied to problems in fluid mechanics",
+  "body": "76M12\nFinite volume methods applied to problems in fluid mechanics\nFinite volume methods applied to problems in fluid mechanics",
+  "defs": [
+    "76M12"
+  ]
+}

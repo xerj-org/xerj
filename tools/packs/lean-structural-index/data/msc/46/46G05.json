@@ -1,0 +1,14 @@
+{
+  "id": "msc:46G05",
+  "name": "46G05 Derivatives of functions in infinite-dimensional spaces",
+  "code": "46G05",
+  "level": "five",
+  "parent": "46Gxx",
+  "top": "46",
+  "text": "Derivatives of functions in infinite-dimensional spaces",
+  "description": "Derivatives of functions in infinite-dimensional spaces [See also 46T20, 58C20, 58C25]",
+  "body": "46G05\nDerivatives of functions in infinite-dimensional spaces\nDerivatives of functions in infinite-dimensional spaces [See also 46T20, 58C20, 58C25]",
+  "defs": [
+    "46G05"
+  ]
+}

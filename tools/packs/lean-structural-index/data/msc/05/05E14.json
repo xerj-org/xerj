@@ -1,0 +1,14 @@
+{
+  "id": "msc:05E14",
+  "name": "05E14 Combinatorial aspects of algebraic geometry",
+  "code": "05E14",
+  "level": "five",
+  "parent": "05Exx",
+  "top": "05",
+  "text": "Combinatorial aspects of algebraic geometry",
+  "description": "Combinatorial aspects of algebraic geometry [See also 14Nxx]",
+  "body": "05E14\nCombinatorial aspects of algebraic geometry\nCombinatorial aspects of algebraic geometry [See also 14Nxx]",
+  "defs": [
+    "05E14"
+  ]
+}

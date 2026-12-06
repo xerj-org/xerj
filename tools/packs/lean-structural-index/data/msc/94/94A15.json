@@ -1,0 +1,14 @@
+{
+  "id": "msc:94A15",
+  "name": "94A15 Information theory (general)",
+  "code": "94A15",
+  "level": "five",
+  "parent": "94Axx",
+  "top": "94",
+  "text": "Information theory (general)",
+  "description": "Information theory (general) [See also 62B10] \\{For quantum-theoretic aspects, see also 81P45\\}",
+  "body": "94A15\nInformation theory (general)\nInformation theory (general) [See also 62B10] \\{For quantum-theoretic aspects, see also 81P45\\}",
+  "defs": [
+    "94A15"
+  ]
+}

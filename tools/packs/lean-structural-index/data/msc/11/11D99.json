@@ -1,0 +1,14 @@
+{
+  "id": "msc:11D99",
+  "name": "11D99 Diophantine equations",
+  "code": "11D99",
+  "level": "five",
+  "parent": "11Dxx",
+  "top": "11",
+  "text": "Diophantine equations",
+  "description": "None of the above, but in this section",
+  "body": "11D99\nDiophantine equations\nNone of the above, but in this section",
+  "defs": [
+    "11D99"
+  ]
+}

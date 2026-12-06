@@ -1,0 +1,14 @@
+{
+  "id": "msc:39B22",
+  "name": "39B22 Functional equations for real functions",
+  "code": "39B22",
+  "level": "five",
+  "parent": "39Bxx",
+  "top": "39",
+  "text": "Functional equations for real functions",
+  "description": "Functional equations for real functions [See also 26A51, 26B25]",
+  "body": "39B22\nFunctional equations for real functions\nFunctional equations for real functions [See also 26A51, 26B25]",
+  "defs": [
+    "39B22"
+  ]
+}

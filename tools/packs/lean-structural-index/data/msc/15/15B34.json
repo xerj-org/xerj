@@ -1,0 +1,14 @@
+{
+  "id": "msc:15B34",
+  "name": "15B34 Boolean and Hadamard matrices",
+  "code": "15B34",
+  "level": "five",
+  "parent": "15Bxx",
+  "top": "15",
+  "text": "Boolean and Hadamard matrices",
+  "description": "Boolean and Hadamard matrices",
+  "body": "15B34\nBoolean and Hadamard matrices\nBoolean and Hadamard matrices",
+  "defs": [
+    "15B34"
+  ]
+}

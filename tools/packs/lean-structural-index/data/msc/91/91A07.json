@@ -1,0 +1,14 @@
+{
+  "id": "msc:91A07",
+  "name": "91A07 Games with infinitely many players",
+  "code": "91A07",
+  "level": "five",
+  "parent": "91Axx",
+  "top": "91",
+  "text": "Games with infinitely many players",
+  "description": "Games with infinitely many players",
+  "body": "91A07\nGames with infinitely many players\nGames with infinitely many players",
+  "defs": [
+    "91A07"
+  ]
+}

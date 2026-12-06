@@ -1,0 +1,14 @@
+{
+  "id": "msc:68-01",
+  "name": "68-01 Introductory exposition (textbooks, tutorial papers, etc.) pertaining to computer science",
+  "code": "68-01",
+  "level": "hyphen",
+  "parent": "68-XX",
+  "top": "68",
+  "text": "Introductory exposition (textbooks, tutorial papers, etc.) pertaining to computer science",
+  "description": "Introductory exposition (textbooks, tutorial papers, etc.) pertaining to computer science",
+  "body": "68-01\nIntroductory exposition (textbooks, tutorial papers, etc.) pertaining to computer science\nIntroductory exposition (textbooks, tutorial papers, etc.) pertaining to computer science",
+  "defs": [
+    "68-01"
+  ]
+}

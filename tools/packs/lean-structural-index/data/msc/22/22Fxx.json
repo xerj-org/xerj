@@ -1,0 +1,14 @@
+{
+  "id": "msc:22Fxx",
+  "name": "22Fxx Noncompact transformation groups",
+  "code": "22Fxx",
+  "level": "three",
+  "parent": "22-XX",
+  "top": "22",
+  "text": "Noncompact transformation groups",
+  "description": "Noncompact transformation groups",
+  "body": "22Fxx\nNoncompact transformation groups\nNoncompact transformation groups",
+  "defs": [
+    "22Fxx"
+  ]
+}

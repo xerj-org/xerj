@@ -1,0 +1,14 @@
+{
+  "id": "msc:65L12",
+  "name": "65L12 Finite difference and finite volume methods for ordinary differential equations",
+  "code": "65L12",
+  "level": "five",
+  "parent": "65Lxx",
+  "top": "65",
+  "text": "Finite difference and finite volume methods for ordinary differential equations",
+  "description": "Finite difference and finite volume methods for ordinary differential equations",
+  "body": "65L12\nFinite difference and finite volume methods for ordinary differential equations\nFinite difference and finite volume methods for ordinary differential equations",
+  "defs": [
+    "65L12"
+  ]
+}

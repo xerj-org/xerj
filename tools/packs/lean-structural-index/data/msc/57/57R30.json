@@ -1,0 +1,14 @@
+{
+  "id": "msc:57R30",
+  "name": "57R30 Foliations in differential topology; geometric theory",
+  "code": "57R30",
+  "level": "five",
+  "parent": "57Rxx",
+  "top": "57",
+  "text": "Foliations in differential topology; geometric theory",
+  "description": "Foliations in differential topology; geometric theory [See also 53C12]",
+  "body": "57R30\nFoliations in differential topology; geometric theory\nFoliations in differential topology; geometric theory [See also 53C12]",
+  "defs": [
+    "57R30"
+  ]
+}

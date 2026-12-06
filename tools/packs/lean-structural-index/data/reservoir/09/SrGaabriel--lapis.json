@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:SrGaabriel/lapis",
+  "name": "lapis",
+  "owner": "SrGaabriel",
+  "full_name": "SrGaabriel/lapis",
+  "repo_url": "https://github.com/SrGaabriel/lapis",
+  "git_url": "https://github.com/SrGaabriel/lapis",
+  "default_branch": "main",
+  "homepage": "https://srgaabriel.github.io/lapis/",
+  "description": "✏️ | A cutting-edge, concurrent & performant Language Server Protocol (LSP) framework for Lean 4.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=7",
+  "created_at_text": "created=2025-12-10T04:18:10Z",
+  "updated_at_text": "updated=2026-04-15T03:11:35Z",
+  "keywords": [],
+  "version": "0.5.1",
+  "toolchain": "leanprover/lean4:v4.30.0-rc1",
+  "revision": "2de2282ec7f5ecae75a3c338c02a930771e691df",
+  "dependencies": [
+    "UnicodeBasic@0.0.0",
+    "doc-gen4@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=5",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "lapis\nSrGaabriel/lapis\n✏️ | A cutting-edge, concurrent & performant Language Server Protocol (LSP) framework for Lean 4.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.30.0-rc1\nrepo https://github.com/SrGaabriel/lapis\nkeywords \nmsc \ndependencies UnicodeBasic@0.0.0 doc-gen4@0.0.0\nstars stars=7\nupdated updated=2026-04-15T03:11:35Z",
+  "defs": [
+    "lapis",
+    "SrGaabriel/lapis"
+  ]
+}

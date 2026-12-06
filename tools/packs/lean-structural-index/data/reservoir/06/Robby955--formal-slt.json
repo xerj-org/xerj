@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:Robby955/formal-slt",
+  "name": "formal-slt",
+  "owner": "Robby955",
+  "full_name": "Robby955/formal-slt",
+  "repo_url": "https://github.com/Robby955/FormalSLT",
+  "git_url": "https://github.com/Robby955/FormalSLT",
+  "default_branch": "main",
+  "homepage": "https://robby955.github.io/FormalSLT/",
+  "description": "Machine-checked statistical learning theory in Lean 4: empirical-Bernstein and time-uniform PAC-Bayes, Markov risk, Rademacher/VC, and Dudley chaining.",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=33",
+  "created_at_text": "created=2026-05-08T05:03:08Z",
+  "updated_at_text": "updated=2026-11-30T15:45:00Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.32.2",
+  "revision": "b335f002a79d9d980efada37bdbd438094fc4ec1",
+  "dependencies": [
+    "doc-gen4@0.0.0",
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=12",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "formal-slt\nRobby955/formal-slt\nMachine-checked statistical learning theory in Lean 4: empirical-Bernstein and time-uniform PAC-Bayes, Markov risk, Rademacher/VC, and Dudley chaining.\nlicense MIT\ntoolchain leanprover/lean4:v4.32.2\nrepo https://github.com/Robby955/FormalSLT\nkeywords \nmsc \ndependencies doc-gen4@0.0.0 mathlib@0.0.0\nstars stars=33\nupdated updated=2026-11-30T15:45:00Z",
+  "defs": [
+    "formal-slt",
+    "Robby955/formal-slt"
+  ]
+}

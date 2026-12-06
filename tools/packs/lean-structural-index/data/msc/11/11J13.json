@@ -1,0 +1,14 @@
+{
+  "id": "msc:11J13",
+  "name": "11J13 Simultaneous homogeneous approximation, linear forms",
+  "code": "11J13",
+  "level": "five",
+  "parent": "11Jxx",
+  "top": "11",
+  "text": "Simultaneous homogeneous approximation, linear forms",
+  "description": "Simultaneous homogeneous approximation, linear forms",
+  "body": "11J13\nSimultaneous homogeneous approximation, linear forms\nSimultaneous homogeneous approximation, linear forms",
+  "defs": [
+    "11J13"
+  ]
+}

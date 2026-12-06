@@ -1,0 +1,14 @@
+{
+  "id": "msc:97Exx",
+  "name": "97Exx Education of foundations of mathematics",
+  "code": "97Exx",
+  "level": "three",
+  "parent": "97-XX",
+  "top": "97",
+  "text": "Education of foundations of mathematics",
+  "description": "Education of foundations of mathematics",
+  "body": "97Exx\nEducation of foundations of mathematics\nEducation of foundations of mathematics",
+  "defs": [
+    "97Exx"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:55Pxx",
+  "name": "55Pxx Homotopy theory",
+  "code": "55Pxx",
+  "level": "three",
+  "parent": "55-XX",
+  "top": "55",
+  "text": "Homotopy theory",
+  "description": "Homotopy theory \\{For simple homotopy type, see 57Q10\\}",
+  "body": "55Pxx\nHomotopy theory\nHomotopy theory \\{For simple homotopy type, see 57Q10\\}",
+  "defs": [
+    "55Pxx"
+  ]
+}

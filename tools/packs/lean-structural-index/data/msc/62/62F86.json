@@ -1,0 +1,14 @@
+{
+  "id": "msc:62F86",
+  "name": "62F86 Parametric inference and fuzziness",
+  "code": "62F86",
+  "level": "five",
+  "parent": "62Fxx",
+  "top": "62",
+  "text": "Parametric inference and fuzziness",
+  "description": "Parametric inference and fuzziness",
+  "body": "62F86\nParametric inference and fuzziness\nParametric inference and fuzziness",
+  "defs": [
+    "62F86"
+  ]
+}

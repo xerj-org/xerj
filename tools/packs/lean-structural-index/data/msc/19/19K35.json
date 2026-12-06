@@ -1,0 +1,14 @@
+{
+  "id": "msc:19K35",
+  "name": "19K35 Kasparov theory (\\(KK\\)-theory)",
+  "code": "19K35",
+  "level": "five",
+  "parent": "19Kxx",
+  "top": "19",
+  "text": "Kasparov theory (\\(KK\\)-theory)",
+  "description": "Kasparov theory (\\(KK\\)-theory) [See also 58J22]",
+  "body": "19K35\nKasparov theory (\\(KK\\)-theory)\nKasparov theory (\\(KK\\)-theory) [See also 58J22]",
+  "defs": [
+    "19K35"
+  ]
+}

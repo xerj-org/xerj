@@ -1,0 +1,14 @@
+{
+  "id": "msc:91G30",
+  "name": "91G30 Interest rates, asset pricing, etc. (stochastic models)",
+  "code": "91G30",
+  "level": "five",
+  "parent": "91Gxx",
+  "top": "91",
+  "text": "Interest rates, asset pricing, etc. (stochastic models)",
+  "description": "Interest rates, asset pricing, etc. (stochastic models)",
+  "body": "91G30\nInterest rates, asset pricing, etc. (stochastic models)\nInterest rates, asset pricing, etc. (stochastic models)",
+  "defs": [
+    "91G30"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:76E06",
+  "name": "76E06 Convection in hydrodynamic stability",
+  "code": "76E06",
+  "level": "five",
+  "parent": "76Exx",
+  "top": "76",
+  "text": "Convection in hydrodynamic stability",
+  "description": "Convection in hydrodynamic stability",
+  "body": "76E06\nConvection in hydrodynamic stability\nConvection in hydrodynamic stability",
+  "defs": [
+    "76E06"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:20Gxx",
+  "name": "20Gxx Linear algebraic groups and related topics",
+  "code": "20Gxx",
+  "level": "three",
+  "parent": "20-XX",
+  "top": "20",
+  "text": "Linear algebraic groups and related topics",
+  "description": "Linear algebraic groups and related topics \\{For arithmetic theory, see 11E57, 11H56; for geometric theory, see 14Lxx, 22Exx; for other methods in representation theory, see 15A30, 22E45, 22E46, 22E47, 22E50, 22E55\\}",
+  "body": "20Gxx\nLinear algebraic groups and related topics\nLinear algebraic groups and related topics \\{For arithmetic theory, see 11E57, 11H56; for geometric theory, see 14Lxx, 22Exx; for other methods in representation theory, see 15A30, 22E45, 22E46, 22E47, 22E50, 22E55\\}",
+  "defs": [
+    "20Gxx"
+  ]
+}

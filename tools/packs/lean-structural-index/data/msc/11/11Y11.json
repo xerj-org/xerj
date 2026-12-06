@@ -1,0 +1,14 @@
+{
+  "id": "msc:11Y11",
+  "name": "11Y11 Primality",
+  "code": "11Y11",
+  "level": "five",
+  "parent": "11Yxx",
+  "top": "11",
+  "text": "Primality",
+  "description": "Primality",
+  "body": "11Y11\nPrimality\nPrimality",
+  "defs": [
+    "11Y11"
+  ]
+}

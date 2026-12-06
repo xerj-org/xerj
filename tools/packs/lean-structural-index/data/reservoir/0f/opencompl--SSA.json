@@ -1,0 +1,40 @@
+{
+  "id": "reservoir:opencompl/SSA",
+  "name": "SSA",
+  "owner": "opencompl",
+  "full_name": "opencompl/SSA",
+  "repo_url": "https://github.com/opencompl/lean-mlir",
+  "git_url": "https://github.com/opencompl/lean-mlir",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "A minimal development of SSA theory",
+  "package_license": "",
+  "version_license": "",
+  "stars_text": "stars=286",
+  "created_at_text": "created=2023-02-18T12:18:37Z",
+  "updated_at_text": "updated=2026-11-28T09:58:26Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:nightly-2025-12-01",
+  "revision": "b8c4a771319a044854a4bbb49b8821381ef86ff8",
+  "dependencies": [
+    "SailRV64@0.0.0",
+    "leanwuzla@0.0.0",
+    "Cli@0.0.0",
+    "SexprPBV@0.0.0",
+    "Blase@0.0.0",
+    "TacBench@0.0.0",
+    "LeanMLIR@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=10",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "SSA\nopencompl/SSA\nA minimal development of SSA theory\nlicense \ntoolchain leanprover/lean4:nightly-2025-12-01\nrepo https://github.com/opencompl/lean-mlir\nkeywords \nmsc \ndependencies SailRV64@0.0.0 leanwuzla@0.0.0 Cli@0.0.0 SexprPBV@0.0.0 Blase@0.0.0 TacBench@0.0.0 LeanMLIR@0.0.0\nstars stars=286\nupdated updated=2026-11-28T09:58:26Z",
+  "defs": [
+    "SSA",
+    "opencompl/SSA"
+  ]
+}

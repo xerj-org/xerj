@@ -1,0 +1,14 @@
+{
+  "id": "msc:49S99",
+  "name": "49S99 Variational principles of physics",
+  "code": "49S99",
+  "level": "five",
+  "parent": "49Sxx",
+  "top": "49",
+  "text": "Variational principles of physics",
+  "description": "None of the above, but in this section",
+  "body": "49S99\nVariational principles of physics\nNone of the above, but in this section",
+  "defs": [
+    "49S99"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:74A60",
+  "name": "74A60 Micromechanical theories",
+  "code": "74A60",
+  "level": "five",
+  "parent": "74Axx",
+  "top": "74",
+  "text": "Micromechanical theories",
+  "description": "Micromechanical theories",
+  "body": "74A60\nMicromechanical theories\nMicromechanical theories",
+  "defs": [
+    "74A60"
+  ]
+}

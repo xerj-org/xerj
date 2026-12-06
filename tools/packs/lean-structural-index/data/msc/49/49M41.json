@@ -1,0 +1,14 @@
+{
+  "id": "msc:49M41",
+  "name": "49M41 PDE constrained optimization (numerical aspects)",
+  "code": "49M41",
+  "level": "five",
+  "parent": "49Mxx",
+  "top": "49",
+  "text": "PDE constrained optimization (numerical aspects)",
+  "description": "PDE constrained optimization (numerical aspects)",
+  "body": "49M41\nPDE constrained optimization (numerical aspects)\nPDE constrained optimization (numerical aspects)",
+  "defs": [
+    "49M41"
+  ]
+}

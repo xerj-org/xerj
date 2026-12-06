@@ -1,0 +1,14 @@
+{
+  "id": "msc:03E50",
+  "name": "03E50 Continuum hypothesis and Martin's axiom",
+  "code": "03E50",
+  "level": "five",
+  "parent": "03Exx",
+  "top": "03",
+  "text": "Continuum hypothesis and Martin's axiom",
+  "description": "Continuum hypothesis and Martin's axiom [See also 03E57]",
+  "body": "03E50\nContinuum hypothesis and Martin's axiom\nContinuum hypothesis and Martin's axiom [See also 03E57]",
+  "defs": [
+    "03E50"
+  ]
+}

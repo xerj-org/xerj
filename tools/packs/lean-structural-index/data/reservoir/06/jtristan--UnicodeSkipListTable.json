@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:jtristan/UnicodeSkipListTable",
+  "name": "UnicodeSkipListTable",
+  "owner": "jtristan",
+  "full_name": "jtristan/UnicodeSkipListTable",
+  "repo_url": "https://github.com/jtristan/UnicodeSkipListTable",
+  "git_url": "https://github.com/jtristan/UnicodeSkipListTable",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "A library to create and use Unicode tables based on the skip list data structure.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=6",
+  "created_at_text": "created=2024-07-26T12:36:15Z",
+  "updated_at_text": "updated=2024-07-29T20:47:01Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.10.0-rc2",
+  "revision": "7b73ca0807f55d538629098310b812e24bf4a528",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "UnicodeSkipListTable\njtristan/UnicodeSkipListTable\nA library to create and use Unicode tables based on the skip list data structure.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.10.0-rc2\nrepo https://github.com/jtristan/UnicodeSkipListTable\nkeywords \nmsc \ndependencies \nstars stars=6\nupdated updated=2024-07-29T20:47:01Z",
+  "defs": [
+    "UnicodeSkipListTable",
+    "jtristan/UnicodeSkipListTable"
+  ]
+}

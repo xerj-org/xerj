@@ -1,0 +1,14 @@
+{
+  "id": "msc:11T06",
+  "name": "11T06 Polynomials over finite fields",
+  "code": "11T06",
+  "level": "five",
+  "parent": "11Txx",
+  "top": "11",
+  "text": "Polynomials over finite fields",
+  "description": "Polynomials over finite fields",
+  "body": "11T06\nPolynomials over finite fields\nPolynomials over finite fields",
+  "defs": [
+    "11T06"
+  ]
+}

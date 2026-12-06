@@ -1,0 +1,14 @@
+{
+  "id": "msc:60Kxx",
+  "name": "60Kxx Special processes",
+  "code": "60Kxx",
+  "level": "three",
+  "parent": "60-XX",
+  "top": "60",
+  "text": "Special processes",
+  "description": "Special processes",
+  "body": "60Kxx\nSpecial processes\nSpecial processes",
+  "defs": [
+    "60Kxx"
+  ]
+}

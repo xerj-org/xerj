@@ -1,0 +1,14 @@
+{
+  "id": "msc:74M25",
+  "name": "74M25 Micromechanics of solids",
+  "code": "74M25",
+  "level": "five",
+  "parent": "74Mxx",
+  "top": "74",
+  "text": "Micromechanics of solids",
+  "description": "Micromechanics of solids",
+  "body": "74M25\nMicromechanics of solids\nMicromechanics of solids",
+  "defs": [
+    "74M25"
+  ]
+}

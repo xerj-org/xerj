@@ -1,0 +1,14 @@
+{
+  "id": "msc:65L09",
+  "name": "65L09 Numerical solution of inverse problems involving ordinary differential equations",
+  "code": "65L09",
+  "level": "five",
+  "parent": "65Lxx",
+  "top": "65",
+  "text": "Numerical solution of inverse problems involving ordinary differential equations",
+  "description": "Numerical solution of inverse problems involving ordinary differential equations",
+  "body": "65L09\nNumerical solution of inverse problems involving ordinary differential equations\nNumerical solution of inverse problems involving ordinary differential equations",
+  "defs": [
+    "65L09"
+  ]
+}

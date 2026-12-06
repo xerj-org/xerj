@@ -1,0 +1,14 @@
+{
+  "id": "msc:65-06",
+  "name": "65-06 Proceedings, conferences, collections, etc. pertaining to numerical analysis",
+  "code": "65-06",
+  "level": "hyphen",
+  "parent": "65-XX",
+  "top": "65",
+  "text": "Proceedings, conferences, collections, etc. pertaining to numerical analysis",
+  "description": "Proceedings, conferences, collections, etc. pertaining to numerical analysis",
+  "body": "65-06\nProceedings, conferences, collections, etc. pertaining to numerical analysis\nProceedings, conferences, collections, etc. pertaining to numerical analysis",
+  "defs": [
+    "65-06"
+  ]
+}

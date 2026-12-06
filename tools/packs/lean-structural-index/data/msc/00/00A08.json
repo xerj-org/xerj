@@ -1,0 +1,14 @@
+{
+  "id": "msc:00A08",
+  "name": "00A08 Recreational mathematics",
+  "code": "00A08",
+  "level": "five",
+  "parent": "00Axx",
+  "top": "00",
+  "text": "Recreational mathematics",
+  "description": "Recreational mathematics",
+  "body": "00A08\nRecreational mathematics\nRecreational mathematics",
+  "defs": [
+    "00A08"
+  ]
+}

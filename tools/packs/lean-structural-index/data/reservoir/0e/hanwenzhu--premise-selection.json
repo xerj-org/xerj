@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:hanwenzhu/premise-selection",
+  "name": "premise-selection",
+  "owner": "hanwenzhu",
+  "full_name": "hanwenzhu/premise-selection",
+  "repo_url": "https://github.com/hanwenzhu/premise-selection",
+  "git_url": "https://github.com/hanwenzhu/premise-selection",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=18",
+  "created_at_text": "created=2025-02-13T06:12:56Z",
+  "updated_at_text": "updated=2026-11-06T19:54:11Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.35.0",
+  "revision": "771a7c039284d04bdb1ad71369bb05ff1ddea1df",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "premise-selection\nhanwenzhu/premise-selection\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.35.0\nrepo https://github.com/hanwenzhu/premise-selection\nkeywords \nmsc \ndependencies \nstars stars=18\nupdated updated=2026-11-06T19:54:11Z",
+  "defs": [
+    "premise-selection",
+    "hanwenzhu/premise-selection"
+  ]
+}

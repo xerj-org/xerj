@@ -1,0 +1,14 @@
+{
+  "id": "msc:42B15",
+  "name": "42B15 Multipliers for harmonic analysis in several variables",
+  "code": "42B15",
+  "level": "five",
+  "parent": "42Bxx",
+  "top": "42",
+  "text": "Multipliers for harmonic analysis in several variables",
+  "description": "Multipliers for harmonic analysis in several variables",
+  "body": "42B15\nMultipliers for harmonic analysis in several variables\nMultipliers for harmonic analysis in several variables",
+  "defs": [
+    "42B15"
+  ]
+}

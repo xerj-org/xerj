@@ -1,0 +1,37 @@
+{
+  "id": "reservoir:Hayata-Yamasaki-Group/Quantum",
+  "name": "Quantum",
+  "owner": "Hayata-Yamasaki-Group",
+  "full_name": "Hayata-Yamasaki-Group/Quantum",
+  "repo_url": "https://github.com/Hayata-Yamasaki-Group/lean-quantum",
+  "git_url": "https://github.com/Hayata-Yamasaki-Group/lean-quantum",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Lean formalization of the theory of quantum information and quantum computation",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=43",
+  "created_at_text": "created=2026-05-22T04:30:27Z",
+  "updated_at_text": "updated=2026-11-25T12:41:33Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.29.0-rc6",
+  "revision": "a1256b75b8df99c8b2112a771f5a470d5e06648e",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0",
+    "leanprover/Comparator@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=10",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Quantum\nHayata-Yamasaki-Group/Quantum\nLean formalization of the theory of quantum information and quantum computation\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.29.0-rc6\nrepo https://github.com/Hayata-Yamasaki-Group/lean-quantum\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0 leanprover/Comparator@0.0.0\nstars stars=43\nupdated updated=2026-11-25T12:41:33Z",
+  "defs": [
+    "Quantum",
+    "Hayata-Yamasaki-Group/Quantum"
+  ]
+}

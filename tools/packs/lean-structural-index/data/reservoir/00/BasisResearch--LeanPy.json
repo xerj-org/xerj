@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:BasisResearch/LeanPy",
+  "name": "LeanPy",
+  "owner": "BasisResearch",
+  "full_name": "BasisResearch/LeanPy",
+  "repo_url": "https://github.com/BasisResearch/lean.py",
+  "git_url": "https://github.com/BasisResearch/lean.py",
+  "default_branch": "main",
+  "homepage": "https://basisresearch.github.io/lean.py/",
+  "description": "Easy bindings between Lean and Python.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=38",
+  "created_at_text": "created=2025-11-29T03:38:04Z",
+  "updated_at_text": "updated=2026-11-19T10:02:06Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "revision": "0291e94262978cb605fbd1d11c10f70823cc2e78",
+  "dependencies": [
+    "Regex@0.0.0",
+    "Pantograph@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=1",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "LeanPy\nBasisResearch/LeanPy\nEasy bindings between Lean and Python.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.34.1\nrepo https://github.com/BasisResearch/lean.py\nkeywords \nmsc \ndependencies Regex@0.0.0 Pantograph@0.0.0\nstars stars=38\nupdated updated=2026-11-19T10:02:06Z",
+  "defs": [
+    "LeanPy",
+    "BasisResearch/LeanPy"
+  ]
+}

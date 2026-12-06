@@ -1,0 +1,14 @@
+{
+  "id": "msc:14K15",
+  "name": "14K15 Arithmetic ground fields for abelian varieties",
+  "code": "14K15",
+  "level": "five",
+  "parent": "14Kxx",
+  "top": "14",
+  "text": "Arithmetic ground fields for abelian varieties",
+  "description": "Arithmetic ground fields for abelian varieties [See also 11Dxx, 11Fxx, 11G10, 14Gxx]",
+  "body": "14K15\nArithmetic ground fields for abelian varieties\nArithmetic ground fields for abelian varieties [See also 11Dxx, 11Fxx, 11G10, 14Gxx]",
+  "defs": [
+    "14K15"
+  ]
+}

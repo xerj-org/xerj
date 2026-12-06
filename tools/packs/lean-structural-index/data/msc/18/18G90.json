@@ -1,0 +1,14 @@
+{
+  "id": "msc:18G90",
+  "name": "18G90 Other (co)homology theories (category-theoretic aspects)",
+  "code": "18G90",
+  "level": "five",
+  "parent": "18Gxx",
+  "top": "18",
+  "text": "Other (co)homology theories (category-theoretic aspects)",
+  "description": "Other (co)homology theories (category-theoretic aspects) [See also 19D55, 46L80, 58J20, 58J22]",
+  "body": "18G90\nOther (co)homology theories (category-theoretic aspects)\nOther (co)homology theories (category-theoretic aspects) [See also 19D55, 46L80, 58J20, 58J22]",
+  "defs": [
+    "18G90"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:58A07",
+  "name": "58A07 Real-analytic and Nash manifolds",
+  "code": "58A07",
+  "level": "five",
+  "parent": "58Axx",
+  "top": "58",
+  "text": "Real-analytic and Nash manifolds",
+  "description": "Real-analytic and Nash manifolds [See also 14P20, 32C07]",
+  "body": "58A07\nReal-analytic and Nash manifolds\nReal-analytic and Nash manifolds [See also 14P20, 32C07]",
+  "defs": [
+    "58A07"
+  ]
+}

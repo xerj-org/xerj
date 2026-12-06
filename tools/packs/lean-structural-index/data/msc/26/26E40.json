@@ -1,0 +1,14 @@
+{
+  "id": "msc:26E40",
+  "name": "26E40 Constructive real analysis",
+  "code": "26E40",
+  "level": "five",
+  "parent": "26Exx",
+  "top": "26",
+  "text": "Constructive real analysis",
+  "description": "Constructive real analysis [See also 03F60]",
+  "body": "26E40\nConstructive real analysis\nConstructive real analysis [See also 03F60]",
+  "defs": [
+    "26E40"
+  ]
+}

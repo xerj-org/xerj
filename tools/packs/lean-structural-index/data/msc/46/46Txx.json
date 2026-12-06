@@ -1,0 +1,14 @@
+{
+  "id": "msc:46Txx",
+  "name": "46Txx Nonlinear functional analysis",
+  "code": "46Txx",
+  "level": "three",
+  "parent": "46-XX",
+  "top": "46",
+  "text": "Nonlinear functional analysis",
+  "description": "Nonlinear functional analysis [See also 47Hxx, 47Jxx, 58Cxx, 58Dxx]",
+  "body": "46Txx\nNonlinear functional analysis\nNonlinear functional analysis [See also 47Hxx, 47Jxx, 58Cxx, 58Dxx]",
+  "defs": [
+    "46Txx"
+  ]
+}

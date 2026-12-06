@@ -1,0 +1,14 @@
+{
+  "id": "msc:11J17",
+  "name": "11J17 Approximation by numbers from a fixed field",
+  "code": "11J17",
+  "level": "five",
+  "parent": "11Jxx",
+  "top": "11",
+  "text": "Approximation by numbers from a fixed field",
+  "description": "Approximation by numbers from a fixed field",
+  "body": "11J17\nApproximation by numbers from a fixed field\nApproximation by numbers from a fixed field",
+  "defs": [
+    "11J17"
+  ]
+}

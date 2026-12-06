@@ -1,0 +1,14 @@
+{
+  "id": "msc:40A35",
+  "name": "40A35 Ideal and statistical convergence",
+  "code": "40A35",
+  "level": "five",
+  "parent": "40Axx",
+  "top": "40",
+  "text": "Ideal and statistical convergence",
+  "description": "Ideal and statistical convergence [See also 40G15]",
+  "body": "40A35\nIdeal and statistical convergence\nIdeal and statistical convergence [See also 40G15]",
+  "defs": [
+    "40A35"
+  ]
+}

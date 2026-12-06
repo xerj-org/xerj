@@ -1,0 +1,14 @@
+{
+  "id": "msc:60G60",
+  "name": "60G60 Random fields",
+  "code": "60G60",
+  "level": "five",
+  "parent": "60Gxx",
+  "top": "60",
+  "text": "Random fields",
+  "description": "Random fields",
+  "body": "60G60\nRandom fields\nRandom fields",
+  "defs": [
+    "60G60"
+  ]
+}

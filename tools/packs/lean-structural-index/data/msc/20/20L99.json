@@ -1,0 +1,14 @@
+{
+  "id": "msc:20L99",
+  "name": "20L99 Groupoids (i.e. small categories in which all morphisms are isomorphisms)",
+  "code": "20L99",
+  "level": "five",
+  "parent": "20Lxx",
+  "top": "20",
+  "text": "Groupoids (i.e. small categories in which all morphisms are isomorphisms)",
+  "description": "None of the above, but in this section",
+  "body": "20L99\nGroupoids (i.e. small categories in which all morphisms are isomorphisms)\nNone of the above, but in this section",
+  "defs": [
+    "20L99"
+  ]
+}

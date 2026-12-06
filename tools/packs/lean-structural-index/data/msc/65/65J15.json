@@ -1,0 +1,14 @@
+{
+  "id": "msc:65J15",
+  "name": "65J15 Numerical solutions to equations with nonlinear operators",
+  "code": "65J15",
+  "level": "five",
+  "parent": "65Jxx",
+  "top": "65",
+  "text": "Numerical solutions to equations with nonlinear operators",
+  "description": "Numerical solutions to equations with nonlinear operators [do not use 65Hxx]",
+  "body": "65J15\nNumerical solutions to equations with nonlinear operators\nNumerical solutions to equations with nonlinear operators [do not use 65Hxx]",
+  "defs": [
+    "65J15"
+  ]
+}

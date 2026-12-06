@@ -1,0 +1,14 @@
+{
+  "id": "msc:00A65",
+  "name": "00A65 Mathematics and music",
+  "code": "00A65",
+  "level": "five",
+  "parent": "00Axx",
+  "top": "00",
+  "text": "Mathematics and music",
+  "description": "Mathematics and music",
+  "body": "00A65\nMathematics and music\nMathematics and music",
+  "defs": [
+    "00A65"
+  ]
+}

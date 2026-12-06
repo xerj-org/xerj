@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:samuelborza/IsTranscendentalPi",
+  "name": "IsTranscendentalPi",
+  "owner": "samuelborza",
+  "full_name": "samuelborza/IsTranscendentalPi",
+  "repo_url": "https://github.com/samuelborza/IsTranscendentalPi",
+  "git_url": "https://github.com/samuelborza/IsTranscendentalPi",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Formalization in Lean of the transcendence of π.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=4",
+  "created_at_text": "created=2026-04-19T21:53:07Z",
+  "updated_at_text": "updated=2026-04-27T12:16:00Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.30.0-rc2",
+  "revision": "40049d2c1f66846a19e7300ab7c7746c369dea12",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "IsTranscendentalPi\nsamuelborza/IsTranscendentalPi\nFormalization in Lean of the transcendence of π.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.30.0-rc2\nrepo https://github.com/samuelborza/IsTranscendentalPi\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=4\nupdated updated=2026-04-27T12:16:00Z",
+  "defs": [
+    "IsTranscendentalPi",
+    "samuelborza/IsTranscendentalPi"
+  ]
+}

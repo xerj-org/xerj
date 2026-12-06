@@ -1,0 +1,14 @@
+{
+  "id": "msc:03Exx",
+  "name": "03Exx Set theory",
+  "code": "03Exx",
+  "level": "three",
+  "parent": "03-XX",
+  "top": "03",
+  "text": "Set theory",
+  "description": "Set theory",
+  "body": "03Exx\nSet theory\nSet theory",
+  "defs": [
+    "03Exx"
+  ]
+}

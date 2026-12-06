@@ -1,0 +1,14 @@
+{
+  "id": "msc:32B20",
+  "name": "32B20 Semi-analytic sets, subanalytic sets, and generalizations",
+  "code": "32B20",
+  "level": "five",
+  "parent": "32Bxx",
+  "top": "32",
+  "text": "Semi-analytic sets, subanalytic sets, and generalizations",
+  "description": "Semi-analytic sets, subanalytic sets, and generalizations [See also 14P15]",
+  "body": "32B20\nSemi-analytic sets, subanalytic sets, and generalizations\nSemi-analytic sets, subanalytic sets, and generalizations [See also 14P15]",
+  "defs": [
+    "32B20"
+  ]
+}

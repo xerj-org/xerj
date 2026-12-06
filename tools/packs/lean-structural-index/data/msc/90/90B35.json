@@ -1,0 +1,14 @@
+{
+  "id": "msc:90B35",
+  "name": "90B35 Deterministic scheduling theory in operations research",
+  "code": "90B35",
+  "level": "five",
+  "parent": "90Bxx",
+  "top": "90",
+  "text": "Deterministic scheduling theory in operations research",
+  "description": "Deterministic scheduling theory in operations research [See also 68M20]",
+  "body": "90B35\nDeterministic scheduling theory in operations research\nDeterministic scheduling theory in operations research [See also 68M20]",
+  "defs": [
+    "90B35"
+  ]
+}

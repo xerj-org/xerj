@@ -1,0 +1,14 @@
+{
+  "id": "msc:35J10",
+  "name": "35J10 Schrödinger operator, Schrödinger equation",
+  "code": "35J10",
+  "level": "five",
+  "parent": "35Jxx",
+  "top": "35",
+  "text": "Schrödinger operator, Schrödinger equation",
+  "description": "Schrödinger operator, Schrödinger equation \\{For ordinary differential equations, see 34L40; for operator theory, see 47D08; for quantum theory, see 81Q05; for statistical mechanics, see 82B44\\}",
+  "body": "35J10\nSchrödinger operator, Schrödinger equation\nSchrödinger operator, Schrödinger equation \\{For ordinary differential equations, see 34L40; for operator theory, see 47D08; for quantum theory, see 81Q05; for statistical mechanics, see 82B44\\}",
+  "defs": [
+    "35J10"
+  ]
+}

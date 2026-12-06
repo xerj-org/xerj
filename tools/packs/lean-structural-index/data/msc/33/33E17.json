@@ -1,0 +1,14 @@
+{
+  "id": "msc:33E17",
+  "name": "33E17 Painlevé-type functions",
+  "code": "33E17",
+  "level": "five",
+  "parent": "33Exx",
+  "top": "33",
+  "text": "Painlevé-type functions",
+  "description": "Painlevé-type functions",
+  "body": "33E17\nPainlevé-type functions\nPainlevé-type functions",
+  "defs": [
+    "33E17"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:47-01",
+  "name": "47-01 Introductory exposition (textbooks, tutorial papers, etc.) pertaining to operator theory",
+  "code": "47-01",
+  "level": "hyphen",
+  "parent": "47-XX",
+  "top": "47",
+  "text": "Introductory exposition (textbooks, tutorial papers, etc.) pertaining to operator theory",
+  "description": "Introductory exposition (textbooks, tutorial papers, etc.) pertaining to operator theory",
+  "body": "47-01\nIntroductory exposition (textbooks, tutorial papers, etc.) pertaining to operator theory\nIntroductory exposition (textbooks, tutorial papers, etc.) pertaining to operator theory",
+  "defs": [
+    "47-01"
+  ]
+}

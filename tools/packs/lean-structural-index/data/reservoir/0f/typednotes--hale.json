@@ -1,0 +1,43 @@
+{
+  "id": "reservoir:typednotes/hale",
+  "name": "hale",
+  "owner": "typednotes",
+  "full_name": "typednotes/hale",
+  "repo_url": "https://github.com/typednotes/hale",
+  "git_url": "https://github.com/typednotes/hale",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Haskell-inspired libraries for Lean 4 with maximalist typing",
+  "package_license": "Apache-2.0",
+  "version_license": "Apache-2.0",
+  "stars_text": "stars=9",
+  "created_at_text": "created=2026-03-19T15:36:06Z",
+  "updated_at_text": "updated=2026-09-21T13:16:16Z",
+  "keywords": [
+    "haskell",
+    "web-server",
+    "warp",
+    "http",
+    "wai",
+    "networking",
+    "sockets",
+    "dependent-types"
+  ],
+  "version": "0.3.1",
+  "toolchain": "leanprover/lean4:v4.30.0-rc1",
+  "revision": "fe802bb745c1308cdaff2539ae2e7dc0dc391049",
+  "dependencies": [
+    "doc-gen4@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=6",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "hale\ntypednotes/hale\nHaskell-inspired libraries for Lean 4 with maximalist typing\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.30.0-rc1\nrepo https://github.com/typednotes/hale\nkeywords haskell web-server warp http wai networking sockets dependent-types\nmsc \ndependencies doc-gen4@0.0.0\nstars stars=9\nupdated updated=2026-09-21T13:16:16Z",
+  "defs": [
+    "hale",
+    "typednotes/hale"
+  ]
+}

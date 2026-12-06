@@ -1,0 +1,14 @@
+{
+  "id": "msc:05B40",
+  "name": "05B40 Combinatorial aspects of packing and covering",
+  "code": "05B40",
+  "level": "five",
+  "parent": "05Bxx",
+  "top": "05",
+  "text": "Combinatorial aspects of packing and covering",
+  "description": "Combinatorial aspects of packing and covering [See also 11H31, 52C15, 52C17]",
+  "body": "05B40\nCombinatorial aspects of packing and covering\nCombinatorial aspects of packing and covering [See also 11H31, 52C15, 52C17]",
+  "defs": [
+    "05B40"
+  ]
+}

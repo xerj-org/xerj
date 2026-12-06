@@ -1,0 +1,14 @@
+{
+  "id": "msc:13C70",
+  "name": "13C70 Theory of modules and ideals in commutative rings described by combinatorial properties",
+  "code": "13C70",
+  "level": "five",
+  "parent": "13Cxx",
+  "top": "13",
+  "text": "Theory of modules and ideals in commutative rings described by combinatorial properties",
+  "description": "Theory of modules and ideals in commutative rings described by combinatorial properties [See also 05C25, 05E40]",
+  "body": "13C70\nTheory of modules and ideals in commutative rings described by combinatorial properties\nTheory of modules and ideals in commutative rings described by combinatorial properties [See also 05C25, 05E40]",
+  "defs": [
+    "13C70"
+  ]
+}

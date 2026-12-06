@@ -1,0 +1,14 @@
+{
+  "id": "msc:90-03",
+  "name": "90-03 History of operations research and mathematical programming",
+  "code": "90-03",
+  "level": "hyphen",
+  "parent": "90-XX",
+  "top": "90",
+  "text": "History of operations research and mathematical programming",
+  "description": "History of operations research and mathematical programming [Consider also classification numbers from Section 01-XX]",
+  "body": "90-03\nHistory of operations research and mathematical programming\nHistory of operations research and mathematical programming [Consider also classification numbers from Section 01-XX]",
+  "defs": [
+    "90-03"
+  ]
+}

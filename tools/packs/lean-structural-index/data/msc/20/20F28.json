@@ -1,0 +1,14 @@
+{
+  "id": "msc:20F28",
+  "name": "20F28 Automorphism groups of groups",
+  "code": "20F28",
+  "level": "five",
+  "parent": "20Fxx",
+  "top": "20",
+  "text": "Automorphism groups of groups",
+  "description": "Automorphism groups of groups [See also 20E36]",
+  "body": "20F28\nAutomorphism groups of groups\nAutomorphism groups of groups [See also 20E36]",
+  "defs": [
+    "20F28"
+  ]
+}

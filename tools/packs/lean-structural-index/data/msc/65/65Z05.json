@@ -1,0 +1,14 @@
+{
+  "id": "msc:65Z05",
+  "name": "65Z05 Applications to the sciences",
+  "code": "65Z05",
+  "level": "five",
+  "parent": "65Zxx",
+  "top": "65",
+  "text": "Applications to the sciences",
+  "description": "Applications to the sciences",
+  "body": "65Z05\nApplications to the sciences\nApplications to the sciences",
+  "defs": [
+    "65Z05"
+  ]
+}

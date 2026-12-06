@@ -1,0 +1,14 @@
+{
+  "id": "msc:44A12",
+  "name": "44A12 Radon transform",
+  "code": "44A12",
+  "level": "five",
+  "parent": "44Axx",
+  "top": "44",
+  "text": "Radon transform",
+  "description": "Radon transform [See also 92C55]",
+  "body": "44A12\nRadon transform\nRadon transform [See also 92C55]",
+  "defs": [
+    "44A12"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:51A99",
+  "name": "51A99 Linear incidence geometry",
+  "code": "51A99",
+  "level": "five",
+  "parent": "51Axx",
+  "top": "51",
+  "text": "Linear incidence geometry",
+  "description": "None of the above, but in this section",
+  "body": "51A99\nLinear incidence geometry\nNone of the above, but in this section",
+  "defs": [
+    "51A99"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:palladin/lean_reducers",
+  "name": "lean_reducers",
+  "owner": "palladin",
+  "full_name": "palladin/lean_reducers",
+  "repo_url": "https://github.com/palladin/lean-reducers",
+  "git_url": "https://github.com/palladin/lean-reducers",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Parallel, fused reducers for Lean 4",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=16",
+  "created_at_text": "created=2026-05-23T15:00:20Z",
+  "updated_at_text": "updated=2026-11-21T13:02:20Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.35.0",
+  "revision": "8683e1d22fe80fc57de1586fc2fae4dc409e39c6",
+  "dependencies": [
+    "plausible@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "lean_reducers\npalladin/lean_reducers\nParallel, fused reducers for Lean 4\nlicense MIT\ntoolchain leanprover/lean4:v4.35.0\nrepo https://github.com/palladin/lean-reducers\nkeywords \nmsc \ndependencies plausible@0.0.0\nstars stars=16\nupdated updated=2026-11-21T13:02:20Z",
+  "defs": [
+    "lean_reducers",
+    "palladin/lean_reducers"
+  ]
+}

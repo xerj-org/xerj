@@ -1,0 +1,14 @@
+{
+  "id": "msc:70K65",
+  "name": "70K65 Averaging of perturbations for nonlinear problems in mechanics",
+  "code": "70K65",
+  "level": "five",
+  "parent": "70Kxx",
+  "top": "70",
+  "text": "Averaging of perturbations for nonlinear problems in mechanics",
+  "description": "Averaging of perturbations for nonlinear problems in mechanics",
+  "body": "70K65\nAveraging of perturbations for nonlinear problems in mechanics\nAveraging of perturbations for nonlinear problems in mechanics",
+  "defs": [
+    "70K65"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:90C11",
+  "name": "90C11 Mixed integer programming",
+  "code": "90C11",
+  "level": "five",
+  "parent": "90Cxx",
+  "top": "90",
+  "text": "Mixed integer programming",
+  "description": "Mixed integer programming",
+  "body": "90C11\nMixed integer programming\nMixed integer programming",
+  "defs": [
+    "90C11"
+  ]
+}

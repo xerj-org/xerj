@@ -1,0 +1,14 @@
+{
+  "id": "msc:30D05",
+  "name": "30D05 Functional equations in the complex plane, iteration and composition of analytic functions of one complex variable",
+  "code": "30D05",
+  "level": "five",
+  "parent": "30Dxx",
+  "top": "30",
+  "text": "Functional equations in the complex plane, iteration and composition of analytic functions of one complex variable",
+  "description": "Functional equations in the complex plane, iteration and composition of analytic functions of one complex variable [See also 34Mxx, 37Fxx, 39-XX]",
+  "body": "30D05\nFunctional equations in the complex plane, iteration and composition of analytic functions of one complex variable\nFunctional equations in the complex plane, iteration and composition of analytic functions of one complex variable [See also 34Mxx, 37Fxx, 39-XX]",
+  "defs": [
+    "30D05"
+  ]
+}

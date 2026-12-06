@@ -1,0 +1,14 @@
+{
+  "id": "msc:18C15",
+  "name": "18C15 Monads (= standard construction, triple or triad), algebras for monads, homology and derived functors for monads",
+  "code": "18C15",
+  "level": "five",
+  "parent": "18Cxx",
+  "top": "18",
+  "text": "Monads (= standard construction, triple or triad), algebras for monads, homology and derived functors for monads",
+  "description": "Monads (= standard construction, triple or triad), algebras for monads, homology and derived functors for monads [See also 18Gxx] \\{For functional programming, see also 68N18\\}",
+  "body": "18C15\nMonads (= standard construction, triple or triad), algebras for monads, homology and derived functors for monads\nMonads (= standard construction, triple or triad), algebras for monads, homology and derived functors for monads [See also 18Gxx] \\{For functional programming, see also 68N18\\}",
+  "defs": [
+    "18C15"
+  ]
+}

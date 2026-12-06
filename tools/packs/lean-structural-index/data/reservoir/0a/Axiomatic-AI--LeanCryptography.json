@@ -1,0 +1,38 @@
+{
+  "id": "reservoir:Axiomatic-AI/LeanCryptography",
+  "name": "LeanCryptography",
+  "owner": "Axiomatic-AI",
+  "full_name": "Axiomatic-AI/LeanCryptography",
+  "repo_url": "https://github.com/Axiomatic-AI/lean-branch-number",
+  "git_url": "https://github.com/Axiomatic-AI/lean-branch-number",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Contains lean blueprint for a result on branch numbers.",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2025-10-31T04:37:44Z",
+  "updated_at_text": "updated=2026-10-16T13:43:55Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.25.0-rc2",
+  "revision": "c406a05a494ff6c6792a8e05d43127753d9733ab",
+  "dependencies": [
+    "doc-gen4@0.0.0",
+    "checkdecls@0.0.0",
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=11",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "LeanCryptography\nAxiomatic-AI/LeanCryptography\nContains lean blueprint for a result on branch numbers.\nlicense MIT\ntoolchain leanprover/lean4:v4.25.0-rc2\nrepo https://github.com/Axiomatic-AI/lean-branch-number\nkeywords math\nmsc \ndependencies doc-gen4@0.0.0 checkdecls@0.0.0 leanprover-community/mathlib@0.0.0\nstars stars=2\nupdated updated=2026-10-16T13:43:55Z",
+  "defs": [
+    "LeanCryptography",
+    "Axiomatic-AI/LeanCryptography"
+  ]
+}

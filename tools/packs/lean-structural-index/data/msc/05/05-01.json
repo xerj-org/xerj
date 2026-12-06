@@ -1,0 +1,14 @@
+{
+  "id": "msc:05-01",
+  "name": "05-01 Introductory exposition (textbooks, tutorial papers, etc.) pertaining to combinatorics",
+  "code": "05-01",
+  "level": "hyphen",
+  "parent": "05-XX",
+  "top": "05",
+  "text": "Introductory exposition (textbooks, tutorial papers, etc.) pertaining to combinatorics",
+  "description": "Introductory exposition (textbooks, tutorial papers, etc.) pertaining to combinatorics",
+  "body": "05-01\nIntroductory exposition (textbooks, tutorial papers, etc.) pertaining to combinatorics\nIntroductory exposition (textbooks, tutorial papers, etc.) pertaining to combinatorics",
+  "defs": [
+    "05-01"
+  ]
+}

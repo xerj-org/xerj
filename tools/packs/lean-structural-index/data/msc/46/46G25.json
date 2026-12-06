@@ -1,0 +1,14 @@
+{
+  "id": "msc:46G25",
+  "name": "46G25 (Spaces of) multilinear mappings, polynomials",
+  "code": "46G25",
+  "level": "five",
+  "parent": "46Gxx",
+  "top": "46",
+  "text": "(Spaces of) multilinear mappings, polynomials",
+  "description": "(Spaces of) multilinear mappings, polynomials [See also 46E50, 46G20, 47H60]",
+  "body": "46G25\n(Spaces of) multilinear mappings, polynomials\n(Spaces of) multilinear mappings, polynomials [See also 46E50, 46G20, 47H60]",
+  "defs": [
+    "46G25"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:37C35",
+  "name": "37C35 Orbit growth in dynamical systems",
+  "code": "37C35",
+  "level": "five",
+  "parent": "37Cxx",
+  "top": "37",
+  "text": "Orbit growth in dynamical systems",
+  "description": "Orbit growth in dynamical systems",
+  "body": "37C35\nOrbit growth in dynamical systems\nOrbit growth in dynamical systems",
+  "defs": [
+    "37C35"
+  ]
+}

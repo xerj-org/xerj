@@ -1,0 +1,14 @@
+{
+  "id": "msc:06D22",
+  "name": "06D22 Frames, locales",
+  "code": "06D22",
+  "level": "five",
+  "parent": "06Dxx",
+  "top": "06",
+  "text": "Frames, locales",
+  "description": "Frames, locales \\{For topological questions, see 54-XX\\}",
+  "body": "06D22\nFrames, locales\nFrames, locales \\{For topological questions, see 54-XX\\}",
+  "defs": [
+    "06D22"
+  ]
+}

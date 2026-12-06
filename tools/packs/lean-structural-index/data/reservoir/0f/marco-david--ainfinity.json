@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:marco-david/ainfinity",
+  "name": "ainfinity",
+  "owner": "marco-david",
+  "full_name": "marco-david/ainfinity",
+  "repo_url": "https://github.com/marco-david/ainfinity-lean",
+  "git_url": "https://github.com/marco-david/ainfinity-lean",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "Repository for the formalization of A∞ categories, following Seidel's book.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=4",
+  "created_at_text": "created=2026-02-05T22:28:35Z",
+  "updated_at_text": "updated=2026-11-13T00:45:25Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.35.0",
+  "revision": "709754e62ea4cd4f207d22f19987064892858848",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0",
+    "checkdecls@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "ainfinity\nmarco-david/ainfinity\nRepository for the formalization of A∞ categories, following Seidel's book.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.35.0\nrepo https://github.com/marco-david/ainfinity-lean\nkeywords \nmsc \ndependencies leanprover-community/mathlib@0.0.0 checkdecls@0.0.0\nstars stars=4\nupdated updated=2026-11-13T00:45:25Z",
+  "defs": [
+    "ainfinity",
+    "marco-david/ainfinity"
+  ]
+}

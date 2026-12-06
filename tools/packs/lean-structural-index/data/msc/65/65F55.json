@@ -1,0 +1,14 @@
+{
+  "id": "msc:65F55",
+  "name": "65F55 Numerical methods for low-rank matrix approximation; matrix compression",
+  "code": "65F55",
+  "level": "five",
+  "parent": "65Fxx",
+  "top": "65",
+  "text": "Numerical methods for low-rank matrix approximation; matrix compression",
+  "description": "Numerical methods for low-rank matrix approximation; matrix compression",
+  "body": "65F55\nNumerical methods for low-rank matrix approximation; matrix compression\nNumerical methods for low-rank matrix approximation; matrix compression",
+  "defs": [
+    "65F55"
+  ]
+}

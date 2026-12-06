@@ -1,0 +1,14 @@
+{
+  "id": "msc:34C26",
+  "name": "34C26 Relaxation oscillations for ordinary differential equations",
+  "code": "34C26",
+  "level": "five",
+  "parent": "34Cxx",
+  "top": "34",
+  "text": "Relaxation oscillations for ordinary differential equations",
+  "description": "Relaxation oscillations for ordinary differential equations",
+  "body": "34C26\nRelaxation oscillations for ordinary differential equations\nRelaxation oscillations for ordinary differential equations",
+  "defs": [
+    "34C26"
+  ]
+}

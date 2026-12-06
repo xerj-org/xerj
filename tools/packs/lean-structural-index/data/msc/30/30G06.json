@@ -1,0 +1,14 @@
+{
+  "id": "msc:30G06",
+  "name": "30G06 Non-Archimedean function theory",
+  "code": "30G06",
+  "level": "five",
+  "parent": "30Gxx",
+  "top": "30",
+  "text": "Non-Archimedean function theory",
+  "description": "Non-Archimedean function theory [See also 12J25]; nonstandard function theory [See also 03H05]",
+  "body": "30G06\nNon-Archimedean function theory\nNon-Archimedean function theory [See also 12J25]; nonstandard function theory [See also 03H05]",
+  "defs": [
+    "30G06"
+  ]
+}

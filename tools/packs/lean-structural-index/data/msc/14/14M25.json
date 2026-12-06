@@ -1,0 +1,14 @@
+{
+  "id": "msc:14M25",
+  "name": "14M25 Toric varieties, Newton polyhedra, Okounkov bodies",
+  "code": "14M25",
+  "level": "five",
+  "parent": "14Mxx",
+  "top": "14",
+  "text": "Toric varieties, Newton polyhedra, Okounkov bodies",
+  "description": "Toric varieties, Newton polyhedra, Okounkov bodies [See also 52B20]",
+  "body": "14M25\nToric varieties, Newton polyhedra, Okounkov bodies\nToric varieties, Newton polyhedra, Okounkov bodies [See also 52B20]",
+  "defs": [
+    "14M25"
+  ]
+}

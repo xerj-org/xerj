@@ -1,0 +1,14 @@
+{
+  "id": "msc:42B25",
+  "name": "42B25 Maximal functions, Littlewood-Paley theory",
+  "code": "42B25",
+  "level": "five",
+  "parent": "42Bxx",
+  "top": "42",
+  "text": "Maximal functions, Littlewood-Paley theory",
+  "description": "Maximal functions, Littlewood-Paley theory",
+  "body": "42B25\nMaximal functions, Littlewood-Paley theory\nMaximal functions, Littlewood-Paley theory",
+  "defs": [
+    "42B25"
+  ]
+}

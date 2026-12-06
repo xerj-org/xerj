@@ -1,0 +1,14 @@
+{
+  "id": "msc:32G13",
+  "name": "32G13 Complex-analytic moduli problems",
+  "code": "32G13",
+  "level": "five",
+  "parent": "32Gxx",
+  "top": "32",
+  "text": "Complex-analytic moduli problems",
+  "description": "Complex-analytic moduli problems \\{For algebraic moduli problems, see 14D20, 14D22, 14H10, 14J10\\} [See also 14H15, 14J15]",
+  "body": "32G13\nComplex-analytic moduli problems\nComplex-analytic moduli problems \\{For algebraic moduli problems, see 14D20, 14D22, 14H10, 14J10\\} [See also 14H15, 14J15]",
+  "defs": [
+    "32G13"
+  ]
+}

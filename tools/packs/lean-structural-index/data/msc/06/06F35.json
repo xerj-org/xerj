@@ -1,0 +1,14 @@
+{
+  "id": "msc:06F35",
+  "name": "06F35 BCK-algebras, BCI-algebras",
+  "code": "06F35",
+  "level": "five",
+  "parent": "06Fxx",
+  "top": "06",
+  "text": "BCK-algebras, BCI-algebras",
+  "description": "BCK-algebras, BCI-algebras [See also 03G25]",
+  "body": "06F35\nBCK-algebras, BCI-algebras\nBCK-algebras, BCI-algebras [See also 03G25]",
+  "defs": [
+    "06F35"
+  ]
+}

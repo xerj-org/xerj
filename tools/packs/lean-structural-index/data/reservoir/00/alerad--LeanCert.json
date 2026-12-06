@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:alerad/LeanCert",
+  "name": "LeanCert",
+  "owner": "alerad",
+  "full_name": "alerad/LeanCert",
+  "repo_url": "https://github.com/alerad/leancert",
+  "git_url": "https://github.com/alerad/leancert",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Verified interval arithmetic for Lean 4 — prove bounds on exp, sin, cos, find roots, all machine-checked",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=52",
+  "created_at_text": "created=2026-01-02T02:47:23Z",
+  "updated_at_text": "updated=2026-11-30T15:35:45Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "revision": "9a8e32901dc4606b6cfc5769fc35a6801a5662a6",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "LeanCert\nalerad/LeanCert\nVerified interval arithmetic for Lean 4 — prove bounds on exp, sin, cos, find roots, all machine-checked\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.36.0\nrepo https://github.com/alerad/leancert\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=52\nupdated updated=2026-11-30T15:35:45Z",
+  "defs": [
+    "LeanCert",
+    "alerad/LeanCert"
+  ]
+}

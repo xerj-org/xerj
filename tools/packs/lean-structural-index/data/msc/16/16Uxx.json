@@ -1,0 +1,14 @@
+{
+  "id": "msc:16Uxx",
+  "name": "16Uxx Conditions on elements",
+  "code": "16Uxx",
+  "level": "three",
+  "parent": "16-XX",
+  "top": "16",
+  "text": "Conditions on elements",
+  "description": "Conditions on elements",
+  "body": "16Uxx\nConditions on elements\nConditions on elements",
+  "defs": [
+    "16Uxx"
+  ]
+}

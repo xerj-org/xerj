@@ -1,0 +1,14 @@
+{
+  "id": "msc:52A38",
+  "name": "52A38 Length, area, volume and convex sets (aspects of convex geometry)",
+  "code": "52A38",
+  "level": "five",
+  "parent": "52Axx",
+  "top": "52",
+  "text": "Length, area, volume and convex sets (aspects of convex geometry)",
+  "description": "Length, area, volume and convex sets (aspects of convex geometry) [See also 26B15, 28A75, 49Q20]",
+  "body": "52A38\nLength, area, volume and convex sets (aspects of convex geometry)\nLength, area, volume and convex sets (aspects of convex geometry) [See also 26B15, 28A75, 49Q20]",
+  "defs": [
+    "52A38"
+  ]
+}

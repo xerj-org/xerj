@@ -1,0 +1,14 @@
+{
+  "id": "msc:74D99",
+  "name": "74D99 Materials of strain-rate type and history type, other materials with memory (including elastic materials with viscous damping, various viscoelastic materials)",
+  "code": "74D99",
+  "level": "five",
+  "parent": "74Dxx",
+  "top": "74",
+  "text": "Materials of strain-rate type and history type, other materials with memory (including elastic materials with viscous damping, various viscoelastic materials)",
+  "description": "None of the above, but in this section",
+  "body": "74D99\nMaterials of strain-rate type and history type, other materials with memory (including elastic materials with viscous damping, various viscoelastic materials)\nNone of the above, but in this section",
+  "defs": [
+    "74D99"
+  ]
+}

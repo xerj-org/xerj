@@ -1,0 +1,14 @@
+{
+  "id": "msc:35J86",
+  "name": "35J86 Unilateral problems for linear elliptic equations and variational inequalities with linear elliptic operators",
+  "code": "35J86",
+  "level": "five",
+  "parent": "35Jxx",
+  "top": "35",
+  "text": "Unilateral problems for linear elliptic equations and variational inequalities with linear elliptic operators",
+  "description": "Unilateral problems for linear elliptic equations and variational inequalities with linear elliptic operators [See also 35R35, 49J40]",
+  "body": "35J86\nUnilateral problems for linear elliptic equations and variational inequalities with linear elliptic operators\nUnilateral problems for linear elliptic equations and variational inequalities with linear elliptic operators [See also 35R35, 49J40]",
+  "defs": [
+    "35J86"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:40A05",
+  "name": "40A05 Convergence and divergence of series and sequences",
+  "code": "40A05",
+  "level": "five",
+  "parent": "40Axx",
+  "top": "40",
+  "text": "Convergence and divergence of series and sequences",
+  "description": "Convergence and divergence of series and sequences",
+  "body": "40A05\nConvergence and divergence of series and sequences\nConvergence and divergence of series and sequences",
+  "defs": [
+    "40A05"
+  ]
+}

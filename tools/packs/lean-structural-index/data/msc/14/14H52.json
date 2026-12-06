@@ -1,0 +1,14 @@
+{
+  "id": "msc:14H52",
+  "name": "14H52 Elliptic curves",
+  "code": "14H52",
+  "level": "five",
+  "parent": "14Hxx",
+  "top": "14",
+  "text": "Elliptic curves",
+  "description": "Elliptic curves [See also 11G05, 11G07, 14Kxx]",
+  "body": "14H52\nElliptic curves\nElliptic curves [See also 11G05, 11G07, 14Kxx]",
+  "defs": [
+    "14H52"
+  ]
+}

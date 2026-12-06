@@ -1,0 +1,14 @@
+{
+  "id": "msc:20N10",
+  "name": "20N10 Ternary systems (heaps, semiheaps, heapoids, etc.)",
+  "code": "20N10",
+  "level": "five",
+  "parent": "20Nxx",
+  "top": "20",
+  "text": "Ternary systems (heaps, semiheaps, heapoids, etc.)",
+  "description": "Ternary systems (heaps, semiheaps, heapoids, etc.)",
+  "body": "20N10\nTernary systems (heaps, semiheaps, heapoids, etc.)\nTernary systems (heaps, semiheaps, heapoids, etc.)",
+  "defs": [
+    "20N10"
+  ]
+}

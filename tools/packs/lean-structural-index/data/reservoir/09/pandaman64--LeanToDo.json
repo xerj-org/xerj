@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:pandaman64/LeanToDo",
+  "name": "LeanToDo",
+  "owner": "pandaman64",
+  "full_name": "pandaman64/LeanToDo",
+  "repo_url": "https://github.com/pandaman64/LeanToDo",
+  "git_url": "https://github.com/pandaman64/LeanToDo",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=4",
+  "created_at_text": "created=2026-01-28T14:20:37Z",
+  "updated_at_text": "updated=2026-08-19T10:54:04Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.27.0",
+  "revision": "a6f118af9176fdbe0e2bcc4f073ca982dcbbb172",
+  "dependencies": [
+    "verso@0.0.0",
+    "leansqlite@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=3",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "LeanToDo\npandaman64/LeanToDo\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.27.0\nrepo https://github.com/pandaman64/LeanToDo\nkeywords \nmsc \ndependencies verso@0.0.0 leansqlite@0.0.0\nstars stars=4\nupdated updated=2026-08-19T10:54:04Z",
+  "defs": [
+    "LeanToDo",
+    "pandaman64/LeanToDo"
+  ]
+}

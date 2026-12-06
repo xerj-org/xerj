@@ -1,0 +1,14 @@
+{
+  "id": "msc:51A35",
+  "name": "51A35 Non-Desarguesian affine and projective planes",
+  "code": "51A35",
+  "level": "five",
+  "parent": "51Axx",
+  "top": "51",
+  "text": "Non-Desarguesian affine and projective planes",
+  "description": "Non-Desarguesian affine and projective planes",
+  "body": "51A35\nNon-Desarguesian affine and projective planes\nNon-Desarguesian affine and projective planes",
+  "defs": [
+    "51A35"
+  ]
+}

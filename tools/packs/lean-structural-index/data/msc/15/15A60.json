@@ -1,0 +1,14 @@
+{
+  "id": "msc:15A60",
+  "name": "15A60 Norms of matrices, numerical range, applications of functional analysis to matrix theory",
+  "code": "15A60",
+  "level": "five",
+  "parent": "15Axx",
+  "top": "15",
+  "text": "Norms of matrices, numerical range, applications of functional analysis to matrix theory",
+  "description": "Norms of matrices, numerical range, applications of functional analysis to matrix theory [See also 65F35, 65J05]",
+  "body": "15A60\nNorms of matrices, numerical range, applications of functional analysis to matrix theory\nNorms of matrices, numerical range, applications of functional analysis to matrix theory [See also 65F35, 65J05]",
+  "defs": [
+    "15A60"
+  ]
+}

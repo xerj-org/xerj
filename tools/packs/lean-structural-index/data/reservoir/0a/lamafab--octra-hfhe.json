@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:lamafab/octra-hfhe",
+  "name": "octra-hfhe",
+  "owner": "lamafab",
+  "full_name": "lamafab/octra-hfhe",
+  "repo_url": "https://github.com/lamafab/octra-hfhe-lean",
+  "git_url": "https://github.com/lamafab/octra-hfhe-lean",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "BSD-3-Clause",
+  "version_license": "",
+  "stars_text": "stars=5",
+  "created_at_text": "created=2026-06-15T15:20:13Z",
+  "updated_at_text": "updated=2026-08-11T04:47:36Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.30.0-rc1",
+  "revision": "1c5e4ff1cbee0c2101f565263e178888625b76f5",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "octra-hfhe\nlamafab/octra-hfhe\n\nlicense BSD-3-Clause\ntoolchain leanprover/lean4:v4.30.0-rc1\nrepo https://github.com/lamafab/octra-hfhe-lean\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=5\nupdated updated=2026-08-11T04:47:36Z",
+  "defs": [
+    "octra-hfhe",
+    "lamafab/octra-hfhe"
+  ]
+}

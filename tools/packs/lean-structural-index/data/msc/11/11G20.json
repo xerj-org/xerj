@@ -1,0 +1,14 @@
+{
+  "id": "msc:11G20",
+  "name": "11G20 Curves over finite and local fields",
+  "code": "11G20",
+  "level": "five",
+  "parent": "11Gxx",
+  "top": "11",
+  "text": "Curves over finite and local fields",
+  "description": "Curves over finite and local fields [See also 14H25]",
+  "body": "11G20\nCurves over finite and local fields\nCurves over finite and local fields [See also 14H25]",
+  "defs": [
+    "11G20"
+  ]
+}

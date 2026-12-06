@@ -1,0 +1,14 @@
+{
+  "id": "msc:37J70",
+  "name": "37J70 Completely integrable discrete dynamical systems",
+  "code": "37J70",
+  "level": "five",
+  "parent": "37Jxx",
+  "top": "37",
+  "text": "Completely integrable discrete dynamical systems",
+  "description": "Completely integrable discrete dynamical systems",
+  "body": "37J70\nCompletely integrable discrete dynamical systems\nCompletely integrable discrete dynamical systems",
+  "defs": [
+    "37J70"
+  ]
+}

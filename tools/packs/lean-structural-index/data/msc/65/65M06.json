@@ -1,0 +1,14 @@
+{
+  "id": "msc:65M06",
+  "name": "65M06 Finite difference methods for initial value and initial-boundary value problems involving PDEs",
+  "code": "65M06",
+  "level": "five",
+  "parent": "65Mxx",
+  "top": "65",
+  "text": "Finite difference methods for initial value and initial-boundary value problems involving PDEs",
+  "description": "Finite difference methods for initial value and initial-boundary value problems involving PDEs",
+  "body": "65M06\nFinite difference methods for initial value and initial-boundary value problems involving PDEs\nFinite difference methods for initial value and initial-boundary value problems involving PDEs",
+  "defs": [
+    "65M06"
+  ]
+}

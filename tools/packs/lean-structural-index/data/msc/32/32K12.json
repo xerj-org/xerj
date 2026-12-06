@@ -1,0 +1,14 @@
+{
+  "id": "msc:32K12",
+  "name": "32K12 Holomorphic maps with infinite-dimensional arguments or values",
+  "code": "32K12",
+  "level": "five",
+  "parent": "32Kxx",
+  "top": "32",
+  "text": "Holomorphic maps with infinite-dimensional arguments or values",
+  "description": "Holomorphic maps with infinite-dimensional arguments or values [See also 46G20]",
+  "body": "32K12\nHolomorphic maps with infinite-dimensional arguments or values\nHolomorphic maps with infinite-dimensional arguments or values [See also 46G20]",
+  "defs": [
+    "32K12"
+  ]
+}

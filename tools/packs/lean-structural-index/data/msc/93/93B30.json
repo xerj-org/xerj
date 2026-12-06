@@ -1,0 +1,14 @@
+{
+  "id": "msc:93B30",
+  "name": "93B30 System identification",
+  "code": "93B30",
+  "level": "five",
+  "parent": "93Bxx",
+  "top": "93",
+  "text": "System identification",
+  "description": "System identification",
+  "body": "93B30\nSystem identification\nSystem identification",
+  "defs": [
+    "93B30"
+  ]
+}

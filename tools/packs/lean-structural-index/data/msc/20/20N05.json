@@ -1,0 +1,14 @@
+{
+  "id": "msc:20N05",
+  "name": "20N05 Loops, quasigroups",
+  "code": "20N05",
+  "level": "five",
+  "parent": "20Nxx",
+  "top": "20",
+  "text": "Loops, quasigroups",
+  "description": "Loops, quasigroups [See also 05Bxx]",
+  "body": "20N05\nLoops, quasigroups\nLoops, quasigroups [See also 05Bxx]",
+  "defs": [
+    "20N05"
+  ]
+}

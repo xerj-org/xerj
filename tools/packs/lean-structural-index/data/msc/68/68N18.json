@@ -1,0 +1,14 @@
+{
+  "id": "msc:68N18",
+  "name": "68N18 Functional programming and lambda calculus",
+  "code": "68N18",
+  "level": "five",
+  "parent": "68Nxx",
+  "top": "68",
+  "text": "Functional programming and lambda calculus",
+  "description": "Functional programming and lambda calculus [See also 03B40]",
+  "body": "68N18\nFunctional programming and lambda calculus\nFunctional programming and lambda calculus [See also 03B40]",
+  "defs": [
+    "68N18"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:70H25",
+  "name": "70H25 Hamilton's principle",
+  "code": "70H25",
+  "level": "five",
+  "parent": "70Hxx",
+  "top": "70",
+  "text": "Hamilton's principle",
+  "description": "Hamilton's principle",
+  "body": "70H25\nHamilton's principle\nHamilton's principle",
+  "defs": [
+    "70H25"
+  ]
+}

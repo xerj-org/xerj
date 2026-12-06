@@ -1,0 +1,14 @@
+{
+  "id": "msc:13Axx",
+  "name": "13Axx General commutative ring theory",
+  "code": "13Axx",
+  "level": "three",
+  "parent": "13-XX",
+  "top": "13",
+  "text": "General commutative ring theory",
+  "description": "General commutative ring theory",
+  "body": "13Axx\nGeneral commutative ring theory\nGeneral commutative ring theory",
+  "defs": [
+    "13Axx"
+  ]
+}

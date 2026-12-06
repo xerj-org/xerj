@@ -1,0 +1,14 @@
+{
+  "id": "msc:47A11",
+  "name": "47A11 Local spectral properties of linear operators",
+  "code": "47A11",
+  "level": "five",
+  "parent": "47Axx",
+  "top": "47",
+  "text": "Local spectral properties of linear operators",
+  "description": "Local spectral properties of linear operators",
+  "body": "47A11\nLocal spectral properties of linear operators\nLocal spectral properties of linear operators",
+  "defs": [
+    "47A11"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:bergmannjg/Curl",
+  "name": "Curl",
+  "owner": "bergmannjg",
+  "full_name": "bergmannjg/Curl",
+  "repo_url": "https://github.com/bergmannjg/leanCurl",
+  "git_url": "https://github.com/bergmannjg/leanCurl",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Lean 4 bindings to libcurl",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=15",
+  "created_at_text": "created=2023-10-20T13:59:07Z",
+  "updated_at_text": "updated=2026-11-19T08:41:48Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "revision": "a4954832a97d3d554278cd055aa7578c8af64823",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Curl\nbergmannjg/Curl\nLean 4 bindings to libcurl\nlicense MIT\ntoolchain leanprover/lean4:v4.36.0\nrepo https://github.com/bergmannjg/leanCurl\nkeywords \nmsc \ndependencies \nstars stars=15\nupdated updated=2026-11-19T08:41:48Z",
+  "defs": [
+    "Curl",
+    "bergmannjg/Curl"
+  ]
+}

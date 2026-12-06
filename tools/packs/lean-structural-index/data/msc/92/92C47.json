@@ -1,0 +1,14 @@
+{
+  "id": "msc:92C47",
+  "name": "92C47 Biosensors (not for medical applications)",
+  "code": "92C47",
+  "level": "five",
+  "parent": "92Cxx",
+  "top": "92",
+  "text": "Biosensors (not for medical applications)",
+  "description": "Biosensors (not for medical applications)",
+  "body": "92C47\nBiosensors (not for medical applications)\nBiosensors (not for medical applications)",
+  "defs": [
+    "92C47"
+  ]
+}

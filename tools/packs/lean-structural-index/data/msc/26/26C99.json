@@ -1,0 +1,14 @@
+{
+  "id": "msc:26C99",
+  "name": "26C99 Polynomials, rational functions in real analysis",
+  "code": "26C99",
+  "level": "five",
+  "parent": "26Cxx",
+  "top": "26",
+  "text": "Polynomials, rational functions in real analysis",
+  "description": "None of the above, but in this section",
+  "body": "26C99\nPolynomials, rational functions in real analysis\nNone of the above, but in this section",
+  "defs": [
+    "26C99"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:39A23",
+  "name": "39A23 Periodic solutions of difference equations",
+  "code": "39A23",
+  "level": "five",
+  "parent": "39Axx",
+  "top": "39",
+  "text": "Periodic solutions of difference equations",
+  "description": "Periodic solutions of difference equations",
+  "body": "39A23\nPeriodic solutions of difference equations\nPeriodic solutions of difference equations",
+  "defs": [
+    "39A23"
+  ]
+}

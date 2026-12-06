@@ -1,0 +1,14 @@
+{
+  "id": "msc:20C34",
+  "name": "20C34 Representations of sporadic groups",
+  "code": "20C34",
+  "level": "five",
+  "parent": "20Cxx",
+  "top": "20",
+  "text": "Representations of sporadic groups",
+  "description": "Representations of sporadic groups",
+  "body": "20C34\nRepresentations of sporadic groups\nRepresentations of sporadic groups",
+  "defs": [
+    "20C34"
+  ]
+}

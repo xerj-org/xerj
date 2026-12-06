@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:oOo0oOo/LeanRPC",
+  "name": "LeanRPC",
+  "owner": "oOo0oOo",
+  "full_name": "oOo0oOo/LeanRPC",
+  "repo_url": "https://github.com/oOo0oOo/LeanRPC",
+  "git_url": "https://github.com/oOo0oOo/LeanRPC",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Serve Lean 4 functions as RPC methods over HTTP",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=5",
+  "created_at_text": "created=2025-07-25T12:13:10Z",
+  "updated_at_text": "updated=2025-12-01T07:24:55Z",
+  "keywords": [],
+  "version": "0.2.0",
+  "toolchain": "leanprover/lean4:v4.25.0",
+  "revision": "bf9f9b89754c6d6cfdef0d101d9031bb10195448",
+  "dependencies": [
+    "LeanSerde@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "LeanRPC\noOo0oOo/LeanRPC\nServe Lean 4 functions as RPC methods over HTTP\nlicense MIT\ntoolchain leanprover/lean4:v4.25.0\nrepo https://github.com/oOo0oOo/LeanRPC\nkeywords \nmsc \ndependencies LeanSerde@0.0.0\nstars stars=5\nupdated updated=2025-12-01T07:24:55Z",
+  "defs": [
+    "LeanRPC",
+    "oOo0oOo/LeanRPC"
+  ]
+}

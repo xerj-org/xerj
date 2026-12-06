@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:imbrem/DeBruijnSSA",
+  "name": "DeBruijnSSA",
+  "owner": "imbrem",
+  "full_name": "imbrem/DeBruijnSSA",
+  "repo_url": "https://github.com/imbrem/debruijn-ssa",
+  "git_url": "https://github.com/imbrem/debruijn-ssa",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "A formalization of SSA in Lean 4",
+  "package_license": "0BSD",
+  "version_license": "",
+  "stars_text": "stars=13",
+  "created_at_text": "created=2024-04-27T21:01:24Z",
+  "updated_at_text": "updated=2026-11-27T17:55:42Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.15.0-rc1",
+  "revision": "316bd9a6511d165b5d1d0042956a72e0f5547091",
+  "dependencies": [
+    "discretion@0.0.0",
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "DeBruijnSSA\nimbrem/DeBruijnSSA\nA formalization of SSA in Lean 4\nlicense 0BSD\ntoolchain leanprover/lean4:v4.15.0-rc1\nrepo https://github.com/imbrem/debruijn-ssa\nkeywords \nmsc \ndependencies discretion@0.0.0 mathlib@0.0.0\nstars stars=13\nupdated updated=2026-11-27T17:55:42Z",
+  "defs": [
+    "DeBruijnSSA",
+    "imbrem/DeBruijnSSA"
+  ]
+}

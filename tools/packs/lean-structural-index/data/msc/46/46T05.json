@@ -1,0 +1,14 @@
+{
+  "id": "msc:46T05",
+  "name": "46T05 Infinite-dimensional manifolds",
+  "code": "46T05",
+  "level": "five",
+  "parent": "46Txx",
+  "top": "46",
+  "text": "Infinite-dimensional manifolds",
+  "description": "Infinite-dimensional manifolds [See also 53Axx, 57N20, 58Bxx, 58Dxx]",
+  "body": "46T05\nInfinite-dimensional manifolds\nInfinite-dimensional manifolds [See also 53Axx, 57N20, 58Bxx, 58Dxx]",
+  "defs": [
+    "46T05"
+  ]
+}

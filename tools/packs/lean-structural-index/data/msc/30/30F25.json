@@ -1,0 +1,14 @@
+{
+  "id": "msc:30F25",
+  "name": "30F25 Ideal boundary theory for Riemann surfaces",
+  "code": "30F25",
+  "level": "five",
+  "parent": "30Fxx",
+  "top": "30",
+  "text": "Ideal boundary theory for Riemann surfaces",
+  "description": "Ideal boundary theory for Riemann surfaces",
+  "body": "30F25\nIdeal boundary theory for Riemann surfaces\nIdeal boundary theory for Riemann surfaces",
+  "defs": [
+    "30F25"
+  ]
+}

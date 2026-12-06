@@ -1,0 +1,14 @@
+{
+  "id": "msc:80-01",
+  "name": "80-01 Introductory exposition (textbooks, tutorial papers, etc.) pertaining to classical thermodynamics",
+  "code": "80-01",
+  "level": "hyphen",
+  "parent": "80-XX",
+  "top": "80",
+  "text": "Introductory exposition (textbooks, tutorial papers, etc.) pertaining to classical thermodynamics",
+  "description": "Introductory exposition (textbooks, tutorial papers, etc.) pertaining to classical thermodynamics",
+  "body": "80-01\nIntroductory exposition (textbooks, tutorial papers, etc.) pertaining to classical thermodynamics\nIntroductory exposition (textbooks, tutorial papers, etc.) pertaining to classical thermodynamics",
+  "defs": [
+    "80-01"
+  ]
+}

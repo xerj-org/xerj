@@ -1,0 +1,14 @@
+{
+  "id": "msc:46A40",
+  "name": "46A40 Ordered topological linear spaces, vector lattices",
+  "code": "46A40",
+  "level": "five",
+  "parent": "46Axx",
+  "top": "46",
+  "text": "Ordered topological linear spaces, vector lattices",
+  "description": "Ordered topological linear spaces, vector lattices [See also 06F20, 46B40, 46B42]",
+  "body": "46A40\nOrdered topological linear spaces, vector lattices\nOrdered topological linear spaces, vector lattices [See also 06F20, 46B40, 46B42]",
+  "defs": [
+    "46A40"
+  ]
+}

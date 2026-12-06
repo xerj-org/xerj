@@ -1,0 +1,14 @@
+{
+  "id": "msc:31B05",
+  "name": "31B05 Harmonic, subharmonic, superharmonic functions in higher dimensions",
+  "code": "31B05",
+  "level": "five",
+  "parent": "31Bxx",
+  "top": "31",
+  "text": "Harmonic, subharmonic, superharmonic functions in higher dimensions",
+  "description": "Harmonic, subharmonic, superharmonic functions in higher dimensions",
+  "body": "31B05\nHarmonic, subharmonic, superharmonic functions in higher dimensions\nHarmonic, subharmonic, superharmonic functions in higher dimensions",
+  "defs": [
+    "31B05"
+  ]
+}

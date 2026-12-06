@@ -1,0 +1,14 @@
+{
+  "id": "msc:03C25",
+  "name": "03C25 Model-theoretic forcing",
+  "code": "03C25",
+  "level": "five",
+  "parent": "03Cxx",
+  "top": "03",
+  "text": "Model-theoretic forcing",
+  "description": "Model-theoretic forcing",
+  "body": "03C25\nModel-theoretic forcing\nModel-theoretic forcing",
+  "defs": [
+    "03C25"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:55M25",
+  "name": "55M25 Degree, winding number",
+  "code": "55M25",
+  "level": "five",
+  "parent": "55Mxx",
+  "top": "55",
+  "text": "Degree, winding number",
+  "description": "Degree, winding number",
+  "body": "55M25\nDegree, winding number\nDegree, winding number",
+  "defs": [
+    "55M25"
+  ]
+}

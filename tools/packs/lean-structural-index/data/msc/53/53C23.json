@@ -1,0 +1,14 @@
+{
+  "id": "msc:53C23",
+  "name": "53C23 Global geometric and topological methods (à la Gromov); differential geometric analysis on metric spaces",
+  "code": "53C23",
+  "level": "five",
+  "parent": "53Cxx",
+  "top": "53",
+  "text": "Global geometric and topological methods (à la Gromov); differential geometric analysis on metric spaces",
+  "description": "Global geometric and topological methods (à la Gromov); differential geometric analysis on metric spaces",
+  "body": "53C23\nGlobal geometric and topological methods (à la Gromov); differential geometric analysis on metric spaces\nGlobal geometric and topological methods (à la Gromov); differential geometric analysis on metric spaces",
+  "defs": [
+    "53C23"
+  ]
+}

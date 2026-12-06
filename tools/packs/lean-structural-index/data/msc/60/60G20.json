@@ -1,0 +1,14 @@
+{
+  "id": "msc:60G20",
+  "name": "60G20 Generalized stochastic processes",
+  "code": "60G20",
+  "level": "five",
+  "parent": "60Gxx",
+  "top": "60",
+  "text": "Generalized stochastic processes",
+  "description": "Generalized stochastic processes",
+  "body": "60G20\nGeneralized stochastic processes\nGeneralized stochastic processes",
+  "defs": [
+    "60G20"
+  ]
+}

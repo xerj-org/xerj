@@ -1,0 +1,14 @@
+{
+  "id": "msc:05C31",
+  "name": "05C31 Graph polynomials",
+  "code": "05C31",
+  "level": "five",
+  "parent": "05Cxx",
+  "top": "05",
+  "text": "Graph polynomials",
+  "description": "Graph polynomials",
+  "body": "05C31\nGraph polynomials\nGraph polynomials",
+  "defs": [
+    "05C31"
+  ]
+}

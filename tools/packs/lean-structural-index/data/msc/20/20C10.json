@@ -1,0 +1,14 @@
+{
+  "id": "msc:20C10",
+  "name": "20C10 Integral representations of finite groups",
+  "code": "20C10",
+  "level": "five",
+  "parent": "20Cxx",
+  "top": "20",
+  "text": "Integral representations of finite groups",
+  "description": "Integral representations of finite groups",
+  "body": "20C10\nIntegral representations of finite groups\nIntegral representations of finite groups",
+  "defs": [
+    "20C10"
+  ]
+}

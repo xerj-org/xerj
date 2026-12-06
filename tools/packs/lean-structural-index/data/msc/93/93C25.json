@@ -1,0 +1,14 @@
+{
+  "id": "msc:93C25",
+  "name": "93C25 Control/observation systems in abstract spaces",
+  "code": "93C25",
+  "level": "five",
+  "parent": "93Cxx",
+  "top": "93",
+  "text": "Control/observation systems in abstract spaces",
+  "description": "Control/observation systems in abstract spaces",
+  "body": "93C25\nControl/observation systems in abstract spaces\nControl/observation systems in abstract spaces",
+  "defs": [
+    "93C25"
+  ]
+}

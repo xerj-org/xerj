@@ -1,0 +1,14 @@
+{
+  "id": "msc:94B10",
+  "name": "94B10 Convolutional codes",
+  "code": "94B10",
+  "level": "five",
+  "parent": "94Bxx",
+  "top": "94",
+  "text": "Convolutional codes",
+  "description": "Convolutional codes",
+  "body": "94B10\nConvolutional codes\nConvolutional codes",
+  "defs": [
+    "94B10"
+  ]
+}

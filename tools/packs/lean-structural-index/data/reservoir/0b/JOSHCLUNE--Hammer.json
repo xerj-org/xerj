@@ -1,0 +1,37 @@
+{
+  "id": "reservoir:JOSHCLUNE/Hammer",
+  "name": "Hammer",
+  "owner": "JOSHCLUNE",
+  "full_name": "JOSHCLUNE/Hammer",
+  "repo_url": "https://github.com/JOSHCLUNE/LeanHammer",
+  "git_url": "https://github.com/JOSHCLUNE/LeanHammer",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "LeanHammer is an automated reasoning tool for Lean that brings together multiple proof search and reconstruction techniques and combines them into one tool.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=105",
+  "created_at_text": "created=2025-04-11T18:12:31Z",
+  "updated_at_text": "updated=2026-11-26T23:36:10Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "revision": "93ab54b694b29352ac4a5862cd218a314c4501bd",
+  "dependencies": [
+    "Duper@0.0.0",
+    "Smt@0.0.0",
+    "aesop@0.0.0",
+    "chasenorman/PremiseSelection@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=4",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Hammer\nJOSHCLUNE/Hammer\nLeanHammer is an automated reasoning tool for Lean that brings together multiple proof search and reconstruction techniques and combines them into one tool.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.36.0\nrepo https://github.com/JOSHCLUNE/LeanHammer\nkeywords \nmsc \ndependencies Duper@0.0.0 Smt@0.0.0 aesop@0.0.0 chasenorman/PremiseSelection@0.0.0\nstars stars=105\nupdated updated=2026-11-26T23:36:10Z",
+  "defs": [
+    "Hammer",
+    "JOSHCLUNE/Hammer"
+  ]
+}

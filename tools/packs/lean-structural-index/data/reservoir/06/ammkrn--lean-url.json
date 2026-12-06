@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:ammkrn/lean-url",
+  "name": "lean-url",
+  "owner": "ammkrn",
+  "full_name": "ammkrn/lean-url",
+  "repo_url": "https://github.com/ammkrn/lean-url",
+  "git_url": "https://github.com/ammkrn/lean-url",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "URL library for lean4 based on the whatwg url standard",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2025-07-24T03:53:50Z",
+  "updated_at_text": "updated=2025-11-30T18:03:54Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.22.0-rc2",
+  "revision": "f47c65b15e6301a5bacb94a4d9d80065e989b6aa",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "lean-url\nammkrn/lean-url\nURL library for lean4 based on the whatwg url standard\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.22.0-rc2\nrepo https://github.com/ammkrn/lean-url\nkeywords \nmsc \ndependencies \nstars stars=2\nupdated updated=2025-11-30T18:03:54Z",
+  "defs": [
+    "lean-url",
+    "ammkrn/lean-url"
+  ]
+}

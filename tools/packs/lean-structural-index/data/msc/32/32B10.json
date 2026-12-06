@@ -1,0 +1,14 @@
+{
+  "id": "msc:32B10",
+  "name": "32B10 Germs of analytic sets, local parametrization",
+  "code": "32B10",
+  "level": "five",
+  "parent": "32Bxx",
+  "top": "32",
+  "text": "Germs of analytic sets, local parametrization",
+  "description": "Germs of analytic sets, local parametrization",
+  "body": "32B10\nGerms of analytic sets, local parametrization\nGerms of analytic sets, local parametrization",
+  "defs": [
+    "32B10"
+  ]
+}

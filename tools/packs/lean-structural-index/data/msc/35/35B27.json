@@ -1,0 +1,14 @@
+{
+  "id": "msc:35B27",
+  "name": "35B27 Homogenization in context of PDEs; PDEs in media with periodic structure",
+  "code": "35B27",
+  "level": "five",
+  "parent": "35Bxx",
+  "top": "35",
+  "text": "Homogenization in context of PDEs; PDEs in media with periodic structure",
+  "description": "Homogenization in context of PDEs; PDEs in media with periodic structure [See also 74Q05, 74Q10, 76M50, 78M40, 80M40]",
+  "body": "35B27\nHomogenization in context of PDEs; PDEs in media with periodic structure\nHomogenization in context of PDEs; PDEs in media with periodic structure [See also 74Q05, 74Q10, 76M50, 78M40, 80M40]",
+  "defs": [
+    "35B27"
+  ]
+}

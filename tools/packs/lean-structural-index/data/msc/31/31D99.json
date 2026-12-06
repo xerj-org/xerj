@@ -1,0 +1,14 @@
+{
+  "id": "msc:31D99",
+  "name": "31D99 Axiomatic potential theory",
+  "code": "31D99",
+  "level": "five",
+  "parent": "31Dxx",
+  "top": "31",
+  "text": "Axiomatic potential theory",
+  "description": "None of the above, but in this section",
+  "body": "31D99\nAxiomatic potential theory\nNone of the above, but in this section",
+  "defs": [
+    "31D99"
+  ]
+}

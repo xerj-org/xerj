@@ -1,0 +1,14 @@
+{
+  "id": "msc:62J02",
+  "name": "62J02 General nonlinear regression",
+  "code": "62J02",
+  "level": "five",
+  "parent": "62Jxx",
+  "top": "62",
+  "text": "General nonlinear regression",
+  "description": "General nonlinear regression",
+  "body": "62J02\nGeneral nonlinear regression\nGeneral nonlinear regression",
+  "defs": [
+    "62J02"
+  ]
+}

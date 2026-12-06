@@ -1,0 +1,14 @@
+{
+  "id": "msc:68N19",
+  "name": "68N19 Other programming paradigms (object-oriented, sequential, concurrent, automatic, etc.)",
+  "code": "68N19",
+  "level": "five",
+  "parent": "68Nxx",
+  "top": "68",
+  "text": "Other programming paradigms (object-oriented, sequential, concurrent, automatic, etc.)",
+  "description": "Other programming paradigms (object-oriented, sequential, concurrent, automatic, etc.)",
+  "body": "68N19\nOther programming paradigms (object-oriented, sequential, concurrent, automatic, etc.)\nOther programming paradigms (object-oriented, sequential, concurrent, automatic, etc.)",
+  "defs": [
+    "68N19"
+  ]
+}

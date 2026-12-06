@@ -1,0 +1,14 @@
+{
+  "id": "msc:51H30",
+  "name": "51H30 Geometries with algebraic manifold structure",
+  "code": "51H30",
+  "level": "five",
+  "parent": "51Hxx",
+  "top": "51",
+  "text": "Geometries with algebraic manifold structure",
+  "description": "Geometries with algebraic manifold structure [See also 14-XX]",
+  "body": "51H30\nGeometries with algebraic manifold structure\nGeometries with algebraic manifold structure [See also 14-XX]",
+  "defs": [
+    "51H30"
+  ]
+}

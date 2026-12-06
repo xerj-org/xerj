@@ -1,0 +1,40 @@
+{
+  "id": "reservoir:madvorak/thue",
+  "name": "thue",
+  "owner": "madvorak",
+  "full_name": "madvorak/thue",
+  "repo_url": "https://github.com/madvorak/thue",
+  "git_url": "https://github.com/madvorak/thue",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Semi-Thue systems a.k.a. string rewriting systems",
+  "package_license": "BSD-2-Clause",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2023-08-18T12:23:00Z",
+  "updated_at_text": "updated=2024-10-21T09:40:40Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:nightly-2023-07-12",
+  "revision": "00c5d7b5234209231e68f6f11f7304f6814002eb",
+  "dependencies": [
+    "proofwidgets@0.0.0",
+    "chomsky@0.0.0",
+    "Cli@0.0.0",
+    "mathlib@0.0.0",
+    "Qq@0.0.0",
+    "aesop@0.0.0",
+    "std@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "thue\nmadvorak/thue\nSemi-Thue systems a.k.a. string rewriting systems\nlicense BSD-2-Clause\ntoolchain leanprover/lean4:nightly-2023-07-12\nrepo https://github.com/madvorak/thue\nkeywords \nmsc \ndependencies proofwidgets@0.0.0 chomsky@0.0.0 Cli@0.0.0 mathlib@0.0.0 Qq@0.0.0 aesop@0.0.0 std@0.0.0\nstars stars=2\nupdated updated=2024-10-21T09:40:40Z",
+  "defs": [
+    "thue",
+    "madvorak/thue"
+  ]
+}

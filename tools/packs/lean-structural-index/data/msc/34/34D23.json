@@ -1,0 +1,14 @@
+{
+  "id": "msc:34D23",
+  "name": "34D23 Global stability of solutions to ordinary differential equations",
+  "code": "34D23",
+  "level": "five",
+  "parent": "34Dxx",
+  "top": "34",
+  "text": "Global stability of solutions to ordinary differential equations",
+  "description": "Global stability of solutions to ordinary differential equations",
+  "body": "34D23\nGlobal stability of solutions to ordinary differential equations\nGlobal stability of solutions to ordinary differential equations",
+  "defs": [
+    "34D23"
+  ]
+}

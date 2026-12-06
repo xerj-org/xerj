@@ -1,0 +1,14 @@
+{
+  "id": "msc:33D52",
+  "name": "33D52 Basic orthogonal polynomials and functions associated with root systems (Macdonald polynomials, etc.)",
+  "code": "33D52",
+  "level": "five",
+  "parent": "33Dxx",
+  "top": "33",
+  "text": "Basic orthogonal polynomials and functions associated with root systems (Macdonald polynomials, etc.)",
+  "description": "Basic orthogonal polynomials and functions associated with root systems (Macdonald polynomials, etc.)",
+  "body": "33D52\nBasic orthogonal polynomials and functions associated with root systems (Macdonald polynomials, etc.)\nBasic orthogonal polynomials and functions associated with root systems (Macdonald polynomials, etc.)",
+  "defs": [
+    "33D52"
+  ]
+}

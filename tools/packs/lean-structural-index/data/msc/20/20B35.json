@@ -1,0 +1,14 @@
+{
+  "id": "msc:20B35",
+  "name": "20B35 Subgroups of symmetric groups",
+  "code": "20B35",
+  "level": "five",
+  "parent": "20Bxx",
+  "top": "20",
+  "text": "Subgroups of symmetric groups",
+  "description": "Subgroups of symmetric groups",
+  "body": "20B35\nSubgroups of symmetric groups\nSubgroups of symmetric groups",
+  "defs": [
+    "20B35"
+  ]
+}

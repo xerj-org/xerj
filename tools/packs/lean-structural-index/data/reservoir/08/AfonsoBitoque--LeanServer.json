@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:AfonsoBitoque/LeanServer",
+  "name": "LeanServer",
+  "owner": "AfonsoBitoque",
+  "full_name": "AfonsoBitoque/LeanServer",
+  "repo_url": "https://github.com/AfonsoBitoque/LeanServer",
+  "git_url": "https://github.com/AfonsoBitoque/LeanServer",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Verified HTTPS server in Lean 4 — TLS 1.3, HTTP/2, QUIC, WebSocket, gRPC — 914 machine-checked theorems, zero sorry. Pure library available (LeanServerPure).",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=1",
+  "created_at_text": "created=2026-02-20T21:34:14Z",
+  "updated_at_text": "updated=2026-06-09T00:53:01Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.29.1",
+  "revision": "24b916aaa6ae4a20732536494904d0699fac7ec7",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "LeanServer\nAfonsoBitoque/LeanServer\nVerified HTTPS server in Lean 4 — TLS 1.3, HTTP/2, QUIC, WebSocket, gRPC — 914 machine-checked theorems, zero sorry. Pure library available (LeanServerPure).\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.29.1\nrepo https://github.com/AfonsoBitoque/LeanServer\nkeywords \nmsc \ndependencies \nstars stars=1\nupdated updated=2026-06-09T00:53:01Z",
+  "defs": [
+    "LeanServer",
+    "AfonsoBitoque/LeanServer"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:14M06",
+  "name": "14M06 Linkage",
+  "code": "14M06",
+  "level": "five",
+  "parent": "14Mxx",
+  "top": "14",
+  "text": "Linkage",
+  "description": "Linkage [See also 13C40]",
+  "body": "14M06\nLinkage\nLinkage [See also 13C40]",
+  "defs": [
+    "14M06"
+  ]
+}

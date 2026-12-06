@@ -1,0 +1,14 @@
+{
+  "id": "msc:74F20",
+  "name": "74F20 Mixture effects in solid mechanics",
+  "code": "74F20",
+  "level": "five",
+  "parent": "74Fxx",
+  "top": "74",
+  "text": "Mixture effects in solid mechanics",
+  "description": "Mixture effects in solid mechanics",
+  "body": "74F20\nMixture effects in solid mechanics\nMixture effects in solid mechanics",
+  "defs": [
+    "74F20"
+  ]
+}

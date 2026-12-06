@@ -1,0 +1,14 @@
+{
+  "id": "msc:65M22",
+  "name": "65M22 Numerical solution of discretized equations for initial value and initial-boundary value problems involving PDEs",
+  "code": "65M22",
+  "level": "five",
+  "parent": "65Mxx",
+  "top": "65",
+  "text": "Numerical solution of discretized equations for initial value and initial-boundary value problems involving PDEs",
+  "description": "Numerical solution of discretized equations for initial value and initial-boundary value problems involving PDEs [See also 65Fxx, 65Hxx]",
+  "body": "65M22\nNumerical solution of discretized equations for initial value and initial-boundary value problems involving PDEs\nNumerical solution of discretized equations for initial value and initial-boundary value problems involving PDEs [See also 65Fxx, 65Hxx]",
+  "defs": [
+    "65M22"
+  ]
+}

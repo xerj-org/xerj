@@ -1,0 +1,14 @@
+{
+  "id": "msc:91B08",
+  "name": "91B08 Individual preferences",
+  "code": "91B08",
+  "level": "five",
+  "parent": "91Bxx",
+  "top": "91",
+  "text": "Individual preferences",
+  "description": "Individual preferences",
+  "body": "91B08\nIndividual preferences\nIndividual preferences",
+  "defs": [
+    "91B08"
+  ]
+}

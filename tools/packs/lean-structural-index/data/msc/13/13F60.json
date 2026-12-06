@@ -1,0 +1,14 @@
+{
+  "id": "msc:13F60",
+  "name": "13F60 Cluster algebras",
+  "code": "13F60",
+  "level": "five",
+  "parent": "13Fxx",
+  "top": "13",
+  "text": "Cluster algebras",
+  "description": "Cluster algebras",
+  "body": "13F60\nCluster algebras\nCluster algebras",
+  "defs": [
+    "13F60"
+  ]
+}

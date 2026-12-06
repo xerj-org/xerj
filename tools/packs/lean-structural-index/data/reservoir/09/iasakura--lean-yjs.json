@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:iasakura/lean-yjs",
+  "name": "lean-yjs",
+  "owner": "iasakura",
+  "full_name": "iasakura/lean-yjs",
+  "repo_url": "https://github.com/iasakura/lean-yjs",
+  "git_url": "https://github.com/iasakura/lean-yjs",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Lean-Yjs: Formal Verification of Yjs Integration Algorithm",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=21",
+  "created_at_text": "created=2025-02-19T15:53:23Z",
+  "updated_at_text": "updated=2026-11-17T01:47:08Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.26.0-rc2",
+  "revision": "6a1bfe1949602ccc7596b24de0fb0555c5d158ae",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "lean-yjs\niasakura/lean-yjs\nLean-Yjs: Formal Verification of Yjs Integration Algorithm\nlicense MIT\ntoolchain leanprover/lean4:v4.26.0-rc2\nrepo https://github.com/iasakura/lean-yjs\nkeywords \nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=21\nupdated updated=2026-11-17T01:47:08Z",
+  "defs": [
+    "lean-yjs",
+    "iasakura/lean-yjs"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:74S50",
+  "name": "74S50 Applications of graph theory in solid mechanics",
+  "code": "74S50",
+  "level": "five",
+  "parent": "74Sxx",
+  "top": "74",
+  "text": "Applications of graph theory in solid mechanics",
+  "description": "Applications of graph theory in solid mechanics",
+  "body": "74S50\nApplications of graph theory in solid mechanics\nApplications of graph theory in solid mechanics",
+  "defs": [
+    "74S50"
+  ]
+}

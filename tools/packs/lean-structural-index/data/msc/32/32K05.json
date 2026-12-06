@@ -1,0 +1,14 @@
+{
+  "id": "msc:32K05",
+  "name": "32K05 Banach analytic manifolds and spaces",
+  "code": "32K05",
+  "level": "five",
+  "parent": "32Kxx",
+  "top": "32",
+  "text": "Banach analytic manifolds and spaces",
+  "description": "Banach analytic manifolds and spaces [See also 46G20, 58Bxx]",
+  "body": "32K05\nBanach analytic manifolds and spaces\nBanach analytic manifolds and spaces [See also 46G20, 58Bxx]",
+  "defs": [
+    "32K05"
+  ]
+}

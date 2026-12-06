@@ -1,0 +1,14 @@
+{
+  "id": "msc:68-02",
+  "name": "68-02 Research exposition (monographs, survey articles) pertaining to computer science",
+  "code": "68-02",
+  "level": "hyphen",
+  "parent": "68-XX",
+  "top": "68",
+  "text": "Research exposition (monographs, survey articles) pertaining to computer science",
+  "description": "Research exposition (monographs, survey articles) pertaining to computer science",
+  "body": "68-02\nResearch exposition (monographs, survey articles) pertaining to computer science\nResearch exposition (monographs, survey articles) pertaining to computer science",
+  "defs": [
+    "68-02"
+  ]
+}

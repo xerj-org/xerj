@@ -1,0 +1,14 @@
+{
+  "id": "msc:49Q12",
+  "name": "49Q12 Sensitivity analysis for optimization problems on manifolds",
+  "code": "49Q12",
+  "level": "five",
+  "parent": "49Qxx",
+  "top": "49",
+  "text": "Sensitivity analysis for optimization problems on manifolds",
+  "description": "Sensitivity analysis for optimization problems on manifolds",
+  "body": "49Q12\nSensitivity analysis for optimization problems on manifolds\nSensitivity analysis for optimization problems on manifolds",
+  "defs": [
+    "49Q12"
+  ]
+}

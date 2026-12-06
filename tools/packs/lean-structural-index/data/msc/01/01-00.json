@@ -1,0 +1,14 @@
+{
+  "id": "msc:01-00",
+  "name": "01-00 General reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to history and biography",
+  "code": "01-00",
+  "level": "hyphen",
+  "parent": "01-XX",
+  "top": "01",
+  "text": "General reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to history and biography",
+  "description": "General reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to history and biography",
+  "body": "01-00\nGeneral reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to history and biography\nGeneral reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to history and biography",
+  "defs": [
+    "01-00"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:68Q87",
+  "name": "68Q87 Probability in computer science (algorithm analysis, random structures, phase transitions, etc.)",
+  "code": "68Q87",
+  "level": "five",
+  "parent": "68Qxx",
+  "top": "68",
+  "text": "Probability in computer science (algorithm analysis, random structures, phase transitions, etc.)",
+  "description": "Probability in computer science (algorithm analysis, random structures, phase transitions, etc.) [See also 68W20, 68W40]",
+  "body": "68Q87\nProbability in computer science (algorithm analysis, random structures, phase transitions, etc.)\nProbability in computer science (algorithm analysis, random structures, phase transitions, etc.) [See also 68W20, 68W40]",
+  "defs": [
+    "68Q87"
+  ]
+}

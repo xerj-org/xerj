@@ -1,0 +1,14 @@
+{
+  "id": "msc:94A17",
+  "name": "94A17 Measures of information, entropy",
+  "code": "94A17",
+  "level": "five",
+  "parent": "94Axx",
+  "top": "94",
+  "text": "Measures of information, entropy",
+  "description": "Measures of information, entropy [See also 62B10]",
+  "body": "94A17\nMeasures of information, entropy\nMeasures of information, entropy [See also 62B10]",
+  "defs": [
+    "94A17"
+  ]
+}

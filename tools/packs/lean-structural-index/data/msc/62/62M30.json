@@ -1,0 +1,14 @@
+{
+  "id": "msc:62M30",
+  "name": "62M30 Inference from spatial processes",
+  "code": "62M30",
+  "level": "five",
+  "parent": "62Mxx",
+  "top": "62",
+  "text": "Inference from spatial processes",
+  "description": "Inference from spatial processes",
+  "body": "62M30\nInference from spatial processes\nInference from spatial processes",
+  "defs": [
+    "62M30"
+  ]
+}

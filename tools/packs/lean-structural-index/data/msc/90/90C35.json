@@ -1,0 +1,14 @@
+{
+  "id": "msc:90C35",
+  "name": "90C35 Programming involving graphs or networks",
+  "code": "90C35",
+  "level": "five",
+  "parent": "90Cxx",
+  "top": "90",
+  "text": "Programming involving graphs or networks",
+  "description": "Programming involving graphs or networks [See also 05C90, 90C27]",
+  "body": "90C35\nProgramming involving graphs or networks\nProgramming involving graphs or networks [See also 05C90, 90C27]",
+  "defs": [
+    "90C35"
+  ]
+}

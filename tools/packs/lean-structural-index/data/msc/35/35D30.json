@@ -1,0 +1,14 @@
+{
+  "id": "msc:35D30",
+  "name": "35D30 Weak solutions to PDEs",
+  "code": "35D30",
+  "level": "five",
+  "parent": "35Dxx",
+  "top": "35",
+  "text": "Weak solutions to PDEs",
+  "description": "Weak solutions to PDEs",
+  "body": "35D30\nWeak solutions to PDEs\nWeak solutions to PDEs",
+  "defs": [
+    "35D30"
+  ]
+}

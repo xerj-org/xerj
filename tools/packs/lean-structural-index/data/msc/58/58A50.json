@@ -1,0 +1,14 @@
+{
+  "id": "msc:58A50",
+  "name": "58A50 Supermanifolds and graded manifolds",
+  "code": "58A50",
+  "level": "five",
+  "parent": "58Axx",
+  "top": "58",
+  "text": "Supermanifolds and graded manifolds",
+  "description": "Supermanifolds and graded manifolds [See also 14A22, 32C11]",
+  "body": "58A50\nSupermanifolds and graded manifolds\nSupermanifolds and graded manifolds [See also 14A22, 32C11]",
+  "defs": [
+    "58A50"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:45C05",
+  "name": "45C05 Eigenvalue problems for integral equations",
+  "code": "45C05",
+  "level": "five",
+  "parent": "45Cxx",
+  "top": "45",
+  "text": "Eigenvalue problems for integral equations",
+  "description": "Eigenvalue problems for integral equations [See also 34Lxx, 35Pxx, 45P05, 47A75]",
+  "body": "45C05\nEigenvalue problems for integral equations\nEigenvalue problems for integral equations [See also 34Lxx, 35Pxx, 45P05, 47A75]",
+  "defs": [
+    "45C05"
+  ]
+}

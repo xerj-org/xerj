@@ -1,0 +1,14 @@
+{
+  "id": "msc:14-01",
+  "name": "14-01 Introductory exposition (textbooks, tutorial papers, etc.) pertaining to algebraic geometry",
+  "code": "14-01",
+  "level": "hyphen",
+  "parent": "14-XX",
+  "top": "14",
+  "text": "Introductory exposition (textbooks, tutorial papers, etc.) pertaining to algebraic geometry",
+  "description": "Introductory exposition (textbooks, tutorial papers, etc.) pertaining to algebraic geometry",
+  "body": "14-01\nIntroductory exposition (textbooks, tutorial papers, etc.) pertaining to algebraic geometry\nIntroductory exposition (textbooks, tutorial papers, etc.) pertaining to algebraic geometry",
+  "defs": [
+    "14-01"
+  ]
+}

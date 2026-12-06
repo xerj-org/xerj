@@ -1,0 +1,14 @@
+{
+  "id": "msc:65L50",
+  "name": "65L50 Mesh generation, refinement, and adaptive methods for ordinary differential equations",
+  "code": "65L50",
+  "level": "five",
+  "parent": "65Lxx",
+  "top": "65",
+  "text": "Mesh generation, refinement, and adaptive methods for ordinary differential equations",
+  "description": "Mesh generation, refinement, and adaptive methods for ordinary differential equations",
+  "body": "65L50\nMesh generation, refinement, and adaptive methods for ordinary differential equations\nMesh generation, refinement, and adaptive methods for ordinary differential equations",
+  "defs": [
+    "65L50"
+  ]
+}

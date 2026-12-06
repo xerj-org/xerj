@@ -1,0 +1,14 @@
+{
+  "id": "msc:57P10",
+  "name": "57P10 Poincaré duality spaces",
+  "code": "57P10",
+  "level": "five",
+  "parent": "57Pxx",
+  "top": "57",
+  "text": "Poincaré duality spaces",
+  "description": "Poincaré duality spaces",
+  "body": "57P10\nPoincaré duality spaces\nPoincaré duality spaces",
+  "defs": [
+    "57P10"
+  ]
+}

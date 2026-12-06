@@ -1,0 +1,14 @@
+{
+  "id": "msc:35M32",
+  "name": "35M32 Boundary value problems for mixed-type systems of PDEs",
+  "code": "35M32",
+  "level": "five",
+  "parent": "35Mxx",
+  "top": "35",
+  "text": "Boundary value problems for mixed-type systems of PDEs",
+  "description": "Boundary value problems for mixed-type systems of PDEs",
+  "body": "35M32\nBoundary value problems for mixed-type systems of PDEs\nBoundary value problems for mixed-type systems of PDEs",
+  "defs": [
+    "35M32"
+  ]
+}

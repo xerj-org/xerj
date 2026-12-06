@@ -1,0 +1,14 @@
+{
+  "id": "msc:37C60",
+  "name": "37C60 Nonautonomous smooth dynamical systems",
+  "code": "37C60",
+  "level": "five",
+  "parent": "37Cxx",
+  "top": "37",
+  "text": "Nonautonomous smooth dynamical systems",
+  "description": "Nonautonomous smooth dynamical systems",
+  "body": "37C60\nNonautonomous smooth dynamical systems\nNonautonomous smooth dynamical systems",
+  "defs": [
+    "37C60"
+  ]
+}

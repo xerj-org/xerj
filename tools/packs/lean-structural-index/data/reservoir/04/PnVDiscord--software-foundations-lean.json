@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:PnVDiscord/software-foundations-lean",
+  "name": "software-foundations-lean",
+  "owner": "PnVDiscord",
+  "full_name": "PnVDiscord/software-foundations-lean",
+  "repo_url": "https://github.com/PnVDiscord/software-foundations-lean",
+  "git_url": "https://github.com/PnVDiscord/software-foundations-lean",
+  "default_branch": "main",
+  "homepage": "https://softwarefoundations.cis.upenn.edu/",
+  "description": "📚 (WIP) Rewriting Software Foundations in Lean 4",
+  "package_license": "AGPL-3.0",
+  "version_license": "",
+  "stars_text": "stars=35",
+  "created_at_text": "created=2025-07-11T18:03:09Z",
+  "updated_at_text": "updated=2026-08-04T05:20:05Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.21.0",
+  "revision": "bc5e4983350b7d15340f357a92764f00936a7dcf",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "software-foundations-lean\nPnVDiscord/software-foundations-lean\n📚 (WIP) Rewriting Software Foundations in Lean 4\nlicense AGPL-3.0\ntoolchain leanprover/lean4:v4.21.0\nrepo https://github.com/PnVDiscord/software-foundations-lean\nkeywords \nmsc \ndependencies \nstars stars=35\nupdated updated=2026-08-04T05:20:05Z",
+  "defs": [
+    "software-foundations-lean",
+    "PnVDiscord/software-foundations-lean"
+  ]
+}

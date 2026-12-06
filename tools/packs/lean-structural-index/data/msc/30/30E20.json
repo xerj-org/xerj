@@ -1,0 +1,14 @@
+{
+  "id": "msc:30E20",
+  "name": "30E20 Integration, integrals of Cauchy type, integral representations of analytic functions in the complex plane",
+  "code": "30E20",
+  "level": "five",
+  "parent": "30Exx",
+  "top": "30",
+  "text": "Integration, integrals of Cauchy type, integral representations of analytic functions in the complex plane",
+  "description": "Integration, integrals of Cauchy type, integral representations of analytic functions in the complex plane [See also 45Exx]",
+  "body": "30E20\nIntegration, integrals of Cauchy type, integral representations of analytic functions in the complex plane\nIntegration, integrals of Cauchy type, integral representations of analytic functions in the complex plane [See also 45Exx]",
+  "defs": [
+    "30E20"
+  ]
+}

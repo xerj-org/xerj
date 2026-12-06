@@ -1,0 +1,14 @@
+{
+  "id": "msc:35A22",
+  "name": "35A22 Transform methods (e.g., integral transforms) applied to PDEs",
+  "code": "35A22",
+  "level": "five",
+  "parent": "35Axx",
+  "top": "35",
+  "text": "Transform methods (e.g., integral transforms) applied to PDEs",
+  "description": "Transform methods (e.g., integral transforms) applied to PDEs",
+  "body": "35A22\nTransform methods (e.g., integral transforms) applied to PDEs\nTransform methods (e.g., integral transforms) applied to PDEs",
+  "defs": [
+    "35A22"
+  ]
+}

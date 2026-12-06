@@ -1,0 +1,14 @@
+{
+  "id": "msc:91A24",
+  "name": "91A24 Positional games (pursuit and evasion, etc.)",
+  "code": "91A24",
+  "level": "five",
+  "parent": "91Axx",
+  "top": "91",
+  "text": "Positional games (pursuit and evasion, etc.)",
+  "description": "Positional games (pursuit and evasion, etc.) [See also 49N75]",
+  "body": "91A24\nPositional games (pursuit and evasion, etc.)\nPositional games (pursuit and evasion, etc.) [See also 49N75]",
+  "defs": [
+    "91A24"
+  ]
+}

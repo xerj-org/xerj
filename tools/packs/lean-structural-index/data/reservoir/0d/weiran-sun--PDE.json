@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:weiran-sun/PDE",
+  "name": "PDE",
+  "owner": "weiran-sun",
+  "full_name": "weiran-sun/PDE",
+  "repo_url": "https://github.com/weiran-sun/pde",
+  "git_url": "https://github.com/weiran-sun/pde",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "PDE Lean formalization",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=10",
+  "created_at_text": "created=2025-12-22T19:14:32Z",
+  "updated_at_text": "updated=2026-10-20T16:21:00Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.30.0",
+  "revision": "0ab5d79a0d7ad10deeb48b033c0025311214dc5c",
+  "dependencies": [
+    "MD4Lean@0.0.0",
+    "subverso@0.0.0",
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "PDE\nweiran-sun/PDE\nPDE Lean formalization\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.30.0\nrepo https://github.com/weiran-sun/pde\nkeywords \nmsc \ndependencies MD4Lean@0.0.0 subverso@0.0.0 mathlib@0.0.0\nstars stars=10\nupdated updated=2026-10-20T16:21:00Z",
+  "defs": [
+    "PDE",
+    "weiran-sun/PDE"
+  ]
+}

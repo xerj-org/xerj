@@ -1,0 +1,14 @@
+{
+  "id": "msc:62H20",
+  "name": "62H20 Measures of association (correlation, canonical correlation, etc.)",
+  "code": "62H20",
+  "level": "five",
+  "parent": "62Hxx",
+  "top": "62",
+  "text": "Measures of association (correlation, canonical correlation, etc.)",
+  "description": "Measures of association (correlation, canonical correlation, etc.)",
+  "body": "62H20\nMeasures of association (correlation, canonical correlation, etc.)\nMeasures of association (correlation, canonical correlation, etc.)",
+  "defs": [
+    "62H20"
+  ]
+}

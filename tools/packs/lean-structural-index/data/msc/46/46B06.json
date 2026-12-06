@@ -1,0 +1,14 @@
+{
+  "id": "msc:46B06",
+  "name": "46B06 Asymptotic theory of Banach spaces",
+  "code": "46B06",
+  "level": "five",
+  "parent": "46Bxx",
+  "top": "46",
+  "text": "Asymptotic theory of Banach spaces",
+  "description": "Asymptotic theory of Banach spaces [See also 52A23]",
+  "body": "46B06\nAsymptotic theory of Banach spaces\nAsymptotic theory of Banach spaces [See also 52A23]",
+  "defs": [
+    "46B06"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:46G12",
+  "name": "46G12 Measures and integration on abstract linear spaces",
+  "code": "46G12",
+  "level": "five",
+  "parent": "46Gxx",
+  "top": "46",
+  "text": "Measures and integration on abstract linear spaces",
+  "description": "Measures and integration on abstract linear spaces [See also 28C20, 46T12]",
+  "body": "46G12\nMeasures and integration on abstract linear spaces\nMeasures and integration on abstract linear spaces [See also 28C20, 46T12]",
+  "defs": [
+    "46G12"
+  ]
+}

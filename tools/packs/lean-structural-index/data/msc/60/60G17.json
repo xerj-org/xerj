@@ -1,0 +1,14 @@
+{
+  "id": "msc:60G17",
+  "name": "60G17 Sample path properties",
+  "code": "60G17",
+  "level": "five",
+  "parent": "60Gxx",
+  "top": "60",
+  "text": "Sample path properties",
+  "description": "Sample path properties",
+  "body": "60G17\nSample path properties\nSample path properties",
+  "defs": [
+    "60G17"
+  ]
+}

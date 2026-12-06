@@ -1,0 +1,14 @@
+{
+  "id": "msc:55R20",
+  "name": "55R20 Spectral sequences and homology of fiber spaces in algebraic topology",
+  "code": "55R20",
+  "level": "five",
+  "parent": "55Rxx",
+  "top": "55",
+  "text": "Spectral sequences and homology of fiber spaces in algebraic topology",
+  "description": "Spectral sequences and homology of fiber spaces in algebraic topology [See also 55Txx]",
+  "body": "55R20\nSpectral sequences and homology of fiber spaces in algebraic topology\nSpectral sequences and homology of fiber spaces in algebraic topology [See also 55Txx]",
+  "defs": [
+    "55R20"
+  ]
+}

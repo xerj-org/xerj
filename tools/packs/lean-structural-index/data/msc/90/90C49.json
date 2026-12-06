@@ -1,0 +1,14 @@
+{
+  "id": "msc:90C49",
+  "name": "90C49 Extreme-point and pivoting methods",
+  "code": "90C49",
+  "level": "five",
+  "parent": "90Cxx",
+  "top": "90",
+  "text": "Extreme-point and pivoting methods",
+  "description": "Extreme-point and pivoting methods",
+  "body": "90C49\nExtreme-point and pivoting methods\nExtreme-point and pivoting methods",
+  "defs": [
+    "90C49"
+  ]
+}

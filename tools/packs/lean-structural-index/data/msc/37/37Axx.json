@@ -1,0 +1,14 @@
+{
+  "id": "msc:37Axx",
+  "name": "37Axx Ergodic theory",
+  "code": "37Axx",
+  "level": "three",
+  "parent": "37-XX",
+  "top": "37",
+  "text": "Ergodic theory",
+  "description": "Ergodic theory [See also 28Dxx]",
+  "body": "37Axx\nErgodic theory\nErgodic theory [See also 28Dxx]",
+  "defs": [
+    "37Axx"
+  ]
+}

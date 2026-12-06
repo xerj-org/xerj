@@ -1,0 +1,14 @@
+{
+  "id": "msc:60H50",
+  "name": "60H50 Regularization by noise",
+  "code": "60H50",
+  "level": "five",
+  "parent": "60Hxx",
+  "top": "60",
+  "text": "Regularization by noise",
+  "description": "Regularization by noise",
+  "body": "60H50\nRegularization by noise\nRegularization by noise",
+  "defs": [
+    "60H50"
+  ]
+}

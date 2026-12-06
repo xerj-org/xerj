@@ -1,0 +1,14 @@
+{
+  "id": "msc:16Kxx",
+  "name": "16Kxx Division rings and semisimple Artin rings",
+  "code": "16Kxx",
+  "level": "three",
+  "parent": "16-XX",
+  "top": "16",
+  "text": "Division rings and semisimple Artin rings",
+  "description": "Division rings and semisimple Artin rings [See also 12E15, 15A30]",
+  "body": "16Kxx\nDivision rings and semisimple Artin rings\nDivision rings and semisimple Artin rings [See also 12E15, 15A30]",
+  "defs": [
+    "16Kxx"
+  ]
+}

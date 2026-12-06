@@ -1,0 +1,14 @@
+{
+  "id": "msc:91F10",
+  "name": "91F10 History, political science",
+  "code": "91F10",
+  "level": "five",
+  "parent": "91Fxx",
+  "top": "91",
+  "text": "History, political science",
+  "description": "History, political science",
+  "body": "91F10\nHistory, political science\nHistory, political science",
+  "defs": [
+    "91F10"
+  ]
+}

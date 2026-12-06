@@ -1,0 +1,14 @@
+{
+  "id": "msc:44A35",
+  "name": "44A35 Convolution as an integral transform",
+  "code": "44A35",
+  "level": "five",
+  "parent": "44Axx",
+  "top": "44",
+  "text": "Convolution as an integral transform",
+  "description": "Convolution as an integral transform",
+  "body": "44A35\nConvolution as an integral transform\nConvolution as an integral transform",
+  "defs": [
+    "44A35"
+  ]
+}

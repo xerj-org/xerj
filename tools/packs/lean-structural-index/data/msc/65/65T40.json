@@ -1,0 +1,14 @@
+{
+  "id": "msc:65T40",
+  "name": "65T40 Numerical methods for trigonometric approximation and interpolation",
+  "code": "65T40",
+  "level": "five",
+  "parent": "65Txx",
+  "top": "65",
+  "text": "Numerical methods for trigonometric approximation and interpolation",
+  "description": "Numerical methods for trigonometric approximation and interpolation",
+  "body": "65T40\nNumerical methods for trigonometric approximation and interpolation\nNumerical methods for trigonometric approximation and interpolation",
+  "defs": [
+    "65T40"
+  ]
+}

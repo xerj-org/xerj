@@ -1,0 +1,14 @@
+{
+  "id": "msc:78A35",
+  "name": "78A35 Motion of charged particles",
+  "code": "78A35",
+  "level": "five",
+  "parent": "78Axx",
+  "top": "78",
+  "text": "Motion of charged particles",
+  "description": "Motion of charged particles",
+  "body": "78A35\nMotion of charged particles\nMotion of charged particles",
+  "defs": [
+    "78A35"
+  ]
+}

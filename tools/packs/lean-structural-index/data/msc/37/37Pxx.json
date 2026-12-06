@@ -1,0 +1,14 @@
+{
+  "id": "msc:37Pxx",
+  "name": "37Pxx Arithmetic and non-Archimedean dynamical systems",
+  "code": "37Pxx",
+  "level": "three",
+  "parent": "37-XX",
+  "top": "37",
+  "text": "Arithmetic and non-Archimedean dynamical systems",
+  "description": "Arithmetic and non-Archimedean dynamical systems [See also 11S82, 37A44]",
+  "body": "37Pxx\nArithmetic and non-Archimedean dynamical systems\nArithmetic and non-Archimedean dynamical systems [See also 11S82, 37A44]",
+  "defs": [
+    "37Pxx"
+  ]
+}

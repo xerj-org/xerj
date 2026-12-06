@@ -1,0 +1,14 @@
+{
+  "id": "msc:76A15",
+  "name": "76A15 Liquid crystals",
+  "code": "76A15",
+  "level": "five",
+  "parent": "76Axx",
+  "top": "76",
+  "text": "Liquid crystals",
+  "description": "Liquid crystals [See also 82D30]",
+  "body": "76A15\nLiquid crystals\nLiquid crystals [See also 82D30]",
+  "defs": [
+    "76A15"
+  ]
+}

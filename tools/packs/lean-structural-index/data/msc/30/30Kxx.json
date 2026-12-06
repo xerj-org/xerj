@@ -1,0 +1,14 @@
+{
+  "id": "msc:30Kxx",
+  "name": "30Kxx Universal holomorphic functions of one complex variable",
+  "code": "30Kxx",
+  "level": "three",
+  "parent": "30-XX",
+  "top": "30",
+  "text": "Universal holomorphic functions of one complex variable",
+  "description": "Universal holomorphic functions of one complex variable",
+  "body": "30Kxx\nUniversal holomorphic functions of one complex variable\nUniversal holomorphic functions of one complex variable",
+  "defs": [
+    "30Kxx"
+  ]
+}

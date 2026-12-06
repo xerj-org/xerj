@@ -1,0 +1,14 @@
+{
+  "id": "msc:52A41",
+  "name": "52A41 Convex functions and convex programs in convex geometry",
+  "code": "52A41",
+  "level": "five",
+  "parent": "52Axx",
+  "top": "52",
+  "text": "Convex functions and convex programs in convex geometry",
+  "description": "Convex functions and convex programs in convex geometry [See also 26B25, 90C25]",
+  "body": "52A41\nConvex functions and convex programs in convex geometry\nConvex functions and convex programs in convex geometry [See also 26B25, 90C25]",
+  "defs": [
+    "52A41"
+  ]
+}

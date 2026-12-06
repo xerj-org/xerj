@@ -1,0 +1,14 @@
+{
+  "id": "msc:32K07",
+  "name": "32K07 Formal and graded complex spaces",
+  "code": "32K07",
+  "level": "five",
+  "parent": "32Kxx",
+  "top": "32",
+  "text": "Formal and graded complex spaces",
+  "description": "Formal and graded complex spaces [See also 58C50]",
+  "body": "32K07\nFormal and graded complex spaces\nFormal and graded complex spaces [See also 58C50]",
+  "defs": [
+    "32K07"
+  ]
+}

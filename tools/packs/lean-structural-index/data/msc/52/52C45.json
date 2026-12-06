@@ -1,0 +1,14 @@
+{
+  "id": "msc:52C45",
+  "name": "52C45 Combinatorial complexity of geometric structures",
+  "code": "52C45",
+  "level": "five",
+  "parent": "52Cxx",
+  "top": "52",
+  "text": "Combinatorial complexity of geometric structures",
+  "description": "Combinatorial complexity of geometric structures [See also 68U05]",
+  "body": "52C45\nCombinatorial complexity of geometric structures\nCombinatorial complexity of geometric structures [See also 68U05]",
+  "defs": [
+    "52C45"
+  ]
+}

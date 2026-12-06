@@ -1,0 +1,14 @@
+{
+  "id": "msc:05B30",
+  "name": "05B30 Other designs, configurations",
+  "code": "05B30",
+  "level": "five",
+  "parent": "05Bxx",
+  "top": "05",
+  "text": "Other designs, configurations",
+  "description": "Other designs, configurations [See also 51E30]",
+  "body": "05B30\nOther designs, configurations\nOther designs, configurations [See also 51E30]",
+  "defs": [
+    "05B30"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:35Q90",
+  "name": "35Q90 PDEs in connection with mathematical programming",
+  "code": "35Q90",
+  "level": "five",
+  "parent": "35Qxx",
+  "top": "35",
+  "text": "PDEs in connection with mathematical programming",
+  "description": "PDEs in connection with mathematical programming",
+  "body": "35Q90\nPDEs in connection with mathematical programming\nPDEs in connection with mathematical programming",
+  "defs": [
+    "35Q90"
+  ]
+}

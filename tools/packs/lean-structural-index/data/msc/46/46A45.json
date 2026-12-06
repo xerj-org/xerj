@@ -1,0 +1,14 @@
+{
+  "id": "msc:46A45",
+  "name": "46A45 Sequence spaces (including Köthe sequence spaces)",
+  "code": "46A45",
+  "level": "five",
+  "parent": "46Axx",
+  "top": "46",
+  "text": "Sequence spaces (including Köthe sequence spaces)",
+  "description": "Sequence spaces (including Köthe sequence spaces) [See also 46B45]",
+  "body": "46A45\nSequence spaces (including Köthe sequence spaces)\nSequence spaces (including Köthe sequence spaces) [See also 46B45]",
+  "defs": [
+    "46A45"
+  ]
+}

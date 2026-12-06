@@ -1,0 +1,14 @@
+{
+  "id": "msc:03-03",
+  "name": "03-03 History of mathematical logic and foundations",
+  "code": "03-03",
+  "level": "hyphen",
+  "parent": "03-XX",
+  "top": "03",
+  "text": "History of mathematical logic and foundations",
+  "description": "History of mathematical logic and foundations [Consider also classification numbers from Section 01-XX]",
+  "body": "03-03\nHistory of mathematical logic and foundations\nHistory of mathematical logic and foundations [Consider also classification numbers from Section 01-XX]",
+  "defs": [
+    "03-03"
+  ]
+}

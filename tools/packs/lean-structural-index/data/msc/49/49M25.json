@@ -1,0 +1,14 @@
+{
+  "id": "msc:49M25",
+  "name": "49M25 Discrete approximations in optimal control",
+  "code": "49M25",
+  "level": "five",
+  "parent": "49Mxx",
+  "top": "49",
+  "text": "Discrete approximations in optimal control",
+  "description": "Discrete approximations in optimal control",
+  "body": "49M25\nDiscrete approximations in optimal control\nDiscrete approximations in optimal control",
+  "defs": [
+    "49M25"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:03B70",
+  "name": "03B70 Logic in computer science",
+  "code": "03B70",
+  "level": "five",
+  "parent": "03Bxx",
+  "top": "03",
+  "text": "Logic in computer science",
+  "description": "Logic in computer science [See also 68-XX]",
+  "body": "03B70\nLogic in computer science\nLogic in computer science [See also 68-XX]",
+  "defs": [
+    "03B70"
+  ]
+}

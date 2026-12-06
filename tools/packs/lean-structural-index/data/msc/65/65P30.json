@@ -1,0 +1,14 @@
+{
+  "id": "msc:65P30",
+  "name": "65P30 Numerical bifurcation problems",
+  "code": "65P30",
+  "level": "five",
+  "parent": "65Pxx",
+  "top": "65",
+  "text": "Numerical bifurcation problems",
+  "description": "Numerical bifurcation problems",
+  "body": "65P30\nNumerical bifurcation problems\nNumerical bifurcation problems",
+  "defs": [
+    "65P30"
+  ]
+}

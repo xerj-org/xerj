@@ -1,0 +1,14 @@
+{
+  "id": "msc:45A05",
+  "name": "45A05 Linear integral equations",
+  "code": "45A05",
+  "level": "five",
+  "parent": "45Axx",
+  "top": "45",
+  "text": "Linear integral equations",
+  "description": "Linear integral equations",
+  "body": "45A05\nLinear integral equations\nLinear integral equations",
+  "defs": [
+    "45A05"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:16Zxx",
+  "name": "16Zxx Computational aspects of associative rings",
+  "code": "16Zxx",
+  "level": "three",
+  "parent": "16-XX",
+  "top": "16",
+  "text": "Computational aspects of associative rings",
+  "description": "Computational aspects of associative rings \\{For software etc., see 16-04\\}",
+  "body": "16Zxx\nComputational aspects of associative rings\nComputational aspects of associative rings \\{For software etc., see 16-04\\}",
+  "defs": [
+    "16Zxx"
+  ]
+}

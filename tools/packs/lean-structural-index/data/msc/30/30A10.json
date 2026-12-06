@@ -1,0 +1,14 @@
+{
+  "id": "msc:30A10",
+  "name": "30A10 Inequalities in the complex plane",
+  "code": "30A10",
+  "level": "five",
+  "parent": "30Axx",
+  "top": "30",
+  "text": "Inequalities in the complex plane",
+  "description": "Inequalities in the complex plane",
+  "body": "30A10\nInequalities in the complex plane\nInequalities in the complex plane",
+  "defs": [
+    "30A10"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:91B16",
+  "name": "91B16 Utility theory",
+  "code": "91B16",
+  "level": "five",
+  "parent": "91Bxx",
+  "top": "91",
+  "text": "Utility theory",
+  "description": "Utility theory [See also 91A30]",
+  "body": "91B16\nUtility theory\nUtility theory [See also 91A30]",
+  "defs": [
+    "91B16"
+  ]
+}

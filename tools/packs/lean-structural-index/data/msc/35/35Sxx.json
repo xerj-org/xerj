@@ -1,0 +1,14 @@
+{
+  "id": "msc:35Sxx",
+  "name": "35Sxx Pseudodifferential operators and other generalizations of partial differential operators",
+  "code": "35Sxx",
+  "level": "three",
+  "parent": "35-XX",
+  "top": "35",
+  "text": "Pseudodifferential operators and other generalizations of partial differential operators",
+  "description": "Pseudodifferential operators and other generalizations of partial differential operators \\{For operator theory, see 47G30, 58J40\\}",
+  "body": "35Sxx\nPseudodifferential operators and other generalizations of partial differential operators\nPseudodifferential operators and other generalizations of partial differential operators \\{For operator theory, see 47G30, 58J40\\}",
+  "defs": [
+    "35Sxx"
+  ]
+}

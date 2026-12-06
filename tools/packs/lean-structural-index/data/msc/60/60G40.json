@@ -1,0 +1,14 @@
+{
+  "id": "msc:60G40",
+  "name": "60G40 Stopping times; optimal stopping problems; gambling theory",
+  "code": "60G40",
+  "level": "five",
+  "parent": "60Gxx",
+  "top": "60",
+  "text": "Stopping times; optimal stopping problems; gambling theory",
+  "description": "Stopping times; optimal stopping problems; gambling theory [See also 62L15, 91A60]",
+  "body": "60G40\nStopping times; optimal stopping problems; gambling theory\nStopping times; optimal stopping problems; gambling theory [See also 62L15, 91A60]",
+  "defs": [
+    "60G40"
+  ]
+}

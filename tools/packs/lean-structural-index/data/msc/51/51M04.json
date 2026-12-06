@@ -1,0 +1,14 @@
+{
+  "id": "msc:51M04",
+  "name": "51M04 Elementary problems in Euclidean geometries",
+  "code": "51M04",
+  "level": "five",
+  "parent": "51Mxx",
+  "top": "51",
+  "text": "Elementary problems in Euclidean geometries",
+  "description": "Elementary problems in Euclidean geometries",
+  "body": "51M04\nElementary problems in Euclidean geometries\nElementary problems in Euclidean geometries",
+  "defs": [
+    "51M04"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:FawadHa1der/leanui",
+  "name": "leanui",
+  "owner": "FawadHa1der",
+  "full_name": "FawadHa1der/leanui",
+  "repo_url": "https://github.com/FawadHa1der/leanui",
+  "git_url": "https://github.com/FawadHa1der/leanui",
+  "default_branch": "main",
+  "homepage": "https://leanui-site.fawadworkaddress.workers.dev/",
+  "description": "Web user interfaces written in Lean 4, compiled to WebAssembly (Memory64), with a native Lean server for SSR",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2026-10-19T03:10:56Z",
+  "updated_at_text": "updated=2026-10-22T17:52:05Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.34.0",
+  "revision": "d5043e7ac00c544c427895cdf3ec6a576aeb9140",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "leanui\nFawadHa1der/leanui\nWeb user interfaces written in Lean 4, compiled to WebAssembly (Memory64), with a native Lean server for SSR\nlicense MIT\ntoolchain leanprover/lean4:v4.34.0\nrepo https://github.com/FawadHa1der/leanui\nkeywords \nmsc \ndependencies \nstars stars=2\nupdated updated=2026-10-22T17:52:05Z",
+  "defs": [
+    "leanui",
+    "FawadHa1der/leanui"
+  ]
+}

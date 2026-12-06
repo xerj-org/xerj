@@ -1,0 +1,14 @@
+{
+  "id": "msc:32C35",
+  "name": "32C35 Analytic sheaves and cohomology groups",
+  "code": "32C35",
+  "level": "five",
+  "parent": "32Cxx",
+  "top": "32",
+  "text": "Analytic sheaves and cohomology groups",
+  "description": "Analytic sheaves and cohomology groups [See also 14Fxx, 18F20, 55N30]",
+  "body": "32C35\nAnalytic sheaves and cohomology groups\nAnalytic sheaves and cohomology groups [See also 14Fxx, 18F20, 55N30]",
+  "defs": [
+    "32C35"
+  ]
+}

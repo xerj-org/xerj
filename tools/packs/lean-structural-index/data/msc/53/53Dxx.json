@@ -1,0 +1,14 @@
+{
+  "id": "msc:53Dxx",
+  "name": "53Dxx Symplectic geometry, contact geometry",
+  "code": "53Dxx",
+  "level": "three",
+  "parent": "53-XX",
+  "top": "53",
+  "text": "Symplectic geometry, contact geometry",
+  "description": "Symplectic geometry, contact geometry [See also 37Jxx, 70Gxx, 70Hxx]",
+  "body": "53Dxx\nSymplectic geometry, contact geometry\nSymplectic geometry, contact geometry [See also 37Jxx, 70Gxx, 70Hxx]",
+  "defs": [
+    "53Dxx"
+  ]
+}

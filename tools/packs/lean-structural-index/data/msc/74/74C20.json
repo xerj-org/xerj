@@ -1,0 +1,14 @@
+{
+  "id": "msc:74C20",
+  "name": "74C20 Large-strain, rate-dependent theories of plasticity",
+  "code": "74C20",
+  "level": "five",
+  "parent": "74Cxx",
+  "top": "74",
+  "text": "Large-strain, rate-dependent theories of plasticity",
+  "description": "Large-strain, rate-dependent theories of plasticity",
+  "body": "74C20\nLarge-strain, rate-dependent theories of plasticity\nLarge-strain, rate-dependent theories of plasticity",
+  "defs": [
+    "74C20"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:85A25",
+  "name": "85A25 Radiative transfer in astronomy and astrophysics",
+  "code": "85A25",
+  "level": "five",
+  "parent": "85Axx",
+  "top": "85",
+  "text": "Radiative transfer in astronomy and astrophysics",
+  "description": "Radiative transfer in astronomy and astrophysics",
+  "body": "85A25\nRadiative transfer in astronomy and astrophysics\nRadiative transfer in astronomy and astrophysics",
+  "defs": [
+    "85A25"
+  ]
+}

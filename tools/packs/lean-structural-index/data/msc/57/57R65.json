@@ -1,0 +1,14 @@
+{
+  "id": "msc:57R65",
+  "name": "57R65 Surgery and handlebodies",
+  "code": "57R65",
+  "level": "five",
+  "parent": "57Rxx",
+  "top": "57",
+  "text": "Surgery and handlebodies",
+  "description": "Surgery and handlebodies",
+  "body": "57R65\nSurgery and handlebodies\nSurgery and handlebodies",
+  "defs": [
+    "57R65"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:68-06",
+  "name": "68-06 Proceedings, conferences, collections, etc. pertaining to computer science",
+  "code": "68-06",
+  "level": "hyphen",
+  "parent": "68-XX",
+  "top": "68",
+  "text": "Proceedings, conferences, collections, etc. pertaining to computer science",
+  "description": "Proceedings, conferences, collections, etc. pertaining to computer science",
+  "body": "68-06\nProceedings, conferences, collections, etc. pertaining to computer science\nProceedings, conferences, collections, etc. pertaining to computer science",
+  "defs": [
+    "68-06"
+  ]
+}

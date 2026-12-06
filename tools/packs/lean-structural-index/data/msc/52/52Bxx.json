@@ -1,0 +1,14 @@
+{
+  "id": "msc:52Bxx",
+  "name": "52Bxx Polytopes and polyhedra",
+  "code": "52Bxx",
+  "level": "three",
+  "parent": "52-XX",
+  "top": "52",
+  "text": "Polytopes and polyhedra",
+  "description": "Polytopes and polyhedra",
+  "body": "52Bxx\nPolytopes and polyhedra\nPolytopes and polyhedra",
+  "defs": [
+    "52Bxx"
+  ]
+}

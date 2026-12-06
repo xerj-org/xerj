@@ -1,0 +1,14 @@
+{
+  "id": "msc:15A69",
+  "name": "15A69 Multilinear algebra, tensor calculus",
+  "code": "15A69",
+  "level": "five",
+  "parent": "15Axx",
+  "top": "15",
+  "text": "Multilinear algebra, tensor calculus",
+  "description": "Multilinear algebra, tensor calculus",
+  "body": "15A69\nMultilinear algebra, tensor calculus\nMultilinear algebra, tensor calculus",
+  "defs": [
+    "15A69"
+  ]
+}

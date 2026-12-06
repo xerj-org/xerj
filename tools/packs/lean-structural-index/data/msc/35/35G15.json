@@ -1,0 +1,14 @@
+{
+  "id": "msc:35G15",
+  "name": "35G15 Boundary value problems for linear higher-order PDEs",
+  "code": "35G15",
+  "level": "five",
+  "parent": "35Gxx",
+  "top": "35",
+  "text": "Boundary value problems for linear higher-order PDEs",
+  "description": "Boundary value problems for linear higher-order PDEs",
+  "body": "35G15\nBoundary value problems for linear higher-order PDEs\nBoundary value problems for linear higher-order PDEs",
+  "defs": [
+    "35G15"
+  ]
+}

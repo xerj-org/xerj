@@ -1,0 +1,14 @@
+{
+  "id": "msc:42A45",
+  "name": "42A45 Multipliers in one variable harmonic analysis",
+  "code": "42A45",
+  "level": "five",
+  "parent": "42Axx",
+  "top": "42",
+  "text": "Multipliers in one variable harmonic analysis",
+  "description": "Multipliers in one variable harmonic analysis",
+  "body": "42A45\nMultipliers in one variable harmonic analysis\nMultipliers in one variable harmonic analysis",
+  "defs": [
+    "42A45"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:85A35",
+  "name": "85A35 Statistical astronomy",
+  "code": "85A35",
+  "level": "five",
+  "parent": "85Axx",
+  "top": "85",
+  "text": "Statistical astronomy",
+  "description": "Statistical astronomy",
+  "body": "85A35\nStatistical astronomy\nStatistical astronomy",
+  "defs": [
+    "85A35"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:35S16",
+  "name": "35S16 Initial-boundary value problems for PDEs with pseudodifferential operators",
+  "code": "35S16",
+  "level": "five",
+  "parent": "35Sxx",
+  "top": "35",
+  "text": "Initial-boundary value problems for PDEs with pseudodifferential operators",
+  "description": "Initial-boundary value problems for PDEs with pseudodifferential operators",
+  "body": "35S16\nInitial-boundary value problems for PDEs with pseudodifferential operators\nInitial-boundary value problems for PDEs with pseudodifferential operators",
+  "defs": [
+    "35S16"
+  ]
+}

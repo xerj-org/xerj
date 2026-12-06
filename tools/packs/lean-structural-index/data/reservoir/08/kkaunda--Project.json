@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:kkaunda/Project",
+  "name": "Project",
+  "owner": "kkaunda",
+  "full_name": "kkaunda/Project",
+  "repo_url": "https://github.com/kkaunda/spgf",
+  "git_url": "https://github.com/kkaunda/spgf",
+  "default_branch": "main",
+  "homepage": "https://kkaunda.github.io/spgf/",
+  "description": "Structure in Prime Gaps - Formalized",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=3",
+  "created_at_text": "created=2024-08-10T10:44:01Z",
+  "updated_at_text": "updated=2026-01-01T02:06:26Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.21.0-rc3",
+  "revision": "0b5d5bbf84ef3ed705c2ed62e3b0e8a21ff6927a",
+  "dependencies": [
+    "doc-gen4@0.0.0",
+    "checkdecls@0.0.0",
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=11",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Project\nkkaunda/Project\nStructure in Prime Gaps - Formalized\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.21.0-rc3\nrepo https://github.com/kkaunda/spgf\nkeywords \nmsc \ndependencies doc-gen4@0.0.0 checkdecls@0.0.0 mathlib@0.0.0\nstars stars=3\nupdated updated=2026-01-01T02:06:26Z",
+  "defs": [
+    "Project",
+    "kkaunda/Project"
+  ]
+}

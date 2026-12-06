@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:yangky11/miniF2F-lean4",
+  "name": "miniF2F-lean4",
+  "owner": "yangky11",
+  "full_name": "yangky11/miniF2F-lean4",
+  "repo_url": "https://github.com/yangky11/miniF2F-lean4",
+  "git_url": "https://github.com/yangky11/miniF2F-lean4",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=77",
+  "created_at_text": "created=2023-08-28T20:09:32Z",
+  "updated_at_text": "updated=2026-11-17T09:33:52Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.24.0",
+  "revision": "5746b7d6c47855ce1294bed87329618ff7f1bc31",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "miniF2F-lean4\nyangky11/miniF2F-lean4\n\nlicense MIT\ntoolchain leanprover/lean4:v4.24.0\nrepo https://github.com/yangky11/miniF2F-lean4\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=77\nupdated updated=2026-11-17T09:33:52Z",
+  "defs": [
+    "miniF2F-lean4",
+    "yangky11/miniF2F-lean4"
+  ]
+}

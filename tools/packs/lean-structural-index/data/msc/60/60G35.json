@@ -1,0 +1,14 @@
+{
+  "id": "msc:60G35",
+  "name": "60G35 Signal detection and filtering (aspects of stochastic processes)",
+  "code": "60G35",
+  "level": "five",
+  "parent": "60Gxx",
+  "top": "60",
+  "text": "Signal detection and filtering (aspects of stochastic processes)",
+  "description": "Signal detection and filtering (aspects of stochastic processes) [See also 62M20, 93E10, 93E11, 94Axx]",
+  "body": "60G35\nSignal detection and filtering (aspects of stochastic processes)\nSignal detection and filtering (aspects of stochastic processes) [See also 62M20, 93E10, 93E11, 94Axx]",
+  "defs": [
+    "60G35"
+  ]
+}

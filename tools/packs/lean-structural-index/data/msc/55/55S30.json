@@ -1,0 +1,14 @@
+{
+  "id": "msc:55S30",
+  "name": "55S30 Massey products",
+  "code": "55S30",
+  "level": "five",
+  "parent": "55Sxx",
+  "top": "55",
+  "text": "Massey products",
+  "description": "Massey products",
+  "body": "55S30\nMassey products\nMassey products",
+  "defs": [
+    "55S30"
+  ]
+}

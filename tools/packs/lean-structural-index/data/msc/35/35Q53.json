@@ -1,0 +1,14 @@
+{
+  "id": "msc:35Q53",
+  "name": "35Q53 KdV equations (Korteweg-de Vries equations)",
+  "code": "35Q53",
+  "level": "five",
+  "parent": "35Qxx",
+  "top": "35",
+  "text": "KdV equations (Korteweg-de Vries equations)",
+  "description": "KdV equations (Korteweg-de Vries equations) \\{For dynamical systems and ergodic theory, see 37K10\\}",
+  "body": "35Q53\nKdV equations (Korteweg-de Vries equations)\nKdV equations (Korteweg-de Vries equations) \\{For dynamical systems and ergodic theory, see 37K10\\}",
+  "defs": [
+    "35Q53"
+  ]
+}

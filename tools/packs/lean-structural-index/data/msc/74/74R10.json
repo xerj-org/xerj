@@ -1,0 +1,14 @@
+{
+  "id": "msc:74R10",
+  "name": "74R10 Brittle fracture",
+  "code": "74R10",
+  "level": "five",
+  "parent": "74Rxx",
+  "top": "74",
+  "text": "Brittle fracture",
+  "description": "Brittle fracture",
+  "body": "74R10\nBrittle fracture\nBrittle fracture",
+  "defs": [
+    "74R10"
+  ]
+}

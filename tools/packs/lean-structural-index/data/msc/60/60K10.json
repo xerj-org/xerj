@@ -1,0 +1,14 @@
+{
+  "id": "msc:60K10",
+  "name": "60K10 Applications of renewal theory (reliability, demand theory, etc.)",
+  "code": "60K10",
+  "level": "five",
+  "parent": "60Kxx",
+  "top": "60",
+  "text": "Applications of renewal theory (reliability, demand theory, etc.)",
+  "description": "Applications of renewal theory (reliability, demand theory, etc.)",
+  "body": "60K10\nApplications of renewal theory (reliability, demand theory, etc.)\nApplications of renewal theory (reliability, demand theory, etc.)",
+  "defs": [
+    "60K10"
+  ]
+}

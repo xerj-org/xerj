@@ -1,0 +1,14 @@
+{
+  "id": "msc:16P10",
+  "name": "16P10 Finite rings and finite-dimensional associative algebras",
+  "code": "16P10",
+  "level": "five",
+  "parent": "16Pxx",
+  "top": "16",
+  "text": "Finite rings and finite-dimensional associative algebras",
+  "description": "Finite rings and finite-dimensional associative algebras \\{For semisimple, see 16K20; for commutative, see 11Txx, 13Mxx\\}",
+  "body": "16P10\nFinite rings and finite-dimensional associative algebras\nFinite rings and finite-dimensional associative algebras \\{For semisimple, see 16K20; for commutative, see 11Txx, 13Mxx\\}",
+  "defs": [
+    "16P10"
+  ]
+}

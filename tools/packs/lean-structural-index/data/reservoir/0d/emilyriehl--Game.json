@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:emilyriehl/Game",
+  "name": "Game",
+  "owner": "emilyriehl",
+  "full_name": "emilyriehl/Game",
+  "repo_url": "https://github.com/emilyriehl/ReintroductionToProofs",
+  "git_url": "https://github.com/emilyriehl/ReintroductionToProofs",
+  "default_branch": "main",
+  "homepage": "https://adam.math.hhu.de/#/g/emilyriehl/reintroductiontoproofs",
+  "description": "A game introducing proofs, dependent type theory, and Lean prepared for a first year seminar course at Johns Hopkins in Fall 2025.",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=78",
+  "created_at_text": "created=2025-08-21T21:09:10Z",
+  "updated_at_text": "updated=2026-11-29T16:10:37Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.23.0",
+  "revision": "9a2c07fecec5d1a2353c536c366c64958bcad03e",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0",
+    "hhu-adam/GameServer@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=9",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Game\nemilyriehl/Game\nA game introducing proofs, dependent type theory, and Lean prepared for a first year seminar course at Johns Hopkins in Fall 2025.\nlicense MIT\ntoolchain leanprover/lean4:v4.23.0\nrepo https://github.com/emilyriehl/ReintroductionToProofs\nkeywords \nmsc \ndependencies leanprover-community/mathlib@0.0.0 hhu-adam/GameServer@0.0.0\nstars stars=78\nupdated updated=2026-11-29T16:10:37Z",
+  "defs": [
+    "Game",
+    "emilyriehl/Game"
+  ]
+}

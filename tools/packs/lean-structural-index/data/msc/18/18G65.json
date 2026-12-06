@@ -1,0 +1,14 @@
+{
+  "id": "msc:18G65",
+  "name": "18G65 Stable module categories",
+  "code": "18G65",
+  "level": "five",
+  "parent": "18Gxx",
+  "top": "18",
+  "text": "Stable module categories",
+  "description": "Stable module categories [See also 20C20]",
+  "body": "18G65\nStable module categories\nStable module categories [See also 20C20]",
+  "defs": [
+    "18G65"
+  ]
+}

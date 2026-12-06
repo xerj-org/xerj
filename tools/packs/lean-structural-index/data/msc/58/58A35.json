@@ -1,0 +1,14 @@
+{
+  "id": "msc:58A35",
+  "name": "58A35 Stratified sets",
+  "code": "58A35",
+  "level": "five",
+  "parent": "58Axx",
+  "top": "58",
+  "text": "Stratified sets",
+  "description": "Stratified sets [See also 32S60]",
+  "body": "58A35\nStratified sets\nStratified sets [See also 32S60]",
+  "defs": [
+    "58A35"
+  ]
+}

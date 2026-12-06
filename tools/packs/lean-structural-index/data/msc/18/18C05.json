@@ -1,0 +1,14 @@
+{
+  "id": "msc:18C05",
+  "name": "18C05 Equational categories",
+  "code": "18C05",
+  "level": "five",
+  "parent": "18Cxx",
+  "top": "18",
+  "text": "Equational categories",
+  "description": "Equational categories [See also 03C05, 08C05]",
+  "body": "18C05\nEquational categories\nEquational categories [See also 03C05, 08C05]",
+  "defs": [
+    "18C05"
+  ]
+}

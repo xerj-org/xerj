@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:austinletson/use-lean-standard-action-with-bare-project",
+  "name": "use-lean-standard-action-with-bare-project",
+  "owner": "austinletson",
+  "full_name": "austinletson/use-lean-standard-action-with-bare-project",
+  "repo_url": "https://github.com/austinletson/use-lean-standard-action-with-bare-project",
+  "git_url": "https://github.com/austinletson/use-lean-standard-action-with-bare-project",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2024-04-29T12:06:48Z",
+  "updated_at_text": "updated=2026-04-22T01:16:46Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.13.0",
+  "revision": "507945206b3ace271895cb651f2a37dcad9a1393",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "use-lean-standard-action-with-bare-project\naustinletson/use-lean-standard-action-with-bare-project\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.13.0\nrepo https://github.com/austinletson/use-lean-standard-action-with-bare-project\nkeywords \nmsc \ndependencies \nstars stars=2\nupdated updated=2026-04-22T01:16:46Z",
+  "defs": [
+    "use-lean-standard-action-with-bare-project",
+    "austinletson/use-lean-standard-action-with-bare-project"
+  ]
+}

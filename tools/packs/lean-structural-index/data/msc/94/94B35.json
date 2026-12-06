@@ -1,0 +1,14 @@
+{
+  "id": "msc:94B35",
+  "name": "94B35 Decoding",
+  "code": "94B35",
+  "level": "five",
+  "parent": "94Bxx",
+  "top": "94",
+  "text": "Decoding",
+  "description": "Decoding",
+  "body": "94B35\nDecoding\nDecoding",
+  "defs": [
+    "94B35"
+  ]
+}

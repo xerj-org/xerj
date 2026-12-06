@@ -1,0 +1,14 @@
+{
+  "id": "msc:20N02",
+  "name": "20N02 Sets with a single binary operation (groupoids)",
+  "code": "20N02",
+  "level": "five",
+  "parent": "20Nxx",
+  "top": "20",
+  "text": "Sets with a single binary operation (groupoids)",
+  "description": "Sets with a single binary operation (groupoids) \\{For groupoids in connection with category theory, see 20L05; for topological groupoids, see 22A22, 58H05\\}",
+  "body": "20N02\nSets with a single binary operation (groupoids)\nSets with a single binary operation (groupoids) \\{For groupoids in connection with category theory, see 20L05; for topological groupoids, see 22A22, 58H05\\}",
+  "defs": [
+    "20N02"
+  ]
+}

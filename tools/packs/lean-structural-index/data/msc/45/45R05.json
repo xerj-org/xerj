@@ -1,0 +1,14 @@
+{
+  "id": "msc:45R05",
+  "name": "45R05 Random integral equations",
+  "code": "45R05",
+  "level": "five",
+  "parent": "45Rxx",
+  "top": "45",
+  "text": "Random integral equations",
+  "description": "Random integral equations [See also 60H20]",
+  "body": "45R05\nRandom integral equations\nRandom integral equations [See also 60H20]",
+  "defs": [
+    "45R05"
+  ]
+}

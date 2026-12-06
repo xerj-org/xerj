@@ -1,0 +1,14 @@
+{
+  "id": "msc:70L05",
+  "name": "70L05 Random vibrations in mechanics of particles and systems",
+  "code": "70L05",
+  "level": "five",
+  "parent": "70Lxx",
+  "top": "70",
+  "text": "Random vibrations in mechanics of particles and systems",
+  "description": "Random vibrations in mechanics of particles and systems [See also 74H50]",
+  "body": "70L05\nRandom vibrations in mechanics of particles and systems\nRandom vibrations in mechanics of particles and systems [See also 74H50]",
+  "defs": [
+    "70L05"
+  ]
+}

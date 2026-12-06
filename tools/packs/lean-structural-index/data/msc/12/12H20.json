@@ -1,0 +1,14 @@
+{
+  "id": "msc:12H20",
+  "name": "12H20 Abstract differential equations",
+  "code": "12H20",
+  "level": "five",
+  "parent": "12Hxx",
+  "top": "12",
+  "text": "Abstract differential equations",
+  "description": "Abstract differential equations [See also 34Mxx]",
+  "body": "12H20\nAbstract differential equations\nAbstract differential equations [See also 34Mxx]",
+  "defs": [
+    "12H20"
+  ]
+}

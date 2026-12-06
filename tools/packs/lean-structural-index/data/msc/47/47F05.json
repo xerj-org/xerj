@@ -1,0 +1,14 @@
+{
+  "id": "msc:47F05",
+  "name": "47F05 General theory of partial differential operators",
+  "code": "47F05",
+  "level": "five",
+  "parent": "47Fxx",
+  "top": "47",
+  "text": "General theory of partial differential operators",
+  "description": "General theory of partial differential operators [Should also be assigned at least one other classification number in Section 47-XX] [See also 35Pxx, 58Jxx]",
+  "body": "47F05\nGeneral theory of partial differential operators\nGeneral theory of partial differential operators [Should also be assigned at least one other classification number in Section 47-XX] [See also 35Pxx, 58Jxx]",
+  "defs": [
+    "47F05"
+  ]
+}

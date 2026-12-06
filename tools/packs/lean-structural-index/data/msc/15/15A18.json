@@ -1,0 +1,14 @@
+{
+  "id": "msc:15A18",
+  "name": "15A18 Eigenvalues, singular values, and eigenvectors",
+  "code": "15A18",
+  "level": "five",
+  "parent": "15Axx",
+  "top": "15",
+  "text": "Eigenvalues, singular values, and eigenvectors",
+  "description": "Eigenvalues, singular values, and eigenvectors",
+  "body": "15A18\nEigenvalues, singular values, and eigenvectors\nEigenvalues, singular values, and eigenvectors",
+  "defs": [
+    "15A18"
+  ]
+}

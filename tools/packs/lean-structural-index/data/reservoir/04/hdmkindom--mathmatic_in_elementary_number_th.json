@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:hdmkindom/mathmatic_in_elementary_number_th",
+  "name": "mathmatic_in_elementary_number_th",
+  "owner": "hdmkindom",
+  "full_name": "hdmkindom/mathmatic_in_elementary_number_th",
+  "repo_url": "https://github.com/hdmkindom/mathmatic_in_elementary_number_th",
+  "git_url": "https://github.com/hdmkindom/mathmatic_in_elementary_number_th",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "初等数论讲义的形式化证明 by lean4",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=3",
+  "created_at_text": "created=2025-09-17T16:42:30Z",
+  "updated_at_text": "updated=2025-09-23T15:41:11Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.24.0-rc1",
+  "revision": "6e6f806f88733f3d4949db1a03e79fec0d39e135",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "mathmatic_in_elementary_number_th\nhdmkindom/mathmatic_in_elementary_number_th\n初等数论讲义的形式化证明 by lean4\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.24.0-rc1\nrepo https://github.com/hdmkindom/mathmatic_in_elementary_number_th\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=3\nupdated updated=2025-09-23T15:41:11Z",
+  "defs": [
+    "mathmatic_in_elementary_number_th",
+    "hdmkindom/mathmatic_in_elementary_number_th"
+  ]
+}

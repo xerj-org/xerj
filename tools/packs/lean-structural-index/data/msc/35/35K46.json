@@ -1,0 +1,14 @@
+{
+  "id": "msc:35K46",
+  "name": "35K46 Initial value problems for higher-order parabolic systems",
+  "code": "35K46",
+  "level": "five",
+  "parent": "35Kxx",
+  "top": "35",
+  "text": "Initial value problems for higher-order parabolic systems",
+  "description": "Initial value problems for higher-order parabolic systems",
+  "body": "35K46\nInitial value problems for higher-order parabolic systems\nInitial value problems for higher-order parabolic systems",
+  "defs": [
+    "35K46"
+  ]
+}

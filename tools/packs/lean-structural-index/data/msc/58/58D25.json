@@ -1,0 +1,14 @@
+{
+  "id": "msc:58D25",
+  "name": "58D25 Equations in function spaces; evolution equations",
+  "code": "58D25",
+  "level": "five",
+  "parent": "58Dxx",
+  "top": "58",
+  "text": "Equations in function spaces; evolution equations",
+  "description": "Equations in function spaces; evolution equations [See also 34Gxx, 35K90, 35L90, 35R15, 37Lxx, 47Jxx]",
+  "body": "58D25\nEquations in function spaces; evolution equations\nEquations in function spaces; evolution equations [See also 34Gxx, 35K90, 35L90, 35R15, 37Lxx, 47Jxx]",
+  "defs": [
+    "58D25"
+  ]
+}

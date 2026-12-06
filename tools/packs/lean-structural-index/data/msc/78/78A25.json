@@ -1,0 +1,14 @@
+{
+  "id": "msc:78A25",
+  "name": "78A25 Electromagnetic theory (general)",
+  "code": "78A25",
+  "level": "five",
+  "parent": "78Axx",
+  "top": "78",
+  "text": "Electromagnetic theory (general)",
+  "description": "Electromagnetic theory (general)",
+  "body": "78A25\nElectromagnetic theory (general)\nElectromagnetic theory (general)",
+  "defs": [
+    "78A25"
+  ]
+}

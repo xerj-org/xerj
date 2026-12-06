@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:Verified-zkEVM/Clean",
+  "name": "Clean",
+  "owner": "Verified-zkEVM",
+  "full_name": "Verified-zkEVM/Clean",
+  "repo_url": "https://github.com/Verified-zkEVM/clean",
+  "git_url": "https://github.com/Verified-zkEVM/clean",
+  "default_branch": "main",
+  "homepage": "https://clean.zksecurity.xyz",
+  "description": "Lean circuit DSL",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=210",
+  "created_at_text": "created=2024-08-01T10:06:04Z",
+  "updated_at_text": "updated=2026-11-30T12:41:19Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.35.0",
+  "revision": "f8b5502aa4d96a9c06a0e8ae1261e869ecc3fb6f",
+  "dependencies": [
+    "CompPoly@0.0.0",
+    "leanprover-community/mathlib@0.0.0",
+    "CompElliptic@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Clean\nVerified-zkEVM/Clean\nLean circuit DSL\nlicense MIT\ntoolchain leanprover/lean4:v4.35.0\nrepo https://github.com/Verified-zkEVM/clean\nkeywords \nmsc \ndependencies CompPoly@0.0.0 leanprover-community/mathlib@0.0.0 CompElliptic@0.0.0\nstars stars=210\nupdated updated=2026-11-30T12:41:19Z",
+  "defs": [
+    "Clean",
+    "Verified-zkEVM/Clean"
+  ]
+}

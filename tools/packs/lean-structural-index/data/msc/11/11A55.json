@@ -1,0 +1,14 @@
+{
+  "id": "msc:11A55",
+  "name": "11A55 Continued fractions",
+  "code": "11A55",
+  "level": "five",
+  "parent": "11Axx",
+  "top": "11",
+  "text": "Continued fractions",
+  "description": "Continued fractions \\{For approximation results, see 11J70\\} [See also 11K50, 30B70, 40A15]",
+  "body": "11A55\nContinued fractions\nContinued fractions \\{For approximation results, see 11J70\\} [See also 11K50, 30B70, 40A15]",
+  "defs": [
+    "11A55"
+  ]
+}

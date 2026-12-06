@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:pandaman64/lean-regex",
+  "name": "lean-regex",
+  "owner": "pandaman64",
+  "full_name": "pandaman64/lean-regex",
+  "repo_url": "https://github.com/pandaman64/lean-regex",
+  "git_url": "https://github.com/pandaman64/lean-regex",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=114",
+  "created_at_text": "created=2023-12-29T06:52:18Z",
+  "updated_at_text": "updated=2026-11-23T19:21:20Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "",
+  "revision": "b268c97d00d171eef2989c27af9687f93af24f80",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "lean-regex\npandaman64/lean-regex\n\nlicense Apache-2.0\ntoolchain \nrepo https://github.com/pandaman64/lean-regex\nkeywords \nmsc \ndependencies \nstars stars=114\nupdated updated=2026-11-23T19:21:20Z",
+  "defs": [
+    "lean-regex",
+    "pandaman64/lean-regex"
+  ]
+}

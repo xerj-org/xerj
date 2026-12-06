@@ -1,0 +1,14 @@
+{
+  "id": "msc:35S35",
+  "name": "35S35 Topological aspects for pseudodifferential operators in context of PDEs: intersection cohomology, stratified sets, etc.",
+  "code": "35S35",
+  "level": "five",
+  "parent": "35Sxx",
+  "top": "35",
+  "text": "Topological aspects for pseudodifferential operators in context of PDEs: intersection cohomology, stratified sets, etc.",
+  "description": "Topological aspects for pseudodifferential operators in context of PDEs: intersection cohomology, stratified sets, etc. [See also 32C38, 32S40, 32S60, 58J15]",
+  "body": "35S35\nTopological aspects for pseudodifferential operators in context of PDEs: intersection cohomology, stratified sets, etc.\nTopological aspects for pseudodifferential operators in context of PDEs: intersection cohomology, stratified sets, etc. [See also 32C38, 32S40, 32S60, 58J15]",
+  "defs": [
+    "35S35"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:47L25",
+  "name": "47L25 Operator spaces (= matricially normed spaces)",
+  "code": "47L25",
+  "level": "five",
+  "parent": "47Lxx",
+  "top": "47",
+  "text": "Operator spaces (= matricially normed spaces)",
+  "description": "Operator spaces (= matricially normed spaces) [See also 46L07]",
+  "body": "47L25\nOperator spaces (= matricially normed spaces)\nOperator spaces (= matricially normed spaces) [See also 46L07]",
+  "defs": [
+    "47L25"
+  ]
+}

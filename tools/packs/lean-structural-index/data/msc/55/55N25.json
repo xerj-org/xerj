@@ -1,0 +1,14 @@
+{
+  "id": "msc:55N25",
+  "name": "55N25 Homology with local coefficients, equivariant cohomology",
+  "code": "55N25",
+  "level": "five",
+  "parent": "55Nxx",
+  "top": "55",
+  "text": "Homology with local coefficients, equivariant cohomology",
+  "description": "Homology with local coefficients, equivariant cohomology",
+  "body": "55N25\nHomology with local coefficients, equivariant cohomology\nHomology with local coefficients, equivariant cohomology",
+  "defs": [
+    "55N25"
+  ]
+}

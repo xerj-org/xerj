@@ -1,0 +1,14 @@
+{
+  "id": "msc:11G07",
+  "name": "11G07 Elliptic curves over local fields",
+  "code": "11G07",
+  "level": "five",
+  "parent": "11Gxx",
+  "top": "11",
+  "text": "Elliptic curves over local fields",
+  "description": "Elliptic curves over local fields [See also 14G20, 14H52]",
+  "body": "11G07\nElliptic curves over local fields\nElliptic curves over local fields [See also 14G20, 14H52]",
+  "defs": [
+    "11G07"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:Anderssorby/SDL",
+  "name": "SDL",
+  "owner": "Anderssorby",
+  "full_name": "Anderssorby/SDL",
+  "repo_url": "https://github.com/Anderssorby/SDL.lean",
+  "git_url": "https://github.com/Anderssorby/SDL.lean",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "SDL2 bindings for lean",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=24",
+  "created_at_text": "created=2021-12-30T10:22:34Z",
+  "updated_at_text": "updated=2026-02-24T10:40:47Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.26.0",
+  "revision": "8d15cba565d8a8208b620e2ef954be25a9feedcb",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "SDL\nAnderssorby/SDL\nSDL2 bindings for lean\nlicense MIT\ntoolchain leanprover/lean4:v4.26.0\nrepo https://github.com/Anderssorby/SDL.lean\nkeywords \nmsc \ndependencies \nstars stars=24\nupdated updated=2026-02-24T10:40:47Z",
+  "defs": [
+    "SDL",
+    "Anderssorby/SDL"
+  ]
+}

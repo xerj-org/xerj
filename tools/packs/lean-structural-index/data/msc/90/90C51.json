@@ -1,0 +1,14 @@
+{
+  "id": "msc:90C51",
+  "name": "90C51 Interior-point methods",
+  "code": "90C51",
+  "level": "five",
+  "parent": "90Cxx",
+  "top": "90",
+  "text": "Interior-point methods",
+  "description": "Interior-point methods",
+  "body": "90C51\nInterior-point methods\nInterior-point methods",
+  "defs": [
+    "90C51"
+  ]
+}

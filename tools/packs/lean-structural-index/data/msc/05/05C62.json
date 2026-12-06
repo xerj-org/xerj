@@ -1,0 +1,14 @@
+{
+  "id": "msc:05C62",
+  "name": "05C62 Graph representations (geometric and intersection representations, etc.)",
+  "code": "05C62",
+  "level": "five",
+  "parent": "05Cxx",
+  "top": "05",
+  "text": "Graph representations (geometric and intersection representations, etc.)",
+  "description": "Graph representations (geometric and intersection representations, etc.) \\{For graph drawing, see also 68R10\\}",
+  "body": "05C62\nGraph representations (geometric and intersection representations, etc.)\nGraph representations (geometric and intersection representations, etc.) \\{For graph drawing, see also 68R10\\}",
+  "defs": [
+    "05C62"
+  ]
+}

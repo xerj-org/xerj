@@ -1,0 +1,14 @@
+{
+  "id": "msc:22F10",
+  "name": "22F10 Measurable group actions",
+  "code": "22F10",
+  "level": "five",
+  "parent": "22Fxx",
+  "top": "22",
+  "text": "Measurable group actions",
+  "description": "Measurable group actions [See also 22D40, 28Dxx, 37Axx]",
+  "body": "22F10\nMeasurable group actions\nMeasurable group actions [See also 22D40, 28Dxx, 37Axx]",
+  "defs": [
+    "22F10"
+  ]
+}

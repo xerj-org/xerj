@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:djvelleman/htpi",
+  "name": "htpi",
+  "owner": "djvelleman",
+  "full_name": "djvelleman/htpi",
+  "repo_url": "https://github.com/djvelleman/HTPILeanPackage",
+  "git_url": "https://github.com/djvelleman/HTPILeanPackage",
+  "default_branch": "master",
+  "homepage": "https://djvelleman.github.io/HTPIwL/",
+  "description": "Lean package for \"How To Prove It with Lean\", a companion to the book \"How To Prove It\"",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=45",
+  "created_at_text": "created=2022-09-27T13:39:37Z",
+  "updated_at_text": "updated=2026-11-23T19:19:24Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.33.0",
+  "revision": "0df4435fb0be652b90821f81b1cda252970b996a",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "htpi\ndjvelleman/htpi\nLean package for \"How To Prove It with Lean\", a companion to the book \"How To Prove It\"\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.33.0\nrepo https://github.com/djvelleman/HTPILeanPackage\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=45\nupdated updated=2026-11-23T19:19:24Z",
+  "defs": [
+    "htpi",
+    "djvelleman/htpi"
+  ]
+}

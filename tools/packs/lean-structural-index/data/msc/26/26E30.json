@@ -1,0 +1,14 @@
+{
+  "id": "msc:26E30",
+  "name": "26E30 Non-Archimedean analysis",
+  "code": "26E30",
+  "level": "five",
+  "parent": "26Exx",
+  "top": "26",
+  "text": "Non-Archimedean analysis",
+  "description": "Non-Archimedean analysis [See also 12J25]",
+  "body": "26E30\nNon-Archimedean analysis\nNon-Archimedean analysis [See also 12J25]",
+  "defs": [
+    "26E30"
+  ]
+}

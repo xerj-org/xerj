@@ -1,0 +1,14 @@
+{
+  "id": "msc:92D20",
+  "name": "92D20 Protein sequences, DNA sequences",
+  "code": "92D20",
+  "level": "five",
+  "parent": "92Dxx",
+  "top": "92",
+  "text": "Protein sequences, DNA sequences",
+  "description": "Protein sequences, DNA sequences",
+  "body": "92D20\nProtein sequences, DNA sequences\nProtein sequences, DNA sequences",
+  "defs": [
+    "92D20"
+  ]
+}

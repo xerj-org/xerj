@@ -1,0 +1,14 @@
+{
+  "id": "msc:52B15",
+  "name": "52B15 Symmetry properties of polytopes",
+  "code": "52B15",
+  "level": "five",
+  "parent": "52Bxx",
+  "top": "52",
+  "text": "Symmetry properties of polytopes",
+  "description": "Symmetry properties of polytopes",
+  "body": "52B15\nSymmetry properties of polytopes\nSymmetry properties of polytopes",
+  "defs": [
+    "52B15"
+  ]
+}

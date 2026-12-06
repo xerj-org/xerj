@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:CAIMEOX/json-schema",
+  "name": "json-schema",
+  "owner": "CAIMEOX",
+  "full_name": "CAIMEOX/json-schema",
+  "repo_url": "https://github.com/CAIMEOX/json-schema-lean",
+  "git_url": "https://github.com/CAIMEOX/json-schema-lean",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Json Schema lean implementation",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=8",
+  "created_at_text": "created=2024-02-29T09:02:57Z",
+  "updated_at_text": "updated=2026-03-11T23:28:19Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.25.1",
+  "revision": "5396be8548725cf52eee71bd4643e818a793e07a",
+  "dependencies": [
+    "Regex@0.0.0",
+    "lean-uri@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=3",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "json-schema\nCAIMEOX/json-schema\nJson Schema lean implementation\nlicense MIT\ntoolchain leanprover/lean4:v4.25.1\nrepo https://github.com/CAIMEOX/json-schema-lean\nkeywords \nmsc \ndependencies Regex@0.0.0 lean-uri@0.0.0\nstars stars=8\nupdated updated=2026-03-11T23:28:19Z",
+  "defs": [
+    "json-schema",
+    "CAIMEOX/json-schema"
+  ]
+}

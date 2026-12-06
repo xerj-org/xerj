@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:dwrensha/maze",
+  "name": "maze",
+  "owner": "dwrensha",
+  "full_name": "dwrensha/maze",
+  "repo_url": "https://github.com/dwrensha/lean4-maze",
+  "git_url": "https://github.com/dwrensha/lean4-maze",
+  "default_branch": "main",
+  "homepage": "https://live.lean-lang.org/#url=https%3A%2F%2Fraw.githubusercontent.com%2Fdwrensha%2Flean4-maze%2Fmain%2FMaze.lean",
+  "description": "maze game encoded in Lean 4 syntax",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=73",
+  "created_at_text": "created=2021-05-30T21:16:32Z",
+  "updated_at_text": "updated=2026-10-09T02:03:03Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.22.0-rc2",
+  "revision": "fb7e61cb1a224ead7eac95de1511620861cd44fe",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "maze\ndwrensha/maze\nmaze game encoded in Lean 4 syntax\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.22.0-rc2\nrepo https://github.com/dwrensha/lean4-maze\nkeywords \nmsc \ndependencies \nstars stars=73\nupdated updated=2026-10-09T02:03:03Z",
+  "defs": [
+    "maze",
+    "dwrensha/maze"
+  ]
+}

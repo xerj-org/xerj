@@ -1,0 +1,14 @@
+{
+  "id": "msc:03D40",
+  "name": "03D40 Word problems, etc. in computability and recursion theory",
+  "code": "03D40",
+  "level": "five",
+  "parent": "03Dxx",
+  "top": "03",
+  "text": "Word problems, etc. in computability and recursion theory",
+  "description": "Word problems, etc. in computability and recursion theory [See also 06B25, 08A50, 20F10, 68R15]",
+  "body": "03D40\nWord problems, etc. in computability and recursion theory\nWord problems, etc. in computability and recursion theory [See also 06B25, 08A50, 20F10, 68R15]",
+  "defs": [
+    "03D40"
+  ]
+}

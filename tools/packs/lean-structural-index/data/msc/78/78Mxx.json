@@ -1,0 +1,14 @@
+{
+  "id": "msc:78Mxx",
+  "name": "78Mxx Basic methods for problems in optics and electromagnetic theory",
+  "code": "78Mxx",
+  "level": "three",
+  "parent": "78-XX",
+  "top": "78",
+  "text": "Basic methods for problems in optics and electromagnetic theory",
+  "description": "Basic methods for problems in optics and electromagnetic theory [See also 65-XX]",
+  "body": "78Mxx\nBasic methods for problems in optics and electromagnetic theory\nBasic methods for problems in optics and electromagnetic theory [See also 65-XX]",
+  "defs": [
+    "78Mxx"
+  ]
+}

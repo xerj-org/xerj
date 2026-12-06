@@ -1,0 +1,14 @@
+{
+  "id": "msc:35Q89",
+  "name": "35Q89 PDEs in connection with mean field game theory",
+  "code": "35Q89",
+  "level": "five",
+  "parent": "35Qxx",
+  "top": "35",
+  "text": "PDEs in connection with mean field game theory",
+  "description": "PDEs in connection with mean field game theory \\{For calculus of variations and optimal control, see 49N80; for game theory, see 91A16\\}",
+  "body": "35Q89\nPDEs in connection with mean field game theory\nPDEs in connection with mean field game theory \\{For calculus of variations and optimal control, see 49N80; for game theory, see 91A16\\}",
+  "defs": [
+    "35Q89"
+  ]
+}

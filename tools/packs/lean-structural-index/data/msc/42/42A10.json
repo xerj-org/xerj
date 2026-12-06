@@ -1,0 +1,14 @@
+{
+  "id": "msc:42A10",
+  "name": "42A10 Trigonometric approximation",
+  "code": "42A10",
+  "level": "five",
+  "parent": "42Axx",
+  "top": "42",
+  "text": "Trigonometric approximation",
+  "description": "Trigonometric approximation",
+  "body": "42A10\nTrigonometric approximation\nTrigonometric approximation",
+  "defs": [
+    "42A10"
+  ]
+}

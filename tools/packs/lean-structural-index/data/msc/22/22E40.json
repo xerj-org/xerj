@@ -1,0 +1,14 @@
+{
+  "id": "msc:22E40",
+  "name": "22E40 Discrete subgroups of Lie groups",
+  "code": "22E40",
+  "level": "five",
+  "parent": "22Exx",
+  "top": "22",
+  "text": "Discrete subgroups of Lie groups",
+  "description": "Discrete subgroups of Lie groups [See also 20Hxx, 32Nxx]",
+  "body": "22E40\nDiscrete subgroups of Lie groups\nDiscrete subgroups of Lie groups [See also 20Hxx, 32Nxx]",
+  "defs": [
+    "22E40"
+  ]
+}

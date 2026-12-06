@@ -1,0 +1,14 @@
+{
+  "id": "msc:82D10",
+  "name": "82D10 Statistical mechanics of plasmas",
+  "code": "82D10",
+  "level": "five",
+  "parent": "82Dxx",
+  "top": "82",
+  "text": "Statistical mechanics of plasmas",
+  "description": "Statistical mechanics of plasmas",
+  "body": "82D10\nStatistical mechanics of plasmas\nStatistical mechanics of plasmas",
+  "defs": [
+    "82D10"
+  ]
+}

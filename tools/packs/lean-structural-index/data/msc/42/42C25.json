@@ -1,0 +1,14 @@
+{
+  "id": "msc:42C25",
+  "name": "42C25 Uniqueness and localization for orthogonal series",
+  "code": "42C25",
+  "level": "five",
+  "parent": "42Cxx",
+  "top": "42",
+  "text": "Uniqueness and localization for orthogonal series",
+  "description": "Uniqueness and localization for orthogonal series",
+  "body": "42C25\nUniqueness and localization for orthogonal series\nUniqueness and localization for orthogonal series",
+  "defs": [
+    "42C25"
+  ]
+}

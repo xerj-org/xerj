@@ -1,0 +1,14 @@
+{
+  "id": "msc:26A36",
+  "name": "26A36 Antidifferentiation",
+  "code": "26A36",
+  "level": "five",
+  "parent": "26Axx",
+  "top": "26",
+  "text": "Antidifferentiation",
+  "description": "Antidifferentiation",
+  "body": "26A36\nAntidifferentiation\nAntidifferentiation",
+  "defs": [
+    "26A36"
+  ]
+}

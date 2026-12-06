@@ -1,0 +1,14 @@
+{
+  "id": "msc:05C25",
+  "name": "05C25 Graphs and abstract algebra (groups, rings, fields, etc.)",
+  "code": "05C25",
+  "level": "five",
+  "parent": "05Cxx",
+  "top": "05",
+  "text": "Graphs and abstract algebra (groups, rings, fields, etc.)",
+  "description": "Graphs and abstract algebra (groups, rings, fields, etc.) [See also 20F65]",
+  "body": "05C25\nGraphs and abstract algebra (groups, rings, fields, etc.)\nGraphs and abstract algebra (groups, rings, fields, etc.) [See also 20F65]",
+  "defs": [
+    "05C25"
+  ]
+}

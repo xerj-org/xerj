@@ -1,0 +1,14 @@
+{
+  "id": "msc:31Axx",
+  "name": "31Axx Two-dimensional potential theory",
+  "code": "31Axx",
+  "level": "three",
+  "parent": "31-XX",
+  "top": "31",
+  "text": "Two-dimensional potential theory",
+  "description": "Two-dimensional potential theory",
+  "body": "31Axx\nTwo-dimensional potential theory\nTwo-dimensional potential theory",
+  "defs": [
+    "31Axx"
+  ]
+}

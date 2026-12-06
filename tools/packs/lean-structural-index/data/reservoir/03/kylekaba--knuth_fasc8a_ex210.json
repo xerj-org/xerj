@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:kylekaba/knuth_fasc8a_ex210",
+  "name": "knuth_fasc8a_ex210",
+  "owner": "kylekaba",
+  "full_name": "kylekaba/knuth_fasc8a_ex210",
+  "repo_url": "https://github.com/kylekaba/knuth-fasc8a-ex210",
+  "git_url": "https://github.com/kylekaba/knuth-fasc8a-ex210",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "LLM-assisted mathematical results for Exercise 210 from Donald Knuth's \"The Art of Computer Programming Volume 4 Pre-Fasicle 8A",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2026-06-24T23:36:22Z",
+  "updated_at_text": "updated=2026-07-07T16:39:43Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.31.0",
+  "revision": "54412412e193ab398b202ed97ed815c3f3a9775b",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "knuth_fasc8a_ex210\nkylekaba/knuth_fasc8a_ex210\nLLM-assisted mathematical results for Exercise 210 from Donald Knuth's \"The Art of Computer Programming Volume 4 Pre-Fasicle 8A\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.31.0\nrepo https://github.com/kylekaba/knuth-fasc8a-ex210\nkeywords \nmsc \ndependencies \nstars stars=2\nupdated updated=2026-07-07T16:39:43Z",
+  "defs": [
+    "knuth_fasc8a_ex210",
+    "kylekaba/knuth_fasc8a_ex210"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:hhu-adam/i18n",
+  "name": "i18n",
+  "owner": "hhu-adam",
+  "full_name": "hhu-adam/i18n",
+  "repo_url": "https://github.com/hhu-adam/lean-i18n",
+  "git_url": "https://github.com/hhu-adam/lean-i18n",
+  "default_branch": "main",
+  "homepage": "https://reservoir.lean-lang.org/@hhu-adam/i18n",
+  "description": "i18n library for Lean.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=15",
+  "created_at_text": "created=2024-02-28T23:09:52Z",
+  "updated_at_text": "updated=2026-11-28T20:19:57Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "revision": "b932dae1f0872da19f53594ddb922fead0d7b793",
+  "dependencies": [
+    "leanprover-community/batteries@0.0.0",
+    "leanprover/Cli@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "i18n\nhhu-adam/i18n\ni18n library for Lean.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.36.0\nrepo https://github.com/hhu-adam/lean-i18n\nkeywords \nmsc \ndependencies leanprover-community/batteries@0.0.0 leanprover/Cli@0.0.0\nstars stars=15\nupdated updated=2026-11-28T20:19:57Z",
+  "defs": [
+    "i18n",
+    "hhu-adam/i18n"
+  ]
+}

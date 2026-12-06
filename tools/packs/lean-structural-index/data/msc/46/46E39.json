@@ -1,0 +1,14 @@
+{
+  "id": "msc:46E39",
+  "name": "46E39 Sobolev (and similar kinds of) spaces of functions of discrete variables",
+  "code": "46E39",
+  "level": "five",
+  "parent": "46Exx",
+  "top": "46",
+  "text": "Sobolev (and similar kinds of) spaces of functions of discrete variables",
+  "description": "Sobolev (and similar kinds of) spaces of functions of discrete variables",
+  "body": "46E39\nSobolev (and similar kinds of) spaces of functions of discrete variables\nSobolev (and similar kinds of) spaces of functions of discrete variables",
+  "defs": [
+    "46E39"
+  ]
+}

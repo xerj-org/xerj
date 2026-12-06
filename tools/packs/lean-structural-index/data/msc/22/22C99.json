@@ -1,0 +1,14 @@
+{
+  "id": "msc:22C99",
+  "name": "22C99 Compact groups",
+  "code": "22C99",
+  "level": "five",
+  "parent": "22Cxx",
+  "top": "22",
+  "text": "Compact groups",
+  "description": "None of the above, but in this section",
+  "body": "22C99\nCompact groups\nNone of the above, but in this section",
+  "defs": [
+    "22C99"
+  ]
+}

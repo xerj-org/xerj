@@ -1,0 +1,14 @@
+{
+  "id": "msc:14P15",
+  "name": "14P15 Real-analytic and semi-analytic sets",
+  "code": "14P15",
+  "level": "five",
+  "parent": "14Pxx",
+  "top": "14",
+  "text": "Real-analytic and semi-analytic sets",
+  "description": "Real-analytic and semi-analytic sets [See also 32B20, 32C05]",
+  "body": "14P15\nReal-analytic and semi-analytic sets\nReal-analytic and semi-analytic sets [See also 32B20, 32C05]",
+  "defs": [
+    "14P15"
+  ]
+}

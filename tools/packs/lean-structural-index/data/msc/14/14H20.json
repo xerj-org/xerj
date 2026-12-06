@@ -1,0 +1,14 @@
+{
+  "id": "msc:14H20",
+  "name": "14H20 Singularities of curves, local rings",
+  "code": "14H20",
+  "level": "five",
+  "parent": "14Hxx",
+  "top": "14",
+  "text": "Singularities of curves, local rings",
+  "description": "Singularities of curves, local rings [See also 13Hxx, 14B05]",
+  "body": "14H20\nSingularities of curves, local rings\nSingularities of curves, local rings [See also 13Hxx, 14B05]",
+  "defs": [
+    "14H20"
+  ]
+}

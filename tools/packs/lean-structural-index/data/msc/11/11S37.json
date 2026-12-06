@@ -1,0 +1,14 @@
+{
+  "id": "msc:11S37",
+  "name": "11S37 Langlands-Weil conjectures, nonabelian class field theory",
+  "code": "11S37",
+  "level": "five",
+  "parent": "11Sxx",
+  "top": "11",
+  "text": "Langlands-Weil conjectures, nonabelian class field theory",
+  "description": "Langlands-Weil conjectures, nonabelian class field theory [See also 11Fxx, 22E50]",
+  "body": "11S37\nLanglands-Weil conjectures, nonabelian class field theory\nLanglands-Weil conjectures, nonabelian class field theory [See also 11Fxx, 22E50]",
+  "defs": [
+    "11S37"
+  ]
+}

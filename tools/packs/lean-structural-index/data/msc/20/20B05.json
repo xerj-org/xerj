@@ -1,0 +1,14 @@
+{
+  "id": "msc:20B05",
+  "name": "20B05 General theory for finite permutation groups",
+  "code": "20B05",
+  "level": "five",
+  "parent": "20Bxx",
+  "top": "20",
+  "text": "General theory for finite permutation groups",
+  "description": "General theory for finite permutation groups",
+  "body": "20B05\nGeneral theory for finite permutation groups\nGeneral theory for finite permutation groups",
+  "defs": [
+    "20B05"
+  ]
+}

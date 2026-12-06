@@ -1,0 +1,14 @@
+{
+  "id": "msc:47L07",
+  "name": "47L07 Convex sets and cones of operators",
+  "code": "47L07",
+  "level": "five",
+  "parent": "47Lxx",
+  "top": "47",
+  "text": "Convex sets and cones of operators",
+  "description": "Convex sets and cones of operators [See also 46A55]",
+  "body": "47L07\nConvex sets and cones of operators\nConvex sets and cones of operators [See also 46A55]",
+  "defs": [
+    "47L07"
+  ]
+}

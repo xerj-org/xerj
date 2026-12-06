@@ -1,0 +1,14 @@
+{
+  "id": "msc:51B10",
+  "name": "51B10 Möbius geometries",
+  "code": "51B10",
+  "level": "five",
+  "parent": "51Bxx",
+  "top": "51",
+  "text": "Möbius geometries",
+  "description": "Möbius geometries",
+  "body": "51B10\nMöbius geometries\nMöbius geometries",
+  "defs": [
+    "51B10"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:51P99",
+  "name": "51P99 Classical or axiomatic geometry and physics",
+  "code": "51P99",
+  "level": "five",
+  "parent": "51Pxx",
+  "top": "51",
+  "text": "Classical or axiomatic geometry and physics",
+  "description": "None of the above, but in this section",
+  "body": "51P99\nClassical or axiomatic geometry and physics\nNone of the above, but in this section",
+  "defs": [
+    "51P99"
+  ]
+}

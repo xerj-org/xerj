@@ -1,0 +1,14 @@
+{
+  "id": "msc:47A40",
+  "name": "47A40 Scattering theory of linear operators",
+  "code": "47A40",
+  "level": "five",
+  "parent": "47Axx",
+  "top": "47",
+  "text": "Scattering theory of linear operators",
+  "description": "Scattering theory of linear operators [See also 34L25, 35P25, 37K15, 58J50, 81Uxx]",
+  "body": "47A40\nScattering theory of linear operators\nScattering theory of linear operators [See also 34L25, 35P25, 37K15, 58J50, 81Uxx]",
+  "defs": [
+    "47A40"
+  ]
+}

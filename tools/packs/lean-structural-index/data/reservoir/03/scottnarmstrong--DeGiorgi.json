@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:scottnarmstrong/DeGiorgi",
+  "name": "DeGiorgi",
+  "owner": "scottnarmstrong",
+  "full_name": "scottnarmstrong/DeGiorgi",
+  "repo_url": "https://github.com/scottnarmstrong/DeGiorgi",
+  "git_url": "https://github.com/scottnarmstrong/DeGiorgi",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Lean 4 formalization of De Giorgi-Nash-Moser theory",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=43",
+  "created_at_text": "created=2026-04-07T15:04:15Z",
+  "updated_at_text": "updated=2026-11-12T13:49:11Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.29.0-rc6",
+  "revision": "4c1b3077d3782b24065184df4ba59501b2e56fc7",
+  "dependencies": [
+    "REPL@0.0.0",
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "DeGiorgi\nscottnarmstrong/DeGiorgi\nLean 4 formalization of De Giorgi-Nash-Moser theory\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.29.0-rc6\nrepo https://github.com/scottnarmstrong/DeGiorgi\nkeywords \nmsc \ndependencies REPL@0.0.0 mathlib@0.0.0\nstars stars=43\nupdated updated=2026-11-12T13:49:11Z",
+  "defs": [
+    "DeGiorgi",
+    "scottnarmstrong/DeGiorgi"
+  ]
+}

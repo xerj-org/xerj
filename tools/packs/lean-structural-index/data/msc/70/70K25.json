@@ -1,0 +1,14 @@
+{
+  "id": "msc:70K25",
+  "name": "70K25 Free motions for nonlinear problems in mechanics",
+  "code": "70K25",
+  "level": "five",
+  "parent": "70Kxx",
+  "top": "70",
+  "text": "Free motions for nonlinear problems in mechanics",
+  "description": "Free motions for nonlinear problems in mechanics",
+  "body": "70K25\nFree motions for nonlinear problems in mechanics\nFree motions for nonlinear problems in mechanics",
+  "defs": [
+    "70K25"
+  ]
+}

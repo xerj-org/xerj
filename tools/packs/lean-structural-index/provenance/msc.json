@@ -1,0 +1,21 @@
+{
+  "source_url": "https://msc2020.org/MSC_2020.csv",
+  "licence": "CC-BY-NC-SA-4.0",
+  "encoding": "cp1252",
+  "sha256": "f7c889354c202551fe01f89bad2ae95ccadec4c57ac1f6f9de38bbd658d3c78c",
+  "bytes": 797211,
+  "rows": 6603,
+  "by_level": {
+    "hyphen": 503,
+    "top": 63,
+    "five": 5503,
+    "three": 534
+  },
+  "top_level": 63,
+  "missing_parents": [],
+  "measured_at": "2026-12-01T09:45:02Z",
+  "tex_sha256": "ff79ec3154920b4515408ddb45c57dc4f1578e2ab109851a25fa20dfa37f9d3b",
+  "tex_bytes": 654402,
+  "tex_unique_codes": 6603,
+  "tex_csv_equal": true
+}

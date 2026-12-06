@@ -1,0 +1,14 @@
+{
+  "id": "msc:01-02",
+  "name": "01-02 Research exposition (monographs, survey articles) pertaining to history and biography",
+  "code": "01-02",
+  "level": "hyphen",
+  "parent": "01-XX",
+  "top": "01",
+  "text": "Research exposition (monographs, survey articles) pertaining to history and biography",
+  "description": "Research exposition (monographs, survey articles) pertaining to history and biography",
+  "body": "01-02\nResearch exposition (monographs, survey articles) pertaining to history and biography\nResearch exposition (monographs, survey articles) pertaining to history and biography",
+  "defs": [
+    "01-02"
+  ]
+}

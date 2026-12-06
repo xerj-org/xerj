@@ -1,0 +1,37 @@
+{
+  "id": "reservoir:fplaunchpad/sal",
+  "name": "sal",
+  "owner": "fplaunchpad",
+  "full_name": "fplaunchpad/sal",
+  "repo_url": "https://github.com/fplaunchpad/sal",
+  "git_url": "https://github.com/fplaunchpad/sal",
+  "default_branch": "main",
+  "homepage": "https://fplaunchpad.org/sal/",
+  "description": "Multimodal verification of Replicated Data Types in Lean",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=11",
+  "created_at_text": "created=2025-08-30T12:46:20Z",
+  "updated_at_text": "updated=2026-11-28T09:57:57Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.28.0",
+  "revision": "223d4976b28d7df249c6c9d91475557ff9f1d196",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0",
+    "Blaster@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "sal\nfplaunchpad/sal\nMultimodal verification of Replicated Data Types in Lean\nlicense MIT\ntoolchain leanprover/lean4:v4.28.0\nrepo https://github.com/fplaunchpad/sal\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0 Blaster@0.0.0\nstars stars=11\nupdated updated=2026-11-28T09:57:57Z",
+  "defs": [
+    "sal",
+    "fplaunchpad/sal"
+  ]
+}

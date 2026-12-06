@@ -1,0 +1,14 @@
+{
+  "id": "msc:80M40",
+  "name": "80M40 Homogenization for problems in thermodynamics and heat transfer",
+  "code": "80M40",
+  "level": "five",
+  "parent": "80Mxx",
+  "top": "80",
+  "text": "Homogenization for problems in thermodynamics and heat transfer",
+  "description": "Homogenization for problems in thermodynamics and heat transfer",
+  "body": "80M40\nHomogenization for problems in thermodynamics and heat transfer\nHomogenization for problems in thermodynamics and heat transfer",
+  "defs": [
+    "80M40"
+  ]
+}

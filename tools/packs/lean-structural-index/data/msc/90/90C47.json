@@ -1,0 +1,14 @@
+{
+  "id": "msc:90C47",
+  "name": "90C47 Minimax problems in mathematical programming",
+  "code": "90C47",
+  "level": "five",
+  "parent": "90Cxx",
+  "top": "90",
+  "text": "Minimax problems in mathematical programming",
+  "description": "Minimax problems in mathematical programming [See also 49K35]",
+  "body": "90C47\nMinimax problems in mathematical programming\nMinimax problems in mathematical programming [See also 49K35]",
+  "defs": [
+    "90C47"
+  ]
+}

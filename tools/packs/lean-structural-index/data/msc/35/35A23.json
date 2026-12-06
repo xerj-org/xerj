@@ -1,0 +1,14 @@
+{
+  "id": "msc:35A23",
+  "name": "35A23 Inequalities applied to PDEs involving derivatives, differential and integral operators, or integrals",
+  "code": "35A23",
+  "level": "five",
+  "parent": "35Axx",
+  "top": "35",
+  "text": "Inequalities applied to PDEs involving derivatives, differential and integral operators, or integrals",
+  "description": "Inequalities applied to PDEs involving derivatives, differential and integral operators, or integrals",
+  "body": "35A23\nInequalities applied to PDEs involving derivatives, differential and integral operators, or integrals\nInequalities applied to PDEs involving derivatives, differential and integral operators, or integrals",
+  "defs": [
+    "35A23"
+  ]
+}

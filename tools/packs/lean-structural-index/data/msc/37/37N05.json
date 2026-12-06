@@ -1,0 +1,14 @@
+{
+  "id": "msc:37N05",
+  "name": "37N05 Dynamical systems in classical and celestial mechanics",
+  "code": "37N05",
+  "level": "five",
+  "parent": "37Nxx",
+  "top": "37",
+  "text": "Dynamical systems in classical and celestial mechanics",
+  "description": "Dynamical systems in classical and celestial mechanics [See mainly 70Fxx, 70Hxx, 70Kxx]",
+  "body": "37N05\nDynamical systems in classical and celestial mechanics\nDynamical systems in classical and celestial mechanics [See mainly 70Fxx, 70Hxx, 70Kxx]",
+  "defs": [
+    "37N05"
+  ]
+}

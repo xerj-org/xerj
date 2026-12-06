@@ -1,0 +1,14 @@
+{
+  "id": "msc:37C27",
+  "name": "37C27 Periodic orbits of vector fields and flows",
+  "code": "37C27",
+  "level": "five",
+  "parent": "37Cxx",
+  "top": "37",
+  "text": "Periodic orbits of vector fields and flows",
+  "description": "Periodic orbits of vector fields and flows",
+  "body": "37C27\nPeriodic orbits of vector fields and flows\nPeriodic orbits of vector fields and flows",
+  "defs": [
+    "37C27"
+  ]
+}

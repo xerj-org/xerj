@@ -1,0 +1,14 @@
+{
+  "id": "msc:20M25",
+  "name": "20M25 Semigroup rings, multiplicative semigroups of rings",
+  "code": "20M25",
+  "level": "five",
+  "parent": "20Mxx",
+  "top": "20",
+  "text": "Semigroup rings, multiplicative semigroups of rings",
+  "description": "Semigroup rings, multiplicative semigroups of rings [See also 16S36, 16Y60]",
+  "body": "20M25\nSemigroup rings, multiplicative semigroups of rings\nSemigroup rings, multiplicative semigroups of rings [See also 16S36, 16Y60]",
+  "defs": [
+    "20M25"
+  ]
+}

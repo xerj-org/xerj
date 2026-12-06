@@ -1,0 +1,14 @@
+{
+  "id": "msc:68-00",
+  "name": "68-00 General reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to computer science",
+  "code": "68-00",
+  "level": "hyphen",
+  "parent": "68-XX",
+  "top": "68",
+  "text": "General reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to computer science",
+  "description": "General reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to computer science",
+  "body": "68-00\nGeneral reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to computer science\nGeneral reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to computer science",
+  "defs": [
+    "68-00"
+  ]
+}

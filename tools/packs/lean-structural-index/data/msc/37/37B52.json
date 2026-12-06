@@ -1,0 +1,14 @@
+{
+  "id": "msc:37B52",
+  "name": "37B52 Tiling dynamics",
+  "code": "37B52",
+  "level": "five",
+  "parent": "37Bxx",
+  "top": "37",
+  "text": "Tiling dynamics",
+  "description": "Tiling dynamics",
+  "body": "37B52\nTiling dynamics\nTiling dynamics",
+  "defs": [
+    "37B52"
+  ]
+}

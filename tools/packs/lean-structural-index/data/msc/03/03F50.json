@@ -1,0 +1,14 @@
+{
+  "id": "msc:03F50",
+  "name": "03F50 Metamathematics of constructive systems",
+  "code": "03F50",
+  "level": "five",
+  "parent": "03Fxx",
+  "top": "03",
+  "text": "Metamathematics of constructive systems",
+  "description": "Metamathematics of constructive systems",
+  "body": "03F50\nMetamathematics of constructive systems\nMetamathematics of constructive systems",
+  "defs": [
+    "03F50"
+  ]
+}

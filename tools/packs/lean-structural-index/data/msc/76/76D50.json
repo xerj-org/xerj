@@ -1,0 +1,14 @@
+{
+  "id": "msc:76D50",
+  "name": "76D50 Stratification effects in viscous fluids",
+  "code": "76D50",
+  "level": "five",
+  "parent": "76Dxx",
+  "top": "76",
+  "text": "Stratification effects in viscous fluids",
+  "description": "Stratification effects in viscous fluids",
+  "body": "76D50\nStratification effects in viscous fluids\nStratification effects in viscous fluids",
+  "defs": [
+    "76D50"
+  ]
+}

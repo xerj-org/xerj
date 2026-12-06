@@ -1,0 +1,14 @@
+{
+  "id": "msc:35B50",
+  "name": "35B50 Maximum principles in context of PDEs",
+  "code": "35B50",
+  "level": "five",
+  "parent": "35Bxx",
+  "top": "35",
+  "text": "Maximum principles in context of PDEs",
+  "description": "Maximum principles in context of PDEs",
+  "body": "35B50\nMaximum principles in context of PDEs\nMaximum principles in context of PDEs",
+  "defs": [
+    "35B50"
+  ]
+}

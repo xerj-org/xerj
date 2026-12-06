@@ -1,0 +1,14 @@
+{
+  "id": "msc:49K30",
+  "name": "49K30 Optimality conditions for solutions belonging to restricted classes (Lipschitz controls, bang-bang controls, etc.)",
+  "code": "49K30",
+  "level": "five",
+  "parent": "49Kxx",
+  "top": "49",
+  "text": "Optimality conditions for solutions belonging to restricted classes (Lipschitz controls, bang-bang controls, etc.)",
+  "description": "Optimality conditions for solutions belonging to restricted classes (Lipschitz controls, bang-bang controls, etc.)",
+  "body": "49K30\nOptimality conditions for solutions belonging to restricted classes (Lipschitz controls, bang-bang controls, etc.)\nOptimality conditions for solutions belonging to restricted classes (Lipschitz controls, bang-bang controls, etc.)",
+  "defs": [
+    "49K30"
+  ]
+}

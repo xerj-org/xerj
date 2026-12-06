@@ -1,0 +1,14 @@
+{
+  "id": "msc:11A41",
+  "name": "11A41 Primes",
+  "code": "11A41",
+  "level": "five",
+  "parent": "11Axx",
+  "top": "11",
+  "text": "Primes",
+  "description": "Primes",
+  "body": "11A41\nPrimes\nPrimes",
+  "defs": [
+    "11A41"
+  ]
+}

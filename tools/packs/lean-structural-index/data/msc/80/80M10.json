@@ -1,0 +1,14 @@
+{
+  "id": "msc:80M10",
+  "name": "80M10 Finite element, Galerkin and related methods applied to problems in thermodynamics and heat transfer",
+  "code": "80M10",
+  "level": "five",
+  "parent": "80Mxx",
+  "top": "80",
+  "text": "Finite element, Galerkin and related methods applied to problems in thermodynamics and heat transfer",
+  "description": "Finite element, Galerkin and related methods applied to problems in thermodynamics and heat transfer",
+  "body": "80M10\nFinite element, Galerkin and related methods applied to problems in thermodynamics and heat transfer\nFinite element, Galerkin and related methods applied to problems in thermodynamics and heat transfer",
+  "defs": [
+    "80M10"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:39Bxx",
+  "name": "39Bxx Functional equations and inequalities",
+  "code": "39Bxx",
+  "level": "three",
+  "parent": "39-XX",
+  "top": "39",
+  "text": "Functional equations and inequalities",
+  "description": "Functional equations and inequalities [See also 30D05]",
+  "body": "39Bxx\nFunctional equations and inequalities\nFunctional equations and inequalities [See also 30D05]",
+  "defs": [
+    "39Bxx"
+  ]
+}

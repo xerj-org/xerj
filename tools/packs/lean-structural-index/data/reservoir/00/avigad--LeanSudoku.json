@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:avigad/LeanSudoku",
+  "name": "LeanSudoku",
+  "owner": "avigad",
+  "full_name": "avigad/LeanSudoku",
+  "repo_url": "https://github.com/avigad/LeanSudoku",
+  "git_url": "https://github.com/avigad/LeanSudoku",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Playing Sudoku in the Lean 4 proof assistant",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=9",
+  "created_at_text": "created=2024-10-10T18:19:05Z",
+  "updated_at_text": "updated=2026-11-01T19:17:48Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.13.0-rc3",
+  "revision": "c5d60b817e68dd0efebe93abb9271af752bbcd36",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=7",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "LeanSudoku\navigad/LeanSudoku\nPlaying Sudoku in the Lean 4 proof assistant\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.13.0-rc3\nrepo https://github.com/avigad/LeanSudoku\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=9\nupdated updated=2026-11-01T19:17:48Z",
+  "defs": [
+    "LeanSudoku",
+    "avigad/LeanSudoku"
+  ]
+}

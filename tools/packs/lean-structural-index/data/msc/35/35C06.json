@@ -1,0 +1,14 @@
+{
+  "id": "msc:35C06",
+  "name": "35C06 Self-similar solutions to PDEs",
+  "code": "35C06",
+  "level": "five",
+  "parent": "35Cxx",
+  "top": "35",
+  "text": "Self-similar solutions to PDEs",
+  "description": "Self-similar solutions to PDEs",
+  "body": "35C06\nSelf-similar solutions to PDEs\nSelf-similar solutions to PDEs",
+  "defs": [
+    "35C06"
+  ]
+}

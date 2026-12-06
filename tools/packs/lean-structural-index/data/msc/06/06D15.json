@@ -1,0 +1,14 @@
+{
+  "id": "msc:06D15",
+  "name": "06D15 Pseudocomplemented lattices",
+  "code": "06D15",
+  "level": "five",
+  "parent": "06Dxx",
+  "top": "06",
+  "text": "Pseudocomplemented lattices",
+  "description": "Pseudocomplemented lattices",
+  "body": "06D15\nPseudocomplemented lattices\nPseudocomplemented lattices",
+  "defs": [
+    "06D15"
+  ]
+}

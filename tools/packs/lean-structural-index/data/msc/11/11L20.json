@@ -1,0 +1,14 @@
+{
+  "id": "msc:11L20",
+  "name": "11L20 Sums over primes",
+  "code": "11L20",
+  "level": "five",
+  "parent": "11Lxx",
+  "top": "11",
+  "text": "Sums over primes",
+  "description": "Sums over primes",
+  "body": "11L20\nSums over primes\nSums over primes",
+  "defs": [
+    "11L20"
+  ]
+}

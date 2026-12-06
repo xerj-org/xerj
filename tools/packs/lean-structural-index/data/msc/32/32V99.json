@@ -1,0 +1,14 @@
+{
+  "id": "msc:32V99",
+  "name": "32V99 CR manifolds",
+  "code": "32V99",
+  "level": "five",
+  "parent": "32Vxx",
+  "top": "32",
+  "text": "CR manifolds",
+  "description": "None of the above, but in this section",
+  "body": "32V99\nCR manifolds\nNone of the above, but in this section",
+  "defs": [
+    "32V99"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:76T20",
+  "name": "76T20 Suspensions",
+  "code": "76T20",
+  "level": "five",
+  "parent": "76Txx",
+  "top": "76",
+  "text": "Suspensions",
+  "description": "Suspensions",
+  "body": "76T20\nSuspensions\nSuspensions",
+  "defs": [
+    "76T20"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:60L20",
+  "name": "60L20 Rough paths",
+  "code": "60L20",
+  "level": "five",
+  "parent": "60Lxx",
+  "top": "60",
+  "text": "Rough paths",
+  "description": "Rough paths",
+  "body": "60L20\nRough paths\nRough paths",
+  "defs": [
+    "60L20"
+  ]
+}

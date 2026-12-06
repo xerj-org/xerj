@@ -1,0 +1,14 @@
+{
+  "id": "msc:03F05",
+  "name": "03F05 Cut-elimination and normal-form theorems",
+  "code": "03F05",
+  "level": "five",
+  "parent": "03Fxx",
+  "top": "03",
+  "text": "Cut-elimination and normal-form theorems",
+  "description": "Cut-elimination and normal-form theorems",
+  "body": "03F05\nCut-elimination and normal-form theorems\nCut-elimination and normal-form theorems",
+  "defs": [
+    "03F05"
+  ]
+}

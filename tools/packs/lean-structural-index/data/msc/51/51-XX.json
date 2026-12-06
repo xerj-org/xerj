@@ -1,0 +1,14 @@
+{
+  "id": "msc:51-XX",
+  "name": "51-XX Geometry",
+  "code": "51-XX",
+  "level": "top",
+  "parent": "",
+  "top": "51",
+  "text": "Geometry",
+  "description": "Geometry \\{For algebraic geometry, see 14-XX; for differential geometry, see 53-XX\\}",
+  "body": "51-XX\nGeometry\nGeometry \\{For algebraic geometry, see 14-XX; for differential geometry, see 53-XX\\}",
+  "defs": [
+    "51-XX"
+  ]
+}

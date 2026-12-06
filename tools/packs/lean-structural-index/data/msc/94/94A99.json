@@ -1,0 +1,14 @@
+{
+  "id": "msc:94A99",
+  "name": "94A99 Communication, information",
+  "code": "94A99",
+  "level": "five",
+  "parent": "94Axx",
+  "top": "94",
+  "text": "Communication, information",
+  "description": "None of the above, but in this section",
+  "body": "94A99\nCommunication, information\nNone of the above, but in this section",
+  "defs": [
+    "94A99"
+  ]
+}

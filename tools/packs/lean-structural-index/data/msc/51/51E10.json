@@ -1,0 +1,14 @@
+{
+  "id": "msc:51E10",
+  "name": "51E10 Steiner systems in finite geometry",
+  "code": "51E10",
+  "level": "five",
+  "parent": "51Exx",
+  "top": "51",
+  "text": "Steiner systems in finite geometry",
+  "description": "Steiner systems in finite geometry [See also 05B05]",
+  "body": "51E10\nSteiner systems in finite geometry\nSteiner systems in finite geometry [See also 05B05]",
+  "defs": [
+    "51E10"
+  ]
+}

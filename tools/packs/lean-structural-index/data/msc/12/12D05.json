@@ -1,0 +1,14 @@
+{
+  "id": "msc:12D05",
+  "name": "12D05 Polynomials in real and complex fields: factorization",
+  "code": "12D05",
+  "level": "five",
+  "parent": "12Dxx",
+  "top": "12",
+  "text": "Polynomials in real and complex fields: factorization",
+  "description": "Polynomials in real and complex fields: factorization",
+  "body": "12D05\nPolynomials in real and complex fields: factorization\nPolynomials in real and complex fields: factorization",
+  "defs": [
+    "12D05"
+  ]
+}

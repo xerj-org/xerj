@@ -1,0 +1,14 @@
+{
+  "id": "msc:20D40",
+  "name": "20D40 Products of subgroups of abstract finite groups",
+  "code": "20D40",
+  "level": "five",
+  "parent": "20Dxx",
+  "top": "20",
+  "text": "Products of subgroups of abstract finite groups",
+  "description": "Products of subgroups of abstract finite groups",
+  "body": "20D40\nProducts of subgroups of abstract finite groups\nProducts of subgroups of abstract finite groups",
+  "defs": [
+    "20D40"
+  ]
+}

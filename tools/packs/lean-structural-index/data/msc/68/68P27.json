@@ -1,0 +1,14 @@
+{
+  "id": "msc:68P27",
+  "name": "68P27 Privacy of data",
+  "code": "68P27",
+  "level": "five",
+  "parent": "68Pxx",
+  "top": "68",
+  "text": "Privacy of data",
+  "description": "Privacy of data",
+  "body": "68P27\nPrivacy of data\nPrivacy of data",
+  "defs": [
+    "68P27"
+  ]
+}

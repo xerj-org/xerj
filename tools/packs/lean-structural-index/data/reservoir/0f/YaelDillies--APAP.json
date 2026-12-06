@@ -1,0 +1,41 @@
+{
+  "id": "reservoir:YaelDillies/APAP",
+  "name": "APAP",
+  "owner": "YaelDillies",
+  "full_name": "YaelDillies/APAP",
+  "repo_url": "https://github.com/YaelDillies/apap",
+  "git_url": "https://github.com/YaelDillies/apap",
+  "default_branch": "master",
+  "homepage": "https://yaeldillies.github.io/apap/",
+  "description": "Formalisation of the Kelley-Meka bound on Roth numbers",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=32",
+  "created_at_text": "created=2023-03-15T09:31:38Z",
+  "updated_at_text": "updated=2026-11-23T19:41:06Z",
+  "keywords": [
+    "math",
+    "combinatorics",
+    "additive-combinatorics",
+    "fourier-analysis"
+  ],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.37.0-rc1",
+  "revision": "b401f6e22417e6dbe6f87d6620571ea6c513aed3",
+  "dependencies": [
+    "mathlib@0.0.0",
+    "AddCombi@0.0.0",
+    "checkdecls@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "05",
+  "msc_tag_rule": "keyword:combinatorics",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "APAP\nYaelDillies/APAP\nFormalisation of the Kelley-Meka bound on Roth numbers\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.37.0-rc1\nrepo https://github.com/YaelDillies/apap\nkeywords math combinatorics additive-combinatorics fourier-analysis\nmsc 05\ndependencies mathlib@0.0.0 AddCombi@0.0.0 checkdecls@0.0.0\nstars stars=32\nupdated updated=2026-11-23T19:41:06Z",
+  "defs": [
+    "APAP",
+    "YaelDillies/APAP"
+  ]
+}

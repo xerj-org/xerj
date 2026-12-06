@@ -1,0 +1,14 @@
+{
+  "id": "msc:35F60",
+  "name": "35F60 Boundary value problems for systems of nonlinear first-order PDEs",
+  "code": "35F60",
+  "level": "five",
+  "parent": "35Fxx",
+  "top": "35",
+  "text": "Boundary value problems for systems of nonlinear first-order PDEs",
+  "description": "Boundary value problems for systems of nonlinear first-order PDEs",
+  "body": "35F60\nBoundary value problems for systems of nonlinear first-order PDEs\nBoundary value problems for systems of nonlinear first-order PDEs",
+  "defs": [
+    "35F60"
+  ]
+}

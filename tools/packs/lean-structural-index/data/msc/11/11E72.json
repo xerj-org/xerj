@@ -1,0 +1,14 @@
+{
+  "id": "msc:11E72",
+  "name": "11E72 Galois cohomology of linear algebraic groups",
+  "code": "11E72",
+  "level": "five",
+  "parent": "11Exx",
+  "top": "11",
+  "text": "Galois cohomology of linear algebraic groups",
+  "description": "Galois cohomology of linear algebraic groups [See also 20G10]",
+  "body": "11E72\nGalois cohomology of linear algebraic groups\nGalois cohomology of linear algebraic groups [See also 20G10]",
+  "defs": [
+    "11E72"
+  ]
+}

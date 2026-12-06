@@ -1,0 +1,14 @@
+{
+  "id": "msc:15A03",
+  "name": "15A03 Vector spaces, linear dependence, rank, lineability",
+  "code": "15A03",
+  "level": "five",
+  "parent": "15Axx",
+  "top": "15",
+  "text": "Vector spaces, linear dependence, rank, lineability",
+  "description": "Vector spaces, linear dependence, rank, lineability",
+  "body": "15A03\nVector spaces, linear dependence, rank, lineability\nVector spaces, linear dependence, rank, lineability",
+  "defs": [
+    "15A03"
+  ]
+}

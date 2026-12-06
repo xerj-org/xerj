@@ -1,0 +1,14 @@
+{
+  "id": "msc:92D25",
+  "name": "92D25 Population dynamics (general)",
+  "code": "92D25",
+  "level": "five",
+  "parent": "92Dxx",
+  "top": "92",
+  "text": "Population dynamics (general)",
+  "description": "Population dynamics (general)",
+  "body": "92D25\nPopulation dynamics (general)\nPopulation dynamics (general)",
+  "defs": [
+    "92D25"
+  ]
+}

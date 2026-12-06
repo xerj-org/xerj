@@ -1,0 +1,14 @@
+{
+  "id": "msc:33C65",
+  "name": "33C65 Appell, Horn and Lauricella functions",
+  "code": "33C65",
+  "level": "five",
+  "parent": "33Cxx",
+  "top": "33",
+  "text": "Appell, Horn and Lauricella functions",
+  "description": "Appell, Horn and Lauricella functions",
+  "body": "33C65\nAppell, Horn and Lauricella functions\nAppell, Horn and Lauricella functions",
+  "defs": [
+    "33C65"
+  ]
+}

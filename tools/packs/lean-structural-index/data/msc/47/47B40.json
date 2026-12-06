@@ -1,0 +1,14 @@
+{
+  "id": "msc:47B40",
+  "name": "47B40 Spectral operators, decomposable operators, well-bounded operators, etc.",
+  "code": "47B40",
+  "level": "five",
+  "parent": "47Bxx",
+  "top": "47",
+  "text": "Spectral operators, decomposable operators, well-bounded operators, etc.",
+  "description": "Spectral operators, decomposable operators, well-bounded operators, etc.",
+  "body": "47B40\nSpectral operators, decomposable operators, well-bounded operators, etc.\nSpectral operators, decomposable operators, well-bounded operators, etc.",
+  "defs": [
+    "47B40"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:rzrn/GroundZero",
+  "name": "GroundZero",
+  "owner": "rzrn",
+  "full_name": "rzrn/GroundZero",
+  "repo_url": "https://github.com/rzrn/ground_zero",
+  "git_url": "https://github.com/rzrn/ground_zero",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "Ground Zero: Lean 4 HoTT Library",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=87",
+  "created_at_text": "created=2022-03-21T13:32:56Z",
+  "updated_at_text": "updated=2026-10-22T09:54:43Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.28.0",
+  "revision": "2cbca29485c2e6f420c120365e00fe3b70db3acf",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "GroundZero\nrzrn/GroundZero\nGround Zero: Lean 4 HoTT Library\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.28.0\nrepo https://github.com/rzrn/ground_zero\nkeywords \nmsc \ndependencies \nstars stars=87\nupdated updated=2026-10-22T09:54:43Z",
+  "defs": [
+    "GroundZero",
+    "rzrn/GroundZero"
+  ]
+}

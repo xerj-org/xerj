@@ -1,0 +1,14 @@
+{
+  "id": "msc:47C05",
+  "name": "47C05 Linear operators in algebras",
+  "code": "47C05",
+  "level": "five",
+  "parent": "47Cxx",
+  "top": "47",
+  "text": "Linear operators in algebras",
+  "description": "Linear operators in algebras",
+  "body": "47C05\nLinear operators in algebras\nLinear operators in algebras",
+  "defs": [
+    "47C05"
+  ]
+}

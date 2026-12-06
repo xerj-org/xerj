@@ -1,0 +1,14 @@
+{
+  "id": "msc:70Gxx",
+  "name": "70Gxx General models, approaches, and methods in mechanics of particles and systems",
+  "code": "70Gxx",
+  "level": "three",
+  "parent": "70-XX",
+  "top": "70",
+  "text": "General models, approaches, and methods in mechanics of particles and systems",
+  "description": "General models, approaches, and methods in mechanics of particles and systems [See also 37-XX]",
+  "body": "70Gxx\nGeneral models, approaches, and methods in mechanics of particles and systems\nGeneral models, approaches, and methods in mechanics of particles and systems [See also 37-XX]",
+  "defs": [
+    "70Gxx"
+  ]
+}

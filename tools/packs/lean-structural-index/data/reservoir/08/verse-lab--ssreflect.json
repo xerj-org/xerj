@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:verse-lab/ssreflect",
+  "name": "ssreflect",
+  "owner": "verse-lab",
+  "full_name": "verse-lab/ssreflect",
+  "repo_url": "https://github.com/verse-lab/lean-ssr",
+  "git_url": "https://github.com/verse-lab/lean-ssr",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "LeanSSR: an SSReflect-Like Tactic Language for Lean",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=46",
+  "created_at_text": "created=2024-02-16T10:17:38Z",
+  "updated_at_text": "updated=2026-11-30T00:40:01Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.26.0",
+  "revision": "4ed25fe66779294c4e13d2344e3a58cc48b3266b",
+  "dependencies": [
+    "batteries@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "ssreflect\nverse-lab/ssreflect\nLeanSSR: an SSReflect-Like Tactic Language for Lean\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.26.0\nrepo https://github.com/verse-lab/lean-ssr\nkeywords \nmsc \ndependencies batteries@0.0.0\nstars stars=46\nupdated updated=2026-11-30T00:40:01Z",
+  "defs": [
+    "ssreflect",
+    "verse-lab/ssreflect"
+  ]
+}

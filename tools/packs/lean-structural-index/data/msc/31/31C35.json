@@ -1,0 +1,14 @@
+{
+  "id": "msc:31C35",
+  "name": "31C35 Martin boundary theory",
+  "code": "31C35",
+  "level": "five",
+  "parent": "31Cxx",
+  "top": "31",
+  "text": "Martin boundary theory",
+  "description": "Martin boundary theory [See also 60J50]",
+  "body": "31C35\nMartin boundary theory\nMartin boundary theory [See also 60J50]",
+  "defs": [
+    "31C35"
+  ]
+}

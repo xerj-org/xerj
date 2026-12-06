@@ -1,0 +1,14 @@
+{
+  "id": "msc:70P99",
+  "name": "70P99 Variable mass, rockets",
+  "code": "70P99",
+  "level": "five",
+  "parent": "70Pxx",
+  "top": "70",
+  "text": "Variable mass, rockets",
+  "description": "None of the above, but in this section",
+  "body": "70P99\nVariable mass, rockets\nNone of the above, but in this section",
+  "defs": [
+    "70P99"
+  ]
+}

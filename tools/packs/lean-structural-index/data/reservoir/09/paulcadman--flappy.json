@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:paulcadman/flappy",
+  "name": "flappy",
+  "owner": "paulcadman",
+  "full_name": "paulcadman/flappy",
+  "repo_url": "https://github.com/paulcadman/flappy",
+  "git_url": "https://github.com/paulcadman/flappy",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "A flappy bird clone in Lean",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=6",
+  "created_at_text": "created=2026-03-19T18:31:25Z",
+  "updated_at_text": "updated=2026-06-26T13:17:51Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.29.0",
+  "revision": "be4a204c4caf693e76202ecbc65f595046b9cd59",
+  "dependencies": [
+    "batteries@0.0.0",
+    "raylean@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=1",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "flappy\npaulcadman/flappy\nA flappy bird clone in Lean\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.29.0\nrepo https://github.com/paulcadman/flappy\nkeywords \nmsc \ndependencies batteries@0.0.0 raylean@0.0.0\nstars stars=6\nupdated updated=2026-06-26T13:17:51Z",
+  "defs": [
+    "flappy",
+    "paulcadman/flappy"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:81P48",
+  "name": "81P48 LOCC, teleportation, dense coding, remote state operations, distillation",
+  "code": "81P48",
+  "level": "five",
+  "parent": "81Pxx",
+  "top": "81",
+  "text": "LOCC, teleportation, dense coding, remote state operations, distillation",
+  "description": "LOCC, teleportation, dense coding, remote state operations, distillation",
+  "body": "81P48\nLOCC, teleportation, dense coding, remote state operations, distillation\nLOCC, teleportation, dense coding, remote state operations, distillation",
+  "defs": [
+    "81P48"
+  ]
+}

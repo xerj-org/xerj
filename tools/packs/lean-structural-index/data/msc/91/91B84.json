@@ -1,0 +1,14 @@
+{
+  "id": "msc:91B84",
+  "name": "91B84 Economic time series analysis",
+  "code": "91B84",
+  "level": "five",
+  "parent": "91Bxx",
+  "top": "91",
+  "text": "Economic time series analysis",
+  "description": "Economic time series analysis \\{For statistical theory of time series, see 62M10\\}",
+  "body": "91B84\nEconomic time series analysis\nEconomic time series analysis \\{For statistical theory of time series, see 62M10\\}",
+  "defs": [
+    "91B84"
+  ]
+}

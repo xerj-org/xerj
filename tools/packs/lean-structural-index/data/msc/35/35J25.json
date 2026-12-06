@@ -1,0 +1,14 @@
+{
+  "id": "msc:35J25",
+  "name": "35J25 Boundary value problems for second-order elliptic equations",
+  "code": "35J25",
+  "level": "five",
+  "parent": "35Jxx",
+  "top": "35",
+  "text": "Boundary value problems for second-order elliptic equations",
+  "description": "Boundary value problems for second-order elliptic equations",
+  "body": "35J25\nBoundary value problems for second-order elliptic equations\nBoundary value problems for second-order elliptic equations",
+  "defs": [
+    "35J25"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:17C50",
+  "name": "17C50 Jordan structures associated with other structures",
+  "code": "17C50",
+  "level": "five",
+  "parent": "17Cxx",
+  "top": "17",
+  "text": "Jordan structures associated with other structures",
+  "description": "Jordan structures associated with other structures [See also 16W10]",
+  "body": "17C50\nJordan structures associated with other structures\nJordan structures associated with other structures [See also 16W10]",
+  "defs": [
+    "17C50"
+  ]
+}

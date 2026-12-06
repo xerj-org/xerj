@@ -1,0 +1,14 @@
+{
+  "id": "msc:53C60",
+  "name": "53C60 Global differential geometry of Finsler spaces and generalizations (areal metrics)",
+  "code": "53C60",
+  "level": "five",
+  "parent": "53Cxx",
+  "top": "53",
+  "text": "Global differential geometry of Finsler spaces and generalizations (areal metrics)",
+  "description": "Global differential geometry of Finsler spaces and generalizations (areal metrics) [See also 58B20]",
+  "body": "53C60\nGlobal differential geometry of Finsler spaces and generalizations (areal metrics)\nGlobal differential geometry of Finsler spaces and generalizations (areal metrics) [See also 58B20]",
+  "defs": [
+    "53C60"
+  ]
+}

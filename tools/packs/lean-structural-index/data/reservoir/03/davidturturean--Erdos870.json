@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:davidturturean/Erdos870",
+  "name": "Erdos870",
+  "owner": "davidturturean",
+  "full_name": "davidturturean/Erdos870",
+  "repo_url": "https://github.com/davidturturean/erdos-870",
+  "git_url": "https://github.com/davidturturean/erdos-870",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Erdős Problem #870: paper and sorry-free, axiom-clean Lean 4 formalization.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=21",
+  "created_at_text": "created=2026-05-04T06:44:22Z",
+  "updated_at_text": "updated=2026-08-08T18:44:54Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.30.0-rc2",
+  "revision": "a732dee4fbbef41e8a300aef264a3bc1bf505862",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Erdos870\ndavidturturean/Erdos870\nErdős Problem #870: paper and sorry-free, axiom-clean Lean 4 formalization.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.30.0-rc2\nrepo https://github.com/davidturturean/erdos-870\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=21\nupdated updated=2026-08-08T18:44:54Z",
+  "defs": [
+    "Erdos870",
+    "davidturturean/Erdos870"
+  ]
+}

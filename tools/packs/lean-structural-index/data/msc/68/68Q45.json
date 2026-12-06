@@ -1,0 +1,14 @@
+{
+  "id": "msc:68Q45",
+  "name": "68Q45 Formal languages and automata",
+  "code": "68Q45",
+  "level": "five",
+  "parent": "68Qxx",
+  "top": "68",
+  "text": "Formal languages and automata",
+  "description": "Formal languages and automata [See also 03D05, 68Q70, 94A45]",
+  "body": "68Q45\nFormal languages and automata\nFormal languages and automata [See also 03D05, 68Q70, 94A45]",
+  "defs": [
+    "68Q45"
+  ]
+}

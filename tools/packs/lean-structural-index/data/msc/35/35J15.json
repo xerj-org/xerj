@@ -1,0 +1,14 @@
+{
+  "id": "msc:35J15",
+  "name": "35J15 Second-order elliptic equations",
+  "code": "35J15",
+  "level": "five",
+  "parent": "35Jxx",
+  "top": "35",
+  "text": "Second-order elliptic equations",
+  "description": "Second-order elliptic equations",
+  "body": "35J15\nSecond-order elliptic equations\nSecond-order elliptic equations",
+  "defs": [
+    "35J15"
+  ]
+}

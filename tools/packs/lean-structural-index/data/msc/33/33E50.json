@@ -1,0 +1,14 @@
+{
+  "id": "msc:33E50",
+  "name": "33E50 Special functions in characteristic \\(p\\) (gamma functions, etc.)",
+  "code": "33E50",
+  "level": "five",
+  "parent": "33Exx",
+  "top": "33",
+  "text": "Special functions in characteristic \\(p\\) (gamma functions, etc.)",
+  "description": "Special functions in characteristic \\(p\\) (gamma functions, etc.)",
+  "body": "33E50\nSpecial functions in characteristic \\(p\\) (gamma functions, etc.)\nSpecial functions in characteristic \\(p\\) (gamma functions, etc.)",
+  "defs": [
+    "33E50"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:znssong/Frucht",
+  "name": "Frucht",
+  "owner": "znssong",
+  "full_name": "znssong/Frucht",
+  "repo_url": "https://github.com/znssong/Frucht",
+  "git_url": "https://github.com/znssong/Frucht",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Formalization of Frucht's theorem in Lean",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=6",
+  "created_at_text": "created=2025-05-23T17:33:34Z",
+  "updated_at_text": "updated=2026-07-22T12:51:52Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.29.0-rc4",
+  "revision": "458c314dcd53131a72d4e1c048cf7853fa0bbfef",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Frucht\nznssong/Frucht\nFormalization of Frucht's theorem in Lean\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.29.0-rc4\nrepo https://github.com/znssong/Frucht\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=6\nupdated updated=2026-07-22T12:51:52Z",
+  "defs": [
+    "Frucht",
+    "znssong/Frucht"
+  ]
+}

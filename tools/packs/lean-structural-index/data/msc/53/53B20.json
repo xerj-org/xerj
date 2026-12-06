@@ -1,0 +1,14 @@
+{
+  "id": "msc:53B20",
+  "name": "53B20 Local Riemannian geometry",
+  "code": "53B20",
+  "level": "five",
+  "parent": "53Bxx",
+  "top": "53",
+  "text": "Local Riemannian geometry",
+  "description": "Local Riemannian geometry",
+  "body": "53B20\nLocal Riemannian geometry\nLocal Riemannian geometry",
+  "defs": [
+    "53B20"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:argumentcomputer/Blake3",
+  "name": "Blake3",
+  "owner": "argumentcomputer",
+  "full_name": "argumentcomputer/Blake3",
+  "repo_url": "https://github.com/argumentcomputer/Blake3.lean",
+  "git_url": "https://github.com/argumentcomputer/Blake3.lean",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Lean4 bindings to Blake3",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=9",
+  "created_at_text": "created=2021-10-08T12:00:37Z",
+  "updated_at_text": "updated=2026-11-23T05:14:20Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "revision": "c102876b21779801aa20e2a616cb03de8dfe4533",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Blake3\nargumentcomputer/Blake3\nLean4 bindings to Blake3\nlicense MIT\ntoolchain leanprover/lean4:v4.34.1\nrepo https://github.com/argumentcomputer/Blake3.lean\nkeywords \nmsc \ndependencies \nstars stars=9\nupdated updated=2026-11-23T05:14:20Z",
+  "defs": [
+    "Blake3",
+    "argumentcomputer/Blake3"
+  ]
+}

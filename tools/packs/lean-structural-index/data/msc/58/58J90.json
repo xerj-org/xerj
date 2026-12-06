@@ -1,0 +1,14 @@
+{
+  "id": "msc:58J90",
+  "name": "58J90 Applications of PDEs on manifolds",
+  "code": "58J90",
+  "level": "five",
+  "parent": "58Jxx",
+  "top": "58",
+  "text": "Applications of PDEs on manifolds",
+  "description": "Applications of PDEs on manifolds",
+  "body": "58J90\nApplications of PDEs on manifolds\nApplications of PDEs on manifolds",
+  "defs": [
+    "58J90"
+  ]
+}

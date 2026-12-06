@@ -1,0 +1,14 @@
+{
+  "id": "msc:47A15",
+  "name": "47A15 Invariant subspaces of linear operators",
+  "code": "47A15",
+  "level": "five",
+  "parent": "47Axx",
+  "top": "47",
+  "text": "Invariant subspaces of linear operators",
+  "description": "Invariant subspaces of linear operators [See also 47A46]",
+  "body": "47A15\nInvariant subspaces of linear operators\nInvariant subspaces of linear operators [See also 47A46]",
+  "defs": [
+    "47A15"
+  ]
+}

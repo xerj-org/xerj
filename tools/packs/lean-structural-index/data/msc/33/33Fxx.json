@@ -1,0 +1,14 @@
+{
+  "id": "msc:33Fxx",
+  "name": "33Fxx Computational aspects of special functions",
+  "code": "33Fxx",
+  "level": "three",
+  "parent": "33-XX",
+  "top": "33",
+  "text": "Computational aspects of special functions",
+  "description": "Computational aspects of special functions \\{For software etc., see 33-04\\}",
+  "body": "33Fxx\nComputational aspects of special functions\nComputational aspects of special functions \\{For software etc., see 33-04\\}",
+  "defs": [
+    "33Fxx"
+  ]
+}

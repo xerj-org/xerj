@@ -1,0 +1,14 @@
+{
+  "id": "msc:13B25",
+  "name": "13B25 Polynomials over commutative rings",
+  "code": "13B25",
+  "level": "five",
+  "parent": "13Bxx",
+  "top": "13",
+  "text": "Polynomials over commutative rings",
+  "description": "Polynomials over commutative rings [See also 11C08, 11T06, 13F20, 13M10]",
+  "body": "13B25\nPolynomials over commutative rings\nPolynomials over commutative rings [See also 11C08, 11T06, 13F20, 13M10]",
+  "defs": [
+    "13B25"
+  ]
+}

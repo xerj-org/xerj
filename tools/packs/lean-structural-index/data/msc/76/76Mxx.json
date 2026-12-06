@@ -1,0 +1,14 @@
+{
+  "id": "msc:76Mxx",
+  "name": "76Mxx Basic methods in fluid mechanics",
+  "code": "76Mxx",
+  "level": "three",
+  "parent": "76-XX",
+  "top": "76",
+  "text": "Basic methods in fluid mechanics",
+  "description": "Basic methods in fluid mechanics [See also 65-XX]",
+  "body": "76Mxx\nBasic methods in fluid mechanics\nBasic methods in fluid mechanics [See also 65-XX]",
+  "defs": [
+    "76Mxx"
+  ]
+}

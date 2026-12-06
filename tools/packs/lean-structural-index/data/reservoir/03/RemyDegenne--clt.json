@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:RemyDegenne/clt",
+  "name": "clt",
+  "owner": "RemyDegenne",
+  "full_name": "RemyDegenne/clt",
+  "repo_url": "https://github.com/RemyDegenne/CLT",
+  "git_url": "https://github.com/RemyDegenne/CLT",
+  "default_branch": "master",
+  "homepage": "https://remydegenne.github.io/CLT/blueprint/",
+  "description": "Central limit theorem in Lean",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=14",
+  "created_at_text": "created=2023-12-26T10:23:53Z",
+  "updated_at_text": "updated=2026-11-09T12:24:10Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.29.0-rc3",
+  "revision": "760df08d054dc406fb2d88d4c8d186034f9ba852",
+  "dependencies": [
+    "checkdecls@0.0.0",
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "clt\nRemyDegenne/clt\nCentral limit theorem in Lean\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.29.0-rc3\nrepo https://github.com/RemyDegenne/CLT\nkeywords \nmsc \ndependencies checkdecls@0.0.0 mathlib@0.0.0\nstars stars=14\nupdated updated=2026-11-09T12:24:10Z",
+  "defs": [
+    "clt",
+    "RemyDegenne/clt"
+  ]
+}

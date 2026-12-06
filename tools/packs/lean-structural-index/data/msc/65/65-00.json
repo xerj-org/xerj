@@ -1,0 +1,14 @@
+{
+  "id": "msc:65-00",
+  "name": "65-00 General reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to numerical analysis",
+  "code": "65-00",
+  "level": "hyphen",
+  "parent": "65-XX",
+  "top": "65",
+  "text": "General reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to numerical analysis",
+  "description": "General reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to numerical analysis",
+  "body": "65-00\nGeneral reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to numerical analysis\nGeneral reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to numerical analysis",
+  "defs": [
+    "65-00"
+  ]
+}

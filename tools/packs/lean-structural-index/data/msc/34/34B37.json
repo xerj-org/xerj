@@ -1,0 +1,14 @@
+{
+  "id": "msc:34B37",
+  "name": "34B37 Boundary value problems with impulses for ordinary differential equations",
+  "code": "34B37",
+  "level": "five",
+  "parent": "34Bxx",
+  "top": "34",
+  "text": "Boundary value problems with impulses for ordinary differential equations",
+  "description": "Boundary value problems with impulses for ordinary differential equations",
+  "body": "34B37\nBoundary value problems with impulses for ordinary differential equations\nBoundary value problems with impulses for ordinary differential equations",
+  "defs": [
+    "34B37"
+  ]
+}

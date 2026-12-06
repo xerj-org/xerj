@@ -1,0 +1,14 @@
+{
+  "id": "msc:00-01",
+  "name": "00-01 Introductory exposition (textbooks, tutorial papers, etc.) pertaining to mathematics in general",
+  "code": "00-01",
+  "level": "hyphen",
+  "parent": "00-XX",
+  "top": "00",
+  "text": "Introductory exposition (textbooks, tutorial papers, etc.) pertaining to mathematics in general",
+  "description": "Introductory exposition (textbooks, tutorial papers, etc.) pertaining to mathematics in general",
+  "body": "00-01\nIntroductory exposition (textbooks, tutorial papers, etc.) pertaining to mathematics in general\nIntroductory exposition (textbooks, tutorial papers, etc.) pertaining to mathematics in general",
+  "defs": [
+    "00-01"
+  ]
+}

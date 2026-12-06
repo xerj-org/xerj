@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:MinaBasilious/logic_induction",
+  "name": "logic_induction",
+  "owner": "MinaBasilious",
+  "full_name": "MinaBasilious/logic_induction",
+  "repo_url": "https://github.com/MinaBasilious/logic_induction",
+  "git_url": "https://github.com/MinaBasilious/logic_induction",
+  "default_branch": "main",
+  "homepage": "https://minabasilious.github.io/logic_induction/",
+  "description": "A Lean 4 formalization of the exercises in \"Induction: Well-founded relations and generalized induction\", lecture notes by Prof. Mohamed Amer for a logic course at Cairo University.",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2026-10-01T18:54:43Z",
+  "updated_at_text": "updated=2026-11-09T23:58:49Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.35.0",
+  "revision": "1227ffa3138b77c9dacc5fb40ab402b695acb288",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "logic_induction\nMinaBasilious/logic_induction\nA Lean 4 formalization of the exercises in \"Induction: Well-founded relations and generalized induction\", lecture notes by Prof. Mohamed Amer for a logic course at Cairo University.\nlicense MIT\ntoolchain leanprover/lean4:v4.35.0\nrepo https://github.com/MinaBasilious/logic_induction\nkeywords \nmsc \ndependencies \nstars stars=2\nupdated updated=2026-11-09T23:58:49Z",
+  "defs": [
+    "logic_induction",
+    "MinaBasilious/logic_induction"
+  ]
+}

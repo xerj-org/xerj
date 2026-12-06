@@ -1,0 +1,14 @@
+{
+  "id": "msc:03D78",
+  "name": "03D78 Computation over the reals, computable analysis",
+  "code": "03D78",
+  "level": "five",
+  "parent": "03Dxx",
+  "top": "03",
+  "text": "Computation over the reals, computable analysis",
+  "description": "Computation over the reals, computable analysis \\{For constructive aspects, see 03F60\\}",
+  "body": "03D78\nComputation over the reals, computable analysis\nComputation over the reals, computable analysis \\{For constructive aspects, see 03F60\\}",
+  "defs": [
+    "03D78"
+  ]
+}

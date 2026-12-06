@@ -1,0 +1,14 @@
+{
+  "id": "msc:93E11",
+  "name": "93E11 Filtering in stochastic control theory",
+  "code": "93E11",
+  "level": "five",
+  "parent": "93Exx",
+  "top": "93",
+  "text": "Filtering in stochastic control theory",
+  "description": "Filtering in stochastic control theory [See also 60G35]",
+  "body": "93E11\nFiltering in stochastic control theory\nFiltering in stochastic control theory [See also 60G35]",
+  "defs": [
+    "93E11"
+  ]
+}

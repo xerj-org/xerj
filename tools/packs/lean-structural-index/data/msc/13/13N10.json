@@ -1,0 +1,14 @@
+{
+  "id": "msc:13N10",
+  "name": "13N10 Commutative rings of differential operators and their modules",
+  "code": "13N10",
+  "level": "five",
+  "parent": "13Nxx",
+  "top": "13",
+  "text": "Commutative rings of differential operators and their modules",
+  "description": "Commutative rings of differential operators and their modules [See also 16S32, 32C38]",
+  "body": "13N10\nCommutative rings of differential operators and their modules\nCommutative rings of differential operators and their modules [See also 16S32, 32C38]",
+  "defs": [
+    "13N10"
+  ]
+}

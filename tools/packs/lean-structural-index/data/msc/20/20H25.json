@@ -1,0 +1,14 @@
+{
+  "id": "msc:20H25",
+  "name": "20H25 Other matrix groups over rings",
+  "code": "20H25",
+  "level": "five",
+  "parent": "20Hxx",
+  "top": "20",
+  "text": "Other matrix groups over rings",
+  "description": "Other matrix groups over rings",
+  "body": "20H25\nOther matrix groups over rings\nOther matrix groups over rings",
+  "defs": [
+    "20H25"
+  ]
+}

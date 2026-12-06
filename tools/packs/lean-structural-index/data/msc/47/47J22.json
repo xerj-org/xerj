@@ -1,0 +1,14 @@
+{
+  "id": "msc:47J22",
+  "name": "47J22 Variational and other types of inclusions",
+  "code": "47J22",
+  "level": "five",
+  "parent": "47Jxx",
+  "top": "47",
+  "text": "Variational and other types of inclusions",
+  "description": "Variational and other types of inclusions [See also 34A60, 49J21, 49K21]",
+  "body": "47J22\nVariational and other types of inclusions\nVariational and other types of inclusions [See also 34A60, 49J21, 49K21]",
+  "defs": [
+    "47J22"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:74S20",
+  "name": "74S20 Finite difference methods applied to problems in solid mechanics",
+  "code": "74S20",
+  "level": "five",
+  "parent": "74Sxx",
+  "top": "74",
+  "text": "Finite difference methods applied to problems in solid mechanics",
+  "description": "Finite difference methods applied to problems in solid mechanics",
+  "body": "74S20\nFinite difference methods applied to problems in solid mechanics\nFinite difference methods applied to problems in solid mechanics",
+  "defs": [
+    "74S20"
+  ]
+}

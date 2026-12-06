@@ -1,0 +1,14 @@
+{
+  "id": "msc:62B10",
+  "name": "62B10 Statistical aspects of information-theoretic topics",
+  "code": "62B10",
+  "level": "five",
+  "parent": "62Bxx",
+  "top": "62",
+  "text": "Statistical aspects of information-theoretic topics",
+  "description": "Statistical aspects of information-theoretic topics [See also 94A17]",
+  "body": "62B10\nStatistical aspects of information-theoretic topics\nStatistical aspects of information-theoretic topics [See also 94A17]",
+  "defs": [
+    "62B10"
+  ]
+}

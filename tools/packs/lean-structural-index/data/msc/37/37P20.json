@@ -1,0 +1,14 @@
+{
+  "id": "msc:37P20",
+  "name": "37P20 Dynamical systems over non-Archimedean local ground fields",
+  "code": "37P20",
+  "level": "five",
+  "parent": "37Pxx",
+  "top": "37",
+  "text": "Dynamical systems over non-Archimedean local ground fields",
+  "description": "Dynamical systems over non-Archimedean local ground fields",
+  "body": "37P20\nDynamical systems over non-Archimedean local ground fields\nDynamical systems over non-Archimedean local ground fields",
+  "defs": [
+    "37P20"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:54F55",
+  "name": "54F55 Unicoherence, multicoherence",
+  "code": "54F55",
+  "level": "five",
+  "parent": "54Fxx",
+  "top": "54",
+  "text": "Unicoherence, multicoherence",
+  "description": "Unicoherence, multicoherence",
+  "body": "54F55\nUnicoherence, multicoherence\nUnicoherence, multicoherence",
+  "defs": [
+    "54F55"
+  ]
+}

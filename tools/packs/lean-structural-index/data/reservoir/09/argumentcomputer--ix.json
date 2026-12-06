@@ -1,0 +1,43 @@
+{
+  "id": "reservoir:argumentcomputer/ix",
+  "name": "ix",
+  "owner": "argumentcomputer",
+  "full_name": "argumentcomputer/ix",
+  "repo_url": "https://github.com/argumentcomputer/ix",
+  "git_url": "https://github.com/argumentcomputer/ix",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "a zero-knowledge proof-carrying code protocol for Lean 4",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=111",
+  "created_at_text": "created=2025-01-31T23:30:20Z",
+  "updated_at_text": "updated=2026-11-30T20:18:16Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "revision": "5cb576130e368f3427a7ebe46b0ba8118f09f7dd",
+  "dependencies": [
+    "ix-kernel@0.0.0",
+    "batteries@0.0.0",
+    "Cli@0.0.0",
+    "Blake3@0.0.0",
+    "LSpec@0.0.0",
+    "certifri-proofs@0.0.0",
+    "certifri@0.0.0",
+    "multiStark@0.0.0",
+    "ixvm@0.0.0",
+    "aiur@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=7",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "ix\nargumentcomputer/ix\na zero-knowledge proof-carrying code protocol for Lean 4\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.34.1\nrepo https://github.com/argumentcomputer/ix\nkeywords \nmsc \ndependencies ix-kernel@0.0.0 batteries@0.0.0 Cli@0.0.0 Blake3@0.0.0 LSpec@0.0.0 certifri-proofs@0.0.0 certifri@0.0.0 multiStark@0.0.0 ixvm@0.0.0 aiur@0.0.0\nstars stars=111\nupdated updated=2026-11-30T20:18:16Z",
+  "defs": [
+    "ix",
+    "argumentcomputer/ix"
+  ]
+}

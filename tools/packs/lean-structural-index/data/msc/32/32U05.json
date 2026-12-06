@@ -1,0 +1,14 @@
+{
+  "id": "msc:32U05",
+  "name": "32U05 Plurisubharmonic functions and generalizations",
+  "code": "32U05",
+  "level": "five",
+  "parent": "32Uxx",
+  "top": "32",
+  "text": "Plurisubharmonic functions and generalizations",
+  "description": "Plurisubharmonic functions and generalizations [See also 31C10]",
+  "body": "32U05\nPlurisubharmonic functions and generalizations\nPlurisubharmonic functions and generalizations [See also 31C10]",
+  "defs": [
+    "32U05"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:65C35",
+  "name": "65C35 Stochastic particle methods",
+  "code": "65C35",
+  "level": "five",
+  "parent": "65Cxx",
+  "top": "65",
+  "text": "Stochastic particle methods",
+  "description": "Stochastic particle methods [See also 82M60]",
+  "body": "65C35\nStochastic particle methods\nStochastic particle methods [See also 82M60]",
+  "defs": [
+    "65C35"
+  ]
+}

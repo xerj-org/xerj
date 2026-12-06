@@ -1,0 +1,14 @@
+{
+  "id": "msc:68N17",
+  "name": "68N17 Logic programming",
+  "code": "68N17",
+  "level": "five",
+  "parent": "68Nxx",
+  "top": "68",
+  "text": "Logic programming",
+  "description": "Logic programming",
+  "body": "68N17\nLogic programming\nLogic programming",
+  "defs": [
+    "68N17"
+  ]
+}

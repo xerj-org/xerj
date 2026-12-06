@@ -1,0 +1,14 @@
+{
+  "id": "msc:34C99",
+  "name": "34C99 Qualitative theory for ordinary differential equations",
+  "code": "34C99",
+  "level": "five",
+  "parent": "34Cxx",
+  "top": "34",
+  "text": "Qualitative theory for ordinary differential equations",
+  "description": "None of the above, but in this section",
+  "body": "34C99\nQualitative theory for ordinary differential equations\nNone of the above, but in this section",
+  "defs": [
+    "34C99"
+  ]
+}

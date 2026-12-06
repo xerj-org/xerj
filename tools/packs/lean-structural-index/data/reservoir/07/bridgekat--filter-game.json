@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:bridgekat/filter-game",
+  "name": "filter-game",
+  "owner": "bridgekat",
+  "full_name": "bridgekat/filter-game",
+  "repo_url": "https://github.com/bridgekat/filter-game",
+  "git_url": "https://github.com/bridgekat/filter-game",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Lean 4 version of the filter game.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=7",
+  "created_at_text": "created=2023-07-03T12:37:25Z",
+  "updated_at_text": "updated=2026-09-15T10:51:23Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.32.0-rc1",
+  "revision": "5f0bb13f34b575c41bc1d73746335d7f3e41a003",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "filter-game\nbridgekat/filter-game\nLean 4 version of the filter game.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.32.0-rc1\nrepo https://github.com/bridgekat/filter-game\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=7\nupdated updated=2026-09-15T10:51:23Z",
+  "defs": [
+    "filter-game",
+    "bridgekat/filter-game"
+  ]
+}

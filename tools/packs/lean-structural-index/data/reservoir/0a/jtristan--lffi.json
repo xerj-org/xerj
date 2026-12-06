@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:jtristan/lffi",
+  "name": "lffi",
+  "owner": "jtristan",
+  "full_name": "jtristan/lffi",
+  "repo_url": "https://github.com/jtristan/lffi",
+  "git_url": "https://github.com/jtristan/lffi",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2024-07-10T18:24:58Z",
+  "updated_at_text": "updated=2024-07-16T15:31:20Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.10.0-rc2",
+  "revision": "ff7808b3e14856df75866c99eafdd90fe8f399c3",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=6",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "lffi\njtristan/lffi\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.10.0-rc2\nrepo https://github.com/jtristan/lffi\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=2\nupdated updated=2024-07-16T15:31:20Z",
+  "defs": [
+    "lffi",
+    "jtristan/lffi"
+  ]
+}

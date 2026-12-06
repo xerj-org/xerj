@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:teorth/equational_theories",
+  "name": "equational_theories",
+  "owner": "teorth",
+  "full_name": "teorth/equational_theories",
+  "repo_url": "https://github.com/teorth/equational_theories",
+  "git_url": "https://github.com/teorth/equational_theories",
+  "default_branch": "main",
+  "homepage": "https://teorth.github.io/equational_theories/",
+  "description": "A project to map out the relations between different equational theories of Magmas.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=571",
+  "created_at_text": "created=2024-09-26T15:39:21Z",
+  "updated_at_text": "updated=2026-11-26T07:41:14Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.29.1",
+  "revision": "02b063b67143a897f070803482691c820770501d",
+  "dependencies": [
+    "checkdecls@0.0.0",
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "equational_theories\nteorth/equational_theories\nA project to map out the relations between different equational theories of Magmas.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.29.1\nrepo https://github.com/teorth/equational_theories\nkeywords \nmsc \ndependencies checkdecls@0.0.0 mathlib@0.0.0\nstars stars=571\nupdated updated=2026-11-26T07:41:14Z",
+  "defs": [
+    "equational_theories",
+    "teorth/equational_theories"
+  ]
+}

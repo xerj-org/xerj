@@ -1,0 +1,14 @@
+{
+  "id": "msc:46Cxx",
+  "name": "46Cxx Inner product spaces and their generalizations, Hilbert spaces",
+  "code": "46Cxx",
+  "level": "three",
+  "parent": "46-XX",
+  "top": "46",
+  "text": "Inner product spaces and their generalizations, Hilbert spaces",
+  "description": "Inner product spaces and their generalizations, Hilbert spaces \\{For function spaces, see 46Exx\\}",
+  "body": "46Cxx\nInner product spaces and their generalizations, Hilbert spaces\nInner product spaces and their generalizations, Hilbert spaces \\{For function spaces, see 46Exx\\}",
+  "defs": [
+    "46Cxx"
+  ]
+}

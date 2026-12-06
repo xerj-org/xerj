@@ -1,0 +1,14 @@
+{
+  "id": "msc:47Hxx",
+  "name": "47Hxx Nonlinear operators and their properties",
+  "code": "47Hxx",
+  "level": "three",
+  "parent": "47-XX",
+  "top": "47",
+  "text": "Nonlinear operators and their properties",
+  "description": "Nonlinear operators and their properties \\{For global and geometric aspects, see 49J53, 58-XX, especially 58Cxx\\}",
+  "body": "47Hxx\nNonlinear operators and their properties\nNonlinear operators and their properties \\{For global and geometric aspects, see 49J53, 58-XX, especially 58Cxx\\}",
+  "defs": [
+    "47Hxx"
+  ]
+}

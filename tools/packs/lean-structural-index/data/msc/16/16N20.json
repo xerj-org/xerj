@@ -1,0 +1,14 @@
+{
+  "id": "msc:16N20",
+  "name": "16N20 Jacobson radical, quasimultiplication",
+  "code": "16N20",
+  "level": "five",
+  "parent": "16Nxx",
+  "top": "16",
+  "text": "Jacobson radical, quasimultiplication",
+  "description": "Jacobson radical, quasimultiplication",
+  "body": "16N20\nJacobson radical, quasimultiplication\nJacobson radical, quasimultiplication",
+  "defs": [
+    "16N20"
+  ]
+}

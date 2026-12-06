@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:AxiomMath/Weil",
+  "name": "Weil",
+  "owner": "AxiomMath",
+  "full_name": "AxiomMath/Weil",
+  "repo_url": "https://github.com/AxiomMath/Weil",
+  "git_url": "https://github.com/AxiomMath/Weil",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "A Lean 4 formalization of the proof of the Weil conjectures",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=22",
+  "created_at_text": "created=2026-11-06T00:55:28Z",
+  "updated_at_text": "updated=2026-11-24T14:02:42Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.34.0-rc2",
+  "revision": "27cdb2049be62ee2911429b47f54774078450e32",
+  "dependencies": [
+    "Stacks@0.0.0",
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Weil\nAxiomMath/Weil\nA Lean 4 formalization of the proof of the Weil conjectures\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.34.0-rc2\nrepo https://github.com/AxiomMath/Weil\nkeywords \nmsc \ndependencies Stacks@0.0.0 leanprover-community/mathlib@0.0.0\nstars stars=22\nupdated updated=2026-11-24T14:02:42Z",
+  "defs": [
+    "Weil",
+    "AxiomMath/Weil"
+  ]
+}

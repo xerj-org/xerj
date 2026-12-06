@@ -1,0 +1,14 @@
+{
+  "id": "msc:57N20",
+  "name": "57N20 Topology of infinite-dimensional manifolds",
+  "code": "57N20",
+  "level": "five",
+  "parent": "57Nxx",
+  "top": "57",
+  "text": "Topology of infinite-dimensional manifolds",
+  "description": "Topology of infinite-dimensional manifolds [See also 58Bxx]",
+  "body": "57N20\nTopology of infinite-dimensional manifolds\nTopology of infinite-dimensional manifolds [See also 58Bxx]",
+  "defs": [
+    "57N20"
+  ]
+}

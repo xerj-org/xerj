@@ -1,0 +1,14 @@
+{
+  "id": "msc:01A72",
+  "name": "01A72 Schools of mathematics",
+  "code": "01A72",
+  "level": "five",
+  "parent": "01Axx",
+  "top": "01",
+  "text": "Schools of mathematics",
+  "description": "Schools of mathematics",
+  "body": "01A72\nSchools of mathematics\nSchools of mathematics",
+  "defs": [
+    "01A72"
+  ]
+}

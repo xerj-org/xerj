@@ -1,0 +1,23 @@
+{
+  "command": "lake env lean --run Extract.lean --module Mathlib.Geometry.Euclidean.Angle.Unoriented.RightAngle --module Mathlib.Topology.Spectral.Basic --module Mathlib.RingTheory.LocalRing.ResidueField.Defs --src .lake/packages/mathlib --out /tmp/mathlib-decls.jsonl",
+  "toolchain": "leanprover/lean4:v4.37.0-rc1",
+  "mathlib_rev": "ea064f7f72334cc02af2bd7c0e61b8bdb9826e10",
+  "modules": [
+    {
+      "module": "Mathlib.Geometry.Euclidean.Angle.Unoriented.RightAngle",
+      "decls": 54,
+      "syntax_decls": 54
+    },
+    {
+      "module": "Mathlib.Topology.Spectral.Basic",
+      "decls": 11,
+      "syntax_decls": 2
+    },
+    {
+      "module": "Mathlib.RingTheory.LocalRing.ResidueField.Defs",
+      "decls": 5,
+      "syntax_decls": 3
+    }
+  ],
+  "extract_wall_ms": 2025
+}

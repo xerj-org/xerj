@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:informatica-unica/PL_Lean",
+  "name": "PL_Lean",
+  "owner": "informatica-unica",
+  "full_name": "informatica-unica/PL_Lean",
+  "repo_url": "https://github.com/informatica-unica/pl-lean",
+  "git_url": "https://github.com/informatica-unica/pl-lean",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=17",
+  "created_at_text": "created=2026-09-29T11:55:33Z",
+  "updated_at_text": "updated=2026-11-28T09:42:34Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.28.0",
+  "revision": "9a8009578471c570f6a87db517cee8449ec174cc",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "PL_Lean\ninformatica-unica/PL_Lean\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.28.0\nrepo https://github.com/informatica-unica/pl-lean\nkeywords math\nmsc \ndependencies mathlib@0.0.0\nstars stars=17\nupdated updated=2026-11-28T09:42:34Z",
+  "defs": [
+    "PL_Lean",
+    "informatica-unica/PL_Lean"
+  ]
+}

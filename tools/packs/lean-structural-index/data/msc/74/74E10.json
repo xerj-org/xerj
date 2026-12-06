@@ -1,0 +1,14 @@
+{
+  "id": "msc:74E10",
+  "name": "74E10 Anisotropy in solid mechanics",
+  "code": "74E10",
+  "level": "five",
+  "parent": "74Exx",
+  "top": "74",
+  "text": "Anisotropy in solid mechanics",
+  "description": "Anisotropy in solid mechanics",
+  "body": "74E10\nAnisotropy in solid mechanics\nAnisotropy in solid mechanics",
+  "defs": [
+    "74E10"
+  ]
+}

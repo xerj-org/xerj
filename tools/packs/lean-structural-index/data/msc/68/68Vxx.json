@@ -1,0 +1,14 @@
+{
+  "id": "msc:68Vxx",
+  "name": "68Vxx Computer science support for mathematical research and practice",
+  "code": "68Vxx",
+  "level": "three",
+  "parent": "68-XX",
+  "top": "68",
+  "text": "Computer science support for mathematical research and practice",
+  "description": "Computer science support for mathematical research and practice",
+  "body": "68Vxx\nComputer science support for mathematical research and practice\nComputer science support for mathematical research and practice",
+  "defs": [
+    "68Vxx"
+  ]
+}

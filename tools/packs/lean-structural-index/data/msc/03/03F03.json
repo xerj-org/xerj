@@ -1,0 +1,14 @@
+{
+  "id": "msc:03F03",
+  "name": "03F03 Proof theory in general (including proof-theoretic semantics)",
+  "code": "03F03",
+  "level": "five",
+  "parent": "03Fxx",
+  "top": "03",
+  "text": "Proof theory in general (including proof-theoretic semantics)",
+  "description": "Proof theory in general (including proof-theoretic semantics)",
+  "body": "03F03\nProof theory in general (including proof-theoretic semantics)\nProof theory in general (including proof-theoretic semantics)",
+  "defs": [
+    "03F03"
+  ]
+}

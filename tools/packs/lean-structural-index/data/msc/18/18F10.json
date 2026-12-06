@@ -1,0 +1,14 @@
+{
+  "id": "msc:18F10",
+  "name": "18F10 Grothendieck topologies and Grothendieck topoi",
+  "code": "18F10",
+  "level": "five",
+  "parent": "18Fxx",
+  "top": "18",
+  "text": "Grothendieck topologies and Grothendieck topoi",
+  "description": "Grothendieck topologies and Grothendieck topoi [See also 14F20, 18B25]",
+  "body": "18F10\nGrothendieck topologies and Grothendieck topoi\nGrothendieck topologies and Grothendieck topoi [See also 14F20, 18B25]",
+  "defs": [
+    "18F10"
+  ]
+}

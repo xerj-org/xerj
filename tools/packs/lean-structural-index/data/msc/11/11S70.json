@@ -1,0 +1,14 @@
+{
+  "id": "msc:11S70",
+  "name": "11S70 \\(K\\)-theory of local fields",
+  "code": "11S70",
+  "level": "five",
+  "parent": "11Sxx",
+  "top": "11",
+  "text": "\\(K\\)-theory of local fields",
+  "description": "\\(K\\)-theory of local fields [See also 19Fxx]",
+  "body": "11S70\n\\(K\\)-theory of local fields\n\\(K\\)-theory of local fields [See also 19Fxx]",
+  "defs": [
+    "11S70"
+  ]
+}

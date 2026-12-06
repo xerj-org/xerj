@@ -1,0 +1,14 @@
+{
+  "id": "msc:70F25",
+  "name": "70F25 Nonholonomic systems related to the dynamics of a system of particles",
+  "code": "70F25",
+  "level": "five",
+  "parent": "70Fxx",
+  "top": "70",
+  "text": "Nonholonomic systems related to the dynamics of a system of particles",
+  "description": "Nonholonomic systems related to the dynamics of a system of particles",
+  "body": "70F25\nNonholonomic systems related to the dynamics of a system of particles\nNonholonomic systems related to the dynamics of a system of particles",
+  "defs": [
+    "70F25"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:16S40",
+  "name": "16S40 Smash products of general Hopf actions",
+  "code": "16S40",
+  "level": "five",
+  "parent": "16Sxx",
+  "top": "16",
+  "text": "Smash products of general Hopf actions",
+  "description": "Smash products of general Hopf actions [See also 16T05]",
+  "body": "16S40\nSmash products of general Hopf actions\nSmash products of general Hopf actions [See also 16T05]",
+  "defs": [
+    "16S40"
+  ]
+}

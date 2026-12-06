@@ -1,0 +1,14 @@
+{
+  "id": "msc:51-03",
+  "name": "51-03 History of geometry",
+  "code": "51-03",
+  "level": "hyphen",
+  "parent": "51-XX",
+  "top": "51",
+  "text": "History of geometry",
+  "description": "History of geometry [Consider also classification numbers from Section 01-XX]",
+  "body": "51-03\nHistory of geometry\nHistory of geometry [Consider also classification numbers from Section 01-XX]",
+  "defs": [
+    "51-03"
+  ]
+}

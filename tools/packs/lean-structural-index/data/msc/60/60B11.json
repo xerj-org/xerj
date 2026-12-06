@@ -1,0 +1,14 @@
+{
+  "id": "msc:60B11",
+  "name": "60B11 Probability theory on linear topological spaces",
+  "code": "60B11",
+  "level": "five",
+  "parent": "60Bxx",
+  "top": "60",
+  "text": "Probability theory on linear topological spaces",
+  "description": "Probability theory on linear topological spaces [See also 28C20]",
+  "body": "60B11\nProbability theory on linear topological spaces\nProbability theory on linear topological spaces [See also 28C20]",
+  "defs": [
+    "60B11"
+  ]
+}

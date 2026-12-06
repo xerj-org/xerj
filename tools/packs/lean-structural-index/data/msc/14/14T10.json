@@ -1,0 +1,14 @@
+{
+  "id": "msc:14T10",
+  "name": "14T10 Foundations of tropical geometry and relations with algebra",
+  "code": "14T10",
+  "level": "five",
+  "parent": "14Txx",
+  "top": "14",
+  "text": "Foundations of tropical geometry and relations with algebra",
+  "description": "Foundations of tropical geometry and relations with algebra \\{For algebraic aspects, see 15A80\\}",
+  "body": "14T10\nFoundations of tropical geometry and relations with algebra\nFoundations of tropical geometry and relations with algebra \\{For algebraic aspects, see 15A80\\}",
+  "defs": [
+    "14T10"
+  ]
+}

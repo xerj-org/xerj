@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:verse-lab/lentil",
+  "name": "lentil",
+  "owner": "verse-lab",
+  "full_name": "verse-lab/lentil",
+  "repo_url": "https://github.com/verse-lab/Lentil",
+  "git_url": "https://github.com/verse-lab/Lentil",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Proof infrastructure about LTL in Lean 4",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=44",
+  "created_at_text": "created=2024-05-06T07:34:01Z",
+  "updated_at_text": "updated=2026-11-27T08:15:08Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.35.0",
+  "revision": "8626b0e698f278710d6fdccb42282284381a78d9",
+  "dependencies": [
+    "aesop@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=1",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "lentil\nverse-lab/lentil\nProof infrastructure about LTL in Lean 4\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.35.0\nrepo https://github.com/verse-lab/Lentil\nkeywords \nmsc \ndependencies aesop@0.0.0\nstars stars=44\nupdated updated=2026-11-27T08:15:08Z",
+  "defs": [
+    "lentil",
+    "verse-lab/lentil"
+  ]
+}

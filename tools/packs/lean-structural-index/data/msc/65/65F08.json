@@ -1,0 +1,14 @@
+{
+  "id": "msc:65F08",
+  "name": "65F08 Preconditioners for iterative methods",
+  "code": "65F08",
+  "level": "five",
+  "parent": "65Fxx",
+  "top": "65",
+  "text": "Preconditioners for iterative methods",
+  "description": "Preconditioners for iterative methods",
+  "body": "65F08\nPreconditioners for iterative methods\nPreconditioners for iterative methods",
+  "defs": [
+    "65F08"
+  ]
+}

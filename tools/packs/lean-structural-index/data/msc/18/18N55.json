@@ -1,0 +1,14 @@
+{
+  "id": "msc:18N55",
+  "name": "18N55 Localizations (e.g., simplicial localization, Bousfield localization)",
+  "code": "18N55",
+  "level": "five",
+  "parent": "18Nxx",
+  "top": "18",
+  "text": "Localizations (e.g., simplicial localization, Bousfield localization)",
+  "description": "Localizations (e.g., simplicial localization, Bousfield localization) [See also 18E35, 55P60]",
+  "body": "18N55\nLocalizations (e.g., simplicial localization, Bousfield localization)\nLocalizations (e.g., simplicial localization, Bousfield localization) [See also 18E35, 55P60]",
+  "defs": [
+    "18N55"
+  ]
+}

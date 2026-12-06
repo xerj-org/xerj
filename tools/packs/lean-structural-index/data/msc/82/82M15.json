@@ -1,0 +1,14 @@
+{
+  "id": "msc:82M15",
+  "name": "82M15 Boundary element methods applied to problems in statistical mechanics",
+  "code": "82M15",
+  "level": "five",
+  "parent": "82Mxx",
+  "top": "82",
+  "text": "Boundary element methods applied to problems in statistical mechanics",
+  "description": "Boundary element methods applied to problems in statistical mechanics",
+  "body": "82M15\nBoundary element methods applied to problems in statistical mechanics\nBoundary element methods applied to problems in statistical mechanics",
+  "defs": [
+    "82M15"
+  ]
+}

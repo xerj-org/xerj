@@ -1,0 +1,14 @@
+{
+  "id": "msc:70E05",
+  "name": "70E05 Motion of the gyroscope",
+  "code": "70E05",
+  "level": "five",
+  "parent": "70Exx",
+  "top": "70",
+  "text": "Motion of the gyroscope",
+  "description": "Motion of the gyroscope",
+  "body": "70E05\nMotion of the gyroscope\nMotion of the gyroscope",
+  "defs": [
+    "70E05"
+  ]
+}

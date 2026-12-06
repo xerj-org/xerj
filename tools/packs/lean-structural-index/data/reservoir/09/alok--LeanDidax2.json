@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:alok/LeanDidax2",
+  "name": "LeanDidax2",
+  "owner": "alok",
+  "full_name": "alok/LeanDidax2",
+  "repo_url": "https://github.com/alok/LeanDidax2",
+  "git_url": "https://github.com/alok/LeanDidax2",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Pedagogical autodiff library in Lean 4 with forward/reverse modes and vectorization",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2025-03-11T06:53:11Z",
+  "updated_at_text": "updated=2025-07-18T08:45:33Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4-nightly:nightly-2025-03-09",
+  "revision": "d834531c9b0537800a70c81c1baf9d0140bf95ca",
+  "dependencies": [
+    "plausible@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=1",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "LeanDidax2\nalok/LeanDidax2\nPedagogical autodiff library in Lean 4 with forward/reverse modes and vectorization\nlicense Apache-2.0\ntoolchain leanprover/lean4-nightly:nightly-2025-03-09\nrepo https://github.com/alok/LeanDidax2\nkeywords \nmsc \ndependencies plausible@0.0.0\nstars stars=2\nupdated updated=2025-07-18T08:45:33Z",
+  "defs": [
+    "LeanDidax2",
+    "alok/LeanDidax2"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:alma-n/Game",
+  "name": "Game",
+  "owner": "alma-n",
+  "full_name": "alma-n/Game",
+  "repo_url": "https://github.com/alma-n/ConstructiveLogicCourseGame",
+  "git_url": "https://github.com/alma-n/ConstructiveLogicCourseGame",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=1",
+  "created_at_text": "created=2024-06-30T12:47:22Z",
+  "updated_at_text": "updated=2026-06-02T08:19:31Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.7.0",
+  "revision": "9ccda2e4c0025379ec5741ee75bb4bd002b0caac",
+  "dependencies": [
+    "GameServer@0.0.0",
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=7",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Game\nalma-n/Game\n\nlicense MIT\ntoolchain leanprover/lean4:v4.7.0\nrepo https://github.com/alma-n/ConstructiveLogicCourseGame\nkeywords \nmsc \ndependencies GameServer@0.0.0 mathlib@0.0.0\nstars stars=1\nupdated updated=2026-06-02T08:19:31Z",
+  "defs": [
+    "Game",
+    "alma-n/Game"
+  ]
+}

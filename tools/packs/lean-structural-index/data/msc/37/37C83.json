@@ -1,0 +1,14 @@
+{
+  "id": "msc:37C83",
+  "name": "37C83 Dynamical systems with singularities (billiards, etc.)",
+  "code": "37C83",
+  "level": "five",
+  "parent": "37Cxx",
+  "top": "37",
+  "text": "Dynamical systems with singularities (billiards, etc.)",
+  "description": "Dynamical systems with singularities (billiards, etc.)",
+  "body": "37C83\nDynamical systems with singularities (billiards, etc.)\nDynamical systems with singularities (billiards, etc.)",
+  "defs": [
+    "37C83"
+  ]
+}

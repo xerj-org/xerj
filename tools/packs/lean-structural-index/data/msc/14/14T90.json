@@ -1,0 +1,14 @@
+{
+  "id": "msc:14T90",
+  "name": "14T90 Applications of tropical geometry",
+  "code": "14T90",
+  "level": "five",
+  "parent": "14Txx",
+  "top": "14",
+  "text": "Applications of tropical geometry",
+  "description": "Applications of tropical geometry",
+  "body": "14T90\nApplications of tropical geometry\nApplications of tropical geometry",
+  "defs": [
+    "14T90"
+  ]
+}

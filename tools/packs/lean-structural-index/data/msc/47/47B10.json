@@ -1,0 +1,14 @@
+{
+  "id": "msc:47B10",
+  "name": "47B10 Linear operators belonging to operator ideals (nuclear, \\(p\\)-summing, in the Schatten-von Neumann classes, etc.)",
+  "code": "47B10",
+  "level": "five",
+  "parent": "47Bxx",
+  "top": "47",
+  "text": "Linear operators belonging to operator ideals (nuclear, \\(p\\)-summing, in the Schatten-von Neumann classes, etc.)",
+  "description": "Linear operators belonging to operator ideals (nuclear, \\(p\\)-summing, in the Schatten-von Neumann classes, etc.) [See also 47L20]",
+  "body": "47B10\nLinear operators belonging to operator ideals (nuclear, \\(p\\)-summing, in the Schatten-von Neumann classes, etc.)\nLinear operators belonging to operator ideals (nuclear, \\(p\\)-summing, in the Schatten-von Neumann classes, etc.) [See also 47L20]",
+  "defs": [
+    "47B10"
+  ]
+}

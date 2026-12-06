@@ -1,0 +1,14 @@
+{
+  "id": "msc:26E25",
+  "name": "26E25 Set-valued functions",
+  "code": "26E25",
+  "level": "five",
+  "parent": "26Exx",
+  "top": "26",
+  "text": "Set-valued functions",
+  "description": "Set-valued functions [See also 28B20, 49J53, 54C60] \\{For nonsmooth analysis, see 49J52, 58Cxx, 90Cxx\\}",
+  "body": "26E25\nSet-valued functions\nSet-valued functions [See also 28B20, 49J53, 54C60] \\{For nonsmooth analysis, see 49J52, 58Cxx, 90Cxx\\}",
+  "defs": [
+    "26E25"
+  ]
+}

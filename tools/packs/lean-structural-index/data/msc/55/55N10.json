@@ -1,0 +1,14 @@
+{
+  "id": "msc:55N10",
+  "name": "55N10 Singular homology and cohomology theory",
+  "code": "55N10",
+  "level": "five",
+  "parent": "55Nxx",
+  "top": "55",
+  "text": "Singular homology and cohomology theory",
+  "description": "Singular homology and cohomology theory",
+  "body": "55N10\nSingular homology and cohomology theory\nSingular homology and cohomology theory",
+  "defs": [
+    "55N10"
+  ]
+}

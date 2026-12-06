@@ -1,0 +1,14 @@
+{
+  "id": "msc:16S15",
+  "name": "16S15 Finite generation, finite presentability, normal forms (diamond lemma, term-rewriting)",
+  "code": "16S15",
+  "level": "five",
+  "parent": "16Sxx",
+  "top": "16",
+  "text": "Finite generation, finite presentability, normal forms (diamond lemma, term-rewriting)",
+  "description": "Finite generation, finite presentability, normal forms (diamond lemma, term-rewriting)",
+  "body": "16S15\nFinite generation, finite presentability, normal forms (diamond lemma, term-rewriting)\nFinite generation, finite presentability, normal forms (diamond lemma, term-rewriting)",
+  "defs": [
+    "16S15"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:68R07",
+  "name": "68R07 Computational aspects of satisfiability",
+  "code": "68R07",
+  "level": "five",
+  "parent": "68Rxx",
+  "top": "68",
+  "text": "Computational aspects of satisfiability",
+  "description": "Computational aspects of satisfiability [See also 68T20]",
+  "body": "68R07\nComputational aspects of satisfiability\nComputational aspects of satisfiability [See also 68T20]",
+  "defs": [
+    "68R07"
+  ]
+}

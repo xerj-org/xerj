@@ -1,0 +1,14 @@
+{
+  "id": "msc:76U65",
+  "name": "76U65 Rossby waves",
+  "code": "76U65",
+  "level": "five",
+  "parent": "76Uxx",
+  "top": "76",
+  "text": "Rossby waves",
+  "description": "Rossby waves [See also 86A05, 86A10]",
+  "body": "76U65\nRossby waves\nRossby waves [See also 86A05, 86A10]",
+  "defs": [
+    "76U65"
+  ]
+}

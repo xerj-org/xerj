@@ -1,0 +1,14 @@
+{
+  "id": "msc:37C65",
+  "name": "37C65 Monotone flows as dynamical systems",
+  "code": "37C65",
+  "level": "five",
+  "parent": "37Cxx",
+  "top": "37",
+  "text": "Monotone flows as dynamical systems",
+  "description": "Monotone flows as dynamical systems",
+  "body": "37C65\nMonotone flows as dynamical systems\nMonotone flows as dynamical systems",
+  "defs": [
+    "37C65"
+  ]
+}

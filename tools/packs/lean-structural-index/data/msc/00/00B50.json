@@ -1,0 +1,14 @@
+{
+  "id": "msc:00B50",
+  "name": "00B50 Collections of translated articles of general interest",
+  "code": "00B50",
+  "level": "five",
+  "parent": "00Bxx",
+  "top": "00",
+  "text": "Collections of translated articles of general interest",
+  "description": "Collections of translated articles of general interest",
+  "body": "00B50\nCollections of translated articles of general interest\nCollections of translated articles of general interest",
+  "defs": [
+    "00B50"
+  ]
+}

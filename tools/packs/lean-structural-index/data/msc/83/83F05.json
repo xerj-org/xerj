@@ -1,0 +1,14 @@
+{
+  "id": "msc:83F05",
+  "name": "83F05 Relativistic cosmology",
+  "code": "83F05",
+  "level": "five",
+  "parent": "83Fxx",
+  "top": "83",
+  "text": "Relativistic cosmology",
+  "description": "Relativistic cosmology \\{For astrophysical cosmology, see 85A40\\}",
+  "body": "83F05\nRelativistic cosmology\nRelativistic cosmology \\{For astrophysical cosmology, see 85A40\\}",
+  "defs": [
+    "83F05"
+  ]
+}

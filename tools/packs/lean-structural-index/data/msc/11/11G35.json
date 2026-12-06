@@ -1,0 +1,14 @@
+{
+  "id": "msc:11G35",
+  "name": "11G35 Varieties over global fields",
+  "code": "11G35",
+  "level": "five",
+  "parent": "11Gxx",
+  "top": "11",
+  "text": "Varieties over global fields",
+  "description": "Varieties over global fields [See also 14G25]",
+  "body": "11G35\nVarieties over global fields\nVarieties over global fields [See also 14G25]",
+  "defs": [
+    "11G35"
+  ]
+}

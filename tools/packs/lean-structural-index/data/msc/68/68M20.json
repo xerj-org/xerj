@@ -1,0 +1,14 @@
+{
+  "id": "msc:68M20",
+  "name": "68M20 Performance evaluation, queueing, and scheduling in the context of computer systems",
+  "code": "68M20",
+  "level": "five",
+  "parent": "68Mxx",
+  "top": "68",
+  "text": "Performance evaluation, queueing, and scheduling in the context of computer systems",
+  "description": "Performance evaluation, queueing, and scheduling in the context of computer systems [See also 60K20, 60K25, 90B22, 90B35, 90B36]",
+  "body": "68M20\nPerformance evaluation, queueing, and scheduling in the context of computer systems\nPerformance evaluation, queueing, and scheduling in the context of computer systems [See also 60K20, 60K25, 90B22, 90B35, 90B36]",
+  "defs": [
+    "68M20"
+  ]
+}

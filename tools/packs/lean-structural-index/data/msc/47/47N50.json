@@ -1,0 +1,14 @@
+{
+  "id": "msc:47N50",
+  "name": "47N50 Applications of operator theory in the physical sciences",
+  "code": "47N50",
+  "level": "five",
+  "parent": "47Nxx",
+  "top": "47",
+  "text": "Applications of operator theory in the physical sciences",
+  "description": "Applications of operator theory in the physical sciences",
+  "body": "47N50\nApplications of operator theory in the physical sciences\nApplications of operator theory in the physical sciences",
+  "defs": [
+    "47N50"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:06D25",
+  "name": "06D25 Post algebras (lattice-theoretic aspects)",
+  "code": "06D25",
+  "level": "five",
+  "parent": "06Dxx",
+  "top": "06",
+  "text": "Post algebras (lattice-theoretic aspects)",
+  "description": "Post algebras (lattice-theoretic aspects) [See also 03G20]",
+  "body": "06D25\nPost algebras (lattice-theoretic aspects)\nPost algebras (lattice-theoretic aspects) [See also 03G20]",
+  "defs": [
+    "06D25"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:05B10",
+  "name": "05B10 Combinatorial aspects of difference sets (number-theoretic, group-theoretic, etc.)",
+  "code": "05B10",
+  "level": "five",
+  "parent": "05Bxx",
+  "top": "05",
+  "text": "Combinatorial aspects of difference sets (number-theoretic, group-theoretic, etc.)",
+  "description": "Combinatorial aspects of difference sets (number-theoretic, group-theoretic, etc.) [See also 11B13]",
+  "body": "05B10\nCombinatorial aspects of difference sets (number-theoretic, group-theoretic, etc.)\nCombinatorial aspects of difference sets (number-theoretic, group-theoretic, etc.) [See also 11B13]",
+  "defs": [
+    "05B10"
+  ]
+}

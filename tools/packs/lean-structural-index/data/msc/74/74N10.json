@@ -1,0 +1,14 @@
+{
+  "id": "msc:74N10",
+  "name": "74N10 Displacive transformations in solids",
+  "code": "74N10",
+  "level": "five",
+  "parent": "74Nxx",
+  "top": "74",
+  "text": "Displacive transformations in solids",
+  "description": "Displacive transformations in solids",
+  "body": "74N10\nDisplacive transformations in solids\nDisplacive transformations in solids",
+  "defs": [
+    "74N10"
+  ]
+}

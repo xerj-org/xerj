@@ -1,0 +1,14 @@
+{
+  "id": "msc:41A60",
+  "name": "41A60 Asymptotic approximations, asymptotic expansions (steepest descent, etc.)",
+  "code": "41A60",
+  "level": "five",
+  "parent": "41Axx",
+  "top": "41",
+  "text": "Asymptotic approximations, asymptotic expansions (steepest descent, etc.)",
+  "description": "Asymptotic approximations, asymptotic expansions (steepest descent, etc.) [See also 30E15]",
+  "body": "41A60\nAsymptotic approximations, asymptotic expansions (steepest descent, etc.)\nAsymptotic approximations, asymptotic expansions (steepest descent, etc.) [See also 30E15]",
+  "defs": [
+    "41A60"
+  ]
+}

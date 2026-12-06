@@ -1,0 +1,14 @@
+{
+  "id": "msc:35L81",
+  "name": "35L81 Singular hyperbolic equations",
+  "code": "35L81",
+  "level": "five",
+  "parent": "35Lxx",
+  "top": "35",
+  "text": "Singular hyperbolic equations",
+  "description": "Singular hyperbolic equations",
+  "body": "35L81\nSingular hyperbolic equations\nSingular hyperbolic equations",
+  "defs": [
+    "35L81"
+  ]
+}

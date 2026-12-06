@@ -1,0 +1,14 @@
+{
+  "id": "msc:03F55",
+  "name": "03F55 Intuitionistic mathematics",
+  "code": "03F55",
+  "level": "five",
+  "parent": "03Fxx",
+  "top": "03",
+  "text": "Intuitionistic mathematics",
+  "description": "Intuitionistic mathematics",
+  "body": "03F55\nIntuitionistic mathematics\nIntuitionistic mathematics",
+  "defs": [
+    "03F55"
+  ]
+}

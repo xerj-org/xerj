@@ -1,0 +1,14 @@
+{
+  "id": "msc:55Q40",
+  "name": "55Q40 Homotopy groups of spheres",
+  "code": "55Q40",
+  "level": "five",
+  "parent": "55Qxx",
+  "top": "55",
+  "text": "Homotopy groups of spheres",
+  "description": "Homotopy groups of spheres",
+  "body": "55Q40\nHomotopy groups of spheres\nHomotopy groups of spheres",
+  "defs": [
+    "55Q40"
+  ]
+}

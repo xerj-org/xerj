@@ -1,0 +1,14 @@
+{
+  "id": "msc:52A20",
+  "name": "52A20 Convex sets in \\(n\\) dimensions (including convex hypersurfaces)",
+  "code": "52A20",
+  "level": "five",
+  "parent": "52Axx",
+  "top": "52",
+  "text": "Convex sets in \\(n\\) dimensions (including convex hypersurfaces)",
+  "description": "Convex sets in \\(n\\) dimensions (including convex hypersurfaces) [See also 53A07, 53C45]",
+  "body": "52A20\nConvex sets in \\(n\\) dimensions (including convex hypersurfaces)\nConvex sets in \\(n\\) dimensions (including convex hypersurfaces) [See also 53A07, 53C45]",
+  "defs": [
+    "52A20"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:47J99",
+  "name": "47J99 Equations and inequalities involving nonlinear operators",
+  "code": "47J99",
+  "level": "five",
+  "parent": "47Jxx",
+  "top": "47",
+  "text": "Equations and inequalities involving nonlinear operators",
+  "description": "None of the above, but in this section",
+  "body": "47J99\nEquations and inequalities involving nonlinear operators\nNone of the above, but in this section",
+  "defs": [
+    "47J99"
+  ]
+}

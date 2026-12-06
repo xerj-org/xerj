@@ -1,0 +1,14 @@
+{
+  "id": "msc:31Bxx",
+  "name": "31Bxx Higher-dimensional potential theory",
+  "code": "31Bxx",
+  "level": "three",
+  "parent": "31-XX",
+  "top": "31",
+  "text": "Higher-dimensional potential theory",
+  "description": "Higher-dimensional potential theory",
+  "body": "31Bxx\nHigher-dimensional potential theory\nHigher-dimensional potential theory",
+  "defs": [
+    "31Bxx"
+  ]
+}
