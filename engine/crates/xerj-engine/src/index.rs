@@ -784,6 +784,176 @@ mod collection_publication_fail_closed_tests {
         }
     }
 
+    #[test]
+    fn match_on_a_boolean_field_is_the_exact_term_or_nothing() {
+        // #3487 / #3764: `match` on a `boolean` field is the one term ES builds
+        // from the whole value, which accepts exactly `true` / `false`. The
+        // tokenising path case-folded "TRUE" to `true` and matched every
+        // `true` doc, and answered nothing in filter context before a flush.
+        let mut schema = Schema::empty();
+        schema
+            .add_field(FieldConfig::new("flag", FieldType::Boolean))
+            .unwrap();
+        schema
+            .add_field(FieldConfig::new("name", FieldType::Keyword))
+            .unwrap();
+        let match_on = |field: &str, query: &str| QueryNode::Match {
+            field: field.into(),
+            query: query.into(),
+            operator: xerj_query::ast::BoolOperator::Omitted,
+            analyzer: None,
+            boost: Some(2.0),
+            minimum_should_match: None,
+            lenient: true,
+        };
+        let phrase_on = |field: &str, query: &str| QueryNode::MatchPhrase {
+            field: field.into(),
+            query: query.into(),
+            slop: 0,
+            analyzer: None,
+            boost: None,
+            lenient: true,
+        };
+
+        for (text, want) in [("true", true), ("false", false)] {
+            match rewrite_keyword_full_text_to_term(&match_on("flag", text), &schema) {
+                QueryNode::Term {
+                    field,
+                    value,
+                    boost,
+                } => {
+                    assert_eq!(field, "flag");
+                    assert_eq!(value, json!(want), "{text}");
+                    assert_eq!(boost, Some(2.0), "the clause boost survives");
+                }
+                other => panic!("`{text}` must become the exact term, got {other:?}"),
+            }
+        }
+        for text in [
+            "TRUE",
+            "True",
+            "FALSE",
+            " true",
+            "true ",
+            "yes",
+            "1",
+            "true false",
+        ] {
+            assert!(
+                matches!(
+                    rewrite_keyword_full_text_to_term(&match_on("flag", text), &schema),
+                    QueryNode::MatchNone
+                ),
+                "`{text}` names no boolean"
+            );
+            assert!(
+                matches!(
+                    rewrite_keyword_full_text_to_term(&phrase_on("flag", text), &schema),
+                    QueryNode::MatchNone
+                ),
+                "`{text}` as a phrase names no boolean"
+            );
+        }
+        assert!(matches!(
+            rewrite_keyword_full_text_to_term(&phrase_on("flag", "false"), &schema),
+            QueryNode::Term { .. }
+        ));
+        // A keyword field keeps the whole value as written.
+        match rewrite_keyword_full_text_to_term(&match_on("name", "TRUE"), &schema) {
+            QueryNode::Term { value, .. } => assert_eq!(value, json!("TRUE")),
+            other => panic!("a keyword match stays a whole-value term, got {other:?}"),
+        }
+
+        // The stored-doc scan answers an unrewritten `match` the same way.
+        let scan = |query: &str, source: serde_json::Value| {
+            doc_matches_query_typed(&match_on("flag", query), &source, &schema)
+        };
+        assert!(scan("true", json!({"flag": true})));
+        assert!(!scan("true", json!({"flag": false})));
+        assert!(scan("false", json!({"flag": false})));
+        assert!(scan("false", json!({"flag": [true, false]})));
+        assert!(!scan("TRUE", json!({"flag": true})));
+        assert!(!scan("True", json!({"flag": true})));
+        assert!(!scan("yes", json!({"flag": true})));
+        assert!(!scan("true", json!({"other": true})));
+    }
+
+    #[test]
+    fn lenient_multi_match_drops_a_boolean_field_it_cannot_read() {
+        // #3764: a lenient `multi_match` skips a `boolean` field whose text is
+        // not exactly `true` / `false`, and keeps the rest of the clause.
+        let mut schema = Schema::empty();
+        for (name, ty) in [
+            ("flag", FieldType::Boolean),
+            ("tag", FieldType::Keyword),
+            ("title", FieldType::Text),
+        ] {
+            schema.add_field(FieldConfig::new(name, ty)).unwrap();
+        }
+        let mm = |fields: &[&str], query: &str, lenient: bool| QueryNode::MultiMatch {
+            fields: fields.iter().map(|f| f.to_string()).collect(),
+            query: query.into(),
+            match_type: xerj_query::ast::MultiMatchType::BestFields,
+            operator: None,
+            analyzer: None,
+            boost: None,
+            slop: 0,
+            max_expansions: 50,
+            lenient,
+        };
+        let fields_of = |q: &QueryNode| match q {
+            QueryNode::MultiMatch { fields, .. } => fields.clone(),
+            other => panic!("want a multi_match, got {other:?}"),
+        };
+        let rw = |q: &QueryNode| rewrite_keyword_full_text_to_term(q, &schema);
+
+        for text in ["TRUE", "True", "false ", "yes", "true false"] {
+            for fields in [&["flag"][..], &["flag^2"][..]] {
+                assert!(
+                    matches!(rw(&mm(fields, text, true)), QueryNode::MatchNone),
+                    "`{text}` over {fields:?} reads nothing"
+                );
+            }
+            assert_eq!(
+                fields_of(&rw(&mm(&["flag^2", "title^3"], text, true))),
+                vec!["title^3".to_string()],
+                "`{text}`: only the text field is left"
+            );
+            // The keyword split still runs on what is left.
+            match rw(&mm(&["flag", "tag"], text, true)) {
+                QueryNode::Term { field, value, .. } => {
+                    assert_eq!(field, "tag");
+                    assert_eq!(value, json!(text));
+                }
+                other => panic!("`{text}` over [flag, tag] is the tag term, got {other:?}"),
+            }
+        }
+
+        // Exact text, and a strict clause, keep the boolean field.
+        for text in ["true", "false"] {
+            assert_eq!(
+                fields_of(&rw(&mm(&["flag", "title"], text, true))),
+                ["flag", "title"]
+            );
+        }
+        assert_eq!(fields_of(&rw(&mm(&["flag"], "TRUE", false))), ["flag"]);
+
+        // Inside a compound query the clause is rewritten too.
+        let wrapped = QueryNode::Bool {
+            must: Vec::new(),
+            should: Vec::new(),
+            must_not: vec![mm(&["flag"], "TRUE", true)],
+            filter: Vec::new(),
+            minimum_should_match: None,
+        };
+        match rw(&wrapped) {
+            QueryNode::Bool { must_not, .. } => {
+                assert!(matches!(must_not.as_slice(), [QueryNode::MatchNone]));
+            }
+            other => panic!("want the bool back, got {other:?}"),
+        }
+    }
+
     async fn assert_active_reader_waits_for_commit<F, Fut>(
         idx: &Arc<Index>,
         id: &'static str,
@@ -55967,18 +56137,13 @@ fn lenient_typed_leaf(
             }
             spelled(spellings)
         }
-        // A boolean keeps the exact `term`: in the memtable a
-        // `constant_score` over `match` on a boolean field matches nothing
-        // (a separate defect), so the spelled form would change hits at
-        // `_flush`.
-        FieldType::Boolean => match text {
-            "true" | "false" => Some(QueryNode::Term {
-                field: path.to_string(),
-                value: Value::Bool(text == "true"),
-                boost,
-            }),
-            _ => None,
-        },
+        // A boolean is the exact `term`, the spelling `match` on a boolean
+        // field is rewritten to (`rewrite_keyword_full_text_to_term`).
+        FieldType::Boolean => exact_boolean(text).map(|value| QueryNode::Term {
+            field: path.to_string(),
+            value: Value::Bool(value),
+            boost,
+        }),
         FieldType::Ip => {
             let ip = |s: &str| s.parse::<std::net::IpAddr>().ok();
             let exact = |ok: bool| {
@@ -56723,6 +56888,38 @@ fn rewrite_keyword_full_text_to_term(q: &QueryNode, schema: &Schema) -> QueryNod
             value: Value::String(query.clone()),
             boost: *boost,
         },
+        // A `boolean` field has no analyzer: ES builds one term from the whole
+        // value, and the field accepts exactly `true` / `false`
+        // (`BooleanFieldMapper.indexedValueForSearch`, read for semantics
+        // only). Left a `match`, the clause was tokenised through a
+        // case-folding analyzer, so "TRUE" named `true` and matched every
+        // `true` doc, and it ran through the stored-doc scan before the first
+        // `_flush` and through the postings after it. The API layer's `match`
+        // to `term` rewrite covers neither a dynamically mapped boolean (it
+        // reads only the explicit mapping) nor the clauses a `query_string`
+        // lowers to (#3487, #3764). The strict clause's 400 is raised before
+        // this rewrite runs (`mistyped_term_value`), so a value that is not a
+        // boolean can only be a lenient one here, and a lenient clause the
+        // field refuses matches nothing.
+        QueryNode::Match {
+            field,
+            query,
+            boost,
+            ..
+        }
+        | QueryNode::MatchPhrase {
+            field,
+            query,
+            boost,
+            ..
+        } if field_is_boolean(schema, field) => match exact_boolean(query) {
+            Some(value) => QueryNode::Term {
+                field: field.clone(),
+                value: Value::Bool(value),
+                boost: *boost,
+            },
+            None => QueryNode::MatchNone,
+        },
         // #3640: `simple_query_string` prefix (`FRU*`) lowers to a non-constant
         // `Prefix` so keyword fields keep their exact/normalizer case while
         // analyzed `text` and unmapped/`dynamic: false` fields fold to the
@@ -56740,6 +56937,44 @@ fn rewrite_keyword_full_text_to_term(q: &QueryNode, schema: &Schema) -> QueryNod
             constant_score: false,
             case_insensitive: false,
         },
+        // #3764: a `multi_match` reads its text on each field the way `match`
+        // does, so a `boolean` field in `fields` reads only exactly `true` or
+        // `false` (the boolean `Match` arm above). Other text builds no term
+        // on that field, and a lenient clause skips the field instead of
+        // failing (`MultiMatchQueryBuilder` `lenient`, read for semantics
+        // only). Before this, the field stayed in the clause: the stored-doc
+        // scan case-folded "TRUE" into `true` and matched every `true` doc
+        // before a `_flush`, and a phrase or `must_not` clause still did
+        // after one. The other fields go on through the keyword split
+        // below, and a clause with no field left matches nothing. A strict
+        // clause never gets here with such text: `mistyped_term_value`
+        // refuses it with a 400 first. The field name is read without its
+        // `^boost`, and patterns were expanded at the top of this function.
+        QueryNode::MultiMatch {
+            fields,
+            query,
+            lenient: true,
+            ..
+        } if exact_boolean(query).is_none()
+            && fields
+                .iter()
+                .any(|f| field_is_boolean(schema, parse_field_boost(f).0)) =>
+        {
+            let kept: Vec<String> = fields
+                .iter()
+                .filter(|f| !field_is_boolean(schema, parse_field_boost(f).0))
+                .cloned()
+                .collect();
+            if kept.is_empty() {
+                QueryNode::MatchNone
+            } else {
+                let mut reduced = q.clone();
+                if let QueryNode::MultiMatch { fields, .. } = &mut reduced {
+                    *fields = kept;
+                }
+                rewrite_keyword_full_text_to_term(&reduced, schema)
+            }
+        }
         QueryNode::MultiMatch {
             fields,
             query,
@@ -57270,6 +57505,16 @@ fn date_string_has_subms(s: &str) -> bool {
 /// Does the schema declare `field` a `boolean`?
 fn field_is_boolean(schema: &Schema, field: &str) -> bool {
     declared_field(schema, field).is_some_and(|fc| matches!(fc.field_type, FieldType::Boolean))
+}
+
+/// The boolean a query value names on a `boolean` field: exactly `true` or
+/// `false`, as ES reads it. `"TRUE"`, `"True"` and `"yes"` name nothing.
+fn exact_boolean(text: &str) -> Option<bool> {
+    match text {
+        "true" => Some(true),
+        "false" => Some(false),
+        _ => None,
+    }
 }
 
 /// Normalise one `term`/`terms` value on a `boolean` field to the value the
@@ -61788,6 +62033,25 @@ pub(crate) fn doc_matches_query_typed(q: &QueryNode, source: &Value, schema: &Sc
             }
             if is_unmapped_leaf_subfield(schema, field) {
                 return false;
+            }
+            // A `boolean` field is matched as the exact `term` ES runs for it,
+            // never through the tokenising analyzer below: "TRUE" names
+            // nothing, and the predicate is the one `term` uses, so `match`
+            // and `term` cannot disagree. Search rewrites such a clause to
+            // that `term` before it gets here; this covers the callers that
+            // hand over a parsed tree unrewritten, like a `filter` aggregation.
+            if field_is_boolean(schema, field) {
+                return exact_boolean(query).is_some_and(|value| {
+                    doc_matches_query_typed(
+                        &QueryNode::Term {
+                            field: field.clone(),
+                            value: Value::Bool(value),
+                            boost: None,
+                        },
+                        source,
+                        schema,
+                    )
+                });
             }
             // Analyzer-aware case handling: `whitespace` / `keyword`
             // analyzers don't lowercase, so a match query for "BROWN"
@@ -78509,8 +78773,13 @@ mod exact_scan_hydration_tests {
         // finalize gate BEFORE the templated normalized field exists.
         let (field_configs, excluded_fts_fields, dv_skip) = {
             let schema = idx.schema.read().await;
+            let field_analyzers = idx.segment_field_analyzers_snapshot();
             (
-                build_fts_field_configs(&schema.schema, idx.segment_text_analyzer()),
+                build_fts_field_configs(
+                    &schema.schema,
+                    idx.segment_text_analyzer(),
+                    &field_analyzers,
+                ),
                 crate::memtable::fts_excluded_fields(&schema.schema),
                 doc_values_skip_set(&schema.schema),
             )
