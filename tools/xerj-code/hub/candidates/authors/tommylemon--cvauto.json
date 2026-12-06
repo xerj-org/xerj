@@ -1,0 +1,23 @@
+{
+ "corpus": "tommylemon--cvauto",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "AI",
+ "domain": "an agent working on ai, classification, cv queries this for how TommyLemon/CVAuto implements it: \ud83d\udc41 \u96f6\u4ee3\u7801\u96f6\u6807\u6ce8 CV AI \u81ea\u52a8\u5316\u6d4b\u8bd5\u5de5\u5177 \ud83d\ude80 \u514d\u9664\u5927\u91cf\u4eba\u5de5\u753b\u6846\u548c\u6253\u6807\u7b7e\u7b49\uff0c\u76f4\u63a5\u96f6\u4ee3\u7801\u5feb\u901f\u81ea\u52a8\u5316\u6d4b\u8bd5 CV \u8ba1\u7b97\u673a\u89c6\u89c9 AI \u4eba\u5de5\u667a\u80fd\u56fe\u50cf\u8bc6\u522b\u7b97\u6cd5\uff1a\u884c\u4eba\u68c0\u6d4b\u3001\u52a8\u690d\u7269\u5206\u7c7b\u3001\u4eba\u8138\u8bc6\u522b\u3001OCR \u8f66\u724c\u8bc6\u522b\u3001\u65cb\u8f6c\u6821\u6b63\u3001\u821e\u8e48\u59ff\u6001\u3001\u62a0\u56fe\u5206\u5272 \u7b49\uff0c\u8fd8\u53ef\u4e00\u952e \u4e0b\u8f7d\u6d4b\u8bd5\u62a5\u544a\u3001\u5bfc\u51fa\u8bad\u7ec3\u548c\u6d4b\u8bd5\u6570\u636e\u96c6",
+ "repos": [
+  {
+   "repo": "CVAuto",
+   "url": "https://github.com/TommyLemon/CVAuto",
+   "sha": "ed10f6e7cacc2735606a9005e96bbc6cdb5f508f",
+   "licence": "Apache-2.0 (LICENSE file at pin ed10f6e7cacc, GitHub licence API 2026-12-06)",
+   "review": {
+    "spdx": "Apache-2.0",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-06T16:06Z",
+    "consent_receipt": "7423ceaf5120",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-06T16:06Z (receipt 7423ceaf5120); pinned to the default-branch head. LICENSE file at pin ed10f6e7cacc detected as Apache-2.0 by the GitHub licence API on 2026-12-06; used under that licence with attribution."
+   }
+  }
+ ]
+}

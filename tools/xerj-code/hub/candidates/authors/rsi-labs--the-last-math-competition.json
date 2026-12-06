@@ -1,9 +1,9 @@
 {
- "corpus": "the-last-math-competition--the-last-math-competition",
+ "corpus": "rsi-labs--the-last-math-competition",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Lean queries this for how The-Last-Math-Competition/The-Last-Math-Competition implements it: The-Last-Math-Competition/The-Last-Math-Competition (Lean) (selected work: solutions)",
+ "domain": "an agent working on Lean queries this for how RSI-Labs/The-Last-Math-Competition implements it: RSI-Labs/The-Last-Math-Competition (Lean) (selected work: solutions)",
  "repos": [
   {
    "repo": "The-Last-Math-Competition",

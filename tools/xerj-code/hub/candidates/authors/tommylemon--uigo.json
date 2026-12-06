@@ -1,0 +1,23 @@
+{
+ "corpus": "tommylemon--uigo",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "WEB",
+ "domain": "an agent working on uitest, uitesting, ui-test queries this for how TommyLemon/UIGO implements it: \ud83d\udcf1 \u96f6\u4ee3\u7801\u5feb\u51c6\u7a33 UI \u667a\u80fd\u5f55\u5236\u56de\u653e\u5e73\u53f0 \ud83d\ude80 3 \u50cf\u7d20\u5185\u81ea\u52a8\u7cbe\u51c6\u5b9a\u4f4d\uff0c2 \u6beb\u79d2\u5185\u81ea\u52a8\u7cbe\u51c6\u7b49\u5f85\uff0c\u7528\u6237\u5305\u542b\u817e\u8baf\uff0c\u5e94\u5fae\u4fe1\u56e2\u961f\u9080\u8bf7\u5206\u4eab\u4e86 \u96f6\u4ee3\u7801\u6d4b\u8bd5\u5de5\u5177\u4e0e\u5b9e\u8df5(API\u2022\u5355\u5143\u2022UI) \ud83d\udcf1 Coding-free, fast, accurate and stable UI replayer ",
+ "repos": [
+  {
+   "repo": "UIGO",
+   "url": "https://github.com/TommyLemon/UIGO",
+   "sha": "abacc5b0192e4732b0778a6b2af2d85a51d91e0f",
+   "licence": "Apache-2.0 (LICENSE file at pin abacc5b0192e, GitHub licence API 2026-12-06)",
+   "review": {
+    "spdx": "Apache-2.0",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-06T16:06Z",
+    "consent_receipt": "fa4bf8db391d",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-06T16:06Z (receipt fa4bf8db391d); pinned to the default-branch head. LICENSE file at pin abacc5b0192e detected as Apache-2.0 by the GitHub licence API on 2026-12-06; used under that licence with attribution."
+   }
+  }
+ ]
+}

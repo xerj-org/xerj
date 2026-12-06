@@ -1,9 +1,9 @@
 {
- "corpus": "tsnxjs--tsnx",
+ "corpus": "nxigma--tsnx",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on TypeScript queries this for how tsnxjs/tsnx implements it: A Web API framework and project system for Node.js, bringing explicit routing, dependency injection, and application hosting into one connec (selected work: packages/testing, packages/web, packages/hosting)",
+ "domain": "an agent working on TypeScript queries this for how nxigma/tsnx implements it: A Web API framework and project system for Node.js, bringing explicit routing, dependency injection, and application hosting into one connec (selected work: packages/testing, packages/web, packages/hosting)",
  "repos": [
   {
    "repo": "tsnx",

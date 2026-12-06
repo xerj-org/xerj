@@ -8,15 +8,15 @@
   {
    "repo": "plans",
    "url": "https://github.com/Egoushka/plans",
-   "sha": "216d2fb77c590b69e6534e97c0a263c87059d98d",
-   "licence": "MIT (LICENSE file at pin 216d2fb77c59, GitHub licence API 2026-12-02)",
+   "sha": "916aa6702eb73911ed47150d621d32cfd2f78a7b",
+   "licence": "MIT (LICENSE file at pin 916aa6702eb7, GitHub licence API 2026-12-06)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-29T10:20Z",
     "consent_receipt": "72a0b71f3c01",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-29T10:20Z (receipt 72a0b71f3c01); pinned to the default-branch head. LICENSE file at pin 216d2fb77c59 detected as MIT by the GitHub licence API on 2026-12-02; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-29T10:20Z (receipt 72a0b71f3c01); pinned to the default-branch head. LICENSE file at pin 916aa6702eb7 detected as MIT by the GitHub licence API on 2026-12-06; used under that licence with attribution."
    }
   }
  ]
