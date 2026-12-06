@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on Shell queries this for how igmarin/rust-core-skills implements it: Agent skills for idiomatic Rust: FCIS, ownership, type-driven design, cargo TDD",
+ "domain": "an agent working on Python queries this for how igmarin/rust-core-skills implements it: Agent skills for idiomatic Rust: FCIS, ownership, type-driven design, cargo TDD",
  "repos": [
   {
    "repo": "rust-core-skills",

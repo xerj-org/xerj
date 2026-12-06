@@ -8,15 +8,15 @@
   {
    "repo": "ruby-core-skills",
    "url": "https://github.com/igmarin/ruby-core-skills",
-   "sha": "04ec8e6c83aaa8a0ed32136f24aeb097581e8079",
-   "licence": "MIT (LICENSE file at pin 04ec8e6c83aa, GitHub licence API 2026-12-06)",
+   "sha": "c18b3f0e8a00f0081fb705e44edba0cc4f5a61cd",
+   "licence": "MIT (LICENSE file at pin c18b3f0e8a00, GitHub licence API 2026-12-06)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T22:01Z",
     "consent_receipt": "3f7d297c21d7",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:01Z (receipt 3f7d297c21d7); pinned to the default-branch head. LICENSE file at pin 04ec8e6c83aa detected as MIT by the GitHub licence API on 2026-12-06; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:01Z (receipt 3f7d297c21d7); pinned to the default-branch head. LICENSE file at pin c18b3f0e8a00 detected as MIT by the GitHub licence API on 2026-12-06; used under that licence with attribution."
    }
   }
  ]

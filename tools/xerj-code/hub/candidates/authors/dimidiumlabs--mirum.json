@@ -2,8 +2,8 @@
  "corpus": "dimidiumlabs--mirum",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on ci, github-actions, github-runner queries this for how dimidiumlabs/mirum implements it: Hosted runner controller for github actions (selected work: cmd, pkg/worker)",
+ "shelf": "OPS",
+ "domain": "an agent working on ci, github-actions, github-runner queries this for how dimidiumlabs/mirum implements it: Self-hosted GitHub Actions runner manager and autoscaler for Linux, macOS, and Windows. Unified configuration, reusable workspaces, and warm (selected work: cmd, pkg/worker)",
  "repos": [
   {
    "repo": "hrc",
