@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<HTML lang="en">
+<HEAD>
+<meta charset="utf-8">
+  <TITLE>Mizar Home Page</TITLE>
+<META NAME="keywords"   
+CONTENT="mathematics, science, proof, checker, verifier, journal,
+computer">
+<meta name=viewport content="width=device-width, initial-scale=1">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { overflow-wrap: anywhere; }
+  body { margin: 0; padding: 16px; font: 16px/1.5 Arial, Helvetica, sans-serif; color: #18251a; }
+  .std { max-width: 1320px; margin: 0 auto; background: #B0EAA1; padding: clamp(16px, 3vw, 32px); border-radius: 24px; box-shadow: 5px 5px 10px #777; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 30%); gap: clamp(18px, 3vw, 40px); align-items: start; }
+  .main { min-width: 0; grid-column: 1; grid-row: 1; }
+  .note { min-width: 0; grid-column: 2; grid-row: 1; background: #AAAA51; padding: 20px; border-radius: 20px; box-shadow: 4px 4px 9px #777; }
+  .note-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .close-note { cursor: pointer; border: 0; background: transparent; font-size: 24px; line-height: 1; min-width: 36px; min-height: 36px; }
+  .main h1 { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; line-height: 1.2; }
+  .main h1 img { max-width: min(100%, 220px); height: auto; }
+  img { max-width: 100%; height: auto; }
+  input[type=text] { max-width: 100%; width: min(100%, 300px); padding: 7px; }
+  input[type=submit] { max-width: 100%; padding: 7px 10px; }
+  table { max-width: 100%; } td { vertical-align: top; }
+  a { overflow-wrap: anywhere; }
+  @media (max-width: 760px) {
+    body { padding: 8px; }
+    .std { border-radius: 14px; padding: 16px; }
+    .layout { display: flex; flex-direction: column; gap: 22px; }
+    .note { order: 0; width: 100%; }
+    .main { order: 1; width: 100%; }
+    .main h1 { font-size: clamp(1.5rem, 6vw, 2rem); }
+    .main h1 img { max-width: 150px; }
+    .main form table, .main form tbody, .main form tr, .main form td { display: block; width: 100%; }
+    .main form td { padding: 4px; }
+  }
+</style>
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<div class="std">
+<div class="layout">
+<div id="News" class="note">
+    <div class="note-header"><strong><font color=red>News:</font></strong><button class="close-note" type="button" aria-label="Close notes" onclick="document.getElementById('News').hidden=true">&times;</button></div>
+Mizar library can now be searched and explored using the <a href="https://mizar.uwb.edu.pl/atlas-en">MML Concept Atlas</a> generated with the Even More Strict Mizar (ESX) data format.
+<hr>
+<div style="padding-top:10px;">
+<font color=red>News archive:</font>
+</div>
+<b>14th Conference on Interactive Theorem Proving</b>
+(<a href="https://mizar.uwb.edu.pl/ITP2023/">ITP 2023</a>)
+organized by the Mizar team took place in Bialystok, Poland.<br>
+Conference dates: July 31-August 4, 2023.
+<hr>
+A new open-access Mizar and MML survey paper published: <em><a href="https://link.springer.com/article/10.1007/s10817-017-9440-6">The Role of the Mizar Mathematical Library for Interactive Proof Development in Mizar</a></em>. In J. Avigad et al. (Eds.), Special Issue: Milestones in Interactive Theorem Proving, <em>Journal of Automated Reasoning</em> 61(1-4), pp. 9-32, 2018 <a href="https://dblp.org/rec/bibtex/journals/jar/BancerekBGKMNP18">[BiBTeX file]</a> 
+<hr>
+<b>9th Conference on Intelligent Computer Mathematics</b>
+(<a href="https://cicm-conference.org/2016/cicm.php">CICM 2016</a>)
+took place in Bialystok, Poland.<br>
+Conference dates: July 25-29, 2016.
+<br>
+<a href="https://mizar.uwb.edu.pl/cicm_tutorial/mizar.pdf">Introductory slides</a> and <a href="https://mizar.uwb.edu.pl/cicm_tutorial">Exercises</a> for CICM Mizar hands-on tutorial
+<hr>
+A new Mizar survey paper published: <em><a href="https://www.springer.com/gp/book/9783319206141">Mizar: State-of-the-Art and Beyond</a></em>. In M. Kerber et al. (Eds.), Intelligent Computer Mathematics, CICM 2015, LNAI 9150, pp. 261-279, 2015 <a href="https://dblp.uni-trier.de/rec/bibtex/conf/mkm/BancerekBGKMNPU15">[BiBTeX file]</a> 
+<hr>
+We celebrate <B>40 years of Mizar</B>:
+<em>
+(...) The first presentation of the Mizar ideology understood here as visionary speculation was presented by Andrzej [Trybulec] on November 14, 1973 at a seminar in the Institute of Library Science and Scientific Information at Warsaw University(...)
+</em>
+More on Mizar history can be found in  P. Rudnicki and R. Matuszewski's <a href="https://mizar.uwb.edu.pl/people/romat/MatRud2005.pdf">MIZAR: the first 30 years</a>. 
+</div>
+<div class="main">
+<br>
+<H1><IMG SRC="https://mizar.uwb.edu.pl/mizar.gif" HSPACE=10 VSPACE=10 BORDER=0 ALIGN=CENTER>
+Mizar Home Page</H1>
+<hr>
+Current Mizar Version: 8.1.15
+(<A HREF="https://mizar.uwb.edu.pl/system/index.html#download">Download</A>) 
+<BR>
+MML Version: 5.106.1517 (November 7, 2026)
+<BR>
+An unpacked current distribution can be browsed here as:
+<ul>
+<li><A HREF="https://mizar.uwb.edu.pl/version/current/esx_html/">Strict Mizar (ESX) based HTML-linked articles</A>,</li>
+<li><A HREF="https://mizar.uwb.edu.pl/version/current/html/">Semantic (XML) based HTML-linked articles</A>,</li>
+<li><A HREF="https://mizar.uwb.edu.pl/version/current/mml/">Plain-text articles</A>,</li>
+<li><A HREF="https://mizar.uwb.edu.pl/version/current/abstr/">Abstracts</A>,</li>
+<li><A HREF="https://mizar.uwb.edu.pl/version/current/">All files</A>.</li>
+</ul>
+<br>
+<hr>
+<DL>Contents:
+<UL>
+<LI><A HREF="https://mizar.uwb.edu.pl/project/">Mizar Project</A>, </LI>
+<LI><A HREF="https://mizar.uwb.edu.pl/language/">Mizar Language</A>, </LI>
+<LI><A HREF="https://mizar.uwb.edu.pl/system/">Mizar System</A>, </LI>
+<LI><A HREF="https://mizar.uwb.edu.pl/project/bibliography.html">Bibliography of Mizar Project</A>, </LI>
+<LI><A HREF="https://mizar.uwb.edu.pl/people/">Mizar People</A>, </LI>
+<LI><A HREF="https://mizar.uwb.edu.pl/library/">Mizar Mathematical Library</A>, </LI>
+<LI><A HREF="https://mizar.uwb.edu.pl/fm/">Formalized Mathematics</A>, </LI>
+<LI><A HREF="https://mizar.uwb.edu.pl/sum/">Association of Mizar Users</FONT></A>. </LI>
+<!--<LI><A HREF="whatsnew.html">What's New</A> </LI>-->
+</UL>
+</DL>
+<hr>
+<DL>Mizar mirror sites at:
+<UL>
+<LI><A HREF="https://mizar.uwb.edu.pl/">University of Bialystok, Bialystok, Poland</A> (main site), 
+<LI><A HREF="https://mizar.org/">SunSite ICM, Warsaw, Poland</A>, 
+<!--
+<LI><A HREF="https://mizar.auburn.edu/">Auburn University, Auburn, USA</A>,
+<LI><A HREF="https://markun.cs.shinshu-u.ac.jp/mirror/mizar/">Shinshu University, Nagano, Japan</A>. 
+<LI><A HREF="https://www.cs.ualberta.ca/~piotr/Mizar/mirror/http/">University of Alberta, Edmonton, Canada</A>,
+<LI><A HREF="https://megrez.mizar.org/mirror/">Megrez site, Nagano, Japan</A>.
+-->
+</UL>
+</DL>
+<br>
+<CENTER>
+<FORM method=GET action=https://www.google.com/search>
+<TABLE bgcolor=#B0EAA1 cellspacing=0 border=0>
+<TR valign=top>
+<TD>
+  <A HREF=https://www.google.com/search>
+  <IMG SRC=https://www.google.com/logos/Logo_40wht.gif border=0 ALT=Google 
+align=middle></A>
+</TD>
+<TD>
+  <INPUT TYPE=text name=q size=31 maxlength=255 value="">
+  <INPUT type=submit name=sa VALUE="Search with Google">
+  <INPUT type=hidden name=domains value="mizar.org"><br>
+  <INPUT type=radio name=sitesearch value="mizar.org" 
+checked>Search: mizar.org<br>
+</TD>
+</TR>
+</TABLE>
+</FORM>
+</CENTER>
+<br>
+<HR>
+<br>
+<P>
+<FONT FACE="Arial" COLOR="#00005A" SIZE=-1>
+Last modified: November 7, 2026<BR>
+Please contact our <A HREF="mailto:web_AT_mizar.uwb.edu.pl">
+<FONT FACE="Arial" COLOR="#00005A" SIZE=-1>Webmaster</FONT></A>
+with questions or comments.<BR>
+</FONT>
+</P>
+</div>
+</div>
+</div>
+</BODY>
+</HTML>

@@ -1,0 +1,5655 @@
+{
+  "source_url": "https://www.cs.ru.nl/~freek/100/",
+  "snapshot": "snapshots/wiedijk-100.html",
+  "snapshot_sha256": "4108b94a132373d4f9db068b4d3e6b933239445c0097ea89b928352093c868ce",
+  "summary": [
+    {
+      "system": "Lean",
+      "count": 100,
+      "href": "https://leanprover-community.github.io/100.html"
+    },
+    {
+      "system": "HOL Light",
+      "count": 99,
+      "href": "hol.html"
+    },
+    {
+      "system": "Isabelle",
+      "count": 95,
+      "href": "https://doclsf.de/top100/"
+    },
+    {
+      "system": "Rocq",
+      "count": 80,
+      "href": "https://madiot.fr/rocq100/"
+    },
+    {
+      "system": "Metamath",
+      "count": 75,
+      "href": "https://us.metamath.org/mm_100.html"
+    },
+    {
+      "system": "Mizar",
+      "count": 71,
+      "href": "http://mizar.org/100/"
+    },
+    {
+      "system": "nqthm/ACL2",
+      "count": 48,
+      "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS"
+    },
+    {
+      "system": "ProofPower",
+      "count": 43,
+      "href": "http://www.rbjones.com/rbjpub/pp/rda001.html"
+    },
+    {
+      "system": "PVS",
+      "count": 26,
+      "href": null
+    },
+    {
+      "system": "Imandra",
+      "count": 20,
+      "href": "https://github.com/imandra-ai/imandra-100-theorems"
+    },
+    {
+      "system": "Megalodon",
+      "count": 12,
+      "href": "http://grid01.ciirc.cvut.cz/~chad/100thms/100thms.html"
+    },
+    {
+      "system": "Naproche",
+      "count": 10,
+      "href": "https://naproche.github.io/formalizations.html"
+    },
+    {
+      "system": "NuPRL/MetaPRL",
+      "count": 8,
+      "href": null
+    }
+  ],
+  "parsed_counts": {
+    "ACL2": 44,
+    "HOL Light": 99,
+    "Imandra": 20,
+    "Isabelle": 95,
+    "Lean": 100,
+    "Megalodon": 12,
+    "Metamath": 75,
+    "Mizar": 71,
+    "Naproche": 10,
+    "NuPRL": 8,
+    "PVS": 26,
+    "ProofPower": 43,
+    "Rocq": 80,
+    "nqthm": 4
+  },
+  "theorems": [
+    {
+      "id": 1,
+      "title": "The Irrationality of the Square Root of 2",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, mathlib:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#1",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#1",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Markus Wenzel:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#1",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, contrib, many versions:",
+          "constructive": true,
+          "href": "https://madiot.fr/rocq100/#1",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Norman Megill:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#1",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Freek Wiedijk:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#1",
+          "href_text": "statement"
+        },
+        {
+          "system": "ACL2",
+          "detail": "ACL2, Ruben Gamboa:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        },
+        {
+          "system": "ProofPower",
+          "detail": "ProofPower, Rob Arthan:",
+          "constructive": false,
+          "href": "http://www.rbjones.com/rbjpub/pp/rda001.html#1",
+          "href_text": "statement"
+        },
+        {
+          "system": "PVS",
+          "detail": "PVS, Bart Jacobs & John Rushby",
+          "constructive": false,
+          "href": null
+        },
+        {
+          "system": "Imandra",
+          "detail": "Imandra:",
+          "constructive": false,
+          "href": "https://github.com/imandra-ai/imandra-100-theorems?tab=readme-ov-file#thm-1",
+          "href_text": "statement"
+        },
+        {
+          "system": "Megalodon",
+          "detail": "Megalodon:",
+          "constructive": false,
+          "href": "http://grid01.ciirc.cvut.cz/~chad/100thms/100thms.html#1",
+          "href_text": "statement"
+        },
+        {
+          "system": "Naproche",
+          "detail": "Naproche, Peter Koepke, Mateusz Marcol & Patrick Schäfer",
+          "constructive": false,
+          "href": null
+        },
+        {
+          "system": "NuPRL",
+          "detail": "NuPRL, Stuart Allen, Paul Jackson",
+          "constructive": true,
+          "href": null
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Fundamental Theorem of Algebra",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Chris Hughes:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#2",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#2",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Amine Chaieb:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#2",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, C-CoRN, Herman Geuvers et al.:",
+          "constructive": true,
+          "href": "https://madiot.fr/rocq100/#2",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Mario Carneiro:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#2",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Robert Milewski:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#2",
+          "href_text": "statement"
+        },
+        {
+          "system": "ACL2",
+          "detail": "ACL2, Ruben Gamboa & John Cowles:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        },
+        {
+          "system": "ProofPower",
+          "detail": "ProofPower, Rob Arthan:",
+          "constructive": false,
+          "href": "http://www.rbjones.com/rbjpub/pp/rda001.html#2",
+          "href_text": "statement"
+        },
+        {
+          "system": "PVS",
+          "detail": "PVS, Anthony Narkawicz",
+          "constructive": false,
+          "href": null
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "The Denumerability of the Rational Numbers",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Chris Hughes:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#3",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#3",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Stefan Richter & Benjamin Porter:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#3",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, contrib, Yves Bertot & Milad Niqui:",
+          "constructive": true,
+          "href": "https://madiot.fr/rocq100/#3",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, revised by Mario Carneiro:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#3",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Grzegorz Bancerek:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#3",
+          "href_text": "statement"
+        },
+        {
+          "system": "ACL2",
+          "detail": "ACL2, David M. Russinoff:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        },
+        {
+          "system": "ProofPower",
+          "detail": "ProofPower, Rob Arthan:",
+          "constructive": false,
+          "href": "http://www.rbjones.com/rbjpub/pp/rda001.html#3",
+          "href_text": "statement"
+        },
+        {
+          "system": "PVS",
+          "detail": "PVS, Jerry James",
+          "constructive": false,
+          "href": null
+        },
+        {
+          "system": "Imandra",
+          "detail": "Imandra:",
+          "constructive": false,
+          "href": "https://github.com/imandra-ai/imandra-100-theorems?tab=readme-ov-file#thm-3",
+          "href_text": "statement"
+        },
+        {
+          "system": "Megalodon",
+          "detail": "Megalodon:",
+          "constructive": false,
+          "href": "http://grid01.ciirc.cvut.cz/~chad/100thms/100thms.html#3",
+          "href_text": "statement"
+        },
+        {
+          "system": "NuPRL",
+          "detail": "NuPRL, Stuart Allen",
+          "constructive": true,
+          "href": null
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Pythagorean Theorem",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Joseph Myers:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#4",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#4",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Amine Chaieb:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#4",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, contrib, Frédérique Guilhot:",
+          "constructive": false,
+          "href": "https://madiot.fr/rocq100/#4",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Norman Megill:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#4",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Akihiro Kubo & Yatsuka Nakamura:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#4",
+          "href_text": "statement"
+        },
+        {
+          "system": "ProofPower",
+          "detail": "ProofPower, Rob Arthan:",
+          "constructive": false,
+          "href": "http://www.rbjones.com/rbjpub/pp/rda001.html#4",
+          "href_text": "statement"
+        },
+        {
+          "system": "PVS",
+          "detail": "PVS, NASA library, David Lester",
+          "constructive": false,
+          "href": null
+        },
+        {
+          "system": "Imandra",
+          "detail": "Imandra:",
+          "constructive": false,
+          "href": "https://github.com/imandra-ai/imandra-100-theorems?tab=readme-ov-file#thm-4",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Prime Number Theorem",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Alex Kontorovich, Terry Tao, and the Prime Number Theorem + Project:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#5",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#5",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Jeremy Avigad et al.:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#5",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Mario Carneiro:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#5",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Gödel's Incompleteness Theorem",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Shogo Saito:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#6",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#6",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Larry Paulson:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#6",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, contrib, Russell O'Connor:",
+          "constructive": true,
+          "href": "https://madiot.fr/rocq100/#6",
+          "href_text": "statement"
+        },
+        {
+          "system": "nqthm",
+          "detail": "nqthm, Natarajan Shankar:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Law of Quadratic Reciprocity",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Chris Hughes:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#7",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#7",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Jeremy Avigad et al.:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#7",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, Nathanaël Courant:",
+          "constructive": false,
+          "href": "https://madiot.fr/rocq100/#7",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Mario Carneiro:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#7",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Li Yan & Xiquan Liang & Junjie Zhao:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#7",
+          "href_text": "statement"
+        },
+        {
+          "system": "nqthm",
+          "detail": "nqthm, David M. Russinoff:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "The Impossibility of Trisecting the Angle and Doubling the Cube",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Weiyi Wang:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#8",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#8",
+          "href_text": "statements"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Ralph Romanos & Larry Paulson:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#8",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Thierry Arnoux:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#8",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "The Area of a Circle",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, James Arthur & Benjamin Davidson & Andrew Souther:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#9",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#9",
+          "href_text": "statements"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Manuel Eberl:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#9",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Brendan Leahy:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#9",
+          "href_text": "statement"
+        },
+        {
+          "system": "ACL2",
+          "detail": "ACL2, Jagadish Bapanapally:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        },
+        {
+          "system": "ProofPower",
+          "detail": "ProofPower, Rob Arthan:",
+          "constructive": false,
+          "href": "http://www.rbjones.com/rbjpub/pp/rda001.html#9",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "Euler's Generalization of Fermat's Little Theorem",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Chris Hughes:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#10",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#10",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Thomas M. Rasmussen, Amine Chaieb:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#10",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, contrib, Laurent Théry:",
+          "constructive": true,
+          "href": "https://madiot.fr/rocq100/#10",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Mario Carneiro:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#10",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Yoshinori Fujisawa & Yasushi Fuwa & Hidetaka Shimizu:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#10",
+          "href_text": "statement"
+        },
+        {
+          "system": "ACL2",
+          "detail": "ACL2, David M. Russinoff:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "title": "The Infinitude of Primes",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Jeremy Avigad:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#11",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#11",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Jacques D. Fleuriot:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#11",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, contrib, Jean-François Dufourd:",
+          "constructive": true,
+          "href": "https://madiot.fr/rocq100/#13",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Norman Megill:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#11",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Rafal Kwiatek:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#11",
+          "href_text": "statement"
+        },
+        {
+          "system": "ACL2",
+          "detail": "ACL2, David M. Russinoff:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        },
+        {
+          "system": "ProofPower",
+          "detail": "ProofPower, Rob Arthan:",
+          "constructive": false,
+          "href": "http://www.rbjones.com/rbjpub/pp/rda001.html#11",
+          "href_text": "statement"
+        },
+        {
+          "system": "PVS",
+          "detail": "PVS, NASA library, Ricky Butler",
+          "constructive": false,
+          "href": null
+        },
+        {
+          "system": "Imandra",
+          "detail": "Imandra:",
+          "constructive": false,
+          "href": "https://github.com/imandra-ai/imandra-100-theorems?tab=readme-ov-file#thm-11",
+          "href_text": "statement"
+        },
+        {
+          "system": "Megalodon",
+          "detail": "Megalodon:",
+          "constructive": false,
+          "href": "http://grid01.ciirc.cvut.cz/~chad/100thms/100thms.html#11",
+          "href_text": "statement"
+        },
+        {
+          "system": "Naproche",
+          "detail": "Naproche, Peter Koepke",
+          "constructive": false,
+          "href": null
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "title": "The Independence of the Parallel Postulate",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Richard Sutton:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#12",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#12",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Tim Makarios:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#12",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "title": "Polyhedron Formula",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Michal Wallace:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#13",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#13",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Larry Paulson:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#13",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, contrib, Jean-François Dufourd:",
+          "constructive": false,
+          "href": "https://madiot.fr/rocq100/#13",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Jesse Alama:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#13",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "title": "Euler's Summation of 1 + (1/2)^2 + (1/3)^2 + ....",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Marc Masdeu:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#14",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#14",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Manuel Eberl:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#14",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, not in contribs, Jean-Marie Madiot:",
+          "constructive": false,
+          "href": "https://madiot.fr/rocq100/#14",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Mario Carneiro:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#14",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Karol Pak & Artur Kornilowicz:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#14",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "title": "Fundamental Theorem of Integral Calculus",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Yury G. Kudryashov (first) and Benjamin Davidson (second):",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#15",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#15",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Jacques D. Fleuriot:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#15",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, C-CoRN, Luís Cruz-Filipe:",
+          "constructive": true,
+          "href": "https://madiot.fr/rocq100/#15",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Mario Carneiro:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#15",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Noboru Endou & Katsumi Wasaki & Yasunari Shidama:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#15",
+          "href_text": "statement"
+        },
+        {
+          "system": "ACL2",
+          "detail": "ACL2, Matt Kaufmann:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        },
+        {
+          "system": "ProofPower",
+          "detail": "ProofPower, Rob Arthan:",
+          "constructive": false,
+          "href": "http://www.rbjones.com/rbjpub/pp/rda001.html#15",
+          "href_text": "statement"
+        },
+        {
+          "system": "PVS",
+          "detail": "PVS, NASA library, Ricky Butler",
+          "constructive": false,
+          "href": null
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "title": "Insolvability of General Higher Degree Equations",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Thomas Browning:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#16",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#16",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, Sophie Bernard & Cyril Cohen & Assia Mahboubi & Pierre-Yves Strub:",
+          "constructive": true,
+          "href": "https://madiot.fr/rocq100/#16",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "title": "De Moivre's Theorem",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Abhimanyu Pallavi Sudhir:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#17",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#17",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Jacques D. Fleuriot:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#17",
+          "href_text": "statements"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, contrib, Frédérique Guilhot:",
+          "constructive": false,
+          "href": "https://madiot.fr/rocq100/#17",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Steve Rodriguez:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#17",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Takashi Mitsuishi & Noboru Endou & Keiji Ohkubo:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#17",
+          "href_text": "statement"
+        },
+        {
+          "system": "ACL2",
+          "detail": "ACL2, Ruben Gamboa:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        },
+        {
+          "system": "ProofPower",
+          "detail": "ProofPower, Rob Arthan:",
+          "constructive": false,
+          "href": "http://www.rbjones.com/rbjpub/pp/rda001.html#17",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "title": "Liouville's Theorem and the Construction of Transcendental Numbers",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Jujian Zhang:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#18",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#18",
+          "href_text": "statements"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Manuel Eberl:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#18",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, C-CoRN, Valentin Blot:",
+          "constructive": true,
+          "href": "https://madiot.fr/rocq100/#18",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Stefan O'Rear:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#18",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Artur Kornilowicz, Adam Naumowicz & Adam Grabowski:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#18",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "title": "Four Squares Theorem",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Chris Hughes:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#19",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#19",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Roelof Oosterhuis:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#19",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, Guillaume Allais & Jean-Marie Madiot:",
+          "constructive": true,
+          "href": "https://madiot.fr/rocq100/#19",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Mario Carneiro:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#19",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Yasushige Watase:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#19",
+          "href_text": "statement"
+        },
+        {
+          "system": "ACL2",
+          "detail": "ACL2, David M. Russinoff:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        },
+        {
+          "system": "PVS",
+          "detail": "PVS, Anthony Narkawicz",
+          "constructive": false,
+          "href": null
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "title": "All Primes (1 mod 4) Equal the Sum of Two Squares",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Chris Hughes:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#20",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#20",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Roelof Oosterhuis:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#20",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, contrib, Laurent Théry:",
+          "constructive": true,
+          "href": "https://madiot.fr/rocq100/#20",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Mario Carneiro:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#20",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Marco Riccardi:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#20",
+          "href_text": "statement"
+        },
+        {
+          "system": "ACL2",
+          "detail": "ACL2, David M. Russinoff:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        },
+        {
+          "system": "ProofPower",
+          "detail": "ProofPower, Rob Arthan:",
+          "constructive": false,
+          "href": "http://www.rbjones.com/rbjpub/pp/rda001.html#20",
+          "href_text": "statement"
+        },
+        {
+          "system": "PVS",
+          "detail": "PVS, Anthony Narkawicz",
+          "constructive": false,
+          "href": null
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "title": "Green's Theorem",
+      "difficult": true,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, the Tau Ceti contributors:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#21",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, Claude Code with John Harrison:",
+          "constructive": false,
+          "href": "hol.html#21",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Mohammad Abdulaziz & Larry Paulson:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#21",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "title": "The Non-Denumerability of the Continuum",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Floris van Doorn:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#22",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#22",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Benjamin Porter:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#22",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, C-CoRN:",
+          "constructive": true,
+          "href": "https://madiot.fr/rocq100/#22",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Norman Megill:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#22",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Grzegorz Bancerek:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#22",
+          "href_text": "statement"
+        },
+        {
+          "system": "ACL2",
+          "detail": "ACL2, Ruben Gamboa & John Cowles:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        },
+        {
+          "system": "ProofPower",
+          "detail": "ProofPower, Rob Arthan:",
+          "constructive": false,
+          "href": "http://www.rbjones.com/rbjpub/pp/rda001.html#22",
+          "href_text": "statement"
+        },
+        {
+          "system": "PVS",
+          "detail": "PVS, Clément Blaudeau",
+          "constructive": false,
+          "href": null
+        },
+        {
+          "system": "Megalodon",
+          "detail": "Megalodon:",
+          "constructive": false,
+          "href": "http://grid01.ciirc.cvut.cz/~chad/100thms/100thms.html#22",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "title": "Formula for Pythagorean Triples",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Paul van Wamelen:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#23",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#23",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Roelof Oosterhuis:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#23",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, contrib, David Delahaye:",
+          "constructive": false,
+          "href": "https://madiot.fr/rocq100/#23",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Scott Fenton:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#23",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Freek Wiedijk:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#23",
+          "href_text": "statement"
+        },
+        {
+          "system": "ACL2",
+          "detail": "ACL2, David M. Russinoff:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        },
+        {
+          "system": "ProofPower",
+          "detail": "ProofPower, Rob Arthan:",
+          "constructive": false,
+          "href": "http://www.rbjones.com/rbjpub/pp/rda001.html#23",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "title": "The Undecidability of the Continuum Hypothesis",
+      "difficult": true,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Jesse Han & Floris van Doorn:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#24",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, Claude Code:",
+          "constructive": false,
+          "href": "hol.html#24",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Emmanuel Gunther, Miguel Pagano, Pedro Sánchez Terraf & Matías Steinberg:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#24",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "title": "Schroeder-Bernstein Theorem",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Mario Carneiro:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#25",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#25",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Tobias Nipkow:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#25",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, contrib, Hugo Herbelin:",
+          "constructive": false,
+          "href": "https://madiot.fr/rocq100/#25",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Norman Megill and Jim Kingdon:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#25",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Piotr Rudnicki & Andrzej Trybulec:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#25",
+          "href_text": "statement"
+        },
+        {
+          "system": "ACL2",
+          "detail": "ACL2, Grant Jurgensen:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        },
+        {
+          "system": "ProofPower",
+          "detail": "ProofPower, Rob Arthan:",
+          "constructive": false,
+          "href": "http://www.rbjones.com/rbjpub/pp/rda001.html#25",
+          "href_text": "statement"
+        },
+        {
+          "system": "Megalodon",
+          "detail": "Megalodon:",
+          "constructive": false,
+          "href": "http://grid01.ciirc.cvut.cz/~chad/100thms/100thms.html#25",
+          "href_text": "statement"
+        },
+        {
+          "system": "Naproche",
+          "detail": "Naproche, Peter Koepke & Marcel Schütz",
+          "constructive": false,
+          "href": null
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "title": "Leibniz's Series for Pi",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Benjamin Davidson:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#26",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#26",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Johannes Hoelzl:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#26",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, standard library & C-CoRN, Luís Cruz-Filipe:",
+          "constructive": true,
+          "href": "https://madiot.fr/rocq100/#26",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Mario Carneiro:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#26",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Karol Pak:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#26",
+          "href_text": "statement"
+        },
+        {
+          "system": "PVS",
+          "detail": "PVS, NASA library, David Lester",
+          "constructive": false,
+          "href": null
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "title": "Sum of the Angles of a Triangle",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Joseph Myers:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#27",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#27",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Manuel Eberl:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#27",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, contrib, Frédérique Guilhot:",
+          "constructive": true,
+          "href": "https://madiot.fr/rocq100/#27",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Mario Carneiro:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#27",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Wenpai Chang, Yatsuka Nakamura & Piotr Rudnicki:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#27",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "title": "Pascal's Hexagon Theorem",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Boris Alexeev:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#28",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#28",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, Nicolas Magaud & Julien Narboux:",
+          "constructive": false,
+          "href": "https://madiot.fr/rocq100/#28",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Roland Coghetto:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#28",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "title": "Feuerbach's Theorem",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Weiyi Wang and Daniele Cappello:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#29",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#29",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Larry Paulson:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#29",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, not in contribs, CertiGeo team:",
+          "constructive": false,
+          "href": "https://madiot.fr/rocq100/#29",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "title": "The Ballot Problem",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Bhavik Mehta, Kexing Ying:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#30",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#30",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Lukas Bulwahn:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#30",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, Jean-Marie Madiot:",
+          "constructive": true,
+          "href": "https://madiot.fr/rocq100/#30",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Thierry Arnoux:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#30",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Karol Pak:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#30",
+          "href_text": "statement"
+        },
+        {
+          "system": "ACL2",
+          "detail": "ACL2, David M. Russinoff:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        },
+        {
+          "system": "ProofPower",
+          "detail": "ProofPower, Rob Arthan:",
+          "constructive": false,
+          "href": "http://www.rbjones.com/rbjpub/pp/rda001.html#30",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "title": "Ramsey's Theorem",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Bhavik Mehta:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#31",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#31",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Tom Ridge:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#31",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, Frédéric Blanqui:",
+          "constructive": false,
+          "href": "https://madiot.fr/rocq100/#31",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Mario Carneiro:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#31",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Marco Riccardi:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#31",
+          "href_text": "statement"
+        },
+        {
+          "system": "ProofPower",
+          "detail": "ProofPower, Rob Arthan & Roger Bishop Jones:",
+          "constructive": false,
+          "href": "http://www.rbjones.com/rbjpub/pp/rda001.html#31",
+          "href_text": "statement"
+        },
+        {
+          "system": "nqthm",
+          "detail": "nqthm, Matt Kaufmann:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        },
+        {
+          "system": "PVS",
+          "detail": "PVS, NASA library, Natarajan Shankar",
+          "constructive": false,
+          "href": null
+        },
+        {
+          "system": "Megalodon",
+          "detail": "Megalodon:",
+          "constructive": false,
+          "href": "http://grid01.ciirc.cvut.cz/~chad/100thms/100thms.html#31",
+          "href_text": "statement"
+        },
+        {
+          "system": "NuPRL",
+          "detail": "NuPRL, David Basin",
+          "constructive": true,
+          "href": null
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "title": "The Four Color Problem",
+      "difficult": true,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Chris Emery & Robert D. Barish:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#32",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, Claude Code:",
+          "constructive": false,
+          "href": "hol.html#32",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, not in contribs, Georges Gonthier:",
+          "constructive": true,
+          "href": "https://madiot.fr/rocq100/#32",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "title": "Fermat's Last Theorem",
+      "difficult": true,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Anthropic:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#33",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "title": "Divergence of the Harmonic Series",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Anatole Dedecker:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#34",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#34",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Benjamin Porter:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#34",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, contrib, Frédérique Guilhot:",
+          "constructive": false,
+          "href": "https://madiot.fr/rocq100/#34",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Mario Carneiro:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#34",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Konrad Raczkowski & Andrzej Nedzusiak:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#34",
+          "href_text": "statement"
+        },
+        {
+          "system": "ACL2",
+          "detail": "ACL2, David M. Russinoff:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        },
+        {
+          "system": "ProofPower",
+          "detail": "ProofPower, Rob Arthan:",
+          "constructive": false,
+          "href": "http://www.rbjones.com/rbjpub/pp/rda001.html#34",
+          "href_text": "statement"
+        },
+        {
+          "system": "PVS",
+          "detail": "PVS, Greg Anderson",
+          "constructive": false,
+          "href": null
+        },
+        {
+          "system": "Imandra",
+          "detail": "Imandra:",
+          "constructive": false,
+          "href": "https://github.com/imandra-ai/imandra-100-theorems?tab=readme-ov-file#thm-34",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "title": "Taylor's Theorem",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Moritz Doll:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#35",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#35",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Jacques D. Fleuriot & Lukas Bulwahn & Bernhard Häupler:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#35",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, C-CoRN, Luís Cruz-Filipe:",
+          "constructive": true,
+          "href": "https://madiot.fr/rocq100/#35",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Mario Carneiro:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#35",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Yasunari Shidama:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#35",
+          "href_text": "statement"
+        },
+        {
+          "system": "ACL2",
+          "detail": "ACL2, Ruben Gamboa & Brittany Middleton & Jun Sawada:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        },
+        {
+          "system": "ProofPower",
+          "detail": "ProofPower, Rob Arthan:",
+          "constructive": false,
+          "href": "http://www.rbjones.com/rbjpub/pp/rda001.html#35",
+          "href_text": "statement"
+        },
+        {
+          "system": "PVS",
+          "detail": "PVS, NASA library, Ricky Butler",
+          "constructive": false,
+          "href": null
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "title": "Brouwer Fixed Point Theorem",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Brendan Seamas Murphy:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#36",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#36",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Robert Himmelmann:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#36",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Karol Pak:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#36",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "title": "The Solution of a Cubic",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Jeoff Lee:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#37",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#37",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Amine Chaieb:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#37",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, not in contribs, Frédéric Chardard:",
+          "constructive": false,
+          "href": "https://madiot.fr/rocq100/#37",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Mario Carneiro:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#37",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Marco Riccardi:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#37",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "title": "Arithmetic Mean/Geometric Mean",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Yury G. Kudryashov:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#38",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#38",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Benjamin Porter:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#38",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, not in contribs, Jean-Marie Madiot:",
+          "constructive": false,
+          "href": "https://madiot.fr/rocq100/#38",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Mario Carneiro:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#38",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Adam Grabowski:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#38",
+          "href_text": "statement"
+        },
+        {
+          "system": "ACL2",
+          "detail": "ACL2, Matt Kaufmann, Paolo Pecchiari:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        },
+        {
+          "system": "ProofPower",
+          "detail": "ProofPower, Rob Arthan:",
+          "constructive": false,
+          "href": "http://www.rbjones.com/rbjpub/pp/rda001.html#38",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "title": "Solutions to Pell's Equation",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Mario Carneiro and Michael Stoll:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#39",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#39",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Manuel Eberl:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#39",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Stefan O'Rear:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#39",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Marcin Acewicz & Karol Pak:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#39",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "title": "Minkowski's Fundamental Theorem",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Alex J. Best & Yaël Dillies:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#40",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#40",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Manuel Eberl:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#40",
+          "href_text": "statement"
+        },
+        {
+          "system": "ProofPower",
+          "detail": "ProofPower, Rob Arthan:",
+          "constructive": false,
+          "href": "http://www.rbjones.com/rbjpub/pp/rda001.html#40",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "title": "Puiseux's Theorem",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Dean Cureton:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#41",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, Claude Code:",
+          "constructive": false,
+          "href": "hol.html#41",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Manuel Eberl:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#41",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, not yet in contrib, Daniel de Rauglaudre:",
+          "constructive": false,
+          "href": "https://madiot.fr/rocq100/#41",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "title": "Sum of the Reciprocals of the Triangular Numbers",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Jalex Stark & Yury Kudryashov:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#42",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#42",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Iain Whiteside & Manuel Eberl:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#42",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, contrib, Frédérique Guilhot:",
+          "constructive": false,
+          "href": "https://madiot.fr/rocq100/#42",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Scott Fenton:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#42",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Adam Grabowski:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#42",
+          "href_text": "statement"
+        },
+        {
+          "system": "ACL2",
+          "detail": "ACL2, David M. Russinoff:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        },
+        {
+          "system": "ProofPower",
+          "detail": "ProofPower, Rob Arthan:",
+          "constructive": false,
+          "href": "http://www.rbjones.com/rbjpub/pp/rda001.html#42",
+          "href_text": "statement"
+        },
+        {
+          "system": "Imandra",
+          "detail": "Imandra:",
+          "constructive": false,
+          "href": "https://github.com/imandra-ai/imandra-100-theorems?tab=readme-ov-file#thm-42",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "title": "The Isoperimetric Theorem",
+      "difficult": true,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Kim Morrison:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#43",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#43",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "title": "The Binomial Theorem",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Chris Hughes:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#44",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#44",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Tobias Nipkow:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#44",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, contrib, Laurent Théry:",
+          "constructive": true,
+          "href": "https://madiot.fr/rocq100/#44",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Norman Megill:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#44",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Christoph Schwarzweller:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#44",
+          "href_text": "statement"
+        },
+        {
+          "system": "ACL2",
+          "detail": "ACL2, Ruben Gamboa:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        },
+        {
+          "system": "ProofPower",
+          "detail": "ProofPower, Rob Arthan:",
+          "constructive": false,
+          "href": "http://www.rbjones.com/rbjpub/pp/rda001.html#44",
+          "href_text": "statement"
+        },
+        {
+          "system": "Imandra",
+          "detail": "Imandra:",
+          "constructive": false,
+          "href": "https://github.com/imandra-ai/imandra-100-theorems?tab=readme-ov-file#thm-44",
+          "href_text": "statement"
+        },
+        {
+          "system": "NuPRL",
+          "detail": "NuPRL, Paul Jackson & Rich Eaton",
+          "constructive": true,
+          "href": null
+        }
+      ]
+    },
+    {
+      "id": 45,
+      "title": "The Partition Theorem",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Bhavik Mehta & Aaron Anderson:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#45",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#45",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Lukas Bulwahn:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#45",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Thierry Arnoux:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#45",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Karol Pak:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#45",
+          "href_text": "statement"
+        },
+        {
+          "system": "ACL2",
+          "detail": "ACL2, David M. Russinoff:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 46,
+      "title": "The Solution of the General Quartic Equation",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Thomas Zhu:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#46",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#46",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Amine Chaieb:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#46",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, contrib, Frédéric Chardard:",
+          "constructive": false,
+          "href": "https://madiot.fr/rocq100/#46",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Mario Carneiro:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#46",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Marco Riccardi:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#46",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 47,
+      "title": "The Central Limit Theorem",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Thomas Zhu, Rémy Degenne & Etienne Marion:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#47",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, Claude Code:",
+          "constructive": false,
+          "href": "hol.html#47",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Jeremy Avigad:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#47",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 48,
+      "title": "Dirichlet's Theorem",
+      "difficult": true,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, David Loeffler & Michael Stoll:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#48",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#48",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Manuel Eberl:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#48",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Mario Carneiro:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#48",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 49,
+      "title": "The Cayley-Hamilton Theorem",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Scott Morrison:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#49",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#49",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Stephan Adelsberger, Stefan Hetzl & Florian Pollak:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#49",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, contrib, Sidi Ould Biha:",
+          "constructive": true,
+          "href": "https://madiot.fr/rocq100/#49",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Alexander van der Vekens:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#49",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 50,
+      "title": "The Number of Platonic Solids",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Daniele Cappello:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#50",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#50",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Evan Finken:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#50",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 51,
+      "title": "Wilson's Theorem",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Chris Hughes:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#51",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#51",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Thomas M. Rasmussen:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#51",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, contrib, Laurent Théry:",
+          "constructive": true,
+          "href": "https://madiot.fr/rocq100/#51",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Mario Carneiro:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#51",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Marco Riccardi:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#51",
+          "href_text": "statement"
+        },
+        {
+          "system": "nqthm",
+          "detail": "nqthm, David M. Russinoff:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        },
+        {
+          "system": "ProofPower",
+          "detail": "ProofPower, Rob Arthan:",
+          "constructive": false,
+          "href": "http://www.rbjones.com/rbjpub/pp/rda001.html#51",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 52,
+      "title": "The Number of Subsets of a Set",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, mathlib:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#52",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#52",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Florian Kammüller:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#52",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, contrib, Laurent Théry:",
+          "constructive": true,
+          "href": "https://madiot.fr/rocq100/#52",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Norman Megill:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#52",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Grzegorz Bancerek:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#52",
+          "href_text": "statement"
+        },
+        {
+          "system": "ACL2",
+          "detail": "ACL2, David M. Russinoff:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        },
+        {
+          "system": "ProofPower",
+          "detail": "ProofPower, Rob Arthan:",
+          "constructive": false,
+          "href": "http://www.rbjones.com/rbjpub/pp/rda001.html#52",
+          "href_text": "statement"
+        },
+        {
+          "system": "Imandra",
+          "detail": "Imandra:",
+          "constructive": false,
+          "href": "https://github.com/imandra-ai/imandra-100-theorems?tab=readme-ov-file#thm-52",
+          "href_text": "statement"
+        },
+        {
+          "system": "Megalodon",
+          "detail": "Megalodon:",
+          "constructive": false,
+          "href": "http://grid01.ciirc.cvut.cz/~chad/100thms/100thms.html#52",
+          "href_text": "statement"
+        },
+        {
+          "system": "Naproche",
+          "detail": "Naproche, Patrick Schäfer",
+          "constructive": false,
+          "href": null
+        }
+      ]
+    },
+    {
+      "id": 53,
+      "title": "Pi is Transcendental",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Trevor Morris and Yuyang Zhao:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#53",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, Daniel J. Bernstein:",
+          "constructive": false,
+          "href": "hol.html#53",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Manuel Eberl:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#53",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, Sophie Bernard & Laurence Rideau:",
+          "constructive": false,
+          "href": "https://madiot.fr/rocq100/#53",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 54,
+      "title": "Konigsberg Bridges Problem",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Kyle Miller:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#54",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#54",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Wenda Li:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#54",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, Jean-Marie Madiot:",
+          "constructive": true,
+          "href": "https://madiot.fr/rocq100/#54",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Mario Carneiro:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#54",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Adam Naumowicz:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#54",
+          "href_text": "statement"
+        },
+        {
+          "system": "ACL2",
+          "detail": "ACL2, David M. Russinoff:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        },
+        {
+          "system": "Imandra",
+          "detail": "Imandra:",
+          "constructive": false,
+          "href": "https://github.com/imandra-ai/imandra-100-theorems?tab=readme-ov-file#thm-54",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 55,
+      "title": "Product of Segments of Chords",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Manuel Candales:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#55",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#55",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Lukas Bulwahn:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#55",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, not in contribs, Loïc Pottier:",
+          "constructive": false,
+          "href": "https://madiot.fr/rocq100/#55",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, David Moews:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#55",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Marco Riccardi:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#55",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 56,
+      "title": "The Hermite-Lindemann Transcendence Theorem",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Yuyang Zhao:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#56",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, Daniel J. Bernstein:",
+          "constructive": false,
+          "href": "hol.html#56",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Manuel Eberl:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#56",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, Sophie Bernard:",
+          "constructive": false,
+          "href": "https://madiot.fr/rocq100/#56",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 57,
+      "title": "Heron's Formula",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Matt Kempster:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#57",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#57",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Manuel Eberl:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#57",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, contrib, Frédérique Guilhot:",
+          "constructive": false,
+          "href": "https://madiot.fr/rocq100/#57",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Mario Carneiro (based on work by Jon Pennant):",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#57",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Marco Riccardi:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#57",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 58,
+      "title": "Formula for the Number of Combinations",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, mathlib:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#58",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#58",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Larry Paulson:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#58",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, Pierre Letouzey:",
+          "constructive": true,
+          "href": "https://madiot.fr/rocq100/#58",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Mario Carneiro:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#58",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Karol Pak:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#58",
+          "href_text": "statement"
+        },
+        {
+          "system": "ACL2",
+          "detail": "ACL2, David M. Russinoff:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        },
+        {
+          "system": "ProofPower",
+          "detail": "ProofPower, Rob Arthan:",
+          "constructive": false,
+          "href": "http://www.rbjones.com/rbjpub/pp/rda001.html#58",
+          "href_text": "statement"
+        },
+        {
+          "system": "Imandra",
+          "detail": "Imandra:",
+          "constructive": false,
+          "href": "https://github.com/imandra-ai/imandra-100-theorems?tab=readme-ov-file#thm-58",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 59,
+      "title": "The Laws of Large Numbers",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Sébastien Gouëzel:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#59",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, Claude Code:",
+          "constructive": false,
+          "href": "hol.html#59",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Manuel Eberl:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#59",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, Avraham Shinnar & Barry Trager:",
+          "constructive": false,
+          "href": "https://madiot.fr/rocq100/#59",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 60,
+      "title": "Bezout's Theorem",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, mathlib:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#60",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#60",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Amine Chaieb:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#60",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, standard library:",
+          "constructive": true,
+          "href": "https://madiot.fr/rocq100/#60",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Mario Carneiro:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#60",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Rafal Kwiatek:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#60",
+          "href_text": "statement"
+        },
+        {
+          "system": "ACL2",
+          "detail": "ACL2, John Cowles:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        },
+        {
+          "system": "ProofPower",
+          "detail": "ProofPower, Rob Arthan:",
+          "constructive": false,
+          "href": "http://www.rbjones.com/rbjpub/pp/rda001.html#60",
+          "href_text": "statement"
+        },
+        {
+          "system": "Imandra",
+          "detail": "Imandra:",
+          "constructive": false,
+          "href": "https://github.com/imandra-ai/imandra-100-theorems?tab=readme-ov-file#thm-60",
+          "href_text": "statement"
+        },
+        {
+          "system": "Megalodon",
+          "detail": "Megalodon:",
+          "constructive": false,
+          "href": "http://grid01.ciirc.cvut.cz/~chad/100thms/100thms.html#60",
+          "href_text": "statement"
+        },
+        {
+          "system": "Naproche",
+          "detail": "Naproche, Mateusz Marcol & Patrick Schäfer",
+          "constructive": false,
+          "href": null
+        },
+        {
+          "system": "NuPRL",
+          "detail": "NuPRL, Paul Jackson & Mark Bickford",
+          "constructive": true,
+          "href": null
+        }
+      ]
+    },
+    {
+      "id": 61,
+      "title": "Theorem of Ceva",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Joseph Myers:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#61",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#61",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Matthias Schack Rabing:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#61",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, contrib, Frédérique Guilhot, Julien Narboux:",
+          "constructive": false,
+          "href": "https://madiot.fr/rocq100/#61",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Saveliy Skresanov:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#61",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Boris A. Shminke:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#61",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 62,
+      "title": "Fair Games Theorem",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Kexing Ying:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#62",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, Claude Code:",
+          "constructive": false,
+          "href": "hol.html#62",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Larry Paulson:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#62",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, Avraham Shinnar & Barry Trager:",
+          "constructive": false,
+          "href": "https://madiot.fr/rocq100/#62",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 63,
+      "title": "Cantor's Theorem",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, mathlib:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#63",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#63",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Larry Paulson:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#63",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, Jorik Mandemaker:",
+          "constructive": false,
+          "href": "https://madiot.fr/rocq100/#63",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Norman Megill:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#63",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Grzegorz Bancerek:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#63",
+          "href_text": "statement"
+        },
+        {
+          "system": "ACL2",
+          "detail": "ACL2, Matt Kaufmann:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        },
+        {
+          "system": "ProofPower",
+          "detail": "ProofPower, Rob Arthan:",
+          "constructive": false,
+          "href": "http://www.rbjones.com/rbjpub/pp/rda001.html#63",
+          "href_text": "statement"
+        },
+        {
+          "system": "Megalodon",
+          "detail": "Megalodon:",
+          "constructive": false,
+          "href": "http://grid01.ciirc.cvut.cz/~chad/100thms/100thms.html#63",
+          "href_text": "statement"
+        },
+        {
+          "system": "Naproche",
+          "detail": "Naproche, Peter Koepke",
+          "constructive": false,
+          "href": null
+        },
+        {
+          "system": "NuPRL",
+          "detail": "NuPRL, Jim Caldwell",
+          "constructive": true,
+          "href": null
+        }
+      ]
+    },
+    {
+      "id": 64,
+      "title": "L'Hôpital's Rule",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Anatole Dedecker:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#64",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#64",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Johannes Hölzl:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#64",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, Sylvain Dailler:",
+          "constructive": false,
+          "href": "https://madiot.fr/rocq100/#64",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Mario Carneiro:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#64",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Malgorzata Korolkiewicz:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#64",
+          "href_text": "statement"
+        },
+        {
+          "system": "ProofPower",
+          "detail": "ProofPower, Rob Arthan:",
+          "constructive": false,
+          "href": "http://www.rbjones.com/rbjpub/pp/rda001.html#64",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 65,
+      "title": "Isosceles Triangle Theorem",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Joseph Myers:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#65",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#65",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Manuel Eberl:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#65",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, contrib, Frédérique Guilhot:",
+          "constructive": false,
+          "href": "https://madiot.fr/rocq100/#65",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Saveliy Skresanov:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#65",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Marco Riccardi:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#65",
+          "href_text": "statement"
+        },
+        {
+          "system": "Imandra",
+          "detail": "Imandra:",
+          "constructive": false,
+          "href": "https://github.com/imandra-ai/imandra-100-theorems?tab=readme-ov-file#thm-65",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 66,
+      "title": "Sum of a Geometric Series",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Sander R. Dahmen (finite) and Johannes Hölzl (infinite):",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#66",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#66",
+          "href_text": "statements"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Jacques D. Fleuriot:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#66",
+          "href_text": "statements"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, C-CoRN, Luís Cruz-Filipe:",
+          "constructive": true,
+          "href": "https://madiot.fr/rocq100/#66",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Norman Megill:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#66",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Konrad Raczkowski & Andrzej Nedzusiak:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#66",
+          "href_text": "statement"
+        },
+        {
+          "system": "ACL2",
+          "detail": "ACL2, Ruben Gamboa:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        },
+        {
+          "system": "ProofPower",
+          "detail": "ProofPower, Rob Arthan:",
+          "constructive": false,
+          "href": "http://www.rbjones.com/rbjpub/pp/rda001.html#66",
+          "href_text": "statement"
+        },
+        {
+          "system": "PVS",
+          "detail": "PVS, NASA library, Ricky Butler",
+          "constructive": false,
+          "href": null
+        },
+        {
+          "system": "Imandra",
+          "detail": "Imandra:",
+          "constructive": false,
+          "href": "https://github.com/imandra-ai/imandra-100-theorems?tab=readme-ov-file#thm-66",
+          "href_text": "statement"
+        },
+        {
+          "system": "Naproche",
+          "detail": "Naproche, Peter Koepke",
+          "constructive": false,
+          "href": null
+        }
+      ]
+    },
+    {
+      "id": 67,
+      "title": "e is Transcendental",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Jujian Zhang:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#67",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, Jesse Bingham:",
+          "constructive": false,
+          "href": "hol.html#67",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Manuel Eberl:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#67",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, Sophie Bernard & Laurence Rideau:",
+          "constructive": false,
+          "href": "https://madiot.fr/rocq100/#67",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Glauco Siliprandi:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#67",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Yasushige Watase:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#67",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 68,
+      "title": "Sum of an arithmetic series",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Johannes Hölzl:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#68",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#68",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Benjamin Porter:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#68",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, not in contribs, many versions:",
+          "constructive": true,
+          "href": "https://madiot.fr/rocq100/#68",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Frédéric Liné:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#68",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Ming Liang & Yuzhong Ding:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#68",
+          "href_text": "statement"
+        },
+        {
+          "system": "ACL2",
+          "detail": "ACL2, Ruben Gamboa:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        },
+        {
+          "system": "ProofPower",
+          "detail": "ProofPower, Rob Arthan:",
+          "constructive": false,
+          "href": "http://www.rbjones.com/rbjpub/pp/rda001.html#68",
+          "href_text": "statement"
+        },
+        {
+          "system": "PVS",
+          "detail": "PVS, NASA library, Tanner Slagel",
+          "constructive": false,
+          "href": null
+        },
+        {
+          "system": "Imandra",
+          "detail": "Imandra:",
+          "constructive": false,
+          "href": "https://github.com/imandra-ai/imandra-100-theorems?tab=readme-ov-file#thm-68",
+          "href_text": "statement"
+        },
+        {
+          "system": "Naproche",
+          "detail": "Naproche, Peter Koepke",
+          "constructive": false,
+          "href": null
+        }
+      ]
+    },
+    {
+      "id": 69,
+      "title": "Greatest Common Divisor Algorithm",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, mathlib:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#69",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#69",
+          "href_text": "statements"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Larry Paulson:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#69",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, standard library:",
+          "constructive": true,
+          "href": "https://madiot.fr/rocq100/#69",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Paul Chapman:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#69",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Grzegorz Bancerek:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#69",
+          "href_text": "statement"
+        },
+        {
+          "system": "ACL2",
+          "detail": "ACL2, David M. Russinoff:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        },
+        {
+          "system": "ProofPower",
+          "detail": "ProofPower, Rob Arthan:",
+          "constructive": false,
+          "href": "http://www.rbjones.com/rbjpub/pp/rda001.html#69",
+          "href_text": "statement"
+        },
+        {
+          "system": "PVS",
+          "detail": "PVS, Kai Engelhardt",
+          "constructive": false,
+          "href": null
+        },
+        {
+          "system": "Imandra",
+          "detail": "Imandra:",
+          "constructive": false,
+          "href": "https://github.com/imandra-ai/imandra-100-theorems?tab=readme-ov-file#thm-69",
+          "href_text": "statement"
+        },
+        {
+          "system": "Megalodon",
+          "detail": "Megalodon:",
+          "constructive": false,
+          "href": "http://grid01.ciirc.cvut.cz/~chad/100thms/100thms.html#69",
+          "href_text": "statement"
+        },
+        {
+          "system": "Naproche",
+          "detail": "Naproche, Mateusz Marcol & Patrick Schäfer",
+          "constructive": false,
+          "href": null
+        },
+        {
+          "system": "NuPRL",
+          "detail": "NuPRL, Paul Jackson & Rich Eaton",
+          "constructive": true,
+          "href": null
+        }
+      ]
+    },
+    {
+      "id": 70,
+      "title": "The Perfect Number Theorem",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Aaron Anderson:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#70",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#70",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Mark IJbema:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#70",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, Raül Espejo Boix:",
+          "constructive": true,
+          "href": "https://madiot.fr/rocq100/#70",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Mario Carneiro:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#70",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Marco Riccardi:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#70",
+          "href_text": "statement"
+        },
+        {
+          "system": "ACL2",
+          "detail": "ACL2, David M. Russinoff:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 71,
+      "title": "Order of a Subgroup",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, mathlib:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#71",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#71",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Florian Kammüller:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#71",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, almost C-CoRN, Dan Synek & contrib, Laurent Théry:",
+          "constructive": true,
+          "href": "https://madiot.fr/rocq100/#71",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Mario Carneiro:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#71",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Wojciech Trybulec:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#71",
+          "href_text": "statement"
+        },
+        {
+          "system": "ACL2",
+          "detail": "ACL2, David M. Russinoff:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        },
+        {
+          "system": "ProofPower",
+          "detail": "ProofPower, Rob Arthan:",
+          "constructive": false,
+          "href": "http://www.rbjones.com/rbjpub/pp/rda001.html#71",
+          "href_text": "statement"
+        },
+        {
+          "system": "PVS",
+          "detail": "PVS, NASA library, David Lester",
+          "constructive": false,
+          "href": null
+        }
+      ]
+    },
+    {
+      "id": 72,
+      "title": "Sylow's Theorem",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Chris Hughes:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#72",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, Alexey Solovyev:",
+          "constructive": false,
+          "href": "hol.html#72",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Florian Kammüller:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#72",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, contrib, Laurent Théry:",
+          "constructive": true,
+          "href": "https://madiot.fr/rocq100/#72",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Mario Carneiro:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#72",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Marco Riccardi:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#72",
+          "href_text": "statements"
+        },
+        {
+          "system": "ACL2",
+          "detail": "ACL2, David M. Russinoff:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        },
+        {
+          "system": "PVS",
+          "detail": "PVS, André Galdino",
+          "constructive": false,
+          "href": null
+        }
+      ]
+    },
+    {
+      "id": 73,
+      "title": "Ascending or Descending Sequences",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Bhavik Mehta:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#73",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#73",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Lukas Bulwahn:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#73",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, Florent Hivert:",
+          "constructive": true,
+          "href": "https://madiot.fr/rocq100/#73",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Mario Carneiro:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#73",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Piotr Rudnicki:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#73",
+          "href_text": "statements"
+        },
+        {
+          "system": "ACL2",
+          "detail": "ACL2, David M. Russinoff:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 74,
+      "title": "The Principle of Mathematical Induction",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Leonardo de Moura:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#74",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#74",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Tobias Nipkow:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#74",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, standard library:",
+          "constructive": true,
+          "href": "https://madiot.fr/rocq100/#74",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Norman Megill:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#74",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Grzegorz Bancerek:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#74",
+          "href_text": "statement"
+        },
+        {
+          "system": "ACL2",
+          "detail": "ACL2, David M. Russinoff:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        },
+        {
+          "system": "ProofPower",
+          "detail": "ProofPower, Rob Arthan:",
+          "constructive": false,
+          "href": "http://www.rbjones.com/rbjpub/pp/rda001.html#74",
+          "href_text": "statement"
+        },
+        {
+          "system": "Imandra",
+          "detail": "Imandra:",
+          "constructive": false,
+          "href": "https://github.com/imandra-ai/imandra-100-theorems?tab=readme-ov-file#thm-74",
+          "href_text": "statement"
+        },
+        {
+          "system": "Megalodon",
+          "detail": "Megalodon:",
+          "constructive": false,
+          "href": "http://grid01.ciirc.cvut.cz/~chad/100thms/100thms.html#74",
+          "href_text": "statement"
+        },
+        {
+          "system": "Naproche",
+          "detail": "Naproche, Peter Koepke",
+          "constructive": false,
+          "href": null
+        }
+      ]
+    },
+    {
+      "id": 75,
+      "title": "The Mean Value Theorem",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Yury G. Kudryashov:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#75",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#75",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Jacques D. Fleuriot:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#75",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, C-CoRN, Luís Cruz-Filipe:",
+          "constructive": true,
+          "href": "https://madiot.fr/rocq100/#75",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Mario Carneiro:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#75",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Jaroslaw Kotowicz & Konrad Raczkowski & Pawel Sadowski:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#75",
+          "href_text": "statement"
+        },
+        {
+          "system": "ACL2",
+          "detail": "ACL2, Ruben Gamboa:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        },
+        {
+          "system": "ProofPower",
+          "detail": "ProofPower, Rob Arthan:",
+          "constructive": false,
+          "href": "http://www.rbjones.com/rbjpub/pp/rda001.html#75",
+          "href_text": "statement"
+        },
+        {
+          "system": "PVS",
+          "detail": "PVS, NASA library, Bruno Dutertre",
+          "constructive": false,
+          "href": null
+        }
+      ]
+    },
+    {
+      "id": 76,
+      "title": "Fourier Series",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Heather Macbeth:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#76",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#76",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Larry Paulson (after John Harrison):",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#76",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Glauco Siliprandi:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#76",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 77,
+      "title": "Sum of kth powers",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Moritz Firsching & Fabian Kruse & Ashvni Narayanan:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#77",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#77",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Lukas Bulwahn:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#77",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, contrib, Frédéric Chardard:",
+          "constructive": false,
+          "href": "https://madiot.fr/rocq100/#77",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Scott Fenton:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#77",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 78,
+      "title": "The Cauchy-Schwarz Inequality",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Zhouhang Zhou:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#78",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#78",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Benjamin Porter:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#78",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, Daniel de Rauglaudre:",
+          "constructive": false,
+          "href": "https://madiot.fr/rocq100/#78",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Norman Megill:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#78",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Jaroslaw Kotowicz:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#78",
+          "href_text": "statement"
+        },
+        {
+          "system": "ACL2",
+          "detail": "ACL2, Carl Kwan:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        },
+        {
+          "system": "ProofPower",
+          "detail": "ProofPower, Rob Arthan:",
+          "constructive": false,
+          "href": "http://www.rbjones.com/rbjpub/pp/rda001.html#78",
+          "href_text": "statement"
+        },
+        {
+          "system": "PVS",
+          "detail": "PVS, NASA library, Ricky Butler",
+          "constructive": false,
+          "href": null
+        },
+        {
+          "system": "Imandra",
+          "detail": "Imandra:",
+          "constructive": false,
+          "href": "https://github.com/imandra-ai/imandra-100-theorems?tab=readme-ov-file#thm-78",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 79,
+      "title": "The Intermediate Value Theorem",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, mathlib:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#79",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#79",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Jacques D. Fleuriot:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#79",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, C-CoRN, Herman Geuvers et al.:",
+          "constructive": false,
+          "href": "https://madiot.fr/rocq100/#79",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Paul Chapman:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#79",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Yatsuka Nakamura & Andrzej Trybulec:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#79",
+          "href_text": "statement"
+        },
+        {
+          "system": "ACL2",
+          "detail": "ACL2, Ruben Gamboa:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        },
+        {
+          "system": "ProofPower",
+          "detail": "ProofPower, Rob Arthan:",
+          "constructive": false,
+          "href": "http://www.rbjones.com/rbjpub/pp/rda001.html#79",
+          "href_text": "statement"
+        },
+        {
+          "system": "PVS",
+          "detail": "PVS, NASA library, Bruno Dutertre",
+          "constructive": false,
+          "href": null
+        }
+      ]
+    },
+    {
+      "id": 80,
+      "title": "The Fundamental Theorem of Arithmetic",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, mathlib:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#80",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#80",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Thomas M. Rasmussen:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#80",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, contrib, Martijn Oostdijk:",
+          "constructive": true,
+          "href": "https://madiot.fr/rocq100/#80",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Paul Chapman:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#80",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Artur Korniłowicz, Piotr Rudnicki & Hiroyuki Okazaki, Yasunari Shidama:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#80",
+          "href_text": "statements"
+        },
+        {
+          "system": "ACL2",
+          "detail": "ACL2, John Cowles:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        },
+        {
+          "system": "ProofPower",
+          "detail": "ProofPower, Rob Arthan:",
+          "constructive": false,
+          "href": "http://www.rbjones.com/rbjpub/pp/rda001.html#80",
+          "href_text": "statement"
+        },
+        {
+          "system": "PVS",
+          "detail": "PVS, NASA library, Ricky Butler",
+          "constructive": false,
+          "href": null
+        },
+        {
+          "system": "Imandra",
+          "detail": "Imandra:",
+          "constructive": false,
+          "href": "https://github.com/imandra-ai/imandra-100-theorems?tab=readme-ov-file#thm-80",
+          "href_text": "statement"
+        },
+        {
+          "system": "Megalodon",
+          "detail": "Megalodon:",
+          "constructive": false,
+          "href": "http://grid01.ciirc.cvut.cz/~chad/100thms/100thms.html#80",
+          "href_text": "statement"
+        },
+        {
+          "system": "NuPRL",
+          "detail": "NuPRL, Stuart Allen & Paul Jackson",
+          "constructive": true,
+          "href": null
+        }
+      ]
+    },
+    {
+      "id": 81,
+      "title": "Divergence of the Prime Reciprocal Series",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Manuel Candales:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#81",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#81",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Manuel Eberl:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#81",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, Lucas Malaizier & Quentin Vermande:",
+          "constructive": false,
+          "href": "https://madiot.fr/rocq100/#81",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Mario Carneiro:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#81",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Mario Carneiro:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#81",
+          "href_text": "statements"
+        },
+        {
+          "system": "ACL2",
+          "detail": "ACL2, John Cowles & Ruben Gamboa:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        },
+        {
+          "system": "ProofPower",
+          "detail": "ProofPower, Rob Arthan:",
+          "constructive": false,
+          "href": "http://www.rbjones.com/rbjpub/pp/rda001.html#81",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 82,
+      "title": "Dissection of Cubes (J.E. Littlewood's \"elegant\" proof)",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Floris van Doorn:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#82",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, Claude Code:",
+          "constructive": false,
+          "href": "hol.html#82",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Thomas Holme Surlykke:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#82",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 83,
+      "title": "The Friendship Theorem",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Aaron Anderson, Jalex Stark & Kyle Miller:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#83",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#83",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Wenda Li:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#83",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, Alex Loiko:",
+          "constructive": true,
+          "href": "https://madiot.fr/rocq100/#83",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Alexander van der Vekens:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#83",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Karol Pak:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#83",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 84,
+      "title": "Morley's Theorem",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, UNICO/NOUS project (Solarys431):",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#84",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#84",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Benjamin Puyobro:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#84",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, contrib, Frédérique Guilhot:",
+          "constructive": false,
+          "href": "https://madiot.fr/rocq100/#84",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Roland Coghetto:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#84",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 85,
+      "title": "Divisibility by 3 Rule",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Scott Morrison:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#85",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#85",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Benjamin Porter:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#85",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, standard library:",
+          "constructive": true,
+          "href": "https://madiot.fr/rocq100/#85",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Mario Carneiro:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#85",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Adam Naumowicz:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#85",
+          "href_text": "statement"
+        },
+        {
+          "system": "ACL2",
+          "detail": "ACL2, David M. Russinoff:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        },
+        {
+          "system": "ProofPower",
+          "detail": "ProofPower, Rob Arthan:",
+          "constructive": false,
+          "href": "http://www.rbjones.com/rbjpub/pp/rda001.html#85",
+          "href_text": "statement"
+        },
+        {
+          "system": "PVS",
+          "detail": "PVS, Kai Engelhardt",
+          "constructive": false,
+          "href": null
+        },
+        {
+          "system": "Imandra",
+          "detail": "Imandra:",
+          "constructive": false,
+          "href": "https://github.com/imandra-ai/imandra-100-theorems?tab=readme-ov-file#thm-85",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 86,
+      "title": "Lebesgue Measure and Integration",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Johannes Hölzl:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#86",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#86",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Stefan Richter:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#86",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, Sylvie Boldo, François Clément, Florian Faissole, Vincent Martin & Micaela Mayero, and Reynald Affeldt & Cyril Cohen:",
+          "constructive": true,
+          "href": "https://madiot.fr/rocq100/#86",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Mario Carneiro:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#86",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Noboru Endou & Yasunari Shidama:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#86",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 87,
+      "title": "Desargues's Theorem",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Boris Alexeev:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#87",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#87",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Anthony Bordg:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#87",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, contrib, Frédérique Guilhot, Julien Narboux:",
+          "constructive": false,
+          "href": "https://madiot.fr/rocq100/#87",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Norman Megill:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#87",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Wojciech Leonczuk & Krzysztof Prazmowski:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#87",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 88,
+      "title": "Derangements Formula",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Henry Swanson:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#88",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#88",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Lukas Bulwahn:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#88",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, Fabian Wolff:",
+          "constructive": false,
+          "href": "https://madiot.fr/rocq100/#88",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Mario Carneiro:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#88",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Cezary Kaliszyk:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#88",
+          "href_text": "statement"
+        },
+        {
+          "system": "ACL2",
+          "detail": "ACL2, David M. Russinoff:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 89,
+      "title": "The Factor and Remainder Theorems",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Chris Hughes:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#89",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#89",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Clemens Ballarin:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#89",
+          "href_text": "statements"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, contrib, Laurent Théry, Loïc Pottier:",
+          "constructive": true,
+          "href": "https://madiot.fr/rocq100/#89",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Mario Carneiro:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#89",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Piotr Rudnicki:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#89",
+          "href_text": "statement"
+        },
+        {
+          "system": "ProofPower",
+          "detail": "ProofPower, Rob Arthan:",
+          "constructive": false,
+          "href": "http://www.rbjones.com/rbjpub/pp/rda001.html#89",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 90,
+      "title": "Stirling's Formula",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, mathlib (Moritz Firsching, Fabian Kruse, Nikolas Kuhn, Heather Macbeth):",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#90",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#90",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Manuel Eberl:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#90",
+          "href_text": "statements"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, not in contribs, Coqtail team:",
+          "constructive": false,
+          "href": "https://madiot.fr/rocq100/#90",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Glauco Siliprandi:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#90",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 91,
+      "title": "The Triangle Inequality",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Zhouhang Zhou:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#91",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#91",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Steven Obua:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#91",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, Frédérique Guilhot:",
+          "constructive": false,
+          "href": "https://madiot.fr/rocq100/#91",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Norman Megill:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#91",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Czeslaw Bylinski:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#91",
+          "href_text": "statement"
+        },
+        {
+          "system": "ACL2",
+          "detail": "ACL2, Ruben Gamboa:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        },
+        {
+          "system": "ProofPower",
+          "detail": "ProofPower, Rob Arthan:",
+          "constructive": false,
+          "href": "http://www.rbjones.com/rbjpub/pp/rda001.html#91",
+          "href_text": "statement"
+        },
+        {
+          "system": "PVS",
+          "detail": "PVS, NASA library, Ricky Butler & Cesar Munoz",
+          "constructive": false,
+          "href": null
+        },
+        {
+          "system": "Imandra",
+          "detail": "Imandra:",
+          "constructive": false,
+          "href": "https://github.com/imandra-ai/imandra-100-theorems?tab=readme-ov-file#thm-91",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 92,
+      "title": "Pick's Theorem",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Rado Kirov:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#92",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#92",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Sage Binder & Katherine Kosaian:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#92",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 93,
+      "title": "The Birthday Problem",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Eric Rodriguez:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#93",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#93",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Lukas Bulwahn:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#93",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, Jean-Marie Madiot:",
+          "constructive": true,
+          "href": "https://madiot.fr/rocq100/#93",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Mario Carneiro:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#93",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Cezary Kaliszyk:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#93",
+          "href_text": "statement"
+        },
+        {
+          "system": "ACL2",
+          "detail": "ACL2, David M. Russinoff:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        },
+        {
+          "system": "ProofPower",
+          "detail": "ProofPower, Rob Arthan:",
+          "constructive": false,
+          "href": "http://www.rbjones.com/rbjpub/pp/rda001.html#93",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 94,
+      "title": "The Law of Cosines",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Joseph Myers:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#94",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#94",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Manuel Eberl:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#94",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, contrib, Frédérique Guilhot:",
+          "constructive": false,
+          "href": "https://madiot.fr/rocq100/#94",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, David A. Wheeler:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#94",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Marco Riccardi:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#94",
+          "href_text": "statement"
+        },
+        {
+          "system": "PVS",
+          "detail": "PVS, NASA library, Cesar Munoz & Ricky Butler",
+          "constructive": false,
+          "href": null
+        }
+      ]
+    },
+    {
+      "id": 95,
+      "title": "Ptolemy's Theorem",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Manuel Candales:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#95",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#95",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Lukas Bulwahn:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#95",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, Tuan Minh Pham:",
+          "constructive": false,
+          "href": "https://madiot.fr/rocq100/#95",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, David A. Wheeler:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#95",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Marco Riccardi:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#95",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 96,
+      "title": "Principle of Inclusion/Exclusion",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Neil Strickland:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#96",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#96",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Andreas Lochbihler:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#96",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, Jean-Marie Madiot:",
+          "constructive": true,
+          "href": "https://madiot.fr/rocq100/#96",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Mario Carneiro:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#96",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Karol Pak:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#96",
+          "href_text": "statement"
+        },
+        {
+          "system": "ACL2",
+          "detail": "ACL2, David M. Russinoff:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        },
+        {
+          "system": "ProofPower",
+          "detail": "ProofPower, Rob Arthan:",
+          "constructive": false,
+          "href": "http://www.rbjones.com/rbjpub/pp/rda001.html#96",
+          "href_text": "statement"
+        },
+        {
+          "system": "PVS",
+          "detail": "PVS, Kai Engelhardt",
+          "constructive": false,
+          "href": null
+        }
+      ]
+    },
+    {
+      "id": 97,
+      "title": "Cramer's Rule",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Anne Baanen:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#97",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#97",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Amine Chaieb:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#97",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, not in contribs, Georges Gonthier et al.:",
+          "constructive": true,
+          "href": "https://madiot.fr/rocq100/#97",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Alexander van der Vekens (based on work by Stefan O'Rear):",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#97",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Karol Pak:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#97",
+          "href_text": "statement"
+        },
+        {
+          "system": "ACL2",
+          "detail": "ACL2, David M. Russinoff:",
+          "constructive": false,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 98,
+      "title": "Bertrand's Postulate",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Bolton Bailey & Patrick Stevens:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#98",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#98",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Julian Biendarra & Manuel Eberl:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#98",
+          "href_text": "statement"
+        },
+        {
+          "system": "Rocq",
+          "detail": "Rocq, contrib, Laurent Théry:",
+          "constructive": false,
+          "href": "https://madiot.fr/rocq100/#98",
+          "href_text": "statement"
+        },
+        {
+          "system": "Metamath",
+          "detail": "Metamath, Mario Carneiro:",
+          "constructive": false,
+          "href": "https://us.metamath.org/mm_100.html#98",
+          "href_text": "statement"
+        },
+        {
+          "system": "Mizar",
+          "detail": "Mizar, Marco Riccardi:",
+          "constructive": false,
+          "href": "http://mizar.org/100/#98",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 99,
+      "title": "Buffon Needle Problem",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Enrico Z. Borba:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#99",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, Claude Code:",
+          "constructive": false,
+          "href": "hol.html#99",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Manuel Eberl:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#99",
+          "href_text": "statement"
+        },
+        {
+          "system": "ProofPower",
+          "detail": "ProofPower, Rob Arthan:",
+          "constructive": false,
+          "href": "http://www.rbjones.com/rbjpub/pp/rda001.html#99",
+          "href_text": "statement"
+        }
+      ]
+    },
+    {
+      "id": 100,
+      "title": "Descartes Rule of Signs",
+      "difficult": false,
+      "title_italic": false,
+      "formalizations": [
+        {
+          "system": "Lean",
+          "detail": "Lean, Alex Meiburg:",
+          "constructive": false,
+          "href": "https://leanprover-community.github.io/100.html#100",
+          "href_text": "statement"
+        },
+        {
+          "system": "HOL Light",
+          "detail": "HOL Light, John Harrison:",
+          "constructive": false,
+          "href": "hol.html#100",
+          "href_text": "statement"
+        },
+        {
+          "system": "Isabelle",
+          "detail": "Isabelle, Manuel Eberl:",
+          "constructive": false,
+          "href": "https://doclsf.de/top100/#100",
+          "href_text": "statement"
+        },
+        {
+          "system": "ProofPower",
+          "detail": "ProofPower, Rob Arthan:",
+          "constructive": false,
+          "href": "http://www.rbjones.com/rbjpub/pp/rda001.html#100",
+          "href_text": "statement"
+        }
+      ]
+    }
+  ]
+}
