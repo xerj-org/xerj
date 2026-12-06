@@ -182,9 +182,9 @@ pub const DATA_EGRESS: &str = "A search that carries a `rerank` block sends the 
      to the configured peers in cluster mode, and object storage — `xerj autoindex s3://` \
      (with `--watch`, on an interval), which names buckets and keys to the endpoint you \
      configure and reads objects IN. One exception, since v1.0.0-rc.77: with \
-     `storage.backend = \"s3\"` the segment path constructs the same `S3Backend` client and \
-     writes index bundles — which carry stored document text — to the bucket you configured, \
-     as the index's home rather than a third-party egress.";
+     `storage.backend = \"s3\"` or `\"cos\"` the segment path constructs the `S3Backend` or \
+     `CosBackend` client and writes index bundles — which carry stored document text — to \
+     the bucket you configured, as the index's home rather than a third-party egress.";
 
 /// Ceiling on one provider response body, in bytes.
 ///

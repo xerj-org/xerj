@@ -157,6 +157,19 @@ const KNOWN: &[(&str, Role)] = &[
         "xerj-storage/src/s3.rs",
         Role::Node("**Object storage backend**"),
     ),
+    // Tencent Cloud COS native XML API backend (`storage.backend = "cos"`):
+    // `cos/mod.rs` talks to the configured COS endpoint; `cos/auth.rs` opens
+    // a connection ONLY when the operator opts in to
+    // `storage.cos_credentials_source = "cvm_metadata"` to fetch temporary
+    // CAM role credentials from the CVM instance metadata endpoint.
+    (
+        "xerj-storage/src/cos/mod.rs",
+        Role::Node("**Object storage backend**"),
+    ),
+    (
+        "xerj-storage/src/cos/auth.rs",
+        Role::Node("**Object storage backend**"),
+    ),
     (
         "xerj-autoindex/src/objsource.rs",
         Role::Client("`xerj autoindex s3://`"),

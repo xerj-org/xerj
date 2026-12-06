@@ -65,9 +65,9 @@ pub use cluster_apply::{EngineMetadataApplier, ReplicatedIndexSpec};
 pub use cluster_state::{ClusterStateBlockKind, ClusterStateBootStatus};
 pub use engine::{EmbeddingExecutionIdentity, Engine, HealthStatus, IndexInfo};
 pub use index::{
-    detect_log_format, filter_object, json_len_sampled, resolve_date_math, resolve_field_alias,
-    storage_mode_from_config, EnrichTable, FieldEncodingInfo, Index, IndexResponse, IndexStats,
-    LogFormat,
+    detect_log_format, discover_object_store_indices, filter_object, json_len_sampled,
+    resolve_date_math, resolve_field_alias, storage_mode_from_config, EnrichTable,
+    FieldEncodingInfo, Index, IndexResponse, IndexStats, LogFormat,
 };
 pub use node_lock::data_dir_lock_held;
 // Second-brain graph expansion (bounded columnar traversal over an edges
