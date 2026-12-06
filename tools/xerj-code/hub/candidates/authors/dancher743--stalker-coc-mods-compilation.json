@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on stalker, stalker-coc, xray-engine queries this for how dancher743/stalker-coc-mods-compilation implements it: A \"Quality of Life\" mods compilation for Call of Chernobyl 1.4.22, focused on preserving and enhancing the vanilla gaming experience (selected work: scripts)",
+ "domain": "an agent working on stalker, stalker-coc, call-of-chernobyl queries this for how dancher743/stalker-coc-mods-compilation implements it: A \"Quality of Life\" mods compilation for Call of Chernobyl 1.4.22, focused on preserving and enhancing the vanilla gaming experience (selected work: scripts)",
  "repos": [
   {
    "repo": "stalker-coc-mods-compilation",
