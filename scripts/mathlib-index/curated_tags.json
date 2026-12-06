@@ -1,0 +1,32 @@
+[
+  {
+    "decl": "EuclideanGeometry.dist_sq_eq_dist_sq_add_dist_sq_iff_angle_eq_pi_div_two",
+    "alias": "Pythagorean theorem",
+    "topic": "euclidean geometry"
+  },
+  {
+    "decl": "InnerProductSpace.Core.inner_mul_inner_self_le",
+    "alias": "Cauchy-Schwarz",
+    "topic": "inner product spaces"
+  },
+  {
+    "decl": "inner_mul_inner_self_le",
+    "alias": "Cauchy-Schwarz",
+    "topic": "inner product spaces"
+  },
+  {
+    "decl": "Sylow.exists_subgroup_card_pow_prime",
+    "alias": "Sylow",
+    "topic": "finite group theory"
+  },
+  {
+    "decl": "Nat.isEquivalent_primeCounting",
+    "alias": "prime number theorem",
+    "topic": "analytic number theory"
+  },
+  {
+    "decl": "MeasureTheory.integral_eq_of_hasDerivAt_off_countable_of_le",
+    "alias": "Fundamental theorem of calculus",
+    "topic": "calculus"
+  }
+]

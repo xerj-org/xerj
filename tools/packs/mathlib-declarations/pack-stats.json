@@ -1,0 +1,11 @@
+{
+  "provenance": "measured",
+  "xerj": "xerj v1.0.0-rc.105",
+  "build_s": 40.165,
+  "pack_bytes": 737060418,
+  "index_s": 68.037,
+  "node_data_bytes": 206729106,
+  "envelopes": 344220,
+  "records": 344220,
+  "shards": 32
+}
