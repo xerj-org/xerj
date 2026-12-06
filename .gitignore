@@ -225,3 +225,12 @@ scripts/seo/evidence/
 
 # Writing review API documentation
 !docs/writing-review.md
+
+# arXiv math theorem corpus. Markdown is ignored by default above; the
+# pipeline and data READMEs are the operator instructions for this corpus.
+!scripts/math-corpus/**/*.md
+!data/math-corpus/**/*.md
+
+# Full local outputs (complete JSONL and Parquet for an R2 upload).
+# The size-capped wave committed beside this directory is the git artifact.
+data/math-corpus/arxiv-theorems/bulk/
