@@ -2,8 +2,8 @@
  "corpus": "aalramadan--peercheck",
  "cloned_at": null,
  "status": "draft",
- "shelf": "AI",
- "domain": "an agent working on academic-integrity, ai-detection, pdf-analysis queries this for how aalramadan/PeerCheck implements it: Local checks of the submissions, the reviews, and the conflicts of interest of IEEE and ACM venues (selected work: src/peercheck, tests, the project root)",
+ "shelf": "API",
+ "domain": "an agent working on academic-integrity, ai-detection, pdf-analysis queries this for how aalramadan/PeerCheck implements it: PeerCheck checks the submissions, the reviews, and the conflicts of interest of IEEE and ACM venues (selected work: src/peercheck, tests, the project root)",
  "repos": [
   {
    "repo": "PeerCheck",

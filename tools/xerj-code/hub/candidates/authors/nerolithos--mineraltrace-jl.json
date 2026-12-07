@@ -1,9 +1,9 @@
 {
- "corpus": "nerolithos--phreeqc-mineraltrace",
+ "corpus": "nerolithos--mineraltrace-jl",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on computational-chemistry, equillibrium, julia queries this for how Nerolithos/PHREEQC-MineralTrace implements it: Real-time thermodynamical & chemical simulation of formation of mineral with Julia-PHREEQC (selected work: data, src/robustness, scripts)",
+ "domain": "an agent working on computational-chemistry, equillibrium, julia queries this for how Nerolithos/MineralTrace.jl implements it: A Julia research package for reproducible mineral\u2013fluid mechanism screening with PHREEQC, evidence constraints, conservation checks, and exp (selected work: data, src/robustness, scripts)",
  "repos": [
   {
    "repo": "PHREEQC-MineralTrace",
