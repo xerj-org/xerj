@@ -8,15 +8,15 @@
   {
    "repo": "recipes",
    "url": "https://github.com/Egoushka/recipes",
-   "sha": "89a81b1dfcfae8c3d1c1b3aad20334c32ed6d656",
-   "licence": "MIT (LICENSE file at pin 89a81b1dfcfa, GitHub licence API 2026-12-02)",
+   "sha": "a1e5cabe4e9a4cde0507df3ba52094fdbdc45fb1",
+   "licence": "MIT (LICENSE file at pin a1e5cabe4e9a, GitHub licence API 2026-12-07)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-07T15:00Z",
     "consent_receipt": "f4a3e0f3fead",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-07T15:00Z (receipt f4a3e0f3fead); pinned to the default-branch head. LICENSE file at pin 89a81b1dfcfa detected as MIT by the GitHub licence API on 2026-12-02; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-07T15:00Z (receipt f4a3e0f3fead); pinned to the default-branch head. LICENSE file at pin a1e5cabe4e9a detected as MIT by the GitHub licence API on 2026-12-07; used under that licence with attribution."
    }
   }
  ]

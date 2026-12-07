@@ -1,0 +1,23 @@
+{
+ "corpus": "tuhin-snapd--shardx",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "DB",
+ "domain": "an agent working on Go queries this for how Tuhin-SnapD/shardx implements it: ShardX is a Go-based distributed search engine project focused on sharding, replicated indexing, fault tolerance, and measurable search perf",
+ "repos": [
+  {
+   "repo": "shardx",
+   "url": "https://github.com/Tuhin-SnapD/shardx",
+   "sha": "504b707b799c001f22a846337482831fc325d4be",
+   "licence": "MIT (LICENSE file at pin 504b707b799c, GitHub licence API 2026-12-07)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-07T19:08Z",
+    "consent_receipt": "e6fa29a4d0fc",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-07T19:08Z (receipt e6fa29a4d0fc); pinned to the default-branch head. LICENSE file at pin 504b707b799c detected as MIT by the GitHub licence API on 2026-12-07; used under that licence with attribution."
+   }
+  }
+ ]
+}

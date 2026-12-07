@@ -8,15 +8,15 @@
   {
    "repo": "switchboard",
    "url": "https://github.com/Egoushka/switchboard",
-   "sha": "3e0f1c3b4e0c6bc78284b9e0e4ee1ff03c4de804",
-   "licence": "MIT (LICENSE file at pin 3e0f1c3b4e0c, GitHub licence API 2026-12-07)",
+   "sha": "8d64014654ded25f7a25cea0350eb701daf89bb3",
+   "licence": "MIT (LICENSE file at pin 8d64014654de, GitHub licence API 2026-12-07)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-07T15:00Z",
     "consent_receipt": "37cb0e92b163",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-07T15:00Z (receipt 37cb0e92b163); pinned to the default-branch head. LICENSE file at pin 3e0f1c3b4e0c detected as MIT by the GitHub licence API on 2026-12-07; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-07T15:00Z (receipt 37cb0e92b163); pinned to the default-branch head. LICENSE file at pin 8d64014654de detected as MIT by the GitHub licence API on 2026-12-07; used under that licence with attribution."
    }
   }
  ]

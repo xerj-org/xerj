@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-gateway, ai-proxy, ai-routing queries this for how yanstd888/9routerx implements it: Self-hosted LLM gateway in one Go binary. Use Claude Code, Cursor, Codex & Cline with any provider: auto-failover, 20\u201340% token saver, rever",
+ "domain": "an agent working on ai-gateway, golang, llm-gateway queries this for how yanstd888/9routerx implements it: Self-hosted LLM gateway in one Go binary: 395 providers, 245 free models. Use Claude Code, Cursor, Codex & Cline: auto-failover, token saver",
  "repos": [
   {
    "repo": "9routerx",
