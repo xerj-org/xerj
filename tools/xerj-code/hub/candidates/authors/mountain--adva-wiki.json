@@ -8,15 +8,15 @@
   {
    "repo": "adva-wiki",
    "url": "https://github.com/mountain/adva-wiki",
-   "sha": "b7b3b1af57424eaaad990240a78c35829d97daf1",
-   "licence": "author's permission (LICENSE at pin b7b3b1af5742: NONE; repository: none)",
+   "sha": "c1b80a3cc22d7c0b1ece115c9873b5d69575a247",
+   "licence": "author's permission (LICENSE at pin c1b80a3cc22d: NONE; repository: none)",
    "review": {
     "spdx": "NONE",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-10T11:31Z",
     "consent_receipt": "d0e141fffaf4",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-10T11:31Z (receipt d0e141fffaf4); pinned to the default-branch head. LICENSE at pin b7b3b1af5742: NONE (repository: none); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-10T11:31Z (receipt d0e141fffaf4); pinned to the default-branch head. LICENSE at pin c1b80a3cc22d: NONE (repository: none); used with the author's permission, with attribution."
    }
   }
  ]

@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agent-memory, ai-agents, ai-coordination queries this for how swisspra/Pursers implements it: The local OS for your AI agent fleets. Chat dies. The board doesn\u2019t. (claim \u2192 lease \u2192 evidence \u2192 human) (selected work: tools)",
+ "domain": "an agent working on agent-memory, ai-agents, ai-coordination queries this for how swisspra/Pursers implements it: The OS for your AI agents. Turn issues from connected tools into tested pull requests, with a QA log for every fix. Your team decides what t (selected work: tools)",
  "repos": [
   {
    "repo": "Pursers",

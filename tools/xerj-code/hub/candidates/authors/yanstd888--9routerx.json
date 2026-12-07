@@ -8,15 +8,15 @@
   {
    "repo": "9routerx",
    "url": "https://github.com/yanstd888/9routerx",
-   "sha": "ff2a1a797b30f7fdb23d5ae157986568e7ad266d",
-   "licence": "author's permission (LICENSE at pin ff2a1a797b30: NOASSERTION; repository: NOASSERTION)",
+   "sha": "eb78aa6285c6e01a6bdcc72062b1a2653ad69782",
+   "licence": "author's permission (LICENSE at pin eb78aa6285c6: NOASSERTION; repository: NOASSERTION)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-11T16:48Z",
     "consent_receipt": "47269655cd14",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-11T16:48Z (receipt 47269655cd14); pinned to the default-branch head. LICENSE at pin ff2a1a797b30: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-11T16:48Z (receipt 47269655cd14); pinned to the default-branch head. LICENSE at pin eb78aa6285c6: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
    }
   }
  ]

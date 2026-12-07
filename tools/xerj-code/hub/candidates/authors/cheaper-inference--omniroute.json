@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on a2a, ai-agents, ai-gateway queries this for how cheaper-inference/OmniRoute implements it: ~11.7B free tokens a month. 412 providers, 59 with free access. 278 free models. One OpenAI-compatible endpoint. Smart routing, quota-aware  (selected work: tests, src/app, src/lib)",
+ "domain": "an agent working on a2a, ai-agents, ai-gateway queries this for how cheaper-inference/OmniRoute implements it: ~11.8B free tokens a month. 423 providers, 66 with free access. 284 free models. One OpenAI-compatible endpoint. Smart routing, quota-aware  (selected work: tests, src/app, src/lib)",
  "repos": [
   {
    "repo": "OmniRoute",

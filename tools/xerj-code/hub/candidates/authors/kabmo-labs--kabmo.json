@@ -8,15 +8,15 @@
   {
    "repo": "kabmo",
    "url": "https://github.com/kabmo-labs/kabmo",
-   "sha": "2a976a9e1a73536336ab5150b11959b735646bc0",
-   "licence": "MIT (LICENSE file at pin 2a976a9e1a73, GitHub licence API 2026-12-07)",
+   "sha": "0ee08bf0a8ae204e317227f2ee530668c499f875",
+   "licence": "MIT (LICENSE file at pin 0ee08bf0a8ae, GitHub licence API 2026-12-07)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T21:18Z",
     "consent_receipt": "4143c990a9a3",
-    "note": "Inclusion consented by the commit author by email at 2026-10-29T21:18Z (receipt 4143c990a9a3); selected commit 2a976a9e1a73: \"feat(editor): validate config files, band conflict markers, and repor\u2026\". LICENSE file at pin 2a976a9e1a73 detected as MIT by the GitHub licence API on 2026-12-07; used under that licence with attribution. Pinned to head 2a976a9e1a73 (contains the selected commit): the LICENSE at the selected commit was NONE. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @kabmo-labs, who has not added it."
+    "note": "Inclusion consented by the commit author by email at 2026-10-29T21:18Z (receipt 4143c990a9a3); selected commit 0ee08bf0a8ae: \"feat(editor): validate config files, band conflict markers, and repor\u2026\". LICENSE file at pin 0ee08bf0a8ae detected as MIT by the GitHub licence API on 2026-12-07; used under that licence with attribution. Pinned to head 0ee08bf0a8ae (contains the selected commit): the LICENSE at the selected commit was NONE. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @kabmo-labs, who has not added it."
    },
    "paths": [
     "src/client/components/common/code-surface",
