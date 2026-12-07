@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on apple-silicon, image-upscaling, pytorch queries this for how HerRei/local-upscale implements it: Free, open-source desktop app for offline AI image and video upscaling, denoising and restoration. Runs entirely on your machine: macOS (Met (selected work: desktop)",
+ "domain": "an agent working on apple-silicon, image-upscaling, super-resolution queries this for how HerRei/local-upscale implements it: Free, open-source desktop app for offline AI image and video upscaling, denoising and restoration. Runs entirely on your machine: macOS (Met (selected work: desktop)",
  "repos": [
   {
    "repo": "local-upscale",

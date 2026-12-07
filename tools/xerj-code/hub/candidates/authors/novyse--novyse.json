@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on android, client, ios queries this for how Novyse/novyse implements it: Client in React Native (for Android, iOS, Web, Windows, MacOS, Linux, Firefox and Chrome) (selected work: lib/ui, test, lib)",
+ "domain": "an agent working on android, client, ios queries this for how Novyse/novyse implements it: Client in Flutter (for Android, iOS, Web, Windows, MacOS, Linux, Firefox and Chrome) (selected work: lib/ui, test, lib)",
  "repos": [
   {
    "repo": "novyse",
