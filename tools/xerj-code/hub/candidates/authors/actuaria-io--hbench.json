@@ -2,8 +2,8 @@
  "corpus": "actuaria-io--hbench",
  "cloned_at": null,
  "status": "draft",
- "shelf": "AI",
- "domain": "an agent working on Rust queries this for how Actuaria-io/hbench implements it: Benchmark runner for coding-agent harnesses, the engine behind Harness Playground (selected work: src, src/oci)",
+ "shelf": "OPS",
+ "domain": "an agent working on Rust queries this for how Actuaria-io/hbench implements it: Benchmark AI agents on real-world tasks: coding, research, and document-heavy work like insurance and regulatory filings. Each trial runs in (selected work: src, src/oci)",
  "repos": [
   {
    "repo": "hbench",

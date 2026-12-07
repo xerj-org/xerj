@@ -3,20 +3,20 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-coding-agent, claude-code, codex queries this for how bytesbay/pi-gpui implements it: A native GUI for the pi coding agent, built with Rust and GPUI. For macOS (Apple silicon) and Linux (selected work: src/chat, examples, src)",
+ "domain": "an agent working on ai-coding-agent, claude-code, codex queries this for how bytesbay/pi-gpui implements it: A native GUI for the pi coding agent, built with Rust and GPUI. For macOS, Linux and Windows (beta) (selected work: src/chat, examples, src)",
  "repos": [
   {
    "repo": "pi-gpui",
    "url": "https://github.com/bytesbay/pi-gpui",
-   "sha": "06673ab55e3dc15dd3cd418720fca90a56fa2624",
-   "licence": "MIT (LICENSE file at pin 06673ab55e3d, GitHub licence API 2026-12-07)",
+   "sha": "479bba8764444fe6a9e51032c3dd6f4fc3335644",
+   "licence": "MIT (LICENSE file at pin 479bba876444, GitHub licence API 2026-12-07)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-06T12:05Z",
     "consent_receipt": "cf6c64e992e9",
-    "note": "Inclusion consented by the commit author by email at 2026-11-06T12:05Z (receipt cf6c64e992e9); selected commit 06673ab55e3d: \"feat(plugins): prompt fields in tool calls, secrets plugin\". LICENSE file at pin 06673ab55e3d detected as MIT by the GitHub licence API on 2026-12-07; used under that licence with attribution. Pinned to head 06673ab55e3d (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-11-06T12:05Z (receipt cf6c64e992e9); selected commit 479bba876444: \"feat(plugins): prompt fields in tool calls, secrets plugin\". LICENSE file at pin 479bba876444 detected as MIT by the GitHub licence API on 2026-12-07; used under that licence with attribution. Pinned to head 479bba876444 (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

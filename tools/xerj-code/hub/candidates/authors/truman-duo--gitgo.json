@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on mcp, vibe-coding-tool, agent-runtime queries this for how Truman-Duo/Gitgo implements it: Local-first runtime for governing AI-assisted software projects. Gitgo acts as a state governance layer between agents and repositories, man (selected work: backend, tests, scripts)",
+ "domain": "an agent working on mcp, vibe-coding-tool, agent-runtime queries this for how Truman-Duo/Gitgo implements it: Gitgo brings AI agent orchestration, version and asset management, project memory, and a data workbench together in one (selected work: backend, tests, scripts)",
  "repos": [
   {
    "repo": "Gitgo",

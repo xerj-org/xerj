@@ -2,8 +2,8 @@
  "corpus": "dahai80--fusion-mlx",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Python queries this for how dahai80/fusion-mlx implements it: This is a model management platform for macOS. It aims to combine the strengths of OMLX and Rapid-MLX, and is primarily for personal use. Fe (selected work: benchmarks, fusion_mlx, tests)",
+ "shelf": "AI",
+ "domain": "an agent working on Python queries this for how dahai80/fusion-mlx implements it: Apple Silicon-native AI inference engine on MLX. Drop-in Ollama/vLLM replacement with UMA Radix Cache, DFlash2 speculative decoding, 2-bit q (selected work: benchmarks, fusion_mlx, tests)",
  "repos": [
   {
    "repo": "fusion-mlx",
