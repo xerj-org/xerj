@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ade, agentic-coding, ai-agents queries this for how rchrp/Blame implements it: Blame ADE: run coding agents in parallel, each with its own live preview. No conflicts. Every agent gets its own worktree, ports, database,  (selected work: tools)",
+ "domain": "an agent working on ade, agentic-coding, ai-agents queries this for how rchrp/Blame implements it: Don't just read the diff. See your app run. A free, open-source desktop app that runs coding agents in parallel and gives every task its own (selected work: tools)",
  "repos": [
   {
    "repo": "Blame",

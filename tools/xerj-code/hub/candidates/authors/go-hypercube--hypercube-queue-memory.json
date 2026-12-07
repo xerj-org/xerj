@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on goalng, job-queue, memory queries this for how go-hypercube/hypercube-queue-memory implements it: Concurrent in-memory queue driver for go-hypercube with delayed delivery, visibility timeouts, retries, dead-letter redrive, and queue stati (selected work: the project root)",
+ "domain": "an agent working on goalng, job-queue, memory queries this for how go-hypercube/hypercube-queue-memory implements it: Thread-safe, in-memory message queue for Go Hypercube. Supports delayed delivery, retries, visibility timeouts, dead-letter queues, redrive, (selected work: the project root)",
  "repos": [
   {
    "repo": "hypercube-queue-memory",

@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "SEC",
- "domain": "an agent working on Shell queries this for how psychobarge/pi-sandbox implements it: A contenerized pi sandbox to run pi flawlessly in a container to protect your data (selected work: the project root, proxy, config)",
+ "domain": "an agent working on docker, macos, orbstack queries this for how psychobarge/pi-sandbox implements it: Sandboxed Pi coding agent for macOS: allowed folders only, API keys hidden behind a proxy (selected work: the project root, proxy, config)",
  "repos": [
   {
    "repo": "pi-sandbox",

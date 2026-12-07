@@ -8,15 +8,15 @@
   {
    "repo": "handrail",
    "url": "https://github.com/Egoushka/handrail",
-   "sha": "3e73201a8b96a56376d9b9fb70f38915624becb8",
-   "licence": "MIT (LICENSE file at pin 3e73201a8b96, GitHub licence API 2026-12-02)",
+   "sha": "550d3dcaee861f329c0f74c832d06da5dfb4c0e1",
+   "licence": "MIT (LICENSE file at pin 550d3dcaee86, GitHub licence API 2026-12-07)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-29T10:20Z",
     "consent_receipt": "e6ef22e702b0",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-29T10:20Z (receipt e6ef22e702b0); pinned to the default-branch head. LICENSE file at pin 3e73201a8b96 detected as MIT by the GitHub licence API on 2026-12-02; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-29T10:20Z (receipt e6ef22e702b0); pinned to the default-branch head. LICENSE file at pin 550d3dcaee86 detected as MIT by the GitHub licence API on 2026-12-07; used under that licence with attribution."
    }
   }
  ]
