@@ -8,15 +8,15 @@
   {
    "repo": "awesome-file-hosts",
    "url": "https://github.com/FahadBinHussain/awesome-file-hosts",
-   "sha": "810d3a74040e631691537059c353d035bc11030d",
-   "licence": "MIT (LICENSE file at pin 810d3a74040e, GitHub licence API 2026-12-07)",
+   "sha": "e21bd904200e459027b1c1aa9d996be723d94288",
+   "licence": "MIT (LICENSE file at pin e21bd904200e, GitHub licence API 2026-12-07)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T02:34Z",
     "consent_receipt": "f66d26c10bc1",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T02:34Z (receipt f66d26c10bc1); pinned to the default-branch head. LICENSE file at pin 810d3a74040e detected as MIT by the GitHub licence API on 2026-12-07; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T02:34Z (receipt f66d26c10bc1); pinned to the default-branch head. LICENSE file at pin e21bd904200e detected as MIT by the GitHub licence API on 2026-12-07; used under that licence with attribution."
    }
   }
  ]

@@ -8,15 +8,15 @@
   {
    "repo": "retinaface-pytorch",
    "url": "https://github.com/yakhyo/retinaface-pytorch",
-   "sha": "97a0b04622a90f6bc4b40c1305c206260ec90b5a",
-   "licence": "MIT (LICENSE file at pin 97a0b04622a9, GitHub licence API 2026-11-10)",
+   "sha": "59c470588ea197a56cbd8e17e25fa42dd6b4d126",
+   "licence": "MIT (LICENSE file at pin 59c470588ea1, GitHub licence API 2026-12-07)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-10T17:49Z",
     "consent_receipt": "1ac41be22376",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-10T17:49Z (receipt 1ac41be22376); pinned to the default-branch head. LICENSE file at pin 97a0b04622a9 detected as MIT by the GitHub licence API on 2026-11-10; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-10T17:49Z (receipt 1ac41be22376); pinned to the default-branch head. LICENSE file at pin 59c470588ea1 detected as MIT by the GitHub licence API on 2026-12-07; used under that licence with attribution."
    }
   }
  ]

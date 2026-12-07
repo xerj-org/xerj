@@ -8,15 +8,15 @@
   {
    "repo": "Yutani.CHAOS",
    "url": "https://github.com/LaMitaOne/Yutani.CHAOS",
-   "sha": "0a4726f8db7349613457ac74ac6eb3bef02e4cb1",
-   "licence": "Apache-2.0 (LICENSE file at pin 0a4726f8db73, GitHub licence API 2026-12-06)",
+   "sha": "60af4792c83e20b05fffef198376ac9c995861c4",
+   "licence": "Apache-2.0 (LICENSE file at pin 60af4792c83e, GitHub licence API 2026-12-07)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-15T18:06Z",
     "consent_receipt": "ad55db4203ea",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-15T18:06Z (receipt ad55db4203ea); pinned to the default-branch head. LICENSE file at pin 0a4726f8db73 detected as Apache-2.0 by the GitHub licence API on 2026-12-06; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-15T18:06Z (receipt ad55db4203ea); pinned to the default-branch head. LICENSE file at pin 60af4792c83e detected as Apache-2.0 by the GitHub licence API on 2026-12-07; used under that licence with attribution."
    }
   }
  ]
