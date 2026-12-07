@@ -2,8 +2,8 @@
  "corpus": "adamjeremy-sk--vermilion-editor",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on C++ queries this for how adamjeremy-sk/Vermilion-Editor implements it: A small IDE for small people (selected work: tests, src/core, src/ui)",
+ "shelf": "WEB",
+ "domain": "an agent working on code-editor, cpp17, desktop-app queries this for how adamjeremy-sk/Vermilion-Editor implements it: All of the editor, none of the platform. Native GTK 4, C++17, 0.2 s start, Linux only. No Electron, no telemetry (selected work: tests, src/core, src/ui)",
  "repos": [
   {
    "repo": "Vermilion-Editor",

@@ -1,9 +1,9 @@
 {
- "corpus": "biotech-futures--biotech",
+ "corpus": "biotech-futures--biotech-connect",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Python queries this for how Biotech-Futures/biotech implements it: Biotech-Futures/biotech (Python) (selected work: frontend)",
+ "domain": "an agent working on Python queries this for how Biotech-Futures/BIOTech-Connect implements it: Biotech-Futures/BIOTech-Connect (Python) (selected work: frontend)",
  "repos": [
   {
    "repo": "biotech",
