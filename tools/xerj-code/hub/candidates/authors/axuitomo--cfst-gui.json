@@ -2,8 +2,8 @@
  "corpus": "axuitomo--cfst-gui",
  "cloned_at": null,
  "status": "draft",
- "shelf": "WEB",
- "domain": "an agent working on Go queries this for how axuitomo/CFST-GUI implements it: \u56fe\u5f62\u5316\u6d4b\u901f\u8f6f\u4ef6\u4ec5\u5b89\u5353\u548cwindows (selected work: frontend, internal/httpclient, mobile)",
+ "shelf": "OPS",
+ "domain": "an agent working on cloudflare, cloudflare-dns, cloudflare-ip queries this for how axuitomo/CFST-GUI implements it: Cloudflare/CDN \u4f18\u9009 IP \u56fe\u5f62\u5316\u6d4b\u901f\u4e0e DNS \u81ea\u52a8\u63a8\u9001\u5de5\u5177\uff08\u652f\u6301 Windows / Android / WebUI\uff09 (selected work: frontend, internal/httpclient, mobile)",
  "repos": [
   {
    "repo": "CFST-GUI",

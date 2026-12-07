@@ -8,15 +8,15 @@
   {
    "repo": "Chrono",
    "url": "https://github.com/apokroy/Chrono",
-   "sha": "a5a8b8572d0a1504df6faf6f8fa0fbb053024ef9",
-   "licence": "MIT (LICENSE file at pin a5a8b8572d0a, GitHub licence API 2026-12-02)",
+   "sha": "fa8bf458f06e76c640e9b54c9fbc83b233c5a790",
+   "licence": "MIT (LICENSE file at pin fa8bf458f06e, GitHub licence API 2026-12-07)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-15T18:14Z",
     "consent_receipt": "3754a948cac4",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-15T18:14Z (receipt 3754a948cac4); pinned to the default-branch head. LICENSE file at pin a5a8b8572d0a detected as MIT by the GitHub licence API on 2026-12-02; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-15T18:14Z (receipt 3754a948cac4); pinned to the default-branch head. LICENSE file at pin fa8bf458f06e detected as MIT by the GitHub licence API on 2026-12-07; used under that licence with attribution."
    }
   }
  ]

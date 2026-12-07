@@ -2,21 +2,21 @@
  "corpus": "tosumitdhaka--trishul-snmp",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on alarms, pysnmp, simulator queries this for how tosumitdhaka/trishul-snmp implements it: A modern SNMP runtime and manager with optional tsmi-powered MIB enrichment",
+ "shelf": "NET",
+ "domain": "an agent working on alarms, pysnmp, simulator queries this for how tosumitdhaka/trishul-snmp implements it: Fast, async-first, zero-dependency Python SNMPv1/2c/v3 runtime, fleet poller & simulator -- 5-9x faster than pysnmp",
  "repos": [
   {
    "repo": "trishul-snmp",
    "url": "https://github.com/tosumitdhaka/trishul-snmp",
-   "sha": "d8d129564b79f50e0d5b05d30c694f76b4b5db18",
-   "licence": "MIT (LICENSE file at pin d8d129564b79, GitHub licence API 2026-12-06)",
+   "sha": "6f3c2f224bce575953b434ac0a3511c1b5fd3aa0",
+   "licence": "MIT (LICENSE file at pin 6f3c2f224bce, GitHub licence API 2026-12-07)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T00:43Z",
     "consent_receipt": "baf1fecca010",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T00:43Z (receipt baf1fecca010); pinned to the default-branch head. LICENSE file at pin d8d129564b79 detected as MIT by the GitHub licence API on 2026-12-06; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T00:43Z (receipt baf1fecca010); pinned to the default-branch head. LICENSE file at pin 6f3c2f224bce detected as MIT by the GitHub licence API on 2026-12-07; used under that licence with attribution."
    }
   }
  ]
