@@ -8,15 +8,15 @@
   {
    "repo": "tcpcat",
    "url": "https://github.com/NycolazSec/tcpcat",
-   "sha": "358478938c25b3168bd1feeff6036f535dba40b3",
-   "licence": "AGPL-3.0 (LICENSE file at pin 358478938c25, GitHub licence API 2026-12-07)",
+   "sha": "62ec3e479fa21c26ca185311899f8963cab8ea1f",
+   "licence": "AGPL-3.0 (LICENSE file at pin 62ec3e479fa2, GitHub licence API 2026-12-07)",
    "review": {
     "spdx": "AGPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-10T20:56Z",
     "consent_receipt": "c7c1b7ad6796",
-    "note": "Inclusion consented by the commit author by email at 2026-10-10T20:56Z (receipt c7c1b7ad6796); selected commit 358478938c25: \"feat: explain exposure by joining a host inventory with an outside scan\". LICENSE file at pin 358478938c25 detected as AGPL-3.0 by the GitHub licence API on 2026-12-07; used under that licence with attribution. Pinned to head 358478938c25 (contains the selected commit): the LICENSE at the selected commit was NOASSERTION."
+    "note": "Inclusion consented by the commit author by email at 2026-10-10T20:56Z (receipt c7c1b7ad6796); selected commit 62ec3e479fa2: \"feat: explain exposure by joining a host inventory with an outside scan\". LICENSE file at pin 62ec3e479fa2 detected as AGPL-3.0 by the GitHub licence API on 2026-12-07; used under that licence with attribution. Pinned to head 62ec3e479fa2 (contains the selected commit): the LICENSE at the selected commit was NOASSERTION."
    }
   }
  ]
