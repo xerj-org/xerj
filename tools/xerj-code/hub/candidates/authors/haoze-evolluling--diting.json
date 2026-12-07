@@ -8,15 +8,15 @@
   {
    "repo": "DITING",
    "url": "https://github.com/haoze-evolluling/DITING",
-   "sha": "edb72bb30ce4d55cf2e8ea3f4eb024ca4930bdf5",
-   "licence": "GPL-3.0 (LICENSE file at pin edb72bb30ce4, GitHub licence API 2026-12-07)",
+   "sha": "17fc9ff699f24e6c930c5addc27cf18eba3b2de3",
+   "licence": "GPL-3.0 (LICENSE file at pin 17fc9ff699f2, GitHub licence API 2026-12-07)",
    "review": {
     "spdx": "GPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-11-04T09:03Z",
     "consent_receipt": "605a5ab308dd",
-    "note": "Inclusion consented by the commit author by email at 2026-11-04T09:03Z (receipt 605a5ab308dd); selected commit edb72bb30ce4: \"feat(desktop): \u8865\u9f50\u7cfb\u7edf\u6258\u76d8\u5e76\u6539\u7528\u54c1\u724c\u56fe\u6807\". LICENSE file at pin edb72bb30ce4 detected as GPL-3.0 by the GitHub licence API on 2026-12-07; used under that licence with attribution. Pinned to head edb72bb30ce4 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-11-04T09:03Z (receipt 605a5ab308dd); selected commit 17fc9ff699f2: \"feat(desktop): \u8865\u9f50\u7cfb\u7edf\u6258\u76d8\u5e76\u6539\u7528\u54c1\u724c\u56fe\u6807\". LICENSE file at pin 17fc9ff699f2 detected as GPL-3.0 by the GitHub licence API on 2026-12-07; used under that licence with attribution. Pinned to head 17fc9ff699f2 (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

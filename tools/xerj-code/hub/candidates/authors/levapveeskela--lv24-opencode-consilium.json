@@ -8,15 +8,15 @@
   {
    "repo": "lv24-opencode-consilium",
    "url": "https://github.com/LevapVeeskela/lv24-opencode-consilium",
-   "sha": "4f29016f276c6d781a96d6655b10ba41591d8c24",
-   "licence": "Apache-2.0 (LICENSE file at pin 4f29016f276c, GitHub licence API 2026-12-07)",
+   "sha": "d87c4dd72e9a5344e9d6b084ea8cb9c1edb4c65d",
+   "licence": "Apache-2.0 (LICENSE file at pin d87c4dd72e9a, GitHub licence API 2026-12-07)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-10T04:06Z",
     "consent_receipt": "b3bad03919ff",
-    "note": "Inclusion consented by the commit author by email at 2026-11-10T04:06Z (receipt b3bad03919ff); selected commit 4f29016f276c: \"*[OC] - v1.6.0: eval harness, context pack, reliability memory, GitHu\u2026\". LICENSE file at pin 4f29016f276c detected as Apache-2.0 by the GitHub licence API on 2026-12-07; used under that licence with attribution. Pinned to head 4f29016f276c (contains the selected commit): the LICENSE at the selected commit was MIT."
+    "note": "Inclusion consented by the commit author by email at 2026-11-10T04:06Z (receipt b3bad03919ff); selected commit d87c4dd72e9a: \"*[OC] - v1.6.0: eval harness, context pack, reliability memory, GitHu\u2026\". LICENSE file at pin d87c4dd72e9a detected as Apache-2.0 by the GitHub licence API on 2026-12-07; used under that licence with attribution. Pinned to head d87c4dd72e9a (contains the selected commit): the LICENSE at the selected commit was MIT."
    }
   }
  ]

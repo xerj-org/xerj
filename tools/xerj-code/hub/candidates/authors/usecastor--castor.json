@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agent-harness, ast-grep, mcp queries this for how usecastor/castor implements it: Private LLM infrastructure without the cloud tax \u2014 in-process Rust MCP microkernel for local and VPC coding agents (selected work: src/runner, benchmarks, src/tools)",
+ "domain": "an agent working on ast-grep, mcp, rtx3090 queries this for how usecastor/castor implements it: Private LLM infrastructure without the cloud tax \u2014 in-process Rust MCP microkernel for local and VPC coding agents (selected work: src/runner, benchmarks, src/tools)",
  "repos": [
   {
    "repo": "Castor",

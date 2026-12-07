@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-agents, mcp-server, evidence-validation queries this for how vassiliylakhonin/agenda-intelligence-md implements it: Check AI answers against supplied sources. Flag missing citations, altered quotes and unsupported numbers with a local Python CLI or MCP ser (selected work: deploy, src/agenda_intelligence, examples)",
+ "domain": "an agent working on ai-agents, mcp-server, evidence-validation queries this for how vassiliylakhonin/agenda-intelligence-md implements it: Open-source citation checker for AI and RAG answers. Flags missing citations, altered quotes, and numbers not backed by the supplied sources (selected work: deploy, src/agenda_intelligence, examples)",
  "repos": [
   {
    "repo": "agenda-intelligence-md",
