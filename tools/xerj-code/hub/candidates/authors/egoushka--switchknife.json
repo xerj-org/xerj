@@ -8,15 +8,15 @@
   {
    "repo": "switchknife",
    "url": "https://github.com/Egoushka/switchknife",
-   "sha": "b4591555f21b096343bd40f12de7493cbf5db973",
-   "licence": "MIT (LICENSE file at pin b4591555f21b, GitHub licence API 2026-12-02)",
+   "sha": "91eab25952bdfe6ac9e3ab1a8f49b2c5b8495c5d",
+   "licence": "MIT (LICENSE file at pin 91eab25952bd, GitHub licence API 2026-12-07)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-07T15:00Z",
     "consent_receipt": "f921b440b9c2",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-07T15:00Z (receipt f921b440b9c2); pinned to the default-branch head. LICENSE file at pin b4591555f21b detected as MIT by the GitHub licence API on 2026-12-02; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-07T15:00Z (receipt f921b440b9c2); pinned to the default-branch head. LICENSE file at pin 91eab25952bd detected as MIT by the GitHub licence API on 2026-12-07; used under that licence with attribution."
    }
   }
  ]
