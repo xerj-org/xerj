@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "NET",
- "domain": "an agent working on dns-over-https, dpi, dpi-bypassing queries this for how erayselim/offveil implements it: A Windows and macOS app that bypasses ISP blocks locally, with selective tunneling when needed (selected work: offveil-core, scripts)",
+ "domain": "an agent working on dns-over-https, dpi, golang queries this for how erayselim/offveil implements it: Open network access for Windows and macOS: local DoH, automatic DPI bypass, selective tunnel fallback, and per-app split tunneling (selected work: offveil-core, scripts)",
  "repos": [
   {
    "repo": "offveil",

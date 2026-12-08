@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on TypeScript queries this for how manufao/ai-agent-hub implements it: Central hub for storing and sharing AI agent configurations (selected work: scripts, the project root)",
+ "domain": "an agent working on agent-skills, ai-agents, antigravity-cli queries this for how manufao/ai-agent-hub implements it: Reusable AI agents and skills shared across Claude Code, Codex CLI, Cursor, Antigravity CLI and opencode, with a website to browse them (selected work: scripts, the project root)",
  "repos": [
   {
    "repo": "ai-agent-hub",
