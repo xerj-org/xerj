@@ -3,20 +3,20 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "DB",
- "domain": "an agent working on C# queries this for how Egoushka/oura-platform implements it: Self-hosted personal health warehouse: pulls Oura Ring data into Postgres/TimescaleDB to join against calendar, training and environment dat",
+ "domain": "an agent working on dotnet, grafana, health-data queries this for how Egoushka/oura-platform implements it: A self-hosted warehouse that copies your Oura Ring data into your own Postgres/TimescaleDB, to query with SQL, Grafana and an MCP server nex",
  "repos": [
   {
    "repo": "oura-platform",
    "url": "https://github.com/Egoushka/oura-platform",
-   "sha": "8c7f350e36a8a6bfe00486e65daacbdfa539c5a3",
-   "licence": "Apache-2.0 (LICENSE file at pin 8c7f350e36a8, GitHub licence API 2026-12-08)",
+   "sha": "e56ad523fef3a08f862121856de9f5b83fd81993",
+   "licence": "Apache-2.0 (LICENSE file at pin e56ad523fef3, GitHub licence API 2026-12-08)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-07T15:00Z",
     "consent_receipt": "571f511ba2dc",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-07T15:00Z (receipt 571f511ba2dc); pinned to the default-branch head. LICENSE file at pin 8c7f350e36a8 detected as Apache-2.0 by the GitHub licence API on 2026-12-08; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-07T15:00Z (receipt 571f511ba2dc); pinned to the default-branch head. LICENSE file at pin e56ad523fef3 detected as Apache-2.0 by the GitHub licence API on 2026-12-08; used under that licence with attribution."
    }
   }
  ]

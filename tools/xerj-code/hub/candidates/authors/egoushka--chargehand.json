@@ -3,20 +3,20 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-agents, claude-code, code-review queries this for how Egoushka/chargehand implements it: Ask a question about your code from Claude Code or any MCP client and get back claims that each cite a file at a pinned commit, checked befo",
+ "domain": "an agent working on ai-agents, claude-code, code-review queries this for how Egoushka/chargehand implements it: Ask a question about your code from your coding agent and get back claims that each cite a file and lines at a pinned commit, checked before",
  "repos": [
   {
    "repo": "chargehand",
    "url": "https://github.com/Egoushka/chargehand",
-   "sha": "0bea02e3f4f9eaccd85ea2d9c813f491f223c401",
-   "licence": "author's permission (LICENSE at pin 0bea02e3f4f9: NOASSERTION; repository: NOASSERTION)",
+   "sha": "2d2262946b5798c32384448cebd2533df631e646",
+   "licence": "author's permission (LICENSE at pin 2d2262946b57: NOASSERTION; repository: NOASSERTION)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-07T15:00Z",
     "consent_receipt": "60cf668be461",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-07T15:00Z (receipt 60cf668be461); pinned to the default-branch head. LICENSE at pin 0bea02e3f4f9: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-07T15:00Z (receipt 60cf668be461); pinned to the default-branch head. LICENSE at pin 2d2262946b57: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
    }
   }
  ]

@@ -2,21 +2,21 @@
  "corpus": "egoushka--implock",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on C# queries this for how Egoushka/implock implements it: Code is the spec: a Roslyn source generator that fills [Implement] partial methods once and pins the output in implement.lock",
+ "shelf": "AI",
+ "domain": "an agent working on csharp, dotnet, llm queries this for how Egoushka/implock implements it: Write a C# method signature and a doc comment once; a model writes the body once, and a committed lock file keeps it, so builds never call a",
  "repos": [
   {
    "repo": "implock",
    "url": "https://github.com/Egoushka/implock",
-   "sha": "38444fe302ebc28b11959e877cf7f6a0521f837b",
-   "licence": "MIT (LICENSE file at pin 38444fe302eb, GitHub licence API 2026-12-08)",
+   "sha": "6de14e40e4f4b6a5aec20490e40a30d7a096536c",
+   "licence": "MIT (LICENSE file at pin 6de14e40e4f4, GitHub licence API 2026-12-08)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-29T10:20Z",
     "consent_receipt": "23f92e4c1a79",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-29T10:20Z (receipt 23f92e4c1a79); pinned to the default-branch head. LICENSE file at pin 38444fe302eb detected as MIT by the GitHub licence API on 2026-12-08; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-29T10:20Z (receipt 23f92e4c1a79); pinned to the default-branch head. LICENSE file at pin 6de14e40e4f4 detected as MIT by the GitHub licence API on 2026-12-08; used under that licence with attribution."
    }
   }
  ]

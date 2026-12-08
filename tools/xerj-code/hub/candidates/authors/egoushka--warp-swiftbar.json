@@ -3,20 +3,20 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "OPS",
- "domain": "an agent working on Shell queries this for how Egoushka/warp-swiftbar implements it: SwiftBar menu-bar plugin for the Cloudflare WARP / Zero Trust client",
+ "domain": "an agent working on cloudflare-warp, macos, menu-bar queries this for how Egoushka/warp-swiftbar implements it: A SwiftBar menu-bar plugin that shows the Cloudflare WARP client's state and controls it, so you can quit the WARP app and keep the tunnel",
  "repos": [
   {
    "repo": "warp-swiftbar",
    "url": "https://github.com/Egoushka/warp-swiftbar",
-   "sha": "b89bbd61c5fa611e075200d528869e1b2d77d95d",
-   "licence": "MIT (LICENSE file at pin b89bbd61c5fa, GitHub licence API 2026-12-08)",
+   "sha": "e9855306f524dde2f1fbb7ad6807233207338a3f",
+   "licence": "MIT (LICENSE file at pin e9855306f524, GitHub licence API 2026-12-08)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-07T15:00Z",
     "consent_receipt": "60fb30295c3e",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-07T15:00Z (receipt 60fb30295c3e); pinned to the default-branch head. LICENSE file at pin b89bbd61c5fa detected as MIT by the GitHub licence API on 2026-12-08; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-07T15:00Z (receipt 60fb30295c3e); pinned to the default-branch head. LICENSE file at pin e9855306f524 detected as MIT by the GitHub licence API on 2026-12-08; used under that licence with attribution."
    }
   }
  ]

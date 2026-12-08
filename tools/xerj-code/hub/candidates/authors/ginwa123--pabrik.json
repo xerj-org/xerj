@@ -8,15 +8,15 @@
   {
    "repo": "pabrik",
    "url": "https://github.com/ginwa123/pabrik",
-   "sha": "ddee0235152288ddc97f92d5a434e17cdc7bf3a5",
-   "licence": "MIT (LICENSE file at pin ddee02351522, GitHub licence API 2026-12-03)",
+   "sha": "09deb6842af5a114fd1fa781773ae510364f6f2b",
+   "licence": "MIT (LICENSE file at pin 09deb6842af5, GitHub licence API 2026-12-08)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-30T00:48Z",
     "consent_receipt": "6dbcbd5121cc",
-    "note": "Inclusion consented by the commit author by email at 2026-10-30T00:48Z (receipt 6dbcbd5121cc); selected commit ddee02351522: \"fix(mcp): scope the registries per tenant and derive placement from t\u2026\". LICENSE file at pin ddee02351522 detected as MIT by the GitHub licence API on 2026-12-03; used under that licence with attribution. Pinned to head ddee02351522 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-10-30T00:48Z (receipt 6dbcbd5121cc); selected commit 09deb6842af5: \"fix(mcp): scope the registries per tenant and derive placement from t\u2026\". LICENSE file at pin 09deb6842af5 detected as MIT by the GitHub licence API on 2026-12-08; used under that licence with attribution. Pinned to head 09deb6842af5 (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

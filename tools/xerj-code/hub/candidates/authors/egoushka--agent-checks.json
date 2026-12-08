@@ -3,20 +3,20 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-agents, ast-grep, claude-code queries this for how Egoushka/agent-checks implements it: Fast commit and CI checks that catch what coding agents get wrong and tell the agent how to fix it",
+ "domain": "an agent working on ai-agents, ast-grep, claude-code queries this for how Egoushka/agent-checks implements it: Check only the lines a change adds for what coding agents get wrong, and fail with a message that tells the agent what to fix",
  "repos": [
   {
    "repo": "agent-checks",
    "url": "https://github.com/Egoushka/agent-checks",
-   "sha": "23bf1ae3583ee71f075758a1de18da25b9ff8876",
-   "licence": "MIT (LICENSE file at pin 23bf1ae3583e, GitHub licence API 2026-12-08)",
+   "sha": "b8a726a1493ececbae91b555fe970556ab5f1148",
+   "licence": "MIT (LICENSE file at pin b8a726a1493e, GitHub licence API 2026-12-08)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-07T15:00Z",
     "consent_receipt": "e3db5e62a1df",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-07T15:00Z (receipt e3db5e62a1df); pinned to the default-branch head. LICENSE file at pin 23bf1ae3583e detected as MIT by the GitHub licence API on 2026-12-08; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-07T15:00Z (receipt e3db5e62a1df); pinned to the default-branch head. LICENSE file at pin b8a726a1493e detected as MIT by the GitHub licence API on 2026-12-08; used under that licence with attribution."
    }
   }
  ]

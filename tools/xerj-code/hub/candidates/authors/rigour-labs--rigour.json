@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agent-harness, agent-memory, agentic queries this for how rigour-labs/rigour implements it: Self-improving harness for AI coding agents. Persistent team memory, real-time guardrails, quality gates and automated code review for Claud (selected work: packages/rigour-core, packages/rigour-cli, packages/rigour-mcp)",
+ "domain": "an agent working on agent-harness, agent-memory, agentic-coding queries this for how rigour-labs/rigour implements it: Briefs Claude Code, Cursor and Codex before they edit \u2014 cited lessons from your team's reviews, checks before push, a GitHub PR bot. Team me (selected work: packages/rigour-core, packages/rigour-cli, packages/rigour-mcp)",
  "repos": [
   {
    "repo": "rigour",

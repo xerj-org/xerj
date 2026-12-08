@@ -3,20 +3,20 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agent-skills, claude-code, codex queries this for how Egoushka/agent-skills implements it: Curated, commit-pinned agent skills for Claude Code, OpenCode and Codex, with a self-hosted reference search MCP",
+ "domain": "an agent working on agent-skills, claude-code, codex queries this for how Egoushka/agent-skills implements it: Agent skills for Claude Code, OpenCode and Codex: my own plus reviewed upstream ones, each pinned to a commit and showing what it costs in c",
  "repos": [
   {
    "repo": "agent-skills",
    "url": "https://github.com/Egoushka/agent-skills",
-   "sha": "d25e91399f3d638da3cef0e2ed71e5169169710c",
-   "licence": "author's permission (LICENSE at pin d25e91399f3d: NOASSERTION; repository: NOASSERTION)",
+   "sha": "7ec64c9082f0d2f97448fe716dd7283f78fdad6c",
+   "licence": "author's permission (LICENSE at pin 7ec64c9082f0: NOASSERTION; repository: NOASSERTION)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-07T15:00Z",
     "consent_receipt": "4628aca8d366",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-07T15:00Z (receipt 4628aca8d366); pinned to the default-branch head. LICENSE at pin d25e91399f3d: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-07T15:00Z (receipt 4628aca8d366); pinned to the default-branch head. LICENSE at pin 7ec64c9082f0: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
    }
   }
  ]

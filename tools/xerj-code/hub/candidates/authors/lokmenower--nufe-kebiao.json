@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Kotlin queries this for how LokmenoWer/nufe-kebiao implements it: \u5357\u8d22\u8bfe\u8868\uff08\u975e\u5b98\u65b9\uff09\uff1a\u7edf\u4e00\u8eab\u4efd\u8ba4\u8bc1\u4ee3\u767b\u5f55\u3001\u6559\u52a1\u8bfe\u8868\u5468\u89c6\u56fe\u3001\u5b9a\u65f6\u5237\u65b0\u4e0e .ics \u8ba2\u9605\u3002GPL-3.0 (selected work: android)",
+ "domain": "an agent working on Python queries this for how LokmenoWer/nufe-kebiao implements it: \u5357\u8d22\u8bfe\u8868\uff08\u975e\u5b98\u65b9\uff09\uff1a\u7edf\u4e00\u8eab\u4efd\u8ba4\u8bc1\u4ee3\u767b\u5f55\u3001\u6559\u52a1\u8bfe\u8868\u5468\u89c6\u56fe\u3001\u5b9a\u65f6\u5237\u65b0\u4e0e .ics \u8ba2\u9605\u3002GPL-3.0 (selected work: android)",
  "repos": [
   {
    "repo": "nufe-kebiao",

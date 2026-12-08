@@ -3,20 +3,20 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on Go queries this for how Egoushka/ghgate implements it: GitHub gateway for AI agents: a forward proxy that caches, coalesces and ETag-revalidates reads, spends them on a GitHub App bucket, and kee",
+ "domain": "an agent working on ai-agents, github, go queries this for how Egoushka/ghgate implements it: Run gh, git and github-mcp for your AI agents through one proxy that caches and revalidates GitHub reads and keeps the real tokens away from",
  "repos": [
   {
    "repo": "ghgate",
    "url": "https://github.com/Egoushka/ghgate",
-   "sha": "a0b7ed04f0db2dd658bc8b568484218e5ee378fc",
-   "licence": "MIT (LICENSE file at pin a0b7ed04f0db, GitHub licence API 2026-12-08)",
+   "sha": "29cb62198c32a9d9ee6f60f1867047c8c56be57a",
+   "licence": "MIT (LICENSE file at pin 29cb62198c32, GitHub licence API 2026-12-08)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-29T10:20Z",
     "consent_receipt": "bd91523c19cb",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-29T10:20Z (receipt bd91523c19cb); pinned to the default-branch head. LICENSE file at pin a0b7ed04f0db detected as MIT by the GitHub licence API on 2026-12-08; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-29T10:20Z (receipt bd91523c19cb); pinned to the default-branch head. LICENSE file at pin 29cb62198c32 detected as MIT by the GitHub licence API on 2026-12-08; used under that licence with attribution."
    }
   }
  ]
