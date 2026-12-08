@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-agent, ai-assistant, llm queries this for how ivan-magda/swift-claw implements it: Your AI. Your machine. Always on. A personal assistant in one pure-Swift binary (selected work: Sources)",
+ "domain": "an agent working on ai-agent, ai-assistant, llm queries this for how ivan-magda/swift-claw implements it: A personal AI assistant in one pure-Swift binary (selected work: Sources)",
  "repos": [
   {
    "repo": "swift-claw",
