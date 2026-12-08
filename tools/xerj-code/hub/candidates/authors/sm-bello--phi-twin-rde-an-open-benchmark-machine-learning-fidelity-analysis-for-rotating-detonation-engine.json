@@ -1,0 +1,23 @@
+{
+ "corpus": "sm-bello--phi-twin-rde-an-open-benchmark-machine-learning-fidelity-analysis-for-rotating-detonation-engine",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "AI",
+ "domain": "an agent working on code queries this for how Sm-bello/PHI-Twin-RDE-An-Open-Benchmark-Machine-Learning-Fidelity-Analysis-for-Rotating-Detonation-Engine implements it: Sm-bello/PHI-Twin-RDE-An-Open-Benchmark-Machine-Learning-Fidelity-Analysis-for-Rotating-Detonation-Engine (code)",
+ "repos": [
+  {
+   "repo": "PHI-Twin-RDE-An-Open-Benchmark-Machine-Learning-Fidelity-Analysis-for-Rotating-Detonation-Engine",
+   "url": "https://github.com/Sm-bello/PHI-Twin-RDE-An-Open-Benchmark-Machine-Learning-Fidelity-Analysis-for-Rotating-Detonation-Engine",
+   "sha": "d0fe7f8e7e3c7416593643b73b0e6f6dbbd91bf1",
+   "licence": "author's permission (LICENSE at pin d0fe7f8e7e3c: NONE; repository: none)",
+   "review": {
+    "spdx": "NONE",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-08T10:06Z",
+    "consent_receipt": "04bee49eb85c",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-08T10:06Z (receipt 04bee49eb85c); pinned to the default-branch head. LICENSE at pin d0fe7f8e7e3c: NONE (repository: none); used with the author's permission, with attribution."
+   }
+  }
+ ]
+}

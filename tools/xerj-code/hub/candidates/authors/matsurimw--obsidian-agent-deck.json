@@ -8,15 +8,15 @@
   {
    "repo": "obsidian-agent-deck",
    "url": "https://github.com/MatsuriMW/obsidian-agent-deck",
-   "sha": "dd26db5ebb52b5b7b2e38f62c378364e08b2e1a1",
-   "licence": "AGPL-3.0 (LICENSE file at pin dd26db5ebb52, GitHub licence API 2026-12-08)",
+   "sha": "90338fa44400883a8de0150f980f99f05b1c0606",
+   "licence": "AGPL-3.0 (LICENSE file at pin 90338fa44400, GitHub licence API 2026-12-08)",
    "review": {
     "spdx": "AGPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-11-12T18:05Z",
     "consent_receipt": "d6e7217faca4",
-    "note": "Inclusion consented by the commit author by email at 2026-11-12T18:05Z (receipt d6e7217faca4); selected commit dd26db5ebb52: \"1.3.0: \u914d\u7f6e\u81ea\u52a8\u8bb0\u65e5\u8bb0\u4e0e Codex CLI \u6a21\u578b\uff0c\u8865\u9f50\u4f1a\u8bdd\u8ffd\u8e2a\u548c\u6a21\u578b\u9009\u62e9\". LICENSE file at pin dd26db5ebb52 detected as AGPL-3.0 by the GitHub licence API on 2026-12-08; used under that licence with attribution. Pinned to head dd26db5ebb52 (contains the selected commit): the LICENSE at the selected commit was MIT."
+    "note": "Inclusion consented by the commit author by email at 2026-11-12T18:05Z (receipt d6e7217faca4); selected commit 90338fa44400: \"1.3.0: \u914d\u7f6e\u81ea\u52a8\u8bb0\u65e5\u8bb0\u4e0e Codex CLI \u6a21\u578b\uff0c\u8865\u9f50\u4f1a\u8bdd\u8ffd\u8e2a\u548c\u6a21\u578b\u9009\u62e9\". LICENSE file at pin 90338fa44400 detected as AGPL-3.0 by the GitHub licence API on 2026-12-08; used under that licence with attribution. Pinned to head 90338fa44400 (contains the selected commit): the LICENSE at the selected commit was MIT."
    }
   }
  ]

@@ -1,9 +1,9 @@
 {
- "corpus": "smallmoss233--doctor-m-3",
+ "corpus": "smallmoss233--doctor-m-next",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Java queries this for how smallmoss233/DOCTOR-M-3 implements it: \u65b0\u4e00\u4ee3\u300a\u795e\u79d8\u535a\u58eb\u300b\u6a21\u7ec4\uff0c\u9002\u7528\u4e8e\u6700\u65b0\u7248\u672c\u7684\u6211\u7684\u4e16\u754c\uff0c\u76ee\u524d\u4e3a26.3-fabric (selected work: src/main, src/client, the project root)",
+ "domain": "an agent working on Java queries this for how smallmoss233/DOCTOR-M-Next implements it: \u65b0\u4e00\u4ee3\u300a\u795e\u79d8\u535a\u58eb\u300b\u6a21\u7ec4\uff0c\u9002\u7528\u4e8e\u6700\u65b0\u7248\u672c\u7684\u6211\u7684\u4e16\u754c\uff0c\u76ee\u524d\u4e3a26.3-fabric (selected work: src/main, src/client, the project root)",
  "repos": [
   {
    "repo": "DOCTOR-M-3",

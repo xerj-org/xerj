@@ -1,0 +1,23 @@
+{
+ "corpus": "sm-bello--b787-ignition-digital-twin",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "WEB",
+ "domain": "an agent working on Python queries this for how Sm-bello/B787-ignition-digital-twin implements it: Codebase for the RESS-submitted manuscript: \"Digital Twin Framework for Gas Turbine Ignition Prognostics.\" Features a LightGBM predictive mo",
+ "repos": [
+  {
+   "repo": "B787-ignition-digital-twin",
+   "url": "https://github.com/Sm-bello/B787-ignition-digital-twin",
+   "sha": "69d2495a53641477e23e2777b062dd2e0d9b3e64",
+   "licence": "MIT (LICENSE file at pin 69d2495a5364, GitHub licence API 2026-12-08)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-08T10:06Z",
+    "consent_receipt": "05903c26286a",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-08T10:06Z (receipt 05903c26286a); pinned to the default-branch head. LICENSE file at pin 69d2495a5364 detected as MIT by the GitHub licence API on 2026-12-08; used under that licence with attribution."
+   }
+  }
+ ]
+}

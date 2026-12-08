@@ -1,0 +1,23 @@
+{
+ "corpus": "sm-bello--phi-ctrl",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on Python queries this for how Sm-bello/PHI-CTRL implements it: Sm-bello/PHI-CTRL (Python)",
+ "repos": [
+  {
+   "repo": "PHI-CTRL",
+   "url": "https://github.com/Sm-bello/PHI-CTRL",
+   "sha": "bc6c320340e6d986ec6551b9b4eb80a710168642",
+   "licence": "MIT (LICENSE file at pin bc6c320340e6, GitHub licence API 2026-12-08)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-08T10:06Z",
+    "consent_receipt": "23f4ce8855e7",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-08T10:06Z (receipt 23f4ce8855e7); pinned to the default-branch head. LICENSE file at pin bc6c320340e6 detected as MIT by the GitHub licence API on 2026-12-08; used under that licence with attribution."
+   }
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "corpus": "sm-bello--structura-x",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on Python queries this for how Sm-bello/STRUCTURA-X implements it: The aircraft structural integrity digital twin",
+ "repos": [
+  {
+   "repo": "STRUCTURA-X",
+   "url": "https://github.com/Sm-bello/STRUCTURA-X",
+   "sha": "973b251d0f8725fe524a927c2ec30b58f12f9c04",
+   "licence": "author's permission (LICENSE at pin 973b251d0f87: NOASSERTION; repository: NOASSERTION)",
+   "review": {
+    "spdx": "NOASSERTION",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-08T10:06Z",
+    "consent_receipt": "532cd0a79290",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-08T10:06Z (receipt 532cd0a79290); pinned to the default-branch head. LICENSE at pin 973b251d0f87: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
+   }
+  }
+ ]
+}

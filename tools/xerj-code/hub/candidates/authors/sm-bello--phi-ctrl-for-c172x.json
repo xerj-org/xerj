@@ -1,0 +1,23 @@
+{
+ "corpus": "sm-bello--phi-ctrl-for-c172x",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on Python queries this for how Sm-bello/PHI-CTRL-for-c172x implements it: Physics Hybrid Integrity for JSBSIM c172x aircraft, well trimmed and stabilized plant for public reproducibility",
+ "repos": [
+  {
+   "repo": "PHI-CTRL-for-c172x",
+   "url": "https://github.com/Sm-bello/PHI-CTRL-for-c172x",
+   "sha": "ccd4b2f048d8dc0b8b5a7daf10d686fa698d33d5",
+   "licence": "MIT (LICENSE file at pin ccd4b2f048d8, GitHub licence API 2026-12-08)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-08T10:06Z",
+    "consent_receipt": "9807ce70c087",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-08T10:06Z (receipt 9807ce70c087); pinned to the default-branch head. LICENSE file at pin ccd4b2f048d8 detected as MIT by the GitHub licence API on 2026-12-08; used under that licence with attribution."
+   }
+  }
+ ]
+}

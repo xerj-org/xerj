@@ -1,0 +1,23 @@
+{
+ "corpus": "sm-bello--phi-swarm",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "SEC",
+ "domain": "an agent working on Python queries this for how Sm-bello/PHI-SWARM implements it: Software L0\u2013L9 framework for integrity-gated federated PHM on multi-UAV swarms. Physics-twin data stays local; only signed weight deltas are",
+ "repos": [
+  {
+   "repo": "PHI-SWARM",
+   "url": "https://github.com/Sm-bello/PHI-SWARM",
+   "sha": "8ac9c37511d5e63c2af6e20b828e9d573ad646d8",
+   "licence": "MIT (LICENSE file at pin 8ac9c37511d5, GitHub licence API 2026-12-08)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-08T10:06Z",
+    "consent_receipt": "56c3f8d0afb9",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-08T10:06Z (receipt 56c3f8d0afb9); pinned to the default-branch head. LICENSE file at pin 8ac9c37511d5 detected as MIT by the GitHub licence API on 2026-12-08; used under that licence with attribution."
+   }
+  }
+ ]
+}

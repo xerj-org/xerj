@@ -1,0 +1,23 @@
+{
+ "corpus": "sm-bello--phi-fleet",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "HEALTH",
+ "domain": "an agent working on Python queries this for how Sm-bello/PHI-FLEET implements it: Physics-Hybrid Intelligence for Federated Aerospace Fleet Health A multi-platform digital twin that learns, monitors and predicts the health",
+ "repos": [
+  {
+   "repo": "PHI-FLEET",
+   "url": "https://github.com/Sm-bello/PHI-FLEET",
+   "sha": "60ac13ec1cb8211cc3983e4e9b0fe08ed7feb56e",
+   "licence": "Apache-2.0 (LICENSE file at pin 60ac13ec1cb8, GitHub licence API 2026-12-08)",
+   "review": {
+    "spdx": "Apache-2.0",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-08T10:06Z",
+    "consent_receipt": "dbc583464265",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-08T10:06Z (receipt dbc583464265); pinned to the default-branch head. LICENSE file at pin 60ac13ec1cb8 detected as Apache-2.0 by the GitHub licence API on 2026-12-08; used under that licence with attribution."
+   }
+  }
+ ]
+}
