@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on regex, command-line-tool, developer-tools queries this for how OthmaneBlial/Regex-For-Humans implements it: Write clear rules. Get a JavaScript regex you can inspect and test (selected work: src, test, scripts)",
+ "domain": "an agent working on regex, command-line-tool, developer-tools queries this for how OthmaneBlial/Regex-For-Humans implements it: Paste a JavaScript regex and read it in plain English. Edit supported patterns and test them locally (selected work: src, test, scripts)",
  "repos": [
   {
    "repo": "Regex-For-Humans",

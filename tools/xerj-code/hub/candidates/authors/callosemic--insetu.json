@@ -2,8 +2,8 @@
  "corpus": "callosemic--insetu",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Python queries this for how Callosemic/insetu implements it: inSetu developer platform (selected work: insetu)",
+ "shelf": "AI",
+ "domain": "an agent working on Python queries this for how Callosemic/insetu implements it: Local-first, human-first workbench for coding with LLMs (selected work: insetu)",
  "repos": [
   {
    "repo": "insetu",

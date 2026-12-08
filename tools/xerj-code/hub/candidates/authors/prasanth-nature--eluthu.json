@@ -8,15 +8,15 @@
   {
    "repo": "tamil-keyboard",
    "url": "https://github.com/prasanth-nature/tamil-keyboard",
-   "sha": "17efc671065150d8cc80526b565f3e978e547d80",
-   "licence": "MIT (LICENSE file at pin 17efc6710651, GitHub licence API 2026-12-02)",
+   "sha": "9e91fb2ae70bce02d700f9e04befb64c5034c9da",
+   "licence": "MIT (LICENSE file at pin 9e91fb2ae70b, GitHub licence API 2026-12-08)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-14T08:00Z",
     "consent_receipt": "1f03a0c16cf2",
-    "note": "Inclusion consented by the commit author by email at 2026-11-14T08:00Z (receipt 1f03a0c16cf2); selected commit 17efc6710651: \"Add files via upload\". LICENSE file at pin 17efc6710651 detected as MIT by the GitHub licence API on 2026-12-02; used under that licence with attribution. Pinned to head 17efc6710651 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-11-14T08:00Z (receipt 1f03a0c16cf2); selected commit 9e91fb2ae70b: \"Add files via upload\". LICENSE file at pin 9e91fb2ae70b detected as MIT by the GitHub licence API on 2026-12-08; used under that licence with attribution. Pinned to head 9e91fb2ae70b (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]
