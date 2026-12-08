@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-safety, detection, prompt-injection queries this for how hermes-labs-ai/little-canary implements it: Preflight screening for suspected prompt injection in AI agent inputs. Reports a verdict and shows which checks ran, failed, or were skipped (selected work: examples, tests)",
+ "domain": "an agent working on ai-safety, prompt-injection, llm-security queries this for how hermes-labs-ai/little-canary implements it: Preflight screening for suspected prompt injection in AI agent inputs. Reports a verdict and shows which checks ran, failed, or were skipped (selected work: examples, tests)",
  "repos": [
   {
    "repo": "little-canary",
