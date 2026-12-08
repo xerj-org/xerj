@@ -2,21 +2,21 @@
  "corpus": "kareem2099--dotsuite",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on TypeScript queries this for how kareem2099/dotsuite implements it: kareem2099/dotsuite (TypeScript) (selected work: src/app, scripts, src/models)",
+ "shelf": "WEB",
+ "domain": "an agent working on android, dotsuite, i18n queries this for how kareem2099/dotsuite implements it: DotSuite \u2014 Unified developer ecosystem & distribution hub built with Next.js 16, React 19, Tailwind v4, MongoDB, and Rust Axum. Hosts VS Cod (selected work: src/app, scripts, src/models)",
  "repos": [
   {
    "repo": "dotsuite",
    "url": "https://github.com/kareem2099/dotsuite",
-   "sha": "acf6af892d2e2bcdee8b1eea3f91366b4b7d39df",
-   "licence": "Apache-2.0 (LICENSE file at pin acf6af892d2e, GitHub licence API 2026-12-08)",
+   "sha": "031040a71866ae881e1441458ce68af8de9a0945",
+   "licence": "Apache-2.0 (LICENSE file at pin 031040a71866, GitHub licence API 2026-12-08)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-23T19:36Z",
     "consent_receipt": "cadfc8030ec1",
-    "note": "Inclusion consented by the commit author by email at 2026-10-23T19:36Z (receipt cadfc8030ec1); selected commit acf6af892d2e: \"Use PostgreSQL for accounts and deploy secure billing and key managem\u2026\". LICENSE file at pin acf6af892d2e detected as Apache-2.0 by the GitHub licence API on 2026-12-08; used under that licence with attribution. Pinned to head acf6af892d2e (contains the selected commit): the LICENSE at the selected commit was MIT."
+    "note": "Inclusion consented by the commit author by email at 2026-10-23T19:36Z (receipt cadfc8030ec1); selected commit 031040a71866: \"Use PostgreSQL for accounts and deploy secure billing and key managem\u2026\". LICENSE file at pin 031040a71866 detected as Apache-2.0 by the GitHub licence API on 2026-12-08; used under that licence with attribution. Pinned to head 031040a71866 (contains the selected commit): the LICENSE at the selected commit was MIT."
    }
   }
  ]
