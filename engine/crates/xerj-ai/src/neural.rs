@@ -18,6 +18,11 @@
 //! `tokenizer.json`, and the safetensors weights. A HuggingFace mirror is
 //! `HF_ENDPOINT` (or [`NeuralConfig::hub_endpoint`]).
 //!
+//! The model runs on the CPU, or on Apple's GPU through Metal in macOS
+//! builds: `XERJ_EMBED_DEVICE` = `auto` (default) | `cpu` | `metal`, decided
+//! once at load by [`crate::device`] after a probe that must agree with the
+//! CPU. The device is not part of [`asset_identity`].
+//!
 //! Compiled only under the `neural` cargo feature.
 
 use anyhow::{anyhow, Context, Result};
@@ -28,6 +33,7 @@ use sha2::{Digest, Sha256};
 use std::path::{Path, PathBuf};
 use tokenizers::{Encoding, Tokenizer, TruncationParams};
 
+use crate::device::{DeviceKind, DeviceRequest, EMBED_DEVICE_ENV};
 use crate::microbatch::group_by_padded_cost;
 
 /// Default sentence encoder: 6-layer MiniLM, 384-dim, ~90 MB.
@@ -64,6 +70,15 @@ const PADDED_TOKEN_BUDGET: usize = 4_096;
 /// has to be a valid embedding-table index; 0 is what the tokenizer's own
 /// `PaddingParams::default()` used before batches were planned here.
 const PAD_TOKEN_ID: u32 = 0;
+
+/// What [`NeuralEmbedder::load`] embeds on the CPU and on Metal before it
+/// accepts Metal ([`crate::device`]). Two short passages of different token
+/// lengths, so the probe is one padded, masked batch, the shape real calls
+/// take, rather than a single row with nothing masked.
+const DEVICE_PROBE_PASSAGES: [&str; 2] = [
+    "XERJ checks that this device embeds a passage the way the CPU does.",
+    "a short probe",
+];
 
 /// What one [`NeuralEmbedder::embed_blocking_stats`] call actually pushed
 /// through the model. `padded_token_slots` equals `real_tokens` exactly when
@@ -124,11 +139,29 @@ impl NeuralEmbedder {
         self.dims
     }
 
+    /// The device this embedder was placed on at load.
+    pub fn device_kind(&self) -> DeviceKind {
+        DeviceKind::of(&self.device)
+    }
+
     /// Load the model, downloading from the HuggingFace Hub when it is not
-    /// already cached (unless [`NeuralConfig::local_dir`] is set).
-    /// **Blocking** — the server runs this at startup, off the async
-    /// executor (see [`crate::Embedder::preload_neural`]).
+    /// already cached (unless [`NeuralConfig::local_dir`] is set), on the
+    /// device `XERJ_EMBED_DEVICE` selects (`auto` when unset; see
+    /// [`crate::device`]). **Blocking** — the server runs this at startup,
+    /// off the async executor (see [`crate::Embedder::preload_neural`]).
     pub fn load(cfg: &NeuralConfig) -> Result<Self> {
+        Self::load_on(
+            cfg,
+            DeviceRequest::from_env(EMBED_DEVICE_ENV, DeviceRequest::Auto)?,
+        )
+    }
+
+    /// [`Self::load`] with the device request given instead of read from the
+    /// environment.
+    pub fn load_on(cfg: &NeuralConfig, request: DeviceRequest) -> Result<Self> {
+        // Before any asset is resolved: a device this binary cannot provide
+        // must not cost a model download before it is refused.
+        crate::device::ensure_supported(EMBED_DEVICE_ENV, request)?;
         let (config_path, tokenizer_path, weights_path) = match &cfg.local_dir {
             Some(dir) => resolve_local(dir)?,
             None => resolve_from_hub(cfg)?,
@@ -157,26 +190,43 @@ impl NeuralEmbedder {
             }))
             .map_err(|e| anyhow!("configure tokenizer truncation: {e}"))?;
 
-        let device = Device::Cpu;
-        // Safetensors is memory-mapped; the file must outlive the model, which
-        // it does (candle copies tensors into the VarBuilder-backed model).
-        let vb = unsafe {
-            VarBuilder::from_mmaped_safetensors(std::slice::from_ref(&weights_path), DTYPE, &device)
+        let build = |device: &Device| -> Result<Self> {
+            // Safetensors is memory-mapped; the file must outlive the model,
+            // which it does (candle copies tensors into the VarBuilder-backed
+            // model, onto `device`).
+            let vb = unsafe {
+                VarBuilder::from_mmaped_safetensors(
+                    std::slice::from_ref(&weights_path),
+                    DTYPE,
+                    device,
+                )
                 .with_context(|| format!("map weights {}", weights_path.display()))?
+            };
+            let model =
+                BertModel::load(vb, &config).map_err(|e| anyhow!("load BERT model: {e}"))?;
+            Ok(Self {
+                model,
+                tokenizer: tokenizer.clone(),
+                device: device.clone(),
+                dims,
+            })
         };
-        let model = BertModel::load(vb, &config).map_err(|e| anyhow!("load BERT model: {e}"))?;
-
-        Ok(Self {
-            model,
-            tokenizer,
-            device,
-            dims,
-        })
+        let probe = DEVICE_PROBE_PASSAGES.map(str::to_string);
+        let (embedder, _device) = crate::device::place(
+            "neural embedder",
+            EMBED_DEVICE_ENV,
+            request,
+            build,
+            |embedder: &Self| embedder.embed_blocking(&probe),
+            |cpu: &Vec<Vec<f32>>, metal: &Vec<Vec<f32>>| crate::device::vectors_agree(cpu, metal),
+        )?;
+        Ok(embedder)
     }
 
     /// Embed a batch of passages into L2-normalized sentence vectors using
     /// attention-masked mean pooling (the sentence-transformers convention).
-    /// **Blocking / CPU-bound** — call via `spawn_blocking`.
+    /// **Blocking** (compute-bound on the CPU, waits on the GPU under Metal)
+    /// — call via `spawn_blocking`.
     ///
     /// Output order matches input order regardless of how the passages were
     /// grouped internally.
@@ -322,10 +372,12 @@ pub const INGEST_PROBE_CHARS: usize = 512;
 /// Time one batch of ingest-shaped passages.
 ///
 /// One untimed warmup passage runs first, so the timed call is not the
-/// process's first Candle forward. Returns `None` when the call fails or the
-/// clock reports 0 ms — that is "not measured", not a rate of infinity.
-/// The result is not part of [`asset_identity`]: batching and wall time do
-/// not change the vectors.
+/// process's first Candle forward (on Metal a first use of a kernel also
+/// compiles it). The rate is that of the device the embedder was placed on.
+/// Returns `None` when the call fails or the clock reports 0 ms — that is
+/// "not measured", not a rate of infinity. The result is not part of
+/// [`asset_identity`]: batching, device and wall time do not change what the
+/// identity has to name.
 pub fn measure_ingest_probe(
     embedder: &NeuralEmbedder,
 ) -> Option<xerj_common::config::NeuralIngestProbe> {
@@ -397,7 +449,13 @@ pub const POOLING: &str = "attention-mask-mean+l2-normalize";
 ///     identity that folded it in would have failed every resume across that
 ///     release for nothing;
 ///   * **thread count, device, host CPU features** — same reason, and they are
-///     not stable across the machines that must agree on one corpus.
+///     not stable across the machines that must agree on one corpus. The
+///     device is the sharpest case since Metal ([`crate::device`]): Metal
+///     kernels sum in a different order, so its vectors can differ from the
+///     CPU's in the low-order bits, which the load-time probe bounds against the
+///     CPU (cosine at or above [`crate::device::MIN_PROBE_COSINE`]). Folding
+///     the device in here would refuse every resume and every index open
+///     across a device switch over vectors that agree to that bound.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AssetIdentity {
     /// sha256 of `model.safetensors` — the weights.
@@ -792,6 +850,70 @@ mod tests {
             stats.real_tokens,
             stats.inference_calls
         );
+    }
+
+    /// Off macOS, `metal` is refused before any asset is resolved: the error
+    /// names the device and not the missing model directory, so a device this
+    /// binary cannot provide never costs a model download first.
+    #[cfg(not(target_os = "macos"))]
+    #[test]
+    fn metal_off_macos_is_refused_before_the_model_is_resolved() {
+        let parent = tempfile::tempdir().expect("tempdir");
+        let cfg = NeuralConfig {
+            local_dir: Some(parent.path().join("no-such-model")),
+            ..NeuralConfig::default()
+        };
+        // `NeuralEmbedder` is not `Debug`, so `expect_err` cannot name the Ok side.
+        let metal = match NeuralEmbedder::load_on(&cfg, DeviceRequest::Metal) {
+            Ok(_) => panic!("metal cannot load off macOS"),
+            Err(e) => format!("{e:#}"),
+        };
+        assert!(metal.contains("XERJ_EMBED_DEVICE=metal"), "{metal}");
+        assert!(metal.contains("macOS"), "{metal}");
+        assert!(
+            !metal.contains("no-such-model"),
+            "the device must be refused before the model is looked up: {metal}"
+        );
+        // The same config on the CPU gets as far as the missing directory,
+        // which is what shows the order above.
+        let cpu = match NeuralEmbedder::load_on(&cfg, DeviceRequest::Cpu) {
+            Ok(_) => panic!("there is no model to load"),
+            Err(e) => format!("{e:#}"),
+        };
+        assert!(cpu.contains("no-such-model"), "{cpu}");
+    }
+
+    /// What `auto` picks must embed like the CPU: bit-identically where it
+    /// picks the CPU (every non-macOS host, or a Mac whose Metal was
+    /// refused), and within the probe's floor where it picks Metal. On a Mac
+    /// this is the measurement [`crate::device::MIN_PROBE_COSINE`] was chosen
+    /// without, over a real 64-passage mixed-length window. Live test (needs
+    /// the MiniLM weights), so `#[ignore]`d:
+    ///   cargo test -p xerj-ai --features neural -- --ignored --nocapture auto_device
+    #[test]
+    #[ignore]
+    fn auto_device_embeds_like_the_cpu() {
+        let cfg = NeuralConfig::default();
+        let cpu = NeuralEmbedder::load_on(&cfg, DeviceRequest::Cpu).expect("load on the CPU");
+        let auto = NeuralEmbedder::load_on(&cfg, DeviceRequest::Auto).expect("load under auto");
+        assert_eq!(cpu.device_kind(), DeviceKind::Cpu);
+
+        let mut texts = vec![long_passage()];
+        texts.extend((0..63).map(short_passage));
+        let on_cpu = cpu.embed_blocking(&texts).expect("embed on the CPU");
+        let on_auto = auto.embed_blocking(&texts).expect("embed under auto");
+        eprintln!("auto placed the embedder on {}", auto.device_kind());
+        match auto.device_kind() {
+            DeviceKind::Cpu => assert!(
+                on_cpu == on_auto,
+                "two CPU loads of the same model must embed bit-identically"
+            ),
+            DeviceKind::Metal => {
+                let summary = crate::device::vectors_agree(&on_cpu, &on_auto)
+                    .unwrap_or_else(|why| panic!("Metal disagrees with the CPU: {why}"));
+                eprintln!("metal vs cpu over {} passages: {summary}", texts.len());
+            }
+        }
     }
 
     /// Grouping reorders rows internally; the vectors that come back must still
