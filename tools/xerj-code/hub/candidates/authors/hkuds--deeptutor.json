@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-tutor, deepresearch, interactive-learning queries this for how HKUDS/DeepTutor implements it: DeepTutor: Lifelong Personalized Tutoring. https://deeptutor.info/ (selected work: tests, deeptutor)",
+ "domain": "an agent working on ai-tutor, deepresearch, interactive-learning queries this for how HKUDS/DeepTutor implements it: DeepTutor: Lifelong Personalized Tutoring. Open-Source Docs: https://deeptutor.info; Product for everyone: https://deeptutor.studio/ (selected work: tests, deeptutor)",
  "repos": [
   {
    "repo": "DeepTutor",

@@ -8,15 +8,15 @@
   {
    "repo": "native-cli-ai",
    "url": "https://github.com/madebyaris/native-cli-ai",
-   "sha": "c3e7d2a0a11a5b4a847ecf0cf02e2b1d75dfff0a",
-   "licence": "MIT (LICENSE file at pin c3e7d2a0a11a, GitHub licence API 2026-12-06)",
+   "sha": "540f595e1d9b52e11901d561045ec90b2ab4cd82",
+   "licence": "MIT (LICENSE file at pin 540f595e1d9b, GitHub licence API 2026-12-08)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-02T05:22Z",
     "consent_receipt": "bdd26855d058",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-02T05:22Z (receipt bdd26855d058); pinned to the default-branch head. LICENSE file at pin c3e7d2a0a11a detected as MIT by the GitHub licence API on 2026-12-06; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-02T05:22Z (receipt bdd26855d058); pinned to the default-branch head. LICENSE file at pin 540f595e1d9b detected as MIT by the GitHub licence API on 2026-12-08; used under that licence with attribution."
    }
   }
  ]

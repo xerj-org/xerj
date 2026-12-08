@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Go queries this for how elianiva/meiro implements it: Lightweight Youtube Music client in MyGo!!!!! (selected work: the project root, internal/playstate)",
+ "domain": "an agent working on music-player, mygo, youtube-music queries this for how elianiva/meiro implements it: Lightweight Youtube Music client in MyGo!!!!! (selected work: the project root, internal/playstate)",
  "repos": [
   {
    "repo": "meiro",

@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-cli, claude-code, codex queries this for how Kuddev/pebrel implements it: AI-native, GPU-accelerated terminal emulator for Windows with SSH, persistent sessions, split panes, and first-class AI CLI workflows. [\u5f00\u6e90\u7533\u8bf7 (selected work: nebula_app, the project root)",
+ "domain": "an agent working on ai-cli, claude-code, codex queries this for how Kuddev/pebrel implements it: AI-native, GPU-accelerated terminal emulator for Windows with SSH, persistent sessions, split panes, and first-class AI CLI workflows (selected work: nebula_app, the project root)",
  "repos": [
   {
    "repo": "pebrel",
