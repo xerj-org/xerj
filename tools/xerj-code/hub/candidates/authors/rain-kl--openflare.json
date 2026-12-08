@@ -8,15 +8,15 @@
   {
    "repo": "OpenFlare",
    "url": "https://github.com/Rain-kl/OpenFlare",
-   "sha": "4c8ac8106b5c94f8018fe0948e323828485ee44b",
-   "licence": "AGPL-3.0 (LICENSE file at pin 4c8ac8106b5c, GitHub licence API 2026-12-08)",
+   "sha": "57209f0979529e6fcfe06fbf8030f84e37ab2760",
+   "licence": "AGPL-3.0 (LICENSE file at pin 57209f097952, GitHub licence API 2026-12-08)",
    "review": {
     "spdx": "AGPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-11-08T07:03Z",
     "consent_receipt": "1e04c65087e8",
-    "note": "Inclusion consented by the commit author by email at 2026-11-08T07:03Z (receipt 1e04c65087e8); selected commit 4c8ac8106b5c: \"feat(i18n): add Russian UI and harden localization\". LICENSE file at pin 4c8ac8106b5c detected as AGPL-3.0 by the GitHub licence API on 2026-12-08; used under that licence with attribution. Pinned to head 4c8ac8106b5c (contains the selected commit): the LICENSE at the selected commit was Apache-2.0. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @Rain-kl, who has not added it."
+    "note": "Inclusion consented by the commit author by email at 2026-11-08T07:03Z (receipt 1e04c65087e8); selected commit 57209f097952: \"feat(i18n): add Russian UI and harden localization\". LICENSE file at pin 57209f097952 detected as AGPL-3.0 by the GitHub licence API on 2026-12-08; used under that licence with attribution. Pinned to head 57209f097952 (contains the selected commit): the LICENSE at the selected commit was Apache-2.0. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @Rain-kl, who has not added it."
    },
    "paths": [
     "docs/changelog",

@@ -1,9 +1,9 @@
 {
- "corpus": "claudiumio--tsuropdf",
+ "corpus": "claudiumio--tsurupdf",
  "cloned_at": null,
  "status": "draft",
  "shelf": "CRYPTO",
- "domain": "an agent working on desktop-app, digital-signatures, iced queries this for how claudiumio/tsuropdf implements it: A fast, lightweight, open-source PDF reader for the desktop. Read, mark, print. Nothing else (selected work: crates/tsuro)",
+ "domain": "an agent working on desktop-app, digital-signatures, iced queries this for how claudiumio/tsurupdf implements it: A fast, lightweight, open-source PDF reader for the desktop. Read, mark, print. Nothing else (selected work: crates/tsuro)",
  "repos": [
   {
    "repo": "tsuro-pdf",
