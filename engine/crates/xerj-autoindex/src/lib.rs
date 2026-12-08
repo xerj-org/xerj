@@ -496,7 +496,7 @@ fn install_dataset_mappings(
 ///   body only, the digests are byte-identical to an older build's for the
 ///   same specs and no existing state dir aborts on upgrade. The transport
 ///   layer then adds `settings.index.xerj_ingest_shards` beside it
-///   (`with_single_wal_shard`), the established precedent for a create-only
+///   (`with_index_settings`), the established precedent for a create-only
 ///   setting that lives outside the frozen contract.
 /// - **New indexes only.** Analysis settings are immutable server-side after
 ///   creation (a settings PUT naming `analysis` is refused), and
@@ -7836,6 +7836,59 @@ fn invocation_report_timestamps(
     (started.to_rfc3339(), summary_generated_at.to_rfc3339())
 }
 
+/// rc.106: continue a corpus that an earlier run embedded with lexical `auto`.
+///
+/// On an rc.106 server, `embedding.mode = "auto"` builds NEW indexes with the
+/// built-in neural embedder. A journal written against rc.105's lexical
+/// `auto` would then see a different identity and refuse to continue, which
+/// is right in principle (mixed vector spaces rank as noise) but would make
+/// every existing corpus fail on upgrade. When the identity the journal
+/// recorded is exactly the server's lexical identity, this pins the run to
+/// lexical instead: indexes it creates carry `index.xerj_embedding_backend =
+/// "lexical"`, and its identity checks ask for the lexical identity. Indexes
+/// that already exist keep their recorded backend on the server side.
+///
+/// Silent and side-effect free when nothing applies: no prior identity, an
+/// unchanged one, a prior backend other than lexical, a server that ignores
+/// the hint, or an identity request that fails (the run's own checks then
+/// report the problem with their usual message).
+fn continue_prior_embedding_backend(es: &Es, journal: &state::Journal) {
+    let prior = journal
+        .pending_sync
+        .as_ref()
+        .and_then(|pending| pending.desired.execution.as_ref())
+        .or_else(|| {
+            journal
+                .committed_manifest
+                .as_ref()
+                .and_then(|manifest| manifest.execution.as_ref())
+        });
+    let (backend, sha) = match prior {
+        Some(execution) => (
+            Some(execution.embedding_backend.as_str()),
+            Some(execution.embedding_identity_sha256.as_str()),
+        ),
+        None => (None, journal.embedding_identity_sha256.as_deref()),
+    };
+    let Some(sha) = sha else { return };
+    if backend.is_some_and(|backend| backend != "lexical") {
+        return;
+    }
+    let Ok(current) = es.embedding_execution_identity() else { return };
+    if current.identity_sha256 == sha {
+        return;
+    }
+    let Ok(lexical) = es.embedding_execution_identity_for(Some("lexical")) else { return };
+    if lexical.backend == "lexical" && lexical.identity_sha256 == sha {
+        es.pin_embedding_backend("lexical");
+        eprintln!(
+            "note: an earlier run embedded this corpus with the lexical embedder; continuing \
+             with lexical so its vectors stay comparable. New corpora on this server use the \
+             neural embedder. To move this one, re-run with --fresh and a new --prefix."
+        );
+    }
+}
+
 fn pin_pending_embedding_identity(
     es: &Es,
     journal: &mut state::Journal,
@@ -9641,6 +9694,7 @@ fn run_index_report_inner(
             cfg.fresh,
         )?;
         sync_executor::gc_snapshots(&state_dir, &journal)?;
+        continue_prior_embedding_backend(&es, &journal);
         let pending = journal
             .pending_sync
             .as_ref()
@@ -10226,6 +10280,7 @@ fn run_index_report_inner(
             cfg.fresh,
         )?;
         sync_executor::gc_snapshots(&state_dir, &journal)?;
+        continue_prior_embedding_backend(&es, &journal);
         let base = journal
             .committed_manifest
             .as_ref()
@@ -10496,6 +10551,7 @@ fn run_index_report_inner(
         cfg.fresh,
     )?;
     sync_executor::gc_snapshots(&state_dir, &journal)?;
+    continue_prior_embedding_backend(&es, &journal);
     let resumed_with_plan = journal.plan.is_some() && !genesis_recovery;
     if inventory.files.is_empty() && inventory.unreadable.is_empty() && !resumed_with_plan {
         if dataless_skipped > 0 {

@@ -907,11 +907,22 @@ pub async fn health(State(state): State<AppState>) -> impl IntoResponse {
 }
 
 /// Machine-readable, privacy-safe embedding identity for resumable ingestion.
-pub async fn embedding_execution_identity(State(state): State<AppState>) -> impl IntoResponse {
+///
+/// `?backend=lexical|neural` (rc.106) asks for the identity of an index
+/// pinned with `index.xerj_embedding_backend`; see
+/// `Engine::embedding_execution_identity_for`.
+pub async fn embedding_execution_identity(
+    State(state): State<AppState>,
+    axum::extract::Query(params): axum::extract::Query<std::collections::HashMap<String, String>>,
+) -> impl IntoResponse {
     let started = Instant::now();
     let request_id = Uuid::new_v4().to_string();
     let engine = state.engine.clone();
-    let result = tokio::task::spawn_blocking(move || engine.embedding_execution_identity()).await;
+    let backend = params.get("backend").cloned();
+    let result = tokio::task::spawn_blocking(move || {
+        engine.embedding_execution_identity_for(backend.as_deref())
+    })
+    .await;
     match result {
         Ok(Ok(identity)) => Json(NativeResponse::new(
             identity,

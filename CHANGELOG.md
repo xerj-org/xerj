@@ -30,6 +30,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   space for a full copy of the selected indices. See
   docs/SNAPSHOT_AND_RESTORE.md.
 
+### Changed
+
+- **`embedding.mode = "auto"` builds new semantic indexes with the built-in
+  neural embedder.** Through rc.105, `auto` without an endpoint meant the
+  lexical feature-hash embedder. In the shipped server it now means the
+  bundled neural model (MiniLM, the same one `--embed-mode neural` loads) for
+  every index that has no vectors yet. The model loads, and on first use
+  downloads, when the first semantic index needs it, not at startup, so a node
+  that never builds a semantic index never fetches it. Nothing that already
+  has vectors changes: an index keeps the backend recorded in its
+  `embedding_execution.json`, and an index that holds vectors from before
+  that record existed stays lexical, so an rc.105 data directory opens and
+  ranks exactly as before. `xerj autoindex` continues a corpus an earlier run
+  embedded with lexical on lexical (it pins new indexes of that run with the
+  create-only setting `index.xerj_embedding_backend`, and asks the identity
+  endpoint for `?backend=lexical`), instead of refusing with an identity
+  change; `--fresh` with a new `--prefix` moves it to neural. If the model
+  cannot be loaded (offline, blocked Hub), new indexes use lexical for that
+  process and the log says so. Opt out with `--embed-mode lexical`,
+  `embedding.mode = "lexical"`, or `XERJ_AUTO_NEURAL=0`. A proxy endpoint, an
+  explicit mode and slim builds without the `neural` feature behave as
+  before. Neural ingest is CPU-bound and much slower than lexical; see
+  `engine/crates/xerj-autoindex/src/neural_cost.rs` for the measured rate the
+  autoindex estimate prints. (`resolve_index_embedding` in
+  `engine/crates/xerj-engine/src/index.rs`, `continue_prior_embedding_backend`
+  in `engine/crates/xerj-autoindex/src/lib.rs`.)
+- **`compression.level` defaults to `"best"` (zstd 6) at merge.** It was
+  `"balanced"` (zstd 3). Flush still writes zstd 3, so ingest throughput is
+  unchanged; merged segments get the tighter ratio measured in RFC #148
+  (about 14% smaller stored, `.dv` and `.meta`). Decoding does not depend on
+  the level, so existing segments need no migration and shrink as they merge
+  or on `POST /{index}/_forcemerge`. `level = "balanced"` restores the old
+  merge cost.
+
 ### Added
 
 - **Vector-DB importers under `xerj autoindex` (#2999):** `xerj autoindex

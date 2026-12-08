@@ -42,6 +42,11 @@ pub struct Es {
     /// (#2177). Shared by every clone: one dead `_bulk` stops the rest of the
     /// run from retrying into the same process.
     node_down: Arc<NodeDownLatch>,
+    /// rc.106: the embedding backend this run pins on the indexes it creates
+    /// (`index.xerj_embedding_backend`) and asks the identity of. Set once,
+    /// when a run continues work an rc.105 server embedded with lexical `auto`
+    /// on a node whose `auto` now resolves to neural. Shared by every clone.
+    embedding_backend_pin: Arc<std::sync::OnceLock<String>>,
     /// Every delay this client has actually backed off for, in order.
     /// Test-only, and per-instance rather than global so a concurrent test
     /// cannot perturb it — `--test-threads=2` in CI is exactly the shape that
@@ -1281,7 +1286,9 @@ pub struct EmbeddingExecutionIdentity {
 /// process file-descriptor limit — fatal on macOS, whose default soft limit is
 /// 256. `index.xerj_ingest_shards = 1` keeps each index at a single WAL fd.
 /// Non-destructive: only fills the key when absent.
-fn with_single_wal_shard(body: &Value) -> Value {
+/// The create body autoindex sends: one WAL shard, and the pinned embedding
+/// backend when this run has one (see [`Es::pin_embedding_backend`]).
+fn with_index_settings(body: &Value, embedding_backend: Option<&str>) -> Value {
     let mut body = body.clone();
     if let Some(obj) = body.as_object_mut() {
         let settings = obj
@@ -1292,6 +1299,10 @@ fn with_single_wal_shard(body: &Value) -> Value {
             if let Some(iobj) = index.as_object_mut() {
                 iobj.entry("xerj_ingest_shards")
                     .or_insert_with(|| serde_json::json!(1));
+                if let Some(backend) = embedding_backend {
+                    iobj.entry("xerj_embedding_backend")
+                        .or_insert_with(|| serde_json::json!(backend));
+                }
             }
         }
     }
@@ -1635,6 +1646,7 @@ impl Es {
             node_down: Arc::new(NodeDownLatch {
                 message: Mutex::new(None),
             }),
+            embedding_backend_pin: Arc::new(std::sync::OnceLock::new()),
             #[cfg(test)]
             backoff_delays: Arc::new(std::sync::Mutex::new(Vec::new())),
             #[cfg(test)]
@@ -1824,9 +1836,36 @@ impl Es {
         )
     }
 
+    /// Pin the embedding backend for the rest of this run (rc.106). Only the
+    /// first call has an effect; a run never switches backends midway.
+    pub fn pin_embedding_backend(&self, backend: &str) {
+        let _ = self.embedding_backend_pin.set(backend.to_string());
+    }
+
+    /// The backend [`Self::pin_embedding_backend`] set, if any.
+    pub fn embedding_backend_pin(&self) -> Option<&str> {
+        self.embedding_backend_pin.get().map(String::as_str)
+    }
+
+    /// The server's embedding identity for the indexes this run writes: the
+    /// pinned backend's when a pin is set, the server default otherwise.
     pub fn embedding_execution_identity(&self) -> Result<EmbeddingExecutionIdentity> {
+        self.embedding_execution_identity_for(self.embedding_backend_pin())
+    }
+
+    /// The identity an index pinned to `backend` would embed with. A server
+    /// older than rc.106, or one whose `auto` is not neural, ignores the hint
+    /// and answers with its default identity, which callers compare as usual.
+    pub fn embedding_execution_identity_for(
+        &self,
+        backend: Option<&str>,
+    ) -> Result<EmbeddingExecutionIdentity> {
+        let path = match backend {
+            Some(backend) => format!("/v1/embedding/identity?backend={backend}"),
+            None => "/v1/embedding/identity".to_string(),
+        };
         let response = self
-            .req(reqwest::Method::GET, "/v1/embedding/identity")
+            .req(reqwest::Method::GET, &path)
             .send()
             .context("GET /v1/embedding/identity")?;
         let status = response.status();
@@ -2217,7 +2256,7 @@ impl Es {
 
     /// PUT index with explicit mapping; tolerates already-exists.
     pub fn ensure_index(&self, index: &str, body: &Value) -> Result<()> {
-        let body = with_single_wal_shard(body);
+        let body = with_index_settings(body, self.embedding_backend_pin());
         let resp = self
             .req(reqwest::Method::PUT, &format!("/{index}"))
             .json(&body)
@@ -3236,6 +3275,33 @@ mod tests {
     use std::sync::atomic::{AtomicBool, Ordering};
     use std::sync::{mpsc, Arc, Mutex};
     use std::time::{Duration, Instant};
+
+    #[test]
+    fn the_create_body_carries_the_embedding_pin_only_when_set() {
+        let mapping = serde_json::json!({"mappings": {"properties": {}}});
+        let plain = super::with_index_settings(&mapping, None);
+        assert_eq!(plain.pointer("/settings/index/xerj_ingest_shards"), Some(&serde_json::json!(1)));
+        assert!(plain.pointer("/settings/index/xerj_embedding_backend").is_none());
+
+        let pinned = super::with_index_settings(&mapping, Some("lexical"));
+        assert_eq!(
+            pinned.pointer("/settings/index/xerj_embedding_backend"),
+            Some(&serde_json::json!("lexical"))
+        );
+        assert_eq!(pinned.pointer("/settings/index/xerj_ingest_shards"), Some(&serde_json::json!(1)));
+        // The mapping itself, which generation identities hash, is untouched.
+        assert_eq!(pinned.get("mappings"), mapping.get("mappings"));
+    }
+
+    #[test]
+    fn an_embedding_pin_is_set_once_and_shared_by_clones() {
+        let es = Es::new("http://127.0.0.1:9", None).unwrap();
+        let clone = es.clone();
+        assert_eq!(es.embedding_backend_pin(), None);
+        es.pin_embedding_backend("lexical");
+        es.pin_embedding_backend("neural");
+        assert_eq!(clone.embedding_backend_pin(), Some("lexical"));
+    }
 
     #[test]
     fn a_timed_out_search_is_not_a_zero_count() {

@@ -1018,6 +1018,11 @@ fn load_config_with_data_dir_origin(args: &CliArgs) -> Result<(Config, startup_d
             }
         }
     }
+    // rc.106: the shipped server's `auto` is neural for new indexes when no
+    // proxy endpoint is set (existing indexes keep their recorded backend).
+    // `XERJ_AUTO_NEURAL=0` restores rc.105's proxy-else-lexical `auto`.
+    cfg.embedding.auto_prefers_neural =
+        auto_neural_enabled(std::env::var("XERJ_AUTO_NEURAL").ok().as_deref());
     if let Some(path) = args
         .onnx_model
         .clone()
@@ -1394,9 +1399,32 @@ fn embed_mode_fixed_at_ingest_warning(mode: &str) -> Option<String> {
     Some(format!(
         "embedding.mode={trimmed} is fixed per index at ingest time. Documents keep the vectors \
          written when they were indexed. Changing --embed-mode does not re-embed an existing \
-         index; re-index into a new index. The fast default is lexical (`xerj --embed-mode lexical`, \
-         or omit the flag)."
+         index; re-index into a new index. For the fast lexical embedder, start with \
+         `xerj --embed-mode lexical`."
     ))
+}
+
+/// `XERJ_AUTO_NEURAL`: unset or anything but an explicit off value keeps the
+/// rc.106 default (neural for new semantic indexes under `auto`).
+fn auto_neural_enabled(value: Option<&str>) -> bool {
+    !matches!(
+        value.map(|v| v.trim().to_ascii_lowercase()).as_deref(),
+        Some("0" | "false" | "off" | "no")
+    )
+}
+
+/// rc.106: say once at startup what `auto` will do for new semantic indexes.
+/// The model itself loads on first use (`xerj_engine::index::auto_resolves_to_neural`),
+/// so a node that never builds a semantic index never downloads it.
+fn note_auto_neural(cfg: &Config) {
+    if xerj_engine::index::auto_prefers_neural(&cfg.embedding) {
+        info!(
+            model = %cfg.embedding.neural_model,
+            "embedding.mode=auto: new semantic indexes embed with the built-in neural model \
+             (loaded on first use); existing indexes keep the embedder they were built with. \
+             --embed-mode lexical or XERJ_AUTO_NEURAL=0 keeps lexical"
+        );
+    }
 }
 
 fn warn_embed_mode_is_fixed_at_ingest(cfg: &Config) {
@@ -2680,7 +2708,7 @@ async fn warn_neural_cli_index(engine: &Engine, index: &xerj_engine::Index, file
             "warning: embedding.mode=neural is fixed per index at ingest time. This index has no \
              semantic_text field, so {} of NDJSON is not an embedding-time estimate. Changing \
              --embed-mode does not re-embed documents already written; re-index. The faster \
-             default is `xerj --embed-mode lexical` (or omit the flag).",
+             option is `xerj --embed-mode lexical`.",
             xerj_autoindex::estimate::human_bytes(file_bytes)
         );
         return;
@@ -2706,7 +2734,7 @@ async fn warn_neural_cli_index(engine: &Engine, index: &xerj_engine::Index, file
         None => eprintln!(
             "warning: embedding.mode=neural is fixed per index at ingest time. Changing \
              --embed-mode does not re-embed documents already written; re-index. The faster \
-             default is `xerj --embed-mode lexical` (or omit the flag)."
+             option is `xerj --embed-mode lexical`."
         ),
     }
 }
@@ -2764,6 +2792,7 @@ async fn run_cli_index(cmd: IndexCmdArgs) -> Result<()> {
     cfg.tls.enabled = false;
     cfg.auth.enabled = false;
     cfg.cluster.enabled = false;
+    note_auto_neural(&cfg);
 
     std::fs::create_dir_all(&cfg.server.data_dir)
         .with_context(|| format!("create data dir {}", cfg.server.data_dir))?;
@@ -4011,6 +4040,16 @@ mod neural_startup_tests {
     }
 
     #[test]
+    fn auto_neural_is_on_unless_explicitly_turned_off() {
+        assert!(super::auto_neural_enabled(None));
+        assert!(super::auto_neural_enabled(Some("1")));
+        assert!(super::auto_neural_enabled(Some("yes")));
+        for off in ["0", "false", "OFF", " no "] {
+            assert!(!super::auto_neural_enabled(Some(off)), "{off:?} must turn it off");
+        }
+    }
+
+    #[test]
     fn missing_local_model_refuses_with_the_same_startup_error() {
         let dir = tempfile::tempdir().unwrap();
         let cfg = xerj_common::config::EmbeddingConfig {
@@ -5236,6 +5275,8 @@ async fn async_main() -> Result<()> {
             // an index actually embeds. Do not refuse to start.
         }
     }
+
+    note_auto_neural(&cfg);
 
     // 4. Data directory — report after resolution/creation, before admin/TLS state.
     let data_dir_report =

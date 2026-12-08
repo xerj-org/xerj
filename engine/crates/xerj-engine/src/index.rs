@@ -13502,8 +13502,15 @@ impl Index {
             schema,
             dynamic: xerj_common::schema::DynamicMapping::Dynamic,
         };
-        validate_embedding_identity(&index_dir, &managed.schema, &config.embedding, true, false)?;
-        let effective_embedder = make_embedder_for_schema(&managed.schema, &config.embedding)?;
+        let index_embedding = resolve_index_embedding(
+            &config.embedding,
+            &index_dir,
+            &settings,
+            schema_has_embeddings(&managed.schema.fields),
+            false,
+        )?;
+        validate_embedding_identity(&index_dir, &managed.schema, &index_embedding, true, false)?;
+        let effective_embedder = make_embedder_for_schema(&managed.schema, &index_embedding)?;
 
         // Doc count is a sanity cap only — the byte threshold is the primary
         // driver.  Historically this was 10 000, which forced flushes every ~8 MB
@@ -13756,7 +13763,7 @@ impl Index {
             merge_in_progress: Arc::new(std::sync::atomic::AtomicBool::new(false)),
             merge_config: config.merge.clone(),
             compression_config: config.compression.clone(),
-            embedding_config: config.embedding.clone(),
+            embedding_config: index_embedding,
             max_fields_per_index: config.limits.max_fields_per_index,
             max_result_window: config.limits.max_result_window,
             embedder: Arc::new(RwLock::new(effective_embedder)),
@@ -13905,14 +13912,23 @@ impl Index {
         // schema, so an upgraded data dir sorts and ranges the same way a
         // freshly created one does.
         backfill_date_precision_from_disk(&index_dir, &mut schema, name.as_str());
+        let holds_documents = segment_doc_count > 0 || store.version_map.live_count() > 0;
+        let schema_embeds = schema_has_embeddings(&schema.schema.fields);
+        let index_embedding = resolve_index_embedding(
+            &config.embedding,
+            &index_dir,
+            &settings,
+            schema_embeds,
+            holds_documents && schema_embeds,
+        )?;
         validate_embedding_identity(
             &index_dir,
             &schema.schema,
-            &config.embedding,
+            &index_embedding,
             false,
-            segment_doc_count > 0 || store.version_map.live_count() > 0,
+            holds_documents,
         )?;
-        let effective_embedder = make_embedder_for_schema(&schema.schema, &config.embedding)?;
+        let effective_embedder = make_embedder_for_schema(&schema.schema, &index_embedding)?;
 
         // `settings` was loaded above (before the store was opened) so the WAL
         // shard count, the analyzer registry, and WAL replay all agree.
@@ -14295,7 +14311,7 @@ impl Index {
             merge_in_progress: Arc::new(std::sync::atomic::AtomicBool::new(false)),
             merge_config: config.merge.clone(),
             compression_config: config.compression.clone(),
-            embedding_config: config.embedding.clone(),
+            embedding_config: index_embedding,
             max_fields_per_index: config.limits.max_fields_per_index,
             max_result_window: config.limits.max_result_window,
             embedder: Arc::new(RwLock::new(effective_embedder)),
@@ -48395,6 +48411,9 @@ pub(crate) fn embedding_execution_identity(
             )));
         }
         "proxy" => "proxy",
+        // rc.106: what a NEW index on this node embeds with. An existing
+        // index keeps its recorded backend (`resolve_index_embedding`).
+        _ if auto_resolves_to_neural(cfg) => "neural",
         _ if cfg.default_endpoint.is_empty() => "lexical",
         _ => "proxy",
     };
@@ -48574,6 +48593,151 @@ mod proxy_config_tests {
 
 /// Fail closed rather than mixing vectors produced by different model,
 /// tokenizer, pooling, or backend configurations after a restart/resume.
+/// Index setting that pins the embedder a new index is built with when the
+/// node runs `embedding.mode = "auto"` (rc.106). `xerj autoindex` sends
+/// `"lexical"` while it continues a generation built under rc.105's lexical
+/// `auto`, so a re-index of an existing corpus keeps one vector space.
+const INDEX_EMBEDDING_BACKEND_SETTING: &str = "/index/xerj_embedding_backend";
+
+/// `true` unless `embedding.mode` pins a backend. Unknown values count as
+/// `auto`, as they always have.
+pub(crate) fn embedding_mode_is_auto(cfg: &xerj_common::config::EmbeddingConfig) -> bool {
+    !matches!(
+        cfg.mode.trim().to_ascii_lowercase().as_str(),
+        "lexical" | "neural" | "proxy" | "onnx-experimental"
+    )
+}
+
+/// `true` when this node's configuration asks `auto` to prefer the built-in
+/// neural embedder for new indexes (rc.106). Configuration only: it never
+/// loads the model. See [`auto_resolves_to_neural`] for the full decision.
+pub fn auto_prefers_neural(cfg: &xerj_common::config::EmbeddingConfig) -> bool {
+    cfg!(feature = "neural")
+        && cfg.auto_prefers_neural
+        && embedding_mode_is_auto(cfg)
+        && cfg.default_endpoint.trim().is_empty()
+}
+
+/// `true` when this node's `auto` embeds new indexes with the neural model:
+/// it prefers neural and the model is loaded. The first call that gets past
+/// the configuration checks loads the model (downloading it on first use, as
+/// `--embed-mode neural` does at startup); the outcome is kept for the life
+/// of the process. A node that never builds a semantic index never loads it.
+pub fn auto_resolves_to_neural(cfg: &xerj_common::config::EmbeddingConfig) -> bool {
+    auto_prefers_neural(cfg) && auto_neural_model_ready(cfg)
+}
+
+/// Load the neural model for `auto` once per process. On failure (offline, a
+/// blocked Hub, a broken cache) new indexes use the lexical embedder for the
+/// rest of this process and say so; nothing that already has vectors changes.
+fn auto_neural_model_ready(cfg: &xerj_common::config::EmbeddingConfig) -> bool {
+    static READY: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *READY.get_or_init(|| {
+        let mut neural = cfg.clone();
+        neural.mode = "neural".to_string();
+        info!(
+            model = %neural.neural_model,
+            "embedding.mode=auto: loading the built-in neural model for new semantic indexes"
+        );
+        match ensure_neural_ready(&neural) {
+            Ok(()) => {
+                info!("embedding.mode=auto: neural model loaded; new semantic indexes embed with it");
+                true
+            }
+            Err(error) => {
+                warn!(
+                    error = %error,
+                    "embedding.mode=auto: the neural model could not be loaded, so new semantic \
+                     indexes use the lexical embedder until restart. Fix the download (or set \
+                     embedding.local_model_dir) and restart, or pin --embed-mode lexical"
+                );
+                false
+            }
+        }
+    })
+}
+
+/// Backend recorded in an index directory, if any vectors were ever recorded.
+fn recorded_embedding_backend(index_dir: &Path) -> Option<String> {
+    if index_dir.join(EMBEDDING_IDENTITY_FILE).exists() {
+        return Some("onnx-experimental".to_string());
+    }
+    let bytes = std::fs::read(index_dir.join(EMBEDDING_EXECUTION_FILE)).ok()?;
+    serde_json::from_slice::<PersistedEmbeddingExecution>(&bytes)
+        .ok()
+        .map(|record| record.backend)
+}
+
+/// rc.106: the embedding configuration one index runs with.
+///
+/// Only changes anything on a node where [`auto_prefers_neural`] holds.
+/// There, in order:
+///
+/// 1. an index that recorded `lexical` or `neural` keeps it, so an rc.105
+///    data directory opens and answers exactly as before (a backend change
+///    would otherwise be refused by [`validate_embedding_execution`]), and
+///    opening it never loads a model it does not use;
+/// 2. any other recorded backend keeps `auto`, and validation reports it;
+/// 3. an `index.xerj_embedding_backend` setting of `lexical` or `neural`
+///    pins the index;
+/// 4. a schema with no semantic field stays `auto`: [`make_embedder`] and
+///    the identity decide if one is added later;
+/// 5. an index that holds embedded documents but no record predates the
+///    record and was written by the lexical `auto` of its day: lexical;
+/// 6. otherwise, a semantic index with no vectors yet: neural when the model
+///    loads ([`auto_resolves_to_neural`]), lexical when it cannot.
+///
+/// In cases 1, 3, 5 and 6 the result is concrete (`lexical` or `neural`), so
+/// everything that reads the index's own `embedding_config` sees the backend
+/// it really runs.
+pub(crate) fn resolve_index_embedding(
+    cfg: &xerj_common::config::EmbeddingConfig,
+    index_dir: &Path,
+    settings: &Value,
+    schema_embeds: bool,
+    holds_embedded_documents: bool,
+) -> Result<xerj_common::config::EmbeddingConfig> {
+    let pinned = match settings.pointer(INDEX_EMBEDDING_BACKEND_SETTING) {
+        None | Some(Value::Null) => None,
+        Some(Value::String(v)) if matches!(v.trim(), "lexical" | "neural") => {
+            Some(v.trim().to_string())
+        }
+        Some(other) => {
+            return Err(EngineError::Common(xerj_common::XerjError::embedding(format!(
+                "index.xerj_embedding_backend must be \"lexical\" or \"neural\", got {other}"
+            ))));
+        }
+    };
+    let mut out = cfg.clone();
+    if !auto_prefers_neural(cfg) {
+        return Ok(out);
+    }
+    match recorded_embedding_backend(index_dir).as_deref() {
+        Some(backend @ ("lexical" | "neural")) => {
+            out.mode = backend.to_string();
+            return Ok(out);
+        }
+        Some(_) => return Ok(out),
+        None => {}
+    }
+    if let Some(backend) = pinned {
+        out.mode = backend;
+        return Ok(out);
+    }
+    if !schema_embeds {
+        // Nothing to embed yet. `auto` stays undecided for this index, and
+        // `make_embedder` / the identity decide when a semantic field arrives.
+        return Ok(out);
+    }
+    out.mode = if !holds_embedded_documents && auto_neural_model_ready(cfg) {
+        "neural"
+    } else {
+        "lexical"
+    }
+    .to_string();
+    Ok(out)
+}
+
 fn validate_embedding_identity(
     index_dir: &Path,
     schema: &Schema,
@@ -48795,6 +48959,123 @@ mod embedding_identity_tests {
             ))
             .unwrap();
         schema
+    }
+
+    fn auto_neural_cfg() -> xerj_common::config::EmbeddingConfig {
+        xerj_common::config::EmbeddingConfig {
+            auto_prefers_neural: true,
+            ..Default::default()
+        }
+    }
+
+    fn record_execution_backend(dir: &Path, backend: &str) {
+        let record = PersistedEmbeddingExecution {
+            version: PERSISTED_EMBEDDING_EXECUTION_VERSION,
+            backend: backend.to_string(),
+            identity_sha256: "0".repeat(64),
+        };
+        std::fs::write(
+            dir.join(EMBEDDING_EXECUTION_FILE),
+            serde_json::to_vec(&record).unwrap(),
+        )
+        .unwrap();
+    }
+
+    /// The mode a node that prefers neural resolves to; a build without the
+    /// neural feature never prefers it and leaves `auto` alone.
+    fn when_neural(mode: &str) -> &str {
+        if cfg!(feature = "neural") {
+            mode
+        } else {
+            "auto"
+        }
+    }
+
+    #[test]
+    fn auto_keeps_the_backend_an_index_recorded() {
+        let dir = tempfile::tempdir().unwrap();
+        record_execution_backend(dir.path(), "lexical");
+        let out =
+            resolve_index_embedding(&auto_neural_cfg(), dir.path(), &Value::Null, true, true).unwrap();
+        assert_eq!(out.mode, when_neural("lexical"));
+    }
+
+    #[test]
+    fn a_recorded_backend_wins_over_an_index_pin() {
+        let dir = tempfile::tempdir().unwrap();
+        record_execution_backend(dir.path(), "lexical");
+        let settings = serde_json::json!({"index": {"xerj_embedding_backend": "neural"}});
+        let out =
+            resolve_index_embedding(&auto_neural_cfg(), dir.path(), &settings, true, false).unwrap();
+        assert_eq!(out.mode, when_neural("lexical"));
+    }
+
+    #[test]
+    fn an_index_pin_decides_a_new_index() {
+        let dir = tempfile::tempdir().unwrap();
+        let settings = serde_json::json!({"index": {"xerj_embedding_backend": "lexical"}});
+        // Also without a semantic field yet: the pin is explicit intent, so a
+        // field added later must not flip the index to neural.
+        for schema_embeds in [true, false] {
+            let out = resolve_index_embedding(
+                &auto_neural_cfg(),
+                dir.path(),
+                &settings,
+                schema_embeds,
+                false,
+            )
+            .unwrap();
+            assert_eq!(out.mode, when_neural("lexical"));
+        }
+    }
+
+    #[test]
+    fn an_unknown_index_pin_is_refused_whatever_the_mode() {
+        let dir = tempfile::tempdir().unwrap();
+        let settings = serde_json::json!({"index": {"xerj_embedding_backend": "fast"}});
+        for cfg in [xerj_common::config::EmbeddingConfig::default(), auto_neural_cfg()] {
+            let error = resolve_index_embedding(&cfg, dir.path(), &settings, true, false)
+                .expect_err("an unknown backend must be refused");
+            assert!(error.to_string().contains("xerj_embedding_backend"), "{error}");
+        }
+    }
+
+    #[test]
+    fn unrecorded_embedded_documents_stay_lexical() {
+        // An index that holds vectors but predates the execution record was
+        // written by the lexical `auto` of its day. Deciding this must not
+        // need the model, so no download happens here.
+        let dir = tempfile::tempdir().unwrap();
+        let out =
+            resolve_index_embedding(&auto_neural_cfg(), dir.path(), &Value::Null, true, true).unwrap();
+        assert_eq!(out.mode, when_neural("lexical"));
+    }
+
+    #[test]
+    fn a_schema_without_semantic_fields_leaves_auto_undecided() {
+        let dir = tempfile::tempdir().unwrap();
+        let out =
+            resolve_index_embedding(&auto_neural_cfg(), dir.path(), &Value::Null, false, false).unwrap();
+        assert_eq!(out.mode, "auto");
+    }
+
+    #[test]
+    fn auto_is_unchanged_without_the_preference_with_an_endpoint_or_with_a_pinned_mode() {
+        let dir = tempfile::tempdir().unwrap();
+        let historical = xerj_common::config::EmbeddingConfig::default();
+        let with_endpoint = xerj_common::config::EmbeddingConfig {
+            default_endpoint: "http://127.0.0.1:9/v1".into(),
+            ..auto_neural_cfg()
+        };
+        let pinned = xerj_common::config::EmbeddingConfig {
+            mode: "lexical".into(),
+            ..auto_neural_cfg()
+        };
+        for (cfg, expected) in [(historical, "auto"), (with_endpoint, "auto"), (pinned, "lexical")] {
+            let out = resolve_index_embedding(&cfg, dir.path(), &Value::Null, true, false).unwrap();
+            assert_eq!(out.mode, expected);
+        }
+        assert!(!auto_prefers_neural(&xerj_common::config::EmbeddingConfig::default()));
     }
 
     #[test]
@@ -49927,6 +50208,14 @@ fn make_embedder(cfg: &xerj_common::config::EmbeddingConfig) -> Result<xerj_ai::
 
     if mode == "onnx-experimental" {
         return make_onnx_embedder(cfg);
+    }
+
+    // rc.106: `auto` on a node that prefers neural, for an index that had no
+    // embedder until now (see `resolve_index_embedding`).
+    if !want_proxy && auto_resolves_to_neural(cfg) {
+        let mut neural = cfg.clone();
+        neural.mode = "neural".to_string();
+        return make_neural_embedder(&neural);
     }
 
     if want_proxy {
