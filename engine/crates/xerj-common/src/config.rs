@@ -1649,7 +1649,9 @@ pub struct NeuralIngestProbe {
 pub struct EmbeddingConfig {
     /// Backend selector: `"auto"` (default), `"lexical"`, `"neural"`,
     /// `"proxy"`, or `"onnx-experimental"`. Unknown values are treated as
-    /// `"auto"`.
+    /// `"auto"`. In the shipped server (rc.106+), `"auto"` without an
+    /// endpoint means neural for new indexes; see
+    /// [`auto_prefers_neural`](Self::auto_prefers_neural).
     pub mode: String,
     /// OpenAI-compatible embeddings URL (default: `""` — disabled).
     ///
@@ -1743,6 +1745,15 @@ pub struct EmbeddingConfig {
     /// produce a rate; an empty cell means it has not run. Not a setting.
     #[serde(skip)]
     pub neural_ingest_probe: std::sync::Arc<std::sync::OnceLock<Option<NeuralIngestProbe>>>,
+    /// rc.106: `mode = "auto"` with no `default_endpoint` resolves to the
+    /// built-in neural embedder for indexes that hold no vectors yet, and
+    /// keeps the backend an existing index recorded (see
+    /// `xerj_engine::index::resolve_index_embedding`). The shipped server
+    /// sets this when the operator did not pin a mode; library users and
+    /// tests keep the historical proxy-else-lexical `auto`. Not a setting:
+    /// pin `mode = "lexical"` (or `--embed-mode lexical`) to opt out.
+    #[serde(skip)]
+    pub auto_prefers_neural: bool,
 }
 
 /// Vector width a proxy embedder confirmed for one endpoint and model.
@@ -1791,6 +1802,7 @@ impl Default for EmbeddingConfig {
             runtime_onnx_assets: std::sync::Arc::new(std::sync::OnceLock::new()),
             runtime_proxy_width: std::sync::Arc::new(std::sync::RwLock::new(None)),
             neural_ingest_probe: std::sync::Arc::new(std::sync::OnceLock::new()),
+            auto_prefers_neural: false,
         }
     }
 }

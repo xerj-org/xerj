@@ -5156,6 +5156,28 @@ impl Engine {
         crate::index::embedding_execution_identity(&self.config.embedding)
     }
 
+    /// The identity a new index pinned with `index.xerj_embedding_backend =
+    /// backend` would embed with (rc.106). On a node whose `auto` resolves
+    /// to neural, `Some("lexical")` reports the lexical identity, which is
+    /// what `xerj autoindex` checks before it continues a generation built
+    /// under rc.105. Anywhere else the hint is ignored, because the pin is
+    /// too, and the answer is [`Self::embedding_execution_identity`].
+    pub fn embedding_execution_identity_for(
+        &self,
+        backend: Option<&str>,
+    ) -> Result<EmbeddingExecutionIdentity> {
+        match backend.map(str::trim) {
+            Some(b @ ("lexical" | "neural"))
+                if crate::index::auto_prefers_neural(&self.config.embedding) =>
+            {
+                let mut cfg = self.config.embedding.clone();
+                cfg.mode = b.to_string();
+                crate::index::embedding_execution_identity(&cfg)
+            }
+            _ => self.embedding_execution_identity(),
+        }
+    }
+
     /// Sum of every open index's live memtable footprint, in bytes. This is
     /// the quantity the process-wide memtable budget (item 1) is checked
     /// against — per-index back-pressure only ever sees one index's slice.
