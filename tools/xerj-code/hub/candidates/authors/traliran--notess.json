@@ -8,15 +8,15 @@
   {
    "repo": "notess",
    "url": "https://github.com/Traliran/notess",
-   "sha": "142549ad64fcecb61b7b8bd6ca6bd09c61055fc7",
-   "licence": "GPL-3.0 (LICENSE file at pin 142549ad64fc, GitHub licence API 2026-12-04)",
+   "sha": "6125b24d12272c13e845cc2a0a4116cddf5e518b",
+   "licence": "GPL-3.0 (LICENSE file at pin 6125b24d1227, GitHub licence API 2026-12-08)",
    "review": {
     "spdx": "GPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-12-04T13:03Z",
     "consent_receipt": "f1d951a07e45",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-04T13:03Z (receipt f1d951a07e45); pinned to the default-branch head. LICENSE file at pin 142549ad64fc detected as GPL-3.0 by the GitHub licence API on 2026-12-04; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-04T13:03Z (receipt f1d951a07e45); pinned to the default-branch head. LICENSE file at pin 6125b24d1227 detected as GPL-3.0 by the GitHub licence API on 2026-12-08; used under that licence with attribution."
    }
   }
  ]

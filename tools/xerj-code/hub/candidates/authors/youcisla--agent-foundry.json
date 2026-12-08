@@ -1,0 +1,23 @@
+{
+ "corpus": "youcisla--agent-foundry",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "AI",
+ "domain": "an agent working on agent-skills, ai-agents, ai-coding-assistant queries this for how youcisla/Agent-Foundry implements it: Agent Foundry - MIT-licensed skill runtime for AI coding assistants (Claude Code, Codex, Cursor). 41 original skills, 3 agents, local daemon (selected work: agent_foundry, tests, web)",
+ "repos": [
+  {
+   "repo": "Agent-Foundry",
+   "url": "https://github.com/youcisla/Agent-Foundry",
+   "sha": "6a122f91162a591c249f4e2648f42d264bf14e07",
+   "licence": "MIT (LICENSE file at pin 6a122f91162a, GitHub licence API 2026-12-08)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-08T17:47Z",
+    "consent_receipt": "7dac4754a09e",
+    "note": "Inclusion consented by the commit author by email at 2026-12-08T17:47Z (receipt 7dac4754a09e); selected commit 6a122f91162a: \"updates\". LICENSE file at pin 6a122f91162a detected as MIT by the GitHub licence API on 2026-12-08; used under that licence with attribution."
+   }
+  }
+ ]
+}

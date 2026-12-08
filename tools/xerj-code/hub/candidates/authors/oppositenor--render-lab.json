@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on computer-graphics, demonstration, education queries this for how OppositeNor/render-lab implements it: A lab where rendering algorithms are demonstrated, using Rust and WebGPU (selected work: lab, packages/o3de_lighting, themes)",
+ "domain": "an agent working on computer-graphics, demonstration, education queries this for how OppositeNor/render-lab implements it: A lab where rendering algorithms are demonstrated by AI agents, using Rust and WebGPU (selected work: lab, packages/o3de_lighting, themes)",
  "repos": [
   {
    "repo": "render-lab",

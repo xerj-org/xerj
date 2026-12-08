@@ -2,8 +2,8 @@
  "corpus": "osmanmuspaev--testapp",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on TypeScript queries this for how OsmanMuspaev/TestApp implements it: OsmanMuspaev/TestApp (TypeScript)",
+ "shelf": "WEB",
+ "domain": "an agent working on cpp20, docker-compose, go queries this for how OsmanMuspaev/TestApp implements it: Multi-service online testing platform: React/TS SPA, Node/Express BFF, Go Auth (JWT/OAuth), C++20/Crow Core API, PostgreSQL/MongoDB/Redis",
  "repos": [
   {
    "repo": "TestApp",

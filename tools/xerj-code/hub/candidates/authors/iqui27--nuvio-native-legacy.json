@@ -1,9 +1,9 @@
 {
- "corpus": "vrf-tech--nuvio-native-legacy",
+ "corpus": "iqui27--nuvio-native-legacy",
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on c99, lg-webos, sdl2 queries this for how VRF-Tech/nuvio-native-legacy implements it: Unofficial native Nuvio client for LG webOS 3+, Samsung Tizen 4+, GoogleTV 7+. C/SDL2/GLES2 on LG and on Samsung (native .tpk, Tizen 4.0-9), (selected work: tests, src/dts, src)",
+ "domain": "an agent working on c99, lg-webos, sdl2 queries this for how iqui27/nuvio-native-legacy implements it: Unofficial native Nuvio client for LG webOS 3+, Samsung Tizen 4+, GoogleTV 7+. C/SDL2/GLES2 on LG and on Samsung (native .tpk, Tizen 4.0-9), (selected work: tests, src/dts, src)",
  "repos": [
   {
    "repo": "nuvio-native-legacy",
