@@ -8,15 +8,15 @@
   {
    "repo": "guardian-mesh",
    "url": "https://github.com/nrupala/guardian-mesh",
-   "sha": "6db8ee49870d3bed0db7125cbd1d22223ebe08de",
-   "licence": "author's permission (LICENSE at pin 6db8ee49870d: NOASSERTION; repository: Apache-2.0)",
+   "sha": "d95ec5eade833e214eb144c8cbedc1080885a794",
+   "licence": "author's permission (LICENSE at pin d95ec5eade83: NOASSERTION; repository: Apache-2.0)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-29T10:57Z",
     "consent_receipt": "ab8ee85f266c",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-29T10:57Z (receipt ab8ee85f266c); pinned to the default-branch head. LICENSE at pin 6db8ee49870d: NOASSERTION (repository: Apache-2.0); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-29T10:57Z (receipt ab8ee85f266c); pinned to the default-branch head. LICENSE at pin d95ec5eade83: NOASSERTION (repository: Apache-2.0); used with the author's permission, with attribution."
    }
   }
  ]
