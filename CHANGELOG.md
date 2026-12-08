@@ -32,6 +32,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Apple GPU (Metal) for the built-in neural embedder in macOS builds.**
+  `XERJ_EMBED_DEVICE` = `auto` (default) | `cpu` | `metal`. On a Mac, `auto`
+  keeps Metal only if a load-time probe embeds within cosine 0.9999 of the
+  CPU. Otherwise it falls back to the CPU with a warning that names the Metal
+  error. `metal` refuses to start instead of falling back. Other platforms
+  always use the CPU, and `metal` is a startup error there. Their builds and
+  dependency trees are unchanged, because the Metal backend is a macOS-only
+  dependency table. The device is logged at load and is not part of the
+  embedding identity, so switching devices never stops an index from opening
+  or resuming. CPU vectors are bit-identical to before. The local decide head
+  gets the same switch, `XERJ_DECIDE_DEVICE`, defaulting to `cpu`. Nothing
+  has been run on a Mac yet, so Metal's speed and its agreement with the CPU
+  are unmeasured. See docs/recipes/production-deployment.md §3.
 - **Vector-DB importers under `xerj autoindex` (#2999):** `xerj autoindex
   qdrant://...`, `chroma://...`, `pinecone://...`, and `postgres://...
   --pgvector-table <table>` import vectors, ids, and payloads into XERJ with
