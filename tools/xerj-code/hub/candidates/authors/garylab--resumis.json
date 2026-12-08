@@ -8,15 +8,15 @@
   {
    "repo": "resumis",
    "url": "https://github.com/garylab/resumis",
-   "sha": "86154a02785204410aea53a301dcdfb4b2925be0",
-   "licence": "MIT (LICENSE file at pin 86154a027852, GitHub licence API 2026-11-15)",
+   "sha": "7cdcf3271a434556a4f956a2da09ea709c8b413e",
+   "licence": "MIT (LICENSE file at pin 7cdcf3271a43, GitHub licence API 2026-12-08)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-13T05:05Z",
     "consent_receipt": "3cb1cdd63627",
-    "note": "Inclusion consented by the commit author by email at 2026-11-13T05:05Z (receipt 3cb1cdd63627); selected commit 86154a027852: \"Migrate UI to Tailwind and Lucide and add resume photo controls\". LICENSE file at pin 86154a027852 detected as MIT by the GitHub licence API on 2026-11-15; used under that licence with attribution. Pinned to head 86154a027852 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-11-13T05:05Z (receipt 3cb1cdd63627); selected commit 7cdcf3271a43: \"Migrate UI to Tailwind and Lucide and add resume photo controls\". LICENSE file at pin 7cdcf3271a43 detected as MIT by the GitHub licence API on 2026-12-08; used under that licence with attribution. Pinned to head 7cdcf3271a43 (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

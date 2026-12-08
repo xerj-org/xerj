@@ -8,15 +8,15 @@
   {
    "repo": "job-finder-app",
    "url": "https://github.com/asteroidcrib729/job-finder-app",
-   "sha": "b18af4231cfd9685d737dc6e6660753aa0a650d7",
-   "licence": "Apache-2.0 (LICENSE file at pin b18af4231cfd, GitHub licence API 2026-12-07)",
+   "sha": "b6d29134a8525f1bd1c983504f51425252c7bb88",
+   "licence": "Apache-2.0 (LICENSE file at pin b6d29134a852, GitHub licence API 2026-12-08)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T00:03Z",
     "consent_receipt": "b8ac16676407",
-    "note": "Inclusion consented by the commit author by email at 2026-10-28T00:03Z (receipt b8ac16676407); selected commit b18af4231cfd: \"feat: activate SerpApi with durable credit limits\". LICENSE file at pin b18af4231cfd detected as Apache-2.0 by the GitHub licence API on 2026-12-07; used under that licence with attribution. Pinned to head b18af4231cfd (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-10-28T00:03Z (receipt b8ac16676407); selected commit b6d29134a852: \"feat: activate SerpApi with durable credit limits\". LICENSE file at pin b6d29134a852 detected as Apache-2.0 by the GitHub licence API on 2026-12-08; used under that licence with attribution. Pinned to head b6d29134a852 (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]
