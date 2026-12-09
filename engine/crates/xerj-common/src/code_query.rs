@@ -299,6 +299,143 @@ pub fn coverage_match_clauses(query: &str, fields: &[String]) -> Vec<Value> {
     ]
 }
 
+/// Conventional repository layout folders. Their names are ordinary words
+/// (`the docs say`, `1024 docs`, `run the tests`), not project names, so a
+/// query word equal to one does not name a top-level folder.
+pub const LAYOUT_FOLDERS: &[&str] = &[
+    "doc",
+    "docs",
+    "documentation",
+    "src",
+    "source",
+    "sources",
+    "lib",
+    "libs",
+    "test",
+    "tests",
+    "testing",
+    "spec",
+    "specs",
+    "example",
+    "examples",
+    "sample",
+    "samples",
+    "demo",
+    "demos",
+    "bench",
+    "benches",
+    "benchmark",
+    "benchmarks",
+    "script",
+    "scripts",
+    "tool",
+    "tools",
+    "data",
+    "config",
+    "configs",
+    "bin",
+    "build",
+    "dist",
+    "assets",
+    "static",
+    "public",
+    "vendor",
+    "third_party",
+    "packages",
+    "pkg",
+    "cmd",
+    "internal",
+    "app",
+    "apps",
+    "web",
+    "site",
+    "include",
+];
+
+/// Query words that could name a top-level folder of the corpus: each
+/// whitespace token lowercased, outer punctuation and a possessive `'s`
+/// removed, the part before a `/` for a path (`fjall/src`), at least three
+/// characters, not a [`LAYOUT_FOLDERS`] word. Deduplicated, first-seen order.
+pub fn folder_name_candidates(query: &str) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for tok in query.to_lowercase().split_whitespace() {
+        let t = tok.trim_matches(|c: char| {
+            !(c.is_alphanumeric() || c == '-' || c == '_' || c == '.' || c == '/')
+        });
+        let t = t
+            .strip_suffix("'s")
+            .or_else(|| t.strip_suffix("\u{2019}s"))
+            .unwrap_or(t);
+        let t = t.trim_matches(['.', '/']);
+        let head = t.split('/').next().unwrap_or("");
+        for cand in [t, head] {
+            if cand.chars().count() >= 3
+                && !cand.contains('/')
+                && !LAYOUT_FOLDERS.contains(&cand)
+                && !out.iter().any(|o| o == cand)
+            {
+                out.push(cand.to_string());
+            }
+        }
+    }
+    out
+}
+
+/// Most query words tried as folder names by [`named_folder_clause`]. A long
+/// pasted prompt stays a bounded request.
+pub const MAX_FOLDER_CANDIDATES: usize = 128;
+
+/// Score for a hit under a top-level folder the query names, and the
+/// condition for it: one [`COVERAGE_MATCH_BOOST`].
+///
+/// A prompt that says which project it is about ("the peer project fjall
+/// ... the checkout under fjall/") is scoped by that name; the words of the
+/// task are shared by every project in a multi-repository corpus. rc.106
+/// ref_code prompts (10 tasks over six peer repositories, full task text):
+/// tantivy, redb and usearch files took 2 to 5 of the first 5 places on a
+/// fjall prompt, and the BM25 page of 50 hits held only 3 fjall files, so a
+/// reorder of the reply alone could not reach the right one.
+///
+/// The clause is `prefix` on `ax_path` (`fjall/`) for each word of
+/// [`folder_name_candidates`], ANDed with the recall `multi_match`, so a
+/// file of the named project that shares no word with the question is not
+/// pulled in. A word that is not a top-level folder matches no path and
+/// adds nothing. `None` for a one-word query, without a mapping that maps
+/// `ax_path` (not an autoindex target, or unread), or without a content
+/// field.
+pub fn named_folder_clause(
+    query: &str,
+    shaped: &str,
+    fields: &[String],
+    mapped: Option<&BTreeSet<String>>,
+    numeric: Option<&BTreeSet<String>>,
+) -> Option<Value> {
+    // A one-word query is a lookup, and an unread mapping keeps the
+    // historical query shape.
+    if fields.is_empty()
+        || query.split_whitespace().nth(1).is_none()
+        || !mapped.is_some_and(|m| m.contains("ax_path"))
+        || !field_lookup_ok(mapped, numeric, "ax_path")
+    {
+        return None;
+    }
+    let prefixes: Vec<Value> = folder_name_candidates(query)
+        .into_iter()
+        .take(MAX_FOLDER_CANDIDATES)
+        .map(|f| json!({ "prefix": { "ax_path": format!("{f}/") } }))
+        .collect();
+    if prefixes.is_empty() {
+        return None;
+    }
+    Some(json!({ "constant_score": {
+        "filter": { "bool": { "filter": [
+            { "bool": { "should": prefixes } },
+            { "multi_match": { "query": shaped, "fields": fields, "type": "most_fields" } }
+        ] } },
+        "boost": COVERAGE_MATCH_BOOST
+    }}))
+}
+
 /// The text an exact-phrase content clause matches, or `None` when the query
 /// is a single token the analyzer keeps whole.
 ///
@@ -1142,6 +1279,9 @@ fn build_search_query(
             }}));
         }
     }
+    if let Some(clause) = named_folder_clause(query, &shaped, &fields, mapped, numeric) {
+        should.push(clause);
+    }
     should.extend(exact_id_clauses(
         query,
         mapped,
@@ -1184,6 +1324,63 @@ mod tests {
 
     fn names(fields: &[&str]) -> BTreeSet<String> {
         fields.iter().map(|f| f.to_string()).collect()
+    }
+
+    #[test]
+    fn folder_candidates_are_named_words_not_layout_words() {
+        let q = "Implement src/backpressure.rs like the peer project fjall (checkout under fjall/ in the peer directory); tantivy's docs say lsm-tree.";
+        let c = folder_name_candidates(q);
+        for want in ["fjall", "tantivy", "lsm-tree", "implement"] {
+            assert!(c.iter().any(|x| x == want), "{want} in {c:?}");
+        }
+        for never in ["src", "docs", "src/backpressure.rs", "tantivy's", "fjall/"] {
+            assert!(!c.iter().any(|x| x == never), "{never} in {c:?}");
+        }
+        assert_eq!(
+            c.iter().filter(|x| *x == "fjall").count(),
+            1,
+            "deduplicated"
+        );
+    }
+
+    #[test]
+    fn a_named_folder_scores_only_with_ax_path_mapped_and_a_term_match() {
+        let fields = vec!["body".to_string()];
+        let with = names(&["body", "ax_path"]);
+        let clause = named_folder_clause(
+            "how does fjall stall writes",
+            "fjall stall writes",
+            &fields,
+            Some(&with),
+            None,
+        )
+        .expect("clause");
+        let text = clause.to_string();
+        assert!(text.contains("\"fjall/\""), "{text}");
+        assert!(
+            text.contains("multi_match"),
+            "a term must match too: {text}"
+        );
+        assert_eq!(
+            clause["constant_score"]["boost"],
+            json!(COVERAGE_MATCH_BOOST)
+        );
+        let without = names(&["body"]);
+        assert!(
+            named_folder_clause("fjall stall", "fjall stall", &fields, Some(&without), None)
+                .is_none()
+        );
+        assert!(
+            named_folder_clause("fjall stall", "fjall stall", &[], Some(&with), None).is_none()
+        );
+        assert!(named_folder_clause("fjall stall", "fjall stall", &fields, None, None).is_none());
+        assert!(named_folder_clause("fjall", "fjall", &fields, Some(&with), None).is_none());
+        // Only layout words: nothing to scope by.
+        assert!(named_folder_clause("src docs", "src docs", &fields, Some(&with), None).is_none());
+        // The built query carries it once, after the historical clauses.
+        let body =
+            search_query_body_for_mapping("how does fjall stall writes", 10, Some(&with), None);
+        assert_eq!(body.to_string().matches("\"fjall/\"").count(), 1);
     }
 
     #[test]

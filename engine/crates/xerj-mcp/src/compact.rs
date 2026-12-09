@@ -543,6 +543,44 @@ pub(crate) struct Retrieval<'a> {
 /// The compact form of an engine search response: `{search, total, hits,
 /// hints?, _token_budget?}`. Keys outside `hits` / `_xerj` / shard
 /// statistics are carried over unchanged.
+/// The top-level folder of a hit's path (`fjall` of `fjall/src/db.rs`),
+/// lowercased. `None` for a file at the root.
+fn top_folder(hit: &Value) -> Option<String> {
+    let p = hit_path(hit)?.trim_start_matches("./");
+    let (first, rest) = p.split_once('/')?;
+    (!rest.is_empty() && !first.is_empty()).then(|| first.to_lowercase())
+}
+
+/// Put the hits under a top-level folder the query names first, keeping
+/// order inside each group (a stable partition).
+///
+/// The BM25 request already scores such a hit up
+/// ([`xerj_common::code_query::named_folder_clause`]); this pass applies the
+/// same scoping after hybrid fusion, whose semantic leg knows nothing of
+/// paths: on the rc.106 ref_code prompts the neural leg put tantivy and
+/// usearch files second and third on a prompt about fjall. A folder counts
+/// as named when a query word equals it
+/// ([`xerj_common::code_query::folder_name_candidates`]: layout words such
+/// as `docs` and `src` never do). Nothing moves when no hit or every hit is
+/// under a named folder.
+pub(crate) fn named_folders_first(hits: &mut Vec<Value>, query: &str) {
+    // A one-word query is a lookup; its ranking stays the engine's.
+    if query.split_whitespace().nth(1).is_none() {
+        return;
+    }
+    let candidates = xerj_common::code_query::folder_name_candidates(query);
+    if candidates.is_empty() {
+        return;
+    }
+    let inside = |h: &Value| top_folder(h).is_some_and(|f| candidates.contains(&f));
+    if hits.iter().all(inside) || !hits.iter().any(inside) {
+        return;
+    }
+    let (mut named, rest): (Vec<Value>, Vec<Value>) = hits.drain(..).partition(inside);
+    named.extend(rest);
+    *hits = named;
+}
+
 pub(crate) fn compact_search(resp: &Value, query: &str, page: usize, how: &Retrieval) -> Value {
     let terms = xerj_common::xccode::passage::match_query_terms(query);
     let hits = resp
@@ -566,7 +604,8 @@ pub(crate) fn compact_search(resp: &Value, query: &str, page: usize, how: &Retri
     if resp.get("timed_out") == Some(&Value::Bool(true)) {
         out.insert("timed_out".into(), json!(true));
     }
-    let hits = rows_after_text(&hits);
+    let mut hits = rows_after_text(&hits);
+    named_folders_first(&mut hits, query);
     out.insert("hits".into(), json!(collapse_hits(&hits, &terms, page)));
     // A hybrid reply whose semantic leg failed (a 429 under load, a model
     // error) is BM25 only; say so instead of dropping it with `retrieval`.
@@ -820,6 +859,46 @@ mod tests {
         assert!(compact_search(&ok, "q", 10, &how)
             .get("semantic_failed")
             .is_none());
+    }
+
+    #[test]
+    fn hits_under_a_named_top_folder_come_first_in_order() {
+        let hit = |p: &str| json!({"_index": "i", "_source": {"ax_path": p}});
+        let paths = |h: &[Value]| -> Vec<String> {
+            h.iter()
+                .map(|x| x["_source"]["ax_path"].as_str().unwrap().to_string())
+                .collect()
+        };
+        let page = vec![
+            hit("tantivy/src/directory/ram_directory.rs"),
+            hit("fjall/src/db.rs"),
+            hit("redb/src/db.rs"),
+            hit("fjall/src/keyspace/mod.rs"),
+            hit("README.md"),
+        ];
+        let mut hits = page.clone();
+        named_folders_first(
+            &mut hits,
+            "the write backpressure of the peer project fjall (checkout under fjall/)",
+        );
+        assert_eq!(
+            paths(&hits),
+            [
+                "fjall/src/db.rs",
+                "fjall/src/keyspace/mod.rs",
+                "tantivy/src/directory/ram_directory.rs",
+                "redb/src/db.rs",
+                "README.md"
+            ]
+        );
+        // A layout word is not a project name, and an unnamed page is unchanged.
+        let docs = vec![hit("engine/src/a.rs"), hit("docs/guide.md")];
+        let mut same = docs.clone();
+        named_folders_first(&mut same, "what do the docs say about a");
+        assert_eq!(same, docs);
+        let mut same = page.clone();
+        named_folders_first(&mut same, "write backpressure");
+        assert_eq!(same, page);
     }
 
     #[test]
