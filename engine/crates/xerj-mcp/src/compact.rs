@@ -540,15 +540,27 @@ pub(crate) struct Retrieval<'a> {
     pub skip_hints: &'a [&'a str],
 }
 
-/// The compact form of an engine search response: `{search, total, hits,
-/// hints?, _token_budget?}`. Keys outside `hits` / `_xerj` / shard
-/// statistics are carried over unchanged.
 /// The top-level folder of a hit's path (`fjall` of `fjall/src/db.rs`),
 /// lowercased. `None` for a file at the root.
 fn top_folder(hit: &Value) -> Option<String> {
-    let p = hit_path(hit)?.trim_start_matches("./");
+    top_folder_of(hit_path(hit)?)
+}
+
+/// The top-level folder of a relative path, lowercased.
+fn top_folder_of(path: &str) -> Option<String> {
+    let p = path.trim_start_matches("./");
     let (first, rest) = p.split_once('/')?;
     (!rest.is_empty() && !first.is_empty()).then(|| first.to_lowercase())
+}
+
+/// The top-level folder of a compact entry's `loc` (`path:line` or `path`).
+fn entry_top_folder(entry: &Value) -> Option<String> {
+    let loc = entry.get("loc")?.as_str()?;
+    let path = match loc.rsplit_once(':') {
+        Some((p, n)) if !p.is_empty() && n.parse::<u64>().is_ok() => p,
+        _ => loc,
+    };
+    top_folder_of(path)
 }
 
 /// Put the hits under a top-level folder the query names first, keeping
@@ -564,6 +576,22 @@ fn top_folder(hit: &Value) -> Option<String> {
 /// as `docs` and `src` never do). Nothing moves when no hit or every hit is
 /// under a named folder.
 pub(crate) fn named_folders_first(hits: &mut Vec<Value>, query: &str) {
+    named_first_by(hits, query, top_folder);
+}
+
+/// [`named_folders_first`] over the compact entries of a reply (`loc` paths).
+///
+/// Run after the rg floor fuses its literal files into the page
+/// (`floor::fuse`): the floor may promote or interleave a file from another
+/// project, and the project the query names must still come first. Order
+/// inside each group is the floor's.
+pub(crate) fn named_folders_first_entries(value: &mut Value, query: &str) {
+    if let Some(hits) = value.get_mut("hits").and_then(Value::as_array_mut) {
+        named_first_by(hits, query, entry_top_folder);
+    }
+}
+
+fn named_first_by(hits: &mut Vec<Value>, query: &str, folder: fn(&Value) -> Option<String>) {
     // A one-word query is a lookup; its ranking stays the engine's.
     if query.split_whitespace().nth(1).is_none() {
         return;
@@ -572,7 +600,7 @@ pub(crate) fn named_folders_first(hits: &mut Vec<Value>, query: &str) {
     if candidates.is_empty() {
         return;
     }
-    let inside = |h: &Value| top_folder(h).is_some_and(|f| candidates.contains(&f));
+    let inside = |h: &Value| folder(h).is_some_and(|f| candidates.contains(&f));
     if hits.iter().all(inside) || !hits.iter().any(inside) {
         return;
     }
@@ -581,6 +609,9 @@ pub(crate) fn named_folders_first(hits: &mut Vec<Value>, query: &str) {
     *hits = named;
 }
 
+/// The compact form of an engine search response: `{search, total, hits,
+/// hints?, _token_budget?}`. Keys outside `hits` / `_xerj` / shard
+/// statistics are carried over unchanged.
 pub(crate) fn compact_search(resp: &Value, query: &str, page: usize, how: &Retrieval) -> Value {
     let terms = xerj_common::xccode::passage::match_query_terms(query);
     let hits = resp
@@ -899,6 +930,33 @@ mod tests {
         let mut same = page.clone();
         named_folders_first(&mut same, "write backpressure");
         assert_eq!(same, page);
+    }
+
+    #[test]
+    fn compact_entries_under_a_named_folder_stay_first_after_floor_fusion() {
+        // The rg floor promoted a tantivy file to the top; the prompt names fjall.
+        let mut value = json!({"hits": [
+            {"loc": "tantivy/src/indexer/mod.rs:12"},
+            {"loc": "fjall/src/db.rs:40"},
+            {"loc": "fjall/README.md"},
+            {"loc": "Cargo.toml:3"}
+        ]});
+        named_folders_first_entries(&mut value, "backpressure in fjall keyspaces");
+        let locs: Vec<&str> = value["hits"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|e| e["loc"].as_str().unwrap())
+            .collect();
+        assert_eq!(
+            locs,
+            [
+                "fjall/src/db.rs:40",
+                "fjall/README.md",
+                "tantivy/src/indexer/mod.rs:12",
+                "Cargo.toml:3"
+            ]
+        );
     }
 
     #[test]

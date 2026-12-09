@@ -793,6 +793,33 @@ fn scan_file(
 
 /// Walk the paths and collect every file with a match.
 pub fn search(flavor: Flavor, s: &Spec) -> Result<Vec<FileHits>, String> {
+    search_until(flavor, s, None).map(|walk| walk.hits)
+}
+
+/// What a [`search_until`] walk found and how far it got.
+#[derive(Debug, Default)]
+pub struct Walk {
+    /// Every file with a match among the files the walk reached.
+    pub hits: Vec<FileHits>,
+    /// Files the walk opened (matched or not): the corpus size a rarity
+    /// weight is computed against.
+    pub files_scanned: usize,
+    /// The deadline passed before the walk finished: `hits` is a subset.
+    pub truncated: bool,
+}
+
+/// [`search`] that stops starting new files once `deadline` has passed.
+///
+/// The literal leg of `xerj_search` (the "rg floor", xerj-mcp `floor.rs`)
+/// runs this beside the ranked search with a few hundred milliseconds to
+/// spare; on a folder too large for that budget it gets the files it
+/// reached, says so in `truncated`, and every line it does return is still
+/// the line on disk.
+pub fn search_until(
+    flavor: Flavor,
+    s: &Spec,
+    deadline: Option<std::time::Instant>,
+) -> Result<Walk, String> {
     let pattern = build_pattern(flavor, s)?;
     let ci = case_insensitive(s);
     let line_re = compile(&pattern, ci, false)?;
@@ -804,6 +831,7 @@ pub fn search(flavor: Flavor, s: &Spec) -> Result<Vec<FileHits>, String> {
         s.paths.clone()
     };
     let mut out = Vec::new();
+    let mut scanned = 0usize;
 
     // Explicit files are searched as given; directories are walked.
     let mut dirs: Vec<&str> = Vec::new();
@@ -828,12 +856,17 @@ pub fn search(flavor: Flavor, s: &Spec) -> Result<Vec<FileHits>, String> {
                 ) {
                     out.push(h);
                 }
+                scanned += 1;
             }
             Err(e) => eprintln!("{}: {r}: {e}", flavor.name()),
         }
     }
     if dirs.is_empty() {
-        return Ok(out);
+        return Ok(Walk {
+            hits: out,
+            files_scanned: scanned,
+            truncated: false,
+        });
     }
     let mut wb = ignore::WalkBuilder::new(dirs[0]);
     for d in &dirs[1..] {
@@ -894,9 +927,17 @@ pub fn search(flavor: Flavor, s: &Spec) -> Result<Vec<FileHits>, String> {
     let found = Mutex::new(Vec::<FileHits>::new());
     let line_re_ref = &line_re;
     let buf_re_ref = buf_re.as_ref();
+    let files_seen = std::sync::atomic::AtomicUsize::new(0);
+    let late = std::sync::atomic::AtomicBool::new(false);
     wb.build_parallel().run(|| {
         let found = &found;
+        let files_seen = &files_seen;
+        let late = &late;
         Box::new(move |entry| {
+            if deadline.is_some_and(|d| std::time::Instant::now() >= d) {
+                late.store(true, std::sync::atomic::Ordering::Relaxed);
+                return ignore::WalkState::Quit;
+            }
             let Ok(e) = entry else {
                 return ignore::WalkState::Continue;
             };
@@ -909,6 +950,7 @@ pub fn search(flavor: Flavor, s: &Spec) -> Result<Vec<FileHits>, String> {
                 return ignore::WalkState::Continue;
             }
             let shown = display_path(e.path(), no_paths);
+            files_seen.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
             if let Some(h) = scan_file(e.path(), shown, line_re_ref, buf_re_ref, s, flavor) {
                 found.lock().unwrap().push(h);
             }
@@ -916,7 +958,11 @@ pub fn search(flavor: Flavor, s: &Spec) -> Result<Vec<FileHits>, String> {
         })
     });
     out.extend(found.into_inner().unwrap_or_default());
-    Ok(out)
+    Ok(Walk {
+        hits: out,
+        files_scanned: scanned + files_seen.into_inner(),
+        truncated: late.into_inner(),
+    })
 }
 
 fn globset_of(globs: &[String]) -> Result<Option<globset::GlobSet>, String> {
