@@ -84,6 +84,9 @@ const PREFETCH_DEFAULT_SIZE: u64 = 10;
 /// Files a prefetch prints with their lines; later files get one row each,
 /// so two more files cost about two lines, not two blocks.
 const PREFETCH_FULL_FILES: usize = 8;
+/// How long a prefetch whose ranked search missed its budget still waits
+/// for the literal page (started beside it; normally finished already).
+const LITERAL_GRACE_MS: u64 = 300;
 /// Longest prompt text sent as the query, in characters.
 const MAX_QUERY_CHARS: usize = 1200;
 
@@ -570,14 +573,29 @@ pub async fn run_search_cli(args: &[String], prefetch: bool) -> i32 {
     } else {
         Style::Search
     };
+    // The ranked search failed, missed the budget or found nothing: the
+    // literal page (started with it, so normally done by now; a short grace
+    // keeps the prefetch near its budget) is printed instead of nothing.
+    let empty = |v: &Value| {
+        v.get("hits")
+            .and_then(Value::as_array)
+            .map_or(true, |h| h.is_empty())
+    };
     let reply = match (reply, literal) {
-        (Err(e), Some(handle)) => match handle.await.ok().flatten() {
-            Some(lit) if !lit.files.is_empty() => Ok(crate::floor::reply(
-                &lit,
-                o.size.unwrap_or(PREFETCH_DEFAULT_SIZE) as usize,
-            )),
-            _ => Err(e),
-        },
+        (r, Some(handle)) if r.as_ref().map_or(true, empty) => {
+            let lit = tokio::time::timeout(Duration::from_millis(LITERAL_GRACE_MS), handle)
+                .await
+                .ok()
+                .and_then(|j| j.ok())
+                .flatten();
+            match lit {
+                Some(lit) if !lit.files.is_empty() => Ok(crate::floor::reply(
+                    &lit,
+                    o.size.unwrap_or(PREFETCH_DEFAULT_SIZE) as usize,
+                )),
+                _ => r,
+            }
+        }
         (reply, _) => reply,
     };
     match reply {
