@@ -133,7 +133,20 @@ async fn json_budget_identity_survives_http_dispatch_and_source_projection() {
             }
         }
         {
-            let requests = requests.lock().unwrap();
+            // The answer-ready-lines read (`deepen`, after a plain-string
+            // xerj_search is compacted) is a request of its own; it must be
+            // budget-independent too, so it is checked as its own pair.
+            let all = requests.lock().unwrap();
+            let is_deepen = |b: &Value| {
+                b["_source"]
+                    .as_array()
+                    .is_some_and(|s| s.iter().any(|f| f == "symbols"))
+                    && b["size"] == 400
+            };
+            let deepen: Vec<&Value> = all.iter().filter(|b| is_deepen(b)).collect();
+            assert_eq!(deepen.len(), 2, "one deepen read per plain-string call: {deepen:?}");
+            assert_eq!(deepen[0], deepen[1], "the budget must not change the deepen read");
+            let requests: Vec<Value> = all.iter().filter(|b| !is_deepen(b)).cloned().collect();
             assert!(
                 requests.len() >= 2 && requests.len().is_multiple_of(2),
                 "each call is made with and without a budget: {}",
