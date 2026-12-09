@@ -277,7 +277,8 @@ fn search_def_and_first_mcp_call_stay_fast_beside_an_ignored_png() {
     let mut carried = 0;
     for _ in 0..RUNS {
         let (_, line) = first_mcp_search(&home, &url, &repo);
-        carried += usize::from(line.contains("index_stale") && line.contains("late/notes.md"));
+        let hint = line.contains("index_stale") || line.contains("stale index:");
+        carried += usize::from(hint && line.contains("late/notes.md"));
         reply = line;
     }
     assert!(
