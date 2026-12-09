@@ -109,9 +109,17 @@ async fn json_budget_identity_survives_http_dispatch_and_source_projection() {
                 assert_eq!(response["result"]["isError"], false, "{response}");
                 let text = response["result"]["content"][0]["text"].as_str().unwrap();
                 let body: Value = serde_json::from_str(text).unwrap();
+                // A plain-string xerj_search replies compactly (rc.106):
+                // one entry per file, where a file is (index, path). Two
+                // blocks of one file are one entry; the same path in two
+                // indices stays two.
+                let (hits, expected) = match body["hits"].as_array() {
+                    Some(entries) => (entries, if different_indices { 2 } else { 1 }),
+                    None => (body["hits"]["hits"].as_array().unwrap(), 2),
+                };
                 assert_eq!(
-                    body["hits"]["hits"].as_array().unwrap().len(),
-                    2,
+                    hits.len(),
+                    expected,
                     "{name}, different_indices={different_indices}, budget={budget:?}: {body}"
                 );
                 if let Some(baseline) = &baseline {

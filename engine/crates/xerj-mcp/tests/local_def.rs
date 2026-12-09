@@ -208,7 +208,14 @@ async fn local_def_rejects_invalid_arguments_before_http() {
     }
 }
 
-async fn lookup(url: &str, arguments: Value) -> Value {
+/// The engine-shaped reply (`verbose: true`) these tests assert on; the
+/// compact default is checked by `compact_lookup`.
+async fn lookup(url: &str, mut arguments: Value) -> Value {
+    arguments["verbose"] = json!(true);
+    compact_lookup(url, arguments).await
+}
+
+async fn compact_lookup(url: &str, arguments: Value) -> Value {
     let response = xerj_mcp::handle_message_for_test(
         url,
         Some("ApiKey fixture".into()),
@@ -315,6 +322,14 @@ async fn local_def_returns_ranked_unique_declarations_in_the_requested_scope_inn
     ] {
         let mut args = scope;
         args["symbol"] = json!("Cache");
+        // rc.106 default: one compact entry per file.
+        let compact = compact_lookup(&url, args.clone()).await;
+        assert_eq!(compact["hits"][0]["loc"], "src/cache.rs:7", "{compact}");
+        assert_eq!(compact["hits"][0]["def"], "struct Cache", "{compact}");
+        assert_eq!(
+            compact["hits"][0]["lines"], "7: pub struct Cache",
+            "{compact}"
+        );
         let result = lookup(&url, args.clone()).await;
         let hits = result["hits"]["hits"].as_array().unwrap();
         assert_eq!(hits.len(), 4, "{result}");

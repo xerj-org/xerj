@@ -73,8 +73,18 @@ async fn prefix_search_returns_only_its_corpus_for_plain_and_dsl_queries() {
             let body: Value =
                 serde_json::from_str(response["result"]["content"][0]["text"].as_str().unwrap())
                     .unwrap();
-            assert_eq!(body["hits"]["total"]["value"], 1, "{body}");
-            assert_eq!(body["hits"]["hits"][0]["_index"], expected_index, "{body}");
+            if query.is_string() {
+                // rc.106 compact reply: a record with no path cites index/id.
+                assert_eq!(body["total"], 1, "{body}");
+                assert_eq!(
+                    body["hits"][0]["id"],
+                    format!("{expected_index}/1"),
+                    "{body}"
+                );
+            } else {
+                assert_eq!(body["hits"]["total"]["value"], 1, "{body}");
+                assert_eq!(body["hits"]["hits"][0]["_index"], expected_index, "{body}");
+            }
         }
     }
     server.abort();

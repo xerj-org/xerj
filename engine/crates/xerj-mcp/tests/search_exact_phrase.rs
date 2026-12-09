@@ -95,12 +95,13 @@ async fn ranked_paths(url: &str, query: &str) -> Vec<String> {
         .unwrap_or_else(|| panic!("no text content: {resp}"));
     let body: Value =
         serde_json::from_str(text).unwrap_or_else(|e| panic!("{e}: not JSON: {text}"));
-    body["hits"]["hits"]
+    // rc.106: compact entries, one per file, cited as `path:line`.
+    body["hits"]
         .as_array()
         .unwrap_or_else(|| panic!("no hits array: {body}"))
         .iter()
-        .filter_map(|h| h.pointer("/_source/ax_path").and_then(Value::as_str))
-        .map(str::to_string)
+        .filter_map(|h| h.get("loc").and_then(Value::as_str))
+        .map(|loc| loc.rsplit_once(':').map_or(loc, |(p, _)| p).to_string())
         .collect()
 }
 

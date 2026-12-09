@@ -11,24 +11,14 @@ pub(crate) fn spec() -> Value {
     json!({
         "name": "xerj_def",
         "description": concat!(
-            "Find a symbol's definition in local autoindexed data, like `xerj def --json`. ",
-            "Lexical ranking, not neural: shares the CLI's mapping-aware query, preferred-kind ",
-            "and public-declaration ranking, location deduplication and bounded candidate window. ",
-            "Returns ES JSON with declarations in hits.hits[]._source.code and locations in ",
-            "ax_path/path plus line/start_line (page/cell for documents); older file-level hits ",
-            "may carry fields._passage instead. hits.total counts engine matches before deduplication. ",
-            "No match is a successful empty hits list. Unlike xerj_hub_def, this queries the ",
-            "configured node, not a Hub pack. Optional max_tokens caps the response; see its ",
-            "tokenizer and locator-only rule. ",
-            "If this prefix was autoindexed from a folder on this machine and a file there is ",
-            "newer than the last run, or an indexed file has been removed, the response adds ",
-            "`_xerj.hints` code `index_stale` with the last index time and a reindex command, ",
-            "the same check as xerj_search. On such a stale prefix, hits whose file changed are ",
-            "re-read: a moved declaration gets its current line with `reanchored: true` and ",
-            "`indexed_line`, a removed one is dropped, and when no hit is an exact-name ",
-            "definition the changed code files are parsed read-only and matches come back with ",
-            "`unindexed: true`. A hit that names the symbol only inside a string or list is ",
-            "ranked last with `reference: true`."
+            "Find a symbol's definition in autoindexed data, like `xerj def`: lexical ranking ",
+            "(not neural) with kind and public-declaration preferences. Default reply: one ",
+            "entry per file with `loc` (path:line), `def` (kind name) and the declaration ",
+            "lines; `verbose: true` returns the engine JSON. No match is an empty list. If the ",
+            "autoindexed folder changed since the last run, hint `index_stale` says so and ",
+            "changed files are re-read: a moved declaration carries `reanchored: true`, one ",
+            "parsed from an unindexed file `unindexed: true`, and a name found only inside a ",
+            "string `reference: true`."
         ),
         "inputSchema": {
             "type": "object",
@@ -36,15 +26,16 @@ pub(crate) fn spec() -> Value {
                 "symbol": {"type":"string", "minLength":1,
                     "description":"Symbol name or capability phrase, as in `xerj def Cache`. Must not be blank."},
                 "prefix": {"type":"string",
-                    "description":"Autoindex prefix: project searches project-*. Trimmed, must not be empty. Cannot be combined with a non-empty index. Defaults to ax when neither scope is given."},
+                    "description":"Autoindex prefix: project searches project-*. Not with index. Default ax."},
                 "index": {"type":"string",
-                    "description":"Explicit index name or pattern instead of prefix, as in xerj_search. A blank string is treated as absent."},
+                    "description":"Index name or pattern instead of prefix."},
                 "kind": {"type":"string",
-                    "description":"Symbol kind, e.g. function, struct or class. Like the CLI, ignored when no index maps kind or any maps it as numeric."},
+                    "description":"Symbol kind, e.g. function, struct, class."},
                 "lang": {"type":"string",
-                    "description":"Language, e.g. rust or python. Like the CLI, ignored when no index maps language or any maps it as numeric."},
+                    "description":"Language, e.g. rust, python."},
                 "k": {"type":"integer", "minimum":1, "maximum":50, "default":5,
-                    "description":"Maximum unique definitions to return (1..=50, default 5)."},
+                    "description":"Maximum unique definitions (default 5)."},
+                "verbose": crate::compact::verbose_schema(),
                 "max_tokens": crate::max_tokens_arg_schema()
             },
             "required":["symbol"]
@@ -79,9 +70,10 @@ pub(crate) async fn run(ctx: &Ctx, args: &Value) -> Value {
             return Err("`k` must be an integer from 1 to 50".into());
         }
         let budget = token_budget::opt_max_tokens(args)?;
-        Ok((symbol, index, kind, lang, k as usize, budget))
+        let verbose = crate::compact::opt_verbose(args)?;
+        Ok((symbol, index, kind, lang, k as usize, budget, verbose))
     })();
-    let (symbol, index, kind, lang, k, budget) = match validated {
+    let (symbol, index, kind, lang, k, budget, verbose) = match validated {
         Ok(args) => args,
         Err(error) => return tool_text(error, true),
     };
@@ -140,6 +132,31 @@ pub(crate) async fn run(ctx: &Ctx, args: &Value) -> Value {
             Ok(value) => response = value,
             Err(_) => return tool_text("definition freshness check failed", true),
         }
+    }
+    if !verbose {
+        // rc.106: `loc` + `def` + the declaration lines, one entry per file.
+        // Staleness rides on the compact reply's `hints` like xerj_search's.
+        let mut response = response;
+        if let Some(hint) = &hint {
+            let merged =
+                xerj_autoindex::staleness::merge_response_json(&response.to_string(), hint);
+            if let Ok(v) = serde_json::from_str::<Value>(&merged) {
+                response = v;
+            }
+        }
+        let how = crate::compact::Retrieval {
+            mode: "definition",
+            embedder: None,
+            skip_hints: &[],
+        };
+        let value = crate::compact::compact_search(&response, symbol, k, &how);
+        return tool_text(
+            match budget {
+                Some(max_tokens) => crate::compact::budget_compact(value, max_tokens),
+                None => value.to_string(),
+            },
+            false,
+        );
     }
     let text = response.to_string();
     crate::apply_staleness(
