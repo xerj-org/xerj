@@ -637,8 +637,10 @@ fn ask_help_lines(hub: bool) -> &'static str {
     // survive. Descriptions in this block start at column 40, same as the
     // other USAGE lines.
     if hub {
-        "\x20\x20\x20\x20xerj ask \"<question>\"               answer a question from a hub corpus: the\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20pre-indexed pack is pulled the first time\n\
+        "\x20\x20\x20\x20xerj ask \"<question>\"               answer a question: inside an indexed\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20folder, from that folder's index first;\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20else from a hub corpus, whose pre-indexed\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20pack is pulled the first time\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20(see xerj ask --help); `xerj \"<question>\"`\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20is the same. `xerj hub stop` stops the\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20node xerj ask started\n\
@@ -5042,9 +5044,11 @@ async fn async_main() -> Result<()> {
         // `xerj ask <folder> "q"` (#1800): index the folder with autoindex,
         // then answer from it. Anything else is the hub ask, unchanged.
         let args: Vec<String> = xerj_common::argv::args_after_subcommand();
+        // With no folder, the index that covers the working directory is
+        // asked first; the hub gets what it has no passage for.
         let code = tokio::task::spawn_blocking(move || match ask_folder::folder_request(&args) {
             Some(req) => ask_folder::run_cli(req),
-            None => xerj_hub::cli::run_ask(&args),
+            None => ask_folder::local_then_hub(&args),
         })
         .await
         .unwrap_or(1);
@@ -5061,9 +5065,10 @@ async fn async_main() -> Result<()> {
     }
     if xerj_hub::cli::is_bare_question(argv1.as_deref()) {
         // `xerj "how does lz4 frame work"`: argv[1] is not a subcommand, does
-        // not start with `-`, and contains a space — the same as `xerj ask`.
+        // not start with `-`, and contains a space — the same as `xerj ask`
+        // with no folder.
         let args: Vec<String> = std::env::args().skip(1).collect();
-        let code = tokio::task::spawn_blocking(move || xerj_hub::cli::run_ask(&args))
+        let code = tokio::task::spawn_blocking(move || ask_folder::local_then_hub(&args))
             .await
             .unwrap_or(1);
         std::process::exit(code);
