@@ -7411,6 +7411,87 @@ mod tests {
         assert!(help.contains("serves 3 Corpus Hub tools"), "{help}");
     }
 
+    /// #3219: the pack text `xerj init` writes may name only tools `xerj mcp`
+    /// lists, spelled as `tools/list` spells them, in a build with and
+    /// without a hub key.
+    #[test]
+    fn init_pack_tool_names_are_served_by_tools_list() {
+        for include_hub in [true, false] {
+            let served: Vec<String> = tool_specs_with(include_hub)
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|t| t["name"].as_str().unwrap().to_string())
+                .collect();
+            let named = xerj_autoindex::init::pack_tool_names(include_hub);
+            assert!(!named.is_empty());
+            for tool in &named {
+                assert!(
+                    tool.starts_with("xerj_") && !tool.contains('.'),
+                    "{tool} is not an xerj_* tool name"
+                );
+                assert!(
+                    served.iter().any(|name| name == tool),
+                    "init teaches {tool} (hub={include_hub}), which xerj mcp does not list"
+                );
+            }
+            assert_eq!(
+                named.iter().any(|tool| tool.starts_with("xerj_hub_")),
+                include_hub,
+                "{named:?}"
+            );
+        }
+    }
+
+    /// #3219: the reverse of the check above. Every tool `xerj mcp` lists is
+    /// either taught by a pack `xerj init` writes, or named here as a tool
+    /// the pack text leaves to `tools/list`. A new tool fails this test until
+    /// its change decides which, so it cannot drop out of the skill text by
+    /// accident.
+    #[test]
+    fn every_served_tool_is_in_an_init_pack_or_listed_as_untaught() {
+        const NOT_IN_A_PACK: &[&str] = &[
+            "xerj_def",
+            "xerj_references",
+            "xerj_batch_search",
+            "xerj_semantic_search",
+            "xerj_vector_search",
+            "xerj_hybrid_search",
+            "xerj_brain_ego",
+            "xerj_brain_link",
+            "xerj_brain_unlink",
+            "xerj_brain_overview",
+            "xerj_index_budget",
+            "xerj_autoindex_remove",
+            "xerj_sources",
+            "xerj_field_report",
+            "xerj_corpus_feedback",
+        ];
+        for include_hub in [true, false] {
+            let named = xerj_autoindex::init::pack_tool_names(include_hub);
+            for tool in NOT_IN_A_PACK {
+                assert!(
+                    !named.contains(tool),
+                    "{tool} is in an init pack and in NOT_IN_A_PACK; drop it from the list"
+                );
+            }
+            let unplaced: Vec<String> = tool_specs_with(include_hub)
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|t| t["name"].as_str().unwrap().to_string())
+                .filter(|name| {
+                    !named.contains(&name.as_str()) && !NOT_IN_A_PACK.contains(&name.as_str())
+                })
+                .collect();
+            assert!(
+                unplaced.is_empty(),
+                "xerj mcp lists {unplaced:?} (hub={include_hub}), which no init pack teaches; \
+                 add each to a pack in xerj_autoindex::init or to NOT_IN_A_PACK"
+            );
+        }
+    }
+
     /// #2285: Git Bash runs the `sh` installer, which writes `~/.local/bin`.
     /// `get.ps1` writes `%LOCALAPPDATA%\Programs\xerj`. Help that names only
     /// one of those sends the other install looking in the wrong place.
