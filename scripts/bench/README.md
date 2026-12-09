@@ -167,4 +167,5 @@ So that every headline maps to a runnable thing from one place:
 | ES-YAML conformance badge (1444/1454) | the CI suite itself: `engine/tests/es-compat-yaml/` |
 | 55 W / 26 T / 4 L vs Elasticsearch (all 88 cells) | `demo/playbooks/bench-matrix.mjs` -> `demo/playbooks/SCORECARD.md` |
 | int8 quantization recall@10 ~ 0.998 | `docs/examples/vector-quantization/quant_demo.py` (docs in `docs/recipes/vector-quantization.md`) |
+| XERJ's agent-facing search (`xerj_search`, `xerj search`, `xerj prefetch`) is never worse than an agent's first `rg` call: top-1, top-10 file recall, truth line shown, bytes, per scenario (code, docs, feedback records, reference code) | `bash scripts/bench/rg-gate/run.sh dev\|heldout` -> exits 1 with the losing cells first (tolerances and question sets in `scripts/bench/rg-gate/README.md`) |
 | `xerj autoindex --skills` finds the right skill by task among 388 (#2644; top 1 and top 3 counts in its README, every rank in its results file) | `bash scripts/bench/skills-intent.sh` -> `benchmarks/skills-intent/` (pinned MIT skill library, labelled queries, every rank kept) |
