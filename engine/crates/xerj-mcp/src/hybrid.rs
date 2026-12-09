@@ -746,7 +746,10 @@ mod tests {
         );
         assert!(backfilling_indices(&done).is_empty());
         // The auto-mode filter reuses `without_lexical`.
-        let groups = vec![("body".to_string(), vec!["ax-code".to_string(), "ax-docs".to_string()])];
+        let groups = vec![(
+            "body".to_string(),
+            vec!["ax-code".to_string(), "ax-docs".to_string()],
+        )];
         assert_eq!(
             without_lexical(groups, &backfilling_indices(&partial)),
             vec![("body".to_string(), vec!["ax-docs".to_string()])]

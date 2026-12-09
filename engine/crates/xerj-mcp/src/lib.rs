@@ -2555,8 +2555,7 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
                         .collect();
                     semantic_indices.sort_unstable();
                     semantic_indices.dedup();
-                    if let Some(status) =
-                        hybrid::fetch_vector_status(ctx, &semantic_indices).await
+                    if let Some(status) = hybrid::fetch_vector_status(ctx, &semantic_indices).await
                     {
                         let backfilling = hybrid::backfilling_indices(&status);
                         if !backfilling.is_empty() {

@@ -49,7 +49,10 @@ fn field_report_is_its_own_section_ahead_of_optional() {
         "send the field report automatically",
         "Send your field report",
     ] {
-        assert!(!text.contains(old), "the retired auto-send wording is back: {old}");
+        assert!(
+            !text.contains(old),
+            "the retired auto-send wording is back: {old}"
+        );
     }
     assert!(
         !text.contains("ask before sending"),

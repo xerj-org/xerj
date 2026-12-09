@@ -2205,7 +2205,9 @@ mod tests {
     #[test]
     fn help_puts_the_pr_first_and_the_api_second() {
         let help = help_text(true);
-        let pr = help.find("open a GitHub PR").expect("help names the PR path");
+        let pr = help
+            .find("open a GitHub PR")
+            .expect("help names the PR path");
         let api = help
             .find("https://xerj.org/api/field-report (override")
             .expect("help names the API fallback");
