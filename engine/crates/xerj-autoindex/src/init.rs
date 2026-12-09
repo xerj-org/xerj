@@ -135,7 +135,9 @@ other. Restart the selected host after setup. See tools/search-hints/README.md.
 After ordinary init: restart the agent session so it picks up the new files, then
 `xerj autoindex <folder> --prefix <name>` anything you want searchable.
 Pass that same `--prefix <name>` to `xerj search` and `xerj def`; without it
-they search the default `ax` prefix. {hub_next}init also prints the MCP registration line for each client.
+they search the default `ax` prefix. If you index this folder under a prefix of
+your own, run `xerj init` again after: it writes that prefix into the CLAUDE.md
+and AGENTS.md commands. {hub_next}init also prints the MCP registration line for each client.
 
 {verify}
 
@@ -182,9 +184,41 @@ const NOTES_END: &str = "<!-- xerj:end -->";
 /// grep is right. No obligation language (llms.txt study, mistake 1).
 ///
 /// `prefix` is this folder's prefix from the node's catalog, when it is
-/// indexed; the commands then carry it, so they work as written. `url` is
-/// added only when init was pointed at a node other than the default.
+/// indexed. A prefix of the user's own goes into the commands, so they work
+/// as written. With no prefix known the folder may yet be indexed under any
+/// name (init's own next step is `xerj autoindex <folder> --prefix <name>`),
+/// so the section states the rule instead: a bare `xerj search` then answers
+/// "no indices named ax-*" (field report 2026-10-15). A folder known to sit
+/// under the default `ax` prefix gets the same text as an unindexed one:
+/// init, then a plain `xerj autoindex .`, leaves nothing to rewrite. `url`
+/// is added only when init was pointed at a node other than the default.
 fn notes_section(prefix: Option<&str>, url: &str) -> String {
+    let own = prefix.filter(|p| *p != "ax");
+    let flags = notes_flags(prefix, url);
+    let index = format!("xerj autoindex .{flags}");
+    let refresh = if own.is_some() {
+        format!("A stale-index note, or a miss on new code: `{index}`.")
+    } else {
+        format!(
+            "Index this folder with `{index}`, and again after a stale-index note or a miss on new code. \
+             If it was indexed with `--prefix <name>`, pass that same `--prefix <name>` to both commands."
+        )
+    };
+    format!(
+        "{NOTES_BEGIN} (written by `xerj init`; `xerj init --notes --remove` deletes it) -->\n\
+         ## Code search: XERJ\n\n\
+         This project has XERJ, a local code search. Two shell commands, one call each:\n\n\
+         - `xerj search{flags} \"<2-4 keywords>\"`: ranked passages with `path:line`, definitions first. A good first step when you do not know the file or the exact name (\"where is X handled\", \"how does Y work\").\n\
+         - `xerj def{flags} <symbol>`: where a symbol is defined, `path:line` and signature.\n\n\
+         grep or rg is the right tool when you know the exact string or need every occurrence.\n\
+         The ranking matches words, not meaning: use words the code would use. {refresh}\n\
+         {NOTES_END}\n"
+    )
+}
+
+/// The flags the section's commands carry: a prefix of the user's own, and
+/// the node when it is not the default one.
+fn notes_flags(prefix: Option<&str>, url: &str) -> String {
     let mut flags = String::new();
     if let Some(p) = prefix.filter(|p| *p != "ax") {
         flags.push_str(&format!(" --prefix {p}"));
@@ -192,27 +226,7 @@ fn notes_section(prefix: Option<&str>, url: &str) -> String {
     if url != DEFAULT_URL {
         flags.push_str(&format!(" --url {url}"));
     }
-    let state = if prefix.is_some() {
-        "This folder is indexed by XERJ, a local code search."
-    } else {
-        "This project has XERJ, a local code search."
-    };
-    let index = format!("xerj autoindex .{flags}");
-    let refresh = if prefix.is_some() {
-        format!("A stale-index note, or a miss on new code: `{index}`.")
-    } else {
-        format!("Index this folder once: `{index}`. Run it again after a stale-index note.")
-    };
-    format!(
-        "{NOTES_BEGIN} (written by `xerj init`; `xerj init --notes --remove` deletes it) -->\n\
-         ## Code search: XERJ\n\n\
-         {state} Two shell commands, one call each:\n\n\
-         - `xerj search{flags} \"<2-4 keywords>\"`: ranked passages with `path:line`, definitions first. A good first step when you do not know the file or the exact name (\"where is X handled\", \"how does Y work\").\n\
-         - `xerj def{flags} <symbol>`: where a symbol is defined, `path:line` and signature.\n\n\
-         grep or rg is the right tool when you know the exact string or need every occurrence.\n\
-         The ranking matches words, not meaning: use words the code would use. {refresh}\n\
-         {NOTES_END}\n"
-    )
+    flags
 }
 
 /// Byte range of the marked section in `text`, end marker included, or
@@ -346,6 +360,7 @@ fn verify_lines(bin: &str) -> String {
         "Verify:\n\
          \x20 {bin} init --dry-run\n\
          \x20 expected: every file line starts with `kept` (nothing left to write)\n\
+         \x20 `would update` on CLAUDE.md or AGENTS.md: this folder was indexed under its own prefix since; run `{bin} init` once more\n\
          \x20 then, in a new Claude Code session, ask: which xerj commands does CLAUDE.md name?\n\
          \x20 expected: an answer that names `xerj search` and `xerj def`"
     )
@@ -552,7 +567,9 @@ fn closing_message(bin: &str, url: &str, hub: bool) -> String {
         "\ndone. Restart the agent session to pick up the tools, then\n\
          `xerj autoindex <folder> --prefix <name>` anything you want searchable.\n\
          Pass that same `--prefix <name>` to `xerj search` and `xerj def`\n\
-         (without it they search the default `ax` prefix).\n\n\
+         (without it they search the default `ax` prefix).\n\
+         If you index this folder under a prefix of your own, run `xerj init` again\n\
+         after: it writes that prefix into the CLAUDE.md and AGENTS.md commands.\n\n\
          {hub_line}{}\n\n{}",
         mcp_registration(bin, url),
         verify_lines(&shell_quote(bin))
@@ -1325,9 +1342,20 @@ pub(crate) fn run_init_with_platforms(
     //    before CLAUDE.md is touched.
     let section = notes_section(notes.prefix.as_deref(), url);
     let replace = notes.prefix.is_some();
+    let first = out.len();
     out.push(write_notes(&cwd.join("AGENTS.md"), &section, replace, dry)?);
     if notes.claude_md {
         out.push(write_notes(&claude_md_path(cwd), &section, replace, dry)?);
+    }
+    // A section replaced after the folder was indexed makes that file newer
+    // than the index, and `xerj search` / `xerj def` say so on every call
+    // until the next index run. Name the one step that ends it.
+    if !dry && out[first..].iter().any(|l| l.starts_with("  updated ")) {
+        out.push(format!(
+            "  note     the edited files are now newer than the index, so `xerj search` prints a \
+             stale-index note until the next `xerj autoindex .{}` (incremental)",
+            notes_flags(notes.prefix.as_deref(), url)
+        ));
     }
 
     // 6) Auth note — say plainly what will happen at tool-call time (#961).
@@ -2247,9 +2275,11 @@ mod tests {
         assert!(closing.contains("default `ax` prefix"));
         let verify = verify_lines(&shell_quote("/usr/local/bin/xerj"));
         assert!(closing.ends_with(&verify), "{closing}");
-        let last: Vec<&str> = closing.lines().rev().take(4).collect();
-        assert!(last[3].contains("init --dry-run"), "{last:?}");
-        assert!(last[2].contains("expected: every file line starts with `kept`"));
+        assert!(closing.contains("run `xerj init` again"), "{closing}");
+        let last: Vec<&str> = closing.lines().rev().take(5).collect();
+        assert!(last[4].contains("init --dry-run"), "{last:?}");
+        assert!(last[3].contains("expected: every file line starts with `kept`"));
+        assert!(last[2].contains("`would update`") && last[2].contains("init` once more"));
         assert!(last[0].contains("expected: an answer that names `xerj search` and `xerj def`"));
         assert!(usage(true).contains(&verify_lines("xerj")));
     }
@@ -2381,6 +2411,112 @@ mod tests {
         assert_eq!(fs::read_to_string(&path).unwrap(), next);
     }
 
+    /// Field report 2026-10-15, and the order init's own closing text gives:
+    /// `xerj init` first, `xerj autoindex . --prefix myrepo` after. Before the
+    /// folder is indexed no prefix is known, so the section states the rule
+    /// (a bare `xerj search` answered "no indices named ax-*"); the re-run
+    /// the closing text asks for puts the prefix into both commands, and the
+    /// Verify command then prints `kept`.
+    #[test]
+    fn init_then_autoindex_under_a_prefix_leaves_working_commands() {
+        let d = tmp();
+        fs::write(d.path().join("CLAUDE.md"), "# Notes\n").unwrap();
+        run_init_in(d.path(), DEFAULT_URL, false).unwrap();
+        for file in ["CLAUDE.md", "AGENTS.md"] {
+            let text = fs::read_to_string(d.path().join(file)).unwrap();
+            assert!(
+                text.contains("pass that same `--prefix <name>` to both commands"),
+                "{file}:\n{text}"
+            );
+        }
+        // `xerj autoindex . --prefix myrepo` ran: the catalog now has it.
+        let indexed = Notes {
+            claude_md: true,
+            prefix: Some("myrepo".into()),
+        };
+        let stale =
+            run_init_with_platforms(d.path(), DEFAULT_URL, true, true, &[], &indexed).unwrap();
+        for file in ["CLAUDE.md", "AGENTS.md"] {
+            assert!(has_report(&stale, "would update", file), "{stale:?}");
+        }
+        let rerun =
+            run_init_with_platforms(d.path(), DEFAULT_URL, false, true, &[], &indexed).unwrap();
+        for file in ["CLAUDE.md", "AGENTS.md"] {
+            assert!(has_report(&rerun, "updated", file), "{rerun:?}");
+            let text = fs::read_to_string(d.path().join(file)).unwrap();
+            assert!(text.contains("xerj search --prefix myrepo \"<2-4 keywords>\""));
+            assert!(text.contains("xerj def --prefix myrepo <symbol>"));
+            assert!(text.contains("xerj autoindex . --prefix myrepo"));
+            assert!(
+                !text.contains("`xerj search \""),
+                "bare command left:\n{text}"
+            );
+        }
+        // The rewrite makes both files newer than the index: say so once,
+        // with the command that ends the stale-index note.
+        let note: Vec<&String> = rerun.iter().filter(|l| l.starts_with("  note ")).collect();
+        assert_eq!(note.len(), 1, "{rerun:?}");
+        assert!(
+            note[0].contains("`xerj autoindex . --prefix myrepo`"),
+            "{note:?}"
+        );
+        assert!(!stale.iter().any(|l| l.starts_with("  note ")), "{stale:?}");
+        let verify =
+            run_init_with_platforms(d.path(), DEFAULT_URL, true, true, &[], &indexed).unwrap();
+        for l in &verify {
+            assert!(l.starts_with("  kept ") || l.starts_with("  auth "), "{l}");
+        }
+    }
+
+    /// Field report 2026-10-15 (reference-coding agent indexed this repo
+    /// under its own prefix, then searched the default one). The section must
+    /// carry the prefix on the index step and on both query steps when it is
+    /// known, and state the rule when it is not.
+    #[test]
+    fn notes_section_shows_prefix_on_index_and_query() {
+        let unknown = notes_section(None, DEFAULT_URL);
+        assert!(
+            unknown.contains("pass that same `--prefix <name>` to both commands"),
+            "{unknown}"
+        );
+        let known = notes_section(Some("myrepo"), DEFAULT_URL);
+        for step in [
+            "`xerj autoindex . --prefix myrepo`",
+            "`xerj search --prefix myrepo \"<2-4 keywords>\"`",
+            "`xerj def --prefix myrepo <symbol>`",
+        ] {
+            assert!(known.contains(step), "{step}:\n{known}");
+        }
+        assert!(usage(true).contains("run `xerj init` again"));
+    }
+
+    /// The default order with no prefix of the user's own: `xerj init`, then
+    /// `xerj autoindex .` (prefix `ax`). The commands already work as
+    /// written, so the re-run rewrites nothing: CLAUDE.md is not touched and
+    /// the stale-index check has no init-made change to report.
+    #[test]
+    fn init_then_autoindex_under_the_default_prefix_rewrites_nothing() {
+        let d = tmp();
+        run_init_in(d.path(), DEFAULT_URL, false).unwrap();
+        let before = fs::read_to_string(d.path().join("CLAUDE.md")).unwrap();
+        let indexed = Notes {
+            claude_md: true,
+            prefix: Some("ax".into()),
+        };
+        for dry in [true, false] {
+            let lines =
+                run_init_with_platforms(d.path(), DEFAULT_URL, dry, true, &[], &indexed).unwrap();
+            for l in &lines {
+                assert!(l.starts_with("  kept ") || l.starts_with("  auth "), "{l}");
+            }
+        }
+        assert_eq!(
+            fs::read_to_string(d.path().join("CLAUDE.md")).unwrap(),
+            before
+        );
+        assert!(!d.path().join("CLAUDE.md.bak").exists());
+    }
+
     /// `xerj init --notes --remove` gives back the file as it was, deletes a
     /// file that held nothing but the section, and leaves `.bak` copies.
     #[test]
@@ -2477,11 +2613,13 @@ mod tests {
                 assert!(line.chars().count() <= 300, "{line}");
             }
         }
-        // The default prefix and the default node need no flag.
+        // The default prefix and the default node need no flag on the
+        // commands, and a folder known to be under `ax` reads the same as an
+        // unindexed one (nothing to rewrite after a plain `xerj autoindex .`).
         let plain = notes_section(Some("ax"), DEFAULT_URL);
-        assert!(!plain.contains("--prefix") && !plain.contains("--url"));
-        assert!(plain.contains("This folder is indexed by XERJ"));
-        assert!(notes_section(None, DEFAULT_URL).contains("Index this folder once"));
+        assert!(plain.contains("`xerj search \"<2-4 keywords>\"`") && !plain.contains("--url"));
+        assert_eq!(plain, notes_section(None, DEFAULT_URL));
+        assert!(!notes_section(None, DEFAULT_URL).contains("--prefix myrepo"));
         let custom = notes_section(Some("myrepo"), "http://127.0.0.1:9311");
         assert!(custom.contains("xerj autoindex . --prefix myrepo --url http://127.0.0.1:9311"));
     }
