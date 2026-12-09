@@ -6,23 +6,36 @@
 //! for 38 to 55: the agent was pointed at the right file and then had to
 //! Grep and Read it anyway. Each of those calls replays the conversation.
 //!
-//! For the first [`TIERS`]`.len()` file entries this reads the indexed text
-//! of those files (one extra `_search`) and replaces `lines` with the lines
-//! [`xerj_common::answer_lines`] picks: for code, the declaration and the
-//! best matching lines of the definitions that contain the query's terms;
-//! for prose, several short windows. `loc` is unchanged. Any failure leaves
-//! the entry exactly as it was.
+//! For the first file entries this reads the indexed text of those files
+//! (one `_search` per file, concurrently, sections ranked by the query) and
+//! replaces `lines` with the lines [`xerj_common::answer_lines`] picks: for
+//! code (first [`TIERS`]`.len()` entries), the declaration and the best
+//! matching lines of the definitions that contain the query's terms; for
+//! prose (first [`PROSE_BUDGETS`]`.len()` entries), the paragraphs and items
+//! that answer under their heading trail, within a byte budget per entry.
+//! When a long prose file was read in part and a picked line's heading was
+//! not among the sections read, one more read per such file fetches the
+//! sections above it. `loc` is unchanged. Any failure leaves the entry
+//! exactly as it was.
 
 use serde_json::{json, Value};
-use xerj_common::answer_lines::{self, FileLines, Symbol, TIERS};
+use xerj_common::answer_lines::{self, FileLines, Symbol, PROSE_BUDGETS, TIERS};
 
 use crate::Ctx;
 
 /// Longest line kept, in characters (the compact reply's own limit).
 const MAX_LINE_CHARS: usize = 160;
 /// Most documents read for the deepened files. A code file is one document;
-/// a prose file is one per section.
-const MAX_DOCS: usize = 400;
+/// a prose file is one per section (CHANGELOG.md of this repository is 620).
+const MAX_DOCS: usize = 600;
+/// Lines above a picked line read to find its heading in a long file, and
+/// the most sections that read returns (sections overlap, about 22 new lines
+/// each on CHANGELOG.md: 60 cover about 1,300 lines).
+const TRAIL_REACH: u32 = 1000;
+const TRAIL_DOCS: usize = 60;
+/// Picked lines per file whose heading is looked for, and files.
+const TRAIL_LINES: usize = 4;
+const TRAIL_FILES: usize = 4;
 
 /// `path` of a compact entry's `loc` (`path:line` or `path`).
 #[cfg(test)]
@@ -105,58 +118,229 @@ fn doc_is(source: &Value, path: &str) -> bool {
             .is_some_and(|a| a.iter().any(|p| p.as_str() == Some(path)))
 }
 
-/// The request that reads the indexed text of `paths`: every prose window
-/// of a file, but of a source file only the code document (or, for a long
-/// file indexed as sections, the one section) that holds the entry's line.
-/// Without that, three long files could be 400+ sections and megabytes.
-pub(crate) fn text_request(paths: &[(&str, Option<u32>)]) -> Value {
-    let on_path = |p: &str| {
-        json!({"bool": {"should": [
-            {"term": {"ax_path": p}},
-            {"term": {"ax_paths": p}}
-        ], "minimum_should_match": 1}})
-    };
-    let code_locator = || {
-        json!([
-            {"term": {"ax_locator": "code"}},
-            {"prefix": {"ax_locator": "code@"}}
-        ])
-    };
-    let mut per_path = Vec::new();
-    for &(p, line) in paths {
-        // Prose (and any other non-code record of the file): all of it.
-        per_path.push(json!({"bool": {
-            "filter": [on_path(p)],
-            "must_not": code_locator()
-        }}));
+/// The documents of file `p`.
+fn on_path(p: &str) -> Value {
+    json!({"bool": {"should": [
+        {"term": {"ax_path": p}},
+        {"term": {"ax_paths": p}}
+    ], "minimum_should_match": 1}})
+}
+
+fn code_locator() -> Value {
+    json!([
+        {"term": {"ax_locator": "code"}},
+        {"prefix": {"ax_locator": "code@"}}
+    ])
+}
+
+/// The clauses that select one reply entry's documents: every prose section
+/// (and any other non-code record) of the file, and, for the first
+/// [`TIERS`] entries of a source file, only the code document (or, for a
+/// long file indexed as sections, the one section) that holds the entry's
+/// line. Without that, a long file could be hundreds of sections and
+/// megabytes.
+fn entry_clauses(p: &str, line: Option<u32>, code: bool) -> Vec<Value> {
+    let mut out = vec![json!({"bool": {
+        "filter": [on_path(p)],
+        "must_not": code_locator()
+    }})];
+    if code {
         match line {
             Some(l) => {
-                per_path.push(json!({"bool": {"filter": [
+                out.push(json!({"bool": {"filter": [
                     on_path(p),
                     {"bool": {"should": code_locator(), "minimum_should_match": 1}},
                     {"range": {"start_line": {"lte": l}}},
                     {"range": {"end_line": {"gte": l}}}
                 ]}}));
                 // An older index stored no span on the code document.
-                per_path.push(json!({"bool": {
+                out.push(json!({"bool": {
                     "filter": [on_path(p), {"term": {"ax_locator": "code"}}],
                     "must_not": [{"exists": {"field": "end_line"}}]
                 }}));
             }
-            None => per_path.push(json!({"bool": {"filter": [
+            None => out.push(json!({"bool": {"filter": [
                 on_path(p),
                 {"term": {"ax_locator": "code"}}
             ]}})),
         }
     }
+    out
+}
+
+/// The one request that reads the indexed text of the reply's first
+/// entries, `(path, cited line, read code)` each.
+///
+/// The documents are ranked by the query (a `should` beside the filters),
+/// so when the files hold more than [`MAX_DOCS`] documents, a changelog
+/// among them, the cap drops sections that match nothing rather than an
+/// arbitrary set. One request, not one per file: on the rank-eval node
+/// each `_search` over the `corp-*` pattern costs about 0.4 s whatever its
+/// size, and ten concurrent ones took 3 s.
+pub(crate) fn text_request(entries: &[(&str, Option<u32>, bool)], query: &str) -> Value {
+    let clauses: Vec<Value> = entries
+        .iter()
+        .flat_map(|&(p, line, code)| entry_clauses(p, line, code))
+        .collect();
     json!({
         "size": MAX_DOCS,
-        "query": {"bool": {"filter": [
-            {"bool": {"should": per_path, "minimum_should_match": 1}},
-            {"exists": {"field": "body"}}
-        ]}},
+        "query": {"bool": {
+            "filter": [
+                {"bool": {"should": clauses, "minimum_should_match": 1}},
+                {"exists": {"field": "body"}}
+            ],
+            "should": [{"match": {"body": {"query": query}}}]
+        }},
         "_source": ["ax_path", "ax_paths", "ax_locator", "body", "symbols", "start_line", "end_line"]
     })
+}
+
+/// The request that reads the sections above the picked lines of prose
+/// files that were read in part, `(path, lines)` each, so the headings those
+/// lines sit under are known.
+pub(crate) fn trail_request(wanted: &[(String, Vec<u32>)]) -> Value {
+    let clauses: Vec<Value> = wanted
+        .iter()
+        .flat_map(|(path, lines)| {
+            lines.iter().map(move |&l| {
+                json!({"bool": {"filter": [
+                    on_path(path),
+                    {"range": {"start_line": {
+                        "gte": l.saturating_sub(TRAIL_REACH),
+                        "lte": l
+                    }}}
+                ]}})
+            })
+        })
+        .collect();
+    json!({
+        "size": TRAIL_DOCS * wanted.len().max(1),
+        "query": {"bool": {
+            "filter": [
+                {"exists": {"field": "body"}},
+                {"bool": {"should": clauses, "minimum_should_match": 1}}
+            ],
+            "must_not": code_locator()
+        }},
+        "sort": [{"start_line": {"order": "desc"}}],
+        "_source": ["ax_path", "ax_paths", "ax_locator", "body", "start_line", "end_line"]
+    })
+}
+
+/// What one reply entry's file is, from the documents read for it.
+enum Text {
+    /// Source code: its text and its definitions.
+    Code(FileLines, Vec<Symbol>),
+    /// Prose sections with line numbers.
+    Prose(FileLines),
+    /// Anything else with a body (no line numbers on its sections).
+    Other(FileLines),
+}
+
+/// The file of entry `(path, line, index)` from `docs`, or `None` when no
+/// document of it has a body.
+fn text_of(docs: &[Value], path: &str, line: Option<u32>, index: Option<&str>) -> Option<Text> {
+    let mut file = FileLines::default();
+    let mut symbols: Vec<Symbol> = Vec::new();
+    let (mut code, mut numbered, mut unnumbered) = (false, false, false);
+    for doc in docs {
+        let Some(source) = doc.get("_source") else {
+            continue;
+        };
+        if !doc_is(source, path) {
+            continue;
+        }
+        if index.is_some_and(|i| doc.get("_index").and_then(Value::as_str) != Some(i)) {
+            continue;
+        }
+        let is_code = is_code_doc(source);
+        if is_code && !code_doc_holds(source, line) {
+            continue;
+        }
+        let Some(body) = source.get("body").and_then(Value::as_str) else {
+            continue;
+        };
+        let start = source
+            .get("start_line")
+            .and_then(Value::as_u64)
+            .and_then(|n| u32::try_from(n).ok());
+        code |= is_code;
+        if !is_code {
+            if start.is_some() {
+                numbered = true;
+            } else {
+                unnumbered = true;
+            }
+        }
+        file.add(start.unwrap_or(1), body);
+        // A section lists only its own definitions; a whole file or a
+        // prose window repeats the file's. Keep each span once.
+        for symbol in symbols_of(source) {
+            if !symbols
+                .iter()
+                .any(|s| s.start == symbol.start && s.name == symbol.name)
+            {
+                symbols.push(symbol);
+            }
+        }
+    }
+    if file.is_empty() {
+        None
+    } else if code {
+        Some(Text::Code(file, symbols))
+    } else if numbered && !unnumbered {
+        Some(Text::Prose(file))
+    } else {
+        Some(Text::Other(file))
+    }
+}
+
+/// `(path, cited line, index)` of the first entries that carry a `loc`.
+fn entries(hits: &[Value]) -> Vec<(String, Option<u32>, Option<String>)> {
+    hits.iter()
+        .filter_map(|entry| {
+            let (path, line) = loc_parts(entry)?;
+            let index = entry
+                .get("index")
+                .and_then(Value::as_str)
+                .map(str::to_string);
+            Some((path.to_string(), line, index))
+        })
+        .take(PROSE_BUDGETS.len())
+        .collect()
+}
+
+/// For each prose entry whose picked lines sit under a heading that was not
+/// read (a long file read in part), the path and those lines.
+pub(crate) fn trails_wanted(
+    hits: &[Value],
+    docs: &[Value],
+    query: &str,
+) -> Vec<(String, Vec<u32>)> {
+    let terms = answer_lines::query_terms(query);
+    let mut out = Vec::new();
+    if terms.is_empty() {
+        return out;
+    }
+    for (k, (path, line, index)) in entries(hits).into_iter().enumerate() {
+        let Some(Text::Prose(file)) = text_of(docs, &path, line, index.as_deref()) else {
+            continue;
+        };
+        let shown = answer_lines::pick_prose(&file, &terms, PROSE_BUDGETS[k], MAX_LINE_CHARS);
+        let mut lines: Vec<u32> = Vec::new();
+        for l in shown {
+            if !answer_lines::section_known(&file, l)
+                && !lines.iter().any(|&x| x <= l && l - x < TRAIL_REACH / 2)
+            {
+                lines.push(l);
+            }
+        }
+        lines.truncate(TRAIL_LINES);
+        if !lines.is_empty() {
+            out.push((path, lines));
+        }
+    }
+    out
 }
 
 /// Rewrite the first entries of `hits` from the documents in `docs`.
@@ -167,63 +351,40 @@ pub(crate) fn apply(hits: &mut [Value], docs: &[Value], query: &str) -> usize {
         return 0;
     }
     let mut changed = 0;
-    let mut tier = 0;
+    let mut k = 0;
     for entry in hits.iter_mut() {
-        if tier >= TIERS.len() {
+        if k >= PROSE_BUDGETS.len() {
             break;
         }
         let Some((path, line)) = loc_parts(entry).map(|(p, l)| (p.to_string(), l)) else {
             continue;
         };
-        let depth = &TIERS[tier];
-        tier += 1;
+        let rank = k;
+        k += 1;
         let index = entry
             .get("index")
             .and_then(Value::as_str)
             .map(str::to_string);
-        let mut file = FileLines::default();
-        let mut symbols: Vec<Symbol> = Vec::new();
-        for doc in docs {
-            let Some(source) = doc.get("_source") else {
-                continue;
-            };
-            if !doc_is(source, &path) {
-                continue;
+        let lines = match text_of(docs, &path, line, index.as_deref()) {
+            Some(Text::Prose(file)) => {
+                let shown =
+                    answer_lines::pick_prose(&file, &terms, PROSE_BUDGETS[rank], MAX_LINE_CHARS);
+                (!shown.is_empty())
+                    .then(|| answer_lines::render_prose(&file, &shown, MAX_LINE_CHARS))
             }
-            if index
-                .as_deref()
-                .is_some_and(|i| doc.get("_index").and_then(Value::as_str) != Some(i))
-            {
-                continue;
+            Some(Text::Code(file, symbols)) if rank < TIERS.len() => {
+                let shown = answer_lines::pick(&file, &symbols, &terms, &TIERS[rank]);
+                (!shown.is_empty()).then(|| answer_lines::render(&file, &shown, MAX_LINE_CHARS))
             }
-            if is_code_doc(source) && !code_doc_holds(source, line) {
-                continue;
+            Some(Text::Other(file)) if rank < TIERS.len() => {
+                let shown = answer_lines::pick(&file, &[], &terms, &TIERS[rank]);
+                (!shown.is_empty()).then(|| answer_lines::render(&file, &shown, MAX_LINE_CHARS))
             }
-            let Some(body) = source.get("body").and_then(Value::as_str) else {
-                continue;
-            };
-            let start = source
-                .get("start_line")
-                .and_then(Value::as_u64)
-                .and_then(|n| u32::try_from(n).ok())
-                .unwrap_or(1);
-            file.add(start, body);
-            // A section lists only its own definitions; a whole file or a
-            // prose window repeats the file's. Keep each span once.
-            for symbol in symbols_of(source) {
-                if !symbols
-                    .iter()
-                    .any(|s| s.start == symbol.start && s.name == symbol.name)
-                {
-                    symbols.push(symbol);
-                }
-            }
-        }
-        let shown = answer_lines::pick(&file, &symbols, &terms, depth);
-        if shown.is_empty() {
+            _ => None,
+        };
+        let Some(lines) = lines else {
             continue;
-        }
-        let lines = answer_lines::render(&file, &shown, MAX_LINE_CHARS);
+        };
         if let Some(obj) = entry.as_object_mut() {
             obj.insert("lines".into(), json!(lines));
             // The lines `also` pointed at are on screen now.
@@ -234,35 +395,46 @@ pub(crate) fn apply(hits: &mut [Value], docs: &[Value], query: &str) -> usize {
     changed
 }
 
+/// The `hits` of one `_search` answer (empty on a failure).
+async fn read(ctx: &Ctx, index: &str, body: &Value) -> Vec<Value> {
+    crate::hybrid::post_json(
+        ctx,
+        &format!("/{index}/_search?ignore_unavailable=true"),
+        body,
+    )
+    .await
+    .ok()
+    .and_then(|resp| {
+        resp.pointer("/hits/hits")
+            .and_then(Value::as_array)
+            .cloned()
+    })
+    .unwrap_or_default()
+}
+
 /// Deepen the first file entries of a compact reply in place.
 pub(crate) async fn run(ctx: &Ctx, value: &mut Value, query: &str, index: &str) {
     let Some(hits) = value.get_mut("hits").and_then(Value::as_array_mut) else {
         return;
     };
-    let paths: Vec<(String, Option<u32>)> = hits
-        .iter()
-        .filter_map(loc_parts)
-        .take(TIERS.len())
-        .map(|(p, l)| (p.to_string(), l))
-        .collect();
-    if paths.is_empty() {
+    let wanted = entries(hits);
+    if wanted.is_empty() {
         return;
     }
-    let refs: Vec<(&str, Option<u32>)> = paths.iter().map(|(p, l)| (p.as_str(), *l)).collect();
-    let Ok(resp) = crate::hybrid::post_json(
-        ctx,
-        &format!("/{index}/_search?ignore_unavailable=true"),
-        &text_request(&refs),
-    )
-    .await
-    else {
+    let refs: Vec<(&str, Option<u32>, bool)> = wanted
+        .iter()
+        .enumerate()
+        .map(|(k, (path, line, _))| (path.as_str(), *line, k < TIERS.len()))
+        .collect();
+    let mut docs = read(ctx, index, &text_request(&refs, query)).await;
+    if docs.is_empty() {
         return;
-    };
-    let docs = resp
-        .pointer("/hits/hits")
-        .and_then(Value::as_array)
-        .cloned()
-        .unwrap_or_default();
+    }
+    let mut trails = trails_wanted(hits, &docs, query);
+    trails.truncate(TRAIL_FILES);
+    if !trails.is_empty() {
+        docs.extend(read(ctx, index, &trail_request(&trails)).await);
+    }
     apply(hits, &docs, query);
 }
 
@@ -369,12 +541,87 @@ mod tests {
 
     #[test]
     fn the_text_request_narrows_code_to_the_cited_section() {
-        let req = text_request(&[("src/index.rs", Some(4)), ("docs/a.md", None)]);
+        let req = text_request(&[("src/index.rs", Some(4), true)], "flush wal");
         let s = req.to_string();
         assert!(s.contains(r#"{"range":{"start_line":{"lte":4}}}"#), "{s}");
         assert!(s.contains(r#"{"range":{"end_line":{"gte":4}}}"#), "{s}");
         assert!(s.contains(r#""prefix":{"ax_locator":"code@"}"#), "{s}");
         assert_eq!(req["_source"].as_array().unwrap().len(), 7);
+        // Sections are ranked by the query, so a long file returns the
+        // ones that match.
+        assert_eq!(
+            req["query"]["bool"]["should"][0]["match"]["body"]["query"],
+            "flush wal"
+        );
+        // Past the first three entries only prose is read.
+        let s = text_request(&[("docs/a.md", None, false)], "q").to_string();
+        assert!(!s.contains(r#"{"term":{"ax_locator":"code"}}]}}"#), "{s}");
+        assert!(!s.contains(r#""range""#), "{s}");
+    }
+
+    #[test]
+    fn the_trail_request_reads_the_lines_above() {
+        let req = trail_request(&[("CHANGELOG.md".to_string(), vec![5000, 300])]);
+        let s = req.to_string();
+        assert!(
+            s.contains(r#"{"range":{"start_line":{"gte":4000,"lte":5000}}}"#),
+            "{s}"
+        );
+        assert!(
+            s.contains(r#"{"range":{"start_line":{"gte":0,"lte":300}}}"#),
+            "{s}"
+        );
+        assert_eq!(req["sort"][0]["start_line"]["order"], "desc");
+        assert_eq!(req["size"], TRAIL_DOCS);
+    }
+
+    #[test]
+    fn a_long_prose_file_read_in_part_asks_for_its_headings_then_shows_them() {
+        // The matching paragraph was read; the release heading 300 lines up
+        // was not.
+        let section = |start: u64, body: &str| json!({"_index": "corp-docs", "_source": {"ax_path": "CHANGELOG.md", "ax_locator": format!("s{start}"), "start_line": start, "body": body}});
+        let mut docs = vec![section(
+            400,
+            "- The proposed name lane was dropped because it\n  cost +135% took p50.",
+        )];
+        let query = "which ranking lane was dropped";
+        let hits = vec![json!({"loc": "CHANGELOG.md:400", "lines": "400: x"})];
+        let wanted = trails_wanted(&hits, &docs, query);
+        assert_eq!(wanted, vec![("CHANGELOG.md".to_string(), vec![400])]);
+        // The trail read returns the sections above, heading included.
+        docs.push(section(
+            100,
+            "## [1.0.0-rc.104] - 2026-11-30\n\n### Changed\n",
+        ));
+        let mut filler = String::new();
+        for _ in 103..400 {
+            filler.push_str("other text\n");
+        }
+        docs.push(section(103, &filler));
+        let mut hits = hits;
+        assert!(trails_wanted(&hits, &docs, query).is_empty());
+        assert_eq!(apply(&mut hits, &docs, query), 1);
+        let lines = hits[0]["lines"].as_str().unwrap();
+        assert!(lines.starts_with("100: ## [1.0.0-rc.104] - 2026-11-30\n102: ### Changed\n400: - The proposed name lane was dropped"), "{lines}");
+    }
+
+    #[test]
+    fn prose_past_the_third_entry_is_picked_and_code_is_not() {
+        let docs = vec![
+            json!({"_index": "corp-docs", "_source": {"ax_path": "d.md", "start_line": 1, "body": "# Retention\n\nLogs are kept 30 days."}}),
+            json!({"_index": "corp-docs", "_source": {"ax_path": "e.rs", "ax_locator": "code", "start_line": 1, "end_line": 1, "body": "fn retention() {}"}}),
+        ];
+        let mut hits: Vec<Value> = (0..3)
+            .map(|i| json!({"loc": format!("x{i}.md:1"), "lines": "1: x"}))
+            .collect();
+        hits.push(json!({"loc": "d.md:3", "lines": "3: Logs are kept 30 days."}));
+        hits.push(json!({"loc": "e.rs:1", "lines": "1: fn retention() {}"}));
+        assert_eq!(apply(&mut hits, &docs, "how long is retention for logs"), 1);
+        assert_eq!(
+            hits[3]["lines"],
+            "1: # Retention\n3: Logs are kept 30 days."
+        );
+        assert_eq!(hits[4]["lines"], "1: fn retention() {}");
     }
 
     #[test]
