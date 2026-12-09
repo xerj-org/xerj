@@ -766,7 +766,12 @@ fn default_install_owns_three_groups_and_upgrades_or_removes_cleanly() {
     fs::write(p.path().join(SETTINGS), encode(&edited).unwrap()).unwrap();
     assert!(install_default(p.path(), true).is_err());
     fs::write(p.path().join(SETTINGS), &before).unwrap();
-    install_default(p.path(), true).unwrap();
+    let removed = install_default(p.path(), true).unwrap();
+    // A version-2 removal names hooks, not the v1 hint's single event.
+    assert_eq!(
+        removed[0],
+        "disabled Claude Code search hooks (loopback only)"
+    );
     assert_eq!(settings_of(p.path()), foreign);
 }
 

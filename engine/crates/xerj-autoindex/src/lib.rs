@@ -64,10 +64,10 @@ pub mod resources;
 pub mod sdd;
 pub mod search;
 pub mod search_hints;
-/// The Bash wait-loop guard of the Claude Code hooks (`xerj init --hooks`).
-pub mod shell_guard;
 mod session_memory;
 pub mod sessions;
+/// The Bash wait-loop guard of the Claude Code hooks (`xerj init --hooks`).
+pub mod shell_guard;
 pub mod skills;
 pub mod sniff;
 pub mod source;

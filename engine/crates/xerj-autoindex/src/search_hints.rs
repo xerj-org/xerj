@@ -459,29 +459,33 @@ fn configure_with(
         (false, true) => "disabled",
         (false, false) => "enabled",
     };
-    let mut lines = vec![if modes == Modes::HINT || remove {
-        format!(
-            "{verb} {} search hints ({}; loopback only)",
-            host.label(),
-            host.event()
-        )
-    } else {
-        let what: Vec<&str> = [
-            (modes.prefetch, "prefetch (UserPromptSubmit)"),
-            (modes.compact, "compact (PostToolUse Grep)"),
-            (modes.hint, "hint"),
-            (modes.guard, "shell guard (PreToolUse Bash)"),
-        ]
-        .iter()
-        .filter(|(on, _)| *on)
-        .map(|(_, s)| *s)
-        .collect();
-        format!(
-            "{verb} {} search hooks: {} (loopback only)",
-            host.label(),
-            what.join(", ")
-        )
-    }];
+    let mut lines = vec![
+        if remove && previous.as_ref().is_some_and(|p| p.version == 2) {
+            format!("{verb} {} search hooks (loopback only)", host.label())
+        } else if modes == Modes::HINT || remove {
+            format!(
+                "{verb} {} search hints ({}; loopback only)",
+                host.label(),
+                host.event()
+            )
+        } else {
+            let what: Vec<&str> = [
+                (modes.prefetch, "prefetch (UserPromptSubmit)"),
+                (modes.compact, "compact (PostToolUse Grep)"),
+                (modes.hint, "hint"),
+                (modes.guard, "shell guard (PreToolUse Bash)"),
+            ]
+            .iter()
+            .filter(|(on, _)| *on)
+            .map(|(_, s)| *s)
+            .collect();
+            format!(
+                "{verb} {} search hooks: {} (loopback only)",
+                host.label(),
+                what.join(", ")
+            )
+        },
+    ];
     lines.push(format!(
         "Use xerj init --hooks{} --remove to disable; private backups/counters remain in {}/",
         host.flag(),
