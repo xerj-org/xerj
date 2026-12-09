@@ -272,7 +272,11 @@ fn citation(hit: &Value) -> Result<Value, String> {
             }
         }
     }
-    for key in ["match_line", "match_lines"] {
+    for key in [
+        "match_line",
+        "match_lines",
+        xerj_autoindex::context::CONTEXT_FIELD,
+    ] {
         if let Some(v) = hit.get(key) {
             out.insert(key.into(), v.clone());
         }

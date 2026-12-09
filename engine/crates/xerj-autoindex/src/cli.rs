@@ -290,6 +290,8 @@ pub enum Cmd {
     Map(MapCfg),
     Status(StatusCfg),
     Remove(RemoveCfg),
+    /// `xerj autoindex context add|list|rm` (#3802).
+    Context(crate::context::ContextCfg),
     /// Boxed for the same reason as `Index`.
     Watch(Box<WatchCfg>),
     /// `autoindex <path> --facts <namespace>`: table rows written as XERJ
@@ -374,6 +376,7 @@ pub fn help_text_with(feedback: bool) -> String {
 \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20finalize, its journal gone) drops the live <P>-*\n\
 \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20indices that no catalog row names.\n\
          \x20\x20\x20\x20xerj autoindex status [OPTIONS]       resume-journal + index progress view\n\
+         \x20\x20\x20\x20xerj autoindex context <add|list|rm> ... attach, list, or remove folder/prefix context notes\n\
          \x20\x20\x20\x20xerj autoindex s3://bucket/prefix --watch [OPTIONS]\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20poll object storage and emit a change feed\n\
          \x20\x20\x20\x20xerj autoindex <PATH> --facts <NAMESPACE> [--key <COL>] [--subject <COL>] [--table <T>]\n\
@@ -925,7 +928,7 @@ pub fn help_text_with(feedback: bool) -> String {
 /// var is the fallback, an empty env var counts as unset. Kept pure (the
 /// env value is passed in) so tests can pin the precedence without touching
 /// process environment, which other tests read concurrently.
-fn resolve_ca_cert(flag: Option<PathBuf>, env: Option<String>) -> Option<PathBuf> {
+pub(crate) fn resolve_ca_cert(flag: Option<PathBuf>, env: Option<String>) -> Option<PathBuf> {
     flag.or_else(|| env.filter(|s| !s.is_empty()).map(PathBuf::from))
 }
 
@@ -1020,6 +1023,9 @@ pub fn parse(args: Vec<String>) -> Result<Cmd, String> {
     // the indexing flags below apply to it.
     if args.iter().any(|a| a == "--facts") {
         return crate::facts_rows::parse_args(&args).map(|c| Cmd::Facts(Box::new(c)));
+    }
+    if crate::context::is_context_command(&args) {
+        return crate::context::parse_args(&args).map(Cmd::Context);
     }
     let mut it = args.into_iter().peekable();
     let mut folder: Option<PathBuf> = None;

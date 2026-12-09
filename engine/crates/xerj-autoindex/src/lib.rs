@@ -16,6 +16,7 @@ pub mod catalog;
 pub mod cli;
 pub mod coerce;
 mod content;
+pub mod context;
 pub mod correlate;
 mod dataless;
 pub mod dataset;
@@ -631,7 +632,7 @@ fn dataset_mapping_body(dataset: &PlanDataset, extra: &[infer::FieldSpec]) -> Va
     create_body
 }
 
-fn ensure_generation_catalog_mapping(es: &Es, pr: &Progress) -> Result<()> {
+pub(crate) fn catalog_create_body_with_additive_props() -> Value {
     let mut catalog_create_body = catalog::catalog_mapping();
     catalog_create_body["mappings"]["properties"]["duplicate_of"] = json!({"type": "keyword"});
     // #755: the corpus-scope field rides here, beside `duplicate_of`, and NOT
@@ -642,6 +643,17 @@ fn ensure_generation_catalog_mapping(es: &Es, pr: &Progress) -> Result<()> {
     // hashed, so the field is installed on every run without moving the digest.
     catalog_create_body["mappings"]["properties"][catalog::CORPUS_SCOPE_FIELD] =
         json!({"type": "keyword"});
+    catalog_create_body
+}
+
+pub(crate) fn ensure_catalog_index_ready(es: &Es) -> Result<()> {
+    let catalog_create_body = catalog_create_body_with_additive_props();
+    es.ensure_index(catalog::CATALOG_INDEX, &catalog_create_body)
+        .context("ensure autoindex catalog index")
+}
+
+fn ensure_generation_catalog_mapping(es: &Es, pr: &Progress) -> Result<()> {
+    let catalog_create_body = catalog_create_body_with_additive_props();
     let catalog_update_body = json!({
         "properties": catalog_create_body["mappings"]["properties"].clone()
     });
@@ -2676,6 +2688,7 @@ pub fn run_cli() -> i32 {
         Cmd::Map(cfg) => run_map(cfg),
         Cmd::Status(cfg) => run_status(cfg),
         Cmd::Remove(cfg) => run_remove(cfg),
+        Cmd::Context(cfg) => context::run(cfg),
         Cmd::Watch(cfg) => objwatch::run::run(*cfg),
         Cmd::Facts(cfg) => facts_rows::run(*cfg),
     };

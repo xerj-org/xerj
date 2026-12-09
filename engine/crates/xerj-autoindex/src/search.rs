@@ -1684,6 +1684,14 @@ pub fn run_search_cli() -> i32 {
             ""
         };
         println!("\n─── {loc}{tag}  (score {score:.2}{archived})");
+        if let Some(ctx) = h
+            .get(crate::context::CONTEXT_FIELD)
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+        {
+            println!("    context: {}", ctx.replace(['\r', '\n'], " "));
+        }
         // Passage-first: `_passage` is the engine's matching snippet (an
         // array-wrapped object with a text payload); `code` is the symbol
         // declaration. Never the whole file body — that is the 9x token flood

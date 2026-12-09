@@ -263,7 +263,11 @@ fn locator_stub(hit: &Value) -> Value {
     // #2266: the citation line is computed on the hit, not stored. A locator
     // that drops it puts the agent back to counting lines in a passage the
     // budget just removed.
-    for k in ["match_line", "match_lines"] {
+    for k in [
+        "match_line",
+        "match_lines",
+        xerj_autoindex::context::CONTEXT_FIELD,
+    ] {
         if let Some(v) = hit.get(k).filter(|v| !v.is_null()) {
             stub.insert(k.to_string(), v.clone());
         }
