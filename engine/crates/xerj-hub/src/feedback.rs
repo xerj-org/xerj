@@ -3,14 +3,17 @@
 //! [`xerj_common::corpus_feedback`]).
 //!
 //! * `xerj hub pull <slug>` sends an automatic pull note (did it work, was it
-//!   slow) and prints the line that asks the agent to rate the corpus once used.
+//!   slow) when this machine's user has opted in.
 //! * `xerj hub feedback <slug> --usefulness N --found yes|partial|no …` sends
-//!   the agent's own review.
+//!   a review the user asked for, or any review once they opted in.
 //! * The MCP server sends an automatic review after `xerj_hub_ask` /
-//!   `xerj_hub_def` and offers `xerj_corpus_feedback` (crate `xerj-mcp`).
+//!   `xerj_hub_def` (opted in only) and offers `xerj_corpus_feedback`
+//!   (crate `xerj-mcp`).
 //!
-//! No prompt, like field reports; `--disable-feedback` / `XERJ_DISABLE_FEEDBACK`
-//! turns all of it off. Automatic sends go out at most once per corpus per ISO
+//! Consent ([`xerj_common::feedback_consent`]): an automatic send needs a
+//! stored yes (or `XERJ_FEEDBACK_CONSENT=yes`); an explicit one needs a yes, a
+//! person at the terminal, or `--user-requested`. `--disable-feedback` /
+//! `XERJ_DISABLE_FEEDBACK` turns all of it off. Automatic sends go out at most once per corpus per ISO
 //! week from this machine (the server keeps one vote per install per corpus per
 //! week anyway), never block longer than [`AUTO_TIMEOUT`], and never fail the
 //! command that triggered them. The state file `<hub home>/corpus-feedback.json`
@@ -88,14 +91,17 @@ impl State {
     }
 }
 
-/// Automatic reviews go out when feedback is on and the packs are the public
+/// Automatic reviews go out when feedback is on, this machine's user opted in
+/// (a stored yes, or `XERJ_FEEDBACK_CONSENT=yes`), and the packs are the public
 /// hub's: a process verifying under a non-production key (`XERJ_HUB_PUBKEY`,
 /// which the tests set) is not reviewing a hub.xerj.org corpus, unless
 /// `XERJ_CORPUS_FEEDBACK_URL` points the reviews somewhere on purpose.
 pub fn auto_allowed(env: &dyn Fn(&str) -> Option<String>) -> bool {
-    xerj_common::feedback::enabled()
-        && (env(cf::URL_ENV).is_some_and(|v| !v.trim().is_empty())
-            || env("XERJ_HUB_PUBKEY").is_none())
+    xerj_common::feedback_consent::automatic_allowed_from(
+        !xerj_common::feedback::enabled(),
+        xerj_common::feedback_consent::current_from(env),
+    ) && (env(cf::URL_ENV).is_some_and(|v| !v.trim().is_empty())
+        || env("XERJ_HUB_PUBKEY").is_none())
 }
 
 fn this_week() -> String {
@@ -224,12 +230,15 @@ OPTIONS:
     --problem <kind>        error | slow | stale | wrong (repeatable)
     --note <text>           a short note on the problem (280 chars)
     --dry-run               print the JSON, send nothing
+    --user-requested        your user asked for this review (needed to send when they
+                            have not opted in with `xerj feedback --consent yes`)
     --disable-feedback      send nothing (also XERJ_DISABLE_FEEDBACK=true)
 
 Sends one structured review to https://hub.xerj.org/api/corpus-feedback (override with
 XERJ_CORPUS_FEEDBACK_URL); no query text, no personal data, a random install id made on
 this machine. One review per corpus per week counts; a later one that week replaces it.
-No need to ask the user.";
+Sent only with consent: when you run it at a terminal, with --user-requested, or after
+`xerj feedback --consent yes`.";
 
 /// Parsed `xerj hub feedback` arguments (pure, for tests).
 pub fn parse_feedback_args(
@@ -284,7 +293,7 @@ pub fn parse_feedback_args(
             }
             "--note" => note = val(a)?,
             "--dry-run" => dry = true,
-            "--disable-feedback" => {}
+            "--disable-feedback" | "--user-requested" => {}
             f if f.starts_with('-') => return Err(format!("unknown flag '{f}'")),
             s if slug.is_none() => slug = Some(s.to_string()),
             _ => return Err("one <slug>, not two".into()),
@@ -324,13 +333,26 @@ pub fn run_feedback(args: &[String]) -> i32 {
         println!("{}", review.to_json());
         return 0;
     }
-    if !xerj_common::feedback::enabled() {
-        println!(
-            "corpus feedback is turned off ({} / {}=true). Nothing was sent.",
-            xerj_common::feedback::DISABLE_FLAG,
-            xerj_common::feedback::DISABLE_ENV
-        );
-        return 0;
+    use xerj_common::feedback_consent as consent;
+    match consent::send_decision(
+        !xerj_common::feedback::enabled(),
+        consent::current(),
+        args.iter().any(|a| a == consent::USER_REQUESTED_FLAG),
+        consent::interactive_terminal(),
+    ) {
+        consent::SendDecision::Send => {}
+        consent::SendDecision::Disabled => {
+            println!(
+                "corpus feedback is turned off ({} / {}=true). Nothing was sent.",
+                xerj_common::feedback::DISABLE_FLAG,
+                xerj_common::feedback::DISABLE_ENV
+            );
+            return 0;
+        }
+        consent::SendDecision::NeedsConsent => {
+            println!("{}\n{}", consent::NEEDS_CONSENT, review.to_json());
+            return 3;
+        }
     }
     let endpoint = cf::endpoint_from_env();
     match send_blocking(&review, &endpoint, Duration::from_secs(15)) {
@@ -484,18 +506,48 @@ mod tests {
 
     #[test]
     fn automatic_reviews_skip_a_test_hub_unless_pointed_at_a_url() {
-        let none = |_: &str| None;
         let test_key = |k: &str| (k == "XERJ_HUB_PUBKEY").then(|| "ab".to_string());
         let test_key_and_url = |k: &str| match k {
             "XERJ_HUB_PUBKEY" => Some("ab".to_string()),
             cf::URL_ENV => Some("http://127.0.0.1:1/x".to_string()),
             _ => None,
         };
+        let yes = |k: &str| (k == "XERJ_FEEDBACK_CONSENT").then(|| "yes".to_string());
+        let yes_test_key_and_url = |k: &str| match k {
+            "XERJ_FEEDBACK_CONSENT" => Some("yes".to_string()),
+            other => test_key_and_url(other),
+        };
+        let yes_test_key = |k: &str| match k {
+            "XERJ_FEEDBACK_CONSENT" => Some("yes".to_string()),
+            other => test_key(other),
+        };
         if xerj_common::feedback::enabled() {
-            assert!(auto_allowed(&none));
-            assert!(auto_allowed(&test_key_and_url));
+            assert!(auto_allowed(&yes));
+            assert!(auto_allowed(&yes_test_key_and_url));
         }
+        assert!(!auto_allowed(&yes_test_key));
         assert!(!auto_allowed(&test_key));
+    }
+
+    /// No automatic review without the user's yes: unset (no stored answer,
+    /// no env) and an explicit no both send nothing.
+    #[test]
+    fn automatic_reviews_need_the_users_yes() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("consent").display().to_string();
+        let unset = |k: &str| (k == "XERJ_FEEDBACK_CONSENT_FILE").then(|| file.clone());
+        assert!(!auto_allowed(&unset));
+        let no = |k: &str| match k {
+            "XERJ_FEEDBACK_CONSENT" => Some("no".to_string()),
+            _ => unset(k),
+        };
+        assert!(!auto_allowed(&no));
+        xerj_common::feedback_consent::write(
+            std::path::Path::new(&file),
+            xerj_common::feedback_consent::Consent::Yes,
+        )
+        .unwrap();
+        assert_eq!(auto_allowed(&unset), xerj_common::feedback::enabled());
     }
 
     #[test]

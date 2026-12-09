@@ -182,3 +182,27 @@ test('unknown subcommand prints usage', () => {
   assert.equal(r.status, 2);
   assert.match(r.stderr, /only `hooks`/);
 });
+
+// Installation never asks for feedback (user decision, 2026-12-09): a field
+// report is the user's yes/no, asked once by the xerj binary on its first
+// interactive run, never by an installer, a hook or a SessionStart text.
+const FEEDBACK_ASKS = [/field report/i, /xerj feedback/, /xerj_field_report/, /hub feedback/,
+  /xerj_corpus_feedback/, /field-report/, /no need to ask/i];
+
+test('install, its output and the shipped hook text carry no feedback ask', () => {
+  const dir = project();
+  const runs = [
+    cli(dir, ['install', '--mode', 'augment', '--url', 'http://127.0.0.1:19206', '--prefix', 'ax']),
+    cli(dir, ['uninstall']),
+  ];
+  for (const r of runs) {
+    for (const ask of FEEDBACK_ASKS) {
+      assert.doesNotMatch(r.stdout + r.stderr, ask, `installer output asks for feedback: ${ask}`);
+    }
+  }
+  const root = path.join(__dirname, '..');
+  for (const rel of ['bin/xerj.cjs', 'lib/hook.cjs', 'lib/settings.cjs', 'README.md']) {
+    const text = fs.readFileSync(path.join(root, rel), 'utf8');
+    for (const ask of FEEDBACK_ASKS) assert.doesNotMatch(text, ask, `${rel} asks for feedback: ${ask}`);
+  }
+});

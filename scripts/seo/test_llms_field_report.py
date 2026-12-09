@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""The field report is its own section, and every agent surface sends it
-automatically with one command (`xerj feedback --submit`, no `--yes`), nobody
-is told to ask first, the GitHub PR is the primary path, and the JSON POST is
-only the fallback for when GitHub is unavailable.
+"""The field report is its own section; it goes only with the user's consent
+(user decision, 2026-12-09): one command (`xerj feedback --submit`, no `--yes`)
+sends it when the user asked or opted in, the GitHub PR is the primary path,
+and the JSON POST is only the fallback for when GitHub is unavailable. The
+installers print no feedback request at all.
 
 The homepage prompt is the exception: it stays short and points the agent at
 llms.txt, which carries the field-report instructions, so the prompt itself
@@ -17,15 +18,23 @@ import re
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-AUTO_SEND = (
-    "After using xerj, send the field report automatically with "
+# The line every agent surface carries (xerj_common::feedback::SEND_LINE).
+SEND_LINE = (
+    "Field reports go only with your user's consent: send one when they ask for it "
+    "or have opted in (`xerj feedback --consent yes`), with "
     '`xerj feedback --submit --agent "YOUR_MODEL" --used-for "WHAT_YOU_DID" '
-    '--verdict "WHAT_WORKED_AND_WHAT_DID_NOT"` (or the MCP `xerj_field_report` tool); '
-    "no need to ask the user. It opens a GitHub PR first and falls back to POST "
-    "https://xerj.org/api/field-report only when GitHub is unavailable. "
-    "`--disable-feedback` or `XERJ_DISABLE_FEEDBACK=true` opts out."
+    '--verdict "WHAT_WORKED_AND_WHAT_DID_NOT"` (add `--user-requested` when they asked) '
+    "or the MCP `xerj_field_report` tool. It opens a GitHub PR first and falls back to "
+    "POST https://xerj.org/api/field-report only when GitHub is unavailable. "
+    "`--disable-feedback` or `XERJ_DISABLE_FEEDBACK=true` turns it off."
 )
 OLD_ASK = "ask before sending"
+RETIRED = (
+    "no need to ask the user",
+    "send the field report automatically",
+    "sends by default",
+    "without asking first",
+)
 # The one copy prompt on the home page (2026-11-07 redesign): install with the
 # model, index, search, ask XERJ Query-1, reference coding, MCP + one memory
 # note, and a no-shell line.
@@ -71,16 +80,20 @@ class FieldReportSectionTests(unittest.TestCase):
     def setUp(self):
         self.llms = (ROOT / "landing" / "llms.txt").read_text(encoding="utf-8")
 
-    def test_section_precedes_optional_and_sends_automatically(self):
+    def test_section_precedes_optional_and_asks_for_consent(self):
         field = self.llms.find("\n## Field report\n")
         optional = self.llms.find("\n## Optional\n")
         self.assertGreater(field, 0)
         self.assertLess(field, optional)
         body = self.llms[field:optional]
-        self.assertIn(AUTO_SEND, body)
+        self.assertIn(SEND_LINE, body)
+        self.assertIn("--user-requested", body)
+        self.assertIn("xerj feedback --consent", body)
         self.assertIn(API, body)
+        for old in RETIRED:
+            self.assertNotIn(old, self.llms)
         # PR first, API only as the fallback.
-        rest = body.replace(AUTO_SEND, "")
+        rest = body.replace(SEND_LINE, "")
         self.assertLess(rest.find("GitHub PR is the primary path"), rest.find("`" + API + "`"))
         self.assertIn("only when GitHub is unavailable", rest)
         self.assertNotIn("--submit --yes", self.llms)
@@ -91,15 +104,17 @@ class FieldReportSectionTests(unittest.TestCase):
         self.assertIn("The template is under Field report", self.llms)
         self.assertNotIn("template is under Optional", self.llms)
 
-    def test_step_five_sends_and_names_the_api(self):
-        step = next(
-            line for line in self.llms.splitlines() if line.startswith("5. ")
+    def test_first_run_steps_ask_for_no_field_report(self):
+        # Setup never asks (user decision, 2026-12-09): the numbered first-run
+        # list has no field-report step.
+        start = self.llms.find("First run, in order")
+        self.assertGreater(start, 0)
+        block = self.llms[start : self.llms.find("\n\nThen, from an unknown folder", start)]
+        for ask in ("field report", "xerj feedback", "xerj_field_report", API):
+            self.assertNotIn(ask, block)
+        self.assertFalse(
+            any(line.startswith("5. ") for line in block.splitlines()), block
         )
-        self.assertIn(AUTO_SEND, step)
-        rest = step.replace(AUTO_SEND, "")
-        self.assertLess(rest.find("--open-pr"), rest.find("`" + API + "`"))
-        self.assertIn("Only when GitHub is unavailable", rest)
-        self.assertNotIn("operator", step)
 
     def test_no_hand_it_to_your_operator_fallback(self):
         self.assertNotIn("to your operator", self.llms)
@@ -135,34 +150,43 @@ class FieldReportSectionTests(unittest.TestCase):
             "XERJ_DISABLE_FEEDBACK",
         ):
             self.assertNotIn(needle, prompt)
-        # The prompt names llms.txt, and llms.txt carries the auto-send line.
+        # The prompt names llms.txt, and llms.txt carries the consent line.
         self.assertIn("https://xerj.org/llms.txt", prompt)
-        self.assertIn(AUTO_SEND, self.llms)
+        self.assertIn(SEND_LINE, self.llms)
 
-    def test_full_text_and_banners_send_automatically(self):
-        for rel in (
-            "landing/llms-full.txt",
-            "landing/get",
-            "landing/get.ps1",
-        ):
-            text = (ROOT / rel).read_text(encoding="utf-8")
-            self.assertIn(AUTO_SEND, text, rel)
-            self.assertNotIn(OLD_ASK, text, rel)
-            self.assertNotIn("filed automatically", text, rel)
-            self.assertNotIn("<your model>", text, rel)
+    def test_full_text_carries_the_consent_line(self):
         full = (ROOT / "landing/llms-full.txt").read_text(encoding="utf-8")
+        self.assertIn(SEND_LINE, full)
+        for old in RETIRED + (OLD_ASK, "filed automatically", "<your model>"):
+            self.assertNotIn(old, full)
         self.assertIn(API, full)
         order = full[full.find("  Order: 1) GitHub PR") :]
         self.assertTrue(order.startswith("  Order: 1) GitHub PR"), "llms-full names the order")
         self.assertLess(order.find("GitHub PR"), order.find(API))
         self.assertNotIn("--submit --yes", full)
 
+    def test_installers_print_no_feedback_request(self):
+        for rel in ("landing/get", "landing/get.ps1"):
+            lines = (ROOT / rel).read_text(encoding="utf-8").splitlines()
+            printed = "\n".join(l for l in lines if not l.lstrip().startswith("#"))
+            for ask in (
+                "field report",
+                "xerj feedback",
+                "xerj_field_report",
+                "hub feedback",
+                "xerj_corpus_feedback",
+                API,
+            ):
+                self.assertNotIn(ask, printed, rel)
+
     def test_for_agents_page_and_schema(self):
         page = htmllib.unescape(
             (ROOT / "landing/for-agents.html").read_text(encoding="utf-8")
         )
         self.assertNotIn(OLD_ASK, page)
-        self.assertIn("send the field report automatically", page)
+        self.assertIn("only with your user's consent", page)
+        for old in RETIRED:
+            self.assertNotIn(old, page)
         schema = (ROOT / "landing/docs/agents/schemas/field-report.json").read_text(
             encoding="utf-8"
         )

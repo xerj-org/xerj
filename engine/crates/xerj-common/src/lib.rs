@@ -64,6 +64,7 @@ pub mod disk_hint;
 pub mod document_limit;
 pub mod error;
 pub mod feedback;
+pub mod feedback_consent;
 pub mod field_coercion;
 pub mod field_report;
 pub mod fsio;
