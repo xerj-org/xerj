@@ -103,8 +103,8 @@ def main():
             for extra in ({}, {"max_tokens": None}):
                 response = successful({"index": "docs", "query_dsl": clause, **extra})
                 accounting = response["_token_budget"]
-                assert accounting["max_tokens"] == 8000 and accounting["tokens_used"] <= 8000, accounting
-            print("PASS absent/null budget applies 8000 words with explicit trimming accounting")
+                assert accounting["max_tokens"] == 4000 and accounting["tokens_used"] <= 4000, accounting
+            print("PASS absent/null budget applies 4000 tokens (bytes / 4) with explicit trimming accounting")
 
             result = call({}, name="xerj_status")
             assert result["isError"] is False, result

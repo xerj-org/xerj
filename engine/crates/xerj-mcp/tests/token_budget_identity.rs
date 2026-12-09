@@ -72,7 +72,12 @@ async fn json_budget_identity_survives_http_dispatch_and_source_projection() {
         let url = format!("http://{}", listener.local_addr().unwrap());
         let server = tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
         for (name, arguments) in [
-            ("xerj_search", json!({"index":"ax-*","query":"independent"})),
+            // A plain query answers with text unless JSON is asked for; the
+            // JSON budget is what this test pins.
+            (
+                "xerj_search",
+                json!({"index":"ax-*","query":"independent","format":"json"}),
+            ),
             (
                 "xerj_search",
                 json!({"index":"ax-*","query":{"match_all":{}}}),

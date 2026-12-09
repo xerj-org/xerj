@@ -22,8 +22,8 @@ Output is one JSON object with ordered results; position is zero-based and
 authoritative even for duplicate keys. status is hits, abstain (complete empty
 search only), or error. Hits contain citations and raw evidence, not generated
 answers or calibrated confidence. A miss does not discard its siblings.
-max_tokens defaults to 8000 when omitted or null; pass a larger integer for more.
-It counts the entire JSON as UAX #29 words, not bytes or model/BPE tokens.
+max_tokens defaults to 4000 when omitted or null; pass a larger integer for more.
+A token is counted as 4 bytes of the entire JSON: an estimate, not a tokenizer.
 It removes raw bodies and then extra hits, retaining every item outcome and
 one citation per matched item; an insufficient budget is an error, not truncation.
 
