@@ -8,15 +8,15 @@
   {
    "repo": "dexpot",
    "url": "https://github.com/tugrulguner/dexpot",
-   "sha": "339acdf54293692bc805af223fc0e67fc4344491",
-   "licence": "MIT (LICENSE file at pin 339acdf54293, GitHub licence API 2026-12-07)",
+   "sha": "26fc8ab1f79949eb711fa65f9548909582e8d659",
+   "licence": "MIT (LICENSE file at pin 26fc8ab1f799, GitHub licence API 2026-12-09)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T22:45Z",
     "consent_receipt": "f664097e17a2",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:45Z (receipt f664097e17a2); pinned to the default-branch head. LICENSE file at pin 339acdf54293 detected as MIT by the GitHub licence API on 2026-12-07; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:45Z (receipt f664097e17a2); pinned to the default-branch head. LICENSE file at pin 26fc8ab1f799 detected as MIT by the GitHub licence API on 2026-12-09; used under that licence with attribution."
    }
   }
  ]
