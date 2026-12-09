@@ -3751,6 +3751,15 @@ fn main() -> Result<()> {
         let args = xerj_common::argv::args_after_subcommand();
         std::process::exit(xerj_autoindex::eval::run_cli(&args));
     }
+    // `xerj search` / `xerj def`: one blocking lookup against a running node.
+    // Dispatched before the production runtime, which starts 8×cores workers
+    // plus the warmed blocking pool (544 threads on a 32-core box, ~10 ms)
+    // that a lookup never uses.
+    match xerj_common::argv::subcommand().as_deref() {
+        Some("search") => std::process::exit(xerj_autoindex::search::run_search_cli()),
+        Some("def") => std::process::exit(xerj_autoindex::def::run_def_cli()),
+        _ => {}
+    }
     // Cores from the resource policy, so `XERJ_NUM_CPUS` and a container CPU
     // quota reach the async runtime the same way they reach every pool (#240).
     let cores = xerj_common::resource::cores();
