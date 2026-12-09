@@ -951,8 +951,8 @@ pub const CODE_TEXT_ANALYZER: &str = "code";
 /// source code gets.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum CodeAnalyzer {
-    /// [`CODE_STEM_TEXT_ANALYZER`] for any dataset with at least one code
-    /// member, unless its text elected a CJK analyzer.
+    /// [`CODE_STEM_TEXT_ANALYZER`] for a dataset that is mostly code
+    /// ([`CodeMembers::Majority`]), unless its text elected a CJK analyzer.
     #[default]
     Auto,
     /// The election before identifier splitting was a default: `standard`,
@@ -1013,7 +1013,7 @@ pub fn code_stem_analyzer_definition() -> serde_json::Value {
 /// Code files are not a dataset of their own: they share their scope's
 /// document dataset with prose and demoted config files (`dataset::cluster`).
 /// So the unit is "a dataset holding at least one file the sniffer routed to
-/// the code extractor" (`has_code`), and when `--code-analyzer code` applies,
+/// the code extractor" ([`CodeMembers`]), and when `--code-analyzer code` applies,
 /// every text field of that index is analyzed with [`CODE_TEXT_ANALYZER`] —
 /// prose members included, which the word-delimiter filter leaves mostly as
 /// they were (it keeps every original token).
@@ -1039,22 +1039,54 @@ pub fn code_stem_analyzer_definition() -> serde_json::Value {
 /// `and`, which a logs dataset's create body does.
 pub const LOG_TEXT_ANALYZER: &str = "english";
 
-/// Dataset text analyzer. A dataset holding code gets
-/// [`CODE_STEM_TEXT_ANALYZER`] by default (`auto`), [`CODE_TEXT_ANALYZER`]
-/// under `--code-analyzer code`, and the election below under
-/// `--code-analyzer standard`. `log_dataset` elects [`LOG_TEXT_ANALYZER`]
-/// for a dataset without code.
+/// How much of a dataset is source code: the files the sniffer routed to
+/// the code extractor, by bytes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CodeMembers {
+    /// No code file.
+    None,
+    /// Some code, less than half the bytes: a folder of documentation, pages
+    /// or mail with a few scripts in it.
+    Minority,
+    /// Half the bytes or more.
+    Majority,
+}
+
+impl CodeMembers {
+    /// From the bytes of the dataset's code files and of all its files.
+    pub fn of_bytes(code_bytes: u64, total_bytes: u64, any_code: bool) -> Self {
+        if !any_code {
+            Self::None
+        } else if code_bytes.saturating_mul(2) >= total_bytes {
+            Self::Majority
+        } else {
+            Self::Minority
+        }
+    }
+
+    pub fn any(self) -> bool {
+        self != Self::None
+    }
+}
+
+/// Dataset text analyzer. A dataset that is mostly code gets
+/// [`CODE_STEM_TEXT_ANALYZER`] by default (`auto`); one that is mostly
+/// prose keeps the prose election, so a tldr-style folder of pages with a
+/// handful of scripts is analyzed as the pages it is. `--code-analyzer code`
+/// gives [`CODE_TEXT_ANALYZER`] to any dataset with code in it, and
+/// `--code-analyzer standard` the election below. `log_dataset` elects
+/// [`LOG_TEXT_ANALYZER`] for a dataset without that override.
 pub fn elect_dataset_analyzer(
     specs: &[FieldSpec],
     fields: &HashMap<String, FieldAcc>,
-    has_code: bool,
+    code: CodeMembers,
     code_analyzer: CodeAnalyzer,
     log_dataset: bool,
 ) -> Option<&'static str> {
-    if has_code && code_analyzer == CodeAnalyzer::Code {
+    if code.any() && code_analyzer == CodeAnalyzer::Code {
         return Some(CODE_TEXT_ANALYZER);
     }
-    if has_code && code_analyzer == CodeAnalyzer::Auto {
+    if code == CodeMembers::Majority && code_analyzer == CodeAnalyzer::Auto {
         // CJK text keeps its bigram analyzer (#3377): the word-delimiter
         // pipeline tokenizes Han one character at a time.
         return match elected_default_analyzer(specs, fields) {
@@ -1569,7 +1601,13 @@ mod tests {
     fn code_analyzer_flag_elects_code_for_a_code_dataset_and_the_stemmer_defers() {
         let (specs, fields) = stemmer_electing_sample();
         assert_eq!(
-            elect_dataset_analyzer(&specs, &fields, true, CodeAnalyzer::Code, false),
+            elect_dataset_analyzer(
+                &specs,
+                &fields,
+                CodeMembers::Majority,
+                CodeAnalyzer::Code,
+                false
+            ),
             Some(CODE_TEXT_ANALYZER)
         );
     }
@@ -1580,11 +1618,23 @@ mod tests {
     fn code_analyzer_flag_leaves_a_dataset_without_code_on_todays_election() {
         let (specs, fields) = stemmer_electing_sample();
         assert_eq!(
-            elect_dataset_analyzer(&specs, &fields, false, CodeAnalyzer::Code, false),
+            elect_dataset_analyzer(
+                &specs,
+                &fields,
+                CodeMembers::None,
+                CodeAnalyzer::Code,
+                false
+            ),
             Some(STEMMING_TEXT_ANALYZER)
         );
         assert_eq!(
-            elect_dataset_analyzer(&[], &HashMap::new(), false, CodeAnalyzer::Code, false),
+            elect_dataset_analyzer(
+                &[],
+                &HashMap::new(),
+                CodeMembers::None,
+                CodeAnalyzer::Code,
+                false
+            ),
             None
         );
     }
@@ -1603,14 +1653,26 @@ mod tests {
             "the same sample is the stemmer without the log flag — that is the bug"
         );
         assert_eq!(
-            elect_dataset_analyzer(&specs, &fields, false, CodeAnalyzer::Standard, true),
+            elect_dataset_analyzer(
+                &specs,
+                &fields,
+                CodeMembers::None,
+                CodeAnalyzer::Standard,
+                true
+            ),
             Some(LOG_TEXT_ANALYZER)
         );
         assert_eq!(LOG_TEXT_ANALYZER, "english");
         // An explicit `--code-analyzer code` on a dataset that also holds
         // code still wins: the operator asked for it.
         assert_eq!(
-            elect_dataset_analyzer(&specs, &fields, true, CodeAnalyzer::Code, true),
+            elect_dataset_analyzer(
+                &specs,
+                &fields,
+                CodeMembers::Majority,
+                CodeAnalyzer::Code,
+                true
+            ),
             Some(CODE_TEXT_ANALYZER)
         );
     }
@@ -1620,35 +1682,83 @@ mod tests {
     #[test]
     fn standard_code_analyzer_keeps_the_prose_election() {
         let (specs, fields) = stemmer_electing_sample();
-        for has_code in [true, false] {
+        for code in [
+            CodeMembers::Majority,
+            CodeMembers::Minority,
+            CodeMembers::None,
+        ] {
             assert_eq!(
-                elect_dataset_analyzer(&specs, &fields, has_code, CodeAnalyzer::Standard, false),
+                elect_dataset_analyzer(&specs, &fields, code, CodeAnalyzer::Standard, false),
                 elected_default_analyzer(&specs, &fields)
             );
         }
     }
 
-    /// The default splits identifiers and stems on a dataset holding code,
-    /// whether or not its sample elected the stemmer, and leaves a dataset
-    /// without code on the prose election.
+    /// The default splits identifiers and stems on a dataset that is mostly
+    /// code, whether or not its sample elected the stemmer, and leaves a
+    /// dataset without code, or with only a little, on the prose election.
     #[test]
     fn default_code_analyzer_elects_code_stem_only_where_there_is_code() {
         let (specs, fields) = stemmer_electing_sample();
         assert_eq!(CodeAnalyzer::default(), CodeAnalyzer::Auto);
         assert_eq!(
-            elect_dataset_analyzer(&specs, &fields, true, CodeAnalyzer::Auto, false),
+            elect_dataset_analyzer(
+                &specs,
+                &fields,
+                CodeMembers::Majority,
+                CodeAnalyzer::Auto,
+                false
+            ),
             Some(CODE_STEM_TEXT_ANALYZER)
         );
         assert_eq!(
-            elect_dataset_analyzer(&[], &HashMap::new(), true, CodeAnalyzer::Auto, false),
+            elect_dataset_analyzer(
+                &[],
+                &HashMap::new(),
+                CodeMembers::Majority,
+                CodeAnalyzer::Auto,
+                false
+            ),
             Some(CODE_STEM_TEXT_ANALYZER)
         );
         assert_eq!(
-            elect_dataset_analyzer(&specs, &fields, false, CodeAnalyzer::Auto, false),
+            elect_dataset_analyzer(
+                &specs,
+                &fields,
+                CodeMembers::None,
+                CodeAnalyzer::Auto,
+                false
+            ),
+            Some(STEMMING_TEXT_ANALYZER)
+        );
+        // Pages or mail with a few scripts in them are prose: no code_stem,
+        // but `--code-analyzer code` still reaches them.
+        assert_eq!(
+            elect_dataset_analyzer(
+                &specs,
+                &fields,
+                CodeMembers::Minority,
+                CodeAnalyzer::Auto,
+                false
+            ),
             Some(STEMMING_TEXT_ANALYZER)
         );
         assert_eq!(
-            elect_dataset_analyzer(&specs, &fields, false, CodeAnalyzer::Auto, true),
+            elect_dataset_analyzer(
+                &specs,
+                &fields,
+                CodeMembers::Minority,
+                CodeAnalyzer::Code,
+                false
+            ),
+            Some(CODE_TEXT_ANALYZER)
+        );
+        assert_eq!(CodeMembers::of_bytes(60, 100, true), CodeMembers::Majority);
+        assert_eq!(CodeMembers::of_bytes(50, 100, true), CodeMembers::Majority);
+        assert_eq!(CodeMembers::of_bytes(2, 100, true), CodeMembers::Minority);
+        assert_eq!(CodeMembers::of_bytes(0, 100, false), CodeMembers::None);
+        assert_eq!(
+            elect_dataset_analyzer(&specs, &fields, CodeMembers::None, CodeAnalyzer::Auto, true),
             Some(LOG_TEXT_ANALYZER)
         );
         // The definition names built-in parts only, word delimiter before

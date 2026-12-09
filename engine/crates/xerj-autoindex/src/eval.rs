@@ -30,7 +30,7 @@ use serde_json::{json, Value};
 use crate::esclient::Es;
 use crate::search::{
     mapped_property_names, numeric_property_names, rank_plain_search_hits, resolve_prefix,
-    search_fetch_size, search_query_body_for_mapping,
+    search_fetch_size,
 };
 
 const USAGE: &str = "\
@@ -488,6 +488,9 @@ pub fn run_cli(args: &[String]) -> i32 {
         .as_ref()
         .and(raw_mapping.as_ref().map(numeric_property_names));
     let code_corpus = !xerj_common::code_query::code_symbol_fields_absent(mapped.as_ref());
+    let code_text = raw_mapping
+        .as_ref()
+        .is_some_and(xerj_common::code_query::mapping_holds_code_text);
     let cjk_bigrams = crate::search::cjk_bigram_indices(&es, &pattern);
 
     let judged: Vec<&(String, String)> = queries
@@ -500,7 +503,13 @@ pub fn run_cli(args: &[String]) -> i32 {
     let mut errors = Vec::new();
     for (qid, text) in judged.iter().map(|p| (&p.0, &p.1)) {
         let q_started = Instant::now();
-        let mut body = search_query_body_for_mapping(text, a.k, mapped.as_ref(), numeric.as_ref());
+        let mut body = xerj_common::code_query::search_query_body_for_code_text(
+            text,
+            a.k,
+            mapped.as_ref(),
+            numeric.as_ref(),
+            code_text,
+        );
         if cjk_bigrams {
             xerj_common::code_query::drop_cjk_run_phrases(&mut body, text);
         }

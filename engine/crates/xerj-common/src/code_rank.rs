@@ -11,11 +11,14 @@
 //!
 //! 1. distinct question terms inside the best run of
 //!    [`WINDOW_LINES`] consecutive passage lines (coverage first, measured
-//!    close together), matched as substrings of the lowercased text so
-//!    `sharing` reaches `isSharingAllowed`;
+//!    close together), matched against the sub-words of each line so
+//!    `sharing` reaches `isSharingAllowed` and `tar` does not reach `start`;
 //! 2. question terms in the path;
-//! 3. a penalty, not a filter, on tests, fixtures, docs, examples, generated
+//! 3. the engine's own order, blended in ([`ENGINE_WEIGHT`]);
+//! 4. a penalty, not a filter, on tests, fixtures, docs, examples, generated
 //!    and vendored paths, lifted when the question asks about them.
+//!
+//! A page that is mostly prose (docs, mail) is left to the engine.
 //!
 //! Reference designs, read for approach only: Meilisearch's bucket order
 //! ranks by number of matched query words, then by their proximity capped at
@@ -50,6 +53,16 @@ pub const DEMOTED_CLASS_FACTOR: f64 = 0.5;
 /// still sits behind source that covers the question equally (rank 3:
 /// 27 against 25 of 60, rank 1: 15 against 16).
 pub const DEMOTED_DOC_FACTOR: f64 = 0.8;
+
+/// Weight of the engine's order ([`engine_strength`]) against the passage
+/// window, where one question term is worth `1/terms`.
+///
+/// The engine scores the whole record (BM25, the phrase and coverage
+/// clauses); the window scores the passage. Blended rather than replaced: on
+/// 60 questions over two repositories, right lines at rank 1 / top 3 /
+/// top 10 were 14/25/35 at 0, 15/26/34 at 0.1, 15/27/35 at 0.2 and 14/25/35
+/// at 0.3.
+pub const ENGINE_WEIGHT: f64 = 0.2;
 
 /// A trimmed passage keeps at most this many lines.
 ///
@@ -320,47 +333,163 @@ impl QuestionIntent {
 
 /// Strip one common English inflection, leaving at least three letters.
 ///
-/// Not a stemmer: it only has to make `logs`, `logged` and `logging` reach
-/// `login` and `log_in` as substrings.
+/// Not a stemmer: it only has to bring `logs`, `logged` and `logging` to
+/// `log`, which then reaches `login` and `log_in` as the start of a word.
+/// `-ed` and `-ing` come off only when a vowel is left (`string` stays), a
+/// doubled final consonant is undone (`logged` -> `log`, `gzipped` ->
+/// `gzip`, not `add` -> `ad`), and `-es` only after a sibilant (`boxes` ->
+/// `box`, `files` -> `file`).
 fn light_stem(word: &str) -> String {
     let lower = word.to_lowercase();
+    let has_vowel = |s: &str| s.chars().any(|c| "aeiouy".contains(c));
     for suffix in ["ations", "ation", "ings", "ing", "ies", "ed", "es", "s"] {
-        if let Some(head) = lower.strip_suffix(suffix) {
-            if head.chars().count() >= 3 {
-                return head.to_string();
-            }
+        let Some(head) = lower.strip_suffix(suffix) else {
+            continue;
+        };
+        if head.chars().count() < 3 {
+            continue;
         }
+        match suffix {
+            "ings" | "ing" | "ed" => {
+                if !has_vowel(head) {
+                    continue;
+                }
+                return undouble(head);
+            }
+            "es" => {
+                let sibilant = ["s", "x", "z", "ch", "sh"]
+                    .iter()
+                    .any(|end| head.ends_with(end));
+                if !sibilant {
+                    continue;
+                }
+            }
+            "s" if head.ends_with('s') => return lower,
+            _ => {}
+        }
+        return head.to_string();
     }
     lower
 }
 
-/// The lowercase match terms of a question, or empty when `query` is a
-/// lookup ([`crate::code_query::question_content_terms`] decides).
-pub fn question_match_terms(query: &str) -> Vec<String> {
+/// `logg` -> `log`, `gzipp` -> `gzip`: one of a doubled final consonant
+/// other than `l`, `s` or `z`, when three letters are left.
+fn undouble(head: &str) -> String {
+    let chars: Vec<char> = head.chars().collect();
+    let n = chars.len();
+    if n >= 4
+        && chars[n - 1] == chars[n - 2]
+        && !"aeioulsz".contains(chars[n - 1])
+        && chars[n - 1].is_alphabetic()
+    {
+        return chars[..n - 1].iter().collect();
+    }
+    head.to_string()
+}
+
+/// One question term, as matched against passage lines and paths.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MatchTerm {
+    /// Lowercase stem ([`light_stem`]), or the lowercased name.
+    pub stem: String,
+    /// A name typed as such (`parse_config`, `IsAdminUser`, `utf8`): matched
+    /// as a substring of the lowercased line.
+    pub name: bool,
+}
+
+/// `parse_config`, `IsAdminUser`, `utf8`; not `What` or `API`.
+fn typed_as_name(raw: &str) -> bool {
+    if raw.contains('_') || raw.chars().any(|c| c.is_ascii_digit()) {
+        return true;
+    }
+    let mut rest = raw.chars().skip(1);
+    let upper_inside = rest.clone().any(char::is_uppercase);
+    let lower_inside = rest.any(char::is_lowercase);
+    upper_inside && lower_inside
+}
+
+/// The match terms of a question, or empty when `query` is a lookup
+/// ([`crate::code_query::question_content_terms`] decides).
+pub fn question_match_terms(query: &str) -> Vec<MatchTerm> {
     let Some(words) = crate::code_query::question_content_terms(query) else {
         return Vec::new();
     };
-    let mut out: Vec<String> = Vec::new();
+    let mut out: Vec<MatchTerm> = Vec::new();
     for word in words {
-        let stem = light_stem(&word);
-        if stem.chars().count() >= 2 && !out.contains(&stem) {
-            out.push(stem);
+        let term = if typed_as_name(&word) {
+            MatchTerm {
+                stem: word.to_lowercase(),
+                name: true,
+            }
+        } else {
+            MatchTerm {
+                stem: light_stem(&word),
+                name: false,
+            }
+        };
+        if term.stem.chars().count() >= 2 && !out.iter().any(|t| t.stem == term.stem) {
+            out.push(term);
         }
     }
     out
 }
 
-/// A term of three or more characters matches as a substring. A two-letter
-/// term (`db`, `ui`) must stand alone.
-fn line_has_term(line: &str, term: &str) -> bool {
-    if term.chars().count() > 2 {
-        return line.contains(term);
+/// The lowercase sub-words of a line: split on anything not a letter or a
+/// digit, then at `camelCase`, `HTTPServer` and letter/digit boundaries.
+/// The same cuts the `word_delimiter` filter of `code_stem` makes.
+fn sub_words(text: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    for token in text.split(|c: char| !c.is_alphanumeric()) {
+        let chars: Vec<char> = token.chars().collect();
+        if chars.is_empty() {
+            continue;
+        }
+        let mut start = 0;
+        for i in 1..chars.len() {
+            let (prev, cur) = (chars[i - 1], chars[i]);
+            let next_lower = chars.get(i + 1).is_some_and(|c| c.is_lowercase());
+            let cut = (prev.is_lowercase() && cur.is_uppercase())
+                || (prev.is_uppercase() && cur.is_uppercase() && next_lower)
+                || (prev.is_alphabetic() != cur.is_alphabetic());
+            if cut {
+                out.push(chars[start..i].iter().collect::<String>().to_lowercase());
+                start = i;
+            }
+        }
+        out.push(chars[start..].iter().collect::<String>().to_lowercase());
     }
-    line.match_indices(term).any(|(at, _)| {
-        let before = line[..at].chars().next_back();
-        let after = line[at + term.len()..].chars().next();
-        !before.is_some_and(char::is_alphanumeric) && !after.is_some_and(char::is_alphanumeric)
-    })
+    out
+}
+
+/// A line, read once for every term.
+struct Line {
+    lower: String,
+    words: Vec<String>,
+}
+
+impl Line {
+    fn new(text: &str) -> Self {
+        Self {
+            lower: text.to_lowercase(),
+            words: sub_words(text),
+        }
+    }
+
+    /// A name matches as a substring. A word matches a sub-word that it
+    /// starts (`log` -> `login`, `sharing` -> `isSharingAllowed`), or ends
+    /// from four letters (`name` -> `username`); a two-letter word (`db`)
+    /// must be a whole sub-word. `tar` does not match `start`.
+    fn has(&self, term: &MatchTerm) -> bool {
+        if term.name {
+            return self.lower.contains(&term.stem);
+        }
+        let n = term.stem.chars().count();
+        self.words.iter().any(|w| {
+            w == &term.stem
+                || (n >= 3 && w.starts_with(&term.stem))
+                || (n >= 4 && w.ends_with(&term.stem))
+        })
+    }
 }
 
 /// The best window of a passage.
@@ -373,15 +502,15 @@ struct Window {
 
 /// Most distinct terms in any [`WINDOW_LINES`] consecutive lines; the
 /// earliest such window wins a tie.
-fn best_window(lines: &[&str], terms: &[String]) -> Window {
+fn best_window(lines: &[&str], terms: &[MatchTerm]) -> Window {
     let per_line: Vec<Vec<usize>> = lines
         .iter()
         .map(|line| {
-            let lower = line.to_lowercase();
+            let line = Line::new(line);
             terms
                 .iter()
                 .enumerate()
-                .filter(|(_, term)| line_has_term(&lower, term))
+                .filter(|(_, term)| line.has(term))
                 .map(|(i, _)| i)
                 .collect()
         })
@@ -511,26 +640,69 @@ fn trim_passage(hit: &mut Value, first_matched: usize) {
     }
 }
 
+/// Extensions of mail, markup and office documents.
+const PROSE_EXTENSIONS: &[&str] = &[
+    "mbox", "mbx", "eml", "msg", "html", "htm", "xhtml", "pdf", "docx", "doc", "odt", "rtf",
+    "epub", "pptx",
+];
+
+/// Whether a hit is prose (documentation, mail, a document) rather than code.
+pub fn is_prose_path(path: &str) -> bool {
+    if path_class(path) == PathClass::Doc {
+        return true;
+    }
+    let name = path
+        .rsplit(['/', '\\'])
+        .next()
+        .unwrap_or(path)
+        .to_lowercase();
+    name.rsplit_once('.')
+        .is_some_and(|(stem, ext)| !stem.is_empty() && PROSE_EXTENSIONS.contains(&ext))
+}
+
+/// The engine's own order as a 0-1 strength: 1 for its first hit, falling
+/// by `1/n` a place. Rank, not the raw score: the #2327 coverage tiers put
+/// scores 1000 apart, so a ratio or a min-max of them only says which tier a
+/// hit is in (measured on 60 questions, right lines in the top 3: rank 27,
+/// min-max 26, ratio 24).
+fn engine_strength(hits: &[Value]) -> Vec<f64> {
+    let n = hits.len().max(1) as f64;
+    (0..hits.len()).map(|i| 1.0 - i as f64 / n).collect()
+}
+
 /// Reorder the hits of a plain-words question on a code corpus.
 ///
 /// Returns `false` and leaves `hits` untouched when `query` is a lookup (one
 /// or two words, or an identifier): the engine order, where the exact `name`
-/// term leads, is already right for those.
+/// term leads, is already right for those. It also returns `false` when more
+/// than half of the fetched hits are prose ([`is_prose_path`]: docs, mail,
+/// documents): a folder of pages or a mailbox with a few scripts in it is
+/// ranked by the engine, as before this pass existed. Counting the hits
+/// rather than reading the dataset works on an index any release built.
 ///
 /// For a question, each hit scores the share of the question's terms its
 /// best passage window holds, plus [`PATH_TERM_WEIGHT`] for each term in its
-/// path, times [`DEMOTED_CLASS_FACTOR`] (or [`DEMOTED_DOC_FACTOR`] for
-/// documentation) on a demoted path class. On a tie a demoted path goes
-/// second (a factor does not move a hit that scored nothing), then the
-/// engine order holds. A hit whose passage lines overlap a better hit of the
-/// same file moves behind every hit that does not, so one place in a file
-/// takes one slot. Long passages are cut to the lines round the window, and
-/// `_score` becomes the new score on a 0-130 scale.
+/// path, plus [`ENGINE_WEIGHT`] times its engine strength
+/// ([`engine_strength`]); then times [`DEMOTED_CLASS_FACTOR`] (or
+/// [`DEMOTED_DOC_FACTOR`] for documentation) on a demoted path class. On a
+/// tie a demoted path goes second, then the engine order holds. A hit whose
+/// passage lines overlap a better hit of the same file moves behind every
+/// hit that does not, so one place in a file takes one slot. Long passages
+/// are cut to the lines round the window, and `_score` becomes the new score
+/// on a 0-150 scale ([`settle_scores`] then makes it fall in page order).
 pub fn rerank_question_hits(hits: &mut Vec<Value>, query: &str) -> bool {
     let terms = question_match_terms(query);
     if terms.len() < 2 || hits.is_empty() {
         return false;
     }
+    let prose = hits
+        .iter()
+        .filter(|h| is_prose_path(source_path(h)))
+        .count();
+    if prose * 2 > hits.len() {
+        return false;
+    }
+    let engine = engine_strength(hits);
     let intent = QuestionIntent::of(query);
     struct Scored {
         score: f64,
@@ -546,10 +718,11 @@ pub fn rerank_question_hits(hits: &mut Vec<Value>, query: &str) -> bool {
             let text = scored_text(hit);
             let lines: Vec<&str> = text.split('\n').collect();
             let window = best_window(&lines, &terms);
-            let path = source_path(hit).to_lowercase();
-            let in_path = terms.iter().filter(|t| line_has_term(&path, t)).count();
-            let mut score =
+            let path = Line::new(source_path(hit));
+            let in_path = terms.iter().filter(|t| path.has(t)).count();
+            let coverage =
                 (window.covered as f64 + PATH_TERM_WEIGHT * in_path as f64) / terms.len() as f64;
+            let mut score = coverage + ENGINE_WEIGHT * engine[engine_order];
             let class = path_class(source_path(hit));
             let demoted = intent.demotes(class);
             if demoted {
@@ -614,6 +787,36 @@ pub fn rerank_question_hits(hits: &mut Vec<Value>, query: &str) -> bool {
         hits.push(hit);
     }
     true
+}
+
+/// Make the `_score`s of a reordered page fall in page order: a repeat moved
+/// behind a hit it outscored takes that hit's score. Readers that sort by
+/// `_score`, or read the first hit's score as the best, see the order the
+/// page was given.
+pub fn settle_scores(hits: &mut [Value]) {
+    let mut ceiling = f64::INFINITY;
+    for hit in hits.iter_mut() {
+        let Some(score) = hit.get("_score").and_then(Value::as_f64) else {
+            continue;
+        };
+        if score > ceiling {
+            if let Some(obj) = hit.as_object_mut() {
+                obj.insert("_score".into(), json!(ceiling));
+            }
+        } else {
+            ceiling = score;
+        }
+    }
+}
+
+/// Set `hits.max_score` of a search response to its first hit's `_score`
+/// after [`settle_scores`], so the two agree once the rerank replaced the
+/// engine scores. A response without hits is left alone.
+pub fn sync_max_score(resp: &mut Value) {
+    let first = resp.pointer("/hits/hits/0/_score").and_then(Value::as_f64);
+    if let (Some(first), Some(slot)) = (first, resp.pointer_mut("/hits/max_score")) {
+        *slot = json!(first);
+    }
 }
 
 #[cfg(test)]
@@ -742,7 +945,7 @@ mod tests {
         );
         let top = hits[0]["_score"].as_f64().unwrap();
         let next = hits[1]["_score"].as_f64().unwrap();
-        assert!(top > next && top <= 130.0, "{top} {next}");
+        assert!(top > next && top <= 150.0, "{top} {next}");
     }
 
     /// A penalty, not a filter: the test file stays on the page, and leads
@@ -841,10 +1044,185 @@ mod tests {
         assert_eq!(hits[0]["fields"]["_passage"][0]["ordinal"], json!(0));
     }
 
+    fn word(stem: &str) -> MatchTerm {
+        MatchTerm {
+            stem: stem.into(),
+            name: false,
+        }
+    }
+
     #[test]
-    fn a_two_letter_term_must_stand_alone() {
-        assert!(line_has_term("open the db handle", "db"));
-        assert!(!line_has_term("stdbool and feedback", "db"));
-        assert!(line_has_term("issharingallowed(space)", "sharing"));
+    fn a_word_matches_the_start_of_a_sub_word_not_its_middle() {
+        let has = |line: &str, stem: &str| Line::new(line).has(&word(stem));
+        assert!(has("if (isSharingAllowed(space))", "sharing"));
+        assert!(has("tar -xzf archive.tar.gz", "tar"));
+        assert!(has("func LoginHandler(w http.ResponseWriter)", "log"));
+        assert!(has("user = log_in(request)", "log"));
+        // From four letters a word may also end a sub-word.
+        assert!(has("const username = form.get('username')", "name"));
+        // `tar` inside `start` or `avatar` is not the word.
+        assert!(!has("start the server", "tar"));
+        assert!(!has("set the avatar", "tar"));
+        // A two-letter word must be a whole sub-word.
+        assert!(has("open the db handle", "db"));
+        assert!(has("openDbHandle()", "db"));
+        assert!(!has("stdbool and feedback", "db"));
+    }
+
+    #[test]
+    fn a_typed_name_matches_as_a_substring() {
+        let terms = question_match_terms("Where is parse_config called from IsAdminUser checks?");
+        let parse = terms.iter().find(|t| t.stem == "parse_config").unwrap();
+        assert!(parse.name);
+        assert!(Line::new("let cfg = parse_config(&raw)?;").has(parse));
+        let admin = terms.iter().find(|t| t.stem == "isadminuser").unwrap();
+        assert!(admin.name);
+        assert!(Line::new("if ctx.IsAdminUser() {").has(admin));
+        // An acronym and a capitalized first word are words, not names.
+        let terms = question_match_terms("What API checks the session token?");
+        assert!(terms.iter().all(|t| !t.name), "{terms:?}");
+    }
+
+    #[test]
+    fn light_stem_undoes_inflection_without_overcutting() {
+        for (word, stem) in [
+            ("logged", "log"),
+            ("logging", "log"),
+            ("logs", "log"),
+            ("gzipped", "gzip"),
+            ("committed", "commit"),
+            ("added", "add"),
+            ("called", "call"),
+            ("passed", "pass"),
+            ("string", "string"),
+            ("files", "file"),
+            ("archives", "archive"),
+            ("boxes", "box"),
+            ("matches", "match"),
+            ("class", "class"),
+            ("uses", "use"),
+            ("shared", "shar"),
+            ("invitation", "invit"),
+        ] {
+            assert_eq!(light_stem(word), stem, "{word}");
+        }
+    }
+
+    /// A page of docs or mail with a few scripts in it keeps the engine
+    /// order: the pass does not run.
+    #[test]
+    fn a_page_that_is_mostly_prose_is_left_to_the_engine() {
+        let mut hits = vec![
+            hit(
+                "pages/common/tar.md",
+                1,
+                "# tar\n- Extract a gzipped archive",
+                9.0,
+            ),
+            hit("pages/common/gzip.md", 1, "# gzip\n- Compress a file", 8.0),
+            hit(
+                "scripts/build.sh",
+                1,
+                "tar -czf pages.tar.gz pages # extract archive",
+                7.0,
+            ),
+            hit(
+                "lists/dev.mbox",
+                120,
+                "Subject: extract a gzipped tar archive",
+                6.0,
+            ),
+        ];
+        let before = hits.clone();
+        assert!(!rerank_question_hits(
+            &mut hits,
+            "How do I extract a gzipped tar archive?"
+        ));
+        assert_eq!(hits, before);
+        // Mostly code: the same question is reranked.
+        let mut code = vec![
+            hit("src/archive.rs", 1, "fn unpack() {}", 9.0),
+            hit(
+                "src/extract.rs",
+                1,
+                "fn extract_gzipped_tar(archive: &Path) {}",
+                8.0,
+            ),
+            hit("README.md", 1, "extract a tar archive", 7.0),
+        ];
+        assert!(rerank_question_hits(
+            &mut code,
+            "How do I extract a gzipped tar archive?"
+        ));
+        assert_eq!(source_path(&code[0]), "src/extract.rs");
+    }
+
+    #[test]
+    fn prose_paths_are_docs_mail_and_documents() {
+        for path in [
+            "README.md",
+            "pages/common/tar.md",
+            "peps/pep-0008.rst",
+            "lists/dev.mbox",
+            "inbox/2023/msg.eml",
+            "site/index.html",
+            "notes.txt",
+        ] {
+            assert!(is_prose_path(path), "{path}");
+        }
+        for path in [
+            "scripts/build.sh",
+            "src/main.rs",
+            "app/page.tsx",
+            "Makefile",
+        ] {
+            assert!(!is_prose_path(path), "{path}");
+        }
+    }
+
+    /// The engine order is blended in, not replaced: two passages that hold
+    /// the same words keep the engine's order, with different scores.
+    #[test]
+    fn the_engine_order_breaks_an_equal_window() {
+        let body = "fn rotate_wal_segment() {\n    fsync(segment);\n}";
+        let mut hits = vec![
+            hit("src/wal.rs", 1, body, 30.0),
+            hit("src/segment.rs", 1, body, 10.0),
+        ];
+        assert!(rerank_question_hits(
+            &mut hits,
+            "When does the WAL rotate its segment?"
+        ));
+        assert_eq!(paths(&hits), vec!["src/wal.rs", "src/segment.rs"]);
+        let first = hits[0]["_score"].as_f64().unwrap();
+        let second = hits[1]["_score"].as_f64().unwrap();
+        assert!(first > second, "{first} {second}");
+    }
+
+    #[test]
+    fn settled_scores_fall_in_page_order_and_max_score_follows() {
+        let mut resp = json!({"hits": {"max_score": 1026.0, "hits": [
+            {"_score": 80.0}, {"_score": 95.0}, {"_score": 40.0}, {"_id": "no-score"}, {"_score": 41.0}
+        ]}});
+        let hits = resp
+            .pointer_mut("/hits/hits")
+            .and_then(Value::as_array_mut)
+            .unwrap();
+        settle_scores(hits);
+        sync_max_score(&mut resp);
+        let scores: Vec<Option<f64>> = resp["hits"]["hits"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|h| h["_score"].as_f64())
+            .collect();
+        assert_eq!(
+            scores,
+            vec![Some(80.0), Some(80.0), Some(40.0), None, Some(40.0)]
+        );
+        assert_eq!(resp["hits"]["max_score"], json!(80.0));
+        let mut empty = json!({"hits": {"max_score": null, "hits": []}});
+        sync_max_score(&mut empty);
+        assert_eq!(empty["hits"]["max_score"], Value::Null);
     }
 }

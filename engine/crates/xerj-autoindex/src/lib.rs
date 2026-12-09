@@ -607,6 +607,16 @@ fn dataset_mapping_body(dataset: &PlanDataset, extra: &[infer::FieldSpec]) -> Va
         create_body["settings"] = json!({"analysis": {"analyzer": {
             "default": default
         }}});
+        // A dataset analyzed as code says so in its mapping, which `xerj
+        // search` and `xerj_search` already read: a plain-words question is
+        // then shaped for code there. A tldr-style folder of pages with a few
+        // scripts is not analyzed as code and keeps the prose query.
+        if analyzer == infer::CODE_STEM_TEXT_ANALYZER || analyzer == infer::CODE_TEXT_ANALYZER {
+            create_body["mappings"]["_meta"] = json!({
+                xerj_common::code_query::CODE_TEXT_META_KEY:
+                    xerj_common::code_query::CODE_TEXT_META_VALUE
+            });
+        }
     }
     // #1093: autoindex PUTs an explicit full schema, so a lookup naming a
     // field outside it is a mistake, not a dynamic-mapping probe — the exact
@@ -5311,6 +5321,73 @@ mod phase_a_grouping_tests {
         );
     }
 
+    /// End to end through the real planner and the create body: by default a
+    /// dataset that is mostly code (by bytes) gets `code_stem` and the
+    /// code-text marker `xerj search` reads, and a folder of pages with one
+    /// small script in it keeps the prose election and no marker.
+    #[test]
+    fn default_code_analyzer_follows_the_code_share_of_the_dataset() {
+        let marker = |plan: &Plan| -> Vec<Option<Value>> {
+            plan.datasets
+                .iter()
+                .map(|d| dataset_create_body(d).pointer("/mappings/_meta").cloned())
+                .collect()
+        };
+
+        let code = tempfile::tempdir().unwrap();
+        for name in ["server.c", "worker.c", "queue.c"] {
+            std::fs::write(code.path().join(name), CODE).unwrap();
+        }
+        std::fs::write(code.path().join("README.md"), PROSE).unwrap();
+        let plan = plan_for(code.path());
+        assert_eq!(
+            plan.datasets
+                .iter()
+                .map(|d| d.text_analyzer.as_deref())
+                .collect::<Vec<_>>(),
+            vec![Some(infer::CODE_STEM_TEXT_ANALYZER)],
+            "{:?}",
+            plan.datasets
+        );
+        assert_eq!(
+            dataset_create_body(&plan.datasets[0])["settings"]["analysis"]["analyzer"]["default"],
+            infer::code_stem_analyzer_definition()
+        );
+        assert_eq!(
+            marker(&plan),
+            vec![Some(json!({
+                xerj_common::code_query::CODE_TEXT_META_KEY:
+                    xerj_common::code_query::CODE_TEXT_META_VALUE
+            }))]
+        );
+
+        let pages = tempfile::tempdir().unwrap();
+        for name in ["tar.md", "gzip.md", "chmod.md", "chown.md", "crontab.md"] {
+            std::fs::write(
+                pages.path().join(name),
+                format!("{PROSE}\n{PROSE}\nSee the {name} page for every option.\n"),
+            )
+            .unwrap();
+        }
+        std::fs::write(pages.path().join("build.c"), CODE).unwrap();
+        let plan = plan_for(pages.path());
+        assert!(!plan.datasets.is_empty());
+        for dataset in &plan.datasets {
+            assert!(
+                !matches!(
+                    dataset.text_analyzer.as_deref(),
+                    Some(infer::CODE_STEM_TEXT_ANALYZER | infer::CODE_TEXT_ANALYZER)
+                ),
+                "a mostly-prose dataset must keep the prose election: {dataset:?}"
+            );
+        }
+        assert!(
+            marker(&plan).iter().all(Option::is_none),
+            "{:?}",
+            marker(&plan)
+        );
+    }
+
     /// #1504: desk-phone syslog (`<PRI>Mon dd hh:mm:ss host tag[pid]: msg`)
     /// used to plan as `txt-prose`, so timestamp, host and severity were not
     /// fields and the stemmer kept the stop word `is`. It plans as `logs`
@@ -6224,10 +6301,22 @@ fn build_phase_a(
         // #1198: `--code-analyzer code` overrides it for a dataset holding any
         // file the sniffer routed to the code extractor. Per-file family, not
         // `c.family`: a docs cluster is labelled `Family::Code` whatever it holds.
-        let has_code = c
+        //
+        // The default (`auto`) needs half the dataset's bytes to be code: a
+        // folder of pages or mail with a few scripts is analyzed as prose.
+        let is_code = |m: usize| matches!(file_meta[m], Some((Family::Code, _)));
+        let code_bytes: u64 = c
             .members
             .iter()
-            .any(|&m| matches!(file_meta[m], Some((Family::Code, _))));
+            .filter(|&&m| is_code(m))
+            .map(|&m| files[m].size)
+            .sum();
+        let total_bytes: u64 = c.members.iter().map(|&m| files[m].size).sum();
+        let code_members = infer::CodeMembers::of_bytes(
+            code_bytes,
+            total_bytes,
+            c.members.iter().any(|&m| is_code(m)),
+        );
         // A pure log cluster (not a docs cluster a log file was demoted
         // into). `c.family` is the cluster's own family; docs clusters are
         // labelled `Family::Code` by `dataset::cluster`.
@@ -6235,7 +6324,7 @@ fn build_phase_a(
         let text_analyzer = infer::elect_dataset_analyzer(
             &specs,
             &c.fields,
-            has_code,
+            code_members,
             cfg.code_analyzer,
             log_dataset,
         )
@@ -16641,7 +16730,22 @@ mod stem_default_tests {
             "{body}"
         );
         let undeclaring = dataset_create_body(&dataset("code", None));
-        assert_eq!(body["mappings"], undeclaring["mappings"]);
+        assert_eq!(
+            body["mappings"]["properties"],
+            undeclaring["mappings"]["properties"]
+        );
+        // The code-text marker `xerj search` reads rides `_meta`, beside the
+        // properties and outside the identities below.
+        assert_eq!(
+            body["mappings"]["_meta"],
+            json!({
+                xerj_common::code_query::CODE_TEXT_META_KEY:
+                    xerj_common::code_query::CODE_TEXT_META_VALUE
+            })
+        );
+        assert!(undeclaring["mappings"].get("_meta").is_none());
+        let stemmer = dataset_create_body(&dataset("prose", Some(infer::STEMMING_TEXT_ANALYZER)));
+        assert!(stemmer["mappings"].get("_meta").is_none(), "{stemmer}");
 
         let mut plan = Plan {
             datasets: vec![dataset("code", None)],

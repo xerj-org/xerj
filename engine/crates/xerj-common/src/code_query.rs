@@ -1104,7 +1104,21 @@ pub fn search_query_body_for_mapping(
     mapped: Option<&BTreeSet<String>>,
     numeric: Option<&BTreeSet<String>>,
 ) -> Value {
-    let built = build_search_query(query, k, mapped, numeric);
+    search_query_body_for_code_text(query, k, mapped, numeric, false)
+}
+
+/// [`search_query_body_for_mapping`], told whether the target is mostly code
+/// ([`mapping_holds_code_text`]). When it is, a plain-words question
+/// ([`question_content_terms`]) is cut to its content words and also searches
+/// `impl`; a lookup keeps the historical body either way.
+pub fn search_query_body_for_code_text(
+    query: &str,
+    k: usize,
+    mapped: Option<&BTreeSet<String>>,
+    numeric: Option<&BTreeSet<String>>,
+    code_text: bool,
+) -> Value {
+    let built = build_search_query(query, k, mapped, numeric, code_text);
     if should_clauses(&built).is_empty() {
         if numeric_drops_a_lookup(numeric, SEARCH_LOOKUP_FIELDS) {
             // Restoring the historical query would name the numeric field
@@ -1115,9 +1129,32 @@ pub fn search_query_body_for_mapping(
         }
         // Nothing we can name is mapped. The historical shape is what the
         // server's 400 then explains, listing the searchable fields.
-        return build_search_query(query, k, None, None);
+        return build_search_query(query, k, None, None, false);
     }
     built
+}
+
+/// `mappings._meta` key `xerj autoindex` writes on a dataset whose text is
+/// analyzed as code: [`CODE_TEXT_META_VALUE`] when it is mostly code (by
+/// bytes) or `--code-analyzer code` was asked for. Pages, mail and
+/// documents with a few scripts in them do not carry it, and neither does an
+/// index an older build created.
+pub const CODE_TEXT_META_KEY: &str = "xerj_text";
+
+/// The value of [`CODE_TEXT_META_KEY`] on a dataset analyzed as code.
+pub const CODE_TEXT_META_VALUE: &str = "code";
+
+/// Whether any index in a `GET /{pattern}/_mapping` body carries the
+/// [`CODE_TEXT_META_KEY`] marker.
+pub fn mapping_holds_code_text(mapping: &Value) -> bool {
+    mapping.as_object().is_some_and(|indices| {
+        indices.values().any(|body| {
+            body.pointer("/mappings/_meta")
+                .and_then(|meta| meta.get(CODE_TEXT_META_KEY))
+                .and_then(Value::as_str)
+                == Some(CODE_TEXT_META_VALUE)
+        })
+    })
 }
 
 fn should_clauses(body: &Value) -> &[Value] {
@@ -1132,13 +1169,16 @@ fn build_search_query(
     k: usize,
     mapped: Option<&BTreeSet<String>>,
     numeric: Option<&BTreeSet<String>>,
+    code_text: bool,
 ) -> Value {
-    // A plain-words question on a code corpus (the mapping was read and it
-    // names a code field): content words only and the symbol bodies searched
-    // too. A lookup, a prose corpus and an unreadable mapping keep the
+    // A plain-words question on a dataset that is mostly code (`code_text`,
+    // read off the mapping by [`mapping_holds_code_text`]; the mapping names a
+    // code field): content words only and the symbol bodies searched too. A
+    // lookup, a prose corpus, pages or mail with a few scripts in them, an
+    // index built before the marker and an unreadable mapping keep the
     // historical body below byte for byte.
     let question = mapped
-        .filter(|set| !set.is_empty() && !code_symbol_fields_absent(Some(set)))
+        .filter(|set| code_text && !set.is_empty() && !code_symbol_fields_absent(Some(set)))
         .and_then(|_| question_content_terms(query));
     let shaped = match &question {
         Some(terms) => terms.join(" "),
@@ -1360,11 +1400,12 @@ mod tests {
     #[test]
     fn a_question_on_a_code_corpus_searches_content_words_and_symbol_bodies() {
         let mapped = names(CODE_MAPPING);
-        let body = search_query_body_for_mapping(
+        let body = search_query_body_for_code_text(
             "Where is the copy link button in the page menu?",
             5,
             Some(&mapped),
             None,
+            true,
         );
         assert_eq!(
             clauses(&body)[0]["multi_match"]["query"],
@@ -1391,12 +1432,17 @@ mod tests {
     fn a_lookup_on_a_code_corpus_keeps_the_historical_body() {
         let mapped = names(CODE_MAPPING);
         for lookup in ["SegmentUpdater", "block_wand", "copy link", "Tree::flush"] {
-            let body = search_query_body_for_mapping(lookup, 5, Some(&mapped), None);
+            let body = search_query_body_for_code_text(lookup, 5, Some(&mapped), None, true);
             assert!(!mm_fields(&body).contains(&"impl".to_string()), "{lookup}");
             assert!(term_clause_boosts(&body).is_empty(), "{lookup}");
         }
-        let body =
-            search_query_body_for_mapping("Tree::flush block_wand u8", 5, Some(&mapped), None);
+        let body = search_query_body_for_code_text(
+            "Tree::flush block_wand u8",
+            5,
+            Some(&mapped),
+            None,
+            true,
+        );
         assert!(!mm_fields(&body).contains(&"impl".to_string()));
         assert_eq!(
             term_clause_boosts(&body),
@@ -1404,14 +1450,26 @@ mod tests {
         );
     }
 
-    /// The question shape needs a mapping that was read and names a code
-    /// field. Prose keeps its BM25-only body (#3007); an unreadable mapping
+    /// The question shape needs the code-text marker and a mapping that was
+    /// read and names a code field. Without the marker (pages or mail with a
+    /// few scripts, an index an older build made) the body is the historical
+    /// one. Prose keeps its BM25-only body (#3007); an unreadable mapping
     /// keeps the #916 shape; an index without `impl` is not asked for it.
     #[test]
     fn a_question_off_a_code_corpus_is_not_reshaped() {
         let question = "Where is the copy link button in the page menu?";
+        let unmarked = search_query_body_for_mapping(question, 5, Some(&mapped_all()), None);
+        assert_eq!(
+            unmarked,
+            search_query_body_for_code_text(question, 5, Some(&mapped_all()), None, false)
+        );
+        assert_eq!(
+            clauses(&unmarked)[0]["multi_match"]["query"],
+            json!(normalize_code_search_query(question))
+        );
+        assert!(!mm_fields(&unmarked).contains(&"impl".to_string()));
         let prose = names(&["text", "title"]);
-        let body = search_query_body_for_mapping(question, 5, Some(&prose), None);
+        let body = search_query_body_for_code_text(question, 5, Some(&prose), None, true);
         assert!(term_clause_boosts(&body).is_empty(), "{body}");
         let unread = search_query_body(question, 5);
         assert!(!mm_fields(&unread).contains(&"impl".to_string()));
@@ -1420,15 +1478,38 @@ mod tests {
             vec![COVERAGE_MATCH_BOOST, COVERAGE_MATCH_BOOST]
         );
         let no_impl = names(&["name", "code", "defs", "body", "title"]);
-        let body = search_query_body_for_mapping(question, 5, Some(&no_impl), None);
+        let body = search_query_body_for_code_text(question, 5, Some(&no_impl), None, true);
         assert!(!mm_fields(&body).contains(&"impl".to_string()));
         assert_eq!(
             term_clause_boosts(&body),
             vec![COVERAGE_MATCH_BOOST, COVERAGE_MATCH_BOOST]
         );
         let numeric = names(&["impl"]);
-        let body = search_query_body_for_mapping(question, 5, Some(&mapped_all()), Some(&numeric));
+        let body =
+            search_query_body_for_code_text(question, 5, Some(&mapped_all()), Some(&numeric), true);
         assert!(!mm_fields(&body).contains(&"impl".to_string()));
+    }
+
+    /// The marker is read off `mappings._meta` of any index in the body.
+    #[test]
+    fn the_code_text_marker_is_read_from_the_mapping_meta() {
+        let marked = json!({
+            "p-docs": { "mappings": {
+                "_meta": { CODE_TEXT_META_KEY: CODE_TEXT_META_VALUE },
+                "properties": { "code": { "type": "text" } }
+            }},
+            "p-data": { "mappings": { "properties": { "n": { "type": "long" } } } }
+        });
+        assert!(mapping_holds_code_text(&marked));
+        let unmarked = json!({
+            "p-docs": { "mappings": { "properties": { "code": { "type": "text" } } } }
+        });
+        assert!(!mapping_holds_code_text(&unmarked));
+        let other = json!({
+            "p-docs": { "mappings": { "_meta": { CODE_TEXT_META_KEY: "prose" } } }
+        });
+        assert!(!mapping_holds_code_text(&other));
+        assert!(!mapping_holds_code_text(&json!({"error": "no such index"})));
     }
 
     fn mapped_all() -> BTreeSet<String> {
