@@ -420,6 +420,9 @@ fn hint_lines(v: &Value) -> Vec<String> {
 /// `xerj search` (plain, compact) when `prefetch` is false, `xerj prefetch`
 /// when true. `args` are the arguments after the subcommand.
 pub async fn run_search_cli(args: &[String], prefetch: bool) -> i32 {
+    // One search per process: start the staleness check beside it (see
+    // `crate::start_search_staleness`).
+    crate::STALENESS_BESIDE_SEARCH.store(true, std::sync::atomic::Ordering::Relaxed);
     let o = match parse(args, prefetch) {
         Ok(o) => o,
         Err(e) if prefetch => {

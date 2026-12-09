@@ -288,6 +288,9 @@ thread_local! {
     static PUBLISH_STORED_WARM_DECODES: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
     /// Row-selective GET decodes on this thread, one per segment (#3498 tests).
     static GET_ROW_DECODES: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
+    /// Cold kNN page hydrations on this thread that left the generated
+    /// embedding companions out of the row decode (lane-2 tests).
+    static KNN_PAGE_COMPANIONS_OMITTED: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
 }
 
 /// Turns the #3498 GET row route off (an ignored before/after bench only).
@@ -9655,6 +9658,237 @@ mod semantic_deadline_regression_tests {
                 passages.len()
             );
         }
+    }
+
+    /// Lane 2 (rc.106 query perf): `xerj_search`'s semantic leg asks for an
+    /// include list and `_passage`. A cold page of a flushed, passage-chunked
+    /// segment must not decode the vector companions for it (they were the
+    /// bulk of each row decode), and must answer exactly what an include
+    /// list that keeps the companions answers, less those fields.
+    /// A kNN vector column the hydration budget refuses is rebuilt from the
+    /// stored section by every query. With the budget full of whole stored
+    /// sections, the column displaces them instead (`make_room_for_vector_column`).
+    #[tokio::test]
+    async fn vector_column_displaces_stored_sections_when_the_budget_is_full() {
+        let dir = TempDir::new().unwrap();
+        let engine_instance = engine(&dir);
+        let mut schema = Schema::empty();
+        let mut body = FieldConfig::new("body", FieldType::Text);
+        body.options.dimensions = Some(32);
+        body.options.similarity = Some("cosine".into());
+        body.embedding = Some(xerj_common::types::EmbeddingConfig {
+            endpoint: None,
+            model: None,
+            target_field: Some("body_vector".into()),
+        });
+        schema.add_field(body).unwrap();
+        let mut companion = FieldConfig::new("body_vector", FieldType::Vector);
+        companion.options.dimensions = Some(32);
+        companion.options.similarity = Some("cosine".into());
+        schema.add_field(companion).unwrap();
+        engine_instance
+            .create_index("column-displaces", schema)
+            .unwrap();
+        let idx = engine_instance.get_index("column-displaces").unwrap();
+        for id in 0..160 {
+            let source = serde_json::json!({
+                "title": format!("t{id}"),
+                // Long enough to be passage-chunked: the exact column scan.
+                "body": format!(
+                    "Section {id}. The merge scheduler picks segments by size tier. {}",
+                    "Unrelated filler sentence about storage layout and fsync batching. ".repeat(30)
+                ),
+            });
+            let embedded = idx.apply_semantic_embeddings(source).await.unwrap();
+            idx.index_document_prepared(Some(format!("d{id}")), embedded)
+                .await
+                .unwrap();
+        }
+        idx.flush().await.unwrap();
+        idx.force_merge(1).await.unwrap();
+        let knn = SearchRequest {
+            query: QueryNode::SemanticSearch {
+                field: "body".into(),
+                text: "merge scheduler segment tier".into(),
+                k: 5,
+                filter: None,
+                boost: None,
+            },
+            size: 5,
+            ..SearchRequest::default()
+        };
+        let want = idx.search(&knn).await.unwrap();
+        assert_eq!(
+            idx.vector_column_cache.len(),
+            1,
+            "the scan cached its column"
+        );
+        // A repeat of the request must scan again, not read the result cache.
+        idx.query_cache.clear();
+        // Fill the budget with whole stored sections, then pin it full.
+        let snapshot = idx.store.snapshot();
+        let seg = &snapshot.segments[0];
+        idx.vector_column_cache.clear();
+        idx.stored_slices_for(&seg.id, seg.doc_count)
+            .expect("stored slices load");
+        assert!(
+            !idx.stored_slices_cache.is_empty(),
+            "the section was cached"
+        );
+        let budget = &idx.segment_hydration_budget;
+        budget.set_target(budget.used());
+        assert!(!budget.has_headroom(1));
+        let got = idx.search(&knn).await.unwrap();
+        assert_eq!(
+            idx.vector_column_cache.len(),
+            1,
+            "the vector column was admitted by evicting the stored section"
+        );
+        assert!(idx.stored_slices_cache.is_empty());
+        let ids = |r: &SearchResult| {
+            r.hits
+                .iter()
+                .map(|h| (h.id.clone(), h.score))
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(ids(&got), ids(&want));
+    }
+
+    #[tokio::test]
+    async fn knn_page_with_include_list_and_passage_skips_vector_companions() {
+        let dir = TempDir::new().unwrap();
+        let engine_instance = engine(&dir);
+        let mut schema = Schema::empty();
+        let mut body = FieldConfig::new("body", FieldType::Text);
+        body.options.dimensions = Some(32);
+        body.options.similarity = Some("cosine".into());
+        body.embedding = Some(xerj_common::types::EmbeddingConfig {
+            endpoint: None,
+            model: None,
+            target_field: Some("body_vector".into()),
+        });
+        schema.add_field(body).unwrap();
+        let mut companion = FieldConfig::new("body_vector", FieldType::Vector);
+        companion.options.dimensions = Some(32);
+        companion.options.similarity = Some("cosine".into());
+        schema.add_field(companion).unwrap();
+        engine_instance
+            .create_index("include-list-passages", schema)
+            .unwrap();
+        let idx = engine_instance.get_index("include-list-passages").unwrap();
+        idx.schema.write().await.dynamic = xerj_common::schema::DynamicMapping::Runtime;
+        // Past the columnar section's minimum row count, in one segment:
+        // the row-selective page decode only addresses a columnar section.
+        for id in 0..160 {
+            let text = format!(
+                "Section {id}. The merge scheduler picks segments by size tier. {}",
+                "Unrelated filler sentence about storage layout and fsync batching. ".repeat(30)
+            );
+            let source = serde_json::json!({"title": format!("t{id}"), "path": format!("p{id}.rs"), "body": text});
+            let embedded = idx.apply_semantic_embeddings(source).await.unwrap();
+            idx.index_document_prepared(Some(format!("d{id}")), embedded)
+                .await
+                .unwrap();
+        }
+        idx.flush().await.unwrap();
+        idx.force_merge(1).await.unwrap();
+        let request = |source: SourceFilter| SearchRequest {
+            query: QueryNode::SemanticSearch {
+                field: "body".into(),
+                text: "merge scheduler segment tier".into(),
+                k: 12,
+                filter: None,
+                boost: None,
+            },
+            fields: vec![PASSAGE_RESPONSE_FIELD.into()],
+            source,
+            size: 12,
+            ..SearchRequest::default()
+        };
+        let clear_caches = || {
+            idx.stored_slices_cache.clear();
+            idx.stored_value_cache.clear();
+        };
+        clear_caches();
+        let before = KNN_PAGE_COMPANIONS_OMITTED.with(|n| n.get());
+        let lean = idx
+            .search(&request(SourceFilter::Includes(vec![
+                "title".into(),
+                "path".into(),
+            ])))
+            .await
+            .unwrap();
+        assert!(
+            KNN_PAGE_COMPANIONS_OMITTED.with(|n| n.get()) > before,
+            "the cold page decode must leave the vector companions out"
+        );
+        clear_caches();
+        let full = idx
+            .search(&request(SourceFilter::Includes(vec![
+                "title".into(),
+                "path".into(),
+                "body_vector*".into(),
+            ])))
+            .await
+            .unwrap();
+        assert_eq!(lean.hits.len(), 12);
+        assert_eq!(lean.hits.len(), full.hits.len());
+        for (a, b) in lean.hits.iter().zip(&full.hits) {
+            assert_eq!(a.id, b.id);
+            assert_eq!(a.score, b.score);
+            assert!(a.passage.is_some(), "a chunked hit carries its passage");
+            assert_eq!(
+                serde_json::to_value(&a.passage).unwrap(),
+                serde_json::to_value(&b.passage).unwrap()
+            );
+            let mut stripped = b.source.clone();
+            let map = stripped.as_object_mut().unwrap();
+            assert!(map.remove("body_vector").is_some());
+            map.remove("body_vector_chunks");
+            assert_eq!(a.source, stripped);
+        }
+    }
+
+    #[test]
+    fn source_filter_hides_answers_like_the_response_filter() {
+        let companions: HashSet<String> =
+            ["body_vector".to_string(), "body_vector_chunks".to_string()].into();
+        let inc = |v: &[&str]| SourceFilter::Includes(v.iter().map(|s| s.to_string()).collect());
+        assert!(source_filter_hides(&SourceFilter::Default, &companions));
+        assert!(!source_filter_hides(
+            &SourceFilter::Enabled(true),
+            &companions
+        ));
+        assert!(!source_filter_hides(
+            &SourceFilter::Enabled(false),
+            &companions
+        ));
+        assert!(source_filter_hides(
+            &inc(&["ax_path", "code", "body"]),
+            &companions
+        ));
+        assert!(!source_filter_hides(&inc(&["body*"]), &companions));
+        assert!(!source_filter_hides(&inc(&["*"]), &companions));
+        assert!(!source_filter_hides(
+            &inc(&["body_vector_chunks"]),
+            &companions
+        ));
+        assert!(source_filter_hides(
+            &SourceFilter::Fields {
+                includes: Vec::new(),
+                excludes: vec!["body_vector*".into()],
+            },
+            &companions
+        ));
+        assert!(!source_filter_hides(
+            &SourceFilter::Fields {
+                includes: Vec::new(),
+                excludes: vec!["body_vector".into()],
+            },
+            &companions
+        ));
+        let dotted: HashSet<String> = ["a.b_vector".to_string()].into();
+        assert!(!source_filter_hides(&inc(&["title"]), &dotted));
     }
 
     #[tokio::test]
@@ -21391,6 +21625,9 @@ impl Index {
         let bytes = column
             .retained_bytes()
             .saturating_add(column_key.len() as u64);
+        if !hydration.has_headroom(bytes) {
+            self.make_room_for_vector_column(bytes);
+        }
         ProjectedColumn::Built(self.publish_current_permitted(
             &self.vector_column_cache,
             segment_id,
@@ -22729,10 +22966,19 @@ impl Index {
         {
             companion_omit.retain(|name| !name.ends_with("_chunks"));
         }
-        let omit_companions = (matches!(request.source, SourceFilter::Default)
+        // An include list that names no companion (`xerj_search`'s semantic
+        // leg asks for a dozen path/line fields) and a `_passage` request
+        // (read from the passage metadata and the text field, never from the
+        // vectors) cannot observe them either. Without this, a cold page of a
+        // passage-chunked segment decoded its whole chunk-vector column to
+        // drop it again: ~400 ms and hundreds of MB per segment.
+        let omit_companions = (source_filter_hides(&request.source, &companion_omit)
             && !companion_omit.is_empty()
             && request.aggs.is_none()
-            && request.fields.is_empty()
+            && request
+                .fields
+                .iter()
+                .all(|field| field == PASSAGE_RESPONSE_FIELD)
             && request.script_fields.is_none()
             && request.sort.is_empty()
             && request.collapse.is_none()
@@ -22770,6 +23016,10 @@ impl Index {
             let cold_rows = match warm_rows {
                 Some(rows) => Some(rows),
                 None => {
+                    #[cfg(test)]
+                    if omit_companions.is_some() {
+                        KNN_PAGE_COMPANIONS_OMITTED.with(|n| n.set(n.get() + 1));
+                    }
                     let rows = self
                         .hydrate_segment_rows(
                             &segment_views[view].segment_id,
@@ -37473,6 +37723,55 @@ impl Index {
         }
     }
 
+    /// Let a kNN vector column displace this index's decoded stored
+    /// sections, parsed stored documents and stored slices when the
+    /// hydration budget is full — the #3455 rule for FTS readers, for the
+    /// same reason.
+    ///
+    /// Every exact semantic query on a segment scans its column. A column
+    /// the budget refuses is rebuilt from the stored section by each query:
+    /// measured at 0.4-1 s per large passage-chunked segment on a cold
+    /// `xerj_search`, because the background stored-slice warms that cold
+    /// BM25 and `_search` hydration schedule had filled the budget first.
+    /// A whole-section entry only saves the next cold row decode of that
+    /// segment, which can decode again. Never the other way round.
+    fn make_room_for_vector_column(&self, bytes: u64) {
+        let budget = &self.segment_hydration_budget;
+        let decoded: Vec<String> = self
+            .decoded_stored_cache
+            .iter()
+            .map(|e| e.key().clone())
+            .collect();
+        for key in decoded {
+            if budget.has_headroom(bytes) {
+                return;
+            }
+            self.decoded_stored_cache.remove(&key);
+        }
+        let values: Vec<String> = self
+            .stored_value_cache
+            .iter()
+            .map(|e| e.key().clone())
+            .collect();
+        for key in values {
+            if budget.has_headroom(bytes) {
+                return;
+            }
+            self.stored_value_cache.remove(&key);
+        }
+        let slices: Vec<String> = self
+            .stored_slices_cache
+            .iter()
+            .map(|e| e.key().clone())
+            .collect();
+        for key in slices {
+            if budget.has_headroom(bytes) {
+                return;
+            }
+            self.stored_slices_cache.remove(&key);
+        }
+    }
+
     fn dv_columns_for(
         &self,
         segments_dir: &std::path::Path,
@@ -45042,6 +45341,31 @@ fn savings_note(
 /// This is deliberately derived from `FieldConfig.embedding` rather than from
 /// field-name suffixes: a user-owned field called `body_vector` is ordinary
 /// source data unless an embedding mapping designates it as a target.
+/// Whether a response under `filter` can never carry one of `fields` (all
+/// top-level names) in a hit's `_source`. The default projection strips the
+/// generated embedding companions; an include/exclude list is asked through
+/// [`filter_object`] itself, so wildcards and excludes answer exactly as the
+/// response filter will. `_source: true`/`false` keep the whole document
+/// (`false` still resolves `fields` and highlights against it), and a dotted
+/// or wildcard name is not decided here: both answer `false`.
+fn source_filter_hides(filter: &SourceFilter, fields: &HashSet<String>) -> bool {
+    if fields.iter().any(|f| f.contains('.') || f.contains('*')) {
+        return false;
+    }
+    let (includes, excludes): (&[String], &[String]) = match filter {
+        SourceFilter::Default => return true,
+        SourceFilter::Enabled(_) => return false,
+        SourceFilter::Includes(includes) => (includes, &[]),
+        SourceFilter::Fields { includes, excludes } => (includes, excludes),
+    };
+    fields.iter().all(|field| {
+        let probe = serde_json::json!({ field.as_str(): 0 });
+        filter_object(&probe, includes, excludes)
+            .as_object()
+            .is_none_or(|kept| !kept.contains_key(field.as_str()))
+    })
+}
+
 fn generated_embedding_companion_fields(schema: &Schema) -> HashSet<String> {
     let mut companions = HashSet::new();
     for field in &schema.fields {
@@ -52253,7 +52577,11 @@ fn apply_lexical_passages(hits: Vec<Hit>, query: &QueryNode) -> Vec<Hit> {
     if field_specs.is_empty() {
         return hits;
     }
-    hits.into_iter()
+    // Each hit's passage reads only that hit (and may parse its code with
+    // tree-sitter, see `refine_code_passage`): resolved in parallel, in
+    // order, instead of one hit after another.
+    use rayon::prelude::*;
+    hits.into_par_iter()
         .map(|mut hit| {
             // The kNN/semantic executors fill `passage` from exact
             // ingest-time chunk offsets; never overwrite that provenance.
@@ -52545,7 +52873,7 @@ fn knn_result_from_ranked(
     // #1947: present only while `run_semantic_with_deadline` is scoring this
     // request. Plain kNN leaves it unset and highlights nothing here.
     let semantic_plan = SEMANTIC_HIGHLIGHT_PLAN.try_with(|plan| plan.clone()).ok();
-    let hits: Vec<Hit> = if request.size == 0 {
+    let page: Vec<_> = if request.size == 0 {
         Vec::new()
     } else {
         scored
@@ -52553,47 +52881,62 @@ fn knn_result_from_ranked(
             .skip(request.from)
             .take(request.size)
             .collect::<Vec<_>>()
-    }
-    .into_iter()
-    .map(|(id, score, mut source, ordinal)| {
-        // Before passage metadata is stripped and before `_source` filtering,
-        // so a highlight still resolves when the caller excluded the field.
-        let highlight = semantic_plan
-            .as_ref()
-            .and_then(|plan| {
-                request
-                    .highlight
-                    .as_ref()
-                    .map(|hl| semantic_highlight_hit(&source, hl, plan))
+    };
+    // `_passage` of a code hit parses the hit's text with tree-sitter
+    // (`refine_code_passage`): milliseconds to tens of milliseconds a hit on
+    // source files. One hit after another, a 50-hit page of a code corpus
+    // spent most of a cold `xerj_search` semantic leg here. Each passage
+    // reads only its own hit, so the page is resolved in parallel, in order.
+    let mut passages: Vec<Option<PassageMatch>> = if passage_requested(request) {
+        use rayon::prelude::*;
+        page.par_iter()
+            .map(|(_, _, source, ordinal)| {
+                passage_match_from_source(source, vector_field, *ordinal)
             })
-            .filter(|fragments| !fragments.is_empty());
-        let passage = passage_requested(request)
-            .then(|| passage_match_from_source(&source, vector_field, ordinal))
-            .flatten();
-        strip_internal_passage_metadata(&mut source);
-        // Same read `source` was carried in from (already the bounded
-        // final page — `.skip/.take` above already applied) — not a
-        // later pass (#440).
-        let (seq_no, version) = index
-            .store
-            .version_map
-            .get(&id)
-            .map(|ver| index.hit_seq_version(&id, &ver))
-            .unwrap_or((None, None));
-        Hit {
-            id,
-            score,
-            source,
-            seq_no,
-            version,
-            sort: Vec::new(),
-            explain: None,
-            highlight,
-            matched_queries: Vec::new(),
-            passage,
-        }
-    })
-    .collect();
+            .collect()
+    } else {
+        Vec::new()
+    };
+    passages.resize_with(page.len(), || None);
+    let hits: Vec<Hit> = page
+        .into_iter()
+        .zip(passages)
+        .map(|((id, score, mut source, _ordinal), passage)| {
+            // Before passage metadata is stripped and before `_source` filtering,
+            // so a highlight still resolves when the caller excluded the field.
+            let highlight = semantic_plan
+                .as_ref()
+                .and_then(|plan| {
+                    request
+                        .highlight
+                        .as_ref()
+                        .map(|hl| semantic_highlight_hit(&source, hl, plan))
+                })
+                .filter(|fragments| !fragments.is_empty());
+            strip_internal_passage_metadata(&mut source);
+            // Same read `source` was carried in from (already the bounded
+            // final page — `.skip/.take` above already applied) — not a
+            // later pass (#440).
+            let (seq_no, version) = index
+                .store
+                .version_map
+                .get(&id)
+                .map(|ver| index.hit_seq_version(&id, &ver))
+                .unwrap_or((None, None));
+            Hit {
+                id,
+                score,
+                source,
+                seq_no,
+                version,
+                sort: Vec::new(),
+                explain: None,
+                highlight,
+                matched_queries: Vec::new(),
+                passage,
+            }
+        })
+        .collect();
     // #3018: a hybrid leg returns its sources raw; the hybrid executor
     // filters (and measures) the fused page.
     let (hits, savings) = if request.defer_source {

@@ -2350,6 +2350,7 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
     let mut compact_page: Option<usize> = None;
     let mut hybrid_result: Option<Value> = None;
     let mut embed_backend: Option<Option<String>> = None;
+    let mut early_staleness: Option<StalenessTask> = None;
     let result = match name {
         "xerj_def" => {
             // Same staleness hint as xerj_search (#2426): an index older than
@@ -2372,6 +2373,11 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
             };
             if let Err(msg) = search_query(&args) {
                 return tool_text(msg, true);
+            }
+            // Beside the search in `xerj search` / `xerj prefetch`: see
+            // `start_search_staleness`.
+            if STALENESS_BESIDE_SEARCH.load(std::sync::atomic::Ordering::Relaxed) {
+                early_staleness = start_search_staleness(ctx, name, &args);
             }
             // #1961: a plain-string query is shaped from the target's mapping,
             // exactly like `xerj search` (#1602). Without this, a prose corpus
@@ -2564,12 +2570,14 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
             } else {
                 result
             };
-            // After the search, so a failed call does not pay for the catalog
-            // read and the check cannot take a connection the search needs.
+            // A failed call is not annotated (its early check is dropped).
             let hint = if result.get("isError") == Some(&Value::Bool(true)) {
                 None
             } else {
-                search_staleness(ctx, name, &args).await
+                match early_staleness.take() {
+                    Some(task) => task.await.ok().flatten(),
+                    None => search_staleness(ctx, name, &args).await,
+                }
             };
             let result = apply_staleness(result, hint);
             // #2513: name the node's embedder on the search tools, and say
@@ -4222,9 +4230,8 @@ fn staleness_checked(name: &str) -> bool {
 /// has returned.
 ///
 /// The walk uses a blocking HTTP client, so it runs on a blocking thread.
-/// It starts only once the search result is in hand: a second connection
-/// during the search would be a different request, and a failed search has
-/// nothing to annotate. Other tools do not share this path: `xerj code`'s
+/// It starts once the result is in hand, except for `xerj_search` in the
+/// one-shot CLI, which starts it beside the search ([`start_search_staleness`]). Other tools do not share this path: `xerj code`'s
 /// 30-day refusal stays on `xerj_code_search`.
 pub(crate) async fn search_staleness(
     ctx: &Ctx,
@@ -4246,6 +4253,43 @@ pub(crate) async fn search_staleness(
     .await
     .ok()
     .flatten()
+}
+
+/// Set by `xerj search` / `xerj prefetch` (one search per process): start
+/// the staleness check beside the search. The long-lived `xerj mcp` server
+/// keeps the check after the search, where it pays the first-run cost once
+/// per process and opens no second connection while a search is in flight.
+pub(crate) static STALENESS_BESIDE_SEARCH: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(false);
+
+/// The staleness check of a search, already running on a blocking thread.
+type StalenessTask = tokio::task::JoinHandle<Option<xerj_autoindex::staleness::StalenessHint>>;
+
+/// [`search_staleness`], started when `xerj_search` starts rather than after
+/// it returns.
+///
+/// The check is a catalog read plus a bounded walk of the indexed folder,
+/// and its first run in a process costs about 0.4 s (measured: 395 ms the
+/// first `hint_for_stamp` on the XERJ snapshot, 4 ms the second). `xerj
+/// prefetch` is a new process for every prompt, so it paid that after
+/// every search, on the critical path of a hook with a 3 s budget. Run
+/// beside the search it costs nothing the search does not already wait
+/// for. It uses its own blocking client, so it takes no connection from
+/// the search; a search that fails drops its answer unread. Only the CLI
+/// does this ([`STALENESS_BESIDE_SEARCH`]).
+fn start_search_staleness(ctx: &Ctx, name: &str, args: &Value) -> Option<StalenessTask> {
+    if !staleness_checked(name) {
+        return None;
+    }
+    let prefix = xerj_autoindex::search::prefix_from_scope(
+        args.get("prefix").and_then(Value::as_str),
+        args.get("index").and_then(Value::as_str),
+    )?;
+    let url = ctx.base_url.clone();
+    let key = api_key_from_header(ctx.auth.clone());
+    Some(tokio::task::spawn_blocking(move || {
+        xerj_autoindex::staleness::check(&url, key.as_deref(), &prefix)
+    }))
 }
 
 /// Attach a staleness hint after the token budget so a tight budget cannot
