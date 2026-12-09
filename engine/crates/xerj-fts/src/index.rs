@@ -3217,6 +3217,51 @@ impl FtsIndexReader {
         }
     }
 
+    /// [`Self::for_each_term`] over only the terms that start with `prefix`.
+    ///
+    /// The dictionary is sorted by bytes, so those terms are one contiguous
+    /// run: seek to the first key `>= prefix` (`Map::range().ge`) and stop
+    /// at the first key past the run. A keyword `prefix` query used to walk
+    /// every term of the field and test each one; on an autoindex dataset
+    /// whose `ax_locator` is unique per record (100k terms) one
+    /// `prefix ax_locator "code@"` clause cost ~30 ms, and the agent's deepen
+    /// read sends one per cited file. Same terms, same order, as the full
+    /// walk filtered by `starts_with`. tantivy reads a prefix the same way,
+    /// a term-dictionary range from `ge(prefix)` to the prefix's successor
+    /// (`tantivy/src/query/phrase_prefix_query/phrase_prefix_weight.rs:67-73`,
+    /// MIT); here the run ends at the first key without the prefix.
+    pub fn for_each_term_with_prefix<F: FnMut(&str) -> bool>(
+        &self,
+        field: &str,
+        prefix: &str,
+        mut f: F,
+    ) {
+        let Some(loaded) = self.fields.get(field) else {
+            return;
+        };
+        use fst::{IntoStreamer, Streamer};
+        let p = prefix.as_bytes();
+        macro_rules! walk {
+            ($m:expr) => {{
+                let mut stream = $m.range().ge(p).into_stream();
+                while let Some((key, _)) = stream.next() {
+                    if !key.starts_with(p) {
+                        return;
+                    }
+                    if let Ok(s) = std::str::from_utf8(key) {
+                        if !f(s) {
+                            return;
+                        }
+                    }
+                }
+            }};
+        }
+        match &loaded.fst {
+            FstData::Mmap(m) => walk!(m),
+            FstData::Owned(m) => walk!(m),
+        }
+    }
+
     /// Enumerate all terms in a field (lexicographic order, for debugging/admin).
     pub fn all_terms(&self, field: &str) -> Vec<String> {
         let Some(loaded) = self.fields.get(field) else {
