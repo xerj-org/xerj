@@ -53,6 +53,11 @@ file there is newer than the last index, or an indexed file has been removed,
 the command prints the last index time and a reindex command, then prints the
 passages. The check stats at most 4096 entries, stops after 100ms, and skips
 hidden and ignored paths.
+
+EXIT CODES:
+    0 passages printed (--json: the response, with or without hits)
+    1 nothing matched, no index under --prefix, or the query failed
+    2 usage error, or no node answered
 ";
 
 /// Extract the `_passage` snippet from a hit. The engine returns it under
@@ -888,11 +893,15 @@ pub(crate) struct CorpusSnapshot {
     pub autoindex_mapped: Option<bool>,
 }
 
+/// Exit code of `xerj search` and `xerj def` when the printed result has no
+/// passage: the prefix names no index, or the query matched nothing.
+pub const EXIT_NO_MATCH: i32 = 1;
+
 /// Lines to print, and the process exit code, when `xerj search` or
 /// `xerj def` has no hits.
 ///
-/// A prefix that matches no index exits `1` and names the prefixes already
-/// on the node, in that same line. The line says it is not a search result:
+/// The exit code is always [`EXIT_NO_MATCH`]. A prefix that matches no index
+/// names the prefixes already on the node, in that same line. The line says it is not a search result:
 /// it returns before any query runs, and a one-line reading of "no indices
 /// named …" was taken for an instant empty search (#2321). The
 /// `xerj autoindex <folder>` hint is only for a node whose catalog and index
@@ -985,8 +994,10 @@ pub(crate) fn empty_lookup_report(
                 .to_string(),
         );
     }
-    let exit = if prefix_absent { 1 } else { 0 };
-    (lines, exit)
+    // Nothing matched is exit 1 whatever the reason, as `grep`, `xerj code`
+    // and `xerj ask` do. A real miss used to exit 0, so a script or an agent
+    // that checked the status read "no match" as an answer.
+    (lines, EXIT_NO_MATCH)
 }
 
 /// The refusal line for a prefix that matches nothing.
@@ -1494,22 +1505,16 @@ fn parse_search_cli(
 }
 
 /// Start the staleness check on its own thread so it overlaps the search.
-/// The check uses its own blocking client with a short timeout. If no
-/// thread can be started the check runs at `join` instead (#1122): the
-/// overlap is lost, the hint is not, and the CLI does not abort.
+/// The check uses its own blocking client with a short timeout, and the
+/// printed result waits for it only until [`staleness::HINT_DEADLINE`]. If
+/// no thread can be started there is no hint (#1122): the CLI does not
+/// abort and does not walk the tree before it prints.
 pub(crate) fn spawn_staleness_check(
     url: &str,
     api_key: Option<&str>,
     prefix: &str,
-) -> xerj_common::thread_spawn::Deferred<Option<staleness::StalenessHint>> {
-    let (url, api_key, prefix) = (
-        url.to_string(),
-        api_key.map(str::to_string),
-        prefix.to_string(),
-    );
-    xerj_common::thread_spawn::try_spawn_or_defer("xerj-stale-check", move || {
-        staleness::check(&url, api_key.as_deref(), &prefix)
-    })
+) -> staleness::PendingHint {
+    staleness::spawn_check(url, api_key, prefix)
 }
 
 /// #3377: does every index behind `pattern` declare a CJK bigram default
@@ -1661,8 +1666,8 @@ pub fn run_search_cli() -> i32 {
     // The catalog read and mtime walk run beside the query instead of after
     // it. On a cold node the catalog's sorted run lookup was ~0.26 s on top
     // of the search (#2422). A failed search exits without waiting for it.
-    // A missing catalog, a remote folder, or a check that hits its cap leaves
-    // the response unchanged (#2345).
+    // A missing catalog, a remote folder, or a check that hits its cap or
+    // its deadline leaves the response unchanged (#2345).
     let stale = spawn_staleness_check(&url, api_key.as_deref(), &prefix);
     let folders = {
         let (url, api_key, prefix) = (url.to_string(), api_key.clone(), prefix.to_string());
@@ -1724,7 +1729,7 @@ pub fn run_search_cli() -> i32 {
         Some(&query),
         "xerj search",
     );
-    let hint = stale.join().ok().flatten();
+    let hint = stale.finish();
     if as_json {
         if let Some(hint) = &hint {
             staleness::attach(&mut resp, hint);
@@ -2010,9 +2015,11 @@ mod tests {
     }
 
     /// The CLI's catalog read must overlap the query, not follow it (#2422).
-    /// A catalog that answers after 600 ms must not hold up the caller.
+    /// A catalog that answers after 600 ms must not hold up the caller, at
+    /// the start or when the result is ready to print: the hint is dropped
+    /// at its deadline.
     #[test]
-    fn staleness_check_runs_beside_the_search_instead_of_after_it() {
+    fn staleness_check_runs_beside_the_search_and_never_holds_the_result() {
         use std::io::{Read, Write};
         let listener = crate::test_loopback::bind();
         let url = format!("http://{}", listener.local_addr().unwrap());
@@ -2035,9 +2042,12 @@ mod tests {
             "starting the check blocked for {:?}",
             started.elapsed()
         );
-        // No run doc in the catalog, so no hint, once it has answered.
-        assert!(handle.join().unwrap().is_none());
-        assert!(started.elapsed() >= std::time::Duration::from_millis(500));
+        assert!(handle.finish().is_none());
+        assert!(
+            started.elapsed() < std::time::Duration::from_millis(400),
+            "the result waited {:?} for a catalog that answers at 600 ms",
+            started.elapsed()
+        );
         server.join().unwrap();
     }
     use xerj_common::code_query::normalize_code_search_query;
@@ -3136,7 +3146,7 @@ mod tests {
     }
 
     #[test]
-    fn a_miss_on_a_real_prefix_stays_exit_zero_and_lists_the_others() {
+    fn a_miss_on_a_real_prefix_exits_one_and_lists_the_others() {
         let (lines, exit) = empty_lookup_report(
             "search",
             "sled",
@@ -3148,7 +3158,7 @@ mod tests {
                 Some(vec!["sled"]),
             ),
         );
-        assert_eq!(exit, 0, "{lines:?}");
+        assert_eq!(exit, EXIT_NO_MATCH, "{lines:?}");
         let text = lines.join("\n");
         assert!(text.contains("no match in sled-*"), "{text}");
         assert!(text.contains("prefixes on this node: sled"), "{text}");
@@ -3259,7 +3269,7 @@ mod tests {
                 Some(vec!["sled"]),
             ),
         );
-        assert_eq!(exit, 0);
+        assert_eq!(exit, EXIT_NO_MATCH);
         let text = lines.join("\n");
         assert!(text.contains("no match in sled-*"), "{text}");
         assert!(text.contains("two or three distinctive words"), "{text}");
@@ -3599,7 +3609,7 @@ mod tests {
             ("another prefix finished", Some(runs("other"))),
         ] {
             let (text, exit) = no_hit_report("search", catalog, true);
-            assert_eq!(exit, 0, "{label}: {text}");
+            assert_eq!(exit, EXIT_NO_MATCH, "{label}: {text}");
             assert!(
                 text.contains("no match in rp-* for: refresh_once"),
                 "{label}: {text}"
