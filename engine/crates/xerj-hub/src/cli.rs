@@ -1452,7 +1452,8 @@ Run inside a folder `xerj autoindex` (or `xerj ask <folder>`) has indexed, a
 question with no option but --url also prints that folder's top 3 passages
 first, ending with \"answered from: local index <prefix>-* (<folder>)\"; the
 hub's answer follows with its own last line. When only the local index has
-an answer, it is the answer (exit 0) and the hub's output goes to stderr.
+an answer (the hub exits 1, 4 or 6), it is the answer (exit 0) and the hub's
+output goes to stderr; any other hub failure (2, 3, 5) keeps its exit code.
 --json and every other option ask the hub alone.
 
 options:

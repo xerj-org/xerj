@@ -48,6 +48,7 @@ use xerj_autoindex::esclient::Es;
 use xerj_autoindex::staleness::{self, IndexStamp, WalkLimits};
 use xerj_common::localauth;
 use xerj_common::localnode;
+use xerj_hub::ask::{EXIT_HUB_UNAVAILABLE, EXIT_NEEDS_DECISION, EXIT_NO_ANSWER, EXIT_OK};
 
 pub const USAGE: &str = "usage: xerj ask <folder> \"<question>\" [options]
 
@@ -932,8 +933,12 @@ fn start_local(ask: &LocalAsk) -> Option<LocalSearch> {
 /// lines and the exit code.
 ///
 /// - Both answered: both blocks, exit 0; the last line is the hub's.
-/// - Only the local half: its block on stdout, the hub's output on stderr,
-///   exit 0; the last line is the local source line.
+/// - Only the local half, the hub with no answer (exit 1, 4 or 6): the local
+///   block on stdout, the hub's output on stderr, exit 0; the last line is
+///   the local source line.
+/// - The local half answered, the hub failed (any other exit: 2 usage, 3 a
+///   pack failed verification, 5 no hub key): the same output, but the hub's
+///   exit code, so a script still sees the failure.
 /// - Only the hub, or neither: the hub's output and exit code as they are.
 fn compose(
     local_stdout: &[u8],
@@ -956,22 +961,41 @@ fn compose(
     }
     out.push_str(local_line);
     out.push('\n');
-    if hub.exit == 0 {
+    if hub.exit == EXIT_OK {
         if !hub.stdout.is_empty() {
             out.push('\n');
             out.push_str(&hub.stdout);
             out.push('\n');
         }
-    } else {
-        if !hub.stdout.is_empty() {
-            err.push(hub.stdout.clone());
-        }
+        return (out, err, EXIT_OK);
+    }
+    if !hub.stdout.is_empty() {
+        err.push(hub.stdout.clone());
+    }
+    if hub_has_no_answer(hub.exit) {
         err.push(format!(
             "xerj ask: the hub gave no answer (exit {}); the passages above are from the local index only",
             hub.exit
         ));
+        return (out, err, EXIT_OK);
     }
-    (out, err, 0)
+    err.push(format!(
+        "xerj ask: the hub failed (exit {}); the passages above are from the local index only, \
+         and the exit code is the hub's",
+        hub.exit
+    ));
+    (out, err, hub.exit)
+}
+
+/// Hub exits that mean "the hub has nothing for this question" and so give
+/// way to a local answer: no match (1), several corpora match (4), the hub
+/// unreachable (6). Every other exit is a failure a script must still see:
+/// usage (2), a pack that failed verification (3), no hub key (5).
+fn hub_has_no_answer(exit: i32) -> bool {
+    matches!(
+        exit,
+        EXIT_NO_ANSWER | EXIT_NEEDS_DECISION | EXIT_HUB_UNAVAILABLE
+    )
 }
 
 /// `xerj ask` with no folder, and the bare `xerj "<question>"`.
@@ -1385,6 +1409,44 @@ mod tests {
             (out.as_str(), code),
             ("hub answer\nanswered from: hosted hub\n", 0)
         );
+    }
+
+    /// Re-review B5 2026-12-09: only "the hub has no answer" (1, 4, 6) gives
+    /// way to a local answer. A pack that failed verification (3), no hub key
+    /// (5) or a usage error (2) keeps its exit code, so a script inside an
+    /// indexed folder still sees the failure.
+    #[test]
+    fn only_hub_exits_1_4_6_give_way_to_a_local_answer() {
+        let line = "answered from: local index ax-* (/src/qdrant)";
+        for exit in [1, 4, 6] {
+            let hub = outcome(exit, "");
+            let (out, err, code) = compose(b"local passage\n", true, line, &hub);
+            assert_eq!(code, 0, "hub exit {exit}");
+            assert_eq!(out, format!("local passage\n{line}\n"));
+            assert!(
+                err.iter().any(|l| l.contains("gave no answer")),
+                "{exit}: {err:?}"
+            );
+        }
+        for exit in [2, 3, 5] {
+            let hub = outcome(exit, "hub said why");
+            let (out, err, code) = compose(b"local passage\n", true, line, &hub);
+            assert_eq!(code, exit, "hub exit {exit} must pass through");
+            assert_eq!(out, format!("local passage\n{line}\n"));
+            assert!(err.iter().any(|l| l == "hub notice"), "{err:?}");
+            assert!(err.iter().any(|l| l == "hub said why"), "{err:?}");
+            assert!(
+                err.iter()
+                    .any(|l| l.contains(&format!("the hub failed (exit {exit})"))),
+                "{err:?}"
+            );
+            let (_, _, code) = compose(b"", false, line, &hub);
+            assert_eq!(code, exit);
+        }
+        let (_, _, code) = compose(b"local passage\n", true, line, &outcome(3, ""));
+        assert_eq!(code, xerj_hub::ask::EXIT_UNVERIFIED);
+        let (_, _, code) = compose(b"local passage\n", true, line, &outcome(5, ""));
+        assert_eq!(code, xerj_hub::ask::EXIT_NO_KEY);
     }
 
     fn set_mtime(path: &Path, when: std::time::SystemTime) {
