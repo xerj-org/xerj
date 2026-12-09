@@ -53,10 +53,10 @@ An unreadable mapping fails exact-ID items; plain text retains the established
 search-query fallback. Exact ID fields must be flat and keyword-mapped wherever
 present, with indexing enabled. Nested fields are outside this first version.
 
-`max_tokens` defaults to 8,000 when omitted or null, for both MCP and
+`max_tokens` defaults to 4,000 when omitted or null, for both MCP and
 `xerj batch-search`. Pass a larger integer to request more. It caps the entire
-successful response JSON, using the
-same UAX #29 word counter as the other MCP search tools. This is **not BPE**.
+successful response JSON, counting a token as 4 UTF-8 bytes, the same counter
+as the other MCP search tools. This is an estimate, **not a tokenizer**.
 If binding, the adapter removes raw `hit` bodies starting at later items,
 then extra hits; it retains every item outcome and at least one citation per
 matched item. `hits_omitted` counts omitted hits, and `_token_budget` names the

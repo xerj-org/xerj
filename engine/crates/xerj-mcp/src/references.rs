@@ -86,16 +86,15 @@ fn max_tokens_schema() -> Value {
     json!({
         "type": "integer",
         "minimum": token_budget::MIN_MAX_TOKENS,
-        "default": token_budget::DEFAULT_MAX_TOKENS,
+        "default": token_budget::DEFAULT_JSON_MAX_TOKENS,
         "description": format!(
-            "Word budget for the successful JSON result, counted with {}. References are \
+            "Token budget for the successful JSON result. A token is counted as {}. References are \
              dropped from the end of the page until it fits; `budget.trimmed` says how many \
              and `next_from` continues there. Totals, definitions and unlocated counts are \
-             kept. Minimum {}; when omitted the budget is {} UAX #29 words. Not a byte cap \
-             or a model-token count.",
+             kept. Minimum {}; when omitted the budget is {}.",
             token_budget::TOKENIZER_NAME,
             token_budget::MIN_MAX_TOKENS,
-            token_budget::DEFAULT_MAX_TOKENS,
+            token_budget::DEFAULT_JSON_MAX_TOKENS,
         )
     })
 }

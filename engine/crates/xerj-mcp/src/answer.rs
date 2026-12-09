@@ -1,0 +1,661 @@
+//! Compact answers for the code tools.
+//!
+//! `xerj_search` and `xerj_def` used to return the engine's JSON. For the
+//! same twelve questions on one repository that was 8,253 model tokens per
+//! natural-language answer and 3,418 per symbol answer, against 907 and 388
+//! for `xerj search` on the command line. An agent pays for every byte of a
+//! tool result, so the default is now the text the CLI prints, made leaner:
+//! `path:line [kind]`, a short passage, five files, each file once. Raw JSON
+//! is still there, on `format: "json"`.
+//!
+//! The hit list is printed by `xerj_common::xccode::render::render_answer`,
+//! the function `xerj search` and `xerj def` print through, so the surfaces
+//! share one renderer. The MEATL formats are the lines `--meatl` prints.
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use serde_json::Value;
+use xerj_common::xccode::render::{
+    mark_weak_hits, meatl_no_line, meatl_weak_line, one_hit_per_file, render_answer, AnswerFormat,
+    AnswerHit, AnswerOpts,
+};
+
+use crate::token_budget;
+
+/// Files in a text answer when the caller passes no `size` / `k`.
+pub(crate) const DEFAULT_FILES: usize = 5;
+
+/// Characters of each passage in a compact answer when the caller passes no
+/// `full`. `xerj search` prints 600; five of those run past 900 model
+/// tokens with the headers, and the default answer has to fit 1,000.
+pub(crate) const DEFAULT_PASSAGE_CHARS: usize = 400;
+
+/// Files listed after the ones that carry a passage, as locators only. A
+/// right file ranked sixth to tenth costs about a dozen tokens to name and
+/// a second search to miss.
+pub(crate) const TAIL_FILES: usize = 5;
+
+/// Largest `full` accepted.
+pub(crate) const MAX_PASSAGE_CHARS: usize = 20_000;
+
+/// What a code tool returns.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Format {
+    /// `─── path:line [kind]` and a short passage per file.
+    Compact,
+    /// One MEATL `@ok` locator line per file.
+    Meatl,
+    /// MEATL lines that carry the passage in `p`.
+    MeatlPassage,
+    /// The engine's JSON response.
+    Json,
+}
+
+impl Format {
+    pub(crate) fn is_text(self) -> bool {
+        self != Self::Json
+    }
+
+    fn layout(self) -> AnswerFormat {
+        match self {
+            Self::Meatl => AnswerFormat::Meatl,
+            Self::MeatlPassage => AnswerFormat::MeatlPassage,
+            Self::Compact | Self::Json => AnswerFormat::Lean,
+        }
+    }
+}
+
+/// The `format` values, for schemas and refusals.
+pub(crate) const FORMATS: &[&str] = &["compact", "meatl", "meatl_passage", "json"];
+
+/// Read the optional `format` argument. A value that is not one of
+/// [`FORMATS`] is an error: an agent that asked for JSON and got text would
+/// parse the wrong thing.
+pub(crate) fn opt_format(args: &Value, default: Format) -> Result<Format, String> {
+    match args.get("format") {
+        None | Some(Value::Null) => Ok(default),
+        Some(Value::String(s)) => match s.trim().to_ascii_lowercase().as_str() {
+            "compact" | "text" => Ok(Format::Compact),
+            "meatl" => Ok(Format::Meatl),
+            "meatl_passage" | "meatl-passage" | "meatl+p" => Ok(Format::MeatlPassage),
+            "json" | "raw" => Ok(Format::Json),
+            other => Err(format!(
+                "`format` must be one of {}; got {other:?}",
+                FORMATS.join(", ")
+            )),
+        },
+        Some(_) => Err(format!(
+            "`format` must be a string, one of {}",
+            FORMATS.join(", ")
+        )),
+    }
+}
+
+/// Read the optional `full` argument: characters of each passage.
+pub(crate) fn opt_full(args: &Value) -> Result<Option<usize>, String> {
+    match args.get("full") {
+        None | Some(Value::Null) => Ok(None),
+        Some(v) => match v.as_u64() {
+            Some(n) if n as usize <= MAX_PASSAGE_CHARS => Ok(Some(n as usize)),
+            _ => Err(format!(
+                "`full` must be an integer from 0 to {MAX_PASSAGE_CHARS} (characters of each passage)"
+            )),
+        },
+    }
+}
+
+/// How many candidates to rank so that one-per-file still fills `files`
+/// and the locator tail.
+pub(crate) fn candidate_window(files: usize) -> usize {
+    files
+        .saturating_add(TAIL_FILES)
+        .saturating_mul(3)
+        .clamp(30, 200)
+}
+
+/// Which tool's hits are being printed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Surface {
+    Search,
+    Def,
+}
+
+/// What a text answer is rendered from.
+pub(crate) struct AnswerRequest<'a> {
+    pub surface: Surface,
+    pub format: Format,
+    /// Files to return.
+    pub files: usize,
+    /// Characters of each passage; `None` is the format's default.
+    pub full: Option<usize>,
+    pub max_tokens: usize,
+    /// The index pattern searched, for the footer.
+    pub pattern: &'a str,
+    pub query: &'a str,
+    /// The catalog's index-to-folder map, read when the hits come from two
+    /// or more indices ([`NO_ROOTS`] otherwise).
+    pub roots: &'a BTreeMap<String, String>,
+}
+
+/// No folder roots: every hit's location prints as stored.
+pub(crate) static NO_ROOTS: BTreeMap<String, String> = BTreeMap::new();
+
+/// The indices a page's file hits come from. Two or more means the hits can
+/// span folders, and the caller reads the folder roots before rendering.
+pub(crate) fn file_hit_indices(resp: &Value) -> BTreeSet<String> {
+    resp.pointer("/hits/hits")
+        .and_then(Value::as_array)
+        .map(Vec::as_slice)
+        .unwrap_or(&[])
+        .iter()
+        .filter(|h| {
+            let src = h.get("_source");
+            ["ax_path", "path"].iter().any(|key| {
+                src.and_then(|s| s.get(*key))
+                    .and_then(Value::as_str)
+                    .is_some_and(|p| !p.is_empty())
+            })
+        })
+        .filter_map(|h| h.get("_index").and_then(Value::as_str).map(str::to_string))
+        .collect()
+}
+
+/// Two indexed folders can hold the same relative path (`src/lib.rs` in
+/// both). When the hits come from more than one folder, every file hit is
+/// led by its folder, in its location and in the identity
+/// [`one_hit_per_file`] merges on, the way `xerj search` prints it (#2644).
+/// A folder the catalog does not name is shown as its index,
+/// `[index] path:line`, so two files are never merged into one.
+fn scope_by_folder(answer: &mut [AnswerHit], hits: &[Value], roots: &BTreeMap<String, String>) {
+    let folders: Vec<Option<(String, bool)>> = answer
+        .iter()
+        .zip(hits)
+        .map(|(shown, hit)| {
+            if shown.path.is_empty() {
+                return None;
+            }
+            let index = hit.get("_index").and_then(Value::as_str)?;
+            Some(
+                match xerj_autoindex::staleness::root_of_index(roots, index) {
+                    Some(root) => (root.to_string(), true),
+                    None => (index.to_string(), false),
+                },
+            )
+        })
+        .collect();
+    let distinct: BTreeSet<&str> = folders.iter().flatten().map(|(f, _)| f.as_str()).collect();
+    if distinct.len() < 2 {
+        return;
+    }
+    for (shown, folder) in answer.iter_mut().zip(&folders) {
+        let Some((folder, is_root)) = folder else {
+            continue;
+        };
+        let lead = |s: &str| {
+            if *is_root {
+                xerj_autoindex::search::folder_location(folder, s)
+            } else {
+                format!("[{folder}] {s}")
+            }
+        };
+        shown.loc = lead(&shown.loc);
+        shown.path = lead(&shown.path);
+    }
+}
+
+/// One `_xerj.hints` entry by code.
+fn hint<'a>(resp: &'a Value, code: &str) -> Option<&'a Value> {
+    resp.pointer("/_xerj/hints")?
+        .as_array()?
+        .iter()
+        .find(|h| h.get("code").and_then(Value::as_str) == Some(code))
+}
+
+/// The reindex command a stale-index reason ends with.
+fn stale_fix(reason: &str) -> Option<&str> {
+    reason
+        .split_once("Reindex with: ")
+        .map(|(_, command)| command.trim())
+        .filter(|command| !command.is_empty())
+}
+
+/// The lines above the hits: a stale index, and what the freshness pass did.
+fn notes(resp: &Value, format: Format) -> String {
+    let mut out = String::new();
+    if let Some(stale) = hint(resp, "index_stale") {
+        let reason = stale.get("reason").and_then(Value::as_str).unwrap_or("");
+        let fix = stale_fix(reason);
+        if format.layout().is_meatl() {
+            out.push_str(&meatl_weak_line("index-stale", fix));
+        } else {
+            let path = stale
+                .get("path")
+                .and_then(Value::as_str)
+                .unwrap_or("a file");
+            let change = match stale.get("change").and_then(Value::as_str) {
+                Some("deleted") => "was removed",
+                _ => "changed",
+            };
+            out.push_str(&format!(
+                "stale index: `{path}` {change} after the last index run"
+            ));
+            if let Some(fix) = fix {
+                out.push_str(&format!(". Reindex: {fix}"));
+            }
+            out.push('\n');
+        }
+    }
+    out
+}
+
+/// The answer when the page is empty: say so, and say why when known.
+fn no_hits(resp: &Value, req: &AnswerRequest) -> String {
+    let reason = resp.get("zero_hits_reason").and_then(Value::as_str);
+    let detail = resp.get("zero_hits_hint").and_then(Value::as_str);
+    let lexical = hint(resp, xerj_autoindex::search::LEXICAL_EMBEDDER_HINT).is_some();
+    if req.format.layout().is_meatl() {
+        let why = match reason {
+            Some(xerj_autoindex::zero_hits::REASON_NO_INDEX) => "no-index-under-prefix",
+            _ => "no-match",
+        };
+        let mut out = meatl_no_line(req.query, why);
+        if let Some(detail) = detail {
+            out.push_str(&format!("@mode {}\n", detail.replace('\n', " ")));
+        }
+        return out;
+    }
+    let what = match req.surface {
+        Surface::Search => "match",
+        Surface::Def => "definition",
+    };
+    let mut out = format!("no {what} in {} for: {}\n", req.pattern, req.query);
+    if let Some(detail) = detail {
+        out.push_str(detail);
+        out.push('\n');
+    } else if req.surface == Surface::Def {
+        out.push_str("Try xerj_search with plain words.\n");
+    }
+    if lexical {
+        out.push_str(
+            "The index is lexical: it matches words, not meaning. Use words the code uses.\n",
+        );
+    }
+    out
+}
+
+/// The lines under the hits of a compact answer: the locator tail, then
+/// the count and how to get more.
+fn footer(shown: &[AnswerHit], tail: &[AnswerHit], cut: bool, req: &AnswerRequest) -> String {
+    let mut out = String::new();
+    if !tail.is_empty() {
+        let locators: Vec<&str> = tail.iter().map(|h| h.loc.as_str()).collect();
+        out.push_str(&format!("also: {}\n", locators.join(" ")));
+    }
+    let records = shown.iter().all(|h| h.path.is_empty());
+    let unit = match req.surface {
+        Surface::Search if records => "result(s)",
+        Surface::Search => "file(s)",
+        Surface::Def => "definition file(s)",
+    };
+    let cite = if records { "index/id" } else { "path:line" };
+    let more = if cut {
+        " `…` marks a cut passage: pass `full` for more."
+    } else {
+        ""
+    };
+    out.push_str(&format!(
+        "{} {unit} from '{}'. Cite {cite}.{more}\n",
+        shown.len(),
+        req.pattern
+    ));
+    out
+}
+
+/// Render the hits of a search or definition response as a text answer that
+/// fits `max_tokens`.
+///
+/// One hit per file. The first `files` files carry a passage; up to
+/// [`TAIL_FILES`] more follow as locators. A hit that scores below half of
+/// the best one keeps a quarter of its passage. When the page does not fit,
+/// the passages shrink (half, a quarter, then locators alone) before any
+/// file is dropped; a final cut holds the budget whatever the input.
+pub(crate) fn render(resp: &Value, req: &AnswerRequest) -> String {
+    let hits = resp
+        .pointer("/hits/hits")
+        .and_then(Value::as_array)
+        .map(Vec::as_slice)
+        .unwrap_or(&[]);
+    let head = notes(resp, req.format);
+    if hits.is_empty() {
+        return token_budget::truncate_to_budget(
+            &format!("{head}{}", no_hits(resp, req)),
+            req.max_tokens,
+        );
+    }
+    let mut answer: Vec<AnswerHit> = match req.surface {
+        Surface::Search => xerj_autoindex::search::answer_hits(hits, &NO_ROOTS),
+        Surface::Def => xerj_autoindex::def::answer_hits(hits),
+    };
+    scope_by_folder(&mut answer, hits, req.roots);
+    // A document that is not an autoindexed file has no path to cite: name
+    // it by index and id, which is what a follow-up `query_dsl` needs.
+    for (shown, hit) in answer.iter_mut().zip(hits) {
+        if shown.path.is_empty() {
+            let part = |key: &str| hit.get(key).and_then(Value::as_str).unwrap_or("?");
+            shown.loc = format!("{}/{}", part("_index"), part("_id"));
+        }
+    }
+    let files = req.files.max(1);
+    let mut answer = one_hit_per_file(answer, files + TAIL_FILES.min(files));
+    mark_weak_hits(&mut answer);
+    let tail = answer.split_off(files.min(answer.len()));
+    let layout = req.format.layout();
+    let widest = req.full.unwrap_or(match req.format {
+        Format::MeatlPassage => xerj_autoindex::search::MEATL_PASSAGE_CHARS,
+        _ => DEFAULT_PASSAGE_CHARS,
+    });
+    let page = |chars: usize| {
+        let body = render_answer(
+            &answer,
+            &AnswerOpts {
+                format: layout,
+                snippet_chars: chars,
+                show_score: false,
+                more_hint: None,
+            },
+        );
+        if layout.is_meatl() {
+            // The tail is locator lines whatever the head carries.
+            let locators = render_answer(
+                &tail,
+                &AnswerOpts {
+                    format: AnswerFormat::Meatl,
+                    snippet_chars: 0,
+                    show_score: false,
+                    more_hint: None,
+                },
+            );
+            format!("{head}{body}{locators}")
+        } else {
+            let cut = body.contains("\n…\n");
+            format!("{head}{body}{}", footer(&answer, &tail, cut, req))
+        }
+    };
+    let mut text = page(widest);
+    for chars in [widest / 2, widest / 4, 0] {
+        if token_budget::count_tokens(&text) <= req.max_tokens {
+            break;
+        }
+        text = page(chars);
+    }
+    token_budget::truncate_to_budget(&text, req.max_tokens)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn symbol(path: &str, line: u64, kind: &str, code: &str) -> Value {
+        json!({
+            "_index": "tv-docs", "_id": format!("{path}:{line}"), "_score": 10.0,
+            "_source": {"ax_path": path, "path": path, "line": line, "start_line": line,
+                        "kind": kind, "code": code, "title": "x",
+                        "ax_file": "axf2-b6fcc992f770cf5ec390efb7d6495856-3b68",
+                        "ax_locator": format!("code:{line}:x")},
+            "fields": {"_passage": [{"field": "code", "ordinal": 0, "text": code}]}
+        })
+    }
+
+    fn response(hits: Vec<Value>) -> Value {
+        json!({"took": 0, "timed_out": false,
+               "_shards": {"total": 4, "successful": 4, "skipped": 0, "failed": 0},
+               "hits": {"total": {"value": hits.len(), "relation": "eq"}, "hits": hits}})
+    }
+
+    fn request(format: Format) -> AnswerRequest<'static> {
+        AnswerRequest {
+            surface: Surface::Search,
+            format,
+            files: DEFAULT_FILES,
+            full: None,
+            max_tokens: token_budget::DEFAULT_MAX_TOKENS,
+            pattern: "tv-*",
+            query: "LogMergePolicy",
+            roots: &NO_ROOTS,
+        }
+    }
+
+    fn page() -> Value {
+        response(vec![
+            symbol(
+                "src/indexer/log_merge_policy.rs",
+                20,
+                "struct",
+                "pub struct LogMergePolicy",
+            ),
+            symbol(
+                "src/indexer/log_merge_policy.rs",
+                131,
+                "function",
+                "fn default() -> LogMergePolicy",
+            ),
+            symbol(
+                "src/indexer/log_merge_policy.rs",
+                214,
+                "function",
+                "fn test_merge_policy() -> LogMergePolicy",
+            ),
+            symbol(
+                "src/indexer/mod.rs",
+                50,
+                "type",
+                "pub type DefaultMergePolicy = LogMergePolicy;",
+            ),
+        ])
+    }
+
+    #[test]
+    fn the_compact_answer_is_text_with_each_file_once() {
+        let text = render(&page(), &request(Format::Compact));
+        assert_eq!(
+            text,
+            "─── src/indexer/log_merge_policy.rs:20 [struct] (also :131 :214)\n\
+             pub struct LogMergePolicy\n\
+             ─── src/indexer/mod.rs:50 [type]\n\
+             pub type DefaultMergePolicy = LogMergePolicy;\n\
+             2 file(s) from 'tv-*'. Cite path:line.\n"
+        );
+        // No Elasticsearch envelope, no internal ids.
+        for leaked in ["_shards", "_source", "axf2-", "took", "{\""] {
+            assert!(!text.contains(leaked), "{leaked} leaked into: {text}");
+        }
+    }
+
+    #[test]
+    fn the_meatl_formats_are_grammar_checked_lines() {
+        let locators = render(&page(), &request(Format::Meatl));
+        assert_eq!(
+            locators,
+            "@ok f=src/indexer/log_merge_policy.rs:20 kind=struct more=:131,:214\n\
+             @ok f=src/indexer/mod.rs:50 kind=type\n"
+        );
+        let passages = render(&page(), &request(Format::MeatlPassage));
+        assert!(
+            passages.starts_with(
+                "@ok f=src/indexer/log_merge_policy.rs:20 kind=struct more=:131,:214 \
+                 p=\"pub struct LogMergePolicy\"\n"
+            ),
+            "{passages}"
+        );
+        for line in locators.lines().chain(passages.lines()) {
+            assert_eq!(
+                xerj_common::xccode::render::meatl_check(line),
+                Ok(()),
+                "{line}"
+            );
+        }
+    }
+
+    #[test]
+    fn at_most_the_requested_files_come_back() {
+        let hits: Vec<Value> = (0..12)
+            .map(|i| symbol(&format!("src/f{i}.rs"), 1 + i, "function", "fn f()"))
+            .collect();
+        let text = render(&response(hits.clone()), &request(Format::Compact));
+        assert_eq!(text.matches("─── ").count(), DEFAULT_FILES, "{text}");
+        // The next five files follow as locators, on one line.
+        assert!(
+            text.contains(
+                "\nalso: src/f5.rs:6 src/f6.rs:7 src/f7.rs:8 src/f8.rs:9 src/f9.rs:10\n\
+                 5 file(s) from 'tv-*'. Cite path:line.\n"
+            ),
+            "{text}"
+        );
+        assert!(!text.contains("src/f10.rs"), "{text}");
+        let mut three = request(Format::Compact);
+        three.files = 3;
+        let text = render(&response(hits.clone()), &three);
+        assert_eq!(text.matches("─── ").count(), 3, "{text}");
+        assert!(
+            text.contains("\nalso: src/f3.rs:4 src/f4.rs:5 src/f5.rs:6\n"),
+            "{text}"
+        );
+        // MEATL: the tail is locator lines, the head carries the passage.
+        let meatl = render(&response(hits), &request(Format::MeatlPassage));
+        assert_eq!(meatl.lines().count(), 10, "{meatl}");
+        assert_eq!(meatl.matches(" p=\"").count(), DEFAULT_FILES, "{meatl}");
+    }
+
+    #[test]
+    fn a_weak_hit_gets_a_quarter_of_the_passage() {
+        let long = "let value = compute_something(argument_one, argument_two);\n".repeat(20);
+        let mut strong = symbol("src/a.rs", 20, "struct", "pub struct LogMergePolicy");
+        strong["_score"] = json!(146.5);
+        let mut weak = symbol("src/core/tests.rs", 357, "function", &long);
+        weak["_score"] = json!(55.6);
+        let text = render(&response(vec![strong, weak]), &request(Format::Compact));
+        let block = text.split("─── ").nth(2).unwrap();
+        assert!(
+            block.len() < DEFAULT_PASSAGE_CHARS / 2,
+            "weak passage is cut to a quarter: {block}"
+        );
+        assert!(text.contains("pub struct LogMergePolicy\n"), "{text}");
+    }
+
+    #[test]
+    fn a_tight_budget_shrinks_passages_before_it_drops_a_file() {
+        let body = "let value = compute_something(argument_one, argument_two);\n".repeat(40);
+        let hits: Vec<Value> = (0..5)
+            .map(|i| symbol(&format!("src/f{i}.rs"), 10, "function", &body))
+            .collect();
+        let resp = response(hits);
+        let default = render(&resp, &request(Format::Compact));
+        assert!(
+            token_budget::count_tokens(&default) <= token_budget::DEFAULT_MAX_TOKENS,
+            "{}",
+            token_budget::count_tokens(&default)
+        );
+        assert_eq!(default.matches("─── ").count(), 5, "{default}");
+        assert!(default.contains("pass `full` for more"), "{default}");
+        for budget in [32usize, 64, 100, 200, 400] {
+            let mut req = request(Format::Compact);
+            req.max_tokens = budget;
+            let text = render(&resp, &req);
+            assert!(
+                token_budget::count_tokens(&text) <= budget,
+                "budget {budget}: {} tokens\n{text}",
+                token_budget::count_tokens(&text)
+            );
+        }
+        let mut tight = request(Format::Compact);
+        tight.max_tokens = 100;
+        let text = render(&resp, &tight);
+        assert_eq!(
+            text.matches("─── ").count(),
+            5,
+            "locators for every file fit 100 tokens: {text}"
+        );
+    }
+
+    #[test]
+    fn an_empty_page_says_why() {
+        let mut resp = response(vec![]);
+        resp["zero_hits_reason"] = json!("no_index");
+        resp["zero_hits_hint"] = json!("no index under nope-*; prefixes on this node: tv");
+        let text = render(&resp, &request(Format::Compact));
+        assert_eq!(
+            text,
+            "no match in tv-* for: LogMergePolicy\n\
+             no index under nope-*; prefixes on this node: tv\n"
+        );
+        let meatl = render(&resp, &request(Format::Meatl));
+        assert_eq!(
+            meatl,
+            "@no q=\"LogMergePolicy\" why=no-index-under-prefix\n\
+             @mode no index under nope-*; prefixes on this node: tv\n"
+        );
+        for line in meatl.lines() {
+            assert_eq!(xerj_common::xccode::render::meatl_check(line), Ok(()));
+        }
+    }
+
+    #[test]
+    fn a_stale_index_is_one_line_above_the_hits() {
+        let mut resp = page();
+        resp["_xerj"] = json!({"hints": [{
+            "code": "index_stale",
+            "reason": "The index for prefix `tv` was last built at 2026-10-23T23:46:52Z. `src/a.rs` is newer than that index, so a page on disk can be missing from these results. Reindex with: xerj autoindex /repo --prefix tv",
+            "path": "src/a.rs", "change": "newer"
+        }]});
+        let text = render(&resp, &request(Format::Compact));
+        assert!(
+            text.starts_with(
+                "stale index: `src/a.rs` changed after the last index run. \
+                 Reindex: xerj autoindex /repo --prefix tv\n─── "
+            ),
+            "{text}"
+        );
+        let meatl = render(&resp, &request(Format::Meatl));
+        assert!(
+            meatl.starts_with(
+                "@weak why=index-stale fix=\"xerj autoindex /repo --prefix tv\"\n@ok "
+            ),
+            "{meatl}"
+        );
+    }
+
+    #[test]
+    fn a_document_with_no_path_is_named_by_index_and_id() {
+        let resp = response(vec![json!({
+            "_index": "project-docs", "_id": "1", "_score": 1.0,
+            "_source": {"title": "retry policy"}
+        })]);
+        let text = render(&resp, &request(Format::Compact));
+        assert_eq!(
+            text,
+            "─── project-docs/1\nretry policy\n1 result(s) from 'tv-*'. Cite index/id.\n"
+        );
+    }
+
+    #[test]
+    fn format_and_full_are_validated() {
+        assert_eq!(opt_format(&json!({}), Format::Compact), Ok(Format::Compact));
+        assert_eq!(opt_format(&json!({}), Format::Json), Ok(Format::Json));
+        assert_eq!(
+            opt_format(&json!({"format": "JSON"}), Format::Compact),
+            Ok(Format::Json)
+        );
+        assert_eq!(
+            opt_format(&json!({"format": "meatl_passage"}), Format::Compact),
+            Ok(Format::MeatlPassage)
+        );
+        let err = opt_format(&json!({"format": "yaml"}), Format::Compact).unwrap_err();
+        assert!(err.contains("compact, meatl, meatl_passage, json"), "{err}");
+        assert!(opt_format(&json!({"format": 1}), Format::Compact).is_err());
+        assert_eq!(opt_full(&json!({})), Ok(None));
+        assert_eq!(opt_full(&json!({"full": 1200})), Ok(Some(1200)));
+        assert!(opt_full(&json!({"full": "wide"})).is_err());
+        assert!(opt_full(&json!({"full": 1_000_000})).is_err());
+    }
+}
