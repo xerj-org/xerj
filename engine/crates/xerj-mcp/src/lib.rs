@@ -2547,6 +2547,13 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
     // fits its own (`answer::render`), after every JSON pass has run.
     let plain_search = name == "xerj_search"
         && matches!(args.get("query"), Some(Value::String(q)) if !q.trim().is_empty());
+    // Every local check runs before the mapping read below: an invalid
+    // argument never costs a node request.
+    if name == "xerj_search" {
+        if let Err(msg) = validate_search_args(&args, plain_search) {
+            return tool_text(msg, true);
+        }
+    }
     // A plain query's mapping, read once here and reused to shape the query:
     // it also says whether the target holds autoindexed files at all.
     let mut prefetched_mapping: Option<Option<Value>> = None;
@@ -2571,14 +2578,7 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
         }
         match answer::opt_format(&args, default) {
             Ok(format) if format.is_text() && shapes_json.is_some() => {
-                return tool_text(
-                    format!(
-                        "`{}` shapes a JSON response; pass format \"json\" with it, or drop it \
-                         for the text answer",
-                        shapes_json.unwrap_or_default()
-                    ),
-                    true,
-                )
+                return tool_text(text_refuses(shapes_json.unwrap_or_default()), true)
             }
             Ok(format) => format,
             Err(msg) => return tool_text(msg, true),
@@ -2844,6 +2844,37 @@ fn json_shaping_args(args: &Value) -> Option<&'static str> {
         return Some("judge");
     }
     None
+}
+
+/// The refusal for a JSON-shaping argument beside an explicit text format.
+fn text_refuses(arg: &str) -> String {
+    format!(
+        "`{arg}` shapes a JSON response; pass format \"json\" with it, or drop it for the \
+         text answer"
+    )
+}
+
+/// The `xerj_search` checks that need no node, run before its first request
+/// (the mapping read that picks a plain query's answer format): scope,
+/// `query`/`query_dsl`, `size`/`from`, `rerank`/`judge`, `format` beside
+/// `_source`/`judge`, `full` on a text answer, and `max_tokens`.
+fn validate_search_args(args: &Value, plain_search: bool) -> Result<(), String> {
+    // A build without a mapping runs every validator the real build runs.
+    build_search(args)?;
+    let shapes_json = json_shaping_args(args);
+    let default = if plain_search && shapes_json.is_none() {
+        answer::Format::Compact
+    } else {
+        answer::Format::Json
+    };
+    if answer::opt_format(args, default)?.is_text() {
+        if let Some(arg) = shapes_json {
+            return Err(text_refuses(arg));
+        }
+        answer::opt_full(args)?;
+    }
+    token_budget::opt_max_tokens(args)?;
+    Ok(())
 }
 
 /// Whether a `GET /{index}/_mapping` response maps a file path (`ax_path`,
@@ -8316,6 +8347,62 @@ mod tests {
     }
 
     const EMPTY_PAGE: &str = r#"{"took":1,"hits":{"total":{"value":0,"relation":"eq"},"hits":[]}}"#;
+
+    /// Invalid `xerj_search` / `xerj_def` arguments are refused before any
+    /// node request, the plain-query mapping read included.
+    #[test]
+    fn invalid_search_and_def_arguments_send_no_request() {
+        let clause = json!({"bool": {"must": {"match": {"body": "search"}}}});
+        let search = [
+            json!({"query": "rust", "query_dsl": clause}),
+            json!({"query": clause, "query_dsl": clause}),
+            json!({"query_dsl": "not an object"}),
+            json!({"query": 42}),
+            json!({"query": "rust", "index": "docs", "prefix": "ax"}),
+            json!({"query": "rust", "format": "yaml"}),
+            json!({"query": "rust", "format": "compact", "_source": ["path"]}),
+            json!({"query": "rust", "format": "text", "judge": true}),
+            json!({"query": "rust", "judge": "yes"}),
+            json!({"query": "rust", "judge": true, "sort": ["_score"]}),
+            json!({"query": "rust", "max_tokens": 1}),
+            json!({"query": "rust", "full": -1}),
+            json!({"query": "rust", "size": "ten"}),
+            json!({"query": "rust", "from": -1}),
+            json!({"query": "rust", "rerank": 42}),
+        ];
+        let def = [
+            json!({}),
+            json!({"symbol": "Cache", "index": 5}),
+            json!({"symbol": "Cache", "k": 0}),
+            json!({"symbol": "Cache", "format": "yaml"}),
+            json!({"symbol": "Cache", "max_tokens": 1}),
+            json!({"symbol": "Cache", "full": "all"}),
+            json!({"symbol": "Cache", "index": "docs", "prefix": "ax"}),
+        ];
+        let cases = search
+            .into_iter()
+            .map(|a| ("xerj_search", a))
+            .chain(def.into_iter().map(|a| ("xerj_def", a)));
+        for (tool, args) in cases {
+            let (url, seen) = serve_routes(vec![]);
+            let result = call(&ctx_for(url), tool, args.clone());
+            assert_eq!(result["isError"], true, "{tool} {args}: {result}");
+            let sent = seen.lock().unwrap().clone();
+            assert!(sent.is_empty(), "{tool} {args} sent {sent:?}");
+        }
+        // The fake node records requests: a valid plain query reads the mapping.
+        let (url, seen) = serve_routes(vec![]);
+        call(
+            &ctx_for(url),
+            "xerj_search",
+            json!({"query": "rust", "index": "docs"}),
+        );
+        assert!(seen
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|r| r.starts_with("GET /docs/_mapping")));
+    }
 
     #[test]
     fn a_json_string_query_is_read_as_dsl() {
