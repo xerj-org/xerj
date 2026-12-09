@@ -2,9 +2,19 @@
 'use strict';
 // XERJ agent hooks for Claude Code: one self-contained file, zero dependencies.
 //
-//   node hook.cjs --mode hint|augment|redirect --url http://127.0.0.1:9200
+//   node hook.cjs --mode hint|augment|redirect|rewrite|prefetch[,…] --url http://127.0.0.1:9200
 //                 [--prefix P] [--mcp NAME] [--xerj-cmd CMD] [--max-redirects N]
-//                 [--cap BYTES] [--k N]
+//                 [--cap BYTES] [--k N] [--grep compact|deny|off] [--budget CHARS]
+//
+// `rewrite` and `prefetch` combine with each other (`--mode prefetch,rewrite`):
+//   * rewrite: PreToolUse Bash `rg …`/`grep …` (alone, in a `&&`/`;` chain, or
+//     piped only into `head`) becomes `<xerj-cmd> rg …` via updatedInput — same
+//     matches read from disk, compact ranked output (engine tinygrep.rs). The
+//     built-in Grep tool is compacted after it runs (PostToolUse
+//     updatedToolOutput, `--grep compact`) or denied with the equivalent
+//     command (`--grep deny`).
+//   * prefetch: UserPromptSubmit runs `xerj find` + `xerj def --brief` on the
+//     prompt and adds the top ranked path:line lines (≤ --cap bytes) as context.
 //
 // Reads one hook event (JSON) on stdin and prints at most one JSON object.
 // Every error, timeout, offline node, unindexed root or malformed input
@@ -14,8 +24,10 @@
 //   * loopback node only; no proxies (node:http does not read proxy env), no redirects;
 //   * acts only when the node's autoindex catalog records a nonempty run whose
 //     root covers the session cwd (latest cohort of that prefix, one root);
-//   * never emits permissionDecision "allow" or updatedInput; `redirect` emits
-//     "deny" only, with escape hatches so it cannot deadlock; Read is never denied;
+//   * never emits permissionDecision "allow"; `redirect` emits "deny" only, with
+//     escape hatches so it cannot deadlock; Read is never denied; `rewrite` emits
+//     updatedInput without a decision, so the host's permission rules still
+//     judge the rewritten command;
 //   * the search pattern goes to the loopback node (augment/redirect) and nowhere
 //     else; local state keeps SHA-256 hashes of session ids and patterns only.
 
@@ -34,10 +46,13 @@ const MAX_BODY = 512 * 1024;
 const MAX_SESSIONS = 64;
 const HINT_INTERVAL = 10;
 const PREFIX_RE = /^[a-z0-9_-]{1,128}$/;
+const MODES = ['hint', 'augment', 'redirect', 'rewrite', 'prefetch'];
+const PREFETCH_WATCHDOG_MS = 4500; // prefetch spawns the xerj binary (find + def)
+const XERJ_RUN_MS = 3500;
 
 function parseArgs(argv) {
   const o = { mode: 'hint', url: process.env.XERJ_URL || 'http://127.0.0.1:9200', prefix: null,
-    mcp: null, xerjCmd: 'xerj', maxRedirects: 2, cap: 1200, k: 5 };
+    mcp: null, xerjCmd: 'xerj', maxRedirects: 2, cap: 1200, k: 5, grep: 'compact', budget: 1500 };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i], v = argv[i + 1];
     switch (a) {
@@ -49,14 +64,21 @@ function parseArgs(argv) {
       case '--max-redirects': o.maxRedirects = Number(v); i++; break;
       case '--cap': o.cap = Number(v); i++; break;
       case '--k': o.k = Number(v); i++; break;
+      case '--grep': o.grep = v; i++; break;
+      case '--budget': o.budget = Number(v); i++; break;
       default: break; // unknown flags are ignored (forward compatible)
     }
   }
-  if (!['hint', 'augment', 'redirect'].includes(o.mode)) throw new Error('mode');
+  o.modes = new Set(String(o.mode).split(',').filter(Boolean));
+  if (!o.modes.size || [...o.modes].some((m) => !MODES.includes(m))) throw new Error('mode');
+  const legacy = ['hint', 'augment', 'redirect'].filter((m) => o.modes.has(m));
+  if (legacy.length && o.modes.size > 1) throw new Error('hint/augment/redirect do not combine');
+  if (!['compact', 'deny', 'off'].includes(o.grep)) throw new Error('grep');
   if (o.prefix !== null && !PREFIX_RE.test(o.prefix)) throw new Error('prefix');
   if (o.mcp !== null && !/^[A-Za-z0-9_-]{1,64}$/.test(o.mcp)) throw new Error('mcp');
   if (o.xerjCmd === '-' && !o.mcp && o.mode !== 'augment') throw new Error('hint/redirect must name a tool');
-  for (const n of ['maxRedirects', 'cap', 'k']) if (!Number.isInteger(o[n]) || o[n] < 0) throw new Error(n);
+  if ((o.modes.has('rewrite') || o.modes.has('prefetch')) && (o.xerjCmd === '-' || !o.xerjCmd)) throw new Error('rewrite/prefetch need --xerj-cmd');
+  for (const n of ['maxRedirects', 'cap', 'k', 'budget']) if (!Number.isInteger(o[n]) || o[n] < 0) throw new Error(n);
   return o;
 }
 
@@ -282,6 +304,144 @@ function render(resp, q, prefix, k, cap) {
   return out.includes('\n') ? out : null;
 }
 
+// --- rewrite: Bash rg/grep -> xerj rg/grep --------------------------------------
+const sq = (s) => (/^[A-Za-z0-9_\/.:=@%+,-]+$/.test(String(s)) ? String(s) : `'${String(s).replace(/'/g, `'\\''`)}'`);
+
+// Split at top-level separators (outside quotes): returns [{text, sep}] pieces.
+function splitTop(cmd, seps) {
+  const out = []; let cur = ''; let q = null;
+  for (let i = 0; i < cmd.length; i++) {
+    const c = cmd[i];
+    if (q) { cur += c; if (c === q) q = null; else if (c === '\\' && q === '"' && i + 1 < cmd.length) cur += cmd[++i]; continue; }
+    if (c === "'" || c === '"') { q = c; cur += c; continue; }
+    if (c === '\\' && i + 1 < cmd.length) { cur += c + cmd[++i]; continue; }
+    const sep = seps.find((s) => cmd.startsWith(s, i));
+    if (sep) { out.push({ text: cur, sep }); cur = ''; i += sep.length - 1; continue; }
+    cur += c;
+  }
+  if (q) return null; // unbalanced quotes: do not touch
+  out.push({ text: cur, sep: '' });
+  return out;
+}
+
+const HEAD_RE = /^\s*head(\s+(-n\s*)?-?\d+|\s+-n\d+)?\s*$/;
+const PROG_RE = /^(\s*)((?:[A-Za-z_][A-Za-z0-9_]*=\S*\s+)*)(rg|grep|egrep|fgrep)(?=\s|$)([\s\S]*)$/;
+
+// Rewrite one `&&`/`||`/`;` segment; null when it is not a plain rg/grep.
+function rewriteSegment(seg, xerjCmd) {
+  const pipes = splitTop(seg, ['||', '|']);
+  if (!pipes) return null;
+  if (pipes.some((p) => p.sep === '||')) return null;
+  const head = pipes[0].text;
+  if (!pipes.slice(1).every((p) => HEAD_RE.test(p.text))) return null; // other filters change semantics
+  const m = PROG_RE.exec(head);
+  if (!m) return null;
+  const [, lead, env, prog, rest] = m;
+  if (/(^|\s)(--files|--json|--type-list|--pre|-f|--file|--null-data|-z|-U|--multiline|-P|--pcre2|-r\S*\s*--replace|--passthru)(\s|=|$)/.test(rest)) return null;
+  const sub = prog === 'rg' ? 'rg' : 'grep';
+  const extra = prog === 'egrep' ? ' -E' : prog === 'fgrep' ? ' -F' : '';
+  const out = `${lead}${env}${sq(xerjCmd)} ${sub}${extra}${rest}`;
+  return [out, ...pipes.slice(1).map((p) => p.text)].join('|');
+}
+
+function rewriteBash(cmd, xerjCmd) {
+  if (typeof cmd !== 'string' || !cmd.trim() || cmd.length > 4096) return null;
+  if (/[`\n]|\$\(|<<|<\(|>\(/.test(cmd)) return null;
+  if (cmd.includes(xerjCmd + ' rg') || cmd.includes(xerjCmd + ' grep')) return null;
+  const segs = splitTop(cmd, ['&&', ';']);
+  if (!segs) return null;
+  let changed = 0;
+  const out = segs.map(({ text, sep }) => {
+    const r = rewriteSegment(text, xerjCmd);
+    if (r !== null) changed++;
+    return (r === null ? text : r) + sep;
+  }).join('');
+  return changed ? out : null;
+}
+
+// The built-in Grep tool's input as `xerj rg` arguments; null when unsupported.
+function grepArgs(input) {
+  if (!input || typeof input.pattern !== 'string' || !input.pattern) return null;
+  if (input.multiline) return null;
+  const a = [];
+  const mode = input.output_mode || 'files_with_matches';
+  if (mode === 'files_with_matches') a.push('-l');
+  else if (mode === 'count') a.push('-c');
+  else if (mode !== 'content') return null;
+  if (input['-i']) a.push('-i');
+  for (const f of ['-A', '-B', '-C']) if (Number.isInteger(input[f]) && input[f] > 0 && mode === 'content') a.push(`${f}${input[f]}`);
+  if (Number.isInteger(input.context) && input.context > 0 && mode === 'content') a.push(`-C${input.context}`);
+  if (typeof input.glob === 'string' && input.glob) a.push('-g', input.glob);
+  if (typeof input.type === 'string' && input.type) a.push('-t', input.type);
+  a.push('-e', input.pattern);
+  if (typeof input.path === 'string' && input.path) a.push(input.path);
+  return a;
+}
+
+function runXerj(o, args, cwd, ms = XERJ_RUN_MS) {
+  const { execFile } = require('node:child_process');
+  return new Promise((resolve) => {
+    execFile(o.xerjCmd, args, { cwd, timeout: ms, maxBuffer: 1 << 20, env: { ...process.env, XERJ_URL: o.url } },
+      (err, stdout) => resolve({ code: err ? (err.code ?? 1) : 0, out: String(stdout || '') }));
+  });
+}
+
+// --- prefetch: prompt -> ranked path:line lines ------------------------------
+const STOP = new Set(['what', 'which', 'when', 'where', 'does', 'that', 'this', 'with', 'from', 'into', 'have',
+  'there', 'their', 'about', 'would', 'should', 'could', 'after', 'before', 'value', 'actually', 'really']);
+
+function promptQuery(prompt) {
+  if (typeof prompt !== 'string') return '';
+  let p = prompt;
+  const m = /(?:^|\n)\s*(?:QUESTION|TASK|Question|Task)\s*:\s*([\s\S]+)$/.exec(p);
+  if (m) p = m[1];
+  return p.replace(/\s+/g, ' ').trim().slice(0, 400);
+}
+
+function identifiers(q) {
+  const out = [];
+  for (const t of q.match(/[A-Za-z_][A-Za-z0-9_]*(?:::[A-Za-z_][A-Za-z0-9_]*)*/g) || []) {
+    const name = t.includes('::') ? t.split('::').pop() : t;
+    // snake_case, camelCase/PascalCase with a lower-case run after the hump, or CONST_CASE;
+    // not short acronyms (kNN, HNSW) the index cannot resolve to one definition.
+    const shaped = /[A-Za-z0-9]_[A-Za-z0-9]/.test(name) || /[a-z][A-Z][a-z]/.test(name) || /^[A-Z][A-Z0-9]*_[A-Z0-9_]+$/.test(name);
+    if (name.length >= 5 && shaped && !STOP.has(name.toLowerCase()) && !out.includes(name)) out.push(name);
+    if (out.length >= 2) break;
+  }
+  return out;
+}
+
+function stripFooter(text) {
+  return text.split('\n').filter((l) => l.trim() && !l.startsWith('-- ')).join('\n');
+}
+
+async function prefetchBlock(o, cov, cwd, prompt) {
+  const q = promptQuery(prompt);
+  if (q.split(/\s+/).filter((w) => w.length > 2).length < 2 && !identifiers(q).length) return null;
+  const common = ['--prefix', cov.prefix, '--url', o.url];
+  const jobs = [runXerj(o, ['find', ...common, '-k', String(Math.max(o.k, 1)), '--budget', String(o.cap), q], cwd)];
+  for (const id of identifiers(q)) jobs.push(runXerj(o, ['def', '--brief', ...common, '-k', '2', '--budget', '400', id], cwd));
+  const [find, ...defs] = await Promise.all(jobs);
+  const lines = [];
+  const ids = identifiers(q);
+  defs.forEach((d, i) => {
+    if (d.code !== 0) return;
+    // A definition line must name the identifier; the index's nearest match otherwise is noise.
+    for (const l of stripFooter(d.out).split('\n')) if (l.includes(ids[i])) lines.push(`def ${l}`);
+  });
+  if (find.code === 0) lines.push(...stripFooter(find.out).split('\n'));
+  const seen = new Set();
+  let out = `XERJ pre-retrieved for this prompt (index ${cov.prefix}, ranked; verify with Read before citing):`;
+  for (const l of lines) {
+    const key = (l.replace(/^def /, '').match(/^\S+:\d+/) || [l])[0];
+    if (!l.trim() || seen.has(key)) continue;
+    seen.add(key);
+    if (Buffer.byteLength(out + '\n' + l) > o.cap) break;
+    out += '\n' + l;
+  }
+  return out.includes('\n') ? out : null;
+}
+
 // --- per-session state (hashed) ---------------------------------------------
 function stateFile() {
   const dir = process.env.XERJ_HOOKS_STATE
@@ -344,6 +504,14 @@ async function handle(o, ev, metrics) {
   if (event === 'SessionStart') {
     const cov = await catalog(base, cwd, o.prefix);
     if (!cov) return 'not-indexed';
+    if (o.modes.has('rewrite') || o.modes.has('prefetch')) {
+      const x = sq(o.xerjCmd);
+      const parts = [`XERJ index "${cov.prefix}" covers this folder.`];
+      if (o.modes.has('rewrite')) parts.push(`rg/grep in Bash run as ${x} rg (same matches from disk, ranked, compact; --budget N or --all for more).`);
+      parts.push(`Concepts: ${x} find <words>; symbols: ${x} def --brief NAME; uses: ${x} refs NAME.`);
+      emit(event, { additionalContext: parts.join(' ') }, metrics);
+      return 'session-line';
+    }
     const extra = o.mode === 'redirect' ? ' Grep/Glob are redirected to it once per new pattern.'
       : o.mode === 'augment' ? ' Grep/Glob results get XERJ matches appended.' : '';
     const line = toolLine(o, cov.prefix, '');
@@ -353,6 +521,17 @@ async function handle(o, ev, metrics) {
   }
 
   const tool = ev.tool_name; const input = ev.tool_input || {};
+  if (event === 'UserPromptSubmit' && o.modes.has('prefetch')) {
+    const cov = await catalog(base, cwd, o.prefix);
+    if (!cov) return 'not-indexed';
+    const text = await prefetchBlock(o, cov, cwd, ev.prompt);
+    if (!text) return 'no-hits';
+    emit(event, { additionalContext: text }, metrics);
+    return 'prefetch';
+  }
+  if (o.modes.has('rewrite') && (event === 'PreToolUse' || event === 'PostToolUse')) {
+    return handleRewrite(o, ev, event, tool, input, base, cwd, metrics);
+  }
   if (event === 'PreToolUse' && o.mode === 'hint') {
     if (!['Grep', 'Glob', 'Read'].includes(tool)) return 'unmatched';
     const file = stateFile(); const state = loadState(file);
@@ -417,6 +596,48 @@ async function handle(o, ev, metrics) {
   return 'unmatched';
 }
 
+async function handleRewrite(o, ev, event, tool, input, base, cwd, metrics) {
+  if (event === 'PreToolUse' && tool === 'Bash') {
+    const next = rewriteBash(input.command, o.xerjCmd);
+    if (!next) return 'no-rewrite';
+    const cov = await catalog(base, cwd, o.prefix);
+    if (!cov) return 'not-indexed';
+    emit(event, { updatedInput: { ...input, command: next } }, metrics);
+    metrics.bytes = 0;
+    return 'rewrite';
+  }
+  if (tool !== 'Grep' || o.grep === 'off') return 'unmatched';
+  const args = grepArgs(input);
+  if (!args) return 'grep-unsupported';
+  if (event === 'PreToolUse' && o.grep === 'deny') {
+    const cov = await catalog(base, cwd, o.prefix);
+    if (!cov) return 'not-indexed';
+    emit(event, { permissionDecision: 'deny', permissionDecisionReason:
+      `Run this in Bash instead (same matches, ranked, compact): ${sq(o.xerjCmd)} rg ${args.map(sq).join(' ')}` }, metrics);
+    return 'grep-deny';
+  }
+  if (event === 'PostToolUse' && o.grep === 'compact') {
+    // A paged call (offset) asks for a later page; a compacted first page would repeat.
+    if (Number.isInteger(input.offset) && input.offset > 0) return 'paged';
+    const resp = ev.tool_response;
+    if (!resp || typeof resp !== 'object') return 'no-response';
+    const orig = typeof resp.content === 'string' && resp.content ? resp.content
+      : Array.isArray(resp.filenames) ? resp.filenames.join('\n') : '';
+    if (Buffer.byteLength(orig) <= o.budget) return 'small-enough';
+    const cov = await catalog(base, cwd, o.prefix);
+    if (!cov) return 'not-indexed';
+    const r = await runXerj(o, ['rg', '--budget', String(o.budget), ...args], cwd);
+    // Replace only for a real saving (>= 15%): a near-equal swap just reorders.
+    if (r.code !== 0 || !r.out.trim() || Buffer.byteLength(r.out) > 0.85 * Buffer.byteLength(orig)) return 'not-smaller';
+    const out = JSON.stringify({ hookSpecificOutput: { hookEventName: event, updatedToolOutput:
+      { ...resp, mode: 'content', filenames: [], content: r.out.replace(/\n$/, ''), numLines: r.out.split('\n').length - 1 } } });
+    process.stdout.write(out + '\n');
+    metrics.bytes = Buffer.byteLength(r.out); metrics.orig = Buffer.byteLength(orig); metrics.stdout = Buffer.byteLength(out) + 1;
+    return 'grep-compact';
+  }
+  return 'unmatched';
+}
+
 function readStdin() {
   return new Promise((resolve, reject) => {
     const chunks = []; let n = 0;
@@ -437,7 +658,9 @@ function logMetrics(m) {
 async function main() {
   const t0 = process.hrtime.bigint();
   const metrics = { ts: new Date().toISOString(), bytes: 0, stdout: 0 };
-  const watchdog = setTimeout(() => { metrics.outcome = 'watchdog'; logMetrics(metrics); process.exit(0); }, WATCHDOG_MS);
+  let wd = WATCHDOG_MS;
+  try { const pre = parseArgs(process.argv.slice(2)); if (pre.modes.has('prefetch') || pre.modes.has('rewrite')) wd = PREFETCH_WATCHDOG_MS; } catch { /* parse again below */ }
+  const watchdog = setTimeout(() => { metrics.outcome = 'watchdog'; logMetrics(metrics); process.exit(0); }, wd);
   try {
     const o = parseArgs(process.argv.slice(2));
     const ev = JSON.parse(await readStdin());
@@ -452,4 +675,5 @@ async function main() {
 }
 
 if (require.main === module) main();
-module.exports = { parseArgs, coveringPrefix, regexWords, globWords, bashPattern, shellWords, render, locate, toolLine, loopbackUrl };
+module.exports = { parseArgs, coveringPrefix, regexWords, globWords, bashPattern, shellWords, render, locate, toolLine, loopbackUrl,
+  rewriteBash, grepArgs, promptQuery, identifiers, splitTop };

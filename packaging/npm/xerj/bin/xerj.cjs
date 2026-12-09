@@ -11,7 +11,8 @@ const { loopbackUrl } = require('../lib/hook.cjs');
 
 const HOOK_SRC = path.join(__dirname, '..', 'lib', 'hook.cjs');
 const USAGE = `usage:
-  npx xerj hooks install   [--mode hint|augment|redirect] [--url URL] [--prefix P]
+  npx xerj hooks install   [--mode hint|augment|redirect|rewrite|prefetch|prefetch,rewrite]
+                           [--url URL] [--prefix P]
                            [--scope project|user] [--mcp NAME|none] [--max-redirects N]
                            [--no-session-start] [--node PATH] [--xerj-bin PATH] [--node-hint]
                            [--project-dir DIR] [--dry-run]
@@ -28,6 +29,12 @@ records a nonempty run covering the session folder):
   redirect  PreToolUse on Grep/Glob: denies the first call per pattern with the exact
             XERJ tool to use; a repeated call, or any call after --max-redirects (2)
             denials in a session, passes. Read is never blocked.
+  rewrite   PreToolUse Bash: \`rg …\`/\`grep …\` run as \`<xerj> rg …\` (updatedInput; same
+            matches from disk, ranked, compact). PostToolUse Grep: a result over 1500
+            bytes is replaced by the compact \`xerj rg\` rendering (updatedToolOutput).
+  prefetch  UserPromptSubmit: adds \`xerj def --brief\` + \`xerj find\` lines for the
+            prompt (<= 1400 bytes, labelled "verify with Read").
+  rewrite and prefetch need the xerj binary (found on PATH or --xerj-bin) and combine.
   Every mode also adds a one-line SessionStart note unless --no-session-start.
 This npm package provides only \`hooks\`; the engine is the xerj binary
 (curl -fsSL https://xerj.org/get | sh).`;
@@ -55,7 +62,9 @@ function parse(argv) {
       default: throw new Error(`unknown argument ${a}`);
     }
   }
-  if (!['hint', 'augment', 'redirect'].includes(o.mode)) throw new Error('--mode must be hint, augment or redirect');
+  if (!['hint', 'augment', 'redirect', 'rewrite', 'prefetch', 'prefetch,rewrite', 'rewrite,prefetch'].includes(o.mode)) {
+    throw new Error('--mode must be hint, augment, redirect, rewrite, prefetch or prefetch,rewrite');
+  }
   if (!['project', 'user'].includes(o.scope)) throw new Error('--scope must be project or user');
   if (o.prefix !== null && !/^[a-z0-9_-]{1,128}$/.test(o.prefix)) throw new Error('--prefix: lowercase letters, digits, - and _');
   if (o.mcp !== null && o.mcp !== 'none' && !/^[A-Za-z0-9_-]{1,64}$/.test(o.mcp)) throw new Error('--mcp: a server name');
@@ -100,17 +109,25 @@ function command(o, mcp) {
   if (o.prefix) parts.push('--prefix', o.prefix);
   if (mcp) parts.push('--mcp', mcp);
   if (o.mode === 'redirect') parts.push('--max-redirects', String(o.maxRedirects));
+  if (usesBinary(o)) parts.push('--xerj-cmd', sq(o.xerjCmd));
   return parts.join(' ');
 }
 
+const usesBinary = (o) => /rewrite|prefetch/.test(o.mode);
+
 function groupsFor(o, mcp, withToolHook) {
-  const hook = { type: 'command', command: command(o, mcp), timeout: 3 };
+  const hook = { type: 'command', command: command(o, mcp), timeout: usesBinary(o) ? 6 : 3 };
   const g = [];
   if (o.sessionStart) g.push(['SessionStart', { hooks: [hook] }]);
   if (withToolHook) {
     if (o.mode === 'hint') g.push(['PreToolUse', { matcher: 'Grep|Glob|Read', hooks: [hook] }]);
     if (o.mode === 'augment') g.push(['PostToolUse', { matcher: 'Grep|Glob|Bash', hooks: [hook] }]);
     if (o.mode === 'redirect') g.push(['PreToolUse', { matcher: 'Grep|Glob', hooks: [hook] }]);
+    if (o.mode.includes('rewrite')) {
+      g.push(['PreToolUse', { matcher: 'Bash', hooks: [hook] }]);
+      g.push(['PostToolUse', { matcher: 'Grep', hooks: [hook] }]);
+    }
+    if (o.mode.includes('prefetch')) g.push(['UserPromptSubmit', { hooks: [hook] }]);
   }
   return g;
 }
@@ -128,6 +145,11 @@ function install(o, log) {
   const cur = S.readSettings(file);
   const mcp = o.mcp === 'none' ? null : (o.mcp || detectMcp(o.projectDir));
   let nodeToolHook = true;
+  if (usesBinary(o)) {
+    const bin = findXerj(o.xerjBin);
+    if (!bin) throw new Error(`--mode ${o.mode} needs the xerj binary: put it on PATH or pass --xerj-bin`);
+    o.xerjCmd = path.resolve(bin);
+  }
   if (o.mode === 'hint' && !o.nodeHint && o.scope === 'project') {
     const bin = findXerj(o.xerjBin);
     if (bin) {
