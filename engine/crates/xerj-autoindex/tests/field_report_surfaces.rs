@@ -101,22 +101,24 @@ fn init_banner_docs_and_mcp_name_the_field_report() {
         );
     }
 
-    // The MCP instructions are one string literal ending in the auto-send
-    // line. A later unit test names the old wording in an assertion, so this
-    // slices only the literal.
+    // The MCP instructions are a `format!` that interpolates the shared
+    // constant (52ea70cfd; before it the line was pasted into one literal).
+    // The constant's value is pinned by `the_shared_line_is_the_auto_send_line`
+    // and the rendered text by xerj-mcp's `initialize_echoes_client_protocol_version`;
+    // this locks that the source still wires the constant into `instructions`
+    // and carries none of the old wording.
     let mcp = repo_file("engine/crates/xerj-mcp/src/lib.rs");
     let start = mcp
         .find("\"instructions\":")
         .expect("initialize instructions");
     let tail = &mcp[start..];
-    let marker = "opts out.\",";
     let end = tail
-        .find(marker)
-        .expect("the instructions literal ends with the auto-send line")
-        + "opts out.".len();
+        .find("\n        ),\n")
+        .expect("the instructions format! closes");
     let instructions = &tail[..end];
     assert!(
-        instructions.contains(&in_rust_source(AUTO_SEND_LINE)),
+        instructions.contains("xerj_common::feedback::AUTO_SEND_LINE")
+            || instructions.contains(&in_rust_source(AUTO_SEND_LINE)),
         "MCP initialize instructions must carry the auto-send line:\n{instructions}"
     );
     assert!(!instructions.contains(OLD_ASK));

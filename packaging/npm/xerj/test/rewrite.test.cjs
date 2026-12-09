@@ -133,7 +133,7 @@ test('prefetch injects the `xerj prefetch` block with its byte and time budgets'
   assert.match(ctx, /Verify with Read/);
   assert.match(ctx, /12: fn needle_fn\(\) \{\}/);
   const argv = fs.readFileSync(path.join(path.dirname(bin), 'prefetch.args'), 'utf8').trim();
-  assert.equal(argv, `--prefix ax --url ${node.url} --budget 6000 --timeout-ms 3000 -- where is needle_fn defined and what calls it?`);
+  assert.equal(argv, `--prefix ax --url ${node.url} --budget 6000 --timeout-ms 4000 -- where is needle_fn defined and what calls it?`);
   await runHook(['--mode', 'prefetch', '--url', node.url, '--xerj-cmd', bin, '--prefetch-bytes', '4000', '--prefetch-ms', '1500'], ev, env);
   assert.match(fs.readFileSync(path.join(path.dirname(bin), 'prefetch.args'), 'utf8'), /--budget 4000 --timeout-ms 1500 /);
   // A block over the byte budget is dropped, not cut.

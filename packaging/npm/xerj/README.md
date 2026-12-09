@@ -8,7 +8,7 @@ requires Node 18 or later and has no runtime dependencies. It is unpublished
 
 ```sh
 npx xerj hooks install --dry-run                  # print the settings it would write
-npx xerj hooks install                            # default: prefetch,compact (hint without a xerj binary)
+npx xerj hooks install                            # default: prefetch (hint without a xerj binary)
 npx xerj hooks install --mode augment             # or hint | redirect | prefetch | compact | rewrite (the last three combine)
 npx xerj hooks status
 npx xerj hooks uninstall
@@ -19,13 +19,64 @@ Options: `--url` (loopback node only; default `$XERJ_URL` or `http://127.0.0.1:9
 `--scope project|user`, `--mcp NAME|none` (by default it is detected from
 `.mcp.json`), `--max-redirects N` (default 2), `--no-session-start`, `--node PATH`,
 `--xerj-bin PATH`, `--node-hint`, `--prefetch-bytes N` (default 6000),
-`--prefetch-ms MS` (default 3000).
+`--prefetch-ms MS` (default 4000), `--no-shell-guard`.
 
 **Default.** With a `xerj` binary on `PATH` (or `--xerj-bin`), install picks
-`prefetch,compact`: the ranked `xerj_search` reply goes in front of the first
-turn, and large Grep results come back compacted with every matching line of the
-first three files kept. Nothing is denied or rewritten. Without the binary the
-default is `hint`.
+`prefetch`: the ranked `xerj_search` reply goes in front of the first turn. No
+search mode denies or rewrites anything. `compact` is opt-in
+(`--mode prefetch,compact`). In round 3 of the agent-vs-grep benchmark
+(1,128 Claude Code runs, blind-judged), prefetch alone was as good as or better
+than prefetch plus compact on every suite but one. The billed-input change
+against grep was:
+
+| Suite | prefetch | prefetch + compact |
+|---|---|---|
+| qa | −32% | −28% |
+| ref_qa | −33%, 36/36 correct | −22%, 30/36 correct |
+| ref_port | −7% | +3% |
+| corp_qa | −15% | −19% |
+
+corp_qa is the only suite where compact helped. `--prefetch-ms` defaults to 4000.
+Never-seen prompts took 1 to 3 s there, and on the largest corpus 3 of 10 hit
+the earlier 3000 ms budget and injected nothing. The cost is up to a second more
+wait before the first turn when the node is slow. It still fails open. Without the
+binary the default is `hint`. Every mode also installs the shell guard below.
+
+## Shell guard (every mode, on by default)
+
+Claude Code runs a Bash command as `bash -c "<the whole command>"`. A wait loop
+like
+
+```sh
+while pgrep -f "run.sh --agent claude-opus" >/dev/null; do sleep 30; done
+```
+
+therefore finds its own shell, whose argv contains the pattern, and never ends.
+`pkill -f PAT; …` kills its own shell before the rest runs. On 2026-12-09 one
+session's agents sent 25 such loops and 21 shells were found still sleeping, for
+up to 14 hours.
+
+The guard is a PreToolUse `Bash` hook that needs no node, binary or index. It
+compiles each `pgrep -f` / `pkill -f` pattern as the extended regex pgrep uses and
+tests it against the command's own text.
+
+- **Rewrite.** A self-matching pattern inside a `while`/`until` loop is rewritten
+  to the bracket form, `"[r]un.sh --agent claude-opus"`. That matches the same
+  processes but not this command. It goes through `updatedInput` with no
+  permission decision, so your allow rules still judge it.
+- **Deny.** When brackets cannot help (the pattern text also appears elsewhere in
+  the command, or the loop sits inside another quoted script), the call is denied
+  with a one-line reason and the PID-based alternative:
+  `P=$(pgrep -of '[x]yz'); while kill -0 $P 2>/dev/null; do sleep 10; done`.
+- **Rewrite only, never deny.** A one-shot `pkill -f`, and a `$(pgrep -f …)` that
+  feeds `tail --pid` or `kill -0`.
+- **Untouched.** Everything else: bracket patterns, `while kill -0 $P`, a one-shot
+  `pgrep -af foo | wc -l`, `$VAR` patterns, and heredoc text.
+
+`--no-shell-guard` leaves Bash alone (the hook flag is `--shell-guard off`). The
+test fixtures are the real commands from that session
+(`test/fixtures/shell-guard-2026-12-09.json`). `xerj init --hooks` installs the
+same guard, ported to Rust and checked against the same fixtures.
 
 ## Modes
 
@@ -40,7 +91,7 @@ Two prefixes on the same root count as ambiguous, and the hook stays silent unle
 | `augment` | PostToolUse on Grep, Glob, and Bash commands that run `rg`/`grep` | `XERJ results (index P, lexical) for "words":` followed by up to 5 `path:line snippet` rows, capped at 1200 bytes. A Glob with no word in it (`**/*.rs`) is skipped. |
 | `redirect` | PreToolUse on Grep, Glob | `deny`, with a reason naming one exact tool call. That is an MCP tool plus the ToolSearch line that loads it, or the `xerj search` / `xerj def` command line. The same call made again passes, and so does every call after N denials in a session. A Grep inside one file, or outside the indexed root, is never denied, and Read is never blocked. |
 | `rewrite` | PreToolUse on Bash; PostToolUse on Grep | Bash `rg …` / `grep …` (alone, in a `&&`/`;` chain, or piped only into `head`) becomes `<xerj> rg …` through `updatedInput`, with no permission decision, so your allow rules judge the rewritten command (allow `Bash(/abs/path/xerj:*)`). Same matches, read from disk; ranked, compact output under 1500 chars. A Grep-tool result over the budget is replaced by the compact rendering (`updatedToolOutput`) when that is at least 15% smaller; paged calls (`offset`) are left alone. `--grep deny` denies Grep with the equivalent command instead; `--grep off` leaves it. |
-| `prefetch` | UserPromptSubmit | `additionalContext`: the `xerj prefetch` block for the prompt, which is the MCP `xerj_search` reply (files ranked, hybrid on a trained embedder, answer-ready lines for the first three files) printed as `path` + `N: text` lines, at most `--prefetch-bytes` (6000) bytes and labelled "Verify with Read". If the binary does not answer within `--prefetch-ms` (3000), nothing is injected. In the rc.106 search review (docs/research/rc106-search-review.md), injecting this reply cut billed input 19–41% against the grep arm (60 runs, Sonnet and Haiku). |
+| `prefetch` | UserPromptSubmit | `additionalContext`: the `xerj prefetch` block for the prompt, which is the MCP `xerj_search` reply (files ranked, hybrid on a trained embedder, answer-ready lines for the first three files) printed as `path` + `N: text` lines, at most `--prefetch-bytes` (6000) bytes and labelled "Verify with Read". If the binary does not answer within `--prefetch-ms` (4000), nothing is injected. In the rc.106 search review (docs/research/rc106-search-review.md), injecting this reply cut billed input 19–41% against the grep arm (60 runs, Sonnet and Haiku). |
 | `compact` | PostToolUse on Grep | A Grep result over 1500 chars is replaced by `xerj rg --keep-top 3` when that is at least 15% smaller. The matches are the same, read from disk and ranked. The first three files keep every matching line, so only their context lines and the later files are trimmed. |
 
 ## What the hook will never do
@@ -50,8 +101,10 @@ Two prefixes on the same root count as ambiguous, and the hook stays silent unle
   unindexed root prints nothing and exits 0. A 1.5 s watchdog bounds the whole
   process (4.5 s for `rewrite`/`compact`, and `--prefetch-ms` + 1.5 s for
   `prefetch`, which run the xerj binary).
-- It never emits `allow`, so it cannot widen permissions. Only `rewrite` emits
-  `updatedInput`, and the host's permission rules still apply to the result.
+- It never emits `allow`, so it cannot widen permissions. Only `rewrite` and the
+  shell guard emit `updatedInput`, and the host's permission rules still apply to
+  the result. Only `redirect`, `--grep deny` and the shell guard (for a wait loop
+  that cannot end) emit `deny`.
 - It sends the search words only to the loopback node. Local state
   (`$XDG_STATE_HOME/xerj-hooks`, or `XERJ_HOOKS_STATE`) keeps truncated SHA-256
   hashes of session ids and patterns, for at most 64 sessions.

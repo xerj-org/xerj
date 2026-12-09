@@ -463,7 +463,11 @@ the picture:
   Runtime authentication is sent only to that loopback node.
   `xerj init hook` (installed only by `xerj init --hooks`) reads bounded catalog
   run metadata from its configured loopback node with runtime authentication.
-  Tool inputs, patterns, tool results and session IDs are never sent. Proxies
+  In the default `prefetch` mode it then runs `xerj prefetch`, which sends the
+  prompt's question to that same loopback node as a search query; opt-in
+  `compact` runs `xerj rg`, which reads matches from local files and sends the Grep
+  pattern's words to that node for its file order (350 ms budget). Tool results and session IDs are never sent, and the shell
+  guard (PreToolUse Bash) reads the command locally and sends nothing. Proxies
   and redirects are disabled. It adds no node-side egress.
   `xerj feedback --open-pr` runs your `gh` to open a GitHub pull request with
   the report it drafted; without that flag it does nothing over the network.

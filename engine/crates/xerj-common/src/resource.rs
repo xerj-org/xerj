@@ -1063,7 +1063,35 @@ mod tests {
         // Map and touch 64 MiB of a file: VmRSS grows by about that much,
         // the probe the breaker reads must not (#2574).
         use std::io::Write;
-        let dir = std::env::temp_dir().join(format!("xerj-rss-probe-{}", std::process::id()));
+        // The file must live on a disk-backed filesystem. Pages of a tmpfs
+        // file are shared memory (RssShmem), which the probe counts on
+        // purpose: they cannot be dropped without swap. On hosts whose /tmp
+        // is tmpfs the default temp dir would therefore fail this test for
+        // the right reason, so use the test binary's directory (the cargo
+        // target dir) instead, and skip when that is tmpfs as well.
+        let on_tmpfs = |p: &std::path::Path| -> bool {
+            let Ok(c) = std::ffi::CString::new(p.as_os_str().as_encoded_bytes()) else {
+                return true;
+            };
+            // SAFETY: statfs into a zeroed struct with a valid C path.
+            let mut st: libc::statfs = unsafe { std::mem::zeroed() };
+            let rc = unsafe { libc::statfs(c.as_ptr(), &mut st) };
+            rc != 0 || st.f_type as i64 == 0x0102_1994 // TMPFS_MAGIC
+        };
+        let base = [
+            std::env::temp_dir(),
+            std::env::current_exe()
+                .ok()
+                .and_then(|e| e.parent().map(std::path::Path::to_path_buf))
+                .unwrap_or_default(),
+        ]
+        .into_iter()
+        .find(|d| d.is_dir() && !on_tmpfs(d));
+        let Some(base) = base else {
+            eprintln!("skipped: no disk-backed directory (temp dir and target dir are tmpfs)");
+            return;
+        };
+        let dir = base.join(format!("xerj-rss-probe-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("segment.bin");
         let len = 64 * MIB as usize;
