@@ -186,6 +186,13 @@ Measured on the standard sentence-similarity pair, the built-in neural
 embedder scores a paraphrase at cosine **0.72** vs an unrelated sentence at
 **−0.04**; the lexical embedder cannot separate them that way.
 
+The encoder runs on the CPU. A macOS build runs it on the Apple GPU (Metal)
+instead when a check at startup shows the GPU embeds like the CPU.
+`XERJ_EMBED_DEVICE=auto|cpu|metal` overrides that choice, and Linux and
+Windows builds always use the CPU. See
+[production deployment §3](./production-deployment.md#which-device-runs-the-model-xerj_embed_device)
+for what each value does. Switching devices does not stop an index from opening.
+
 Two honest takeaways that still apply in every mode:
 
 - **Embed the text that carries the meaning.** If titles matter, index them into
