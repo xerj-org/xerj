@@ -53,6 +53,11 @@ file there is newer than the last index, or an indexed file has been removed,
 the command prints the last index time and a reindex command, then prints the
 passages. The check stats at most 4096 entries, stops after 100ms, and skips
 hidden and ignored paths.
+
+EXIT CODES:
+    0 passages printed (--json: the response, with or without hits)
+    1 nothing matched, no index under --prefix, or the query failed
+    2 usage error, or no node answered
 ";
 
 /// Extract the `_passage` snippet from a hit. The engine returns it under
@@ -888,11 +893,15 @@ pub(crate) struct CorpusSnapshot {
     pub autoindex_mapped: Option<bool>,
 }
 
+/// Exit code of `xerj search` and `xerj def` when the printed result has no
+/// passage: the prefix names no index, or the query matched nothing.
+pub const EXIT_NO_MATCH: i32 = 1;
+
 /// Lines to print, and the process exit code, when `xerj search` or
 /// `xerj def` has no hits.
 ///
-/// A prefix that matches no index exits `1` and names the prefixes already
-/// on the node, in that same line. The line says it is not a search result:
+/// The exit code is always [`EXIT_NO_MATCH`]. A prefix that matches no index
+/// names the prefixes already on the node, in that same line. The line says it is not a search result:
 /// it returns before any query runs, and a one-line reading of "no indices
 /// named …" was taken for an instant empty search (#2321). The
 /// `xerj autoindex <folder>` hint is only for a node whose catalog and index
@@ -985,8 +994,10 @@ pub(crate) fn empty_lookup_report(
                 .to_string(),
         );
     }
-    let exit = if prefix_absent { 1 } else { 0 };
-    (lines, exit)
+    // Nothing matched is exit 1 whatever the reason, as `grep`, `xerj code`
+    // and `xerj ask` do. A real miss used to exit 0, so a script or an agent
+    // that checked the status read "no match" as an answer.
+    (lines, EXIT_NO_MATCH)
 }
 
 /// The refusal line for a prefix that matches nothing.
@@ -3135,7 +3146,7 @@ mod tests {
     }
 
     #[test]
-    fn a_miss_on_a_real_prefix_stays_exit_zero_and_lists_the_others() {
+    fn a_miss_on_a_real_prefix_exits_one_and_lists_the_others() {
         let (lines, exit) = empty_lookup_report(
             "search",
             "sled",
@@ -3147,7 +3158,7 @@ mod tests {
                 Some(vec!["sled"]),
             ),
         );
-        assert_eq!(exit, 0, "{lines:?}");
+        assert_eq!(exit, EXIT_NO_MATCH, "{lines:?}");
         let text = lines.join("\n");
         assert!(text.contains("no match in sled-*"), "{text}");
         assert!(text.contains("prefixes on this node: sled"), "{text}");
@@ -3258,7 +3269,7 @@ mod tests {
                 Some(vec!["sled"]),
             ),
         );
-        assert_eq!(exit, 0);
+        assert_eq!(exit, EXIT_NO_MATCH);
         let text = lines.join("\n");
         assert!(text.contains("no match in sled-*"), "{text}");
         assert!(text.contains("two or three distinctive words"), "{text}");
@@ -3598,7 +3609,7 @@ mod tests {
             ("another prefix finished", Some(runs("other"))),
         ] {
             let (text, exit) = no_hit_report("search", catalog, true);
-            assert_eq!(exit, 0, "{label}: {text}");
+            assert_eq!(exit, EXIT_NO_MATCH, "{label}: {text}");
             assert!(
                 text.contains("no match in rp-* for: refresh_once"),
                 "{label}: {text}"
