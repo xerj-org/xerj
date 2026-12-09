@@ -93,11 +93,12 @@ fn assert_close(label: &str, actual: Option<&f32>, expected: f32) {
 
 /// `big` and `small` hold the same text, so whatever `alpha` scores them is
 /// equal; the only score gap ES allows is the constant clause's boost, which
-/// `small` matches and `big` (excluded) does not. `exact_bm25` also pins
-/// `big` to its `alpha`-only score (the FTS path keeps exact BM25; the
-/// stored-doc scan that answers residual shapes scores text differently,
-/// a separate pre-existing difference this test does not cover).
-async fn check(flush: bool, exclusion: Value, exact_bm25: bool) {
+/// `small` matches and `big` (excluded) does not. Every path also scores the
+/// `alpha` clause with the same exact BM25 as `alpha` alone: `big` scores
+/// exactly its `alpha`-only score and `small` that plus 1000, flushed or not
+/// (the stored-doc scan that answers the memtable and the residual shapes
+/// used to score text without IDF — see `bm25_flush_state_parity.rs`).
+async fn check(flush: bool, exclusion: Value) {
     let label = format!("flush={flush} must_not={exclusion}");
     let (_dir, idx) = seed("mn-range-should", flush).await;
     let base = scores(&idx, alpha()).await;
@@ -133,27 +134,35 @@ async fn check(flush: bool, exclusion: Value, exact_bm25: bool) {
             Some(&(small - big)),
             1000.0,
         );
-        if exact_bm25 {
-            assert_close(&format!("{label} {shape}: big"), Some(&big), base["big"]);
-        }
+        assert_close(&format!("{label} {shape}: big"), Some(&big), base["big"]);
+        assert_close(
+            &format!("{label} {shape}: small"),
+            Some(&small),
+            base["small"] + 1000.0,
+        );
+        assert_close(
+            &format!("{label} {shape}: plain"),
+            got.get("plain"),
+            base["plain"],
+        );
     }
 }
 
 #[tokio::test]
 async fn must_not_range_in_should_after_flush() {
-    check(true, json!({"range": {"n": {"gt": 8000}}}), true).await;
+    check(true, json!({"range": {"n": {"gt": 8000}}})).await;
 }
 
 #[tokio::test]
 async fn must_not_range_in_should_memtable() {
-    check(false, json!({"range": {"n": {"gt": 8000}}}), false).await;
+    check(false, json!({"range": {"n": {"gt": 8000}}})).await;
 }
 
 /// The control the report names: a `must_not` `term` projects to postings and
 /// was already honoured.
 #[tokio::test]
 async fn must_not_term_in_should_after_flush() {
-    check(true, json!({"term": {"k": "x"}}), true).await;
+    check(true, json!({"term": {"k": "x"}})).await;
 }
 
 /// Any other non-projecting exclusion takes the same residual path.
@@ -162,12 +171,11 @@ async fn must_not_bool_range_in_should_after_flush() {
     check(
         true,
         json!({"bool": {"filter": [{"range": {"n": {"gte": 8000, "lte": 20000}}}]}}),
-        false,
     )
     .await;
 }
 
 #[tokio::test]
 async fn must_not_term_in_should_memtable() {
-    check(false, json!({"term": {"k": "x"}}), false).await;
+    check(false, json!({"term": {"k": "x"}})).await;
 }
