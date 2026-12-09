@@ -4715,15 +4715,15 @@ mod clustering_key_tests {
     fn perl_code_cap_scan_preserves_the_size_skip_with_a_larger_whole_file_allowance() {
         let dir = tempfile::tempdir().unwrap();
         let prefix = "sub important_function { return 1; }\n#";
-        let size = (2 << 20) + 1;
+        let size = (crate::extract::code::CODE_CAP as usize) + 1;
         let body = format!("{prefix}{}\n", "x".repeat(size - prefix.len() - 1));
         let scanned = scan(dir.path(), "handwritten.pl", &body);
         assert_eq!(scanned.sniffed.unwrap().family, Family::Code);
         assert!(scanned.sketches.is_empty());
         let (status, reason) = scanned.junk.unwrap();
         assert_eq!(status, "skipped");
-        assert!(reason.contains("2097153 bytes"), "{reason}");
-        assert!(reason.contains("2097152 bytes"), "{reason}");
+        assert!(reason.contains(&format!("{size} bytes")), "{reason}");
+        assert!(reason.contains("8388608 bytes"), "{reason}");
         assert!(reason.contains("--max-file-mb"), "{reason}");
         assert!(!reason.contains("no records extracted"), "{reason}");
     }
@@ -7874,11 +7874,15 @@ fn continue_prior_embedding_backend(es: &Es, journal: &state::Journal) {
     if backend.is_some_and(|backend| backend != "lexical") {
         return;
     }
-    let Ok(current) = es.embedding_execution_identity() else { return };
+    let Ok(current) = es.embedding_execution_identity() else {
+        return;
+    };
     if current.identity_sha256 == sha {
         return;
     }
-    let Ok(lexical) = es.embedding_execution_identity_for(Some("lexical")) else { return };
+    let Ok(lexical) = es.embedding_execution_identity_for(Some("lexical")) else {
+        return;
+    };
     if lexical.backend == "lexical" && lexical.identity_sha256 == sha {
         es.pin_embedding_backend("lexical");
         eprintln!(

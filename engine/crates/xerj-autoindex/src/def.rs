@@ -125,6 +125,19 @@ const DEMOTED_PATH_GLOBS: &[&str] = &[
     "*/benches/*",
     "bench/*",
     "*/bench/*",
+    // Test files named by convention rather than by directory (rc.106 rank
+    // eval: `xerj-autoindex/src/incremental_reconcile_http_tests.rs` and
+    // `failure_resume_http_tests.rs` ranked 1 and 2 above `esclient.rs` for
+    // "bulk too many actions per request limit folder indexer split retry").
+    // Rust `#[cfg(test)] mod tests;` files, Go `_test.go`, pytest modules.
+    "*_tests.rs",
+    "*_test.rs",
+    "tests.rs",
+    "*/tests.rs",
+    "*_test.go",
+    "test_*.py",
+    "*/test_*.py",
+    "*_test.py",
 ];
 
 /// Fields `xerj def` may name. A numeric mapping of one of these on any
@@ -1119,6 +1132,26 @@ mod tests {
             "a test suffix is not one of the path rules"
         );
         assert!(!path_is_demoted("src/fixtures/transcript.json"));
+        for test_file in [
+            "engine/crates/xerj-autoindex/src/failure_resume_http_tests.rs",
+            "crates/x/src/objwatch/tests.rs",
+            "tests.rs",
+            "pkg/server/handler_test.go",
+            "src/x/query_test.rs",
+            "pkg/tests/test_api.py",
+            "lib/parser_test.py",
+        ] {
+            assert!(path_is_demoted(test_file), "{test_file}");
+        }
+        for source in [
+            "engine/crates/xerj-autoindex/src/esclient.rs",
+            "src/contests.rs",
+            "src/attestation.rs",
+            "pkg/latest.go",
+            "src/protest_py.py",
+        ] {
+            assert!(!path_is_demoted(source), "{source}");
+        }
         assert!(!declaration_is_public("struct Runtime"));
         assert!(declaration_is_public("pub(crate) struct Runtime"));
         assert!(!declaration_is_public("publication"));

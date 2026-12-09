@@ -237,6 +237,11 @@ fn anchor_semantic_passage(hit: &mut Value, stored: &Value) -> bool {
     true
 }
 
+/// POST a JSON body to the node and parse the 2xx answer.
+pub(crate) async fn post_json(ctx: &Ctx, path: &str, body: &Value) -> Result<Value, String> {
+    post(ctx, path, body).await
+}
+
 async fn post(ctx: &Ctx, path: &str, body: &Value) -> Result<Value, String> {
     let url = format!("{}{}", ctx.base_url, path);
     let mut req = ctx.client.post(&url).json(body);

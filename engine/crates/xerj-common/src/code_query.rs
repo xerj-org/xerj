@@ -922,6 +922,32 @@ pub fn code_symbol_fields_absent(mapped: Option<&BTreeSet<String>>) -> bool {
     }
 }
 
+/// True when the target is a source-code corpus, so the code-corpus passes
+/// apply: the test/example penalty, the definition passes, and the
+/// code-shaped field list (no `impl` prose leg).
+///
+/// The evidence is `defs`, which only the code extractor writes (a file
+/// whose grammar captured at least one declaration). `name` and `code` alone
+/// are not evidence: they are ordinary data-field names. rc.106 rank eval:
+/// one JSONL dataset with a `name` column
+/// (`corp-docs-research-llms-txt-manifest`) made a 21-index Markdown corpus
+/// "code", so its Markdown `impl` sections were never searched and the
+/// test-path penalty ran on prose.
+///
+/// The coverage tiers keep their historical gate
+/// ([`code_symbol_fields_absent`]): measured on the same corpus, dropping
+/// them as well moved 8 of 54 docs queries down (top-3 29 -> 25), keeping
+/// them moved none down.
+///
+/// An unreadable mapping (`None`) or an empty union keeps the historical
+/// code-shaped behavior, like [`field_mapped`].
+pub fn is_code_corpus(mapped: Option<&BTreeSet<String>>) -> bool {
+    match mapped {
+        Some(set) if !set.is_empty() => set.contains("defs"),
+        _ => true,
+    }
+}
+
 /// `preferred` entries whose base field is mapped, then `extras` (bare names).
 ///
 /// `prose_beside_code`: also name `text` and `message` when a code field is
@@ -943,7 +969,7 @@ pub fn weighted_query_fields(
         .filter(|(name, _)| field_lookup_ok(mapped, numeric, name))
         .map(|(_, weighted)| (*weighted).to_string())
         .collect();
-    let code_present = !code_symbol_fields_absent(mapped);
+    let code_present = is_code_corpus(mapped);
     if let Some(set) = mapped.filter(|set| !set.is_empty()) {
         for name in extras {
             if code_present && (*name == "impl" || !prose_beside_code) {
@@ -1140,6 +1166,32 @@ mod tests {
 
     fn names(fields: &[&str]) -> BTreeSet<String> {
         fields.iter().map(|f| f.to_string()).collect()
+    }
+
+    #[test]
+    fn only_defs_marks_a_code_corpus() {
+        assert!(is_code_corpus(None));
+        assert!(is_code_corpus(Some(&BTreeSet::new())));
+        assert!(is_code_corpus(Some(&names(&[
+            "name", "code", "defs", "body"
+        ]))));
+        assert!(!is_code_corpus(Some(&names(&[
+            "name", "text", "impl", "title"
+        ]))));
+        assert!(!is_code_corpus(Some(&names(&["code", "message"]))));
+        // A data `name` column next to Markdown: prose fields join, and the
+        // coverage tiers keep their historical gate.
+        let mixed = names(&["name", "text", "impl", "title", "body"]);
+        let fields = weighted_query_fields(
+            SEARCH_MM_FIELDS,
+            PROSE_EXTRA_FIELDS,
+            Some(&mixed),
+            None,
+            true,
+        );
+        assert!(fields.iter().any(|f| f == "impl"), "{fields:?}");
+        let body = search_query_body_for_mapping("read under write losses", 5, Some(&mixed), None);
+        assert!(body.to_string().contains("constant_score"), "{body}");
     }
 
     #[test]

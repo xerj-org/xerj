@@ -487,7 +487,7 @@ pub fn run_cli(args: &[String]) -> i32 {
     let numeric = mapped
         .as_ref()
         .and(raw_mapping.as_ref().map(numeric_property_names));
-    let code_corpus = !xerj_common::code_query::code_symbol_fields_absent(mapped.as_ref());
+    let code_corpus = xerj_common::code_query::is_code_corpus(mapped.as_ref());
     let cjk_bigrams = crate::search::cjk_bigram_indices(&es, &pattern);
 
     let judged: Vec<&(String, String)> = queries

@@ -134,8 +134,7 @@ use std::time::Duration;
 use serde_json::{json, Value};
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use xerj_common::code_query::{
-    code_symbol_fields_absent, mapped_property_names, numeric_property_names,
-    search_query_body_for_mapping,
+    is_code_corpus, mapped_property_names, numeric_property_names, search_query_body_for_mapping,
 };
 
 /// MCP protocol revision we default to when the client does not request one.
@@ -922,8 +921,10 @@ fn initialize_result(msg: &Value) -> Value {
             "version": env!("CARGO_PKG_VERSION"),
         },
         "instructions": format!(
-            "XERJ tools proxy to a running XERJ engine (ES-compatible). Start with \
-             xerj_search: a plain-string `query` runs the definition-first code search and \
+            "If your host defers tool schemas, load them first (Claude Code: ToolSearch \
+             \"select:mcp__xerj__xerj_search,mcp__xerj__xerj_def\" when this server is \
+             registered as `xerj`). XERJ tools proxy to a running XERJ engine \
+             (ES-compatible). Start with xerj_search: a plain-string `query` runs the definition-first code search and \
              returns one entry per file (`loc` path:line plus a short numbered snippet); on a \
              node whose embedder is a real model (neural or proxy) a sentence-like query also \
              runs semantic kNN and the two rankings are fused by RRF. xerj_def finds a \
@@ -2554,7 +2555,8 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
                 } else {
                     result
                 };
-                explain_zero_hits(ctx, &args, result).await
+                let result = explain_zero_hits(ctx, &args, result).await;
+                note_unindexed_files(ctx, &args, result).await
             } else {
                 result
             };
@@ -2706,7 +2708,7 @@ fn plain_search_demotes_test_paths(args: &Value, mapping: Option<&Value>) -> boo
         return false;
     }
     let mapped = mapping.and_then(mapped_property_names);
-    !code_symbol_fields_absent(mapped.as_ref())
+    is_code_corpus(mapped.as_ref())
 }
 
 /// Halve test/example/fuzz/bench scores and trim to the caller's page.
@@ -3220,7 +3222,10 @@ fn build_search_with_mapping(
                 "language",
                 "kind",
                 "code",
-                "title"
+                "title",
+                // Tells a data-file row from a text passage (compact
+                // `rows_after_text`); never printed.
+                "ax_format"
             ])
         });
         body.entry("fields".to_string())
@@ -4383,6 +4388,98 @@ async fn explain_zero_hits(ctx: &Ctx, args: &Value, result: Value) -> Value {
     tool_text(resp.to_string(), false)
 }
 
+/// A plain-string search with fewer hits than this names the files the
+/// folder's last index run skipped.
+const FEW_HITS: usize = 3;
+
+/// At most this many skipped paths are named.
+const UNINDEXED_SHOWN: usize = 5;
+
+/// The `not_indexed` hint body: the skipped paths, and what to do.
+fn unindexed_hint(paths: &[String], total: u64) -> String {
+    let more = (total as usize).saturating_sub(paths.len());
+    let tail = if more > 0 {
+        format!(" (+{more} more)")
+    } else {
+        String::new()
+    };
+    format!(
+        "{total} file(s) under this prefix were not indexed at the last run, so search cannot \
+         see them; grep them directly: {}{tail}",
+        paths.join(", ")
+    )
+}
+
+/// On zero or few hits, name the files `xerj autoindex` skipped under the
+/// searched prefix (catalog rows `doc_kind:file`, `status:skipped`), so an
+/// agent greps them instead of concluding the code does not exist. rc.106
+/// rank eval: `xerj-engine/src/index.rs` was skipped by the code cap and
+/// `xerj_search HNSW_EF_FLOOR` answered with one unrelated config comment and
+/// no word that the defining file was never indexed. Best effort: any
+/// catalog failure leaves the result unchanged.
+async fn note_unindexed_files(ctx: &Ctx, args: &Value, result: Value) -> Value {
+    if result.get("isError") == Some(&Value::Bool(true))
+        || !matches!(args.get("query"), Some(Value::String(_)))
+    {
+        return result;
+    }
+    let Some(text) = result.pointer("/content/0/text").and_then(Value::as_str) else {
+        return result;
+    };
+    let Ok(mut resp) = serde_json::from_str::<Value>(text) else {
+        return result;
+    };
+    let hits = resp
+        .pointer("/hits/hits")
+        .and_then(Value::as_array)
+        .map(Vec::len)
+        .unwrap_or(0);
+    if hits >= FEW_HITS {
+        return result;
+    }
+    let Some(prefix) = wanted_prefix(args) else {
+        return result;
+    };
+    let body = json!({
+        "size": UNINDEXED_SHOWN,
+        "query": {"bool": {"filter": [
+            {"term": {"doc_kind": "file"}},
+            {"term": {"status": "skipped"}},
+            {"term": {"prefix": prefix}}
+        ]}},
+        "sort": [{"bytes": "desc"}],
+        "_source": ["path"]
+    });
+    let Ok(found) =
+        hybrid::post_json(ctx, &format!("/{}/_search", map::CATALOG_INDEX), &body).await
+    else {
+        return result;
+    };
+    let total = found
+        .pointer("/hits/total/value")
+        .and_then(Value::as_u64)
+        .unwrap_or(0);
+    let paths: Vec<String> = found
+        .pointer("/hits/hits")
+        .and_then(Value::as_array)
+        .map(|hs| {
+            hs.iter()
+                .filter_map(|h| h.pointer("/_source/path").and_then(Value::as_str))
+                .map(str::to_string)
+                .collect()
+        })
+        .unwrap_or_default();
+    if paths.is_empty() {
+        return result;
+    }
+    push_hint(
+        &mut resp,
+        "not_indexed",
+        &unindexed_hint(&paths, total.max(paths.len() as u64)),
+    );
+    tool_text(resp.to_string(), false)
+}
+
 /// Send one request to the configured XERJ base URL and wrap the response as
 /// an MCP tool result. Non-2xx responses (and transport errors) come back as
 /// `isError:true` with the engine's text verbatim, so the agent sees exactly
@@ -5524,6 +5621,51 @@ mod tests {
 
     /// #2122: the demotion is plain-word search on a code corpus. A prose
     /// mapping, a DSL object, and an explicit sort/rerank/judge do not take it.
+    #[test]
+    fn a_data_name_column_does_not_make_a_markdown_corpus_code() {
+        // rc.106 rank eval: `corp-docs-research-llms-txt-manifest` maps a JSONL
+        // `name` column; that alone switched 21 Markdown/data indices into the
+        // code-corpus passes. `defs` (written only by the code extractor) is
+        // the evidence now.
+        let docs_with_data = json!({
+            "corp-docs": { "mappings": { "properties": {
+                "text": {"type": "text"}, "impl": {"type": "text"}, "title": {"type": "keyword"}
+            }}},
+            "corp-docs-research-llms-txt-manifest": { "mappings": { "properties": {
+                "name": {"type": "keyword"}, "bytes": {"type": "long"}
+            }}}
+        });
+        assert!(!plain_search_demotes_test_paths(
+            &json!({"query": "read-under-write p99 losses"}),
+            Some(&docs_with_data)
+        ));
+        let body = build_search_with_mapping(
+            &json!({"query": "read-under-write p99 losses vs Elasticsearch"}),
+            Some(&docs_with_data),
+        )
+        .unwrap()
+        .2
+        .unwrap();
+        // Markdown sections (`impl`) are searched; the coverage tiers keep
+        // their historical gate (a mapped `name`).
+        assert!(
+            body.to_string().contains("\"impl\""),
+            "prose fields searched: {body}"
+        );
+        assert!(body.to_string().contains("constant_score"), "{body}");
+    }
+
+    #[test]
+    fn the_unindexed_hint_names_paths_and_the_rest() {
+        let h = unindexed_hint(&["a/index.rs".into(), "b/es_compat.rs".into()], 2);
+        assert!(h.contains("a/index.rs, b/es_compat.rs"), "{h}");
+        assert!(h.contains("grep them"), "{h}");
+        assert!(!h.contains("more"), "{h}");
+        let h = unindexed_hint(&["a.rs".into()], 7);
+        assert!(h.starts_with("7 file(s)"), "{h}");
+        assert!(h.contains("(+6 more)"), "{h}");
+    }
+
     #[test]
     fn plain_search_demotion_follows_the_code_corpus_gate() {
         let code = json!({
