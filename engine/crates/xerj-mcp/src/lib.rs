@@ -2542,13 +2542,39 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
     // fits its own (`answer::render`), after every JSON pass has run.
     let plain_search = name == "xerj_search"
         && matches!(args.get("query"), Some(Value::String(q)) if !q.trim().is_empty());
+    // A plain query's mapping, read once here and reused to shape the query:
+    // it also says whether the target holds autoindexed files at all.
+    let mut prefetched_mapping: Option<Option<Value>> = None;
     let search_format = if name == "xerj_search" {
-        let default = if plain_search {
+        let shapes_json = json_shaping_args(&args);
+        let explicit = !matches!(args.get("format"), None | Some(Value::Null));
+        let mut default = if plain_search && shapes_json.is_none() {
             answer::Format::Compact
         } else {
             answer::Format::Json
         };
+        if plain_search && default.is_text() && !explicit {
+            if let Ok(index) = search_index(&args) {
+                let mapping = fetch_mapping(ctx, &index).await;
+                if mapping.as_ref().is_some_and(|m| !mapping_holds_files(m)) {
+                    // Records, not files: a text answer would keep only a
+                    // title. The document is the answer.
+                    default = answer::Format::Json;
+                }
+                prefetched_mapping = Some(mapping);
+            }
+        }
         match answer::opt_format(&args, default) {
+            Ok(format) if format.is_text() && shapes_json.is_some() => {
+                return tool_text(
+                    format!(
+                        "`{}` shapes a JSON response; pass format \"json\" with it, or drop it \
+                         for the text answer",
+                        shapes_json.unwrap_or_default()
+                    ),
+                    true,
+                )
+            }
             Ok(format) => format,
             Err(msg) => return tool_text(msg, true),
         }
@@ -2625,10 +2651,10 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
                 args.get("query"),
                 Some(Value::String(q)) if !q.trim().is_empty()
             );
-            let mapping = if plain {
-                fetch_mapping(ctx, &index).await
-            } else {
-                None
+            let mapping = match (plain, prefetched_mapping.take()) {
+                (true, Some(mapping)) => mapping,
+                (true, None) => fetch_mapping(ctx, &index).await,
+                (false, _) => None,
             };
             let mut built = match mapping.as_ref() {
                 Some(mapping) => build_search_with_mapping(&args, Some(mapping)),
@@ -2773,18 +2799,24 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
             // Last: every pass above works on the JSON response. The text
             // answer is rendered from what they left.
             match text_request {
-                Some((files, full, max_tokens, pattern)) => search_text_answer(
-                    result,
-                    &answer::AnswerRequest {
-                        surface: answer::Surface::Search,
-                        format: search_format,
-                        files,
-                        full,
-                        max_tokens,
-                        pattern: &pattern,
-                        query: args.get("query").and_then(Value::as_str).unwrap_or(""),
-                    },
-                ),
+                Some((files, full, max_tokens, pattern)) => {
+                    search_text_answer(
+                        ctx,
+                        &args,
+                        result,
+                        answer::AnswerRequest {
+                            surface: answer::Surface::Search,
+                            format: search_format,
+                            files,
+                            full,
+                            max_tokens,
+                            pattern: &pattern,
+                            query: args.get("query").and_then(Value::as_str).unwrap_or(""),
+                            roots: &answer::NO_ROOTS,
+                        },
+                    )
+                    .await
+                }
                 None => result,
             }
         }
@@ -2792,9 +2824,121 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
     }
 }
 
+/// The `xerj_search` argument that only a JSON response can carry:
+/// `_source` picks fields of the document, `judge` adds `_p_relevant` to each
+/// hit. A text answer prints neither, so with one of them the default is
+/// JSON and an explicit text format is refused.
+fn json_shaping_args(args: &Value) -> Option<&'static str> {
+    if !matches!(args.get("_source"), None | Some(Value::Null)) {
+        return Some("_source");
+    }
+    if !matches!(
+        args.get("judge"),
+        None | Some(Value::Null) | Some(Value::Bool(false))
+    ) {
+        return Some("judge");
+    }
+    None
+}
+
+/// Whether a `GET /{index}/_mapping` response maps a file path (`ax_path`,
+/// or `path` on a reference corpus) in any of its indices: then its documents
+/// are files a `path:line` answer can cite. A target with none of them is
+/// records (`products`), and its plain-query answer stays the JSON document.
+/// A response that names no index is treated as files: its answer is the
+/// no-match text. One autoindex prefix mixes both (`tv-docs` beside a
+/// `tv-benches-*` data index), so one index with paths is enough.
+fn mapping_holds_files(mapping: &Value) -> bool {
+    let Some(indices) = mapping.as_object() else {
+        return true;
+    };
+    indices.is_empty()
+        || indices.values().any(|index| {
+            ["ax_path", "path"].iter().any(|field| {
+                index
+                    .pointer(&format!("/mappings/properties/{field}"))
+                    .is_some()
+            })
+        })
+}
+
+#[cfg(test)]
+mod answer_shape_tests {
+    use super::*;
+
+    #[test]
+    fn records_answer_in_json_and_files_in_text() {
+        let files =
+            json!({"ax-docs": {"mappings": {"properties": {"ax_path": {"type": "keyword"}}}}});
+        let corpus =
+            json!({"tokio-code": {"mappings": {"properties": {"path": {"type": "keyword"}}}}});
+        let records =
+            json!({"products": {"mappings": {"properties": {"price": {"type": "long"}}}}});
+        let mixed = json!({
+            "tv-docs": files["ax-docs"].clone(),
+            "tv-benches-hdfs": records["products"].clone()
+        });
+        assert!(mapping_holds_files(&files));
+        assert!(mapping_holds_files(&corpus));
+        assert!(mapping_holds_files(&mixed));
+        assert!(mapping_holds_files(&json!({})));
+        assert!(!mapping_holds_files(&records));
+    }
+
+    #[test]
+    fn a_record_index_gets_its_whole_document() {
+        let args = json!({"index": "products", "query": "red shoes"});
+        let records = json!({"products": {"mappings": {"properties": {
+            "name": {"type": "text"}, "price": {"type": "long"}}}}});
+        let (_, _, body) = build_search_with_mapping(&args, Some(&records)).unwrap();
+        let body = body.unwrap();
+        assert!(body.get("_source").is_none(), "{body}");
+        assert_eq!(body["fields"], json!(["_passage"]), "{body}");
+        let files = json!({"ax-docs": {"mappings": {"properties": {
+            "ax_path": {"type": "keyword"}, "code": {"type": "text"}}}}});
+        let (_, _, body) = build_search_with_mapping(&args, Some(&files)).unwrap();
+        let body = body.unwrap();
+        assert!(
+            body["_source"]
+                .as_array()
+                .is_some_and(|f| f.contains(&json!("ax_path"))),
+            "{body}"
+        );
+        // The caller's own filter wins either way.
+        let picked = json!({"index": "products", "query": "red", "_source": ["price"]});
+        let (_, _, body) = build_search_with_mapping(&picked, Some(&records)).unwrap();
+        assert_eq!(body.unwrap()["_source"], json!(["price"]));
+    }
+
+    #[test]
+    fn source_and_judge_need_json() {
+        assert_eq!(json_shaping_args(&json!({"query": "x"})), None);
+        assert_eq!(json_shaping_args(&json!({"_source": null})), None);
+        assert_eq!(json_shaping_args(&json!({"judge": false})), None);
+        assert_eq!(
+            json_shaping_args(&json!({"_source": ["price"]})),
+            Some("_source")
+        );
+        assert_eq!(
+            json_shaping_args(&json!({"_source": false})),
+            Some("_source")
+        );
+        assert_eq!(json_shaping_args(&json!({"judge": true})), Some("judge"));
+        assert_eq!(
+            json_shaping_args(&json!({"judge": {"mode": "lexical"}})),
+            Some("judge")
+        );
+    }
+}
+
 /// Turn a successful JSON search result into the text answer. An error, or
 /// a body that is not a JSON object, is returned as it is.
-fn search_text_answer(result: Value, request: &answer::AnswerRequest) -> Value {
+async fn search_text_answer(
+    ctx: &Ctx,
+    args: &Value,
+    result: Value,
+    request: answer::AnswerRequest<'_>,
+) -> Value {
     if result.get("isError") == Some(&Value::Bool(true)) {
         return result;
     }
@@ -2806,7 +2950,42 @@ fn search_text_answer(result: Value, request: &answer::AnswerRequest) -> Value {
     else {
         return result;
     };
-    tool_text(answer::render(&resp, request), false)
+    let roots = answer_folder_roots(ctx, args, &resp).await;
+    let request = answer::AnswerRequest {
+        roots: &roots,
+        ..request
+    };
+    tool_text(answer::render(&resp, &request), false)
+}
+
+/// The catalog's index-to-folder map for a text answer, read only when its
+/// file hits come from two or more indices: two folders can hold the same
+/// relative path, and the answer must say which is which (#2644), as
+/// `xerj search` does. Empty when the scope is not one prefix or the catalog
+/// cannot be read; the answer then names each file by its index.
+pub(crate) async fn answer_folder_roots(
+    ctx: &Ctx,
+    args: &Value,
+    resp: &Value,
+) -> std::collections::BTreeMap<String, String> {
+    if answer::file_hit_indices(resp).len() < 2 {
+        return std::collections::BTreeMap::new();
+    }
+    let Some(prefix) = xerj_autoindex::search::prefix_from_scope(
+        args.get("prefix").and_then(Value::as_str),
+        args.get("index").and_then(Value::as_str),
+    ) else {
+        return std::collections::BTreeMap::new();
+    };
+    let url = ctx.base_url.clone();
+    let key = api_key_from_header(ctx.auth.clone());
+    tokio::task::spawn_blocking(move || {
+        xerj_autoindex::staleness::fetch_folder_roots(&url, key.as_deref(), &prefix)
+    })
+    .await
+    .ok()
+    .flatten()
+    .unwrap_or_default()
 }
 
 /// The search tools whose results carry `_xerj.embed_mode` (#2513).
@@ -3395,8 +3574,10 @@ fn build_search_with_mapping(
     // String-mode defaults, only where the caller left them unset: project
     // `_source` down to the citation fields and ask for `_passage` so the
     // response is the matching snippet, not the whole file body (measured ~9x
-    // smaller for 3 code hits).
-    if plain_string {
+    // smaller for 3 code hits). An index of records (no file path in its
+    // mapping) keeps the whole document: there the fields are the answer.
+    let records = mapping.is_some_and(|m| !mapping_holds_files(m));
+    if plain_string && !records {
         body.entry("_source".to_string()).or_insert_with(|| {
             json!([
                 "ax_path",
@@ -3414,6 +3595,8 @@ fn build_search_with_mapping(
                 "title"
             ])
         });
+    }
+    if plain_string {
         body.entry("fields".to_string())
             .or_insert_with(|| json!(["_passage"]));
     }

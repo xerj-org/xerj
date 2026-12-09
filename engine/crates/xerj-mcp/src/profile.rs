@@ -25,12 +25,17 @@ use serde_json::{json, Value};
 pub const TOOLS_ENV: &str = "XERJ_MCP_TOOLS";
 
 /// `tools/list` of a default session, in the order served: the two code
-/// tools first, then what is indexed, then the hub, then feedback.
+/// tools first, then what is indexed, then agent memory, then the hub, then
+/// feedback. Memory is in the default set because the documented first
+/// session (`claude mcp add ... -- xerj mcp`, then `xerj_memory_store`) has
+/// to work without a flag, and a client can only call a listed tool.
 pub const DEFAULT_TOOLS: &[&str] = &[
     "xerj_search",
     "xerj_def",
     "xerj_status",
     "xerj_map",
+    "xerj_memory_store",
+    "xerj_memory_recall",
     "xerj_hub_ask",
     "xerj_hub_def",
     "xerj_hub_find",
@@ -116,6 +121,30 @@ const LEAN: &[Lean] = &[
         args: &[
             ("index", "Index name or `*` glob. Default: every catalogued index."),
             ("detail", "true: full field entries. false: index, records and field names."),
+        ],
+        always_load: false,
+    },
+    Lean {
+        name: "xerj_memory_store",
+        description: "Store a memory that outlives this session, in a namespace: a fact, a decision, a preference. Recall it later with xerj_memory_recall.",
+        args: &[
+            ("namespace", "Namespace, e.g. the repo name. Recall reads one namespace."),
+            ("text", "The memory, in plain words."),
+            ("metadata", "Optional object stored with it."),
+            ("id", "Optional id: the same id replaces the memory."),
+            ("dedup", "true: skip the write when a near-identical memory exists."),
+        ],
+        always_load: false,
+    },
+    Lean {
+        name: "xerj_memory_recall",
+        description: "Recall the memories of a namespace that best match a query. Text match by default; `semantic: true` embeds the query on the node (lexical feature hashing unless the node runs a neural embedder).",
+        args: &[
+            ("namespace", "Namespace the memories were stored in."),
+            ("query", "What to recall, in plain words."),
+            ("k", "Memories to return (default 10)."),
+            ("semantic", "true: recall by the node's embedder instead of words."),
+            ("max_tokens", "Answer budget. A token is counted as 4 bytes."),
         ],
         always_load: false,
     },
@@ -231,9 +260,10 @@ pub(crate) fn instructions(all: bool, hub: bool, field_report: &str) -> String {
         );
     } else {
         text.push_str(
-            " This is the default tool set. Memory, second-brain, vector, hybrid, batch, \
-             reference-corpus and source tools are listed when the server is started with \
-             `xerj mcp --tools all` (or XERJ_MCP_TOOLS=all).",
+            " xerj_memory_store / xerj_memory_recall keep notes across sessions. This is the \
+             default tool set. Second-brain, vector, hybrid, batch, reference-corpus and source \
+             tools are listed when the server is started with `xerj mcp --tools all` (or \
+             XERJ_MCP_TOOLS=all).",
         );
     }
     text.push(' ');
@@ -269,6 +299,8 @@ mod tests {
                 "xerj_def",
                 "xerj_status",
                 "xerj_map",
+                "xerj_memory_store",
+                "xerj_memory_recall",
                 "xerj_field_report"
             ]
         );

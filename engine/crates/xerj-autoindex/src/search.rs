@@ -353,6 +353,13 @@ pub(crate) fn display_root(root: &str) -> String {
     }
 }
 
+/// A hit's location led by its indexed folder, as `xerj search` prints it
+/// when the hits come from two or more folders (#2644). The MCP answer uses
+/// it for the same case.
+pub fn folder_location(root: &str, loc: &str) -> String {
+    display_join(root, loc)
+}
+
 /// `root` joined with a hit's location (`/` separated) in the root's own separator.
 fn display_join(root: &str, loc: &str) -> String {
     let root = display_root(root);

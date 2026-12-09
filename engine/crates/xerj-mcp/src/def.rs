@@ -166,6 +166,7 @@ pub(crate) async fn run(ctx: &Ctx, args: &Value) -> Value {
         if let Some(hint) = &hint {
             xerj_autoindex::staleness::attach(&mut response, hint);
         }
+        let roots = crate::answer_folder_roots(ctx, args, &response).await;
         return tool_text(
             answer::render(
                 &response,
@@ -177,6 +178,7 @@ pub(crate) async fn run(ctx: &Ctx, args: &Value) -> Value {
                     max_tokens: budget,
                     pattern: &index,
                     query: symbol,
+                    roots: &roots,
                 },
             ),
             false,

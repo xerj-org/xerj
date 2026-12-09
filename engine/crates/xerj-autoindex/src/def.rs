@@ -916,11 +916,18 @@ pub fn answer_hits(hits: &[Value]) -> Vec<AnswerHit> {
 /// The same `path:line` can come back twice: a symbol doc and a file-level
 /// hit, or two passages of one declaration. `xerj def` is a location list,
 /// so the first (highest-ranked) hit for a location is the one that is shown.
+/// A location is per index: two indexed folders can both hold `src/lib.rs:2`,
+/// and those are two definitions, not one.
 fn unique_locations(hits: Vec<Value>) -> Vec<Value> {
     let mut seen = BTreeSet::new();
     let mut out = Vec::with_capacity(hits.len());
     for hit in hits {
-        if seen.insert(hit_location(&hit)) {
+        let index = hit
+            .get("_index")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .to_string();
+        if seen.insert((index, hit_location(&hit))) {
             out.push(hit);
         }
     }
@@ -975,6 +982,13 @@ mod tests {
         assert_eq!(kept.len(), 2, "{kept:?}");
         assert_eq!(kept[0]["_id"], "a");
         assert_eq!(kept[1]["_id"], "c");
+        // The same path and line in two indexed folders: two definitions.
+        let mut other = hit("d", 266);
+        other["_index"] = json!("ax-b-docs");
+        let mut first = hit("a", 266);
+        first["_index"] = json!("ax-docs");
+        let kept = unique_locations(vec![first, other]);
+        assert_eq!(kept.len(), 2, "{kept:?}");
     }
 
     /// #3270: `foo:` in an assembly file is the definition. `"foo"` inside a

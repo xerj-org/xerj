@@ -12,6 +12,8 @@
 //! the function `xerj search` and `xerj def` print through, so the surfaces
 //! share one renderer. The MEATL formats are the lines `--meatl` prints.
 
+use std::collections::{BTreeMap, BTreeSet};
+
 use serde_json::Value;
 use xerj_common::xccode::render::{
     mark_weak_hits, meatl_no_line, meatl_weak_line, one_hit_per_file, render_answer, AnswerFormat,
@@ -130,6 +132,75 @@ pub(crate) struct AnswerRequest<'a> {
     /// The index pattern searched, for the footer.
     pub pattern: &'a str,
     pub query: &'a str,
+    /// The catalog's index-to-folder map, read when the hits come from two
+    /// or more indices ([`NO_ROOTS`] otherwise).
+    pub roots: &'a BTreeMap<String, String>,
+}
+
+/// No folder roots: every hit's location prints as stored.
+pub(crate) static NO_ROOTS: BTreeMap<String, String> = BTreeMap::new();
+
+/// The indices a page's file hits come from. Two or more means the hits can
+/// span folders, and the caller reads the folder roots before rendering.
+pub(crate) fn file_hit_indices(resp: &Value) -> BTreeSet<String> {
+    resp.pointer("/hits/hits")
+        .and_then(Value::as_array)
+        .map(Vec::as_slice)
+        .unwrap_or(&[])
+        .iter()
+        .filter(|h| {
+            let src = h.get("_source");
+            ["ax_path", "path"].iter().any(|key| {
+                src.and_then(|s| s.get(*key))
+                    .and_then(Value::as_str)
+                    .is_some_and(|p| !p.is_empty())
+            })
+        })
+        .filter_map(|h| h.get("_index").and_then(Value::as_str).map(str::to_string))
+        .collect()
+}
+
+/// Two indexed folders can hold the same relative path (`src/lib.rs` in
+/// both). When the hits come from more than one folder, every file hit is
+/// led by its folder, in its location and in the identity
+/// [`one_hit_per_file`] merges on, the way `xerj search` prints it (#2644).
+/// A folder the catalog does not name is shown as its index,
+/// `[index] path:line`, so two files are never merged into one.
+fn scope_by_folder(answer: &mut [AnswerHit], hits: &[Value], roots: &BTreeMap<String, String>) {
+    let folders: Vec<Option<(String, bool)>> = answer
+        .iter()
+        .zip(hits)
+        .map(|(shown, hit)| {
+            if shown.path.is_empty() {
+                return None;
+            }
+            let index = hit.get("_index").and_then(Value::as_str)?;
+            Some(
+                match xerj_autoindex::staleness::root_of_index(roots, index) {
+                    Some(root) => (root.to_string(), true),
+                    None => (index.to_string(), false),
+                },
+            )
+        })
+        .collect();
+    let distinct: BTreeSet<&str> = folders.iter().flatten().map(|(f, _)| f.as_str()).collect();
+    if distinct.len() < 2 {
+        return;
+    }
+    for (shown, folder) in answer.iter_mut().zip(&folders) {
+        let Some((folder, is_root)) = folder else {
+            continue;
+        };
+        let lead = |s: &str| {
+            if *is_root {
+                xerj_autoindex::search::folder_location(folder, s)
+            } else {
+                format!("[{folder}] {s}")
+            }
+        };
+        shown.loc = lead(&shown.loc);
+        shown.path = lead(&shown.path);
+    }
 }
 
 /// One `_xerj.hints` entry by code.
@@ -214,23 +285,27 @@ fn no_hits(resp: &Value, req: &AnswerRequest) -> String {
 
 /// The lines under the hits of a compact answer: the locator tail, then
 /// the count and how to get more.
-fn footer(shown: usize, tail: &[AnswerHit], cut: bool, req: &AnswerRequest) -> String {
+fn footer(shown: &[AnswerHit], tail: &[AnswerHit], cut: bool, req: &AnswerRequest) -> String {
     let mut out = String::new();
     if !tail.is_empty() {
         let locators: Vec<&str> = tail.iter().map(|h| h.loc.as_str()).collect();
         out.push_str(&format!("also: {}\n", locators.join(" ")));
     }
+    let records = shown.iter().all(|h| h.path.is_empty());
     let unit = match req.surface {
+        Surface::Search if records => "result(s)",
         Surface::Search => "file(s)",
         Surface::Def => "definition file(s)",
     };
+    let cite = if records { "index/id" } else { "path:line" };
     let more = if cut {
         " `…` marks a cut passage: pass `full` for more."
     } else {
         ""
     };
     out.push_str(&format!(
-        "{shown} {unit} from '{}'. Cite path:line.{more}\n",
+        "{} {unit} from '{}'. Cite {cite}.{more}\n",
+        shown.len(),
         req.pattern
     ));
     out
@@ -258,11 +333,10 @@ pub(crate) fn render(resp: &Value, req: &AnswerRequest) -> String {
         );
     }
     let mut answer: Vec<AnswerHit> = match req.surface {
-        Surface::Search => {
-            xerj_autoindex::search::answer_hits(hits, &std::collections::BTreeMap::new())
-        }
+        Surface::Search => xerj_autoindex::search::answer_hits(hits, &NO_ROOTS),
         Surface::Def => xerj_autoindex::def::answer_hits(hits),
     };
+    scope_by_folder(&mut answer, hits, req.roots);
     // A document that is not an autoindexed file has no path to cite: name
     // it by index and id, which is what a follow-up `query_dsl` needs.
     for (shown, hit) in answer.iter_mut().zip(hits) {
@@ -304,7 +378,7 @@ pub(crate) fn render(resp: &Value, req: &AnswerRequest) -> String {
             format!("{head}{body}{locators}")
         } else {
             let cut = body.contains("\n…\n");
-            format!("{head}{body}{}", footer(answer.len(), &tail, cut, req))
+            format!("{head}{body}{}", footer(&answer, &tail, cut, req))
         }
     };
     let mut text = page(widest);
@@ -348,6 +422,7 @@ mod tests {
             max_tokens: token_budget::DEFAULT_MAX_TOKENS,
             pattern: "tv-*",
             query: "LogMergePolicy",
+            roots: &NO_ROOTS,
         }
     }
 
@@ -557,9 +632,9 @@ mod tests {
             "_source": {"title": "retry policy"}
         })]);
         let text = render(&resp, &request(Format::Compact));
-        assert!(
-            text.starts_with("─── project-docs/1\nretry policy\n"),
-            "{text}"
+        assert_eq!(
+            text,
+            "─── project-docs/1\nretry policy\n1 result(s) from 'tv-*'. Cite index/id.\n"
         );
     }
 
