@@ -116,6 +116,7 @@
 mod batch;
 mod batch_cli;
 mod compact;
+mod deepen;
 mod def;
 mod http;
 mod hub;
@@ -2588,7 +2589,12 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
                         embedder: backend.as_deref(),
                         skip_hints: &[hybrid::LEXICAL_ON_SEMANTIC],
                     };
-                    compact_tool_result(result, query, page, &how, budget)
+                    // Plain-string xerj_search only: xerj_def already shows
+                    // the declaration, and a batch item has its own budget.
+                    let deepen_index = (name == "xerj_search")
+                        .then(|| path.trim_start_matches('/').split('/').next().unwrap_or(""))
+                        .filter(|i| !i.is_empty());
+                    compact_tool_result(ctx, result, query, page, &how, budget, deepen_index).await
                 }
                 _ => result,
             }
@@ -2599,12 +2605,14 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
 
 /// Replace a successful JSON search result with its compact form (rc.106),
 /// budgeted after compaction. A non-JSON payload is returned unchanged.
-fn compact_tool_result(
+async fn compact_tool_result(
+    ctx: &Ctx,
     result: Value,
     query: &str,
     page: usize,
-    how: &compact::Retrieval,
+    how: &compact::Retrieval<'_>,
     budget: Option<usize>,
+    deepen_index: Option<&str>,
 ) -> Value {
     let Some(text) = result.pointer("/content/0/text").and_then(Value::as_str) else {
         return result;
@@ -2612,7 +2620,10 @@ fn compact_tool_result(
     let Ok(resp) = serde_json::from_str::<Value>(text) else {
         return result;
     };
-    let value = compact::compact_search(&resp, query, page, how);
+    let mut value = compact::compact_search(&resp, query, page, how);
+    if let Some(index) = deepen_index {
+        deepen::run(ctx, &mut value, query, index).await;
+    }
     let text = match budget {
         Some(max_tokens) => compact::budget_compact(value, max_tokens),
         None => value.to_string(),

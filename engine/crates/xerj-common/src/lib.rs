@@ -51,6 +51,7 @@
     )
 )]
 
+pub mod answer_lines;
 pub mod argv;
 pub mod calibration;
 pub mod code_query;
