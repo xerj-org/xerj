@@ -8,15 +8,15 @@
   {
    "repo": "Voltaic",
    "url": "https://github.com/jchristn/Voltaic",
-   "sha": "15303c2e5e1b20646f45b4193052a2659a6978d5",
-   "licence": "MIT (LICENSE file at pin 15303c2e5e1b, GitHub licence API 2026-12-08)",
+   "sha": "1a2f28318b32b4e0f774c1458a56180bcd781e57",
+   "licence": "MIT (LICENSE file at pin 1a2f28318b32, GitHub licence API 2026-12-09)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T22:23Z",
     "consent_receipt": "feba035921cc",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:23Z (receipt feba035921cc); pinned to the default-branch head. LICENSE file at pin 15303c2e5e1b detected as MIT by the GitHub licence API on 2026-12-08; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:23Z (receipt feba035921cc); pinned to the default-branch head. LICENSE file at pin 1a2f28318b32 detected as MIT by the GitHub licence API on 2026-12-09; used under that licence with attribution."
    }
   }
  ]

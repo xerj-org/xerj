@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "DB",
- "domain": "an agent working on C# queries this for how arefLA/CacheManager.Redis implements it: .net core redis generic cache manager (selected work: test, src/CacheManager.Redis)",
+ "domain": "an agent working on aspnet-core, aspnetcore, cache queries this for how arefLA/CacheManager.Redis implements it: Strongly-typed Redis cache manager for .NET 8 and .NET 10. Wraps IDistributedCache / StackExchange.Redis with typed Get/Set, System.Text.Jso (selected work: test, src/CacheManager.Redis)",
  "repos": [
   {
    "repo": "CacheManager.Redis",
