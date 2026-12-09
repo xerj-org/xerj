@@ -48863,7 +48863,9 @@ fn auto_neural_model_ready(cfg: &xerj_common::config::EmbeddingConfig) -> bool {
         );
         match ensure_neural_ready(&neural) {
             Ok(()) => {
-                info!("embedding.mode=auto: neural model loaded; new semantic indexes embed with it");
+                info!(
+                    "embedding.mode=auto: neural model loaded; new semantic indexes embed with it"
+                );
                 true
             }
             Err(error) => {
@@ -48925,9 +48927,11 @@ pub(crate) fn resolve_index_embedding(
             Some(v.trim().to_string())
         }
         Some(other) => {
-            return Err(EngineError::Common(xerj_common::XerjError::embedding(format!(
-                "index.xerj_embedding_backend must be \"lexical\" or \"neural\", got {other}"
-            ))));
+            return Err(EngineError::Common(xerj_common::XerjError::embedding(
+                format!(
+                    "index.xerj_embedding_backend must be \"lexical\" or \"neural\", got {other}"
+                ),
+            )));
         }
     };
     let mut out = cfg.clone();
@@ -49217,8 +49221,8 @@ mod embedding_identity_tests {
     fn auto_keeps_the_backend_an_index_recorded() {
         let dir = tempfile::tempdir().unwrap();
         record_execution_backend(dir.path(), "lexical");
-        let out =
-            resolve_index_embedding(&auto_neural_cfg(), dir.path(), &Value::Null, true, true).unwrap();
+        let out = resolve_index_embedding(&auto_neural_cfg(), dir.path(), &Value::Null, true, true)
+            .unwrap();
         assert_eq!(out.mode, when_neural("lexical"));
     }
 
@@ -49227,8 +49231,8 @@ mod embedding_identity_tests {
         let dir = tempfile::tempdir().unwrap();
         record_execution_backend(dir.path(), "lexical");
         let settings = serde_json::json!({"index": {"xerj_embedding_backend": "neural"}});
-        let out =
-            resolve_index_embedding(&auto_neural_cfg(), dir.path(), &settings, true, false).unwrap();
+        let out = resolve_index_embedding(&auto_neural_cfg(), dir.path(), &settings, true, false)
+            .unwrap();
         assert_eq!(out.mode, when_neural("lexical"));
     }
 
@@ -49255,10 +49259,16 @@ mod embedding_identity_tests {
     fn an_unknown_index_pin_is_refused_whatever_the_mode() {
         let dir = tempfile::tempdir().unwrap();
         let settings = serde_json::json!({"index": {"xerj_embedding_backend": "fast"}});
-        for cfg in [xerj_common::config::EmbeddingConfig::default(), auto_neural_cfg()] {
+        for cfg in [
+            xerj_common::config::EmbeddingConfig::default(),
+            auto_neural_cfg(),
+        ] {
             let error = resolve_index_embedding(&cfg, dir.path(), &settings, true, false)
                 .expect_err("an unknown backend must be refused");
-            assert!(error.to_string().contains("xerj_embedding_backend"), "{error}");
+            assert!(
+                error.to_string().contains("xerj_embedding_backend"),
+                "{error}"
+            );
         }
     }
 
@@ -49268,8 +49278,8 @@ mod embedding_identity_tests {
         // written by the lexical `auto` of its day. Deciding this must not
         // need the model, so no download happens here.
         let dir = tempfile::tempdir().unwrap();
-        let out =
-            resolve_index_embedding(&auto_neural_cfg(), dir.path(), &Value::Null, true, true).unwrap();
+        let out = resolve_index_embedding(&auto_neural_cfg(), dir.path(), &Value::Null, true, true)
+            .unwrap();
         assert_eq!(out.mode, when_neural("lexical"));
     }
 
@@ -49277,7 +49287,8 @@ mod embedding_identity_tests {
     fn a_schema_without_semantic_fields_leaves_auto_undecided() {
         let dir = tempfile::tempdir().unwrap();
         let out =
-            resolve_index_embedding(&auto_neural_cfg(), dir.path(), &Value::Null, false, false).unwrap();
+            resolve_index_embedding(&auto_neural_cfg(), dir.path(), &Value::Null, false, false)
+                .unwrap();
         assert_eq!(out.mode, "auto");
     }
 
@@ -49293,11 +49304,17 @@ mod embedding_identity_tests {
             mode: "lexical".into(),
             ..auto_neural_cfg()
         };
-        for (cfg, expected) in [(historical, "auto"), (with_endpoint, "auto"), (pinned, "lexical")] {
+        for (cfg, expected) in [
+            (historical, "auto"),
+            (with_endpoint, "auto"),
+            (pinned, "lexical"),
+        ] {
             let out = resolve_index_embedding(&cfg, dir.path(), &Value::Null, true, false).unwrap();
             assert_eq!(out.mode, expected);
         }
-        assert!(!auto_prefers_neural(&xerj_common::config::EmbeddingConfig::default()));
+        assert!(!auto_prefers_neural(
+            &xerj_common::config::EmbeddingConfig::default()
+        ));
     }
 
     #[test]
