@@ -468,6 +468,9 @@ pub struct Progress {
     /// a path does not belong on it (#2372). Callers print the same facts
     /// with [`Progress::note`] for that surface.
     done_json: Mutex<serde_json::Map<String, serde_json::Value>>,
+    /// Numeric `xerj-done` fields appended after the caller's own (see
+    /// [`Progress::add_done_fields`]).
+    done_extra: Mutex<Vec<(String, u64)>>,
 }
 
 impl Progress {
@@ -501,6 +504,7 @@ impl Progress {
             sink,
             bar_clock,
             done_json: Mutex::new(serde_json::Map::new()),
+            done_extra: Mutex::new(Vec::new()),
         })
     }
 
@@ -750,6 +754,18 @@ impl Progress {
     /// and a path may contain spaces. Print the same facts with [`Self::note`]
     /// for that surface. A key already set by the numeric extras or by flags
     /// is left as that caller wrote it.
+    /// Numeric fields for the terminal line, appended after the ones the
+    /// finishing call passes (a key it already passed is not repeated). For
+    /// facts gathered away from the code that prints the line: the deferred
+    /// vector backfill's `vectors_*` counts.
+    pub fn add_done_fields(&self, fields: &[(&str, u64)]) {
+        let mut extra = self.done_extra.lock().unwrap();
+        for (key, value) in fields {
+            extra.retain(|(k, _)| k != key);
+            extra.push(((*key).to_string(), *value));
+        }
+    }
+
     pub fn set_done_json(&self, fields: serde_json::Map<String, serde_json::Value>) {
         *self.done_json.lock().unwrap() = fields;
     }
@@ -779,6 +795,17 @@ impl Progress {
         let reason = sanitize(reason, SAFE_NOTE_MAX);
         let reason = reason.as_str();
         let wall = self.started.elapsed().as_secs_f64();
+        let late: Vec<(String, u64)> = self
+            .done_extra
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|(k, _)| !extra.iter().any(|(e, _)| e == k))
+            .cloned()
+            .collect();
+        let late: Vec<(&str, u64)> = late.iter().map(|(k, v)| (k.as_str(), *v)).collect();
+        let extra: Vec<(&str, u64)> = extra.iter().copied().chain(late).collect();
+        let extra = extra.as_slice();
         match self.surface {
             Surface::Json => {
                 let mut doc = serde_json::Map::new();

@@ -1224,6 +1224,7 @@ fn cfg(root: &Path, state_dir: &Path, url: &str, semantic: bool) -> IndexCfg {
         sample: 50,
         no_semantic: !semantic,
         code_analyzer: Default::default(),
+        vectors: Default::default(),
         brain: None,
         no_graph: true,
         // Gate off: these fixtures assert reconcile behaviour, not a

@@ -844,6 +844,11 @@ pub fn build_es_compat_router_with_hub(
         // ── Recovery & Segments ───────────────────────────────────────────────
         .route("/:index/_recovery", get(es_compat::index_recovery))
         .route("/:index/_segments", get(es_compat::index_segments))
+        // Deferred-vector backfill coverage (`index.xerj_vectors = "deferred"`).
+        .route(
+            "/:index/_xerj_vectors",
+            get(es_compat::index_vector_backfill),
+        )
         // ── Freeze / Unfreeze ─────────────────────────────────────────────────
         .route("/:index/_freeze", post(es_compat::freeze_index))
         .route("/:index/_unfreeze", post(es_compat::unfreeze_index))

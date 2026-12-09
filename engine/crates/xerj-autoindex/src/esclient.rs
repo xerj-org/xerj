@@ -7,7 +7,7 @@ use anyhow::{anyhow, Context, Result};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
 
@@ -47,6 +47,10 @@ pub struct Es {
     /// when a run continues work an rc.105 server embedded with lexical `auto`
     /// on a node whose `auto` now resolves to neural. Shared by every clone.
     embedding_backend_pin: Arc<std::sync::OnceLock<String>>,
+    /// rc.106 `--vectors`: create indexes with `index.xerj_vectors: deferred`
+    /// (keyword-searchable first, vectors backfilled by the node). Shared by
+    /// every clone.
+    defer_vectors: Arc<AtomicBool>,
     /// Every delay this client has actually backed off for, in order.
     /// Test-only, and per-instance rather than global so a concurrent test
     /// cannot perturb it — `--test-threads=2` in CI is exactly the shape that
@@ -1654,6 +1658,7 @@ impl Es {
                 message: Mutex::new(None),
             }),
             embedding_backend_pin: Arc::new(std::sync::OnceLock::new()),
+            defer_vectors: Arc::new(AtomicBool::new(false)),
             #[cfg(test)]
             backoff_delays: Arc::new(std::sync::Mutex::new(Vec::new())),
             #[cfg(test)]
@@ -1876,6 +1881,26 @@ impl Es {
     /// first call has an effect; a run never switches backends midway.
     pub fn pin_embedding_backend(&self, backend: &str) {
         let _ = self.embedding_backend_pin.set(backend.to_string());
+    }
+
+    /// Create the indexes of this run with `index.xerj_vectors: deferred`.
+    pub fn set_defer_vectors(&self, defer: bool) {
+        self.defer_vectors.store(defer, Ordering::SeqCst);
+    }
+
+    /// [`Self::set_defer_vectors`]'s value.
+    pub fn defers_vectors(&self) -> bool {
+        self.defer_vectors.load(Ordering::SeqCst)
+    }
+
+    /// `GET /{indices}/_xerj_vectors`: the node's deferred-vector backfill
+    /// status. `None` on a node without the endpoint or on any error.
+    pub fn vector_backfill_status(&self, indices: &[String]) -> Option<Value> {
+        if indices.is_empty() {
+            return None;
+        }
+        self.get_json(&format!("/{}/_xerj_vectors", indices.join(",")))
+            .ok()
     }
 
     /// The backend [`Self::pin_embedding_backend`] set, if any.
@@ -2292,7 +2317,17 @@ impl Es {
 
     /// PUT index with explicit mapping; tolerates already-exists.
     pub fn ensure_index(&self, index: &str, body: &Value) -> Result<()> {
-        let body = with_index_settings(body, self.embedding_backend_pin());
+        let mut body = with_index_settings(body, self.embedding_backend_pin());
+        if self.defers_vectors() {
+            if let Some(index) = body
+                .pointer_mut("/settings/index")
+                .and_then(Value::as_object_mut)
+            {
+                index
+                    .entry("xerj_vectors")
+                    .or_insert_with(|| serde_json::json!("deferred"));
+            }
+        }
         let resp = self
             .req(reqwest::Method::PUT, &format!("/{index}"))
             .json(&body)
