@@ -66,17 +66,24 @@ OPTIONS:
     --url <U>          node endpoint (default $XERJ_URL or the local node)
     --prefix <P>       index prefix (default \"ax\"); --index <I> for an index or pattern
     --auth <V>         Authorization header value (or $XERJ_AUTH / $XERJ_API_KEY)
-    -k, --size <N>     files to ask for (default 8)
+    -k, --size <N>     files to show (default 10; the first 8 with their lines,
+                       the rest as one `path:line  text` row each)
     --budget <BYTES>   byte cap of the printed block (default 6000)
-    --timeout-ms <MS>  time budget (default 3000); on expiry nothing is printed
+    --timeout-ms <MS>  time budget (default 3000); on expiry the lines a literal
+                       search of the prompt's words found on disk are printed
 ";
 
 /// Default byte budget of a prefetch block.
 pub const PREFETCH_DEFAULT_BUDGET: usize = 6000;
 /// Default time budget of a prefetch, in milliseconds.
 pub const PREFETCH_DEFAULT_TIMEOUT_MS: u64 = 3000;
-/// Files a prefetch asks for (the rc.106 review's hook used 8).
-const PREFETCH_DEFAULT_SIZE: u64 = 8;
+/// Files a prefetch shows: rg's first page is ten files, and the rg gate
+/// (scripts/bench/rg-gate) counts a hit in the first ten (rc.106 review's
+/// hook asked for 8, which lost files 9-10 the MCP reply had).
+const PREFETCH_DEFAULT_SIZE: u64 = 10;
+/// Files a prefetch prints with their lines; later files get one row each,
+/// so two more files cost about two lines, not two blocks.
+const PREFETCH_FULL_FILES: usize = 8;
 /// Longest prompt text sent as the query, in characters.
 const MAX_QUERY_CHARS: usize = 1200;
 
@@ -213,11 +220,12 @@ pub(crate) enum Style {
 pub(crate) fn render(v: &Value, label: &str, style: Style, budget: usize) -> String {
     let mut blocks: Vec<(String, String)> = Vec::new(); // (block, its locator line)
     let mut rest: Vec<String> = Vec::new();
-    for h in v
+    for (nth, h) in v
         .get("hits")
         .and_then(Value::as_array)
         .into_iter()
         .flatten()
+        .enumerate()
     {
         let def = h
             .get("def")
@@ -246,7 +254,8 @@ pub(crate) fn render(v: &Value, label: &str, style: Style, budget: usize) -> Str
                 format!("{loc}  {text}")
             }
         };
-        if lines.lines().count() > 1 {
+        let full = style == Style::Search || nth < PREFETCH_FULL_FILES;
+        if full && lines.lines().count() > 1 {
             let head = match style {
                 Style::Search => loc.to_string(),
                 Style::Prefetch => match loc.rsplit_once(':') {
@@ -261,6 +270,13 @@ pub(crate) fn render(v: &Value, label: &str, style: Style, budget: usize) -> Str
                 block.push('\n');
             }
             blocks.push((block, one_line()));
+        } else if full {
+            // One line or none: a one-row entry, in its rank's place. (It
+            // used to join the list after every block, so a file the
+            // reply ranked first — a JSONL record the rg floor promoted —
+            // printed below the multi-line files.)
+            let row = one_line();
+            blocks.push((format!("{row}\n"), row));
         } else {
             rest.push(one_line());
         }
@@ -645,22 +661,48 @@ mod tests {
     }
 
     #[test]
-    fn search_render_keeps_locs_and_lists_one_line_entries_after() {
+    fn search_render_keeps_locs_and_the_reply_order() {
         let v = reply();
         let s = render(&v, "head:", Style::Search, 0);
-        assert!(
-            s.starts_with("head:\n\nsrc/wal.rs:40  (fn rotate)\n  38: /// Rotate.\n"),
-            "{s}"
-        );
-        assert!(s.contains("[record ax-rows/3] a row"), "{s}");
-        assert!(
-            s.contains(
-                "Other candidates (path:line):\n  docs/wal.md:7  The WAL rotates at 64 MiB."
-            ),
-            "{s}"
+        // The one-line entry stays in its rank's place, as one row.
+        assert_eq!(
+            s,
+            "head:\n\nsrc/wal.rs:40  (fn rotate)\n  38: /// Rotate.\n  40: fn rotate() {\n  41:     flush();\n\
+             docs/wal.md:7  The WAL rotates at 64 MiB.\n[record ax-rows/3] a row"
         );
         let p = render(&v, "head:", Style::Prefetch, 0);
         assert!(p.contains("\nsrc/wal.rs  (fn rotate)\n"), "{p}");
+    }
+
+    /// rg gate: a promoted record file (one line) ranked first prints first.
+    #[test]
+    fn a_one_line_first_file_prints_first() {
+        let v = json!({"hits": [
+            {"loc": "fb/pointers.jsonl:12", "lines": "12: {\"id\":\"gh-1\"}"},
+            {"loc": "docs/a.md:3", "lines": "2: a\n3: b"},
+        ]});
+        for style in [Style::Search, Style::Prefetch] {
+            let s = render(&v, "head:", style, 6000);
+            let a = s.find("fb/pointers.jsonl").unwrap();
+            let b = s.find("docs/a.md").unwrap();
+            assert!(a < b, "{s}");
+        }
+    }
+
+    /// Prefetch: ten files, the first eight with their lines, files 9-10 as
+    /// one row each.
+    #[test]
+    fn prefetch_shows_ten_files_and_rows_after_eight() {
+        let hits: Vec<Value> = (0..10)
+            .map(|i| json!({"loc": format!("src/f{i}.rs:5"), "lines": "4: a\n5: b"}))
+            .collect();
+        let v = json!({"hits": hits});
+        let s = render(&v, "head:", Style::Prefetch, 6000);
+        assert!(s.contains("src/f7.rs\n  4: a\n  5: b"), "{s}");
+        assert!(s.contains("src/f8.rs:5  a"), "{s}");
+        assert!(s.contains("src/f9.rs:5  a"), "{s}");
+        assert!(!s.contains("src/f9.rs\n"), "{s}");
+        assert_eq!(PREFETCH_DEFAULT_SIZE, 10);
     }
 
     #[test]

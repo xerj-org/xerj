@@ -23,16 +23,24 @@
 //!    ranked search and runs beside it under a deadline ([`DEADLINE_MS`]);
 //!    a folder too large for that is used as far as the walk got.
 //! 3. **Rank.** Each file scores the rarity (`ln(1 + N/df)`) of the terms
-//!    it contains, so a file holding the rare words beats one holding many
-//!    common ones; `coverage` is the share of the query's rarity mass a
-//!    file holds.
+//!    it holds *together* — within [`SPAN`] lines, or on one line of a
+//!    record file (JSONL/CSV/TSV) — plus [`SCATTERED`] of the rarity of
+//!    terms it holds only apart, times a small bonus for its number of
+//!    matching lines (so a one-word query orders files like `rg -c`). A
+//!    file holding the rare words beats one holding many common ones, and a
+//!    word list or data dump that holds every word on unrelated lines no
+//!    longer beats the function or record about all of them. `coverage` is
+//!    the share of the query's rarity mass a file holds anywhere, `window`
+//!    the share it holds together.
 //! 4. **Fuse** ([`fuse`]). The ranked reply keeps its first [`KEEP`]
 //!    files; then literal files that hold at least [`STRONG`] of the
 //!    rarity mass and ranked reply files alternate, literal first, up to
-//!    the page. When the ranked first file holds none of what the best
-//!    literal file holds (coverage lower by more than [`PROMOTE`]), the
-//!    literal file goes first. Files that fall off the page are listed in
-//!    `more` as locators.
+//!    the page. The best literal file goes first when the ranked first file
+//!    holds none of what it holds (coverage lower by more than
+//!    [`PROMOTE`]), or when it holds the words together ([`WINDOW_FULL`])
+//!    and the ranked first file holds them only apart (window share lower
+//!    by more than [`WINDOW_PROMOTE`]). Files that fall off the page are
+//!    listed in `more` as locators.
 //! 5. **Show the line** ([`annotate`]). Every file entry that has a
 //!    literal match shows its best matching line (the one holding the
 //!    rarest terms) as `N: text` if it was not already on screen, and a
@@ -67,12 +75,25 @@ pub(crate) const KEEP: usize = 3;
 /// Literal files considered for the page.
 pub(crate) const LITERAL_FILES: usize = 7;
 /// Coverage a literal file needs to take a slot on the page.
-pub(crate) const STRONG: f64 = 0.8;
+pub(crate) const STRONG: f64 = 0.7;
 /// How much more coverage the best literal file needs than the ranked
 /// first file to be put first.
 pub(crate) const PROMOTE: f64 = 0.5;
+/// Window share (terms together) the best literal file needs to be put
+/// first over a ranked first file that holds them apart ...
+pub(crate) const WINDOW_FULL: f64 = 0.8;
+/// ... by at least this much more window share.
+pub(crate) const WINDOW_PROMOTE: f64 = 0.3;
 /// Coverage a line needs to be added to an entry as its literal line.
 pub(crate) const LINE_COVERAGE: f64 = 0.4;
+/// Lines within which query terms count as occurring together.
+pub(crate) const SPAN: usize = 30;
+/// Weight of a term the file holds only outside its best window.
+pub(crate) const SCATTERED: f64 = 0.35;
+/// Extensions of record files (one record per line).
+const RECORD_EXT: &[&str] = &[".jsonl", ".ndjson", ".csv", ".tsv"];
+/// Locators a literal-only reply lists after its page.
+const REPLY_MORE: usize = 10;
 /// Most query terms matched on disk.
 const MAX_TERMS: usize = 12;
 /// Longest line shown, in characters (the compact reply's limit).
@@ -174,7 +195,11 @@ pub(crate) fn literal_terms(query: &str) -> Terms {
 pub(crate) struct LitFile {
     pub path: String,
     pub score: f64,
+    /// Share of the query's rarity mass anywhere in the file.
     pub coverage: f64,
+    /// Share of it within one window ([`SPAN`] lines; one line of a record
+    /// file).
+    pub window: f64,
     /// `(line, coverage, text)` of the best lines, best first.
     pub best: Vec<(usize, f64, String)>,
 }
@@ -194,7 +219,57 @@ impl Literal {
     }
 }
 
+/// Is `path` a record file: one record per line (JSON Lines, CSV, TSV)?
+/// Its unit of evidence is the line, not a window of lines.
+pub(crate) fn is_record_file(path: &str) -> bool {
+    let lower = path.to_ascii_lowercase();
+    RECORD_EXT.iter().any(|e| lower.ends_with(e))
+}
+
+/// Best rarity mass of the terms that occur together within `span` lines
+/// of each other (`span` 0: on one line). `lines` is `(line, has[term])`
+/// in line order.
+fn window_mass(lines: &[(usize, Vec<bool>)], idf: &[f64], span: usize) -> f64 {
+    let mut count = vec![0usize; idf.len()];
+    let mut mass = 0.0f64;
+    let mut best = 0.0f64;
+    let mut lo = 0;
+    for (num, has) in lines {
+        for (i, h) in has.iter().enumerate() {
+            if *h {
+                if count[i] == 0 {
+                    mass += idf[i];
+                }
+                count[i] += 1;
+            }
+        }
+        while lines[lo].0 + span < *num {
+            for (i, h) in lines[lo].1.iter().enumerate() {
+                if *h {
+                    count[i] -= 1;
+                    if count[i] == 0 {
+                        mass -= idf[i];
+                    }
+                }
+            }
+            lo += 1;
+        }
+        if mass > best {
+            best = mass;
+        }
+    }
+    best
+}
+
 /// Score a walk's matches. `n` is the number of files the walk opened.
+///
+/// A file's evidence is the rarity mass of the terms that occur *together*
+/// — within [`SPAN`] lines, or on one line of a record file — plus
+/// [`SCATTERED`] of the mass of terms it holds only elsewhere, times a
+/// small bonus for the number of matching lines (rg -c's count, so a
+/// one-term query orders files the way `rg -c` does). A word list or a
+/// data dump that holds every query word on unrelated lines no longer
+/// outranks the function or record that holds them all.
 pub(crate) fn rank(
     hits: Vec<(String, Vec<(usize, String)>)>,
     t: &Terms,
@@ -215,7 +290,8 @@ pub(crate) fn rank(
     // Per file: lines matching each term; per line: which terms.
     let mut per_file: Vec<(String, Vec<usize>, Vec<(usize, Vec<bool>, String)>)> = Vec::new();
     let mut df = vec![0usize; needles.len()];
-    for (path, lines) in hits {
+    for (path, mut lines) in hits {
+        lines.sort_by_key(|(n, _)| *n);
         let mut counts = vec![0usize; needles.len()];
         let mut marked = Vec::with_capacity(lines.len());
         for (num, text) in lines {
@@ -225,6 +301,9 @@ pub(crate) fn rank(
                 text.clone()
             };
             let has: Vec<bool> = needles.iter().map(|n| hay.contains(n.as_str())).collect();
+            if !has.iter().any(|h| *h) {
+                continue;
+            }
             for (i, h) in has.iter().enumerate() {
                 if *h {
                     counts[i] += 1;
@@ -253,15 +332,20 @@ pub(crate) fn rank(
     let mass: f64 = idf.iter().sum::<f64>().max(f64::MIN_POSITIVE);
     let mut files: Vec<LitFile> = per_file
         .into_iter()
+        .filter(|(_, _, marked)| !marked.is_empty())
         .map(|(path, counts, marked)| {
-            let mut score = 0.0;
-            let mut cov = 0.0;
-            for (i, &c) in counts.iter().enumerate() {
-                if c > 0 {
-                    score += idf[i] * (1.0 + 0.15 * (c as f64).ln());
-                    cov += idf[i];
-                }
-            }
+            let fmass: f64 = counts
+                .iter()
+                .zip(&idf)
+                .filter(|(c, _)| **c > 0)
+                .map(|(_, w)| w)
+                .sum();
+            let span = if is_record_file(&path) { 0 } else { SPAN };
+            let shape: Vec<(usize, Vec<bool>)> =
+                marked.iter().map(|(n, h, _)| (*n, h.clone())).collect();
+            let wmass = window_mass(&shape, &idf, span).min(fmass);
+            let score =
+                (wmass + SCATTERED * (fmass - wmass)) * (1.0 + 0.15 * (marked.len() as f64).ln());
             let mut lines: Vec<(usize, f64, bool, String)> = marked
                 .into_iter()
                 .map(|(num, has, text)| {
@@ -285,7 +369,8 @@ pub(crate) fn rank(
             LitFile {
                 path,
                 score,
-                coverage: cov / mass,
+                coverage: fmass / mass,
+                window: wmass / mass,
                 best: lines.into_iter().map(|(n, c, _, t)| (n, c, t)).collect(),
             }
         })
@@ -456,7 +541,7 @@ pub(crate) fn reply(lit: &Literal, page: usize) -> Value {
         .files
         .iter()
         .skip(page)
-        .take(LITERAL_FILES)
+        .take(REPLY_MORE)
         .map(|f| match f.best.first() {
             Some((n, _, _)) => json!(format!("{}:{n}", f.path)),
             None => json!(f.path),
@@ -491,7 +576,18 @@ pub(crate) fn fuse(value: &mut Value, lit: &Literal, page: usize) -> usize {
     if !lit.truncated {
         let top = &lit.files[0];
         let first_cov = ranked.first().map(|e| cov(&path_of(e))).unwrap_or(0.0);
-        if top.coverage > first_cov + PROMOTE {
+        let first_window = ranked
+            .first()
+            .and_then(|e| path_of(e))
+            .and_then(|p| lit.get(&p))
+            .map_or(0.0, |f| f.window);
+        // The ranked first file lacks the query's words (coverage), or holds
+        // them only apart while the literal file holds them together in one
+        // window or record (a JSONL dump that mentions every word in
+        // unrelated records vs the record that is about all of them).
+        let together =
+            top.window + 1e-9 >= WINDOW_FULL && top.window > first_window + WINDOW_PROMOTE;
+        if top.coverage > first_cov + PROMOTE || together {
             let at = ranked
                 .iter()
                 .position(|e| path_of(e).as_deref() == Some(top.path.as_str()));
@@ -655,6 +751,7 @@ mod tests {
                     path: p.to_string(),
                     score: *s,
                     coverage: *c,
+                    window: *c,
                     best: vec![(*n, *c, t.to_string())],
                 })
                 .collect(),
@@ -826,6 +923,89 @@ mod tests {
             v["more"],
             json!(["f8.rs:9", "f9.rs:10", "f10.rs:11", "f11.rs:12"])
         );
+    }
+
+    /// A word list holds every query word, one per line; the function that
+    /// holds them together ranks above it, and only it counts as `window`.
+    #[test]
+    fn words_held_together_outrank_words_held_apart() {
+        let t = Terms {
+            terms: vec!["block".into(), "reader".into(), "offset".into()],
+            ignore_case: true,
+        };
+        let mut words: Vec<(usize, String)> = vec![
+            (100, "block".into()),
+            (5000, "offset".into()),
+            (9000, "reader".into()),
+        ];
+        words.extend((0..40).map(|i| (200 + i, format!("blocks{i}"))));
+        let hits = vec![
+            ("english_words.txt".to_string(), words),
+            (
+                "src/block_reader.rs".to_string(),
+                vec![
+                    (10, "/// Reads a block at an offset.".to_string()),
+                    (12, "pub struct BlockReader {".to_string()),
+                ],
+            ),
+        ];
+        let l = rank(hits, &t, 50, false);
+        assert_eq!(l.files[0].path, "src/block_reader.rs");
+        assert!((l.files[0].window - 1.0).abs() < 1e-9);
+        let words = l.get("english_words.txt").unwrap();
+        assert!((words.coverage - 1.0).abs() < 1e-9);
+        assert!(words.window < 0.5, "{}", words.window);
+    }
+
+    /// Record files: the terms must share one line (one record).
+    #[test]
+    fn a_record_file_counts_terms_on_one_record() {
+        let t = Terms {
+            terms: vec!["drilldowns".into(), "h5vxwl".into()],
+            ignore_case: true,
+        };
+        let hits = vec![
+            (
+                "raw.jsonl".to_string(),
+                vec![
+                    (1, "{\"t\":\"drilldowns\"}".to_string()),
+                    (2, "{\"id\":\"h5vxwl\"}".to_string()),
+                ],
+            ),
+            (
+                "pointers.jsonl".to_string(),
+                vec![(7, "{\"id\":\"h5vxwl\",\"t\":\"Drilldowns\"}".to_string())],
+            ),
+        ];
+        let l = rank(hits, &t, 10, false);
+        assert_eq!(l.files[0].path, "pointers.jsonl");
+        assert!(l.get("raw.jsonl").unwrap().window < 0.9);
+        assert!(is_record_file("a/B.JSONL") && is_record_file("x.csv") && !is_record_file("a.md"));
+    }
+
+    /// The ranked first file holds every word but apart; the literal file
+    /// holding them in one record goes first.
+    #[test]
+    fn a_file_holding_the_words_together_goes_first() {
+        let mut v = json!({"hits": [
+            {"loc": "sources/raw.jsonl:4", "lines": "4: x"},
+            {"loc": "notes.md:1", "lines": "1: y"},
+        ]});
+        let mut l = lit(
+            &[
+                ("cat/pointers.jsonl", 9.0, 1.0, 12, "{rec}"),
+                ("sources/raw.jsonl", 8.0, 1.0, 4, "x"),
+            ],
+            &["alpha", "beta"],
+        );
+        l.files[1].window = 0.4;
+        fuse(&mut v, &l, 10);
+        assert_eq!(v["hits"][0]["loc"], "cat/pointers.jsonl:12");
+        // Held together by both: the ranked order stands.
+        let mut v = json!({"hits": [{"loc": "sources/raw.jsonl:4"}, {"loc": "notes.md:1"}]});
+        l.files[1].window = 1.0;
+        fuse(&mut v, &l, 10);
+        assert_eq!(v["hits"][0]["loc"], "sources/raw.jsonl:4");
     }
 
     #[test]
