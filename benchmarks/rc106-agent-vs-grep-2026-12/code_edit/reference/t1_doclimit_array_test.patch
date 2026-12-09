@@ -1,0 +1,25 @@
+diff -ruN a/engine/crates/xerj-common/src/document_limit.rs b/engine/crates/xerj-common/src/document_limit.rs
+--- a/engine/crates/xerj-common/src/document_limit.rs	2026-12-08 19:25:10.108598367 -0500
++++ b/engine/crates/xerj-common/src/document_limit.rs	2026-12-08 19:25:10.109182721 -0500
+@@ -288,4 +288,21 @@
+         // The walk stops on that string. It must not report a second full copy.
+         assert!(seen < MAX_INDEXED_DOCUMENT_BYTES + 64);
+     }
++
++    #[test]
++    fn a_giant_array_of_nulls_trips_the_limit() {
++        // Each null is charged its 4 bytes plus 1 per array element, so this
++        // array of tiny values passes the ceiling with no single big value.
++        let count = MAX_INDEXED_DOCUMENT_BYTES / 5 + 1;
++        let nulls = Value::Array(vec![Value::Null; count]);
++        let seen = json_value_exceeds_indexed_document_limit(&nulls)
++            .expect("a giant array of nulls must trip the ceiling");
++        assert!(seen > MAX_INDEXED_DOCUMENT_BYTES);
++        assert!(
++            seen <= MAX_INDEXED_DOCUMENT_BYTES + 5,
++            "the walk stops at the first byte past the limit: {seen}"
++        );
++        let small = Value::Array(vec![Value::Null; 1000]);
++        assert!(json_value_exceeds_indexed_document_limit(&small).is_none());
++    }
+ }

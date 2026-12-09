@@ -1,0 +1,102 @@
+--- a/docs/recipes/agentic-memory.md
++++ b/docs/recipes/agentic-memory.md
+@@ -169,6 +169,10 @@
+ a 400, and so is a window whose `valid_to` is not later than its `valid_from`.
+ Writing or reading validity needs the same namespace privilege as any other
+ store or recall.
++
++Agents on MCP get the same window: `xerj_memory_store` takes `valid_from` and
++`valid_to`, and `xerj_memory_recall` takes a top-level `as_of`, each an
++epoch-ms number or an RFC3339 string, forwarded unchanged.
+ 
+ ---
+ 
+--- a/engine/crates/xerj-mcp/src/lib.rs
++++ b/engine/crates/xerj-mcp/src/lib.rs
+@@ -105,6 +105,7 @@
+ //! unbounded. The batch tool and `xerj batch-search` use the same default
+ //! over their whole successful JSON response. This word count is neither a
+ //! byte cap nor a model/BPE token count and cannot guarantee a host output limit.
++#![recursion_limit = "256"]
+ #![cfg_attr(
+     test,
+     allow(
+@@ -1370,7 +1371,9 @@
+                 "Store a durable agent memory in a namespace. The text is BM25-indexed \
+                  and (via a semantic_text field) auto-embedded so it can later be recalled \
+                  by meaning. Proxies POST /_memory/{namespace}. Set `dedup:true` to skip \
+-                 writing a near-identical existing memory.",
++                 writing a near-identical existing memory. `valid_from`/`valid_to` give the \
++                 memory a validity window; store the same `id` again with `valid_to` to \
++                 retract it.",
+             "inputSchema": {
+                 "type": "object",
+                 "properties": {
+@@ -1384,7 +1387,9 @@
+                         "description": "Optional precomputed embedding to enable vector recall."
+                     },
+                     "dedup": { "type": "boolean", "description": "Skip write if a near-duplicate exists." },
+-                    "dedup_threshold": { "type": "number", "description": "Similarity threshold for dedup." }
++                    "dedup_threshold": { "type": "number", "description": "Similarity threshold for dedup." },
++                    "valid_from": { "description": "Start of the validity window (inclusive): epoch-ms number or RFC3339 string." },
++                    "valid_to": { "description": "End of the validity window (exclusive): epoch-ms number or RFC3339 string. Re-store an `id` with this to retract it." }
+                 },
+                 "required": ["namespace", "text"]
+             }
+@@ -1396,7 +1401,8 @@
+                  recall; set `semantic:true` to embed the query server-side and recall by \
+                  meaning; set `hybrid:true` to run both over the same `query` and fuse them \
+                  by reciprocal rank; supply `vector` for pure vector recall. Proxies \
+-                 POST /_memory/{namespace}/_recall. \
++                 POST /_memory/{namespace}/_recall. Pass `as_of` to recall only the \
++                 memories valid at that instant. \
+                  Pass `max_tokens` to cap the response at a token budget (never exceeded; \
+                  see that argument for the tokenizer and the locator-only rule).",
+             "inputSchema": {
+@@ -1428,6 +1434,7 @@
+                         "type": "number",
+                         "description": "Blend relevance with recency in [0,1]; 0=pure relevance, 1=pure recency."
+                     },
++                    "as_of": { "description": "Valid-time cut: only memories whose validity window contains this instant (epoch-ms number or RFC3339 string; default now)." },
+                     "graph": {
+                         "type": "object",
+                         "description":
+@@ -2962,6 +2969,20 @@
+     }
+ }
+ 
++/// Copy an optional instant argument into a request body unchanged (an
++/// epoch-ms number stays a number, an RFC3339 string a string), refusing any
++/// other type with the same message as [`opt_instant`].
++fn copy_instant(
++    args: &Value,
++    body: &mut serde_json::Map<String, Value>,
++    key: &str,
++) -> Result<(), String> {
++    if opt_instant(args, key)?.is_some() {
++        body.insert(key.to_string(), args[key].clone());
++    }
++    Ok(())
++}
++
+ /// Read an optional argument of one exact JSON type. Present-but-mistyped is a
+ /// builder error, never a silent drop: an agent that sends
+ /// `include_expired: "true"` must be told, not handed the default and left
+@@ -3353,6 +3374,9 @@
+     ] {
+         copy_opt(args, &mut body, k);
+     }
++    for k in ["valid_from", "valid_to"] {
++        copy_instant(args, &mut body, k)?;
++    }
+     Ok((
+         Method::Post,
+         format!("/_memory/{namespace}"),
+@@ -3376,6 +3400,7 @@
+     ] {
+         copy_opt(args, &mut body, k);
+     }
++    copy_instant(args, &mut body, "as_of")?;
+     Ok((
+         Method::Post,
+         format!("/_memory/{namespace}/_recall"),

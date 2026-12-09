@@ -1,0 +1,27 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Grep",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/home/user/ai/xerj-bench-data/node/current/bin/node /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/setup/hooks/r3/xerj-hooks/hook.cjs --mode prefetch,compact --url http://127.0.0.1:19260 --prefix ax --mcp xerj --xerj-cmd /home/user/ai/xerj-bench-data/bin/rc106-cand/xerj",
+            "timeout": 6
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/home/user/ai/xerj-bench-data/node/current/bin/node /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/setup/hooks/r3/xerj-hooks/hook.cjs --mode prefetch,compact --url http://127.0.0.1:19260 --prefix ax --mcp xerj --xerj-cmd /home/user/ai/xerj-bench-data/bin/rc106-cand/xerj",
+            "timeout": 6
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,73 @@
+diff -ruN a/engine/crates/xerj-autoindex/src/init.rs b/engine/crates/xerj-autoindex/src/init.rs
+--- a/engine/crates/xerj-autoindex/src/init.rs	2026-12-08 19:24:52.761703082 -0500
++++ b/engine/crates/xerj-autoindex/src/init.rs	2026-12-08 19:24:52.765016948 -0500
+@@ -319,7 +319,7 @@
+ }
+ 
+ /// Default `xerj mcp --http` listen port (xerj-mcp `http::DEFAULT_BIND`).
+-const MCP_HTTP_PORT: u16 = 9330;
++const MCP_HTTP_PORT: u16 = 9440;
+ 
+ /// Print-only setup for clients that take a server URL, not a command
+ /// (#3066, #2756): CopilotKit OpenBot, cloud agents, hosted chat apps.
+@@ -1991,11 +1991,11 @@
+             "{printed}"
+         );
+         let token_at = printed.find("set XERJ_MCP_TOKEN").expect("token line");
+-        let tunnel_at = printed.find("tailscale serve --bg 9330").expect("tunnel");
++        let tunnel_at = printed.find("tailscale serve --bg 9440").expect("tunnel");
+         assert!(token_at < tunnel_at, "the token comes before the tunnel");
+         for needle in [
+-            "cloudflared tunnel --url http://127.0.0.1:9330",
+-            "ngrok http 9330",
++            "cloudflared tunnel --url http://127.0.0.1:9440",
++            "ngrok http 9440",
+             "https://<tunnel-host>/mcp",
+             "Authorization: Bearer <token>",
+             "claude mcp add --transport http xerj https://<tunnel-host>/mcp",
+diff -ruN a/engine/crates/xerj-mcp/src/http.rs b/engine/crates/xerj-mcp/src/http.rs
+--- a/engine/crates/xerj-mcp/src/http.rs	2026-12-08 19:24:52.761975259 -0500
++++ b/engine/crates/xerj-mcp/src/http.rs	2026-12-08 19:24:52.763214943 -0500
+@@ -54,7 +54,7 @@
+ 
+ /// Default listen address: loopback, so a plain `xerj mcp --http` is reachable
+ /// from this machine only.
+-pub(crate) const DEFAULT_BIND: &str = "127.0.0.1:9330";
++pub(crate) const DEFAULT_BIND: &str = "127.0.0.1:9440";
+ 
+ /// Environment variable holding the bearer token.
+ pub(crate) const TOKEN_ENV: &str = "XERJ_MCP_TOKEN";
+diff -ruN a/engine/crates/xerj-mcp/src/lib.rs b/engine/crates/xerj-mcp/src/lib.rs
+--- a/engine/crates/xerj-mcp/src/lib.rs	2026-12-08 19:24:52.762126555 -0500
++++ b/engine/crates/xerj-mcp/src/lib.rs	2026-12-08 19:24:52.763239935 -0500
+@@ -197,7 +197,7 @@
+                     POST. For agents that only take a server URL. Serves the
+                     read-only tools unless --allow-writes.
+     --bind <ADDR:PORT>
+-                    Listen address for --http. Default: 127.0.0.1:9330. A
++                    Listen address for --http. Default: 127.0.0.1:9440. A
+                     non-loopback address refuses to start without a token.
+     --token-file <PATH>
+                     Bearer token for --http, read from PATH (at least 16
+@@ -256,9 +256,9 @@
+ REMOTE AGENTS (URL-only MCP clients, cloud agents):
+ 
+     export XERJ_MCP_TOKEN=\"$(openssl rand -hex 32)\"
+-    xerj mcp --http                       # http://127.0.0.1:9330/mcp
+-    tailscale serve --bg 9330             # or: cloudflared tunnel --url
+-                                          # http://127.0.0.1:9330, ngrok http 9330
++    xerj mcp --http                       # http://127.0.0.1:9440/mcp
++    tailscale serve --bg 9440             # or: cloudflared tunnel --url
++                                          # http://127.0.0.1:9440, ngrok http 9440
+ 
+ Give the agent https://<tunnel-host>/mcp and the header
+ `Authorization: Bearer <token>`. Set the token BEFORE starting a tunnel:
+@@ -476,7 +476,7 @@
+             .as_deref()
+             .unwrap_or(http::DEFAULT_BIND)
+             .parse()
+-            .map_err(|e| anyhow::anyhow!("--bind wants ADDR:PORT such as 127.0.0.1:9330: {e}"))?;
++            .map_err(|e| anyhow::anyhow!("--bind wants ADDR:PORT such as 127.0.0.1:9440: {e}"))?;
+         let (token, token_source) = match token_file {
+             Some(path) => {
+                 let text = std::fs::read_to_string(&path)

@@ -1,0 +1,20 @@
+--- a/engine/crates/xerj-server/src/shutdown.rs
++++ b/engine/crates/xerj-server/src/shutdown.rs
+@@ -20,7 +20,7 @@
+ 
+ pub const DEFAULT_SHUTDOWN_TIMEOUT: Duration = Duration::from_secs(30);
+ pub const SHUTDOWN_TIMEOUT_ENV: &str = "XERJ_SHUTDOWN_TIMEOUT_SECS";
+-const MAX_SHUTDOWN_TIMEOUT_SECS: u64 = 86_400;
++const MAX_SHUTDOWN_TIMEOUT_SECS: u64 = 3600;
+ pub const WAL_SYNC_BUDGET: Duration = Duration::from_secs(2);
+ 
+ pub fn parse_timeout_secs(value: &str) -> Result<Duration, String> {
+@@ -82,7 +82,7 @@
+     }
+ 
+     pub fn in_flight_deadline(&self) -> Instant {
+-        self.started + self.budget / 3
++        self.started + (self.budget / 3).min(Duration::from_secs(10))
+     }
+ 
+     pub fn flush_deadline(&self) -> Instant {

@@ -1,0 +1,5 @@
+# --allowedTools for the token-CLI hook arms (rewrite, prefetch, prefetch+rewrite).
+# Base: the grep arm's GREP_TOOLS (run.sh) plus the absolute xerj path, because a
+# rewritten Bash command starts with it and --permission-mode dontAsk denies
+# anything not pre-approved. No MCP server (setup/mcp-empty.json).
+Grep,Glob,Read,Bash(rg:*),Bash(grep:*),Bash(sed:*),Bash(find:*),Bash(wc:*),Bash(head:*),Bash(tail:*),Bash(cat:*),Bash(ls:*),Bash(/home/user/ai/xerj-bench-data/bin/rc106-tokencli/xerj:*)

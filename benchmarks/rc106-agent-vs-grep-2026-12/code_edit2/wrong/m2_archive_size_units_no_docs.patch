@@ -1,0 +1,32 @@
+--- a/engine/crates/xerj-autoindex/src/archive.rs
++++ b/engine/crates/xerj-autoindex/src/archive.rs
+@@ -79,7 +79,10 @@
+ 
+ impl Limits {
+     /// Defaults, overridden by `XERJ_ARCHIVE_MAX_BYTES`, `XERJ_ARCHIVE_MAX_ENTRY_BYTES`,
+-    /// `XERJ_ARCHIVE_MAX_ENTRIES` and `XERJ_ARCHIVE_MAX_RATIO` when set to an integer.
++    /// `XERJ_ARCHIVE_MAX_ENTRIES` and `XERJ_ARCHIVE_MAX_RATIO`. The two byte caps
++    /// take the same sizes as `--max-index-size` (bytes, or a `KB`/`MB`/`GB`
++    /// suffix, powers of 1024); the other two take an integer. A value that does
++    /// not parse keeps the default.
+     pub fn from_env() -> Self {
+         let mut l = Limits::default();
+         let get = |k: &str| {
+@@ -87,10 +90,15 @@
+                 .ok()
+                 .and_then(|v| v.trim().parse::<u64>().ok())
+         };
+-        if let Some(v) = get("XERJ_ARCHIVE_MAX_BYTES") {
++        let get_size = |k: &str| {
++            std::env::var(k)
++                .ok()
++                .and_then(|v| crate::budget::parse_byte_size(&v).ok())
++        };
++        if let Some(v) = get_size("XERJ_ARCHIVE_MAX_BYTES") {
+             l.max_total_bytes = v;
+         }
+-        if let Some(v) = get("XERJ_ARCHIVE_MAX_ENTRY_BYTES") {
++        if let Some(v) = get_size("XERJ_ARCHIVE_MAX_ENTRY_BYTES") {
+             l.max_entry_bytes = v;
+         }
+         if let Some(v) = get("XERJ_ARCHIVE_MAX_ENTRIES") {

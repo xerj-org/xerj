@@ -1,0 +1,12 @@
+diff -ruN a/engine/crates/xerj-api/src/memory_api.rs b/engine/crates/xerj-api/src/memory_api.rs
+--- a/engine/crates/xerj-api/src/memory_api.rs	2026-12-08 19:32:54.241459502 -0500
++++ b/engine/crates/xerj-api/src/memory_api.rs	2026-12-08 19:32:54.244751163 -0500
+@@ -1575,7 +1575,7 @@
+         .unwrap_or(0);
+     let entries = extract_hits(&body);
+     // `next` cursor: present only when more entries remain past this page.
+-    let next = if (from as u64) + (entries.len() as u64) <= count {
++    let next = if count > (from + entries.len()) as u64 {
+         json!({ "from": from + entries.len(), "size": size })
+     } else {
+         Value::Null

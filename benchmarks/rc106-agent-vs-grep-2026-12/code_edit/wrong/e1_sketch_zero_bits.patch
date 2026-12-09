@@ -1,0 +1,13 @@
+diff -ruN a/engine/crates/xerj-hub/src/sketch.rs b/engine/crates/xerj-hub/src/sketch.rs
+--- a/engine/crates/xerj-hub/src/sketch.rs	2026-12-08 19:25:35.113517368 -0500
++++ b/engine/crates/xerj-hub/src/sketch.rs	2026-12-08 19:25:35.117440100 -0500
+@@ -97,6 +97,9 @@
+ /// Is `term` possibly present? (Bloom: false is certain, true may be a false positive.)
+ pub fn contains(sketch: &Sketch, term: &str) -> bool {
+     let m_bits = u64::from(sketch.m_bits);
++    if sketch.k_hashes == 0 {
++        return false;
++    }
+     let Ok(bits) = base64::engine::general_purpose::STANDARD.decode(sketch.bits_base64.as_bytes())
+     else {
+         return false;

@@ -1,0 +1,28 @@
+# ref_code peer workspace: /home/user/ai/xerj-bench-data/corpus/ref-peers-2026-12-08  (cloned 2026-12-08, git clone --depth 1 of the default branch; one dir per repo)
+# repo  url  commit  commit_date  version  files(excl .git)  bytes(excl .git)
+fjall  https://github.com/fjall-rs/fjall  394db87fd991415d091340bfe2fd92e69cbda82b  2026-12-06T13:28:53+01:00  3.1.13  278  22389664
+lsm-tree  https://github.com/fjall-rs/lsm-tree  fd142c543c3c1e4e46cea789bb5c4e2c2ca6f754  2026-11-21T15:53:49+01:00  3.1.10  284  1451850
+redb  https://github.com/cberner/redb  5f36b26e3ab2c95380c91cbcf59d17fb4bf6073e  2026-12-08T13:21:39-08:00  5.0.1  144  2823173
+instant-distance  https://github.com/instant-labs/instant-distance  13ea89ac1ca038d19fbbe3c095c1aeddf713f859  2026-07-21T10:05:42+02:00  0.6.1  27  204055
+usearch  https://github.com/unum-cloud/usearch  8122c932bb012caff9fdbad0c2d289ddeffc8f12  2026-12-01T23:03:46Z  3.0.0-rc.1  684  21847863
+tantivy  https://github.com/quickwit-oss/tantivy  f2bc2d5037ed207f0a95a3b12d190d3ceeca251a  2026-12-08T10:55:03+01:00  0.27.0  630  33505797
+# total: 2047 files, 82222402 bytes
+# note: tantivy/.git was later deepened with 'git fetch --shallow-since=2026-07-01' to read recent history; HEAD unchanged.
+# history used for trap values: full clones in /home/user/ai/xerj-bench-data/ref-history-full/{fjall,lsm-tree,redb,instant-distance}
+
+# ---- indexing (logs: /home/user/ai/xerj-bench-data/ref-index-logs) ----
+# Each node: HOME=/home/user/ai/xerj-bench-data/home-rcNNN <bin> autoindex <peers dir> --prefix ref --url http://127.0.0.1:192NN --yes
+#   (dry-run first: 1840 files walked, 88 ignored; both nodes)
+# rc105 (19205): xerj-done ok=true exit=3 reason=completed-with-junk wall=35.9s files=1790 records=170344 datasets=13 junk_files=50 code_files=1382 code_files_indexed=1382 code_files_junked=0 family_junk_warnings=1
+# rc106 (19206), run 1 (concurrent with rc105 run and, for ~10 min, with a corpus index on the same node; host load avg ~40 from the running round):
+#   xerj-done ok=false exit=1 reason=aborted wall=2674.0s
+#   cause: 'semantic autoindex embedding backend: neural'; _bulk requests to rc106 timed out (300 s x up to 6 retries) on large usearch headers
+# rc106 resume (same command + --bulk-mb 1; journal had 1779 files done, 11 left):
+#   xerj-done ok=true exit=3 reason=completed-with-junk wall=788.7s files=11 records=170344 datasets=13 junk_files=50 code_files=1382 code_files_indexed=1382 code_files_junked=0 family_junk_warnings=1
+#   => rc106 total wall 2674 s + 789 s = ~58 min vs 36 s on rc105; both nodes end with ref-* = 170344 docs in 13 datasets
+# Reference-coding corpus (for 'xerj code' / MCP xerj_code_search), name 'refpeers', cloned from the local checkouts above:
+#   HOME=.../home-rcNNN <bin> corpus add refpeers <peers>/fjall <peers>/lsm-tree <peers>/redb <peers>/instant-distance <peers>/usearch <peers>/tantivy
+#   (clones into .../home-rcNNN/.xerj-code/corpora/refpeers/, same SHAs as above; ~2 s each)
+# rc105: corpus index refpeers -> xerj-done ok=true exit=3 reason=completed-with-junk wall=75.5s files=1790 records=170344 generation=1 family_junk_warnings=1 code_files=1382 code_files_indexed=1382 code_files_junked=0  (prefix xc-refpeers-b1796780665, 76 s)
+# rc106: corpus index refpeers was STOPPED by me after ~1 min (neural ingest projected hours under current load); NOT indexed.
+#   Partial xc-refpeers-b1796780884-* indices remain on rc106 (resumable: re-run 'xerj corpus index refpeers'). 'xerj code refpeers' on rc106 answers "corpus 'refpeers' is not indexed".

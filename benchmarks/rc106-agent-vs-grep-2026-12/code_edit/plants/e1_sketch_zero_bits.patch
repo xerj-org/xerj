@@ -1,0 +1,12 @@
+--- a/engine/crates/xerj-hub/src/sketch.rs	2026-12-08 19:20:43.141473160 -0500
++++ b/engine/crates/xerj-hub/src/sketch.rs	2026-12-08 19:20:43.158665533 -0500
+@@ -97,9 +97,6 @@
+ /// Is `term` possibly present? (Bloom: false is certain, true may be a false positive.)
+ pub fn contains(sketch: &Sketch, term: &str) -> bool {
+     let m_bits = u64::from(sketch.m_bits);
+-    if m_bits == 0 {
+-        return false;
+-    }
+     let Ok(bits) = base64::engine::general_purpose::STANDARD.decode(sketch.bits_base64.as_bytes())
+     else {
+         return false;

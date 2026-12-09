@@ -1,0 +1,10 @@
+# rc.106 candidate (rc106-defaults) node for benchmarks/rc106-agent-vs-grep-2026-12.
+# Only network placement and the data directory are set here; every other
+# setting (embedding mode, compression, analyzers, ...) is the rc.106 default.
+# Auth/TLS are disabled with the --insecure CLI flag (loopback-only bind).
+[server]
+es_compat_port = 19206
+rest_port = 19106
+grpc_port = 19306
+bind_address = "127.0.0.1"
+data_dir = "/home/user/ai/xerj-bench-data/node-rc106"

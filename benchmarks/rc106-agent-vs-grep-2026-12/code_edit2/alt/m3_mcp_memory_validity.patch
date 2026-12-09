@@ -1,0 +1,90 @@
+--- a/docs/recipes/agentic-memory.md
++++ b/docs/recipes/agentic-memory.md
+@@ -169,6 +169,9 @@
+ a 400, and so is a window whose `valid_to` is not later than its `valid_from`.
+ Writing or reading validity needs the same namespace privilege as any other
+ store or recall.
++
++The MCP tools take the same fields: `valid_from` / `valid_to` on
++`xerj_memory_store` and `as_of` on `xerj_memory_recall`.
+ 
+ ---
+ 
+--- a/engine/crates/xerj-mcp/src/lib.rs
++++ b/engine/crates/xerj-mcp/src/lib.rs
+@@ -105,6 +105,7 @@
+ //! unbounded. The batch tool and `xerj batch-search` use the same default
+ //! over their whole successful JSON response. This word count is neither a
+ //! byte cap nor a model/BPE token count and cannot guarantee a host output limit.
++#![recursion_limit = "512"]
+ #![cfg_attr(
+     test,
+     allow(
+@@ -1384,7 +1385,9 @@
+                         "description": "Optional precomputed embedding to enable vector recall."
+                     },
+                     "dedup": { "type": "boolean", "description": "Skip write if a near-duplicate exists." },
+-                    "dedup_threshold": { "type": "number", "description": "Similarity threshold for dedup." }
++                    "dedup_threshold": { "type": "number", "description": "Similarity threshold for dedup." },
++                    "valid_from": validity_schema("Validity start (inclusive)."),
++                    "valid_to": validity_schema("Validity end (exclusive).")
+                 },
+                 "required": ["namespace", "text"]
+             }
+@@ -1423,6 +1426,7 @@
+                         "description": "Query embedding for pure vector recall (takes precedence)."
+                     },
+                     "k": { "type": "integer", "description": "Number of memories to return (default 10)." },
++                    "as_of": validity_schema("Return only memories valid at this instant (default now)."),
+                     "filter": { "type": "object", "description": "Optional metadata pre-filter (ES query clause)." },
+                     "recency_weight": {
+                         "type": "number",
+@@ -2962,6 +2966,11 @@
+     }
+ }
+ 
++/// Schema of an instant argument (epoch-ms number or RFC3339 string).
++fn validity_schema(what: &str) -> Value {
++    json!({ "type": ["number", "string"], "description": format!("{what} Epoch-ms or RFC3339.") })
++}
++
+ /// Read an optional argument of one exact JSON type. Present-but-mistyped is a
+ /// builder error, never a silent drop: an agent that sends
+ /// `include_expired: "true"` must be told, not handed the default and left
+@@ -3353,6 +3362,22 @@
+     ] {
+         copy_opt(args, &mut body, k);
+     }
++    for k in ["valid_from", "valid_to"] {
++        match args.get(k) {
++            None | Some(Value::Null) => {}
++            Some(v @ Value::Number(_)) => {
++                body.insert(k.into(), v.clone());
++            }
++            Some(Value::String(s)) if !s.is_empty() => {
++                body.insert(k.into(), Value::String(s.clone()));
++            }
++            Some(_) => {
++                return Err(format!(
++                    "`{k}` must be an epoch-ms number or an RFC3339 string"
++                ))
++            }
++        }
++    }
+     Ok((
+         Method::Post,
+         format!("/_memory/{namespace}"),
+@@ -3375,6 +3400,13 @@
+         "graph",
+     ] {
+         copy_opt(args, &mut body, k);
++    }
++    match args.get("as_of") {
++        None | Some(Value::Null) => {}
++        Some(v @ (Value::Number(_) | Value::String(_))) => {
++            body.insert("as_of".into(), v.clone());
++        }
++        Some(_) => return Err("`as_of` must be an epoch-ms number or an RFC3339 string".into()),
+     }
+     Ok((
+         Method::Post,

@@ -1,0 +1,39 @@
+diff -ruN a/engine/crates/xerj-server/src/brain.rs b/engine/crates/xerj-server/src/brain.rs
+--- a/engine/crates/xerj-server/src/brain.rs	2026-12-08 19:24:37.122768789 -0500
++++ b/engine/crates/xerj-server/src/brain.rs	2026-12-08 19:24:37.124793531 -0500
+@@ -35,6 +35,16 @@
+ const BOOT_TIMEOUT: Duration = Duration::from_secs(120);
+ const BOOT_POLL: Duration = Duration::from_millis(150);
+ 
++/// [`BOOT_TIMEOUT`], overridable with `XERJ_BRAIN_BOOT_TIMEOUT_SECS` (whole
++/// seconds; unset or unparsable keeps the default).
++fn boot_timeout() -> Duration {
++    std::env::var("XERJ_BRAIN_BOOT_TIMEOUT_SECS")
++        .ok()
++        .and_then(|v| v.trim().parse::<u64>().ok())
++        .map(Duration::from_secs)
++        .unwrap_or(BOOT_TIMEOUT)
++}
++
+ pub fn run_cli() -> i32 {
+     let args: Vec<String> = xerj_common::argv::args_after_subcommand();
+     let cfg = match parse(args) {
+@@ -776,7 +786,8 @@
+ }
+ 
+ pub(crate) fn wait_ready(probe: &Es, booted: &BootedServer) -> Result<()> {
+-    let deadline = Instant::now() + BOOT_TIMEOUT;
++    let timeout = boot_timeout();
++    let deadline = Instant::now() + timeout;
+     loop {
+         if matches!(probe.get_status("/health/ready"), Ok(200)) {
+             return Ok(());
+@@ -785,7 +796,7 @@
+             bail!(
+                 "the booted server (pid {}) did not become ready within {}s — its log:\n{}",
+                 booted.pid,
+-                BOOT_TIMEOUT.as_secs(),
++                timeout.as_secs(),
+                 log_tail(&booted.log_path, 30)
+             );
+         }

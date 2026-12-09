@@ -1,0 +1,115 @@
+--- a/docs/LOCAL_NODE.md
++++ b/docs/LOCAL_NODE.md
+@@ -36,7 +36,9 @@
+ 2. Starts that node again with the flags it recorded in
+    `<data_dir>/node.launch.json`.
+ 3. Waits until `/_cluster/health` answers. The default wait is 120 s; set
+-   `XERJ_AUTOSTART_TIMEOUT_SECS` to change it.
++   `XERJ_AUTOSTART_TIMEOUT_SECS` to change it. The same variable sets the
++   wait for the hub's pack node (default 60 s) and for the server
++   `xerj brain` boots (default 120 s).
+ 
+ Then the client runs the call. The MCP tool result gets one extra text item
+ that says the node was started, with its pid, data dir and log. If a node is
+--- a/engine/crates/xerj-common/src/localnode.rs
++++ b/engine/crates/xerj-common/src/localnode.rs
+@@ -67,12 +67,19 @@
+ /// How long to wait for a started node: `XERJ_AUTOSTART_TIMEOUT_SECS`, else
+ /// 120 s. Opening a large data dir is the slow part.
+ pub fn start_timeout() -> Duration {
++    start_timeout_or(DEFAULT_START_TIMEOUT)
++}
++
++/// `XERJ_AUTOSTART_TIMEOUT_SECS` when set to a positive integer, else
++/// `default`. For starters with their own default wait (the hub's pack node,
++/// the server `xerj brain` boots).
++pub fn start_timeout_or(default: Duration) -> Duration {
+     std::env::var(AUTOSTART_TIMEOUT_ENV)
+         .ok()
+         .and_then(|v| v.trim().parse::<u64>().ok())
+         .filter(|secs| *secs > 0)
+         .map(Duration::from_secs)
+-        .unwrap_or(DEFAULT_START_TIMEOUT)
++        .unwrap_or(default)
+ }
+ 
+ // ─────────────────────────────── Launch record ──────────────────────────────
+--- a/engine/crates/xerj-hub/src/node.rs
++++ b/engine/crates/xerj-hub/src/node.rs
+@@ -292,8 +292,14 @@
+ /// Candidate base ports tried (stepping by 3) before giving up.
+ const AUTO_PORT_TRIES: u16 = 100;
+ /// How long a freshly started node gets to report a healthy cluster (plan §5:
+-/// "wait for green (max 60 s)").
++/// "wait for green (max 60 s)") unless `XERJ_AUTOSTART_TIMEOUT_SECS` says
++/// otherwise; see [`node_boot_timeout`].
+ pub const NODE_BOOT_TIMEOUT: Duration = Duration::from_secs(60);
++
++/// The boot wait in effect: `XERJ_AUTOSTART_TIMEOUT_SECS`, else 60 s.
++pub fn node_boot_timeout() -> Duration {
++    xerj_common::localnode::start_timeout_or(NODE_BOOT_TIMEOUT)
++}
+ /// How long a second `xerj ask` waits for the first one to finish starting the
+ /// node before it gives up (boot timeout plus slack).
+ const NODE_LOCK_WAIT: Duration = Duration::from_secs(90);
+@@ -485,7 +491,7 @@
+     explicit: Option<&str>,
+     launcher: &NodeLauncher,
+ ) -> Result<ResolvedNode> {
+-    ensure_node_with(hub_home, explicit, launcher, NODE_BOOT_TIMEOUT)
++    ensure_node_with(hub_home, explicit, launcher, node_boot_timeout())
+ }
+ 
+ /// [`ensure_node`] with the boot timeout spelled out (tests shorten it).
+@@ -554,7 +560,10 @@
+ 
+         // Nothing recorded: start one — serialised, so concurrent callers cannot
+         // both launch a node on the same data directory.
+-        let lock = NodeLock::acquire(hub_home, NODE_LOCK_WAIT)?;
++        let lock = NodeLock::acquire(
++            hub_home,
++            NODE_LOCK_WAIT.max(boot_timeout + Duration::from_secs(30)),
++        )?;
+         // Read the record again under the lock: whoever held it may have started
+         // a node (or be starting one) while this process waited.
+         if matches!(recorded_state(hub_home), Recorded::Nothing) {
+@@ -585,7 +594,7 @@
+     recorded: Option<&str>,
+     launcher: &NodeLauncher,
+ ) -> Result<ResolvedNode> {
+-    resolve_pulled_node_with(hub_home, recorded, launcher, NODE_BOOT_TIMEOUT)
++    resolve_pulled_node_with(hub_home, recorded, launcher, node_boot_timeout())
+ }
+ 
+ /// [`resolve_pulled_node`] with the boot timeout spelled out (tests shorten it).
+--- a/engine/crates/xerj-server/src/brain.rs
++++ b/engine/crates/xerj-server/src/brain.rs
+@@ -30,7 +30,8 @@
+ use xerj_autoindex::esclient::Es;
+ use xerj_autoindex::{detect, walk};
+ 
+-/// How long a freshly-spawned server gets to answer `/health/ready`.
++/// How long a freshly-spawned server gets to answer `/health/ready` unless
++/// `XERJ_AUTOSTART_TIMEOUT_SECS` says otherwise.
+ /// Fresh data dirs are ready in ~1s; a large existing dir replays WAL first.
+ const BOOT_TIMEOUT: Duration = Duration::from_secs(120);
+ const BOOT_POLL: Duration = Duration::from_millis(150);
+@@ -776,7 +777,8 @@
+ }
+ 
+ pub(crate) fn wait_ready(probe: &Es, booted: &BootedServer) -> Result<()> {
+-    let deadline = Instant::now() + BOOT_TIMEOUT;
++    let boot_timeout = xerj_common::localnode::start_timeout_or(BOOT_TIMEOUT);
++    let deadline = Instant::now() + boot_timeout;
+     loop {
+         if matches!(probe.get_status("/health/ready"), Ok(200)) {
+             return Ok(());
+@@ -785,7 +787,7 @@
+             bail!(
+                 "the booted server (pid {}) did not become ready within {}s — its log:\n{}",
+                 booted.pid,
+-                BOOT_TIMEOUT.as_secs(),
++                boot_timeout.as_secs(),
+                 log_tail(&booted.log_path, 30)
+             );
+         }

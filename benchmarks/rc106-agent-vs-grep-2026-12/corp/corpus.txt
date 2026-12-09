@@ -1,0 +1,19 @@
+corp-brain-6dc137b19 - prose knowledge base built from xerj commit 6dc137b19 (2026-12-08)
+Path: /home/user/ai/xerj-bench-data/corpus/corp-brain-6dc137b19
+
+Command (run from any directory):
+  D=/home/user/ai/xerj-bench-data/corpus/corp-brain-6dc137b19
+  mkdir -p $D
+  git -C /home/user/ai/xerj archive 6dc137b19 docs user-feedback demo/playbooks demo/usecases CHANGELOG.md README.md AGENTS.md | tar -x -C $D
+  find $D -type f -size +2M -delete
+  find $D -type f ! \( -name '*.md' -o -name '*.txt' -o -name '*.json' -o -name '*.jsonl' -o -name '*.ndjson' -o -name '*.csv' -o -name '*.tsv' -o -name '*.log' \) -delete
+  find $D -type d -empty -delete
+
+Paths checked at 6dc137b19 (git ls-tree file counts before filtering): docs 338, user-feedback 383, demo/playbooks 89, demo/usecases 93, CHANGELOG.md 1, README.md 1, AGENTS.md 1. reports/ does NOT exist at that commit (0 files) and is omitted.
+Archive before filtering: ~81.7 MB (64.4 MB of it in 49 .jsonl files, mostly user-feedback/kibana/sources/* scraped Kibana threads).
+Removed: files > 2 MiB (find -size +2M; 6 files: kibana sources github/{raw,enriched}, stackoverflow/{raw,enriched}, reddit/enriched, plus docs/media/demo.gif; reddit/raw.jsonl at 2,093,630 B is just under and was kept) and every non-text type (png/gif/bin, and also scripts: py/mjs/js/sh/rs/go/java/php/sql/toml/html/err/lock).
+
+Result: 707 files, 26060821 bytes (27M on disk)
+By extension: csv 2, json 43, jsonl 44, log 2, md 607, ndjson 1, tsv 1, txt 7, 
+Largest kept: CHANGELOG.md 986,564 B (15,606 lines); user-feedback/kibana/categories/10-docs-and-ux/pointers.jsonl 1,559,110 B.
+Note: AGENTS.md in this corpus is the 6dc137b19 version (it predates the rc.106 neural-default commit 7be44a1fe; it says the default embedder is lexical).

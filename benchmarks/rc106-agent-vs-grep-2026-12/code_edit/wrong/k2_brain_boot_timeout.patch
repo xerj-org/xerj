@@ -1,0 +1,18 @@
+diff -ruN a/engine/crates/xerj-server/src/brain.rs b/engine/crates/xerj-server/src/brain.rs
+--- a/engine/crates/xerj-server/src/brain.rs	2026-12-08 19:25:34.917588670 -0500
++++ b/engine/crates/xerj-server/src/brain.rs	2026-12-08 19:25:34.918274032 -0500
+@@ -803,7 +803,13 @@
+                 );
+             }
+         }
+-        std::thread::sleep(BOOT_POLL);
++        std::thread::sleep(
++            std::env::var("XERJ_BRAIN_BOOT_TIMEOUT_SECS")
++                .ok()
++                .and_then(|v| v.parse::<u64>().ok())
++                .map(Duration::from_secs)
++                .unwrap_or(BOOT_POLL),
++        );
+     }
+ }
+ 

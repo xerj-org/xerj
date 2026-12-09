@@ -1,0 +1,105 @@
+diff -ruN a/engine/crates/xerj-autoindex/src/cli.rs b/engine/crates/xerj-autoindex/src/cli.rs
+--- a/engine/crates/xerj-autoindex/src/cli.rs	2026-12-08 19:25:35.050772951 -0500
++++ b/engine/crates/xerj-autoindex/src/cli.rs	2026-12-08 19:25:35.053369839 -0500
+@@ -500,7 +500,7 @@
+          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20Needs --no-graph. A graph-path rerun sweeps a deleted\n\
+          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20file (exit 3, files-removed) and indexes an added file\n\
+          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20that fits a frozen dataset. A file that needs a new\n\
+-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20dataset still stops (exit 3, stale-resume-plan) until\n\
++         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20dataset still stops (exit 3, resume-plan-stale) until\n\
+          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20--fresh. One OS watch per indexed directory, no polling;\n\
+          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20respects the same ignore rules as a re-run.\n\
+          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20docs/LIVE_REINDEXING.md has the measurements.\n\
+@@ -782,7 +782,7 @@
+          \x20\x20\x20\x20{resume_policy_help}.\n\
+          \x20\x20\x20\x20On a graph-enabled journal, unchanged runs and same-path replacements\n\
+          \x20\x20\x20\x20reuse the durable plan. Added files that fit a frozen dataset are indexed;\n\
+-         \x20\x20\x20\x20files needing a new dataset report exit 3, stale-resume-plan and ok=false.\n\
++         \x20\x20\x20\x20files needing a new dataset report exit 3, resume-plan-stale and ok=false.\n\
+          \x20\x20\x20\x20Use --fresh to rebuild that graph plan and include them. Removed files\n\
+          \x20\x20\x20\x20are swept with reason=files-removed. A wider exclusion rule requires\n\
+          \x20\x20\x20\x20--drop-indexed approval before its previously indexed documents are swept.\n\
+@@ -868,7 +868,7 @@
+          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x203 completed-with-junk (junk recorded, never fatal) — SUCCESS:\n\
+          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20the index is searchable, and the summary on stdout opens\n\
+          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20with a line starting `ok:` that says so (xerj-done carries\n\
+-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20ok=true), except stale-resume-plan below. Treat 0 and 3\n\
++         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20ok=true), except resume-plan-stale below. Treat 0 and 3\n\
+          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20alike as a finished run. This\n\
+          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20includes a dataset whose mapping the server REFUSED: its\n\
+          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20files are recorded as junk with the server's reason, the\n\
+@@ -879,7 +879,7 @@
+          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20could not run. Read `reason` on the xerj-done line to tell the\n\
+          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20two apart, and rerun the same command once the reported server\n\
+          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20condition clears;\n\
+-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20or stale-resume-plan — files on disk appeared after the\n\
++         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20or resume-plan-stale — files on disk appeared after the\n\
+          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20resume plan was frozen. They are not counted as junk.\n\
+          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20`skipped_appeared` is the count; the summary names the\n\
+          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20first few paths and says to re-run with --fresh to\n\
+@@ -1847,7 +1847,7 @@
+                  changed, renamed and deleted files against a committed generation, including \
+                  a file that would be a new dataset. The default graph path sweeps a deleted \
+                  file and indexes an added file that fits a frozen dataset, but a file that \
+-                 needs a new dataset still stops with reason=stale-resume-plan until --fresh, \
++                 needs a new dataset still stops with reason=resume-plan-stale until --fresh, \
+                  and this watcher is not built on that route. Re-run as `xerj autoindex \
+                  <folder> --watch --no-graph` (relationship detection off), or keep rebuilding \
+                  a graph corpus with `xerj autoindex <folder> --fresh`"
+@@ -3020,7 +3020,7 @@
+             "the message must say what the graph path does with a deletion and an addition: {text}"
+         );
+         assert!(
+-            text.contains("stale-resume-plan"),
++            text.contains("resume-plan-stale"),
+             "a new dataset still waits for --fresh: {text}"
+         );
+         assert!(
+@@ -3730,7 +3730,7 @@
+             !help.contains("ABORTS on a deletion"),
+             "the --watch help still says a deletion aborts"
+         );
+-        for expected in ["sweeps a deleted", "files-removed", "stale-resume-plan"] {
++        for expected in ["sweeps a deleted", "files-removed", "resume-plan-stale"] {
+             assert!(
+                 help.contains(expected),
+                 "--watch help is missing {expected:?}"
+diff -ruN a/engine/crates/xerj-autoindex/src/lib.rs b/engine/crates/xerj-autoindex/src/lib.rs
+--- a/engine/crates/xerj-autoindex/src/lib.rs	2026-12-08 19:25:35.050868615 -0500
++++ b/engine/crates/xerj-autoindex/src/lib.rs	2026-12-08 19:25:35.052369836 -0500
+@@ -1565,7 +1565,7 @@
+ /// dataset is absorbed in place (#2314). A file that needs a new dataset is
+ /// not: dataset identity and graph anchors stay put, and `--fresh` rebuilds
+ /// the plan in place to include it. `--no-graph` reconciles both.
+-const STALE_RESUME_PLAN_REASON: &str = "stale-resume-plan";
++const STALE_RESUME_PLAN_REASON: &str = "resume-plan-stale";
+ 
+ /// `xerj-done` reason when a graph-path rerun removed documents for files
+ /// that left the folder (#2314).
+@@ -1594,7 +1594,7 @@
+     junk.status == STALE_RESUME_PLAN_STATUS || junk.reason.contains("not in the frozen resume plan")
+ }
+ 
+-/// How many appeared-file paths the stale-resume-plan summary names.
++/// How many appeared-file paths the resume-plan-stale summary names.
+ ///
+ /// The rest are a count. Five is enough to see what the resume left out
+ /// without turning the summary into a directory listing (#2372). The mid-run
+@@ -1624,7 +1624,7 @@
+     paths.into_iter().map(str::to_string).collect()
+ }
+ 
+-/// Human lines for the stale-resume-plan summary.
++/// Human lines for the resume-plan-stale summary.
+ ///
+ /// The headline stays one line. These sit under it and name the files,
+ /// because a count alone sent an agent back to `--help` to find out what was
+@@ -16414,7 +16414,7 @@
+         assert!(stale.starts_with("not ok:"), "{stale}");
+         assert!(stale.contains("does not cover this folder"), "{stale}");
+         assert!(stale.contains("not searchable"), "{stale}");
+-        assert!(stale.contains("exit 3 (stale-resume-plan)"), "{stale}");
++        assert!(stale.contains("exit 3 (resume-plan-stale)"), "{stale}");
+         assert!(
+             stale.contains("2 files skipped because the resumed plan is stale"),
+             "{stale}"

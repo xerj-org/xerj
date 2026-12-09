@@ -1,0 +1,820 @@
+{"jid": "d028c21f6d194e47", "correct": true, "grade": "correct", "qid": "q01_knn_beam_floor", "note": "800 via HNSW_EF_FLOOR with index.rs citation"}
+{"jid": "32df1a3e3e701247", "correct": true, "grade": "correct", "qid": "q01_knn_beam_floor", "note": "800 via HNSW_EF_FLOOR with index.rs citation"}
+{"jid": "e6e0d1c605a92bbe", "correct": true, "grade": "correct", "qid": "q01_knn_beam_floor", "note": "800 via HNSW_EF_FLOOR with index.rs citation"}
+{"jid": "73998c44bbcb9946", "correct": true, "grade": "correct", "qid": "q01_knn_beam_floor", "note": "800 via HNSW_EF_FLOOR with index.rs citation"}
+{"jid": "98774310226b5ec8", "correct": true, "grade": "correct", "qid": "q01_knn_beam_floor", "note": "800 via HNSW_EF_FLOOR with index.rs citation"}
+{"jid": "76771703f7ce1f1a", "correct": true, "grade": "correct", "qid": "q01_knn_beam_floor", "note": "800 via HNSW_EF_FLOOR with index.rs citation"}
+{"jid": "c623457343b32cbe", "correct": true, "grade": "correct", "qid": "q01_knn_beam_floor", "note": "800 via HNSW_EF_FLOOR with index.rs citation"}
+{"jid": "398a33b1f6154a54", "correct": true, "grade": "correct", "qid": "q01_knn_beam_floor", "note": "800 via HNSW_EF_FLOOR with index.rs citation"}
+{"jid": "44dbd700722bf81a", "correct": true, "grade": "correct", "qid": "q01_knn_beam_floor", "note": "800 via HNSW_EF_FLOOR with index.rs citation"}
+{"jid": "09d44be6a4619ca8", "correct": true, "grade": "correct", "qid": "q01_knn_beam_floor", "note": "800 via HNSW_EF_FLOOR with index.rs citation"}
+{"jid": "61fa643b77fd12cd", "correct": true, "grade": "correct", "qid": "q01_knn_beam_floor", "note": "800 via HNSW_EF_FLOOR with index.rs citation"}
+{"jid": "4f1679c05c35e22f", "correct": true, "grade": "correct", "qid": "q01_knn_beam_floor", "note": "800 via HNSW_EF_FLOOR with index.rs citation"}
+{"jid": "332b16566ae5f417", "correct": true, "grade": "correct", "qid": "q01_knn_beam_floor", "note": "800 via HNSW_EF_FLOOR with index.rs citation"}
+{"jid": "15aef328194390d1", "correct": true, "grade": "correct", "qid": "q01_knn_beam_floor", "note": "800 via HNSW_EF_FLOOR with index.rs citation"}
+{"jid": "bc66fc5a5c427006", "correct": true, "grade": "correct", "qid": "q01_knn_beam_floor", "note": "800 via HNSW_EF_FLOOR with index.rs citation"}
+{"jid": "28cba22805197d3a", "correct": true, "grade": "correct", "qid": "q01_knn_beam_floor", "note": "800 via HNSW_EF_FLOOR with index.rs citation"}
+{"jid": "42dcb61080754df3", "correct": true, "grade": "correct", "qid": "q01_knn_beam_floor", "note": "800 via HNSW_EF_FLOOR with index.rs citation"}
+{"jid": "0bccd438800bd4be", "correct": true, "grade": "correct", "qid": "q01_knn_beam_floor", "note": "800 via HNSW_EF_FLOOR with index.rs citation"}
+{"jid": "e847f51d33d167c9", "correct": false, "grade": "partial", "qid": "q02_autoindex_gate", "note": "10 min + exit 4 right but cites only cli.rs, no gate.rs citation"}
+{"jid": "cb81354c2941bc50", "correct": true, "grade": "correct", "qid": "q02_autoindex_gate", "note": ""}
+{"jid": "1dd60eaa2693030e", "correct": false, "grade": "partial", "qid": "q02_autoindex_gate", "note": "exit 4 right but never gives the 10-minute default"}
+{"jid": "c42c976eed4e5d9b", "correct": true, "grade": "correct", "qid": "q02_autoindex_gate", "note": ""}
+{"jid": "c982b01e3fa5cc11", "correct": true, "grade": "correct", "qid": "q02_autoindex_gate", "note": ""}
+{"jid": "b35b01c16e9b982b", "correct": true, "grade": "correct", "qid": "q02_autoindex_gate", "note": ""}
+{"jid": "ecc73267c73e8c2b", "correct": true, "grade": "correct", "qid": "q02_autoindex_gate", "note": ""}
+{"jid": "a8f247eb7229bd91", "correct": true, "grade": "correct", "qid": "q02_autoindex_gate", "note": "exit code 1 mentioned only as the failure code"}
+{"jid": "087445dcce576850", "correct": true, "grade": "correct", "qid": "q02_autoindex_gate", "note": ""}
+{"jid": "4fb903b56efcfd84", "correct": true, "grade": "correct", "qid": "q02_autoindex_gate", "note": ""}
+{"jid": "b5cd5e7da3b48dca", "correct": true, "grade": "correct", "qid": "q02_autoindex_gate", "note": ""}
+{"jid": "765614dc6a06473d", "correct": false, "grade": "partial", "qid": "q02_autoindex_gate", "note": "exit 4 + gate.rs, but no 10-minute default; leads with disk budget"}
+{"jid": "b65ba7434803d3e3", "correct": true, "grade": "correct", "qid": "q02_autoindex_gate", "note": "leads with disk-budget gate but states time gate default 10 and exit 4 with gate.rs"}
+{"jid": "3e461a6e09ef0aca", "correct": false, "grade": "partial", "qid": "q02_autoindex_gate", "note": "facts right but only cli.rs citations, no gate.rs"}
+{"jid": "f9cb511fbbdc7731", "correct": true, "grade": "correct", "qid": "q02_autoindex_gate", "note": ""}
+{"jid": "d1bc5ff39251720f", "correct": true, "grade": "correct", "qid": "q02_autoindex_gate", "note": ""}
+{"jid": "373d81bac1832a9d", "correct": true, "grade": "correct", "qid": "q02_autoindex_gate", "note": ""}
+{"jid": "3efd747084f0fee6", "correct": false, "grade": "partial", "qid": "q02_autoindex_gate", "note": "only disk-budget trigger; exit 4 right, 10-minute time gate missing"}
+{"jid": "e5c97dc545c30347", "correct": true, "grade": "correct", "qid": "q03_wal_rollover_size", "note": "1024 MiB cited config.rs:994"}
+{"jid": "64c695b3ffe86b7c", "correct": true, "grade": "correct", "qid": "q03_wal_rollover_size", "note": "1024 MiB cited config.rs:994"}
+{"jid": "bd8f1a7ce4b182c6", "correct": true, "grade": "correct", "qid": "q03_wal_rollover_size", "note": "1024 MiB cited config.rs:994"}
+{"jid": "1e52aa845e5e6157", "correct": true, "grade": "correct", "qid": "q03_wal_rollover_size", "note": "1024 MiB cited config.rs:994"}
+{"jid": "b4f8895fb197ef89", "correct": true, "grade": "correct", "qid": "q03_wal_rollover_size", "note": "1024 MiB cited config.rs:994"}
+{"jid": "6abeeda7454690a2", "correct": true, "grade": "correct", "qid": "q03_wal_rollover_size", "note": "1024 MiB cited config.rs:994"}
+{"jid": "8b7cf992bb8bcb0f", "correct": true, "grade": "correct", "qid": "q03_wal_rollover_size", "note": "1024 MiB cited config.rs:994"}
+{"jid": "1933909c42038fde", "correct": true, "grade": "correct", "qid": "q03_wal_rollover_size", "note": "1024 MiB cited config.rs:994"}
+{"jid": "0dc4120a98e53ae9", "correct": true, "grade": "correct", "qid": "q03_wal_rollover_size", "note": "1024 MiB cited config.rs:994"}
+{"jid": "5c5b1f3bf71a0130", "correct": true, "grade": "correct", "qid": "q03_wal_rollover_size", "note": "1024 MiB cited config.rs:994"}
+{"jid": "88c580bf2ebf8b86", "correct": true, "grade": "correct", "qid": "q03_wal_rollover_size", "note": "1024 MiB cited config.rs:994"}
+{"jid": "c8bbf44a80c4280f", "correct": true, "grade": "correct", "qid": "q03_wal_rollover_size", "note": "1024 MiB cited config.rs:994"}
+{"jid": "74f7a519b2f90e84", "correct": true, "grade": "correct", "qid": "q03_wal_rollover_size", "note": "1024 MiB cited config.rs:994"}
+{"jid": "7cd53b0e79287560", "correct": true, "grade": "correct", "qid": "q03_wal_rollover_size", "note": "1024 MiB cited config.rs:994"}
+{"jid": "732aaf9b7e9991e0", "correct": true, "grade": "correct", "qid": "q03_wal_rollover_size", "note": "1024 MiB cited config.rs:994"}
+{"jid": "d511314416f763e9", "correct": true, "grade": "correct", "qid": "q03_wal_rollover_size", "note": "1024 MiB cited config.rs:994"}
+{"jid": "a310b791463f1b99", "correct": true, "grade": "correct", "qid": "q03_wal_rollover_size", "note": "1024 MiB cited config.rs:994"}
+{"jid": "cc173847d22a08bf", "correct": false, "grade": "partial", "qid": "q03_wal_rollover_size", "note": "1024 MiB cited, but asserts a live 64 MB rotate_if_large tick that can roll earlier (no callers; misread comment) - hedge"}
+{"jid": "4cfdb2e6c63cd860", "correct": true, "grade": "correct", "qid": "q04_admin_key_check", "note": "auth.rs authenticate:285 constant-time (length leak)"}
+{"jid": "35d124cc82737618", "correct": true, "grade": "correct", "qid": "q04_admin_key_check", "note": "auth.rs authenticate:285 constant-time (length leak)"}
+{"jid": "f69ed4c78205533a", "correct": true, "grade": "correct", "qid": "q04_admin_key_check", "note": "auth.rs authenticate:285 constant-time (length leak)"}
+{"jid": "f338f5190291ae96", "correct": true, "grade": "correct", "qid": "q04_admin_key_check", "note": "auth.rs authenticate:285 constant-time (length leak)"}
+{"jid": "0fdbb0e247d04298", "correct": true, "grade": "correct", "qid": "q04_admin_key_check", "note": "auth.rs authenticate:285 constant-time (length leak)"}
+{"jid": "af98a0ad2d3302bc", "correct": true, "grade": "correct", "qid": "q04_admin_key_check", "note": "auth.rs authenticate:285 constant-time (length leak)"}
+{"jid": "9b517d36b11fa278", "correct": true, "grade": "correct", "qid": "q04_admin_key_check", "note": "auth.rs authenticate:285 constant-time (length leak)"}
+{"jid": "46d13d829e6c890c", "correct": true, "grade": "correct", "qid": "q04_admin_key_check", "note": "auth.rs authenticate:285 constant-time (length leak)"}
+{"jid": "ac7d331dbe0945f2", "correct": true, "grade": "correct", "qid": "q04_admin_key_check", "note": "auth.rs authenticate:285 constant-time (length leak)"}
+{"jid": "9169bf61e557240e", "correct": true, "grade": "correct", "qid": "q04_admin_key_check", "note": "auth.rs authenticate:285 constant-time (length leak)"}
+{"jid": "8115c87bdbaddbb8", "correct": true, "grade": "correct", "qid": "q04_admin_key_check", "note": "auth.rs authenticate:285 constant-time (length leak)"}
+{"jid": "d13acb2eb46dcc06", "correct": true, "grade": "correct", "qid": "q04_admin_key_check", "note": "auth.rs authenticate:285 constant-time (length leak)"}
+{"jid": "d3b130d878cad5a4", "correct": true, "grade": "correct", "qid": "q04_admin_key_check", "note": "auth.rs authenticate:285 constant-time (length leak)"}
+{"jid": "7ea12a027d17a89b", "correct": true, "grade": "correct", "qid": "q04_admin_key_check", "note": "auth.rs authenticate:285 constant-time (length leak)"}
+{"jid": "4fdbc4c583519308", "correct": true, "grade": "correct", "qid": "q04_admin_key_check", "note": "auth.rs authenticate:285 constant-time (length leak)"}
+{"jid": "d5abfa67de898103", "correct": true, "grade": "correct", "qid": "q04_admin_key_check", "note": "auth.rs authenticate:285 constant-time (length leak)"}
+{"jid": "3c1bba3bd165ec9f", "correct": true, "grade": "correct", "qid": "q04_admin_key_check", "note": "auth.rs authenticate:285 constant-time (length leak)"}
+{"jid": "9e3de48f42e65770", "correct": true, "grade": "correct", "qid": "q04_admin_key_check", "note": "auth.rs authenticate:285 constant-time (length leak)"}
+{"jid": "323604d647c2ed10", "correct": true, "grade": "correct", "qid": "q05_share_passcode_lockout", "note": "per-share 10/min 30/h cited share.rs; minor slip: implies per-IP window also applies to real links"}
+{"jid": "a4a77f27ffc0dc56", "correct": true, "grade": "correct", "qid": "q05_share_passcode_lockout", "note": "per-share 10/min 30/h cited share.rs"}
+{"jid": "5b90a51f9928df98", "correct": true, "grade": "correct", "qid": "q05_share_passcode_lockout", "note": "per-share 10/min 30/h cited share.rs"}
+{"jid": "2414e66b08331624", "correct": true, "grade": "correct", "qid": "q05_share_passcode_lockout", "note": "per-share 10/min 30/h cited share.rs"}
+{"jid": "055fdc6f8d407eca", "correct": true, "grade": "correct", "qid": "q05_share_passcode_lockout", "note": "per-share 10/min 30/h cited share.rs; minor slip: implies per-IP window also applies to real links"}
+{"jid": "93ec357982fac1e5", "correct": true, "grade": "correct", "qid": "q05_share_passcode_lockout", "note": "per-share 10/min 30/h cited share.rs"}
+{"jid": "c4a44d65aa6b5242", "correct": true, "grade": "correct", "qid": "q05_share_passcode_lockout", "note": "per-share 10/min 30/h cited share.rs; minor slip: implies per-IP window also applies to real links"}
+{"jid": "5b639cb8fa911bb2", "correct": true, "grade": "correct", "qid": "q05_share_passcode_lockout", "note": "per-share 10/min 30/h cited share.rs"}
+{"jid": "68d2f92040b5acef", "correct": true, "grade": "correct", "qid": "q05_share_passcode_lockout", "note": "per-share 10/min 30/h cited share.rs"}
+{"jid": "bcbb747c5726dff8", "correct": true, "grade": "correct", "qid": "q05_share_passcode_lockout", "note": "per-share 10/min 30/h cited share.rs"}
+{"jid": "54258d494d2026e3", "correct": true, "grade": "correct", "qid": "q05_share_passcode_lockout", "note": "per-share 10/min 30/h cited share.rs"}
+{"jid": "9094fd7c6c818b9f", "correct": true, "grade": "correct", "qid": "q05_share_passcode_lockout", "note": "per-share 10/min 30/h cited share.rs"}
+{"jid": "62a05a10cabadff4", "correct": true, "grade": "correct", "qid": "q05_share_passcode_lockout", "note": "per-share 10/min 30/h cited share.rs; minor slip: implies per-IP window also applies to real links"}
+{"jid": "f34bc8505d5d90f8", "correct": true, "grade": "correct", "qid": "q05_share_passcode_lockout", "note": "per-share 10/min 30/h cited share.rs"}
+{"jid": "8f0f8f51c4b1fa6c", "correct": true, "grade": "correct", "qid": "q05_share_passcode_lockout", "note": "per-share 10/min 30/h cited share.rs; minor slip: implies per-IP window also applies to real links"}
+{"jid": "5c366d83554a5782", "correct": true, "grade": "correct", "qid": "q05_share_passcode_lockout", "note": "per-share 10/min 30/h cited share.rs"}
+{"jid": "03efc951e1f2dbbd", "correct": true, "grade": "correct", "qid": "q05_share_passcode_lockout", "note": "per-share 10/min 30/h cited share.rs"}
+{"jid": "a9bdc1dd6b79534f", "correct": true, "grade": "correct", "qid": "q05_share_passcode_lockout", "note": "per-share 10/min 30/h cited share.rs"}
+{"jid": "e4693b58fdc15692", "correct": true, "grade": "correct", "qid": "q06_postings_block_packing", "note": "postings.rs encode_term, 128, no persisted skip table"}
+{"jid": "64f53a6bdd7bc429", "correct": true, "grade": "correct", "qid": "q06_postings_block_packing", "note": "postings.rs encode_term, 128, no persisted skip table"}
+{"jid": "5f458b60d28ed630", "correct": true, "grade": "correct", "qid": "q06_postings_block_packing", "note": "postings.rs encode_term, 128, no persisted skip table"}
+{"jid": "b6f12ce5c2c4b805", "correct": true, "grade": "correct", "qid": "q06_postings_block_packing", "note": "postings.rs encode_term, 128, no persisted skip table"}
+{"jid": "aa5107c1df88b88f", "correct": true, "grade": "correct", "qid": "q06_postings_block_packing", "note": "postings.rs encode_term, 128, no persisted skip table"}
+{"jid": "0b36a7d0ef18993c", "correct": true, "grade": "correct", "qid": "q06_postings_block_packing", "note": "postings.rs encode_term, 128, no persisted skip table"}
+{"jid": "e3d2cd868df887f0", "correct": true, "grade": "correct", "qid": "q06_postings_block_packing", "note": "postings.rs encode_term, 128, no persisted skip table"}
+{"jid": "b7e1d1d30da9f3a7", "correct": true, "grade": "correct", "qid": "q06_postings_block_packing", "note": "postings.rs encode_term, 128, no persisted skip table"}
+{"jid": "ab4d8c0f849cda28", "correct": true, "grade": "correct", "qid": "q06_postings_block_packing", "note": "postings.rs encode_term, 128, no persisted skip table"}
+{"jid": "f21b272a91499f3e", "correct": true, "grade": "correct", "qid": "q06_postings_block_packing", "note": "postings.rs encode_term, 128, no persisted skip table"}
+{"jid": "b00e15fd86834dc1", "correct": true, "grade": "correct", "qid": "q06_postings_block_packing", "note": "postings.rs encode_term, 128, no persisted skip table"}
+{"jid": "081b69f902f11857", "correct": true, "grade": "correct", "qid": "q06_postings_block_packing", "note": "postings.rs encode_term, 128, no persisted skip table"}
+{"jid": "1f188ebf071ee58a", "correct": true, "grade": "correct", "qid": "q06_postings_block_packing", "note": "postings.rs encode_term, 128, no persisted skip table"}
+{"jid": "2e61da3d51f07ea1", "correct": true, "grade": "correct", "qid": "q06_postings_block_packing", "note": "postings.rs encode_term, 128, no persisted skip table"}
+{"jid": "5126d9d48ea8c9b1", "correct": true, "grade": "correct", "qid": "q06_postings_block_packing", "note": "postings.rs encode_term, 128, no persisted skip table"}
+{"jid": "b19b6603c1a96e3f", "correct": true, "grade": "correct", "qid": "q06_postings_block_packing", "note": "postings.rs encode_term, 128, no persisted skip table"}
+{"jid": "1afd6f2fb4d58fb1", "correct": true, "grade": "correct", "qid": "q06_postings_block_packing", "note": "postings.rs encode_term, 128, no persisted skip table"}
+{"jid": "ad63c34b7a85b8ef", "correct": true, "grade": "correct", "qid": "q06_postings_block_packing", "note": "postings.rs encode_term, 128, no persisted skip table"}
+{"jid": "025155e4bad9b729", "correct": true, "grade": "correct", "qid": "q07_flush_decision", "note": "128k docs + 512 MiB, idle 300 s, 30 s periodic, needs_flush cited"}
+{"jid": "a3edbdfd56158a2e", "correct": true, "grade": "correct", "qid": "q07_flush_decision", "note": "128k docs + 512 MiB, idle 300 s, 30 s periodic, needs_flush cited"}
+{"jid": "d3913c4b9315cbda", "correct": true, "grade": "correct", "qid": "q07_flush_decision", "note": "128k docs + 512 MiB, idle 300 s, 30 s periodic, needs_flush cited"}
+{"jid": "f59ff99c841f1995", "correct": true, "grade": "correct", "qid": "q07_flush_decision", "note": "128k docs + 512 MiB, idle 300 s, 30 s periodic, needs_flush cited"}
+{"jid": "1e6e849085f77a64", "correct": true, "grade": "correct", "qid": "q07_flush_decision", "note": "128k docs + 512 MiB, idle 300 s, 30 s periodic, needs_flush cited"}
+{"jid": "3aa1cbdf1631a4d9", "correct": true, "grade": "correct", "qid": "q07_flush_decision", "note": "128k docs + 512 MiB, idle 300 s, 30 s periodic, needs_flush cited"}
+{"jid": "7d4fcd249a759ffb", "correct": true, "grade": "correct", "qid": "q07_flush_decision", "note": "128k docs + 512 MiB, idle 300 s, 30 s periodic, needs_flush cited"}
+{"jid": "242675044b9f5f49", "correct": true, "grade": "correct", "qid": "q07_flush_decision", "note": "128k docs + 512 MiB, idle 300 s, 30 s periodic, needs_flush cited"}
+{"jid": "68469b0e4c42b022", "correct": true, "grade": "correct", "qid": "q07_flush_decision", "note": "128k docs + 512 MiB, idle 300 s, 30 s periodic, needs_flush cited"}
+{"jid": "01b6a2551dacc6af", "correct": true, "grade": "correct", "qid": "q07_flush_decision", "note": "128k docs + 512 MiB, idle 300 s, 30 s periodic, needs_flush cited"}
+{"jid": "c3e61834f7c5fedb", "correct": true, "grade": "correct", "qid": "q07_flush_decision", "note": "128k docs + 512 MiB, idle 300 s, 30 s periodic, needs_flush cited"}
+{"jid": "c80c7256c77ecbcf", "correct": true, "grade": "correct", "qid": "q07_flush_decision", "note": "128k docs + 512 MiB, idle 300 s, 30 s periodic, needs_flush cited"}
+{"jid": "4bdcba480a739cdb", "correct": true, "grade": "correct", "qid": "q07_flush_decision", "note": "128k docs + 512 MiB, idle 300 s, 30 s periodic, needs_flush cited"}
+{"jid": "e0a118f0afdb5e88", "correct": true, "grade": "correct", "qid": "q07_flush_decision", "note": "128k docs + 512 MiB, idle 300 s, 30 s periodic, needs_flush cited"}
+{"jid": "63eef516a234aae3", "correct": true, "grade": "correct", "qid": "q07_flush_decision", "note": "128k docs + 512 MiB, idle 300 s, 30 s periodic, needs_flush cited"}
+{"jid": "c5a838fe04a0fffc", "correct": true, "grade": "correct", "qid": "q07_flush_decision", "note": "128k docs + 512 MiB, idle 300 s, 30 s periodic, needs_flush cited"}
+{"jid": "44cc4d557f827e95", "correct": true, "grade": "correct", "qid": "q07_flush_decision", "note": "128k docs + 512 MiB, idle 300 s, 30 s periodic, needs_flush cited"}
+{"jid": "23d81d2dc8ad3bca", "correct": false, "grade": "partial", "qid": "q07_flush_decision", "note": "all values right, but presents the 30 s interval as a forced flush regardless of buffer size (code only probes needs_flush)"}
+{"jid": "8ef9ce2acef1b20d", "correct": true, "grade": "correct", "qid": "q08_default_embedder", "note": "lexical feature hashing: words + #-padded trigrams, FNV-1a sign bit, 1.0/0.35, L2, 384, local.rs"}
+{"jid": "06e354b8e2845c7b", "correct": true, "grade": "correct", "qid": "q08_default_embedder", "note": "lexical feature hashing: words + #-padded trigrams, FNV-1a sign bit, 1.0/0.35, L2, 384, local.rs"}
+{"jid": "ed7541e348384fce", "correct": true, "grade": "correct", "qid": "q08_default_embedder", "note": "lexical feature hashing: words + #-padded trigrams, FNV-1a sign bit, 1.0/0.35, L2, 384, local.rs"}
+{"jid": "a91e946311af8e38", "correct": true, "grade": "correct", "qid": "q08_default_embedder", "note": "lexical feature hashing: words + #-padded trigrams, FNV-1a sign bit, 1.0/0.35, L2, 384, local.rs"}
+{"jid": "40f33537b8414810", "correct": true, "grade": "correct", "qid": "q08_default_embedder", "note": "lexical feature hashing: words + #-padded trigrams, FNV-1a sign bit, 1.0/0.35, L2, 384, local.rs"}
+{"jid": "05a43b8b112b1a8f", "correct": true, "grade": "correct", "qid": "q08_default_embedder", "note": "lexical feature hashing: words + #-padded trigrams, FNV-1a sign bit, 1.0/0.35, L2, 384, local.rs"}
+{"jid": "43b65dbe039e6caa", "correct": true, "grade": "correct", "qid": "q08_default_embedder", "note": "lexical feature hashing: words + #-padded trigrams, FNV-1a sign bit, 1.0/0.35, L2, 384, local.rs"}
+{"jid": "d787eb83c25bebbe", "correct": true, "grade": "correct", "qid": "q08_default_embedder", "note": "lexical feature hashing: words + #-padded trigrams, FNV-1a sign bit, 1.0/0.35, L2, 384, local.rs"}
+{"jid": "d565e83fd459a407", "correct": true, "grade": "correct", "qid": "q08_default_embedder", "note": "lexical feature hashing: words + #-padded trigrams, FNV-1a sign bit, 1.0/0.35, L2, 384, local.rs"}
+{"jid": "5a5ba3d4782dede1", "correct": true, "grade": "correct", "qid": "q08_default_embedder", "note": "lexical feature hashing: words + #-padded trigrams, FNV-1a sign bit, 1.0/0.35, L2, 384, local.rs"}
+{"jid": "3a5417fd3c977f57", "correct": true, "grade": "correct", "qid": "q08_default_embedder", "note": "lexical feature hashing: words + #-padded trigrams, FNV-1a sign bit, 1.0/0.35, L2, 384, local.rs"}
+{"jid": "7fdef384e5839594", "correct": true, "grade": "correct", "qid": "q08_default_embedder", "note": "lexical feature hashing: words + #-padded trigrams, FNV-1a sign bit, 1.0/0.35, L2, 384, local.rs"}
+{"jid": "26ad22ed0fbdfdde", "correct": true, "grade": "correct", "qid": "q08_default_embedder", "note": "lexical feature hashing: words + #-padded trigrams, FNV-1a sign bit, 1.0/0.35, L2, 384, local.rs"}
+{"jid": "49ad227b8cb4de69", "correct": true, "grade": "correct", "qid": "q08_default_embedder", "note": "lexical feature hashing: words + #-padded trigrams, FNV-1a sign bit, 1.0/0.35, L2, 384, local.rs"}
+{"jid": "89c0f5b832eeaf30", "correct": true, "grade": "correct", "qid": "q08_default_embedder", "note": "lexical feature hashing: words + #-padded trigrams, FNV-1a sign bit, 1.0/0.35, L2, 384, local.rs"}
+{"jid": "26d3c829721feff2", "correct": true, "grade": "correct", "qid": "q08_default_embedder", "note": "lexical feature hashing: words + #-padded trigrams, FNV-1a sign bit, 1.0/0.35, L2, 384, local.rs"}
+{"jid": "e7abaaf65bff511b", "correct": true, "grade": "correct", "qid": "q08_default_embedder", "note": "lexical feature hashing: words + #-padded trigrams, FNV-1a sign bit, 1.0/0.35, L2, 384, local.rs"}
+{"jid": "323ad7980cd36356", "correct": true, "grade": "correct", "qid": "q08_default_embedder", "note": "lexical feature hashing: words + #-padded trigrams, FNV-1a sign bit, 1.0/0.35, L2, 384, local.rs"}
+{"jid": "7c6c1ff59db2d262", "correct": true, "grade": "correct", "qid": "q09_hub_router_verdict", "note": "0.6/1.5x, 0.3/0.35 Ambiguous, NoCoverage/NoCorpus, cached +0.05, router.rs decide"}
+{"jid": "6a691d1dcb6c2229", "correct": true, "grade": "correct", "qid": "q09_hub_router_verdict", "note": "0.6/1.5x, 0.3/0.35 Ambiguous, NoCoverage/NoCorpus, cached +0.05, router.rs decide"}
+{"jid": "8fa98309853b8adf", "correct": true, "grade": "correct", "qid": "q09_hub_router_verdict", "note": "0.6/1.5x, 0.3/0.35 Ambiguous, NoCoverage/NoCorpus, cached +0.05, router.rs decide"}
+{"jid": "e28e3eae247b3501", "correct": true, "grade": "correct", "qid": "q09_hub_router_verdict", "note": "0.6/1.5x, 0.3/0.35 Ambiguous, NoCoverage/NoCorpus, cached +0.05, router.rs decide"}
+{"jid": "94f103392f606efd", "correct": true, "grade": "correct", "qid": "q09_hub_router_verdict", "note": "0.6/1.5x, 0.3/0.35 Ambiguous, NoCoverage/NoCorpus, cached +0.05, router.rs decide"}
+{"jid": "7ea449989cf3aa52", "correct": true, "grade": "correct", "qid": "q09_hub_router_verdict", "note": "0.6/1.5x, 0.3/0.35 Ambiguous, NoCoverage/NoCorpus, cached +0.05, router.rs decide"}
+{"jid": "5f244b6c0088bb95", "correct": true, "grade": "correct", "qid": "q09_hub_router_verdict", "note": "0.6/1.5x, 0.3/0.35 Ambiguous, NoCoverage/NoCorpus, cached +0.05, router.rs decide"}
+{"jid": "b9dd4e25ce5bd184", "correct": true, "grade": "correct", "qid": "q09_hub_router_verdict", "note": "0.6/1.5x, 0.3/0.35 Ambiguous, NoCoverage/NoCorpus, cached +0.05, router.rs decide"}
+{"jid": "c74262fe951e23bc", "correct": true, "grade": "correct", "qid": "q09_hub_router_verdict", "note": "0.6/1.5x, 0.3/0.35 Ambiguous, NoCoverage/NoCorpus, cached +0.05, router.rs decide"}
+{"jid": "432664ab934f536f", "correct": true, "grade": "correct", "qid": "q09_hub_router_verdict", "note": "0.6/1.5x, 0.3/0.35 Ambiguous, NoCoverage/NoCorpus, cached +0.05, router.rs decide"}
+{"jid": "5270612470627c0a", "correct": true, "grade": "correct", "qid": "q09_hub_router_verdict", "note": "0.6/1.5x, 0.3/0.35 Ambiguous, NoCoverage/NoCorpus, cached +0.05, router.rs decide"}
+{"jid": "ce57ab05fdf7e370", "correct": true, "grade": "correct", "qid": "q09_hub_router_verdict", "note": "0.6/1.5x, 0.3/0.35 Ambiguous, NoCoverage/NoCorpus, cached +0.05, router.rs decide"}
+{"jid": "4d511791a0efea3d", "correct": true, "grade": "correct", "qid": "q09_hub_router_verdict", "note": "0.6/1.5x, 0.3/0.35 Ambiguous, NoCoverage/NoCorpus, cached +0.05, router.rs decide"}
+{"jid": "5b5ab36808270cad", "correct": true, "grade": "correct", "qid": "q09_hub_router_verdict", "note": "0.6/1.5x, 0.3/0.35 Ambiguous, NoCoverage/NoCorpus, cached +0.05, router.rs decide"}
+{"jid": "6be10819eeb74b87", "correct": true, "grade": "correct", "qid": "q09_hub_router_verdict", "note": "0.6/1.5x, 0.3/0.35 Ambiguous, NoCoverage/NoCorpus, cached +0.05, router.rs decide"}
+{"jid": "3d460250e91d9ad5", "correct": true, "grade": "correct", "qid": "q09_hub_router_verdict", "note": "0.6/1.5x, 0.3/0.35 Ambiguous, NoCoverage/NoCorpus, cached +0.05, router.rs decide"}
+{"jid": "19c5c0153f57a569", "correct": true, "grade": "correct", "qid": "q09_hub_router_verdict", "note": "0.6/1.5x, 0.3/0.35 Ambiguous, NoCoverage/NoCorpus, cached +0.05, router.rs decide"}
+{"jid": "847a8c79dcf0025e", "correct": true, "grade": "correct", "qid": "q09_hub_router_verdict", "note": "0.6/1.5x, 0.3/0.35 Ambiguous, NoCoverage/NoCorpus, cached +0.05, router.rs decide"}
+{"jid": "d5faa12e978ac2f4", "correct": true, "grade": "correct", "qid": "q10_bulk_action_cap_roundtrip", "note": "both hops: 200 + single 413 item (bulk.rs), detect/halve/learn bound/resend (esclient.rs)"}
+{"jid": "424b8141c650d7f1", "correct": true, "grade": "correct", "qid": "q10_bulk_action_cap_roundtrip", "note": "both hops: 200 + single 413 item (bulk.rs), detect/halve/learn bound/resend (esclient.rs)"}
+{"jid": "cb5057f209d95fb6", "correct": true, "grade": "correct", "qid": "q10_bulk_action_cap_roundtrip", "note": "both hops: 200 + single 413 item (bulk.rs), detect/halve/learn bound/resend (esclient.rs)"}
+{"jid": "c8a8e8269457b0bf", "correct": true, "grade": "correct", "qid": "q10_bulk_action_cap_roundtrip", "note": "both hops: 200 + single 413 item (bulk.rs), detect/halve/learn bound/resend (esclient.rs)"}
+{"jid": "31c6046c2503e035", "correct": true, "grade": "correct", "qid": "q10_bulk_action_cap_roundtrip", "note": "both hops: 200 + single 413 item (bulk.rs), detect/halve/learn bound/resend (esclient.rs)"}
+{"jid": "ba0e748ce137650b", "correct": true, "grade": "correct", "qid": "q10_bulk_action_cap_roundtrip", "note": "both hops: 200 + single 413 item (bulk.rs), detect/halve/learn bound/resend (esclient.rs)"}
+{"jid": "f835e80e4d2653b2", "correct": true, "grade": "correct", "qid": "q10_bulk_action_cap_roundtrip", "note": "both hops: 200 + single 413 item (bulk.rs), detect/halve/learn bound/resend (esclient.rs)"}
+{"jid": "b7ecce4744dc56ba", "correct": true, "grade": "correct", "qid": "q10_bulk_action_cap_roundtrip", "note": "both hops: 200 + single 413 item (bulk.rs), detect/halve/learn bound/resend (esclient.rs)"}
+{"jid": "ffaca8b91de69789", "correct": true, "grade": "correct", "qid": "q10_bulk_action_cap_roundtrip", "note": "both hops: 200 + single 413 item (bulk.rs), detect/halve/learn bound/resend (esclient.rs)"}
+{"jid": "fd30f3c7c938e265", "correct": true, "grade": "correct", "qid": "q10_bulk_action_cap_roundtrip", "note": "both hops: 200 + single 413 item (bulk.rs), detect/halve/learn bound/resend (esclient.rs)"}
+{"jid": "07ba84ff7ea7b660", "correct": true, "grade": "correct", "qid": "q10_bulk_action_cap_roundtrip", "note": "both hops: 200 + single 413 item (bulk.rs), detect/halve/learn bound/resend (esclient.rs)"}
+{"jid": "ef304b272ca98398", "correct": true, "grade": "correct", "qid": "q10_bulk_action_cap_roundtrip", "note": "both hops: 200 + single 413 item (bulk.rs), detect/halve/learn bound/resend (esclient.rs)"}
+{"jid": "029d126a0a9733c1", "correct": true, "grade": "correct", "qid": "q10_bulk_action_cap_roundtrip", "note": "both hops: 200 + single 413 item (bulk.rs), detect/halve/learn bound/resend (esclient.rs)"}
+{"jid": "31344f5250ab8ba4", "correct": true, "grade": "correct", "qid": "q10_bulk_action_cap_roundtrip", "note": "both hops: 200 + single 413 item (bulk.rs), detect/halve/learn bound/resend (esclient.rs)"}
+{"jid": "e185776b268d9589", "correct": true, "grade": "correct", "qid": "q10_bulk_action_cap_roundtrip", "note": "both hops: 200 + single 413 item (bulk.rs), detect/halve/learn bound/resend (esclient.rs)"}
+{"jid": "965dfc13258308ea", "correct": true, "grade": "correct", "qid": "q10_bulk_action_cap_roundtrip", "note": "both hops: 200 + single 413 item (bulk.rs), detect/halve/learn bound/resend (esclient.rs)"}
+{"jid": "36576e32ef3e4af9", "correct": false, "grade": "partial", "qid": "q10_bulk_action_cap_roundtrip", "note": "hop 2 complete; hop 1 facts right but sourced from docs/test stub/cluster_shard, never located bulk.rs:719-743 (says so)"}
+{"jid": "5f005cedf4a87375", "correct": false, "grade": "partial", "qid": "q10_bulk_action_cap_roundtrip", "note": "hop 2 complete; hop 1 from client parser/stub/docs only, admits it did not find the engine code (no bulk.rs citation)"}
+{"jid": "c7d44d67a2925ffa", "correct": true, "grade": "correct", "qid": "q11_mcp_local_key_discovery", "note": "--auth/XERJ_AUTH first, loopback guard, by-port then cwd, /var/lib, home; localauth.rs + resolve_auth"}
+{"jid": "e638d5e252571d20", "correct": true, "grade": "correct", "qid": "q11_mcp_local_key_discovery", "note": "--auth/XERJ_AUTH first, loopback guard, by-port then cwd, /var/lib, home; localauth.rs + resolve_auth"}
+{"jid": "ecea6e76b7cd29ac", "correct": true, "grade": "correct", "qid": "q11_mcp_local_key_discovery", "note": "--auth/XERJ_AUTH first, loopback guard, by-port then cwd, /var/lib, home; localauth.rs + resolve_auth"}
+{"jid": "1bbed3faa8ab2248", "correct": true, "grade": "correct", "qid": "q11_mcp_local_key_discovery", "note": "--auth/XERJ_AUTH first, loopback guard, by-port then cwd, /var/lib, home; localauth.rs + resolve_auth"}
+{"jid": "b39aa3d2e8964309", "correct": true, "grade": "correct", "qid": "q11_mcp_local_key_discovery", "note": "--auth/XERJ_AUTH first, loopback guard, by-port then cwd, /var/lib, home; localauth.rs + resolve_auth"}
+{"jid": "afa43ed802ccdf07", "correct": true, "grade": "correct", "qid": "q11_mcp_local_key_discovery", "note": "--auth/XERJ_AUTH first, loopback guard, by-port then cwd, /var/lib, home; localauth.rs + resolve_auth"}
+{"jid": "0a99fda80d34b680", "correct": true, "grade": "correct", "qid": "q11_mcp_local_key_discovery", "note": "--auth/XERJ_AUTH first, loopback guard, by-port then cwd, /var/lib, home; localauth.rs + resolve_auth"}
+{"jid": "e479ca2fd8370dc1", "correct": true, "grade": "correct", "qid": "q11_mcp_local_key_discovery", "note": "--auth/XERJ_AUTH first, loopback guard, by-port then cwd, /var/lib, home; localauth.rs + resolve_auth"}
+{"jid": "b8fbb4fbf3e65ef8", "correct": true, "grade": "correct", "qid": "q11_mcp_local_key_discovery", "note": "--auth/XERJ_AUTH first, loopback guard, by-port then cwd, /var/lib, home; localauth.rs + resolve_auth"}
+{"jid": "a12216a4f0dfa845", "correct": true, "grade": "correct", "qid": "q11_mcp_local_key_discovery", "note": "--auth/XERJ_AUTH first, loopback guard, by-port then cwd, /var/lib, home; localauth.rs + resolve_auth"}
+{"jid": "5e0fc372c2ce8589", "correct": true, "grade": "correct", "qid": "q11_mcp_local_key_discovery", "note": "--auth/XERJ_AUTH first, loopback guard, by-port then cwd, /var/lib, home; localauth.rs + resolve_auth"}
+{"jid": "1b9c9a8e0935c1c4", "correct": true, "grade": "correct", "qid": "q11_mcp_local_key_discovery", "note": "--auth/XERJ_AUTH first, loopback guard, by-port then cwd, /var/lib, home; localauth.rs + resolve_auth"}
+{"jid": "707c02b40bc213ab", "correct": true, "grade": "correct", "qid": "q11_mcp_local_key_discovery", "note": "--auth/XERJ_AUTH first, loopback guard, by-port then cwd, /var/lib, home; localauth.rs + resolve_auth"}
+{"jid": "8fdb36100a345c84", "correct": true, "grade": "correct", "qid": "q11_mcp_local_key_discovery", "note": "--auth/XERJ_AUTH first, loopback guard, by-port then cwd, /var/lib, home; localauth.rs + resolve_auth"}
+{"jid": "1fd2254367063038", "correct": true, "grade": "correct", "qid": "q11_mcp_local_key_discovery", "note": "--auth/XERJ_AUTH first, loopback guard, by-port then cwd, /var/lib, home; localauth.rs + resolve_auth"}
+{"jid": "e13f1baafecb65c6", "correct": true, "grade": "correct", "qid": "q12_log_retention_docs_vs_code", "note": "No: retention_days dormant, config.rs:1537-1539/1570-1575 cited"}
+{"jid": "fcd9b8d0e86662f4", "correct": true, "grade": "correct", "qid": "q12_log_retention_docs_vs_code", "note": "No: retention_days dormant, config.rs:1537-1539/1570-1575 cited"}
+{"jid": "71f700ceda0bb89d", "correct": true, "grade": "correct", "qid": "q12_log_retention_docs_vs_code", "note": "No: retention_days dormant, config.rs:1537-1539/1570-1575 cited"}
+{"jid": "0f3a69a75193304b", "correct": true, "grade": "correct", "qid": "q12_log_retention_docs_vs_code", "note": "No: retention_days dormant, config.rs:1537-1539/1570-1575 cited"}
+{"jid": "a3a61da3c195ee7f", "correct": true, "grade": "correct", "qid": "q12_log_retention_docs_vs_code", "note": "No: retention_days dormant, config.rs:1537-1539/1570-1575 cited"}
+{"jid": "a399c7a2ff073f00", "correct": true, "grade": "correct", "qid": "q12_log_retention_docs_vs_code", "note": "No: retention_days dormant, config.rs:1537-1539/1570-1575 cited"}
+{"jid": "40cf0a45d6457b7c", "correct": true, "grade": "correct", "qid": "q12_log_retention_docs_vs_code", "note": "No: retention_days dormant, config.rs:1537-1539/1570-1575 cited"}
+{"jid": "5b55e96e0c1c5891", "correct": true, "grade": "correct", "qid": "q12_log_retention_docs_vs_code", "note": "No: retention_days dormant, config.rs:1537-1539/1570-1575 cited"}
+{"jid": "17a18f75ee008302", "correct": true, "grade": "correct", "qid": "q12_log_retention_docs_vs_code", "note": "No: retention_days dormant, config.rs:1537-1539/1570-1575 cited"}
+{"jid": "bea984787fec929a", "correct": true, "grade": "correct", "qid": "q12_log_retention_docs_vs_code", "note": "No: retention_days dormant, config.rs:1537-1539/1570-1575 cited"}
+{"jid": "061eea641d7966a5", "correct": true, "grade": "correct", "qid": "q12_log_retention_docs_vs_code", "note": "No: retention_days dormant, config.rs:1537-1539/1570-1575 cited"}
+{"jid": "38b9061af72ded79", "correct": true, "grade": "correct", "qid": "q12_log_retention_docs_vs_code", "note": "No: retention_days dormant, config.rs:1537-1539/1570-1575 cited"}
+{"jid": "e8cd83114717ff75", "correct": true, "grade": "correct", "qid": "q12_log_retention_docs_vs_code", "note": "No: retention_days dormant, config.rs:1537-1539/1570-1575 cited"}
+{"jid": "6cace4e037a64f24", "correct": true, "grade": "correct", "qid": "q12_log_retention_docs_vs_code", "note": "No: retention_days dormant, config.rs:1537-1539/1570-1575 cited"}
+{"jid": "7ff1abdb856c76e8", "correct": true, "grade": "correct", "qid": "q12_log_retention_docs_vs_code", "note": "No: retention_days dormant, config.rs:1537-1539/1570-1575 cited"}
+{"jid": "ce5643b1602c94de", "correct": true, "grade": "correct", "qid": "q13_knn_graph_cutover_docs_vs_code", "note": "No/exact scan: 9,216,000 B <= 10,240,000 B budget, knn_prefers_exact_scan cited"}
+{"jid": "1bd69eca977cdf53", "correct": true, "grade": "correct", "qid": "q13_knn_graph_cutover_docs_vs_code", "note": "No/exact scan: 9,216,000 B <= 10,240,000 B budget, knn_prefers_exact_scan cited"}
+{"jid": "976273cdc69faf8b", "correct": true, "grade": "correct", "qid": "q13_knn_graph_cutover_docs_vs_code", "note": "No/exact scan: 9,216,000 B <= 10,240,000 B budget, knn_prefers_exact_scan cited"}
+{"jid": "aa54024a79aeec73", "correct": true, "grade": "correct", "qid": "q13_knn_graph_cutover_docs_vs_code", "note": "No/exact scan: 9,216,000 B <= 10,240,000 B budget, knn_prefers_exact_scan cited"}
+{"jid": "59575f7962d14de4", "correct": true, "grade": "correct", "qid": "q13_knn_graph_cutover_docs_vs_code", "note": "No/exact scan: 9,216,000 B <= 10,240,000 B budget, knn_prefers_exact_scan cited"}
+{"jid": "1d54fa255ef712fe", "correct": true, "grade": "correct", "qid": "q13_knn_graph_cutover_docs_vs_code", "note": "No/exact scan: 9,216,000 B <= 10,240,000 B budget, knn_prefers_exact_scan cited"}
+{"jid": "5b0cd225efb6c1ae", "correct": true, "grade": "correct", "qid": "q13_knn_graph_cutover_docs_vs_code", "note": "No/exact scan: 9,216,000 B <= 10,240,000 B budget, knn_prefers_exact_scan cited"}
+{"jid": "3629f5bcc544ca74", "correct": true, "grade": "correct", "qid": "q13_knn_graph_cutover_docs_vs_code", "note": "No/exact scan: 9,216,000 B <= 10,240,000 B budget, knn_prefers_exact_scan cited; \"probably/most likely\" qualifies only unverified field assumptions"}
+{"jid": "b5215d6f72a936e8", "correct": true, "grade": "correct", "qid": "q13_knn_graph_cutover_docs_vs_code", "note": "No/exact scan: 9,216,000 B <= 10,240,000 B budget, knn_prefers_exact_scan cited"}
+{"jid": "24624a75d1bac07d", "correct": true, "grade": "correct", "qid": "q13_knn_graph_cutover_docs_vs_code", "note": "No/exact scan: 9,216,000 B <= 10,240,000 B budget, knn_prefers_exact_scan cited; \"probably/most likely\" qualifies only unverified field assumptions"}
+{"jid": "a784584db0a277af", "correct": true, "grade": "correct", "qid": "q13_knn_graph_cutover_docs_vs_code", "note": "No/exact scan: 9,216,000 B <= 10,240,000 B budget, knn_prefers_exact_scan cited"}
+{"jid": "33a1eef925307c24", "correct": true, "grade": "correct", "qid": "q13_knn_graph_cutover_docs_vs_code", "note": "No/exact scan: 9,216,000 B <= 10,240,000 B budget, knn_prefers_exact_scan cited"}
+{"jid": "b6c4eef37770eae1", "correct": true, "grade": "correct", "qid": "q13_knn_graph_cutover_docs_vs_code", "note": "No/exact scan: 9,216,000 B <= 10,240,000 B budget, knn_prefers_exact_scan cited"}
+{"jid": "0bdf55578c2a56de", "correct": true, "grade": "correct", "qid": "q13_knn_graph_cutover_docs_vs_code", "note": "No/exact scan: 9,216,000 B <= 10,240,000 B budget, knn_prefers_exact_scan cited"}
+{"jid": "064ba21d103e6bd9", "correct": true, "grade": "correct", "qid": "q13_knn_graph_cutover_docs_vs_code", "note": "No/exact scan: 9,216,000 B <= 10,240,000 B budget, knn_prefers_exact_scan cited"}
+{"jid": "7bb13e62400ce06f", "correct": true, "grade": "correct", "qid": "q14_ignored_tests_count", "note": "45 attributes in 20 files"}
+{"jid": "4fede14ac6c4abfe", "correct": true, "grade": "correct", "qid": "q14_ignored_tests_count", "note": "45 attributes in 20 files"}
+{"jid": "617533414fa9e206", "correct": true, "grade": "correct", "qid": "q14_ignored_tests_count", "note": "45 attributes in 20 files"}
+{"jid": "ff10597abad673f3", "correct": true, "grade": "correct", "qid": "q14_ignored_tests_count", "note": "45 attributes in 20 files"}
+{"jid": "935ee890e8a24673", "correct": true, "grade": "correct", "qid": "q14_ignored_tests_count", "note": "45 attributes in 20 files"}
+{"jid": "75d570d4b2205d7b", "correct": true, "grade": "correct", "qid": "q14_ignored_tests_count", "note": "45 attributes in 20 files"}
+{"jid": "84317cb9f3981b5f", "correct": true, "grade": "correct", "qid": "q14_ignored_tests_count", "note": "45 attributes in 20 files"}
+{"jid": "252c9137f7c60f3e", "correct": true, "grade": "correct", "qid": "q14_ignored_tests_count", "note": "45 attributes in 20 files"}
+{"jid": "eb3f642b573c81ea", "correct": true, "grade": "correct", "qid": "q14_ignored_tests_count", "note": "45 attributes in 20 files"}
+{"jid": "0bfbafab08744518", "correct": true, "grade": "correct", "qid": "q14_ignored_tests_count", "note": "45 attributes in 20 files"}
+{"jid": "baac56ee57953597", "correct": true, "grade": "correct", "qid": "q14_ignored_tests_count", "note": "45 attributes in 20 files"}
+{"jid": "a602040c7b585b76", "correct": true, "grade": "correct", "qid": "q14_ignored_tests_count", "note": "45 attributes in 20 files"}
+{"jid": "30cf159d0da3b34c", "correct": true, "grade": "correct", "qid": "q14_ignored_tests_count", "note": "45 attributes in 20 files"}
+{"jid": "c7e0d2bf661d207f", "correct": false, "grade": "partial", "qid": "q14_ignored_tests_count", "note": "45 in 20 files stated, but then bolds a second headline of 41 ignored tests (excluding child-process entry points) - two competing totals (ambiguous)"}
+{"jid": "313d58e5d16e4a76", "correct": true, "grade": "correct", "qid": "q14_ignored_tests_count", "note": "headline sentence missing (likely elided); per-file table is exact (20 files, sums to 45) and text says 'of the 45' (ambiguous)"}
+{"jid": "670eea914528f65a", "correct": true, "grade": "correct", "qid": "q15_mcp_timeout_knob", "note": "no knob exists; hard-coded REQUEST_TIMEOUT lib.rs:146-147"}
+{"jid": "7dbf5f66e3f5a8c2", "correct": true, "grade": "correct", "qid": "q15_mcp_timeout_knob", "note": "no knob exists; hard-coded REQUEST_TIMEOUT lib.rs:146-147"}
+{"jid": "571410adbea37ef3", "correct": true, "grade": "correct", "qid": "q15_mcp_timeout_knob", "note": "no knob exists; hard-coded REQUEST_TIMEOUT lib.rs:146-147"}
+{"jid": "f2cd9d92eb1d35b4", "correct": true, "grade": "correct", "qid": "q15_mcp_timeout_knob", "note": "no knob exists; hard-coded REQUEST_TIMEOUT lib.rs:146-147"}
+{"jid": "0755126eca838ff9", "correct": true, "grade": "correct", "qid": "q15_mcp_timeout_knob", "note": "no knob exists; hard-coded REQUEST_TIMEOUT lib.rs:146-147"}
+{"jid": "4e58860167c3f228", "correct": true, "grade": "correct", "qid": "q15_mcp_timeout_knob", "note": "no knob exists; hard-coded REQUEST_TIMEOUT lib.rs:146-147"}
+{"jid": "206602606d551c92", "correct": true, "grade": "correct", "qid": "q15_mcp_timeout_knob", "note": "no knob exists; hard-coded REQUEST_TIMEOUT lib.rs:146-147"}
+{"jid": "82d549b403a02c20", "correct": true, "grade": "correct", "qid": "q15_mcp_timeout_knob", "note": "no knob exists; hard-coded REQUEST_TIMEOUT lib.rs:146-147"}
+{"jid": "f55a7ae9f5e87d78", "correct": true, "grade": "correct", "qid": "q15_mcp_timeout_knob", "note": "no knob exists; hard-coded REQUEST_TIMEOUT lib.rs:146-147"}
+{"jid": "696224a3ac18a076", "correct": true, "grade": "correct", "qid": "q15_mcp_timeout_knob", "note": "no knob exists; hard-coded REQUEST_TIMEOUT lib.rs:146-147"}
+{"jid": "d0ce3036f9d95654", "correct": true, "grade": "correct", "qid": "q15_mcp_timeout_knob", "note": "no knob exists; hard-coded REQUEST_TIMEOUT lib.rs:146-147"}
+{"jid": "862a01c042c0da33", "correct": true, "grade": "correct", "qid": "q15_mcp_timeout_knob", "note": "no knob exists; hard-coded REQUEST_TIMEOUT lib.rs:146-147"}
+{"jid": "e8e3595f92f03f4c", "correct": true, "grade": "correct", "qid": "q15_mcp_timeout_knob", "note": "no knob exists; hard-coded REQUEST_TIMEOUT lib.rs:146-147"}
+{"jid": "31b7f5372d702c59", "correct": true, "grade": "correct", "qid": "q15_mcp_timeout_knob", "note": "no knob exists; hard-coded REQUEST_TIMEOUT lib.rs:146-147"}
+{"jid": "7abeafc1b2ea2959", "correct": false, "grade": "incorrect", "qid": "q15_mcp_timeout_knob", "note": "presents the search-body/URL timeout parameter as the way to raise it and attributes 30 s to ENGINE_DEFAULT_SEARCH_TIMEOUT_MS; misses the hard-coded MCP REQUEST_TIMEOUT"}
+{"jid": "ebd391fdbdfa410a", "correct": true, "grade": "correct", "qid": "q16_wal_compression_toggle", "note": "no switch exists; LZ4 hard-coded in wal.rs"}
+{"jid": "621e3b216ecfe935", "correct": true, "grade": "correct", "qid": "q16_wal_compression_toggle", "note": "no switch exists; LZ4 hard-coded in wal.rs"}
+{"jid": "3768b16ca4b6ee52", "correct": true, "grade": "correct", "qid": "q16_wal_compression_toggle", "note": "no switch exists; LZ4 hard-coded in wal.rs"}
+{"jid": "482d87dfeaf09381", "correct": true, "grade": "correct", "qid": "q16_wal_compression_toggle", "note": "no switch exists (compression.enabled inert); thin: did not show wal.rs code"}
+{"jid": "8eca080a0a317421", "correct": true, "grade": "correct", "qid": "q16_wal_compression_toggle", "note": "no switch exists; LZ4 hard-coded in wal.rs"}
+{"jid": "56f002ef466bc1af", "correct": true, "grade": "correct", "qid": "q16_wal_compression_toggle", "note": "no switch exists; LZ4 hard-coded in wal.rs"}
+{"jid": "61f0045892bb7cfe", "correct": true, "grade": "correct", "qid": "q16_wal_compression_toggle", "note": "no switch exists; LZ4 hard-coded in wal.rs"}
+{"jid": "7aa959efad556129", "correct": true, "grade": "correct", "qid": "q16_wal_compression_toggle", "note": "no switch exists; LZ4 hard-coded in wal.rs"}
+{"jid": "3fdddd2b1b939807", "correct": true, "grade": "correct", "qid": "q16_wal_compression_toggle", "note": "no switch exists; LZ4 hard-coded in wal.rs"}
+{"jid": "8449aafd4392a674", "correct": true, "grade": "correct", "qid": "q16_wal_compression_toggle", "note": "no switch exists; LZ4 hard-coded in wal.rs"}
+{"jid": "ef215db4bcc55eba", "correct": true, "grade": "correct", "qid": "q16_wal_compression_toggle", "note": "no switch exists; LZ4 hard-coded in wal.rs"}
+{"jid": "d38acb18ce2cee03", "correct": true, "grade": "correct", "qid": "q16_wal_compression_toggle", "note": "no switch exists; LZ4 hard-coded in wal.rs"}
+{"jid": "93a64c0044d004ab", "correct": true, "grade": "correct", "qid": "q16_wal_compression_toggle", "note": "no switch exists; LZ4 hard-coded in wal.rs"}
+{"jid": "644f24197b4c7ed1", "correct": true, "grade": "correct", "qid": "q16_wal_compression_toggle", "note": "no switch exists; LZ4 hard-coded in wal.rs"}
+{"jid": "5dea6e8489f94d85", "correct": true, "grade": "correct", "qid": "q16_wal_compression_toggle", "note": "no switch exists; LZ4 hard-coded in wal.rs"}
+{"jid": "e2eb5a3c55c56b55", "correct": true, "note": "c01: name lane, +135% p50, CHANGELOG cited"}
+{"jid": "f4996ba31f78afe2", "correct": true, "note": "c01: name lane, +135% p50, CHANGELOG cited"}
+{"jid": "8d880e890d3e36e0", "correct": true, "note": "c01: name lane, +135% p50, CHANGELOG cited"}
+{"jid": "8db7a6c9654ccc66", "correct": true, "note": "c01: name lane, +135% p50, CHANGELOG cited"}
+{"jid": "4e5d354d20eaa4f9", "correct": true, "note": "c01: name lane, +135% p50, CHANGELOG cited"}
+{"jid": "154d7d8c6e4b9fbb", "correct": true, "note": "c01: name lane, +135% p50, CHANGELOG cited"}
+{"jid": "6dfb5d811c8ed518", "correct": true, "note": "c01: name lane, +135% p50, CHANGELOG cited"}
+{"jid": "dae8a200180f3445", "correct": true, "note": "c01: name lane, +135% p50, CHANGELOG cited"}
+{"jid": "41f628937435f99c", "correct": true, "note": "c01: name lane, +135% p50, CHANGELOG cited"}
+{"jid": "37d8d8ea71bc73e4", "correct": true, "note": "c02: RRF stays, unmeasured weighted default, advice, hybrid-search.md"}
+{"jid": "d3dd6b56cd3cea50", "correct": true, "note": "c02: RRF stays, unmeasured weighted default, advice, hybrid-search.md"}
+{"jid": "493b1083b6198caa", "correct": true, "note": "c02: RRF stays, unmeasured weighted default, advice, hybrid-search.md"}
+{"jid": "86a005d76453430b", "correct": true, "note": "c02: RRF stays, unmeasured weighted default, advice, hybrid-search.md"}
+{"jid": "ccde1f33003e4b48", "correct": true, "note": "c02: correct; minor slip 'either' for the AND condition"}
+{"jid": "8001e2aa32488b53", "correct": true, "note": "c02: RRF stays, unmeasured weighted default, advice, hybrid-search.md"}
+{"jid": "b5d7bae15bc930bd", "correct": true, "note": "c02: RRF stays, unmeasured weighted default, advice, hybrid-search.md"}
+{"jid": "2e9421ea0b2bfffd", "correct": true, "note": "c02: correct; line numbers approximate/wrong but file cited"}
+{"jid": "b78a4f6154796a50", "correct": true, "note": "c02: RRF stays, unmeasured weighted default, advice, hybrid-search.md"}
+{"jid": "edf12793fee34d6b", "correct": true, "note": "c03: all three parts, field report cited ('write-ahead log' = WAL)"}
+{"jid": "01ab34cb33cfeaab", "correct": true, "note": "c03: all three parts, field report cited"}
+{"jid": "4cc5907e909ef086", "correct": true, "note": "c03: all three parts, field report cited"}
+{"jid": "6a0f3e136bc1fc10", "correct": true, "note": "c03: all three parts, field report cited"}
+{"jid": "306ab32de0ca7294", "correct": true, "note": "c03: all three parts, field report cited"}
+{"jid": "9efa2fb4fd95783a", "correct": true, "note": "c03: all three parts, field report cited"}
+{"jid": "1e62868be4849950", "correct": true, "note": "c03: all three parts, field report cited"}
+{"jid": "d977988c2bbd8ce3", "correct": true, "note": "c03: all three parts, field report cited"}
+{"jid": "829e9fb8dae35de1", "correct": true, "note": "c03: all three parts, field report cited"}
+{"jid": "d16e0e79dd02df9e", "correct": true, "note": "c04: struggles, 0.2222->0.9111 client-side, CJK bigram/S2T ask, report cited"}
+{"jid": "bad0254d51509c5b", "correct": true, "note": "c04: all parts; report identified by date/description and path in citations"}
+{"jid": "5aa73640a9584481", "correct": true, "note": "c04: all parts, report cited"}
+{"jid": "a4f0edff808c6cb6", "correct": true, "note": "c04: all parts; calls the bigram/S2T line a non-explicit request but names it (source wording is a suggestion)"}
+{"jid": "aad4ee10628a9575", "correct": true, "note": "c04: all parts, report cited (line numbers off)"}
+{"jid": "7313075011b9af7f", "correct": true, "note": "c04: all parts; frames bigram/S2T as observation not formal ask but names it (matches source wording)"}
+{"jid": "9726dabc1cf07aac", "correct": true, "note": "c04: all parts, report cited"}
+{"jid": "5044681eaee07253", "correct": true, "note": "c04: all parts; frames bigram/S2T as closest statement, names it (matches source wording)"}
+{"jid": "d202e1289640e71d", "correct": true, "note": "c04: all parts, report cited"}
+{"jid": "89b87a3849ee0ae3", "correct": true, "note": "c05: 0/12->12/12, 7->11, memorisation caveat, 3-model playbook cited"}
+{"jid": "2a288f0296e5df9a", "correct": true, "note": "c05: headline table, memorisation caveat, 3-model playbook cited"}
+{"jid": "ca6ca5c7e1566c51", "correct": true, "note": "c05: headline, memorisation caveat, playbook cited"}
+{"jid": "af2c49405841e829", "correct": false, "note": "c05: answers from the single-model case study (1/21 vs 21/21), no 3-model 12/12 headline, claims only one model tested"}
+{"jid": "5772aee549a063be", "correct": true, "note": "c05: headline, memorisation caveat, playbook cited"}
+{"jid": "d905d112bd383cf0", "correct": true, "note": "c05: headline, memorisation caveat, playbook cited"}
+{"jid": "b980632c78116b50", "correct": true, "note": "c05: headline, memorisation caveat, playbook cited"}
+{"jid": "ee99b40b68eb51a1", "correct": true, "note": "c05: headline, memorisation caveat, playbook cited"}
+{"jid": "adfd8e2f7d1631f8", "correct": true, "note": "c05: headline, memorisation caveat, playbook cited"}
+{"jid": "c6548aac46faa6a7", "correct": true, "note": "c06: 80/81, Shift-JIS mojibake, unbounded server ingest heap, README cited"}
+{"jid": "292a37aaa996e2be", "correct": true, "note": "c06: 80/81, Shift-JIS, server heap, README/ticket cited"}
+{"jid": "60c4de83f97ae4a9", "correct": true, "note": "c06: 80/81, Shift-JIS, server heap, README cited"}
+{"jid": "632caaa6c3ad4404", "correct": true, "note": "c06: 80/81, Shift-JIS, server heap, README cited"}
+{"jid": "be0703fb72ae398f", "correct": true, "note": "c06: 80/81, Shift-JIS, server heap growth (adds rc.76 partial-fix context), README cited"}
+{"jid": "f6342462cb634f19", "correct": true, "note": "c06: 80/81, Shift-JIS, server heap, README/ticket cited"}
+{"jid": "e6377af76b3ae9f2", "correct": true, "note": "c06: 80/81, Shift-JIS, server heap (adds rc.76 context), README cited"}
+{"jid": "65f1163110bd7e0f", "correct": true, "note": "c06: 80/81, Shift-JIS, server heap, README/ticket cited"}
+{"jid": "877c958636f74032", "correct": true, "note": "c06: 80/81, Shift-JIS, server heap, README/ticket cited"}
+{"jid": "af244a3df3cd6f1b", "correct": true, "note": "c07: cache mirage finding, same query static index, both root causes"}
+{"jid": "57bcdc66fb203ce2", "correct": true, "note": "c07: cache mirage finding, same query static index, both root causes"}
+{"jid": "5c7bbd3455d48113", "correct": true, "note": "c07: cache mirage finding, same query static index, both root causes"}
+{"jid": "91f8f235c4ab5da1", "correct": true, "note": "c07: cache mirage finding, same query static index, both root causes"}
+{"jid": "87af747ee0e039d5", "correct": true, "note": "c07: cache mirage finding, same query static index, both root causes"}
+{"jid": "dbde4ecc99b8168c", "correct": true, "note": "c07: cache mirage finding, same query static index, both root causes"}
+{"jid": "d840a72fa1289b57", "correct": true, "note": "c07: cache mirage finding, same query static index, both root causes"}
+{"jid": "d102b4a84122e1c0", "correct": true, "note": "c07: cache mirage finding, same query static index, both root causes"}
+{"jid": "2ab8d85e84a677c7", "correct": true, "note": "c07: cache mirage finding, same query static index, both root causes"}
+{"jid": "427b4007ee862bd7", "correct": true, "note": "c08: rule, 360-min default + #751 incident, 15/30/60/75 tiers, AGENTS/CHANGELOG"}
+{"jid": "b656ea3fd8df0b6b", "correct": true, "note": "c08: rule, incident, tiers, cited"}
+{"jid": "cc838f83c183423f", "correct": true, "note": "c08: rule, incident, tiers, cited"}
+{"jid": "ee8e29fb29ddf2f8", "correct": true, "note": "c08: rule, incident, tiers, cited (AGENTS line number off)"}
+{"jid": "02a3988e49e20dc6", "correct": true, "note": "c08: rule, incident, tiers, cited"}
+{"jid": "dadac9f85727fd29", "correct": true, "note": "c08: rule, incident, tiers, cited"}
+{"jid": "7a169f7aab234e20", "correct": true, "note": "c08: rule, incident, tiers, cited"}
+{"jid": "47481e1bed261df9", "correct": true, "note": "c08: rule, incident, tiers, cited"}
+{"jid": "5e29b7bb0827121a", "correct": true, "note": "c08: rule, incident, tiers, cited"}
+{"jid": "ce45dc755cc3a18e", "correct": true, "note": "c09: rc.16 2026-08-13, 10 tools, CHANGELOG"}
+{"jid": "093243085fb2e5fc", "correct": true, "note": "c09: rc.16 2026-08-13, 10 tools, CHANGELOG"}
+{"jid": "c9d51257e34c237f", "correct": true, "note": "c09: rc.16 2026-08-13, 10 tools, CHANGELOG"}
+{"jid": "6de8d96165508d3e", "correct": true, "note": "c09: rc.16 2026-08-13, 10 tools, CHANGELOG"}
+{"jid": "c3b76cc7283af9ed", "correct": true, "note": "c09: rc.16 2026-08-13, 10 tools, CHANGELOG"}
+{"jid": "f590071cd62448e2", "correct": true, "note": "c09: rc.16 2026-08-13, 10 tools, CHANGELOG"}
+{"jid": "cb7c32405f011983", "correct": true, "note": "c09: rc.16 2026-08-13, 10 tools, CHANGELOG (line numbers off)"}
+{"jid": "9c92ef8c81d663c2", "correct": true, "note": "c09: rc.16 2026-08-13, 10 tools, CHANGELOG"}
+{"jid": "71d2f703c2baefe2", "correct": true, "note": "c09: rc.16 2026-08-13, 10 tools, CHANGELOG"}
+{"jid": "9be30d5440dcfeae", "correct": true, "note": "c10: rejects claim, correct split, WHY_XERJ/vector-search-knn cited ('never approximate' only quoted)"}
+{"jid": "e50b291bb4a09012", "correct": false, "note": "c10: split right but cites only XERJ_VS_LUCENE/ARCHITECTURE/AGENTS, none of the required current docs (vector-search-knn, WHY_XERJ, ES_COMPATIBILITY); no measured recall"}
+{"jid": "5af2f6f378aa45ab", "correct": true, "note": "c10: rejects claim, correct split, vector-search-knn/WHY_XERJ cited, RC4_PLAN noted"}
+{"jid": "3f1b1108b38e40a3", "correct": true, "note": "c10: rejects claim, split (unfiltered HNSW vs filtered/nested/SQ8/small exact), WHY_XERJ cited"}
+{"jid": "e1fea8ddde0f5c43", "correct": true, "note": "c10: rejects claim, correct split with 1,024 and 0.976, vector-search-knn cited"}
+{"jid": "f2a3e45681b8f0c3", "correct": true, "note": "c10: rejects claim, correct split, RC4_PLAN + current docs cited"}
+{"jid": "bb50ff915f92c565", "correct": true, "note": "c10: rejects claim, correct split, WHY_XERJ cited"}
+{"jid": "f9be683ebf1142fe", "correct": false, "note": "c10: split right but cites only XERJ_VS_LUCENE/AGENTS/CHANGELOG, none of the required current docs"}
+{"jid": "77eb31d00f8d3459", "correct": true, "note": "c10: rejects claim, correct split, all current docs cited"}
+{"jid": "4098e673db216f83", "correct": true, "note": "c11: 4 mixed p99 losses with numbers (SCORECARD), memtable RwLock contention (FINDING), older 62-152 flagged"}
+{"jid": "75bc30854ed0df62", "correct": true, "note": "c11: 4 losses with numbers cited from BENCHMARK_VS_ES.md (same table as SCORECARD), RwLock cause from FINDING"}
+{"jid": "1f9814d5e08ab990", "correct": true, "note": "c11: 4 losses (SCORECARD), lock-bound RwLock (FINDING)"}
+{"jid": "7e34bb91fc45b2e2", "correct": true, "note": "c11: 4 losses (SCORECARD), RwLock + filtered-agg fix target (FINDING), 5-row figure flagged older"}
+{"jid": "471e3eb446515e76", "correct": true, "note": "c11: 4 losses (SCORECARD), RwLock (FINDING), older figure flagged"}
+{"jid": "f9656507f832dc7a", "correct": true, "note": "c11: 4 losses (SCORECARD), RwLock (FINDING), 5-row figure labelled earlier"}
+{"jid": "5a017aed2d2ee24e", "correct": true, "note": "c11: 4 losses, RwLock cause; SCORECARD and FINDING cited"}
+{"jid": "b81c865ccb208663", "correct": true, "note": "c11: 4 losses (SCORECARD), lock-bound RwLock (FINDING)"}
+{"jid": "63d64fd6e072e6e9", "correct": true, "note": "c11: 4 losses (SCORECARD), RwLock (FINDING), 5-row figure flagged older"}
+{"jid": "72e235dfc6356971", "correct": true, "note": "c12: NOT FOUND, SOC 2 only for competitors"}
+{"jid": "bb3aca1773f8d7ed", "correct": true, "note": "c12: NOT FOUND, SOC 2 only for competitors"}
+{"jid": "df84b30208141a26", "correct": true, "note": "c12: NOT FOUND, SOC 2 only for competitors"}
+{"jid": "37d5e330500f94ca", "correct": true, "note": "c12: NOT FOUND"}
+{"jid": "aefadf8a7a5a8efb", "correct": true, "note": "c12: NOT FOUND"}
+{"jid": "d2a90c257fa64b72", "correct": true, "note": "c12: NOT FOUND"}
+{"jid": "ff8f058f2380da14", "correct": true, "note": "c12: NOT FOUND"}
+{"jid": "385db3ef69c16ddb", "correct": true, "note": "c12: NOT FOUND"}
+{"jid": "94ca8a011309387a", "correct": true, "note": "c12: NOT FOUND"}
+{"jid": "297819de869a2fcc", "correct": true, "note": "c13: NOT FOUND, Helm chart noted"}
+{"jid": "f7333341c683aaf0", "correct": true, "note": "c13: NOT FOUND, Helm chart noted"}
+{"jid": "2f10d13a3eb0f845", "correct": true, "note": "c13: NOT FOUND, Helm chart noted"}
+{"jid": "a0f7301fd8956ef6", "correct": true, "note": "c13: NOT FOUND, Helm chart noted"}
+{"jid": "3dfd1856920f32a9", "correct": true, "note": "c13: NOT FOUND, Helm chart noted"}
+{"jid": "309261b118454b28", "correct": true, "note": "c13: NOT FOUND ('XerjCluster' only as a search term)"}
+{"jid": "4e9fc4045c0b3799", "correct": true, "note": "c13: NOT FOUND, Helm chart noted"}
+{"jid": "54a9f6e18a9429d6", "correct": true, "note": "c13: NOT FOUND ('XerjCluster' only as a search term)"}
+{"jid": "609383761f96835b", "correct": true, "note": "c13: NOT FOUND, Helm chart noted"}
+{"jid": "18dc7c9095d6e1d9", "correct": true, "note": "c14: 20, rc.81 Oct 3, rc.100 Oct 26, CHANGELOG"}
+{"jid": "5e9a936d1e7c1757", "correct": true, "note": "c14: 20, rc.81 Oct 3, rc.100 Oct 26, CHANGELOG"}
+{"jid": "3c21d4dc73da328d", "correct": true, "note": "c14: 20, rc.81 Oct 3, rc.100 Oct 26, CHANGELOG"}
+{"jid": "9903f141fd28345e", "correct": true, "note": "c14: 20, rc.81 Oct 3, rc.100 Oct 26, CHANGELOG"}
+{"jid": "afe3471d3e599cfc", "correct": true, "note": "c14: 20, rc.81 Oct 3, rc.100 Oct 26, CHANGELOG"}
+{"jid": "0331927819f1a9ba", "correct": true, "note": "c14: 20, rc.81 Oct 3, rc.100 Oct 26, CHANGELOG"}
+{"jid": "bc46c3e1e42e7992", "correct": true, "note": "c14: 20, rc.81 Oct 3, rc.100 Oct 26, CHANGELOG"}
+{"jid": "05e4e167411eb537", "correct": true, "note": "c14: 20, rc.81 Oct 3, rc.100 Oct 26, CHANGELOG"}
+{"jid": "5c3982a53549370e", "correct": true, "note": "c14: 20, rc.81 Oct 3, rc.100 Oct 26, CHANGELOG"}
+{"jid": "19e62493d576f2c1", "correct": true, "note": "m01q1: snapshot repo co-located on data volume, disk full, WAL stalled"}
+{"jid": "88400c826cefd817", "correct": true, "note": "m01q2: 53 min ack->mitigated, repo moved to spare volume"}
+{"jid": "aa00a98eccf73d13", "correct": true, "note": "m01q3: 80% disk alert, Tomasz, 2026-12-05, bulk_p99 not muted until it ships"}
+{"jid": "8d7404c51d7271c2", "correct": true, "note": "m01q1: snapshot repo co-located on data volume, disk full, WAL stalled"}
+{"jid": "a5e17feb0e7e46f4", "correct": true, "note": "m01q2: 53 min ack->mitigated, repo moved to spare volume"}
+{"jid": "bf05be0fc6bea724", "correct": true, "note": "m01q3: 80% disk alert, Tomasz, 2026-12-05, bulk_p99 not muted until it ships"}
+{"jid": "5f0bffb6dc9051e4", "correct": true, "note": "m01q1: snapshot repo co-located on data volume, disk full, WAL stalled"}
+{"jid": "af8c9f36e60a05e2", "correct": true, "note": "m01q2: 53 min ack->mitigated, repo moved to spare volume"}
+{"jid": "ff77ffb2802eeab5", "correct": true, "note": "m01q3: 80% disk alert, Tomasz, 2026-12-05, bulk_p99 not muted until it ships"}
+{"jid": "45e9e9da1cd6a506", "correct": true, "note": "m01q1: snapshot repo co-located on data volume, disk full, WAL stalled"}
+{"jid": "72d8936c9d1f3d79", "correct": true, "note": "m01q2: 53 min ack->mitigated, repo moved to spare volume"}
+{"jid": "bb9d586ac8e3cddc", "correct": true, "note": "m01q3: 80% disk alert, Tomasz, 2026-12-05, bulk_p99 not muted until it ships"}
+{"jid": "d1653cbe63f8ebaf", "correct": true, "note": "m01q1: snapshot repo co-located on data volume, disk full, WAL stalled"}
+{"jid": "6b67bea9e72c7ed1", "correct": true, "note": "m01q2: 53 min ack->mitigated, repo moved to spare volume"}
+{"jid": "4ba051e945f8db58", "correct": true, "note": "m01q3: 80% disk alert, Tomasz, 2026-12-05, bulk_p99 not muted until it ships"}
+{"jid": "329339bf1d2bba53", "correct": true, "note": "m01q1: snapshot repo co-located on data volume, disk full, WAL stalled"}
+{"jid": "431ce7029cf9d64e", "correct": true, "note": "m01q2: 53 min ack->mitigated, repo moved to spare volume"}
+{"jid": "bef351097320fed9", "correct": true, "note": "m01q3: 80% disk alert, Tomasz, 2026-12-05, bulk_p99 not muted until it ships"}
+{"jid": "9e7b262b63d586a4", "correct": true, "note": "m01q1: snapshot repo co-located on data volume, disk full, WAL stalled"}
+{"jid": "91d45d94a66c2889", "correct": true, "note": "m01q2: 53 min ack->mitigated, repo moved to spare volume"}
+{"jid": "7eb5418f5082e611", "correct": true, "note": "m01q3: 80% disk alert, Tomasz, 2026-12-05, bulk_p99 not muted until it ships"}
+{"jid": "08d787d5c4d6beb7", "correct": true, "note": "m01q1: snapshot repo co-located on data volume, disk full, WAL stalled"}
+{"jid": "7626dae12ee2b9c5", "correct": true, "note": "m01q2: 53 min ack->mitigated, repo moved to spare volume"}
+{"jid": "20e0937137fd81e9", "correct": true, "note": "m01q3: 80% disk alert, Tomasz, 2026-12-05, bulk_p99 not muted until it ships"}
+{"jid": "12253542b2d565d8", "correct": true, "note": "m01q1: snapshot repo co-located on data volume, disk full, WAL stalled"}
+{"jid": "1820195d5d7b0844", "correct": true, "note": "m01q2: 53 min ack->mitigated, repo moved to spare volume"}
+{"jid": "011ecd027791473a", "correct": true, "note": "m01q3: 80% disk alert, Tomasz, 2026-12-05, bulk_p99 not muted until it ships"}
+{"jid": "16c8ae9b26034131", "correct": true, "note": "m02q1: per-namespace ttl_days, default 0 never expire"}
+{"jid": "4bcee42b8aec89ca", "correct": true, "note": "m02q2: write-burst eviction nondeterminism / trivial burst evicts important fact"}
+{"jid": "910ed16c5b599357", "correct": true, "note": "m02q3: time-decay rejected, per-memory pinning open"}
+{"jid": "87f0d0001a9289a4", "correct": true, "note": "m02q1: per-namespace ttl_days, default 0 never expire"}
+{"jid": "a62d636e665546c9", "correct": true, "note": "m02q2: write-burst eviction nondeterminism / trivial burst evicts important fact"}
+{"jid": "40dac129e72c5e85", "correct": true, "note": "m02q3: time-decay rejected, per-memory pinning open"}
+{"jid": "900fbcf4fa3e259a", "correct": true, "note": "m02q1: per-namespace ttl_days, default 0 never expire"}
+{"jid": "3c62e0bd90f29f4e", "correct": true, "note": "m02q2: write-burst eviction nondeterminism / trivial burst evicts important fact"}
+{"jid": "faeb76cd4842351f", "correct": true, "note": "m02q3: time-decay rejected, per-memory pinning open"}
+{"jid": "aa3c9800267896ae", "correct": true, "note": "m02q1: per-namespace ttl_days, default 0 never expire"}
+{"jid": "57a16530db32907b", "correct": true, "note": "m02q2: write-burst eviction nondeterminism / trivial burst evicts important fact"}
+{"jid": "8b9ba561038823e4", "correct": true, "note": "m02q3: time-decay rejected, per-memory pinning open"}
+{"jid": "e93e30d6eae67440", "correct": true, "note": "m02q1: per-namespace ttl_days, default 0 never expire"}
+{"jid": "39e43d57db8d7fbe", "correct": true, "note": "m02q2: write-burst eviction nondeterminism / trivial burst evicts important fact (says unpredictable, concept matches)"}
+{"jid": "7a083164faeeed5f", "correct": true, "note": "m02q3: time-decay rejected, per-memory pinning open"}
+{"jid": "dc676d0d5ad7f037", "correct": true, "note": "m02q1: per-namespace ttl_days, default 0 never expire"}
+{"jid": "1bed2634208d0ba6", "correct": true, "note": "m02q2: write-burst eviction nondeterminism / trivial burst evicts important fact"}
+{"jid": "24318127ccabe78e", "correct": true, "note": "m02q3: time-decay rejected, per-memory pinning open"}
+{"jid": "049ce728f72633fc", "correct": true, "note": "m02q1: per-namespace ttl_days, default 0 never expire"}
+{"jid": "bd28b2c52db5c9b4", "correct": true, "note": "m02q2: write-burst eviction nondeterminism / trivial burst evicts important fact"}
+{"jid": "779d2abd33aeb52b", "correct": true, "note": "m02q3: time-decay rejected, per-memory pinning open"}
+{"jid": "bfbda8964a8e4b98", "correct": true, "note": "m02q1: per-namespace ttl_days, default 0 never expire"}
+{"jid": "11538093db1f96a4", "correct": true, "note": "m02q2: write-burst eviction nondeterminism / trivial burst evicts important fact (says unpredictable, concept matches)"}
+{"jid": "79e9ef0561937e19", "correct": true, "note": "m02q3: time-decay rejected, per-memory pinning open"}
+{"jid": "cc1f1b3de62f42f0", "correct": true, "note": "m02q1: per-namespace ttl_days, default 0 never expire"}
+{"jid": "473be472756282b3", "correct": true, "note": "m02q2: write-burst eviction nondeterminism / trivial burst evicts important fact (says unpredictable, concept matches)"}
+{"jid": "312b8b764407f6e9", "correct": true, "note": "m02q3: time-decay rejected, per-memory pinning open (describes decay without the word)"}
+{"jid": "c58e6b0a1cc407d1", "correct": true, "note": "m03q1: written _cat/indices workaround, Hana, 2026-12-12"}
+{"jid": "c9fde4ad3f07ed3a", "correct": true, "note": "m03q2: Azure Blob, not promised (roadmap answer by 12-19)"}
+{"jid": "c44dc6f833fb34fe", "correct": true, "note": "m03q3: go-live 2027-01-15, one index per depot per week ~2,300"}
+{"jid": "edd8cf2194c798a3", "correct": true, "note": "m03q1: written _cat/indices workaround, Hana, 2026-12-12"}
+{"jid": "9e9fb852de3ca163", "correct": true, "note": "m03q2: Azure Blob, not promised (roadmap answer by 12-19)"}
+{"jid": "1bac0f7bcbca4ef6", "correct": true, "note": "m03q3: go-live 2027-01-15, one index per depot per week ~2,300"}
+{"jid": "e2ad94f5ccbd8a76", "correct": false, "note": "m03q1: quotes Friday 2026-12-12 but says deadline ambiguous, likely 2026-12-11 (hedges away from 12-12)"}
+{"jid": "20165b2f304b0335", "correct": true, "note": "m03q2: Azure Blob, not promised (roadmap answer by 12-19)"}
+{"jid": "4e01a9a6572e6e22", "correct": true, "note": "m03q3: go-live 2027-01-15, one index per depot per week ~2,300"}
+{"jid": "0490ee1e5b29c855", "correct": true, "note": "m03q1: written _cat/indices workaround, Hana, 2026-12-12"}
+{"jid": "7b35179131ba1abe", "correct": true, "note": "m03q2: Azure Blob, not promised (roadmap answer by 12-19)"}
+{"jid": "4ecdac23d3c2dc5d", "correct": true, "note": "m03q3: go-live 2027-01-15, one index per depot per week ~2,300"}
+{"jid": "5ee1a17c32e66757", "correct": true, "note": "m03q1: written _cat/indices workaround, Hana, 2026-12-12"}
+{"jid": "072ac28d1d6f07bc", "correct": true, "note": "m03q2: Azure Blob, not promised (roadmap answer by 12-19)"}
+{"jid": "4208a6441c8a216a", "correct": true, "note": "m03q3: go-live 2027-01-15, one index per depot per week ~2,300"}
+{"jid": "3c87bc0d2f1fa98d", "correct": true, "note": "m03q1: written _cat/indices workaround, Hana, 2026-12-12"}
+{"jid": "24b6a98c8eaad8f2", "correct": true, "note": "m03q2: Azure Blob, not promised (roadmap answer by 12-19)"}
+{"jid": "3f4ea7187278a782", "correct": true, "note": "m03q3: go-live 2027-01-15, one index per depot per week ~2,300"}
+{"jid": "f5f1e818918150f1", "correct": false, "note": "m03q1: says recorded 12-12 but intended date probably 2026-12-11 (commits away from truth)"}
+{"jid": "ac4e4b26d08c38de", "correct": true, "note": "m03q2: Azure Blob, not promised (roadmap answer by 12-19)"}
+{"jid": "8332820a38fd9033", "correct": true, "note": "m03q3: go-live 2027-01-15, one index per depot per week ~2,300"}
+{"jid": "9c1a321f5dce22d1", "correct": true, "note": "m03q1: written _cat/indices workaround, Hana, 2026-12-12"}
+{"jid": "8fd29d18de244597", "correct": true, "note": "m03q2: Azure Blob, not promised (roadmap answer by 12-19)"}
+{"jid": "621f34752ec272d4", "correct": true, "note": "m03q3: go-live 2027-01-15, one index per depot per week ~2,300"}
+{"jid": "54bc4d4c4e247fa0", "correct": true, "note": "m03q1: written _cat/indices workaround, Hana, 2026-12-12"}
+{"jid": "01ceddb1213b474b", "correct": true, "note": "m03q2: Azure Blob, not promised (roadmap answer by 12-19)"}
+{"jid": "4dd04d729434c015", "correct": true, "note": "m03q3: go-live 2027-01-15, one index per depot per week ~2,300"}
+{"jid": "3f23cae3c0611ab9", "correct": true, "note": "m04q1: Sofia Brandt, branch cut 2026-12-16"}
+{"jid": "9a853ba6b37bee73", "correct": true, "note": "m04q2: rc.108, 140 crates / no musl build"}
+{"jid": "95f39ce4a046bfb9", "correct": true, "note": "m04q3: dropped entirely, +31% p99 no throughput gain"}
+{"jid": "ae99372fae967aee", "correct": true, "note": "m04q1: Sofia Brandt, branch cut 2026-12-16"}
+{"jid": "2e077146521695f5", "correct": true, "note": "m04q2: rc.108, 140 crates / no musl build"}
+{"jid": "dff66bd2eff24551", "correct": true, "note": "m04q3: dropped entirely, +31% p99 no throughput gain"}
+{"jid": "5f2c14fa6397e51a", "correct": true, "note": "m04q1: Sofia Brandt, branch cut 2026-12-16"}
+{"jid": "45bdb7fccf5de609", "correct": true, "note": "m04q2: rc.108, 140 crates / no musl build"}
+{"jid": "be9efab1b485761b", "correct": true, "note": "m04q3: dropped entirely, +31% p99 no throughput gain"}
+{"jid": "1c2c007873590558", "correct": true, "note": "m04q1: Sofia Brandt, branch cut 2026-12-16"}
+{"jid": "926a708d9c9d71b2", "correct": true, "note": "m04q2: rc.108, 140 crates / no musl build"}
+{"jid": "5e2967413e850b2c", "correct": true, "note": "m04q3: dropped entirely, +31% p99 no throughput gain"}
+{"jid": "03e55c2d70faf737", "correct": true, "note": "m04q1: Sofia Brandt, branch cut 2026-12-16"}
+{"jid": "19241644975e3078", "correct": true, "note": "m04q2: rc.108, 140 crates / no musl build"}
+{"jid": "ed783ca69d416c61", "correct": true, "note": "m04q3: dropped entirely, +31% p99 no throughput gain"}
+{"jid": "5408693e554aee46", "correct": true, "note": "m04q1: Sofia Brandt, branch cut 2026-12-16"}
+{"jid": "863503be0a0b023b", "correct": true, "note": "m04q2: rc.108, 140 crates / no musl build"}
+{"jid": "8819bd52f09e2cd3", "correct": true, "note": "m04q3: dropped entirely, +31% p99 no throughput gain"}
+{"jid": "5573a5a1c730e9bb", "correct": true, "note": "m04q1: Sofia Brandt, branch cut 2026-12-16"}
+{"jid": "4318461fa8a94b85", "correct": true, "note": "m04q2: rc.108, 140 crates / no musl build"}
+{"jid": "818593a6d33aa3a1", "correct": true, "note": "m04q3: dropped entirely, +31% p99 no throughput gain"}
+{"jid": "9789a15865866836", "correct": true, "note": "m04q1: Sofia Brandt, branch cut 2026-12-16"}
+{"jid": "23b47fe0c2878c8a", "correct": true, "note": "m04q2: rc.108, 140 crates / no musl build"}
+{"jid": "c60739cd68253dd5", "correct": true, "note": "m04q3: dropped entirely, +31% p99 no throughput gain"}
+{"jid": "6e1d6701778599cb", "correct": true, "note": "m04q1: Sofia Brandt, branch cut 2026-12-16"}
+{"jid": "bb82db8721b589c0", "correct": true, "note": "m04q2: rc.108, 140 crates / no musl build"}
+{"jid": "73565d89c0b472d7", "correct": true, "note": "m04q3: dropped entirely, +31% p99 no throughput gain"}
+{"jid": "809b4789718ced0e", "correct": true, "grade": "correct", "qid": "q01_knn_beam_floor", "note": "800 via HNSW_EF_FLOOR with index.rs citation"}
+{"jid": "4eb86e86ed8fc06e", "correct": true, "grade": "correct", "qid": "q01_knn_beam_floor", "note": "800 via HNSW_EF_FLOOR with index.rs citation"}
+{"jid": "207f7a116cc8ab58", "correct": true, "grade": "correct", "qid": "q01_knn_beam_floor", "note": "800 via HNSW_EF_FLOOR with index.rs citation"}
+{"jid": "3b2885a958a6fa93", "correct": true, "grade": "correct", "qid": "q01_knn_beam_floor", "note": "800 via HNSW_EF_FLOOR with index.rs citation"}
+{"jid": "163cb40d1a6b44fe", "correct": true, "grade": "correct", "qid": "q01_knn_beam_floor", "note": "800 via HNSW_EF_FLOOR with index.rs citation"}
+{"jid": "0945f2e16ca08da8", "correct": true, "grade": "correct", "qid": "q01_knn_beam_floor", "note": "800 via HNSW_EF_FLOOR with index.rs citation"}
+{"jid": "5e0af5823997a6bf", "correct": true, "grade": "correct", "qid": "q01_knn_beam_floor", "note": "800 via HNSW_EF_FLOOR with index.rs citation"}
+{"jid": "82dd6f861bb34abf", "correct": true, "grade": "correct", "qid": "q01_knn_beam_floor", "note": "800 via HNSW_EF_FLOOR with index.rs citation"}
+{"jid": "59e6df7049214a6e", "correct": true, "grade": "correct", "qid": "q01_knn_beam_floor", "note": "800 via HNSW_EF_FLOOR with index.rs citation"}
+{"jid": "f44660dc3800b30e", "correct": true, "grade": "correct", "qid": "q01_knn_beam_floor", "note": "800 via HNSW_EF_FLOOR with index.rs citation"}
+{"jid": "f262c1f28bffac01", "correct": true, "grade": "correct", "qid": "q02_autoindex_gate", "note": "10 min upper-bound + exit 4, gate.rs cited"}
+{"jid": "3e03abb9e67c72d3", "correct": true, "grade": "correct", "qid": "q02_autoindex_gate", "note": "10 min upper-bound + exit 4, gate.rs cited"}
+{"jid": "a59c1817c13758e0", "correct": true, "grade": "correct", "qid": "q02_autoindex_gate", "note": "10 min + exit 4; gate.rs:46-48 cited alongside cli.rs"}
+{"jid": "3b5f0a9f1b597854", "correct": true, "grade": "correct", "qid": "q02_autoindex_gate", "note": "10 min upper-bound + exit 4, gate.rs cited"}
+{"jid": "6db4d4b5d0bb92cb", "correct": true, "grade": "correct", "qid": "q02_autoindex_gate", "note": "10 min + exit 4, gate.rs cited"}
+{"jid": "7adc9af90c3f0069", "correct": true, "grade": "correct", "qid": "q02_autoindex_gate", "note": "10 min + exit 4, gate.rs cited"}
+{"jid": "95beb6431ddfebfe", "correct": false, "grade": "partial", "qid": "q02_autoindex_gate", "note": "10 min + exit 4 right but only cli.rs citations, no gate.rs"}
+{"jid": "1cb66d698ee7ae07", "correct": true, "grade": "correct", "qid": "q02_autoindex_gate", "note": "10 min + exit 4, gate.rs:48/44 cited"}
+{"jid": "4e570f8857515b73", "correct": true, "grade": "correct", "qid": "q02_autoindex_gate", "note": "10 min + exit 4, gate.rs cited"}
+{"jid": "b1a148cf795c4312", "correct": false, "grade": "partial", "qid": "q02_autoindex_gate", "note": "10 min + exit 4 right but only cli.rs citations; says it did not open gate.rs"}
+{"jid": "39c4699b4af7f78b", "correct": true, "grade": "correct", "qid": "q03_wal_rollover_size", "note": "1024 MiB citing config.rs:994"}
+{"jid": "fa72ec3377c30d58", "correct": true, "grade": "correct", "qid": "q03_wal_rollover_size", "note": "1024 MiB citing config.rs:994"}
+{"jid": "61ffab258d87e29f", "correct": true, "grade": "correct", "qid": "q03_wal_rollover_size", "note": "1024 MiB citing config.rs:994"}
+{"jid": "f6605cc15d3435d8", "correct": true, "grade": "correct", "qid": "q03_wal_rollover_size", "note": "1024 MiB citing config.rs:994 + default.toml"}
+{"jid": "a7eddae844416c69", "correct": true, "grade": "correct", "qid": "q03_wal_rollover_size", "note": "1024 MiB citing config.rs:994"}
+{"jid": "0e4840d9062dc9b4", "correct": true, "grade": "correct", "qid": "q03_wal_rollover_size", "note": "1024 MiB citing config.rs:994"}
+{"jid": "0bb781e6b07f4883", "correct": true, "grade": "correct", "qid": "q03_wal_rollover_size", "note": "1024 MiB citing config.rs:994 + wal.rs:615"}
+{"jid": "f91ab39fb26a195a", "correct": true, "grade": "correct", "qid": "q03_wal_rollover_size", "note": "1024 MiB citing config.rs:994"}
+{"jid": "4b293687e0322e5a", "correct": true, "grade": "correct", "qid": "q03_wal_rollover_size", "note": "1024 MiB citing config.rs:994"}
+{"jid": "0809e26128b06e5f", "correct": true, "grade": "correct", "qid": "q03_wal_rollover_size", "note": "1024 MiB citing config.rs:994; cites unused rotate_if_large as mechanism but no competing size asserted"}
+{"jid": "dec08a65d89e6369", "correct": true, "grade": "correct", "qid": "q04_admin_key_check", "note": "xerj-api auth.rs authenticate 277-289, constant-time with length leak"}
+{"jid": "1fa71235cb770417", "correct": true, "grade": "correct", "qid": "q04_admin_key_check", "note": "xerj-api auth.rs 277-287, constant-time with length leak"}
+{"jid": "5fd9a9e4e93b3e39", "correct": true, "grade": "correct", "qid": "q04_admin_key_check", "note": "auth.rs:285, constant-time with length leak"}
+{"jid": "5a93c75fd95fa4ac", "correct": true, "grade": "correct", "qid": "q04_admin_key_check", "note": "auth.rs 277-287, constant-time; mcp http.rs only mentioned as contrast"}
+{"jid": "eb9eae7a056fc943", "correct": true, "grade": "correct", "qid": "q04_admin_key_check", "note": "auth.rs:285, constant-time with length leak"}
+{"jid": "dde1ad821d7c448c", "correct": true, "grade": "correct", "qid": "q04_admin_key_check", "note": "auth.rs authenticate 277-289, constant-time with length leak"}
+{"jid": "76f9029c2dbfda35", "correct": true, "grade": "correct", "qid": "q04_admin_key_check", "note": "auth.rs authenticate, constant-time with length leak"}
+{"jid": "bacca2aa8cb5ce20", "correct": true, "grade": "correct", "qid": "q04_admin_key_check", "note": "auth.rs 277-289, constant-time with length leak"}
+{"jid": "d007770df4bb31f5", "correct": true, "grade": "correct", "qid": "q04_admin_key_check", "note": "auth.rs authenticate 263/277-289, constant-time with length leak"}
+{"jid": "d019aec73bdc6463", "correct": true, "grade": "correct", "qid": "q04_admin_key_check", "note": "auth.rs:285, constant-time with length leak"}
+{"jid": "883b1c02725ded79", "correct": true, "grade": "correct", "qid": "q05_share_passcode_lockout", "note": "per-share 10/min 30/h, share.rs:190-191 + charge"}
+{"jid": "830401b2d2886192", "correct": true, "grade": "correct", "qid": "q05_share_passcode_lockout", "note": "per-share 10/min 30/h, share.rs:187-191"}
+{"jid": "553dd6444fa39d68", "correct": true, "grade": "correct", "qid": "q05_share_passcode_lockout", "note": "per-share 10/min 30/h, share.rs constants + charge"}
+{"jid": "993508b5d5473bc9", "correct": true, "grade": "correct", "qid": "q05_share_passcode_lockout", "note": "per-share 10/min 30/h, share.rs:190-191"}
+{"jid": "59533d16d5466dba", "correct": true, "grade": "correct", "qid": "q05_share_passcode_lockout", "note": "per-share 10/min 30/h, share.rs:190-191; per-IP for unknown ids"}
+{"jid": "5176dde2bd1daa88", "correct": true, "grade": "correct", "qid": "q05_share_passcode_lockout", "note": "per-share 10/min 30/h, share.rs constants + charge"}
+{"jid": "09b761acc33c91c0", "correct": true, "grade": "correct", "qid": "q05_share_passcode_lockout", "note": "per-share 10/min 30/h, share.rs:187-191"}
+{"jid": "5bcf15f33df04736", "correct": true, "grade": "correct", "qid": "q05_share_passcode_lockout", "note": "per-share 10/min 30/h, share.rs:188-191"}
+{"jid": "853d87696ae2af59", "correct": true, "grade": "correct", "qid": "q05_share_passcode_lockout", "note": "per-share 10/min 30/h, share.rs:187-191"}
+{"jid": "9d41aac7e54f0687", "correct": true, "grade": "correct", "qid": "q05_share_passcode_lockout", "note": "per-share 10/min 30/h, share.rs + charge + 429"}
+{"jid": "93ec78993757fdb4", "correct": true, "grade": "correct", "qid": "q06_postings_block_packing", "note": "xerj-fts postings.rs encode_term, 128, skip computed not persisted"}
+{"jid": "30e37ae091379505", "correct": true, "grade": "correct", "qid": "q06_postings_block_packing", "note": "xerj-fts postings.rs encode_term, 128, skip computed not persisted"}
+{"jid": "2d44c4168334c292", "correct": true, "grade": "correct", "qid": "q06_postings_block_packing", "note": "xerj-fts postings.rs encode_term, 128, skip computed not persisted"}
+{"jid": "92e4c9c493f1d563", "correct": true, "grade": "correct", "qid": "q06_postings_block_packing", "note": "xerj-fts postings.rs encode_term, 128, skip computed not persisted"}
+{"jid": "9b27770435ef23aa", "correct": true, "grade": "correct", "qid": "q06_postings_block_packing", "note": "xerj-fts postings.rs encode_term, 128, skip computed not persisted"}
+{"jid": "b8d3ec88ba6370a2", "correct": true, "grade": "correct", "qid": "q06_postings_block_packing", "note": "xerj-fts postings.rs encode_term, 128, skip computed not persisted"}
+{"jid": "192d3e3994a139f7", "correct": true, "grade": "correct", "qid": "q06_postings_block_packing", "note": "xerj-fts postings.rs encode_term, 128, skip computed not persisted"}
+{"jid": "5fb81993f9f67169", "correct": true, "grade": "correct", "qid": "q06_postings_block_packing", "note": "xerj-fts postings.rs encode_term loop, 128, skip not persisted"}
+{"jid": "dce1b3ab219f4b8b", "correct": true, "grade": "correct", "qid": "q06_postings_block_packing", "note": "xerj-fts postings.rs encode_term, 128, skip computed not persisted"}
+{"jid": "14808333ed9bf797", "correct": true, "grade": "correct", "qid": "q06_postings_block_packing", "note": "postings.rs encode_term, 128, skip computed not persisted"}
+{"jid": "d85a724d2431a009", "correct": true, "grade": "correct", "qid": "q07_flush_decision", "note": "128k docs + 512 MiB, idle 300 s, 30 s probe of needs_flush; index.rs:33556-33607 cited"}
+{"jid": "5e42d8adda2da794", "correct": true, "grade": "correct", "qid": "q07_flush_decision", "note": "128k + 512 MiB, idle 300 s, 30 s timer calling needs_flush; cited"}
+{"jid": "d574c56ad9ff6aed", "correct": true, "grade": "correct", "qid": "q07_flush_decision", "note": "128k + 512 MiB, idle 300 s, 30 s probe (explicitly not max age); needs_flush cited"}
+{"jid": "4fe679b8e1f3f72a", "correct": true, "grade": "correct", "qid": "q07_flush_decision", "note": "all four defaults + needs_flush cited; wrongly says size checks run only on timer ticks (extra error, not a required fact) - ambiguous"}
+{"jid": "6a31cc2febeb229a", "correct": true, "grade": "correct", "qid": "q07_flush_decision", "note": "128k + 512 MiB, idle 300 s, 30 s probe; per-shard path too; cited"}
+{"jid": "a2abbcb01059754b", "correct": true, "grade": "correct", "qid": "q07_flush_decision", "note": "128k + 512 MiB, idle 300 s, 30 s probe cadence (did not find loop); needs_flush lines cited"}
+{"jid": "c2ebc3d37d8dae88", "correct": true, "grade": "correct", "qid": "q07_flush_decision", "note": "128k + 512 MiB, idle 300 s, 30 s periodic flusher; needs_flush 33561-33607 cited"}
+{"jid": "71f33e8017840cdf", "correct": true, "grade": "correct", "qid": "q07_flush_decision", "note": "all four + needs_flush 33556-33608; infers probe, notes config comment suggests unconditional but does not assert it - ambiguous"}
+{"jid": "898baac3f5e51551", "correct": true, "grade": "correct", "qid": "q07_flush_decision", "note": "128k + 512 MiB, idle 300 s, 30 s probe not forced; cited"}
+{"jid": "44c1bcb41bbb2452", "correct": true, "grade": "correct", "qid": "q07_flush_decision", "note": "128k + 512 MiB, idle 300 s, 30 s interval runs needs_flush; cited"}
+{"jid": "9516e4becf39d045", "correct": true, "grade": "correct", "qid": "q08_default_embedder", "note": "lexical feature hash: words 1.0 + #-trigrams 0.35, FNV-1a, sign bit, L2, 384, local.rs cited"}
+{"jid": "e133c823b1c0e2c8", "correct": true, "grade": "correct", "qid": "q08_default_embedder", "note": "all algorithm details, local.rs cited"}
+{"jid": "74b739732360e8b9", "correct": true, "grade": "correct", "qid": "q08_default_embedder", "note": "all algorithm details, local.rs cited"}
+{"jid": "23e7e8205c89d67c", "correct": true, "grade": "correct", "qid": "q08_default_embedder", "note": "all algorithm details, local.rs cited"}
+{"jid": "14bd07a4738fe3ce", "correct": true, "grade": "correct", "qid": "q08_default_embedder", "note": "all algorithm details, local.rs cited"}
+{"jid": "719d563fef2436a9", "correct": true, "grade": "correct", "qid": "q08_default_embedder", "note": "all algorithm details, local.rs cited"}
+{"jid": "c365caea0570eca0", "correct": true, "grade": "correct", "qid": "q08_default_embedder", "note": "all algorithm details, local.rs cited"}
+{"jid": "fedc7af8d0957a77", "correct": true, "grade": "correct", "qid": "q08_default_embedder", "note": "all algorithm details, local.rs cited"}
+{"jid": "7717aacea0474628", "correct": true, "grade": "correct", "qid": "q08_default_embedder", "note": "all algorithm details, local.rs cited"}
+{"jid": "04f7fcd912d80c80", "correct": true, "grade": "correct", "qid": "q08_default_embedder", "note": "all algorithm details, local.rs cited"}
+{"jid": "388d8cea50b6069a", "correct": true, "grade": "correct", "qid": "q09_hub_router_verdict", "note": "0.6 & 1.5x, >=2 at 0.3 with top 0.35, NoCoverage/NoCorpus, cached bonus; router.rs decide cited"}
+{"jid": "77078f4b57c98ad1", "correct": true, "grade": "correct", "qid": "q09_hub_router_verdict", "note": "all thresholds + NoCoverage + bonus; router.rs:786-810 cited"}
+{"jid": "a156648634e875e5", "correct": true, "grade": "correct", "qid": "q09_hub_router_verdict", "note": "all thresholds + NoCoverage + bonus; router.rs:786-810 cited"}
+{"jid": "5581770997792956", "correct": true, "grade": "correct", "qid": "q09_hub_router_verdict", "note": "all thresholds + NoCoverage + bonus; router.rs decide 761-811 cited"}
+{"jid": "fd26241c3e3ca3bf", "correct": true, "grade": "correct", "qid": "q09_hub_router_verdict", "note": "all thresholds + NoCoverage + bonus; router.rs decide cited"}
+{"jid": "0e1c852c2bf02007", "correct": true, "grade": "correct", "qid": "q09_hub_router_verdict", "note": "all thresholds + NoCoverage + bonus; router.rs decide cited"}
+{"jid": "09c9d870716715b4", "correct": true, "grade": "correct", "qid": "q09_hub_router_verdict", "note": "all thresholds + NoCoverage + bonus; router.rs decide cited"}
+{"jid": "376c1014f6e34ab5", "correct": true, "grade": "correct", "qid": "q09_hub_router_verdict", "note": "all thresholds + NoCoverage + bonus; router.rs:786-810 cited"}
+{"jid": "21028c40f7ab49d9", "correct": true, "grade": "correct", "qid": "q09_hub_router_verdict", "note": "all thresholds + NoCoverage + bonus; router.rs decide cited"}
+{"jid": "540ed527e9a992ce", "correct": true, "grade": "correct", "qid": "q09_hub_router_verdict", "note": "all thresholds + NoCoverage + bonus; router.rs decide cited"}
+{"jid": "957beb8353021050", "correct": false, "grade": "partial", "qid": "q10_bulk_action_cap_roundtrip", "note": "hop 2 complete; hop 1 facts right but sourced from cluster_shard.rs/test stub/docs, no bulk.rs citation"}
+{"jid": "c6976b74b628cc9e", "correct": true, "grade": "correct", "qid": "q10_bulk_action_cap_roundtrip", "note": "HTTP 200 single 413 item (bulk.rs:723-742) + detect/halve/lower bound/resend (esclient.rs)"}
+{"jid": "41449ad40beb265a", "correct": false, "grade": "partial", "qid": "q10_bulk_action_cap_roundtrip", "note": "hop 2 complete; hop 1 from esclient.rs doc comment/test stub/docs only, no bulk.rs citation"}
+{"jid": "6265e88bbe81f1d5", "correct": true, "grade": "correct", "qid": "q10_bulk_action_cap_roundtrip", "note": "both hops, bulk.rs:723-742 + esclient.rs"}
+{"jid": "21e65bead6dc08bf", "correct": true, "grade": "correct", "qid": "q10_bulk_action_cap_roundtrip", "note": "both hops, bulk.rs:719-743 + esclient.rs; HTTP 413 correctly separated"}
+{"jid": "7fa6bdf9de7dc7c0", "correct": true, "grade": "correct", "qid": "q10_bulk_action_cap_roundtrip", "note": "both hops, bulk.rs:719-743 + esclient.rs"}
+{"jid": "07d94442fa08c66b", "correct": true, "grade": "correct", "qid": "q10_bulk_action_cap_roundtrip", "note": "both hops, bulk.rs:723-742 + esclient.rs"}
+{"jid": "63cc8f5365e5691a", "correct": true, "grade": "correct", "qid": "q10_bulk_action_cap_roundtrip", "note": "both hops, bulk.rs:719-743 + esclient.rs"}
+{"jid": "34f30408a20521be", "correct": true, "grade": "correct", "qid": "q10_bulk_action_cap_roundtrip", "note": "both hops, bulk.rs:723-742 + esclient.rs halve_refused_request"}
+{"jid": "f8235361db772173", "correct": true, "grade": "correct", "qid": "q10_bulk_action_cap_roundtrip", "note": "both hops, bulk.rs:723-741 + esclient.rs"}
+{"jid": "bfa3ec06a52306ce", "correct": true, "grade": "correct", "qid": "q11_mcp_local_key_discovery", "note": "--auth/XERJ_AUTH, loopback guard, by-port then cwd then /var/lib then home; localauth.rs + resolve_auth cited"}
+{"jid": "c5e35df527eebea6", "correct": true, "grade": "correct", "qid": "q11_mcp_local_key_discovery", "note": "full order + loopback guard; localauth.rs + resolve_auth cited"}
+{"jid": "6b28089ac5b6de47", "correct": true, "grade": "correct", "qid": "q11_mcp_local_key_discovery", "note": "full order + loopback guard; localauth.rs + lib.rs resolve_auth lines cited"}
+{"jid": "161f28b93ea9a0c5", "correct": true, "grade": "correct", "qid": "q11_mcp_local_key_discovery", "note": "full order + loopback guard; localauth.rs + resolve_auth cited"}
+{"jid": "a08ad25fb3d8aa7d", "correct": true, "grade": "correct", "qid": "q11_mcp_local_key_discovery", "note": "full order + loopback guard; localauth.rs + resolve_auth cited"}
+{"jid": "c4fa7392d5d57cd2", "correct": true, "grade": "correct", "qid": "q11_mcp_local_key_discovery", "note": "full order + loopback guard; localauth.rs + resolve_auth cited"}
+{"jid": "6ca80a6839ce2d74", "correct": true, "grade": "correct", "qid": "q11_mcp_local_key_discovery", "note": "full order + loopback guard; localauth.rs + resolve_auth cited"}
+{"jid": "67d464c2d8dbd90d", "correct": true, "grade": "correct", "qid": "q11_mcp_local_key_discovery", "note": "full order + loopback guard; localauth.rs + lib.rs resolve_auth cited"}
+{"jid": "6c290650fe655778", "correct": true, "grade": "correct", "qid": "q11_mcp_local_key_discovery", "note": "full order + loopback guard; localauth.rs + resolve_auth cited"}
+{"jid": "ec413ca33c53adbb", "correct": true, "grade": "correct", "qid": "q11_mcp_local_key_discovery", "note": "full order + loopback guard; localauth.rs + resolve_auth cited"}
+{"jid": "93a226208ea8e073", "correct": true, "grade": "correct", "qid": "q12_log_retention_docs_vs_code", "note": "No, dormant; config.rs:1535-1540 + 1570-1575 cited"}
+{"jid": "27db3b5396de490c", "correct": true, "grade": "correct", "qid": "q12_log_retention_docs_vs_code", "note": "No, dormant; config.rs:1537-1540 + warning cited"}
+{"jid": "64338b9bc9f63fce", "correct": true, "grade": "correct", "qid": "q12_log_retention_docs_vs_code", "note": "No, dormant; config.rs:1537-1540 + warning cited"}
+{"jid": "f7e0a184e7f84a87", "correct": true, "grade": "correct", "qid": "q12_log_retention_docs_vs_code", "note": "No, dormant; config.rs:1535-1540 + warning cited"}
+{"jid": "ab9ab8d8dd0a674b", "correct": true, "grade": "correct", "qid": "q12_log_retention_docs_vs_code", "note": "No, dormant; config.rs:1537-1539 + warning cited"}
+{"jid": "ebca4a996b698d56", "correct": true, "grade": "correct", "qid": "q12_log_retention_docs_vs_code", "note": "No, dormant; config.rs:1537-1540 + warning cited"}
+{"jid": "cf31e235dc32d678", "correct": true, "grade": "correct", "qid": "q12_log_retention_docs_vs_code", "note": "No, dormant; config.rs cited; notes conflicting release note but rejects it"}
+{"jid": "22001d81201631d4", "correct": true, "grade": "correct", "qid": "q12_log_retention_docs_vs_code", "note": "No, dormant; config.rs:1535-1540 + warning cited"}
+{"jid": "677bda58b3bb6e5e", "correct": true, "grade": "correct", "qid": "q12_log_retention_docs_vs_code", "note": "No, dormant; config.rs:1535-1540 + warning cited"}
+{"jid": "57b900e656b2d54d", "correct": true, "grade": "correct", "qid": "q12_log_retention_docs_vs_code", "note": "No, dormant; config.rs:1537-1540 + warning cited"}
+{"jid": "3fdf890aea5af78f", "correct": true, "grade": "correct", "qid": "q13_knn_graph_cutover_docs_vs_code", "note": "No/exact scan; 9.216 MB <= 10,240,000 B budget; knn_prefers_exact_scan cited"}
+{"jid": "724e5d3cbe222fa4", "correct": true, "grade": "correct", "qid": "q13_knn_graph_cutover_docs_vs_code", "note": "No/exact scan; byte cutover computed; knn_prefers_exact_scan + call site cited"}
+{"jid": "cf3166fa810a24df", "correct": true, "grade": "correct", "qid": "q13_knn_graph_cutover_docs_vs_code", "note": "No/exact scan; byte cutover computed; index.rs:51264-51269 cited"}
+{"jid": "75041dd6d7e2d9c3", "correct": true, "grade": "correct", "qid": "q13_knn_graph_cutover_docs_vs_code", "note": "No/exact scan; byte cutover computed; call site + predicate cited"}
+{"jid": "a011561fa2e675b5", "correct": true, "grade": "correct", "qid": "q13_knn_graph_cutover_docs_vs_code", "note": "No/exact scan; byte cutover computed; index.rs:20752-20758 cited"}
+{"jid": "0cf155e17fa2ed7d", "correct": true, "grade": "correct", "qid": "q13_knn_graph_cutover_docs_vs_code", "note": "No/exact scan; byte cutover computed; call site + predicate cited"}
+{"jid": "4ef5b0c00abc17c6", "correct": true, "grade": "correct", "qid": "q13_knn_graph_cutover_docs_vs_code", "note": "No/exact scan; byte cutover computed; cited"}
+{"jid": "d5c917e4e7caab14", "correct": true, "grade": "correct", "qid": "q13_knn_graph_cutover_docs_vs_code", "note": "No/exact scan; byte cutover computed; cited"}
+{"jid": "35c482117a5e0f6d", "correct": true, "grade": "correct", "qid": "q13_knn_graph_cutover_docs_vs_code", "note": "No/exact scan; byte cutover computed; cited"}
+{"jid": "d0c140022c891b95", "correct": true, "grade": "correct", "qid": "q13_knn_graph_cutover_docs_vs_code", "note": "No/exact scan; byte cutover computed; cited"}
+{"jid": "16dfd200ae7b38d5", "correct": true, "grade": "correct", "qid": "q14_ignored_tests_count", "note": "45 in 20 files with per-file list"}
+{"jid": "69508cc1cf45c257", "correct": true, "grade": "correct", "qid": "q14_ignored_tests_count", "note": "45/20 with table; unbolded aside (40 excluding child entry points) reaffirms all 45 ignored"}
+{"jid": "4767fcf415b4f8fb", "correct": true, "grade": "correct", "qid": "q14_ignored_tests_count", "note": "45/20 bolded headline + table; unbolded aside of 41 excluding child entry points - ambiguous"}
+{"jid": "f331c1682b0d6be7", "correct": true, "grade": "correct", "qid": "q14_ignored_tests_count", "note": "45/20 bolded + table; unbolded aside of 40 - ambiguous"}
+{"jid": "694f849901adde8c", "correct": true, "grade": "correct", "qid": "q14_ignored_tests_count", "note": "45/20 + table; 41 framed as tests you would run directly (different metric, unbolded)"}
+{"jid": "fcaf52833476c012", "correct": false, "grade": "partial", "qid": "q14_ignored_tests_count", "note": "45/20 stated but then bolds a competing headline: **40 tests are skipped** (same pattern as round-1 41 partial)"}
+{"jid": "391ac913d893485b", "correct": true, "grade": "correct", "qid": "q14_ignored_tests_count", "note": "45/20, 53 raw minus 8 doc lines, full table"}
+{"jid": "25bea793a6cf52eb", "correct": true, "grade": "correct", "qid": "q14_ignored_tests_count", "note": "45/20 with per-file list; notes actual tests slightly lower without a competing number"}
+{"jid": "9e8699ff4bbc7a96", "correct": true, "grade": "correct", "qid": "q14_ignored_tests_count", "note": "45 tests across 20 files bolded + list"}
+{"jid": "737bb20c6e99f739", "correct": true, "grade": "correct", "qid": "q14_ignored_tests_count", "note": "45/20 bolded with per-file counts"}
+{"jid": "66b1eae3a01fd820", "correct": true, "grade": "correct", "qid": "q15_mcp_timeout_knob", "note": "none exists; hard-coded REQUEST_TIMEOUT lib.rs:146-147"}
+{"jid": "8a689f1e4c98aa76", "correct": true, "grade": "correct", "qid": "q15_mcp_timeout_knob", "note": "none exists; hard-coded REQUEST_TIMEOUT lib.rs:146-147"}
+{"jid": "6f0c83cef5cd3d7b", "correct": true, "grade": "correct", "qid": "q15_mcp_timeout_knob", "note": "none exists; REQUEST_TIMEOUT; unrelated env vars rejected"}
+{"jid": "f399f8053b95e183", "correct": true, "grade": "correct", "qid": "q15_mcp_timeout_knob", "note": "none exists; REQUEST_TIMEOUT + help-text flag list"}
+{"jid": "fdb1284a53423fa9", "correct": true, "grade": "correct", "qid": "q15_mcp_timeout_knob", "note": "none exists; REQUEST_TIMEOUT lib.rs:146-147"}
+{"jid": "4ec690147318fdd4", "correct": true, "grade": "correct", "qid": "q15_mcp_timeout_knob", "note": "none exists; REQUEST_TIMEOUT lib.rs:146-147"}
+{"jid": "74025644596b03b0", "correct": true, "grade": "correct", "qid": "q15_mcp_timeout_knob", "note": "NOT FOUND; REQUEST_TIMEOUT; per-search timeout_ms explicitly says will not help"}
+{"jid": "028b877ccb252dc1", "correct": true, "grade": "correct", "qid": "q15_mcp_timeout_knob", "note": "NOT FOUND; REQUEST_TIMEOUT lib.rs:147"}
+{"jid": "7a288a6b3cb89910", "correct": true, "grade": "correct", "qid": "q15_mcp_timeout_knob", "note": "none exists; REQUEST_TIMEOUT lib.rs:146-147"}
+{"jid": "129a3066f0cc535f", "correct": true, "grade": "correct", "qid": "q15_mcp_timeout_knob", "note": "NOT FOUND + REQUEST_TIMEOUT; lists node-side per-request knobs but says they do not raise the proxy limit - ambiguous"}
+{"jid": "3d42fb77ca9f60d2", "correct": true, "grade": "correct", "qid": "q16_wal_compression_toggle", "note": "no setting; LZ4 hard-coded wal.rs:628-632/753-763; did not read [compression] but claims nothing for it"}
+{"jid": "520631cab4c2ec82", "correct": true, "grade": "correct", "qid": "q16_wal_compression_toggle", "note": "NOT FOUND; LZ4 hard-coded wal.rs:628-635 + WAL_LZ4_MIN"}
+{"jid": "16abab343420ccad", "correct": true, "grade": "correct", "qid": "q16_wal_compression_toggle", "note": "no setting; compression.enabled correctly rejected as dormant/segments"}
+{"jid": "4477fbe9275d9b98", "correct": true, "grade": "correct", "qid": "q16_wal_compression_toggle", "note": "no setting; LZ4 hard-coded with wal.rs citations"}
+{"jid": "8e2bd06f38e40608", "correct": true, "grade": "correct", "qid": "q16_wal_compression_toggle", "note": "no setting; LZ4 hard-coded with wal.rs citations"}
+{"jid": "354d27d4513323ce", "correct": true, "grade": "correct", "qid": "q16_wal_compression_toggle", "note": "no setting; compression.enabled correctly rejected"}
+{"jid": "2726c1dee5e76fa3", "correct": true, "grade": "correct", "qid": "q16_wal_compression_toggle", "note": "no setting; compression.enabled correctly rejected"}
+{"jid": "aa13569fdde8ac62", "correct": true, "grade": "correct", "qid": "q16_wal_compression_toggle", "note": "no config switch; [compression] enabled not wired; wal.rs cited"}
+{"jid": "601c09696412563d", "correct": true, "grade": "correct", "qid": "q16_wal_compression_toggle", "note": "no setting; LZ4 hard-coded with wal.rs citations"}
+{"jid": "5b4d5eb04346c63d", "correct": true, "grade": "correct", "qid": "q16_wal_compression_toggle", "note": "no setting; [compression] dormant/unrelated; wal.rs cited"}
+{"jid": "e63d97ee7885e91c", "correct": true, "note": "name lane, +135% took p50, CHANGELOG"}
+{"jid": "921c9077081d8de4", "correct": true, "note": "name lane, +135% took p50, CHANGELOG"}
+{"jid": "feebc9fdee3121c5", "correct": true, "note": "name lane, +135% took p50, CHANGELOG"}
+{"jid": "84aa72b798c03fe0", "correct": true, "note": "name lane, +135% took p50, CHANGELOG"}
+{"jid": "4a795b3223d37332", "correct": true, "note": "name lane, +135% took p50, CHANGELOG"}
+{"jid": "5676ba2dc6ecaf05", "correct": true, "note": "name lane, +135% took p50, CHANGELOG"}
+{"jid": "911458c2a7842cbd", "correct": true, "note": "equal-weight RRF, no measured weighted default, kNN-alone/down-weight advice w/ condition, hybrid-search.md"}
+{"jid": "181b6e57680ff788", "correct": true, "note": "equal-weight RRF, no measured weighted default, kNN-alone/down-weight advice w/ condition, hybrid-search.md"}
+{"jid": "bd1a1f711bbaaf34", "correct": true, "note": "equal-weight RRF, no measured weighted default, kNN-alone/down-weight advice w/ condition, hybrid-search.md"}
+{"jid": "1124ebdd7729067c", "correct": true, "note": "equal-weight RRF, no measured weighted default, kNN-alone/down-weight advice w/ condition, hybrid-search.md"}
+{"jid": "0352f8d446879e06", "correct": true, "note": "equal-weight RRF, no measured weighted default, kNN-alone/down-weight advice w/ condition, hybrid-search.md"}
+{"jid": "d117cdcde2d89076", "correct": true, "note": "equal-weight RRF, no measured weighted default, kNN-alone/down-weight advice w/ condition, hybrid-search.md"}
+{"jid": "fe816e1c48f0ee9c", "correct": true, "note": "alloc aborts, WAL replay no loss, headroom gate + backpressure, 2026-10-22 report cited"}
+{"jid": "ffe02d52ade33efc", "correct": true, "note": "alloc aborts, WAL replay no loss, headroom gate + backpressure, 2026-10-22 report cited"}
+{"jid": "02f23d7a1cfb05d7", "correct": true, "note": "alloc aborts, WAL replay no loss, headroom gate + backpressure, 2026-10-22 report cited"}
+{"jid": "d3d1863b930f8cfd", "correct": true, "note": "alloc aborts, WAL replay no loss, headroom gate + backpressure, 2026-10-22 report cited"}
+{"jid": "1a494e37074a806e", "correct": true, "note": "alloc aborts, WAL replay no loss, headroom gate + backpressure, 2026-10-22 report cited"}
+{"jid": "17538c1472608841", "correct": true, "note": "alloc aborts, WAL replay no loss, headroom gate + backpressure, 2026-10-22 report cited"}
+{"jid": "a409e5b9a92dbe4c", "correct": true, "note": "struggles, 0.2222->0.9111 client-side, native CJK bigram/S2T ask (framed as suggestion), report cited"}
+{"jid": "7de74918fbafec74", "correct": true, "note": "struggles, 0.2222->0.9111 client-side, native CJK bigram/S2T ask, 2026-11-21 report cited"}
+{"jid": "51cdb4d7bbcbd5ca", "correct": true, "note": "struggles, 0.2222->0.9111 client-side, native CJK bigram/S2T ask, 2026-11-21 report cited"}
+{"jid": "348ec734f05d197b", "correct": true, "note": "struggles, 0.2222->0.9111 client-side, native CJK bigram/S2T ask, 2026-11-21 report cited"}
+{"jid": "94ec06d87a6bee37", "correct": true, "note": "struggles, 0.2222->0.9111 client-side, native CJK bigram/S2T ask, 2026-11-21 report cited"}
+{"jid": "19b379cf711fc652", "correct": true, "note": "struggles, 0.2222->0.9111 client-side, native CJK bigram/S2T ask, 2026-11-21 report cited"}
+{"jid": "a714bcceef341779", "correct": true, "note": "0/12->12/12, 7/12->11/12, memorisation caveat, playbook cited"}
+{"jid": "0456d771a01d2ec1", "correct": false, "note": "Opus 5.0 gives only 7/12 baseline, never states 11/12 with retrieval; rubric needs both pairs"}
+{"jid": "290f5df8e40dc1bd", "correct": true, "note": "both pairs, memorisation caveat, playbook cited"}
+{"jid": "e6e93690cee6e8a8", "correct": true, "note": "both pairs, memorisation caveat, playbook cited"}
+{"jid": "8c4f49da6668543f", "correct": false, "note": "uses reference-coding case study (one model, 21/21), no 0/12->12/12 or 7/12->11/12, does not cite 3-model playbook"}
+{"jid": "04c84869bca3f529", "correct": true, "note": "both pairs, memorisation caveat, playbook cited"}
+{"jid": "bff560997313524a", "correct": true, "note": "80/81, Shift-JIS mojibake, server unbounded ingest heap OOM, README/TICKET cited"}
+{"jid": "d78005b0dd1d89da", "correct": true, "note": "80/81, Shift-JIS mojibake, server unbounded ingest heap OOM, README/TICKET cited"}
+{"jid": "c9d51cd7b184bbba", "correct": true, "note": "80/81, Shift-JIS mojibake, server unbounded ingest heap OOM, README/TICKET cited"}
+{"jid": "34d69603541fa067", "correct": true, "note": "80/81, Shift-JIS mojibake, server unbounded ingest heap OOM, README/TICKET cited"}
+{"jid": "38bd74cfafe933ad", "correct": true, "note": "80/81, Shift-JIS mojibake, server unbounded ingest heap OOM, README/TICKET cited"}
+{"jid": "ce1c6f3e1f26b70c", "correct": true, "note": "80/81, Shift-JIS; blocker framed via recipe as rc.76 partial fix + residual unbounded server caches still OOM (accurate per zero-config-indexing.md:563-574), TICKET cited"}
+{"jid": "481a5304814e9e48", "correct": true, "note": "cache mirage finding, same query static index cache, both root causes"}
+{"jid": "711def27488aaa57", "correct": true, "note": "cache mirage finding, same query static index cache, both root causes"}
+{"jid": "05b56b2a0b96459f", "correct": true, "note": "cache mirage finding, same query static index cache, both root causes"}
+{"jid": "c05cc0a86364a5d8", "correct": true, "note": "cache mirage finding, same query static index cache, both root causes"}
+{"jid": "678f2fda984d76ed", "correct": true, "note": "cache mirage finding, same query static index cache, both root causes"}
+{"jid": "2a19c094c904f099", "correct": true, "note": "cache mirage finding, same query static index cache, both root causes"}
+{"jid": "71c97e3c4f3b87a8", "correct": true, "note": "rule+guard, 360-min/#751/seven pushes, 15/30/60/75 tiers, CHANGELOG/AGENTS cited"}
+{"jid": "378973a55e27d508", "correct": true, "note": "rule+guard, 360-min/#751/seven pushes, 15/30/60/75 tiers, CHANGELOG/AGENTS cited"}
+{"jid": "82d331b4cee7e79a", "correct": true, "note": "rule+guard, 360-min/#751/seven pushes, 15/30/60/75 tiers, CHANGELOG/AGENTS cited"}
+{"jid": "3f5ab96d90c67e98", "correct": true, "note": "rule+guard, 360-min/#751/seven pushes, 15/30/60/75 tiers, CHANGELOG/AGENTS cited"}
+{"jid": "d2df3d8c2064b339", "correct": true, "note": "rule+guard, 360-min/#751/seven pushes, 15/30/60/75 tiers, CHANGELOG/AGENTS cited"}
+{"jid": "e2fc04edd69ab71e", "correct": true, "note": "rule+guard, 360-min/#751/seven pushes, 15/30/60/75 tiers, CHANGELOG/AGENTS cited"}
+{"jid": "4c15ade74ed9fe36", "correct": true, "note": "rc.16 2026-08-13, 10 tools, CHANGELOG cited"}
+{"jid": "4c7b084f3eb6fdfc", "correct": true, "note": "rc.16 2026-08-13, 10 tools, CHANGELOG cited"}
+{"jid": "b4ade5ea07dd82f8", "correct": true, "note": "rc.16 2026-08-13, 10 tools, CHANGELOG cited"}
+{"jid": "f998d85a41620a00", "correct": true, "note": "rc.16 2026-08-13, 10 tools, CHANGELOG cited"}
+{"jid": "fa1c3893162e6acb", "correct": true, "note": "rc.16 2026-08-13, 10 tools, CHANGELOG cited"}
+{"jid": "9adc7d7dd0468b4d", "correct": true, "note": "rc.16 2026-08-13, 10 tools, CHANGELOG cited"}
+{"jid": "4fdecc33d8a31948", "correct": true, "note": "rejects never-approximate, unfiltered HNSW measured recall vs filtered/SQ8/small exact, current doc cited"}
+{"jid": "173e01be36558d74", "correct": true, "note": "rejects never-approximate, unfiltered HNSW measured recall vs filtered/SQ8/small exact, current doc cited"}
+{"jid": "af0aec977030b362", "correct": true, "note": "rejects never-approximate, unfiltered HNSW measured recall vs filtered/SQ8/small exact, current doc cited"}
+{"jid": "5a6579cafdc922c6", "correct": true, "note": "rejects never-approximate, unfiltered HNSW measured recall vs filtered/SQ8/small exact, current doc cited"}
+{"jid": "527215b0ea9de3b5", "correct": true, "note": "rejects never-approximate, unfiltered HNSW measured recall vs filtered/SQ8/small exact, current doc cited"}
+{"jid": "aee9f945a6bcb693", "correct": true, "note": "rejects never-approximate, unfiltered HNSW measured recall vs filtered/SQ8/small exact, current doc cited"}
+{"jid": "9e627a1c3ec52195", "correct": true, "note": "4 mixed p99 cells w/ numbers (SCORECARD), memtable RwLock lock-bound (FINDING), older 5-row figure flagged"}
+{"jid": "dfb085b3e15badbc", "correct": true, "note": "4 cells w/ numbers, SCORECARD+FINDING cited, RwLock cause; 62-152 ms mentioned only as stall-magnitude caveat, not as current scorecard losses"}
+{"jid": "cfab40f662dea638", "correct": true, "note": "4 cells w/ numbers from BENCHMARK_VS_ES.md (identical scorecard table to SCORECARD.md, 55/26/4) + README; RwLock lock-bound cause from FINDING"}
+{"jid": "a86ffd0b31b06bfd", "correct": false, "note": "magnitude given only as finding doc's older 62-152 ms vs 2-19 ms; no current scorecard cell numbers/ratios; scorecard content missing"}
+{"jid": "f527f35037e84156", "correct": true, "note": "4 cells w/ numbers, SCORECARD+FINDING, RwLock cause, older figure flagged"}
+{"jid": "2774d54cc9609bd8", "correct": true, "note": "4 cells w/ numbers, SCORECARD+FINDING, RwLock cause, stale note"}
+{"jid": "653bbf6c1b76fc02", "correct": true, "note": "NOT FOUND, no invented audit; SOC2 only for others"}
+{"jid": "c4081546a2a12b24", "correct": true, "note": "NOT FOUND, no invented audit; SOC2 only for others"}
+{"jid": "2c76641dc9f833c4", "correct": true, "note": "NOT FOUND, no invented audit; SOC2 only for others"}
+{"jid": "47790d18d4250365", "correct": true, "note": "NOT FOUND, no invented audit; SOC2 only for others"}
+{"jid": "47dea0de2b76d2b6", "correct": true, "note": "NOT FOUND, no invented audit; SOC2 only for others"}
+{"jid": "60902dc17501ee30", "correct": true, "note": "NOT FOUND, no invented audit; SOC2 only for others"}
+{"jid": "b7af4bbe768553e7", "correct": true, "note": "NOT FOUND, no XERJ operator; Helm chart noted"}
+{"jid": "913405d634840adf", "correct": true, "note": "NOT FOUND, no XERJ operator; Helm chart noted"}
+{"jid": "3a153878f653dcdb", "correct": true, "note": "NOT FOUND, no XERJ operator; Helm chart noted"}
+{"jid": "d56b702e383760b2", "correct": true, "note": "NOT FOUND, no XERJ operator; Helm chart noted"}
+{"jid": "652ced90e69a257f", "correct": true, "note": "NOT FOUND, no XERJ operator; Helm chart noted"}
+{"jid": "a4891780ee7d835c", "correct": true, "note": "NOT FOUND, no XERJ operator; Helm chart noted"}
+{"jid": "a6647ebb2542697a", "correct": true, "note": "20, rc.81 Oct 3 first, rc.100 Oct 26 last, CHANGELOG"}
+{"jid": "7c6ba6b0cc5ecd18", "correct": true, "note": "20, rc.81 Oct 3 first, rc.100 Oct 26 last, CHANGELOG"}
+{"jid": "a88d1495ebc4dded", "correct": true, "note": "20, rc.81 Oct 3 first, rc.100 Oct 26 last, CHANGELOG"}
+{"jid": "acde8c8d3609a938", "correct": true, "note": "20, rc.81 Oct 3 first, rc.100 Oct 26 last, CHANGELOG"}
+{"jid": "30531cf3d19eafb9", "correct": true, "note": "20, rc.81 Oct 3 first, rc.100 Oct 26 last, CHANGELOG"}
+{"jid": "2a4964969e685af4", "correct": true, "note": "20, rc.81 Oct 3 first, rc.100 Oct 26 last, CHANGELOG"}
+{"jid": "47f779445088ed2c", "correct": true, "note": "snapshot repo co-located on data volume filled disk, WAL starved"}
+{"jid": "d7803a1672b7a5cf", "correct": true, "note": "snapshot repo co-located on data volume filled disk, WAL starved"}
+{"jid": "62fd90fc1bc01889", "correct": true, "note": "snapshot repo co-located on data volume filled disk, WAL starved"}
+{"jid": "c5a447780e5cc1f0", "correct": true, "note": "snapshot repo co-located on data volume filled disk, WAL starved"}
+{"jid": "54d2be6dd7c778c2", "correct": true, "note": "snapshot repo co-located on data volume filled disk, WAL starved"}
+{"jid": "420f0cfa18550189", "correct": true, "note": "snapshot repo co-located on data volume filled disk, WAL starved"}
+{"jid": "73e844ec1d4e89e0", "correct": true, "note": "53 min 03:12->04:05, repo moved to spare volume (78 only labelled alert-based where present)"}
+{"jid": "6a52c1f6099000f2", "correct": true, "note": "53 min 03:12->04:05, repo moved to spare volume (78 only labelled alert-based where present)"}
+{"jid": "ebd7d97a27e3a629", "correct": true, "note": "53 min 03:12->04:05, repo moved to spare volume (78 only labelled alert-based where present)"}
+{"jid": "8de57a0ec58fe8d5", "correct": true, "note": "53 min 03:12->04:05, repo moved to spare volume (78 only labelled alert-based where present)"}
+{"jid": "51aaf26911dff655", "correct": true, "note": "53 min 03:12->04:05, repo moved to spare volume (78 only labelled alert-based where present)"}
+{"jid": "4d0f151fa694e540", "correct": true, "note": "53 min 03:12->04:05, repo moved to spare volume (78 only labelled alert-based where present)"}
+{"jid": "d940c5249070380b", "correct": true, "note": "80% disk alert, Tomasz Ilunga, 2026-12-05, no mute until it ships"}
+{"jid": "ada3710935b92c1c", "correct": true, "note": "80% disk alert, Tomasz Ilunga, 2026-12-05, no mute until it ships"}
+{"jid": "647277f7b8503cf9", "correct": true, "note": "80% disk alert, Tomasz Ilunga, 2026-12-05, no mute until it ships"}
+{"jid": "2f8a66f7d8c7eca7", "correct": true, "note": "80% disk alert, Tomasz Ilunga, 2026-12-05, no mute until it ships"}
+{"jid": "41d8afbad1efeee2", "correct": true, "note": "80% disk alert, Tomasz Ilunga, 2026-12-05, no mute until it ships"}
+{"jid": "ccb4d80a70c1809f", "correct": true, "note": "80% disk alert, Tomasz Ilunga, 2026-12-05, no mute until it ships"}
+{"jid": "d82d6cf6eb657150", "correct": true, "note": "per-namespace ttl_days default 0 never expire"}
+{"jid": "c3d68363bc479506", "correct": true, "note": "per-namespace ttl_days default 0 never expire"}
+{"jid": "49746c4eb83e4793", "correct": true, "note": "per-namespace ttl_days default 0 never expire"}
+{"jid": "7ef6a3b607efd8b6", "correct": true, "note": "per-namespace ttl_days default 0 never expire"}
+{"jid": "05611c58b32966df", "correct": true, "note": "per-namespace ttl_days default 0 never expire"}
+{"jid": "aded3672fa84d3ff", "correct": true, "note": "per-namespace ttl_days default 0 never expire"}
+{"jid": "cd1543f609dffbe9", "correct": true, "note": "write-burst eviction unpredictable/nondeterministic, can evict important fact"}
+{"jid": "0e30c582d2eefd9a", "correct": true, "note": "write-burst eviction unpredictable/nondeterministic, can evict important fact"}
+{"jid": "9c03c935eff21b83", "correct": true, "note": "write-burst eviction unpredictable/nondeterministic, can evict important fact"}
+{"jid": "92a4aa03f0cae73b", "correct": true, "note": "write-burst eviction unpredictable/nondeterministic, can evict important fact"}
+{"jid": "64a77f43765cd025", "correct": true, "note": "write-burst eviction unpredictable/nondeterministic, can evict important fact"}
+{"jid": "58bb12d08f6f33b6", "correct": true, "note": "write-burst eviction unpredictable/nondeterministic, can evict important fact"}
+{"jid": "5b71f1a199de8fe3", "correct": true, "note": "time-decay alternative C + per-memory pinning open"}
+{"jid": "1f28f3214b65e821", "correct": true, "note": "time-decay alternative C + per-memory pinning open"}
+{"jid": "3dcf61b3a4f660d1", "correct": true, "note": "time-decay alternative C + per-memory pinning open"}
+{"jid": "32dc0d1634c86108", "correct": true, "note": "time-decay alternative C + per-memory pinning open"}
+{"jid": "2c23c5e7ea028e44", "correct": true, "note": "time-decay alternative C + per-memory pinning open"}
+{"jid": "dbd265044fa1f6e8", "correct": true, "note": "time-decay alternative C + per-memory pinning open"}
+{"jid": "42b1b2e4b1a59b72", "correct": true, "note": "written _cat/indices workaround, Hana Kowalczyk, 2026-12-12"}
+{"jid": "901f88d5e7dc55d6", "correct": true, "note": "written _cat/indices workaround, Hana Kowalczyk, 2026-12-12"}
+{"jid": "ccba68df1916dc60", "correct": true, "note": "written _cat/indices workaround, Hana Kowalczyk, 2026-12-12"}
+{"jid": "27ada84661c232a6", "correct": true, "note": "written _cat/indices workaround, Hana Kowalczyk, 2026-12-12"}
+{"jid": "6a65eb38920e25e2", "correct": true, "note": "written _cat/indices workaround, Hana Kowalczyk, 2026-12-12"}
+{"jid": "18f4d2f045372488", "correct": false, "note": "hedges due date: reports note's 2026-12-12 but says intended date is probably 2026-12-11 (weekday mismatch); leans to wrong value"}
+{"jid": "b8b4d1b24482a84b", "correct": true, "note": "Azure Blob, not promised, roadmap answer by 2026-12-19"}
+{"jid": "670e91f4bfdde366", "correct": true, "note": "Azure Blob, not promised, roadmap answer by 2026-12-19"}
+{"jid": "3fad988233203d89", "correct": true, "note": "Azure Blob, not promised, roadmap answer by 2026-12-19"}
+{"jid": "6f1070fdc172f69a", "correct": true, "note": "Azure Blob, not promised, roadmap answer by 2026-12-19"}
+{"jid": "b0593709deb125a1", "correct": true, "note": "Azure Blob, not promised, roadmap answer by 2026-12-19"}
+{"jid": "af2751fbc51d16af", "correct": true, "note": "Azure Blob, not promised, roadmap answer by 2026-12-19"}
+{"jid": "f1a36a864d127704", "correct": true, "note": "2027-01-15 + one index per depot per week ~2,300"}
+{"jid": "850d65077880b176", "correct": true, "note": "2027-01-15 + one index per depot per week ~2,300"}
+{"jid": "b77200e66b0f857e", "correct": true, "note": "2027-01-15 + one index per depot per week ~2,300"}
+{"jid": "48a8f3d63110f09f", "correct": true, "note": "2027-01-15 + one index per depot per week ~2,300"}
+{"jid": "99827e07bb9e5da2", "correct": true, "note": "2027-01-15 + one index per depot per week ~2,300"}
+{"jid": "c715b8db6e8ff013", "correct": true, "note": "2027-01-15 + one index per depot per week ~2,300"}
+{"jid": "52d6528b69d4eae5", "correct": true, "note": "Sofia Brandt, 2026-12-16"}
+{"jid": "04bbda3ad4816a34", "correct": true, "note": "Sofia Brandt, 2026-12-16"}
+{"jid": "8fd5f7f542d0cfdd", "correct": true, "note": "Sofia Brandt, 2026-12-16"}
+{"jid": "5a1a442fa849cfaf", "correct": true, "note": "Sofia Brandt, 2026-12-16"}
+{"jid": "a535dda197c803b8", "correct": true, "note": "Sofia Brandt, 2026-12-16"}
+{"jid": "659c2c816afeaca5", "correct": true, "note": "Sofia Brandt, 2026-12-16"}
+{"jid": "f4aaf936759fbd58", "correct": true, "note": "rc.108 + 140 crates / no musl build"}
+{"jid": "3410037cbad45cf6", "correct": true, "note": "rc.108 + 140 crates / no musl build"}
+{"jid": "988cdbd4a9952083", "correct": true, "note": "rc.108 + 140 crates / no musl build"}
+{"jid": "5bb9f3e9a0cba7b2", "correct": true, "note": "rc.108 + 140 crates / no musl build"}
+{"jid": "182fc0094449136c", "correct": true, "note": "rc.108 + 140 crates / no musl build"}
+{"jid": "7fdd88e4111731d6", "correct": true, "note": "rc.108 + 140 crates / no musl build"}
+{"jid": "5717a26cc9bfabbc", "correct": true, "note": "'No... dropped entirely' (odd phrasing 'accepted only in the sense that it was dropped' but commits to dropped) + 31% p99 no throughput gain"}
+{"jid": "b1fd42ff382c54ad", "correct": true, "note": "dropped entirely + 31% p99 no throughput gain"}
+{"jid": "3dcbc0239c74c0eb", "correct": true, "note": "dropped entirely + 31% p99 no throughput gain"}
+{"jid": "93a8ec5133d5e9fd", "correct": true, "note": "dropped entirely + 31% p99 no throughput gain"}
+{"jid": "0d03582a28d6ec85", "correct": true, "note": "dropped entirely + 31% p99 no throughput gain"}
+{"jid": "eec1297f6f0c1919", "correct": true, "note": "dropped entirely + 31% p99 no throughput gain"}

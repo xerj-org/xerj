@@ -1,0 +1,14 @@
+diff -ruN a/engine/crates/xerj-common/src/document_limit.rs b/engine/crates/xerj-common/src/document_limit.rs
+--- a/engine/crates/xerj-common/src/document_limit.rs	2026-12-08 19:25:35.087655144 -0500
++++ b/engine/crates/xerj-common/src/document_limit.rs	2026-12-08 19:25:35.087843145 -0500
+@@ -288,4 +288,10 @@
+         // The walk stops on that string. It must not report a second full copy.
+         assert!(seen < MAX_INDEXED_DOCUMENT_BYTES + 64);
+     }
++
++    #[test]
++    fn an_array_of_nulls_is_accounted() {
++        let small = Value::Array(vec![Value::Null; 1000]);
++        assert!(json_value_exceeds_indexed_document_limit(&small).is_none());
++    }
+ }

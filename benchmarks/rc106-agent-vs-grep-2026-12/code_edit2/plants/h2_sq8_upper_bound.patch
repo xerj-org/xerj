@@ -1,0 +1,11 @@
+--- a/engine/crates/xerj-vector/src/sq8_codes.rs
++++ b/engine/crates/xerj-vector/src/sq8_codes.rs
+@@ -218,7 +218,7 @@
+         let mut refit = false;
+         if had_live {
+             for (d, &x) in vector.iter().enumerate() {
+-                if x < self.mins[d] || x > self.maxs[d] {
++                if x < self.mins[d] {
+                     refit = true;
+                     break;
+                 }

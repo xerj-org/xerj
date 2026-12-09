@@ -1,0 +1,40 @@
+agents: claude-opus claude-sonnet claude-haiku; arms: grep; suites: ref_code; repeats=1 parallel=3; runs=/home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs
+claude: /home/user/.local/share/claude/versions/2.1.340 (2.1.340 (Claude Code))
+jobs: 18
+start claude-opus__grep__r1_fjall_journal_rotation__r1 [ref_code]  (2026-12-08T21:30:40-05:00)
+start claude-sonnet__grep__r1_fjall_journal_rotation__r1 [ref_code]  (2026-12-08T21:30:40-05:00)
+start claude-haiku__grep__r1_fjall_journal_rotation__r1 [ref_code]  (2026-12-08T21:30:40-05:00)
+done  claude-haiku__grep__r1_fjall_journal_rotation__r1 [ref_code]  exit=0  keep success
+start claude-sonnet__grep__r2_redb_multiprocess_commit__r1 [ref_code]  (2026-12-08T21:30:49-05:00)
+done  claude-sonnet__grep__r1_fjall_journal_rotation__r1 [ref_code]  exit=0  keep success
+start claude-haiku__grep__r2_redb_multiprocess_commit__r1 [ref_code]  (2026-12-08T21:30:52-05:00)
+done  claude-opus__grep__r1_fjall_journal_rotation__r1 [ref_code]  exit=0  keep success
+start claude-opus__grep__r2_redb_multiprocess_commit__r1 [ref_code]  (2026-12-08T21:31:03-05:00)
+done  claude-sonnet__grep__r2_redb_multiprocess_commit__r1 [ref_code]  exit=0  keep success
+start claude-haiku__grep__r3_usearch_default_expansion__r1 [ref_code]  (2026-12-08T21:31:08-05:00)
+done  claude-haiku__grep__r2_redb_multiprocess_commit__r1 [ref_code]  exit=0  keep success
+start claude-opus__grep__r3_usearch_default_expansion__r1 [ref_code]  (2026-12-08T21:31:17-05:00)
+done  claude-opus__grep__r2_redb_multiprocess_commit__r1 [ref_code]  exit=0  keep success
+start claude-sonnet__grep__r3_usearch_default_expansion__r1 [ref_code]  (2026-12-08T21:31:36-05:00)
+done  claude-opus__grep__r3_usearch_default_expansion__r1 [ref_code]  exit=0  keep success
+start claude-opus__grep__r4_lsm_tree_cache__r1 [ref_code]  (2026-12-08T21:32:00-05:00)
+done  claude-sonnet__grep__r3_usearch_default_expansion__r1 [ref_code]  exit=0  keep success
+start claude-sonnet__grep__r4_lsm_tree_cache__r1 [ref_code]  (2026-12-08T21:32:16-05:00)
+done  claude-opus__grep__r4_lsm_tree_cache__r1 [ref_code]  exit=0  keep success
+start claude-haiku__grep__r4_lsm_tree_cache__r1 [ref_code]  (2026-12-08T21:32:17-05:00)
+done  claude-sonnet__grep__r4_lsm_tree_cache__r1 [ref_code]  exit=0  keep success
+start claude-sonnet__grep__r5_tantivy_jitexpr_memo__r1 [ref_code]  (2026-12-08T21:32:24-05:00)
+done  claude-haiku__grep__r3_usearch_default_expansion__r1 [ref_code]  exit=0  keep success
+start claude-haiku__grep__r5_tantivy_jitexpr_memo__r1 [ref_code]  (2026-12-08T21:32:25-05:00)
+done  claude-haiku__grep__r4_lsm_tree_cache__r1 [ref_code]  exit=0  keep success
+start claude-opus__grep__r5_tantivy_jitexpr_memo__r1 [ref_code]  (2026-12-08T21:32:25-05:00)
+done  claude-haiku__grep__r5_tantivy_jitexpr_memo__r1 [ref_code]  exit=0  keep success
+start claude-haiku__grep__r6_redb_compaction_mode__r1 [ref_code]  (2026-12-08T21:32:36-05:00)
+done  claude-sonnet__grep__r5_tantivy_jitexpr_memo__r1 [ref_code]  exit=0  keep success
+start claude-opus__grep__r6_redb_compaction_mode__r1 [ref_code]  (2026-12-08T21:32:39-05:00)
+done  claude-haiku__grep__r6_redb_compaction_mode__r1 [ref_code]  exit=0  keep success
+start claude-sonnet__grep__r6_redb_compaction_mode__r1 [ref_code]  (2026-12-08T21:32:48-05:00)
+done  claude-opus__grep__r5_tantivy_jitexpr_memo__r1 [ref_code]  exit=0  keep success
+done  claude-sonnet__grep__r6_redb_compaction_mode__r1 [ref_code]  exit=0  keep success
+done  claude-opus__grep__r6_redb_compaction_mode__r1 [ref_code]  exit=0  keep success
+finished: all requested runs present in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs

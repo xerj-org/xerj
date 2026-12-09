@@ -1,0 +1,15 @@
+--- a/docs/LOCAL_NODE.md
++++ b/docs/LOCAL_NODE.md
+@@ -71,10 +71,9 @@
+ ## Stopping it
+ 
+ One SIGINT (Ctrl-C) or SIGTERM starts a graceful stop: new requests get 503,
+-in-flight requests and gRPC calls get up to a third of the budget (at most
+-10 s), memtables are flushed to segments, then the ports close. The whole
++in-flight requests and gRPC calls get up to a third of the budget, memtables are flushed to segments, then the ports close. The whole
+ stop takes at most `--shutdown-timeout` seconds (env
+-`XERJ_SHUTDOWN_TIMEOUT_SECS`, default 30, range 1-3600). When the budget runs
++`XERJ_SHUTDOWN_TIMEOUT_SECS`, default 30, range 1-86400). When the budget runs
+ out the node exits anyway. A second signal exits at once. Both forced exits
+ fsync the WAL first, so acknowledged writes replay on the next start; the exit
+ code is 130 for SIGINT and 143 for SIGTERM. A signal sent while the node is

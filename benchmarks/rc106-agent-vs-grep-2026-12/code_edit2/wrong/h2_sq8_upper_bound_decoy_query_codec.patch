@@ -1,0 +1,11 @@
+--- a/engine/crates/xerj-vector/src/quantizer.rs
++++ b/engine/crates/xerj-vector/src/quantizer.rs
+@@ -445,7 +445,7 @@
+             let min = self.mins.get(d).copied().unwrap_or(0.0);
+             let scale = self.scales.get(d).copied().unwrap_or(0.0);
+             if scale == 0.0 {
+-                out[d] = 0u8;
++                out[d] = if x > min { 255u8 } else { 0u8 };
+                 continue;
+             }
+             let normalized = (x - min) / scale;

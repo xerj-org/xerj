@@ -1,0 +1,12 @@
+diff -ruN a/engine/crates/xerj-common/src/xccode/passage.rs b/engine/crates/xerj-common/src/xccode/passage.rs
+--- a/engine/crates/xerj-common/src/xccode/passage.rs	2026-12-08 19:32:54.280635225 -0500
++++ b/engine/crates/xerj-common/src/xccode/passage.rs	2026-12-08 19:32:54.283246660 -0500
+@@ -399,7 +399,7 @@
+     let (match_line, _) = scored
+         .iter()
+         .copied()
+-        .max_by(|a, b| a.1.cmp(&b.1).then(a.0.cmp(&b.0)))?;
++        .max_by(|a, b| a.1.cmp(&b.1).then_with(|| b.0.cmp(&a.0)))?;
+     if scored.len() > MATCH_LINES_CAP {
+         scored.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
+         scored.truncate(MATCH_LINES_CAP);

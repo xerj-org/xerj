@@ -225,3 +225,6 @@ scripts/seo/evidence/
 
 # Writing review API documentation
 !docs/writing-review.md
+
+# rc.106 agent-vs-grep study: its write-ups and result tables are Markdown
+!benchmarks/rc106-agent-vs-grep-2026-12/**/*.md

@@ -1,0 +1,41 @@
+--- a/engine/crates/xerj-server/src/shutdown.rs
++++ b/engine/crates/xerj-server/src/shutdown.rs
+@@ -20,8 +20,10 @@
+ 
+ pub const DEFAULT_SHUTDOWN_TIMEOUT: Duration = Duration::from_secs(30);
+ pub const SHUTDOWN_TIMEOUT_ENV: &str = "XERJ_SHUTDOWN_TIMEOUT_SECS";
+-const MAX_SHUTDOWN_TIMEOUT_SECS: u64 = 86_400;
++const MAX_SHUTDOWN_TIMEOUT_SECS: u64 = 3600;
+ pub const WAL_SYNC_BUDGET: Duration = Duration::from_secs(2);
++/// In-flight requests get a third of the budget, never more than this.
++const IN_FLIGHT_CAP: Duration = Duration::from_secs(10);
+ 
+ pub fn parse_timeout_secs(value: &str) -> Result<Duration, String> {
+     let secs: u64 = value
+@@ -82,7 +84,7 @@
+     }
+ 
+     pub fn in_flight_deadline(&self) -> Instant {
+-        self.started + self.budget / 3
++        self.started + std::cmp::min(self.budget / 3, IN_FLIGHT_CAP)
+     }
+ 
+     pub fn flush_deadline(&self) -> Instant {
+@@ -354,7 +356,7 @@
+             resolve_timeout(Some("3"), Some("7")).unwrap(),
+             Duration::from_secs(3)
+         );
+-        for bad in ["0", "-1", "1.5", "abc", "86401"] {
++        for bad in ["0", "-1", "1.5", "abc", "3601"] {
+             assert!(resolve_timeout(Some(bad), None).is_err(), "{bad}");
+             assert!(resolve_timeout(None, Some(bad)).is_err(), "{bad}");
+         }
+@@ -410,7 +412,7 @@
+             started: t0,
+             budget: Duration::from_secs(600),
+         };
+-        assert_eq!(long.in_flight_deadline() - t0, Duration::from_secs(200));
++        assert_eq!(long.in_flight_deadline() - t0, IN_FLIGHT_CAP);
+     }
+ 
+     #[test]

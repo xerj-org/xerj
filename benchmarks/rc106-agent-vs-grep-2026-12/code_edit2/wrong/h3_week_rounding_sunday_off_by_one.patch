@@ -1,0 +1,13 @@
+--- a/engine/crates/xerj-query/src/dates.rs
++++ b/engine/crates/xerj-query/src/dates.rs
+@@ -1443,8 +1443,8 @@
+         'y' => NaiveDate::from_ymd_opt(dt.year(), 1, 1)?.and_hms_opt(0, 0, 0)?,
+         'M' => NaiveDate::from_ymd_opt(dt.year(), dt.month(), 1)?.and_hms_opt(0, 0, 0)?,
+         'w' => {
+-            // Back to the first day of the week.
+-            let days_back = dt.weekday().num_days_from_sunday() as i64;
++            // Weeks start on Monday.
++            let days_back = dt.weekday().num_days_from_sunday() as i64 - 1;
+             (dt.date() - Duration::days(days_back)).and_hms_opt(0, 0, 0)?
+         }
+         'd' => dt.date().and_hms_opt(0, 0, 0)?,

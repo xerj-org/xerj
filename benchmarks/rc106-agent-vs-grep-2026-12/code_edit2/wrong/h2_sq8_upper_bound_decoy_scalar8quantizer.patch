@@ -1,0 +1,17 @@
+--- a/engine/crates/xerj-vector/src/quantizer.rs
++++ b/engine/crates/xerj-vector/src/quantizer.rs
+@@ -195,11 +195,11 @@
+     /// Encode a single f32 dimension value to u8.
+     #[inline]
+     fn encode_dim(value: f32, min: f32, scale: f32) -> u8 {
+-        if scale == 0.0 {
++        if scale <= 0.0 {
+             return 0;
+         }
+-        let normalized = (value - min) / scale;
+-        (normalized * 255.0).round().clamp(0.0, 255.0) as u8
++        let normalized = ((value - min) / scale).clamp(0.0, 1.0);
++        (normalized * 255.0).round() as u8
+     }
+ 
+     /// Decode a u8 back to an approximate f32.

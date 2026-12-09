@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "xerj": {
+      "command": "/home/user/ai/xerj-bench-data/bin/rc105/xerj",
+      "args": ["mcp"],
+      "env": {
+        "XERJ_URL": "http://127.0.0.1:19205",
+        "XERJ_NO_AUTOSTART": "1",
+        "HOME": "/home/user/ai/xerj-bench-data/home-rc105"
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+Command exited with non-zero status 3
+	Command being timed: "/home/user/ai/xerj-bench-data/bin/rc106/xerj autoindex /home/user/ai/xerj-bench-data/corpus/xerj-6dc137b19 --url http://127.0.0.1:19206 --yes"
+	User time (seconds): 12.35
+	System time (seconds): 2.44
+	Percent of CPU this job got: 0%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 33:00.07
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 622092
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 509106
+	Voluntary context switches: 46740
+	Involuntary context switches: 5446
+	Swaps: 0
+	File system inputs: 2864
+	File system outputs: 71416
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 3

@@ -1,0 +1,10 @@
+# rc.105 baseline node for benchmarks/rc106-agent-vs-grep-2026-12.
+# Only network placement and the data directory are set here; every other
+# setting (embedding mode, compression, analyzers, ...) is the rc.105 default.
+# Auth/TLS are disabled with the --insecure CLI flag (loopback-only bind).
+[server]
+es_compat_port = 19205
+rest_port = 19105
+grpc_port = 19305
+bind_address = "127.0.0.1"
+data_dir = "/home/user/ai/xerj-bench-data/node-rc105"

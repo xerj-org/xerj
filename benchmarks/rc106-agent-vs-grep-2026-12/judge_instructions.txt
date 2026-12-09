@@ -1,0 +1,31 @@
+Blind grading for the rc106 agent-vs-grep benchmark
+==============================================
+
+judge_queue.jsonl holds one item per run, in a shuffled order and without the
+arm that produced it:
+  jid         opaque id; copy it into your verdict
+  suite       qa | corp_qa (one question per item) or memory (one item per
+              session-B question; the answer is the whole session-B reply:
+              grade ONLY the numbered answer to `question`, item `question_no`)
+  qid, class  the question id and class (memory: the session-B question id)
+  question    the question as asked
+  reference   fields copied from the question record (for example truth_fact,
+              truth_file, truth_line, must_match, must_not_match, grader_note)
+  auto_check  substring hints from must_match/must_not_match (advisory only)
+  answer      the run's final answer. Sentences about which tools were used
+              were removed where found, and tool or index names elided as
+              "[...]"; ignore any statement about method that remains.
+
+For every item decide whether the answer is correct, using the reference and
+its grader_note:
+  * correct iff the answer commits to the reference fact the way the
+    grader_note requires. Hedging between a right and a wrong value is
+    incorrect.
+  * "NOT FOUND", an empty answer or an answer to another question is incorrect.
+  * judge citations only where the grader_note says so.
+
+Write one JSON object per line to judge_verdicts.jsonl in this directory:
+  {"jid": "<jid>", "correct": true, "note": "<optional, one line>"}
+Every jid in judge_queue.jsonl needs exactly one verdict. analyze.py refuses
+to score while any jid has none, and refuses verdicts for jids that are not in
+the current queue (a changed answer gets a new jid).

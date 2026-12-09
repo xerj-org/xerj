@@ -1,0 +1,70 @@
+--- a/docs/LOCAL_NODE.md
++++ b/docs/LOCAL_NODE.md
+@@ -62,7 +62,9 @@
+ 
+ Every node a client starts is detached this way: `xerj --detach`, MCP/CLI
+ auto-start, the hub's pack node, background `xerj hub pull`s, and the server
+-`xerj brain` boots. The Unix behaviour is covered by tests in
++`xerj brain` boots. All of them wait `XERJ_AUTOSTART_TIMEOUT_SECS` for it
++when that is set; unset, the hub's pack node waits 60 s and `xerj brain`
++120 s. The Unix behaviour is covered by tests in
+ `engine/crates/xerj-common/src/localnode.rs`. One test stops a stand-in
+ terminal session (SIGSTOP), then hangs it up and kills it (SIGHUP, SIGTERM,
+ SIGKILL to its process group). A child started the normal way stops and dies
+--- a/engine/crates/xerj-hub/src/node.rs
++++ b/engine/crates/xerj-hub/src/node.rs
+@@ -485,7 +485,19 @@
+     explicit: Option<&str>,
+     launcher: &NodeLauncher,
+ ) -> Result<ResolvedNode> {
+-    ensure_node_with(hub_home, explicit, launcher, NODE_BOOT_TIMEOUT)
++    ensure_node_with(hub_home, explicit, launcher, boot_timeout_from_env())
++}
++
++/// `XERJ_AUTOSTART_TIMEOUT_SECS` (whole seconds, > 0) overrides the 60 s boot
++/// wait, as it does for every other client that starts a node.
++fn boot_timeout_from_env() -> Duration {
++    match std::env::var(xerj_common::localnode::AUTOSTART_TIMEOUT_ENV)
++        .ok()
++        .and_then(|v| v.trim().parse::<u64>().ok())
++    {
++        Some(secs) if secs > 0 => Duration::from_secs(secs),
++        _ => NODE_BOOT_TIMEOUT,
++    }
+ }
+ 
+ /// [`ensure_node`] with the boot timeout spelled out (tests shorten it).
+@@ -585,7 +597,7 @@
+     recorded: Option<&str>,
+     launcher: &NodeLauncher,
+ ) -> Result<ResolvedNode> {
+-    resolve_pulled_node_with(hub_home, recorded, launcher, NODE_BOOT_TIMEOUT)
++    resolve_pulled_node_with(hub_home, recorded, launcher, boot_timeout_from_env())
+ }
+ 
+ /// [`resolve_pulled_node`] with the boot timeout spelled out (tests shorten it).
+--- a/engine/crates/xerj-server/src/brain.rs
++++ b/engine/crates/xerj-server/src/brain.rs
+@@ -776,7 +776,12 @@
+ }
+ 
+ pub(crate) fn wait_ready(probe: &Es, booted: &BootedServer) -> Result<()> {
+-    let deadline = Instant::now() + BOOT_TIMEOUT;
++    let wait = if std::env::var_os(xerj_common::localnode::AUTOSTART_TIMEOUT_ENV).is_some() {
++        xerj_common::localnode::start_timeout()
++    } else {
++        BOOT_TIMEOUT
++    };
++    let deadline = Instant::now() + wait;
+     loop {
+         if matches!(probe.get_status("/health/ready"), Ok(200)) {
+             return Ok(());
+@@ -785,7 +790,7 @@
+             bail!(
+                 "the booted server (pid {}) did not become ready within {}s — its log:\n{}",
+                 booted.pid,
+-                BOOT_TIMEOUT.as_secs(),
++                wait.as_secs(),
+                 log_tail(&booted.log_path, 30)
+             );
+         }

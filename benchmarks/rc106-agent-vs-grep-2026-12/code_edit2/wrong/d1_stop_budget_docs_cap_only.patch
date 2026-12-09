@@ -1,0 +1,20 @@
+--- a/engine/crates/xerj-server/src/shutdown.rs
++++ b/engine/crates/xerj-server/src/shutdown.rs
+@@ -82,7 +82,7 @@
+     }
+ 
+     pub fn in_flight_deadline(&self) -> Instant {
+-        self.started + self.budget / 3
++        self.started + (self.budget / 3).min(Duration::from_secs(10))
+     }
+ 
+     pub fn flush_deadline(&self) -> Instant {
+@@ -410,7 +410,7 @@
+             started: t0,
+             budget: Duration::from_secs(600),
+         };
+-        assert_eq!(long.in_flight_deadline() - t0, Duration::from_secs(200));
++        assert_eq!(long.in_flight_deadline() - t0, Duration::from_secs(10));
+     }
+ 
+     #[test]

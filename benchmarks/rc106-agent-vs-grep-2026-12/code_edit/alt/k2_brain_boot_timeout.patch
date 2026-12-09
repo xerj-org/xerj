@@ -1,0 +1,17 @@
+diff -ruN a/engine/crates/xerj-server/src/brain.rs b/engine/crates/xerj-server/src/brain.rs
+--- a/engine/crates/xerj-server/src/brain.rs	2026-12-08 19:32:54.203311735 -0500
++++ b/engine/crates/xerj-server/src/brain.rs	2026-12-08 19:32:54.203804521 -0500
+@@ -776,7 +776,12 @@
+ }
+ 
+ pub(crate) fn wait_ready(probe: &Es, booted: &BootedServer) -> Result<()> {
+-    let deadline = Instant::now() + BOOT_TIMEOUT;
++    let timeout = std::env::var("XERJ_BRAIN_BOOT_TIMEOUT_SECS")
++        .ok()
++        .and_then(|v| v.parse().ok())
++        .map(Duration::from_secs)
++        .unwrap_or(BOOT_TIMEOUT);
++    let deadline = Instant::now() + timeout;
+     loop {
+         if matches!(probe.get_status("/health/ready"), Ok(200)) {
+             return Ok(());

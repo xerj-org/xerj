@@ -1,0 +1,54 @@
+--- a/docs/SOURCES.md
++++ b/docs/SOURCES.md
+@@ -60,6 +60,8 @@
+   (`XERJ_ARCHIVE_MAX_ENTRIES`), and an expansion ratio of 200× the archive's
+   size once more than 1 GiB has been written (`XERJ_ARCHIVE_MAX_RATIO`), the
+   zip-bomb guard. Hitting a cap stops the run and names the variable to raise.
++  `XERJ_ARCHIVE_MAX_BYTES` and `XERJ_ARCHIVE_MAX_ENTRY_BYTES` accept `200GB`,
++  `512MB` or `64KB` (powers of 1024) as well as a plain byte count.
+ 
+ Archives found *inside* a folder run are not opened; the run lists them with the
+ command to index each one on its own. 7z, rar and xz archives are not opened at
+--- a/engine/crates/xerj-autoindex/src/archive.rs
++++ b/engine/crates/xerj-autoindex/src/archive.rs
+@@ -87,10 +87,16 @@
+                 .ok()
+                 .and_then(|v| v.trim().parse::<u64>().ok())
+         };
+-        if let Some(v) = get("XERJ_ARCHIVE_MAX_BYTES") {
++        if let Some(v) = std::env::var("XERJ_ARCHIVE_MAX_BYTES")
++            .ok()
++            .and_then(|v| parse_size(&v))
++        {
+             l.max_total_bytes = v;
+         }
+-        if let Some(v) = get("XERJ_ARCHIVE_MAX_ENTRY_BYTES") {
++        if let Some(v) = std::env::var("XERJ_ARCHIVE_MAX_ENTRY_BYTES")
++            .ok()
++            .and_then(|v| parse_size(&v))
++        {
+             l.max_entry_bytes = v;
+         }
+         if let Some(v) = get("XERJ_ARCHIVE_MAX_ENTRIES") {
+@@ -101,6 +107,21 @@
+         }
+         l
+     }
++}
++
++/// `123`, `64K`/`64KB`, `512M`/`512MB`, `2G`/`2GB` (any case, powers of 1024).
++fn parse_size(raw: &str) -> Option<u64> {
++    let s = raw.trim().to_ascii_uppercase();
++    let (num, mult) = if let Some(n) = s.strip_suffix("GB").or_else(|| s.strip_suffix('G')) {
++        (n, 1u64 << 30)
++    } else if let Some(n) = s.strip_suffix("MB").or_else(|| s.strip_suffix('M')) {
++        (n, 1 << 20)
++    } else if let Some(n) = s.strip_suffix("KB").or_else(|| s.strip_suffix('K')) {
++        (n, 1 << 10)
++    } else {
++        (s.as_str(), 1)
++    };
++    num.trim().parse::<u64>().ok()?.checked_mul(mult)
+ }
+ 
+ /// What one extraction did and refused.

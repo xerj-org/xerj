@@ -1,0 +1,19 @@
+diff -ruN a/engine/crates/xerj-hub/src/cli.rs b/engine/crates/xerj-hub/src/cli.rs
+--- a/engine/crates/xerj-hub/src/cli.rs	2026-12-08 19:25:34.881488415 -0500
++++ b/engine/crates/xerj-hub/src/cli.rs	2026-12-08 19:25:34.881942977 -0500
+@@ -774,6 +774,15 @@
+ /// cannot hang a caller (an agent's tool call) for ever.
+ const PULL_LOCK_WAIT: Duration = Duration::from_secs(60);
+ 
++#[allow(dead_code)]
++fn pull_lock_wait() -> Duration {
++    std::env::var("XERJ_HUB_PULL_LOCK_WAIT_SECS")
++        .ok()
++        .and_then(|v| v.parse::<u64>().ok())
++        .map(Duration::from_secs)
++        .unwrap_or(PULL_LOCK_WAIT)
++}
++
+ /// Cross-process exclusion for one `(slug, pin)`: an OS lock on `<pin8>.lock`
+ /// (see [`crate::flock`]). A second concurrent pull of the same pin waits for the
+ /// first (bounded by [`PULL_LOCK_WAIT`]) instead of racing it over the shared

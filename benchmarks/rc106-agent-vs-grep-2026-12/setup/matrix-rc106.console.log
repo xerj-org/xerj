@@ -1,0 +1,850 @@
+preflight: arm xerj-rc106: server xerj -> /home/user/ai/xerj-bench-data/bin/rc106/xerj (xerj v1.0.0-rc.105), node http://127.0.0.1:19206 answers
+preflight: arm xerj-rc106-first: server xerj -> /home/user/ai/xerj-bench-data/bin/rc106/xerj (xerj v1.0.0-rc.105), node http://127.0.0.1:19206 answers
+agents: claude-opus; arms: xerj-rc106 xerj-rc106-first; suites: qa; repeats=3 parallel=4; runs=/home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs
+claude: /home/user/.local/share/claude/versions/2.1.340 (2.1.340 (Claude Code))
+jobs: 96
+start xerj-rc106__q01_knn_beam_floor__r1 [qa]  (2026-12-08T20:35:51-05:00)
+start xerj-rc106-first__q01_knn_beam_floor__r1 [qa]  (2026-12-08T20:35:51-05:00)
+start xerj-rc106-first__q02_autoindex_gate__r1 [qa]  (2026-12-08T20:35:51-05:00)
+start xerj-rc106__q02_autoindex_gate__r1 [qa]  (2026-12-08T20:35:51-05:00)
+done  xerj-rc106-first__q01_knn_beam_floor__r1 [qa]  exit=0  keep success
+start xerj-rc106__q03_wal_rollover_size__r1 [qa]  (2026-12-08T20:36:11-05:00)
+done  xerj-rc106__q01_knn_beam_floor__r1 [qa]  exit=0  keep success
+start xerj-rc106-first__q03_wal_rollover_size__r1 [qa]  (2026-12-08T20:36:12-05:00)
+done  xerj-rc106__q02_autoindex_gate__r1 [qa]  exit=0  keep success
+start xerj-rc106-first__q04_admin_key_check__r1 [qa]  (2026-12-08T20:36:18-05:00)
+done  xerj-rc106-first__q02_autoindex_gate__r1 [qa]  exit=0  keep success
+start xerj-rc106__q04_admin_key_check__r1 [qa]  (2026-12-08T20:36:18-05:00)
+done  xerj-rc106__q03_wal_rollover_size__r1 [qa]  exit=0  keep success
+start xerj-rc106__q05_share_passcode_lockout__r1 [qa]  (2026-12-08T20:36:27-05:00)
+done  xerj-rc106__q04_admin_key_check__r1 [qa]  exit=0  keep success
+start xerj-rc106-first__q05_share_passcode_lockout__r1 [qa]  (2026-12-08T20:36:33-05:00)
+done  xerj-rc106-first__q04_admin_key_check__r1 [qa]  exit=0  keep success
+start xerj-rc106-first__q06_postings_block_packing__r1 [qa]  (2026-12-08T20:36:34-05:00)
+done  xerj-rc106-first__q03_wal_rollover_size__r1 [qa]  exit=0  keep success
+start xerj-rc106__q06_postings_block_packing__r1 [qa]  (2026-12-08T20:36:37-05:00)
+done  xerj-rc106__q05_share_passcode_lockout__r1 [qa]  exit=0  keep success
+start xerj-rc106__q07_flush_decision__r1 [qa]  (2026-12-08T20:36:40-05:00)
+done  xerj-rc106-first__q05_share_passcode_lockout__r1 [qa]  exit=0  keep success
+start xerj-rc106-first__q07_flush_decision__r1 [qa]  (2026-12-08T20:36:50-05:00)
+done  xerj-rc106__q06_postings_block_packing__r1 [qa]  exit=0  keep success
+start xerj-rc106-first__q08_default_embedder__r1 [qa]  (2026-12-08T20:36:53-05:00)
+done  xerj-rc106-first__q06_postings_block_packing__r1 [qa]  exit=0  keep success
+start xerj-rc106__q08_default_embedder__r1 [qa]  (2026-12-08T20:36:54-05:00)
+done  xerj-rc106__q07_flush_decision__r1 [qa]  exit=0  keep success
+start xerj-rc106__q09_hub_router_verdict__r1 [qa]  (2026-12-08T20:37:19-05:00)
+done  xerj-rc106__q08_default_embedder__r1 [qa]  exit=0  keep success
+start xerj-rc106-first__q09_hub_router_verdict__r1 [qa]  (2026-12-08T20:37:20-05:00)
+done  xerj-rc106-first__q08_default_embedder__r1 [qa]  exit=0  keep success
+start xerj-rc106-first__q10_bulk_action_cap_roundtrip__r1 [qa]  (2026-12-08T20:37:23-05:00)
+done  xerj-rc106-first__q07_flush_decision__r1 [qa]  exit=0  keep success
+start xerj-rc106__q10_bulk_action_cap_roundtrip__r1 [qa]  (2026-12-08T20:37:31-05:00)
+done  xerj-rc106__q09_hub_router_verdict__r1 [qa]  exit=0  keep success
+start xerj-rc106__q11_mcp_local_key_discovery__r1 [qa]  (2026-12-08T20:37:48-05:00)
+done  xerj-rc106-first__q09_hub_router_verdict__r1 [qa]  exit=0  keep success
+start xerj-rc106-first__q11_mcp_local_key_discovery__r1 [qa]  (2026-12-08T20:37:49-05:00)
+done  xerj-rc106__q10_bulk_action_cap_roundtrip__r1 [qa]  exit=0  keep success
+start xerj-rc106-first__q12_log_retention_docs_vs_code__r1 [qa]  (2026-12-08T20:37:55-05:00)
+done  xerj-rc106-first__q10_bulk_action_cap_roundtrip__r1 [qa]  exit=0  keep success
+start xerj-rc106__q12_log_retention_docs_vs_code__r1 [qa]  (2026-12-08T20:37:57-05:00)
+done  xerj-rc106-first__q11_mcp_local_key_discovery__r1 [qa]  exit=0  keep success
+start xerj-rc106__q13_knn_graph_cutover_docs_vs_code__r1 [qa]  (2026-12-08T20:38:11-05:00)
+done  xerj-rc106__q11_mcp_local_key_discovery__r1 [qa]  exit=0  keep success
+start xerj-rc106-first__q13_knn_graph_cutover_docs_vs_code__r1 [qa]  (2026-12-08T20:38:16-05:00)
+done  xerj-rc106__q12_log_retention_docs_vs_code__r1 [qa]  exit=0  keep success
+start xerj-rc106-first__q14_ignored_tests_count__r1 [qa]  (2026-12-08T20:38:17-05:00)
+done  xerj-rc106-first__q12_log_retention_docs_vs_code__r1 [qa]  exit=0  keep success
+start xerj-rc106__q14_ignored_tests_count__r1 [qa]  (2026-12-08T20:38:17-05:00)
+done  xerj-rc106-first__q14_ignored_tests_count__r1 [qa]  exit=0  keep success
+start xerj-rc106__q15_mcp_timeout_knob__r1 [qa]  (2026-12-08T20:38:33-05:00)
+done  xerj-rc106__q14_ignored_tests_count__r1 [qa]  exit=0  keep success
+start xerj-rc106-first__q15_mcp_timeout_knob__r1 [qa]  (2026-12-08T20:38:34-05:00)
+done  xerj-rc106__q13_knn_graph_cutover_docs_vs_code__r1 [qa]  exit=0  keep success
+start xerj-rc106-first__q16_wal_compression_toggle__r1 [qa]  (2026-12-08T20:38:37-05:00)
+done  xerj-rc106-first__q13_knn_graph_cutover_docs_vs_code__r1 [qa]  exit=0  keep success
+start xerj-rc106__q16_wal_compression_toggle__r1 [qa]  (2026-12-08T20:38:40-05:00)
+done  xerj-rc106__q15_mcp_timeout_knob__r1 [qa]  exit=0  keep success
+start xerj-rc106-first__q01_knn_beam_floor__r2 [qa]  (2026-12-08T20:38:55-05:00)
+done  xerj-rc106-first__q15_mcp_timeout_knob__r1 [qa]  exit=0  keep success
+start xerj-rc106__q01_knn_beam_floor__r2 [qa]  (2026-12-08T20:39:01-05:00)
+done  xerj-rc106__q16_wal_compression_toggle__r1 [qa]  exit=0  keep success
+start xerj-rc106__q02_autoindex_gate__r2 [qa]  (2026-12-08T20:39:06-05:00)
+done  xerj-rc106-first__q16_wal_compression_toggle__r1 [qa]  exit=0  keep success
+start xerj-rc106-first__q02_autoindex_gate__r2 [qa]  (2026-12-08T20:39:08-05:00)
+done  xerj-rc106-first__q01_knn_beam_floor__r2 [qa]  exit=0  keep success
+start xerj-rc106-first__q03_wal_rollover_size__r2 [qa]  (2026-12-08T20:39:14-05:00)
+done  xerj-rc106__q01_knn_beam_floor__r2 [qa]  exit=0  keep success
+start xerj-rc106__q03_wal_rollover_size__r2 [qa]  (2026-12-08T20:39:19-05:00)
+done  xerj-rc106-first__q03_wal_rollover_size__r2 [qa]  exit=0  keep success
+done  xerj-rc106-first__q02_autoindex_gate__r2 [qa]  exit=0  keep success
+start xerj-rc106__q04_admin_key_check__r2 [qa]  (2026-12-08T20:39:27-05:00)
+start xerj-rc106-first__q04_admin_key_check__r2 [qa]  (2026-12-08T20:39:27-05:00)
+done  xerj-rc106__q03_wal_rollover_size__r2 [qa]  exit=0  keep success
+start xerj-rc106-first__q05_share_passcode_lockout__r2 [qa]  (2026-12-08T20:39:34-05:00)
+done  xerj-rc106-first__q04_admin_key_check__r2 [qa]  exit=0  keep success
+start xerj-rc106__q05_share_passcode_lockout__r2 [qa]  (2026-12-08T20:39:41-05:00)
+done  xerj-rc106__q04_admin_key_check__r2 [qa]  exit=0  keep success
+start xerj-rc106__q06_postings_block_packing__r2 [qa]  (2026-12-08T20:39:41-05:00)
+done  xerj-rc106__q02_autoindex_gate__r2 [qa]  exit=0  keep success
+start xerj-rc106-first__q06_postings_block_packing__r2 [qa]  (2026-12-08T20:39:42-05:00)
+done  xerj-rc106-first__q05_share_passcode_lockout__r2 [qa]  exit=0  keep success
+start xerj-rc106-first__q07_flush_decision__r2 [qa]  (2026-12-08T20:39:49-05:00)
+done  xerj-rc106__q06_postings_block_packing__r2 [qa]  exit=0  keep success
+start xerj-rc106__q07_flush_decision__r2 [qa]  (2026-12-08T20:39:54-05:00)
+done  xerj-rc106__q05_share_passcode_lockout__r2 [qa]  exit=0  keep success
+start xerj-rc106__q08_default_embedder__r2 [qa]  (2026-12-08T20:39:54-05:00)
+done  xerj-rc106-first__q06_postings_block_packing__r2 [qa]  exit=0  keep success
+start xerj-rc106-first__q08_default_embedder__r2 [qa]  (2026-12-08T20:40:02-05:00)
+done  xerj-rc106__q08_default_embedder__r2 [qa]  exit=0  keep success
+start xerj-rc106-first__q09_hub_router_verdict__r2 [qa]  (2026-12-08T20:40:28-05:00)
+done  xerj-rc106-first__q07_flush_decision__r2 [qa]  exit=0  keep success
+start xerj-rc106__q09_hub_router_verdict__r2 [qa]  (2026-12-08T20:40:28-05:00)
+done  xerj-rc106__q07_flush_decision__r2 [qa]  exit=0  keep success
+start xerj-rc106__q10_bulk_action_cap_roundtrip__r2 [qa]  (2026-12-08T20:40:39-05:00)
+done  xerj-rc106-first__q08_default_embedder__r2 [qa]  exit=0  keep success
+start xerj-rc106-first__q10_bulk_action_cap_roundtrip__r2 [qa]  (2026-12-08T20:40:43-05:00)
+done  xerj-rc106__q09_hub_router_verdict__r2 [qa]  exit=0  keep success
+start xerj-rc106-first__q11_mcp_local_key_discovery__r2 [qa]  (2026-12-08T20:41:01-05:00)
+done  xerj-rc106__q10_bulk_action_cap_roundtrip__r2 [qa]  exit=0  keep success
+start xerj-rc106__q11_mcp_local_key_discovery__r2 [qa]  (2026-12-08T20:41:01-05:00)
+done  xerj-rc106-first__q09_hub_router_verdict__r2 [qa]  exit=0  keep success
+start xerj-rc106__q12_log_retention_docs_vs_code__r2 [qa]  (2026-12-08T20:41:01-05:00)
+done  xerj-rc106-first__q10_bulk_action_cap_roundtrip__r2 [qa]  exit=0  keep success
+start xerj-rc106-first__q12_log_retention_docs_vs_code__r2 [qa]  (2026-12-08T20:41:15-05:00)
+done  xerj-rc106__q12_log_retention_docs_vs_code__r2 [qa]  exit=0  keep success
+start xerj-rc106-first__q13_knn_graph_cutover_docs_vs_code__r2 [qa]  (2026-12-08T20:41:19-05:00)
+done  xerj-rc106__q11_mcp_local_key_discovery__r2 [qa]  exit=0  keep success
+start xerj-rc106__q13_knn_graph_cutover_docs_vs_code__r2 [qa]  (2026-12-08T20:41:24-05:00)
+done  xerj-rc106-first__q11_mcp_local_key_discovery__r2 [qa]  exit=0  keep success
+start xerj-rc106__q14_ignored_tests_count__r2 [qa]  (2026-12-08T20:41:37-05:00)
+done  xerj-rc106-first__q12_log_retention_docs_vs_code__r2 [qa]  exit=0  keep success
+start xerj-rc106-first__q14_ignored_tests_count__r2 [qa]  (2026-12-08T20:41:43-05:00)
+done  xerj-rc106-first__q13_knn_graph_cutover_docs_vs_code__r2 [qa]  exit=0  keep success
+start xerj-rc106-first__q15_mcp_timeout_knob__r2 [qa]  (2026-12-08T20:41:45-05:00)
+done  xerj-rc106__q13_knn_graph_cutover_docs_vs_code__r2 [qa]  exit=0  keep success
+start xerj-rc106__q15_mcp_timeout_knob__r2 [qa]  (2026-12-08T20:41:50-05:00)
+done  xerj-rc106__q14_ignored_tests_count__r2 [qa]  exit=0  keep success
+start xerj-rc106__q16_wal_compression_toggle__r2 [qa]  (2026-12-08T20:41:55-05:00)
+done  xerj-rc106-first__q14_ignored_tests_count__r2 [qa]  exit=0  keep success
+start xerj-rc106-first__q16_wal_compression_toggle__r2 [qa]  (2026-12-08T20:42:01-05:00)
+done  xerj-rc106-first__q15_mcp_timeout_knob__r2 [qa]  exit=0  keep success
+start xerj-rc106__q01_knn_beam_floor__r3 [qa]  (2026-12-08T20:42:13-05:00)
+done  xerj-rc106__q16_wal_compression_toggle__r2 [qa]  exit=0  keep success
+start xerj-rc106-first__q01_knn_beam_floor__r3 [qa]  (2026-12-08T20:42:20-05:00)
+done  xerj-rc106__q15_mcp_timeout_knob__r2 [qa]  exit=0  keep success
+start xerj-rc106-first__q02_autoindex_gate__r3 [qa]  (2026-12-08T20:42:24-05:00)
+done  xerj-rc106-first__q16_wal_compression_toggle__r2 [qa]  exit=0  keep success
+start xerj-rc106__q02_autoindex_gate__r3 [qa]  (2026-12-08T20:42:30-05:00)
+done  xerj-rc106__q01_knn_beam_floor__r3 [qa]  exit=0  keep success
+start xerj-rc106__q03_wal_rollover_size__r3 [qa]  (2026-12-08T20:42:33-05:00)
+done  xerj-rc106-first__q01_knn_beam_floor__r3 [qa]  exit=0  keep success
+start xerj-rc106-first__q03_wal_rollover_size__r3 [qa]  (2026-12-08T20:42:38-05:00)
+done  xerj-rc106__q03_wal_rollover_size__r3 [qa]  exit=0  keep success
+start xerj-rc106-first__q04_admin_key_check__r3 [qa]  (2026-12-08T20:42:45-05:00)
+done  xerj-rc106__q02_autoindex_gate__r3 [qa]  exit=0  keep success
+start xerj-rc106__q04_admin_key_check__r3 [qa]  (2026-12-08T20:42:48-05:00)
+done  xerj-rc106-first__q03_wal_rollover_size__r3 [qa]  exit=0  keep success
+start xerj-rc106__q05_share_passcode_lockout__r3 [qa]  (2026-12-08T20:42:58-05:00)
+done  xerj-rc106-first__q02_autoindex_gate__r3 [qa]  exit=0  keep success
+done  xerj-rc106-first__q04_admin_key_check__r3 [qa]  exit=0  keep success
+start xerj-rc106-first__q05_share_passcode_lockout__r3 [qa]  (2026-12-08T20:42:59-05:00)
+start xerj-rc106-first__q06_postings_block_packing__r3 [qa]  (2026-12-08T20:42:59-05:00)
+done  xerj-rc106__q04_admin_key_check__r3 [qa]  exit=0  keep success
+start xerj-rc106__q06_postings_block_packing__r3 [qa]  (2026-12-08T20:43:01-05:00)
+done  xerj-rc106__q05_share_passcode_lockout__r3 [qa]  exit=0  keep success
+start xerj-rc106__q07_flush_decision__r3 [qa]  (2026-12-08T20:43:10-05:00)
+done  xerj-rc106__q06_postings_block_packing__r3 [qa]  exit=0  keep success
+done  xerj-rc106-first__q05_share_passcode_lockout__r3 [qa]  exit=0  keep success
+start xerj-rc106-first__q07_flush_decision__r3 [qa]  (2026-12-08T20:43:14-05:00)
+start xerj-rc106-first__q08_default_embedder__r3 [qa]  (2026-12-08T20:43:14-05:00)
+done  xerj-rc106-first__q06_postings_block_packing__r3 [qa]  exit=0  keep success
+start xerj-rc106__q08_default_embedder__r3 [qa]  (2026-12-08T20:43:24-05:00)
+done  xerj-rc106__q07_flush_decision__r3 [qa]  exit=0  keep success
+start xerj-rc106__q09_hub_router_verdict__r3 [qa]  (2026-12-08T20:43:48-05:00)
+done  xerj-rc106-first__q07_flush_decision__r3 [qa]  exit=0  keep success
+start xerj-rc106-first__q09_hub_router_verdict__r3 [qa]  (2026-12-08T20:43:55-05:00)
+done  xerj-rc106-first__q08_default_embedder__r3 [qa]  exit=0  keep success
+start xerj-rc106-first__q10_bulk_action_cap_roundtrip__r3 [qa]  (2026-12-08T20:43:56-05:00)
+done  xerj-rc106__q08_default_embedder__r3 [qa]  exit=0  keep success
+start xerj-rc106__q10_bulk_action_cap_roundtrip__r3 [qa]  (2026-12-08T20:43:57-05:00)
+done  xerj-rc106__q10_bulk_action_cap_roundtrip__r3 [qa]  exit=0  keep success
+start xerj-rc106__q11_mcp_local_key_discovery__r3 [qa]  (2026-12-08T20:44:22-05:00)
+done  xerj-rc106-first__q10_bulk_action_cap_roundtrip__r3 [qa]  exit=0  keep success
+done  xerj-rc106__q09_hub_router_verdict__r3 [qa]  exit=0  keep success
+start xerj-rc106-first__q11_mcp_local_key_discovery__r3 [qa]  (2026-12-08T20:44:27-05:00)
+start xerj-rc106-first__q12_log_retention_docs_vs_code__r3 [qa]  (2026-12-08T20:44:27-05:00)
+done  xerj-rc106-first__q09_hub_router_verdict__r3 [qa]  exit=0  keep success
+start xerj-rc106__q12_log_retention_docs_vs_code__r3 [qa]  (2026-12-08T20:44:29-05:00)
+done  xerj-rc106-first__q12_log_retention_docs_vs_code__r3 [qa]  exit=0  keep success
+start xerj-rc106__q13_knn_graph_cutover_docs_vs_code__r3 [qa]  (2026-12-08T20:44:49-05:00)
+done  xerj-rc106__q11_mcp_local_key_discovery__r3 [qa]  exit=0  keep success
+start xerj-rc106-first__q13_knn_graph_cutover_docs_vs_code__r3 [qa]  (2026-12-08T20:44:50-05:00)
+done  xerj-rc106__q12_log_retention_docs_vs_code__r3 [qa]  exit=0  keep success
+start xerj-rc106-first__q14_ignored_tests_count__r3 [qa]  (2026-12-08T20:44:52-05:00)
+done  xerj-rc106-first__q11_mcp_local_key_discovery__r3 [qa]  exit=0  keep success
+start xerj-rc106__q14_ignored_tests_count__r3 [qa]  (2026-12-08T20:44:52-05:00)
+done  xerj-rc106-first__q14_ignored_tests_count__r3 [qa]  exit=0  keep success
+start xerj-rc106__q15_mcp_timeout_knob__r3 [qa]  (2026-12-08T20:45:07-05:00)
+done  xerj-rc106__q14_ignored_tests_count__r3 [qa]  exit=0  keep success
+start xerj-rc106-first__q15_mcp_timeout_knob__r3 [qa]  (2026-12-08T20:45:10-05:00)
+done  xerj-rc106__q13_knn_graph_cutover_docs_vs_code__r3 [qa]  exit=0  keep success
+start xerj-rc106-first__q16_wal_compression_toggle__r3 [qa]  (2026-12-08T20:45:11-05:00)
+done  xerj-rc106-first__q13_knn_graph_cutover_docs_vs_code__r3 [qa]  exit=0  keep success
+start xerj-rc106__q16_wal_compression_toggle__r3 [qa]  (2026-12-08T20:45:22-05:00)
+done  xerj-rc106__q15_mcp_timeout_knob__r3 [qa]  exit=0  keep success
+done  xerj-rc106-first__q15_mcp_timeout_knob__r3 [qa]  exit=0  keep success
+done  xerj-rc106-first__q16_wal_compression_toggle__r3 [qa]  exit=0  keep success
+done  xerj-rc106__q16_wal_compression_toggle__r3 [qa]  exit=0  keep success
+finished: all requested runs present in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs
+preflight: arm xerj-rc106: server xerj -> /home/user/ai/xerj-bench-data/bin/rc106/xerj (xerj v1.0.0-rc.105), node http://127.0.0.1:19206 answers
+preflight: arm xerj-rc106-first: server xerj -> /home/user/ai/xerj-bench-data/bin/rc106/xerj (xerj v1.0.0-rc.105), node http://127.0.0.1:19206 answers
+preflight: arm xerj-rc106: 20 corp-* indices, 60441 docs
+preflight: arm xerj-rc106-first: 20 corp-* indices, 60441 docs
+preflight: agent opencode-deepseek: /home/user/.opencode/bin/opencode (opencode v2.4.3) lists opencode/deepseek-v4.1-flash-free
+preflight: arm xerj-rc106: opencode reports MCP server xerj connected (/home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/preflight-opencode-mcp-xerj-rc106.json)
+preflight: arm xerj-rc106-first: opencode reports MCP server xerj connected (/home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/preflight-opencode-mcp-xerj-rc106-first.json)
+agents: claude-opus claude-sonnet claude-haiku opencode-deepseek; arms: xerj-rc106 xerj-rc106-first; suites: qa corp_qa memory code_edit; repeats=1 parallel=4; runs=/home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs
+claude: /home/user/.local/share/claude/versions/2.1.340 (2.1.340 (Claude Code))
+opencode: /home/user/.opencode/bin/opencode (opencode v2.4.3); steps cap 80; codemode 0
+jobs: 336
+skip (exists) xerj-rc106__q01_knn_beam_floor__r1 [qa]
+skip (exists) xerj-rc106-first__q01_knn_beam_floor__r1 [qa]
+start claude-sonnet__xerj-rc106__q01_knn_beam_floor__r1 [qa]  (2026-12-08T20:45:59-05:00)
+start claude-sonnet__xerj-rc106-first__q01_knn_beam_floor__r1 [qa]  (2026-12-08T20:45:59-05:00)
+start claude-haiku__xerj-rc106__q01_knn_beam_floor__r1 [qa]  (2026-12-08T20:45:59-05:00)
+start claude-haiku__xerj-rc106-first__q01_knn_beam_floor__r1 [qa]  (2026-12-08T20:45:59-05:00)
+done  claude-sonnet__xerj-rc106__q01_knn_beam_floor__r1 [qa]  exit=0  keep success
+start opencode-deepseek__xerj-rc106__q01_knn_beam_floor__r1 [qa]  (2026-12-08T20:46:07-05:00)
+done  claude-sonnet__xerj-rc106-first__q01_knn_beam_floor__r1 [qa]  exit=0  keep success
+start opencode-deepseek__xerj-rc106-first__q01_knn_beam_floor__r1 [qa]  (2026-12-08T20:46:08-05:00)
+done  claude-haiku__xerj-rc106__q01_knn_beam_floor__r1 [qa]  exit=0  keep success
+skip (exists) xerj-rc106-first__q02_autoindex_gate__r1 [qa]
+start claude-sonnet__xerj-rc106__q02_autoindex_gate__r1 [qa]  (2026-12-08T20:46:09-05:00)
+done  claude-haiku__xerj-rc106-first__q01_knn_beam_floor__r1 [qa]  exit=0  keep success
+start claude-sonnet__xerj-rc106-first__q02_autoindex_gate__r1 [qa]  (2026-12-08T20:46:12-05:00)
+FAIL  opencode-deepseek__xerj-rc106__q01_knn_beam_floor__r1 [qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/qa/opencode-deepseek__xerj-rc106__q01_knn_beam_floor__r1.err; rerun to retry)
+start claude-haiku__xerj-rc106__q02_autoindex_gate__r1 [qa]  (2026-12-08T20:46:13-05:00)
+FAIL  opencode-deepseek__xerj-rc106-first__q01_knn_beam_floor__r1 [qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/qa/opencode-deepseek__xerj-rc106-first__q01_knn_beam_floor__r1.err; rerun to retry)
+start claude-haiku__xerj-rc106-first__q02_autoindex_gate__r1 [qa]  (2026-12-08T20:46:14-05:00)
+done  claude-sonnet__xerj-rc106__q02_autoindex_gate__r1 [qa]  exit=0  keep success
+start opencode-deepseek__xerj-rc106__q02_autoindex_gate__r1 [qa]  (2026-12-08T20:46:19-05:00)
+FAIL  opencode-deepseek__xerj-rc106__q02_autoindex_gate__r1 [qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/qa/opencode-deepseek__xerj-rc106__q02_autoindex_gate__r1.err; rerun to retry)
+start opencode-deepseek__xerj-rc106-first__q02_autoindex_gate__r1 [qa]  (2026-12-08T20:46:24-05:00)
+done  claude-sonnet__xerj-rc106-first__q02_autoindex_gate__r1 [qa]  exit=0  keep success
+skip (exists) xerj-rc106__q02_autoindex_gate__r1 [qa]
+start claude-sonnet__xerj-rc106__q03_wal_rollover_size__r1 [qa]  (2026-12-08T20:46:25-05:00)
+done  claude-haiku__xerj-rc106-first__q02_autoindex_gate__r1 [qa]  exit=0  keep success
+start claude-sonnet__xerj-rc106-first__q03_wal_rollover_size__r1 [qa]  (2026-12-08T20:46:29-05:00)
+FAIL  opencode-deepseek__xerj-rc106-first__q02_autoindex_gate__r1 [qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/qa/opencode-deepseek__xerj-rc106-first__q02_autoindex_gate__r1.err; rerun to retry)
+start claude-haiku__xerj-rc106__q03_wal_rollover_size__r1 [qa]  (2026-12-08T20:46:29-05:00)
+done  claude-sonnet__xerj-rc106__q03_wal_rollover_size__r1 [qa]  exit=0  keep success
+start claude-haiku__xerj-rc106-first__q03_wal_rollover_size__r1 [qa]  (2026-12-08T20:46:32-05:00)
+done  claude-sonnet__xerj-rc106-first__q03_wal_rollover_size__r1 [qa]  exit=0  keep success
+start opencode-deepseek__xerj-rc106__q03_wal_rollover_size__r1 [qa]  (2026-12-08T20:46:37-05:00)
+done  claude-haiku__xerj-rc106__q03_wal_rollover_size__r1 [qa]  exit=0  keep success
+start opencode-deepseek__xerj-rc106-first__q03_wal_rollover_size__r1 [qa]  (2026-12-08T20:46:39-05:00)
+done  claude-haiku__xerj-rc106__q02_autoindex_gate__r1 [qa]  exit=0  keep success
+skip (exists) xerj-rc106__q03_wal_rollover_size__r1 [qa]
+skip (exists) xerj-rc106-first__q03_wal_rollover_size__r1 [qa]
+start claude-sonnet__xerj-rc106-first__q04_admin_key_check__r1 [qa]  (2026-12-08T20:46:40-05:00)
+FAIL  opencode-deepseek__xerj-rc106__q03_wal_rollover_size__r1 [qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/qa/opencode-deepseek__xerj-rc106__q03_wal_rollover_size__r1.err; rerun to retry)
+start claude-haiku__xerj-rc106__q04_admin_key_check__r1 [qa]  (2026-12-08T20:46:41-05:00)
+done  claude-haiku__xerj-rc106-first__q03_wal_rollover_size__r1 [qa]  exit=0  keep success
+start claude-haiku__xerj-rc106-first__q04_admin_key_check__r1 [qa]  (2026-12-08T20:46:44-05:00)
+FAIL  opencode-deepseek__xerj-rc106-first__q03_wal_rollover_size__r1 [qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/qa/opencode-deepseek__xerj-rc106-first__q03_wal_rollover_size__r1.err; rerun to retry)
+start opencode-deepseek__xerj-rc106__q04_admin_key_check__r1 [qa]  (2026-12-08T20:46:44-05:00)
+FAIL  opencode-deepseek__xerj-rc106__q04_admin_key_check__r1 [qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/qa/opencode-deepseek__xerj-rc106__q04_admin_key_check__r1.err; rerun to retry)
+start opencode-deepseek__xerj-rc106-first__q04_admin_key_check__r1 [qa]  (2026-12-08T20:46:49-05:00)
+done  claude-sonnet__xerj-rc106-first__q04_admin_key_check__r1 [qa]  exit=0  keep success
+skip (exists) xerj-rc106__q04_admin_key_check__r1 [qa]
+skip (exists) xerj-rc106-first__q04_admin_key_check__r1 [qa]
+start claude-sonnet__xerj-rc106__q04_admin_key_check__r1 [qa]  (2026-12-08T20:46:52-05:00)
+done  claude-haiku__xerj-rc106__q04_admin_key_check__r1 [qa]  exit=0  keep success
+start claude-haiku__xerj-rc106__q05_share_passcode_lockout__r1 [qa]  (2026-12-08T20:46:53-05:00)
+FAIL  opencode-deepseek__xerj-rc106-first__q04_admin_key_check__r1 [qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/qa/opencode-deepseek__xerj-rc106-first__q04_admin_key_check__r1.err; rerun to retry)
+start claude-haiku__xerj-rc106-first__q05_share_passcode_lockout__r1 [qa]  (2026-12-08T20:46:53-05:00)
+done  claude-haiku__xerj-rc106-first__q04_admin_key_check__r1 [qa]  exit=0  keep success
+start opencode-deepseek__xerj-rc106__q05_share_passcode_lockout__r1 [qa]  (2026-12-08T20:46:55-05:00)
+FAIL  opencode-deepseek__xerj-rc106__q05_share_passcode_lockout__r1 [qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/qa/opencode-deepseek__xerj-rc106__q05_share_passcode_lockout__r1.err; rerun to retry)
+start opencode-deepseek__xerj-rc106-first__q05_share_passcode_lockout__r1 [qa]  (2026-12-08T20:47:00-05:00)
+done  claude-sonnet__xerj-rc106__q04_admin_key_check__r1 [qa]  exit=0  keep success
+skip (exists) xerj-rc106__q05_share_passcode_lockout__r1 [qa]
+skip (exists) xerj-rc106-first__q05_share_passcode_lockout__r1 [qa]
+start claude-sonnet__xerj-rc106__q05_share_passcode_lockout__r1 [qa]  (2026-12-08T20:47:03-05:00)
+done  claude-haiku__xerj-rc106-first__q05_share_passcode_lockout__r1 [qa]  exit=0  keep success
+start claude-sonnet__xerj-rc106-first__q05_share_passcode_lockout__r1 [qa]  (2026-12-08T20:47:04-05:00)
+FAIL  opencode-deepseek__xerj-rc106-first__q05_share_passcode_lockout__r1 [qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/qa/opencode-deepseek__xerj-rc106-first__q05_share_passcode_lockout__r1.err; rerun to retry)
+start claude-haiku__xerj-rc106-first__q06_postings_block_packing__r1 [qa]  (2026-12-08T20:47:04-05:00)
+done  claude-haiku__xerj-rc106__q05_share_passcode_lockout__r1 [qa]  exit=0  keep success
+start opencode-deepseek__xerj-rc106__q06_postings_block_packing__r1 [qa]  (2026-12-08T20:47:08-05:00)
+done  claude-sonnet__xerj-rc106-first__q05_share_passcode_lockout__r1 [qa]  exit=0  keep success
+start opencode-deepseek__xerj-rc106-first__q06_postings_block_packing__r1 [qa]  (2026-12-08T20:47:12-05:00)
+FAIL  opencode-deepseek__xerj-rc106__q06_postings_block_packing__r1 [qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/qa/opencode-deepseek__xerj-rc106__q06_postings_block_packing__r1.err; rerun to retry)
+skip (exists) xerj-rc106__q06_postings_block_packing__r1 [qa]
+skip (exists) xerj-rc106-first__q06_postings_block_packing__r1 [qa]
+start claude-sonnet__xerj-rc106__q06_postings_block_packing__r1 [qa]  (2026-12-08T20:47:13-05:00)
+done  claude-sonnet__xerj-rc106__q05_share_passcode_lockout__r1 [qa]  exit=0  keep success
+start claude-sonnet__xerj-rc106-first__q06_postings_block_packing__r1 [qa]  (2026-12-08T20:47:14-05:00)
+done  claude-haiku__xerj-rc106-first__q06_postings_block_packing__r1 [qa]  exit=0  keep success
+start claude-haiku__xerj-rc106__q06_postings_block_packing__r1 [qa]  (2026-12-08T20:47:16-05:00)
+FAIL  opencode-deepseek__xerj-rc106-first__q06_postings_block_packing__r1 [qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/qa/opencode-deepseek__xerj-rc106-first__q06_postings_block_packing__r1.err; rerun to retry)
+start opencode-deepseek__xerj-rc106__q07_flush_decision__r1 [qa]  (2026-12-08T20:47:17-05:00)
+FAIL  opencode-deepseek__xerj-rc106__q07_flush_decision__r1 [qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/qa/opencode-deepseek__xerj-rc106__q07_flush_decision__r1.err; rerun to retry)
+start opencode-deepseek__xerj-rc106-first__q07_flush_decision__r1 [qa]  (2026-12-08T20:47:22-05:00)
+done  claude-sonnet__xerj-rc106__q06_postings_block_packing__r1 [qa]  exit=0  keep success
+skip (exists) xerj-rc106__q07_flush_decision__r1 [qa]
+skip (exists) xerj-rc106-first__q07_flush_decision__r1 [qa]
+start claude-sonnet__xerj-rc106__q07_flush_decision__r1 [qa]  (2026-12-08T20:47:23-05:00)
+done  claude-sonnet__xerj-rc106-first__q06_postings_block_packing__r1 [qa]  exit=0  keep success
+start claude-sonnet__xerj-rc106-first__q07_flush_decision__r1 [qa]  (2026-12-08T20:47:23-05:00)
+done  claude-haiku__xerj-rc106__q06_postings_block_packing__r1 [qa]  exit=0  keep success
+start claude-haiku__xerj-rc106__q07_flush_decision__r1 [qa]  (2026-12-08T20:47:26-05:00)
+FAIL  opencode-deepseek__xerj-rc106-first__q07_flush_decision__r1 [qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/qa/opencode-deepseek__xerj-rc106-first__q07_flush_decision__r1.err; rerun to retry)
+start claude-haiku__xerj-rc106-first__q07_flush_decision__r1 [qa]  (2026-12-08T20:47:27-05:00)
+done  claude-sonnet__xerj-rc106__q07_flush_decision__r1 [qa]  exit=0  keep success
+start opencode-deepseek__xerj-rc106-first__q08_default_embedder__r1 [qa]  (2026-12-08T20:47:46-05:00)
+done  claude-haiku__xerj-rc106__q07_flush_decision__r1 [qa]  exit=0  keep success
+skip (exists) xerj-rc106__q08_default_embedder__r1 [qa]
+skip (exists) xerj-rc106-first__q08_default_embedder__r1 [qa]
+start claude-sonnet__xerj-rc106__q08_default_embedder__r1 [qa]  (2026-12-08T20:47:47-05:00)
+done  claude-sonnet__xerj-rc106-first__q07_flush_decision__r1 [qa]  exit=0  keep success
+start claude-sonnet__xerj-rc106-first__q08_default_embedder__r1 [qa]  (2026-12-08T20:47:49-05:00)
+FAIL  opencode-deepseek__xerj-rc106-first__q08_default_embedder__r1 [qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/qa/opencode-deepseek__xerj-rc106-first__q08_default_embedder__r1.err; rerun to retry)
+start claude-haiku__xerj-rc106__q08_default_embedder__r1 [qa]  (2026-12-08T20:47:53-05:00)
+done  claude-haiku__xerj-rc106-first__q07_flush_decision__r1 [qa]  exit=0  keep success
+start claude-haiku__xerj-rc106-first__q08_default_embedder__r1 [qa]  (2026-12-08T20:47:58-05:00)
+done  claude-sonnet__xerj-rc106__q08_default_embedder__r1 [qa]  exit=0  keep success
+start opencode-deepseek__xerj-rc106__q08_default_embedder__r1 [qa]  (2026-12-08T20:48:02-05:00)
+FAIL  opencode-deepseek__xerj-rc106__q08_default_embedder__r1 [qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/qa/opencode-deepseek__xerj-rc106__q08_default_embedder__r1.err; rerun to retry)
+skip (exists) xerj-rc106__q09_hub_router_verdict__r1 [qa]
+skip (exists) xerj-rc106-first__q09_hub_router_verdict__r1 [qa]
+start claude-sonnet__xerj-rc106__q09_hub_router_verdict__r1 [qa]  (2026-12-08T20:48:08-05:00)
+done  claude-sonnet__xerj-rc106-first__q08_default_embedder__r1 [qa]  exit=0  keep success
+start claude-sonnet__xerj-rc106-first__q09_hub_router_verdict__r1 [qa]  (2026-12-08T20:48:09-05:00)
+done  claude-haiku__xerj-rc106__q08_default_embedder__r1 [qa]  exit=0  keep success
+start claude-haiku__xerj-rc106__q09_hub_router_verdict__r1 [qa]  (2026-12-08T20:48:12-05:00)
+done  claude-haiku__xerj-rc106-first__q08_default_embedder__r1 [qa]  exit=0  keep success
+start claude-haiku__xerj-rc106-first__q09_hub_router_verdict__r1 [qa]  (2026-12-08T20:48:23-05:00)
+done  claude-sonnet__xerj-rc106-first__q09_hub_router_verdict__r1 [qa]  exit=0  keep success
+start opencode-deepseek__xerj-rc106__q09_hub_router_verdict__r1 [qa]  (2026-12-08T20:48:27-05:00)
+FAIL  opencode-deepseek__xerj-rc106__q09_hub_router_verdict__r1 [qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/qa/opencode-deepseek__xerj-rc106__q09_hub_router_verdict__r1.err; rerun to retry)
+start opencode-deepseek__xerj-rc106-first__q09_hub_router_verdict__r1 [qa]  (2026-12-08T20:48:33-05:00)
+done  claude-sonnet__xerj-rc106__q09_hub_router_verdict__r1 [qa]  exit=0  keep success
+skip (exists) xerj-rc106-first__q10_bulk_action_cap_roundtrip__r1 [qa]
+start claude-sonnet__xerj-rc106__q10_bulk_action_cap_roundtrip__r1 [qa]  (2026-12-08T20:48:36-05:00)
+done  claude-haiku__xerj-rc106__q09_hub_router_verdict__r1 [qa]  exit=0  keep success
+start claude-sonnet__xerj-rc106-first__q10_bulk_action_cap_roundtrip__r1 [qa]  (2026-12-08T20:48:38-05:00)
+FAIL  opencode-deepseek__xerj-rc106-first__q09_hub_router_verdict__r1 [qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/qa/opencode-deepseek__xerj-rc106-first__q09_hub_router_verdict__r1.err; rerun to retry)
+start claude-haiku__xerj-rc106__q10_bulk_action_cap_roundtrip__r1 [qa]  (2026-12-08T20:48:40-05:00)
+done  claude-haiku__xerj-rc106-first__q09_hub_router_verdict__r1 [qa]  exit=0  keep success
+start claude-haiku__xerj-rc106-first__q10_bulk_action_cap_roundtrip__r1 [qa]  (2026-12-08T20:48:43-05:00)
+done  claude-haiku__xerj-rc106__q10_bulk_action_cap_roundtrip__r1 [qa]  exit=0  keep success
+start opencode-deepseek__xerj-rc106__q10_bulk_action_cap_roundtrip__r1 [qa]  (2026-12-08T20:48:55-05:00)
+done  claude-sonnet__xerj-rc106__q10_bulk_action_cap_roundtrip__r1 [qa]  exit=0  keep success
+start opencode-deepseek__xerj-rc106-first__q10_bulk_action_cap_roundtrip__r1 [qa]  (2026-12-08T20:48:58-05:00)
+done  claude-sonnet__xerj-rc106-first__q10_bulk_action_cap_roundtrip__r1 [qa]  exit=0  keep success
+skip (exists) xerj-rc106__q10_bulk_action_cap_roundtrip__r1 [qa]
+start claude-sonnet__xerj-rc106__q11_mcp_local_key_discovery__r1 [qa]  (2026-12-08T20:48:59-05:00)
+FAIL  opencode-deepseek__xerj-rc106__q10_bulk_action_cap_roundtrip__r1 [qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/qa/opencode-deepseek__xerj-rc106__q10_bulk_action_cap_roundtrip__r1.err; rerun to retry)
+start claude-sonnet__xerj-rc106-first__q11_mcp_local_key_discovery__r1 [qa]  (2026-12-08T20:49:02-05:00)
+FAIL  opencode-deepseek__xerj-rc106-first__q10_bulk_action_cap_roundtrip__r1 [qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/qa/opencode-deepseek__xerj-rc106-first__q10_bulk_action_cap_roundtrip__r1.err; rerun to retry)
+start claude-haiku__xerj-rc106__q11_mcp_local_key_discovery__r1 [qa]  (2026-12-08T20:49:04-05:00)
+done  claude-haiku__xerj-rc106-first__q10_bulk_action_cap_roundtrip__r1 [qa]  exit=0  keep success
+start claude-haiku__xerj-rc106-first__q11_mcp_local_key_discovery__r1 [qa]  (2026-12-08T20:49:06-05:00)
+done  claude-sonnet__xerj-rc106__q11_mcp_local_key_discovery__r1 [qa]  exit=0  keep success
+start opencode-deepseek__xerj-rc106__q11_mcp_local_key_discovery__r1 [qa]  (2026-12-08T20:49:12-05:00)
+FAIL  opencode-deepseek__xerj-rc106__q11_mcp_local_key_discovery__r1 [qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/qa/opencode-deepseek__xerj-rc106__q11_mcp_local_key_discovery__r1.err; rerun to retry)
+start opencode-deepseek__xerj-rc106-first__q11_mcp_local_key_discovery__r1 [qa]  (2026-12-08T20:49:18-05:00)
+done  claude-sonnet__xerj-rc106-first__q11_mcp_local_key_discovery__r1 [qa]  exit=0  keep success
+skip (exists) xerj-rc106__q11_mcp_local_key_discovery__r1 [qa]
+skip (exists) xerj-rc106-first__q11_mcp_local_key_discovery__r1 [qa]
+start claude-sonnet__xerj-rc106-first__q12_log_retention_docs_vs_code__r1 [qa]  (2026-12-08T20:49:19-05:00)
+FAIL  opencode-deepseek__xerj-rc106-first__q11_mcp_local_key_discovery__r1 [qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/qa/opencode-deepseek__xerj-rc106-first__q11_mcp_local_key_discovery__r1.err; rerun to retry)
+start claude-haiku__xerj-rc106__q12_log_retention_docs_vs_code__r1 [qa]  (2026-12-08T20:49:24-05:00)
+done  claude-sonnet__xerj-rc106-first__q12_log_retention_docs_vs_code__r1 [qa]  exit=0  keep success
+start claude-haiku__xerj-rc106-first__q12_log_retention_docs_vs_code__r1 [qa]  (2026-12-08T20:49:31-05:00)
+done  claude-haiku__xerj-rc106__q11_mcp_local_key_discovery__r1 [qa]  exit=0  keep success
+start opencode-deepseek__xerj-rc106__q12_log_retention_docs_vs_code__r1 [qa]  (2026-12-08T20:49:32-05:00)
+done  claude-haiku__xerj-rc106-first__q11_mcp_local_key_discovery__r1 [qa]  exit=0  keep success
+start opencode-deepseek__xerj-rc106-first__q12_log_retention_docs_vs_code__r1 [qa]  (2026-12-08T20:49:35-05:00)
+done  claude-haiku__xerj-rc106__q12_log_retention_docs_vs_code__r1 [qa]  exit=0  keep success
+skip (exists) xerj-rc106__q12_log_retention_docs_vs_code__r1 [qa]
+skip (exists) xerj-rc106-first__q12_log_retention_docs_vs_code__r1 [qa]
+start claude-sonnet__xerj-rc106__q12_log_retention_docs_vs_code__r1 [qa]  (2026-12-08T20:49:38-05:00)
+FAIL  opencode-deepseek__xerj-rc106__q12_log_retention_docs_vs_code__r1 [qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/qa/opencode-deepseek__xerj-rc106__q12_log_retention_docs_vs_code__r1.err; rerun to retry)
+start claude-haiku__xerj-rc106__q13_knn_graph_cutover_docs_vs_code__r1 [qa]  (2026-12-08T20:49:38-05:00)
+FAIL  opencode-deepseek__xerj-rc106-first__q12_log_retention_docs_vs_code__r1 [qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/qa/opencode-deepseek__xerj-rc106-first__q12_log_retention_docs_vs_code__r1.err; rerun to retry)
+start claude-haiku__xerj-rc106-first__q13_knn_graph_cutover_docs_vs_code__r1 [qa]  (2026-12-08T20:49:41-05:00)
+done  claude-haiku__xerj-rc106-first__q12_log_retention_docs_vs_code__r1 [qa]  exit=0  keep success
+start opencode-deepseek__xerj-rc106__q13_knn_graph_cutover_docs_vs_code__r1 [qa]  (2026-12-08T20:49:43-05:00)
+done  claude-sonnet__xerj-rc106__q12_log_retention_docs_vs_code__r1 [qa]  exit=0  keep success
+FAIL  opencode-deepseek__xerj-rc106__q13_knn_graph_cutover_docs_vs_code__r1 [qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/qa/opencode-deepseek__xerj-rc106__q13_knn_graph_cutover_docs_vs_code__r1.err; rerun to retry)
+start opencode-deepseek__xerj-rc106-first__q13_knn_graph_cutover_docs_vs_code__r1 [qa]  (2026-12-08T20:49:49-05:00)
+skip (exists) xerj-rc106__q13_knn_graph_cutover_docs_vs_code__r1 [qa]
+skip (exists) xerj-rc106-first__q13_knn_graph_cutover_docs_vs_code__r1 [qa]
+start claude-sonnet__xerj-rc106__q13_knn_graph_cutover_docs_vs_code__r1 [qa]  (2026-12-08T20:49:49-05:00)
+FAIL  opencode-deepseek__xerj-rc106-first__q13_knn_graph_cutover_docs_vs_code__r1 [qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/qa/opencode-deepseek__xerj-rc106-first__q13_knn_graph_cutover_docs_vs_code__r1.err; rerun to retry)
+start claude-sonnet__xerj-rc106-first__q13_knn_graph_cutover_docs_vs_code__r1 [qa]  (2026-12-08T20:49:55-05:00)
+done  claude-haiku__xerj-rc106__q13_knn_graph_cutover_docs_vs_code__r1 [qa]  exit=0  keep success
+start claude-haiku__xerj-rc106-first__q14_ignored_tests_count__r1 [qa]  (2026-12-08T20:49:58-05:00)
+done  claude-sonnet__xerj-rc106__q13_knn_graph_cutover_docs_vs_code__r1 [qa]  exit=0  keep success
+start opencode-deepseek__xerj-rc106__q14_ignored_tests_count__r1 [qa]  (2026-12-08T20:50:04-05:00)
+done  claude-haiku__xerj-rc106-first__q14_ignored_tests_count__r1 [qa]  exit=0  keep success
+start opencode-deepseek__xerj-rc106-first__q14_ignored_tests_count__r1 [qa]  (2026-12-08T20:50:10-05:00)
+done  claude-sonnet__xerj-rc106-first__q13_knn_graph_cutover_docs_vs_code__r1 [qa]  exit=0  keep success
+skip (exists) xerj-rc106__q14_ignored_tests_count__r1 [qa]
+skip (exists) xerj-rc106-first__q14_ignored_tests_count__r1 [qa]
+FAIL  opencode-deepseek__xerj-rc106__q14_ignored_tests_count__r1 [qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/qa/opencode-deepseek__xerj-rc106__q14_ignored_tests_count__r1.err; rerun to retry)
+start claude-sonnet__xerj-rc106__q14_ignored_tests_count__r1 [qa]  (2026-12-08T20:50:10-05:00)
+start claude-sonnet__xerj-rc106-first__q14_ignored_tests_count__r1 [qa]  (2026-12-08T20:50:10-05:00)
+done  claude-haiku__xerj-rc106-first__q13_knn_graph_cutover_docs_vs_code__r1 [qa]  exit=0  keep success
+start claude-haiku__xerj-rc106__q14_ignored_tests_count__r1 [qa]  (2026-12-08T20:50:13-05:00)
+FAIL  opencode-deepseek__xerj-rc106-first__q14_ignored_tests_count__r1 [qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/qa/opencode-deepseek__xerj-rc106-first__q14_ignored_tests_count__r1.err; rerun to retry)
+start opencode-deepseek__xerj-rc106__q15_mcp_timeout_knob__r1 [qa]  (2026-12-08T20:50:16-05:00)
+done  claude-sonnet__xerj-rc106__q14_ignored_tests_count__r1 [qa]  exit=0  keep success
+start opencode-deepseek__xerj-rc106-first__q15_mcp_timeout_knob__r1 [qa]  (2026-12-08T20:50:19-05:00)
+done  claude-sonnet__xerj-rc106-first__q14_ignored_tests_count__r1 [qa]  exit=0  keep success
+FAIL  opencode-deepseek__xerj-rc106__q15_mcp_timeout_knob__r1 [qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/qa/opencode-deepseek__xerj-rc106__q15_mcp_timeout_knob__r1.err; rerun to retry)
+skip (exists) xerj-rc106__q15_mcp_timeout_knob__r1 [qa]
+skip (exists) xerj-rc106-first__q15_mcp_timeout_knob__r1 [qa]
+start claude-sonnet__xerj-rc106__q15_mcp_timeout_knob__r1 [qa]  (2026-12-08T20:50:23-05:00)
+start claude-sonnet__xerj-rc106-first__q15_mcp_timeout_knob__r1 [qa]  (2026-12-08T20:50:23-05:00)
+FAIL  opencode-deepseek__xerj-rc106-first__q15_mcp_timeout_knob__r1 [qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/qa/opencode-deepseek__xerj-rc106-first__q15_mcp_timeout_knob__r1.err; rerun to retry)
+start claude-haiku__xerj-rc106__q15_mcp_timeout_knob__r1 [qa]  (2026-12-08T20:50:25-05:00)
+done  claude-haiku__xerj-rc106__q14_ignored_tests_count__r1 [qa]  exit=0  keep success
+start claude-haiku__xerj-rc106-first__q15_mcp_timeout_knob__r1 [qa]  (2026-12-08T20:50:25-05:00)
+done  claude-sonnet__xerj-rc106__q15_mcp_timeout_knob__r1 [qa]  exit=0  keep success
+start opencode-deepseek__xerj-rc106-first__q16_wal_compression_toggle__r1 [qa]  (2026-12-08T20:50:31-05:00)
+done  claude-haiku__xerj-rc106__q15_mcp_timeout_knob__r1 [qa]  exit=0  keep success
+skip (exists) xerj-rc106__q16_wal_compression_toggle__r1 [qa]
+skip (exists) xerj-rc106-first__q16_wal_compression_toggle__r1 [qa]
+start claude-sonnet__xerj-rc106__q16_wal_compression_toggle__r1 [qa]  (2026-12-08T20:50:34-05:00)
+done  claude-sonnet__xerj-rc106-first__q15_mcp_timeout_knob__r1 [qa]  exit=0  keep success
+start claude-sonnet__xerj-rc106-first__q16_wal_compression_toggle__r1 [qa]  (2026-12-08T20:50:37-05:00)
+FAIL  opencode-deepseek__xerj-rc106-first__q16_wal_compression_toggle__r1 [qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/qa/opencode-deepseek__xerj-rc106-first__q16_wal_compression_toggle__r1.err; rerun to retry)
+start claude-haiku__xerj-rc106__q16_wal_compression_toggle__r1 [qa]  (2026-12-08T20:50:38-05:00)
+done  claude-haiku__xerj-rc106-first__q15_mcp_timeout_knob__r1 [qa]  exit=0  keep success
+start claude-haiku__xerj-rc106-first__q16_wal_compression_toggle__r1 [qa]  (2026-12-08T20:50:39-05:00)
+done  claude-sonnet__xerj-rc106__q16_wal_compression_toggle__r1 [qa]  exit=0  keep success
+start opencode-deepseek__xerj-rc106__q16_wal_compression_toggle__r1 [qa]  (2026-12-08T20:50:47-05:00)
+done  claude-haiku__xerj-rc106__q16_wal_compression_toggle__r1 [qa]  exit=0  keep success
+start claude-opus__xerj-rc106__c01_dropped_ranking_lane__r1 [corp_qa]  (2026-12-08T20:50:52-05:00)
+done  claude-sonnet__xerj-rc106-first__q16_wal_compression_toggle__r1 [qa]  exit=0  keep success
+start claude-opus__xerj-rc106-first__c01_dropped_ranking_lane__r1 [corp_qa]  (2026-12-08T20:50:52-05:00)
+FAIL  opencode-deepseek__xerj-rc106__q16_wal_compression_toggle__r1 [qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/qa/opencode-deepseek__xerj-rc106__q16_wal_compression_toggle__r1.err; rerun to retry)
+start claude-sonnet__xerj-rc106__c01_dropped_ranking_lane__r1 [corp_qa]  (2026-12-08T20:50:53-05:00)
+done  claude-haiku__xerj-rc106-first__q16_wal_compression_toggle__r1 [qa]  exit=0  keep success
+start claude-sonnet__xerj-rc106-first__c01_dropped_ranking_lane__r1 [corp_qa]  (2026-12-08T20:50:56-05:00)
+done  claude-sonnet__xerj-rc106__c01_dropped_ranking_lane__r1 [corp_qa]  exit=0  keep success
+start claude-haiku__xerj-rc106__c01_dropped_ranking_lane__r1 [corp_qa]  (2026-12-08T20:50:59-05:00)
+done  claude-opus__xerj-rc106__c01_dropped_ranking_lane__r1 [corp_qa]  exit=0  keep success
+start claude-haiku__xerj-rc106-first__c01_dropped_ranking_lane__r1 [corp_qa]  (2026-12-08T20:51:03-05:00)
+done  claude-sonnet__xerj-rc106-first__c01_dropped_ranking_lane__r1 [corp_qa]  exit=0  keep success
+start opencode-deepseek__xerj-rc106__c01_dropped_ranking_lane__r1 [corp_qa]  (2026-12-08T20:51:04-05:00)
+done  claude-opus__xerj-rc106-first__c01_dropped_ranking_lane__r1 [corp_qa]  exit=0  keep success
+start opencode-deepseek__xerj-rc106-first__c01_dropped_ranking_lane__r1 [corp_qa]  (2026-12-08T20:51:06-05:00)
+done  claude-haiku__xerj-rc106__c01_dropped_ranking_lane__r1 [corp_qa]  exit=0  keep success
+start claude-opus__xerj-rc106-first__c02_hybrid_fusion_default__r1 [corp_qa]  (2026-12-08T20:51:06-05:00)
+FAIL  opencode-deepseek__xerj-rc106__c01_dropped_ranking_lane__r1 [corp_qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/corp_qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/corp_qa/opencode-deepseek__xerj-rc106__c01_dropped_ranking_lane__r1.err; rerun to retry)
+start claude-sonnet__xerj-rc106__c02_hybrid_fusion_default__r1 [corp_qa]  (2026-12-08T20:51:10-05:00)
+FAIL  opencode-deepseek__xerj-rc106-first__c01_dropped_ranking_lane__r1 [corp_qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/corp_qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/corp_qa/opencode-deepseek__xerj-rc106-first__c01_dropped_ranking_lane__r1.err; rerun to retry)
+start claude-sonnet__xerj-rc106-first__c02_hybrid_fusion_default__r1 [corp_qa]  (2026-12-08T20:51:12-05:00)
+done  claude-haiku__xerj-rc106-first__c01_dropped_ranking_lane__r1 [corp_qa]  exit=0  keep success
+start claude-haiku__xerj-rc106__c02_hybrid_fusion_default__r1 [corp_qa]  (2026-12-08T20:51:16-05:00)
+done  claude-sonnet__xerj-rc106__c02_hybrid_fusion_default__r1 [corp_qa]  exit=0  keep success
+start claude-haiku__xerj-rc106-first__c02_hybrid_fusion_default__r1 [corp_qa]  (2026-12-08T20:51:20-05:00)
+done  claude-sonnet__xerj-rc106-first__c02_hybrid_fusion_default__r1 [corp_qa]  exit=0  keep success
+start opencode-deepseek__xerj-rc106__c02_hybrid_fusion_default__r1 [corp_qa]  (2026-12-08T20:51:24-05:00)
+done  claude-opus__xerj-rc106-first__c02_hybrid_fusion_default__r1 [corp_qa]  exit=0  keep success
+start opencode-deepseek__xerj-rc106-first__c02_hybrid_fusion_default__r1 [corp_qa]  (2026-12-08T20:51:28-05:00)
+FAIL  opencode-deepseek__xerj-rc106__c02_hybrid_fusion_default__r1 [corp_qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/corp_qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/corp_qa/opencode-deepseek__xerj-rc106__c02_hybrid_fusion_default__r1.err; rerun to retry)
+start claude-opus__xerj-rc106__c02_hybrid_fusion_default__r1 [corp_qa]  (2026-12-08T20:51:30-05:00)
+FAIL  opencode-deepseek__xerj-rc106-first__c02_hybrid_fusion_default__r1 [corp_qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/corp_qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/corp_qa/opencode-deepseek__xerj-rc106-first__c02_hybrid_fusion_default__r1.err; rerun to retry)
+start claude-sonnet__xerj-rc106__c03_windows_16gb_report__r1 [corp_qa]  (2026-12-08T20:51:34-05:00)
+done  claude-haiku__xerj-rc106-first__c02_hybrid_fusion_default__r1 [corp_qa]  exit=0  keep success
+start claude-sonnet__xerj-rc106-first__c03_windows_16gb_report__r1 [corp_qa]  (2026-12-08T20:51:36-05:00)
+done  claude-haiku__xerj-rc106__c02_hybrid_fusion_default__r1 [corp_qa]  exit=0  keep success
+start claude-haiku__xerj-rc106__c03_windows_16gb_report__r1 [corp_qa]  (2026-12-08T20:51:37-05:00)
+done  claude-sonnet__xerj-rc106__c03_windows_16gb_report__r1 [corp_qa]  exit=0  keep success
+start claude-haiku__xerj-rc106-first__c03_windows_16gb_report__r1 [corp_qa]  (2026-12-08T20:51:41-05:00)
+done  claude-haiku__xerj-rc106__c03_windows_16gb_report__r1 [corp_qa]  exit=0  keep success
+start opencode-deepseek__xerj-rc106__c03_windows_16gb_report__r1 [corp_qa]  (2026-12-08T20:51:44-05:00)
+done  claude-opus__xerj-rc106__c02_hybrid_fusion_default__r1 [corp_qa]  exit=0  keep success
+start opencode-deepseek__xerj-rc106-first__c03_windows_16gb_report__r1 [corp_qa]  (2026-12-08T20:51:47-05:00)
+done  claude-sonnet__xerj-rc106-first__c03_windows_16gb_report__r1 [corp_qa]  exit=0  keep success
+start claude-opus__xerj-rc106__c03_windows_16gb_report__r1 [corp_qa]  (2026-12-08T20:51:48-05:00)
+FAIL  opencode-deepseek__xerj-rc106__c03_windows_16gb_report__r1 [corp_qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/corp_qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/corp_qa/opencode-deepseek__xerj-rc106__c03_windows_16gb_report__r1.err; rerun to retry)
+start claude-opus__xerj-rc106-first__c03_windows_16gb_report__r1 [corp_qa]  (2026-12-08T20:51:50-05:00)
+done  claude-haiku__xerj-rc106-first__c03_windows_16gb_report__r1 [corp_qa]  exit=0  keep success
+start claude-sonnet__xerj-rc106-first__c04_cjk_retrieval_report__r1 [corp_qa]  (2026-12-08T20:51:51-05:00)
+FAIL  opencode-deepseek__xerj-rc106-first__c03_windows_16gb_report__r1 [corp_qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/corp_qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/corp_qa/opencode-deepseek__xerj-rc106-first__c03_windows_16gb_report__r1.err; rerun to retry)
+start claude-haiku__xerj-rc106__c04_cjk_retrieval_report__r1 [corp_qa]  (2026-12-08T20:51:53-05:00)
+done  claude-sonnet__xerj-rc106-first__c04_cjk_retrieval_report__r1 [corp_qa]  exit=0  keep success
+start claude-haiku__xerj-rc106-first__c04_cjk_retrieval_report__r1 [corp_qa]  (2026-12-08T20:52:00-05:00)
+done  claude-haiku__xerj-rc106__c04_cjk_retrieval_report__r1 [corp_qa]  exit=0  keep success
+start opencode-deepseek__xerj-rc106__c04_cjk_retrieval_report__r1 [corp_qa]  (2026-12-08T20:52:01-05:00)
+done  claude-opus__xerj-rc106__c03_windows_16gb_report__r1 [corp_qa]  exit=0  keep success
+start opencode-deepseek__xerj-rc106-first__c04_cjk_retrieval_report__r1 [corp_qa]  (2026-12-08T20:52:01-05:00)
+FAIL  opencode-deepseek__xerj-rc106-first__c04_cjk_retrieval_report__r1 [corp_qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/corp_qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/corp_qa/opencode-deepseek__xerj-rc106-first__c04_cjk_retrieval_report__r1.err; rerun to retry)
+start claude-opus__xerj-rc106__c04_cjk_retrieval_report__r1 [corp_qa]  (2026-12-08T20:52:07-05:00)
+FAIL  opencode-deepseek__xerj-rc106__c04_cjk_retrieval_report__r1 [corp_qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/corp_qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/corp_qa/opencode-deepseek__xerj-rc106__c04_cjk_retrieval_report__r1.err; rerun to retry)
+start claude-opus__xerj-rc106-first__c04_cjk_retrieval_report__r1 [corp_qa]  (2026-12-08T20:52:07-05:00)
+done  claude-haiku__xerj-rc106-first__c04_cjk_retrieval_report__r1 [corp_qa]  exit=0  keep success
+start claude-sonnet__xerj-rc106__c04_cjk_retrieval_report__r1 [corp_qa]  (2026-12-08T20:52:08-05:00)
+done  claude-opus__xerj-rc106-first__c03_windows_16gb_report__r1 [corp_qa]  exit=0  keep success
+start claude-haiku__xerj-rc106__c05_refcoding_benchmark__r1 [corp_qa]  (2026-12-08T20:52:12-05:00)
+done  claude-sonnet__xerj-rc106__c04_cjk_retrieval_report__r1 [corp_qa]  exit=0  keep success
+start claude-haiku__xerj-rc106-first__c05_refcoding_benchmark__r1 [corp_qa]  (2026-12-08T20:52:18-05:00)
+done  claude-opus__xerj-rc106__c04_cjk_retrieval_report__r1 [corp_qa]  exit=0  keep success
+start opencode-deepseek__xerj-rc106__c05_refcoding_benchmark__r1 [corp_qa]  (2026-12-08T20:52:22-05:00)
+done  claude-haiku__xerj-rc106__c05_refcoding_benchmark__r1 [corp_qa]  exit=0  keep success
+start opencode-deepseek__xerj-rc106-first__c05_refcoding_benchmark__r1 [corp_qa]  (2026-12-08T20:52:25-05:00)
+done  claude-opus__xerj-rc106-first__c04_cjk_retrieval_report__r1 [corp_qa]  exit=0  keep success
+start claude-opus__xerj-rc106__c05_refcoding_benchmark__r1 [corp_qa]  (2026-12-08T20:52:25-05:00)
+FAIL  opencode-deepseek__xerj-rc106__c05_refcoding_benchmark__r1 [corp_qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/corp_qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/corp_qa/opencode-deepseek__xerj-rc106__c05_refcoding_benchmark__r1.err; rerun to retry)
+start claude-opus__xerj-rc106-first__c05_refcoding_benchmark__r1 [corp_qa]  (2026-12-08T20:52:28-05:00)
+done  claude-haiku__xerj-rc106-first__c05_refcoding_benchmark__r1 [corp_qa]  exit=0  keep success
+start claude-sonnet__xerj-rc106__c05_refcoding_benchmark__r1 [corp_qa]  (2026-12-08T20:52:30-05:00)
+FAIL  opencode-deepseek__xerj-rc106-first__c05_refcoding_benchmark__r1 [corp_qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/corp_qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/corp_qa/opencode-deepseek__xerj-rc106-first__c05_refcoding_benchmark__r1.err; rerun to retry)
+start claude-sonnet__xerj-rc106-first__c05_refcoding_benchmark__r1 [corp_qa]  (2026-12-08T20:52:31-05:00)
+done  claude-opus__xerj-rc106__c05_refcoding_benchmark__r1 [corp_qa]  exit=0  keep success
+start claude-haiku__xerj-rc106-first__c06_autoindex_exam_and_blocker__r1 [corp_qa]  (2026-12-08T20:52:40-05:00)
+done  claude-sonnet__xerj-rc106__c05_refcoding_benchmark__r1 [corp_qa]  exit=0  keep success
+start opencode-deepseek__xerj-rc106__c06_autoindex_exam_and_blocker__r1 [corp_qa]  (2026-12-08T20:52:40-05:00)
+done  claude-sonnet__xerj-rc106-first__c05_refcoding_benchmark__r1 [corp_qa]  exit=0  keep success
+start opencode-deepseek__xerj-rc106-first__c06_autoindex_exam_and_blocker__r1 [corp_qa]  (2026-12-08T20:52:41-05:00)
+FAIL  opencode-deepseek__xerj-rc106__c06_autoindex_exam_and_blocker__r1 [corp_qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/corp_qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/corp_qa/opencode-deepseek__xerj-rc106__c06_autoindex_exam_and_blocker__r1.err; rerun to retry)
+start claude-opus__xerj-rc106__c06_autoindex_exam_and_blocker__r1 [corp_qa]  (2026-12-08T20:52:46-05:00)
+FAIL  opencode-deepseek__xerj-rc106-first__c06_autoindex_exam_and_blocker__r1 [corp_qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/corp_qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/corp_qa/opencode-deepseek__xerj-rc106-first__c06_autoindex_exam_and_blocker__r1.err; rerun to retry)
+start claude-opus__xerj-rc106-first__c06_autoindex_exam_and_blocker__r1 [corp_qa]  (2026-12-08T20:52:48-05:00)
+done  claude-opus__xerj-rc106-first__c05_refcoding_benchmark__r1 [corp_qa]  exit=0  keep success
+start claude-sonnet__xerj-rc106__c06_autoindex_exam_and_blocker__r1 [corp_qa]  (2026-12-08T20:52:52-05:00)
+done  claude-haiku__xerj-rc106-first__c06_autoindex_exam_and_blocker__r1 [corp_qa]  exit=0  keep success
+done  claude-opus__xerj-rc106__c06_autoindex_exam_and_blocker__r1 [corp_qa]  exit=0  keep success
+start claude-sonnet__xerj-rc106-first__c06_autoindex_exam_and_blocker__r1 [corp_qa]  (2026-12-08T20:52:59-05:00)
+start claude-haiku__xerj-rc106__c06_autoindex_exam_and_blocker__r1 [corp_qa]  (2026-12-08T20:53:00-05:00)
+done  claude-sonnet__xerj-rc106__c06_autoindex_exam_and_blocker__r1 [corp_qa]  exit=0  keep success
+start opencode-deepseek__xerj-rc106__c07_cache_mirage_regression__r1 [corp_qa]  (2026-12-08T20:53:01-05:00)
+FAIL  opencode-deepseek__xerj-rc106__c07_cache_mirage_regression__r1 [corp_qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/corp_qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/corp_qa/opencode-deepseek__xerj-rc106__c07_cache_mirage_regression__r1.err; rerun to retry)
+start opencode-deepseek__xerj-rc106-first__c07_cache_mirage_regression__r1 [corp_qa]  (2026-12-08T20:53:06-05:00)
+done  claude-opus__xerj-rc106-first__c06_autoindex_exam_and_blocker__r1 [corp_qa]  exit=0  keep success
+start claude-opus__xerj-rc106__c07_cache_mirage_regression__r1 [corp_qa]  (2026-12-08T20:53:07-05:00)
+done  claude-haiku__xerj-rc106__c06_autoindex_exam_and_blocker__r1 [corp_qa]  exit=0  keep success
+start claude-opus__xerj-rc106-first__c07_cache_mirage_regression__r1 [corp_qa]  (2026-12-08T20:53:10-05:00)
+FAIL  opencode-deepseek__xerj-rc106-first__c07_cache_mirage_regression__r1 [corp_qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/corp_qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/corp_qa/opencode-deepseek__xerj-rc106-first__c07_cache_mirage_regression__r1.err; rerun to retry)
+start claude-sonnet__xerj-rc106__c07_cache_mirage_regression__r1 [corp_qa]  (2026-12-08T20:53:12-05:00)
+done  claude-sonnet__xerj-rc106-first__c06_autoindex_exam_and_blocker__r1 [corp_qa]  exit=0  keep success
+start claude-sonnet__xerj-rc106-first__c07_cache_mirage_regression__r1 [corp_qa]  (2026-12-08T20:53:13-05:00)
+done  claude-sonnet__xerj-rc106__c07_cache_mirage_regression__r1 [corp_qa]  exit=0  keep success
+start claude-haiku__xerj-rc106__c07_cache_mirage_regression__r1 [corp_qa]  (2026-12-08T20:53:23-05:00)
+done  claude-sonnet__xerj-rc106-first__c07_cache_mirage_regression__r1 [corp_qa]  exit=0  keep success
+start claude-haiku__xerj-rc106-first__c07_cache_mirage_regression__r1 [corp_qa]  (2026-12-08T20:53:25-05:00)
+done  claude-opus__xerj-rc106-first__c07_cache_mirage_regression__r1 [corp_qa]  exit=0  keep success
+start opencode-deepseek__xerj-rc106-first__c08_ci_job_time_limits__r1 [corp_qa]  (2026-12-08T20:53:30-05:00)
+done  claude-opus__xerj-rc106__c07_cache_mirage_regression__r1 [corp_qa]  exit=0  keep success
+start claude-opus__xerj-rc106__c08_ci_job_time_limits__r1 [corp_qa]  (2026-12-08T20:53:34-05:00)
+FAIL  opencode-deepseek__xerj-rc106-first__c08_ci_job_time_limits__r1 [corp_qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/corp_qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/corp_qa/opencode-deepseek__xerj-rc106-first__c08_ci_job_time_limits__r1.err; rerun to retry)
+start claude-opus__xerj-rc106-first__c08_ci_job_time_limits__r1 [corp_qa]  (2026-12-08T20:53:35-05:00)
+done  claude-haiku__xerj-rc106__c07_cache_mirage_regression__r1 [corp_qa]  exit=0  keep success
+start claude-sonnet__xerj-rc106__c08_ci_job_time_limits__r1 [corp_qa]  (2026-12-08T20:53:42-05:00)
+done  claude-haiku__xerj-rc106-first__c07_cache_mirage_regression__r1 [corp_qa]  exit=0  keep success
+start claude-sonnet__xerj-rc106-first__c08_ci_job_time_limits__r1 [corp_qa]  (2026-12-08T20:53:47-05:00)
+done  claude-opus__xerj-rc106__c08_ci_job_time_limits__r1 [corp_qa]  exit=0  keep success
+start claude-haiku__xerj-rc106__c08_ci_job_time_limits__r1 [corp_qa]  (2026-12-08T20:53:49-05:00)
+done  claude-sonnet__xerj-rc106__c08_ci_job_time_limits__r1 [corp_qa]  exit=0  keep success
+done  claude-opus__xerj-rc106-first__c08_ci_job_time_limits__r1 [corp_qa]  exit=0  keep success
+start claude-haiku__xerj-rc106-first__c08_ci_job_time_limits__r1 [corp_qa]  (2026-12-08T20:53:51-05:00)
+start opencode-deepseek__xerj-rc106__c08_ci_job_time_limits__r1 [corp_qa]  (2026-12-08T20:53:51-05:00)
+FAIL  opencode-deepseek__xerj-rc106__c08_ci_job_time_limits__r1 [corp_qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/corp_qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/corp_qa/opencode-deepseek__xerj-rc106__c08_ci_job_time_limits__r1.err; rerun to retry)
+start claude-opus__xerj-rc106__c09_mcp_in_installer_timeline__r1 [corp_qa]  (2026-12-08T20:53:58-05:00)
+done  claude-haiku__xerj-rc106__c08_ci_job_time_limits__r1 [corp_qa]  exit=0  keep success
+start claude-opus__xerj-rc106-first__c09_mcp_in_installer_timeline__r1 [corp_qa]  (2026-12-08T20:54:00-05:00)
+done  claude-haiku__xerj-rc106-first__c08_ci_job_time_limits__r1 [corp_qa]  exit=0  keep success
+start claude-sonnet__xerj-rc106__c09_mcp_in_installer_timeline__r1 [corp_qa]  (2026-12-08T20:54:02-05:00)
+done  claude-sonnet__xerj-rc106-first__c08_ci_job_time_limits__r1 [corp_qa]  exit=0  keep success
+start claude-sonnet__xerj-rc106-first__c09_mcp_in_installer_timeline__r1 [corp_qa]  (2026-12-08T20:54:03-05:00)
+done  claude-sonnet__xerj-rc106__c09_mcp_in_installer_timeline__r1 [corp_qa]  exit=0  keep success
+start claude-haiku__xerj-rc106__c09_mcp_in_installer_timeline__r1 [corp_qa]  (2026-12-08T20:54:13-05:00)
+done  claude-opus__xerj-rc106__c09_mcp_in_installer_timeline__r1 [corp_qa]  exit=0  keep success
+start claude-haiku__xerj-rc106-first__c09_mcp_in_installer_timeline__r1 [corp_qa]  (2026-12-08T20:54:17-05:00)
+done  claude-sonnet__xerj-rc106-first__c09_mcp_in_installer_timeline__r1 [corp_qa]  exit=0  keep success
+start opencode-deepseek__xerj-rc106__c09_mcp_in_installer_timeline__r1 [corp_qa]  (2026-12-08T20:54:17-05:00)
+done  claude-opus__xerj-rc106-first__c09_mcp_in_installer_timeline__r1 [corp_qa]  exit=0  keep success
+FAIL  opencode-deepseek__xerj-rc106__c09_mcp_in_installer_timeline__r1 [corp_qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/corp_qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/corp_qa/opencode-deepseek__xerj-rc106__c09_mcp_in_installer_timeline__r1.err; rerun to retry)
+start opencode-deepseek__xerj-rc106-first__c09_mcp_in_installer_timeline__r1 [corp_qa]  (2026-12-08T20:54:25-05:00)
+start claude-opus__xerj-rc106-first__c10_knn_exact_or_approx__r1 [corp_qa]  (2026-12-08T20:54:25-05:00)
+done  claude-haiku__xerj-rc106__c09_mcp_in_installer_timeline__r1 [corp_qa]  exit=0  keep success
+start claude-sonnet__xerj-rc106__c10_knn_exact_or_approx__r1 [corp_qa]  (2026-12-08T20:54:27-05:00)
+FAIL  opencode-deepseek__xerj-rc106-first__c09_mcp_in_installer_timeline__r1 [corp_qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/corp_qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/corp_qa/opencode-deepseek__xerj-rc106-first__c09_mcp_in_installer_timeline__r1.err; rerun to retry)
+start claude-sonnet__xerj-rc106-first__c10_knn_exact_or_approx__r1 [corp_qa]  (2026-12-08T20:54:33-05:00)
+done  claude-haiku__xerj-rc106-first__c09_mcp_in_installer_timeline__r1 [corp_qa]  exit=0  keep success
+start claude-haiku__xerj-rc106__c10_knn_exact_or_approx__r1 [corp_qa]  (2026-12-08T20:54:33-05:00)
+done  claude-sonnet__xerj-rc106__c10_knn_exact_or_approx__r1 [corp_qa]  exit=0  keep success
+start claude-haiku__xerj-rc106-first__c10_knn_exact_or_approx__r1 [corp_qa]  (2026-12-08T20:54:40-05:00)
+done  claude-sonnet__xerj-rc106-first__c10_knn_exact_or_approx__r1 [corp_qa]  exit=0  keep success
+start opencode-deepseek__xerj-rc106__c10_knn_exact_or_approx__r1 [corp_qa]  (2026-12-08T20:54:43-05:00)
+done  claude-opus__xerj-rc106-first__c10_knn_exact_or_approx__r1 [corp_qa]  exit=0  keep success
+start opencode-deepseek__xerj-rc106-first__c10_knn_exact_or_approx__r1 [corp_qa]  (2026-12-08T20:54:47-05:00)
+FAIL  opencode-deepseek__xerj-rc106__c10_knn_exact_or_approx__r1 [corp_qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/corp_qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/corp_qa/opencode-deepseek__xerj-rc106__c10_knn_exact_or_approx__r1.err; rerun to retry)
+start claude-opus__xerj-rc106__c10_knn_exact_or_approx__r1 [corp_qa]  (2026-12-08T20:54:50-05:00)
+FAIL  opencode-deepseek__xerj-rc106-first__c10_knn_exact_or_approx__r1 [corp_qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/corp_qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/corp_qa/opencode-deepseek__xerj-rc106-first__c10_knn_exact_or_approx__r1.err; rerun to retry)
+start claude-sonnet__xerj-rc106__c11_mixed_write_losses__r1 [corp_qa]  (2026-12-08T20:54:54-05:00)
+done  claude-haiku__xerj-rc106-first__c10_knn_exact_or_approx__r1 [corp_qa]  exit=0  keep success
+start claude-sonnet__xerj-rc106-first__c11_mixed_write_losses__r1 [corp_qa]  (2026-12-08T20:54:55-05:00)
+done  claude-haiku__xerj-rc106__c10_knn_exact_or_approx__r1 [corp_qa]  exit=0  keep success
+start claude-haiku__xerj-rc106__c11_mixed_write_losses__r1 [corp_qa]  (2026-12-08T20:54:57-05:00)
+done  claude-sonnet__xerj-rc106__c11_mixed_write_losses__r1 [corp_qa]  exit=0  keep success
+done  claude-opus__xerj-rc106__c10_knn_exact_or_approx__r1 [corp_qa]  exit=0  keep success
+start claude-haiku__xerj-rc106-first__c11_mixed_write_losses__r1 [corp_qa]  (2026-12-08T20:55:09-05:00)
+start opencode-deepseek__xerj-rc106__c11_mixed_write_losses__r1 [corp_qa]  (2026-12-08T20:55:09-05:00)
+done  claude-sonnet__xerj-rc106-first__c11_mixed_write_losses__r1 [corp_qa]  exit=0  keep success
+start opencode-deepseek__xerj-rc106-first__c11_mixed_write_losses__r1 [corp_qa]  (2026-12-08T20:55:10-05:00)
+FAIL  opencode-deepseek__xerj-rc106__c11_mixed_write_losses__r1 [corp_qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/corp_qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/corp_qa/opencode-deepseek__xerj-rc106__c11_mixed_write_losses__r1.err; rerun to retry)
+start claude-opus__xerj-rc106__c11_mixed_write_losses__r1 [corp_qa]  (2026-12-08T20:55:16-05:00)
+done  claude-haiku__xerj-rc106__c11_mixed_write_losses__r1 [corp_qa]  exit=0  keep success
+start claude-opus__xerj-rc106-first__c11_mixed_write_losses__r1 [corp_qa]  (2026-12-08T20:55:16-05:00)
+FAIL  opencode-deepseek__xerj-rc106-first__c11_mixed_write_losses__r1 [corp_qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/corp_qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/corp_qa/opencode-deepseek__xerj-rc106-first__c11_mixed_write_losses__r1.err; rerun to retry)
+start claude-sonnet__xerj-rc106-first__c12_soc2_audit__r1 [corp_qa]  (2026-12-08T20:55:17-05:00)
+done  claude-haiku__xerj-rc106-first__c11_mixed_write_losses__r1 [corp_qa]  exit=0  keep success
+start claude-haiku__xerj-rc106__c12_soc2_audit__r1 [corp_qa]  (2026-12-08T20:55:26-05:00)
+done  claude-sonnet__xerj-rc106-first__c12_soc2_audit__r1 [corp_qa]  exit=0  keep success
+start claude-haiku__xerj-rc106-first__c12_soc2_audit__r1 [corp_qa]  (2026-12-08T20:55:28-05:00)
+done  claude-haiku__xerj-rc106__c12_soc2_audit__r1 [corp_qa]  exit=0  keep success
+start opencode-deepseek__xerj-rc106__c12_soc2_audit__r1 [corp_qa]  (2026-12-08T20:55:34-05:00)
+FAIL  opencode-deepseek__xerj-rc106__c12_soc2_audit__r1 [corp_qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/corp_qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/corp_qa/opencode-deepseek__xerj-rc106__c12_soc2_audit__r1.err; rerun to retry)
+start opencode-deepseek__xerj-rc106-first__c12_soc2_audit__r1 [corp_qa]  (2026-12-08T20:55:41-05:00)
+done  claude-haiku__xerj-rc106-first__c12_soc2_audit__r1 [corp_qa]  exit=0  keep success
+start claude-opus__xerj-rc106__c12_soc2_audit__r1 [corp_qa]  (2026-12-08T20:55:42-05:00)
+done  claude-opus__xerj-rc106__c11_mixed_write_losses__r1 [corp_qa]  exit=0  keep success
+start claude-opus__xerj-rc106-first__c12_soc2_audit__r1 [corp_qa]  (2026-12-08T20:55:43-05:00)
+done  claude-opus__xerj-rc106-first__c11_mixed_write_losses__r1 [corp_qa]  exit=0  keep success
+start claude-sonnet__xerj-rc106__c12_soc2_audit__r1 [corp_qa]  (2026-12-08T20:55:45-05:00)
+FAIL  opencode-deepseek__xerj-rc106-first__c12_soc2_audit__r1 [corp_qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/corp_qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/corp_qa/opencode-deepseek__xerj-rc106-first__c12_soc2_audit__r1.err; rerun to retry)
+start claude-haiku__xerj-rc106__c13_k8s_operator__r1 [corp_qa]  (2026-12-08T20:55:49-05:00)
+done  claude-sonnet__xerj-rc106__c12_soc2_audit__r1 [corp_qa]  exit=0  keep success
+start claude-haiku__xerj-rc106-first__c13_k8s_operator__r1 [corp_qa]  (2026-12-08T20:55:54-05:00)
+done  claude-opus__xerj-rc106__c12_soc2_audit__r1 [corp_qa]  exit=0  keep success
+start opencode-deepseek__xerj-rc106__c13_k8s_operator__r1 [corp_qa]  (2026-12-08T20:55:57-05:00)
+done  claude-haiku__xerj-rc106__c13_k8s_operator__r1 [corp_qa]  exit=0  keep success
+start opencode-deepseek__xerj-rc106-first__c13_k8s_operator__r1 [corp_qa]  (2026-12-08T20:56:03-05:00)
+FAIL  opencode-deepseek__xerj-rc106__c13_k8s_operator__r1 [corp_qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/corp_qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/corp_qa/opencode-deepseek__xerj-rc106__c13_k8s_operator__r1.err; rerun to retry)
+start claude-opus__xerj-rc106__c13_k8s_operator__r1 [corp_qa]  (2026-12-08T20:56:04-05:00)
+done  claude-opus__xerj-rc106-first__c12_soc2_audit__r1 [corp_qa]  exit=0  keep success
+start claude-opus__xerj-rc106-first__c13_k8s_operator__r1 [corp_qa]  (2026-12-08T20:56:08-05:00)
+FAIL  opencode-deepseek__xerj-rc106-first__c13_k8s_operator__r1 [corp_qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/corp_qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/corp_qa/opencode-deepseek__xerj-rc106-first__c13_k8s_operator__r1.err; rerun to retry)
+start claude-sonnet__xerj-rc106__c13_k8s_operator__r1 [corp_qa]  (2026-12-08T20:56:10-05:00)
+done  claude-opus__xerj-rc106__c13_k8s_operator__r1 [corp_qa]  exit=0  keep success
+start claude-sonnet__xerj-rc106-first__c13_k8s_operator__r1 [corp_qa]  (2026-12-08T20:56:17-05:00)
+done  claude-haiku__xerj-rc106-first__c13_k8s_operator__r1 [corp_qa]  exit=0  keep success
+start claude-haiku__xerj-rc106-first__c14_october_releases_count__r1 [corp_qa]  (2026-12-08T20:56:17-05:00)
+done  claude-sonnet__xerj-rc106__c13_k8s_operator__r1 [corp_qa]  exit=0  keep success
+start opencode-deepseek__xerj-rc106__c14_october_releases_count__r1 [corp_qa]  (2026-12-08T20:56:19-05:00)
+FAIL  opencode-deepseek__xerj-rc106__c14_october_releases_count__r1 [corp_qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/corp_qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/corp_qa/opencode-deepseek__xerj-rc106__c14_october_releases_count__r1.err; rerun to retry)
+start opencode-deepseek__xerj-rc106-first__c14_october_releases_count__r1 [corp_qa]  (2026-12-08T20:56:26-05:00)
+done  claude-opus__xerj-rc106-first__c13_k8s_operator__r1 [corp_qa]  exit=0  keep success
+start claude-opus__xerj-rc106__c14_october_releases_count__r1 [corp_qa]  (2026-12-08T20:56:28-05:00)
+FAIL  opencode-deepseek__xerj-rc106-first__c14_october_releases_count__r1 [corp_qa]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/corp_qa/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/corp_qa/opencode-deepseek__xerj-rc106-first__c14_october_releases_count__r1.err; rerun to retry)
+start claude-opus__xerj-rc106-first__c14_october_releases_count__r1 [corp_qa]  (2026-12-08T20:56:33-05:00)
+done  claude-sonnet__xerj-rc106-first__c13_k8s_operator__r1 [corp_qa]  exit=0  keep success
+start claude-sonnet__xerj-rc106__c14_october_releases_count__r1 [corp_qa]  (2026-12-08T20:56:35-05:00)
+done  claude-haiku__xerj-rc106-first__c14_october_releases_count__r1 [corp_qa]  exit=0  keep success
+start claude-sonnet__xerj-rc106-first__c14_october_releases_count__r1 [corp_qa]  (2026-12-08T20:56:37-05:00)
+done  claude-opus__xerj-rc106__c14_october_releases_count__r1 [corp_qa]  exit=0  keep success
+start claude-haiku__xerj-rc106__c14_october_releases_count__r1 [corp_qa]  (2026-12-08T20:56:41-05:00)
+done  claude-sonnet__xerj-rc106__c14_october_releases_count__r1 [corp_qa]  exit=0  keep success
+start claude-opus__xerj-rc106__m01_incident_timeline__r1 [memory]  (2026-12-08T20:56:42-05:00)  notes=/home/user/ai/xerj-bench-data/scratch-runs/memory/claude-opus__xerj-rc106__m01_incident_timeline__r1.20261208T205642.530984/notes ns=claude-opus-xerj-rc106-m01-incident-timeline-r1-20261208t205642-bench-mem-m01
+done  claude-opus__xerj-rc106-first__c14_october_releases_count__r1 [corp_qa]  exit=0  keep success
+start claude-opus__xerj-rc106-first__m01_incident_timeline__r1 [memory]  (2026-12-08T20:56:45-05:00)  notes=/home/user/ai/xerj-bench-data/scratch-runs/memory/claude-opus__xerj-rc106-first__m01_incident_timeline__r1.20261208T205645.530984/notes ns=claude-opus-xerj-rc106-first-m01-incident-timeline-r1-20261208t205645-bench-mem-m01
+done  claude-sonnet__xerj-rc106-first__c14_october_releases_count__r1 [corp_qa]  exit=0  keep success
+start claude-sonnet__xerj-rc106__m01_incident_timeline__r1 [memory]  (2026-12-08T20:56:45-05:00)  notes=/home/user/ai/xerj-bench-data/scratch-runs/memory/claude-sonnet__xerj-rc106__m01_incident_timeline__r1.20261208T205645.530984/notes ns=claude-sonnet-xerj-rc106-m01-incident-timeline-r1-20261208t205645-bench-mem-m01
+done  claude-haiku__xerj-rc106__c14_october_releases_count__r1 [corp_qa]  exit=0  keep success
+start claude-sonnet__xerj-rc106-first__m01_incident_timeline__r1 [memory]  (2026-12-08T20:56:51-05:00)  notes=/home/user/ai/xerj-bench-data/scratch-runs/memory/claude-sonnet__xerj-rc106-first__m01_incident_timeline__r1.20261208T205651.530984/notes ns=claude-sonnet-xerj-rc106-first-m01-incident-timeline-r1-20261208t205651-bench-mem-m01
+done  claude-sonnet__xerj-rc106__m01_incident_timeline__r1 [memory]  exit=0  keep success
+start claude-haiku__xerj-rc106__m01_incident_timeline__r1 [memory]  (2026-12-08T20:57:30-05:00)  notes=/home/user/ai/xerj-bench-data/scratch-runs/memory/claude-haiku__xerj-rc106__m01_incident_timeline__r1.20261208T205730.530984/notes ns=claude-haiku-xerj-rc106-m01-incident-timeline-r1-20261208t205730-bench-mem-m01
+done  claude-sonnet__xerj-rc106-first__m01_incident_timeline__r1 [memory]  exit=0  keep success
+start claude-haiku__xerj-rc106-first__m01_incident_timeline__r1 [memory]  (2026-12-08T20:57:38-05:00)  notes=/home/user/ai/xerj-bench-data/scratch-runs/memory/claude-haiku__xerj-rc106-first__m01_incident_timeline__r1.20261208T205738.530984/notes ns=claude-haiku-xerj-rc106-first-m01-incident-timeline-r1-20261208t205738-bench-mem-m01
+done  claude-opus__xerj-rc106-first__m01_incident_timeline__r1 [memory]  exit=0  keep success
+start opencode-deepseek__xerj-rc106__m01_incident_timeline__r1 [memory]  (2026-12-08T20:58:01-05:00)  notes=/home/user/ai/xerj-bench-data/scratch-runs/memory/opencode-deepseek__xerj-rc106__m01_incident_timeline__r1.20261208T205801.530984/notes ns=opencode-deepseek-xerj-rc106-m01-incident-timeline-r1-20261208t205801-bench-mem-m01
+done  claude-opus__xerj-rc106__m01_incident_timeline__r1 [memory]  exit=0  keep success
+start opencode-deepseek__xerj-rc106-first__m01_incident_timeline__r1 [memory]  (2026-12-08T20:58:01-05:00)  notes=/home/user/ai/xerj-bench-data/scratch-runs/memory/opencode-deepseek__xerj-rc106-first__m01_incident_timeline__r1.20261208T205801.530984/notes ns=opencode-deepseek-xerj-rc106-first-m01-incident-timeline-r1-20261208t205801-bench-mem-m01
+FAIL  opencode-deepseek__xerj-rc106__m01_incident_timeline__r1 [memory]  exit=  fail earlier-session-D:fail error-event-provider.free-limit,  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/memory/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/memory/opencode-deepseek__xerj-rc106__m01_incident_timeline__r1.err; rerun to retry)
+start claude-opus__xerj-rc106-first__m02_design_decision__r1 [memory]  (2026-12-08T20:58:09-05:00)  notes=/home/user/ai/xerj-bench-data/scratch-runs/memory/claude-opus__xerj-rc106-first__m02_design_decision__r1.20261208T205809.530984/notes ns=claude-opus-xerj-rc106-first-m02-design-decision-r1-20261208t205809-bench-mem-m02
+FAIL  opencode-deepseek__xerj-rc106-first__m01_incident_timeline__r1 [memory]  exit=  fail earlier-session-D:fail error-event-provider.free-limit,  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/memory/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/memory/opencode-deepseek__xerj-rc106-first__m01_incident_timeline__r1.err; rerun to retry)
+done  claude-haiku__xerj-rc106__m01_incident_timeline__r1 [memory]  exit=0  keep success
+start claude-sonnet__xerj-rc106__m02_design_decision__r1 [memory]  (2026-12-08T20:58:09-05:00)  notes=/home/user/ai/xerj-bench-data/scratch-runs/memory/claude-sonnet__xerj-rc106__m02_design_decision__r1.20261208T205809.530984/notes ns=claude-sonnet-xerj-rc106-m02-design-decision-r1-20261208t205809-bench-mem-m02
+start claude-sonnet__xerj-rc106-first__m02_design_decision__r1 [memory]  (2026-12-08T20:58:09-05:00)  notes=/home/user/ai/xerj-bench-data/scratch-runs/memory/claude-sonnet__xerj-rc106-first__m02_design_decision__r1.20261208T205809.530984/notes ns=claude-sonnet-xerj-rc106-first-m02-design-decision-r1-20261208t205809-bench-mem-m02
+done  claude-haiku__xerj-rc106-first__m01_incident_timeline__r1 [memory]  exit=0  keep success
+start claude-haiku__xerj-rc106__m02_design_decision__r1 [memory]  (2026-12-08T20:58:30-05:00)  notes=/home/user/ai/xerj-bench-data/scratch-runs/memory/claude-haiku__xerj-rc106__m02_design_decision__r1.20261208T205830.530984/notes ns=claude-haiku-xerj-rc106-m02-design-decision-r1-20261208t205830-bench-mem-m02
+done  claude-sonnet__xerj-rc106-first__m02_design_decision__r1 [memory]  exit=0  keep success
+start claude-haiku__xerj-rc106-first__m02_design_decision__r1 [memory]  (2026-12-08T20:58:53-05:00)  notes=/home/user/ai/xerj-bench-data/scratch-runs/memory/claude-haiku__xerj-rc106-first__m02_design_decision__r1.20261208T205853.530984/notes ns=claude-haiku-xerj-rc106-first-m02-design-decision-r1-20261208t205853-bench-mem-m02
+done  claude-sonnet__xerj-rc106__m02_design_decision__r1 [memory]  exit=0  keep success
+start opencode-deepseek__xerj-rc106__m02_design_decision__r1 [memory]  (2026-12-08T20:59:00-05:00)  notes=/home/user/ai/xerj-bench-data/scratch-runs/memory/opencode-deepseek__xerj-rc106__m02_design_decision__r1.20261208T205900.530984/notes ns=opencode-deepseek-xerj-rc106-m02-design-decision-r1-20261208t205900-bench-mem-m02
+FAIL  opencode-deepseek__xerj-rc106__m02_design_decision__r1 [memory]  exit=  fail earlier-session-D:fail error-event-provider.free-limit,  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/memory/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/memory/opencode-deepseek__xerj-rc106__m02_design_decision__r1.err; rerun to retry)
+start opencode-deepseek__xerj-rc106-first__m02_design_decision__r1 [memory]  (2026-12-08T20:59:07-05:00)  notes=/home/user/ai/xerj-bench-data/scratch-runs/memory/opencode-deepseek__xerj-rc106-first__m02_design_decision__r1.20261208T205907.530984/notes ns=opencode-deepseek-xerj-rc106-first-m02-design-decision-r1-20261208t205907-bench-mem-m02
+done  claude-haiku__xerj-rc106__m02_design_decision__r1 [memory]  exit=0  keep success
+start claude-opus__xerj-rc106__m02_design_decision__r1 [memory]  (2026-12-08T20:59:14-05:00)  notes=/home/user/ai/xerj-bench-data/scratch-runs/memory/claude-opus__xerj-rc106__m02_design_decision__r1.20261208T205914.530984/notes ns=claude-opus-xerj-rc106-m02-design-decision-r1-20261208t205914-bench-mem-m02
+FAIL  opencode-deepseek__xerj-rc106-first__m02_design_decision__r1 [memory]  exit=  fail earlier-session-D:fail error-event-provider.free-limit,  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/memory/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/memory/opencode-deepseek__xerj-rc106-first__m02_design_decision__r1.err; rerun to retry)
+start claude-sonnet__xerj-rc106__m03_customer_call__r1 [memory]  (2026-12-08T20:59:15-05:00)  notes=/home/user/ai/xerj-bench-data/scratch-runs/memory/claude-sonnet__xerj-rc106__m03_customer_call__r1.20261208T205915.530984/notes ns=claude-sonnet-xerj-rc106-m03-customer-call-r1-20261208t205915-bench-mem-m03
+done  claude-haiku__xerj-rc106-first__m02_design_decision__r1 [memory]  exit=0  keep success
+start claude-sonnet__xerj-rc106-first__m03_customer_call__r1 [memory]  (2026-12-08T20:59:35-05:00)  notes=/home/user/ai/xerj-bench-data/scratch-runs/memory/claude-sonnet__xerj-rc106-first__m03_customer_call__r1.20261208T205935.530984/notes ns=claude-sonnet-xerj-rc106-first-m03-customer-call-r1-20261208t205935-bench-mem-m03
+done  claude-opus__xerj-rc106-first__m02_design_decision__r1 [memory]  exit=0  keep success
+start claude-haiku__xerj-rc106__m03_customer_call__r1 [memory]  (2026-12-08T20:59:48-05:00)  notes=/home/user/ai/xerj-bench-data/scratch-runs/memory/claude-haiku__xerj-rc106__m03_customer_call__r1.20261208T205948.530984/notes ns=claude-haiku-xerj-rc106-m03-customer-call-r1-20261208t205948-bench-mem-m03
+done  claude-sonnet__xerj-rc106__m03_customer_call__r1 [memory]  exit=0  keep success
+start claude-haiku__xerj-rc106-first__m03_customer_call__r1 [memory]  (2026-12-08T21:00:02-05:00)  notes=/home/user/ai/xerj-bench-data/scratch-runs/memory/claude-haiku__xerj-rc106-first__m03_customer_call__r1.20261208T210002.530984/notes ns=claude-haiku-xerj-rc106-first-m03-customer-call-r1-20261208t210002-bench-mem-m03
+done  claude-sonnet__xerj-rc106-first__m03_customer_call__r1 [memory]  exit=0  keep success
+start opencode-deepseek__xerj-rc106__m03_customer_call__r1 [memory]  (2026-12-08T21:00:21-05:00)  notes=/home/user/ai/xerj-bench-data/scratch-runs/memory/opencode-deepseek__xerj-rc106__m03_customer_call__r1.20261208T210021.530984/notes ns=opencode-deepseek-xerj-rc106-m03-customer-call-r1-20261208t210021-bench-mem-m03
+FAIL  opencode-deepseek__xerj-rc106__m03_customer_call__r1 [memory]  exit=  fail earlier-session-D:fail error-event-provider.free-limit,  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/memory/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/memory/opencode-deepseek__xerj-rc106__m03_customer_call__r1.err; rerun to retry)
+start opencode-deepseek__xerj-rc106-first__m03_customer_call__r1 [memory]  (2026-12-08T21:00:28-05:00)  notes=/home/user/ai/xerj-bench-data/scratch-runs/memory/opencode-deepseek__xerj-rc106-first__m03_customer_call__r1.20261208T210028.530984/notes ns=opencode-deepseek-xerj-rc106-first-m03-customer-call-r1-20261208t210028-bench-mem-m03
+done  claude-opus__xerj-rc106__m02_design_decision__r1 [memory]  exit=0  keep success
+start claude-opus__xerj-rc106__m03_customer_call__r1 [memory]  (2026-12-08T21:00:33-05:00)  notes=/home/user/ai/xerj-bench-data/scratch-runs/memory/claude-opus__xerj-rc106__m03_customer_call__r1.20261208T210033.530984/notes ns=claude-opus-xerj-rc106-m03-customer-call-r1-20261208t210033-bench-mem-m03
+done  claude-haiku__xerj-rc106__m03_customer_call__r1 [memory]  exit=0  keep success
+start claude-opus__xerj-rc106-first__m03_customer_call__r1 [memory]  (2026-12-08T21:00:34-05:00)  notes=/home/user/ai/xerj-bench-data/scratch-runs/memory/claude-opus__xerj-rc106-first__m03_customer_call__r1.20261208T210034.530984/notes ns=claude-opus-xerj-rc106-first-m03-customer-call-r1-20261208t210034-bench-mem-m03
+FAIL  opencode-deepseek__xerj-rc106-first__m03_customer_call__r1 [memory]  exit=  fail earlier-session-D:fail error-event-provider.free-limit,  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/memory/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/memory/opencode-deepseek__xerj-rc106-first__m03_customer_call__r1.err; rerun to retry)
+start claude-sonnet__xerj-rc106-first__m04_release_meeting__r1 [memory]  (2026-12-08T21:00:35-05:00)  notes=/home/user/ai/xerj-bench-data/scratch-runs/memory/claude-sonnet__xerj-rc106-first__m04_release_meeting__r1.20261208T210035.530984/notes ns=claude-sonnet-xerj-rc106-first-m04-release-meeting-r1-20261208t210035-bench-mem-m04
+done  claude-haiku__xerj-rc106-first__m03_customer_call__r1 [memory]  exit=0  keep success
+start claude-haiku__xerj-rc106__m04_release_meeting__r1 [memory]  (2026-12-08T21:00:49-05:00)  notes=/home/user/ai/xerj-bench-data/scratch-runs/memory/claude-haiku__xerj-rc106__m04_release_meeting__r1.20261208T210049.530984/notes ns=claude-haiku-xerj-rc106-m04-release-meeting-r1-20261208t210049-bench-mem-m04
+done  claude-sonnet__xerj-rc106-first__m04_release_meeting__r1 [memory]  exit=0  keep success
+start claude-haiku__xerj-rc106-first__m04_release_meeting__r1 [memory]  (2026-12-08T21:01:18-05:00)  notes=/home/user/ai/xerj-bench-data/scratch-runs/memory/claude-haiku__xerj-rc106-first__m04_release_meeting__r1.20261208T210118.530984/notes ns=claude-haiku-xerj-rc106-first-m04-release-meeting-r1-20261208t210118-bench-mem-m04
+done  claude-haiku__xerj-rc106__m04_release_meeting__r1 [memory]  exit=0  keep success
+start opencode-deepseek__xerj-rc106__m04_release_meeting__r1 [memory]  (2026-12-08T21:01:28-05:00)  notes=/home/user/ai/xerj-bench-data/scratch-runs/memory/opencode-deepseek__xerj-rc106__m04_release_meeting__r1.20261208T210128.530984/notes ns=opencode-deepseek-xerj-rc106-m04-release-meeting-r1-20261208t210128-bench-mem-m04
+FAIL  opencode-deepseek__xerj-rc106__m04_release_meeting__r1 [memory]  exit=  fail earlier-session-D:fail error-event-provider.free-limit,  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/memory/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/memory/opencode-deepseek__xerj-rc106__m04_release_meeting__r1.err; rerun to retry)
+start opencode-deepseek__xerj-rc106-first__m04_release_meeting__r1 [memory]  (2026-12-08T21:01:35-05:00)  notes=/home/user/ai/xerj-bench-data/scratch-runs/memory/opencode-deepseek__xerj-rc106-first__m04_release_meeting__r1.20261208T210135.530984/notes ns=opencode-deepseek-xerj-rc106-first-m04-release-meeting-r1-20261208t210135-bench-mem-m04
+FAIL  opencode-deepseek__xerj-rc106-first__m04_release_meeting__r1 [memory]  exit=  fail earlier-session-D:fail error-event-provider.free-limit,  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/memory/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/memory/opencode-deepseek__xerj-rc106-first__m04_release_meeting__r1.err; rerun to retry)
+start claude-opus__xerj-rc106__m04_release_meeting__r1 [memory]  (2026-12-08T21:01:42-05:00)  notes=/home/user/ai/xerj-bench-data/scratch-runs/memory/claude-opus__xerj-rc106__m04_release_meeting__r1.20261208T210142.530984/notes ns=claude-opus-xerj-rc106-m04-release-meeting-r1-20261208t210142-bench-mem-m04
+done  claude-opus__xerj-rc106-first__m03_customer_call__r1 [memory]  exit=0  keep success
+start claude-opus__xerj-rc106-first__m04_release_meeting__r1 [memory]  (2026-12-08T21:01:59-05:00)  notes=/home/user/ai/xerj-bench-data/scratch-runs/memory/claude-opus__xerj-rc106-first__m04_release_meeting__r1.20261208T210159.530984/notes ns=claude-opus-xerj-rc106-first-m04-release-meeting-r1-20261208t210159-bench-mem-m04
+done  claude-haiku__xerj-rc106-first__m04_release_meeting__r1 [memory]  exit=0  keep success
+start claude-sonnet__xerj-rc106__m04_release_meeting__r1 [memory]  (2026-12-08T21:02:01-05:00)  notes=/home/user/ai/xerj-bench-data/scratch-runs/memory/claude-sonnet__xerj-rc106__m04_release_meeting__r1.20261208T210201.530984/notes ns=claude-sonnet-xerj-rc106-m04-release-meeting-r1-20261208t210201-bench-mem-m04
+done  claude-opus__xerj-rc106__m03_customer_call__r1 [memory]  exit=0  keep success
+start claude-opus__xerj-rc106__k1_hub_pull_lock_wait__r1 [code_edit]  (2026-12-08T21:02:03-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-opus__xerj-rc106__k1_hub_pull_lock_wait__r1.20261208T210202.530984/tree
+done  claude-opus__xerj-rc106__k1_hub_pull_lock_wait__r1 [code_edit]  exit=0  keep success
+start claude-opus__xerj-rc106-first__k1_hub_pull_lock_wait__r1 [code_edit]  (2026-12-08T21:02:37-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-opus__xerj-rc106-first__k1_hub_pull_lock_wait__r1.20261208T210236.530984/tree
+done  claude-sonnet__xerj-rc106__m04_release_meeting__r1 [memory]  exit=0  keep success
+start claude-sonnet__xerj-rc106__k1_hub_pull_lock_wait__r1 [code_edit]  (2026-12-08T21:02:53-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-sonnet__xerj-rc106__k1_hub_pull_lock_wait__r1.20261208T210252.530984/tree
+done  claude-opus__xerj-rc106__m04_release_meeting__r1 [memory]  exit=0  keep success
+start claude-sonnet__xerj-rc106-first__k1_hub_pull_lock_wait__r1 [code_edit]  (2026-12-08T21:03:05-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-sonnet__xerj-rc106-first__k1_hub_pull_lock_wait__r1.20261208T210305.530984/tree
+done  claude-opus__xerj-rc106-first__m04_release_meeting__r1 [memory]  exit=0  keep success
+start claude-haiku__xerj-rc106__k1_hub_pull_lock_wait__r1 [code_edit]  (2026-12-08T21:03:13-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-haiku__xerj-rc106__k1_hub_pull_lock_wait__r1.20261208T210313.530984/tree
+done  claude-opus__xerj-rc106-first__k1_hub_pull_lock_wait__r1 [code_edit]  exit=0  keep success
+start claude-haiku__xerj-rc106-first__k1_hub_pull_lock_wait__r1 [code_edit]  (2026-12-08T21:03:23-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-haiku__xerj-rc106-first__k1_hub_pull_lock_wait__r1.20261208T210322.530984/tree
+done  claude-sonnet__xerj-rc106__k1_hub_pull_lock_wait__r1 [code_edit]  exit=0  keep success
+start opencode-deepseek__xerj-rc106__k1_hub_pull_lock_wait__r1 [code_edit]  (2026-12-08T21:03:24-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/opencode-deepseek__xerj-rc106__k1_hub_pull_lock_wait__r1.20261208T210323.530984/tree
+FAIL  opencode-deepseek__xerj-rc106__k1_hub_pull_lock_wait__r1 [code_edit]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/code_edit/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/code_edit/opencode-deepseek__xerj-rc106__k1_hub_pull_lock_wait__r1.err; rerun to retry)
+start opencode-deepseek__xerj-rc106-first__k1_hub_pull_lock_wait__r1 [code_edit]  (2026-12-08T21:03:32-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/opencode-deepseek__xerj-rc106-first__k1_hub_pull_lock_wait__r1.20261208T210332.530984/tree
+FAIL  opencode-deepseek__xerj-rc106-first__k1_hub_pull_lock_wait__r1 [code_edit]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/code_edit/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/code_edit/opencode-deepseek__xerj-rc106-first__k1_hub_pull_lock_wait__r1.err; rerun to retry)
+start claude-opus__xerj-rc106-first__k2_brain_boot_timeout__r1 [code_edit]  (2026-12-08T21:03:40-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-opus__xerj-rc106-first__k2_brain_boot_timeout__r1.20261208T210340.530984/tree
+done  claude-sonnet__xerj-rc106-first__k1_hub_pull_lock_wait__r1 [code_edit]  exit=0  keep success
+start claude-sonnet__xerj-rc106__k2_brain_boot_timeout__r1 [code_edit]  (2026-12-08T21:03:46-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-sonnet__xerj-rc106__k2_brain_boot_timeout__r1.20261208T210346.530984/tree
+done  claude-haiku__xerj-rc106__k1_hub_pull_lock_wait__r1 [code_edit]  exit=0  keep success
+start claude-sonnet__xerj-rc106-first__k2_brain_boot_timeout__r1 [code_edit]  (2026-12-08T21:03:47-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-sonnet__xerj-rc106-first__k2_brain_boot_timeout__r1.20261208T210346.530984/tree
+done  claude-haiku__xerj-rc106-first__k1_hub_pull_lock_wait__r1 [code_edit]  exit=0  keep success
+start claude-haiku__xerj-rc106__k2_brain_boot_timeout__r1 [code_edit]  (2026-12-08T21:03:49-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-haiku__xerj-rc106__k2_brain_boot_timeout__r1.20261208T210349.530984/tree
+done  claude-sonnet__xerj-rc106__k2_brain_boot_timeout__r1 [code_edit]  exit=0  keep success
+start claude-haiku__xerj-rc106-first__k2_brain_boot_timeout__r1 [code_edit]  (2026-12-08T21:04:03-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-haiku__xerj-rc106-first__k2_brain_boot_timeout__r1.20261208T210402.530984/tree
+done  claude-sonnet__xerj-rc106-first__k2_brain_boot_timeout__r1 [code_edit]  exit=0  keep success
+start opencode-deepseek__xerj-rc106__k2_brain_boot_timeout__r1 [code_edit]  (2026-12-08T21:04:04-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/opencode-deepseek__xerj-rc106__k2_brain_boot_timeout__r1.20261208T210404.530984/tree
+done  claude-haiku__xerj-rc106__k2_brain_boot_timeout__r1 [code_edit]  exit=0  keep success
+start opencode-deepseek__xerj-rc106-first__k2_brain_boot_timeout__r1 [code_edit]  (2026-12-08T21:04:08-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/opencode-deepseek__xerj-rc106-first__k2_brain_boot_timeout__r1.20261208T210408.530984/tree
+FAIL  opencode-deepseek__xerj-rc106__k2_brain_boot_timeout__r1 [code_edit]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/code_edit/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/code_edit/opencode-deepseek__xerj-rc106__k2_brain_boot_timeout__r1.err; rerun to retry)
+start claude-opus__xerj-rc106__k2_brain_boot_timeout__r1 [code_edit]  (2026-12-08T21:04:11-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-opus__xerj-rc106__k2_brain_boot_timeout__r1.20261208T210410.530984/tree
+FAIL  opencode-deepseek__xerj-rc106-first__k2_brain_boot_timeout__r1 [code_edit]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/code_edit/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/code_edit/opencode-deepseek__xerj-rc106-first__k2_brain_boot_timeout__r1.err; rerun to retry)
+start claude-sonnet__xerj-rc106__b1_memory_next_cursor__r1 [code_edit]  (2026-12-08T21:04:15-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-sonnet__xerj-rc106__b1_memory_next_cursor__r1.20261208T210415.530984/tree
+done  claude-sonnet__xerj-rc106__b1_memory_next_cursor__r1 [code_edit]  exit=0  keep success
+start claude-sonnet__xerj-rc106-first__b1_memory_next_cursor__r1 [code_edit]  (2026-12-08T21:04:30-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-sonnet__xerj-rc106-first__b1_memory_next_cursor__r1.20261208T210430.530984/tree
+done  claude-haiku__xerj-rc106-first__k2_brain_boot_timeout__r1 [code_edit]  exit=0  keep success
+start claude-haiku__xerj-rc106__b1_memory_next_cursor__r1 [code_edit]  (2026-12-08T21:04:33-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-haiku__xerj-rc106__b1_memory_next_cursor__r1.20261208T210432.530984/tree
+done  claude-sonnet__xerj-rc106-first__b1_memory_next_cursor__r1 [code_edit]  exit=0  keep success
+start claude-haiku__xerj-rc106-first__b1_memory_next_cursor__r1 [code_edit]  (2026-12-08T21:04:40-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-haiku__xerj-rc106-first__b1_memory_next_cursor__r1.20261208T210440.530984/tree
+done  claude-haiku__xerj-rc106__b1_memory_next_cursor__r1 [code_edit]  exit=0  keep success
+start opencode-deepseek__xerj-rc106__b1_memory_next_cursor__r1 [code_edit]  (2026-12-08T21:04:42-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/opencode-deepseek__xerj-rc106__b1_memory_next_cursor__r1.20261208T210441.530984/tree
+FAIL  opencode-deepseek__xerj-rc106__b1_memory_next_cursor__r1 [code_edit]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/code_edit/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/code_edit/opencode-deepseek__xerj-rc106__b1_memory_next_cursor__r1.err; rerun to retry)
+start opencode-deepseek__xerj-rc106-first__b1_memory_next_cursor__r1 [code_edit]  (2026-12-08T21:04:49-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/opencode-deepseek__xerj-rc106-first__b1_memory_next_cursor__r1.20261208T210448.530984/tree
+done  claude-opus__xerj-rc106-first__k2_brain_boot_timeout__r1 [code_edit]  exit=0  keep success
+start claude-opus__xerj-rc106__b1_memory_next_cursor__r1 [code_edit]  (2026-12-08T21:04:50-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-opus__xerj-rc106__b1_memory_next_cursor__r1.20261208T210449.530984/tree
+done  claude-haiku__xerj-rc106-first__b1_memory_next_cursor__r1 [code_edit]  exit=0  keep success
+start claude-opus__xerj-rc106-first__b1_memory_next_cursor__r1 [code_edit]  (2026-12-08T21:04:51-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-opus__xerj-rc106-first__b1_memory_next_cursor__r1.20261208T210451.530984/tree
+FAIL  opencode-deepseek__xerj-rc106-first__b1_memory_next_cursor__r1 [code_edit]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/code_edit/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/code_edit/opencode-deepseek__xerj-rc106-first__b1_memory_next_cursor__r1.err; rerun to retry)
+start claude-sonnet__xerj-rc106-first__b2_match_line_tiebreak__r1 [code_edit]  (2026-12-08T21:04:57-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-sonnet__xerj-rc106-first__b2_match_line_tiebreak__r1.20261208T210456.530984/tree
+done  claude-sonnet__xerj-rc106-first__b2_match_line_tiebreak__r1 [code_edit]  exit=0  keep success
+start claude-haiku__xerj-rc106__b2_match_line_tiebreak__r1 [code_edit]  (2026-12-08T21:05:16-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-haiku__xerj-rc106__b2_match_line_tiebreak__r1.20261208T210516.530984/tree
+done  claude-opus__xerj-rc106__k2_brain_boot_timeout__r1 [code_edit]  exit=0  keep success
+start claude-haiku__xerj-rc106-first__b2_match_line_tiebreak__r1 [code_edit]  (2026-12-08T21:05:21-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-haiku__xerj-rc106-first__b2_match_line_tiebreak__r1.20261208T210520.530984/tree
+done  claude-opus__xerj-rc106__b1_memory_next_cursor__r1 [code_edit]  exit=0  keep success
+start opencode-deepseek__xerj-rc106__b2_match_line_tiebreak__r1 [code_edit]  (2026-12-08T21:05:24-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/opencode-deepseek__xerj-rc106__b2_match_line_tiebreak__r1.20261208T210524.530984/tree
+done  claude-opus__xerj-rc106-first__b1_memory_next_cursor__r1 [code_edit]  exit=0  keep success
+start opencode-deepseek__xerj-rc106-first__b2_match_line_tiebreak__r1 [code_edit]  (2026-12-08T21:05:28-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/opencode-deepseek__xerj-rc106-first__b2_match_line_tiebreak__r1.20261208T210528.530984/tree
+done  claude-haiku__xerj-rc106__b2_match_line_tiebreak__r1 [code_edit]  exit=0  keep success
+start claude-opus__xerj-rc106__b2_match_line_tiebreak__r1 [code_edit]  (2026-12-08T21:05:31-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-opus__xerj-rc106__b2_match_line_tiebreak__r1.20261208T210531.530984/tree
+FAIL  opencode-deepseek__xerj-rc106__b2_match_line_tiebreak__r1 [code_edit]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/code_edit/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/code_edit/opencode-deepseek__xerj-rc106__b2_match_line_tiebreak__r1.err; rerun to retry)
+start claude-opus__xerj-rc106-first__b2_match_line_tiebreak__r1 [code_edit]  (2026-12-08T21:05:32-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-opus__xerj-rc106-first__b2_match_line_tiebreak__r1.20261208T210532.530984/tree
+done  claude-haiku__xerj-rc106-first__b2_match_line_tiebreak__r1 [code_edit]  exit=0  keep success
+FAIL  opencode-deepseek__xerj-rc106-first__b2_match_line_tiebreak__r1 [code_edit]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/code_edit/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/code_edit/opencode-deepseek__xerj-rc106-first__b2_match_line_tiebreak__r1.err; rerun to retry)
+start claude-sonnet__xerj-rc106__b2_match_line_tiebreak__r1 [code_edit]  (2026-12-08T21:05:37-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-sonnet__xerj-rc106__b2_match_line_tiebreak__r1.20261208T210536.530984/tree
+start claude-haiku__xerj-rc106__r1_mcp_http_port__r1 [code_edit]  (2026-12-08T21:05:37-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-haiku__xerj-rc106__r1_mcp_http_port__r1.20261208T210536.530984/tree
+done  claude-opus__xerj-rc106__b2_match_line_tiebreak__r1 [code_edit]  exit=0  keep success
+start claude-haiku__xerj-rc106-first__r1_mcp_http_port__r1 [code_edit]  (2026-12-08T21:05:52-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-haiku__xerj-rc106-first__r1_mcp_http_port__r1.20261208T210552.530984/tree
+done  claude-sonnet__xerj-rc106__b2_match_line_tiebreak__r1 [code_edit]  exit=0  keep success
+start opencode-deepseek__xerj-rc106__r1_mcp_http_port__r1 [code_edit]  (2026-12-08T21:05:56-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/opencode-deepseek__xerj-rc106__r1_mcp_http_port__r1.20261208T210555.530984/tree
+done  claude-opus__xerj-rc106-first__b2_match_line_tiebreak__r1 [code_edit]  exit=0  keep success
+start opencode-deepseek__xerj-rc106-first__r1_mcp_http_port__r1 [code_edit]  (2026-12-08T21:05:59-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/opencode-deepseek__xerj-rc106-first__r1_mcp_http_port__r1.20261208T210558.530984/tree
+FAIL  opencode-deepseek__xerj-rc106__r1_mcp_http_port__r1 [code_edit]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/code_edit/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/code_edit/opencode-deepseek__xerj-rc106__r1_mcp_http_port__r1.err; rerun to retry)
+start claude-opus__xerj-rc106__r1_mcp_http_port__r1 [code_edit]  (2026-12-08T21:06:04-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-opus__xerj-rc106__r1_mcp_http_port__r1.20261208T210603.530984/tree
+done  claude-haiku__xerj-rc106__r1_mcp_http_port__r1 [code_edit]  exit=0  keep success
+start claude-opus__xerj-rc106-first__r1_mcp_http_port__r1 [code_edit]  (2026-12-08T21:06:06-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-opus__xerj-rc106-first__r1_mcp_http_port__r1.20261208T210606.530984/tree
+FAIL  opencode-deepseek__xerj-rc106-first__r1_mcp_http_port__r1 [code_edit]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/code_edit/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/code_edit/opencode-deepseek__xerj-rc106-first__r1_mcp_http_port__r1.err; rerun to retry)
+start claude-sonnet__xerj-rc106__r1_mcp_http_port__r1 [code_edit]  (2026-12-08T21:06:07-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-sonnet__xerj-rc106__r1_mcp_http_port__r1.20261208T210606.530984/tree
+done  claude-haiku__xerj-rc106-first__r1_mcp_http_port__r1 [code_edit]  exit=0  keep success
+start claude-sonnet__xerj-rc106-first__r1_mcp_http_port__r1 [code_edit]  (2026-12-08T21:06:20-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-sonnet__xerj-rc106-first__r1_mcp_http_port__r1.20261208T210620.530984/tree
+done  claude-sonnet__xerj-rc106__r1_mcp_http_port__r1 [code_edit]  exit=0  keep success
+start claude-haiku__xerj-rc106-first__r2_rename_stale_resume_reason__r1 [code_edit]  (2026-12-08T21:06:42-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-haiku__xerj-rc106-first__r2_rename_stale_resume_reason__r1.20261208T210642.530984/tree
+done  claude-opus__xerj-rc106-first__r1_mcp_http_port__r1 [code_edit]  exit=0  keep success
+start opencode-deepseek__xerj-rc106__r2_rename_stale_resume_reason__r1 [code_edit]  (2026-12-08T21:06:45-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/opencode-deepseek__xerj-rc106__r2_rename_stale_resume_reason__r1.20261208T210645.530984/tree
+done  claude-sonnet__xerj-rc106-first__r1_mcp_http_port__r1 [code_edit]  exit=0  keep success
+start opencode-deepseek__xerj-rc106-first__r2_rename_stale_resume_reason__r1 [code_edit]  (2026-12-08T21:06:49-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/opencode-deepseek__xerj-rc106-first__r2_rename_stale_resume_reason__r1.20261208T210648.530984/tree
+FAIL  opencode-deepseek__xerj-rc106__r2_rename_stale_resume_reason__r1 [code_edit]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/code_edit/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/code_edit/opencode-deepseek__xerj-rc106__r2_rename_stale_resume_reason__r1.err; rerun to retry)
+start claude-opus__xerj-rc106__r2_rename_stale_resume_reason__r1 [code_edit]  (2026-12-08T21:06:53-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-opus__xerj-rc106__r2_rename_stale_resume_reason__r1.20261208T210652.530984/tree
+done  claude-opus__xerj-rc106__r1_mcp_http_port__r1 [code_edit]  exit=0  keep success
+start claude-opus__xerj-rc106-first__r2_rename_stale_resume_reason__r1 [code_edit]  (2026-12-08T21:06:54-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-opus__xerj-rc106-first__r2_rename_stale_resume_reason__r1.20261208T210654.530984/tree
+FAIL  opencode-deepseek__xerj-rc106-first__r2_rename_stale_resume_reason__r1 [code_edit]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/code_edit/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/code_edit/opencode-deepseek__xerj-rc106-first__r2_rename_stale_resume_reason__r1.err; rerun to retry)
+start claude-sonnet__xerj-rc106__r2_rename_stale_resume_reason__r1 [code_edit]  (2026-12-08T21:06:56-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-sonnet__xerj-rc106__r2_rename_stale_resume_reason__r1.20261208T210656.530984/tree
+done  claude-sonnet__xerj-rc106__r2_rename_stale_resume_reason__r1 [code_edit]  exit=0  keep success
+start claude-sonnet__xerj-rc106-first__r2_rename_stale_resume_reason__r1 [code_edit]  (2026-12-08T21:08:08-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-sonnet__xerj-rc106-first__r2_rename_stale_resume_reason__r1.20261208T210808.530984/tree
+done  claude-haiku__xerj-rc106-first__r2_rename_stale_resume_reason__r1 [code_edit]  exit=0  keep success
+start claude-haiku__xerj-rc106__r2_rename_stale_resume_reason__r1 [code_edit]  (2026-12-08T21:08:10-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-haiku__xerj-rc106__r2_rename_stale_resume_reason__r1.20261208T210810.530984/tree
+done  claude-opus__xerj-rc106__r2_rename_stale_resume_reason__r1 [code_edit]  exit=0  keep success
+start opencode-deepseek__xerj-rc106__t1_doclimit_array_test__r1 [code_edit]  (2026-12-08T21:08:12-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/opencode-deepseek__xerj-rc106__t1_doclimit_array_test__r1.20261208T210812.530984/tree
+done  claude-opus__xerj-rc106-first__r2_rename_stale_resume_reason__r1 [code_edit]  exit=0  keep success
+start opencode-deepseek__xerj-rc106-first__t1_doclimit_array_test__r1 [code_edit]  (2026-12-08T21:08:14-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/opencode-deepseek__xerj-rc106-first__t1_doclimit_array_test__r1.20261208T210814.530984/tree
+FAIL  opencode-deepseek__xerj-rc106__t1_doclimit_array_test__r1 [code_edit]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/code_edit/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/code_edit/opencode-deepseek__xerj-rc106__t1_doclimit_array_test__r1.err; rerun to retry)
+start claude-opus__xerj-rc106__t1_doclimit_array_test__r1 [code_edit]  (2026-12-08T21:08:17-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-opus__xerj-rc106__t1_doclimit_array_test__r1.20261208T210817.530984/tree
+FAIL  opencode-deepseek__xerj-rc106-first__t1_doclimit_array_test__r1 [code_edit]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/code_edit/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/code_edit/opencode-deepseek__xerj-rc106-first__t1_doclimit_array_test__r1.err; rerun to retry)
+start claude-opus__xerj-rc106-first__t1_doclimit_array_test__r1 [code_edit]  (2026-12-08T21:08:19-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-opus__xerj-rc106-first__t1_doclimit_array_test__r1.20261208T210819.530984/tree
+done  claude-opus__xerj-rc106-first__t1_doclimit_array_test__r1 [code_edit]  exit=0  keep success
+done  claude-sonnet__xerj-rc106-first__r2_rename_stale_resume_reason__r1 [code_edit]  exit=0  keep success
+start claude-sonnet__xerj-rc106__t1_doclimit_array_test__r1 [code_edit]  (2026-12-08T21:08:49-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-sonnet__xerj-rc106__t1_doclimit_array_test__r1.20261208T210848.530984/tree
+start claude-sonnet__xerj-rc106-first__t1_doclimit_array_test__r1 [code_edit]  (2026-12-08T21:08:49-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-sonnet__xerj-rc106-first__t1_doclimit_array_test__r1.20261208T210848.530984/tree
+done  claude-haiku__xerj-rc106__r2_rename_stale_resume_reason__r1 [code_edit]  exit=0  keep success
+start claude-haiku__xerj-rc106__t1_doclimit_array_test__r1 [code_edit]  (2026-12-08T21:08:50-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-haiku__xerj-rc106__t1_doclimit_array_test__r1.20261208T210850.530984/tree
+done  claude-opus__xerj-rc106__t1_doclimit_array_test__r1 [code_edit]  exit=0  keep success
+start claude-haiku__xerj-rc106-first__t1_doclimit_array_test__r1 [code_edit]  (2026-12-08T21:08:54-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-haiku__xerj-rc106-first__t1_doclimit_array_test__r1.20261208T210854.530984/tree
+done  claude-haiku__xerj-rc106-first__t1_doclimit_array_test__r1 [code_edit]  exit=0  keep success
+start opencode-deepseek__xerj-rc106-first__e1_sketch_zero_bits__r1 [code_edit]  (2026-12-08T21:09:10-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/opencode-deepseek__xerj-rc106-first__e1_sketch_zero_bits__r1.20261208T210910.530984/tree
+done  claude-haiku__xerj-rc106__t1_doclimit_array_test__r1 [code_edit]  exit=0  keep success
+FAIL  opencode-deepseek__xerj-rc106-first__e1_sketch_zero_bits__r1 [code_edit]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/code_edit/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/code_edit/opencode-deepseek__xerj-rc106-first__e1_sketch_zero_bits__r1.err; rerun to retry)
+start claude-opus__xerj-rc106__e1_sketch_zero_bits__r1 [code_edit]  (2026-12-08T21:09:15-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-opus__xerj-rc106__e1_sketch_zero_bits__r1.20261208T210915.530984/tree
+start claude-opus__xerj-rc106-first__e1_sketch_zero_bits__r1 [code_edit]  (2026-12-08T21:09:16-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-opus__xerj-rc106-first__e1_sketch_zero_bits__r1.20261208T210915.530984/tree
+done  claude-sonnet__xerj-rc106-first__t1_doclimit_array_test__r1 [code_edit]  exit=0  keep success
+start claude-sonnet__xerj-rc106__e1_sketch_zero_bits__r1 [code_edit]  (2026-12-08T21:09:21-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-sonnet__xerj-rc106__e1_sketch_zero_bits__r1.20261208T210921.530984/tree
+done  claude-sonnet__xerj-rc106__t1_doclimit_array_test__r1 [code_edit]  exit=0  keep success
+start claude-sonnet__xerj-rc106-first__e1_sketch_zero_bits__r1 [code_edit]  (2026-12-08T21:09:27-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-sonnet__xerj-rc106-first__e1_sketch_zero_bits__r1.20261208T210927.530984/tree
+done  claude-sonnet__xerj-rc106__e1_sketch_zero_bits__r1 [code_edit]  exit=0  keep success
+start claude-haiku__xerj-rc106__e1_sketch_zero_bits__r1 [code_edit]  (2026-12-08T21:10:29-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-haiku__xerj-rc106__e1_sketch_zero_bits__r1.20261208T211029.530984/tree
+done  claude-opus__xerj-rc106-first__e1_sketch_zero_bits__r1 [code_edit]  exit=0  keep success
+start claude-haiku__xerj-rc106-first__e1_sketch_zero_bits__r1 [code_edit]  (2026-12-08T21:10:43-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/claude-haiku__xerj-rc106-first__e1_sketch_zero_bits__r1.20261208T211042.530984/tree
+done  claude-opus__xerj-rc106__e1_sketch_zero_bits__r1 [code_edit]  exit=0  keep success
+start opencode-deepseek__xerj-rc106__e1_sketch_zero_bits__r1 [code_edit]  (2026-12-08T21:10:57-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit/opencode-deepseek__xerj-rc106__e1_sketch_zero_bits__r1.20261208T211056.530984/tree
+FAIL  opencode-deepseek__xerj-rc106__e1_sketch_zero_bits__r1 [code_edit]  exit=1  fail error-event-provider.free-limit  (kept under /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/code_edit/failed/, stderr in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs/code_edit/opencode-deepseek__xerj-rc106__e1_sketch_zero_bits__r1.err; rerun to retry)
+done  claude-sonnet__xerj-rc106-first__e1_sketch_zero_bits__r1 [code_edit]  exit=0  keep success
+done  claude-haiku__xerj-rc106__e1_sketch_zero_bits__r1 [code_edit]  exit=0  keep success
+done  claude-haiku__xerj-rc106-first__e1_sketch_zero_bits__r1 [code_edit]  exit=0  keep success
+finished with 84 failed run(s); rerun the same command to retry them

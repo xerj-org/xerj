@@ -1,0 +1,1061 @@
+[
+ {
+  "node": "rc105",
+  "id": "r1_fjall_journal_rotation",
+  "kind": "ref_qa",
+  "form": "asked",
+  "truth": "fjall/src/worker_pool.rs",
+  "code_top3": [
+   "usearch/c/usearch/shapes_index.h",
+   "lsm-tree/src/tree/mod.rs",
+   "redb/src/tree_store/page_store/cached_file.rs"
+  ],
+  "code_hit": false,
+  "code_s": 0.32,
+  "search_top3": [
+   "usearch/include/usearch/dense/nvme_reshard.hpp",
+   "usearch/include/usearch/utilities/ram_buffers.hpp",
+   "usearch/include/usearch/dense/ram_index.hpp"
+  ],
+  "search_hit": false,
+  "search_s": 0.45,
+  "search_err": false,
+  "mcode_top3": [
+   "usearch/c/usearch/shapes_index.h",
+   "lsm-tree/src/tree/mod.rs",
+   "redb/src/tree_store/page_store/cached_file.rs"
+  ],
+  "mcode_hit": false,
+  "mcode_s": 0.13,
+  "mcode_err": false
+ },
+ {
+  "node": "rc105",
+  "id": "r1_fjall_journal_rotation",
+  "kind": "ref_qa",
+  "form": "short",
+  "truth": "fjall/src/worker_pool.rs",
+  "code_top3": [
+   "fjall/src/keyspace/mod.rs",
+   "tantivy/src/indexer/index_writer.rs",
+   "lsm-tree/src/table/multi_writer.rs"
+  ],
+  "code_hit": false,
+  "code_s": 0.13,
+  "search_top3": [
+   "fjall/src/keyspace/mod.rs",
+   "lsm-tree/src/table/multi_writer.rs",
+   "lsm-tree/src/memtable/mod.rs"
+  ],
+  "search_hit": false,
+  "search_s": 0.08,
+  "search_err": false,
+  "mcode_top3": [
+   "fjall/src/keyspace/mod.rs",
+   "tantivy/src/indexer/index_writer.rs",
+   "lsm-tree/src/table/multi_writer.rs"
+  ],
+  "mcode_hit": false,
+  "mcode_s": 0.05,
+  "mcode_err": false
+ },
+ {
+  "node": "rc105",
+  "id": "r2_redb_multiprocess_commit",
+  "kind": "ref_qa",
+  "form": "asked",
+  "truth": "redb/src/tree_store/page_store/page_manager.rs",
+  "code_top3": [
+   "usearch/include/usearch/utilities/blocking_files.hpp",
+   "usearch/tools/world.hpp",
+   "redb/src/db.rs"
+  ],
+  "code_hit": false,
+  "code_s": 0.14,
+  "search_top3": [
+   "usearch/include/usearch/utilities/blocking_files.hpp",
+   "redb/src/db.rs",
+   "usearch/csharp/src/Cloud.Unum.USearch/DenseIndex.cs"
+  ],
+  "search_hit": false,
+  "search_s": 0.03,
+  "search_err": false,
+  "mcode_top3": [
+   "usearch/include/usearch/utilities/blocking_files.hpp",
+   "usearch/tools/world.hpp",
+   "redb/src/db.rs"
+  ],
+  "mcode_hit": false,
+  "mcode_s": 0.07,
+  "mcode_err": false
+ },
+ {
+  "node": "rc105",
+  "id": "r2_redb_multiprocess_commit",
+  "kind": "ref_qa",
+  "form": "short",
+  "truth": "redb/src/tree_store/page_store/page_manager.rs",
+  "code_top3": [
+   "redb/src/db.rs",
+   "usearch/include/usearch/utilities/blocking_files.hpp",
+   "tantivy/src/lib.rs"
+  ],
+  "code_hit": false,
+  "code_s": 0.13,
+  "search_top3": [
+   "redb/src/db.rs",
+   "redb/src/tree_store/page_store/page_manager.rs",
+   "usearch/include/usearch/utilities/blocking_files.hpp"
+  ],
+  "search_hit": true,
+  "search_s": 0.03,
+  "search_err": false,
+  "mcode_top3": [
+   "redb/src/db.rs",
+   "usearch/include/usearch/utilities/blocking_files.hpp",
+   "tantivy/src/lib.rs"
+  ],
+  "mcode_hit": false,
+  "mcode_s": 0.07,
+  "mcode_err": false
+ },
+ {
+  "node": "rc105",
+  "id": "r3_usearch_default_expansion",
+  "kind": "ref_qa",
+  "form": "asked",
+  "truth": "usearch/include/usearch/utilities/types.hpp",
+  "code_top3": [
+   "usearch/c/usearch/dense_index.h",
+   "usearch/c/usearch/geospatial_index.h",
+   "usearch/csharp/src/Cloud.Unum.USearch/DenseIndex.cs"
+  ],
+  "code_hit": false,
+  "code_s": 0.17,
+  "search_top3": [
+   "usearch/java/cloud/unum/usearch/ShapesIndex.java",
+   "usearch/csharp/src/Cloud.Unum.USearch/DenseIndex.cs",
+   "usearch/java/cloud/unum/usearch/SequenceIndex.java"
+  ],
+  "search_hit": false,
+  "search_s": 0.03,
+  "search_err": false,
+  "mcode_top3": [
+   "usearch/c/usearch/dense_index.h",
+   "usearch/c/usearch/geospatial_index.h",
+   "usearch/csharp/src/Cloud.Unum.USearch/DenseIndex.cs"
+  ],
+  "mcode_hit": false,
+  "mcode_s": 0.06,
+  "mcode_err": false
+ },
+ {
+  "node": "rc105",
+  "id": "r3_usearch_default_expansion",
+  "kind": "ref_qa",
+  "form": "short",
+  "truth": "usearch/include/usearch/utilities/types.hpp",
+  "code_top3": [
+   "usearch/bench/dense_index_algebra.cpp",
+   "usearch/wolfram/lib.c",
+   "usearch/include/usearch/dense/vram_apple_index.hpp"
+  ],
+  "code_hit": false,
+  "code_s": 0.12,
+  "search_top3": [
+   "usearch/include/usearch/dense/vram_apple_index.hpp",
+   "usearch/include/usearch/dense/vram_nvidia_index.hpp",
+   "usearch/include/usearch/dense/vram_amd_index.hpp"
+  ],
+  "search_hit": false,
+  "search_s": 0.02,
+  "search_err": false,
+  "mcode_top3": [
+   "usearch/bench/dense_index_algebra.cpp",
+   "usearch/wolfram/lib.c",
+   "usearch/include/usearch/dense/vram_apple_index.hpp"
+  ],
+  "mcode_hit": false,
+  "mcode_s": 0.08,
+  "mcode_err": false
+ },
+ {
+  "node": "rc105",
+  "id": "r4_lsm_tree_cache",
+  "kind": "ref_qa",
+  "form": "asked",
+  "truth": "lsm-tree/src/tree/mod.rs",
+  "code_top3": [
+   "lsm-tree/src/lib.rs",
+   "usearch/include/usearch/utilities/types.hpp",
+   "redb/src/db.rs"
+  ],
+  "code_hit": false,
+  "code_s": 0.12,
+  "search_top3": [
+   "lsm-tree/src/lib.rs",
+   "redb/src/tree_store/page_store/page_manager.rs",
+   "usearch/include/usearch/utilities/types.hpp"
+  ],
+  "search_hit": false,
+  "search_s": 0.02,
+  "search_err": false,
+  "mcode_top3": [
+   "lsm-tree/src/lib.rs",
+   "usearch/include/usearch/utilities/types.hpp",
+   "redb/src/db.rs"
+  ],
+  "mcode_hit": false,
+  "mcode_s": 0.06,
+  "mcode_err": false
+ },
+ {
+  "node": "rc105",
+  "id": "r4_lsm_tree_cache",
+  "kind": "ref_qa",
+  "form": "short",
+  "truth": "lsm-tree/src/tree/mod.rs",
+  "code_top3": [
+   "lsm-tree/src/cache.rs",
+   "tantivy/src/aggregation/metric/cardinality/term_ord_accumulator.rs",
+   "usearch/bench/README.md"
+  ],
+  "code_hit": false,
+  "code_s": 0.09,
+  "search_top3": [
+   "lsm-tree/src/cache.rs",
+   "usearch/include/usearch/utilities/ram_shards.hpp",
+   "redb/src/tree_store/page_store/page_manager.rs"
+  ],
+  "search_hit": false,
+  "search_s": 0.02,
+  "search_err": false,
+  "mcode_top3": [
+   "lsm-tree/src/cache.rs",
+   "tantivy/src/aggregation/metric/cardinality/term_ord_accumulator.rs",
+   "usearch/bench/README.md"
+  ],
+  "mcode_hit": false,
+  "mcode_s": 0.04,
+  "mcode_err": false
+ },
+ {
+  "node": "rc105",
+  "id": "r5_tantivy_jitexpr_memo",
+  "kind": "ref_qa",
+  "form": "asked",
+  "truth": "tantivy/src/aggregation/value_source/jitexpr_value_source/jitexpr_value_source.rs",
+  "code_top3": [
+   "tantivy/src/aggregation/value_source/jitexpr_value_source/jitexpr_value_source.rs",
+   "usearch/c/usearch/types.h",
+   "usearch/c/usearch/dense_index.h"
+  ],
+  "code_hit": true,
+  "code_s": 0.16,
+  "search_top3": [
+   "tantivy/src/aggregation/value_source/jitexpr_value_source/jitexpr_value_source.rs",
+   "usearch/java/cloud/unum/usearch/Types.java",
+   "usearch/rust/sequence_index.rs"
+  ],
+  "search_hit": true,
+  "search_s": 0.02,
+  "search_err": false,
+  "mcode_top3": [
+   "tantivy/src/aggregation/value_source/jitexpr_value_source/jitexpr_value_source.rs",
+   "usearch/c/usearch/types.h",
+   "usearch/c/usearch/dense_index.h"
+  ],
+  "mcode_hit": true,
+  "mcode_s": 0.08,
+  "mcode_err": false
+ },
+ {
+  "node": "rc105",
+  "id": "r5_tantivy_jitexpr_memo",
+  "kind": "ref_qa",
+  "form": "short",
+  "truth": "tantivy/src/aggregation/value_source/jitexpr_value_source/jitexpr_value_source.rs",
+  "code_top3": [
+   "tantivy/src/aggregation/value_source/jitexpr_value_source/jitexpr_value_source.rs",
+   "tantivy/benches/gh.json",
+   "usearch/test/modalities.py"
+  ],
+  "code_hit": true,
+  "code_s": 0.09,
+  "search_top3": [
+   "tantivy/src/aggregation/value_source/jitexpr_value_source/jitexpr_value_source.rs",
+   "tantivy/src/aggregation/value_source/jitexpr_value_source/term_resolver.rs",
+   "tantivy/src/aggregation/bucket/term_agg/mod.rs"
+  ],
+  "search_hit": true,
+  "search_s": 0.04,
+  "search_err": false,
+  "mcode_top3": [
+   "tantivy/src/aggregation/value_source/jitexpr_value_source/jitexpr_value_source.rs",
+   "tantivy/benches/gh.json",
+   "usearch/test/modalities.py"
+  ],
+  "mcode_hit": true,
+  "mcode_s": 0.05,
+  "mcode_err": false
+ },
+ {
+  "node": "rc105",
+  "id": "r6_redb_compaction_mode",
+  "kind": "ref_qa",
+  "form": "asked",
+  "truth": "redb/src/db.rs",
+  "code_top3": [
+   "redb/src/db.rs",
+   "usearch/c/usearch/dense_index.h",
+   "usearch/java/cloud/unum/usearch/Types.java"
+  ],
+  "code_hit": true,
+  "code_s": 0.14,
+  "search_top3": [
+   "redb/crates/redb-python/src/database.rs",
+   "redb/src/db.rs",
+   "usearch/java/cloud/unum/usearch/Types.java"
+  ],
+  "search_hit": true,
+  "search_s": 0.03,
+  "search_err": false,
+  "mcode_top3": [
+   "redb/src/db.rs",
+   "usearch/c/usearch/dense_index.h",
+   "usearch/java/cloud/unum/usearch/Types.java"
+  ],
+  "mcode_hit": true,
+  "mcode_s": 0.11,
+  "mcode_err": false
+ },
+ {
+  "node": "rc105",
+  "id": "r6_redb_compaction_mode",
+  "kind": "ref_qa",
+  "form": "short",
+  "truth": "redb/src/db.rs",
+  "code_top3": [
+   "tantivy/src/aggregation/bucket/multi_terms/mod.rs",
+   "redb/src/db.rs",
+   "usearch/include/usearch/utilities/nvme_device.hpp"
+  ],
+  "code_hit": true,
+  "code_s": 0.11,
+  "search_top3": [
+   "redb/src/tree_store/btree_pack.rs",
+   "redb/src/db.rs",
+   "tantivy/src/aggregation/bucket/multi_terms/mod.rs"
+  ],
+  "search_hit": true,
+  "search_s": 0.02,
+  "search_err": false,
+  "mcode_top3": [
+   "tantivy/src/aggregation/bucket/multi_terms/mod.rs",
+   "redb/src/db.rs",
+   "usearch/include/usearch/utilities/nvme_device.hpp"
+  ],
+  "mcode_hit": true,
+  "mcode_s": 0.07,
+  "mcode_err": false
+ },
+ {
+  "node": "rc105",
+  "id": "p1_lsm_blob_gc",
+  "kind": "ref_port",
+  "form": "asked",
+  "truth": "lsm-tree/src/compaction/worker.rs",
+  "code_top3": [
+   "usearch/src_stub/lib.hpp",
+   "usearch/c/usearch/types.h",
+   "usearch/rust/types.rs"
+  ],
+  "code_hit": false,
+  "code_s": 0.15,
+  "search_top3": [
+   "usearch/rust/types.rs",
+   "usearch/java/cloud/unum/usearch/Types.java",
+   "usearch/swift/Types.swift"
+  ],
+  "search_hit": false,
+  "search_s": 0.03,
+  "search_err": false,
+  "mcode_top3": [
+   "usearch/src_stub/lib.hpp",
+   "usearch/c/usearch/types.h",
+   "usearch/rust/types.rs"
+  ],
+  "mcode_hit": false,
+  "mcode_s": 0.09,
+  "mcode_err": false
+ },
+ {
+  "node": "rc105",
+  "id": "p1_lsm_blob_gc",
+  "kind": "ref_port",
+  "form": "short",
+  "truth": "lsm-tree/src/compaction/worker.rs",
+  "code_top3": [
+   "lsm-tree/src/config/mod.rs",
+   "redb/tests/multiprocess_tests.rs",
+   "usearch/src_stub/lib.hpp"
+  ],
+  "code_hit": false,
+  "code_s": 0.12,
+  "search_top3": [
+   "lsm-tree/src/config/mod.rs",
+   "lsm-tree/src/compaction/worker.rs",
+   "usearch/src_stub/lib.hpp"
+  ],
+  "search_hit": true,
+  "search_s": 0.03,
+  "search_err": false,
+  "mcode_top3": [
+   "lsm-tree/src/config/mod.rs",
+   "redb/tests/multiprocess_tests.rs",
+   "usearch/src_stub/lib.hpp"
+  ],
+  "mcode_hit": false,
+  "mcode_s": 0.05,
+  "mcode_err": false
+ },
+ {
+  "node": "rc105",
+  "id": "p2_instant_distance_heuristic",
+  "kind": "ref_port",
+  "form": "asked",
+  "truth": "instant-distance/instant-distance/src/lib.rs",
+  "code_top3": [
+   "usearch/include/usearch/basic/ram_index.hpp",
+   "usearch/include/usearch/dense/types.hpp",
+   "usearch/include/usearch/utilities/types.hpp"
+  ],
+  "code_hit": false,
+  "code_s": 0.17,
+  "search_top3": [
+   "usearch/include/usearch/dense/ram_indexes.hpp",
+   "usearch/include/usearch/dense/ram_index.hpp",
+   "usearch/include/usearch/basic/ram_index.hpp"
+  ],
+  "search_hit": false,
+  "search_s": 0.02,
+  "search_err": false,
+  "mcode_top3": [
+   "usearch/include/usearch/basic/ram_index.hpp",
+   "usearch/include/usearch/dense/types.hpp",
+   "usearch/include/usearch/utilities/types.hpp"
+  ],
+  "mcode_hit": false,
+  "mcode_s": 0.14,
+  "mcode_err": false
+ },
+ {
+  "node": "rc105",
+  "id": "p2_instant_distance_heuristic",
+  "kind": "ref_port",
+  "form": "short",
+  "truth": "instant-distance/instant-distance/src/lib.rs",
+  "code_top3": [
+   "usearch/include/usearch/README.md",
+   "tantivy/src/aggregation/intermediate_agg_result.rs",
+   "instant-distance/instant-distance-py/src/lib.rs"
+  ],
+  "code_hit": false,
+  "code_s": 0.16,
+  "search_top3": [
+   "usearch/include/usearch/dense/vram_index.cuh",
+   "usearch/include/usearch/dense/vram_apple_index.metal"
+  ],
+  "search_hit": false,
+  "search_s": 0.04,
+  "search_err": false,
+  "mcode_top3": [
+   "usearch/include/usearch/README.md",
+   "tantivy/src/aggregation/intermediate_agg_result.rs",
+   "instant-distance/instant-distance-py/src/lib.rs"
+  ],
+  "mcode_hit": false,
+  "mcode_s": 0.05,
+  "mcode_err": false
+ },
+ {
+  "node": "rc105",
+  "id": "p3_fjall_backpressure",
+  "kind": "ref_port",
+  "form": "asked",
+  "truth": "fjall/src/keyspace/mod.rs",
+  "code_top3": [
+   "usearch/rust/types.rs",
+   "redb/src/db.rs",
+   "fjall/src/db.rs"
+  ],
+  "code_hit": false,
+  "code_s": 0.16,
+  "search_top3": [
+   "usearch/csharp/src/Cloud.Unum.USearch/DenseIndex.cs",
+   "usearch/include/usearch/dense/ram_indexes.hpp",
+   "usearch/include/usearch/utilities/ram_shards.hpp"
+  ],
+  "search_hit": false,
+  "search_s": 0.03,
+  "search_err": false,
+  "mcode_top3": [
+   "usearch/rust/types.rs",
+   "redb/src/db.rs",
+   "fjall/src/db.rs"
+  ],
+  "mcode_hit": false,
+  "mcode_s": 0.15,
+  "mcode_err": false
+ },
+ {
+  "node": "rc105",
+  "id": "p3_fjall_backpressure",
+  "kind": "ref_port",
+  "form": "short",
+  "truth": "fjall/src/keyspace/mod.rs",
+  "code_top3": [
+   "lsm-tree/src/abstract_tree.rs",
+   "usearch/csharp/src/Cloud.Unum.USearch/DenseIndex.cs",
+   "fjall/CHANGELOG.md"
+  ],
+  "code_hit": false,
+  "code_s": 0.1,
+  "search_top3": [
+   "usearch/csharp/src/Cloud.Unum.USearch/DenseIndex.cs",
+   "lsm-tree/src/tree/mod.rs",
+   "lsm-tree/src/abstract_tree.rs"
+  ],
+  "search_hit": false,
+  "search_s": 0.03,
+  "search_err": false,
+  "mcode_top3": [
+   "lsm-tree/src/abstract_tree.rs",
+   "usearch/csharp/src/Cloud.Unum.USearch/DenseIndex.cs",
+   "fjall/CHANGELOG.md"
+  ],
+  "mcode_hit": false,
+  "mcode_s": 0.04,
+  "mcode_err": false
+ },
+ {
+  "node": "rc105",
+  "id": "p4_redb_god_byte",
+  "kind": "ref_port",
+  "form": "asked",
+  "truth": "redb/src/tree_store/page_store/header.rs",
+  "code_top3": [
+   "usearch/include/usearch/utilities/vram_nvidia_device.hpp",
+   "redb/src/db.rs",
+   "usearch/python/dlpack.h"
+  ],
+  "code_hit": false,
+  "code_s": 0.12,
+  "search_top3": [
+   "redb/src/db.rs",
+   "usearch/java/cloud/unum/usearch/Types.java",
+   "usearch/golang/types.go"
+  ],
+  "search_hit": false,
+  "search_s": 0.03,
+  "search_err": false,
+  "mcode_top3": [
+   "usearch/include/usearch/utilities/vram_nvidia_device.hpp",
+   "redb/src/db.rs",
+   "usearch/python/dlpack.h"
+  ],
+  "mcode_hit": false,
+  "mcode_s": 0.11,
+  "mcode_err": false
+ },
+ {
+  "node": "rc105",
+  "id": "p4_redb_god_byte",
+  "kind": "ref_port",
+  "form": "short",
+  "truth": "redb/src/tree_store/page_store/header.rs",
+  "code_top3": [
+   "redb/src/db.rs",
+   "usearch/tools/world.hpp",
+   "tantivy/src/schema/mod.rs"
+  ],
+  "code_hit": false,
+  "code_s": 0.12,
+  "search_top3": [
+   "redb/src/db.rs",
+   "redb/src/transactions.rs",
+   "tantivy/src/schema/mod.rs"
+  ],
+  "search_hit": false,
+  "search_s": 0.03,
+  "search_err": false,
+  "mcode_top3": [
+   "redb/src/db.rs",
+   "usearch/tools/world.hpp",
+   "tantivy/src/schema/mod.rs"
+  ],
+  "mcode_hit": false,
+  "mcode_s": 0.05,
+  "mcode_err": false
+ },
+ {
+  "node": "rc106",
+  "id": "r1_fjall_journal_rotation",
+  "kind": "ref_qa",
+  "form": "asked",
+  "truth": "fjall/src/worker_pool.rs",
+  "code_top3": [],
+  "code_hit": false,
+  "code_s": 0.09,
+  "search_top3": [
+   "redb/src/tree_store/page_store/cached_file.rs",
+   "redb/src/db.rs",
+   "usearch/include/usearch/dense/ram_index.hpp"
+  ],
+  "search_hit": false,
+  "search_s": 6.23,
+  "search_err": false,
+  "mcode_top3": [],
+  "mcode_hit": false,
+  "mcode_s": 0.0,
+  "mcode_err": true,
+  "mcode_raw": "corpus 'refpeers' is not indexed \u2014 run `xerj corpus index refpeers` first"
+ },
+ {
+  "node": "rc106",
+  "id": "r1_fjall_journal_rotation",
+  "kind": "ref_qa",
+  "form": "short",
+  "truth": "fjall/src/worker_pool.rs",
+  "code_top3": [],
+  "code_hit": false,
+  "code_s": 0.08,
+  "search_top3": [
+   "fjall/src/keyspace/mod.rs",
+   "fjall/src/journal/writer.rs",
+   "lsm-tree/src/memtable/mod.rs"
+  ],
+  "search_hit": false,
+  "search_s": 3.65,
+  "search_err": false,
+  "mcode_top3": [],
+  "mcode_hit": false,
+  "mcode_s": 0.0,
+  "mcode_err": true,
+  "mcode_raw": "corpus 'refpeers' is not indexed \u2014 run `xerj corpus index refpeers` first"
+ },
+ {
+  "node": "rc106",
+  "id": "r2_redb_multiprocess_commit",
+  "kind": "ref_qa",
+  "form": "asked",
+  "truth": "redb/src/tree_store/page_store/page_manager.rs",
+  "code_top3": [],
+  "code_hit": false,
+  "code_s": 0.08,
+  "search_top3": [
+   "redb/src/transactions.rs",
+   "redb/src/db.rs",
+   "redb/src/tree_store/page_store/page_manager.rs"
+  ],
+  "search_hit": true,
+  "search_s": 6.26,
+  "search_err": false,
+  "mcode_top3": [],
+  "mcode_hit": false,
+  "mcode_s": 0.0,
+  "mcode_err": true,
+  "mcode_raw": "corpus 'refpeers' is not indexed \u2014 run `xerj corpus index refpeers` first"
+ },
+ {
+  "node": "rc106",
+  "id": "r2_redb_multiprocess_commit",
+  "kind": "ref_qa",
+  "form": "short",
+  "truth": "redb/src/tree_store/page_store/page_manager.rs",
+  "code_top3": [],
+  "code_hit": false,
+  "code_s": 0.14,
+  "search_top3": [
+   "redb/src/tree_store/page_store/page_manager.rs",
+   "redb/src/db.rs",
+   "redb/src/tree_store/page_store/header.rs"
+  ],
+  "search_hit": true,
+  "search_s": 3.44,
+  "search_err": false,
+  "mcode_top3": [],
+  "mcode_hit": false,
+  "mcode_s": 0.0,
+  "mcode_err": true,
+  "mcode_raw": "corpus 'refpeers' is not indexed \u2014 run `xerj corpus index refpeers` first"
+ },
+ {
+  "node": "rc106",
+  "id": "r3_usearch_default_expansion",
+  "kind": "ref_qa",
+  "form": "asked",
+  "truth": "usearch/include/usearch/utilities/types.hpp",
+  "code_top3": [],
+  "code_hit": false,
+  "code_s": 0.19,
+  "search_top3": [
+   "usearch/golang/dense_index.go",
+   "usearch/zig/usearch/sequence.zig",
+   "usearch/javascript/dense_index.ts"
+  ],
+  "search_hit": false,
+  "search_s": 4.6,
+  "search_err": false,
+  "mcode_top3": [],
+  "mcode_hit": false,
+  "mcode_s": 0.0,
+  "mcode_err": true,
+  "mcode_raw": "corpus 'refpeers' is not indexed \u2014 run `xerj corpus index refpeers` first"
+ },
+ {
+  "node": "rc106",
+  "id": "r3_usearch_default_expansion",
+  "kind": "ref_qa",
+  "form": "short",
+  "truth": "usearch/include/usearch/utilities/types.hpp",
+  "code_top3": [],
+  "code_hit": false,
+  "code_s": 0.06,
+  "search_top3": [
+   "usearch/include/usearch/dense/vram_index.hpp",
+   "usearch/include/usearch/dense/ram_index.hpp",
+   "usearch/include/usearch/dense/vram_apple_index.hpp"
+  ],
+  "search_hit": false,
+  "search_s": 3.23,
+  "search_err": false,
+  "mcode_top3": [],
+  "mcode_hit": false,
+  "mcode_s": 0.0,
+  "mcode_err": true,
+  "mcode_raw": "corpus 'refpeers' is not indexed \u2014 run `xerj corpus index refpeers` first"
+ },
+ {
+  "node": "rc106",
+  "id": "r4_lsm_tree_cache",
+  "kind": "ref_qa",
+  "form": "asked",
+  "truth": "lsm-tree/src/tree/mod.rs",
+  "code_top3": [],
+  "code_hit": false,
+  "code_s": 0.08,
+  "search_top3": [
+   "lsm-tree/src/lib.rs",
+   "lsm-tree/src/tree/mod.rs",
+   "lsm-tree/src/cache.rs"
+  ],
+  "search_hit": true,
+  "search_s": 4.22,
+  "search_err": false,
+  "mcode_top3": [],
+  "mcode_hit": false,
+  "mcode_s": 0.0,
+  "mcode_err": true,
+  "mcode_raw": "corpus 'refpeers' is not indexed \u2014 run `xerj corpus index refpeers` first"
+ },
+ {
+  "node": "rc106",
+  "id": "r4_lsm_tree_cache",
+  "kind": "ref_qa",
+  "form": "short",
+  "truth": "lsm-tree/src/tree/mod.rs",
+  "code_top3": [],
+  "code_hit": false,
+  "code_s": 0.05,
+  "search_top3": [
+   "usearch/include/usearch/utilities/ram_shards.hpp",
+   "usearch/include/usearch/basic/ram_indexes.hpp",
+   "usearch/include/usearch/dense/vram_amd_indexes.hpp"
+  ],
+  "search_hit": false,
+  "search_s": 2.63,
+  "search_err": false,
+  "mcode_top3": [],
+  "mcode_hit": false,
+  "mcode_s": 0.0,
+  "mcode_err": true,
+  "mcode_raw": "corpus 'refpeers' is not indexed \u2014 run `xerj corpus index refpeers` first"
+ },
+ {
+  "node": "rc106",
+  "id": "r5_tantivy_jitexpr_memo",
+  "kind": "ref_qa",
+  "form": "asked",
+  "truth": "tantivy/src/aggregation/value_source/jitexpr_value_source/jitexpr_value_source.rs",
+  "code_top3": [],
+  "code_hit": false,
+  "code_s": 0.05,
+  "search_top3": [
+   "tantivy/src/aggregation/value_source/jitexpr_value_source/jitexpr_value_source.rs",
+   "tantivy/src/aggregation/bucket/term_agg/mod.rs",
+   "tantivy/src/aggregation/value_source/jitexpr_value_source/mod.rs"
+  ],
+  "search_hit": true,
+  "search_s": 4.03,
+  "search_err": false,
+  "mcode_top3": [],
+  "mcode_hit": false,
+  "mcode_s": 0.0,
+  "mcode_err": true,
+  "mcode_raw": "corpus 'refpeers' is not indexed \u2014 run `xerj corpus index refpeers` first"
+ },
+ {
+  "node": "rc106",
+  "id": "r5_tantivy_jitexpr_memo",
+  "kind": "ref_qa",
+  "form": "short",
+  "truth": "tantivy/src/aggregation/value_source/jitexpr_value_source/jitexpr_value_source.rs",
+  "code_top3": [],
+  "code_hit": false,
+  "code_s": 0.05,
+  "search_top3": [
+   "tantivy/src/aggregation/value_source/jitexpr_value_source/jitexpr_value_source.rs",
+   "tantivy/src/aggregation/value_source/jitexpr_value_source/term_resolver.rs",
+   "tantivy/src/aggregation/metric/cardinality/term_ord_accumulator.rs"
+  ],
+  "search_hit": true,
+  "search_s": 2.34,
+  "search_err": false,
+  "mcode_top3": [],
+  "mcode_hit": false,
+  "mcode_s": 0.0,
+  "mcode_err": true,
+  "mcode_raw": "corpus 'refpeers' is not indexed \u2014 run `xerj corpus index refpeers` first"
+ },
+ {
+  "node": "rc106",
+  "id": "r6_redb_compaction_mode",
+  "kind": "ref_qa",
+  "form": "asked",
+  "truth": "redb/src/db.rs",
+  "code_top3": [],
+  "code_hit": false,
+  "code_s": 0.06,
+  "search_top3": [
+   "redb/src/db.rs",
+   "redb/src/transactions.rs",
+   "redb/crates/redb-python/src/database.rs"
+  ],
+  "search_hit": true,
+  "search_s": 4.85,
+  "search_err": false,
+  "mcode_top3": [],
+  "mcode_hit": false,
+  "mcode_s": 0.0,
+  "mcode_err": true,
+  "mcode_raw": "corpus 'refpeers' is not indexed \u2014 run `xerj corpus index refpeers` first"
+ },
+ {
+  "node": "rc106",
+  "id": "r6_redb_compaction_mode",
+  "kind": "ref_qa",
+  "form": "short",
+  "truth": "redb/src/db.rs",
+  "code_top3": [],
+  "code_hit": false,
+  "code_s": 0.04,
+  "search_top3": [
+   "redb/src/db.rs",
+   "redb/src/transactions.rs",
+   "redb/src/tree_store/btree_pack.rs"
+  ],
+  "search_hit": true,
+  "search_s": 2.71,
+  "search_err": false,
+  "mcode_top3": [],
+  "mcode_hit": false,
+  "mcode_s": 0.0,
+  "mcode_err": true,
+  "mcode_raw": "corpus 'refpeers' is not indexed \u2014 run `xerj corpus index refpeers` first"
+ },
+ {
+  "node": "rc106",
+  "id": "p1_lsm_blob_gc",
+  "kind": "ref_port",
+  "form": "asked",
+  "truth": "lsm-tree/src/compaction/worker.rs",
+  "code_top3": [],
+  "code_hit": false,
+  "code_s": 0.04,
+  "search_top3": [
+   "usearch/rust/types.rs",
+   "lsm-tree/src/vlog/blob_file/mod.rs",
+   "usearch/java/cloud/unum/usearch/Types.java"
+  ],
+  "search_hit": false,
+  "search_s": 4.88,
+  "search_err": false,
+  "mcode_top3": [],
+  "mcode_hit": false,
+  "mcode_s": 0.0,
+  "mcode_err": true,
+  "mcode_raw": "corpus 'refpeers' is not indexed \u2014 run `xerj corpus index refpeers` first"
+ },
+ {
+  "node": "rc106",
+  "id": "p1_lsm_blob_gc",
+  "kind": "ref_port",
+  "form": "short",
+  "truth": "lsm-tree/src/compaction/worker.rs",
+  "code_top3": [],
+  "code_hit": false,
+  "code_s": 0.05,
+  "search_top3": [
+   "lsm-tree/src/config/mod.rs",
+   "lsm-tree/src/compaction/worker.rs",
+   "usearch/src_stub/lib.hpp"
+  ],
+  "search_hit": true,
+  "search_s": 2.85,
+  "search_err": false,
+  "mcode_top3": [],
+  "mcode_hit": false,
+  "mcode_s": 0.0,
+  "mcode_err": true,
+  "mcode_raw": "corpus 'refpeers' is not indexed \u2014 run `xerj corpus index refpeers` first"
+ },
+ {
+  "node": "rc106",
+  "id": "p2_instant_distance_heuristic",
+  "kind": "ref_port",
+  "form": "asked",
+  "truth": "instant-distance/instant-distance/src/lib.rs",
+  "code_top3": [],
+  "code_hit": false,
+  "code_s": 0.05,
+  "search_top3": [
+   "usearch/include/usearch/dense/ram_index.hpp",
+   "usearch/include/usearch/basic/ram_index.hpp",
+   "usearch/include/usearch/utilities/types.hpp"
+  ],
+  "search_hit": false,
+  "search_s": 4.46,
+  "search_err": false,
+  "mcode_top3": [],
+  "mcode_hit": false,
+  "mcode_s": 0.0,
+  "mcode_err": true,
+  "mcode_raw": "corpus 'refpeers' is not indexed \u2014 run `xerj corpus index refpeers` first"
+ },
+ {
+  "node": "rc106",
+  "id": "p2_instant_distance_heuristic",
+  "kind": "ref_port",
+  "form": "short",
+  "truth": "instant-distance/instant-distance/src/lib.rs",
+  "code_top3": [],
+  "code_hit": false,
+  "code_s": 0.07,
+  "search_top3": [
+   "instant-distance/instant-distance/src/lib.rs",
+   "usearch/include/usearch/basic/ram_index.hpp",
+   "instant-distance/instant-distance-py/src/lib.rs"
+  ],
+  "search_hit": true,
+  "search_s": 2.76,
+  "search_err": false,
+  "mcode_top3": [],
+  "mcode_hit": false,
+  "mcode_s": 0.0,
+  "mcode_err": true,
+  "mcode_raw": "corpus 'refpeers' is not indexed \u2014 run `xerj corpus index refpeers` first"
+ },
+ {
+  "node": "rc106",
+  "id": "p3_fjall_backpressure",
+  "kind": "ref_port",
+  "form": "asked",
+  "truth": "fjall/src/keyspace/mod.rs",
+  "code_top3": [],
+  "code_hit": false,
+  "code_s": 0.05,
+  "search_top3": [
+   "fjall/src/db.rs",
+   "redb/src/db.rs",
+   "tantivy/src/directory/ram_directory.rs"
+  ],
+  "search_hit": false,
+  "search_s": 4.16,
+  "search_err": false,
+  "mcode_top3": [],
+  "mcode_hit": false,
+  "mcode_s": 0.0,
+  "mcode_err": true,
+  "mcode_raw": "corpus 'refpeers' is not indexed \u2014 run `xerj corpus index refpeers` first"
+ },
+ {
+  "node": "rc106",
+  "id": "p3_fjall_backpressure",
+  "kind": "ref_port",
+  "form": "short",
+  "truth": "fjall/src/keyspace/mod.rs",
+  "code_top3": [],
+  "code_hit": false,
+  "code_s": 0.05,
+  "search_top3": [
+   "lsm-tree/src/abstract_tree.rs",
+   "fjall/src/db_config.rs",
+   "fjall/src/keyspace/mod.rs"
+  ],
+  "search_hit": true,
+  "search_s": 2.63,
+  "search_err": false,
+  "mcode_top3": [],
+  "mcode_hit": false,
+  "mcode_s": 0.0,
+  "mcode_err": true,
+  "mcode_raw": "corpus 'refpeers' is not indexed \u2014 run `xerj corpus index refpeers` first"
+ },
+ {
+  "node": "rc106",
+  "id": "p4_redb_god_byte",
+  "kind": "ref_port",
+  "form": "asked",
+  "truth": "redb/src/tree_store/page_store/header.rs",
+  "code_top3": [],
+  "code_hit": false,
+  "code_s": 0.04,
+  "search_top3": [
+   "redb/src/db.rs",
+   "usearch/include/usearch/dense/nvme_reshard.hpp",
+   "redb/src/tree_store/page_store/header.rs"
+  ],
+  "search_hit": true,
+  "search_s": 4.6,
+  "search_err": false,
+  "mcode_top3": [],
+  "mcode_hit": false,
+  "mcode_s": 0.0,
+  "mcode_err": true,
+  "mcode_raw": "corpus 'refpeers' is not indexed \u2014 run `xerj corpus index refpeers` first"
+ },
+ {
+  "node": "rc106",
+  "id": "p4_redb_god_byte",
+  "kind": "ref_port",
+  "form": "short",
+  "truth": "redb/src/tree_store/page_store/header.rs",
+  "code_top3": [],
+  "code_hit": false,
+  "code_s": 0.05,
+  "search_top3": [
+   "redb/src/db.rs",
+   "redb/src/transactions.rs",
+   "redb/src/tree_store/page_store/header.rs"
+  ],
+  "search_hit": true,
+  "search_s": 3.31,
+  "search_err": false,
+  "mcode_top3": [],
+  "mcode_hit": false,
+  "mcode_s": 0.0,
+  "mcode_err": true,
+  "mcode_raw": "corpus 'refpeers' is not indexed \u2014 run `xerj corpus index refpeers` first"
+ }
+]

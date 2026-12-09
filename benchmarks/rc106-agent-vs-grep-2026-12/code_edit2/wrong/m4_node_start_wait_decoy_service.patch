@@ -1,0 +1,22 @@
+--- a/docs/LOCAL_NODE.md
++++ b/docs/LOCAL_NODE.md
+@@ -36,7 +36,7 @@
+ 2. Starts that node again with the flags it recorded in
+    `<data_dir>/node.launch.json`.
+ 3. Waits until `/_cluster/health` answers. The default wait is 120 s; set
+-   `XERJ_AUTOSTART_TIMEOUT_SECS` to change it.
++   `XERJ_AUTOSTART_TIMEOUT_SECS` to change it, for the hub node and `xerj brain` too.
+ 
+ Then the client runs the call. The MCP tool result gets one extra text item
+ that says the node was started, with its pid, data dir and log. If a node is
+--- a/engine/crates/xerj-common/src/service.rs
++++ b/engine/crates/xerj-common/src/service.rs
+@@ -778,7 +778,7 @@
+         uid,
+         manager: &SystemManager,
+         validate,
+-        wait: localnode::start_timeout(),
++        wait: localnode::start_timeout().max(std::time::Duration::from_secs(1)),
+     };
+     run_cli_with(args, &env, &mut out, &mut err)
+ }

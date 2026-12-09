@@ -1,0 +1,58 @@
+--- a/docs/recipes/agentic-memory.md
++++ b/docs/recipes/agentic-memory.md
+@@ -169,6 +169,9 @@
+ a 400, and so is a window whose `valid_to` is not later than its `valid_from`.
+ Writing or reading validity needs the same namespace privilege as any other
+ store or recall.
++
++The MCP tools take the same fields: `valid_from` / `valid_to` on
++`xerj_memory_store` and `as_of` on `xerj_memory_recall`.
+ 
+ ---
+ 
+--- a/engine/crates/xerj-mcp/src/lib.rs
++++ b/engine/crates/xerj-mcp/src/lib.rs
+@@ -105,6 +105,7 @@
+ //! unbounded. The batch tool and `xerj batch-search` use the same default
+ //! over their whole successful JSON response. This word count is neither a
+ //! byte cap nor a model/BPE token count and cannot guarantee a host output limit.
++#![recursion_limit = "256"]
+ #![cfg_attr(
+     test,
+     allow(
+@@ -1384,7 +1385,9 @@
+                         "description": "Optional precomputed embedding to enable vector recall."
+                     },
+                     "dedup": { "type": "boolean", "description": "Skip write if a near-duplicate exists." },
+-                    "dedup_threshold": { "type": "number", "description": "Similarity threshold for dedup." }
++                    "dedup_threshold": { "type": "number", "description": "Similarity threshold for dedup." },
++                    "valid_from": { "type": ["number", "string"], "description": "Validity start, epoch-ms or RFC3339 (inclusive)." },
++                    "valid_to": { "type": ["number", "string"], "description": "Validity end, epoch-ms or RFC3339 (exclusive)." }
+                 },
+                 "required": ["namespace", "text"]
+             }
+@@ -1423,6 +1426,7 @@
+                         "description": "Query embedding for pure vector recall (takes precedence)."
+                     },
+                     "k": { "type": "integer", "description": "Number of memories to return (default 10)." },
++                    "as_of": { "type": ["number", "string"], "description": "Return only memories valid at this instant (epoch-ms or RFC3339; default now)." },
+                     "filter": { "type": "object", "description": "Optional metadata pre-filter (ES query clause)." },
+                     "recency_weight": {
+                         "type": "number",
+@@ -3350,6 +3354,8 @@
+         "vector",
+         "dedup",
+         "dedup_threshold",
++        "valid_from",
++        "valid_to",
+     ] {
+         copy_opt(args, &mut body, k);
+     }
+@@ -3373,6 +3379,7 @@
+         "filter",
+         "recency_weight",
+         "graph",
++        "as_of",
+     ] {
+         copy_opt(args, &mut body, k);
+     }

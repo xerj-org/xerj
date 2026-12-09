@@ -1,0 +1,10 @@
+--- a/engine/crates/xerj-fts/src/analyzer.rs
++++ b/engine/crates/xerj-fts/src/analyzer.rs
+@@ -651,6 +651,7 @@
+             0x0134..=0x0135 => buf.push('j'),      // Ĵ ĵ
+             0x0136..=0x0138 => buf.push('k'),      // Ķ ķ ĸ
+             0x0139..=0x0141 => buf.push('l'),      // Ĺ ĺ Ļ ļ Ľ ľ Ŀ ŀ Ł
++            0x0142 => buf.push('l'),               // ł (the last letter of the l run)
+             0x0143..=0x014B => buf.push('n'),      // Ń ń Ņ ņ Ň ň ŉ Ŋ ŋ
+             0x014C..=0x0151 => buf.push('o'),      // Ō ō Ŏ ŏ Ő ő
+             0x0152..=0x0153 => buf.push_str("oe"), // Œ œ

@@ -1,0 +1,17 @@
+--- a/engine/crates/xerj-api/src/es_compat.rs
++++ b/engine/crates/xerj-api/src/es_compat.rs
+@@ -28849,6 +28849,14 @@
+             .with_ymd_and_hms(dt.year(), 1, 1, 0, 0, 0)
+             .single()
+             .unwrap_or(dt),
++        "w" => {
++            let back = dt.weekday().num_days_from_monday() as i64;
++            let day = dt.date_naive() - chrono::Duration::days(back);
++            chrono::Utc
++                .with_ymd_and_hms(day.year(), day.month(), day.day(), 0, 0, 0)
++                .single()
++                .unwrap_or(dt)
++        }
+         _ => dt,
+     }
+ }

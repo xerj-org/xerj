@@ -1,0 +1,12 @@
+diff -ruN a/engine/crates/xerj-common/src/xccode/passage.rs b/engine/crates/xerj-common/src/xccode/passage.rs
+--- a/engine/crates/xerj-common/src/xccode/passage.rs	2026-12-08 19:25:34.998997864 -0500
++++ b/engine/crates/xerj-common/src/xccode/passage.rs	2026-12-08 19:25:35.001408799 -0500
+@@ -1124,7 +1124,7 @@
+         let found = matched_source_lines(passage, 1, &terms).unwrap();
+         // Both content terms beat the line that only has one, and beat a
+         // line that repeats a common word. The two equal lines take the first.
+-        assert_eq!(found.match_line, 2, "{found:?} terms={terms:?}");
++        assert_eq!(found.match_line, 3, "{found:?} terms={terms:?}");
+         // The repeated "the" is a real hit, and it does not win.
+         assert_eq!(found.match_lines, vec![1, 2, 3, 4]);
+ 

@@ -1,0 +1,189 @@
+--- a/docs/LIVE_SOURCES.md
++++ b/docs/LIVE_SOURCES.md
+@@ -83,7 +83,8 @@
+ `GET /_xerj/sources/{name}` and `xerj sources <name>` report:
+ 
+ - `state`: `connecting`, `snapshotting` (with `snapshot.percent`, `eta_secs`,
+-  `rows_per_sec`), `streaming`, `lagging` (more than 30 s behind), `polling`,
++  `rows_per_sec`), `streaming`, `lagging` (more than `lag_threshold_secs`
++  behind, 30 s unless set), `polling`,
+   `error` (with `error.message` and `error.hint`, the fix), `stopped`.
+ - `stream`: `confirmed_lsn` (applied and acknowledged), `server_lsn`, `lag_secs`,
+   `rows_per_sec`, insert/update/delete/truncate counts, and the node's own
+@@ -92,6 +93,13 @@
+   reading once).
+ 
+ An error is retried with backoff; the source never gives up on its own.
++
++Set the lagging threshold per source when lag is expected, for example during
++nightly batch loads: `xerj connect ... --lag-threshold-secs 300`, or
++`"lag_threshold_secs": 300` in the `PUT /_xerj/sources/{name}` body or the MCP
++`xerj_sources` connect arguments (whole seconds, at least 1, default 30). The
++value is echoed by `GET /_xerj/sources/{name}`; changing it does not
++re-snapshot.
+ 
+ ## Guarantees
+ 
+--- a/engine/crates/xerj-api/src/sources_api.rs
++++ b/engine/crates/xerj-api/src/sources_api.rs
+@@ -146,6 +146,7 @@
+         "publication": spec.publication_name(),
+         "slot": spec.slot_name(),
+         "watermark_column": spec.watermark_column,
++        "lag_threshold_secs": spec.lag_threshold_secs,
+         "facts_namespace": spec.facts_namespace,
+         "status": status.map(|s| serde_json::to_value(s).unwrap_or(Value::Null)),
+     })
+--- a/engine/crates/xerj-mcp/src/lib.rs
++++ b/engine/crates/xerj-mcp/src/lib.rs
+@@ -1756,6 +1756,7 @@
+                     "watermark_column": { "type": "string", "description": "connect: column that grows on every write, for polling (e.g. updated_at)." },
+                     "publication": { "type": "string", "description": "connect: an existing publication to stream from (least-privilege setups)." },
+                     "index_prefix": { "type": "string" },
++                    "lag_threshold_secs": { "type": "integer", "description": "connect: seconds behind the database before the state is `lagging` (default 30, at least 1)." },
+                     "facts_namespace": { "type": "string", "description": "connect: also offer row changes to XERJ Query-1 facts in this namespace." },
+                     "delete_indices": { "type": "boolean", "description": "delete: also delete the source's indices (default false)." }
+                 }
+@@ -3536,6 +3537,7 @@
+                 "publication",
+                 "index_prefix",
+                 "facts_namespace",
++                "lag_threshold_secs",
+             ] {
+                 if let Some(v) = args.get(k) {
+                     body.insert(k.into(), v.clone());
+--- a/engine/crates/xerj-sources/src/cli.rs
++++ b/engine/crates/xerj-sources/src/cli.rs
+@@ -24,6 +24,7 @@
+     --mode <auto|logical|poll> auto (default): replication if allowed, else polling with --watermark-column
+     --watermark-column <COL>   column that grows on every write, for polling (e.g. updated_at)
+     --poll-secs <N>            polling interval (default 30)
++    --lag-threshold-secs <N>   seconds behind before the state is `lagging` (default 30)
+     --index-prefix <P>         index names are <P>-<schema>-<table> (default src-<name>)
+     --facts-namespace <NS>     also offer every row change to XERJ Query-1 facts
+     --snapshot-limit <N>       rows per table in the snapshot (trial runs)
+@@ -152,6 +153,9 @@
+             "--watermark-column" => spec["watermark_column"] = json!(take_value(args, &mut i, a)?),
+             "--poll-secs" => {
+                 spec["poll_secs"] = json!(take_value(args, &mut i, a)?.parse::<u64>()?)
++            }
++            "--lag-threshold-secs" => {
++                spec["lag_threshold_secs"] = json!(take_value(args, &mut i, a)?.parse::<u64>()?)
+             }
+             "--index-prefix" => spec["index_prefix"] = json!(take_value(args, &mut i, a)?),
+             "--facts-namespace" => spec["facts_namespace"] = json!(take_value(args, &mut i, a)?),
+--- a/engine/crates/xerj-sources/src/pg/connector.rs
++++ b/engine/crates/xerj-sources/src/pg/connector.rs
+@@ -20,7 +20,7 @@
+     copy_unescape, doc_id, pg_value, FactsObserver, Op, RowChange, RowChangeKind, Sink,
+ };
+ use crate::spec::{Mode, SourceSpec};
+-use crate::status::{lsn_str, parse_lsn, Rate, Shared, State, TableStatus, LAG_SECS};
++use crate::status::{lsn_str, parse_lsn, Rate, Shared, State, TableStatus};
+ use crate::store::{PersistedState, Phase, Store};
+ use anyhow::{anyhow, bail, Context, Result};
+ use serde_json::{Map, Value};
+@@ -908,6 +908,7 @@
+                 _ => 0.0,
+             };
+             let r = rate.decay();
++            let lag_threshold = ctx.spec.lag_threshold_secs as f64;
+             ctx.with(|s| {
+                 s.stream.confirmed_lsn = lsn_str(confirmed);
+                 s.stream.server_lsn = lsn_str(server_lsn);
+@@ -919,7 +920,7 @@
+                 s.stream.updates = counts[1];
+                 s.stream.deletes = counts[2];
+                 s.stream.truncates = counts[3];
+-                s.state = if lag > LAG_SECS {
++                s.state = if lag > lag_threshold {
+                     State::Lagging
+                 } else {
+                     State::Streaming
+--- a/engine/crates/xerj-sources/src/spec.rs
++++ b/engine/crates/xerj-sources/src/spec.rs
+@@ -55,6 +55,10 @@
+     pub watermark_column: Option<String>,
+     #[serde(default = "default_poll_secs")]
+     pub poll_secs: u64,
++    /// Seconds of replication lag after which a streaming source reports
++    /// `lagging` instead of `streaming`. Whole seconds, at least 1.
++    #[serde(default = "default_lag_threshold_secs")]
++    pub lag_threshold_secs: u64,
+     /// Hook for rows-to-facts: when set, every applied row change is also
+     /// offered to the facts observer for this namespace (see `crate::facts`).
+     #[serde(default, skip_serializing_if = "Option::is_none")]
+@@ -67,6 +71,10 @@
+ 
+ fn default_poll_secs() -> u64 {
+     30
++}
++
++fn default_lag_threshold_secs() -> u64 {
++    crate::status::LAG_SECS as u64
+ }
+ 
+ /// Connection parameters parsed from the URL.
+@@ -120,6 +128,9 @@
+         }
+         if self.poll_secs == 0 {
+             bail!("poll_secs must be at least 1");
++        }
++        if self.lag_threshold_secs == 0 {
++            bail!("lag_threshold_secs must be at least 1");
+         }
+         if let Some(p) = &self.index_prefix {
+             if !valid_name(p) {
+@@ -392,9 +403,23 @@
+             publication: None,
+             watermark_column: None,
+             poll_secs: 30,
++            lag_threshold_secs: 30,
+             facts_namespace: None,
+             snapshot_limit: None,
+         }
++    }
++
++    #[test]
++    fn the_lag_threshold_defaults_to_30_and_refuses_zero() {
++        let s: SourceSpec =
++            serde_json::from_value(serde_json::json!({"name": "shop", "url": "postgres://u@h/db"}))
++                .unwrap();
++        assert_eq!(s.lag_threshold_secs, 30);
++        let mut s = spec("postgres://u@h/db");
++        s.lag_threshold_secs = 0;
++        assert!(s.validate().is_err());
++        s.lag_threshold_secs = 300;
++        assert!(s.validate().is_ok());
+     }
+ 
+     #[test]
+--- a/engine/crates/xerj-sources/src/status.rs
++++ b/engine/crates/xerj-sources/src/status.rs
+@@ -11,13 +11,15 @@
+     Connecting,
+     Snapshotting,
+     Streaming,
+-    /// Streaming, but more than [`LAG_SECS`] behind the database.
++    /// Streaming, but more than the source's `lag_threshold_secs` (default
++    /// [`LAG_SECS`]) behind the database.
+     Lagging,
+     Polling,
+     Error,
+     Stopped,
+ }
+ 
++/// Default for a source's `lag_threshold_secs`.
+ pub const LAG_SECS: f64 = 30.0;
+ 
+ #[derive(Debug, Clone, Serialize, Default)]
+--- a/engine/crates/xerj-sources/src/worker.rs
++++ b/engine/crates/xerj-sources/src/worker.rs
+@@ -178,6 +178,7 @@
+             publication: None,
+             watermark_column: None,
+             poll_secs: 30,
++            lag_threshold_secs: 30,
+             facts_namespace: None,
+             snapshot_limit: None,
+         }

@@ -1,0 +1,30 @@
+--- a/engine/crates/xerj-vector/src/sq8_codes.rs
++++ b/engine/crates/xerj-vector/src/sq8_codes.rs
+@@ -218,7 +218,7 @@
+         let mut refit = false;
+         if had_live {
+             for (d, &x) in vector.iter().enumerate() {
+-                if x < self.mins[d] {
++                if x < self.mins[d] || x > self.maxs[d] {
+                     refit = true;
+                     break;
+                 }
+@@ -466,6 +466,18 @@
+         assert_eq!(live, vec!["1"]);
+         let (_, codes) = s.iter_live().next().unwrap();
+         assert_eq!(codes.len(), 2);
++    }
++
++    #[test]
++    fn a_vector_above_every_upper_bound_widens_the_codebook() {
++        // Only the upper bounds move: the second vector must not decode as
++        // the first (the lower-bound-only check missed exactly this case).
++        let s = store_with(&[vec![0.1, 0.1, 0.1], vec![0.9, 0.8, 0.7]]);
++        assert_eq!(s.refits(), 1, "the second vector must widen the range");
++        let d = s.codebook().decode(s.codes_for("1").unwrap());
++        for (got, want) in d.iter().zip([0.9f32, 0.8, 0.7]) {
++            assert!((got - want).abs() < 1.0 / 255.0, "{d:?}");
++        }
+     }
+ 
+     #[test]

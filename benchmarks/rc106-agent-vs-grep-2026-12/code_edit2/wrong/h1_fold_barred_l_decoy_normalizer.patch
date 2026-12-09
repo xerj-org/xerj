@@ -1,0 +1,11 @@
+--- a/engine/crates/xerj-common/src/normalizer.rs
++++ b/engine/crates/xerj-common/src/normalizer.rs
+@@ -528,7 +528,7 @@
+         'ĳ' => "ij",
+         'ĸ' => "q",
+         'Ŀ' | 'Ł' => "L",
+-        'ŀ' | 'ł' => "l",
++        'ŀ' | 'ł' | '\u{0142}' => "l",
+         'ŉ' => "'n",
+         'Ŋ' => "N",
+         'ŋ' => "n",

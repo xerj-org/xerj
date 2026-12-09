@@ -1,0 +1,26 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "XERJ_HOOKS_LOG=/home/user/ai/xerj-bench-data/hooks-log/rc106-hooks.jsonl /home/user/ai/xerj-bench-data/node/current/bin/node /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/setup/hooks/rewrite-hook.cjs --mode prefetch --url http://127.0.0.1:19206 --prefix corp --xerj-cmd /home/user/ai/xerj-bench-data/bin/rc106-tokencli/xerj --grep compact --budget 1500 --cap 1400 --k 6",
+            "timeout": 6
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "XERJ_HOOKS_LOG=/home/user/ai/xerj-bench-data/hooks-log/rc106-hooks.jsonl /home/user/ai/xerj-bench-data/node/current/bin/node /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/setup/hooks/rewrite-hook.cjs --mode prefetch --url http://127.0.0.1:19206 --prefix corp --xerj-cmd /home/user/ai/xerj-bench-data/bin/rc106-tokencli/xerj --grep compact --budget 1500 --cap 1400 --k 6",
+            "timeout": 6
+          }
+        ]
+      }
+    ]
+  }
+}

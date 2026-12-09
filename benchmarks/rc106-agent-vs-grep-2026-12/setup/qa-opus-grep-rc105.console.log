@@ -1,0 +1,199 @@
+claude: /home/user/.local/share/claude/versions/2.1.340 (2.1.340 (Claude Code)); repeats=3 parallel=3; questions=/home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/questions.jsonl; runs=/home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs
+jobs: 48
+start grep__q01_knn_beam_floor__r1  (2026-12-08T19:13:16-05:00)
+start grep__q03_wal_rollover_size__r1  (2026-12-08T19:13:16-05:00)
+start grep__q02_autoindex_gate__r1  (2026-12-08T19:13:16-05:00)
+done  grep__q03_wal_rollover_size__r1  exit=0  keep success
+start grep__q04_admin_key_check__r1  (2026-12-08T19:13:37-05:00)
+done  grep__q01_knn_beam_floor__r1  exit=0  keep success
+start grep__q05_share_passcode_lockout__r1  (2026-12-08T19:13:41-05:00)
+done  grep__q02_autoindex_gate__r1  exit=0  keep success
+start grep__q06_postings_block_packing__r1  (2026-12-08T19:13:44-05:00)
+done  grep__q04_admin_key_check__r1  exit=0  keep success
+start grep__q07_flush_decision__r1  (2026-12-08T19:13:59-05:00)
+done  grep__q06_postings_block_packing__r1  exit=0  keep success
+start grep__q08_default_embedder__r1  (2026-12-08T19:14:01-05:00)
+done  grep__q05_share_passcode_lockout__r1  exit=0  keep success
+start grep__q09_hub_router_verdict__r1  (2026-12-08T19:14:01-05:00)
+done  grep__q08_default_embedder__r1  exit=0  keep success
+start grep__q10_bulk_action_cap_roundtrip__r1  (2026-12-08T19:14:32-05:00)
+done  grep__q09_hub_router_verdict__r1  exit=0  keep success
+start grep__q11_mcp_local_key_discovery__r1  (2026-12-08T19:14:42-05:00)
+done  grep__q07_flush_decision__r1  exit=0  keep success
+start grep__q12_log_retention_docs_vs_code__r1  (2026-12-08T19:14:45-05:00)
+done  grep__q10_bulk_action_cap_roundtrip__r1  exit=0  keep success
+start grep__q13_knn_graph_cutover_docs_vs_code__r1  (2026-12-08T19:15:00-05:00)
+done  grep__q11_mcp_local_key_discovery__r1  exit=0  keep success
+start grep__q14_ignored_tests_count__r1  (2026-12-08T19:15:06-05:00)
+done  grep__q12_log_retention_docs_vs_code__r1  exit=0  keep success
+start grep__q15_mcp_timeout_knob__r1  (2026-12-08T19:15:08-05:00)
+done  grep__q14_ignored_tests_count__r1  exit=0  keep success
+start grep__q16_wal_compression_toggle__r1  (2026-12-08T19:15:23-05:00)
+done  grep__q15_mcp_timeout_knob__r1  exit=0  keep success
+start grep__q01_knn_beam_floor__r2  (2026-12-08T19:15:28-05:00)
+done  grep__q13_knn_graph_cutover_docs_vs_code__r1  exit=0  keep success
+start grep__q02_autoindex_gate__r2  (2026-12-08T19:15:29-05:00)
+done  grep__q01_knn_beam_floor__r2  exit=0  keep success
+start grep__q03_wal_rollover_size__r2  (2026-12-08T19:15:42-05:00)
+done  grep__q02_autoindex_gate__r2  exit=0  keep success
+start grep__q04_admin_key_check__r2  (2026-12-08T19:15:53-05:00)
+done  grep__q16_wal_compression_toggle__r1  exit=0  keep success
+start grep__q05_share_passcode_lockout__r2  (2026-12-08T19:15:57-05:00)
+done  grep__q03_wal_rollover_size__r2  exit=0  keep success
+start grep__q06_postings_block_packing__r2  (2026-12-08T19:15:59-05:00)
+done  grep__q04_admin_key_check__r2  exit=0  keep success
+start grep__q07_flush_decision__r2  (2026-12-08T19:16:06-05:00)
+done  grep__q06_postings_block_packing__r2  exit=0  keep success
+start grep__q08_default_embedder__r2  (2026-12-08T19:16:14-05:00)
+done  grep__q05_share_passcode_lockout__r2  exit=0  keep success
+start grep__q09_hub_router_verdict__r2  (2026-12-08T19:16:16-05:00)
+done  grep__q09_hub_router_verdict__r2  exit=0  keep success
+start grep__q10_bulk_action_cap_roundtrip__r2  (2026-12-08T19:16:52-05:00)
+done  grep__q08_default_embedder__r2  exit=0  keep success
+start grep__q11_mcp_local_key_discovery__r2  (2026-12-08T19:16:52-05:00)
+done  grep__q07_flush_decision__r2  exit=0  keep success
+start grep__q12_log_retention_docs_vs_code__r2  (2026-12-08T19:16:53-05:00)
+done  grep__q12_log_retention_docs_vs_code__r2  exit=0  keep success
+start grep__q13_knn_graph_cutover_docs_vs_code__r2  (2026-12-08T19:17:14-05:00)
+done  grep__q10_bulk_action_cap_roundtrip__r2  exit=0  keep success
+done  grep__q11_mcp_local_key_discovery__r2  exit=0  keep success
+start grep__q14_ignored_tests_count__r2  (2026-12-08T19:17:20-05:00)
+start grep__q15_mcp_timeout_knob__r2  (2026-12-08T19:17:20-05:00)
+done  grep__q14_ignored_tests_count__r2  exit=0  keep success
+start grep__q16_wal_compression_toggle__r2  (2026-12-08T19:17:35-05:00)
+done  grep__q13_knn_graph_cutover_docs_vs_code__r2  exit=0  keep success
+start grep__q01_knn_beam_floor__r3  (2026-12-08T19:17:38-05:00)
+done  grep__q15_mcp_timeout_knob__r2  exit=0  keep success
+start grep__q02_autoindex_gate__r3  (2026-12-08T19:17:45-05:00)
+done  grep__q01_knn_beam_floor__r3  exit=0  keep success
+start grep__q03_wal_rollover_size__r3  (2026-12-08T19:17:56-05:00)
+done  grep__q16_wal_compression_toggle__r2  exit=0  keep success
+start grep__q04_admin_key_check__r3  (2026-12-08T19:18:04-05:00)
+done  grep__q02_autoindex_gate__r3  exit=0  keep success
+start grep__q05_share_passcode_lockout__r3  (2026-12-08T19:18:06-05:00)
+done  grep__q03_wal_rollover_size__r3  exit=0  keep success
+start grep__q06_postings_block_packing__r3  (2026-12-08T19:18:07-05:00)
+done  grep__q04_admin_key_check__r3  exit=0  keep success
+start grep__q07_flush_decision__r3  (2026-12-08T19:18:18-05:00)
+done  grep__q05_share_passcode_lockout__r3  exit=0  keep success
+start grep__q08_default_embedder__r3  (2026-12-08T19:18:23-05:00)
+done  grep__q06_postings_block_packing__r3  exit=0  keep success
+start grep__q09_hub_router_verdict__r3  (2026-12-08T19:18:23-05:00)
+done  grep__q09_hub_router_verdict__r3  exit=0  keep success
+start grep__q10_bulk_action_cap_roundtrip__r3  (2026-12-08T19:18:53-05:00)
+done  grep__q07_flush_decision__r3  exit=0  keep success
+start grep__q11_mcp_local_key_discovery__r3  (2026-12-08T19:18:55-05:00)
+done  grep__q08_default_embedder__r3  exit=0  keep success
+start grep__q12_log_retention_docs_vs_code__r3  (2026-12-08T19:18:58-05:00)
+done  grep__q10_bulk_action_cap_roundtrip__r3  exit=0  keep success
+start grep__q13_knn_graph_cutover_docs_vs_code__r3  (2026-12-08T19:19:23-05:00)
+done  grep__q11_mcp_local_key_discovery__r3  exit=0  keep success
+start grep__q14_ignored_tests_count__r3  (2026-12-08T19:19:24-05:00)
+done  grep__q12_log_retention_docs_vs_code__r3  exit=0  keep success
+start grep__q15_mcp_timeout_knob__r3  (2026-12-08T19:19:27-05:00)
+done  grep__q14_ignored_tests_count__r3  exit=0  keep success
+start grep__q16_wal_compression_toggle__r3  (2026-12-08T19:19:40-05:00)
+done  grep__q15_mcp_timeout_knob__r3  exit=0  keep success
+done  grep__q13_knn_graph_cutover_docs_vs_code__r3  exit=0  keep success
+done  grep__q16_wal_compression_toggle__r3  exit=0  keep success
+finished: all requested runs present in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs
+preflight: arm xerj-rc105: server xerj -> /home/user/ai/xerj-bench-data/bin/rc105/xerj (xerj v1.0.0-rc.105), node http://127.0.0.1:19205 answers
+claude: /home/user/.local/share/claude/versions/2.1.340 (2.1.340 (Claude Code)); repeats=3 parallel=3; questions=/home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/questions.jsonl; runs=/home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs
+jobs: 48
+start xerj-rc105__q01_knn_beam_floor__r1  (2026-12-08T19:20:06-05:00)
+start xerj-rc105__q02_autoindex_gate__r1  (2026-12-08T19:20:06-05:00)
+start xerj-rc105__q03_wal_rollover_size__r1  (2026-12-08T19:20:06-05:00)
+done  xerj-rc105__q03_wal_rollover_size__r1  exit=0  keep success
+start xerj-rc105__q04_admin_key_check__r1  (2026-12-08T19:20:25-05:00)
+done  xerj-rc105__q02_autoindex_gate__r1  exit=0  keep success
+start xerj-rc105__q05_share_passcode_lockout__r1  (2026-12-08T19:20:28-05:00)
+done  xerj-rc105__q01_knn_beam_floor__r1  exit=0  keep success
+start xerj-rc105__q06_postings_block_packing__r1  (2026-12-08T19:20:30-05:00)
+done  xerj-rc105__q04_admin_key_check__r1  exit=0  keep success
+start xerj-rc105__q07_flush_decision__r1  (2026-12-08T19:20:41-05:00)
+done  xerj-rc105__q05_share_passcode_lockout__r1  exit=0  keep success
+start xerj-rc105__q08_default_embedder__r1  (2026-12-08T19:20:44-05:00)
+done  xerj-rc105__q06_postings_block_packing__r1  exit=0  keep success
+start xerj-rc105__q09_hub_router_verdict__r1  (2026-12-08T19:20:47-05:00)
+done  xerj-rc105__q08_default_embedder__r1  exit=0  keep success
+start xerj-rc105__q10_bulk_action_cap_roundtrip__r1  (2026-12-08T19:21:11-05:00)
+done  xerj-rc105__q07_flush_decision__r1  exit=0  keep success
+start xerj-rc105__q11_mcp_local_key_discovery__r1  (2026-12-08T19:21:16-05:00)
+done  xerj-rc105__q09_hub_router_verdict__r1  exit=0  keep success
+start xerj-rc105__q12_log_retention_docs_vs_code__r1  (2026-12-08T19:21:23-05:00)
+done  xerj-rc105__q10_bulk_action_cap_roundtrip__r1  exit=0  keep success
+start xerj-rc105__q13_knn_graph_cutover_docs_vs_code__r1  (2026-12-08T19:21:36-05:00)
+done  xerj-rc105__q12_log_retention_docs_vs_code__r1  exit=0  keep success
+start xerj-rc105__q14_ignored_tests_count__r1  (2026-12-08T19:21:39-05:00)
+done  xerj-rc105__q11_mcp_local_key_discovery__r1  exit=0  keep success
+start xerj-rc105__q15_mcp_timeout_knob__r1  (2026-12-08T19:21:41-05:00)
+done  xerj-rc105__q14_ignored_tests_count__r1  exit=0  keep success
+start xerj-rc105__q16_wal_compression_toggle__r1  (2026-12-08T19:21:55-05:00)
+done  xerj-rc105__q13_knn_graph_cutover_docs_vs_code__r1  exit=0  keep success
+start xerj-rc105__q01_knn_beam_floor__r2  (2026-12-08T19:22:05-05:00)
+done  xerj-rc105__q15_mcp_timeout_knob__r1  exit=0  keep success
+start xerj-rc105__q02_autoindex_gate__r2  (2026-12-08T19:22:10-05:00)
+done  xerj-rc105__q16_wal_compression_toggle__r1  exit=0  keep success
+start xerj-rc105__q03_wal_rollover_size__r2  (2026-12-08T19:22:17-05:00)
+done  xerj-rc105__q01_knn_beam_floor__r2  exit=0  keep success
+start xerj-rc105__q04_admin_key_check__r2  (2026-12-08T19:22:18-05:00)
+done  xerj-rc105__q02_autoindex_gate__r2  exit=0  keep success
+done  xerj-rc105__q04_admin_key_check__r2  exit=0  keep success
+start xerj-rc105__q05_share_passcode_lockout__r2  (2026-12-08T19:22:31-05:00)
+start xerj-rc105__q06_postings_block_packing__r2  (2026-12-08T19:22:31-05:00)
+done  xerj-rc105__q03_wal_rollover_size__r2  exit=0  keep success
+start xerj-rc105__q07_flush_decision__r2  (2026-12-08T19:22:32-05:00)
+done  xerj-rc105__q05_share_passcode_lockout__r2  exit=0  keep success
+start xerj-rc105__q08_default_embedder__r2  (2026-12-08T19:22:44-05:00)
+done  xerj-rc105__q06_postings_block_packing__r2  exit=0  keep success
+start xerj-rc105__q09_hub_router_verdict__r2  (2026-12-08T19:22:46-05:00)
+done  xerj-rc105__q08_default_embedder__r2  exit=0  keep success
+start xerj-rc105__q10_bulk_action_cap_roundtrip__r2  (2026-12-08T19:23:11-05:00)
+done  xerj-rc105__q07_flush_decision__r2  exit=0  keep success
+start xerj-rc105__q11_mcp_local_key_discovery__r2  (2026-12-08T19:23:13-05:00)
+done  xerj-rc105__q09_hub_router_verdict__r2  exit=0  keep success
+start xerj-rc105__q12_log_retention_docs_vs_code__r2  (2026-12-08T19:23:17-05:00)
+done  xerj-rc105__q12_log_retention_docs_vs_code__r2  exit=0  keep success
+start xerj-rc105__q13_knn_graph_cutover_docs_vs_code__r2  (2026-12-08T19:23:32-05:00)
+done  xerj-rc105__q10_bulk_action_cap_roundtrip__r2  exit=0  keep success
+start xerj-rc105__q14_ignored_tests_count__r2  (2026-12-08T19:23:35-05:00)
+done  xerj-rc105__q11_mcp_local_key_discovery__r2  exit=0  keep success
+start xerj-rc105__q15_mcp_timeout_knob__r2  (2026-12-08T19:23:40-05:00)
+done  xerj-rc105__q14_ignored_tests_count__r2  exit=0  keep success
+start xerj-rc105__q16_wal_compression_toggle__r2  (2026-12-08T19:23:52-05:00)
+done  xerj-rc105__q13_knn_graph_cutover_docs_vs_code__r2  exit=0  keep success
+start xerj-rc105__q01_knn_beam_floor__r3  (2026-12-08T19:23:57-05:00)
+done  xerj-rc105__q15_mcp_timeout_knob__r2  exit=0  keep success
+start xerj-rc105__q02_autoindex_gate__r3  (2026-12-08T19:24:02-05:00)
+done  xerj-rc105__q16_wal_compression_toggle__r2  exit=0  keep success
+start xerj-rc105__q03_wal_rollover_size__r3  (2026-12-08T19:24:10-05:00)
+done  xerj-rc105__q01_knn_beam_floor__r3  exit=0  keep success
+start xerj-rc105__q04_admin_key_check__r3  (2026-12-08T19:24:18-05:00)
+done  xerj-rc105__q02_autoindex_gate__r3  exit=0  keep success
+start xerj-rc105__q05_share_passcode_lockout__r3  (2026-12-08T19:24:24-05:00)
+done  xerj-rc105__q03_wal_rollover_size__r3  exit=0  keep success
+start xerj-rc105__q06_postings_block_packing__r3  (2026-12-08T19:24:26-05:00)
+done  xerj-rc105__q04_admin_key_check__r3  exit=0  keep success
+start xerj-rc105__q07_flush_decision__r3  (2026-12-08T19:24:32-05:00)
+done  xerj-rc105__q05_share_passcode_lockout__r3  exit=0  keep success
+start xerj-rc105__q08_default_embedder__r3  (2026-12-08T19:24:36-05:00)
+done  xerj-rc105__q06_postings_block_packing__r3  exit=0  keep success
+start xerj-rc105__q09_hub_router_verdict__r3  (2026-12-08T19:24:42-05:00)
+done  xerj-rc105__q08_default_embedder__r3  exit=0  keep success
+start xerj-rc105__q10_bulk_action_cap_roundtrip__r3  (2026-12-08T19:25:04-05:00)
+done  xerj-rc105__q07_flush_decision__r3  exit=0  keep success
+start xerj-rc105__q11_mcp_local_key_discovery__r3  (2026-12-08T19:25:07-05:00)
+done  xerj-rc105__q09_hub_router_verdict__r3  exit=0  keep success
+start xerj-rc105__q12_log_retention_docs_vs_code__r3  (2026-12-08T19:25:18-05:00)
+done  xerj-rc105__q11_mcp_local_key_discovery__r3  exit=0  keep success
+start xerj-rc105__q13_knn_graph_cutover_docs_vs_code__r3  (2026-12-08T19:25:29-05:00)
+done  xerj-rc105__q10_bulk_action_cap_roundtrip__r3  exit=0  keep success
+start xerj-rc105__q14_ignored_tests_count__r3  (2026-12-08T19:25:31-05:00)
+done  xerj-rc105__q12_log_retention_docs_vs_code__r3  exit=0  keep success
+start xerj-rc105__q15_mcp_timeout_knob__r3  (2026-12-08T19:25:37-05:00)
+done  xerj-rc105__q14_ignored_tests_count__r3  exit=0  keep success
+start xerj-rc105__q16_wal_compression_toggle__r3  (2026-12-08T19:25:49-05:00)
+done  xerj-rc105__q13_knn_graph_cutover_docs_vs_code__r3  exit=0  keep success
+done  xerj-rc105__q15_mcp_timeout_knob__r3  exit=0  keep success
+done  xerj-rc105__q16_wal_compression_toggle__r3  exit=0  keep success
+finished: all requested runs present in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs

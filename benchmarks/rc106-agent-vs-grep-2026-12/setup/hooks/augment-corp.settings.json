@@ -1,0 +1,27 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "XERJ_HOOKS_LOG=/home/user/ai/xerj-bench-data/hooks-log/rc106-hooks.jsonl /home/user/ai/xerj-bench-data/node/current/bin/node /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/setup/hooks/hook.cjs --mode augment --url http://127.0.0.1:19206 --prefix corp --mcp xerj",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Grep|Glob|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "XERJ_HOOKS_LOG=/home/user/ai/xerj-bench-data/hooks-log/rc106-hooks.jsonl /home/user/ai/xerj-bench-data/node/current/bin/node /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/setup/hooks/hook.cjs --mode augment --url http://127.0.0.1:19206 --prefix corp --mcp xerj",
+            "timeout": 3
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+diff -ruN a/engine/crates/xerj-autoindex/src/init.rs b/engine/crates/xerj-autoindex/src/init.rs
+--- a/engine/crates/xerj-autoindex/src/init.rs	2026-12-08 19:25:35.031271435 -0500
++++ b/engine/crates/xerj-autoindex/src/init.rs	2026-12-08 19:25:35.031803069 -0500
+@@ -319,7 +319,7 @@
+ }
+ 
+ /// Default `xerj mcp --http` listen port (xerj-mcp `http::DEFAULT_BIND`).
+-const MCP_HTTP_PORT: u16 = 9330;
++const MCP_HTTP_PORT: u16 = 9440;
+ 
+ /// Print-only setup for clients that take a server URL, not a command
+ /// (#3066, #2756): CopilotKit OpenBot, cloud agents, hosted chat apps.
+diff -ruN a/engine/crates/xerj-mcp/src/http.rs b/engine/crates/xerj-mcp/src/http.rs
+--- a/engine/crates/xerj-mcp/src/http.rs	2026-12-08 19:25:35.031357500 -0500
++++ b/engine/crates/xerj-mcp/src/http.rs	2026-12-08 19:25:35.031602188 -0500
+@@ -54,7 +54,7 @@
+ 
+ /// Default listen address: loopback, so a plain `xerj mcp --http` is reachable
+ /// from this machine only.
+-pub(crate) const DEFAULT_BIND: &str = "127.0.0.1:9330";
++pub(crate) const DEFAULT_BIND: &str = "127.0.0.1:9440";
+ 
+ /// Environment variable holding the bearer token.
+ pub(crate) const TOKEN_ENV: &str = "XERJ_MCP_TOKEN";

@@ -1,0 +1,11 @@
+--- a/engine/crates/xerj-fts/src/analyzer.rs
++++ b/engine/crates/xerj-fts/src/analyzer.rs
+@@ -675,6 +675,8 @@
+         }
+         // AE
+         'Æ' | 'æ' => buf.push_str("ae"),
++        // barred l
++        'Ł' | 'ł' => buf.push('l'),
+         // C
+         'Ç' | 'ç' => buf.push('c'),
+         // D (eth)

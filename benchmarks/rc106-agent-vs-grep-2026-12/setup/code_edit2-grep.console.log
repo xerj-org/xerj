@@ -1,0 +1,52 @@
+agents: claude-opus claude-sonnet claude-haiku; arms: grep; suites: code_edit2; repeats=1 parallel=3; runs=/home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs
+claude: /home/user/.local/share/claude/versions/2.1.340 (2.1.340 (Claude Code))
+jobs: 24
+start claude-sonnet__grep__h1_fold_barred_l__r1 [code_edit2]  (2026-12-08T21:14:34-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit2/claude-sonnet__grep__h1_fold_barred_l__r1.20261208T211433.786213/tree
+start claude-opus__grep__h1_fold_barred_l__r1 [code_edit2]  (2026-12-08T21:14:34-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit2/claude-opus__grep__h1_fold_barred_l__r1.20261208T211433.786213/tree
+start claude-haiku__grep__h1_fold_barred_l__r1 [code_edit2]  (2026-12-08T21:14:34-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit2/claude-haiku__grep__h1_fold_barred_l__r1.20261208T211433.786213/tree
+done  claude-sonnet__grep__h1_fold_barred_l__r1 [code_edit2]  exit=0  keep success
+start claude-sonnet__grep__h2_sq8_upper_bound__r1 [code_edit2]  (2026-12-08T21:14:53-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit2/claude-sonnet__grep__h2_sq8_upper_bound__r1.20261208T211453.786213/tree
+done  claude-haiku__grep__h1_fold_barred_l__r1 [code_edit2]  exit=0  keep success
+start claude-haiku__grep__h2_sq8_upper_bound__r1 [code_edit2]  (2026-12-08T21:14:56-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit2/claude-haiku__grep__h2_sq8_upper_bound__r1.20261208T211456.786213/tree
+done  claude-opus__grep__h1_fold_barred_l__r1 [code_edit2]  exit=0  keep success
+start claude-opus__grep__h2_sq8_upper_bound__r1 [code_edit2]  (2026-12-08T21:14:59-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit2/claude-opus__grep__h2_sq8_upper_bound__r1.20261208T211459.786213/tree
+done  claude-sonnet__grep__h2_sq8_upper_bound__r1 [code_edit2]  exit=0  keep success
+start claude-haiku__grep__h3_week_rounding__r1 [code_edit2]  (2026-12-08T21:15:16-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit2/claude-haiku__grep__h3_week_rounding__r1.20261208T211516.786213/tree
+done  claude-haiku__grep__h2_sq8_upper_bound__r1 [code_edit2]  exit=0  keep success
+start claude-opus__grep__h3_week_rounding__r1 [code_edit2]  (2026-12-08T21:15:33-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit2/claude-opus__grep__h3_week_rounding__r1.20261208T211532.786213/tree
+done  claude-opus__grep__h2_sq8_upper_bound__r1 [code_edit2]  exit=0  keep success
+start claude-sonnet__grep__h3_week_rounding__r1 [code_edit2]  (2026-12-08T21:15:36-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit2/claude-sonnet__grep__h3_week_rounding__r1.20261208T211536.786213/tree
+done  claude-haiku__grep__h3_week_rounding__r1 [code_edit2]  exit=0  keep success
+start claude-opus__grep__d1_stop_budget_docs__r1 [code_edit2]  (2026-12-08T21:15:44-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit2/claude-opus__grep__d1_stop_budget_docs__r1.20261208T211543.786213/tree
+done  claude-sonnet__grep__h3_week_rounding__r1 [code_edit2]  exit=0  keep success
+start claude-sonnet__grep__d1_stop_budget_docs__r1 [code_edit2]  (2026-12-08T21:15:59-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit2/claude-sonnet__grep__d1_stop_budget_docs__r1.20261208T211559.786213/tree
+done  claude-opus__grep__h3_week_rounding__r1 [code_edit2]  exit=0  keep success
+start claude-haiku__grep__d1_stop_budget_docs__r1 [code_edit2]  (2026-12-08T21:16:24-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit2/claude-haiku__grep__d1_stop_budget_docs__r1.20261208T211624.786213/tree
+done  claude-sonnet__grep__d1_stop_budget_docs__r1 [code_edit2]  exit=0  keep success
+start claude-sonnet__grep__m1_source_lag_threshold__r1 [code_edit2]  (2026-12-08T21:16:25-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit2/claude-sonnet__grep__m1_source_lag_threshold__r1.20261208T211625.786213/tree
+done  claude-opus__grep__d1_stop_budget_docs__r1 [code_edit2]  exit=0  keep success
+start claude-haiku__grep__m1_source_lag_threshold__r1 [code_edit2]  (2026-12-08T21:16:37-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit2/claude-haiku__grep__m1_source_lag_threshold__r1.20261208T211637.786213/tree
+done  claude-haiku__grep__d1_stop_budget_docs__r1 [code_edit2]  exit=0  keep success
+start claude-opus__grep__m1_source_lag_threshold__r1 [code_edit2]  (2026-12-08T21:16:51-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit2/claude-opus__grep__m1_source_lag_threshold__r1.20261208T211651.786213/tree
+done  claude-haiku__grep__m1_source_lag_threshold__r1 [code_edit2]  exit=0  keep success
+start claude-haiku__grep__m2_archive_size_units__r1 [code_edit2]  (2026-12-08T21:18:41-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit2/claude-haiku__grep__m2_archive_size_units__r1.20261208T211840.786213/tree
+done  claude-sonnet__grep__m1_source_lag_threshold__r1 [code_edit2]  exit=0  keep success
+start claude-opus__grep__m2_archive_size_units__r1 [code_edit2]  (2026-12-08T21:18:47-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit2/claude-opus__grep__m2_archive_size_units__r1.20261208T211847.786213/tree
+done  claude-haiku__grep__m2_archive_size_units__r1 [code_edit2]  exit=0  keep success
+start claude-sonnet__grep__m2_archive_size_units__r1 [code_edit2]  (2026-12-08T21:19:21-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit2/claude-sonnet__grep__m2_archive_size_units__r1.20261208T211921.786213/tree
+done  claude-opus__grep__m2_archive_size_units__r1 [code_edit2]  exit=0  keep success
+start claude-opus__grep__m3_mcp_memory_validity__r1 [code_edit2]  (2026-12-08T21:19:55-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit2/claude-opus__grep__m3_mcp_memory_validity__r1.20261208T211955.786213/tree
+done  claude-opus__grep__m1_source_lag_threshold__r1 [code_edit2]  exit=0  keep success
+start claude-sonnet__grep__m3_mcp_memory_validity__r1 [code_edit2]  (2026-12-08T21:20:12-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit2/claude-sonnet__grep__m3_mcp_memory_validity__r1.20261208T212012.786213/tree
+done  claude-sonnet__grep__m2_archive_size_units__r1 [code_edit2]  exit=0  keep success
+start claude-haiku__grep__m3_mcp_memory_validity__r1 [code_edit2]  (2026-12-08T21:20:15-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit2/claude-haiku__grep__m3_mcp_memory_validity__r1.20261208T212015.786213/tree
+done  claude-sonnet__grep__m3_mcp_memory_validity__r1 [code_edit2]  exit=0  keep success
+start claude-sonnet__grep__m4_node_start_wait__r1 [code_edit2]  (2026-12-08T21:21:33-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit2/claude-sonnet__grep__m4_node_start_wait__r1.20261208T212133.786213/tree
+done  claude-haiku__grep__m3_mcp_memory_validity__r1 [code_edit2]  exit=0  keep success
+start claude-haiku__grep__m4_node_start_wait__r1 [code_edit2]  (2026-12-08T21:21:33-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit2/claude-haiku__grep__m4_node_start_wait__r1.20261208T212133.786213/tree
+done  claude-sonnet__grep__m4_node_start_wait__r1 [code_edit2]  exit=0  keep success
+start claude-opus__grep__m4_node_start_wait__r1 [code_edit2]  (2026-12-08T21:22:33-05:00)  tree=/home/user/ai/xerj-bench-data/scratch-runs/code_edit2/claude-opus__grep__m4_node_start_wait__r1.20261208T212233.786213/tree
+done  claude-opus__grep__m3_mcp_memory_validity__r1 [code_edit2]  exit=0  keep success
+done  claude-haiku__grep__m4_node_start_wait__r1 [code_edit2]  exit=0  keep success
+done  claude-opus__grep__m4_node_start_wait__r1 [code_edit2]  exit=0  keep success
+finished: all requested runs present in /home/user/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs

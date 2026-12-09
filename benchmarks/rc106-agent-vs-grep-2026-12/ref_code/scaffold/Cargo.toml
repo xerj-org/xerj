@@ -1,0 +1,8 @@
+[package]
+name = "refport"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# No dependencies on purpose: `cargo test --offline` must work.
+[dependencies]

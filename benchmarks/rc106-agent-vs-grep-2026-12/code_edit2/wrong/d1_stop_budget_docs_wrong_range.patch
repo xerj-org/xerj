@@ -1,0 +1,38 @@
+--- a/engine/crates/xerj-server/src/shutdown.rs
++++ b/engine/crates/xerj-server/src/shutdown.rs
+@@ -20,7 +20,7 @@
+ 
+ pub const DEFAULT_SHUTDOWN_TIMEOUT: Duration = Duration::from_secs(30);
+ pub const SHUTDOWN_TIMEOUT_ENV: &str = "XERJ_SHUTDOWN_TIMEOUT_SECS";
+-const MAX_SHUTDOWN_TIMEOUT_SECS: u64 = 86_400;
++const MAX_SHUTDOWN_TIMEOUT_SECS: u64 = 36_000;
+ pub const WAL_SYNC_BUDGET: Duration = Duration::from_secs(2);
+ 
+ pub fn parse_timeout_secs(value: &str) -> Result<Duration, String> {
+@@ -82,7 +82,7 @@
+     }
+ 
+     pub fn in_flight_deadline(&self) -> Instant {
+-        self.started + self.budget / 3
++        self.started + (self.budget / 3).min(Duration::from_secs(10))
+     }
+ 
+     pub fn flush_deadline(&self) -> Instant {
+@@ -354,7 +354,7 @@
+             resolve_timeout(Some("3"), Some("7")).unwrap(),
+             Duration::from_secs(3)
+         );
+-        for bad in ["0", "-1", "1.5", "abc", "86401"] {
++        for bad in ["0", "-1", "1.5", "abc", "36001"] {
+             assert!(resolve_timeout(Some(bad), None).is_err(), "{bad}");
+             assert!(resolve_timeout(None, Some(bad)).is_err(), "{bad}");
+         }
+@@ -410,7 +410,7 @@
+             started: t0,
+             budget: Duration::from_secs(600),
+         };
+-        assert_eq!(long.in_flight_deadline() - t0, Duration::from_secs(200));
++        assert_eq!(long.in_flight_deadline() - t0, Duration::from_secs(10));
+     }
+ 
+     #[test]

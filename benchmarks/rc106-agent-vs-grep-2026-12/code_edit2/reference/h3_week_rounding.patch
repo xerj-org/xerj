@@ -1,0 +1,30 @@
+--- a/engine/crates/xerj-query/src/dates.rs
++++ b/engine/crates/xerj-query/src/dates.rs
+@@ -1443,8 +1443,8 @@
+         'y' => NaiveDate::from_ymd_opt(dt.year(), 1, 1)?.and_hms_opt(0, 0, 0)?,
+         'M' => NaiveDate::from_ymd_opt(dt.year(), dt.month(), 1)?.and_hms_opt(0, 0, 0)?,
+         'w' => {
+-            // Back to the first day of the week.
+-            let days_back = dt.weekday().num_days_from_sunday() as i64;
++            // ISO weeks start on Monday (java.time / ES Rounding).
++            let days_back = dt.weekday().num_days_from_monday() as i64;
+             (dt.date() - Duration::days(days_back)).and_hms_opt(0, 0, 0)?
+         }
+         'd' => dt.date().and_hms_opt(0, 0, 0)?,
+@@ -2680,6 +2680,16 @@
+         // The in-range neighbours still work, so the guard is not just
+         // rejecting everything.
+         assert!(apply_date_math(1_700_000_000_000, "+1H", false).is_ok());
++        // Weeks round to Monday 00:00 (down) and Sunday 23:59:59.999 (up).
++        // 2023-11-14T22:13:20Z is a Tuesday.
++        assert_eq!(
++            apply_date_math(1_700_000_000_000, "/w", false).unwrap(),
++            1_699_833_600_000 // Mon 2023-11-13T00:00:00Z
++        );
++        assert_eq!(
++            apply_date_math(1_700_000_000_000, "/w", true).unwrap(),
++            1_700_438_399_999 // Sun 2023-11-19T23:59:59.999Z
++        );
+         assert!(apply_date_math(1_700_000_000_000, "-24h/d", true).is_ok());
+ 
+         // …and the whole way in from a request body, which is how it is
