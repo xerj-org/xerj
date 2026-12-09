@@ -7,6 +7,13 @@
 //! it, and the printed result waited for that. No test folder held such a
 //! file, so nothing caught it. This one holds a `.png`.
 //!
+//! The result now waits for the check only until `HINT_DEADLINE` (50 ms),
+//! so the grammar compile no longer shows in wall time: the timing half of
+//! this gate covers the join wait, TLS roots and runtime start-up. The
+//! grammar compile is caught by the second half: a page saved after the
+//! index, beside the `.png`, must put the stale hint into every lookup. A
+//! walk that compiles the grammars misses the deadline and loses the hint.
+//!
 //! Process-level: a real node on private ports with a throwaway HOME and
 //! data dir, the real binary for every call. Nothing touches :9200.
 
@@ -21,8 +28,9 @@ use std::time::{Duration, Instant};
 /// Wall-clock ceiling for one lookup, process start to exit. The regression
 /// was ~380 ms on an optimised build and the fixed path is ~15 ms, so 100 ms
 /// separates them with room for a loaded 2-core runner. An unoptimised
-/// `cargo test` build gets more: it starts slower, and compiling the
-/// grammars there takes seconds, so the gate still fails on the regression.
+/// `cargo test` build gets more because it starts slower. Neither limit sees
+/// the grammar compile any more (the deadline drops it); the stale-hint
+/// assertions do.
 const LOOKUP_LIMIT: Duration = if cfg!(debug_assertions) {
     Duration::from_millis(400)
 } else {
@@ -229,5 +237,51 @@ fn search_def_and_first_mcp_call_stay_fast_beside_an_ignored_png() {
     assert!(
         best < LOOKUP_LIMIT,
         "the first MCP xerj_search took {best:?} at best over {RUNS} processes (limit {LOOKUP_LIMIT:?})"
+    );
+
+    // A page saved after the index, one level below the `.png`. The walk
+    // takes `src/` (newest) first, then `docs/imgs/`, where it meets the
+    // ignored `.png` before it enters `late/`. Its mtime is set an hour
+    // ahead so it clears the 2 s grace without a sleep. A Markdown page, so
+    // `xerj def`'s correction of a stale prefix has no code to parse.
+    std::fs::create_dir_all(repo.join("docs/imgs/late")).unwrap();
+    let page = repo.join("docs/imgs/late/notes.md");
+    std::fs::write(&page, "# Saved after the index\n").unwrap();
+    std::fs::File::options()
+        .write(true)
+        .open(&page)
+        .unwrap()
+        .set_modified(std::time::SystemTime::now() + Duration::from_secs(3600))
+        .unwrap();
+    let stale = "late/notes.md` is newer than that index";
+
+    for command in ["search", "def"] {
+        let mut carried = 0;
+        let mut shown = String::new();
+        for _ in 0..RUNS {
+            let out = xerj(&home, &url, &repo)
+                .args([command, "--prefix", "lat", "alpha_beta_7"])
+                .output()
+                .unwrap();
+            shown = text(&out.stdout);
+            assert!(out.status.success(), "{shown}\n{}", text(&out.stderr));
+            carried += usize::from(shown.contains(stale));
+        }
+        assert!(
+            carried > 0,
+            "xerj {command} lost the stale-index hint in {RUNS} of {RUNS} runs: the staleness check \
+             did not finish inside its deadline (a walk that compiles the grammars does not)\n{shown}"
+        );
+    }
+
+    let mut carried = 0;
+    for _ in 0..RUNS {
+        let (_, line) = first_mcp_search(&home, &url, &repo);
+        carried += usize::from(line.contains("index_stale") && line.contains("late/notes.md"));
+        reply = line;
+    }
+    assert!(
+        carried > 0,
+        "the first MCP xerj_search lost the stale-index hint in {RUNS} of {RUNS} processes\n{reply}"
     );
 }
