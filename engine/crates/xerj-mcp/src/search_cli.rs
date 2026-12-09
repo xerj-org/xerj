@@ -1,0 +1,633 @@
+//! `xerj search` (plain) and `xerj prefetch`: the MCP `xerj_search` reply,
+//! rendered as text.
+//!
+//! The rc.106 search review measured the CLI at MRR 0.306 on its 126-query
+//! eval, against 0.579 for MCP `xerj_search` with the retrieval-quality
+//! ranking (docs/research/rc106-search-review.md): the CLI sent one lexical
+//! request and printed 600-character passages, while the tool collapses hits
+//! per file, runs the hybrid legs on a real embedder (file-level RRF) and
+//! shows answer-ready lines for its first files (`deepen`). Both commands
+//! here call the very same tool path (`call_tool_inner` with
+//! `{"name":"xerj_search"}`), so there is one ranking, not two.
+//!
+//! `xerj prefetch` is what the Claude Code UserPromptSubmit hook runs before
+//! the first turn: the same reply under a byte budget (default 6000) and a
+//! time budget (default 3000 ms). It fails open: on a timeout, an error, an
+//! unreachable node or no hits it prints nothing and exits 0. It never starts
+//! a node.
+
+use std::time::Duration;
+
+use serde_json::{json, Value};
+
+use crate::{node_http_builder, resolve_auth, Ctx};
+
+const SEARCH_HELP: &str = "\
+xerj search — ranked, cited lines from a running XERJ node (the MCP xerj_search reply as text)
+
+USAGE:
+    xerj search [OPTIONS] \"<what you need, in plain words>\"
+
+One entry per file, best first: `path:line`, then the lines that answer
+(\"N: text\", N is the file line) for the first files and one cited line for
+the rest. On a node with a trained embedder (neural/proxy) a sentence-like
+query runs BM25 and semantic kNN fused per file (RRF); identifier-shaped
+queries and lexical nodes stay BM25. The header says which ran.
+
+OPTIONS:
+    --url <U>          node endpoint (default $XERJ_URL or the local node)
+    --prefix <P>       index prefix to search (default \"ax\"); --index <I> for an index or pattern
+    --api-key <K>      Authorization (or $XERJ_API_KEY); --auth <V> for a full header value
+    -k, --size <N>     files to return (default 10)
+    --mode <M>         auto (default) | bm25 | hybrid
+    --budget <BYTES>   cap the printed text (0 = no cap, the default)
+    --timeout-ms <MS>  give up after this long (0 = no limit, the default)
+    --raw              the pre-rc.106 output: one lexical request, 600-char passages
+    --json, --full <CHARS>, --all-terms-first
+                       imply --raw (see xerj search --raw --help)
+
+SEE ALSO:
+    xerj def <symbol>     exact go-to-definition when you already know the name
+    xerj rg <pattern>     every match on disk, ranked and compact
+";
+
+const PREFETCH_HELP: &str = "\
+xerj prefetch — the xerj search reply for a prompt, sized for an agent's first turn
+
+USAGE:
+    xerj prefetch [OPTIONS] \"<prompt or question>\"     (or the text on stdin with `-`)
+
+Prints a short labelled block (verbatim indexed lines under each path) or
+nothing. It fails open: a timeout, an error, an unreachable node, or no hits
+print nothing and exit 0. It never starts a node. Used by the Claude Code
+UserPromptSubmit hook (packaging/npm/xerj, mode prefetch).
+
+OPTIONS:
+    --url <U>          node endpoint (default $XERJ_URL or the local node)
+    --prefix <P>       index prefix (default \"ax\"); --index <I> for an index or pattern
+    --auth <V>         Authorization header value (or $XERJ_AUTH / $XERJ_API_KEY)
+    -k, --size <N>     files to ask for (default 8)
+    --budget <BYTES>   byte cap of the printed block (default 6000)
+    --timeout-ms <MS>  time budget (default 3000); on expiry nothing is printed
+";
+
+/// Default byte budget of a prefetch block.
+pub const PREFETCH_DEFAULT_BUDGET: usize = 6000;
+/// Default time budget of a prefetch, in milliseconds.
+pub const PREFETCH_DEFAULT_TIMEOUT_MS: u64 = 3000;
+/// Files a prefetch asks for (the rc.106 review's hook used 8).
+const PREFETCH_DEFAULT_SIZE: u64 = 8;
+/// Longest prompt text sent as the query, in characters.
+const MAX_QUERY_CHARS: usize = 1200;
+
+#[derive(Debug, Default, PartialEq)]
+struct Options {
+    query: String,
+    url: Option<String>,
+    auth: Option<String>,
+    api_key: Option<String>,
+    prefix: Option<String>,
+    index: Option<String>,
+    size: Option<u64>,
+    mode: Option<String>,
+    budget: usize,
+    timeout_ms: u64,
+    help: bool,
+}
+
+/// Do these `xerj search` arguments ask for the pre-rc.106 output?
+pub fn wants_raw_search(args: &[String]) -> bool {
+    args.iter().any(|a| {
+        matches!(
+            a.as_str(),
+            "--raw" | "--json" | "--full" | "--all-terms-first"
+        ) || a.starts_with("--full=")
+    })
+}
+
+fn parse(args: &[String], prefetch: bool) -> Result<Options, String> {
+    let mut o = Options {
+        budget: if prefetch { PREFETCH_DEFAULT_BUDGET } else { 0 },
+        timeout_ms: if prefetch {
+            PREFETCH_DEFAULT_TIMEOUT_MS
+        } else {
+            0
+        },
+        size: prefetch.then_some(PREFETCH_DEFAULT_SIZE),
+        ..Options::default()
+    };
+    let mut words: Vec<String> = Vec::new();
+    let mut it = args.iter();
+    let num = |flag: &str, v: Option<&String>| -> Result<u64, String> {
+        let v = v.ok_or_else(|| format!("{flag} needs a value"))?;
+        v.parse::<u64>()
+            .map_err(|_| format!("{flag} takes a whole number, not `{v}`"))
+    };
+    while let Some(a) = it.next() {
+        let (flag, inline) = match a.split_once('=') {
+            Some((f, v)) if f.starts_with("--") => (f, Some(v.to_string())),
+            _ => (a.as_str(), None),
+        };
+        let mut value = || -> Option<String> { inline.clone().or_else(|| it.next().cloned()) };
+        match flag {
+            "-h" | "--help" => o.help = true,
+            "--url" => o.url = value(),
+            "--auth" => o.auth = value(),
+            "--api-key" => o.api_key = value(),
+            "--prefix" => o.prefix = value(),
+            "--index" => o.index = value(),
+            "-k" | "--size" => o.size = Some(num(flag, value().as_ref())?),
+            "--mode" => o.mode = value(),
+            "--budget" => o.budget = num(flag, value().as_ref())? as usize,
+            "--timeout-ms" => o.timeout_ms = num(flag, value().as_ref())?,
+            "--disable-feedback" => {}
+            "-" if prefetch => {
+                let mut s = String::new();
+                std::io::Read::read_to_string(
+                    &mut std::io::Read::take(std::io::stdin(), 64 * 1024),
+                    &mut s,
+                )
+                .map_err(|e| format!("cannot read stdin: {e}"))?;
+                words.push(s);
+            }
+            "--" => words.extend(it.by_ref().cloned()),
+            f if f.starts_with('-') && f.len() > 1 => {
+                return Err(format!("unknown flag `{f}`"));
+            }
+            _ => words.push(a.clone()),
+        }
+    }
+    let joined = words.join(" ");
+    let mut query: String = joined.split_whitespace().collect::<Vec<_>>().join(" ");
+    if query.chars().count() > MAX_QUERY_CHARS {
+        query = query.chars().take(MAX_QUERY_CHARS).collect();
+    }
+    o.query = query;
+    if o.prefix.is_some() && o.index.is_some() {
+        return Err("pass either --prefix or --index, not both".into());
+    }
+    Ok(o)
+}
+
+/// The `xerj_search` arguments for these options.
+fn tool_args(o: &Options) -> Value {
+    let mut args = json!({"query": o.query});
+    if let Some(p) = &o.prefix {
+        args["prefix"] = json!(p);
+    }
+    if let Some(i) = &o.index {
+        args["index"] = json!(i);
+    }
+    if let Some(k) = o.size {
+        args["size"] = json!(k);
+    }
+    if let Some(m) = &o.mode {
+        args["mode"] = json!(m);
+    }
+    args
+}
+
+/// Clip `s` to at most `max` bytes on a char boundary.
+fn clip_bytes(s: &str, max: usize) -> &str {
+    if s.len() <= max {
+        return s;
+    }
+    let mut end = max;
+    while end > 0 && !s.is_char_boundary(end) {
+        end -= 1;
+    }
+    &s[..end]
+}
+
+/// How a compact reply is printed.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub(crate) enum Style {
+    /// `xerj search`: `path:line` headers.
+    Search,
+    /// `xerj prefetch`: the review hook's block (path headers, one label).
+    Prefetch,
+}
+
+/// Render a compact `xerj_search` reply as text, at most `budget` bytes
+/// (0 = no cap). Empty when the reply has nothing to show.
+pub(crate) fn render(v: &Value, label: &str, style: Style, budget: usize) -> String {
+    let mut blocks: Vec<(String, String)> = Vec::new(); // (block, its locator line)
+    let mut rest: Vec<String> = Vec::new();
+    for h in v
+        .get("hits")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+    {
+        let def = h
+            .get("def")
+            .and_then(Value::as_str)
+            .map(|d| format!("  ({d})"))
+            .unwrap_or_default();
+        let lines = h.get("lines").and_then(Value::as_str).unwrap_or("");
+        let Some(loc) = h.get("loc").and_then(Value::as_str) else {
+            // A record (JSONL/CSV row) with no file line.
+            if let Some(text) = h.get("text").and_then(Value::as_str) {
+                let id = h.get("id").and_then(Value::as_str).unwrap_or("?");
+                blocks.push((format!("[record {id}] {text}\n"), format!("[record {id}]")));
+            }
+            continue;
+        };
+        let one_line = || {
+            let text = lines
+                .lines()
+                .next()
+                .map(|l| l.split_once(": ").map_or(l, |(_, t)| t).trim())
+                .unwrap_or("");
+            let text: String = text.chars().take(100).collect();
+            if text.is_empty() {
+                format!("{loc}{def}")
+            } else {
+                format!("{loc}  {text}")
+            }
+        };
+        if lines.lines().count() > 1 {
+            let head = match style {
+                Style::Search => loc.to_string(),
+                Style::Prefetch => match loc.rsplit_once(':') {
+                    Some((p, n)) if n.parse::<u64>().is_ok() => p.to_string(),
+                    _ => loc.to_string(),
+                },
+            };
+            let mut block = format!("{head}{def}\n");
+            for l in lines.lines() {
+                block.push_str("  ");
+                block.push_str(l);
+                block.push('\n');
+            }
+            blocks.push((block, one_line()));
+        } else {
+            rest.push(one_line());
+        }
+    }
+    for m in v
+        .get("more")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+    {
+        if let Some(s) = m.as_str() {
+            rest.push(s.to_string());
+        }
+    }
+    if blocks.is_empty() && rest.is_empty() {
+        return String::new();
+    }
+    let cap = if budget == 0 { usize::MAX } else { budget };
+    let mut out = format!("{label}\n\n");
+    if out.len() >= cap {
+        return String::new();
+    }
+    let mut overflow: Vec<String> = Vec::new();
+    for (i, (block, loc_line)) in blocks.into_iter().enumerate() {
+        if out.len() + block.len() <= cap {
+            out.push_str(&block);
+        } else if i == 0 {
+            // The first file alone is over the budget: its first lines.
+            for line in block.lines() {
+                if out.len() + line.len() + 1 > cap {
+                    break;
+                }
+                out.push_str(line);
+                out.push('\n');
+            }
+        } else {
+            overflow.push(loc_line);
+        }
+    }
+    overflow.extend(rest);
+    if !overflow.is_empty() {
+        let head = "\nOther candidates (path:line):\n";
+        if out.len() + head.len() < cap {
+            let mut section = String::from(head);
+            let mut any = false;
+            for r in overflow {
+                let line = format!("  {r}\n");
+                if out.len() + section.len() + line.len() > cap {
+                    break;
+                }
+                section.push_str(&line);
+                any = true;
+            }
+            if any {
+                out.push_str(&section);
+            }
+        }
+    }
+    clip_bytes(out.trim_end(), cap).to_string()
+}
+
+/// The label line of a block.
+fn label(style: Style, v: &Value, scope: &str) -> String {
+    let search = v.get("search").and_then(Value::as_str).unwrap_or("bm25");
+    match style {
+        Style::Search => format!("xerj search ({scope}, {search}):"),
+        Style::Prefetch => format!(
+            "XERJ index search for this request ({scope}, {search}). The lines below are verbatim \
+             from the indexed files as of the last index run, as \"N: text\" under each path (N is \
+             the file line; gaps between numbers are skipped lines). Verify with Read before \
+             citing; open files only for what is missing."
+        ),
+    }
+}
+
+/// The `scope` words of the label.
+fn scope_words(o: &Options) -> String {
+    match (&o.index, &o.prefix) {
+        (Some(i), _) => format!("index {i}"),
+        (None, Some(p)) => format!("index prefix {p}"),
+        (None, None) => format!(
+            "index prefix {}",
+            xerj_autoindex::search::DEFAULT_SEARCH_PREFIX
+        ),
+    }
+}
+
+/// Run the tool once. `Err` carries a message for the user.
+async fn search_once(ctx: &Ctx, o: &Options) -> Result<Value, String> {
+    let msg = json!({"params": {"name": "xerj_search", "arguments": tool_args(o)}});
+    let result = crate::call_tool_inner(ctx, &msg).await;
+    let text = result
+        .pointer("/content/0/text")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .to_string();
+    if result.get("isError") == Some(&Value::Bool(true)) {
+        return Err(text);
+    }
+    serde_json::from_str::<Value>(&text).map_err(|_| text)
+}
+
+/// A prefetch in `auto` mode on a busy neural node can spend its whole time
+/// budget in the semantic leg (the rc.106 review saw 4-8 s). Past half the
+/// budget a BM25-only request starts beside it, and whichever answers first
+/// is used; the reply's `search` field says which. `xerj search` and an
+/// explicit `--mode` run the one request.
+async fn search_with_fallback(ctx: &Ctx, o: &Options, prefetch: bool) -> Result<Value, String> {
+    if !(prefetch && o.mode.is_none() && o.timeout_ms > 0) {
+        return search_once(ctx, o).await;
+    }
+    let first = search_once(ctx, o);
+    tokio::pin!(first);
+    tokio::select! {
+        r = &mut first => return r,
+        _ = tokio::time::sleep(Duration::from_millis(o.timeout_ms / 2)) => {}
+    }
+    let bm25 = Options {
+        mode: Some("bm25".into()),
+        query: o.query.clone(),
+        url: None,
+        auth: None,
+        api_key: None,
+        prefix: o.prefix.clone(),
+        index: o.index.clone(),
+        size: o.size,
+        budget: o.budget,
+        timeout_ms: o.timeout_ms,
+        help: false,
+    };
+    let second = search_once(ctx, &bm25);
+    tokio::pin!(second);
+    tokio::select! {
+        r = &mut first => r,
+        r = &mut second => r,
+    }
+}
+
+fn hint_lines(v: &Value) -> Vec<String> {
+    v.get("hints")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|h| {
+            let reason = h.get("reason").and_then(Value::as_str)?;
+            let cmd = h
+                .get("cli")
+                .or_else(|| h.get("command"))
+                .and_then(Value::as_str)
+                .map(|c| format!(" ({c})"))
+                .unwrap_or_default();
+            Some(format!("{reason}{cmd}"))
+        })
+        .collect()
+}
+
+/// `xerj search` (plain, compact) when `prefetch` is false, `xerj prefetch`
+/// when true. `args` are the arguments after the subcommand.
+pub async fn run_search_cli(args: &[String], prefetch: bool) -> i32 {
+    let o = match parse(args, prefetch) {
+        Ok(o) => o,
+        Err(e) if prefetch => {
+            eprintln!("xerj prefetch: {e}");
+            return 0;
+        }
+        Err(e) => {
+            eprintln!("xerj search: {e}\n\n{SEARCH_HELP}");
+            return 2;
+        }
+    };
+    if o.help {
+        print!("{}", if prefetch { PREFETCH_HELP } else { SEARCH_HELP });
+        return 0;
+    }
+    if o.query.is_empty() {
+        if prefetch {
+            return 0;
+        }
+        eprintln!("xerj search: a query is required.\n\n{SEARCH_HELP}");
+        return 2;
+    }
+    let base_url = o
+        .url
+        .clone()
+        .or_else(|| std::env::var("XERJ_URL").ok())
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(xerj_common::localnode::default_url)
+        .trim_end_matches('/')
+        .to_string();
+    if !prefetch {
+        // Same as the old CLI (#3267): a stopped loopback node is started.
+        xerj_common::localnode::ensure_for_cli("xerj search", &base_url);
+    }
+    let explicit = o
+        .auth
+        .clone()
+        .or_else(|| o.api_key.as_ref().map(|k| format!("ApiKey {k}")));
+    let env_auth = std::env::var("XERJ_AUTH").ok().or_else(|| {
+        std::env::var("XERJ_API_KEY")
+            .ok()
+            .filter(|k| !k.is_empty())
+            .map(|k| format!("ApiKey {k}"))
+    });
+    let (auth, found) = resolve_auth(explicit, env_auth, &base_url);
+    if let (Some(found), false) = (found, prefetch) {
+        eprintln!(
+            "xerj search: no --api-key/XERJ_API_KEY given; using the admin key at {} ({})",
+            found.path.display(),
+            found.provenance()
+        );
+    }
+    let mut builder = node_http_builder(&base_url).timeout(Duration::from_secs(30));
+    if o.timeout_ms > 0 {
+        builder = builder.timeout(Duration::from_millis(o.timeout_ms));
+    }
+    let client = match builder.build() {
+        Ok(c) => c,
+        Err(e) if prefetch => {
+            let _ = e;
+            return 0;
+        }
+        Err(e) => {
+            eprintln!("xerj search: {e}");
+            return 1;
+        }
+    };
+    let ctx = Ctx {
+        client,
+        base_url: base_url.clone(),
+        auth,
+    };
+    let fut = search_with_fallback(&ctx, &o, prefetch);
+    let reply = if o.timeout_ms > 0 {
+        match tokio::time::timeout(Duration::from_millis(o.timeout_ms), fut).await {
+            Ok(r) => r,
+            Err(_) => Err(format!(
+                "no reply within {} ms (--timeout-ms)",
+                o.timeout_ms
+            )),
+        }
+    } else {
+        fut.await
+    };
+    let style = if prefetch {
+        Style::Prefetch
+    } else {
+        Style::Search
+    };
+    match reply {
+        Ok(v) => {
+            let text = render(&v, &label(style, &v, &scope_words(&o)), style, o.budget);
+            if prefetch {
+                if !text.is_empty() {
+                    println!("{text}");
+                }
+                return 0;
+            }
+            for line in hint_lines(&v) {
+                eprintln!("xerj search: {line}");
+            }
+            if let Some(failed) = v.get("semantic_failed") {
+                eprintln!("xerj search: the semantic leg failed, results are BM25 only: {failed}");
+            }
+            if text.is_empty() {
+                eprintln!(
+                    "xerj search: no hits for {:?} in {}",
+                    o.query,
+                    scope_words(&o)
+                );
+                return 1;
+            }
+            println!("{text}");
+            0
+        }
+        Err(_) if prefetch => 0,
+        Err(e) => {
+            eprintln!("xerj search: {e}");
+            1
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn a(v: &[&str]) -> Vec<String> {
+        v.iter().map(|s| s.to_string()).collect()
+    }
+
+    #[test]
+    fn options_parse_and_prefetch_defaults() {
+        let o = parse(
+            &a(&["--prefix", "ax", "-k", "3", "how", "does", "flush"]),
+            false,
+        )
+        .unwrap();
+        assert_eq!(o.query, "how does flush");
+        assert_eq!(o.size, Some(3));
+        assert_eq!(o.budget, 0);
+        assert_eq!(o.timeout_ms, 0);
+        let p = parse(&a(&["--budget=4000", "q  words\n"]), true).unwrap();
+        assert_eq!(p.budget, 4000);
+        assert_eq!(p.timeout_ms, PREFETCH_DEFAULT_TIMEOUT_MS);
+        assert_eq!(p.size, Some(PREFETCH_DEFAULT_SIZE));
+        assert_eq!(p.query, "q words");
+        assert!(parse(&a(&["--bogus", "x"]), false).is_err());
+        assert!(parse(&a(&["--prefix", "a", "--index", "b", "x"]), false).is_err());
+        assert!(wants_raw_search(&a(&["--json", "x"])));
+        assert!(wants_raw_search(&a(&["--full=300", "x"])));
+        assert!(!wants_raw_search(&a(&["-k", "3", "x"])));
+        assert_eq!(
+            tool_args(&o),
+            json!({"query": "how does flush", "prefix": "ax", "size": 3})
+        );
+    }
+
+    fn reply() -> Value {
+        json!({
+            "search": "hybrid, embedder neural",
+            "hits": [
+                {"loc": "src/wal.rs:40", "def": "fn rotate", "lines": "38: /// Rotate.\n40: fn rotate() {\n41:     flush();"},
+                {"loc": "docs/wal.md:7", "lines": "7: The WAL rotates at 64 MiB."},
+                {"id": "ax-rows/3", "text": "a row"}
+            ]
+        })
+    }
+
+    #[test]
+    fn search_render_keeps_locs_and_lists_one_line_entries_after() {
+        let v = reply();
+        let s = render(&v, "head:", Style::Search, 0);
+        assert!(
+            s.starts_with("head:\n\nsrc/wal.rs:40  (fn rotate)\n  38: /// Rotate.\n"),
+            "{s}"
+        );
+        assert!(s.contains("[record ax-rows/3] a row"), "{s}");
+        assert!(
+            s.contains(
+                "Other candidates (path:line):\n  docs/wal.md:7  The WAL rotates at 64 MiB."
+            ),
+            "{s}"
+        );
+        let p = render(&v, "head:", Style::Prefetch, 0);
+        assert!(p.contains("\nsrc/wal.rs  (fn rotate)\n"), "{p}");
+    }
+
+    #[test]
+    fn the_budget_moves_later_files_to_candidates_and_never_overflows() {
+        let v = reply();
+        for budget in [30usize, 60, 90, 120, 200] {
+            let s = render(&v, "head:", Style::Search, budget);
+            assert!(s.len() <= budget, "{budget}: {} bytes\n{s}", s.len());
+        }
+        // Too small for even the label: nothing.
+        assert_eq!(render(&v, "a long label line", Style::Search, 5), "");
+        assert_eq!(render(&json!({"hits": []}), "x", Style::Search, 0), "");
+    }
+
+    #[test]
+    fn the_prefetch_label_asks_for_verification() {
+        let o = parse(&a(&["--prefix", "ax", "q w"]), true).unwrap();
+        let l = label(Style::Prefetch, &reply(), &scope_words(&o));
+        assert!(
+            l.contains("index prefix ax, hybrid, embedder neural"),
+            "{l}"
+        );
+        assert!(l.contains("Verify with Read"), "{l}");
+    }
+}

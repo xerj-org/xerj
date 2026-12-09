@@ -7,8 +7,9 @@ requires Node 18 or later and has no runtime dependencies. It is unpublished
 (`"private": true`).
 
 ```sh
-npx xerj hooks install --mode augment --dry-run   # print the settings it would write
-npx xerj hooks install --mode augment             # or hint | redirect | rewrite | prefetch | prefetch,rewrite
+npx xerj hooks install --dry-run                  # print the settings it would write
+npx xerj hooks install                            # default: prefetch,compact (hint without a xerj binary)
+npx xerj hooks install --mode augment             # or hint | redirect | prefetch | compact | rewrite (the last three combine)
 npx xerj hooks status
 npx xerj hooks uninstall
 ```
@@ -17,7 +18,14 @@ Options: `--url` (loopback node only; default `$XERJ_URL` or `http://127.0.0.1:9
 `--prefix` (pin one; by default the prefix comes from the catalog),
 `--scope project|user`, `--mcp NAME|none` (by default it is detected from
 `.mcp.json`), `--max-redirects N` (default 2), `--no-session-start`, `--node PATH`,
-`--xerj-bin PATH`, `--node-hint`.
+`--xerj-bin PATH`, `--node-hint`, `--prefetch-bytes N` (default 6000),
+`--prefetch-ms MS` (default 3000).
+
+**Default.** With a `xerj` binary on `PATH` (or `--xerj-bin`), install picks
+`prefetch,compact`: the ranked `xerj_search` reply goes in front of the first
+turn, and large Grep results come back compacted with every matching line of the
+first three files kept. Nothing is denied or rewritten. Without the binary the
+default is `hint`.
 
 ## Modes
 
@@ -32,14 +40,16 @@ Two prefixes on the same root count as ambiguous, and the hook stays silent unle
 | `augment` | PostToolUse on Grep, Glob, and Bash commands that run `rg`/`grep` | `XERJ results (index P, lexical) for "words":` followed by up to 5 `path:line snippet` rows, capped at 1200 bytes. A Glob with no word in it (`**/*.rs`) is skipped. |
 | `redirect` | PreToolUse on Grep, Glob | `deny`, with a reason naming one exact tool call. That is an MCP tool plus the ToolSearch line that loads it, or the `xerj search` / `xerj def` command line. The same call made again passes, and so does every call after N denials in a session. A Grep inside one file, or outside the indexed root, is never denied, and Read is never blocked. |
 | `rewrite` | PreToolUse on Bash; PostToolUse on Grep | Bash `rg …` / `grep …` (alone, in a `&&`/`;` chain, or piped only into `head`) becomes `<xerj> rg …` through `updatedInput`, with no permission decision, so your allow rules judge the rewritten command (allow `Bash(/abs/path/xerj:*)`). Same matches, read from disk; ranked, compact output under 1500 chars. A Grep-tool result over the budget is replaced by the compact rendering (`updatedToolOutput`) when that is at least 15% smaller; paged calls (`offset`) are left alone. `--grep deny` denies Grep with the equivalent command instead; `--grep off` leaves it. |
-| `prefetch` | UserPromptSubmit | `additionalContext`: `xerj def --brief` lines for identifier-shaped words in the prompt and the top `xerj find` lines, at most `--cap` (1400) bytes, labelled "verify with Read". Combines with `rewrite` (`--mode prefetch,rewrite`). |
+| `prefetch` | UserPromptSubmit | `additionalContext`: the `xerj prefetch` block for the prompt, which is the MCP `xerj_search` reply (files ranked, hybrid on a trained embedder, answer-ready lines for the first three files) printed as `path` + `N: text` lines, at most `--prefetch-bytes` (6000) bytes and labelled "Verify with Read". If the binary does not answer within `--prefetch-ms` (3000), nothing is injected. In the rc.106 search review (docs/research/rc106-search-review.md), injecting this reply cut billed input 19–41% against the grep arm (60 runs, Sonnet and Haiku). |
+| `compact` | PostToolUse on Grep | A Grep result over 1500 chars is replaced by `xerj rg --keep-top 3` when that is at least 15% smaller. The matches are the same, read from disk and ranked. The first three files keep every matching line, so only their context lines and the later files are trimmed. |
 
 ## What the hook will never do
 
 - It fails open. Any error, a node that does not answer within 150 ms connect /
   300 ms catalog / 700 ms search, a non-loopback URL, malformed input or an
   unindexed root prints nothing and exits 0. A 1.5 s watchdog bounds the whole
-  process (4.5 s for `rewrite`/`prefetch`, which run the xerj binary).
+  process (4.5 s for `rewrite`/`compact`, and `--prefetch-ms` + 1.5 s for
+  `prefetch`, which run the xerj binary).
 - It never emits `allow`, so it cannot widen permissions. Only `rewrite` emits
   `updatedInput`, and the host's permission rules still apply to the result.
 - It sends the search words only to the loopback node. Local state

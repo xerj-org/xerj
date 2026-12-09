@@ -101,6 +101,11 @@ pub struct Spec {
     pub budget: usize,
     pub raw: bool,
     pub per_file: Option<usize>,
+    /// `--keep-top N`: the first N ranked files show every matching line
+    /// (no per-file cap, outside the budget); only their context lines and
+    /// the files after them are trimmed. For the Grep-output hook, which
+    /// keeps the original result unless the compact one is smaller.
+    pub keep_top: usize,
     pub no_index: bool,
     pub prefix: Option<String>,
     pub url: Option<String>,
@@ -137,6 +142,8 @@ XERJ FLAGS:
     --all          every match: no budget, no per-file cap (still grouped and trimmed)
     --raw          exact rg -n style lines (path:line:text), no ranking or cap
     --per-file N   matching lines shown per file before \"+N more\"
+    --keep-top N   the first N ranked files show every matching line (not
+                   capped; context lines and later files are what gets trimmed)
     --no-index     do not ask a running node for file order
 ";
 
@@ -378,6 +385,7 @@ pub fn parse_args(flavor: Flavor, args: &[String]) -> Parsed {
             (_, "--all") => s.budget = 0,
             (_, "--raw") => s.raw = true,
             (_, "--per-file") => s.per_file = Some(num!("--per-file")),
+            (_, "--keep-top") => s.keep_top = num!("--keep-top"),
             (_, "--no-index") => s.no_index = true,
             (_, "--prefix") => s.prefix = val!(),
             (_, "--url") => s.url = val!(),
@@ -1267,6 +1275,49 @@ fn more_command(flavor: Flavor, args: &[String], budget: usize) -> String {
     parts.join(" ")
 }
 
+/// The rendered lines of one file's `chosen` matches (indices into
+/// `h.lines`, in file order), with `-A/-B/-C` context when `with_context`
+/// and the file was read with context.
+fn file_body_lines(
+    h: &FileHits,
+    chosen: &[usize],
+    s: &Spec,
+    hl: Option<&Regex>,
+    with_context: bool,
+) -> Vec<String> {
+    let mut body_lines: Vec<String> = Vec::new();
+    let mut last_printed = 0usize;
+    for &ci in chosen {
+        let (ln, text) = &h.lines[ci];
+        match &h.context {
+            Some(ctx) if with_context => {
+                let lo = ln.saturating_sub(s.before).max(1).max(last_printed + 1);
+                let hi = (ln + s.after).min(ctx.len());
+                if last_printed > 0 && lo > last_printed + 1 {
+                    body_lines.push(" --".into());
+                }
+                for k in lo..=hi {
+                    let t = &ctx[k - 1];
+                    let is_match = h.lines.iter().any(|(m, _)| *m == k);
+                    let sep = if is_match { ':' } else { '-' };
+                    body_lines.push(format!(" {k}{sep} {}", trim_line(t, hl)));
+                }
+                last_printed = hi;
+            }
+            _ if s.only_matching => {
+                if let Some(re) = hl {
+                    for m in re.find_iter(text.as_bytes()) {
+                        body_lines
+                            .push(format!(" {ln}: {}", String::from_utf8_lossy(m.as_bytes())));
+                    }
+                }
+            }
+            _ => body_lines.push(format!(" {ln}: {}", trim_line(text, hl))),
+        }
+    }
+    body_lines
+}
+
 /// Render ranked hits under the budget.
 pub fn render(
     flavor: Flavor,
@@ -1335,11 +1386,15 @@ pub fn render(
         _ => 3,
     });
     let mut binary_files = 0usize;
+    let mut text_files = 0usize;
     'files: for h in hits {
         if h.binary && h.lines.is_empty() {
             binary_files += 1;
             continue;
         }
+        // `--keep-top`: a top file keeps every matching line.
+        let keep_all = text_files < s.keep_top;
+        text_files += 1;
         let mut block = String::new();
         if !single && !s.no_filename {
             block.push_str(&h.path);
@@ -1349,35 +1404,19 @@ pub fn render(
         // more alternatives, not test code), ties in file order.
         let mut idx: Vec<usize> = (0..h.lines.len()).collect();
         idx.sort_by_key(|&i| (-sc.line_score(h, h.lines[i].0, &h.lines[i].1), i));
-        let mut chosen: Vec<usize> = idx.into_iter().take(per_file).collect();
+        let take = if keep_all { usize::MAX } else { per_file };
+        let mut chosen: Vec<usize> = idx.into_iter().take(take).collect();
         chosen.sort_unstable();
-        let mut body_lines: Vec<String> = Vec::new();
-        let mut last_printed = 0usize;
-        for &ci in &chosen {
-            let (ln, text) = &h.lines[ci];
-            if let Some(ctx) = &h.context {
-                let lo = ln.saturating_sub(s.before).max(1).max(last_printed + 1);
-                let hi = (ln + s.after).min(ctx.len());
-                if last_printed > 0 && lo > last_printed + 1 {
-                    body_lines.push(" --".into());
-                }
-                for k in lo..=hi {
-                    let t = &ctx[k - 1];
-                    let is_match = h.lines.iter().any(|(m, _)| *m == k);
-                    let sep = if is_match { ':' } else { '-' };
-                    body_lines.push(format!(" {k}{sep} {}", trim_line(t, hl)));
-                }
-                last_printed = hi;
-            } else if s.only_matching {
-                if let Some(re) = hl {
-                    for m in re.find_iter(text.as_bytes()) {
-                        body_lines
-                            .push(format!(" {ln}: {}", String::from_utf8_lossy(m.as_bytes())));
-                    }
-                }
-            } else {
-                body_lines.push(format!(" {ln}: {}", trim_line(text, hl)));
-            }
+        let body = |with_context: bool| -> Vec<String> {
+            file_body_lines(h, &chosen, s, hl, with_context)
+        };
+        let mut body_lines = body(true);
+        if keep_all
+            && h.context.is_some()
+            && out.len() + body_lines.iter().map(|l| l.len() + 1).sum::<usize>() > cap
+        {
+            // Over budget: drop this top file's context, never its matches.
+            body_lines = body(false);
         }
         let hidden = h.count.saturating_sub(chosen.len());
         for l in &body_lines {
@@ -1387,7 +1426,10 @@ pub fn render(
         if hidden > 0 {
             block.push_str(&format!(" +{hidden} more\n"));
         }
-        if !out.is_empty() && out.len() + block.len() > cap {
+        if keep_all {
+            out.push_str(&block);
+            shown_matches += chosen.len();
+        } else if !out.is_empty() && out.len() + block.len() > cap {
             // Try the file with just its first line before giving up on it.
             let mut short = String::new();
             if !single && !s.no_filename {
@@ -1687,7 +1729,10 @@ fn run_fallback(flavor: Flavor, args: &[String], why: &str) -> i32 {
             skip = false;
             continue;
         }
-        if matches!(a.as_str(), "--budget" | "--per-file" | "--prefix" | "--url") {
+        if matches!(
+            a.as_str(),
+            "--budget" | "--per-file" | "--keep-top" | "--prefix" | "--url"
+        ) {
             skip = true;
             continue;
         }
@@ -2045,6 +2090,27 @@ mod tests {
         assert!(l.text.lines().next().unwrap().ends_with("src/def.rs"));
         let c = run_in(d.path(), Flavor::Rg, &["-c", "needle"]);
         assert!(c.text.contains("big.rs:200"));
+    }
+
+    #[test]
+    fn keep_top_shows_every_match_of_the_first_files_and_trims_the_rest() {
+        let d = fixture();
+        // Default: src/big.rs (200 matches) is capped.
+        let r = run_in(d.path(), Flavor::Rg, &["needle"]);
+        assert!(!r.text.contains(" 150: let v149"), "{}", r.text);
+        // --keep-top 2: def.rs and big.rs show every matching line, even
+        // past the budget; only later files are trimmed.
+        let r = run_in(d.path(), Flavor::Rg, &["--keep-top", "2", "-C1", "needle"]);
+        for i in [0usize, 99, 149, 199] {
+            let want = format!(" {}: let v{i} = needle_{i};", i + 1);
+            assert!(r.text.contains(&want), "{want} missing:\n{}", r.text);
+        }
+        assert!(!r.text.contains("big.rs\n +"), "{}", r.text);
+        // The flag is not passed to a real rg on fallback.
+        assert!(matches!(
+            parse_args(Flavor::Rg, &a(&["--keep-top", "3", "x"])),
+            Parsed::Spec(s) if s.keep_top == 3
+        ));
     }
 
     #[test]

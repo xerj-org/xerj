@@ -25,6 +25,7 @@ const MAX_LINE_CHARS: usize = 160;
 const MAX_DOCS: usize = 400;
 
 /// `path` of a compact entry's `loc` (`path:line` or `path`).
+#[cfg(test)]
 fn loc_path(entry: &Value) -> Option<&str> {
     loc_parts(entry).map(|(path, _)| path)
 }
@@ -344,7 +345,13 @@ mod tests {
             }})
         };
         let docs = vec![
-            section("code", 1, 2, "fn flush_segment() {\n}", ("flush_segment", 1)),
+            section(
+                "code",
+                1,
+                2,
+                "fn flush_segment() {\n}",
+                ("flush_segment", 1),
+            ),
             section("code@3", 3, 4, "fn flush_wal() {\n}", ("flush_wal", 3)),
         ];
         let mut hits = vec![json!({"loc": "src/index.rs:4", "lines": "4: }"})];

@@ -11,8 +11,8 @@ const { loopbackUrl } = require('../lib/hook.cjs');
 
 const HOOK_SRC = path.join(__dirname, '..', 'lib', 'hook.cjs');
 const USAGE = `usage:
-  npx xerj hooks install   [--mode hint|augment|redirect|rewrite|prefetch|prefetch,rewrite]
-                           [--url URL] [--prefix P]
+  npx xerj hooks install   [--mode prefetch,compact|hint|augment|redirect|prefetch|compact|rewrite|…]
+                           [--url URL] [--prefix P] [--prefetch-bytes N] [--prefetch-ms MS]
                            [--scope project|user] [--mcp NAME|none] [--max-redirects N]
                            [--no-session-start] [--node PATH] [--xerj-bin PATH] [--node-hint]
                            [--project-dir DIR] [--dry-run]
@@ -20,7 +20,9 @@ const USAGE = `usage:
   npx xerj hooks status    [--scope project|user] [--project-dir DIR]
 
 modes (all fail open; nothing happens unless the loopback node's autoindex catalog
-records a nonempty run covering the session folder):
+records a nonempty run covering the session folder). Default: prefetch,compact
+when a xerj binary is found (PATH or --xerj-bin), else hint. Nothing is denied
+or redirected unless you pick redirect or --grep deny.
   hint      advisory one-liner on Grep/Glob/3rd Read, once per 10 calls. Delegates to
             \`xerj init --hooks\` when a xerj binary is found (project scope), else
             installs the Node mirror of the same behaviour.
@@ -32,15 +34,19 @@ records a nonempty run covering the session folder):
   rewrite   PreToolUse Bash: \`rg …\`/\`grep …\` run as \`<xerj> rg …\` (updatedInput; same
             matches from disk, ranked, compact). PostToolUse Grep: a result over 1500
             bytes is replaced by the compact \`xerj rg\` rendering (updatedToolOutput).
-  prefetch  UserPromptSubmit: adds \`xerj def --brief\` + \`xerj find\` lines for the
-            prompt (<= 1400 bytes, labelled "verify with Read").
-  rewrite and prefetch need the xerj binary (found on PATH or --xerj-bin) and combine.
+  prefetch  UserPromptSubmit: adds the \`xerj prefetch\` block for the prompt: the MCP
+            xerj_search reply (ranked files, answer-ready lines), <= --prefetch-bytes
+            (6000) bytes, labelled "Verify with Read"; nothing after --prefetch-ms (3000).
+  compact   PostToolUse Grep: a result over 1500 chars is replaced by \`xerj rg --keep-top 3\`
+            (same matches; every matching line of the first three files kept) when
+            that is at least 15% smaller.
+  prefetch, compact and rewrite need the xerj binary (found on PATH or --xerj-bin) and combine.
   Every mode also adds a one-line SessionStart note unless --no-session-start.
 This npm package provides only \`hooks\`; the engine is the xerj binary
 (curl -fsSL https://xerj.org/get | sh).`;
 
 function parse(argv) {
-  const o = { mode: 'hint', url: process.env.XERJ_URL || 'http://127.0.0.1:9200', prefix: null, scope: 'project',
+  const o = { mode: null, prefetchBytes: null, prefetchMs: null, url: process.env.XERJ_URL || 'http://127.0.0.1:9200', prefix: null, scope: 'project',
     mcp: null, maxRedirects: 2, sessionStart: true, node: process.execPath, xerjBin: null, nodeHint: false,
     projectDir: process.cwd(), dryRun: false };
   const need = (i) => { if (argv[i + 1] === undefined) throw new Error(`${argv[i]} needs a value`); return argv[i + 1]; };
@@ -57,13 +63,16 @@ function parse(argv) {
       case '--node': o.node = need(i); i++; break;
       case '--xerj-bin': o.xerjBin = need(i); i++; break;
       case '--node-hint': o.nodeHint = true; break;
+      case '--prefetch-bytes': o.prefetchBytes = Number(need(i)); i++; break;
+      case '--prefetch-ms': o.prefetchMs = Number(need(i)); i++; break;
       case '--project-dir': o.projectDir = path.resolve(need(i)); i++; break;
       case '--dry-run': o.dryRun = true; break;
       default: throw new Error(`unknown argument ${a}`);
     }
   }
-  if (!['hint', 'augment', 'redirect', 'rewrite', 'prefetch', 'prefetch,rewrite', 'rewrite,prefetch'].includes(o.mode)) {
-    throw new Error('--mode must be hint, augment, redirect, rewrite, prefetch or prefetch,rewrite');
+  if (o.mode !== null) o.mode = normalizeMode(o.mode);
+  for (const n of ['prefetchBytes', 'prefetchMs']) {
+    if (o[n] !== null && (!Number.isInteger(o[n]) || o[n] < 0 || o[n] > 60000)) throw new Error(`--${n === 'prefetchMs' ? 'prefetch-ms' : 'prefetch-bytes'}: 0..60000`);
   }
   if (!['project', 'user'].includes(o.scope)) throw new Error('--scope must be project or user');
   if (o.prefix !== null && !/^[a-z0-9_-]{1,128}$/.test(o.prefix)) throw new Error('--prefix: lowercase letters, digits, - and _');
@@ -72,6 +81,16 @@ function parse(argv) {
   loopbackUrl(o.url); // throws on a non-loopback or non-http URL
   o.url = o.url.replace(/\/+$/, '');
   return o;
+}
+
+const LEGACY = ['hint', 'augment', 'redirect'];
+const BINARY = ['prefetch', 'compact', 'rewrite'];
+// One legacy mode alone, or any set of prefetch/compact/rewrite in a fixed order.
+function normalizeMode(m) {
+  const parts = [...new Set(String(m).split(',').filter(Boolean))];
+  if (parts.length === 1 && LEGACY.includes(parts[0])) return parts[0];
+  if (parts.length && parts.every((p) => BINARY.includes(p))) return BINARY.filter((p) => parts.includes(p)).join(',');
+  throw new Error('--mode must be hint, augment or redirect, or a comma list of prefetch, compact, rewrite');
 }
 
 const sq = (s) => `'${String(s).replace(/'/g, `'\\''`)}'`;
@@ -110,24 +129,31 @@ function command(o, mcp) {
   if (mcp) parts.push('--mcp', mcp);
   if (o.mode === 'redirect') parts.push('--max-redirects', String(o.maxRedirects));
   if (usesBinary(o)) parts.push('--xerj-cmd', sq(o.xerjCmd));
+  if (modeHas(o, 'prefetch') && o.prefetchBytes !== null) parts.push('--prefetch-bytes', String(o.prefetchBytes));
+  if (modeHas(o, 'prefetch') && o.prefetchMs !== null) parts.push('--prefetch-ms', String(o.prefetchMs));
   return parts.join(' ');
 }
 
-const usesBinary = (o) => /rewrite|prefetch/.test(o.mode);
+const modeHas = (o, m) => String(o.mode).split(',').includes(m);
+const usesBinary = (o) => BINARY.some((m) => modeHas(o, m));
+// Seconds the host waits for the hook: above the hook's own watchdog.
+const hookTimeout = (o) => {
+  if (!usesBinary(o)) return 3;
+  const ms = modeHas(o, 'prefetch') ? (o.prefetchMs ?? 3000) : 0;
+  return Math.max(6, Math.ceil((ms + 2500) / 1000));
+};
 
 function groupsFor(o, mcp, withToolHook) {
-  const hook = { type: 'command', command: command(o, mcp), timeout: usesBinary(o) ? 6 : 3 };
+  const hook = { type: 'command', command: command(o, mcp), timeout: hookTimeout(o) };
   const g = [];
   if (o.sessionStart) g.push(['SessionStart', { hooks: [hook] }]);
   if (withToolHook) {
     if (o.mode === 'hint') g.push(['PreToolUse', { matcher: 'Grep|Glob|Read', hooks: [hook] }]);
     if (o.mode === 'augment') g.push(['PostToolUse', { matcher: 'Grep|Glob|Bash', hooks: [hook] }]);
     if (o.mode === 'redirect') g.push(['PreToolUse', { matcher: 'Grep|Glob', hooks: [hook] }]);
-    if (o.mode.includes('rewrite')) {
-      g.push(['PreToolUse', { matcher: 'Bash', hooks: [hook] }]);
-      g.push(['PostToolUse', { matcher: 'Grep', hooks: [hook] }]);
-    }
-    if (o.mode.includes('prefetch')) g.push(['UserPromptSubmit', { hooks: [hook] }]);
+    if (modeHas(o, 'rewrite')) g.push(['PreToolUse', { matcher: 'Bash', hooks: [hook] }]);
+    if (modeHas(o, 'rewrite') || modeHas(o, 'compact')) g.push(['PostToolUse', { matcher: 'Grep', hooks: [hook] }]);
+    if (modeHas(o, 'prefetch')) g.push(['UserPromptSubmit', { hooks: [hook] }]);
   }
   return g;
 }
@@ -145,6 +171,13 @@ function install(o, log) {
   const cur = S.readSettings(file);
   const mcp = o.mcp === 'none' ? null : (o.mcp || detectMcp(o.projectDir));
   let nodeToolHook = true;
+  if (o.mode === null) {
+    // Default: prefetch the ranked reply before the first turn and compact
+    // large Grep results; nothing is denied or rewritten. Without the binary
+    // only the advisory hint is possible.
+    o.mode = findXerj(o.xerjBin) ? 'prefetch,compact' : 'hint';
+    log(`mode ${o.mode} (default${o.mode === 'hint' ? '; no xerj binary found, so prefetch,compact is not available' : ''})`);
+  }
   if (usesBinary(o)) {
     const bin = findXerj(o.xerjBin);
     if (!bin) throw new Error(`--mode ${o.mode} needs the xerj binary: put it on PATH or pass --xerj-bin`);
@@ -221,4 +254,4 @@ function main(argv) {
 }
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
-module.exports = { main, parse, command, groupsFor, detectMcp };
+module.exports = { main, parse, command, groupsFor, detectMcp, normalizeMode, hookTimeout };

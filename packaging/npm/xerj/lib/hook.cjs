@@ -2,19 +2,26 @@
 'use strict';
 // XERJ agent hooks for Claude Code: one self-contained file, zero dependencies.
 //
-//   node hook.cjs --mode hint|augment|redirect|rewrite|prefetch[,…] --url http://127.0.0.1:9200
+//   node hook.cjs --mode hint|augment|redirect|prefetch|compact|rewrite[,…] --url http://127.0.0.1:9200
 //                 [--prefix P] [--mcp NAME] [--xerj-cmd CMD] [--max-redirects N]
 //                 [--cap BYTES] [--k N] [--grep compact|deny|off] [--budget CHARS]
+//                 [--prefetch-bytes N] [--prefetch-ms MS]
 //
-// `rewrite` and `prefetch` combine with each other (`--mode prefetch,rewrite`):
-//   * rewrite: PreToolUse Bash `rg …`/`grep …` (alone, in a `&&`/`;` chain, or
-//     piped only into `head`) becomes `<xerj-cmd> rg …` via updatedInput — same
-//     matches read from disk, compact ranked output (engine tinygrep.rs). The
-//     built-in Grep tool is compacted after it runs (PostToolUse
-//     updatedToolOutput, `--grep compact`) or denied with the equivalent
-//     command (`--grep deny`).
-//   * prefetch: UserPromptSubmit runs `xerj find` + `xerj def --brief` on the
-//     prompt and adds the top ranked path:line lines (≤ --cap bytes) as context.
+// `prefetch`, `compact` and `rewrite` combine (`--mode prefetch,compact` is
+// what `npx xerj hooks install` picks when it finds the xerj binary):
+//   * prefetch: UserPromptSubmit runs `xerj prefetch` on the prompt: the MCP
+//     xerj_search reply (file-ranked, hybrid on a trained embedder, answer-
+//     ready lines for the first files) as a labelled block of at most
+//     --prefetch-bytes (6000) bytes; nothing when it takes over --prefetch-ms
+//     (3000) ms. In the rc.106 search review, injecting this reply before
+//     the first turn cut billed input 19-41% against grep.
+//   * compact: PostToolUse Grep: a result over --budget chars is replaced by
+//     `xerj rg --keep-top 3` (same matches read from disk, ranked; the first
+//     three files keep every matching line) when that is >= 15% smaller.
+//   * rewrite: compact, plus PreToolUse Bash `rg …`/`grep …` (alone, in a
+//     `&&`/`;` chain, or piped only into `head`) becomes `<xerj-cmd> rg …` via
+//     updatedInput. `--grep deny` denies Grep with the equivalent command
+//     instead of compacting it; `--grep off` leaves Grep alone.
 //
 // Reads one hook event (JSON) on stdin and prints at most one JSON object.
 // Every error, timeout, offline node, unindexed root or malformed input
@@ -46,13 +53,18 @@ const MAX_BODY = 512 * 1024;
 const MAX_SESSIONS = 64;
 const HINT_INTERVAL = 10;
 const PREFIX_RE = /^[a-z0-9_-]{1,128}$/;
-const MODES = ['hint', 'augment', 'redirect', 'rewrite', 'prefetch'];
-const PREFETCH_WATCHDOG_MS = 4500; // prefetch spawns the xerj binary (find + def)
+const MODES = ['hint', 'augment', 'redirect', 'rewrite', 'prefetch', 'compact'];
+const BINARY_MODES = ['rewrite', 'prefetch', 'compact'];
+const PREFETCH_WATCHDOG_MS = 4500; // the modes that spawn the xerj binary
 const XERJ_RUN_MS = 3500;
+const PREFETCH_BYTES = 6000;       // `xerj prefetch --budget`
+const PREFETCH_MS = 3000;          // `xerj prefetch --timeout-ms`
+const KEEP_TOP = 3;                // `xerj rg --keep-top`: files that keep every matching line
 
 function parseArgs(argv) {
   const o = { mode: 'hint', url: process.env.XERJ_URL || 'http://127.0.0.1:9200', prefix: null,
-    mcp: null, xerjCmd: 'xerj', maxRedirects: 2, cap: 1200, k: 5, grep: 'compact', budget: 1500 };
+    mcp: null, xerjCmd: 'xerj', maxRedirects: 2, cap: 1200, k: 5, grep: 'compact', budget: 1500,
+    prefetchBytes: PREFETCH_BYTES, prefetchMs: PREFETCH_MS };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i], v = argv[i + 1];
     switch (a) {
@@ -66,6 +78,8 @@ function parseArgs(argv) {
       case '--k': o.k = Number(v); i++; break;
       case '--grep': o.grep = v; i++; break;
       case '--budget': o.budget = Number(v); i++; break;
+      case '--prefetch-bytes': o.prefetchBytes = Number(v); i++; break;
+      case '--prefetch-ms': o.prefetchMs = Number(v); i++; break;
       default: break; // unknown flags are ignored (forward compatible)
     }
   }
@@ -77,8 +91,8 @@ function parseArgs(argv) {
   if (o.prefix !== null && !PREFIX_RE.test(o.prefix)) throw new Error('prefix');
   if (o.mcp !== null && !/^[A-Za-z0-9_-]{1,64}$/.test(o.mcp)) throw new Error('mcp');
   if (o.xerjCmd === '-' && !o.mcp && o.mode !== 'augment') throw new Error('hint/redirect must name a tool');
-  if ((o.modes.has('rewrite') || o.modes.has('prefetch')) && (o.xerjCmd === '-' || !o.xerjCmd)) throw new Error('rewrite/prefetch need --xerj-cmd');
-  for (const n of ['maxRedirects', 'cap', 'k', 'budget']) if (!Number.isInteger(o[n]) || o[n] < 0) throw new Error(n);
+  if (BINARY_MODES.some((m) => o.modes.has(m)) && (o.xerjCmd === '-' || !o.xerjCmd)) throw new Error('prefetch/compact/rewrite need --xerj-cmd');
+  for (const n of ['maxRedirects', 'cap', 'k', 'budget', 'prefetchBytes', 'prefetchMs']) if (!Number.isInteger(o[n]) || o[n] < 0) throw new Error(n);
   return o;
 }
 
@@ -386,16 +400,17 @@ function runXerj(o, args, cwd, ms = XERJ_RUN_MS) {
   });
 }
 
-// --- prefetch: prompt -> ranked path:line lines ------------------------------
+// --- prefetch: prompt -> the xerj_search reply -------------------------------
 const STOP = new Set(['what', 'which', 'when', 'where', 'does', 'that', 'this', 'with', 'from', 'into', 'have',
   'there', 'their', 'about', 'would', 'should', 'could', 'after', 'before', 'value', 'actually', 'really']);
 
 function promptQuery(prompt) {
   if (typeof prompt !== 'string') return '';
   let p = prompt;
+  // A benchmark-style prompt is rules + "QUESTION: ..."; a normal prompt is the question itself.
   const m = /(?:^|\n)\s*(?:QUESTION|TASK|Question|Task)\s*:\s*([\s\S]+)$/.exec(p);
   if (m) p = m[1];
-  return p.replace(/\s+/g, ' ').trim().slice(0, 400);
+  return p.replace(/\s+/g, ' ').trim().slice(0, 1200);
 }
 
 function identifiers(q) {
@@ -411,35 +426,19 @@ function identifiers(q) {
   return out;
 }
 
-function stripFooter(text) {
-  return text.split('\n').filter((l) => l.trim() && !l.startsWith('-- ')).join('\n');
-}
-
+// `xerj prefetch` prints the MCP xerj_search reply as one labelled block (or
+// nothing), already inside --budget bytes and --timeout-ms: one ranking,
+// shared with `xerj search` and the MCP tool (xerj-mcp search_cli.rs).
 async function prefetchBlock(o, cov, cwd, prompt) {
   const q = promptQuery(prompt);
   if (q.split(/\s+/).filter((w) => w.length > 2).length < 2 && !identifiers(q).length) return null;
-  const common = ['--prefix', cov.prefix, '--url', o.url];
-  const jobs = [runXerj(o, ['find', ...common, '-k', String(Math.max(o.k, 1)), '--budget', String(o.cap), q], cwd)];
-  for (const id of identifiers(q)) jobs.push(runXerj(o, ['def', '--brief', ...common, '-k', '2', '--budget', '400', id], cwd));
-  const [find, ...defs] = await Promise.all(jobs);
-  const lines = [];
-  const ids = identifiers(q);
-  defs.forEach((d, i) => {
-    if (d.code !== 0) return;
-    // A definition line must name the identifier; the index's nearest match otherwise is noise.
-    for (const l of stripFooter(d.out).split('\n')) if (l.includes(ids[i])) lines.push(`def ${l}`);
-  });
-  if (find.code === 0) lines.push(...stripFooter(find.out).split('\n'));
-  const seen = new Set();
-  let out = `XERJ pre-retrieved for this prompt (index ${cov.prefix}, ranked; verify with Read before citing):`;
-  for (const l of lines) {
-    const key = (l.replace(/^def /, '').match(/^\S+:\d+/) || [l])[0];
-    if (!l.trim() || seen.has(key)) continue;
-    seen.add(key);
-    if (Buffer.byteLength(out + '\n' + l) > o.cap) break;
-    out += '\n' + l;
-  }
-  return out.includes('\n') ? out : null;
+  const args = ['prefetch', '--prefix', cov.prefix, '--url', o.url, '--budget', String(o.prefetchBytes),
+    '--timeout-ms', String(o.prefetchMs), '--', q];
+  const r = await runXerj(o, args, cwd, o.prefetchMs + 700);
+  if (r.code !== 0) return null;
+  const text = r.out.trim();
+  if (!text || Buffer.byteLength(text) > o.prefetchBytes) return null;
+  return text;
 }
 
 // --- per-session state (hashed) ---------------------------------------------
@@ -504,10 +503,12 @@ async function handle(o, ev, metrics) {
   if (event === 'SessionStart') {
     const cov = await catalog(base, cwd, o.prefix);
     if (!cov) return 'not-indexed';
-    if (o.modes.has('rewrite') || o.modes.has('prefetch')) {
+    if (BINARY_MODES.some((m) => o.modes.has(m))) {
       const x = sq(o.xerjCmd);
       const parts = [`XERJ index "${cov.prefix}" covers this folder.`];
       if (o.modes.has('rewrite')) parts.push(`rg/grep in Bash run as ${x} rg (same matches from disk, ranked, compact; --budget N or --all for more).`);
+      else if (o.modes.has('compact') && o.grep === 'compact') parts.push('Large Grep results come back ranked and compacted (every matching line of the first files kept).');
+      if (o.modes.has('prefetch')) parts.push(`Ranked lines: ${x} search <words>.`);
       parts.push(`Concepts: ${x} find <words>; symbols: ${x} def --brief NAME; uses: ${x} refs NAME.`);
       emit(event, { additionalContext: parts.join(' ') }, metrics);
       return 'session-line';
@@ -529,7 +530,7 @@ async function handle(o, ev, metrics) {
     emit(event, { additionalContext: text }, metrics);
     return 'prefetch';
   }
-  if (o.modes.has('rewrite') && (event === 'PreToolUse' || event === 'PostToolUse')) {
+  if ((o.modes.has('rewrite') || o.modes.has('compact')) && (event === 'PreToolUse' || event === 'PostToolUse')) {
     return handleRewrite(o, ev, event, tool, input, base, cwd, metrics);
   }
   if (event === 'PreToolUse' && o.mode === 'hint') {
@@ -598,6 +599,7 @@ async function handle(o, ev, metrics) {
 
 async function handleRewrite(o, ev, event, tool, input, base, cwd, metrics) {
   if (event === 'PreToolUse' && tool === 'Bash') {
+    if (!o.modes.has('rewrite')) return 'unmatched';
     const next = rewriteBash(input.command, o.xerjCmd);
     if (!next) return 'no-rewrite';
     const cov = await catalog(base, cwd, o.prefix);
@@ -626,7 +628,10 @@ async function handleRewrite(o, ev, event, tool, input, base, cwd, metrics) {
     if (Buffer.byteLength(orig) <= o.budget) return 'small-enough';
     const cov = await catalog(base, cwd, o.prefix);
     if (!cov) return 'not-indexed';
-    const r = await runXerj(o, ['rg', '--budget', String(o.budget), ...args], cwd);
+    // --keep-top: the first files keep every matching line (only their
+    // context and later files are trimmed), so the line that answers is not
+    // hidden behind "+N more" in a long Markdown file.
+    const r = await runXerj(o, ['rg', '--budget', String(o.budget), '--keep-top', String(KEEP_TOP), ...args], cwd);
     // Replace only for a real saving (>= 15%): a near-equal swap just reorders.
     if (r.code !== 0 || !r.out.trim() || Buffer.byteLength(r.out) > 0.85 * Buffer.byteLength(orig)) return 'not-smaller';
     const out = JSON.stringify({ hookSpecificOutput: { hookEventName: event, updatedToolOutput:
@@ -659,7 +664,11 @@ async function main() {
   const t0 = process.hrtime.bigint();
   const metrics = { ts: new Date().toISOString(), bytes: 0, stdout: 0 };
   let wd = WATCHDOG_MS;
-  try { const pre = parseArgs(process.argv.slice(2)); if (pre.modes.has('prefetch') || pre.modes.has('rewrite')) wd = PREFETCH_WATCHDOG_MS; } catch { /* parse again below */ }
+  try {
+    const pre = parseArgs(process.argv.slice(2));
+    if (BINARY_MODES.some((m) => pre.modes.has(m))) wd = PREFETCH_WATCHDOG_MS;
+    if (pre.modes.has('prefetch')) wd = Math.max(wd, pre.prefetchMs + CATALOG_MS + 1200);
+  } catch { /* parse again below */ }
   const watchdog = setTimeout(() => { metrics.outcome = 'watchdog'; logMetrics(metrics); process.exit(0); }, wd);
   try {
     const o = parseArgs(process.argv.slice(2));
@@ -676,4 +685,4 @@ async function main() {
 
 if (require.main === module) main();
 module.exports = { parseArgs, coveringPrefix, regexWords, globWords, bashPattern, shellWords, render, locate, toolLine, loopbackUrl,
-  rewriteBash, grepArgs, promptQuery, identifiers, splitTop };
+  rewriteBash, grepArgs, promptQuery, identifiers, splitTop, BINARY_MODES, PREFETCH_BYTES, PREFETCH_MS };

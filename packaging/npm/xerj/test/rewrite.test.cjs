@@ -46,8 +46,11 @@ test('prefetch query and identifiers', () => {
   assert.deepEqual(H.identifiers('a kNN query with HNSW and num_candidates'), ['num_candidates']);
 });
 
-test('parseArgs: modes combine only as rewrite/prefetch', () => {
+test('parseArgs: modes combine only as prefetch/compact/rewrite', () => {
   assert.ok(H.parseArgs(['--mode', 'prefetch,rewrite', '--xerj-cmd', X]).modes.has('rewrite'));
+  assert.ok(H.parseArgs(['--mode', 'prefetch,compact', '--xerj-cmd', X]).modes.has('compact'));
+  assert.throws(() => H.parseArgs(['--mode', 'compact', '--xerj-cmd', '-']));
+  assert.throws(() => H.parseArgs(['--mode', 'prefetch', '--prefetch-ms', 'x', '--xerj-cmd', X]));
   assert.throws(() => H.parseArgs(['--mode', 'redirect,rewrite', '--xerj-cmd', X]));
   assert.throws(() => H.parseArgs(['--mode', 'rewrite', '--xerj-cmd', '-']));
   assert.throws(() => H.parseArgs(['--mode', 'rewrite', '--grep', 'maybe', '--xerj-cmd', X]));
@@ -60,7 +63,10 @@ function fakeXerj(dir) {
 case "$1" in
   find) echo "src/a.rs:12 [function needle_fn]  fn needle_fn() {}"; echo "docs/x.md:3  needle docs"; echo "-- 2 hits (lexical index). More: ..."; exit 0;;
   def) echo "src/a.rs:12 function fn needle_fn() {}"; echo "-- 1 definition(s)"; exit 0;;
-  rg) echo "src/a.rs"; echo " 12: fn needle_fn() {}"; exit 0;;
+  rg) shift; echo "$@" > "$(dirname "$0")/rg.args"; echo "src/a.rs"; echo " 12: fn needle_fn() {}"; exit 0;;
+  prefetch) shift; echo "$@" > "$(dirname "$0")/prefetch.args"
+    if [ -n "$FAKE_PREFETCH_SLEEP" ]; then sleep "$FAKE_PREFETCH_SLEEP"; fi
+    printf 'XERJ index search for this request (index prefix ax, hybrid). Verify with Read before citing.\n\nsrc/a.rs  (function needle_fn)\n  12: fn needle_fn() {}\n  13:     call_it();\n'; exit 0;;
 esac
 exit 2
 `, { mode: 0o755 });
@@ -117,18 +123,40 @@ test('Grep: deny names the equivalent command; compact replaces a large result',
   assert.equal((await runHook(['--mode', 'rewrite', '--url', node.url, '--xerj-cmd', bin], small, env)).out, '');
 });
 
-test('prefetch adds a capped, labelled block of def + find lines', async (t) => {
+test('prefetch injects the `xerj prefetch` block with its byte and time budgets', async (t) => {
   const { root, bin, node, env } = await setup(t);
   const ev = { hook_event_name: 'UserPromptSubmit', session_id: 's', cwd: root,
     prompt: 'Rules...\nQUESTION: where is needle_fn defined and what calls it?' };
-  const r = await runHook(['--mode', 'prefetch', '--url', node.url, '--xerj-cmd', bin, '--cap', '1200'], ev, env);
+  const r = await runHook(['--mode', 'prefetch', '--url', node.url, '--xerj-cmd', bin], ev, env);
   const ctx = r.json.hookSpecificOutput.additionalContext;
-  assert.match(ctx, /^XERJ pre-retrieved/);
-  assert.match(ctx, /verify with Read/);
-  assert.match(ctx, /def src\/a\.rs:12/);
-  assert.match(ctx, /docs\/x\.md:3/);
-  assert.equal(ctx.split('\n').filter((l) => l.includes('src/a.rs:12')).length, 1, 'def and find duplicate collapsed');
-  assert.ok(!ctx.includes('-- '), 'footers stripped');
-  const tight = await runHook(['--mode', 'prefetch', '--url', node.url, '--xerj-cmd', bin, '--cap', '150'], ev, env);
-  assert.ok(Buffer.byteLength(tight.json.hookSpecificOutput.additionalContext) <= 150);
+  assert.match(ctx, /^XERJ index search for this request/);
+  assert.match(ctx, /Verify with Read/);
+  assert.match(ctx, /12: fn needle_fn\(\) \{\}/);
+  const argv = fs.readFileSync(path.join(path.dirname(bin), 'prefetch.args'), 'utf8').trim();
+  assert.equal(argv, `--prefix ax --url ${node.url} --budget 6000 --timeout-ms 3000 -- where is needle_fn defined and what calls it?`);
+  await runHook(['--mode', 'prefetch', '--url', node.url, '--xerj-cmd', bin, '--prefetch-bytes', '4000', '--prefetch-ms', '1500'], ev, env);
+  assert.match(fs.readFileSync(path.join(path.dirname(bin), 'prefetch.args'), 'utf8'), /--budget 4000 --timeout-ms 1500 /);
+  // A block over the byte budget is dropped, not cut.
+  const tight = await runHook(['--mode', 'prefetch', '--url', node.url, '--xerj-cmd', bin, '--prefetch-bytes', '50'], ev, env);
+  assert.equal(tight.out, '');
+  // Over the time budget: nothing, and the hook still exits 0 promptly.
+  const slow = await runHook(['--mode', 'prefetch', '--url', node.url, '--xerj-cmd', bin, '--prefetch-ms', '300'], ev, { ...env, FAKE_PREFETCH_SLEEP: '3' });
+  assert.equal(slow.code, 0); assert.equal(slow.out, '');
+  assert.ok(slow.ms < 2500, `${slow.ms} ms`);
+  // One-word prompts are skipped.
+  const short = await runHook(['--mode', 'prefetch', '--url', node.url, '--xerj-cmd', bin], { ...ev, prompt: 'hi' }, env);
+  assert.equal(short.out, '');
+});
+
+test('compact mode compacts Grep with --keep-top and leaves Bash alone', async (t) => {
+  const { root, bin, node, env } = await setup(t);
+  const bash = { hook_event_name: 'PreToolUse', session_id: 's', cwd: root, tool_name: 'Bash', tool_input: { command: 'rg -n needle_fn src' } };
+  assert.equal((await runHook(['--mode', 'prefetch,compact', '--url', node.url, '--xerj-cmd', bin], bash, env)).out, '');
+  const big = 'docs/long.md:12:needle_fn mentioned\n'.repeat(200);
+  const post = { hook_event_name: 'PostToolUse', session_id: 's', cwd: root, tool_name: 'Grep',
+    tool_input: { pattern: 'needle_fn', output_mode: 'content' },
+    tool_response: { mode: 'content', numFiles: 0, filenames: [], content: big, numLines: 200 } };
+  const c = await runHook(['--mode', 'prefetch,compact', '--url', node.url, '--xerj-cmd', bin], post, env);
+  assert.equal(c.json.hookSpecificOutput.updatedToolOutput.content, 'src/a.rs\n 12: fn needle_fn() {}');
+  assert.match(fs.readFileSync(path.join(path.dirname(bin), 'rg.args'), 'utf8'), /^--budget 1500 --keep-top 3 -e needle_fn/);
 });

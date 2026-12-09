@@ -213,6 +213,7 @@ fn is_top_level_command(arg: &str) -> bool {
         arg,
         "index"
             | "search"
+            | "prefetch"
             | "batch-search"
             | "eval"
             | "sessions"
@@ -4941,6 +4942,19 @@ async fn async_main() -> Result<()> {
             .await
             .unwrap_or(1);
         std::process::exit(code);
+    }
+    if matches!(argv1.as_deref(), Some("search") | Some("prefetch")) {
+        // rc.106: plain `xerj search` is the MCP xerj_search path (compact,
+        // hybrid on a trained embedder, answer-ready lines); `--raw`,
+        // `--json`, `--full` and `--all-terms-first` keep the old output.
+        // `xerj prefetch` is the same reply under a byte and time budget.
+        let args = xerj_common::argv::args_after_subcommand();
+        let prefetch = argv1.as_deref() == Some("prefetch");
+        let help_raw =
+            args.iter().any(|a| a == "--raw") && args.iter().any(|a| a == "--help" || a == "-h");
+        if prefetch || (!xerj_mcp::wants_raw_search(&args) && !help_raw) {
+            std::process::exit(xerj_mcp::run_search_cli(&args, prefetch).await);
+        }
     }
     if matches!(argv1.as_deref(), Some("search")) {
         let code = tokio::task::spawn_blocking(xerj_autoindex::search::run_search_cli)

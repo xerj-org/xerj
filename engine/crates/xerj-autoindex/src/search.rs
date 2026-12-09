@@ -16,11 +16,14 @@ use serde_json::{json, Value};
 use xerj_common::xccode::demote_catalog_noise;
 
 const USAGE: &str = "\
-xerj search — retrieve code from a running XERJ node (reference coding, no scripts)
-Default ranking is lexical: it matches the words you typed, and it is not a neural reading of the code.
+xerj search --raw — the pre-rc.106 output: one lexical request, passages
+This ranking is lexical: it matches the words you typed, and it is not a neural reading of the code.
+Without --raw (and without --json, --full or --all-terms-first), `xerj search`
+prints the MCP xerj_search reply instead: one entry per file, hybrid on a
+trained embedder, answer-ready lines (see `xerj search --help`).
 
 USAGE:
-    xerj search [OPTIONS] \"<what you need, in plain words>\"
+    xerj search --raw [OPTIONS] \"<what you need, in plain words>\"
 
 OPTIONS:
     --url <U>       node endpoint (default $XERJ_URL or http://localhost:9200)
@@ -1375,6 +1378,9 @@ fn parse_search_cli(
             "--full" => full = parse_count_arg("--full", it.next())?,
             "--json" => as_json = true,
             "--all-terms-first" => all_terms_first = true,
+            // rc.106: plain `xerj search` prints the MCP xerj_search reply
+            // (xerj-mcp search_cli.rs); `--raw` selects this output.
+            "--raw" => {}
             // Read by feedback::enabled from the raw argv. Accepted so
             // `xerj search --disable-feedback` is not an unexpected argument.
             "--disable-feedback" => {}
@@ -2009,9 +2015,9 @@ mod tests {
     }
 
     #[test]
-    fn help_says_the_default_ranking_is_lexical() {
+    fn help_says_the_raw_ranking_is_lexical() {
         assert!(
-            USAGE.contains("Default ranking is lexical") && USAGE.contains("not a neural reading"),
+            USAGE.contains("This ranking is lexical") && USAGE.contains("not a neural reading"),
             "{USAGE}"
         );
     }

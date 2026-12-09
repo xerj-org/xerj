@@ -123,6 +123,7 @@ mod hub;
 mod hybrid;
 mod map;
 mod references;
+mod search_cli;
 mod status;
 mod token_budget;
 mod vectors;
@@ -383,6 +384,8 @@ fn resolve_auth(
         None => (None, None),
     }
 }
+
+pub use search_cli::{run_search_cli, wants_raw_search};
 
 /// Library entry point. `args` are the arguments *after* the subcommand
 /// (`xerj mcp <args>`) or after the program name (`xerj-mcp <args>`).
