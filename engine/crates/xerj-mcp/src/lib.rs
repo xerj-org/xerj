@@ -122,6 +122,7 @@ mod http;
 mod hub;
 mod hybrid;
 mod map;
+mod memory_prefetch;
 mod references;
 mod search_cli;
 mod status;

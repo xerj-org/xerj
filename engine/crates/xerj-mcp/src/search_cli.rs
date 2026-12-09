@@ -69,6 +69,12 @@ OPTIONS:
     -k, --size <N>     files to ask for (default 8)
     --budget <BYTES>   byte cap of the printed block (default 6000)
     --timeout-ms <MS>  time budget (default 3000); on expiry nothing is printed
+    --memory <NS>      recall the agent-memory namespace NS (POST /_memory/NS/_recall)
+                       instead of searching an index: the saved memories that match the
+                       prompt, verbatim under their source and save time, best first; a
+                       memory over the budget is cut to its lines that share words with
+                       the prompt. The label says when every saved memory is shown.
+                       -k defaults to 8; --mode hybrid fuses BM25 and semantic recall.
 ";
 
 /// Default byte budget of a prefetch block.
@@ -93,6 +99,8 @@ struct Options {
     budget: usize,
     timeout_ms: u64,
     help: bool,
+    /// `xerj prefetch --memory NS`: recall this memory namespace instead.
+    memory: Option<String>,
 }
 
 /// Do these `xerj search` arguments ask for the pre-rc.106 output?
@@ -140,6 +148,7 @@ fn parse(args: &[String], prefetch: bool) -> Result<Options, String> {
             "--mode" => o.mode = value(),
             "--budget" => o.budget = num(flag, value().as_ref())? as usize,
             "--timeout-ms" => o.timeout_ms = num(flag, value().as_ref())?,
+            "--memory" if prefetch => o.memory = value(),
             "--disable-feedback" => {}
             "-" if prefetch => {
                 let mut s = String::new();
@@ -166,6 +175,11 @@ fn parse(args: &[String], prefetch: bool) -> Result<Options, String> {
     if o.prefix.is_some() && o.index.is_some() {
         return Err("pass either --prefix or --index, not both".into());
     }
+    if o.memory.is_some() && (o.prefix.is_some() || o.index.is_some()) {
+        return Err(
+            "--memory recalls a memory namespace; it does not take --prefix or --index".into(),
+        );
+    }
     Ok(o)
 }
 
@@ -188,7 +202,7 @@ fn tool_args(o: &Options) -> Value {
 }
 
 /// Clip `s` to at most `max` bytes on a char boundary.
-fn clip_bytes(s: &str, max: usize) -> &str {
+pub(crate) fn clip_bytes(s: &str, max: usize) -> &str {
     if s.len() <= max {
         return s;
     }
@@ -390,6 +404,7 @@ async fn search_with_fallback(ctx: &Ctx, o: &Options, prefetch: bool) -> Result<
         budget: o.budget,
         timeout_ms: o.timeout_ms,
         help: false,
+        memory: None,
     };
     let second = search_once(ctx, &bm25);
     tokio::pin!(second);
@@ -492,6 +507,25 @@ pub async fn run_search_cli(args: &[String], prefetch: bool) -> i32 {
         base_url: base_url.clone(),
         auth,
     };
+    if let Some(ns) = o.memory.as_deref() {
+        // `xerj prefetch --memory NS` (parse() accepts --memory only for prefetch).
+        let k = o.size.unwrap_or(crate::memory_prefetch::MEMORY_DEFAULT_K);
+        let hybrid = o.mode.as_deref() == Some("hybrid");
+        let fut = crate::memory_prefetch::memory_block(&ctx, ns, &o.query, k, hybrid, o.budget);
+        let r = if o.timeout_ms > 0 {
+            tokio::time::timeout(Duration::from_millis(o.timeout_ms), fut)
+                .await
+                .unwrap_or_else(|_| Err("timeout".into()))
+        } else {
+            fut.await
+        };
+        if let Ok(text) = r {
+            if !text.is_empty() {
+                println!("{text}");
+            }
+        }
+        return 0;
+    }
     let fut = search_with_fallback(&ctx, &o, prefetch);
     let reply = if o.timeout_ms > 0 {
         match tokio::time::timeout(Duration::from_millis(o.timeout_ms), fut).await {
@@ -569,6 +603,10 @@ mod tests {
         assert_eq!(p.query, "q words");
         assert!(parse(&a(&["--bogus", "x"]), false).is_err());
         assert!(parse(&a(&["--prefix", "a", "--index", "b", "x"]), false).is_err());
+        let m = parse(&a(&["--memory", "mem-ab12", "who", "owns"]), true).unwrap();
+        assert_eq!(m.memory.as_deref(), Some("mem-ab12"));
+        assert!(parse(&a(&["--memory", "n", "--prefix", "ax", "q"]), true).is_err());
+        assert!(parse(&a(&["--memory", "n", "q"]), false).is_err());
         assert!(wants_raw_search(&a(&["--json", "x"])));
         assert!(wants_raw_search(&a(&["--full=300", "x"])));
         assert!(!wants_raw_search(&a(&["-k", "3", "x"])));

@@ -9,7 +9,8 @@ requires Node 18 or later and has no runtime dependencies. It is unpublished
 ```sh
 npx xerj hooks install --dry-run                  # print the settings it would write
 npx xerj hooks install                            # default: prefetch,compact (hint without a xerj binary)
-npx xerj hooks install --mode augment             # or hint | redirect | prefetch | compact | rewrite (the last three combine)
+npx xerj hooks install --mode augment             # or hint | redirect | prefetch | compact | rewrite | memory (the last four combine)
+npx xerj hooks install --mode prefetch,compact,memory --memory-dir notes   # plus agent memory with no tool call
 npx xerj hooks status
 npx xerj hooks uninstall
 ```
@@ -19,7 +20,9 @@ Options: `--url` (loopback node only; default `$XERJ_URL` or `http://127.0.0.1:9
 `--scope project|user`, `--mcp NAME|none` (by default it is detected from
 `.mcp.json`), `--max-redirects N` (default 2), `--no-session-start`, `--node PATH`,
 `--xerj-bin PATH`, `--node-hint`, `--prefetch-bytes N` (default 6000),
-`--prefetch-ms MS` (default 3000).
+`--prefetch-ms MS` (default 3000), `--memory-dir DIR` (default `notes`, relative to
+the session folder), `--memory-ns NS` (default `mem-` + 16 hex of sha256 of the
+memory dir's real path).
 
 **Default.** With a `xerj` binary on `PATH` (or `--xerj-bin`), install picks
 `prefetch,compact`: the ranked `xerj_search` reply goes in front of the first
@@ -42,6 +45,7 @@ Two prefixes on the same root count as ambiguous, and the hook stays silent unle
 | `rewrite` | PreToolUse on Bash; PostToolUse on Grep | Bash `rg …` / `grep …` (alone, in a `&&`/`;` chain, or piped only into `head`) becomes `<xerj> rg …` through `updatedInput`, with no permission decision, so your allow rules judge the rewritten command (allow `Bash(/abs/path/xerj:*)`). Same matches, read from disk; ranked, compact output under 1500 chars. A Grep-tool result over the budget is replaced by the compact rendering (`updatedToolOutput`) when that is at least 15% smaller; paged calls (`offset`) are left alone. `--grep deny` denies Grep with the equivalent command instead; `--grep off` leaves it. |
 | `prefetch` | UserPromptSubmit | `additionalContext`: the `xerj prefetch` block for the prompt, which is the MCP `xerj_search` reply (files ranked, hybrid on a trained embedder, answer-ready lines for the first three files) printed as `path` + `N: text` lines, at most `--prefetch-bytes` (6000) bytes and labelled "Verify with Read". If the binary does not answer within `--prefetch-ms` (3000), nothing is injected. In the rc.106 search review (docs/research/rc106-search-review.md), injecting this reply cut billed input 19–41% against the grep arm (60 runs, Sonnet and Haiku). |
 | `compact` | PostToolUse on Grep | A Grep result over 1500 chars is replaced by `xerj rg --keep-top 3` when that is at least 15% smaller. The matches are the same, read from disk and ranked. The first three files keep every matching line, so only their context lines and the later files are trimmed. |
+| `memory` | PostToolUse on Write, Edit, MultiEdit; UserPromptSubmit | Capture: a file the agent writes under `--memory-dir` is stored in the node's `/_memory/{ns}` namespace (one memory per file, upserted on every edit, `metadata.path` and `saved_at`); the hook prints nothing. Recall: `additionalContext` is the `xerj prefetch --memory NS` block for the prompt, the saved memories that match it, verbatim under their source and save time, best first, at most `--prefetch-bytes`; a memory over the budget is cut to its numbered lines that share words with the prompt. The label says when every saved memory is shown. Needs no `xerj autoindex` run. Files written any other way (Bash redirection, another editor) are not captured, and deleting a file does not delete its memory. |
 
 ## What the hook will never do
 

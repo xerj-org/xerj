@@ -157,6 +157,24 @@ test('default mode is prefetch,compact with a binary, hint without; no deny anyw
   assert.match(n.stdout, /mode hint \(default; no xerj binary found/);
 });
 
+test('install memory: PostToolUse on Write|Edit|MultiEdit and UserPromptSubmit, dir and namespace passed', () => {
+  const dir = project(null);
+  const fake = path.join(tmpdir('bin'), 'xerj');
+  fs.writeFileSync(fake, '#!/bin/sh\nexit 0\n', { mode: 0o755 });
+  const r = cli(dir, ['install', '--mode', 'memory,prefetch,compact', '--xerj-bin', fake, '--memory-dir', 'docs/notes',
+    '--memory-ns', 'team-notes', '--no-session-start']);
+  assert.equal(r.status, 0, r.stderr);
+  const s = settings(dir);
+  assert.deepEqual(Object.keys(s.hooks).sort(), ['PostToolUse', 'UserPromptSubmit']);
+  assert.deepEqual(s.hooks.PostToolUse.map((g) => g.matcher).sort(), ['Grep', 'Write|Edit|MultiEdit']);
+  assert.equal(s.hooks.UserPromptSubmit.length, 1, 'one prompt hook serves prefetch and memory');
+  const h = s.hooks.UserPromptSubmit[0].hooks[0];
+  assert.match(h.command, /--mode prefetch,compact,memory .*--memory-dir 'docs\/notes' --memory-ns team-notes$/);
+  assert.equal(h.timeout, 6);
+  assert.equal(cli(dir, ['install', '--mode', 'memory', '--xerj-bin', fake, '--memory-ns', 'Bad NS']).status, 1);
+  assert.equal(cli(project(null), ['install', '--mode', 'memory']).status, 1, 'memory needs the binary');
+});
+
 test('unknown subcommand prints usage', () => {
   const r = spawnSync(process.execPath, [BIN, 'autoindex', '.'], { encoding: 'utf8' });
   assert.equal(r.status, 2);
