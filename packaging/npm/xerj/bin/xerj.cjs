@@ -1,0 +1,202 @@
+#!/usr/bin/env node
+'use strict';
+// npx xerj hooks install|uninstall|status — wire XERJ into Claude Code hooks.
+
+const fs = require('node:fs');
+const path = require('node:path');
+const os = require('node:os');
+const { spawnSync } = require('node:child_process');
+const S = require('../lib/settings.cjs');
+const { loopbackUrl } = require('../lib/hook.cjs');
+
+const HOOK_SRC = path.join(__dirname, '..', 'lib', 'hook.cjs');
+const USAGE = `usage:
+  npx xerj hooks install   [--mode hint|augment|redirect] [--url URL] [--prefix P]
+                           [--scope project|user] [--mcp NAME|none] [--max-redirects N]
+                           [--no-session-start] [--node PATH] [--xerj-bin PATH] [--node-hint]
+                           [--project-dir DIR] [--dry-run]
+  npx xerj hooks uninstall [--scope project|user] [--project-dir DIR] [--dry-run]
+  npx xerj hooks status    [--scope project|user] [--project-dir DIR]
+
+modes (all fail open; nothing happens unless the loopback node's autoindex catalog
+records a nonempty run covering the session folder):
+  hint      advisory one-liner on Grep/Glob/3rd Read, once per 10 calls. Delegates to
+            \`xerj init --hooks\` when a xerj binary is found (project scope), else
+            installs the Node mirror of the same behaviour.
+  augment   PostToolUse on Grep/Glob/Bash(rg|grep): appends the top XERJ matches for the
+            same pattern as additionalContext (<= 1200 bytes).
+  redirect  PreToolUse on Grep/Glob: denies the first call per pattern with the exact
+            XERJ tool to use; a repeated call, or any call after --max-redirects (2)
+            denials in a session, passes. Read is never blocked.
+  Every mode also adds a one-line SessionStart note unless --no-session-start.
+This npm package provides only \`hooks\`; the engine is the xerj binary
+(curl -fsSL https://xerj.org/get | sh).`;
+
+function parse(argv) {
+  const o = { mode: 'hint', url: process.env.XERJ_URL || 'http://127.0.0.1:9200', prefix: null, scope: 'project',
+    mcp: null, maxRedirects: 2, sessionStart: true, node: process.execPath, xerjBin: null, nodeHint: false,
+    projectDir: process.cwd(), dryRun: false };
+  const need = (i) => { if (argv[i + 1] === undefined) throw new Error(`${argv[i]} needs a value`); return argv[i + 1]; };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    switch (a) {
+      case '--mode': o.mode = need(i); i++; break;
+      case '--url': o.url = need(i); i++; break;
+      case '--prefix': o.prefix = need(i); i++; break;
+      case '--scope': o.scope = need(i); i++; break;
+      case '--mcp': o.mcp = need(i); i++; break;
+      case '--max-redirects': o.maxRedirects = Number(need(i)); i++; break;
+      case '--no-session-start': o.sessionStart = false; break;
+      case '--node': o.node = need(i); i++; break;
+      case '--xerj-bin': o.xerjBin = need(i); i++; break;
+      case '--node-hint': o.nodeHint = true; break;
+      case '--project-dir': o.projectDir = path.resolve(need(i)); i++; break;
+      case '--dry-run': o.dryRun = true; break;
+      default: throw new Error(`unknown argument ${a}`);
+    }
+  }
+  if (!['hint', 'augment', 'redirect'].includes(o.mode)) throw new Error('--mode must be hint, augment or redirect');
+  if (!['project', 'user'].includes(o.scope)) throw new Error('--scope must be project or user');
+  if (o.prefix !== null && !/^[a-z0-9_-]{1,128}$/.test(o.prefix)) throw new Error('--prefix: lowercase letters, digits, - and _');
+  if (o.mcp !== null && o.mcp !== 'none' && !/^[A-Za-z0-9_-]{1,64}$/.test(o.mcp)) throw new Error('--mcp: a server name');
+  if (!Number.isInteger(o.maxRedirects) || o.maxRedirects < 0 || o.maxRedirects > 20) throw new Error('--max-redirects: 0..20');
+  loopbackUrl(o.url); // throws on a non-loopback or non-http URL
+  o.url = o.url.replace(/\/+$/, '');
+  return o;
+}
+
+const sq = (s) => `'${String(s).replace(/'/g, `'\\''`)}'`;
+const claudeDir = (o) => (o.scope === 'user' ? path.join(os.homedir(), '.claude') : path.join(o.projectDir, '.claude'));
+const settingsFile = (o) => path.join(claudeDir(o), 'settings.json');
+const hookDest = (o) => path.join(claudeDir(o), 'xerj-hooks', 'hook.cjs');
+
+// A server in the project's .mcp.json that runs `xerj mcp` (by command or args).
+function detectMcp(dir) {
+  try {
+    const j = JSON.parse(fs.readFileSync(path.join(dir, '.mcp.json'), 'utf8'));
+    for (const [name, s] of Object.entries(j.mcpServers || {})) {
+      const cmd = String(s.command || ''); const args = (s.args || []).map(String);
+      if (/(^|[\/\\])xerj(\.exe)?$/.test(cmd) && args[0] === 'mcp') return name;
+    }
+  } catch { /* none */ }
+  return null;
+}
+
+function findXerj(explicit) {
+  if (explicit) return explicit;
+  for (const d of (process.env.PATH || '').split(path.delimiter)) {
+    const f = path.join(d, 'xerj');
+    try {
+      fs.accessSync(f, fs.constants.X_OK);
+      const real = fs.realpathSync(f);
+      if (!real.endsWith('.cjs') && !real.includes(`${path.sep}node_modules${path.sep}`)) return f; // not this npm shim
+    } catch { /* next */ }
+  }
+  return null;
+}
+
+function command(o, mcp) {
+  const parts = [sq(o.node), sq(hookDest(o)), '--mode', o.mode, '--url', sq(o.url)];
+  if (o.prefix) parts.push('--prefix', o.prefix);
+  if (mcp) parts.push('--mcp', mcp);
+  if (o.mode === 'redirect') parts.push('--max-redirects', String(o.maxRedirects));
+  return parts.join(' ');
+}
+
+function groupsFor(o, mcp, withToolHook) {
+  const hook = { type: 'command', command: command(o, mcp), timeout: 3 };
+  const g = [];
+  if (o.sessionStart) g.push(['SessionStart', { hooks: [hook] }]);
+  if (withToolHook) {
+    if (o.mode === 'hint') g.push(['PreToolUse', { matcher: 'Grep|Glob|Read', hooks: [hook] }]);
+    if (o.mode === 'augment') g.push(['PostToolUse', { matcher: 'Grep|Glob|Bash', hooks: [hook] }]);
+    if (o.mode === 'redirect') g.push(['PreToolUse', { matcher: 'Grep|Glob', hooks: [hook] }]);
+  }
+  return g;
+}
+
+function apply(o, next, cur, log) {
+  const file = settingsFile(o);
+  if (cur.exists && S.serialize(next) === S.serialize(cur.json)) { log(`${file}: unchanged`); return; }
+  if (o.dryRun) { log(`would write ${file}:\n${S.serialize(next)}`); return; }
+  const backup = S.writeSettings(file, cur, next);
+  log(`wrote ${file}${backup ? ` (previous bytes in ${backup})` : ''}`);
+}
+
+function install(o, log) {
+  const file = settingsFile(o);
+  const cur = S.readSettings(file);
+  const mcp = o.mcp === 'none' ? null : (o.mcp || detectMcp(o.projectDir));
+  let nodeToolHook = true;
+  if (o.mode === 'hint' && !o.nodeHint && o.scope === 'project') {
+    const bin = findXerj(o.xerjBin);
+    if (bin) {
+      // The canonical advisory hint lives in the engine; do not duplicate it.
+      const args = ['init', '--hooks', '--url', o.url].concat(o.dryRun ? ['--dry-run'] : []);
+      log(`hint: delegating to ${bin} ${args.join(' ')}`);
+      const r = spawnSync(bin, args, { cwd: o.projectDir, encoding: 'utf8', timeout: 60000 });
+      process.stdout.write(r.stdout || ''); process.stderr.write(r.stderr || '');
+      if (r.status !== 0) throw new Error(`xerj init --hooks exited ${r.status}; nothing else changed`);
+      nodeToolHook = false;
+    } else log('hint: no xerj binary found (use --xerj-bin); installing the Node mirror');
+  }
+  // Re-read: a delegated `xerj init --hooks` may just have rewritten the file.
+  const fresh = o.dryRun ? cur : S.readSettings(file);
+  const next = S.addGroups(S.stripOwned(fresh.json), groupsFor(o, mcp, nodeToolHook));
+  if (!next.hooks || !Object.keys(next.hooks).length) delete next.hooks;
+  if (!o.dryRun && (nodeToolHook || o.sessionStart)) {
+    fs.mkdirSync(path.dirname(hookDest(o)), { recursive: true, mode: 0o700 });
+    fs.copyFileSync(HOOK_SRC, hookDest(o));
+    log(`copied hook to ${hookDest(o)}`);
+  }
+  apply(o, next, fresh, log);
+  log(`mode ${o.mode}, node ${o.url}${o.prefix ? `, prefix ${o.prefix}` : ', prefix from the catalog'}, ` +
+    `${mcp ? `MCP server "${mcp}"` : 'CLI suggestions (no xerj MCP server detected)'}. Restart Claude Code to load hooks.`);
+}
+
+function uninstall(o, log) {
+  const file = settingsFile(o);
+  const cur = S.readSettings(file);
+  if (o.scope === 'project' && S.hasRustHint(cur.json)) {
+    const bin = findXerj(o.xerjBin);
+    if (bin) {
+      const args = ['init', '--hooks', '--remove'].concat(o.dryRun ? ['--dry-run'] : []);
+      log(`removing the engine's advisory hint: ${bin} ${args.join(' ')}`);
+      const r = spawnSync(bin, args, { cwd: o.projectDir, encoding: 'utf8', timeout: 60000 });
+      process.stdout.write(r.stdout || ''); process.stderr.write(r.stderr || '');
+    } else log('an `xerj init --hooks` group is present; run `xerj init --hooks --remove` to remove it');
+  }
+  const fresh = o.dryRun ? cur : S.readSettings(file);
+  if (!S.listOwned(fresh.json).length) log(`${file}: no xerj hooks entries`);
+  else apply(o, S.stripOwned(fresh.json), fresh, log);
+  if (!o.dryRun) {
+    try { fs.unlinkSync(hookDest(o)); fs.rmdirSync(path.dirname(hookDest(o))); log(`removed ${hookDest(o)}`); } catch { /* absent or not empty */ }
+  }
+}
+
+function status(o, log) {
+  const cur = S.readSettings(settingsFile(o));
+  const list = S.listOwned(cur.json);
+  log(list.length ? list.map((e) => `${e.event}${e.matcher ? ` [${e.matcher}]` : ''}: ${e.command}`).join('\n')
+    : `${settingsFile(o)}: no xerj hooks entries`);
+  if (S.hasRustHint(cur.json)) log('PreToolUse: `xerj init --hooks` advisory hint group present');
+}
+
+function main(argv) {
+  const log = (s) => process.stdout.write(s + '\n');
+  if (argv[0] !== 'hooks' || !['install', 'uninstall', 'status'].includes(argv[1])) {
+    process.stderr.write(USAGE + '\n');
+    return argv.length && !['-h', '--help', 'help'].includes(argv[0]) ? 2 : 0;
+  }
+  try {
+    const o = parse(argv.slice(2));
+    ({ install, uninstall, status })[argv[1]](o, log);
+    return 0;
+  } catch (e) {
+    process.stderr.write(`xerj hooks: ${e.message}\n`);
+    return 1;
+  }
+}
+
+if (require.main === module) process.exitCode = main(process.argv.slice(2));
+module.exports = { main, parse, command, groupsFor, detectMcp };
