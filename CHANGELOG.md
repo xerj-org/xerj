@@ -91,6 +91,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   briefly lag the raft log; the primary does not check it again, and the
   primary itself is counted without a probe.
 
+### Changed
+
+- **MCP: compact text answers, a 10-tool default list, and token-like
+  budgets (#3873).** This changes the default output of an existing MCP
+  setup; scripts that parse `xerj_search` / `xerj_def` replies need the
+  upgrade note below.
+  - A plain-words `xerj_search` or `xerj_def` call now answers in compact
+    text: `path:line [kind]` and a short passage for the 5 best files, each
+    file once, then a count line. No match reads `no match in <prefix>-*
+    for: ...` (`no definition in ...` for `xerj_def`). A `query_dsl` search,
+    `_source`, `judge`, and a search over a record (non-file) index still
+    answer in JSON. `format`
+    selects `compact` (default), `meatl`, `meatl_passage` or `json`.
+  - `tools/list` serves 10 tools instead of 25: `xerj_search`, `xerj_def`,
+    `xerj_status`, `xerj_map`, `xerj_memory_store`, `xerj_memory_recall`,
+    `xerj_field_report` and the three `xerj_hub_*` tools (when a hub key is
+    present), with short descriptions and only first-call arguments. The
+    other 15 are not listed but still answer a `tools/call`, so a cached
+    tool list keeps working.
+  - `max_tokens` counts a token as 4 UTF-8 bytes (an estimate of model
+    tokens, not a tokenizer) instead of a UAX #29 word. Defaults: 1,000 for
+    a compact text answer and for `xerj_code_search`; 4,000 for JSON
+    (`format: "json"`, the semantic, vector, hybrid, memory and batch tools,
+    `xerj batch-search`). The previous default was 8,000 words.
+  - Upgrade note: to get the old JSON reply, pass `"format": "json"` to
+    `xerj_search` / `xerj_def`. To list every tool with its full schema,
+    start the server with `xerj mcp --tools all` or set
+    `XERJ_MCP_TOOLS=all` (`1`/`true` also work; an unknown value is refused
+    and the error names the flag or variable). Pass `max_tokens` to restore
+    a larger budget.
+
 ## [1.0.0-rc.105] - 2026-11-23
 
 <!-- notes-exempt: #3341 #3343 (CLA signatures, .contributors only) -->

@@ -81,7 +81,8 @@ def main():
                     {'jsonrpc': '2.0', 'id': 1, 'method': 'initialize', 'params': {}},
                     {'jsonrpc': '2.0', 'id': 2, 'method': 'tools/call', 'params': {
                         'name': 'xerj_def', 'arguments': {'symbol': name, 'prefix': 'fx2579',
-                                                        'kind': 'const', 'lang': lang}}},
+                                                        'kind': 'const', 'lang': lang,
+                                                        'format': 'json'}}},
                 ]
                 raw = run([binary, 'mcp', '--url', url],
                           stdin=''.join(json.dumps(m) + '\n' for m in messages))

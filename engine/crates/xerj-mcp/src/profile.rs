@@ -55,12 +55,17 @@ pub(crate) fn set_all_tools(all: bool) {
     let _ = ALL_TOOLS.set(all);
 }
 
-/// Parse a `--tools` / [`TOOLS_ENV`] value: `all` or `default`.
-pub(crate) fn parse_tools(value: &str) -> Result<bool, String> {
+/// Parse a `--tools` / [`TOOLS_ENV`] value: `all` or `default`, or the
+/// boolean spellings an environment switch is usually given (`1`/`true`,
+/// `0`/`false`). `source` names where the value came from, so the error
+/// points at the flag or the variable that holds it.
+pub(crate) fn parse_tools(value: &str, source: &str) -> Result<bool, String> {
     match value.trim().to_ascii_lowercase().as_str() {
-        "all" | "full" => Ok(true),
-        "" | "default" | "code" => Ok(false),
-        other => Err(format!("--tools takes `default` or `all`, got `{other}`")),
+        "all" | "full" | "1" | "true" | "yes" | "on" => Ok(true),
+        "" | "default" | "code" | "0" | "false" | "no" | "off" => Ok(false),
+        other => Err(format!(
+            "{source} takes `default` or `all` (also 0/false or 1/true), got `{other}`"
+        )),
     }
 }
 
@@ -78,6 +83,8 @@ struct Lean {
 
 const PREFIX_ARG: &str = "Index prefix to search (default `ax`, what `xerj autoindex` writes). xerj_status lists what is indexed.";
 const FORMAT_ARG: &str = "compact (default): path:line, kind and passage. meatl: one `@ok f=path:line` line per file. meatl_passage: those lines with the passage in p=\"..\". json: the raw response.";
+const FULL_ARG: &str =
+    "Characters of each passage (default 400). Raise it instead of reading the file.";
 const MAX_TOKENS_ARG: &str =
     "Answer budget, default 1000. A token is counted as 4 bytes. Passages shrink to fit.";
 
@@ -89,7 +96,7 @@ const LEAN: &[Lean] = &[
             ("query", "What to find: plain words, or a symbol name."),
             ("prefix", PREFIX_ARG),
             ("size", "Files to return (default 5)."),
-            ("full", "Characters of each passage (default 400). Raise it instead of reading the file."),
+            ("full", FULL_ARG),
             ("format", FORMAT_ARG),
             ("max_tokens", MAX_TOKENS_ARG),
         ],
@@ -104,6 +111,7 @@ const LEAN: &[Lean] = &[
             ("kind", "Only this kind: function, struct, class, method, ..."),
             ("lang", "Only this language: rust, python, typescript, ..."),
             ("k", "Definitions to rank (default 5)."),
+            ("full", FULL_ARG),
             ("format", FORMAT_ARG),
             ("max_tokens", MAX_TOKENS_ARG),
         ],
@@ -439,10 +447,36 @@ mod tests {
 
     #[test]
     fn tools_values_parse() {
-        assert_eq!(parse_tools("all"), Ok(true));
-        assert_eq!(parse_tools("ALL"), Ok(true));
-        assert_eq!(parse_tools("default"), Ok(false));
-        assert_eq!(parse_tools(""), Ok(false));
-        assert!(parse_tools("everything").unwrap_err().contains("default"));
+        for on in ["all", "ALL", "full", "1", "true", "TRUE", "yes", "on"] {
+            assert_eq!(parse_tools(on, TOOLS_ENV), Ok(true), "{on}");
+        }
+        for off in ["default", "", "code", "0", "false", "no", "off"] {
+            assert_eq!(parse_tools(off, TOOLS_ENV), Ok(false), "{off}");
+        }
+        let err = parse_tools("everything", TOOLS_ENV).unwrap_err();
+        assert!(err.contains("default") && err.contains("all"), "{err}");
+        assert!(err.starts_with("XERJ_MCP_TOOLS "), "{err}");
+        assert!(parse_tools("x", "--tools")
+            .unwrap_err()
+            .starts_with("--tools "));
+    }
+
+    /// A compact answer that cuts a passage says "pass `full` for more", so
+    /// every lean tool that can print that footer must list `full`.
+    #[test]
+    fn the_lean_answer_tools_list_full() {
+        let lean = lean_specs(&crate::tool_specs_with(true));
+        for tool in ["xerj_search", "xerj_def"] {
+            let spec = lean
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|t| t["name"] == tool)
+                .unwrap();
+            assert!(
+                spec["inputSchema"]["properties"].get("full").is_some(),
+                "{tool}: footer says `full`, schema does not list it"
+            );
+        }
     }
 }

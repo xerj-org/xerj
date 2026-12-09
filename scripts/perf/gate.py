@@ -278,7 +278,8 @@ class MCP:
     def query(self, q):
         t = time.time()
         try:
-            j = self.call("tools/call", {"name": "xerj_search", "arguments": {"prefix": self.a.prefix, "query": q, "size": 5}})
+            j = self.call("tools/call", {"name": "xerj_search", "arguments": {"prefix": self.a.prefix, "query": q, "size": 5,
+                                                                    "format": "json"}})
         except Exception as e:
             return (time.time() - t) * 1000, 0, str(e)[:80]
         ms = (time.time() - t) * 1000
@@ -289,7 +290,8 @@ class MCP:
             jj = json.loads(txt)
             hits = len(jj.get("hits", {}).get("hits", jj.get("results", []))) if isinstance(jj, dict) else len(jj)
         except Exception:
-            hits = 1 if txt.strip() and "no results" not in txt.lower() else 0
+            low = txt.lower()
+            hits = 1 if txt.strip() and "no results" not in low and "no match" not in low else 0
         if r.get("isError") or "error" in j:
             msg = txt or json.dumps(j.get("error"))
             return ms, 0, ("mcp error: " + msg.replace("\n", " "))[:200]

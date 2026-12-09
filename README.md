@@ -680,29 +680,30 @@ remain visible.
 as `xerj def --json`. For example, `{"symbol":"Cache","prefix":"project","kind":"struct","lang":"rust","k":5}`
 searches `project-*`; `index` can replace `prefix`, with the same scope rules as `xerj_search`.
 `symbol` also accepts capability phrases. `k` must be 1–50 (default 5); optional `max_tokens`
-caps the response. Results are ES JSON: declarations live in `hits.hits[]._source.code`,
+caps the response. The default answer is compact text (`path:line [kind]` and the declaration); with
+`format: "json"` the result is ES JSON: declarations live in `hits.hits[]._source.code`,
 locations in `ax_path`/`path` and `line`/`start_line`; older file hits may use `fields._passage`.
-`hits.total` counts engine matches before deduplication. No match returns an empty hit list.
+`hits.total` counts engine matches before deduplication. No match returns an empty hit list (in text: `no definition in <prefix>-* for: ...`).
 As in the CLI, kind/language filters are ignored when no target index maps the field
 or any target index maps it as numeric. Ranking is lexical. This tool queries the configured node;
 `xerj_hub_def` instead looks up definitions in a named Hub pack.
 
-`xerj_references` (on main, after rc.104) takes the identifier `xerj_def` found and returns
+`xerj_references` (`--tools all`; on main, after rc.104) takes the identifier `xerj_def` found and returns
 every indexed line that names it, with the definitions listed apart: `{"symbol":"Cache","prefix":"project"}`.
 It is lexical, not a call graph: comments and strings count, and a call through an alias does not.
 Contract and measured precision/recall: [endpoint contract](https://xerj.org/docs/agents/endpoints#references).
 
 Two more are not plain proxies: `xerj_map` returns the per-index field map from the autoindex
-catalog (trimmed to a byte cap, otherwise verbatim), and `xerj_code_search` runs the `xerj code`
+catalog (trimmed to a byte cap, otherwise verbatim), and `xerj_code_search` (`--tools all`) runs the `xerj code`
 reference-coding pipeline ([`tools/xerj-code/`](tools/xerj-code/)) and returns its rendered text.
-`xerj_index_budget` counts a folder and estimates its index against the node's disk budget
-before `xerj autoindex` hashes anything (it does not index). `xerj_autoindex_remove` drops
+`xerj_index_budget` (`--tools all`) counts a folder and estimates its index against the node's disk budget
+before `xerj autoindex` hashes anything (it does not index). `xerj_autoindex_remove` (`--tools all`) drops
 one autoindexed folder after listing it, and deletes nothing unless `confirm` is true.
 `xerj_status` probes the node banner, cluster health and visible indices with
 up to three bounded reads. A missing autoindex catalog does not mean the node
 has no data; refused or malformed probes remain errors or unknown status.
-`xerj_batch_search` retrieves ordered batches with per-item outcomes and citations.
-`xerj_corpus_feedback` rates a hub corpus.
+`xerj_batch_search` (`--tools all`) retrieves ordered batches with per-item outcomes and citations.
+`xerj_corpus_feedback` (`--tools all`) rates a hub corpus.
 `xerj_field_report` files a field report, and `xerj_hub_find`, `xerj_hub_def` and `xerj_hub_ask`
 answer from Corpus Hub packs already on the machine (the `xerj ask` flow).
 

@@ -513,9 +513,14 @@ pub async fn run(args: &[String]) -> anyhow::Result<()> {
     }
     // Which tools `tools/list` shows. The flag wins over the environment; a
     // value that is neither set is refused, not read as the default.
-    let all_tools = match tools.or_else(|| std::env::var(TOOLS_ENV).ok()) {
-        Some(value) => profile::parse_tools(&value).map_err(|e| anyhow::anyhow!(e))?,
-        None => false,
+    let all_tools = match (tools, std::env::var(TOOLS_ENV).ok()) {
+        (Some(value), _) => {
+            profile::parse_tools(&value, "--tools").map_err(|e| anyhow::anyhow!(e))?
+        }
+        (None, Some(value)) => {
+            profile::parse_tools(&value, TOOLS_ENV).map_err(|e| anyhow::anyhow!(e))?
+        }
+        (None, None) => false,
     };
     profile::set_all_tools(all_tools);
     let http_setup = if http_mode {
