@@ -5,7 +5,13 @@
 //   node hook.cjs --mode hint|augment|redirect|prefetch|compact|rewrite[,…] --url http://127.0.0.1:9200
 //                 [--prefix P] [--mcp NAME] [--xerj-cmd CMD] [--max-redirects N]
 //                 [--cap BYTES] [--k N] [--grep compact|deny|off] [--budget CHARS]
-//                 [--prefetch-bytes N] [--prefetch-ms MS]
+//                 [--prefetch-bytes N] [--prefetch-ms MS] [--shell-guard on|off]
+//
+// Shell guard (on unless --shell-guard off; PreToolUse Bash, any mode, no node
+// needed): a `pgrep -f`/`pkill -f` whose pattern matches the command's own
+// text, in a while/until wait loop (or any `pkill -f`), is rewritten to the
+// bracket form (`[r]un.sh`) via updatedInput, or denied with a one-line reason
+// when it cannot be rewritten safely. Every other command passes untouched.
 //
 // `prefetch`, `compact` and `rewrite` combine (`--mode prefetch,compact` is
 // what `npx xerj hooks install` picks when it finds the xerj binary):
@@ -64,7 +70,7 @@ const KEEP_TOP = 3;                // `xerj rg --keep-top`: files that keep ever
 function parseArgs(argv) {
   const o = { mode: 'hint', url: process.env.XERJ_URL || 'http://127.0.0.1:9200', prefix: null,
     mcp: null, xerjCmd: 'xerj', maxRedirects: 2, cap: 1200, k: 5, grep: 'compact', budget: 1500,
-    prefetchBytes: PREFETCH_BYTES, prefetchMs: PREFETCH_MS };
+    prefetchBytes: PREFETCH_BYTES, prefetchMs: PREFETCH_MS, shellGuard: 'on' };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i], v = argv[i + 1];
     switch (a) {
@@ -80,6 +86,7 @@ function parseArgs(argv) {
       case '--budget': o.budget = Number(v); i++; break;
       case '--prefetch-bytes': o.prefetchBytes = Number(v); i++; break;
       case '--prefetch-ms': o.prefetchMs = Number(v); i++; break;
+      case '--shell-guard': o.shellGuard = v; i++; break;
       default: break; // unknown flags are ignored (forward compatible)
     }
   }
@@ -88,6 +95,7 @@ function parseArgs(argv) {
   const legacy = ['hint', 'augment', 'redirect'].filter((m) => o.modes.has(m));
   if (legacy.length && o.modes.size > 1) throw new Error('hint/augment/redirect do not combine');
   if (!['compact', 'deny', 'off'].includes(o.grep)) throw new Error('grep');
+  if (!['on', 'off'].includes(o.shellGuard)) throw new Error('shell-guard');
   if (o.prefix !== null && !PREFIX_RE.test(o.prefix)) throw new Error('prefix');
   if (o.mcp !== null && !/^[A-Za-z0-9_-]{1,64}$/.test(o.mcp)) throw new Error('mcp');
   if (o.xerjCmd === '-' && !o.mcp && o.mode !== 'augment') throw new Error('hint/redirect must name a tool');
@@ -441,6 +449,253 @@ async function prefetchBlock(o, cov, cwd, prompt) {
   return text;
 }
 
+// --- shell guard: a wait loop whose `pgrep -f` matches its own shell ---------
+// Claude Code runs a Bash command as `bash -c "<the whole command>"`, so
+// `while pgrep -f "run.sh --agent"; do sleep 30; done` finds its own shell
+// (the pattern is in that shell's argv) and never ends; `pkill -f PAT` kills
+// its own shell before the rest of the command runs. On 2026-12-09 21 such
+// loops slept for up to 14 h across one session's agents. The check is pure
+// text, needs no node, and acts only when the pattern, compiled as the
+// extended regex pgrep uses, matches the command's own text.
+const GUARD_MAX = 16 * 1024;
+const PG_ARG = new Set(['d', 'g', 'G', 'P', 's', 't', 'u', 'U', 'F', 'r', 'O']);
+const PG_LONG_ARG = new Set(['--delimiter', '--pgroup', '--group', '--parent', '--session', '--terminal', '--euid',
+  '--uid', '--pidfile', '--signal', '--ns', '--nslist', '--runstates', '--older', '--env', '--cgroup']);
+const POSIX_CLASS = { alpha: 'A-Za-z', digit: '0-9', alnum: 'A-Za-z0-9', upper: 'A-Z', lower: 'a-z', space: ' \\t\\n\\r\\f\\v',
+  blank: ' \\t', punct: '!-\\/:-@\\[-`{-~', xdigit: '0-9A-Fa-f', word: 'A-Za-z0-9_', cntrl: '\\x00-\\x1f\\x7f',
+  print: '\\x20-\\x7e', graph: '\\x21-\\x7e' };
+
+// POSIX extended regex (as pgrep compiles it) -> JS RegExp source; null when unsure.
+function ereToJs(p) {
+  let out = '';
+  for (let i = 0; i < p.length; i++) {
+    const c = p[i];
+    if (c === '\\') {
+      const n = p[++i];
+      if (n === undefined) return null;
+      if (n === '<' || n === '>') out += '\\b';
+      else if ('wWsSbB'.includes(n) || /[1-9]/.test(n)) out += '\\' + n;
+      else if (/[A-Za-z0-9]/.test(n)) out += n;            // `\d` is a literal d in ERE
+      else out += '\\' + n;
+      continue;
+    }
+    if (c === '[') {
+      let j = i + 1; let cls = '[';
+      if (p[j] === '^') { cls += '^'; j++; }
+      if (p[j] === ']') { cls += '\\]'; j++; }
+      for (; j < p.length && p[j] !== ']'; j++) {
+        const m = /^\[:([a-z]+):\]/.exec(p.slice(j));
+        if (m) { if (!POSIX_CLASS[m[1]]) return null; cls += POSIX_CLASS[m[1]]; j += m[0].length - 1; continue; }
+        cls += (p[j] === '\\' || p[j] === '[') ? '\\' + p[j] : p[j];
+      }
+      if (j >= p.length) return null;
+      out += cls + ']'; i = j;
+      continue;
+    }
+    out += c;
+  }
+  return out;
+}
+
+function ereTest(pattern, text, ci) {
+  const src = ereToJs(pattern);
+  if (src === null) return null;
+  try { return new RegExp(src, ci ? 'i' : '').test(text); } catch { return null; }
+}
+
+// What the guarded shell's own argv looks like: the command itself, and the
+// form Claude Code passes it in (`eval '<command>'`, each ' written '"'"').
+const selfTexts = (cmd) => ['/bin/bash -c ' + cmd, `eval '${cmd.replace(/'/g, `'"'"'`)}'`];
+
+// One shell word from `i`: its value, raw span and quoting.
+function shellWord(cmd, i) {
+  while (i < cmd.length && /[ \t]/.test(cmd[i])) i++;
+  const start = i; let value = ''; let kinds = new Set(); let expands = false;
+  while (i < cmd.length) {
+    const c = cmd[i];
+    if (c === "'") {
+      const e = cmd.indexOf("'", i + 1);
+      if (e < 0) return null;
+      value += cmd.slice(i + 1, e); kinds.add('single'); i = e + 1; continue;
+    }
+    if (c === '"') {
+      let j = i + 1;
+      for (; j < cmd.length && cmd[j] !== '"'; j++) {
+        if (cmd[j] === '\\' && j + 1 < cmd.length) { value += cmd[++j]; expands = true; continue; }
+        if (cmd[j] === '$' || cmd[j] === '`') expands = true;
+        value += cmd[j];
+      }
+      if (j >= cmd.length) return null;
+      kinds.add('double'); i = j + 1; continue;
+    }
+    if (/[\s;&|<>()]/.test(c)) break;
+    if (c === '\\') { value += cmd[i + 1] || ''; i += 2; kinds.add('plain'); expands = true; continue; }
+    if (c === '$' || c === '`' || c === '*' || c === '?' || c === '[' || c === '{' || c === '~') expands = true;
+    value += c; kinds.add('plain'); i++;
+  }
+  if (i === start) return null;
+  return { value, start, end: i, quote: kinds.size === 1 ? [...kinds][0] : 'mixed', expands };
+}
+
+// Is offset `at` inside a quoted string of the top-level command?
+function quotedAt(cmd, at) {
+  let q = null;
+  for (let i = 0; i < at; i++) {
+    const c = cmd[i];
+    if (q === "'") { if (c === "'") q = null; continue; }
+    if (q === '"') { if (c === '\\') i++; else if (c === '"') q = null; continue; }
+    if (c === '\\') { i++; continue; }
+    if (c === "'" || c === '"') q = c;
+  }
+  return q !== null;
+}
+
+// Every `pgrep`/`pkill` with -f: {prog, at, word (the pattern), ci}.
+function pgrepCalls(cmd) {
+  const out = [];
+  const re = /(^|[\s;&|(){}!`'"$])((?:\/[\w.\/-]*\/)?(pgrep|pkill))(?=[ \t])/g;
+  let m;
+  while ((m = re.exec(cmd))) {
+    const at = m.index + m[1].length;
+    let i = at + m[2].length; let full = false; let ci = false; let word = null;
+    for (let n = 0; n < 32; n++) {
+      const w = shellWord(cmd, i);
+      if (!w) break;
+      i = w.end;
+      const v = w.value;
+      if (v === '--') { word = shellWord(cmd, i); break; }
+      if (v === '--full') { full = true; continue; }
+      if (v === '--ignore-case') { ci = true; continue; }
+      if (v.startsWith('--')) { if (PG_LONG_ARG.has(v)) { const a = shellWord(cmd, i); if (!a) break; i = a.end; } continue; }
+      if (/^-[A-Z0-9]+$/.test(v) || /^-SIG/.test(v)) continue;  // pkill -9 / -TERM / -SIGKILL
+      if (v.startsWith('-') && v.length > 1) {
+        for (let k = 1; k < v.length; k++) {
+          const f = v[k];
+          if (f === 'f') full = true;
+          else if (f === 'i') ci = true;
+          else if (PG_ARG.has(f)) { if (k === v.length - 1) { const a = shellWord(cmd, i); if (a) i = a.end; } break; }
+        }
+        continue;
+      }
+      word = w; break;
+    }
+    if (full && word) out.push({ prog: m[3], at, word, ci, subst: m[1] === '(' && cmd[m.index - 1] === '$' });
+  }
+  return out;
+}
+
+// [start, end) spans of while/until loops (keyword .. its `done`), quote-blind
+// so a loop inside `timeout 600 sh -c '…'` counts too.
+function loopSpans(cmd) {
+  const re = /(^|[\s;&|(){}!'"])(while|until|for|select|done)(?=[\s;&|()'"]|$)/g;
+  const stack = []; const spans = []; let m;
+  while ((m = re.exec(cmd))) {
+    const at = m.index + m[1].length;
+    if (m[2] === 'done') { const o = stack.pop(); if (o && (o.kw === 'while' || o.kw === 'until')) spans.push([o.at, at]); }
+    else stack.push({ kw: m[2], at });
+  }
+  return spans;
+}
+
+// `run.sh --agent` -> `[r]un.sh --agent`: the first literal character of each
+// alternative becomes a one-character bracket expression. Same matches, but
+// the command's own text (`[r]un.sh`) no longer matches it.
+function bracketPattern(p) {
+  let out = ''; let want = true; let changed = false;
+  for (let i = 0; i < p.length; i++) {
+    const c = p[i];
+    if (c === '\\') { out += c + (p[i + 1] || ''); i++; want = false; continue; }
+    if (c === '[') {
+      const j = p.indexOf(']', p[i + 1] === ']' ? i + 2 : i + 1);
+      if (j < 0) return null;
+      out += p.slice(i, j + 1); i = j; want = false; continue;
+    }
+    if (c === '|') { out += c; want = true; continue; }
+    if (c === '{' && /^\{\d*(,\d*)?\}/.test(p.slice(i))) { const j = p.indexOf('}', i); out += p.slice(i, j + 1); i = j; continue; }
+    if (want && !'.[]()|*+?{}^$\\'.includes(c)) {
+      out += `[${c}]`; want = false; changed = true; continue;
+    }
+    if (want && c !== '(' && c !== '^') want = false;
+    out += c;
+  }
+  return changed ? out : null;
+}
+
+const GUARD_HINT = 'wait on a PID instead: `P=$(pgrep -of \'[x]yz\'); while kill -0 $P 2>/dev/null; do sleep 10; done`, or `$!` from the command you started';
+
+// The calls that cannot work: a pgrep/pkill -f inside a while/until loop (or
+// any pkill -f) whose pattern matches the command's own text.
+// Heredoc bodies are data (a script that only mentions `while pgrep`), not
+// commands: blank them, keeping every offset, before looking for calls/loops.
+function maskHeredocs(cmd) {
+  const re = /<<(-?)[ \t]*(['"]?)([A-Za-z_][A-Za-z0-9_]*)\2/g;
+  let out = cmd; let m;
+  while ((m = re.exec(cmd))) {
+    const bodyStart = cmd.indexOf('\n', m.index);
+    if (bodyStart < 0) break;
+    const lines = cmd.slice(bodyStart + 1).split('\n');
+    let end = cmd.length; let off = bodyStart + 1;
+    for (const l of lines) {
+      if ((m[1] ? l.replace(/^\t+/, '') : l) === m[3]) { end = off; break; }
+      off += l.length + 1;
+    }
+    out = out.slice(0, bodyStart + 1) + out.slice(bodyStart + 1, end).replace(/[^\n]/g, ' ') + out.slice(end);
+    re.lastIndex = Math.max(re.lastIndex, end);
+  }
+  return out;
+}
+
+// The calls that cannot work: a pgrep/pkill -f whose pattern matches the
+// command's own text, either inside a while/until loop (`hard`: rewritten, or
+// denied when that is impossible) or a one-shot pkill -f / a `$(pgrep -f …)`
+// feeding `tail --pid` or `kill -0` (`soft`: rewritten when possible, never denied).
+function selfMatches(cmd) {
+  const texts = selfTexts(cmd);
+  const code = maskHeredocs(cmd);
+  const loops = loopSpans(code);
+  const waits = /--pid[= ]|\bkill -0\b/.test(code);
+  const bad = [];
+  for (const call of pgrepCalls(code)) {
+    const pat = call.word.value;
+    if (!pat || (call.word.expands && call.word.quote !== 'single')) continue; // `$VAR`, globs: text unknown
+    const looping = loops.some(([a, b]) => a < call.at && call.at < b);
+    const soft = call.prog === 'pkill' || (waits && call.subst);
+    if (!looping && !soft) continue;                                        // one-shot pgrep: allowed
+    if (!texts.some((t) => ereTest(pat, t, call.ci))) continue;
+    bad.push({ ...call, looping });
+  }
+  return bad;
+}
+
+// null = allow untouched; {command, note} = rewrite; {deny} = block with a reason.
+function shellGuard(cmd) {
+  if (typeof cmd !== 'string' || !cmd || cmd.length > GUARD_MAX) return null;
+  if (!/\bp(grep|kill)\b/.test(cmd)) return null;
+  const bad = selfMatches(cmd);
+  if (!bad.length) return null;
+  const b = bad.find((x) => x.looping) || bad[0];
+  const why = b.looping ? 'the wait loop could never end' : 'pkill would kill this shell';
+  // Rewrite every offending pattern to its bracket form, back to front.
+  let next = cmd;
+  for (const call of [...bad].sort((x, y) => y.word.start - x.word.start)) {
+    const w = call.word; const nb = bracketPattern(w.value);
+    let raw = null;
+    if (nb && !quotedAt(cmd, call.at)) {
+      if ((w.quote === 'single' || w.quote === 'plain') && !nb.includes("'")) raw = `'${nb}'`;
+      else if (w.quote === 'double' && !/[$`"\\]/.test(nb)) raw = `"${nb}"`;
+    }
+    if (raw === null) { next = null; break; }
+    next = next.slice(0, w.start) + raw + next.slice(w.end);
+  }
+  // Accept the rewrite only when nothing in the new command still matches itself.
+  if (next !== null && !selfMatches(next).length) {
+    const pats = [...new Set(bad.map((x) => JSON.stringify(x.word.value)))].join(', ');
+    return { command: next, note: `xerj shell guard: ${b.prog} -f ${pats} matched this command's own shell (Claude Code runs it as bash -c "<command>"), so ${why}. The pattern now starts with a one-character bracket ([x]yz): same processes, but not this command.` };
+  }
+  if (!bad.some((x) => x.looping)) return null; // soft cases are never denied
+  return { deny: `xerj shell guard: \`${b.prog} -f ${JSON.stringify(b.word.value)}\` matches this command's own text (Claude Code runs it as bash -c "<command>"), so ${why}. Write the pattern as '[x]yz' (first character in brackets), or ${GUARD_HINT}.` };
+}
+
 // --- per-session state (hashed) ---------------------------------------------
 function stateFile() {
   const dir = process.env.XERJ_HOOKS_STATE
@@ -495,6 +750,18 @@ function emit(event, fields, metrics) {
 async function handle(o, ev, metrics) {
   const event = ev.hook_event_name;
   metrics.event = event; metrics.tool = ev.tool_name || null; metrics.mode = o.mode;
+  // The shell guard needs no node, catalog or index: it reads the command only.
+  if (event === 'PreToolUse' && ev.tool_name === 'Bash' && o.shellGuard === 'on') {
+    const g = shellGuard(ev.tool_input && ev.tool_input.command);
+    if (g && g.command) {
+      emit(event, { updatedInput: { ...ev.tool_input, command: g.command }, additionalContext: g.note }, metrics);
+      return 'guard-rewrite';
+    }
+    if (g && g.deny) {
+      emit(event, { permissionDecision: 'deny', permissionDecisionReason: g.deny }, metrics);
+      return 'guard-deny';
+    }
+  }
   const base = loopbackUrl(o.url);
   if (typeof ev.cwd !== 'string' || typeof ev.session_id !== 'string' || !ev.session_id) return 'bad-input';
   metrics.sid = sha(ev.session_id).slice(0, 12); // join key: sha256(session_id) prefix, never the raw id
@@ -685,4 +952,5 @@ async function main() {
 
 if (require.main === module) main();
 module.exports = { parseArgs, coveringPrefix, regexWords, globWords, bashPattern, shellWords, render, locate, toolLine, loopbackUrl,
-  rewriteBash, grepArgs, promptQuery, identifiers, splitTop, BINARY_MODES, PREFETCH_BYTES, PREFETCH_MS };
+  rewriteBash, grepArgs, promptQuery, identifiers, splitTop, BINARY_MODES, PREFETCH_BYTES, PREFETCH_MS,
+  shellGuard, maskHeredocs, selfMatches, pgrepCalls, loopSpans, bracketPattern, ereToJs, ereTest };
