@@ -396,7 +396,7 @@ pub fn load_catalogue(hub_url: &str, cache_dir: &Path, offline: bool) -> Result<
     if offline {
         return match read_cached(&cache_file) {
             Some(cat) => {
-                warn_if_old(&cat);
+                warn_if_old(&cache_file, &cat);
                 Ok(cat)
             }
             None => bail!(
@@ -419,7 +419,7 @@ pub fn load_catalogue(hub_url: &str, cache_dir: &Path, offline: bool) -> Result<
         Err(e) => match read_cached(&cache_file) {
             Some(cat) => {
                 eprintln!("xerj hub: catalogue refresh failed ({e:#}); keeping the cached copy");
-                warn_if_old(&cat);
+                warn_if_old(&cache_file, &cat);
                 Ok(cat)
             }
             None => Err(e.context("fetch catalogue, and no cached copy to fall back to")),
@@ -496,19 +496,41 @@ fn cache_is_fresh(cache_file: &Path) -> bool {
     }
 }
 
-/// Warn when the cached copy being served is a day or more old.
-fn warn_if_old(cat: &Catalogue) {
-    if let Ok(generated) = chrono::DateTime::parse_from_rfc3339(&cat.generated_at) {
-        let days = chrono::Utc::now()
-            .signed_duration_since(generated.with_timezone(&chrono::Utc))
-            .num_days();
-        if days >= 1 {
-            eprintln!(
-                "xerj hub: catalogue is {days} day{} old",
-                if days == 1 { "" } else { "s" }
-            );
-        }
+/// Warn when the cached copy being served was last checked against the hub
+/// a day or more ago.
+///
+/// The age is the cache file's mtime: a download and a `304 Not Modified`
+/// both rewrite the file. It is not `generated_at`, the day the hub last
+/// published: a catalogue downloaded a second ago, from a hub that published
+/// 33 days ago, was reported as "33 days old", which reads as a stale cache
+/// and sends the reader to a sync that changes nothing.
+fn warn_if_old(cache_file: &Path, cat: &Catalogue) {
+    let since_check = fs::metadata(cache_file)
+        .and_then(|m| m.modified())
+        .ok()
+        .and_then(|modified| modified.elapsed().ok());
+    if let Some(line) = old_copy_warning(since_check, &cat.generated_at) {
+        eprintln!("{line}");
     }
+}
+
+/// The warning line for a cached catalogue last checked `since_check` ago.
+/// `None` under a day, and for an unknown age (no mtime, or one in the
+/// future), which [`cache_is_fresh`] also reads as fresh.
+fn old_copy_warning(since_check: Option<Duration>, generated_at: &str) -> Option<String> {
+    let days = since_check?.as_secs() / 86_400;
+    if days == 0 {
+        return None;
+    }
+    let published = match generated_at.trim() {
+        "" => String::new(),
+        at => format!(" (the hub published it {at})"),
+    };
+    Some(format!(
+        "xerj hub: the cached catalogue was last checked against the hub {days} day{} ago{published}; \
+         `xerj hub sync` checks again",
+        if days == 1 { "" } else { "s" }
+    ))
 }
 
 /// Fetch, verify and cache the catalogue. The signature guards the replacement
@@ -1035,6 +1057,30 @@ mod tests {
             .unwrap()
             .set_modified(when)
             .unwrap();
+    }
+
+    /// L5 2026-12-08: `xerj ask --offline` straight after the first download
+    /// printed "catalogue is 33 days old" (the hub's publish date). The age
+    /// that matters offline is how long ago this copy was checked.
+    #[test]
+    fn the_old_copy_warning_counts_from_the_last_check_not_the_publish_date() {
+        let published = "2026-11-05T00:00:00Z";
+        let day = Duration::from_secs(86_400);
+        assert_eq!(
+            old_copy_warning(Some(Duration::from_secs(5)), published),
+            None
+        );
+        assert_eq!(
+            old_copy_warning(Some(day - Duration::from_secs(1)), published),
+            None
+        );
+        assert_eq!(old_copy_warning(None, published), None);
+        let one = old_copy_warning(Some(day), published).unwrap();
+        assert!(one.contains("checked against the hub 1 day ago"), "{one}");
+        assert!(one.contains("published it 2026-11-05T00:00:00Z"), "{one}");
+        let three = old_copy_warning(Some(day * 3 + Duration::from_secs(7)), "").unwrap();
+        assert!(three.contains("3 days ago;"), "{three}");
+        assert!(!three.contains("published"), "{three}");
     }
 
     #[test]
