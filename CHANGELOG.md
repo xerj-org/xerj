@@ -8,7 +8,64 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 - **A refused thread no longer aborts the node at the last ten std spawn sites (#1122, #3750).** Creating or restoring a database source at the thread or memory limit used to abort the node (`Builder::spawn(..).expect(..)`). Now the source shows `state: error` with a message, and the node stays up. Hybrid search legs, the `.seg`/`.sidx` and batch fsync helpers, the trash reaper, three child reapers, the autoindex search helpers and the per-folder skill watches now start through `xerj_common::thread_spawn`. When a thread is refused, the work runs on the calling thread, is left to the boot sweep, or is reported, depending on the site. Under the memory gate, hybrid legs run one after another. `engine/clippy.toml` makes the four std spawns a clippy error so they cannot come back.
+- **Snapshot restore verifies before it replaces anything (#3745).** A
+  snapshot now records the size and SHA-256 of every file in
+  `manifest.json` and fsyncs what it copies. Restore stages each index under
+  `<data_dir>/_restore`, refuses the whole restore on any checksum, size,
+  missing-file or extra-file mismatch, and only then swaps the copy in; an
+  index whose reopen fails keeps its previous data and handle. It used to
+  delete the live index first. A snapshot taken during flushes and merges
+  is retried until its segment catalogue and segment files agree, and the
+  manifest now lists the indices actually copied, with `state: PARTIAL` or
+  `FAILED` and `failures` when a requested index is missing. Snapshots
+  written by earlier builds restore unverified. During the swap the index
+  name is reserved, so an auto-creating write is refused instead of opening
+  a second index over the directory; a rollback that itself fails keeps the
+  previous copy under `_restore` and says so. The restore runs on its own
+  task, so a client that disconnects mid-swap no longer leaves the index
+  unregistered with its name free; a `DELETE` of an index whose restore
+  swap is running is refused. A snapshot is built in a
+  hidden directory and renamed in, so retaking a name only replaces the
+  previous snapshot when the new one is `SUCCESS`. A restore needs free
+  space for a full copy of the selected indices. See
+  docs/SNAPSHOT_AND_RESTORE.md.
 
+### Added
+
+- **Vector-DB importers under `xerj autoindex` (#2999):** `xerj autoindex
+  qdrant://...`, `chroma://...`, `pinecone://...`, and `postgres://...
+  --pgvector-table <table>` import vectors, ids, and payloads into XERJ with
+  an auto-created `dense_vector` mapping matching the source's dimensions and
+  similarity, parallel `_bulk` writers, a resumable journal, progress/ETA,
+  a post-import source-count check, and optional kNN top-1 verification
+  (`--verify`). Updated `xerj sources --types` (`xerj-autoindex/src/sources.rs`)
+  and `docs/SOURCES.md` to list the importers as available under
+  `xerj autoindex`, and added `docs/VECTOR_IMPORT.md`. Replaced the prototype's
+  separate `postgres` 0.19 (`tokio-postgres`) dependency with `xerj-sources`'s
+  pure-Rust `PgConn` client, adding `rustls` TLS (`sslmode=require`) without
+  growing `Cargo.lock`. Live container checks ran against Qdrant (20,000
+  points), Chroma (3,000 points), and pgvector (5,000 rows) with 100/100
+  perturbed top-1 agreement; Pinecone is tested against a mocked HTTP server,
+  and a 1M-vector throughput/memory run has not yet been recorded.
+- Deterministic `cyber.score` calculator in `xerj_common::cyber_score`
+  (Refs #2775, #2767, #2769): native CVSS v3.1 (Base, Temporal, Environmental)
+  and CVSS v4.0 (CVSS-B, CVSS-BT, CVSS-BE, CVSS-BTE via MacroVector `EQ1..EQ6`
+  lookup and severity-distance interpolation) calculators in Rust, EPSS and
+  CISA KEV context with hub corpus provenance and fetch dates (absent data
+  stated explicitly, never guessed), asset-driven business-impact priority
+  notes, and `ScopeGuard` enforcement when an endpoint target is named.
+  `report_sha256` is an unkeyed integrity digest, so `verify_json` checks
+  consistency only; `CyberScoreReport::recheck_scope` re-authorizes a
+  deserialized report against the caller's own `ScopeGuard`.
+- A shared cyber finding schema and evidence-gated report (Refs #2767, #2769):
+  a typed `CyberFinding` (scenario, CWE, source or endpoint location,
+  severity/CVSS, corpus evidence, status, confidence/abstain) in
+  `xerj_common::cyber_finding`. Non-abstained findings without evidence are
+  refused or turned into abstentions, a CVSS v3.1 or v4.0 vector must agree
+  with the stored score and severity (checked with the `cyber_score`
+  calculator), black-box and exploitability findings
+  require a `ScopeGuard` and echo it, and reports carry an RFC 8785 SHA-256
+  receipt. A shared library primitive, not a wired cyber recipe.
 - **`wait_for_active_shards` on document writes (#3757, part of #1170).**
   Index, auto-id index, `_create`, `_update`, `DELETE /{index}/_doc/{id}`
   and `_bulk` used to accept the parameter and ignore it. They now read
@@ -1099,6 +1156,22 @@ The model, its bundle and its serve rule are those of rc.102.
   setting above it does not raise that cap. `_async_search`,
   `_search/template` and `_msearch/template` do not read the setting yet.
 - The CSV extractor now caps one record at 16 MiB of decoded bytes (issue [#3201](https://github.com/xerj-org/xerj/issues/3201)). A quoted field may span newlines, so a single record could previously be as large as the whole input stream: the parser buffered it all before returning it. An oversize record is now counted as junk and extraction stops there, with the records before it still indexed; an oversize header row junks the file instead of failing it, so one hostile file cannot abort the whole autoindex run.
+- A YAML alias bomb no longer OOMs autoindex: YAML parsed from untrusted files is now counted against a node budget that scales with the input (at least 100,000 expanded nodes, or one node per two input bytes) before any `Value` is materialised, and an over-budget stream is junk-filed instead of expanding. A 7,351 byte input that expanded to 17.85 GiB RSS is now rejected, while a large ordinary record file (20k items, about 1 MB) still extracts. (issue [#3157](https://github.com/xerj-org/xerj/issues/3157))
+- The SQL dump, XML, log and plain-text extractors now cap per-unit allocations (issue [#3211](https://github.com/xerj-org/xerj/issues/3211)). One tuple with more values than the 512-field per-record cap keeps only the first 512, and one quoted SQL string value is truncated at the 1 MiB head cap; XML elements nested past 128 deep have their subtree skipped instead of growing record keys quadratically; log `key=value` lifting stops at the 512-field cap; plain-text lines stored in the chunk window are truncated to the 8 KiB chunk cap, so the window can no longer reach 640 MiB. In every case the rest of the file still extracts.
+- `xerj brain` no longer reports "nothing indexable" when the brain meta document is absent or predates `nodes_index`: an unanswerable live-node count is now reported as unverified instead of being read as zero, while a confirmed zero still takes the empty-corpus exit. (issue [#3077](https://github.com/xerj-org/xerj/issues/3077))
+- Autoindex clients no longer accept any TLS certificate on non-loopback node URLs: the certificate bypass now applies only to loopback nodes, which mint a self-signed certificate on first start, and a non-loopback node must present a certificate the system roots trust. Before this, the bulk client sent the admin API key over a connection that accepted any certificate, so a man in the middle on a non-loopback node URL could read the key and every indexed document. This covers every autoindex-family node client (index, map, status, remove, `xerj search`, `status`, `def`, `eval`, `gain`, `memory`, `budget`, `xc`, feedback and the catalog side reads), so a non-loopback node that serves the self-signed certificate it minted on first start now needs `XERJ_CA_CERT=<file>` (or `--ca-cert <file>` on `autoindex` index, map, status and remove). The node presenting exactly that certificate is accepted at any address; any other certificate must chain to it and be valid for the URL's host, so passing an organisation CA does not let other holders of its certificates impersonate the node. (issue [#3195](https://github.com/xerj-org/xerj/issues/3195))
+- An alias filter declared on one member no longer applies to every member:
+  `_search`, `_count`, `_msearch`, `_delete_by_query`, `_update_by_query`,
+  EQL and `_cat/count` now pair each member's filter with its own index, so
+  a partially filtered alias stops silently dropping the unfiltered members'
+  documents (#3065).
+- A malformed alias filter no longer lets `_msearch` / `_msearch/template`
+  run the sub-request unfiltered: the parse failure now fails that item
+  only, instead of adding a second response and leaking the documents the
+  alias hides. Alias filters also get the unqueryable-`exists` rewrite the
+  user query gets, so an `exists` filter on an `index: false` field with no
+  doc values matches nothing instead of matching from source (#3185).
+- A boolean field in `query_string` matched nothing once combined with another clause (issue [#3171](https://github.com/xerj-org/xerj/issues/3171)). Two causes, both fixed: the lenient exemption that keeps a `match` from rewriting to a `term` applied to boolean fields as well as numeric ones, so every lenient boolean clause (and `query_string` is lenient by default) stayed a `match`; and the stored-doc scan's `match` predicate had no arm for a JSON boolean value, so it never matched there. `tag:red AND active:false` on the issue's 300-doc index now returns 41 (was 0), `NOT active:true` 163 (was 300), `active:false OR tag:red` 199 (was 77), on `_search` and `_count`, before and after `_flush`. The lenient exemption for numeric fields (#1284) is unchanged.
 
 ## [1.0.0-rc.102] - 2026-11-06
 

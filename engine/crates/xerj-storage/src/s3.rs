@@ -86,7 +86,8 @@ use bytes::Bytes;
 use tracing::{debug, instrument, warn};
 
 use crate::backend::{
-    FileMetadata, ObjectStoreOps, ObjectStoreOpsSnapshot, OpBudget, OpClass, StorageBackend,
+    ConditionalWrite, FileMetadata, ObjectStoreOps, ObjectStoreOpsSnapshot, OpBudget, OpClass,
+    StorageBackend, WriteCondition,
 };
 use crate::{Result, StorageError};
 
@@ -113,6 +114,9 @@ const RETRYABLE_CODES: &[&str] = &[
     "RequestTimeTooSkewed",
     "ThrottlingException",
     "TooManyRequests",
+    // AWS: another conditional PutObject on the key is in flight. Retrying
+    // after it settles yields a definite answer (Written or 412).
+    "ConditionalRequestConflict",
     "503",
     "500",
 ];
@@ -364,6 +368,28 @@ where
         }
         _ => OpError::Permanent(msg),
     }
+}
+
+/// True when a conditional `PutObject` was refused because its precondition
+/// did not hold: `412 PreconditionFailed`. AWS's `409
+/// ConditionalRequestConflict` is NOT one: it means another conditional
+/// write to the key was in flight (possibly this client's own earlier
+/// attempt), so it is retried via [`RETRYABLE_CODES`] instead.
+fn is_precondition_failure<E>(err: &SdkError<E>) -> bool
+where
+    E: ProvideErrorMetadata + std::error::Error + Send + Sync + 'static,
+{
+    let status = match err {
+        SdkError::ServiceError(ctx) => Some(ctx.raw().status().as_u16()),
+        _ => None,
+    };
+    conditional_put_refused(err.code().unwrap_or_default(), status)
+}
+
+/// The decision behind [`is_precondition_failure`], on the error code and
+/// HTTP status alone.
+fn conditional_put_refused(code: &str, status: Option<u16>) -> bool {
+    code == "PreconditionFailed" || status == Some(412)
 }
 
 // ── S3Backend ────────────────────────────────────────────────────────────────
@@ -666,6 +692,108 @@ impl StorageBackend for S3Backend {
         Ok(())
     }
 
+    /// S3, R2 and MinIO all honour `If-Match` / `If-None-Match` on
+    /// `PutObject`. A provider that silently ignores those headers turns the
+    /// conditional PUT below back into a blind overwrite, and nothing on the
+    /// client side can detect that; `docs/OBJECT_STORAGE.md` says so.
+    fn supports_conditional_write(&self) -> bool {
+        true
+    }
+
+    /// Whole-object `GetObject` returning the ETag of the version it read —
+    /// one Class B operation per attempt.
+    async fn read_with_etag(&self, path: &str) -> Result<(Bytes, Option<String>)> {
+        let key = self.object_key(path);
+        let (body, etag) = self
+            .run(OpClass::ClassB, "GetObject", &key, || {
+                let key = key.clone();
+                async move {
+                    let out = self
+                        .client
+                        .get_object()
+                        .bucket(&self.cfg.bucket)
+                        .key(&key)
+                        .send()
+                        .await
+                        .map_err(|e| classify(&e))?;
+                    let etag = out
+                        .e_tag()
+                        .map(|e| e.trim_matches('"').to_owned())
+                        .filter(|e| !e.is_empty());
+                    let body = out
+                        .body
+                        .collect()
+                        .await
+                        .map(|b| b.into_bytes())
+                        .map_err(|e| OpError::Retryable(format!("reading response body: {e}")))?;
+                    Ok((body, etag))
+                }
+            })
+            .await?;
+        self.ops.add_bytes_read(body.len() as u64);
+        Ok((body, etag))
+    }
+
+    /// Conditional `PutObject` — one **Class A** operation per attempt.
+    ///
+    /// `412 PreconditionFailed` (the object moved on) comes back as
+    /// [`ConditionalWrite::PreconditionFailed`], not as an error and never
+    /// retried: retrying would only fail the same way. `409
+    /// ConditionalRequestConflict` (another conditional write to the same key
+    /// is in flight, AWS only) is retried like a 503; if the retries run out
+    /// it is an error, which the catalogue publisher treats as an ambiguous
+    /// outcome, not as a refusal.
+    ///
+    /// A retried attempt can also see 412 when the FIRST attempt landed and
+    /// only its response was lost — the object now carries our own bytes.
+    /// This method cannot tell the two apart; the catalogue publisher can,
+    /// by re-reading the object and comparing bytes, and does.
+    async fn write_conditional(
+        &self,
+        path: &str,
+        data: &[u8],
+        condition: WriteCondition,
+    ) -> Result<ConditionalWrite> {
+        let key = self.object_key(path);
+        let outcome = self
+            .run(OpClass::ClassA, "PutObject", &key, || {
+                let key = key.clone();
+                let condition = condition.clone();
+                let body = ByteStream::from(data.to_vec());
+                async move {
+                    let mut req = self
+                        .client
+                        .put_object()
+                        .bucket(&self.cfg.bucket)
+                        .key(&key)
+                        .body(body);
+                    req = match condition {
+                        WriteCondition::IfAbsent => req.if_none_match("*"),
+                        WriteCondition::IfMatch(etag) => req.if_match(format!("\"{etag}\"")),
+                    };
+                    match req.send().await {
+                        Ok(out) => Ok(ConditionalWrite::Written(
+                            out.e_tag()
+                                .map(|e| e.trim_matches('"').to_owned())
+                                .filter(|e| !e.is_empty()),
+                        )),
+                        Err(err) => {
+                            if is_precondition_failure(&err) {
+                                Ok(ConditionalWrite::PreconditionFailed)
+                            } else {
+                                Err(classify(&err))
+                            }
+                        }
+                    }
+                }
+            })
+            .await?;
+        if matches!(outcome, ConditionalWrite::Written(_)) {
+            self.ops.add_bytes_written(data.len() as u64);
+        }
+        Ok(outcome)
+    }
+
     /// `DeleteObject` — free on R2. Deleting an absent key is not an error,
     /// which is also what S3 itself reports.
     async fn delete(&self, path: &str) -> Result<()> {
@@ -872,6 +1000,23 @@ impl StorageBackend for S3Backend {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Review finding 3 (PR #3758): AWS answers `409
+    /// ConditionalRequestConflict` when another conditional write to the key
+    /// is still in flight, and that write can be this client's own earlier
+    /// attempt. It says nothing about whether the precondition held, so it
+    /// must not be reported as a refusal (which the catalogue publisher
+    /// turns into a fence); it is retried like a 503.
+    #[test]
+    fn a_409_conditional_conflict_is_retried_not_a_refusal() {
+        assert!(conditional_put_refused("PreconditionFailed", Some(412)));
+        assert!(conditional_put_refused("", Some(412)));
+        assert!(!conditional_put_refused(
+            "ConditionalRequestConflict",
+            Some(409)
+        ));
+        assert!(RETRYABLE_CODES.contains(&"ConditionalRequestConflict"));
+    }
 
     /// Serialise env-var mutation: `std::env::set_var` is process-global and
     /// cargo runs tests in threads.

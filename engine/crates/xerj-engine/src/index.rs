@@ -36,7 +36,7 @@ use xerj_vector::distance::DistanceMetric;
 use xerj_vector::hnsw::{HnswIndex, HnswParams};
 use xerj_vector::{Sq8CodeStore, Sq8Params};
 
-use crate::aggs::run_aggs_with_schema;
+use crate::aggs::run_aggs_with_schema_and_normalizers;
 use crate::read_budget::{ReadPermit, ReadTransientBudget};
 use crate::segment_cache_budget::{
     CacheResident, SegmentCacheCategory, SegmentHydrationBudget, CATEGORY_COUNT,
@@ -983,7 +983,12 @@ mod collection_publication_fail_closed_tests {
         assert_eq!(all.len(), 6, "corpus size");
 
         // Fill a size-5 frontier with the five lowest-`_seq_no` docs (d0..d4).
-        let mut topk = super::SortTopK::new(Arc::new(req.sort.clone()), 5, None);
+        let mut topk = super::SortTopK::new(
+            Arc::new(req.sort.clone()),
+            5,
+            None,
+            idx.keyword_normalizers(),
+        );
         for (seq, hit) in all[..5].iter().enumerate() {
             topk.offer(hit.clone(), seq as u64, &idx);
         }
@@ -1030,8 +1035,15 @@ mod collection_publication_fail_closed_tests {
         }))
         .unwrap();
 
-        let vals =
-            super::compute_sort_values(&json!({"body": "x"}), 1.0, "doc-42", &req.sort, &idx);
+        let norm = idx.keyword_normalizers();
+        let vals = super::compute_sort_values(
+            &json!({"body": "x"}),
+            1.0,
+            "doc-42",
+            &req.sort,
+            &idx,
+            &norm,
+        );
         assert_eq!(vals.len(), 1, "one sort field yields one sort value");
         assert!(
             matches!(&vals[0], serde_json::Value::String(s) if s == "doc-42"),
@@ -12617,6 +12629,24 @@ pub struct Index {
     /// (pre-existing, split) behaviour rather than silently changing how
     /// its unflushed documents match.
     segment_default_analyzer_honored: bool,
+    /// #3308: the analyzer name the SEGMENT paths use for each text field
+    /// that declares a per-field analyzer, decided per field at open (or
+    /// create, or mapping change) and stable for the life of the index.
+    /// A field is present here only when its mapping declares an analyzer;
+    /// the value is the declared name when the index's segments were
+    /// written with it, else the index text analyzer
+    /// ([`Self::segment_text_analyzer`]), the same conservative posture
+    /// #937 took for the index default: a pre-fix index whose segments
+    /// were written with the index default keeps them, the decision is
+    /// recorded in `analysis-binding.json` so it cannot flip later, and
+    /// reindex is the only repair. The memtable is NOT bound by this map
+    /// (see `analyzer_for_field`): it always honours the declared
+    /// analyzer for unflushed documents.
+    ///
+    /// Guarded by a plain (std) lock: decisions change only on mapping
+    /// updates, and every reader already holds the schema or is on a
+    /// cold path (open / flush / search setup).
+    segment_field_analyzers: std::sync::RwLock<HashMap<String, String>>,
     /// #1092 — which `analysis` spelling built [`Self::registry`]
     /// (`Canonical` for every index this build creates; possibly
     /// `LegacyShorthandOnly` for a pre-#204 index reopened with documents).
@@ -12947,6 +12977,20 @@ pub struct Index {
     /// scan path. The snapshot is swapped wholesale on every schema write
     /// (`save_schema`) so a reader always sees one consistent set.
     date_field_scales: Arc<parking_lot::RwLock<Arc<std::collections::HashMap<String, DateScale>>>>,
+    /// Schema-version-keyed cache of [`xerj_common::normalizer::KeywordNormalizers`]
+    /// (#3640), so query resolution, sort key extraction, aggregations, `_analyze`,
+    /// and `fields`/`docvalue_fields` rendering reuse the resolved map without
+    /// rebuilding `KeywordNormalizers::from_schema` per request.
+    keyword_normalizers_cache:
+        parking_lot::RwLock<(u64, Arc<xerj_common::normalizer::KeywordNormalizers>)>,
+    /// Fast-path guard for sync per-hit loops (`compute_sort_values`): `false`
+    /// when the index has no normalized keyword fields, skipping even a read
+    /// lock on `keyword_normalizers_cache` (#3640).
+    has_keyword_normalizers: AtomicBool,
+    /// Test-only counter of `KeywordNormalizers::from_schema` rebuilds performed
+    /// through [`Self::cached_keyword_normalizers`] (#3640).
+    #[cfg(test)]
+    keyword_normalizer_builds: AtomicU64,
     /// Per-segment single-flight guard for the `stored_slices_for` miss
     /// arm: without it, every in-flight query racing the same cold
     /// segment (up to the 64-permit cap) ran its own full stored-section
@@ -13423,6 +13467,19 @@ impl Index {
             )));
         }
 
+        // #3308: refuse a per-field analyzer the registry cannot resolve,
+        // checked BEFORE the index directory is created so a rejected create
+        // leaves nothing behind. The probe registry is built from the same
+        // settings the real registry below uses.
+        {
+            let probe_registry = build_registry_from_settings(&settings);
+            if let Err(reason) = validate_field_analyzers(&schema.fields, &probe_registry) {
+                return Err(EngineError::Common(
+                    xerj_common::XerjError::invalid_mapping(reason),
+                ));
+            }
+        }
+
         let index_dir = data_dir.join(name.as_str());
         // Defense-in-depth: IndexName::validate rejects '.', '..', separators,
         // and '..' substrings, so join cannot escape data_dir. The debug_assert
@@ -13509,6 +13566,33 @@ impl Index {
         publish_index_meta_objects(&store, &index_dir, name.as_str());
         let registry = Arc::new(build_registry_from_settings(&settings));
 
+        // #3308: a new index honours every declared per-field analyzer
+        // from birth (it is empty: no segments can disagree). Record the
+        // decisions so the first reopen cannot mistake it for a pre-fix
+        // index.
+        let segment_text_analyzer_name: &str = if registry.get_analyzer("default").is_some() {
+            "default"
+        } else {
+            "standard"
+        };
+        let segment_field_analyzers: HashMap<String, String> = managed
+            .schema
+            .fields
+            .iter()
+            .filter(|f| f.field_type == FieldType::Text)
+            .filter_map(|f| {
+                f.options.analyzer.as_deref().map(|declared| {
+                    let effective = if declared == "default" {
+                        segment_text_analyzer_name.to_string()
+                    } else {
+                        declared.to_string()
+                    };
+                    (f.name.clone(), effective)
+                })
+            })
+            .collect();
+        write_analysis_binding_field_analyzers(&index_dir, &segment_field_analyzers);
+
         info!(name = name.as_str(), "index created");
         let has_dates = managed
             .fields()
@@ -13518,6 +13602,11 @@ impl Index {
         let (flush_admit_ms, flush_budget_ms) = configured_flush_timeouts_ms(config);
         let passage_chunk_fields_init = passage_chunk_fields_from_schema(&managed.schema);
         let date_field_scales_snapshot = date_field_scales(&managed.schema);
+        let initial_normalizers = Arc::new(
+            xerj_common::normalizer::KeywordNormalizers::from_schema(&managed.schema),
+        );
+        let initial_schema_version = managed.schema.version;
+        let has_keyword_normalizers = !initial_normalizers.is_empty();
         // #392: kept back from the struct literal so the SQ8 handle setup at
         // the end of create can read the mapping without re-locking.
         let managed_schema_for_sq8 = managed.schema.clone();
@@ -13581,6 +13670,7 @@ impl Index {
             query_cache_misses: Arc::new(AtomicU64::new(0)),
             registry,
             segment_default_analyzer_honored: true,
+            segment_field_analyzers: std::sync::RwLock::new(segment_field_analyzers),
             analysis_binding: AnalysisBinding::Canonical,
             data_dir: index_dir,
             flush_doc_threshold,
@@ -13676,6 +13766,13 @@ impl Index {
             date_field_scales: Arc::new(parking_lot::RwLock::new(Arc::new(
                 date_field_scales_snapshot,
             ))),
+            keyword_normalizers_cache: parking_lot::RwLock::new((
+                initial_schema_version,
+                Arc::clone(&initial_normalizers),
+            )),
+            has_keyword_normalizers: AtomicBool::new(has_keyword_normalizers),
+            #[cfg(test)]
+            keyword_normalizer_builds: AtomicU64::new(0),
             stored_slices_build_locks: Arc::new(per_index_map()),
             range_prefilter_cache: Arc::new(per_index_map()),
             id_pos_cache: Arc::new(per_index_map()),
@@ -13744,9 +13841,9 @@ impl Index {
         }
         // #3513: the memtable's doc-values cells of a normalized keyword field
         // hold the normalized value from the first write.
-        index.memtable.set_keyword_normalizers(
-            xerj_common::normalizer::KeywordNormalizers::from_schema(&managed_schema_for_sq8),
-        );
+        index
+            .memtable
+            .set_keyword_normalizers_arc(initial_normalizers);
         Ok(index)
     }
 
@@ -13843,6 +13940,29 @@ impl Index {
             &registry,
             segment_doc_count > 0 || store.version_map.live_count() > 0,
         );
+        // #3308: per-field segment analyzers, decided once at open (see
+        // `field_analyzer_bindings_for_open`). The name mirrors
+        // `segment_text_analyzer()` exactly: the method cannot run yet,
+        // no `Index` exists.
+        let segment_text_analyzer_name: &str =
+            if segment_default_analyzer_honored && registry.get_analyzer("default").is_some() {
+                "default"
+            } else {
+                "standard"
+            };
+        let segment_field_analyzers = {
+            let snap = store.snapshot();
+            let segment_ids: Vec<String> = snap.segments.iter().map(|m| m.id.clone()).collect();
+            let segment_id_refs: Vec<&str> = segment_ids.iter().map(|s| s.as_str()).collect();
+            let segments_dir = index_dir.join("segments");
+            field_analyzer_bindings_for_open(
+                &index_dir,
+                &schema.schema,
+                segment_text_analyzer_name,
+                &segments_dir,
+                &segment_id_refs,
+            )
+        };
         let passage_scored_fields_at_open = passage_scored_vector_fields(&schema.schema);
         let mut wal_passage_chunk_fields = HashSet::new();
 
@@ -13850,15 +13970,18 @@ impl Index {
         // replays the WAL into its own storage memtable (for future flushes);
         // we do a second pass here to rebuild the BM25 in-memory index so that
         // queries against un-flushed documents work correctly after a restart.
+        let initial_normalizers = Arc::new(
+            xerj_common::normalizer::KeywordNormalizers::from_schema(&schema.schema),
+        );
+        let initial_schema_version = schema.schema.version;
+        let has_keyword_normalizers = !initial_normalizers.is_empty();
         let memtable = {
             let mem = crate::memtable::ShardedFtsMemtable::with_registry_and_shards(
                 Arc::clone(&registry),
                 config.engine.ingest_shards,
             );
             // #3513: replayed documents get normalized doc-values cells too.
-            mem.set_keyword_normalizers(xerj_common::normalizer::KeywordNormalizers::from_schema(
-                &schema.schema,
-            ));
+            mem.set_keyword_normalizers_arc(Arc::clone(&initial_normalizers));
             let wal_dir = store.wal_dir();
             // Must use the sharded-aware discovery: with the 16-shard WAL
             // layout the entries live in wal/s{N}/, and a reader on the
@@ -14121,6 +14244,7 @@ impl Index {
             query_cache_misses: Arc::new(AtomicU64::new(0)),
             registry,
             segment_default_analyzer_honored,
+            segment_field_analyzers: std::sync::RwLock::new(segment_field_analyzers),
             analysis_binding,
             data_dir: index_dir,
             flush_doc_threshold,
@@ -14181,6 +14305,13 @@ impl Index {
             date_field_scales: Arc::new(parking_lot::RwLock::new(Arc::new(
                 date_field_scales_snapshot,
             ))),
+            keyword_normalizers_cache: parking_lot::RwLock::new((
+                initial_schema_version,
+                Arc::clone(&initial_normalizers),
+            )),
+            has_keyword_normalizers: AtomicBool::new(has_keyword_normalizers),
+            #[cfg(test)]
+            keyword_normalizer_builds: AtomicU64::new(0),
             stored_slices_build_locks: Arc::new(per_index_map()),
             range_prefilter_cache: Arc::new(per_index_map()),
             id_pos_cache: Arc::new(per_index_map()),
@@ -14531,6 +14662,32 @@ impl Index {
         // passage scorer.
         self.observe_passage_chunks(std::iter::once(&source)).await;
 
+        // Auto-evolve schema for new fields BEFORE publishing to the memtable
+        // (#3640, matching `index_documents_raw_batch`), so a newly templated
+        // normalized keyword is already installed in `keyword_normalizers`
+        // before the document enters any shard — closing the race where a
+        // concurrent flush could drain the first document unnormalized.
+        // Fast path: skip the schema read lock every doc when schema is stable.
+        // Store the new shape fingerprint ONLY AFTER `evolve_schema_from_doc`
+        // finishes so concurrent writers arriving with the same new shape do
+        // not observe the updated hash early and race ahead into the memtable
+        // before the schema and normalizers are installed.
+        let (should_evolve, shape_hash, current_count) = {
+            let current_count = self.doc_count.load(Ordering::Relaxed);
+            let last_epoch = self.schema_hash_epoch.load(Ordering::Relaxed);
+            let mut h: u64 = 0xcbf29ce484222325;
+            hash_all_field_names(&source, &mut h);
+            let cached = self.schema_hash_cache.load(Ordering::Acquire);
+            let should = cached != h || current_count.saturating_sub(last_epoch) >= 100;
+            (should, h, current_count)
+        };
+        if should_evolve {
+            self.evolve_schema_from_doc(&source).await;
+            self.schema_hash_cache.store(shape_hash, Ordering::Release);
+            self.schema_hash_epoch
+                .store(current_count, Ordering::Relaxed);
+        }
+
         // Invalidate the response cache only after admission and CAS succeed.
         self.dataset_version.fetch_add(1, Ordering::Release);
 
@@ -14636,39 +14793,6 @@ impl Index {
         // The next document's bracket must not open until a search parked on
         // this one has validated its capture (#1761). No shard lock is held.
         self.collection_publication.handoff_to_readers().await;
-        // Auto-evolve schema for new fields.
-        // Fast path: skip the schema read lock every doc when schema is stable.
-        // We cache a hash of the document field keys and only re-check schema
-        // evolution every 100 docs (or when field keys change). The hash
-        // walks NESTED field names too, not just the top-level ones (see
-        // `hash_all_field_names`) -- a document whose top-level key set is
-        // unchanged but whose nested shape changed (e.g. metadata.kind on
-        // one document, metadata.project on the next) must still produce a
-        // different hash, or this throttle would silently suppress the
-        // evolve call that the newly-nested key needs, for up to 100
-        // documents -- exactly the failure mode the recursive dynamic-
-        // mapping fix (`merge_dynamic_children_into`) exists to close, one
-        // layer further up the call chain.
-        let should_evolve = {
-            let current_count = self.doc_count.load(Ordering::Relaxed);
-            let last_epoch = self.schema_hash_epoch.load(Ordering::Relaxed);
-            let mut h: u64 = 0xcbf29ce484222325;
-            hash_all_field_names(&source, &mut h);
-            let cached = self.schema_hash_cache.load(Ordering::Relaxed);
-            if cached != h {
-                // Field set changed — must evolve and update cache.
-                self.schema_hash_cache.store(h, Ordering::Relaxed);
-                self.schema_hash_epoch
-                    .store(current_count, Ordering::Relaxed);
-                true
-            } else {
-                // Same field set — only re-check every 100 docs.
-                current_count.saturating_sub(last_epoch) >= 100
-            }
-        };
-        if should_evolve {
-            self.evolve_schema_from_doc(&source).await;
-        }
 
         // Auto-detect log format on the first few documents and log it.
         let current_count = self.doc_count.load(Ordering::Relaxed);
@@ -14896,6 +15020,13 @@ impl Index {
             .iter()
             .map(|r| (r.id.clone(), Arc::clone(&r.source)))
             .collect();
+        // #3640: evolve dynamic schema BEFORE publishing to WAL/memtable (matching
+        // `index_documents_raw_batch`), so any dynamic-template normalizers are
+        // installed before the batch enters any shard and before a racing flush
+        // can drain it.
+        self.evolve_schema_from_docs(processed.iter().map(|ingest| ingest.source.as_ref()))
+            .await;
+
         let copy_schema = if has_copy_to {
             Some(self.schema.read().await)
         } else {
@@ -15016,63 +15147,7 @@ impl Index {
             );
         }
 
-        // ── Step 5: schema evolution + vector indexing (post-lock) ────────
-        //
-        // These were previously called PER DOC inside a `for ingest in
-        // &processed` loop = 10 000 async state-machine steps + 10 000
-        // `RwLock::read_acquire` ops per 5 000-doc batch.  For the
-        // common log-ingest case (stable schema, no dense-vector
-        // fields) both functions are no-ops but still paid the lock +
-        // `.await` overhead, costing measurable wall time.
-        //
-        // Hoisted once-per-batch: we take the schema read lock EXACTLY
-        // ONCE, scan all sources for unknown field names in one pass,
-        // and only call the slow-path `evolve_schema_from_doc` when
-        // something new is actually detected.  Similarly for vectors —
-        // we detect presence-of-any-vector-field via a single pass over
-        // the first doc's object keys (sufficient for our schema model
-        // because vector fields are fixed per index, not per doc).
-        {
-            let schema_guard = self.schema.read().await;
-            let is_dynamic = matches!(
-                self.dynamic_mode(&schema_guard),
-                xerj_common::schema::DynamicMapping::Dynamic
-            );
-            // Fast-path: for a stable, non-dynamic schema we can skip
-            // the entire per-doc evolve pass.  Under dynamic mapping we
-            // cheaply collect the sources that might actually change the
-            // schema under the read lock, then only upgrade to a write
-            // lock (inside `evolve_schema_from_doc`, called per source
-            // below) for the ones that do. "Might change the schema" is
-            // two things, not one: a brand-new top-level field (as
-            // before), OR a new nested child under a top-level field the
-            // schema already has (`field_config_needs_merge`) -- without
-            // the second check, a document whose only new content is
-            // nested (e.g. `metadata.project` after `metadata.kind` was
-            // already known) would never reach `evolve_schema_from_doc` at
-            // all here, no matter how many times it fixed this same gap
-            // internally.
-            let mut sources_needing_evolve: Vec<&Value> = Vec::new();
-            if is_dynamic {
-                for ingest in &processed {
-                    if let Some(obj) = ingest.source.as_object() {
-                        let needs_evolve =
-                            obj.iter().any(|(k, v)| match schema_guard.schema.field(k) {
-                                None => true,
-                                Some(existing) => field_config_needs_merge(existing, v),
-                            });
-                        if needs_evolve {
-                            sources_needing_evolve.push(ingest.source.as_ref());
-                        }
-                    }
-                }
-            }
-            drop(schema_guard);
-            for src in sources_needing_evolve {
-                self.evolve_schema_from_doc(src).await;
-            }
-        }
-
+        // ── Step 5: vector indexing (post-lock; schema evolved pre-insert) ─
         // Vector indexing is only meaningful when at least one document
         // in the batch carries a vector. Scan until the first candidate
         // instead of inspecting only processed[0]: mixed batches may
@@ -15347,7 +15422,8 @@ impl Index {
         // before WAL/VersionMap mutation so cancellation cannot strand a
         // half-published document batch.
         let evolve_t = std::time::Instant::now();
-        self.evolve_schema_from_docs(sources_for_prepare).await;
+        self.evolve_schema_from_docs(sources_for_prepare.iter().map(Arc::as_ref))
+            .await;
         if prof {
             p_evolve_us = evolve_t.elapsed().as_micros();
         }
@@ -15382,10 +15458,9 @@ impl Index {
         let analyze_reservation = self.reserve_batch_analyze(validated.docs())?;
         let analyzed: Vec<Vec<(String, Vec<xerj_fts::analyzer::Token>)>> = {
             let schema = &publication_schema.schema;
-            let analyzer = self
-                .memtable
-                .default_analyzer()
-                .expect("standard analyzer always present");
+            // #3308: the registry, not one resolved pipeline: each field
+            // is tokenised with its own analyzer inside `analyze_doc`.
+            let registry = Arc::clone(&self.registry);
             let excluded_fts_fields = crate::memtable::fts_excluded_fields(schema);
             let p_t = std::time::Instant::now();
             let analyzed = crate::ingest_pool().install(|| {
@@ -15395,7 +15470,7 @@ impl Index {
                         crate::memtable::analyze_doc_excluding(
                             source.as_ref(),
                             schema,
-                            &analyzer,
+                            &registry,
                             &excluded_fts_fields,
                         )
                     })
@@ -15998,9 +16073,11 @@ impl Index {
         let collection_publication = Arc::clone(&self.collection_publication);
         let registry = Arc::clone(&self.registry);
         let data_dir = self.data_dir.clone();
-        let field_configs = self
-            .flush_signal
-            .field_configs(&self.schema, self.segment_text_analyzer());
+        let field_configs = self.flush_signal.field_configs(
+            &self.schema,
+            self.segment_text_analyzer(),
+            &self.segment_field_analyzers,
+        );
         let excluded_fts_fields = self.flush_signal.fts_excluded_fields(&self.schema);
         let dv_skip = self.flush_signal.doc_values_skip_set(&self.schema);
         let dataset_version = Arc::clone(&self.dataset_version);
@@ -16149,6 +16226,9 @@ impl Index {
             .then(|| self.begin_hnsw_publication());
         self.observe_passage_chunks(processed.iter().map(|ingest| ingest.source.as_ref()))
             .await;
+        // #3640: evolve schema before inserting into the memtable.
+        self.evolve_schema_from_docs(processed.iter().map(|ingest| ingest.source.as_ref()))
+            .await;
 
         // Step 3: Update version map (lock-free atomic operations) — no WAL.
         // Assign monotonically increasing seq_nos from the engine's counter.
@@ -16193,9 +16273,8 @@ impl Index {
         collection_publication.commit();
         drop(collection_publication);
         self.collection_publication.handoff_to_readers().await;
-        // Step 5: schema evolution + vector indexing (post-lock).
+        // Step 5: vector indexing (post-lock; schema evolved pre-insert).
         for ingest in &processed {
-            self.evolve_schema_from_doc(&ingest.source).await;
             self.index_vectors(&ingest.id, &ingest.source).await;
         }
         // Step 6: flush threshold check.
@@ -16277,23 +16356,59 @@ impl Index {
         }
     }
 
-    /// The analyzer a document-scan `match_phrase` uses for text fields
-    /// (#3285): the segment text analyzer when it is not `standard`, else
-    /// `None` (the standard walk).
-    fn scan_phrase_analyzer(&self) -> Option<Arc<AnalyzerPipeline>> {
-        match self.segment_text_analyzer() {
+    /// The analyzers a document-scan walk uses (#3285, #3308): the index
+    /// text analyzer when it is not `standard`, plus every field's recorded
+    /// per-field analyzer. `None` keeps the standard walk.
+    fn scan_analyzers(&self) -> Option<Arc<ScanAnalyzers>> {
+        let default = match self.segment_text_analyzer() {
             "standard" => None,
             name => self.registry.get_analyzer(name),
+        };
+        let per_field: HashMap<String, Arc<AnalyzerPipeline>> = self
+            .segment_field_analyzers
+            .read()
+            .ok()
+            .map(|guard| {
+                guard
+                    .iter()
+                    .filter_map(|(field, name)| {
+                        self.registry
+                            .get_analyzer(name)
+                            .map(|pipeline| (field.clone(), pipeline))
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        if default.is_none() && per_field.is_empty() {
+            None
+        } else {
+            Some(Arc::new(ScanAnalyzers { default, per_field }))
         }
+    }
+
+    /// Snapshot of the recorded per-field segment analyzers (#3308) for a
+    /// flush/merge/config build. A poisoned lock degrades to "no per-field
+    /// analyzer", the historical behaviour, rather than failing the flush.
+    fn segment_field_analyzers_snapshot(&self) -> HashMap<String, String> {
+        self.segment_field_analyzers
+            .read()
+            .map(|guard| guard.clone())
+            .unwrap_or_default()
     }
 
     /// How the segment FTS query projection analyses text clauses (#937) —
     /// the same term space [`Self::segment_text_analyzer`] writes.
-    fn segment_analyzer_binding(&self) -> SegmentAnalyzerBinding<'_> {
+    /// `field_analyzers` is this search's snapshot of
+    /// [`Self::segment_field_analyzers`] (#3308): the per-field analyzer
+    /// names the projection resolves unnamed clauses with.
+    fn segment_analyzer_binding<'a>(
+        &'a self,
+        field_analyzers: &'a HashMap<String, String>,
+    ) -> SegmentAnalyzerBinding<'a> {
         if self.segment_default_analyzer_honored {
-            SegmentAnalyzerBinding::Honored(&self.registry)
+            SegmentAnalyzerBinding::Honored(&self.registry, field_analyzers)
         } else {
-            SegmentAnalyzerBinding::Standard
+            SegmentAnalyzerBinding::Standard(field_analyzers)
         }
     }
 
@@ -16361,8 +16476,13 @@ impl Index {
         // not this path (#2234).
         let (field_configs, excluded_fts_fields, dv_skip) = {
             let schema = self.schema.read().await;
+            let field_analyzers = self.segment_field_analyzers_snapshot();
             (
-                build_fts_field_configs(&schema.schema, self.segment_text_analyzer()),
+                build_fts_field_configs(
+                    &schema.schema,
+                    self.segment_text_analyzer(),
+                    &field_analyzers,
+                ),
                 crate::memtable::fts_excluded_fields(&schema.schema),
                 doc_values_skip_set(&schema.schema),
             )
@@ -16561,7 +16681,12 @@ impl Index {
                 cfg.clone()
             } else {
                 let schema = self.schema.read().await;
-                let cfg = build_fts_field_configs(&schema.schema, self.segment_text_analyzer());
+                let field_analyzers = self.segment_field_analyzers_snapshot();
+                let cfg = build_fts_field_configs(
+                    &schema.schema,
+                    self.segment_text_analyzer(),
+                    &field_analyzers,
+                );
                 let _ = field_configs_once.set(cfg.clone());
                 cfg
             };
@@ -17048,8 +17173,13 @@ impl Index {
         // `keyword` analyzer or the FST drops their values to stop-words.
         let (field_configs, excluded_fts_fields, mapped_field_names) = {
             let schema = self.schema.read().await;
+            let field_analyzers = self.segment_field_analyzers_snapshot();
             (
-                build_fts_field_configs(&schema.schema, self.segment_text_analyzer()),
+                build_fts_field_configs(
+                    &schema.schema,
+                    self.segment_text_analyzer(),
+                    &field_analyzers,
+                ),
                 crate::memtable::fts_excluded_fields(&schema.schema),
                 // #876 — a side-car whose field name is not a portable
                 // filename is stored under a SHA-256 digest. Enumerating a
@@ -19124,6 +19254,39 @@ impl Index {
         self.merge_scheduling_stopped
             .store(false, std::sync::atomic::Ordering::SeqCst);
         self.request_merge_check();
+    }
+
+    /// Undo all of [`Self::abort_background_tasks`] for an index that goes
+    /// back into service after a rolled-back restore (#3745): resume merge
+    /// scheduling, and restart the HNSW stale rebuild and the SQ8 code-store
+    /// walks that the abort cancelled. Without the restart the ANN and SQ8
+    /// paths stay on the exact brute-force scan until the next open.
+    ///
+    /// An aborted task never reaches its own `rebuilding`/`walking` reset,
+    /// so a flag left `true` with no task handle in its slot is cleared
+    /// before respawning; a task that still holds its slot is left alone.
+    pub fn resume_background_tasks(self: &Arc<Self>) {
+        self.resume_merge_scheduling();
+        if self.hnsw_rebuild_task.lock().is_none() {
+            self.hnsw_rebuilding
+                .store(false, std::sync::atomic::Ordering::Release);
+        }
+        self.spawn_hnsw_rebuild_if_stale();
+        let stalled: Vec<String> = self
+            .sq8_stores
+            .read()
+            .iter()
+            .filter(|(_, h)| {
+                !h.ready.load(std::sync::atomic::Ordering::Acquire) && h.walk_task.lock().is_none()
+            })
+            .map(|(field, _)| field.clone())
+            .collect();
+        for field in stalled {
+            if let Some(h) = self.sq8_store_for(&field) {
+                h.walking.store(false, std::sync::atomic::Ordering::Release);
+            }
+            self.spawn_sq8_walk(&field);
+        }
     }
 
     /// Stop this index's background merge scheduling permanently and abort
@@ -25881,9 +26044,11 @@ impl Index {
         let dmq_schema = self.schema().await;
         let resolved_query = {
             let schema = self.schema.read().await;
+            let normalizers = self.cached_keyword_normalizers(&schema.schema);
             let resolved = resolve_keyword_query(
                 &rewrite_query_aliases(query, &schema.schema),
                 &schema.schema,
+                &normalizers,
             );
             let typeless = crate::memtable::lexically_typeless_fields(&schema.schema);
             let lowered = if typeless.is_empty()
@@ -26986,7 +27151,8 @@ impl Index {
         query: &QueryNode,
     ) -> std::result::Result<(), xerj_common::XerjError> {
         let schema = self.schema.read().await;
-        check_buildable_query(query, &schema.schema).map(|_| ())
+        let normalizers = self.cached_keyword_normalizers(&schema.schema);
+        check_buildable_query(query, &schema.schema, &normalizers).map(|_| ())
     }
 
     /// Inner search implementation (without timeout wrapper).
@@ -27115,12 +27281,13 @@ impl Index {
         // declared `"index": false` with no doc values has neither postings nor
         // a column to scan, and ES fails the query rather than answering it
         // from `_source` (#204 — accepted means honoured).
-        let resolved_query = {
+        let (resolved_query, search_normalizers) = {
             let schema = self.schema.read().await;
+            let normalizers = self.cached_keyword_normalizers(&schema.schema);
             // One definition of "buildable" (alias/keyword rewrites + the
             // unsearchable-field and #1284 numeric checks), shared with
             // `_validate/query`; see `check_buildable_query`.
-            let resolved = check_buildable_query(&request.query, &schema.schema)
+            let resolved = check_buildable_query(&request.query, &schema.schema, &normalizers)
                 .map_err(EngineError::Common)?;
             // #437: a sort field this engine cannot resolve (any of 11 ES
             // meta-field names besides the ones handled below, or an
@@ -27183,7 +27350,7 @@ impl Index {
             // `bool` wrapper that ES erases before it builds a `Weight` has to
             // be erased before `is_doc_scan_query` or `query_node_to_fts` can
             // read it. See `unwrap_single_clause_bool`.
-            unwrap_single_clause_bool(lowered)
+            (unwrap_single_clause_bool(lowered), normalizers)
         };
         let query = &resolved_query;
         // #574: resolve each rescore stage's secondary query the same way the
@@ -27199,10 +27366,13 @@ impl Index {
             Vec::new()
         } else {
             let schema = self.schema.read().await;
+            let normalizers = self.cached_keyword_normalizers(&schema.schema);
             request
                 .rescore
                 .iter()
-                .map(|rs| rewrite_rescore_keyword(rs, &schema.schema))
+                .map(|rs| {
+                    rewrite_rescore_keyword_with_normalizers(rs, &schema.schema, &normalizers)
+                })
                 .collect()
         };
 
@@ -27602,6 +27772,14 @@ impl Index {
                     .enumerate()
                     .map(|(i, v)| {
                         let sf = request.sort.get(i);
+                        // #3640: a normalized keyword field emits its
+                        // normalized string sort value verbatim (never parsed
+                        // into a date epoch), so keep string cursors as
+                        // strings instead of coercing date-like keywords to
+                        // epoch numbers.
+                        if let Some(norm) = sf.and_then(|s| search_normalizers.get(&s.field)) {
+                            return norm.normalize_json(v);
+                        }
                         let fmt = sf.and_then(|s| s.format.as_deref());
                         // The cursor is compared against `compute_sort_values`
                         // output, so it must be normalised on the SAME field
@@ -27723,6 +27901,22 @@ impl Index {
         };
         let fts_kw_all: std::collections::HashSet<String> =
             kw_fields.union(&object_kw_fields).cloned().collect();
+        // #3308: one snapshot of the per-field analyzer map for this whole
+        // search: the projection resolves unnamed clauses against it, so the
+        // query terms meet the segment postings the fields were flushed with.
+        // A concurrent PUT _mapping cannot change it mid-search.
+        let segment_field_analyzers = self
+            .segment_field_analyzers
+            .read()
+            .map(|g| g.clone())
+            .unwrap_or_default();
+        // #3308: per-field analyzer resolver for the memtable query side:
+        // a field's own declared analyzer, else the index default, else
+        // standard. Mirrors what `analyze_doc` does at insert time, so the
+        // memtable scores in the same term space it indexed.
+        let mem_field_analyzer = |field: &str| {
+            crate::memtable::analyzer_for_field(&self.registry, dmq_schema.field(field))
+        };
         // #1359: `query_node_to_fts_projected` projects a `QueryNode::Term` on a
         // `FieldType::Keyword` field into `FtsQuery::Term` so a `bool` or
         // `dis_max` combining a text clause and a keyword `term` clause does
@@ -27797,6 +27991,7 @@ impl Index {
                 // the same as page 1 and are correct past the
                 // materialisation cap.
                 after_norm.clone(),
+                Arc::clone(&search_normalizers),
             ))
         } else if fs_topk_active {
             // Score-keyed global top-k for the brute function_score path.
@@ -27807,7 +28002,12 @@ impl Index {
             } else {
                 request.sort.clone()
             };
-            Some(SortTopK::new(Arc::new(keys), materialisation_limit, None))
+            Some(SortTopK::new(
+                Arc::new(keys),
+                materialisation_limit,
+                None,
+                Arc::clone(&search_normalizers),
+            ))
         } else {
             None
         };
@@ -28335,6 +28535,8 @@ impl Index {
                         mem_doc_count,
                         pinned_probe,
                         &date_doc_fields,
+                        &segment_field_analyzers,
+                        &mem_field_analyzer,
                     )
                     .map(Arc::new)
                 })
@@ -28416,6 +28618,7 @@ impl Index {
                             // of the wrong documents, correctly ranked.  Take
                             // the full walk.
                             || is_meta_sort_field(&sf.field)
+                            || search_normalizers.get(&sf.field).is_some()
                             || sf.mode != SortMode::default()
                             || sf.missing != SortMissing::default()
                         {
@@ -28484,6 +28687,7 @@ impl Index {
                     dm_tie,
                     mem_limit,
                     mem_stats.as_deref(),
+                    &mem_field_analyzer,
                 );
                 if hits.is_empty() {
                     MemSnapshot::Empty
@@ -28517,6 +28721,7 @@ impl Index {
                     mm_tie,
                     mem_limit,
                     mem_stats.as_deref(),
+                    &mem_field_analyzer,
                 );
                 if hits.is_empty() {
                     MemSnapshot::Empty
@@ -28528,7 +28733,7 @@ impl Index {
                     )
                 }
             } else if let Some(ph_subs) = self
-                .scan_phrase_analyzer()
+                .scan_analyzers()
                 .is_none()
                 .then(|| {
                     phrase_mem_fts_subs(query, &dmq_schema, &text_fields, mem_analyzer.as_deref())
@@ -28565,6 +28770,7 @@ impl Index {
                     0.0,
                     mem_limit,
                     mem_stats.as_deref(),
+                    &mem_field_analyzer,
                     &admit,
                 );
                 if hits.is_empty() {
@@ -28605,6 +28811,7 @@ impl Index {
                             usize::MAX,
                             &field_boosts,
                             mem_stats.as_deref(),
+                            &mem_field_analyzer,
                         )
                     }
                     MemFtsMust::MultiMatch(subs, tie) => mem
@@ -28613,6 +28820,7 @@ impl Index {
                             tie,
                             usize::MAX,
                             mem_stats.as_deref(),
+                            &mem_field_analyzer,
                         ),
                 };
                 // Same conservative `_id` detection as the doc-scan arm: only
@@ -28652,7 +28860,7 @@ impl Index {
                             text_fields: &text_fields,
                             exact_fields: &exact_fields,
                             analyzer,
-                            phrase_ok: self.scan_phrase_analyzer().is_none(),
+                            phrase_ok: self.scan_analyzers().is_none(),
                         },
                     )
                 })
@@ -28663,7 +28871,7 @@ impl Index {
                             &text_fields,
                             &exact_fields,
                             fts_kw_fields,
-                            self.segment_analyzer_binding(),
+                            self.segment_analyzer_binding(&segment_field_analyzers),
                             None,
                             DateDocs::Decline,
                         )
@@ -28912,6 +29120,7 @@ impl Index {
                         mem_limit,
                         &field_boosts,
                         mem_stats.as_deref(),
+                        &mem_field_analyzer,
                     );
                     if !hits.is_empty() {
                         let uncollected = mem_total.saturating_sub(hits.len() as u64);
@@ -29069,7 +29278,7 @@ impl Index {
                 // Lock already released — scan docs without holding the memtable lock.
                 // #3285: no `.await` in this arm, so the scoped analyzer
                 // stays on this thread for the whole walk.
-                let _phrase_analyzer = ScanPhraseAnalyzer::enter(self.scan_phrase_analyzer());
+                let _phrase_analyzer = ScanPhraseAnalyzer::enter(self.scan_analyzers());
                 //
                 // `_id` injection (a full per-doc Object clone) is only
                 // observable when the query tree can actually read `_id`
@@ -29372,7 +29581,7 @@ impl Index {
             &text_fields,
             &exact_fields,
             fts_kw_fields,
-            self.segment_analyzer_binding(),
+            self.segment_analyzer_binding(&segment_field_analyzers),
             pinned_probe,
             DateDocs::Probe(&date_doc_fields),
         )
@@ -29435,7 +29644,7 @@ impl Index {
                     } else {
                         fts_kw_fields
                     },
-                    self.segment_analyzer_binding(),
+                    self.segment_analyzer_binding(&segment_field_analyzers),
                     pinned_probe,
                     DateDocs::Probe(&date_doc_fields),
                 )
@@ -29724,7 +29933,7 @@ impl Index {
                 &text_fields,
                 &exact_fields,
                 fts_kw_fields,
-                self.segment_analyzer_binding(),
+                self.segment_analyzer_binding(&segment_field_analyzers),
                 pinned_probe,
                 DateDocs::Probe(&date_doc_fields),
             );
@@ -29741,7 +29950,7 @@ impl Index {
                     &text_fields,
                     &exact_fields,
                     fts_kw_fields,
-                    self.segment_analyzer_binding(),
+                    self.segment_analyzer_binding(&segment_field_analyzers),
                     pinned_probe,
                     DateDocs::Probe(&date_doc_fields),
                 );
@@ -30094,7 +30303,7 @@ impl Index {
                             &text_fields,
                             &exact_fields,
                             fts_kw_fields,
-                            self.segment_analyzer_binding(),
+                            self.segment_analyzer_binding(&segment_field_analyzers),
                             pinned_positions
                                 .as_ref()
                                 .map(|map| PinnedIds::Positions(map)),
@@ -32124,7 +32333,14 @@ impl Index {
             // ordering agree on the exact total order (incl. date-string
             // normalisation).
             for hit in &mut final_hits {
-                hit.sort = compute_sort_values(&hit.source, hit.score, &hit.id, sort_fields, self);
+                hit.sort = compute_sort_values(
+                    &hit.source,
+                    hit.score,
+                    &hit.id,
+                    sort_fields,
+                    self,
+                    &search_normalizers,
+                );
             }
             // Sort by the populated sort keys.  Key ties break by seq_no
             // ASC (insertion order == ES internal doc-id order post-B1),
@@ -32366,6 +32582,7 @@ impl Index {
                     final_hits,
                     &collapse.field,
                     collapse.inner_hits.as_ref(),
+                    &search_normalizers,
                 );
             }
         }
@@ -32854,7 +33071,14 @@ impl Index {
                         } else {
                             &all_docs[..]
                         };
-                        run_aggs_with_schema(aggs_def, fg, bg, &dmq_schema)
+                        let normalizers = self.cached_keyword_normalizers(&dmq_schema);
+                        run_aggs_with_schema_and_normalizers(
+                            aggs_def,
+                            fg,
+                            bg,
+                            &dmq_schema,
+                            normalizers,
+                        )
                     } else {
                         // Safety net: corpus not built — aggregate the hit window.
                         let sources: Vec<Value> = final_hits
@@ -32892,7 +33116,14 @@ impl Index {
                         } else {
                             &all_docs[..]
                         };
-                        run_aggs_with_schema(aggs_def, &sources, bg, &dmq_schema)
+                        let normalizers = self.cached_keyword_normalizers(&dmq_schema);
+                        run_aggs_with_schema_and_normalizers(
+                            aggs_def,
+                            &sources,
+                            bg,
+                            &dmq_schema,
+                            normalizers,
+                        )
                     }
                 };
                 Some(agg_result)
@@ -32931,7 +33162,12 @@ impl Index {
         // Skipped here when rescore was present (we already collapsed before rescore).
         let final_hits = if let Some(collapse) = &request.collapse {
             if request.rescore.is_empty() {
-                apply_collapse_with_inner(final_hits, &collapse.field, collapse.inner_hits.as_ref())
+                apply_collapse_with_inner(
+                    final_hits,
+                    &collapse.field,
+                    collapse.inner_hits.as_ref(),
+                    &search_normalizers,
+                )
             } else {
                 final_hits
             }
@@ -33102,8 +33338,21 @@ impl Index {
     // ── Flush ─────────────────────────────────────────────────────────────────
 
     /// Flush the memtable to a new segment on disk, then build the FTS index.
+    ///
+    /// Object-store mode: a flush whose catalogue publish lost a
+    /// compare-and-swap to another writer of the same index returns that
+    /// conflict as an error. The segment is durable on THIS node's disk but
+    /// did not reach the bucket, so reporting success would be a lie.
     pub async fn flush(self: &Arc<Self>) -> Result<()> {
-        self.flush_with(FlushFanout::Parallel).await
+        self.flush_with(FlushFanout::Parallel).await?;
+        self.object_store_writer_check()
+    }
+
+    /// `Err(CatalogConflict)` once this index's store lost a catalogue
+    /// compare-and-swap; see [`IndexStore::is_writer_fenced`].
+    fn object_store_writer_check(&self) -> Result<()> {
+        self.store.ensure_writer_not_fenced()?;
+        Ok(())
     }
 
     /// [`Self::flush`] with one shard building at a time (#2427).
@@ -33118,7 +33367,8 @@ impl Index {
     /// shard's segment publishes and its working set is freed before the
     /// next shard starts.
     pub async fn flush_one_shard_at_a_time(self: &Arc<Self>) -> Result<()> {
-        self.flush_with(FlushFanout::Serial).await
+        self.flush_with(FlushFanout::Serial).await?;
+        self.object_store_writer_check()
     }
 
     async fn flush_with(self: &Arc<Self>, fanout: FlushFanout) -> Result<()> {
@@ -33140,8 +33390,13 @@ impl Index {
         }
         let (field_configs, excluded_fts_fields, dv_skip) = {
             let schema = self.schema.read().await;
+            let field_analyzers = self.segment_field_analyzers_snapshot();
             (
-                build_fts_field_configs(&schema.schema, self.segment_text_analyzer()),
+                build_fts_field_configs(
+                    &schema.schema,
+                    self.segment_text_analyzer(),
+                    &field_analyzers,
+                ),
                 crate::memtable::fts_excluded_fields(&schema.schema),
                 doc_values_skip_set(&schema.schema),
             )
@@ -33703,9 +33958,8 @@ impl Index {
         // term, the value it indexes.
         if let (None, Some(f)) = (analyzer, field) {
             let schema = self.schema.read().await;
-            if let Some(n) =
-                xerj_common::normalizer::KeywordNormalizers::from_schema(&schema.schema).get(f)
-            {
+            let normalizers = self.cached_keyword_normalizers(&schema.schema);
+            if let Some(n) = normalizers.get(f) {
                 return Ok((
                     n.name.clone(),
                     vec![xerj_fts::analyzer::Token::new(
@@ -33722,7 +33976,17 @@ impl Index {
             (None, Some(f)) => {
                 let schema = self.schema.read().await;
                 match schema.schema.field(f).map(|fc| fc.field_type) {
-                    Some(FieldType::Text) => self.segment_text_analyzer().to_string(),
+                    // #3308: a Text field with a recorded per-field analyzer
+                    // analyses with it (the analyzer its segment postings were
+                    // written with); otherwise the index fallback.
+                    Some(FieldType::Text) => {
+                        let recorded = self
+                            .segment_field_analyzers
+                            .read()
+                            .ok()
+                            .and_then(|g| g.get(f).cloned());
+                        recorded.unwrap_or_else(|| self.segment_text_analyzer().to_string())
+                    }
                     Some(_) => "keyword".to_string(),
                     None if self.registry.get_analyzer("default").is_some() => {
                         "default".to_string()
@@ -34164,6 +34428,17 @@ impl Index {
         self.add_fields(vec![field]).await
     }
 
+    /// #3308: refuse an unknown per-field analyzer (recursing into
+    /// multi-fields) against this index's live analyzer registry, as a
+    /// 400-class invalid-mapping error. `add_fields` calls it; mapping
+    /// handlers call it in their plan phase too, before anything is
+    /// published or (in cluster mode) committed to the cluster log, where a
+    /// late failure would surface as an internal error on every apply.
+    pub fn validate_mapping_analyzers(&self, fields: &[FieldConfig]) -> Result<()> {
+        validate_field_analyzers(fields, &self.registry)
+            .map_err(|reason| EngineError::Common(xerj_common::XerjError::invalid_mapping(reason)))
+    }
+
     /// Atomically add several fields to the schema.
     ///
     /// Mapping updates can introduce a semantic source and its derived vector
@@ -34174,6 +34449,9 @@ impl Index {
         if fields.is_empty() {
             return Ok(());
         }
+        // #3308: refuse an unknown per-field analyzer against the live
+        // registry before any schema mutation.
+        self.validate_mapping_analyzers(&fields)?;
         let mut schema = self.schema.write().await;
         let current = schema.clone();
         let activates_embedder =
@@ -34192,6 +34470,60 @@ impl Index {
                 validate_onnx_dimensions(&fields)?;
             }
             ensure_embedding_identity_for_new_field(&self.data_dir, &self.embedding_config)?;
+        }
+        // #3308: decide the segment-path analyzer for every field this
+        // update (re)declares one for. An unchanged declaration keeps its
+        // recorded decision; a new or changed one is honoured only when
+        // the on-disk segments agree with it (see
+        // `segments_agree_with_field_analyzer`), else the field keeps the
+        // index default and the operator is told to reindex. Decided here,
+        // against the pre-update schema, and published after the schema
+        // save below so a failed update changes nothing.
+        let segment_ids: Vec<String> = {
+            let snap = self.store.snapshot();
+            snap.segments.iter().map(|m| m.id.clone()).collect()
+        };
+        let segment_id_refs: Vec<&str> = segment_ids.iter().map(|s| s.as_str()).collect();
+        let segments_dir = self.data_dir.join("segments");
+        let mut field_analyzer_updates: Vec<(String, Option<String>)> = Vec::new();
+        for f in &fields {
+            if f.field_type != FieldType::Text {
+                field_analyzer_updates.push((f.name.clone(), None));
+                continue;
+            }
+            let Some(declared) = f.options.analyzer.as_deref() else {
+                field_analyzer_updates.push((f.name.clone(), None));
+                continue;
+            };
+            let current_declared = schema
+                .schema
+                .field(&f.name)
+                .and_then(|c| c.options.analyzer.clone());
+            if current_declared.as_deref() == Some(declared) {
+                continue;
+            }
+            let effective = if declared == "default" {
+                self.segment_text_analyzer().to_string()
+            } else if segments_agree_with_field_analyzer(
+                &segments_dir,
+                &segment_id_refs,
+                &f.name,
+                declared,
+            ) {
+                declared.to_string()
+            } else {
+                tracing::error!(
+                    field = %f.name,
+                    declared,
+                    fallback = self.segment_text_analyzer(),
+                    "field declares a per-field analyzer but this index already holds \
+                     segments written with a different analyzer for it, so the field keeps \
+                     the index default on the segment paths. Reindex into a newly-created \
+                     index to activate the declared analyzer."
+                );
+                self.segment_text_analyzer().to_string()
+            };
+            field_analyzer_updates.push((f.name.clone(), Some(effective)));
         }
         let mut candidate = current;
         for field in fields {
@@ -34232,6 +34564,29 @@ impl Index {
         self.save_schema(&candidate).await?;
         if let Some(embedder) = activated {
             *self.embedder.write().await = embedder;
+        }
+        // #3308: publish the per-field segment-analyzer decisions decided
+        // above, and drop the cached flush field configs so the next flush
+        // builds them from the new map. Done while the schema write lock is
+        // still held, BEFORE the new schema becomes visible: every flush /
+        // merge config build reads the map under the schema read lock, so
+        // none can pair the new schema with the old map (which wrote the
+        // new field with the index default and recorded that in `.ftsan`).
+        if !field_analyzer_updates.is_empty() {
+            if let Ok(mut map) = self.segment_field_analyzers.write() {
+                for (name, effective) in &field_analyzer_updates {
+                    match effective {
+                        Some(analyzer) => {
+                            map.insert(name.clone(), analyzer.clone());
+                        }
+                        None => {
+                            map.remove(name);
+                        }
+                    }
+                }
+                write_analysis_binding_field_analyzers(&self.data_dir, &map);
+            }
+            self.flush_signal.invalidate_field_configs();
         }
         *schema = candidate;
         drop(schema);
@@ -34289,6 +34644,18 @@ impl Index {
     /// Return the data directory path for this index (used by snapshot/restore).
     pub fn data_dir(&self) -> &Path {
         &self.data_dir
+    }
+
+    /// A read lease on this index's current segment catalogue (#3745).
+    ///
+    /// While the returned guard is alive, the files of every segment it
+    /// lists stay on disk even if a merge retires them, so a snapshot copy
+    /// can read them all. A flush or merge that publishes during the copy
+    /// swaps in a new catalogue; comparing the lease against a later one
+    /// with `Arc::ptr_eq` detects that (the lease keeps the old `Arc` alive,
+    /// so its address cannot be reused).
+    pub fn segment_catalogue_lease(&self) -> xerj_storage::index_store::SnapshotReadGuard<'_> {
+        self.store.snapshot()
     }
 
     /// Root of this index's write-ahead log — the directory holding either
@@ -34487,7 +34854,10 @@ impl Index {
     /// first doc that introduces a field decides its inferred type) and
     /// added under a single write lock, which re-checks `has_field` exactly
     /// like the per-doc slow path does.
-    async fn evolve_schema_from_docs(&self, sources: &[Arc<Value>]) {
+    async fn evolve_schema_from_docs<'a, I>(&self, sources: I)
+    where
+        I: IntoIterator<Item = &'a Value>,
+    {
         // Fast path: read-lock scan for TWO kinds of change, not just one --
         // a brand-new top-level field (as before), or a NEW NESTED CHILD
         // under a top-level field the schema already knows about (the fix
@@ -34565,14 +34935,12 @@ impl Index {
         }
 
         let date_detection = self.date_detection_enabled();
-        // #3513: a dynamic template that maps a new string to a normalized
-        // keyword. Resolved before the write lock (it reads the mapping file).
-        let templated = {
-            let candidates: Vec<(&str, &Value)> =
-                new_top_level.iter().map(|(k, v)| (k.as_str(), v)).collect();
-            self.dynamic_template_fields(&candidates, date_detection)
-                .await
-        };
+        // #3640: load any `dynamic_templates` once before the write lock (it
+        // reads `es_mapping.json` and, only when a template names a normalizer,
+        // `analysis_in_force`), then apply them uniformly to new top-level
+        // fields, nested object/nested leaves, multi-fields and non-keyword
+        // mappings.
+        let templates = self.load_dynamic_template_context().await;
         let mut schema = self.schema.write().await;
         if !matches!(
             self.dynamic_mode(&schema),
@@ -34586,6 +34954,7 @@ impl Index {
         // this batch also wants) between the read-lock check above and this
         // write lock.
         let mut schema_changed = false;
+        let mut merged_into_existing = false;
         let mut field_count = schema.schema.field_count() as u32;
         for (key, val) in new_top_level {
             if let Some(existing) = schema.schema.field_mut(&key) {
@@ -34594,20 +34963,30 @@ impl Index {
                 // this same batch also introduces isn't lost.
                 if merge_dynamic_children_into(
                     existing,
+                    &key,
                     &val,
                     date_detection,
                     1,
                     &mut field_count,
                     self.max_fields_per_index,
+                    templates.as_ref(),
                 ) {
+                    if field_config_contains_date(existing) {
+                        self.has_date_fields.store(true, Ordering::Relaxed);
+                    }
                     schema_changed = true;
+                    merged_into_existing = true;
                 }
                 continue;
             }
-            let fc = templated
-                .get(&key)
-                .cloned()
-                .unwrap_or_else(|| dynamic_field_config(&key, &val, date_detection));
+            let fc = dynamic_field_config_at_depth(
+                &key,
+                &key,
+                &val,
+                date_detection,
+                1,
+                templates.as_ref(),
+            );
             // #312: `fc` can carry an entire nested subtree, so count its real
             // recursive size (`total_field_count`, the same measure the guard's
             // `Schema::field_count()` uses) — counting it as one field let a
@@ -34622,7 +35001,7 @@ impl Index {
                 );
                 break;
             }
-            if matches!(fc.field_type, FieldType::Date) {
+            if field_config_contains_date(&fc) {
                 self.has_date_fields.store(true, Ordering::Relaxed);
             }
             field_count += fc_size;
@@ -34633,15 +35012,24 @@ impl Index {
             if let Some(existing) = schema.schema.field_mut(&key) {
                 if merge_dynamic_children_into(
                     existing,
+                    &key,
                     &val,
                     date_detection,
                     1,
                     &mut field_count,
                     self.max_fields_per_index,
+                    templates.as_ref(),
                 ) {
+                    if field_config_contains_date(existing) {
+                        self.has_date_fields.store(true, Ordering::Relaxed);
+                    }
                     schema_changed = true;
+                    merged_into_existing = true;
                 }
             }
+        }
+        if merged_into_existing {
+            schema.schema.bump_version();
         }
         if schema_changed {
             self.persist_evolved_schema(&schema).await;
@@ -34712,18 +35100,8 @@ impl Index {
         // Slow path: at least one new field or new nested child found.
         // Upgrade to write lock and persist the updated schema.
         let date_detection = self.date_detection_enabled();
-        // #3513: see `evolve_schema_from_docs`.
-        let templated = {
-            let candidates: Vec<(&str, &Value)> = {
-                let schema = self.schema.read().await;
-                obj.iter()
-                    .filter(|(k, _)| !schema.schema.has_field(k))
-                    .map(|(k, v)| (k.as_str(), v))
-                    .collect()
-            };
-            self.dynamic_template_fields(&candidates, date_detection)
-                .await
-        };
+        // #3640: see `evolve_schema_from_docs`.
+        let templates = self.load_dynamic_template_context().await;
         let mut schema = self.schema.write().await;
         if !matches!(
             self.dynamic_mode(&schema),
@@ -34732,6 +35110,7 @@ impl Index {
             return;
         }
         let mut schema_changed = false;
+        let mut merged_into_existing = false;
         let mut field_count = schema.schema.field_count() as u32;
         for (key, val) in obj {
             if key.starts_with(PASSAGE_METADATA_PREFIX)
@@ -34742,20 +35121,24 @@ impl Index {
             if let Some(existing) = schema.schema.field_mut(key) {
                 if merge_dynamic_children_into(
                     existing,
+                    key,
                     val,
                     date_detection,
                     1,
                     &mut field_count,
                     self.max_fields_per_index,
+                    templates.as_ref(),
                 ) {
+                    if field_config_contains_date(existing) {
+                        self.has_date_fields.store(true, Ordering::Relaxed);
+                    }
                     schema_changed = true;
+                    merged_into_existing = true;
                 }
                 continue;
             }
-            let fc = templated
-                .get(key)
-                .cloned()
-                .unwrap_or_else(|| dynamic_field_config(key, val, date_detection));
+            let fc =
+                dynamic_field_config_at_depth(key, key, val, date_detection, 1, templates.as_ref());
             // #312: count the new field's real recursive subtree size, not one,
             // so a single nested-object insert cannot overshoot the budget (the
             // single-doc evolve path, the twin of `evolve_schema_from_docs`).
@@ -34768,12 +35151,15 @@ impl Index {
                 );
                 break;
             }
-            if matches!(fc.field_type, FieldType::Date) {
+            if field_config_contains_date(&fc) {
                 self.has_date_fields.store(true, Ordering::Relaxed);
             }
             field_count += fc_size;
             let _ = schema.schema.add_field(fc);
             schema_changed = true;
+        }
+        if merged_into_existing {
+            schema.schema.bump_version();
         }
         if schema_changed {
             self.persist_evolved_schema(&schema).await;
@@ -34795,58 +35181,48 @@ impl Index {
     /// evil against rejecting a document that is already indexed — but it is
     /// an ERROR, not a shrug. `schema_persist_failures` counts it so a health
     /// check can see it without reading logs.
-    /// #3513: the new top-level fields among `candidates` that this index's
-    /// `dynamic_templates` map to a normalized keyword (see
-    /// [`normalized_keyword_from_dynamic_templates`]). Empty, without touching
-    /// the analysis settings, when no template names a normalizer. Reads the
-    /// persisted mapping (the one `PUT _mapping` and create write), only on
-    /// the slow path where a document brought fields the schema lacks.
-    async fn dynamic_template_fields(
-        &self,
-        candidates: &[(&str, &Value)],
-        date_detection: bool,
-    ) -> HashMap<String, FieldConfig> {
-        let mut out = HashMap::new();
-        if candidates.is_empty() {
-            return out;
-        }
-        let Ok(bytes) = std::fs::read(self.data_dir.join("es_mapping.json")) else {
-            return out;
-        };
-        let Ok(parsed) = serde_json::from_slice::<Value>(&bytes) else {
-            return out;
-        };
+    /// #3640: load this index's `dynamic_templates` (and, only when any
+    /// template names a `normalizer`, the live `analysis` settings) from the
+    /// persisted `es_mapping.json`. Runs only on the slow path where a document
+    /// brought fields the schema lacks.
+    async fn load_dynamic_template_context(&self) -> Option<DynamicTemplateContext> {
+        let bytes = std::fs::read(self.data_dir.join("es_mapping.json")).ok()?;
+        let parsed = serde_json::from_slice::<Value>(&bytes).ok()?;
         let mapping = parsed.get("mappings").unwrap_or(&parsed);
-        let Some(templates) = mapping.get("dynamic_templates").and_then(Value::as_array) else {
-            return out;
+        let mut disabled_dynamic_paths = HashSet::new();
+        if let Some(props) = mapping.get("properties").and_then(Value::as_object) {
+            collect_disabled_dynamic_paths(props, "", &mut disabled_dynamic_paths);
+        }
+        let raw_templates = mapping
+            .get("dynamic_templates")
+            .and_then(Value::as_array)
+            .map(Vec::as_slice)
+            .unwrap_or(&[]);
+        let compiled_templates = compile_dynamic_templates(raw_templates);
+        if compiled_templates.is_empty() && disabled_dynamic_paths.is_empty() {
+            return None;
+        }
+        let needs_analysis = compiled_templates
+            .iter()
+            .any(|t| value_contains_key(&Value::Object(t.mapping.clone()), "normalizer"));
+        let analysis = if needs_analysis {
+            self.analysis_in_force().await
+        } else {
+            None
         };
-        let names_a_normalizer = templates.iter().any(|t| {
-            t.as_object().is_some_and(|o| {
-                o.values()
-                    .any(|s| s.pointer("/mapping/normalizer").is_some())
-            })
-        });
-        if !names_a_normalizer {
-            return out;
-        }
-        let analysis = self.analysis_in_force().await;
-        for (key, val) in candidates {
-            let detected = dynamic_field_config(key, val, date_detection).field_type;
-            if let Some(fc) = normalized_keyword_from_dynamic_templates(
-                templates,
-                key,
-                val,
-                detected,
-                analysis.as_ref(),
-            ) {
-                out.insert((*key).to_string(), fc);
-            }
-        }
-        out
+        Some(DynamicTemplateContext {
+            templates: compiled_templates,
+            analysis,
+            disabled_dynamic_paths,
+        })
     }
 
     async fn persist_evolved_schema(&self, schema: &ManagedSchema) {
         if let Err(e) = self.save_schema(schema).await {
+            // Even when disk persistence fails, the mutated schema is already
+            // live in memory, so keep in-memory mirrors (normalizers cache,
+            // memtable normalizers, date scales) synchronized with it (#3640).
+            self.sync_in_memory_schema_mirrors(schema);
             self.schema_persist_failures.fetch_add(1, Ordering::Relaxed);
             tracing::error!(
                 index = self.name.as_str(),
@@ -34871,32 +35247,34 @@ impl Index {
         self.schema_persist_failures.load(Ordering::Relaxed)
     }
 
-    async fn save_schema(&self, schema: &ManagedSchema) -> Result<()> {
-        let path = self.data_dir.join("schema.json");
-        let bytes = serde_json::to_vec_pretty(schema)?;
-        write_file_atomic(&path, &bytes).map_err(EngineError::Io)?;
-        // #965 — every schema mutation funnels through here, so this is also
-        // the single place the bucket's meta/schema.json copy is refreshed.
-        publish_index_meta_objects(&self.store, &self.data_dir, self.name.as_str());
+    fn sync_in_memory_schema_mirrors(&self, schema: &ManagedSchema) {
         // Every schema mutation funnels through here (`add_fields` for an
         // explicit mapping update, `persist_evolved_schema` for dynamic
         // evolution), so this is the one place the sync-readable date-scale
         // mirror has to be refreshed (#790). Swapped as a whole `Arc` so a
         // concurrent reader never observes a half-rebuilt set.
         // #3513: same funnel for the memtable's keyword normalizers. A field
-        // that just gained one may already have raw cells in the memtable (the
-        // document that introduced it through a dynamic template is inserted
-        // before the schema evolves); those columns stop answering, so the
-        // normalizing `_source` scan does until the next flush.
+        // that just gained one may already have raw cells in the memtable;
+        // those columns stop answering, so the normalizing `_source` scan does
+        // until the next flush.
         let previous = self.memtable.keyword_normalizers();
-        let next_normalizers =
-            xerj_common::normalizer::KeywordNormalizers::from_schema(&schema.schema);
+        let next_normalizers = Arc::new(xerj_common::normalizer::KeywordNormalizers::from_schema(
+            &schema.schema,
+        ));
         let newly_normalized: Vec<String> = next_normalizers
             .paths()
             .filter(|p| !p.contains('.') && previous.get(p) != next_normalizers.get(p))
             .map(str::to_string)
             .collect();
-        self.memtable.set_keyword_normalizers(next_normalizers);
+        {
+            let mut cache = self.keyword_normalizers_cache.write();
+            if schema.schema.version >= cache.0 {
+                self.has_keyword_normalizers
+                    .store(!next_normalizers.is_empty(), Ordering::Release);
+                *cache = (schema.schema.version, Arc::clone(&next_normalizers));
+            }
+        }
+        self.memtable.set_keyword_normalizers_arc(next_normalizers);
         for field in &newly_normalized {
             self.memtable.mark_doc_values_unusable(field);
         }
@@ -34916,6 +35294,16 @@ impl Index {
             self.sort_shadow_fields.clear();
             self.range_prefilter_cache.clear();
         }
+    }
+
+    async fn save_schema(&self, schema: &ManagedSchema) -> Result<()> {
+        let path = self.data_dir.join("schema.json");
+        let bytes = serde_json::to_vec_pretty(schema)?;
+        write_file_atomic(&path, &bytes).map_err(EngineError::Io)?;
+        // #965 — every schema mutation funnels through here, so this is also
+        // the single place the bucket's meta/schema.json copy is refreshed.
+        publish_index_meta_objects(&self.store, &self.data_dir, self.name.as_str());
+        self.sync_in_memory_schema_mirrors(schema);
         Ok(())
     }
 
@@ -34931,6 +35319,46 @@ impl Index {
             .get(field)
             .copied()
             .unwrap_or(DateScale::PerValue)
+    }
+
+    /// Return the schema-version-cached [`xerj_common::normalizer::KeywordNormalizers`]
+    /// for `schema`, rebuilding only when `schema.version` differs from the
+    /// cached version (#3640).
+    pub fn cached_keyword_normalizers(
+        &self,
+        schema: &Schema,
+    ) -> Arc<xerj_common::normalizer::KeywordNormalizers> {
+        {
+            let guard = self.keyword_normalizers_cache.read();
+            if guard.0 == schema.version {
+                return Arc::clone(&guard.1);
+            }
+        }
+        let built = Arc::new(xerj_common::normalizer::KeywordNormalizers::from_schema(
+            schema,
+        ));
+        let mut guard = self.keyword_normalizers_cache.write();
+        if guard.0 == schema.version {
+            return Arc::clone(&guard.1);
+        }
+        #[cfg(test)]
+        self.keyword_normalizer_builds
+            .fetch_add(1, Ordering::Relaxed);
+        // Only advance the shared cache monotonically: an in-flight query
+        // holding an older schema snapshot must never downgrade the cache or
+        // clear `has_keyword_normalizers` for newer readers.
+        if schema.version > guard.0 {
+            self.has_keyword_normalizers
+                .store(!built.is_empty(), Ordering::Release);
+            *guard = (schema.version, Arc::clone(&built));
+        }
+        built
+    }
+
+    /// The latest cached [`xerj_common::normalizer::KeywordNormalizers`] for
+    /// sync read paths (`fields` / `docvalue_fields`, `sort`, `collapse`; #3640).
+    pub fn keyword_normalizers(&self) -> Arc<xerj_common::normalizer::KeywordNormalizers> {
+        Arc::clone(&self.keyword_normalizers_cache.read().1)
     }
 
     /// The epoch scale ONE SORT wants `sf.field`'s dates on (#889).
@@ -35326,8 +35754,19 @@ fn read_doc_values_sidecar(
 /// (`memtable.rs`), so before #937 an index with a declared default
 /// analysed documents one way until `_flush` and another way after it.
 ///
+/// `field_analyzers` (#3308) is the per-field override: the analyzer name
+/// the SEGMENT paths use for each text field that declares one, decided at
+/// open / create / mapping change and recorded in `analysis-binding.json`.
+/// A field present here takes its recorded name; a field absent here takes
+/// `text_analyzer`. The memtable resolves the DECLARED analyzer directly
+/// (see `analyzer_for_field`) and is not bound by this map, so the two
+/// agree exactly when the field is honoured, and disagree, by design and
+/// with an ERROR log, for a pre-fix index whose segments predate the
+/// declaration.
+///
 /// Mapping rules (matches Lucene's behaviour):
-/// - `Text` → `text_analyzer` (`standard`, or the declared `default`)
+/// - `Text` → the field's recorded analyzer, else `text_analyzer`
+///   (`standard`, or the declared `default`)
 /// - `Keyword`, `Long`, `Integer` (alias), `Double`, `Float`, `Date`,
 ///   `Boolean`, `Ip` → `keyword` analyzer (whole input as one token, no
 ///   stop-words)
@@ -35339,6 +35778,7 @@ fn read_doc_values_sidecar(
 fn build_fts_field_configs(
     schema: &Schema,
     text_analyzer: &str,
+    field_analyzers: &HashMap<String, String>,
 ) -> HashMap<String, xerj_fts::index::FieldIndexConfig> {
     use xerj_fts::index::FieldIndexConfig;
     let mut out = HashMap::new();
@@ -35348,7 +35788,12 @@ fn build_fts_field_configs(
             continue;
         }
         let analyzer = match f.field_type {
-            FieldType::Text => text_analyzer,
+            // #3308: the field's recorded segment analyzer when it has
+            // one, else the index text analyzer.
+            FieldType::Text => field_analyzers
+                .get(&f.name)
+                .map(String::as_str)
+                .unwrap_or(text_analyzer),
             // Everything else is exact-match.  We use the registered
             // "keyword" analyzer (KeywordTokenizer) which emits the input
             // string as a single token.
@@ -37436,6 +37881,12 @@ impl Index {
         pinned: Option<PinnedIds<'_>>,
         // #3492: the same holds for the date leaves (`DateDocs`).
         date_doc_fields: &DocSetFields,
+        // #3308: the per-field analyzer names the projection resolves
+        // unnamed clauses with (this search's snapshot).
+        field_analyzers: &HashMap<String, String>,
+        // #3308: per-field analyzer resolver for the memtable's own
+        // contribution to the index-wide statistics.
+        field_analyzer: &dyn Fn(&str) -> Arc<AnalyzerPipeline>,
     ) -> Option<xerj_fts::CollectionStats> {
         // Widest pre-pass we will pay for, budgeted per COST CLASS (#1186):
         //
@@ -37476,7 +37927,7 @@ impl Index {
             text_fields,
             exact_fields,
             keyword_fields,
-            self.segment_analyzer_binding(),
+            self.segment_analyzer_binding(field_analyzers),
             pinned,
             DateDocs::Probe(date_doc_fields),
         )?;
@@ -37516,7 +37967,7 @@ impl Index {
                         .and_then(|(subs, _)| subs.first().map(|s| s.1.to_string()))
                     })
                     .or_else(|| {
-                        if self.scan_phrase_analyzer().is_some() {
+                        if self.scan_analyzers().is_some() {
                             return None;
                         }
                         phrase_mem_fts_subs(query, schema, text_fields, mem_analyzer.as_deref())
@@ -37531,7 +37982,7 @@ impl Index {
                                 text_fields,
                                 exact_fields,
                                 analyzer: mem_analyzer.as_deref()?,
-                                phrase_ok: self.scan_phrase_analyzer().is_none(),
+                                phrase_ok: self.scan_analyzers().is_none(),
                             },
                         )?;
                         let mut texts = Vec::new();
@@ -37540,7 +37991,10 @@ impl Index {
                     }),
             };
         let mem_stats: Option<xerj_fts::CollectionStats> = if mem_doc_count > 0 {
-            mem_text.and_then(|text| self.memtable.collection_stats(&text, &field_refs))
+            mem_text.and_then(|text| {
+                self.memtable
+                    .collection_stats(&text, &field_refs, field_analyzer)
+            })
         } else {
             None
         };
@@ -40514,7 +40968,11 @@ impl Index {
         use xerj_query::sort::SortOrder;
 
         let sf = topk.fields.first()?;
-        if sf.is_score() || sf.is_doc_order() || !self.shadow_scale_matches_sort(sf) {
+        if sf.is_score()
+            || sf.is_doc_order()
+            || !self.shadow_scale_matches_sort(sf)
+            || topk.normalizers.get(&sf.field).is_some()
+        {
             return None;
         }
         let shadow = self.sorted_shadow_for(segments_dir, segment_id, &sf.field, seg_doc_count)?;
@@ -40729,7 +41187,11 @@ impl Index {
     ) -> Option<SortCandidates> {
         use xerj_query::sort::SortOrder;
         let sf = topk.fields.first()?;
-        if sf.is_score() || sf.is_doc_order() || !self.shadow_scale_matches_sort(sf) {
+        if sf.is_score()
+            || sf.is_doc_order()
+            || !self.shadow_scale_matches_sort(sf)
+            || topk.normalizers.get(&sf.field).is_some()
+        {
             return None;
         }
         let shadow = self.sorted_shadow_for(segments_dir, segment_id, &sf.field, seg_doc_count)?;
@@ -41051,8 +41513,14 @@ impl Index {
                     if seen_ids.contains(&id) {
                         continue;
                     }
-                    let key =
-                        compute_sort_values(&Value::Null, 1.0, &id, topk.fields.as_slice(), self);
+                    let key = compute_sort_values(
+                        &Value::Null,
+                        1.0,
+                        &id,
+                        topk.fields.as_slice(),
+                        self,
+                        &topk.normalizers,
+                    );
                     if !topk.would_admit(&key) {
                         continue;
                     }
@@ -41117,7 +41585,14 @@ impl Index {
             } else {
                 scorer(source_ref, id_ref)
             };
-            let key = compute_sort_values(source_ref, score, id_ref, topk.fields.as_slice(), self);
+            let key = compute_sort_values(
+                source_ref,
+                score,
+                id_ref,
+                topk.fields.as_slice(),
+                self,
+                &topk.normalizers,
+            );
             if !topk.would_admit(&key) {
                 continue;
             }
@@ -41683,7 +42158,7 @@ impl Index {
     ) {
         // #3285: this walk is synchronous, so the scoped analyzer covers
         // every `doc_matches_query_typed` below.
-        let _phrase_analyzer = ScanPhraseAnalyzer::enter(self.scan_phrase_analyzer());
+        let _phrase_analyzer = ScanPhraseAnalyzer::enter(self.scan_analyzers());
         // One call walks one segment: hits from `segment_floor` on are its own.
         let segment_floor = all_hits.len();
         // #3509: `(all_hits.len(), displacements)` when `segment_worst` was
@@ -41975,6 +42450,7 @@ impl Index {
                             id,
                             topk.fields.as_slice(),
                             self,
+                            &topk.normalizers,
                         );
                         if !topk.would_admit(&key) {
                             continue;
@@ -42128,8 +42604,14 @@ impl Index {
                 } else {
                     scorer(source_ref, id_ref)
                 };
-                let key =
-                    compute_sort_values(source_ref, score, id_ref, topk.fields.as_slice(), self);
+                let key = compute_sort_values(
+                    source_ref,
+                    score,
+                    id_ref,
+                    topk.fields.as_slice(),
+                    self,
+                    &topk.normalizers,
+                );
                 if !topk.would_admit(&key) {
                     continue;
                 }
@@ -42861,12 +43343,12 @@ async fn do_flush_shard(
     collection_publication: Arc<crate::collection_publication::CollectionPublication>,
     registry: Arc<AnalyzerRegistry>,
     data_dir: PathBuf,
-    field_configs: HashMap<String, xerj_fts::index::FieldIndexConfig>,
-    excluded_fts_fields: std::collections::HashSet<String>,
+    mut field_configs: HashMap<String, xerj_fts::index::FieldIndexConfig>,
+    mut excluded_fts_fields: std::collections::HashSet<String>,
     // Fields the mapping says get no doc-values column. Threaded through for
     // the same reason as `excluded_fts_fields`: this is a free fn with no
     // access to `Index`.
-    dv_skip_for_flush: std::collections::HashSet<String>,
+    mut dv_skip_for_flush: std::collections::HashSet<String>,
     on_drained: impl FnOnce() + Send + 'static,
     // Publish-time cache warm (see `warm_segment_at_publish`): the index's
     // read-path caches, threaded through because this is a free fn without
@@ -42888,9 +43370,6 @@ async fn do_flush_shard(
         on_drained();
         return Ok(());
     }
-    // #3513: a normalized keyword field's terms and doc-values column hold
-    // the normalized value, as the memtable's cells do.
-    let flush_normalizers = memtable.keyword_normalizers();
     // Acquire admission before draining. Once the memtable has been drained
     // there must be no cancellation point until a non-cancellable blocking
     // worker owns both rollback data and the publication barrier.
@@ -43057,6 +43536,7 @@ async fn do_flush_shard(
         )>,
         xerj_storage::index_store::DrainedMemtable,
         crate::memtable::FrozenClaim,
+        Arc<xerj_common::normalizer::KeywordNormalizers>,
     )> = {
         let t_drain = std::time::Instant::now();
         #[cfg(test)]
@@ -43072,6 +43552,29 @@ async fn do_flush_shard(
         };
         #[cfg(not(test))]
         let (raw, claim) = memtable.freeze_shard_accounted(shard_idx, is_raw_bytes_path);
+        // #3640: read the normalizers captured under the exact same shard write
+        // lock as the drain above, so a dynamic template that evolved the schema
+        // before the document landed in this shard is always honoured here —
+        // including `index: false` and `doc_values: false` flags on racing fields.
+        let flush_normalizers = claim.keyword_normalizers();
+        for path in flush_normalizers.non_indexed_paths() {
+            excluded_fts_fields.insert(path.clone());
+            field_configs.remove(path);
+        }
+        for path in flush_normalizers.no_doc_values_paths() {
+            dv_skip_for_flush.insert(path.clone());
+        }
+        for path in flush_normalizers.fts_keyword_paths() {
+            if !excluded_fts_fields.contains(path) {
+                field_configs.entry(path.clone()).or_insert_with(|| {
+                    xerj_fts::index::FieldIndexConfig {
+                        analyzer: "keyword".to_string(),
+                        store_positions: false,
+                        store_term_vectors: false,
+                    }
+                });
+            }
+        }
         prof_drain_us = t_drain.elapsed().as_micros();
         let t_prep = std::time::Instant::now();
         let _ = &t_prep;
@@ -43163,7 +43666,7 @@ async fn do_flush_shard(
                 entries: storage_entries,
             };
             prof_prep_us = t_prep.elapsed().as_micros();
-            Some((drained_fts, storage_drained, claim))
+            Some((drained_fts, storage_drained, claim, flush_normalizers))
         }
     };
 
@@ -43180,7 +43683,7 @@ async fn do_flush_shard(
     // tmpfs.
     on_drained();
 
-    let (drained_fts, storage_drained, claim) = match drained_opt {
+    let (drained_fts, storage_drained, claim, flush_normalizers) = match drained_opt {
         Some(pair) => pair,
         None => {
             // Another concurrent flush may have claimed this shard after the
@@ -43633,6 +44136,10 @@ pub(crate) struct SyncFlushCoord {
     /// single `schema.read().await` under block_on) and reused.
     field_configs_cache:
         parking_lot::RwLock<Option<HashMap<String, xerj_fts::index::FieldIndexConfig>>>,
+    /// Bumped by every `invalidate_field_configs` (#3308 review). A build
+    /// that started before an invalidation must not repopulate the cache
+    /// with configs derived from the pre-invalidation schema/analyzer map.
+    field_configs_gen: AtomicU64,
     /// Drain-complete signal.  Back-pressure in `index_batch_sync_raw`
     /// used `std::thread::sleep(5 ms) × 10` loops while memtable was
     /// above soft-block — 50 ms of wasted wall-time per batch even if
@@ -43648,6 +44155,7 @@ impl SyncFlushCoord {
         Self {
             rt: tokio::runtime::Handle::try_current().ok(),
             field_configs_cache: parking_lot::RwLock::new(None),
+            field_configs_gen: AtomicU64::new(0),
             drain_mu: parking_lot::Mutex::new(()),
             drain_cv: parking_lot::Condvar::new(),
         }
@@ -43673,13 +44181,32 @@ impl SyncFlushCoord {
         let _ = self.drain_cv.wait_for(&mut g, timeout);
     }
 
+    /// Drop the cached field configs: a mapping change (#3308: a new or
+    /// changed per-field analyzer) makes them stale. Called from
+    /// `Index::add_fields` after the schema save.
+    pub(crate) fn invalidate_field_configs(&self) {
+        let mut cache = self.field_configs_cache.write();
+        self.field_configs_gen.fetch_add(1, Ordering::AcqRel);
+        *cache = None;
+    }
+
     /// Get the cached field_configs, or build + cache them on first call.
     /// `text_analyzer` is #937's per-index text analyzer name — fixed at
-    /// index open, so caching the configs against it is sound.
+    /// index open, so caching the configs against it is sound; the
+    /// per-field map (#3308) is likewise fixed between mapping changes,
+    /// and `invalidate_field_configs` clears the cache when one lands.
+    ///
+    /// The per-field map is snapshotted UNDER the schema read lock, the
+    /// same lock `Index::add_fields` holds while it publishes a new schema
+    /// together with its map, so the pair is always consistent: a snapshot
+    /// taken before waiting on the lock could pair the new schema with the
+    /// old map and write the new field with the index default analyzer.
+    /// A build that raced an invalidation is returned but not cached.
     fn field_configs(
         &self,
         schema: &Arc<RwLock<ManagedSchema>>,
         text_analyzer: &str,
+        field_analyzers: &std::sync::RwLock<HashMap<String, String>>,
     ) -> HashMap<String, xerj_fts::index::FieldIndexConfig> {
         if let Some(cfg) = self.field_configs_cache.read().as_ref() {
             return cfg.clone();
@@ -43688,11 +44215,19 @@ impl SyncFlushCoord {
             Some(rt) => rt,
             None => return HashMap::new(),
         };
+        let generation = self.field_configs_gen.load(Ordering::Acquire);
         let cfg = rt.block_on(async {
             let guard = schema.read().await;
-            build_fts_field_configs(&guard.schema, text_analyzer)
+            let field_analyzers = field_analyzers
+                .read()
+                .map(|map| map.clone())
+                .unwrap_or_default();
+            build_fts_field_configs(&guard.schema, text_analyzer, &field_analyzers)
         });
-        *self.field_configs_cache.write() = Some(cfg.clone());
+        let mut cache = self.field_configs_cache.write();
+        if self.field_configs_gen.load(Ordering::Acquire) == generation {
+            *cache = Some(cfg.clone());
+        }
         cfg
     }
 
@@ -43734,14 +44269,34 @@ fn apply_collapse_with_inner(
     hits: Vec<Hit>,
     field: &str,
     inner_hits_spec: Option<&serde_json::Value>,
+    normalizers: &xerj_common::normalizer::KeywordNormalizers,
 ) -> Vec<Hit> {
+    let normalizer = normalizers.get(field);
+    let is_multi = normalizers.is_multi_field(field);
     let mut groups: std::collections::BTreeMap<String, Vec<Hit>> =
         std::collections::BTreeMap::new();
     let mut group_order: Vec<String> = Vec::new();
     for hit in hits {
-        let key = match hit.source.get(field) {
+        let raw = get_field_value(&hit.source, field).or_else(|| {
+            if let Some(base) = field.strip_suffix(".keyword") {
+                return get_field_value(&hit.source, base);
+            }
+            if is_multi {
+                let dot = field.rfind('.')?;
+                return get_field_value(&hit.source, &field[..dot]);
+            }
+            None
+        });
+        let representative = match raw {
+            Some(Value::Array(arr)) => arr.into_iter().find(|e| !e.is_null()),
+            other => other,
+        };
+        let key = match representative {
             Some(v) => match v {
-                Value::String(s) => s.clone(),
+                Value::String(s) => match normalizer {
+                    Some(n) => n.normalize(&s),
+                    None => s,
+                },
                 Value::Number(n) => n.to_string(),
                 Value::Bool(b) => b.to_string(),
                 Value::Null => "\0null".to_string(),
@@ -51661,7 +52216,13 @@ fn knn_result_from_ranked(
         // are evaluated by the query matcher instead of the `_source`
         // approximation (`doc_matches_filter`).
         match schema {
-            Some(s) => crate::aggs::run_aggs_with_schema(aggs_def, &sources, &sources, s),
+            Some(s) => crate::aggs::run_aggs_with_schema_and_normalizers(
+                aggs_def,
+                &sources,
+                &sources,
+                s,
+                index.cached_keyword_normalizers(s),
+            ),
             None => crate::aggs::run_aggs(aggs_def, &sources),
         }
     });
@@ -53270,9 +53831,10 @@ fn has_analyzed_text_term_leaf(q: &QueryNode, schema: &Schema) -> bool {
 fn check_buildable_query(
     query: &QueryNode,
     schema: &Schema,
+    normalizers: &xerj_common::normalizer::KeywordNormalizers,
 ) -> std::result::Result<QueryNode, xerj_common::XerjError> {
     let aliased = rewrite_query_aliases(query, schema);
-    let resolved = resolve_keyword_query(&aliased, schema);
+    let resolved = resolve_keyword_query(&aliased, schema, normalizers);
     if let Some(field) = unsearchable_query_field(&resolved, schema) {
         return Err(xerj_common::XerjError::invalid_query(format!(
             "failed to create query: Cannot search on field [{field}] \
@@ -55254,9 +55816,19 @@ fn expand_field_specs(specs: &[String], schema: &Schema) -> Option<Vec<String>> 
     for spec in specs {
         let (name, boost) = parse_field_boost(spec);
         if name.contains('*') {
+            let wants_all_multi = name.contains('.');
             for (path, f) in pattern_field_paths(schema) {
                 if field_pattern_target(f) && crate::engine::glob_match(name, &path) {
                     add(&path, boost);
+                }
+                for m in &f.fields {
+                    if !wants_all_multi && m.options.normalizer.is_none() {
+                        continue;
+                    }
+                    let mf_path = format!("{path}.{}", m.name);
+                    if field_pattern_target(m) && crate::engine::glob_match(name, &mf_path) {
+                        add(&mf_path, boost);
+                    }
                 }
             }
         } else {
@@ -55703,6 +56275,81 @@ fn expand_field_pattern_clause(q: &QueryNode, schema: &Schema) -> Option<QueryNo
                 });
             join_pattern_clauses(base, typed, MultiMatchType::Phrase)
         }
+        // #3640: expand field-pattern `wildcard` and `prefix` clauses (from
+        // field-less or pattern `query_string` / `simple_query_string`, e.g.
+        // `query_string: { query: "BÀ*" }` or `simple_query_string: { query: "FRU*" }`)
+        // onto concrete searchable fields so downstream keyword normalization
+        // and FTS projection see each concrete target field.
+        QueryNode::Wildcard {
+            field,
+            value,
+            boost,
+            constant_score,
+            case_insensitive,
+        } if field.contains('*') => {
+            let targets = expand_field_specs(std::slice::from_ref(field), schema)?;
+            let mut clauses: Vec<QueryNode> = targets
+                .into_iter()
+                .map(|spec| {
+                    let (name, fboost) = parse_field_boost(&spec);
+                    let combined_boost = if name.len() == spec.len() {
+                        *boost
+                    } else {
+                        Some(fboost * (*boost).unwrap_or(1.0))
+                    };
+                    QueryNode::Wildcard {
+                        field: name.to_string(),
+                        value: value.clone(),
+                        boost: combined_boost,
+                        constant_score: *constant_score,
+                        case_insensitive: *case_insensitive,
+                    }
+                })
+                .collect();
+            match clauses.len() {
+                0 => None,
+                1 => clauses.pop(),
+                _ => Some(QueryNode::DisMax {
+                    queries: clauses,
+                    tie_breaker: 0.0,
+                }),
+            }
+        }
+        QueryNode::Prefix {
+            field,
+            value,
+            boost,
+            constant_score,
+            case_insensitive,
+        } if field.contains('*') => {
+            let targets = expand_field_specs(std::slice::from_ref(field), schema)?;
+            let mut clauses: Vec<QueryNode> = targets
+                .into_iter()
+                .map(|spec| {
+                    let (name, fboost) = parse_field_boost(&spec);
+                    let combined_boost = if name.len() == spec.len() {
+                        *boost
+                    } else {
+                        Some(fboost * (*boost).unwrap_or(1.0))
+                    };
+                    QueryNode::Prefix {
+                        field: name.to_string(),
+                        value: value.clone(),
+                        boost: combined_boost,
+                        constant_score: *constant_score,
+                        case_insensitive: *case_insensitive,
+                    }
+                })
+                .collect();
+            match clauses.len() {
+                0 => None,
+                1 => clauses.pop(),
+                _ => Some(QueryNode::DisMax {
+                    queries: clauses,
+                    tie_breaker: 0.0,
+                }),
+            }
+        }
         // The opaque node (a string the parser could not lower) with
         // `default_field: "*"` means what no `default_field` means, and only
         // the field-less form has an FTS projection.
@@ -55721,30 +56368,82 @@ fn expand_field_pattern_clause(q: &QueryNode, schema: &Schema) -> Option<QueryNo
     }
 }
 
-/// The keyword half of query resolution: keyword `match`/`multi_match`
-/// become whole-value `Term`s ([`rewrite_keyword_full_text_to_term`]), then
-/// every value compared against a normalized keyword field is normalized
-/// ([`normalize_keyword_query_values`], #3513).
-fn resolve_keyword_query(q: &QueryNode, schema: &Schema) -> QueryNode {
+/// True when `field` (top-level, object leaf, nested leaf, or multi-field) is
+/// mapped as `FieldType::Keyword` in `schema`. Zero-allocation via
+/// [`declared_field`].
+fn is_keyword_field(schema: &Schema, field: &str) -> bool {
+    matches!(
+        declared_field(schema, field),
+        Some(FieldConfig {
+            field_type: FieldType::Keyword,
+            ..
+        })
+    )
+}
+
+/// True when a `simple_query_string` prefix term (`FRU*`, lowered to
+/// `Prefix { constant_score: false, case_insensitive: false }`) should be
+/// lowercased to match standard-analyzed postings: `Text` fields and unmapped /
+/// `dynamic: false` fields (excluding `.keyword` synthetic multi-fields).
+fn should_lowercase_simple_prefix(schema: &Schema, field: &str) -> bool {
+    match declared_field(schema, field) {
+        Some(fc) => matches!(fc.field_type, FieldType::Text),
+        None => !field.ends_with(".keyword"),
+    }
+}
+
+/// Strip surrounding `"` quotes ONLY when the entire string is a single quoted
+/// literal with no unescaped interior `"` (so `"\"a\" OR \"b\""` is left
+/// untouched).
+fn strip_single_quoted_literal(s: &str) -> Option<&str> {
+    let inner = s.strip_prefix('"')?.strip_suffix('"')?;
+    if inner.is_empty() {
+        return None;
+    }
+    let mut escaped = false;
+    for ch in inner.chars() {
+        if escaped {
+            escaped = false;
+        } else if ch == '\\' {
+            escaped = true;
+        } else if ch == '"' {
+            return None;
+        }
+    }
+    Some(inner)
+}
+
+/// The keyword half of query resolution: keyword `match`/`match_phrase`/
+/// `multi_match` become whole-value `Term`s
+/// ([`rewrite_keyword_full_text_to_term`]), then every value compared against
+/// a normalized keyword field is normalized
+/// ([`normalize_keyword_query_values`], #3513, #3640) using the caller's
+/// schema-version-cached [`xerj_common::normalizer::KeywordNormalizers`].
+fn resolve_keyword_query(
+    q: &QueryNode,
+    schema: &Schema,
+    normalizers: &xerj_common::normalizer::KeywordNormalizers,
+) -> QueryNode {
     let mut resolved = rewrite_keyword_full_text_to_term(q, schema);
-    let normalizers = xerj_common::normalizer::KeywordNormalizers::from_schema(schema);
     if !normalizers.is_empty() {
-        normalize_keyword_query_values(&mut resolved, &normalizers);
+        normalize_keyword_query_values(&mut resolved, schema, normalizers);
     }
     resolved
 }
 
-/// #3513: ES normalizes the value of a `term`, `terms`, `prefix`, `wildcard`,
-/// `fuzzy` and `range` (and of `match`, which is a `term` here by now) on a
-/// keyword field with a normalizer, so `term tag: "FRUIT"` finds the
-/// normalized term `fruit`. Every structure such a query can be answered from
-/// holds normalized values (FTS terms, doc-values columns, memtable cells), and
-/// the `_source` matcher normalizes the document side
+/// #3513/#3640: ES normalizes the value of a `term`, `terms`, `prefix`,
+/// `wildcard`, `fuzzy`, `range`, `match_phrase_prefix`, `query_string` and
+/// `simple_query_string` (and of `match`/`match_phrase`, which are `term`s
+/// here by now) on a keyword field with a normalizer, so `term tag: "FRUIT"`
+/// finds the normalized term `fruit`. Every structure such a query can be
+/// answered from holds normalized values (FTS terms, doc-values columns,
+/// memtable cells), and the `_source` matcher normalizes the document side
 /// ([`doc_matches_query_typed`]), so normalizing the query once here makes all
 /// of them agree. `regexp` is left as written, as ES leaves it. A field with
 /// no normalizer is untouched.
 fn normalize_keyword_query_values(
     q: &mut QueryNode,
+    schema: &Schema,
     normalizers: &xerj_common::normalizer::KeywordNormalizers,
 ) {
     fn norm_value(n: &xerj_common::normalizer::KeywordNormalizer, v: &mut Value) {
@@ -55768,6 +56467,151 @@ fn normalize_keyword_query_values(
         | QueryNode::Fuzzy { field, value, .. } => {
             if let Some(n) = normalizers.get(field) {
                 *value = n.normalize(value);
+            }
+        }
+        QueryNode::MatchPhrasePrefix { field, query, .. } => {
+            // #3640: on a normalized keyword field, `match_phrase_prefix`
+            // compares the whole normalized value as one prefix term, so
+            // lowering to `Prefix` keeps memtable scan and flushed segments
+            // in exact parity (both match normalized whole-value prefixes).
+            if let Some(n) = normalizers.get(field) {
+                *q = QueryNode::Prefix {
+                    field: field.clone(),
+                    value: n.normalize(query),
+                    boost: None,
+                    constant_score: false,
+                    case_insensitive: false,
+                };
+            }
+        }
+        QueryNode::QueryString {
+            query,
+            default_field,
+            default_operator,
+            boost,
+        } => match default_field.as_deref() {
+            Some(f) if f != "*" && !f.is_empty() => {
+                let (fname, fboost) = parse_field_boost(f);
+                if let Some(n) = normalizers.get(fname) {
+                    let inner = strip_single_quoted_literal(query).unwrap_or(query.as_str());
+                    let combined_boost = if fname.len() == f.len() {
+                        *boost
+                    } else {
+                        Some(fboost * (*boost).unwrap_or(1.0))
+                    };
+                    *q = QueryNode::Term {
+                        field: fname.to_string(),
+                        value: Value::String(n.normalize(inner)),
+                        boost: combined_boost,
+                    };
+                }
+            }
+            _ => {
+                // #3640: field-less `QueryString` (including `simple_query_string`
+                // with no `fields` or `fields: ["*"]`) on an index with
+                // normalized keyword fields. Expand onto every searchable
+                // concrete field so normalized keywords receive normalized
+                // `Term`s while text fields stay analyzed on the FTS route.
+                let (is_phrase, inner) = strip_single_quoted_literal(query)
+                    .map_or((false, query.as_str()), |s| (true, s));
+                let op = default_operator.unwrap_or(xerj_query::ast::BoolOperator::Or);
+                let star = ["*".to_string()];
+                let mut clauses: Vec<QueryNode> = Vec::new();
+                if let Some(expanded) = expand_field_specs(&star, schema) {
+                    for spec in expanded {
+                        let (fname, _) = parse_field_boost(&spec);
+                        if let Some(n) = normalizers.get(fname) {
+                            clauses.push(QueryNode::Term {
+                                field: fname.to_string(),
+                                value: Value::String(n.normalize(inner)),
+                                boost: *boost,
+                            });
+                        } else if is_keyword_field(schema, fname) {
+                            clauses.push(QueryNode::Term {
+                                field: fname.to_string(),
+                                value: Value::String(inner.to_string()),
+                                boost: *boost,
+                            });
+                        } else if is_phrase {
+                            clauses.push(QueryNode::MatchPhrase {
+                                field: fname.to_string(),
+                                query: inner.to_string(),
+                                slop: 0,
+                                analyzer: None,
+                                boost: *boost,
+                                lenient: true,
+                            });
+                        } else {
+                            clauses.push(QueryNode::Match {
+                                field: fname.to_string(),
+                                query: inner.to_string(),
+                                operator: op,
+                                analyzer: None,
+                                boost: *boost,
+                                minimum_should_match: None,
+                                lenient: true,
+                            });
+                        }
+                    }
+                }
+                clauses.extend(lenient_typed_pattern_leaves(&star, inner, *boost, schema));
+                if clauses.len() == 1 {
+                    if let Some(single) = clauses.pop() {
+                        *q = single;
+                    }
+                } else if !clauses.is_empty() {
+                    *q = QueryNode::DisMax {
+                        queries: clauses,
+                        tie_breaker: 0.0,
+                    };
+                }
+            }
+        },
+        QueryNode::SimpleQueryString { query, fields } => {
+            let specs: Vec<String> = if fields.is_empty() {
+                vec!["*".to_string()]
+            } else {
+                fields.clone()
+            };
+            if let Some(expanded) = expand_field_specs(&specs, schema) {
+                let mut clauses: Vec<QueryNode> = Vec::with_capacity(expanded.len());
+                for spec in expanded {
+                    let (fname, fboost) = parse_field_boost(&spec);
+                    let boost = (fname.len() != spec.len()).then_some(fboost);
+                    if let Some(n) = normalizers.get(fname) {
+                        clauses.push(QueryNode::Term {
+                            field: fname.to_string(),
+                            value: Value::String(n.normalize(query)),
+                            boost,
+                        });
+                    } else if is_keyword_field(schema, fname) {
+                        clauses.push(QueryNode::Term {
+                            field: fname.to_string(),
+                            value: Value::String(query.clone()),
+                            boost,
+                        });
+                    } else {
+                        clauses.push(QueryNode::Match {
+                            field: fname.to_string(),
+                            query: query.clone(),
+                            operator: xerj_query::ast::BoolOperator::Or,
+                            analyzer: None,
+                            boost,
+                            minimum_should_match: None,
+                            lenient: true,
+                        });
+                    }
+                }
+                if clauses.len() == 1 {
+                    if let Some(single) = clauses.pop() {
+                        *q = single;
+                    }
+                } else if !clauses.is_empty() {
+                    *q = QueryNode::DisMax {
+                        queries: clauses,
+                        tie_breaker: 0.0,
+                    };
+                }
             }
         }
         QueryNode::Range {
@@ -55797,59 +56641,64 @@ fn normalize_keyword_query_values(
                 .chain(must_not.iter_mut())
                 .chain(filter.iter_mut())
             {
-                normalize_keyword_query_values(c, normalizers);
+                normalize_keyword_query_values(c, schema, normalizers);
             }
         }
         QueryNode::Constant { query, .. }
         | QueryNode::Boosted { query, .. }
         | QueryNode::Nested { query, .. }
-        | QueryNode::Named { query, .. } => normalize_keyword_query_values(query, normalizers),
-        QueryNode::Pinned { organic, .. } => normalize_keyword_query_values(organic, normalizers),
+        | QueryNode::Named { query, .. } => {
+            normalize_keyword_query_values(query, schema, normalizers)
+        }
+        QueryNode::Pinned { organic, .. } => {
+            normalize_keyword_query_values(organic, schema, normalizers)
+        }
         QueryNode::FunctionScore {
             query, functions, ..
         } => {
-            normalize_keyword_query_values(query, normalizers);
+            normalize_keyword_query_values(query, schema, normalizers);
             for f in functions.iter_mut() {
                 if let Some(filter) = f.filter.as_mut() {
-                    normalize_keyword_query_values(filter, normalizers);
+                    normalize_keyword_query_values(filter, schema, normalizers);
                 }
             }
         }
         QueryNode::Boosting {
             positive, negative, ..
         } => {
-            normalize_keyword_query_values(positive, normalizers);
-            normalize_keyword_query_values(negative, normalizers);
+            normalize_keyword_query_values(positive, schema, normalizers);
+            normalize_keyword_query_values(negative, schema, normalizers);
         }
         QueryNode::DisMax { queries, .. } => {
             for c in queries.iter_mut() {
-                normalize_keyword_query_values(c, normalizers);
+                normalize_keyword_query_values(c, schema, normalizers);
             }
         }
         QueryNode::Hybrid { queries, .. } => {
             for wq in queries.iter_mut() {
-                normalize_keyword_query_values(&mut wq.query, normalizers);
+                normalize_keyword_query_values(&mut wq.query, schema, normalizers);
             }
         }
         QueryNode::Knn { filter, .. } | QueryNode::SemanticSearch { filter, .. } => {
             if let Some(f) = filter.as_mut() {
-                normalize_keyword_query_values(f, normalizers);
+                normalize_keyword_query_values(f, schema, normalizers);
             }
         }
         _ => {}
     }
 }
 
-/// #354: `match`/`multi_match` on a `keyword` field must take the query text
-/// WHOLE (keyword analyzer), not whitespace-tokenise + OR it. The flushed
-/// segment path already does this (per-field analyzer), but the memtable's
-/// schema-less `doc_matches_query`/`score_query_against_doc` tokenise, so the
-/// answer flipped at `_flush`. Rewrite keyword-targeted `Match`/`MultiMatch`
-/// clauses to whole-value `Term`s once here — where the schema is in scope — so
-/// BOTH paths agree. Analyzed-`text` fields are left untouched; a mixed
-/// `multi_match` splits into `Term`s for the keyword fields plus a `multi_match`
-/// over the remaining text fields. Same traversal coverage as
-/// `rewrite_query_aliases`, and applied after it so field names are canonical.
+/// #354: `match`/`match_phrase`/`multi_match` on a `keyword` field must take
+/// the query text WHOLE (keyword analyzer), not whitespace-tokenise + OR it.
+/// The flushed segment path already does this (per-field analyzer), but the
+/// memtable's schema-less `doc_matches_query`/`score_query_against_doc`
+/// tokenise, so the answer flipped at `_flush`. Rewrite keyword-targeted
+/// `Match`/`MatchPhrase`/`MultiMatch` clauses to whole-value `Term`s once here
+/// — where the schema is in scope — so BOTH paths agree. Analyzed-`text` fields
+/// are left untouched; a mixed `multi_match` splits into `Term`s for the
+/// keyword fields plus a `multi_match` over the remaining text fields. Same
+/// traversal coverage as `rewrite_query_aliases`, and applied after it so field
+/// names are canonical.
 fn rewrite_keyword_full_text_to_term(q: &QueryNode, schema: &Schema) -> QueryNode {
     // #3413: resolve `*` / `title*` field patterns against the mapping first,
     // so the keyword split below and every path after it see concrete names.
@@ -55857,42 +56706,39 @@ fn rewrite_keyword_full_text_to_term(q: &QueryNode, schema: &Schema) -> QueryNod
     if let Some(expanded) = expand_field_pattern_clause(q, schema) {
         return rewrite_keyword_full_text_to_term(&expanded, schema);
     }
-    fn is_keyword(schema: &Schema, field: &str) -> bool {
-        // #3464: an object leaf (`meta.tag`) by its dotted path, too. Its
-        // side-car holds whole values, so the memtable must also compare it
-        // whole, or a hit would change at `_flush`.
-        // A keyword multi-field (`title.raw` under a `text` title, or the
-        // dynamic `.keyword`) is not analysed either: ES runs `match` on it as
-        // a whole-value term. Without this arm the memtable answered 0 for an
-        // exact value and segments tokenised it, so `match title.raw: "World"`
-        // hit "Hello World" after `_flush`.
-        schema
-            .fields
-            .iter()
-            .any(|f| f.name == field && matches!(f.field_type, FieldType::Keyword))
-            || (field.contains('.')
-                && pattern_field_paths(schema).iter().any(|(path, f)| {
-                    (path == field && matches!(f.field_type, FieldType::Keyword))
-                        || field
-                            .strip_prefix(path.as_str())
-                            .and_then(|rest| rest.strip_prefix('.'))
-                            .is_some_and(|sub| {
-                                f.fields.iter().any(|m| {
-                                    m.name == sub && matches!(m.field_type, FieldType::Keyword)
-                                })
-                            })
-                }))
-    }
     match q {
         QueryNode::Match {
             field,
             query,
             boost,
             ..
-        } if is_keyword(schema, field) => QueryNode::Term {
+        }
+        | QueryNode::MatchPhrase {
+            field,
+            query,
+            boost,
+            ..
+        } if is_keyword_field(schema, field) => QueryNode::Term {
             field: field.clone(),
             value: Value::String(query.clone()),
             boost: *boost,
+        },
+        // #3640: `simple_query_string` prefix (`FRU*`) lowers to a non-constant
+        // `Prefix` so keyword fields keep their exact/normalizer case while
+        // analyzed `text` and unmapped/`dynamic: false` fields fold to the
+        // standard analyzer's lowercase terms.
+        QueryNode::Prefix {
+            field,
+            value,
+            boost,
+            constant_score: false,
+            case_insensitive: false,
+        } if should_lowercase_simple_prefix(schema, field) => QueryNode::Prefix {
+            field: field.clone(),
+            value: value.to_lowercase(),
+            boost: *boost,
+            constant_score: false,
+            case_insensitive: false,
         },
         QueryNode::MultiMatch {
             fields,
@@ -55902,7 +56748,7 @@ fn rewrite_keyword_full_text_to_term(q: &QueryNode, schema: &Schema) -> QueryNod
             ..
         } if fields
             .iter()
-            .any(|f| is_keyword(schema, parse_field_boost(f).0)) =>
+            .any(|f| is_keyword_field(schema, parse_field_boost(f).0)) =>
         {
             // A multi_match field spec may carry a `^boost` suffix ("tags^2");
             // strip it before consulting the mapping (otherwise a boosted
@@ -55911,7 +56757,7 @@ fn rewrite_keyword_full_text_to_term(q: &QueryNode, schema: &Schema) -> QueryNod
             let (kw, text): (Vec<String>, Vec<String>) = fields
                 .iter()
                 .cloned()
-                .partition(|f| is_keyword(schema, parse_field_boost(f).0));
+                .partition(|f| is_keyword_field(schema, parse_field_boost(f).0));
             let mut should: Vec<QueryNode> = kw
                 .into_iter()
                 .map(|f| {
@@ -56131,12 +56977,23 @@ fn rewrite_keyword_full_text_to_term(q: &QueryNode, schema: &Schema) -> QueryNod
 /// (token-OR) instead of requiring the whole value "a b" — a wrong-scoring
 /// divergence from the main query and from ES keyword semantics. A script-only
 /// rescore carries no `QueryNode` and is returned unchanged.
+#[cfg(test)]
 fn rewrite_rescore_keyword(stage: &RescoreQuery, schema: &Schema) -> RescoreQuery {
+    let normalizers = xerj_common::normalizer::KeywordNormalizers::from_schema(schema);
+    rewrite_rescore_keyword_with_normalizers(stage, schema, &normalizers)
+}
+
+fn rewrite_rescore_keyword_with_normalizers(
+    stage: &RescoreQuery,
+    schema: &Schema,
+    normalizers: &xerj_common::normalizer::KeywordNormalizers,
+) -> RescoreQuery {
     let mut out = stage.clone();
     if let Some(inner) = out.query.as_mut() {
-        inner.rescore_query = rewrite_keyword_full_text_to_term(
+        inner.rescore_query = resolve_keyword_query(
             &rewrite_query_aliases(&inner.rescore_query, schema),
             schema,
+            normalizers,
         );
     }
     out
@@ -57284,112 +58141,560 @@ const DYNAMIC_MAPPING_DEPTH_LIMIT: usize = 20;
 /// attempting to reconcile a heterogeneous shape across array entries --
 /// no behavior change for arrays beyond what recursing into their inferred
 /// Object element already implies.
-/// #3513: the field a `dynamic_templates` list maps a NEW top-level string
-/// field to, when the first template that matches it maps it to a `keyword`
-/// with a `normalizer`. `None` otherwise, and the field keeps the dynamic
-/// mapping it always had.
-///
-/// This build applies dynamic templates for exactly this case. A template
-/// that maps a field any other way is still not applied (as before), so the
-/// first-match rule is kept by stopping at the first template that matches,
-/// whatever it maps to. Matching follows the ES template conditions for a
-/// root field: `match_mapping_type` (`string`, `date`, `*`, or a list),
-/// `match`/`unmatch` and `path_match`/`path_unmatch` (globs, or regexes with
-/// `match_pattern: regex`). Templates that use `runtime` are skipped.
-fn normalized_keyword_from_dynamic_templates(
-    templates: &[Value],
-    key: &str,
-    val: &Value,
-    detected: FieldType,
-    analysis: Option<&Value>,
-) -> Option<FieldConfig> {
-    let is_string = match val {
-        Value::String(_) => true,
-        Value::Array(arr) => arr
-            .iter()
-            .find(|v| !v.is_null())
-            .is_some_and(Value::is_string),
-        _ => false,
-    };
-    if !is_string {
-        return None;
+/// Compiled pattern matcher for one `dynamic_templates` condition (`simple`
+/// `*`-only glob or anchored `regex`; #3640).
+enum CompiledTemplateMatcher {
+    Simple(Vec<String>),
+    Regex(Vec<Regex>),
+}
+
+impl CompiledTemplateMatcher {
+    fn matches(&self, target: &str) -> bool {
+        match self {
+            Self::Simple(pats) => pats.iter().any(|p| es_simple_match(target, p)),
+            Self::Regex(res) => res.iter().any(|r| r.is_match(target)),
+        }
     }
-    let mapping_type = match detected {
-        FieldType::Date => "date",
-        FieldType::Text | FieldType::Keyword => "string",
-        _ => return None,
-    };
-    fn list(v: Option<&Value>) -> Option<Vec<&str>> {
+}
+
+/// Linear-time ES `simple` match (`*` matches any sequence of characters; all
+/// other characters including `?` are literal, matching ES `Regex.simpleMatch`
+/// with zero exponential backtracking).
+fn es_simple_match(text: &str, pattern: &str) -> bool {
+    let (t, p) = (text.as_bytes(), pattern.as_bytes());
+    let (mut ti, mut pi) = (0usize, 0usize);
+    let mut star_pi: Option<usize> = None;
+    let mut star_ti = 0usize;
+    while ti < t.len() {
+        if pi < p.len() && p[pi] == b'*' {
+            star_pi = Some(pi);
+            pi += 1;
+            star_ti = ti;
+        } else if pi < p.len() && p[pi] == t[ti] {
+            ti += 1;
+            pi += 1;
+        } else if let Some(sp) = star_pi {
+            pi = sp + 1;
+            star_ti += 1;
+            ti = star_ti;
+        } else {
+            return false;
+        }
+    }
+    while pi < p.len() && p[pi] == b'*' {
+        pi += 1;
+    }
+    pi == p.len()
+}
+
+struct CompiledDynamicTemplate {
+    match_mapping_type: Option<Vec<String>>,
+    unmatch_mapping_type: Option<Vec<String>>,
+    match_name: Option<CompiledTemplateMatcher>,
+    unmatch_name: Option<CompiledTemplateMatcher>,
+    path_match: Option<CompiledTemplateMatcher>,
+    path_unmatch: Option<CompiledTemplateMatcher>,
+    mapping: serde_json::Map<String, Value>,
+}
+
+/// Loaded `dynamic_templates`, optional `analysis` block, and statically
+/// disabled dynamic-child paths for one schema evolution pass (#3640).
+struct DynamicTemplateContext {
+    templates: Vec<CompiledDynamicTemplate>,
+    analysis: Option<Value>,
+    disabled_dynamic_paths: HashSet<String>,
+}
+
+fn es_type_supports_dynamic_children(es_type: &str) -> bool {
+    matches!(es_type, "object" | "nested")
+}
+
+fn mapping_disables_dynamic_children(map: &serde_json::Map<String, Value>) -> bool {
+    if map.get("enabled").and_then(Value::as_bool) == Some(false) {
+        return true;
+    }
+    if matches!(map.get("dynamic"), Some(Value::Bool(false)))
+        || matches!(
+            map.get("dynamic"),
+            Some(Value::String(s)) if s == "false" || s == "strict"
+        )
+    {
+        return true;
+    }
+    if let Some(es_type) = map.get("type").and_then(Value::as_str) {
+        if !es_type_supports_dynamic_children(es_type) {
+            return true;
+        }
+    }
+    false
+}
+
+fn collect_disabled_dynamic_paths(
+    props: &serde_json::Map<String, Value>,
+    prefix: &str,
+    out: &mut HashSet<String>,
+) {
+    for (name, val) in props {
+        let Some(obj) = val.as_object() else {
+            continue;
+        };
+        let path = if prefix.is_empty() {
+            name.clone()
+        } else {
+            format!("{prefix}.{name}")
+        };
+        if mapping_disables_dynamic_children(obj) {
+            out.insert(path.clone());
+        }
+        if let Some(sub_props) = obj.get("properties").and_then(Value::as_object) {
+            collect_disabled_dynamic_paths(sub_props, &path, out);
+        }
+    }
+}
+
+fn compile_dynamic_templates(raw: &[Value]) -> Vec<CompiledDynamicTemplate> {
+    fn owned_str_list(v: Option<&Value>) -> Option<Vec<String>> {
         match v {
             None => None,
-            Some(Value::String(s)) => Some(vec![s.as_str()]),
-            Some(Value::Array(a)) => Some(a.iter().filter_map(Value::as_str).collect()),
+            Some(Value::String(s)) => Some(vec![s.clone()]),
+            Some(Value::Array(a)) => Some(
+                a.iter()
+                    .filter_map(Value::as_str)
+                    .map(str::to_string)
+                    .collect(),
+            ),
             Some(_) => Some(Vec::new()),
         }
     }
-    for entry in templates {
+    fn compile_matcher(v: Option<&Value>, is_regex: bool) -> Option<CompiledTemplateMatcher> {
+        let list = owned_str_list(v)?;
+        if is_regex {
+            let compiled = list
+                .into_iter()
+                .filter_map(|p| Regex::new(&format!("^(?:{p})$")).ok())
+                .collect();
+            Some(CompiledTemplateMatcher::Regex(compiled))
+        } else {
+            Some(CompiledTemplateMatcher::Simple(list))
+        }
+    }
+
+    let mut out = Vec::new();
+    for entry in raw {
         let Some((_, spec)) = entry.as_object().and_then(|o| o.iter().next()) else {
             continue;
         };
-        let Some(mapping) = spec.get("mapping") else {
+        if spec.get("runtime").is_some() {
+            continue;
+        }
+        let Some(mapping) = spec.get("mapping").and_then(Value::as_object) else {
             continue;
         };
-        let regex = spec.get("match_pattern").and_then(Value::as_str) == Some("regex");
-        let matches_any = |patterns: &[&str]| {
-            patterns.iter().any(|p| {
-                if regex {
-                    Regex::new(p).is_ok_and(|r| r.is_match(key))
-                } else {
-                    wildcard_match(key, p)
+        let has_condition = spec.get("match").is_some()
+            || spec.get("unmatch").is_some()
+            || spec.get("path_match").is_some()
+            || spec.get("path_unmatch").is_some()
+            || spec.get("match_mapping_type").is_some()
+            || spec.get("unmatch_mapping_type").is_some();
+        if !has_condition {
+            continue;
+        }
+        let is_regex = spec.get("match_pattern").and_then(Value::as_str) == Some("regex");
+        out.push(CompiledDynamicTemplate {
+            match_mapping_type: owned_str_list(spec.get("match_mapping_type")),
+            unmatch_mapping_type: owned_str_list(spec.get("unmatch_mapping_type")),
+            match_name: compile_matcher(spec.get("match"), is_regex),
+            unmatch_name: compile_matcher(spec.get("unmatch"), is_regex),
+            path_match: compile_matcher(spec.get("path_match"), is_regex),
+            path_unmatch: compile_matcher(spec.get("path_unmatch"), is_regex),
+            mapping: mapping.clone(),
+        });
+    }
+    out
+}
+
+fn value_contains_key(v: &Value, key: &str) -> bool {
+    match v {
+        Value::Object(obj) => {
+            obj.contains_key(key) || obj.values().any(|child| value_contains_key(child, key))
+        }
+        Value::Array(arr) => arr.iter().any(|child| value_contains_key(child, key)),
+        _ => false,
+    }
+}
+
+fn first_non_null_value(val: &Value) -> Option<&Value> {
+    match val {
+        Value::Null => None,
+        Value::Array(arr) => arr.iter().find_map(first_non_null_value),
+        other => Some(other),
+    }
+}
+
+fn field_config_contains_date(fc: &FieldConfig) -> bool {
+    matches!(fc.field_type, FieldType::Date) || fc.fields.iter().any(field_config_contains_date)
+}
+
+fn field_allows_dynamic_children(
+    field: &FieldConfig,
+    full_path: &str,
+    templates: Option<&DynamicTemplateContext>,
+) -> bool {
+    if templates.is_some_and(|ctx| ctx.disabled_dynamic_paths.contains(full_path)) {
+        return false;
+    }
+    let Some(map) = field.options.es_mapping.as_ref().and_then(Value::as_object) else {
+        return true;
+    };
+    !mapping_disables_dynamic_children(map)
+}
+
+fn substitute_placeholder_str(s: &str, leaf_name: &str, dynamic_type: &str) -> String {
+    if s.contains("{name}") || s.contains("{dynamic_type}") {
+        s.replace("{name}", leaf_name)
+            .replace("{dynamic_type}", dynamic_type)
+    } else {
+        s.to_string()
+    }
+}
+
+fn substitute_dynamic_template_placeholders(
+    v: &Value,
+    leaf_name: &str,
+    dynamic_type: &str,
+) -> Value {
+    match v {
+        Value::String(s) => Value::String(substitute_placeholder_str(s, leaf_name, dynamic_type)),
+        Value::Array(arr) => Value::Array(
+            arr.iter()
+                .map(|e| substitute_dynamic_template_placeholders(e, leaf_name, dynamic_type))
+                .collect(),
+        ),
+        Value::Object(map) => Value::Object(
+            map.iter()
+                .map(|(k, val)| {
+                    (
+                        substitute_placeholder_str(k, leaf_name, dynamic_type),
+                        substitute_dynamic_template_placeholders(val, leaf_name, dynamic_type),
+                    )
+                })
+                .collect(),
+        ),
+        other => other.clone(),
+    }
+}
+
+fn es_type_name_to_native_field_type(es_type: &str) -> FieldType {
+    match es_type {
+        "text" | "semantic_text" => FieldType::Text,
+        "keyword" | "constant_keyword" | "wildcard" => FieldType::Keyword,
+        "long" | "integer" | "short" | "byte" | "unsigned_long" => FieldType::Long,
+        "double" | "float" | "half_float" | "scaled_float" => FieldType::Double,
+        "boolean" => FieldType::Boolean,
+        "date" | "date_nanos" => FieldType::Date,
+        "ip" => FieldType::Ip,
+        "dense_vector" => FieldType::Vector,
+        "geo_point" => FieldType::GeoPoint,
+        "binary" => FieldType::Binary,
+        "nested" => FieldType::Nested,
+        _ => FieldType::Object,
+    }
+}
+
+fn field_config_from_es_template_mapping(
+    field_name: &str,
+    mapping: &serde_json::Map<String, Value>,
+    default_es_type: &str,
+    analysis: Option<&Value>,
+) -> FieldConfig {
+    let es_type = mapping
+        .get("type")
+        .and_then(Value::as_str)
+        .unwrap_or(default_es_type);
+    let native_type = es_type_name_to_native_field_type(es_type);
+    let mut fc = FieldConfig::new(field_name.to_string(), native_type);
+
+    if native_type == FieldType::Date {
+        fc.options.date_precision = Some(if es_type == "date_nanos" {
+            xerj_common::types::DatePrecision::Nanos
+        } else {
+            xerj_common::types::DatePrecision::Millis
+        });
+        fc.options.date_format = mapping
+            .get("format")
+            .and_then(Value::as_str)
+            .filter(|f| !f.trim().is_empty())
+            .map(str::to_string);
+    }
+
+    let doc_values_default = !matches!(
+        es_type,
+        "text"
+            | "annotated_text"
+            | "match_only_text"
+            | "search_as_you_type"
+            | "semantic_text"
+            | "binary"
+            | "object"
+            | "nested"
+    );
+    fc.options.doc_values = mapping
+        .get("doc_values")
+        .and_then(Value::as_bool)
+        .unwrap_or(doc_values_default);
+    fc.options.indexed = mapping
+        .get("index")
+        .and_then(Value::as_bool)
+        .unwrap_or(true);
+    if let Some(n) = mapping.get("ignore_above").and_then(Value::as_u64) {
+        fc.options.ignore_above = u32::try_from(n).ok();
+    }
+    if let Some(a) = mapping.get("analyzer").and_then(Value::as_str) {
+        fc.options.analyzer = Some(a.to_string());
+    }
+    // Note: dynamic-template `copy_to` is already applied at ingest by
+    // `bulk::apply_dynamic_template_copy_to*` (which also records the
+    // `__xy_copy_to_pristine__` snapshot for synthetic source). Setting
+    // `fc.options.null_value = "__copy_to__:..."` here would run
+    // `apply_copy_to` a second time and overwrite the pristine snapshot.
+    if es_type == "keyword" {
+        if let Some(norm_name) = mapping.get("normalizer").and_then(Value::as_str) {
+            if let Ok(resolved) =
+                xerj_common::normalizer::KeywordNormalizer::resolve(norm_name, analysis)
+            {
+                fc.options.normalizer = Some(resolved);
+            }
+        }
+    }
+    if es_type == "dense_vector" {
+        if let Some(dims) = mapping.get("dims").and_then(Value::as_u64) {
+            fc.options.dimensions = Some(dims as usize);
+        }
+        fc.options.similarity = Some(
+            mapping
+                .get("similarity")
+                .and_then(Value::as_str)
+                .unwrap_or("cosine")
+                .to_string(),
+        );
+    }
+    if es_type_supports_dynamic_children(es_type) {
+        if let Some(sub_props) = mapping.get("properties").and_then(Value::as_object) {
+            for (sub_name, sub_def) in sub_props {
+                if let Some(sub_map) = sub_def.as_object() {
+                    fc.fields.push(field_config_from_es_template_mapping(
+                        sub_name, sub_map, "object", analysis,
+                    ));
                 }
-            })
-        };
-        if let Some(types) = list(spec.get("match_mapping_type")) {
-            if !types.iter().any(|t| *t == "*" || *t == mapping_type) {
+            }
+        }
+    }
+    if let Some(multi_fields) = mapping.get("fields").and_then(Value::as_object) {
+        for (sub_name, sub_def) in multi_fields {
+            if let Some(sub_map) = sub_def.as_object() {
+                fc.fields.push(field_config_from_es_template_mapping(
+                    sub_name, sub_map, "keyword", analysis,
+                ));
+            }
+        }
+    }
+
+    // Store the resolved template mapping (minus `properties`/`fields`, which
+    // `schema_to_es_properties` renders from live `fc.fields`) so `GET _mapping`
+    // keeps exact ES types (`integer`, `meta`, `doc_values: false`, etc.).
+    let mut stored_mapping = mapping.clone();
+    stored_mapping.remove("properties");
+    stored_mapping.remove("fields");
+    if es_type != "keyword" {
+        stored_mapping.remove("normalizer");
+    }
+    if !stored_mapping.contains_key("type") {
+        stored_mapping.insert("type".to_string(), Value::String(es_type.to_string()));
+    }
+    fc.options.es_mapping = Some(Value::Object(stored_mapping));
+    fc
+}
+
+/// #3640: evaluate `dynamic_templates` for a newly-discovered field at any
+/// nesting depth (top-level, `object` leaf, `nested` leaf, or explicit object
+/// template). Follows ES dynamic template rules:
+/// - `runtime` templates and parameter-only templates (no match condition at
+///   all — invoked only by per-doc `dynamic_templates` parameters) are skipped;
+/// - `match_mapping_type` / `unmatch_mapping_type` test the detected JSON type
+///   (`string`, `date`, `long`, `double`, `boolean`, `object`), and an `object`
+///   value only matches templates that explicitly include `"object"` in
+///   `match_mapping_type` (never `"*"` or omitted);
+/// - `match`/`unmatch` test the leaf field name, while `path_match`/
+///   `path_unmatch` test the full dotted path (anchored `regex` or `*`-only
+///   `simple` match);
+/// - first matching template wins, with `{name}` and `{dynamic_type}` expanded
+///   in both keys and values.
+fn dynamic_template_field_config(
+    ctx: &DynamicTemplateContext,
+    key: &str,
+    full_path: &str,
+    val: &Value,
+    date_detection: bool,
+    depth: usize,
+) -> Option<FieldConfig> {
+    let first = first_non_null_value(val)?;
+    let (mapping_type, dynamic_type) = match first {
+        Value::String(s) => {
+            if date_detection && looks_like_date_string(s) {
+                ("date", "date")
+            } else {
+                ("string", "text")
+            }
+        }
+        Value::Number(n) => {
+            if n.is_f64() {
+                ("double", "double")
+            } else {
+                ("long", "long")
+            }
+        }
+        Value::Bool(_) => ("boolean", "boolean"),
+        Value::Object(_) => ("object", "object"),
+        Value::Null | Value::Array(_) => return None,
+    };
+    let leaf_name = key.rsplit('.').next().unwrap_or(key);
+
+    for tmpl in &ctx.templates {
+        if mapping_type == "object" {
+            let Some(types) = tmpl.match_mapping_type.as_deref() else {
+                continue;
+            };
+            if !types.iter().any(|t| t == "object") {
+                continue;
+            }
+        } else if let Some(types) = tmpl.match_mapping_type.as_deref() {
+            if !types.iter().any(|t| t == "*" || t == mapping_type) {
                 continue;
             }
         }
-        let mut excluded = false;
-        for (positive, negative) in [("match", "unmatch"), ("path_match", "path_unmatch")] {
-            if let Some(p) = list(spec.get(positive)) {
-                if !matches_any(&p) {
-                    excluded = true;
-                }
-            }
-            if let Some(p) = list(spec.get(negative)) {
-                if matches_any(&p) {
-                    excluded = true;
-                }
+        if let Some(types) = tmpl.unmatch_mapping_type.as_deref() {
+            if types.iter().any(|t| t == "*" || t == mapping_type) {
+                continue;
             }
         }
-        if excluded {
-            continue;
+
+        if let Some(m) = &tmpl.match_name {
+            if !m.matches(leaf_name) {
+                continue;
+            }
         }
+        if let Some(m) = &tmpl.unmatch_name {
+            if m.matches(leaf_name) {
+                continue;
+            }
+        }
+        if let Some(m) = &tmpl.path_match {
+            if !m.matches(full_path) {
+                continue;
+            }
+        }
+        if let Some(m) = &tmpl.path_unmatch {
+            if m.matches(full_path) {
+                continue;
+            }
+        }
+
         // First matching template wins.
-        if mapping.get("type").and_then(Value::as_str) != Some("keyword") {
-            return None;
-        }
-        let name = mapping.get("normalizer").and_then(Value::as_str)?;
-        let normalizer =
-            xerj_common::normalizer::KeywordNormalizer::resolve(name, analysis).ok()?;
-        let mut fc = FieldConfig::new(key, FieldType::Keyword);
-        fc.options.normalizer = Some(normalizer);
-        if let Some(n) = mapping.get("ignore_above").and_then(Value::as_u64) {
-            fc.options.ignore_above = u32::try_from(n).ok();
-        }
-        if let Some(dv) = mapping.get("doc_values").and_then(Value::as_bool) {
-            fc.options.doc_values = dv;
-        }
-        if let Some(indexed) = mapping.get("index").and_then(Value::as_bool) {
-            fc.options.indexed = indexed;
+        let resolved_val = substitute_dynamic_template_placeholders(
+            &Value::Object(tmpl.mapping.clone()),
+            leaf_name,
+            dynamic_type,
+        );
+        let resolved_map = resolved_val.as_object()?;
+        let es_type = resolved_map
+            .get("type")
+            .and_then(Value::as_str)
+            .unwrap_or(dynamic_type);
+        let mut fc = field_config_from_es_template_mapping(
+            key,
+            resolved_map,
+            dynamic_type,
+            ctx.analysis.as_ref(),
+        );
+        if es_type_supports_dynamic_children(es_type)
+            && depth < DYNAMIC_MAPPING_DEPTH_LIMIT
+            && field_allows_dynamic_children(&fc, full_path, Some(ctx))
+        {
+            populate_dynamic_object_children(
+                &mut fc,
+                full_path,
+                val,
+                date_detection,
+                depth,
+                Some(ctx),
+            );
         }
         return Some(fc);
     }
     None
 }
 
+/// Iterate every JSON object represented by `val` — either `val` itself when
+/// it is an object, or every object element inside an array (supporting
+/// heterogeneous arrays of objects where keys appear only on later elements;
+/// #3640).
+fn for_each_object_in_value<'a>(
+    val: &'a Value,
+    mut f: impl FnMut(&'a serde_json::Map<String, Value>),
+) {
+    match val {
+        Value::Object(obj) => f(obj),
+        Value::Array(arr) => {
+            for elem in arr {
+                if let Value::Object(obj) = elem {
+                    f(obj);
+                }
+            }
+        }
+        _ => {}
+    }
+}
+
+fn populate_dynamic_object_children(
+    fc: &mut FieldConfig,
+    full_path: &str,
+    val: &Value,
+    date_detection: bool,
+    depth: usize,
+    templates: Option<&DynamicTemplateContext>,
+) {
+    let mut dummy_count = 0u32;
+    for_each_object_in_value(val, |obj| {
+        for (sub_key, sub_val) in obj {
+            let child_path = format!("{full_path}.{sub_key}");
+            if let Some(existing) = fc.fields.iter_mut().find(|f| f.name == *sub_key) {
+                merge_dynamic_children_into(
+                    existing,
+                    &child_path,
+                    sub_val,
+                    date_detection,
+                    depth + 1,
+                    &mut dummy_count,
+                    u32::MAX,
+                    templates,
+                );
+            } else {
+                fc.fields.push(dynamic_field_config_at_depth(
+                    sub_key,
+                    &child_path,
+                    sub_val,
+                    date_detection,
+                    depth + 1,
+                    templates,
+                ));
+            }
+        }
+    });
+}
+
+#[cfg(test)]
 fn dynamic_field_config(key: &str, val: &Value, date_detection: bool) -> FieldConfig {
-    dynamic_field_config_at_depth(key, val, date_detection, 1)
+    dynamic_field_config_at_depth(key, key, val, date_detection, 1, None)
 }
 
 /// Is `key` the per-document MULTI-VECTOR companion of a `dense_vector` that
@@ -57477,10 +58782,19 @@ fn declares_dense_vector(schema: &Schema, path: &str) -> bool {
 
 fn dynamic_field_config_at_depth(
     key: &str,
+    full_path: &str,
     val: &Value,
     date_detection: bool,
     depth: usize,
+    templates: Option<&DynamicTemplateContext>,
 ) -> FieldConfig {
+    if let Some(ctx) = templates {
+        if let Some(fc) =
+            dynamic_template_field_config(ctx, key, full_path, val, date_detection, depth)
+        {
+            return fc;
+        }
+    }
     let ft = infer_field_type(val, date_detection);
     let mut fc = FieldConfig::new(key.to_string(), ft);
     match fc.field_type {
@@ -57502,32 +58816,22 @@ fn dynamic_field_config_at_depth(
             kw.options.ignore_above = Some(DYNAMIC_KEYWORD_IGNORE_ABOVE);
             fc.fields.push(kw);
         }
-        FieldType::Object if depth < DYNAMIC_MAPPING_DEPTH_LIMIT => {
-            if let Some(obj) = object_keys_of(val) {
-                for (sub_key, sub_val) in obj {
-                    fc.fields.push(dynamic_field_config_at_depth(
-                        sub_key,
-                        sub_val,
-                        date_detection,
-                        depth + 1,
-                    ));
-                }
-            }
+        FieldType::Object
+            if depth < DYNAMIC_MAPPING_DEPTH_LIMIT
+                && field_allows_dynamic_children(&fc, full_path, templates) =>
+        {
+            populate_dynamic_object_children(
+                &mut fc,
+                full_path,
+                val,
+                date_detection,
+                depth,
+                templates,
+            );
         }
         _ => {}
     }
     fc
-}
-
-/// Unwrap `val` to whichever object actually carries a set of keys to walk
-/// -- either `val` itself, or (mirroring `infer_field_type`'s own
-/// first-non-null-element handling for arrays) the first non-null element
-/// of an array whose inferred type is `Object`. Shared by the fresh-field
-/// discovery path above and the existing-field merge path below so both
-/// treat array-of-objects the same way.
-fn object_keys_of(val: &Value) -> Option<&serde_json::Map<String, Value>> {
-    val.as_object()
-        .or_else(|| val.as_array()?.iter().find(|v| !v.is_null())?.as_object())
 }
 
 /// FNV-1a fingerprint of `val`'s full field-name-and-value-*shape*, folded
@@ -57612,18 +58916,26 @@ fn hash_all_field_names(val: &Value, h: &mut u64) {
 /// case, once a field's shape has stabilized, is "no" for every field in
 /// most documents.
 fn field_config_needs_merge(existing: &FieldConfig, val: &Value) -> bool {
-    if !matches!(existing.field_type, FieldType::Object | FieldType::Nested) {
+    if !matches!(existing.field_type, FieldType::Object | FieldType::Nested)
+        || !field_allows_dynamic_children(existing, &existing.name, None)
+    {
         return false;
     }
-    let Some(obj) = object_keys_of(val) else {
-        return false;
-    };
-    obj.iter().any(
-        |(key, sub_val)| match existing.fields.iter().find(|f| f.name == *key) {
-            Some(child) => field_config_needs_merge(child, sub_val),
-            None => true,
-        },
-    )
+    let mut needs = false;
+    for_each_object_in_value(val, |obj| {
+        if needs {
+            return;
+        }
+        if obj.iter().any(
+            |(key, sub_val)| match existing.fields.iter().find(|f| f.name == *key) {
+                Some(child) => field_config_needs_merge(child, sub_val),
+                None => true,
+            },
+        ) {
+            needs = true;
+        }
+    });
+    needs
 }
 
 /// Merge newly-seen dynamic children from `val` into `field`'s existing
@@ -57645,77 +58957,94 @@ fn field_config_needs_merge(existing: &FieldConfig, val: &Value) -> bool {
 /// `field_count` is threaded through and incremented in place so multiple
 /// calls sharing one document (or one bulk batch) share a single running
 /// budget rather than each independently getting the full limit.
+#[allow(clippy::too_many_arguments)]
 fn merge_dynamic_children_into(
     field: &mut FieldConfig,
+    parent_path: &str,
     val: &Value,
     date_detection: bool,
     depth: usize,
     field_count: &mut u32,
     limit: u32,
+    templates: Option<&DynamicTemplateContext>,
 ) -> bool {
-    if !matches!(field.field_type, FieldType::Object | FieldType::Nested) {
+    if !matches!(field.field_type, FieldType::Object | FieldType::Nested)
+        || !field_allows_dynamic_children(field, parent_path, templates)
+    {
         return false;
     }
     if depth >= DYNAMIC_MAPPING_DEPTH_LIMIT {
         return false;
     }
-    let Some(obj) = object_keys_of(val) else {
-        return false;
-    };
     let mut changed = false;
-    for (key, sub_val) in obj {
-        // The nested form of `is_undeclared_multi_vector_companion`. It needs
-        // no dotted path and no `Schema`, because a companion and its
-        // `dense_vector` are SIBLINGS in the very object being merged: for a
-        // `passages` mapping carrying a `vec` child of type `dense_vector`, the
-        // companion is the `vec_chunks` child right beside it. Checking
-        // `field.fields` locally keeps this function's signature (and its four
-        // call sites) untouched.
-        if key
-            .strip_suffix(crate::memtable::MULTI_VECTOR_COMPANION_SUFFIX)
-            .filter(|base| !base.is_empty())
-            .is_some_and(|base| {
-                field
-                    .fields
-                    .iter()
-                    .any(|f| f.name == base && matches!(f.field_type, FieldType::Vector))
-            })
-            && crate::memtable::looks_like_multi_vector(sub_val)
-        {
-            continue;
+    let mut budget_hit = false;
+    for_each_object_in_value(val, |obj| {
+        if budget_hit {
+            return;
         }
-        match field.fields.iter_mut().find(|f| f.name == *key) {
-            Some(existing) => {
-                if merge_dynamic_children_into(
-                    existing,
-                    sub_val,
-                    date_detection,
-                    depth + 1,
-                    field_count,
-                    limit,
-                ) {
+        for (key, sub_val) in obj {
+            // The nested form of `is_undeclared_multi_vector_companion`. It needs
+            // no dotted path and no `Schema`, because a companion and its
+            // `dense_vector` are SIBLINGS in the very object being merged: for a
+            // `passages` mapping carrying a `vec` child of type `dense_vector`, the
+            // companion is the `vec_chunks` child right beside it.
+            if key
+                .strip_suffix(crate::memtable::MULTI_VECTOR_COMPANION_SUFFIX)
+                .filter(|base| !base.is_empty())
+                .is_some_and(|base| {
+                    field
+                        .fields
+                        .iter()
+                        .any(|f| f.name == base && matches!(f.field_type, FieldType::Vector))
+                })
+                && crate::memtable::looks_like_multi_vector(sub_val)
+            {
+                continue;
+            }
+            let child_path = format!("{parent_path}.{key}");
+            match field.fields.iter_mut().find(|f| f.name == *key) {
+                Some(existing) => {
+                    if merge_dynamic_children_into(
+                        existing,
+                        &child_path,
+                        sub_val,
+                        date_detection,
+                        depth + 1,
+                        field_count,
+                        limit,
+                        templates,
+                    ) {
+                        changed = true;
+                    }
+                }
+                None => {
+                    let new_fc = dynamic_field_config_at_depth(
+                        key,
+                        &child_path,
+                        sub_val,
+                        date_detection,
+                        depth + 1,
+                        templates,
+                    );
+                    // #312: count the new child's real recursive size, not one, so a
+                    // nested subtree merged in one pass cannot overshoot the budget.
+                    let new_size = new_fc.total_field_count() as u32;
+                    if *field_count + new_size > limit {
+                        tracing::warn!(
+                            field = %key,
+                            limit,
+                            "rejecting new nested field: field limit reached"
+                        );
+                        budget_hit = true;
+                        break;
+                    }
+                    field.fields.push(new_fc);
+                    *field_count += new_size;
                     changed = true;
                 }
             }
-            None => {
-                let new_fc = dynamic_field_config_at_depth(key, sub_val, date_detection, depth + 1);
-                // #312: count the new child's real recursive size, not one, so a
-                // nested subtree merged in one pass cannot overshoot the budget.
-                let new_size = new_fc.total_field_count() as u32;
-                if *field_count + new_size > limit {
-                    tracing::warn!(
-                        field = %key,
-                        limit,
-                        "rejecting new nested field: field limit reached"
-                    );
-                    break;
-                }
-                field.fields.push(new_fc);
-                *field_count += new_size;
-                changed = true;
-            }
         }
-    }
+    });
     changed
 }
 
@@ -59355,26 +60684,38 @@ fn geo_coord(v: &Value) -> Option<f64> {
         .or_else(|| v.as_str().and_then(|s| s.trim().parse().ok()))
 }
 
+/// Analyzers the stored-doc evaluator uses, scoped to one synchronous scan
+/// walk (#3285, #3308).
+///
+/// `default` is the index text analyzer when it is not `standard` (else
+/// `None`, meaning the standard walk); `per_field` maps a text field to its
+/// recorded per-field analyzer. A field present in `per_field` is analyzed
+/// with its own pipeline; every other field uses `default` (or standard).
+pub(crate) struct ScanAnalyzers {
+    pub(crate) default: Option<Arc<AnalyzerPipeline>>,
+    pub(crate) per_field: HashMap<String, Arc<AnalyzerPipeline>>,
+}
+
 thread_local! {
-    /// The index text analyzer a document-scan `match_phrase` must use
-    /// (#3285). Set only around synchronous scan loops by
-    /// [`ScanPhraseAnalyzer::enter`]; `None` (the default) keeps the
-    /// standard-analyzer walk every other caller has always had.
-    static SCAN_PHRASE_ANALYZER: std::cell::RefCell<Option<Arc<AnalyzerPipeline>>> =
+    /// The analyzers a document-scan walk must use (#3285, #3308). Set only
+    /// around synchronous scan loops by [`ScanPhraseAnalyzer::enter`];
+    /// `None` (the default) keeps the standard-analyzer walk every other
+    /// caller has always had.
+    static SCAN_ANALYZERS: std::cell::RefCell<Option<Arc<ScanAnalyzers>>> =
         const { std::cell::RefCell::new(None) };
 }
 
-/// Scope guard for [`SCAN_PHRASE_ANALYZER`]. Not `Send`, so holding it
+/// Scope guard for [`SCAN_ANALYZERS`]. Not `Send`, so holding it
 /// across an `.await` in a spawned future is a compile error rather than a
 /// value leaking onto another task's thread.
 pub(crate) struct ScanPhraseAnalyzer {
-    previous: Option<Arc<AnalyzerPipeline>>,
+    previous: Option<Arc<ScanAnalyzers>>,
     _not_send: std::marker::PhantomData<*const ()>,
 }
 
 impl ScanPhraseAnalyzer {
-    pub(crate) fn enter(analyzer: Option<Arc<AnalyzerPipeline>>) -> Self {
-        let previous = SCAN_PHRASE_ANALYZER.with(|cell| cell.replace(analyzer));
+    pub(crate) fn enter(analyzers: Option<Arc<ScanAnalyzers>>) -> Self {
+        let previous = SCAN_ANALYZERS.with(|cell| cell.replace(analyzers));
         Self {
             previous,
             _not_send: std::marker::PhantomData,
@@ -59385,12 +60726,22 @@ impl ScanPhraseAnalyzer {
 impl Drop for ScanPhraseAnalyzer {
     fn drop(&mut self) {
         let previous = self.previous.take();
-        SCAN_PHRASE_ANALYZER.with(|cell| *cell.borrow_mut() = previous);
+        SCAN_ANALYZERS.with(|cell| *cell.borrow_mut() = previous);
     }
 }
 
-fn scan_phrase_analyzer() -> Option<Arc<AnalyzerPipeline>> {
-    SCAN_PHRASE_ANALYZER.with(|cell| cell.borrow().clone())
+/// The analyzer the stored-doc evaluator analyses `field` with: the field's
+/// recorded per-field analyzer, else the index text analyzer (#3308, #3285).
+/// `None` means the standard walk.
+fn scan_analyzer_for(field: &str) -> Option<Arc<AnalyzerPipeline>> {
+    SCAN_ANALYZERS.with(|cell| {
+        cell.borrow().as_ref().and_then(|a| {
+            a.per_field
+                .get(field)
+                .cloned()
+                .or_else(|| a.default.clone())
+        })
+    })
 }
 
 /// `match_phrase` over one text value with the index's own text analyzer —
@@ -59529,6 +60880,18 @@ fn phrase_tokens(text: &str) -> Vec<String> {
         .analyze_to_terms(text)
 }
 
+/// `phrase_tokens` for one field (#3308): the field's recorded per-field
+/// analyzer when the scan walk carries one, else the index text analyzer,
+/// else standard. The stored-scan twin of the segment projection's
+/// per-field resolution, so a field analyzed with `english` tokenizes the
+/// same way on both sides of `_flush`.
+fn phrase_tokens_for(field: &str, text: &str) -> Vec<String> {
+    match scan_analyzer_for(field) {
+        Some(pipeline) => pipeline.analyze_to_terms(text),
+        None => phrase_tokens(text),
+    }
+}
+
 /// True when `query_tokens` occur in `field_tokens` within `slop` under
 /// Lucene sloppy-phrase semantics — the stored-scan twin of
 /// `xerj_fts::search::phrase_positions_match`, which evaluates the same
@@ -59647,23 +61010,117 @@ fn phrase_prefix_positions_in_tokens(
 /// #332 put the gap where it belongs — `xerj_fts::index::POSITION_INCREMENT_GAP`
 /// now separates array elements in the segment postings, matching Lucene — so
 /// per-element evaluation here is what KEEPS the two sides equal.
+/// Per-field positional phrase hit for `multi_match` phrase types (#3308):
+/// the query AND the field values tokenize with the FIELD's analyzer, so a
+/// phrase over an `english` field matches the stemmed terms its segments
+/// hold. A query that analyses to nothing under this field's analyzer
+/// matches nothing here; another listed field may still match (its own
+/// tokens decide), and a stop-word-only query over a stop-filtering field
+/// is correctly a non-match for that field rather than a vacuous hit.
 fn multi_match_phrase_hit(
+    field: &str,
     field_values_lc: &[String],
-    query_tokens: &[String],
+    query: &str,
     is_prefix: bool,
     slop: u32,
 ) -> bool {
+    let query_tokens = phrase_tokens_for(field, query);
     if query_tokens.is_empty() {
-        return true;
+        return false;
     }
     field_values_lc.iter().any(|value| {
-        let field_tokens = phrase_tokens(value);
+        let field_tokens = phrase_tokens_for(field, value);
         if is_prefix {
-            phrase_prefix_positions_in_tokens(&field_tokens, query_tokens, slop)
+            phrase_prefix_positions_in_tokens(&field_tokens, &query_tokens, slop)
         } else {
-            phrase_positions_in_tokens(&field_tokens, query_tokens, slop)
+            phrase_positions_in_tokens(&field_tokens, &query_tokens, slop)
         }
     })
+}
+
+/// True when the scan walk carries a recorded per-field analyzer for any of
+/// the listed `multi_match` fields (#3308). Only then do the non-phrase
+/// arms switch from the historical alphanumeric split to per-field analyzer
+/// tokens, so indexes without per-field analyzers keep their exact answers.
+fn multi_match_scan_has_per_field(fields: &[String]) -> bool {
+    SCAN_ANALYZERS.with(|cell| {
+        cell.borrow().as_ref().is_some_and(|a| {
+            fields.iter().any(|spec| {
+                let (field, _) = parse_field_boost(spec);
+                a.per_field.contains_key(field)
+            })
+        })
+    })
+}
+
+/// Non-phrase `multi_match` hit on ONE field with that field's analyzer
+/// (#3308 review): the query and the values tokenize with the field's own
+/// pipeline, so `runs` meets the `run` an `english` field indexed. `is_and`
+/// requires every query token in this field (best_fields/most_fields AND),
+/// else any one. A query that analyses to nothing here is a non-match for
+/// this field.
+fn multi_match_field_token_hit(
+    field: &str,
+    field_values_lc: &[String],
+    query: &str,
+    is_and: bool,
+) -> bool {
+    let query_tokens = phrase_tokens_for(field, query);
+    if query_tokens.is_empty() {
+        return false;
+    }
+    let field_tokens: HashSet<String> = field_values_lc
+        .iter()
+        .flat_map(|value| phrase_tokens_for(field, value))
+        .collect();
+    if is_and {
+        query_tokens.iter().all(|t| field_tokens.contains(t))
+    } else {
+        query_tokens.iter().any(|t| field_tokens.contains(t))
+    }
+}
+
+/// `cross_fields` pooling with per-field analyzers (#3308 review): each
+/// query word counts once; it is considered when at least one listed field
+/// analyses it to something, and matched when some field holds all of the
+/// word's tokens under that field's analyzer. Returns `(matched,
+/// considered)`.
+fn multi_match_cross_word_hits(
+    field_value_lists: &[(String, Vec<String>)],
+    words: &[String],
+) -> (usize, usize) {
+    let field_tokens: Vec<(&str, HashSet<String>)> = field_value_lists
+        .iter()
+        .map(|(field, values)| {
+            (
+                field.as_str(),
+                values
+                    .iter()
+                    .flat_map(|value| phrase_tokens_for(field, value))
+                    .collect(),
+            )
+        })
+        .collect();
+    let mut matched = 0;
+    let mut considered = 0;
+    for word in words {
+        let mut word_considered = false;
+        let mut word_matched = false;
+        for (field, tokens) in &field_tokens {
+            let word_tokens = phrase_tokens_for(field, word);
+            if word_tokens.is_empty() {
+                continue;
+            }
+            word_considered = true;
+            if word_tokens.iter().all(|t| tokens.contains(t)) {
+                word_matched = true;
+                break;
+            }
+        }
+        considered += usize::from(word_considered);
+        matched += usize::from(word_matched);
+    }
+    (matched, considered)
 }
 
 /// Per-element lowercased values of `field` in one stored source document, as
@@ -60351,7 +61808,7 @@ pub(crate) fn doc_matches_query_typed(q: &QueryNode, source: &Value, schema: &Sc
                 let q_tokens: Vec<String> = match analyzer.as_deref() {
                     Some("keyword") => vec![query.clone()],
                     Some("whitespace") => query.split_whitespace().map(str::to_string).collect(),
-                    _ => phrase_tokens(query),
+                    _ => phrase_tokens_for(field, query),
                 };
                 if q_tokens.is_empty() {
                     return false;
@@ -60443,13 +61900,15 @@ pub(crate) fn doc_matches_query_typed(q: &QueryNode, source: &Value, schema: &Sc
                 // `whitespace` analyzer splits only on ASCII whitespace.
                 query.split_whitespace().map(str::to_string).collect()
             } else {
-                // The standard analyzer, as on the segment side (#1280). A
+                // The field's analyzer (#3308: its recorded per-field
+                // analyzer when one exists, else the index default, else
+                // standard), as on the segment side (#1280). A
                 // `!is_alphanumeric()` split is not UAX#29: it keeps a run of
                 // Han ideographs as ONE token where the analyzer emits one per
                 // character, so a CJK `match` scanned here matched nothing
                 // until `_refresh`; and it splits `foo_bar`, `don't` and
                 // `3.14`, so `foo` matched here and not after `_refresh`.
-                phrase_tokens(query)
+                phrase_tokens_for(field, query)
             };
             if q_tokens.is_empty() {
                 return false;
@@ -60467,7 +61926,7 @@ pub(crate) fn doc_matches_query_typed(q: &QueryNode, source: &Value, schema: &Sc
                         .map(str::to_string)
                         .collect()
                 } else {
-                    phrase_tokens(s)
+                    phrase_tokens_for(field, s)
                 }
             };
             // How many of the query tokens must be present. `operator:and`
@@ -60503,6 +61962,16 @@ pub(crate) fn doc_matches_query_typed(q: &QueryNode, source: &Value, schema: &Sc
                 .and_then(|v| match v {
                     Value::String(s) => Some(count_matched(&tokenize(&s)) >= need),
                     Value::Number(n) => Some(count_matched(&[n.to_string()]) >= need),
+                    // A boolean field's `_source` value is a genuine JSON
+                    // `Bool`, never a `String`: without this arm it fell to
+                    // the `_ => None` catch-all and a `match` on a boolean
+                    // field NEVER matched in the stored-doc scan (#3171).
+                    // The same gap the `MatchPhrase` arm below already
+                    // closes for its own predicate. The rendering is the
+                    // same spelling every other path uses for the value
+                    // ("true"/"false": the FTS postings, the doc-values
+                    // column, `json_values_equal`).
+                    Value::Bool(b) => Some(count_matched(&[b.to_string()]) >= need),
                     Value::Array(arr) => {
                         // Multi-valued field: combine all element tokens into
                         // one stream, then apply the threshold (operator/msm-
@@ -60512,6 +61981,7 @@ pub(crate) fn doc_matches_query_typed(q: &QueryNode, source: &Value, schema: &Sc
                             match elem {
                                 Value::String(s) => combined.extend(tokenize(s)),
                                 Value::Number(n) => combined.push(n.to_string()),
+                                Value::Bool(b) => combined.push(b.to_string()),
                                 _ => {}
                             }
                         }
@@ -60539,6 +62009,9 @@ pub(crate) fn doc_matches_query_typed(q: &QueryNode, source: &Value, schema: &Sc
                                 }
                                 Value::Number(n) => {
                                     out.push(n.to_string());
+                                }
+                                Value::Bool(b) => {
+                                    out.push(b.to_string());
                                 }
                                 Value::Array(arr) => {
                                     for e in arr {
@@ -60598,17 +62071,25 @@ pub(crate) fn doc_matches_query_typed(q: &QueryNode, source: &Value, schema: &Sc
             // term but two split ones. Only the phrase arms switch — the
             // cross_fields / AND / OR arms below intentionally keep the
             // split, which is what they have always matched with.
-            let phrase_q_tokens: Vec<String> = if is_phrase {
-                phrase_tokens(query)
-            } else {
-                Vec::new()
-            };
+            //
+            // #3308: the phrase arms tokenize PER FIELD (see
+            // `multi_match_phrase_hit`): this probe only decides whether
+            // the query tokenizes to anything at all under any listed
+            // field's analyzer, mirroring the old gate, which used the
+            // shared standard token list.
+            let phrase_q_nonempty: bool = is_phrase
+                && fields.iter().any(|field_spec| {
+                    let (field, _) = parse_field_boost(field_spec);
+                    !phrase_tokens_for(field, query).is_empty()
+                });
             // Per-field values, one entry per array element (#332). The
             // non-phrase arms below join them back with a space — byte-
             // identical to the extraction they had before — while the phrase
             // arm evaluates each element on its own, matching the
             // `POSITION_INCREMENT_GAP` the segment postings now carry.
-            let field_value_lists: Vec<Vec<String>> = fields
+            // The field name rides along: the phrase arm tokenizes each
+            // field's values with THAT field's analyzer (#3308).
+            let field_value_lists: Vec<(String, Vec<String>)> = fields
                 .iter()
                 .filter_map(|field_spec| {
                     let (field, _) = parse_field_boost(field_spec);
@@ -60616,20 +62097,21 @@ pub(crate) fn doc_matches_query_typed(q: &QueryNode, source: &Value, schema: &Sc
                         return None;
                     }
                     multi_match_field_values_lc(source, field)
+                        .map(|values| (field.to_string(), values))
                 })
                 .collect();
             // Only the non-phrase arms below read the joined form; building it
             // for the phrase arm would be a per-field allocation this scan pays
             // once per buffered doc per query.
-            let field_texts: Vec<String> = if is_phrase && !phrase_q_tokens.is_empty() {
+            let field_texts: Vec<String> = if phrase_q_nonempty {
                 Vec::new()
             } else {
                 field_value_lists
                     .iter()
-                    .map(|values| values.join(" "))
+                    .map(|(_, values)| values.join(" "))
                     .collect()
             };
-            if is_phrase && !phrase_q_tokens.is_empty() {
+            if phrase_q_nonempty {
                 // phrase / phrase_prefix: POSITIONAL, per field (issue
                 // #230). ES lowers these types to a dis_max over per-field
                 // `match_phrase`/`match_phrase_prefix`, so the predicate is
@@ -60655,9 +62137,29 @@ pub(crate) fn doc_matches_query_typed(q: &QueryNode, source: &Value, schema: &Sc
                 // consults it), and pre-fix `{"type":"phrase","operator":
                 // "and"}` fell into the token-AND branch below and silently
                 // stopped being a phrase at all.
-                field_value_lists.iter().any(|values| {
-                    multi_match_phrase_hit(values, &phrase_q_tokens, is_phrase_prefix, *slop)
+                field_value_lists.iter().any(|(field, values)| {
+                    multi_match_phrase_hit(field, values, query, is_phrase_prefix, *slop)
                 })
+            } else if !tokens.is_empty() && multi_match_scan_has_per_field(fields) {
+                // #3308 review: a listed field carries its own analyzer, so
+                // the shared alphanumeric split below cannot serve it (it
+                // compared the unstemmed `runs` with an `english` field's
+                // `running`, and the hit set changed at `_flush`). Each
+                // field tokenizes the query and its values with its own
+                // analyzer, the term space its segments hold.
+                if is_cross {
+                    let (matched, considered) =
+                        multi_match_cross_word_hits(&field_value_lists, &tokens);
+                    if is_and {
+                        considered > 0 && matched == considered
+                    } else {
+                        matched > 0
+                    }
+                } else {
+                    field_value_lists.iter().any(|(field, values)| {
+                        multi_match_field_token_hit(field, values, query, is_and)
+                    })
+                }
             } else if is_cross && is_and && !tokens.is_empty() {
                 // cross_fields + operator AND: every token must appear in
                 // at least one listed field (combined perspective).
@@ -60728,10 +62230,10 @@ pub(crate) fn doc_matches_query_typed(q: &QueryNode, source: &Value, schema: &Sc
             if is_unmapped_leaf_subfield(schema, field) {
                 return false;
             }
-            // The same analyzer as the field side below (#1280): a split here
-            // made `报表` one query term against the field's `报`,`表`, and
-            // `3.14` two terms against the field's one.
-            let query_tokens: Vec<String> = phrase_tokens(query);
+            // The same analyzer as the field side below (#1280, #3308): a
+            // split here made `报表` one query term against the field's
+            // `报`,`表`, and `3.14` two terms against the field's one.
+            let query_tokens: Vec<String> = phrase_tokens_for(field, query);
             // Real ES tokenizes whatever the field holds — a
             // `boolean`/numeric field's value is just its string form
             // ("true"/"false", "42") for phrase-matching purposes. Pre-fix
@@ -60749,14 +62251,19 @@ pub(crate) fn doc_matches_query_typed(q: &QueryNode, source: &Value, schema: &Sc
             // `phrase_positions_in_tokens` so the `multi_match` phrase arm
             // evaluates the SAME predicate (issue #230) instead of its own
             // substring approximation.
-            fn matches_scalar(v: &Value, query_tokens: &[String], slop: u32) -> Option<bool> {
+            fn matches_scalar(
+                field: &str,
+                v: &Value,
+                query_tokens: &[String],
+                slop: u32,
+            ) -> Option<bool> {
                 let s = match v {
                     Value::String(s) => s.clone(),
                     Value::Bool(_) | Value::Number(_) => v.to_string(),
                     _ => return None,
                 };
                 Some(phrase_positions_in_tokens(
-                    &phrase_tokens(&s),
+                    &phrase_tokens_for(field, &s),
                     query_tokens,
                     slop,
                 ))
@@ -60764,8 +62271,9 @@ pub(crate) fn doc_matches_query_typed(q: &QueryNode, source: &Value, schema: &Sc
             // #3285: a text field of an index whose declared default
             // analyzer is not `standard` (the `code` analyzer autoindex
             // puts on code datasets) is matched with that analyzer, the
-            // term space its segments hold.
-            let scoped = scan_phrase_analyzer().filter(|_| {
+            // term space its segments hold. #3308: the field's own recorded
+            // analyzer when one exists.
+            let scoped = scan_analyzer_for(field).filter(|_| {
                 schema
                     .field(field)
                     .is_some_and(|f| matches!(f.field_type, FieldType::Text))
@@ -60796,14 +62304,14 @@ pub(crate) fn doc_matches_query_typed(q: &QueryNode, source: &Value, schema: &Sc
                     Value::Array(arr) => {
                         if arr
                             .iter()
-                            .any(|e| matches_scalar(e, &query_tokens, *slop) == Some(true))
+                            .any(|e| matches_scalar(field, e, &query_tokens, *slop) == Some(true))
                         {
                             Some(true)
                         } else {
                             None
                         }
                     }
-                    _ => matches_scalar(&v, &query_tokens, *slop),
+                    _ => matches_scalar(field, &v, &query_tokens, *slop),
                 })
                 .unwrap_or(false)
         }
@@ -60954,20 +62462,20 @@ pub(crate) fn doc_matches_query_typed(q: &QueryNode, source: &Value, schema: &Sc
             // while the segment path (`FtsQuery::PhrasePrefix`) matched over
             // the analyzed positions. The two states disagreed at `_flush`.
             // Both now walk the same analyzed token stream.
-            fn matches_str(s: &str, query: &str, slop: u32) -> Option<bool> {
-                let query_tokens = phrase_tokens(query);
+            fn matches_str(field: &str, s: &str, query: &str, slop: u32) -> Option<bool> {
+                let query_tokens = phrase_tokens_for(field, query);
                 if query_tokens.is_empty() {
                     return Some(true);
                 }
                 Some(phrase_prefix_positions_in_tokens(
-                    &phrase_tokens(s),
+                    &phrase_tokens_for(field, s),
                     &query_tokens,
                     slop,
                 ))
             }
             get_field_value(source, field)
                 .and_then(|v| match &v {
-                    Value::String(s) => matches_str(s, query, *slop),
+                    Value::String(s) => matches_str(field, s, query, *slop),
                     // Multi-valued field: ES matches if ANY element
                     // satisfies the phrase-prefix — pre-fix this arm only
                     // handled a scalar string, so a `match_phrase_prefix`
@@ -60977,7 +62485,7 @@ pub(crate) fn doc_matches_query_typed(q: &QueryNode, source: &Value, schema: &Sc
                     Value::Array(arr) => {
                         if arr.iter().any(|e| {
                             e.as_str()
-                                .and_then(|s| matches_str(s, query, *slop))
+                                .and_then(|s| matches_str(field, s, query, *slop))
                                 .unwrap_or(false)
                         }) {
                             Some(true)
@@ -61082,8 +62590,15 @@ pub(crate) fn doc_matches_query_typed(q: &QueryNode, source: &Value, schema: &Sc
                     if is_unmapped_leaf_subfield(schema, field_name) {
                         return false;
                     }
-                    get_field_value(source, field_name)
-                        .is_some_and(|v| any_token_hit(&v, &terms, query.as_str(), &mut buf))
+                    let norm = declared_field(schema, field_name)
+                        .and_then(|fc| fc.options.normalizer.as_ref());
+                    get_field_value(source, field_name).is_some_and(|v| {
+                        let v = match norm {
+                            Some(n) => n.normalize_json(&v),
+                            None => v,
+                        };
+                        any_token_hit(&v, &terms, query.as_str(), &mut buf)
+                    })
                 }
                 _ => match source {
                     Value::Object(obj) => obj
@@ -62729,19 +64244,30 @@ fn score_query_against_doc(q: &QueryNode, source: &Value, schema: &Schema) -> f3
             // `doc_matches_query` and the segment clause built by
             // `query_node_to_fts` — see `phrase_tokens`. The non-phrase arms
             // keep `q_tokens` (the alphanumeric split) unchanged.
-            let phrase_q_tokens: Vec<String> = if is_phrase {
-                phrase_tokens(query)
-            } else {
-                Vec::new()
-            };
-            let field_hit = |values_lc: &[String]| -> bool {
-                if is_phrase && !phrase_q_tokens.is_empty() {
+            // #3308: the phrase arms tokenize PER FIELD (see
+            // `multi_match_phrase_hit`): this probe only decides whether
+            // the query tokenizes to anything at all under any listed
+            // field's analyzer, mirroring the old shared-token gate.
+            let phrase_q_nonempty: bool = is_phrase
+                && fields.iter().any(|field_spec| {
+                    let (field, _) = parse_field_boost(field_spec);
+                    !phrase_tokens_for(field, query).is_empty()
+                });
+            // #3308 review: per-field analyzer tokens, as in
+            // `doc_matches_query`, when a listed field carries its own.
+            let per_field_tokens = !q_tokens.is_empty() && multi_match_scan_has_per_field(fields);
+            let field_hit = |field: &str, values_lc: &[String]| -> bool {
+                if phrase_q_nonempty {
                     return multi_match_phrase_hit(
+                        field,
                         values_lc,
-                        &phrase_q_tokens,
+                        query,
                         is_phrase_prefix,
                         *slop,
                     );
+                }
+                if per_field_tokens {
+                    return multi_match_field_token_hit(field, values_lc, query, is_and);
                 }
                 let text_lc = &values_lc.join(" ");
                 if q_tokens.is_empty() {
@@ -62771,7 +64297,7 @@ fn score_query_against_doc(q: &QueryNode, source: &Value, schema: &Schema) -> f3
                 // not score 0.0.
                 let values_lc: Option<Vec<String>> = multi_match_field_values_lc(source, field);
                 if let Some(values) = values_lc {
-                    if field_hit(&values) {
+                    if field_hit(field, &values) {
                         sum_score += field_boost;
                         if field_boost > max_score {
                             max_score = field_boost;
@@ -62788,7 +64314,24 @@ fn score_query_against_doc(q: &QueryNode, source: &Value, schema: &Schema) -> f3
                 // hits score non-zero (was returning 0.0 → dropped by scored
                 // paths / rescore). Score is the fraction of query tokens
                 // present in the pooled text, times the outer boost.
-                if is_cross {
+                if is_cross && per_field_tokens {
+                    let field_value_lists: Vec<(String, Vec<String>)> = fields
+                        .iter()
+                        .filter_map(|fs| {
+                            let (f, _) = parse_field_boost(fs);
+                            if is_unmapped_leaf_subfield(schema, f) {
+                                return None;
+                            }
+                            multi_match_field_values_lc(source, f)
+                                .map(|values| (f.to_string(), values))
+                        })
+                        .collect();
+                    let (matched, considered) =
+                        multi_match_cross_word_hits(&field_value_lists, &q_tokens);
+                    if matched > 0 && considered > 0 {
+                        return (matched as f32 / considered as f32) * outer_boost;
+                    }
+                } else if is_cross {
                     let tokens: Vec<&str> = q_lower
                         .split(|c: char| !c.is_alphanumeric())
                         .filter(|t| !t.is_empty())
@@ -63217,18 +64760,23 @@ struct SortTopK {
     /// already discarded everything past the top-(from+size)) and cheap
     /// (page N costs the same as page 1).
     after: Option<Vec<Value>>,
+    /// Schema-version-cached normalizers captured once per search so per-hit
+    /// sort key computation never locks `keyword_normalizers_cache` (#3640).
+    normalizers: Arc<xerj_common::normalizer::KeywordNormalizers>,
 }
 impl SortTopK {
     fn new(
         fields: Arc<Vec<xerj_query::sort::SortField>>,
         cap: usize,
         after: Option<Vec<Value>>,
+        normalizers: Arc<xerj_common::normalizer::KeywordNormalizers>,
     ) -> Self {
         Self {
             heap: std::collections::BinaryHeap::new(),
             fields,
             cap: cap.max(1),
             after,
+            normalizers,
         }
     }
     /// Cheap pre-admission check on a computed sort key.  Returns `false`
@@ -63265,7 +64813,14 @@ impl SortTopK {
     /// tie-break (see `SortHeapEntry::seq`).  `idx` resolves the ES
     /// meta-fields that live outside `_source` (see `meta_sort_value`).
     fn offer(&mut self, mut hit: Hit, seq: u64, idx: &Index) {
-        hit.sort = compute_sort_values(&hit.source, hit.score, &hit.id, &self.fields, idx);
+        hit.sort = compute_sort_values(
+            &hit.source,
+            hit.score,
+            &hit.id,
+            &self.fields,
+            idx,
+            &self.normalizers,
+        );
         self.offer_keyed(hit, seq);
     }
     /// Offer a hit whose `sort` key is already computed.  Applies the
@@ -64673,6 +66228,9 @@ fn memtable_primary_key_rejects(topk: &SortTopK, source: &Value, id: &str, idx: 
             None => false,
         };
     }
+    if !topk.normalizers.is_empty() && topk.normalizers.get(&sf.field).is_some() {
+        return false;
+    }
     // Root-level literal key only — mirrors `get_field_value`'s fast path.
     // A dotted/nested primary field misses here and is admitted (correct,
     // just not accelerated).
@@ -64748,6 +66306,7 @@ fn compute_sort_values(
     id: &str,
     sort_fields: &[xerj_query::sort::SortField],
     idx: &Index,
+    normalizers: &xerj_common::normalizer::KeywordNormalizers,
 ) -> Vec<Value> {
     let mut sort_vals: Vec<Value> = Vec::with_capacity(sort_fields.len());
     for sf in sort_fields {
@@ -64800,12 +66359,46 @@ fn compute_sort_values(
             // old `_id`-lexicographic tie-break happened to mask on the
             // synthetic-source YAML suite (ids 1..4 in lex order matched
             // the value order by luck; the seq_no tie-break exposed it).
-            let raw = get_field_value(source, &sf.field)
-                .or_else(|| {
-                    let base = sf.field.strip_suffix(".keyword")?;
-                    get_field_value(source, base)
-                })
-                .unwrap_or(Value::Null);
+            // #3640: normalize a normalized keyword field BEFORE multi-value
+            // reduction (`min`/`max`), so e.g. `["Zebra", "apple"]` with
+            // `lowercase` reduces to `"apple"` rather than ASCII-min `"Zebra"`,
+            // and the emitted `sort` value matches ES's normalized doc value.
+            // Also resolve declared normalized multi-fields (e.g. `title.raw`,
+            // not only `.keyword`) from their parent field in `_source`.
+            let (raw, was_normalized) = if normalizers.is_empty() {
+                let raw = get_field_value(source, &sf.field)
+                    .or_else(|| {
+                        let base = sf.field.strip_suffix(".keyword")?;
+                        get_field_value(source, base)
+                    })
+                    .unwrap_or(Value::Null);
+                (raw, false)
+            } else {
+                let is_norm_multi = normalizers.is_multi_field(&sf.field);
+                let raw = get_field_value(source, &sf.field)
+                    .or_else(|| {
+                        if let Some(base) = sf.field.strip_suffix(".keyword") {
+                            return get_field_value(source, base);
+                        }
+                        if is_norm_multi {
+                            let dot = sf.field.rfind('.')?;
+                            return get_field_value(source, &sf.field[..dot]);
+                        }
+                        None
+                    })
+                    .unwrap_or(Value::Null);
+                match normalizers.get(&sf.field) {
+                    Some(norm) => {
+                        let normalized = if raw.is_null() {
+                            raw
+                        } else {
+                            norm.normalize_json(&raw)
+                        };
+                        (normalized, true)
+                    }
+                    None => (raw, false),
+                }
+            };
             // A multi-valued field is reduced to its single representative
             // value FIRST (ES: `min` for asc / `max` for desc unless an
             // explicit `mode` overrides), so the comparator never sees a raw
@@ -64813,14 +66406,18 @@ fn compute_sort_values(
             // `compare_values`' stringify-and-compare fallback, ranking
             // multi-valued docs by the JSON text of the array (`[9]` > `[10]`).
             let raw = xerj_query::sort::reduce_sort_value(&raw, sf.order, sf.mode);
-            match raw {
-                Value::String(ref s) if looks_like_date(s) => {
-                    date_string_to_epoch(s, idx.date_scale_for_sort(sf)).unwrap_or(raw)
+            if was_normalized {
+                raw
+            } else {
+                match raw {
+                    Value::String(ref s) if looks_like_date(s) => {
+                        date_string_to_epoch(s, idx.date_scale_for_sort(sf)).unwrap_or(raw)
+                    }
+                    Value::String(ref s) if looks_like_slash_date(s) => {
+                        slash_date_to_epoch(s, idx.date_scale_for_sort(sf)).unwrap_or(raw)
+                    }
+                    other => other,
                 }
-                Value::String(ref s) if looks_like_slash_date(s) => {
-                    slash_date_to_epoch(s, idx.date_scale_for_sort(sf)).unwrap_or(raw)
-                }
-                other => other,
             }
         };
         sort_vals.push(v);
@@ -65776,11 +67373,18 @@ fn query_node_to_fts(
         text_fields,
         exact_fields,
         exact_fields,
-        SegmentAnalyzerBinding::Standard,
+        SegmentAnalyzerBinding::Standard(&EMPTY_FIELD_ANALYZERS),
         None,
         DateDocs::Decline,
     )
 }
+
+/// Empty per-field analyzer map for the schema-blind legacy projection
+/// helper (`query_node_to_fts`), used by unit tests only: no field has a
+/// recorded analyzer, so every clause falls back to the index default.
+#[cfg(test)]
+static EMPTY_FIELD_ANALYZERS: std::sync::LazyLock<HashMap<String, String>> =
+    std::sync::LazyLock::new(HashMap::new);
 
 /// #892: how the projection may resolve a #825-pinned kNN disjunct.
 ///
@@ -66104,42 +67708,101 @@ fn pinned_constant_ids_pairs(q: &QueryNode) -> Option<Vec<(&str, f32)>> {
 
 /// How a segment-side FTS projection analyses text clauses (#937).
 ///
-/// `Honored(&registry)` — the index's own analyzer registry. An unnamed text
-/// clause resolves the registry's `default` when the index settings declared
-/// one (the analyzer the segment's postings were built with at flush), else
-/// `standard`; a clause that names an analyzer resolves it against the
-/// index's custom analyzers too.
+/// `Honored(&registry, field_analyzers)`: the index's own analyzer
+/// registry. An unnamed text clause resolves the registry's `default`
+/// when the index settings declared one (the analyzer the segment's
+/// postings were built with at flush), else `standard`; a clause that
+/// names an analyzer resolves it against the index's custom analyzers
+/// too.
 ///
-/// `Standard` — a pre-#937 index whose segments hold `standard` postings
-/// (`segment_default_analyzer_honored == false`): exactly the pre-fix
-/// behaviour, a fresh default registry, `standard` for unnamed clauses,
-/// built-ins only for named ones.
+/// `Standard(field_analyzers)`: a pre-#937 index whose segments hold
+/// `standard` postings (`segment_default_analyzer_honored == false`):
+/// exactly the pre-fix behaviour, a fresh default registry, `standard`
+/// for unnamed clauses, built-ins only for named ones.
+///
+/// #3308: `field_analyzers` maps a text field to the analyzer name the
+/// SEGMENT paths use for it (decided at open / create / mapping change,
+/// recorded in `analysis-binding.json`). An unnamed clause on a field
+/// present in the map resolves THAT analyzer before falling back to the
+/// index default above; a clause that names an analyzer still wins.
+/// A field absent from the map takes the index fallback, exactly as
+/// before.
 ///
 /// The memtable needs no equivalent: it has resolved
 /// `get_analyzer("default").or_else(standard)` on both its insert and its
 /// query side since before #937.
 #[derive(Clone, Copy)]
 enum SegmentAnalyzerBinding<'a> {
-    Honored(&'a AnalyzerRegistry),
-    Standard,
+    Honored(&'a AnalyzerRegistry, &'a HashMap<String, String>),
+    Standard(&'a HashMap<String, String>),
 }
 
 impl SegmentAnalyzerBinding<'_> {
-    /// Resolve the analyzer pipeline for one text clause. `None` declines
-    /// the projection (unknown analyzer name), same as pre-#937.
-    fn resolve(&self, requested: Option<&str>) -> Option<Arc<AnalyzerPipeline>> {
+    /// The analyzer name the segment paths use for `field`: its recorded
+    /// per-field analyzer when one exists, else the index fallback
+    /// (`default` when honoured and declared, else `standard`).
+    fn effective_name(&self, field: &str) -> &str {
         match self {
-            SegmentAnalyzerBinding::Honored(registry) => {
+            SegmentAnalyzerBinding::Honored(registry, field_analyzers) => {
+                if let Some(name) = field_analyzers.get(field) {
+                    return name;
+                }
+                if registry.get_analyzer("default").is_some() {
+                    "default"
+                } else {
+                    "standard"
+                }
+            }
+            SegmentAnalyzerBinding::Standard(field_analyzers) => field_analyzers
+                .get(field)
+                .map(String::as_str)
+                .unwrap_or("standard"),
+        }
+    }
+
+    /// Resolve the analyzer pipeline for one text clause on `field`.
+    /// `None` declines the projection (unknown analyzer name), same as
+    /// pre-#937. An explicitly named analyzer wins; otherwise the field's
+    /// recorded analyzer (#3308), else the index fallback.
+    fn resolve(
+        &self,
+        field: Option<&str>,
+        requested: Option<&str>,
+    ) -> Option<Arc<AnalyzerPipeline>> {
+        if let Some(name) = requested {
+            return match self {
+                SegmentAnalyzerBinding::Honored(registry, _) => registry.get_analyzer(name),
+                SegmentAnalyzerBinding::Standard(_) => {
+                    AnalyzerRegistry::default().get_analyzer(name)
+                }
+            };
+        }
+        match self {
+            SegmentAnalyzerBinding::Honored(registry, field_analyzers) => {
+                if let Some(field) = field {
+                    if let Some(name) = field_analyzers.get(field) {
+                        return registry.get_analyzer(name);
+                    }
+                }
                 let fallback = if registry.get_analyzer("default").is_some() {
                     "default"
                 } else {
                     "standard"
                 };
-                let name = requested.unwrap_or(fallback);
-                registry.get_analyzer(name)
+                registry.get_analyzer(fallback)
             }
-            SegmentAnalyzerBinding::Standard => {
-                AnalyzerRegistry::default().get_analyzer(requested.unwrap_or("standard"))
+            SegmentAnalyzerBinding::Standard(field_analyzers) => {
+                let defaults = AnalyzerRegistry::default();
+                if let Some(field) = field {
+                    if let Some(name) = field_analyzers.get(field) {
+                        // A field honoured while the index default is not can
+                        // only name a builtin here (its segments were written
+                        // by a build that knew nothing else); an unresolvable
+                        // name declines the projection to the stored scan.
+                        return defaults.get_analyzer(name);
+                    }
+                }
+                defaults.get_analyzer("standard")
             }
         }
     }
@@ -66242,7 +67905,11 @@ fn query_node_to_fts_projected(
             // always tokenised with `standard`, so a `match` answered
             // differently before and after `_flush` on an index that
             // declared an analyzer.
-            let analyzer = binding.resolve(analyzer.as_deref())?;
+            //
+            // #3308: a clause on a field with a recorded per-field analyzer
+            // analyses with THAT analyzer instead, in the field's own term
+            // space, not the index default's.
+            let analyzer = binding.resolve(Some(field.as_str()), analyzer.as_deref())?;
             let tokens = analyzer.analyze(query);
             if tokens.is_empty() {
                 return None;
@@ -66314,15 +67981,6 @@ fn query_node_to_fts_projected(
             let is_phrase_prefix =
                 matches!(match_type, xerj_query::ast::MultiMatchType::PhrasePrefix);
             let query_analyzer_name = analyzer.as_deref();
-            // #937: the field's indexing analyzer (declared `default` else
-            // `standard`) for unnamed clauses / an explicit `standard`; a
-            // named non-standard analyzer still tokenises with the resolved
-            // default here and declines the phrase arm in the gate below.
-            let analyzer = binding.resolve(match query_analyzer_name {
-                Some("standard") => Some("standard"),
-                _ => None,
-            })?;
-            let tokens = analyzer.analyze(query);
             // Split boost factors out of field specs (e.g. "title^3" → ("title", 3.0)).
             //
             // ES IGNORES unmapped fields in `multi_match` (its per-type
@@ -66359,6 +68017,62 @@ fn query_node_to_fts_projected(
             if field_specs.is_empty() {
                 return None;
             }
+            // #3308: one token list serves every field below only when
+            // every listed text field was indexed with the SAME analyzer;
+            // keyword (exact) fields do not take part in the token
+            // comparison (they match whole-value). Mixed-analyzer fields
+            // tokenize the query PER FIELD instead (#3308 review: declining
+            // to the stored scan lost hits after `_flush`, scored by field
+            // boosts instead of BM25, and cost an O(N) scan per query).
+            let text_field_specs: Vec<&(String, f32)> = field_specs
+                .iter()
+                .filter(|(f, _)| !exact_fields.contains(f.as_str()))
+                .collect();
+            let mixed_analyzers = text_field_specs.first().is_some_and(|first| {
+                let shared = binding.effective_name(&first.0);
+                text_field_specs
+                    .iter()
+                    .any(|(f, _)| binding.effective_name(f) != shared)
+            });
+            // #937: the field's indexing analyzer (declared `default` else
+            // `standard`) for unnamed clauses / an explicit `standard`; a
+            // named non-standard analyzer still tokenises with the resolved
+            // default here and declines the phrase arm in the gate below.
+            // #3308: resolved against the first listed text field, so a
+            // shared per-field analyzer is the one tokenised with.
+            let first_text_field = text_field_specs.first().map(|(f, _)| f.as_str());
+            let requested_analyzer = match query_analyzer_name {
+                Some("standard") => Some("standard"),
+                _ => None,
+            };
+            let analyzer = binding.resolve(first_text_field, requested_analyzer)?;
+            let tokens = analyzer.analyze(query);
+            // Mixed analyzers: each text field's own tokens. Uniform: the
+            // shared list above, so those plans are unchanged.
+            let mut mixed_tokens: HashMap<&str, Vec<xerj_fts::analyzer::Token>> = HashMap::new();
+            if mixed_analyzers {
+                for (field, _) in &text_field_specs {
+                    let pipeline = binding.resolve(Some(field.as_str()), requested_analyzer)?;
+                    mixed_tokens.insert(field.as_str(), pipeline.analyze(query));
+                }
+            }
+            let tokens_for = |field: &str| -> &[xerj_fts::analyzer::Token] {
+                if mixed_analyzers {
+                    mixed_tokens.get(field).map(Vec::as_slice).unwrap_or(&[])
+                } else {
+                    &tokens
+                }
+            };
+            let any_text_tokens = if mixed_analyzers {
+                mixed_tokens.values().any(|t| !t.is_empty())
+            } else {
+                !tokens.is_empty()
+            };
+            let max_text_tokens = if mixed_analyzers {
+                mixed_tokens.values().map(Vec::len).max().unwrap_or(0)
+            } else {
+                tokens.len()
+            };
             // ── phrase: one positional clause per field ──
             if is_phrase_type {
                 // `phrase_prefix` deliberately keeps the DECLINED /
@@ -66381,7 +68095,6 @@ fn query_node_to_fts_projected(
                 if is_phrase_prefix {
                     return None;
                 }
-                let terms: Vec<String> = tokens.iter().map(|t| t.text.clone()).collect();
                 // Every listed field must be an ANALYZED TEXT field with a
                 // positions side-car, and the query must analyze to at least
                 // one term, or the projection is declined WHOLE and the
@@ -66399,7 +68112,7 @@ fn query_node_to_fts_projected(
                 //     declines on the same condition).
                 // Dropping just the offending field instead would shrink the
                 // disjunction and under-match.
-                if terms.is_empty()
+                if !any_text_tokens
                     || !matches!(query_analyzer_name, None | Some("standard"))
                     || field_specs.iter().any(|(f, _)| {
                         exact_fields.contains(f.as_str()) || !text_fields.iter().any(|t| t == f)
@@ -66410,6 +68123,14 @@ fn query_node_to_fts_projected(
                 let outer = boost.unwrap_or(1.0);
                 let mut per_field: Vec<FtsQuery> = Vec::with_capacity(field_specs.len());
                 for (field, fb) in &field_specs {
+                    let terms: Vec<String> =
+                        tokens_for(field).iter().map(|t| t.text.clone()).collect();
+                    // Mixed analyzers only: a field whose analyzer drops the
+                    // whole query (stop words) cannot match the phrase; the
+                    // stored scan's `multi_match_phrase_hit` agrees.
+                    if terms.is_empty() {
+                        continue;
+                    }
                     per_field.push(if terms.len() == 1 {
                         // A one-term phrase is just a term query — and scores
                         // identically to `match_phrase` on that field.
@@ -66458,7 +68179,7 @@ fn query_node_to_fts_projected(
             // together already mean, so that shape keeps the postings path.
             let is_and = matches!(operator, Some(xerj_query::ast::BoolOperator::And));
             if is_and
-                && tokens.len() > 1
+                && max_text_tokens > 1
                 && matches!(match_type, xerj_query::ast::MultiMatchType::CrossFields)
             {
                 return None;
@@ -66467,7 +68188,7 @@ fn query_node_to_fts_projected(
             // case-preserved keyword-analyzer token per value), so an empty
             // standard-token set only kills the projection when no keyword
             // field could still match the raw query string.
-            if tokens.is_empty()
+            if !any_text_tokens
                 && !field_specs
                     .iter()
                     .any(|(f, _)| exact_fields.contains(f.as_str()))
@@ -66492,12 +68213,12 @@ fn query_node_to_fts_projected(
                         query.as_str(),
                         *fb,
                     )));
-                } else if tokens.is_empty() {
+                } else if tokens_for(field).is_empty() {
                     continue;
-                } else if tokens.len() == 1 {
+                } else if tokens_for(field).len() == 1 {
                     per_field.push(FtsQuery::Term(FtsTerm::boosted(
                         field.as_str(),
-                        &tokens[0].text,
+                        &tokens_for(field)[0].text,
                         *fb,
                     )));
                 } else {
@@ -66508,7 +68229,7 @@ fn query_node_to_fts_projected(
                     // tokens on segments while the memtable required every
                     // one — the hit set changed at _flush (issue #218).
                     let mut field_bool = FtsBool::new().boost(*fb);
-                    for token in &tokens {
+                    for token in tokens_for(field) {
                         let term = FtsQuery::Term(FtsTerm::new(field.as_str(), &token.text));
                         field_bool = if is_and {
                             field_bool.must(term)
@@ -66830,8 +68551,9 @@ fn query_node_to_fts_projected(
                 }
                 // #937: analyse with the field's indexing analyzer — the
                 // declared `default` when the index honours one — so the
-                // query terms meet the segment's postings.
-                let analyzer = binding.resolve(None)?;
+                // query terms meet the segment's postings. #3308: the
+                // field's own analyzer when it declares one.
+                let analyzer = binding.resolve(Some(field), None)?;
                 let tokens = analyzer.analyze(query);
                 if tokens.is_empty() {
                     return None;
@@ -66851,6 +68573,9 @@ fn query_node_to_fts_projected(
             // spanning indices with different schemas, undercounted matches
             // by two orders of magnitude (18 of ~14,074) because only one
             // unrelated field was ever checked.
+            // Clause cap for the field-less form; see the comment at its
+            // use below.
+            const MAX_QS_CROSS_PRODUCT: usize = 4_096;
             let fallback = ["_all".to_string()];
             let fields: &[String] = if text_fields.is_empty() {
                 &fallback
@@ -66858,7 +68583,36 @@ fn query_node_to_fts_projected(
                 text_fields
             };
             // #937: same resolution as the default_field arm above.
-            let analyzer = binding.resolve(None)?;
+            // #3308: one token list serves every field below only when they
+            // share an analyzer. Mixed-analyzer fields get each field's own
+            // tokens (#3308 review: declining to the stored scan lost hits
+            // after `_flush`, scored without BM25, and cost an O(N) scan on
+            // every field-less `query_string` once any text field declared
+            // its own analyzer). The cross-product cap below bounds the
+            // total clause count the same way.
+            if fields
+                .iter()
+                .any(|f| binding.effective_name(f) != binding.effective_name(&fields[0]))
+            {
+                let mut per_field: Vec<(&str, Vec<xerj_fts::analyzer::Token>)> =
+                    Vec::with_capacity(fields.len());
+                for field in fields {
+                    let pipeline = binding.resolve(Some(field.as_str()), None)?;
+                    per_field.push((field.as_str(), pipeline.analyze(query)));
+                }
+                let clauses: usize = per_field.iter().map(|(_, t)| t.len()).sum();
+                if clauses == 0 || clauses > MAX_QS_CROSS_PRODUCT {
+                    return None;
+                }
+                let mut bool_q = FtsBool::new().boost(b);
+                for (field, tokens) in &per_field {
+                    for token in tokens {
+                        bool_q = bool_q.should(FtsQuery::Term(FtsTerm::new(*field, &token.text)));
+                    }
+                }
+                return Some(FtsQuery::Bool(Box::new(bool_q)));
+            }
+            let analyzer = binding.resolve(Some(fields[0].as_str()), None)?;
             let tokens = analyzer.analyze(query);
             if tokens.is_empty() {
                 return None;
@@ -66890,7 +68644,6 @@ fn query_node_to_fts_projected(
             // a lot of text fields. 4 096 is the MLT cross-product cap and
             // also ES's default `indices.query.bool.max_clause_count` —
             // where ES rejects the query outright, we degrade to the scan.
-            const MAX_QS_CROSS_PRODUCT: usize = 4_096;
             if tokens.len().saturating_mul(fields.len()) > MAX_QS_CROSS_PRODUCT {
                 return None;
             }
@@ -66934,16 +68687,23 @@ fn query_node_to_fts_projected(
             // route to a positional phrase intersection bounded to candidate
             // docs (`FtsQuery::Phrase`) instead of the O(N·field_len) stored
             // scan.  The query is analyzed with the SAME analyzer the field
-            // was indexed with — `standard`, or the declared `default` the
-            // segment's postings were written with (#937) — so the phrase
-            // terms line up byte-for-byte with the indexed terms.  slop>0 and
-            // non-standard NAMED analyzers keep the stored scan (None): the
-            // sloppy/analyzer semantics stay on the proven path.
-            if *slop == 0
-                && text_fields.iter().any(|f| f == field)
-                && matches!(analyzer.as_deref(), None | Some("standard"))
-            {
-                let analyzer = binding.resolve(analyzer.as_deref())?;
+            // was indexed with: `standard`, the declared `default` the
+            // segment's postings were written with (#937), or the field's own
+            // declared analyzer (#3308), so the phrase terms line up
+            // byte-for-byte with the indexed terms.  slop>0 and a NAMED
+            // analyzer that is not the field's own keep the stored scan
+            // (None): the sloppy/analyzer semantics stay on the proven path.
+            //
+            // #3308: an explicitly named analyzer is admitted exactly when it
+            // IS the field's effective analyzer, so naming any other analyzer
+            // still declines, as before.
+            let field_analyzer_name = binding.effective_name(field);
+            let analyzer_is_fields_own = match analyzer.as_deref() {
+                None | Some("standard") => true,
+                Some(name) => name == field_analyzer_name,
+            };
+            if *slop == 0 && text_fields.iter().any(|f| f == field) && analyzer_is_fields_own {
+                let analyzer = binding.resolve(Some(field.as_str()), analyzer.as_deref())?;
                 let tokens = analyzer.analyze(query);
                 if tokens.is_empty() {
                     // Empty analyzed phrase — fall back to the stored scan.
@@ -66988,8 +68748,9 @@ fn query_node_to_fts_projected(
                 }));
             }
             // TEXT field: analyze the query with the field's indexing
-            // analyzer (`standard`, or the declared `default` the segment's
-            // postings were written with — #937) — the leading tokens form
+            // analyzer (`standard`, the declared `default` the segment's
+            // postings were written with, #937, or the field's own
+            // declared analyzer, #3308), the leading tokens form
             // an ordered phrase and the LAST token is a prefix expanded
             // against the field's term dictionary (bounded by
             // `max_expansions`).  Positional, bounded to candidate docs,
@@ -66997,7 +68758,7 @@ fn query_node_to_fts_projected(
             // every token, so the head phrase and the prefix are
             // case-insensitive exactly like ES (which analyzes the input).
             if text_fields.iter().any(|f| f == field) {
-                let analyzer = binding.resolve(None)?;
+                let analyzer = binding.resolve(Some(field.as_str()), None)?;
                 let tokens = analyzer.analyze(query);
                 if tokens.is_empty() {
                     return None;
@@ -69635,12 +71396,13 @@ fn analysis_binding_for_open(
 }
 
 /// The parsed `analysis-binding.json` marker. Every field is optional: the
-/// file grew a key per fix (#204 `binding`, #937 `segment_analyzers`), and
-/// an older file simply lacks the newer decisions.
+/// file grew a key per fix (#204 `binding`, #937 `segment_analyzers`, #3308
+/// `field_analyzers`), and an older file simply lacks the newer decisions.
 #[derive(Default, serde::Deserialize)]
 struct AnalysisBindingMarker {
     binding: Option<String>,
     segment_analyzers: Option<String>,
+    field_analyzers: Option<HashMap<String, String>>,
 }
 
 fn read_analysis_binding_marker(index_dir: &Path) -> Option<AnalysisBindingMarker> {
@@ -69740,6 +71502,173 @@ fn segment_analyzer_binding_for_open(
          Reindex into a newly-created index to activate the declared analyzer."
     );
     false
+}
+
+/// Record the per-field segment-analyzer decisions (`field_analyzers`) in
+/// the binding marker, preserving the keys already recorded. Best effort
+/// in the same sense as [`write_analysis_binding_keys`].
+fn write_analysis_binding_field_analyzers(
+    index_dir: &Path,
+    map: &HashMap<String, String>,
+) -> Option<()> {
+    let path = index_dir.join(ANALYSIS_BINDING_MARKER);
+    let mut doc: serde_json::Map<String, Value> = std::fs::read(&path)
+        .ok()
+        .and_then(|bytes| serde_json::from_slice(&bytes).ok())
+        .unwrap_or_default();
+    doc.insert(
+        "field_analyzers".to_string(),
+        Value::Object(
+            map.iter()
+                .map(|(k, v)| (k.clone(), Value::String(v.clone())))
+                .collect(),
+        ),
+    );
+    let bytes = serde_json::to_vec(&Value::Object(doc)).ok()?;
+    write_file_atomic(&path, &bytes)
+        .map_err(|e| {
+            tracing::error!(
+                path = %path.display(), error = %e,
+                "could not record this index's per-field analyzer binding: if the index \
+                 is empty now and a per-field analyzer is declared, a later restart may \
+                 disagree with how documents written in the meantime were analysed"
+            );
+        })
+        .ok()
+}
+
+/// #3308: refuse a per-field analyzer the index's registry cannot
+/// resolve, as an invalid-mapping error (400 at the API). `default` is
+/// always resolvable: it names the index default (or `standard` when none
+/// is declared), never a pipeline of its own. Walks the whole field tree:
+/// a text multi-field carries its own analyzer too.
+fn validate_field_analyzers(
+    fields: &[FieldConfig],
+    registry: &AnalyzerRegistry,
+) -> std::result::Result<(), String> {
+    for f in fields {
+        if f.field_type == FieldType::Text {
+            if let Some(name) = &f.options.analyzer {
+                if name != "default" && registry.get_analyzer(name).is_none() {
+                    return Err(format!(
+                        "field [{}] declares unknown analyzer [{}]",
+                        f.name, name
+                    ));
+                }
+            }
+        }
+        validate_field_analyzers(&f.fields, registry)?;
+    }
+    Ok(())
+}
+
+/// #3308: do the on-disk segments agree with `declared` as the analyzer
+/// for `field`? True when no segment FTS-indexes the field (nothing on
+/// disk can disagree) or every segment that does records exactly
+/// `declared`. A segment with no `.ftsan` marker records `standard` for
+/// every field. Unprovable (directory unreadable) counts as disagreement:
+/// the conservative arm keeps the index default.
+fn segments_agree_with_field_analyzer(
+    segments_dir: &Path,
+    segment_ids: &[&str],
+    field: &str,
+    declared: &str,
+) -> bool {
+    let Ok(per_segment) = xerj_fts::index::segments_indexed_field_names(
+        segments_dir,
+        segment_ids,
+        &[field.to_string()],
+    ) else {
+        return false;
+    };
+    for (segment_id, names) in segment_ids.iter().zip(per_segment.iter()) {
+        if !names.iter().any(|n| n == field) {
+            continue;
+        }
+        let recorded = xerj_fts::index::segment_recorded_analyzers(segments_dir, segment_id)
+            .and_then(|map| map.get(field).cloned())
+            .unwrap_or_else(|| "standard".to_string());
+        if recorded != declared {
+            return false;
+        }
+    }
+    true
+}
+
+/// Decide, at index OPEN, which analyzer the SEGMENT paths use for each
+/// text field that declares a per-field analyzer (#3308).
+///
+/// Mirrors [`segment_analyzer_binding_for_open`] (#937) in posture, per
+/// field, but decides on EVIDENCE rather than on the blunt "has documents"
+/// rule: a field is honoured when every segment that FTS-indexes it
+/// records exactly the declared analyzer (or no segment indexes it at
+/// all, so nothing on disk can disagree).
+///
+/// * marker records an effective analyzer for the field → that stands,
+///   unchanged, for the life of the index;
+/// * no record and the segments agree → honour the declared analyzer and
+///   record it, so documents written from now on cannot flip the answer
+///   at the next boot;
+/// * no record and the segments disagree → the segments on disk were
+///   written with the index default by a pre-fix build. Honouring the
+///   declaration now would put new segments in the declared analyzer's
+///   term space while every old segment stays in the default's, so queries
+///   answer differently per segment, silently. Keep the segments on
+///   the index default, record that, and say so at ERROR: reindex into
+///   a newly-created index is the only correct repair.
+///
+/// `default` as a declared per-field name is not a pipeline of its own:
+/// it resolves to the index text analyzer, so it is recorded as such.
+/// Fields without a declared analyzer never enter the map (they take the
+/// index text analyzer at every use site).
+fn field_analyzer_bindings_for_open(
+    index_dir: &Path,
+    schema: &Schema,
+    text_analyzer: &str,
+    segments_dir: &Path,
+    segment_ids: &[&str],
+) -> HashMap<String, String> {
+    let recorded = read_analysis_binding_marker(index_dir)
+        .and_then(|m| m.field_analyzers)
+        .unwrap_or_default();
+    let mut out: HashMap<String, String> = HashMap::new();
+    let mut changed = false;
+    for f in &schema.fields {
+        if f.field_type != FieldType::Text {
+            continue;
+        }
+        let Some(declared) = f.options.analyzer.as_deref() else {
+            continue;
+        };
+        let effective: String = if declared == "default" {
+            text_analyzer.to_string()
+        } else if let Some(prev) = recorded.get(&f.name) {
+            prev.clone()
+        } else if segments_agree_with_field_analyzer(segments_dir, segment_ids, &f.name, declared) {
+            declared.to_string()
+        } else {
+            tracing::error!(
+                index_dir = %index_dir.display(),
+                field = %f.name,
+                declared,
+                fallback = text_analyzer,
+                "field declares a per-field analyzer but this index already holds \
+                 segments written before per-field analyzers were honoured, so its \
+                 segments hold postings in the index default's term space. The field \
+                 keeps the index default on the segment paths. Reindex into a \
+                 newly-created index to activate the declared analyzer."
+            );
+            text_analyzer.to_string()
+        };
+        if recorded.get(&f.name) != Some(&effective) {
+            changed = true;
+        }
+        out.insert(f.name.clone(), effective);
+    }
+    if changed {
+        write_analysis_binding_field_analyzers(index_dir, &out);
+    }
+    out
 }
 
 #[cfg(test)]
@@ -69907,10 +71836,9 @@ mod date_detection_tests {
             "recursion must stop at exactly the depth cap, got {levels} levels"
         );
 
-        // Array of objects: infer_field_type already only looks at the
-        // first non-null element to decide the *type* (Object); the
-        // dynamic-mapping walk mirrors that by recursing into the same
-        // element rather than reconciling every array entry's shape.
+        // Array of objects (#3640): discover keys across every object element
+        // so heterogeneous object/nested arrays map fields that appear only on
+        // later elements, matching ES.
         let fc = dynamic_field_config(
             "tags",
             &serde_json::json!([{"kind": "x"}, {"kind": "y", "extra": true}]),
@@ -69919,10 +71847,14 @@ mod date_detection_tests {
         assert!(matches!(fc.field_type, FieldType::Object));
         assert_eq!(
             fc.fields.len(),
-            1,
-            "only the first element's keys are discovered"
+            2,
+            "keys from every object element in the array are discovered"
         );
-        assert_eq!(fc.fields[0].name, "kind");
+        assert!(fc.fields.iter().any(|f| f.name == "kind"));
+        assert!(fc
+            .fields
+            .iter()
+            .any(|f| f.name == "extra" && matches!(f.field_type, FieldType::Boolean)));
     }
 
     /// The core fix for a real gap found in review: a top-level field
@@ -69938,11 +71870,13 @@ mod date_detection_tests {
         let mut field_count = 10u32;
         let changed = merge_dynamic_children_into(
             &mut field,
+            "metadata",
             &serde_json::json!({"project": "xerj"}),
             true,
             1,
             &mut field_count,
             100,
+            None,
         );
         assert!(changed);
         assert_eq!(field.fields.len(), 2, "{field:?}");
@@ -69958,11 +71892,13 @@ mod date_detection_tests {
         let mut field_count2 = 12u32;
         let changed_again = merge_dynamic_children_into(
             &mut field,
+            "metadata",
             &serde_json::json!({"project": "xerj"}),
             true,
             1,
             &mut field_count2,
             100,
+            None,
         );
         assert!(!changed_again);
         assert_eq!(field.fields.len(), 2);
@@ -69976,11 +71912,13 @@ mod date_detection_tests {
         // Budget already exhausted -- must add nothing even though "b" is new.
         let changed = merge_dynamic_children_into(
             &mut field,
+            "metadata",
             &serde_json::json!({"b": 2}),
             true,
             1,
             &mut field_count,
             5,
+            None,
         );
         assert!(!changed);
         assert_eq!(field.fields.len(), 1, "{field:?}");
@@ -70271,11 +72209,13 @@ mod multi_vector_companion_mapping_tests {
         let mut count = 1u32;
         let changed = merge_dynamic_children_into(
             &mut parent,
+            "passages",
             &serde_json::json!({"vec_chunks": [[1.0, 2.0], [3.0, 4.0]], "title": "q3"}),
             true,
             1,
             &mut count,
             100,
+            None,
         );
         assert!(changed, "the ordinary sibling still lands");
         assert!(
@@ -70296,11 +72236,13 @@ mod multi_vector_companion_mapping_tests {
         let mut own_count = 1u32;
         merge_dynamic_children_into(
             &mut own,
+            "passages",
             &serde_json::json!({"vec_chunks": 7}),
             true,
             1,
             &mut own_count,
             100,
+            None,
         );
         assert_eq!(
             own.fields
@@ -70319,11 +72261,13 @@ mod multi_vector_companion_mapping_tests {
         let mut nv_count = 1u32;
         merge_dynamic_children_into(
             &mut no_vector,
+            "passages",
             &serde_json::json!({"vec_chunks": [[1.0, 2.0]]}),
             true,
             1,
             &mut nv_count,
             100,
+            None,
         );
         assert!(
             no_vector.fields.iter().any(|f| f.name == "vec_chunks"),
@@ -74072,8 +76016,13 @@ mod flush_memory_integration_tests {
         let shard = idx.memtable.shard_for_dynamic(&doc_id);
         let (field_configs, excluded_fts_fields, dv_skip) = {
             let schema = idx.schema.read().await;
+            let field_analyzers = idx.segment_field_analyzers_snapshot();
             (
-                build_fts_field_configs(&schema.schema, idx.segment_text_analyzer()),
+                build_fts_field_configs(
+                    &schema.schema,
+                    idx.segment_text_analyzer(),
+                    &field_analyzers,
+                ),
                 crate::memtable::fts_excluded_fields(&schema.schema),
                 doc_values_skip_set(&schema.schema),
             )
@@ -74794,7 +76743,7 @@ mod pinned_knn_fts_892_tests {
                 &text_fields,
                 &empty,
                 &empty,
-                SegmentAnalyzerBinding::Standard,
+                SegmentAnalyzerBinding::Standard(&EMPTY_FIELD_ANALYZERS),
                 None,
                 DateDocs::Decline,
             )
@@ -74810,7 +76759,7 @@ mod pinned_knn_fts_892_tests {
             &text_fields,
             &empty,
             &empty,
-            SegmentAnalyzerBinding::Standard,
+            SegmentAnalyzerBinding::Standard(&EMPTY_FIELD_ANALYZERS),
             Some(PinnedIds::Positions(&positions)),
             DateDocs::Decline,
         )
@@ -76516,6 +78465,376 @@ mod exact_scan_hydration_tests {
             "on_drained must fire on the empty-shard fast path"
         );
     }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn flush_drain_captures_normalizers_under_drain_lock_3640() {
+        use serde_json::json;
+        // #3640 item 4: if a flush starts before a dynamic template adds a
+        // normalized keyword field (e.g. parked at `finalize_gate`) and then
+        // drains the document that introduced that field, building the
+        // normalizers under the drain lock ensures the flushed segment's FTS
+        // terms and doc-values column are written normalized.
+        let dir = tempfile::tempdir().unwrap();
+        let eng = engine(&dir);
+        let idx = eng.get_or_create_index("flush-norm-race-3640").unwrap();
+        idx.abort_background_tasks();
+        eng.put_index_mapping(
+            "flush-norm-race-3640",
+            json!({
+                "dynamic_templates": [{
+                    "strings_lower": {
+                        "match_mapping_type": "string",
+                        "mapping": {"type": "keyword", "normalizer": "lowercase"}
+                    }
+                }]
+            }),
+        )
+        .unwrap();
+
+        // Pick two doc IDs that hash to the same shard so the seed doc makes
+        // the shard non-empty and the racing doc lands in the same drain.
+        let seed_id = "seed-0".to_string();
+        let target_shard = idx.memtable.shard_for_dynamic(&seed_id);
+        let race_id = (1..10_000)
+            .map(|i| format!("race-{i}"))
+            .find(|id| idx.memtable.shard_for_dynamic(id) == target_shard)
+            .expect("doc id on target shard");
+
+        idx.index_document(Some(seed_id), json!({ "n": 1 }))
+            .await
+            .unwrap();
+        assert_eq!(idx.memtable.shard_load(target_shard).0, 1);
+
+        // Snapshot pre-evolution flush configs and park `do_flush_shard` on the
+        // finalize gate BEFORE the templated normalized field exists.
+        let (field_configs, excluded_fts_fields, dv_skip) = {
+            let schema = idx.schema.read().await;
+            (
+                build_fts_field_configs(&schema.schema, idx.segment_text_analyzer()),
+                crate::memtable::fts_excluded_fields(&schema.schema),
+                doc_values_skip_set(&schema.schema),
+            )
+        };
+        let permits_n = crate::pools::sizing().flush_finalize as u32;
+        let held = idx.finalize_gate.acquire_many(permits_n).await.unwrap();
+
+        let idx_for_flush = Arc::clone(&idx);
+        let flush_task = tokio::spawn(async move {
+            do_flush_shard(
+                target_shard,
+                Arc::clone(&idx_for_flush.store),
+                Arc::clone(&idx_for_flush.memtable),
+                Arc::clone(&idx_for_flush.collection_publication),
+                Arc::clone(&idx_for_flush.registry),
+                idx_for_flush.data_dir.clone(),
+                field_configs,
+                excluded_fts_fields,
+                dv_skip,
+                || {},
+                idx_for_flush.publish_warm_caches(),
+                idx_for_flush.name.as_str().to_string(),
+                std::time::Duration::from_secs(30),
+                Arc::clone(&idx_for_flush.finalize_gate),
+                None,
+            )
+            .await
+        });
+
+        // Wait until `do_flush_shard` has passed the empty check and is queued
+        // on `finalize_gate`.
+        tokio::time::sleep(std::time::Duration::from_millis(30)).await;
+
+        // Index the document that triggers the dynamic template (`color` ->
+        // keyword + lowercase normalizer) onto the exact same shard.
+        idx.index_document(Some(race_id.clone()), json!({ "color": "Red Fruit" }))
+            .await
+            .unwrap();
+
+        // Unblock the flush so it drains `race_id` into a flushed segment.
+        drop(held);
+        flush_task
+            .await
+            .expect("flush task join")
+            .expect("flush shard succeeds");
+        assert_eq!(
+            idx.memtable.shard_load(target_shard).0,
+            0,
+            "racing document must have been drained into the flushed segment"
+        );
+
+        // Query the flushed segment for the normalized whole-value keyword term
+        // AND inspect the flushed doc-values column via a terms aggregation.
+        let req = xerj_query::parse_request(&json!({
+            "query": { "term": { "color": "red fruit" } },
+            "aggs": { "colors": { "terms": { "field": "color" } } }
+        }))
+        .unwrap();
+        let resp = idx.search(&req).await.unwrap();
+        assert_eq!(
+            resp.hits.len(),
+            1,
+            "flushed segment must match normalized whole-value term; got hits={:?}",
+            resp.hits.iter().map(|h| &h.id).collect::<Vec<_>>()
+        );
+        assert_eq!(resp.hits[0].id, race_id);
+        let buckets = resp
+            .aggs
+            .as_ref()
+            .and_then(|a| a.pointer("/colors/buckets"))
+            .and_then(Value::as_array)
+            .expect("colors buckets");
+        assert_eq!(buckets.len(), 1, "buckets: {buckets:?}");
+        assert_eq!(
+            buckets[0]["key"],
+            json!("red fruit"),
+            "flushed doc-values column must hold the normalized key: {buckets:?}"
+        );
+    }
+
+    #[tokio::test]
+    async fn keyword_normalizers_cached_by_schema_version_3640() {
+        use serde_json::json;
+        use std::sync::atomic::Ordering;
+        use xerj_common::normalizer::KeywordNormalizer;
+        use xerj_common::types::{FieldConfig, FieldType};
+
+        // #3640 item 5: `KeywordNormalizers` is cached keyed by `schema.version`
+        // so repeated queries on an unchanged schema reuse the same `Arc`
+        // without rebuilding, while both top-level schema updates and nested
+        // dynamic-template merges advance the schema version and invalidate it.
+        let dir = tempfile::tempdir().unwrap();
+        let eng = engine(&dir);
+        let idx = eng.get_or_create_index("norm-cache-3640").unwrap();
+        idx.abort_background_tasks();
+        eng.put_index_mapping(
+            "norm-cache-3640",
+            json!({
+                "dynamic_templates": [{
+                    "meta_lower": {
+                        "match_mapping_type": "string",
+                        "path_match": "meta.*",
+                        "mapping": {"type": "keyword", "normalizer": "lowercase"}
+                    }
+                }]
+            }),
+        )
+        .unwrap();
+
+        let mut tag_fc = FieldConfig::new("tag", FieldType::Keyword);
+        tag_fc.options.normalizer = Some(KeywordNormalizer::builtin_lowercase());
+        idx.add_fields(vec![tag_fc]).await.unwrap();
+        idx.index_document(
+            Some("1".to_string()),
+            json!({ "tag": "Apple", "meta": { "kind": 1 } }),
+        )
+        .await
+        .unwrap();
+
+        let schema_v1 = idx.schema().await;
+        let first = idx.cached_keyword_normalizers(&schema_v1);
+        let builds_after_first = idx.keyword_normalizer_builds.load(Ordering::SeqCst);
+
+        // Repeated lookups and full searches at the same schema version must
+        // reuse the exact same `Arc` and perform zero rebuilds.
+        for _ in 0..5 {
+            let again = idx.cached_keyword_normalizers(&schema_v1);
+            assert!(Arc::ptr_eq(&first, &again));
+            let req = xerj_query::parse_request(&json!({
+                "query": { "term": { "tag": "APPLE" } }
+            }))
+            .unwrap();
+            let resp = idx.search(&req).await.unwrap();
+            assert_eq!(resp.hits.len(), 1);
+        }
+        assert_eq!(
+            idx.keyword_normalizer_builds.load(Ordering::SeqCst),
+            builds_after_first,
+            "queries on an unchanged schema must not rebuild KeywordNormalizers"
+        );
+
+        // Introducing a nested leaf under already-known `meta` via dynamic
+        // template (`merge_dynamic_children_into`) must bump `schema.version`
+        // and refresh the cached normalizers so `meta.owner` is included.
+        idx.index_document(
+            Some("2".to_string()),
+            json!({ "tag": "Pear", "meta": { "kind": 2, "owner": "Alice" } }),
+        )
+        .await
+        .unwrap();
+        let schema_v2 = idx.schema().await;
+        assert!(
+            schema_v2.version > schema_v1.version,
+            "merging a nested dynamic child must bump schema.version ({} -> {})",
+            schema_v1.version,
+            schema_v2.version
+        );
+        let after_merge = idx.cached_keyword_normalizers(&schema_v2);
+        assert!(!Arc::ptr_eq(&first, &after_merge));
+        assert!(
+            after_merge.get("meta.owner").is_some(),
+            "refreshed cache must include newly merged nested normalizer"
+        );
+        let builds_after_merge = idx.keyword_normalizer_builds.load(Ordering::SeqCst);
+        for _ in 0..3 {
+            let req = xerj_query::parse_request(&json!({
+                "query": { "term": { "meta.owner": "ALICE" } }
+            }))
+            .unwrap();
+            let resp = idx.search(&req).await.unwrap();
+            assert_eq!(resp.hits.len(), 1);
+            assert_eq!(resp.hits[0].id, "2");
+        }
+        assert_eq!(
+            idx.keyword_normalizer_builds.load(Ordering::SeqCst),
+            builds_after_merge,
+            "queries after nested merge must reuse the refreshed cache"
+        );
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+    async fn concurrent_index_document_toctou_with_flush_3640() {
+        use serde_json::json;
+        // #3640 P0 #1: concurrent `index_document` calls introducing the same
+        // new dynamic-template field shape must not skip schema evolution via
+        // an early `schema_hash_cache` update and land unnormalized in the
+        // memtable/flushed segment.
+        let dir = tempfile::tempdir().unwrap();
+        let eng = engine(&dir);
+        let idx = eng.get_or_create_index("toctou-norm-3640").unwrap();
+        idx.abort_background_tasks();
+        eng.put_index_mapping(
+            "toctou-norm-3640",
+            json!({
+                "dynamic_templates": [{
+                    "strings_lower": {
+                        "match_mapping_type": "string",
+                        "mapping": {"type": "keyword", "normalizer": "lowercase"}
+                    }
+                }]
+            }),
+        )
+        .unwrap();
+
+        let barrier = Arc::new(tokio::sync::Barrier::new(8));
+        let mut handles = Vec::new();
+        for i in 0..8usize {
+            let idx_c = Arc::clone(&idx);
+            let b = Arc::clone(&barrier);
+            handles.push(tokio::spawn(async move {
+                b.wait().await;
+                idx_c
+                    .index_document(Some(format!("doc-{i}")), json!({ "color": "Red Fruit" }))
+                    .await
+                    .unwrap();
+            }));
+        }
+        for h in handles {
+            h.await.unwrap();
+        }
+        idx.flush().await.unwrap();
+
+        let req = xerj_query::parse_request(&json!({
+            "query": { "term": { "color": "red fruit" } },
+            "aggs": { "colors": { "terms": { "field": "color" } } }
+        }))
+        .unwrap();
+        let resp = idx.search(&req).await.unwrap();
+        assert_eq!(
+            resp.hits.len(),
+            8,
+            "every concurrent doc must be normalized"
+        );
+        let buckets = resp
+            .aggs
+            .as_ref()
+            .and_then(|a| a.pointer("/colors/buckets"))
+            .and_then(Value::as_array)
+            .expect("colors buckets");
+        assert_eq!(buckets.len(), 1, "buckets: {buckets:?}");
+        assert_eq!(buckets[0]["key"], json!("red fruit"));
+        assert_eq!(buckets[0]["doc_count"], json!(8));
+    }
+
+    #[tokio::test]
+    async fn cached_keyword_normalizers_is_monotonic_3640() {
+        use std::sync::atomic::Ordering;
+        use xerj_common::normalizer::KeywordNormalizer;
+        use xerj_common::types::{FieldConfig, FieldType};
+
+        // #3640 P1 #2: calling `cached_keyword_normalizers` with a stale older
+        // schema snapshot must NOT overwrite the shared cache or clear
+        // `has_keyword_normalizers` for newer readers.
+        let dir = tempfile::tempdir().unwrap();
+        let eng = engine(&dir);
+        let idx = eng.get_or_create_index("norm-mono-3640").unwrap();
+        idx.abort_background_tasks();
+
+        let stale_v0 = idx.schema().await;
+        assert!(idx.keyword_normalizers().is_empty());
+
+        let mut tag_fc = FieldConfig::new("tag", FieldType::Keyword);
+        tag_fc.options.normalizer = Some(KeywordNormalizer::builtin_lowercase());
+        idx.add_fields(vec![tag_fc]).await.unwrap();
+        let live_v1 = idx.schema().await;
+        assert!(live_v1.version > stale_v0.version);
+        let live_arc = idx.cached_keyword_normalizers(&live_v1);
+        assert!(live_arc.get("tag").is_some());
+        assert!(idx.has_keyword_normalizers.load(Ordering::Acquire));
+
+        // Passing the stale v0 snapshot returns an empty map for that caller,
+        // but MUST NOT downgrade the shared cache or flip `has_keyword_normalizers`.
+        let stale_arc = idx.cached_keyword_normalizers(&stale_v0);
+        assert!(stale_arc.is_empty());
+        assert!(
+            idx.has_keyword_normalizers.load(Ordering::Acquire),
+            "stale schema lookup must not flip has_keyword_normalizers to false"
+        );
+        assert!(
+            idx.keyword_normalizers().get("tag").is_some(),
+            "stale schema lookup must not overwrite shared cache"
+        );
+        let builds_before = idx.keyword_normalizer_builds.load(Ordering::SeqCst);
+        let live_again = idx.cached_keyword_normalizers(&live_v1);
+        assert!(Arc::ptr_eq(&live_arc, &live_again));
+        assert_eq!(
+            idx.keyword_normalizer_builds.load(Ordering::SeqCst),
+            builds_before
+        );
+    }
+
+    #[test]
+    fn es_simple_match_is_star_only_and_linear_3640() {
+        assert!(es_simple_match("meta.owner", "meta.*"));
+        assert!(es_simple_match("a?b", "a?b"));
+        assert!(
+            !es_simple_match("axb", "a?b"),
+            "ES simple match treats `?` literally, not as a wildcard"
+        );
+        // Pathological multi-star pattern that would blow up exponential recursion.
+        let long_a = "a".repeat(64);
+        assert!(!es_simple_match(&long_a, "*a*a*a*a*a*a*a*a*a*a*b"));
+        assert!(es_simple_match(&format!("{long_a}b"), "*a*a*a*a*a*b"));
+    }
+
+    #[test]
+    fn query_string_quote_strip_and_simple_prefix_helpers_3640() {
+        assert_eq!(
+            strip_single_quoted_literal("\"hello world\""),
+            Some("hello world")
+        );
+        assert_eq!(strip_single_quoted_literal("\"a\\\"b\""), Some("a\\\"b"));
+        assert_eq!(
+            strip_single_quoted_literal("\"a\" OR \"b\""),
+            None,
+            "multi-clause quoted string must not strip outer quotes"
+        );
+        let empty = Schema::default();
+        assert!(should_lowercase_simple_prefix(&empty, "unmapped_txt"));
+        assert!(!should_lowercase_simple_prefix(
+            &empty,
+            "unmapped_txt.keyword"
+        ));
+    }
 }
 
 #[cfg(test)]
@@ -78203,3 +80522,64 @@ mod bool_flush_parity_tests;
 #[cfg(test)]
 #[path = "filter_should_fast_path_tests.rs"]
 mod filter_should_fast_path_tests;
+
+#[cfg(test)]
+mod field_configs_mapping_race_3308_tests {
+    use super::*;
+
+    /// Review finding on #3316: `SyncFlushCoord::field_configs` took the
+    /// per-field analyzer map snapshot from its caller BEFORE waiting on
+    /// `schema.read()`. A flush that started while `PUT _mapping` held the
+    /// schema write lock therefore paired the NEW schema (with the new
+    /// field) with the OLD map, built the field with the index default
+    /// analyzer, and cached that until the next mapping change. The map
+    /// must be read under the same schema lock the mapping update holds.
+    #[test]
+    fn flush_configs_built_during_mapping_update_see_the_new_field_analyzer() {
+        let rt = tokio::runtime::Builder::new_multi_thread()
+            .worker_threads(1)
+            .enable_all()
+            .build()
+            .unwrap();
+        let coord = Arc::new(rt.block_on(async { SyncFlushCoord::new() }));
+        let schema = Arc::new(RwLock::new(ManagedSchema::dynamic()));
+        let field_analyzers = Arc::new(std::sync::RwLock::new(HashMap::<String, String>::new()));
+
+        // The mapping update takes the schema write lock first ...
+        let mut write = schema.blocking_write();
+        // ... and a flush starts building its field configs meanwhile.
+        let flusher = {
+            let (coord, schema, field_analyzers) = (
+                Arc::clone(&coord),
+                Arc::clone(&schema),
+                Arc::clone(&field_analyzers),
+            );
+            std::thread::spawn(move || coord.field_configs(&schema, "standard", &field_analyzers))
+        };
+        std::thread::sleep(std::time::Duration::from_millis(200));
+        // `add_fields`: new schema + its per-field decision, published
+        // together under the write lock, then the cache is invalidated.
+        let mut title = FieldConfig::new("title", FieldType::Text);
+        title.options.analyzer = Some("english".to_string());
+        write.add_field(title).unwrap();
+        field_analyzers
+            .write()
+            .unwrap()
+            .insert("title".to_string(), "english".to_string());
+        coord.invalidate_field_configs();
+        drop(write);
+
+        let built = flusher.join().unwrap();
+        assert_eq!(
+            built.get("title").map(|c| c.analyzer.as_str()),
+            Some("english"),
+            "a flush racing the mapping update must not write the new field with the default"
+        );
+        let cached = coord.field_configs(&schema, "standard", &field_analyzers);
+        assert_eq!(
+            cached.get("title").map(|c| c.analyzer.as_str()),
+            Some("english"),
+            "the cached configs must carry the new field's analyzer"
+        );
+    }
+}

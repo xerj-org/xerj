@@ -64,6 +64,12 @@ config for each — with a .bak backup for any file it edits:
                                  trusted projects only; other servers kept)
     .codex/skills/xerj-packs/SKILL.md
                                  pack guidance for Codex (if .codex/)
+    opencode.json                register `xerj mcp` for OpenCode (if
+                                 opencode.json, opencode.jsonc, or .opencode/)
+    .gemini/settings.json        register `xerj mcp` for Gemini CLI (if .gemini/)
+    .qwen/settings.json          register `xerj mcp` for Qwen Code (if .qwen/)
+    .kiro/settings/mcp.json      register `xerj mcp` for Kiro (if .kiro/)
+    .factory/mcp.json            register `xerj mcp` for Factory Droid (if .factory/)
     AGENTS.md                    a short XERJ section (appended if the file
                                  exists, created otherwise)
 
@@ -75,6 +81,10 @@ OPTIONS:
     --url <U>       node endpoint baked into the MCP config
                     (default $XERJ_URL or http://localhost:9200)
     --dry-run       print what would be written, write nothing
+    --platform <HOST>
+                    also wire a host even when its project directory or
+                    marker is absent (claude, cursor, codex, opencode,
+                    gemini, qwen, kiro, factory)
     --memory        opt in to project-local Claude Code session handoff (macOS/Linux)
     --hooks         opt in to advisory search hints (macOS/Linux)
     --host <HOST>   with --hooks: claude (default) or gemini
@@ -444,6 +454,8 @@ fn mcp_registration(bin: &str, url: &str) -> String {
         "MCP registration for other clients (restart the session after; success: `{MCP_SUCCESS_TOOL}` is in the tool list):\n\
          \x20 Claude Code, every project:  claude mcp add --scope user xerj{env} -- {} mcp\n\
          \x20 Cursor:  `.cursor/mcp.json` when that directory exists (init writes it; root key \"mcpServers\")\n\
+         \x20 OpenCode:  `opencode.json` when present or `.opencode/` exists (init writes it; key \"mcp.servers\")\n\
+         \x20 Gemini CLI, Qwen Code, Kiro, Factory Droid:  init writes `.gemini/settings.json`, `.qwen/settings.json`, `.kiro/settings/mcp.json`, `.factory/mcp.json` when present (root key \"mcpServers\")\n\
          \x20 Kimi CLI:  `~/.kimi-code/mcp.json` (user) or `.kimi-code/mcp.json` (project); root key \"mcpServers\"; the current CLI, not the archived `~/.kimi/mcp.json`\n\
          \x20 Windsurf, Claude Desktop, Cline:  copy the \"xerj\" entry from .mcp.json; the root key is \"mcpServers\"\n\
          \x20 VS Code (.vscode/mcp.json):  root key \"servers\", not \"mcpServers\"; the entry needs \"type\": \"stdio\"\n\
@@ -706,40 +718,118 @@ fn write_file(path: &Path, content: &str, dry: bool) -> std::io::Result<()> {
     fs::write(path, content)
 }
 
-/// Merge the xerj server into an `.mcp.json`, preserving everything else.
+fn read_optional_file(path: &Path) -> Result<Option<String>, String> {
+    match fs::read_to_string(path) {
+        Ok(text) => Ok(Some(text)),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(format!(
+            "could not read {} ({e}); not touching it",
+            path.display()
+        )),
+    }
+}
+
+#[derive(Clone, Copy)]
+enum McpJsonLayout {
+    /// Standard `{ "mcpServers": { "xerj": { "command", "args", "env" } } }`.
+    Standard,
+    /// OpenCode `{ "mcp": { "servers": { "xerj": { "type": "local", "command": [...], "environment" } } } }`.
+    OpenCode,
+}
+
+/// Merge the xerj server into a JSON MCP config, preserving all other keys.
 /// Absolute binary path — an MCP host launched from a desktop icon does not
 /// inherit the shell PATH (same rule the `xerj mcp` help documents).
-fn merged_mcp_json(existing: Option<&str>, url: &str) -> Result<String, String> {
-    let bin = self_bin();
-    let entry = json!({
-        "command": bin,
-        "args": ["mcp"],
-        "env": {
-            "XERJ_URL": url,
-            "XERJ_INIT_MANAGED": "1"
-        }
-    });
-    let mut root: Value = match existing {
-        Some(text) => serde_json::from_str(text)
-            .map_err(|e| format!("existing .mcp.json is not valid JSON ({e}); not touching it"))?,
+fn register_json_mcp(
+    path: &Path,
+    url: &str,
+    dry: bool,
+    layout: McpJsonLayout,
+) -> Result<String, String> {
+    let existing = read_optional_file(path)?;
+    let mut root: Value = match existing.as_deref() {
+        Some(text) => match serde_json::from_str(text) {
+            Ok(root) => root,
+            // A file JSON cannot parse (JSONC comments, trailing commas) that
+            // already names a `xerj` server is the user's registration: keep
+            // it and go on with the other surfaces, as main did.
+            Err(_) if text.contains("\"xerj\"") => return Ok(report("kept", path, dry)),
+            Err(e) => {
+                return Err(format!(
+                    "existing {} is not valid JSON ({e}); not touching it",
+                    path.display()
+                ))
+            }
+        },
         None => json!({}),
     };
-    if !root.is_object() {
-        return Err("existing .mcp.json is not a JSON object; not touching it".into());
+    let Some(root_obj) = root.as_object_mut() else {
+        return Err(format!(
+            "existing {} is not a JSON object; not touching it",
+            path.display()
+        ));
+    };
+    let bin = self_bin();
+    match layout {
+        McpJsonLayout::Standard => {
+            let servers = root_obj.entry("mcpServers").or_insert_with(|| json!({}));
+            let Some(servers_obj) = servers.as_object_mut() else {
+                return Err(format!(
+                    "existing {} mcpServers is not an object; not touching it",
+                    path.display()
+                ));
+            };
+            if servers_obj.contains_key("xerj") {
+                return Ok(report("kept", path, dry));
+            }
+            servers_obj.insert(
+                "xerj".into(),
+                json!({
+                    "command": bin,
+                    "args": ["mcp"],
+                    "env": {
+                        "XERJ_URL": url,
+                        "XERJ_INIT_MANAGED": "1"
+                    }
+                }),
+            );
+        }
+        McpJsonLayout::OpenCode => {
+            let mcp = root_obj.entry("mcp").or_insert_with(|| json!({}));
+            let Some(mcp_obj) = mcp.as_object_mut() else {
+                return Err(format!(
+                    "existing {} mcp is not an object; not touching it",
+                    path.display()
+                ));
+            };
+            // Legacy OpenCode v1 placed server configs directly under `mcp`.
+            if mcp_obj.contains_key("xerj") {
+                return Ok(report("kept", path, dry));
+            }
+            let servers = mcp_obj.entry("servers").or_insert_with(|| json!({}));
+            let Some(servers_obj) = servers.as_object_mut() else {
+                return Err(format!(
+                    "existing {} mcp.servers is not an object; not touching it",
+                    path.display()
+                ));
+            };
+            if servers_obj.contains_key("xerj") {
+                return Ok(report("kept", path, dry));
+            }
+            servers_obj.insert(
+                "xerj".into(),
+                json!({
+                    "type": "local",
+                    "command": [bin, "mcp"],
+                    "environment": { "XERJ_URL": url }
+                }),
+            );
+        }
     }
-    let servers = root
-        .as_object_mut()
-        .expect("checked object above")
-        .entry("mcpServers")
-        .or_insert_with(|| json!({}));
-    if !servers.is_object() {
-        return Err("existing .mcp.json mcpServers is not an object; not touching it".into());
-    }
-    servers
-        .as_object_mut()
-        .expect("checked object above")
-        .insert("xerj".into(), entry);
-    serde_json::to_string_pretty(&root).map_err(|e| e.to_string())
+    let merged = serde_json::to_string_pretty(&root).map_err(|e| e.to_string())?;
+    let had = backup(path, dry)?;
+    write_file(path, &merged, dry).map_err(|e| e.to_string())?;
+    Ok(report(if had { "merged" } else { "wrote" }, path, dry))
 }
 
 /// A TOML basic string. `command` and `XERJ_URL` are the only values init
@@ -769,16 +859,7 @@ fn codex_mcp_block(url: &str) -> String {
 /// Append `[mcp_servers.xerj]` to Codex's project config. The directory must
 /// already exist; this does not create `.codex/`.
 fn write_codex_config(path: &Path, url: &str, dry: bool) -> Result<String, String> {
-    let existing = match fs::read_to_string(path) {
-        Ok(text) => Some(text),
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
-        Err(e) => {
-            return Err(format!(
-                "could not read {} ({e}); not touching it",
-                path.display()
-            ))
-        }
-    };
+    let existing = read_optional_file(path)?;
     if existing.as_deref().is_some_and(codex_has_xerj) {
         return Ok(report("kept", path, dry));
     }
@@ -819,46 +900,48 @@ fn report(action: &str, path: &Path, dry: bool) -> String {
     format!("  {action:<8} {}", path.display())
 }
 
-/// Merge the xerj server into one MCP config, or report `kept` when the
-/// file already names it. Shared by Claude Code's `.mcp.json` and Cursor's
-/// `.cursor/mcp.json` (same `mcpServers` shape).
+/// Merge the xerj server into one `mcpServers` config, or report `kept` when
+/// `mcpServers.xerj` already exists. Shared by `.mcp.json`, `.cursor/mcp.json`,
+/// `.gemini/settings.json`, `.qwen/settings.json`, `.kiro/settings/mcp.json`,
+/// and `.factory/mcp.json`.
 fn register_mcp(path: &Path, url: &str, dry: bool) -> Result<String, String> {
-    let existing = match fs::read_to_string(path) {
-        Ok(text) => Some(text),
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
-        Err(e) => {
-            return Err(format!(
-                "could not read {} ({e}); not touching it",
-                path.display()
-            ))
-        }
-    };
-    if let Some(text) = existing.as_deref() {
-        let root: Value = match serde_json::from_str(text) {
-            Ok(root) => root,
-            // A file JSON cannot parse (JSONC comments, trailing commas) that
-            // already names a `xerj` server is the user's registration: keep
-            // it and go on with the other surfaces, as main did.
-            Err(_) if text.contains("\"xerj\"") => return Ok(report("kept", path, dry)),
-            Err(e) => {
-                return Err(format!(
-                    "existing {} is not valid JSON ({e}); not touching it",
-                    path.display()
-                ))
-            }
-        };
-        if root
-            .get("mcpServers")
-            .and_then(Value::as_object)
-            .is_some_and(|servers| servers.contains_key("xerj"))
-        {
-            return Ok(report("kept", path, dry));
+    register_json_mcp(path, url, dry, McpJsonLayout::Standard)
+}
+
+/// Merge the xerj local server into OpenCode's `opencode.json` under
+/// `mcp.servers.xerj`, preserving all other keys.
+fn register_opencode_mcp(path: &Path, url: &str, dry: bool) -> Result<String, String> {
+    register_json_mcp(path, url, dry, McpJsonLayout::OpenCode)
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Platform {
+    Claude,
+    Cursor,
+    Codex,
+    OpenCode,
+    Gemini,
+    Qwen,
+    Kiro,
+    Factory,
+}
+
+impl Platform {
+    fn parse(value: &str) -> Result<Self, String> {
+        match value.to_ascii_lowercase().as_str() {
+            "claude" | "claude-code" => Ok(Self::Claude),
+            "cursor" => Ok(Self::Cursor),
+            "codex" => Ok(Self::Codex),
+            "opencode" | "open-code" => Ok(Self::OpenCode),
+            "gemini" | "gemini-cli" => Ok(Self::Gemini),
+            "qwen" | "qwen-code" => Ok(Self::Qwen),
+            "kiro" => Ok(Self::Kiro),
+            "factory" | "droid" | "factory-droid" => Ok(Self::Factory),
+            _ => Err(format!(
+                "unknown platform '{value}'; use claude, cursor, codex, opencode, gemini, qwen, kiro, or factory"
+            )),
         }
     }
-    let merged = merged_mcp_json(existing.as_deref(), url)?;
-    let had = backup(path, dry)?;
-    write_file(path, &merged, dry).map_err(|e| e.to_string())?;
-    Ok(report(if had { "merged" } else { "wrote" }, path, dry))
 }
 
 fn managed_mcp_entry(entry: &Value) -> bool {
@@ -1099,7 +1182,24 @@ struct InitFlags {
     hooks: bool,
     skills: bool,
     host: Option<crate::search_hints::Host>,
+    platforms: Vec<Platform>,
     remove: bool,
+}
+
+fn push_platforms(platforms: &mut Vec<Platform>, raw: &str) -> Result<(), String> {
+    if raw.is_empty() {
+        return Err(
+            "xerj init: --platform requires a host name (claude, cursor, codex, opencode, gemini, qwen, kiro, or factory)"
+                .into(),
+        );
+    }
+    for part in raw.split(',') {
+        let p = Platform::parse(part).map_err(|e| format!("xerj init: {e}"))?;
+        if !platforms.contains(&p) {
+            platforms.push(p);
+        }
+    }
+    Ok(())
 }
 
 /// `Err` is the unexpected-argument line, without the help page.
@@ -1113,6 +1213,7 @@ fn read_init_flags(args: impl IntoIterator<Item = String>) -> Result<InitFlags, 
     let mut hooks = false;
     let mut skills = false;
     let mut host = None;
+    let mut platforms = Vec::new();
     let mut remove = false;
     let mut it = args.into_iter();
     while let Some(a) = it.next() {
@@ -1126,6 +1227,7 @@ fn read_init_flags(args: impl IntoIterator<Item = String>) -> Result<InitFlags, 
                     hooks,
                     skills,
                     host,
+                    platforms,
                     remove,
                 });
             }
@@ -1146,6 +1248,15 @@ fn read_init_flags(args: impl IntoIterator<Item = String>) -> Result<InitFlags, 
                         .map_err(|e| format!("xerj init: {e}"))?,
                 );
             }
+            "--platform" => {
+                let value = it.next().ok_or(
+                    "xerj init: --platform requires a host name (claude, cursor, codex, opencode, gemini, qwen, kiro, or factory)",
+                )?;
+                push_platforms(&mut platforms, &value)?;
+            }
+            s if s.starts_with("--platform=") => {
+                push_platforms(&mut platforms, &s["--platform=".len()..])?;
+            }
             "--remove" => remove = true,
             // Also stripped by args_after_subcommand. Accepted here so a
             // caller that passes the raw list still does not exit 2.
@@ -1164,6 +1275,11 @@ fn read_init_flags(args: impl IntoIterator<Item = String>) -> Result<InitFlags, 
     if host.is_some() && !hooks {
         return Err("xerj init: --host requires --hooks".into());
     }
+    if !platforms.is_empty() && (hooks || memory || remove) {
+        return Err(
+            "xerj init: --platform cannot be combined with --memory, --hooks, or --remove".into(),
+        );
+    }
     Ok(InitFlags {
         url,
         dry,
@@ -1172,6 +1288,7 @@ fn read_init_flags(args: impl IntoIterator<Item = String>) -> Result<InitFlags, 
         hooks,
         skills,
         host,
+        platforms,
         remove,
     })
 }
@@ -1310,7 +1427,7 @@ pub fn run_init_cli() -> i32 {
             }
         };
     }
-    match run_init_with(&cwd, &url, dry, hub) {
+    match run_init_with_platforms(&cwd, &url, dry, hub, &flags.platforms) {
         Ok(lines) => {
             println!(
                 "xerj init{} — wiring XERJ into this project:\n",
@@ -1336,27 +1453,71 @@ pub(crate) fn run_init_in(cwd: &Path, url: &str, dry: bool) -> Result<Vec<String
     run_init_with(cwd, url, dry, true)
 }
 
+#[cfg(test)]
+pub(crate) fn run_init_for_platforms(
+    cwd: &Path,
+    url: &str,
+    dry: bool,
+    platforms: &[Platform],
+) -> Result<Vec<String>, String> {
+    run_init_with_platforms(cwd, url, dry, true, platforms)
+}
+
 /// The writable core, separated from argv/cwd so tests drive it directly.
 /// `hub` is false in a build with no hub signing key: no pack can be verified
 /// there, so the hub teaching files (which teach `xerj "<question>"`) are not
 /// written — an agent taught that line would only ever get exit 5.
+#[cfg(test)]
 pub(crate) fn run_init_with(
     cwd: &Path,
     url: &str,
     dry: bool,
     hub: bool,
 ) -> Result<Vec<String>, String> {
+    run_init_with_platforms(cwd, url, dry, hub, &[])
+}
+
+pub(crate) fn run_init_with_platforms(
+    cwd: &Path,
+    url: &str,
+    dry: bool,
+    hub: bool,
+    platforms: &[Platform],
+) -> Result<Vec<String>, String> {
     let mut out = Vec::new();
     let packs = served_packs(hub);
     let pack_skill = pack_skill_md(&packs);
+    let force = |p: Platform| platforms.contains(&p);
 
     // 1) MCP registration (.mcp.json, Claude Code project scope; other hosts
-    //    read the same shape). Merge, never clobber. Cursor does not read
-    //    that file: when the project already has `.cursor/`, write the same
-    //    entry to `.cursor/mcp.json`.
+    //    read the same shape). Merge, never clobber. Host-specific configs
+    //    are written only when that host's project marker/directory already
+    //    exists (or when explicitly forced with `--platform`).
     out.push(register_mcp(&cwd.join(".mcp.json"), url, dry)?);
-    if cwd.join(".cursor").is_dir() {
+    if cwd.join(".cursor").is_dir() || force(Platform::Cursor) {
         out.push(register_mcp(&cwd.join(".cursor/mcp.json"), url, dry)?);
+    }
+    let opencode_present = cwd.join("opencode.json").exists()
+        || cwd.join("opencode.jsonc").exists()
+        || cwd.join(".opencode").is_dir();
+    if opencode_present || force(Platform::OpenCode) {
+        out.push(register_opencode_mcp(&cwd.join("opencode.json"), url, dry)?);
+    }
+    if cwd.join(".gemini").is_dir() || force(Platform::Gemini) {
+        out.push(register_mcp(&cwd.join(".gemini/settings.json"), url, dry)?);
+    }
+    if cwd.join(".qwen").is_dir() || force(Platform::Qwen) {
+        out.push(register_mcp(&cwd.join(".qwen/settings.json"), url, dry)?);
+    }
+    if cwd.join(".kiro").is_dir() || force(Platform::Kiro) {
+        out.push(register_mcp(
+            &cwd.join(".kiro/settings/mcp.json"),
+            url,
+            dry,
+        )?);
+    }
+    if cwd.join(".factory").is_dir() || force(Platform::Factory) {
+        out.push(register_mcp(&cwd.join(".factory/mcp.json"), url, dry)?);
     }
 
     // 2) Claude Code skills — written whenever the project (or user) uses
@@ -1366,7 +1527,7 @@ pub(crate) fn run_init_with(
         || dirs_home()
             .map(|h| h.join(".claude").is_dir())
             .unwrap_or(false);
-    if claude_dir_present {
+    if claude_dir_present || force(Platform::Claude) {
         out.push(write_teaching_file(
             &cwd.join(".claude/skills/xerj/SKILL.md"),
             &skill_md(),
@@ -1388,7 +1549,7 @@ pub(crate) fn run_init_with(
 
     // 3) Cursor rules — only when the project already has a .cursor directory.
     //    The same two teaching files, one rule each.
-    if cwd.join(".cursor").is_dir() {
+    if cwd.join(".cursor").is_dir() || force(Platform::Cursor) {
         out.push(write_teaching_file(
             &cwd.join(".cursor/rules/xerj.mdc"),
             &skill_md(),
@@ -1411,8 +1572,8 @@ pub(crate) fn run_init_with(
     // 4) Codex — only when the project already has a `.codex` directory.
     //    Project MCP is `[mcp_servers.xerj]` in `.codex/config.toml`, and
     //    Codex loads that file only for a trusted project. Init does not
-    //    create `.codex/`.
-    if cwd.join(".codex").is_dir() {
+    //    create `.codex/` unless forced via `--platform codex`.
+    if cwd.join(".codex").is_dir() || force(Platform::Codex) {
         out.push(write_codex_config(
             &cwd.join(".codex/config.toml"),
             url,
@@ -1538,9 +1699,349 @@ mod tests {
         );
         let agents = fs::read_to_string(d.path().join("AGENTS.md")).unwrap();
         assert!(agents.contains("xerj def"));
+        for absent in [
+            ".codex",
+            "opencode.json",
+            ".gemini",
+            ".qwen",
+            ".kiro",
+            ".factory",
+        ] {
+            assert!(
+                !d.path().join(absent).exists(),
+                "init must not create {absent} on a bare project"
+            );
+        }
+    }
+
+    /// OpenCode reads `mcp.servers.<name>` in `opencode.json` (type: "local",
+    /// command array, `environment` map; no `enabled` field). Init writes or
+    /// merges `opencode.json` only when `opencode.json`, `opencode.jsonc`, or
+    /// `.opencode/` already exists, preserving every other key.
+    #[test]
+    fn opencode_config_is_written_only_when_marker_exists() {
+        let bare = tmp();
+        run_init_in(bare.path(), "http://127.0.0.1:9200", false).unwrap();
+        assert!(!bare.path().join("opencode.json").exists());
+
+        // Existing `opencode.json` is merged non-destructively and backed up.
+        let d = tmp();
+        let original = r#"{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "anthropic/claude-sonnet-4-5",
+  "mcp": {
+    "servers": {
+      "other": { "type": "local", "command": ["other-mcp"] }
+    }
+  }
+}"#;
+        fs::write(d.path().join("opencode.json"), original).unwrap();
+        let lines = run_init_in(d.path(), "http://127.0.0.1:9200", false).unwrap();
+        assert!(has_report(&lines, "merged", "opencode.json"), "{lines:?}");
+        assert!(d.path().join("opencode.json.bak").exists());
+        assert_eq!(
+            fs::read_to_string(d.path().join("opencode.json.bak")).unwrap(),
+            original
+        );
+        let parsed: Value =
+            serde_json::from_str(&fs::read_to_string(d.path().join("opencode.json")).unwrap())
+                .unwrap();
+        assert_eq!(parsed["$schema"], "https://opencode.ai/config.json");
+        assert_eq!(parsed["model"], "anthropic/claude-sonnet-4-5");
+        assert_eq!(parsed["mcp"]["servers"]["other"]["command"][0], "other-mcp");
+        let xerj = &parsed["mcp"]["servers"]["xerj"];
+        assert_eq!(xerj["type"], "local");
+        assert_eq!(xerj["command"], json!([self_bin(), "mcp"]));
+        assert_eq!(xerj["environment"]["XERJ_URL"], "http://127.0.0.1:9200");
+        assert!(xerj.get("enabled").is_none());
+
+        // Second run is idempotent (`kept`).
+        let again = run_init_in(d.path(), "http://127.0.0.1:9", false).unwrap();
+        assert!(has_report(&again, "kept", "opencode.json"), "{again:?}");
+
+        // `.opencode/` directory or `opencode.jsonc` also triggers writing `opencode.json`.
+        let dir_only = tmp();
+        fs::create_dir(dir_only.path().join(".opencode")).unwrap();
+        let lines = run_init_in(dir_only.path(), "http://127.0.0.1:9200", false).unwrap();
+        assert!(has_report(&lines, "wrote", "opencode.json"), "{lines:?}");
+        let written: Value = serde_json::from_str(
+            &fs::read_to_string(dir_only.path().join("opencode.json")).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(written["mcp"]["servers"]["xerj"]["type"], "local");
+
+        let jsonc_only = tmp();
+        fs::write(
+            jsonc_only.path().join("opencode.jsonc"),
+            "{ /* comment */ }\n",
+        )
+        .unwrap();
+        let lines = run_init_in(jsonc_only.path(), "http://127.0.0.1:9200", false).unwrap();
+        assert!(has_report(&lines, "wrote", "opencode.json"), "{lines:?}");
+        assert!(jsonc_only.path().join("opencode.json").exists());
+
+        // Legacy OpenCode v1 `mcp.xerj` is kept rather than duplicated.
+        let legacy = tmp();
+        let legacy_text = r#"{"mcp":{"xerj":{"type":"local","command":["/old/xerj","mcp"]}}}"#;
+        fs::write(legacy.path().join("opencode.json"), legacy_text).unwrap();
+        let lines = run_init_in(legacy.path(), "http://127.0.0.1:9200", false).unwrap();
+        assert!(has_report(&lines, "kept", "opencode.json"), "{lines:?}");
+        assert_eq!(
+            fs::read_to_string(legacy.path().join("opencode.json")).unwrap(),
+            legacy_text
+        );
+
+        // Invalid JSON or non-object `mcp` / `mcp.servers` fails closed without backup or edit.
+        for bad_text in [
+            "{not json",
+            r#"{"mcp":"bad"}"#,
+            r#"{"mcp":{"servers":"bad"}}"#,
+        ] {
+            let bad = tmp();
+            fs::write(bad.path().join("opencode.json"), bad_text).unwrap();
+            let err = run_init_in(bad.path(), "http://127.0.0.1:9200", false).unwrap_err();
+            assert!(
+                err.contains("not valid JSON") || err.contains("is not an object"),
+                "{err}"
+            );
+            assert!(!bad.path().join("opencode.json.bak").exists());
+            assert_eq!(
+                fs::read_to_string(bad.path().join("opencode.json")).unwrap(),
+                bad_text
+            );
+        }
+
+        // Dry run previews without touching disk.
+        let dry = tmp();
+        fs::create_dir(dry.path().join(".opencode")).unwrap();
+        let lines = run_init_in(dry.path(), "http://127.0.0.1:9200", true).unwrap();
         assert!(
-            !d.path().join(".codex").exists(),
-            "init must not create .codex/"
+            has_report(&lines, "would write", "opencode.json"),
+            "{lines:?}"
+        );
+        assert!(!dry.path().join("opencode.json").exists());
+    }
+
+    /// Gemini CLI, Qwen Code, Kiro, and Factory Droid each use `mcpServers` in
+    /// their project-level JSON config, written only when the host directory
+    /// already exists and merged non-destructively with a `.bak` backup.
+    #[test]
+    fn gemini_qwen_kiro_and_factory_configs_are_written_only_when_directory_exists() {
+        let cases = [
+            (
+                ".gemini",
+                ".gemini/settings.json",
+                r#"{
+  "theme": "Default",
+  "hooksConfig": { "enabled": true },
+  "hooks": { "AfterTool": [{ "matcher": "read_file", "hooks": [{ "type": "command", "command": "'/opt/xerj' init hook --project /p --host gemini" }] }] },
+  "mcp": { "allowed": ["xerj"] },
+  "mcpServers": { "other": { "command": "other-bin" } }
+}"#,
+            ),
+            (
+                ".qwen",
+                ".qwen/settings.json",
+                r#"{
+  "mcp": { "allowed": ["xerj"] },
+  "mcpServers": { "other": { "command": "other-bin" } }
+}"#,
+            ),
+            (
+                ".kiro",
+                ".kiro/settings/mcp.json",
+                r#"{
+  "mcpServers": { "other": { "command": "other-bin", "disabled": false } }
+}"#,
+            ),
+            (
+                ".factory",
+                ".factory/mcp.json",
+                r#"{
+  "mcpServers": { "other": { "type": "stdio", "command": "other-bin" } }
+}"#,
+            ),
+        ];
+
+        // Absent directories -> nothing created.
+        let bare = tmp();
+        run_init_in(bare.path(), "http://127.0.0.1:9200", false).unwrap();
+        for (dir, rel, _) in cases {
+            assert!(!bare.path().join(dir).exists(), "{dir} must stay absent");
+            assert!(!bare.path().join(rel).exists(), "{rel} must stay absent");
+        }
+
+        for (dir, rel, existing_json) in cases {
+            // Empty host dir -> fresh write.
+            let fresh = tmp();
+            fs::create_dir(fresh.path().join(dir)).unwrap();
+            let lines = run_init_in(fresh.path(), "http://127.0.0.1:9200", false).unwrap();
+            assert!(has_report(&lines, "wrote", rel), "{rel}: {lines:?}");
+            let cfg: Value =
+                serde_json::from_str(&fs::read_to_string(fresh.path().join(rel)).unwrap()).unwrap();
+            assert_eq!(cfg["mcpServers"]["xerj"]["command"], self_bin());
+            assert_eq!(cfg["mcpServers"]["xerj"]["args"], json!(["mcp"]));
+            assert_eq!(
+                cfg["mcpServers"]["xerj"]["env"]["XERJ_URL"],
+                "http://127.0.0.1:9200"
+            );
+
+            // Existing config -> non-destructive merge + `.bak` backup.
+            let merged_dir = tmp();
+            let cfg_path = merged_dir.path().join(rel);
+            fs::create_dir_all(cfg_path.parent().unwrap()).unwrap();
+            fs::write(&cfg_path, existing_json).unwrap();
+            let lines = run_init_in(merged_dir.path(), "http://127.0.0.1:9200", false).unwrap();
+            assert!(has_report(&lines, "merged", rel), "{rel}: {lines:?}");
+            let bak = cfg_path.with_extension("json.bak");
+            assert!(bak.exists(), "missing backup for {rel}");
+            assert_eq!(fs::read_to_string(&bak).unwrap(), existing_json);
+            let merged: Value =
+                serde_json::from_str(&fs::read_to_string(&cfg_path).unwrap()).unwrap();
+            assert_eq!(merged["mcpServers"]["other"]["command"], "other-bin");
+            assert_eq!(
+                merged["mcpServers"]["xerj"]["env"]["XERJ_URL"],
+                "http://127.0.0.1:9200"
+            );
+            if dir == ".gemini" {
+                assert_eq!(merged["theme"], "Default");
+                assert_eq!(merged["hooksConfig"]["enabled"], true);
+                assert!(merged["hooks"]["AfterTool"].is_array());
+                assert_eq!(merged["mcp"]["allowed"], json!(["xerj"]));
+            }
+            if dir == ".qwen" {
+                assert_eq!(merged["mcp"]["allowed"], json!(["xerj"]));
+            }
+
+            // Re-run -> `kept` and file unchanged.
+            let before = fs::read_to_string(&cfg_path).unwrap();
+            let again = run_init_in(merged_dir.path(), "http://127.0.0.1:9", false).unwrap();
+            assert!(has_report(&again, "kept", rel), "{rel}: {again:?}");
+            assert_eq!(fs::read_to_string(&cfg_path).unwrap(), before);
+
+            // Dry run -> previews without writing or creating subdirectories/backups.
+            let dry = tmp();
+            fs::create_dir(dry.path().join(dir)).unwrap();
+            let dry_lines = run_init_in(dry.path(), "http://127.0.0.1:9200", true).unwrap();
+            assert!(
+                has_report(&dry_lines, "would write", rel),
+                "{rel}: {dry_lines:?}"
+            );
+            assert!(!dry.path().join(rel).exists());
+
+            let dry_merge = tmp();
+            let dry_cfg = dry_merge.path().join(rel);
+            fs::create_dir_all(dry_cfg.parent().unwrap()).unwrap();
+            fs::write(&dry_cfg, existing_json).unwrap();
+            let dry_merge_lines =
+                run_init_in(dry_merge.path(), "http://127.0.0.1:9200", true).unwrap();
+            assert!(
+                has_report(&dry_merge_lines, "would merge", rel),
+                "{rel}: {dry_merge_lines:?}"
+            );
+            assert_eq!(fs::read_to_string(&dry_cfg).unwrap(), existing_json);
+            assert!(!dry_cfg.with_extension("json.bak").exists());
+        }
+    }
+
+    #[test]
+    fn platform_flag_forces_missing_host_configs_and_respects_dry_run() {
+        let parsed = read_init_flags(
+            [
+                "--platform",
+                "opencode",
+                "--platform=gemini,qwen",
+                "--platform",
+                "kiro",
+                "--platform",
+                "droid",
+            ]
+            .map(String::from),
+        )
+        .unwrap();
+        assert_eq!(
+            parsed.platforms,
+            vec![
+                Platform::OpenCode,
+                Platform::Gemini,
+                Platform::Qwen,
+                Platform::Kiro,
+                Platform::Factory,
+            ]
+        );
+        for bad in [
+            vec!["--platform"],
+            vec!["--platform="],
+            vec!["--platform", "unknown"],
+            vec!["--platform", "opencode", "--hooks"],
+            vec!["--platform", "opencode", "--memory"],
+            vec!["--platform", "opencode", "--remove"],
+        ] {
+            assert!(
+                read_init_flags(bad.into_iter().map(String::from)).is_err(),
+                "expected error"
+            );
+        }
+
+        // Dry run with --platform previews without creating any host dir/file.
+        let dry = tmp();
+        let all = [
+            Platform::Claude,
+            Platform::Cursor,
+            Platform::OpenCode,
+            Platform::Gemini,
+            Platform::Qwen,
+            Platform::Kiro,
+            Platform::Factory,
+            Platform::Codex,
+        ];
+        let dry_lines =
+            run_init_for_platforms(dry.path(), "http://127.0.0.1:9200", true, &all).unwrap();
+        for rel in [
+            ".claude/skills/xerj/SKILL.md",
+            ".cursor/mcp.json",
+            "opencode.json",
+            ".gemini/settings.json",
+            ".qwen/settings.json",
+            ".kiro/settings/mcp.json",
+            ".factory/mcp.json",
+            ".codex/config.toml",
+        ] {
+            assert!(
+                has_report(&dry_lines, "would write", rel),
+                "{rel}: {dry_lines:?}"
+            );
+            assert!(!dry.path().join(rel).exists());
+        }
+
+        // Real run with --platform creates each missing config.
+        let d = tmp();
+        let lines = run_init_for_platforms(d.path(), "http://127.0.0.1:9200", false, &all).unwrap();
+        for rel in [
+            ".claude/skills/xerj/SKILL.md",
+            ".cursor/mcp.json",
+            "opencode.json",
+            ".gemini/settings.json",
+            ".qwen/settings.json",
+            ".kiro/settings/mcp.json",
+            ".factory/mcp.json",
+            ".codex/config.toml",
+        ] {
+            assert!(has_report(&lines, "wrote", rel), "{rel}: {lines:?}");
+            assert!(d.path().join(rel).exists(), "{rel} must exist");
+        }
+
+        // Failed backup on a new host leaves the existing settings untouched.
+        let fail_bak = tmp();
+        let gemini_settings = fail_bak.path().join(".gemini/settings.json");
+        fs::create_dir_all(gemini_settings.parent().unwrap()).unwrap();
+        fs::write(&gemini_settings, r#"{"theme":"Default"}"#).unwrap();
+        fs::create_dir(gemini_settings.with_extension("json.bak")).unwrap();
+        let err = run_init_in(fail_bak.path(), "http://127.0.0.1:9200", false).unwrap_err();
+        assert!(err.contains("could not back up"), "{err}");
+        assert_eq!(
+            fs::read_to_string(&gemini_settings).unwrap(),
+            r#"{"theme":"Default"}"#
         );
     }
 
@@ -2448,7 +2949,13 @@ mod tests {
             ".cursor/rules/xerj-hub.mdc",
             ".codex/config.toml",
             ".codex/skills/xerj-packs/SKILL.md",
+            "opencode.json",
+            ".gemini/settings.json",
+            ".qwen/settings.json",
+            ".kiro/settings/mcp.json",
+            ".factory/mcp.json",
             "AGENTS.md",
+            "--platform",
         ] {
             assert!(with_hub.contains(file), "--help does not list {file}");
         }
@@ -2478,6 +2985,11 @@ mod tests {
             ".cursor/rules/xerj-packs.mdc",
             ".codex/config.toml",
             ".codex/skills/xerj-packs/SKILL.md",
+            "opencode.json",
+            ".gemini/settings.json",
+            ".qwen/settings.json",
+            ".kiro/settings/mcp.json",
+            ".factory/mcp.json",
             "AGENTS.md",
         ] {
             assert!(no_hub.contains(file), "--help does not list {file}");

@@ -37,6 +37,7 @@ pub mod cache;
 pub mod doc_values;
 pub mod index_store;
 pub mod merge;
+pub mod object_gc;
 pub mod s3;
 pub mod segment;
 pub mod stall_trace;
@@ -48,8 +49,8 @@ pub mod wal_fsync;
 // ── Public re-exports ────────────────────────────────────────────────────────
 
 pub use backend::{
-    FileMetadata, LocalFsBackend, ObjectStoreOps, ObjectStoreOpsSnapshot, OpBudget, OpClass,
-    SimulatedObjectStore, StorageBackend,
+    ConditionalWrite, FileMetadata, LocalFsBackend, ObjectStoreOps, ObjectStoreOpsSnapshot,
+    OpBudget, OpClass, SimulatedObjectStore, StorageBackend, WriteCondition,
 };
 pub use cache::SegmentCache;
 pub use index_store::{
@@ -143,4 +144,13 @@ pub enum StorageError {
 
     #[error(transparent)]
     Other(#[from] anyhow::Error),
+
+    /// Object-store mode: another writer published this index's bucket
+    /// catalogue since this store last read or wrote it, so this store's
+    /// conditional catalogue PUT was refused. The store stops accepting
+    /// writes and refuses to reopen until an operator resolves it; the
+    /// message names the recovery. Two nodes writing one index is outside
+    /// the single-writer contract (docs/OBJECT_STORAGE.md).
+    #[error("object-store writer conflict: {0}")]
+    CatalogConflict(String),
 }

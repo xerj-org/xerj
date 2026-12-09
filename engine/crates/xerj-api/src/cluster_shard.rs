@@ -1692,6 +1692,10 @@ async fn publish_in_sync(
 /// Drop every replica of `index` shard `shard` that is not in `keep` from
 /// the in-sync set. Used when the primary applied a write that some copies
 /// did not confirm. The caller holds `replica_sync_lock`.
+///
+/// Each such replica counts once in `xerj_replication_nacks_total` here,
+/// whether or not the shrink commits, so every path that drops copies
+/// (quorum-short, normal, and [`mark_shard_copies_stale`]) is counted.
 async fn mark_stale(
     state: &AppState,
     index: &str,
@@ -1703,6 +1707,7 @@ async fn mark_stale(
     if stale.is_empty() {
         return Ok(());
     }
+    count_nacks(state, stale.len());
     match publish_in_sync(state, index, shard, keep).await {
         Ok(()) => {
             tracing::warn!(
@@ -1741,6 +1746,13 @@ async fn mark_shard_copies_stale(state: &AppState, index: &str, id: &str) {
     let _sync = sync.lock().await;
     let targets = state.engine.replica_nodes(index, shard);
     let _ = mark_stale(state, index, shard, &targets, Vec::new()).await;
+}
+
+/// [`mark_shard_copies_stale`] for integration tests, which cannot make a
+/// primary's read-back fail on demand.
+#[doc(hidden)]
+pub async fn mark_shard_copies_stale_for_test(state: &AppState, index: &str, id: &str) {
+    mark_shard_copies_stale(state, index, id).await;
 }
 
 /// Copy `op` onto the in-sync replicas and wait for a quorum.
@@ -1870,6 +1882,14 @@ async fn copy_to_replicas(
         };
     }
     marked.map_err(|err| quorum_nack(index, needed, got, &err))
+}
+
+/// `xerj_replication_nacks_total`: in-sync replicas that did not confirm a
+/// write this primary applied. Called from [`mark_stale`] only.
+fn count_nacks(state: &AppState, nacks: usize) {
+    if nacks > 0 {
+        state.metrics.replication_nacks.inc_by(nacks as u64);
+    }
 }
 
 async fn confirm_replica(state: &AppState, replica: &str, op: &ShardOp) -> Result<(), String> {
@@ -2123,6 +2143,7 @@ async fn backfill_replica(
                     "the in-sync set committed without the replica that was filled",
                 );
             }
+            state.metrics.replica_backfill_docs.inc_by(copied as u64);
             tracing::info!(
                 index = %index,
                 shard,
@@ -3491,10 +3512,26 @@ pub(crate) async fn bulk_short_of_copies_single_node(
 #[derive(Clone)]
 pub(crate) struct UpdateByQueryParts {
     pub query: Value,
+    /// One effective query per member index (#3065): each member's own
+    /// alias filter ANDed onto the user query. Empty when the coordinator
+    /// sent a single shared query (shard-side receipt, or no alias
+    /// involved); `query_for` falls back to `query` then.
+    pub queries_by_index: HashMap<String, Value>,
     pub script: Option<(String, Value)>,
     pub pipeline: Option<String>,
     pub max_docs: Option<u64>,
     pub scroll_size: usize,
+}
+
+impl UpdateByQueryParts {
+    /// The query to run against `index`: its own alias-filtered query when
+    /// the coordinator paired one (#3065), else the shared query.
+    pub(crate) fn query_for(&self, index: &str) -> Value {
+        self.queries_by_index
+            .get(index)
+            .cloned()
+            .unwrap_or_else(|| self.query.clone())
+    }
 }
 
 /// Box the per-index fan-out so it is not inlined into `update_by_query`.
@@ -3518,7 +3555,7 @@ fn update_by_query_op(
 ) -> ShardOp {
     ShardOp::UpdateByQuery {
         index: index.to_string(),
-        query_json: parts.query.to_string(),
+        query_json: parts.query_for(index).to_string(),
         script_source: parts.script.as_ref().map(|(source, _)| source.clone()),
         script_params_json: parts.script.as_ref().map(|(_, params)| params.to_string()),
         pipeline: parts.pipeline.clone(),
@@ -3741,7 +3778,7 @@ async fn apply_update_by_query_here(
         .map(|name| (std::sync::Arc::clone(&state.engine), name.clone()));
     let mut body = crate::es_compat::run_update_by_query_recorded_boxed(
         idx,
-        parts.query.clone(),
+        parts.query_for(index),
         max_docs,
         parts.scroll_size,
         parts.script.clone(),
@@ -3838,6 +3875,7 @@ async fn handle_update_by_query(
     });
     let parts = UpdateByQueryParts {
         query,
+        queries_by_index: HashMap::new(),
         script,
         pipeline,
         max_docs,
@@ -3938,8 +3976,24 @@ pub(crate) async fn update_by_query_on_primaries(
 #[derive(Clone)]
 pub(crate) struct DeleteByQueryParts {
     pub query: Value,
+    /// One effective query per member index (#3065): each member's own
+    /// alias filter ANDed onto the user query. Empty when the coordinator
+    /// sent a single shared query (shard-side receipt, or no alias
+    /// involved); `query_for` falls back to `query` then.
+    pub queries_by_index: HashMap<String, Value>,
     pub max_docs: Option<u64>,
     pub scroll_size: usize,
+}
+
+impl DeleteByQueryParts {
+    /// The query to run against `index`: its own alias-filtered query when
+    /// the coordinator paired one (#3065), else the shared query.
+    pub(crate) fn query_for(&self, index: &str) -> Value {
+        self.queries_by_index
+            .get(index)
+            .cloned()
+            .unwrap_or_else(|| self.query.clone())
+    }
 }
 
 /// Box the per-index fan-out so it is not inlined into `delete_by_query`.
@@ -3963,7 +4017,7 @@ fn delete_by_query_op(
 ) -> ShardOp {
     ShardOp::DeleteByQuery {
         index: index.to_string(),
-        query_json: parts.query.to_string(),
+        query_json: parts.query_for(index).to_string(),
         max_docs,
         scroll_size: parts.scroll_size as u64,
         check_only,
@@ -4074,7 +4128,7 @@ async fn apply_delete_by_query_here(
     let recorded = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
     let mut body = crate::es_compat::run_delete_by_query_recorded_boxed(
         idx,
-        parts.query.clone(),
+        parts.query_for(index),
         max_docs,
         parts.scroll_size,
         Some(std::sync::Arc::clone(&recorded)),
@@ -4158,6 +4212,7 @@ async fn handle_delete_by_query(
     };
     let parts = DeleteByQueryParts {
         query,
+        queries_by_index: HashMap::new(),
         max_docs,
         scroll_size: scroll_size.max(1) as usize,
     };

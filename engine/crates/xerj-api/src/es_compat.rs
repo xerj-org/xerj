@@ -2551,6 +2551,194 @@ mod runtime_field_type_tests {
         );
     }
 
+    // #3308: an unknown per-field analyzer is refused at mapping time
+    // with a 400, not accepted and silently ignored.
+    #[tokio::test]
+    async fn create_index_rejects_unknown_per_field_analyzer_over_http() {
+        let router = crate::router::build_es_compat_router(test_state());
+        let response = router
+            .oneshot(
+                Request::put("/pf-unknown-analyzer")
+                    .header("content-type", "application/json")
+                    .body(Body::from(
+                        json!({"mappings": {"properties": {
+                            "title": {"type": "text", "analyzer": "nope"}
+                        }}})
+                        .to_string(),
+                    ))
+                    .expect("request"),
+            )
+            .await
+            .expect("create response");
+        let status = response.status();
+        let bytes = to_bytes(response.into_body(), usize::MAX)
+            .await
+            .expect("response bytes");
+        let body: Value = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
+        assert_eq!(
+            status,
+            StatusCode::BAD_REQUEST,
+            "unknown per-field analyzer is rejected at mapping time; got {status} {body}"
+        );
+        assert_eq!(body["error"]["type"], "mapper_parsing_exception", "{body}");
+        assert!(
+            body["error"]["reason"]
+                .as_str()
+                .unwrap_or("")
+                .contains("unknown analyzer [nope]"),
+            "{body}"
+        );
+    }
+
+    async fn send_json(
+        router: &axum::Router,
+        method: &str,
+        path: &str,
+        body: Value,
+    ) -> (StatusCode, Value) {
+        let response = router
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method(method)
+                    .uri(path)
+                    .header("content-type", "application/json")
+                    .body(Body::from(body.to_string()))
+                    .expect("request"),
+            )
+            .await
+            .expect("response");
+        let status = response.status();
+        let bytes = to_bytes(response.into_body(), usize::MAX)
+            .await
+            .expect("response bytes");
+        (
+            status,
+            serde_json::from_slice(&bytes).unwrap_or(Value::Null),
+        )
+    }
+
+    // #3316 review: adding or changing `analyzer` on an EXISTING text field
+    // through `PUT _mapping` was answered 200, echoed by `GET _mapping`, and
+    // never applied (the handler skips existing fields). ES refuses it with
+    // 400; resending the current value stays a no-op.
+    #[tokio::test]
+    async fn put_mapping_refuses_analyzer_change_on_existing_field() {
+        let router = crate::router::build_es_compat_router(test_state());
+        let (status, body) = send_json(
+            &router,
+            "PUT",
+            "/pf-analyzer-change",
+            json!({"mappings": {"properties": {"title": {"type": "text"}}}}),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        let (status, body) = send_json(
+            &router,
+            "PUT",
+            "/pf-analyzer-change/_mapping",
+            json!({"properties": {"title": {"type": "text", "analyzer": "english"}}}),
+        )
+        .await;
+        assert_eq!(
+            status,
+            StatusCode::BAD_REQUEST,
+            "changing an existing field's analyzer must be refused; got {status} {body}"
+        );
+        assert!(
+            body["error"]["reason"]
+                .as_str()
+                .unwrap_or("")
+                .contains("Cannot update parameter [analyzer] from [default] to [english]"),
+            "{body}"
+        );
+        let (status, body) =
+            send_json(&router, "GET", "/pf-analyzer-change/_mapping", Value::Null).await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        assert!(
+            body["pf-analyzer-change"]["mappings"]["properties"]["title"]
+                .get("analyzer")
+                .is_none(),
+            "the refused analyzer must not be echoed by GET _mapping: {body}"
+        );
+        // Resending the field unchanged is still accepted.
+        let (status, body) = send_json(
+            &router,
+            "PUT",
+            "/pf-analyzer-change/_mapping",
+            json!({"properties": {"title": {"type": "text"}}}),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+    }
+
+    // #3316 round-2 review: an index created before #3308 has
+    // `options.analyzer == None` in its persisted schema while its stored
+    // `es_mapping.json` (what GET _mapping returns) still says `english`.
+    // Clients that sync their mapping at startup (elasticsearch-dsl
+    // `Index.save()`, Spring Data ES putMapping) resend that same mapping;
+    // ES and pre-PR builds answer 200, so the conflict check must read the
+    // declared analyzer, not only the schema's.
+    #[tokio::test]
+    async fn put_mapping_accepts_resent_analyzer_on_pre_3308_index() {
+        let state = test_state();
+        let router = crate::router::build_es_compat_router(state.clone());
+        let (status, body) = send_json(
+            &router,
+            "PUT",
+            "/pf-legacy-analyzer",
+            json!({"mappings": {"properties": {
+                "title": {"type": "text"},
+                "obj": {"properties": {"body": {"type": "text"}}}
+            }}}),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        // Simulate the pre-#3308 on-disk state: the schema carries no
+        // analyzer (the create above never set one) while the stored raw
+        // mapping declares `english`, exactly as a pre-PR build persisted
+        // `{"type":"text","analyzer":"english"}`.
+        state.engine.index_mappings.insert(
+            "pf-legacy-analyzer".to_string(),
+            json!({"properties": {
+                "title": {"type": "text", "analyzer": "english"},
+                "obj": {"properties": {"body": {"type": "text", "analyzer": "english"}}}
+            }}),
+        );
+        let (status, body) = send_json(
+            &router,
+            "PUT",
+            "/pf-legacy-analyzer/_mapping",
+            json!({"properties": {
+                "title": {"type": "text", "analyzer": "english"},
+                "obj": {"properties": {"body": {"type": "text", "analyzer": "english"}}}
+            }}),
+        )
+        .await;
+        assert_eq!(
+            status,
+            StatusCode::OK,
+            "resending the mapping GET _mapping shows must be a no-op; got {status} {body}"
+        );
+        // A real change is still refused, and reported against the analyzer
+        // the index declares.
+        let (status, body) = send_json(
+            &router,
+            "PUT",
+            "/pf-legacy-analyzer/_mapping",
+            json!({"properties": {"title": {"type": "text", "analyzer": "whitespace"}}}),
+        )
+        .await;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{body}");
+        assert!(
+            body["error"]["reason"]
+                .as_str()
+                .unwrap_or("")
+                .contains("Cannot update parameter [analyzer] from [english] to [whitespace]"),
+            "{body}"
+        );
+    }
+
     #[tokio::test]
     async fn create_index_warns_when_semantic_text_asks_for_another_embedder() {
         let router = crate::router::build_es_compat_router(test_state());
@@ -3488,6 +3676,9 @@ pub async fn put_mapping(
             .get(idx_name)
             .map(|v| v.clone())
             .unwrap_or(json!({}));
+        // The mapping as stored before this request merges into it: the
+        // analyzer conflict check reads declared analyzers from it.
+        let stored_mapping = existing.clone();
         if let Some(obj) = existing.as_object_mut() {
             if let Some(new_props) = body.get("properties").and_then(Value::as_object) {
                 let merged_props = obj
@@ -3509,6 +3700,36 @@ pub async fn put_mapping(
             }
             if let Some(dd) = body.get("date_detection") {
                 obj.insert("date_detection".into(), dd.clone());
+            }
+            if let Some(new_templates) = body.get("dynamic_templates").and_then(Value::as_array) {
+                let mut merged_templates = obj
+                    .get("dynamic_templates")
+                    .and_then(Value::as_array)
+                    .cloned()
+                    .unwrap_or_default();
+                for entry in new_templates {
+                    let entry_name = entry
+                        .as_object()
+                        .and_then(|o| o.keys().next())
+                        .map(String::as_str);
+                    if let Some(name) = entry_name {
+                        if let Some(slot) = merged_templates.iter_mut().find(|existing_entry| {
+                            existing_entry
+                                .as_object()
+                                .and_then(|o| o.keys().next())
+                                .map(String::as_str)
+                                == Some(name)
+                        }) {
+                            *slot = entry.clone();
+                            continue;
+                        }
+                    }
+                    merged_templates.push(entry.clone());
+                }
+                obj.insert(
+                    "dynamic_templates".to_string(),
+                    Value::Array(merged_templates),
+                );
             }
         } else {
             existing = body.clone();
@@ -3545,6 +3766,14 @@ pub async fn put_mapping(
                     return ApiError::new(e).into_response();
                 }
             };
+            // #3308 review: unknown per-field analyzers are refused HERE, in
+            // the plan phase, for every target. `add_fields` checks too, but
+            // in cluster mode the update is committed to the cluster log
+            // first and only fails when each node applies it, which the
+            // client saw as a 500 (and every replay failed again).
+            if let Err(error) = idx.validate_mapping_analyzers(&parsed) {
+                return ApiError::new(xerj_common::XerjError::from(error)).into_response();
+            }
             for field in parsed {
                 if let Some(existing_field) = current.field(&field.name) {
                     if existing_field.field_type != field.field_type {
@@ -3555,6 +3784,14 @@ pub async fn put_mapping(
                         return ApiError::new(e).into_response();
                     }
                     if let Some(reason) = normalizer_update_conflict(existing_field, &field) {
+                        let e = xerj_common::XerjError::invalid_mapping(reason);
+                        return ApiError::new(e).into_response();
+                    }
+                    if let Some(reason) = analyzer_update_conflict(
+                        existing_field,
+                        stored_mapping_analyzer(&stored_mapping, &field.name),
+                        &field,
+                    ) {
                         let e = xerj_common::XerjError::invalid_mapping(reason);
                         return ApiError::new(e).into_response();
                     }
@@ -16788,6 +17025,7 @@ fn render_collapse_inner_hits(
     idx_name: &str,
     rest_total_hits_as_int: bool,
     strip_companions: Option<&std::collections::HashSet<String>>,
+    normalizers: Option<&xerj_common::normalizer::KeywordNormalizers>,
 ) -> Value {
     let spec_list: Vec<Value> = match spec {
         Value::Array(a) => a,
@@ -16826,11 +17064,48 @@ fn render_collapse_inner_hits(
                         // deterministic across runs and matches
                         // ES's `_doc` secondary sort for
                         // monotonically-assigned ids.
+                        let sort_norm = normalizers.and_then(|n| n.get(&f));
+                        let sort_is_multi = normalizers.is_some_and(|n| n.is_multi_field(&f));
+                        let resolve_sort_val = |entry: &Value| -> Option<Value> {
+                            let src = entry.get("_source")?;
+                            let raw = get_source_value_by_path(src, &f).or_else(|| {
+                                if let Some(base) = f.strip_suffix(".keyword") {
+                                    return get_source_value_by_path(src, base);
+                                }
+                                if sort_is_multi {
+                                    let dot = f.rfind('.')?;
+                                    return get_source_value_by_path(src, &f[..dot]);
+                                }
+                                None
+                            })?;
+                            let raw = match sort_norm {
+                                Some(norm) => norm.normalize_json(&raw),
+                                None => raw,
+                            };
+                            let order = if desc {
+                                xerj_query::sort::SortOrder::Desc
+                            } else {
+                                xerj_query::sort::SortOrder::Asc
+                            };
+                            Some(xerj_query::sort::reduce_sort_value(
+                                &raw,
+                                order,
+                                xerj_query::sort::SortMode::Default,
+                            ))
+                        };
                         members.sort_by(|a, b| {
-                            let av = a.get("_source").and_then(|s| s.get(&f));
-                            let bv = b.get("_source").and_then(|s| s.get(&f));
-                            let av_n = av.and_then(Value::as_f64);
-                            let bv_n = bv.and_then(Value::as_f64);
+                            let av = resolve_sort_val(a);
+                            let bv = resolve_sort_val(b);
+                            let av_n = if sort_norm.is_some() {
+                                None
+                            } else {
+                                av.as_ref().and_then(Value::as_f64)
+                            };
+                            let bv_n = if sort_norm.is_some() {
+                                None
+                            } else {
+                                bv.as_ref().and_then(Value::as_f64)
+                            };
                             let primary = match (av_n, bv_n) {
                                 (Some(x), Some(y)) => {
                                     x.partial_cmp(&y).unwrap_or(std::cmp::Ordering::Equal)
@@ -16841,8 +17116,8 @@ fn render_collapse_inner_hits(
                                         Some(other) if !other.is_null() => Some(other.to_string()),
                                         _ => None,
                                     };
-                                    let av_s = to_str(av);
-                                    let bv_s = to_str(bv);
+                                    let av_s = to_str(av.as_ref());
+                                    let bv_s = to_str(bv.as_ref());
                                     match (av_s, bv_s) {
                                         (Some(x), Some(y)) => x.cmp(&y),
                                         (Some(_), None) => std::cmp::Ordering::Less,
@@ -16882,13 +17157,32 @@ fn render_collapse_inner_hits(
             .and_then(|c| c.get("field"))
             .and_then(Value::as_str)
         {
+            let inner_norm = normalizers.and_then(|n| n.get(inner_field));
+            let inner_is_multi = normalizers.is_some_and(|n| n.is_multi_field(inner_field));
             let mut seen: std::collections::HashSet<String> = std::collections::HashSet::new();
             members.retain(|m| {
-                let key = m
-                    .get("_source")
-                    .and_then(|s| s.get(inner_field))
+                let raw = m.get("_source").and_then(|s| {
+                    get_source_value_by_path(s, inner_field).or_else(|| {
+                        if let Some(base) = inner_field.strip_suffix(".keyword") {
+                            return get_source_value_by_path(s, base);
+                        }
+                        if inner_is_multi {
+                            let dot = inner_field.rfind('.')?;
+                            return get_source_value_by_path(s, &inner_field[..dot]);
+                        }
+                        None
+                    })
+                });
+                let representative = match raw {
+                    Some(Value::Array(arr)) => arr.into_iter().find(|e| !e.is_null()),
+                    other => other,
+                };
+                let key = representative
                     .map(|v| match v {
-                        Value::String(s) => s.clone(),
+                        Value::String(s) => match inner_norm {
+                            Some(norm) => norm.normalize(&s),
+                            None => s,
+                        },
                         Value::Number(n) => n.to_string(),
                         Value::Bool(b) => b.to_string(),
                         Value::Null => "\0null".to_string(),
@@ -16953,7 +17247,21 @@ fn render_collapse_inner_hits(
                             continue;
                         }
                         if let Some(src) = m.get("_source") {
-                            if let Some(v) = src.get(fname).cloned() {
+                            let raw_v = get_source_value_by_path(src, fname).or_else(|| {
+                                if let Some(base) = fname.strip_suffix(".keyword") {
+                                    return get_source_value_by_path(src, base);
+                                }
+                                if normalizers.is_some_and(|n| n.is_multi_field(fname)) {
+                                    let dot = fname.rfind('.')?;
+                                    return get_source_value_by_path(src, &fname[..dot]);
+                                }
+                                None
+                            });
+                            if let Some(v) = raw_v {
+                                let v = match normalizers.and_then(|n| n.get(fname)) {
+                                    Some(norm) => norm.normalize_json(&v),
+                                    None => v,
+                                };
                                 let wrapped = match v {
                                     Value::Array(a) => Value::Array(a),
                                     Value::Null => continue,
@@ -16974,8 +17282,14 @@ fn render_collapse_inner_hits(
                     .and_then(Value::as_str)
                 {
                     if !fmap.contains_key(inner_field) {
-                        if let Some(v) = m.get("_source").and_then(|s| s.get(inner_field)).cloned()
+                        if let Some(v) = m
+                            .get("_source")
+                            .and_then(|s| get_source_value_by_path(s, inner_field))
                         {
+                            let v = match normalizers.and_then(|n| n.get(inner_field)) {
+                                Some(norm) => norm.normalize_json(&v),
+                                None => v,
+                            };
                             let wrapped = match v {
                                 Value::Array(a) => Value::Array(a),
                                 Value::Null => Value::Array(vec![]),
@@ -17563,6 +17877,244 @@ async fn publish_engaged_memtables(engine: std::sync::Arc<xerj_engine::Engine>) 
         let _published = boxed_memtable_publish(engine).await;
     })
     .await;
+}
+
+// Rewrite `match` queries that target a keyword field into `term`
+// queries. ES treats `match` on keyword fields as exact (the
+// keyword analyzer is a no-op), but our Match parser tokenizes the
+// query string and OR-matches tokens. Without the rewrite, a
+// `match string_field: foo` on the canonical filters_bucket test
+// also matches docs with `string_field: "foo bar"`.
+//
+// Shared by `_search` (`search_impl`) and `_count` (`count_docs`):
+// both endpoints must execute the same rewritten query, or they
+// answer different counts for the same query (#3171: `_count`
+// parsed the raw query, so a lenient boolean clause inside a
+// compound query stayed a `match` and matched nothing there).
+fn rewrite_exact_value_matches(
+    state: &crate::state::AppState,
+    index_names: &[&str],
+    query: &mut Value,
+) {
+    let mut keyword_fields: std::collections::HashSet<String> = std::collections::HashSet::new();
+    let mut split_kw_fields: std::collections::HashSet<String> = std::collections::HashSet::new();
+    // Numeric/boolean-typed fields: `match` on them rewrites to the
+    // equivalent exact `term` (see the mapping walk below).
+    let mut exact_value_fields: std::collections::HashSet<String> =
+        std::collections::HashSet::new();
+    // Numeric-typed fields only: the #1284 lenient exemption below
+    // applies to these, not to booleans (#3171).
+    let mut numeric_fields: std::collections::HashSet<String> = std::collections::HashSet::new();
+    // Boolean-typed fields: a `match` whose value is not a boolean
+    // stays a `match` (see the rewrite below).
+    let mut boolean_fields: std::collections::HashSet<String> = std::collections::HashSet::new();
+    for ix in index_names {
+        if let Some(m) = state.engine.index_mappings.get(*ix) {
+            let mapping = m.clone();
+            let props = mapping
+                .get("mappings")
+                .and_then(|mm| mm.get("properties"))
+                .or_else(|| mapping.get("properties"))
+                .cloned();
+            if let Some(Value::Object(props)) = props {
+                for (name, spec) in props {
+                    match spec.get("type").and_then(Value::as_str) {
+                        Some("keyword") => {
+                            keyword_fields.insert(name.clone());
+                            if spec
+                                .get("split_queries_on_whitespace")
+                                .and_then(Value::as_bool)
+                                .unwrap_or(false)
+                            {
+                                split_kw_fields.insert(name);
+                            }
+                        }
+                        // `match` on numeric/boolean fields is NOT
+                        // analyzed either. ES executes it as the
+                        // equivalent `term` query (numerics score a
+                        // constant 1.0·boost per hit, points carry
+                        // no BM25 stats; booleans score BM25 on the
+                        // T/F term). Live-verified vs ES 8.13.4:
+                        // match num:42 → 1.0 where the tokenizing
+                        // Match path BM25-scored it 7.6.
+                        Some(
+                            "long" | "integer" | "short" | "byte" | "double" | "float"
+                            | "half_float" | "scaled_float" | "unsigned_long",
+                        ) => {
+                            exact_value_fields.insert(name.clone());
+                            numeric_fields.insert(name.clone());
+                        }
+                        Some("boolean") => {
+                            exact_value_fields.insert(name.clone());
+                            boolean_fields.insert(name.clone());
+                        }
+                        _ => {}
+                    }
+                }
+            }
+        }
+    }
+    if !keyword_fields.is_empty() || !exact_value_fields.is_empty() {
+        fn rewrite(
+            v: &mut Value,
+            kw: &std::collections::HashSet<String>,
+            split: &std::collections::HashSet<String>,
+            exact: &std::collections::HashSet<String>,
+            numeric: &std::collections::HashSet<String>,
+            boolean: &std::collections::HashSet<String>,
+        ) {
+            match v {
+                Value::Object(obj) => {
+                    let mut new_node: Option<(String, Value)> = None;
+                    if let Some(m_val) = obj.get("match").and_then(|m| m.as_object()) {
+                        if let Some((field, raw)) = m_val.iter().next() {
+                            if kw.contains(field) || exact.contains(field) {
+                                // Preserve a per-clause `boost` through the
+                                // rewrite: ES folds the match boost into the
+                                // term weight, so dropping it here silently
+                                // de-boosted `{"match": {kw: {"query": …,
+                                // "boost": N}}}`.
+                                let mut boost: Option<Value> = None;
+                                let mut lenient = false;
+                                let value = match raw {
+                                    Value::Object(inner) => {
+                                        boost = inner.get("boost").cloned();
+                                        lenient =
+                                            matches!(inner.get("lenient"), Some(Value::Bool(true)))
+                                                || inner.get("lenient").and_then(Value::as_str)
+                                                    == Some("true");
+                                        inner.get("query").cloned().unwrap_or(raw.clone())
+                                    }
+                                    _ => raw.clone(),
+                                };
+                                // #1284: a `term` has no `lenient`, and the
+                                // engine 400s a non-numeric term value on a
+                                // numeric field. A lenient `match` whose value
+                                // is not a number stays a `match`, which the
+                                // engine answers with no hits, as ES does.
+                                // #3171: this exemption is numeric-only.
+                                // "true"/"false" never parse as numbers, so
+                                // applying it to boolean fields left every
+                                // lenient boolean clause a `match`, which
+                                // matches nothing inside a compound query
+                                // (`query_string` is lenient by default).
+                                // A boolean clause rewrites to `term`
+                                // when its value is a boolean. A value
+                                // that is not a boolean stays a `match`:
+                                // the engine 400s a non-boolean `term`
+                                // value on a boolean field (#3511), while
+                                // the `match` answers with no hits, as ES
+                                // does for a lenient clause.
+                                let lenient_non_numeric = lenient
+                                    && numeric.contains(field)
+                                    && value
+                                        .as_str()
+                                        .is_some_and(|s| s.trim().parse::<f64>().is_err());
+                                // Exact spelling only. ES's boolean field
+                                // (`BooleanFieldMapper.indexedValueForSearch`)
+                                // and the engine (`typed_value_error`) both
+                                // accept exactly `true`/`false`: "TRUE" is not
+                                // a boolean. A `term` built from it 400s.
+                                let boolean_invalid = boolean.contains(field)
+                                    && !matches!(&value, Value::Bool(_))
+                                    && !value.as_str().is_some_and(|s| s == "true" || s == "false");
+                                let s_owned = match &value {
+                                    Value::String(s) => Some(s.clone()),
+                                    Value::Number(n) => Some(n.to_string()),
+                                    _ => None,
+                                };
+                                let split_field = split.contains(field);
+                                if boolean_invalid && lenient {
+                                    // ES answers a lenient clause whose value
+                                    // the boolean field refuses with no hits.
+                                    // Left a `match`, the engine's tokenizer
+                                    // case-folds "TRUE" and matched every
+                                    // `true` doc, so say "no hits" directly.
+                                    new_node =
+                                        Some(("match_none".to_string(), serde_json::json!({})));
+                                } else if lenient_non_numeric || boolean_invalid {
+                                    // Leave the clause as written. A
+                                    // non-lenient invalid boolean value stays
+                                    // a `match`, which the engine refuses with
+                                    // ES's 400 (#3511).
+                                } else if split_field {
+                                    if let Some(s) = s_owned.as_deref() {
+                                        let toks: Vec<&str> = s.split_whitespace().collect();
+                                        if toks.len() > 1 {
+                                            // Multi-token query → terms (OR over tokens).
+                                            let arr: Vec<Value> = toks
+                                                .iter()
+                                                .map(|t| Value::String(t.to_string()))
+                                                .collect();
+                                            let mut terms = serde_json::Map::new();
+                                            terms.insert(field.clone(), Value::Array(arr));
+                                            if let Some(b) = boost.clone() {
+                                                terms.insert("boost".to_string(), b);
+                                            }
+                                            new_node =
+                                                Some(("terms".to_string(), Value::Object(terms)));
+                                        } else {
+                                            // Single token → term.
+                                            let mut term = serde_json::Map::new();
+                                            let v = if toks.is_empty() {
+                                                Value::String(String::new())
+                                            } else {
+                                                Value::String(toks[0].to_string())
+                                            };
+                                            let v = match boost.clone() {
+                                                Some(b) => serde_json::json!({
+                                                    "value": v, "boost": b
+                                                }),
+                                                None => v,
+                                            };
+                                            term.insert(field.clone(), v);
+                                            new_node =
+                                                Some(("term".to_string(), Value::Object(term)));
+                                        }
+                                    }
+                                } else {
+                                    // Plain keyword → exact term.
+                                    let mut term = serde_json::Map::new();
+                                    let v = match boost.clone() {
+                                        Some(b) => serde_json::json!({
+                                            "value": value, "boost": b
+                                        }),
+                                        None => value,
+                                    };
+                                    term.insert(field.clone(), v);
+                                    new_node = Some(("term".to_string(), Value::Object(term)));
+                                }
+                            }
+                        }
+                    }
+                    if let Some((tag, body)) = new_node {
+                        obj.remove("match");
+                        obj.insert(tag, body);
+                    }
+                    let keys: Vec<String> = obj.keys().cloned().collect();
+                    for k in keys {
+                        if let Some(c) = obj.get_mut(&k) {
+                            rewrite(c, kw, split, exact, numeric, boolean);
+                        }
+                    }
+                }
+                Value::Array(arr) => {
+                    for item in arr {
+                        rewrite(item, kw, split, exact, numeric, boolean);
+                    }
+                }
+                _ => {}
+            }
+        }
+        rewrite(
+            query,
+            &keyword_fields,
+            &split_kw_fields,
+            &exact_value_fields,
+            &numeric_fields,
+            &boolean_fields,
+        );
+    }
 }
 
 async fn search_impl(
@@ -18667,96 +19219,20 @@ async fn search_impl(
         }
     }
 
-    // Apply alias filters: when any index_names entry is a filtered alias,
-    // AND the alias's `filter` clause with the user's query. ES applies
-    // these on the coordinating node so each underlying index sees the
-    // filter. The combined filter is also handed to run_aggs via the
-    // background corpus (covered by the query's filter path already).
-    {
-        // Built from the names as WRITTEN, not from `index_names`. Expanding
-        // an alias to its concrete members (#433) removes the alias name from
-        // that list, and this lookup matches on the alias name — so reading it
-        // from the expanded list silently dropped every filtered alias's
-        // filter. `global_with_aliases.yml` caught exactly that.
-        let mut alias_filters: Vec<Value> = Vec::new();
-        for name in &resolved_names_owned {
-            for entry in state.engine.aliases.iter() {
-                if entry.key() != name {
-                    continue;
-                }
-                for backing in entry.value().iter() {
-                    if let Some(meta) = state.engine.index_alias_metadata.get(backing) {
-                        if let Some(filter) = meta
-                            .get(name.as_str())
-                            .and_then(|v| v.get("filter"))
-                            .cloned()
-                        {
-                            alias_filters.push(filter);
-                        }
-                    }
-                }
-            }
-        }
-        if !alias_filters.is_empty() {
-            let original = body
-                .query
-                .clone()
-                .unwrap_or_else(|| json!({"match_all": {}}));
-            // ES semantics: alias filters are `filter` clauses (unscored,
-            // pre-filter applied before the main query). This matters for
-            // knn queries where `bool.filter` acts as a pre-filter but
-            // `bool.must` is a post-filter — see
-            // vectors/search.vectors/135_knn_query_nested_search_ivf.yml
-            // "pre-filtered on alias" (filter → 1 hit) vs. "post-filtered"
-            // (must → 0 hits).
-            body.query = Some(json!({
-                "bool": {
-                    "must": [original],
-                    "filter": alias_filters.clone(),
-                }
-            }));
-            // Inject the same filter as a default `background_filter` on
-            // every `significant_terms` / `significant_text` clause so
-            // their `bg_count` is computed against the alias-filtered
-            // background instead of the full index.
-            let combined = if alias_filters.len() == 1 {
-                alias_filters.into_iter().next().unwrap()
-            } else {
-                json!({"bool": {"must": alias_filters}})
-            };
-            fn inject_bg_filter(v: &mut Value, filter: &Value) {
-                match v {
-                    Value::Object(obj) => {
-                        for k in ["significant_terms", "significant_text"] {
-                            if let Some(body_obj) = obj.get_mut(k).and_then(|x| x.as_object_mut()) {
-                                if !body_obj.contains_key("background_filter") {
-                                    body_obj.insert("background_filter".into(), filter.clone());
-                                }
-                            }
-                        }
-                        let keys: Vec<String> = obj.keys().cloned().collect();
-                        for key in keys {
-                            if let Some(child) = obj.get_mut(&key) {
-                                inject_bg_filter(child, filter);
-                            }
-                        }
-                    }
-                    Value::Array(arr) => {
-                        for item in arr {
-                            inject_bg_filter(item, filter);
-                        }
-                    }
-                    _ => {}
-                }
-            }
-            if let Some(aggs) = body.aggs.as_mut() {
-                inject_bg_filter(aggs, &combined);
-            }
-            if let Some(aggs) = body.aggregations.as_mut() {
-                inject_bg_filter(aggs, &combined);
-            }
-        }
-    }
+    // Alias filters, one list per member (#3065). A filter belongs to the
+    // member it was declared on: ANDing every member's filter onto the
+    // shared query silently dropped the unfiltered members' documents (a
+    // two-member alias with a filter on one member answered only the
+    // filtered member's slice). Built from the names as WRITTEN, not from
+    // `index_names`. Expanding an alias to its concrete members (#433)
+    // removes the alias name from that list, and this lookup matches on the
+    // alias name — so reading it from the expanded list silently dropped
+    // every filtered alias's filter. `global_with_aliases.yml` caught
+    // exactly that. The filters are applied per member at the fan-out
+    // below, after the same terms-lookup and match-rewrite prep the user
+    // query gets.
+    let mut member_alias_filters =
+        collect_alias_filters_by_member(&state, resolved_names_owned.iter().map(String::as_str));
 
     // Resolve `terms` lookup clauses: `{"terms": {"<field>": {"index": I,
     // "id": D, "path": P}}}` → substitute with the concrete array of
@@ -18775,205 +19251,44 @@ async fn search_impl(
     if let Some(aggs) = body.aggregations.as_mut() {
         resolve_terms_lookups(aggs, &state).await;
     }
+    // Alias filters carry the same lookup clauses a user query can, and
+    // they used to be resolved as part of the combined query above.
+    for filters in member_alias_filters.values_mut() {
+        for filter in filters {
+            resolve_terms_lookups(filter, &state).await;
+        }
+    }
     // `index.max_terms_count`, counted on the resolved lookups above.
-    if let Some(reason) = find_terms_query_over_limit(
-        &[
-            body.query.as_ref(),
-            body.aggs.as_ref(),
-            body.aggregations.as_ref(),
-        ],
-        &state,
-        &index_names,
-    ) {
+    // Alias filters count too: they used to ride inside the combined query.
+    let mut limit_roots: Vec<Option<&Value>> = vec![
+        body.query.as_ref(),
+        body.aggs.as_ref(),
+        body.aggregations.as_ref(),
+    ];
+    limit_roots.extend(member_alias_filters.values().flatten().map(Some));
+    if let Some(reason) = find_terms_query_over_limit(&limit_roots, &state, &index_names) {
         return search_shard_validation_error(&reason);
     }
-    // Rewrite `match` queries that target a keyword field into `term`
-    // queries. ES treats `match` on keyword fields as exact (the
-    // keyword analyzer is a no-op), but our Match parser tokenizes the
-    // query string and OR-matches tokens. Without the rewrite, a
-    // `match string_field: foo` on the canonical filters_bucket test
-    // also matches docs with `string_field: "foo bar"`.
-    {
-        let mut keyword_fields: std::collections::HashSet<String> =
-            std::collections::HashSet::new();
-        let mut split_kw_fields: std::collections::HashSet<String> =
-            std::collections::HashSet::new();
-        // Numeric/boolean-typed fields: `match` on them rewrites to the
-        // equivalent exact `term` (see the mapping walk below).
-        let mut exact_value_fields: std::collections::HashSet<String> =
-            std::collections::HashSet::new();
-        for ix in &index_names {
-            if let Some(m) = state.engine.index_mappings.get(*ix) {
-                let mapping = m.clone();
-                let props = mapping
-                    .get("mappings")
-                    .and_then(|mm| mm.get("properties"))
-                    .or_else(|| mapping.get("properties"))
-                    .cloned();
-                if let Some(Value::Object(props)) = props {
-                    for (name, spec) in props {
-                        match spec.get("type").and_then(Value::as_str) {
-                            Some("keyword") => {
-                                keyword_fields.insert(name.clone());
-                                if spec
-                                    .get("split_queries_on_whitespace")
-                                    .and_then(Value::as_bool)
-                                    .unwrap_or(false)
-                                {
-                                    split_kw_fields.insert(name);
-                                }
-                            }
-                            // `match` on numeric/boolean fields is NOT
-                            // analyzed either — ES executes it as the
-                            // equivalent `term` query (numerics score a
-                            // constant 1.0·boost per hit — points carry
-                            // no BM25 stats; booleans score BM25 on the
-                            // T/F term). Live-verified vs ES 8.13.4:
-                            // match num:42 → 1.0 where the tokenizing
-                            // Match path BM25-scored it 7.6.
-                            Some(
-                                "long" | "integer" | "short" | "byte" | "double" | "float"
-                                | "half_float" | "scaled_float" | "unsigned_long" | "boolean",
-                            ) => {
-                                exact_value_fields.insert(name.clone());
-                            }
-                            _ => {}
-                        }
-                    }
-                }
-            }
-        }
-        if !keyword_fields.is_empty() || !exact_value_fields.is_empty() {
-            fn rewrite(
-                v: &mut Value,
-                kw: &std::collections::HashSet<String>,
-                split: &std::collections::HashSet<String>,
-                exact: &std::collections::HashSet<String>,
-            ) {
-                match v {
-                    Value::Object(obj) => {
-                        let mut new_node: Option<(String, Value)> = None;
-                        if let Some(m_val) = obj.get("match").and_then(|m| m.as_object()) {
-                            if let Some((field, raw)) = m_val.iter().next() {
-                                if kw.contains(field) || exact.contains(field) {
-                                    // Preserve a per-clause `boost` through the
-                                    // rewrite: ES folds the match boost into the
-                                    // term weight, so dropping it here silently
-                                    // de-boosted `{"match": {kw: {"query": …,
-                                    // "boost": N}}}`.
-                                    let mut boost: Option<Value> = None;
-                                    let mut lenient = false;
-                                    let value = match raw {
-                                        Value::Object(inner) => {
-                                            boost = inner.get("boost").cloned();
-                                            lenient =
-                                                matches!(
-                                                    inner.get("lenient"),
-                                                    Some(Value::Bool(true))
-                                                ) || inner.get("lenient").and_then(Value::as_str)
-                                                    == Some("true");
-                                            inner.get("query").cloned().unwrap_or(raw.clone())
-                                        }
-                                        _ => raw.clone(),
-                                    };
-                                    // #1284: a `term` has no `lenient`, and the
-                                    // engine 400s a non-numeric term value on a
-                                    // numeric field. A lenient `match` whose value
-                                    // is not a number stays a `match`, which the
-                                    // engine answers with no hits, as ES does.
-                                    let lenient_non_numeric = lenient
-                                        && exact.contains(field)
-                                        && value
-                                            .as_str()
-                                            .is_some_and(|s| s.trim().parse::<f64>().is_err());
-                                    let s_owned = match &value {
-                                        Value::String(s) => Some(s.clone()),
-                                        Value::Number(n) => Some(n.to_string()),
-                                        _ => None,
-                                    };
-                                    let split_field = split.contains(field);
-                                    if lenient_non_numeric {
-                                        // Leave the clause as written.
-                                    } else if split_field {
-                                        if let Some(s) = s_owned.as_deref() {
-                                            let toks: Vec<&str> = s.split_whitespace().collect();
-                                            if toks.len() > 1 {
-                                                // Multi-token query → terms (OR over tokens).
-                                                let arr: Vec<Value> = toks
-                                                    .iter()
-                                                    .map(|t| Value::String(t.to_string()))
-                                                    .collect();
-                                                let mut terms = serde_json::Map::new();
-                                                terms.insert(field.clone(), Value::Array(arr));
-                                                if let Some(b) = boost.clone() {
-                                                    terms.insert("boost".to_string(), b);
-                                                }
-                                                new_node = Some((
-                                                    "terms".to_string(),
-                                                    Value::Object(terms),
-                                                ));
-                                            } else {
-                                                // Single token → term.
-                                                let mut term = serde_json::Map::new();
-                                                let v = if toks.is_empty() {
-                                                    Value::String(String::new())
-                                                } else {
-                                                    Value::String(toks[0].to_string())
-                                                };
-                                                let v = match boost.clone() {
-                                                    Some(b) => serde_json::json!({
-                                                        "value": v, "boost": b
-                                                    }),
-                                                    None => v,
-                                                };
-                                                term.insert(field.clone(), v);
-                                                new_node =
-                                                    Some(("term".to_string(), Value::Object(term)));
-                                            }
-                                        }
-                                    } else {
-                                        // Plain keyword → exact term.
-                                        let mut term = serde_json::Map::new();
-                                        let v = match boost.clone() {
-                                            Some(b) => serde_json::json!({
-                                                "value": value, "boost": b
-                                            }),
-                                            None => value,
-                                        };
-                                        term.insert(field.clone(), v);
-                                        new_node = Some(("term".to_string(), Value::Object(term)));
-                                    }
-                                }
-                            }
-                        }
-                        if let Some((tag, body)) = new_node {
-                            obj.remove("match");
-                            obj.insert(tag, body);
-                        }
-                        let keys: Vec<String> = obj.keys().cloned().collect();
-                        for k in keys {
-                            if let Some(c) = obj.get_mut(&k) {
-                                rewrite(c, kw, split, exact);
-                            }
-                        }
-                    }
-                    Value::Array(arr) => {
-                        for item in arr {
-                            rewrite(item, kw, split, exact);
-                        }
-                    }
-                    _ => {}
-                }
-            }
-            if let Some(q) = body.query.as_mut() {
-                rewrite(q, &keyword_fields, &split_kw_fields, &exact_value_fields);
-            }
-            if let Some(aggs) = body.aggs.as_mut() {
-                rewrite(aggs, &keyword_fields, &split_kw_fields, &exact_value_fields);
-            }
-            if let Some(aggs) = body.aggregations.as_mut() {
-                rewrite(aggs, &keyword_fields, &split_kw_fields, &exact_value_fields);
-            }
+    // Rewrite `match` queries that target a keyword/numeric/boolean
+    // field into `term` queries (see `rewrite_exact_value_matches`).
+    // Aggs carry their own `match` clauses too, so each subtree is
+    // rewritten separately.
+    if let Some(q) = body.query.as_mut() {
+        rewrite_exact_value_matches(&state, &index_names, q);
+    }
+    if let Some(aggs) = body.aggs.as_mut() {
+        rewrite_exact_value_matches(&state, &index_names, aggs);
+    }
+    if let Some(aggs) = body.aggregations.as_mut() {
+        rewrite_exact_value_matches(&state, &index_names, aggs);
+    }
+    // Alias filters get the same rewrite as the user query (#3065 + #3171):
+    // they used to ride inside `body.query`, so a `match` on a keyword,
+    // numeric or boolean field inside a member filter is rewritten to the
+    // same exact `term` the combined query used to produce.
+    for filters in member_alias_filters.values_mut() {
+        for filter in filters {
+            rewrite_exact_value_matches(&state, &index_names, filter);
         }
     }
 
@@ -19451,12 +19766,20 @@ async fn search_impl(
     // (the field is materially unqueryable). Do this against each
     // participating index's mapping, applying the `match_none`
     // substitution when the field is unqueryable in *every* index.
-    if exists_on_source_field(&[
+    //
+    // #3185 follow-up: the request-level checks below (`_source` exists,
+    // `search.allow_expensive_queries`, `_seq_no`, the `ids` window) used to
+    // see alias filters because they rode inside `body.query`. Since #3065
+    // they are kept per member, so each check walks them explicitly; without
+    // that a filtered alias bypassed every one of these refusals.
+    let mut source_exists_roots = vec![
         body.query.as_ref(),
         body.post_filter.as_ref(),
         body.aggs.as_ref(),
         body.aggregations.as_ref(),
-    ]) {
+    ];
+    source_exists_roots.extend(member_alias_filters.values().flatten().map(Some));
+    if exists_on_source_field(&source_exists_roots) {
         return (
             StatusCode::BAD_REQUEST,
             Json(search_shard_failure_body(
@@ -19469,6 +19792,19 @@ async fn search_impl(
     let participating_indices: Vec<String> = index_names.iter().map(|s| s.to_string()).collect();
     if let Some(q) = body.query.as_mut() {
         rewrite_unqueryable_exists(q, &state, &participating_indices);
+    }
+    // #3185 follow-up: the member filters get the same `exists` rewrite the
+    // user query gets. They used to sit inside `body.query`; now they are
+    // parsed separately, and without this a filter on an unqueryable field
+    // was answered from source instead of matching nothing. The field-alias
+    // rewrite is deliberately NOT repeated here: the engine resolves alias
+    // fields per index at execution time (`rewrite_query_aliases`), so a
+    // filter naming an alias field already behaves like the query (see
+    // `alias_filter_gets_query_rewrites.rs`).
+    for filters in member_alias_filters.values_mut() {
+        for filter in filters {
+            rewrite_unqueryable_exists(filter, &state, &participating_indices);
+        }
     }
 
     // Collect alias → target field name mappings from every
@@ -19617,20 +19953,29 @@ async fn search_impl(
             return bucket_metric_path_error(&reason);
         }
     }
-    if let Some(query) = body.query.as_ref() {
-        if !allow_expensive_queries(&state).await {
+    if (body.query.is_some() || !member_alias_filters.is_empty())
+        && !allow_expensive_queries(&state).await
+    {
+        let mapping_of = |ix: &str| state.engine.index_mappings.get(ix).map(|m| m.clone());
+        if let Some(query) = body.query.as_ref() {
             let mappings: Vec<Value> = participating_indices
                 .iter()
-                .filter_map(|ix| {
-                    state
-                        .engine
-                        .index_mappings
-                        .get(ix.as_str())
-                        .map(|m| m.clone())
-                })
+                .filter_map(|ix| mapping_of(ix))
                 .collect();
             if let Some(reason) = find_disallowed_expensive_query(query, &mappings) {
                 return search_shard_validation_error(&reason);
+            }
+        }
+        // An alias filter runs only on the member it was declared on, so its
+        // field-dependent clauses are judged against that member's mapping
+        // alone (ES builds the filter into that shard's query and refuses it
+        // there).
+        for (member, filters) in &member_alias_filters {
+            let mappings: Vec<Value> = mapping_of(member).into_iter().collect();
+            for filter in filters {
+                if let Some(reason) = find_disallowed_expensive_query(filter, &mappings) {
+                    return search_shard_validation_error(&reason);
+                }
             }
         }
     }
@@ -19638,7 +19983,7 @@ async fn search_impl(
     // Enforce per-index `index.disable_sequence_numbers` setting:
     // reject queries/sorts that touch `_seq_no` with ES's specific
     // error messages.
-    let any_disabled_seqno = participating_indices.iter().any(|ix| {
+    let seqno_disabled = |ix: &str| {
         state
             .engine
             .index_settings
@@ -19661,7 +20006,8 @@ async fn search_impl(
                         .unwrap_or(false)
             })
             .unwrap_or(false)
-    });
+    };
+    let any_disabled_seqno = participating_indices.iter().any(|ix| seqno_disabled(ix));
     if any_disabled_seqno {
         fn mentions_seq_no(v: &Value) -> bool {
             match v {
@@ -19680,12 +20026,14 @@ async fn search_impl(
                 _ => false,
             }
         }
-        if let Some(q) = body.query.as_ref() {
-            if mentions_seq_no(q) {
-                let reason = "failed to create query: Cannot query field [_seq_no]: _seq_no cannot be queried when [index.disable_sequence_numbers] is [true]";
-                return ApiError::new(xerj_common::XerjError::invalid_query(reason))
-                    .into_response();
-            }
+        // A member's alias filter is refused when that member has sequence
+        // numbers disabled.
+        let filter_mentions_seq_no = member_alias_filters
+            .iter()
+            .any(|(member, filters)| seqno_disabled(member) && filters.iter().any(mentions_seq_no));
+        if filter_mentions_seq_no || body.query.as_ref().is_some_and(mentions_seq_no) {
+            let reason = "failed to create query: Cannot query field [_seq_no]: _seq_no cannot be queried when [index.disable_sequence_numbers] is [true]";
+            return ApiError::new(xerj_common::XerjError::invalid_query(reason)).into_response();
         }
         // Sort by `_seq_no` → illegal_argument_exception (NOT query_shard).
         fn sort_mentions_seq_no(v: &Value) -> bool {
@@ -19777,15 +20125,21 @@ async fn search_impl(
                 _ => 0,
             }
         }
-        if let Some(q) = body.query.as_ref() {
-            if max_ids_in_json(q) > max_w {
-                let reason = format!(
-                    "failed to create query: Too many ids specified, allowed max result window is [{}]",
-                    max_w
-                );
-                return ApiError::new(xerj_common::XerjError::invalid_query(reason))
-                    .into_response();
-            }
+        // The member's own alias filters count against its window too.
+        let filter_over = member_alias_filters
+            .get(ix.as_str())
+            .is_some_and(|filters| filters.iter().any(|f| max_ids_in_json(f) > max_w));
+        if filter_over
+            || body
+                .query
+                .as_ref()
+                .is_some_and(|q| max_ids_in_json(q) > max_w)
+        {
+            let reason = format!(
+                "failed to create query: Too many ids specified, allowed max result window is [{}]",
+                max_w
+            );
+            return ApiError::new(xerj_common::XerjError::invalid_query(reason)).into_response();
         }
     }
 
@@ -20126,6 +20480,19 @@ async fn search_impl(
     }
     let search_req = search_req;
 
+    // Parse each member's alias filter once, up front (#3065): a malformed
+    // filter is the same 400 the combined query used to produce at parse
+    // time, before any member is searched.
+    let mut parsed_alias_filters: HashMap<String, Vec<xerj_query::ast::QueryNode>> = HashMap::new();
+    for (member, filters) in &member_alias_filters {
+        match parse_alias_filters(filters) {
+            Ok(parsed) => {
+                parsed_alias_filters.insert(member.clone(), parsed);
+            }
+            Err(e) => return ApiError::new(e).into_response(),
+        }
+    }
+
     // Execute search on each index and merge results.
     let mut merged_hits: Vec<(String, xerj_query::executor::Hit)> = Vec::new(); // (index_name, hit)
 
@@ -20226,6 +20593,28 @@ async fn search_impl(
             .inc();
 
         let mut req_clone = search_req.clone();
+        // #3065: each member sees only its own alias filter, ANDed as a
+        // `filter` clause onto this member's copy of the request. The
+        // combined list used to ride in the shared query, so a filter
+        // declared on one member silently dropped the other members'
+        // documents. The `significant_terms` background filter is per
+        // member too: its `bg_count` is computed against the member's own
+        // filtered background, not the full index.
+        if let Some(filters) = parsed_alias_filters.get(*idx_name) {
+            let base =
+                std::mem::replace(&mut req_clone.query, xerj_query::ast::QueryNode::MatchAll);
+            req_clone.query = apply_alias_filters(base, filters);
+        }
+        if let Some(filters) = member_alias_filters.get(*idx_name) {
+            let combined = if filters.len() == 1 {
+                filters[0].clone()
+            } else {
+                json!({ "bool": { "must": filters } })
+            };
+            if let Some(aggs) = req_clone.aggs.as_mut() {
+                inject_alias_bg_filter(aggs, &combined);
+            }
+        }
         // PIT search: fetch more hits per-index so the post-merge PIT
         // filter can drop post-snapshot docs without starving the page.
         // Without this bump, size:1 + PIT would see a single hit get
@@ -20708,6 +21097,22 @@ async fn search_impl(
         }
     }
 
+    // #3640: fetch each participating index's cached `KeywordNormalizers` once
+    // before cross-index collapse merge and hit rendering so both use the same
+    // normalized keys/values while `_source` stays raw.
+    let mut normalizers_by_index: HashMap<
+        String,
+        std::sync::Arc<xerj_common::normalizer::KeywordNormalizers>,
+    > = HashMap::new();
+    for (idx_name, _) in &merged_hits {
+        if normalizers_by_index.contains_key(idx_name) {
+            continue;
+        }
+        if let Ok(idx) = state.engine.get_index(idx_name) {
+            normalizers_by_index.insert(idx_name.clone(), idx.keyword_normalizers());
+        }
+    }
+
     // Re-sort merged hits from multiple indices.
     if index_names.len() > 1 {
         if search_req.sort.is_empty() {
@@ -20735,27 +21140,51 @@ async fn search_impl(
             let field = &cf.field;
             let mut first_by_key: BTreeMap<String, usize> = BTreeMap::new();
             let mut seen_keys: Vec<String> = Vec::new();
-            let key_of = |src: &Value| -> String {
-                // Try the declared field first; if not present (the
-                // caller queried a per-index alias target), fall back
-                // to a top-level alias-name scan via literal.
-                let v = src.get(field).or_else(|| {
-                    // Try each other known alias for this collapse
-                    // field by searching the src for numeric-ish
-                    // values. Simpler: iterate source keys that
-                    // aren't meta and aren't the declared field.
-                    src.as_object().and_then(|o| {
-                        o.iter().find_map(|(k, v)| {
-                            if k == field || k.starts_with('_') {
-                                None
-                            } else {
-                                Some(v)
-                            }
-                        })
+            let key_of = |idx_name: &str, src: &Value| -> String {
+                let idx_norms = normalizers_by_index
+                    .get(idx_name)
+                    .map(std::sync::Arc::as_ref);
+                let alias_tgt = alias_map.get(field).map(String::as_str);
+                let lookup_name = alias_tgt.unwrap_or(field);
+                let norm = idx_norms
+                    .and_then(|n| n.get(field).or_else(|| alias_tgt.and_then(|t| n.get(t))));
+                let is_multi = idx_norms
+                    .is_some_and(|n| n.is_multi_field(field) || n.is_multi_field(lookup_name));
+                // Try the declared path / alias target / multi-field parent
+                // first; if absent (the caller queried a per-index alias target
+                // stored under another name), fall back to top-level scan.
+                let v = get_source_value_by_path(src, field)
+                    .or_else(|| alias_tgt.and_then(|t| get_source_value_by_path(src, t)))
+                    .or_else(|| {
+                        if let Some(base) = lookup_name.strip_suffix(".keyword") {
+                            return get_source_value_by_path(src, base);
+                        }
+                        if is_multi {
+                            let dot = lookup_name.rfind('.')?;
+                            return get_source_value_by_path(src, &lookup_name[..dot]);
+                        }
+                        None
                     })
-                });
-                match v {
-                    Some(Value::String(s)) => s.clone(),
+                    .or_else(|| {
+                        src.as_object().and_then(|o| {
+                            o.iter().find_map(|(k, v)| {
+                                if k == field || k.starts_with('_') {
+                                    None
+                                } else {
+                                    Some(v.clone())
+                                }
+                            })
+                        })
+                    });
+                let representative = match v {
+                    Some(Value::Array(arr)) => arr.into_iter().find(|e| !e.is_null()),
+                    other => other,
+                };
+                match representative {
+                    Some(Value::String(s)) => match norm {
+                        Some(n) => n.normalize(&s),
+                        None => s,
+                    },
                     Some(Value::Number(n)) => n.to_string(),
                     Some(Value::Bool(b)) => b.to_string(),
                     _ => String::new(),
@@ -20770,8 +21199,8 @@ async fn search_impl(
             // off by N when an alias resolves the collapse field to
             // a different stored field on a sibling index.
             let mut extra_members_by_key: BTreeMap<String, Vec<Value>> = BTreeMap::new();
-            for (i, (_, h)) in merged_hits.iter().enumerate() {
-                let k = key_of(&h.source);
+            for (i, (idx_name, h)) in merged_hits.iter().enumerate() {
+                let k = key_of(idx_name, &h.source);
                 if k.is_empty() {
                     continue;
                 }
@@ -20804,7 +21233,7 @@ async fn search_impl(
                     std::collections::HashSet::new();
                 for &idx in first_by_key.values() {
                     let (idx_name, h) = &merged_hits[idx];
-                    let kk = key_of(&h.source);
+                    let kk = key_of(idx_name, &h.source);
                     if inserted.insert(kk.clone()) {
                         let mut leader = h.clone();
                         // Absorb dropped indices' group members.
@@ -21271,9 +21700,27 @@ async fn search_impl(
     let emit_seq_no = body.seq_no_primary_term.unwrap_or(false);
     let emit_version = body.version.unwrap_or(false);
 
+    // #3640: when `fields` is requested, also snapshot each participating
+    // index's live schema once so dynamically-templated `nested` fields and
+    // dynamic-template keyword mappings (without synthetic `.keyword` children)
+    // are honoured accurately by `fields` expansion.
+    let mut schemas_by_index: HashMap<String, Schema> = HashMap::new();
+    if !requested_fields.is_empty() {
+        for (idx_name, _) in &merged_hits {
+            if schemas_by_index.contains_key(idx_name) {
+                continue;
+            }
+            if let Ok(idx) = state.engine.get_index(idx_name) {
+                schemas_by_index.insert(idx_name.clone(), idx.schema().await);
+            }
+        }
+    }
+
     let hits: Vec<EsHit> = merged_hits
         .into_iter()
         .map(|(idx_name, h)| {
+            let hit_normalizers = normalizers_by_index.get(&idx_name).map(std::sync::Arc::as_ref);
+            let hit_schema = schemas_by_index.get(&idx_name);
             // Extract `_ignored` from _source (populated by apply_ignore_malformed
             // at index time). Promote it to a top-level hit meta-field and
             // remove it from the returned _source so _source stays clean.
@@ -21502,7 +21949,16 @@ async fn search_impl(
             };
             // Build explanation if requested.
             let explanation = if explain {
-                let base = build_explanation(h.score, &search_req.query);
+                // #3185 follow-up: the member's alias filters are part of
+                // the query that ran for this hit (they used to ride inside
+                // `search_req.query`), so the explanation describes them.
+                let base = match parsed_alias_filters.get(idx_name.as_str()) {
+                    Some(filters) => build_explanation(
+                        h.score,
+                        &apply_alias_filters(search_req.query.clone(), filters),
+                    ),
+                    None => build_explanation(h.score, &search_req.query),
+                };
                 // Detect script-rescore stages in the request and
                 // wrap the base explanation with the ES-format
                 // `{description: "script score function", details:
@@ -21606,14 +22062,35 @@ async fn search_impl(
                     let mut cur = root_props;
                     let segs: Vec<&str> = field.split('.').collect();
                     let last = segs.len() - 1;
+                    let mut found_in_mapping = false;
                     for (i, seg) in segs.iter().enumerate() {
-                        let Some(next) = cur.get(*seg).cloned() else { return false };
+                        let Some(next) = cur.get(*seg).cloned() else { break };
                         if i == last {
-                            return next.get("type").and_then(Value::as_str) == Some("nested");
+                            found_in_mapping = next.get("type").and_then(Value::as_str) == Some("nested");
+                            break;
                         }
                         if let Some(p) = next.get("properties").cloned() {
                             cur = p;
-                        } else { return false; }
+                        } else {
+                            break;
+                        }
+                    }
+                    if found_in_mapping {
+                        return true;
+                    }
+                    // #3640: also consult live schema for dynamically-templated
+                    // `nested` fields not present in static `index_mappings`.
+                    if let Some(schema) = hit_schema {
+                        let mut cur_fields: &[FieldConfig] = &schema.fields;
+                        for (i, seg) in segs.iter().enumerate() {
+                            let Some(next) = cur_fields.iter().find(|f| f.name == *seg) else {
+                                return false;
+                            };
+                            if i == last {
+                                return matches!(next.field_type, FieldType::Nested);
+                            }
+                            cur_fields = &next.fields;
+                        }
                     }
                     false
                 };
@@ -21624,24 +22101,38 @@ async fn search_impl(
                 // no nested ancestor exists. Walks the mapping properties
                 // tree segment by segment.
                 let nested_ancestor = |field: &str| -> Option<(String, String)> {
-                    let root_props = mapping_for_fields.as_ref()
-                        .and_then(|m| m.get("mappings").and_then(|mm| mm.get("properties")).or_else(|| m.get("properties")))
-                        .cloned()?;
                     let segs: Vec<&str> = field.split('.').collect();
                     if segs.len() < 2 { return None; }
-                    let mut cur = root_props;
                     let mut nested_at: Option<usize> = None;
-                    for (i, seg) in segs.iter().enumerate() {
-                        let next = cur.get(*seg).cloned()?;
-                        if next.get("type").and_then(Value::as_str) == Some("nested") {
-                            nested_at = Some(i);
-                            // Record the longest nested prefix found.
+                    if let Some(root_props) = mapping_for_fields.as_ref()
+                        .and_then(|m| m.get("mappings").and_then(|mm| mm.get("properties")).or_else(|| m.get("properties")))
+                        .cloned()
+                    {
+                        let mut cur = root_props;
+                        for (i, seg) in segs.iter().enumerate() {
+                            let Some(next) = cur.get(*seg).cloned() else { break };
+                            if next.get("type").and_then(Value::as_str) == Some("nested") {
+                                nested_at = Some(i);
+                            }
+                            if let Some(p) = next.get("properties").cloned() {
+                                cur = p;
+                            } else if i + 1 < segs.len() {
+                                break;
+                            }
                         }
-                        if let Some(p) = next.get("properties").cloned() {
-                            cur = p;
-                        } else if i + 1 < segs.len() {
-                            // Cannot descend further — abort.
-                            break;
+                    }
+                    if nested_at.is_none() {
+                        if let Some(schema) = hit_schema {
+                            let mut cur_fields: &[FieldConfig] = &schema.fields;
+                            for (i, seg) in segs.iter().enumerate() {
+                                let Some(next) = cur_fields.iter().find(|f| f.name == *seg) else {
+                                    break;
+                                };
+                                if matches!(next.field_type, FieldType::Nested) {
+                                    nested_at = Some(i);
+                                }
+                                cur_fields = &next.fields;
+                            }
                         }
                     }
                     let idx = nested_at?;
@@ -21839,8 +22330,73 @@ async fn search_impl(
                                 let Some(sub_fields) = spec.get("fields").and_then(Value::as_object) else { continue };
                                 for (sub_name, _sub_spec) in sub_fields {
                                     let full = format!("{}.{}", n, sub_name);
-                                    if !names.contains(&full) && !to_add.contains(&full) {
+                                    if wildcard_match(field_name, &full)
+                                        && !names.contains(&full)
+                                        && !to_add.contains(&full)
+                                    {
                                         to_add.push(full);
+                                    }
+                                }
+                            }
+                            // Also match declared multi-fields directly when a
+                            // dotted wildcard pattern (e.g. `title.*` or
+                            // `*.raw`) did not match the parent `title` itself.
+                            if field_name.contains('.') {
+                                fn collect_matching_declared_multi(
+                                    props: &serde_json::Map<String, Value>,
+                                    prefix: &str,
+                                    pattern: &str,
+                                    source: &Value,
+                                    names: &[String],
+                                    to_add: &mut Vec<String>,
+                                ) {
+                                    for (k, spec) in props {
+                                        let path = if prefix.is_empty() {
+                                            k.clone()
+                                        } else {
+                                            format!("{prefix}.{k}")
+                                        };
+                                        if let Some(sf) = spec.get("fields").and_then(Value::as_object) {
+                                            if get_source_value_by_path(source, &path).is_some() {
+                                                for sub_name in sf.keys() {
+                                                    let full = format!("{path}.{sub_name}");
+                                                    if wildcard_match(pattern, &full)
+                                                        && !names.contains(&full)
+                                                        && !to_add.contains(&full)
+                                                    {
+                                                        to_add.push(full);
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        if let Some(sub_props) =
+                                            spec.get("properties").and_then(Value::as_object)
+                                        {
+                                            collect_matching_declared_multi(
+                                                sub_props, &path, pattern, source, names, to_add,
+                                            );
+                                        }
+                                    }
+                                }
+                                if let Some(pobj) = root_props_v.as_object() {
+                                    collect_matching_declared_multi(
+                                        pobj, "", field_name, &h.source, &names, &mut to_add,
+                                    );
+                                }
+                            }
+                            names.extend(to_add);
+                        }
+                        if let Some(norms) = hit_normalizers {
+                            let mut to_add: Vec<String> = Vec::new();
+                            for mf in norms.multi_field_paths() {
+                                if let Some(dot) = mf.rfind('.') {
+                                    let base = &mf[..dot];
+                                    if get_source_value_by_path(&h.source, base).is_some()
+                                        && wildcard_match(field_name, mf)
+                                        && !names.iter().any(|n| n == mf)
+                                        && !to_add.iter().any(|n| n == mf)
+                                    {
+                                        to_add.push(mf.to_string());
                                     }
                                 }
                             }
@@ -21879,9 +22435,40 @@ async fn search_impl(
                             .map(|o| !o.is_empty())
                             .unwrap_or(false);
                         if !has_any_props {
+                            let schema_has_keyword_child = |path: &str| -> Option<bool> {
+                                let schema = hit_schema?;
+                                fn find_field<'a>(
+                                    fields: &'a [FieldConfig],
+                                    path: &str,
+                                ) -> Option<&'a FieldConfig> {
+                                    if let Some(fc) = fields.iter().find(|f| f.name == path) {
+                                        return Some(fc);
+                                    }
+                                    let (head, tail) = path.split_once('.')?;
+                                    let parent = fields.iter().find(|f| f.name == head)?;
+                                    find_field(&parent.fields, tail)
+                                }
+                                let fc = find_field(&schema.fields, path)?;
+                                Some(
+                                    fc.fields.iter().any(|m| {
+                                        m.name == "keyword"
+                                            && matches!(m.field_type, FieldType::Keyword)
+                                    }),
+                                )
+                            };
                             let mut to_add: Vec<String> = Vec::new();
                             for n in &names {
                                 if n.ends_with(".keyword") { continue; }
+                                if hit_normalizers.is_some_and(|nm| nm.get(n).is_some()) {
+                                    continue;
+                                }
+                                // If the live schema already mapped `n` (e.g.
+                                // via a dynamic template into a keyword or
+                                // text without `.keyword`), follow the live
+                                // schema rather than leaking a fake `.keyword`.
+                                if schema_has_keyword_child(n) == Some(false) {
+                                    continue;
+                                }
                                 let kw_name = format!("{}.keyword", n);
                                 if names.contains(&kw_name) || to_add.contains(&kw_name) { continue; }
                                 let raw = get_source_value_by_path(&h.source, n);
@@ -22178,23 +22765,56 @@ async fn search_impl(
                                 get_source_value_by_path(&h.source, name)
                             }
                         };
-                        // `.keyword` synthetic multi-field: when the
-                        // requested name ends in `.keyword` and there's
-                        // no actual value at that path, fall back to
-                        // the parent scalar string's value (mirrors ES
-                        // dynamic mapping auto-created keyword
-                        // sub-fields).
-                        let raw = if raw.is_none() && name.ends_with(".keyword") {
-                            let base = &name[..name.len() - ".keyword".len()];
-                            let base_val = get_source_value_by_path(&h.source, base);
-                            match base_val {
-                                Some(Value::String(s)) => Some(Value::String(s)),
-                                Some(Value::Array(arr))
-                                    if arr.iter().all(|v| matches!(v, Value::String(_))) =>
-                                {
+                        // Multi-field resolution: when the requested name is
+                        // `<base>.keyword`, a normalized multi-field (e.g.
+                        // `title.raw`, including dynamic-template multi-fields),
+                        // or a declared non-`token_count` multi-field under
+                        // `fields`, fall back to the parent value in `_source`.
+                        let raw = if raw.is_none() && name.contains('.') {
+                            let multi_base = if let Some(base) = name.strip_suffix(".keyword") {
+                                Some(base)
+                            } else if hit_normalizers.is_some_and(|n| n.is_multi_field(name)) {
+                                name.rfind('.').map(|dot| &name[..dot])
+                            } else {
+                                name.rfind('.').and_then(|dot| {
+                                    let base = &name[..dot];
+                                    let sub = &name[dot + 1..];
+                                    let sub_type = mapping_for_fields.as_ref().and_then(|m| {
+                                        let root = m
+                                            .get("mappings")
+                                            .and_then(|mm| mm.get("properties"))
+                                            .or_else(|| m.get("properties"))?;
+                                        let segs: Vec<&str> = base.split('.').collect();
+                                        let mut cur = root;
+                                        for (i, seg) in segs.iter().enumerate() {
+                                            let next = cur.get(*seg)?;
+                                            if i == segs.len() - 1 {
+                                                return next
+                                                    .get("fields")?
+                                                    .get(sub)?
+                                                    .get("type")
+                                                    .and_then(Value::as_str);
+                                            }
+                                            cur = next.get("properties")?;
+                                        }
+                                        None
+                                    })?;
+                                    (sub_type != "token_count").then_some(base)
+                                })
+                            };
+                            if let Some(base) = multi_base {
+                                let base_val = get_source_value_by_path(&h.source, base);
+                                match base_val {
+                                    Some(Value::String(s)) => Some(Value::String(s)),
                                     Some(Value::Array(arr))
+                                        if arr.iter().all(|v| matches!(v, Value::String(_))) =>
+                                    {
+                                        Some(Value::Array(arr))
+                                    }
+                                    _ => None,
                                 }
-                                _ => None,
+                            } else {
+                                None
                             }
                         } else {
                             raw
@@ -22265,6 +22885,18 @@ async fn search_impl(
                         // is the number array — including `"_source": false`,
                         // where the engine keeps the packed source on purpose.
                         let raw = raw.map(expand_packed_embedding_value);
+                        // #3640: ES `fields` returns the normalized doc value
+                        // for a normalized keyword field (and applies
+                        // `ignore_above` to the normalized term), while
+                        // `_source` keeps the original unnormalized string.
+                        let field_normalizer = hit_normalizers.and_then(|n| {
+                            n.get(name)
+                                .or_else(|| alias_tgt.and_then(|t| n.get(t)))
+                        });
+                        let raw = match (raw, field_normalizer) {
+                            (Some(v), Some(norm)) => Some(norm.normalize_json(&v)),
+                            (raw, _) => raw,
+                        };
                         let arr_raw: Vec<Value> = match raw {
                             Some(Value::Array(a)) => a,
                             Some(Value::Null) | None => continue,
@@ -22480,6 +23112,8 @@ async fn search_impl(
                             fn wrap_nested_element(
                                 src: &Value,
                                 props: &Value,
+                                prefix: &str,
+                                normalizers: Option<&xerj_common::normalizer::KeywordNormalizers>,
                             ) -> Value {
                                 let Some(obj) = src.as_object() else {
                                     return Value::Array(vec![src.clone()]);
@@ -22490,14 +23124,34 @@ async fn search_impl(
                                     let ftype = spec.and_then(|s| s.get("type")).and_then(Value::as_str).unwrap_or("");
                                     let sub_props = spec.and_then(|s| s.get("properties")).cloned().unwrap_or(Value::Null);
                                     let sub_fields = spec.and_then(|s| s.get("fields")).and_then(Value::as_object);
+                                    let child_prefix = if prefix.is_empty() {
+                                        k.clone()
+                                    } else {
+                                        format!("{prefix}.{k}")
+                                    };
 
                                     if ftype == "nested" {
                                         // Inner nested → emit as array
                                         // of recursively wrapped
                                         // objects.
                                         let arr: Vec<Value> = match v {
-                                            Value::Array(a) => a.iter().map(|el| wrap_nested_element(el, &sub_props)).collect(),
-                                            other => vec![wrap_nested_element(other, &sub_props)],
+                                            Value::Array(a) => a
+                                                .iter()
+                                                .map(|el| {
+                                                    wrap_nested_element(
+                                                        el,
+                                                        &sub_props,
+                                                        &child_prefix,
+                                                        normalizers,
+                                                    )
+                                                })
+                                                .collect(),
+                                            other => vec![wrap_nested_element(
+                                                other,
+                                                &sub_props,
+                                                &child_prefix,
+                                                normalizers,
+                                            )],
                                         };
                                         out.insert(k.clone(), Value::Array(arr));
                                         continue;
@@ -22510,15 +23164,28 @@ async fn search_impl(
                                         // (text/keyword), surface
                                         // `<k>.keyword` siblings if
                                         // declared via `fields: {…}`.
-                                        let value_arr = match v {
+                                        let raw_arr = match v {
                                             Value::Array(a) => Value::Array(a.clone()),
                                             other => Value::Array(vec![other.clone()]),
                                         };
-                                        out.insert(k.clone(), value_arr.clone());
+                                        let leaf_val = match normalizers
+                                            .and_then(|n| n.get(&child_prefix))
+                                        {
+                                            Some(norm) => norm.normalize_json(&raw_arr),
+                                            None => raw_arr.clone(),
+                                        };
+                                        out.insert(k.clone(), leaf_val);
                                         if let Some(sf) = sub_fields {
                                             for (sub_name, _sub_spec) in sf {
                                                 let key = format!("{}.{}", k, sub_name);
-                                                out.insert(key, value_arr.clone());
+                                                let mf_path = format!("{child_prefix}.{sub_name}");
+                                                let mf_val = match normalizers
+                                                    .and_then(|n| n.get(&mf_path))
+                                                {
+                                                    Some(norm) => norm.normalize_json(&raw_arr),
+                                                    None => raw_arr.clone(),
+                                                };
+                                                out.insert(key, mf_val);
                                             }
                                         }
                                         continue;
@@ -22530,7 +23197,12 @@ async fn search_impl(
                                         // wrap_nested_element to
                                         // continue distinguishing inner
                                         // children.
-                                        let inner = wrap_nested_element(v, &sub_props);
+                                        let inner = wrap_nested_element(
+                                            v,
+                                            &sub_props,
+                                            &child_prefix,
+                                            normalizers,
+                                        );
                                         out.insert(k.clone(), inner);
                                         continue;
                                     }
@@ -22584,6 +23256,14 @@ async fn search_impl(
                                     let extra: Vec<(String, Value)> = sink.iter()
                                         .filter_map(|(kk, vv)| {
                                             if kk.ends_with(".keyword") { return None; }
+                                            let full_kk = if prefix.is_empty() {
+                                                kk.clone()
+                                            } else {
+                                                format!("{prefix}.{kk}")
+                                            };
+                                            if normalizers.is_some_and(|n| n.get(&full_kk).is_some()) {
+                                                return None;
+                                            }
                                             let arr = vv.as_array()?;
                                             if arr.is_empty() || !arr.iter().all(|x| matches!(x, Value::String(_))) {
                                                 return None;
@@ -22594,9 +23274,27 @@ async fn search_impl(
                                         })
                                         .collect();
                                     for (kk, vv) in sink {
+                                        let full_kk = if prefix.is_empty() {
+                                            kk.clone()
+                                        } else {
+                                            format!("{prefix}.{kk}")
+                                        };
+                                        let vv = match normalizers.and_then(|n| n.get(&full_kk)) {
+                                            Some(norm) => norm.normalize_json(&vv),
+                                            None => vv,
+                                        };
                                         out.insert(kk, vv);
                                     }
                                     for (kk, vv) in extra {
+                                        let full_kk = if prefix.is_empty() {
+                                            kk.clone()
+                                        } else {
+                                            format!("{prefix}.{kk}")
+                                        };
+                                        let vv = match normalizers.and_then(|n| n.get(&full_kk)) {
+                                            Some(norm) => norm.normalize_json(&vv),
+                                            None => vv,
+                                        };
                                         out.insert(kk, vv);
                                     }
                                 }
@@ -22604,7 +23302,8 @@ async fn search_impl(
                             }
                             let wrapped: Vec<Value> = arr.into_iter()
                                 .map(|el| {
-                                    let mut wrapped = wrap_nested_element(&el, &nested_props);
+                                    let mut wrapped =
+                                        wrap_nested_element(&el, &nested_props, name, hit_normalizers);
                                     if let (Some(filter), Value::Object(obj)) = (key_filter.as_ref(), &mut wrapped) {
                                         let keys: Vec<String> = obj.keys().cloned().collect();
                                         for k in keys {
@@ -22639,9 +23338,14 @@ async fn search_impl(
                             // doc).
                             let np_parts: Vec<&str> = nested_path.split('.').collect();
                             let walked = get_field_value_via_walk(&h.source, &np_parts);
-                            let literal = h.source.as_object()
-                                .and_then(|o| o.get(&nested_path))
-                                .cloned();
+                            let literal = if nested_path.contains('.') {
+                                h.source
+                                    .as_object()
+                                    .and_then(|o| o.get(&nested_path))
+                                    .cloned()
+                            } else {
+                                None
+                            };
                             let nested_raw = match (walked, literal) {
                                 (Some(Value::Array(a)), Some(Value::Array(b))) => {
                                     let mut m = a; m.extend(b); Value::Array(m)
@@ -22670,9 +23374,24 @@ async fn search_impl(
                             while parent_arr.len() < elements.len() {
                                 parent_arr.push(Value::Object(serde_json::Map::new()));
                             }
+                            let sub_norm = hit_normalizers.and_then(|n| n.get(name));
+                            let sub_is_multi = hit_normalizers.is_some_and(|n| n.is_multi_field(name));
                             for (i, elem) in elements.iter().enumerate() {
-                                let sub_val = elem.get(&sub_path).cloned();
+                                let sub_val = get_source_value_by_path(elem, &sub_path).or_else(|| {
+                                    if let Some(base) = sub_path.strip_suffix(".keyword") {
+                                        return get_source_value_by_path(elem, base);
+                                    }
+                                    if sub_is_multi {
+                                        let dot = sub_path.rfind('.')?;
+                                        return get_source_value_by_path(elem, &sub_path[..dot]);
+                                    }
+                                    None
+                                });
                                 if let Some(v) = sub_val {
+                                    let v = match sub_norm {
+                                        Some(norm) => norm.normalize_json(&v),
+                                        None => v,
+                                    };
                                     let as_array = match v {
                                         Value::Array(a) => Value::Array(a),
                                         other => Value::Array(vec![other]),
@@ -22696,7 +23415,12 @@ async fn search_impl(
 
                 // docvalue_fields.
                 if !docvalue_fields.is_empty() {
-                    if let Some(dv) = build_docvalue_fields(&h.source, &docvalue_fields) {
+                    if let Some(dv) = build_docvalue_fields(
+                        &h.source,
+                        &docvalue_fields,
+                        hit_normalizers,
+                        &alias_map,
+                    ) {
                         fmap.extend(dv);
                     }
                 }
@@ -22781,9 +23505,28 @@ async fn search_impl(
                         let target_via_alias = alias_map.get(&cf.field);
                         let raw = get_source_value_by_path(&h.source, &cf.field)
                             .or_else(|| target_via_alias.and_then(|t| get_source_value_by_path(&h.source, t)))
-                            .or_else(|| get_source_value_by_path(&h.source, &response_key));
+                            .or_else(|| get_source_value_by_path(&h.source, &response_key))
+                            .or_else(|| {
+                                if let Some(base) = cf.field.strip_suffix(".keyword") {
+                                    return get_source_value_by_path(&h.source, base);
+                                }
+                                if hit_normalizers.is_some_and(|n| n.is_multi_field(&cf.field)) {
+                                    let dot = cf.field.rfind('.')?;
+                                    return get_source_value_by_path(&h.source, &cf.field[..dot]);
+                                }
+                                None
+                            });
                         if let Some(raw) = raw {
                             let raw = expand_packed_embedding_value(raw);
+                            let collapse_norm = hit_normalizers.and_then(|n| {
+                                n.get(&cf.field)
+                                    .or_else(|| target_via_alias.and_then(|t| n.get(t)))
+                                    .or_else(|| n.get(&response_key))
+                            });
+                            let raw = match collapse_norm {
+                                Some(norm) => norm.normalize_json(&raw),
+                                None => raw,
+                            };
                             let arr = match raw {
                                 Value::Array(a) => a,
                                 Value::Null => vec![],
@@ -22956,7 +23699,13 @@ async fn search_impl(
 
             // Build inner_hits if configured.
             let mut hit_inner_hits = if !inner_hits_config.is_null() {
-                let ih = build_inner_hits(&h.source, &h.id, &idx_name, &inner_hits_config);
+                let ih = build_inner_hits(
+                    &h.source,
+                    &h.id,
+                    &idx_name,
+                    &inner_hits_config,
+                    hit_normalizers,
+                );
                 if ih.is_null() || (ih.is_object() && ih.as_object().map(|o| o.is_empty()).unwrap_or(true)) {
                     None
                 } else {
@@ -22987,6 +23736,7 @@ async fn search_impl(
                     } else {
                         None
                     },
+                    hit_normalizers,
                 ));
             }
 
@@ -26282,9 +27032,59 @@ fn es_properties_to_fields(
             .and_then(Value::as_bool)
             .unwrap_or(true);
 
+        // #3308: `analyzer`: a per-field analyzer on a text field. The
+        // name was accepted and echoed back by `GET _mapping` since
+        // forever, but never read: the segment writer, the memtable and
+        // the query projection all analysed with the index default or
+        // `standard`. Record the declared name on the field so the engine
+        // can honour it. An unknown name is refused by the engine against
+        // the live registry (create / `PUT _mapping`), which is the only
+        // place the custom analyzers of this index exist, so this parser
+        // cannot know them yet.
+        //
+        // Only text fields take an analyzer. Other types keep the
+        // historical leniency: `token_count` legitimately declares one
+        // in ES and this build maps it to `Object`, so rejecting here
+        // would break the conformance suite for a type with no per-field
+        // analysis at all.
+        if let Some(analyzer) = field_def.get("analyzer") {
+            let name = analyzer.as_str().ok_or_else(|| {
+                format!("analyzer for field [{field_name}] must be a string, got {analyzer}")
+            })?;
+            if native_type == FieldType::Text {
+                fc.options.analyzer = Some(name.to_string());
+            }
+        }
+
         // Handle copy_to: store the target field in a special null_value marker.
         if let Some(copy_target) = field_def.get("copy_to").and_then(Value::as_str) {
             fc.options.null_value = Some(Value::String(format!("__copy_to__:{}", copy_target)));
+        }
+
+        // #3640: carry dynamic-child disablement guards (`enabled: false`,
+        // `dynamic: false`/`"strict"`, or opaque non-object types like
+        // `flattened`/`flat_object`/`geo_shape` that collapse onto
+        // `FieldType::Object`) onto `FieldOptions::es_mapping` so dynamic
+        // schema evolution fast-rejects sub-key merging on the read-lock path.
+        if matches!(native_type, FieldType::Object | FieldType::Nested) {
+            let disabled = field_def.get("enabled").and_then(Value::as_bool) == Some(false)
+                || matches!(field_def.get("dynamic"), Some(Value::Bool(false)))
+                || matches!(
+                    field_def.get("dynamic"),
+                    Some(Value::String(s)) if s == "false" || s == "strict"
+                )
+                || (native_type == FieldType::Object && es_type != "object");
+            if disabled {
+                let mut guard_map = serde_json::Map::new();
+                guard_map.insert("type".to_string(), Value::String(es_type.to_string()));
+                if let Some(enabled) = field_def.get("enabled") {
+                    guard_map.insert("enabled".to_string(), enabled.clone());
+                }
+                if let Some(dynamic) = field_def.get("dynamic") {
+                    guard_map.insert("dynamic".to_string(), dynamic.clone());
+                }
+                fc.options.es_mapping = Some(Value::Object(guard_map));
+            }
         }
 
         // `semantic_text` — auto-embed on ingest. Attach an EmbeddingConfig so
@@ -26424,9 +27224,45 @@ fn resolve_field_normalizer(
     }
 }
 
-/// A `normalizer` inside a `dynamic_templates` mapping must resolve too
-/// (#3513), checked at create and put-mapping against the same `analysis`
-/// block as `properties`, so a template cannot carry a name nothing applies.
+fn validate_template_mapping_normalizers(
+    template_name: &str,
+    field_label: &str,
+    mapping: &Value,
+    analysis: Option<&Value>,
+) -> Result<(), String> {
+    if let Some(normalizer) = mapping.get("normalizer").filter(|v| !v.is_null()) {
+        // In ES, omitting `type` or setting `{dynamic_type}` on a string maps
+        // to `text`, which rejects `normalizer`; only explicit `type: keyword`
+        // accepts a normalizer (#3640).
+        let es_type = match mapping.get("type").and_then(Value::as_str) {
+            None | Some("{dynamic_type}") => "text",
+            Some(t) => t,
+        };
+        resolve_field_normalizer(field_label, es_type, normalizer, analysis).map_err(|reason| {
+            reason.replacen(
+                "Failed to parse mapping: ",
+                &format!("Failed to parse mapping: dynamic template [{template_name}]: "),
+                1,
+            )
+        })?;
+    }
+    if let Some(sub_fields) = mapping.get("fields").and_then(Value::as_object) {
+        for (sub_name, sub_mapping) in sub_fields {
+            validate_template_mapping_normalizers(template_name, sub_name, sub_mapping, analysis)?;
+        }
+    }
+    if let Some(sub_props) = mapping.get("properties").and_then(Value::as_object) {
+        for (sub_name, sub_mapping) in sub_props {
+            validate_template_mapping_normalizers(template_name, sub_name, sub_mapping, analysis)?;
+        }
+    }
+    Ok(())
+}
+
+/// A `normalizer` inside a `dynamic_templates` mapping (including `fields`
+/// multi-fields and nested `properties`) must resolve too (#3513, #3640),
+/// checked at create and put-mapping against the same `analysis` block as
+/// `properties`, so a template cannot carry a name nothing applies.
 fn validate_dynamic_template_normalizers(
     mappings: &Value,
     analysis: Option<&Value>,
@@ -26442,28 +27278,62 @@ fn validate_dynamic_template_normalizers(
             let Some(mapping) = spec.get("mapping") else {
                 continue;
             };
-            let Some(normalizer) = mapping.get("normalizer").filter(|v| !v.is_null()) else {
-                continue;
-            };
-            // ES leaves `type` unset (or `{dynamic_type}`) to mean "the
-            // detected type"; only a string can become a keyword, so those
-            // are checked as keyword.
-            let es_type = match mapping.get("type").and_then(Value::as_str) {
-                None | Some("{dynamic_type}") => "keyword",
-                Some(t) => t,
-            };
-            resolve_field_normalizer(template_name, es_type, normalizer, analysis).map_err(
-                |reason| {
-                    reason.replacen(
-                        "Failed to parse mapping: ",
-                        &format!("Failed to parse mapping: dynamic template [{template_name}]: "),
-                        1,
-                    )
-                },
-            )?;
+            validate_template_mapping_normalizers(template_name, template_name, mapping, analysis)?;
         }
     }
     Ok(())
+}
+
+/// #3308 review: `analyzer` on an existing text field cannot be added or
+/// changed by `PUT _mapping` (ES: "Cannot update parameter [analyzer]").
+/// Before this check the update was answered 200, the merged
+/// `es_mapping.json` echoed the new analyzer, and nothing applied it: the
+/// #3308 symptom on the update path. An unset analyzer and an explicit
+/// `default` are the same value; resending the current value is a no-op.
+///
+/// `stored_analyzer` is the analyzer the index's stored raw mapping
+/// (`es_mapping.json`, what GET _mapping returns) declares for this field.
+/// Indexes created before #3308 persisted `options.analyzer == None` even
+/// when the mapping said `english`, so the schema alone would refuse a
+/// client resending the exact mapping GET _mapping shows (#3316 round-2
+/// review). The schema's value wins when it is set; otherwise the stored
+/// declaration stands in for it.
+fn analyzer_update_conflict(
+    existing: &FieldConfig,
+    stored_analyzer: Option<&str>,
+    update: &FieldConfig,
+) -> Option<String> {
+    if existing.field_type != FieldType::Text || update.field_type != FieldType::Text {
+        return None;
+    }
+    let current = existing
+        .options
+        .analyzer
+        .as_deref()
+        .or(stored_analyzer)
+        .unwrap_or("default");
+    let requested = update.options.analyzer.as_deref().unwrap_or("default");
+    if current != requested {
+        return Some(format!(
+            "Mapper for [{}] conflicts with existing mapper:\n\tCannot update parameter \
+             [analyzer] from [{current}] to [{requested}]",
+            update.name,
+        ));
+    }
+    None
+}
+
+/// The `analyzer` a stored raw ES mapping declares for a (possibly dotted)
+/// field path. Each path segment is looked up under `properties` (object
+/// fields) or `fields` (multi-fields), matching how mappings are stored.
+fn stored_mapping_analyzer<'a>(mapping: &'a Value, field: &str) -> Option<&'a str> {
+    let mut node = mapping;
+    for segment in field.split('.') {
+        node = ["properties", "fields"]
+            .iter()
+            .find_map(|key| node.get(*key).and_then(|children| children.get(segment)))?;
+    }
+    node.get("analyzer").and_then(Value::as_str)
 }
 
 /// ES refuses to change a keyword field's normalizer on put-mapping (#3513):
@@ -27709,14 +28579,30 @@ pub fn schema_to_es_properties(schema: &Schema) -> serde_json::Map<String, Value
             (FieldType::Date, Some(xerj_common::types::DatePrecision::Nanos)) => "date_nanos",
             (ft, _) => native_type_to_es(ft),
         };
-        let mut field_obj = serde_json::Map::new();
-        field_obj.insert("type".to_string(), Value::String(es_type.to_string()));
+        // #3640: when a dynamic template created this field, start from its
+        // resolved ES mapping so declared ES types (`integer`, `meta`,
+        // `doc_values: false`, etc.) survive round-trips in `GET _mapping`.
+        let mut field_obj = match field.options.es_mapping.as_ref().and_then(Value::as_object) {
+            Some(saved) => saved.clone(),
+            None => serde_json::Map::new(),
+        };
+        if !field_obj.contains_key("type") {
+            field_obj.insert("type".to_string(), Value::String(es_type.to_string()));
+        }
         if let Some(n) = field.options.ignore_above {
-            field_obj.insert("ignore_above".to_string(), Value::Number(n.into()));
+            field_obj
+                .entry("ignore_above".to_string())
+                .or_insert_with(|| Value::Number(n.into()));
         }
         // #3513: a keyword a dynamic template gave a normalizer.
         if let Some(n) = &field.options.normalizer {
             field_obj.insert("normalizer".to_string(), Value::String(n.name.clone()));
+        }
+        // #3308: render a declared per-field analyzer so a schema-derived
+        // mapping round-trips (explicit mappings are echoed from the stored
+        // blob instead, so they never needed this).
+        if let Some(a) = &field.options.analyzer {
+            field_obj.insert("analyzer".to_string(), Value::String(a.clone()));
         }
         if !field.fields.is_empty() {
             let sub_schema = Schema {
@@ -28644,30 +29530,18 @@ pub async fn count_docs(
             }
             out
         };
-        // Alias filters, collected from the selector AS WRITTEN. Expanding an
-        // alias to its members and summing their raw document counts answers
-        // the unfiltered corpus — for a filtered alias that is not a smaller
-        // wrong answer than before, it is a LARGER one, and it made `_count`
-        // disagree with `_search` in the opposite direction. A filtered alias
-        // is the usual poor-man's document boundary, so the count has to be of
-        // what the alias exposes.
-        let mut alias_filters: Vec<Value> = Vec::new();
-        for part in index.split(',').map(str::trim) {
-            for entry in state.engine.aliases.iter() {
-                if entry.key() != part {
-                    continue;
-                }
-                for backing in entry.value().iter() {
-                    if let Some(meta) = state.engine.index_alias_metadata.get(backing) {
-                        if let Some(filter) = meta.get(part).and_then(|v| v.get("filter")).cloned()
-                        {
-                            alias_filters.push(filter);
-                        }
-                    }
-                }
-            }
-        }
-        let has_query = !alias_filters.is_empty()
+        // Alias filters, one list per member (#3065), collected from the
+        // selector AS WRITTEN. Expanding an alias to its members and summing
+        // their raw document counts answers the unfiltered corpus — for a
+        // filtered alias that is not a smaller wrong answer than before, it
+        // is a LARGER one, and it made `_count` disagree with `_search` in
+        // the opposite direction. A filtered alias is the usual poor-man's
+        // document boundary, so the count has to be of what the alias
+        // exposes — each member's own slice, not every member filtered by
+        // every other member's filter.
+        let member_alias_filters =
+            collect_alias_filters_by_member(&state, index.split(',').map(str::trim));
+        let has_query = !member_alias_filters.is_empty()
             || min_score.is_some()
             || body
                 .as_ref()
@@ -28696,6 +29570,10 @@ pub async fn count_docs(
         let mut successful: u64 = 0;
         let mut shard_failures: Vec<Value> = Vec::new();
         let mut first_error: Option<Value> = None;
+        // `_search` rewrites `match` on keyword/numeric/boolean fields
+        // against the union of the target mappings; `_count` does the
+        // same so the two endpoints agree (#3171).
+        let wanted_refs: Vec<&str> = wanted.iter().map(|s| s.as_str()).collect();
         for ix_name in &wanted {
             let Ok(idx) = state.engine.get_index(ix_name) else {
                 continue;
@@ -28706,11 +29584,11 @@ pub async fn count_docs(
                     .and_then(|b| b.get("query"))
                     .cloned()
                     .unwrap_or(json!({ "match_all": {} }));
-                if !alias_filters.is_empty() {
+                if let Some(filters) = member_alias_filters.get(ix_name) {
                     query_val = json!({
                         "bool": {
                             "must": [query_val],
-                            "filter": alias_filters.clone(),
+                            "filter": filters,
                         }
                     });
                 }
@@ -28719,6 +29597,9 @@ pub async fn count_docs(
                 // `_search` counts correctly (the parser sees the raw lookup
                 // object and rejects it).
                 resolve_terms_lookups(&mut query_val, &state).await;
+                // Rewrite `match` on keyword/numeric/boolean fields exactly
+                // as `_search` does, or `_count` and `_search` disagree.
+                rewrite_exact_value_matches(&state, &wanted_refs, &mut query_val);
                 let search_body = json!({ "query": query_val, "size": 0, "from": 0 });
                 // A body that does not parse is not per-index: it is the same
                 // 400 the single-index arm returns, for the same reason.
@@ -28818,6 +29699,9 @@ pub async fn count_docs(
         // coordination step, and `_count` must match or it silently returns 0
         // where `_search` returns the real total.
         resolve_terms_lookups(&mut query_val, &state).await;
+        // Rewrite `match` on keyword/numeric/boolean fields exactly as
+        // `_search` does, or `_count` and `_search` disagree (#3171).
+        rewrite_exact_value_matches(&state, &[index.as_str()], &mut query_val);
         let search_body = json!({ "query": query_val, "size": 0, "from": 0 });
         match xerj_query::parse_request(&search_body) {
             Ok(mut req) => {
@@ -29081,10 +29965,10 @@ pub async fn mget_index(
             slots_by_index.entry(ix.as_str()).or_default().push(slot);
         }
         for (ix, slots) in slots_by_index {
-            let Ok((members, _filters)) = resolve_selector_with_filters(&state, ix).await else {
+            let Ok(members) = resolve_selector_with_filters(&state, ix).await else {
                 continue;
             };
-            let [(mname, midx)] = members.as_slice() else {
+            let [(mname, midx, _member_filters)] = members.as_slice() else {
                 continue;
             };
             let ids: Vec<&str> = slots.iter().map(|&s| entries[s].1.as_str()).collect();
@@ -29110,14 +29994,14 @@ pub async fn mget_index(
                 // `aliased.first()`, so a non-first member's doc reported
                 // `found:false` (class B).
                 let members = match resolve_selector_with_filters(&state, ix).await {
-                    Ok((m, _filters)) => m,
+                    Ok(m) => m,
                     Err(_) => {
                         docs.push(json!({ "_index": ix, "_id": id, "found": false }));
                         continue;
                     }
                 };
                 let mut hit = None;
-                for (mname, midx) in &members {
+                for (mname, midx, _) in &members {
                     if let Ok(Some(source)) = midx.get_document(id).await {
                         hit = Some((mname.clone(), midx.clone(), source));
                         break;
@@ -30763,6 +31647,101 @@ pub async fn get_aliases(State(state): State<AppState>) -> impl IntoResponse {
 // DELETE /{index}/_alias/{alias}
 // ─────────────────────────────────────────────────────────────────────────────
 
+/// Each alias member's `filter`, keyed by the concrete member index name
+/// (#3065). A filter belongs to the member it was declared on: collecting
+/// every member's filter into one list and ANDing it onto the query for all
+/// members silently drops documents from members that carry no filter (a
+/// two-member alias with a filter on one member answered only the filtered
+/// member's slice). Parts are the selector names as written, so an alias
+/// still resolves after expansion removed its name from the member list.
+fn collect_alias_filters_by_member<'a>(
+    state: &AppState,
+    parts: impl Iterator<Item = &'a str>,
+) -> HashMap<String, Vec<Value>> {
+    let mut by_member: HashMap<String, Vec<Value>> = HashMap::new();
+    for part in parts {
+        let part = part.trim();
+        if part.is_empty() {
+            continue;
+        }
+        if let Some(entry) = state.engine.aliases.get(part) {
+            for backing in entry.value().iter() {
+                if let Some(filter) = alias_filter_for(state, backing, part) {
+                    by_member.entry(backing.clone()).or_default().push(filter);
+                }
+            }
+        }
+    }
+    by_member
+}
+
+/// AND a member's alias filters onto a parsed query as `filter` clauses
+/// (#3065). ES semantics: alias filters are unscored pre-filters applied
+/// before the main query, so `bool.filter` (not `bool.must`) is the wrapper.
+/// This matters for knn queries, where `bool.filter` pre-filters and
+/// `bool.must` post-filters.
+fn apply_alias_filters(
+    base: xerj_query::ast::QueryNode,
+    filters: &[xerj_query::ast::QueryNode],
+) -> xerj_query::ast::QueryNode {
+    if filters.is_empty() {
+        return base;
+    }
+    xerj_query::ast::QueryNode::Bool {
+        must: vec![base],
+        should: vec![],
+        must_not: vec![],
+        filter: filters.to_vec(),
+        minimum_should_match: None,
+    }
+}
+
+/// Parse one member's alias filters into query nodes (#3065). A malformed
+/// filter is the same 400 the combined query used to produce at parse time,
+/// before any member is searched.
+fn parse_alias_filters(
+    filters: &[Value],
+) -> std::result::Result<Vec<xerj_query::ast::QueryNode>, xerj_common::XerjError> {
+    let mut parsed = Vec::with_capacity(filters.len());
+    for filter in filters {
+        parsed.push(
+            xerj_query::parse_query(filter)
+                .map_err(|e| xerj_common::XerjError::invalid_query(e.to_string()))?,
+        );
+    }
+    Ok(parsed)
+}
+
+/// Inject a filter as the default `background_filter` on every
+/// `significant_terms` / `significant_text` clause so their `bg_count` is
+/// computed against the alias-filtered background instead of the full index.
+/// Per member (#3065): each member's aggs see only its own filter.
+fn inject_alias_bg_filter(v: &mut Value, filter: &Value) {
+    match v {
+        Value::Object(obj) => {
+            for k in ["significant_terms", "significant_text"] {
+                if let Some(body_obj) = obj.get_mut(k).and_then(|x| x.as_object_mut()) {
+                    if !body_obj.contains_key("background_filter") {
+                        body_obj.insert("background_filter".into(), filter.clone());
+                    }
+                }
+            }
+            let keys: Vec<String> = obj.keys().cloned().collect();
+            for key in keys {
+                if let Some(child) = obj.get_mut(&key) {
+                    inject_alias_bg_filter(child, filter);
+                }
+            }
+        }
+        Value::Array(arr) => {
+            for item in arr {
+                inject_alias_bg_filter(item, filter);
+            }
+        }
+        _ => {}
+    }
+}
+
 /// Resolve an index spec (single name, comma list, wildcard, `_all`, `*`)
 /// into the concrete set of existing index names, in stable order.
 /// The single index-selector resolver (#451). Every endpoint that used to
@@ -30771,33 +31750,20 @@ pub async fn get_aliases(State(state): State<AppState>) -> impl IntoResponse {
 /// here instead, so all sites agree on what a selector means.
 ///
 /// Returns each concrete member the selector names (an alias expands to ALL its
-/// members, #433) paired with its `Arc<Index>`, plus any alias `filter` clauses
-/// to AND into a query — the same shape `resolve_by_query_targets` uses on the
-/// write path (#450). A missing name propagates `index_not_found`, matching
+/// members, #433) paired with its `Arc<Index>` and that member's own alias
+/// `filter` clauses (#3065) — a filter belongs to the member it was declared
+/// on, so the filters ride with their member instead of one combined list.
+/// A missing name propagates `index_not_found`, matching
 /// ES's default `ignore_unavailable=false`.
 async fn resolve_selector_with_filters(
     state: &AppState,
     spec: &str,
 ) -> std::result::Result<
-    (
-        Vec<(String, std::sync::Arc<xerj_engine::Index>)>,
-        Vec<Value>,
-    ),
+    Vec<(String, std::sync::Arc<xerj_engine::Index>, Vec<Value>)>,
     xerj_common::XerjError,
 > {
     let names = resolve_index_selector(state, spec).await;
-    let mut alias_filters: Vec<Value> = Vec::new();
-    for part in spec.split(',').map(str::trim).filter(|s| !s.is_empty()) {
-        if let Some(entry) = state.engine.aliases.get(part) {
-            for backing in entry.value().iter() {
-                if let Some(meta) = state.engine.index_alias_metadata.get(backing) {
-                    if let Some(filter) = meta.get(part).and_then(|v| v.get("filter")).cloned() {
-                        alias_filters.push(filter);
-                    }
-                }
-            }
-        }
-    }
+    let by_member = collect_alias_filters_by_member(state, spec.split(','));
     let mut out = Vec::with_capacity(names.len());
     for name in &names {
         out.push((
@@ -30806,9 +31772,10 @@ async fn resolve_selector_with_filters(
                 .engine
                 .get_index(name)
                 .map_err(xerj_common::XerjError::from)?,
+            by_member.get(name).cloned().unwrap_or_default(),
         ));
     }
-    Ok((out, alias_filters))
+    Ok(out)
 }
 
 async fn resolve_index_selector(state: &AppState, spec: &str) -> Vec<String> {
@@ -32466,19 +33433,27 @@ async fn scroll_page_response(
                             obj.remove("__xy_collapse_group__");
                             obj.remove("__xy_collapse_spec__");
                             match (group, spec) {
-                                (Some(g), Some(s)) => Some(render_collapse_inner_hits(
-                                    g,
-                                    s,
-                                    &h.index,
-                                    rest_total_hits_as_int,
-                                    // The scroll continuation has no companion set
-                                    // in scope (it would need threading through
-                                    // ScrollContext); the unconditional passage
-                                    // sentinel strip still applies. Scroll+collapse
-                                    // companion stripping is a scoped remaining
-                                    // sub-case of #646.
-                                    None,
-                                )),
+                                (Some(g), Some(s)) => {
+                                    let scroll_norm = state
+                                        .engine
+                                        .get_index(&h.index)
+                                        .ok()
+                                        .map(|i| i.keyword_normalizers());
+                                    Some(render_collapse_inner_hits(
+                                        g,
+                                        s,
+                                        &h.index,
+                                        rest_total_hits_as_int,
+                                        // The scroll continuation has no companion set
+                                        // in scope (it would need threading through
+                                        // ScrollContext); the unconditional passage
+                                        // sentinel strip still applies. Scroll+collapse
+                                        // companion stripping is a scoped remaining
+                                        // sub-case of #646.
+                                        None,
+                                        scroll_norm.as_deref(),
+                                    ))
+                                }
                                 _ => None,
                             }
                         });
@@ -35433,43 +36408,17 @@ async fn msearch_impl(
             }
         }
 
-        // AND in any alias `filter` before parsing (#451 class C). msearch
-        // resolved the alias to its members and searched them directly, never
-        // reading `index_alias_metadata`, so a filtered alias — the standard
-        // poor-man's document boundary — leaked the documents it exists to hide
-        // (`_search` through the same alias honours it). Gathered keyed on the
-        // written alias name, exactly as `search_impl` and
-        // `resolve_by_query_targets` do.
-        {
-            let mut alias_filters: Vec<Value> = Vec::new();
-            for part in index_name
-                .split(',')
-                .map(str::trim)
-                .filter(|s| !s.is_empty())
-            {
-                if let Some(entry) = state.engine.aliases.get(part) {
-                    for backing in entry.value().iter() {
-                        if let Some(meta) = state.engine.index_alias_metadata.get(backing) {
-                            if let Some(filter) =
-                                meta.get(part).and_then(|v| v.get("filter")).cloned()
-                            {
-                                alias_filters.push(filter);
-                            }
-                        }
-                    }
-                }
-            }
-            if !alias_filters.is_empty() {
-                let existing = effective_body.get("query").cloned();
-                let merged = match existing {
-                    None => json!({ "bool": { "filter": alias_filters } }),
-                    Some(q) => json!({ "bool": { "must": [q], "filter": alias_filters } }),
-                };
-                if let Some(obj) = effective_body.as_object_mut() {
-                    obj.insert("query".to_string(), merged);
-                }
-            }
-        }
+        // Alias filters, one list per member (#3065), ANDed in per member at
+        // the fan-out below. msearch resolved the alias to its members and
+        // searched them directly, never reading `index_alias_metadata`, so a
+        // filtered alias — the standard poor-man's document boundary — leaked
+        // the documents it exists to hide (`_search` through the same alias
+        // honours it). Gathered keyed on the written alias name, exactly as
+        // `search_impl` and `resolve_by_query_targets` do — but a filter
+        // belongs to the member it was declared on, so the combined list
+        // used to hide the other members' documents instead.
+        let member_alias_filters =
+            collect_alias_filters_by_member(&state, index_name.split(',').map(str::trim));
 
         // Strip _index constraints BEFORE parsing so downstream FTS
         // doesn't try to score on a metadata field.
@@ -35579,6 +36528,27 @@ async fn msearch_impl(
                 .collect()
         };
 
+        // #3065: each member's alias filter, parsed up front so a malformed
+        // filter fails this item the way a malformed query does. Collected
+        // into a `Result` first: a parse failure must skip the whole
+        // sub-request, and `continue` inside the per-member loop would only
+        // skip that member and then run the request unfiltered, adding a
+        // second response and leaking the documents the alias hides.
+        let parsed_alias_filters: HashMap<String, Vec<xerj_query::ast::QueryNode>> =
+            match member_alias_filters
+                .iter()
+                .map(|(member, filters)| {
+                    parse_alias_filters(filters).map(|parsed| (member.clone(), parsed))
+                })
+                .collect::<Result<HashMap<String, Vec<xerj_query::ast::QueryNode>>, _>>()
+            {
+                Ok(parsed) => parsed,
+                Err(e) => {
+                    responses.push(ApiError::new(e).into_value());
+                    continue;
+                }
+            };
+
         let mut merged_hits: Vec<(String, xerj_query::executor::Hit)> = Vec::new();
         let mut total_count: u64 = 0;
         let mut total_relation = "eq";
@@ -35615,7 +36585,17 @@ async fn msearch_impl(
                 search_req.timeout_ms = Some(left);
             }
             semantic_skips.note_attempt();
-            match idx.search(&search_req).await {
+            // #3065: this member's own alias filter only, ANDed onto a
+            // per-member copy of the request; members without a filter run
+            // the request as written.
+            let filtered_req = parsed_alias_filters.get(idx_name).map(|filters| {
+                let mut r = search_req.clone();
+                let base = std::mem::replace(&mut r.query, xerj_query::ast::QueryNode::MatchAll);
+                r.query = apply_alias_filters(base, filters);
+                r
+            });
+            let req_ref = filtered_req.as_ref().unwrap_or(&search_req);
+            match idx.search(req_ref).await {
                 Ok(result) => {
                     // #2497: a search that stopped at its deadline returns
                     // partial hits; the item says so instead of reading as
@@ -37655,41 +38635,33 @@ async fn resolve_by_query_targets(
     spec: &str,
     user_query: Value,
 ) -> std::result::Result<
-    (Vec<std::sync::Arc<xerj_engine::Index>>, Vec<String>, Value),
+    Vec<(std::sync::Arc<xerj_engine::Index>, String, Value)>,
     xerj_common::XerjError,
 > {
     let member_names = resolve_index_selector(state, spec).await;
 
     // Alias filters are keyed on the name AS WRITTEN (the alias, not its
-    // expanded members) — mirror `search_impl`'s alias-filter path exactly.
-    let mut alias_filters: Vec<Value> = Vec::new();
-    for part in spec.split(',').map(str::trim).filter(|s| !s.is_empty()) {
-        if let Some(entry) = state.engine.aliases.get(part) {
-            for backing in entry.value().iter() {
-                if let Some(meta) = state.engine.index_alias_metadata.get(backing) {
-                    if let Some(filter) = meta.get(part).and_then(|v| v.get("filter")).cloned() {
-                        alias_filters.push(filter);
-                    }
-                }
-            }
-        }
-    }
-    let effective_query = if alias_filters.is_empty() {
-        user_query
-    } else {
-        json!({ "bool": { "must": [user_query], "filter": alias_filters } })
-    };
+    // expanded members) — mirror `search_impl`'s alias-filter path exactly —
+    // and each member gets only its OWN filter (#3065): ANDing every
+    // member's filter onto one shared query made a `_delete_by_query`
+    // through a partially filtered alias delete only the filtered member's
+    // slice. Each entry carries its member's effective query.
+    let member_alias_filters =
+        collect_alias_filters_by_member(state, spec.split(',').map(str::trim));
 
-    let mut indices = Vec::with_capacity(member_names.len());
+    let mut out = Vec::with_capacity(member_names.len());
     for name in &member_names {
-        indices.push(
-            state
-                .engine
-                .get_index(name)
-                .map_err(xerj_common::XerjError::from)?,
-        );
+        let idx = state
+            .engine
+            .get_index(name)
+            .map_err(xerj_common::XerjError::from)?;
+        let effective_query = match member_alias_filters.get(name) {
+            Some(filters) => json!({ "bool": { "must": [user_query.clone()], "filter": filters } }),
+            None => user_query.clone(),
+        };
+        out.push((idx, name.clone(), effective_query));
     }
-    Ok((indices, member_names, effective_query))
+    Ok(out)
 }
 
 /// Combine the per-member results of a fanned-out by-query into one response.
@@ -37832,29 +38804,32 @@ pub async fn delete_by_query(
     Query(params): Query<HashMap<String, String>>,
     Json(body): Json<DeleteByQueryBody>,
 ) -> impl IntoResponse {
-    // Fan the selector out to every member of a multi-index alias (#450), with
-    // any alias filter already ANDed into the query.
-    let (indices, index_names, effective_query) =
-        match resolve_by_query_targets(&state, &index, body.query.clone()).await {
-            Ok(t) => t,
-            Err(e) => return ApiError::new(e).into_response(),
-        };
+    // Fan the selector out to every member of a multi-index alias (#450), each
+    // with its own alias filter already ANDed into its query (#3065).
+    let targets = match resolve_by_query_targets(&state, &index, body.query.clone()).await {
+        Ok(t) => t,
+        Err(e) => return ApiError::new(e).into_response(),
+    };
 
-    // Validate the (alias-filter-ANDed) query once, up front, so a malformed
-    // body is an immediate 400 before a task is registered or any member is
-    // touched — the runner below re-parses per batch as the cursor advances.
+    // Validate each member's (alias-filter-ANDed) query once, up front, so a
+    // malformed body is an immediate 400 before a task is registered or any
+    // member is touched — the runner below re-parses per batch as the cursor
+    // advances.
     let scroll_size = body
         .scroll_size
         .unwrap_or(DEFAULT_BY_QUERY_SCROLL_SIZE)
         .clamp(1, 10_000) as usize;
-    let validation_body = json!({
-        "query": effective_query,
-        "size": scroll_size,
-        "from": 0,
-        "sort": [{ "_id": "asc" }],
-    });
-    if let Err(e) = xerj_query::parse_request(&validation_body) {
-        return ApiError::new(xerj_common::XerjError::invalid_query(e.to_string())).into_response();
+    for (_, _, query) in &targets {
+        let validation_body = json!({
+            "query": query,
+            "size": scroll_size,
+            "from": 0,
+            "sort": [{ "_id": "asc" }],
+        });
+        if let Err(e) = xerj_query::parse_request(&validation_body) {
+            return ApiError::new(xerj_common::XerjError::invalid_query(e.to_string()))
+                .into_response();
+        }
     }
 
     // ES defaults `wait_for_completion` to true (synchronous); only an
@@ -37866,8 +38841,14 @@ pub async fn delete_by_query(
     let handle = state.tasks.register("indices:data/write/delete/byquery");
 
     if state.engine.has_cluster() {
+        let index_names: Vec<String> = targets.iter().map(|(_, name, _)| name.clone()).collect();
+        let queries_by_index: HashMap<String, Value> = targets
+            .iter()
+            .map(|(_, name, query)| (name.clone(), query.clone()))
+            .collect();
         let parts = crate::cluster_shard::DeleteByQueryParts {
-            query: effective_query,
+            query: body.query.clone(),
+            queries_by_index,
             max_docs: body.max_docs,
             scroll_size,
         };
@@ -37885,7 +38866,6 @@ pub async fn delete_by_query(
         let task_key = handle.key().to_string();
         let spawned_key = task_key.clone();
         let tasks = state.tasks.clone();
-        let task_query = effective_query.clone();
         let task_max_docs = body.max_docs;
         // Detached, so no `index_guard` rule — and none is needed: the task
         // owns the already-authorized `Index` handles this request resolved,
@@ -37893,12 +38873,10 @@ pub async fn delete_by_query(
         // `xerj_engine::index_guard` for the contract a spawn that *can* reach
         // `Engine::get_index` has to follow instead.
         tokio::spawn(async move {
-            let mut results = Vec::with_capacity(indices.len());
-            for idx in indices {
-                results.push(
-                    pin_local_delete_by_query(idx, task_query.clone(), task_max_docs, scroll_size)
-                        .await,
-                );
+            let mut results = Vec::with_capacity(targets.len());
+            for (idx, _, query) in targets {
+                results
+                    .push(pin_local_delete_by_query(idx, query, task_max_docs, scroll_size).await);
             }
             tasks.complete(&spawned_key, aggregate_by_query_results(results, "deleted"));
             drop(handle);
@@ -37906,12 +38884,9 @@ pub async fn delete_by_query(
         return Json(json!({ "task": task_key })).into_response();
     }
 
-    let mut results = Vec::with_capacity(indices.len());
-    for idx in indices {
-        results.push(
-            pin_local_delete_by_query(idx, effective_query.clone(), body.max_docs, scroll_size)
-                .await,
-        );
+    let mut results = Vec::with_capacity(targets.len());
+    for (idx, _, query) in targets {
+        results.push(pin_local_delete_by_query(idx, query, body.max_docs, scroll_size).await);
     }
     drop(handle);
     by_query_response(aggregate_by_query_results(results, "deleted"))
@@ -38587,30 +39562,32 @@ pub async fn update_by_query(
     Json(body): Json<UpdateByQueryBody>,
 ) -> impl IntoResponse {
     let query_val = body.query.clone().unwrap_or(json!({ "match_all": {} }));
-    // Fan the selector out to every member of a multi-index alias (#450), with
-    // any alias filter already ANDed into the query.
-    let (indices, index_names, effective_query) =
-        match resolve_by_query_targets(&state, &index, query_val).await {
-            Ok(t) => t,
-            Err(e) => return ApiError::new(e).into_response(),
-        };
+    // Fan the selector out to every member of a multi-index alias (#450), each
+    // with its own alias filter already ANDed into its query (#3065).
+    let targets = match resolve_by_query_targets(&state, &index, query_val).await {
+        Ok(t) => t,
+        Err(e) => return ApiError::new(e).into_response(),
+    };
 
-    // Validate the (alias-filter-ANDed) query once, up front, so a malformed
-    // body is an immediate 400 before a task is registered or any member is
-    // touched — the runner below re-parses per batch as the cursor advances
-    // (#1022: same shape as `_delete_by_query`).
+    // Validate each member's (alias-filter-ANDed) query once, up front, so a
+    // malformed body is an immediate 400 before a task is registered or any
+    // member is touched — the runner below re-parses per batch as the cursor
+    // advances (#1022: same shape as `_delete_by_query`).
     let scroll_size = body
         .scroll_size
         .unwrap_or(DEFAULT_BY_QUERY_SCROLL_SIZE)
         .clamp(1, 10_000) as usize;
-    let validation_body = json!({
-        "query": effective_query,
-        "size": scroll_size,
-        "from": 0,
-        "sort": [{ "_id": "asc" }],
-    });
-    if let Err(e) = xerj_query::parse_request(&validation_body) {
-        return ApiError::new(xerj_common::XerjError::invalid_query(e.to_string())).into_response();
+    for (_, _, query) in &targets {
+        let validation_body = json!({
+            "query": query,
+            "size": scroll_size,
+            "from": 0,
+            "sort": [{ "_id": "asc" }],
+        });
+        if let Err(e) = xerj_query::parse_request(&validation_body) {
+            return ApiError::new(xerj_common::XerjError::invalid_query(e.to_string()))
+                .into_response();
+        }
     }
 
     // Optional painless script — when present, each matched hit's source is
@@ -38659,8 +39636,14 @@ pub async fn update_by_query(
     let handle = state.tasks.register("indices:data/write/update/byquery");
 
     if state.engine.has_cluster() {
+        let index_names: Vec<String> = targets.iter().map(|(_, name, _)| name.clone()).collect();
+        let queries_by_index: HashMap<String, Value> = targets
+            .iter()
+            .map(|(_, name, query)| (name.clone(), query.clone()))
+            .collect();
         let parts = crate::cluster_shard::UpdateByQueryParts {
-            query: effective_query,
+            query: body.query.clone().unwrap_or(json!({ "match_all": {} })),
+            queries_by_index,
             script,
             pipeline: pipeline_name,
             max_docs: body.max_docs,
@@ -38680,17 +39663,16 @@ pub async fn update_by_query(
         let task_key = handle.key().to_string();
         let spawned_key = task_key.clone();
         let tasks = state.tasks.clone();
-        let task_query = effective_query.clone();
         let task_max_docs = body.max_docs;
         // Same reasoning as the `_delete_by_query` spawn above: the task owns
         // the already-authorized `Index` handles and can reach no other index.
         tokio::spawn(async move {
-            let mut results = Vec::with_capacity(indices.len());
-            for idx in &indices {
+            let mut results = Vec::with_capacity(targets.len());
+            for (idx, _, query) in &targets {
                 results.push(
                     run_update_by_query(
                         idx,
-                        &task_query,
+                        query,
                         task_max_docs,
                         scroll_size,
                         script.clone(),
@@ -38705,12 +39687,12 @@ pub async fn update_by_query(
         return Json(json!({ "task": task_key })).into_response();
     }
 
-    let mut results = Vec::with_capacity(indices.len());
-    for idx in &indices {
+    let mut results = Vec::with_capacity(targets.len());
+    for (idx, _, query) in &targets {
         results.push(
             run_update_by_query(
                 idx,
-                &effective_query,
+                query,
                 body.max_docs,
                 scroll_size,
                 script.clone(),
@@ -39652,19 +40634,10 @@ pub async fn cat_count(
     // A filtered alias must count only the slice its filter admits (#451 class
     // C) — `stats().doc_count` is the whole backing index, so a filtered alias
     // leaked a count including the documents it exists to hide. Gathered keyed
-    // on the written alias name, as the other read paths do.
-    let mut alias_filters: Vec<Value> = Vec::new();
-    for part in index.split(',').map(str::trim).filter(|s| !s.is_empty()) {
-        if let Some(entry) = state.engine.aliases.get(part) {
-            for backing in entry.value().iter() {
-                if let Some(meta) = state.engine.index_alias_metadata.get(backing) {
-                    if let Some(filter) = meta.get(part).and_then(|v| v.get("filter")).cloned() {
-                        alias_filters.push(filter);
-                    }
-                }
-            }
-        }
-    }
+    // on the written alias name, as the other read paths do, one list per
+    // member (#3065): a filter belongs to the member it was declared on.
+    let member_alias_filters =
+        collect_alias_filters_by_member(&state, index.split(',').map(str::trim));
 
     let mut count: u64 = 0;
     for name in &names {
@@ -39677,14 +40650,12 @@ pub async fn cat_count(
             Ok(i) => i,
             Err(e) => return ApiError::new(xerj_common::XerjError::from(e)).into_response(),
         };
-        if alias_filters.is_empty() {
-            count += idx.stats().await.doc_count;
-        } else {
-            // Count only the filter-admitted documents.
-            let filter_query = if alias_filters.len() == 1 {
-                alias_filters[0].clone()
+        if let Some(filters) = member_alias_filters.get(name) {
+            // Count only the filter-admitted documents of this member.
+            let filter_query = if filters.len() == 1 {
+                filters[0].clone()
             } else {
-                json!({ "bool": { "filter": alias_filters.clone() } })
+                json!({ "bool": { "filter": filters } })
             };
             let body = json!({ "query": filter_query, "size": 0, "track_total_hits": true });
             let req = match xerj_query::parse_request(&body) {
@@ -39698,6 +40669,8 @@ pub async fn cat_count(
                 Ok(res) => count += res.total.value,
                 Err(e) => return ApiError::new(xerj_common::XerjError::from(e)).into_response(),
             }
+        } else {
+            count += idx.stats().await.doc_count;
         }
     }
 
@@ -44298,7 +45271,6 @@ async fn cat_segments_inner(
     // than 404ing, so an unknown selector is an empty listing.
     let members = resolve_selector_with_filters(&state, index)
         .await
-        .map(|(m, _filters)| m)
         .unwrap_or_default();
 
     let mut table = crate::cat::CatTable {
@@ -44321,7 +45293,7 @@ async fn cat_segments_inner(
         rows: Vec::new(),
     };
     let node_ip = "127.0.0.1";
-    for (idx_name, idx) in &members {
+    for (idx_name, idx, _) in &members {
         for seg in idx.segment_rows() {
             table.rows.push(vec![
                 crate::cat::CatCell::plain(idx_name.clone()),
@@ -46889,7 +47861,7 @@ async fn msearch_template_impl(
             .unwrap_or_else(|| "*".to_string());
 
         let params = tmpl_body.params.unwrap_or_default();
-        let mut search_body_val: Value = if let Some(source_val) = tmpl_body.source {
+        let search_body_val: Value = if let Some(source_val) = tmpl_body.source {
             let source_str = match &source_val {
                 Value::String(s) => s.clone(),
                 other => serde_json::to_string(other).unwrap_or_default(),
@@ -46936,39 +47908,13 @@ async fn msearch_template_impl(
             continue;
         }
 
-        // AND in any alias filter before parsing (#451 class C), same as
-        // `_msearch`: a filtered alias's document boundary must apply to the
-        // rendered template search too.
-        {
-            let mut alias_filters: Vec<Value> = Vec::new();
-            for part in index_name
-                .split(',')
-                .map(str::trim)
-                .filter(|s| !s.is_empty())
-            {
-                if let Some(entry) = state.engine.aliases.get(part) {
-                    for backing in entry.value().iter() {
-                        if let Some(meta) = state.engine.index_alias_metadata.get(backing) {
-                            if let Some(filter) =
-                                meta.get(part).and_then(|v| v.get("filter")).cloned()
-                            {
-                                alias_filters.push(filter);
-                            }
-                        }
-                    }
-                }
-            }
-            if !alias_filters.is_empty() {
-                let existing = search_body_val.get("query").cloned();
-                let merged = match existing {
-                    None => json!({ "bool": { "filter": alias_filters } }),
-                    Some(q) => json!({ "bool": { "must": [q], "filter": alias_filters } }),
-                };
-                if let Some(obj) = search_body_val.as_object_mut() {
-                    obj.insert("query".to_string(), merged);
-                }
-            }
-        }
+        // Alias filters, one list per member (#3065), ANDed in per member at
+        // the fan-out below, same as `_msearch`: a filtered alias's document
+        // boundary must apply to the rendered template search too — but a
+        // filter belongs to the member it was declared on, so the combined
+        // list used to hide the other members' documents instead.
+        let member_alias_filters =
+            collect_alias_filters_by_member(&state, index_name.split(',').map(str::trim));
 
         // Same request-time script guard as `_search`/`_msearch`, over the
         // same `GuardedField` set; the rendered template is user input and
@@ -47023,6 +47969,27 @@ async fn msearch_template_impl(
             }
         };
 
+        // #3065: each member's alias filter, parsed up front so a malformed
+        // filter fails this sub-request the way a malformed query does.
+        // Collected into a `Result` first: a parse failure must skip the
+        // whole sub-request, and `continue` inside the per-member loop would
+        // only skip that member and then run the request unfiltered, adding
+        // a second response and leaking the documents the alias hides.
+        let parsed_alias_filters: HashMap<String, Vec<xerj_query::ast::QueryNode>> =
+            match member_alias_filters
+                .iter()
+                .map(|(member, filters)| {
+                    parse_alias_filters(filters).map(|parsed| (member.clone(), parsed))
+                })
+                .collect::<Result<HashMap<String, Vec<xerj_query::ast::QueryNode>>, _>>()
+            {
+                Ok(parsed) => parsed,
+                Err(e) => {
+                    responses.push(ApiError::new(e).into_value());
+                    continue;
+                }
+            };
+
         let index_names: Vec<String> = if index_name == "*" || index_name == "_all" {
             state.engine.index_name_list()
         } else {
@@ -47058,7 +48025,17 @@ async fn msearch_template_impl(
                 }
             };
             semantic_skips.note_attempt();
-            match idx.search(&search_req).await {
+            // #3065: this member's own alias filter only, ANDed onto a
+            // per-member copy of the request; members without a filter run
+            // the request as written.
+            let filtered_req = parsed_alias_filters.get(idx_name).map(|filters| {
+                let mut r = search_req.clone();
+                let base = std::mem::replace(&mut r.query, xerj_query::ast::QueryNode::MatchAll);
+                r.query = apply_alias_filters(base, filters);
+                r
+            });
+            let req_ref = filtered_req.as_ref().unwrap_or(&search_req);
+            match idx.search(req_ref).await {
                 Ok(result) => {
                     if let Some(reason) = result.script_failure {
                         script_failure = Some(reason);
@@ -52447,20 +53424,28 @@ pub async fn eql_search(
     // Fan out to every member of a multi-index alias (#451 `_eql` arm):
     // eql_search used Engine::get_index -> aliased.first(), silently returning
     // only the first member's events. Search each member and merge the event
-    // lists, reporting the concrete member in `_index`. Resolve BEFORE building
-    // the request so any alias `filter` is ANDed into the query: a *filtered*
-    // alias is a document boundary (#451 class C, commit 170f41f2 closed this
-    // exact leak for _search/_msearch), so EQL must honour it too — fanning out
-    // unfiltered would leak the hidden members' rows.
-    let (members, filters) = match resolve_selector_with_filters(&state, &index).await {
-        Ok(t) => t,
+    // lists, reporting the concrete member in `_index`. Each member sees
+    // only its own alias `filter` (#3065): a *filtered* alias is a document
+    // boundary (#451 class C, commit 170f41f2 closed this exact leak for
+    // _search/_msearch), so EQL must honour it too — fanning out unfiltered
+    // would leak the hidden members' rows — but the filter of one member
+    // must not hide the other members' events either.
+    let members = match resolve_selector_with_filters(&state, &index).await {
+        Ok(m) => m,
         Err(e) => return ApiError::new(e).into_response(),
     };
-    let effective_query = if filters.is_empty() {
-        inner_query
-    } else {
-        json!({ "bool": { "must": [inner_query], "filter": filters } })
-    };
+    let mut parsed_alias_filters: HashMap<String, Vec<xerj_query::ast::QueryNode>> = HashMap::new();
+    for (mname, _, filters) in &members {
+        if filters.is_empty() {
+            continue;
+        }
+        match parse_alias_filters(filters) {
+            Ok(parsed) => {
+                parsed_alias_filters.insert(mname.clone(), parsed);
+            }
+            Err(e) => return ApiError::new(e).into_response(),
+        }
+    }
     // Sort each member ascending by the timestamp field: a member with more than
     // `size` matches must contribute its EARLIEST events to the merge, not its
     // top-scored ones, or the global-earliest page can miss them. `unmapped_type`
@@ -52474,7 +53459,7 @@ pub async fn eql_search(
         json!({ "order": "asc", "unmapped_type": "date" }),
     );
     let search_body = json!({
-        "query": effective_query,
+        "query": inner_query,
         "size": size,
         "from": 0,
         "sort": [Value::Object(ts_sort)],
@@ -52488,8 +53473,15 @@ pub async fn eql_search(
     };
     let mut events: Vec<Value> = Vec::new();
     let mut total: u64 = 0;
-    for (mname, midx) in &members {
-        match midx.search(&req).await {
+    for (mname, midx, _) in &members {
+        // #3065: this member's own alias filter only, ANDed as a `filter`
+        // clause onto this member's copy of the request.
+        let mut mreq = req.clone();
+        if let Some(filters) = parsed_alias_filters.get(mname) {
+            let base = std::mem::replace(&mut mreq.query, xerj_query::ast::QueryNode::MatchAll);
+            mreq.query = apply_alias_filters(base, filters);
+        }
+        match midx.search(&mreq).await {
             Ok(result) => {
                 total += result.total.value;
                 for h in result.hits {
@@ -52807,12 +53799,12 @@ pub async fn explain_doc(
     // actually holds it. `get_index` collapsed an alias to `aliased.first()`,
     // so a non-first member's doc reported `matched:false` / "document not
     // found" (class B).
-    let (members, _filters) = match resolve_selector_with_filters(&state, &index).await {
-        Ok(t) => t,
+    let members = match resolve_selector_with_filters(&state, &index).await {
+        Ok(m) => m,
         Err(e) => return ApiError::new(e).into_response(),
     };
     let mut resolved = None;
-    for (mname, midx) in &members {
+    for (mname, midx, _) in &members {
         match midx.get_document(&id).await {
             Ok(Some(s)) => {
                 resolved = Some((mname.clone(), midx.clone(), s));
@@ -53209,6 +54201,8 @@ fn parse_iso_to_ms(s: &str) -> Option<i64> {
 pub(crate) fn build_docvalue_fields(
     source: &Value,
     docvalue_fields: &[Value],
+    normalizers: Option<&xerj_common::normalizer::KeywordNormalizers>,
+    alias_map: &HashMap<String, String>,
 ) -> Option<HashMap<String, Value>> {
     if docvalue_fields.is_empty() {
         return None;
@@ -53227,19 +54221,36 @@ pub(crate) fn build_docvalue_fields(
         if field_name.is_empty() {
             continue;
         }
-        let raw = get_source_value_by_path(source, field_name);
+        let alias_tgt = alias_map.get(field_name).map(String::as_str);
+        let lookup_name = alias_tgt.unwrap_or(field_name);
+        let raw = get_source_value_by_path(source, field_name)
+            .or_else(|| alias_tgt.and_then(|t| get_source_value_by_path(source, t)));
         // `.keyword` is ES's conventional multi-field sub-type on
-        // dynamic/keyword fields. When the declared field doesn't
-        // carry an explicit `.keyword` leaf but the base field holds
-        // a string (or array of strings), treat the request as
-        // asking for the base value (keyword multi-field semantics).
+        // dynamic/keyword fields, and normalized multi-fields (e.g.
+        // `title.raw`) likewise store their raw value on the parent field.
         let raw = raw.or_else(|| {
-            let base = field_name.strip_suffix(".keyword")?;
-            get_source_value_by_path(source, base)
+            if let Some(base) = lookup_name.strip_suffix(".keyword") {
+                return get_source_value_by_path(source, base);
+            }
+            if normalizers.is_some_and(|n| n.is_multi_field(lookup_name)) {
+                let dot = lookup_name.rfind('.')?;
+                return get_source_value_by_path(source, &lookup_name[..dot]);
+            }
+            None
         });
         // Same packed-embedding expansion as `fields` (#1940). Doc values
         // skip the string, so this path is the one that still sees it.
         let raw = raw.map(expand_packed_embedding_value);
+        // #3640: ES `docvalue_fields` returns the normalized doc value for a
+        // normalized keyword field while `_source` keeps the original string.
+        let field_norm = normalizers.and_then(|n| {
+            n.get(field_name)
+                .or_else(|| alias_tgt.and_then(|t| n.get(t)))
+        });
+        let raw = match (raw, field_norm) {
+            (Some(v), Some(norm)) => Some(norm.normalize_json(&v)),
+            (raw, _) => raw,
+        };
         let arr: Vec<Value> = match raw {
             Some(Value::Array(a)) => a,
             Some(Value::Null) | None => vec![],
@@ -54524,6 +55535,7 @@ pub(crate) fn build_inner_hits(
     doc_id: &str,
     index: &str,
     inner_hits_config: &Value,
+    normalizers: Option<&xerj_common::normalizer::KeywordNormalizers>,
 ) -> Value {
     if inner_hits_config.is_null() {
         return Value::Null;
@@ -54610,8 +55622,21 @@ pub(crate) fn build_inner_hits(
                     for expr in &field_exprs {
                         if let Some(stripped) = expr.strip_prefix(&format!("{}.", path)) {
                             // Pull stripped field from this nested element.
-                            let val = elem.get(stripped).cloned();
+                            let val = get_source_value_by_path(&elem, stripped).or_else(|| {
+                                if let Some(base) = stripped.strip_suffix(".keyword") {
+                                    return get_source_value_by_path(&elem, base);
+                                }
+                                if normalizers.is_some_and(|n| n.is_multi_field(expr)) {
+                                    let dot = stripped.rfind('.')?;
+                                    return get_source_value_by_path(&elem, &stripped[..dot]);
+                                }
+                                None
+                            });
                             if let Some(v) = val {
+                                let v = match normalizers.and_then(|n| n.get(expr)) {
+                                    Some(norm) => norm.normalize_json(&v),
+                                    None => v,
+                                };
                                 let as_array = match v {
                                     Value::Array(a) => Value::Array(a),
                                     other => Value::Array(vec![other]),
@@ -54627,8 +55652,28 @@ pub(crate) fn build_inner_hits(
                             }
                         } else {
                             // Non-nested field — resolve against the
-                            // element directly.
-                            if let Some(v) = elem.get(expr).cloned() {
+                            // element directly (supporting dotted paths and
+                            // keyword/normalized multi-field fallbacks).
+                            let full_path = format!("{path}.{expr}");
+                            let val = get_source_value_by_path(&elem, expr).or_else(|| {
+                                if let Some(base) = expr.strip_suffix(".keyword") {
+                                    return get_source_value_by_path(&elem, base);
+                                }
+                                if normalizers.is_some_and(|n| {
+                                    n.is_multi_field(expr) || n.is_multi_field(&full_path)
+                                }) {
+                                    let dot = expr.rfind('.')?;
+                                    return get_source_value_by_path(&elem, &expr[..dot]);
+                                }
+                                None
+                            });
+                            if let Some(v) = val {
+                                let v = match normalizers
+                                    .and_then(|n| n.get(expr).or_else(|| n.get(&full_path)))
+                                {
+                                    Some(norm) => norm.normalize_json(&v),
+                                    None => v,
+                                };
                                 let as_array = match v {
                                     Value::Array(a) => Value::Array(a),
                                     other => Value::Array(vec![other]),
@@ -55588,12 +56633,12 @@ pub async fn index_segments(
     // to every member (`get_index` collapsed it to `aliased.first()`, so
     // `_segments` reported one entry under the alias name). One `indices` entry
     // per concrete member; `_shards` counts one shard per member.
-    let (members, _filters) = match resolve_selector_with_filters(&state, &index).await {
-        Ok(t) => t,
+    let members = match resolve_selector_with_filters(&state, &index).await {
+        Ok(m) => m,
         Err(e) => return ApiError::new(e).into_response(),
     };
     let mut indices_map = serde_json::Map::new();
-    for (name, idx) in &members {
+    for (name, idx, _) in &members {
         let stats = idx.stats().await;
         let snap = idx.store_snapshot();
         let num_segments = snap.segments.len();

@@ -1205,10 +1205,9 @@ impl Index {
                 // this query built. A view served from `dv_live_view_cache`
                 // (#3467) counts 0 here; the hydration budget holds it.
                 if let Some(g) = crate::governor::global() {
-                    if g.query_memory_enabled()
-                        && g.check_query_alloc(view_bytes, "aggregation doc-values live view")
-                            .is_err()
-                    {
+                    // Uncounted probe: over budget this falls back to the
+                    // brute path, it does not return the 429.
+                    if g.query_memory_enabled() && !g.query_alloc_fits(view_bytes) {
                         return None;
                     }
                 }

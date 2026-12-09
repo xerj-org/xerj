@@ -64,6 +64,11 @@ fs2 = "0.4"
 # ES-compat HTTP client. Blocking mode: all of autoindex is synchronous
 # (std threads), invoked from the server binary via spawn_blocking.
 reqwest = { workspace = true, features = ["blocking"] }
+# pgvector source for `xerj autoindex postgres://… --pgvector-table` (vecimport).
+# Reuses `xerj-sources`'s pure-Rust Postgres wire client (`PgConn`), which
+# speaks rustls (`sslmode=require`, `prefer`, `disable`), SCRAM-SHA-256 and
+# MD5 without pulling a second Postgres/tokio-postgres stack into Cargo.lock.
+xerj-sources = { path = "../xerj-sources" }
 # SigV4 for the object-storage watcher (`objwatch::s3`): HMAC-SHA256 chain and
 # the payload digest. Both are already in this workspace's lock file at these
 # versions (xerj-cluster, xerj-fts, xerj-api), so this adds no new package —
@@ -76,6 +81,12 @@ hmac = "0.12"
 # no new native build; here it is only a direct dependency of the corpus-pack
 # publish/verify path.
 ring.workspace = true
+# `--ca-cert` pinning (`esclient::with_node_tls_policy`): a custom server
+# certificate verifier handed to reqwest via `use_preconfigured_tls`, which
+# downcasts to the rustls 0.23 `ClientConfig` reqwest itself links. Same
+# version and feature set as xerj-sources (ring provider, no aws-lc-rs), so
+# this adds no new package to the tree.
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
 
 
 # --- AST code extraction (tree-sitter). Grammars expose a tree-sitter-language
@@ -193,3 +204,14 @@ tokio = { workspace = true }
 
 [dev-dependencies]
 base64 = "0.23.1"
+# TLS regression test: a self-signed server the clients must accept only on
+# loopback. Both are already in the workspace lockfile (rcgen as a workspace
+# dep, tokio-rustls via reqwest/axum-server), so this adds no new package to
+# the tree. Default features are off on purpose: tokio-rustls defaults to the
+# aws-lc-rs provider, the C/asm backend this workspace keeps out of the
+# cross-compile matrix; `ring` is the provider the rest of the tree already
+# uses. The test reaches rustls through tokio-rustls' re-export
+# (`tokio_rustls::rustls`) rather than a direct dep, so no default-features
+# handling is involved at all.
+rcgen = { workspace = true }
+tokio-rustls = { version = "0.26", default-features = false, features = ["logging", "ring", "tls12"] }
