@@ -28,6 +28,7 @@ futures-util = "0.3"
 candle-core = { version = "0.11.1", optional = true }
 candle-nn = { version = "0.11.1", optional = true }
 candle-transformers = { version = "0.11.1", optional = true }
+rayon = { workspace = true, optional = true }
 tokenizers = { version = "0.21", optional = true, default-features = false, features = ["fancy-regex"] }
 # `ureq` (sync, blocking) pulls rustls by default — pure-Rust TLS, no OpenSSL,
 # so the neural feature cross-compiles cleanly to musl/aarch64/windows.
@@ -63,7 +64,7 @@ candle-metal-kernels = { version = "0.11.1", optional = true }
 default = []
 # Bundles the neural BERT embedder. Adds ~candle + tokenizers to the build.
 # `dep:candle-metal-kernels` only resolves on macOS (target table above).
-neural = ["dep:candle-core", "dep:candle-nn", "dep:candle-transformers", "dep:candle-metal-kernels", "dep:tokenizers", "dep:hf-hub", "dep:sha2"]
+neural = ["dep:rayon", "dep:candle-core", "dep:candle-nn", "dep:candle-transformers", "dep:candle-metal-kernels", "dep:tokenizers", "dep:hf-hub", "dep:sha2"]
 # Local zero-shot decision head (issue #1057, tier 2 of the System One decide
 # ladder): a ModernBERT-class candle classifier loaded from a local model
 # directory. Deliberately does NOT include hf-hub — this tier has no download
@@ -85,4 +86,10 @@ required-features = ["onnx-experimental"]
 # MiniLM on first run; not built unless `neural` is on.
 [[example]]
 name = "neural_throughput"
+required-features = ["neural"]
+
+# CPU-time-per-passage harness for the Candle neural embedder: wall time on a
+# shared host measures the host's load; CPU per token measures the model.
+[[example]]
+name = "neural_cpu"
 required-features = ["neural"]

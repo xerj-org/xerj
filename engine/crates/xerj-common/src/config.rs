@@ -1,6 +1,6 @@
 //! xerj configuration system.
 //!
-//! Configuration is intentionally minimal: **140 settings** versus
+//! Configuration is intentionally minimal: **141 settings** versus
 //! Elasticsearch's 3000+. Every option is named, documented, and has a sensible
 //! production-ready default. The format is TOML, loaded from a single file.
 //!
@@ -73,7 +73,7 @@ pub struct Config {
     pub vector: VectorConfig,
     /// Log (time-series) retention — 2 settings.
     pub logs: LogsConfig,
-    /// External embedding service — 20 settings.
+    /// External embedding service — 21 settings.
     pub embedding: EmbeddingConfig,
     /// Resource limits — 14 settings.
     pub limits: LimitsConfig,
@@ -108,7 +108,7 @@ pub struct Config {
     pub hub: HubConfig,
 }
 
-// 24 sub-configs, 140 leaf settings in total. Do not maintain that sum by hand
+// 24 sub-configs, 141 leaf settings in total. Do not maintain that sum by hand
 // — `journey_zero_config` in xerj-engine/tests/product_experience.rs counts a
 // serialised `Config::default()` and fails if this comment and the module
 // header stop matching. `Default` is derived: every field is a sub-config that
@@ -301,6 +301,11 @@ impl Config {
         if !(1..=2).contains(&self.embedding.onnx_session_pool_size) {
             return Err(XerjError::config(
                 "embedding.onnx_session_pool_size must be in 1..=2",
+            ));
+        }
+        if self.embedding.max_passages_per_field > 4096 {
+            return Err(XerjError::config(
+                "embedding.max_passages_per_field must be in 0..=4096 (0 = embed every passage)",
             ));
         }
         if !(1..=64).contains(&self.embedding.neural_window_concurrency) {
@@ -568,7 +573,7 @@ impl Config {
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// Sub-configs  (140 user-facing settings total; counted by
+// Sub-configs  (141 user-facing settings total; counted by
 // `journey_zero_config`, not by hand)
 // ═════════════════════════════════════════════════════════════════════════════
 
@@ -1602,6 +1607,9 @@ pub struct NeuralIngestProbe {
     pub millis: u64,
 }
 
+/// Default for [`EmbeddingConfig::max_passages_per_field`].
+pub const DEFAULT_MAX_PASSAGES_PER_FIELD: usize = 0;
+
 /// Embedding backend settings.
 ///
 /// XERJ can embed `semantic_text` fields four ways, chosen by
@@ -1643,7 +1651,7 @@ pub struct NeuralIngestProbe {
 ///     otherwise lexical; if the endpoint fails to initialize, fall back to
 ///     lexical with a warning. The fallback exists ONLY on this path (#1189).
 ///
-/// **20 settings.**
+/// **21 settings.**
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct EmbeddingConfig {
@@ -1697,6 +1705,19 @@ pub struct EmbeddingConfig {
     /// model instead of one (#938); every window is still embedded as its
     /// own batch and reassembled by position, so outputs are unchanged.
     pub neural_window_concurrency: usize,
+    /// In-process models (`neural`, `onnx-experimental`): most passages of
+    /// one `semantic_text` value embedded at ingest (default: `0`, every
+    /// passage). Set, a longer value — autoindex stores a whole source file
+    /// as one `body` — embeds its first passage plus the passages that read
+    /// most like natural language (comments, doc comments, prose), in
+    /// document order (`xerj_ai::passage_budget`). BM25 still indexes every
+    /// byte; the budget bounds the CPU one document can cost (each passage
+    /// is one BERT row) at the price of semantic recall inside long fields:
+    /// at `8` the 49 MB XERJ snapshot ingested in 9m49s instead of 33 min,
+    /// and hybrid `xerj_search` found the truth file in the top 5 for 8 of
+    /// 16 benchmark code questions instead of 12. Lexical and proxy
+    /// backends ignore it.
+    pub max_passages_per_field: usize,
     /// Experimental ONNX backend: local FP32 all-MiniLM-L6-v2-compatible
     /// model with int64 BERT inputs and a width-384 token-embedding output.
     /// Required when `mode = "onnx-experimental"`; never auto-downloaded.
@@ -1788,6 +1809,7 @@ impl Default for EmbeddingConfig {
             model_cache_dir: String::new(),
             local_model_dir: String::new(),
             neural_window_concurrency: 1,
+            max_passages_per_field: DEFAULT_MAX_PASSAGES_PER_FIELD,
             onnx_model_path: String::new(),
             onnx_tokenizer_path: String::new(),
             onnx_scheduling_window: 64,
@@ -4121,7 +4143,7 @@ mod tests {
         ("fts", 1),
         ("vector", 6),
         ("logs", 2),
-        ("embedding", 20),
+        ("embedding", 21),
         ("limits", 15),
         ("indexing", 3),
         ("engine", 6),
@@ -4177,7 +4199,7 @@ mod tests {
             "the section table must sum to the whole config"
         );
         assert_eq!(
-            total, 140,
+            total, 141,
             "the total settings count changed. It is quoted in this module's \
              header, in xerj-common/src/lib.rs, in engine/README.md, in \
              xerj.default.toml and in EXPECTED_SETTINGS in \

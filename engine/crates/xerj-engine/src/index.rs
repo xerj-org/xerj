@@ -23229,26 +23229,21 @@ impl Index {
         // already stored; the lexical fallback re-embeds chunk text.
         let lexical_embedder = !embedder.is_active();
         let query_vec = if embedder.is_active() {
-            // `embed_batch` takes Vec<String>; we only have one text but
-            // batching keeps the wire format stable for callers.
-            let mut vectors = embedder
-                .embed_batch(vec![text.to_string()])
-                .await
-                .map_err(|e| {
-                    // Item 9: preserve the embedder's 5xx class. An embedding
-                    // backend outage/misconfig is NOT a client query error;
-                    // wrapping it as invalid_query (400) hid proxy failures
-                    // behind a 400 and drove clients to retry a broken backend.
-                    EngineError::Common(embed_backend_error(e, "semantic query embed failed"))
-                })?;
-            match vectors.pop() {
-                Some(v) if !v.is_empty() => v,
-                _ => {
-                    return Err(EngineError::Common(xerj_common::XerjError::invalid_query(
-                        "embedder returned no vector for semantic query",
-                    )));
-                }
+            // `embed_query` memoizes in-process model vectors per text, so a
+            // question fanned out over several fields or indices embeds once.
+            let vector = embedder.embed_query(text).await.map_err(|e| {
+                // Item 9: preserve the embedder's 5xx class. An embedding
+                // backend outage/misconfig is NOT a client query error;
+                // wrapping it as invalid_query (400) hid proxy failures
+                // behind a 400 and drove clients to retry a broken backend.
+                EngineError::Common(embed_backend_error(e, "semantic query embed failed"))
+            })?;
+            if vector.is_empty() {
+                return Err(EngineError::Common(xerj_common::XerjError::invalid_query(
+                    "embedder returned no vector for semantic query",
+                )));
             }
+            vector
         } else if is_semantic_text {
             xerj_ai::local::local_embed(text, dims)
         } else {
@@ -23461,6 +23456,14 @@ impl Index {
             .embedding_config
             .mode
             .eq_ignore_ascii_case("onnx-experimental");
+        // Passage budget (`embedding.max_passages_per_field`): only the
+        // in-process models pay this node's CPU per passage. The lexical
+        // fallback below re-chunks `original_text` itself and is unaffected.
+        let passage_budget = if self.embedder.read().await.is_in_process_model() {
+            self.embedding_config.max_passages_per_field
+        } else {
+            0
+        };
         for (source_idx, source) in sources.iter().enumerate() {
             if pre_failures[source_idx].is_some() {
                 continue;
@@ -23511,11 +23514,18 @@ impl Index {
                 let (texts, offsets) = if chunks.len() <= 1 {
                     (vec![text.to_string()], vec![(0, text.len())])
                 } else {
+                    // Over the budget, embed a representative subset; the
+                    // stored passage metadata then lists exactly the
+                    // passages that carry a vector, so `_passage` ordinals
+                    // and offsets stay paired with `<target>_chunks`.
+                    let keep = xerj_ai::passage_budget::representative_passages(
+                        &chunks.iter().map(|c| c.text.as_str()).collect::<Vec<_>>(),
+                        passage_budget,
+                    );
                     (
-                        chunks.iter().map(|c| c.text.clone()).collect(),
-                        chunks
-                            .iter()
-                            .map(|c| (c.start_offset, c.end_offset))
+                        keep.iter().map(|&i| chunks[i].text.clone()).collect(),
+                        keep.iter()
+                            .map(|&i| (chunks[i].start_offset, chunks[i].end_offset))
                             .collect(),
                     )
                 };
@@ -48157,13 +48167,14 @@ fn configured_neural_identity(
     match xerj_ai::neural::asset_identity(&neural) {
         Ok(identity) => (
             format!(
-                "neural.v1;model={};tokenizer={};config={};dimensions={};pooling={};max_tokens={}",
+                "neural.v1;model={};tokenizer={};config={};dimensions={};pooling={};max_tokens={}{}",
                 identity.model_sha256,
                 identity.tokenizer_sha256,
                 identity.config_sha256,
                 identity.dimensions,
                 xerj_ai::neural::POOLING,
-                xerj_ai::neural::MAX_TOKENS
+                xerj_ai::neural::MAX_TOKENS,
+                passage_budget_material(cfg)
             ),
             true,
             None,
@@ -48379,6 +48390,20 @@ pub(crate) fn confirm_proxy_embedding_width(
     }
 }
 
+/// The passage budget's part of an in-process model's identity material.
+///
+/// The budget decides which passages of a long field carry a vector, and so
+/// what the pooled vector of that field is — the same reason `max_tokens`
+/// is in the material. `0` (every passage, the rc.105 behaviour) adds
+/// nothing, so a node configured that way keeps the rc.105 digest and can
+/// resume a generation written before the budget existed.
+fn passage_budget_material(cfg: &xerj_common::config::EmbeddingConfig) -> String {
+    match cfg.max_passages_per_field {
+        0 => String::new(),
+        n => format!(";passage_budget={n}"),
+    }
+}
+
 pub(crate) fn embedding_execution_identity(
     cfg: &xerj_common::config::EmbeddingConfig,
 ) -> Result<crate::engine::EmbeddingExecutionIdentity> {
@@ -48453,12 +48478,13 @@ pub(crate) fn embedding_execution_identity(
             let onnx_dimensions = identity.dimensions;
             (
                 format!(
-                    "onnx-experimental.v1;model={};tokenizer={};dimensions={};pooling={};max_tokens={}",
+                    "onnx-experimental.v1;model={};tokenizer={};dimensions={};pooling={};max_tokens={}{}",
                     identity.model_sha256,
                     identity.tokenizer_sha256,
                     identity.dimensions,
                     identity.pooling,
-                    identity.max_tokens
+                    identity.max_tokens,
+                    passage_budget_material(cfg)
                 ),
                 true,
                 None,

@@ -3654,6 +3654,72 @@ struct PipeState {
 /// must overlap, not alternate).
 const MAX_IN_FLIGHT: usize = 8;
 
+/// Documents per shared bulk request when nothing else cuts it first.
+const BULK_PIPE_DOC_CAP: usize = 5000;
+
+/// Documents per bulk request when the node embeds with an in-process model.
+///
+/// A `_bulk` answers only after every document in it is embedded, and on a
+/// CPU node that is the request's whole cost: one BERT row per 448 bytes of
+/// `semantic_text` (512-character passages, 64 overlap), 59-210 CPU-ms per
+/// code passage measured on the rc.106 candidate. Eight requests of up to
+/// 8 MB / 5,000 documents in flight left single requests waiting past the
+/// client's 300 s timeout on the 49 MB XERJ snapshot — one request timed out
+/// five times in a row (1,503 s), and every timeout re-sent a body the node
+/// was still embedding.
+const NEURAL_BULK_DOC_CAP: usize = 128;
+
+/// Byte cut for the same case: about 2,000 passages per request (the code
+/// corpus averages ~2,000 passages per MB), so [`NEURAL_BULKS_IN_FLIGHT`]
+/// bulks queue at most ~8,000 passages on the node's embed workers. `--bulk-mb 1` is what finished the 82 MB peer
+/// corpus without timeouts on rc.106 before this default existed.
+const NEURAL_BULK_BYTES: usize = 1 << 20;
+
+/// Bulks outstanding at once when the node embeds in process. One bulk of
+/// ~2,000 passages is already 60+ forward batches, more than the node's embed
+/// workers, so four keep the node saturated while bounding each request's
+/// queueing delay. Measured on rc.106-neural-perf, code corpus, load 40-58:
+/// with 20 in flight (the worker default) 16 bulks timed out at 300 s and the
+/// run aborted at 2,077 s.
+const NEURAL_BULKS_IN_FLIGHT: usize = 4;
+
+/// Request timeout for the same case when `--bulk-timeout-secs` was left at
+/// its default (300 s). A bulk the node is still embedding is not stuck; a
+/// timeout there only makes the client re-send work the node is doing.
+const NEURAL_BULK_TIMEOUT_SECS: u64 = 1_800;
+
+/// Default of `--bulk-timeout-secs` (cli.rs).
+const DEFAULT_BULK_TIMEOUT_SECS: u64 = 300;
+
+/// `(in-flight cap, timeout override)` for bulks to an in-process embedder.
+fn neural_bulk_policy(
+    in_process_embedding: bool,
+    bulk_timeout_secs: u64,
+) -> Option<(usize, Option<u64>)> {
+    if !in_process_embedding {
+        return None;
+    }
+    let timeout =
+        (bulk_timeout_secs == DEFAULT_BULK_TIMEOUT_SECS).then_some(NEURAL_BULK_TIMEOUT_SECS);
+    Some((NEURAL_BULKS_IN_FLIGHT, timeout))
+}
+
+/// `(byte cut, document cap)` for the shared bulk pipe. An explicit
+/// `--bulk-mb` (anything but the default 8) is the operator's choice and
+/// wins; otherwise a run against an in-process embedding model is cut by
+/// [`NEURAL_BULK_DOC_CAP`] / [`NEURAL_BULK_BYTES`].
+fn neural_bulk_window(
+    in_process_embedding: bool,
+    bulk_mb: usize,
+    bulk_cut: usize,
+) -> (usize, usize) {
+    if in_process_embedding && bulk_mb == 8 {
+        (bulk_cut.min(NEURAL_BULK_BYTES), NEURAL_BULK_DOC_CAP)
+    } else {
+        (bulk_cut, BULK_PIPE_DOC_CAP)
+    }
+}
+
 /// ONE bulk buffer shared by every phase-B worker (#1147).
 ///
 /// Phase B used to drain each file's staged records into a buffer that lived
@@ -11331,6 +11397,9 @@ fn run_index_report_inner(
         return Ok((code, Some(summary)));
     }
 
+    // Set when the node embeds `semantic_text` with an in-process model, so
+    // the bulk pipe below can size requests by embedding work, not bytes.
+    let mut in_process_embedding = false;
     if plan
         .datasets
         .iter()
@@ -11339,6 +11408,7 @@ fn run_index_report_inner(
         let identity = es
             .embedding_execution_identity()
             .context("semantic autoindex could not pin the server embedding execution identity")?;
+        in_process_embedding = matches!(identity.backend.as_str(), "neural" | "onnx-experimental");
         journal.pin_embedding_identity(
             &identity.identity_sha256,
             identity.resumable,
@@ -11956,13 +12026,30 @@ fn run_index_report_inner(
     // round-trip per file (~12 records/s measured). The same cut, now crossed
     // by whatever the workers are staging concurrently, is what fills a bulk.
     let worker_count = cfg.workers.min(n_todo.max(1));
+    let (pipe_cut, pipe_docs) = neural_bulk_window(in_process_embedding, cfg.bulk_mb, bulk_cut);
+    let pipe_es = match neural_bulk_policy(in_process_embedding, cfg.bulk_timeout_secs) {
+        Some((in_flight, timeout)) => {
+            es.for_in_process_embedding(in_flight, timeout.map(std::time::Duration::from_secs))
+        }
+        None => es.clone(),
+    };
+    if in_process_embedding {
+        pr.note(&format!(
+            "neural embedding: bulk requests capped at {} documents / {} MB, {} in flight, \
+             {} s request timeout (--bulk-mb / --bulk-timeout-secs choose them)",
+            pipe_docs,
+            (pipe_cut >> 20).max(1),
+            NEURAL_BULKS_IN_FLIGHT,
+            pipe_es.bulk_timeout().as_secs()
+        ));
+    }
     let pipe = {
-        let es = &es;
+        let es = &pipe_es;
         let rejected = &rejected_records;
         BulkPipe::new(
             move |body| es.bulk(body),
-            bulk_cut,
-            5000,
+            pipe_cut,
+            pipe_docs,
             rejected,
             worker_count,
         )
@@ -17685,7 +17772,11 @@ mod container_progress_tests {
 
 #[cfg(test)]
 mod bulk_pipe_tests {
-    use super::{AtomicU64, BulkPipe, Mutex, Ordering};
+    use super::{
+        neural_bulk_policy, neural_bulk_window, AtomicU64, BulkPipe, Mutex, Ordering,
+        BULK_PIPE_DOC_CAP, NEURAL_BULKS_IN_FLIGHT, NEURAL_BULK_BYTES, NEURAL_BULK_DOC_CAP,
+        NEURAL_BULK_TIMEOUT_SECS,
+    };
     use crate::esclient::BulkOutcome;
 
     fn outcome() -> BulkOutcome {
@@ -17708,6 +17799,44 @@ mod bulk_pipe_tests {
             bodies.lock().unwrap().push(body);
             Ok(outcome())
         }
+    }
+
+    /// A run against an in-process embedding model cuts requests by
+    /// embedding work unless the operator chose `--bulk-mb`; every other run
+    /// keeps the byte cut and the 5,000-document cap.
+    #[test]
+    fn neural_runs_bound_bulks_in_flight_and_lift_only_the_default_timeout() {
+        assert_eq!(neural_bulk_policy(false, 300), None);
+        assert_eq!(
+            neural_bulk_policy(true, 300),
+            Some((NEURAL_BULKS_IN_FLIGHT, Some(NEURAL_BULK_TIMEOUT_SECS)))
+        );
+        // An explicit --bulk-timeout-secs is the operator's choice.
+        assert_eq!(
+            neural_bulk_policy(true, 120),
+            Some((NEURAL_BULKS_IN_FLIGHT, None))
+        );
+    }
+
+    #[test]
+    fn neural_runs_cut_bulks_small_unless_bulk_mb_was_chosen() {
+        let default_cut = 8 << 20;
+        assert_eq!(
+            neural_bulk_window(true, 8, default_cut),
+            (NEURAL_BULK_BYTES, NEURAL_BULK_DOC_CAP)
+        );
+        assert_eq!(
+            neural_bulk_window(false, 8, default_cut),
+            (default_cut, BULK_PIPE_DOC_CAP)
+        );
+        assert_eq!(
+            neural_bulk_window(true, 24, 24 << 20),
+            (24 << 20, BULK_PIPE_DOC_CAP)
+        );
+        assert_eq!(
+            neural_bulk_window(true, 1, 1 << 20),
+            (1 << 20, BULK_PIPE_DOC_CAP)
+        );
     }
 
     /// #1147's headline: many small files share ONE bulk instead of paying
