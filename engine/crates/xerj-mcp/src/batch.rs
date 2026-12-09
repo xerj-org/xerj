@@ -133,12 +133,6 @@ pub(super) fn envelope(args: &Value) -> Result<Batch<'_>, String> {
     if args.to_string().len() > MAX_INPUT_BYTES {
         return Err("batch input exceeds 1 MiB; split it into smaller batches".into());
     }
-    if args
-        .get("index")
-        .is_some_and(|v| !v.is_string() && !v.is_null())
-    {
-        return Err("`index` must be a string".into());
-    }
     let index = search_index(args)?;
     let queries = args
         .get("queries")

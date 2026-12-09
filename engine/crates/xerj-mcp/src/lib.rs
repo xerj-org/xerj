@@ -3502,17 +3502,19 @@ fn build_search(args: &Value) -> Result<BuiltRequest, String> {
 /// One scope for both mapping discovery and search.
 ///
 /// `prefix` is [`xerj_autoindex::search::resolve_prefix`], the function
-/// `xerj search --prefix` uses. `index` keeps its blank-as-absent behavior
-/// (#962). Neither argument uses the CLI default prefix (`ax`), which is
-/// what `xerj search` does when `--prefix` is omitted — an error there would
-/// break every caller that searches the default corpus. Both is an error:
-/// the two scopes name different things and neither is a safe default.
+/// `xerj search --prefix` uses. Omitting both (or passing `null`) uses the
+/// CLI default prefix (`ax`), which is what `xerj search` does when
+/// `--prefix` is omitted (#962). A present `index` or `prefix` that is not a
+/// non-empty string is an error, never the default: `index: ""`, `5`, `true`
+/// or `["docs"]` used to search `ax-*` silently and answer from the wrong
+/// corpus. Both is an error: the two scopes name different things and
+/// neither is a safe default.
 fn search_index(args: &Value) -> Result<String, String> {
-    let index = args
-        .get("index")
-        .and_then(Value::as_str)
-        .map(str::trim)
-        .filter(|s| !s.is_empty());
+    let index = match args.get("index") {
+        None | Some(Value::Null) => None,
+        Some(Value::String(s)) if !s.trim().is_empty() => Some(s.trim()),
+        Some(_) => return Err("`index` must be a non-empty string, for example {\"index\": \"docs\"}; omit it to search ax-*".into()),
+    };
     let prefix = match args.get("prefix") {
         None | Some(Value::Null) => None,
         Some(Value::String(s)) if !s.trim().is_empty() => Some(s.trim()),
@@ -5778,12 +5780,17 @@ mod tests {
                 .pattern;
         assert_eq!(path, format!("/{default_pattern}/_search"));
         assert_eq!(default_pattern, "ax-*");
-        // Whitespace-only is treated as absent; explicit index still wins.
+        // `null` is absent; a blank index is refused, never the default.
         let (_, path, _) = built(build_search(&json!({
-            "index": "  ",
+            "index": null,
             "query": "rotate keys"
         })));
         assert_eq!(path, "/ax-*/_search");
+        let error = build_search(&json!({"index": "  ", "query": "rotate keys"})).unwrap_err();
+        assert!(
+            error.contains("`index` must be a non-empty string"),
+            "{error}"
+        );
         let (_, path, _) = built(build_search(&json!({
             "index": "docs",
             "query": "rotate keys"
@@ -5802,7 +5809,7 @@ mod tests {
             assert!(body.get("prefix").is_none(), "{args}");
         }
         let (_, path, _) = built(build_search(&json!({
-            "index": "  ", "prefix": "project", "query": "retry policy"
+            "index": null, "prefix": "project", "query": "retry policy"
         })));
         assert_eq!(path, "/project-*/_search");
         // The pattern is the CLI resolver's, including autoindex's rewrite
@@ -8359,6 +8366,18 @@ mod tests {
             json!({"query_dsl": "not an object"}),
             json!({"query": 42}),
             json!({"query": "rust", "index": "docs", "prefix": "ax"}),
+            json!({"query": "rust", "index": 5}),
+            json!({"query": "rust", "index": true}),
+            json!({"query": "rust", "index": ["docs"]}),
+            json!({"query": "rust", "index": {"name": "docs"}}),
+            json!({"query": "rust", "index": ""}),
+            json!({"query": "rust", "index": "  "}),
+            json!({"query": "rust", "index": "", "prefix": "project"}),
+            json!({"query": "rust", "prefix": ""}),
+            json!({"query": "rust", "prefix": 5}),
+            json!({"query": "rust", "prefix": ["ax"]}),
+            json!({"query_dsl": {"match_all": {}}, "index": ""}),
+            json!({"query_dsl": {"match_all": {}}, "index": 5}),
             json!({"query": "rust", "format": "yaml"}),
             json!({"query": "rust", "format": "compact", "_source": ["path"]}),
             json!({"query": "rust", "format": "text", "judge": true}),
@@ -8373,6 +8392,13 @@ mod tests {
         let def = [
             json!({}),
             json!({"symbol": "Cache", "index": 5}),
+            json!({"symbol": "Cache", "index": true}),
+            json!({"symbol": "Cache", "index": ["docs"]}),
+            json!({"symbol": "Cache", "index": ""}),
+            json!({"symbol": "Cache", "index": "  "}),
+            json!({"symbol": "Cache", "index": "", "prefix": "project"}),
+            json!({"symbol": "Cache", "prefix": ""}),
+            json!({"symbol": "Cache", "prefix": true}),
             json!({"symbol": "Cache", "k": 0}),
             json!({"symbol": "Cache", "format": "yaml"}),
             json!({"symbol": "Cache", "max_tokens": 1}),
@@ -8389,6 +8415,12 @@ mod tests {
             assert_eq!(result["isError"], true, "{tool} {args}: {result}");
             let sent = seen.lock().unwrap().clone();
             assert!(sent.is_empty(), "{tool} {args} sent {sent:?}");
+            if args.get("index").is_some_and(|v| !v.is_null()) && args.get("prefix").is_none() {
+                assert!(
+                    tool_body(&result).contains("`index` must be a non-empty string"),
+                    "{tool} {args}: {result}"
+                );
+            }
         }
         // The fake node records requests: a valid plain query reads the mapping.
         let (url, seen) = serve_routes(vec![]);

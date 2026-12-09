@@ -13,11 +13,11 @@
           },
           "prefix": {
             "type": "string",
-            "description": "Autoindex prefix: project searches project-*. Trimmed, must not be empty. Cannot be combined with a non-empty index. Defaults to ax when neither scope is given."
+            "description": "Autoindex prefix: project searches project-*. Trimmed, must not be empty. Cannot be combined with index. Defaults to ax when neither scope is given."
           },
           "index": {
             "type": "string",
-            "description": "Explicit index name or pattern instead of prefix, as in xerj_search. A blank string is treated as absent."
+            "description": "Explicit index name or pattern instead of prefix, as in xerj_search. Must not be blank."
           },
           "kind": {
             "type": "string",
@@ -75,7 +75,7 @@
           },
           "prefix": {
             "type": "string",
-            "description": "Autoindex prefix: project searches project-*. Cannot be combined with a non-empty index. Defaults to ax when neither scope is given."
+            "description": "Autoindex prefix: project searches project-*. Cannot be combined with index. Defaults to ax when neither scope is given."
           },
           "index": {
             "type": "string",

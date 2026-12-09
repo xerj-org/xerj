@@ -65,7 +65,7 @@ pub(crate) fn spec() -> Value {
                 "symbol": {"type":"string", "minLength":1,
                     "description":"Exact identifier, e.g. `activeDialog`, `SEND_PROTOCOL` or a dotted `ActiveUtils.activeDialog` / `Vec::new`. No spaces."},
                 "prefix": {"type":"string",
-                    "description":"Autoindex prefix: project searches project-*. Cannot be combined with a non-empty index. Defaults to ax when neither scope is given."},
+                    "description":"Autoindex prefix: project searches project-*. Cannot be combined with index. Defaults to ax when neither scope is given."},
                 "index": {"type":"string",
                     "description":"Explicit index name or pattern instead of prefix."},
                 "from": {"type":"integer", "minimum":0, "default":0,

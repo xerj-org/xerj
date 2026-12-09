@@ -42,9 +42,9 @@ pub(crate) fn spec() -> Value {
                 "symbol": {"type":"string", "minLength":1,
                     "description":"Symbol name or capability phrase, as in `xerj def Cache`. Must not be blank."},
                 "prefix": {"type":"string",
-                    "description":"Autoindex prefix: project searches project-*. Trimmed, must not be empty. Cannot be combined with a non-empty index. Defaults to ax when neither scope is given."},
+                    "description":"Autoindex prefix: project searches project-*. Trimmed, must not be empty. Cannot be combined with index. Defaults to ax when neither scope is given."},
                 "index": {"type":"string",
-                    "description":"Explicit index name or pattern instead of prefix, as in xerj_search. A blank string is treated as absent."},
+                    "description":"Explicit index name or pattern instead of prefix, as in xerj_search. Must not be blank."},
                 "kind": {"type":"string",
                     "description":"Symbol kind, e.g. function, struct or class. Like the CLI, ignored when no index maps kind or any maps it as numeric."},
                 "lang": {"type":"string",
@@ -70,15 +70,9 @@ fn optional_text<'a>(args: &'a Value, key: &str) -> Result<Option<&'a str>, Stri
 
 pub(crate) async fn run(ctx: &Ctx, args: &Value) -> Value {
     // Validate all locally knowable inputs before the first mapping request.
-    let validated = (|| {
+    let validated = (|| -> Result<_, String> {
         let symbol = optional_text(args, "symbol")?
             .ok_or("`symbol` is required, for example {\"symbol\":\"Cache\"}")?;
-        if args
-            .get("index")
-            .is_some_and(|v| !v.is_null() && !v.is_string())
-        {
-            return Err("`index` must be a string".to_string());
-        }
         let index = search_index(args)?;
         let kind = optional_text(args, "kind")?;
         let lang = optional_text(args, "lang")?;
