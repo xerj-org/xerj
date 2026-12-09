@@ -4044,9 +4044,10 @@ mod flush_publication_recovery_tests {
         }
     }
 
-    /// #2427: a query the segment FTS declines (here a `range` should-clause
-    /// on a field no document has; #2467 lets the FTS skip unmapped
-    /// term/phrase leaves, but not `range`/`exists`) walks every cold
+    /// #2427: a query the segment FTS declines (here a sloppy
+    /// `match_phrase` should-clause, which has no positional projection;
+    /// a `range` on a field no document has used to be the example, and now
+    /// projects as an empty leaf) walks every cold
     /// segment through the brute stored scan. That scan decoded
     /// every column — on a semantic_text corpus ~85% embedding companions —
     /// although the page can only observe the `_source` includes plus the
@@ -4106,7 +4107,7 @@ mod flush_publication_recovery_tests {
                 "query": {"bool": {
                     "should": [
                         {"match": {"body": "needle"}},
-                        {"range": {"defs": {"gte": "a"}}}
+                        {"match_phrase": {"body": {"query": "zzz qqq", "slop": 2}}}
                     ],
                     "minimum_should_match": 1
                 }},
@@ -28506,7 +28507,16 @@ impl Index {
         };
         // #3492: the date fields whose `constant_score` range leaves project
         // to per-segment doc-values match sets (`DateDocs`).
-        let date_doc_fields = date_doc_field_names(&dmq_schema);
+        let mut date_doc_fields = date_doc_field_names(&dmq_schema);
+        date_doc_fields.unmapped_absent = {
+            let guard = self.schema.read().await;
+            matches!(
+                self.dynamic_mode(&guard),
+                xerj_common::schema::DynamicMapping::Dynamic
+                    | xerj_common::schema::DynamicMapping::Strict
+            )
+        };
+        date_doc_fields.coverage = self.es_coverage_snapshot();
         // Exact memtable match total captured by the fused DV walk below and
         // threaded into `try_shortcut_count`, whose bool-conjunction arm
         // then skips its DUPLICATE memtable walk (mixed-RUW Fix 1: the
@@ -29658,7 +29668,7 @@ impl Index {
         // `should` bool, and the other two only ever REMOVE a bounded-count
         // shortcut, leaving the FTS path's own authoritative `seg_hits.len()`
         // tally. Outcome unchanged; the gates themselves are not.
-        let query_needs_fts: bool = query_node_to_fts_projected(
+        let query_needs_fts: bool = query_node_to_fts_request(
             query,
             &text_fields,
             &exact_fields,
@@ -29717,7 +29727,7 @@ impl Index {
         let fts_conjunction_columnar = query_needs_fts
             && agg_filter.is_some()
             && filter_conjunction_leaves_all(query, &|leaf| {
-                query_node_to_fts_projected(
+                query_node_to_fts_request(
                     leaf,
                     &text_fields,
                     &exact_fields,
@@ -30012,7 +30022,7 @@ impl Index {
             // entirely — that call eagerly reads .fst/.meta/.post/.norms
             // for every text field, which costs ~50 MB per segment and is
             // wasted work when the query is a stored-doc scan.
-            let fts_query_probe = query_node_to_fts_projected(
+            let fts_query_probe = query_node_to_fts_request(
                 query,
                 &text_fields,
                 &exact_fields,
@@ -30382,7 +30392,7 @@ impl Index {
                         &date_doc_fields,
                     );
                     let fts_query = date_docs_map.as_ref().and_then(|date_docs_map| {
-                        query_node_to_fts_projected(
+                        query_node_to_fts_request(
                             query,
                             &text_fields,
                             &exact_fields,
@@ -30393,6 +30403,13 @@ impl Index {
                                 .map(|map| PinnedIds::Positions(map)),
                             DateDocs::Segment(&date_doc_fields, date_docs_map),
                         )
+                        // A doc-values predicate leaf with no usable column
+                        // here: this segment takes the stored-doc scan.
+                        .filter(|_| {
+                            !date_docs_map
+                                .unresolved
+                                .load(std::sync::atomic::Ordering::Relaxed)
+                        })
                     });
 
                     // Count-only fast path for single-term FTS queries:
@@ -38016,7 +38033,7 @@ impl Index {
         const MAX_STATS_FIELD_PROBES: usize = 4096;
         const MAX_STATS_TERM_PROBES: usize = 1_048_576;
 
-        let fq = query_node_to_fts_projected(
+        let fq = query_node_to_fts_request(
             query,
             text_fields,
             exact_fields,
@@ -40285,6 +40302,30 @@ impl Index {
     /// admits (a numeric or date column; any bounds). Those sets are cached
     /// like any range prefilter: a filter's bounds repeat across queries.
     fn date_docs_for_segment(
+        &self,
+        segments_dir: &std::path::Path,
+        segment_id: &str,
+        doc_count: u64,
+        query: &QueryNode,
+        fields: &DocSetFields,
+    ) -> Option<SegmentDocSets> {
+        let sets =
+            self.date_doc_sets_for_segment(segments_dir, segment_id, doc_count, query, fields)?;
+        // The predicate leaves read the columns per document; a segment
+        // without them leaves `cols` empty and every such leaf unresolved.
+        let cols = if query_has_predicate_leaves(query, fields) {
+            self.dv_columns_for(segments_dir, segment_id)
+        } else {
+            None
+        };
+        Some(SegmentDocSets {
+            sets,
+            cols,
+            unresolved: std::sync::atomic::AtomicBool::new(false),
+        })
+    }
+
+    fn date_doc_sets_for_segment(
         &self,
         segments_dir: &std::path::Path,
         segment_id: &str,
@@ -67847,8 +67888,13 @@ fn multi_match_field_is_mapped(
 /// Such a leaf matches no document, so the FTS projection may skip it as a
 /// `should` child. Declines (returns `false`) when the index has no schema
 /// fields at all — an unmapped index keeps the stored-doc scan, as before —
-/// and for every other node shape, including `range` / `exists`, whose
-/// unmapped semantics this does not need to change.
+/// and for every other node shape. (`range` / `exists` on an unmapped field
+/// project to an empty leaf in any position instead, see the projection.)
+///
+/// A single-field `match` is included: the deepen read sends
+/// `should: [match body]` across every index of a prefix, and on a data
+/// index without `body` the projected term named a field the segment has no
+/// postings for, so the segment fell to the stored-doc scan.
 fn should_leaf_targets_unmapped_field(
     q: &QueryNode,
     text_fields: &[String],
@@ -67860,6 +67906,7 @@ fn should_leaf_targets_unmapped_field(
     let field = match q {
         QueryNode::Term { field, .. }
         | QueryNode::Terms { field, .. }
+        | QueryNode::Match { field, .. }
         | QueryNode::MatchPhrase { field, .. }
         | QueryNode::MatchPhrasePrefix { field, .. }
         | QueryNode::Prefix { field, .. }
@@ -67938,6 +67985,8 @@ fn collect_fts_query_fields(q: &FtsQuery, out: &mut Vec<String>) {
         // nothing to add and nothing for the "segment has FTS data for every
         // queried field" gate to check.
         FtsQuery::DocScores(_) => {}
+        // A doc-values predicate reads columns, not FTS side-cars.
+        FtsQuery::Predicate(_) => {}
         FtsQuery::MatchAll => {}
         FtsQuery::ConstantScore(c) => collect_fts_query_fields(&c.query, out),
     }
@@ -67980,7 +68029,8 @@ fn collect_fts_query_terms(q: &FtsQuery, out: &mut Vec<(String, String)>) {
         | FtsQuery::Wildcard(_)
         | FtsQuery::Fuzzy(_)
         | FtsQuery::MatchAll
-        | FtsQuery::DocScores(_) => {}
+        | FtsQuery::DocScores(_)
+        | FtsQuery::Predicate(_) => {}
         FtsQuery::Bool(b) => {
             // `filter` is non-scoring, so its df never reaches a `_score`;
             // it is collected anyway because the clause is still EXECUTED
@@ -68203,8 +68253,25 @@ enum DateDocs<'a> {
     Probe(&'a DocSetFields),
     /// One segment's match sets for these fields, by [`date_docs_key`] /
     /// [`range_docs_key`]. The segment search builds a set for every leaf the
-    /// probe covers, or skips the projection for the segment.
-    Segment(&'a DocSetFields, &'a HashMap<String, Arc<PrefilterSet>>),
+    /// probe covers, or skips the projection for the segment. Also the
+    /// segment's doc-values columns for the predicate leaves
+    /// ([`DateDocs::predicate`]).
+    Segment(&'a DocSetFields, &'a SegmentDocSets),
+}
+
+/// One segment's resolved [`DateDocs`] inputs.
+struct SegmentDocSets {
+    /// #3492 / #3518 match sets, by [`date_docs_key`] / [`range_docs_key`].
+    sets: HashMap<String, Arc<PrefilterSet>>,
+    /// The segment's doc-values columns, loaded when the query holds a
+    /// predicate leaf ([`query_has_predicate_leaves`]).
+    cols: Option<Resident<DocValueMap>>,
+    /// Set when a predicate leaf the probe projected found no usable column
+    /// here (field absent from the segment, multi-valued, mixed types, a
+    /// segment written before presence bitmaps). The caller then discards
+    /// the projection and this segment takes the stored-doc scan: the leaf's
+    /// `None` would otherwise read as a skippable residual `filter`.
+    unresolved: std::sync::atomic::AtomicBool,
 }
 
 /// The fields whose `range` leaves [`DateDocs`] may resolve to a doc-values
@@ -68218,7 +68285,38 @@ struct DocSetFields {
     /// [`filter_ranges_as_doc_sets`]). Date fields are left out: their
     /// string bounds round (`lte: "2020-01-01"` is the end of that day), and
     /// the stored-doc scan stays the reference for them.
+    ///
+    /// The same fields' `range` leaves ANYWHERE else (a `filter` of any
+    /// bool, `must`, `should`, `dis_max`) project as doc-values predicates
+    /// ([`DateDocs::predicate`]).
     ranges: HashSet<String>,
+    /// Top-level scalar fields whose `exists` projects as a doc-values
+    /// predicate: a keyword / numeric / boolean / date value column, or the
+    /// presence bitmap a `text` field ships ([`build_doc_value_columns`]).
+    exists: HashSet<String>,
+    /// The index maps every `_source` field (`dynamic` / `strict`), so a
+    /// `range` / `exists` on a field the mapping does not name matches
+    /// nothing. False under `dynamic: false` / `runtime`, where such a field
+    /// may still be in `_source` and the stored scan reads it.
+    unmapped_absent: bool,
+    /// Every path the engine schema names, of any type (objects, nested,
+    /// vectors, geo, ...), for [`DocSetFields::proves_absent`].
+    mapped: HashSet<String>,
+    /// What the ES mapping declares beyond the engine schema (runtime
+    /// fields, leaves the schema does not model), for
+    /// [`DocSetFields::proves_absent`].
+    coverage: Arc<xerj_common::mapping_dynamic::MappingCoverage>,
+}
+
+impl DocSetFields {
+    /// No document of this index can hold `field`: every `_source` field is
+    /// mapped ([`Self::unmapped_absent`]), and neither the engine schema nor
+    /// the ES mapping names it or anything it lives under.
+    fn proves_absent(&self, field: &str) -> bool {
+        self.unmapped_absent
+            && field_is_absent_from_mapping(field, &self.mapped)
+            && !self.coverage.covers(field)
+    }
 }
 
 impl DateDocs<'_> {
@@ -68260,11 +68358,82 @@ impl DateDocs<'_> {
         self.resolve_key(&key, 0.0)
     }
 
+    /// A `range` on a long / double field with doc values, or an `exists`
+    /// on a top-level scalar field, as a [`FtsQuery::Predicate`] leaf: the
+    /// segment's doc-values column answers it per document, and the FTS
+    /// `bool` executor tests it only against the documents its other
+    /// required clauses admit. ES scores a `range` as its `boost` and an
+    /// `exists` as 1; so does the leaf.
+    ///
+    /// Before this, both leaves had no projection: inside a `should` child
+    /// (or a multi-clause `dis_max`) they declined the WHOLE request to the
+    /// stored-document scan (394acad3e), and in a `filter` / `must_not` they
+    /// were residuals re-tested against `_source` by the #361 gate. The
+    /// agent's deepen read (`xerj-mcp` `deepen.rs`: per-file `bool`s with
+    /// `range start_line` / `end_line` and `exists end_line` / `exists body`
+    /// under a `should`) cost 1.0-1.5 s cold on a 176k-doc index for that.
+    ///
+    /// `None` declines: not such a leaf, a bound that is not numeric, or (in
+    /// a segment) no usable column, which also sets
+    /// [`SegmentDocSets::unresolved`].
+    fn predicate(&self, q: &QueryNode) -> Option<FtsQuery> {
+        let fields = self.fields()?;
+        let (field, kind, score) = match q {
+            QueryNode::Range { field, boost, .. } if fields.ranges.contains(field.as_str()) => {
+                let window = numeric_range_window(q)?;
+                (field.as_str(), Some(window), boost.unwrap_or(1.0))
+            }
+            QueryNode::Exists { field } if fields.exists.contains(field.as_str()) => {
+                (field.as_str(), None, 1.0)
+            }
+            _ => return None,
+        };
+        let predicate: Arc<dyn xerj_fts::search::DocPredicate> = match self {
+            DateDocs::Decline => return None,
+            DateDocs::Probe(_) => Arc::new(NoDocs),
+            DateDocs::Segment(_, seg) => {
+                use xerj_storage::doc_values::Column;
+                let usable = seg.cols.as_ref().filter(|cols| {
+                    matches!(
+                        (cols.get(field), kind),
+                        (Some(Column::Numeric(_)), Some(_))
+                            | (
+                                Some(Column::Numeric(_) | Column::Keyword(_) | Column::Presence(_)),
+                                None
+                            )
+                    )
+                });
+                let Some(cols) = usable else {
+                    seg.unresolved
+                        .store(true, std::sync::atomic::Ordering::Relaxed);
+                    return None;
+                };
+                let cols = Arc::clone(cols);
+                match kind {
+                    Some(window) => Arc::new(DvRangePredicate {
+                        cols,
+                        field: field.to_string(),
+                        window,
+                    }),
+                    None => Arc::new(DvExistsPredicate {
+                        cols,
+                        field: field.to_string(),
+                    }),
+                }
+            }
+        };
+        Some(FtsQuery::Predicate(xerj_fts::search::PredicateQuery {
+            predicate,
+            score,
+        }))
+    }
+
     fn resolve_key(&self, key: &str, score: f32) -> Option<FtsQuery> {
         let docs: Vec<(u32, f32)> = match self {
             DateDocs::Decline => return None,
             DateDocs::Probe(_) => Vec::new(),
-            DateDocs::Segment(_, sets) => sets
+            DateDocs::Segment(_, seg) => seg
+                .sets
                 .get(key)?
                 .sorted
                 .iter()
@@ -68275,6 +68444,264 @@ impl DateDocs<'_> {
             docs,
         )))
     }
+}
+
+/// The `[lo, hi]` window of a numeric `range` leaf with numeric bounds, as
+/// `Index::range_prefilter` and the stored scan's `json_compare` read
+/// them: a number, or a string that parses as one (`"5"`) or as a date
+/// (epoch milliseconds). `gte` wins over `gt`, `lte` over `lt`, as in
+/// `range_value_matches`. `None` for any other bound, a lenient range, or no
+/// bound at all.
+fn numeric_range_window(q: &QueryNode) -> Option<NumericWindow> {
+    range_docs_key(q)?;
+    let QueryNode::Range {
+        gte, gt, lte, lt, ..
+    } = q
+    else {
+        return None;
+    };
+    let parse = |v: &Option<Value>| -> Option<Option<f64>> {
+        match v {
+            None => Some(None),
+            Some(Value::Number(n)) => n.as_f64().map(Some),
+            Some(Value::String(s)) => {
+                if let Ok(f) = s.parse::<f64>() {
+                    return Some(Some(f));
+                }
+                crate::aggs::parse_date_ms(&Value::String(s.clone())).map(|ms| Some(ms as f64))
+            }
+            _ => None,
+        }
+    };
+    let (gte, gt, lte, lt) = (parse(gte)?, parse(gt)?, parse(lte)?, parse(lt)?);
+    let (lo, lo_incl) = match (gte, gt) {
+        (Some(v), _) => (v, true),
+        (None, Some(v)) => (v, false),
+        (None, None) => (f64::NEG_INFINITY, true),
+    };
+    let (hi, hi_incl) = match (lte, lt) {
+        (Some(v), _) => (v, true),
+        (None, Some(v)) => (v, false),
+        (None, None) => (f64::INFINITY, true),
+    };
+    if lo.is_nan() || hi.is_nan() {
+        return None;
+    }
+    Some(NumericWindow {
+        lo,
+        lo_incl,
+        hi,
+        hi_incl,
+    })
+}
+
+#[derive(Clone, Copy, Debug)]
+struct NumericWindow {
+    lo: f64,
+    lo_incl: bool,
+    hi: f64,
+    hi_incl: bool,
+}
+
+impl NumericWindow {
+    fn contains(&self, v: f64) -> bool {
+        (if self.lo_incl {
+            v >= self.lo
+        } else {
+            v > self.lo
+        }) && (if self.hi_incl {
+            v <= self.hi
+        } else {
+            v < self.hi
+        })
+    }
+}
+
+/// Is `field` absent from the mapping: not a meta field, no mapped path of
+/// any type equal to it or on its dotted prefix chain (a multi-field
+/// `title.keyword`, an object leaf), and none under it (`exists` on an
+/// object path matches its sub-fields)? Only meaningful where the mapping
+/// covers `_source` ([`DocSetFields::unmapped_absent`]).
+fn field_is_absent_from_mapping(field: &str, mapped: &HashSet<String>) -> bool {
+    if field.starts_with('_') || mapped.is_empty() || mapped.contains(field) {
+        return false;
+    }
+    for (i, ch) in field.char_indices() {
+        if ch == '.' && mapped.contains(&field[..i]) {
+            return false;
+        }
+    }
+    let under = |f: &String| {
+        f.len() > field.len() && f.starts_with(field) && f.as_bytes()[field.len()] == b'.'
+    };
+    !mapped.iter().any(under)
+}
+
+/// The probe's predicate leaf: shape only, matches nothing.
+#[derive(Debug)]
+struct NoDocs;
+
+impl xerj_fts::search::DocPredicate for NoDocs {
+    fn matches(&self, _doc_id: u32) -> bool {
+        false
+    }
+    fn doc_ids(&self) -> Vec<u32> {
+        Vec::new()
+    }
+}
+
+/// A numeric `range` over one segment's `Column::Numeric` (one value per
+/// row, f64 bits; null rows never match, as a missing field never matches
+/// in `doc_matches_query`).
+struct DvRangePredicate {
+    cols: Resident<DocValueMap>,
+    field: String,
+    window: NumericWindow,
+}
+
+impl std::fmt::Debug for DvRangePredicate {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "DvRange({} {:?})", self.field, self.window)
+    }
+}
+
+impl DvRangePredicate {
+    fn column(&self) -> Option<&xerj_storage::doc_values::NumericColumn> {
+        match self.cols.get(&self.field) {
+            Some(xerj_storage::doc_values::Column::Numeric(n)) => Some(n),
+            _ => None,
+        }
+    }
+}
+
+impl xerj_fts::search::DocPredicate for DvRangePredicate {
+    fn matches(&self, doc_id: u32) -> bool {
+        self.column()
+            .and_then(|n| n.get(doc_id))
+            .is_some_and(|bits| self.window.contains(f64::from_bits(bits as u64)))
+    }
+    fn doc_ids(&self) -> Vec<u32> {
+        let Some(n) = self.column() else {
+            return Vec::new();
+        };
+        let w = self.window;
+        let mut ids = n.range_doc_ids(w.lo, w.hi, w.lo_incl, w.hi_incl);
+        ids.sort_unstable();
+        ids
+    }
+}
+
+/// `exists` over one segment's column for the field: a non-null keyword /
+/// numeric value, or the `text` presence bitmap, which records exactly the
+/// rows `value_present` accepted at flush.
+struct DvExistsPredicate {
+    cols: Resident<DocValueMap>,
+    field: String,
+}
+
+impl std::fmt::Debug for DvExistsPredicate {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "DvExists({})", self.field)
+    }
+}
+
+impl xerj_fts::search::DocPredicate for DvExistsPredicate {
+    fn matches(&self, doc_id: u32) -> bool {
+        use xerj_storage::doc_values::Column;
+        match self.cols.get(&self.field) {
+            Some(Column::Numeric(n)) => n.get(doc_id).is_some(),
+            Some(Column::Keyword(k)) => k.ord_for(doc_id).is_some(),
+            Some(Column::Presence(p)) => p.contains(doc_id),
+            None => false,
+        }
+    }
+    fn doc_ids(&self) -> Vec<u32> {
+        use xerj_storage::doc_values::Column;
+        match self.cols.get(&self.field) {
+            Some(Column::Numeric(n)) => (0..n.doc_count)
+                .filter(|&d| !n.null_bitmap.contains(d))
+                .collect(),
+            Some(Column::Keyword(k)) => (0..k.doc_count)
+                .filter(|&d| k.ord_for(d).is_some())
+                .collect(),
+            Some(Column::Presence(p)) => p.present.iter().filter(|&d| d < p.doc_count).collect(),
+            None => Vec::new(),
+        }
+    }
+}
+
+/// Does `q` hold a leaf [`DateDocs::predicate`] projects? Decides whether
+/// the segment search loads the doc-values columns for the projection. A
+/// leaf this misses is still safe: without columns it sets
+/// [`SegmentDocSets::unresolved`] and the segment takes the scan.
+fn query_has_predicate_leaves(q: &QueryNode, fields: &DocSetFields) -> bool {
+    match q {
+        QueryNode::Range { field, .. } => {
+            fields.ranges.contains(field.as_str()) && numeric_range_window(q).is_some()
+        }
+        QueryNode::Exists { field } => fields.exists.contains(field.as_str()),
+        QueryNode::Constant { query, .. }
+        | QueryNode::Boosted { query, .. }
+        | QueryNode::Named { query, .. } => query_has_predicate_leaves(query, fields),
+        QueryNode::Bool {
+            must,
+            should,
+            must_not,
+            filter,
+            ..
+        } => must
+            .iter()
+            .chain(should)
+            .chain(must_not)
+            .chain(filter)
+            .any(|c| query_has_predicate_leaves(c, fields)),
+        QueryNode::DisMax { queries, .. } => queries
+            .iter()
+            .any(|c| query_has_predicate_leaves(c, fields)),
+        _ => false,
+    }
+}
+
+/// [`query_node_to_fts_projected`] for a whole request: the projection, but
+/// only when it holds an index leaf (postings, or a #892 / #3492 / #3518
+/// doc set) outside `must_not`. A tree whose only positive leaves are
+/// [`DateDocs::predicate`] leaves (`range` alone, `bool{filter:[range,
+/// exists]}`) keeps the routing it had before predicates existed: the
+/// doc-values count, aggregation and stored-scan paths, which serve those
+/// shapes without FTS.
+fn query_node_to_fts_request(
+    q: &QueryNode,
+    text_fields: &[String],
+    exact_fields: &std::collections::HashSet<String>,
+    keyword_fields: &std::collections::HashSet<String>,
+    binding: SegmentAnalyzerBinding<'_>,
+    pinned: Option<PinnedIds<'_>>,
+    date_docs: DateDocs<'_>,
+) -> Option<FtsQuery> {
+    fn positive_index_leaf(q: &FtsQuery) -> bool {
+        match q {
+            FtsQuery::Predicate(_) => false,
+            FtsQuery::Bool(b) => b
+                .must
+                .iter()
+                .chain(b.filter.iter())
+                .chain(b.should.iter())
+                .any(positive_index_leaf),
+            FtsQuery::DisMax(d) => d.queries.iter().any(positive_index_leaf),
+            FtsQuery::ConstantScore(c) => positive_index_leaf(&c.query),
+            _ => true,
+        }
+    }
+    query_node_to_fts_projected(
+        q,
+        text_fields,
+        exact_fields,
+        keyword_fields,
+        binding,
+        pinned,
+        date_docs,
+    )
+    .filter(positive_index_leaf)
 }
 
 /// #3518: whether a `bool`'s `range` filters project as doc-values match
@@ -68344,8 +68771,40 @@ fn date_doc_field_names(schema: &Schema) -> DocSetFields {
     let mut out = DocSetFields {
         dates: HashSet::new(),
         ranges: HashSet::new(),
+        exists: HashSet::new(),
+        unmapped_absent: false,
+        mapped: HashSet::new(),
+        coverage: Arc::default(),
     };
+    fn walk(fields: &[FieldConfig], prefix: &str, out: &mut HashSet<String>) {
+        for f in fields {
+            let path = if prefix.is_empty() {
+                f.name.clone()
+            } else {
+                format!("{prefix}.{}", f.name)
+            };
+            walk(&f.fields, &path, out);
+            out.insert(path);
+        }
+    }
+    walk(&schema.fields, "", &mut out.mapped);
     for (path, f) in pattern_field_paths(schema) {
+        // `exists`: top-level scalar fields only. The columns are filed by
+        // `_source`'s top-level keys, so an object leaf never has one; the
+        // segment checks the column is really there.
+        if !path.contains('.')
+            && matches!(
+                f.field_type,
+                FieldType::Text
+                    | FieldType::Keyword
+                    | FieldType::Long
+                    | FieldType::Double
+                    | FieldType::Boolean
+                    | FieldType::Date
+            )
+        {
+            out.exists.insert(path.clone());
+        }
         if !f.options.doc_values {
             continue;
         }
@@ -68617,6 +69076,23 @@ fn query_node_to_fts_projected(
             None
         }
         QueryNode::MatchNone => None,
+        // A numeric `range` / an `exists`: the segment's doc-values
+        // predicate (see `DateDocs::predicate`). `None` everywhere outside
+        // the segment search (`DateDocs::Decline`).
+        QueryNode::Range { field, .. } | QueryNode::Exists { field }
+            if date_docs.fields().is_some_and(|f| f.proves_absent(field)) =>
+        {
+            // A field no mapping names, under `dynamic` / `strict` mapping
+            // where every `_source` field is mapped: no document has it, so
+            // the leaf matches nothing (ES: `MatchNoDocsQuery`). The deepen
+            // read sends its `start_line` / `end_line` clauses across every
+            // index of a prefix, including data indices without them; there
+            // the leaf used to decline the whole request to the stored scan.
+            Some(FtsQuery::DocScores(xerj_fts::search::DocScoresQuery::new(
+                Vec::new(),
+            )))
+        }
+        QueryNode::Range { .. } | QueryNode::Exists { .. } => date_docs.predicate(q),
         // `constant_score`: MATCHING is the inner query's (so text filters
         // keep the inverted-index path), and every match scores exactly the
         // wrapper's boost. #2654: this used to return the inner projection
@@ -73162,6 +73638,10 @@ mod fts_projection_tests {
         let fields = DocSetFields {
             dates: HashSet::new(),
             ranges: ["n".to_string()].into_iter().collect(),
+            exists: HashSet::new(),
+            unmapped_absent: false,
+            mapped: HashSet::new(),
+            coverage: Default::default(),
         };
         let text = ["t".to_string()];
         let none = kw(&[]);
@@ -77358,20 +77838,25 @@ mod residual_gate_trim_577_tests {
 
         const N: usize = 2000;
         for i in 0..N {
-            idx.index_document(Some(format!("d{i}")), json!({"body": "alpha beta", "n": i}))
-                .await
-                .unwrap();
+            idx.index_document(
+                Some(format!("d{i}")),
+                json!({"body": "alpha beta", "n": i, "tag": "x"}),
+            )
+            .await
+            .unwrap();
         }
         idx.flush().await.unwrap();
 
         RESIDUAL_HITS_PEAK.with(|c| c.set(0));
-        // bool{ must:[match body:alpha — FTS scoring], filter:[range n>=0 — not
-        // FTS-projectable, triggers the residual gate] }; every doc matches both.
+        // bool{ must:[match body:alpha — FTS scoring], filter:[a string
+        // range — not FTS-projectable, triggers the residual gate] }; every
+        // doc matches both. (A numeric `range` used to be the example; it
+        // now projects as a doc-values predicate and needs no gate.)
         let req = xerj_query::parse_request(&json!({
             "size": 10,
             "query": {"bool": {
                 "must": [{"match": {"body": "alpha"}}],
-                "filter": [{"range": {"n": {"gte": 0}}}]
+                "filter": [{"range": {"tag": {"gte": "a"}}}]
             }}
         }))
         .unwrap();
@@ -77420,6 +77905,11 @@ mod residual_gate_trim_577_tests {
         schema
             .add_field(FieldConfig::new("n", FieldType::Long))
             .unwrap();
+        // `ts` is `n` as epoch millis: a `date` range on it is the residual
+        // filter (a long `range` now projects as a doc-values predicate).
+        schema
+            .add_field(FieldConfig::new("ts", FieldType::Date))
+            .unwrap();
         engine.create_index("residual-ruw", schema).unwrap();
         let idx = engine.get_index("residual-ruw").unwrap();
         idx.abort_background_tasks();
@@ -77428,16 +77918,22 @@ mod residual_gate_trim_577_tests {
         for batch in 0..2u64 {
             for i in batch * 2000..(batch + 1) * 2000 {
                 let status = if i % 2 == 0 { "ok" } else { "err" };
-                idx.index_document(Some(format!("d{i}")), json!({"status": status, "n": i}))
-                    .await
-                    .unwrap();
+                idx.index_document(
+                    Some(format!("d{i}")),
+                    json!({"status": status, "n": i, "ts": i}),
+                )
+                .await
+                .unwrap();
             }
             idx.flush().await.unwrap();
         }
         // One unflushed doc: the memtable is no longer empty.
-        idx.index_document(Some("m0".into()), json!({"status": "ok", "n": 9000}))
-            .await
-            .unwrap();
+        idx.index_document(
+            Some("m0".into()),
+            json!({"status": "ok", "n": 9000, "ts": 9000}),
+        )
+        .await
+        .unwrap();
         assert_eq!(idx.memtable.doc_count(), 1);
         assert_eq!(idx.store.snapshot().segments.len(), 2);
 
@@ -77449,7 +77945,7 @@ mod residual_gate_trim_577_tests {
                 "track_total_hits": true,
                 "query": {"bool": {
                     "must": [{"match": {"status": "ok"}}],
-                    "filter": [{"range": {"n": {"gte": 200}}}]
+                    "filter": [{"range": {"ts": {"gte": 200}}}]
                 }}
             });
             let mut reference_body = body.clone();
@@ -81493,5 +81989,439 @@ mod field_configs_mapping_race_3308_tests {
             Some("english"),
             "the cached configs must carry the new field's analyzer"
         );
+    }
+}
+
+/// Doc-values predicate leaves (`range` on a long / double field, `exists`)
+/// inside `should` / `filter` / `must_not` at any depth keep a request on the
+/// inverted-index path. The shapes are the agent deepen read
+/// (`xerj-mcp/src/deepen.rs`) and its neighbours; each answer is compared
+/// with the same corpus answered from the memtable (the stored-document
+/// scan), so membership and `_score` are the scan's.
+#[cfg(test)]
+mod doc_value_predicate_tests {
+    use super::*;
+    use serde_json::json;
+
+    fn docs() -> Vec<(&'static str, serde_json::Value)> {
+        vec![
+            (
+                "d0",
+                json!({"ax_path": "a.rs", "ax_locator": "code", "body": "fn alpha() {}", "start_line": 1, "end_line": 40}),
+            ),
+            (
+                "d1",
+                json!({"ax_path": "a.rs", "ax_locator": "s1", "body": "alpha notes alpha", "start_line": 1, "end_line": 10}),
+            ),
+            (
+                "d2",
+                json!({"ax_path": "b.md", "ax_paths": ["b.md", "c.md"], "ax_locator": "s1", "body": "alpha beta", "start_line": 1, "end_line": 5}),
+            ),
+            (
+                "d3",
+                json!({"ax_path": "b.md", "ax_locator": "s2", "body": "gamma", "start_line": 6, "end_line": 9}),
+            ),
+            (
+                "d4",
+                json!({"ax_path": "old.rs", "ax_locator": "code", "body": "alpha old"}),
+            ),
+            (
+                "d5",
+                json!({"ax_path": "a.rs", "ax_locator": "code@2", "body": "beta", "start_line": 41, "end_line": 80}),
+            ),
+            (
+                "d6",
+                json!({"ax_path": "d.md", "ax_locator": "s1", "start_line": 1, "end_line": 2}),
+            ),
+            (
+                "d7",
+                json!({"ax_path": "e.md", "ax_locator": "s1", "body": "", "start_line": 3, "end_line": 4}),
+            ),
+        ]
+    }
+
+    async fn seeded(flush: bool) -> (tempfile::TempDir, Arc<Index>) {
+        let dir = tempfile::tempdir().unwrap();
+        let mut config = Config::default();
+        config.server.data_dir = dir.path().to_string_lossy().into_owned();
+        let engine = crate::Engine::new(config).unwrap();
+        let mut schema = Schema::empty();
+        for (name, ty) in [
+            ("ax_path", FieldType::Keyword),
+            ("ax_paths", FieldType::Keyword),
+            ("ax_locator", FieldType::Keyword),
+            ("body", FieldType::Text),
+            ("start_line", FieldType::Long),
+            ("end_line", FieldType::Long),
+        ] {
+            schema.add_field(FieldConfig::new(name, ty)).unwrap();
+        }
+        engine.create_index("dvpred", schema).unwrap();
+        let idx = engine.get_index("dvpred").unwrap();
+        for (id, d) in docs() {
+            idx.index_document(Some(id.to_string()), d).await.unwrap();
+        }
+        if flush {
+            idx.flush().await.unwrap();
+            idx.force_merge(1).await.unwrap();
+        }
+        (dir, idx)
+    }
+
+    /// `(id, score)` best first, and the segments answered by FTS / by scan.
+    async fn run(idx: &Index, q: &serde_json::Value) -> (Vec<(String, f32)>, u64, usize, usize) {
+        SEG_FTS_HANDLED.with(|c| c.set(0));
+        SEG_STORED_SCANS.with(|c| c.set(0));
+        let req = xerj_query::parse_request(&json!({
+            "size": 50, "track_total_hits": true, "query": q
+        }))
+        .unwrap();
+        let res = idx.search(&req).await.unwrap();
+        let fts = SEG_FTS_HANDLED.with(|c| c.get());
+        let scans = SEG_STORED_SCANS.with(|c| c.get());
+        let hits = res.hits.into_iter().map(|h| (h.id, h.score)).collect();
+        (hits, res.total.value, fts, scans)
+    }
+
+    fn on_path(p: &str) -> serde_json::Value {
+        json!({"bool": {"should": [{"term": {"ax_path": p}}, {"term": {"ax_paths": p}}],
+                        "minimum_should_match": 1}})
+    }
+
+    fn code_locator() -> serde_json::Value {
+        json!([{"term": {"ax_locator": "code"}}, {"prefix": {"ax_locator": "code@"}}])
+    }
+
+    /// `deepen::text_request`'s body for `(path, line, code)` entries.
+    fn deepen(entries: &[(&str, Option<u32>, bool)], query: &str) -> serde_json::Value {
+        let mut clauses = Vec::new();
+        for &(p, line, code) in entries {
+            clauses.push(json!({"bool": {"filter": [on_path(p)], "must_not": code_locator()}}));
+            if code {
+                match line {
+                    Some(l) => {
+                        clauses.push(json!({"bool": {"filter": [
+                            on_path(p),
+                            {"bool": {"should": code_locator(), "minimum_should_match": 1}},
+                            {"range": {"start_line": {"lte": l}}},
+                            {"range": {"end_line": {"gte": l}}}
+                        ]}}));
+                        clauses.push(json!({"bool": {
+                            "filter": [on_path(p), {"term": {"ax_locator": "code"}}],
+                            "must_not": [{"exists": {"field": "end_line"}}]
+                        }}));
+                    }
+                    None => clauses.push(json!({"bool": {"filter": [
+                        on_path(p), {"term": {"ax_locator": "code"}}
+                    ]}})),
+                }
+            }
+        }
+        json!({"bool": {
+            "filter": [
+                {"bool": {"should": clauses, "minimum_should_match": 1}},
+                {"exists": {"field": "body"}}
+            ],
+            "should": [{"match": {"body": {"query": query}}}]
+        }})
+    }
+
+    fn shapes() -> Vec<(&'static str, serde_json::Value)> {
+        let alpha = json!({"match": {"body": "alpha"}});
+        vec![
+            (
+                "deepen",
+                deepen(
+                    &[
+                        ("a.rs", Some(20), true),
+                        ("b.md", None, false),
+                        ("old.rs", Some(3), true),
+                    ],
+                    "alpha",
+                ),
+            ),
+            (
+                "deepen alias path",
+                deepen(&[("c.md", None, false), ("a.rs", Some(50), true)], "beta"),
+            ),
+            ("deepen filter-only", {
+                let mut q = deepen(&[("a.rs", Some(20), true), ("old.rs", Some(3), true)], "x");
+                q["bool"].as_object_mut().unwrap().remove("should");
+                q
+            }),
+            (
+                "deepen trail (sorted read)",
+                json!({"bool": {
+                    "filter": [
+                        {"exists": {"field": "body"}},
+                        {"bool": {"should": [
+                            {"bool": {"filter": [on_path("b.md"), {"range": {"start_line": {"gte": 0, "lte": 7}}}]}},
+                            {"bool": {"filter": [on_path("a.rs"), {"range": {"start_line": {"gte": 0, "lte": 1}}}]}}
+                        ], "minimum_should_match": 1}}
+                    ],
+                    "must_not": code_locator()
+                }}),
+            ),
+            (
+                "should match + range",
+                json!({"bool": {"should": [alpha.clone(), {"range": {"start_line": {"lt": 2, "boost": 3.0}}}]}}),
+            ),
+            (
+                "must match + filter range",
+                json!({"bool": {"must": [alpha.clone()], "filter": [{"range": {"end_line": {"gt": 9}}}]}}),
+            ),
+            (
+                "must match + must range",
+                json!({"bool": {"must": [alpha.clone(), {"range": {"end_line": {"gt": 9}}}]}}),
+            ),
+            (
+                "should match + exists text",
+                json!({"bool": {"should": [alpha.clone(), {"exists": {"field": "body"}}]}}),
+            ),
+            (
+                "term + must_not exists",
+                json!({"bool": {"filter": [{"term": {"ax_locator": "code"}}], "must_not": [{"exists": {"field": "end_line"}}]}}),
+            ),
+            (
+                "should match + must_not exists",
+                json!({"bool": {"should": [alpha.clone()], "must_not": [{"exists": {"field": "end_line"}}]}}),
+            ),
+            (
+                "filter term + must_not exists text",
+                json!({"bool": {"filter": [{"term": {"ax_locator": "s1"}}], "must_not": [{"exists": {"field": "body"}}]}}),
+            ),
+            (
+                "should match + range-only bool",
+                json!({"bool": {"should": [alpha.clone(), {"bool": {"filter": [{"range": {"start_line": {"gte": 6}}}]}}]}}),
+            ),
+            (
+                "dis_max match + range bool",
+                json!({"dis_max": {"tie_breaker": 0.5, "queries": [alpha.clone(), {"bool": {"filter": [{"range": {"start_line": {"gte": 6}}}]}}]}}),
+            ),
+            (
+                "should exists keyword + match",
+                json!({"bool": {"should": [{"exists": {"field": "ax_locator"}}, alpha.clone()], "minimum_should_match": 1}}),
+            ),
+            // `ax_paths` holds an array, so it has no doc-values column: the
+            // segment is answered by the scan (same answer, checked below).
+            (
+                "should exists array keyword + match (scan)",
+                json!({"bool": {"should": [{"exists": {"field": "ax_paths"}}, alpha.clone()], "minimum_should_match": 1}}),
+            ),
+            (
+                "range string bound",
+                json!({"bool": {"must": [alpha.clone()], "filter": [{"range": {"end_line": {"lte": "10"}}}]}}),
+            ),
+        ]
+    }
+
+    /// Every shape answers from postings and doc values on a flushed
+    /// segment (no stored-document scan), with the hits, total and scores
+    /// the scan gives the same corpus in the memtable.
+    #[tokio::test]
+    async fn predicate_shapes_stay_on_postings_with_scan_answers() {
+        let (_m, mem) = seeded(false).await;
+        let (_f, seg) = seeded(true).await;
+        for (name, q) in shapes() {
+            let (want, want_total, _, _) = run(&mem, &q).await;
+            let (got, total, fts, scans) = run(&seg, &q).await;
+            assert!(!want.is_empty(), "{name}: no hits in the reference");
+            if name.ends_with("(scan)") {
+                assert!(scans > 0, "{name}: expected the stored scan");
+            } else {
+                assert_eq!(scans, 0, "{name}: the flushed segment took the stored scan");
+                // A pure filter shape may be answered by a doc-values path
+                // before FTS; every other shape here is answered from postings.
+                assert!(
+                    fts > 0 || name.starts_with("term") || name.starts_with("filter term"),
+                    "{name}: no segment answered from postings"
+                );
+            }
+            assert_eq!(total, want_total, "{name}: total");
+            let ids = |v: &[(String, f32)]| {
+                let mut v: Vec<String> = v.iter().map(|(id, _)| id.clone()).collect();
+                v.sort();
+                v
+            };
+            assert_eq!(
+                ids(&got),
+                ids(&want),
+                "{name}: hits\n got  {got:?}\n want {want:?}"
+            );
+            for (id, w) in &want {
+                let g = got.iter().find(|(h, _)| h == id).unwrap().1;
+                assert!(
+                    (g - w).abs() <= 1e-5 * w.abs().max(1.0),
+                    "{name}: {id} scored {g}, scan {w}\n got  {got:?}\n want {want:?}"
+                );
+            }
+        }
+    }
+
+    /// The deepen read's membership, spelled out.
+    #[tokio::test]
+    async fn deepen_reads_the_cited_documents() {
+        let (_f, seg) = seeded(true).await;
+        let q = deepen(
+            &[
+                ("a.rs", Some(20), true),
+                ("b.md", None, false),
+                ("old.rs", Some(3), true),
+            ],
+            "alpha",
+        );
+        let (hits, total, _, _) = run(&seg, &q).await;
+        let mut ids: Vec<&str> = hits.iter().map(|(id, _)| id.as_str()).collect();
+        ids.sort();
+        // d0: the code doc holding line 20; d1: a.rs prose; d2, d3: b.md
+        // prose; d4: an old code doc with no span. Not d5 (lines 41-80),
+        // d6 (no body), d7 (e.md).
+        assert_eq!(ids, ["d0", "d1", "d2", "d3", "d4"]);
+        assert_eq!(total, 5);
+        let c = deepen(&[("c.md", None, false)], "alpha");
+        let (hits, _, _, _) = run(&seg, &c).await;
+        assert_eq!(
+            hits.iter().map(|(id, _)| id.as_str()).collect::<Vec<_>>(),
+            ["d2"]
+        );
+    }
+
+    /// A segment with no column for a predicate's field (here `end_line` is
+    /// in no document of the second segment) answers that segment from the
+    /// stored documents: same hits as the memtable.
+    #[tokio::test]
+    async fn a_segment_without_the_column_takes_the_scan() {
+        let (_m, mem) = seeded(false).await;
+        let dir = tempfile::tempdir().unwrap();
+        let mut config = Config::default();
+        config.server.data_dir = dir.path().to_string_lossy().into_owned();
+        let engine = crate::Engine::new(config).unwrap();
+        let mut schema = Schema::empty();
+        for (name, ty) in [
+            ("ax_path", FieldType::Keyword),
+            ("ax_paths", FieldType::Keyword),
+            ("ax_locator", FieldType::Keyword),
+            ("body", FieldType::Text),
+            ("start_line", FieldType::Long),
+            ("end_line", FieldType::Long),
+        ] {
+            schema.add_field(FieldConfig::new(name, ty)).unwrap();
+        }
+        engine.create_index("dvpred2", schema).unwrap();
+        let idx = engine.get_index("dvpred2").unwrap();
+        let all = docs();
+        let (with_end, without): (Vec<_>, Vec<_>) = all
+            .into_iter()
+            .partition(|(_, d)| d.get("end_line").is_some());
+        for (id, d) in with_end {
+            idx.index_document(Some(id.to_string()), d).await.unwrap();
+        }
+        idx.flush().await.unwrap();
+        for (id, d) in without {
+            idx.index_document(Some(id.to_string()), d).await.unwrap();
+        }
+        idx.flush().await.unwrap();
+        let q = deepen(
+            &[("a.rs", Some(20), true), ("old.rs", Some(3), true)],
+            "alpha",
+        );
+        let (want, want_total, _, _) = run(&mem, &q).await;
+        let (got, total, _, scans) = run(&idx, &q).await;
+        assert!(scans >= 1, "the segment without end_line is scanned");
+        assert_eq!(total, want_total);
+        let ids = |v: &[(String, f32)]| {
+            let mut v: Vec<String> = v.iter().map(|(id, _)| id.clone()).collect();
+            v.sort();
+            v
+        };
+        assert_eq!(ids(&got), ids(&want));
+    }
+
+    /// A shape with only predicate leaves keeps its pre-predicate routing
+    /// (no FTS): `range` alone, a filter-only bool of them.
+    #[test]
+    fn predicate_only_trees_do_not_request_fts() {
+        let fields = DocSetFields {
+            dates: HashSet::new(),
+            ranges: ["n".to_string()].into_iter().collect(),
+            exists: ["n".to_string(), "t".to_string()].into_iter().collect(),
+            unmapped_absent: false,
+            mapped: HashSet::new(),
+            coverage: Default::default(),
+        };
+        let text = ["t".to_string()];
+        let none: HashSet<String> = HashSet::new();
+        let binding = SegmentAnalyzerBinding::Standard(&EMPTY_FIELD_ANALYZERS);
+        let probe = DateDocs::Probe(&fields);
+        let project = |q: serde_json::Value| {
+            let q = xerj_query::parse_query(&q).unwrap();
+            query_node_to_fts_request(&q, &text, &none, &none, binding, None, probe)
+        };
+        assert!(project(json!({"range": {"n": {"gte": 1}}})).is_none());
+        assert!(project(json!({"exists": {"field": "t"}})).is_none());
+        assert!(project(
+            json!({"bool": {"filter": [{"range": {"n": {"gte": 1}}}, {"exists": {"field": "t"}}]}})
+        )
+        .is_none());
+        // Beside a text clause, the same leaves project without a residual.
+        let q = xerj_query::parse_query(&json!({"bool": {
+            "should": [{"match": {"t": "a"}}, {"bool": {"filter": [{"range": {"n": {"gte": 1}}}],
+                                                     "must_not": [{"exists": {"field": "n"}}]}}]
+        }}))
+        .unwrap();
+        assert!(query_node_to_fts_request(&q, &text, &none, &none, binding, None, probe).is_some());
+        assert!(!bool_has_nonprojectable_nonscoring(
+            &q, &text, &none, &none, binding, None, probe
+        ));
+        // A non-numeric bound keeps the old answer (scan).
+        assert!(project(
+            json!({"bool": {"should": [{"match": {"t": "a"}}, {"range": {"n": {"gte": "abc"}}}]}})
+        )
+        .is_none());
+    }
+
+    /// A `range` / `exists` is proven to match nothing only when neither the
+    /// engine schema (any type: a `dense_vector`, an object, a multi-field)
+    /// nor the ES mapping (a `runtime` field) names the field or anything it
+    /// lives under, and the mapping covers `_source` (`dynamic` / `strict`).
+    #[test]
+    fn absence_reads_every_mapped_type_and_the_es_mapping() {
+        let mut schema = Schema::empty();
+        let mut emb = FieldConfig::new("emb", FieldType::Vector);
+        emb.options.dimensions = Some(4);
+        schema.add_field(emb).unwrap();
+        let mut title = FieldConfig::new("title", FieldType::Text);
+        title
+            .fields
+            .push(FieldConfig::new("keyword", FieldType::Keyword));
+        schema.add_field(title).unwrap();
+        let mut obj = FieldConfig::new("obj", FieldType::Object);
+        obj.fields.push(FieldConfig::new("leaf", FieldType::Long));
+        schema.add_field(obj).unwrap();
+        let mut fields = date_doc_field_names(&schema);
+        // Without the dynamic-mode proof nothing is absent.
+        assert!(!fields.proves_absent("nope"));
+        fields.unmapped_absent = true;
+        for mapped in [
+            "emb",
+            "title",
+            "title.keyword",
+            "obj",
+            "obj.leaf",
+            "obj.other",
+        ] {
+            assert!(!fields.proves_absent(mapped), "{mapped} is mapped");
+        }
+        assert!(!fields.proves_absent("_id"), "metadata is never absent");
+        assert!(fields.proves_absent("nope"));
+        assert!(
+            fields.proves_absent("embx"),
+            "a name sharing a prefix is not a path"
+        );
+        // A runtime field the ES mapping declares reads `_source`.
+        fields.coverage = Arc::new(xerj_common::mapping_dynamic::MappingCoverage::of(&json!({
+            "mappings": {"runtime": {"nope": {"type": "long"}}}
+        })));
+        assert!(!fields.proves_absent("nope"));
     }
 }

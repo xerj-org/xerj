@@ -447,19 +447,25 @@ fn filter_range_beside_should_projects_3518() {
         );
         assert!(matches!(bq.filter[0], FtsQuery::DocScores(_)));
     }
-    // A `must` keeps the residual gate (the range is not a doc set there).
+    // Beside a `must`, the range is a doc-values predicate the FTS bool
+    // tests per admitted document (no residual gate).
     let Some(FtsQuery::Bool(bq)) = project(json!({"bool": {
         "must": [{"match": {"t": "cat"}}], "filter": [range.clone()]
     }})) else {
         panic!("must + filter projects");
     };
-    assert!(bq.filter.is_empty());
-    // The stored-scan reference shape still declines.
-    assert!(project(json!({"bool": {
+    assert_eq!(bq.filter.len(), 1);
+    assert!(matches!(bq.filter[0], FtsQuery::Predicate(_)));
+    // Wrapped in a filter-only `bool` it projects the same way (it used to
+    // decline to the stored scan).
+    let Some(FtsQuery::Bool(bq)) = project(json!({"bool": {
         "filter": [{"bool": {"filter": [range]}}],
         "should": [{"match": {"t": "cat"}}]
-    }}))
-    .is_none());
+    }})) else {
+        panic!("nested filter bool projects");
+    };
+    assert!(matches!(&bq.filter[0], FtsQuery::Bool(inner)
+        if matches!(inner.filter[0], FtsQuery::Predicate(_))));
 }
 
 /// #3524: the ES score of three filter-context shapes, in the memtable, on a

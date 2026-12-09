@@ -181,6 +181,41 @@ fn shapes() -> Vec<(&'static str, Value)> {
             json!({"dis_max": {"queries": [alpha.clone(),
                                            {"bool": {"filter": [{"range": {"n": {"lt": 10}}}]}}]}}),
         ),
+        // Doc-values predicates (`range` on a long, `exists`) at depth,
+        // the agent deepen read's shape: they project onto the FTS path on
+        // flushed segments and must score as the scan does.
+        (
+            "should match + bool(filter term + range)",
+            json!({"bool": {"should": [alpha.clone(),
+                                        {"bool": {"filter": [{"term": {"k": "x"}}, {"range": {"n": {"lte": 100}}}]}}]}}),
+        ),
+        (
+            "deepen: filter bool of path clauses + exists, should match",
+            json!({"bool": {
+                "filter": [
+                    {"bool": {"should": [
+                        {"bool": {"filter": [{"term": {"k": "y"}}, {"range": {"n": {"gte": 5}}}, {"range": {"n": {"lte": 5}}}]}},
+                        {"bool": {"filter": [{"term": {"k": "z"}}], "must_not": [{"exists": {"field": "t"}}]}},
+                        {"bool": {"filter": [{"term": {"k": "w"}}], "must_not": [{"prefix": {"k": "q"}}]}}
+                    ], "minimum_should_match": 1}},
+                    {"exists": {"field": "n"}}
+                ],
+                "should": [{"match": {"t": "alpha beta"}}]
+            }}),
+        ),
+        (
+            "should match + exists text",
+            json!({"bool": {"should": [alpha.clone(), {"exists": {"field": "t"}}]}}),
+        ),
+        (
+            "must match + filter range + must_not exists",
+            json!({"bool": {"must": [alpha.clone()], "filter": [{"range": {"n": {"gte": 5, "lt": 8000}}}],
+                             "must_not": [{"exists": {"field": "nope"}}]}}),
+        ),
+        (
+            "should match + boosted range",
+            json!({"bool": {"should": [alpha.clone(), {"range": {"n": {"gte": 9, "boost": 2.5}}}]}}),
+        ),
         (
             "multi_match most_fields",
             json!({"multi_match": {"query": "alpha gamma", "fields": ["t"], "type": "most_fields"}}),
