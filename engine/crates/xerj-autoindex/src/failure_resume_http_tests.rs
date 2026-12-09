@@ -1008,6 +1008,7 @@ fn cfg(root: &Path, state_dir: &Path, url: &str) -> IndexCfg {
         sample: 50,
         no_semantic: true,
         code_analyzer: Default::default(),
+        vectors: Default::default(),
         // This module preserves legacy graph-enabled failure behavior;
         // incremental non-graph behavior has its own HTTP suite.
         brain: None,

@@ -538,6 +538,9 @@ pub(crate) struct Retrieval<'a> {
     pub embedder: Option<&'a str>,
     /// Hint codes made moot by the retrieval that ran.
     pub skip_hints: &'a [&'a str],
+    /// Vector coverage when the semantic leg was left out because the
+    /// index's deferred vectors are still being backfilled.
+    pub vectors: Option<&'a Value>,
 }
 
 /// The top-level folder of a hit's path (`fjall` of `fjall/src/db.rs`),
@@ -620,11 +623,31 @@ pub(crate) fn compact_search(resp: &Value, query: &str, page: usize, how: &Retri
         .cloned()
         .unwrap_or_default();
     let mut out = Map::new();
-    let mut search = how.mode.to_string();
+    // A deferred-vector index still backfilling: say how much of the
+    // semantic leg existed. With no vector at all it served nothing, so the
+    // reply was BM25 alone and says so.
+    let vectors = resp
+        .pointer("/_xerj/retrieval/vectors")
+        .or(how.vectors)
+        .filter(|v| v.is_object());
+    let pct = vectors
+        .and_then(|v| v.get("coverage_pct"))
+        .and_then(Value::as_f64);
+    let mode = match pct {
+        Some(p) if p <= 0.0 && how.mode == "hybrid" => "bm25",
+        _ => how.mode,
+    };
+    let mut search = mode.to_string();
     if let Some(e) = how.embedder {
         search.push_str(&format!(", embedder {e}"));
     }
+    if let Some(p) = pct {
+        search.push_str(&format!(", vectors {p}% backfilled"));
+    }
     out.insert("search".into(), json!(search));
+    if let Some(v) = vectors {
+        out.insert("vectors".into(), v.clone());
+    }
     if let Some(total) = resp
         .pointer("/hits/total/value")
         .or_else(|| resp.pointer("/hits/total"))
@@ -883,6 +906,7 @@ mod tests {
             mode: "hybrid",
             embedder: Some("neural"),
             skip_hints: &[],
+            vectors: None,
         };
         let out = compact_search(&resp, "q", 10, &how);
         assert_eq!(out["semantic_failed"], json!(["body: HTTP 429"]));
@@ -960,6 +984,35 @@ mod tests {
     }
 
     #[test]
+    fn a_backfilling_index_reports_its_vector_coverage() {
+        let how = Retrieval {
+            mode: "hybrid",
+            embedder: Some("neural"),
+            skip_hints: &[],
+            vectors: None,
+        };
+        let partial = json!({"hits": {"hits": []}, "_xerj": {"retrieval": {"mode": "hybrid",
+            "vectors": {"coverage_pct": 63.4, "docs_with_vectors": 634, "semantic_docs": 1000}}}});
+        let out = compact_search(&partial, "q", 10, &how);
+        assert_eq!(
+            out["search"],
+            "hybrid, embedder neural, vectors 63.4% backfilled"
+        );
+        assert_eq!(out["vectors"]["docs_with_vectors"], 634);
+        // No vector yet: the semantic leg served nothing, so this was BM25.
+        let none = json!({"hits": {"hits": []}, "_xerj": {"retrieval": {"mode": "hybrid",
+            "vectors": {"coverage_pct": 0.0, "docs_with_vectors": 0, "semantic_docs": 1000}}}});
+        assert_eq!(
+            compact_search(&none, "q", 10, &how)["search"],
+            "bm25, embedder neural, vectors 0% backfilled"
+        );
+        let full = json!({"hits": {"hits": []}, "_xerj": {"retrieval": {"mode": "hybrid"}}});
+        let out = compact_search(&full, "q", 10, &how);
+        assert_eq!(out["search"], "hybrid, embedder neural");
+        assert!(out.get("vectors").is_none());
+    }
+
+    #[test]
     fn compact_search_drops_engine_bookkeeping_and_keeps_hints() {
         let resp = json!({
             "took": 3, "timed_out": false, "_shards": {"total": 1},
@@ -975,6 +1028,7 @@ mod tests {
             mode: "hybrid",
             embedder: Some("neural"),
             skip_hints: &["lexical_on_semantic_text"],
+            vectors: None,
         };
         let out = compact_search(&resp, "q", 10, &how);
         assert_eq!(out["search"], "hybrid, embedder neural");

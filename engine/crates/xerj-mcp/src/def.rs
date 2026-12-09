@@ -148,6 +148,7 @@ pub(crate) async fn run(ctx: &Ctx, args: &Value) -> Value {
             mode: "definition",
             embedder: None,
             skip_hints: &[],
+            vectors: None,
         };
         let value = crate::compact::compact_search(&response, symbol, k, &how);
         return tool_text(

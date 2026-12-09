@@ -375,6 +375,77 @@ async fn post(ctx: &Ctx, path: &str, body: &Value) -> Result<Value, String> {
     serde_json::from_str(&text).map_err(|e| e.to_string())
 }
 
+/// Vector coverage of the semantic leg's indices, from
+/// `GET /{indices}/_xerj_vectors`, when it is not complete: an index created
+/// with `index.xerj_vectors: deferred` is keyword-searchable before its
+/// vectors exist, and the kNN leg sees only the documents already embedded.
+/// `None` when every vector is present, or the node predates the endpoint.
+pub(crate) async fn fetch_vector_coverage(ctx: &Ctx, indices: &[&str]) -> Option<Value> {
+    vector_coverage(&fetch_vector_status(ctx, indices).await?)
+}
+
+/// `GET /{indices}/_xerj_vectors`, raw. `None` on any error or an old node.
+pub(crate) async fn fetch_vector_status(ctx: &Ctx, indices: &[&str]) -> Option<Value> {
+    if indices.is_empty() {
+        return None;
+    }
+    let (code, text) = crate::status::get(ctx, &format!("/{}/_xerj_vectors", indices.join(",")))
+        .await
+        .ok()?;
+    if !(200..300).contains(&code) {
+        return None;
+    }
+    serde_json::from_str::<Value>(&text).ok()
+}
+
+/// Deferred-vector indices whose backfill is not complete. `mode: "auto"`
+/// leaves them out of the semantic leg: with part of an index embedded, the
+/// kNN leg ranks only that part, and fusing it measured no better than BM25
+/// alone (6 code questions on an 8.6 MB subset: top-5 3/6 at 0.2% and at 50%
+/// coverage, BM25 alone 3/6, full vectors 5/6; top-1 0/6 at 0.2% against 2/6
+/// for BM25). `mode: "hybrid"` still asks it, and the reply says how much
+/// was embedded.
+pub(crate) fn backfilling_indices(status: &Value) -> HashSet<String> {
+    status
+        .pointer("/totals/backfilling")
+        .and_then(Value::as_array)
+        .map(|a| {
+            a.iter()
+                .filter_map(Value::as_str)
+                .map(str::to_string)
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// [`fetch_vector_coverage`]'s reading of the response.
+pub(crate) fn vector_coverage(resp: &Value) -> Option<Value> {
+    let totals = resp.get("totals")?;
+    let semantic = totals.get("semantic_docs").and_then(Value::as_u64)?;
+    let with = totals.get("docs_with_vectors").and_then(Value::as_u64)?;
+    let backfilling: Vec<Value> = totals
+        .get("backfilling")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    if semantic == 0 || (with >= semantic && backfilling.is_empty()) {
+        return None;
+    }
+    let pct = totals
+        .get("coverage_pct")
+        .and_then(Value::as_f64)
+        .unwrap_or_else(|| (with as f64 * 1000.0 / semantic as f64).floor() / 10.0);
+    Some(json!({
+        "coverage_pct": pct,
+        "docs_with_vectors": with,
+        "semantic_docs": semantic,
+        "backfilling": backfilling,
+        "note": "vectors are still being computed in the background: the semantic leg \
+                 ranks only documents that already have one; every document is \
+                 keyword-searchable"
+    }))
+}
+
 /// What [`run`] needs besides the context.
 pub(crate) struct Plan<'a> {
     /// The index pattern `xerj_search` resolved.
@@ -425,9 +496,17 @@ pub(crate) async fn run(ctx: &Ctx, plan: Plan<'_>) -> Option<Value> {
         let path = format!("/{}/_search", indices.join(","));
         async move { (field.clone(), post(ctx, &path, &body).await) }
     });
-    let (bm25_result, semantic_results) = tokio::join!(
+    let mut semantic_indices: Vec<&str> = plan
+        .groups
+        .iter()
+        .flat_map(|(_, indices)| indices.iter().map(String::as_str))
+        .collect();
+    semantic_indices.sort_unstable();
+    semantic_indices.dedup();
+    let (bm25_result, semantic_results, coverage) = tokio::join!(
         post(ctx, &bm25_path, &bm25_body),
-        futures_util::future::join_all(semantic_legs)
+        futures_util::future::join_all(semantic_legs),
+        fetch_vector_coverage(ctx, &semantic_indices)
     );
     let mut bm25_resp = bm25_result.ok()?;
     let mut bm25 = hits_of(&bm25_resp);
@@ -567,6 +646,9 @@ pub(crate) async fn run(ctx: &Ctx, plan: Plan<'_>) -> Option<Value> {
         if !failures.is_empty() {
             retrieval["semantic_failed"] = json!(failures);
         }
+        if let Some(vectors) = coverage {
+            retrieval["vectors"] = vectors;
+        }
         xerj["retrieval"] = retrieval;
     }
     Some(bm25_resp)
@@ -641,6 +723,34 @@ mod tests {
             vec![("body".to_string(), vec!["ax-new".to_string()])]
         );
         assert!(lexical_pinned(&json!("not an object")).is_empty());
+    }
+
+    #[test]
+    fn vector_coverage_is_reported_only_while_incomplete() {
+        let partial = json!({"indices": {}, "totals": {"semantic_docs": 200,
+            "docs_with_vectors": 50, "docs_pending": 150, "backfilling": ["ax-code"],
+            "coverage_pct": 25.0}});
+        let v = vector_coverage(&partial).unwrap();
+        assert_eq!(v["coverage_pct"], 25.0);
+        assert_eq!(v["backfilling"], json!(["ax-code"]));
+        let done = json!({"totals": {"semantic_docs": 200, "docs_with_vectors": 200,
+            "docs_pending": 0, "backfilling": [], "coverage_pct": 100.0}});
+        assert!(vector_coverage(&done).is_none());
+        assert!(vector_coverage(&json!({"error": "no handler"})).is_none());
+        let inline_empty = json!({"totals": {"semantic_docs": 0, "docs_with_vectors": 0,
+            "docs_pending": 0, "backfilling": []}});
+        assert!(vector_coverage(&inline_empty).is_none());
+        assert_eq!(
+            backfilling_indices(&partial),
+            HashSet::from(["ax-code".to_string()])
+        );
+        assert!(backfilling_indices(&done).is_empty());
+        // The auto-mode filter reuses `without_lexical`.
+        let groups = vec![("body".to_string(), vec!["ax-code".to_string(), "ax-docs".to_string()])];
+        assert_eq!(
+            without_lexical(groups, &backfilling_indices(&partial)),
+            vec![("body".to_string(), vec!["ax-docs".to_string()])]
+        );
     }
 
     #[test]
