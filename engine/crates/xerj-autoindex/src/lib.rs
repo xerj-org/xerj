@@ -597,8 +597,15 @@ fn dataset_mapping_body(dataset: &PlanDataset, extra: &[infer::FieldSpec]) -> Va
         }
     }
     if let Some(analyzer) = &dataset.text_analyzer {
+        // `code_stem` is a name of the plan, not of the engine: it is sent
+        // as a `custom` analyzer of built-in parts.
+        let default = if analyzer == infer::CODE_STEM_TEXT_ANALYZER {
+            infer::code_stem_analyzer_definition()
+        } else {
+            json!({"type": analyzer})
+        };
         create_body["settings"] = json!({"analysis": {"analyzer": {
-            "default": {"type": analyzer}
+            "default": default
         }}});
     }
     // #1093: autoindex PUTs an explicit full schema, so a lookup naming a
@@ -9169,9 +9176,18 @@ fn legacy_rebuild_argv(cfg: &IndexCfg, state_dir: &Path, prefix: &str) -> Vec<St
         argv.push("--label".to_owned());
         argv.push(label.to_string_lossy().into_owned());
     }
-    if cfg.code_analyzer == infer::CodeAnalyzer::Code {
-        argv.push("--code-analyzer".to_owned());
-        argv.push(infer::CODE_TEXT_ANALYZER.to_owned());
+    // `auto` is the default and is not spelled out; the other two shape the
+    // index and must survive a rebuild.
+    match cfg.code_analyzer {
+        infer::CodeAnalyzer::Auto => {}
+        infer::CodeAnalyzer::Standard => {
+            argv.push("--code-analyzer".to_owned());
+            argv.push("standard".to_owned());
+        }
+        infer::CodeAnalyzer::Code => {
+            argv.push("--code-analyzer".to_owned());
+            argv.push(infer::CODE_TEXT_ANALYZER.to_owned());
+        }
     }
     argv
 }

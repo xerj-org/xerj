@@ -2741,8 +2741,12 @@ fn apply_search_path_demotion(text: &str, page: usize, query: &str) -> String {
         let Some(hits) = resp.pointer_mut("/hits/hits").and_then(Value::as_array_mut) else {
             return text.to_string();
         };
-        xerj_autoindex::def::penalize_demoted_paths(hits);
-        xerj_common::xccode::render::demote_sparse_definition_hits(hits, query);
+        // A question is ordered by `code_rank`, the pass `xerj search` runs;
+        // a lookup returns `false` there and keeps the two passes below.
+        if !xerj_common::code_rank::rerank_question_hits(hits, query) {
+            xerj_autoindex::def::penalize_demoted_paths(hits);
+            xerj_common::xccode::render::demote_sparse_definition_hits(hits, query);
+        }
         hits.truncate(page);
     }
     serde_json::to_string(&resp).unwrap_or_else(|_| text.to_string())
@@ -6793,8 +6797,8 @@ mod tests {
     }
 
     /// #2122: plain-word search on a code index asks for the rerank window and
-    /// returns the implementation ahead of a test file that only barely led.
-    /// The test file is still in the page.
+    /// returns the implementation ahead of its test file. The test files are
+    /// still in the page.
     #[test]
     fn search_tool_demotes_test_paths_on_a_code_index() {
         let listener =
@@ -6829,12 +6833,15 @@ mod tests {
             .iter()
             .map(|h| h["_source"]["ax_path"].as_str().unwrap())
             .collect();
+        // A question is ordered by `code_rank`: `render` is in the path of
+        // the implementation and of its test, which is demoted behind it;
+        // `tests/contract.rs` holds none of the words and comes last.
         assert_eq!(
             paths,
             vec![
-                "tests/contract.rs",
                 "src/render.tsx",
-                "src/tests/render.test.tsx"
+                "src/tests/render.test.tsx",
+                "tests/contract.rs"
             ]
         );
     }

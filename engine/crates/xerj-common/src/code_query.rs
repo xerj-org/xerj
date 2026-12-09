@@ -223,6 +223,134 @@ pub fn looks_natural_language(q: &str) -> bool {
     plain >= 2
 }
 
+/// English function words a question carries and source code does not
+/// answer to. Closed classes only (articles, pronouns, auxiliaries,
+/// prepositions, question words) plus the filler a question about behaviour
+/// opens with (`happens`, `someone`, `something`). Nouns and verbs a
+/// question is about are never listed: a hand-written keyword list that
+/// dropped those lost rank-1 answers (span@1 5 -> 4 of 60).
+fn is_question_function_word(w: &str) -> bool {
+    matches!(
+        w,
+        "this"
+            | "that"
+            | "these"
+            | "those"
+            | "there"
+            | "here"
+            | "they"
+            | "them"
+            | "their"
+            | "she"
+            | "him"
+            | "your"
+            | "were"
+            | "been"
+            | "being"
+            | "does"
+            | "did"
+            | "done"
+            | "doing"
+            | "have"
+            | "having"
+            | "will"
+            | "would"
+            | "shall"
+            | "should"
+            | "could"
+            | "might"
+            | "must"
+            | "what"
+            | "where"
+            | "which"
+            | "whom"
+            | "whose"
+            | "when"
+            | "with"
+            | "from"
+            | "into"
+            | "onto"
+            | "off"
+            | "over"
+            | "under"
+            | "about"
+            | "after"
+            | "before"
+            | "between"
+            | "through"
+            | "during"
+            | "than"
+            | "then"
+            | "nor"
+            | "only"
+            | "own"
+            | "same"
+            | "too"
+            | "very"
+            | "just"
+            | "also"
+            | "each"
+            | "every"
+            | "some"
+            | "more"
+            | "most"
+            | "other"
+            | "such"
+            | "both"
+            | "few"
+            | "get"
+            | "gets"
+            | "got"
+            | "happen"
+            | "happens"
+            | "happened"
+            | "someone"
+            | "something"
+            | "anyone"
+            | "anything"
+            | "somebody"
+    )
+}
+
+/// The content words of a plain-words question about code, in the order
+/// asked, or `None` when `query` is a lookup.
+///
+/// A question is what [`looks_natural_language`] says it is. Its glue words
+/// ([`normalize_code_search_query`]) and English function words are dropped;
+/// what is left is what the `multi_match`, the #2327 coverage clauses and
+/// [`crate::code_rank`] match on. Fewer than two content words left is a
+/// lookup again: one word cannot be covered "more" or "closer together".
+pub fn question_content_terms(query: &str) -> Option<Vec<String>> {
+    if !looks_natural_language(query) {
+        return None;
+    }
+    let mut seen: Vec<String> = Vec::new();
+    let mut terms: Vec<String> = Vec::new();
+    for raw in query.split_whitespace() {
+        let clean = raw.trim_matches(|c: char| !c.is_alphanumeric() && c != '_');
+        if clean.is_empty() {
+            continue;
+        }
+        let lower = clean.to_lowercase();
+        if seen.contains(&lower) {
+            continue;
+        }
+        seen.push(lower.clone());
+        // A plain word, or one with only its first letter capital (`What`
+        // at the start of a sentence). `IO`, `getUser` and `parse_config`
+        // are names and are always kept.
+        let mut chars = clean.chars();
+        let word = !clean.contains('_')
+            && chars.next().is_some_and(char::is_alphabetic)
+            && chars.all(|c| c.is_alphabetic() && c.is_lowercase());
+        if word && (is_natural_language_glue_token(&lower) || is_question_function_word(&lower)) {
+            continue;
+        }
+        terms.push(clean.to_string());
+    }
+    (terms.len() >= 2).then_some(terms)
+}
+
 /// Boost on the exact-phrase clause `xerj search` and the plain-string
 /// `xerj_search` MCP tool put on content fields (`body`, and `text` /
 /// `message` / `impl` where mapped).
@@ -1005,9 +1133,31 @@ fn build_search_query(
     mapped: Option<&BTreeSet<String>>,
     numeric: Option<&BTreeSet<String>>,
 ) -> Value {
-    let shaped = normalize_code_search_query(query);
+    // A plain-words question on a code corpus (the mapping was read and it
+    // names a code field): content words only and the symbol bodies searched
+    // too. A lookup, a prose corpus and an unreadable mapping keep the
+    // historical body below byte for byte.
+    let question = mapped
+        .filter(|set| !set.is_empty() && !code_symbol_fields_absent(Some(set)))
+        .and_then(|_| question_content_terms(query));
+    let shaped = match &question {
+        Some(terms) => terms.join(" "),
+        None => normalize_code_search_query(query),
+    };
     let mut should = Vec::new();
-    let fields = weighted_query_fields(SEARCH_MM_FIELDS, PROSE_EXTRA_FIELDS, mapped, numeric, true);
+    let mut fields =
+        weighted_query_fields(SEARCH_MM_FIELDS, PROSE_EXTRA_FIELDS, mapped, numeric, true);
+    // `impl` is a symbol's whole body. A lookup leaves it out (#916: a
+    // second body leg moved identifier ranking). A question needs it: the
+    // function that answers is a record of its own, and without `impl` only
+    // its one-line declaration could match (span@3 21 -> 27 of 60).
+    if question.is_some()
+        && mapped.is_some_and(|set| set.contains("impl"))
+        && !numeric.is_some_and(|set| set.contains("impl"))
+        && !fields.iter().any(|f| f == "impl")
+    {
+        fields.push("impl".to_string());
+    }
     if !fields.is_empty() {
         should.push(json!({ "multi_match": {
             "query": shaped,
@@ -1049,6 +1199,14 @@ fn build_search_query(
     // the 1000-point tiers rank "matches half the words" above BM25:
     // BEIR nDCG@10 SciFact 0.6229 -> 0.6550, NFCorpus 0.2980 -> 0.3058
     // without them (paired randomization p = 0.0024 / 0.0064).
+    //
+    // A question keeps the tiers. They flatten the engine's top scores (a
+    // fixed 1000 or 2000 plus a few points of BM25: 1010-1026 measured on
+    // 60 questions), but its page is then ordered by `code_rank`, which
+    // replaces `_score`. One 100-point clause per question word instead of
+    // the tiers was tried and measured no better under that reorder (right
+    // lines in the top 3: 25 against 26 of 60, 17 against 18 of 30
+    // held-out), so the tiers stay.
     if !code_symbol_fields_absent(mapped) {
         should.extend(coverage_match_clauses(&shaped, &fields));
     }
@@ -1140,6 +1298,141 @@ mod tests {
 
     fn names(fields: &[&str]) -> BTreeSet<String> {
         fields.iter().map(|f| f.to_string()).collect()
+    }
+
+    fn mm_fields(body: &Value) -> Vec<String> {
+        clauses(body)[0]["multi_match"]["fields"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|f| f.as_str().unwrap().to_string())
+            .collect()
+    }
+
+    fn term_clause_boosts(body: &Value) -> Vec<f64> {
+        clauses(body)
+            .iter()
+            .filter_map(|c| c.pointer("/constant_score/boost"))
+            .filter_map(Value::as_f64)
+            .collect()
+    }
+
+    const CODE_MAPPING: &[&str] = &["name", "code", "defs", "body", "title", "impl"];
+
+    #[test]
+    fn question_terms_drop_function_words_and_keep_names() {
+        let terms = |q: &str| question_content_terms(q);
+        assert_eq!(
+            terms("What happens when someone logs in with the wrong password?"),
+            Some(vec!["logs".into(), "wrong".into(), "password".into()])
+        );
+        // An acronym, a camelCase name and a snake_case name are kept as typed.
+        assert_eq!(
+            terms("How does the API check the IsAdminUser flag in parse_config?"),
+            Some(vec![
+                "API".into(),
+                "check".into(),
+                "IsAdminUser".into(),
+                "flag".into(),
+                "parse_config".into()
+            ])
+        );
+        // A repeated word counts once.
+        assert_eq!(
+            terms("copy the link and copy the page"),
+            Some(vec!["copy".into(), "link".into(), "page".into()])
+        );
+        // Lookups, and a question with fewer than two content words.
+        for lookup in [
+            "SegmentUpdater",
+            "block_wand",
+            "copy link",
+            "Tree::flush",
+            "Tree::flush block_wand u8",
+            "Where is it?",
+        ] {
+            assert_eq!(terms(lookup), None, "{lookup}");
+        }
+    }
+
+    /// A question on a code corpus: content words only in the recall clause
+    /// and the coverage tiers, and symbol bodies searched.
+    #[test]
+    fn a_question_on_a_code_corpus_searches_content_words_and_symbol_bodies() {
+        let mapped = names(CODE_MAPPING);
+        let body = search_query_body_for_mapping(
+            "Where is the copy link button in the page menu?",
+            5,
+            Some(&mapped),
+            None,
+        );
+        assert_eq!(
+            clauses(&body)[0]["multi_match"]["query"],
+            json!("copy link button page menu")
+        );
+        assert!(mm_fields(&body).contains(&"impl".to_string()), "{body}");
+        assert_eq!(
+            term_clause_boosts(&body),
+            vec![COVERAGE_MATCH_BOOST, COVERAGE_MATCH_BOOST]
+        );
+        // The typed question is still tried as an exact phrase, on `impl` too.
+        assert_eq!(
+            phrases_on(&body, "impl"),
+            vec![(
+                "Where is the copy link button in the page menu?".to_string(),
+                EXACT_PHRASE_BOOST
+            )]
+        );
+    }
+
+    /// One or two words, an identifier, or words that are mostly names keep
+    /// the historical body: no `impl` leg, the #2327 tiers where they applied.
+    #[test]
+    fn a_lookup_on_a_code_corpus_keeps_the_historical_body() {
+        let mapped = names(CODE_MAPPING);
+        for lookup in ["SegmentUpdater", "block_wand", "copy link", "Tree::flush"] {
+            let body = search_query_body_for_mapping(lookup, 5, Some(&mapped), None);
+            assert!(!mm_fields(&body).contains(&"impl".to_string()), "{lookup}");
+            assert!(term_clause_boosts(&body).is_empty(), "{lookup}");
+        }
+        let body =
+            search_query_body_for_mapping("Tree::flush block_wand u8", 5, Some(&mapped), None);
+        assert!(!mm_fields(&body).contains(&"impl".to_string()));
+        assert_eq!(
+            term_clause_boosts(&body),
+            vec![COVERAGE_MATCH_BOOST, COVERAGE_MATCH_BOOST]
+        );
+    }
+
+    /// The question shape needs a mapping that was read and names a code
+    /// field. Prose keeps its BM25-only body (#3007); an unreadable mapping
+    /// keeps the #916 shape; an index without `impl` is not asked for it.
+    #[test]
+    fn a_question_off_a_code_corpus_is_not_reshaped() {
+        let question = "Where is the copy link button in the page menu?";
+        let prose = names(&["text", "title"]);
+        let body = search_query_body_for_mapping(question, 5, Some(&prose), None);
+        assert!(term_clause_boosts(&body).is_empty(), "{body}");
+        let unread = search_query_body(question, 5);
+        assert!(!mm_fields(&unread).contains(&"impl".to_string()));
+        assert_eq!(
+            term_clause_boosts(&unread),
+            vec![COVERAGE_MATCH_BOOST, COVERAGE_MATCH_BOOST]
+        );
+        let no_impl = names(&["name", "code", "defs", "body", "title"]);
+        let body = search_query_body_for_mapping(question, 5, Some(&no_impl), None);
+        assert!(!mm_fields(&body).contains(&"impl".to_string()));
+        assert_eq!(
+            term_clause_boosts(&body),
+            vec![COVERAGE_MATCH_BOOST, COVERAGE_MATCH_BOOST]
+        );
+        let numeric = names(&["impl"]);
+        let body = search_query_body_for_mapping(question, 5, Some(&mapped_all()), Some(&numeric));
+        assert!(!mm_fields(&body).contains(&"impl".to_string()));
+    }
+
+    fn mapped_all() -> BTreeSet<String> {
+        names(CODE_MAPPING)
     }
 
     #[test]

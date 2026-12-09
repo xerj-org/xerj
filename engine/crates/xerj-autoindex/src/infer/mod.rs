@@ -951,9 +951,12 @@ pub const CODE_TEXT_ANALYZER: &str = "code";
 /// source code gets.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum CodeAnalyzer {
-    /// Today's election, unchanged: `standard`, or the #1059 stemmer when the
-    /// sample carries prose — which source code usually does.
+    /// [`CODE_STEM_TEXT_ANALYZER`] for any dataset with at least one code
+    /// member, unless its text elected a CJK analyzer.
     #[default]
+    Auto,
+    /// The election before identifier splitting was a default: `standard`,
+    /// or the #1059 stemmer when the sample carries prose.
     Standard,
     /// [`CODE_TEXT_ANALYZER`] for any dataset with at least one code member.
     Code,
@@ -962,13 +965,47 @@ pub enum CodeAnalyzer {
 impl CodeAnalyzer {
     pub fn parse(raw: &str) -> Result<Self, String> {
         match raw {
+            "auto" => Ok(Self::Auto),
             "standard" => Ok(Self::Standard),
             "code" => Ok(Self::Code),
             other => Err(format!(
-                "--code-analyzer: unknown value `{other}` (expected `standard` or `code`)"
+                "--code-analyzer: unknown value `{other}` (expected `auto`, `standard` or `code`)"
             )),
         }
     }
+}
+
+/// The analyzer a dataset holding source code gets by default: the `code`
+/// pipeline with the #1059 stemmer after it. Standard tokenizer, the
+/// word-delimiter filter (sub-words of `snake_case` / `camelCase` /
+/// `kebab-case` / dotted names at the original token's position, original
+/// kept), lowercase, Snowball English.
+///
+/// A plain-words question says "sharing allowed" and "deleted"; the code
+/// says `isSharingAllowed` and `delete`. `stemmer` alone leaves the
+/// identifier as one term. `code` alone drops the stemmer, which lost
+/// answers on a Go repository when it was tried as the default. This is
+/// both, and it is not a registered engine analyzer: the create body spells
+/// it as a `custom` analyzer of built-in parts
+/// ([`code_stem_analyzer_definition`]), so a node that predates this name
+/// still builds it.
+///
+/// Measured through the `xerj_search` MCP tool with the question query and
+/// reorder of `xerj_common::code_rank`, against the same client on a
+/// `stemmer` index: right lines in the top 3 for 26 against 23 of 60
+/// questions over two repositories, and 18 against 16 of 30 held-out
+/// questions on a third; in the top 10 35 against 31 and 24 against 20.
+/// Store size +0.6% to +3.1% on four repositories.
+pub const CODE_STEM_TEXT_ANALYZER: &str = "code_stem";
+
+/// The `settings.analysis.analyzer.default` object for
+/// [`CODE_STEM_TEXT_ANALYZER`].
+pub fn code_stem_analyzer_definition() -> serde_json::Value {
+    serde_json::json!({
+        "type": "custom",
+        "tokenizer": "standard",
+        "filter": ["word_delimiter", "lowercase", "stemmer"]
+    })
 }
 
 /// The dataset's text-analyzer election, `--code-analyzer` included.
@@ -982,8 +1019,9 @@ impl CodeAnalyzer {
 /// they were (it keeps every original token).
 ///
 /// `code` wins over the stemmer (the maintainer's call on #1198): the flag is
-/// an explicit operator choice, sub-words already reach most of what stemming
-/// would in prose inside code, and layering both is unmeasured. A dataset
+/// an explicit operator choice, and sub-words already reach most of what
+/// stemming would in prose inside code. Layering both is what the default
+/// ([`CODE_STEM_TEXT_ANALYZER`]) does. A dataset
 /// without code members keeps [`elected_default_analyzer`]'s answer either way,
 /// except a log dataset (below).
 ///
@@ -1001,8 +1039,11 @@ impl CodeAnalyzer {
 /// `and`, which a logs dataset's create body does.
 pub const LOG_TEXT_ANALYZER: &str = "english";
 
-/// Dataset text analyzer. `log_dataset` elects [`LOG_TEXT_ANALYZER`];
-/// `--code-analyzer code` still wins when the dataset holds code.
+/// Dataset text analyzer. A dataset holding code gets
+/// [`CODE_STEM_TEXT_ANALYZER`] by default (`auto`), [`CODE_TEXT_ANALYZER`]
+/// under `--code-analyzer code`, and the election below under
+/// `--code-analyzer standard`. `log_dataset` elects [`LOG_TEXT_ANALYZER`]
+/// for a dataset without code.
 pub fn elect_dataset_analyzer(
     specs: &[FieldSpec],
     fields: &HashMap<String, FieldAcc>,
@@ -1012,6 +1053,14 @@ pub fn elect_dataset_analyzer(
 ) -> Option<&'static str> {
     if has_code && code_analyzer == CodeAnalyzer::Code {
         return Some(CODE_TEXT_ANALYZER);
+    }
+    if has_code && code_analyzer == CodeAnalyzer::Auto {
+        // CJK text keeps its bigram analyzer (#3377): the word-delimiter
+        // pipeline tokenizes Han one character at a time.
+        return match elected_default_analyzer(specs, fields) {
+            Some(cjk) if cjk == CJK_TEXT_ANALYZER || cjk == CJK_KANA_TEXT_ANALYZER => Some(cjk),
+            _ => Some(CODE_STEM_TEXT_ANALYZER),
+        };
     }
     if log_dataset {
         return Some(LOG_TEXT_ANALYZER);
@@ -1566,11 +1615,11 @@ mod tests {
         );
     }
 
-    /// #1198: the default (`standard`) changes nothing, code or not.
+    /// #1198: `standard` is the election before identifier splitting became
+    /// the default, code or not.
     #[test]
-    fn default_code_analyzer_keeps_todays_election() {
+    fn standard_code_analyzer_keeps_the_prose_election() {
         let (specs, fields) = stemmer_electing_sample();
-        assert_eq!(CodeAnalyzer::default(), CodeAnalyzer::Standard);
         for has_code in [true, false] {
             assert_eq!(
                 elect_dataset_analyzer(&specs, &fields, has_code, CodeAnalyzer::Standard, false),
@@ -1579,8 +1628,44 @@ mod tests {
         }
     }
 
+    /// The default splits identifiers and stems on a dataset holding code,
+    /// whether or not its sample elected the stemmer, and leaves a dataset
+    /// without code on the prose election.
     #[test]
-    fn code_analyzer_parses_its_two_values_and_names_a_bad_one() {
+    fn default_code_analyzer_elects_code_stem_only_where_there_is_code() {
+        let (specs, fields) = stemmer_electing_sample();
+        assert_eq!(CodeAnalyzer::default(), CodeAnalyzer::Auto);
+        assert_eq!(
+            elect_dataset_analyzer(&specs, &fields, true, CodeAnalyzer::Auto, false),
+            Some(CODE_STEM_TEXT_ANALYZER)
+        );
+        assert_eq!(
+            elect_dataset_analyzer(&[], &HashMap::new(), true, CodeAnalyzer::Auto, false),
+            Some(CODE_STEM_TEXT_ANALYZER)
+        );
+        assert_eq!(
+            elect_dataset_analyzer(&specs, &fields, false, CodeAnalyzer::Auto, false),
+            Some(STEMMING_TEXT_ANALYZER)
+        );
+        assert_eq!(
+            elect_dataset_analyzer(&specs, &fields, false, CodeAnalyzer::Auto, true),
+            Some(LOG_TEXT_ANALYZER)
+        );
+        // The definition names built-in parts only, word delimiter before
+        // lowercase so camelCase boundaries survive, stemmer last.
+        assert_eq!(
+            code_stem_analyzer_definition(),
+            serde_json::json!({
+                "type": "custom",
+                "tokenizer": "standard",
+                "filter": ["word_delimiter", "lowercase", "stemmer"]
+            })
+        );
+    }
+
+    #[test]
+    fn code_analyzer_parses_its_three_values_and_names_a_bad_one() {
+        assert_eq!(CodeAnalyzer::parse("auto"), Ok(CodeAnalyzer::Auto));
         assert_eq!(CodeAnalyzer::parse("standard"), Ok(CodeAnalyzer::Standard));
         assert_eq!(CodeAnalyzer::parse("code"), Ok(CodeAnalyzer::Code));
         let err = CodeAnalyzer::parse("stemmer").unwrap_err();
