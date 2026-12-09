@@ -13750,8 +13750,8 @@
    }
   },
   {
-   "cat": "API",
-   "domain": "an agent working on evidence-based economic research queries this for source/availability boundaries, prior expectations, knowledge supersession, scoped reviews and separate performance scorecards; finite exchange calendars are excluded",
+   "cat": "AI",
+   "domain": "an agent building quantitative research tools queries this for point-in-time evidence ledgers, lookahead guards, prior expectations, maturity reviews, and TWR",
    "lane": "A",
    "refresh": "pinned",
    "slug": "wysking--quantitera",
@@ -13761,7 +13761,21 @@
      "url": "https://github.com/wysking/quantitera"
     }
    ],
-   "status": "live"
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "quantitative-research",
+     "ai-agents",
+     "lookahead-bias",
+     "point-in-time",
+     "event-ledger",
+     "backtesting",
+     "maturity-review",
+     "time-weighted-return",
+     "python"
+    ]
+   }
   },
   {
    "cat": "AI",
