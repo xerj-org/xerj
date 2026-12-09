@@ -1415,22 +1415,16 @@ fn parse_search_cli(
 }
 
 /// Start the staleness check on its own thread so it overlaps the search.
-/// The check uses its own blocking client with a short timeout. If no
-/// thread can be started the check runs at `join` instead (#1122): the
-/// overlap is lost, the hint is not, and the CLI does not abort.
+/// The check uses its own blocking client with a short timeout, and the
+/// printed result waits for it only until [`staleness::HINT_DEADLINE`]. If
+/// no thread can be started there is no hint (#1122): the CLI does not
+/// abort and does not walk the tree before it prints.
 pub(crate) fn spawn_staleness_check(
     url: &str,
     api_key: Option<&str>,
     prefix: &str,
-) -> xerj_common::thread_spawn::Deferred<Option<staleness::StalenessHint>> {
-    let (url, api_key, prefix) = (
-        url.to_string(),
-        api_key.map(str::to_string),
-        prefix.to_string(),
-    );
-    xerj_common::thread_spawn::try_spawn_or_defer("xerj-stale-check", move || {
-        staleness::check(&url, api_key.as_deref(), &prefix)
-    })
+) -> staleness::PendingHint {
+    staleness::spawn_check(url, api_key, prefix)
 }
 
 /// #3377: does every index behind `pattern` declare a CJK bigram default
@@ -1581,8 +1575,8 @@ pub fn run_search_cli() -> i32 {
     // The catalog read and mtime walk run beside the query instead of after
     // it. On a cold node the catalog's sorted run lookup was ~0.26 s on top
     // of the search (#2422). A failed search exits without waiting for it.
-    // A missing catalog, a remote folder, or a check that hits its cap leaves
-    // the response unchanged (#2345).
+    // A missing catalog, a remote folder, or a check that hits its cap or
+    // its deadline leaves the response unchanged (#2345).
     let stale = spawn_staleness_check(&url, api_key.as_deref(), &prefix);
     let folders = {
         let (url, api_key, prefix) = (url.to_string(), api_key.clone(), prefix.to_string());
@@ -1644,7 +1638,7 @@ pub fn run_search_cli() -> i32 {
         Some(&query),
         "xerj search",
     );
-    let hint = stale.join().ok().flatten();
+    let hint = stale.finish();
     if as_json {
         if let Some(hint) = &hint {
             staleness::attach(&mut resp, hint);
@@ -1913,9 +1907,11 @@ mod tests {
     }
 
     /// The CLI's catalog read must overlap the query, not follow it (#2422).
-    /// A catalog that answers after 600 ms must not hold up the caller.
+    /// A catalog that answers after 600 ms must not hold up the caller, at
+    /// the start or when the result is ready to print: the hint is dropped
+    /// at its deadline.
     #[test]
-    fn staleness_check_runs_beside_the_search_instead_of_after_it() {
+    fn staleness_check_runs_beside_the_search_and_never_holds_the_result() {
         use std::io::{Read, Write};
         let listener = crate::test_loopback::bind();
         let url = format!("http://{}", listener.local_addr().unwrap());
@@ -1938,9 +1934,12 @@ mod tests {
             "starting the check blocked for {:?}",
             started.elapsed()
         );
-        // No run doc in the catalog, so no hint, once it has answered.
-        assert!(handle.join().unwrap().is_none());
-        assert!(started.elapsed() >= std::time::Duration::from_millis(500));
+        assert!(handle.finish().is_none());
+        assert!(
+            started.elapsed() < std::time::Duration::from_millis(400),
+            "the result waited {:?} for a catalog that answers at 600 ms",
+            started.elapsed()
+        );
         server.join().unwrap();
     }
     use xerj_common::code_query::normalize_code_search_query;

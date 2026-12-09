@@ -1507,6 +1507,11 @@ fn pinned_node_tls_config(cert: &NodeCaCert) -> Result<rustls::ClientConfig> {
 /// hostname. No system root is trusted in that mode. Without one,
 /// loopback nodes accept their self-signed certificate and anything else
 /// verifies normally.
+///
+/// The loopback client also skips loading the system roots. It verifies no
+/// certificate, so the roots are never read, and loading them (the bundle
+/// plus every file under the certificate directory) was paid by each of the
+/// three clients a `xerj search` against `http://localhost` builds.
 pub(crate) fn with_node_tls_policy(
     builder: reqwest::blocking::ClientBuilder,
     url: &str,
@@ -1515,7 +1520,9 @@ pub(crate) fn with_node_tls_policy(
     Ok(if let Some(cert) = ca_cert {
         builder.use_preconfigured_tls(pinned_node_tls_config(cert)?)
     } else if node_tls_bypass_allowed(url) {
-        builder.danger_accept_invalid_certs(true)
+        builder
+            .danger_accept_invalid_certs(true)
+            .tls_built_in_root_certs(false)
     } else {
         builder
     })
