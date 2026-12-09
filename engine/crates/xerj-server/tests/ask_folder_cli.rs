@@ -130,19 +130,26 @@ fn ask_a_folder_boots_indexes_and_answers_then_reuses_the_index() {
     assert!(!err.contains("xerj-done"), "{err}");
     assert!(!err.contains("indexing "), "{err}");
 
-    // `xerj ask "<question>"` with no folder, run inside the indexed folder,
-    // is answered from that index, and the last line says so.
-    let bare = Command::new(env!("CARGO_BIN_EXE_xerj"))
-        .args(["ask", "when does the night train to Lisbon leave"])
-        .args(["--url", &url])
-        .current_dir(&notes)
-        .env("HOME", &home)
-        .env_remove("XERJ_URL")
-        .env_remove("XERJ_API_KEY")
-        .output()
-        .unwrap();
-    let (out, err) = (text(&bare.stdout), text(&bare.stderr));
-    assert!(bare.status.success(), "stdout:\n{out}\nstderr:\n{err}");
+    // `xerj ask "<question>"` with no folder, run inside the indexed folder:
+    // the local passages first, then the hub is asked too. Here the hub
+    // cannot be reached, so the local passages are the answer (exit 0) and
+    // the last line names the pattern searched and the folder.
+    let bare = |args: &[&str]| {
+        Command::new(env!("CARGO_BIN_EXE_xerj"))
+            .arg("ask")
+            .args(args)
+            .args(["--url", &url])
+            .current_dir(&notes)
+            .env("HOME", &home)
+            .env("XERJ_HUB_URL", "http://127.0.0.1:9")
+            .env_remove("XERJ_URL")
+            .env_remove("XERJ_API_KEY")
+            .output()
+            .unwrap()
+    };
+    let local = bare(&["when does the night train to Lisbon leave"]);
+    let (out, err) = (text(&local.stdout), text(&local.stderr));
+    assert!(local.status.success(), "stdout:\n{out}\nstderr:\n{err}");
     let top = out.lines().find(|l| l.starts_with("───")).unwrap_or("");
     assert!(
         top.contains("travel.md"),
@@ -150,9 +157,17 @@ fn ask_a_folder_boots_indexes_and_answers_then_reuses_the_index() {
     );
     let last = out.lines().last().unwrap_or("");
     assert!(
-        last.starts_with("answered from: local index ask-") && last.contains("notes"),
+        last.starts_with("answered from: local index ask-")
+            && last.contains("-* (")
+            && last.contains("notes"),
         "last line does not name the local index:\n{out}"
     );
+    assert!(err.contains("the hub gave no answer"), "{err}");
+    // `--json` is the hub alone: never the raw search response.
+    let json = bare(&["--json", "when does the night train to Lisbon leave"]);
+    let out = text(&json.stdout);
+    assert!(!out.contains("_shards"), "{out}");
+    assert!(!text(&json.stderr).contains("answered from: local index"));
 
     // A file added after the index is indexed before the answer, and the
     // question after that finds the index current again.
@@ -186,6 +201,19 @@ fn ask_a_folder_boots_indexes_and_answers_then_reuses_the_index() {
     assert!(fourth.status.success(), "stdout:\n{out}\nstderr:\n{err}");
     assert!(err.contains("is current; nothing to index"), "{err}");
     assert!(out.contains("bees.md"), "{out}");
+
+    // Review B3: a removal while a hidden folder beside it changed too (as
+    // `git rm f && git commit` does) is a change, and the removed file is
+    // not answered from.
+    let hidden = notes.join(".meta");
+    fs::create_dir_all(&hidden).unwrap();
+    fs::remove_file(notes.join("bees.md")).unwrap();
+    fs::write(hidden.join("log"), "removed bees.md\n").unwrap();
+    let fifth = ask_bees();
+    let (out, err) = (text(&fifth.stdout), text(&fifth.stderr));
+    assert!(err.contains("changed after the index"), "{err}");
+    assert!(err.contains("xerj-done"), "{err}");
+    assert!(!out.contains("bees.md"), "{out}");
 }
 
 #[test]

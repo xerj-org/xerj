@@ -1445,15 +1445,18 @@ const ASK_USAGE: &str = "usage: xerj ask \"<question>\" [options]
        xerj ask <folder> \"<question>\" index a local folder, then answer from it
                                      (xerj ask ./notes --help for its options)
 
-Run inside a folder `xerj autoindex` (or `xerj ask <folder>`) has indexed, a
-question with no option but --json / --url is answered from that folder's
-index first, and the last line says so (answered from: local index ...).
-With no such index, no passage in it, or any other option below, the answer
-comes from a hub corpus - pulling its pre-indexed pack the first time - and
+Answers from a hub corpus - pulling its pre-indexed pack the first time - and
 always names the corpus, the pinned revision and the licence.
 
+Run inside a folder `xerj autoindex` (or `xerj ask <folder>`) has indexed, a
+question with no option but --url also prints that folder's top 3 passages
+first, ending with \"answered from: local index <prefix>-* (<folder>)\"; the
+hub's answer follows with its own last line. When only the local index has
+an answer, it is the answer (exit 0) and the hub's output goes to stderr.
+--json and every other option ask the hub alone.
+
 options:
-  --hub                  ask the hub even inside an indexed folder
+  --hub                  the hub alone, even inside an indexed folder
   --corpus <slug>        skip routing and ask this corpus
   --def <SYMBOL>         exact definition lookup (file:line, declaration, value)
   --how                  a how-does-it-work question (ranked passages)

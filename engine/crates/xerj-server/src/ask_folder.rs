@@ -25,10 +25,18 @@
 //! (`ask-<hash>-<name>`), because one prefix is one source folder in
 //! autoindex.
 //!
+//! `xerj ask <folder>` searches `<prefix>-*`. Another folder indexed under a
+//! longer prefix (`ax-notes` beside `ax`) is inside that pattern, so the last
+//! line names the pattern and every indexed folder it holds
+//! ([`answered_from_line`]), and a prefix that holds only this folder is
+//! preferred when the folder has two.
+//!
 //! `xerj "<question>"` and `xerj ask "<question>"` with no folder: when the
-//! working directory is inside an indexed folder, [`local_request`] answers
-//! from that index first. Only a question with no local hit, or one that
-//! carries a hub flag, goes on to the hub.
+//! working directory is inside an indexed folder, [`local_request`] prints
+//! that index's passages first and then the hub's answer, each block ending
+//! with its own `answered from:` line. The hub is always asked, so a question
+//! about a hub corpus still gets the hub answer. `--json` and every hub flag
+//! skip the local half, so the JSON shape does not depend on the directory.
 
 use anyhow::{bail, Context, Result};
 use std::path::{Path, PathBuf};
@@ -60,11 +68,15 @@ options:
   --prefix <p>        index prefix (default: the prefix the folder is already
                       indexed under, else ask-<hash>-<folder name>)
   -k <n>              passages to return (default 5)
-  --json              print the search response as JSON
+  --json              print the search response as JSON (the source line then
+                      goes to stderr)
   --fresh             rebuild the folder's index from scratch
   --no-reindex        answer from what is already indexed, without the
                       changed-file check
   --yes               approve a large folder's indexing plan up front
+
+The last line names what was searched: answered from: local index <prefix>-*
+(<folder>), plus any other indexed folder that pattern also holds.
 
 exit codes: those of `xerj search` (0 answered, 1 nothing matched); 2 usage;
 4 the folder is large enough that autoindex stopped to ask first (run the
@@ -453,18 +465,59 @@ fn newer_stamp(a: IndexStamp, b: IndexStamp) -> IndexStamp {
     }
 }
 
-/// The index `root` is already in: the newest run among the prefixes whose
-/// latest run recorded exactly this folder. With `prefix`, only that one.
+/// Every indexed folder `xerj search --prefix <prefix>` reads, as
+/// `(prefix, folder)`: `prefix` itself first, then each longer prefix inside
+/// `<prefix>-*` (`ax-notes` is inside `ax-*`), by name. Each prefix counts
+/// with the folder of its latest run, whatever that run recorded.
+pub fn pattern_roots(runs: &[Value], prefix: &str) -> Vec<(String, String)> {
+    let nested = format!("{prefix}-");
+    let prefixes: std::collections::BTreeSet<&str> = runs
+        .iter()
+        .filter_map(|run| run.get("prefix").and_then(Value::as_str))
+        .map(str::trim)
+        .filter(|p| *p == prefix || p.starts_with(&nested))
+        .collect();
+    let mut roots: Vec<(String, String)> = prefixes
+        .into_iter()
+        .filter_map(|p| staleness::latest_stamp(runs, p))
+        .map(|stamp| (stamp.prefix, stamp.root.trim().to_string()))
+        .collect();
+    roots.sort_by_key(|(p, _)| (p != prefix, p.clone()));
+    roots
+}
+
+/// True when `<stamp.prefix>-*` holds no indexed folder but `stamp.root`.
+fn holds_only_its_folder(runs: &[Value], stamp: &IndexStamp) -> bool {
+    pattern_roots(runs, &stamp.prefix)
+        .iter()
+        .all(|(_, root)| root == stamp.root.trim())
+}
+
+/// Of several indexes of one folder, the newest of those whose pattern holds
+/// only that folder; when every one also holds another folder, the newest.
+fn pick_index(runs: &[Value], found: Vec<IndexStamp>) -> Option<IndexStamp> {
+    let (only, shared): (Vec<IndexStamp>, Vec<IndexStamp>) = found
+        .into_iter()
+        .partition(|stamp| holds_only_its_folder(runs, stamp));
+    only.into_iter()
+        .reduce(newer_stamp)
+        .or_else(|| shared.into_iter().reduce(newer_stamp))
+}
+
+/// The index `root` is already in: among the prefixes whose latest run
+/// recorded exactly this folder, the newest that searches only this folder
+/// ([`pick_index`]). With `prefix`, only that one.
 pub fn index_of_folder(runs: &[Value], root: &Path, prefix: Option<&str>) -> Option<IndexStamp> {
-    latest_stamps(runs)
+    let found = latest_stamps(runs)
         .into_iter()
         .filter(|stamp| Path::new(stamp.root.trim()) == root)
         .filter(|stamp| prefix.is_none_or(|p| stamp.prefix == p))
-        .reduce(newer_stamp)
+        .collect();
+    pick_index(runs, found)
 }
 
 /// The index that covers `dir`: the deepest indexed folder that is `dir` or
-/// one of its parents, and the newest run when two prefixes hold that folder.
+/// one of its parents, chosen among its prefixes as [`index_of_folder`] does.
 pub fn index_covering(runs: &[Value], dir: &Path) -> Option<IndexStamp> {
     let depth = |stamp: &IndexStamp| Path::new(stamp.root.trim()).components().count();
     let covering: Vec<IndexStamp> = latest_stamps(runs)
@@ -475,10 +528,11 @@ pub fn index_covering(runs: &[Value], dir: &Path) -> Option<IndexStamp> {
         })
         .collect();
     let deepest = covering.iter().map(depth).max()?;
-    covering
+    let found = covering
         .into_iter()
         .filter(|stamp| depth(stamp) == deepest)
-        .reduce(newer_stamp)
+        .collect();
+    pick_index(runs, found)
 }
 
 /// What the changed-file check found.
@@ -495,16 +549,19 @@ pub enum Freshness {
 
 /// Compare the folder to the run that indexed it, with the ignore rules and
 /// the mtime walk `xerj search` uses for its stale-index hint
-/// ([`staleness::hint_for_stamp`]). Metadata only: no file is read and
-/// nothing is sent to the node.
+/// ([`staleness::hint_for_stamp`]), then with [`changed_folder`]. Metadata
+/// only: no file is read and nothing is sent to the node.
 ///
-/// A folder whose own mtime is newer than the index, with no newer file in
-/// it, is reported as changed without asking the catalog which path is gone:
-/// autoindex settles that, and a wrong "changed" costs one re-run while a
-/// wrong "fresh" would answer from a removed page.
+/// A folder whose own mtime is newer than the index is reported as changed
+/// without asking the catalog which path is gone: autoindex settles that,
+/// and a wrong "changed" costs one re-run while a wrong "fresh" would answer
+/// from a removed page.
 pub fn folder_freshness(stamp: &IndexStamp, limits: &WalkLimits) -> Freshness {
     let started = Instant::now();
-    if !Path::new(stamp.root.trim()).is_dir() {
+    let Ok(root) = Path::new(stamp.root.trim()).canonicalize() else {
+        return Freshness::Unknown;
+    };
+    if !root.is_dir() {
         return Freshness::Unknown;
     }
     let mut removal = false;
@@ -521,7 +578,93 @@ pub fn folder_freshness(stamp: &IndexStamp, limits: &WalkLimits) -> Freshness {
     if started.elapsed() >= limits.wall {
         return Freshness::Unknown;
     }
-    Freshness::Fresh
+    match changed_folder(&root, stamp.indexed_at, limits, started) {
+        FolderScan::Changed(rel) => Freshness::Changed(format!(
+            "folder `{rel}` changed after the index (a file in it was added, removed or renamed)"
+        )),
+        FolderScan::Same => Freshness::Fresh,
+        FolderScan::OutOfTime => Freshness::Unknown,
+    }
+}
+
+/// What [`changed_folder`] found.
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum FolderScan {
+    /// This admitted folder (root-relative, `.` for the root) is newer.
+    Changed(String),
+    Same,
+    OutOfTime,
+}
+
+/// Deepest folder level the scan descends to, as in the stale-index walk.
+const MAX_FOLDER_DEPTH: usize = 64;
+
+/// The first admitted folder (the root included) whose mtime is newer than
+/// `indexed_at`.
+///
+/// The stale-index walk does not count a folder as changed when any child of
+/// it, a hidden or ignored one included, is newer: that walk only feeds a
+/// hint. `git rm notes.md && git commit` changes the folder and `.git` at
+/// once, so that walk called the folder current and `xerj ask` answered from
+/// the removed file. A folder's mtime moves only when an entry in it is
+/// added, removed or renamed, so here any newer admitted folder is a change,
+/// whatever its children are. Folders only: the entry type comes from the
+/// directory listing and only folders are stat'd.
+fn changed_folder(
+    root: &Path,
+    indexed_at: std::time::SystemTime,
+    limits: &WalkLimits,
+    started: Instant,
+) -> FolderScan {
+    use xerj_autoindex::ignore_rules::{IgnoreOptions, IgnoreStack};
+    let newer = |dir: &Path| {
+        std::fs::symlink_metadata(dir)
+            .and_then(|meta| meta.modified())
+            .is_ok_and(|at| {
+                at.duration_since(indexed_at)
+                    .is_ok_and(|age| age > limits.grace)
+            })
+    };
+    let mut stack = IgnoreStack::new(root, IgnoreOptions::default());
+    let mut pending: Vec<(PathBuf, usize)> = vec![(root.to_path_buf(), 0)];
+    while let Some((dir, depth)) = pending.pop() {
+        if started.elapsed() >= limits.wall {
+            return FolderScan::OutOfTime;
+        }
+        if newer(&dir) {
+            let rel = dir
+                .strip_prefix(root)
+                .ok()
+                .map(|rel| rel.to_string_lossy().replace('\\', "/"))
+                .filter(|rel| !rel.is_empty())
+                .unwrap_or_else(|| ".".to_string());
+            return FolderScan::Changed(rel);
+        }
+        if depth >= MAX_FOLDER_DEPTH {
+            continue;
+        }
+        stack.truncate_to(depth);
+        stack.enter_dir(&dir, depth);
+        let Ok(entries) = std::fs::read_dir(&dir) else {
+            continue;
+        };
+        for entry in entries.flatten() {
+            // Hidden names are skipped as the walk skips them.
+            if entry.file_name().as_encoded_bytes().first() == Some(&b'.') {
+                continue;
+            }
+            // A symlink's type is the link, so a linked folder is not entered.
+            if !entry.file_type().is_ok_and(|kind| kind.is_dir()) {
+                continue;
+            }
+            let path = entry.path();
+            if stack.skip_dir(&path).is_some() {
+                continue;
+            }
+            pending.push((path, depth + 1));
+        }
+    }
+    FolderScan::Same
 }
 
 fn run(req: FolderAsk) -> Result<i32> {
@@ -547,7 +690,8 @@ fn run(req: FolderAsk) -> Result<i32> {
     // "when was it indexed". A folder autoindex already put under `ax` is
     // answered from `ax`, not indexed a second time under `ask-<hash>`.
     let es = Es::new(&node.url, node.api_key.clone())?;
-    let known = index_of_folder(&catalog_runs(&es), &root, req.prefix.as_deref());
+    let runs = catalog_runs(&es);
+    let known = index_of_folder(&runs, &root, req.prefix.as_deref());
     let prefix = match (&req.prefix, &known) {
         (Some(prefix), _) => prefix.clone(),
         (None, Some(stamp)) => stamp.prefix.clone(),
@@ -622,15 +766,38 @@ fn run(req: FolderAsk) -> Result<i32> {
     // A held search ran beside the check, so the check is not added to it.
     let held = answered.is_some();
 
-    let code = match answered {
-        Some(out) => {
-            use std::io::Write;
-            let _ = std::io::stderr().write_all(&out.stderr);
-            let _ = std::io::stdout().write_all(&out.stdout);
-            out.status.code()
-        }
-        None => search_command().status().context("run xerj search")?.code(),
+    let out = match answered {
+        Some(out) => out,
+        None => search_command()
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .output()
+            .context("run xerj search")?,
     };
+    let code = out.status.code();
+    {
+        use std::io::Write;
+        let _ = std::io::stderr().write_all(&out.stderr);
+        let mut stdout = std::io::stdout().lock();
+        let _ = stdout.write_all(&out.stdout);
+        if code == Some(0) {
+            // After indexing, the catalog holds this run too.
+            let runs = if known.is_some() {
+                runs
+            } else {
+                catalog_runs(&es)
+            };
+            let line = answered_from_line(&prefix, root.to_string_lossy().as_ref(), &runs);
+            if req.json {
+                eprintln!("{line}");
+            } else {
+                if !out.stdout.is_empty() && !out.stdout.ends_with(b"\n") {
+                    let _ = stdout.write_all(b"\n");
+                }
+                let _ = writeln!(stdout, "{line}");
+            }
+        }
+    }
     let total = t0.elapsed();
     eprintln!(
         "xerj ask: time to first answer {:.2}s (node {:.2}s, changed-file check {:.2}s, \
@@ -653,25 +820,26 @@ fn run(req: FolderAsk) -> Result<i32> {
 pub struct LocalAsk {
     pub question: String,
     pub url: Option<String>,
-    pub json: bool,
 }
 
-/// The question, when the arguments ask nothing only the hub can answer.
+/// Passages the local half prints before the hub's answer.
+const LOCAL_K: usize = 3;
+
+/// The question, when the arguments allow a local half before the hub.
 ///
-/// `--json` and `--url` mean the same to both routes. Any other flag
-/// (`--corpus`, `--def`, `--offline`, `--hub`, ...) names the hub, so the
-/// arguments go there unchanged and this returns `None`.
+/// `--url` means the same to both halves. `--json` asks the hub alone, so
+/// its output keeps the hub Answer shape wherever it runs. Any other flag
+/// (`--corpus`, `--def`, `--offline`, `--hub`, ...) names the hub too, and
+/// this returns `None`.
 pub fn local_request(args: &[String]) -> Option<LocalAsk> {
     let mut ask = LocalAsk {
         question: String::new(),
         url: None,
-        json: false,
     };
     let mut words: Vec<&str> = Vec::new();
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
-            "--json" => ask.json = true,
             "--url" => {
                 i += 1;
                 ask.url = Some(args.get(i)?.clone());
@@ -685,21 +853,41 @@ pub fn local_request(args: &[String]) -> Option<LocalAsk> {
     (!ask.question.trim().is_empty()).then_some(ask)
 }
 
-/// The last stdout line of a local answer, in the words the hub answer ends
-/// with (`answered from: local pack`, `answered from: hosted hub`).
-pub fn answered_from_line(stamp: &IndexStamp) -> String {
-    format!(
-        "answered from: local index {} ({})",
-        stamp.prefix,
-        stamp.root.trim()
-    )
+/// The source line of a local answer, in the words the hub answer ends with
+/// (`answered from: local pack`, `answered from: hosted hub`).
+///
+/// `xerj search --prefix ax` reads `ax-*`, which also holds a folder indexed
+/// under `ax-notes`. The line names the pattern, the folder asked about, and
+/// every other indexed folder in that pattern, so it never credits one
+/// folder with a passage from another.
+pub fn answered_from_line(prefix: &str, root: &str, runs: &[Value]) -> String {
+    let others: Vec<String> = pattern_roots(runs, prefix)
+        .into_iter()
+        .filter(|(p, r)| !(p == prefix && r == root.trim()))
+        .map(|(p, r)| format!("{p}: {r}"))
+        .collect();
+    if others.is_empty() {
+        format!("answered from: local index {prefix}-* ({})", root.trim())
+    } else {
+        format!(
+            "answered from: local index {prefix}-* ({}; the same pattern also holds {})",
+            root.trim(),
+            others.join(", ")
+        )
+    }
 }
 
-/// Answer a folder-less question from the index that covers the working
-/// directory. `None` hands the question to the hub: no node is serving (none
-/// is started for this), no index covers the directory, or the index has no
-/// passage for the question.
-pub fn run_local(ask: &LocalAsk) -> Option<i32> {
+/// The local half of a folder-less question, started and not yet read.
+struct LocalSearch {
+    child: std::process::Child,
+    line: String,
+    stamp: IndexStamp,
+}
+
+/// Start `xerj search` over the index that covers the working directory.
+/// `None`: no node is serving (none is started for this), or no index covers
+/// the directory.
+fn start_local(ask: &LocalAsk) -> Option<LocalSearch> {
     let dir = std::env::current_dir().ok()?.canonicalize().ok()?;
     let url = ask
         .url
@@ -721,72 +909,122 @@ pub fn run_local(ask: &LocalAsk) -> Option<i32> {
                 .map(|found| found.key)
         });
     let es = Es::new(&url, api_key.clone()).ok()?;
-    let stamp = index_covering(&catalog_runs(&es), &dir)?;
+    let runs = catalog_runs(&es);
+    let stamp = index_covering(&runs, &dir)?;
+    let line = answered_from_line(&stamp.prefix, &stamp.root, &runs);
     let exe = std::env::current_exe().ok()?;
     let node = Node { url, api_key };
     let mut search = child(&exe, &node);
     search
         .arg("search")
-        .args(["--url", &node.url, "--prefix", &stamp.prefix]);
-    if ask.json {
-        search.arg("--json");
-    }
-    search.arg(&ask.question);
-    let found = search
+        .args(["--url", &node.url, "--prefix", &stamp.prefix])
+        .args(["-k", &LOCAL_K.to_string()])
+        .arg(&ask.question)
         .stdin(Stdio::null())
-        .stderr(Stdio::inherit())
-        .output()
-        .ok()?;
-    let answered = found.status.code() == Some(0)
-        && !found.stdout.is_empty()
-        && (!ask.json || json_has_hits(&found.stdout));
-    if !answered {
-        eprintln!(
-            "xerj ask: no passage for this question in the local index {} ({}); asking the hub",
-            stamp.prefix,
-            stamp.root.trim()
-        );
-        return None;
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+    let child = search.spawn().ok()?;
+    Some(LocalSearch { child, line, stamp })
+}
+
+/// What the two halves printed, put together: the local passages and their
+/// source line, then the hub's answer unchanged. Returns stdout, stderr
+/// lines and the exit code.
+///
+/// - Both answered: both blocks, exit 0; the last line is the hub's.
+/// - Only the local half: its block on stdout, the hub's output on stderr,
+///   exit 0; the last line is the local source line.
+/// - Only the hub, or neither: the hub's output and exit code as they are.
+fn compose(
+    local_stdout: &[u8],
+    local_answered: bool,
+    local_line: &str,
+    hub: &xerj_hub::ask::AskOutcome,
+) -> (String, Vec<String>, i32) {
+    let mut out = String::new();
+    let mut err: Vec<String> = hub.stderr.clone();
+    if !local_answered {
+        if !hub.stdout.is_empty() {
+            out.push_str(&hub.stdout);
+            out.push('\n');
+        }
+        return (out, err, hub.exit);
     }
-    use std::io::Write;
-    let mut out = std::io::stdout().lock();
-    let _ = out.write_all(&found.stdout);
-    if !found.stdout.ends_with(b"\n") {
-        let _ = out.write_all(b"\n");
+    out.push_str(&String::from_utf8_lossy(local_stdout));
+    if !out.ends_with('\n') {
+        out.push('\n');
     }
-    // `--json` keeps stdout one JSON document.
-    if ask.json {
-        eprintln!("{}", answered_from_line(&stamp));
+    out.push_str(local_line);
+    out.push('\n');
+    if hub.exit == 0 {
+        if !hub.stdout.is_empty() {
+            out.push('\n');
+            out.push_str(&hub.stdout);
+            out.push('\n');
+        }
     } else {
-        let _ = writeln!(out, "{}", answered_from_line(&stamp));
+        if !hub.stdout.is_empty() {
+            err.push(hub.stdout.clone());
+        }
+        err.push(format!(
+            "xerj ask: the hub gave no answer (exit {}); the passages above are from the local index only",
+            hub.exit
+        ));
     }
-    eprintln!(
-        "xerj ask: this directory is indexed, so the answer is from its index; \
-         for a hub corpus instead: xerj ask --hub \"{}\"",
-        ask.question
-    );
-    Some(0)
+    (out, err, 0)
 }
 
-/// `xerj search --json` prints the response with or without hits and exits 0.
-fn json_has_hits(stdout: &[u8]) -> bool {
-    serde_json::from_slice::<Value>(stdout)
-        .ok()
-        .and_then(|resp| {
-            resp.pointer("/hits/hits")
-                .and_then(Value::as_array)
-                .map(|hits| !hits.is_empty())
-        })
-        .unwrap_or(false)
-}
-
-/// `xerj ask` with no folder, and the bare `xerj "<question>"`: the index
-/// that covers the working directory first, then the hub.
+/// `xerj ask` with no folder, and the bare `xerj "<question>"`.
+///
+/// Inside an indexed folder the local index is searched while the hub is
+/// asked, and both answers are printed, local first. Before this route
+/// existed every such question went to the hub; a local half that answered
+/// alone took the hub's answer away (`xerj "how does lz4 frame format work"`
+/// in an indexed repo printed a web UI file, 2026-12-09 review), so the hub
+/// is still always asked.
 pub fn local_then_hub(args: &[String]) -> i32 {
-    match local_request(args).and_then(|ask| run_local(&ask)) {
-        Some(code) => code,
-        None => xerj_hub::cli::run_ask(args),
+    let Some(mut local) = local_request(args).and_then(|ask| start_local(&ask)) else {
+        return xerj_hub::cli::run_ask(args);
+    };
+    let parsed = match xerj_hub::cli::parse_ask_args(args) {
+        Ok(Some(parsed)) => parsed,
+        _ => {
+            let _ = local.child.kill();
+            let _ = local.child.wait();
+            return xerj_hub::cli::run_ask(args);
+        }
+    };
+    let hub = xerj_hub::ask::run_ask(&parsed, None);
+    let found = local.child.wait_with_output().ok();
+    let (local_stdout, local_stderr, local_answered) = match &found {
+        Some(found) => (
+            found.stdout.as_slice(),
+            found.stderr.as_slice(),
+            found.status.code() == Some(0) && !found.stdout.is_empty(),
+        ),
+        None => (&b""[..], &b""[..], false),
+    };
+    use std::io::Write;
+    let _ = std::io::stderr().write_all(local_stderr);
+    if local_answered {
+        eprintln!(
+            "xerj ask: this directory is indexed, so its passages come first, then the hub's \
+             answer; for the hub alone: xerj ask --hub \"{}\"",
+            parsed.question
+        );
+    } else {
+        eprintln!(
+            "xerj ask: no passage for this question in the local index {}-* ({})",
+            local.stamp.prefix,
+            local.stamp.root.trim()
+        );
     }
+    let (out, err, code) = compose(local_stdout, local_answered, &local.line, &hub);
+    for line in &err {
+        eprintln!("{line}");
+    }
+    let _ = std::io::stdout().write_all(out.as_bytes());
+    code
 }
 
 /// Run autoindex over the folder. `Some(code)` stops the ask with that exit
@@ -1018,22 +1256,24 @@ mod tests {
     }
 
     /// L5 2026-12-08: `xerj "<question>"` in an indexed folder went to the
-    /// hub only. A plain question is local first; a hub flag stays a hub ask.
+    /// hub only. A plain question gets a local half; a hub flag, and
+    /// `--json` (review B2: the JSON shape changed with the directory), are
+    /// a hub ask alone.
     #[test]
-    fn a_plain_question_is_a_local_request_and_a_hub_flag_is_not() {
+    fn a_plain_question_is_a_local_request_and_a_hub_flag_or_json_is_not() {
         let ask = local_request(&s(&["how does the wal rotate"])).unwrap();
         assert_eq!(ask.question, "how does the wal rotate");
-        assert!(!ask.json && ask.url.is_none());
-        let ask =
-            local_request(&s(&["how", "does", "--json", "it", "--url", "http://x:1"])).unwrap();
+        assert!(ask.url.is_none());
+        let ask = local_request(&s(&["how", "does", "it", "--url", "http://x:1"])).unwrap();
         assert_eq!(ask.question, "how does it");
-        assert!(ask.json);
         assert_eq!(ask.url.as_deref(), Some("http://x:1"));
         for hub in [
             &["--corpus", "lz4", "frame format"][..],
             &["--offline", "frame format"],
             &["--hub", "frame format"],
             &["--def", "LZ4_compress"],
+            &["--json", "frame format"],
+            &["frame", "--json", "format"],
             &["frame format", "--url"],
             &["--json"],
             &[],
@@ -1043,16 +1283,107 @@ mod tests {
     }
 
     #[test]
-    fn the_last_line_of_a_local_answer_names_the_index_and_the_folder() {
-        let stamp = index_of_folder(
-            &[run_doc("ax", "/src/qdrant", "2026-12-08T10:00:00Z", 1)],
-            Path::new("/src/qdrant"),
-            None,
-        )
-        .unwrap();
+    fn the_source_line_names_the_pattern_and_the_folder() {
+        let runs = [run_doc("ax", "/src/qdrant", "2026-12-08T10:00:00Z", 1)];
+        let stamp = index_of_folder(&runs, Path::new("/src/qdrant"), None).unwrap();
         assert_eq!(
-            answered_from_line(&stamp),
-            "answered from: local index ax (/src/qdrant)"
+            answered_from_line(&stamp.prefix, &stamp.root, &runs),
+            "answered from: local index ax-* (/src/qdrant)"
+        );
+    }
+
+    /// Review B4 2026-12-09: `--prefix ax` searches `ax-*`, which holds a
+    /// folder indexed under `ax-notes` too. In qdrant, "zebra notebook"
+    /// returned the notes folder's zebra.md under a line that named qdrant.
+    #[test]
+    fn a_pattern_that_also_holds_another_folder_says_so() {
+        let runs = [
+            run_doc("ax", "/src/qdrant", "2026-12-08T10:00:00Z", 9),
+            run_doc("ax-notes", "/home/u/notes", "2026-12-08T11:00:00Z", 2),
+            run_doc("axe", "/src/axe", "2026-12-08T11:00:00Z", 2),
+            run_doc("notes", "/home/u/notes", "2026-12-08T09:00:00Z", 2),
+        ];
+        assert_eq!(
+            pattern_roots(&runs, "ax"),
+            vec![
+                ("ax".to_string(), "/src/qdrant".to_string()),
+                ("ax-notes".to_string(), "/home/u/notes".to_string()),
+            ]
+        );
+        assert_eq!(
+            answered_from_line("ax", "/src/qdrant", &runs),
+            "answered from: local index ax-* (/src/qdrant; the same pattern also holds \
+             ax-notes: /home/u/notes)"
+        );
+        // `ax-notes-*` holds only the notes folder, and `axe` is not in `ax-*`.
+        assert_eq!(
+            answered_from_line("ax-notes", "/home/u/notes", &runs),
+            "answered from: local index ax-notes-* (/home/u/notes)"
+        );
+        // The notes folder is in `ax-notes` (newer) and `notes`: both hold
+        // only it, so the newer one. Were `ax-notes` shared, `notes` would win.
+        let pick = index_of_folder(&runs, Path::new("/home/u/notes"), None).unwrap();
+        assert_eq!(pick.prefix, "ax-notes");
+        let mut shared = runs.to_vec();
+        shared.push(run_doc(
+            "ax-notes-old",
+            "/home/u/old",
+            "2026-12-08T08:00:00Z",
+            2,
+        ));
+        let pick = index_of_folder(&shared, Path::new("/home/u/notes"), None).unwrap();
+        assert_eq!(pick.prefix, "notes");
+        let inside = index_covering(&shared, Path::new("/home/u/notes/sub")).unwrap();
+        assert_eq!(inside.prefix, "notes");
+    }
+
+    fn outcome(exit: i32, stdout: &str) -> xerj_hub::ask::AskOutcome {
+        xerj_hub::ask::AskOutcome {
+            exit,
+            stdout: stdout.to_string(),
+            stderr: vec!["hub notice".to_string()],
+            ..Default::default()
+        }
+    }
+
+    /// Review B1 2026-12-09: a local hit took the hub's answer away. The hub
+    /// is always asked, its answer printed after the local block, unchanged.
+    #[test]
+    fn both_answers_are_printed_and_the_hub_keeps_its_last_line() {
+        let line = "answered from: local index ax-* (/src/qdrant)";
+        let hub = outcome(
+            0,
+            "lz4 frame format: ...\nanswered from: local pack (lz4, licence BSD-2-Clause)",
+        );
+        let (out, err, code) = compose(b"--- src/a.rs:3\nlocal passage\n", true, line, &hub);
+        assert_eq!(code, 0);
+        assert_eq!(
+            out,
+            format!("--- src/a.rs:3\nlocal passage\n{line}\n\n{}\n", hub.stdout)
+        );
+        assert_eq!(
+            out.lines().last(),
+            Some("answered from: local pack (lz4, licence BSD-2-Clause)")
+        );
+        assert_eq!(err, vec!["hub notice".to_string()]);
+
+        // The hub has no answer (exit 4, several corpora): the local block is
+        // the answer, the hub's candidates go to stderr, exit 0.
+        let hub = outcome(4, "candidates: a, b");
+        let (out, err, code) = compose(b"local passage", true, line, &hub);
+        assert_eq!(code, 0);
+        assert_eq!(out, format!("local passage\n{line}\n"));
+        assert!(err.iter().any(|l| l == "candidates: a, b"), "{err:?}");
+        assert!(err.iter().any(|l| l.contains("exit 4")), "{err:?}");
+
+        // No local passage: the hub's output and exit code, as before.
+        let (out, _, code) = compose(b"", false, line, &hub);
+        assert_eq!((out.as_str(), code), ("candidates: a, b\n", 4));
+        let hub = outcome(0, "hub answer\nanswered from: hosted hub");
+        let (out, _, code) = compose(b"", false, line, &hub);
+        assert_eq!(
+            (out.as_str(), code),
+            ("hub answer\nanswered from: hosted hub\n", 0)
         );
     }
 
@@ -1117,6 +1448,65 @@ mod tests {
             Freshness::Changed("a file was removed or renamed".to_string())
         );
         set_mtime(&sub, hour_ago);
+        assert_eq!(folder_freshness(&stamp, &FRESH_WALK), Freshness::Fresh);
+    }
+
+    /// Review B3 2026-12-09: `git rm garden.md && git commit` changed the
+    /// folder and `.git` together. The stale-index walk does not count a
+    /// folder whose hidden child is newer, so the ask answered from the
+    /// removed file. Any newer admitted folder is a change here.
+    #[test]
+    fn a_removal_beside_a_newer_hidden_folder_is_a_change() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().canonicalize().unwrap();
+        let git = root.join(".git");
+        let docs = root.join("docs");
+        let deep = docs.join("old");
+        std::fs::create_dir(&git).unwrap();
+        std::fs::create_dir_all(&deep).unwrap();
+        let (garden, keep) = (root.join("garden.md"), deep.join("keep.md"));
+        std::fs::write(&garden, "tomatoes\n").unwrap();
+        std::fs::write(&keep, "keep\n").unwrap();
+        std::fs::write(git.join("HEAD"), "ref\n").unwrap();
+        std::fs::write(root.join(".gitignore"), "build/\n").unwrap();
+        let now = std::time::SystemTime::now();
+        let hour_ago = now - Duration::from_secs(3600);
+        let indexed = now - Duration::from_secs(1800);
+        let old = [
+            &garden,
+            &keep,
+            &root.join(".gitignore"),
+            &deep,
+            &docs,
+            &git,
+            &root,
+        ];
+        for path in old {
+            set_mtime(path, hour_ago);
+        }
+        let stamp = stamp_at(&root, indexed);
+        assert_eq!(folder_freshness(&stamp, &FRESH_WALK), Freshness::Fresh);
+
+        std::fs::remove_file(&garden).unwrap();
+        set_mtime(&git, now);
+        match folder_freshness(&stamp, &FRESH_WALK) {
+            Freshness::Changed(what) => assert!(what.contains("folder `.`"), "{what}"),
+            other => panic!("a removal must be Changed, got {other:?}"),
+        }
+
+        // Deep in the tree, beside a newer ignored folder.
+        set_mtime(&root, hour_ago);
+        std::fs::create_dir(deep.join("build")).unwrap();
+        std::fs::remove_file(&keep).unwrap();
+        match folder_freshness(&stamp, &FRESH_WALK) {
+            Freshness::Changed(what) => assert!(what.contains("docs/old"), "{what}"),
+            other => panic!("a removal must be Changed, got {other:?}"),
+        }
+
+        // A change inside a hidden or an ignored folder alone is not one.
+        set_mtime(&deep, hour_ago);
+        std::fs::write(git.join("ORIG_HEAD"), "x\n").unwrap();
+        std::fs::write(deep.join("build").join("out.o"), "o\n").unwrap();
         assert_eq!(folder_freshness(&stamp, &FRESH_WALK), Freshness::Fresh);
     }
 
