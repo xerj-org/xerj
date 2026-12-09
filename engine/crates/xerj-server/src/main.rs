@@ -4954,6 +4954,31 @@ async fn async_main() -> Result<()> {
             .unwrap_or(1);
         std::process::exit(code);
     }
+    // Compact, agent-sized grep/find/refs (tinygrep.rs, tiny.rs). Synchronous:
+    // off the runtime like `def`.
+    if matches!(argv1.as_deref(), Some("rg") | Some("grep")) {
+        let flavor = if argv1.as_deref() == Some("rg") {
+            xerj_autoindex::tinygrep::Flavor::Rg
+        } else {
+            xerj_autoindex::tinygrep::Flavor::Grep
+        };
+        let code = tokio::task::spawn_blocking(move || xerj_autoindex::tinygrep::run_cli(flavor))
+            .await
+            .unwrap_or(2);
+        std::process::exit(code);
+    }
+    if matches!(argv1.as_deref(), Some("find")) {
+        let code = tokio::task::spawn_blocking(xerj_autoindex::tiny::run_find_cli)
+            .await
+            .unwrap_or(2);
+        std::process::exit(code);
+    }
+    if matches!(argv1.as_deref(), Some("refs")) {
+        let code = tokio::task::spawn_blocking(xerj_autoindex::tiny::run_refs_cli)
+            .await
+            .unwrap_or(2);
+        std::process::exit(code);
+    }
     if matches!(argv1.as_deref(), Some("status")) {
         // #3268: index freshness for a prefix (time, commit, changed files).
         let code = tokio::task::spawn_blocking(xerj_autoindex::status_cli::run_status_cli)

@@ -7594,6 +7594,7 @@ dependencies = [
  "encoding_rs",
  "flate2",
  "fs2",
+ "globset",
  "hmac 0.12.1",
  "ignore",
  "libc",
