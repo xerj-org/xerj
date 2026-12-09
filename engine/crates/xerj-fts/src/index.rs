@@ -2440,6 +2440,20 @@ fn norm_byte_to_len(b: u8) -> u16 {
     (NORM_EXACT_BELOW + rest).min(u64::from(u16::MAX)) as u16
 }
 
+/// The field length a segment scores a document with: `len` through the norm
+/// encoding and back ([`norm_len_to_byte`] then [`norm_byte_to_len`]), so
+/// exact below 24 tokens and quantised to Lucene's `SmallFloat.intToByte4`
+/// scale above, saturating at `u16::MAX`; 0 and 1 both read as 1.
+///
+/// Every other BM25 scorer (the memtable's postings, the stored-document
+/// scan) has the document's TRUE length in hand. Scoring with it instead of
+/// this value gave a long document one score while it was buffered and
+/// another once flushed (ES scores with the quantised norm in every segment).
+#[inline]
+pub fn scored_field_length(len: u64) -> u32 {
+    u32::from(norm_byte_to_len(norm_len_to_byte(len)))
+}
+
 /// Field length for a byte on the legacy (pre-#3007) logarithmic scale,
 /// `byte = (log2(len) - 3) * 32 + 8` with lengths 1..=8 stored as 0..=7.
 /// That scale saturated at byte 255 = 1,690 tokens. New segments use
@@ -4706,6 +4720,25 @@ mod tests {
         assert_eq!(norm_len_to_byte(1_000), 87);
         assert_eq!(norm_len_to_byte(i32::MAX as u64), 255);
         assert_eq!(norm_len_to_byte(u64::MAX), 255);
+    }
+
+    /// `scored_field_length` is exactly what a segment reads back for a
+    /// written length, so a scorer holding the true length can match it.
+    #[test]
+    fn scored_field_length_is_the_segment_round_trip() {
+        assert_eq!(scored_field_length(0), 1);
+        assert_eq!(scored_field_length(1), 1);
+        for len in 2..24u64 {
+            assert_eq!(u64::from(scored_field_length(len)), len);
+        }
+        for len in [24u64, 31, 33, 1_000, 7_000, 70_000, u64::MAX] {
+            assert_eq!(
+                scored_field_length(len),
+                u32::from(norm_byte_to_len(norm_len_to_byte(len))),
+                "len {len}"
+            );
+        }
+        assert_eq!(scored_field_length(43), 42);
     }
 
     /// #3007 root cause: a 7,000-token field used to read back as 1,690
