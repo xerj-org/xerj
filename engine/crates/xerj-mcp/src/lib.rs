@@ -2349,6 +2349,8 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
     // single BM25 request.
     let mut compact_page: Option<usize> = None;
     let mut hybrid_result: Option<Value> = None;
+    // Coverage of deferred-vector indices the semantic leg skipped.
+    let mut pending_vectors: Option<Value> = None;
     let mut embed_backend: Option<Option<String>> = None;
     let result = match name {
         "xerj_def" => {
@@ -2460,6 +2462,23 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
                     // pinned to lexical keeps feature-hash vectors (rc.106).
                     let pinned = hybrid::fetch_lexical_pinned(ctx, &index).await;
                     groups = hybrid::without_lexical(groups, &pinned);
+                    // A deferred-vector index still backfilling stays on BM25
+                    // until its vectors are complete; the reply says so.
+                    let mut semantic_indices: Vec<&str> = groups
+                        .iter()
+                        .flat_map(|(_, i)| i.iter().map(String::as_str))
+                        .collect();
+                    semantic_indices.sort_unstable();
+                    semantic_indices.dedup();
+                    if let Some(status) =
+                        hybrid::fetch_vector_status(ctx, &semantic_indices).await
+                    {
+                        let backfilling = hybrid::backfilling_indices(&status);
+                        if !backfilling.is_empty() {
+                            pending_vectors = hybrid::vector_coverage(&status);
+                            groups = hybrid::without_lexical(groups, &backfilling);
+                        }
+                    }
                 }
                 if want && !groups.is_empty() {
                     let plan = hybrid::Plan {
@@ -2591,6 +2610,7 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
                         mode: if hybrid_ran { "hybrid" } else { "bm25" },
                         embedder: backend.as_deref(),
                         skip_hints: &[hybrid::LEXICAL_ON_SEMANTIC],
+                        vectors: pending_vectors.as_ref(),
                     };
                     // Plain-string xerj_search only: xerj_def already shows
                     // the declaration, and a batch item has its own budget.

@@ -2099,13 +2099,18 @@ fn inventory_size_map(inventory: &content::Inventory) -> HashMap<&str, u64> {
 /// Best-effort: a failed identity read does not fail the run (the later pin
 /// still does, on a real semantic ingest) and never invents a rate. Zero
 /// source bytes print nothing, including a lexical corpus.
+///
+/// Also decides `--vectors` (rc.106): with `auto` on a node that embeds with an
+/// in-process model, or with `deferred`, the indexes this run creates carry
+/// `index.xerj_vectors: deferred` ([`Es::set_defer_vectors`]).
 fn note_neural_ingest_cost(
     es: &Es,
     source_bytes: u64,
     kind: neural_cost::SourceBytes,
     pr: &Progress,
+    vectors: cli::VectorsMode,
 ) {
-    if source_bytes == 0 {
+    if source_bytes == 0 && vectors != cli::VectorsMode::Deferred {
         return;
     }
     let identity = match es.embedding_execution_identity() {
@@ -2117,9 +2122,99 @@ fn note_neural_ingest_cost(
             return;
         }
     };
+    let defer = vectors.defers(&identity.backend);
+    es.set_defer_vectors(defer);
+    if source_bytes == 0 {
+        return;
+    }
     if let Some(message) = neural_cost::note(&identity, source_bytes, kind) {
         pr.note(&message);
     }
+    if defer {
+        pr.note(&format!(
+            "vectors: deferred — new indexes are keyword-searchable (BM25) when this run ends; \
+             the node computes their {} semantic_text vectors in the background afterwards, \
+             and hybrid search uses only the documents already embedded until it finishes \
+             (`GET /<index>/_xerj_vectors` reports coverage; --vectors inline waits for them)",
+            identity.backend
+        ));
+    }
+}
+
+/// The indexes of `plan`'s datasets that carry a semantic field.
+fn semantic_dataset_indices(plan: &Plan) -> Vec<String> {
+    plan.datasets
+        .iter()
+        .filter(|d| d.semantic_field.is_some())
+        .map(|d| d.index.clone())
+        .collect()
+}
+
+/// `true` when the node reports `mode: deferred` for every index in
+/// `indices` that has a semantic field.
+fn all_vectors_deferred(es: &Es, indices: &[String]) -> bool {
+    let Some(status) = es.vector_backfill_status(indices) else {
+        return false;
+    };
+    let Some(map) = status.get("indices").and_then(Value::as_object) else {
+        return false;
+    };
+    !map.is_empty()
+        && map
+            .values()
+            .all(|v| v.get("mode").and_then(Value::as_str) == Some("deferred"))
+}
+
+/// After indexing: what is searchable now and what the node is still
+/// embedding. Adds `vectors_deferred`, `vectors_ready` and `vectors_pending` to
+/// `xerj-done` when this run deferred vectors; nothing otherwise.
+fn report_vector_backfill(es: &Es, indices: &[String], pr: &Progress) {
+    if !es.defers_vectors() || indices.is_empty() {
+        return;
+    }
+    let Some(status) = es.vector_backfill_status(indices) else {
+        pr.note(
+            "vectors: deferred, but GET /<index>/_xerj_vectors did not answer; the corpus is \
+             keyword-searchable, vector coverage is unknown",
+        );
+        return;
+    };
+    let total = |k: &str| {
+        status
+            .pointer(&format!("/totals/{k}"))
+            .and_then(Value::as_u64)
+    };
+    let (Some(semantic), Some(ready)) = (total("semantic_docs"), total("docs_with_vectors")) else {
+        return;
+    };
+    let pending = semantic.saturating_sub(ready);
+    let deferred_indices = status
+        .get("indices")
+        .and_then(Value::as_object)
+        .map_or(0, |m| {
+            m.values()
+                .filter(|v| v.get("mode").and_then(Value::as_str) == Some("deferred"))
+                .count()
+        });
+    if deferred_indices == 0 {
+        return;
+    }
+    let pct = if semantic == 0 {
+        100.0
+    } else {
+        (ready as f64 * 1000.0 / semantic as f64).floor() / 10.0
+    };
+    pr.note(&format!(
+        "searchable now: keyword (BM25) over every indexed record; semantic vectors: {ready} of \
+         {semantic} documents ({pct}%), the other {pending} are being embedded by the node in \
+         the background (it continues after this command exits and resumes after a restart). \
+         Hybrid search says `vectors N% backfilled` until it is done."
+    ));
+    pr.add_done_fields(&[
+        ("vectors_deferred", 1),
+        ("vectors_ready", ready),
+        ("vectors_pending", pending),
+    ]);
 }
 
 fn recount_plan_file_counts(plan: &mut Plan) {
@@ -5113,6 +5208,7 @@ mod phase_a_grouping_tests {
             sample: 500,
             no_semantic: false,
             code_analyzer: Default::default(),
+            vectors: Default::default(),
             brain: None,
             no_graph: true,
             // The gate is switched off in these fixtures on purpose: they assert
@@ -10315,6 +10411,7 @@ fn run_index_report_inner(
                 changed_bytes,
                 neural_cost::SourceBytes::SemanticSource,
                 &pr,
+                cfg.vectors,
             );
             println!("{}", serde_json::to_string_pretty(&plan)?);
             // stdout is the RESULT, stderr is PROGRESS: the projection above is
@@ -10411,6 +10508,7 @@ fn run_index_report_inner(
         if serde_json::to_value(&plan)? == serde_json::to_value(&base.plan)? {
             let summary = finish_generated_run(&es, &mut journal, &cfg)?;
             let code = generated_exit_code(&summary);
+            report_vector_backfill(&es, &semantic_dataset_indices(&plan), &pr);
             finish_generated_progress(&pr, code, &summary, dataless_skipped);
             return Ok((code, Some(summary)));
         }
@@ -10422,7 +10520,9 @@ fn run_index_report_inner(
             changed_bytes,
             neural_cost::SourceBytes::SemanticSource,
             &pr,
+            cfg.vectors,
         );
+        let vector_indices = semantic_dataset_indices(&plan);
         begin_non_graph_generation(
             &es,
             &mut journal,
@@ -10449,6 +10549,7 @@ fn run_index_report_inner(
         )?;
         let summary = finish_generated_run(&es, &mut journal, &cfg)?;
         let code = generated_exit_code(&summary);
+        report_vector_backfill(&es, &vector_indices, &pr);
         finish_generated_progress(&pr, code, &summary, dataless_skipped);
         return Ok((code, Some(summary)));
     }
@@ -11240,6 +11341,7 @@ fn run_index_report_inner(
         neural_cost::semantic_source_bytes(&plan, &sizes),
         neural_cost::SourceBytes::SemanticSource,
         &pr,
+        cfg.vectors,
     );
 
     if cfg.dry_run {
@@ -11282,6 +11384,7 @@ fn run_index_report_inner(
             .map(|(key, file)| (key.as_str(), file.size))
             .collect();
         let (plan, installed_identity) = preflight_generation_mappings(&es, plan, &sizes, &pr)?;
+        let vector_indices = semantic_dataset_indices(&plan);
         begin_non_graph_generation(
             &es,
             &mut journal,
@@ -11309,6 +11412,7 @@ fn run_index_report_inner(
         )?;
         let summary = finish_generated_run(&es, &mut journal, &cfg)?;
         let code = generated_exit_code(&summary);
+        report_vector_backfill(&es, &vector_indices, &pr);
         finish_generated_progress(&pr, code, &summary, dataless_skipped);
         return Ok((code, Some(summary)));
     }
@@ -11942,6 +12046,15 @@ fn run_index_report_inner(
     // round-trip per file (~12 records/s measured). The same cut, now crossed
     // by whatever the workers are staging concurrently, is what fills a bulk.
     let worker_count = cfg.workers.min(n_todo.max(1));
+    // `--vectors deferred` (rc.106): when every semantic index this run writes
+    // defers its vectors, no bulk waits for the model, so the bulks go out at
+    // the keyword-ingest size and concurrency. Read from the node, not assumed:
+    // an index an earlier run created inline keeps embedding inline.
+    if in_process_embedding && es.defers_vectors() {
+        if all_vectors_deferred(&es, &semantic_dataset_indices(&plan)) {
+            in_process_embedding = false;
+        }
+    }
     let (pipe_cut, pipe_docs) = neural_bulk_window(in_process_embedding, cfg.bulk_mb, bulk_cut);
     let pipe_es = match neural_bulk_policy(in_process_embedding, cfg.bulk_timeout_secs) {
         Some((in_flight, timeout)) => {
@@ -13986,6 +14099,7 @@ fn run_index_report_inner(
     // #2411: new files absent from a frozen plan need a rebuild. Do not mark
     // that stale-plan outcome ok. Other exit-3 outcomes still use their existing
     // flags (for example datasets_refused); ok alone is not full coverage.
+    report_vector_backfill(&es, &semantic_dataset_indices(&plan), &pr);
     let complete = pdf_worker_unavailable.is_none() && skipped_appeared == 0;
     pr.finish(
         complete,

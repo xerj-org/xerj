@@ -56624,6 +56624,54 @@ pub async fn index_recovery(
 // GET /{index}/_segments
 // ─────────────────────────────────────────────────────────────────────────────
 
+/// `GET /{index}/_xerj_vectors`: per-index `semantic_text` vector coverage.
+///
+/// An index created with `index.xerj_vectors: deferred` is published without
+/// its derived vectors and embedded in the background; this answers how far
+/// that backfill is (`docs_with_vectors` of `semantic_docs`, `coverage_pct`,
+/// `state`). An index with no `semantic_text` field is left out; an inline
+/// index is listed with `mode: inline`. `totals` sums the deferred indices.
+pub async fn index_vector_backfill(
+    State(state): State<AppState>,
+    Path(index): Path<String>,
+) -> impl IntoResponse {
+    let index = strip_remote_cluster_prefix(&index);
+    let members = match resolve_selector_with_filters(&state, &index).await {
+        Ok(m) => m,
+        Err(e) => return ApiError::new(e).into_response(),
+    };
+    let mut indices = serde_json::Map::new();
+    let (mut semantic, mut with, mut pending) = (0u64, 0u64, 0u64);
+    let mut incomplete: Vec<String> = Vec::new();
+    for (name, idx, _) in &members {
+        let Some(status) = idx.vector_backfill_status().await else {
+            continue;
+        };
+        // Totals cover the deferred indices: an inline index embeds every
+        // document before it is published, so it has nothing pending.
+        if status.get("mode").and_then(Value::as_str) == Some("deferred") {
+            let n = |k: &str| status.get(k).and_then(Value::as_u64).unwrap_or(0);
+            semantic += n("semantic_docs");
+            with += n("docs_with_vectors");
+            pending += n("docs_pending");
+            if status.get("state").and_then(Value::as_str) != Some("complete") {
+                incomplete.push(name.clone());
+            }
+        }
+        indices.insert(name.clone(), status);
+    }
+    let mut totals = json!({
+        "semantic_docs": semantic,
+        "docs_with_vectors": with,
+        "docs_pending": pending,
+        "backfilling": incomplete,
+    });
+    if semantic > 0 {
+        totals["coverage_pct"] = json!((with as f64 * 1000.0 / semantic as f64).floor() / 10.0);
+    }
+    Json(json!({"indices": indices, "totals": totals})).into_response()
+}
+
 pub async fn index_segments(
     State(state): State<AppState>,
     Path(index): Path<String>,

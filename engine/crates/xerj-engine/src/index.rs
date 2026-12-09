@@ -43,6 +43,9 @@ use crate::segment_cache_budget::{
 };
 use crate::segment_cache_estimates as cache_estimates;
 
+mod vector_backfill;
+pub use vector_backfill::backfill_threads as vector_backfill_threads;
+
 pub(crate) type Resident<T> = Arc<CacheResident<T>>;
 pub(crate) type DocValueMap = std::collections::BTreeMap<String, xerj_storage::doc_values::Column>;
 
@@ -13022,6 +13025,9 @@ pub struct Index {
     /// the version the legs scored (a concurrent write or merge), and were
     /// answered by the undeferred pass instead.
     hybrid_deferred_hand_backs: AtomicU64,
+    /// Deferred `semantic_text` vectors (`index.xerj_vectors = "deferred"`):
+    /// the background backfill's state. See `index/vector_backfill.rs`.
+    vector_backfill: vector_backfill::VectorBackfill,
     /// Per-(segment, field, bounds) Range pre-filter position sets.
     /// `build_range_prefilter_cached` was cached in name only — it re-ran
     /// the O(matches) `range_doc_ids` walk + HashSet build per query per
@@ -13824,6 +13830,7 @@ impl Index {
             cold_stored_warms_skipped: AtomicU64::new(0),
             cold_row_hydrations: AtomicU64::new(0),
             hybrid_deferred_hand_backs: AtomicU64::new(0),
+            vector_backfill: Default::default(),
         });
         let _ = index.self_ref.set(Arc::downgrade(&index));
         // #871 — event-driven merge scheduling: the store fires this hook on
@@ -14372,6 +14379,7 @@ impl Index {
             cold_stored_warms_skipped: AtomicU64::new(0),
             cold_row_hydrations: AtomicU64::new(0),
             hybrid_deferred_hand_backs: AtomicU64::new(0),
+            vector_backfill: Default::default(),
         });
         let _ = index.self_ref.set(Arc::downgrade(&index));
         // #871 — event-driven merge scheduling (see `Index::create` and
@@ -14403,6 +14411,9 @@ impl Index {
         // full graph-maintenance cost while the ANN path never served).
         // Heal it in the background from the authoritative doc set.
         index.spawn_hnsw_rebuild_if_stale();
+        // A deferred-vector index re-scans for documents still missing their
+        // vectors (a restart mid-backfill resumes here).
+        index.resume_vector_backfill_on_open();
         // #392: create SQ8 code-store handles for any scalar8 field and
         // make them serving-ready from the authoritative doc set (WAL
         // replay never re-runs vector indexing).
@@ -23375,7 +23386,18 @@ impl Index {
     /// not turn otherwise valid bulk items into failures.
     pub(crate) async fn apply_semantic_embeddings_batch(
         &self,
+        sources: Vec<Value>,
+    ) -> Vec<Result<Value>> {
+        self.apply_semantic_embeddings_batch_with(sources, false)
+            .await
+    }
+
+    /// [`Self::apply_semantic_embeddings_batch`]; `force_embed` ignores
+    /// `index.xerj_vectors = "deferred"` (the backfill itself).
+    pub(crate) async fn apply_semantic_embeddings_batch_with(
+        &self,
         mut sources: Vec<Value>,
+        force_embed: bool,
     ) -> Vec<Result<Value>> {
         // Collect (field, target_field, dims) specs without holding the schema
         // lock across the (possibly async) embedding calls.
@@ -23464,6 +23486,11 @@ impl Index {
         } else {
             0
         };
+        // `index.xerj_vectors = "deferred"`: publish without the derived
+        // vector; the background backfill embeds it later with this same
+        // embedder (`index/vector_backfill.rs`).
+        let defer = !force_embed && self.vectors_deferred().await;
+        let mut deferred_sources = vec![false; sources.len()];
         for (source_idx, source) in sources.iter().enumerate() {
             if pre_failures[source_idx].is_some() {
                 continue;
@@ -23510,6 +23537,12 @@ impl Index {
                 let Some(text) = obj.get(field).and_then(Value::as_str) else {
                     continue;
                 };
+                if defer {
+                    if !text.trim().is_empty() {
+                        deferred_sources[source_idx] = true;
+                    }
+                    continue;
+                }
                 let chunks = semantic_chunker().chunk(text, None);
                 let (texts, offsets) = if chunks.len() <= 1 {
                     (vec![text.to_string()], vec![(0, text.len())])
@@ -23541,6 +23574,14 @@ impl Index {
             }
         }
 
+        if defer {
+            let deferred = deferred_sources
+                .iter()
+                .zip(&pre_failures)
+                .filter(|(d, f)| **d && f.is_none())
+                .count() as u64;
+            self.note_deferred_vectors(deferred);
+        }
         let mut outputs: Vec<Option<Vec<Vec<f32>>>> = vec![None; jobs.len()];
         let mut failures = pre_failures;
         let mut admission_rejections = vec![false; sources.len()];
