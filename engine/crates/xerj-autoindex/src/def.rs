@@ -764,7 +764,7 @@ pub fn run_def_cli() -> i32 {
     };
 
     let mut hits = finalize_definition_response(&mut resp, &query, k);
-    let hint = stale.join().ok().flatten();
+    let hint = stale.finish();
     // #3268: only a prefix the check found stale is compared with the
     // folder, so a fresh tree reads no file and prints what it always did.
     let correction = hint.as_ref().map(|hint| {
