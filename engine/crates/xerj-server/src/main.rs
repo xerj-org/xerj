@@ -3770,9 +3770,21 @@ fn main() -> Result<()> {
     // Dispatched before the production runtime, which starts 8×cores workers
     // plus the warmed blocking pool (544 threads on a 32-core box, ~10 ms)
     // that a lookup never uses.
+    //
+    // `xerj rg` / `xerj grep` / `xerj find` / `xerj refs`: compact,
+    // agent-sized grep/find/refs (tinygrep.rs, tiny.rs). Synchronous disk
+    // walks (plus at most one loopback search), so off the runtime too.
     match xerj_common::argv::subcommand().as_deref() {
         Some("search") => std::process::exit(xerj_autoindex::search::run_search_cli()),
         Some("def") => std::process::exit(xerj_autoindex::def::run_def_cli()),
+        Some("rg") => std::process::exit(xerj_autoindex::tinygrep::run_cli(
+            xerj_autoindex::tinygrep::Flavor::Rg,
+        )),
+        Some("grep") => std::process::exit(xerj_autoindex::tinygrep::run_cli(
+            xerj_autoindex::tinygrep::Flavor::Grep,
+        )),
+        Some("find") => std::process::exit(xerj_autoindex::tiny::run_find_cli()),
+        Some("refs") => std::process::exit(xerj_autoindex::tiny::run_refs_cli()),
         _ => {}
     }
     // Cores from the resource policy, so `XERJ_NUM_CPUS` and a container CPU
