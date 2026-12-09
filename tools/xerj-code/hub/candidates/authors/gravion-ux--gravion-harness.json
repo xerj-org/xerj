@@ -8,15 +8,15 @@
   {
    "repo": "gravion-harness",
    "url": "https://github.com/gravion-ux/gravion-harness",
-   "sha": "9a33a6248c1c04a3e51d4269a370e394031f99d3",
-   "licence": "MIT (LICENSE file at pin 9a33a6248c1c, GitHub licence API 2026-11-29)",
+   "sha": "2733b6fcf227d72b581ba0427acfb8f843da85df",
+   "licence": "MIT (LICENSE file at pin 2733b6fcf227, GitHub licence API 2026-12-09)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-04T08:03Z",
     "consent_receipt": "d511b963c6ea",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-04T08:03Z (receipt d511b963c6ea); pinned to the default-branch head. LICENSE file at pin 9a33a6248c1c detected as MIT by the GitHub licence API on 2026-11-29; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-04T08:03Z (receipt d511b963c6ea); pinned to the default-branch head. LICENSE file at pin 2733b6fcf227 detected as MIT by the GitHub licence API on 2026-12-09; used under that licence with attribution."
    }
   }
  ]

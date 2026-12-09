@@ -1,9 +1,9 @@
 {
- "corpus": "marvindrude--beskar-networking",
+ "corpus": "beskar-libraries--beskar-networking",
  "cloned_at": null,
  "status": "draft",
  "shelf": "NET",
- "domain": "an agent working on csharp, low-allocation, net queries this for how MarvinDrude/Beskar.Networking implements it: A high-performance, low-allocation networking stack for modern .NET. Provides unified, pipeline-based abstractions for TCP, WebSockets, QUIC (selected work: Beskar.Networking.Transports.Common, Beskar.Networking.Transports.Ws, the project root)",
+ "domain": "an agent working on csharp, low-allocation, net queries this for how Beskar-Libraries/Beskar.Networking implements it: A high-performance, low-allocation networking stack for modern .NET. Provides unified, pipeline-based abstractions for TCP, WebSockets, QUIC (selected work: Beskar.Networking.Transports.Common, Beskar.Networking.Transports.Ws, the project root)",
  "repos": [
   {
    "repo": "Beskar.Networking",

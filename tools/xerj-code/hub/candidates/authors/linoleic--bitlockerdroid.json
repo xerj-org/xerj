@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on android, bitlocker queries this for how Linoleic/BitLockerDroid implements it: A native Android application to unlock, browse, read, and write Microsoft BitLocker encrypted drives (NTFS, FAT32, exFAT) on mobile devices (selected work: app/src, native, app)",
+ "domain": "an agent working on android, bitlocker, bitlocker-drive-management queries this for how Linoleic/BitLockerDroid implements it: A native Android application to unlock, browse, read, and write Microsoft BitLocker encrypted drives (NTFS, FAT32, exFAT) on mobile devices (selected work: app/src, native, app)",
  "repos": [
   {
    "repo": "BitLockerDroid",
