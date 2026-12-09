@@ -31,6 +31,9 @@
     )
 )]
 
+/// Candle's BERT with a half-precision-safe attention mask (see the file header).
+#[cfg(feature = "neural")]
+mod bert;
 pub mod chunker;
 #[cfg(feature = "decide-local")]
 pub mod decide;
@@ -49,6 +52,7 @@ pub mod microbatch;
 pub mod neural;
 #[cfg(feature = "onnx-experimental")]
 pub mod onnx;
+pub mod passage_budget;
 pub mod semantic_lexical;
 
 pub use chunker::{Chunk, TextChunker};

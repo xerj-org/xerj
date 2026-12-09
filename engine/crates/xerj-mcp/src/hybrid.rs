@@ -287,9 +287,29 @@ pub(crate) async fn run(ctx: &Ctx, plan: Plan<'_>) -> Option<Value> {
         obj.insert("size".into(), json!(fetch));
     }
     let started = std::time::Instant::now();
-    let mut bm25_resp = post(ctx, &format!("/{}/_search", plan.index), &bm25_body)
-        .await
-        .ok()?;
+    // The BM25 leg and every semantic field group go out together: the
+    // legs are independent until fusion, so the reply waits for the slowest
+    // one instead of their sum (rc.106 sent them one after another — ten
+    // field groups on the XERJ snapshot, about 1 s of serial round trips on
+    // a loaded host). The node embeds the question once for all of them
+    // (`Embedder::embed_query`).
+    let source = bm25_body.get("_source").cloned().unwrap_or(json!(true));
+    let bm25_path = format!("/{}/_search", plan.index);
+    let semantic_legs = plan.groups.iter().map(|(field, indices)| {
+        let body = json!({
+            "size": fetch,
+            "query": {"semantic": {"field": field, "query": plan.query, "k": fetch}},
+            "_source": source,
+            "fields": ["_passage"]
+        });
+        let path = format!("/{}/_search", indices.join(","));
+        async move { (field.clone(), post(ctx, &path, &body).await) }
+    });
+    let (bm25_result, semantic_results) = tokio::join!(
+        post(ctx, &bm25_path, &bm25_body),
+        futures_util::future::join_all(semantic_legs)
+    );
+    let mut bm25_resp = bm25_result.ok()?;
     let mut bm25 = hits_of(&bm25_resp);
     if bm25.is_empty() {
         return Some(bm25_resp);
@@ -299,21 +319,14 @@ pub(crate) async fn run(ctx: &Ctx, plan: Plan<'_>) -> Option<Value> {
         xerj_common::xccode::render::demote_sparse_definition_hits(&mut bm25, plan.query);
     }
 
-    let source = bm25_body.get("_source").cloned().unwrap_or(json!(true));
     let mut semantic: Vec<Value> = Vec::new();
     let mut failures: Vec<String> = Vec::new();
     let mut fields: Vec<String> = Vec::new();
-    for (field, indices) in &plan.groups {
-        let body = json!({
-            "size": fetch,
-            "query": {"semantic": {"field": field, "query": plan.query, "k": fetch}},
-            "_source": source,
-            "fields": ["_passage"]
-        });
-        match post(ctx, &format!("/{}/_search", indices.join(",")), &body).await {
+    for (field, result) in semantic_results {
+        match result {
             Ok(resp) => {
                 semantic.extend(hits_of(&resp));
-                fields.push(field.clone());
+                fields.push(field);
             }
             Err(e) => failures.push(format!("{field}: {e}")),
         }

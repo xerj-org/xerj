@@ -1713,6 +1713,35 @@ impl Es {
         self
     }
 
+    /// A copy of this client for bulks the node embeds with an in-process
+    /// model: at most `max_in_flight` bulks outstanding, and `timeout` (when
+    /// given) as the per-request limit. The node's embed workers are shared by
+    /// every request, so one bulk of a few thousand passages already keeps
+    /// them all busy; more requests in flight add no throughput and only
+    /// lengthen each request's wait, which is what pushed 20 concurrent 1 MB
+    /// bulks past the 300 s timeout on a loaded host (and every timeout
+    /// re-sent a body the node was still embedding).
+    pub fn for_in_process_embedding(
+        &self,
+        max_in_flight: usize,
+        timeout: Option<Duration>,
+    ) -> Self {
+        let mut es = self.clone();
+        if let Some(timeout) = timeout {
+            es.bulk_timeout = timeout;
+        }
+        let announce = self.admission.announces();
+        let ceiling = max_in_flight.max(1);
+        es.admission =
+            Arc::new(BulkAdmission::new(ceiling, announce).with_wait_budget(es.bulk_timeout));
+        es
+    }
+
+    /// The per-request bulk timeout.
+    pub fn bulk_timeout(&self) -> Duration {
+        self.bulk_timeout
+    }
+
     /// The current bulk admission limit (`0` when the gate is off).
     pub fn bulk_concurrency_limit(&self) -> usize {
         self.admission.limit()
