@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on JavaScript queries this for how chriskirby-dev/windows-koffi implements it: NodeJS Native Windows bindings using koffi library (selected work: the project root, inc)",
+ "domain": "an agent working on JavaScript queries this for how chriskirby-dev/windows-koffi implements it: Native Windows API bindings for Node.js using Koffi. Control desktop windows, keyboard input, visibility, and Windows system functionality (selected work: the project root, inc)",
  "repos": [
   {
    "repo": "windows-koffi",

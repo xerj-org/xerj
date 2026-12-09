@@ -8,15 +8,15 @@
   {
    "repo": "slack-datamine",
    "url": "https://github.com/3kh0/slack-datamine",
-   "sha": "6544c93d2c1860ea66df682fbf64222539ac9f3a",
-   "licence": "GPL-3.0 (LICENSE file at pin 6544c93d2c18, GitHub licence API 2026-12-09)",
+   "sha": "e913caf36a8d38daf10577fd9aba410bb9115197",
+   "licence": "GPL-3.0 (LICENSE file at pin e913caf36a8d, GitHub licence API 2026-12-09)",
    "review": {
     "spdx": "GPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-11-05T15:10Z",
     "consent_receipt": "1f52d98d5134",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-05T15:10Z (receipt 1f52d98d5134); pinned to the default-branch head. LICENSE file at pin 6544c93d2c18 detected as GPL-3.0 by the GitHub licence API on 2026-12-09; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-05T15:10Z (receipt 1f52d98d5134); pinned to the default-branch head. LICENSE file at pin e913caf36a8d detected as GPL-3.0 by the GitHub licence API on 2026-12-09; used under that licence with attribution."
    }
   }
  ]
