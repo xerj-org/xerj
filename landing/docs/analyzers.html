@@ -250,6 +250,21 @@
   <h2>stemmer</h2>
   <p>Standard + English stemming, without the stop-word list. Use it when you want stemming but short words such as "not" or "it" still matter.</p>
 
+  <h2 id="stemmer-language">Stemming languages other than English</h2>
+  <p>A custom <code class="inline">stemmer</code> token filter takes ES's <code class="inline">language</code> option, so one index can stem Russian, German, Spanish and the rest of the Snowball set. Declare the filter and the analyzer that uses it when the index is created, and make it the index default — this build does not apply a per-field <code class="inline">analyzer</code> from the mapping (see below):</p>
+<pre class="code">$ curl -sX PUT http://localhost:9200/ru-docs \
+    -H 'Content-Type: application/json' \
+    -d '{
+      "settings": { "analysis": {
+        "filter":   { "ru_stem": { "type": "stemmer", "language": "russian" } },
+        "analyzer": { "default":  { "type": "custom", "tokenizer": "standard",
+                                    "filter": ["lowercase", "ru_stem"] } }
+      } },
+      "mappings": { "properties": { "body": { "type": "text" } } }
+    }'</pre>
+  <p>Supported languages are the 18 Snowball algorithms bundled by <code class="inline">rust-stemmers</code>: arabic, danish, dutch, english (also <code class="inline">porter</code> and <code class="inline">porter2</code>), finnish, french, german, greek, hungarian, italian, norwegian, portuguese, romanian, russian, spanish, swedish, tamil, turkish. Any other name is refused at index-create time instead of silently building a filter that stems nothing.</p>
+  <p>Snowball is a suffix stripper, not a dictionary lemmatizer. Russian <code class="inline">рыба</code> and <code class="inline">рыбы</code> both become <code class="inline">рыб</code>, but the full noun paradigm is not conflated: <code class="inline">минтай</code> becomes <code class="inline">минта</code> while <code class="inline">минтая</code> becomes <code class="inline">минт</code>. Where that matters, expand the query with the word forms or pre-lemmatize the text before indexing.</p>
+
   <h2 id="stemming">Turn on stemming for English prose</h2>
   <p>The default analyzer does not stem, and that costs BM25 relevance on English prose. On the BEIR NFCorpus test set, XERJ BM25 scores nDCG@10 <strong>0.3016</strong> with the default analyzer and <strong>0.3195</strong> with the <code class="inline">stemmer</code> analyzer (<a href="https://github.com/xerj-org/xerj/blob/main/benchmarks/query-1-2026-11/README.md">Query-1 benchmark, 2026-11-06</a>). For articles, docs, tickets or chat, set an English analyzer as the index default when you create the index:</p>
 <pre class="code">$ curl -sX PUT http://localhost:9200/articles \

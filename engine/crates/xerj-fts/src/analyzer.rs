@@ -267,6 +267,37 @@ impl TokenFilter for StemmerFilter {
     }
 }
 
+/// Map an Elasticsearch `stemmer` filter's `language` to a Snowball algorithm.
+///
+/// `rust-stemmers` bundles 18 Snowball algorithms; these are ES's spellings for
+/// them, plus `porter`/`porter2`, which ES accepts for English too. A name ES
+/// knows but this build has no algorithm for (`lovins`, `kraaij_pohlmann`, …)
+/// returns `None`, and the create-time gate refuses it — a declared filter that
+/// built nothing would index raw word forms while the mapping claims stemming.
+fn stemmer_algorithm(language: &str) -> Option<Algorithm> {
+    Some(match language {
+        "arabic" => Algorithm::Arabic,
+        "danish" => Algorithm::Danish,
+        "dutch" => Algorithm::Dutch,
+        "english" | "porter" | "porter2" => Algorithm::English,
+        "finnish" => Algorithm::Finnish,
+        "french" => Algorithm::French,
+        "german" => Algorithm::German,
+        "greek" => Algorithm::Greek,
+        "hungarian" => Algorithm::Hungarian,
+        "italian" => Algorithm::Italian,
+        "norwegian" => Algorithm::Norwegian,
+        "portuguese" => Algorithm::Portuguese,
+        "romanian" => Algorithm::Romanian,
+        "russian" => Algorithm::Russian,
+        "spanish" => Algorithm::Spanish,
+        "swedish" => Algorithm::Swedish,
+        "tamil" => Algorithm::Tamil,
+        "turkish" => Algorithm::Turkish,
+        _ => return None,
+    })
+}
+
 // ── NGram tokenizers ──────────────────────────────────────────────────────────
 
 /// Generates character n-grams for every token position.
@@ -1058,7 +1089,8 @@ fn nfkc_normalize(s: &str) -> String {
 /// `analysis.filter.*.type` values [`AnalyzerRegistry::apply_settings`] can
 /// actually build. Must stay in step with the `match filter_type` arms there —
 /// `supported_analysis_types_all_build` pins that.
-pub const SUPPORTED_FILTER_TYPES: &[&str] = &["synonym", "length", "shingle", "asciifolding"];
+pub const SUPPORTED_FILTER_TYPES: &[&str] =
+    &["synonym", "length", "shingle", "asciifolding", "stemmer"];
 
 /// `analysis.tokenizer.*.type` values [`AnalyzerRegistry::apply_settings`] can
 /// actually build. Must stay in step with the `match tok_type` arms there.
@@ -1425,6 +1457,31 @@ impl AnalyzerRegistry {
                         };
                         custom_filters.insert(filter_name.clone(), Arc::new(f));
                     }
+                    "stemmer" => {
+                        let language = filter_def
+                            .get("language")
+                            .or_else(|| filter_def.get("name"))
+                            .and_then(|v| v.as_str())
+                            .unwrap_or("english");
+                        match stemmer_algorithm(language) {
+                            Some(algorithm) => {
+                                custom_filters.insert(
+                                    filter_name.clone(),
+                                    Arc::new(StemmerFilter::new(algorithm)),
+                                );
+                            }
+                            None => {
+                                // The create-time gate reports this and 400s the
+                                // request; reaching it here means an index whose
+                                // settings predate that check is being reopened.
+                                tracing::warn!(
+                                    filter_name = filter_name.as_str(),
+                                    language,
+                                    "unsupported `stemmer` language — skipping"
+                                );
+                            }
+                        }
+                    }
                     "asciifolding" => {
                         custom_filters.insert(filter_name.clone(), Arc::new(AsciiFoldingFilter));
                     }
@@ -1712,6 +1769,20 @@ impl AnalyzerRegistry {
                                  rule strings, got {other} — it would be ignored and the filter \
                                  would expand nothing"
                             )),
+                        }
+                    }
+                    if filter_type == "stemmer" {
+                        let language = filter_def
+                            .get("language")
+                            .or_else(|| filter_def.get("name"))
+                            .and_then(|v| v.as_str())
+                            .unwrap_or("english");
+                        if stemmer_algorithm(language).is_none() {
+                            problems.push(format!(
+                                "token filter [{filter_name}]: `language` [{language}] has no \
+                                 Snowball stemmer in this build — the filter would be dropped and \
+                                 the analyzer would index the raw word forms"
+                            ));
                         }
                     }
                     continue;
@@ -2758,6 +2829,64 @@ mod tests {
         let out = filter.filter(tokens);
         assert_eq!(out[0].text, "run");
         assert_eq!(out[1].text, "fish");
+    }
+
+    /// ES's `stemmer` token filter takes a `language`; this build resolved the
+    /// filter *name* to English and rejected every other language at the
+    /// create-time gate, so `{"type": "stemmer", "language": "russian"}` came
+    /// back 400 `mapper_parsing_exception` where ES accepts it. Russian is the
+    /// case that motivated the report: without any stemmer, `рыба` and `рыбы`
+    /// are different terms and a query in one form misses the other.
+    ///
+    /// The assertion is deliberate about what Snowball Russian does and does
+    /// not do: it conflates `рыба`/`рыбы` into `рыб`, and it does NOT conflate
+    /// the whole noun paradigm (`минтай` -> `минта` but `минтая` -> `минт`), so
+    /// this filter is ES parity, not a dictionary lemmatizer.
+    #[test]
+    fn stemmer_filter_honours_the_declared_language() {
+        let settings = serde_json::json!({
+            "analysis": {
+                "filter": { "ru_stem": { "type": "stemmer", "language": "russian" } },
+                "analyzer": {
+                    "ru": { "type": "custom", "tokenizer": "standard",
+                            "filter": ["lowercase", "ru_stem"] }
+                }
+            }
+        });
+        assert_eq!(
+            AnalyzerRegistry::unsupported_analysis(&settings),
+            Vec::<String>::new(),
+            "a declared Russian stemmer is a filter this build can serve"
+        );
+
+        let mut registry = AnalyzerRegistry::with_defaults();
+        registry.apply_settings(&settings);
+        let analyzer = registry
+            .get_analyzer("ru")
+            .expect("analyzer must be registered");
+        assert_eq!(analyzer.analyze_to_terms("Рыбы"), vec!["рыб".to_string()]);
+        assert_eq!(
+            analyzer.analyze_to_terms("Рыбы"),
+            analyzer.analyze_to_terms("рыба"),
+            "both forms must collapse to the same term"
+        );
+    }
+
+    /// A language this build cannot stem must be reported at create time, not
+    /// silently dropped: an analyzer whose `stemmer` filter built nothing
+    /// indexes the raw word forms and matches less than its mapping says.
+    #[test]
+    fn unsupported_stemmer_language_is_reported() {
+        let problems = AnalyzerRegistry::unsupported_analysis(&serde_json::json!({
+            "analysis": {
+                "filter": { "klingon": { "type": "stemmer", "language": "klingon" } }
+            }
+        }));
+        assert_eq!(problems.len(), 1, "{problems:?}");
+        assert!(
+            problems[0].contains("language") && problems[0].contains("klingon"),
+            "{problems:?}"
+        );
     }
 
     #[test]
