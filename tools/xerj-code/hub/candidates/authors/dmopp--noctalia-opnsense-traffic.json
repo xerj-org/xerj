@@ -8,15 +8,15 @@
   {
    "repo": "noctalia-opnsense-traffic",
    "url": "https://github.com/dMopp/noctalia-opnsense-traffic",
-   "sha": "50b41d3cdc69777cad5349906574a6ee2fe62469",
-   "licence": "MIT (LICENSE file at pin 50b41d3cdc69, GitHub licence API 2026-12-02)",
+   "sha": "5f58aa60a2f26330a383a5b2d34f7406580c25b6",
+   "licence": "MIT (LICENSE file at pin 5f58aa60a2f2, GitHub licence API 2026-12-09)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-30T20:24Z",
     "consent_receipt": "759c36776d30",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-30T20:24Z (receipt 759c36776d30); pinned to the default-branch head. LICENSE file at pin 50b41d3cdc69 detected as MIT by the GitHub licence API on 2026-12-02; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-30T20:24Z (receipt 759c36776d30); pinned to the default-branch head. LICENSE file at pin 5f58aa60a2f2 detected as MIT by the GitHub licence API on 2026-12-09; used under that licence with attribution."
    }
   }
  ]

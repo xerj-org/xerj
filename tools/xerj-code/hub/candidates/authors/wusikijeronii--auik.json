@@ -1,9 +1,9 @@
 {
- "corpus": "app3d-public--auik",
+ "corpus": "wusikijeronii--auik",
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on C++ queries this for how app3d-public/auik implements it: App3D UI Kit (selected work: tests, src/widgets, src/core)",
+ "domain": "an agent working on C++ queries this for how wusikijeronii/auik implements it: Application UI Kit (selected work: tests, src/widgets, src/core)",
  "repos": [
   {
    "repo": "auik",

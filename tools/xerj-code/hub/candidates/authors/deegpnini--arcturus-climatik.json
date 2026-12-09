@@ -8,15 +8,15 @@
   {
    "repo": "ARCTURUS_CLIMATIK",
    "url": "https://github.com/deegpnini/ARCTURUS_CLIMATIK",
-   "sha": "c9b9fd7b242d2a6cf294ea4d78247723b7cd2779",
-   "licence": "MIT (LICENSE file at pin c9b9fd7b242d, GitHub licence API 2026-12-09)",
+   "sha": "6911a7181edcc59c8499580019fbb4f1d0632486",
+   "licence": "MIT (LICENSE file at pin 6911a7181edc, GitHub licence API 2026-12-09)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-22T22:26Z",
     "consent_receipt": "6b703241a648",
-    "note": "Inclusion consented by the commit author by email at 2026-10-22T22:26Z (receipt 6b703241a648); selected commit c9b9fd7b242d: \"feat: insight.py + insight_parte2.py + patch ana_auth (paths relativo\u2026\". LICENSE file at pin c9b9fd7b242d detected as MIT by the GitHub licence API on 2026-12-09; used under that licence with attribution. Pinned to head c9b9fd7b242d (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-10-22T22:26Z (receipt 6b703241a648); selected commit 6911a7181edc: \"feat: insight.py + insight_parte2.py + patch ana_auth (paths relativo\u2026\". LICENSE file at pin 6911a7181edc detected as MIT by the GitHub licence API on 2026-12-09; used under that licence with attribution. Pinned to head 6911a7181edc (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

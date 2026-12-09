@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on audio-downloader, audio-downloader-from-youtube, downloader queries this for how Archimetrix/Ultimate-Downloader implements it: A modern yt videos download engine extension . Download videos with many formats and also download audio seperately (selected work: the project root, popup)",
+ "domain": "an agent working on audio-downloader, downloader, video-dowloader queries this for how Archimetrix/Ultimate-Downloader implements it: A modern downloader engine extension that can download videos,reels,posts from Youtube,Tiktok,Instagram,Facebook,X . Download videos with ma (selected work: the project root, popup)",
  "repos": [
   {
    "repo": "Yt-Downloader",
