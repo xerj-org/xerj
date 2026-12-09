@@ -1,9 +1,9 @@
 {
- "corpus": "kauanbgs--openretro",
+ "corpus": "kauanbgs--lince",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on TypeScript queries this for how kauanbgs/openretro implements it: kauanbgs/openretro (TypeScript) (selected work: src/features, src-tauri, the project root)",
+ "domain": "an agent working on TypeScript queries this for how kauanbgs/lince implements it: kauanbgs/lince (TypeScript) (selected work: src/features, src-tauri, the project root)",
  "repos": [
   {
    "repo": "openretro",
