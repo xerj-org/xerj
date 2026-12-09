@@ -3938,6 +3938,7 @@ fn prepare_artifact(
         );
         fields.insert("ax_file".into(), Value::String(content_id.to_string()));
         fields.insert("ax_locator".into(), Value::String(record.locator.clone()));
+        crate::title_code_text_with_path(&mut fields, &record.locator, &assignment.rel);
         fields.insert("ax_dataset".into(), Value::String(slug.to_string()));
         fields.insert(
             "ax_run".into(),

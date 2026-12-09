@@ -568,6 +568,14 @@ pub(crate) fn compact_search(resp: &Value, query: &str, page: usize, how: &Retri
     }
     let hits = rows_after_text(&hits);
     out.insert("hits".into(), json!(collapse_hits(&hits, &terms, page)));
+    // A hybrid reply whose semantic leg failed (a 429 under load, a model
+    // error) is BM25 only; say so instead of dropping it with `retrieval`.
+    if let Some(failed) = resp
+        .pointer("/_xerj/retrieval/semantic_failed")
+        .filter(|v| !v.is_null())
+    {
+        out.insert("semantic_failed".into(), failed.clone());
+    }
     let hints = compact_hints(resp.get("_xerj"), how.skip_hints);
     if !hints.is_empty() {
         out.insert("hints".into(), json!(hints));
@@ -793,6 +801,25 @@ mod tests {
         let e = hit_entry(&hit, &[]);
         assert_eq!(e["id"], "kb/7");
         assert_eq!(e["text"], "VPN drops every hour");
+    }
+
+    #[test]
+    fn a_failed_semantic_leg_is_reported_in_the_compact_reply() {
+        let resp = json!({
+            "hits": {"total": {"value": 1}, "hits": []},
+            "_xerj": {"retrieval": {"mode": "hybrid", "semantic_failed": ["body: HTTP 429"]}}
+        });
+        let how = Retrieval {
+            mode: "hybrid",
+            embedder: Some("neural"),
+            skip_hints: &[],
+        };
+        let out = compact_search(&resp, "q", 10, &how);
+        assert_eq!(out["semantic_failed"], json!(["body: HTTP 429"]));
+        let ok = json!({"hits": {"hits": []}, "_xerj": {"retrieval": {"mode": "hybrid"}}});
+        assert!(compact_search(&ok, "q", 10, &how)
+            .get("semantic_failed")
+            .is_none());
     }
 
     #[test]

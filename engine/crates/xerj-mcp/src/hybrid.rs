@@ -151,38 +151,86 @@ fn hits_of(resp: &Value) -> Vec<Value> {
         .unwrap_or_default()
 }
 
-/// RRF over two ranked lists. A hit in both keeps its BM25 copy (the lexical
-/// passage carries a file line); the flag marks semantic-only hits.
+/// The unit RRF ranks: a file (index + path), or a record without a path.
+fn unit(hit: &Value) -> (String, String) {
+    match path_of(hit) {
+        Some(p) => (
+            hit.get("_index")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_string(),
+            p,
+        ),
+        None => {
+            let (i, id) = key(hit);
+            (i, format!("\u{0}{id}"))
+        }
+    }
+}
+
+/// RRF over two ranked lists, by FILE. A hit in both keeps its BM25 copy
+/// (the lexical passage carries a file line); the flag marks semantic-only
+/// hits.
+///
+/// Each leg is first reduced to its ranked list of distinct files (a file's
+/// rank is that of its best hit), and the file ranks are fused. Long files
+/// are indexed as several documents (`code@<line>` sections, 40-line text
+/// windows), and the BM25 and semantic legs often pick different sections
+/// of the right file: fused per document, that file got two single-leg
+/// scores while a short file found by both legs got their sum. The compact
+/// reply shows one entry per file, so the file is also the unit it ranks.
+/// Inside a file, hits keep their per-document fused order, so the entry
+/// shows the passage both legs agree on when there is one. `_score` is the
+/// file's fused score.
 pub(crate) fn rrf(bm25: &[Value], semantic: &[Value]) -> Vec<(Value, bool)> {
-    let mut score: HashMap<(String, String), f64> = HashMap::new();
+    let mut doc_score: HashMap<(String, String), f64> = HashMap::new();
+    let mut file_score: HashMap<(String, String), f64> = HashMap::new();
     let mut best: HashMap<(String, String), usize> = HashMap::new();
     let mut order: Vec<(String, String)> = Vec::new();
     let mut copy: HashMap<(String, String), (Value, bool)> = HashMap::new();
+    let mut file_of: HashMap<(String, String), (String, String)> = HashMap::new();
     for (leg, hits) in [bm25, semantic].into_iter().enumerate() {
+        let mut files_seen: HashSet<(String, String)> = HashSet::new();
         for (rank, hit) in hits.iter().enumerate() {
             let k = key(hit);
-            *score.entry(k.clone()).or_insert(0.0) += 1.0 / (RRF_K + rank as f64 + 1.0);
-            let b = best.entry(k.clone()).or_insert(usize::MAX);
-            *b = (*b).min(rank);
+            *doc_score.entry(k.clone()).or_insert(0.0) += 1.0 / (RRF_K + rank as f64 + 1.0);
+            let u = unit(hit);
+            if files_seen.insert(u.clone()) {
+                let file_rank = files_seen.len() - 1;
+                *file_score.entry(u.clone()).or_insert(0.0) +=
+                    1.0 / (RRF_K + file_rank as f64 + 1.0);
+                let b = best.entry(u.clone()).or_insert(usize::MAX);
+                *b = (*b).min(file_rank);
+            }
             if !copy.contains_key(&k) {
                 order.push(k.clone());
+                file_of.insert(k.clone(), u);
                 copy.insert(k, (hit.clone(), leg == 1));
             }
         }
     }
+    let first_seen: HashMap<(String, String), usize> = order
+        .iter()
+        .enumerate()
+        .map(|(i, k)| (k.clone(), i))
+        .collect();
     let mut keys = order;
-    // Stable: equal fused scores keep the better single-leg rank, then BM25
-    // first-seen order.
+    // Stable: equal file scores keep the better single-leg file rank; inside
+    // a file, the better per-document score, then BM25 first-seen order.
     keys.sort_by(|a, b| {
-        score[b]
-            .total_cmp(&score[a])
-            .then_with(|| best[a].cmp(&best[b]))
+        let (fa, fb) = (&file_of[a], &file_of[b]);
+        file_score[fb]
+            .total_cmp(&file_score[fa])
+            .then_with(|| best[fa].cmp(&best[fb]))
+            .then_with(|| fa.cmp(fb))
+            .then_with(|| doc_score[b].total_cmp(&doc_score[a]))
+            .then_with(|| first_seen[a].cmp(&first_seen[b]))
     });
     keys.into_iter()
         .map(|k| {
             let (mut hit, semantic_only) = copy.remove(&k).expect("seen");
             if let Some(obj) = hit.as_object_mut() {
-                obj.insert("_score".into(), json!(score[&k]));
+                obj.insert("_score".into(), json!(file_score[&file_of[&k]]));
             }
             (hit, semantic_only)
         })
@@ -223,16 +271,22 @@ fn anchor_semantic_passage(hit: &mut Value, stored: &Value) -> bool {
         return false;
     }
     let idx = text[..start].bytes().filter(|&b| b == b'\n').count() as u64;
-    let base = hit
-        .pointer("/_source/start_line")
-        .and_then(Value::as_u64)
-        .filter(|n| *n > 0)
-        .unwrap_or(1);
     if let Some(slot) = hit.pointer_mut("/fields/_passage/0/ordinal") {
         *slot = json!(idx);
     }
-    if let Some(obj) = hit.as_object_mut() {
-        obj.insert("match_line".into(), json!(base + idx));
+    // Only a stored `start_line` says which file line the field's first
+    // line is. A record without one (a JSONL row, a CSV row) has no file
+    // line: citing `1 + idx` named a line of the dump that was not the row,
+    // and the bogus line also hid the row from the data-row ordering
+    // (`compact::rows_after_text` keys on "no line").
+    if let Some(base) = hit
+        .pointer("/_source/start_line")
+        .and_then(Value::as_u64)
+        .filter(|n| *n > 0)
+    {
+        if let Some(obj) = hit.as_object_mut() {
+            obj.insert("match_line".into(), json!(base + idx));
+        }
     }
     true
 }
@@ -542,6 +596,38 @@ mod tests {
         assert!((fused[0].0["_score"].as_f64().unwrap() - expected).abs() < 1e-12);
     }
 
+    /// Two sections of one long file, one per leg, rank that file above a
+    /// file each leg puts second, and the file's sections stay together.
+    #[test]
+    fn rrf_fuses_files_so_two_sections_of_one_file_count_as_agreement() {
+        let bm25 = vec![
+            hit("i", "big@1", "big.rs"),
+            hit("i", "small", "small.rs"),
+            hit("i", "other", "other.rs"),
+        ];
+        let semantic = vec![
+            hit("i", "big@500", "big.rs"),
+            hit("i", "small", "small.rs"),
+            hit("i", "other", "other.rs"),
+        ];
+        let fused = rrf(&bm25, &semantic);
+        let ids: Vec<&str> = fused
+            .iter()
+            .map(|(h, _)| h["_id"].as_str().unwrap())
+            .collect();
+        assert_eq!(ids, ["big@1", "big@500", "small", "other"]);
+        let expected = 2.0 / 61.0;
+        assert!((fused[0].0["_score"].as_f64().unwrap() - expected).abs() < 1e-12);
+        assert_eq!(fused[0].0["_score"], fused[1].0["_score"]);
+        assert!(
+            fused[1].1,
+            "the second section came from the semantic leg only"
+        );
+        // A path in another index is another unit.
+        let fused = rrf(&[hit("i", "a", "a.rs")], &[hit("j", "a2", "a.rs")]);
+        assert!((fused[0].0["_score"].as_f64().unwrap() - 1.0 / 61.0).abs() < 1e-12);
+    }
+
     #[test]
     fn a_semantic_passage_is_re_anchored_on_file_lines() {
         let mut h = json!({
@@ -553,6 +639,12 @@ mod tests {
         assert!(anchor_semantic_passage(&mut h, &stored));
         assert_eq!(h["fields"]["_passage"][0]["ordinal"], 2);
         assert_eq!(h["match_line"], 3);
+        // A record with no `start_line` keeps its passage but cites no line.
+        let mut row = h.clone();
+        row["_source"] = json!({"ax_path": "rows.jsonl"});
+        row.as_object_mut().unwrap().remove("match_line");
+        assert!(anchor_semantic_passage(&mut row, &stored));
+        assert!(row.get("match_line").is_none());
         // An offset past the stored text is not guessed.
         let mut far = h.clone();
         far["fields"]["_passage"][0]["start_offset"] = json!(999);

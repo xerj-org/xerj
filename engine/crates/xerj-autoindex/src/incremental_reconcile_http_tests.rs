@@ -7969,13 +7969,20 @@ fn a_record_too_large_once_vectors_are_added_is_set_aside_before_sealing() {
     fs::create_dir(corpus.path().join("src")).unwrap();
     let mut generated = String::from("declare namespace Generated {\n");
     let mut n = 0;
+    // Fifty declarations per line keep the file under the line count at
+    // which a source file is indexed as sections, so it stays ONE record.
     while generated.len() < 2_000_000 {
         generated.push_str(&format!(
-            "  interface Shape{n} {{ id: number; label: string; parent?: Shape{}; tags: string[] }}\n",
+            "  interface Shape{n} {{ id: number; label: string; parent?: Shape{}; tags: string[] }}",
             n.max(1) - 1
         ));
         n += 1;
+        if n % 50 == 0 {
+            generated.push('\n');
+        }
     }
+    generated.push('\n');
+    assert!(generated.lines().count() < crate::extract::code::CODE_SECTION_SPLIT_LINES);
     generated.push_str("}\n");
     fs::write(corpus.path().join("src/generated.d.ts"), generated).unwrap();
     let endpoint = HttpEndpoint::start();
