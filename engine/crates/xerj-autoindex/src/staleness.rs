@@ -564,7 +564,7 @@ impl Walker {
             if !file_type.is_file() || self.stack.skip_file(&path).is_some() {
                 continue;
             }
-            if self.newer(mtime) {
+            if self.newer(mtime) && !init_notes_only(&path, meta.len()) {
                 return WalkControl::Newer(rel_of(&self.root, &path));
             }
         }
@@ -583,6 +583,16 @@ impl Walker {
         }
         WalkControl::Continue
     }
+}
+
+/// A CLAUDE.md or AGENTS.md that `xerj init` created after the index: only
+/// its marked section, no page of the user's. Not a stale corpus.
+fn init_notes_only(path: &Path, len: u64) -> bool {
+    matches!(
+        path.file_name().and_then(|n| n.to_str()),
+        Some("CLAUDE.md" | "AGENTS.md")
+    ) && len <= 16 * 1024
+        && fs::read_to_string(path).is_ok_and(|t| crate::init::holds_only_init_notes(&t))
 }
 
 fn rel_of(root: &Path, path: &Path) -> String {

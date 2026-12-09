@@ -12,9 +12,10 @@
 //! calls; init makes the tool visible and says, in the file each agent
 //! actually reads, when it beats grep and when grep is right.
 //!
-//! Claude Code reads `CLAUDE.md`, and `AGENTS.md` only when no `CLAUDE.md`
-//! exists (code.claude.com/docs/en/memory#agents-md), so init writes one short
-//! marked section to each. Skills are written even when `.claude/` is absent:
+//! Claude Code reads `CLAUDE.md` and not `AGENTS.md` (measured: a project
+//! with only `AGENTS.md` gave a Claude Code session none of its text); the
+//! other agents read `AGENTS.md`. So init writes one short marked section to
+//! each. Skills are written even when `.claude/` is absent:
 //! a fresh clone has none, and that used to mean no teaching file at all.
 
 use serde_json::{json, Value};
@@ -50,7 +51,8 @@ USAGE:
     xerj init [OPTIONS]
 
 Detects agent surfaces in the current directory and writes the minimal
-config for each — with a .bak backup for any file it edits:
+config for each — with a .bak backup for any file it edits (CLAUDE.md and
+AGENTS.md get none: init changes only its own marked section there):
 
     .mcp.json                    register the `xerj mcp` server (Claude Code
                                  project scope; merged, other servers kept)
@@ -69,8 +71,8 @@ config for each — with a .bak backup for any file it edits:
     .kiro/settings/mcp.json      register `xerj mcp` for Kiro (if .kiro/)
     .factory/mcp.json            register `xerj mcp` for Factory Droid (if .factory/)
     CLAUDE.md                    the short XERJ section Claude Code reads
-                                 (Claude Code skips AGENTS.md when a CLAUDE.md
-                                 exists). Appended between `<!-- xerj:begin`
+                                 (Claude Code does not read AGENTS.md).
+                                 Appended between `<!-- xerj:begin`
                                  and `<!-- xerj:end -->` markers, or the file
                                  is created; .claude/CLAUDE.md is used when
                                  only that one exists. --no-claude-md skips it
@@ -81,7 +83,7 @@ The section names two commands, `xerj search \"<2-4 keywords>\"` and
 `xerj def <symbol>`, says when they beat grep and when grep is right, and
 carries this folder's `--prefix` when the node's catalog has it indexed. A
 re-run that finds the folder indexed replaces the marked section in place
-(with a .bak) and nothing else; a re-run that cannot tell keeps it.
+and nothing else; a re-run that cannot tell keeps it.
 `xerj init --notes --remove` deletes it from both files. A file that already
 names `xerj search` outside the markers is yours and is kept.
 
@@ -102,8 +104,8 @@ OPTIONS:
     --hooks         opt in to advisory search hints (macOS/Linux)
     --host <HOST>   with --hooks: claude (default) or gemini
     --notes         with --remove: delete the marked XERJ section from
-                    CLAUDE.md and AGENTS.md (.bak first; a file that held
-                    nothing else is deleted)
+                    CLAUDE.md and AGENTS.md (a file that held nothing
+                    else is deleted)
     --remove        with --memory, --hooks or --notes, remove only that
                     feature; keep data
     --disable-feedback
@@ -256,6 +258,15 @@ fn without_notes(text: &str) -> Option<String> {
     Some(format!("{before}{after}"))
 }
 
+/// True when `text` is init's marked section and nothing else: a CLAUDE.md
+/// or AGENTS.md that init created. The stale-index check skips such a file
+/// (it holds no page of the user's the index could be missing), so running
+/// init after `xerj autoindex` does not make every search say the index is
+/// stale.
+pub(crate) fn holds_only_init_notes(text: &str) -> bool {
+    without_notes(text).is_some_and(|rest| rest.trim().is_empty())
+}
+
 /// Write, replace or keep the marked section in `path`. Returns the report
 /// line. A file with no markers that already names the commands belongs to
 /// the user (or to an older init whose section was not marked) and is kept.
@@ -303,7 +314,10 @@ fn write_notes(path: &Path, section: &str, replace: bool, dry: bool) -> Result<S
             (format!("{text}{gap}{section}"), "appended")
         }
     };
-    backup(path, dry)?;
+    // No `.bak`: only the marked section changes, every other byte stays,
+    // and `--notes --remove` gives the original back. A `CLAUDE.md.bak` or
+    // `AGENTS.md.bak` beside the file would be indexed as a second copy of
+    // it, and `xerj autoindex` then exits 3.
     write_file(path, &next, dry).map_err(|e| e.to_string())?;
     Ok(report(action, path, dry))
 }
@@ -321,8 +335,9 @@ fn claude_md_path(cwd: &Path) -> PathBuf {
 }
 
 /// `xerj init --notes --remove`: take the marked section out of every file
-/// init may have put it in. A file with other text gets a `.bak` first; a
-/// file that held nothing else is deleted.
+/// init may have put it in. A file that held nothing else is deleted. No
+/// `.bak` is written: only bytes init wrote are taken out (see
+/// [`write_notes`]).
 pub(crate) fn remove_notes(cwd: &Path, dry: bool) -> Result<Vec<String>, String> {
     let mut out = Vec::new();
     for rel in ["CLAUDE.md", ".claude/CLAUDE.md", "AGENTS.md"] {
@@ -334,13 +349,11 @@ pub(crate) fn remove_notes(cwd: &Path, dry: bool) -> Result<Vec<String>, String>
             continue;
         };
         if rest.trim().is_empty() {
-            // Nothing of the user's is in it: no `.bak` of our own text.
             if !dry {
                 fs::remove_file(&path).map_err(|e| e.to_string())?;
             }
             out.push(report("removed", &path, dry));
         } else {
-            backup(&path, dry)?;
             write_file(&path, &rest, dry).map_err(|e| e.to_string())?;
             out.push(report("cleaned", &path, dry));
         }
@@ -406,8 +419,8 @@ answers. Retrieval is lexical: use the words and identifiers the source uses. A 
 answered from: local pack
 ```
 
-Tell the user the corpus, pin date and licence the answer rests on. `warning: approach-only licence`
-means read the source, do not copy it.
+`answered from:` can also say `hosted hub`. Tell the user the corpus, pin date and licence the
+answer rests on. `warning: approach-only licence` means read the source, do not copy it.
 
 When it does not answer:
 
@@ -422,6 +435,9 @@ When it does not answer:
 The node: XERJ uses the one on `--url`, `$XERJ_URL` or `localhost:9200`, else starts its own.
 Stop only the node you started: `xerj hub stop`, or the PID you recorded.
 Never `pkill xerj` or `killall xerj`: other XERJ nodes may be running on this machine.
+
+By default, inside a git repository the question is answered on this machine. Outside one it may be
+sent to the hosted hub. `xerj hub config hosted off` forbids that.
 
 MCP: `xerj_hub_ask` `{question, corpus?}`, `xerj_hub_def` `{slug, symbol}`, `xerj_hub_find`
 `{question}` run the same flow. A hub tool answers only from packs already on this machine; it
@@ -1337,20 +1353,29 @@ pub(crate) fn run_init_with_platforms(
 
     // 5) The one section an agent has in context from its first turn.
     //    AGENTS.md is the cross-agent convention; Claude Code reads CLAUDE.md
-    //    and skips AGENTS.md whenever a CLAUDE.md exists, so the same marked
-    //    section goes to both. AGENTS.md first: an unreadable one stops init
+    //    and not AGENTS.md, so the same marked section goes to both. AGENTS.md first: an unreadable one stops init
     //    before CLAUDE.md is touched.
     let section = notes_section(notes.prefix.as_deref(), url);
     let replace = notes.prefix.is_some();
-    let first = out.len();
-    out.push(write_notes(&cwd.join("AGENTS.md"), &section, replace, dry)?);
+    let mut targets = vec![cwd.join("AGENTS.md")];
     if notes.claude_md {
-        out.push(write_notes(&claude_md_path(cwd), &section, replace, dry)?);
+        targets.push(claude_md_path(cwd));
     }
-    // A section replaced after the folder was indexed makes that file newer
-    // than the index, and `xerj search` / `xerj def` say so on every call
-    // until the next index run. Name the one step that ends it.
-    if !dry && out[first..].iter().any(|l| l.starts_with("  updated ")) {
+    let mut stale = false;
+    for path in &targets {
+        let line = write_notes(path, &section, replace, dry)?;
+        // A section added to, or replaced in, a file of the user's after the
+        // folder was indexed makes that file newer than the index, and
+        // `xerj search` / `xerj def` say so on every call until the next
+        // index run. A file that is only the section is not counted by that
+        // check ([`holds_only_init_notes`]).
+        stale |= notes.prefix.is_some()
+            && (line.starts_with("  updated ") || line.starts_with("  appended "))
+            && fs::read_to_string(path).is_ok_and(|t| !holds_only_init_notes(&t));
+        out.push(line);
+    }
+    // Name the one step that ends the stale-index note.
+    if !dry && stale {
         out.push(format!(
             "  note     the edited files are now newer than the index, so `xerj search` prints a \
              stale-index note until the next `xerj autoindex .{}` (incremental)",
@@ -2092,6 +2117,25 @@ mod tests {
         }
     }
 
+    /// A question asked outside a git repository may leave the machine for
+    /// the hosted hub. The skill is the only text an agent reads before it
+    /// asks, so it has to say so, name the switch that forbids it, and name
+    /// the `answered from:` value that shows it happened.
+    #[test]
+    fn hub_skill_says_a_question_may_go_to_the_hosted_hub() {
+        for needed in [
+            "Outside one it may be\nsent to the hosted hub.",
+            "`xerj hub config hosted off` forbids that",
+            "`answered from:` can also say `hosted hub`",
+        ] {
+            assert!(
+                HUB_SKILL_MD.contains(needed),
+                "the hub skill lost {needed:?}"
+            );
+        }
+        assert!(HUB_SKILL_MD.contains("hub config hosted off"));
+    }
+
     /// The frontmatter a skill loader reads: a `name` that matches the
     /// directory, and a `description` that is a valid plain YAML scalar with no
     /// angle brackets (the Agent Skills spec forbids XML-like tags there).
@@ -2302,12 +2346,14 @@ mod tests {
 
     // ── the marked section in CLAUDE.md and AGENTS.md ───────────────────
 
-    /// Claude Code reads CLAUDE.md and skips AGENTS.md when one exists. Init
-    /// never touched CLAUDE.md, so a project with notes gave Claude Code no
-    /// XERJ text at all. The section is appended, the user's text is kept
-    /// byte for byte, and the original is in `.bak`.
+    /// Claude Code reads CLAUDE.md, not AGENTS.md. Init never touched
+    /// CLAUDE.md, so Claude Code got no XERJ text at all. The section is
+    /// appended and the user's text is kept byte for byte. No `.bak` is left:
+    /// init changed no byte it did not write, `--notes --remove` gives the
+    /// original back, and a `CLAUDE.md.bak` beside the file would be indexed
+    /// as a second copy (autoindex exit 3).
     #[test]
-    fn an_existing_claude_md_gets_the_section_appended_with_a_backup() {
+    fn an_existing_claude_md_gets_the_section_appended_without_a_backup() {
         let d = tmp();
         let original = "# Team notes\n\nUse tabs.";
         fs::write(d.path().join("CLAUDE.md"), original).unwrap();
@@ -2318,10 +2364,8 @@ mod tests {
             text,
             format!("{original}\n\n{}", notes_section(None, DEFAULT_URL))
         );
-        assert_eq!(
-            fs::read_to_string(d.path().join("CLAUDE.md.bak")).unwrap(),
-            original
-        );
+        assert!(!d.path().join("CLAUDE.md.bak").exists());
+        assert!(!d.path().join("AGENTS.md.bak").exists());
         assert!(!d.path().join(".claude/CLAUDE.md").exists());
     }
 
@@ -2395,10 +2439,8 @@ mod tests {
         assert_eq!(next.matches(NOTES_BEGIN).count(), 1);
         assert!(next.contains("xerj search --prefix myrepo \"<2-4 keywords>\""));
         assert!(next.contains("xerj def --prefix myrepo <symbol>"));
-        assert_eq!(
-            fs::read_to_string(d.path().join("CLAUDE.md.bak")).unwrap(),
-            text
-        );
+        assert!(!d.path().join("CLAUDE.md.bak").exists());
+        assert!(!d.path().join("AGENTS.md.bak").exists());
         let again =
             run_init_with_platforms(d.path(), DEFAULT_URL, false, true, &[], &notes).unwrap();
         assert!(has_report(&again, "kept", "CLAUDE.md"), "{again:?}");
@@ -2518,7 +2560,7 @@ mod tests {
     }
 
     /// `xerj init --notes --remove` gives back the file as it was, deletes a
-    /// file that held nothing but the section, and leaves `.bak` copies.
+    /// file that held nothing but the section, and leaves no `.bak` copies.
     #[test]
     fn notes_remove_restores_the_original_bytes() {
         for original in ["# Team notes\n\nUse tabs.", "# Team notes\n", "a\n\n"] {
@@ -2536,7 +2578,7 @@ mod tests {
             assert!(!left.contains("xerj"), "{left}");
             assert!(!d.path().join("AGENTS.md").exists(), "{lines:?}");
             assert!(!d.path().join("AGENTS.md.bak").exists());
-            assert!(d.path().join("CLAUDE.md.bak").exists());
+            assert!(!d.path().join("CLAUDE.md.bak").exists());
             assert!(has_report(&lines, "removed", "AGENTS.md"), "{lines:?}");
             assert!(has_report(&lines, "cleaned", "CLAUDE.md"), "{lines:?}");
             let none = remove_notes(d.path(), false).unwrap();
@@ -2547,6 +2589,77 @@ mod tests {
         for bad in [vec!["--notes"], vec!["--notes", "--remove", "--hooks"]] {
             assert!(read_init_flags(bad.into_iter().map(String::from)).is_err());
         }
+    }
+
+    /// Index first, then init (the llms.txt order): the CLAUDE.md and
+    /// AGENTS.md init creates are newer than the index but hold no page of
+    /// the user's, so the stale-index check stays silent, and no `.bak` is
+    /// left for the next autoindex to index. Re-running init with the prefix
+    /// (an `updated` pair) stays silent too. A CLAUDE.md of the user's that
+    /// got the section appended is named, and init's note says so.
+    #[test]
+    fn init_after_the_index_does_not_make_the_index_stale() {
+        use crate::staleness::{hint_for_stamp, IndexStamp, WalkLimits};
+        use std::time::{Duration, SystemTime};
+        fn touch(path: &Path, when: SystemTime) {
+            fs::File::open(path).unwrap().set_modified(when).unwrap();
+        }
+        fn hint(root: &Path, at: SystemTime) -> Option<String> {
+            let stamp = IndexStamp {
+                prefix: "myrepo".into(),
+                run_id: "run-1".into(),
+                root: root.display().to_string(),
+                indexed_at: at,
+                indexed_at_raw: "2026-12-08T00:00:00Z".into(),
+            };
+            hint_for_stamp(&stamp, &WalkLimits::default(), Vec::new).map(|h| h.path)
+        }
+        let indexed_at = SystemTime::now() - Duration::from_secs(3600);
+        let old = indexed_at - Duration::from_secs(3600);
+        let indexed = Notes {
+            claude_md: true,
+            prefix: Some("myrepo".into()),
+        };
+
+        let d = tmp();
+        fs::create_dir_all(d.path().join("src")).unwrap();
+        fs::write(d.path().join("src/a.py"), "def a():\n    pass\n").unwrap();
+        touch(&d.path().join("src/a.py"), old);
+        touch(&d.path().join("src"), old);
+        touch(d.path(), old);
+        assert_eq!(hint(d.path(), indexed_at), None);
+        let lines =
+            run_init_with_platforms(d.path(), DEFAULT_URL, false, true, &[], &indexed).unwrap();
+        assert!(has_report(&lines, "wrote", "CLAUDE.md"), "{lines:?}");
+        assert!(!lines.iter().any(|l| l.starts_with("  note ")), "{lines:?}");
+        assert_eq!(hint(d.path(), indexed_at), None);
+        // The prefix rule section, then the re-run that writes the prefix in.
+        let bare = notes_section(None, DEFAULT_URL);
+        for file in ["CLAUDE.md", "AGENTS.md"] {
+            fs::write(d.path().join(file), &bare).unwrap();
+        }
+        let lines =
+            run_init_with_platforms(d.path(), DEFAULT_URL, false, true, &[], &indexed).unwrap();
+        assert!(has_report(&lines, "updated", "CLAUDE.md"), "{lines:?}");
+        assert!(!lines.iter().any(|l| l.starts_with("  note ")), "{lines:?}");
+        assert_eq!(hint(d.path(), indexed_at), None);
+        let names: Vec<String> = fs::read_dir(d.path())
+            .unwrap()
+            .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+            .collect();
+        assert!(!names.iter().any(|n| n.ends_with(".bak")), "{names:?}");
+
+        let mine = tmp();
+        fs::write(mine.path().join("CLAUDE.md"), "# Team notes\n").unwrap();
+        touch(&mine.path().join("CLAUDE.md"), old);
+        touch(mine.path(), old);
+        let lines =
+            run_init_with_platforms(mine.path(), DEFAULT_URL, false, true, &[], &indexed).unwrap();
+        assert!(has_report(&lines, "appended", "CLAUDE.md"), "{lines:?}");
+        assert_eq!(hint(mine.path(), indexed_at).as_deref(), Some("CLAUDE.md"));
+        let note: Vec<&String> = lines.iter().filter(|l| l.starts_with("  note ")).collect();
+        assert_eq!(note.len(), 1, "{lines:?}");
+        assert!(!mine.path().join("CLAUDE.md.bak").exists());
     }
 
     /// A file that names the commands outside the markers is the user's (or
@@ -2967,7 +3080,7 @@ mod tests {
                 content_hash(&skill_md()).as_str(),
                 content_hash(HUB_SKILL_MD).as_str()
             ),
-            (9, "f22c12602fe810cc", "d7c95d5b687ecbe7"),
+            (9, "f22c12602fe810cc", "7d3e21b11623d6d4"),
             "a teaching text changed: bump INIT_FILES_VERSION and re-pin"
         );
     }
