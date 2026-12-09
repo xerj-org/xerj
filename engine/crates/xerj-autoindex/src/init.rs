@@ -194,7 +194,13 @@ const NOTES_END: &str = "<!-- xerj:end -->";
 /// under the default `ax` prefix gets the same text as an unindexed one:
 /// init, then a plain `xerj autoindex .`, leaves nothing to rewrite. `url`
 /// is added only when init was pointed at a node other than the default.
-fn notes_section(prefix: Option<&str>, url: &str) -> String {
+///
+/// `file` (`CLAUDE.md` or `AGENTS.md`) is named in the begin line, so the two
+/// files init creates are never byte-identical: a byte-identical pair that
+/// appears after an index run makes every later `xerj autoindex .` stop with
+/// exit 3 (`stale-resume-plan`, "appeared after the resume plan was frozen")
+/// until `--fresh`.
+fn notes_section(file: &str, prefix: Option<&str>, url: &str) -> String {
     let own = prefix.filter(|p| *p != "ax");
     let flags = notes_flags(prefix, url);
     let index = format!("xerj autoindex .{flags}");
@@ -207,7 +213,7 @@ fn notes_section(prefix: Option<&str>, url: &str) -> String {
         )
     };
     format!(
-        "{NOTES_BEGIN} (written by `xerj init`; `xerj init --notes --remove` deletes it) -->\n\
+        "{NOTES_BEGIN} (written to {file} by `xerj init`; `xerj init --notes --remove` deletes it) -->\n\
          ## Code search: XERJ\n\n\
          This project has XERJ, a local code search. Two shell commands, one call each:\n\n\
          - `xerj search{flags} \"<2-4 keywords>\"`: ranked passages with `path:line`, definitions first. A good first step when you do not know the file or the exact name (\"where is X handled\", \"how does Y work\").\n\
@@ -1353,16 +1359,17 @@ pub(crate) fn run_init_with_platforms(
 
     // 5) The one section an agent has in context from its first turn.
     //    AGENTS.md is the cross-agent convention; Claude Code reads CLAUDE.md
-    //    and not AGENTS.md, so the same marked section goes to both. AGENTS.md first: an unreadable one stops init
+    //    and not AGENTS.md, so the same marked section goes to both, each
+    //    naming its file. AGENTS.md first: an unreadable one stops init
     //    before CLAUDE.md is touched.
-    let section = notes_section(notes.prefix.as_deref(), url);
     let replace = notes.prefix.is_some();
-    let mut targets = vec![cwd.join("AGENTS.md")];
+    let mut targets = vec![("AGENTS.md", cwd.join("AGENTS.md"))];
     if notes.claude_md {
-        targets.push(claude_md_path(cwd));
+        targets.push(("CLAUDE.md", claude_md_path(cwd)));
     }
     let mut stale = false;
-    for path in &targets {
+    for (file, path) in &targets {
+        let section = notes_section(file, notes.prefix.as_deref(), url);
         let line = write_notes(path, &section, replace, dry)?;
         // A section added to, or replaced in, a file of the user's after the
         // folder was indexed makes that file newer than the index, and
@@ -1469,18 +1476,24 @@ mod tests {
         assert!(agents.contains("xerj def"));
         // A fresh clone has no `.claude/` and no CLAUDE.md. It used to get
         // `.mcp.json` and AGENTS.md only: no skill, and nothing Claude Code
-        // reads. Both are written now, and CLAUDE.md is the same section.
+        // reads. Both are written now, and CLAUDE.md is the same section,
+        // its begin line naming its own file: a byte-identical pair that
+        // appears after an index run stops every later autoindex (exit 3).
         assert_eq!(
             fs::read_to_string(d.path().join(".claude/skills/xerj/SKILL.md")).unwrap(),
             stamped(&skill_md())
         );
         assert!(has_report(&lines, "wrote", "skills/xerj/SKILL.md"));
         assert!(has_report(&lines, "wrote", "CLAUDE.md"), "{lines:?}");
+        let claude = fs::read_to_string(d.path().join("CLAUDE.md")).unwrap();
+        assert_eq!(claude, notes_section("CLAUDE.md", None, DEFAULT_URL));
+        assert_eq!(agents, notes_section("AGENTS.md", None, DEFAULT_URL));
+        assert_ne!(claude, agents);
         assert_eq!(
-            fs::read_to_string(d.path().join("CLAUDE.md")).unwrap(),
-            agents
+            claude.split_once('\n').unwrap().1,
+            agents.split_once('\n').unwrap().1
         );
-        assert_eq!(agents, notes_section(None, DEFAULT_URL));
+        assert!(agents.starts_with(&format!("{NOTES_BEGIN} (written to AGENTS.md by")));
         for absent in [
             ".codex",
             "opencode.json",
@@ -2362,7 +2375,10 @@ mod tests {
         let text = fs::read_to_string(d.path().join("CLAUDE.md")).unwrap();
         assert_eq!(
             text,
-            format!("{original}\n\n{}", notes_section(None, DEFAULT_URL))
+            format!(
+                "{original}\n\n{}",
+                notes_section("CLAUDE.md", None, DEFAULT_URL)
+            )
         );
         assert!(!d.path().join("CLAUDE.md.bak").exists());
         assert!(!d.path().join("AGENTS.md.bak").exists());
@@ -2433,7 +2449,7 @@ mod tests {
             next,
             format!(
                 "# Notes\n\n{}\n## Later notes\n\nMine.\n",
-                notes_section(Some("myrepo"), DEFAULT_URL)
+                notes_section("CLAUDE.md", Some("myrepo"), DEFAULT_URL)
             )
         );
         assert_eq!(next.matches(NOTES_BEGIN).count(), 1);
@@ -2516,12 +2532,12 @@ mod tests {
     /// known, and state the rule when it is not.
     #[test]
     fn notes_section_shows_prefix_on_index_and_query() {
-        let unknown = notes_section(None, DEFAULT_URL);
+        let unknown = notes_section("CLAUDE.md", None, DEFAULT_URL);
         assert!(
             unknown.contains("pass that same `--prefix <name>` to both commands"),
             "{unknown}"
         );
-        let known = notes_section(Some("myrepo"), DEFAULT_URL);
+        let known = notes_section("CLAUDE.md", Some("myrepo"), DEFAULT_URL);
         for step in [
             "`xerj autoindex . --prefix myrepo`",
             "`xerj search --prefix myrepo \"<2-4 keywords>\"`",
@@ -2634,9 +2650,8 @@ mod tests {
         assert!(!lines.iter().any(|l| l.starts_with("  note ")), "{lines:?}");
         assert_eq!(hint(d.path(), indexed_at), None);
         // The prefix rule section, then the re-run that writes the prefix in.
-        let bare = notes_section(None, DEFAULT_URL);
         for file in ["CLAUDE.md", "AGENTS.md"] {
-            fs::write(d.path().join(file), &bare).unwrap();
+            fs::write(d.path().join(file), notes_section(file, None, DEFAULT_URL)).unwrap();
         }
         let lines =
             run_init_with_platforms(d.path(), DEFAULT_URL, false, true, &[], &indexed).unwrap();
@@ -2694,7 +2709,7 @@ mod tests {
             (Some("ax"), DEFAULT_URL),
             (Some("myrepo"), "http://127.0.0.1:9311"),
         ] {
-            let text = notes_section(prefix, url);
+            let text = notes_section("CLAUDE.md", prefix, url);
             assert!(text.starts_with(NOTES_BEGIN) && text.ends_with(&format!("{NOTES_END}\n")));
             for needed in [
                 "xerj search",
@@ -2729,11 +2744,11 @@ mod tests {
         // The default prefix and the default node need no flag on the
         // commands, and a folder known to be under `ax` reads the same as an
         // unindexed one (nothing to rewrite after a plain `xerj autoindex .`).
-        let plain = notes_section(Some("ax"), DEFAULT_URL);
+        let plain = notes_section("CLAUDE.md", Some("ax"), DEFAULT_URL);
         assert!(plain.contains("`xerj search \"<2-4 keywords>\"`") && !plain.contains("--url"));
-        assert_eq!(plain, notes_section(None, DEFAULT_URL));
-        assert!(!notes_section(None, DEFAULT_URL).contains("--prefix myrepo"));
-        let custom = notes_section(Some("myrepo"), "http://127.0.0.1:9311");
+        assert_eq!(plain, notes_section("CLAUDE.md", None, DEFAULT_URL));
+        assert!(!notes_section("CLAUDE.md", None, DEFAULT_URL).contains("--prefix myrepo"));
+        let custom = notes_section("CLAUDE.md", Some("myrepo"), "http://127.0.0.1:9311");
         assert!(custom.contains("xerj autoindex . --prefix myrepo --url http://127.0.0.1:9311"));
     }
 
@@ -3043,7 +3058,7 @@ mod tests {
         );
         // The CLAUDE.md / AGENTS.md section is in context on every turn and
         // does not repeat the 414-byte line; the skill and MCP carry it.
-        assert!(!notes_section(None, DEFAULT_URL).contains("field report"));
+        assert!(!notes_section("CLAUDE.md", None, DEFAULT_URL).contains("field report"));
         assert!(
             usage(false).contains("field report"),
             "xerj init --help must say when to file a field report"
