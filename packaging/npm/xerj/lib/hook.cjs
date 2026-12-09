@@ -2,10 +2,11 @@
 'use strict';
 // XERJ agent hooks for Claude Code: one self-contained file, zero dependencies.
 //
-//   node hook.cjs --mode hint|augment|redirect|prefetch|compact|rewrite[,…] --url http://127.0.0.1:9200
+//   node hook.cjs --mode hint|augment|redirect|prefetch|compact|rewrite|memory[,…] --url http://127.0.0.1:9200
 //                 [--prefix P] [--mcp NAME] [--xerj-cmd CMD] [--max-redirects N]
 //                 [--cap BYTES] [--k N] [--grep compact|deny|off] [--budget CHARS]
 //                 [--prefetch-bytes N] [--prefetch-ms MS] [--shell-guard on|off]
+//                 [--memory-dir DIR] [--memory-ns NS]
 //
 // Shell guard (on unless --shell-guard off; PreToolUse Bash, any mode, no node
 // needed): a `pgrep -f`/`pkill -f` whose pattern matches the command's own
@@ -25,6 +26,19 @@
 //   * compact: PostToolUse Grep: a result over --budget chars is replaced by
 //     `xerj rg --keep-top 3` (same matches read from disk, ranked; the first
 //     three files keep every matching line) when that is >= 15% smaller.
+//   * memory: agent memory with no tool call. PostToolUse Write/Edit/MultiEdit
+//     of a file under --memory-dir (default `notes`, relative to the session
+//     folder) stores the file's text in the node's /_memory/{ns} namespace
+//     (one memory per file, upserted on every edit, metadata path + saved_at;
+//     the hook prints nothing). UserPromptSubmit runs
+//     `xerj prefetch --memory NS` on the prompt and injects the matching
+//     memories, verbatim under their source, so a later session answers from
+//     what an earlier one saved without listing, grepping or reading the
+//     notes. NS is --memory-ns, else `mem-` + 16 hex of sha256(the memory
+//     dir's real path): the same folder always maps to the same namespace.
+//     Needs no autoindex run. Why: in the rc.106 agent-vs-grep round 3 the
+//     MCP memory tools cost +35 % billed input over notes + grep, because
+//     agents saved to both and read the notes anyway.
 //   * rewrite: compact, plus PreToolUse Bash `rg …`/`grep …` (alone, in a
 //     `&&`/`;` chain, or piped only into `head`) becomes `<xerj-cmd> rg …` via
 //     updatedInput. `--grep deny` denies Grep with the equivalent command
@@ -60,18 +74,23 @@ const MAX_BODY = 512 * 1024;
 const MAX_SESSIONS = 64;
 const HINT_INTERVAL = 10;
 const PREFIX_RE = /^[a-z0-9_-]{1,128}$/;
-const MODES = ['hint', 'augment', 'redirect', 'rewrite', 'prefetch', 'compact'];
-const BINARY_MODES = ['rewrite', 'prefetch', 'compact'];
+const MODES = ['hint', 'augment', 'redirect', 'rewrite', 'prefetch', 'compact', 'memory'];
+const BINARY_MODES = ['rewrite', 'prefetch', 'compact', 'memory'];
 const PREFETCH_WATCHDOG_MS = 4500; // the modes that spawn the xerj binary
 const XERJ_RUN_MS = 3500;
 const PREFETCH_BYTES = 6000;       // `xerj prefetch --budget`
 const PREFETCH_MS = 4000;          // `xerj prefetch --timeout-ms` (cold prompts took 1-3 s, round 3)
 const KEEP_TOP = 3;                // `xerj rg --keep-top`: files that keep every matching line
+const MEMORY_DIR = 'notes';        // --memory-dir default, relative to the session folder
+const MEMORY_TOOLS = new Set(['Write', 'Edit', 'MultiEdit']);
+const MEMORY_MAX_BYTES = 64 * 1024; // a captured file's text is cut here
+const STORE_MS = 3000;             // one POST /_memory/{ns}
+const NS_RE = /^[a-z0-9][a-z0-9_.-]{0,199}$/;
 
 function parseArgs(argv) {
   const o = { mode: 'hint', url: process.env.XERJ_URL || 'http://127.0.0.1:9200', prefix: null,
     mcp: null, xerjCmd: 'xerj', maxRedirects: 2, cap: 1200, k: 5, grep: 'compact', budget: 1500,
-    prefetchBytes: PREFETCH_BYTES, prefetchMs: PREFETCH_MS, shellGuard: 'on' };
+    prefetchBytes: PREFETCH_BYTES, prefetchMs: PREFETCH_MS, shellGuard: 'on', memoryDir: MEMORY_DIR, memoryNs: null };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i], v = argv[i + 1];
     switch (a) {
@@ -88,6 +107,8 @@ function parseArgs(argv) {
       case '--prefetch-bytes': o.prefetchBytes = Number(v); i++; break;
       case '--prefetch-ms': o.prefetchMs = Number(v); i++; break;
       case '--shell-guard': o.shellGuard = v; i++; break;
+      case '--memory-dir': o.memoryDir = v; i++; break;
+      case '--memory-ns': o.memoryNs = v; i++; break;
       default: break; // unknown flags are ignored (forward compatible)
     }
   }
@@ -100,7 +121,9 @@ function parseArgs(argv) {
   if (o.prefix !== null && !PREFIX_RE.test(o.prefix)) throw new Error('prefix');
   if (o.mcp !== null && !/^[A-Za-z0-9_-]{1,64}$/.test(o.mcp)) throw new Error('mcp');
   if (o.xerjCmd === '-' && !o.mcp && o.mode !== 'augment') throw new Error('hint/redirect must name a tool');
-  if (BINARY_MODES.some((m) => o.modes.has(m)) && (o.xerjCmd === '-' || !o.xerjCmd)) throw new Error('prefetch/compact/rewrite need --xerj-cmd');
+  if (BINARY_MODES.some((m) => o.modes.has(m)) && (o.xerjCmd === '-' || !o.xerjCmd)) throw new Error('prefetch/compact/rewrite/memory need --xerj-cmd');
+  if (typeof o.memoryDir !== 'string' || !o.memoryDir || o.memoryDir.includes('\0')) throw new Error('memory-dir');
+  if (o.memoryNs !== null && (!NS_RE.test(o.memoryNs) || o.memoryNs.includes('..'))) throw new Error('memory-ns');
   for (const n of ['maxRedirects', 'cap', 'k', 'budget', 'prefetchBytes', 'prefetchMs']) if (!Number.isInteger(o[n]) || o[n] < 0) throw new Error(n);
   return o;
 }
@@ -128,7 +151,7 @@ function post(base, pathname, body, totalMs) {
     if (a) headers.authorization = a;
     const req = http.request({ host: base.hostname.replace(/^\[|\]$/g, ''), port: base.port || 80,
       method: 'POST', path: pathname, headers, agent: false }, (res) => {
-      if (res.statusCode !== 200) { res.resume(); reject(new Error('status ' + res.statusCode)); return; }
+      if (res.statusCode < 200 || res.statusCode > 299) { res.resume(); reject(new Error('status ' + res.statusCode)); return; }
       const chunks = []; let n = 0;
       res.on('data', (c) => { n += c.length; if (n > MAX_BODY) { req.destroy(new Error('body cap')); } else chunks.push(c); });
       res.on('end', () => { try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8'))); } catch (e) { reject(e); } });
@@ -697,6 +720,58 @@ function shellGuard(cmd) {
   return { deny: `xerj shell guard: \`${b.prog} -f ${JSON.stringify(b.word.value)}\` matches this command's own text (Claude Code runs it as bash -c "<command>"), so ${why}. Write the pattern as '[x]yz' (first character in brackets), or ${GUARD_HINT}.` };
 }
 
+// --- memory: capture written notes, recall them before the first turn ---------
+// The memory dir, resolved against the session folder (real path when it exists).
+function memoryDir(o, cwd) {
+  const d = path.resolve(cwd, o.memoryDir);
+  try { return fs.realpathSync(d); } catch { return d; }
+}
+const memoryNs = (o, dir) => o.memoryNs || 'mem-' + sha(dir).slice(0, 16);
+const inside = (file, dir) => file === dir || file.startsWith(dir.endsWith('/') ? dir : dir + '/');
+
+// PostToolUse Write/Edit/MultiEdit: store the file as one memory (upsert by path).
+async function captureMemory(o, base, cwd, input) {
+  if (!input || typeof input.file_path !== 'string' || !input.file_path) return 'no-path';
+  const dir = memoryDir(o, cwd);
+  let file;
+  try { file = fs.realpathSync(path.resolve(cwd, input.file_path)); } catch { return 'no-file'; }
+  if (!inside(file, dir) || file === dir) return 'outside-memory-dir';
+  let st;
+  try { st = fs.lstatSync(file); } catch { return 'no-file'; }
+  if (!st.isFile()) return 'not-a-file';
+  const fd = fs.openSync(file, 'r');
+  let buf;
+  try {
+    buf = Buffer.alloc(Math.min(st.size, MEMORY_MAX_BYTES));
+    const n = fs.readSync(fd, buf, 0, buf.length, 0);
+    buf = buf.subarray(0, n);
+  } finally { fs.closeSync(fd); }
+  if (buf.includes(0)) return 'binary';
+  const text = buf.toString('utf8');
+  if (!text.trim()) return 'empty';
+  const rel = inside(file, cwd) ? path.relative(cwd, file) : file;
+  const savedAt = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+  await post(base, `/_memory/${memoryNs(o, dir)}`, { id: 'file-' + sha(file).slice(0, 24), text,
+    metadata: { path: rel, saved_at: savedAt, source: 'file', truncated: st.size > MEMORY_MAX_BYTES } }, STORE_MS);
+  return 'memory-capture';
+}
+
+// UserPromptSubmit: `xerj prefetch --memory NS` on the prompt; null when it prints nothing.
+async function memoryBlock(o, cwd, prompt) {
+  if (typeof prompt !== 'string') return null;
+  const dir = memoryDir(o, cwd);
+  if (!fs.existsSync(dir)) return null; // nothing was ever captured from here
+  const q = prompt.replace(/\s+/g, ' ').trim().slice(0, 1200);
+  if (q.split(' ').filter((w) => w.length > 2).length < 2) return null;
+  const args = ['prefetch', '--memory', memoryNs(o, dir), '--url', o.url, '--budget', String(o.prefetchBytes),
+    '--timeout-ms', String(o.prefetchMs), '--', q];
+  const r = await runXerj(o, args, cwd, o.prefetchMs + 700);
+  if (r.code !== 0) return null;
+  const text = r.out.trim();
+  if (!text || Buffer.byteLength(text) > o.prefetchBytes) return null;
+  return text;
+}
+
 // --- per-session state (hashed) ---------------------------------------------
 function stateFile() {
   const dir = process.env.XERJ_HOOKS_STATE
@@ -790,6 +865,19 @@ async function handle(o, ev, metrics) {
   }
 
   const tool = ev.tool_name; const input = ev.tool_input || {};
+  if (o.modes.has('memory') && event === 'PostToolUse' && MEMORY_TOOLS.has(tool)) {
+    return captureMemory(o, base, cwd, input);
+  }
+  if (event === 'UserPromptSubmit' && o.modes.has('memory')) {
+    // Both blocks start at once; each fails open on its own.
+    const search = o.modes.has('prefetch')
+      ? catalog(base, cwd, o.prefix).then((cov) => (cov ? prefetchBlock(o, cov, cwd, ev.prompt) : null)).catch(() => null)
+      : Promise.resolve(null);
+    const [a, b] = await Promise.all([search, memoryBlock(o, cwd, ev.prompt).catch(() => null)]);
+    if (!a && !b) return 'no-memory';
+    emit(event, { additionalContext: [a, b].filter(Boolean).join('\n\n') }, metrics);
+    return a && b ? 'prefetch+memory' : a ? 'prefetch' : 'memory-prefetch';
+  }
   if (event === 'UserPromptSubmit' && o.modes.has('prefetch')) {
     const cov = await catalog(base, cwd, o.prefix);
     if (!cov) return 'not-indexed';
@@ -952,6 +1040,6 @@ async function main() {
 }
 
 if (require.main === module) main();
-module.exports = { parseArgs, coveringPrefix, regexWords, globWords, bashPattern, shellWords, render, locate, toolLine, loopbackUrl,
+module.exports = { memoryDir, memoryNs, captureMemory, parseArgs, coveringPrefix, regexWords, globWords, bashPattern, shellWords, render, locate, toolLine, loopbackUrl,
   rewriteBash, grepArgs, promptQuery, identifiers, splitTop, BINARY_MODES, PREFETCH_BYTES, PREFETCH_MS,
   shellGuard, maskHeredocs, selfMatches, pgrepCalls, loopSpans, bracketPattern, ereToJs, ereTest };
