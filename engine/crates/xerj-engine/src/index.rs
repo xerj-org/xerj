@@ -28082,6 +28082,34 @@ impl Index {
         //   boost_mode=multiply.
         // Callers only score docs that already MATCHED the query, so the
         // leaf constant applies unconditionally when present.
+        // Exact BM25 for the scan's text leaves (`ScanBm25`). Eligible: a
+        // scoring query (no peeled function_score, no leaf constant) whose
+        // every scoring clause `scan_bm25_leaves` covers. Built LAZILY, the
+        // first time the scan scores a document, from the segment ids and
+        // memtable count captured with the snapshot below
+        // (`scan_bm25_src`): a query the FTS executor answers whole never
+        // pays the statistics pass. A build that fails (`Some(None)`) keeps
+        // the historical scorer and its page heuristics.
+        let scan_bm25_leaf_list: Option<Vec<ScanBm25Leaf<'_>>> =
+            if count_only || peeled_fs.is_some() || leaf_base_const.is_some() {
+                None
+            } else {
+                let mut leaves = Vec::new();
+                (scan_bm25_leaves(query, &dmq_schema, &mut leaves) && !leaves.is_empty())
+                    .then_some(leaves)
+            };
+        let mut scan_bm25_eligible = scan_bm25_leaf_list.is_some();
+        let scan_bm25_src: std::sync::OnceLock<(Vec<String>, usize)> = std::sync::OnceLock::new();
+        let scan_bm25_cell: std::sync::OnceLock<Option<ScanBm25>> = std::sync::OnceLock::new();
+        let scan_bm25 = || -> Option<&ScanBm25> {
+            let leaves = scan_bm25_leaf_list.as_ref()?;
+            let (segment_ids, mem_docs) = scan_bm25_src.get()?;
+            scan_bm25_cell
+                .get_or_init(|| {
+                    self.build_scan_bm25(segment_ids, leaves, *mem_docs, &mem_field_analyzer)
+                })
+                .as_ref()
+        };
         let score_doc = |source: &Value, id: &str| -> f32 {
             let injected: Option<Value> = if query_may_read_id && source.get("_id").is_none() {
                 source.as_object().map(|obj| {
@@ -28119,6 +28147,8 @@ impl Index {
                 } else {
                     score_query_against_doc(query, src, &dmq_schema)
                 }
+            } else if let Some(bm) = scan_bm25() {
+                score_query_bm25(query, src, &dmq_schema, bm)
             } else {
                 leaf_base_const.unwrap_or_else(|| score_query_against_doc(query, src, &dmq_schema))
             };
@@ -28542,6 +28572,15 @@ impl Index {
                 })
                 .clone()
         };
+
+        // The arms the scan's exact BM25 (`ScanBm25`) takes its statistics
+        // from: this snapshot's segments and this memtable count.
+        if scan_bm25_eligible {
+            let _ = scan_bm25_src.set((
+                snap.segments.iter().map(|meta| meta.id.clone()).collect(),
+                mem_doc_count,
+            ));
+        }
 
         let unindexed_dv_text_match = has_unindexed_doc_values_text_match(query, &dmq_schema);
 
@@ -29201,6 +29240,23 @@ impl Index {
             MemSnapshot::DocValuesHits(..) => "dv",
             MemSnapshot::DocsForScan(_) => "scan",
         };
+        // The memtable arm scores its hits with the scan's exact BM25 (or
+        // has none): it does not put a heuristic score on the page.
+        let mem_scan_exact = scan_bm25_eligible
+            && matches!(
+                mem_snapshot,
+                MemSnapshot::Empty | MemSnapshot::DocsForScan(_)
+            );
+        // A memtable arm that put its own non-BM25 score on its hits (the
+        // id-only `DocValuesHits` / `AllDocIds` constants, a heuristic FTS
+        // arm): exact BM25 on the segment side alone would split one tied
+        // corpus into two score scales (a text `term` scored 1.0 buffered
+        // and 0.0015 flushed). Keep the historical scorer for the whole page
+        // so both sides stay on the scale the page heuristics expect.
+        if scan_bm25_eligible && mem_doc_count > 0 && !mem_scan_exact && !mem_exact_bm25 {
+            scan_bm25_eligible = false;
+            let _ = scan_bm25_cell.set(None);
+        }
         match mem_snapshot {
             MemSnapshot::Empty => {}
             MemSnapshot::FtsHits(hits, uncollected) => {
@@ -29829,7 +29885,9 @@ impl Index {
         let mut fts_scored_applied = false;
         // #3349: memtable hits from the `mem_score_plan` arm are exact BM25
         // against the same statistics as the segments, so they do not arm it.
-        let mut heuristic_scored_applied = mem_doc_count > 0 && !mem_exact_bm25;
+        // A memtable answered by the scan with exact BM25 (`ScanBm25`) does
+        // not arm it either.
+        let mut heuristic_scored_applied = mem_doc_count > 0 && !mem_exact_bm25 && !mem_scan_exact;
         if let Some(plan) = &scored_plan {
             if scored_fast_ready {
                 if let Some((hits, total, from_applied)) = self.scored_columnar(
@@ -31385,8 +31443,11 @@ impl Index {
                     // #361 — this segment's hits are scored by
                     // `score_query_against_doc` (no IDF, no length norm), so
                     // the page mixes score scales and the IDF rescore below
-                    // stays armed.
-                    heuristic_scored_applied = true;
+                    // stays armed — unless the scan scores with exact BM25
+                    // (`ScanBm25`), the FTS executor's own numbers.
+                    if !scan_bm25_eligible {
+                        heuristic_scored_applied = true;
+                    }
                     // M2 G3: for Range queries, compute the matching doc-id
                     // set from the segment's on-disk sorted numeric index
                     // and pass it as a pre-filter so `scan_stored_section_into`
@@ -32398,7 +32459,14 @@ impl Index {
         // `bool{must:[A],must:[B]}` ranks differently from the same clauses
         // scoped with `post_filter`.)
         // #3349: a memtable-only page scored by `mem_score_plan` is exact too.
-        let exact_bm25_page = (fts_scored_applied || mem_exact_bm25) && !heuristic_scored_applied;
+        // An eligible scan whose `ScanBm25` could not be built scored with
+        // the historical scorer; one that built it scored every hit exactly.
+        if scan_bm25_eligible && matches!(scan_bm25_cell.get(), Some(None)) {
+            heuristic_scored_applied = true;
+        }
+        let scan_bm25_scored = matches!(scan_bm25_cell.get(), Some(Some(_)));
+        let exact_bm25_page =
+            (fts_scored_applied || mem_exact_bm25 || scan_bm25_scored) && !heuristic_scored_applied;
         if !scored_fast_applied
             && !exact_bm25_page
             && !final_hits.is_empty()
@@ -37988,6 +38056,18 @@ impl Index {
                         let mut texts = Vec::new();
                         plan.collect_texts(&mut texts);
                         Some(texts.join(" "))
+                    })
+                    .or_else(|| {
+                        // A shape the memtable answers by the stored scan
+                        // (`ScanBm25`): its documents are part of the
+                        // collection the segments score against too, or a
+                        // mixed index scores flushed hits on a smaller N
+                        // than the buffered ones.
+                        let mut leaves = Vec::new();
+                        if !scan_bm25_leaves(query, schema, &mut leaves) || leaves.is_empty() {
+                            return None;
+                        }
+                        Some(leaves.iter().map(|l| l.text).collect::<Vec<_>>().join(" "))
                     }),
             };
         let mem_stats: Option<xerj_fts::CollectionStats> = if mem_doc_count > 0 {
@@ -38078,6 +38158,122 @@ impl Index {
         } else {
             Some(out)
         }
+    }
+
+    /// The [`ScanBm25`] for `leaves`, from the same arms the search's
+    /// snapshot (`segment_ids`) and the memtable hold, or `None` when a segment's statistics cannot be read
+    /// (then the scan keeps its historical scorer, and says so). Unlike
+    /// [`Self::build_collection_stats`] there is no single-arm shortcut: the
+    /// union over one arm is that arm's own statistics, and the memtable's
+    /// share is counted per field (documents with the field), so the result
+    /// equals what the FTS executor and the memtable scorer use in every
+    /// state.
+    fn build_scan_bm25(
+        &self,
+        segment_ids: &[String],
+        leaves: &[ScanBm25Leaf<'_>],
+        mem_doc_count: usize,
+        field_analyzer: &dyn Fn(&str) -> Arc<AnalyzerPipeline>,
+    ) -> Option<ScanBm25> {
+        const MAX_SCAN_STATS_PROBES: usize = 1_048_576;
+        let mut fields: Vec<String> = Vec::new();
+        let mut analyzers: HashMap<String, Arc<AnalyzerPipeline>> = HashMap::new();
+        let mut terms: Vec<((String, String, bool), Vec<String>)> = Vec::new();
+        let mut pairs: Vec<(String, String)> = Vec::new();
+        let mut texts: Vec<&str> = Vec::new();
+        for leaf in leaves {
+            let analyzer = analyzers
+                .entry(leaf.field.to_string())
+                .or_insert_with(|| field_analyzer(leaf.field))
+                .clone();
+            if !fields.iter().any(|f| f == leaf.field) {
+                fields.push(leaf.field.to_string());
+            }
+            let key = (leaf.field.to_string(), leaf.text.to_string(), leaf.analyze);
+            if terms.iter().any(|(k, _)| *k == key) {
+                continue;
+            }
+            let toks: Vec<String> = if leaf.analyze {
+                analyzer
+                    .analyze(leaf.text)
+                    .into_iter()
+                    .map(|t| t.text)
+                    .collect()
+            } else {
+                vec![leaf.text.to_string()]
+            };
+            for t in &toks {
+                if !pairs.iter().any(|(f, x)| f == leaf.field && x == t) {
+                    pairs.push((leaf.field.to_string(), t.clone()));
+                }
+            }
+            texts.push(leaf.text);
+            terms.push((key, toks));
+        }
+        if fields.is_empty() {
+            return None;
+        }
+        let segs = segment_ids.len().max(1);
+        if (pairs.len() + fields.len()) * segs > MAX_SCAN_STATS_PROBES {
+            tracing::warn!(
+                terms = pairs.len(),
+                segments = segs,
+                "search: stored-scan BM25 statistics declined (too many term probes) — \
+                 the scan keeps its IDF-less scorer for this query"
+            );
+            return None;
+        }
+        let field_refs: Vec<&str> = fields.iter().map(String::as_str).collect();
+        let mut stats = xerj_fts::CollectionStats::new();
+        let segments_dir = self.data_dir.join("segments");
+        for segment_id in segment_ids {
+            let Ok(reader) =
+                xerj_fts::FtsIndexReader::open_stats_only(&segments_dir, segment_id, &field_refs)
+            else {
+                tracing::warn!(
+                    segment = %segment_id,
+                    "search: stored-scan BM25 statistics declined — segment stats \
+                     unreadable; the scan keeps its IDF-less scorer for this query"
+                );
+                return None;
+            };
+            for f in &fields {
+                if let Some(fs) = reader.field_stats(f) {
+                    stats.add_field(f, fs);
+                }
+            }
+            for (f, t) in &pairs {
+                if let Some(df) = reader.term_doc_freq(f, t) {
+                    stats.add_doc_freq(f, t, df as u64);
+                }
+            }
+        }
+        if mem_doc_count > 0 {
+            // Every leaf's text through each field's analyzer: a `term`
+            // leaf's raw value is its own analysis under the analyzers that
+            // can match it (a term the analyzer would rewrite matches no
+            // indexed token, so its df is irrelevant).
+            if let Some(ms) =
+                self.memtable
+                    .collection_stats(&texts.join(" "), &field_refs, field_analyzer)
+            {
+                for (f, fs) in ms.field_iter() {
+                    if fields.iter().any(|x| x == f) {
+                        stats.add_field(f, fs);
+                    }
+                }
+                for (f, t) in &pairs {
+                    if let Some(df) = ms.df(f, t) {
+                        stats.add_doc_freq(f, t, df);
+                    }
+                }
+            }
+        }
+        Some(ScanBm25 {
+            stats,
+            analyzers,
+            terms,
+        })
     }
 
     /// #3497: whether the stored scan scores every SEGMENT match of the leaf
@@ -64050,6 +64246,245 @@ fn es_constant_score(q: &QueryNode) -> Option<f32> {
             .map(es_constant_score)
             .try_fold(0.0f32, |acc, s| s.map(|s| acc + s)),
         _ => None,
+    }
+}
+
+/// A text leaf the stored-document scan scores with exact BM25: `match` on an
+/// analysed text field (`analyze: true`) or `term` on one (`false`, the value
+/// is the single term, as ES's `TermQuery` takes it).
+struct ScanBm25Leaf<'q> {
+    field: &'q str,
+    text: &'q str,
+    analyze: bool,
+}
+
+/// Collect the text leaves of `q`'s SCORING clauses into `out`, and answer
+/// whether [`score_query_bm25`] scores EVERY scoring clause of `q` the way
+/// the segment FTS executor does. `false` keeps the query on the historical
+/// stored-scan scorer (`score_query_against_doc`) and its page heuristics.
+///
+/// Covered: text `match` (no per-query analyzer) and `term` on an analysed
+/// text field; the constant-scoring leaves (`match_all`, `constant_score`,
+/// `range`, `terms`, `prefix`, `wildcard`, `exists`), which already score
+/// their ES constant; and the `bool` / `boost` / `dis_max` / named wrappers
+/// over them. `filter` / `must_not` clauses never score, so anything goes
+/// there.
+fn scan_bm25_leaves<'q>(
+    q: &'q QueryNode,
+    schema: &Schema,
+    out: &mut Vec<ScanBm25Leaf<'q>>,
+) -> bool {
+    match q {
+        QueryNode::MatchAll
+        | QueryNode::MatchNone
+        | QueryNode::Constant { .. }
+        | QueryNode::Range { .. }
+        | QueryNode::Terms { .. }
+        | QueryNode::Prefix { .. }
+        | QueryNode::Wildcard { .. }
+        | QueryNode::Exists { .. } => true,
+        QueryNode::Match {
+            field,
+            query,
+            analyzer: None,
+            ..
+        } if mem_fts_scorable_text_field(schema, field) && !date_shaped_match_text(query) => {
+            out.push(ScanBm25Leaf {
+                field,
+                text: query,
+                analyze: true,
+            });
+            true
+        }
+        QueryNode::Term {
+            field,
+            value: Value::String(term),
+            ..
+        } if mem_fts_scorable_text_field(schema, field) => {
+            out.push(ScanBm25Leaf {
+                field,
+                text: term,
+                analyze: false,
+            });
+            true
+        }
+        QueryNode::Named { query, .. } | QueryNode::Boosted { query, .. } => {
+            scan_bm25_leaves(query, schema, out)
+        }
+        QueryNode::Bool { must, should, .. } => must
+            .iter()
+            .chain(should)
+            .all(|c| scan_bm25_leaves(c, schema, out)),
+        QueryNode::DisMax { queries, .. } => {
+            queries.iter().all(|c| scan_bm25_leaves(c, schema, out))
+        }
+        _ => false,
+    }
+}
+
+/// Exact ES BM25 for the stored-document scan.
+///
+/// The scan answers every query shape the segment FTS projection cannot
+/// (a scoring `range` beside a `match`, a `must_not` it cannot lower) and
+/// every buffered document such a shape meets. It used to score a text
+/// `match` as `boost × (1 + ln(1 + tf))` — no IDF, no length norm — while
+/// the same document, once flushed and answered by the FTS executor, scored
+/// `idf × tf_norm`. A `bool{should:[match, constant_score{…}]}` scored a
+/// fresh document 1.6931 for `match` and the flushed copy 0.2943, so a watch
+/// index re-ranked every document it had just re-indexed.
+///
+/// This holds the statistics the FTS executor scores against — the index-wide
+/// union over every segment plus the memtable (#188), `N` per field being the
+/// documents that have the field — and the analyzers the fields were indexed
+/// with, and scores a document from its `_source`: the field's tokens give
+/// `tf` and `dl`, `dl` quantised as a segment's norm stores it.
+struct ScanBm25 {
+    stats: xerj_fts::CollectionStats,
+    /// Per field: the analyzer the field was indexed with.
+    analyzers: HashMap<String, Arc<AnalyzerPipeline>>,
+    /// Per `(field, leaf text, analyze)`: the query's terms, one entry per
+    /// occurrence (a repeated query token is one `should` clause per
+    /// occurrence in the segment projection too). A handful of leaves, so a
+    /// linear probe with borrowed keys beats hashing an allocated one per
+    /// scored document.
+    terms: Vec<((String, String, bool), Vec<String>)>,
+}
+
+impl ScanBm25 {
+    /// `Σ idf(t) × tf_norm(tf(t), dl)` over the leaf's terms, for the text
+    /// of `field` in `source`. 0.0 when nothing matches.
+    fn leaf_score(&self, field: &str, text: &str, analyze: bool, source: &Value) -> f32 {
+        let Some(terms) = self
+            .terms
+            .iter()
+            .find(|((f, t, a), _)| f == field && t == text && *a == analyze)
+            .map(|(_, terms)| terms)
+        else {
+            return 0.0;
+        };
+        let (Some(scorer), Some(analyzer)) = (self.stats.scorer(field), self.analyzers.get(field))
+        else {
+            return 0.0;
+        };
+        // A top-level field is read in place; a dotted path goes through
+        // the general resolver (which clones).
+        let owned;
+        let value: &Value = match source.get(field) {
+            Some(v) => v,
+            None => {
+                let Some(v) = get_field_value(source, field) else {
+                    return 0.0;
+                };
+                owned = v;
+                &owned
+            }
+        };
+        // One analysis per stored value, as the segment writer indexes an
+        // array (#332): the length is the sum of the values' token counts.
+        let mut tf: Vec<u32> = vec![0; terms.len()];
+        let mut dl: u64 = 0;
+        let mut count = |s: &str| {
+            for tok in analyzer.analyze(s) {
+                dl += 1;
+                for (i, t) in terms.iter().enumerate() {
+                    if tok.text == *t {
+                        tf[i] += 1;
+                    }
+                }
+            }
+        };
+        fn each_value(v: &Value, f: &mut dyn FnMut(&str)) {
+            match v {
+                Value::String(s) => f(s),
+                Value::Number(n) => f(&n.to_string()),
+                Value::Bool(b) => f(if *b { "true" } else { "false" }),
+                Value::Array(arr) => arr.iter().for_each(|e| each_value(e, f)),
+                Value::Object(_) => f(&serde_json::to_string(v).unwrap_or_default()),
+                Value::Null => {}
+            }
+        }
+        each_value(value, &mut count);
+        let dl = xerj_fts::scored_field_length(dl);
+        let mut score = 0.0f32;
+        for (i, t) in terms.iter().enumerate() {
+            if tf[i] == 0 {
+                continue;
+            }
+            // A document holding the term is counted in its df; the floor
+            // only guards a stats race against a concurrent refresh.
+            let df = self.stats.df(field, t).unwrap_or(0).max(1);
+            score += scorer.score_term(df, tf[i], dl);
+        }
+        score
+    }
+}
+
+/// [`score_query_against_doc`] with every text leaf scored by exact BM25
+/// ([`ScanBm25`]). Only called for a tree [`scan_bm25_leaves`] accepted, so
+/// every scoring clause is a text leaf, a constant, or a combinator over
+/// them; constants keep `score_query_against_doc`'s ES constants.
+///
+/// ES composition: a `bool` sums its matching `must` / `should` clauses
+/// (`filter` / `must_not` add nothing; filter-context scores 0.0); `boost`
+/// multiplies its query's score; `dis_max` is the best clause plus
+/// `tie_breaker` × the others.
+fn score_query_bm25(q: &QueryNode, source: &Value, schema: &Schema, bm: &ScanBm25) -> f32 {
+    match q {
+        QueryNode::Match {
+            field,
+            query,
+            boost,
+            ..
+        } => {
+            if !doc_matches_query_typed(q, source, schema) {
+                return 0.0;
+            }
+            boost.unwrap_or(1.0) * bm.leaf_score(field, query, true, source)
+        }
+        QueryNode::Term {
+            field,
+            value: Value::String(term),
+            boost,
+        } if bm.analyzers.contains_key(field.as_str()) => {
+            if !doc_matches_query_typed(q, source, schema) {
+                return 0.0;
+            }
+            boost.unwrap_or(1.0) * bm.leaf_score(field, term, false, source)
+        }
+        QueryNode::Named { query, .. } => score_query_bm25(query, source, schema, bm),
+        QueryNode::Boosted { boost, query } => {
+            if !doc_matches_query_typed(query, source, schema) {
+                return 0.0;
+            }
+            boost * score_query_bm25(query, source, schema, bm)
+        }
+        QueryNode::Bool { must, should, .. } => {
+            if !doc_matches_query_typed(q, source, schema) || is_filter_context_bool(q) {
+                return 0.0;
+            }
+            let mut score = 0.0f32;
+            for c in must.iter().chain(should) {
+                score += score_query_bm25(c, source, schema, bm);
+            }
+            score
+        }
+        QueryNode::DisMax {
+            queries,
+            tie_breaker,
+        } => {
+            if !doc_matches_query_typed(q, source, schema) {
+                return 0.0;
+            }
+            let mut max = 0.0f32;
+            let mut sum = 0.0f32;
+            for c in queries {
+                let s = score_query_bm25(c, source, schema, bm);
+                sum += s;
+                max = max.max(s);
+            }
+            max + tie_breaker * (sum - max)
+        }
+        other => score_query_against_doc(other, source, schema),
     }
 }
 
