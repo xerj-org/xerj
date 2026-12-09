@@ -141,11 +141,18 @@ async fn json_budget_identity_survives_http_dispatch_and_source_projection() {
                 b["_source"]
                     .as_array()
                     .is_some_and(|s| s.iter().any(|f| f == "symbols"))
-                    && b["size"] == 400
+                    && b["size"] == 600
             };
             let deepen: Vec<&Value> = all.iter().filter(|b| is_deepen(b)).collect();
-            assert_eq!(deepen.len(), 2, "one deepen read per plain-string call: {deepen:?}");
-            assert_eq!(deepen[0], deepen[1], "the budget must not change the deepen read");
+            assert_eq!(
+                deepen.len(),
+                2,
+                "one deepen read per plain-string call: {deepen:?}"
+            );
+            assert_eq!(
+                deepen[0], deepen[1],
+                "the budget must not change the deepen read"
+            );
             let requests: Vec<Value> = all.iter().filter(|b| !is_deepen(b)).cloned().collect();
             assert!(
                 requests.len() >= 2 && requests.len().is_multiple_of(2),

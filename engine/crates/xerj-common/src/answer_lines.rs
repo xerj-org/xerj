@@ -13,9 +13,10 @@
 //! every symbol span the index recorded (`symbols[]`: name, kind,
 //! `start_line`, `end_line`, plus the doc comment above it) by which query
 //! terms it contains, takes the best non-overlapping spans, and shows each
-//! one's declaration line and its best matching lines. For prose, and for
-//! code with no usable symbols, it takes several short windows instead of
-//! one. Offline simulation on the same ranked files (harness:
+//! one's declaration line and its best matching lines. For prose with line
+//! numbers ([`pick_prose`]) it shows the paragraphs, list items and table
+//! rows that answer, under their heading trail, within a byte budget. For
+//! anything else with no usable symbols it takes several short windows. Offline simulation on the same ranked files (harness:
 //! `xerj-bench-data/fable-eval/psym.py`): truth line shown 38/126 with one
 //! window per file at 4.8 kB per reply, 82/126 with [`TIERS`] at 4.9 kB.
 //!
@@ -572,6 +573,351 @@ pub fn render(file: &FileLines, shown: &[u32], max_chars: usize) -> String {
     out
 }
 
+// ---------------------------------------------------------------------------
+// Prose: section-aware lines.
+//
+// The window picker above added one truth line in 54 docs queries for about
+// 2.6 kB (docs/research/rc106-search-review.md, section 5 item 3): windows
+// around single best lines spend their bytes on context and never say which
+// section a line sits in, so "which release", "which report" and "when"
+// questions lost the line that answers them: the heading.
+//
+// A prose file is cut into units (a paragraph, a list item, a table row, a
+// heading). Each unit is scored by the query terms it contains, weighted by
+// how rare each term is in the file, plus a smaller credit for terms in the
+// units either side (proximity) and in its heading trail. The best units are
+// shown as their first line and their best matching lines, under the
+// innermost headings above them, until a byte budget is spent. A query term
+// that occurs on at most [`RARE_LINES`] lines of the file and that no shown
+// unit contains gets its first line from what is left of the budget.
+// ---------------------------------------------------------------------------
+
+/// Byte budget of a prose entry's lines, by the entry's position in the
+/// reply. Prose has no definitions, so its depth is a budget, not a count of
+/// spans. Entries after these keep the single cited line they already had.
+///
+/// Chosen by offline simulation over the rank eval's served replies (54 docs
+/// and 72 code queries): three files at 2000/1200/800 bytes showed a truth
+/// line for 36 of 54 docs queries, five files at 1600/1000/600/400/400 for
+/// 37, and 250 bytes more for files six to ten for 39. Measured through
+/// `xerj mcp` on the rank-eval node: 38 of 54 (31 before), 5.8 kB per docs
+/// reply (6.1 kB before); code unchanged at 49 of 72.
+pub const PROSE_BUDGETS: [usize; 10] = [1600, 1000, 600, 400, 400, 250, 250, 250, 250, 250];
+/// Units shown at most per prose file.
+const PROSE_UNITS: usize = 6;
+/// Lines shown at most per unit (its first line, its best matching lines).
+const UNIT_LINES: usize = 4;
+/// Innermost headings shown above a unit.
+const TRAIL_DEPTH: usize = 2;
+/// A term on at most this many lines of the file is rare.
+const RARE_LINES: usize = 2;
+/// Weight of terms found only in the neighbouring units / the heading trail.
+const NEAR_WEIGHT: f64 = 0.3;
+const TRAIL_WEIGHT: f64 = 0.5;
+
+/// ATX heading level (`#` .. `######` followed by a space), 0 otherwise.
+pub fn heading_level(line: &str) -> usize {
+    let t = line.trim_start();
+    if line.len() - t.len() > 3 {
+        return 0;
+    }
+    let hashes = t.bytes().take_while(|&b| b == b'#').count();
+    let rest = &t[hashes..];
+    if (1..=6).contains(&hashes) && rest.starts_with([' ', '\t']) && !rest.trim().is_empty() {
+        hashes
+    } else {
+        0
+    }
+}
+
+/// Does `line` begin a list item (`- `, `* `, `+ `, `1. `, `1) `)?
+fn is_list_item(line: &str) -> bool {
+    let t = line.trim_start();
+    if let Some(rest) = t.strip_prefix(['-', '*', '+']) {
+        return rest.starts_with(' ');
+    }
+    let digits = t.bytes().take_while(u8::is_ascii_digit).count();
+    let rest = &t[digits..];
+    (1..=9).contains(&digits) && (rest.starts_with(". ") || rest.starts_with(") "))
+}
+
+/// Units of the present lines: `(first, last)` line numbers. A blank line or
+/// a gap in the text ends a unit; a heading and a table row are units of
+/// their own; a list item starts one and runs on over its continuation lines.
+fn prose_units(file: &FileLines) -> Vec<(u32, u32)> {
+    let mut out = Vec::new();
+    let mut open: Option<(u32, u32)> = None;
+    for (&line, text) in &file.lines {
+        let t = text.trim();
+        let alone = heading_level(text) > 0 || t.starts_with('|');
+        if let Some((first, last)) = open {
+            if t.is_empty() || line != last + 1 || alone || is_list_item(text) {
+                out.push((first, last));
+                open = None;
+            } else {
+                open = Some((first, line));
+                continue;
+            }
+        }
+        if t.is_empty() {
+            continue;
+        }
+        if alone {
+            out.push((line, line));
+        } else {
+            open = Some((line, line));
+        }
+    }
+    if let Some(unit) = open {
+        out.push(unit);
+    }
+    out
+}
+
+/// Headings above `line` among `heads` (ascending `(line, level)`),
+/// outermost first: the nearest heading, then the nearest one of a lower
+/// level above that, and so on up to a level-1 heading.
+fn heading_trail(heads: &[(u32, usize)], line: u32) -> Vec<u32> {
+    let mut out = Vec::new();
+    let mut level = 7;
+    let end = heads.partition_point(|(l, _)| *l < line);
+    for &(l, lv) in heads[..end].iter().rev() {
+        if lv < level {
+            out.push(l);
+            level = lv;
+            if level == 1 {
+                break;
+            }
+        }
+    }
+    out.reverse();
+    out
+}
+
+/// Is the section that holds `line` known? True when a heading of level 1
+/// or 2, or line 1, is reached by walking up the present lines without a
+/// gap. A long file read in part can hold a matching paragraph without the
+/// release or chapter heading it sits under; the caller then reads the
+/// lines above it and picks again.
+pub fn section_known(file: &FileLines, line: u32) -> bool {
+    let mut l = line;
+    loop {
+        match file.get(l) {
+            None => return false,
+            Some(text) if (1..=2).contains(&heading_level(text)) => return true,
+            Some(_) if l <= 1 => return true,
+            Some(_) => l -= 1,
+        }
+    }
+}
+
+/// Rendered size of one prose line in bytes ([`render_prose`]).
+fn line_cost(line: u32, text: &str, max_chars: usize) -> usize {
+    let t = text.trim();
+    let kept: usize = t.chars().take(max_chars).map(char::len_utf8).sum();
+    let clipped = if t.chars().count() > max_chars { 3 } else { 0 };
+    line.to_string().len() + 3 + kept + clipped
+}
+
+/// The lines of a prose `file` to show for `terms`, ascending, within
+/// `budget` bytes of [`render_prose`] text. Empty when no line contains a
+/// term.
+pub fn pick_prose(file: &FileLines, terms: &[String], budget: usize, max_chars: usize) -> Vec<u32> {
+    if terms.is_empty() || file.is_empty() || budget == 0 {
+        return Vec::new();
+    }
+    let index: HashMap<&str, u32> = terms
+        .iter()
+        .take(MAX_TERMS)
+        .enumerate()
+        .map(|(i, t)| (t.as_str(), i as u32))
+        .collect();
+    let nterms = index.len();
+    let masks: BTreeMap<u32, u32> = file
+        .lines
+        .iter()
+        .map(|(&l, t)| (l, mask_of(t, &index)))
+        .filter(|(_, m)| *m != 0)
+        .collect();
+    if masks.is_empty() {
+        return Vec::new();
+    }
+    let mut df = vec![0usize; nterms];
+    for &m in masks.values() {
+        for (i, slot) in df.iter_mut().enumerate() {
+            if m & (1 << i) != 0 {
+                *slot += 1;
+            }
+        }
+    }
+    let weights: Vec<f64> = df
+        .iter()
+        .map(|&n| {
+            if n == 0 {
+                0.0
+            } else {
+                1.0 / (2.0 + n as f64).ln()
+            }
+        })
+        .collect();
+    let mask_at = |l: u32| masks.get(&l).copied().unwrap_or(0);
+    let heads: Vec<(u32, usize)> = file
+        .lines
+        .iter()
+        .filter_map(|(&l, t)| {
+            let lv = heading_level(t);
+            (lv > 0).then_some((l, lv))
+        })
+        .collect();
+    let units = prose_units(file);
+    let unit_masks: Vec<u32> = units
+        .iter()
+        .map(|&(a, b)| masks.range(a..=b).fold(0u32, |m, (_, x)| m | x))
+        .collect();
+
+    struct Unit {
+        score: f64,
+        first: u32,
+        last: u32,
+    }
+    let mut scored: Vec<Unit> = Vec::new();
+    for (i, &(first, last)) in units.iter().enumerate() {
+        let own = unit_masks[i];
+        if own == 0 {
+            continue;
+        }
+        let mut near = 0u32;
+        if i > 0 {
+            near |= unit_masks[i - 1];
+        }
+        if let Some(next) = unit_masks.get(i + 1) {
+            near |= next;
+        }
+        let trail = heading_trail(&heads, first)
+            .into_iter()
+            .fold(0u32, |m, l| m | mask_at(l));
+        let length = (last - first + 1) as f64;
+        let raw = weight_sum(own, &weights)
+            + NEAR_WEIGHT * weight_sum(near & !own, &weights)
+            + TRAIL_WEIGHT * weight_sum(trail & !own, &weights)
+            + 0.3 * own.count_ones() as f64;
+        scored.push(Unit {
+            score: raw / (1.0 + 0.1 * (1.0 + length / 4.0).ln()),
+            first,
+            last,
+        });
+    }
+    scored.sort_by(|a, b| {
+        b.score
+            .partial_cmp(&a.score)
+            .unwrap_or(std::cmp::Ordering::Equal)
+            .then(a.first.cmp(&b.first))
+    });
+
+    let mut shown: Vec<u32> = Vec::new();
+    let mut used = 0usize;
+    // `false` when the line does not fit the budget.
+    let mut add = |l: u32, shown: &mut Vec<u32>| -> bool {
+        let Some(text) = file.get(l) else {
+            return true;
+        };
+        if shown.contains(&l) || text.trim().is_empty() {
+            return true;
+        }
+        let cost = line_cost(l, text, max_chars);
+        if used + cost > budget {
+            return false;
+        }
+        shown.push(l);
+        used += cost;
+        true
+    };
+
+    let best = scored.first().map(|u| u.score).unwrap_or(0.0);
+    for unit in scored.iter().take(PROSE_UNITS) {
+        // Sorted by score: everything after the first weak unit is weaker.
+        if unit.score < WEAK_SPAN * best {
+            break;
+        }
+        let trail = heading_trail(&heads, unit.first);
+        let skip = trail.len().saturating_sub(TRAIL_DEPTH);
+        for &h in &trail[skip..] {
+            if !add(h, &mut shown) {
+                break;
+            }
+        }
+        let mut by_weight: Vec<(u32, f64)> = masks
+            .range(unit.first..=unit.last)
+            .map(|(&l, &m)| (l, weight_sum(m, &weights)))
+            .collect();
+        by_weight.sort_by(|a, b| {
+            b.1.partial_cmp(&a.1)
+                .unwrap_or(std::cmp::Ordering::Equal)
+                .then(a.0.cmp(&b.0))
+        });
+        // The unit's first line (the sentence or item it starts with), then
+        // each matching line and the line after it.
+        let mut lines: Vec<u32> = vec![unit.first];
+        for (l, _) in by_weight {
+            for x in [l, l + 1] {
+                if x <= unit.last && !lines.contains(&x) {
+                    lines.push(x);
+                }
+            }
+        }
+        lines.truncate(UNIT_LINES);
+        lines.sort_unstable();
+        for l in lines {
+            if !add(l, &mut shown) {
+                break;
+            }
+        }
+    }
+    // The rare-term floor: a term on one or two lines of the file is the
+    // most specific thing the query said. When no unit above showed it, its
+    // first line goes in with what is left of the budget. (Reserving it
+    // first was measured: with the 250-byte budgets of entries six to ten it
+    // displaced the unit that answered, 38 -> 37 of 54 docs queries.)
+    for (bit, &n) in df.iter().enumerate() {
+        if n == 0 || n > RARE_LINES {
+            continue;
+        }
+        let covered = shown.iter().any(|l| mask_at(*l) & (1 << bit) != 0);
+        if covered {
+            continue;
+        }
+        if let Some((&l, _)) = masks.iter().find(|(_, m)| **m & (1 << bit) != 0) {
+            add(l, &mut shown);
+        }
+    }
+    shown.sort_unstable();
+    shown
+}
+
+/// `shown` prose lines as `N: text`, each trimmed and clipped at
+/// `max_chars` characters: prose indentation carries nothing worth bytes.
+pub fn render_prose(file: &FileLines, shown: &[u32], max_chars: usize) -> String {
+    let mut out = String::new();
+    for &line in shown {
+        let Some(text) = file.get(line) else {
+            continue;
+        };
+        let t = text.trim();
+        if !out.is_empty() {
+            out.push('\n');
+        }
+        out.push_str(&line.to_string());
+        out.push_str(": ");
+        if t.chars().count() > max_chars {
+            out.extend(t.chars().take(max_chars));
+            out.push('…');
+        } else {
+            out.push_str(t);
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -752,5 +1098,114 @@ pub fn over_threshold(estimate: &Estimate, max_minutes: u64) -> bool {
     fn render_dedents_numbers_and_clips() {
         let f = file("fn a() {\n        let long = 1234567890;\n        b();\n}\n");
         assert_eq!(render(&f, &[2, 3], 10), "2: let long =…\n3: b();");
+    }
+
+    const NOTES: &str = "\
+# Release notes
+
+## [1.0.0-rc.16] - 2026-08-13
+
+### Added
+
+- **`xerj mcp` ships in the installed binary.** A complete, tested
+  10-tool MCP server that no user could obtain is now a subcommand.
+- The installer verifies checksums.
+
+## [1.0.0-rc.15] - 2026-08-10
+
+### Fixed
+
+- A crash on empty folders.
+- Unrelated wording in the help text, which is long enough to cost bytes
+  when it is shown, and says nothing about the question at all.
+";
+
+    #[test]
+    fn prose_shows_the_matching_item_under_its_heading_trail() {
+        let f = file(NOTES);
+        let terms = query_terms("which release first shipped the MCP server in the installer");
+        let shown = pick_prose(&f, &terms, 1600, 160);
+        // The release heading, its subsection, and the item that answers.
+        for line in [3, 5, 7, 8] {
+            assert!(shown.contains(&line), "line {line} missing from {shown:?}");
+        }
+        // The other release says nothing about it.
+        assert!(!shown.iter().any(|l| (11..=17).contains(l)), "{shown:?}");
+        let text = render_prose(&f, &shown, 160);
+        assert!(
+            text.contains("3: ## [1.0.0-rc.16] - 2026-08-13\n5: ### Added\n7: - **`xerj mcp`"),
+            "{text}"
+        );
+        // Continuation lines are trimmed: prose indent is not worth bytes.
+        assert!(text.contains("\n8: 10-tool MCP server"), "{text}");
+    }
+
+    #[test]
+    fn prose_stays_inside_its_byte_budget() {
+        let f = file(NOTES);
+        let terms = query_terms("release installer MCP server crash folders help text wording");
+        for budget in [40usize, 120, 300, 1600] {
+            let shown = pick_prose(&f, &terms, budget, 160);
+            let text = render_prose(&f, &shown, 160);
+            // `render_prose` joins with one newline per line; the budget
+            // counts `N: text` per line.
+            assert!(
+                text.len() <= budget + shown.len(),
+                "{budget}: {} {text}",
+                text.len()
+            );
+        }
+        assert!(pick_prose(&f, &terms, 0, 160).is_empty());
+    }
+
+    #[test]
+    fn a_rare_term_keeps_its_line_when_a_better_unit_takes_the_budget() {
+        // Five lines say "retention policy" in long sentences, one short
+        // line names the auditor. A budget too small for more than one
+        // unit still shows the auditor's line.
+        let mut text = String::new();
+        for i in 0..5 {
+            text.push_str(&format!(
+                "The retention policy keeps audit logs for a long time, paragraph {i}, and the retention policy is reviewed.\n\n"
+            ));
+        }
+        text.push_str("Auditor: Example LLP.\n");
+        let f = file(&text);
+        let terms = query_terms("retention policy audit auditor");
+        let shown = pick_prose(&f, &terms, 140, 160);
+        assert!(shown.contains(&11), "{shown:?}");
+    }
+
+    #[test]
+    fn prose_units_split_at_items_rows_headings_and_gaps() {
+        let mut f = file("# T\npara one\npara two\n- item\n  more\n| a | b |\n| c | d |\n\nlast\n");
+        f.add(20, "after a gap");
+        assert_eq!(
+            prose_units(&f),
+            vec![(1, 1), (2, 3), (4, 5), (6, 6), (7, 7), (9, 9), (20, 20)]
+        );
+    }
+
+    #[test]
+    fn headings_and_list_items_are_recognised() {
+        assert_eq!(heading_level("## [1.0.0] - 2026"), 2);
+        assert_eq!(heading_level("#hashtag"), 0);
+        assert_eq!(heading_level("####### seven"), 0);
+        assert_eq!(heading_level("    # indented code"), 0);
+        assert!(is_list_item("- a") && is_list_item("12. b") && is_list_item("3) c"));
+        assert!(!is_list_item("-- no") && !is_list_item("1.5 is a number"));
+    }
+
+    #[test]
+    fn a_section_is_known_only_when_its_heading_was_read() {
+        let mut f = FileLines::default();
+        f.add(100, "## Release\ntext\nmore");
+        f.add(500, "matching paragraph");
+        assert!(section_known(&f, 102));
+        assert!(!section_known(&f, 500));
+        f.add(103, &"filler\n".repeat(397));
+        assert!(section_known(&f, 500));
+        // A file read from line 1 with no heading is known too.
+        assert!(section_known(&file("a\nb\nc"), 3));
     }
 }
