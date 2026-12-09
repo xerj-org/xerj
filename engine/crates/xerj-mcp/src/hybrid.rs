@@ -1,0 +1,556 @@
+//! Hybrid retrieval for the plain-string `xerj_search` (rc.106).
+//!
+//! When the node's embedder is a trained model (`neural`, `proxy` or
+//! `onnx-experimental` in `GET /v1/embedding/identity`), a natural-language
+//! query runs two legs over the same index pattern: the definition-first
+//! BM25 query `xerj_search` always sent, and a `semantic` (kNN) query on
+//! each index's `semantic_text` field. The two ranked lists are fused here
+//! with Reciprocal Rank Fusion (k = 60).
+//!
+//! Fusion is client-side on purpose. The engine's native `hybrid` query
+//! fuses per index, and a multi-index search then merges indices by
+//! `_score`: rank 1 of a ten-document dataset ties rank 1 of the code index.
+//! Each leg here is merged across indices first (BM25 by BM25 score,
+//! semantic by cosine — one model, one scale), then the two global ranks are
+//! fused.
+//!
+//! The default lexical feature-hash embedder is never treated as semantic:
+//! with it, `mode: "auto"` stays BM25. An identifier-shaped query (one or two
+//! words, `snake_case`, `CamelCase`, `a::b`) also stays BM25 — exact lookups
+//! are what BM25 and the definition boosts already rank first. A query with
+//! no lexical match anywhere is reported as a miss: nearest neighbours exist
+//! for any input and are not, alone, evidence of a match.
+
+use std::collections::{HashMap, HashSet};
+
+use serde_json::{json, Value};
+
+use crate::Ctx;
+
+/// Reciprocal Rank Fusion constant (Cormack, Clarke & Buettcher, 2009),
+/// the value `xerj code --mode hybrid` and the engine's `hybrid` use.
+pub(crate) const RRF_K: f64 = 60.0;
+
+/// Hint code the engine adds when BM25 scored a `semantic_text` field. It is
+/// moot once the semantic leg ran.
+pub(crate) const LEXICAL_ON_SEMANTIC: &str = "lexical_on_semantic_text";
+
+/// Embedder backends whose vectors come from a trained model.
+pub(crate) fn real_model(backend: Option<&str>) -> bool {
+    matches!(backend, Some("neural" | "proxy" | "onnx-experimental"))
+}
+
+/// The `mode` argument of `xerj_search`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Mode {
+    Auto,
+    Bm25,
+    Hybrid,
+}
+
+pub(crate) fn opt_mode(args: &Value) -> Result<Mode, String> {
+    match args.get("mode") {
+        None | Some(Value::Null) => Ok(Mode::Auto),
+        Some(Value::String(s)) => match s.as_str() {
+            "auto" => Ok(Mode::Auto),
+            "bm25" => Ok(Mode::Bm25),
+            "hybrid" => Ok(Mode::Hybrid),
+            other => Err(format!(
+                "`mode` must be \"auto\", \"bm25\" or \"hybrid\", not \"{other}\""
+            )),
+        },
+        Some(_) => Err("`mode` must be a string: \"auto\", \"bm25\" or \"hybrid\"".into()),
+    }
+}
+
+pub(crate) fn mode_schema() -> Value {
+    json!({
+        "type": "string",
+        "enum": ["auto", "bm25", "hybrid"],
+        "description": "Plain-string queries only. auto (default): BM25 + semantic kNN fused \
+         by RRF when the node embeds with a real model (neural/proxy) and the query reads as \
+         a sentence; BM25 for identifiers or the lexical embedder. bm25: lexical only. \
+         hybrid: always add the semantic leg."
+    })
+}
+
+/// Does this plain-string search add the semantic leg?
+pub(crate) fn wanted(mode: Mode, backend: Option<&str>, query: &str, args: &Value) -> bool {
+    // These own the order (or need the engine-side query): BM25 path.
+    if ["sort", "rerank", "judge"]
+        .iter()
+        .any(|k| args.get(*k).is_some_and(|v| !v.is_null()))
+    {
+        return false;
+    }
+    match mode {
+        Mode::Bm25 => false,
+        Mode::Hybrid => true,
+        Mode::Auto => real_model(backend) && xerj_common::code_query::looks_natural_language(query),
+    }
+}
+
+/// Indices of `pattern` pinned to the lexical embedder by the
+/// `index.xerj_embedding_backend` setting (rc.106: `xerj autoindex` pins an
+/// index it keeps on lexical when the node's default moved to neural). Their
+/// vectors are feature hashes whatever the node identity says, so they take
+/// no semantic leg. An unreadable settings response pins nothing.
+pub(crate) fn lexical_pinned(settings: &Value) -> HashSet<String> {
+    let Some(map) = settings.as_object() else {
+        return HashSet::new();
+    };
+    map.iter()
+        .filter(|(_, v)| {
+            let s = v.get("settings");
+            let backend = s
+                .and_then(|s| s.pointer("/index/xerj_embedding_backend"))
+                .or_else(|| s.and_then(|s| s.get("index.xerj_embedding_backend")));
+            backend.and_then(Value::as_str) == Some("lexical")
+        })
+        .map(|(k, _)| k.clone())
+        .collect()
+}
+
+/// Drop lexical-pinned indices from the semantic groups; a group left with
+/// no index is dropped.
+pub(crate) fn without_lexical(
+    groups: Vec<(String, Vec<String>)>,
+    pinned: &HashSet<String>,
+) -> Vec<(String, Vec<String>)> {
+    groups
+        .into_iter()
+        .filter_map(|(field, indices)| {
+            let kept: Vec<String> = indices
+                .into_iter()
+                .filter(|i| !pinned.contains(i))
+                .collect();
+            (!kept.is_empty()).then_some((field, kept))
+        })
+        .collect()
+}
+
+/// `GET /{pattern}/_settings`, then [`lexical_pinned`].
+pub(crate) async fn fetch_lexical_pinned(ctx: &Ctx, pattern: &str) -> HashSet<String> {
+    match crate::status::get(ctx, &format!("/{pattern}/_settings")).await {
+        Ok((code, text)) if (200..300).contains(&code) => serde_json::from_str::<Value>(&text)
+            .map(|v| lexical_pinned(&v))
+            .unwrap_or_default(),
+        _ => HashSet::new(),
+    }
+}
+
+fn key(hit: &Value) -> (String, String) {
+    let s = |k: &str| hit.get(k).and_then(Value::as_str).unwrap_or("").to_string();
+    (s("_index"), s("_id"))
+}
+
+fn hits_of(resp: &Value) -> Vec<Value> {
+    resp.pointer("/hits/hits")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default()
+}
+
+/// RRF over two ranked lists. A hit in both keeps its BM25 copy (the lexical
+/// passage carries a file line); the flag marks semantic-only hits.
+pub(crate) fn rrf(bm25: &[Value], semantic: &[Value]) -> Vec<(Value, bool)> {
+    let mut score: HashMap<(String, String), f64> = HashMap::new();
+    let mut best: HashMap<(String, String), usize> = HashMap::new();
+    let mut order: Vec<(String, String)> = Vec::new();
+    let mut copy: HashMap<(String, String), (Value, bool)> = HashMap::new();
+    for (leg, hits) in [bm25, semantic].into_iter().enumerate() {
+        for (rank, hit) in hits.iter().enumerate() {
+            let k = key(hit);
+            *score.entry(k.clone()).or_insert(0.0) += 1.0 / (RRF_K + rank as f64 + 1.0);
+            let b = best.entry(k.clone()).or_insert(usize::MAX);
+            *b = (*b).min(rank);
+            if !copy.contains_key(&k) {
+                order.push(k.clone());
+                copy.insert(k, (hit.clone(), leg == 1));
+            }
+        }
+    }
+    let mut keys = order;
+    // Stable: equal fused scores keep the better single-leg rank, then BM25
+    // first-seen order.
+    keys.sort_by(|a, b| {
+        score[b]
+            .total_cmp(&score[a])
+            .then_with(|| best[a].cmp(&best[b]))
+    });
+    keys.into_iter()
+        .map(|k| {
+            let (mut hit, semantic_only) = copy.remove(&k).expect("seen");
+            if let Some(obj) = hit.as_object_mut() {
+                obj.insert("_score".into(), json!(score[&k]));
+            }
+            (hit, semantic_only)
+        })
+        .collect()
+}
+
+fn path_of(hit: &Value) -> Option<String> {
+    let src = hit.get("_source")?;
+    ["ax_path", "path"]
+        .iter()
+        .find_map(|k| src.get(*k).and_then(Value::as_str))
+        .map(str::to_string)
+}
+
+/// Re-anchor a semantic passage on file lines.
+///
+/// A semantic `_passage.ordinal` is the chunk number, not a line, so
+/// `annotate_search_match_lines` would cite the wrong line. With the stored
+/// field text, the line index of `start_offset` replaces it, and
+/// `match_line` starts at the chunk's first line (the annotation refines it
+/// when a query word occurs in the chunk). `false` when the text does not
+/// cover the offset.
+fn anchor_semantic_passage(hit: &mut Value, stored: &Value) -> bool {
+    let Some(p) = hit.pointer("/fields/_passage/0").cloned() else {
+        return false;
+    };
+    let (Some(field), Some(start)) = (
+        p.get("field").and_then(Value::as_str),
+        p.get("start_offset").and_then(Value::as_u64),
+    ) else {
+        return false;
+    };
+    let Some(text) = stored.get(field).and_then(Value::as_str) else {
+        return false;
+    };
+    let start = start as usize;
+    if start > text.len() || !text.is_char_boundary(start) {
+        return false;
+    }
+    let idx = text[..start].bytes().filter(|&b| b == b'\n').count() as u64;
+    let base = hit
+        .pointer("/_source/start_line")
+        .and_then(Value::as_u64)
+        .filter(|n| *n > 0)
+        .unwrap_or(1);
+    if let Some(slot) = hit.pointer_mut("/fields/_passage/0/ordinal") {
+        *slot = json!(idx);
+    }
+    if let Some(obj) = hit.as_object_mut() {
+        obj.insert("match_line".into(), json!(base + idx));
+    }
+    true
+}
+
+async fn post(ctx: &Ctx, path: &str, body: &Value) -> Result<Value, String> {
+    let url = format!("{}{}", ctx.base_url, path);
+    let mut req = ctx.client.post(&url).json(body);
+    if let Some(auth) = &ctx.auth {
+        req = req.header("Authorization", auth);
+    }
+    let resp = req.send().await.map_err(|e| e.to_string())?;
+    let status = resp.status();
+    let text = resp.text().await.map_err(|e| e.to_string())?;
+    if !status.is_success() {
+        return Err(format!(
+            "HTTP {status}: {}",
+            text.chars().take(300).collect::<String>()
+        ));
+    }
+    serde_json::from_str(&text).map_err(|e| e.to_string())
+}
+
+/// What [`run`] needs besides the context.
+pub(crate) struct Plan<'a> {
+    /// The index pattern `xerj_search` resolved.
+    pub index: &'a str,
+    /// The BM25 request `xerj_search` built (its `size` / `from` are reset).
+    pub bm25_body: Value,
+    /// `(semantic field, indices)` groups from the mapping.
+    pub groups: Vec<(String, Vec<String>)>,
+    pub query: &'a str,
+    pub page: usize,
+    pub from: usize,
+    /// Apply the code-corpus ranking passes (test/example penalty,
+    /// sparse-definition and doc demotion) to the legs.
+    pub code_corpus: bool,
+    /// Return every fused hit from `from` on (the compact reply collapses
+    /// by file and cuts to `page` itself), instead of `from..from+page`.
+    pub keep_tail: bool,
+    pub embedder: Option<&'a str>,
+}
+
+/// Run both legs and fuse them. `None` means the BM25 leg itself failed and
+/// the caller should take the ordinary single-request path, which reports
+/// the failure the way it always has. A BM25 miss comes back as the BM25
+/// response, unchanged.
+pub(crate) async fn run(ctx: &Ctx, plan: Plan<'_>) -> Option<Value> {
+    let fetch = xerj_autoindex::search::search_fetch_size(plan.from + plan.page.max(1));
+    let mut bm25_body = plan.bm25_body.clone();
+    if let Some(obj) = bm25_body.as_object_mut() {
+        obj.remove("from");
+        obj.insert("size".into(), json!(fetch));
+    }
+    let started = std::time::Instant::now();
+    let mut bm25_resp = post(ctx, &format!("/{}/_search", plan.index), &bm25_body)
+        .await
+        .ok()?;
+    let mut bm25 = hits_of(&bm25_resp);
+    if bm25.is_empty() {
+        return Some(bm25_resp);
+    }
+    if plan.code_corpus {
+        xerj_autoindex::def::penalize_demoted_paths(&mut bm25);
+        xerj_common::xccode::render::demote_sparse_definition_hits(&mut bm25, plan.query);
+    }
+
+    let source = bm25_body.get("_source").cloned().unwrap_or(json!(true));
+    let mut semantic: Vec<Value> = Vec::new();
+    let mut failures: Vec<String> = Vec::new();
+    let mut fields: Vec<String> = Vec::new();
+    for (field, indices) in &plan.groups {
+        let body = json!({
+            "size": fetch,
+            "query": {"semantic": {"field": field, "query": plan.query, "k": fetch}},
+            "_source": source,
+            "fields": ["_passage"]
+        });
+        match post(ctx, &format!("/{}/_search", indices.join(",")), &body).await {
+            Ok(resp) => {
+                semantic.extend(hits_of(&resp));
+                fields.push(field.clone());
+            }
+            Err(e) => failures.push(format!("{field}: {e}")),
+        }
+    }
+    // One model, one cosine scale: merge the groups by score.
+    semantic.sort_by(|a, b| {
+        let s = |h: &Value| h.get("_score").and_then(Value::as_f64).unwrap_or(f64::MIN);
+        s(b).total_cmp(&s(a))
+    });
+    semantic.truncate(fetch);
+    if plan.code_corpus {
+        xerj_autoindex::def::penalize_demoted_paths(&mut semantic);
+    }
+    let semantic_count = semantic.len();
+    let mut fused = rrf(&bm25, &semantic);
+
+    // Re-anchor the semantic-only hits that can reach the reply: the first
+    // `from + page` positions, and the first hit of each of the first
+    // `from + page` files (the compact reply shows one entry per file).
+    let window = plan.from + plan.page.max(1);
+    let mut need: Vec<usize> = Vec::new();
+    let mut files: HashSet<String> = HashSet::new();
+    for (i, (hit, semantic_only)) in fused.iter().enumerate() {
+        let first_of_file = match path_of(hit) {
+            Some(p) if files.len() < window => files.insert(p),
+            Some(_) => false,
+            None => true,
+        };
+        if *semantic_only && (i < window || first_of_file) && need.len() < 3 * window {
+            need.push(i);
+        }
+    }
+    let mut anchored: HashSet<usize> = HashSet::new();
+    if !need.is_empty() {
+        let ids: Vec<Value> = need
+            .iter()
+            .filter_map(|&i| fused[i].0.get("_id").cloned())
+            .collect();
+        let mut wanted_fields: Vec<String> = need
+            .iter()
+            .filter_map(|&i| {
+                fused[i]
+                    .0
+                    .pointer("/fields/_passage/0/field")
+                    .and_then(Value::as_str)
+                    .map(str::to_string)
+            })
+            .collect();
+        wanted_fields.sort();
+        wanted_fields.dedup();
+        let body = json!({
+            "size": ids.len(),
+            "query": {"ids": {"values": ids}},
+            "_source": wanted_fields
+        });
+        if let Ok(resp) = post(ctx, &format!("/{}/_search", plan.index), &body).await {
+            let stored: HashMap<(String, String), Value> = hits_of(&resp)
+                .into_iter()
+                .map(|h| (key(&h), h.get("_source").cloned().unwrap_or(Value::Null)))
+                .collect();
+            for &i in &need {
+                let k = key(&fused[i].0);
+                if let Some(src) = stored.get(&k) {
+                    if anchor_semantic_passage(&mut fused[i].0, src) {
+                        anchored.insert(i);
+                    }
+                }
+            }
+        }
+    }
+    // A semantic-only hit without a file line is dropped rather than cited
+    // at a chunk number.
+    let fused: Vec<Value> = fused
+        .into_iter()
+        .enumerate()
+        .filter(|(i, (_, semantic_only))| !semantic_only || anchored.contains(i))
+        .map(|(_, (hit, _))| hit)
+        .collect();
+    let page: Vec<Value> = if plan.keep_tail {
+        fused.into_iter().skip(plan.from).collect()
+    } else {
+        fused.into_iter().skip(plan.from).take(plan.page).collect()
+    };
+
+    let took = started.elapsed().as_millis() as u64;
+    let max_score = page.first().and_then(|h| h.get("_score")).cloned();
+    if let Some(obj) = bm25_resp.as_object_mut() {
+        obj.insert("took".into(), json!(took));
+        obj.remove("_shards");
+        if let Some(hits) = obj.get_mut("hits").and_then(Value::as_object_mut) {
+            hits.insert("hits".into(), json!(page));
+            hits.insert("max_score".into(), max_score.unwrap_or(Value::Null));
+        }
+        let xerj = obj.entry("_xerj").or_insert_with(|| json!({}));
+        if let Some(hints) = xerj.get_mut("hints").and_then(Value::as_array_mut) {
+            hints.retain(|h| h.get("code").and_then(Value::as_str) != Some(LEXICAL_ON_SEMANTIC));
+            if hints.is_empty() {
+                if let Some(x) = xerj.as_object_mut() {
+                    x.remove("hints");
+                }
+            }
+        }
+        let mut retrieval = json!({
+            "mode": "hybrid",
+            "fusion": {"method": "rrf", "k": RRF_K as u64},
+            "bm25_hits": bm25.len(),
+            "semantic_hits": semantic_count,
+            "semantic_fields": fields,
+        });
+        if let Some(e) = plan.embedder {
+            retrieval["embedder"] = json!(e);
+            if !real_model(Some(e)) {
+                retrieval["note"] =
+                    json!("the semantic leg used lexical feature hashing, not a trained model");
+            }
+        }
+        if !failures.is_empty() {
+            retrieval["semantic_failed"] = json!(failures);
+        }
+        xerj["retrieval"] = retrieval;
+    }
+    Some(bm25_resp)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn hit(index: &str, id: &str, path: &str) -> Value {
+        json!({"_index": index, "_id": id, "_score": 1.0, "_source": {"ax_path": path}})
+    }
+
+    #[test]
+    fn only_trained_model_backends_count_as_semantic() {
+        assert!(real_model(Some("neural")));
+        assert!(real_model(Some("proxy")));
+        assert!(real_model(Some("onnx-experimental")));
+        assert!(!real_model(Some("lexical")));
+        assert!(!real_model(None));
+    }
+
+    #[test]
+    fn auto_mode_needs_a_real_model_and_a_sentence() {
+        let args = json!({"query": "x"});
+        let q = "where is the rerank provider key configured";
+        assert!(wanted(Mode::Auto, Some("neural"), q, &args));
+        assert!(!wanted(Mode::Auto, Some("lexical"), q, &args));
+        assert!(!wanted(
+            Mode::Auto,
+            Some("neural"),
+            "DEFAULT_MAX_TOKENS",
+            &args
+        ));
+        assert!(!wanted(Mode::Auto, None, q, &args));
+        assert!(wanted(Mode::Hybrid, Some("lexical"), "x", &args));
+        assert!(!wanted(Mode::Bm25, Some("neural"), q, &args));
+        // rerank / judge / sort keep the engine-side BM25 query.
+        assert!(!wanted(
+            Mode::Hybrid,
+            Some("neural"),
+            q,
+            &json!({"rerank": true})
+        ));
+        assert!(!wanted(
+            Mode::Auto,
+            Some("neural"),
+            q,
+            &json!({"sort": [{"x": "asc"}]})
+        ));
+    }
+
+    #[test]
+    fn a_lexical_pinned_index_takes_no_semantic_leg() {
+        let settings = json!({
+            "ax-old": {"settings": {"index": {"xerj_embedding_backend": "lexical"}}},
+            "ax-flat": {"settings": {"index.xerj_embedding_backend": "lexical"}},
+            "ax-new": {"settings": {"index": {"xerj_embedding_backend": "neural"}}},
+            "ax-auto": {"settings": {"index": {"number_of_shards": "1"}}}
+        });
+        let pinned = lexical_pinned(&settings);
+        assert_eq!(pinned.len(), 2);
+        let groups = vec![
+            (
+                "body".to_string(),
+                vec!["ax-old".to_string(), "ax-new".to_string()],
+            ),
+            ("text".to_string(), vec!["ax-flat".to_string()]),
+        ];
+        assert_eq!(
+            without_lexical(groups, &pinned),
+            vec![("body".to_string(), vec!["ax-new".to_string()])]
+        );
+        assert!(lexical_pinned(&json!("not an object")).is_empty());
+    }
+
+    #[test]
+    fn mode_is_validated() {
+        assert_eq!(opt_mode(&json!({})), Ok(Mode::Auto));
+        assert_eq!(opt_mode(&json!({"mode": "bm25"})), Ok(Mode::Bm25));
+        assert!(opt_mode(&json!({"mode": "semantic"})).is_err());
+        assert!(opt_mode(&json!({"mode": 1})).is_err());
+    }
+
+    #[test]
+    fn rrf_rewards_agreement_and_keeps_the_bm25_copy() {
+        let bm25 = vec![hit("i", "a", "a.rs"), hit("i", "b", "b.rs")];
+        let mut sem_b = hit("i", "b", "b.rs");
+        sem_b["fields"] = json!({"_passage": [{"field": "body", "ordinal": 9}]});
+        let semantic = vec![sem_b, hit("i", "c", "c.rs")];
+        let fused = rrf(&bm25, &semantic);
+        let ids: Vec<&str> = fused
+            .iter()
+            .map(|(h, _)| h["_id"].as_str().unwrap())
+            .collect();
+        // b is in both lists (1/62 + 1/61) and beats a (1/61) and c (1/62).
+        assert_eq!(ids, ["b", "a", "c"]);
+        assert!(!fused[0].1, "b came from BM25 too");
+        assert!(fused[0].0.get("fields").is_none(), "the BM25 copy is kept");
+        assert!(fused[2].1, "c is semantic-only");
+        let expected = 1.0 / 62.0 + 1.0 / 61.0;
+        assert!((fused[0].0["_score"].as_f64().unwrap() - expected).abs() < 1e-12);
+    }
+
+    #[test]
+    fn a_semantic_passage_is_re_anchored_on_file_lines() {
+        let mut h = json!({
+            "_index": "i", "_id": "a",
+            "_source": {"ax_path": "a.rs", "start_line": 1},
+            "fields": {"_passage": [{"field": "body", "ordinal": 3, "start_offset": 12, "end_offset": 20, "text": "fn b() {}"}]}
+        });
+        let stored = json!({"body": "line1\nline2\nfn b() {}\n"});
+        assert!(anchor_semantic_passage(&mut h, &stored));
+        assert_eq!(h["fields"]["_passage"][0]["ordinal"], 2);
+        assert_eq!(h["match_line"], 3);
+        // An offset past the stored text is not guessed.
+        let mut far = h.clone();
+        far["fields"]["_passage"][0]["start_offset"] = json!(999);
+        assert!(!anchor_semantic_passage(&mut far, &stored));
+    }
+}

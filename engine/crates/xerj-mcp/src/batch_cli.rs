@@ -101,7 +101,7 @@ pub async fn run_batch_cli(args: &[String]) -> i32 {
             return 2;
         }
     };
-    let input = match read_input(&opts.input) {
+    let mut input = match read_input(&opts.input) {
         Ok(v) => v,
         Err(e) => {
             eprintln!("error: {e}");
@@ -111,6 +111,12 @@ pub async fn run_batch_cli(args: &[String]) -> i32 {
     if let Err(e) = batch::envelope(&input) {
         eprintln!("error: {e}");
         return 2;
+    }
+    // The CLI keeps the full `{citation, hit}` shape it has always printed;
+    // only the MCP tool defaults to compact entries (rc.106).
+    if let Some(obj) = input.as_object_mut() {
+        obj.entry("verbose")
+            .or_insert(serde_json::Value::Bool(true));
     }
     let base_url = opts
         .url

@@ -1,0 +1,691 @@
+//! Compact replies for the agent-facing search tools (rc.106).
+//!
+//! Measured over 21 coding-agent calls against a neural-indexed checkout of
+//! this repository, 79.5% of the bytes the search tools returned were the
+//! matched passage text (a 2–4 KB window per hit), and most of the rest was
+//! ingest bookkeeping (`ax_file`, `ax_run`, `ax_locator`, …), `_index` /
+//! `_id` / `_score`, passage byte offsets, shard statistics, and several hits
+//! of one file. An agent acts on `path:line` and a few lines of source.
+//!
+//! The default reply of the plain-string `xerj_search`, `xerj_def` and
+//! `xerj_batch_search` is therefore one entry per file: `loc` (`path:line`),
+//! `lines` (the matched line with one line before it and four after, each
+//! numbered and clipped), and `def` when the hit is a symbol definition.
+//! Other lines of the same file that matched are listed in `also`.
+//! `verbose: true` returns the engine-shaped response, unchanged.
+
+use serde_json::{json, Map, Value};
+
+use crate::token_budget;
+
+/// Lines shown before the matched line.
+const BEFORE: u64 = 1;
+/// Lines shown after the matched line.
+const AFTER: u64 = 4;
+/// Longest line kept in a snippet, in characters.
+const MAX_LINE_CHARS: usize = 160;
+/// Longest text excerpt for a hit with no file path (a data record).
+const MAX_EXCERPT_CHARS: usize = 300;
+/// Most extra matched lines listed per file.
+const MAX_ALSO: usize = 4;
+
+/// The `verbose` argument: absent or null is `false`.
+pub(crate) fn opt_verbose(args: &Value) -> Result<bool, String> {
+    match args.get("verbose") {
+        None | Some(Value::Null) => Ok(false),
+        Some(Value::Bool(b)) => Ok(*b),
+        Some(_) => Err("`verbose` must be a boolean, for example {\"verbose\": true}".into()),
+    }
+}
+
+/// JSON Schema for `verbose`, shared by the tools that reply compactly.
+pub(crate) fn verbose_schema() -> Value {
+    json!({
+        "type": "boolean",
+        "description": "Default false: one entry per file with `loc` (path:line) and a short \
+         numbered snippet. true returns the full engine response (all hits, `_source`, \
+         `_passage` offsets, scores)."
+    })
+}
+
+/// The file a hit cites: `ax_path` (the live alias after
+/// `prefer_live_alias_paths`), else `path`.
+fn hit_path(hit: &Value) -> Option<&str> {
+    let src = hit.get("_source")?;
+    ["ax_path", "path", "file"]
+        .iter()
+        .find_map(|k| src.get(*k).and_then(Value::as_str))
+        .filter(|p| !p.is_empty())
+}
+
+fn positive(v: Option<&Value>) -> Option<u64> {
+    v.and_then(Value::as_u64).filter(|n| *n > 0)
+}
+
+/// The line a hit points at: `match_line`, else the stored `line` /
+/// `start_line`.
+fn hit_line(hit: &Value) -> Option<u64> {
+    positive(hit.get("match_line"))
+        .or_else(|| positive(hit.pointer("/_source/line")))
+        .or_else(|| positive(hit.pointer("/_source/start_line")))
+}
+
+fn clip(line: &str, max: usize) -> String {
+    let line = line.trim_end();
+    if line.chars().count() <= max {
+        return line.to_string();
+    }
+    let mut out: String = line.chars().take(max).collect();
+    out.push('…');
+    out
+}
+
+/// Is `line` (trimmed) a comment or attribute line, not code?
+fn is_comment(line: &str, prose: bool) -> bool {
+    let t = line.trim_start();
+    ["//", "/*", "* ", "*/", "--", "\"\"\"", "'''", "@"]
+        .iter()
+        .any(|p| t.starts_with(p))
+        || t == "*"
+        || (!prose && t.starts_with('#'))
+}
+
+/// Does `line` open a declaration (or, in prose, a heading)? A lexical
+/// keyword heuristic: it only picks which extra line a snippet shows, never
+/// what is cited.
+fn is_declaration(line: &str, prose: bool) -> bool {
+    let t = line.trim_start();
+    if prose {
+        let hashes = t.chars().take_while(|c| *c == '#').count();
+        return (1..=6).contains(&hashes) && t[hashes..].starts_with(' ');
+    }
+    const MODIFIERS: &[&str] = &[
+        "pub",
+        "async",
+        "unsafe",
+        "extern",
+        "export",
+        "default",
+        "public",
+        "private",
+        "protected",
+        "abstract",
+        "final",
+        "override",
+    ];
+    const KEYWORDS: &[&str] = &[
+        "fn",
+        "struct",
+        "enum",
+        "trait",
+        "impl",
+        "type",
+        "mod",
+        "macro_rules!",
+        "class",
+        "def",
+        "function",
+        "interface",
+        "func",
+        "const",
+        "static",
+    ];
+    let words = t
+        .split(|c: char| c.is_whitespace() || matches!(c, '<' | '{' | ':'))
+        .filter(|w| !w.is_empty());
+    for w in words {
+        if MODIFIERS.contains(&w) || w.starts_with("pub(") {
+            continue;
+        }
+        return KEYWORDS.contains(&w) || w.starts_with("fn(") || w.starts_with("def(");
+    }
+    false
+}
+
+/// The 0-based passage line of the declaration that owns line `rel`: the
+/// first code line below the comment block `rel` sits in, when it declares
+/// something (a match in a doc comment belongs to the item under it), else
+/// the nearest declaration at or above `rel`.
+fn owning_declaration(lines: &[&str], rel: usize, prose: bool) -> Option<usize> {
+    if !prose && is_comment(lines[rel], prose) {
+        let below = (rel + 1..lines.len()).find(|&i| !is_comment(lines[i], prose));
+        if let Some(i) = below.filter(|&i| is_declaration(lines[i], prose)) {
+            return Some(i);
+        }
+    }
+    (0..=rel).rev().find(|&i| is_declaration(lines[i], prose))
+}
+
+/// Lines `focus - BEFORE ..= focus + AFTER` of `text` (whose first line is
+/// file line `origin`), dedented, clipped, and prefixed `N: `. When the
+/// declaration (or heading) that owns the focus line lies outside that
+/// window, its line is added in order, so the snippet names its item.
+fn numbered_window(text: &str, origin: u64, focus: u64, prose: bool) -> Option<String> {
+    let lines: Vec<&str> = text.lines().collect();
+    if lines.is_empty() || origin == 0 || focus < origin {
+        return None;
+    }
+    let rel = (focus - origin) as usize;
+    if rel >= lines.len() {
+        return None;
+    }
+    let start = rel.saturating_sub(BEFORE as usize);
+    let end = (rel + AFTER as usize + 1).min(lines.len());
+    let mut idx: Vec<usize> = (start..end).collect();
+    // Trailing blank lines carry nothing.
+    while idx.len() > 1 && idx.last().is_some_and(|&i| lines[i].trim().is_empty()) {
+        idx.pop();
+    }
+    if let Some(d) = owning_declaration(&lines, rel, prose) {
+        if !idx.contains(&d) {
+            idx.push(d);
+            idx.sort_unstable();
+        }
+    }
+    let indent = idx
+        .iter()
+        .map(|&i| lines[i])
+        .filter(|l| !l.trim().is_empty())
+        .map(|l| l.len() - l.trim_start().len())
+        .min()
+        .unwrap_or(0);
+    let rendered: Vec<String> = idx
+        .iter()
+        .map(|&i| {
+            let l = lines[i];
+            let body = if l.len() >= indent && l.is_char_boundary(indent) {
+                &l[indent..]
+            } else {
+                l.trim_start()
+            };
+            format!("{}: {}", origin + i as u64, clip(body, MAX_LINE_CHARS))
+        })
+        .collect();
+    Some(rendered.join("\n"))
+}
+
+/// Markdown-like files, where `#` opens a heading rather than a comment.
+fn is_prose_path(path: Option<&str>) -> bool {
+    path.and_then(|p| p.rsplit_once('.'))
+        .is_some_and(|(_, ext)| {
+            matches!(
+                ext.to_ascii_lowercase().as_str(),
+                "md" | "markdown" | "mdx" | "rst" | "txt" | "adoc"
+            )
+        })
+}
+
+fn is_source_passage(field: Option<&str>) -> bool {
+    !matches!(field, Some("defs" | "defs_expanded" | "title" | "name"))
+}
+
+/// The numbered snippet for a hit, or `None` when it has no source text.
+///
+/// A symbol record shows its `code` from `line`. A passage hit shows the
+/// window around `match_line`; the passage's first file line is recovered
+/// from the same deterministic line match `annotate_search_match_lines`
+/// used to stamp `match_line`, so the numbers are the file's.
+fn snippet(hit: &Value, terms: &[String]) -> Option<String> {
+    let src = hit.get("_source");
+    let prose = is_prose_path(hit_path(hit));
+    let code = src.and_then(|s| s.get("code")).and_then(Value::as_str);
+    let sym_line = positive(src.and_then(|s| s.get("line")));
+    let passage = hit.pointer("/fields/_passage/0");
+    let passage_text = passage
+        .filter(|p| is_source_passage(p.get("field").and_then(Value::as_str)))
+        .and_then(|p| p.get("text"))
+        .and_then(Value::as_str)
+        .filter(|t| !t.is_empty());
+    if let Some(text) = passage_text {
+        if let Some(focus) = positive(hit.get("match_line")) {
+            let rel = xerj_common::xccode::passage::matched_source_lines(text, 1, terms)
+                .map(|m| m.match_line)
+                .unwrap_or(1);
+            if let Some(origin) = focus.checked_sub(rel - 1).filter(|o| *o > 0) {
+                if let Some(s) = numbered_window(text, origin, focus, prose) {
+                    return Some(s);
+                }
+            }
+        }
+    }
+    if let (Some(code), Some(line)) = (code, sym_line) {
+        let focus = positive(hit.get("match_line")).unwrap_or(line);
+        return numbered_window(code, line, focus.max(line), prose)
+            .or_else(|| numbered_window(code, line, line, prose));
+    }
+    None
+}
+
+/// A short excerpt for a hit with no file path, so a record index still
+/// answers with its text.
+fn excerpt(hit: &Value) -> Option<String> {
+    let text = hit
+        .pointer("/fields/_passage/0/text")
+        .and_then(Value::as_str)
+        .or_else(|| {
+            let src = hit.get("_source")?;
+            ["title", "body", "text", "content", "message", "description"]
+                .iter()
+                .find_map(|k| src.get(*k).and_then(Value::as_str))
+        })?;
+    let flat = text.split_whitespace().collect::<Vec<_>>().join(" ");
+    (!flat.is_empty()).then(|| clip(&flat, MAX_EXCERPT_CHARS))
+}
+
+/// One compact entry for a hit.
+pub(crate) fn hit_entry(hit: &Value, terms: &[String]) -> Value {
+    let mut out = Map::new();
+    let src = hit.get("_source");
+    match hit_path(hit) {
+        Some(path) => {
+            let loc = match hit_line(hit) {
+                Some(line) => format!("{path}:{line}"),
+                None => path.to_string(),
+            };
+            out.insert("loc".into(), json!(loc));
+        }
+        None => {
+            let index = hit.get("_index").and_then(Value::as_str).unwrap_or("");
+            let id = hit.get("_id").and_then(Value::as_str).unwrap_or("");
+            out.insert("id".into(), json!(format!("{index}/{id}")));
+        }
+    }
+    let name = src.and_then(|s| s.get("name")).and_then(Value::as_str);
+    let kind = src.and_then(|s| s.get("kind")).and_then(Value::as_str);
+    if let (Some(name), Some(kind)) = (name, kind) {
+        out.insert("def".into(), json!(format!("{kind} {name}")));
+    }
+    // Freshness and provenance flags `xerj_def` sets (#3268), and a
+    // document's page or cell.
+    for key in [
+        "reanchored",
+        "indexed_line",
+        "unindexed",
+        "reference",
+        "page",
+        "cell",
+    ] {
+        if let Some(v) = hit
+            .get(key)
+            .or_else(|| src.and_then(|s| s.get(key)))
+            .filter(|v| !v.is_null() && *v != &Value::Bool(false))
+        {
+            out.insert(key.into(), v.clone());
+        }
+    }
+    match snippet(hit, terms) {
+        Some(lines) => {
+            out.insert("lines".into(), json!(lines));
+        }
+        None if hit_path(hit).is_none() => {
+            if let Some(text) = excerpt(hit) {
+                out.insert("text".into(), json!(text));
+            }
+        }
+        None => {}
+    }
+    Value::Object(out)
+}
+
+/// Extra lines of an entry's file: the hit's own `match_lines` and the
+/// lines of later hits of the same file, minus the line already shown.
+fn push_also(entry: &mut Map<String, Value>, shown: Option<u64>, lines: &[u64]) {
+    let mut also: Vec<u64> = entry
+        .get("also")
+        .and_then(Value::as_array)
+        .map(|a| a.iter().filter_map(Value::as_u64).collect())
+        .unwrap_or_default();
+    for &line in lines {
+        let near_shown = shown.is_some_and(|s| line + BEFORE >= s && line <= s + AFTER);
+        if !near_shown && !also.contains(&line) && also.len() < MAX_ALSO {
+            also.push(line);
+        }
+    }
+    if !also.is_empty() {
+        entry.insert("also".into(), json!(also));
+    }
+}
+
+/// One entry per file, in rank order, at most `page` entries. Hits with no
+/// file path are kept one per hit.
+///
+/// A file is `(index, path)`: two indices (two repositories) can hold the
+/// same relative path, and those stay separate entries, each naming its
+/// `index` so the two `loc`s can be told apart.
+pub(crate) fn collapse_hits(hits: &[Value], terms: &[String], page: usize) -> Vec<Value> {
+    let mut entries: Vec<Value> = Vec::new();
+    let mut by_path: std::collections::HashMap<(String, String), usize> =
+        std::collections::HashMap::new();
+    let mut indices_of_path: std::collections::HashMap<String, Vec<String>> =
+        std::collections::HashMap::new();
+    for hit in hits {
+        let index = hit
+            .get("_index")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .to_string();
+        let own_lines: Vec<u64> = hit
+            .get("match_lines")
+            .and_then(Value::as_array)
+            .map(|a| a.iter().filter_map(Value::as_u64).collect())
+            .unwrap_or_default();
+        match hit_path(hit) {
+            Some(path) => {
+                let file = (index.clone(), path.to_string());
+                if let Some(&at) = by_path.get(&file) {
+                    let shown = entries[at]
+                        .get("loc")
+                        .and_then(Value::as_str)
+                        .and_then(|l| l.rsplit_once(':'))
+                        .and_then(|(_, n)| n.parse::<u64>().ok());
+                    let mut lines: Vec<u64> = hit_line(hit).into_iter().collect();
+                    lines.extend(own_lines);
+                    if let Some(obj) = entries[at].as_object_mut() {
+                        push_also(obj, shown, &lines);
+                    }
+                    continue;
+                }
+                if entries.len() >= page {
+                    continue;
+                }
+                by_path.insert(file, entries.len());
+                let seen = indices_of_path.entry(path.to_string()).or_default();
+                seen.push(index.clone());
+                let mut entry = hit_entry(hit, terms);
+                let shown = hit_line(hit);
+                if let Some(obj) = entry.as_object_mut() {
+                    push_also(obj, shown, &own_lines);
+                }
+                entries.push(entry);
+            }
+            None => {
+                if entries.len() < page {
+                    entries.push(hit_entry(hit, terms));
+                }
+            }
+        }
+    }
+    // Name the index only where a path is shared by several indices.
+    for ((index, path), at) in by_path {
+        if indices_of_path.get(&path).is_some_and(|v| v.len() > 1) && !index.is_empty() {
+            if let Some(obj) = entries[at].as_object_mut() {
+                obj.insert("index".into(), json!(index));
+            }
+        }
+    }
+    entries
+}
+
+/// `_xerj.hints` as `{code, reason}` pairs (request bodies and other
+/// machine detail dropped), minus the codes in `skip`.
+fn compact_hints(xerj: Option<&Value>, skip: &[&str]) -> Vec<Value> {
+    xerj.and_then(|x| x.get("hints"))
+        .and_then(Value::as_array)
+        .map(|hints| {
+            hints
+                .iter()
+                .filter(|h| {
+                    !h.get("code")
+                        .and_then(Value::as_str)
+                        .is_some_and(|c| skip.contains(&c))
+                })
+                .map(|h| {
+                    let mut out = Map::new();
+                    for key in ["code", "reason", "command", "cli"] {
+                        if let Some(v) = h.get(key).filter(|v| !v.is_null()) {
+                            out.insert(key.into(), v.clone());
+                        }
+                    }
+                    Value::Object(out)
+                })
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// How a compact search was retrieved, for the `search` field.
+pub(crate) struct Retrieval<'a> {
+    /// `bm25` or `hybrid`.
+    pub mode: &'a str,
+    /// The node's embedder backend, when known.
+    pub embedder: Option<&'a str>,
+    /// Hint codes made moot by the retrieval that ran.
+    pub skip_hints: &'a [&'a str],
+}
+
+/// The compact form of an engine search response: `{search, total, hits,
+/// hints?, _token_budget?}`. Keys outside `hits` / `_xerj` / shard
+/// statistics are carried over unchanged.
+pub(crate) fn compact_search(resp: &Value, query: &str, page: usize, how: &Retrieval) -> Value {
+    let terms = xerj_common::xccode::passage::match_query_terms(query);
+    let hits = resp
+        .pointer("/hits/hits")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    let mut out = Map::new();
+    let mut search = how.mode.to_string();
+    if let Some(e) = how.embedder {
+        search.push_str(&format!(", embedder {e}"));
+    }
+    out.insert("search".into(), json!(search));
+    if let Some(total) = resp
+        .pointer("/hits/total/value")
+        .or_else(|| resp.pointer("/hits/total"))
+        .filter(|v| v.is_u64())
+    {
+        out.insert("total".into(), total.clone());
+    }
+    if resp.get("timed_out") == Some(&Value::Bool(true)) {
+        out.insert("timed_out".into(), json!(true));
+    }
+    out.insert("hits".into(), json!(collapse_hits(&hits, &terms, page)));
+    let hints = compact_hints(resp.get("_xerj"), how.skip_hints);
+    if !hints.is_empty() {
+        out.insert("hints".into(), json!(hints));
+    }
+    if let Some(x) = resp.get("_xerj").and_then(Value::as_object) {
+        for (k, v) in x {
+            if !matches!(k.as_str(), "hints" | "embed_mode" | "retrieval") {
+                out.insert(k.clone(), v.clone());
+            }
+        }
+    }
+    if let Some(obj) = resp.as_object() {
+        for (k, v) in obj {
+            if !matches!(
+                k.as_str(),
+                "hits" | "_xerj" | "took" | "timed_out" | "_shards" | "_savings" | "max_score"
+            ) {
+                out.insert(k.clone(), v.clone());
+            }
+        }
+    }
+    Value::Object(out)
+}
+
+/// Serialise a compact reply inside `max_tokens`: entries that do not fit
+/// move, last first, to `more` as bare locators; the hard word cut is the
+/// last resort.
+pub(crate) fn budget_compact(mut value: Value, max_tokens: usize) -> String {
+    let fits = |v: &Value| token_budget::count_tokens(&v.to_string()) <= max_tokens;
+    if fits(&value) {
+        return value.to_string();
+    }
+    let mut more: Vec<Value> = Vec::new();
+    loop {
+        let Some(hits) = value.get_mut("hits").and_then(Value::as_array_mut) else {
+            break;
+        };
+        let Some(last) = hits.pop() else {
+            break;
+        };
+        let locator = last
+            .get("loc")
+            .or_else(|| last.get("id"))
+            .cloned()
+            .unwrap_or(Value::Null);
+        more.insert(0, locator);
+        if let Some(obj) = value.as_object_mut() {
+            obj.insert("more".into(), json!(more));
+        }
+        if fits(&value) {
+            return value.to_string();
+        }
+    }
+    token_budget::truncate_to_budget(&value.to_string(), max_tokens)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn terms(q: &str) -> Vec<String> {
+        xerj_common::xccode::passage::match_query_terms(q)
+    }
+
+    #[test]
+    fn a_passage_hit_becomes_path_line_and_a_numbered_window() {
+        // Passage starts at file line 48; the match is on its third line.
+        let hit = json!({
+            "_index": "ax-docs", "_id": "a", "_score": 3.0,
+            "_source": {"ax_path": "src/mod.rs", "ax_file": "axf2-x", "ax_locator": "code", "start_line": 1},
+            "fields": {"_passage": [{"field": "body", "ordinal": 47, "start_offset": 9, "end_offset": 90,
+                "text": "    /// one\n    /// two\n    /// Reciprocal Rank Fusion constant\n    pub const RRF_K: u64 = 60;\n\n"}]},
+            "match_line": 50, "match_lines": [50]
+        });
+        let e = hit_entry(&hit, &terms("reciprocal rank fusion constant"));
+        assert_eq!(e["loc"], "src/mod.rs:50");
+        assert_eq!(
+            e["lines"],
+            "49: /// two\n50: /// Reciprocal Rank Fusion constant\n51: pub const RRF_K: u64 = 60;"
+        );
+        assert!(e.get("_id").is_none() && e.get("ax_file").is_none());
+    }
+
+    #[test]
+    fn the_owning_declaration_joins_the_window() {
+        let text = "fn parse_hybrid(p: &Value) {\n    let a = 1;\n    let b = 2;\n    let c = 3;\n    let fusion = rrf;\n    x\n}\n";
+        // Match on line 5 (`fusion`) of a passage starting at file line 100.
+        assert_eq!(
+            numbered_window(text, 100, 104, false).unwrap(),
+            "100: fn parse_hybrid(p: &Value) {\n103:     let c = 3;\n104:     let fusion = rrf;\n105:     x\n106: }"
+        );
+        // A match in a doc comment belongs to the item under the comment.
+        let doc = "fn other() {}\n\n/// Ranking penalty.\n///\n/// Demoted paths keep half.\n/// more\n/// more\n/// more\npub fn penalize(h: &mut [Value]) {\n";
+        let out = numbered_window(doc, 1, 3, false).unwrap();
+        assert!(
+            out.ends_with("9: pub fn penalize(h: &mut [Value]) {"),
+            "{out}"
+        );
+        assert!(!out.contains("fn other"), "{out}");
+        // Markdown: the heading above, `#` is not a comment.
+        let md = "## Auto-start\n\nOne.\nTwo.\nThree.\nSet XERJ_NO_AUTOSTART=1 to turn it off.\n";
+        assert!(numbered_window(md, 40, 45, true)
+            .unwrap()
+            .starts_with("40: ## Auto-start"));
+        assert!(!is_declaration("let fusion = rrf;", false));
+        assert!(is_declaration("pub(crate) async fn run(", false));
+        assert!(is_declaration("pub const RRF_K: f64 = 60.0;", false));
+    }
+
+    #[test]
+    fn a_symbol_hit_names_its_definition() {
+        let hit = json!({
+            "_source": {"ax_path": "src/b.rs", "name": "RRF_K", "kind": "const", "line": 54,
+                         "code": "pub const RRF_K: u64 = 60;"},
+            "fields": {"_passage": [{"field": "code", "ordinal": 0, "text": "pub const RRF_K: u64 = 60;"}]},
+            "match_line": 54
+        });
+        let e = hit_entry(&hit, &terms("RRF_K"));
+        assert_eq!(e["loc"], "src/b.rs:54");
+        assert_eq!(e["def"], "const RRF_K");
+        assert_eq!(e["lines"], "54: pub const RRF_K: u64 = 60;");
+    }
+
+    #[test]
+    fn one_entry_per_file_and_later_lines_go_to_also() {
+        let a = json!({"_source": {"ax_path": "a.rs", "line": 10, "name": "x", "kind": "fn", "code": "fn x() {}"}});
+        let b = json!({"_source": {"ax_path": "b.rs", "line": 3}});
+        let a2 = json!({"_source": {"ax_path": "a.rs", "line": 90}});
+        let out = collapse_hits(&[a, b, a2], &[], 10);
+        assert_eq!(out.len(), 2);
+        assert_eq!(out[0]["loc"], "a.rs:10");
+        assert_eq!(out[0]["also"], json!([90]));
+        assert_eq!(out[1]["loc"], "b.rs:3");
+        // `page` counts files, not hits.
+        assert_eq!(collapse_hits(&[out[0].clone()], &[], 0).len(), 0);
+    }
+
+    #[test]
+    fn the_same_path_in_two_indices_stays_two_entries() {
+        let a = json!({"_index": "repo-0", "_source": {"ax_path": "shared.txt", "line": 1}});
+        let b = json!({"_index": "repo-1", "_source": {"ax_path": "shared.txt", "line": 1}});
+        let a2 = json!({"_index": "repo-0", "_source": {"ax_path": "shared.txt", "line": 30}});
+        let out = collapse_hits(&[a, b, a2], &[], 10);
+        assert_eq!(out.len(), 2);
+        assert_eq!(out[0]["index"], "repo-0");
+        assert_eq!(out[0]["also"], json!([30]));
+        assert_eq!(out[1]["index"], "repo-1");
+        // One index: no `index` field.
+        let c = json!({"_index": "ax", "_source": {"ax_path": "x.rs", "line": 1}});
+        assert!(collapse_hits(&[c], &[], 10)[0].get("index").is_none());
+    }
+
+    #[test]
+    fn a_record_without_a_path_keeps_an_id_and_an_excerpt() {
+        let hit = json!({"_index": "kb", "_id": "7", "_source": {"title": "VPN drops every hour"}});
+        let e = hit_entry(&hit, &[]);
+        assert_eq!(e["id"], "kb/7");
+        assert_eq!(e["text"], "VPN drops every hour");
+    }
+
+    #[test]
+    fn compact_search_drops_engine_bookkeeping_and_keeps_hints() {
+        let resp = json!({
+            "took": 3, "timed_out": false, "_shards": {"total": 1},
+            "hits": {"total": {"value": 2, "relation": "eq"}, "max_score": 1.0, "hits": [
+                {"_index": "i", "_id": "1", "_score": 1.0, "_source": {"ax_path": "a.rs", "line": 2}}
+            ]},
+            "_xerj": {"embed_mode": "neural", "hints": [
+                {"code": "index_stale", "reason": "re-run autoindex", "try": {"body": {}}},
+                {"code": "lexical_on_semantic_text", "reason": "long"}
+            ]}
+        });
+        let how = Retrieval {
+            mode: "hybrid",
+            embedder: Some("neural"),
+            skip_hints: &["lexical_on_semantic_text"],
+        };
+        let out = compact_search(&resp, "q", 10, &how);
+        assert_eq!(out["search"], "hybrid, embedder neural");
+        assert_eq!(out["total"], 2);
+        assert_eq!(out["hits"][0]["loc"], "a.rs:2");
+        assert_eq!(
+            out["hints"],
+            json!([{"code": "index_stale", "reason": "re-run autoindex"}])
+        );
+        for gone in ["took", "_shards", "timed_out", "_xerj", "max_score"] {
+            assert!(out.get(gone).is_none(), "{gone}");
+        }
+    }
+
+    #[test]
+    fn the_budget_moves_tail_entries_to_locators() {
+        let hits: Vec<Value> = (0..30)
+            .map(|i| json!({"loc": format!("f{i}.rs:1"), "lines": "1: word ".repeat(20)}))
+            .collect();
+        let out = budget_compact(json!({"search": "bm25", "hits": hits}), 200);
+        assert!(token_budget::count_tokens(&out) <= 200, "{out}");
+        let v: Value = serde_json::from_str(&out).unwrap();
+        assert!(v["more"].as_array().is_some_and(|m| !m.is_empty()));
+        assert_eq!(v["hits"][0]["loc"], "f0.rs:1");
+    }
+
+    #[test]
+    fn verbose_must_be_a_boolean() {
+        assert_eq!(opt_verbose(&json!({})), Ok(false));
+        assert_eq!(opt_verbose(&json!({"verbose": true})), Ok(true));
+        assert!(opt_verbose(&json!({"verbose": "yes"})).is_err());
+    }
+}

@@ -33,27 +33,28 @@ python3 scripts/mcp/catalog_tokens.py --write    # update results/catalog.json
 tool count or bytes more than 10% off, so these numbers cannot quietly go
 stale.
 
-## Results (2026-11-22, main 95fb2235a)
+## Results (2026-12-08, branch rc106-mcp-tokens)
 
 | catalog | tools | bytes | o200k_base tokens | cl100k_base tokens |
 |---|---:|---:|---:|---:|
-| with hub key | 25 | 68,595 | 15,863 | 15,857 |
-| no hub key | 22 | 64,158 | 14,837 | 14,837 |
+| with hub key | 25 | 51,762 | 12,189 | 12,155 |
+| no hub key | 22 | 47,325 | 11,163 | 11,135 |
 
 The largest tools (bytes / o200k_base tokens):
 
 | tool | bytes | tokens |
 |---|---:|---:|
-| `xerj_search` | 10,642 | 2,519 |
-| `xerj_hybrid_search` | 7,490 | 1,776 |
-| `xerj_batch_search` | 3,835 | 850 |
-| `xerj_memory_recall` | 3,705 | 859 |
-| `xerj_def` | 3,610 | 813 |
+| `xerj_search` | 5,173 | 1,275 |
+| `xerj_hybrid_search` | 4,086 | 1,016 |
+| `xerj_batch_search` | 3,352 | 768 |
+| `xerj_memory_recall` | 2,892 | 687 |
+| `xerj_corpus_feedback` | 2,753 | 668 |
 
-The smallest is `xerj_status` (722 bytes, 153 tokens). The full per-tool
+The smallest is `xerj_status` (317 bytes, 82 tokens). The full per-tool
 table is in `results/catalog.json`.
 
-What this means: about 16k tokens of the context window go to the tool list
-in every session, and `xerj_search` alone is about one sixth of it. The
-`xerj_hub_*` tools add about 1,000 tokens. Shrinking the longest descriptions
-is the cheapest way to cut this number.
+The previous measurement (2026-11-22, main 95fb2235a) was 68,595 bytes /
+15,863 o200k_base tokens with a hub key and 64,158 / 14,837 without; rc.106
+shortened the descriptions of the search, definition, map, status, rerank,
+judge and budget arguments (24.5% fewer bytes with a hub key). About 12k
+tokens of the context window still go to the tool list in every session.

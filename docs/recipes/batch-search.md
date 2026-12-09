@@ -27,6 +27,11 @@ cat queries.json | xerj batch-search --input -
 ```
 
 For MCP, call `xerj_batch_search` with that JSON object as `arguments`.
+Since rc.106 the MCP tool's hits are compact by default: one entry per file with
+`loc` (`path:line`, or `id` as `index/id` for a record without a path), a short
+numbered snippet in `lines`, `def` for a definition and `also` for other matched
+lines. Pass `"verbose": true` for the `citation` + `hit` shape described below;
+the CLI always prints that shape.
 `XERJ_URL`, `XERJ_AUTH`, explicit `--url`/`--auth` and loopback admin-key discovery
 work as for `xerj mcp`. The node must already be running. `prefix` can replace
 `index`; combining both is an error. With neither, the target is `ax-*`.

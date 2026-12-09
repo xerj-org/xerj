@@ -178,10 +178,15 @@ each a *thin proxy*: they build exactly the request the ES-compatible surface al
 (`xerj_plan` is `POST /_ask`, the deterministic rule-based planner) and hand back
 whatever the engine returned, errors and refusals verbatim — no capability of
 their own, so anything you can do over MCP you can also do with `curl`, and vice
-versa. `xerj_search` adds `match_line` and capped `match_lines` on each hit: the
-absolute 1-based source line of the best-scoring query term inside the passage.
-Cite `ax_path:match_line`. Both fields are omitted when no term is located or the
-passage start line is unknown. `start_line` stays the passage start. `xerj_map` (#1055) reads the autoindex catalog and returns its per-index
+versa. Since rc.106 a plain-string `xerj_search`, `xerj_def` and
+`xerj_batch_search` reply compactly by default: one entry per file with `loc`
+(`path:match_line`, the best-scoring query line), a short numbered snippet in
+`lines`, `def` for a definition and `also` for other matched lines; `verbose: true`
+returns the engine response with `match_line`, capped `match_lines` and
+`start_line` on each hit. On a node whose embedder is a trained model (`neural`,
+`proxy`), a sentence-like plain-string `xerj_search` also runs semantic kNN and
+fuses it with BM25 by RRF; the reply's `search` field says `bm25` or `hybrid`,
+and lexical feature hashing never triggers it. `xerj_map` (#1055) reads the autoindex catalog and returns its per-index
 field map, trimmed to a byte cap but otherwise verbatim. `xerj_code_search`
 (#977) is deliberately not a thin proxy: it runs
 the `xerj code` reference-coding pipeline ([`tools/xerj-code/`](tools/xerj-code/))
@@ -201,9 +206,10 @@ lexical ranking and location deduplication of `xerj def --json`. For example,
 `{"symbol":"Cache","prefix":"project","kind":"struct","lang":"rust","k":5}`
 searches `project-*`; `index` can replace `prefix`. With neither scope argument,
 it searches `ax-*`. `k` is 1–50 (default 5); `max_tokens` optionally caps the response.
-Declarations are in `hits.hits[]._source.code`, locations in `ax_path`/`path`
-and `line`/`start_line`; older file hits may use `fields._passage`.
-`hits.total` counts engine matches before deduplication; no match is a successful
+The default reply is compact (`loc`, `def`, the declaration lines); with
+`verbose: true` declarations are in `hits.hits[]._source.code`, locations in
+`ax_path`/`path` and `line`/`start_line`, and older file hits may use
+`fields._passage`. `hits.total` (`total` when compact) counts engine matches before deduplication; no match is a successful
 empty hit list. As in the CLI, kind/language filters are ignored when no target
 index maps the field or any target index maps it as numeric. Unlike
 `xerj_hub_def`, this queries the configured node rather than a named Hub pack.

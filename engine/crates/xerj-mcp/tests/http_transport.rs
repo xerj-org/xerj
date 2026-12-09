@@ -297,7 +297,7 @@ async fn a_tool_call_over_http_equals_the_same_call_over_stdio() {
         &node,
         None,
         json!({"jsonrpc":"2.0","id":4,"method":"tools/call","params":{
-            "name":"xerj_references","arguments":{"index":"p-docs","symbol":"activeDialog"}}}),
+            "name":"xerj_references","arguments":{"index":"p-docs","symbol":"activeDialog","verbose":true}}}),
     )
     .await
     .unwrap();

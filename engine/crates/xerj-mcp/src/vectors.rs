@@ -36,9 +36,8 @@ pub(crate) fn opt_include_vectors(args: &Value) -> Result<bool, String> {
 pub(crate) fn arg_schema() -> Value {
     serde_json::json!({
         "type": "boolean",
-        "description": "Return embedding vectors (dense_vector and semantic_text embedding \
-         arrays) in `_source`. Default false: they are dropped from every hit and \
-         `_xerj.hints` code `vectors_omitted` names the fields."
+        "description": "Return embedding vectors in `_source`. Default false: dropped, \
+         and hint `vectors_omitted` names the fields."
     })
 }
 
