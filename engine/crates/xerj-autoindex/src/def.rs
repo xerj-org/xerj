@@ -37,6 +37,8 @@ OPTIONS:
     --kind <KIND>   filter by symbol kind (function, class, method, ...)
     --lang <LANG>   filter by language (python, rust, typescript, ...)
     --json          print the raw response instead of formatted definitions
+    --brief         one line per definition (path:line kind text), the index's
+                    ranking plus declaration lines of that exact name on disk
 
 EXAMPLE:
     xerj def IOSIntfLine                       # exact identifier -> its declaration
@@ -636,7 +638,12 @@ pub fn run_def_cli() -> i32 {
     let mut query: Option<String> = None;
 
     // Skip argv[0] (binary) + argv[1] ("def").
-    let mut it = xerj_common::argv::args_after_subcommand().into_iter();
+    let argv = xerj_common::argv::args_after_subcommand();
+    // `--brief`: one line per definition, index + disk (`tiny.rs`).
+    if argv.iter().any(|a| a == "--brief") {
+        return crate::tiny::run_def_brief(&argv);
+    }
+    let mut it = argv.into_iter();
     while let Some(a) = it.next() {
         match a.as_str() {
             "-h" | "--help" => {

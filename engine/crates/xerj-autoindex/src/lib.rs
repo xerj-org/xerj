@@ -72,6 +72,8 @@ pub mod source;
 pub mod sources;
 mod stage;
 pub mod staleness;
+pub mod tinygrep;
+pub mod tiny;
 pub mod state;
 pub mod status_cli;
 mod sync;
