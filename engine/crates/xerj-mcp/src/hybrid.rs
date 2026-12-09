@@ -352,6 +352,27 @@ fn anchor_semantic_passage(hit: &mut Value, stored: &Value) -> bool {
     true
 }
 
+/// The index list the re-anchoring lookup reads: the `_index` of every
+/// needed hit, comma-joined and deduplicated, or `pattern` when a hit does
+/// not name its index (the lookup then covers the pattern, as before).
+fn anchor_indices(fused: &[(Value, bool)], need: &[usize], pattern: &str) -> String {
+    let mut indices: Vec<&str> = Vec::new();
+    for &i in need {
+        match fused[i].0.get("_index").and_then(Value::as_str) {
+            Some(index) if !index.is_empty() && !index.contains(',') => {
+                if !indices.contains(&index) {
+                    indices.push(index);
+                }
+            }
+            _ => return pattern.to_string(),
+        }
+    }
+    if indices.is_empty() {
+        return pattern.to_string();
+    }
+    indices.join(",")
+}
+
 /// POST a JSON body to the node and parse the 2xx answer.
 pub(crate) async fn post_json(ctx: &Ctx, path: &str, body: &Value) -> Result<Value, String> {
     post(ctx, path, body).await
@@ -582,7 +603,12 @@ pub(crate) async fn run(ctx: &Ctx, plan: Plan<'_>) -> Option<Value> {
             "query": {"ids": {"values": ids}},
             "_source": wanted_fields
         });
-        if let Ok(resp) = post(ctx, &format!("/{}/_search", plan.index), &body).await {
+        // Only the indices that hold these hits: the ids are known per
+        // index, and the pattern fanned a three-document lookup out to every
+        // index under it (30 on the XERJ snapshot), each paying its own
+        // query parse and segment walk — 640-770 ms measured for three ids.
+        let path = format!("/{}/_search", anchor_indices(&fused, &need, plan.index));
+        if let Ok(resp) = post(ctx, &path, &body).await {
             let stored: HashMap<(String, String), Value> = hits_of(&resp)
                 .into_iter()
                 .map(|h| (key(&h), h.get("_source").cloned().unwrap_or(Value::Null)))
@@ -841,6 +867,23 @@ mod tests {
         // A path in another index is another unit.
         let fused = rrf(&[hit("i", "a", "a.rs")], &[hit("j", "a2", "a.rs")]);
         assert!((fused[0].0["_score"].as_f64().unwrap() - 1.0 / 61.0).abs() < 1e-12);
+    }
+
+    #[test]
+    fn the_anchor_lookup_reads_only_the_indices_that_hold_the_hits() {
+        let fused = vec![
+            (hit("ax-docs", "a", "a.rs"), true),
+            (hit("ax-logs", "b", "b.log"), false),
+            (hit("ax-docs", "c", "c.rs"), true),
+            (hit("ax-notes", "d", "d.md"), true),
+        ];
+        assert_eq!(
+            anchor_indices(&fused, &[0, 2, 3], "ax-*"),
+            "ax-docs,ax-notes"
+        );
+        assert_eq!(anchor_indices(&fused, &[], "ax-*"), "ax-*");
+        let unnamed = vec![(json!({"_id": "x", "_source": {"ax_path": "x.rs"}}), true)];
+        assert_eq!(anchor_indices(&unnamed, &[0], "ax-*"), "ax-*");
     }
 
     #[test]
