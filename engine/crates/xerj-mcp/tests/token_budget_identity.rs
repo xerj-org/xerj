@@ -147,8 +147,16 @@ async fn json_budget_identity_survives_http_dispatch_and_source_projection() {
             }
         }
         {
-            // Two `xerj_search` calls, each with and without a budget.
-            let catalog = catalog.lock().unwrap();
+            // Two `xerj_search` calls, each with and without a budget. The
+            // skipped-file lookup (`status: skipped`, made when a page has
+            // fewer than three hits) is a separate catalog read.
+            let catalog: Vec<_> = catalog
+                .lock()
+                .unwrap()
+                .iter()
+                .filter(|b| b["query"]["bool"]["filter"][1]["term"]["status"] != "skipped")
+                .cloned()
+                .collect();
             assert_eq!(catalog.len(), 4, "{catalog:?}");
             for body in catalog.iter() {
                 assert_eq!(body["query"]["bool"]["must"][0]["term"]["doc_kind"], "run");

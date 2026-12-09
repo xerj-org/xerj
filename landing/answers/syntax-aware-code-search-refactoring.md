@@ -107,11 +107,11 @@ Nothing is lost. If a grammar fails to parse a file, XERJ indexes the file as pl
 
 ### How large a source file can XERJ parse?
 
-2 MiB per file. A larger file is refused, and the refusal names the cap. A file keeps at most 5,000 symbols, and a symbol name longer than 200 bytes is skipped.
+8 MiB per file. A larger file is refused, and the refusal names the cap. A file keeps at most 5,000 symbols, and a symbol name longer than 200 bytes is skipped.
 
 ## Evidence
 
-- A source file over the 2 MiB code cap (CODE_CAP = 2 << 20) is refused, and the refusal reason names the cap. — `engine/crates/xerj-autoindex/src/extract/code.rs`
+- A source file over the 8 MiB code cap (CODE_CAP = 8 << 20) is refused, and the refusal reason names the cap. — `engine/crates/xerj-autoindex/src/extract/code.rs`
 
 ## Related
 

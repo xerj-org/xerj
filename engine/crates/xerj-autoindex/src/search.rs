@@ -1558,7 +1558,7 @@ pub fn run_search_cli() -> i32 {
     // A readable mapping with none of `name` / `code` / `defs` is prose.
     // An unreadable mapping keeps the code-shaped query, and the same
     // test/example penalty (#2122).
-    let code_corpus = !xerj_common::code_query::code_symbol_fields_absent(mapped.as_ref());
+    let code_corpus = xerj_common::code_query::is_code_corpus(mapped.as_ref());
     let mut body = search_query_body_for_mapping(&query, k, mapped.as_ref(), numeric.as_ref());
     // #3377: an index that analyzes with CJK bigrams needs no run phrases.
     if !xerj_common::code_query::cjk_runs(&query).is_empty() && cjk_bigram_indices(&es, &pattern) {

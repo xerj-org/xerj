@@ -352,6 +352,59 @@ fn push_also(entry: &mut Map<String, Value>, shown: Option<u64>, lines: &[u64]) 
 /// A file is `(index, path)`: two indices (two repositories) can hold the
 /// same relative path, and those stay separate entries, each naming its
 /// `index` so the two `loc`s can be told apart.
+/// Formats whose records are rows of a data file, not passages of a text.
+const RECORD_FORMATS: &[&str] = &["jsonl", "ndjson", "csv", "tsv", "json", "parquet"];
+
+/// Distinct data files that may lead a page before every text/code hit.
+pub(crate) const RECORD_FILES_FIRST: usize = 1;
+
+/// A row of a data file: a record format and no file line to cite.
+fn is_record_hit(hit: &Value) -> bool {
+    hit.pointer("/_source/ax_format")
+        .and_then(Value::as_str)
+        .is_some_and(|f| RECORD_FORMATS.contains(&f))
+        && hit_line(hit).is_none()
+}
+
+/// Keep at most [`RECORD_FILES_FIRST`] data file ahead of the text and
+/// code hits; the other data-file rows follow them, in their own order.
+///
+/// A folder that holds both documents and data dumps (a docs tree with
+/// JSONL exports beside it) answered a prose question with a page of rows
+/// from the dumps: short records win BM25 on length, and each dump file is
+/// its own index with its own statistics, so their raw scores are not
+/// comparable to a long Markdown section's. rc.106 rank eval on the
+/// corp-brain corpus: in 25 of 39 agents' first results the top hit was a
+/// `corp-user-feedback-kibana*` row, and `read-under-write` ranked
+/// `demo/playbooks/SCORECARD.md` behind 15 dump files. Nothing is dropped:
+/// a page that is only rows keeps its order, and the rows stay on the page
+/// when there is room.
+pub(crate) fn rows_after_text(hits: &[Value]) -> Vec<Value> {
+    if !hits.iter().any(|h| !is_record_hit(h)) {
+        return hits.to_vec();
+    }
+    let mut lead: Vec<Value> = Vec::with_capacity(hits.len());
+    let mut late: Vec<Value> = Vec::new();
+    let mut files: Vec<&str> = Vec::new();
+    for hit in hits {
+        if !is_record_hit(hit) {
+            lead.push(hit.clone());
+            continue;
+        }
+        let path = hit_path(hit).unwrap_or("");
+        if files.contains(&path) || files.len() < RECORD_FILES_FIRST {
+            if !files.contains(&path) {
+                files.push(path);
+            }
+            lead.push(hit.clone());
+        } else {
+            late.push(hit.clone());
+        }
+    }
+    lead.extend(late);
+    lead
+}
+
 pub(crate) fn collapse_hits(hits: &[Value], terms: &[String], page: usize) -> Vec<Value> {
     let mut entries: Vec<Value> = Vec::new();
     let mut by_path: std::collections::HashMap<(String, String), usize> =
@@ -413,7 +466,41 @@ pub(crate) fn collapse_hits(hits: &[Value], terms: &[String], page: usize) -> Ve
             }
         }
     }
+    for entry in entries.iter_mut().skip(FULL_SNIPPETS) {
+        if let Some(obj) = entry.as_object_mut() {
+            cited_line_only(obj);
+        }
+    }
     entries
+}
+
+/// Entries that keep the whole numbered window; later entries keep only
+/// their cited line.
+///
+/// rc.106 rank eval (126 queries, 30 questions): cutting entries 6-10 to the
+/// cited line took the average compact reply from 4,311 to 3,137 bytes and
+/// lost 1 of 50 truth lines shown; an agent reads the first entries and
+/// treats the rest as candidates to open by `loc`.
+pub(crate) const FULL_SNIPPETS: usize = 5;
+
+/// Reduce an entry's `lines` to the line its `loc` cites (or the first line
+/// when the cited one is not in the window).
+fn cited_line_only(entry: &mut Map<String, Value>) {
+    let Some(lines) = entry.get("lines").and_then(Value::as_str) else {
+        return;
+    };
+    let cited = entry
+        .get("loc")
+        .and_then(Value::as_str)
+        .and_then(|l| l.rsplit_once(':'))
+        .map(|(_, n)| format!("{n}:"));
+    let keep = cited
+        .as_deref()
+        .and_then(|prefix| lines.lines().find(|l| l.starts_with(prefix)))
+        .or_else(|| lines.lines().next())
+        .unwrap_or("")
+        .to_string();
+    entry.insert("lines".into(), json!(keep));
 }
 
 /// `_xerj.hints` as `{code, reason}` pairs (request bodies and other
@@ -479,7 +566,16 @@ pub(crate) fn compact_search(resp: &Value, query: &str, page: usize, how: &Retri
     if resp.get("timed_out") == Some(&Value::Bool(true)) {
         out.insert("timed_out".into(), json!(true));
     }
+    let hits = rows_after_text(&hits);
     out.insert("hits".into(), json!(collapse_hits(&hits, &terms, page)));
+    // A hybrid reply whose semantic leg failed (a 429 under load, a model
+    // error) is BM25 only; say so instead of dropping it with `retrieval`.
+    if let Some(failed) = resp
+        .pointer("/_xerj/retrieval/semantic_failed")
+        .filter(|v| !v.is_null())
+    {
+        out.insert("semantic_failed".into(), failed.clone());
+    }
     let hints = compact_hints(resp.get("_xerj"), how.skip_hints);
     if !hints.is_empty() {
         out.insert("hints".into(), json!(hints));
@@ -542,6 +638,73 @@ mod tests {
 
     fn terms(q: &str) -> Vec<String> {
         xerj_common::xccode::passage::match_query_terms(q)
+    }
+
+    #[test]
+    fn entries_after_the_first_five_keep_only_the_cited_line() {
+        let hits: Vec<Value> = (0..7)
+            .map(|i| {
+                json!({
+                    "_index": "ax-docs",
+                    "_id": format!("f{i}"),
+                    "match_line": 11,
+                    "_source": {"ax_path": format!("src/f{i}.rs"), "start_line": 10},
+                    "fields": {"_passage": [{"field": "body", "ordinal": 9, "text": "fn a() {\n    let budget = 1;\n    b();\n}\n"}]}
+                })
+            })
+            .collect();
+        let out = collapse_hits(&hits, &terms("budget"), 10);
+        assert_eq!(out.len(), 7);
+        let full = out[0]["lines"].as_str().unwrap();
+        assert!(full.lines().count() > 1, "{full:?}");
+        let cited = full.lines().find(|l| l.starts_with("11:")).unwrap();
+        for (i, e) in out.iter().enumerate() {
+            let lines = e["lines"].as_str().unwrap();
+            if i < FULL_SNIPPETS {
+                assert_eq!(lines, full, "{i}");
+            } else {
+                assert_eq!(lines, cited, "{i}");
+            }
+        }
+    }
+
+    #[test]
+    fn data_rows_beyond_the_first_file_follow_the_text_hits() {
+        let row = |p: &str| json!({"_index": "corp-dump", "_id": p, "_source": {"ax_path": p, "ax_format": "jsonl"}});
+        let doc = |p: &str| json!({"_index": "corp-docs", "_id": p, "_source": {"ax_path": p, "ax_format": "txt-prose", "start_line": 5}});
+        let hits = vec![
+            row("a.jsonl"),
+            row("a.jsonl"),
+            row("b.jsonl"),
+            row("c.jsonl"),
+            row("d.jsonl"),
+            doc("SCORECARD.md"),
+            row("b.jsonl"),
+            doc("README.md"),
+        ];
+        let order: Vec<String> = rows_after_text(&hits)
+            .iter()
+            .map(|h| h["_id"].as_str().unwrap().to_string())
+            .collect();
+        assert_eq!(
+            order,
+            [
+                "a.jsonl",
+                "a.jsonl",
+                "SCORECARD.md",
+                "README.md",
+                "b.jsonl",
+                "c.jsonl",
+                "d.jsonl",
+                "b.jsonl"
+            ]
+        );
+        // Only rows: unchanged.
+        let rows = vec![row("x.jsonl"), row("y.jsonl"), row("z.jsonl")];
+        assert_eq!(rows_after_text(&rows), rows);
+        // A JSON record with a file line is a passage, not a row.
+        let anchored = json!({"_source": {"ax_path": "c.json", "ax_format": "json", "line": 3}});
+        assert!(!is_record_hit(&anchored));
     }
 
     #[test]
@@ -638,6 +801,25 @@ mod tests {
         let e = hit_entry(&hit, &[]);
         assert_eq!(e["id"], "kb/7");
         assert_eq!(e["text"], "VPN drops every hour");
+    }
+
+    #[test]
+    fn a_failed_semantic_leg_is_reported_in_the_compact_reply() {
+        let resp = json!({
+            "hits": {"total": {"value": 1}, "hits": []},
+            "_xerj": {"retrieval": {"mode": "hybrid", "semantic_failed": ["body: HTTP 429"]}}
+        });
+        let how = Retrieval {
+            mode: "hybrid",
+            embedder: Some("neural"),
+            skip_hints: &[],
+        };
+        let out = compact_search(&resp, "q", 10, &how);
+        assert_eq!(out["semantic_failed"], json!(["body: HTTP 429"]));
+        let ok = json!({"hits": {"hits": []}, "_xerj": {"retrieval": {"mode": "hybrid"}}});
+        assert!(compact_search(&ok, "q", 10, &how)
+            .get("semantic_failed")
+            .is_none());
     }
 
     #[test]

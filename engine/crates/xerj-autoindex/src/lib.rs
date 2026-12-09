@@ -4715,15 +4715,15 @@ mod clustering_key_tests {
     fn perl_code_cap_scan_preserves_the_size_skip_with_a_larger_whole_file_allowance() {
         let dir = tempfile::tempdir().unwrap();
         let prefix = "sub important_function { return 1; }\n#";
-        let size = (2 << 20) + 1;
+        let size = (crate::extract::code::CODE_CAP as usize) + 1;
         let body = format!("{prefix}{}\n", "x".repeat(size - prefix.len() - 1));
         let scanned = scan(dir.path(), "handwritten.pl", &body);
         assert_eq!(scanned.sniffed.unwrap().family, Family::Code);
         assert!(scanned.sketches.is_empty());
         let (status, reason) = scanned.junk.unwrap();
         assert_eq!(status, "skipped");
-        assert!(reason.contains("2097153 bytes"), "{reason}");
-        assert!(reason.contains("2097152 bytes"), "{reason}");
+        assert!(reason.contains(&format!("{size} bytes")), "{reason}");
+        assert!(reason.contains("8388608 bytes"), "{reason}");
         assert!(reason.contains("--max-file-mb"), "{reason}");
         assert!(!reason.contains("no records extracted"), "{reason}");
     }
@@ -6346,6 +6346,23 @@ until the next republish or `--fresh`.";
 /// `/uploads/fw.bin`, a CSV column — is left as the source wrote it.
 /// A numeric `line` is copied into a missing `start_line`, and into a
 /// missing `end_line`. Values the extractor already set are not overwritten.
+/// Title a source file's text documents (`code`, and the `code@<line>`
+/// sections of a long file) with the repo-relative path instead of the bare
+/// file name.
+///
+/// The path is where a code base says what a file is about
+/// (`xerj-mcp/src/lib.rs`, `xerj-hub/src/router.rs`), and once a long file is
+/// indexed as sections only the first one holds the module docs that name
+/// the subject. The standard analyzer splits the path at `/` and `-`, so
+/// `mcp`, `hub` and `router` become matchable title terms on every section.
+/// Symbol records (`code:<line>:<name>`) keep the symbol as their title.
+pub(crate) fn title_code_text_with_path(fields: &mut Map<String, Value>, locator: &str, rel: &str) {
+    let text_doc = locator == "code" || locator.starts_with("code@");
+    if text_doc && !rel.is_empty() && fields.contains_key("body") && fields.contains_key("title") {
+        fields.insert("title".into(), Value::String(rel.to_string()));
+    }
+}
+
 pub(crate) fn align_hit_locators(fields: &mut Map<String, Value>, rel: &str) {
     let base = rel.rsplit(['/', '\\']).next().unwrap_or(rel);
     let symbol = fields.get("line").is_some_and(|v| v.is_number())
@@ -7874,11 +7891,15 @@ fn continue_prior_embedding_backend(es: &Es, journal: &state::Journal) {
     if backend.is_some_and(|backend| backend != "lexical") {
         return;
     }
-    let Ok(current) = es.embedding_execution_identity() else { return };
+    let Ok(current) = es.embedding_execution_identity() else {
+        return;
+    };
     if current.identity_sha256 == sha {
         return;
     }
-    let Ok(lexical) = es.embedding_execution_identity_for(Some("lexical")) else { return };
+    let Ok(lexical) = es.embedding_execution_identity_for(Some("lexical")) else {
+        return;
+    };
     if lexical.backend == "lexical" && lexical.identity_sha256 == sha {
         es.pin_embedding_backend("lexical");
         eprintln!(
@@ -12078,6 +12099,7 @@ fn run_index_report_inner(
                     // `_source` include of path/start_line/end_line locates
                     // the record that gets indexed.
                     align_hit_locators(&mut fields, &f.rel);
+                    title_code_text_with_path(&mut fields, &rec.locator, &f.rel);
                     // `--label` (#1062): decide the record BEFORE it is
                     // staged — after coerce, which would drop fields
                     // the plan does not describe, and before the bulk
