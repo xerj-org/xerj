@@ -1,27 +1,30 @@
 {
   "corpus": "wysking--quantitera",
-  "cloned_at": "2026-10-29T04:29:05Z",
+  "cloned_at": "2026-12-08T09:16:20Z",
   "repos": [
     {
       "repo": "quantitera",
       "url": "https://github.com/wysking/quantitera",
-      "licence": "NONE-FOUND",
-      "sha": "354b4e44890822bed192344bc0c50bf4c2446c8a",
-      "files": 66,
-      "bytes": 343402,
+      "licence": "MIT",
+      "sha": "05932b2bc504159cf7520bc9168f1a2ca745d722",
+      "files": 82,
+      "bytes": 1220153,
       "paths": [
         "research_engine",
         "docs",
         "examples",
         "tests",
-        "licenses"
+        "licenses",
+        "LICENSE",
+        "NOTICE.md",
+        "README.en.md"
       ],
       "review": {
         "spdx": "MIT",
         "use": "adapt-with-attribution",
-        "by": "Codex agent for @wysking (human G4 pending)",
-        "at": "2026-10-29",
-        "note": "Agent opened LICENSE, NOTICE.md, licenses/README.md and the pinned upstream Apache text. MIT copyright (c) 2026 wysking applies to the selected original engine/docs/examples/tests; preserve notices. The detector found no root licence in this sparse checkout; licenses/MIT.txt carries the full grant. Entire quantitera_calendars implementation and source-derived tables excluded via paths; this is a research-evidence/review reference subset, not an installable package or calendar corpus. Bundled Apache text preserves upstream attribution without asserting rights in all generated output. No private sources used. Human G4 and manual G7 sign-off remain pending."
+        "by": "Agent for @wysking (human G4 pending)",
+        "at": "2026-12-08",
+        "note": "Opened LICENSE, NOTICE.md, licenses/MIT.txt, licenses/README.md and SPDX headers across all 17 research_engine/*.py modules at pin 05932b2bc5. MIT copyright (c) 2026 wysking applies to selected first-party engine, docs, examples, tests and README.en.md; preserve notices. quantitera_calendars and source-derived tables remain excluded via paths. No private sources used. Human G4/G7 pending."
       }
     }
   ]

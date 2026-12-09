@@ -1,0 +1,21 @@
+{
+  "corpus": "shiplogue",
+  "cloned_at": "2026-12-02T23:03:42Z",
+  "repos": [
+    {
+      "repo": "shiplogue",
+      "url": "https://github.com/Phenzic/shiplogue",
+      "licence": "MIT",
+      "sha": "bbd131989a1faa2f5a109a9951edebb20d79e4d2",
+      "files": 215,
+      "bytes": 2215480,
+      "review": {
+        "spdx": "MIT",
+        "use": "adapt-with-attribution",
+        "by": "phenzic",
+        "at": "2026-12-03",
+        "note": "Read root LICENSE and extension/LICENSE; both MIT. Pinned to the public repository commit."
+      }
+    }
+  ]
+}

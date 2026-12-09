@@ -1,20 +1,20 @@
 {
   "corpus": "wysking--postgrad-study-engine",
-  "cloned_at": "2026-11-25T08:59:57Z",
+  "cloned_at": "2026-12-08T09:16:20Z",
   "repos": [
     {
       "repo": "postgrad-study-engine",
       "url": "https://github.com/wysking/postgrad-study-engine",
       "licence": "MIT",
-      "sha": "8447d316e025b5ea02c5fe08ce573085391717ad",
-      "files": 128,
-      "bytes": 1404927,
+      "sha": "ab5a3f685f1f2e59c9e98438c5aa107114f026b5",
+      "files": 134,
+      "bytes": 1502144,
       "review": {
         "spdx": "MIT AND CC-BY-4.0",
         "use": "mixed",
         "by": "Agent for @wysking (human G4 pending)",
-        "at": "2026-11-25",
-        "note": "Agent opened LICENSE, LICENSE-DOCS-CC-BY-4.0, NOTICE.md, complete CC BY text and docs/assets/README.md at pin 8447d316e025b5ea02c5fe08ce573085391717ad. Copyright (c) 2026 Postgrad Study Engine contributors; author/source https://github.com/wysking/postgrad-study-engine. Python and JavaScript/Apps Script source files are MIT; documents, schemas, protocols, templates and non-code fictional examples default to CC-BY-4.0 by file, not an OR choice. Preserve MIT notices; credit CC BY creators/source/licence and indicate changes. Third-party textbooks, paid courses, scans, question banks and photographs remain outside the grant. Public artwork (social-preview.jpg and fictional demo.png screenshot) generated without private input per docs/assets/README.md. Detector MIT is incomplete. No private Vault accessed. Human G4 and manual G7 sign-off remain pending."
+        "at": "2026-12-08",
+        "note": "Opened LICENSE, LICENSE-DOCS-CC-BY-4.0, NOTICE.md and licenses/README.md at pin ab5a3f685f. Python, JS and Apps Script (.py/.js/.mjs/.gs) are MIT; docs, schemas, protocols, llms.txt and fictional examples are CC-BY-4.0 by file, not OR. Third-party textbooks, paid courses, question banks and private Vaults remain excluded. Detector MIT is incomplete. Human G4/G7 pending."
       }
     }
   ]

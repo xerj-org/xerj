@@ -13,6 +13,7 @@
   "WRITE"
  ],
  "corpora": [
+  {"cat": "AI", "domain": "An agent building or optimizing multi-turn AI agent architectures queries this for akv-cache-engine static prefix pinning, rolling drop eviction, prompt caching economics, and KV cache cost reduction strategies.", "lane": "A", "refresh": "pinned", "slug": "akv-cache-engine", "sources": [{"licence_hint": "MIT; reviewed LICENSE at the pinned commit, see manifest", "url": "https://github.com/Amz34/akv-cache-engine"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["ai-agents", "kv-cache", "prompt-caching", "llm-optimization", "cache-engineering"]}},
   {"cat": "API", "domain": "An agent building a Go flash-sale or booking backend queries this for Kavach's seat holds with confirm and release, user-bound idempotency keys, HMAC signatures bound to method and URI, 409 responses on contested bookings, and persist-before-ack log replay.", "lane": "A", "refresh": "pinned", "slug": "kavach-engine", "sources": [{"licence_hint": "MIT; reviewed LICENSE at the pinned commit, see manifest", "url": "https://github.com/l72683876-beep/kavach-engine"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["go", "concurrency", "idempotency", "booking-engine"]}},
   {"cat": "WRITE", "domain": "An agent implementing PDF workflows in Rust queries this for oxidize-pdf document generation, PDF parsing, text extraction, font encodings and encrypted object streams, with source-level API documentation.", "lane": "A", "refresh": "pinned", "slug": "oxidize-pdf", "sources": [{"licence_hint": "MIT AND Apache-2.0 AND BSD-3-Clause AND LicenseRef-Adobe-AFM; reviewed scoped paths at pin, see manifest", "url": "https://github.com/bzsanti/oxidizePdf"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["pdf", "rust", "document-processing"]}},
   {"cat": "WRITE", "domain": "An agent inspecting or safely editing Markdown queries this for Texio heading selection, section extraction, dry-run replacements, ambiguity refusal, and tested CLI workflows.", "lane": "A", "refresh": "pinned", "slug": "texio", "sources": [{"licence_hint": "MIT AND BSD-3-Clause; reviewed at pin, see manifest review", "url": "https://github.com/Allra-Fintech/texio"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["markdown", "agent-tools"]}},
@@ -13749,8 +13750,8 @@
    }
   },
   {
-   "cat": "API",
-   "domain": "an agent working on evidence-based economic research queries this for source/availability boundaries, prior expectations, knowledge supersession, scoped reviews and separate performance scorecards; finite exchange calendars are excluded",
+   "cat": "AI",
+   "domain": "an agent building quantitative research tools queries this for point-in-time evidence ledgers, lookahead guards, prior expectations, maturity reviews, and TWR",
    "lane": "A",
    "refresh": "pinned",
    "slug": "wysking--quantitera",
@@ -13760,21 +13761,51 @@
      "url": "https://github.com/wysking/quantitera"
     }
    ],
-   "status": "live"
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "quantitative-research",
+     "ai-agents",
+     "lookahead-bias",
+     "point-in-time",
+     "event-ledger",
+     "backtesting",
+     "maturity-review",
+     "time-weighted-return",
+     "python"
+    ]
+   }
   },
   {
    "cat": "AI",
-   "domain": "an agent working on evidence-based study support queries this for idempotent learning records, diagnosis admission, memory fitting and budgeted prerequisite scheduling",
+   "domain": "an agent building an AI tutor or exam prep app queries this for long-term learner memory, forgetting-curve/FSRS fitting, error diagnosis, and Drive/Anki sync",
    "lane": "A",
    "refresh": "pinned",
    "slug": "wysking--postgrad-study-engine",
    "sources": [
     {
-     "licence_hint": "MIT Python; CC-BY-4.0 documents/contracts/examples by file, not OR",
+     "licence_hint": "MIT Python/JS/Apps Script; CC-BY-4.0 documents/contracts/examples by file, not OR",
      "url": "https://github.com/wysking/postgrad-study-engine"
     }
    ],
-   "status": "live"
+   "status": "live",
+   "tags": {
+    "region": "GLOBAL",
+    "topics": [
+     "ai-tutor",
+     "agent-memory",
+     "adaptive-learning",
+     "exam-prep",
+     "kaoyan",
+     "spaced-repetition",
+     "forgetting-curve",
+     "fsrs",
+     "error-diagnosis",
+     "anki",
+     "python"
+    ]
+   }
   },
   {"cat": "AI", "domain": "an agent building paid, verifiable services queries this for production patterns: x402 payment verification, A2A inboxes, Ed25519 signed receipts, deterministic guardrails, streaming recall, anti-SSRF and rate limiting — distilled from a live sovereign node (mesh-01.com)", "lane": "A", "refresh": "pinned", "slug": "mesh-patterns", "sources": [{"licence_hint": "MIT; reviewed at pin, see manifest review", "url": "https://github.com/autobanco-frd/mesh-patterns"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["agent-infrastructure", "x402", "a2a", "ed25519", "payments", "guardrails"]}},
   {"cat": "AI", "domain": "an agent writing or maintaining Claude Code artifacts queries this for how to author prompts, Agent Skills, subagents and output styles: routing metadata that makes a skill activate, what belongs in a skill body against its references, subagent frontmatter and system prompts, output-style voice and rules, and a terseness pass for prompts that drifted", "lane": "A", "refresh": "pinned", "slug": "xobotyi--cc-foundry-ai-helpers", "sources": [{"licence_hint": "MIT; first-party, reviewed at pin, see manifest review", "url": "https://github.com/xobotyi/cc-foundry"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["claude-code", "agent-skills", "prompt-engineering", "subagents", "output-styles"]}},
@@ -13810,7 +13841,8 @@
   {"cat": "WRITE", "domain": "An agent writing bilingual C++ technical docs or study material queries this for compile-verified minimal reproductions of C++ pitfalls, one-to-one EN/ZH article pairs for a concept, and the actual header implementations with tests inside a 43-stage learning project.", "lane": "A", "refresh": "pinned", "slug": "cppuccino", "sources": [{"licence_hint": "MIT; reviewed LICENSE at the pinned commit, see manifest review block", "url": "https://github.com/polarours/Cppuccino.git"}], "status": "candidate", "tags": {"region": "GLOBAL", "topics": ["cpp", "bilingual-docs", "pitfalls", "examples", "study-notes"]}},
   {"cat": "LAW", "domain": "An agent answering Chinese civil, commercial, corporate, audit, accounting, data-security, or capital-market regulation questions queries this for exact PRC statutory text split one pure-text file per article (Civil Code, Company Law 2023, Securities Law, Data Security Law, PIPL, CSRC & MoF accounting rules, SPC securities misrepresentation interpretation).", "lane": "A", "refresh": "pinned", "slug": "cn-statutes", "sources": [{"licence_hint": "CC0-1.0 / PRC Copyright Law Art. 5(1) statutory public domain; verified at pin 11ff988beb67 (GitHub spdx_id CC0-1.0), pre-registered blind suite backlog/g7-cn-statutes-2026-11.json", "url": "https://github.com/wasabihu/corpus-cn-statutes"}], "status": "live", "tags": {"region": "CN", "topics": ["chinese-law", "statutes", "securities-law", "accounting-standards", "data-security", "public-domain"]}},
   {"cat": "HEALTH", "domain": "An agent auditing drug efficacy claims, sample sizes, confidence intervals, or adverse-event tables queries this for 55 table-verified quantitative clinical trial Markdown pipe-table records (271 tables) from US NIH/NLM ClinicalTrials.gov v2 (US-government public domain; attribution requested; non-US rights reserved) and Europe PMC Open Access JATS XML papers (CC-BY-4.0), complementing corpus-dailymed.", "lane": "A", "refresh": "pinned", "slug": "clinical-trials-outcomes", "sources": [{"licence_hint": "US-government public domain (NLM ClinicalTrials.gov; attribution requested; non-US rights reserved) AND CC-BY-4.0; ClinicalTrials.gov attribution & retrieval date (2026-11-21) plus full JATS Section 3(a) attribution verified at pin 086fc293e58a (GitHub spdx_id CC-BY-4.0), pre-registered blind suite backlog/g7-clinical-trials-outcomes-2026-11.json", "url": "https://github.com/wasabihu/corpus-clinical-trials"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["clinical-trials", "clinicaltrials-gov", "biomedical-nlp", "tables", "dailymed", "cc-by-4"]}},
-  {"cat": "AI", "domain": "An agent building a tool executor that must not leave partial side effects queries this for a transactional try-then-commit pattern: prepare and validate before commit, journal each step so an interrupted run resumes, compensate or roll back a failed commit, and the plugin API that exposes the boundary to the host agent.", "lane": "A", "refresh": "pinned", "slug": "forgebox", "sources": [{"licence_hint": "MIT; reviewed LICENSE at pin, see manifest", "url": "https://github.com/nosliwhtes/forgebox"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["hermes-agent", "plugin", "transactions", "rollback", "python"]}}
+  {"cat": "AI", "domain": "An agent building a tool executor that must not leave partial side effects queries this for a transactional try-then-commit pattern: prepare and validate before commit, journal each step so an interrupted run resumes, compensate or roll back a failed commit, and the plugin API that exposes the boundary to the host agent.", "lane": "A", "refresh": "pinned", "slug": "forgebox", "sources": [{"licence_hint": "MIT; reviewed LICENSE at pin, see manifest", "url": "https://github.com/nosliwhtes/forgebox"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["hermes-agent", "plugin", "transactions", "rollback", "python"]}},
+  {"cat": "AI", "domain": "An agent building developer-productivity or stand-up tooling queries this for Shiplogue's multi-agent capture, MCP tools, grounded draft generation, and cloud review/posting workflow.", "lane": "A", "refresh": "pinned", "slug": "shiplogue", "sources": [{"licence_hint": "MIT; reviewed root and extension LICENSE at pin, see manifest review", "url": "https://github.com/Phenzic/shiplogue"}], "status": "live", "tags": {"region": "GLOBAL", "topics": ["standup", "developer-productivity", "mcp", "claude-code", "codex"]}}
  ],
  "lanes": [
   "A",
