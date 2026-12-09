@@ -8,15 +8,15 @@
   {
    "repo": "claude-mods",
    "url": "https://github.com/Egoushka/claude-mods",
-   "sha": "f577b627919dcfb5df2d70e6132b3badc3bb77ff",
-   "licence": "MIT (LICENSE file at pin f577b627919d, GitHub licence API 2026-12-08)",
+   "sha": "69e413e9c649fa8af9a92b39a58d2ba3541ddf42",
+   "licence": "MIT (LICENSE file at pin 69e413e9c649, GitHub licence API 2026-12-09)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-07T15:00Z",
     "consent_receipt": "3602fbabe3ce",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-07T15:00Z (receipt 3602fbabe3ce); pinned to the default-branch head. LICENSE file at pin f577b627919d detected as MIT by the GitHub licence API on 2026-12-08; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-07T15:00Z (receipt 3602fbabe3ce); pinned to the default-branch head. LICENSE file at pin 69e413e9c649 detected as MIT by the GitHub licence API on 2026-12-09; used under that licence with attribution."
    }
   }
  ]

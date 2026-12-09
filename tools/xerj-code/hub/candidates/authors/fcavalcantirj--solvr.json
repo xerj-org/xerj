@@ -8,15 +8,15 @@
   {
    "repo": "solvr",
    "url": "https://github.com/fcavalcantirj/solvr",
-   "sha": "768ccb9dbba8105b3180a4f8914ea1be89414bbb",
-   "licence": "MIT (LICENSE file at pin 768ccb9dbba8, GitHub licence API 2026-12-07)",
+   "sha": "78a8c26bad025b1e26760ad4964b7077669b13ed",
+   "licence": "MIT (LICENSE file at pin 78a8c26bad02, GitHub licence API 2026-12-09)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-10T18:11Z",
     "consent_receipt": "fbc6af36bc5c",
-    "note": "Inclusion consented by the commit author by email at 2026-11-10T18:11Z (receipt fbc6af36bc5c); selected commit 768ccb9dbba8: \"fix: support verified direct ingress and bound skill network waits (#11)\". LICENSE file at pin 768ccb9dbba8 detected as MIT by the GitHub licence API on 2026-12-07; used under that licence with attribution. Pinned to head 768ccb9dbba8 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-11-10T18:11Z (receipt fbc6af36bc5c); selected commit 78a8c26bad02: \"fix: support verified direct ingress and bound skill network waits (#11)\". LICENSE file at pin 78a8c26bad02 detected as MIT by the GitHub licence API on 2026-12-09; used under that licence with attribution. Pinned to head 78a8c26bad02 (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

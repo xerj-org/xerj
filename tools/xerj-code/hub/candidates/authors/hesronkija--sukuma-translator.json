@@ -1,9 +1,9 @@
 {
- "corpus": "hesronkija--sukuma-toolkit",
+ "corpus": "hesronkija--sukuma-translator",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Python queries this for how hesronkija/sukuma-toolkit implements it: Sukuma language toolkit: text normalization, corpus loaders, speech evaluation (selected work: reports, scripts, src/sukuma_toolkit)",
+ "domain": "an agent working on Python queries this for how hesronkija/sukuma-translator implements it: Sukuma language toolkit: text normalization, corpus loaders, speech evaluation (selected work: reports, scripts, src/sukuma_toolkit)",
  "repos": [
   {
    "repo": "sukuma-toolkit",
