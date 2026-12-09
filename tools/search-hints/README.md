@@ -1,18 +1,58 @@
-# Advisory search hints for Claude Code and Gemini CLI
+# Search hooks for Claude Code and Gemini CLI
 
 Opt in from the project directory (macOS/Linux):
 
 ```sh
 xerj init --hooks --dry-run
-xerj init --hooks
+xerj init --hooks                     # Claude Code: prefetch,compact + shell guard
+xerj init --hooks --mode hint         # the earlier advisory line instead
 ```
 
-Success: init prints `enabled Claude Code search hints`. Review the new
-`PreToolUse` group in `.claude/settings.json`, then restart Claude Code. Ordinary
-init does not install it. This feature is separate from `xerj init --memory`;
-configure/remove the two features in separate invocations.
+Success: init prints `enabled Claude Code search hooks: prefetch (UserPromptSubmit),
+compact (PostToolUse Grep), shell guard (PreToolUse Bash) (loopback only)`. Review the
+new groups in `.claude/settings.json`, then restart Claude Code. Ordinary init does
+not install them. This feature is separate from `xerj init --memory`; configure and
+remove the two features in separate invocations.
 
-For Gemini CLI, add `--host gemini` to every invocation:
+## Claude Code modes
+
+The default is the same as `npx xerj hooks install` (packaging/npm/xerj), and
+`--mode` takes a comma list of `prefetch` and `compact`, or `hint` alone:
+
+| Mode | Event | What the model sees |
+|---|---|---|
+| `prefetch` | UserPromptSubmit | `additionalContext`: the `xerj prefetch` block for the prompt. That is the MCP `xerj_search` reply: files ranked, answer-ready lines for the first three, at most 6000 bytes, labelled "Verify with Read". Nothing when the binary takes over 3 s, finds no hits or fails. |
+| `compact` | PostToolUse on Grep | A Grep result over 1500 bytes is replaced (`updatedToolOutput`) by `xerj rg --keep-top 3`, when that is at least 15% smaller. The matches are the same, read from disk and ranked, and the first three files keep every matching line. Paged calls (`offset`) are left alone. |
+| `hint` | PreToolUse on Grep, Glob and the 3rd Read | One advisory line, at most once per ten matching calls (described below). |
+
+The rule #2642 set for this hook still binds every search mode. None returns a
+permission decision, none rewrites the tool call the agent chose, and none exits 2.
+Prefetch adds context, and compact only re-renders a Grep result the agent already
+has. Prefetch and compact act only when the loopback node's catalog records a
+nonempty run for this exact folder. They run the same `xerj` binary (`xerj prefetch`,
+`xerj rg`) with a hard deadline, and fail open. With prefetch, the prompt's question
+goes to that loopback node as a search query, and nowhere else.
+
+**Shell guard** (PreToolUse Bash; on unless `--no-shell-guard`; Claude Code only; it
+needs no node or index). Claude Code runs a command as `bash -c "<command>"`, so
+`while pgrep -f "run.sh --agent"; do sleep 30; done` finds its own shell and never
+ends. A `pgrep -f`/`pkill -f` pattern that matches the command's own text inside a
+`while`/`until` loop is rewritten to the bracket form (`[r]un.sh --agent`) through
+`updatedInput`, with no permission decision. When that cannot be done safely, the
+call is denied with a one-line reason and the PID-based alternative. This is the one
+place the hook rewrites or denies anything, and only for a command that cannot work
+as written. The implementation is `engine/crates/xerj-autoindex/src/shell_guard.rs`,
+a port of the npm hook's guard checked against the same fixtures.
+
+Upgrading: re-running `xerj init --hooks` over an earlier hint install replaces its
+group with the new ones (the old config is version 1, and the new one, version 2,
+owns one group per mode). `--mode hint --no-shell-guard` writes exactly the
+version-1 hint install.
+
+## Gemini CLI
+
+Gemini supports `--mode hint` only (its default), and there is no shell guard for
+it. Add `--host gemini` to every invocation:
 
 ```sh
 xerj init --hooks --host gemini --dry-run
@@ -46,6 +86,8 @@ workflow in AGENTS.md. The hook only suggests searches when its configured
 loopback node's catalog records a nonempty run for this exact root.
 The suggestion includes the prefix and shell-quoted node URL; it does not search, index or start a node.
 Subdirectories and additional directories abstain rather than guess the scope.
+
+### `--mode hint`
 
 On `Grep`, `Glob`, or the third `Read` in a session, the hook may return one
 line of `PreToolUse.additionalContext`. It never returns a permission decision

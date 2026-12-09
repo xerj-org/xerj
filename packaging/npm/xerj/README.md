@@ -19,13 +19,49 @@ Options: `--url` (loopback node only; default `$XERJ_URL` or `http://127.0.0.1:9
 `--scope project|user`, `--mcp NAME|none` (by default it is detected from
 `.mcp.json`), `--max-redirects N` (default 2), `--no-session-start`, `--node PATH`,
 `--xerj-bin PATH`, `--node-hint`, `--prefetch-bytes N` (default 6000),
-`--prefetch-ms MS` (default 3000).
+`--prefetch-ms MS` (default 3000), `--no-shell-guard`.
 
 **Default.** With a `xerj` binary on `PATH` (or `--xerj-bin`), install picks
 `prefetch,compact`: the ranked `xerj_search` reply goes in front of the first
 turn, and large Grep results come back compacted with every matching line of the
-first three files kept. Nothing is denied or rewritten. Without the binary the
-default is `hint`.
+first three files kept. No search mode denies or rewrites anything. Without the
+binary the default is `hint`. Every mode also installs the shell guard below.
+
+## Shell guard (every mode, on by default)
+
+Claude Code runs a Bash command as `bash -c "<the whole command>"`. A wait loop
+like
+
+```sh
+while pgrep -f "run.sh --agent claude-opus" >/dev/null; do sleep 30; done
+```
+
+therefore finds its own shell, whose argv contains the pattern, and never ends.
+`pkill -f PAT; …` kills its own shell before the rest runs. On 2026-12-09 one
+session's agents sent 25 such loops and 21 shells were found still sleeping, for
+up to 14 hours.
+
+The guard is a PreToolUse `Bash` hook that needs no node, binary or index. It
+compiles each `pgrep -f` / `pkill -f` pattern as the extended regex pgrep uses and
+tests it against the command's own text.
+
+- **Rewrite.** A self-matching pattern inside a `while`/`until` loop is rewritten
+  to the bracket form, `"[r]un.sh --agent claude-opus"`. That matches the same
+  processes but not this command. It goes through `updatedInput` with no
+  permission decision, so your allow rules still judge it.
+- **Deny.** When brackets cannot help (the pattern text also appears elsewhere in
+  the command, or the loop sits inside another quoted script), the call is denied
+  with a one-line reason and the PID-based alternative:
+  `P=$(pgrep -of '[x]yz'); while kill -0 $P 2>/dev/null; do sleep 10; done`.
+- **Rewrite only, never deny.** A one-shot `pkill -f`, and a `$(pgrep -f …)` that
+  feeds `tail --pid` or `kill -0`.
+- **Untouched.** Everything else: bracket patterns, `while kill -0 $P`, a one-shot
+  `pgrep -af foo | wc -l`, `$VAR` patterns, and heredoc text.
+
+`--no-shell-guard` leaves Bash alone (the hook flag is `--shell-guard off`). The
+test fixtures are the real commands from that session
+(`test/fixtures/shell-guard-2026-12-09.json`). `xerj init --hooks` installs the
+same guard, ported to Rust and checked against the same fixtures.
 
 ## Modes
 
@@ -50,8 +86,10 @@ Two prefixes on the same root count as ambiguous, and the hook stays silent unle
   unindexed root prints nothing and exits 0. A 1.5 s watchdog bounds the whole
   process (4.5 s for `rewrite`/`compact`, and `--prefetch-ms` + 1.5 s for
   `prefetch`, which run the xerj binary).
-- It never emits `allow`, so it cannot widen permissions. Only `rewrite` emits
-  `updatedInput`, and the host's permission rules still apply to the result.
+- It never emits `allow`, so it cannot widen permissions. Only `rewrite` and the
+  shell guard emit `updatedInput`, and the host's permission rules still apply to
+  the result. Only `redirect`, `--grep deny` and the shell guard (for a wait loop
+  that cannot end) emit `deny`.
 - It sends the search words only to the loopback node. Local state
   (`$XDG_STATE_HOME/xerj-hooks`, or `XERJ_HOOKS_STATE`) keeps truncated SHA-256
   hashes of session ids and patterns, for at most 64 sessions.
