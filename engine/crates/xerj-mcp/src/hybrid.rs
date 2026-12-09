@@ -237,6 +237,67 @@ pub(crate) fn rrf(bm25: &[Value], semantic: &[Value]) -> Vec<(Value, bool)> {
         .collect()
 }
 
+/// BM25's first files that keep a place near the top of a hybrid page.
+pub(crate) const LEXICAL_TOP: usize = 3;
+/// The file position (0-based) BM25 file `i < LEXICAL_TOP` is lifted to,
+/// at worst: `LEXICAL_AT + i`.
+pub(crate) const LEXICAL_AT: usize = 3;
+
+/// The rg floor inside hybrid fusion: a file BM25 ranks among its first
+/// [`LEXICAL_TOP`] is never pushed below file position
+/// `LEXICAL_AT + i` by RRF.
+///
+/// Why: file-level RRF sums two legs, so a file both legs place mid-list
+/// (research Markdown that talks about the topic) outscores the file only
+/// BM25 places first. Lane 4's rc.106 rank work measured it on the dev set:
+/// for the `q11` keyword queries BM25 alone ranks the truth file 1-3 and the
+/// hybrid reply dropped it out of the top 10 — below where `rg` lists it.
+/// Files are moved whole (every hit of the file, in order); nothing else
+/// changes order.
+pub(crate) fn lexical_floor(fused: &mut Vec<(Value, bool)>, bm25: &[Value]) {
+    let mut lexical: Vec<(String, String)> = Vec::new();
+    for hit in bm25 {
+        let u = unit(hit);
+        if !lexical.contains(&u) {
+            lexical.push(u);
+            if lexical.len() == LEXICAL_TOP {
+                break;
+            }
+        }
+    }
+    for (i, u) in lexical.iter().enumerate() {
+        let files: Vec<(String, String)> = {
+            let mut seen: Vec<(String, String)> = Vec::new();
+            for (h, _) in fused.iter() {
+                let f = unit(h);
+                if !seen.contains(&f) {
+                    seen.push(f);
+                }
+            }
+            seen
+        };
+        let target = LEXICAL_AT + i;
+        let Some(pos) = files.iter().position(|f| f == u) else {
+            continue;
+        };
+        if pos <= target {
+            continue;
+        }
+        let (moved, rest): (Vec<_>, Vec<_>) = std::mem::take(fused)
+            .into_iter()
+            .partition(|(h, _)| &unit(h) == u);
+        let at_file = &files[target];
+        let at = rest
+            .iter()
+            .position(|(h, _)| &unit(h) == at_file)
+            .unwrap_or(rest.len());
+        *fused = rest;
+        for (k, m) in moved.into_iter().enumerate() {
+            fused.insert(at + k, m);
+        }
+    }
+}
+
 fn path_of(hit: &Value) -> Option<String> {
     let src = hit.get("_source")?;
     ["ax_path", "path"]
@@ -401,6 +462,7 @@ pub(crate) async fn run(ctx: &Ctx, plan: Plan<'_>) -> Option<Value> {
     }
     let semantic_count = semantic.len();
     let mut fused = rrf(&bm25, &semantic);
+    lexical_floor(&mut fused, &bm25);
 
     // Re-anchor the semantic-only hits that can reach the reply: the first
     // `from + page` positions, and the first hit of each of the first
@@ -587,6 +649,33 @@ mod tests {
         assert_eq!(opt_mode(&json!({"mode": "bm25"})), Ok(Mode::Bm25));
         assert!(opt_mode(&json!({"mode": "semantic"})).is_err());
         assert!(opt_mode(&json!({"mode": 1})).is_err());
+    }
+
+    #[test]
+    fn a_top_bm25_file_keeps_a_place_whatever_rrf_says() {
+        // BM25 puts only.rs first; the semantic leg agrees with BM25 on six
+        // other files, which all outscore it after RRF.
+        let bm25: Vec<Value> = std::iter::once(hit("i", "o", "only.rs"))
+            .chain((0..6).map(|n| hit("i", &format!("b{n}"), &format!("m{n}.md"))))
+            .collect();
+        let semantic: Vec<Value> = (0..6)
+            .map(|n| hit("i", &format!("s{n}"), &format!("m{n}.md")))
+            .collect();
+        let mut fused = rrf(&bm25, &semantic);
+        let pos = |f: &Vec<(Value, bool)>| {
+            let mut files: Vec<String> = Vec::new();
+            for (h, _) in f {
+                let p = path_of(h).unwrap();
+                if !files.contains(&p) {
+                    files.push(p);
+                }
+            }
+            files.iter().position(|p| p == "only.rs").unwrap()
+        };
+        assert!(pos(&fused) > LEXICAL_AT, "{}", pos(&fused));
+        lexical_floor(&mut fused, &bm25);
+        assert_eq!(pos(&fused), LEXICAL_AT);
+        assert_eq!(fused.len(), 13);
     }
 
     #[test]

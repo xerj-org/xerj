@@ -118,6 +118,7 @@ mod batch_cli;
 mod compact;
 mod deepen;
 mod def;
+mod floor;
 mod http;
 mod hub;
 mod hybrid;
@@ -2350,6 +2351,8 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
     let mut compact_page: Option<usize> = None;
     let mut hybrid_result: Option<Value> = None;
     let mut embed_backend: Option<Option<String>> = None;
+    // The rg floor's literal leg (`floor`), started beside the search.
+    let mut literal: Option<tokio::task::JoinHandle<Option<floor::Literal>>> = None;
     let result = match name {
         "xerj_def" => {
             // Same staleness hint as xerj_search (#2426): an index older than
@@ -2429,6 +2432,21 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
             }
             if plain && !verbose {
                 compact_page = Some(page);
+                if let (true, Some(Value::String(q)), Some(prefix)) = (
+                    floor::enabled() && from == 0,
+                    args.get("query"),
+                    xerj_autoindex::search::prefix_from_scope(
+                        args.get("prefix").and_then(Value::as_str),
+                        args.get("index").and_then(Value::as_str),
+                    ),
+                ) {
+                    literal = Some(floor::spawn(
+                        ctx.base_url.clone(),
+                        api_key_from_header(ctx.auth.clone()),
+                        prefix,
+                        q.clone(),
+                    ));
+                }
             }
             // First page only: a wider fetch, then trim back to `page`
             // after the penalty (or the per-file collapse). `from` > 0
@@ -2597,7 +2615,21 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
                     let deepen_index = (name == "xerj_search")
                         .then(|| path.trim_start_matches('/').split('/').next().unwrap_or(""))
                         .filter(|i| !i.is_empty());
-                    compact_tool_result(ctx, result, query, page, &how, budget, deepen_index).await
+                    let literal = match literal.take() {
+                        Some(handle) => handle.await.ok().flatten(),
+                        None => None,
+                    };
+                    compact_tool_result(
+                        ctx,
+                        result,
+                        query,
+                        page,
+                        &how,
+                        budget,
+                        deepen_index,
+                        literal.as_ref(),
+                    )
+                    .await
                 }
                 _ => result,
             }
@@ -2608,6 +2640,7 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
 
 /// Replace a successful JSON search result with its compact form (rc.106),
 /// budgeted after compaction. A non-JSON payload is returned unchanged.
+#[allow(clippy::too_many_arguments)]
 async fn compact_tool_result(
     ctx: &Ctx,
     result: Value,
@@ -2616,6 +2649,7 @@ async fn compact_tool_result(
     how: &compact::Retrieval<'_>,
     budget: Option<usize>,
     deepen_index: Option<&str>,
+    literal: Option<&floor::Literal>,
 ) -> Value {
     let Some(text) = result.pointer("/content/0/text").and_then(Value::as_str) else {
         return result;
@@ -2624,8 +2658,16 @@ async fn compact_tool_result(
         return result;
     };
     let mut value = compact::compact_search(&resp, query, page, how);
+    // The rg floor (scripts/bench/rg-gate): literal files join the page before the
+    // first files are deepened, so an added file gets answer lines too.
+    if let Some(lit) = literal {
+        floor::fuse(&mut value, lit, page);
+    }
     if let Some(index) = deepen_index {
         deepen::run(ctx, &mut value, query, index).await;
+    }
+    if let Some(lit) = literal {
+        floor::annotate(&mut value, lit);
     }
     let text = match budget {
         Some(max_tokens) => compact::budget_compact(value, max_tokens),

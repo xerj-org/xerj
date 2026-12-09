@@ -163,13 +163,29 @@ async fn json_budget_identity_survives_http_dispatch_and_source_projection() {
             // Two `xerj_search` calls, each with and without a budget. The
             // skipped-file lookup (`status: skipped`, made when a page has
             // fewer than three hits) is a separate catalog read.
-            let catalog: Vec<_> = catalog
-                .lock()
-                .unwrap()
+            // The rg floor's folder-root read (`floor::spawn`, one per
+            // plain-string call, beside the search) is its own catalog read
+            // and must not depend on the budget either.
+            let is_floor_root =
+                |b: &Value| b["query"]["bool"]["should"][1]["prefix"]["prefix"] == "ax-";
+            let all = catalog.lock().unwrap();
+            let floor: Vec<&Value> = all.iter().filter(|b| is_floor_root(b)).collect();
+            assert_eq!(
+                floor.len(),
+                2,
+                "one folder-root read per plain-string call: {floor:?}"
+            );
+            assert_eq!(
+                floor[0], floor[1],
+                "the budget must not change the floor's read"
+            );
+            let catalog: Vec<_> = all
                 .iter()
+                .filter(|b| !is_floor_root(b))
                 .filter(|b| b["query"]["bool"]["filter"][1]["term"]["status"] != "skipped")
                 .cloned()
                 .collect();
+            drop(all);
             assert_eq!(catalog.len(), 4, "{catalog:?}");
             for body in catalog.iter() {
                 assert_eq!(body["query"]["bool"]["must"][0]["term"]["doc_kind"], "run");

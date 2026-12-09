@@ -283,14 +283,32 @@ pub(crate) fn render(v: &Value, label: &str, style: Style, budget: usize) -> Str
     if out.len() >= cap {
         return String::new();
     }
+    // Room kept for one bare `path:line` per later file, so a budget spent
+    // on the first files' lines still names every file (rg floor: a file
+    // the reply found is never cut from it). At most a quarter of the cap.
+    let bare = |r: &str| r.split_once("  ").map_or(r, |(l, _)| l).len() + 3;
+    let tail: Vec<usize> = blocks
+        .iter()
+        .map(|(_, l)| bare(l))
+        .chain(rest.iter().map(|r| bare(r)))
+        .collect();
+    let reserve_after = |i: usize| {
+        let sum: usize = tail.iter().skip(i + 1).sum();
+        if cap == usize::MAX {
+            0
+        } else {
+            sum.min(cap / 4)
+        }
+    };
     let mut overflow: Vec<String> = Vec::new();
     for (i, (block, loc_line)) in blocks.into_iter().enumerate() {
-        if out.len() + block.len() <= cap {
+        if out.len() + block.len() + reserve_after(i) <= cap {
             out.push_str(&block);
         } else if i == 0 {
             // The first file alone is over the budget: its first lines.
+            let room = cap.saturating_sub(reserve_after(0));
             for line in block.lines() {
-                if out.len() + line.len() + 1 > cap {
+                if out.len() + line.len() + 1 > room {
                     break;
                 }
                 out.push_str(line);
@@ -307,7 +325,11 @@ pub(crate) fn render(v: &Value, label: &str, style: Style, budget: usize) -> Str
             let mut section = String::from(head);
             let mut any = false;
             for r in overflow {
-                let line = format!("  {r}\n");
+                let mut line = format!("  {r}\n");
+                if out.len() + section.len() + line.len() > cap {
+                    // The text does not fit: the bare locator still does.
+                    line = format!("  {}\n", r.split_once("  ").map_or(r.as_str(), |(l, _)| l));
+                }
                 if out.len() + section.len() + line.len() > cap {
                     break;
                 }
@@ -327,6 +349,12 @@ fn label(style: Style, v: &Value, scope: &str) -> String {
     let search = v.get("search").and_then(Value::as_str).unwrap_or("bm25");
     match style {
         Style::Search => format!("xerj search ({scope}, {search}):"),
+        Style::Prefetch if search == "literal" => format!(
+            "XERJ literal search for this request ({scope}; the ranked search did not answer in \
+             time). The lines below were read from the files on disk just now, as \"N: text\" \
+             under each path (N is the file line), files holding the query's rarest words first. \
+             Verify with Read before citing."
+        ),
         Style::Prefetch => format!(
             "XERJ index search for this request ({scope}, {search}). The lines below are verbatim \
              from the indexed files as of the last index run, as \"N: text\" under each path (N is \
@@ -334,6 +362,11 @@ fn label(style: Style, v: &Value, scope: &str) -> String {
              citing; open files only for what is missing."
         ),
     }
+}
+
+/// The autoindex prefix the options search, for the literal leg.
+fn prefix_of(o: &Options) -> Option<String> {
+    xerj_autoindex::search::prefix_from_scope(o.prefix.as_deref(), o.index.as_deref())
 }
 
 /// The `scope` words of the label.
@@ -492,6 +525,18 @@ pub async fn run_search_cli(args: &[String], prefetch: bool) -> i32 {
         base_url: base_url.clone(),
         auth,
     };
+    // rg floor: a prefetch whose ranked search misses its time budget (a
+    // busy node, a cold model) answers with the literal leg alone — lines
+    // read from the files on disk — instead of printing nothing.
+    let literal = match (prefetch && crate::floor::enabled(), prefix_of(&o)) {
+        (true, Some(prefix)) => Some(crate::floor::spawn(
+            base_url.clone(),
+            crate::api_key_from_header(ctx.auth.clone()),
+            prefix,
+            o.query.clone(),
+        )),
+        _ => None,
+    };
     let fut = search_with_fallback(&ctx, &o, prefetch);
     let reply = if o.timeout_ms > 0 {
         match tokio::time::timeout(Duration::from_millis(o.timeout_ms), fut).await {
@@ -508,6 +553,16 @@ pub async fn run_search_cli(args: &[String], prefetch: bool) -> i32 {
         Style::Prefetch
     } else {
         Style::Search
+    };
+    let reply = match (reply, literal) {
+        (Err(e), Some(handle)) => match handle.await.ok().flatten() {
+            Some(lit) if !lit.files.is_empty() => Ok(crate::floor::reply(
+                &lit,
+                o.size.unwrap_or(PREFETCH_DEFAULT_SIZE) as usize,
+            )),
+            _ => Err(e),
+        },
+        (reply, _) => reply,
     };
     match reply {
         Ok(v) => {
@@ -606,6 +661,35 @@ mod tests {
         );
         let p = render(&v, "head:", Style::Prefetch, 0);
         assert!(p.contains("\nsrc/wal.rs  (fn rotate)\n"), "{p}");
+    }
+
+    #[test]
+    fn a_budget_spent_on_the_first_files_still_names_every_file() {
+        let block = (1..=12)
+            .map(|n| format!("{n}: {}", "x".repeat(70)))
+            .collect::<Vec<_>>()
+            .join("\n");
+        let hits: Vec<Value> = (0..8)
+            .map(|i| json!({"loc": format!("src/file{i}.rs:{}", i + 1), "lines": block}))
+            .collect();
+        let v = json!({"search": "bm25", "hits": hits});
+        let s = render(&v, "head:", Style::Prefetch, 2400);
+        assert!(s.len() <= 2400, "{}", s.len());
+        for i in 0..8 {
+            assert!(
+                s.contains(&format!("src/file{i}.rs")),
+                "file{i} missing:\n{s}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_literal_reply_renders_with_its_own_label() {
+        let v =
+            json!({"search": "literal", "hits": [{"loc": "a.jsonl:9", "lines": "9: {\"k\":1}"}]});
+        let l = label(Style::Prefetch, &v, "index prefix ax");
+        assert!(l.starts_with("XERJ literal search"), "{l}");
+        assert!(render(&v, &l, Style::Prefetch, 6000).contains("a.jsonl:9"));
     }
 
     #[test]
