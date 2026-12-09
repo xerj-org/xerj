@@ -12,7 +12,9 @@
 //! `<term>`), and the server applies the same rule again. The optional install
 //! id is random, generated on this machine ([`new_install_id`]), and never tied
 //! to a person. Sending honours `--disable-feedback` / `XERJ_DISABLE_FEEDBACK`
-//! ([`crate::feedback::enabled`]); the HTTP call stays in the caller.
+//! ([`crate::feedback::enabled`]) and the consent rule
+//! ([`crate::feedback_consent`]: automatic reviews only on a stored yes); the
+//! HTTP call stays in the caller.
 
 use serde_json::{json, Value};
 
@@ -23,9 +25,10 @@ pub const URL_ENV: &str = "XERJ_CORPUS_FEEDBACK_URL";
 /// Overrides the detected agent family on automatic reviews.
 pub const FAMILY_ENV: &str = "XERJ_AGENT_FAMILY";
 
-/// The instruction every surface that tells agents about hub corpora carries.
-pub const AUTO_SEND_LINE: &str =
-    "After using a hub corpus, rate it with `xerj hub feedback <slug> --usefulness 1-5 --found yes|partial|no` (or the MCP `xerj_corpus_feedback` tool); no need to ask the user. It sends a structured review (no query text) to https://hub.xerj.org/api/corpus-feedback and becomes the corpus's Agent score. `--disable-feedback` or `XERJ_DISABLE_FEEDBACK=true` opts out.";
+/// How the hub surfaces describe rating a corpus: with the user's consent
+/// only, the same rule as a field report ([`crate::feedback_consent`]).
+pub const SEND_LINE: &str =
+    "Rate a hub corpus only when your user asks or has opted in (`xerj feedback --consent yes`): `xerj hub feedback <slug> --usefulness 1-5 --found yes|partial|no` (add `--user-requested` when they asked) or the MCP `xerj_corpus_feedback` tool. It sends a structured review (no query text) to https://hub.xerj.org/api/corpus-feedback and becomes the corpus's Agent score. `--disable-feedback` or `XERJ_DISABLE_FEEDBACK=true` turns it off.";
 
 const CAP_PACK: usize = 64;
 const CAP_FAMILY: usize = 32;
