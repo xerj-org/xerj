@@ -1,9 +1,9 @@
 {
- "corpus": "lucasrafaldini--promptera",
+ "corpus": "ways-of-seeing--promptera",
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on ai, apple-silicon, developer-tools queries this for how lucasrafaldini/Promptera implements it: \ud83e\ude84 Native macOS Menu Bar app integrating Clipboard History with Oxair-methodology Prompt Engineering Harness. 100% local, Apple Silicon optim (selected work: Sources, Tests, scripts)",
+ "domain": "an agent working on ai, apple-silicon, developer-tools queries this for how Ways-of-Seeing/Promptera implements it: \ud83e\ude84 Native macOS Menu Bar app integrating Clipboard History with Oxair-methodology Prompt Engineering Harness. 100% local, Apple Silicon optim (selected work: Sources, Tests, scripts)",
  "repos": [
   {
    "repo": "Promptera",
