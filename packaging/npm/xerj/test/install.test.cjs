@@ -127,7 +127,7 @@ test('hint delegates to `xerj init --hooks` when a binary is found', () => {
   fs.writeFileSync(fake, `#!/bin/sh\necho "$@" > ${JSON.stringify(rec)}\necho "enabled Claude Code search hints"\n`, { mode: 0o755 });
   const r = cli(dir, ['install', '--mode', 'hint', '--xerj-bin', fake, '--url', 'http://127.0.0.1:19206']);
   assert.equal(r.status, 0, r.stderr);
-  // The engine's default is prefetch,compact now; hint is asked for by name.
+  // The engine's default is prefetch now; hint is asked for by name.
   assert.equal(fs.readFileSync(rec, 'utf8').trim(), 'init --hooks --mode hint --url http://127.0.0.1:19206');
   const s = settings(dir);
   assert.equal(s.hooks.PreToolUse.length, 1, 'no Node PreToolUse duplicate of the engine hint');
@@ -137,22 +137,24 @@ test('hint delegates to `xerj init --hooks` when a binary is found', () => {
   assert.equal(settings(mirror).hooks.PreToolUse[1].matcher, 'Grep|Glob|Read');
 });
 
-test('default mode is prefetch,compact with a binary, hint without; no deny anywhere', () => {
+test('default mode is prefetch with a binary, hint without; compact opt-in; no deny anywhere', () => {
   const dir = project(null);
   const fake = path.join(tmpdir('bin'), 'xerj');
   fs.writeFileSync(fake, '#!/bin/sh\nexit 0\n', { mode: 0o755 });
   const r = cli(dir, ['install', '--xerj-bin', fake, '--prefetch-ms', '5000']);
   assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stdout, /mode prefetch,compact \(default\)/);
+  assert.match(r.stdout, /mode prefetch \(default\)/);
   const s = settings(dir);
-  assert.deepEqual(Object.keys(s.hooks).sort(), ['PostToolUse', 'PreToolUse', 'SessionStart', 'UserPromptSubmit']);
-  assert.equal(s.hooks.PostToolUse[0].matcher, 'Grep');
+  assert.deepEqual(Object.keys(s.hooks).sort(), ['PreToolUse', 'SessionStart', 'UserPromptSubmit']);
+  assert.equal(s.hooks.PostToolUse, undefined, 'compact is opt-in');
   assert.deepEqual(s.hooks.PreToolUse.map((g) => g.matcher), ['Bash'], 'only the shell guard before a tool runs');
   const h = s.hooks.UserPromptSubmit[0].hooks[0];
-  assert.match(h.command, /--mode prefetch,compact .*--xerj-cmd .* --prefetch-ms 5000$/);
+  assert.match(h.command, /--mode prefetch .*--xerj-cmd .* --prefetch-ms 5000$/);
   assert.equal(h.timeout, 8, 'above the hook watchdog for a 5 s prefetch');
   assert.ok(!JSON.stringify(s).includes('redirect'));
-  // Modes normalise to one order; legacy modes do not combine.
+  // compact by name adds PostToolUse Grep; modes normalise to one order.
+  assert.equal(cli(dir, ['install', '--mode', 'prefetch,compact', '--xerj-bin', fake, '--prefetch-ms', '5000']).status, 0);
+  assert.equal(settings(dir).hooks.PostToolUse[0].matcher, 'Grep');
   const again = cli(dir, ['install', '--mode', 'compact,prefetch', '--xerj-bin', fake, '--prefetch-ms', '5000']);
   assert.match(again.stdout, /unchanged/);
   assert.equal(cli(dir, ['install', '--mode', 'hint,compact', '--xerj-bin', fake]).status, 1);

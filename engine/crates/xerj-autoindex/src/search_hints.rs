@@ -2,11 +2,12 @@
 //! Host contract: https://code.claude.com/docs/en/hooks (UserPromptSubmit,
 //! PreToolUse, PostToolUse). Gemini: https://geminicli.com/docs/hooks/reference/#aftertool (milliseconds).
 //!
-//! Modes, chosen at setup (`--mode`; Claude default `prefetch,compact`, the
-//! default of the npm installer in packaging/npm/xerj; Gemini: `hint` only):
+//! Modes, chosen at setup (`--mode`; Claude default `prefetch`, the default
+//! of the npm installer in packaging/npm/xerj; Gemini: `hint` only):
 //! * `prefetch`: UserPromptSubmit adds the `xerj prefetch` block for the prompt
-//!   (the MCP `xerj_search` reply, <= 6000 bytes, nothing after 3 s).
-//! * `compact`: PostToolUse Grep: a result over 1500 bytes is replaced by
+//!   (the MCP `xerj_search` reply, <= 6000 bytes, nothing after 4 s).
+//! * `compact` (opt-in: round 3 of the agent-vs-grep benchmark found it added
+//!   nothing on top of prefetch except on the docs corpus): PostToolUse Grep: a result over 1500 bytes is replaced by
 //!   `xerj rg --keep-top 3` (same matches from disk, ranked; every matching
 //!   line of the first three files kept) when that is >= 15% smaller.
 //! * `hint`: the original #2642 advisory line on Grep/Glob/3rd Read.
@@ -109,7 +110,7 @@ impl Modes {
     /// is the host default. `guard`: the shell guard (Claude only).
     pub(crate) fn parse(host: Host, mode: Option<&str>, guard: bool) -> Result<Self> {
         let mode = mode.unwrap_or(match host {
-            Host::Claude => "prefetch,compact",
+            Host::Claude => "prefetch",
             Host::Gemini => "hint",
         });
         let mut m = Self {
@@ -173,7 +174,10 @@ const INTERVAL: u64 = 10;
 const MAX_SESSIONS: usize = 64;
 /// `xerj prefetch --budget` / `--timeout-ms`, as the npm hook passes them.
 const PREFETCH_BYTES: usize = 6000;
-const PREFETCH_MS: u64 = 3000;
+/// 4000, not 3000: never-seen prompts took 1-3 s in round 3 and 3 of 10 on
+/// the largest corpus hit a 3000 ms budget and injected nothing. The cost is
+/// up to a second more wait before the first turn on a slow node.
+const PREFETCH_MS: u64 = 4000;
 /// A Grep result at most this long is left alone; also `xerj rg --budget`.
 const COMPACT_BUDGET: usize = 1500;
 const KEEP_TOP: &str = "3";
@@ -259,9 +263,9 @@ fn groups_for(host: Host, modes: Modes, project: &Path, binary: &Path) -> Result
     if modes.hint {
         add(host.event(), group(host, project, binary)?);
     }
-    // Seconds: above the binary's own budget (prefetch 3 s, rg 3.5 s) plus a probe.
+    // Seconds: above the binary's own budget (prefetch 4 s, rg 3.5 s) plus a probe.
     if modes.prefetch {
-        add("UserPromptSubmit", json!({"hooks": hook(6)}));
+        add("UserPromptSubmit", json!({"hooks": hook(7)}));
     }
     if modes.compact {
         add("PostToolUse", json!({"matcher":"Grep", "hooks": hook(6)}));

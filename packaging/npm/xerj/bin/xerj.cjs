@@ -11,7 +11,7 @@ const { loopbackUrl } = require('../lib/hook.cjs');
 
 const HOOK_SRC = path.join(__dirname, '..', 'lib', 'hook.cjs');
 const USAGE = `usage:
-  npx xerj hooks install   [--mode prefetch,compact|hint|augment|redirect|prefetch|compact|rewrite|…]
+  npx xerj hooks install   [--mode prefetch|prefetch,compact|hint|augment|redirect|prefetch|compact|rewrite|…]
                            [--url URL] [--prefix P] [--prefetch-bytes N] [--prefetch-ms MS]
                            [--scope project|user] [--mcp NAME|none] [--max-redirects N]
                            [--no-session-start] [--no-shell-guard] [--node PATH] [--xerj-bin PATH] [--node-hint]
@@ -20,7 +20,7 @@ const USAGE = `usage:
   npx xerj hooks status    [--scope project|user] [--project-dir DIR]
 
 modes (all fail open; nothing happens unless the loopback node's autoindex catalog
-records a nonempty run covering the session folder). Default: prefetch,compact
+records a nonempty run covering the session folder). Default: prefetch
 when a xerj binary is found (PATH or --xerj-bin), else hint. Nothing is denied
 or redirected unless you pick redirect or --grep deny.
   hint      advisory one-liner on Grep/Glob/3rd Read, once per 10 calls. Delegates to
@@ -36,7 +36,7 @@ or redirected unless you pick redirect or --grep deny.
             bytes is replaced by the compact \`xerj rg\` rendering (updatedToolOutput).
   prefetch  UserPromptSubmit: adds the \`xerj prefetch\` block for the prompt: the MCP
             xerj_search reply (ranked files, answer-ready lines), <= --prefetch-bytes
-            (6000) bytes, labelled "Verify with Read"; nothing after --prefetch-ms (3000).
+            (6000) bytes, labelled "Verify with Read"; nothing after --prefetch-ms (4000).
   compact   PostToolUse Grep: a result over 1500 chars is replaced by \`xerj rg --keep-top 3\`
             (same matches; every matching line of the first three files kept) when
             that is at least 15% smaller.
@@ -148,7 +148,7 @@ const usesBinary = (o) => BINARY.some((m) => modeHas(o, m));
 // Seconds the host waits for the hook: above the hook's own watchdog.
 const hookTimeout = (o) => {
   if (!usesBinary(o)) return 3;
-  const ms = modeHas(o, 'prefetch') ? (o.prefetchMs ?? 3000) : 0;
+  const ms = modeHas(o, 'prefetch') ? (o.prefetchMs ?? 4000) : 0;
   return Math.max(6, Math.ceil((ms + 2500) / 1000));
 };
 
@@ -184,11 +184,13 @@ function install(o, log) {
   const mcp = o.mcp === 'none' ? null : (o.mcp || detectMcp(o.projectDir));
   let nodeToolHook = true;
   if (o.mode === null) {
-    // Default: prefetch the ranked reply before the first turn and compact
-    // large Grep results; nothing is denied or rewritten. Without the binary
-    // only the advisory hint is possible.
-    o.mode = findXerj(o.xerjBin) ? 'prefetch,compact' : 'hint';
-    log(`mode ${o.mode} (default${o.mode === 'hint' ? '; no xerj binary found, so prefetch,compact is not available' : ''})`);
+    // Default: prefetch the ranked reply before the first turn; nothing is
+    // denied or rewritten. compact is opt-in: in round 3 of the agent-vs-grep
+    // benchmark (BENCH ROUND3.md) prefetch alone was as good or better on
+    // every suite but the docs corpus. Without the binary only the advisory
+    // hint is possible.
+    o.mode = findXerj(o.xerjBin) ? 'prefetch' : 'hint';
+    log(`mode ${o.mode} (default${o.mode === 'hint' ? '; no xerj binary found, so prefetch is not available' : ''})`);
   }
   if (usesBinary(o)) {
     const bin = findXerj(o.xerjBin);

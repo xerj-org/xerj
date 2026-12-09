@@ -75,9 +75,9 @@ OPTIONS:
                     marker is absent (claude, cursor, codex, opencode,
                     gemini, qwen, kiro, factory)
     --memory        opt in to project-local Claude Code session handoff (macOS/Linux)
-    --hooks         opt in to search hooks (macOS/Linux): prefetch + compact
-                    + shell guard for Claude Code, the advisory hint for Gemini
-    --mode <M>      with --hooks: prefetch,compact (Claude default), prefetch,
+    --hooks         opt in to search hooks (macOS/Linux): prefetch + shell
+                    guard for Claude Code, the advisory hint for Gemini
+    --mode <M>      with --hooks: prefetch (Claude default), prefetch,compact,
                     compact, or hint (the advisory line; Gemini's only mode)
     --no-shell-guard
                     with --hooks: leave Bash commands alone (see below)
@@ -97,11 +97,11 @@ Read tools/session-memory/README.md for limits, inspection and deletion.
 
 With --hooks, init merges hooks into .claude/settings.json. They act only when
 the loopback node catalog confirms this exact folder was indexed, and fail open.
-The default is prefetch (UserPromptSubmit adds the `xerj prefetch` block for
-the prompt: ranked files and the lines that answer, at most 6000 bytes, nothing
-after 3 s) and compact (a Grep result over 1500 bytes comes back as
-`xerj rg --keep-top 3` when that is at least 15% smaller; every matching line
-of the first three files is kept). Neither denies, redirects or rewrites a tool
+The default is prefetch: UserPromptSubmit adds the `xerj prefetch` block for
+the prompt (ranked files and the lines that answer, at most 6000 bytes, nothing
+after 4 s). Opt-in compact: a Grep result over 1500 bytes comes back as
+`xerj rg --keep-top 3` when that is at least 15% smaller (every matching line of
+the first three files is kept). Neither denies, redirects or rewrites a tool
 call. --mode hint installs the earlier advisory
 line instead: Grep/Glob or the third Read can suggest a project-scoped search,
 at most once per ten matching calls per session (up to 64 sessions retained).
@@ -158,7 +158,7 @@ fn agents_md_section() -> String {
      Index each repo under its own prefix: `xerj autoindex <folder> --prefix <name>`, then\n\
      pass the same `--prefix <name>` to `xerj search` and `xerj def` (without it they search\n\
      the default `ax` prefix). Cite file:line for anything you rely on.\n\
-     Optional hooks: `xerj init --hooks` for Claude Code (ranked lines before the first turn, compact Grep results, and a guard for `pgrep -f` wait loops that match their own shell); add `--host gemini` for Gemini CLI (after-tool hints). Add `--remove` with the same host to disable.\n\n\
+     Optional hooks: `xerj init --hooks` for Claude Code (ranked lines before the first turn, and a guard for `pgrep -f` wait loops that match their own shell); add `--host gemini` for Gemini CLI (after-tool hints). Add `--remove` with the same host to disable.\n\n\
      To find an installed skill by task, run `xerj autoindex --skills` once (it indexes\n\
      each skill folder it finds: `.claude/skills` in the home directory and in this\n\
      project, `.codex/skills`, `.agents/skills`), then\n\

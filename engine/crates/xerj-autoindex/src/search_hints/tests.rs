@@ -688,9 +688,15 @@ fn modes_parse_like_the_npm_installer() {
     let d = Modes::parse(Host::Claude, None, true).unwrap();
     assert_eq!(
         (d.prefetch, d.compact, d.hint, d.guard),
-        (true, true, false, true)
+        (true, false, false, true)
     );
-    assert_eq!(d.mode(), "prefetch,compact");
+    assert_eq!(d.mode(), "prefetch");
+    assert_eq!(
+        Modes::parse(Host::Claude, Some("compact,prefetch"), true)
+            .unwrap()
+            .mode(),
+        "prefetch,compact"
+    );
     assert_eq!(
         Modes::parse(Host::Claude, Some("hint"), false).unwrap(),
         Modes::HINT
@@ -721,6 +727,7 @@ fn default_install_owns_three_groups_and_upgrades_or_removes_cleanly() {
     install(p.path(), false, false).unwrap();
     let lines = install_default(p.path(), false).unwrap();
     assert!(lines[0].contains("prefetch (UserPromptSubmit)") && lines[0].contains("shell guard"));
+    assert!(!lines[0].contains("compact"), "compact is opt-in");
     let s = settings_of(p.path());
     assert_eq!(
         matchers(&s, "PreToolUse"),
@@ -730,8 +737,9 @@ fn default_install_owns_three_groups_and_upgrades_or_removes_cleanly() {
         s["hooks"]["PreToolUse"][0],
         foreign["hooks"]["PreToolUse"][0]
     );
-    assert_eq!(matchers(&s, "PostToolUse"), vec![json!("Grep")]);
+    assert!(matchers(&s, "PostToolUse").is_empty(), "compact is opt-in");
     assert_eq!(s["hooks"]["UserPromptSubmit"].as_array().unwrap().len(), 1);
+    assert_eq!(s["hooks"]["UserPromptSubmit"][0]["hooks"][0]["timeout"], 7);
     let cmd = s["hooks"]["UserPromptSubmit"][0]["hooks"][0]["command"]
         .as_str()
         .unwrap();
@@ -746,7 +754,7 @@ fn default_install_owns_three_groups_and_upgrades_or_removes_cleanly() {
             .unwrap();
     assert_eq!(
         (config.version, config.mode.as_deref(), config.guard),
-        (2, Some("prefetch,compact"), true)
+        (2, Some("prefetch"), true)
     );
     // Idempotent.
     let before = fs::read(p.path().join(SETTINGS)).unwrap();
@@ -754,7 +762,7 @@ fn default_install_owns_three_groups_and_upgrades_or_removes_cleanly() {
     assert_eq!(fs::read(p.path().join(SETTINGS)).unwrap(), before);
     // An edited owned group refuses removal without touching settings.
     let mut edited = settings_of(p.path());
-    edited["hooks"]["PostToolUse"][0]["matcher"] = json!("Grep|Glob");
+    edited["hooks"]["UserPromptSubmit"][0]["matcher"] = json!("x");
     fs::write(p.path().join(SETTINGS), encode(&edited).unwrap()).unwrap();
     assert!(install_default(p.path(), true).is_err());
     fs::write(p.path().join(SETTINGS), &before).unwrap();
@@ -762,9 +770,18 @@ fn default_install_owns_three_groups_and_upgrades_or_removes_cleanly() {
     assert_eq!(settings_of(p.path()), foreign);
 }
 
+/// prefetch,compact + guard: every runtime path enabled.
 fn default_project() -> tempfile::TempDir {
     let p = project();
-    install_default(p.path(), false).unwrap();
+    configure_hooks(
+        Host::Claude,
+        p.path(),
+        "http://127.0.0.1:9200",
+        (false, false),
+        Path::new("/opt/xerj"),
+        Modes::parse(Host::Claude, Some("prefetch,compact"), true).unwrap(),
+    )
+    .unwrap();
     p
 }
 fn ev(p: &Path, value: Value) -> Vec<u8> {
@@ -820,7 +837,7 @@ fn prefetch_runs_the_binary_with_the_prompt_and_budget_and_fails_open() {
             "--budget",
             "6000",
             "--timeout-ms",
-            "3000",
+            "4000",
             "--",
             "where is the WAL flushed?"
         ]
@@ -828,7 +845,7 @@ fn prefetch_runs_the_binary_with_the_prompt_and_budget_and_fails_open() {
     assert_eq!(cwd, p.path().canonicalize().unwrap());
     assert_eq!(
         (t, url.as_str()),
-        (Duration::from_millis(3700), "http://127.0.0.1:9200")
+        (Duration::from_millis(4700), "http://127.0.0.1:9200")
     );
     // Unindexed, a failing binary, an empty reply or a one-word prompt: nothing.
     assert!(

@@ -13,13 +13,14 @@
 // bracket form (`[r]un.sh`) via updatedInput, or denied with a one-line reason
 // when it cannot be rewritten safely. Every other command passes untouched.
 //
-// `prefetch`, `compact` and `rewrite` combine (`--mode prefetch,compact` is
-// what `npx xerj hooks install` picks when it finds the xerj binary):
+// `prefetch`, `compact` and `rewrite` combine (`--mode prefetch` is what
+// `npx xerj hooks install` picks when it finds the xerj binary; round 3 of
+// the agent-vs-grep benchmark found compact added nothing on top of it):
 //   * prefetch: UserPromptSubmit runs `xerj prefetch` on the prompt: the MCP
 //     xerj_search reply (file-ranked, hybrid on a trained embedder, answer-
 //     ready lines for the first files) as a labelled block of at most
 //     --prefetch-bytes (6000) bytes; nothing when it takes over --prefetch-ms
-//     (3000) ms. In the rc.106 search review, injecting this reply before
+//     (4000) ms. In the rc.106 search review, injecting this reply before
 //     the first turn cut billed input 19-41% against grep.
 //   * compact: PostToolUse Grep: a result over --budget chars is replaced by
 //     `xerj rg --keep-top 3` (same matches read from disk, ranked; the first
@@ -64,7 +65,7 @@ const BINARY_MODES = ['rewrite', 'prefetch', 'compact'];
 const PREFETCH_WATCHDOG_MS = 4500; // the modes that spawn the xerj binary
 const XERJ_RUN_MS = 3500;
 const PREFETCH_BYTES = 6000;       // `xerj prefetch --budget`
-const PREFETCH_MS = 3000;          // `xerj prefetch --timeout-ms`
+const PREFETCH_MS = 4000;          // `xerj prefetch --timeout-ms` (cold prompts took 1-3 s, round 3)
 const KEEP_TOP = 3;                // `xerj rg --keep-top`: files that keep every matching line
 
 function parseArgs(argv) {

@@ -4,24 +4,37 @@ Opt in from the project directory (macOS/Linux):
 
 ```sh
 xerj init --hooks --dry-run
-xerj init --hooks                     # Claude Code: prefetch,compact + shell guard
+xerj init --hooks                     # Claude Code: prefetch + shell guard
 xerj init --hooks --mode hint         # the earlier advisory line instead
 ```
 
 Success: init prints `enabled Claude Code search hooks: prefetch (UserPromptSubmit),
-compact (PostToolUse Grep), shell guard (PreToolUse Bash) (loopback only)`. Review the
+shell guard (PreToolUse Bash) (loopback only)`. Review the
 new groups in `.claude/settings.json`, then restart Claude Code. Ordinary init does
 not install them. This feature is separate from `xerj init --memory`; configure and
 remove the two features in separate invocations.
 
 ## Claude Code modes
 
-The default is the same as `npx xerj hooks install` (packaging/npm/xerj), and
-`--mode` takes a comma list of `prefetch` and `compact`, or `hint` alone:
+The default is `prefetch`, the same as the npm installer in packaging/npm/xerj.
+`--mode` takes a comma list of `prefetch` and `compact`, or `hint` alone.
+`compact` is opt-in. In round 3 of the agent-vs-grep benchmark
+(`benchmarks/rc106-agent-vs-grep-2026-12/ROUND3.md`: 1,128 Claude Code runs,
+blind-judged), prefetch alone was as good as or better than prefetch plus compact
+on billed input against grep:
+
+| Suite | prefetch | prefetch + compact |
+|---|---|---|
+| qa | −32% | −28% |
+| ref_qa | −33% (36/36 correct) | −22% (30/36 correct) |
+| ref_port | −7% | +3% |
+| corp_qa | −15% | −19% |
+
+corp_qa, the docs corpus, is the only suite where compact helped.
 
 | Mode | Event | What the model sees |
 |---|---|---|
-| `prefetch` | UserPromptSubmit | `additionalContext`: the `xerj prefetch` block for the prompt. That is the MCP `xerj_search` reply: files ranked, answer-ready lines for the first three, at most 6000 bytes, labelled "Verify with Read". Nothing when the binary takes over 3 s, finds no hits or fails. |
+| `prefetch` | UserPromptSubmit | `additionalContext`: the `xerj prefetch` block for the prompt. That is the MCP `xerj_search` reply: files ranked, answer-ready lines for the first three, at most 6000 bytes, labelled "Verify with Read". Nothing when the binary takes over 4 s, finds no hits or fails. The budget was 3 s. In round 3, never-seen prompts took 1–3 s, and on the largest corpus 3 of 10 hit 3 s and injected nothing. 4 s costs up to one more second before the first turn on a slow node. |
 | `compact` | PostToolUse on Grep | A Grep result over 1500 bytes is replaced (`updatedToolOutput`) by `xerj rg --keep-top 3`, when that is at least 15% smaller. The matches are the same, read from disk and ranked, and the first three files keep every matching line. Paged calls (`offset`) are left alone. |
 | `hint` | PreToolUse on Grep, Glob and the 3rd Read | One advisory line, at most once per ten matching calls (described below). |
 
