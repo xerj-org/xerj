@@ -1100,9 +1100,15 @@ pub fn tool_specs_with(include_hub: bool) -> Value {
             "name": "xerj_search",
             "description":
                 "Search a XERJ index (POST /{index}/_search). A plain-string `query` runs \
-                 the definition-first code search and returns one entry per file: `loc` \
-                 (path:match_line), `lines` (numbered snippet), `def` for a definition, \
-                 `also` for other matched lines of that file. match_line is the best-matching \
+                 the definition-first code search and returns one entry per file, ranked: \
+                 `loc` (path:match_line), `lines` (numbered `N: text` lines read from the \
+                 index), `def` for a definition, `also` for other matched lines of that file. \
+                 For the first three files `lines` holds answer-ready lines: in code, the \
+                 declaration and best-matching lines of the definitions that contain the \
+                 query's words (up to 8, 4, 3 definitions); in prose, short windows (4, 3, 2). \
+                 Entries 4-5 keep a short snippet; later ones only their cited line. Verify \
+                 with Read before relying on a line. `size` counts files (default 10), like \
+                 `xerj search -k`. match_line is the best-matching \
                  source line and match_lines (verbose) lists every matched line; both are \
                  omitted when no term is located. When the node's embedder is a real model \
                  (neural or proxy), a sentence-like query also runs semantic kNN over the \
@@ -1137,7 +1143,7 @@ pub fn tool_specs_with(include_hub: bool) -> Value {
                         "description": "An ES query-DSL clause (bool, filter, knn, match_all...) \
                          instead of `query`. Engine order kept."
                     },
-                    "size": { "type": "integer", "description": "Max hits (files, for a compact reply). Default 10." },
+                    "size": { "type": "integer", "description": "Max entries; a compact (plain-string) reply counts files, as `xerj search -k` does. Default 10." },
                     "from": { "type": "integer", "description": "Offset for pagination." },
                     "sort": { "description": "ES sort clause (array or object)." },
                     "_source": { "description": "Source filtering (bool, field, or {includes,excludes})." },
