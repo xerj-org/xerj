@@ -67916,7 +67916,16 @@ fn collect_date_docs_leaves<'q>(
                     _ => collect_date_docs_leaves(c, fields, out),
                 }
             }
-            for c in must.iter().chain(should).chain(must_not) {
+            // A numeric `range` in `must_not` resolves in ANY bool: negating
+            // its exact match set is exact (see the `Bool` arm of
+            // `query_node_to_fts_projected`).
+            for c in must_not {
+                match range_docs_key(c) {
+                    Some((field, _)) if fields.ranges.contains(field) => out.push((c, true)),
+                    _ => collect_date_docs_leaves(c, fields, out),
+                }
+            }
+            for c in must.iter().chain(should) {
                 collect_date_docs_leaves(c, fields, out);
             }
         }
@@ -68568,6 +68577,23 @@ fn query_node_to_fts_projected(
             queries,
             tie_breaker,
         } => {
+            // Same as a `should` child: a superset child would score (and
+            // win the max) for docs it does not match.
+            if queries.len() > 1
+                && queries.iter().any(|c| {
+                    bool_has_nonprojectable_nonscoring(
+                        c,
+                        text_fields,
+                        exact_fields,
+                        keyword_fields,
+                        binding,
+                        pinned,
+                        date_docs,
+                    )
+                })
+            {
+                return None;
+            }
             let children: Vec<FtsQuery> = queries
                 .iter()
                 .filter_map(|c| {
@@ -68740,6 +68766,25 @@ fn query_node_to_fts_projected(
                 if should_leaf_targets_unmapped_field(sub, text_fields, exact_fields) {
                     continue;
                 }
+                // A `should` child that skipped a residual `filter`/`must_not`
+                // projects a SUPERSET of its matches. The residual gate only
+                // re-tests membership of the WHOLE query, so a doc that
+                // matches through another clause keeps this child's score
+                // (and its `minimum_should_match` vote) without matching it:
+                // `should:[multi_match, constant_score{bool{filter:[match],
+                // must_not:[range]}, boost:1000}]` scored an excluded doc
+                // +1000. Decline; the stored scan answers the whole bool.
+                if bool_has_nonprojectable_nonscoring(
+                    sub,
+                    text_fields,
+                    exact_fields,
+                    keyword_fields,
+                    binding,
+                    pinned,
+                    date_docs,
+                ) {
+                    return None;
+                }
                 // A `should` clause that can't be projected to FTS (e.g.
                 // MatchPhrase over indexed phrases) must NOT be silently
                 // dropped — dropping it makes the bool LESS permissive and
@@ -68761,6 +68806,17 @@ fn query_node_to_fts_projected(
             // `must_not` children that don't project are similar: dropping
             // a must_not relaxes the filter, which is wrong.
             for sub in must_not {
+                // A numeric `range` exclusion projects as its exact
+                // doc-values match set, in any bool. Skipped as a residual,
+                // it left the clause a SUPERSET of its matches, which the
+                // residual gate cannot correct inside a `should` (see the
+                // `should` loop above). A segment without the set declines
+                // the projection (`?`): the probe counted the exclusion as
+                // projected, so the gate is off for it.
+                if date_docs.covers_range(sub) {
+                    bool_q = bool_q.must_not(date_docs.resolve_range(sub)?);
+                    continue;
+                }
                 // #361: like `filter`, a non-projecting `must_not` child is a
                 // non-scoring residual — skip it (don't `?`-abort); the
                 // `residual_gate` pass in `search` re-excludes it via
@@ -69286,7 +69342,8 @@ fn bool_has_nonprojectable_nonscoring(
             let gated_filters = filter
                 .iter()
                 .filter(|sub| !(ranges_as_doc_sets && date_docs.covers_range(sub)));
-            for sub in gated_filters.chain(must_not.iter()) {
+            let gated_must_not = must_not.iter().filter(|sub| !date_docs.covers_range(sub));
+            for sub in gated_filters.chain(gated_must_not) {
                 if query_node_to_fts_projected(
                     sub,
                     text_fields,
@@ -69326,6 +69383,19 @@ fn bool_has_nonprojectable_nonscoring(
             pinned,
             date_docs,
         ),
+        // The projection walks `dis_max` children too, so a residual inside
+        // one is skipped the same way and must arm the gate.
+        QueryNode::DisMax { queries, .. } => queries.iter().any(|c| {
+            bool_has_nonprojectable_nonscoring(
+                c,
+                text_fields,
+                exact_fields,
+                keyword_fields,
+                binding,
+                pinned,
+                date_docs,
+            )
+        }),
         _ => false,
     }
 }
@@ -72571,6 +72641,76 @@ mod fts_projection_tests {
 
     fn kw(names: &[&str]) -> std::collections::HashSet<String> {
         names.iter().map(|s| s.to_string()).collect()
+    }
+
+    fn must_not_range_in_should() -> QueryNode {
+        xerj_query::parse_query(&serde_json::json!({"bool": {"should": [
+            {"match": {"t": "alpha"}},
+            {"constant_score": {"boost": 1000, "filter": {"bool": {
+                "filter": [{"match": {"t": "beta"}}],
+                "must_not": [{"range": {"n": {"gt": 8000}}}]
+            }}}}
+        ]}}))
+        .expect("parse")
+    }
+
+    /// A `should` child whose projection skipped a residual (`must_not`
+    /// `range`, no postings) is a superset of its matches; kept, it scored
+    /// excluded docs that matched through the other `should`. The projection
+    /// must decline so the stored scan answers.
+    #[test]
+    fn should_child_with_skipped_residual_declines() {
+        let q = must_not_range_in_should();
+        assert!(
+            query_node_to_fts(&q, &["t".to_string()], &kw(&[])).is_none(),
+            "a superset `should` child must not project"
+        );
+        // Same through `dis_max`.
+        let QueryNode::Bool { should, .. } = &q else {
+            unreachable!()
+        };
+        let dm = QueryNode::DisMax {
+            queries: should.clone(),
+            tie_breaker: 0.0,
+        };
+        assert!(query_node_to_fts(&dm, &["t".to_string()], &kw(&[])).is_none());
+    }
+
+    /// With doc values for `n`, the `must_not` range projects as its exact
+    /// match set, so the bool stays on the FTS path with no residual.
+    #[test]
+    fn must_not_numeric_range_projects_as_doc_set() {
+        let q = must_not_range_in_should();
+        let fields = DocSetFields {
+            dates: HashSet::new(),
+            ranges: ["n".to_string()].into_iter().collect(),
+        };
+        let text = ["t".to_string()];
+        let none = kw(&[]);
+        let binding = SegmentAnalyzerBinding::Standard(&EMPTY_FIELD_ANALYZERS);
+        let probe = DateDocs::Probe(&fields);
+        assert!(
+            query_node_to_fts_projected(&q, &text, &none, &none, binding, None, probe).is_some()
+        );
+        assert!(!bool_has_nonprojectable_nonscoring(
+            &q, &text, &none, &none, binding, None, probe
+        ));
+        let mut leaves = Vec::new();
+        collect_date_docs_leaves(&q, &fields, &mut leaves);
+        assert_eq!(leaves.len(), 1, "the must_not range is collected");
+        assert!(leaves[0].1, "as a range (not date) leaf");
+    }
+
+    /// Unchanged: beside a `must`, a skipped `must_not` is still a gated
+    /// residual of the top-level bool (exact membership, no score effect).
+    #[test]
+    fn top_level_must_not_range_beside_must_still_projects() {
+        let q = xerj_query::parse_query(&serde_json::json!({"bool": {
+            "must": [{"match": {"t": "alpha"}}],
+            "must_not": [{"range": {"n": {"gt": 8000}}}]
+        }}))
+        .expect("parse");
+        assert!(query_node_to_fts(&q, &["t".to_string()], &kw(&[])).is_some());
     }
 
     /// Text-field behavior is UNCHANGED: a multi-token match query on a
