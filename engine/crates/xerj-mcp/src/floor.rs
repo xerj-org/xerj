@@ -23,16 +23,24 @@
 //!    ranked search and runs beside it under a deadline ([`DEADLINE_MS`]);
 //!    a folder too large for that is used as far as the walk got.
 //! 3. **Rank.** Each file scores the rarity (`ln(1 + N/df)`) of the terms
-//!    it contains, so a file holding the rare words beats one holding many
-//!    common ones; `coverage` is the share of the query's rarity mass a
-//!    file holds.
+//!    it holds *together* — within [`SPAN`] lines, or on one line of a
+//!    record file (JSONL/CSV/TSV) — plus [`SCATTERED`] of the rarity of
+//!    terms it holds only apart, times a small bonus for its number of
+//!    matching lines (so a one-word query orders files like `rg -c`). A
+//!    file holding the rare words beats one holding many common ones, and a
+//!    word list or data dump that holds every word on unrelated lines no
+//!    longer beats the function or record about all of them. `coverage` is
+//!    the share of the query's rarity mass a file holds anywhere, `window`
+//!    the share it holds together.
 //! 4. **Fuse** ([`fuse`]). The ranked reply keeps its first [`KEEP`]
 //!    files; then literal files that hold at least [`STRONG`] of the
 //!    rarity mass and ranked reply files alternate, literal first, up to
-//!    the page. When the ranked first file holds none of what the best
-//!    literal file holds (coverage lower by more than [`PROMOTE`]), the
-//!    literal file goes first. Files that fall off the page are listed in
-//!    `more` as locators.
+//!    the page. The best literal file goes first when the ranked first file
+//!    holds none of what it holds (coverage lower by more than
+//!    [`PROMOTE`]), or when it holds the words together ([`WINDOW_FULL`])
+//!    and the ranked first file holds them only apart (window share lower
+//!    by more than [`WINDOW_PROMOTE`]). Files that fall off the page are
+//!    listed in `more` as locators.
 //! 5. **Show the line** ([`annotate`]). Every file entry that has a
 //!    literal match shows its best matching line (the one holding the
 //!    rarest terms) as `N: text` if it was not already on screen, and a
@@ -67,12 +75,25 @@ pub(crate) const KEEP: usize = 3;
 /// Literal files considered for the page.
 pub(crate) const LITERAL_FILES: usize = 7;
 /// Coverage a literal file needs to take a slot on the page.
-pub(crate) const STRONG: f64 = 0.8;
+pub(crate) const STRONG: f64 = 0.7;
 /// How much more coverage the best literal file needs than the ranked
 /// first file to be put first.
 pub(crate) const PROMOTE: f64 = 0.5;
+/// Window share (terms together) the best literal file needs to be put
+/// first over a ranked first file that holds them apart ...
+pub(crate) const WINDOW_FULL: f64 = 0.8;
+/// ... by at least this much more window share.
+pub(crate) const WINDOW_PROMOTE: f64 = 0.3;
 /// Coverage a line needs to be added to an entry as its literal line.
 pub(crate) const LINE_COVERAGE: f64 = 0.4;
+/// Lines within which query terms count as occurring together.
+pub(crate) const SPAN: usize = 30;
+/// Weight of a term the file holds only outside its best window.
+pub(crate) const SCATTERED: f64 = 0.35;
+/// Extensions of record files (one record per line).
+const RECORD_EXT: &[&str] = &[".jsonl", ".ndjson", ".csv", ".tsv"];
+/// Locators a literal-only reply lists after its page.
+const REPLY_MORE: usize = 10;
 /// Most query terms matched on disk.
 const MAX_TERMS: usize = 12;
 /// Longest line shown, in characters (the compact reply's limit).
@@ -174,9 +195,17 @@ pub(crate) fn literal_terms(query: &str) -> Terms {
 pub(crate) struct LitFile {
     pub path: String,
     pub score: f64,
+    /// Share of the query's rarity mass anywhere in the file.
     pub coverage: f64,
+    /// Share of it within one window ([`SPAN`] lines; one line of a record
+    /// file).
+    pub window: f64,
     /// `(line, coverage, text)` of the best lines, best first.
     pub best: Vec<(usize, f64, String)>,
+    /// Matching lines (records, for a record file): `rg -c`'s count.
+    pub count: usize,
+    /// A matching line is a definition (`fn`, `struct`, `class`, ...).
+    pub def: bool,
 }
 
 /// What the literal leg found for one query.
@@ -186,6 +215,9 @@ pub(crate) struct Literal {
     pub files: Vec<LitFile>,
     pub truncated: bool,
     pub terms: Vec<String>,
+    /// The query is one token or one quoted span: an identifier, a config
+    /// key, a record id (see [`fuse`]'s identifier page).
+    pub single: bool,
 }
 
 impl Literal {
@@ -194,7 +226,57 @@ impl Literal {
     }
 }
 
+/// Is `path` a record file: one record per line (JSON Lines, CSV, TSV)?
+/// Its unit of evidence is the line, not a window of lines.
+pub(crate) fn is_record_file(path: &str) -> bool {
+    let lower = path.to_ascii_lowercase();
+    RECORD_EXT.iter().any(|e| lower.ends_with(e))
+}
+
+/// Best rarity mass of the terms that occur together within `span` lines
+/// of each other (`span` 0: on one line). `lines` is `(line, has[term])`
+/// in line order.
+fn window_mass(lines: &[(usize, Vec<bool>)], idf: &[f64], span: usize) -> f64 {
+    let mut count = vec![0usize; idf.len()];
+    let mut mass = 0.0f64;
+    let mut best = 0.0f64;
+    let mut lo = 0;
+    for (num, has) in lines {
+        for (i, h) in has.iter().enumerate() {
+            if *h {
+                if count[i] == 0 {
+                    mass += idf[i];
+                }
+                count[i] += 1;
+            }
+        }
+        while lines[lo].0 + span < *num {
+            for (i, h) in lines[lo].1.iter().enumerate() {
+                if *h {
+                    count[i] -= 1;
+                    if count[i] == 0 {
+                        mass -= idf[i];
+                    }
+                }
+            }
+            lo += 1;
+        }
+        if mass > best {
+            best = mass;
+        }
+    }
+    best
+}
+
 /// Score a walk's matches. `n` is the number of files the walk opened.
+///
+/// A file's evidence is the rarity mass of the terms that occur *together*
+/// — within [`SPAN`] lines, or on one line of a record file — plus
+/// [`SCATTERED`] of the mass of terms it holds only elsewhere, times a
+/// small bonus for the number of matching lines (rg -c's count, so a
+/// one-term query orders files the way `rg -c` does). A word list or a
+/// data dump that holds every query word on unrelated lines no longer
+/// outranks the function or record that holds them all.
 pub(crate) fn rank(
     hits: Vec<(String, Vec<(usize, String)>)>,
     t: &Terms,
@@ -215,7 +297,8 @@ pub(crate) fn rank(
     // Per file: lines matching each term; per line: which terms.
     let mut per_file: Vec<(String, Vec<usize>, Vec<(usize, Vec<bool>, String)>)> = Vec::new();
     let mut df = vec![0usize; needles.len()];
-    for (path, lines) in hits {
+    for (path, mut lines) in hits {
+        lines.sort_by_key(|(n, _)| *n);
         let mut counts = vec![0usize; needles.len()];
         let mut marked = Vec::with_capacity(lines.len());
         for (num, text) in lines {
@@ -225,6 +308,9 @@ pub(crate) fn rank(
                 text.clone()
             };
             let has: Vec<bool> = needles.iter().map(|n| hay.contains(n.as_str())).collect();
+            if !has.iter().any(|h| *h) {
+                continue;
+            }
             for (i, h) in has.iter().enumerate() {
                 if *h {
                     counts[i] += 1;
@@ -253,15 +339,21 @@ pub(crate) fn rank(
     let mass: f64 = idf.iter().sum::<f64>().max(f64::MIN_POSITIVE);
     let mut files: Vec<LitFile> = per_file
         .into_iter()
+        .filter(|(_, _, marked)| !marked.is_empty())
         .map(|(path, counts, marked)| {
-            let mut score = 0.0;
-            let mut cov = 0.0;
-            for (i, &c) in counts.iter().enumerate() {
-                if c > 0 {
-                    score += idf[i] * (1.0 + 0.15 * (c as f64).ln());
-                    cov += idf[i];
-                }
-            }
+            let fmass: f64 = counts
+                .iter()
+                .zip(&idf)
+                .filter(|(c, _)| **c > 0)
+                .map(|(_, w)| w)
+                .sum();
+            let span = if is_record_file(&path) { 0 } else { SPAN };
+            let shape: Vec<(usize, Vec<bool>)> =
+                marked.iter().map(|(n, h, _)| (*n, h.clone())).collect();
+            let wmass = window_mass(&shape, &idf, span).min(fmass);
+            let score =
+                (wmass + SCATTERED * (fmass - wmass)) * (1.0 + 0.15 * (marked.len() as f64).ln());
+            let count = marked.len();
             let mut lines: Vec<(usize, f64, bool, String)> = marked
                 .into_iter()
                 .map(|(num, has, text)| {
@@ -281,11 +373,15 @@ pub(crate) fn rank(
                     .then(b.2.cmp(&a.2))
                     .then(a.0.cmp(&b.0))
             });
+            let def = lines.iter().any(|l| l.2);
             lines.truncate(ADDED_LINES);
             LitFile {
+                count,
+                def,
                 path,
                 score,
-                coverage: cov / mass,
+                coverage: fmass / mass,
+                window: wmass / mass,
                 best: lines.into_iter().map(|(n, c, _, t)| (n, c, t)).collect(),
             }
         })
@@ -300,7 +396,66 @@ pub(crate) fn rank(
         files,
         truncated,
         terms: t.terms.clone(),
+        single: false,
     }
+}
+
+/// Is `query` one token (or one quoted/backticked span) — the form an agent
+/// types for an identifier, a config key or a record id?
+pub(crate) fn single_token(query: &str) -> bool {
+    let q = query.trim();
+    let unq = q
+        .strip_prefix('"')
+        .and_then(|r| r.strip_suffix('"'))
+        .or_else(|| q.strip_prefix('`').and_then(|r| r.strip_suffix('`')));
+    match unq {
+        Some(inner) => !inner.trim().is_empty() && !inner.contains(['"', '`']),
+        None => !q.is_empty() && !q.contains(char::is_whitespace),
+    }
+}
+
+/// Where a file holding an identifier sorts on the identifier page: a
+/// definition, then other source, then tests and docs, then record files
+/// (by matching records).
+fn identifier_class(f: &LitFile) -> u8 {
+    let p = f.path.to_ascii_lowercase();
+    if is_record_file(&p) {
+        return 3;
+    }
+    let testish = p.contains("/tests/")
+        || p.contains("/test/")
+        || p.starts_with("tests/")
+        || p.starts_with("test/")
+        || p.contains("_test.")
+        || p.contains("/test_")
+        || p.contains(".test.")
+        || p.contains("/benches/");
+    let docish = p.ends_with(".md")
+        || p.ends_with(".txt")
+        || p.ends_with(".rst")
+        || p.ends_with(".html")
+        || p.contains("/docs/")
+        || p.starts_with("docs/");
+    if f.def && !testish && !docish {
+        0
+    } else if !testish && !docish {
+        1
+    } else {
+        2
+    }
+}
+
+/// Literal files of an identifier query in page order ([`identifier_class`],
+/// then matching lines, then path).
+fn identifier_order(files: &[LitFile]) -> Vec<&LitFile> {
+    let mut v: Vec<&LitFile> = files.iter().collect();
+    v.sort_by(|a, b| {
+        identifier_class(a)
+            .cmp(&identifier_class(b))
+            .then(b.count.cmp(&a.count))
+            .then(a.path.cmp(&b.path))
+    });
+    v
 }
 
 /// Walk `roots` for `t` until `deadline`. Paths come back relative to the
@@ -360,13 +515,23 @@ pub(crate) fn spawn(
         if t.terms.is_empty() {
             return None;
         }
-        let roots =
-            xerj_autoindex::staleness::fetch_folder_roots(&url, api_key.as_deref(), &prefix)?;
-        let mut dirs: Vec<String> = roots
-            .into_values()
-            .map(|r| r.trim().to_string())
-            .filter(|r| std::path::Path::new(r).is_dir())
-            .collect();
+        let mut dirs: Vec<String> = match cached_roots(&url, &prefix) {
+            Some(d) => d,
+            None => {
+                let roots = xerj_autoindex::staleness::fetch_folder_roots(
+                    &url,
+                    api_key.as_deref(),
+                    &prefix,
+                )?;
+                let d: Vec<String> = roots
+                    .into_values()
+                    .map(|r| r.trim().to_string())
+                    .filter(|r| std::path::Path::new(r).is_dir())
+                    .collect();
+                store_roots(&url, &prefix, &d);
+                d
+            }
+        };
         dirs.sort();
         dirs.dedup();
         // A root inside another root is walked once, by its parent.
@@ -378,8 +543,80 @@ pub(crate) fn spawn(
         if dirs.is_empty() {
             return None;
         }
-        scan(&dirs, &t, deadline)
+        let mut lit = scan(&dirs, &t, deadline)?;
+        lit.single = single_token(&query);
+        Some(lit)
     })
+}
+
+/// How long a cached folder-root list is trusted (seconds).
+const ROOTS_TTL_S: u64 = 600;
+
+/// `<cache>/xerj/rg-floor/<hash of url and prefix>.json`.
+fn roots_cache_path(url: &str, prefix: &str) -> Option<std::path::PathBuf> {
+    let base = std::env::var_os("XDG_CACHE_HOME")
+        .filter(|v| !v.is_empty())
+        .map(std::path::PathBuf::from)
+        .or_else(|| {
+            std::env::var_os("HOME")
+                .filter(|v| !v.is_empty())
+                .map(|h| std::path::PathBuf::from(h).join(".cache"))
+        })?;
+    // FNV-1a: a stable file name, no dependency.
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    for b in url
+        .trim_end_matches('/')
+        .bytes()
+        .chain([0u8])
+        .chain(prefix.bytes())
+    {
+        h ^= u64::from(b);
+        h = h.wrapping_mul(0x0100_0000_01b3);
+    }
+    Some(
+        base.join("xerj")
+            .join("rg-floor")
+            .join(format!("{h:016x}.json")),
+    )
+}
+
+/// The folder roots of `prefix` read from the catalog in the last
+/// [`ROOTS_TTL_S`] seconds, when every one still exists. A prefetch on a
+/// loaded node then starts its walk at once instead of waiting on a catalog
+/// search that can take longer than the prefetch's whole time budget.
+fn cached_roots(url: &str, prefix: &str) -> Option<Vec<String>> {
+    let path = roots_cache_path(url, prefix)?;
+    let age = std::fs::metadata(&path)
+        .ok()?
+        .modified()
+        .ok()?
+        .elapsed()
+        .ok()?;
+    if age.as_secs() > ROOTS_TTL_S {
+        return None;
+    }
+    let dirs: Vec<String> = serde_json::from_slice(&std::fs::read(&path).ok()?).ok()?;
+    (!dirs.is_empty() && dirs.iter().all(|d| std::path::Path::new(d).is_dir())).then_some(dirs)
+}
+
+/// Remember `dirs` for [`cached_roots`]; failures are ignored (the cache is
+/// an optimisation).
+fn store_roots(url: &str, prefix: &str, dirs: &[String]) {
+    if dirs.is_empty() {
+        return;
+    }
+    let Some(path) = roots_cache_path(url, prefix) else {
+        return;
+    };
+    if let Some(dir) = path.parent() {
+        if std::fs::create_dir_all(dir).is_err() {
+            return;
+        }
+    }
+    let tmp = path.with_extension(format!("tmp{}", std::process::id()));
+    if std::fs::write(&tmp, json!(dirs).to_string()).is_ok() {
+        let _ = std::fs::rename(&tmp, &path);
+    }
 }
 
 /// `(path, line)` of a compact entry's `loc`.
@@ -445,18 +682,24 @@ fn literal_entry(f: &LitFile, terms: &[String]) -> Value {
 /// A compact reply made of the literal leg alone (`"search": "literal"`):
 /// what `xerj prefetch` prints when the ranked search missed its budget.
 pub(crate) fn reply(lit: &Literal, page: usize) -> Value {
-    let hits: Vec<Value> = lit
-        .files
+    // An identifier that few files hold: definition first (the page the
+    // ranked reply would build); otherwise the literal order (rg -c's for
+    // one word).
+    let order: Vec<&LitFile> = if lit.single && lit.files.len() <= page {
+        identifier_order(&lit.files)
+    } else {
+        lit.files.iter().collect()
+    };
+    let hits: Vec<Value> = order
         .iter()
         .take(page)
         .map(|f| literal_entry(f, &lit.terms))
         .collect();
     // The next files as bare locators: cheap, and rg would have listed them.
-    let more: Vec<Value> = lit
-        .files
+    let more: Vec<Value> = order
         .iter()
         .skip(page)
-        .take(LITERAL_FILES)
+        .take(REPLY_MORE)
         .map(|f| match f.best.first() {
             Some((n, _, _)) => json!(format!("{}:{n}", f.path)),
             None => json!(f.path),
@@ -480,6 +723,11 @@ pub(crate) fn fuse(value: &mut Value, lit: &Literal, page: usize) -> usize {
     };
     let mut ranked: Vec<Value> = std::mem::take(hits);
     let path_of = |e: &Value| loc_parts(e).map(|(p, _)| p);
+    if lit.single && !lit.truncated {
+        let (out, added) = identifier_page(ranked, lit, page);
+        finish(value, out, page);
+        return added;
+    }
     let mut added = 0;
     let cov = |p: &Option<String>| {
         p.as_deref()
@@ -491,7 +739,18 @@ pub(crate) fn fuse(value: &mut Value, lit: &Literal, page: usize) -> usize {
     if !lit.truncated {
         let top = &lit.files[0];
         let first_cov = ranked.first().map(|e| cov(&path_of(e))).unwrap_or(0.0);
-        if top.coverage > first_cov + PROMOTE {
+        let first_window = ranked
+            .first()
+            .and_then(|e| path_of(e))
+            .and_then(|p| lit.get(&p))
+            .map_or(0.0, |f| f.window);
+        // The ranked first file lacks the query's words (coverage), or holds
+        // them only apart while the literal file holds them together in one
+        // window or record (a JSONL dump that mentions every word in
+        // unrelated records vs the record that is about all of them).
+        let together =
+            top.window + 1e-9 >= WINDOW_FULL && top.window > first_window + WINDOW_PROMOTE;
+        if top.coverage > first_cov + PROMOTE || together {
             let at = ranked
                 .iter()
                 .position(|e| path_of(e).as_deref() == Some(top.path.as_str()));
@@ -548,6 +807,78 @@ pub(crate) fn fuse(value: &mut Value, lit: &Literal, page: usize) -> usize {
             on_page(&mut out, e);
         }
     }
+    finish(value, out, page);
+    added
+}
+
+/// The page of an identifier query (one token, [`Literal::single`]). `rg`'s
+/// first page holds every file that contains the token when ten or fewer
+/// do, so this page does too: the ranked files holding it (XERJ's order),
+/// then the literal files the ranker missed ([`identifier_order`]), then
+/// ranked files that do not hold it. When more than `page` files hold it,
+/// the literal files go in `rg -c` order (most matching lines first) and
+/// alternate with the ranked files holding it after the ranked head; ranked
+/// files without the token still come last.
+fn identifier_page(ranked: Vec<Value>, lit: &Literal, page: usize) -> (Vec<Value>, usize) {
+    let path_of = |e: &Value| loc_parts(e).map(|(p, _)| p);
+    let holds = |e: &Value| path_of(e).is_some_and(|p| lit.get(&p).is_some());
+    let (with, without): (Vec<Value>, Vec<Value>) = ranked.into_iter().partition(holds);
+    let on = |v: &[Value], p: &str| v.iter().any(|e| path_of(e).as_deref() == Some(p));
+    let mut added = 0;
+    let mut out: Vec<Value> = Vec::new();
+    if lit.files.len() <= page {
+        out.extend(with);
+        for f in identifier_order(&lit.files) {
+            if !on(&out, &f.path) {
+                out.push(literal_entry(f, &lit.terms));
+                added += 1;
+            }
+        }
+    } else {
+        let mut with = std::collections::VecDeque::from(with);
+        for _ in 0..KEEP {
+            if let Some(e) = with.pop_front() {
+                out.push(e);
+            }
+        }
+        // rg -c order: most matching lines first.
+        let mut by_count: Vec<&LitFile> = lit.files.iter().collect();
+        by_count.sort_by(|a, b| b.count.cmp(&a.count).then(a.path.cmp(&b.path)));
+        let mut lq: std::collections::VecDeque<&LitFile> = by_count
+            .into_iter()
+            .filter(|f| !on(&out, &f.path))
+            .collect();
+        while out.len() < page && (!lq.is_empty() || !with.is_empty()) {
+            if let Some(f) = lq.pop_front() {
+                match with
+                    .iter()
+                    .position(|e| path_of(e).as_deref() == Some(f.path.as_str()))
+                {
+                    Some(i) => out.extend(with.remove(i)),
+                    None => {
+                        out.push(literal_entry(f, &lit.terms));
+                        added += 1;
+                    }
+                }
+            }
+            if let Some(e) = with.pop_front() {
+                if !path_of(&e).is_some_and(|p| on(&out, &p)) {
+                    out.push(e);
+                }
+            }
+        }
+        out.extend(with);
+    }
+    for e in without {
+        if !path_of(&e).is_some_and(|p| on(&out, &p)) {
+            out.push(e);
+        }
+    }
+    (out, added)
+}
+
+/// Cut `out` to `page` into `value`'s hits; the rest joins `more`.
+fn finish(value: &mut Value, mut out: Vec<Value>, page: usize) {
     let mut more: Vec<Value> = Vec::new();
     if out.len() > page {
         for e in out.drain(page..) {
@@ -568,7 +899,6 @@ pub(crate) fn fuse(value: &mut Value, lit: &Literal, page: usize) -> usize {
             obj.insert("more".into(), json!(all));
         }
     }
-    added
 }
 
 /// The line numbers a compact entry already shows or cites.
@@ -655,11 +985,15 @@ mod tests {
                     path: p.to_string(),
                     score: *s,
                     coverage: *c,
+                    window: *c,
                     best: vec![(*n, *c, t.to_string())],
+                    count: 1,
+                    def: false,
                 })
                 .collect(),
             truncated: false,
             terms: terms.iter().map(|s| s.to_string()).collect(),
+            single: false,
         }
     }
 
@@ -826,6 +1160,229 @@ mod tests {
             v["more"],
             json!(["f8.rs:9", "f9.rs:10", "f10.rs:11", "f11.rs:12"])
         );
+    }
+
+    /// A word list holds every query word, one per line; the function that
+    /// holds them together ranks above it, and only it counts as `window`.
+    #[test]
+    fn words_held_together_outrank_words_held_apart() {
+        let t = Terms {
+            terms: vec!["block".into(), "reader".into(), "offset".into()],
+            ignore_case: true,
+        };
+        let mut words: Vec<(usize, String)> = vec![
+            (100, "block".into()),
+            (5000, "offset".into()),
+            (9000, "reader".into()),
+        ];
+        words.extend((0..40).map(|i| (200 + i, format!("blocks{i}"))));
+        let hits = vec![
+            ("english_words.txt".to_string(), words),
+            (
+                "src/block_reader.rs".to_string(),
+                vec![
+                    (10, "/// Reads a block at an offset.".to_string()),
+                    (12, "pub struct BlockReader {".to_string()),
+                ],
+            ),
+        ];
+        let l = rank(hits, &t, 50, false);
+        assert_eq!(l.files[0].path, "src/block_reader.rs");
+        assert!((l.files[0].window - 1.0).abs() < 1e-9);
+        let words = l.get("english_words.txt").unwrap();
+        assert!((words.coverage - 1.0).abs() < 1e-9);
+        assert!(words.window < 0.5, "{}", words.window);
+    }
+
+    /// Record files: the terms must share one line (one record).
+    #[test]
+    fn a_record_file_counts_terms_on_one_record() {
+        let t = Terms {
+            terms: vec!["drilldowns".into(), "h5vxwl".into()],
+            ignore_case: true,
+        };
+        let hits = vec![
+            (
+                "raw.jsonl".to_string(),
+                vec![
+                    (1, "{\"t\":\"drilldowns\"}".to_string()),
+                    (2, "{\"id\":\"h5vxwl\"}".to_string()),
+                ],
+            ),
+            (
+                "pointers.jsonl".to_string(),
+                vec![(7, "{\"id\":\"h5vxwl\",\"t\":\"Drilldowns\"}".to_string())],
+            ),
+        ];
+        let l = rank(hits, &t, 10, false);
+        assert_eq!(l.files[0].path, "pointers.jsonl");
+        assert!(l.get("raw.jsonl").unwrap().window < 0.9);
+        assert!(is_record_file("a/B.JSONL") && is_record_file("x.csv") && !is_record_file("a.md"));
+    }
+
+    /// The ranked first file holds every word but apart; the literal file
+    /// holding them in one record goes first.
+    #[test]
+    fn a_file_holding_the_words_together_goes_first() {
+        let mut v = json!({"hits": [
+            {"loc": "sources/raw.jsonl:4", "lines": "4: x"},
+            {"loc": "notes.md:1", "lines": "1: y"},
+        ]});
+        let mut l = lit(
+            &[
+                ("cat/pointers.jsonl", 9.0, 1.0, 12, "{rec}"),
+                ("sources/raw.jsonl", 8.0, 1.0, 4, "x"),
+            ],
+            &["alpha", "beta"],
+        );
+        l.files[1].window = 0.4;
+        fuse(&mut v, &l, 10);
+        assert_eq!(v["hits"][0]["loc"], "cat/pointers.jsonl:12");
+        // Held together by both: the ranked order stands.
+        let mut v = json!({"hits": [{"loc": "sources/raw.jsonl:4"}, {"loc": "notes.md:1"}]});
+        l.files[1].window = 1.0;
+        fuse(&mut v, &l, 10);
+        assert_eq!(v["hits"][0]["loc"], "sources/raw.jsonl:4");
+    }
+
+    fn idfile(path: &str, count: usize, def: bool) -> LitFile {
+        LitFile {
+            path: path.into(),
+            score: count as f64,
+            coverage: 1.0,
+            window: 1.0,
+            best: vec![(count, 1.0, format!("x {path}"))],
+            count,
+            def,
+        }
+    }
+
+    #[test]
+    fn single_token_is_one_word_or_one_quoted_span() {
+        assert!(single_token("insert_config_t"));
+        assert!(single_token(" gh-es-43194 "));
+        assert!(single_token("\"refresh interval\""));
+        assert!(single_token("`a b`"));
+        assert!(!single_token("memtable rotate"));
+        assert!(!single_token(""));
+    }
+
+    /// rg's page holds every file with the token when <= 10 do; so does
+    /// ours: ranked holders first, then the missed ones (definition, source,
+    /// tests/docs, records), then ranked files without the token.
+    #[test]
+    fn an_identifier_in_few_files_puts_every_file_on_the_page() {
+        let ranked: Vec<Value> = (0..10)
+            .map(|i| json!({"loc": format!("noise{i}.rs:1"), "lines": "1: x"}))
+            .collect();
+        let mut v = json!({"hits": ranked});
+        v["hits"][4] = json!({"loc": "src/use.rs:9", "lines": "9: x"});
+        let mut l = Literal {
+            files: vec![
+                idfile("data/pointers.jsonl", 9, false),
+                idfile("src/use.rs", 5, false),
+                idfile("tests/t.rs", 4, false),
+                idfile("src/def.rs", 1, true),
+                idfile("docs/a.md", 2, false),
+            ],
+            terms: vec!["KEY_X".into()],
+            single: true,
+            ..Default::default()
+        };
+        fuse(&mut v, &l, 10);
+        let locs: Vec<String> = v["hits"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|e| {
+                e["loc"]
+                    .as_str()
+                    .unwrap()
+                    .split(':')
+                    .next()
+                    .unwrap()
+                    .to_string()
+            })
+            .collect();
+        assert_eq!(
+            &locs[..5],
+            [
+                "src/use.rs",
+                "src/def.rs",
+                "tests/t.rs",
+                "docs/a.md",
+                "data/pointers.jsonl"
+            ]
+        );
+        assert_eq!(
+            &locs[5..],
+            [
+                "noise0.rs",
+                "noise1.rs",
+                "noise2.rs",
+                "noise3.rs",
+                "noise5.rs"
+            ]
+        );
+        // Not a single token: the ordinary fusion keeps the ranked head.
+        l.single = false;
+        let mut v = json!({"hits": [{"loc": "noise0.rs:1", "lines": "1: x"}]});
+        fuse(&mut v, &l, 10);
+        assert_ne!(v["hits"][0]["loc"], "src/use.rs:9");
+    }
+
+    /// More than a page holds it: rg -c's first files come before ranked
+    /// files that lack the token.
+    #[test]
+    fn an_identifier_in_many_files_brings_rg_counts_before_ranked_noise() {
+        let mut v = json!({"hits": [
+            {"loc": "a.rs:1"}, {"loc": "noise1.rs:1"}, {"loc": "noise2.rs:1"},
+            {"loc": "noise3.rs:1"}, {"loc": "noise4.rs:1"}
+        ]});
+        let files: Vec<LitFile> = (0..15)
+            .map(|i| idfile(&format!("f{i:02}.rs"), 100 - i, false))
+            .chain([idfile("a.rs", 1, true)])
+            .collect();
+        let l = Literal {
+            files,
+            terms: vec!["tok_x".into()],
+            single: true,
+            ..Default::default()
+        };
+        fuse(&mut v, &l, 10);
+        let hits = v["hits"].as_array().unwrap();
+        assert_eq!(hits.len(), 10);
+        assert_eq!(hits[0]["loc"], "a.rs:1");
+        for (i, h) in hits.iter().enumerate().skip(1) {
+            assert!(
+                h["loc"]
+                    .as_str()
+                    .unwrap()
+                    .starts_with(&format!("f{:02}.rs", i - 1)),
+                "{h}"
+            );
+        }
+        assert!(v["more"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|m| m == "noise1.rs:1"));
+    }
+
+    #[test]
+    fn folder_roots_are_cached_per_url_and_prefix() {
+        let home = std::env::temp_dir().join(format!("xerj-floor-cache-{}", std::process::id()));
+        std::fs::create_dir_all(&home).unwrap();
+        let p = roots_cache_path("http://h:1/", "ax").unwrap();
+        assert_eq!(p, roots_cache_path("http://h:1", "ax").unwrap());
+        assert_ne!(p, roots_cache_path("http://h:1", "ay").unwrap());
+        let dir = home.to_string_lossy().to_string();
+        let url = format!("http://cache-test-{}:1", std::process::id());
+        store_roots(&url, "ax", std::slice::from_ref(&dir));
+        assert_eq!(cached_roots(&url, "ax"), Some(vec![dir]));
+        assert_eq!(cached_roots(&url, "other"), None);
+        let _ = std::fs::remove_file(roots_cache_path(&url, "ax").unwrap());
+        std::fs::remove_dir_all(&home).ok();
     }
 
     #[test]
