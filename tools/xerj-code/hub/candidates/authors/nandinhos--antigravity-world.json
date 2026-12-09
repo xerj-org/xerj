@@ -1,0 +1,23 @@
+{
+ "corpus": "nandinhos--antigravity-world",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on Shell queries this for how nandinhos/antigravity_world implements it: nandinhos/antigravity_world (Shell)",
+ "repos": [
+  {
+   "repo": "antigravity_world",
+   "url": "https://github.com/nandinhos/antigravity_world",
+   "sha": "026a62288638a932655382f1ef3aa8d1daedf3d3",
+   "licence": "MIT (LICENSE file at pin 026a62288638, GitHub licence API 2026-12-09)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-09T05:28Z",
+    "consent_receipt": "9013248653f7",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-09T05:28Z (receipt 9013248653f7); pinned to the default-branch head. LICENSE file at pin 026a62288638 detected as MIT by the GitHub licence API on 2026-12-09; used under that licence with attribution."
+   }
+  }
+ ]
+}
