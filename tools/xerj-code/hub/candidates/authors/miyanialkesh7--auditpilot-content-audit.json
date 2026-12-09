@@ -8,15 +8,15 @@
   {
    "repo": "auditpilot-content-audit",
    "url": "https://github.com/miyanialkesh7/auditpilot-content-audit",
-   "sha": "4eabfb988586cbf361dadfa6b20e7a084982e91d",
-   "licence": "author's permission (LICENSE at pin 4eabfb988586: NOASSERTION; repository: NOASSERTION)",
+   "sha": "1e89bd7203fbd79e492e94037132126996ebc519",
+   "licence": "author's permission (LICENSE at pin 1e89bd7203fb: NOASSERTION; repository: NOASSERTION)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-28T08:12Z",
     "consent_receipt": "42423b6f67a7",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-28T08:12Z (receipt 42423b6f67a7); pinned to the default-branch head. LICENSE at pin 4eabfb988586: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-28T08:12Z (receipt 42423b6f67a7); pinned to the default-branch head. LICENSE at pin 1e89bd7203fb: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
    }
   }
  ]

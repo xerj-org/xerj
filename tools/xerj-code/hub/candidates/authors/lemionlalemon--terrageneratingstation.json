@@ -8,15 +8,15 @@
   {
    "repo": "TerraGeneratingStation",
    "url": "https://github.com/LemionLaLemon/TerraGeneratingStation",
-   "sha": "497e6cbefc6e94de48f1122daec17ded4982d746",
-   "licence": "MIT (LICENSE file at pin 497e6cbefc6e, GitHub licence API 2026-12-08)",
+   "sha": "0f27e0ed8409544cb66be93317b5b95b43d26b37",
+   "licence": "MIT (LICENSE file at pin 0f27e0ed8409, GitHub licence API 2026-12-09)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-12-03T20:25Z",
     "consent_receipt": "f80ef71ad280",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-03T20:25Z (receipt f80ef71ad280); pinned to the default-branch head. LICENSE file at pin 497e6cbefc6e detected as MIT by the GitHub licence API on 2026-12-08; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-03T20:25Z (receipt f80ef71ad280); pinned to the default-branch head. LICENSE file at pin 0f27e0ed8409 detected as MIT by the GitHub licence API on 2026-12-09; used under that licence with attribution."
    }
   }
  ]

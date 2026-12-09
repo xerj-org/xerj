@@ -8,15 +8,15 @@
   {
    "repo": "comelit-hub-rs",
    "url": "https://github.com/madchicken/comelit-hub-rs",
-   "sha": "038e782a5759ada3d7f88a66c102ea3e67a34c19",
-   "licence": "MIT (LICENSE file at pin 038e782a5759, GitHub licence API 2026-11-15)",
+   "sha": "45ab38fc1acc815c53def3aef41da801630ef13f",
+   "licence": "MIT (LICENSE file at pin 45ab38fc1acc, GitHub licence API 2026-12-09)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T08:19Z",
     "consent_receipt": "03a71d6be6a6",
-    "note": "Inclusion consented by the commit author by email at 2026-10-28T08:19Z (receipt 03a71d6be6a6); selected commit 038e782a5759: \"Doorbell: talk to the gate from the Home app microphone (#54)\". LICENSE file at pin 038e782a5759 detected as MIT by the GitHub licence API on 2026-11-15; used under that licence with attribution. Pinned to head 038e782a5759 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-10-28T08:19Z (receipt 03a71d6be6a6); selected commit 45ab38fc1acc: \"Doorbell: talk to the gate from the Home app microphone (#54)\". LICENSE file at pin 45ab38fc1acc detected as MIT by the GitHub licence API on 2026-12-09; used under that licence with attribution. Pinned to head 45ab38fc1acc (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

@@ -8,15 +8,15 @@
   {
    "repo": "StrangeQuark-Mods",
    "url": "https://github.com/Strange-Quark-007/StrangeQuark-Mods",
-   "sha": "ce7e8fc1f62260eaa0c1e26da0d642842b95149d",
-   "licence": "MIT (LICENSE file at pin ce7e8fc1f622, GitHub licence API 2026-12-08)",
+   "sha": "c5cdbd131d21c17a952057ec5625c0356e969599",
+   "licence": "MIT (LICENSE file at pin c5cdbd131d21, GitHub licence API 2026-12-09)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-12-03T19:56Z",
     "consent_receipt": "2446ba98bc2b",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-03T19:56Z (receipt 2446ba98bc2b); pinned to the default-branch head. LICENSE file at pin ce7e8fc1f622 detected as MIT by the GitHub licence API on 2026-12-08; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-03T19:56Z (receipt 2446ba98bc2b); pinned to the default-branch head. LICENSE file at pin c5cdbd131d21 detected as MIT by the GitHub licence API on 2026-12-09; used under that licence with attribution."
    }
   }
  ]

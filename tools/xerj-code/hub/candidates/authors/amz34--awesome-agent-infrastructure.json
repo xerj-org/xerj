@@ -8,15 +8,15 @@
   {
    "repo": "awesome-agent-infrastructure",
    "url": "https://github.com/Amz34/awesome-agent-infrastructure",
-   "sha": "bf829a67a266ec27736ad626987b05f217fbbf28",
-   "licence": "author's permission (LICENSE at pin bf829a67a266: NONE; repository: none)",
+   "sha": "c4d74379e0bdc9ecb83fed29c68cb8b56bab40dd",
+   "licence": "author's permission (LICENSE at pin c4d74379e0bd: NONE; repository: none)",
    "review": {
     "spdx": "NONE",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T10:21Z",
     "consent_receipt": "fa9b0543327d",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T10:21Z (receipt fa9b0543327d); pinned to the default-branch head. LICENSE at pin bf829a67a266: NONE (repository: none); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T10:21Z (receipt fa9b0543327d); pinned to the default-branch head. LICENSE at pin c4d74379e0bd: NONE (repository: none); used with the author's permission, with attribution."
    }
   }
  ]

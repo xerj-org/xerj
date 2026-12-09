@@ -2,8 +2,8 @@
  "corpus": "omonien--dx-comply",
  "cloned_at": null,
  "status": "draft",
- "shelf": "LAW",
- "domain": "an agent working on compliance, cybersecurity, cyclonedx queries this for how omonien/DX.Comply implements it: Generate CycloneDX SBOMs for Delphi projects \u2014 EU Cyber Resilience Act compliance in one click (selected work: src, tests, src/CLI)",
+ "shelf": "SEC",
+ "domain": "an agent working on compliance, cybersecurity, cyclonedx queries this for how omonien/DX.Comply implements it: Generate CycloneDX and SPDX SBOMs for Delphi projects. Helps you prepare for the EU Cyber Resilience Act (selected work: src, tests, src/CLI)",
  "repos": [
   {
    "repo": "DX.Comply",
