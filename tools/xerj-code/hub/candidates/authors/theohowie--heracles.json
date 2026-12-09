@@ -2,8 +2,8 @@
  "corpus": "theohowie--heracles",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Dart queries this for how theohowie/Heracles implements it: Heracles \u662f\u4e00\u4e2a\u88c5\u5728\u624b\u673a\u91cc\u7684\u5f00\u53d1\u667a\u80fd\u4f53\uff1a\u4e00\u53e5\u8bdd\u8bf4\u6e05\u9700\u6c42\uff0c\u5b83\u5c31\u5728\u4f60\u7684\u624b\u673a\u4e0a\u8bfb\u6587\u4ef6\u3001\u6539\u4ee3\u7801\u3001\u8dd1\u547d\u4ee4\uff0c\u628a App \u6784\u5efa\u3001\u89e3\u5305\u3001\u91cd\u6253\u5305\u6210\u80fd\u76f4\u63a5\u5b89\u88c5\u7684\u6210\u54c1\u2014\u2014\u4ece\u60f3\u6cd5\u5230\u88c5\u4e0a\u624b\u673a\uff0c\u4e00\u53f0\u624b\u673a\u5168\u641e\u5b9a\u3002 (selected work: web)",
+ "shelf": "AI",
+ "domain": "an agent working on ai-agent, android, byok queries this for how theohowie/Heracles implements it: Heracles \u2014 Open-source Android Mobile AI Coding & Execution Agent (BYOK, Pure Dart Kernel, PRoot Linux Sandbox, Multi-Model Group Chat Arena (selected work: web)",
  "repos": [
   {
    "repo": "Heracles",

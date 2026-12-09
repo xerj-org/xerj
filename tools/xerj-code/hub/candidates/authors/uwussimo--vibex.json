@@ -8,15 +8,15 @@
   {
    "repo": "vibex",
    "url": "https://github.com/uwussimo/vibex",
-   "sha": "97c7112111fb57d4331ffb7ec3a4a8698aa9f92d",
-   "licence": "MIT (LICENSE file at pin 97c7112111fb, GitHub licence API 2026-12-09)",
+   "sha": "dcb0b35ab53eb07b9d2745489653946298136653",
+   "licence": "MIT (LICENSE file at pin dcb0b35ab53e, GitHub licence API 2026-12-09)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-24T21:33Z",
     "consent_receipt": "d9908ad008cd",
-    "note": "Inclusion consented by the commit author by email at 2026-10-24T21:33Z (receipt d9908ad008cd); selected commit 97c7112111fb: \"Add AI Agents usage dashboard and a Skills sidebar with the skills.sh\u2026\". LICENSE file at pin 97c7112111fb detected as MIT by the GitHub licence API on 2026-12-09; used under that licence with attribution. Pinned to head 97c7112111fb (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-10-24T21:33Z (receipt d9908ad008cd); selected commit dcb0b35ab53e: \"Add AI Agents usage dashboard and a Skills sidebar with the skills.sh\u2026\". LICENSE file at pin dcb0b35ab53e detected as MIT by the GitHub licence API on 2026-12-09; used under that licence with attribution. Pinned to head dcb0b35ab53e (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on citations, knowledge-base, llm queries this for how crow-hq/llm-wiki-v2 implements it: Turn your documents into a Markdown wiki you can read, that answers with citations. Works with any LLM provider, Ollama included. CROW: 99.5 (selected work: benchmarks, the project root)",
+ "domain": "an agent working on citations, knowledge-base, llm queries this for how crow-hq/llm-wiki-v2 implements it: CROW 2.0, the brain engine: files your documents and your agents' memories into linked Markdown notes you can read, and every answer cites t (selected work: benchmarks, the project root)",
  "repos": [
   {
    "repo": "llm-wiki-v2",
