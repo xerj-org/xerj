@@ -70,6 +70,11 @@ def main():
         def successful(args):
             result = call(args)
             assert result["isError"] is False, result
+            # #2513: a search that succeeds then reads the node's embedder
+            # identity to report `_xerj.embed_mode`; it is always the last
+            # request and never replaces the search.
+            assert requests[-1:] == [("GET", "/v1/embedding/identity", None)], requests
+            requests.pop()
             return json.loads(result["content"][0]["text"])
 
         try:
