@@ -1,0 +1,76 @@
+# rg gate — XERJ search must never be worse than an agent's first `rg`
+
+Product rule (2026-12-09): *we must always have a better rg/grep experience — this
+is the gate.* This harness measures XERJ's three agent-facing search paths against
+the call a coding agent actually makes first, over the same questions and the same
+folders, and **exits non-zero when XERJ loses any gated cell**.
+
+```
+XERJ_BIN=/path/to/xerj XERJ_URL=http://127.0.0.1:19260 bash scripts/bench/rg-gate/run.sh dev      # inspectable sets
+XERJ_BIN=/path/to/xerj XERJ_URL=http://127.0.0.1:19260 bash scripts/bench/rg-gate/run.sh heldout  # aggregates only
+python3 scripts/bench/rg-gate/rg_gate.py --rescore <out-dir>                                      # re-print a run
+```
+
+Needs a running node that autoindexed the bench corpora (prefix `ax` =
+`xerj-6dc137b19`, `corp` = `corp-brain-6dc137b19`, `ref` = `ref-peers-2026-12-08`,
+all under `$XERJ_BENCH_DATA/corpus`), `rg` on `PATH`, and `python3`. It builds and
+starts nothing.
+
+## Arms
+
+| arm | what runs, per query form |
+|---|---|
+| `mcp` | one `xerj_search` `tools/call` through `xerj mcp` (stdio, one server process) |
+| `cli` | `xerj search --prefix P -- QUERY` (text) |
+| `prefetch` | `xerj prefetch --prefix P QUERY` (text; its own defaults: 6000 B, 8 files, 3 s, fail-open = empty) |
+| `rg` | identifier form: `rg -n -F IDENT` (every `path:line:text`), files ranked by match count. Keyword form: `rg -c -i -F -e TERM` per word of 3+ characters, shown as a files-with-matches list (the Grep tool default), files ranked by distinct words matched, then matches. Same conventions as `heldout-eval/heldout_eval.py` and `rank-eval/rg_eval.py`. |
+
+`rg` takes no sentence, so natural-language forms are XERJ-only: reported, not gated.
+
+## Metrics (per set x scenario x arm, over keyword + identifier forms)
+
+- `top1` / `top3` / `top10`: a truth file among the first k distinct files of the reply.
+- `mrr10`: MRR@10 over distinct files.
+- `line`: a truth line is cited within ±3 lines (`path:N`, a numbered `N: text` line
+  under that path, `also`) or its text is shown under its path. rg's identifier arm
+  scores 1.0 here by construction of the held-out set (the identifier occurs in the
+  truth range and `rg -n` prints every occurrence); its keyword arm scores 0 (a file
+  list has no lines).
+- `bytes`: UTF-8 bytes of the reply text the agent reads (rg: uncapped stdout).
+- `p50ms` / `p95ms`: wall time per call (the three XERJ arms run concurrently, one
+  call at a time each).
+- `rg3in10` (informational): share of queries whose rg top-3 files are all in the
+  XERJ reply's top 10.
+
+## The gate
+
+For every set, scenario (`code`, `corp`, `ref`, `feedback`, `ALL`) and XERJ arm:
+
+| metric | passes when | tolerance |
+|---|---|---|
+| top10 recall | `xerj >= rg - 0.0` | none |
+| top1 | `xerj >= rg - 0.0` | none |
+| line shown | `xerj >= rg - 0.0` | none |
+| mean bytes | `xerj <= 1.0 x rg` | none |
+
+Zero tolerance on purpose: with n = 20 a single question is 0.05, and "never
+worse than rg" is the requirement, so one lost question fails the gate. The run
+prints losing cells first and exits 1.
+
+## Question sets
+
+| set | file | what it is |
+|---|---|---|
+| `dev` | `$XERJ_BENCH_DATA/rank-eval/queries.json` | 126 forms of 30 hand-written questions (code + corp; 3 have user-feedback truths and score as `feedback`). Inspectable; tune against it. |
+| `dev-synth` | `dev-synth.jsonl` (from `make_synth.py`, seed 4242) | 106 mechanically drawn forms for the two scenarios `dev` lacks: `ref` (a definition in a peer repo; ident = its name, keyword = its doc comment's words) and `feedback` (a record or Markdown line in `user-feedback/`; keyword = its 4 rarest words). Its words are copied from the truth line, so it measures the literal floor, not ranking quality. |
+| `heldout` | `$XERJ_BENCH_DATA/heldout-eval/heldout.jsonl` (sha256 `306101ba…233c`) | 100 questions, 300 forms (code 40 / corp 30 / ref 20 / feedback 10). Never inspected; the harness prints and writes **aggregates only** for it (no question text, no per-question rows). Run it at the end of a change, not while tuning. |
+
+The scenario of a dev row: `q*` ids are the code corpus; `c*` ids the corp corpus,
+`feedback` when the truth is under `user-feedback/`.
+
+## Outputs
+
+`<out>/<set>.summary.json` (meta incl. set sha256, binary, tolerances; every
+aggregate; every gate cell). For inspectable sets also `<set>.rows.json` (per
+query, per arm: rank, line, bytes, ms, first files) and `<set>.raw.jsonl` (the
+reply text each XERJ arm returned).
