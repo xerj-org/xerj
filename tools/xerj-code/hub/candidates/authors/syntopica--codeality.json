@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on code-quality, conventions, developer-experience queries this for how syntopica/codeality implements it: A++ clean code from your AI agents. Zero effort for you, fewer tokens for them. Gates for TypeScript, Python, Rust, UI, databases and tests (selected work: packages/quality-config, the project root)",
+ "domain": "an agent working on code-quality, conventions, developer-experience queries this for how syntopica/codeality implements it: Code quality checks that tell you which project rule failed and what to fix. For TypeScript, Python, Rust, UI, databases and tests (selected work: packages/quality-config, the project root)",
  "repos": [
   {
    "repo": "codeality",

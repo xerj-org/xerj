@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on dart, desktop-app, digital-wellbeing queries this for how adityakrishnan005-a11y/ScreenGuard implements it: Digital Wellbeing for Linux \u2014 Screen Time Tracking, Daily App Limits & Focus Mode (GNOME Wayland & X11) (selected work: lib/services, lib/widgets, lib/screens)",
+ "domain": "an agent working on dart, desktop-app, digital-wellbeing queries this for how adityakrishnan005-a11y/ScreenGuard implements it: Digital Wellbeing for Linux \u2014 Screen Time Tracking, Daily App Limits & Focus Mode (Wayland & X11) (selected work: lib/services, lib/widgets, lib/screens)",
  "repos": [
   {
    "repo": "ScreenGuard",

@@ -2,8 +2,8 @@
  "corpus": "danieltelles91--windows-maintenance",
  "cloned_at": null,
  "status": "draft",
- "shelf": "OPS",
- "domain": "an agent working on C# queries this for how DanielTelles91/windows-maintenance implements it: A Windows system maintenance and integrity tool built in C# using Windows Forms. It provides a graphical interface for running SFC and DISM, (selected work: Manuten\u00e7\u00e3o Windows)",
+ "shelf": "WEB",
+ "domain": "an agent working on C# queries this for how DanielTelles91/windows-maintenance implements it: A Windows maintenance and diagnostics tool built with C# and WinForms. Features system repair, boot performance analysis, disk checks, and b (selected work: Manuten\u00e7\u00e3o Windows)",
  "repos": [
   {
    "repo": "windows-maintenance",
