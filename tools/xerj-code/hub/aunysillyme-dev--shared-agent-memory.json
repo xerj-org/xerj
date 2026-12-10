@@ -1,6 +1,6 @@
 {
   "corpus": "aunysillyme-dev--shared-agent-memory",
-  "cloned_at": "2026-12-10T17:44:10Z",
+  "cloned_at": "2026-12-10T18:34:06Z",
   "own": true,
   "repos": [
     {
@@ -15,7 +15,7 @@
         "use": "adapt-with-attribution",
         "by": "@aunysillyme",
         "at": "2026-12-10",
-        "note": "First-party code, every human commit by @aunysillyme (the rest are dependabot). LICENSE opened at pin bb561f4d8da4: verbatim MIT License, 'Copyright (c) Auny LLC and contributors', no added clauses; package.json also declares MIT and the GitHub licence API reports MIT."
+        "note": "Manifest built with xerj v1.0.0-rc.105 `corpus add --own`; the detector read MIT. First-party code, every human commit by @aunysillyme (the rest are dependabot). LICENSE opened at pin bb561f4d8da4: verbatim MIT License, 'Copyright (c) Auny LLC and contributors', no added clauses; package.json also declares MIT and the GitHub licence API reports MIT."
       }
     }
   ]

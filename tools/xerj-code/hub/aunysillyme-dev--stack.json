@@ -1,12 +1,12 @@
 {
   "corpus": "aunysillyme-dev--stack",
-  "cloned_at": "2026-12-10T17:44:10Z",
+  "cloned_at": "2026-12-10T18:34:07Z",
   "own": true,
   "repos": [
     {
       "repo": "stack",
       "url": "https://github.com/aunysillyme-dev/stack",
-      "licence": "NOASSERTION (two licences)",
+      "licence": "MIT",
       "sha": "747ccfb61b53e1e93e6a43095ae60074371ad0b0",
       "files": 153,
       "bytes": 7205766,
@@ -15,7 +15,7 @@
         "use": "adapt-with-attribution",
         "by": "@aunysillyme",
         "at": "2026-12-10",
-        "note": "First-party data, every commit by @aunysillyme. LICENSE.md and REUSE.toml opened at pin 747ccfb61b53: workflow descriptions and editorial data (*.md, catalog.json, *-stack/, templates/, docs/) are CC-BY-4.0 ('Auny LLC and contributors'); scripts, tests and workflows are MIT. Linked external tools and media keep their own terms and are linked, not vendored. Both licences permit adaptation with attribution."
+        "note": "Manifest built with xerj v1.0.0-rc.105 `corpus add --own`; the detector read MIT, which misses the CC-BY-4.0 data licence, so spdx records both. First-party data, every commit by @aunysillyme. LICENSE.md and REUSE.toml opened at pin 747ccfb61b53: workflow descriptions and editorial data (*.md, catalog.json, *-stack/, templates/, docs/) are CC-BY-4.0 ('Auny LLC and contributors'); scripts, tests and workflows are MIT. Linked external tools and media keep their own terms and are linked, not vendored. Both licences permit adaptation with attribution."
       }
     }
   ]
