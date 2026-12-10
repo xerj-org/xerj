@@ -1677,12 +1677,12 @@ pub fn run_search_cli() -> i32 {
     let code_text = raw_mapping
         .as_ref()
         .is_some_and(xerj_common::code_query::mapping_holds_code_text);
-    let mut body = xerj_common::code_query::search_query_body_for_code_text(
+    let mut body = xerj_common::code_query::search_query_body_for_code_mapping(
         &query,
         k,
         mapped.as_ref(),
         numeric.as_ref(),
-        code_text,
+        raw_mapping.as_ref(),
     );
     // #3377: an index that analyzes with CJK bigrams needs no run phrases.
     if !xerj_common::code_query::cjk_runs(&query).is_empty() && cjk_bigram_indices(&es, &pattern) {

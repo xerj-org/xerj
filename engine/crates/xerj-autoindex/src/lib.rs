@@ -614,7 +614,8 @@ fn dataset_mapping_body(dataset: &PlanDataset, extra: &[infer::FieldSpec]) -> Va
         if analyzer == infer::CODE_STEM_TEXT_ANALYZER || analyzer == infer::CODE_TEXT_ANALYZER {
             create_body["mappings"]["_meta"] = json!({
                 xerj_common::code_query::CODE_TEXT_META_KEY:
-                    xerj_common::code_query::CODE_TEXT_META_VALUE
+                    xerj_common::code_query::CODE_TEXT_META_VALUE,
+                xerj_common::code_query::CODE_TEXT_ANALYZER_META_KEY: analyzer
             });
         }
     }
@@ -5357,7 +5358,8 @@ mod phase_a_grouping_tests {
             marker(&plan),
             vec![Some(json!({
                 xerj_common::code_query::CODE_TEXT_META_KEY:
-                    xerj_common::code_query::CODE_TEXT_META_VALUE
+                    xerj_common::code_query::CODE_TEXT_META_VALUE,
+                xerj_common::code_query::CODE_TEXT_ANALYZER_META_KEY: infer::CODE_STEM_TEXT_ANALYZER
             }))]
         );
 
@@ -16740,9 +16742,21 @@ mod stem_default_tests {
             body["mappings"]["_meta"],
             json!({
                 xerj_common::code_query::CODE_TEXT_META_KEY:
-                    xerj_common::code_query::CODE_TEXT_META_VALUE
+                    xerj_common::code_query::CODE_TEXT_META_VALUE,
+                xerj_common::code_query::CODE_TEXT_ANALYZER_META_KEY: infer::CODE_TEXT_ANALYZER
             })
         );
+        // The query side reads the analyzer name back: `code` keeps an
+        // identifier whole under `standard`, `code_stem` under `stemmer`.
+        let whole = |body: &serde_json::Value| {
+            xerj_common::code_query::whole_identifier(
+                &json!({"p-code": {"mappings": body["mappings"].clone()}}),
+            )
+            .map(|w| w.analyzer)
+        };
+        assert_eq!(whole(&body), Some("standard"));
+        let code_stem = dataset_create_body(&dataset("code", Some(infer::CODE_STEM_TEXT_ANALYZER)));
+        assert_eq!(whole(&code_stem), Some(infer::STEMMING_TEXT_ANALYZER));
         assert!(undeclaring["mappings"].get("_meta").is_none());
         let stemmer = dataset_create_body(&dataset("prose", Some(infer::STEMMING_TEXT_ANALYZER)));
         assert!(stemmer["mappings"].get("_meta").is_none(), "{stemmer}");

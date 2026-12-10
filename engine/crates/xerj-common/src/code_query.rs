@@ -1110,7 +1110,8 @@ pub fn search_query_body_for_mapping(
 /// [`search_query_body_for_mapping`], told whether the target is mostly code
 /// ([`mapping_holds_code_text`]). When it is, a plain-words question
 /// ([`question_content_terms`]) is cut to its content words and also searches
-/// `impl`; a lookup keeps the historical body either way.
+/// `impl`, and a one-identifier lookup must match the whole identifier
+/// ([`require_whole_identifier`]); other lookups keep the historical body.
 pub fn search_query_body_for_code_text(
     query: &str,
     k: usize,
@@ -1118,7 +1119,37 @@ pub fn search_query_body_for_code_text(
     numeric: Option<&BTreeSet<String>>,
     code_text: bool,
 ) -> Value {
-    let built = build_search_query(query, k, mapped, numeric, code_text);
+    code_text_body(query, k, mapped, numeric, code_text, None)
+}
+
+/// [`search_query_body_for_code_text`] read off the `GET /{pattern}/_mapping`
+/// body: the code-text marker, and the analyzer that keeps an identifier
+/// whole on that text ([`whole_identifier`]), so an identifier lookup is
+/// scored on the whole identifier alone.
+pub fn search_query_body_for_code_mapping(
+    query: &str,
+    k: usize,
+    mapped: Option<&BTreeSet<String>>,
+    numeric: Option<&BTreeSet<String>>,
+    mapping: Option<&Value>,
+) -> Value {
+    let code_text = mapping.is_some_and(mapping_holds_code_text);
+    let whole = mapping.and_then(whole_identifier);
+    code_text_body(query, k, mapped, numeric, code_text, whole.as_ref())
+}
+
+fn code_text_body(
+    query: &str,
+    k: usize,
+    mapped: Option<&BTreeSet<String>>,
+    numeric: Option<&BTreeSet<String>>,
+    code_text: bool,
+    whole: Option<&WholeIdentifier>,
+) -> Value {
+    let mut built = build_search_query(query, k, mapped, numeric, code_text);
+    if code_text {
+        require_whole_identifier(&mut built, query, whole);
+    }
     if should_clauses(&built).is_empty() {
         if numeric_drops_a_lookup(numeric, SEARCH_LOOKUP_FIELDS) {
             // Restoring the historical query would name the numeric field
@@ -1132,6 +1163,226 @@ pub fn search_query_body_for_code_text(
         return build_search_query(query, k, None, None, false);
     }
     built
+}
+
+/// Whether `query` is one identifier that an identifier-splitting analyzer
+/// breaks into sub-words: `TopDocs`, `block_wand`, `Tree::flush`,
+/// `Position.open_price`, `u8`. A plain word, a phrase, a path and a number
+/// are not.
+pub fn is_split_identifier(query: &str) -> bool {
+    let q = query.trim();
+    if q.is_empty()
+        || !q.chars().any(char::is_alphabetic)
+        || !q
+            .chars()
+            .all(|c| c.is_alphanumeric() || matches!(c, '_' | ':' | '.' | '$'))
+    {
+        return false;
+    }
+    let inner = q.trim_matches(|c: char| !c.is_alphanumeric());
+    if inner.contains(['_', ':', '.', '$']) {
+        return true;
+    }
+    let chars: Vec<char> = inner.chars().collect();
+    chars.windows(2).any(|w| {
+        (w[0].is_lowercase() && w[1].is_uppercase())
+            || (w[0].is_alphabetic() && w[1].is_numeric())
+            || (w[0].is_numeric() && w[1].is_alphabetic())
+    })
+}
+
+/// On a dataset analyzed as code ([`mapping_holds_code_text`]) the
+/// analyzer splits an identifier into sub-words and keeps the whole token at
+/// the same position: `TopDocs` is searched as `topdoc`, `top`, `doc`. An
+/// any-term `multi_match` then matches every symbol with `top` or `doc` in
+/// it, and even an all-terms one scores each sub-word, so a file that says
+/// `weight` fifty times outranks the `struct Bm25Weight` it declares. A
+/// `match_phrase` drops a delimiter compound from that stack (#3285), so
+/// `block_wand` as a phrase is `block` + `wand` at one position, which
+/// `block_wand_intersection` and `encode_block_wand_max_tf` hold too.
+///
+/// When `query` is one identifier ([`is_split_identifier`]), the legs that
+/// search it as typed match the whole identifier:
+///
+/// - with `whole` ([`whole_identifier`]), the `multi_match` becomes an
+///   all-terms filter worth one point plus one leg per field at the field's
+///   weight that scores the whole token alone: a `match` with the analyzer
+///   that keeps the identifier whole on a text field, a `term` on a keyword
+///   field. A field mapped as text in one index and keyword in another gets
+///   no leg (a single-field clause on it took ~370 ms across tantivy's code
+///   and 100,000-row data indices). A one-token `match_phrase` becomes the
+///   same kind of leg at its boost. On tantivy, `xerj_search Bm25Weight`
+///   leads with the struct again (145.7 against 144.3 before splitting, not
+///   the file body at 256.4);
+/// - without it, the `multi_match` gets `operator: and` and the phrase
+///   becomes an all-terms `match`.
+///
+/// A `::` name keeps its phrase: the tokenizer already splits it into words
+/// one after another, which the phrase keeps in order. A plain-words query
+/// keeps its sub-word matching.
+pub fn require_whole_identifier(body: &mut Value, query: &str, whole: Option<&WholeIdentifier>) {
+    if !is_split_identifier(query) {
+        return;
+    }
+    let q = query.trim();
+    let Some(should) = body
+        .pointer_mut("/query/bool/should")
+        .and_then(Value::as_array_mut)
+    else {
+        return;
+    };
+    let is_q = |v: Option<&Value>| v.and_then(Value::as_str).map(str::trim) == Some(q);
+    // The whole-token leg for one field, or `None` when the field is typed
+    // differently across the indices (or not at all).
+    let leg = |field: &str, boost: Option<Value>| -> Option<Value> {
+        let mut m = serde_json::Map::new();
+        match whole {
+            Some(w) if w.keyword.contains(field) => {
+                m.insert("value".into(), json!(q));
+                if let Some(boost) = boost {
+                    m.insert("boost".into(), boost);
+                }
+                return Some(json!({ "term": { field: m } }));
+            }
+            Some(w) if !w.text.contains(field) => return None,
+            _ => {}
+        }
+        m.insert("query".into(), json!(q));
+        m.insert("operator".into(), json!("and"));
+        if let Some(w) = whole {
+            m.insert("analyzer".into(), json!(w.analyzer));
+        }
+        if let Some(boost) = boost {
+            m.insert("boost".into(), boost);
+        }
+        Some(json!({ "match": { field: m } }))
+    };
+    for clause in should.iter_mut() {
+        if let Some(mm) = clause.get_mut("multi_match").and_then(Value::as_object_mut) {
+            if !is_q(mm.get("query")) {
+                continue;
+            }
+            mm.insert("operator".into(), json!("and"));
+            if whole.is_none() {
+                continue;
+            }
+            let fields: Vec<String> = mm
+                .get("fields")
+                .and_then(Value::as_array)
+                .map(|fs| {
+                    fs.iter()
+                        .filter_map(Value::as_str)
+                        .map(str::to_string)
+                        .collect()
+                })
+                .unwrap_or_default();
+            let mut legs = vec![json!({ "constant_score": {
+                "filter": { "multi_match": mm.clone() },
+                "boost": 1.0
+            }})];
+            for weighted in &fields {
+                let (field, weight) = match weighted.split_once('^') {
+                    Some((f, w)) => (f, w.parse::<f64>().ok()),
+                    None => (weighted.as_str(), None),
+                };
+                legs.extend(leg(field, weight.map(|w| json!(w))));
+            }
+            *clause = json!({ "bool": { "should": legs } });
+            continue;
+        }
+        if q.contains(':') {
+            continue;
+        }
+        let whole_leg = clause
+            .get("match_phrase")
+            .and_then(Value::as_object)
+            .filter(|fields| fields.len() == 1)
+            .and_then(|fields| fields.iter().next())
+            .filter(|(_, spec)| is_q(spec.get("query")) || is_q(Some(spec)))
+            .and_then(|(field, spec)| leg(field, spec.get("boost").cloned()));
+        if let Some(whole_leg) = whole_leg {
+            *clause = whole_leg;
+        }
+    }
+}
+
+/// What [`require_whole_identifier`] needs to score an identifier on its
+/// whole token, read off a `GET /{pattern}/_mapping` body by
+/// [`whole_identifier`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct WholeIdentifier {
+    /// The built-in analyzer that turns one identifier into the whole token
+    /// the code-text indices indexed for it.
+    pub analyzer: &'static str,
+    /// Fields every index that maps them maps as text.
+    pub text: BTreeSet<String>,
+    /// Fields every index that maps them maps as keyword.
+    pub keyword: BTreeSet<String>,
+}
+
+/// `mappings._meta` key `xerj autoindex` writes beside
+/// [`CODE_TEXT_META_KEY`]: the dataset's text analyzer, `code_stem` or
+/// `code`.
+pub const CODE_TEXT_ANALYZER_META_KEY: &str = "xerj_text_analyzer";
+
+/// The whole-token analyzer of the code-text indices under a mapping body:
+/// `stemmer` for `code_stem` (standard, word delimiter, lowercase, stemmer:
+/// the whole token is lowercased and stemmed), `standard` for `code` (no
+/// stemmer); and which fields are text or keyword in every index that maps
+/// them. `None` when no index carries the marker, when a marked index does
+/// not name its analyzer, or when two marked indices disagree.
+pub fn whole_identifier(mapping: &Value) -> Option<WholeIdentifier> {
+    let indices = mapping.as_object()?;
+    let mut analyzer: Option<&'static str> = None;
+    for body in indices.values() {
+        let Some(meta) = body.pointer("/mappings/_meta") else {
+            continue;
+        };
+        if meta.get(CODE_TEXT_META_KEY).and_then(Value::as_str) != Some(CODE_TEXT_META_VALUE) {
+            continue;
+        }
+        let this = match meta
+            .get(CODE_TEXT_ANALYZER_META_KEY)
+            .and_then(Value::as_str)?
+        {
+            "code_stem" => "stemmer",
+            "code" => "standard",
+            _ => return None,
+        };
+        if analyzer.is_some_and(|seen| seen != this) {
+            return None;
+        }
+        analyzer = Some(this);
+    }
+    let mut kinds: std::collections::BTreeMap<String, (bool, bool, bool)> = Default::default();
+    for body in indices.values() {
+        let Some(props) = body
+            .pointer("/mappings/properties")
+            .and_then(Value::as_object)
+        else {
+            continue;
+        };
+        for (name, spec) in props {
+            let entry = kinds.entry(name.clone()).or_default();
+            match spec.get("type").and_then(Value::as_str) {
+                Some("text" | "semantic_text") => entry.0 = true,
+                Some("keyword") => entry.1 = true,
+                _ => entry.2 = true,
+            }
+        }
+    }
+    let pick = |want: fn(&(bool, bool, bool)) -> bool| {
+        kinds
+            .iter()
+            .filter(|(_, k)| want(k))
+            .map(|(name, _)| name.clone())
+            .collect::<BTreeSet<String>>()
+    };
+    Some(WholeIdentifier {
+        analyzer: analyzer?,
+        text: pick(|k| k.0 && !k.1 && !k.2),
+        keyword: pick(|k| k.1 && !k.0 && !k.2),
+    })
 }
 
 /// `mappings._meta` key `xerj autoindex` writes on a dataset whose text is
@@ -1447,6 +1698,235 @@ mod tests {
         assert_eq!(
             term_clause_boosts(&body),
             vec![COVERAGE_MATCH_BOOST, COVERAGE_MATCH_BOOST]
+        );
+    }
+
+    #[test]
+    fn split_identifiers_are_named_and_plain_words_are_not() {
+        for id in [
+            "TopDocs",
+            "block_wand",
+            "Tree::flush",
+            "Position.open_price",
+            "u8",
+            "getHTTPClient",
+            ".mensaje_motor",
+            "search.rs",
+        ] {
+            assert!(is_split_identifier(id), "{id}");
+        }
+        for not in [
+            "flush",
+            "Segment",
+            "IO",
+            "copy link",
+            "src/query/bm25.rs",
+            "1.2.3",
+            "kebab-case",
+            "",
+            "How does TopDocs work?",
+        ] {
+            assert!(!is_split_identifier(not), "{not}");
+        }
+    }
+
+    /// On a dataset analyzed as code the analyzer splits `TopDocs` into
+    /// `topdocs`, `top`, `doc`; the recall leg must require all of them, or
+    /// every `top`/`doc` symbol fills the page. Plain words, questions and
+    /// datasets without the marker keep the any-term leg.
+    #[test]
+    fn an_identifier_on_a_code_corpus_must_match_whole() {
+        let mapped = names(CODE_MAPPING);
+        let operator = |body: &Value| clauses(body)[0]["multi_match"].get("operator").cloned();
+        for id in ["TopDocs", "block_wand", "Tree::flush", "Bm25Weight"] {
+            let body = search_query_body_for_code_text(id, 5, Some(&mapped), None, true);
+            assert_eq!(operator(&body), Some(json!("and")), "{id}");
+            let unmarked = search_query_body_for_code_text(id, 5, Some(&mapped), None, false);
+            assert_eq!(operator(&unmarked), None, "{id}");
+            assert_eq!(
+                unmarked,
+                search_query_body_for_mapping(id, 5, Some(&mapped), None)
+            );
+        }
+        // The `defs` phrase becomes an all-terms match at the same boost; a
+        // `::` name keeps its phrase.
+        let body = search_query_body_for_code_text("block_wand", 5, Some(&mapped), None, true);
+        assert!(phrases_on(&body, "defs").is_empty(), "{body}");
+        assert!(
+            clauses(&body).contains(&json!({"match": {"defs": {
+                "query": "block_wand", "operator": "and", "boost": 8
+            }}})),
+            "{body}"
+        );
+        let body = search_query_body_for_code_text("Tree::flush", 5, Some(&mapped), None, true);
+        assert_eq!(
+            phrases_on(&body, "defs"),
+            vec![("Tree::flush".to_string(), 8.0)]
+        );
+        // The dotted-member leg searches the two parts as words: any term.
+        let member_leg = clauses(&body)
+            .into_iter()
+            .filter_map(|c| c.get("multi_match").cloned())
+            .find(|mm| mm["query"] == json!("Tree flush"))
+            .unwrap();
+        assert!(member_leg.get("operator").is_none(), "{member_leg}");
+        for plain in [
+            "flush",
+            "copy link",
+            "Where is the copy link button in the page menu?",
+        ] {
+            let body = search_query_body_for_code_text(plain, 5, Some(&mapped), None, true);
+            assert_eq!(operator(&body), None, "{plain}");
+        }
+        // The def body takes the same rewrite.
+        let mut def = json!({"query": {"bool": {"should": [
+            {"term": {"name": {"value": "TopDocs"}}},
+            {"multi_match": {"query": "TopDocs", "fields": ["code"], "type": "most_fields"}},
+            {"match_phrase": {"code": {"query": "TopDocs", "boost": 4}}},
+            {"match_phrase": {"code": "TopDocs"}}
+        ]}}});
+        let mut with_analyzer = def.clone();
+        require_whole_identifier(&mut def, "TopDocs", None);
+        assert_eq!(
+            def["query"]["bool"]["should"],
+            json!([
+                {"term": {"name": {"value": "TopDocs"}}},
+                {"multi_match": {"query": "TopDocs", "fields": ["code"], "type": "most_fields",
+                    "operator": "and"}},
+                {"match": {"code": {"query": "TopDocs", "operator": "and", "boost": 4}}},
+                {"match": {"code": {"query": "TopDocs", "operator": "and"}}}
+            ])
+        );
+        // With the whole-token analyzer the recall leg is an all-terms filter
+        // worth one point plus a whole-token leg per field at its weight: a
+        // `match` on text, a `term` on keyword, none on a field typed both ways.
+        let whole = WholeIdentifier {
+            analyzer: "stemmer",
+            text: names(&["code"]),
+            keyword: names(&["name"]),
+        };
+        with_analyzer["query"]["bool"]["should"][1]["multi_match"]["fields"] =
+            json!(["name^4", "code^2", "title"]);
+        require_whole_identifier(&mut with_analyzer, "TopDocs", Some(&whole));
+        assert_eq!(
+            with_analyzer["query"]["bool"]["should"],
+            json!([
+                {"term": {"name": {"value": "TopDocs"}}},
+                {"bool": {"should": [
+                    {"constant_score": {"filter": {"multi_match": {"query": "TopDocs",
+                        "fields": ["name^4", "code^2", "title"], "type": "most_fields",
+                        "operator": "and"}},
+                        "boost": 1.0}},
+                    {"term": {"name": {"value": "TopDocs", "boost": 4.0}}},
+                    {"match": {"code": {"query": "TopDocs", "operator": "and",
+                        "analyzer": "stemmer", "boost": 2.0}}}
+                ]}},
+                {"match": {"code": {"query": "TopDocs", "operator": "and",
+                    "analyzer": "stemmer", "boost": 4}}},
+                {"match": {"code": {"query": "TopDocs", "operator": "and",
+                    "analyzer": "stemmer"}}}
+            ])
+        );
+    }
+
+    #[test]
+    fn whole_identifier_follows_the_marked_indices_and_field_types() {
+        let idx =
+            |meta: Value, props: Value| json!({"mappings": {"_meta": meta, "properties": props}});
+        let code_props = json!({"name": {"type": "keyword"}, "code": {"type": "text"},
+            "body": {"type": "semantic_text"}, "title": {"type": "keyword"}});
+        let stem = idx(
+            json!({"xerj_text": "code", "xerj_text_analyzer": "code_stem"}),
+            code_props.clone(),
+        );
+        let code = idx(
+            json!({"xerj_text": "code", "xerj_text_analyzer": "code"}),
+            code_props.clone(),
+        );
+        let bare = idx(json!({"xerj_text": "code"}), code_props);
+        let data = json!({"mappings": {"properties": {"body": {"type": "text"},
+            "title": {"type": "text"}, "timestamp": {"type": "date"}}}});
+        let w = |m: Value| whole_identifier(&m);
+        assert_eq!(
+            w(json!({"a": stem.clone(), "b": data.clone()})),
+            Some(WholeIdentifier {
+                analyzer: "stemmer",
+                text: names(&["body", "code"]),
+                keyword: names(&["name"]),
+            })
+        );
+        assert_eq!(
+            w(json!({"a": code.clone()})).map(|x| x.analyzer),
+            Some("standard")
+        );
+        assert_eq!(w(json!({"a": stem.clone(), "b": code})), None);
+        assert_eq!(w(json!({"a": stem, "b": bare})), None);
+        assert_eq!(w(json!({"b": data})), None);
+        assert_eq!(w(json!({"error": "no such index"})), None);
+    }
+
+    /// The lookup body read off a mapping: a marked `code_stem` index gets the
+    /// whole-token legs on the `multi_match` and the `defs` phrase, every
+    /// mapped field at its weight.
+    #[test]
+    fn an_identifier_on_a_code_stem_mapping_is_scored_on_the_whole_token() {
+        let mapping = json!({"p-src": {"mappings": {
+            "_meta": {"xerj_text": "code", "xerj_text_analyzer": "code_stem"},
+            "properties": {
+                "name": {"type": "keyword"}, "code": {"type": "text"}, "defs": {"type": "text"},
+                "body": {"type": "text"}, "title": {"type": "keyword"}, "impl": {"type": "text"}
+            }
+        }}});
+        let mapped = mapped_property_names(&mapping);
+        let body = search_query_body_for_code_mapping(
+            "Bm25Weight",
+            5,
+            mapped.as_ref(),
+            None,
+            Some(&mapping),
+        );
+        let legs = clauses(&body)[0]["bool"]["should"]
+            .as_array()
+            .unwrap()
+            .clone();
+        assert_eq!(
+            legs[0]["constant_score"]["filter"]["multi_match"]["operator"],
+            json!("and")
+        );
+        let fields: Vec<(String, String, Option<f64>)> = legs[1..]
+            .iter()
+            .map(|l| {
+                let (kind, inner) = l.as_object().unwrap().iter().next().unwrap();
+                let (f, spec) = inner.as_object().unwrap().iter().next().unwrap();
+                if kind == "match" {
+                    assert_eq!(spec["analyzer"], json!("stemmer"), "{l}");
+                }
+                (
+                    kind.clone(),
+                    f.clone(),
+                    spec.get("boost").and_then(Value::as_f64),
+                )
+            })
+            .collect();
+        let row = |k: &str, f: &str, b: Option<f64>| (k.to_string(), f.to_string(), b);
+        assert_eq!(
+            fields,
+            vec![
+                row("term", "name", Some(4.0)),
+                row("match", "code", Some(2.0)),
+                row("match", "body", None),
+                row("match", "defs", Some(3.0)),
+                row("term", "title", None),
+            ]
+        );
+        assert!(clauses(&body).contains(&json!({"match": {"defs": {
+            "query": "Bm25Weight", "operator": "and", "analyzer": "stemmer", "boost": 8
+        }}})));
+        // A question on the same mapping is untouched by it.
+        let q = "how is the bm25 weight computed for a term";
+        assert_eq!(
+            search_query_body_for_code_mapping(q, 5, mapped.as_ref(), None, Some(&mapping)),
+            search_query_body_for_code_text(q, 5, mapped.as_ref(), None, true)
         );
     }
 

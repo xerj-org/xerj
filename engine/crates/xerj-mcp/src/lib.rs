@@ -3599,15 +3599,14 @@ fn build_search_with_mapping(
             let mapped = mapping.and_then(mapped_property_names);
             let numeric = mapping.map(numeric_property_names);
             // A dataset autoindex marked as mostly code shapes a plain-words
-            // question for code, as `xerj search` does.
-            let code_text =
-                mapping.is_some_and(xerj_common::code_query::mapping_holds_code_text);
-            let built = xerj_common::code_query::search_query_body_for_code_text(
+            // question, and an identifier lookup, for code as `xerj search`
+            // does.
+            let built = xerj_common::code_query::search_query_body_for_code_mapping(
                 q,
                 10,
                 mapped.as_ref(),
                 numeric.as_ref(),
-                code_text,
+                mapping,
             );
             body.insert("query".into(), built["query"].clone());
         }

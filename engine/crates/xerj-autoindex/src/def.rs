@@ -189,14 +189,24 @@ pub fn definition_query(
 ) -> Value {
     let mapped = mapping.and_then(mapped_property_names);
     let numeric = mapped.as_ref().and(mapping.map(numeric_property_names));
-    def_query(
+    let mut body = def_query(
         query,
         kind,
         lang,
         def_collect_size(k),
         mapped.as_ref(),
         numeric.as_ref(),
-    )
+    );
+    // A dataset analyzed as code splits the identifier; the recall legs must
+    // still match it whole, or `TopDocs` lists every `top`/`doc` symbol.
+    if let Some(mapping) = mapping.filter(|m| xerj_common::code_query::mapping_holds_code_text(m)) {
+        xerj_common::code_query::require_whole_identifier(
+            &mut body,
+            query,
+            xerj_common::code_query::whole_identifier(mapping).as_ref(),
+        );
+    }
+    body
 }
 
 /// Rank the fetched window, keep the best hit per location, and return `k`
@@ -1135,6 +1145,69 @@ mod tests {
             def_query(query, None, None, 5, Some(&BTreeSet::new()), None),
             def_query(query, None, None, 5, None, None)
         );
+    }
+
+    /// A dataset analyzed as code splits `TopDocs` into sub-words; its recall
+    /// leg requires them all. Without the marker the body is unchanged.
+    #[test]
+    fn identifier_def_on_a_code_dataset_matches_the_whole_identifier() {
+        let props = json!({
+            "name": {"type": "keyword"}, "defs": {"type": "text"}, "code": {"type": "text"},
+            "body": {"type": "text"}, "title": {"type": "text"}, "impl": {"type": "text"}
+        });
+        let marked = json!({"p-src": {"mappings": {
+            "_meta": {"xerj_text": "code"}, "properties": props.clone()
+        }}});
+        let unmarked = json!({"p-src": {"mappings": {"properties": props}}});
+        let recall = |body: &Value| {
+            body["query"]["bool"]["should"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find_map(|c| c.get("multi_match").cloned())
+                .unwrap()
+        };
+        let body = definition_query("TopDocs", None, None, 5, Some(&marked));
+        assert_eq!(recall(&body)["operator"], json!("and"), "{body}");
+        let rendered = body.to_string();
+        assert!(!rendered.contains("match_phrase"), "{rendered}");
+        assert!(
+            body["query"]["bool"]["should"]
+                .as_array()
+                .unwrap()
+                .contains(&json!({"match": {"defs": {
+                    "query": "TopDocs", "operator": "and", "boost": 8
+                }}})),
+            "{rendered}"
+        );
+        // With the analyzer named, the recall leg scores the whole token:
+        // an all-terms filter plus a `stemmer` match per text field.
+        let mut named = marked.clone();
+        named["p-src"]["mappings"]["_meta"]["xerj_text_analyzer"] = json!("code_stem");
+        let body = definition_query("TopDocs", None, None, 5, Some(&named));
+        let legs = body["query"]["bool"]["should"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find_map(|c| c.pointer("/bool/should").cloned())
+            .unwrap();
+        assert_eq!(
+            legs[0]["constant_score"]["filter"]["multi_match"]["operator"],
+            json!("and"),
+            "{body}"
+        );
+        assert!(
+            legs.as_array()
+                .unwrap()
+                .contains(&json!({"match": {"defs": {
+                    "query": "TopDocs", "operator": "and", "analyzer": "stemmer", "boost": 3.0
+                }}})),
+            "{body}"
+        );
+        let body = definition_query("TopDocs", None, None, 5, Some(&unmarked));
+        assert!(recall(&body).get("operator").is_none(), "{body}");
+        let body = definition_query("flush", None, None, 5, Some(&marked));
+        assert!(recall(&body).get("operator").is_none(), "{body}");
     }
 
     /// A struct/function outranks a type alias and a test double of the same
