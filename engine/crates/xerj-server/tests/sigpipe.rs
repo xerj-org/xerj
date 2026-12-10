@@ -100,3 +100,74 @@ fn reader_leaving_mid_stream_dies_on_sigpipe_instead_of_aborting() {
 
     assert_died_quietly_on_sigpipe(out.status, &out.stderr);
 }
+
+/// A node that serves must not die because a client left. A response
+/// `writev()` to a connection the client reset raises SIGPIPE, and under the
+/// default disposition `main` restores for the CLI the kernel ends the node
+/// without a log line (rc.106: status 141 under `xerj prefetch` clients that
+/// exit at their time budget with a request in flight). Once it serves, the
+/// node ignores the signal. Checked in `/proc/<pid>/status` rather than by
+/// racing a reset against a body write, which no client can time reliably.
+#[cfg(target_os = "linux")]
+#[test]
+fn a_serving_node_ignores_sigpipe() {
+    use std::io::Write;
+    use std::time::{Duration, Instant};
+
+    let dir = tempfile::tempdir().unwrap();
+    let port = xerj_common::loopback_test::free_port_triple().release();
+    let home = dir.path().join("home");
+    std::fs::create_dir_all(&home).unwrap();
+    let config = dir.path().join("xerj.toml");
+    std::fs::write(&config, "[limits]\ndisk_flood_stage_percent = 0\n").unwrap();
+    let mut child = Command::new(env!("CARGO_BIN_EXE_xerj"))
+        .args(["--insecure", "--disable-feedback", "--config"])
+        .arg(&config)
+        .arg("--data-dir")
+        .arg(dir.path().join("data"))
+        .args(["--port", &port.to_string()])
+        .env("HOME", &home)
+        .env("XERJ_DISABLE_FEEDBACK", "true")
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .expect("spawn a node");
+    let ready = |port: u16| -> bool {
+        let Ok(mut s) = std::net::TcpStream::connect(("127.0.0.1", port)) else {
+            return false;
+        };
+        let _ = s.set_read_timeout(Some(Duration::from_secs(10)));
+        if s.write_all(
+            b"GET /_cluster/health HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n",
+        )
+        .is_err()
+        {
+            return false;
+        }
+        let mut head = [0u8; 12];
+        s.read_exact(&mut head).is_ok() && &head == b"HTTP/1.1 200"
+    };
+    let deadline = Instant::now() + Duration::from_secs(240);
+    while !ready(port) {
+        assert!(
+            child.try_wait().unwrap().is_none(),
+            "node exited during boot"
+        );
+        assert!(Instant::now() < deadline, "node never became ready");
+        std::thread::sleep(Duration::from_millis(200));
+    }
+    let status = std::fs::read_to_string(format!("/proc/{}/status", child.id())).unwrap();
+    let _ = child.kill();
+    let _ = child.wait();
+    let ignored = status
+        .lines()
+        .find_map(|l| l.strip_prefix("SigIgn:"))
+        .map(|hex| u64::from_str_radix(hex.trim(), 16).unwrap())
+        .expect("SigIgn in /proc/<pid>/status");
+    assert_ne!(
+        ignored & (1 << (libc::SIGPIPE - 1)),
+        0,
+        "a serving node must ignore SIGPIPE; SigIgn = {ignored:#x}"
+    );
+}
