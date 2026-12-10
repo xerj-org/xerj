@@ -61,6 +61,25 @@ pub const SUMMARY_AT: usize = 8;
 /// Datasets in one default summary page.
 pub const SUMMARY_PAGE: usize = 25;
 
+/// The MCP clause of [`xerj_autoindex::catalog::MAP_NAMESPACE_HINT`].
+const HINT_MCP_CLAUSE: &str = "(MCP `xerj_code_search`)";
+
+/// The namespace hint `xerj_map` prints. `xerj_map` is a default tool and
+/// `xerj_code_search` is not, so in a default session the hint says how the
+/// tool gets listed instead of naming one the client cannot see.
+pub(crate) fn namespace_hint(all_tools: bool) -> String {
+    let hint = xerj_autoindex::catalog::MAP_NAMESPACE_HINT;
+    if all_tools {
+        hint.to_string()
+    } else {
+        hint.replace(
+            HINT_MCP_CLAUSE,
+            "(over MCP, `xerj_code_search` is listed when the server runs with \
+             `xerj mcp --tools all`)",
+        )
+    }
+}
+
 /// Parsed, validated `xerj_map` arguments.
 #[derive(Debug, Clone)]
 pub(crate) struct MapArgs {
@@ -476,7 +495,7 @@ pub(crate) fn render_response(resp: &Value, args: &MapArgs) -> String {
     if docs.is_empty() {
         out.insert(
             "namespace_hint".into(),
-            json!(xerj_autoindex::catalog::MAP_NAMESPACE_HINT),
+            json!(namespace_hint(crate::profile::all_tools())),
         );
         out.insert(
             "hint".into(),
@@ -982,7 +1001,7 @@ pub(crate) async fn run(ctx: &Ctx, args: &Value) -> Value {
                     format!(
                         "xerj_map: no autoindex catalog on this node (index \
                          `{CATALOG_INDEX}` not found, HTTP 404). {} Engine said: {text}",
-                        xerj_autoindex::catalog::MAP_NAMESPACE_HINT
+                        namespace_hint(crate::profile::all_tools())
                     ),
                     true,
                 )
@@ -1078,6 +1097,20 @@ mod tests {
         .unwrap();
         assert_eq!(positive["matched"], 1);
         assert!(positive.get("namespace_hint").is_none());
+    }
+
+    #[test]
+    fn the_default_hint_does_not_send_the_agent_to_a_hidden_tool() {
+        assert!(xerj_autoindex::catalog::MAP_NAMESPACE_HINT.contains(HINT_MCP_CLAUSE));
+        let lean = namespace_hint(false);
+        assert!(!lean.contains(HINT_MCP_CLAUSE), "{lean}");
+        assert!(lean.contains("xerj mcp --tools all"), "{lean}");
+        assert!(lean.contains("xerj corpus list"), "{lean}");
+        assert_eq!(
+            namespace_hint(true),
+            xerj_autoindex::catalog::MAP_NAMESPACE_HINT
+        );
+        assert!(!crate::profile::DEFAULT_TOOLS.contains(&"xerj_code_search"));
     }
 
     #[tokio::test]

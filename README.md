@@ -639,18 +639,18 @@ the other direction: it hosts an MCP endpoint other agents connect to, and its s
 their servers from the harness underneath. Grok Bot has no documented local stdio registration; the
 Grok CLI does, which is the `grok` row above.
 
-On main, 25 tools are exposed when Hub tools are enabled, and 22 in a build with no hub key; in a release binary, `--facts-model-dir` adds `xerj_facts_ask` (a build from this source has no such flag or tool). The rc.104 release serves 24, because `xerj_references` arrived after it; the rc.101 release has 23 and 24, because `xerj_sources` arrives in rc.102. Twelve are thin proxies over an endpoint XERJ already serves:
+By default `tools/list` shows a small set: `xerj_search`, `xerj_def`, `xerj_status`, `xerj_map`, `xerj_memory_store`, `xerj_memory_recall`, `xerj_field_report`, and the three `xerj_hub_*` tools when a hub key is present. Start the server with `xerj mcp --tools all` (or set `XERJ_MCP_TOOLS=all`) to list every tool; the rows below marked "`--tools all`" need it, because an MCP client calls only listed tools. With `--tools all`, 25 tools are exposed when Hub tools are enabled, and 22 in a build with no hub key; in a release binary, `--facts-model-dir` adds `xerj_facts_ask` (a build from this source has no such flag or tool). The rc.104 release serves 24, because `xerj_references` arrived after it; the rc.101 release has 23 and 24, because `xerj_sources` arrives in rc.102. Twelve are thin proxies over an endpoint XERJ already serves:
 
 | Tool | What it does |
 |---|---|
 | `xerj_search` | keyword search over an index, from plain words (`query`) or an ES query-DSL clause (`query_dsl`) |
-| `xerj_semantic_search` | recall by meaning over a `semantic_text` field, the query embedded server-side (default embedder is lexical feature-hashing, not neural, unless the node runs `--embed-mode neural`) |
-| `xerj_vector_search` | kNN over a `dense_vector` field |
-| `xerj_hybrid_search` | RRF or linear fusion of sub-queries |
+| `xerj_semantic_search` (`--tools all`) | recall by meaning over a `semantic_text` field, the query embedded server-side (default embedder is lexical feature-hashing, not neural, unless the node runs `--embed-mode neural`) |
+| `xerj_vector_search` (`--tools all`) | kNN over a `dense_vector` field |
+| `xerj_hybrid_search` (`--tools all`) | RRF or linear fusion of sub-queries |
 | `xerj_memory_store` / `xerj_memory_recall` | durable agent memory in a namespace, recalled by text, meaning or vector |
-| `xerj_brain_overview` / `xerj_brain_ego` / `xerj_brain_link` / `xerj_brain_unlink` | the second-brain link index: orient, expand one node's evidence-backed neighborhood, assert and retire links |
-| `xerj_plan` | a plain-words filter in, validated query DSL out (`POST /_ask`; deterministic and rule-based, not an LLM) |
-| `xerj_sources` | list, inspect, connect or delete live database sources on the node (`/_xerj/sources`: Postgres snapshot, then logical replication) |
+| `xerj_brain_overview` / `xerj_brain_ego` / `xerj_brain_link` / `xerj_brain_unlink` (`--tools all`) | the second-brain link index: orient, expand one node's evidence-backed neighborhood, assert and retire links |
+| `xerj_plan` (`--tools all`) | a plain-words filter in, validated query DSL out (`POST /_ask`; deterministic and rule-based, not an LLM) |
+| `xerj_sources` (`--tools all`) | list, inspect, connect or delete live database sources on the node (`/_xerj/sources`: Postgres snapshot, then logical replication) |
 
 For `xerj_search`, pass `{"prefix":"project","query":"retry policy"}` to search
 `project-*`, matching `xerj search --prefix project`. `prefix` is resolved by
@@ -667,39 +667,43 @@ both fields. The published schema separates the types to simplify tool calls
 still pass an object in `query`, and omitting both fields retains `match_all`
 browsing. Prefer an explicit `query_dsl` clause when browsing is intended.
 
-Search tools and `xerj batch-search` default to an 8,000 UAX #29 word budget
-when `max_tokens` is omitted or null. A larger integer requests more evidence;
-accounting explains any trimming. This is not a byte cap or a model/BPE token
-limit. Errors and mandatory `xerj_search` staleness hints are outside this
-budget and remain visible.
+`max_tokens` counts a token as 4 UTF-8 bytes (an estimate of model tokens, not
+a tokenizer). A plain-words `xerj_search` / `xerj_def` answers in compact text
+(`path:line [kind]` and a short passage, 5 files, each once) with a default
+budget of 1,000; pass `format: "json"` for the raw response. JSON responses
+(the other search tools, `query_dsl`, and `xerj batch-search`) default to 4,000.
+A larger integer requests more evidence; accounting explains any trimming.
+Errors and mandatory `xerj_search` staleness hints are outside this budget and
+remain visible.
 
 `xerj_def` finds local definitions with the same query, ranking and location deduplication
 as `xerj def --json`. For example, `{"symbol":"Cache","prefix":"project","kind":"struct","lang":"rust","k":5}`
 searches `project-*`; `index` can replace `prefix`, with the same scope rules as `xerj_search`.
 `symbol` also accepts capability phrases. `k` must be 1–50 (default 5); optional `max_tokens`
-caps the response. Results are ES JSON: declarations live in `hits.hits[]._source.code`,
+caps the response. The default answer is compact text (`path:line [kind]` and the declaration); with
+`format: "json"` the result is ES JSON: declarations live in `hits.hits[]._source.code`,
 locations in `ax_path`/`path` and `line`/`start_line`; older file hits may use `fields._passage`.
-`hits.total` counts engine matches before deduplication. No match returns an empty hit list.
+`hits.total` counts engine matches before deduplication. No match returns an empty hit list (in text: `no definition in <prefix>-* for: ...`).
 As in the CLI, kind/language filters are ignored when no target index maps the field
 or any target index maps it as numeric. Ranking is lexical. This tool queries the configured node;
 `xerj_hub_def` instead looks up definitions in a named Hub pack.
 
-`xerj_references` (on main, after rc.104) takes the identifier `xerj_def` found and returns
+`xerj_references` (`--tools all`; on main, after rc.104) takes the identifier `xerj_def` found and returns
 every indexed line that names it, with the definitions listed apart: `{"symbol":"Cache","prefix":"project"}`.
 It is lexical, not a call graph: comments and strings count, and a call through an alias does not.
 Contract and measured precision/recall: [endpoint contract](https://xerj.org/docs/agents/endpoints#references).
 
 Two more are not plain proxies: `xerj_map` returns the per-index field map from the autoindex
-catalog (trimmed to a byte cap, otherwise verbatim), and `xerj_code_search` runs the `xerj code`
+catalog (trimmed to a byte cap, otherwise verbatim), and `xerj_code_search` (`--tools all`) runs the `xerj code`
 reference-coding pipeline ([`tools/xerj-code/`](tools/xerj-code/)) and returns its rendered text.
-`xerj_index_budget` counts a folder and estimates its index against the node's disk budget
-before `xerj autoindex` hashes anything (it does not index). `xerj_autoindex_remove` drops
+`xerj_index_budget` (`--tools all`) counts a folder and estimates its index against the node's disk budget
+before `xerj autoindex` hashes anything (it does not index). `xerj_autoindex_remove` (`--tools all`) drops
 one autoindexed folder after listing it, and deletes nothing unless `confirm` is true.
 `xerj_status` probes the node banner, cluster health and visible indices with
 up to three bounded reads. A missing autoindex catalog does not mean the node
 has no data; refused or malformed probes remain errors or unknown status.
-`xerj_batch_search` retrieves ordered batches with per-item outcomes and citations.
-`xerj_corpus_feedback` rates a hub corpus.
+`xerj_batch_search` (`--tools all`) retrieves ordered batches with per-item outcomes and citations.
+`xerj_corpus_feedback` (`--tools all`) rates a hub corpus.
 `xerj_field_report` files a field report, and `xerj_hub_find`, `xerj_hub_def` and `xerj_hub_ask`
 answer from Corpus Hub packs already on the machine (the `xerj ask` flow).
 
