@@ -2,7 +2,7 @@
 
 This roadmap tracks capabilities that are **planned but not yet fully implemented**, so the project's public claims stay honest about what ships today versus what is coming. Status is verified against the actual code and by real API requests to the release binary, not aspirational.
 
-Last reviewed: 2026-11-23 (against `v1.0.0-rc.105` and `main`). Statuses trace to issues, merged PRs, the CHANGELOG, and the conformance suite; items carried forward from the 2026-07-12 review without fresh live verification are marked as such. This review line is machine-checked: `docs_capability_lists` fails the build if a release is cut without re-reviewing this file (issue #298 — closed as abandoned 2026-09-29; the machine check, not the issue, enforces the cadence now). This pass is the rc.105 release-cut roll: the open-defects shortlist was re-verified against the live tracker at cut time (2026-11-23), still **two open**, #1122 and #1170, and none closed inside the window; the 1.0 feature shortlist below was re-checked the same day (#1788 and #1792 closed in the window, #1789 and #1791 have first parts in rc.105); what rc.105 changes is in the CHANGELOG. The rc.104 roll's record (rc.104 is rc.103 plus the macOS and Windows builds; no PR merged in between): the shortlist was re-checked live again on 2026-11-18, #1122 and #1170 still open. The rc.103 roll's record: the open-defects shortlist was re-verified against the live tracker at cut time (2026-11-18), still **two open**, #1122 and #1170, and none closed inside the window; what rc.103 changes is in the CHANGELOG. The rc.102 roll's record: the same two were open at its cut (2026-11-06). The rc.100 roll's record stands as written:
+Last reviewed: 2026-12-10 (against `v1.0.0-rc.106` and `main`). Statuses trace to issues, merged PRs, the CHANGELOG, and the conformance suite; items carried forward from the 2026-07-12 review without fresh live verification are marked as such. This review line is machine-checked: `docs_capability_lists` fails the build if a release is cut without re-reviewing this file (issue #298 — closed as abandoned 2026-09-29; the machine check, not the issue, enforces the cadence now). This pass is the rc.106 release-cut roll: the open-defects shortlist was re-checked against the live tracker at cut time (2026-12-10), still **two open**, #1122 and #1170; #3750 (std spawns, PR #3754) and #3757 (`wait_for_active_shards`, PR #3759) closed inside the window and are recorded in the CHANGELOG; what rc.106 changes is in the CHANGELOG. The rc.105 roll's record: the open-defects shortlist was re-verified against the live tracker at cut time (2026-11-23), still **two open**, #1122 and #1170, and none closed inside the window; the 1.0 feature shortlist below was re-checked the same day (#1788 and #1792 closed in the window, #1789 and #1791 have first parts in rc.105); what rc.105 changes is in the CHANGELOG. The rc.104 roll's record (rc.104 is rc.103 plus the macOS and Windows builds; no PR merged in between): the shortlist was re-checked live again on 2026-11-18, #1122 and #1170 still open. The rc.103 roll's record: the open-defects shortlist was re-verified against the live tracker at cut time (2026-11-18), still **two open**, #1122 and #1170, and none closed inside the window; what rc.103 changes is in the CHANGELOG. The rc.102 roll's record: the same two were open at its cut (2026-11-06). The rc.100 roll's record stands as written:
 the open-defects shortlist was re-verified against the live tracker at
 cut time — **two open**: #1122 and #1170, and none closed inside the window.
 rc.100 is a performance release. #1122 moves forward: autoindex plans a
@@ -450,12 +450,12 @@ autoindex planning memory (PR [#2417](https://github.com/xerj-org/xerj/pull/2417
 under a merge-pool ceiling below a search read reserve (PRs
 [#2484](https://github.com/xerj-org/xerj/pull/2484) and
 [#2485](https://github.com/xerj-org/xerj/pull/2485)); the issue stays open.
-Unreleased: the four std thread spawns (`std::thread::spawn`,
+In rc.106: the four std thread spawns (`std::thread::spawn`,
 `Builder::spawn`, `Builder::spawn_scoped`, `Scope::spawn`) are a clippy
 `disallowed-methods` lint across the workspace (`engine/clippy.toml`; CI's
 `-D warnings` makes it an error), and the ten production sites that lint
 found go through `xerj_common::thread_spawn` and degrade when a thread is
-refused (issue [#3750](https://github.com/xerj-org/xerj/issues/3750)). Test
+refused (PR [#3754](https://github.com/xerj-org/xerj/pull/3754), which closed #3750). Test
 code is exempt. tokio's blocking pool and the rayon global pool are not
 covered by this lint, and the memory ceiling (#2427) and the WSL2 VM death
 are unchanged.
@@ -486,11 +486,14 @@ In the rc.100 window: native `/v1` document writes on the shard primary
 [#2377](https://github.com/xerj-org/xerj/pull/2377)). Replica promotion,
 `wait_for_active_shards`, and moving copies when membership changes stay
 open.
-On `main` after rc.105, not yet in a release: `wait_for_active_shards`
+In rc.106: `wait_for_active_shards`
 on index, `_create`, `_update`, `DELETE _doc` and `_bulk`
-([#3757](https://github.com/xerj-org/xerj/issues/3757); create index and
-the `index.write.wait_for_active_shards` setting are not covered).
-Replica promotion and moving copies when membership changes stay open.
+(PR [#3759](https://github.com/xerj-org/xerj/pull/3759), which closed #3757; create index and
+the `index.write.wait_for_active_shards` setting are not covered),
+shard-aware `/_cluster/health` (PR [#3753](https://github.com/xerj-org/xerj/pull/3753)),
+and opt-in primary promotion, off by default
+(`cluster.primary_failover_timeout_ms`, PR [#3761](https://github.com/xerj-org/xerj/pull/3761), first slice of #3760).
+Moving copies when membership changes stays open.
 **Closed inside the rc.99 window and recorded in the CHANGELOG, not
 carried here:** #1110 (an unreadable corpus source fails the build
 instead of pruning, PR
