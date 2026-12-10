@@ -853,15 +853,16 @@ fn collapse_file_bodies_into_symbols(
     hits: &mut Vec<Value>,
     query: &str,
     page: usize,
-) {
+    export_mapping: Option<&Value>,
+) -> anyhow::Result<()> {
     let shaped = xerj_common::code_query::normalize_code_search_query(query);
     let terms: Vec<&str> = shaped.split_whitespace().collect();
     if terms.len() < 3 {
-        return;
+        return Ok(());
     }
     let paths = file_body_paths_to_collapse(hits);
     if paths.is_empty() {
-        return;
+        return Ok(());
     }
     // Only the indices holding those file records: their symbols live beside
     // them, and another index under the pattern may not map `impl`.
@@ -872,16 +873,36 @@ fn collapse_file_bodies_into_symbols(
         .collect();
     indices.sort_unstable();
     indices.dedup();
-    let target = if indices.is_empty() {
+    // Keep filtered aliases on their original route during export.
+    let alias_scope = export_mapping
+        .and_then(Value::as_object)
+        .is_some_and(|mapping| {
+            mapping
+                .keys()
+                .any(|index| !index.starts_with(pattern.trim_end_matches('*')))
+        });
+    let target = if indices.is_empty() || alias_scope {
         pattern.to_string()
     } else {
         indices.join(",")
     };
     let source = body.get("_source").cloned().unwrap_or(Value::Null);
-    let req = symbols_by_term_coverage_body(&paths, &terms, &source);
-    let Ok(resp) = es.search_without_savings(&target, &req) else {
-        return;
-    };
+    let mut req = symbols_by_term_coverage_body(&paths, &terms, &source);
+    if body.get("version").and_then(Value::as_bool) == Some(true) {
+        req["version"] = json!(true);
+    }
+    let resp = es.search_without_savings(&target, &req)?;
+    if export_mapping.is_some() {
+        validate_pack_search_response(&resp, pattern, export_mapping)?;
+        anyhow::ensure!(
+            resp.pointer("/hits/hits")
+                .and_then(Value::as_array)
+                .is_some_and(|hits| hits
+                    .iter()
+                    .all(|hit| { !is_file_body_hit(hit) && !source_str(hit, "name").is_empty() })),
+            "malformed symbol response"
+        );
+    }
     let symbols = resp
         .pointer("/hits/hits")
         .and_then(Value::as_array)
@@ -890,6 +911,7 @@ fn collapse_file_bodies_into_symbols(
     if place_best_symbol_before_file_body(hits, &symbols) > 0 {
         hits.truncate(page);
     }
+    Ok(())
 }
 
 /// What the node held when a search or def returned no hits.
@@ -1543,6 +1565,190 @@ pub(crate) fn cjk_bigram_indices(es: &Es, pattern: &str) -> bool {
         .is_some_and(|settings| xerj_common::code_query::settings_use_cjk_bigrams(&settings))
 }
 
+/// Export refuses partial or out-of-scope evidence before post-processing.
+fn validate_pack_search_response(
+    resp: &Value,
+    pattern: &str,
+    raw_mapping: Option<&Value>,
+) -> anyhow::Result<()> {
+    let hits = resp
+        .pointer("/hits/hits")
+        .and_then(Value::as_array)
+        .ok_or_else(|| anyhow::anyhow!("malformed search response: missing hits"))?;
+    anyhow::ensure!(hits.len() <= 256, "response exceeds export hit limit");
+    crate::pack::validate_retrieval_bounds(resp)?;
+    anyhow::ensure!(
+        hits.iter()
+            .all(|hit| hit.get("_index").and_then(Value::as_str).is_some())
+            && resp.get("timed_out").is_none_or(Value::is_boolean)
+            && resp.pointer("/_shards/failed").is_none_or(Value::is_u64),
+        "malformed search response metadata"
+    );
+    let scope_mapping = raw_mapping.and_then(Value::as_object);
+    let resolved_indices_known = scope_mapping.is_some_and(|mapping| {
+        mapping
+            .values()
+            .any(|entry| entry.get("mappings").is_some())
+    });
+    anyhow::ensure!(
+        hits.iter().all(|hit| hit
+            .get("_index")
+            .and_then(Value::as_str)
+            .is_some_and(|index| {
+                if resolved_indices_known {
+                    scope_mapping
+                        .and_then(|mapping| mapping.get(index))
+                        .and_then(|entry| entry.get("mappings"))
+                        .is_some()
+                } else {
+                    index.starts_with(pattern.trim_end_matches('*'))
+                }
+            })),
+        "response escaped requested scope"
+    );
+    anyhow::ensure!(
+        resp.get("timed_out").and_then(Value::as_bool) != Some(true),
+        "partial search response"
+    );
+    anyhow::ensure!(
+        resp.pointer("/_shards/failed")
+            .and_then(Value::as_u64)
+            .unwrap_or(0)
+            == 0,
+        "partial search response"
+    );
+    Ok(())
+}
+
+/// Shared lexical retrieval; export adds strict response validation only.
+pub(crate) fn retrieve_search(
+    es: &Es,
+    pattern: &str,
+    query: &str,
+    k: usize,
+    all_terms_first: bool,
+    strict: bool,
+) -> anyhow::Result<Value> {
+    // Defs-first shape (same rationale as the catalog's suggested query, and
+    // measured on an 80-task cross-file benchmark: the phrase clause on `defs`
+    // is what ranks the file that DEFINES a symbol above files that merely
+    // mention it — 38%→94% correct-file-at-rank-1 vs the plain multi_match).
+    // The multi_match stays as the recall floor; the phrase clauses are
+    // self-gating (a multi-word conceptual query that matches no `defs` line
+    // simply contributes no score). `name` is a keyword field on symbol docs
+    // (issue #500), so the `term` clause fires only when the whole query IS
+    // the identifier — the strongest possible signal.
+    //
+    // Those legs name fields a non-code autoindex does not map. The indices
+    // are strict, so the clause is HTTP 400 rather than a silent miss
+    // (#1601). Read the mapping and drop a leg no resolved index maps; an
+    // unreadable mapping keeps the code-shaped query.
+    let raw_mapping = if strict {
+        let mapping = es.get_json(&format!("/{pattern}/_mapping"))?;
+        let indices = mapping
+            .as_object()
+            .ok_or_else(|| anyhow::anyhow!("malformed mapping response"))?;
+        anyhow::ensure!(
+            !indices.is_empty(),
+            "missing scope: no indices match the requested prefix"
+        );
+        anyhow::ensure!(
+            indices
+                .values()
+                .all(|entry| entry.get("mappings").is_some_and(Value::is_object)),
+            "malformed mapping response"
+        );
+        Some(mapping)
+    } else {
+        es.get_json(&format!("/{pattern}/_mapping")).ok()
+    };
+    let mapped = raw_mapping.as_ref().and_then(mapped_property_names);
+    // Types are only trusted when the name union was readable. An error body
+    // has no properties, and treating that as "nothing is numeric" while the
+    // names fall back to the historical query is the #1601 contract.
+    let numeric = mapped
+        .as_ref()
+        .and(raw_mapping.as_ref().map(numeric_property_names));
+    // A readable mapping with none of `name` / `code` / `defs` is prose.
+    // An unreadable mapping keeps the code-shaped query, and the same
+    // test/example penalty (#2122).
+    let code_corpus = !xerj_common::code_query::code_symbol_fields_absent(mapped.as_ref());
+    let code_text = raw_mapping
+        .as_ref()
+        .is_some_and(xerj_common::code_query::mapping_holds_code_text);
+    let mut body = xerj_common::code_query::search_query_body_for_code_mapping(
+        query,
+        k,
+        mapped.as_ref(),
+        numeric.as_ref(),
+        raw_mapping.as_ref(),
+    );
+    let question = code_corpus
+        && code_text
+        && xerj_common::code_query::question_content_terms(query).is_some()
+        && mapped.as_ref().is_some_and(|set| !set.is_empty());
+    if strict {
+        crate::pack::request_provenance(&mut body);
+    }
+    // #3377: an index that analyzes with CJK bigrams needs no run phrases.
+    if !xerj_common::code_query::cjk_runs(query).is_empty() && cjk_bigram_indices(es, pattern) {
+        xerj_common::code_query::drop_cjk_run_phrases(&mut body, query);
+    }
+    if code_corpus && k > 0 {
+        body["size"] = json!(search_fetch_size(k));
+    }
+    // #3007 opt-in: the all-terms tier first, ranked on its own, then the
+    // usual body fills what it left of the page.
+    let first_tier = if all_terms_first {
+        xerj_common::code_query::all_terms_first_body(&body, query)
+    } else {
+        None
+    };
+    let mut resp = es.search_without_savings(pattern, first_tier.as_ref().unwrap_or(&body))?;
+    if strict {
+        validate_pack_search_response(&resp, pattern, raw_mapping.as_ref())?;
+    }
+    // Test/example penalty, then the same-path line preference and the
+    // catalog partition (#1504). `--json` sees the same order as the printer.
+    // The penalty trims the wider fetch back to `-k`.
+    let reranked = resp
+        .pointer_mut("/hits/hits")
+        .and_then(Value::as_array_mut)
+        .is_some_and(|hits| rank_plain_search_hits(hits, code_corpus, k, query));
+    if reranked {
+        xerj_common::code_rank::sync_max_score(&mut resp);
+    }
+    if first_tier.is_some() {
+        fill_from_any_term_tier(es, pattern, &body, &mut resp, code_corpus, k, query)?;
+    }
+    // #3378: a file's best symbol ahead of the whole-file record. Needs the
+    // symbol fields mapped; autoindex indices are strict (#1601).
+    let symbols_mapped = mapped
+        .as_ref()
+        .is_some_and(|set| set.contains("impl") && set.contains("name"));
+    if code_corpus && symbols_mapped && k > 0 && !question {
+        if let Some(hits) = resp.pointer_mut("/hits/hits").and_then(Value::as_array_mut) {
+            let result = collapse_file_bodies_into_symbols(
+                es,
+                pattern,
+                &body,
+                hits,
+                query,
+                k,
+                raw_mapping.as_ref().filter(|_| strict),
+            );
+            if strict {
+                result?;
+            }
+        }
+    }
+    // Same annotation `xerj_search` adds (#2266), so `--json` and the printed
+    // header cite the matched line. `xerj code --json` is the raw server
+    // body and does not share this hit post-pass.
+    xerj_common::xccode::passage::annotate_search_match_lines(&mut resp, query);
+    Ok(resp)
+}
+
 /// Entry point for the `search` subcommand. Returns a process exit code.
 pub fn run_search_cli() -> i32 {
     let url = std::env::var("XERJ_URL")
@@ -1647,62 +1853,6 @@ pub fn run_search_cli() -> i32 {
         return 2;
     }
 
-    // Defs-first shape (same rationale as the catalog's suggested query, and
-    // measured on an 80-task cross-file benchmark: the phrase clause on `defs`
-    // is what ranks the file that DEFINES a symbol above files that merely
-    // mention it — 38%→94% correct-file-at-rank-1 vs the plain multi_match).
-    // The multi_match stays as the recall floor; the phrase clauses are
-    // self-gating (a multi-word conceptual query that matches no `defs` line
-    // simply contributes no score). `name` is a keyword field on symbol docs
-    // (issue #500), so the `term` clause fires only when the whole query IS
-    // the identifier — the strongest possible signal.
-    //
-    // Those legs name fields a non-code autoindex does not map. The indices
-    // are strict, so the clause is HTTP 400 rather than a silent miss
-    // (#1601). Read the mapping and drop a leg no resolved index maps; an
-    // unreadable mapping keeps the code-shaped query.
-    let raw_mapping = es.get_json(&format!("/{pattern}/_mapping")).ok();
-    let mapped = raw_mapping.as_ref().and_then(mapped_property_names);
-    // Types are only trusted when the name union was readable. An error body
-    // has no properties, and treating that as "nothing is numeric" while the
-    // names fall back to the historical query is the #1601 contract.
-    let numeric = mapped
-        .as_ref()
-        .and(raw_mapping.as_ref().map(numeric_property_names));
-    // A readable mapping with none of `name` / `code` / `defs` is prose.
-    // An unreadable mapping keeps the code-shaped query, and the same
-    // test/example penalty (#2122).
-    let code_corpus = !xerj_common::code_query::code_symbol_fields_absent(mapped.as_ref());
-    // Mostly code, by the marker autoindex writes: a question is shaped for
-    // code (content words, symbol bodies). Pages or mail with a few scripts
-    // and indexes an older build made keep the historical body.
-    let code_text = raw_mapping
-        .as_ref()
-        .is_some_and(xerj_common::code_query::mapping_holds_code_text);
-    // Text shows each file once, so it ranks a wider window than the `-k`
-    // files it prints, as `xerj_search` does. `--json` keeps its `-k` hits.
-    let page = if as_json { k } else { cli_text_window(k) };
-    let mut body = xerj_common::code_query::search_query_body_for_code_mapping(
-        &query,
-        page,
-        mapped.as_ref(),
-        numeric.as_ref(),
-        raw_mapping.as_ref(),
-    );
-    // #3377: an index that analyzes with CJK bigrams needs no run phrases.
-    if !xerj_common::code_query::cjk_runs(&query).is_empty() && cjk_bigram_indices(&es, &pattern) {
-        xerj_common::code_query::drop_cjk_run_phrases(&mut body, &query);
-    }
-    // A question's page is reordered by passage (`code_rank`); the per-file
-    // symbol lookup below (#3378) is not needed for it, the symbol bodies
-    // are already in the query.
-    let question = code_corpus
-        && code_text
-        && xerj_common::code_query::question_content_terms(&query).is_some()
-        && mapped.as_ref().is_some_and(|set| !set.is_empty());
-    if code_corpus && page > 0 {
-        body["size"] = json!(search_fetch_size(page));
-    }
     // The catalog read and mtime walk run beside the query instead of after
     // it. On a cold node the catalog's sorted run lookup was ~0.26 s on top
     // of the search (#2422). A failed search exits without waiting for it.
@@ -1715,52 +1865,14 @@ pub fn run_search_cli() -> i32 {
             staleness::fetch_folder_roots(&url, api_key.as_deref(), &prefix)
         })
     };
-    // #3007 opt-in: the all-terms tier first, ranked on its own, then the
-    // usual body fills what it left of the page.
-    let first_tier = if all_terms_first {
-        xerj_common::code_query::all_terms_first_body(&body, &query)
-    } else {
-        None
-    };
-    let mut resp = match es.search_without_savings(&pattern, first_tier.as_ref().unwrap_or(&body)) {
-        Ok(v) => v,
+    let page = if as_json { k } else { cli_text_window(k) };
+    let mut resp = match retrieve_search(&es, &pattern, &query, page, all_terms_first, false) {
+        Ok(resp) => resp,
         Err(e) => {
             eprintln!("{}", query_failure_message("search", &url, &pattern, e));
             return 1;
         }
     };
-    // Test/example penalty, then the same-path line preference and the
-    // catalog partition (#1504). `--json` sees the same order as the printer.
-    // The penalty trims the wider fetch back to the page (`-k` for `--json`).
-    let reranked = resp
-        .pointer_mut("/hits/hits")
-        .and_then(Value::as_array_mut)
-        .is_some_and(|hits| rank_plain_search_hits(hits, code_corpus, page, &query));
-    if reranked {
-        xerj_common::code_rank::sync_max_score(&mut resp);
-    }
-    if first_tier.is_some() {
-        if let Err(e) =
-            fill_from_any_term_tier(&es, &pattern, &body, &mut resp, code_corpus, page, &query)
-        {
-            eprintln!("{}", query_failure_message("search", &url, &pattern, e));
-            return 1;
-        }
-    }
-    // #3378: a file's best symbol ahead of the whole-file record. Needs the
-    // symbol fields mapped; autoindex indices are strict (#1601).
-    let symbols_mapped = mapped
-        .as_ref()
-        .is_some_and(|set| set.contains("impl") && set.contains("name"));
-    if code_corpus && symbols_mapped && page > 0 && !question {
-        if let Some(hits) = resp.pointer_mut("/hits/hits").and_then(Value::as_array_mut) {
-            collapse_file_bodies_into_symbols(&es, &pattern, &body, hits, &query, page);
-        }
-    }
-    // Same annotation `xerj_search` adds (#2266), so `--json` and the printed
-    // header cite the matched line. `xerj code --json` is the raw server
-    // body and does not share this hit post-pass.
-    xerj_common::xccode::passage::annotate_search_match_lines(&mut resp, &query);
     // #2513: say which embedder the node runs, so a question that missed is
     // not read as a semantic miss. An old node or a refused read adds nothing.
     let embed_mode = es
@@ -1843,6 +1955,120 @@ pub fn run_search_cli() -> i32 {
     }
     print!("{}", cli_text_page(answer, k, full, &pattern));
     0
+}
+
+/// Export keeps the search deadline and walk policy, but bounds catalog bodies
+/// through its authenticated client before decoding them.
+pub struct PackStaleness {
+    answer: Option<std::sync::mpsc::Receiver<Option<staleness::StalenessHint>>>,
+    deadline: std::time::Instant,
+}
+impl PackStaleness {
+    pub fn finish(self) -> Option<staleness::StalenessHint> {
+        self.answer?
+            .recv_timeout(
+                self.deadline
+                    .saturating_duration_since(std::time::Instant::now()),
+            )
+            .ok()
+            .flatten()
+    }
+}
+pub fn spawn_pack_staleness(es: &Es, prefix: &str) -> PackStaleness {
+    let deadline = std::time::Instant::now() + staleness::HINT_DEADLINE;
+    let (tx, rx) = std::sync::mpsc::channel();
+    let (es, prefix) = (es.clone(), prefix.to_string());
+    let started = xerj_common::thread_spawn::spawn_detached("xerj-pack-stale", None, move || {
+        let _ = tx.send(pack_staleness(&es, &prefix, deadline));
+    });
+    PackStaleness {
+        answer: started.is_ok().then_some(rx),
+        deadline,
+    }
+}
+fn pack_staleness(
+    es: &Es,
+    prefix: &str,
+    deadline: std::time::Instant,
+) -> Option<staleness::StalenessHint> {
+    let scope = json!({"bool":{"should":[
+        {"term":{"prefix":prefix}}, {"match_phrase":{"prefix":prefix}},
+        {"term":{crate::catalog::CORPUS_SCOPE_FIELD:prefix}}
+    ],"minimum_should_match":1}});
+    let mut request = json!({"size":200,"sort":[{"_id":"desc"}],
+        "_source":["prefix",crate::catalog::CORPUS_SCOPE_FIELD,"root","started","summary_generated_at","run_id","doc_kind"],
+        "query":{"bool":{"must":[{"term":{"doc_kind":"run"}},scope.clone()]}}});
+    let response = es
+        .search_without_savings("autoindex-catalog", &request)
+        .or_else(|_| {
+            request
+                .as_object_mut()
+                .expect("request object")
+                .remove("sort");
+            es.search_without_savings("autoindex-catalog", &request)
+        })
+        .ok()?;
+    let hits = response.pointer("/hits/hits")?.as_array()?;
+    if hits.len() > 200 {
+        return None;
+    }
+    let runs = hits
+        .iter()
+        .filter_map(|hit| hit.get("_source").cloned())
+        .collect::<Vec<_>>();
+    let stamp = staleness::latest_stamp(&runs, prefix)?;
+    if stamp.root.len() > 4096 || stamp.run_id.len() > 4096 {
+        return None;
+    }
+    let left = deadline.saturating_duration_since(std::time::Instant::now());
+    if left.is_zero() {
+        return None;
+    }
+    let limits = staleness::WalkLimits {
+        wall: staleness::WALK_WALL.min(left),
+        ..Default::default()
+    };
+    staleness::hint_for_stamp(&stamp, &limits, || {
+        let request = json!({"size":4096,"_source":["path","status","prefix",crate::catalog::CORPUS_SCOPE_FIELD,"doc_kind"],
+            "query":{"bool":{"must":[{"term":{"doc_kind":"file"}},scope]}}});
+        let Ok(response) = es.search_without_savings("autoindex-catalog", &request) else {
+            return Vec::new();
+        };
+        let Some(hits) = response
+            .pointer("/hits/hits")
+            .and_then(Value::as_array)
+            .filter(|rows| rows.len() <= 4096)
+        else {
+            return Vec::new();
+        };
+        hits.iter()
+            .filter_map(|hit| {
+                let source = hit.get("_source")?;
+                if source.get("doc_kind").and_then(Value::as_str) != Some("file") {
+                    return None;
+                }
+                let stored_prefix = source
+                    .get("prefix")
+                    .or_else(|| source.get(crate::catalog::CORPUS_SCOPE_FIELD))
+                    .and_then(Value::as_str)?;
+                if stored_prefix != prefix {
+                    return None;
+                }
+                let path = source
+                    .get("path")?
+                    .as_str()
+                    .filter(|path| path.len() <= 1024)?;
+                Some(staleness::CatalogFile {
+                    path: path.into(),
+                    status: source
+                        .get("status")
+                        .and_then(Value::as_str)
+                        .filter(|status| status.len() <= 128)
+                        .map(str::to_string),
+                })
+            })
+            .collect()
+    })
 }
 
 /// Files `xerj search` names after the ones that carry a passage, as
@@ -3865,6 +4091,46 @@ mod tests {
         );
         assert_eq!(no_match_slug(0), "no-match");
         assert_eq!(no_match_slug(1), "no-index-under-prefix");
+    }
+
+    #[test]
+    fn export_rejects_unsafe_ranges_and_ranking_allocations_before_postprocessing() {
+        let response = json!({"hits":{"hits":[{"_index":"fixture-docs","_id":"1",
+            "_source":{"start_line":1,"code":"evidence"},
+            "fields":{"_passage":[{"field":"impl","text":"evidence","ordinal":0,
+                "start_offset":0,"end_offset":8}]}}]}});
+        let mapping = json!({"fixture-docs":{"mappings":{}}});
+        assert!(validate_pack_search_response(&response, "fixture-*", Some(&mapping)).is_ok());
+        for (pointer, value, diagnostic) in [
+            (
+                "/hits/hits/0/fields/_passage/0/ordinal",
+                json!(u64::MAX),
+                "range",
+            ),
+            (
+                "/hits/hits/0/fields/_passage/0/start_offset",
+                json!(u64::MAX),
+                "range",
+            ),
+            ("/hits/hits/0/_source/start_line", json!(u64::MAX), "range"),
+            (
+                "/hits/hits/0/fields/_passage/0/text",
+                json!("x".repeat(1_048_577)),
+                "limit",
+            ),
+            (
+                "/hits/hits/0/fields/_passage/0/text",
+                json!("x\n".repeat(65_537)),
+                "limit",
+            ),
+        ] {
+            let mut unsafe_response = response.clone();
+            *unsafe_response.pointer_mut(pointer).unwrap() = value;
+            let error =
+                validate_pack_search_response(&unsafe_response, "fixture-*", Some(&mapping))
+                    .expect_err(pointer);
+            assert!(error.to_string().contains(diagnostic), "{pointer}: {error}");
+        }
     }
 
     /// The page a symbol-heavy question gets back: each file twice, its

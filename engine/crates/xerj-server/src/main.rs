@@ -179,6 +179,7 @@ mod debug_profiling;
 mod grpc;
 mod grpc_hub;
 mod ingest_memory_trace;
+mod pack_cli;
 mod share;
 mod shutdown;
 mod startup_data_dir;
@@ -213,6 +214,7 @@ fn is_top_level_command(arg: &str) -> bool {
         arg,
         "index"
             | "search"
+            | "pack"
             | "batch-search"
             | "eval"
             | "sessions"
@@ -527,6 +529,7 @@ fn help_text(feedback: bool) -> String {
          \x20\x20\x20\x20--version,  -V         Print version and exit\n\
          \n\
          SUBCOMMANDS:\n\
+         \x20\x20\x20\x20xerj pack \"<question>\"   export query-aware Markdown/XML context (see xerj pack --help)\n\
          \x20\x20\x20\x20xerj batch-search --input FILE  ordered batch retrieval, JSON in/out (see xerj batch-search --help)\n\
          \x20\x20\x20\x20xerj sessions import     export selected session turns with PII redaction (see xerj sessions --help)\n\
          \x20\x20\x20\x20xerj index      <opts>          direct NDJSON → engine ingest (see xerj index --help)\n\
@@ -3758,6 +3761,7 @@ fn main() -> Result<()> {
     // plus the warmed blocking pool (544 threads on a 32-core box, ~10 ms)
     // that a lookup never uses.
     match xerj_common::argv::subcommand().as_deref() {
+        Some("pack") => std::process::exit(pack_cli::run()),
         Some("search") => std::process::exit(xerj_autoindex::search::run_search_cli()),
         Some("def") => std::process::exit(xerj_autoindex::def::run_def_cli()),
         _ => {}

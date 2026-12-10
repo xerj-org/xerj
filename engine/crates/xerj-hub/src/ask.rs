@@ -2187,6 +2187,145 @@ fn project_stem(token: &str) -> Option<String> {
     None
 }
 
+fn export_pack_state(slug: &str) -> Result<state::CorpusState> {
+    anyhow::ensure!(
+        !slug.is_empty()
+            && slug.len() <= 128
+            && slug
+                .bytes()
+                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-'),
+        "invalid corpus slug"
+    );
+    let st = state::load_state(&xerj_autoindex::xc::code_root(), slug)
+        .map_err(|_| anyhow::anyhow!("no cached Hub pack; run xerj hub pull explicitly"))?;
+    anyhow::ensure!(st.is_hubpack(), "not a cached Hub pack");
+    anyhow::ensure!(
+        st.licence_class.as_deref() != Some("excluded"),
+        "cached pack licence excludes export"
+    );
+    Ok(st)
+}
+
+/// Read only the existing pull ledger; never probe, start or restore a node.
+pub fn pack_node_url(slug: &str) -> Result<Option<String>> {
+    Ok(export_pack_state(slug)?.url.filter(|url| !url.is_empty()))
+}
+
+/// Explicit cached-only export: reuse the raw code-query evidence before Answer
+/// conversion, without routing, node startup, pull, hosted fallback or LRU writes.
+pub fn pack_evidence(
+    http: &impl XcHttp,
+    url: &str,
+    slug: &str,
+    question: &str,
+) -> Result<(Value, String)> {
+    use std::io::Read;
+    let root = xerj_autoindex::xc::code_root();
+    let st = export_pack_state(slug)?;
+    let pin = st.pin_sha.as_deref().unwrap_or_default();
+    anyhow::ensure!(
+        pin.len() == 40 && pin.bytes().all(|b| b.is_ascii_hexdigit()),
+        "cached pack has no valid pin"
+    );
+    let path = cli::hub_home()
+        .join(PACKS_DIR)
+        .join(slug)
+        .join(&pin[..8])
+        .join(PACK_MANIFEST_FILE);
+    let mut bytes = Vec::new();
+    fs::File::open(path)?
+        .take(1024 * 1024 + 1)
+        .read_to_end(&mut bytes)?;
+    anyhow::ensure!(
+        bytes.len() <= 1024 * 1024,
+        "cached manifest exceeds export limit"
+    );
+    let manifest: PackManifest = serde_json::from_slice(&bytes)?;
+    anyhow::ensure!(
+        manifest.format_version == xerj_common::hub::PACK_FORMAT_VERSION,
+        "unsupported cached pack format"
+    );
+    anyhow::ensure!(
+        manifest.slug == slug
+            && manifest.pin_sha == pin
+            && Some(&manifest.index_prefix) == st.index_prefix.as_ref(),
+        "cached pack identity mismatch"
+    );
+    anyhow::ensure!(
+        manifest.licence_class != LicenceClass::Excluded,
+        "cached pack licence excludes export"
+    );
+    anyhow::ensure!(
+        manifest.sources.len() <= 128 && manifest.indices.len() <= 256,
+        "cached manifest exceeds export limit"
+    );
+    anyhow::ensure!(
+        manifest.index_prefix.starts_with(&format!("xc-{slug}-"))
+            && manifest.index_prefix.len() <= 255
+            && manifest.index_prefix.bytes().all(|b| b.is_ascii_lowercase()
+                || b.is_ascii_digit()
+                || matches!(b, b'-' | b'_' | b'.')),
+        "invalid cached pack scope"
+    );
+    anyhow::ensure!(
+        manifest
+            .indices
+            .iter()
+            .all(|index| index.name.starts_with(&manifest.index_prefix)
+                && index.name.len() <= 255
+                && index.name.bytes().all(|b| b.is_ascii_lowercase()
+                    || b.is_ascii_digit()
+                    || matches!(b, b'-' | b'_' | b'.'))),
+        "invalid cached pack index scope"
+    );
+    let live = http
+        .cat_indices_json(&format!("{}*", manifest.index_prefix))
+        .map_err(anyhow::Error::msg)?;
+    anyhow::ensure!(
+        !manifest.indices.is_empty() && manifest.indices.iter().all(|i| live.contains(&i.name)),
+        "cached pack scope is not fully restored"
+    );
+    let mut params = CodeParams::new(slug, question);
+    params.k = xerj_autoindex::pack::MAX_HITS;
+    params.as_json = true;
+    let outcome = xccode::run_code_query(&root, http, url, &params, "no stale override for pack");
+    let response = outcome
+        .json
+        .ok_or_else(|| anyhow::anyhow!("{}", outcome.text))?;
+    let rows = response
+        .pointer("/hits/hits")
+        .and_then(Value::as_array)
+        .ok_or_else(|| anyhow::anyhow!("malformed Hub search response"))?;
+    anyhow::ensure!(
+        rows.iter().all(|h| h
+            .get("_index")
+            .and_then(Value::as_str)
+            .is_some_and(|index| manifest.indices.iter().any(|entry| entry.name == index))),
+        "Hub response escaped restored scope"
+    );
+    let mut scope = format!("Hub {slug} pin {pin}; licence {}", manifest.licence_spdx);
+    for source in &manifest.sources {
+        scope.push_str(&format!(
+            "; {} at {} licence {}",
+            source.repo, source.sha, source.licence
+        ));
+        if licence::is_restricted(&source.licence) {
+            scope.push_str(" (approach only: read, do not copy)");
+        }
+    }
+    if manifest.licence_class == LicenceClass::ApproachOnly {
+        scope.push_str("; approach only: read, do not copy");
+    }
+    for warning in outcome.warnings {
+        scope.push_str(&format!("; {warning}"));
+    }
+    anyhow::ensure!(
+        scope.len() <= 4096,
+        "Hub attribution exceeds export metadata limit"
+    );
+    Ok((response, scope))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

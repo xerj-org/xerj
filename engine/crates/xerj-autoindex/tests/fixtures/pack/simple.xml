@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xerj_pack>
+<header><attribution>made with xerj</attribution><question>q</question><scope>scope</scope><date>date</date></header>
+<directory_structure>src
+src/a.rs</directory_structure>
+<files>
+<file path="src/a.rs" index="one" record="1" version="unknown" location="lines 7-7" truncated="false"><snippet>evidence</snippet></file>
+</files>
+<summary snippets="1" estimated_tokens="127">estimated tokens: ceil UTF-8 bytes / 4, complete document</summary>
+</xerj_pack>
