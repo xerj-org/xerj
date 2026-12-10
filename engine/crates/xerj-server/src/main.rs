@@ -214,6 +214,10 @@ fn is_top_level_command(arg: &str) -> bool {
         "index"
             | "search"
             | "prefetch"
+            | "rg"
+            | "grep"
+            | "find"
+            | "refs"
             | "batch-search"
             | "eval"
             | "sessions"
@@ -4101,6 +4105,20 @@ mod neural_startup_tests {
 #[cfg(test)]
 mod help_text_tests {
     use super::{auth_disabled_line, embed_mode_fixed_at_ingest_warning, help_text};
+
+    /// The agent-sized lookups are top-level commands, so their arguments
+    /// are theirs: `xerj rg -e --detach` searches for the string `--detach`
+    /// instead of starting a detached node (the `--detach` check skips a
+    /// listed subcommand), and `xerj --url U find …` hoists the flag.
+    #[test]
+    fn the_agent_lookups_are_listed_top_level_commands() {
+        for cmd in ["prefetch", "rg", "grep", "find", "refs"] {
+            assert!(super::is_top_level_command(cmd), "{cmd}");
+        }
+        let help = help_text(false);
+        assert!(help.contains("xerj prefetch"), "{help}");
+        assert!(help.contains("xerj rg | grep"), "{help}");
+    }
 
     /// #1798: `xerj eval` is a listed subcommand, and a flag written before
     /// it (`xerj --url U eval …`) is hoisted behind it like the others.
