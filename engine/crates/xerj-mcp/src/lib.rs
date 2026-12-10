@@ -126,18 +126,25 @@
 mod answer;
 mod batch;
 mod batch_cli;
+mod budget;
 mod def;
+mod floor;
 mod http;
 mod hub;
+mod hybrid;
 mod map;
+mod memory_prefetch;
+mod prefetch;
 mod profile;
 mod references;
 mod status;
 mod token_budget;
+mod trace;
 mod vectors;
 
 pub use batch_cli::run_batch_cli;
 pub use http::{HttpOptions, READ_ONLY_TOOLS as HTTP_READ_ONLY_TOOLS};
+pub use prefetch::run_prefetch_cli;
 pub use profile::{lean_specs, DEFAULT_TOOLS, TOOLS_ENV};
 
 use std::time::Duration;
@@ -1248,8 +1255,12 @@ pub fn tool_specs_with(include_hub: bool) -> Value {
                 "Use instead of grep when you know what the code does but not the exact \
                  string or file: plain words in, the 5 best files out as `path:line [kind]` \
                  with the matching lines, each file once. For an exact string or a regex, \
-                 grep is fine. Ranking is lexical: it matches the words you type and is not \
-                 a neural reading of the code. \
+                 grep is fine. Ranking is BM25 (the words you type, not their meaning) \
+                 unless the node embeds with a trained model (neural or proxy): then a \
+                 sentence-shaped query also runs a semantic kNN leg fused with BM25 by RRF, \
+                 and the answer's count line says `ranked by bm25 + semantic`. Files a \
+                 literal search of the query's words finds on disk join the page (tagged \
+                 `[on disk]` when the index did not rank them). \
                  Pass `prefix` (a `xerj search --prefix` value, \
                  resolved by that command) or `index` (a name or pattern) — not both; \
                  with neither, searches `ax-*`. Pass `query` as a PLAIN STRING for the \
@@ -1332,6 +1343,7 @@ pub fn tool_specs_with(include_hub: bool) -> Value {
                     "sort": { "description": "ES sort clause (array or object)." },
                     "_source": { "description": "Source filtering (bool, field, or {includes,excludes})." },
                     "include_vectors": vectors::arg_schema(),
+                    "mode": hybrid::mode_schema(),
                     "rerank": rerank_arg_schema(false),
                     "judge": judge_arg_schema(false),
                     "max_tokens": answer_max_tokens_arg_schema()
@@ -2623,6 +2635,15 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
     // Set only for a plain-string code search (#2122). `Some(page)` means
     // the response hits are penalized and trimmed back to `page`.
     let mut demote_page: Option<usize> = None;
+    // rc.106: a plain-string `xerj_search` may run the hybrid legs
+    // (`hybrid::run`) instead of the single BM25 request, and its text answer
+    // takes the rg floor's literal leg (`floor`), started beside the search.
+    let mut hybrid_result: Option<hybrid::Ran> = None;
+    // Coverage of deferred-vector indices the semantic leg left out.
+    let mut pending_vectors: Option<Value> = None;
+    // The embedder identity, when the hybrid gate already read it.
+    let mut embed_backend: Option<Option<String>> = None;
+    let mut literal: Option<floor::Pending> = None;
     let result = match name {
         "xerj_def" => {
             // Same staleness hint as xerj_search (#2426): an index older than
@@ -2710,6 +2731,100 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
                     body["size"] = json!(window);
                 }
             }
+            let code_corpus = demote_page.is_some();
+            // The rg floor (`floor`): a literal search of the query's words on
+            // the indexed folder, beside the ranked search. A text answer's
+            // first page only: JSON stays the engine's response.
+            if let (true, Some(Value::String(q)), Some(prefix)) = (
+                text_answer && plain && from == 0 && floor::enabled(),
+                args.get("query"),
+                xerj_autoindex::search::prefix_from_scope(
+                    args.get("prefix").and_then(Value::as_str),
+                    args.get("index").and_then(Value::as_str),
+                ),
+            ) {
+                // `xerj prefetch` started the leg already: one walk serves both.
+                literal = Some(floor::shared().unwrap_or_else(|| {
+                    floor::spawn_shared(
+                        ctx.base_url.clone(),
+                        api_key_from_header(ctx.auth.clone()),
+                        prefix,
+                        q.clone(),
+                    )
+                }));
+            }
+            let mode = match hybrid::opt_mode(&args) {
+                Ok(m) => m,
+                Err(msg) => return tool_text(msg, true),
+            };
+            if let (true, Some(Value::String(q)), Ok((_, _, Some(body)))) = (
+                plain && mode != hybrid::Mode::Bm25,
+                args.get("query"),
+                built.as_ref(),
+            ) {
+                // Cheap gates first: no semantic field, or a query `auto`
+                // would keep on BM25 even with a model, costs no identity GET.
+                let mut groups = xerj_common::xccode::fields::semantic_groups(mapping.as_ref()).0;
+                let could = !groups.is_empty() && hybrid::wanted(mode, Some("neural"), q, &args);
+                let backend = if could {
+                    let t = trace::span("identity");
+                    let backend = node_embed_mode(ctx).await;
+                    t.end();
+                    embed_backend = Some(backend.clone());
+                    backend
+                } else {
+                    None
+                };
+                let want = could && hybrid::wanted(mode, backend.as_deref(), q, &args);
+                if want && mode == hybrid::Mode::Auto {
+                    // The node identity names what a NEW index gets; an index
+                    // pinned to lexical keeps feature-hash vectors.
+                    let t = trace::span("settings");
+                    let pinned = hybrid::fetch_lexical_pinned(ctx, &index).await;
+                    t.end();
+                    groups = hybrid::without_lexical(groups, &pinned);
+                    // A deferred-vector index still backfilling stays on BM25
+                    // until its vectors are complete; the answer says so.
+                    let mut semantic_indices: Vec<&str> = groups
+                        .iter()
+                        .flat_map(|(_, i)| i.iter().map(String::as_str))
+                        .collect();
+                    semantic_indices.sort_unstable();
+                    semantic_indices.dedup();
+                    let t = trace::span("vectors");
+                    let status = hybrid::fetch_vector_status(ctx, &semantic_indices).await;
+                    t.end();
+                    if let Some(status) = status {
+                        let backfilling = hybrid::backfilling_indices(&status);
+                        if !backfilling.is_empty() {
+                            pending_vectors = hybrid::vector_coverage(&status);
+                            groups = hybrid::without_lexical(groups, &backfilling);
+                        }
+                    }
+                }
+                if want && !groups.is_empty() {
+                    let page = match (text_window, opt_u64(&args, "size")) {
+                        (Some(window), _) => window,
+                        (None, Ok(Some(n))) => n as usize,
+                        _ => DEFAULT_SEARCH_SIZE,
+                    };
+                    let plan = hybrid::Plan {
+                        index: &index,
+                        bm25_body: body.clone(),
+                        groups,
+                        query: q,
+                        page,
+                        from: from as usize,
+                        code_corpus,
+                        // A text answer collapses the fused hits by file itself.
+                        keep_tail: text_answer,
+                        embedder: backend.as_deref(),
+                    };
+                    let t = trace::span("hybrid");
+                    hybrid_result = hybrid::run(ctx, plan).await;
+                    t.end();
+                }
+            }
             built
         }
         "xerj_semantic_search" => build_semantic(&args),
@@ -2758,17 +2873,43 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
     match result {
         Ok((method, path, body)) => {
             let match_query = search_match_query(name, &args);
-            let result = engine_request(
-                ctx,
-                method,
-                &path,
-                body,
-                budget,
-                demote_page,
-                match_query.as_deref(),
-                strip_vectors,
-            )
-            .await;
+            let hybrid_ran = matches!(hybrid_result, Some(hybrid::Ran::Hybrid(_)));
+            let result = match hybrid_result.take() {
+                // Both legs, fused and already ordered for a code corpus.
+                Some(hybrid::Ran::Hybrid(resp)) => finish_search_text(
+                    resp.to_string(),
+                    None,
+                    match_query.as_deref(),
+                    strip_vectors,
+                    budget,
+                ),
+                // The semantic leg missed a prefetch's deadline: the BM25
+                // leg's answer is the very response the BM25-only request
+                // below would get (same body), finished the same way.
+                Some(hybrid::Ran::Bm25(text)) => finish_search_text(
+                    text,
+                    demote_page,
+                    match_query.as_deref(),
+                    strip_vectors,
+                    budget,
+                ),
+                None => {
+                    let t = trace::span("search");
+                    let r = engine_request(
+                        ctx,
+                        method,
+                        &path,
+                        body,
+                        budget,
+                        demote_page,
+                        match_query.as_deref(),
+                        strip_vectors,
+                    )
+                    .await;
+                    t.end();
+                    r
+                }
+            };
             let result = if name == "xerj_search" {
                 let result = if dsl_from_string {
                     with_hint(
@@ -2779,31 +2920,58 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
                 } else {
                     result
                 };
-                explain_zero_hits(ctx, &args, result).await
+                // A prefetch prints no zero-hit reason (`budget`).
+                if budget::hints_wanted() {
+                    let _t = trace::span("zero-hits");
+                    explain_zero_hits(ctx, &args, result).await
+                } else {
+                    result
+                }
             } else {
                 result
             };
             // After the search, so a failed call does not pay for the catalog
             // read and the check cannot take a connection the search needs.
-            let hint = if result.get("isError") == Some(&Value::Bool(true)) {
-                None
-            } else {
-                search_staleness(ctx, name, &args).await
-            };
+            let hint =
+                if result.get("isError") == Some(&Value::Bool(true)) || !budget::hints_wanted() {
+                    None
+                } else {
+                    let _t = trace::span("staleness");
+                    search_staleness(ctx, name, &args).await
+                };
             let result = apply_staleness(result, hint);
             // #2513: name the node's embedder on the search tools, and say
-            // when a question ran on lexical feature hashing.
-            let result =
+            // when a question ran on lexical feature hashing. The hybrid gate
+            // may have read it already.
+            let (result, backend) =
                 if embed_mode_reported(name) && result.get("isError") != Some(&Value::Bool(true)) {
-                    let mode = node_embed_mode(ctx).await;
-                    apply_embed_mode(result, mode.as_deref(), name, &args)
+                    let mode = match embed_backend.take() {
+                        Some(known) => known,
+                        None => {
+                            let _t = trace::span("identity");
+                            node_embed_mode(ctx).await
+                        }
+                    };
+                    let result = apply_embed_mode(result, mode.as_deref(), name, &args);
+                    (result, mode)
                 } else {
-                    result
+                    (result, None)
                 };
             // Last: every pass above works on the JSON response. The text
             // answer is rendered from what they left.
             match text_request {
                 Some((files, full, max_tokens, pattern)) => {
+                    let t = trace::span("literal-wait");
+                    let literal = match literal.take() {
+                        Some(pending) => budget::until(budget::RENDER_RESERVE, pending)
+                            .await
+                            .flatten(),
+                        None => None,
+                    };
+                    t.end();
+                    let ranked =
+                        ranked_note(hybrid_ran, backend.as_deref(), pending_vectors.as_ref());
+                    let _t = trace::span("answer");
                     search_text_answer(
                         ctx,
                         &args,
@@ -2817,6 +2985,8 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
                             pattern: &pattern,
                             query: args.get("query").and_then(Value::as_str).unwrap_or(""),
                             roots: &answer::NO_ROOTS,
+                            literal: literal.as_ref(),
+                            ranked: ranked.as_deref(),
                         },
                     )
                     .await
@@ -2825,6 +2995,38 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
             }
         }
         Err(msg) => tool_text(msg, true),
+    }
+}
+
+/// What ranked a text answer's page, for its count line, when it was not
+/// BM25 alone: the hybrid legs, and the share of vectors still being
+/// computed when the semantic leg had to leave indices out. `None` keeps the
+/// count line as it always was.
+fn ranked_note(
+    hybrid_ran: bool,
+    embedder: Option<&str>,
+    vectors: Option<&Value>,
+) -> Option<String> {
+    let pct = vectors
+        .and_then(|v| v.get("coverage_pct"))
+        .and_then(Value::as_f64);
+    match (hybrid_ran, pct) {
+        (true, pct) => {
+            let mut note = format!(
+                "bm25 + semantic, embedder {}",
+                embedder.unwrap_or("unknown")
+            );
+            if let Some(pct) = pct {
+                note.push_str(&format!(
+                    "; vectors {pct}% computed, indices still embedding ranked by bm25 alone"
+                ));
+            }
+            Some(note)
+        }
+        (false, Some(pct)) => Some(format!(
+            "bm25; semantic vectors {pct}% computed, the semantic leg waits for all of them"
+        )),
+        (false, None) => None,
     }
 }
 
@@ -2860,6 +3062,7 @@ fn text_refuses(arg: &str) -> String {
 fn validate_search_args(args: &Value, plain_search: bool) -> Result<(), String> {
     // A build without a mapping runs every validator the real build runs.
     build_search(args)?;
+    hybrid::opt_mode(args)?;
     let shapes_json = json_shaping_args(args);
     let default = if plain_search && shapes_json.is_none() {
         answer::Format::Compact
@@ -4846,6 +5049,38 @@ async fn explain_zero_hits(ctx: &Ctx, args: &Value, result: Value) -> Value {
 /// never budgeted — a refusal the agent cannot read end-to-end is worse than
 /// a long response, and refusals are small anyway.
 #[allow(clippy::too_many_arguments)]
+/// A successful search answer, as the tool returns it: the code-corpus
+/// ordering (`demote_page`), match lines, vectors stripped, the JSON budget.
+/// The single BM25 request and the hybrid legs (`hybrid::run`) end here.
+fn finish_search_text(
+    text: String,
+    demote_page: Option<usize>,
+    match_query: Option<&str>,
+    strip_vectors: bool,
+    budget: Option<usize>,
+) -> Value {
+    let text = match demote_page {
+        Some(page) => apply_search_path_demotion(&text, page, match_query.unwrap_or("")),
+        None => text,
+    };
+    let text = match match_query {
+        Some(query) if !query.trim().is_empty() => {
+            xerj_common::xccode::passage::annotate_search_response(&text, query)
+        }
+        _ => text,
+    };
+    // Before the budget, so dropped vectors are not counted.
+    let text = if strip_vectors {
+        vectors::strip_text(&text)
+    } else {
+        text
+    };
+    match budget {
+        Some(max_tokens) => tool_text(token_budget::budget_json_response(&text, max_tokens), false),
+        None => tool_text(text, false),
+    }
+}
+
 async fn engine_request(
     ctx: &Ctx,
     method: Method,
@@ -4889,30 +5124,7 @@ async fn engine_request(
                 }
             };
             if status.is_success() {
-                let text = match demote_page {
-                    Some(page) => {
-                        apply_search_path_demotion(&text, page, match_query.unwrap_or(""))
-                    }
-                    None => text,
-                };
-                let text = match match_query {
-                    Some(query) if !query.trim().is_empty() => {
-                        xerj_common::xccode::passage::annotate_search_response(&text, query)
-                    }
-                    _ => text,
-                };
-                // Before the budget, so dropped vectors are not counted.
-                let text = if strip_vectors {
-                    vectors::strip_text(&text)
-                } else {
-                    text
-                };
-                match budget {
-                    Some(max_tokens) => {
-                        tool_text(token_budget::budget_json_response(&text, max_tokens), false)
-                    }
-                    None => tool_text(text, false),
-                }
+                finish_search_text(text, demote_page, match_query, strip_vectors, budget)
             } else if is_memory_store_path(path) {
                 if let Some(explained) = memory_flood_tool_text(ctx, &text).await {
                     tool_text(explained, true)

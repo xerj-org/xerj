@@ -91,7 +91,7 @@ const MAX_TOKENS_ARG: &str =
 const LEAN: &[Lean] = &[
     Lean {
         name: "xerj_search",
-        description: "Use instead of grep when you know what the code does but not the exact string or file: plain words in, the 5 best files out as `path:line [kind]` with the matching lines, each file once. For an exact string or a regex, grep is fine. Ranking is lexical: it matches the words you type and is not a neural reading of the code. Searches the folders `xerj autoindex` indexed on this machine.",
+        description: "Use instead of grep when you know what the code does but not the exact string or file: plain words in, the 5 best files out as `path:line [kind]` with the matching lines, each file once. For an exact string or a regex, grep is fine. Ranking is BM25 (words, not meaning); only on a node that embeds with a trained model does a sentence also run a semantic leg, and the answer says so. Searches the folders `xerj autoindex` indexed on this machine.",
         args: &[
             ("query", "What to find: plain words, or a symbol name."),
             ("prefix", PREFIX_ARG),
@@ -250,7 +250,8 @@ pub(crate) fn instructions(all: bool, hub: bool, field_report: &str) -> String {
          where something is or how it works and do not know the exact string, call xerj_search \
          (plain words) or xerj_def (a symbol name) before grep: one call returns path:line and \
          the matching code for the 5 best files. For an exact string or a regex, grep is fine. \
-         Ranking is lexical (words, not meaning). xerj_status says what is indexed; \
+         Ranking is BM25 (words, not meaning), with a semantic leg only on a node that embeds \
+         with a trained model. xerj_status says what is indexed; \
          `xerj autoindex <folder>` indexes a folder.",
     );
     if hub {
@@ -401,7 +402,7 @@ mod tests {
         assert!(first.starts_with("Use instead of grep when"), "{first}");
         assert!(d.contains("grep is fine"), "{d}");
         assert!(
-            d.contains("lexical") && d.contains("not a neural reading"),
+            d.contains("BM25 (words, not meaning)") && d.contains("only on a node that embeds"),
             "the ranking must not be oversold: {d}"
         );
         for tool in ["xerj_search", "xerj_def"] {

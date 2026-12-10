@@ -213,6 +213,7 @@ fn is_top_level_command(arg: &str) -> bool {
         arg,
         "index"
             | "search"
+            | "prefetch"
             | "batch-search"
             | "eval"
             | "sessions"
@@ -3742,6 +3743,13 @@ fn main() -> Result<()> {
         let args: Vec<String> = xerj_common::argv::args_after_subcommand();
         let rt = build_runtime(2)?;
         return rt.block_on(xerj_mcp::run(&args));
+    }
+    // `xerj prefetch` (the Claude Code UserPromptSubmit hook): one
+    // `xerj_search` through the MCP tool path, on two threads like `mcp`.
+    if matches!(xerj_common::argv::subcommand().as_deref(), Some("prefetch")) {
+        let args = xerj_common::argv::args_after_subcommand();
+        let rt = build_runtime(2)?;
+        std::process::exit(rt.block_on(xerj_mcp::run_prefetch_cli(&args)));
     }
     if matches!(
         xerj_common::argv::subcommand().as_deref(),
