@@ -550,13 +550,25 @@ pub fn search_fetch_size(k: usize) -> usize {
 /// of test/example/fuzz/bench paths and the page is trimmed back to `page`
 /// after the existing same-path and catalog passes. A prose corpus skips
 /// the penalty and the trim — the node was asked for `page` hits already.
+///
+/// Returns whether `xerj_common::code_rank` reordered the page (a question
+/// whose fetched hits are mostly code); its `_score`s then fall in page order.
 pub(crate) fn rank_plain_search_hits(
     hits: &mut Vec<Value>,
     code_corpus: bool,
     page: usize,
     query: &str,
-) {
-    if code_corpus {
+) -> bool {
+    // A question on a code corpus is ordered by what each passage holds
+    // (`xerj_common::code_rank`): coverage of the question inside a
+    // ten-line window, the path, the engine's order, and a penalty on
+    // test/doc/generated paths. That pass replaces the two below for a
+    // question; a lookup, or a page that is mostly docs or mail, returns
+    // `false` there and keeps them.
+    let reranked = code_corpus && xerj_common::code_rank::rerank_question_hits(hits, query);
+    if reranked {
+        // Ordered above.
+    } else if code_corpus {
         crate::def::penalize_demoted_paths(hits);
         // README/docs/demo/icon hits behind implementation for a question
         // (#2513), then the sparse-definition pass. The same entry point
@@ -574,7 +586,11 @@ pub(crate) fn rank_plain_search_hits(
     if code_corpus {
         ordered.truncate(page);
     }
+    if reranked {
+        xerj_common::code_rank::settle_scores(&mut ordered);
+    }
     *hits = ordered;
+    reranked
 }
 
 /// Fill a short all-terms page (#3007) from the plain any-term body.
@@ -1657,14 +1673,33 @@ pub fn run_search_cli() -> i32 {
     // An unreadable mapping keeps the code-shaped query, and the same
     // test/example penalty (#2122).
     let code_corpus = !xerj_common::code_query::code_symbol_fields_absent(mapped.as_ref());
+    // Mostly code, by the marker autoindex writes: a question is shaped for
+    // code (content words, symbol bodies). Pages or mail with a few scripts
+    // and indexes an older build made keep the historical body.
+    let code_text = raw_mapping
+        .as_ref()
+        .is_some_and(xerj_common::code_query::mapping_holds_code_text);
     // Text shows each file once, so it ranks a wider window than the `-k`
     // files it prints, as `xerj_search` does. `--json` keeps its `-k` hits.
     let page = if as_json { k } else { cli_text_window(k) };
-    let mut body = search_query_body_for_mapping(&query, page, mapped.as_ref(), numeric.as_ref());
+    let mut body = xerj_common::code_query::search_query_body_for_code_mapping(
+        &query,
+        page,
+        mapped.as_ref(),
+        numeric.as_ref(),
+        raw_mapping.as_ref(),
+    );
     // #3377: an index that analyzes with CJK bigrams needs no run phrases.
     if !xerj_common::code_query::cjk_runs(&query).is_empty() && cjk_bigram_indices(&es, &pattern) {
         xerj_common::code_query::drop_cjk_run_phrases(&mut body, &query);
     }
+    // A question's page is reordered by passage (`code_rank`); the per-file
+    // symbol lookup below (#3378) is not needed for it, the symbol bodies
+    // are already in the query.
+    let question = code_corpus
+        && code_text
+        && xerj_common::code_query::question_content_terms(&query).is_some()
+        && mapped.as_ref().is_some_and(|set| !set.is_empty());
     if code_corpus && page > 0 {
         body["size"] = json!(search_fetch_size(page));
     }
@@ -1697,8 +1732,12 @@ pub fn run_search_cli() -> i32 {
     // Test/example penalty, then the same-path line preference and the
     // catalog partition (#1504). `--json` sees the same order as the printer.
     // The penalty trims the wider fetch back to the page (`-k` for `--json`).
-    if let Some(hits) = resp.pointer_mut("/hits/hits").and_then(Value::as_array_mut) {
-        rank_plain_search_hits(hits, code_corpus, page, &query);
+    let reranked = resp
+        .pointer_mut("/hits/hits")
+        .and_then(Value::as_array_mut)
+        .is_some_and(|hits| rank_plain_search_hits(hits, code_corpus, page, &query));
+    if reranked {
+        xerj_common::code_rank::sync_max_score(&mut resp);
     }
     if first_tier.is_some() {
         if let Err(e) =
@@ -1713,7 +1752,7 @@ pub fn run_search_cli() -> i32 {
     let symbols_mapped = mapped
         .as_ref()
         .is_some_and(|set| set.contains("impl") && set.contains("name"));
-    if code_corpus && symbols_mapped && page > 0 {
+    if code_corpus && symbols_mapped && page > 0 && !question {
         if let Some(hits) = resp.pointer_mut("/hits/hits").and_then(Value::as_array_mut) {
             collapse_file_bodies_into_symbols(&es, &pattern, &body, hits, &query, page);
         }
@@ -3032,11 +3071,20 @@ mod tests {
         assert_eq!(phrase_fields(&body), vec!["body"], "{body}");
     }
 
-    /// A code corpus — and an unreadable mapping — keep the #916 shape,
-    /// including when the union also carries prose fields.
+    /// A lookup on a code corpus — and on an unreadable mapping — keeps the
+    /// #916 shape, including when the union also carries prose fields. A
+    /// plain-words question is reshaped (`code_query::question_content_terms`)
+    /// but searches the same field list where `impl` is not mapped.
     #[test]
     fn code_mapping_and_unreadable_mapping_keep_the_historical_query() {
-        let query = "fsync the WAL segment";
+        let question = "fsync the WAL segment";
+        let code_only = names_of(&["name", "code", "body", "defs", "title"]);
+        assert_eq!(
+            search_query_body_for_mapping(question, 5, Some(&code_only), Some(&BTreeSet::new()))
+                ["query"]["bool"]["should"][0]["multi_match"]["fields"],
+            search_query_body(question, 5)["query"]["bool"]["should"][0]["multi_match"]["fields"],
+        );
+        let query = "fsync WalSegment";
         let historical = search_query_body(query, 5);
         assert_eq!(
             search_query_body_for_mapping(query, 5, None, None),
@@ -3048,7 +3096,6 @@ mod tests {
             historical
         );
         assert!(mapped_property_names(&json!({"error": "no such index"})).is_none());
-        let code_only = names_of(&["name", "code", "body", "defs", "title"]);
         assert_eq!(
             search_query_body_for_mapping(query, 5, Some(&code_only), Some(&BTreeSet::new())),
             historical,

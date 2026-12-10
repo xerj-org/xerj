@@ -146,7 +146,6 @@ use serde_json::{json, Value};
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use xerj_common::code_query::{
     code_symbol_fields_absent, mapped_property_names, numeric_property_names,
-    search_query_body_for_mapping,
 };
 
 /// MCP protocol revision we default to when the client does not request one.
@@ -3115,22 +3114,38 @@ fn plain_search_demotes_test_paths(args: &Value, mapping: Option<&Value>) -> boo
     !code_symbol_fields_absent(mapped.as_ref())
 }
 
-/// Halve test/example/fuzz/bench scores and trim to the caller's page.
+/// Order a plain-word page on a code corpus and trim it to the caller's page.
 ///
-/// The penalty is [`xerj_autoindex::def::penalize_demoted_paths`] — the same
-/// `path_is_demoted` rules `xerj def` uses. A response that is not a search
+/// A question whose page is mostly code is reordered by
+/// [`xerj_common::code_rank::rerank_question_hits`], and `_score` and
+/// `hits.max_score` then carry that order. Otherwise test/example/fuzz/bench
+/// scores are halved ([`xerj_autoindex::def::penalize_demoted_paths`], the
+/// `path_is_demoted` rules `xerj def` uses). A response that is not a search
 /// hit list is returned unchanged.
 fn apply_search_path_demotion(text: &str, page: usize, query: &str) -> String {
     let Ok(mut resp) = serde_json::from_str::<Value>(text) else {
         return text.to_string();
     };
+    let reranked;
     {
         let Some(hits) = resp.pointer_mut("/hits/hits").and_then(Value::as_array_mut) else {
             return text.to_string();
         };
-        xerj_autoindex::def::penalize_demoted_paths(hits);
-        xerj_common::xccode::render::demote_sparse_definition_hits(hits, query);
+        // A question whose page is mostly code is ordered by `code_rank`, the
+        // pass `xerj search` runs; a lookup, or a page of docs or mail,
+        // returns `false` there and keeps the two passes below.
+        reranked = xerj_common::code_rank::rerank_question_hits(hits, query);
+        if !reranked {
+            xerj_autoindex::def::penalize_demoted_paths(hits);
+            xerj_common::xccode::render::demote_sparse_definition_hits(hits, query);
+        }
         hits.truncate(page);
+        if reranked {
+            xerj_common::code_rank::settle_scores(hits);
+        }
+    }
+    if reranked {
+        xerj_common::code_rank::sync_max_score(&mut resp);
     }
     serde_json::to_string(&resp).unwrap_or_else(|_| text.to_string())
 }
@@ -3583,7 +3598,16 @@ fn build_search_with_mapping(
             // The same mapping-aware, definition-first shape as `xerj search`.
             let mapped = mapping.and_then(mapped_property_names);
             let numeric = mapping.map(numeric_property_names);
-            let built = search_query_body_for_mapping(q, 10, mapped.as_ref(), numeric.as_ref());
+            // A dataset autoindex marked as mostly code shapes a plain-words
+            // question, and an identifier lookup, for code as `xerj search`
+            // does.
+            let built = xerj_common::code_query::search_query_body_for_code_mapping(
+                q,
+                10,
+                mapped.as_ref(),
+                numeric.as_ref(),
+                mapping,
+            );
             body.insert("query".into(), built["query"].clone());
         }
         Some(q @ Value::Object(_)) => {
@@ -5992,9 +6016,10 @@ mod tests {
         ));
     }
 
-    /// The same penalty the CLI applies: a barely-leading test drops behind
-    /// the implementation and stays on the page; the wider fetch is trimmed
-    /// back to the caller's size.
+    /// A lookup (here an empty query, which `code_rank` does not reorder)
+    /// takes the same penalty the CLI applies: a barely-leading test drops
+    /// behind the implementation and stays on the page; the wider fetch is
+    /// trimmed back to the caller's size.
     #[test]
     fn plain_string_response_penalizes_test_paths_and_trims_the_window() {
         let raw = r#"{"hits":{"hits":[
@@ -6022,6 +6047,58 @@ mod tests {
         assert_eq!(resp["hits"]["hits"][2]["_score"], json!(6.0));
         assert_eq!(resp["hits"]["hits"][1]["_score"], json!(9.0));
         assert_eq!(apply_search_path_demotion("not json", 3, ""), "not json");
+    }
+
+    /// A question reordered by `code_rank` reports that order: `_score`
+    /// falls down the page and `hits.max_score` is the first hit's score,
+    /// not the engine's 1000-tier maximum.
+    #[test]
+    fn a_reranked_question_reports_falling_scores_and_its_max_score() {
+        let raw = r#"{"hits":{"max_score":1026.0,"hits":[
+            {"_id":"a","_score":1026.0,"_source":{"ax_path":"src/menu.test.tsx","start_line":1},
+             "fields":{"_passage":[{"field":"body","ordinal":0,"start_offset":0,"end_offset":9,"text":"it('x')"}]}},
+            {"_id":"b","_score":1010.0,"_source":{"ax_path":"src/page-menu.tsx","start_line":1},
+             "fields":{"_passage":[{"field":"body","ordinal":0,"start_offset":0,"end_offset":40,"text":"const copyLink = () => copy(pageUrl);"}]}},
+            {"_id":"c","_score":1009.0,"_source":{"ax_path":"src/page-menu.tsx","start_line":1},
+             "fields":{"_passage":[{"field":"body","ordinal":0,"start_offset":0,"end_offset":40,"text":"const copyLink = () => copy(pageUrl);"}]}}
+        ]}}"#;
+        let text = apply_search_path_demotion(raw, 3, "Where is the copy link in the page menu?");
+        let resp: Value = serde_json::from_str(&text).unwrap();
+        let hits = resp["hits"]["hits"].as_array().unwrap();
+        assert_eq!(hits[0]["_id"], "b", "{resp}");
+        let scores: Vec<f64> = hits.iter().map(|h| h["_score"].as_f64().unwrap()).collect();
+        assert!(scores.windows(2).all(|w| w[0] >= w[1]), "{scores:?}");
+        assert_eq!(resp["hits"]["max_score"].as_f64(), Some(scores[0]));
+        assert!(scores[0] < 1000.0, "{scores:?}");
+    }
+
+    /// The question shape (content words, symbol bodies) follows the
+    /// code-text marker autoindex writes on a dataset that is mostly code. A
+    /// folder of pages with a few scripts carries no marker and keeps the
+    /// historical body.
+    #[test]
+    fn plain_string_question_is_shaped_only_on_a_marked_code_dataset() {
+        let properties = json!({
+            "name": {"type": "keyword"}, "code": {"type": "text"}, "defs": {"type": "text"},
+            "body": {"type": "text"}, "title": {"type": "text"}, "impl": {"type": "text"}
+        });
+        let marked = json!({"p-docs": {"mappings": {
+            "_meta": {"xerj_text": "code"}, "properties": properties.clone()
+        }}});
+        let unmarked = json!({"p-docs": {"mappings": {"properties": properties}}});
+        let args = json!({"query": "How do I extract a gzipped tar archive?"});
+        let (_, _, code) = built(build_search_with_mapping(&args, Some(&marked)));
+        let (_, _, pages) = built(build_search_with_mapping(&args, Some(&unmarked)));
+        let leg = |body: &Value| body["query"]["bool"]["should"][0]["multi_match"].clone();
+        assert_eq!(leg(&code)["query"], json!("extract gzipped tar archive"));
+        assert!(leg(&code)["fields"]
+            .as_array()
+            .unwrap()
+            .contains(&json!("impl")));
+        assert!(!leg(&pages)["fields"]
+            .as_array()
+            .unwrap()
+            .contains(&json!("impl")));
     }
 
     /// A numeric mapping of a code field drops that leg (#1284 via #1601):
@@ -7235,8 +7312,8 @@ mod tests {
     }
 
     /// #2122: plain-word search on a code index asks for the rerank window and
-    /// returns the implementation ahead of a test file that only barely led.
-    /// The test file is still in the page.
+    /// returns the implementation ahead of its test file. The test files are
+    /// still in the page.
     #[test]
     fn search_tool_demotes_test_paths_on_a_code_index() {
         let listener =
@@ -7271,12 +7348,15 @@ mod tests {
             .iter()
             .map(|h| h["_source"]["ax_path"].as_str().unwrap())
             .collect();
+        // A question is ordered by `code_rank`: `render` is in the path of
+        // the implementation and of its test, which is demoted behind it;
+        // `tests/contract.rs` holds none of the words and comes last.
         assert_eq!(
             paths,
             vec![
-                "tests/contract.rs",
                 "src/render.tsx",
-                "src/tests/render.test.tsx"
+                "src/tests/render.test.tsx",
+                "tests/contract.rs"
             ]
         );
     }

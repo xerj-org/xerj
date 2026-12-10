@@ -30,7 +30,7 @@ use serde_json::{json, Value};
 use crate::esclient::Es;
 use crate::search::{
     mapped_property_names, numeric_property_names, rank_plain_search_hits, resolve_prefix,
-    search_fetch_size, search_query_body_for_mapping,
+    search_fetch_size,
 };
 
 const USAGE: &str = "\
@@ -500,7 +500,13 @@ pub fn run_cli(args: &[String]) -> i32 {
     let mut errors = Vec::new();
     for (qid, text) in judged.iter().map(|p| (&p.0, &p.1)) {
         let q_started = Instant::now();
-        let mut body = search_query_body_for_mapping(text, a.k, mapped.as_ref(), numeric.as_ref());
+        let mut body = xerj_common::code_query::search_query_body_for_code_mapping(
+            text,
+            a.k,
+            mapped.as_ref(),
+            numeric.as_ref(),
+            raw_mapping.as_ref(),
+        );
         if cjk_bigrams {
             xerj_common::code_query::drop_cjk_run_phrases(&mut body, text);
         }

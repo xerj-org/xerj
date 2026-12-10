@@ -67073,15 +67073,19 @@ fn multi_match_field_is_mapped(
     false
 }
 
-/// Is `q` a single-field term-level or phrase leaf whose field is UNMAPPED
-/// in this index (no schema field anywhere on its dotted prefix chain, by
-/// the same rule as [`multi_match_field_is_mapped`])?
+/// Is `q` a single-field `match`, term-level or phrase leaf whose field is
+/// UNMAPPED in this index (no schema field anywhere on its dotted prefix
+/// chain, by the same rule as [`multi_match_field_is_mapped`])?
 ///
-/// Such a leaf matches no document, so the FTS projection may skip it as a
-/// `should` child. Declines (returns `false`) when the index has no schema
-/// fields at all — an unmapped index keeps the stored-doc scan, as before —
-/// and for every other node shape, including `range` / `exists`, whose
-/// unmapped semantics this does not need to change.
+/// Such a leaf matches no document (ES rewrites a `match` on an unmapped
+/// field to `MatchNoDocsQuery` too), so the FTS projection may skip it as a
+/// `should` child. A `match` on `defs` sent across a code index and a
+/// 100,000-row data index without that field took ~400 ms (the data index's
+/// stored scan) against ~3 ms for the same clause as a `match_phrase`.
+/// Declines (returns `false`) when the index has no schema fields at all —
+/// an unmapped index keeps the stored-doc scan, as before — and for every
+/// other node shape, including `range` / `exists`, whose unmapped semantics
+/// this does not need to change.
 fn should_leaf_targets_unmapped_field(
     q: &QueryNode,
     text_fields: &[String],
@@ -67091,7 +67095,8 @@ fn should_leaf_targets_unmapped_field(
         return false;
     }
     let field = match q {
-        QueryNode::Term { field, .. }
+        QueryNode::Match { field, .. }
+        | QueryNode::Term { field, .. }
         | QueryNode::Terms { field, .. }
         | QueryNode::MatchPhrase { field, .. }
         | QueryNode::MatchPhrasePrefix { field, .. }
@@ -72582,11 +72587,21 @@ mod fts_projection_tests {
             must_not: vec![],
             minimum_should_match: None,
         };
+        let ghost_match = QueryNode::Match {
+            field: "code".into(),
+            query: "span context".into(),
+            operator: xerj_query::ast::BoolOperator::And,
+            boost: Some(2.0),
+            analyzer: Some("stemmer".into()),
+            minimum_should_match: None,
+            lenient: false,
+        };
         let with_ghosts = query_node_to_fts(
             &bool_of(vec![
                 mapped.clone(),
                 ghost_term.clone(),
                 ghost_phrase.clone(),
+                ghost_match.clone(),
             ]),
             &text_fields,
             &exact,
@@ -72602,7 +72617,7 @@ mod fts_projection_tests {
         // Only unmapped leaves: nothing positive projects, so the projection
         // still declines (stored scan answers, as before).
         assert!(query_node_to_fts(
-            &bool_of(vec![ghost_term, ghost_phrase]),
+            &bool_of(vec![ghost_term, ghost_phrase, ghost_match]),
             &text_fields,
             &exact
         )
