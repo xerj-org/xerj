@@ -493,6 +493,14 @@ in-process BERT sentence encoder (default `all-MiniLM-L6-v2`, 384-dim, ~90 MB),
 no Python, no external service. Select it per node with `[embedding] mode =
 "neural"` (or `--embed-mode neural`, or `XERJ_EMBED_MODE=neural`).
 
+From rc.106 the default `auto` uses the same model for every **new** semantic
+index without that setting: it loads the model the first time an index needs
+it (not at startup), and an index that already holds vectors keeps the backend
+it recorded. Unlike an explicit `neural`, `auto` does not refuse to start when
+the model cannot load: it logs a warning and new indexes use the lexical
+embedder until the process restarts. `local_model_dir` below serves both;
+`--embed-mode lexical` or `XERJ_AUTO_NEURAL=0` skips the model entirely.
+
 On a connected host the model is downloaded from the HuggingFace Hub and loaded
 **at startup**, then cached for every later start. If that load fails the
 process **refuses to start** with one error that names the cause, the command
@@ -552,12 +560,59 @@ completion message; the offline `local_model_dir` path does not print it.
 After a successful load, opening a semantic index logs
 `embedding backend: built-in neural BERT (loaded)`.)
 
+### Which device runs the model: `XERJ_EMBED_DEVICE`
+
+The encoder runs on the CPU, or, in a **macOS** build, on the Apple GPU
+through Metal. The choice is made once at load and set by
+`XERJ_EMBED_DEVICE`:
+
+| value | macOS build | Linux and Windows builds |
+|---|---|---|
+| `auto` (default, also when unset or empty) | Metal if it passes the load-time check below, otherwise the CPU with a `WARN` that names the Metal error | the CPU |
+| `cpu` | the CPU, the GPU is never touched | the CPU |
+| `metal` | Metal, or the process **refuses to start** with the reason Metal was refused | refuses to start: these binaries contain no Metal code |
+
+Values are not case-sensitive. Anything else (`gpu`, `cuda`, a typo) refuses
+to start and lists the three values. The variable is read only when the
+neural embedder loads. Under the default `auto` (rc.106) that is the first
+time a new semantic index needs the model, not startup, so a refused device
+(`metal` on Linux, a typo) does not stop the node: the load fails with the
+same reason in a `WARN`, and new indexes use the lexical embedder until
+restart. On a Mac, `auto` loads the model on
+both devices, embeds a two-passage probe on each, and keeps Metal only when
+every probe vector has a cosine of at least 0.9999 with the CPU's. That floor
+was chosen, not measured: no Metal run has been recorded yet. While the
+probe runs, the weights are held twice (about 90 MB each for MiniLM), and
+the CPU copy is dropped once Metal is accepted. Startup logs the device
+either way, e.g. `neural embedder runs on Metal (Apple GPU)` or
+`neural embedder runs on the CPU` with `reason=requested`,
+`metal-not-built` or `metal-refused`. The check catches errors that Metal
+reports. It cannot catch a crash inside the GPU runtime, so if a Mac node
+dies during startup under `auto`, set `XERJ_EMBED_DEVICE=cpu`.
+
+The device is **not** part of an index's embedding identity, so switching
+devices never stops an index from opening, resuming or verifying, and never
+rewrites the vectors it already stores. The two devices are not expected
+to produce bit-identical floats: Metal kernels add in a different order, so
+the same text embedded there can differ from the CPU in the low-order bits.
+The probe bounds how far. If you need bit-identical vectors
+across machines, for example a reproducibility audit, pin
+`XERJ_EMBED_DEVICE=cpu` on every node. No Metal throughput number is
+published. To compare the devices on your own Mac, run the encoder benchmark
+once per device from `engine/`. Its `loaded` line names the device it ran on:
+
+```bash
+XERJ_EMBED_DEVICE=cpu   cargo run --release -p xerj-ai --features neural --example neural_throughput
+XERJ_EMBED_DEVICE=metal cargo run --release -p xerj-ai --features neural --example neural_throughput
+```
+
 > **Slim builds.** A `--no-default-features` build omits the neural backend;
 > `mode = "neural"` on such a binary logs a warning and falls back to the
 > lexical embedder. Use the standard release binary for neural. (The lexical
-> default is honest lexical feature-hashing, **not** semantic understanding — see
-> the [semantic search recipe](./semantic-search-rag.md) for what each backend
-> buys you.)
+> embedder — a slim build's only one, and the default's fallback when the model
+> cannot load — is honest lexical feature-hashing, **not** semantic
+> understanding — see the [semantic search recipe](./semantic-search-rag.md) for
+> what each backend buys you.)
 
 ---
 

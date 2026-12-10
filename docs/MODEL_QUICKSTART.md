@@ -19,7 +19,8 @@ binary disagree, the binary wins (`xerj --help`). Background:
 
 The model is XERJ Query-1, served on CPU. It answers facts and counting questions
 over facts you have written to a namespace; it is not the search embedder
-(search's default embedder is lexical feature-hashing, a separate thing). It is
+(search's embedder — from rc.106 the built-in MiniLM model for a new index,
+lexical feature-hashing when it cannot load — is a separate thing). It is
 **off by default**: without `--facts-model-dir` there is no `/_facts` route and no
 model loads (rc.101 still upgrades the data directory format on first write).
 

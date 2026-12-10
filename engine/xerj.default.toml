@@ -1,6 +1,6 @@
 # xerj Default Configuration
 # ============================================================
-# This file sets 59 of XERJ's 140 user-facing settings to their
+# This file sets 59 of XERJ's 141 user-facing settings to their
 # production-ready defaults, and describes the rest in comments.
 # Every value here IS the default, so copying this file changes
 # nothing until you edit it (a test enforces that). The complete
@@ -301,9 +301,9 @@ enabled = true
 # Zstandard effort level, applied when segments are re-encoded AT MERGE.
 #
 #   "fast"     — Zstd level 1. Fastest encode, loosest ratio.
-#   "balanced" — Zstd level 3. Recommended for most workloads.
+#   "balanced" — Zstd level 3. The default through rc.105.
 #   "best"     — Zstd level 6. Tightest measured ratio per byte of decode
-#                window. Best for cold storage or archival indexes.
+#                window. The default since rc.106.
 #
 # Flush ignores this and always writes level 3. Flush is the back-pressure-
 # critical bound on sustained ingest: raising its level to 19 once collapsed
@@ -315,7 +315,7 @@ enabled = true
 # it to data already on disk, re-merge: POST /{index}/_forcemerge. Segments
 # written at different levels coexist — zstd decode does not consult the level
 # a payload was written at, so no migration or reindex is needed.
-level = "balanced"
+level = "best"
 
 # ACCEPTED BUT NOT WIRED. The stored codec is columnar over the whole segment
 # section rather than blocked by document count, so there is no doc-block for
@@ -425,7 +425,7 @@ retention_days = 90
 # Valid values: "1m", "5m", "15m", "1h", "6h", "1d"
 time_partition = "1h"
 
-# ── External Embedding Service (4 of 19 settings) ─────────────────────────────
+# ── External Embedding Service (4 of 21 settings) ─────────────────────────────
 #
 # NOTE: Token limits are model-specific, not xerj-specific.
 #
@@ -478,6 +478,15 @@ timeout_ms = 5000
 # model instead of one; outputs are unchanged (each window stays its own batch).
 # Range: 1 – 64.
 # neural_window_concurrency = 1
+
+# In-process models (neural, onnx-experimental): most passages of one
+# semantic_text value embedded at ingest. A longer value (autoindex stores a
+# whole source file as one body) embeds its first passage plus the passages
+# that read most like natural language, in document order; BM25 still indexes
+# every byte, but semantic recall inside long fields drops (8 of 16 benchmark
+# code questions in the top 5 at 8, against 12 with every passage). 0 embeds
+# every passage. Range: 0 – 4096.
+# max_passages_per_field = 0
 
 # ── Resource Limits (7 of 15 settings) ────────────────────────────────────────
 

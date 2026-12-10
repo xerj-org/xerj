@@ -124,6 +124,7 @@ fn index_cfg(
         // writes beside the symbol records.
         no_semantic: false,
         code_analyzer: Default::default(),
+        vectors: Default::default(),
         brain: Some(format!("brain-{prefix}")),
         no_graph,
         max_minutes: 0,

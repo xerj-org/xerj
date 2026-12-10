@@ -165,7 +165,7 @@
       "name": "How large a source file can XERJ parse?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "2 MiB per file. A larger file is refused, and the refusal names the cap. A file keeps at most 5,000 symbols, and a symbol name longer than 200 bytes is skipped."
+        "text": "8 MiB per file. A larger file is refused, and the refusal names the cap. A file keeps at most 5,000 symbols, and a symbol name longer than 200 bytes is skipped."
       }
     }
   ]
@@ -351,7 +351,7 @@
     <p class="vz-title">What tree-sitter extraction covers</p>
     <div class="vz-cols vz-cols-4">
       <div class="vz-card"><span class="vz-k">languages</span><span class="vz-t">36</span><span class="vz-d">Pinned by a unit test.</span></div>
-      <div class="vz-card"><span class="vz-k">file size</span><span class="vz-t">2 MiB</span><span class="vz-d">Per source file. A larger file is refused, and the refusal names the cap.</span></div>
+      <div class="vz-card"><span class="vz-k">file size</span><span class="vz-t">8 MiB</span><span class="vz-d">Per source file. A larger file is refused, and the refusal names the cap.</span></div>
       <div class="vz-card"><span class="vz-k">symbols</span><span class="vz-t">5,000</span><span class="vz-d">Per file. The array stops at 5,000.</span></div>
       <div class="vz-card"><span class="vz-k">name length</span><span class="vz-t">200 bytes</span><span class="vz-d">A longer symbol name is skipped.</span></div>
     </div>
@@ -372,10 +372,10 @@
   <h3>What happens if a file fails to parse?</h3>
   <p>Nothing is lost. If a grammar fails to parse a file, XERJ indexes the file as plain text, so the text query keeps working.</p>
   <h3>How large a source file can XERJ parse?</h3>
-  <p>2 MiB per file. A larger file is refused, and the refusal names the cap. A file keeps at most 5,000 symbols, and a symbol name longer than 200 bytes is skipped.</p>
+  <p>8 MiB per file. A larger file is refused, and the refusal names the cap. A file keeps at most 5,000 symbols, and a symbol name longer than 200 bytes is skipped.</p>
   <h2>Evidence</h2>
   <ul>
-    <li>A source file over the 2 MiB code cap (CODE_CAP = 2 &lt;&lt; 20) is refused, and the refusal reason names the cap. — <code>engine/crates/xerj-autoindex/src/extract/code.rs</code></li>
+    <li>A source file over the 8 MiB code cap (CODE_CAP = 8 &lt;&lt; 20) is refused, and the refusal reason names the cap. — <code>engine/crates/xerj-autoindex/src/extract/code.rs</code></li>
   </ul>
   <h2>Related</h2>
   <ul>

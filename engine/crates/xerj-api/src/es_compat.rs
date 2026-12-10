@@ -29592,6 +29592,11 @@ pub async fn count_docs(
                         }
                     });
                 }
+                // `_index` constraints narrow the indices, as in `_search`.
+                if !index_constraints_admit(&mut query_val, ix_name) {
+                    successful += 1;
+                    continue;
+                }
                 // Resolve `terms` lookups exactly as `_search` does — without
                 // this, `_count` silently returned 0 for a filter that
                 // `_search` counts correctly (the parser sees the raw lookup
@@ -29695,6 +29700,9 @@ pub async fn count_docs(
             .and_then(|b| b.get("query"))
             .cloned()
             .unwrap_or(json!({ "match_all": {} }));
+        if !index_constraints_admit(&mut query_val, &index) {
+            return count_response(0, params.filter_path.as_deref());
+        }
         // Resolve `terms` lookups before parsing — `_search` does this at its
         // coordination step, and `_count` must match or it silently returns 0
         // where `_search` returns the real total.
@@ -29731,18 +29739,36 @@ pub async fn count_docs(
     } else {
         content_doc_count(&idx).await
     };
+    count_response(count, params.filter_path.as_deref())
+}
 
+/// The single-index `_count` response body.
+fn count_response(count: u64, filter_path: Option<&str>) -> Response {
     let mut body_out = json!({
         "count": count,
         "_shards": { "total": 1, "successful": 1, "skipped": 0, "failed": 0 }
     });
-    if let Some(ref fp) = params.filter_path {
+    if let Some(fp) = filter_path {
         if !fp.is_empty() {
             let paths: Vec<&str> = fp.split(',').map(str::trim).collect();
             body_out = apply_filter_path(body_out, &paths);
         }
     }
     Json(body_out).into_response()
+}
+
+/// Strip the `_index` constraints from a per-index query (`_count`) and say
+/// whether `index` satisfies them. `_search` applies the same patterns to its
+/// coordination-time index list; `_count` runs one query per index, so it
+/// asks per index. Left in the query, the clause looked up a field no
+/// document stores and every count was 0.
+fn index_constraints_admit(query: &mut Value, index: &str) -> bool {
+    let mut patterns = Vec::new();
+    strip_index_constraints(query, &mut patterns);
+    if query.as_object().is_some_and(|o| o.is_empty()) {
+        *query = json!({ "match_all": {} });
+    }
+    patterns.is_empty() || patterns.iter().any(|p| p == index || glob_match(p, index))
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -31755,7 +31781,7 @@ fn inject_alias_bg_filter(v: &mut Value, filter: &Value) {
 /// on, so the filters ride with their member instead of one combined list.
 /// A missing name propagates `index_not_found`, matching
 /// ES's default `ignore_unavailable=false`.
-async fn resolve_selector_with_filters(
+pub(crate) async fn resolve_selector_with_filters(
     state: &AppState,
     spec: &str,
 ) -> std::result::Result<
@@ -52775,15 +52801,51 @@ fn stringify_for_keyword(v: Value) -> Value {
     }
 }
 
-/// Strip `match`/`term`/`bool` constraints that target the metadata
-/// `_index` field. The stripped patterns are pushed to `out`, so the
-/// caller can use them to filter the coordination-time index_names
+/// Strip `match`/`term`/`terms`/`bool` constraints that target the
+/// metadata `_index` field. The stripped patterns are pushed to `out`, so
+/// the caller can use them to filter the coordination-time index_names
 /// list. Empty-leaf objects from removal are pruned.
 fn strip_index_constraints(q: &mut Value, out: &mut Vec<String>) {
     let Some(obj) = q.as_object_mut() else { return };
     let keys: Vec<String> = obj.keys().cloned().collect();
     for key in keys {
         let remove_this = match key.as_str() {
+            // ES `IndexFieldType#termsQuery`: a document matches when its
+            // index name matches ANY listed value (each a simple-match
+            // pattern, like `term`). Left in place, the clause reached the
+            // engine as a lookup on a field no document carries: 0 hits.
+            // The lookup form (`{"_index": {"index": …}}`) is not a list and
+            // stays untouched.
+            "terms" => {
+                let values = obj
+                    .get(&key)
+                    .and_then(Value::as_object)
+                    .and_then(|vo| vo.get("_index"))
+                    .and_then(Value::as_array)
+                    .map(|arr| {
+                        arr.iter()
+                            .filter_map(|v| match v {
+                                Value::String(s) => Some(s.clone()),
+                                Value::Number(n) => Some(n.to_string()),
+                                Value::Bool(b) => Some(b.to_string()),
+                                _ => None,
+                            })
+                            .collect::<Vec<_>>()
+                    });
+                match values {
+                    Some(vals) if vals.is_empty() => {
+                        // An empty list matches no index. No real index is
+                        // named "", so the empty pattern filters out all.
+                        out.push(String::new());
+                        true
+                    }
+                    Some(vals) => {
+                        out.extend(vals);
+                        true
+                    }
+                    None => false,
+                }
+            }
             "match" | "term" => {
                 let take_out = obj
                     .get(&key)
@@ -52829,6 +52891,72 @@ fn strip_index_constraints(q: &mut Value, out: &mut Vec<String>) {
         if remove_this {
             obj.remove(&key);
         }
+    }
+}
+
+#[cfg(test)]
+mod strip_index_constraints_tests {
+    use super::*;
+
+    fn strip(mut q: Value) -> (Value, Vec<String>) {
+        let mut out = Vec::new();
+        strip_index_constraints(&mut q, &mut out);
+        (q, out)
+    }
+
+    #[test]
+    fn terms_on_index_becomes_an_index_name_filter() {
+        // ES `ConstantFieldType#termsQuery`: any listed name matching the
+        // index matches all its docs. It used to stay in the query as a
+        // lookup on a field no document has, so it answered 0 hits.
+        let (q, out) = strip(json!({ "terms": { "_index": ["logs-a", "logs-b*"] } }));
+        assert_eq!(q, json!({}));
+        assert_eq!(out, vec!["logs-a".to_string(), "logs-b*".to_string()]);
+        assert!(out.iter().any(|p| glob_match(p, "logs-b2")));
+        assert!(!out.iter().any(|p| p == "logs-c" || glob_match(p, "logs-c")));
+    }
+
+    #[test]
+    fn terms_on_index_inside_bool_filter_is_stripped() {
+        let (q, out) = strip(json!({ "bool": {
+            "filter": [ { "terms": { "_index": ["a"] } } ],
+            "must": [ { "match": { "title": "x" } } ]
+        }}));
+        assert_eq!(out, vec!["a".to_string()]);
+        assert_eq!(q["bool"]["filter"], json!([]));
+        assert_eq!(q["bool"]["must"][0], json!({ "match": { "title": "x" } }));
+    }
+
+    #[test]
+    fn empty_terms_on_index_matches_no_index() {
+        let (q, out) = strip(json!({ "terms": { "_index": [] } }));
+        assert_eq!(q, json!({}));
+        assert!(!out.is_empty());
+        assert!(!out.iter().any(|p| p == "a" || glob_match(p, "a")));
+    }
+
+    #[test]
+    fn count_admits_only_the_named_indices() {
+        let mut q = json!({ "terms": { "_index": ["ta", "tc"] } });
+        assert!(index_constraints_admit(&mut q, "ta"));
+        assert_eq!(q, json!({ "match_all": {} }));
+        let mut q = json!({ "terms": { "_index": ["ta", "tc"] } });
+        assert!(!index_constraints_admit(&mut q, "tb"));
+        let mut q = json!({ "bool": { "must": [ { "term": { "_index": "t*" } } ],
+                                       "filter": [ { "term": { "k": "x" } } ] } });
+        assert!(index_constraints_admit(&mut q, "tb"));
+        assert_eq!(q["bool"]["filter"][0], json!({ "term": { "k": "x" } }));
+        let mut q = json!({ "match": { "k": "x" } });
+        assert!(index_constraints_admit(&mut q, "anything"));
+        assert_eq!(q, json!({ "match": { "k": "x" } }));
+    }
+
+    #[test]
+    fn terms_on_other_fields_and_lookup_form_are_untouched() {
+        let plain = json!({ "terms": { "tag": ["a"] } });
+        assert_eq!(strip(plain.clone()), (plain, vec![]));
+        let lookup = json!({ "terms": { "_index": { "index": "i", "id": "1", "path": "p" } } });
+        assert_eq!(strip(lookup.clone()), (lookup, vec![]));
     }
 }
 
@@ -56623,6 +56751,54 @@ pub async fn index_recovery(
 // ─────────────────────────────────────────────────────────────────────────────
 // GET /{index}/_segments
 // ─────────────────────────────────────────────────────────────────────────────
+
+/// `GET /{index}/_xerj_vectors`: per-index `semantic_text` vector coverage.
+///
+/// An index created with `index.xerj_vectors: deferred` is published without
+/// its derived vectors and embedded in the background; this answers how far
+/// that backfill is (`docs_with_vectors` of `semantic_docs`, `coverage_pct`,
+/// `state`). An index with no `semantic_text` field is left out; an inline
+/// index is listed with `mode: inline`. `totals` sums the deferred indices.
+pub async fn index_vector_backfill(
+    State(state): State<AppState>,
+    Path(index): Path<String>,
+) -> impl IntoResponse {
+    let index = strip_remote_cluster_prefix(&index);
+    let members = match resolve_selector_with_filters(&state, &index).await {
+        Ok(m) => m,
+        Err(e) => return ApiError::new(e).into_response(),
+    };
+    let mut indices = serde_json::Map::new();
+    let (mut semantic, mut with, mut pending) = (0u64, 0u64, 0u64);
+    let mut incomplete: Vec<String> = Vec::new();
+    for (name, idx, _) in &members {
+        let Some(status) = idx.vector_backfill_status().await else {
+            continue;
+        };
+        // Totals cover the deferred indices: an inline index embeds every
+        // document before it is published, so it has nothing pending.
+        if status.get("mode").and_then(Value::as_str) == Some("deferred") {
+            let n = |k: &str| status.get(k).and_then(Value::as_u64).unwrap_or(0);
+            semantic += n("semantic_docs");
+            with += n("docs_with_vectors");
+            pending += n("docs_pending");
+            if status.get("state").and_then(Value::as_str) != Some("complete") {
+                incomplete.push(name.clone());
+            }
+        }
+        indices.insert(name.clone(), status);
+    }
+    let mut totals = json!({
+        "semantic_docs": semantic,
+        "docs_with_vectors": with,
+        "docs_pending": pending,
+        "backfilling": incomplete,
+    });
+    if semantic > 0 {
+        totals["coverage_pct"] = json!((with as f64 * 1000.0 / semantic as f64).floor() / 10.0);
+    }
+    Json(json!({"indices": indices, "totals": totals})).into_response()
+}
 
 pub async fn index_segments(
     State(state): State<AppState>,

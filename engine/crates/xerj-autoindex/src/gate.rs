@@ -254,8 +254,9 @@ impl DecisionRequest<'_> {
                 "cost": format!(
                     "speed-up NOT measured by this run. It removes server-side embedding for {} \
                      of {} inferred dataset(s) ({}) and relationship detection over {} file(s). \
-                     XERJ's default embedder is lexical feature-hashing, so unless the node runs \
-                     --embed-mode neural the embedding saving is smaller than the word 'semantic' \
+                     On a node that embeds new semantic indexes with the built-in neural model \
+                     (the rc.106 default) that is the most expensive part of ingest; with \
+                     lexical feature-hashing the saving is smaller than the word 'semantic' \
                      suggests.",
                     self.semantic_datasets.len(),
                     self.total_datasets,

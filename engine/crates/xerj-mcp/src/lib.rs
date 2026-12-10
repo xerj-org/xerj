@@ -153,9 +153,7 @@ use std::time::Duration;
 
 use serde_json::{json, Value};
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
-use xerj_common::code_query::{
-    code_symbol_fields_absent, mapped_property_names, numeric_property_names,
-};
+use xerj_common::code_query::{is_code_corpus, mapped_property_names, numeric_property_names};
 
 /// MCP protocol revision we default to when the client does not request one.
 const DEFAULT_PROTOCOL_VERSION: &str = "2025-06-18";
@@ -1257,8 +1255,8 @@ pub fn tool_specs_with(include_hub: bool) -> Value {
                  string or file: plain words in, the 5 best files out as `path:line [kind]` \
                  with the matching lines, each file once. For an exact string or a regex, \
                  grep is fine. Ranking is BM25 (the words you type, not their meaning) \
-                 unless the node embeds with a trained model (neural or proxy): then a \
-                 sentence-shaped query also runs a semantic kNN leg fused with BM25 by RRF, \
+                 unless the indexes searched embed with a trained model (neural or proxy): \
+                 then a sentence-shaped query also runs a semantic kNN leg fused with BM25 by RRF, \
                  and the answer's count line says `ranked by bm25 + semantic`. Files a \
                  literal search of the query's words finds on disk join the page (tagged \
                  `[on disk]` when the index did not rank them). \
@@ -1294,10 +1292,11 @@ pub fn tool_specs_with(include_hub: bool) -> Value {
                  time and a reindex command. Hits are returned with that hint. The check \
                  stats at most 4096 entries, stops after 100ms, and skips hidden and \
                  ignored paths. \
-                 The response's `_xerj.embed_mode` names the embedder the node runs \
-                 (`lexical` feature hashing unless it was started with --embed-mode); a \
-                 natural-language query on a lexical node adds `_xerj.hints` code \
-                 `lexical_embedder` (words match, not meaning).",
+                 The response's `_xerj.embed_mode` names the embedder the searched \
+                 indexes run (an index keeps the one it was built with: `neural` for a new \
+                 index on an rc.106 node that loaded its model, else `lexical` feature \
+                 hashing); a natural-language query on lexical indexes adds `_xerj.hints` \
+                 code `lexical_embedder` (words match, not meaning).",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -1355,13 +1354,14 @@ pub fn tool_specs_with(include_hub: bool) -> Value {
             "name": "xerj_semantic_search",
             "description":
                 "Meaning-based search over a `semantic_text` field. The query text is \
-                 embedded SERVER-SIDE by XERJ's built-in lexical embedder (no external \
-                 API key), then matched by vector similarity. Proxies POST /{index}/_search \
+                 embedded SERVER-SIDE by the index's own embedder (no external API key; \
+                 see `_xerj.embed_mode` below), then matched by vector similarity. Proxies POST /{index}/_search \
                  with {\"query\":{\"semantic\":{...}}}. \
-                 The response's `_xerj.embed_mode` names the embedder the node runs \
-                 (`lexical` feature hashing unless it was started with --embed-mode); a \
-                 natural-language query on a lexical node adds `_xerj.hints` code \
-                 `lexical_embedder` (words match, not meaning). \
+                 The response's `_xerj.embed_mode` names the embedder the searched \
+                 indexes run (an index keeps the one it was built with: `neural` for a new \
+                 index on an rc.106 node that loaded its model, else `lexical` feature \
+                 hashing); a natural-language query on lexical indexes adds `_xerj.hints` \
+                 code `lexical_embedder` (words match, not meaning). \
                  Pass `max_tokens` to override the default budget (see that argument \
                  for how a token is counted, exceptions and the locator-only rule).",
             "inputSchema": {
@@ -1424,10 +1424,11 @@ pub fn tool_specs_with(include_hub: bool) -> Value {
                  Optional `judge` re-judges the fused hits LOCALLY (zero tokens, \
                  nothing leaves the node); `judge.query` is REQUIRED for the same \
                  reason. \
-                 The response's `_xerj.embed_mode` names the embedder the node runs \
-                 (`lexical` feature hashing unless it was started with --embed-mode); a \
-                 natural-language query on a lexical node adds `_xerj.hints` code \
-                 `lexical_embedder` (words match, not meaning). \
+                 The response's `_xerj.embed_mode` names the embedder the searched \
+                 indexes run (an index keeps the one it was built with: `neural` for a new \
+                 index on an rc.106 node that loaded its model, else `lexical` feature \
+                 hashing); a natural-language query on lexical indexes adds `_xerj.hints` \
+                 code `lexical_embedder` (words match, not meaning). \
                  Pass `max_tokens` to override the default budget (see that argument \
                  for how a token is counted, exceptions and the locator-only rule).",
             "inputSchema": {
@@ -1740,9 +1741,10 @@ pub fn tool_specs_with(include_hub: bool) -> Value {
                 "each drops. This tool does not index. When decision_required is true, ",
                 "show the plans to the user and re-run `xerj autoindex` with --plan <name> ",
                 "or --yes for the recommended plan that fits. Do not start a run that ",
-                "does not fit. Default embeddings in the estimate are the server's ",
-                "lexical feature-hash vectors unless that node was started with ",
-                "--embed-mode neural. Kinds without a measured calibration are ",
+                "does not fit. The ratios were measured with lexical feature-hash ",
+                "vectors; the built-in neural model (rc.106's default for a new index ",
+                "when the node can load it) writes vectors of the same width but embeds ",
+                "far slower. Kinds without a measured calibration are ",
                 "unmeasured and do not refuse the run."
             )),
             "inputSchema": {
@@ -2825,8 +2827,12 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
                 let mut groups = xerj_common::xccode::fields::semantic_groups(mapping.as_ref()).0;
                 let could = !groups.is_empty() && hybrid::wanted(mode, Some("neural"), q, &args);
                 let backend = if could {
+                    // The searched indexes' own embedder (rc.106): on a node
+                    // whose `auto` gives new indexes the neural model, an
+                    // index built under rc.105 still holds lexical vectors,
+                    // and a selector with any lexical index answers lexical.
                     let t = trace::span("identity");
-                    let backend = node_embed_mode(ctx).await;
+                    let backend = node_embed_mode(ctx, Some(&index)).await;
                     t.end();
                     embed_backend = Some(backend.clone());
                     backend
@@ -2835,8 +2841,10 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
                 };
                 let want = could && hybrid::wanted(mode, backend.as_deref(), q, &args);
                 if want && mode == hybrid::Mode::Auto {
-                    // The node identity names what a NEW index gets; an index
-                    // pinned to lexical keeps feature-hash vectors.
+                    // An index pinned to lexical keeps feature-hash vectors.
+                    // The identity read above already answers lexical for a
+                    // selector holding one; the pin check stays as a second
+                    // guard.
                     let t = trace::span("settings");
                     let pinned = hybrid::fetch_lexical_pinned(ctx, &index).await;
                     t.end();
@@ -2999,9 +3007,11 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
                 };
             let result = apply_staleness(result, hint);
             // #2513: name the node's embedder on the search tools, and say
-            // when a question ran on lexical feature hashing. The hybrid gate
-            // may have read it already. A prefetch prints neither (`budget`),
-            // so it reads the identity only when the hybrid gate did.
+            // when a question ran on lexical feature hashing: the embedder of
+            // the indexes searched, not the node's choice for a new index
+            // (rc.106). The hybrid gate may have read it already. A prefetch
+            // prints neither (`budget`), so it reads the identity only when
+            // the hybrid gate did.
             let (result, backend) = if embed_mode_reported(name)
                 && result.get("isError") != Some(&Value::Bool(true))
                 && (budget::hints_wanted() || embed_backend.is_some())
@@ -3010,7 +3020,14 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
                     Some(known) => known,
                     None => {
                         let _t = trace::span("identity");
-                        node_embed_mode(ctx).await
+                        let searched = if name == "xerj_search" {
+                            search_index(&args).ok()
+                        } else {
+                            args.get("index")
+                                .and_then(Value::as_str)
+                                .map(str::to_string)
+                        };
+                        node_embed_mode(ctx, searched.as_deref()).await
                     }
                 };
                 let result = apply_embed_mode(result, mode.as_deref(), name, &args);
@@ -3365,12 +3382,22 @@ fn embed_mode_reported(name: &str) -> bool {
     )
 }
 
-/// The node's embedder backend from `GET /v1/embedding/identity`. A refused
-/// key, an old node or a malformed body is `None`, and the response then
-/// says nothing about the embedder instead of guessing.
-async fn node_embed_mode(ctx: &Ctx) -> Option<String> {
-    use xerj_autoindex::search::{embed_mode_from_identity, EMBED_IDENTITY_PATH};
-    let (code, text) = status::get(ctx, EMBED_IDENTITY_PATH).await.ok()?;
+/// The embedder backend of the searched indexes, from `GET
+/// /v1/embedding/identity?index=<searched>` (rc.106: an index keeps the
+/// embedder it was built with, so the node's default for new indexes is not
+/// the answer). Without an index, the node's. A refused key, an old node, a
+/// malformed body or a search over indexes with no `semantic_text` field is
+/// `None`, and the response then says nothing about the embedder instead of
+/// guessing.
+async fn node_embed_mode(ctx: &Ctx, searched: Option<&str>) -> Option<String> {
+    use xerj_autoindex::search::{
+        embed_identity_path_for, embed_mode_from_identity, EMBED_IDENTITY_PATH,
+    };
+    let path = match searched {
+        Some(index) => embed_identity_path_for(index),
+        None => EMBED_IDENTITY_PATH.to_string(),
+    };
+    let (code, text) = status::get(ctx, &path).await.ok()?;
     if !(200..300).contains(&code) {
         return None;
     }
@@ -3427,9 +3454,10 @@ fn apply_embed_mode(result: Value, mode: Option<&str>, name: &str, args: &Value)
 
 /// Plain-word `xerj_search` on a code corpus (#2122).
 ///
-/// Same gate as `xerj search`: a readable mapping with none of `name` /
-/// `code` / `defs` is prose and is left on the engine's order. An unreadable
-/// mapping keeps the code-shaped query, so the demotion applies there too.
+/// Same gate as `xerj search` ([`is_code_corpus`]): a readable mapping
+/// without `defs` is prose and is left on the engine's order (a data `name`
+/// column does not make a Markdown corpus code). An unreadable mapping keeps
+/// the code-shaped query, so the demotion applies there too.
 /// An explicit `sort`, `rerank`, or `judge` owns the order.
 fn plain_search_demotes_test_paths(args: &Value, mapping: Option<&Value>) -> bool {
     let Some(Value::String(q)) = args.get("query") else {
@@ -3445,7 +3473,7 @@ fn plain_search_demotes_test_paths(args: &Value, mapping: Option<&Value>) -> boo
         return false;
     }
     let mapped = mapping.and_then(mapped_property_names);
-    !code_symbol_fields_absent(mapped.as_ref())
+    is_code_corpus(mapped.as_ref())
 }
 
 /// Order a plain-word page on a code corpus and trim it to the caller's page.
@@ -6315,6 +6343,36 @@ mod tests {
         );
     }
 
+    /// rc.106 rank eval (5306f5676): `corp-docs-research-llms-txt-manifest`
+    /// maps a JSONL `name` column; that alone switched 21 Markdown/data
+    /// indices into the code-corpus passes. `defs` (written only by the code
+    /// extractor) is the evidence now, for `xerj_search` and `xerj search`.
+    #[test]
+    fn a_data_name_column_does_not_make_a_markdown_corpus_code() {
+        let docs_with_data = json!({
+            "corp-docs": { "mappings": { "properties": {
+                "text": {"type": "text"}, "impl": {"type": "text"}, "title": {"type": "keyword"}
+            }}},
+            "corp-docs-research-llms-txt-manifest": { "mappings": { "properties": {
+                "name": {"type": "keyword"}, "bytes": {"type": "long"}
+            }}}
+        });
+        assert!(!plain_search_demotes_test_paths(
+            &json!({"query": "read-under-write p99 losses"}),
+            Some(&docs_with_data)
+        ));
+        let (_, _, body) = build_search_with_mapping(
+            &json!({"index": "corp-*", "query": "read-under-write p99 losses vs Elasticsearch"}),
+            Some(&docs_with_data),
+        )
+        .unwrap();
+        let body = body.unwrap().to_string();
+        // Markdown sections (`impl`) are searched; the coverage tiers keep
+        // their historical gate (a mapped `name`).
+        assert!(body.contains("\"impl\""), "prose fields searched: {body}");
+        assert!(body.contains("constant_score"), "{body}");
+    }
+
     /// #2122: the demotion is plain-word search on a code corpus. A prose
     /// mapping, a DSL object, and an explicit sort/rerank/judge do not take it.
     #[test]
@@ -9141,12 +9199,48 @@ mod tests {
         assert!(reason.contains("keyword search"), "{reason}");
         assert!(reason.contains("--embed-mode neural"), "{reason}");
         assert_eq!(body["hits"]["total"]["value"], 1);
-        // The identity read follows the search; it never replaces it.
+        // The identity read follows the search; it never replaces it. It
+        // names the searched index (rc.106): an index keeps the embedder it
+        // was built with, whatever a new index on the node would get.
         let requests = seen.lock().unwrap().clone();
         assert!(requests.iter().any(|r| r.starts_with("POST /docs/_search")));
         assert!(requests
             .iter()
-            .any(|r| r.starts_with("GET /v1/embedding/identity")));
+            .any(|r| r.starts_with("GET /v1/embedding/identity?index=docs ")));
+    }
+
+    /// rc.106: `xerj_search` with a prefix asks about the indexes it
+    /// searched, and the semantic tool about its `index`.
+    #[test]
+    fn the_identity_read_names_the_searched_indexes() {
+        let page = r#"{"hits":{"total":{"value":0},"hits":[]}}"#;
+        let (url, seen) = serve_routes(vec![
+            ("POST /proj-*/_search", page.to_string()),
+            ("POST /docs/_search", page.to_string()),
+            ("GET /v1/embedding/identity", identity("neural")),
+        ]);
+        let ctx = ctx_for(url);
+        call(
+            &ctx,
+            "xerj_search",
+            json!({"prefix": "proj", "format": "json", "query": "where is the cache built"}),
+        );
+        let args = json!({"index": "docs", "field": "body", "query": "rolling back"});
+        call(&ctx, "xerj_semantic_search", args);
+        let requests = seen.lock().unwrap().clone();
+        let reads: Vec<&str> = requests
+            .iter()
+            .filter_map(|r| r.lines().next())
+            .filter(|l| l.starts_with("GET /v1/embedding/identity"))
+            .collect();
+        assert_eq!(
+            reads,
+            [
+                "GET /v1/embedding/identity?index=proj-* HTTP/1.1",
+                "GET /v1/embedding/identity?index=docs HTTP/1.1"
+            ],
+            "{requests:?}"
+        );
     }
 
     /// An identifier is a lookup: the mode is reported, the hint is not.

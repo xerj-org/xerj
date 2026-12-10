@@ -30,7 +30,14 @@ use tree_sitter::{Language, Node, Parser, Query, QueryCursor};
 
 /// Whole-file AST extraction budget. Hand-written source can exceed it too;
 /// size is not evidence that a file is generated.
-pub(crate) const CODE_CAP: u64 = 2 << 20;
+///
+/// 8 MiB, raised from 2 MiB (rc.106 retrieval work): this repository's own
+/// `xerj-engine/src/index.rs` (3.66 MB, hand-written) and
+/// `xerj-api/src/es_compat.rs` (2.6 MB) were skipped whole, so `xerj def
+/// HNSW_EF_FLOOR` and every question whose answer lives in them returned
+/// nothing. tree-sitter parses the 3.66 MB file in about a second; the cap
+/// now only bounds runaway generated sources.
+pub(crate) const CODE_CAP: u64 = 8 << 20;
 
 /// The reason a source file over [`CODE_CAP`] is skipped (#2483). It names
 /// the cap and the file's size, says the run is otherwise unaffected, and
@@ -653,7 +660,7 @@ pub fn extract(path: &Path, sn: &crate::sniff::Sniffed, sink: Sink) -> Result<Ex
 /// source in `body`, and `line`..`end_line` says exactly which lines the body
 /// occupies, so a caller that wants it can slice it instead of guessing the
 /// span from where the next symbol starts.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 struct Symbol {
     name: String,
     kind: String,
@@ -1753,31 +1760,147 @@ fn emit_code_doc(
     fields.insert("title".into(), Value::String(title.clone()));
     fields.insert("language".into(), Value::String(language.to_string()));
 
-    insert_symbol_catalog(&mut fields, symbols);
-    // The full source stays full-text searchable.
-    fields.insert("body".into(), Value::String(text.to_string()));
-    // #2351: the file document has no `line`. The span of the stored text
-    // is what a `_source` include of start_line/end_line needs.
-    let line_count = text.lines().count() as u64;
-    if line_count > 0 {
-        fields.insert("start_line".into(), Value::Number(1.into()));
-        fields.insert("end_line".into(), Value::Number(line_count.into()));
-    }
-
-    stats.records += 1;
-    if !sink(RawRecord {
-        fields,
-        locator: "code".into(),
-        group: None,
-        // `defs`/`symbols`/`symbol_count` appear only when this extractor finds
-        // something, so a better grammar would otherwise move the file to a
-        // different dataset and orphan its old document (#178).
-        origin: FieldOrigin::Extractor,
-    }) {
-        return false;
+    let sections = code_sections(text);
+    for (i, &(first, last, lo, hi)) in sections.iter().enumerate() {
+        let mut fields = fields.clone();
+        let whole = sections.len() == 1;
+        if whole {
+            insert_symbol_catalog(&mut fields, symbols);
+        } else {
+            // A section lists only the definitions whose name line it holds,
+            // so `defs` points at the section that defines them.
+            let own: Vec<Symbol> = symbols
+                .iter()
+                .filter(|s| (first..=last).contains(&s.line))
+                .cloned()
+                .collect();
+            insert_symbol_catalog(&mut fields, &own);
+        }
+        // The source stays full-text searchable: the whole file, or for a
+        // long file one section of it (see [`code_sections`]).
+        fields.insert("body".into(), Value::String(text[lo..hi].to_string()));
+        // #2351: the file document has no `line`. The span of the stored text
+        // is what a `_source` include of start_line/end_line needs; passage
+        // and reference line numbers count from `start_line`.
+        if last > 0 {
+            fields.insert("start_line".into(), Value::Number((first as u64).into()));
+            fields.insert("end_line".into(), Value::Number((last as u64).into()));
+        }
+        stats.records += 1;
+        if !sink(RawRecord {
+            fields,
+            // The first (or only) section keeps the historical `code`
+            // locator; later ones are `code@<start_line>`, unique per file.
+            locator: if i == 0 {
+                "code".into()
+            } else {
+                format!("code@{first}")
+            },
+            group: None,
+            // `defs`/`symbols`/`symbol_count` appear only when this extractor finds
+            // something, so a better grammar would otherwise move the file to a
+            // different dataset and orphan its old document (#178).
+            origin: FieldOrigin::Extractor,
+        }) {
+            return false;
+        }
     }
 
     emit_symbol_records(&title, language, text, symbols, stats, sink)
+}
+
+/// A source file longer than this many lines is indexed as sections.
+pub(crate) const CODE_SECTION_SPLIT_LINES: usize = 1_000;
+/// Preferred section length, in lines. A cut lands between
+/// [`CODE_SECTION_TARGET_LINES`] / 2 and 3/2 of it.
+pub(crate) const CODE_SECTION_TARGET_LINES: usize = 500;
+
+/// `(first_line, last_line, byte_lo, byte_hi)` per section of `text`, 1-based
+/// inclusive lines. One section covering the file unless it is longer than
+/// [`CODE_SECTION_SPLIT_LINES`].
+///
+/// Why: a whole file is one BM25 document, and the coverage tiers of the
+/// search query (`coverage_match_clauses`, a constant 1000 per tier) do not
+/// look at length at all. An 80,000-line file holds nearly every word of
+/// any question, so it took both tiers on almost every code query and sat in
+/// the top three of 33 of 72 code queries in the rc.106 retrieval eval.
+/// BM25 length normalisation alone cannot undo that: tantivy's
+/// `cached_tf_component` (tantivy/src/query/bm25.rs:58-60, K1 1.2, B 0.75)
+/// shrinks a term's weight with field length, but a constant-score clause
+/// and the per-term saturation at `idf * (K1 + 1)` both still reward a long
+/// field for merely containing every term. Splitting the file into
+/// definition-sized sections makes the unit of retrieval comparable across
+/// files, which is what passage retrieval does for long documents; it is
+/// also how this crate's text extractor already treats long logs
+/// (`txt.rs`, 40-line chunks).
+///
+/// A cut goes at a blank line, before the least-indented line that follows
+/// one inside the allowed window (so between top-level items when there are
+/// any, else between members of a long `impl` / `mod tests` block), and
+/// after any comment or attribute lines that lead into it stay with it
+/// because the cut is at the blank line above them. With no blank line in
+/// the window the cut falls at the target length.
+fn code_sections(text: &str) -> Vec<(usize, usize, usize, usize)> {
+    let mut starts: Vec<usize> = vec![0];
+    for (i, b) in text.bytes().enumerate() {
+        if b == b'\n' && i + 1 < text.len() {
+            starts.push(i + 1);
+        }
+    }
+    let total = if text.is_empty() { 0 } else { starts.len() };
+    if total <= CODE_SECTION_SPLIT_LINES {
+        return vec![(1, total, 0, text.len())];
+    }
+    let line = |n: usize| -> &str {
+        // 1-based line n, without its terminator.
+        let lo = starts[n - 1];
+        let hi = if n < total { starts[n] } else { text.len() };
+        text[lo..hi].trim_end_matches(['\n', '\r'])
+    };
+    let indent = |s: &str| -> usize {
+        s.chars()
+            .take_while(|c| c.is_whitespace())
+            .map(|c| if c == '\t' { 4 } else { 1 })
+            .sum()
+    };
+    let target = CODE_SECTION_TARGET_LINES;
+    let (min, max) = (target / 2, target + target / 2);
+    let mut cuts: Vec<usize> = Vec::new(); // first line of each later section
+    let mut start = 1usize;
+    while total + 1 - start > max {
+        let mut best: Option<(usize, usize, usize)> = None; // (indent, distance, line)
+        for l in (start + min)..=(start + max).min(total) {
+            if !line(l - 1).trim().is_empty() || line(l).trim().is_empty() {
+                continue;
+            }
+            let key = (indent(line(l)), l.abs_diff(start + target), l);
+            if best.is_none_or(|b| (key.0, key.1) < (b.0, b.1)) {
+                best = Some(key);
+            }
+        }
+        let cut = best.map(|b| b.2).unwrap_or(start + target);
+        cuts.push(cut);
+        start = cut;
+    }
+    // A short tail joins the section before it.
+    if let Some(&last) = cuts.last() {
+        if total + 1 - last < min {
+            cuts.pop();
+        }
+    }
+    let mut out = Vec::with_capacity(cuts.len() + 1);
+    let mut first = 1usize;
+    for &cut in cuts.iter().chain(std::iter::once(&(total + 1))) {
+        let lo = starts[first - 1];
+        let hi = if cut <= total {
+            starts[cut - 1]
+        } else {
+            text.len()
+        };
+        out.push((first, cut - 1, lo, hi));
+        first = cut;
+    }
+    out
 }
 
 /// `defs` / `symbols` / `symbol_count` for one file. Empty when nothing was
@@ -2160,6 +2283,7 @@ const RUST_Q: &str = r#"
 (type_item name: (type_identifier) @type)
 (const_item name: (identifier) @const)
 (static_item name: (identifier) @static)
+(field_declaration name: (field_identifier) @field)
 "#;
 
 // Go's package-level `const`/`var` are anchored to `source_file` on purpose:
@@ -2913,7 +3037,7 @@ mod tests {
         .unwrap();
         assert_eq!(records, 0);
         let reason = stats.refusal.expect("an oversized file names its refusal");
-        assert!(reason.contains("2 MiB code cap"), "{reason}");
+        assert!(reason.contains("8 MiB code cap"), "{reason}");
         assert!(reason.contains(".xerjignore"), "{reason}");
 
         // Under the cap, the same shape is parsed and refuses nothing.
@@ -4233,6 +4357,32 @@ export { type specTypeOnly as Alias, valueStore };
         assert!(has(&s, "LANES", "const"), "got {s:?}");
         assert!(has(&s, "NAME", "const"), "got {s:?}");
     }
+    /// A named struct field is a declaration agents look up by name: config
+    /// knobs (`wal_max_size_mb`, `retention_days`) are fields of a settings
+    /// struct, and without a field record `xerj_search wal_max_size_mb`
+    /// ranked four reports that merely mention the key above
+    /// `config.rs`'s `pub wal_max_size_mb: u64` (rc.106 rank eval).
+    #[test]
+    fn rust_struct_fields_are_symbols() {
+        let src = "pub struct StorageConfig {\n    /// WAL rollover size.\n    pub wal_max_size_mb: u64,\n    flush_size_mb: u64,\n}\nstruct Tuple(u32);\n";
+        let s = syms("rust", src);
+        assert!(has(&s, "StorageConfig", "struct"), "got {s:?}");
+        assert!(has(&s, "wal_max_size_mb", "field"), "got {s:?}");
+        assert!(has(&s, "flush_size_mb", "field"), "got {s:?}");
+        let d = definitions("src/config.rs", "rust", src);
+        let field = d
+            .iter()
+            .find(|r| r.symbol == "wal_max_size_mb")
+            .expect("a record for the field");
+        assert_eq!(field.line, 3, "{field:?}");
+        assert_eq!(field.kind, "field", "{field:?}");
+        assert!(field.text.contains("pub wal_max_size_mb: u64"), "{field:?}");
+        // A tuple struct's positional fields have no name and stay out.
+        assert!(
+            !d.iter().any(|r| r.kind == "field" && r.symbol.is_empty()),
+            "{d:?}"
+        );
+    }
     #[test]
     fn go_const_and_var() {
         let s = syms(
@@ -5469,6 +5619,82 @@ export { type specTypeOnly as Alias, valueStore };
             extract_value("c", "#define LZ4_VERSION_RELEASE  0    /* for tweaks */"),
             Some("0".to_string())
         );
+    }
+
+    /// A long file is indexed as sections cut at blank lines before
+    /// top-level items, each with its own line span, body slice and defs;
+    /// every line lands in exactly one section; a short file stays whole.
+    #[test]
+    fn a_long_source_file_is_indexed_as_sections_with_their_own_lines_and_defs() {
+        let mut src = String::new();
+        let n_fns = 400;
+        for i in 0..n_fns {
+            src.push_str(&format!(
+                "/// Doc for f{i}.\nfn f{i}() {{\n    let a = {i};\n\n    let b = a + 1;\n}}\n\n"
+            ));
+        }
+        let total = src.lines().count();
+        assert!(total > CODE_SECTION_SPLIT_LINES);
+        let s = syms("rust", &src);
+        let mut records = Vec::new();
+        let mut stats = ExtractStats::default();
+        assert!(emit_code_doc(
+            Path::new("big.rs"),
+            "rust",
+            &src,
+            &s,
+            &mut stats,
+            &mut |rec| {
+                records.push(rec);
+                true
+            },
+        ));
+        let sections: Vec<_> = records
+            .iter()
+            .filter(|r| r.locator == "code" || r.locator.starts_with("code@"))
+            .collect();
+        assert!(sections.len() >= 3, "{} sections", sections.len());
+        assert_eq!(sections[0].locator, "code");
+        let lines: Vec<&str> = src.lines().collect();
+        let mut next = 1u64;
+        let mut joined = String::new();
+        for rec in &sections {
+            let get = |k: &str| rec.fields.get(k).and_then(Value::as_u64).unwrap();
+            let (first, last) = (get("start_line"), get("end_line"));
+            assert_eq!(first, next, "sections tile the file");
+            if first > 1 {
+                assert_eq!(rec.locator, format!("code@{first}"));
+                // The cut sits at a blank line, so the section opens on the
+                // doc comment that leads into its first function.
+                assert!(lines[first as usize - 2].trim().is_empty());
+                assert!(lines[first as usize - 1].starts_with("/// Doc for f"));
+            }
+            let len = last - first + 1;
+            assert!(len <= (CODE_SECTION_TARGET_LINES * 2) as u64, "{len}");
+            let body = rec.fields.get("body").and_then(Value::as_str).unwrap();
+            assert_eq!(body.lines().count() as u64, len);
+            joined.push_str(body);
+            let defs = rec.fields.get("defs").and_then(Value::as_str).unwrap();
+            for d in defs.lines() {
+                let name = d.rsplit(' ').next().unwrap();
+                let sym = s.iter().find(|x| x.name == name).unwrap();
+                assert!(
+                    (first..=last).contains(&(sym.line as u64)),
+                    "{d} outside {first}..{last}"
+                );
+            }
+            next = last + 1;
+        }
+        assert_eq!(next as usize, total + 1);
+        assert_eq!(joined, src, "no byte lost or repeated");
+        // Symbol records are unchanged: one per function, file-global lines.
+        assert!(records.iter().any(|r| r.locator == "code:398:f99"
+            || r.locator.starts_with("code:")
+                && r.fields.get("name").and_then(Value::as_str) == Some("f99")));
+
+        let short = "fn a() {}\n";
+        assert_eq!(code_sections(short), vec![(1, 1, 0, short.len())]);
+        assert_eq!(code_sections(""), vec![(1, 0, 0, 0)]);
     }
 
     /// The container bound is not specific to `class`: a Rust `mod` holding a

@@ -2,15 +2,26 @@
 
 This is a short, Linux x86_64-musl procedure. It stages one operator-approved
 release, installs the service as an unprivileged account, and keeps the node on
-loopback. The base path is lexical and needs no model files. Neural embedding is
-an optional, separately staged path.
+loopback. Pin the lexical embedder (`--embed-mode lexical`) and the node needs
+no model files; neural embedding is a separately staged path.
 
 ## Runtime boundary
 
-- The default embedding mode is **lexical feature hashing**. It needs no model,
+- From rc.106 the default embedding mode (`auto`, no endpoint) gives every
+  **new** semantic index the built-in neural model, `all-MiniLM-L6-v2` on the
+  CPU. The model loads the first time an index needs it, not at startup. On
+  an air-gapped host without `embedding.local_model_dir` that first load
+  tries the Hugging Face download, fails, logs a warning, and every new index
+  uses **lexical feature hashing** until the process restarts. The request
+  that creates that first index waits for the attempt: it fails at once when
+  the connection is refused, and after about 30 s when a firewall drops the
+  packets (measured: PUT 0.7 s and 31.5 s). Indexes built before rc.106 keep
+  the lexical embedder they recorded.
+- To stay lexical without that download attempt, start with
+  `--embed-mode lexical` (or set `XERJ_AUTO_NEURAL=0`). Lexical needs no model,
   no embedding service, and no network connection.
-- Neural mode is optional. The model is loaded when the process starts, not
-  on the first embed. Without `embedding.local_model_dir`, startup downloads
+- `--embed-mode neural` loads the model when the process starts, not on the
+  first embed. Without `embedding.local_model_dir`, startup downloads
   `config.json`, `tokenizer.json`, and `model.safetensors` for
   `sentence-transformers/all-MiniLM-L6-v2` from the Hugging Face Hub
   (`HF_ENDPOINT` selects a mirror). If that download fails, the process
@@ -36,12 +47,12 @@ those two files before entering the enclave.
 
 | Component | Default | Air-gapped meaning |
 |---|---|---|
-| Embedding | `auto`: lexical unless an endpoint is configured | No model or network for lexical mode |
-| Neural model | Off | Set `local_model_dir` before selecting `neural` |
+| Embedding | `auto`: from rc.106 the neural model for a new semantic index, lexical when the model cannot load (through rc.105: lexical unless an endpoint is configured) | Pin `--embed-mode lexical` for no model and no download attempt |
+| Neural model | Loaded on first use by `auto` (rc.106) | Set `local_model_dir` to the staged files, or the first semantic index falls back to lexical after a failed download |
 | External proxy | Disabled (`default_endpoint = ""`) | Only the configured endpoint is contacted |
 | ONNX | Experimental and not in the standard release | Build the feature and provide local assets explicitly |
 | WAL tap | Disabled | It remains inert unless enabled with a target URL; see the durable overlay note below |
-| Rerank provider | Inert: no key is configured | The only search-time feature that POSTs document text to a third party. The external proxy and WAL tap rows above also send text off the node when enabled; the neural model download and the cluster transport carry no document text; all of them are off by default. It stays inert with no `rerank.api_key` and no `TYPESAFE_API_KEY` in the service environment, and a search must carry a `rerank` block to trigger it. Set `[rerank] enabled = false` to refuse it outright, whatever the environment holds; `GET /_xerj/rerank` confirms `"enabled": false`. See [RERANK.md](../RERANK.md#every-way-data-leaves-a-xerj-node) for every outbound connection a node can open |
+| Rerank provider | Inert: no key is configured | The only search-time feature that POSTs document text to a third party. The external proxy and WAL tap rows above also send text off the node when enabled; the neural model download and the cluster transport carry no document text; all of them are off by default except the model download, which rc.106's `auto` attempts the first time a semantic index needs the model. It stays inert with no `rerank.api_key` and no `TYPESAFE_API_KEY` in the service environment, and a search must carry a `rerank` block to trigger it. Set `[rerank] enabled = false` to refuse it outright, whatever the environment holds; `GET /_xerj/rerank` confirms `"enabled": false`. See [RERANK.md](../RERANK.md#every-way-data-leaves-a-xerj-node) for every outbound connection a node can open |
 | Object storage backend | `local`: the index lives on the node's own disk | Since v1.0.0-rc.77 (#1008 closing #965) `storage.backend = "s3"` works and the segment path writes index bundles to the bucket — bundles that carry stored document text, so an air-gapped deployment keeps the `local` default or points the backend at an on-prem, S3-compatible endpoint, which is then the only host contacted |
 | `xerj autoindex s3://` (with or without `--watch`) | Off: only when you pass an `s3://` root | A client, not the node. It contacts the endpoint you name (`--endpoint-url`) and nothing else; a folder root contacts nothing |
 | `xerj autoindex` vector DB importers (`qdrant://`, `chroma://`, `pinecone://`, `postgres:// --pgvector-table`) | Off: only when you pass a vector source URL or `--pgvector-table` | A client, not the node. Contacts only the operator-named vector DB endpoint and the target XERJ node URL (`--url`) |

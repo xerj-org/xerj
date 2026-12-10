@@ -232,7 +232,7 @@
   <div class="prompt-card answer-first" id="short-answer">
     <span class="prompt-label">SHORT ANSWER · UPDATED 2026-10-24</span>
     <p>My codebase indexer says indexed but I don't see my code: how do I check it actually finished? Reconcile four numbers: files on disk, the --dry-run plan, xerj autoindex status, and the document count in _cat/indices. A captured run turned 64 non-hidden files into a 3-file plan, naming an ignore rule for every gap.</p>
-    <p class="key-fact"><strong>Key number:</strong> Source files above 2 MiB are not parsed for symbols (<code class="inline">CODE_CAP</code>), one of the documented reasons a file can be missing from the code fields. <span class="mute">(as of 2026-10-19 · source: <a href="https://github.com/xerj-org/xerj/blob/main/engine/crates/xerj-autoindex/src/extract/code.rs">engine/crates/xerj-autoindex/src/extract/code.rs</a>)</span></p>
+    <p class="key-fact"><strong>Key number:</strong> Source files above 8 MiB are not parsed for symbols (<code class="inline">CODE_CAP</code>), one of the documented reasons a file can be missing from the code fields. <span class="mute">(as of 2026-12-10 · source: <a href="https://github.com/xerj-org/xerj/blob/main/engine/crates/xerj-autoindex/src/extract/code.rs">engine/crates/xerj-autoindex/src/extract/code.rs</a>)</span></p>
   </div>
   <p><strong>TL;DR</strong> — Reconcile 4 numbers before you trust an "indexed" status: files on disk, the <code class="inline">--dry-run</code> plan, <code class="inline">xerj autoindex status</code>, and the document count in <code class="inline">_cat/indices</code>. A captured XERJ run turned 64 non-hidden files into a 3-file plan, and every missing file had a named ignore rule.</p>
   <div class="prompt-card">

@@ -1,10 +1,11 @@
 //! Hybrid retrieval for the plain-string `xerj_search` (rc.106).
 //!
-//! When the node's embedder is a trained model (`neural`, `proxy` or
-//! `onnx-experimental` in `GET /v1/embedding/identity`), a natural-language
-//! query runs two legs over the same index pattern: the definition-first
-//! BM25 query `xerj_search` always sent, and a `semantic` (kNN) query on
-//! each index's `semantic_text` field. The two ranked lists are fused here
+//! When the searched indexes embed with a trained model (`neural`, `proxy`
+//! or `onnx-experimental` in `GET /v1/embedding/identity?index=<searched>`,
+//! which answers `lexical` for a selector holding any lexical index), a
+//! natural-language query runs two legs over the same index pattern: the
+//! definition-first BM25 query `xerj_search` always sent, and a `semantic`
+//! (kNN) query on each index's `semantic_text` field. The two ranked lists are fused here
 //! with Reciprocal Rank Fusion (k = 60).
 //!
 //! Fusion is client-side on purpose. The engine's native `hybrid` query
@@ -14,8 +15,9 @@
 //! semantic by cosine — one model, one scale), then the two global ranks are
 //! fused.
 //!
-//! The default lexical feature-hash embedder is never treated as semantic:
-//! with it, `mode: "auto"` stays BM25. An identifier-shaped query (one or two
+//! The lexical feature-hash embedder (the default through rc.105, and what
+//! every index built then keeps) is never treated as semantic: with it,
+//! `mode: "auto"` stays BM25. An identifier-shaped query (one or two
 //! words, `snake_case`, `CamelCase`, `a::b`) also stays BM25 — exact lookups
 //! are what BM25 and the definition boosts already rank first. A query with
 //! no lexical match anywhere is reported as a miss: nearest neighbours exist
