@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xerj.org/schema/math-canon-manifest.json",
+  "title": "math-reference-canon manifest",
+  "type": "object",
+  "required": [
+    "generated_at",
+    "pack",
+    "deduplicated_total",
+    "multi_source_records",
+    "pairwise_overlap",
+    "by_msc_branch",
+    "by_kind",
+    "by_msc_method",
+    "sources"
+  ],
+  "properties": {
+    "pack": {"const": "math-reference-canon"},
+    "deduplicated_total": {"type": "integer", "minimum": 0},
+    "multi_source_records": {"type": "integer", "minimum": 0},
+    "pairwise_overlap": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
+    "by_msc_branch": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
+    "sources": {
+      "type": "object",
+      "required": ["nlab", "kerodon", "planetmath", "wikipedia", "proofwiki", "eom"],
+      "additionalProperties": {
+        "type": "object",
+        "required": ["raw_count", "theorem_like_count", "outcome"],
+        "properties": {
+          "raw_count": {"type": "integer", "minimum": 0},
+          "theorem_like_count": {"type": "integer", "minimum": 0},
+          "outcome": {"type": "string"}
+        }
+      }
+    }
+  }
+}
