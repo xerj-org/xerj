@@ -144,9 +144,7 @@ use std::time::Duration;
 
 use serde_json::{json, Value};
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
-use xerj_common::code_query::{
-    code_symbol_fields_absent, mapped_property_names, numeric_property_names,
-};
+use xerj_common::code_query::{is_code_corpus, mapped_property_names, numeric_property_names};
 
 /// MCP protocol revision we default to when the client does not request one.
 const DEFAULT_PROTOCOL_VERSION: &str = "2025-06-18";
@@ -3093,9 +3091,10 @@ fn apply_embed_mode(result: Value, mode: Option<&str>, name: &str, args: &Value)
 
 /// Plain-word `xerj_search` on a code corpus (#2122).
 ///
-/// Same gate as `xerj search`: a readable mapping with none of `name` /
-/// `code` / `defs` is prose and is left on the engine's order. An unreadable
-/// mapping keeps the code-shaped query, so the demotion applies there too.
+/// Same gate as `xerj search` ([`is_code_corpus`]): a readable mapping
+/// without `defs` is prose and is left on the engine's order (a data `name`
+/// column does not make a Markdown corpus code). An unreadable mapping keeps
+/// the code-shaped query, so the demotion applies there too.
 /// An explicit `sort`, `rerank`, or `judge` owns the order.
 fn plain_search_demotes_test_paths(args: &Value, mapping: Option<&Value>) -> bool {
     let Some(Value::String(q)) = args.get("query") else {
@@ -3111,7 +3110,7 @@ fn plain_search_demotes_test_paths(args: &Value, mapping: Option<&Value>) -> boo
         return false;
     }
     let mapped = mapping.and_then(mapped_property_names);
-    !code_symbol_fields_absent(mapped.as_ref())
+    is_code_corpus(mapped.as_ref())
 }
 
 /// Order a plain-word page on a code corpus and trim it to the caller's page.
@@ -5970,6 +5969,36 @@ mod tests {
             with["query"], without["query"],
             "a code corpus must keep the #916 query"
         );
+    }
+
+    /// rc.106 rank eval (5306f5676): `corp-docs-research-llms-txt-manifest`
+    /// maps a JSONL `name` column; that alone switched 21 Markdown/data
+    /// indices into the code-corpus passes. `defs` (written only by the code
+    /// extractor) is the evidence now, for `xerj_search` and `xerj search`.
+    #[test]
+    fn a_data_name_column_does_not_make_a_markdown_corpus_code() {
+        let docs_with_data = json!({
+            "corp-docs": { "mappings": { "properties": {
+                "text": {"type": "text"}, "impl": {"type": "text"}, "title": {"type": "keyword"}
+            }}},
+            "corp-docs-research-llms-txt-manifest": { "mappings": { "properties": {
+                "name": {"type": "keyword"}, "bytes": {"type": "long"}
+            }}}
+        });
+        assert!(!plain_search_demotes_test_paths(
+            &json!({"query": "read-under-write p99 losses"}),
+            Some(&docs_with_data)
+        ));
+        let (_, _, body) = build_search_with_mapping(
+            &json!({"index": "corp-*", "query": "read-under-write p99 losses vs Elasticsearch"}),
+            Some(&docs_with_data),
+        )
+        .unwrap();
+        let body = body.unwrap().to_string();
+        // Markdown sections (`impl`) are searched; the coverage tiers keep
+        // their historical gate (a mapped `name`).
+        assert!(body.contains("\"impl\""), "prose fields searched: {body}");
+        assert!(body.contains("constant_score"), "{body}");
     }
 
     /// #2122: the demotion is plain-word search on a code corpus. A prose

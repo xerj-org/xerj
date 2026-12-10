@@ -2794,8 +2794,8 @@ mod tests {
     #[test]
     fn code_cap_is_documented_independently_of_the_whole_file_flags() {
         let help = super::help_text_with(false);
-        assert!(help.contains("2097152 bytes"), "{help}");
-        assert!(help.contains("separate fixed 2 MiB code cap"), "{help}");
+        assert!(help.contains("8388608 bytes"), "{help}");
+        assert!(help.contains("separate fixed 8 MiB code cap"), "{help}");
         assert!(help.contains("these flags do not raise it"), "{help}");
     }
 

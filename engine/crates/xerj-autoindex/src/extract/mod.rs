@@ -474,6 +474,7 @@ pub fn extract(
             sn.gzip,
             limit_bytes,
             txt::is_skill_file(logical),
+            txt::markdown_name(logical),
             sink,
         ),
         Family::Pdf => pdf::extract(path, sink),
@@ -2275,7 +2276,9 @@ mod phrase_skip_tests {
         assert_eq!(prose[0].fields["title"], "# PDF processing");
         assert!(!prose[0].fields.contains_key("description"));
         let lines = records_for("docs/README.md", Family::TxtLines, &text);
-        assert!(!lines[0].fields.contains_key("title"));
+        // A Markdown window's title is its file name and heading trail
+        // (`txt::MarkdownTrail`), never the frontmatter `name`.
+        assert_eq!(lines[0].fields["title"], "README");
         assert!(!lines[0].fields.contains_key("description"));
         let lower = records_for("skills/pdf/skill.md", Family::TxtProse, &text);
         assert!(
@@ -2300,7 +2303,10 @@ mod phrase_skip_tests {
 
         let unclosed = "---\nname: pdf\n\n# PDF\n\nUse pypdf.\n";
         let recs = records_for("s/SKILL.md", Family::TxtLines, unclosed);
-        assert!(!recs[0].fields.contains_key("title"));
+        assert_eq!(
+            recs[0].fields["title"], "SKILL",
+            "the trail, not `name: pdf`"
+        );
         assert!(!recs[0].fields.contains_key("description"));
     }
 
