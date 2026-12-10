@@ -1,0 +1,25 @@
+{
+  "corpus": "aunysillyme-dev--aunx-skills",
+  "cloned_at": "2026-12-10T17:44:10Z",
+  "own": true,
+  "repos": [
+    {
+      "repo": "aunx-skills",
+      "url": "https://github.com/aunysillyme-dev/aunx-skills",
+      "licence": "MIT",
+      "sha": "88e5c0945ba48c75beae458aa1a993a0567fe3a3",
+      "paths": [
+        "skills"
+      ],
+      "files": 32,
+      "bytes": 126630,
+      "review": {
+        "spdx": "MIT",
+        "use": "adapt-with-attribution",
+        "by": "@aunysillyme",
+        "at": "2026-12-10",
+        "note": "First-party code, every commit by @aunysillyme. LICENSE opened at pin 88e5c0945ba4: verbatim MIT License, 'Copyright (c) 2026 Auny LLC and contributors', no added clauses; GitHub licence API reports MIT. paths limited to skills/ because plugins/aunx-decompose duplicates the separate aunysillyme-dev--aunx-decompose corpus."
+      }
+    }
+  ]
+}
