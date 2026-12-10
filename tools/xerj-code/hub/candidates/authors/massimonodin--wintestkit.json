@@ -2,8 +2,8 @@
  "corpus": "massimonodin--wintestkit",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Python queries this for how MassimoNodin/wintestkit implements it: MassimoNodin/wintestkit (Python) (selected work: vscode, scripts, python)",
+ "shelf": "WEB",
+ "domain": "an agent working on desktop-automation, page-object-model, pytest queries this for how MassimoNodin/wintestkit implements it: UI tests for Windows desktop apps (WPF, WinForms, Win32) in Python and pytest, with a VS Code Spy and reports that explain failures (selected work: vscode, scripts, python)",
  "repos": [
   {
    "repo": "wintestkit",

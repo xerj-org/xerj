@@ -2,8 +2,8 @@
  "corpus": "alazaroc--read-worthy",
  "cloned_at": null,
  "status": "draft",
- "shelf": "WEB",
- "domain": "an agent working on aws, aws-cdk, bedrock queries this for how alazaroc/read-worthy implements it: Aggressively reduce your reading backlog. Paste a pile of URLs and get the small subset that deserves your attention \u2014 with a per-document e (selected work: frontend, backend, mcp-server)",
+ "shelf": "AI",
+ "domain": "an agent working on aws, aws-cdk, bedrock queries this for how alazaroc/read-worthy implements it: Tells you which links in your reading backlog deserve your time, and why, judged against what you already know. Serverless on AWS (Bedrock), (selected work: frontend, backend, mcp-server)",
  "repos": [
   {
    "repo": "knowledge-inbox-zero",

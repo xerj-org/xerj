@@ -8,15 +8,15 @@
   {
    "repo": "xerj-ipv6-rate-limit-fix",
    "url": "https://github.com/gravion-ux/xerj-ipv6-rate-limit-fix",
-   "sha": "f73b5891f2e4e697e00889ba105356bc6e677836",
-   "licence": "author's permission (LICENSE at pin f73b5891f2e4: NOASSERTION; repository: MIT)",
+   "sha": "40fa85d7ddd7c7a0449be51a2d1f785fc0916390",
+   "licence": "author's permission (LICENSE at pin 40fa85d7ddd7: NOASSERTION; repository: MIT)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-04T08:03Z",
     "consent_receipt": "935bdc2fa81f",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-04T08:03Z (receipt 935bdc2fa81f); pinned to the default-branch head. LICENSE at pin f73b5891f2e4: NOASSERTION (repository: MIT); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-04T08:03Z (receipt 935bdc2fa81f); pinned to the default-branch head. LICENSE at pin 40fa85d7ddd7: NOASSERTION (repository: MIT); used with the author's permission, with attribution."
    }
   }
  ]

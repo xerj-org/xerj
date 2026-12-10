@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "OPS",
- "domain": "an agent working on HTML queries this for how MadhupriyaJ/cloud-ivr-platform implements it: A generic IVR platform for automating voice interactions, call routing, and customer service workflows (selected work: backend-nestjs, database, typescript)",
+ "domain": "an agent working on TypeScript queries this for how MadhupriyaJ/cloud-ivr-platform implements it: A generic IVR platform for automating voice interactions, call routing, and customer service workflows (selected work: backend-nestjs, database, typescript)",
  "repos": [
   {
    "repo": "cloud-ivr-platform",

@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on TypeScript queries this for how AbhigyaKrishna/tspgen implements it: AbhigyaKrishna/tspgen (TypeScript) (selected work: packages/kotlin-ktor-client, e2e, packages/kotlin)",
+ "domain": "an agent working on code-generation, fastapi, go queries this for how AbhigyaKrishna/tspgen implements it: Multi-language SDK & server emitters for TypeSpec - generate idiomatic models, typed clients, and production servers (selected work: packages/kotlin-ktor-client, e2e, packages/kotlin)",
  "repos": [
   {
    "repo": "tspgen",

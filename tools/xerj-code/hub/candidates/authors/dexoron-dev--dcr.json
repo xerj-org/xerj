@@ -1,0 +1,23 @@
+{
+ "corpus": "dexoron-dev--dcr",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on c, cpp, linux queries this for how dexoron-dev/dcr implements it: DCR is a utility for managing C/C++ projects in a Cargo-like style (selected work: src/cli, the project root, src/utils)",
+ "repos": [
+  {
+   "repo": "dcr",
+   "url": "https://github.com/dexoron/dcr",
+   "sha": "0f456b4201c5195158f85a82ea36dc683d75f7c1",
+   "licence": "GPL-3.0 (LICENSE file at pin 0f456b4201c5, GitHub licence API 2026-10-24)",
+   "review": {
+    "spdx": "GPL-3.0",
+    "use": "approach-only",
+    "by": "author-consent",
+    "at": "2026-10-22T13:30Z",
+    "consent_receipt": "b4d208b6ce47",
+    "note": "Inclusion consented by the commit author by email at 2026-10-22T13:30Z (receipt b4d208b6ce47); selected commit 0f456b4201c5: \"feat: complete structured CLI output\". LICENSE file at pin 0f456b4201c5 detected as GPL-3.0 by the GitHub licence API on 2026-10-24; used under that licence with attribution."
+   }
+  }
+ ]
+}

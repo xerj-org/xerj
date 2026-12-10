@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on benchmark, benchmarks, c queries this for how deadbeef7/ElectroBench implements it: A OpenGL 2.1/3.3 benchmark designed specifically to benchmark old and new PCs (selected work: src, shaders, the project root)",
+ "domain": "an agent working on benchmark, benchmarks, c queries this for how deadbeef7/ElectroBench implements it: A OpenGL 3.3 benchmark designed specifically to benchmark old and new PCs (selected work: src, shaders, the project root)",
  "repos": [
   {
    "repo": "ElectroBench",

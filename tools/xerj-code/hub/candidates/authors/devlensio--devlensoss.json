@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on code-analysis, codebase-visualization, codebase-visualizer queries this for how devlensio/devlensOSS implements it: An Open Source Codebase Intelligence for AI agents and Developers for javascript, typescript, reactjs, nextjs, python, java, go and rust for (selected work: src/mcp, src/core)",
+ "domain": "an agent working on code-analysis, codebase-visualization, codebase-visualizer queries this for how devlensio/devlensOSS implements it: An Open Source Codebase Intelligence platform for developers and AI agents (selected work: src/mcp, src/core)",
  "repos": [
   {
    "repo": "devlensOSS",

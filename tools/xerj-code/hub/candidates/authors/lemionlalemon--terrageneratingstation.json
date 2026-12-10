@@ -1,0 +1,23 @@
+{
+ "corpus": "lemionlalemon--terrageneratingstation",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on GDScript queries this for how LemionLaLemon/TerraGeneratingStation implements it: Nuclear Fusion Power Plant",
+ "repos": [
+  {
+   "repo": "TerraGeneratingStation",
+   "url": "https://github.com/LemionLaLemon/TerraGeneratingStation",
+   "sha": "6896cbe9e165b767a80c93e1d1e39f8bc621f618",
+   "licence": "MIT (LICENSE file at pin 6896cbe9e165, GitHub licence API 2026-12-09)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-03T20:25Z",
+    "consent_receipt": "f80ef71ad280",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-03T20:25Z (receipt f80ef71ad280); pinned to the default-branch head. LICENSE file at pin 6896cbe9e165 detected as MIT by the GitHub licence API on 2026-12-09; used under that licence with attribution."
+   }
+  }
+ ]
+}

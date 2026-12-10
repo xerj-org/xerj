@@ -1,0 +1,23 @@
+{
+ "corpus": "sm-bello--vleo-abep-dt",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on Python queries this for how Sm-bello/VLEO-ABEP-DT implements it: VLEO Rarefied Aerothermodynamics, Sentman GSI, 6-DOF Active Aero-Trim GNC & Air-Breathing Electric Propulsion Digital Twin (TRL 4)",
+ "repos": [
+  {
+   "repo": "VLEO-ABEP-DT",
+   "url": "https://github.com/Sm-bello/VLEO-ABEP-DT",
+   "sha": "5dffdd1b11ee44a154ddb42f0ab36f3d39a03e8a",
+   "licence": "author's permission (LICENSE at pin 5dffdd1b11ee: NOASSERTION; repository: NOASSERTION)",
+   "review": {
+    "spdx": "NOASSERTION",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-08T10:06Z",
+    "consent_receipt": "1920fe4c8128",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-08T10:06Z (receipt 1920fe4c8128); pinned to the default-branch head. LICENSE at pin 5dffdd1b11ee: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
+   }
+  }
+ ]
+}

@@ -2,8 +2,8 @@
  "corpus": "krystalm7--mercora",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on TypeScript queries this for how KRYSTALM7/Mercora implements it: KRYSTALM7/Mercora (TypeScript) (selected work: frontend, backend, the project root)",
+ "shelf": "AI",
+ "domain": "an agent working on ai-agents, ai-safety, fastapi queries this for how KRYSTALM7/Mercora implements it: An AI-powered e-commerce operations platform integrating Cascade to simulate downstream consequences of business actions before execution (selected work: frontend, backend, the project root)",
  "repos": [
   {
    "repo": "Mercora",

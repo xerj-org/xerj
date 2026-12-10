@@ -2,8 +2,8 @@
  "corpus": "arsinema--ledambilight",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on ambilight, esp32, led queries this for how arsinema/ledambilight implements it: Desktop ambient backlight for addressable LED strips: WLED (ESP32/ESP8266) over Wi-Fi or USB, ELK-BLEDOM over Bluetooth LE. Requires a WS281 (selected work: ledapp, the project root, installer)",
+ "shelf": "NET",
+ "domain": "an agent working on ambilight, esp32, led queries this for how arsinema/ledambilight implements it: Ambient monitor backlight for Windows 10/11: screen capture to an addressable LED strip (WLED over Wi-Fi/USB, BLE), scene composer, automati (selected work: ledapp, the project root, installer)",
  "repos": [
   {
    "repo": "ledambilight",

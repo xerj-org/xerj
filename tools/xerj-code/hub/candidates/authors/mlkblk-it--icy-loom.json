@@ -8,15 +8,15 @@
   {
    "repo": "icy-loom",
    "url": "https://github.com/MlkBlk-IT/icy-loom",
-   "sha": "c397d1a7ca17d34e605d60bde0d90f19d4efeac7",
-   "licence": "MIT (LICENSE file at pin c397d1a7ca17, GitHub licence API 2026-11-29)",
+   "sha": "415addc769ecffe1c42eede0c0cbaf72a72aa6f1",
+   "licence": "MIT (LICENSE file at pin 415addc769ec, GitHub licence API 2026-12-06)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-01T04:52Z",
     "consent_receipt": "87c600ebf022",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-01T04:52Z (receipt 87c600ebf022); pinned to the default-branch head. LICENSE file at pin c397d1a7ca17 detected as MIT by the GitHub licence API on 2026-11-29; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-01T04:52Z (receipt 87c600ebf022); pinned to the default-branch head. LICENSE file at pin 415addc769ec detected as MIT by the GitHub licence API on 2026-12-06; used under that licence with attribution."
    }
   }
  ]

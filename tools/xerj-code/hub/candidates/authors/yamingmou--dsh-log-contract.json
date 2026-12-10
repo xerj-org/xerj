@@ -2,8 +2,8 @@
  "corpus": "yamingmou--dsh-log-contract",
  "cloned_at": null,
  "status": "draft",
- "shelf": "LAW",
- "domain": "an agent working on JavaScript queries this for how yamingmou/dsh-log-contract implements it: \u65e5\u5fd7\u5951\u7ea6\u5b88\u62a4 \u2014 DSH session log contract guard: offline health check (CLI) + pre-write validation for DeepSeek Harness session logs (selected work: test, lib, the project root)",
+ "shelf": "AI",
+ "domain": "an agent working on agent, agentic, agents queries this for how yamingmou/dsh-log-contract implements it: \u65e5\u5fd7\u5951\u7ea6\u5b88\u62a4 \u2014 DSH session log contract guard: offline health check (CLI) + pre-write validation for DeepSeek Harness session logs (selected work: test, lib, the project root)",
  "repos": [
   {
    "repo": "dsh-log-contract",

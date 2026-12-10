@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on codex, moltbot, multi-account queries this for how thibautrey/multivibe implements it: OpenAI-compatible multi-account Codex and vibe coding proxy (selected work: native)",
+ "domain": "an agent working on codex, multi-account, openai queries this for how thibautrey/multivibe implements it: Self-hosted AI gateway: one OpenAI-compatible endpoint for the subscriptions and APIs you already pay for. Per-user keys, quota-aware failov (selected work: native)",
  "repos": [
   {
    "repo": "multivibe",

@@ -2,8 +2,8 @@
  "corpus": "marceliodes--kawi",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Dart queries this for how marceliodes/kawi implements it: Modern e-book reader with offline, natural TTS (selected work: lib/features, test)",
+ "shelf": "WEB",
+ "domain": "an agent working on agplv3, android, cbz queries this for how marceliodes/kawi implements it: Free, offline-first e-reader with built-in local neural TTS for Linux, Android, and Windows. Supports EPUB, PDF, CBZ, FB2, MOBI, Markdown, a (selected work: lib/features, test)",
  "repos": [
   {
    "repo": "kawi",

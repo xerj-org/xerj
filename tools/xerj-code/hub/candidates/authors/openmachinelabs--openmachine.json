@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-agents, linux, macos queries this for how OpenMachineLabs/openmachine implements it: Your AI. Your machines. Let your coding agent work on every machine you own, with the access you choose (selected work: test, openmachine, examples)",
+ "domain": "an agent working on ai-agents, linux, macos queries this for how OpenMachineLabs/openmachine implements it: Every job makes your AI smarter. One memory for all your AI agents, on all your machines. Fully local. Built for code and ML (selected work: test, openmachine, examples)",
  "repos": [
   {
    "repo": "openmachine",

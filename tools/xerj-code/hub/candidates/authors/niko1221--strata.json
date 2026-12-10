@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on C++ queries this for how Niko1221/Strata implements it: Qwen3.8-Flash-Next on any consumer hardware: one-click install for Windows / Linux. Strata inference engine, OpenAI/Anthropic API on localho (selected work: src/kernels, include)",
+ "domain": "an agent working on C++ queries this for how Niko1221/Strata implements it: Big AI models on any consumer hardware: one-click install for Windows / Linux / Mac. Strata inference engine supports all Intel, AMD, Nvidia (selected work: src/kernels, include)",
  "repos": [
   {
    "repo": "Strata",

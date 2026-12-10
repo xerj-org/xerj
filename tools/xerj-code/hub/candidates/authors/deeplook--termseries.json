@@ -8,15 +8,15 @@
   {
    "repo": "termseries",
    "url": "https://github.com/deeplook/termseries",
-   "sha": "7292ec1dbb230aad06cb6f8f117eaabed85f6561",
-   "licence": "MIT (LICENSE file at pin 7292ec1dbb23, GitHub licence API 2026-11-25)",
+   "sha": "3538d51bfe800aff92a23bce7d373f96d33370ce",
+   "licence": "MIT (LICENSE file at pin 3538d51bfe80, GitHub licence API 2026-12-09)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-11T10:32Z",
     "consent_receipt": "40e48b8fd85a",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-11T10:32Z (receipt 40e48b8fd85a); pinned to the default-branch head. LICENSE file at pin 7292ec1dbb23 detected as MIT by the GitHub licence API on 2026-11-25; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-11T10:32Z (receipt 40e48b8fd85a); pinned to the default-branch head. LICENSE file at pin 3538d51bfe80 detected as MIT by the GitHub licence API on 2026-12-09; used under that licence with attribution."
    }
   }
  ]

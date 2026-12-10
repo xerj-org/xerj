@@ -2,8 +2,8 @@
  "corpus": "cuonghuunguyen--claude-code-ui",
  "cloned_at": null,
  "status": "draft",
- "shelf": "WEB",
- "domain": "an agent working on ai-agents, claude-code, developer-tools queries this for how cuonghuunguyen/claude-code-ui implements it: A web UI for Claude Code: run and steer many sessions from your browser or phone. Local daemon, no cloud (selected work: packages/web, packages/daemon, packages/protocol)",
+ "shelf": "AI",
+ "domain": "an agent working on ai-agents, claude-code, developer-tools queries this for how cuonghuunguyen/claude-code-ui implements it: Local-first workbench for coding agents. Run Claude Code and OpenCode side by side, orchestrate workers, review every change, from your brow (selected work: packages/web, packages/daemon, packages/protocol)",
  "repos": [
   {
    "repo": "claude-code-ui",

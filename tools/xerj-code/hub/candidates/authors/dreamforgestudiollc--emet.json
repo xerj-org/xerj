@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-agents, ai-memory, grok queries this for how dreamforgestudiollc/EMET implements it: EMET is an MCP memory server built for ISO 9001 7.5.3 / ISO 13485 4.2.5 document control: shared memory for AI agents and bot teams. Nothing (selected work: tests, src, scripts)",
+ "domain": "an agent working on ai-agents, ai-memory, grok queries this for how dreamforgestudiollc/EMET implements it: EMET is an MCP memory server built for ISO 9001 7.5.3 / ISO 13485 4.2.5 document control: persistent, shared memory for AI agents and bot te (selected work: tests, src, scripts)",
  "repos": [
   {
    "repo": "EMET",

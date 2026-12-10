@@ -3,20 +3,20 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "OPS",
- "domain": "an agent working on csharp, docker, dotnet queries this for how Egoushka/switchknife implements it: Reusable .NET libraries: durable step journal, Docker and forge clients, MCP hosting, service defaults, test kit. Native AOT compatible",
+ "domain": "an agent working on csharp, docker, dotnet queries this for how Egoushka/switchknife implements it: Small .NET libraries for services that run on their own: a step journal that survives a crash, bi-temporal facts, safe URL fetching, polling",
  "repos": [
   {
    "repo": "switchknife",
    "url": "https://github.com/Egoushka/switchknife",
-   "sha": "86352154b19860d8a3f452d395c2c5bd31b8e3b1",
-   "licence": "MIT (LICENSE file at pin 86352154b198, GitHub licence API 2026-11-30)",
+   "sha": "b95d54550b4b2c9c682cf23dc3a4baf1213470c6",
+   "licence": "MIT (LICENSE file at pin b95d54550b4b, GitHub licence API 2026-12-08)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-07T15:00Z",
     "consent_receipt": "f921b440b9c2",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-07T15:00Z (receipt f921b440b9c2); pinned to the default-branch head. LICENSE file at pin 86352154b198 detected as MIT by the GitHub licence API on 2026-11-30; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-07T15:00Z (receipt f921b440b9c2); pinned to the default-branch head. LICENSE file at pin b95d54550b4b detected as MIT by the GitHub licence API on 2026-12-08; used under that licence with attribution."
    }
   }
  ]

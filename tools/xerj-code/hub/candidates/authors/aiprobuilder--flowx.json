@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on a2a, agent-workflows, ai-agents queries this for how AIpRoBuilder/FlowX implements it: MCP server and Python SDK that generates, runs and refines AI agent workflows from natural language (Generative Workflow, A2A, FastAPI) (selected work: packages/core, packages/mcp)",
+ "domain": "an agent working on agent-workflows, ai-agents, ai-agents-automation queries this for how AIpRoBuilder/FlowX implements it: The execution layer for AI agent capabilities. Turn complex procedures into interactive, executable workflows that agents can build, invoke, (selected work: packages/core, packages/mcp)",
  "repos": [
   {
    "repo": "FlowX",

@@ -2,8 +2,8 @@
  "corpus": "lienthuan04--spotify-spark",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on python, spotify, spotify-spark queries this for how LienThuan04/Spotify-SPARK implements it: This project provides you with the Spotify profile status of the song you're listening to, various tag styles, themes, equalizer styles, and (selected work: api, tests)",
+ "shelf": "WEB",
+ "domain": "an agent working on python, spotify, spotify-spark queries this for how LienThuan04/Spotify-SPARK implements it: Spotify Presence Activity Render Kit - Bring your live Spotify listening activity to your GitHub README or website with dynamic, customizabl (selected work: api, tests)",
  "repos": [
   {
    "repo": "Spotify-Profile-Github",

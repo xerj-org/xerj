@@ -1,0 +1,23 @@
+{
+ "corpus": "tommylemon--autoui",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "WEB",
+ "domain": "an agent working on apijson, e2e-test, e2e-testing queries this for how TommyLemon/AutoUI implements it: \ud83d\udcf1 AI \u96f6\u4ee3\u7801\u5feb\u51c6\u7a33 UI \u81ea\u52a8\u5316\u6d4b\u8bd5\u5e73\u53f0 \ud83d\ude80 3 \u50cf\u7d20\u5185\u81ea\u52a8\u7cbe\u51c6\u5b9a\u4f4d\uff0c2 \u6beb\u79d2\u5185\u81ea\u52a8\u7cbe\u51c6\u7b49\u5f85\uff0c\u81ea\u52a8\u65ad\u8a00 UI \u548c\u6570\u636e\u3001\u754c\u5b9a\u524d/\u540e\u7aef bug\uff0c\u4e00\u952e\u5bfc\u51fa\u573a\u666f\u63a5\u53e3\u7528\u4f8b\u3002\u7528\u6237\u5305\u542b\u817e\u8baf\uff0c\u5e94\u5fae\u4fe1\u56e2\u961f\u9080\u8bf7\u5206\u4eab\u4e86 \u96f6\u4ee3\u7801\u6d4b\u8bd5\u5de5\u5177\u4e0e\u5b9e\u8df5(API\u2022\u5355\u5143\u2022UI)",
+ "repos": [
+  {
+   "repo": "AutoUI",
+   "url": "https://github.com/TommyLemon/AutoUI",
+   "sha": "8f79a08b91753f146df7a21610f8e4c91b848a8b",
+   "licence": "Apache-2.0 (LICENSE file at pin 8f79a08b9175, GitHub licence API 2026-12-06)",
+   "review": {
+    "spdx": "Apache-2.0",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-06T16:06Z",
+    "consent_receipt": "4ef9cbf22907",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-06T16:06Z (receipt 4ef9cbf22907); pinned to the default-branch head. LICENSE file at pin 8f79a08b9175 detected as Apache-2.0 by the GitHub licence API on 2026-12-06; used under that licence with attribution."
+   }
+  }
+ ]
+}

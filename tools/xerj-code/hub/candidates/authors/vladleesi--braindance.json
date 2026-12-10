@@ -8,15 +8,15 @@
   {
    "repo": "braindance",
    "url": "https://github.com/vladleesi/braindance",
-   "sha": "3eaf4839a5746e65267b8938d5cbce54470b848e",
-   "licence": "MPL-2.0 (LICENSE file at pin 3eaf4839a574, GitHub licence API 2026-11-30)",
+   "sha": "6ca8f072e615db3ca5ae02367782d5b323fa4909",
+   "licence": "MPL-2.0 (LICENSE file at pin 6ca8f072e615, GitHub licence API 2026-12-08)",
    "review": {
     "spdx": "MPL-2.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-13T23:17Z",
     "consent_receipt": "36acd82eae29",
-    "note": "Inclusion consented by the commit author by email at 2026-10-13T23:17Z (receipt 36acd82eae29); selected commit 3eaf4839a574: \"perf: cache public reads and warm backend on app startup\". LICENSE file at pin 3eaf4839a574 detected as MPL-2.0 by the GitHub licence API on 2026-11-30; used under that licence with attribution. Pinned to head 3eaf4839a574 (contains the selected commit): the LICENSE at the selected commit was GPL-3.0."
+    "note": "Inclusion consented by the commit author by email at 2026-10-13T23:17Z (receipt 36acd82eae29); selected commit 6ca8f072e615: \"perf: cache public reads and warm backend on app startup\". LICENSE file at pin 6ca8f072e615 detected as MPL-2.0 by the GitHub licence API on 2026-12-08; used under that licence with attribution. Pinned to head 6ca8f072e615 (contains the selected commit): the LICENSE at the selected commit was GPL-3.0."
    }
   }
  ]

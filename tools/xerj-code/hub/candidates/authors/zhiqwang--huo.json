@@ -8,15 +8,15 @@
   {
    "repo": "huo",
    "url": "https://github.com/zhiqwang/huo",
-   "sha": "cfc1f82ae7fc0777bc61742199a17ff60b834bb9",
-   "licence": "GPL-3.0 (LICENSE file at pin cfc1f82ae7fc, GitHub licence API 2026-11-12)",
+   "sha": "5b1a58a0388f940c711a2e5d7f2fa8c036a642ee",
+   "licence": "MIT (LICENSE file at pin 5b1a58a0388f, GitHub licence API 2026-12-03)",
    "review": {
-    "spdx": "GPL-3.0",
-    "use": "approach-only",
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-12T07:04Z",
     "consent_receipt": "1485f9053d77",
-    "note": "Inclusion consented by the commit author by email at 2026-11-12T07:04Z (receipt 1485f9053d77); selected commit cfc1f82ae7fc: \"refactor: unify Python fan-beam geometry and sampling (#23)\". LICENSE file at pin cfc1f82ae7fc detected as GPL-3.0 by the GitHub licence API on 2026-11-12; used under that licence with attribution."
+    "note": "Inclusion consented by the commit author by email at 2026-11-12T07:04Z (receipt 1485f9053d77); selected commit 5b1a58a0388f: \"refactor: unify Python fan-beam geometry and sampling (#23)\". LICENSE file at pin 5b1a58a0388f detected as MIT by the GitHub licence API on 2026-12-03; used under that licence with attribution. Pinned to head 5b1a58a0388f (contains the selected commit): the LICENSE at the selected commit was GPL-3.0."
    }
   }
  ]

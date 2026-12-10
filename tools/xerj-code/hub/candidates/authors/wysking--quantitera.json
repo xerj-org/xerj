@@ -3,20 +3,20 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on economic-research, python, quantitative-research queries this for how wysking/quantitera implements it: AI agent that validates its own predictions \u00b7 \u5f00\u653e\u5f0f\u81ea\u4e3b\u8fed\u4ee3\u91cf\u5316\u7814\u7a76\u5f15\u64ce (Discover. Reason. Validate. Evolve.)",
+ "domain": "an agent working on economic-research, python, quantitative-research queries this for how wysking/quantitera implements it: Evidence-first quant research engine for AI agents: immutable ledger, lookahead guards, automated maturity reviews, and TWR",
  "repos": [
   {
    "repo": "quantitera",
    "url": "https://github.com/wysking/quantitera",
-   "sha": "b868933b105073a047253a498a4283b9fb7feedf",
-   "licence": "MIT (LICENSE file at pin b868933b1050, GitHub licence API 2026-11-23)",
+   "sha": "81a4e5db883f232eb5af1f29657f229f7b599872",
+   "licence": "MIT (LICENSE file at pin 81a4e5db883f, GitHub licence API 2026-12-09)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T23:42Z",
     "consent_receipt": "4ca0a8a7c8e8",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T23:42Z (receipt 4ca0a8a7c8e8); pinned to the default-branch head. LICENSE file at pin b868933b1050 detected as MIT by the GitHub licence API on 2026-11-23; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T23:42Z (receipt 4ca0a8a7c8e8); pinned to the default-branch head. LICENSE file at pin 81a4e5db883f detected as MIT by the GitHub licence API on 2026-12-09; used under that licence with attribution."
    }
   }
  ]

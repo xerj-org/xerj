@@ -1,0 +1,23 @@
+{
+ "corpus": "sulcantonin--torchmodal",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "AI",
+ "domain": "an agent working on differentiable-logic, epistemic-logic, fuzzy-logic queries this for how sulcantonin/torchmodal implements it: Differentiable modal logic for PyTorch: \u25a1 and \u2662 as trainable layers over a Kripke structure, with sound interval bounds and a learnable acce",
+ "repos": [
+  {
+   "repo": "torchmodal",
+   "url": "https://github.com/sulcantonin/torchmodal",
+   "sha": "13bf0ba3091ccac4b028c1c9605e9297bbef79b3",
+   "licence": "MIT (LICENSE file at pin 13bf0ba3091c, GitHub licence API 2026-12-03)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-03T11:12Z",
+    "consent_receipt": "9c368b069026",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-03T11:12Z (receipt 9c368b069026); pinned to the default-branch head. LICENSE file at pin 13bf0ba3091c detected as MIT by the GitHub licence API on 2026-12-03; used under that licence with attribution."
+   }
+  }
+ ]
+}

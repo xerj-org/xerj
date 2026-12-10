@@ -1,0 +1,23 @@
+{
+ "corpus": "tuhin-snapd--margin-diary-with-soul",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on TypeScript queries this for how Tuhin-SnapD/margin-diary-with-soul implements it: A private little world for the things you want to remember. An unhurried, local-first diary for daily moments, unfinished thoughts, and page",
+ "repos": [
+  {
+   "repo": "margin-diary-with-soul",
+   "url": "https://github.com/Tuhin-SnapD/margin-diary-with-soul",
+   "sha": "16c9780d35689dc0e2a0a1aaa79dc1bbbf2a9e56",
+   "licence": "author's permission (LICENSE at pin 16c9780d3568: NONE; repository: none)",
+   "review": {
+    "spdx": "NONE",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-07T19:08Z",
+    "consent_receipt": "866a04f576d2",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-07T19:08Z (receipt 866a04f576d2); pinned to the default-branch head. LICENSE at pin 16c9780d3568: NONE (repository: none); used with the author's permission, with attribution."
+   }
+  }
+ ]
+}

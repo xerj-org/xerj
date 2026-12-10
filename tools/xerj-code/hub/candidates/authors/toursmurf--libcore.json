@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on C queries this for how toursmurf/libcore implements it: toursmurf/libcore (C) (selected work: src, include)",
+ "domain": "an agent working on c99, server-framework, server-side queries this for how toursmurf/libcore implements it: C Server Runtime Framework (selected work: src, include)",
  "repos": [
   {
    "repo": "libcore",

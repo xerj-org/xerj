@@ -1,0 +1,23 @@
+{
+ "corpus": "waltomadaam2--identityv-assistant",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "WEB",
+ "domain": "an agent working on Python queries this for how WaltomAdaam2/IdentityV-Assistant implements it: \u300a\u7b2c\u4e94\u4eba\u683c\u300bPC\u7aef\u89c6\u89c9\u81ea\u52a8\u5316\u52a9\u624b\uff0c\u57fa\u4e8e Tauri\u3001React\u3001Rust \u548c Python\uff0c\u901a\u8fc7\u56fe\u50cf\u8bc6\u522b\u4e0e\u6a21\u62df\u8f93\u5165\u5b9e\u73b0\u4efb\u52a1\u81ea\u52a8\u5316\u3002A Windows desktop visual automation assistant for Identity V, built with Ta (selected work: frontend, src-tauri, engine)",
+ "repos": [
+  {
+   "repo": "IdentityV-Assistant",
+   "url": "https://github.com/WaltomAdaam2/IdentityV-Assistant",
+   "sha": "6e99097d8997351f2faf6317ccfafbd2164c20a0",
+   "licence": "GPL-3.0 (LICENSE file at pin 6e99097d8997, GitHub licence API 2026-12-08)",
+   "review": {
+    "spdx": "GPL-3.0",
+    "use": "approach-only",
+    "by": "author-consent",
+    "at": "2026-12-08T07:28Z",
+    "consent_receipt": "e6638c462f80",
+    "note": "Inclusion consented by the commit author by email at 2026-12-08T07:28Z (receipt e6638c462f80); selected commit 6e99097d8997: \"fix: complete consistent interactions for v0.1.10\". LICENSE file at pin 6e99097d8997 detected as GPL-3.0 by the GitHub licence API on 2026-12-08; used under that licence with attribution."
+   }
+  }
+ ]
+}

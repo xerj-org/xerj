@@ -1,0 +1,23 @@
+{
+ "corpus": "sm-bello--certis-dt",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on Python queries this for how Sm-bello/CERTIS-DT implements it: Certification-Ready Intelligent Structural\u2013Swarm Digital Twin Testbed",
+ "repos": [
+  {
+   "repo": "CERTIS-DT",
+   "url": "https://github.com/Sm-bello/CERTIS-DT",
+   "sha": "878390a4adb7a53453090c9dd89c5c17ede7a29c",
+   "licence": "author's permission (LICENSE at pin 878390a4adb7: NOASSERTION; repository: NOASSERTION)",
+   "review": {
+    "spdx": "NOASSERTION",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-08T10:06Z",
+    "consent_receipt": "22c6982a4d9a",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-08T10:06Z (receipt 22c6982a4d9a); pinned to the default-branch head. LICENSE at pin 878390a4adb7: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
+   }
+  }
+ ]
+}

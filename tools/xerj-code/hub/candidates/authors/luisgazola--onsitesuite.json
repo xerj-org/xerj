@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Shell queries this for how luisgazola/OnSiteSuite implements it: Toolkit profissional para Field Service em PowerShell 7 (selected work: src/linux, src/windows, scripts)",
+ "domain": "an agent working on bash, cli, diagnostics queries this for how luisgazola/OnSiteSuite implements it: Diagn\u00f3stico, troubleshooting e laudos t\u00e9cnicos para Field Service e suporte de TI \u2014 local, offline, Linux e Windows (selected work: src/linux, src/windows, scripts)",
  "repos": [
   {
    "repo": "OnSiteSuite",

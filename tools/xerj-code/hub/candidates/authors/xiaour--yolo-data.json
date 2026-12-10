@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agents, ai-agent, data-analysis queries this for how xiaour/yolo-data implements it: \u5148\u8fdb\u4e14\u7a33\u5b9a\u7684\u4f01\u4e1a\u7ea7\u667a\u80fd\u5206\u6790\u5e73\u53f0\uff1b\u9762\u5411\u4f01\u4e1a\u95ee\u6570\u3001\u6d1e\u5bdf\u5206\u6790\u7684Data Agent\uff0c\u57fa\u4e8e\u6570\u636e\u5206\u6790\u65b9\u6cd5\u8bba\u6253\u9020\u53ef\u5ba1\u8ba1\u3001\u53ef\u6cbb\u7406\u3001\u53ef\u590d\u73b0workflow (selected work: tests, public, src)",
+ "domain": "an agent working on agents, ai-agent, data-analysis queries this for how xiaour/yolo-data implements it: \u5f00\u6e90\u4f01\u4e1a\u7ea7 Data Agent\uff08Apache-2.0\uff09\uff1a\u81ea\u7136\u8bed\u8a00\u95ee\u6570\u3001\u6307\u6807\u8bed\u4e49\u5c42\u3001\u67e5\u8be2\u5951\u7ea6\u3001\u884c\u5217\u6743\u9650\u4e0e\u5ba1\u8ba1\u8bc1\u636e\u3002\u4e0d\u662f YOLO \u76ee\u6807\u68c0\u6d4b\u6570\u636e\u96c6\u3002 (selected work: tests, public, src)",
  "repos": [
   {
    "repo": "yolo-data",

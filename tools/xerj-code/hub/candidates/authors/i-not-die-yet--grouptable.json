@@ -1,0 +1,23 @@
+{
+ "corpus": "i-not-die-yet--grouptable",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on TypeScript queries this for how I-not-die-yet/grouptable implements it: GroupTable group meal ordering prototype with dietary validation and simulated checkout (selected work: tests, src/lib, src/components)",
+ "repos": [
+  {
+   "repo": "grouptable",
+   "url": "https://github.com/I-not-die-yet/grouptable",
+   "sha": "df40ad72221f5cd218f9df8a3e5a10eb7b1220f7",
+   "licence": "MIT (LICENSE file at pin df40ad72221f, GitHub licence API 2026-11-30)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-11-30T17:29Z",
+    "consent_receipt": "0ce01abeec22",
+    "note": "Inclusion consented by the commit author by email at 2026-11-30T17:29Z (receipt 0ce01abeec22); selected commit df40ad72221f: \"Add Qloo taste planning and bounded free AI agent\". LICENSE file at pin df40ad72221f detected as MIT by the GitHub licence API on 2026-11-30; used under that licence with attribution."
+   }
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "corpus": "saqibmehdi123--cortex",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on JavaScript queries this for how SaqibMehdi123/Cortex implements it: SaqibMehdi123/Cortex (JavaScript) (selected work: src/components)",
+ "repos": [
+  {
+   "repo": "Cortex",
+   "url": "https://github.com/SaqibMehdi123/Cortex",
+   "sha": "e5320c28c605a65e5110f8b54ad8e68899f80fb2",
+   "licence": "MIT (LICENSE file at pin e5320c28c605, GitHub licence API 2026-12-08)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-08T09:40Z",
+    "consent_receipt": "671f5b1d4a62",
+    "note": "Inclusion consented by the commit author by email at 2026-12-08T09:40Z (receipt 671f5b1d4a62); selected commit e5320c28c605: \"design: calm mobile + minimal settings \u2014 one control line, quiet rows\u2026\". LICENSE file at pin e5320c28c605 detected as MIT by the GitHub licence API on 2026-12-08; used under that licence with attribution. Pinned to head e5320c28c605 (contains the selected commit): the LICENSE at the selected commit was NONE."
+   }
+  }
+ ]
+}

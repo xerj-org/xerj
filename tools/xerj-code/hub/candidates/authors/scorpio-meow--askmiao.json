@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on fastapi, knowledge-base, rag queries this for how Scorpio-meow/AskMiao implements it: \ud83d\udc31 Self-hosted RAG chatbot that researches company documents and cites every claim. Hybrid search (FAISS + BM25, RRF, OpenVINO rerank), a ReA (selected work: backend, frontend)",
+ "domain": "an agent working on fastapi, knowledge-base, rag queries this for how Scorpio-meow/AskMiao implements it: Self-hosted RAG chatbot that researches company documents and the web, and cites every claim. Hybrid search (FAISS + BM25, OpenVINO rerank), (selected work: backend, frontend)",
  "repos": [
   {
    "repo": "AskMiao",

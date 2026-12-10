@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Python queries this for how mathematiger/python_autograding_exercises implements it: Here, one can upload exercises with assert-solutions, and the autograder tests (other) solutions them as github actions, or locally (selected work: tests, loesungen, aufgaben)",
+ "domain": "an agent working on Python queries this for how mathematiger/python_autograding_exercises implements it: Eine Sammlung an Aufgaben um Python zu lernen. Automatische Korrektur (selected work: tests, loesungen, aufgaben)",
  "repos": [
   {
    "repo": "python_autograding_exercises",

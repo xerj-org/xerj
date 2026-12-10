@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on android, mirroring, streaming queries this for how huonwe/scrmux implements it: Unified Web Screen Multiplexer \u2014 Stream and control Android (scrcpy), GameStream, Linux & rk3588 HDMI-in devices in one browser tab in ultra (selected work: sdriver, webservice, streamAgent)",
+ "domain": "an agent working on android, streaming, webrtc queries this for how huonwe/scrmux implements it: All-in-one browser-based remote desktop & cloud gaming/phone hub for human and AI agents. Supports Android, Sunshine, Linux & RK3588 (selected work: sdriver, webservice, streamAgent)",
  "repos": [
   {
    "repo": "webscreen",

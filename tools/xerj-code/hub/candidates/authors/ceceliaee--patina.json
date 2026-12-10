@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on patina, time-tracking, screen-time queries this for how Ceceliaee/patina implements it: A local-first time tracker. Step back into your day, from the first page you opened to the last line you wrote (selected work: tests, src/shared, src/features)",
+ "domain": "an agent working on patina, time-tracking, screen-time queries this for how Ceceliaee/patina implements it: An elegant local-first time tracker. Step back into your day, from the first page you opened to the last line you wrote (selected work: tests, src/shared, src/features)",
  "repos": [
   {
    "repo": "patina",

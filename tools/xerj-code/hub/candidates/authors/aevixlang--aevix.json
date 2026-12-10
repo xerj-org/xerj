@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on C++ queries this for how AevixLang/Aevix implements it: The Aevix Programming Language \u2014 a high-performance systems language with self-optimizing semantics, epoch-based memory, and proof-carrying  (selected work: tools)",
+ "domain": "an agent working on Python queries this for how AevixLang/Aevix implements it: The Aevix Programming Language \u2014 a high-performance systems language with self-optimizing semantics, epoch-based memory, and proof-carrying  (selected work: tools)",
  "repos": [
   {
    "repo": "Aevix",

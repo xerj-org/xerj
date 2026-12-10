@@ -2,8 +2,8 @@
  "corpus": "mijocecr--samba-util",
  "cloned_at": null,
  "status": "draft",
- "shelf": "WEB",
- "domain": "an agent working on gui, linux, linux-share-file queries this for how mijocecr/samba-util implements it: Unified GUI and CLI front\u2011end for the Linux Samba service stack. Provides share management, user administration, and configuration editing w (selected work: Views, Helpers, the project root)",
+ "shelf": "API",
+ "domain": "an agent working on gui, linux, samba queries this for how mijocecr/samba-util implements it: GUI and CLI for managing Samba on Linux: shares, users, printing, configuration and service control (selected work: Views, Helpers, the project root)",
  "repos": [
   {
    "repo": "samba-util",

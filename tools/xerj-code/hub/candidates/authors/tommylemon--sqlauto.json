@@ -1,0 +1,23 @@
+{
+ "corpus": "tommylemon--sqlauto",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "DB",
+ "domain": "an agent working on apijson, database, db2 queries this for how TommyLemon/SQLAuto implements it: \ud83d\udd0d \u667a\u80fd\u96f6\u4ee3\u7801\u81ea\u52a8\u5316\u6d4b\u8bd5 SQL \u8bed\u53e5\u6267\u884c\u7ed3\u679c\u7684\u6570\u636e\u5e93\u5de5\u5177\uff0c\u4efb\u610f\u589e\u5220\u6539\u67e5\u3001\u4efb\u610f SQL \u6a21\u677f\u53d8\u91cf\u3001\u4e00\u952e\u6279\u91cf\u751f\u6210\u53c2\u6570\u7ec4\u5408\u3001\u5feb\u901f\u6784\u9020\u5927\u91cf\u6d4b\u8bd5\u6570\u636e\u3002\ud83d\udd0d A smart SQL testing automation tool for databases, support any CRUD",
+ "repos": [
+  {
+   "repo": "SQLAuto",
+   "url": "https://github.com/TommyLemon/SQLAuto",
+   "sha": "c4b0e8f9c527f6094b9dd4747702f7de2e641f12",
+   "licence": "Apache-2.0 (LICENSE file at pin c4b0e8f9c527, GitHub licence API 2026-12-06)",
+   "review": {
+    "spdx": "Apache-2.0",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-06T16:06Z",
+    "consent_receipt": "6bfa7460171f",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-06T16:06Z (receipt 6bfa7460171f); pinned to the default-branch head. LICENSE file at pin c4b0e8f9c527 detected as Apache-2.0 by the GitHub licence API on 2026-12-06; used under that licence with attribution."
+   }
+  }
+ ]
+}

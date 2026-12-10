@@ -2,7 +2,7 @@
  "corpus": "tosumitdhaka--trishul-snmp-suite",
  "cloned_at": null,
  "status": "draft",
- "shelf": "OPS",
+ "shelf": "WEB",
  "domain": "an agent working on mib-browser, mib-parser, snmp queries this for how tosumitdhaka/trishul-snmp-suite implements it: \ud83d\udd31 Modern SNMP management platform - Simulate agents, walk devices, manage traps, browse MIBs. Replace Net-SNMP CLI, iReasoning, snmpsim with (selected work: backend, frontend)",
  "repos": [
   {

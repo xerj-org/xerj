@@ -2,7 +2,7 @@
  "corpus": "pentoshi007--clai",
  "cloned_at": null,
  "status": "draft",
- "shelf": "SEC",
+ "shelf": "AI",
  "domain": "an agent working on clai, claude-code, codex queries this for how pentoshi007/clai implements it: Free AI coding & pentesting agent for your terminal (selected work: test, src/ui-core, src/tui-v2)",
  "repos": [
   {

@@ -1,0 +1,23 @@
+{
+ "corpus": "sm-bello--jsbsim-pa28",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "AI",
+ "domain": "an agent working on Python queries this for how Sm-bello/JSBSIM-pa28 implements it: Physics Hybrid Integrity JSBSim Piper PA-28 single-engine aircraft simulation workspace, fully configured, trimmed, and stabilized for fligh",
+ "repos": [
+  {
+   "repo": "JSBSIM-pa28",
+   "url": "https://github.com/Sm-bello/JSBSIM-pa28",
+   "sha": "a1c7db5db3923c20028bcc8b1c08dc37f4afbd29",
+   "licence": "author's permission (LICENSE at pin a1c7db5db392: NONE; repository: none)",
+   "review": {
+    "spdx": "NONE",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-08T10:06Z",
+    "consent_receipt": "f3fca5da991f",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-08T10:06Z (receipt f3fca5da991f); pinned to the default-branch head. LICENSE at pin a1c7db5db392: NONE (repository: none); used with the author's permission, with attribution."
+   }
+  }
+ ]
+}

@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on optimization, surrogate-based-optimization, automl queries this for how mghasemi/sksurrogate implements it: SKSurrogate is a suite of tools that implements surrogate optimization for expensive functions based on scikit-learn. The main purpose of SK (selected work: benchmarks, the project root)",
+ "domain": "an agent working on optimization, surrogate-based-optimization, automl queries this for how mghasemi/sksurrogate implements it: Self-hosted scientific MLOps for surrogate-based optimization of expensive functions. Evidence-tracked projects, sensitivity analysis, drift (selected work: benchmarks, the project root)",
  "repos": [
   {
    "repo": "sksurrogate",

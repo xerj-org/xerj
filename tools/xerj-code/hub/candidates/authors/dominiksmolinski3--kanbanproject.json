@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "OPS",
- "domain": "an agent working on azure, azure-container-apps, ci-cd queries this for how dominiksmolinski3/KanbanProject implements it: Kanban board (Spring Boot 4.1 + React 19) Stack - Azure: Terraform IaC, Docker image published to GHCR, GitHub Actions CI/CD (selected work: backend, frontend)",
+ "domain": "an agent working on azure, azure-container-apps, ci-cd queries this for how dominiksmolinski3/KanbanProject implements it: Kanban board (Spring Boot 4.2 + React 19) Stack - Azure: Terraform IaC, Docker image published to GHCR, GitHub Actions CI/CD (selected work: backend, frontend)",
  "repos": [
   {
    "repo": "KanbanProject",

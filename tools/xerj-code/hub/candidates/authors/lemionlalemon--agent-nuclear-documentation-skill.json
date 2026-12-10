@@ -1,0 +1,23 @@
+{
+ "corpus": "lemionlalemon--agent-nuclear-documentation-skill",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "AI",
+ "domain": "an agent working on code queries this for how LemionLaLemon/Agent-Nuclear-Documentation-Skill implements it: \"Skill\" containing NRC's R304B, R304P, Columbia Generating Station's FSAR (67th Amendment) and the IAEA's INSAG-7 with agent readable indexe",
+ "repos": [
+  {
+   "repo": "Agent-Nuclear-Documentation-Skill",
+   "url": "https://github.com/LemionLaLemon/Agent-Nuclear-Documentation-Skill",
+   "sha": "71de0baeb95a4f8509b407ceb59226896cb1b9eb",
+   "licence": "author's permission (LICENSE at pin 71de0baeb95a: NONE; repository: none)",
+   "review": {
+    "spdx": "NONE",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-03T20:25Z",
+    "consent_receipt": "97516e287272",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-03T20:25Z (receipt 97516e287272); pinned to the default-branch head. LICENSE at pin 71de0baeb95a: NONE (repository: none); used with the author's permission, with attribution."
+   }
+  }
+ ]
+}

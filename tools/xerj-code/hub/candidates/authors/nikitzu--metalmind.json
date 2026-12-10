@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-agents, claude-code, cli queries this for how Nikitzu/metalmind implements it: Persistent local memory and workflow tooling for coding agents (Claude Code, Codex, Cursor) (selected work: cli)",
+ "domain": "an agent working on ai-agents, claude-code, cli queries this for how Nikitzu/metalmind implements it: Memory for coding agents. Notes and decisions live in a plain markdown vault on your machine, and agents recall them before they work (selected work: cli)",
  "repos": [
   {
    "repo": "metalmind",

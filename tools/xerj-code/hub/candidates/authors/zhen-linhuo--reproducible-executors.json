@@ -2,8 +2,8 @@
  "corpus": "zhen-linhuo--reproducible-executors",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Scheme queries this for how Zhen-LinHuo/reproducible-executors implements it: Declarative CI runner images built with Guix System and NixOS (selected work: executor, the project root)",
+ "shelf": "OPS",
+ "domain": "an agent working on aarch64, ci, containers queries this for how Zhen-LinHuo/reproducible-executors implements it: Declarative CI runner images built with Guix System and NixOS (selected work: executor, the project root)",
  "repos": [
   {
    "repo": "reproducible-executors",

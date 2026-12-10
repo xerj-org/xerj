@@ -8,15 +8,15 @@
   {
    "repo": "vibecap",
    "url": "https://github.com/amrhasanain/vibecap",
-   "sha": "d7d0d53f68e79b0bad510c470125f0142a83d686",
-   "licence": "Apache-2.0 (LICENSE file at pin d7d0d53f68e7, GitHub licence API 2026-11-27)",
+   "sha": "7781ac2ad8823fd86043552ef70e688a2dce8967",
+   "licence": "Apache-2.0 (LICENSE file at pin 7781ac2ad882, GitHub licence API 2026-12-09)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-31T16:55Z",
     "consent_receipt": "b6f8a0a382d4",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-31T16:55Z (receipt b6f8a0a382d4); pinned to the default-branch head. LICENSE file at pin d7d0d53f68e7 detected as Apache-2.0 by the GitHub licence API on 2026-11-27; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-31T16:55Z (receipt b6f8a0a382d4); pinned to the default-branch head. LICENSE file at pin 7781ac2ad882 detected as Apache-2.0 by the GitHub licence API on 2026-12-09; used under that licence with attribution."
    }
   }
  ]

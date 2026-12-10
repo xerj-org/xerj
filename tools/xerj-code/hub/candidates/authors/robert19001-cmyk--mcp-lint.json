@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on claude, cli, cursor queries this for how robert19001-cmyk/mcp-lint implements it: Free linter for MCP tool schemas across eight clients, with preflight and recovery scoring (selected work: src/installed, tests, src/cli)",
+ "domain": "an agent working on claude, cli, cursor queries this for how robert19001-cmyk/mcp-lint implements it: Lint MCP tool schemas before they break Claude, Cursor, Gemini, VS Code, Windsurf, Cline, OpenAI, or Continue. Run npx mcp-lint (selected work: src/installed, tests, src/cli)",
  "repos": [
   {
    "repo": "mcp-lint",

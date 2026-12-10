@@ -8,15 +8,15 @@
   {
    "repo": "Conductor",
    "url": "https://github.com/jchristn/Conductor",
-   "sha": "b4a544c3993b3073288dcc60a43a097cc42f45bb",
-   "licence": "MIT (LICENSE file at pin b4a544c3993b, GitHub licence API 2026-11-22)",
+   "sha": "6ba93f53740d41aad946799f92c91c9fbcb97d80",
+   "licence": "MIT (LICENSE file at pin 6ba93f53740d, GitHub licence API 2026-12-06)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T22:23Z",
     "consent_receipt": "120769a57bb0",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:23Z (receipt 120769a57bb0); pinned to the default-branch head. LICENSE file at pin b4a544c3993b detected as MIT by the GitHub licence API on 2026-11-22; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:23Z (receipt 120769a57bb0); pinned to the default-branch head. LICENSE file at pin 6ba93f53740d detected as MIT by the GitHub licence API on 2026-12-06; used under that licence with attribution."
    }
   }
  ]

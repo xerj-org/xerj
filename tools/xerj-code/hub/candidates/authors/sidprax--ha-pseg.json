@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on hacs, home-assistant, homeassistant queries this for how sidprax/ha-pseg implements it: PSE&G Energy (New Jersey) custom integration and Lovelace card for Home Assistant (selected work: custom_components)",
+ "domain": "an agent working on hacs, home-assistant, homeassistant queries this for how sidprax/ha-pseg implements it: MyMeter Utilities (such as PSE&G Energy) custom integration and Lovelace card for Home Assistant (Looking for testers!) (selected work: custom_components)",
  "repos": [
   {
    "repo": "ha-pseg",

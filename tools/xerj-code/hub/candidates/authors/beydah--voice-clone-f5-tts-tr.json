@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Jupyter Notebook queries this for how beydah/voice-clone_f5-tts_tr implements it: Turkish Zero-Shot Voice Cloning toolkit powered by F5-TTS Flow Matching architecture (selected work: source, tests)",
+ "domain": "an agent working on f5-tts, text-to-speech, turkish queries this for how beydah/voice-clone-f5-tts-tr implements it: Run zero-shot Turkish voice cloning and speech synthesis experiments with the F5-TTS toolkit (selected work: source, tests)",
  "repos": [
   {
    "repo": "voice-clone_f5-tts_tr",

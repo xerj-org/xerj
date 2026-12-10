@@ -1,0 +1,23 @@
+{
+ "corpus": "sm-bello--rotating-detonating-engine",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on C++ queries this for how Sm-bello/Rotating-Detonating-Engine implements it: Reproducible OpenFOAM CFD pipeline for simulating Rotating Detonation Rocket Engines (RDRE), including case setup, mesh generation, solver e",
+ "repos": [
+  {
+   "repo": "Rotating-Detonating-Engine",
+   "url": "https://github.com/Sm-bello/Rotating-Detonating-Engine",
+   "sha": "134fed1122686ea1fc3628d04cf4e0b5ce903f6a",
+   "licence": "MIT (LICENSE file at pin 134fed112268, GitHub licence API 2026-12-08)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-08T10:06Z",
+    "consent_receipt": "aee99e3b552d",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-08T10:06Z (receipt aee99e3b552d); pinned to the default-branch head. LICENSE file at pin 134fed112268 detected as MIT by the GitHub licence API on 2026-12-08; used under that licence with attribution."
+   }
+  }
+ ]
+}

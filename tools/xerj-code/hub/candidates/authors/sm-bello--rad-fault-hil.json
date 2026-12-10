@@ -1,0 +1,23 @@
+{
+ "corpus": "sm-bello--rad-fault-hil",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on Python queries this for how Sm-bello/RAD-FAULT-HIL implements it: COTS-to-Orbit Radiation Transport, Weibull/Bendel SEE Physics & TMR Fault-Injection Avionics HIL Testbed (TRL 4)",
+ "repos": [
+  {
+   "repo": "RAD-FAULT-HIL",
+   "url": "https://github.com/Sm-bello/RAD-FAULT-HIL",
+   "sha": "9dea8d47116edf096d1a4f56e5feb4c86bdea00b",
+   "licence": "author's permission (LICENSE at pin 9dea8d47116e: NOASSERTION; repository: NOASSERTION)",
+   "review": {
+    "spdx": "NOASSERTION",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-08T10:06Z",
+    "consent_receipt": "30e37f76088c",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-08T10:06Z (receipt 30e37f76088c); pinned to the default-branch head. LICENSE at pin 9dea8d47116e: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
+   }
+  }
+ ]
+}

@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on Kotlin queries this for how NiklasVelo/WakeOnNoti implements it: Android app that rings an alarm, calls a webhook or tells AutoAI when a notification matches your rules. Open-source NotiAlarm alternative (selected work: app/src)",
+ "domain": "an agent working on Kotlin queries this for how NiklasVelo/WakeOnNoti implements it: Android app that rings an alarm or calls a webhook when a notification matches your rules. Open-source NotiAlarm alternative (selected work: app/src)",
  "repos": [
   {
    "repo": "WakeOnNoti",

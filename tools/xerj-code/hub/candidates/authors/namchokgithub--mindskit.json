@@ -2,8 +2,8 @@
  "corpus": "namchokgithub--mindskit",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on TypeScript queries this for how namchokGithub/mindskit implements it: A lightweight collection of useful developer tools for formatting, converting, encoding, decoding, and generating data (selected work: src/pages, src/features, src/components)",
+ "shelf": "WEB",
+ "domain": "an agent working on developer-tools, image-tools, online-tools queries this for how namchokGithub/mindskit implements it: A lightweight collection of useful developer tools for formatting, converting, encoding, decoding, and generating data (selected work: src/pages, src/features, src/components)",
  "repos": [
   {
    "repo": "mindskit",

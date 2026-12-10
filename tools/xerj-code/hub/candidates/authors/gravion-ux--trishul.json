@@ -8,15 +8,15 @@
   {
    "repo": "TRISHUL",
    "url": "https://github.com/gravion-ux/TRISHUL",
-   "sha": "a21d35e8263a2b0318213abfed1634d9f33891d0",
-   "licence": "MIT (LICENSE file at pin a21d35e8263a, GitHub licence API 2026-11-29)",
+   "sha": "8783ac4ba0619407d21eeb8cdc0e9cca4265a7fb",
+   "licence": "MIT (LICENSE file at pin 8783ac4ba061, GitHub licence API 2026-12-09)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-04T08:03Z",
     "consent_receipt": "59510def4f99",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-04T08:03Z (receipt 59510def4f99); pinned to the default-branch head. LICENSE file at pin a21d35e8263a detected as MIT by the GitHub licence API on 2026-11-29; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-04T08:03Z (receipt 59510def4f99); pinned to the default-branch head. LICENSE file at pin 8783ac4ba061 detected as MIT by the GitHub licence API on 2026-12-09; used under that licence with attribution."
    }
   }
  ]

@@ -1,0 +1,23 @@
+{
+ "corpus": "zhishulo--lindesktoppet",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on Python queries this for how Zhishulo/LinDesktopPet implements it: \u300a\u4e30\u88d5\u4e4b\u89d2\u300b\u684c\u5ba0\u00b7\u9e9f\uff1a\u672c\u5730\u5fc3\u7406\u966a\u4f34\u684c\u5ba0\u3002\u5185\u7f6e 16 \u5957\u5fc3\u7406\u8bc4\u6d4b\u91cf\u8868\uff08PHQ-9 / SCL-90 / MBTI / 16PF / EPQ \u7b49\uff09\u3001\u591a API \u5207\u6362\u4e0e\u79bb\u7ebf\u4fdd\u5e95\u804a\u5929\u3001\u6bcf\u65e5\u8bb0\u5fc6\u65e5\u5fd7\u3001\u60c5\u7eea\u8bb0\u5f55\u4e0e\u5371\u673a\u652f\u6301\uff0c\u5168\u90e8\u6570\u636e\u4ec5\u4fdd\u5b58\u5728\u672c\u5730\u3002Lin Desktop Pet: a local (selected work: the project root)",
+ "repos": [
+  {
+   "repo": "LinDesktopPet",
+   "url": "https://github.com/Zhishulo/LinDesktopPet",
+   "sha": "ed06bddb892641ef647d9a07b84fbb539035de43",
+   "licence": "AGPL-3.0 (LICENSE file at pin ed06bddb8926, GitHub licence API 2026-12-05)",
+   "review": {
+    "spdx": "AGPL-3.0",
+    "use": "approach-only",
+    "by": "author-consent",
+    "at": "2026-12-05T03:01Z",
+    "consent_receipt": "04ba21234566",
+    "note": "Inclusion consented by the commit author by email at 2026-12-05T03:01Z (receipt 04ba21234566); selected commit ed06bddb8926: \"\u65b0\u589e\u804a\u5929\u603b\u7ed3\u60c5\u7eea\uff08\u9ed8\u8ba4\u5173\uff09\uff1a\u8bbe\u7f6e\u9762\u677f\u5f00\u5173\uff0c\u6512\u591f4\u53e5\u4e14\u95f4\u96941\u5c0f\u65f6\u7531 AI \u4ece\u804a\u5929\u603b\u7ed3\u60c5\u7eea\u5199\u5165 mood.json\uff08source=chat \u5fbd\u2026\". LICENSE file at pin ed06bddb8926 detected as AGPL-3.0 by the GitHub licence API on 2026-12-05; used under that licence with attribution."
+   }
+  }
+ ]
+}

@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on astrodynamics, cuda, gpu queries this for how zangjiucheng/orbitopt implements it: Trajectory optimization (pykep, pygmo), TudatPy verification, Mission Control 3D viewer and Flight Lab launch and booster-recovery simulatio (selected work: src/orbitopt, tests)",
+ "domain": "an agent working on astrodynamics, cuda, gpu queries this for how zangjiucheng/orbitopt implements it: An open-source framework for orbital mechanics, trajectory optimization, mission simulation, and physics-based verification (selected work: src/orbitopt, tests)",
  "repos": [
   {
    "repo": "orbitopt",

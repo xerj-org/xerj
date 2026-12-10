@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Python queries this for how ruiyiQM/TDMASH_pack implements it: Reference implementation of RT-TDDFT-driven mapping approach to surface hopping (MASH) (selected work: src/tdmash, tests, examples)",
+ "domain": "an agent working on mash, nonadiabatic-dynamics, pyscf queries this for how ruiyiQM/TDMASH_pack implements it: Reference implementation of energy-scaled RT-TDDFT-driven mapping approach to surface hopping (MASH) (selected work: src/tdmash, tests, examples)",
  "repos": [
   {
    "repo": "TDMASH_pack",

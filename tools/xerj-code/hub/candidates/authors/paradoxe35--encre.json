@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on Go queries this for how paradoxe35/encre implements it: A simple tool that fixes, translates and types your text with AI, anywhere on your computer (selected work: ui, internal/stt, rust-ffi)",
+ "domain": "an agent working on ai, dictation, golang queries this for how paradoxe35/encre implements it: A simple tool that fixes, translates and types your text with AI, anywhere on your computer (selected work: ui, internal/stt, rust-ffi)",
  "repos": [
   {
    "repo": "encre",

@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on JavaScript queries this for how haowen-ai/career-journal implements it: Local-first, evidence-driven job search operations for Codex and OpenAI-compatible workflows (selected work: web, test)",
+ "domain": "an agent working on JavaScript queries this for how haowen-ai/career-journal implements it: Local-first job search assistant: nightly scans of official career sites, AI eligibility and fit checks, agent-filled forms you review and s (selected work: web, test)",
  "repos": [
   {
    "repo": "career-journal",

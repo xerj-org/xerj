@@ -1,0 +1,23 @@
+{
+ "corpus": "strange-quark-007--minecraft-mod-monorepo",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on minecraft, mod-template, fabric queries this for how Strange-Quark-007/Minecraft-Mod-Monorepo implements it: A centralized Gradle monorepo template for developing and maintaining multiple Minecraft mods across Fabric and NeoForge, with shared build ",
+ "repos": [
+  {
+   "repo": "Minecraft-Mod-Monorepo",
+   "url": "https://github.com/Strange-Quark-007/Minecraft-Mod-Monorepo",
+   "sha": "79d8ad485e6ca89907b4b4a1569ab536551ef9c3",
+   "licence": "MIT (LICENSE file at pin 79d8ad485e6c, GitHub licence API 2026-12-08)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-03T19:10Z",
+    "consent_receipt": "fca4e2d7635c",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-03T19:10Z (receipt fca4e2d7635c); pinned to the default-branch head. LICENSE file at pin 79d8ad485e6c detected as MIT by the GitHub licence API on 2026-12-08; used under that licence with attribution."
+   }
+  }
+ ]
+}

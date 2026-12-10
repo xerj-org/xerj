@@ -8,15 +8,15 @@
   {
    "repo": "relay_sim",
    "url": "https://github.com/nrupala/relay_sim",
-   "sha": "5f58e20e4f382b30a023691549b84afdb6ea38aa",
-   "licence": "author's permission (LICENSE at pin 5f58e20e4f38: NOASSERTION; repository: AGPL-3.0)",
+   "sha": "8e7027e81fc3bc720a835a2001fe82172eddbaef",
+   "licence": "author's permission (LICENSE at pin 8e7027e81fc3: NOASSERTION; repository: AGPL-3.0)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-11-29T10:57Z",
     "consent_receipt": "8736e62a1581",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-29T10:57Z (receipt 8736e62a1581); pinned to the default-branch head. LICENSE at pin 5f58e20e4f38: NOASSERTION (repository: AGPL-3.0); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-29T10:57Z (receipt 8736e62a1581); pinned to the default-branch head. LICENSE at pin 8e7027e81fc3: NOASSERTION (repository: AGPL-3.0); used with the author's permission, with attribution."
    }
   }
  ]

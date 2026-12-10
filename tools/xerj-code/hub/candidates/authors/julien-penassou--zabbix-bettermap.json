@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "NET",
- "domain": "an agent working on zabbix, zabbix-module queries this for how julien-penassou/zabbix-bettermap implements it: A better network map editor for Zabbix 7.2 and more, draw.io-style, with live status and a dashboard widget (selected work: bettermaps)",
+ "domain": "an agent working on zabbix, zabbix-module, dashboard-widget queries this for how julien-penassou/zabbix-bettermap implements it: A better network map editor for Zabbix 7.2 and more, draw.io-style, with live status and a dashboard widget (selected work: bettermaps)",
  "repos": [
   {
    "repo": "zabbix-bettermap",

@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-agent, boss-zhipin, cli queries this for how can4hou6joeng4/boss-agent-cli implements it: \ud83e\udd16 Local-assist BOSS Zhipin CLI for AI agents \u2014 search, welfare filtering, shortlist, JSON-envelope output; low-risk & compliant by default (selected work: src/boss_agent_cli, tests, demo)",
+ "domain": "an agent working on ai-agent, boss-zhipin, cli queries this for how can4hou6joeng4/boss-agent-cli implements it: A schema-driven BOSS Zhipin CLI and MCP harness with structured JSON, resumable workflows, and platform-risk stop controls (selected work: src/boss_agent_cli, tests, demo)",
  "repos": [
   {
    "repo": "boss-agent-cli",

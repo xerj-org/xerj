@@ -2,8 +2,8 @@
  "corpus": "chenxuan-xie--antigravity-enhancement-suite",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on JavaScript queries this for how Chenxuan-Xie/antigravity-enhancement-suite implements it: Antigravity \u5168\u80fd\u589e\u5f3a\u5957\u4ef6\uff1aClaude \u7f8a\u76ae\u7eb8\u4e66\u5377\u98ce\u6362\u80a4 + \u7b80\u4f53\u4e2d\u6587\u5168\u91cf\u6c49\u5316 + Google \u591a\u8d26\u53f7\u79d2\u7ea7\u70ed\u5207\u6362 + \u7b2c\u4e09\u65b9 API / \u4e2d\u8f6c\u7ad9\u540c\u4f1a\u8bdd\u65e0\u7f1d\u6865\u63a5 (selected work: antigravity-model-switcher, antigravity-account-switcher)",
+ "shelf": "AI",
+ "domain": "an agent working on desktop-pet, account-manager, ai queries this for how Chenxuan-Xie/antigravity-enhancement-suite implements it: \ud83d\ude80 Antigravity 2.0 \u589e\u5f3a\u5957\u4ef6\uff08Windows / macOS\uff09\uff1a\u4e2d\u6587\u6c49\u5316\u3001Claude \u53cc\u8272\u76ae\u80a4\u3001Gemini \u5a18\u684c\u9762\u5ba0\u7269\u3001\u591a\u8d26\u53f7\u70ed\u5207\u3001API \u4e2d\u8f6c\u3001Token \u7528\u91cf\u7edf\u8ba1\u4e0e\u6548\u7387\u5de5\u5177\u7bb1\uff0819 \u9879\u529f\u80fd\u6309\u9700\u5b89\u88c5\uff09 (selected work: antigravity-model-switcher, antigravity-account-switcher)",
  "repos": [
   {
    "repo": "antigravity-enhancement-suite",

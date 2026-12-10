@@ -2,8 +2,8 @@
  "corpus": "antongrizli--tayga",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Python queries this for how antongrizli/tayga implements it: antongrizli/tayga (Python) (selected work: src/helpers, test, bench)",
+ "shelf": "NET",
+ "domain": "an agent working on clat, mikrotik, nat64 queries this for how antongrizli/tayga implements it: Stateless NAT64 / CLAT translator for Linux and FreeBSD, with TUN GSO/GRO offload, containers for MikroTik RouterOS, OpenWrt packages and re (selected work: src/helpers, test, bench)",
  "repos": [
   {
    "repo": "tayga",

@@ -1,0 +1,23 @@
+{
+ "corpus": "sm-bello--phi-aegis",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "WEB",
+ "domain": "an agent working on Python queries this for how Sm-bello/PHI-AEGIS implements it: Prognostics-driven, Health-aware, Integrity-assured autonomy for UAVs and aircraft. A flight stack that knows its own components are degradi",
+ "repos": [
+  {
+   "repo": "PHI-AEGIS",
+   "url": "https://github.com/Sm-bello/PHI-AEGIS",
+   "sha": "21469b6f463d8dcb8c06112659b15f0e82c66a45",
+   "licence": "MIT (LICENSE file at pin 21469b6f463d, GitHub licence API 2026-12-08)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-08T10:06Z",
+    "consent_receipt": "b9258b4ad303",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-08T10:06Z (receipt b9258b4ad303); pinned to the default-branch head. LICENSE file at pin 21469b6f463d detected as MIT by the GitHub licence API on 2026-12-08; used under that licence with attribution."
+   }
+  }
+ ]
+}

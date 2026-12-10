@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on Python queries this for how opsonusdh/Termux-AI implements it: Agentic AI in Termux using various api key (selected work: tools, core)",
+ "domain": "an agent working on agent, agent-skill, agentic-ai queries this for how opsonusdh/Termux-AI implements it: Agentic AI in Termux using various api key. A non-prebuilt harness that you can break into. Customize your harness as you want. Endless poss (selected work: tools, core)",
  "repos": [
   {
    "repo": "Termux-AI",

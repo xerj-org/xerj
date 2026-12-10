@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on SystemVerilog queries this for how jwen2003/systolic-array implements it: Parameterized output-stationary systolic array with verification, RTL-to-GDS implementation, and PPA tradeoff analysis (selected work: sim, tb, rtl)",
+ "domain": "an agent working on Python queries this for how jwen2003/systolic-array implements it: Parameterized output-stationary systolic array with verification, RTL-to-GDS implementation, and PPA tradeoff analysis (selected work: sim, tb, rtl)",
  "repos": [
   {
    "repo": "systolic-array",

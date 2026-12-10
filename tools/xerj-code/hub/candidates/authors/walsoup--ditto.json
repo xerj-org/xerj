@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on Kotlin queries this for how walsoup/ditto implements it: Record voice notes and paste them directly into your chats on Android (selected work: app/src, app)",
+ "domain": "an agent working on android, jetpack-compose, kotlin queries this for how walsoup/ditto implements it: Record voice notes and paste them directly into your chats on Android (selected work: app/src, app)",
  "repos": [
   {
    "repo": "ditto",

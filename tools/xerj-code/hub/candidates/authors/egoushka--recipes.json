@@ -3,20 +3,20 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on C# queries this for how Egoushka/recipes implements it: Cooking journal: recipes, techniques, own creations and configs (oven dial) as a shell integration and MCP service",
+ "domain": "an agent working on cooking, dotnet, mcp-server queries this for how Egoushka/recipes implements it: A small cooking journal service: save recipes, techniques, your own variations and equipment settings, find them again by words or meaning, ",
  "repos": [
   {
    "repo": "recipes",
    "url": "https://github.com/Egoushka/recipes",
-   "sha": "f7f65c0d8077f5a352c6141dbcaab6244c54278c",
-   "licence": "MIT (LICENSE file at pin f7f65c0d8077, GitHub licence API 2026-11-29)",
+   "sha": "d358dd6de802684505fafe8f96177337302569d2",
+   "licence": "MIT (LICENSE file at pin d358dd6de802, GitHub licence API 2026-12-08)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-07T15:00Z",
     "consent_receipt": "f4a3e0f3fead",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-07T15:00Z (receipt f4a3e0f3fead); pinned to the default-branch head. LICENSE file at pin f7f65c0d8077 detected as MIT by the GitHub licence API on 2026-11-29; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-07T15:00Z (receipt f4a3e0f3fead); pinned to the default-branch head. LICENSE file at pin d358dd6de802 detected as MIT by the GitHub licence API on 2026-12-08; used under that licence with attribution."
    }
   }
  ]

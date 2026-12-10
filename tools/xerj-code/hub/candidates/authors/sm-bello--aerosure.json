@@ -1,0 +1,23 @@
+{
+ "corpus": "sm-bello--aerosure",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on Python queries this for how Sm-bello/AEROSURE implements it: The intelligent aircraft maintenance assurance platform",
+ "repos": [
+  {
+   "repo": "AEROSURE",
+   "url": "https://github.com/Sm-bello/AEROSURE",
+   "sha": "1c366792a190d309a8714095d4ae628bead9dbad",
+   "licence": "Apache-2.0 (LICENSE file at pin 1c366792a190, GitHub licence API 2026-12-08)",
+   "review": {
+    "spdx": "Apache-2.0",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-08T10:06Z",
+    "consent_receipt": "06bf9b4071d1",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-08T10:06Z (receipt 06bf9b4071d1); pinned to the default-branch head. LICENSE file at pin 1c366792a190 detected as Apache-2.0 by the GitHub licence API on 2026-12-08; used under that licence with attribution."
+   }
+  }
+ ]
+}

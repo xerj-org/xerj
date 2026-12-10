@@ -2,8 +2,8 @@
  "corpus": "qishihe--longsong-chd-charger",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on HTML queries this for how Qishihe/longsong-chd-charger implements it: \u957f\u5b89\u5927\u5b66\u5145\u7535\u6869\u7a7a\u95f2\u67e5\u8be2 (selected work: campus-pile-kit)",
+ "shelf": "OPS",
+ "domain": "an agent working on campus, changan-university, charging-pile queries this for how Qishihe/longsong-chd-charger implements it: \u957f\u5b89\u5927\u5b66\u5145\u7535\u6869\u7a7a\u95f2\u67e5\u8be2 (selected work: campus-pile-kit)",
  "repos": [
   {
    "repo": "longsong-chd-charger",

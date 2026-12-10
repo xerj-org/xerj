@@ -1,0 +1,23 @@
+{
+ "corpus": "tommylemon--apiauto",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "NET",
+ "domain": "an agent working on apijson, vuejs2, autotesting queries this for how TommyLemon/APIAuto implements it: \u2614 \u654f\u6377\u5f00\u53d1\u6700\u5f3a\u5927\u6613\u7528\u7684\u63a5\u53e3\u5de5\u5177\uff0c\u673a\u5668\u5b66\u4e60\u96f6\u4ee3\u7801\u6d4b\u8bd5\u4e0e AI \u95ee\u7b54\u3001\u751f\u6210\u4ee3\u7801\u4e0e\u9759\u6001\u68c0\u67e5\u3001\u751f\u6210\u6587\u6863\u4e0e\u5149\u6807\u60ac\u6d6e\u6ce8\u91ca\uff0c\u817e\u8baf\u3001\u534e\u4e3a\u3001SHEIN\u3001\u4f20\u97f3\u3001\u5de5\u884c\u7b49\u4f7f\u7528 \u2614 The most advanced tool for HTTP API. Machine learning no-code",
+ "repos": [
+  {
+   "repo": "APIAuto",
+   "url": "https://github.com/TommyLemon/APIAuto",
+   "sha": "30cff207b4e7c55dc64e159b5b371520068ed0c3",
+   "licence": "Apache-2.0 (LICENSE file at pin 30cff207b4e7, GitHub licence API 2026-12-06)",
+   "review": {
+    "spdx": "Apache-2.0",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-06T16:08Z",
+    "consent_receipt": "6208e6d7f933",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-06T16:08Z (receipt 6208e6d7f933); pinned to the default-branch head. LICENSE file at pin 30cff207b4e7 detected as Apache-2.0 by the GitHub licence API on 2026-12-06; used under that licence with attribution."
+   }
+  }
+ ]
+}

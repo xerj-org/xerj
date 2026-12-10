@@ -8,15 +8,15 @@
   {
    "repo": "vive-converter",
    "url": "https://github.com/CrownByte0b/vive-converter",
-   "sha": "9917ae73b1758d738db468c85c094d32daefe060",
-   "licence": "GPL-3.0 (LICENSE file at pin 9917ae73b175, GitHub licence API 2026-11-10)",
+   "sha": "cc968f7a37052dc03fa0cfbae51429cefee6f99f",
+   "licence": "MPL-2.0 (LICENSE file at pin cc968f7a3705, GitHub licence API 2026-12-04)",
    "review": {
-    "spdx": "GPL-3.0",
+    "spdx": "MPL-2.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-11-10T05:17Z",
     "consent_receipt": "ab10ad5cb8a8",
-    "note": "Inclusion consented by the commit author by email at 2026-11-10T05:17Z (receipt ab10ad5cb8a8); selected commit 9917ae73b175: \"Add an Android library entry point for ViveNotes, bump v1.1.0\". LICENSE file at pin 9917ae73b175 detected as GPL-3.0 by the GitHub licence API on 2026-11-10; used under that licence with attribution. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @CrownByte0b, who has not added it."
+    "note": "Inclusion consented by the commit author by email at 2026-11-10T05:17Z (receipt ab10ad5cb8a8); selected commit cc968f7a3705: \"Add an Android library entry point for ViveNotes, bump v1.1.0\". LICENSE file at pin cc968f7a3705 detected as MPL-2.0 by the GitHub licence API on 2026-12-04; used under that licence with attribution. Pinned to head cc968f7a3705 (contains the selected commit): the LICENSE at the selected commit was GPL-3.0. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @CrownByte0b, who has not added it."
    },
    "paths": [
     "src"

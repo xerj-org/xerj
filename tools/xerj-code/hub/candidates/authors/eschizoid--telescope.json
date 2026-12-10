@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on annotation-processor, codegen, deep-copy queries this for how eschizoid/telescope implements it: Optics-based DSL for Java records and POJOs. One type for deep navigation, immutable update, bidirectional mapping, and effects across recor (selected work: codegen, internal/src, core/src)",
+ "domain": "an agent working on annotation-processor, codegen, java queries this for how eschizoid/telescope implements it: Services that just map. The typed mapping layer for Java REST services: JSON, service and JPA entity in one model. Compile-checked rows, gen (selected work: codegen, internal/src, core/src)",
  "repos": [
   {
    "repo": "telescope",

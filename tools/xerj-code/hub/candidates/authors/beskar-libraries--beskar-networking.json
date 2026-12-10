@@ -1,0 +1,23 @@
+{
+ "corpus": "beskar-libraries--beskar-networking",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "NET",
+ "domain": "an agent working on csharp, low-allocation, net queries this for how Beskar-Libraries/Beskar.Networking implements it: A high-performance, low-allocation networking stack for modern .NET. Provides unified, pipeline-based abstractions for TCP, WebSockets, QUIC (selected work: Beskar.Networking.Transports.Common, Beskar.Networking.Transports.Ws, the project root)",
+ "repos": [
+  {
+   "repo": "Beskar.Networking",
+   "url": "https://github.com/MarvinDrude/Beskar.Networking",
+   "sha": "962320660a0a5ce5602d9c7d102e4ba9de13a5f8",
+   "licence": "MIT (LICENSE file at pin 962320660a0a, GitHub licence API 2026-10-24)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-10-12T08:19Z",
+    "consent_receipt": "d7e0a42b980a",
+    "note": "Inclusion consented by the commit author by email at 2026-10-12T08:19Z (receipt d7e0a42b980a); selected commit 962320660a0a: \"Rework socket sender and boost single echo messages. More granular me\u2026\". LICENSE file at pin 962320660a0a detected as MIT by the GitHub licence API on 2026-10-24; used under that licence with attribution."
+   }
+  }
+ ]
+}

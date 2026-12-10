@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on anthropic, chatgpt, gemma queries this for how sharRahul/Raiker implements it: Raiker is a personal autonomous secure AI agent assistant \u2014 designed to understand your context, pursue goals, act within your authority and (selected work: web, scripts, tests)",
+ "domain": "an agent working on anthropic, chatgpt, gemma queries this for how sharRahul/raiker implements it: Raiker is a personal autonomous secure AI agent assistant \u2014 designed to understand your context, pursue goals, act within your authority and (selected work: web, scripts, tests)",
  "repos": [
   {
    "repo": "Raiker",

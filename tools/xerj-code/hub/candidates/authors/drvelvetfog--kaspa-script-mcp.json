@@ -3,20 +3,20 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on gemini-cli-extension, mcp-server queries this for how DrVelvetFog/kaspa-script-mcp implements it: MCP server for Kaspa (Toccata) script tooling: disassemble scripts, estimate compute cost, and explain txscript errors. Pure TS, generated f",
+ "domain": "an agent working on gemini-cli-extension, mcp-server, bitcoin-script queries this for how DrVelvetFog/kaspa-script-mcp implements it: MCP server for Kaspa (Toccata) script tooling: disassemble scripts, estimate compute cost, and explain txscript errors. Pure TS, generated f",
  "repos": [
   {
    "repo": "kaspa-script-mcp",
    "url": "https://github.com/DrVelvetFog/kaspa-script-mcp",
-   "sha": "a247951ea8a2b2fdb5e01a0bd0cb9c77d498635b",
-   "licence": "MIT (LICENSE file at pin a247951ea8a2, GitHub licence API 2026-11-17)",
+   "sha": "126670b8317748978237135125e8420e09b0335b",
+   "licence": "MIT (LICENSE file at pin 126670b83177, GitHub licence API 2026-12-08)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-14T13:45Z",
     "consent_receipt": "7da91df38f62",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-14T13:45Z (receipt 7da91df38f62); pinned to the default-branch head. LICENSE file at pin a247951ea8a2 detected as MIT by the GitHub licence API on 2026-11-17; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-14T13:45Z (receipt 7da91df38f62); pinned to the default-branch head. LICENSE file at pin 126670b83177 detected as MIT by the GitHub licence API on 2026-12-08; used under that licence with attribution."
    }
   }
  ]

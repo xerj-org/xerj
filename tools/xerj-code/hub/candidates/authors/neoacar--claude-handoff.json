@@ -8,15 +8,15 @@
   {
    "repo": "claude-handoff",
    "url": "https://github.com/NeoAcar/claude-handoff",
-   "sha": "a770174ef49d049636920ce183b6be7829117acb",
-   "licence": "MIT (LICENSE file at pin a770174ef49d, GitHub licence API 2026-11-24)",
+   "sha": "7d63ae07d087aee5affcc711e856cbba77c9895a",
+   "licence": "MIT (LICENSE file at pin 7d63ae07d087, GitHub licence API 2026-12-05)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T12:59Z",
     "consent_receipt": "99cd4fea13a0",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T12:59Z (receipt 99cd4fea13a0); pinned to the default-branch head. LICENSE file at pin a770174ef49d detected as MIT by the GitHub licence API on 2026-11-24; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T12:59Z (receipt 99cd4fea13a0); pinned to the default-branch head. LICENSE file at pin 7d63ae07d087 detected as MIT by the GitHub licence API on 2026-12-05; used under that licence with attribution."
    }
   }
  ]

@@ -3,20 +3,20 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on TypeScript queries this for how gguatit/cue implements it: A Windows quiz assistant: hotkey capture of the display under the cursor, answers via your own OpenAI-compatible API key, disguised as a sys",
+ "domain": "an agent working on TypeScript queries this for how gguatit/cue implements it: \ud3ec\uc778\ud130 \uc544\ub798\uc758 \ubb38\uc81c\ub97c \uc77d\uc5b4 AI\uc5d0 \ubb3b\uace0, \uc815\ub2f5\uc744 \ucd5c\ub300\ud55c \ud2f0 \ub098\uc9c0 \uc54a\uac8c \ubcf4\uc5ec \uc8fc\ub294 Windows \uc2dc\ud5d8 \ub3c4\uc6b0\ubbf8\uc785\ub2c8\ub2e4. \uc804\uc5ed \ub2e8\ucd95\ud0a4\ub85c \ucee4\uc11c\uac00 \uc788\ub294 \ubaa8\ub2c8\ud130\ub97c \ucea1\ucc98\ud574 \uc0ac\uc6a9\uc790\uc758 OpenAI \ud638\ud658 API \ud0a4\ub85c \ub2f5\uc744 \ubc1b\uace0, \uc624\ubc84\ub808\uc774\ub85c \ud45c\uc2dc\ud55c \ub4a4 \ud2b8\ub808\uc774 \uc544\uc774\ucf58\uc73c\ub85c \uc870",
  "repos": [
   {
    "repo": "cue",
    "url": "https://github.com/gguatit/cue",
-   "sha": "bb6a1bbed1f6edb966dbe818aef08ef53967eed5",
-   "licence": "MIT (LICENSE file at pin bb6a1bbed1f6, GitHub licence API 2026-11-27)",
+   "sha": "45da10d0886c53e8cb150aee5d8750a90b09807f",
+   "licence": "MIT (LICENSE file at pin 45da10d0886c, GitHub licence API 2026-12-09)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-13T05:07Z",
     "consent_receipt": "d84a0cc134bc",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-13T05:07Z (receipt d84a0cc134bc); pinned to the default-branch head. LICENSE file at pin bb6a1bbed1f6 detected as MIT by the GitHub licence API on 2026-11-27; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-13T05:07Z (receipt d84a0cc134bc); pinned to the default-branch head. LICENSE file at pin 45da10d0886c detected as MIT by the GitHub licence API on 2026-12-09; used under that licence with attribution."
    }
   }
  ]

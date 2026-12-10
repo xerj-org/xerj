@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on TeX queries this for how miroi/open-collection implements it: Personal collection (storage) of scientific and educational open software data (selected work: theoretical_chemistry)",
+ "domain": "an agent working on Uiua queries this for how miroi/open-collection implements it: Personal collection (storage) of scientific and educational open software data (selected work: theoretical_chemistry)",
  "repos": [
   {
    "repo": "open-collection",

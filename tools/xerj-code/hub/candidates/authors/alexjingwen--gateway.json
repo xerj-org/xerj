@@ -2,8 +2,8 @@
  "corpus": "alexjingwen--gateway",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Python queries this for how alexjingwen/gateway implements it: gateway for local api (selected work: tests, the project root, tools)",
+ "shelf": "AI",
+ "domain": "an agent working on bandit-algorithm, linucb, llm-gateway queries this for how alexjingwen/gateway implements it: Local-first OpenAI-compatible LLM token gateway: auto model routing, lane pool scheduling, prefix cache, runtime ledger v2 + dLinUCB bandit  (selected work: tests, the project root, tools)",
  "repos": [
   {
    "repo": "gateway",

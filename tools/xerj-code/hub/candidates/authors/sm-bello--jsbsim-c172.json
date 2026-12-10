@@ -1,0 +1,23 @@
+{
+ "corpus": "sm-bello--jsbsim-c172",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "AI",
+ "domain": "an agent working on Python queries this for how Sm-bello/JSBSIM-c172 implements it: Physics Hybrid Integrity JSBSim Cessna 172 simulation workspace, fully configured, trimmed, and stabilized as a research-ready single-engine",
+ "repos": [
+  {
+   "repo": "JSBSIM-c172",
+   "url": "https://github.com/Sm-bello/JSBSIM-c172",
+   "sha": "7f63fcc43e2f9a5660a33b64307350f0174a9966",
+   "licence": "author's permission (LICENSE at pin 7f63fcc43e2f: NONE; repository: none)",
+   "review": {
+    "spdx": "NONE",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-08T10:06Z",
+    "consent_receipt": "1ae361548300",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-08T10:06Z (receipt 1ae361548300); pinned to the default-branch head. LICENSE at pin 7f63fcc43e2f: NONE (repository: none); used with the author's permission, with attribution."
+   }
+  }
+ ]
+}

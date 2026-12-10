@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on JavaScript queries this for how drsaavedra/sf-agentic-development implements it: drsaavedra/sf-agentic-development (JavaScript) (selected work: the project root, test, scripts)",
+ "domain": "an agent working on ai-agent, apex, claude-code queries this for how drsaavedra/sf-agentic-development implements it: Salesforce skills and rules for Claude Code: research an org, plan a change, write Apex, LWC and Flows, and review them with a code-reviewer (selected work: the project root, test, scripts)",
  "repos": [
   {
    "repo": "sf-agentic-development",

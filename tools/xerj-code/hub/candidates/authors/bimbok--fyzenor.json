@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on cpp, cpp17, file-manager queries this for how Bimbok/fyzenor implements it: Fyzenor - C++ Based Filemanager (selected work: src)",
+ "domain": "an agent working on cpp, cpp17, file-manager queries this for how Bimbok/fyzenor implements it: A fast, modular C++17 terminal file manager featuring synchronized Kitty Graphics previews, 2D media grid inspection, embedded Lua scripting (selected work: src)",
  "repos": [
   {
    "repo": "fyzenor",

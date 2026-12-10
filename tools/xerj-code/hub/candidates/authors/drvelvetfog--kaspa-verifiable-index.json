@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "DB",
- "domain": "an agent working on Python queries this for how DrVelvetFog/kaspa-verifiable-index implements it: Verifiable getUtxosByCovenantId over Kaspa node truth, with fail-closed cross-check of a third-party covenant indexer. Answers rusty-kaspa#1",
+ "domain": "an agent working on covenants, indexer, kaspa queries this for how DrVelvetFog/kaspa-verifiable-index implements it: Verifiable getUtxosByCovenantId over Kaspa node truth, with fail-closed cross-check of a third-party covenant indexer. Answers rusty-kaspa#1",
  "repos": [
   {
    "repo": "kaspa-verifiable-index",

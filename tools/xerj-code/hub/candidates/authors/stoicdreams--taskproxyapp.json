@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "NET",
- "domain": "an agent working on JavaScript queries this for how StoicDreams/TaskProxyApp implements it: StoicDreams/TaskProxyApp (JavaScript) (selected work: src-tauri, wc, root_files)",
+ "domain": "an agent working on Rust queries this for how StoicDreams/TaskProxyApp implements it: StoicDreams/TaskProxyApp (Rust) (selected work: src-tauri, wc, root_files)",
  "repos": [
   {
    "repo": "TaskProxyApp",

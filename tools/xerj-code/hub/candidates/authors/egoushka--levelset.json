@@ -2,21 +2,21 @@
  "corpus": "egoushka--levelset",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on C# queries this for how Egoushka/levelset implements it: Egoushka/levelset (C#)",
+ "shelf": "AI",
+ "domain": "an agent working on ai-agents, dotnet, llms-txt queries this for how Egoushka/levelset implements it: Score a site out of 100 for how ready it is for AI agents (WebMCP, MCP, x402, llms.txt), with a fix for every finding",
  "repos": [
   {
    "repo": "levelset",
    "url": "https://github.com/Egoushka/levelset",
-   "sha": "42c4fb32ccae7864b89b1501d4c3b09881283795",
-   "licence": "author's permission (LICENSE at pin 42c4fb32ccae: NOASSERTION; repository: NOASSERTION)",
+   "sha": "71090f9ace555799a0d5899046c4279b7a9d6ead",
+   "licence": "author's permission (LICENSE at pin 71090f9ace55: NOASSERTION; repository: NOASSERTION)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-29T10:20Z",
     "consent_receipt": "934b9226a331",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-29T10:20Z (receipt 934b9226a331); pinned to the default-branch head. LICENSE at pin 42c4fb32ccae: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-29T10:20Z (receipt 934b9226a331); pinned to the default-branch head. LICENSE at pin 71090f9ace55: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
    }
   }
  ]

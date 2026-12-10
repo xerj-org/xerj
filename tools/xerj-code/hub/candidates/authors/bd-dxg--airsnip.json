@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Rust queries this for how bd-dxg/airsnip implements it: AirSnip \u8f7b\u622a\uff1a1 MB \u7684 Windows \u622a\u56fe\u6807\u6ce8\u5de5\u5177\uff08Rust\uff0c\u7eaf CPU \u6e32\u67d3\uff0c\u5f85\u673a 0% CPU\uff09 (selected work: src/overlay, src/settings, src/app)",
+ "domain": "an agent working on Rust queries this for how bd-dxg/airsnip implements it: AirSnip \u8f7b\u622a\uff1a\u4e0d\u5230 2 MB \u7684 Windows \u622a\u56fe\u6807\u6ce8\u5de5\u5177\uff08Rust\uff0c\u7eaf CPU \u6e32\u67d3\uff0c\u5f85\u673a 0% CPU\uff09 (selected work: src/overlay, src/settings, src/app)",
  "repos": [
   {
    "repo": "airsnip",

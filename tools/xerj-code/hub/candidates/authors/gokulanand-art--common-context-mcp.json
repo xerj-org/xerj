@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agent-memory, ai-agents, claude-code queries this for how Gokulanand-art/common-context-mcp implements it: common context MCP \u2014 shared, append-only context store for AI agents over MCP: checkpoints, failures, file claims, handoffs and crash recove (selected work: test, scripts, src)",
+ "domain": "an agent working on agent-memory, ai-agents, claude-code queries this for how gokulanand-art/common-context-mcp implements it: common context MCP \u2014 shared, append-only context store for AI agents over MCP: checkpoints, failures, file claims, handoffs and crash recove (selected work: test, scripts, src)",
  "repos": [
   {
    "repo": "common-context-mcp",

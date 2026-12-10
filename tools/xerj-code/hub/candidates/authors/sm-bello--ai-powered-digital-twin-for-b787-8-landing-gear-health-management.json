@@ -1,0 +1,23 @@
+{
+ "corpus": "sm-bello--ai-powered-digital-twin-for-b787-8-landing-gear-health-management",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "AI",
+ "domain": "an agent working on code queries this for how Sm-bello/AI-Powered-Digital-Twin-for-B787-8-Landing-Gear-Health-Management implements it: Sm-bello/AI-Powered-Digital-Twin-for-B787-8-Landing-Gear-Health-Management (code)",
+ "repos": [
+  {
+   "repo": "AI-Powered-Digital-Twin-for-B787-8-Landing-Gear-Health-Management",
+   "url": "https://github.com/Sm-bello/AI-Powered-Digital-Twin-for-B787-8-Landing-Gear-Health-Management",
+   "sha": "6dd3e9055a431a27e78655dc82315b507e3d9f06",
+   "licence": "MIT (LICENSE file at pin 6dd3e9055a43, GitHub licence API 2026-12-08)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-08T10:06Z",
+    "consent_receipt": "5a598ea1ae44",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-08T10:06Z (receipt 5a598ea1ae44); pinned to the default-branch head. LICENSE file at pin 6dd3e9055a43 detected as MIT by the GitHub licence API on 2026-12-08; used under that licence with attribution."
+   }
+  }
+ ]
+}

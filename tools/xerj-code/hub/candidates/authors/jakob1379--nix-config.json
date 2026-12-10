@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Nix queries this for how jakob1379/nix-config implements it: Various NixOS and home-manager configs (selected work: home)",
+ "domain": "an agent working on Python queries this for how jakob1379/nix-config implements it: Various NixOS and home-manager configs (selected work: home)",
  "repos": [
   {
    "repo": "nix-config",

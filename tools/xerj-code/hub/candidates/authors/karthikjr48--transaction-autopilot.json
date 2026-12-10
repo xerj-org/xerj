@@ -2,8 +2,8 @@
  "corpus": "karthikjr48--transaction-autopilot",
  "cloned_at": null,
  "status": "draft",
- "shelf": "SEC",
- "domain": "an agent working on JavaScript queries this for how Karthikjr48/transaction-autopilot implements it: Autonomous AI commerce state agent and merchant operations dashboard powered by PayPal Sandbox, transaction forensics, and intelligent email (selected work: backend, the project root, config)",
+ "shelf": "AI",
+ "domain": "an agent working on ai-agent, cybersecurity, fintech queries this for how Karthikjr48/transaction-autopilot implements it: Autonomous AI commerce state agent and merchant operations dashboard powered by PayPal Sandbox, transaction forensics, and intelligent email (selected work: backend, the project root, config)",
  "repos": [
   {
    "repo": "transaction-autopilot",

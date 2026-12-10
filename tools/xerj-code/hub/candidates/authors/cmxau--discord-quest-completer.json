@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on discord, discord-quests, discord-rich-presence queries this for how cmxau/discord-quest-completer implements it: Windows desktop app that completes Discord Quests and shows Rich Presence for games without installing them. A tiny stand-in exe runs where  (selected work: src/pages, src/composables, src/components)",
+ "domain": "an agent working on discord, discord-quests, discord-rich-presence queries this for how cmxau/discord-quest-completer implements it: [No Longer Maintained] Windows desktop app that completes Discord Quests and shows Rich Presence for games without installing them. A tiny s (selected work: src/pages, src/composables, src/components)",
  "repos": [
   {
    "repo": "discord-quest-completer",

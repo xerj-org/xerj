@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on data-leakage, data-science, fastapi queries this for how eyadstein/leaklens implements it: Catch data leakage in your datasets AND ML code before it fools you (selected work: leaklens, examples, tests)",
+ "domain": "an agent working on data-leakage, data-science, fastapi queries this for how eyadstein/leaklens implements it: Python ML data leakage detection and auditing - audit datasets, train/test splits and scikit-learn pipelines before a leak inflates your met (selected work: leaklens, examples, tests)",
  "repos": [
   {
    "repo": "leaklens",

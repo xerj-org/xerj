@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "DB",
- "domain": "an agent working on cache, disk-cache, encryption queries this for how Kareem411/TriCache implements it: The ultra-performance, unified caching engine for Node.js.\u26a1Zero-JSON binary cache for Node.js. \ud83d\udee1\ufe0f Hard multi-tenant isolation, deterministic (selected work: src, tests, src/edge)",
+ "domain": "an agent working on cache, disk-cache, encryption queries this for how Kareem411/TriCache implements it: Node.js caching with bounded memory, Redis/Valkey sharing, tag invalidation, stale-while-revalidate, framework adapters, and optional disk s (selected work: src, tests, src/edge)",
  "repos": [
   {
    "repo": "TriCache",

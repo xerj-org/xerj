@@ -1,0 +1,23 @@
+{
+ "corpus": "joshuabaran--inkmark",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on Rust queries this for how joshuabaran/inkmark implements it: joshuabaran/inkmark (Rust) (selected work: crates/inkmark-view, crates/inkmark-text, crates/inkmark)",
+ "repos": [
+  {
+   "repo": "inkmark",
+   "url": "https://github.com/joshuabaran/inkmark",
+   "sha": "04bb3a1551fe63b1d525d4a6ad1f65d4ba00f5ab",
+   "licence": "author's permission (LICENSE at pin 04bb3a1551fe: NOASSERTION; repository: Apache-2.0)",
+   "review": {
+    "spdx": "NOASSERTION",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-05T20:23Z",
+    "consent_receipt": "4feb2c851394",
+    "note": "Inclusion consented by the commit author by email at 2026-12-05T20:23Z (receipt 4feb2c851394); selected commit 04bb3a1551fe: \"fix(scroll): keep a wheel notch from snapping back to the caret\". LICENSE at pin 04bb3a1551fe: NOASSERTION (repository: Apache-2.0); used with the author's permission, with attribution."
+   }
+  }
+ ]
+}

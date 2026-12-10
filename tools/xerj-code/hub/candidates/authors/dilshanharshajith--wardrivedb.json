@@ -8,15 +8,15 @@
   {
    "repo": "WardriveDB",
    "url": "https://github.com/DilshanHarshajith/WardriveDB",
-   "sha": "96dc616fe532474cf4cf89c7de21a0939c0f56bc",
-   "licence": "GPL-3.0 (LICENSE file at pin 96dc616fe532, GitHub licence API 2026-11-16)",
+   "sha": "d32c989babd1e062d978a803bfd91af518d92740",
+   "licence": "GPL-3.0 (LICENSE file at pin d32c989babd1, GitHub licence API 2026-12-06)",
    "review": {
     "spdx": "GPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-29T16:34Z",
     "consent_receipt": "791a9df3753d",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T16:34Z (receipt 791a9df3753d); pinned to the default-branch head. LICENSE file at pin 96dc616fe532 detected as GPL-3.0 by the GitHub licence API on 2026-11-16; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T16:34Z (receipt 791a9df3753d); pinned to the default-branch head. LICENSE file at pin d32c989babd1 detected as GPL-3.0 by the GitHub licence API on 2026-12-06; used under that licence with attribution."
    }
   }
  ]
