@@ -1,0 +1,30 @@
+{
+ "corpus": "austral-project--entity-bundle",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on admin, austral, cms queries this for how austral-project/entity-bundle implements it: austral-project/entity-bundle (PHP) (selected work: Listener, Sanitizer, Services)",
+ "repos": [
+  {
+   "repo": "entity-bundle",
+   "url": "https://github.com/austral-project/entity-bundle",
+   "sha": "85d1bedb7aaabee97a91502f738a242eb65af199",
+   "licence": "MIT (LICENSE file at pin 85d1bedb7aaa, GitHub licence API 2026-12-10)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-10T08:00Z",
+    "consent_receipt": "3fdb929986fd",
+    "note": "Inclusion consented by the commit author by email at 2026-12-10T08:00Z (receipt 3fdb929986fd); selected commit 85d1bedb7aaa: \"feat: add sanitization support to EntityBundle\". LICENSE file at pin 85d1bedb7aaa detected as MIT by the GitHub licence API on 2026-12-10; used under that licence with attribution. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @austral-project, who has not added it."
+   },
+   "paths": [
+    "Annotation",
+    "Listener",
+    "Resources/config",
+    "Sanitizer",
+    "Services"
+   ]
+  }
+ ]
+}
