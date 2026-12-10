@@ -8,15 +8,15 @@
   {
    "repo": "Ckode.Encryption",
    "url": "https://github.com/steffenskov/Ckode.Encryption",
-   "sha": "93338f31ca8883a59efcd88d9d1cf2f5a2c6dcc1",
-   "licence": "MIT (LICENSE file at pin 93338f31ca88, GitHub licence API 2026-12-10)",
+   "sha": "61cba54e3dbda25ec7c721b80d578fbc7d957d37",
+   "licence": "MIT (LICENSE file at pin 61cba54e3dbd, GitHub licence API 2026-12-10)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T19:41Z",
     "consent_receipt": "7ee5c2535349",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T19:41Z (receipt 7ee5c2535349); pinned to the default-branch head. LICENSE file at pin 93338f31ca88 detected as MIT by the GitHub licence API on 2026-12-10; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T19:41Z (receipt 7ee5c2535349); pinned to the default-branch head. LICENSE file at pin 61cba54e3dbd detected as MIT by the GitHub licence API on 2026-12-10; used under that licence with attribution."
    }
   }
  ]

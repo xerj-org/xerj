@@ -3,20 +3,20 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on codex-plugin, econometrics, mcp queries this for how Plokies-2/stata-research-guard implements it: AI-written Stata that reads like a careful coauthor wrote it. Visible specifications, real command help, reviewed edits. Plugin for Codex, C (selected work: examples, the project root)",
+ "domain": "an agent working on codex-plugin, econometrics, reproducible-research queries this for how Plokies-2/stata-research-guard implements it: Write readable Stata code for empirical research. Keep sample rules and model specifications visible, and check results after edits. For Cod (selected work: examples, the project root)",
  "repos": [
   {
    "repo": "stata-research-guard",
    "url": "https://github.com/Plokies-2/stata-research-guard",
-   "sha": "16a04d093a1a4c55903597e57a17bae4f765ec89",
-   "licence": "MIT (LICENSE file at pin 16a04d093a1a, GitHub licence API 2026-12-10)",
+   "sha": "7a01fb81220f629cdccd4fc271ac15846d8244fb",
+   "licence": "MIT (LICENSE file at pin 7a01fb81220f, GitHub licence API 2026-12-10)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-30T03:33Z",
     "consent_receipt": "b9578bfd7874",
-    "note": "Inclusion consented by the commit author by email at 2026-10-30T03:33Z (receipt b9578bfd7874); selected commit 16a04d093a1a: \"Refresh README with independent workflow examples\". LICENSE file at pin 16a04d093a1a detected as MIT by the GitHub licence API on 2026-12-10; used under that licence with attribution. Pinned to head 16a04d093a1a (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-10-30T03:33Z (receipt b9578bfd7874); selected commit 7a01fb81220f: \"Refresh README with independent workflow examples\". LICENSE file at pin 7a01fb81220f detected as MIT by the GitHub licence API on 2026-12-10; used under that licence with attribution. Pinned to head 7a01fb81220f (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

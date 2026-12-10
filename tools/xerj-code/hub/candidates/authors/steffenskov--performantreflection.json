@@ -8,15 +8,15 @@
   {
    "repo": "PerformantReflection",
    "url": "https://github.com/steffenskov/PerformantReflection",
-   "sha": "e4b3044bbecdce194542e0ff2d2b286d85689e00",
-   "licence": "MIT (LICENSE file at pin e4b3044bbecd, GitHub licence API 2026-12-10)",
+   "sha": "02fce7df7da1142be2855127919ae7b09475d297",
+   "licence": "MIT (LICENSE file at pin 02fce7df7da1, GitHub licence API 2026-12-10)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T19:41Z",
     "consent_receipt": "c59c283a3299",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T19:41Z (receipt c59c283a3299); pinned to the default-branch head. LICENSE file at pin e4b3044bbecd detected as MIT by the GitHub licence API on 2026-12-10; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T19:41Z (receipt c59c283a3299); pinned to the default-branch head. LICENSE file at pin 02fce7df7da1 detected as MIT by the GitHub licence API on 2026-12-10; used under that licence with attribution."
    }
   }
  ]

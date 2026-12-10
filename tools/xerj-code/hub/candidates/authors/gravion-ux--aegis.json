@@ -8,15 +8,15 @@
   {
    "repo": "aegis",
    "url": "https://github.com/gravion-ux/aegis",
-   "sha": "56e7e9a5b0f37e2a53f4a47c40cad2646efdd867",
-   "licence": "MIT (LICENSE file at pin 56e7e9a5b0f3, GitHub licence API 2026-12-09)",
+   "sha": "19a5964471a984f4ef2edeea3617fc3d2b34e32a",
+   "licence": "MIT (LICENSE file at pin 19a5964471a9, GitHub licence API 2026-12-10)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-04T08:03Z",
     "consent_receipt": "d94717c732a7",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-04T08:03Z (receipt d94717c732a7); pinned to the default-branch head. LICENSE file at pin 56e7e9a5b0f3 detected as MIT by the GitHub licence API on 2026-12-09; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-04T08:03Z (receipt d94717c732a7); pinned to the default-branch head. LICENSE file at pin 19a5964471a9 detected as MIT by the GitHub licence API on 2026-12-10; used under that licence with attribution."
    }
   }
  ]
