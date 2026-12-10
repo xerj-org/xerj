@@ -8,15 +8,15 @@
   {
    "repo": "dfm",
    "url": "https://github.com/NehharShah/dfm",
-   "sha": "fae96a22097f48cfc3aa5dfdb131ef4b8b177482",
-   "licence": "MIT (LICENSE file at pin fae96a22097f, GitHub licence API 2026-12-10)",
+   "sha": "28083d0cb4962e27d2bfca369253e97bf2ce3bb4",
+   "licence": "MIT (LICENSE file at pin 28083d0cb496, GitHub licence API 2026-12-10)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-01T03:37Z",
     "consent_receipt": "fbe3ecbca4cd",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-01T03:37Z (receipt fbe3ecbca4cd); pinned to the default-branch head. LICENSE file at pin fae96a22097f detected as MIT by the GitHub licence API on 2026-12-10; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-01T03:37Z (receipt fbe3ecbca4cd); pinned to the default-branch head. LICENSE file at pin 28083d0cb496 detected as MIT by the GitHub licence API on 2026-12-10; used under that licence with attribution."
    }
   }
  ]

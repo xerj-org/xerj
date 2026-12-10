@@ -1,9 +1,9 @@
 {
- "corpus": "itsmontoya--neuralnetwork",
+ "corpus": "gopherml--neuralnetwork",
  "cloned_at": null,
  "status": "draft",
  "shelf": "NET",
- "domain": "an agent working on Go queries this for how itsmontoya/neuralnetwork implements it: neuralnetwork is a pure-Go neural network library focused on dense feed-forward models trained with backpropagation (selected work: tensor)",
+ "domain": "an agent working on Go queries this for how GopherML/neuralnetwork implements it: neuralnetwork is a pure-Go neural network library focused on dense feed-forward models trained with backpropagation (selected work: tensor)",
  "repos": [
   {
    "repo": "neuralnetwork",
