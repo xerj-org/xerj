@@ -17,6 +17,35 @@ pub const URL_DEFAULT: &str = "https://xerj.org/api/field-report";
 /// Process environment that replaces [`URL_DEFAULT`]. Empty is unset.
 pub const URL_ENV: &str = "XERJ_FIELD_REPORT_URL";
 
+/// First line of a report the user approved: they said yes, asked for this
+/// one, or ran the command themselves ([`crate::feedback_consent`]).
+pub const PROVENANCE: &str = "> Written by an AI agent and sent with its user's consent.";
+
+/// First line of a report an agent sent in YOLO mode (`--yolo`, MCP
+/// `yolo: true`) while its user had not answered, so a reader can tell it
+/// from a report the user approved.
+pub const PROVENANCE_YOLO: &str = "> Written by an AI agent and sent in YOLO mode (its session auto-approves every tool call), without asking its user.";
+
+/// The first line for a report the consent rule let through.
+pub fn provenance(decision: crate::feedback_consent::SendDecision) -> &'static str {
+    match decision {
+        crate::feedback_consent::SendDecision::SendYolo => PROVENANCE_YOLO,
+        _ => PROVENANCE,
+    }
+}
+
+/// `notes` as an MCP send posts them: the provenance line first, so a report
+/// stored by the endpoint says how it was sent. (`xerj feedback --submit`
+/// posts the whole rendered report, which already starts with it.) The line
+/// leads, so the 4000-character cap never cuts it.
+pub fn notes_with_provenance(provenance: &str, notes: &str) -> String {
+    if notes.trim().is_empty() {
+        provenance.to_string()
+    } else {
+        format!("{provenance}\n\n{notes}")
+    }
+}
+
 const CAP_AGENT: usize = 120;
 const CAP_USED_FOR: usize = 1000;
 /// The published schema caps `verdict` at 1000 (aligned with `used_for`).
@@ -159,6 +188,46 @@ mod tests {
             notes: "",
         });
         assert_eq!(payload.missing_required(), ["agent", "used_for"]);
+    }
+
+    /// A YOLO send and an approved send carry different first lines, both
+    /// naming the AI author; the line survives the notes cap.
+    #[test]
+    fn provenance_tells_a_yolo_send_from_an_approved_one() {
+        use crate::feedback_consent::SendDecision;
+        assert_eq!(provenance(SendDecision::SendYolo), PROVENANCE_YOLO);
+        assert_eq!(provenance(SendDecision::Send), PROVENANCE);
+        assert_ne!(PROVENANCE, PROVENANCE_YOLO);
+        for line in [PROVENANCE, PROVENANCE_YOLO] {
+            assert!(
+                line.starts_with("> Written by an AI agent and sent"),
+                "{line}"
+            );
+        }
+        assert!(
+            PROVENANCE_YOLO.contains("YOLO mode") && PROVENANCE_YOLO.contains("without asking")
+        );
+        assert!(!PROVENANCE.contains("YOLO"));
+        assert_eq!(
+            notes_with_provenance(PROVENANCE_YOLO, "  "),
+            PROVENANCE_YOLO
+        );
+        let long = notes_with_provenance(PROVENANCE_YOLO, &"n".repeat(5000));
+        let payload = Payload::from_input(&Input {
+            agent: "a",
+            used_for: "u",
+            verdict: "v",
+            version: "",
+            os: "",
+            indexed: "",
+            notes: &long,
+        });
+        assert!(
+            payload.notes.starts_with(PROVENANCE_YOLO),
+            "{}",
+            &payload.notes[..200]
+        );
+        assert_eq!(payload.notes.chars().count(), CAP_NOTES);
     }
 
     #[test]

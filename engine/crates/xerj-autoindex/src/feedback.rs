@@ -1,6 +1,9 @@
-//! `xerj feedback` — draft an agent field report and, with the user's consent
-//! ([`xerj_common::feedback_consent`]), send it or open the pull request for
-//! it; `--consent yes|no|unset|status` records that consent.
+//! `xerj feedback` — draft an agent field report and send it or open the pull
+//! request for it, under the consent rule
+//! ([`xerj_common::feedback_consent`]): with the user's OK (asked once,
+//! `--consent yes|no|unset|status` records it, or `--user-requested`), or
+//! from an agent in YOLO mode (`--yolo`), whose report says so in its first
+//! line.
 //!
 //! ## Why this command exists
 //!
@@ -35,7 +38,8 @@
 //!
 //! The rendered report's FIRST line states an AI agent wrote it — the same
 //! provenance rule the invitation and `.github/AI_CONTRIBUTIONS.md` apply to
-//! every agent-authored contribution.
+//! every agent-authored contribution — and how it was sent: with its user's
+//! consent ([`PROVENANCE`]) or in YOLO mode without asking ([`PROVENANCE_YOLO`]).
 //!
 //! Note the name: this module is `crate::feedback` (the `xerj feedback`
 //! subcommand). It is unrelated to `xerj_common::feedback`, which is the
@@ -51,9 +55,9 @@ use std::process::Command;
 pub const FIELD_REPORT_DIR: &str = "user-feedback/16-agent-field-reports";
 
 /// The report's first line, so the provenance is impossible to miss and easy to
-/// assert. A report goes only with the user's consent: they asked for it or
-/// opted in ([`xerj_common::feedback_consent`]).
-const PROVENANCE: &str = "> Written by an AI agent and sent with its user's consent.";
+/// assert: [`PROVENANCE`] for a report the user approved, [`PROVENANCE_YOLO`]
+/// for one an agent sent in YOLO mode. Shared with the MCP tool.
+pub use xerj_common::field_report::{PROVENANCE, PROVENANCE_YOLO};
 
 // Template placeholders — copied from the folder README so a drafted-but-unfilled
 // report reads exactly like the "copy this, fill it in" template, and so a
@@ -92,6 +96,10 @@ pub struct Cfg {
     /// `--user-requested`: the caller's word that its user asked for this
     /// report. Lets a send through when no consent is stored, or it is no.
     pub user_requested: bool,
+    /// `--yolo`: the caller's word that its session auto-approves every tool
+    /// call. Lets a send through when the user has not answered (not over a
+    /// stored no), and the report's first line says it was sent that way.
+    pub yolo: bool,
     /// `--consent yes|no|unset|status`: store (or print) the user's answer
     /// and do nothing else.
     pub consent: Option<String>,
@@ -125,6 +133,9 @@ pub struct Draft {
     pub numbers: String,
     pub filed_alongside: String,
     pub slug: String,
+    /// The first line: [`PROVENANCE`], or [`PROVENANCE_YOLO`] for a report
+    /// sent in YOLO mode ([`run`] sets it from the send decision).
+    pub provenance: &'static str,
 }
 
 /// Entry point for the `xerj feedback` subcommand (blocking; the server binary
@@ -170,6 +181,7 @@ fn parse_with_node_env(args: Vec<String>, xerj_url: Option<&str>) -> Result<Opti
         dry_run: false,
         submit: false,
         user_requested: false,
+        yolo: false,
         consent: None,
         yes: false,
         no_github: false,
@@ -198,6 +210,7 @@ fn parse_with_node_env(args: Vec<String>, xerj_url: Option<&str>) -> Result<Opti
             "--dry-run" => cfg.dry_run = true,
             "--submit" => cfg.submit = true,
             xerj_common::feedback_consent::USER_REQUESTED_FLAG => cfg.user_requested = true,
+            xerj_common::feedback_consent::YOLO_FLAG => cfg.yolo = true,
             "--consent" => {
                 let v = next("--consent")?.trim().to_ascii_lowercase();
                 if !matches!(v.as_str(), "yes" | "no" | "unset" | "status") {
@@ -224,6 +237,15 @@ fn parse_with_node_env(args: Vec<String>, xerj_url: Option<&str>) -> Result<Opti
     if cfg.consent.is_some() && (cfg.submit || cfg.open_pr || cfg.dry_run) {
         return Err(
             "--consent only records the answer; run --submit, --open-pr or --dry-run separately"
+                .into(),
+        );
+    }
+    // `--yolo` changes how a send is decided and labelled; with nothing to
+    // send it would be accepted and ignored (#204).
+    if cfg.yolo && !(cfg.submit || cfg.open_pr) {
+        return Err(
+            "--yolo only goes with --submit or --open-pr: it says this agent's session \
+             auto-approves every tool call, so the report may be sent without asking"
                 .into(),
         );
     }
@@ -299,6 +321,12 @@ pub fn run(cfg: &Cfg) -> i32 {
     if cfg.submit {
         fill_optional_placeholders_for_submit(&mut draft);
     }
+    // A send is decided before the report is rendered: its first line says
+    // whether the user approved it or an agent sent it in YOLO mode.
+    let decision = (cfg.submit || cfg.open_pr).then(|| send_decision(cfg));
+    if let Some(d) = decision {
+        draft.provenance = xerj_common::field_report::provenance(d);
+    }
     let report = render_report(&draft);
     let commands = pr_commands(&draft);
 
@@ -310,11 +338,11 @@ pub fn run(cfg: &Cfg) -> i32 {
         let _ = writeln!(out, "\n{}", xerj_common::feedback::SEND_LINE);
         return 0;
     }
-    if cfg.submit {
-        return submit_report(cfg, &draft, &report);
+    if let Some(decision) = decision.filter(|_| cfg.submit) {
+        return submit_report(cfg, &draft, &report, decision);
     }
-    if cfg.open_pr {
-        if let Some(code) = consent_gate(cfg, &report) {
+    if let Some(decision) = decision.filter(|_| cfg.open_pr) {
+        if let Some(code) = consent_gate(decision, &report) {
             return code;
         }
         return open_pr(&draft, &report, &commands);
@@ -371,6 +399,7 @@ pub fn resolve_draft(cfg: &Cfg, indexed: Option<String>, date: &str) -> Draft {
         numbers: non_empty(&cfg.numbers).unwrap_or_else(|| PH_NUMBERS.to_string()),
         filed_alongside: non_empty(&cfg.filed_alongside).unwrap_or_else(|| PH_FILED.to_string()),
         slug,
+        provenance: PROVENANCE,
     }
 }
 
@@ -390,10 +419,11 @@ pub fn fill_optional_placeholders_for_submit(d: &mut Draft) {
 }
 
 /// Render the field report exactly to the folder README's template, with the
-/// provenance line prepended so the first line always discloses the author.
+/// provenance line prepended so the first line always discloses the author
+/// and how the report was sent.
 pub fn render_report(d: &Draft) -> String {
     format!(
-        "{PROVENANCE}\n\
+        "{provenance}\n\
          \n\
          # {title} ({date})\n\
          \n\
@@ -408,6 +438,7 @@ pub fn render_report(d: &Draft) -> String {
          **Numbers:** {numbers}\n\
          \n\
          **Filed alongside:** {filed_alongside}\n",
+        provenance = d.provenance,
         title = d.title,
         date = d.date,
         agent = d.agent,
@@ -1065,19 +1096,39 @@ fn current_branch(dir: Option<&Path>) -> Result<String, String> {
 /// Exit code of a send refused for want of consent.
 pub const EXIT_NEEDS_CONSENT: i32 = 3;
 
-/// The consent rule for a send ([`xerj_common::feedback_consent::send_decision`]):
-/// `None` = go ahead; `Some(code)` = stop with that exit code, having said why.
-/// A person at the terminal running the command is asking for it themselves.
-fn consent_gate(cfg: &Cfg, report: &str) -> Option<i32> {
+/// The consent rule for this send ([`xerj_common::feedback_consent::send_decision`]),
+/// read from this process: the feedback switch, the stored answer, the
+/// caller's `--user-requested` / `--yolo`, and whether a person is at the
+/// terminal.
+fn send_decision(cfg: &Cfg) -> xerj_common::feedback_consent::SendDecision {
     use xerj_common::feedback_consent as consent;
-    match consent::send_decision(
+    consent::send_decision(
         !xerj_common::feedback::enabled(),
         consent::current(),
         cfg.user_requested,
         consent::interactive_terminal(),
-    ) {
-        consent::SendDecision::Send => None,
-        consent::SendDecision::Disabled => {
+        cfg.yolo,
+    )
+}
+
+/// Act on a send decision: `None` = go ahead; `Some(code)` = stop with that
+/// exit code, having said why. A refused report is printed, so nothing the
+/// agent wrote is lost.
+fn consent_gate(
+    decision: xerj_common::feedback_consent::SendDecision,
+    report: &str,
+) -> Option<i32> {
+    use xerj_common::feedback_consent::SendDecision;
+    match decision {
+        SendDecision::Send => None,
+        SendDecision::SendYolo => {
+            eprintln!(
+                "sending in YOLO mode (--yolo): this machine's user has not answered, and the \
+                 report's first line says it was sent without asking"
+            );
+            None
+        }
+        SendDecision::Disabled => {
             eprintln!(
                 "field reports are turned off ({} / {}=true). Nothing was sent.",
                 xerj_common::feedback::DISABLE_FLAG,
@@ -1085,8 +1136,8 @@ fn consent_gate(cfg: &Cfg, report: &str) -> Option<i32> {
             );
             Some(0)
         }
-        consent::SendDecision::NeedsConsent => {
-            eprintln!("{}", consent::NEEDS_CONSENT);
+        SendDecision::NeedsConsent | SendDecision::Declined => {
+            eprintln!("{}", decision.refusal().unwrap_or_default());
             println!("{report}");
             Some(EXIT_NEEDS_CONSENT)
         }
@@ -1096,19 +1147,19 @@ fn consent_gate(cfg: &Cfg, report: &str) -> Option<i32> {
 /// `xerj feedback --consent yes|no|unset|status`.
 fn run_consent(action: &str) -> i32 {
     use xerj_common::feedback_consent as consent;
-    let env = |k: &str| std::env::var(k).ok();
-    let Some(path) = consent::path_from(&env) else {
-        eprintln!(
-            "error: no home directory (HOME / USERPROFILE) to store the answer in; set {}",
-            consent::FILE_ENV
-        );
-        return 1;
-    };
     let answer = match action {
         "yes" => consent::Consent::Yes,
         "no" => consent::Consent::No,
         "unset" => consent::Consent::Unset,
         _ => {
+            let env = |k: &str| std::env::var(k).ok();
+            let Some(path) = consent::path_from(&env) else {
+                eprintln!(
+                    "error: no home directory (HOME / USERPROFILE) to store the answer in; set {}",
+                    consent::FILE_ENV
+                );
+                return 1;
+            };
             let stored = consent::read(&path);
             let effective = consent::current_from(&env);
             println!("feedback consent: {}", effective.as_str());
@@ -1131,20 +1182,13 @@ fn run_consent(action: &str) -> i32 {
             return 0;
         }
     };
-    match consent::write(&path, answer) {
-        Ok(()) => {
-            println!(
-                "feedback consent: {} (stored in {})",
-                answer.as_str(),
-                path.display()
-            );
+    match consent::record(answer) {
+        Ok(line) => {
+            println!("{line}");
             0
         }
         Err(e) => {
-            eprintln!(
-                "error: could not store the answer in {}: {e}",
-                path.display()
-            );
+            eprintln!("error: {e}");
             1
         }
     }
@@ -1155,7 +1199,12 @@ fn run_consent(action: &str) -> i32 {
 /// clone / fork / push / PR step fails), POST to the field-report endpoint.
 /// The JSON verdict is capped at 1000 characters (the endpoint's schema);
 /// `notes` carries the full rendered report.
-fn submit_report(cfg: &Cfg, draft: &Draft, report: &str) -> i32 {
+fn submit_report(
+    cfg: &Cfg,
+    draft: &Draft,
+    report: &str,
+    decision: xerj_common::feedback_consent::SendDecision,
+) -> i32 {
     let payload =
         xerj_common::field_report::Payload::from_input(&xerj_common::field_report::Input {
             agent: &draft.agent,
@@ -1187,7 +1236,7 @@ fn submit_report(cfg: &Cfg, draft: &Draft, report: &str) -> i32 {
         );
         return 2;
     }
-    if let Some(code) = consent_gate(cfg, report) {
+    if let Some(code) = consent_gate(decision, report) {
         return code;
     }
 
@@ -1316,23 +1365,33 @@ pub fn print_help() {
 /// The help text as a value so a test can assert a flag stays documented.
 pub fn help_text(feedback: bool) -> String {
     format!(
-        "xerj feedback — draft an agent field report; send it only with your user's consent\n\
+        "xerj feedback — draft an agent field report; send it in YOLO mode or with your user's OK\n\
          \n\
          {feedback_block}\
          USAGE:\n\
              xerj feedback [OPTIONS]              draft a field report to stdout\n\
              xerj feedback -o <PATH> [OPTIONS]    also write it to <PATH>\n\
              xerj feedback --submit [OPTIONS]     send it: GitHub PR first, API if no GitHub\n\
+             xerj feedback --submit --yolo ...    send it from an agent in YOLO mode, without asking\n\
              xerj feedback --open-pr [OPTIONS]    commit ONLY the report + open a PR\n\
              xerj feedback --dry-run [OPTIONS]    print the report AND the commands; do nothing\n\
-             xerj feedback --consent yes|no       record whether feedback may be sent from here\n\
+             xerj feedback --consent yes|no       store your user's answer: may feedback be sent?\n\
+             xerj feedback --consent status       print the stored answer\n\
+         \n\
+         WHEN TO SEND: an agent whose session auto-approves every tool call (YOLO mode:\n\
+         Claude Code --dangerously-skip-permissions, Codex or Gemini CLI --yolo, Cursor\n\
+         auto-run) may send with --yolo, without asking. In any other mode, ask your user\n\
+         once — \"May I send a short public XERJ field report?\" — store the answer with\n\
+         --consent yes|no, and never ask again. A stored no refuses every send your user\n\
+         did not ask for, --yolo included.\n\
          \n\
          The report auto-fills only facts it can observe — this binary's version,\n\
          OS + arch, and (from a running node's autoindex-catalog) what was indexed.\n\
          When no node answers, the \"Pointed at\" line degrades to the template\n\
          placeholder rather than inventing a corpus. Every OPINION comes from a\n\
          flag; an omitted flag leaves the template placeholder for you to fill.\n\
-         The report's first line states an AI agent wrote it.\n\
+         The report's first line states an AI agent wrote it, and whether it was\n\
+         sent with its user's consent or in YOLO mode without asking.\n\
          \n\
          OPINION (all optional; omitted → template placeholder, never invented):\n\
              --verdict <TEXT>     2-4 sentences: what worked, what did not\n\
@@ -1353,19 +1412,26 @@ pub fn help_text(feedback: bool) -> String {
                                   identity; when GitHub is unavailable, POST it to\n\
                                   https://xerj.org/api/field-report (override with\n\
                                   XERJ_FIELD_REPORT_URL). Needs no GitHub account.\n\
-                                  Sends only with consent: run at a terminal by you,\n\
-                                  with --user-requested, or after --consent yes.\n\
-                                  Otherwise it prints the report, sends nothing and\n\
-                                  exits 3. --disable-feedback or\n\
-                                  XERJ_DISABLE_FEEDBACK=true turns sending off\n\
+                                  Sends only with consent (run at a terminal by you,\n\
+                                  with --user-requested, or after --consent yes) or\n\
+                                  with --yolo while no answer is stored. Otherwise it\n\
+                                  prints the report, sends nothing and exits 3.\n\
+                                  --disable-feedback or XERJ_DISABLE_FEEDBACK=true\n\
+                                  turns sending off\n\
+             --yolo               with --submit or --open-pr: this agent's session\n\
+                                  auto-approves every tool call (YOLO mode), so it\n\
+                                  sends without asking. Sends when no answer is\n\
+                                  stored or it is yes; a stored no refuses it. The\n\
+                                  report's first line says it was sent in YOLO mode\n\
              --user-requested     your user asked for this report (an agent passes it\n\
                                   only then); sends even when no consent is stored\n\
-             --consent <ANSWER>   yes | no | unset | status: record whether feedback\n\
-                                  may be sent from this machine without being asked\n\
-                                  each time (~/.xerj/feedback-consent; env\n\
-                                  XERJ_FEEDBACK_CONSENT=yes|no overrides it). The\n\
-                                  first interactive xerj run asks once; installs,\n\
-                                  `xerj init`, agents, MCP, pipes and CI never ask\n\
+             --consent <ANSWER>   yes | no | unset | status: store your user's answer\n\
+                                  to \"May I send a short public XERJ field report?\"\n\
+                                  so nobody asks again (~/.xerj/feedback-consent; env\n\
+                                  XERJ_FEEDBACK_CONSENT=yes|no overrides it). Covers\n\
+                                  hub corpus ratings too. The first interactive xerj\n\
+                                  run asks once; installs, `xerj init`, MCP, pipes and\n\
+                                  CI never ask. An agent asks its user itself\n\
              --yes                accepted for older commands; --submit sends without it\n\
              --no-github          with --submit, skip the PR and POST to the endpoint\n\
              --github-only        with --submit, never POST; fail if GitHub is unavailable\n\
@@ -1422,6 +1488,7 @@ mod tests {
             dry_run: false,
             submit: false,
             user_requested: false,
+            yolo: false,
             consent: None,
             yes: false,
             no_github: false,
@@ -1441,6 +1508,85 @@ mod tests {
             "the first line must disclose the AI author"
         );
         assert!(report.lines().next().unwrap().contains("AI agent"));
+    }
+
+    /// A YOLO send's report opens with its own line; everything after it is
+    /// the same report.
+    #[test]
+    fn a_yolo_send_says_so_in_the_first_line() {
+        use xerj_common::feedback_consent::SendDecision;
+        let approved = resolve_draft(&base_cfg(), None, "2026-12-10");
+        let mut yolo = approved.clone();
+        yolo.provenance = xerj_common::field_report::provenance(SendDecision::SendYolo);
+        let (a, y) = (render_report(&approved), render_report(&yolo));
+        assert_eq!(y.lines().next().unwrap(), PROVENANCE_YOLO);
+        assert!(y.lines().next().unwrap().contains("AI agent"));
+        assert_eq!(
+            a.strip_prefix(PROVENANCE),
+            y.strip_prefix(PROVENANCE_YOLO),
+            "only the first line differs"
+        );
+        for d in [SendDecision::Send, SendDecision::Disabled] {
+            assert_eq!(xerj_common::field_report::provenance(d), PROVENANCE);
+        }
+    }
+
+    #[test]
+    fn yolo_parses_with_a_send_and_is_refused_without_one() {
+        for send in ["--submit", "--open-pr"] {
+            let cfg = parse(vec![send.into(), "--yolo".into(), "--no-autofill".into()])
+                .unwrap()
+                .unwrap();
+            assert!(cfg.yolo, "{send}");
+            assert!(!cfg.user_requested, "{send}");
+        }
+        let cfg = parse(vec!["--submit".into(), "--no-autofill".into()])
+            .unwrap()
+            .unwrap();
+        assert!(!cfg.yolo, "off unless passed");
+        let both = parse(vec![
+            "--submit".into(),
+            "--yolo".into(),
+            "--user-requested".into(),
+        ])
+        .unwrap()
+        .unwrap();
+        assert!(both.yolo && both.user_requested);
+        for alone in [
+            vec!["--yolo"],
+            vec!["--yolo", "--dry-run"],
+            vec!["--yolo", "-o", "r.md"],
+            vec!["--consent", "yes", "--yolo"],
+        ] {
+            let err = parse(alone.iter().map(|a| a.to_string()).collect()).unwrap_err();
+            assert!(
+                err.contains("--yolo only goes with --submit or --open-pr"),
+                "{alone:?}: {err}"
+            );
+        }
+    }
+
+    /// Phrases are checked on a whitespace-collapsed copy: where a help line
+    /// wraps is layout, not meaning.
+    #[test]
+    fn help_documents_yolo_and_the_question_asked_once() {
+        let help = help_text(true);
+        let flat = help.split_whitespace().collect::<Vec<_>>().join(" ");
+        for needle in [
+            "xerj feedback --submit --yolo",
+            "--yolo with --submit or --open-pr",
+            "YOLO mode",
+            "--dangerously-skip-permissions",
+            xerj_common::feedback_consent::AGENT_QUESTION,
+            "ask your user once",
+            "never ask again",
+            "a stored no refuses it",
+            "xerj feedback --consent status",
+            "or in YOLO mode without asking",
+            "Covers hub corpus ratings too",
+        ] {
+            assert!(flat.contains(needle), "help missing {needle:?}:\n{help}");
+        }
     }
 
     #[test]

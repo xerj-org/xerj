@@ -385,3 +385,93 @@ fn consent_takes_only_known_answers_and_stands_alone() {
     assert!(parse(vec!["--consent".into(), "yes".into(), "--submit".into()]).is_err());
     assert!(parse(vec!["--consent".into(), "status".into()]).is_ok());
 }
+
+/// `filled`, sent by an agent in YOLO mode: `--yolo`, no `--user-requested`.
+fn yolo(endpoint: &str) -> Cfg {
+    let mut cfg = filled(endpoint, true);
+    cfg.user_requested = false;
+    cfg.yolo = true;
+    cfg
+}
+
+/// YOLO mode, nobody has answered: the report goes, and its first line (the
+/// head of `notes`, which carries the whole report) says it was sent in YOLO
+/// mode without asking. A terminal does not change that.
+#[test]
+fn yolo_sends_when_the_user_has_not_answered_and_says_so() {
+    let _lock = env_lock();
+    let _store = empty_consent_store();
+    let listener = bind_loopback();
+    let port = listener.local_addr().unwrap().port();
+    let server = std::thread::spawn(move || read_one_http(listener));
+    let code = run(&yolo(&format!("http://127.0.0.1:{port}/api/field-report")));
+    let request = server.join().expect("server thread");
+    assert_eq!(code, 0, "request was:\n{request}");
+    let notes = format!("\"notes\":\"{}", xerj_autoindex::feedback::PROVENANCE_YOLO);
+    assert!(request.contains(&notes), "{request}");
+    assert!(
+        !request.contains(xerj_autoindex::feedback::PROVENANCE),
+        "{request}"
+    );
+}
+
+/// The user's no wins: `--yolo` over a stored no (file or env) sends nothing
+/// and exits 3, whether or not a terminal is attached.
+#[test]
+fn yolo_is_refused_by_a_stored_no() {
+    let _lock = env_lock();
+    let store = empty_consent_store();
+    xerj_common::feedback_consent::write(&store.path, xerj_common::feedback_consent::Consent::No)
+        .unwrap();
+    let listener = bind_loopback();
+    listener.set_nonblocking(true).unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let cfg = yolo(&format!("http://127.0.0.1:{port}/api/field-report"));
+    assert_eq!(run(&cfg), xerj_autoindex::feedback::EXIT_NEEDS_CONSENT);
+    xerj_common::feedback_consent::write(
+        &store.path,
+        xerj_common::feedback_consent::Consent::Unset,
+    )
+    .unwrap();
+    let _no = EnvVar::set(xerj_common::feedback_consent::ENV, "no");
+    assert_eq!(run(&cfg), xerj_autoindex::feedback::EXIT_NEEDS_CONSENT);
+    match listener.accept() {
+        Err(err) if err.kind() == std::io::ErrorKind::WouldBlock => {}
+        other => panic!("a stored no beats --yolo, nothing posted: {other:?}"),
+    }
+}
+
+/// A stored yes makes a `--yolo` send an approved one: the report carries the
+/// consent line, not the YOLO line. `XERJ_DISABLE_FEEDBACK` beats both.
+#[test]
+fn yolo_with_a_stored_yes_is_an_approved_send_and_the_switch_beats_it() {
+    let _lock = env_lock();
+    let store = empty_consent_store();
+    xerj_common::feedback_consent::write(&store.path, xerj_common::feedback_consent::Consent::Yes)
+        .unwrap();
+    let listener = bind_loopback();
+    let port = listener.local_addr().unwrap().port();
+    let server = std::thread::spawn(move || read_one_http(listener));
+    let code = run(&yolo(&format!("http://127.0.0.1:{port}/api/field-report")));
+    let request = server.join().expect("server thread");
+    assert_eq!(code, 0, "request was:\n{request}");
+    let notes = format!("\"notes\":\"{}", xerj_autoindex::feedback::PROVENANCE);
+    assert!(request.contains(&notes), "{request}");
+    assert!(
+        !request.contains(xerj_autoindex::feedback::PROVENANCE_YOLO),
+        "{request}"
+    );
+
+    let _off = EnvVar::set("XERJ_DISABLE_FEEDBACK", "true");
+    let quiet = bind_loopback();
+    quiet.set_nonblocking(true).unwrap();
+    let port = quiet.local_addr().unwrap().port();
+    assert_eq!(
+        run(&yolo(&format!("http://127.0.0.1:{port}/api/field-report"))),
+        0
+    );
+    match quiet.accept() {
+        Err(err) if err.kind() == std::io::ErrorKind::WouldBlock => {}
+        other => panic!("feedback turned off beats --yolo: {other:?}"),
+    }
+}

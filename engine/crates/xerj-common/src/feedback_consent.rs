@@ -3,27 +3,43 @@
 //! reviews (`xerj hub feedback`, MCP `xerj_corpus_feedback`, and the automatic
 //! weekly review after `xerj hub pull` / `xerj_hub_ask` / `xerj_hub_def`).
 //!
-//! ## The rule (user decision, 2026-12-09)
+//! ## The rule
 //!
-//! A field report is a yes/no the *user* answers: once, on the first
-//! interactive CLI run, or on request. Installation never asks. An agent never
-//! sends one on its own initiative unless the user said yes.
+//! User decision, 2026-12-09: a field report is a yes/no the *user* answers:
+//! once, on the first interactive CLI run, or on request. Installation never
+//! asks.
+//!
+//! Owner decision, 2026-12-10, verbatim: "for llms.txt we can have yolo mode
+//! only reports and other modes requires user OK (once)". An agent whose
+//! session auto-approves every tool call (YOLO mode: Claude Code
+//! `--dangerously-skip-permissions`, Codex or Gemini CLI `--yolo`, Cursor
+//! auto-run) may send a report without asking. In any other mode the agent
+//! asks its user once ([`AGENT_QUESTION`]), stores the answer
+//! (`xerj feedback --consent yes|no`, MCP `consent: "yes"|"no"`) and never
+//! asks again.
 //!
 //! - **State** is one of [`Consent::Unset`], [`Consent::Yes`], [`Consent::No`],
 //!   persisted as one word in `~/.xerj/feedback-consent` ([`FILE_ENV`]
 //!   overrides the path). [`ENV`] (`yes`/`no`) overrides the file for one
-//!   process — CI, containers, a harness.
+//!   process — CI, containers, a harness. [`record`] stores an answer for the
+//!   CLI and MCP alike.
 //! - **The question** is asked at most once, and only when [`should_prompt`]
 //!   holds: stdin and stdout are terminals, not CI, no `--yes`, not under an
 //!   agent (its environment names one), feedback not disabled, nothing stored
 //!   and no [`ENV`]. Every non-interactive caller — agents, MCP, pipes, CI —
-//!   is never prompted.
-//! - **An automatic send** (nobody asked for this particular one) goes out only
-//!   when the state is `Yes` ([`automatic_allowed`]).
-//! - **An explicit send** goes out when the state is `Yes`, or the user asked
-//!   for this one: the command runs at a terminal, or the caller passes
-//!   `--user-requested` / `user_requested: true` because its user asked
-//!   ([`send_decision`]). A `No` still lets a user-requested send through.
+//!   is never prompted; an agent asks its user itself.
+//! - **An automatic send** (nobody asked for this particular one: the weekly
+//!   hub review) goes out only when the state is `Yes`
+//!   ([`automatic_allowed`]). YOLO mode never turns one on.
+//! - **An explicit send** ([`send_decision`]) goes out when the user approved
+//!   it: the state is `Yes`, the caller passes `--user-requested` /
+//!   `user_requested: true` because its user asked for this one (even over a
+//!   `No`), or a person runs the command at a terminal.
+//! - **A YOLO send** (`--yolo` / `yolo: true`, the agent's word that its
+//!   session auto-approves every tool call) goes out when the state is
+//!   `Unset` or `Yes`. A stored `No` refuses it: the user's no wins. A
+//!   terminal does not count as the user's approval once the caller says it
+//!   runs in YOLO mode. A report sent this way says so in its first line.
 //! - `--disable-feedback` / `XERJ_DISABLE_FEEDBACK=true` win over everything.
 
 use std::io::{IsTerminal, Write};
@@ -37,6 +53,11 @@ pub const FILE_ENV: &str = "XERJ_FEEDBACK_CONSENT_FILE";
 pub const FILE_NAME: &str = "feedback-consent";
 /// The CLI flag an agent passes when its user asked for this send.
 pub const USER_REQUESTED_FLAG: &str = "--user-requested";
+/// The CLI flag an agent passes when its session auto-approves every tool
+/// call (YOLO mode).
+pub const YOLO_FLAG: &str = "--yolo";
+/// What an agent asks its user, once, when it is not in YOLO mode.
+pub const AGENT_QUESTION: &str = "May I send a short public XERJ field report?";
 
 /// The stored answer.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -120,33 +141,97 @@ pub fn current() -> Consent {
     current_from(&process_env)
 }
 
+/// Store the user's answer where [`path_from`] says, and return the line
+/// that reports it — `xerj feedback --consent yes|no|unset` and the MCP
+/// `consent` argument print the same thing. When [`ENV`] overrides the
+/// stored answer in this process, the line says so.
+pub fn record_from(
+    env: &dyn Fn(&str) -> Option<String>,
+    answer: Consent,
+) -> Result<String, String> {
+    let path = path_from(env).ok_or_else(|| {
+        format!("no home directory (HOME / USERPROFILE) to store the answer in; set {FILE_ENV}")
+    })?;
+    write(&path, answer)
+        .map_err(|e| format!("could not store the answer in {}: {e}", path.display()))?;
+    let mut line = format!(
+        "feedback consent: {} (stored in {})",
+        answer.as_str(),
+        path.display()
+    );
+    let effective = current_from(env);
+    if effective != answer {
+        line.push_str(&format!(
+            "; {ENV}={} overrides it in this process",
+            effective.as_str()
+        ));
+    }
+    Ok(line)
+}
+
+/// [`record_from`] over the process environment.
+pub fn record(answer: Consent) -> Result<String, String> {
+    record_from(&process_env, answer)
+}
+
 /// What an explicit send should do.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SendDecision {
-    /// Go ahead.
+    /// Go ahead: the user approved this send (a stored yes, a request for
+    /// this one, or a person at the terminal).
     Send,
+    /// Go ahead on the caller's word that its session auto-approves every
+    /// tool call (YOLO mode). The user has not answered; the report's first
+    /// line says how it was sent.
+    SendYolo,
     /// `--disable-feedback` / `XERJ_DISABLE_FEEDBACK=true`: send nothing.
     Disabled,
-    /// The user has not said yes and did not ask for this one: send nothing,
-    /// say how to ask.
+    /// The user has not answered and did not ask for this one: send nothing,
+    /// say how to get an answer ([`NEEDS_CONSENT`]).
     NeedsConsent,
+    /// The user answered no and did not ask for this one: send nothing and
+    /// do not ask again ([`DECLINED`]). YOLO mode does not override it.
+    Declined,
+}
+
+impl SendDecision {
+    /// Whether anything goes out.
+    pub fn sends(self) -> bool {
+        matches!(self, SendDecision::Send | SendDecision::SendYolo)
+    }
+
+    /// The refusal text for a send that does not go out because of consent.
+    pub fn refusal(self) -> Option<&'static str> {
+        match self {
+            SendDecision::NeedsConsent => Some(NEEDS_CONSENT),
+            SendDecision::Declined => Some(DECLINED),
+            _ => None,
+        }
+    }
 }
 
 /// The send rule as a pure function. `user_requested` is the caller's word
 /// that its user asked for this send; `interactive` is a person at the
-/// terminal running the command themselves.
+/// terminal running the command themselves; `yolo` is the caller's word that
+/// its session auto-approves every tool call. Once a caller says `yolo`, a
+/// terminal is not taken as the user's approval.
 pub fn send_decision(
     disabled: bool,
     consent: Consent,
     user_requested: bool,
     interactive: bool,
+    yolo: bool,
 ) -> SendDecision {
     if disabled {
-        SendDecision::Disabled
-    } else if consent == Consent::Yes || user_requested || interactive {
-        SendDecision::Send
-    } else {
-        SendDecision::NeedsConsent
+        return SendDecision::Disabled;
+    }
+    if consent == Consent::Yes || user_requested || (interactive && !yolo) {
+        return SendDecision::Send;
+    }
+    match (consent, yolo) {
+        (Consent::No, _) => SendDecision::Declined,
+        (_, true) => SendDecision::SendYolo,
+        _ => SendDecision::NeedsConsent,
     }
 }
 
@@ -165,8 +250,12 @@ pub fn interactive_terminal() -> bool {
     std::io::stdin().is_terminal() && std::io::stdout().is_terminal()
 }
 
-/// The text the `NeedsConsent` refusal carries, CLI and MCP alike.
-pub const NEEDS_CONSENT: &str = "Not sent: this machine's user has not opted in to feedback. Send it only if your user asks for it — then repeat the call with --user-requested (MCP: user_requested: true) — or after they run `xerj feedback --consent yes`.";
+/// The text the `NeedsConsent` refusal carries, CLI and MCP alike. It names
+/// both ways to send: YOLO mode, and the user's answer asked for once.
+pub const NEEDS_CONSENT: &str = "Not sent: this machine's user has not answered whether XERJ feedback may be sent. If your session auto-approves every tool call (YOLO mode: Claude Code --dangerously-skip-permissions, Codex or Gemini CLI --yolo, Cursor auto-run), repeat the call with --yolo (MCP: yolo: true). Otherwise ask your user once, \"May I send a short public XERJ field report?\", store the answer with `xerj feedback --consent yes|no` and repeat the call on yes (MCP: repeat the call with consent: \"yes\" or \"no\"); once it is stored, do not ask again. If your user asked for this report, repeat with --user-requested (MCP: user_requested: true).";
+
+/// The text the `Declined` refusal carries, CLI and MCP alike.
+pub const DECLINED: &str = "Not sent: this machine's user answered no to XERJ feedback (`xerj feedback --consent status` shows it). Do not ask again; YOLO mode does not override a no. Send one only if your user asks for this report: then repeat with --user-requested (MCP: user_requested: true).";
 
 /// Everything [`should_prompt`] looks at.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -486,19 +575,108 @@ mod tests {
         assert_eq!(parse_answer("perhaps"), None);
     }
 
+    /// Every input of the send rule, all 48 combinations. The 24 with
+    /// feedback disabled send nothing; the other 24 are spelled out row by
+    /// row. Columns: stored answer, yolo, user_requested, interactive.
     #[test]
-    fn the_send_rule() {
+    fn the_send_rule_full_matrix() {
+        use Consent::{No, Unset, Yes};
         use SendDecision::*;
-        // Disabled wins over everything.
-        assert_eq!(send_decision(true, Consent::Yes, true, true), Disabled);
-        // Yes: an agent may send on its own.
-        assert_eq!(send_decision(false, Consent::Yes, false, false), Send);
-        // Unset or No: only on request (flag) or a person at the terminal.
-        for c in [Consent::Unset, Consent::No] {
-            assert_eq!(send_decision(false, c, false, false), NeedsConsent);
-            assert_eq!(send_decision(false, c, true, false), Send);
-            assert_eq!(send_decision(false, c, false, true), Send);
+        #[rustfmt::skip]
+        let rows: [(Consent, bool, bool, bool, SendDecision); 24] = [
+            // Nobody has answered.
+            (Unset, false, false, false, NeedsConsent),
+            (Unset, false, false, true,  Send),         // a person at the terminal
+            (Unset, false, true,  false, Send),         // the user asked for this one
+            (Unset, false, true,  true,  Send),
+            (Unset, true,  false, false, SendYolo),     // YOLO mode, nobody asked
+            (Unset, true,  false, true,  SendYolo),     // a terminal is not approval under YOLO
+            (Unset, true,  true,  false, Send),         // the user asked: approved, not YOLO
+            (Unset, true,  true,  true,  Send),
+            // The user said yes: every explicit send is approved.
+            (Yes,   false, false, false, Send),
+            (Yes,   false, false, true,  Send),
+            (Yes,   false, true,  false, Send),
+            (Yes,   false, true,  true,  Send),
+            (Yes,   true,  false, false, Send),
+            (Yes,   true,  false, true,  Send),
+            (Yes,   true,  true,  false, Send),
+            (Yes,   true,  true,  true,  Send),
+            // The user said no: only their own request (or their own terminal
+            // run) sends; YOLO mode does not.
+            (No,    false, false, false, Declined),
+            (No,    false, false, true,  Send),
+            (No,    false, true,  false, Send),
+            (No,    false, true,  true,  Send),
+            (No,    true,  false, false, Declined),
+            (No,    true,  false, true,  Declined),
+            (No,    true,  true,  false, Send),
+            (No,    true,  true,  true,  Send),
+        ];
+        for (consent, yolo, user_requested, interactive, want) in rows {
+            assert_eq!(
+                send_decision(false, consent, user_requested, interactive, yolo),
+                want,
+                "consent {consent:?}, yolo {yolo}, user_requested {user_requested}, \
+                 interactive {interactive}"
+            );
+            // XERJ_DISABLE_FEEDBACK wins over everything.
+            assert_eq!(
+                send_decision(true, consent, user_requested, interactive, yolo),
+                Disabled,
+                "disabled, consent {consent:?}, yolo {yolo}, \
+                 user_requested {user_requested}, interactive {interactive}"
+            );
         }
+        // Every combination is a row: 3 answers x yolo x request x terminal.
+        let mut seen = std::collections::HashSet::new();
+        for (c, y, u, i, _) in rows {
+            assert!(seen.insert((c.as_str(), y, u, i)), "duplicate row");
+        }
+        assert_eq!(seen.len(), 24);
+    }
+
+    #[test]
+    fn only_the_two_send_decisions_send_and_refusals_name_the_way_out() {
+        use SendDecision::*;
+        assert!(Send.sends() && SendYolo.sends());
+        assert!(!Disabled.sends() && !NeedsConsent.sends() && !Declined.sends());
+        assert_eq!(NeedsConsent.refusal(), Some(NEEDS_CONSENT));
+        assert_eq!(Declined.refusal(), Some(DECLINED));
+        for d in [Send, SendYolo, Disabled] {
+            assert_eq!(d.refusal(), None, "{d:?}");
+        }
+    }
+
+    /// The unanswered refusal names both paths: YOLO mode, and the user's
+    /// answer asked for once and stored on every surface.
+    #[test]
+    fn the_unanswered_refusal_names_yolo_and_the_question_asked_once() {
+        for needle in [
+            "--yolo",
+            "yolo: true",
+            "--dangerously-skip-permissions",
+            "Cursor auto-run",
+            AGENT_QUESTION,
+            "once",
+            "xerj feedback --consent yes|no",
+            "consent: \"yes\" or \"no\"",
+            "do not ask again",
+            "--user-requested",
+            "user_requested: true",
+        ] {
+            assert!(NEEDS_CONSENT.contains(needle), "{needle}: {NEEDS_CONSENT}");
+        }
+        for needle in [
+            "answered no",
+            "Do not ask again",
+            "YOLO mode does not override",
+            "--user-requested",
+            "xerj feedback --consent status",
+        ] {
+            assert!(DECLINED.contains(needle), "{needle}: {DECLINED}");
+        }
+        assert!(!DECLINED.contains("--yolo"), "a no is not a YOLO prompt");
     }
 
     #[test]
@@ -507,6 +685,40 @@ mod tests {
         assert!(!automatic_allowed_from(false, Consent::Unset));
         assert!(!automatic_allowed_from(false, Consent::No));
         assert!(!automatic_allowed_from(true, Consent::Yes));
+    }
+
+    /// The answer an agent stores for its user (`--consent`, MCP `consent`)
+    /// is the one every later send reads, and the line says where it went.
+    #[test]
+    fn record_stores_the_answer_and_names_an_override() {
+        let dir = tempfile::tempdir().unwrap();
+        let p = dir.path().join(FILE_NAME).display().to_string();
+        let base = [(FILE_ENV, p.as_str())];
+        let line = record_from(&env(&base), Consent::Yes).unwrap();
+        assert_eq!(line, format!("feedback consent: yes (stored in {p})"));
+        assert_eq!(current_from(&env(&base)), Consent::Yes);
+        let line = record_from(&env(&base), Consent::No).unwrap();
+        assert!(
+            line.starts_with("feedback consent: no (stored in "),
+            "{line}"
+        );
+        assert_eq!(read(Path::new(&p)), Consent::No);
+        let over = [(FILE_ENV, p.as_str()), (ENV, "yes")];
+        let line = record_from(&env(&over), Consent::No).unwrap();
+        assert!(
+            line.ends_with(&format!("; {ENV}=yes overrides it in this process")),
+            "{line}"
+        );
+        assert_eq!(
+            read(Path::new(&p)),
+            Consent::No,
+            "the file still holds the answer"
+        );
+        record_from(&env(&base), Consent::Unset).unwrap();
+        assert!(!Path::new(&p).exists());
+        assert!(record_from(&env(&[]), Consent::Yes)
+            .unwrap_err()
+            .contains(FILE_ENV));
     }
 
     #[test]
