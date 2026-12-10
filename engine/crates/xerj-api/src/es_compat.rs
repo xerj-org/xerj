@@ -24185,11 +24185,21 @@ async fn search_impl(
                     if !is_keyword {
                         continue;
                     }
-                    let Ok(sample_req) = xerj_query::parse_request(
+                    let Ok(mut sample_req) = xerj_query::parse_request(
                         &json!({"query": {"match_all": {}}, "size": 256}),
                     ) else {
                         continue;
                     };
+                    // #3764: through a filtered alias, sample only the
+                    // documents the alias admits, so the hint never names a
+                    // value the caller's alias cannot return.
+                    if let Some(filters) = parsed_alias_filters.get(*first) {
+                        let base = std::mem::replace(
+                            &mut sample_req.query,
+                            xerj_query::ast::QueryNode::MatchAll,
+                        );
+                        sample_req.query = apply_alias_filters(base, filters);
+                    }
                     let Ok(sample) = idx.search(&sample_req).await else {
                         continue;
                     };
@@ -24606,9 +24616,21 @@ async fn search_impl(
                     // them. Failures stay tolerated (a missing index or an
                     // unreadable segment contributes nothing), matching the
                     // old `if let Ok` swallowing.
+                    // #3764: a filtered-alias member folds only the documents
+                    // its alias admits, the same `filter` clauses the hits
+                    // fan-out ANDs on, so the counters describe the documents
+                    // the aggregation actually saw.
                     for idx_name in &index_names {
                         if let Ok(idx) = state.engine.get_index(idx_name) {
-                            idx.fold_match_sources(&fg_req.query, &mut |doc: &Value| {
+                            let filtered;
+                            let member_query = match parsed_alias_filters.get(*idx_name) {
+                                Some(filters) => {
+                                    filtered = apply_alias_filters(fg_req.query.clone(), filters);
+                                    &filtered
+                                }
+                                None => &fg_req.query,
+                            };
+                            idx.fold_match_sources(member_query, &mut |doc: &Value| {
                                 for acc in &mut accs {
                                     acc.fold_doc(doc);
                                 }
