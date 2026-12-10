@@ -8,15 +8,15 @@
   {
    "repo": "pdfstruct",
    "url": "https://github.com/nrupala/pdfstruct",
-   "sha": "91bc270d4c89bc841cfa68166361f1843433498a",
-   "licence": "author's permission (LICENSE at pin 91bc270d4c89: NOASSERTION; repository: Apache-2.0)",
+   "sha": "7707fb44bfefad3a6412bc2cee131e453f2c7f9c",
+   "licence": "author's permission (LICENSE at pin 7707fb44bfef: NOASSERTION; repository: Apache-2.0)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-29T10:57Z",
     "consent_receipt": "23f9d5ab6d4a",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-29T10:57Z (receipt 23f9d5ab6d4a); pinned to the default-branch head. LICENSE at pin 91bc270d4c89: NOASSERTION (repository: Apache-2.0); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-29T10:57Z (receipt 23f9d5ab6d4a); pinned to the default-branch head. LICENSE at pin 7707fb44bfef: NOASSERTION (repository: Apache-2.0); used with the author's permission, with attribution."
    }
   }
  ]
