@@ -8,15 +8,15 @@
   {
    "repo": "Hexora",
    "url": "https://github.com/khoadev-vn/Hexora",
-   "sha": "ab4728c020e3899b3124e91a3725dde6bdc78c3c",
-   "licence": "author's permission (LICENSE at pin ab4728c020e3: NOASSERTION; repository: NOASSERTION)",
+   "sha": "851bbddfd7c2b24462d05317b2c2ca2e7f80bea7",
+   "licence": "author's permission (LICENSE at pin 851bbddfd7c2: NOASSERTION; repository: NOASSERTION)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-15T09:32Z",
     "consent_receipt": "fc57273a2636",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-15T09:32Z (receipt fc57273a2636); pinned to the default-branch head. LICENSE at pin ab4728c020e3: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-15T09:32Z (receipt fc57273a2636); pinned to the default-branch head. LICENSE at pin 851bbddfd7c2: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
    }
   }
  ]

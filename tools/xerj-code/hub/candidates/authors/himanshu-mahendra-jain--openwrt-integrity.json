@@ -2,8 +2,8 @@
  "corpus": "himanshu-mahendra-jain--openwrt-integrity",
  "cloned_at": null,
  "status": "draft",
- "shelf": "CRYPTO",
- "domain": "an agent working on hash, hashing, openwrt queries this for how himanshu-mahendra-jain/openwrt-integrity implements it: Scripts to create known-good baselines and verify the integrity of OpenWrt routers (selected work: the project root)",
+ "shelf": "NET",
+ "domain": "an agent working on hash, openwrt, openwrt-router queries this for how himanshu-mahendra-jain/openwrt-integrity implements it: Bash scripts that record a known-good baseline of your OpenWrt routers over SSH and later report anything that changed, to detect tampering (selected work: the project root)",
  "repos": [
   {
    "repo": "openwrt-integrity",

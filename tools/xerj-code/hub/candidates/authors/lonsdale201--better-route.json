@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on PHP queries this for how Lonsdale201/better-route implements it: Lonsdale201/better-route (PHP) (selected work: src/Integration, tests, src/OpenApi)",
+ "domain": "an agent working on restapi, wordpress queries this for how Lonsdale201/better-route implements it: A thin PHP 8.3+ REST routing and resource library for WordPress (selected work: src/Integration, tests, src/OpenApi)",
  "repos": [
   {
    "repo": "better-route",
