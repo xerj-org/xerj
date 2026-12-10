@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 <!-- notes-exempt: #3194 (FACTS_API.md wording) #3685 #3698 #3707 (README and ROADMAP translations) - docs only -->
 <!-- notes-exempt: #3667 #3668 (test-only: deterministic lib tests, agg memory-budget tests) #3879 #3880 (rustfmt, clippy and a racy pdf timeout test; no behaviour change) #3659 (benchmark harness, no binary change) -->
 
-**rc.106: 195 merged pull requests since rc.105, 47 of them product
+**rc.106: 196 merged pull requests since rc.105, 47 of them product
 changes.** The rest are agent field reports, CLA signatures, translations
 and test or lint fixes. The theme of the release is the coding agent that
 has grep already: `xerj init` now writes where Claude Code reads, `xerj
