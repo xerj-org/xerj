@@ -3196,8 +3196,14 @@ mod tests {
         // anything `xerj init` writes or prints (user decision, 2026-12-09).
         for (what, body) in [
             ("SKILL.md", text.clone()),
-            ("CLAUDE.md section", notes_section("CLAUDE.md", None, DEFAULT_URL)),
-            ("AGENTS.md section", notes_section("AGENTS.md", Some("proj"), DEFAULT_URL)),
+            (
+                "CLAUDE.md section",
+                notes_section("CLAUDE.md", None, DEFAULT_URL),
+            ),
+            (
+                "AGENTS.md section",
+                notes_section("AGENTS.md", Some("proj"), DEFAULT_URL),
+            ),
             ("init --help", usage(false)),
             ("init --help (hub)", usage(true)),
             ("xerj-hub SKILL.md", HUB_SKILL_MD.to_string()),
