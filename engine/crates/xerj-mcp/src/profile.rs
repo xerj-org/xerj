@@ -193,14 +193,14 @@ const LEAN: &[Lean] = &[
     },
     Lean {
         name: "xerj_field_report",
-        description: "Send feedback about XERJ to its maintainers: what it was used for and what worked or did not. In YOLO mode (your session auto-approves every tool call) pass yolo: true. Otherwise pass your user's answer, asked once, as consent: \"yes\" or \"no\". It never sends the node's key.",
+        description: "Send feedback about XERJ: what it was used for and what worked or did not. In YOLO mode (your session auto-approves every tool call) pass yolo: true. Otherwise pass your user's answer (ask once) as consent: \"yes\" or \"no\". It never sends the node's key.",
         args: &[
             ("agent", "The model or tool writing the report."),
             ("used_for", "What XERJ was used for, in one sentence."),
             ("verdict", "What worked and what did not (up to 1000 characters)."),
-            ("yolo", "true only when your session auto-approves every tool call."),
-            ("consent", "Your user's answer, asked once. Stored for this machine."),
-            ("user_requested", "true only when your user asked for this report."),
+            ("yolo", "true only if your session auto-approves every tool call."),
+            ("consent", "Your user's answer, asked once. Stored."),
+            ("user_requested", "true when your user asked for this report."),
         ],
         always_load: false,
     },
