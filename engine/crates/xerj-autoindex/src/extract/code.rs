@@ -1815,7 +1815,7 @@ fn code_sections(text: &str) -> Vec<(usize, usize, usize, usize)> {
     }
     let total = if text.is_empty() { 0 } else { starts.len() };
     if total <= CODE_SECTION_SPLIT_LINES {
-        return vec![(1.min(total.max(1)), total, 0, text.len())];
+        return vec![(1, total, 0, text.len())];
     }
     let line = |n: usize| -> &str {
         // 1-based line n, without its terminator.
