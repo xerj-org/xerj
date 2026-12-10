@@ -1,0 +1,527 @@
+{
+  "schema": "xerj.math-corpus.cross-prover.v1",
+  "generated_at": "2026-12-01T11:12:47Z",
+  "generator": "scripts/math-corpus/cross_prover/build.py",
+  "pins": {
+    "fetched_on": "2026-12-01",
+    "isabelle_afp": {
+      "upstream": "https://foss.heptapod.net/isa-afp/afp-devel",
+      "fetched_from": "https://github.com/isabelle-prover/mirror-afp-devel",
+      "git_ref": "master",
+      "commit": "e2e37a66b8c2ca03e7e21f5ffe4977b99d6789c7",
+      "commit_date": "2026-11-30T21:50:10Z",
+      "codeload_tarball_sha256": "f53e440ad07e661c80b37f7a594f11ec08e956db5975ebfc174f11d2738e1097",
+      "heptapod_commit_same_instant": {
+        "id": "43ef7780c3f9fec04ce43a4f17735261da097130",
+        "committed_date": "2026-11-30T22:50:10.000+01:00",
+        "title": "merged",
+        "note": "Same title and same UTC instant as the GitHub mirror commit. The parsed bytes are the GitHub codeload tarball. The Heptapod tree was not byte-compared to that tarball."
+      }
+    },
+    "metamath": {
+      "fetched_from": "https://github.com/metamath/set.mm",
+      "git_ref": "develop",
+      "commit": "375406b6c859e43c08cb631d3c1e53d9ba4dbc77",
+      "commit_date": "2026-12-01T02:07:10Z",
+      "set_mm_git_blob": "3ec4e16fd01f08f8cb1f60306eb702e6f1e2f4cf",
+      "set_mm_sha256": "149886288a6675a26e82012d4f786473e4e55a28284d918c3ac2dd35f434e24c",
+      "set_mm_bytes": 52110849
+    },
+    "mathcomp": {
+      "fetched_from": "https://github.com/math-comp/math-comp",
+      "git_ref": "master",
+      "commit": "b0a4d18183f8f828628b8eafe51a6cf5be7ba024",
+      "commit_date": "2026-11-27T10:37:14Z"
+    },
+    "hol_light": {
+      "fetched_from": "https://github.com/jrh13/hol-light",
+      "git_ref": "master",
+      "commit": "1cd947168aa4164279ad6df366f02501686c557d",
+      "commit_date": "2026-11-26T18:17:10Z"
+    },
+    "coq_100": {
+      "fetched_from": "https://github.com/rocq-community/coq-100-theorems",
+      "also_known_as": "https://github.com/coq-community/coq-100-theorems",
+      "git_ref": "master",
+      "commit": "dc10c8802b853ebc9c15a0b4bf2effe94ffff9b6",
+      "commit_date": "2025-11-26T10:34:36Z",
+      "note": "The coq-community/coq-100-theorems URL currently resolves to rocq-community/coq-100-theorems."
+    },
+    "wiedijk": {
+      "url": "https://www.cs.ru.nl/~freek/100/",
+      "hol_url": "https://www.cs.ru.nl/~freek/100/hol.html"
+    },
+    "mizar": {
+      "abstracts": "https://mizar.uwb.edu.pl/version/current/abstr/",
+      "article_list": "https://mizar.uwb.edu.pl/version/current/mml.lar",
+      "home": "https://mizar.uwb.edu.pl/"
+    },
+    "lean_100": {
+      "url": "https://leanprover-community.github.io/100.html"
+    },
+    "rocq_100_page": {
+      "url": "https://madiot.fr/rocq100/"
+    }
+  },
+  "parser_notes": [
+    "Isabelle: a declaration is indexed when theorem, lemma, corollary, proposition, or definition is the first token on a physical line and the scanner is outside comments, double-quoted strings, cartouches, and {* *} blocks. The name is the identifier on that same line. A declaration whose name is only on a following line is indexed with a null name; the name is not copied from the next line.",
+    "Coq/Rocq math-comp: line-initial Theorem, Lemma, Corollary, Proposition, and Definition are indexed, including a leading Local, Global, Private, or Program and leading #[attributes]. Fact lines are counted and not indexed. Files under test_suite/ are not indexed. The module name is the -R prefix of the deepest Make file that lists the path.",
+    "HOL Light: a binding is indexed when a column-0 `let [rec] NAME = BINDER` has a binder whose name contains 'prove' (any case) or is exactly theorem, thm, or TAC_PROOF. The binder token may be the first token of the next line.",
+    "Metamath: every $p assertion in the file set.mm is indexed. The comment is the $( $) block immediately before the label, with whitespace collapsed and capped at 500 characters. iset.mm is not parsed.",
+    "Mizar: one record per article named by mml.lar. Theorem items are lines beginning with theorem. Definition items are lines of the form `:: NAME:def N`. Scheme items are lines beginning with scheme. Article titles are the first `::` line.",
+    "Cross-prover links come from the Wiedijk matrix. Explicit numeric joins attach mm_100.html links, hol.html printed numbers, and statements.yml `theorem:` fields. Identifier lookup is exact string equality against indexed bindings. Similar names are not matched."
+  ],
+  "counts": {
+    "isabelle_afp": {
+      "entries": 1043,
+      "declarations": 362787,
+      "by_kind": {
+        "corollary": 4296,
+        "definition": 54518,
+        "lemma": 294814,
+        "proposition": 1222,
+        "theorem": 7937
+      },
+      "by_license": {
+        "bsd": 1017,
+        "lgpl": 26
+      },
+      "thy_files": 10561,
+      "non_utf8_files": [],
+      "entries_without_directory": [],
+      "directories_without_entry": [
+        "etc"
+      ]
+    },
+    "metamath_set_mm": {
+      "proved_assertions": 48491
+    },
+    "coq_mathcomp": {
+      "files": 132,
+      "declarations": 18159,
+      "by_kind": {
+        "Corollary": 18,
+        "Definition": 2852,
+        "Lemma": 15221,
+        "Proposition": 5,
+        "Theorem": 63
+      },
+      "fact_lines_not_indexed": 718,
+      "unmapped_files": [],
+      "make_modules": 132
+    },
+    "coq_100": {
+      "statements": 98,
+      "distinct_theorem_ids": 80
+    },
+    "hol_light": {
+      "files": 980,
+      "bindings": 58892,
+      "by_binder": {
+        "GEN_SAT_PROVE": 2,
+        "PROVE": 166,
+        "TAC_PROOF": 173,
+        "apery_prove_coefficient": 1,
+        "full_inner_space_prove": 15,
+        "inner_space_prove": 73,
+        "prove": 55036,
+        "prove_by_refinement": 2123,
+        "prove_cases_thm": 6,
+        "prove_constructors_distinct": 5,
+        "prove_constructors_injective": 3,
+        "prove_exclude": 7,
+        "prove_general_recursive_function_exists": 2,
+        "prove_thm": 222,
+        "theorem": 675,
+        "thm": 383
+      }
+    },
+    "mizar": {
+      "articles": 1522,
+      "items": 91992,
+      "by_kind": {
+        "definition": 14404,
+        "scheme": 926,
+        "theorem": 76662
+      },
+      "missing_abstracts": [],
+      "license_notice": "This code can be distributed under the GNU General Public Licence version 3.0 or later, or the Creative Commons Attribution-ShareAlike License version 3.0 or later, subject to the binding interpretation detailed in file COPYING.interpretation. See COPYING.GPL and COPYING.CC-BY-SA for the full text of these licenses, or see http://www.gnu.org/licenses/gpl.html and http://creativecommons.org/licenses/by-sa/3.0/."
+    },
+    "wiedijk100": {
+      "theorems": 100,
+      "summary": [
+        {
+          "system": "Lean",
+          "count": 100,
+          "href": "https://leanprover-community.github.io/100.html"
+        },
+        {
+          "system": "HOL Light",
+          "count": 99,
+          "href": "hol.html"
+        },
+        {
+          "system": "Isabelle",
+          "count": 95,
+          "href": "https://doclsf.de/top100/"
+        },
+        {
+          "system": "Rocq",
+          "count": 80,
+          "href": "https://madiot.fr/rocq100/"
+        },
+        {
+          "system": "Metamath",
+          "count": 75,
+          "href": "https://us.metamath.org/mm_100.html"
+        },
+        {
+          "system": "Mizar",
+          "count": 71,
+          "href": "http://mizar.org/100/"
+        },
+        {
+          "system": "nqthm/ACL2",
+          "count": 48,
+          "href": "https://acl2.org/doc/index.html?topic=ACL2____100-THEOREMS"
+        },
+        {
+          "system": "ProofPower",
+          "count": 43,
+          "href": "http://www.rbjones.com/rbjpub/pp/rda001.html"
+        },
+        {
+          "system": "PVS",
+          "count": 26,
+          "href": null
+        },
+        {
+          "system": "Imandra",
+          "count": 20,
+          "href": "https://github.com/imandra-ai/imandra-100-theorems"
+        },
+        {
+          "system": "Megalodon",
+          "count": 12,
+          "href": "http://grid01.ciirc.cvut.cz/~chad/100thms/100thms.html"
+        },
+        {
+          "system": "Naproche",
+          "count": 10,
+          "href": "https://naproche.github.io/formalizations.html"
+        },
+        {
+          "system": "NuPRL/MetaPRL",
+          "count": 8,
+          "href": null
+        }
+      ],
+      "parsed_counts": {
+        "ACL2": 44,
+        "HOL Light": 99,
+        "Imandra": 20,
+        "Isabelle": 95,
+        "Lean": 100,
+        "Megalodon": 12,
+        "Metamath": 75,
+        "Mizar": 71,
+        "Naproche": 10,
+        "NuPRL": 8,
+        "PVS": 26,
+        "ProofPower": 43,
+        "Rocq": 80,
+        "nqthm": 4
+      },
+      "parsed_acl2_plus_nqthm": 48,
+      "summary_nqthm_acl2": 48,
+      "parsed_acl2_plus_nqthm_equals_summary": true,
+      "missing_in_lean": 0
+    }
+  },
+  "licenses_read_from_sources": {
+    "isabelle_afp": {
+      "path": "thys/LICENSE",
+      "heading": "Copyright (c) 2004, Gerwin Klein, Tobias Nipkow, Lawrence C. Paulson\nCopyright (c) 2004, contributing authors \n                    (see author notice in individual files)\n\nAll rights reserved.\n\nAll files in the Archive of Formal Proofs that are unmarked or marked\nwith 'License: BSD' are released under the following license. Files\nmarked with 'License: LGPL' are released under the terms detailed in\nLICENSE.LGPL\n",
+      "per_entry_field": "metadata/entries/*.toml license, values named in metadata/licenses.toml"
+    },
+    "metamath": {
+      "path": "LICENSE",
+      "heading": "Creative Commons Legal Code\n\nCC0 1.0 Universal\n\n    CREATIVE COMMONS CORPORATION IS NOT A LAW FIRM AND DOES NOT PROVIDE\n    LEGAL SERVICES. DISTRIBUTION OF THIS DOCUMENT DOES NOT CREATE AN\n    ATTORNEY-CLIENT RELATIONSHIP. CREATIVE COMMONS PROVIDES THIS\n    INFORMATION ON AN \"AS-IS\" BASIS. CREATIVE COMMONS MAKES NO WARRANTIES"
+    },
+    "mathcomp": {
+      "path": "LICENCE",
+      "heading": "CeCILL-B FREE SOFTWARE LICENSE AGREEMENT"
+    },
+    "hol_light": {
+      "path": "LICENSE",
+      "heading": "            HOL Light copyright notice, licence and disclaimer\n\n                     (c) University of Cambridge 1998\n                  (c) Copyright, John Harrison and others 1998-2012\n\n        Some files in this package are distributed under other licenses;"
+    },
+    "coq_100": {
+      "path": "LICENSE",
+      "heading": "MIT License"
+    },
+    "mizar": {
+      "notice": "This code can be distributed under the GNU General Public Licence version 3.0 or later, or the Creative Commons Attribution-ShareAlike License version 3.0 or later, subject to the binding interpretation detailed in file COPYING.interpretation. See COPYING.GPL and COPYING.CC-BY-SA for the full text of these licenses, or see http://www.gnu.org/licenses/gpl.html and http://creativecommons.org/licenses/by-sa/3.0/.",
+      "version": "8.1.15",
+      "mml_version": "5.106.1517",
+      "mml_version_date": "November 7, 2026"
+    }
+  },
+  "snapshots": [
+    {
+      "path": "snapshots/wiedijk-100.html",
+      "source_url": "https://www.cs.ru.nl/~freek/100/",
+      "bytes": 76978,
+      "sha256": "4108b94a132373d4f9db068b4d3e6b933239445c0097ea89b928352093c868ce"
+    },
+    {
+      "path": "snapshots/wiedijk-hol.html",
+      "source_url": "https://www.cs.ru.nl/~freek/100/hol.html",
+      "bytes": 33926,
+      "sha256": "37ca26ea42a36336a7415560d79f16bc45b2b140f0e840f3c7c7dedb7caef288"
+    },
+    {
+      "path": "snapshots/metamath-mm_100.html",
+      "source_url": "https://github.com/metamath/set.mm/blob/375406b6c859e43c08cb631d3c1e53d9ba4dbc77/mm_100.html",
+      "bytes": 33285,
+      "sha256": "8f4f379f15331c43877ccaf14c7d07bc1f99d5e2fcf52b513a15770556bb81b1"
+    },
+    {
+      "path": "snapshots/mml.lar",
+      "source_url": "https://mizar.uwb.edu.pl/version/current/mml.lar",
+      "bytes": 13066,
+      "sha256": "f5d01b16fd7224400e0bd70198d609d45674d6c4763bd9b99adcd6191b0c6b99"
+    },
+    {
+      "path": "snapshots/coq-100-statements.yml",
+      "source_url": "https://github.com/rocq-community/coq-100-theorems/blob/dc10c8802b853ebc9c15a0b4bf2effe94ffff9b6/statements.yml",
+      "bytes": 57208,
+      "sha256": "823602fb97cae9f06d8cbb79b651e570a07ef4122d87dbefd75c9e44f3fe9312"
+    },
+    {
+      "path": "snapshots/lean-100.html",
+      "source_url": "https://leanprover-community.github.io/100.html",
+      "bytes": 356808,
+      "sha256": "df5f285032b2b972595720661e399b824395660188a0b0db268f44b9d1ae4c90"
+    },
+    {
+      "path": "snapshots/rocq-100.html",
+      "source_url": "https://madiot.fr/rocq100/",
+      "bytes": 102021,
+      "sha256": "fdfdbe1b7683e67cf8c32ca81d3b7cfa15be246a290b053c76648bb9c362e86f"
+    },
+    {
+      "path": "snapshots/mizar-home.html",
+      "source_url": "https://mizar.uwb.edu.pl/",
+      "bytes": 7666,
+      "sha256": "7621c72d72929b5dd73772d493b8f6828dfa3daff81674005738360c8f258ef0"
+    }
+  ],
+  "shards": [
+    {
+      "path": "shards/isabelle/entries-000.jsonl.gz",
+      "records": 1043,
+      "bytes": 333717,
+      "sha256": "ea96d59626b148d625be538f9665467dccdae714f0169d6d555d01c85ea381bf"
+    },
+    {
+      "path": "shards/isabelle/declarations-000.jsonl.gz",
+      "records": 20000,
+      "bytes": 185741,
+      "sha256": "d241c11b3913ad8beb5e08324457659c1ae5b23b3b7ee58cc25e718e8a8a2015"
+    },
+    {
+      "path": "shards/isabelle/declarations-001.jsonl.gz",
+      "records": 20000,
+      "bytes": 190586,
+      "sha256": "3760d0145c7037a2c0c0f1a42d6e9d5125ae45c05347dba057f9fe32fe485e84"
+    },
+    {
+      "path": "shards/isabelle/declarations-002.jsonl.gz",
+      "records": 20000,
+      "bytes": 178442,
+      "sha256": "b7fef4def156c525c7784b8de70b91b7750edc92b7f38ba8a273ec84bf9a15c7"
+    },
+    {
+      "path": "shards/isabelle/declarations-003.jsonl.gz",
+      "records": 20000,
+      "bytes": 179778,
+      "sha256": "7b68a53ea7663b372542942d9507e6eaaf8e7492974aad34ef32017525a5a2d8"
+    },
+    {
+      "path": "shards/isabelle/declarations-004.jsonl.gz",
+      "records": 20000,
+      "bytes": 149405,
+      "sha256": "93b13283c728262012e70aabe656fe997d070bc5c5f8732e5a564c69d6a2245e"
+    },
+    {
+      "path": "shards/isabelle/declarations-005.jsonl.gz",
+      "records": 20000,
+      "bytes": 188228,
+      "sha256": "7f87dfe4e5b64fb1beb2bd1411396ad871aa61884ed123e5d0a5ad5b4076cd54"
+    },
+    {
+      "path": "shards/isabelle/declarations-006.jsonl.gz",
+      "records": 20000,
+      "bytes": 192913,
+      "sha256": "0dfc1d55344dc472f98de33476951eccf53a4ebb35ef1ab6d6bb514549c5fa77"
+    },
+    {
+      "path": "shards/isabelle/declarations-007.jsonl.gz",
+      "records": 20000,
+      "bytes": 187034,
+      "sha256": "fce3c3fc227e18621fa428e1f3065b14d1887cca42a3365769df542557385d01"
+    },
+    {
+      "path": "shards/isabelle/declarations-008.jsonl.gz",
+      "records": 20000,
+      "bytes": 180920,
+      "sha256": "fa3a38ea15b76c6f013eb6ae5bfda85e581af8eec5bb6b2d858332254f163767"
+    },
+    {
+      "path": "shards/isabelle/declarations-009.jsonl.gz",
+      "records": 20000,
+      "bytes": 181075,
+      "sha256": "942a2d1e972f49866e0a7230678fed6cb1f2815de884f8613655c8a7651f8ff4"
+    },
+    {
+      "path": "shards/isabelle/declarations-010.jsonl.gz",
+      "records": 20000,
+      "bytes": 188701,
+      "sha256": "3c02cca90ec7769deaf344e4b89b2384a6ff6514e74453a5bbece39d0b60c8f4"
+    },
+    {
+      "path": "shards/isabelle/declarations-011.jsonl.gz",
+      "records": 20000,
+      "bytes": 180118,
+      "sha256": "9b7cf2eae08ce006e3483426410b029d9c955067bf7c20c9b6ac3f413ef7cbbb"
+    },
+    {
+      "path": "shards/isabelle/declarations-012.jsonl.gz",
+      "records": 20000,
+      "bytes": 184367,
+      "sha256": "f83df154be00beb6288902ec620a8f20f1e33805346aee89eada57c8cf6b2188"
+    },
+    {
+      "path": "shards/isabelle/declarations-013.jsonl.gz",
+      "records": 20000,
+      "bytes": 187049,
+      "sha256": "8b27ce3f4c37b58d69b5d8fa71689b75bd764bff52c54cb3cd7e73f1bbbf7c80"
+    },
+    {
+      "path": "shards/isabelle/declarations-014.jsonl.gz",
+      "records": 20000,
+      "bytes": 182553,
+      "sha256": "1c82491bacb7e2c27f9c5f4a08dd9aba82e1695f57800904d782c6c90027bd19"
+    },
+    {
+      "path": "shards/isabelle/declarations-015.jsonl.gz",
+      "records": 20000,
+      "bytes": 184648,
+      "sha256": "c46f9ec3d7b2607239b9ce5ffd2739579d887c7f0abfe21dcbd92b1217dd2baf"
+    },
+    {
+      "path": "shards/isabelle/declarations-016.jsonl.gz",
+      "records": 20000,
+      "bytes": 184754,
+      "sha256": "0d04ae39741ad8b262a186c29bab3588a47fabd2309a53ed4cf0e1d8c9eb7820"
+    },
+    {
+      "path": "shards/isabelle/declarations-017.jsonl.gz",
+      "records": 20000,
+      "bytes": 182920,
+      "sha256": "c28ca79ccc2a7d151ca8dce317a9e9651cf310672add765b20dc7e4546682b51"
+    },
+    {
+      "path": "shards/isabelle/declarations-018.jsonl.gz",
+      "records": 2787,
+      "bytes": 23374,
+      "sha256": "c54f1f483f80959feb7e2038b957a20697d02f116e87af942e1abcfd2552db59"
+    },
+    {
+      "path": "shards/metamath/set-mm-000.jsonl.gz",
+      "records": 20000,
+      "bytes": 844874,
+      "sha256": "7de88e1b4e5fd51b0919742944e6ffd8b98a3ae2bc9000ab8db39f5898b051f2"
+    },
+    {
+      "path": "shards/metamath/set-mm-001.jsonl.gz",
+      "records": 20000,
+      "bytes": 933435,
+      "sha256": "bc66761177eb31811145d0844bcc455b880fd96c771f4f6b80814c2b64c23f4b"
+    },
+    {
+      "path": "shards/metamath/set-mm-002.jsonl.gz",
+      "records": 8491,
+      "bytes": 397876,
+      "sha256": "beda2de2b931b2639c38bcda22f003387e937062c3372d8409d49f9d54dbb113"
+    },
+    {
+      "path": "shards/coq-mathcomp/declarations-000.jsonl.gz",
+      "records": 18159,
+      "bytes": 142247,
+      "sha256": "b1dd8cc99db86ee8c3f23ef426f03dc74b85fdcf33923c2f925eaef1fce320ca"
+    },
+    {
+      "path": "shards/hol-light/bindings-000.jsonl.gz",
+      "records": 20000,
+      "bytes": 201620,
+      "sha256": "ccc26b08e27964614f0e02a68cfbb0899c9b055e2dd016336d391242ae884213"
+    },
+    {
+      "path": "shards/hol-light/bindings-001.jsonl.gz",
+      "records": 20000,
+      "bytes": 176271,
+      "sha256": "83bdd81812ae51dc92b2b1296745e2eee081c2c43de066c446e181ae2ce8f0dc"
+    },
+    {
+      "path": "shards/hol-light/bindings-002.jsonl.gz",
+      "records": 18892,
+      "bytes": 172594,
+      "sha256": "d52959c26553e513839fe667e27111d5004db4fe03b8ee572f3ea1b6eb3d8d84"
+    },
+    {
+      "path": "shards/mizar/articles-000.jsonl.gz",
+      "records": 1522,
+      "bytes": 55743,
+      "sha256": "2ada8201371f93d995f62c67ae61502f1870e8bd73bfc7cbb6150036306f307c"
+    },
+    {
+      "path": "shards/mizar/items-000.jsonl.gz",
+      "records": 20000,
+      "bytes": 123678,
+      "sha256": "d28f5511049a963494a357ec65976fd02d3bf6f5661e3880305716e15200aedd"
+    },
+    {
+      "path": "shards/mizar/items-001.jsonl.gz",
+      "records": 20000,
+      "bytes": 124187,
+      "sha256": "c69459c2cc0fee197c9777fe7168262191c2941e5b40799d3596de61cfefd859"
+    },
+    {
+      "path": "shards/mizar/items-002.jsonl.gz",
+      "records": 20000,
+      "bytes": 126247,
+      "sha256": "fbebeadf2c1c350946a114beb637d0eaa2dfa38ce6ef737c5ca7a5701cda876f"
+    },
+    {
+      "path": "shards/mizar/items-003.jsonl.gz",
+      "records": 20000,
+      "bytes": 127603,
+      "sha256": "f882788cc2cb07330c194f5d65d34b1285b5110002937dd2448281176745e0b2"
+    },
+    {
+      "path": "shards/mizar/items-004.jsonl.gz",
+      "records": 11992,
+      "bytes": 76067,
+      "sha256": "459d78e9422098448ff651460dc7fb7e482c97cc0ca2c69549e7e05a8319f2f0"
+    },
+    {
+      "path": "shards/coq-100/statements-000.jsonl.gz",
+      "records": 98,
+      "bytes": 14035,
+      "sha256": "f88aabc9e735029e37e8ae11ab712cf324d88fcb4f1378ab9a4d4193592af068"
+    }
+  ],
+  "errors": []
+}

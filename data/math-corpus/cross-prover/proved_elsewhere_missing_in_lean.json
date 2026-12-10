@@ -1,0 +1,17 @@
+{
+  "source_url": "https://www.cs.ru.nl/~freek/100/",
+  "lean_label": "Lean",
+  "elsewhere_labels": [
+    "HOL Light",
+    "Isabelle",
+    "Metamath",
+    "Mizar",
+    "Rocq"
+  ],
+  "rule": "Included when a Wiedijk list item has a formalization whose system label is Isabelle, Rocq, Metamath, HOL Light, or Mizar, and has no formalization whose system label is Lean. Labels are the text before the first comma on that line (or before the colon when there is no comma). Constructive lines, printed in italics on the page, still count. The page does not print a separate Lean 4 label.",
+  "rocq_page_phrase": "formalised in Rocq (formerly Coq)",
+  "lean_page_sentence": "Currently 100 of them are formalized in Lean, and 0 additional theorem(s) have just their statement formalized in Lean.",
+  "lean_page_example_mathlib4_href": "https://github.com/leanprover-community/mathlib4/blob/master/docs/100.yaml",
+  "count": 0,
+  "theorems": []
+}
