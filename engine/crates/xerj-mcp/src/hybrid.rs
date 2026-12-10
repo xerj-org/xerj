@@ -447,17 +447,47 @@ pub(crate) async fn fetch_vector_status(ctx: &Ctx, indices: &[&str]) -> Option<V
 /// coverage, BM25 alone 3/6, full vectors 5/6; top-1 0/6 at 0.2% against 2/6
 /// for BM25). `mode: "hybrid"` still asks it, and the reply says how much
 /// was embedded.
+///
+/// An index the node lists only because it is re-scanning ([`vectors_whole`])
+/// keeps its leg.
 pub(crate) fn backfilling_indices(status: &Value) -> HashSet<String> {
+    let per_index = status.get("indices");
     status
         .pointer("/totals/backfilling")
         .and_then(Value::as_array)
         .map(|a| {
             a.iter()
                 .filter_map(Value::as_str)
+                .filter(|name| !vectors_whole(per_index.and_then(|m| m.get(*name))))
                 .map(str::to_string)
                 .collect()
         })
         .unwrap_or_default()
+}
+
+/// `true` when an index's `_xerj_vectors` entry has an exact count with every
+/// semantic document embedded and nothing pending, whatever its `state`. The
+/// node lists an index in `totals.backfilling` whenever its state is not
+/// `complete`, and a complete index re-scans: once 60 s after every all-clear
+/// pass, so on every node start. During that pass its state is `scanning`
+/// while its counts are the last pass's (exact, nothing pending). Leaving it
+/// out dropped the code index's semantic leg for the whole pass, 135 s from a
+/// minute after a restart (ax-docs, 6,509 documents, under queries): on the
+/// 55 hybrid-shaped code prompts of the rg gate's dev set, prefetch top-1 fell
+/// from .56 to .45 and top-10 from .87 to .74 while the reply said "vectors
+/// 100% backfilled". A write makes `docs_pending` non-zero and the first pass
+/// after a start has no exact count, so both still leave the index out.
+fn vectors_whole(status: Option<&Value>) -> bool {
+    let Some(st) = status else {
+        return false;
+    };
+    let n = |k: &str| st.get(k).and_then(Value::as_u64);
+    st.get("counts_exact").and_then(Value::as_bool) == Some(true)
+        && n("docs_pending") == Some(0)
+        && matches!(
+            (n("docs_with_vectors"), n("semantic_docs")),
+            (Some(with), Some(semantic)) if with >= semantic
+        )
 }
 
 /// [`fetch_vector_coverage`]'s reading of the response.
@@ -891,6 +921,31 @@ mod tests {
         assert_eq!(
             without_lexical(groups, &backfilling_indices(&partial)),
             vec![("body".to_string(), vec!["ax-docs".to_string()])]
+        );
+    }
+
+    #[test]
+    fn a_whole_index_rescanning_keeps_its_semantic_leg() {
+        // ax-docs: the pass 60 s after an all-clear (every node start runs
+        // one); ax-new: the first pass after a start (no exact count yet);
+        // ax-mid: vectors still being computed; ax-old: no per-index entry.
+        let status = json!({
+            "indices": {
+                "ax-docs": {"mode": "deferred", "state": "scanning", "counts_exact": true,
+                    "semantic_docs": 6509, "docs_with_vectors": 6509, "docs_pending": 0},
+                "ax-new": {"mode": "deferred", "state": "scanning", "counts_exact": false,
+                    "semantic_docs": 0, "docs_with_vectors": 0, "docs_pending": 0},
+                "ax-mid": {"mode": "deferred", "state": "embedding", "counts_exact": true,
+                    "semantic_docs": 100, "docs_with_vectors": 40, "docs_pending": 60},
+                "ax-wait": {"mode": "deferred", "state": "scanning", "counts_exact": true,
+                    "semantic_docs": 101, "docs_with_vectors": 100, "docs_pending": 1}
+            },
+            "totals": {"semantic_docs": 6710, "docs_with_vectors": 6649, "docs_pending": 61,
+                "backfilling": ["ax-docs", "ax-mid", "ax-new", "ax-old", "ax-wait"]}
+        });
+        assert_eq!(
+            backfilling_indices(&status),
+            HashSet::from(["ax-mid", "ax-new", "ax-old", "ax-wait"].map(str::to_string))
         );
     }
 
