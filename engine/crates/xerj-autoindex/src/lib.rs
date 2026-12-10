@@ -72,14 +72,14 @@ pub mod source;
 pub mod sources;
 mod stage;
 pub mod staleness;
-pub mod tinygrep;
-pub mod tiny;
 pub mod state;
 pub mod status_cli;
 mod sync;
 mod sync_executor;
 #[cfg(test)]
 mod test_loopback;
+pub mod tiny;
+pub mod tinygrep;
 pub mod vecimport;
 pub mod walk;
 pub mod watch;
