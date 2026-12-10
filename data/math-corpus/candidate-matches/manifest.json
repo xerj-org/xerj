@@ -1,0 +1,47 @@
+{
+  "candidate_links": 41367,
+  "kind": "candidate-matches",
+  "mathlib_commit": "02a839bc624a28155c9f37ede1e7945c955633f4",
+  "records": 11187,
+  "shards": [
+    {
+      "bytes": 282857,
+      "file": "shards/part-000.jsonl.gz",
+      "records": 2000,
+      "sha256": "dcccd63fc01f6e66e9aa7237d32172a51b540d3e6b7b8088e32a94d77afea85a"
+    },
+    {
+      "bytes": 260891,
+      "file": "shards/part-001.jsonl.gz",
+      "records": 2000,
+      "sha256": "6d54f7c516adfb1420c998adece161692157eff6e7480d4b682527e3bd26caee"
+    },
+    {
+      "bytes": 249366,
+      "file": "shards/part-002.jsonl.gz",
+      "records": 2000,
+      "sha256": "07998df31b9376d51bd5c7ae388edf650b2f3140f660ce59f50c601cf48c65dc"
+    },
+    {
+      "bytes": 253698,
+      "file": "shards/part-003.jsonl.gz",
+      "records": 2000,
+      "sha256": "805cd734b42bce7c35ef4231ee9b2ff3ec5b67fd09d6ab495813f7d6bb59e6d3"
+    },
+    {
+      "bytes": 242549,
+      "file": "shards/part-004.jsonl.gz",
+      "records": 2000,
+      "sha256": "d32635c6085ef89cc6334729fad5a0211294694d51c4271d88a55084c90fbe88"
+    },
+    {
+      "bytes": 144522,
+      "file": "shards/part-005.jsonl.gz",
+      "records": 1187,
+      "sha256": "15fb86cd27402d4b0898771046cbae0073345767513434484bdcb3a11e0940d5"
+    }
+  ],
+  "status": "candidate",
+  "threshold": 22.0,
+  "top_k": 5
+}

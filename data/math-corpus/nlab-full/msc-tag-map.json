@@ -1,0 +1,89 @@
+{
+  "matches": [
+    {
+      "candidate_codes": [
+        "14-XX"
+      ],
+      "code": "14-XX",
+      "msc_text": "Algebraic geometry",
+      "tag": "algebraic geometry"
+    },
+    {
+      "candidate_codes": [
+        "05-XX"
+      ],
+      "code": "05-XX",
+      "msc_text": "Combinatorics",
+      "tag": "combinatorics"
+    },
+    {
+      "candidate_codes": [
+        "68-XX"
+      ],
+      "code": "68-XX",
+      "msc_text": "Computer science",
+      "tag": "computer science"
+    },
+    {
+      "candidate_codes": [
+        "46-XX"
+      ],
+      "code": "46-XX",
+      "msc_text": "Functional analysis",
+      "tag": "functional analysis"
+    },
+    {
+      "candidate_codes": [
+        "51-XX"
+      ],
+      "code": "51-XX",
+      "msc_text": "Geometry",
+      "tag": "geometry"
+    },
+    {
+      "candidate_codes": [
+        "55P99",
+        "55Pxx"
+      ],
+      "code": "55Pxx",
+      "msc_text": "Homotopy theory",
+      "tag": "homotopy theory"
+    },
+    {
+      "candidate_codes": [
+        "57K10"
+      ],
+      "code": "57K10",
+      "msc_text": "Knot theory",
+      "tag": "knot theory"
+    },
+    {
+      "candidate_codes": [
+        "03C99",
+        "03Cxx"
+      ],
+      "code": "03Cxx",
+      "msc_text": "Model theory",
+      "tag": "model theory"
+    },
+    {
+      "candidate_codes": [
+        "00A79"
+      ],
+      "code": "00A79",
+      "msc_text": "Physics",
+      "tag": "physics"
+    },
+    {
+      "candidate_codes": [
+        "03B38"
+      ],
+      "code": "03B38",
+      "msc_text": "Type theory",
+      "tag": "type theory"
+    }
+  ],
+  "rule": "A category tag is mapped only when its normalized text equals an MSC 2020 text or description. Branch codes (-XX) win over a general class (xx). Two specific codes with no general class map to null. Tags on one page that resolve to different codes leave msc_guess null.",
+  "source_sha256": "f7c889354c202551fe01f89bad2ae95ccadec4c57ac1f6f9de38bbd658d3c78c",
+  "source_url": "https://msc2020.org/MSC_2020.csv"
+}
