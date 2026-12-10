@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on audio-converter, avalonia, batch-conversion queries this for how KnifeLemon/Filee implements it: Free, open-source file converter. Convert 263 formats offline by drag & drop \u2014 images, PDF, Word, Excel, PowerPoint, HWP/HWPX, video, audio, (selected work: tests, src/Filee.Engines, src/Filee.Core)",
+ "domain": "an agent working on audio-converter, avalonia, batch-conversion queries this for how KnifeLemon/Filee implements it: Free, open-source file converter. Convert 300+ formats offline by drag & drop \u2014 images, PDF, Word, Excel, PowerPoint, HWP/HWPX, video, audio (selected work: tests, src/Filee.Engines, src/Filee.Core)",
  "repos": [
   {
    "repo": "Filee",
