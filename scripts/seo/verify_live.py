@@ -75,6 +75,7 @@ from __future__ import annotations
 import argparse
 import concurrent.futures
 import hashlib
+import http.client
 import json
 import pathlib
 import re
@@ -158,7 +159,11 @@ def _fetch(url: str, timeout: int) -> tuple[int, bytes, str | None]:
     except urllib.error.HTTPError as e:
         # A 3xx reaches here because _NoRedirect refuses to follow it; the
         # Location header is the useful part of the report.
-        body = e.read()
+        try:
+            with e:
+                body = e.read()
+        except (OSError, http.client.HTTPException) as read_error:
+            return 0, b"", f"HTTP {e.code} body: {type(read_error).__name__}: {read_error}"
         loc = e.headers.get("Location")
         if loc and 300 <= e.code < 400:
             return e.code, body, f"redirects to {loc}"
