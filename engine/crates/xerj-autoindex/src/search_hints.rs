@@ -2,6 +2,9 @@
 //! Host contract: https://code.claude.com/docs/en/hooks#pretooluse-decision-control.
 //! Gemini: https://geminicli.com/docs/hooks/reference/#aftertool (milliseconds).
 //! Return additionalContext only: never permissionDecision, updatedInput or exit 2.
+//! Claude Code builds without a Grep tool search through Bash (`rg`, `grep`,
+//! `find`), so the Claude matcher includes Bash and [`bash_searches`] decides,
+//! before any file or network I/O, whether a command is a search at all.
 use anyhow::{ensure, Context, Result};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -69,6 +72,62 @@ impl Host {
     }
 }
 
+/// True when a Bash command line runs a file-search tool at the head of a
+/// pipeline: `rg`, `grep` (`egrep`, `fgrep`), `find`, `fd`, `ag`, `ack`,
+/// `git grep`. A `grep` that only filters another command's output
+/// (`cargo test | grep FAILED`) is not a search of the folder and does not
+/// count. Only command words are read; no argument is kept, sent or stored.
+/// Quoting is followed far enough that a `|` inside a pattern does not split.
+fn bash_searches(command: &str) -> bool {
+    fn head_searches(segment: &str) -> bool {
+        let mut words = segment.split_whitespace().skip_while(|w| {
+            w.contains('=') || matches!(*w, "command" | "sudo" | "time" | "exec" | "nice")
+        });
+        let Some(word) = words.next() else {
+            return false;
+        };
+        match word.rsplit('/').next().unwrap_or(word) {
+            "rg" | "grep" | "egrep" | "fgrep" | "find" | "fd" | "ag" | "ack" => true,
+            "git" => words.find(|w| !w.starts_with('-')) == Some("grep"),
+            _ => false,
+        }
+    }
+    let mut segment = String::new();
+    let mut piped = false;
+    let mut quote = None;
+    let mut chars = command.chars().peekable();
+    while let Some(c) = chars.next() {
+        if let Some(q) = quote {
+            if c == q {
+                quote = None;
+            }
+            continue;
+        }
+        let next_piped = match c {
+            '\'' | '"' => {
+                quote = Some(c);
+                continue;
+            }
+            '|' => chars.next_if_eq(&'|').is_none(),
+            '&' => {
+                chars.next_if_eq(&'&');
+                false
+            }
+            ';' | '\n' | '(' | ')' | '{' | '}' | '`' => false,
+            _ => {
+                segment.push(c);
+                continue;
+            }
+        };
+        if !piped && head_searches(&segment) {
+            return true;
+        }
+        segment.clear();
+        piped = next_piped;
+    }
+    !piped && head_searches(&segment)
+}
+
 #[cfg(test)]
 const DIRECTORY: &str = Host::Claude.directory();
 #[cfg(test)]
@@ -94,7 +153,7 @@ fn group(host: Host, project: &Path, binary: &Path) -> Result<Value> {
         "control characters in hook paths"
     );
     let (matcher, timeout) = match host {
-        Host::Claude => ("Grep|Glob|Read", 2),
+        Host::Claude => ("Grep|Glob|Read|Bash", 2),
         // Gemini regex matchers are unanchored by default. Do not match MCP tools.
         Host::Gemini => ("^(grep_search|search_file_content|glob|read_file)$", 2000),
     };
@@ -420,6 +479,25 @@ fn probe(config: &Config) -> Result<Option<String>> {
     ))
 }
 
+/// This folder's prefix in the catalog of the loopback node at `url`, for the
+/// section `xerj init` writes. `None` on any failure (no node, not loopback,
+/// not indexed, ambiguous ownership): the same test the hint itself passes.
+pub(crate) fn indexed_prefix_of(project: &Path, url: &str) -> Option<String> {
+    loopback(url).ok()?;
+    let config = Config {
+        version: 1,
+        enabled: true,
+        project: project.canonicalize().ok()?,
+        url: reqwest::Url::parse(url)
+            .ok()?
+            .as_str()
+            .trim_end_matches('/')
+            .into(),
+        group: Value::Null,
+    };
+    probe(&config).ok().flatten()
+}
+
 fn handle(host: Host, project: &Path, input: &[u8]) -> Result<Option<Value>> {
     handle_with(host, project, input, probe)
 }
@@ -435,9 +513,19 @@ fn handle_with(
     );
     let event: Value = serde_json::from_slice(input)?;
     ensure!(event["hook_event_name"] == host.event(), "wrong event");
-    let tool = host
-        .tool(event["tool_name"].as_str().context("missing tool")?)
-        .context("unmatched tool")?;
+    let name = event["tool_name"].as_str().context("missing tool")?;
+    let tool = if host == Host::Claude && name == "Bash" {
+        // Decided from the command word alone, before any file or network I/O:
+        // every other Bash call leaves here.
+        let command = event
+            .pointer("/tool_input/command")
+            .and_then(Value::as_str)
+            .context("missing command")?;
+        ensure!(bash_searches(command), "not a search command");
+        "Grep"
+    } else {
+        host.tool(name).context("unmatched tool")?
+    };
     let sid = event["session_id"]
         .as_str()
         .filter(|s| !s.is_empty() && s.len() <= 256)
@@ -482,7 +570,7 @@ fn handle_with(
     let output = prefix.map(|prefix| {
         session.last_hint = Some(session.calls);
         json!({"hookSpecificOutput":{"hookEventName":host.event(), "additionalContext":format!(
-            "This folder has an indexed XERJ corpus: try `xerj search --prefix {prefix} --url {endpoint} \"<words>\"` or `xerj def --prefix {prefix} --url {endpoint} \"<symbol>\"` for cited passages.")}})
+            "This folder is indexed by XERJ. When you do not know the file or the exact name, `xerj search --prefix {prefix} --url {endpoint} \"<2-4 keywords>\"` ranks passages with file:line and `xerj def --prefix {prefix} --url {endpoint} <symbol>` finds a definition; grep is right for an exact string.")}})
     });
     atomic(&path, &encode(&counters)?)?;
     Ok(output)

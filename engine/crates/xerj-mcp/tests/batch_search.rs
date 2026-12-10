@@ -278,13 +278,13 @@ async fn batch_accepts_fifty_and_budget_never_loses_an_item() {
         .unwrap()
         .iter()
         .all(|r| r["status"] == "hits"));
-    use unicode_segmentation::UnicodeSegmentation;
+    // A token is 4 bytes of the response, rounded up.
     assert!(
         result["content"][0]["text"]
             .as_str()
             .unwrap()
-            .unicode_words()
-            .count()
+            .len()
+            .div_ceil(4)
             <= 3000
     );
 }
@@ -366,7 +366,6 @@ async fn batch_exact_identifier_is_not_a_prefix_or_token_match_on_a_real_node() 
 
 #[tokio::test]
 async fn binding_budget_counts_omitted_hits_and_keeps_the_first_citation() {
-    use unicode_segmentation::UnicodeSegmentation;
     let response = json!({"responses":[{"hits":{"hits":[
         {"_index":"docs","_id":"first","_source":{"body":"evidence ".repeat(400)}},
         {"_index":"docs","_id":"second","_source":{"body":"evidence ".repeat(400)}}
@@ -376,8 +375,8 @@ async fn binding_budget_counts_omitted_hits_and_keeps_the_first_citation() {
     for hit in skeleton["results"][0]["hits"].as_array_mut().unwrap() {
         hit.as_object_mut().unwrap().remove("hit");
     }
-    skeleton["_token_budget"] = json!({"tokenizer":"standard-uax29-words","max_tokens":0});
-    // Add an immutable error outcome so the envelope is above the 32-word
+    skeleton["_token_budget"] = json!({"tokenizer":"bytes-div-4","max_tokens":0});
+    // Add an immutable error outcome so the envelope is above the 32-token
     // floor; choose a budget that fits all outcomes but not both citations.
     args["queries"]
         .as_array_mut()
@@ -387,7 +386,7 @@ async fn binding_budget_counts_omitted_hits_and_keeps_the_first_citation() {
     let mut error = invalid["results"][0].clone();
     error["position"] = json!(1);
     skeleton["results"].as_array_mut().unwrap().push(error);
-    let limit = skeleton.to_string().unicode_words().count() - 1;
+    let limit = skeleton.to_string().len().div_ceil(4) - 1;
     assert!(limit >= 32);
     args["max_tokens"] = json!(limit);
     let result = fixture(response, args).await;
@@ -404,8 +403,8 @@ async fn binding_budget_counts_omitted_hits_and_keeps_the_first_citation() {
         result["content"][0]["text"]
             .as_str()
             .unwrap()
-            .unicode_words()
-            .count()
+            .len()
+            .div_ceil(4)
             <= limit
     );
 }

@@ -33,7 +33,7 @@ pub(crate) const BATCH_TIME_BUDGET_MS: u64 = 25_000;
 pub(crate) fn spec() -> Value {
     json!({
         "name":"xerj_batch_search",
-        "description": "Search 1..50 IDs or questions in one call, in input order. Shares the CLI xerj batch-search adapter. Each result has its zero-based position, optional caller key, and status hits, abstain (only a complete empty search), or error. Hits carry citations: index/id plus file/line or record locator when available. This retrieves evidence, not generated answers or calibrated confidence. Use identifier plus an explicitly keyword-mapped field for exact IDs; query takes plain text or an ES query clause. One bad item never discards its siblings; identical inputs remain separate. The batch shares one 25 s time budget; an item it does not reach fails alone as search_incomplete. Uses one _msearch request, plus at most one mapping read; a response over 32 MiB is retried in halves, and an item still over it alone fails alone. Omitted or null max_tokens defaults to 8000 UAX #29 words and caps the entire successful JSON response using StandardTokenizer UAX #29 words, not BPE. Budgeting removes raw hit bodies, then extra hits, retaining each item's status and at least one citation per matched item. If that minimum cannot fit, returns an actionable tool error, never truncated JSON or a false abstention. Errors are not truncated.",
+        "description": "Search 1..50 IDs or questions in one call, in input order. Shares the CLI xerj batch-search adapter. Each result has its zero-based position, optional caller key, and status hits, abstain (only a complete empty search), or error. Hits carry citations: index/id plus file/line or record locator when available. This retrieves evidence, not generated answers or calibrated confidence. Use identifier plus an explicitly keyword-mapped field for exact IDs; query takes plain text or an ES query clause. One bad item never discards its siblings; identical inputs remain separate. The batch shares one 25 s time budget; an item it does not reach fails alone as search_incomplete. Uses one _msearch request, plus at most one mapping read; a response over 32 MiB is retried in halves, and an item still over it alone fails alone. Omitted or null max_tokens defaults to 4000 and caps the entire successful JSON response, a token counted as 4 UTF-8 bytes (an estimate of model tokens, not a tokenizer). Budgeting removes raw hit bodies, then extra hits, retaining each item's status and at least one citation per matched item. If that minimum cannot fit, returns an actionable tool error, never truncated JSON or a false abstention. Errors are not truncated.",
         "inputSchema":{
             "type":"object", "additionalProperties":false,
             "properties":{
@@ -53,7 +53,7 @@ pub(crate) fn spec() -> Value {
                 "prefix":{"type":"string","description":"Autoindex prefix, e.g. project searches project-*. Cannot combine with index."},
                 "size":{"type":"integer","minimum":1,"maximum":50,"default":3,"description":"Maximum hits per item."},
                 "include_vectors":vectors::arg_schema(),
-                "max_tokens":{"type":"integer","minimum":32,"default":token_budget::DEFAULT_MAX_TOKENS,"description":format!("Whole-response budget counted with {} (not BPE or a byte cap); minimum 32. Omitted or null defaults to 8000 words; pass a larger integer for more. A successful response NEVER exceeds it. Preserves ordered item outcomes and at least one citation per matched item, removing raw bodies first. Refuses if that minimum cannot fit; split the batch or increase the budget. Errors are outside this budget.", token_budget::TOKENIZER_NAME)}
+                "max_tokens":{"type":"integer","minimum":32,"default":token_budget::DEFAULT_JSON_MAX_TOKENS,"description":format!("Whole-response budget; a token is counted as {}; minimum 32. Omitted or null defaults to 4000; pass a larger integer for more. A successful response NEVER exceeds it. Preserves ordered item outcomes and at least one citation per matched item, removing raw bodies first. Refuses if that minimum cannot fit; split the batch or increase the budget. Errors are outside this budget.", token_budget::TOKENIZER_NAME)}
             },"required":["queries"]
         }
     })
@@ -132,12 +132,6 @@ pub(super) fn envelope(args: &Value) -> Result<Batch<'_>, String> {
     known_keys(args, ENVELOPE_KEYS)?;
     if args.to_string().len() > MAX_INPUT_BYTES {
         return Err("batch input exceeds 1 MiB; split it into smaller batches".into());
-    }
-    if args
-        .get("index")
-        .is_some_and(|v| !v.is_string() && !v.is_null())
-    {
-        return Err("`index` must be a string".into());
     }
     let index = search_index(args)?;
     let queries = args
@@ -500,13 +494,17 @@ fn budget(mut response: Value, limit: Option<usize>) -> Result<String, String> {
                 .unwrap()
                 .remove("hit")
             {
-                // JSON punctuation separates fields into word boundaries. Count
-                // just the removed subtree rather than serializing a 32 MiB
-                // response once for every hit. Final serialization is checked.
+                // Count just the removed subtree rather than serializing a
+                // 32 MiB response once for every hit. That estimate rounds
+                // per subtree, so the crossing is measured on the whole
+                // response before it is trusted.
                 used = used.saturating_sub(count(&json!({"hit":hit})));
             }
             if used <= limit {
-                return checked_budget(&response, limit);
+                used = count(&response);
+                if used <= limit {
+                    return checked_budget(&response, limit);
+                }
             }
         }
     }
@@ -524,12 +522,15 @@ fn budget(mut response: Value, limit: Option<usize>) -> Result<String, String> {
             let omitted = response["results"][i]["hits_omitted"].as_u64().unwrap_or(0);
             response["results"][i]["hits_omitted"] = json!(omitted + 1);
             if used <= limit {
-                return checked_budget(&response, limit);
+                used = count(&response);
+                if used <= limit {
+                    return checked_budget(&response, limit);
+                }
             }
         }
     }
     let minimum = token_budget::count_tokens(&response.to_string());
-    Err(format!("max_tokens {limit} cannot preserve every item outcome and one citation per matched item; this response needs at least {minimum} UAX #29 words. Increase max_tokens or split the batch. Nothing was written."))
+    Err(format!("max_tokens {limit} cannot preserve every item outcome and one citation per matched item; this response needs at least {minimum} tokens (4 bytes each). Increase max_tokens or split the batch. Nothing was written."))
 }
 
 fn checked_budget(response: &Value, limit: usize) -> Result<String, String> {

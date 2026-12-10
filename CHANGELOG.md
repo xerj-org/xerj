@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- **Inside an indexed folder, a bare question shows that folder's passages first (#3872).** Run in (or under) a folder `xerj autoindex` or `xerj ask <folder>` has indexed, `xerj "<question>"` and `xerj ask "<question>"` with no option but `--url` now print the top 3 local passages and the line `answered from: local index <prefix>-* (<folder>)`, then the hub's answer unchanged, so the last line is still the hub's. Before, the hub alone answered. When the hub has no answer (exit 1, 4 or 6) the local block is the answer: exit 0, the hub's output goes to stderr, and the last line is the local one. A script that re-ran on exit 4 with `--corpus` no longer sees 4 there. Any other hub failure keeps its exit code: 2 usage, 3 a pack failed verification, 5 no hub key. `xerj ask --hub "<question>"` asks the hub alone. `--json` (bare or `xerj ask --json`) still asks the hub alone and prints the hub Answer object with the same keys as before. `xerj ask <folder> "<question>"` now ends stdout with the same `answered from: local index …` line (it used to end with the `N passage(s) … Cite …` line); with `--json` stdout is still the search response and that line goes to stderr. The line also names any other indexed folder the same prefix pattern holds. An unchanged folder is no longer reindexed: `xerj ask <folder>` checks for edited, added or removed files and answers from the existing index (`--no-reindex` skips the check, `--fresh` rebuilds), and it reuses the prefix the folder is already indexed under instead of building a new `ask-*` index. `xerj search` and `xerj def` now exit 1 when nothing matched (they exited 0 unless the prefix was missing); `xerj search --json` on a miss still exits 0.
+
 - **A refused thread no longer aborts the node at the last ten std spawn sites (#1122, #3750).** Creating or restoring a database source at the thread or memory limit used to abort the node (`Builder::spawn(..).expect(..)`). Now the source shows `state: error` with a message, and the node stays up. Hybrid search legs, the `.seg`/`.sidx` and batch fsync helpers, the trash reaper, three child reapers, the autoindex search helpers and the per-folder skill watches now start through `xerj_common::thread_spawn`. When a thread is refused, the work runs on the calling thread, is left to the boot sweep, or is reported, depending on the site. Under the memory gate, hybrid legs run one after another. `engine/clippy.toml` makes the four std spawns a clippy error so they cannot come back.
 - **Snapshot restore verifies before it replaces anything (#3745).** A
   snapshot now records the size and SHA-256 of every file in
@@ -90,6 +92,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   The count is read from the receiving node's applied in-sync set, which can
   briefly lag the raft log; the primary does not check it again, and the
   primary itself is counted without a probe.
+
+### Changed
+
+- **MCP: compact text answers, a 10-tool default list, and token-like
+  budgets (#3873).** This changes the default output of an existing MCP
+  setup; scripts that parse `xerj_search` / `xerj_def` replies need the
+  upgrade note below.
+  - A plain-words `xerj_search` or `xerj_def` call now answers in compact
+    text: `path:line [kind]` and a short passage for the 5 best files, each
+    file once, then a count line. No match reads `no match in <prefix>-*
+    for: ...` (`no definition in ...` for `xerj_def`). A `query_dsl` search,
+    `_source`, `judge`, and a search over a record (non-file) index still
+    answer in JSON. `format`
+    selects `compact` (default), `meatl`, `meatl_passage` or `json`.
+  - `tools/list` serves 10 tools instead of 25: `xerj_search`, `xerj_def`,
+    `xerj_status`, `xerj_map`, `xerj_memory_store`, `xerj_memory_recall`,
+    `xerj_field_report` and the three `xerj_hub_*` tools (when a hub key is
+    present), with short descriptions and only first-call arguments. The
+    other 15 are not listed but still answer a `tools/call`, so a cached
+    tool list keeps working.
+  - `max_tokens` counts a token as 4 UTF-8 bytes (an estimate of model
+    tokens, not a tokenizer) instead of a UAX #29 word. Defaults: 1,000 for
+    a compact text answer and for `xerj_code_search`; 4,000 for JSON
+    (`format: "json"`, the semantic, vector, hybrid, memory and batch tools,
+    `xerj batch-search`). The previous default was 8,000 words.
+  - Upgrade note: to get the old JSON reply, pass `"format": "json"` to
+    `xerj_search` / `xerj_def`. To list every tool with its full schema,
+    start the server with `xerj mcp --tools all` or set
+    `XERJ_MCP_TOOLS=all` (`1`/`true` also work; an unknown value is refused
+    and the error names the flag or variable). Pass `max_tokens` to restore
+    a larger budget.
 
 ## [1.0.0-rc.105] - 2026-11-23
 

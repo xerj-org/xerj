@@ -84,24 +84,52 @@ async fn seed(client: &reqwest::Client, url: &str) {
     assert!(r.status().is_success(), "flush {index}");
 }
 
-async fn ranked_paths(url: &str, query: &str) -> Vec<String> {
+async fn answer(url: &str, arguments: Value) -> String {
     let msg = json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
-                     "params": {"name": "xerj_search", "arguments": {"query": query}}});
+                     "params": {"name": "xerj_search", "arguments": arguments}});
     let resp = xerj_mcp::handle_message_for_test(url, None, msg)
         .await
         .expect("a request gets a response");
-    let text = resp["result"]["content"][0]["text"]
+    assert_eq!(resp["result"]["isError"], false, "{resp}");
+    resp["result"]["content"][0]["text"]
         .as_str()
-        .unwrap_or_else(|| panic!("no text content: {resp}"));
-    let body: Value =
-        serde_json::from_str(text).unwrap_or_else(|e| panic!("{e}: not JSON: {text}"));
-    body["hits"]["hits"]
+        .unwrap_or_else(|| panic!("no text content: {resp}"))
+        .to_string()
+}
+
+/// The ranked files of the default answer: compact text, one `─── path:line`
+/// header per file. The raw JSON (`format: "json"`) must lead with the same
+/// file, so both shapes are checked on every query.
+async fn ranked_paths(url: &str, query: &str) -> Vec<String> {
+    let text = answer(url, json!({"query": query})).await;
+    assert!(
+        !text.starts_with('{'),
+        "a plain query answers with text: {text}"
+    );
+    let paths: Vec<String> = text
+        .lines()
+        .filter_map(|l| l.strip_prefix("─── "))
+        .map(|header| {
+            let loc = header.split(' ').next().unwrap_or(header);
+            loc.rsplit_once(':')
+                .map_or(loc, |(path, _)| path)
+                .to_string()
+        })
+        .collect();
+    let unique: std::collections::BTreeSet<&String> = paths.iter().collect();
+    assert_eq!(unique.len(), paths.len(), "a file appears once: {text}");
+    assert!(text.len().div_ceil(4) <= 1000, "default budget: {text}");
+
+    let raw = answer(url, json!({"query": query, "format": "json"})).await;
+    let body: Value = serde_json::from_str(&raw).unwrap_or_else(|e| panic!("{e}: not JSON: {raw}"));
+    let json_first = body["hits"]["hits"]
         .as_array()
         .unwrap_or_else(|| panic!("no hits array: {body}"))
         .iter()
-        .filter_map(|h| h.pointer("/_source/ax_path").and_then(Value::as_str))
-        .map(str::to_string)
-        .collect()
+        .find_map(|h| h.pointer("/_source/ax_path").and_then(Value::as_str))
+        .map(str::to_string);
+    assert_eq!(paths.first(), json_first.as_ref(), "{text}\n{raw}");
+    paths
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

@@ -65,7 +65,7 @@ pub(crate) fn spec() -> Value {
                 "symbol": {"type":"string", "minLength":1,
                     "description":"Exact identifier, e.g. `activeDialog`, `SEND_PROTOCOL` or a dotted `ActiveUtils.activeDialog` / `Vec::new`. No spaces."},
                 "prefix": {"type":"string",
-                    "description":"Autoindex prefix: project searches project-*. Cannot be combined with a non-empty index. Defaults to ax when neither scope is given."},
+                    "description":"Autoindex prefix: project searches project-*. Cannot be combined with index. Defaults to ax when neither scope is given."},
                 "index": {"type":"string",
                     "description":"Explicit index name or pattern instead of prefix."},
                 "from": {"type":"integer", "minimum":0, "default":0,
@@ -86,16 +86,15 @@ fn max_tokens_schema() -> Value {
     json!({
         "type": "integer",
         "minimum": token_budget::MIN_MAX_TOKENS,
-        "default": token_budget::DEFAULT_MAX_TOKENS,
+        "default": token_budget::DEFAULT_JSON_MAX_TOKENS,
         "description": format!(
-            "Word budget for the successful JSON result, counted with {}. References are \
+            "Token budget for the successful JSON result. A token is counted as {}. References are \
              dropped from the end of the page until it fits; `budget.trimmed` says how many \
              and `next_from` continues there. Totals, definitions and unlocated counts are \
-             kept. Minimum {}; when omitted the budget is {} UAX #29 words. Not a byte cap \
-             or a model-token count.",
+             kept. Minimum {}; when omitted the budget is {}.",
             token_budget::TOKENIZER_NAME,
             token_budget::MIN_MAX_TOKENS,
-            token_budget::DEFAULT_MAX_TOKENS,
+            token_budget::DEFAULT_JSON_MAX_TOKENS,
         )
     })
 }

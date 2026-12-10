@@ -24,7 +24,7 @@ call(1, "initialize", {"protocolVersion": "2024-11-05", "capabilities": {},
 p.stdin.write(json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized"}) + "\n")
 p.stdin.flush()
 for n, q in enumerate(sys.argv[4:], 2):
-    r = call(n, "tools/call", {"name": "xerj_search", "arguments": {"query": q, "prefix": PREFIX, "size": 5}})
+    r = call(n, "tools/call", {"name": "xerj_search", "arguments": {"query": q, "prefix": PREFIX, "size": 5, "format": "json"}})
     text = r["result"]["content"][0]["text"]
     try:
         body = json.loads(text)

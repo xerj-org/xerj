@@ -14,6 +14,7 @@ use crate::esclient::Es;
 use crate::staleness;
 use serde_json::{json, Value};
 use xerj_common::xccode::demote_catalog_noise;
+use xerj_common::xccode::render::{render_answer, AnswerFormat, AnswerHit, AnswerOpts};
 
 const USAGE: &str = "\
 xerj search — retrieve code from a running XERJ node (reference coding, no scripts)
@@ -31,6 +32,10 @@ OPTIONS:
                     usage error, not a silent default
     --full <CHARS>  max characters of each passage to print (default 600)
     --json          print the raw response instead of formatted passages
+    --meatl         one MEATL line per file instead of passages:
+                    @ok f=<path:line> kind=<kind> (grammar: tools/xerj-code/MEATL.md)
+    --meatl-passage the same lines with the short passage in p=\"...\", so no
+                    second read is needed
     --all-terms-first
                     rank passages that contain every query word first, then fill
                     the page from the usual any-word ranking (opt-in, #3007)
@@ -48,6 +53,11 @@ file there is newer than the last index, or an indexed file has been removed,
 the command prints the last index time and a reindex command, then prints the
 passages. The check stats at most 4096 entries, stops after 100ms, and skips
 hidden and ignored paths.
+
+EXIT CODES:
+    0 passages printed (--json: the response, with or without hits)
+    1 nothing matched, no index under --prefix, or the query failed
+    2 usage error, or no node answered
 ";
 
 /// Extract the `_passage` snippet from a hit. The engine returns it under
@@ -346,6 +356,13 @@ pub(crate) fn display_root(root: &str) -> String {
     } else {
         root.to_string()
     }
+}
+
+/// A hit's location led by its indexed folder, as `xerj search` prints it
+/// when the hits come from two or more folders (#2644). The MCP answer uses
+/// it for the same case.
+pub fn folder_location(root: &str, loc: &str) -> String {
+    display_join(root, loc)
 }
 
 /// `root` joined with a hit's location (`/` separated) in the root's own separator.
@@ -892,11 +909,15 @@ pub(crate) struct CorpusSnapshot {
     pub autoindex_mapped: Option<bool>,
 }
 
+/// Exit code of `xerj search` and `xerj def` when the printed result has no
+/// passage: the prefix names no index, or the query matched nothing.
+pub const EXIT_NO_MATCH: i32 = 1;
+
 /// Lines to print, and the process exit code, when `xerj search` or
 /// `xerj def` has no hits.
 ///
-/// A prefix that matches no index exits `1` and names the prefixes already
-/// on the node, in that same line. The line says it is not a search result:
+/// The exit code is always [`EXIT_NO_MATCH`]. A prefix that matches no index
+/// names the prefixes already on the node, in that same line. The line says it is not a search result:
 /// it returns before any query runs, and a one-line reading of "no indices
 /// named …" was taken for an instant empty search (#2321). The
 /// `xerj autoindex <folder>` hint is only for a node whose catalog and index
@@ -989,8 +1010,10 @@ pub(crate) fn empty_lookup_report(
                 .to_string(),
         );
     }
-    let exit = if prefix_absent { 1 } else { 0 };
-    (lines, exit)
+    // Nothing matched is exit 1 whatever the reason, as `grep`, `xerj code`
+    // and `xerj ask` do. A real miss used to exit 0, so a script or an agent
+    // that checked the status read "no match" as an answer.
+    (lines, EXIT_NO_MATCH)
 }
 
 /// The refusal line for a prefix that matches nothing.
@@ -1325,6 +1348,78 @@ pub fn prefix_rewrite_note(given: &str, resolved: &ResolvedPrefix) -> Option<Str
     }
 }
 
+/// Characters of a passage a `--meatl-passage` line and the MCP `meatl_passage`
+/// format carry in `p`: enough for a signature and its first lines.
+pub const MEATL_PASSAGE_CHARS: usize = 320;
+
+/// The hits of a `xerj search` response as the renderer's answer hits:
+/// the cited location, the kind and the passage to print.
+///
+/// `roots` is the catalog's index-to-folder map. With hits from two or more
+/// indexed folders each location is led by its folder (#2644); pass an empty
+/// map to print locations as stored.
+pub fn answer_hits(
+    hits: &[Value],
+    roots: &std::collections::BTreeMap<String, String>,
+) -> Vec<AnswerHit> {
+    let locations = hit_locations(hits, roots);
+    hits.iter()
+        .zip(locations)
+        .map(|(h, loc)| {
+            let src = h.get("_source").unwrap_or(&Value::Null);
+            let bare = hit_location(h);
+            let path = hit_path(h);
+            AnswerHit {
+                // A line, not a page, a cell or a record locator.
+                has_line: !path.is_empty()
+                    && bare
+                        .strip_prefix(path.as_str())
+                        .and_then(|rest| rest.strip_prefix(':'))
+                        .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit())),
+                path: match loc.strip_suffix(bare.as_str()) {
+                    // Two folders: the folder is part of the file's identity.
+                    Some(folder) if !path.is_empty() => format!("{folder}{path}"),
+                    _ => path,
+                },
+                loc,
+                kind: src
+                    .get("kind")
+                    .and_then(Value::as_str)
+                    .filter(|k| !k.is_empty())
+                    .map(str::to_string),
+                notes: Vec::new(),
+                score: h.get("_score").and_then(Value::as_f64),
+                archived: xerj_common::xccode::render::source_looks_archived(src),
+                text: hit_display_text(h),
+                more: Vec::new(),
+                weak: false,
+            }
+        })
+        .collect()
+}
+
+/// The stale-index note as a MEATL line: `@weak why=index-stale fix="..."`.
+pub fn stale_meatl_line(hint: &staleness::StalenessHint) -> String {
+    xerj_common::xccode::render::meatl_weak_line("index-stale", stale_fix_command(hint))
+}
+
+/// The reindex command a stale-index reason ends with.
+pub fn stale_fix_command(hint: &staleness::StalenessHint) -> Option<&str> {
+    hint.reason
+        .split_once("Reindex with: ")
+        .map(|(_, command)| command.trim())
+        .filter(|command| !command.is_empty())
+}
+
+/// `why` of the `@no` line: the prefix holds nothing, or nothing matched.
+pub(crate) fn no_match_slug(exit: i32) -> &'static str {
+    if exit == 0 {
+        "no-match"
+    } else {
+        "no-index-under-prefix"
+    }
+}
+
 /// `-k` / `--full`. A value that does not parse used to be consumed and
 /// dropped, so `xerj search -k abc` kept the default of 5 and never said so.
 pub(crate) fn parse_count_arg(flag: &str, next: Option<String>) -> Result<usize, String> {
@@ -1354,6 +1449,8 @@ struct ParsedSearch {
     k: usize,
     full: usize,
     as_json: bool,
+    /// `--meatl` / `--meatl-passage`.
+    meatl: Option<AnswerFormat>,
     all_terms_first: bool,
     query: Option<String>,
 }
@@ -1377,6 +1474,7 @@ fn parse_search_cli(
     let mut k: usize = 5;
     let mut full: usize = DEFAULT_FULL_CHARS;
     let mut as_json = false;
+    let mut meatl: Option<AnswerFormat> = None;
     let mut all_terms_first = false;
     let mut query: Option<String> = None;
 
@@ -1390,6 +1488,8 @@ fn parse_search_cli(
             "-k" => k = parse_count_arg("-k", it.next())?,
             "--full" => full = parse_count_arg("--full", it.next())?,
             "--json" => as_json = true,
+            "--meatl" => meatl = Some(AnswerFormat::Meatl),
+            "--meatl-passage" => meatl = Some(AnswerFormat::MeatlPassage),
             "--all-terms-first" => all_terms_first = true,
             // Read by feedback::enabled from the raw argv. Accepted so
             // `xerj search --disable-feedback` is not an unexpected argument.
@@ -1414,28 +1514,23 @@ fn parse_search_cli(
         k,
         full,
         as_json,
+        meatl,
         all_terms_first,
         query,
     }))
 }
 
 /// Start the staleness check on its own thread so it overlaps the search.
-/// The check uses its own blocking client with a short timeout. If no
-/// thread can be started the check runs at `join` instead (#1122): the
-/// overlap is lost, the hint is not, and the CLI does not abort.
+/// The check uses its own blocking client with a short timeout, and the
+/// printed result waits for it only until [`staleness::HINT_DEADLINE`]. If
+/// no thread can be started there is no hint (#1122): the CLI does not
+/// abort and does not walk the tree before it prints.
 pub(crate) fn spawn_staleness_check(
     url: &str,
     api_key: Option<&str>,
     prefix: &str,
-) -> xerj_common::thread_spawn::Deferred<Option<staleness::StalenessHint>> {
-    let (url, api_key, prefix) = (
-        url.to_string(),
-        api_key.map(str::to_string),
-        prefix.to_string(),
-    );
-    xerj_common::thread_spawn::try_spawn_or_defer("xerj-stale-check", move || {
-        staleness::check(&url, api_key.as_deref(), &prefix)
-    })
+) -> staleness::PendingHint {
+    staleness::spawn_check(url, api_key, prefix)
 }
 
 /// #3377: does every index behind `pattern` declare a CJK bigram default
@@ -1479,6 +1574,7 @@ pub fn run_search_cli() -> i32 {
         k,
         full,
         as_json,
+        meatl,
         all_terms_first,
         query,
     } = parsed;
@@ -1605,8 +1701,8 @@ pub fn run_search_cli() -> i32 {
     // The catalog read and mtime walk run beside the query instead of after
     // it. On a cold node the catalog's sorted run lookup was ~0.26 s on top
     // of the search (#2422). A failed search exits without waiting for it.
-    // A missing catalog, a remote folder, or a check that hits its cap leaves
-    // the response unchanged (#2345).
+    // A missing catalog, a remote folder, or a check that hits its cap or
+    // its deadline leaves the response unchanged (#2345).
     let stale = spawn_staleness_check(&url, api_key.as_deref(), &prefix);
     let folders = {
         let (url, api_key, prefix) = (url.to_string(), api_key.clone(), prefix.to_string());
@@ -1672,7 +1768,7 @@ pub fn run_search_cli() -> i32 {
         Some(&query),
         "xerj search",
     );
-    let hint = stale.join().ok().flatten();
+    let hint = stale.finish();
     if as_json {
         if let Some(hint) = &hint {
             staleness::attach(&mut resp, hint);
@@ -1688,7 +1784,10 @@ pub fn run_search_cli() -> i32 {
         eprintln!("{line}");
     }
     if let Some(hint) = &hint {
-        println!("{}", hint.cli_line());
+        match meatl {
+            Some(_) => print!("{}", stale_meatl_line(hint)),
+            None => println!("{}", hint.cli_line()),
+        }
     }
 
     let hits = resp
@@ -1700,6 +1799,17 @@ pub fn run_search_cli() -> i32 {
         let snap = corpus_snapshot(&es, &prefix);
         let (lines, exit) =
             empty_lookup_report("search", &prefix, &query, suggests_def(&query), &snap);
+        if meatl.is_some() {
+            // The first line is the reason; the retry hints stay on stderr.
+            print!(
+                "{}",
+                xerj_common::xccode::render::meatl_no_line(&query, no_match_slug(exit))
+            );
+            for line in lines {
+                eprintln!("{line}");
+            }
+            return exit;
+        }
         for line in lines {
             println!("{line}");
         }
@@ -1707,38 +1817,41 @@ pub fn run_search_cli() -> i32 {
     }
 
     let folders = folders.join().ok().flatten().unwrap_or_default();
-    let locations = hit_locations(&hits, &folders);
-    for (h, loc) in hits.iter().zip(locations) {
-        let src = h.get("_source").cloned().unwrap_or(Value::Null);
-        let score = h.get("_score").and_then(Value::as_f64).unwrap_or(0.0);
-        let kind = src.get("kind").and_then(Value::as_str).unwrap_or("");
-        let tag = if kind.is_empty() {
-            String::new()
-        } else {
-            format!("  [{kind}]")
-        };
-        let archived = if xerj_common::xccode::render::source_looks_archived(&src) {
-            ", archived"
-        } else {
-            ""
-        };
-        println!("\n─── {loc}{tag}  (score {score:.2}{archived})");
-        // Passage-first: `_passage` is the engine's matching snippet (an
-        // array-wrapped object with a text payload); `code` is the symbol
-        // declaration. Never the whole file body — that is the 9x token flood
-        // this command exists to avoid. A hit with neither prints its heading
-        // or title rather than a blank block.
-        let passage_owned = hit_display_text(h);
-        if let Some(text) = passage_owned.as_deref() {
-            let snippet: String = text.chars().take(full).collect();
-            for l in snippet.lines() {
-                println!("    {l}");
-            }
-            if text.chars().count() > full {
-                println!("    … (--full {} to see more)", fuller_than(full));
-            }
-        }
+    let answer = answer_hits(&hits, &folders);
+    if let Some(format) = meatl {
+        // A locator list: one line per file, the other lines in `more`.
+        let answer = xerj_common::xccode::render::one_hit_per_file(answer, k.max(1));
+        print!(
+            "{}",
+            render_answer(
+                &answer,
+                &AnswerOpts {
+                    format,
+                    snippet_chars: full.min(MEATL_PASSAGE_CHARS),
+                    show_score: false,
+                    more_hint: None,
+                },
+            )
+        );
+        return 0;
     }
+    // Passage-first: `_passage` is the engine's matching snippet (an
+    // array-wrapped object with a text payload); `code` is the symbol
+    // declaration. Never the whole file body — that is the 9x token flood
+    // this command exists to avoid. A hit with neither prints its heading
+    // or title rather than a blank block.
+    print!(
+        "{}",
+        render_answer(
+            &answer,
+            &AnswerOpts {
+                format: AnswerFormat::Cli,
+                snippet_chars: full,
+                show_score: true,
+                more_hint: Some(format!("--full {} to see more", fuller_than(full))),
+            },
+        )
+    );
     println!(
         "\n{} passage(s) from '{pattern}'. Cite ax_path:line (ax_path#locator for a data row) for anything you rely on.",
         hits.len()
@@ -1941,9 +2054,11 @@ mod tests {
     }
 
     /// The CLI's catalog read must overlap the query, not follow it (#2422).
-    /// A catalog that answers after 600 ms must not hold up the caller.
+    /// A catalog that answers after 600 ms must not hold up the caller, at
+    /// the start or when the result is ready to print: the hint is dropped
+    /// at its deadline.
     #[test]
-    fn staleness_check_runs_beside_the_search_instead_of_after_it() {
+    fn staleness_check_runs_beside_the_search_and_never_holds_the_result() {
         use std::io::{Read, Write};
         let listener = crate::test_loopback::bind();
         let url = format!("http://{}", listener.local_addr().unwrap());
@@ -1966,9 +2081,12 @@ mod tests {
             "starting the check blocked for {:?}",
             started.elapsed()
         );
-        // No run doc in the catalog, so no hint, once it has answered.
-        assert!(handle.join().unwrap().is_none());
-        assert!(started.elapsed() >= std::time::Duration::from_millis(500));
+        assert!(handle.finish().is_none());
+        assert!(
+            started.elapsed() < std::time::Duration::from_millis(400),
+            "the result waited {:?} for a catalog that answers at 600 ms",
+            started.elapsed()
+        );
         server.join().unwrap();
     }
     use xerj_common::code_query::normalize_code_search_query;
@@ -3075,7 +3193,7 @@ mod tests {
     }
 
     #[test]
-    fn a_miss_on_a_real_prefix_stays_exit_zero_and_lists_the_others() {
+    fn a_miss_on_a_real_prefix_exits_one_and_lists_the_others() {
         let (lines, exit) = empty_lookup_report(
             "search",
             "sled",
@@ -3087,7 +3205,7 @@ mod tests {
                 Some(vec!["sled"]),
             ),
         );
-        assert_eq!(exit, 0, "{lines:?}");
+        assert_eq!(exit, EXIT_NO_MATCH, "{lines:?}");
         let text = lines.join("\n");
         assert!(text.contains("no match in sled-*"), "{text}");
         assert!(text.contains("prefixes on this node: sled"), "{text}");
@@ -3198,7 +3316,7 @@ mod tests {
                 Some(vec!["sled"]),
             ),
         );
-        assert_eq!(exit, 0);
+        assert_eq!(exit, EXIT_NO_MATCH);
         let text = lines.join("\n");
         assert!(text.contains("no match in sled-*"), "{text}");
         assert!(text.contains("two or three distinctive words"), "{text}");
@@ -3538,7 +3656,7 @@ mod tests {
             ("another prefix finished", Some(runs("other"))),
         ] {
             let (text, exit) = no_hit_report("search", catalog, true);
-            assert_eq!(exit, 0, "{label}: {text}");
+            assert_eq!(exit, EXIT_NO_MATCH, "{label}: {text}");
             assert!(
                 text.contains("no match in rp-* for: refresh_once"),
                 "{label}: {text}"
@@ -3571,5 +3689,126 @@ mod tests {
         let (text, _) = no_hit_report("search", Some(runs("")), false);
         assert!(!text.contains("has finished on this node"), "{text}");
         assert!(text.contains("--prefix is the index name"), "{text}");
+    }
+
+    // ── `--meatl`, and the answer hits the MCP tools render from ───────────
+
+    fn parsed(args: &[&str]) -> ParsedSearch {
+        match parse_search_cli(args.iter().map(|a| a.to_string()), String::new(), None) {
+            Ok(SearchCli::Query(parsed)) => parsed,
+            other => panic!("not a query: {other:?}"),
+        }
+    }
+
+    #[test]
+    fn meatl_flags_pick_the_format_and_leave_the_default_alone() {
+        assert_eq!(parsed(&["retry policy"]).meatl, None);
+        assert_eq!(
+            parsed(&["--meatl", "retry policy"]).meatl,
+            Some(AnswerFormat::Meatl)
+        );
+        assert_eq!(
+            parsed(&["retry policy", "--meatl-passage"]).meatl,
+            Some(AnswerFormat::MeatlPassage)
+        );
+        assert!(USAGE.contains("--meatl ") && USAGE.contains("--meatl-passage"));
+        assert!(USAGE.contains("tools/xerj-code/MEATL.md"), "{USAGE}");
+    }
+
+    #[test]
+    fn answer_hits_carry_the_cited_location_the_kind_and_the_passage() {
+        let hits = vec![
+            json!({"_index": "ax-docs", "_score": 12.5,
+                   "_source": {"ax_path": "src/wal.rs", "line": 40, "kind": "function",
+                               "code": "fn rotate(&mut self)"}}),
+            json!({"_index": "ax-docs", "_score": 3.0,
+                   "_source": {"ax_path": "guide.pdf", "page": 3, "title": "Rotation"}}),
+            json!({"_index": "ax-docs", "_score": 2.0,
+                   "_source": {"ax_path": "archive/old/wal.rs", "start_line": 7},
+                   "fields": {"_passage": [{"field": "body", "ordinal": 6, "text": "old rotate"}]}}),
+        ];
+        let answer = answer_hits(&hits, &std::collections::BTreeMap::new());
+        assert_eq!(answer[0].loc, "src/wal.rs:40");
+        assert_eq!(answer[0].path, "src/wal.rs");
+        assert!(answer[0].has_line);
+        assert_eq!(answer[0].kind.as_deref(), Some("function"));
+        assert_eq!(answer[0].text.as_deref(), Some("fn rotate(&mut self)"));
+        assert_eq!(answer[0].score, Some(12.5));
+        // A page is cited as a page: it is not a line.
+        assert_eq!(answer[1].loc, "guide.pdf page 3");
+        assert!(!answer[1].has_line);
+        assert_eq!(answer[1].text.as_deref(), Some("Rotation"));
+        assert!(answer[2].archived);
+        assert_eq!(answer[2].loc, "archive/old/wal.rs:7");
+
+        // The lines `--meatl` prints: one per file, grammar-checked.
+        let lines = render_answer(
+            &xerj_common::xccode::render::one_hit_per_file(answer, 5),
+            &AnswerOpts {
+                format: AnswerFormat::MeatlPassage,
+                snippet_chars: MEATL_PASSAGE_CHARS,
+                show_score: false,
+                more_hint: None,
+            },
+        );
+        assert_eq!(
+            lines,
+            "@ok f=src/wal.rs:40 kind=function p=\"fn rotate(&mut self)\"\n\
+             @ok f=\"guide.pdf page 3\" p=\"Rotation\"\n\
+             @ok f=archive/old/wal.rs:7 archived p=\"old rotate\"\n"
+        );
+        for line in lines.lines() {
+            assert_eq!(
+                xerj_common::xccode::render::meatl_check(line),
+                Ok(()),
+                "{line}"
+            );
+        }
+    }
+
+    #[test]
+    fn hits_from_two_folders_keep_the_folder_in_the_file_identity() {
+        let hits = vec![
+            json!({"_index": "ax-a-docs", "_source": {"ax_path": "pdf/SKILL.md", "line": 3}}),
+            json!({"_index": "ax-b-docs", "_source": {"ax_path": "pdf/SKILL.md", "line": 3}}),
+        ];
+        let mut roots = std::collections::BTreeMap::new();
+        // Catalog prefix -> the folder it was indexed from.
+        roots.insert("ax-a".to_string(), "/home/u/.claude/skills".to_string());
+        roots.insert("ax-b".to_string(), "/home/u/.codex/skills".to_string());
+        let answer = answer_hits(&hits, &roots);
+        assert_eq!(answer[0].loc, "/home/u/.claude/skills/pdf/SKILL.md:3");
+        assert_ne!(answer[0].path, answer[1].path, "two folders, two files");
+        let kept = xerj_common::xccode::render::one_hit_per_file(answer, 5);
+        assert_eq!(kept.len(), 2);
+    }
+
+    #[test]
+    fn a_stale_index_is_one_meatl_line_with_the_reindex_command() {
+        let hint = staleness::StalenessHint {
+            code: "index_stale",
+            reason: "The index for prefix `tv` was last built at 2026-10-23T23:46:52Z. `src/a.rs` is newer than that index, so a page on disk can be missing from these results. Reindex with: xerj autoindex /repo --prefix tv".into(),
+            indexed_at: "2026-10-23T23:46:52Z".into(),
+            root: "/repo".into(),
+            run_id: String::new(),
+            prefix: "tv".into(),
+            path: "src/a.rs".into(),
+            change: "newer",
+        };
+        assert_eq!(
+            stale_fix_command(&hint),
+            Some("xerj autoindex /repo --prefix tv")
+        );
+        let line = stale_meatl_line(&hint);
+        assert_eq!(
+            line,
+            "@weak why=index-stale fix=\"xerj autoindex /repo --prefix tv\"\n"
+        );
+        assert_eq!(
+            xerj_common::xccode::render::meatl_check(line.trim_end()),
+            Ok(())
+        );
+        assert_eq!(no_match_slug(0), "no-match");
+        assert_eq!(no_match_slug(1), "no-index-under-prefix");
     }
 }
