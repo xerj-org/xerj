@@ -1,0 +1,6246 @@
+# lean-ecosystem — declarations from major Lean 4 formalization projects
+# beyond core Mathlib, plus Mathlib's Archive/ and Counterexamples/.
+#
+# Each [[sources]] entry is ONE module JSONL. corpus add materializes
+# one records.jsonl per slug, so xerj code's per-file cap (2) does not
+# collapse a whole project into two hits.
+#
+# Licences: every upstream repository pinned in scripts/lean-ecosystem/pins.json
+# ships an Apache-2.0 LICENSE. The pack redistributes declaration records
+# (names, signatures, docstrings, blueprint tags), not the .olean caches.
+
+[recipe]
+format = 1
+name = "lean-ecosystem"
+description = "Declarations from FLT, Prime Number Theorem+, PFR, Carleson, and Mathlib Archive and Counterexamples"
+
+[[sources]]
+slug = "flt-3b8d65ae8b48"
+kind = "dir"
+path = "shards/flt/FLT/Assumptions"
+glob = "KnownIn1980s.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-5774b698f9b2"
+kind = "dir"
+path = "shards/flt/FLT/AutomorphicForm"
+glob = "GroupTheoryStuff.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-a70112a204c3"
+kind = "dir"
+path = "shards/flt/FLT/AutomorphicForm/QuaternionAlgebra"
+glob = "Basic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-e3bf36620f5b"
+kind = "dir"
+path = "shards/flt/FLT/AutomorphicForm/QuaternionAlgebra"
+glob = "FiniteDimensional.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-c97937110bac"
+kind = "dir"
+path = "shards/flt/FLT/AutomorphicForm/QuaternionAlgebra/HeckeOperators"
+glob = "Abstract.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-efd3e8206246"
+kind = "dir"
+path = "shards/flt/FLT/AutomorphicForm/QuaternionAlgebra/HeckeOperators"
+glob = "Concrete.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-5a7d270cb709"
+kind = "dir"
+path = "shards/flt/FLT/AutomorphicForm/QuaternionAlgebra/HeckeOperators"
+glob = "Local.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-3e6403efd812"
+kind = "dir"
+path = "shards/flt/FLT/AutomorphicForm/QuaternionAlgebra"
+glob = "InnerProduct.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-d44ab021f7f5"
+kind = "dir"
+path = "shards/flt/FLT/AutomorphicForm"
+glob = "Stuff.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-ffcd9f170d11"
+kind = "dir"
+path = "shards/flt/FLT/Basic"
+glob = "Lemmas.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-53473bb99012"
+kind = "dir"
+path = "shards/flt/FLT/Data"
+glob = "Hurwitz.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-b88b386bf41a"
+kind = "dir"
+path = "shards/flt/FLT/Data"
+glob = "HurwitzRatHat.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-3e06ded14630"
+kind = "dir"
+path = "shards/flt/FLT/Data"
+glob = "QHat.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-7fee627f1f0b"
+kind = "dir"
+path = "shards/flt/FLT/DedekindDomain"
+glob = "AdicValuation.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-0c953ffcf520"
+kind = "dir"
+path = "shards/flt/FLT/DedekindDomain/Completion"
+glob = "BaseChange.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-ac6c6b15863b"
+kind = "dir"
+path = "shards/flt/FLT/DedekindDomain/FiniteAdeleRing"
+glob = "BaseChange.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-4a4f38d76f2f"
+kind = "dir"
+path = "shards/flt/FLT/DedekindDomain/FiniteAdeleRing"
+glob = "LocalUnits.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-05fbb8fa5239"
+kind = "dir"
+path = "shards/flt/FLT/DedekindDomain/FiniteAdeleRing"
+glob = "TensorPi.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-989f24f8d6b5"
+kind = "dir"
+path = "shards/flt/FLT/DedekindDomain/FiniteAdeleRing"
+glob = "TensorProduct.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-634368861452"
+kind = "dir"
+path = "shards/flt/FLT/DedekindDomain/FiniteAdeleRing"
+glob = "TensorRestrictedProduct.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-dfee17493643"
+kind = "dir"
+path = "shards/flt/FLT/DedekindDomain"
+glob = "IntegralClosure.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-c49d3dfd3f84"
+kind = "dir"
+path = "shards/flt/FLT/Deformations/Algebra/InverseLimit"
+glob = "Basic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-8bb17dde570b"
+kind = "dir"
+path = "shards/flt/FLT/Deformations/Algebra/InverseLimit"
+glob = "Topology.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-00fbd3dd99c9"
+kind = "dir"
+path = "shards/flt/FLT/Deformations"
+glob = "Categories.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-718c9ead8387"
+kind = "dir"
+path = "shards/flt/FLT/Deformations/ContinuousRepresentation"
+glob = "IsTopologicalModule.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-037ca388f2fb"
+kind = "dir"
+path = "shards/flt/FLT/Deformations"
+glob = "IsProartinian.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-0767c638f397"
+kind = "dir"
+path = "shards/flt/FLT/Deformations"
+glob = "IsResidueAlgebra.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-158edab4c82f"
+kind = "dir"
+path = "shards/flt/FLT/Deformations"
+glob = "Lemmas.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-ec3b26a958f8"
+kind = "dir"
+path = "shards/flt/FLT/Deformations"
+glob = "LiftFunctor.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-8544701f6fba"
+kind = "dir"
+path = "shards/flt/FLT/Deformations"
+glob = "Representable.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-72c3a70677ee"
+kind = "dir"
+path = "shards/flt/FLT/Deformations/RepresentationTheory"
+glob = "AbsoluteGaloisGroup.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-8be14f5f5114"
+kind = "dir"
+path = "shards/flt/FLT/Deformations/RepresentationTheory"
+glob = "Frobenius.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-c0453478eb56"
+kind = "dir"
+path = "shards/flt/FLT/Deformations/RepresentationTheory"
+glob = "GaloisRep.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-2f222dc02e63"
+kind = "dir"
+path = "shards/flt/FLT/Deformations/RepresentationTheory"
+glob = "GaloisRepFamily.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-e36026999431"
+kind = "dir"
+path = "shards/flt/FLT/Deformations/RepresentationTheory"
+glob = "IntegralClosure.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-dfa4fdc7c584"
+kind = "dir"
+path = "shards/flt/FLT/Deformations/RepresentationTheory"
+glob = "Irreducible.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-c0f314bc3c37"
+kind = "dir"
+path = "shards/flt/FLT/Deformations"
+glob = "Subfunctor.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-63ad9cb2fc3f"
+kind = "dir"
+path = "shards/flt/FLT/DivisionAlgebra"
+glob = "Finiteness.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-518cef3ae76b"
+kind = "dir"
+path = "shards/flt/FLT/EllipticCurve"
+glob = "Torsion.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-8e58ece52311"
+kind = "dir"
+path = "shards/flt/FLT/FreyCurve"
+glob = "Basic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-67cc32d2e73f"
+kind = "dir"
+path = "shards/flt/FLT/FreyCurve"
+glob = "FreyPackage.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-6f2da0b894be"
+kind = "dir"
+path = "shards/flt/FLT/FreyCurve"
+glob = "Mazur.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-5cb1d810d1c9"
+kind = "dir"
+path = "shards/flt/FLT/GaloisRepresentation"
+glob = "Automorphic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-4877185b0601"
+kind = "dir"
+path = "shards/flt/FLT/GaloisRepresentation"
+glob = "Cyclotomic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-d7a113dd1cab"
+kind = "dir"
+path = "shards/flt/FLT/GaloisRepresentation/HardlyRamified"
+glob = "Defs.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-243c516b698f"
+kind = "dir"
+path = "shards/flt/FLT/GaloisRepresentation/HardlyRamified"
+glob = "Family.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-3239858e10f3"
+kind = "dir"
+path = "shards/flt/FLT/GaloisRepresentation/HardlyRamified"
+glob = "Frey.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-d8cefaeb8926"
+kind = "dir"
+path = "shards/flt/FLT/GaloisRepresentation/HardlyRamified"
+glob = "Lift.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-3df1cc566b89"
+kind = "dir"
+path = "shards/flt/FLT/GaloisRepresentation/HardlyRamified"
+glob = "ModThree.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-23c19fc0354a"
+kind = "dir"
+path = "shards/flt/FLT/GaloisRepresentation/HardlyRamified"
+glob = "Threeadic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-9db3c1faf55a"
+kind = "dir"
+path = "shards/flt/FLT/GlobalLanglandsConjectures"
+glob = "GLnDefs.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-631e975fa76b"
+kind = "dir"
+path = "shards/flt/FLT/GlobalLanglandsConjectures"
+glob = "GLzero.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-1c7350510cc2"
+kind = "dir"
+path = "shards/flt/FLT/HaarMeasure"
+glob = "FiniteAdeleRing.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-6ca5b3e3398e"
+kind = "dir"
+path = "shards/flt/FLT/HaarMeasure/HaarChar"
+glob = "AddEquiv.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-e48676b73e63"
+kind = "dir"
+path = "shards/flt/FLT/HaarMeasure/HaarChar"
+glob = "AdeleRing.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-86d12fcf7f60"
+kind = "dir"
+path = "shards/flt/FLT/HaarMeasure/HaarChar"
+glob = "FiniteAdeleRing.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-66a48585961a"
+kind = "dir"
+path = "shards/flt/FLT/HaarMeasure/HaarChar"
+glob = "FiniteDimensional.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-208ad309ae50"
+kind = "dir"
+path = "shards/flt/FLT/HaarMeasure/HaarChar"
+glob = "Padic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-fe4b18941c3b"
+kind = "dir"
+path = "shards/flt/FLT/HaarMeasure/HaarChar"
+glob = "RealComplex.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-1339357e2466"
+kind = "dir"
+path = "shards/flt/FLT/HaarMeasure/HaarChar"
+glob = "Ring.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-3c1e11269758"
+kind = "dir"
+path = "shards/flt/FLT/HaarMeasure"
+glob = "MeasurableSpacePadics.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-e7b82e2f92ac"
+kind = "dir"
+path = "shards/flt/FLT/HaarMeasure"
+glob = "Quotient.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-6c2ac56bc1c6"
+kind = "dir"
+path = "shards/flt/FLT/Hacks"
+glob = "RightActionInstances.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-22e4efc71695"
+kind = "dir"
+path = "shards/flt/FLT/HenselianLocalRing"
+glob = "EtaleDecomposition.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-658a78971e61"
+kind = "dir"
+path = "shards/flt/FLT/HenselianLocalRing"
+glob = "Finite.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-9d908eb7245b"
+kind = "dir"
+path = "shards/flt/FLT/HenselianLocalRing"
+glob = "Stuff.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-10402cb59a6a"
+kind = "dir"
+path = "shards/flt/FLT/KnownIn1980s/EllipticCurves"
+glob = "Flat.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-55a5bf3e111f"
+kind = "dir"
+path = "shards/flt/FLT/KnownIn1980s/EllipticCurves"
+glob = "GoodReduction.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-18257acee18b"
+kind = "dir"
+path = "shards/flt/FLT/KnownIn1980s/EllipticCurves/QuadraticTwists"
+glob = "QuadraticTwists.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-f469f5bf8434"
+kind = "dir"
+path = "shards/flt/FLT/KnownIn1980s/EllipticCurves/QuadraticTwists"
+glob = "SplitMultiplicativeReduction.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-58b032364fad"
+kind = "dir"
+path = "shards/flt/FLT/KnownIn1980s/EllipticCurves"
+glob = "ReductionBaseChange.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-5bc4a292cb6a"
+kind = "dir"
+path = "shards/flt/FLT/KnownIn1980s/EllipticCurves"
+glob = "TateCurve.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-3c9ea581ccb6"
+kind = "dir"
+path = "shards/flt/FLT/KnownIn1980s/EllipticCurves"
+glob = "TateCurveBaseChange.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-f0ce5b0853bc"
+kind = "dir"
+path = "shards/flt/FLT/KnownIn1980s/EllipticCurves"
+glob = "TateCurveConstruction.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-27476564915e"
+kind = "dir"
+path = "shards/flt/FLT/KnownIn1980s/EllipticCurves"
+glob = "TateParameter.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-f7d0e82cab11"
+kind = "dir"
+path = "shards/flt/FLT/KnownIn1980s/EllipticCurves"
+glob = "Torsion.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-a5405001fb42"
+kind = "dir"
+path = "shards/flt/FLT/KnownIn1980s/EllipticCurves"
+glob = "WeilPairing.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-f75eedc9161d"
+kind = "dir"
+path = "shards/flt/FLT/KnownIn1980s/PGL2"
+glob = "Defs.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-858012a4ebc1"
+kind = "dir"
+path = "shards/flt/FLT/KnownIn1980s/PGL2"
+glob = "Proofs.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-36fb0222a4b4"
+kind = "dir"
+path = "shards/flt/FLT/KnownIn1980s/RepresentationTheory"
+glob = "OddAbsIrred.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-bf711aceb211"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Algebra/Algebra"
+glob = "Bilinear.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-92186c2f8b99"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Algebra/Algebra"
+glob = "Equiv.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-800f7e0a556a"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Algebra/Algebra"
+glob = "Hom.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-2519f2d1d4a3"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Algebra/Algebra"
+glob = "Pi.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-9374a34ced04"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Algebra/Algebra"
+glob = "Tower.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-4460fc14825e"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Algebra/Category/ModuleCat/Topology"
+glob = "Basic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-15675feaf8e0"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Algebra/Category/ModuleCat/Topology"
+glob = "Homology.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-07a93c9292df"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Algebra/Central"
+glob = "TensorProduct.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-56971bde0e6c"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Algebra/FixedPoints"
+glob = "Basic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-3601a7bc5ff3"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Algebra/Group/Action"
+glob = "Hom.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-b2f06748bfad"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Algebra/Homology"
+glob = "HomologicalComplex.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-7ef8b36f0e70"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Algebra"
+glob = "IsDirectLimit.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-d3cad5dd0a5e"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Algebra"
+glob = "IsQuaternionAlgebra.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-c0cc85f0bbbe"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Algebra/Module/Submodule"
+glob = "Basic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-ad404be9cc46"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Algebra/Module"
+glob = "TransferInstance.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-2d9a6caea61d"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Algebra/Order/AbsoluteValue"
+glob = "Basic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-2195df7b20a0"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Algebra/Polynomial"
+glob = "QuadraticDiscriminant.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-d836059b82d6"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Algebra/Polynomial"
+glob = "Splits.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-2f23691d8215"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/AlgebraicGeometry/EllipticCurve/Affine"
+glob = "Point.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-8c6dcddd5eed"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/AlgebraicGeometry/EllipticCurve"
+glob = "Aut.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-8841dafe1a8c"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/AlgebraicGeometry/EllipticCurve"
+glob = "GaloisDescent.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-1047448bd766"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/AlgebraicGeometry/EllipticCurve"
+glob = "Reduction.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-5178de385a62"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/AlgebraicGeometry/EllipticCurve"
+glob = "VariableChange.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-5b89d5db482d"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/AlgebraicGeometry/EllipticCurve"
+glob = "Weierstrass.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-09fd0bed5946"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Data/Fin"
+glob = "Basic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-b528a8b51cbb"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Data/Real"
+glob = "Archimedean.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-7a4a25a14a2b"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Data/Set"
+glob = "Prod.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-07b03c787dd9"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/FieldTheory/Galois"
+glob = "Basic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-54316e86e6a7"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/FieldTheory/Galois"
+glob = "Infinite.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-6f4aa66e21b4"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/FieldTheory"
+glob = "Separable.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-041e0dd0ba99"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/FieldTheory"
+glob = "SeparableDegree.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-6de75b6dc4fd"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/FieldTheory/SplittingField"
+glob = "IsSplittingField.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-af10991163cf"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/GroupTheory"
+glob = "DoubleCoset.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-9d0af7793216"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/GroupTheory/GroupAction"
+glob = "Quotient.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-0858ba03d350"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/GroupTheory"
+glob = "Index.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-959ff601f5b7"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/GroupTheory/SpecificGroups"
+glob = "Cyclic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-cc13b4d67180"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/LinearAlgebra"
+glob = "Countable.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-081e4a89d5aa"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/LinearAlgebra"
+glob = "Determinant.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-ec5fb0cfebee"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/LinearAlgebra/Dimension"
+glob = "Constructions.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-82071a8dd9d6"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/LinearAlgebra/Dimension"
+glob = "IsQuadraticExtension.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-3a386a781225"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/LinearAlgebra/Matrix/GeneralLinearGroup"
+glob = "Defs.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-49cdfd45170a"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/LinearAlgebra/Matrix"
+glob = "Transvection.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-471473775639"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/LinearAlgebra"
+glob = "Pi.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-64e1dbedf240"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/LinearAlgebra/TensorProduct"
+glob = "Algebra.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-95f947e940b0"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/LinearAlgebra/TensorProduct"
+glob = "FiniteFree.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-59fe9de62a46"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/MeasureTheory/Group"
+glob = "Action.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-8cb20f20c0fd"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/MeasureTheory/Group"
+glob = "Measure.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-97c19059d0ae"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/MeasureTheory/Group"
+glob = "ModularCharacter.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-4957c2b71d55"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/MeasureTheory/Haar"
+glob = "Extension.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-d36fd41a32ac"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/MeasureTheory/Measure"
+glob = "Regular.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-48ffd9c10c69"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/MeasureTheory/Measure/Typeclasses"
+glob = "Finite.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-31322c21781a"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/NumberTheory/NumberField"
+glob = "AdeleRing.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-ca3c21da1450"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/NumberTheory/NumberField"
+glob = "FiniteAdeleRing.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-f03591384d70"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/NumberTheory/NumberField"
+glob = "InfiniteAdeleRing.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-1f90c1bdf1ab"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/NumberTheory/NumberField/InfinitePlace"
+glob = "Basic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-6979a95670bf"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/NumberTheory/Padics"
+glob = "HeightOneSpectrum.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-c970c843408c"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/NumberTheory/Padics"
+glob = "PadicIntegers.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-535feb381e91"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Order/Filter"
+glob = "Cofinite.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-316d46b71256"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/RepresentationTheory"
+glob = "Basic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-a897933e5279"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/RepresentationTheory/Continuous"
+glob = "Basic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-e887c3c60aa8"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/RepresentationTheory/Continuous"
+glob = "TopRep.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-4cef05616ff3"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/RepresentationTheory/Homological/ContCohomology"
+glob = "Basic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-de5992cd902f"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/RepresentationTheory/Homological/ContCohomology"
+glob = "CupProduct.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-23eb4ec0f233"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/RingTheory"
+glob = "AdjoinRoot.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-5ef88ccf3c35"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/RingTheory/DedekindDomain"
+glob = "AdicValuation.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-2fa9ac0c59d7"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/RingTheory/DedekindDomain"
+glob = "FiniteAdeleRing.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-c9e19af036e1"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/RingTheory/DedekindDomain/Ideal"
+glob = "Lemmas.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-c93de3aee817"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/RingTheory/DiscreteValuationRing"
+glob = "AdjoinRoot.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-60f6035de79f"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/RingTheory/DiscreteValuationRing"
+glob = "Separable.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-699937aaec60"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/RingTheory/Ideal/Quotient"
+glob = "Basic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-b85ddc11fb5c"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/RingTheory/LocalRing/MaximalIdeal"
+glob = "Basic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-acbd1f27ffc3"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/RingTheory/Localization"
+glob = "BaseChange.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-87d4ae862a40"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/RingTheory/Norm"
+glob = "Quadratic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-e6dc49cc4711"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/RingTheory/Norm"
+glob = "Quotient.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-a04fe29fb607"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/RingTheory/Polynomial"
+glob = "GaussLemma.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-8961efe5dcec"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/RingTheory/RamificationInertia"
+glob = "Basic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-3aeb813adbe0"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/RingTheory/SimpleRing"
+glob = "TensorProduct.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-fa3d69678da4"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/RingTheory/TensorProduct"
+glob = "Basis.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-7f71395db863"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/RingTheory/TensorProduct"
+glob = "Pi.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-987fdb53b381"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/RingTheory/Unramified"
+glob = "LocalRing.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-d5659d6a338e"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/RingTheory/Valuation/Discrete"
+glob = "IsDiscreteValuationRing.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-55397c0eb3dc"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/RingTheory/Valuation"
+glob = "ValuationSubring.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-858437622077"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/RingTheory/Valuation/ValuativeRel"
+glob = "Basic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-36fb1e7c9861"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Topology/Algebra/Algebra"
+glob = "Hom.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-116cd589553e"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Topology/Algebra"
+glob = "ContinuousAlgEquiv.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-fb03b0723a32"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Topology/Algebra"
+glob = "ContinuousMonoidHom.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-603a36c79ec8"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Topology/Algebra"
+glob = "ContinuousSMulDiscrete.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-0bd6a32806a4"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Topology/Algebra/Group"
+glob = "Basic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-42aff8e5b8c8"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Topology/Algebra/Group"
+glob = "Quotient.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-53e271640e0b"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Topology/Algebra/Group"
+glob = "Units.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-b64487c86131"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Topology/Algebra/IsUniformGroup"
+glob = "Basic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-ef2b9f45023a"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Topology/Algebra/Module"
+glob = "Equiv.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-f4049d07d1f0"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Topology/Algebra/Module"
+glob = "FiniteDimension.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-44921d23da15"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Topology/Algebra/Module"
+glob = "ModuleTopology.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-d808b229994b"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Topology/Algebra/Module"
+glob = "Quotient.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-af3f032c1464"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Topology/Algebra/Module"
+glob = "TensorProduct.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-fde70bed04d8"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Topology/Algebra"
+glob = "Monoid.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-55b94657c8d3"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Topology/Algebra/Order"
+glob = "Field.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-bcd7dfbe6272"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Topology/Algebra/RestrictedProduct"
+glob = "Algebra.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-65bf0d2dafd9"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Topology/Algebra/RestrictedProduct"
+glob = "Basic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-d31a5726a738"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Topology/Algebra/RestrictedProduct"
+glob = "Equiv.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-fa6773aad218"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Topology/Algebra/RestrictedProduct"
+glob = "Module.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-475ffd4b520f"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Topology/Algebra/RestrictedProduct"
+glob = "TopologicalSpace.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-82eb3602b57f"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Topology/Algebra"
+glob = "UniformRing.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-67d05ba43cd5"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Topology/Algebra/ValuativeRel"
+glob = "ValuativeTopology.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-8938900b59e7"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Topology/Algebra/Valued"
+glob = "ValuationTopology.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-78ff1b7947f2"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Topology/Algebra/Valued"
+glob = "WithZeroMulInt.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-cd75eb266fa9"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Topology"
+glob = "Bases.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-890537e2595f"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Topology"
+glob = "CompactOpen.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-38edc64cd0ea"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Topology"
+glob = "Constructions.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-2fb8809b11b1"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Topology"
+glob = "HomToDiscrete.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-bfb9eb2a4bd9"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Topology/MetricSpace/ProperSpace"
+glob = "InfinitePlace.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-3b3a126f69fc"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Topology/MetricSpace/Pseudo"
+glob = "Matrix.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-b924b24839d0"
+kind = "dir"
+path = "shards/flt/FLT/Mathlib/Topology"
+glob = "Polish.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-150eee45e837"
+kind = "dir"
+path = "shards/flt/FLT/NumberField"
+glob = "AdeleRing.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-aacb0592ebc0"
+kind = "dir"
+path = "shards/flt/FLT/NumberField/Completion"
+glob = "Finite.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-5b0deb8daea3"
+kind = "dir"
+path = "shards/flt/FLT/NumberField/Completion"
+glob = "Infinite.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-65e997af3b81"
+kind = "dir"
+path = "shards/flt/FLT/NumberField"
+glob = "DiscriminantBounds.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-07ac698c39f0"
+kind = "dir"
+path = "shards/flt/FLT/NumberField"
+glob = "InfiniteAdeleRing.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-0f1d5b9fc5da"
+kind = "dir"
+path = "shards/flt/FLT/NumberField/InfinitePlace"
+glob = "Extension.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-2ddc247bc034"
+kind = "dir"
+path = "shards/flt/FLT/NumberField/Padics"
+glob = "RestrictedProduct.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-45c592570545"
+kind = "dir"
+path = "shards/flt/FLT/Patching"
+glob = "Algebra.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-3e6c829065f2"
+kind = "dir"
+path = "shards/flt/FLT/Patching"
+glob = "Module.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-db25f1185477"
+kind = "dir"
+path = "shards/flt/FLT/Patching"
+glob = "Over.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-5601ba86db05"
+kind = "dir"
+path = "shards/flt/FLT/Patching"
+glob = "REqualsT.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-41fc7949f3f1"
+kind = "dir"
+path = "shards/flt/FLT/Patching"
+glob = "System.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-6773c2ebba97"
+kind = "dir"
+path = "shards/flt/FLT/Patching"
+glob = "Ultraproduct.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-d2510f87af42"
+kind = "dir"
+path = "shards/flt/FLT/Patching/Utils"
+glob = "AdicTopology.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-3bac5885e514"
+kind = "dir"
+path = "shards/flt/FLT/Patching/Utils"
+glob = "CompactHausdorffRings.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-3b7608bc4f3e"
+kind = "dir"
+path = "shards/flt/FLT/Patching/Utils"
+glob = "Depth.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-d45d973658a0"
+kind = "dir"
+path = "shards/flt/FLT/Patching/Utils"
+glob = "InverseLimit.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-333c4ec3523b"
+kind = "dir"
+path = "shards/flt/FLT/Patching/Utils"
+glob = "Lemmas.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-365a87f497aa"
+kind = "dir"
+path = "shards/flt/FLT/Patching/Utils"
+glob = "StructureFiniteness.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-1b9b0dc18d66"
+kind = "dir"
+path = "shards/flt/FLT/Patching/Utils"
+glob = "TopologicallyFG.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-d33df980a04b"
+kind = "dir"
+path = "shards/flt/FLT/Patching"
+glob = "VanishingFilter.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-3c4676bf52d1"
+kind = "dir"
+path = "shards/flt/FLT"
+glob = "Proof.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-176f58e89a4d"
+kind = "dir"
+path = "shards/flt/FLT/QuaternionAlgebra"
+glob = "NumberField.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-c63f2dd38307"
+kind = "dir"
+path = "shards/flt/FLT/Slop/DimensionTheorem"
+glob = "Defs.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-e8508b6e93fa"
+kind = "dir"
+path = "shards/flt/FLT/Slop/DimensionTheorem"
+glob = "DimEqDelta.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-97627ad7cb0c"
+kind = "dir"
+path = "shards/flt/FLT/Slop/DimensionTheorem"
+glob = "DimLeGrowth.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-c9d60905ad64"
+kind = "dir"
+path = "shards/flt/FLT/Slop/DimensionTheorem"
+glob = "GrowthLeDelta.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-87b2f07d7bd2"
+kind = "dir"
+path = "shards/flt/FLT/Slop/DimensionTheorem"
+glob = "Main.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-7598b7a40326"
+kind = "dir"
+path = "shards/flt/FLT/Slop/DimensionTheorem"
+glob = "Numeric.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-40697e6df500"
+kind = "dir"
+path = "shards/flt/FLT/Slop/NumberTheory"
+glob = "TsumDivisorsAntidiagonal.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-a38cca381b1d"
+kind = "dir"
+path = "shards/flt/FLT/Slop/PGL2/FiniteSubgroups"
+glob = "CyclicPartition.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-107db0848d20"
+kind = "dir"
+path = "shards/flt/FLT/Slop/PGL2/FiniteSubgroups"
+glob = "DicksonClassification.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-34e3fd44ab17"
+kind = "dir"
+path = "shards/flt/FLT/Slop/PGL2/FiniteSubgroups"
+glob = "FieldReconstruction.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-81670ab45f54"
+kind = "dir"
+path = "shards/flt/FLT/Slop/PGL2/FiniteSubgroups"
+glob = "NatClassEquation.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-68a888023563"
+kind = "dir"
+path = "shards/flt/FLT/Slop/PGL2/FiniteSubgroups"
+glob = "PGLBasic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-fe6326f4f063"
+kind = "dir"
+path = "shards/flt/FLT/Slop/PGL2/FiniteSubgroups"
+glob = "PSLBasic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-2ada25be6ad4"
+kind = "dir"
+path = "shards/flt/FLT/Slop/PGL2/FiniteSubgroups"
+glob = "PSLRecognition.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-28824d8ed450"
+kind = "dir"
+path = "shards/flt/FLT/Slop/PGL2/FiniteSubgroups"
+glob = "PartitionHelpers.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-c479a855253f"
+kind = "dir"
+path = "shards/flt/FLT/Slop/PGL2/FiniteSubgroups"
+glob = "PartitionProof.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-57c44ab64e4f"
+kind = "dir"
+path = "shards/flt/FLT/Slop/PGL2/FiniteSubgroups"
+glob = "RecognitionA5.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-b3e5fde6a3e4"
+kind = "dir"
+path = "shards/flt/FLT/Slop/PGL2/FiniteSubgroups"
+glob = "TameClassification.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-a77f40858be7"
+kind = "dir"
+path = "shards/flt/FLT/Slop/PGL2/FiniteSubgroups"
+glob = "WildClassification.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-194cbf1b9743"
+kind = "dir"
+path = "shards/flt/FLT/Slop/RepresentationTheory"
+glob = "OddAbsIrredOrig.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-f5453a3b2c2a"
+kind = "dir"
+path = "shards/flt/FLT/Slop/RepresentationTheory"
+glob = "OddAbsIrredSlop.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "flt-0de1c6d4defc"
+kind = "dir"
+path = "shards/flt"
+glob = "FermatsLastTheorem.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-df48bb3047b1"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd"
+glob = "Auxiliary.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-265713c9da79"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Backlund"
+glob = "ZeroCountCrude.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-8281d645ae32"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd"
+glob = "BorelCaratheodory.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-6ec2e731bc49"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd"
+glob = "BrunTitchmarsh.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-be2d40593d63"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd"
+glob = "Consequences.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-5a73c59d3622"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd"
+glob = "Defs.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-51fcadc20073"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd"
+glob = "EulerMaclaurin.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-896c013abae8"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd"
+glob = "EulerMascheroniBounds.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-dbd4767da761"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd"
+glob = "Fourier.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-ab44ccef1521"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd"
+glob = "GeneralMeromorphic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-7593f7031507"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/BKLNW"
+glob = "BKLNW.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-61d402630c64"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/BKLNW"
+glob = "BKLNW_a2_bounds.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-b798b6d51b81"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/BKLNW"
+glob = "BKLNW_app.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-bb54b12197de"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/BKLNW"
+glob = "BKLNW_app_tables.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-67b8144b98a6"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/BKLNW"
+glob = "BKLNW_table10_dispatch.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-eb7450f66bae"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/BKLNW"
+glob = "BKLNW_table10_next.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-0ae686378b40"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/BKLNW"
+glob = "BKLNW_table10_rows_20_43.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-d18cf13e4d67"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/BKLNW"
+glob = "BKLNW_table10_rows_44_59.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-03df3156c571"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/BKLNW"
+glob = "BKLNW_table10_rows_65_85.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-9c6d3dd03b1e"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/BKLNW"
+glob = "BKLNW_table10_rows_90_95.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-383c8535f233"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/BKLNW"
+glob = "BKLNW_table10_rows_core.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-df7f9d49990f"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/BKLNW"
+glob = "BKLNW_table10_rows_misc.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-c2eb99803c01"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/BKLNW"
+glob = "BKLNW_table10_rows_regime3_100_1875.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-0d943704ca7a"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/BKLNW"
+glob = "BKLNW_table10_rows_regime3_10600_12500.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-bdd89fa4c114"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/BKLNW"
+glob = "BKLNW_table10_rows_regime3_12600_24000.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-34483074a4a6"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/BKLNW"
+glob = "BKLNW_table10_rows_regime3_1900_2375.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-d37971507d79"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/BKLNW"
+glob = "BKLNW_table10_rows_regime3_2400_2875.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-a10a7bda2a6b"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/BKLNW"
+glob = "BKLNW_table10_rows_regime3_2900_3375.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-1071d6bf1020"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/BKLNW"
+glob = "BKLNW_table10_rows_regime3_3400_3875.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-7940cdbec8f2"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/BKLNW"
+glob = "BKLNW_table10_rows_regime3_3900_4375.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-f2bd102465fa"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/BKLNW"
+glob = "BKLNW_table10_rows_regime3_4400_4875.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-31555847356d"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/BKLNW"
+glob = "BKLNW_table10_rows_regime3_4900_6500.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-bc3cb793360f"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/BKLNW"
+glob = "BKLNW_table10_rows_regime3_6600_8500.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-d3e7cbbde6d9"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/BKLNW"
+glob = "BKLNW_table10_rows_regime3_8600_10500.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-43c82f62a8bc"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/BKLNW"
+glob = "BKLNW_table10_values.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-a1fcdfe4211e"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/BKLNW"
+glob = "BKLNW_table11_dispatch.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-82ed1a57b905"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/BKLNW"
+glob = "BKLNW_table11_suffix.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-9f2d76b27910"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/BKLNW"
+glob = "BKLNW_tables.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-acf9e866a54e"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "Buthe.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-c5dcea10b648"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/CH2"
+glob = "CH2.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-491275a4fc90"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/CH2"
+glob = "CH2_part1.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-d8b89a612b34"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "Chebyshev.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-529e15716e9f"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "Dusart.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-b7e7ccbd51d8"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "Erdos392.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-846d12b5ad83"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "FKS2.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-61535b6d5680"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "FKS2Cor23.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-e839af38a337"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "FKS2Cor23All.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-c4fec0dfaf95"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "FKS2Cor23Cor14Tail.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-846b5e85f095"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "FKS2Cor23Row1.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-50d8eba88708"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "FKS2Cor23Row2.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-bb93fad34683"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "FKS2Cor23Row3.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-7e902910cae4"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "FKS2Cor23Row4.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-13d1f933a776"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "FKS2Cor23Row6.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-1a72aeefef8b"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "FKS2Cor23Row7.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-5cc770625165"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "FKS2Cor23Row8.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-6be1924111db"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "FKS2Cor23Row9.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-10f08fa73736"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "FKS2Cor24.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-88f25c99c832"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "FKS2Cor24All.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-29f1163746e1"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "FKS2Cor24CheckedNumerics.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-5e6ebdf7e41d"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "FKS2Cor24Row1.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-3eeccd347258"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "FKS2Cor24Row10.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-37464df07f2c"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "FKS2Cor24Row11.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-bf65881d75dd"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "FKS2Cor24Row2.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-2efada4f9371"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "FKS2Cor24Row3.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-7514cf0e2ffe"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "FKS2Cor24Row4.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-31b0575e68de"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "FKS2Cor24Row5.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-01c701e6e464"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "FKS2Cor24Row6.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-5c13a5b5104f"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "FKS2Cor24Row7.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-cfbaa904f384"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "FKS2Cor24Row8.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-4d647448a014"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "FKS2Cor24Row9.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-461c89d9aae7"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "FKS2Cor24TrustedNumerics.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-00d918f267f3"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/FKS2Floor"
+glob = "Cor22Floor.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-80bf8f55fc8f"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/FKS2Tables"
+glob = "Table4Ext.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-83e73e3f5725"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/FKS2Tables"
+glob = "Table4ExtCore.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-163ca468f7eb"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/FKS2Tables"
+glob = "Table4ExtData_00.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-cec8cdc14cc3"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/FKS2Tables"
+glob = "Table4ExtData_01.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-fdfe2baae0cf"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/FKS2Tables"
+glob = "Table4ExtData_02.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-202cd102e0df"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/FKS2Tables"
+glob = "Table4ExtData_03.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-a0c50041733f"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/FKS2Tables"
+glob = "Table4ExtData_04.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-adcbac4f46c5"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/FKS2Tables"
+glob = "Table4ExtData_05.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-14b2f7e90775"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/FKS2Tables"
+glob = "Table4ExtData_06.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-8858c606bcca"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/FKS2Tables"
+glob = "Table4ExtData_07.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-78618d27a5b0"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/FKS2Tables"
+glob = "Table4ExtData_08.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-2d12bba3a72c"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/FKS2Tables"
+glob = "Table4ExtData_09.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-5c3521ac9c97"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/FKS2Tables"
+glob = "Table4ExtData_10.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-244fd908960b"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/FKS2Tables"
+glob = "Table4ExtData_11.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-a5407b2a48d6"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/FKS2Tables"
+glob = "Table4ExtData_12.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-13306dfdaf74"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/FKS2Tables"
+glob = "Table4ExtData_13.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-3bf5415d6022"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/FKS2Tables"
+glob = "Table4ExtGenCore.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-75cfda098675"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/FKS2Tables"
+glob = "Table4ExtGenQuarterCore.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-05166c81ea31"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "FKS2TrustedNumerics.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-ca93c2a0c4ae"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/FioriKadiriSwidinsky"
+glob = "FioriKadiriSwidinsky.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-9539400a10da"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/FioriKadiriSwidinsky"
+glob = "FioriKadiriSwidinsky_tables.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-8cbde1513aec"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "Goldbach.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-98fbd2c476f7"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "HadamardLogDerivative.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-b7619a05ed82"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "KLN.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-0dc503dca686"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "Kadiri.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-04ab06c44bbc"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "KadiriEq11Base.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-5b945d1426b5"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "KadiriEq11Reduction.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-2e49611c2e9a"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "KadiriEq12Foundations.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-78213c39f144"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "KadiriEq12Helpers.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-f1dac4cd3ef6"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "KadiriEq13.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-9b097a1d5622"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "KadiriEq14.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-9290e1791cf5"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "KadiriEq15.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-0db920fa9609"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "KadiriEq15GammaFactor.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-4f6299a88f97"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "KadiriEq15LaplaceStrip.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-bf3e097e510d"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "KadiriSupport.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-3a253f2c16e8"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "KadiriZeroCounting.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-2bbcaeceaaa6"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "Lcm.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-84a701bd633b"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "LeanCertEnclosures.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-2ea894891cce"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "Li2Bounds.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-ceff6c10b788"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "LiSeries.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-d0070e24a209"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "LnFactorialSeries.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-eb0f79698b8c"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "LogTables.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-c31f6b6b0714"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "Mertens.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-5c5ecc727f78"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "MobiusLemma.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-bac5181428e0"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "PVIdentity.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-6331bca25c19"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "PrimeInInterval.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-c50d6c7c1cb3"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "PrimeTables.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-b451e649aa5a"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/Ramanujan"
+glob = "Ramanujan.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-081e25b3aefd"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/Ramanujan"
+glob = "RamanujanCalculations.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-c01c3e7bedd8"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/RosserSchoenfeld"
+glob = "RSPrimeLower.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-be42b753ba7e"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/RosserSchoenfeld"
+glob = "RosserSchoenfeldPrime.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-adc8066f652c"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/RosserSchoenfeld"
+glob = "RosserSchoenfeldPrime_tables.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-a920b0643b12"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/RosserSchoenfeld"
+glob = "RosserSchoenfeldZeta.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-b43ba16e6f41"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "SecondaryDefinitions.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-535e2f4ffd62"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "SecondarySummary.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-baf24396dccc"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "TMEEMT.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-7b0f219d965a"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "ZetaAppendix.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-7741355ccf5e"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "ZetaDefinitions.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-4075253077f7"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN"
+glob = "ZetaSummary.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-58f60a8dbcd7"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/eSHP"
+glob = "eSHP.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-b0cce9805cc4"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/IEANTN/eSHP"
+glob = "eSHP_tables.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-1c063f2bf8c6"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd"
+glob = "IwaniecKowalskiCh1.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-3a97a43c5905"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd"
+glob = "LaplaceInversion.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-a92031af32ae"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Algebra/Notation"
+glob = "Support.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-9ef7efc290a5"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Algebra/Order/Floor"
+glob = "Ring.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-b00d8b8bbd1f"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/Asymptotics"
+glob = "Asymptotics.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-91320cecb11f"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/Asymptotics"
+glob = "Uniformly.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-2275fb175604"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/Calculus/Deriv"
+glob = "Polynomial.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-30ccd3b570cd"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/Complex"
+glob = "AbsMax.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-324143032109"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/Complex"
+glob = "Basic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-a1a40facf39c"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/Complex"
+glob = "BorelCaratheodory.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-6485f3475520"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/Complex"
+glob = "CanonicalDecomposition.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-1bdfc4c66308"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/Complex"
+glob = "CanonicalProduct.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-04e22fad5f45"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/Complex"
+glob = "CartanBound.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-75cf18a95f6c"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/Complex"
+glob = "CartanInverseFactorBound.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-d403433d820c"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/Complex"
+glob = "CartanMajorantBound.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-c408e1120813"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/Complex"
+glob = "CartanProductBound.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-a3b9b0aeb99d"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/Complex"
+glob = "CauchyIntegral.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-21e687475bd2"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/Complex"
+glob = "Convex.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-84f3e71f99d6"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/Complex"
+glob = "Divisor.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-20fa391bf402"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/Complex"
+glob = "DivisorComplement.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-30c0a12dd020"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/Complex"
+glob = "DivisorConvergence.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-5b3991eae559"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/Complex"
+glob = "DivisorFiber.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-81b4f8f4b9f2"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/Complex"
+glob = "DivisorIndex.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-15badaa02a7c"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/Complex"
+glob = "DivisorPartialProductFactor.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-c29a1bfbac5b"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/Complex"
+glob = "DivisorQuotientConvergence.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-5ab1688d0207"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/Complex"
+glob = "DivisorQuotientRemovable.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-a9861461177a"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/Complex"
+glob = "DivisorUnits.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-1ab915685f1d"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/Complex"
+glob = "ExpPoly.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-92d614eeca96"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/ExpPoly"
+glob = "Growth.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-3525e95c7143"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/Complex"
+glob = "HadamardFactorization.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-adce12917995"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/HadamardFactorization"
+glob = "Growth.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-4845a78cc99e"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/HadamardFactorization"
+glob = "Order.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-0ab7ebc3ed23"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/HadamardFactorization"
+glob = "Summability.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-fc5120d6dc68"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/Complex"
+glob = "LocallyUniformLimit.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-e665a5bd6bb0"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/Complex"
+glob = "Norm.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-c250d851e9e2"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/Complex"
+glob = "Trigonometric.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-be3bd29f6b8c"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/ValueDistribution/LogCounting"
+glob = "Basic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-b50ee68ab6cb"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/ValueDistribution/LogCounting"
+glob = "Growth.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-852075b30752"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/Complex"
+glob = "WeierstrassFactor.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-66fff14ba8d4"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/Meromorphic"
+glob = "DivisorHolomorphic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-b4e1414458ac"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/Meromorphic"
+glob = "DivisorSupport.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-d420d7aed2ae"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/SpecialFunctions"
+glob = "CompletedXi.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-522ca00da04b"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/SpecialFunctions/Complex"
+glob = "LogBounds.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-de5d836cd9e3"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/SpecialFunctions"
+glob = "Exp.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-e81227900b8d"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/SpecialFunctions/Gamma"
+glob = "CriticalLineDecay.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-8e5ff6028d9e"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/SpecialFunctions/Gamma"
+glob = "DigammaSeries.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-551bdbb00df0"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/SpecialFunctions/Gamma"
+glob = "GammaStirlingAux.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-f1d40be9b007"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/SpecialFunctions/Gamma"
+glob = "IntegralBounds.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-8b191da71d11"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/SpecialFunctions/Gamma"
+glob = "StripBounds.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-0bf4f47e6ec8"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/SpecialFunctions"
+glob = "GammaBounds.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-c0dafa02441e"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/SpecialFunctions"
+glob = "ImproperIntegrals.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-26bc7ae2f831"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/SpecialFunctions/Log"
+glob = "Basic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-51e29c26f8af"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/SpecialFunctions/Log"
+glob = "Dyadic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-f8f7f84df146"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/SpecialFunctions/Log"
+glob = "ExpGrowth.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-4e536816d7ea"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/SpecialFunctions/Log"
+glob = "PosLog.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-733e27d026de"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/SpecialFunctions/Pow"
+glob = "Deriv.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-3384abb07ade"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Analysis/SpecialFunctions/Pow"
+glob = "Real.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-fbc2635c9a3c"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/MeasureTheory/Integral"
+glob = "IntegrableOn.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-7d07f393e849"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/MeasureTheory/Integral/IntervalIntegral"
+glob = "Basic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-d4e0c8c942af"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/NumberTheory"
+glob = "AbelSummation.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-fc0ae649f822"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/NumberTheory"
+glob = "Chebyshev.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-05ed1e7e12eb"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/NumberTheory/LSeries"
+glob = "RiemannZeta.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-109b2d152453"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/NumberTheory/LSeries"
+glob = "RiemannZetaAbelContinuation.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-7b151dc553f9"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/NumberTheory/LSeries"
+glob = "RiemannZetaAbelKernel.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-629a07b84f93"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/NumberTheory/LSeries"
+glob = "RiemannZetaConvexity.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-ef0389cbb14c"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/NumberTheory/LSeries"
+glob = "RiemannZetaHadamard.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-f2ea0e88520d"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/NumberTheory/LSeries"
+glob = "RiemannZetaPartialSum.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-98dce3b5567f"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/NumberTheory/LSeries"
+glob = "RiemannZetaValues.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-42e10d401a01"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/NumberTheory/LSeries"
+glob = "ZetaFiniteOrder.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-67df20ebf01b"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/NumberTheory/LSeries"
+glob = "ZetaFunctionalEquation.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-b7915b62ba50"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/NumberTheory/Sieve"
+glob = "AuxResults.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-3fa4f10c34cd"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/NumberTheory/Sieve"
+glob = "Basic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-a64d4092a7bd"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/NumberTheory/Sieve"
+glob = "Selberg.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-419529e36986"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/NumberTheory/Sieve"
+glob = "SelbergBounds.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-ec6aa17f8c1e"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Topology/MetricSpace"
+glob = "Annulus.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-6d9e7f992f08"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Mathlib/Topology/MetricSpace"
+glob = "Cauchy.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-34a6c3ea1cc4"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd"
+glob = "MediumPNT.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-2e1b9963f58a"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd"
+glob = "MellinCalculus.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-918256f85ed0"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd"
+glob = "PerronFormula.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-b7897d5b5b6f"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd"
+glob = "Rectangle.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-ca0a6f7b15c0"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd"
+glob = "RectangleArgumentPrinciple.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-3dcaabc76dfa"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd"
+glob = "ResidueCalcOnRectangles.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-4ba32b8d8144"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd"
+glob = "SincKernelErrorBounds.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-3018587faa1b"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd"
+glob = "SmoothExistence.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-3daeae0dfeb8"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd"
+glob = "Sobolev.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-dee751bbbdd1"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd"
+glob = "StrongPNT.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-f619e2a68aff"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Tactic"
+glob = "Simprocs.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-ba5efe9476df"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Unused"
+glob = "Fejer_I_know_this_is_dirty_but_it_typechecks.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-d46cffe28077"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Unused"
+glob = "Hardy_Tauberian_theorem.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-35996885573a"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Unused"
+glob = "MyMV_A3a.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-c1dbb042bae3"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd/Unused"
+glob = "ZetaBoundsUnused.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-d411efe0ccd3"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd"
+glob = "Wiener.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-361ea453eec9"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd"
+glob = "ZetaBounds.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pnt-df633f02e8c9"
+kind = "dir"
+path = "shards/pnt/PrimeNumberTheoremAnd"
+glob = "ZetaConj.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-634daf4f0592"
+kind = "dir"
+path = "shards/pfr/PFR"
+glob = "ApproxHomPFR.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-dbfd823e352c"
+kind = "dir"
+path = "shards/pfr/PFR"
+glob = "BoundingMutual.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-6c3485f6c13e"
+kind = "dir"
+path = "shards/pfr/PFR"
+glob = "Endgame.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-8bce7b95cf02"
+kind = "dir"
+path = "shards/pfr/PFR"
+glob = "EntropyPFR.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-c926ed9e3546"
+kind = "dir"
+path = "shards/pfr/PFR"
+glob = "Fibring.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-1208e8d48531"
+kind = "dir"
+path = "shards/pfr/PFR"
+glob = "FirstEstimate.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-3aeed518fd51"
+kind = "dir"
+path = "shards/pfr/PFR/ForMathlib"
+glob = "AffineSpaceDim.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-ec7b264f5b23"
+kind = "dir"
+path = "shards/pfr/PFR/ForMathlib"
+glob = "ConditionalIndependence.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-7d21f4bcaa42"
+kind = "dir"
+path = "shards/pfr/PFR/ForMathlib/Entropy"
+glob = "Basic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-0dcd83412a0e"
+kind = "dir"
+path = "shards/pfr/PFR/ForMathlib/Entropy"
+glob = "Group.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-7757d1e3c860"
+kind = "dir"
+path = "shards/pfr/PFR/ForMathlib/Entropy/Kernel"
+glob = "Basic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-29d13e847bae"
+kind = "dir"
+path = "shards/pfr/PFR/ForMathlib/Entropy/Kernel"
+glob = "Group.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-701665439148"
+kind = "dir"
+path = "shards/pfr/PFR/ForMathlib/Entropy/Kernel"
+glob = "MutualInfo.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-b901c00cc62a"
+kind = "dir"
+path = "shards/pfr/PFR/ForMathlib/Entropy/Kernel"
+glob = "RuzsaDist.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-671d048f2b52"
+kind = "dir"
+path = "shards/pfr/PFR/ForMathlib/Entropy"
+glob = "Measure.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-f9b73862198c"
+kind = "dir"
+path = "shards/pfr/PFR/ForMathlib/Entropy"
+glob = "RuzsaDist.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-b20e84c669fa"
+kind = "dir"
+path = "shards/pfr/PFR/ForMathlib/Entropy"
+glob = "RuzsaSetDist.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-ccb72ab74936"
+kind = "dir"
+path = "shards/pfr/PFR/ForMathlib/FiniteRange"
+glob = "ConditionalProbability.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-a28392571e9e"
+kind = "dir"
+path = "shards/pfr/PFR/ForMathlib/FiniteRange"
+glob = "Defs.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-f550fe7ab3fc"
+kind = "dir"
+path = "shards/pfr/PFR/ForMathlib/FiniteRange"
+glob = "IdentDistrib.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-5e98cbb7960a"
+kind = "dir"
+path = "shards/pfr/PFR/ForMathlib"
+glob = "FourVariables.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-99bf91f2ea3b"
+kind = "dir"
+path = "shards/pfr/PFR/ForMathlib"
+glob = "Pair.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-397a25ed3d4e"
+kind = "dir"
+path = "shards/pfr/PFR/ForMathlib"
+glob = "ThreeVariables.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-114347be91c2"
+kind = "dir"
+path = "shards/pfr/PFR/ForMathlib"
+glob = "Uniform.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-d05da8261831"
+kind = "dir"
+path = "shards/pfr/PFR"
+glob = "HomPFR.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-e44623ec9955"
+kind = "dir"
+path = "shards/pfr/PFR"
+glob = "HundredPercent.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-479fe8d9f66b"
+kind = "dir"
+path = "shards/pfr/PFR"
+glob = "ImprovedPFR.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-97585460f426"
+kind = "dir"
+path = "shards/pfr/PFR"
+glob = "Kullback.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-c1323cab68ac"
+kind = "dir"
+path = "shards/pfr/PFR"
+glob = "Main.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-6ff637ae7de6"
+kind = "dir"
+path = "shards/pfr/PFR/Mathlib/Algebra/BigOperators"
+glob = "Fin.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-09e852588936"
+kind = "dir"
+path = "shards/pfr/PFR/Mathlib/Algebra/Group/Action/Pointwise/Set"
+glob = "Basic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-07d4d4477bcc"
+kind = "dir"
+path = "shards/pfr/PFR/Mathlib/Analysis/SpecialFunctions"
+glob = "NegMulLog.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-19e5726b5a54"
+kind = "dir"
+path = "shards/pfr/PFR/Mathlib/Data/Fin"
+glob = "Basic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-137eea657f09"
+kind = "dir"
+path = "shards/pfr/PFR/Mathlib/Data/Set"
+glob = "Card.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-9706295c3727"
+kind = "dir"
+path = "shards/pfr/PFR/Mathlib/Data/Set"
+glob = "Insert.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-cce805d66bef"
+kind = "dir"
+path = "shards/pfr/PFR/Mathlib/Data/ZMod"
+glob = "Basic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-5ea0a4f3b5ec"
+kind = "dir"
+path = "shards/pfr/PFR/Mathlib/LinearAlgebra/Basis"
+glob = "VectorSpace.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-e4ad4adf7b12"
+kind = "dir"
+path = "shards/pfr/PFR/Mathlib/LinearAlgebra/Dimension"
+glob = "Finrank.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-11616deeb324"
+kind = "dir"
+path = "shards/pfr/PFR/Mathlib/LinearAlgebra/Dimension"
+glob = "FreeAndStrongRankCondition.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-6b06d82e8def"
+kind = "dir"
+path = "shards/pfr/PFR/Mathlib/MeasureTheory/Constructions"
+glob = "Pi.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-ef4502700898"
+kind = "dir"
+path = "shards/pfr/PFR/Mathlib/MeasureTheory/Group"
+glob = "Arithmetic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-54d32d837d56"
+kind = "dir"
+path = "shards/pfr/PFR/Mathlib/MeasureTheory/Integral/Lebesgue"
+glob = "Basic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-f1486b7a173b"
+kind = "dir"
+path = "shards/pfr/PFR/Mathlib/MeasureTheory/Integral/Lebesgue"
+glob = "Countable.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-60eb97a096e3"
+kind = "dir"
+path = "shards/pfr/PFR/Mathlib/MeasureTheory/Measure/Dirac"
+glob = "Def.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-047f367e2702"
+kind = "dir"
+path = "shards/pfr/PFR/Mathlib/MeasureTheory/Measure"
+glob = "MeasureSpaceDef.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-b63175a44433"
+kind = "dir"
+path = "shards/pfr/PFR/Mathlib/MeasureTheory/Measure"
+glob = "ProbabilityMeasure.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-3027624a6a27"
+kind = "dir"
+path = "shards/pfr/PFR/Mathlib/MeasureTheory/Measure"
+glob = "Prod.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-82a07ed469c9"
+kind = "dir"
+path = "shards/pfr/PFR/Mathlib/MeasureTheory/Measure"
+glob = "Real.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-02021939de2c"
+kind = "dir"
+path = "shards/pfr/PFR/Mathlib/MeasureTheory/Measure/Typeclasses"
+glob = "Probability.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-0be49ab88d1b"
+kind = "dir"
+path = "shards/pfr/PFR/Mathlib/Order/Interval/Finset"
+glob = "Defs.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-908dcbaa185d"
+kind = "dir"
+path = "shards/pfr/PFR/Mathlib/Order/Interval/Finset"
+glob = "Fin.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-ae0381a78fc8"
+kind = "dir"
+path = "shards/pfr/PFR/Mathlib/Probability"
+glob = "ConditionalProbability.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-01bb65c8da74"
+kind = "dir"
+path = "shards/pfr/PFR/Mathlib/Probability"
+glob = "IdentDistrib.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-3cb96ccc266d"
+kind = "dir"
+path = "shards/pfr/PFR/Mathlib/Probability/Independence"
+glob = "Basic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-c9c2d19cf3b3"
+kind = "dir"
+path = "shards/pfr/PFR/Mathlib/Probability/Independence/Kernel"
+glob = "IndepFun.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-af2cf85bc9c4"
+kind = "dir"
+path = "shards/pfr/PFR/Mathlib/Probability/Kernel/Composition"
+glob = "Comp.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-bd546720af4b"
+kind = "dir"
+path = "shards/pfr/PFR/Mathlib/Probability/Kernel"
+glob = "Disintegration.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-64ac93ca0f0d"
+kind = "dir"
+path = "shards/pfr/PFR/Mathlib/Probability"
+glob = "UniformOn.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-cbc0f8575c57"
+kind = "dir"
+path = "shards/pfr/PFR"
+glob = "MoreRuzsaDist.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-0db21b7ef7a6"
+kind = "dir"
+path = "shards/pfr/PFR"
+glob = "MultiTauFunctional.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-9598aac93ec2"
+kind = "dir"
+path = "shards/pfr/PFR"
+glob = "RhoFunctional.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-a68eafed8607"
+kind = "dir"
+path = "shards/pfr/PFR"
+glob = "SecondEstimate.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-acbdf4ea614c"
+kind = "dir"
+path = "shards/pfr/PFR/Tactic"
+glob = "RPowSimp.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-e1511e638dd9"
+kind = "dir"
+path = "shards/pfr/PFR"
+glob = "TauFunctional.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-9cfd69bff1c2"
+kind = "dir"
+path = "shards/pfr/PFR"
+glob = "TorsionEndgame.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-4b97d6426f40"
+kind = "dir"
+path = "shards/pfr/PFR"
+glob = "WeakPFR.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-7c757161e6eb"
+kind = "dir"
+path = "shards/pfr/PFRPalomar"
+glob = "Challenge.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "pfr-4f0a23238397"
+kind = "dir"
+path = "shards/pfr/PFRPalomar"
+glob = "Solution.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-470a3b0ed502"
+kind = "dir"
+path = "shards/carleson/Carleson/Antichain"
+glob = "AntichainOperator.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-a1598979be91"
+kind = "dir"
+path = "shards/carleson/Carleson/Antichain"
+glob = "AntichainTileCount.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-e55bfb034161"
+kind = "dir"
+path = "shards/carleson/Carleson/Antichain"
+glob = "Basic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-0c3556c26d83"
+kind = "dir"
+path = "shards/carleson/Carleson/Antichain"
+glob = "TileCorrelation.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-3fcce2be38f1"
+kind = "dir"
+path = "shards/carleson/Carleson"
+glob = "Calculations.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-ca621da718d6"
+kind = "dir"
+path = "shards/carleson/Carleson/Classical"
+glob = "Approximation.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-1367a4aa531d"
+kind = "dir"
+path = "shards/carleson/Carleson/Classical"
+glob = "Basic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-1caf388b6331"
+kind = "dir"
+path = "shards/carleson/Carleson/Classical"
+glob = "CarlesonHunt.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-412074d82684"
+kind = "dir"
+path = "shards/carleson/Carleson/Classical"
+glob = "CarlesonHuntBasic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-3922d0c1e43d"
+kind = "dir"
+path = "shards/carleson/Carleson/Classical"
+glob = "CarlesonOnTheRealLine.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-4c3003a2674b"
+kind = "dir"
+path = "shards/carleson/Carleson/Classical"
+glob = "CarlesonOnTheRealLineBasic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-8af1d2c7bd6e"
+kind = "dir"
+path = "shards/carleson/Carleson/Classical"
+glob = "CarlesonOnTheRealLineContinuous.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-49975a6cf51e"
+kind = "dir"
+path = "shards/carleson/Carleson/Classical"
+glob = "CarlesonOperatorReal.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-b2ecd412aec8"
+kind = "dir"
+path = "shards/carleson/Carleson/Classical"
+glob = "ClassicalCarleson.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-e02c7d95bea7"
+kind = "dir"
+path = "shards/carleson/Carleson/Classical"
+glob = "ControlApproximationEffect.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-8b3978f7b611"
+kind = "dir"
+path = "shards/carleson/Carleson/Classical"
+glob = "ControlApproximationEffectBasic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-c4a275917881"
+kind = "dir"
+path = "shards/carleson/Carleson/Classical"
+glob = "ControlApproximationEffectContinuous.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-a189fa293d39"
+kind = "dir"
+path = "shards/carleson/Carleson/Classical"
+glob = "DirichletKernel.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-fdbda57ab8fb"
+kind = "dir"
+path = "shards/carleson/Carleson/Classical"
+glob = "Helper.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-0fa17d8cf4cb"
+kind = "dir"
+path = "shards/carleson/Carleson/Classical"
+glob = "HilbertKernel.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-433b70cfdc1f"
+kind = "dir"
+path = "shards/carleson/Carleson/Classical"
+glob = "HilbertStrongType.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-30a817a403a1"
+kind = "dir"
+path = "shards/carleson/Carleson/Classical"
+glob = "SpectralProjectionBound.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-c34c4ce36d0c"
+kind = "dir"
+path = "shards/carleson/Carleson/Classical"
+glob = "VanDerCorput.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-0ebaf7bb2775"
+kind = "dir"
+path = "shards/carleson/Carleson"
+glob = "Defs.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-578ec96a2ac3"
+kind = "dir"
+path = "shards/carleson/Carleson/Discrete"
+glob = "Defs.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-05611177d54a"
+kind = "dir"
+path = "shards/carleson/Carleson/Discrete"
+glob = "ExceptionalSet.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-78efee45680c"
+kind = "dir"
+path = "shards/carleson/Carleson/Discrete"
+glob = "ForestComplement.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-2c683bc006c4"
+kind = "dir"
+path = "shards/carleson/Carleson/Discrete"
+glob = "ForestUnion.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-333cbf1d7490"
+kind = "dir"
+path = "shards/carleson/Carleson/Discrete"
+glob = "MainTheorem.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-da31e06f17f5"
+kind = "dir"
+path = "shards/carleson/Carleson"
+glob = "DoublingMeasure.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-cce29421b2e7"
+kind = "dir"
+path = "shards/carleson/Carleson"
+glob = "FinitaryCarleson.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-5ab36b745673"
+kind = "dir"
+path = "shards/carleson/Carleson"
+glob = "Forest.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-224d67401e8d"
+kind = "dir"
+path = "shards/carleson/Carleson/ForestOperator"
+glob = "AlmostOrthogonality.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-153614dd388b"
+kind = "dir"
+path = "shards/carleson/Carleson/ForestOperator"
+glob = "Forests.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-89768534b6a7"
+kind = "dir"
+path = "shards/carleson/Carleson/ForestOperator"
+glob = "L2Estimate.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-8a59185b913d"
+kind = "dir"
+path = "shards/carleson/Carleson/ForestOperator"
+glob = "LargeSeparation.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-0283b4c935cb"
+kind = "dir"
+path = "shards/carleson/Carleson/ForestOperator"
+glob = "PointwiseEstimate.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-399b03c51372"
+kind = "dir"
+path = "shards/carleson/Carleson/ForestOperator"
+glob = "QuantativeEstimate.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-e6e1f4c57994"
+kind = "dir"
+path = "shards/carleson/Carleson/ForestOperator"
+glob = "RemainingTiles.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-8baf01975cd0"
+kind = "dir"
+path = "shards/carleson/Carleson"
+glob = "GridStructure.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-151065db99fe"
+kind = "dir"
+path = "shards/carleson/Carleson"
+glob = "HolderNorm.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-751d1f3424d5"
+kind = "dir"
+path = "shards/carleson/Carleson"
+glob = "HolderVanDerCorput.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-3f1fcfe60e1c"
+kind = "dir"
+path = "shards/carleson/Carleson"
+glob = "LipschitzNorm.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-2a7dfdd7e71f"
+kind = "dir"
+path = "shards/carleson/Carleson/MetricCarleson"
+glob = "Basic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-566f52efac4f"
+kind = "dir"
+path = "shards/carleson/Carleson/MetricCarleson"
+glob = "Linearized.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-7209f6690396"
+kind = "dir"
+path = "shards/carleson/Carleson/MetricCarleson"
+glob = "Main.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-b783dbd51463"
+kind = "dir"
+path = "shards/carleson/Carleson/MetricCarleson"
+glob = "Truncation.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-a8dd7560825a"
+kind = "dir"
+path = "shards/carleson/Carleson"
+glob = "MinLayerTiles.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-c07136b101c5"
+kind = "dir"
+path = "shards/carleson/Carleson"
+glob = "Operators.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-98d00124c44f"
+kind = "dir"
+path = "shards/carleson/Carleson"
+glob = "ProofData.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-f9439c69317f"
+kind = "dir"
+path = "shards/carleson/Carleson"
+glob = "Psi.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-b6a9ecd3d20d"
+kind = "dir"
+path = "shards/carleson/Carleson"
+glob = "TileExistence.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-b9a190107309"
+kind = "dir"
+path = "shards/carleson/Carleson"
+glob = "TileStructure.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-93d075774cc3"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/Analysis"
+glob = "Convolution.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-bb0d358a2517"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/Analysis/Fourier"
+glob = "AddCircle.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-851c72c99f6d"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/Analysis/RCLike"
+glob = "Components.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-01f86ebef414"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/Analysis/RCLike"
+glob = "Misc.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-48e2b41916a1"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/Analysis/SpecialFunctions/Integrals"
+glob = "Basic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-984204667ac0"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib"
+glob = "Annulus.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-4b7ca484ed4a"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib"
+glob = "BoundedCompactSupport.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-886147f33716"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib"
+glob = "BoundedFiniteSupport.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-646a33ce1b2a"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib"
+glob = "CoveredByBalls.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-3bd76295d686"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/Data"
+glob = "ENNReal.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-829dfbddddb9"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/Data"
+glob = "NNReal.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-74ddea9ab738"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib"
+glob = "Distribution.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-9e4725b6d432"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib"
+glob = "ENorm.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-5fa35ce171c4"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib"
+glob = "HardyLittlewood.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-879d2a061c86"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib"
+glob = "HasType.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-2b2f65edc6d8"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib"
+glob = "IntegralBallContinuity.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-557598fbb990"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib"
+glob = "LorentzType.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-f81dba32fd83"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/MeasureTheory/Constructions/BorelSpace"
+glob = "Metric.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-94f2e551748f"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/MeasureTheory/Function"
+glob = "AEEqFun.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-1a08a194b365"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/MeasureTheory/Function"
+glob = "L1Integrable.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-c30b055d94d2"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/MeasureTheory/Function"
+glob = "LocallyIntegrable.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-f3b27627cc82"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/MeasureTheory/Function/LorentzSeminorm"
+glob = "Basic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-cf1be8cf7388"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/MeasureTheory/Function/LorentzSeminorm"
+glob = "Defs.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-a90fd5e1d30f"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/MeasureTheory/Function/LorentzSeminorm"
+glob = "Monotonicity.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-91086f237d72"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/MeasureTheory/Function/LorentzSeminorm"
+glob = "Rearrangement.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-3aaf6462a1cd"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/MeasureTheory/Function/LorentzSeminorm"
+glob = "TriangleInequality.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-540aeffe3c8a"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/MeasureTheory/Function/LorentzSpace"
+glob = "Basic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-2c531cad36b5"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/MeasureTheory/Function/LpNorm"
+glob = "Misc.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-197a5595eb98"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/MeasureTheory/Function/LpSeminorm"
+glob = "Basic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-c9027d97c52e"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/MeasureTheory/Function/LpSeminorm"
+glob = "CompareExp.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-af3f7d4830e2"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/MeasureTheory/Function/LpSeminorm"
+glob = "TriangleInequality.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-835917af20e4"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/MeasureTheory/Function"
+glob = "SimpleFunc.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-e4fa4d59924e"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/MeasureTheory/Integral/Bochner"
+glob = "ContinuousLinearMap.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-8609343cff95"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/MeasureTheory/Integral/IntervalIntegral"
+glob = "Basic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-3e970cf36f58"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/MeasureTheory/Integral/IntervalIntegral"
+glob = "Periodic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-708d0ca5f5af"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/MeasureTheory/Integral"
+glob = "Layercake.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-d9600cc0db64"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/MeasureTheory/Integral"
+glob = "Lebesgue.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-0252f75f3535"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/MeasureTheory/Integral"
+glob = "MeanInequalities.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-f6aa424dc5ba"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/MeasureTheory/Integral"
+glob = "Misc.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-4ff06272688a"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/MeasureTheory/Integral"
+glob = "Periodic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-cc7f34f3ccf6"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/MeasureTheory/Measure"
+glob = "AEMeasurable.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-fc71579ef191"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/MeasureTheory/Measure/Haar"
+glob = "Unique.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-b6b9af2fbbe9"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/MeasureTheory/Measure"
+glob = "IsDoubling.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-e96a6899c3a1"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/MeasureTheory/Measure"
+glob = "NNReal.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-b70f59228b22"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/MeasureTheory/Measure/NoAtoms"
+glob = "Basics.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-096d20bf35e9"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/MeasureTheory/Measure/NoAtoms"
+glob = "Defs.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-1ae8270b6721"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/MeasureTheory/Measure/NoAtoms"
+glob = "Gaussian.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-226203c31f52"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/MeasureTheory/Measure/NoAtoms"
+glob = "Haar.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-7cba82218aef"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/MeasureTheory/Measure/NoAtoms"
+glob = "Metric.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-c1f4d79b00ab"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/MeasureTheory/Measure/NoAtoms"
+glob = "Pi.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-2d81f13f2987"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/MeasureTheory/Measure/NoAtoms"
+glob = "Prod.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-8557bb656b0f"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/MeasureTheory/Measure/NoAtoms"
+glob = "Regular.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-4a08fa155884"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/MeasureTheory/Measure/NoAtoms"
+glob = "WithDensity.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-baacfca545cf"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib"
+glob = "MinLayer.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-f61a8843c155"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib"
+glob = "Misc.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-2176ad687eea"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/Order/CompleteLattice"
+glob = "Basic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-f84126a3e110"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/Order/ConditionallyCompleteLattice"
+glob = "Basic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-a0b3a8de42e6"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/RealInterpolation"
+glob = "InterpolatedExponents.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-a8e816d408eb"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/RealInterpolation"
+glob = "LorentzInterpolation.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-f4132f81fb19"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/RealInterpolation"
+glob = "Main.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-1924f7c257ed"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/RealInterpolation"
+glob = "Minkowski.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-4125313b2a98"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/RealInterpolation"
+glob = "Misc.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-263a007eeedd"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib"
+glob = "Rearrangement.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-372804e15be0"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/Topology"
+glob = "ContinuousOn.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-3f24f5325151"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib/Topology/Instances/AddCircle"
+glob = "Defs.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-f663fd04d33e"
+kind = "dir"
+path = "shards/carleson/Carleson/ToMathlib"
+glob = "WNorm.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-feb855d8c26f"
+kind = "dir"
+path = "shards/carleson/Carleson/TwoSidedCarleson"
+glob = "Basic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-d45606e33f72"
+kind = "dir"
+path = "shards/carleson/Carleson/TwoSidedCarleson"
+glob = "MainTheorem.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-3579ba3c7b41"
+kind = "dir"
+path = "shards/carleson/Carleson/TwoSidedCarleson"
+glob = "NontangentialOperator.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-f8faf52606ae"
+kind = "dir"
+path = "shards/carleson/Carleson/TwoSidedCarleson"
+glob = "RestrictedWeakType.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-ff229aa06918"
+kind = "dir"
+path = "shards/carleson/Carleson/TwoSidedCarleson"
+glob = "WeakCalderonZygmund.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-031c330d88ae"
+kind = "dir"
+path = "shards/carleson"
+glob = "Challenge.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "carleson-a990b9b9824e"
+kind = "dir"
+path = "shards/carleson"
+glob = "Solution.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-ca8766ae2cab"
+kind = "dir"
+path = "shards/mathlib-archive/Archive"
+glob = "Arithcc.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-771a1df876a6"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Examples/IfNormalization"
+glob = "Result.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-2320124fe0eb"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Examples/IfNormalization"
+glob = "Statement.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-7af30b11ceec"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Examples/IfNormalization"
+glob = "WithoutAesop.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-07bea413d9bb"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Examples"
+glob = "Kuratowski.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-507b613b69a6"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Examples"
+glob = "PropEncodable.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-da12df63b3b1"
+kind = "dir"
+path = "shards/mathlib-archive/Archive"
+glob = "Hairer.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-4d829a78d069"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo1959Q1.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-764c1b6bf799"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo1959Q2.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-7b0bd7ff5c02"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo1960Q1.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-dc7187ad14c8"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo1960Q2.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-dc223a5935c4"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo1961Q3.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-42098f2d2e73"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo1962Q1.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-36e03ec2a086"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo1962Q4.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-fdd18eaaa081"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo1963Q5.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-513063425128"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo1964Q1.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-1e77e6b9735e"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo1969Q1.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-59b7f2dfd252"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo1972Q5.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-e577f79b2049"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo1975Q1.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-5d13a5a577a8"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo1977Q6.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-2cac868a0e24"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo1981Q3.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-cf316db52995"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo1982Q1.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-2e961d827d01"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo1982Q3.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-182adcc536d9"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo1985Q2.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-18269e60a0c9"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo1986Q5.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-1db5ef63d03a"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo1987Q1.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-0ab0f1732388"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo1988Q6.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-b24ebdfa8eb8"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo1994Q1.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-442166a01a3d"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo1997Q3.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-d547267e0e37"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo1998Q2.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-fef71ea7feb8"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo2000Q2.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-cbd0c662e67e"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo2001Q2.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-e37c1c88f6ff"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo2001Q3.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-c3fc3e970a12"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo2001Q4.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-5eb85fe63902"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo2001Q5.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-97e20db89d65"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo2001Q6.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-b6ed94ced6a0"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo2002Q3.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-a76b2c1bef28"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo2005Q3.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-232a491e9726"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo2005Q4.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-9fa53e6672ee"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo2006Q3.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-5b1c7760ddeb"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo2006Q5.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-8d32040e021f"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo2008Q2.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-23075293a4aa"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo2008Q3.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-94816d4dd840"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo2008Q4.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-4904c436522b"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo2010Q5.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-3162a4849a2f"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo2011Q3.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-90484788bcb1"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo2011Q5.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-b075eea6b536"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo2013Q1.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-816c104ab6f7"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo2013Q5.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-f07b91e8bb97"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo2015Q6.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-c635f9b6e349"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo2019Q1.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-39999d7a69b9"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo2019Q2.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-64c551b6d9b5"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo2019Q4.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-b441678a4930"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo2020Q2.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-e34c523c7d5d"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo2021Q1.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-186decb60989"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo2024Q1.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-bdbb034e98b1"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo2024Q2.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-b0147049bc3f"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo2024Q3.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-d9b6923a08b3"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo2024Q5.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-c44587ad30a1"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo2024Q6.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-693e24768efe"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo2025Q3.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-00c4cf76653f"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Imo"
+glob = "Imo2026Q5.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-55a8007fa5e9"
+kind = "dir"
+path = "shards/mathlib-archive/Archive"
+glob = "Kuratowski.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-6c5f99b00bce"
+kind = "dir"
+path = "shards/mathlib-archive/Archive"
+glob = "MinimalSheffer.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-cfb97ed160b5"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/MiuLanguage"
+glob = "Basic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-9d18d3467497"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/MiuLanguage"
+glob = "DecisionNec.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-d3b5d563a3ae"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/MiuLanguage"
+glob = "DecisionSuf.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-9ee53a3001f2"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/OxfordInvariants/Summer2021"
+glob = "Week3P1.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-b5687df7ef6e"
+kind = "dir"
+path = "shards/mathlib-archive/Archive"
+glob = "RiemannStieltjes.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-5b8bbf6cf1cd"
+kind = "dir"
+path = "shards/mathlib-archive/Archive"
+glob = "Robbins.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-1c24b22f671b"
+kind = "dir"
+path = "shards/mathlib-archive/Archive"
+glob = "Sensitivity.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-a0306e262d20"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Wiedijk100Theorems"
+glob = "AbelRuffini.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-a2f1a96e09cd"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Wiedijk100Theorems"
+glob = "AreaOfACircle.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-ee8501b53a37"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Wiedijk100Theorems"
+glob = "AscendingDescendingSequences.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-1aac6144b30f"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Wiedijk100Theorems"
+glob = "BallotProblem.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-d996c09a4840"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Wiedijk100Theorems"
+glob = "BirthdayProblem.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-7269c9d15b94"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Wiedijk100Theorems"
+glob = "BuffonsNeedle.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-d209887cfff6"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Wiedijk100Theorems"
+glob = "CubingACube.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-64dacfac589c"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Wiedijk100Theorems"
+glob = "FriendshipGraphs.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-2f7b4d44573f"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Wiedijk100Theorems"
+glob = "InverseTriangleSum.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-582e63aaac1b"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Wiedijk100Theorems"
+glob = "Konigsberg.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-4daf7fbf4a57"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Wiedijk100Theorems"
+glob = "PerfectNumbers.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-946e6f07c5cf"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Wiedijk100Theorems"
+glob = "SolutionOfCubicQuartic.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-6e29a70475e4"
+kind = "dir"
+path = "shards/mathlib-archive/Archive/Wiedijk100Theorems"
+glob = "SumOfPrimeReciprocalsDiverges.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-archive-64a85851d6bd"
+kind = "dir"
+path = "shards/mathlib-archive/Archive"
+glob = "ZagierTwoSquares.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-counterexamples-d950c385aac5"
+kind = "dir"
+path = "shards/mathlib-counterexamples/Counterexamples"
+glob = "AharoniKorman.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-counterexamples-d29b177fc7e5"
+kind = "dir"
+path = "shards/mathlib-counterexamples/Counterexamples"
+glob = "CanonicallyOrderedCommSemiringTwoMul.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-counterexamples-37c69db322da"
+kind = "dir"
+path = "shards/mathlib-counterexamples/Counterexamples"
+glob = "CharPZeroNeCharZero.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-counterexamples-c61fa4d7c637"
+kind = "dir"
+path = "shards/mathlib-counterexamples/Counterexamples"
+glob = "CliffordAlgebraNotInjective.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-counterexamples-b23eec359774"
+kind = "dir"
+path = "shards/mathlib-counterexamples/Counterexamples"
+glob = "Cyclotomic105.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-counterexamples-88aa9f571268"
+kind = "dir"
+path = "shards/mathlib-counterexamples/Counterexamples"
+glob = "DimensionPolynomial.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-counterexamples-a0e41579c6f0"
+kind = "dir"
+path = "shards/mathlib-counterexamples/Counterexamples"
+glob = "DirectSumIsInternal.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-counterexamples-6b441c677f77"
+kind = "dir"
+path = "shards/mathlib-counterexamples/Counterexamples"
+glob = "DiscreteTopologyNonDiscreteUniformity.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-counterexamples-be320d8af642"
+kind = "dir"
+path = "shards/mathlib-counterexamples/Counterexamples"
+glob = "EulerSumOfPowers.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-counterexamples-f3e17badb0dc"
+kind = "dir"
+path = "shards/mathlib-counterexamples/Counterexamples"
+glob = "Girard.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-counterexamples-b3015433b92d"
+kind = "dir"
+path = "shards/mathlib-counterexamples/Counterexamples"
+glob = "GrothendieckPower.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-counterexamples-e3d8a94bf03e"
+kind = "dir"
+path = "shards/mathlib-counterexamples/Counterexamples"
+glob = "HeawoodUnitDistance.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-counterexamples-959d8d394c62"
+kind = "dir"
+path = "shards/mathlib-counterexamples/Counterexamples"
+glob = "HomogeneousPrimeNotPrime.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-counterexamples-97af665b186a"
+kind = "dir"
+path = "shards/mathlib-counterexamples/Counterexamples"
+glob = "InvertibleModuleNotIdeal.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-counterexamples-5213ba82b2e3"
+kind = "dir"
+path = "shards/mathlib-counterexamples/Counterexamples"
+glob = "IrrationalPowerOfIrrational.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-counterexamples-5f4afbabd22c"
+kind = "dir"
+path = "shards/mathlib-counterexamples/Counterexamples"
+glob = "MapFloor.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-counterexamples-058853c10305"
+kind = "dir"
+path = "shards/mathlib-counterexamples/Counterexamples"
+glob = "MonicNonRegular.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-counterexamples-6374c23bb58c"
+kind = "dir"
+path = "shards/mathlib-counterexamples/Counterexamples"
+glob = "Motzkin.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-counterexamples-61eab3751215"
+kind = "dir"
+path = "shards/mathlib-counterexamples/Counterexamples"
+glob = "NowhereDifferentiable.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-counterexamples-2fed3c3bf796"
+kind = "dir"
+path = "shards/mathlib-counterexamples/Counterexamples"
+glob = "Omega1Space.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-counterexamples-f6afdd223908"
+kind = "dir"
+path = "shards/mathlib-counterexamples/Counterexamples"
+glob = "PeanoCurve.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-counterexamples-a4155e1fcaa4"
+kind = "dir"
+path = "shards/mathlib-counterexamples/Counterexamples"
+glob = "Phillips.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-counterexamples-3c31e2b2917b"
+kind = "dir"
+path = "shards/mathlib-counterexamples/Counterexamples"
+glob = "PolynomialIsDomain.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-counterexamples-b929328649b3"
+kind = "dir"
+path = "shards/mathlib-counterexamples/Counterexamples"
+glob = "Pseudoelement.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-counterexamples-292d7762888f"
+kind = "dir"
+path = "shards/mathlib-counterexamples/Counterexamples"
+glob = "QuadraticForm.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-counterexamples-5db57e6dff2c"
+kind = "dir"
+path = "shards/mathlib-counterexamples/Counterexamples"
+glob = "SeminormLatticeNotDistrib.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-counterexamples-64f0e4635cc5"
+kind = "dir"
+path = "shards/mathlib-counterexamples/Counterexamples"
+glob = "SeparableNotSecondCountable.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-counterexamples-a021f9d1bd33"
+kind = "dir"
+path = "shards/mathlib-counterexamples/Counterexamples"
+glob = "SorgenfreyLine.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-counterexamples-82bc8b4f11f7"
+kind = "dir"
+path = "shards/mathlib-counterexamples/Counterexamples"
+glob = "TopologistsSineCurve.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[[sources]]
+slug = "mathlib-counterexamples-3a013e9c6761"
+kind = "dir"
+path = "shards/mathlib-counterexamples/Counterexamples"
+glob = "ZeroDivisorsInAddMonoidAlgebras.jsonl"
+format = "flat"
+licence = "Apache-2.0"
+
+[envelope]
+id_from = ["decl_id"]
+title_from = ["title", "decl_name"]
+body_join = [
+  "project_title",
+  "docstring",
+  "blueprint_text",
+  "signature",
+  "decl_name",
+  "kind",
+  "proof_status",
+  "file_path",
+]
+defs_from = ["name_syms"]
+
+[identity]
+edges = [{ field = "decl_id" }]
+
+[merge]
+precedence = []
+
+[[derived]]
+name = "sorry_mentions"
+op = "regex_extract"
+from = ["proof_status", "docstring", "signature"]
+pattern = '\bsorry\b'
+unique = true
+
+[emit]
+shards = 32
