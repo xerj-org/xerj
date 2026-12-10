@@ -1,0 +1,355 @@
+{
+ "about": "Bash commands that pgrep/pkill, sent by Claude Code agents in one session on 2026-12-09 (paths shortened). stuck_loops: every while/until wait loop whose pgrep -f/pkill -f pattern matched its own shell text; 21 such shells were found still sleeping (up to 14 h) that day. other: the same session commands that are not self-matching wait loops.",
+ "stuck_loops": [
+  {
+   "at": "2026-12-09T00:04:07.032Z",
+   "expect": "rewrite",
+   "command": "until [ -s /tmp/tasks/b9u8fv93j.output ] && ! pgrep -f \"target-mcp cargo\" >/dev/null && ! pgrep -f \"rustc.*xerj_server\" > /dev/null; do sleep 5; done; cat /tmp/tasks/b9u8fv93j.output",
+   "rewritten": "until [ -s /tmp/tasks/b9u8fv93j.output ] && ! pgrep -f \"[t]arget-mcp cargo\" >/dev/null && ! pgrep -f \"[r]ustc.*xerj_server\" > /dev/null; do sleep 5; done; cat /tmp/tasks/b9u8fv93j.output"
+  },
+  {
+   "at": "2026-12-09T01:19:26.970Z",
+   "expect": "rewrite",
+   "command": "cd /work/xerj/benchmarks/rc106-agent-vs-grep-2026-12; while pgrep -f 'run.sh --agent claude-opus,claude-sonnet,claude-haiku,opencode-deepseek --arm grep' >/dev/null; do sleep 30; done; export DENY_FEEDBACK_TOOLS=1; { REPEATS=3 PARALLEL=4 ./run.sh --agent claude-opus --arm xerj-rc106,xerj-rc106-first --suite qa --q all; REPEATS=1 PARALLEL=4 ./run.sh --agent claude-opus,claude-sonnet,claude-haiku,opencode-deepseek --arm xerj-rc106,xerj-rc106-first --suite qa,corp_qa,memory,code_edit --q all; } > setup/matrix-rc106.console.log 2>&1; echo \"exit $?\"; grep -c '^FAIL' setup/matrix-rc106.console.log",
+   "rewritten": "cd /work/xerj/benchmarks/rc106-agent-vs-grep-2026-12; while pgrep -f '[r]un.sh --agent claude-opus,claude-sonnet,claude-haiku,opencode-deepseek --arm grep' >/dev/null; do sleep 30; done; export DENY_FEEDBACK_TOOLS=1; { REPEATS=3 PARALLEL=4 ./run.sh --agent claude-opus --arm xerj-rc106,xerj-rc106-first --suite qa --q all; REPEATS=1 PARALLEL=4 ./run.sh --agent claude-opus,claude-sonnet,claude-haiku,opencode-deepseek --arm xerj-rc106,xerj-rc106-first --suite qa,corp_qa,memory,code_edit --q all; } > setup/matrix-rc106.console.log 2>&1; echo \"exit $?\"; grep -c '^FAIL' setup/matrix-rc106.console.log"
+  },
+  {
+   "at": "2026-12-09T01:38:05.077Z",
+   "expect": "rewrite",
+   "command": "cd /work/xerj-bench-data/rank-eval; until grep -q \"^126 \" sim_fetch.log || ! pgrep -f sim_fetch.py >/dev/null; do sleep 5; done; tail -2 sim_fetch.log; ls -la legs-rc106.json",
+   "rewritten": "cd /work/xerj-bench-data/rank-eval; until grep -q \"^126 \" sim_fetch.log || ! pgrep -f '[s]im_fetch.py' >/dev/null; do sleep 5; done; tail -2 sim_fetch.log; ls -la legs-rc106.json"
+  },
+  {
+   "at": "2026-12-09T01:42:54.453Z",
+   "expect": "rewrite",
+   "command": "until ! pgrep -f \"cargo build --release -p xerj-server\" >/dev/null; do sleep 10; done; tail -3 /work/xerj-bench-data/rank-eval/build1.log",
+   "rewritten": "until ! pgrep -f \"[c]argo build --release -p xerj-server\" >/dev/null; do sleep 10; done; tail -3 /work/xerj-bench-data/rank-eval/build1.log"
+  },
+  {
+   "at": "2026-12-09T01:58:16.839Z",
+   "expect": "rewrite",
+   "command": "until ! pgrep -f \"cargo build --release -p xerj-mcp\" >/dev/null; do sleep 10; done; cat /tmp/tasks/bmauz4d27.output | tail -5",
+   "rewritten": "until ! pgrep -f \"[c]argo build --release -p xerj-mcp\" >/dev/null; do sleep 10; done; cat /tmp/tasks/bmauz4d27.output | tail -5"
+  },
+  {
+   "at": "2026-12-09T02:01:53.575Z",
+   "expect": "rewrite",
+   "command": "until ! pgrep -f \"cargo build --release -p xerj-mcp\" >/dev/null; do sleep 10; done; cat /tmp/tasks/bj4ep7sye.output | tail",
+   "rewritten": "until ! pgrep -f \"[c]argo build --release -p xerj-mcp\" >/dev/null; do sleep 10; done; cat /tmp/tasks/bj4ep7sye.output | tail"
+  },
+  {
+   "at": "2026-12-09T02:07:41.565Z",
+   "expect": "rewrite",
+   "command": "cd /work/xerj-bench-data/rank-eval; until grep -q \"^126 \" sim_fetch_v1.log || ! pgrep -f \"sim_fetch.py\" >/dev/null; do sleep 5; done; ls -la legs-v1.json; python3 sim.py legs-v1.json 2>&1 | grep -E \"^(file-level rrf|bm25 only|datacap|file rrf drop)\"",
+   "rewritten": "cd /work/xerj-bench-data/rank-eval; until grep -q \"^126 \" sim_fetch_v1.log || ! pgrep -f \"[s]im_fetch.py\" >/dev/null; do sleep 5; done; ls -la legs-v1.json; python3 sim.py legs-v1.json 2>&1 | grep -E \"^(file-level rrf|bm25 only|datacap|file rrf drop)\""
+  },
+  {
+   "at": "2026-12-09T02:10:56.821Z",
+   "expect": "rewrite",
+   "command": "until [ -s /tmp/tasks/b8mhp20v8.output ] && ! pgrep -f \"out/mcpv2\" >/dev/null; do sleep 10; done; cat /tmp/tasks/b8mhp20v8.output; tail -2 /work/xerj-bench-data/rank-eval/ingest_code.log",
+   "rewritten": "until [ -s /tmp/tasks/b8mhp20v8.output ] && ! pgrep -f \"[o]ut/mcpv2\" >/dev/null; do sleep 10; done; cat /tmp/tasks/b8mhp20v8.output; tail -2 /work/xerj-bench-data/rank-eval/ingest_code.log"
+  },
+  {
+   "at": "2026-12-09T02:23:19.989Z",
+   "expect": "rewrite",
+   "command": "until ! pgrep -f \"cargo test -p xerj-mcp\" >/dev/null; do sleep 15; done; grep -E \"^test result|FAILED|panicked\" /work/xerj-bench-data/rank-eval/test-mcp.log | head -30",
+   "rewritten": "until ! pgrep -f \"[c]argo test -p xerj-mcp\" >/dev/null; do sleep 15; done; grep -E \"^test result|FAILED|panicked\" /work/xerj-bench-data/rank-eval/test-mcp.log | head -30"
+  },
+  {
+   "at": "2026-12-09T02:27:30.836Z",
+   "expect": "rewrite",
+   "command": "until ! pgrep -f \"cargo test -p xerj-autoindex\" >/dev/null; do sleep 15; done; cat /tmp/tasks/birz7pcuf.output",
+   "rewritten": "until ! pgrep -f \"[c]argo test -p xerj-autoindex\" >/dev/null; do sleep 15; done; cat /tmp/tasks/birz7pcuf.output"
+  },
+  {
+   "at": "2026-12-09T02:50:11.753Z",
+   "expect": "rewrite",
+   "command": "until [ -s /work/xerj-bench-data/token-cli/parity.json ] && ! pgrep -f rg_parity.py >/dev/null; do sleep 5; done; python3 -c \"\nimport json; d=json.load(open('/work/xerj-bench-data/token-cli/parity.json')); print({k:d[k] for k in ('cases','equal','superset','missing')})\nfor r in d['results']:\n  if r['status']!='equal': print(r['status'], r['flavor'], r['args'], r['real'], r['xerj'], r['missing'][:3], r['extra'][:3])\n\"",
+   "rewritten": "until [ -s /work/xerj-bench-data/token-cli/parity.json ] && ! pgrep -f '[r]g_parity.py' >/dev/null; do sleep 5; done; python3 -c \"\nimport json; d=json.load(open('/work/xerj-bench-data/token-cli/parity.json')); print({k:d[k] for k in ('cases','equal','superset','missing')})\nfor r in d['results']:\n  if r['status']!='equal': print(r['status'], r['flavor'], r['args'], r['real'], r['xerj'], r['missing'][:3], r['extra'][:3])\n\""
+  },
+  {
+   "at": "2026-12-09T02:53:36.804Z",
+   "expect": "rewrite",
+   "command": "while pgrep -f \"cargo build --release -j 8 -p xerj-server\" >/dev/null; do sleep 10; done; ls -la /work/xerj-bench-data/target-cli/release/xerj",
+   "rewritten": "while pgrep -f \"[c]argo build --release -j 8 -p xerj-server\" >/dev/null; do sleep 10; done; ls -la /work/xerj-bench-data/target-cli/release/xerj"
+  },
+  {
+   "at": "2026-12-09T03:00:11.986Z",
+   "expect": "rewrite",
+   "command": "while pgrep -f \"cargo build --release -j 8 -p xerj-server|cargo test -p xerj-autoindex -j 8\" >/dev/null; do sleep 10; done; cat /tmp/tasks/bjkazbufa.output",
+   "rewritten": "while pgrep -f \"[c]argo build --release -j 8 -p xerj-server|[c]argo test -p xerj-autoindex -j 8\" >/dev/null; do sleep 10; done; cat /tmp/tasks/bjkazbufa.output"
+  },
+  {
+   "at": "2026-12-09T03:07:33.518Z",
+   "expect": "deny",
+   "command": "while pgrep -f \"cargo build --release -j 8 -p xerj-server\" >/dev/null; do sleep 10; done; cd /work/xerj-wt-cli/engine && export CARGO_TARGET_DIR=/work/xerj-bench-data/target-cli RUSTFLAGS=\"-C target-feature=+fp16\"; cargo test -p xerj-autoindex -j 8 --lib tiny 2>&1 | grep -E \"test result|panicked|^error\"; cargo build --release -j 8 -p xerj-server 2>&1 | grep -E \"^error|Finished\"; cp $CARGO_TARGET_DIR/release/xerj /work/xerj-bench-data/bin/rc106-tokencli/xerj && echo copied3"
+  },
+  {
+   "at": "2026-12-09T03:07:52.961Z",
+   "expect": "rewrite",
+   "command": "until ! pgrep -f \"cargo build --release -j 8 -p xerj-server\" >/dev/null; do sleep 5; done; tail -3 /work/xerj-bench-data/build-mustnot.log",
+   "rewritten": "until ! pgrep -f \"[c]argo build --release -j 8 -p xerj-server\" >/dev/null; do sleep 5; done; tail -3 /work/xerj-bench-data/build-mustnot.log"
+  },
+  {
+   "at": "2026-12-09T03:57:40.365Z",
+   "expect": "deny",
+   "command": "until [ -x /work/xerj-bench-data/target-fable/release/xerj ] && ! pgrep -f \"target-fable.*crate-name xerj \" >/dev/null && ! pgrep -f \"cargo build --release -j 8 -p xerj-server\" > /dev/null; do sleep 5; done; ls -la /work/xerj-bench-data/target-fable/release/xerj; grep -E \"^error|Finished\" /tmp/tasks/bfv7pyt3t.output | head -5"
+  },
+  {
+   "at": "2026-12-09T04:06:46.083Z",
+   "expect": "rewrite",
+   "command": "until grep -q \"test result\\|error\" /tmp/tasks/brie2kqxh.output 2>/dev/null && ! pgrep -f \"cargo test -p xerj-common -p xerj-mcp\" >/dev/null; do sleep 5; done; cat /tmp/tasks/brie2kqxh.output",
+   "rewritten": "until grep -q \"test result\\|error\" /tmp/tasks/brie2kqxh.output 2>/dev/null && ! pgrep -f \"[c]argo test -p xerj-common -p xerj-mcp\" >/dev/null; do sleep 5; done; cat /tmp/tasks/brie2kqxh.output"
+  },
+  {
+   "at": "2026-12-09T04:07:27.833Z",
+   "expect": "rewrite",
+   "command": "until ! pgrep -f \"cargo test -p xerj-common -p xerj-mcp\" >/dev/null && ! pgrep -f \"cargo build --release -j 8 -p xerj-server\" >/dev/null; do sleep 5; done; cat /tmp/tasks/brie2kqxh.output; ls -la /work/xerj-bench-data/target-fable/release/xerj",
+   "rewritten": "until ! pgrep -f \"[c]argo test -p xerj-common -p xerj-mcp\" >/dev/null && ! pgrep -f \"[c]argo build --release -j 8 -p xerj-server\" >/dev/null; do sleep 5; done; cat /tmp/tasks/brie2kqxh.output; ls -la /work/xerj-bench-data/target-fable/release/xerj"
+  },
+  {
+   "at": "2026-12-09T04:53:35.898Z",
+   "expect": "rewrite",
+   "command": "until grep -qiE \"passed|failed|^error\" /work/xerj-bench-data/ref-index-logs/perf3-es-yaml.log 2>/dev/null && ! pgrep -f \"es-yaml-runner --url http://127.0.0.1:19240\" >/dev/null; do sleep 5; done; tail -12 /work/xerj-bench-data/ref-index-logs/perf3-es-yaml.log",
+   "rewritten": "until grep -qiE \"passed|failed|^error\" /work/xerj-bench-data/ref-index-logs/perf3-es-yaml.log 2>/dev/null && ! pgrep -f \"[e]s-yaml-runner --url http://127.0.0.1:19240\" >/dev/null; do sleep 5; done; tail -12 /work/xerj-bench-data/ref-index-logs/perf3-es-yaml.log"
+  },
+  {
+   "at": "2026-12-09T04:56:46.580Z",
+   "expect": "rewrite",
+   "command": "until ! pgrep -f \"es-yaml-runner --url http://127.0.0.1:19240\" >/dev/null && grep -qiE \"passed|failed|^error\" /work/xerj-bench-data/ref-index-logs/perf3-es-yaml.log; do sleep 5; done; tail -12 /work/xerj-bench-data/ref-index-logs/perf3-es-yaml.log",
+   "rewritten": "until ! pgrep -f \"[e]s-yaml-runner --url http://127.0.0.1:19240\" >/dev/null && grep -qiE \"passed|failed|^error\" /work/xerj-bench-data/ref-index-logs/perf3-es-yaml.log; do sleep 5; done; tail -12 /work/xerj-bench-data/ref-index-logs/perf3-es-yaml.log"
+  },
+  {
+   "at": "2026-12-09T05:34:09.446Z",
+   "expect": "rewrite",
+   "command": "until ! pgrep -f 'test token_budget_identity' >/dev/null; do sleep 5; done; cat /tmp/tasks/bec0pxi40.output; /work/xerj-bench-data/integ-tests/run2.sh",
+   "rewritten": "until ! pgrep -f '[t]est token_budget_identity' >/dev/null; do sleep 5; done; cat /tmp/tasks/bec0pxi40.output; /work/xerj-bench-data/integ-tests/run2.sh"
+  },
+  {
+   "at": "2026-12-09T06:44:09.037Z",
+   "expect": "rewrite",
+   "command": "cd /work/xerj/benchmarks/rc106-agent-vs-grep-2026-12 && while pgrep -f \"run.sh --agent claude-haiku,claude-sonnet\" >/dev/null; do sleep 60; done; tail -5 logs-r3/console-blockA.log",
+   "rewritten": "cd /work/xerj/benchmarks/rc106-agent-vs-grep-2026-12 && while pgrep -f \"[r]un.sh --agent claude-haiku,claude-sonnet\" >/dev/null; do sleep 60; done; tail -5 logs-r3/console-blockA.log"
+  },
+  {
+   "at": "2026-12-09T06:45:45.614Z",
+   "expect": "rewrite",
+   "command": "cd /work/xerj/benchmarks/rc106-agent-vs-grep-2026-12 && until [ \"$(grep -c '^done' logs-r3/console-blockA.log)\" -ge 300 ] || ! pgrep -f \"run.sh --agent claude-haiku,claude-sonnet\" >/dev/null; do sleep 30; done; grep -c '^done' logs-r3/console-blockA.log; python3 -I setup/r3/spend.py runs-r3",
+   "rewritten": "cd /work/xerj/benchmarks/rc106-agent-vs-grep-2026-12 && until [ \"$(grep -c '^done' logs-r3/console-blockA.log)\" -ge 300 ] || ! pgrep -f \"[r]un.sh --agent claude-haiku,claude-sonnet\" >/dev/null; do sleep 30; done; grep -c '^done' logs-r3/console-blockA.log; python3 -I setup/r3/spend.py runs-r3"
+  },
+  {
+   "at": "2026-12-09T07:15:49.180Z",
+   "expect": "rewrite",
+   "command": "cd /work/xerj/benchmarks/rc106-agent-vs-grep-2026-12 && while pgrep -f \"run.sh --agent claude-haiku,claude-sonnet\" >/dev/null; do sleep 30; done; tail -3 logs-r3/console-blockA2.log; grep -c \"^FAIL\" logs-r3/console-blockA2.log; python3 -I setup/r3/spend.py runs-r3",
+   "rewritten": "cd /work/xerj/benchmarks/rc106-agent-vs-grep-2026-12 && while pgrep -f \"[r]un.sh --agent claude-haiku,claude-sonnet\" >/dev/null; do sleep 30; done; tail -3 logs-r3/console-blockA2.log; grep -c \"^FAIL\" logs-r3/console-blockA2.log; python3 -I setup/r3/spend.py runs-r3"
+  },
+  {
+   "at": "2026-12-09T08:08:32.976Z",
+   "expect": "rewrite",
+   "command": "cd /work/xerj/benchmarks/rc106-agent-vs-grep-2026-12 && while pgrep -f \"run.sh --agent claude-opus\" >/dev/null; do sleep 30; done; tail -3 logs-r3/console-blockB.log; grep -c \"^FAIL\" logs-r3/console-blockB.log; python3 -I setup/r3/spend.py runs-r3",
+   "rewritten": "cd /work/xerj/benchmarks/rc106-agent-vs-grep-2026-12 && while pgrep -f \"[r]un.sh --agent claude-opus\" >/dev/null; do sleep 30; done; tail -3 logs-r3/console-blockB.log; grep -c \"^FAIL\" logs-r3/console-blockB.log; python3 -I setup/r3/spend.py runs-r3"
+  }
+ ],
+ "other": [
+  {
+   "at": "2026-12-09T00:18:02.599Z",
+   "expect": "allow",
+   "command": "S=/tmp/scratch; R=$S/ocprobe; cut -c1-400 $R/serve.out; pgrep -af 'rc105/xerj mcp' | head"
+  },
+  {
+   "at": "2026-12-09T00:26:05.778Z",
+   "expect": "allow",
+   "command": "ls; pgrep -af 'run.sh' | grep -v pgrep | head; cat setup/frozen-qa-run.sha256; tail -5 setup/qa-opus-grep-rc105.console.log"
+  },
+  {
+   "at": "2026-12-09T00:26:11.772Z",
+   "expect": "allow",
+   "command": "pgrep -af 'frozen|claude -p|versions/2.1.340 -p' | grep -v pgrep | cut -c1-200 | head; ls /work/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs | head; ls /work/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs | wc -l; ls -la /work/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs/.lock"
+  },
+  {
+   "at": "2026-12-09T00:36:14.582Z",
+   "expect": "allow",
+   "command": "pgrep -af 'run.sh|mockce' | grep -v pgrep | cut -c1-200; cat /tmp/tasks/bjax8ijoj.output; ls /tmp/scratch/mockce/runs 2>&1"
+  },
+  {
+   "at": "2026-12-09T00:36:20.342Z",
+   "expect": "rewrite",
+   "command": "pkill -f 'mockce/claude'; sleep 2; S=/tmp/scratch; M=$S/mockce; sed -i '2i [ \"$1\" = --version ] && { echo \"mock 0\"; exit 0; }' $M/claude; head -3 $M/claude; rm -rf $M/runs; wait",
+   "rewritten": "pkill -f '[m]ockce/claude'; sleep 2; S=/tmp/scratch; M=$S/mockce; sed -i '2i [ \"$1\" = --version ] && { echo \"mock 0\"; exit 0; }' $M/claude; head -3 $M/claude; rm -rf $M/runs; wait"
+  },
+  {
+   "at": "2026-12-09T01:35:32.154Z",
+   "expect": "allow",
+   "command": "cd /work/xerj/benchmarks/rc106-agent-vs-grep-2026-12; pgrep -af 'run.sh' | grep -v pgrep | cut -c1-150; ls runs/.lock* 2>/dev/null"
+  },
+  {
+   "at": "2026-12-09T01:37:19.778Z",
+   "expect": "allow",
+   "command": "pkill -f \"hooks-verify/node.toml\" ; sleep 1; pgrep -f hooks-verify/node.toml || echo stopped"
+  },
+  {
+   "at": "2026-12-09T01:37:23.422Z",
+   "expect": "allow",
+   "command": "pgrep -f \"hooks-verify/node.toml\" || echo stopped; curl -s -m1 http://127.0.0.1:19206/ | head -c 30; echo; curl -s -m1 http://127.0.0.1:19205/ | head -c 30"
+  },
+  {
+   "at": "2026-12-09T01:48:51.358Z",
+   "expect": "rewrite",
+   "command": "pkill -f \"rc106/xerj corpus index refpeers\"; sleep 2; pgrep -af \"corpus index\" ; grep -m3 \"autoindex: \\|files (\" /work/xerj-bench-data/ref-index-logs/corpus-index-rc106.log; tail -3 /work/xerj-bench-data/ref-index-logs/corpus-index-rc106.log | cut -c1-300",
+   "rewritten": "pkill -f \"[r]c106/xerj corpus index refpeers\"; sleep 2; pgrep -af \"corpus index\" ; grep -m3 \"autoindex: \\|files (\" /work/xerj-bench-data/ref-index-logs/corpus-index-rc106.log; tail -3 /work/xerj-bench-data/ref-index-logs/corpus-index-rc106.log | cut -c1-300"
+  },
+  {
+   "at": "2026-12-09T01:48:55.250Z",
+   "expect": "allow",
+   "command": "pgrep -af \"xerj (corpus|autoindex)\" | cut -c1-200; grep -v \"^xerj-progress\\|^xerj-bar\" /work/xerj-bench-data/ref-index-logs/corpus-index-rc106.log | head -20 | cut -c1-250"
+  },
+  {
+   "at": "2026-12-09T01:58:09.987Z",
+   "expect": "allow",
+   "command": "cat /tmp/tasks/bmauz4d27.output; pgrep -f \"cargo build\" | head -3; tail -3 /work/xerj-bench-data/rank-eval/ingest_code.log"
+  },
+  {
+   "at": "2026-12-09T02:06:48.909Z",
+   "expect": "allow",
+   "command": "ls /work/xerj-bench-data/rank-eval/; tail -2 /work/xerj-bench-data/rank-eval/ingest_code.log 2>&1; pgrep -af \"autoindex\" | head"
+  },
+  {
+   "at": "2026-12-09T02:07:21.862Z",
+   "expect": "allow",
+   "command": "cd /work/xerj-bench-data; cat rank-eval/ingest.sh; pgrep -af \"rank-v1/xerj autoindex\""
+  },
+  {
+   "at": "2026-12-09T02:17:49.058Z",
+   "expect": "allow",
+   "command": "cd /work/xerj; ls benchmarks/grep-vs-retrieval-lucene; sed -n 1,80p benchmarks/grep-vs-retrieval-lucene/README.md | cut -c1-300; grep -nE 'token|%|grep' content/compare/xerj-vs-ripgrep-for-code-agents.md | head -30 | cut -c1-300"
+  },
+  {
+   "at": "2026-12-09T02:20:39.272Z",
+   "expect": "allow",
+   "command": "cd /tmp/scratch && curl -sL https://code.claude.com/docs/en/tools-reference.md -o tools.md; wc -c tools.md; grep -n -i \"grep\\b\\|### Grep\\|head_limit\\|output_mode\\|files_with_matches\\|ripgrep\\|30,000\\|30000\\|characters\" tools.md | head -40"
+  },
+  {
+   "at": "2026-12-09T02:53:22.119Z",
+   "expect": "allow",
+   "command": "cat /tmp/tasks/bq9zmg763.output; ls -la /work/xerj-bench-data/bin/rc106-tokencli/ 2>&1; pgrep -af \"until\" | head"
+  },
+  {
+   "at": "2026-12-09T02:53:28.712Z",
+   "expect": "rewrite",
+   "command": "kill 916529 918115 2>/dev/null; pkill -f \"parity.json\" ; pgrep -af \"cargo build --release -j 8 -p xerj-server\" | head -3",
+   "rewritten": "kill 916529 918115 2>/dev/null; pkill -f \"[p]arity.json\" ; pgrep -af \"cargo build --release -j 8 -p xerj-server\" | head -3"
+  },
+  {
+   "at": "2026-12-09T02:53:32.472Z",
+   "expect": "allow",
+   "command": "pgrep -af \"cargo\" | grep -v \"^.*until\" | head -5; ls -la /work/xerj-bench-data/target-cli/release/xerj"
+  },
+  {
+   "at": "2026-12-09T03:01:07.061Z",
+   "expect": "allow",
+   "command": "for i in $(seq 1 57); do if ! pgrep -f \"cargo build --release -j 8 -p xerj-server\" >/dev/null; then break; fi; sleep 10; done; tail -3 /work/xerj-bench-data/build-mustnot.log"
+  },
+  {
+   "at": "2026-12-09T03:04:40.596Z",
+   "expect": "allow",
+   "command": "for i in $(seq 1 55); do if ! pgrep -f \"cargo build --release -j 8 -p xerj-server\" >/dev/null; then break; fi; sleep 10; done; tail -3 /work/xerj-bench-data/build-mustnot.log"
+  },
+  {
+   "at": "2026-12-09T03:13:55.890Z",
+   "expect": "allow",
+   "command": "pgrep -af \"cargo (build|test)\" | grep -v until | cut -c1-120"
+  },
+  {
+   "at": "2026-12-09T03:23:37.806Z",
+   "expect": "allow",
+   "command": "cat /tmp/tasks/b159i23nd.output; ps -o etime,cmd -p $(pgrep -f \"cargo build --release -j 8 -p xerj-server\" | head -2 | tr '\\n' ',' | sed 's/,$//') 2>/dev/null; uptime"
+  },
+  {
+   "at": "2026-12-09T03:23:42.724Z",
+   "expect": "allow",
+   "command": "for p in $(pgrep -f \"while pgrep -f|until grep -qE|until grep -q \"); do kill $p 2>/dev/null; done; sleep 1; pgrep -af \"cargo build\" | cut -c1-100"
+  },
+  {
+   "at": "2026-12-09T03:23:55.922Z",
+   "expect": "allow",
+   "command": "ps -eo pid,etime,args | grep \"[t]arget-perf\\|[x]erj-wt-perf\" | cut -c1-200 | head -5; pgrep -af \"rustc.*xerj_server\\|rustc --crate-name xerj \" | cut -c1-120 | head"
+  },
+  {
+   "at": "2026-12-09T03:30:14.316Z",
+   "expect": "allow",
+   "command": "pgrep -af \"rustc|cargo build\" | grep -c . ; uptime"
+  },
+  {
+   "at": "2026-12-09T03:31:39.905Z",
+   "expect": "allow",
+   "command": "git worktree list && ls benchmarks/rc106-agent-vs-grep-2026-12 | head -50 && ls /work/xerj-bench-data/ && ls /work/xerj-bench-data/rank-eval | head -40 && uptime && pgrep -af run.sh | head"
+  },
+  {
+   "at": "2026-12-09T03:33:40.089Z",
+   "expect": "allow",
+   "command": "pgrep -af \"rustc --crate-name\" | cut -c1-80 | head -3; uptime"
+  },
+  {
+   "at": "2026-12-09T03:40:42.398Z",
+   "expect": "allow",
+   "command": "pgrep -af \"rustc --crate-name xerj \" | cut -c1-60; pgrep -af \"cargo build --release -j 8 -p xerj-server\" | cut -c1-100"
+  },
+  {
+   "at": "2026-12-09T03:51:48.424Z",
+   "expect": "allow",
+   "command": "cd /work/xerj/benchmarks/rc106-agent-vs-grep-2026-12 && sed -n 75,140p run.sh; sed -n 225,300p run.sh; pgrep -af \"run.sh\" | grep -v pgrep | cut -c1-200"
+  },
+  {
+   "at": "2026-12-09T03:53:11.788Z",
+   "expect": "allow",
+   "command": "cd /work/xerj/benchmarks/rc106-agent-vs-grep-2026-12 && pgrep -af \"run.sh\" | grep -v \"pgrep\\|snapshot\" | head -3; md5sum run.sh runlib.py; git -C /work/xerj status --short | head -5; ls -la run.sh.pre-next runlib.py.pre-next"
+  },
+  {
+   "at": "2026-12-09T04:06:12.527Z",
+   "expect": "allow",
+   "command": "cd /work/xerj/benchmarks/rc106-agent-vs-grep-2026-12 && mkdir -p runs-fable logs-fable && cp runs/.claude_pin runs-fable/ 2>/dev/null; pgrep -af \"run.sh\" | grep -v \"pgrep\\|snapshot\" | head -3; RUNS_DIR=$PWD/runs-fable LOGS_DIR=$PWD/logs-fable DENY_FEEDBACK_TOOLS=1 REPEATS=1 PARALLEL=1 ./run.sh --agent claude-haiku --arm grep-fable-prefetch --suite qa --q q02_autoindex_gate 2>&1 | tail -15"
+  },
+  {
+   "at": "2026-12-09T04:22:59.066Z",
+   "expect": "rewrite",
+   "command": "p=$(pgrep -f \"run.sh --agent claude-opus --arm grep-fable-prefetch\" | head -1); echo pid $p; [ -n \"$p\" ] && timeout 590 tail --pid=$p -f /dev/null; grep -c '^done' /work/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs-fable/console-opus.log; tail -1 /work/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs-fable/console-opus.log | cut -c1-120",
+   "rewritten": "p=$(pgrep -f \"[r]un.sh --agent claude-opus --arm grep-fable-prefetch\" | head -1); echo pid $p; [ -n \"$p\" ] && timeout 590 tail --pid=$p -f /dev/null; grep -c '^done' /work/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs-fable/console-opus.log; tail -1 /work/xerj/benchmarks/rc106-agent-vs-grep-2026-12/logs-fable/console-opus.log | cut -c1-120"
+  },
+  {
+   "at": "2026-12-09T04:59:39.277Z",
+   "expect": "allow",
+   "command": "tail -c 400 /work/xerj-bench-data/ref-index-logs/perf3-es-yaml.log; pgrep -fa es-yaml | head -3"
+  },
+  {
+   "at": "2026-12-09T05:33:53.103Z",
+   "expect": "rewrite",
+   "command": "pkill -f integ-tests/run.sh; sleep 1; pgrep -af 'cargo test' | head; ",
+   "rewritten": "pkill -f '[i]nteg-tests/run.sh'; sleep 1; pgrep -af 'cargo test' | head; "
+  },
+  {
+   "at": "2026-12-09T05:33:56.355Z",
+   "expect": "allow",
+   "command": "pgrep -af 'cargo' | grep -v pgrep | head"
+  },
+  {
+   "at": "2026-12-09T05:41:01.960Z",
+   "expect": "allow",
+   "command": "kill $(cat /work/xerj-bench-data/yaml-cand/node.pid); cat /tmp/tasks/bgawe3jnv.output; pgrep -af 'cargo test' | cut -c1-150"
+  },
+  {
+   "at": "2026-12-09T06:29:20.809Z",
+   "expect": "allow",
+   "command": "cd /work/xerj/benchmarks/rc106-agent-vs-grep-2026-12 && ls -la && ls setup setup/hooks 2>/dev/null; wc -l run.sh runlib.py analyze.py; pgrep -af run.sh"
+  },
+  {
+   "at": "2026-12-09T06:30:57.476Z",
+   "expect": "allow",
+   "command": "ls /work/xerj-bench-data/node-cand/ | head; ls /work/xerj-bench-data/ ; cat /work/xerj-bench-data/node-cand/*.toml 2>/dev/null | head -30; pgrep -af \"xerj\" | grep -v pgrep | cut -c1-250"
+  },
+  {
+   "at": "2026-12-09T07:07:22.217Z",
+   "expect": "allow",
+   "command": "P=/work/xerj-bench-data/corpus/ref-peers-2026-12-08; cd $P/lsm-tree; git ls-files Cargo.lock; git check-ignore -v Cargo.lock target; find $P -newer /work/xerj/benchmarks/rc106-agent-vs-grep-2026-12/runs-r3/.claude_pin -not -path \"*/lsm-tree/target/*\" -printf '%p\\n'; pgrep -af \"run.sh --agent\" | grep -v pgrep | head -2"
+  }
+ ]
+}

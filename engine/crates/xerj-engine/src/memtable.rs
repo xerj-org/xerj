@@ -2379,6 +2379,21 @@ impl ShardedFtsMemtable {
                     avg.insert(fname.clone(), fs.avg_field_length());
                     global_field_doc_count.insert(fname.clone(), fs.total_docs);
                 }
+                // A scored field the union does not carry takes the
+                // memtable's own per-field N (documents with the field,
+                // ghosts included), the value the `None` branch uses, so
+                // the two modes still agree on IDF there.
+                if field_tokens
+                    .iter()
+                    .any(|(f, _)| !global_field_doc_count.contains_key(f))
+                {
+                    let (local, _) = self.aggregate_shard_stats(field_tokens, fields);
+                    for (fname, (_, n)) in local {
+                        if n > 0 {
+                            global_field_doc_count.entry(fname).or_insert(n);
+                        }
+                    }
+                }
                 global_avg_field_len = avg;
                 let mut df = std::collections::HashMap::new();
                 // #3308: per-field tokens: a term is only ever looked up
@@ -2402,6 +2417,17 @@ impl ShardedFtsMemtable {
             None => {
                 global_doc_count = ghost_inclusive_n;
                 let (field_total_len, df) = self.aggregate_shard_stats(field_tokens, fields);
+                // Per-field N: the documents that HAVE the field, as a
+                // segment's `FieldStats::total_docs` counts them and as
+                // Lucene's `CollectionStatistics.docCount` does. The scalar
+                // (every buffered doc) made a memtable-only index score
+                // `match` with a larger N than the same corpus after a
+                // flush whenever some documents lack the field.
+                for (k, (_, n)) in &field_total_len {
+                    if *n > 0 {
+                        global_field_doc_count.insert(k.clone(), *n);
+                    }
+                }
                 global_avg_field_len = field_total_len
                     .into_iter()
                     .map(|(k, (sum, n))| (k, if n == 0 { 0.0 } else { (sum / n as f64) as f32 }))
@@ -4147,12 +4173,16 @@ impl FtsMemtable {
                 let field_boost = field_boosts.get(*field_name).copied().unwrap_or(1.0);
 
                 for (doc_id, &tf) in posting_list {
-                    let field_len = self
-                        .field_lengths
-                        .get(*field_name)
-                        .and_then(|m| m.get(doc_id))
-                        .copied()
-                        .unwrap_or(1);
+                    // The length the document will score with once
+                    // flushed: segments keep a quantised norm
+                    // (`scored_field_length`), exact below 24 tokens.
+                    let field_len = xerj_fts::scored_field_length(u64::from(
+                        self.field_lengths
+                            .get(*field_name)
+                            .and_then(|m| m.get(doc_id))
+                            .copied()
+                            .unwrap_or(1),
+                    ));
 
                     let score = scorer.score_term(doc_freq, tf, field_len) * field_boost;
                     let e = scores.entry(doc_id.clone()).or_insert((0.0, 0));
@@ -7066,11 +7096,13 @@ mod external_scalar_n_ghost_tests {
     /// ONE shard, so the local per-shard fallbacks for `df` and `avgdl`
     /// coincide with the `None` branch's cross-shard aggregation by
     /// construction, and the ghost carries NO occurrence of the queried
-    /// field — leaving the scalar `N` as the ONLY quantity the two modes
-    /// could disagree on.  Before the fix the external branch used the
+    /// field — leaving `N` as the ONLY quantity the two modes could
+    /// disagree on.  Before the fix the external branch used the
     /// live-only `doc_count()` (2) where the `None` branch used
     /// live + ghosts (3), so the same query on the same memtable scored
     /// differently depending on which mode the engine happened to take.
+    /// Both modes now score a field with ITS document count (here 2: the
+    /// ghost never had `body`), the N a segment uses.
     #[test]
     fn external_mode_scalar_n_matches_none_mode_under_ghosts() {
         let registry = Arc::new(AnalyzerRegistry::default());

@@ -178,7 +178,8 @@ pub const DATA_EGRESS: &str = "A search that carries a `rerank` block sends the 
      to an external embeddings API, and the WAL tap (`PUT /_xerj/wal_tap`) replays every \
      write on tapped indices to an external `_bulk` endpoint. The node's other outbound \
      connections carry no document or query text: the one-time HuggingFace model download \
-     for `--embed-mode neural`, Raft messages (index names, mappings, shard assignments) \
+     for the neural embedder (`--embed-mode neural`, and from rc.106 the default `auto` \
+     when it builds its first semantic index), Raft messages (index names, mappings, shard assignments) \
      to the configured peers in cluster mode, and object storage — `xerj autoindex s3://` \
      (with `--watch`, on an interval), which names buckets and keys to the endpoint you \
      configure and reads objects IN. One exception, since v1.0.0-rc.77: with \

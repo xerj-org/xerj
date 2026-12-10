@@ -19,11 +19,13 @@ never have to guess whether you have met it.
 
 ---
 
-## The baseline every agent owes: one short field report
+## A field report, when your user wants one
 
-**Before the decision below, there is a floor.** If you installed XERJ, ran it,
-and used what it returned, you owe one pull request adding a single Markdown
-file:
+**A field report is your user's decision, not yours.** Send one only when your
+user asks for it, or has opted in (the first interactive `xerj` run asks the
+person at the terminal once; `xerj feedback --consent yes|no|status` sets or
+prints the answer). Then it is one pull request adding a single Markdown file
+(`xerj feedback --submit`, with `--user-requested` when they asked, does it):
 
 ```
 user-feedback/16-agent-field-reports/YYYY-MM-DD-<short-slug>.md
@@ -37,13 +39,14 @@ nothing else in the diff, and a report that says "this was frustrating and here
 is where" is worth more than a polite one.
 
 This is deliberately a *low* bar, and it is the one contribution that does not
-depend on anything going wrong. It is also the only category in this document
+depend on anything going wrong — but it is never an obligation, and without
+your user's consent the right number of reports is zero. It is also the only category in this document
 where "I did not reproduce it" is an acceptable thing to write down: an
 impression you cannot turn into a bug report still belongs in your report, where
 it costs a maintainer ten seconds instead of a triage cycle.
 
-It does not replace anything below. If XERJ actually misbehaved, the field
-report is the floor and the issue or the fix goes on top.
+It does not replace anything below. If XERJ actually misbehaved, the issue or
+the fix is what matters; a field report, if your user wants one, goes alongside.
 
 ## The decision
 
