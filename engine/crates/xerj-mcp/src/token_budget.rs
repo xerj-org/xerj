@@ -191,10 +191,15 @@ fn hit_span(hit: &Value) -> Option<HitSpan> {
     let record = src
         .get("ax_locator")
         .and_then(Value::as_str)
-        // Whole-file code and its symbol records share file-global lines.
-        // Other locators (rows, pages, sections, ...) are independent spaces.
+        // Whole-file code, its sections (`code@<line>`) and its symbol
+        // records share file-global lines. Other locators (rows, pages,
+        // sections, ...) are independent spaces.
         .filter(|loc| {
-            !loc.is_empty() && *loc != "file" && *loc != "code" && !loc.starts_with("code:")
+            !loc.is_empty()
+                && *loc != "file"
+                && *loc != "code"
+                && !loc.starts_with("code:")
+                && !loc.starts_with("code@")
         })
         .map(str::to_owned);
     let source = HitSource {

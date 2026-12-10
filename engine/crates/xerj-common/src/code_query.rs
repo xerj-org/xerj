@@ -428,16 +428,34 @@ pub fn coverage_match_clauses(query: &str, fields: &[String]) -> Vec<Value> {
 }
 
 /// The text an exact-phrase content clause matches, or `None` when the query
-/// is a single token.
+/// is a single token the analyzer keeps whole.
 ///
 /// This is the trimmed query as typed, not [`normalize_code_search_query`]'s
 /// output: dropping glue words or duplicate tokens from a pasted error
 /// message would turn it into a phrase the file does not contain. A single
 /// token is left to the existing clauses — as a phrase it scores the same
-/// documents as the `multi_match` and would only inflate them.
+/// documents as the `multi_match` and would only inflate them — unless it is
+/// hyphen- or slash-joined words ([`splits_into_words`]).
 pub fn exact_phrase_query(query: &str) -> Option<&str> {
     let trimmed = query.trim();
-    trimmed.split_whitespace().nth(1).map(|_| trimmed)
+    if trimmed.split_whitespace().nth(1).is_some() || splits_into_words(trimmed) {
+        return Some(trimmed);
+    }
+    None
+}
+
+/// One whitespace token the standard analyzer still cuts into several words:
+/// letters or digits joined by `-` or `/` (`timeout-minutes`,
+/// `read-under-write`, `client/server`). As bag-of-words those parts match
+/// any text holding both words anywhere; the phrase clause ranks the text
+/// that has them side by side, which is what the hyphenated term means.
+fn splits_into_words(token: &str) -> bool {
+    let b = token.as_bytes();
+    (1..b.len().saturating_sub(1)).any(|i| {
+        matches!(b[i], b'-' | b'/')
+            && b[i - 1].is_ascii_alphanumeric()
+            && b[i + 1].is_ascii_alphanumeric()
+    })
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -2078,6 +2096,24 @@ mod tests {
         ] {
             assert!(identifier_spellings(not_a_name).is_empty(), "{not_a_name}");
         }
+    }
+
+    #[test]
+    fn a_hyphenated_token_gets_the_phrase_clause_and_a_plain_one_does_not() {
+        assert_eq!(
+            exact_phrase_query(" timeout-minutes "),
+            Some("timeout-minutes")
+        );
+        assert_eq!(
+            exact_phrase_query("read-under-write"),
+            Some("read-under-write")
+        );
+        assert_eq!(exact_phrase_query("client/server"), Some("client/server"));
+        assert_eq!(exact_phrase_query("wal_max_size_mb"), None);
+        assert_eq!(exact_phrase_query("DEFAULT_MAX_MINUTES"), None);
+        assert_eq!(exact_phrase_query("-v"), None);
+        assert_eq!(exact_phrase_query("x-"), None);
+        assert_eq!(exact_phrase_query("rc.1"), None);
     }
 
     #[test]

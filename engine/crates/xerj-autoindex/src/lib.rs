@@ -6435,6 +6435,23 @@ of `path`, `start_line` and `end_line` locates records this version writes. On a
 older index also request `ax_path` and `line`. Unchanged files are not rewritten \
 until the next republish or `--fresh`.";
 
+/// Title a source file's text documents (`code`, and the `code@<line>`
+/// sections of a long file) with the repo-relative path instead of the bare
+/// file name.
+///
+/// The path is where a code base says what a file is about
+/// (`xerj-mcp/src/lib.rs`, `xerj-hub/src/router.rs`), and once a long file is
+/// indexed as sections only the first one holds the module docs that name
+/// the subject. The standard analyzer splits the path at `/` and `-`, so
+/// `mcp`, `hub` and `router` become matchable title terms on every section.
+/// Symbol records (`code:<line>:<name>`) keep the symbol as their title.
+pub(crate) fn title_code_text_with_path(fields: &mut Map<String, Value>, locator: &str, rel: &str) {
+    let text_doc = locator == "code" || locator.starts_with("code@");
+    if text_doc && !rel.is_empty() && fields.contains_key("body") && fields.contains_key("title") {
+        fields.insert("title".into(), Value::String(rel.to_string()));
+    }
+}
+
 /// Give a staged record the locator names a client asks for (#2351).
 ///
 /// `ax_path` stays the provenance field. `path` is filled with `rel` when
@@ -12129,6 +12146,7 @@ fn run_index_report_inner(
                     // `_source` include of path/start_line/end_line locates
                     // the record that gets indexed.
                     align_hit_locators(&mut fields, &f.rel);
+                    title_code_text_with_path(&mut fields, &rec.locator, &f.rel);
                     // `--label` (#1062): decide the record BEFORE it is
                     // staged — after coerce, which would drop fields
                     // the plan does not describe, and before the bulk
