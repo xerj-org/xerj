@@ -1380,7 +1380,8 @@ pub struct AnswerHit {
     /// Filled by [`one_hit_per_file`]: other matched lines of the same file.
     pub more: Vec<String>,
     /// Filled by [`mark_weak_hits`]: scores well below the page's best hit.
-    /// The lean layout prints a quarter of its passage; MEATL adds `weak`.
+    /// The lean and CLI layouts print a quarter of its passage; MEATL adds
+    /// `weak`.
     pub weak: bool,
 }
 
@@ -1424,6 +1425,9 @@ pub struct AnswerOpts {
     /// CLI layout: what follows `… (` when a passage was cut, e.g.
     /// `--full 1200 to see more`. `None` prints no cut line.
     pub more_hint: Option<String>,
+    /// CLI layout: most lines of each passage, on top of `snippet_chars`.
+    /// A weak hit gets a quarter of both. `None` cuts by characters alone.
+    pub max_lines: Option<usize>,
 }
 
 /// How many sibling lines `more` lists for one file.
@@ -1525,6 +1529,9 @@ pub fn render_answer(hits: &[AnswerHit], opts: &AnswerOpts) -> String {
                     format!("  [{}]", tags.join(", "))
                 };
                 out.push_str(&format!("\n─── {}{tag}", hit.loc));
+                if !hit.more.is_empty() {
+                    out.push_str(&format!(" (also {})", hit.more.join(" ")));
+                }
                 if opts.show_score {
                     let archived = if hit.archived { ", archived" } else { "" };
                     out.push_str(&format!(
@@ -1534,8 +1541,14 @@ pub fn render_answer(hits: &[AnswerHit], opts: &AnswerOpts) -> String {
                 }
                 out.push('\n');
                 if let Some(text) = hit.text.as_deref() {
-                    let (snippet, was_cut) = cut_chars(text, opts.snippet_chars);
-                    for line in snippet.lines() {
+                    let quarter = |n: usize| if hit.weak { (n / 4).max(n.min(1)) } else { n };
+                    let (snippet, mut was_cut) = cut_chars(text, quarter(opts.snippet_chars));
+                    let lines = opts.max_lines.map_or(usize::MAX, quarter);
+                    for (i, line) in snippet.lines().enumerate() {
+                        if i == lines {
+                            was_cut = true;
+                            break;
+                        }
                         out.push_str(&format!("    {line}\n"));
                     }
                     if was_cut {
@@ -3122,6 +3135,7 @@ mod tests {
                         snippet_chars: 80,
                         show_score,
                         more_hint: None,
+                        max_lines: None,
                     },
                 );
                 lines.extend(text.lines().map(str::to_string));
@@ -3244,6 +3258,7 @@ mod tests {
             snippet_chars: 400,
             show_score: false,
             more_hint: None,
+            max_lines: None,
         };
         assert_eq!(
             render_answer(&hits, &opts(AnswerFormat::Meatl)),
@@ -3298,6 +3313,7 @@ mod tests {
             snippet_chars: 400,
             show_score: false,
             more_hint: None,
+            max_lines: None,
         };
         let lean = render_answer(&hits, &opts(AnswerFormat::Lean));
         let weak_block = lean
@@ -3335,6 +3351,7 @@ mod tests {
                 snippet_chars: 12,
                 show_score: true,
                 more_hint: Some("--full 24 to see more".into()),
+                max_lines: None,
             },
         );
         assert_eq!(
@@ -3349,11 +3366,38 @@ mod tests {
                 snippet_chars: usize::MAX,
                 show_score: false,
                 more_hint: None,
+                max_lines: None,
             },
         );
         assert_eq!(
             def,
             "\n─── src/a.rs:21  [struct, reanchored]\n    line one\n      line two\n    line three\n"
+        );
+    }
+
+    /// `xerj search` prints each file once: the other matched lines go on
+    /// the header, a passage stops at `max_lines`, a weak hit keeps a quarter.
+    #[test]
+    fn the_cli_layout_names_other_lines_and_cuts_by_lines() {
+        let text: String = (1..=8).map(|i| format!("l{i}\n")).collect();
+        let mut strong = answer_hit("src/a.rs", Some(4), "function", &text);
+        strong.more = vec![":1".into(), ":30".into()];
+        let mut weak = answer_hit("src/b.rs", Some(2), "", &text);
+        weak.weak = true;
+        let out = render_answer(
+            &[strong, weak],
+            &AnswerOpts {
+                format: AnswerFormat::Cli,
+                snippet_chars: 600,
+                show_score: false,
+                more_hint: Some("--full 1200 to see more".into()),
+                max_lines: Some(4),
+            },
+        );
+        assert_eq!(
+            out,
+            "\n─── src/a.rs:4  [function] (also :1 :30)\n    l1\n    l2\n    l3\n    l4\n    … (--full 1200 to see more)\n\
+             \n─── src/b.rs:2\n    l1\n    … (--full 1200 to see more)\n"
         );
     }
 
@@ -3371,6 +3415,7 @@ mod tests {
             snippet_chars,
             show_score: false,
             more_hint: None,
+            max_lines: None,
         };
         assert_eq!(
             render_answer(std::slice::from_ref(&hit), &opts(600)),
