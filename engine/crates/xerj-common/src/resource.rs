@@ -1063,7 +1063,16 @@ mod tests {
         // Map and touch 64 MiB of a file: VmRSS grows by about that much,
         // the probe the breaker reads must not (#2574).
         use std::io::Write;
-        let dir = std::env::temp_dir().join(format!("xerj-rss-probe-{}", std::process::id()));
+        // The file must live on a disk-backed filesystem. On tmpfs (a common
+        // `/tmp`) the page cache IS the file, the kernel books its pages as
+        // RssShmem, and the probe counts them on purpose: they are RAM that
+        // cannot be dropped, only swapped. Prefer the test binary's own
+        // directory (cargo's target dir) over the temp dir for that reason.
+        let Some(base) = disk_backed_dir() else {
+            eprintln!("skipped: no disk-backed directory (temp dir and target dir are tmpfs)");
+            return;
+        };
+        let dir = base.join(format!("xerj-rss-probe-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("segment.bin");
         let len = 64 * MIB as usize;
@@ -1102,6 +1111,76 @@ mod tests {
         assert!(
             after < before + 16 * MIB,
             "touching a 64 MiB file mapping moved the process-memory probe from {before} to {after}"
+        );
+    }
+
+    // `statfs::f_type` is `i64` on x86_64 glibc but `u32`/`c_long` on other
+    // Linux targets, so the casts are only redundant on some of them.
+    #[cfg(target_os = "linux")]
+    #[allow(clippy::unnecessary_cast)]
+    fn is_tmpfs(dir: &std::path::Path) -> bool {
+        use std::os::unix::ffi::OsStrExt;
+        let Ok(c) = std::ffi::CString::new(dir.as_os_str().as_bytes()) else {
+            return false;
+        };
+        // SAFETY: `c` is a valid NUL-terminated path and `st` is a plain
+        // out-parameter the call fills in.
+        let mut st: libc::statfs = unsafe { std::mem::zeroed() };
+        let rc = unsafe { libc::statfs(c.as_ptr(), &mut st) };
+        rc == 0 && st.f_type as i64 == libc::TMPFS_MAGIC as i64
+    }
+
+    #[cfg(target_os = "linux")]
+    fn disk_backed_dir() -> Option<std::path::PathBuf> {
+        let exe_dir = std::env::current_exe()
+            .ok()
+            .and_then(|p| p.parent().map(std::path::Path::to_path_buf));
+        exe_dir
+            .into_iter()
+            .chain(std::iter::once(std::env::temp_dir()))
+            .find(|d| !is_tmpfs(d))
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn process_memory_counts_a_touched_tmpfs_mapping() {
+        // The converse of the test above: tmpfs pages are RAM the kernel
+        // cannot drop, so the breaker's probe must see them (RssShmem).
+        let dir = std::path::PathBuf::from("/dev/shm");
+        if !dir.is_dir() || !is_tmpfs(&dir) {
+            eprintln!("skipped: /dev/shm is not a tmpfs mount here");
+            return;
+        }
+        let path = dir.join(format!("xerj-rss-shm-probe-{}", std::process::id()));
+        let len = 32 * MIB as usize;
+        std::fs::write(&path, vec![3u8; len]).unwrap();
+        let file = std::fs::File::open(&path).unwrap();
+        // SAFETY: a private read-only mapping of a file this test owns.
+        let addr = unsafe {
+            libc::mmap(
+                std::ptr::null_mut(),
+                len,
+                libc::PROT_READ,
+                libc::MAP_PRIVATE,
+                std::os::unix::io::AsRawFd::as_raw_fd(&file),
+                0,
+            )
+        };
+        assert_ne!(addr, libc::MAP_FAILED);
+        let before = current_rss_bytes().unwrap();
+        let mut sum = 0u64;
+        for off in (0..len).step_by(4096) {
+            // SAFETY: `off < len` inside the mapping above.
+            sum += unsafe { std::ptr::read_volatile((addr as *const u8).add(off)) } as u64;
+        }
+        let after = current_rss_bytes().unwrap();
+        // SAFETY: unmapping exactly the mapping created above.
+        unsafe { libc::munmap(addr, len) };
+        let _ = std::fs::remove_file(&path);
+        assert_eq!(sum, (len / 4096) as u64 * 3);
+        assert!(
+            after >= before + 16 * MIB,
+            "touching a 32 MiB tmpfs mapping left the probe at {before} -> {after}"
         );
     }
 
