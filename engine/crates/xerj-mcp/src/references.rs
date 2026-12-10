@@ -214,6 +214,7 @@ pub(crate) struct Found {
     pub line: u64,
     pub text: String,
     pub enclosing: Option<(String, String, u64)>,
+    pub index: String,
 }
 
 impl Found {
@@ -236,6 +237,7 @@ pub(crate) struct Unlocated {
     pub path: String,
     pub section: String,
     pub text: String,
+    pub index: String,
 }
 
 /// What one hit's scan found.
@@ -277,6 +279,7 @@ pub(crate) fn scan_hit(hit: &Value, symbol: &str) -> Scan {
             .lines()
             .filter(|text| line_names(text, symbol))
             .map(|text| Unlocated {
+                index: hit["_index"].as_str().unwrap_or("").to_owned(),
                 path: path.clone(),
                 section: section.clone(),
                 text: clip(text),
@@ -299,6 +302,7 @@ pub(crate) fn scan_hit(hit: &Value, symbol: &str) -> Scan {
             .min_by_key(|d| (d.end_line - d.line, std::cmp::Reverse(d.line)))
             .map(|d| (d.name.to_string(), d.kind.to_string(), d.line));
         let found = Found {
+            index: hit["_index"].as_str().unwrap_or("").to_owned(),
             path: path.clone(),
             line,
             text: clip(text),
@@ -376,6 +380,7 @@ pub(crate) fn text_indices(mapping: Option<&Value>) -> Option<Vec<(String, Vec<&
     let obj = mapping?.as_object()?;
     Some(
         obj.iter()
+            .filter(|(name, _)| name.as_str() != xerj_common::AUTOINDEX_CONTEXT_INDEX)
             .filter_map(|(name, m)| {
                 let fields: Vec<&'static str> = TEXT_FIELDS
                     .iter()
@@ -526,12 +531,38 @@ pub(crate) async fn run(ctx: &Ctx, args: &Value) -> Value {
         }
     }
     let truncated = (scanned as u64) < matched;
+    let identities: BTreeSet<(String, String)> = refs
+        .iter()
+        .chain(defs.iter())
+        .map(|r| (r.index.clone(), r.path.clone()))
+        .chain(unlocated.iter().map(|r| (r.index.clone(), r.path.clone())))
+        .collect();
+    let mut context_page = json!({"hits":{"hits":identities.iter().map(|(index,path)|json!({"_index":index,"_id":path,"_source":{"ax_path":path}})).collect::<Vec<_>>()}});
+    crate::decorate_context(ctx, &mut context_page, mapping.as_ref()).await;
+    let contexts: std::collections::BTreeMap<(String, String), Value> = context_page["hits"]
+        ["hits"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|hit| {
+            Some((
+                (hit["_index"].as_str()?.into(), hit["_id"].as_str()?.into()),
+                hit.get("context")?.clone(),
+            ))
+        })
+        .collect();
+    let add_context = |mut value: Value, index: &str, path: &str| {
+        if let Some(note) = contexts.get(&(index.into(), path.into())) {
+            value["context"] = note.clone();
+        }
+        value
+    };
     let total = refs.len();
     let mut page: Vec<Value> = refs
         .iter()
         .skip(from)
         .take(size)
-        .map(Found::to_json)
+        .map(|r| add_context(r.to_json(), &r.index, &r.path))
         .collect();
     let files: BTreeSet<&str> = refs.iter().map(|f| f.path.as_str()).collect();
     let build = |page: &[Value], trimmed: usize| {
@@ -542,12 +573,12 @@ pub(crate) async fn run(ctx: &Ctx, args: &Value) -> Value {
             "from": from,
             "size": page.len(),
             "references": page,
-            "definitions": defs.iter().map(Found::to_json).collect::<Vec<_>>(),
+            "definitions": defs.iter().map(|r|add_context(r.to_json(),&r.index,&r.path)).collect::<Vec<_>>(),
             "unlocated_total": unlocated.len(),
             "unlocated": unlocated
                 .iter()
                 .take(MAX_UNLOCATED)
-                .map(|u| json!({ "path": u.path, "section": u.section, "text": u.text }))
+                .map(|u| add_context(json!({ "path": u.path, "section": u.section, "text": u.text }), &u.index, &u.path))
                 .collect::<Vec<_>>(),
             "scanned_files": scanned,
             "engine_files_matched": matched,
@@ -556,6 +587,9 @@ pub(crate) async fn run(ctx: &Ctx, args: &Value) -> Value {
                        longer token), then an identifier-bounded, case-sensitive line scan of the \
                        stored text; not a call graph",
         });
+        if let Some(status) = context_page.pointer("/_xerj/context_status") {
+            out["_xerj"] = json!({"context_status":status});
+        }
         if from + page.len() < total {
             out["next_from"] = json!(from + page.len());
         }
@@ -576,6 +610,14 @@ pub(crate) async fn run(ctx: &Ctx, args: &Value) -> Value {
             trimmed += 1;
             out = build(&page, trimmed);
         }
+        if trimmed > 0 && page.is_empty() && !contexts.is_empty() {
+            return tool_text(token_budget::context_budget_error(), true);
+        }
+    }
+    if !contexts.is_empty()
+        && budget.is_some_and(|max| token_budget::count_tokens(&out.to_string()) > max)
+    {
+        return tool_text(token_budget::context_budget_error(), true);
     }
     let hint = crate::search_staleness(ctx, "xerj_references", args).await;
     crate::apply_staleness(tool_text(out.to_string(), false), hint)
@@ -694,6 +736,7 @@ mod tests {
         assert_eq!(
             found.unlocated,
             vec![Unlocated {
+                index: String::new(),
                 path: "views/alias_util.volt".into(),
                 section: "s1".into(),
                 text: "ajaxCall('/api/x');".into(),

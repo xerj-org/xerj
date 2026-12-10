@@ -997,8 +997,10 @@ fn rpc_error(id: Value, code: i64, message: impl Into<String>) -> Value {
 
 /// A `tools/call` result carrying a single text block.
 fn tool_text(text: impl Into<String>, is_error: bool) -> Value {
+    let text = text.into();
+    let is_error = is_error || token_budget::is_context_budget_error(&text);
     json!({
-        "content": [ { "type": "text", "text": text.into() } ],
+        "content": [ { "type": "text", "text": text } ],
         "isError": is_error,
     })
 }
@@ -2623,6 +2625,7 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
     // Set only for a plain-string code search (#2122). `Some(page)` means
     // the response hits are penalized and trimmed back to `page`.
     let mut demote_page: Option<usize> = None;
+    let mut context_mapping = None;
     let result = match name {
         "xerj_def" => {
             // Same staleness hint as xerj_search (#2426): an index older than
@@ -2660,6 +2663,7 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
                 (true, None) => fetch_mapping(ctx, &index).await,
                 (false, _) => None,
             };
+            context_mapping = mapping.clone();
             let mut built = match mapping.as_ref() {
                 Some(mapping) => build_search_with_mapping(&args, Some(mapping)),
                 None => build_search(&args),
@@ -2763,10 +2767,20 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
                 method,
                 &path,
                 body,
-                budget,
+                None,
                 demote_page,
                 match_query.as_deref(),
                 strip_vectors,
+            )
+            .await;
+            let result = decorate_tool_result(
+                ctx,
+                name,
+                result,
+                budget,
+                context_mapping.as_ref(),
+                args.get("_source")
+                    .is_some_and(|v| !v.is_null() && v != &Value::Bool(true)),
             )
             .await;
             let result = if name == "xerj_search" {
@@ -3535,7 +3549,7 @@ fn search_index(args: &Value) -> Result<String, String> {
         Some(Value::String(s)) if !s.trim().is_empty() => Some(s.trim()),
         Some(_) => return Err("`prefix` must be a non-empty string, for example {\"prefix\": \"project\"} searches project-*".into()),
     };
-    match (index, prefix) {
+    let resolved = match (index, prefix) {
         (Some(_), Some(_)) => Err(
             "pass either `index` or `prefix`, not both; `prefix`: \"project\" searches project-*"
                 .into(),
@@ -3549,7 +3563,8 @@ fn search_index(args: &Value) -> Result<String, String> {
                 .map(|resolved| resolved.pattern)
                 .map_err(|e| format!("`prefix` {e}"))
         }
-    }
+    };
+    resolved.map(|scope| xerj_common::context_notes::search_scope(&scope))
 }
 
 /// Resolve the new query fields before any mapping request while accepting
@@ -3993,6 +4008,7 @@ fn build_brain_overview(args: &Value) -> Result<BuiltRequest, String> {
 /// private current-thread runtime inside the `spawn_blocking` below — no
 /// query logic lives here, only transport.
 struct McpXc {
+    context_attached: std::cell::Cell<bool>,
     base_url: String,
     auth: Option<String>,
     /// `Ctx.client`'s deadline does not reach this fresh client; without one a
@@ -4071,7 +4087,22 @@ impl xerj_common::xccode::XcHttp for McpXc {
             .ok_or_else(|| "non-array _cat reply".to_string())
     }
     fn search(&self, index: &str, body: &Value) -> Result<Value, String> {
-        self.request("POST", &format!("/{index}/_search"), Some(body))
+        let scope =
+            xerj_autoindex::context::isolate_scope(&self.base_url, self.auth.as_deref(), index)
+                .map_err(|e| format!("{e:#}"))?
+                .ok_or("no user indices remain after context isolation")?;
+        let response = self.request("POST", &format!("/{scope}/_search"), Some(body))?;
+        xerj_autoindex::context::ensure_user_hits(&response).map_err(|e| format!("{e:#}"))?;
+        Ok(response)
+    }
+    fn decorate_context(&self, response: &mut Value) {
+        xerj_autoindex::context::decorate(&self.base_url, self.auth.as_deref(), response, None);
+        self.context_attached.set(
+            response
+                .pointer("/hits/hits")
+                .and_then(Value::as_array)
+                .is_some_and(|hits| hits.iter().any(|h| h.get("context").is_some())),
+        );
     }
 }
 
@@ -4308,16 +4339,19 @@ async fn run_code_search(ctx: &Ctx, args: &Value) -> Value {
     let auth = ctx.auth.clone();
     let res = tokio::task::spawn_blocking(move || {
         let http = McpXc {
+            context_attached: std::cell::Cell::new(false),
             base_url,
             auth,
             timeout: REQUEST_TIMEOUT,
         };
         let root = code_root();
-        xerj_common::xccode::run_code_query(&root, &http, &http.base_url, &p, "stale_ok:true")
+        let out =
+            xerj_common::xccode::run_code_query(&root, &http, &http.base_url, &p, "stale_ok:true");
+        (out, http.context_attached.get())
     })
     .await;
 
-    let out = match res {
+    let (out, has_context) = match res {
         Ok(out) => out,
         Err(e) => return tool_text(format!("xerj_code_search: join error: {e}"), true),
     };
@@ -4332,7 +4366,7 @@ async fn run_code_search(ctx: &Ctx, args: &Value) -> Value {
     // budgeter passes it through unchanged unless it alone exceeds the budget.
     if !out.is_error {
         if let Some(max_tokens) = budget {
-            text = token_budget::budget_code_text(&text, max_tokens);
+            text = token_budget::budget_context_code_text(&text, max_tokens, has_context);
         }
     }
     tool_text(text, out.is_error)
@@ -4856,6 +4890,27 @@ async fn engine_request(
     match_query: Option<&str>,
     strip_vectors: bool,
 ) -> Value {
+    let isolated_path;
+    let path = if let Some(encoded) = path
+        .strip_prefix('/')
+        .and_then(|p| p.strip_suffix("/_search"))
+    {
+        // Use the URL decoder for the already-encoded index component.
+        let decoded = reqwest::Url::parse(&format!("http://localhost/?index={encoded}"))
+            .ok()
+            .and_then(|u| u.query_pairs().next().map(|(_, v)| v.into_owned()));
+        let Some(scope) = decoded else {
+            return tool_text("invalid search index scope", true);
+        };
+        match isolated_scope(ctx,&scope).await {
+            Ok(Some(resolved)) if resolved==scope => path,
+            Ok(Some(resolved)) => {isolated_path=format!("/{}/_search",enc(&resolved)); &isolated_path},
+            Ok(None) => return tool_text(json!({"timed_out":false,"hits":{"total":{"value":0,"relation":"eq"},"max_score":null,"hits":[]}}).to_string(),false),
+            Err(error) => return tool_text(error,true),
+        }
+    } else {
+        path
+    };
     let url = format!("{}{}", ctx.base_url, path);
     let mut req = match method {
         Method::Get => ctx.client.get(&url),
@@ -4889,6 +4944,13 @@ async fn engine_request(
                 }
             };
             if status.is_success() {
+                if path.ends_with("/_search") || path == "/_search" || path == "/_msearch" {
+                    if let Ok(response) = serde_json::from_str::<Value>(&text) {
+                        if let Err(error) = xerj_autoindex::context::ensure_user_hits(&response) {
+                            return tool_text(format!("{error:#}"), true);
+                        }
+                    }
+                }
                 let text = match demote_page {
                     Some(page) => {
                         apply_search_path_demotion(&text, page, match_query.unwrap_or(""))
@@ -4936,6 +4998,92 @@ async fn engine_request(
 }
 
 // ─────────────────────────────── Tests ─────────────────────────────────────
+
+pub(crate) async fn decorate_context(ctx: &Ctx, response: &mut Value, mapping: Option<&Value>) {
+    if response
+        .pointer("/hits/hits")
+        .and_then(Value::as_array)
+        .is_none_or(Vec::is_empty)
+    {
+        return;
+    }
+    let (endpoint, auth, mut value, mapping) = (
+        ctx.base_url.clone(),
+        ctx.auth.clone(),
+        response.clone(),
+        mapping.cloned(),
+    );
+    match tokio::task::spawn_blocking(move || {
+        xerj_autoindex::context::decorate(&endpoint, auth.as_deref(), &mut value, mapping.as_ref());
+        value
+    })
+    .await
+    {
+        Ok(value) => *response = value,
+        Err(_) => {
+            if let Some(object) = response.as_object_mut() {
+                let metadata = object.entry("_xerj").or_insert_with(|| json!({}));
+                if let Some(metadata) = metadata.as_object_mut() {
+                    metadata.insert("context_status".into(), json!("unavailable"));
+                }
+            }
+        }
+    }
+}
+
+async fn decorate_tool_result(
+    ctx: &Ctx,
+    name: &str,
+    result: Value,
+    budget: Option<usize>,
+    mapping: Option<&Value>,
+    source_filtered: bool,
+) -> Value {
+    if result["isError"] == true {
+        return result;
+    }
+    let Some(text) = result.pointer("/content/0/text").and_then(Value::as_str) else {
+        return result;
+    };
+    let mut value: Value = match serde_json::from_str(text) {
+        Ok(value) => value,
+        Err(_) => return result,
+    };
+    let has_provenance = value
+        .pointer("/hits/hits")
+        .and_then(Value::as_array)
+        .is_some_and(|hits| hits.iter().any(|h| h.pointer("/_source/ax_run").is_some()));
+    if matches!(
+        name,
+        "xerj_search" | "xerj_hybrid_search" | "xerj_semantic_search" | "xerj_vector_search"
+    ) && (mapping.is_some() || source_filtered || has_provenance)
+    {
+        decorate_context(ctx, &mut value, mapping).await;
+    }
+    let text = value.to_string();
+    tool_text(
+        match budget {
+            Some(limit) => token_budget::budget_json_response(&text, limit),
+            None => text,
+        },
+        false,
+    )
+}
+
+pub(crate) async fn isolated_scope(ctx: &Ctx, scope: &str) -> Result<Option<String>, String> {
+    if !scope.ends_with(",-autoindex-context")
+        && xerj_common::context_notes::search_scope(scope) == scope
+    {
+        return Ok(Some(scope.into()));
+    }
+    let (endpoint, auth, scope) = (ctx.base_url.clone(), ctx.auth.clone(), scope.to_owned());
+    tokio::task::spawn_blocking(move || {
+        xerj_autoindex::context::isolate_scope(&endpoint, auth.as_deref(), &scope)
+            .map_err(|e| format!("{e:#}"))
+    })
+    .await
+    .map_err(|_| "context isolation failed".to_owned())?
+}
 
 #[cfg(test)]
 mod tests {
@@ -4995,6 +5143,7 @@ mod tests {
         let (tx, rx) = std::sync::mpsc::channel();
         std::thread::spawn(move || {
             let http = McpXc {
+                context_attached: std::cell::Cell::new(false),
                 base_url,
                 auth: None,
                 timeout: Duration::from_millis(300),

@@ -53,6 +53,10 @@ fn resolve_url(explicit: Option<&str>) -> String {
 }
 
 fn build_es(url: &str, api_key: Option<String>) -> Result<Es> {
+    build_es_authenticated(url, api_key).map(|(es, _)| es)
+}
+
+fn build_es_authenticated(url: &str, api_key: Option<String>) -> Result<(Es, Option<String>)> {
     // Loopback admin-key fallback (#961/#962 patterns): announced, loopback-only.
     let key = match api_key {
         Some(k) => Some(k),
@@ -83,11 +87,11 @@ fn build_es(url: &str, api_key: Option<String>) -> Result<Es> {
             }
         }
     };
-    Es::new(url, key)
+    Es::new(url, key.clone()).map(|es| (es, key))
 }
 
 /// [`XcHttp`] over the blocking client.
-struct EsXc<'a>(&'a Es);
+struct EsXc<'a>(&'a Es, &'a str, Option<&'a str>);
 
 impl XcHttp for EsXc<'_> {
     fn get_mapping(&self, path: &str) -> Result<Value, String> {
@@ -99,7 +103,15 @@ impl XcHttp for EsXc<'_> {
             .map_err(|e| format!("{e:#}"))
     }
     fn search(&self, index: &str, body: &Value) -> Result<Value, String> {
-        self.0.search(index, body).map_err(|e| format!("{e:#}"))
+        let scope = crate::context::isolate_cli_scope(self.1, self.2, index)
+            .map_err(|e| format!("{e:#}"))?;
+        let response = self.0.search(&scope, body).map_err(|e| format!("{e:#}"))?;
+        crate::context::ensure_user_hits(&response).map_err(|e| format!("{e:#}"))?;
+        Ok(response)
+    }
+    fn decorate_context(&self, response: &mut Value) {
+        let auth = self.2.map(|key| format!("ApiKey {key}"));
+        crate::context::decorate(self.1, auth.as_deref(), response, None);
     }
 }
 
@@ -433,8 +445,8 @@ fn code_cli_outcome(args: &[String]) -> CodeCliDone {
     let url = resolve_url(url.as_deref());
     // #3267: a stopped loopback node is started (detached) before the query.
     xerj_common::localnode::ensure_for_cli("xerj code", &url);
-    let es = match build_es(&url, api_key.clone()) {
-        Ok(es) => es,
+    let (es, context_key) = match build_es_authenticated(&url, api_key.clone()) {
+        Ok(pair) => pair,
         Err(e) => {
             eprintln!("xerj code: cannot reach {url}: {e:#}");
             return CodeCliDone::Printed(2);
@@ -443,7 +455,13 @@ fn code_cli_outcome(args: &[String]) -> CodeCliDone {
     p.corpus = corpus;
     p.query = query;
     let root = code_root();
-    let mut out = xccode::run_code_query(&root, &EsXc(&es), &url, &p, "`--stale-ok`");
+    let mut out = xccode::run_code_query(
+        &root,
+        &EsXc(&es, &url, context_key.as_deref()),
+        &url,
+        &p,
+        "`--stale-ok`",
+    );
     append_autoindex_prefix_hint(&mut out, &root, &url, api_key.as_deref());
     CodeCliDone::Outcome(out)
 }

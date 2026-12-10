@@ -280,6 +280,9 @@ fn locator_stub(hit: &Value) -> Value {
             stub.insert(k.to_string(), v.clone());
         }
     }
+    if let Some(note) = hit.get("context") {
+        stub.insert("context".into(), note.clone());
+    }
     Value::Object(stub)
 }
 
@@ -291,7 +294,7 @@ fn locator_stub(hit: &Value) -> Value {
 /// bodies, JSON without a hits array (aggregation-only), or an
 /// envelope that alone cannot fit fall back to [`truncate_to_budget`] — the
 /// invariant outranks pretty truncation.
-pub fn budget_json_response(engine_text: &str, max_tokens: usize) -> String {
+fn budget_json_response_inner(engine_text: &str, max_tokens: usize) -> String {
     let Ok(resp) = serde_json::from_str::<Value>(engine_text) else {
         return truncate_to_budget(engine_text, max_tokens);
     };
@@ -582,6 +585,80 @@ pub fn budget_code_text(rendered: &str, max_tokens: usize) -> String {
         return truncate_to_budget(&final_text, max_tokens);
     }
     final_text
+}
+
+pub fn budget_context_code_text(rendered: &str, max_tokens: usize, has_context: bool) -> String {
+    if has_context && count_tokens(rendered) > max_tokens {
+        return context_budget_error();
+    }
+    budget_code_text(rendered, max_tokens)
+}
+
+pub fn context_budget_error() -> String {
+    serde_json::json!({"error":{"type":"context_budget_exceeded","reason":"context budget cannot preserve notes and citations; increase max_tokens"}}).to_string()
+}
+
+pub fn is_context_budget_error(text: &str) -> bool {
+    serde_json::from_str::<Value>(text)
+        .ok()
+        .and_then(|v| {
+            v.pointer("/error/type")
+                .and_then(Value::as_str)
+                .map(str::to_owned)
+        })
+        .as_deref()
+        == Some("context_budget_exceeded")
+}
+
+pub fn budget_json_response(engine_text: &str, max_tokens: usize) -> String {
+    let output = budget_json_response_inner(engine_text, max_tokens);
+    let Ok(input) = serde_json::from_str::<Value>(engine_text) else {
+        return output;
+    };
+    let original = input
+        .pointer("/hits/hits")
+        .or_else(|| input.get("hits"))
+        .and_then(Value::as_array);
+    let Some(original) = original else {
+        return output;
+    };
+    if !original.iter().any(|h| h.get("context").is_some()) {
+        return output;
+    }
+    let Ok(result) = serde_json::from_str::<Value>(&output) else {
+        return context_budget_error();
+    };
+    let kept = result
+        .pointer("/hits/hits")
+        .or_else(|| result.get("hits"))
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .chain(
+            result
+                .pointer("/_token_budget/hits_locator_only")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten(),
+        )
+        .collect::<Vec<_>>();
+    let contextual: Vec<&Value> = original
+        .iter()
+        .filter(|h| h.get("context").is_some())
+        .collect();
+    if count_tokens(&output) > max_tokens
+        || !kept.iter().any(|k| k.get("context").is_some())
+        || kept.iter().any(|k| {
+            contextual.iter().any(|h| {
+                k["_index"] == h["_index"]
+                    && k["_id"] == h["_id"]
+                    && k.get("context") != h.get("context")
+            })
+        })
+    {
+        return context_budget_error();
+    }
+    output
 }
 
 #[cfg(test)]
@@ -1329,5 +1406,46 @@ mod tests {
             "No passage in 'kv' matches: two-way substring\nThe corpus is likely wrong.\n";
         let out = budget_code_text(no_match, 8);
         assert!(count_tokens(&out) <= 8, "{out}");
+    }
+}
+
+#[cfg(test)]
+mod context_tests {
+    use super::*;
+    use serde_json::json;
+    #[test]
+    fn context_code_field_is_not_a_note_marker() {
+        let text = format!(
+            "─── src/a.rs:1  (1.0)\n    context: Context,\n{}",
+            "    a long source line\n".repeat(100)
+        );
+        let result = budget_code_text(&text, 100);
+        assert!(!is_context_budget_error(&result), "{result}");
+        assert!(count_tokens(&result) <= 100);
+    }
+    #[test]
+    fn context_dedup_keeps_a_note_with_the_retained_citation() {
+        let a = json!({"_index":"p-docs","_id":"a","_source":{"ax_path":"a.rs","line":1,"body":"pub struct A;"},"context":{"text":"note"}});
+        let mut b = a.clone();
+        b["_id"] = json!("b");
+        let result = budget_json_response(&json!({"hits":{"hits":[a,b]}}).to_string(), 4000);
+        assert!(!is_context_budget_error(&result), "{result}");
+        assert!(result.contains("\"context\""));
+    }
+
+    #[test]
+    fn context_locator_stub_keeps_note_and_does_not_change_source() {
+        let hit = json!({"_index":"p-docs","_id":"a","_source":{"ax_path":"notes/a.rs","body":"large"},"context":{"text":"parent"}});
+        assert_eq!(locator_stub(&hit)["context"], hit["context"]);
+    }
+    #[test]
+    fn context_budget_never_silently_loses_all_citations() {
+        let hit = json!({"_index":"p-docs","_id":"a","_source":{"ax_path":"notes/a.rs","body":"x".repeat(5000)},"context":{"text":"note".repeat(100)}});
+        let body = json!({"hits":{"hits":[hit]}}).to_string();
+        let text = budget_json_response(&body, 32);
+        assert!(
+            text.contains("context budget") || text.contains("\"context\""),
+            "{text}"
+        );
     }
 }

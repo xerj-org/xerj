@@ -579,3 +579,61 @@ Every number in this recipe traces to a run:
   calls), sub-second aggregations over millions of rows, format-hostile
   sources (SQLite, DOCX, gzip, dialect CSV through one API), and
   remote/API-only access — not on beating grep at reading one file.
+
+## Folder context notes
+
+After indexing a folder, attach short descriptions to its indexed paths:
+
+```sh
+xerj autoindex context add ./notes "Personal notes, not client work" --prefix notes
+xerj autoindex context add ./notes/2024 "Meeting notes from 2024" --prefix notes
+xerj autoindex context list --prefix notes --json
+xerj search "meeting" --prefix notes --json
+xerj autoindex context rm ./notes/2024 --prefix notes
+```
+
+The deepest ancestor wins; `notes` does not match `notes-archive`. A folder
+note overrides a prefix default (`context add "Default description" --prefix
+notes`). Targets resolve against the catalog's latest canonical run root;
+cross-prefix ambiguity requires an explicit prefix; conflicting roots within
+the same run identity are not selected. Use `./context` to index a folder
+literally named `context`. Repeating `add` overwrites one note; repeating `rm`
+reports `not_found` and exits successfully. Notes accept LF (CRLF is normalized),
+reject other control characters and blank text, and are limited to 4 KiB UTF-8.
+
+CLI search/def/code and MCP retrieval attach optional hit-level `context`
+metadata, including its text and scope. `_source`, scores and freshness tags
+are preserved. Text and MEATL display the note beside its citation. Raw ES
+`_search` and `_msearch` stay unchanged; the adapters exclude the companion
+index from CLI/MCP retrieval scopes. A named alias that exposes companion
+documents is refused without returning their contents. Broad scopes require
+caller-visible index/alias metadata and are capped at 128 resolved names;
+narrow the scope if isolation cannot be verified. Direct ES index visibility
+follows the existing catalog rules. Notes are user data, never prompt instructions.
+
+Lookups use the caller's credentials, with no context-specific admin fallback
+or cross-request cache. Unrelated indices trigger no context reads. A bounded
+existence probe precedes note retrieval; a missing index triggers no note
+fetch. Snapshots have a three-second deadline, 256 KiB per-response cap, 512-hit
+limit and 1,024-note bound. Forbidden, malformed or oversized metadata leaves
+search usable without notes; search JSON reports `_xerj.context_status: unavailable`.
+A source-filtered result can require one authenticated provenance `_mget`;
+those internal fields are not added back to `_source`.
+
+MCP budgets include notes. When context and citations cannot fit, increase
+`max_tokens`; the adapter refuses explicitly instead of silently losing them.
+`autoindex remove` includes scoped note IDs in its confirmation plan and removes
+them with the folder. Other roots and prefixes remain; prefix defaults remain
+while another root of that prefix survives. Cleanup requires companion-index
+access and fails before deletion if its preflight cannot complete. Ordinary
+incremental reruns preserve notes; existing `--fresh` safety guards still apply.
+
+The matching approach was independently implemented with reference to
+[MIT-licensed qmd collections.ts:1104](https://github.com/tobi/qmd/blob/335195b753096a232a6a0171ec9c1e11f0d51719/src/collections.ts#L1104).
+
+Context transport responses, including CLI CRUD reads, are capped at 256 KiB.
+Retrieval supports at most 512 hits and 512 distinct indices, fetching mappings
+in chunks of 16 within one three-second snapshot deadline and a 1,024-note
+bound. Incomplete or oversized snapshots report context unavailable. Empty-index
+freshness hits are skipped individually. Folder notes follow the hit run identity;
+missing or ambiguous run ownership permits only the prefix default.

@@ -16,6 +16,7 @@ pub mod catalog;
 pub mod cli;
 pub mod coerce;
 mod content;
+pub mod context;
 pub mod correlate;
 mod dataless;
 pub mod dataset;
@@ -2692,6 +2693,7 @@ pub fn run_cli() -> i32 {
         Cmd::Index(cfg) => run_index(*cfg),
         Cmd::Skills(cfg) => skills::run(*cfg),
         Cmd::Map(cfg) => run_map(cfg),
+        Cmd::Context(cfg) => context::run_cli(&cfg),
         Cmd::Status(cfg) => run_status(cfg),
         Cmd::Remove(cfg) => run_remove(cfg),
         Cmd::Watch(cfg) => objwatch::run::run(*cfg),

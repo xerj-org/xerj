@@ -380,7 +380,24 @@ pub(crate) fn render(resp: &Value, req: &AnswerRequest) -> String {
             format!("{head}{body}{locators}")
         } else {
             let cut = body.contains("\n…\n");
-            format!("{head}{body}{}", footer(&answer, &tail, cut, req))
+            let context_tail = if tail.iter().any(|h| h.context.is_some()) {
+                render_answer(
+                    &tail,
+                    &AnswerOpts {
+                        format: layout,
+                        snippet_chars: 0,
+                        show_score: false,
+                        more_hint: None,
+                        max_lines: None,
+                    },
+                )
+            } else {
+                String::new()
+            };
+            format!(
+                "{head}{body}{context_tail}{}",
+                footer(&answer, &tail, cut, req)
+            )
         }
     };
     let mut text = page(widest);
@@ -389,6 +406,11 @@ pub(crate) fn render(resp: &Value, req: &AnswerRequest) -> String {
             break;
         }
         text = page(chars);
+    }
+    if answer.iter().chain(&tail).any(|h| h.context.is_some())
+        && token_budget::count_tokens(&text) > req.max_tokens
+    {
+        return token_budget::context_budget_error();
     }
     token_budget::truncate_to_budget(&text, req.max_tokens)
 }

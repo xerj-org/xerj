@@ -740,6 +740,13 @@ pub fn run_def_cli() -> i32 {
         return 2;
     }
 
+    let pattern = match crate::context::isolate_cli_scope(&url, api_key.as_deref(), &pattern) {
+        Ok(pattern) => pattern,
+        Err(error) => {
+            eprintln!("{error:#}");
+            return 1;
+        }
+    };
     let raw_mapping = es.get_json(&format!("/{pattern}/_mapping")).ok();
     let mapped = raw_mapping.as_ref().and_then(mapped_property_names);
     if let Some(set) = mapped.as_ref().filter(|s| !s.is_empty()) {
@@ -792,6 +799,22 @@ pub fn run_def_cli() -> i32 {
         fixed
     });
 
+    if let Err(error) = crate::context::ensure_user_hits(&resp) {
+        eprintln!("{error:#}");
+        return 1;
+    }
+    let context_auth = api_key.as_ref().map(|key| format!("ApiKey {key}"));
+    crate::context::decorate(
+        &url,
+        context_auth.as_deref(),
+        &mut resp,
+        raw_mapping.as_ref(),
+    );
+    let hits = resp
+        .pointer("/hits/hits")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
     if as_json {
         if let Some(hint) = &hint {
             crate::staleness::attach(&mut resp, hint);
@@ -902,6 +925,7 @@ pub fn answer_hits(hits: &[Value]) -> Vec<AnswerHit> {
                 .map(str::to_string)
                 .or_else(|| passage_text(h));
             AnswerHit {
+                context: xerj_common::context_notes::hit_context(h),
                 has_line: !path.is_empty()
                     && loc
                         .strip_prefix(path.as_str())
