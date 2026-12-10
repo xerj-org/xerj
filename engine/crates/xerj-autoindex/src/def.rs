@@ -41,6 +41,8 @@ OPTIONS:
     --meatl         one MEATL line per definition instead of declarations:
                     @ok f=<path:line> kind=<kind> (grammar: tools/xerj-code/MEATL.md)
     --meatl-passage the same lines with the declaration in p=\"...\"
+    --brief         one line per definition (path:line kind text), the index's
+                    ranking plus declaration lines of that exact name on disk
 
 EXAMPLE:
     xerj def IOSIntfLine                       # exact identifier -> its declaration
@@ -653,7 +655,12 @@ pub fn run_def_cli() -> i32 {
     let mut query: Option<String> = None;
 
     // Skip argv[0] (binary) + argv[1] ("def").
-    let mut it = xerj_common::argv::args_after_subcommand().into_iter();
+    let argv = xerj_common::argv::args_after_subcommand();
+    // `--brief`: one line per definition, index + disk (`tiny.rs`).
+    if argv.iter().any(|a| a == "--brief") {
+        return crate::tiny::run_def_brief(&argv);
+    }
+    let mut it = argv.into_iter();
     while let Some(a) = it.next() {
         match a.as_str() {
             "-h" | "--help" => {

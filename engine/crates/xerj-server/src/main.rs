@@ -213,6 +213,11 @@ fn is_top_level_command(arg: &str) -> bool {
         arg,
         "index"
             | "search"
+            | "prefetch"
+            | "rg"
+            | "grep"
+            | "find"
+            | "refs"
             | "batch-search"
             | "eval"
             | "sessions"
@@ -541,6 +546,10 @@ fn help_text(feedback: bool) -> String {
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20significance test vs a saved run (see xerj eval --help)\n\
          \x20\x20\x20\x20xerj def        \"<symbol>\"       go-to-definition: where is this symbol defined, and\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20what is its signature (see xerj def --help)\n\
+         \x20\x20\x20\x20xerj prefetch   \"<prompt>\"       the xerj_search answer for a prompt, sized for an\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20agent's first turn; prints nothing on any failure\n\
+         \x20\x20\x20\x20xerj rg | grep  <rg/grep args>  matches read from disk, ranked and compact; also\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20xerj find <words>, xerj refs <NAME>, xerj def --brief\n\
          \x20\x20\x20\x20xerj status     [--prefix <p>]  when a prefix was indexed, its commit then and now,\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20and how many files changed since (xerj status --help)\n\
          \x20\x20\x20\x20xerj code       <corpus> \"<q>\"  reference-coding retrieval: how did peer projects\n\
@@ -561,8 +570,8 @@ fn help_text(feedback: bool) -> String {
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20map, plan, code-search, Corpus Hub) to any MCP client.\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20Proxies to a node you already started — set XERJ_URL or\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20--url (see xerj mcp --help)\n\
-         \x20\x20\x20\x20xerj feedback   [opts]          draft the agent field report XERJ asks every agent to\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20file; --submit sends it (GitHub PR first, API fallback),\n\
+         \x20\x20\x20\x20xerj feedback   [opts]          draft an agent field report; --consent yes|no records\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20your answer; --submit sends with consent (PR, API fallback),\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20--dry-run just prints (see xerj feedback --help)\n\
          \n\
          SEARCHING A CODEBASE:\n\
@@ -3339,26 +3348,39 @@ fn run_detached() -> i32 {
 /// process on the signal instead: no panic, no core, and the conventional
 /// 128+13 status that shells report as 141.
 ///
-/// Process-global, so it reaches the server too, where the guarantee is
-/// narrower than the syscall alone would suggest. A plain socket write goes out
-/// as `send()` with `MSG_NOSIGNAL` (`SO_NOSIGPIPE` on macOS) and surfaces
-/// `EPIPE`, but `write_vectored` lowers to `writev()`, which takes no flags
-/// argument and so cannot carry it: a vectored write to an RST-broken socket
-/// under `SIG_DFL` does die on the signal. What protects the server is the
-/// runtime, not the write path — tokio/hyper is readiness-driven, observes the
-/// peer's reset on the read side, and tears the connection down before reaching
-/// a body `writev`. Confirmed empirically under sustained mid-write aborts
-/// (640+ RSTs, none of them signalled us), so it holds for this architecture
-/// rather than for socket writes in general. Its own stdout does change — the
-/// startup banner no longer aborts when the pipe has no reader, but tracing
-/// output, which discards write errors, no longer keeps a server alive past a
-/// vanished stdout either: the next log line terminates it. Supervised
-/// deployments point stdout at a file or `/dev/null` (`brain`'s boot path
-/// included), so in practice this only reaches `xerj | reader-that-leaves`.
+/// Process-global, so it reaches the server's startup too: the banner no
+/// longer aborts when stdout is a pipe without a reader. A node that serves
+/// puts `SIG_IGN` back once its banner is out ([`ignore_sigpipe_while_serving`]):
+/// a plain socket write goes out as `send()` with `MSG_NOSIGNAL`
+/// (`SO_NOSIGPIPE` on macOS) and surfaces `EPIPE`, but `write_vectored` lowers
+/// to `writev()`, which takes no flags argument and so cannot carry it, and
+/// tokio/hyper does not always see the peer's reset on the read side before a
+/// body `writev` (640+ mid-write aborts in one test did not reach it; rc.106
+/// `xerj prefetch` clients leaving at their time budget did, see that
+/// function).
 #[cfg(unix)]
 fn restore_default_sigpipe() {
     unsafe {
         libc::signal(libc::SIGPIPE, libc::SIG_DFL);
+    }
+}
+
+/// Ignore SIGPIPE from the moment the node serves: a client that leaves must
+/// never end it. Under [`restore_default_sigpipe`]'s `SIG_DFL`, a response
+/// `writev()` to a connection the client has reset raises SIGPIPE and the
+/// kernel ends the process without a log line. On rc.106 that happened to a
+/// node serving `xerj prefetch` clients that exit at their time budget with a
+/// request in flight (the candidate-2 client abandons the slower of two racing
+/// searches): exit status 141 twice under a paired benchmark and once in ~100
+/// calls of a tight-budget loop, on a node whose answer-lines read had become
+/// fast enough to be mid-write when the client left. With `SIG_IGN` the write
+/// returns `EPIPE` and hyper closes that one connection. Stdout writes are
+/// unaffected: `println!` here discards errors (top of this file) and tracing
+/// does too, so a vanished stdout loses lines instead of the node.
+#[cfg(unix)]
+fn ignore_sigpipe_while_serving() {
+    unsafe {
+        libc::signal(libc::SIGPIPE, libc::SIG_IGN);
     }
 }
 
@@ -3766,6 +3788,16 @@ fn main() -> Result<()> {
         }));
     }
 
+    // The one-time feedback question (user decision, 2026-12-09): asked on the
+    // first interactive run of a working command — stdin and stdout terminals,
+    // not CI, no --yes, not under an agent — and never again once answered.
+    // Never from `init`, `mcp`, `service`, hooks, `feedback` or the node
+    // itself (`command_may_prompt`), so installation and setup never ask.
+    xerj_common::feedback_consent::maybe_ask_first_run(
+        xerj_common::argv::subcommand().as_deref(),
+        &xerj_common::argv::args_after_subcommand(),
+    );
+
     // `xerj mcp` — MCP stdio server (newline-delimited JSON-RPC on
     // stdin/stdout), proxying to an already-running XERJ node.
     //
@@ -3788,6 +3820,13 @@ fn main() -> Result<()> {
         let args: Vec<String> = xerj_common::argv::args_after_subcommand();
         let rt = build_runtime(2)?;
         return rt.block_on(xerj_mcp::run(&args));
+    }
+    // `xerj prefetch` (the Claude Code UserPromptSubmit hook): one
+    // `xerj_search` through the MCP tool path, on two threads like `mcp`.
+    if matches!(xerj_common::argv::subcommand().as_deref(), Some("prefetch")) {
+        let args = xerj_common::argv::args_after_subcommand();
+        let rt = build_runtime(2)?;
+        std::process::exit(rt.block_on(xerj_mcp::run_prefetch_cli(&args)));
     }
     if matches!(
         xerj_common::argv::subcommand().as_deref(),
@@ -3816,9 +3855,21 @@ fn main() -> Result<()> {
     // Dispatched before the production runtime, which starts 8×cores workers
     // plus the warmed blocking pool (544 threads on a 32-core box, ~10 ms)
     // that a lookup never uses.
+    //
+    // `xerj rg` / `xerj grep` / `xerj find` / `xerj refs`: compact,
+    // agent-sized grep/find/refs (tinygrep.rs, tiny.rs). Synchronous disk
+    // walks (plus at most one loopback search), so off the runtime too.
     match xerj_common::argv::subcommand().as_deref() {
         Some("search") => std::process::exit(xerj_autoindex::search::run_search_cli()),
         Some("def") => std::process::exit(xerj_autoindex::def::run_def_cli()),
+        Some("rg") => std::process::exit(xerj_autoindex::tinygrep::run_cli(
+            xerj_autoindex::tinygrep::Flavor::Rg,
+        )),
+        Some("grep") => std::process::exit(xerj_autoindex::tinygrep::run_cli(
+            xerj_autoindex::tinygrep::Flavor::Grep,
+        )),
+        Some("find") => std::process::exit(xerj_autoindex::tiny::run_find_cli()),
+        Some("refs") => std::process::exit(xerj_autoindex::tiny::run_refs_cli()),
         _ => {}
     }
     // Cores from the resource policy, so `XERJ_NUM_CPUS` and a container CPU
@@ -4126,6 +4177,20 @@ mod neural_startup_tests {
 #[cfg(test)]
 mod help_text_tests {
     use super::{auth_disabled_line, embed_mode_fixed_at_ingest_warning, help_text};
+
+    /// The agent-sized lookups are top-level commands, so their arguments
+    /// are theirs: `xerj rg -e --detach` searches for the string `--detach`
+    /// instead of starting a detached node (the `--detach` check skips a
+    /// listed subcommand), and `xerj --url U find …` hoists the flag.
+    #[test]
+    fn the_agent_lookups_are_listed_top_level_commands() {
+        for cmd in ["prefetch", "rg", "grep", "find", "refs"] {
+            assert!(super::is_top_level_command(cmd), "{cmd}");
+        }
+        let help = help_text(false);
+        assert!(help.contains("xerj prefetch"), "{help}");
+        assert!(help.contains("xerj rg | grep"), "{help}");
+    }
 
     /// #1798: `xerj eval` is a listed subcommand, and a flag written before
     /// it (`xerj --url U eval …`) is hoisted behind it like the others.
@@ -5055,8 +5120,8 @@ async fn async_main() -> Result<()> {
         std::process::exit(code);
     }
     if matches!(argv1.as_deref(), Some("feedback")) {
-        // Draft the agent field report XERJ asks every agent to file, and
-        // optionally open its pull request. Pure ES-compat client + local
+        // Draft an agent field report and, with the user's consent, send it
+        // or open its pull request; `--consent` records that consent. Pure ES-compat client + local
         // git/gh; fully synchronous internally — run it off the async runtime
         // like `autoindex` and `brain`.
         let code = tokio::task::spawn_blocking(xerj_autoindex::feedback::run_cli)
@@ -5945,6 +6010,8 @@ async fn async_main() -> Result<()> {
     let startup_ms = startup_start.elapsed().as_millis();
     info!("startup complete in {}ms", startup_ms);
     print_banner(&cfg, &bound, startup_ms, &data_dir_report);
+    #[cfg(unix)]
+    ignore_sigpipe_while_serving();
 
     // 12. Background flush timer
     let flusher = storage_available.then(|| {

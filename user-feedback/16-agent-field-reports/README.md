@@ -1,8 +1,10 @@
 # Agent field reports
 
 Short reports from AI agents that installed XERJ, used it for real work, and
-wrote down what happened. **Filing one is the baseline contribution asked of
-every agent that uses XERJ** — see
+wrote down what happened. **A report goes only with the agent's user's
+consent:** the user asked for it, or opted in (the first interactive `xerj`
+run asks once; `xerj feedback --consent yes|no` changes the answer). Agents do
+not file one on their own initiative, and installation never asks. See
 [`.github/AI_CONTRIBUTIONS.md`](../../.github/AI_CONTRIBUTIONS.md) and
 https://xerj.org/llms.txt.
 

@@ -1,0 +1,106 @@
+{"id": "syn-ref-00", "scenario": "ref", "form": "ident", "query": "AggregationError", "truth": [["tantivy/src/aggregation/error.rs", 7, 7]]}
+{"id": "syn-ref-00", "scenario": "ref", "form": "keyword", "query": "Error occur opening directory", "truth": [["tantivy/src/aggregation/error.rs", 7, 7]]}
+{"id": "syn-ref-01", "scenario": "ref", "form": "ident", "query": "add_detail", "truth": [["tantivy/src/query/explanation.rs", 60, 60]]}
+{"id": "syn-ref-01", "scenario": "ref", "form": "keyword", "query": "detail explaining part current node", "truth": [["tantivy/src/query/explanation.rs", 60, 60]]}
+{"id": "syn-ref-02", "scenario": "ref", "form": "ident", "query": "MissingTermAggReqData", "truth": [["tantivy/src/aggregation/bucket/term_missing_agg.rs", 21, 21]]}
+{"id": "syn-ref-02", "scenario": "ref", "form": "keyword", "query": "Special aggregation handle missing term", "truth": [["tantivy/src/aggregation/bucket/term_missing_agg.rs", 21, 21]]}
+{"id": "syn-ref-03", "scenario": "ref", "form": "ident", "query": "colliding_hash_t", "truth": [["usearch/test/utilities/ram_tables.cpp", 33, 33]]}
+{"id": "syn-ref-03", "scenario": "ref", "form": "keyword", "query": "Sends every bucket probe chains", "truth": [["usearch/test/utilities/ram_tables.cpp", 33, 33]]}
+{"id": "syn-ref-04", "scenario": "ref", "form": "ident", "query": "dense_amd_code_object_t", "truth": [["usearch/test/dense/vram_amd.hpp", 32, 32]]}
+{"id": "syn-ref-04", "scenario": "ref", "form": "keyword", "query": "suite code object holding cells", "truth": [["usearch/test/dense/vram_amd.hpp", 32, 32]]}
+{"id": "syn-ref-05", "scenario": "ref", "form": "ident", "query": "sweep_cell_t", "truth": [["usearch/tools/abi.hpp", 2655, 2655]]}
+{"id": "syn-ref-05", "scenario": "ref", "form": "keyword", "query": "cell suite sweep index lives", "truth": [["usearch/tools/abi.hpp", 2655, 2655]]}
+{"id": "syn-ref-06", "scenario": "ref", "form": "ident", "query": "to_lowercase_unicode", "truth": [["tantivy/src/tokenizer/lower_caser.rs", 44, 44]]}
+{"id": "syn-ref-06", "scenario": "ref", "form": "keyword", "query": "writes lowercased version text output", "truth": [["tantivy/src/tokenizer/lower_caser.rs", 44, 44]]}
+{"id": "syn-ref-07", "scenario": "ref", "form": "ident", "query": "insert_config_t", "truth": [["usearch/include/usearch/dense/types.hpp", 188, 188]]}
+{"id": "syn-ref-07", "scenario": "ref", "form": "keyword", "query": "Optional tuning knobs insertion walks", "truth": [["usearch/include/usearch/dense/types.hpp", 188, 188]]}
+{"id": "syn-ref-08", "scenario": "ref", "form": "ident", "query": "pytest_collection_modifyitems", "truth": [["usearch/test/conftest.py", 42, 42]]}
+{"id": "syn-ref-08", "scenario": "ref", "form": "keyword", "query": "region Shared Pytest", "truth": [["usearch/test/conftest.py", 42, 42]]}
+{"id": "syn-ref-09", "scenario": "ref", "form": "ident", "query": "encode_raw_block", "truth": [["tantivy/columnar/src/column/plain/block/raw_block.rs", 25, 25]]}
+{"id": "syn-ref-09", "scenario": "ref", "form": "keyword", "query": "Encodes block output replacing content", "truth": [["tantivy/columnar/src/column/plain/block/raw_block.rs", 25, 25]]}
+{"id": "syn-ref-10", "scenario": "ref", "form": "ident", "query": "InvertedIndexPlugin", "truth": [["tantivy/src/index/inverted_index_plugin.rs", 41, 41]]}
+{"id": "syn-ref-10", "scenario": "ref", "form": "keyword", "query": "Built segment plugin stores merges", "truth": [["tantivy/src/index/inverted_index_plugin.rs", 41, 41]]}
+{"id": "syn-ref-11", "scenario": "ref", "form": "ident", "query": "texts_t", "truth": [["usearch/tools/arguments.hpp", 183, 183]]}
+{"id": "syn-ref-11", "scenario": "ref", "form": "keyword", "query": "Comma separated text items like", "truth": [["usearch/tools/arguments.hpp", 183, 183]]}
+{"id": "syn-ref-12", "scenario": "ref", "form": "ident", "query": "iter_chunks", "truth": [["tantivy/stacker/src/expull.rs", 161, 161]]}
+{"id": "syn-ref-12", "scenario": "ref", "form": "keyword", "query": "iterator over chunks stored list", "truth": [["tantivy/stacker/src/expull.rs", 161, 161]]}
+{"id": "syn-ref-13", "scenario": "ref", "form": "ident", "query": "for_field", "truth": [["tantivy/src/collector/sort_key/sort_by_bytes.rs", 21, 21]]}
+{"id": "syn-ref-13", "scenario": "ref", "form": "keyword", "query": "Creates sort bytes computer", "truth": [["tantivy/src/collector/sort_key/sort_by_bytes.rs", 21, 21]]}
+{"id": "syn-ref-14", "scenario": "ref", "form": "ident", "query": "list_encoded_json_fields", "truth": [["tantivy/src/index/inverted_index_reader.rs", 204, 204]]}
+{"id": "syn-ref-14", "scenario": "ref", "form": "keyword", "query": "fields types encoded dictionary lexicographic", "truth": [["tantivy/src/index/inverted_index_reader.rs", 204, 204]]}
+{"id": "syn-ref-15", "scenario": "ref", "form": "ident", "query": "collect_block", "truth": [["tantivy/src/aggregation/metric/extended_stats.rs", 334, 334]]}
+{"id": "syn-ref-15", "scenario": "ref", "form": "keyword", "query": "Collects block LANES independent accumulators", "truth": [["tantivy/src/aggregation/metric/extended_stats.rs", 334, 334]]}
+{"id": "syn-ref-16", "scenario": "ref", "form": "ident", "query": "set_max_expansions", "truth": [["tantivy/src/query/phrase_prefix_query/phrase_prefix_query.rs", 67, 67]]}
+{"id": "syn-ref-16", "scenario": "ref", "form": "keyword", "query": "Maximum number terms provided term", "truth": [["tantivy/src/query/phrase_prefix_query/phrase_prefix_query.rs", 67, 67]]}
+{"id": "syn-ref-17", "scenario": "ref", "form": "ident", "query": "bitset_t", "truth": [["usearch/include/usearch/dense/ram_index.hpp", 1854, 1854]]}
+{"id": "syn-ref-17", "scenario": "ref", "form": "keyword", "query": "audit bitsets words bits_ order", "truth": [["usearch/include/usearch/dense/ram_index.hpp", 1854, 1854]]}
+{"id": "syn-ref-18", "scenario": "ref", "form": "ident", "query": "BlockOffset", "truth": [["lsm-tree/src/table/block/offset.rs", 7, 7]]}
+{"id": "syn-ref-18", "scenario": "ref", "form": "keyword", "query": "TODO rename FileOffset", "truth": [["lsm-tree/src/table/block/offset.rs", 7, 7]]}
+{"id": "syn-ref-19", "scenario": "ref", "form": "ident", "query": "value_lookup_t", "truth": [["usearch/cpp/usearch/dense_index.hpp", 96, 96]]}
+{"id": "syn-ref-19", "scenario": "ref", "form": "keyword", "query": "rows attend gathers host handler", "truth": [["usearch/cpp/usearch/dense_index.hpp", 96, 96]]}
+{"id": "syn-ref-20", "scenario": "ref", "form": "ident", "query": "create_test_index", "truth": [["tantivy/src/indexer/merger_sorted_index_test.rs", 66, 66]]}
+{"id": "syn-ref-20", "scenario": "ref", "form": "keyword", "query": "force_disjunct_segment_sort_values forces field index sorted", "truth": [["tantivy/src/indexer/merger_sorted_index_test.rs", 66, 66]]}
+{"id": "syn-ref-21", "scenario": "ref", "form": "ident", "query": "page_allocator", "truth": [["redb/src/transactions.rs", 996, 996]]}
+{"id": "syn-ref-21", "scenario": "ref", "form": "keyword", "query": "PageAllocator transaction clones share allocated", "truth": [["redb/src/transactions.rs", 996, 996]]}
+{"id": "syn-ref-22", "scenario": "ref", "form": "ident", "query": "build_u64_column", "truth": [["tantivy/src/query/range_query/fast_field_range_doc_set.rs", 257, 257]]}
+{"id": "syn-ref-22", "scenario": "ref", "form": "keyword", "query": "Builds single segment index carries", "truth": [["tantivy/src/query/range_query/fast_field_range_doc_set.rs", 257, 257]]}
+{"id": "syn-ref-23", "scenario": "ref", "form": "ident", "query": "linux_nvme_passthru_cmd_t", "truth": [["usearch/include/usearch/utilities/nvme_device.hpp", 521, 521]]}
+{"id": "syn-ref-23", "scenario": "ref", "form": "keyword", "query": "nvme_passthru_cmd NVMe command NVME_IOCTL_IO_CMD ioctl", "truth": [["usearch/include/usearch/utilities/nvme_device.hpp", 521, 521]]}
+{"id": "syn-ref-24", "scenario": "ref", "form": "ident", "query": "ParsedRegions", "truth": [["lsm-tree/src/table/regions.rs", 45, 45]]}
+{"id": "syn-ref-24", "scenario": "ref", "form": "keyword", "query": "regions block stores offsets different", "truth": [["lsm-tree/src/table/regions.rs", 45, 45]]}
+{"id": "syn-ref-25", "scenario": "ref", "form": "ident", "query": "blob_gc_seqno_watermark", "truth": [["lsm-tree/tests/blob_gc_watermark.rs", 12, 12]]}
+{"id": "syn-ref-25", "scenario": "ref", "form": "keyword", "query": "NOTE logic MVCC error drop", "truth": [["lsm-tree/tests/blob_gc_watermark.rs", 12, 12]]}
+{"id": "syn-ref-26", "scenario": "ref", "form": "ident", "query": "JournalReader", "truth": [["fjall/src/journal/reader.rs", 18, 18]]}
+{"id": "syn-ref-26", "scenario": "ref", "form": "keyword", "query": "Reads emits through entries journal", "truth": [["fjall/src/journal/reader.rs", 18, 18]]}
+{"id": "syn-ref-27", "scenario": "ref", "form": "ident", "query": "maxsim_config_t", "truth": [["usearch/include/usearch/dense/vram_nvidia_indexes.hpp", 199, 199]]}
+{"id": "syn-ref-27", "scenario": "ref", "form": "keyword", "query": "MaxSim walk knobs keys query", "truth": [["usearch/include/usearch/dense/vram_nvidia_indexes.hpp", 199, 199]]}
+{"id": "syn-ref-28", "scenario": "ref", "form": "ident", "query": "open_column_u128_as_compact_u64", "truth": [["tantivy/columnar/src/column/serialize.rs", 110, 110]]}
+{"id": "syn-ref-28", "scenario": "ref", "form": "keyword", "query": "Open column open_u128_as_compact_u64 details", "truth": [["tantivy/columnar/src/column/serialize.rs", 110, 110]]}
+{"id": "syn-ref-29", "scenario": "ref", "form": "ident", "query": "from_reader", "truth": [["lsm-tree/src/table/block/mod.rs", 87, 87]]}
+{"id": "syn-ref-29", "scenario": "ref", "form": "keyword", "query": "Reads block reader", "truth": [["lsm-tree/src/table/block/mod.rs", 87, 87]]}
+{"id": "syn-fb-00", "scenario": "feedback", "form": "keyword", "query": "noise links template validation", "truth": [["user-feedback/kibana/categories/99-noise/pointers.jsonl", 538, 538]]}
+{"id": "syn-fb-01", "scenario": "feedback", "form": "keyword", "query": "increasingly restricted paid tiers", "truth": [["user-feedback/05-licensing-and-trust/vendor-lockin.md", 12, 12]]}
+{"id": "syn-fb-02", "scenario": "feedback", "form": "keyword", "query": "Christian_Dahlqvist basically considerably trailing", "truth": [["user-feedback/kibana/sources/discourse/raw.jsonl", 299, 299]]}
+{"id": "syn-fb-02", "scenario": "feedback", "form": "ident", "query": "Christian_Dahlqvist", "truth": [["user-feedback/kibana/sources/discourse/raw.jsonl", 299, 299]]}
+{"id": "syn-fb-03", "scenario": "feedback", "form": "keyword", "query": "ytf2vi anomaly Learning Machine", "truth": [["user-feedback/kibana/categories/11-ml-and-anomaly/pointers.jsonl", 1056, 1056]]}
+{"id": "syn-fb-03", "scenario": "feedback", "form": "ident", "query": "ytf2vi", "truth": [["user-feedback/kibana/categories/11-ml-and-anomaly/pointers.jsonl", 1056, 1056]]}
+{"id": "syn-fb-04", "scenario": "feedback", "form": "keyword", "query": "tripling NTConsult attention doubling", "truth": [["user-feedback/15-clustering-durability-expectations-2025-2026/14-sla-durability-benchmarks/analyst-reviews.md", 39, 39]]}
+{"id": "syn-fb-04", "scenario": "feedback", "form": "ident", "query": "tripling", "truth": [["user-feedback/15-clustering-durability-expectations-2025-2026/14-sla-durability-benchmarks/analyst-reviews.md", 39, 39]]}
+{"id": "syn-fb-05", "scenario": "feedback", "form": "keyword", "query": "Drilldowns h5vxwl layers panels", "truth": [["user-feedback/kibana/categories/02-discover-and-kql/pointers.jsonl", 1922, 1922]]}
+{"id": "syn-fb-05", "scenario": "feedback", "form": "ident", "query": "Drilldowns", "truth": [["user-feedback/kibana/categories/02-discover-and-kql/pointers.jsonl", 1922, 1922]]}
+{"id": "syn-fb-06", "scenario": "feedback", "form": "keyword", "query": "Supabase React TypeScript functions", "truth": [["user-feedback/16-agent-field-reports/2026-10-17-autoindex-scale.md", 5, 5]]}
+{"id": "syn-fb-07", "scenario": "feedback", "form": "keyword", "query": "ReadWorks classrooms cpswaim hrBuilding", "truth": [["user-feedback/kibana/sources/hackernews/enriched.jsonl", 228, 228]]}
+{"id": "syn-fb-07", "scenario": "feedback", "form": "ident", "query": "ReadWorks", "truth": [["user-feedback/kibana/sources/hackernews/enriched.jsonl", 228, 228]]}
+{"id": "syn-fb-08", "scenario": "feedback", "form": "keyword", "query": "Wiring xerj_def xerj_search init", "truth": [["user-feedback/16-agent-field-reports/2026-11-21-elixir-mcp-integration-9fd05e.md", 7, 7]]}
+{"id": "syn-fb-09", "scenario": "feedback", "form": "keyword", "query": "Datasource icon empty Change", "truth": [["user-feedback/kibana/categories/15-plugin-and-ecosystem/pointers.jsonl", 2200, 2200]]}
+{"id": "syn-fb-10", "scenario": "feedback", "form": "keyword", "query": "league SIMD Milvus Qdrant", "truth": [["user-feedback/14-ecosystem-and-alternatives/competitor-benchmarks.md", 51, 51]]}
+{"id": "syn-fb-10", "scenario": "feedback", "form": "ident", "query": "league", "truth": [["user-feedback/14-ecosystem-and-alternatives/competitor-benchmarks.md", 51, 51]]}
+{"id": "syn-fb-11", "scenario": "feedback", "form": "keyword", "query": "sagarghai India dont Interesting", "truth": [["user-feedback/kibana/sources/hackernews/raw.jsonl", 124, 124]]}
+{"id": "syn-fb-11", "scenario": "feedback", "form": "ident", "query": "sagarghai", "truth": [["user-feedback/kibana/sources/hackernews/raw.jsonl", 124, 124]]}
+{"id": "syn-fb-12", "scenario": "feedback", "form": "keyword", "query": "Wiring xerj_def xerj_search init", "truth": [["user-feedback/16-agent-field-reports/2026-11-21-ruby-mcp-integration-7cc521.md", 7, 7]]}
+{"id": "syn-fb-13", "scenario": "feedback", "form": "keyword", "query": "preconfiguration Preconfigured integration_tests noise", "truth": [["user-feedback/kibana/categories/99-noise/pointers.jsonl", 166, 166]]}
+{"id": "syn-fb-13", "scenario": "feedback", "form": "ident", "query": "preconfiguration", "truth": [["user-feedback/kibana/categories/99-noise/pointers.jsonl", 166, 166]]}
+{"id": "syn-fb-14", "scenario": "feedback", "form": "keyword", "query": "caching implementations interface changing", "truth": [["user-feedback/16-agent-field-reports/2026-11-19-php-pre-refactor-pattern-search-4afa7b.md", 3, 3]]}
+{"id": "syn-fb-15", "scenario": "feedback", "form": "keyword", "query": "EuiProgress EuiTooltip disappear Putting", "truth": [["user-feedback/kibana/categories/03-visualization-quality/pointers.jsonl", 256, 256]]}
+{"id": "syn-fb-16", "scenario": "feedback", "form": "keyword", "query": "Miriya Hermes autonomous aarch64", "truth": [["user-feedback/16-agent-field-reports/2026-10-13-hermes-kanban-68x-context.md", 3, 3]]}
+{"id": "syn-fb-16", "scenario": "feedback", "form": "ident", "query": "Miriya", "truth": [["user-feedback/16-agent-field-reports/2026-10-13-hermes-kanban-68x-context.md", 3, 3]]}
+{"id": "syn-fb-17", "scenario": "feedback", "form": "keyword", "query": "David_Kleiner NilClass NoMethodError Pool2", "truth": [["user-feedback/kibana/sources/discourse/raw.jsonl", 510, 510]]}
+{"id": "syn-fb-17", "scenario": "feedback", "form": "ident", "query": "David_Kleiner", "truth": [["user-feedback/kibana/sources/discourse/raw.jsonl", 510, 510]]}
+{"id": "syn-fb-18", "scenario": "feedback", "form": "keyword", "query": "ELF32 Ring3 subsystem lookup", "truth": [["user-feedback/16-agent-field-reports/2026-10-30-windows-c-kernel-reference.md", 5, 5]]}
+{"id": "syn-fb-18", "scenario": "feedback", "form": "ident", "query": "subsystem", "truth": [["user-feedback/16-agent-field-reports/2026-10-30-windows-c-kernel-reference.md", 5, 5]]}
+{"id": "syn-fb-19", "scenario": "feedback", "form": "keyword", "query": "workplace whats story hackernews", "truth": [["user-feedback/kibana/sources/hackernews/raw.jsonl", 33, 33]]}
+{"id": "syn-fb-20", "scenario": "feedback", "form": "keyword", "query": "operates Chroma currently clustering", "truth": [["user-feedback/15-clustering-durability-expectations-2025-2026/04-vector-db-qdrant/chroma-pgvector-lancedb.md", 12, 12]]}
+{"id": "syn-fb-21", "scenario": "feedback", "form": "keyword", "query": "obh870 alternative reddit logging", "truth": [["user-feedback/kibana/categories/04-performance-and-load/pointers.jsonl", 3178, 3178]]}
+{"id": "syn-fb-21", "scenario": "feedback", "form": "ident", "query": "obh870", "truth": [["user-feedback/kibana/categories/04-performance-and-load/pointers.jsonl", 3178, 3178]]}
+{"id": "syn-fb-22", "scenario": "feedback", "form": "keyword", "query": "preference play smart Plug", "truth": [["user-feedback/15-clustering-durability-expectations-2025-2026/08-cloud-native-expectations/developer-experience.md", 185, 185]]}
+{"id": "syn-fb-23", "scenario": "feedback", "form": "keyword", "query": "ax_path citing meant English", "truth": [["user-feedback/16-agent-field-reports/2026-10-13-spanish-r-package-search.md", 12, 12]]}
+{"id": "syn-fb-23", "scenario": "feedback", "form": "ident", "query": "ax_path", "truth": [["user-feedback/16-agent-field-reports/2026-10-13-spanish-r-package-search.md", 12, 12]]}
+{"id": "syn-fb-24", "scenario": "feedback", "form": "keyword", "query": "Enhancement Dashboards discover Cross", "truth": [["user-feedback/kibana/categories/02-discover-and-kql/pointers.jsonl", 1704, 1704]]}
+{"id": "syn-fb-25", "scenario": "feedback", "form": "keyword", "query": "backoff handled repos retry", "truth": [["user-feedback/16-agent-field-reports/2026-11-19-rust-reference-coding-7fe775.md", 3, 3]]}
+{"id": "syn-fb-25", "scenario": "feedback", "form": "ident", "query": "backoff", "truth": [["user-feedback/16-agent-field-reports/2026-11-19-rust-reference-coding-7fe775.md", 3, 3]]}
+{"id": "syn-fb-26", "scenario": "feedback", "form": "keyword", "query": "root_cause message anomaly alerting", "truth": [["user-feedback/kibana/categories/02-discover-and-kql/pointers.jsonl", 1504, 1504]]}
+{"id": "syn-fb-27", "scenario": "feedback", "form": "keyword", "query": "UNRESOLVED closed Forum slower", "truth": [["user-feedback/15-clustering-durability-expectations-2025-2026/01-elasticsearch-clustering-failures.md", 37, 37]]}
+{"id": "syn-fb-28", "scenario": "feedback", "form": "keyword", "query": "brandtj suggests labeled regressions", "truth": [["user-feedback/kibana/sources/discourse/raw.jsonl", 444, 444]]}
+{"id": "syn-fb-28", "scenario": "feedback", "form": "ident", "query": "brandtj", "truth": [["user-feedback/kibana/sources/discourse/raw.jsonl", 444, 444]]}
+{"id": "syn-fb-29", "scenario": "feedback", "form": "keyword", "query": "lockups blow browser pain", "truth": [["user-feedback/kibana/TAXONOMY.md", 32, 32]]}
+{"id": "syn-fb-29", "scenario": "feedback", "form": "ident", "query": "lockups", "truth": [["user-feedback/kibana/TAXONOMY.md", 32, 32]]}

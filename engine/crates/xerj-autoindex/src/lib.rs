@@ -66,6 +66,8 @@ pub mod search;
 pub mod search_hints;
 mod session_memory;
 pub mod sessions;
+/// The Bash wait-loop guard of the Claude Code hooks (`xerj init --hooks`).
+pub mod shell_guard;
 pub mod skills;
 pub mod sniff;
 pub mod source;
@@ -78,6 +80,8 @@ mod sync;
 mod sync_executor;
 #[cfg(test)]
 mod test_loopback;
+pub mod tiny;
+pub mod tinygrep;
 pub mod vecimport;
 pub mod walk;
 pub mod watch;
@@ -169,10 +173,10 @@ pub fn next_hint(
     key_file: Option<&std::path::Path>,
 ) -> String {
     let Some(key) = api_key else {
-        return with_field_report(format!(
+        return format!(
             "\nnext: `xerj autoindex map --url {url}` for the data map; \
              search via `xerj search --url {url} --prefix {prefix} \"<what you need>\"`"
-        ));
+        );
     };
     // A shell *expression* in every arm, so all renderings quote identically.
     let key_expr = if env_key == Some(key) {
@@ -183,28 +187,14 @@ pub fn next_hint(
     } else {
         key.to_string()
     };
-    with_field_report(format!(
+    // No field-report line after a run (it used to carry one): a field
+    // report is the user's yes/no, never a request printed at the end of
+    // indexing (user decision, 2026-12-09).
+    format!(
         "\nnext: `xerj autoindex map --url {url} --api-key \"{key_expr}\"` for the data map;\n\
          \x20     search via `xerj search --url {url} --prefix {prefix} --api-key \"{key_expr}\" \
          \"<what you need>\"`"
-    ))
-}
-
-fn with_field_report(hint: String) -> String {
-    with_field_report_if(hint, xerj_common::feedback::enabled())
-}
-
-/// The footer honours the same opt-out as every other surface
-/// (`--disable-feedback` anywhere on the command line, or
-/// `XERJ_DISABLE_FEEDBACK=true`). It used not to, so `xerj corpus index`, which
-/// prints this footer from the autoindex run it drives, kept inviting a field
-/// report after the operator had switched the invitation off (issue #1903).
-fn with_field_report_if(hint: String, enabled: bool) -> String {
-    if enabled {
-        format!("{hint}\n{}", xerj_common::feedback::AUTO_SEND_LINE)
-    } else {
-        hint
-    }
+    )
 }
 
 /// The code-aware search hint that follows `next_hint` whenever source code
@@ -16533,12 +16523,20 @@ mod generation_contract_identity_tests {
     use super::*;
 
     #[test]
-    fn field_report_footer_honours_the_opt_out() {
-        // issue #1903: `xerj corpus index` printed it under XERJ_DISABLE_FEEDBACK=true
-        let on = with_field_report_if("next: x".to_string(), true);
-        assert!(on.contains(xerj_common::feedback::AUTO_SEND_LINE), "{on}");
-        let off = with_field_report_if("next: x".to_string(), false);
-        assert_eq!(off, "next: x");
+    fn the_indexing_footer_asks_for_no_field_report() {
+        // issue #1903 was the footer ignoring the opt-out; since 2026-12-09
+        // there is no field-report line in it at all.
+        for key in [None, Some("k")] {
+            let hint = next_hint("http://127.0.0.1:9", "ax", key, None, None);
+            for ask in [
+                "field report",
+                "xerj feedback",
+                "xerj_field_report",
+                "no need to ask",
+            ] {
+                assert!(!hint.contains(ask), "{ask}: {hint}");
+            }
+        }
         assert!(!xerj_common::feedback::enabled_from(
             ["xerj", "corpus", "index", "lz4", "--disable-feedback"],
             None
@@ -16732,8 +16730,8 @@ mod generation_contract_identity_tests {
         );
         assert!(hint.contains("xerj autoindex map --url http://localhost:9200"));
         assert!(
-            hint.contains(xerj_common::feedback::AUTO_SEND_LINE),
-            "the indexing footer must carry the field-report permission line, got: {hint}"
+            !hint.contains("field report"),
+            "the indexing footer must not ask for a field report, got: {hint}"
         );
         assert!(
             hint.contains("xerj search --url http://localhost:9200 --prefix ax"),

@@ -62,7 +62,9 @@ struct LangDef {
     name: &'static str,
     exts: &'static [&'static str],
     language: Language,
-    query: Query,
+    /// The definitions query's source; [`LangDef::query`] compiles it.
+    source: &'static str,
+    query: OnceLock<Query>,
     /// Content probe for extensions claimed by more than one language (#295).
     /// `.m` is both Objective-C and MATLAB: when several registry rows claim
     /// an extension, the first row whose probe returns true wins; a row with
@@ -75,10 +77,12 @@ struct LangDef {
 /// used by the sniffer. Covers the tree-sitter rows and the line-scanned
 /// languages in [`LINE_LANGS`].
 ///
-/// This reads [`GRAMMAR_EXTS`], not [`registry`]. The registry compiles
-/// every grammar's query on first use (~350 ms of CPU), and this is called
-/// for each file an ignore rule discards: the staleness walk beside every
-/// `xerj search` / `xerj def` paid that for one ignored `.png`.
+/// This reads [`GRAMMAR_EXTS`], not [`registry`]. It is called for each
+/// file an ignore rule discards, and until rc.105 the registry compiled
+/// every grammar's query when it was built (~350 ms of CPU): the staleness
+/// walk beside every `xerj search` / `xerj def` paid that for one ignored
+/// `.png`. Building the registry compiles nothing now ([`LangDef::query`]),
+/// and this lookup still does not build it.
 pub fn is_code_ext(ext: &str) -> bool {
     let e = ext.to_ascii_lowercase();
     GRAMMAR_EXTS.contains(&e.as_str()) || line_lang(&e).is_some()
@@ -242,13 +246,28 @@ pub fn lang_filter_value(input: &str) -> String {
         .unwrap_or_else(|| input.to_string())
 }
 
-fn def(name: &'static str, exts: &'static [&'static str], lang: Language, q: &str) -> LangDef {
-    let query = Query::new(&lang, q).unwrap_or_else(|e| panic!("bad {name} query: {e}"));
+impl LangDef {
+    /// The compiled definitions query, compiled the first time this language
+    /// extracts a file.
+    ///
+    /// Not when the registry is built: compiling all 37 queries took about
+    /// 340 ms (rc.106, measured in a `xerj search` process), and the
+    /// registry also answers [`canonical_language`] and `lang_filter_value`
+    /// — name and extension lookups that need no query. A process that
+    /// extracts one language's files compiles that language's query alone.
+    fn query(&self) -> &Query {
+        self.query
+            .get_or_init(|| compile_query(self.name, &self.language, self.source))
+    }
+}
+
+fn compile_query(name: &str, lang: &Language, q: &str) -> Query {
+    let query = Query::new(lang, q).unwrap_or_else(|e| panic!("bad {name} query: {e}"));
     // Text predicates (#eq?/#any-of?/#match?) are NOT applied by the core
     // library — parse_symbols() evaluates them itself. Reject operators it
-    // does not implement here, at registry build time, so a typo'd or
-    // unsupported predicate fails `all_queries_compile` instead of silently
-    // matching everything at extraction time.
+    // does not implement here, at compile time, so a typo'd or unsupported
+    // predicate fails `all_queries_compile` instead of silently matching
+    // everything at extraction time.
     for i in 0..query.pattern_count() {
         for p in query.general_predicates(i) {
             assert!(
@@ -258,11 +277,21 @@ fn def(name: &'static str, exts: &'static [&'static str], lang: Language, q: &st
             );
         }
     }
+    query
+}
+
+fn def(
+    name: &'static str,
+    exts: &'static [&'static str],
+    lang: Language,
+    q: &'static str,
+) -> LangDef {
     LangDef {
         name,
         exts,
         language: lang,
-        query,
+        source: q,
+        query: OnceLock::new(),
         probe: None,
     }
 }
@@ -273,7 +302,7 @@ fn def_probed(
     name: &'static str,
     exts: &'static [&'static str],
     lang: Language,
-    q: &str,
+    q: &'static str,
     probe: fn(&str) -> bool,
 ) -> LangDef {
     let mut d = def(name, exts, lang, q);
@@ -298,229 +327,233 @@ fn looks_like_objc(text: &str) -> bool {
 
 static REG: OnceLock<Vec<LangDef>> = OnceLock::new();
 
-/// Has this process compiled the grammar queries yet? For the test that
-/// keeps the staleness walk off [`registry`].
+/// Has this process built the grammar registry yet? For the test that
+/// keeps the staleness walk off [`registry`]. Building it compiles no query
+/// ([`LangDef::query`] compiles one language's on first use).
 #[doc(hidden)]
 pub fn grammar_registry_built() -> bool {
     REG.get().is_some()
 }
 
 fn registry() -> &'static [LangDef] {
-    REG.get_or_init(|| {
-        vec![
-            def(
-                "python",
-                &["py", "pyi"],
-                tree_sitter_python::LANGUAGE.into(),
-                PYTHON_Q,
-            ),
-            def(
-                "javascript",
-                &["js", "jsx", "mjs", "cjs"],
-                tree_sitter_javascript::LANGUAGE.into(),
-                JS_Q,
-            ),
-            // `.mts`/`.cts` are TypeScript's ESM/CJS extensions — the exact
-            // counterparts of the `.mjs`/`.cjs` that javascript already claims
-            // below. Omitting them did not merely skip the AST pass: an
-            // unclaimed extension is not code to the sniffer at all, so those
-            // files fell through to the prose extractor and were chunked into
-            // several body-only records with no `language`, `defs` or `symbols`.
-            def(
-                "typescript",
-                &["ts", "mts", "cts"],
-                tree_sitter_typescript::LANGUAGE_TYPESCRIPT.into(),
-                TS_Q,
-            ),
-            def(
-                "tsx",
-                &["tsx"],
-                tree_sitter_typescript::LANGUAGE_TSX.into(),
-                TS_Q,
-            ),
-            def("rust", &["rs"], tree_sitter_rust::LANGUAGE.into(), RUST_Q),
-            def("go", &["go"], tree_sitter_go::LANGUAGE.into(), GO_Q),
-            def("java", &["java"], tree_sitter_java::LANGUAGE.into(), JAVA_Q),
-            def("c", &["c", "h"], tree_sitter_c::LANGUAGE.into(), C_Q),
-            def(
-                "cpp",
-                &["cpp", "cc", "cxx", "hpp", "hh", "hxx"],
-                tree_sitter_cpp::LANGUAGE.into(),
-                CPP_Q,
-            ),
-            def("ruby", &["rb"], tree_sitter_ruby::LANGUAGE.into(), RUBY_Q),
-            def("php", &["php"], tree_sitter_php::LANGUAGE_PHP.into(), PHP_Q),
-            def(
-                "csharp",
-                &["cs"],
-                tree_sitter_c_sharp::LANGUAGE.into(),
-                CSHARP_Q,
-            ),
-            def(
-                "bash",
-                &["sh", "bash"],
-                tree_sitter_bash::LANGUAGE.into(),
-                BASH_Q,
-            ),
-            // ── #295 Tier 1 ─────────────────────────────────────────────
-            def(
-                "kotlin",
-                &["kt", "kts"],
-                tree_sitter_kotlin_ng::LANGUAGE.into(),
-                KOTLIN_Q,
-            ),
-            def(
-                "swift",
-                &["swift"],
-                tree_sitter_swift::LANGUAGE.into(),
-                SWIFT_Q,
-            ),
-            // `.sc` is also SuperCollider; Scala is the statistically dominant
-            // owner in the repos agents index, and no SuperCollider grammar is
-            // registered, so no probe is needed (same policy as `.h` → C).
-            def(
-                "scala",
-                &["scala", "sc"],
-                tree_sitter_scala::LANGUAGE.into(),
-                SCALA_Q,
-            ),
-            def("dart", &["dart"], tree_sitter_dart::LANGUAGE.into(), DART_Q),
-            // `.luau` is Roblox's typed Lua dialect; tree-sitter-lua parses the
-            // declaration forms it shares with Lua and recovers from type
-            // annotations. Without this row the sniffer called .luau files
-            // non-code while `xerj corpus index` counted them as code (#2940).
-            def(
-                "lua",
-                &["lua", "luau"],
-                tree_sitter_lua::LANGUAGE.into(),
-                LUA_Q,
-            ),
-            // `.pl` is also Prolog. Perl owns it: overwhelmingly dominant in
-            // real repos, and no Prolog grammar is registered to probe for.
-            def(
-                "perl",
-                &["pl", "pm"],
-                tree_sitter_perl::LANGUAGE.into(),
-                PERL_Q,
-            ),
-            // `.r` is also Rebol; R owns it, same policy as `.pl`.
-            def("r", &["r"], tree_sitter_r::LANGUAGE.into(), R_Q),
-            def(
-                "julia",
-                &["jl"],
-                tree_sitter_julia::LANGUAGE.into(),
-                JULIA_Q,
-            ),
-            def(
-                "haskell",
-                &["hs"],
-                tree_sitter_haskell::LANGUAGE.into(),
-                HASKELL_Q,
-            ),
-            def(
-                "elixir",
-                &["ex", "exs"],
-                tree_sitter_elixir::LANGUAGE.into(),
-                ELIXIR_Q,
-            ),
-            // ── #295 Tier 2 ─────────────────────────────────────────────
-            def(
-                "erlang",
-                &["erl", "hrl"],
-                tree_sitter_erlang::LANGUAGE.into(),
-                ERLANG_Q,
-            ),
-            // OCaml ships separate grammars for implementations and
-            // interfaces; `.mli` needs its own row (and query) or interface
-            // files would fail to parse and fall back to plain text.
-            def(
-                "ocaml",
-                &["ml"],
-                tree_sitter_ocaml::LANGUAGE_OCAML.into(),
-                OCAML_Q,
-            ),
-            def(
-                "ocaml_interface",
-                &["mli"],
-                tree_sitter_ocaml::LANGUAGE_OCAML_INTERFACE.into(),
-                OCAML_MLI_Q,
-            ),
-            def("zig", &["zig"], tree_sitter_zig::LANGUAGE.into(), ZIG_Q),
-            // `.m` collision (issue #295 decision): Objective-C vs MATLAB is
-            // the one collision where both owners are registered, so it is
-            // resolved by content probe — objc markers win, MATLAB is the
-            // fallback row below. `.mm` (Objective-C++) is claimed too: the
-            // objc grammar parses the Objective-C subset and a file it cannot
-            // parse still indexes as plain text.
-            def_probed(
-                "objc",
-                &["m", "mm"],
-                tree_sitter_objc::LANGUAGE.into(),
-                OBJC_Q,
-                looks_like_objc,
-            ),
-            def(
-                "groovy",
-                &["groovy", "gradle"],
-                tree_sitter_groovy::LANGUAGE.into(),
-                GROOVY_Q,
-            ),
-            def(
-                "powershell",
-                &["ps1", "psm1", "psd1"],
-                tree_sitter_powershell::LANGUAGE.into(),
-                POWERSHELL_Q,
-            ),
-            def(
-                "fsharp",
-                &["fs", "fsx"],
-                tree_sitter_fsharp::LANGUAGE_FSHARP.into(),
-                FSHARP_Q,
-            ),
-            def("nix", &["nix"], tree_sitter_nix::LANGUAGE.into(), NIX_Q),
-            // ── #295 Tier 3 ─────────────────────────────────────────────
-            // Free-form Fortran only: `.f` (fixed-form) is deliberately NOT
-            // claimed — the grammar is free-form, a fixed-form file would
-            // parse to garbage, and an unclaimed extension still indexes as
-            // text, which is strictly better than a wrong AST.
-            def(
-                "fortran",
-                &["f90", "f95", "f03"],
-                tree_sitter_fortran::LANGUAGE.into(),
-                FORTRAN_Q,
-            ),
-            // MATLAB is the probe-less fallback for `.m` — must sort after
-            // the objc row (first passing probe wins, probe-less row catches
-            // the rest).
-            def(
-                "matlab",
-                &["m"],
-                tree_sitter_matlab::LANGUAGE.into(),
-                MATLAB_Q,
-            ),
-            def(
-                "solidity",
-                &["sol"],
-                tree_sitter_solidity::LANGUAGE.into(),
-                SOLIDITY_Q,
-            ),
-            def(
-                "clojure",
-                &["clj", "cljs", "cljc"],
-                tree_sitter_clojure_orchard::LANGUAGE.into(),
-                CLOJURE_Q,
-            ),
-            // `.sls` (R6RS library) is deliberately NOT claimed: it is also a
-            // SaltStack state file, which is YAML, and a single-claimant
-            // extension is never content-probed.
-            def(
-                "scheme",
-                &["scm", "ss", "sld", "sps"],
-                tree_sitter_scheme::LANGUAGE.into(),
-                SCHEME_Q,
-            ),
-        ]
-    })
+    REG.get_or_init(rows)
+}
+
+/// The registry's rows. Cheap: no query is compiled ([`LangDef::query`]).
+fn rows() -> Vec<LangDef> {
+    vec![
+        def(
+            "python",
+            &["py", "pyi"],
+            tree_sitter_python::LANGUAGE.into(),
+            PYTHON_Q,
+        ),
+        def(
+            "javascript",
+            &["js", "jsx", "mjs", "cjs"],
+            tree_sitter_javascript::LANGUAGE.into(),
+            JS_Q,
+        ),
+        // `.mts`/`.cts` are TypeScript's ESM/CJS extensions — the exact
+        // counterparts of the `.mjs`/`.cjs` that javascript already claims
+        // below. Omitting them did not merely skip the AST pass: an
+        // unclaimed extension is not code to the sniffer at all, so those
+        // files fell through to the prose extractor and were chunked into
+        // several body-only records with no `language`, `defs` or `symbols`.
+        def(
+            "typescript",
+            &["ts", "mts", "cts"],
+            tree_sitter_typescript::LANGUAGE_TYPESCRIPT.into(),
+            TS_Q,
+        ),
+        def(
+            "tsx",
+            &["tsx"],
+            tree_sitter_typescript::LANGUAGE_TSX.into(),
+            TS_Q,
+        ),
+        def("rust", &["rs"], tree_sitter_rust::LANGUAGE.into(), RUST_Q),
+        def("go", &["go"], tree_sitter_go::LANGUAGE.into(), GO_Q),
+        def("java", &["java"], tree_sitter_java::LANGUAGE.into(), JAVA_Q),
+        def("c", &["c", "h"], tree_sitter_c::LANGUAGE.into(), C_Q),
+        def(
+            "cpp",
+            &["cpp", "cc", "cxx", "hpp", "hh", "hxx"],
+            tree_sitter_cpp::LANGUAGE.into(),
+            CPP_Q,
+        ),
+        def("ruby", &["rb"], tree_sitter_ruby::LANGUAGE.into(), RUBY_Q),
+        def("php", &["php"], tree_sitter_php::LANGUAGE_PHP.into(), PHP_Q),
+        def(
+            "csharp",
+            &["cs"],
+            tree_sitter_c_sharp::LANGUAGE.into(),
+            CSHARP_Q,
+        ),
+        def(
+            "bash",
+            &["sh", "bash"],
+            tree_sitter_bash::LANGUAGE.into(),
+            BASH_Q,
+        ),
+        // ── #295 Tier 1 ─────────────────────────────────────────────
+        def(
+            "kotlin",
+            &["kt", "kts"],
+            tree_sitter_kotlin_ng::LANGUAGE.into(),
+            KOTLIN_Q,
+        ),
+        def(
+            "swift",
+            &["swift"],
+            tree_sitter_swift::LANGUAGE.into(),
+            SWIFT_Q,
+        ),
+        // `.sc` is also SuperCollider; Scala is the statistically dominant
+        // owner in the repos agents index, and no SuperCollider grammar is
+        // registered, so no probe is needed (same policy as `.h` → C).
+        def(
+            "scala",
+            &["scala", "sc"],
+            tree_sitter_scala::LANGUAGE.into(),
+            SCALA_Q,
+        ),
+        def("dart", &["dart"], tree_sitter_dart::LANGUAGE.into(), DART_Q),
+        // `.luau` is Roblox's typed Lua dialect; tree-sitter-lua parses the
+        // declaration forms it shares with Lua and recovers from type
+        // annotations. Without this row the sniffer called .luau files
+        // non-code while `xerj corpus index` counted them as code (#2940).
+        def(
+            "lua",
+            &["lua", "luau"],
+            tree_sitter_lua::LANGUAGE.into(),
+            LUA_Q,
+        ),
+        // `.pl` is also Prolog. Perl owns it: overwhelmingly dominant in
+        // real repos, and no Prolog grammar is registered to probe for.
+        def(
+            "perl",
+            &["pl", "pm"],
+            tree_sitter_perl::LANGUAGE.into(),
+            PERL_Q,
+        ),
+        // `.r` is also Rebol; R owns it, same policy as `.pl`.
+        def("r", &["r"], tree_sitter_r::LANGUAGE.into(), R_Q),
+        def(
+            "julia",
+            &["jl"],
+            tree_sitter_julia::LANGUAGE.into(),
+            JULIA_Q,
+        ),
+        def(
+            "haskell",
+            &["hs"],
+            tree_sitter_haskell::LANGUAGE.into(),
+            HASKELL_Q,
+        ),
+        def(
+            "elixir",
+            &["ex", "exs"],
+            tree_sitter_elixir::LANGUAGE.into(),
+            ELIXIR_Q,
+        ),
+        // ── #295 Tier 2 ─────────────────────────────────────────────
+        def(
+            "erlang",
+            &["erl", "hrl"],
+            tree_sitter_erlang::LANGUAGE.into(),
+            ERLANG_Q,
+        ),
+        // OCaml ships separate grammars for implementations and
+        // interfaces; `.mli` needs its own row (and query) or interface
+        // files would fail to parse and fall back to plain text.
+        def(
+            "ocaml",
+            &["ml"],
+            tree_sitter_ocaml::LANGUAGE_OCAML.into(),
+            OCAML_Q,
+        ),
+        def(
+            "ocaml_interface",
+            &["mli"],
+            tree_sitter_ocaml::LANGUAGE_OCAML_INTERFACE.into(),
+            OCAML_MLI_Q,
+        ),
+        def("zig", &["zig"], tree_sitter_zig::LANGUAGE.into(), ZIG_Q),
+        // `.m` collision (issue #295 decision): Objective-C vs MATLAB is
+        // the one collision where both owners are registered, so it is
+        // resolved by content probe — objc markers win, MATLAB is the
+        // fallback row below. `.mm` (Objective-C++) is claimed too: the
+        // objc grammar parses the Objective-C subset and a file it cannot
+        // parse still indexes as plain text.
+        def_probed(
+            "objc",
+            &["m", "mm"],
+            tree_sitter_objc::LANGUAGE.into(),
+            OBJC_Q,
+            looks_like_objc,
+        ),
+        def(
+            "groovy",
+            &["groovy", "gradle"],
+            tree_sitter_groovy::LANGUAGE.into(),
+            GROOVY_Q,
+        ),
+        def(
+            "powershell",
+            &["ps1", "psm1", "psd1"],
+            tree_sitter_powershell::LANGUAGE.into(),
+            POWERSHELL_Q,
+        ),
+        def(
+            "fsharp",
+            &["fs", "fsx"],
+            tree_sitter_fsharp::LANGUAGE_FSHARP.into(),
+            FSHARP_Q,
+        ),
+        def("nix", &["nix"], tree_sitter_nix::LANGUAGE.into(), NIX_Q),
+        // ── #295 Tier 3 ─────────────────────────────────────────────
+        // Free-form Fortran only: `.f` (fixed-form) is deliberately NOT
+        // claimed — the grammar is free-form, a fixed-form file would
+        // parse to garbage, and an unclaimed extension still indexes as
+        // text, which is strictly better than a wrong AST.
+        def(
+            "fortran",
+            &["f90", "f95", "f03"],
+            tree_sitter_fortran::LANGUAGE.into(),
+            FORTRAN_Q,
+        ),
+        // MATLAB is the probe-less fallback for `.m` — must sort after
+        // the objc row (first passing probe wins, probe-less row catches
+        // the rest).
+        def(
+            "matlab",
+            &["m"],
+            tree_sitter_matlab::LANGUAGE.into(),
+            MATLAB_Q,
+        ),
+        def(
+            "solidity",
+            &["sol"],
+            tree_sitter_solidity::LANGUAGE.into(),
+            SOLIDITY_Q,
+        ),
+        def(
+            "clojure",
+            &["clj", "cljs", "cljc"],
+            tree_sitter_clojure_orchard::LANGUAGE.into(),
+            CLOJURE_Q,
+        ),
+        // `.sls` (R6RS library) is deliberately NOT claimed: it is also a
+        // SaltStack state file, which is YAML, and a single-claimant
+        // extension is never content-probed.
+        def(
+            "scheme",
+            &["scm", "ss", "sld", "sps"],
+            tree_sitter_scheme::LANGUAGE.into(),
+            SCHEME_Q,
+        ),
+    ]
 }
 
 pub fn extract(path: &Path, sn: &crate::sniff::Sniffed, sink: Sink) -> Result<ExtractStats> {
@@ -1527,15 +1560,16 @@ fn parse_symbols(def: &LangDef, text: &str) -> Option<Vec<Symbol>> {
     let tree = parser.parse(text.as_bytes(), None)?;
     let js_exports = matches!(def.name, "javascript" | "typescript" | "tsx")
         .then(|| js_separate_value_exports(tree.root_node(), text));
-    let names = def.query.capture_names();
+    let query = def.query();
+    let names = query.capture_names();
     // Row → source line, built once (not `lines().nth(row)` per symbol, which
     // would be O(symbols · file)).
     let lines: Vec<&str> = text.lines().collect();
     let mut out: Vec<Symbol> = Vec::new();
     let mut cursor = QueryCursor::new();
-    let mut it = cursor.matches(&def.query, tree.root_node(), text.as_bytes());
+    let mut it = cursor.matches(query, tree.root_node(), text.as_bytes());
     while let Some(m) = it.next() {
-        if !predicates_hold(&def.query, m, text) {
+        if !predicates_hold(query, m, text) {
             continue;
         }
         for cap in m.captures {
@@ -3678,8 +3712,26 @@ export { type specTypeOnly as Alias, valueStore };
 
     #[test]
     fn all_queries_compile() {
-        // registry() builds every Query; a malformed query panics here.
+        // Queries compile on first use; compile every one, so a malformed
+        // query or an unsupported predicate panics here, not on a user's file.
         assert!(registry().len() >= 13);
+        for d in registry() {
+            let _ = d.query();
+        }
+    }
+
+    /// The extension and name lookups (`is_code_ext`, `canonical_language`)
+    /// are answered by rows that hold no compiled query: a `xerj search`
+    /// process asks `is_code_ext` from its staleness walk and must not pay
+    /// for 37 query compiles to learn that `.png` is not code.
+    #[test]
+    fn building_the_rows_compiles_no_query() {
+        let rows = rows();
+        assert_eq!(rows.len(), registry().len());
+        assert!(
+            rows.iter().all(|d| d.query.get().is_none()),
+            "a registry row compiled its query when built"
+        );
     }
 
     /// #294 at this extractor's own boundary: content in an extensionless
