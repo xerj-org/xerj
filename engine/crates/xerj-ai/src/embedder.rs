@@ -345,6 +345,9 @@ impl Embedder {
         Ok(vector.as_ref().clone())
     }
 
+    /// `None` for the embedders the query cache does not serve (lexical,
+    /// proxy), and in builds with no in-process model at all.
+    #[cfg(any(feature = "neural", feature = "onnx-experimental"))]
     fn query_cache_key(&self) -> Option<u64> {
         use std::hash::{Hash, Hasher};
         let mut hasher = std::collections::hash_map::DefaultHasher::new();
@@ -363,6 +366,11 @@ impl Embedder {
             _ => return None,
         }
         Some(hasher.finish())
+    }
+
+    #[cfg(not(any(feature = "neural", feature = "onnx-experimental")))]
+    fn query_cache_key(&self) -> Option<u64> {
+        None
     }
 
     /// A short human-readable label for logs / honesty reporting.
