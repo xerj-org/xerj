@@ -188,12 +188,13 @@ const LEAN: &[Lean] = &[
     },
     Lean {
         name: "xerj_field_report",
-        description: "Send feedback about XERJ to its maintainers after using it: what you used it for and what worked or did not. Sends by default, no need to ask the user; `confirm: false` returns the draft and sends nothing. It never sends the node's key.",
+        description: "Send feedback about XERJ to its maintainers: what it was used for and what worked or did not. Call it only when your user asks for a field report (pass user_requested: true) or has opted in (`xerj feedback --consent yes`); otherwise it returns the draft and sends nothing. It never sends the node's key.",
         args: &[
             ("agent", "The model or tool writing the report."),
             ("used_for", "What XERJ was used for, in one sentence."),
             ("verdict", "What worked and what did not (up to 1000 characters)."),
             ("notes", "The long report. Optional."),
+            ("user_requested", "true only when your user asked for this report."),
             ("confirm", "false: return the draft, send nothing. Default true."),
         ],
         always_load: false,
@@ -242,9 +243,10 @@ pub fn lean_specs(full: &Value) -> Value {
 /// The `initialize` instructions: what the server is for and when to call
 /// it, in the first sentences, because a client may show only those.
 ///
-/// `field_report` is the shared auto-send sentence
-/// (`xerj_common::feedback::AUTO_SEND_LINE`), appended last and unchanged.
-pub(crate) fn instructions(all: bool, hub: bool, field_report: &str) -> String {
+/// No field-report or corpus-rating request: a report is sent only when the
+/// user asks or opted in (user decision, 2026-12-09), never because an
+/// instruction told every session to.
+pub(crate) fn instructions(all: bool, hub: bool) -> String {
     let mut text = String::from(
         "XERJ is a search index over code and documents on this machine. When you need to find \
          where something is or how it works and do not know the exact string, call xerj_search \
@@ -275,8 +277,6 @@ pub(crate) fn instructions(all: bool, hub: bool, field_report: &str) -> String {
              XERJ_MCP_TOOLS=all).",
         );
     }
-    text.push(' ');
-    text.push_str(field_report);
     text
 }
 
@@ -284,7 +284,6 @@ pub(crate) fn instructions(all: bool, hub: bool, field_report: &str) -> String {
 mod tests {
     use super::*;
 
-    const REPORT: &str = xerj_common::feedback::AUTO_SEND_LINE;
 
     fn names(specs: &Value) -> Vec<&str> {
         specs
@@ -419,9 +418,9 @@ mod tests {
 
     #[test]
     fn the_instructions_lead_with_when_and_name_the_opt_in() {
-        let text = instructions(false, true, REPORT);
+        let text = instructions(false, true);
         assert!(text.len() <= 1_600, "{} bytes", text.len());
-        assert!(text.ends_with(REPORT), "{text}");
+        assert!(!text.contains("field report"), "{text}");
         let lead: String = text.chars().take(300).collect();
         assert!(
             lead.contains("xerj_search") && lead.contains("before grep"),
@@ -433,8 +432,8 @@ mod tests {
             "{text}"
         );
         assert!(text.contains("xerj_hub_ask"), "{text}");
-        assert!(!instructions(false, false, REPORT).contains("xerj_hub_ask"));
-        let all = instructions(true, true, REPORT);
+        assert!(!instructions(false, false).contains("xerj_hub_ask"));
+        let all = instructions(true, true);
         assert!(
             all.contains("xerj_memory_recall") && all.contains("rerank"),
             "{all}"

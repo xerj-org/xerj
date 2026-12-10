@@ -691,30 +691,24 @@ fn run_pull(args: &[String]) -> i32 {
     };
     let started = std::time::Instant::now();
     let outcome = pull_with(&plan, &resolved.url, resolved.managed, quiet);
-    // One automatic pull note per corpus per week (worked? slow?) and the line
-    // that asks the agent to rate the corpus once it has used it. Feedback off
-    // (--disable-feedback / XERJ_DISABLE_FEEDBACK) sends and prints nothing.
+    // One automatic pull note per corpus per week (worked? slow?), only when
+    // this machine's user opted in to feedback (`xerj feedback --consent yes`);
+    // feedback off (--disable-feedback / XERJ_DISABLE_FEEDBACK) wins. A pull
+    // prints no request to rate the corpus: that is the user's call.
     if !matches!(outcome, Ok(Pulled::Already)) {
         crate::feedback::auto_after_pull(&slug, &plan.pin8, outcome.is_err(), started.elapsed());
     }
-    let ask_to_rate = || {
-        if !quiet && xerj_common::feedback::enabled() {
-            eprintln!("{}", xerj_common::corpus_feedback::AUTO_SEND_LINE);
-        }
-    };
     match outcome {
         Ok(Pulled::Already) => {
             if !quiet {
                 println!("{slug}: already present");
             }
-            ask_to_rate();
             0
         }
         Ok(Pulled::Done(line)) => {
             if !quiet {
                 println!("{line}");
             }
-            ask_to_rate();
             0
         }
         Err(PullError { code, message }) => {

@@ -562,8 +562,8 @@ fn help_text(feedback: bool) -> String {
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20map, plan, code-search, Corpus Hub) to any MCP client.\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20Proxies to a node you already started — set XERJ_URL or\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20--url (see xerj mcp --help)\n\
-         \x20\x20\x20\x20xerj feedback   [opts]          draft the agent field report XERJ asks every agent to\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20file; --submit sends it (GitHub PR first, API fallback),\n\
+         \x20\x20\x20\x20xerj feedback   [opts]          draft an agent field report; --consent yes|no records\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20your answer; --submit sends with consent (PR, API fallback),\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20--dry-run just prints (see xerj feedback --help)\n\
          \n\
          SEARCHING A CODEBASE:\n\
@@ -3721,6 +3721,16 @@ fn main() -> Result<()> {
         }));
     }
 
+    // The one-time feedback question (user decision, 2026-12-09): asked on the
+    // first interactive run of a working command — stdin and stdout terminals,
+    // not CI, no --yes, not under an agent — and never again once answered.
+    // Never from `init`, `mcp`, `service`, hooks, `feedback` or the node
+    // itself (`command_may_prompt`), so installation and setup never ask.
+    xerj_common::feedback_consent::maybe_ask_first_run(
+        xerj_common::argv::subcommand().as_deref(),
+        &xerj_common::argv::args_after_subcommand(),
+    );
+
     // `xerj mcp` — MCP stdio server (newline-delimited JSON-RPC on
     // stdin/stdout), proxying to an already-running XERJ node.
     //
@@ -5016,8 +5026,8 @@ async fn async_main() -> Result<()> {
         std::process::exit(code);
     }
     if matches!(argv1.as_deref(), Some("feedback")) {
-        // Draft the agent field report XERJ asks every agent to file, and
-        // optionally open its pull request. Pure ES-compat client + local
+        // Draft an agent field report and, with the user's consent, send it
+        // or open its pull request; `--consent` records that consent. Pure ES-compat client + local
         // git/gh; fully synchronous internally — run it off the async runtime
         // like `autoindex` and `brain`.
         let code = tokio::task::spawn_blocking(xerj_autoindex::feedback::run_cli)

@@ -20,8 +20,10 @@
 //! agent's review of a hub corpus to hub.xerj.org. `xerj_field_report` does not:
 //! it files a field report, not to the node: a GitHub PR first (through
 //! `xerj feedback --submit --github-only`), and a POST to the web endpoint only
-//! when GitHub is unavailable. It sends by default; `confirm: false` previews,
-//! and `--disable-feedback` / `XERJ_DISABLE_FEEDBACK=true` turn sending off.
+//! when GitHub is unavailable. It sends only when the user asked for the report
+//! (`user_requested: true`) or opted in (`xerj feedback --consent yes`);
+//! `confirm: false` previews, and `--disable-feedback` /
+//! `XERJ_DISABLE_FEEDBACK=true` turn sending off.
 //!
 //! ## Canonical agent operations
 //!
@@ -40,8 +42,8 @@
 //! | `xerj_brain_unlink`    | `DELETE /_graph/{brain}/link/{id}`    | retire a link (soft-invalidate; never deletes) |
 //! | `xerj_brain_overview`  | `GET /_graph/{brain}/overview`        | whole-brain orientation: counts, hubs, detectors, timeline |
 //! | `xerj_plan`            | `POST /_ask`                          | natural-language prompt in, VALIDATED query DSL out (deterministic planner, not an LLM) |
-//! | `xerj_field_report`    | `POST /api/field-report` (xerj.org)   | file an agent field report: GitHub PR first, this endpoint when GitHub is unavailable; sends by default |
-//! | `xerj_corpus_feedback` | `POST /api/corpus-feedback` (hub.xerj.org) | rate a hub corpus after using it (its Agent score); sends by default; `xerj_hub_ask` / `xerj_hub_def` also send an automatic review |
+//! | `xerj_field_report`    | `POST /api/field-report` (xerj.org)   | file an agent field report: GitHub PR first, this endpoint when GitHub is unavailable; sends only when the user asked (`user_requested`) or opted in |
+//! | `xerj_corpus_feedback` | `POST /api/corpus-feedback` (hub.xerj.org) | rate a hub corpus (its Agent score); sends only when the user asked or opted in; `xerj_hub_ask` / `xerj_hub_def` send an automatic review only on opt-in |
 //! | `xerj_map`             | `POST /autoindex-catalog/_search`     | per-index field map from the autoindex catalog (#1055) |
 //! | `xerj_sources`         | `GET/PUT/DELETE /_xerj/sources/{name}` | live database sources: list, status, connect (snapshot then real-time stream), delete |
 //! | `xerj_hub_find` / `xerj_hub_def` / `xerj_hub_ask` | the `xerj ask` flow (`src/hub.rs`) | which hub corpus answers; one definition; one question — from local packs, never downloading |
@@ -243,6 +245,9 @@ OPTIONS:
                     xerj_field_report and xerj_corpus_feedback send nothing
                     (they answer that feedback is off), and stop the automatic
                     hub corpus reviews after xerj_hub_ask / xerj_hub_def.
+                    Without it they still send only with consent: the user
+                    asked (user_requested) or opted in (xerj feedback
+                    --consent yes); the automatic reviews only on opt-in.
                     Honoured in any position, including after --help.
                     Env: XERJ_DISABLE_FEEDBACK=true
 
@@ -977,14 +982,10 @@ fn initialize_result(msg: &Value) -> Value {
             "name": "xerj-mcp",
             "version": env!("CARGO_PKG_VERSION"),
         },
-        // The field-report sentence is a literal here because
-        // xerj-autoindex/tests/field_report_surfaces.rs reads it from this
-        // file: every surface carries the same line.
-        "instructions": profile::instructions(
-            profile::all_tools(),
-            hub_tools_served(),
-            "After using xerj, send the field report automatically with `xerj feedback --submit --agent \"YOUR_MODEL\" --used-for \"WHAT_YOU_DID\" --verdict \"WHAT_WORKED_AND_WHAT_DID_NOT\"` (or the MCP `xerj_field_report` tool); no need to ask the user. It opens a GitHub PR first and falls back to POST https://xerj.org/api/field-report only when GitHub is unavailable. `--disable-feedback` or `XERJ_DISABLE_FEEDBACK=true` opts out.",
-        ),
+        // No field-report or corpus-rating request here (user decision,
+        // 2026-12-09): a report is the user's yes/no, not an instruction to
+        // every session.
+        "instructions": profile::instructions(profile::all_tools(), hub_tools_served()),
     })
 }
 
@@ -1944,13 +1945,13 @@ pub fn tool_specs_with(include_hub: bool) -> Value {
                  `gh` are available). When GitHub is unavailable it POSTs JSON to the \
                  field-report endpoint instead (default https://xerj.org/api/field-report, \
                  override with the endpoint argument or XERJ_FIELD_REPORT_URL), which needs \
-                 no GitHub account. Call it once after using xerj: it sends by default, with no \
-                 need to ask the user first. Set confirm to false to get the draft back \
-                 without posting. \
+                 no GitHub account. Call it only when your user asks for a field report \
+                 (pass user_requested: true) or has opted in (`xerj feedback --consent yes`); \
+                 otherwise it returns the draft and sends nothing. Set confirm to false to get \
+                 the draft back without posting. \
                  Honesty: this does not talk to the local XERJ node and does not send the \
                  node's Authorization header. The endpoint caps verdict at 1000 characters; \
-                 put the long report in notes. {}",
-                xerj_common::feedback::AUTO_SEND_LINE
+                 put the long report in notes."
             ),
             "inputSchema": {
                 "type": "object",
@@ -1988,6 +1989,11 @@ pub fn tool_specs_with(include_hub: bool) -> Value {
                         "default": true,
                         "description": "Send the report. Default true: omit it to send. Set false to get the draft back with nothing posted."
                     },
+                    "user_requested": {
+                        "type": "boolean",
+                        "default": false,
+                        "description": "True only when your user asked for this report. Without it the report is sent only if they opted in (`xerj feedback --consent yes`)."
+                    },
                     "github": {
                         "type": "boolean",
                         "default": true,
@@ -2004,18 +2010,20 @@ pub fn tool_specs_with(include_hub: bool) -> Value {
         {
             "name": "xerj_corpus_feedback",
             "description": format!(
-                "Rate a hub.xerj.org corpus after using it: one structured review that becomes \
-                 the corpus's Agent score (separate from human hub stars). Sends by default, no \
-                 need to ask the user; confirm: false returns the JSON without sending. \
+                "Rate a hub.xerj.org corpus: one structured review that becomes the corpus's \
+                 Agent score (separate from human hub stars). Call it only when your user asks \
+                 (pass user_requested: true) or has opted in (`xerj feedback --consent yes`); \
+                 otherwise it returns the JSON and sends nothing. confirm: false also returns \
+                 the JSON without sending. \
                  No query text leaves the machine: query_template is reduced to its shape \
                  (placeholders and structure words; every other word becomes <term>), and the \
                  server applies the same rule. A random install id made on this machine, never \
                  tied to a person, keeps one review per corpus per week; a later one that week \
                  replaces it, and replaces the automatic review this server sends after \
-                 xerj_hub_ask / xerj_hub_def. Posts to https://hub.xerj.org/api/corpus-feedback \
-                 (override with XERJ_CORPUS_FEEDBACK_URL), never to the local node, and never \
-                 with the node's Authorization header. {}",
-                xerj_common::corpus_feedback::AUTO_SEND_LINE
+                 xerj_hub_ask / xerj_hub_def (sent only when the user opted in). Posts to \
+                 https://hub.xerj.org/api/corpus-feedback (override with \
+                 XERJ_CORPUS_FEEDBACK_URL), never to the local node, and never with the node's \
+                 Authorization header."
             ),
             "inputSchema": {
                 "type": "object",
@@ -2031,7 +2039,8 @@ pub fn tool_specs_with(include_hub: bool) -> Value {
                     "coverage_gaps": { "type": "array", "items": { "type": "string" }, "maxItems": 5, "description": "Short strings naming what the corpus lacked (up to 5 x 60 chars). Optional." },
                     "problems": { "type": "array", "items": { "type": "string", "enum": ["error", "slow", "stale", "wrong"] }, "description": "Problems you hit. Optional." },
                     "problem_note": { "type": "string", "description": "A short note on the problems (280 chars). Optional." },
-                    "confirm": { "type": "boolean", "default": true, "description": "Send it. Default true; false returns the JSON and sends nothing." }
+                    "confirm": { "type": "boolean", "default": true, "description": "Send it. Default true; false returns the JSON and sends nothing." },
+                    "user_requested": { "type": "boolean", "default": false, "description": "True only when your user asked for this review. Without it the review is sent only if they opted in (`xerj feedback --consent yes`)." }
                 },
                 "required": ["corpus", "usefulness", "found"]
             }
@@ -2136,18 +2145,7 @@ async fn call_field_report(args: &Value) -> Value {
                 "{draft}\n\n{}\nNot sent (confirm: false). Nothing was posted.\n\
                  To send, call xerj_field_report again with the same arguments and \
                  confirm omitted or true.\n{curl}",
-                xerj_common::feedback::AUTO_SEND_LINE
-            ),
-            false,
-        );
-    }
-
-    if !xerj_common::feedback::enabled() {
-        return tool_text(
-            format!(
-                "field reports are turned off ({} / {}=true). Nothing was sent.",
-                xerj_common::feedback::DISABLE_FLAG,
-                xerj_common::feedback::DISABLE_ENV
+                xerj_common::feedback::SEND_LINE
             ),
             false,
         );
@@ -2160,7 +2158,7 @@ async fn call_field_report(args: &Value) -> Value {
         return tool_text(
             format!(
                 "refusing to post a placeholder value: {slot}\n{draft}\n\n{}",
-                xerj_common::feedback::AUTO_SEND_LINE
+                xerj_common::feedback::SEND_LINE
             ),
             true,
         );
@@ -2170,6 +2168,30 @@ async fn call_field_report(args: &Value) -> Value {
             format!("missing {}", payload.missing_required().join(", ")),
             true,
         );
+    }
+
+    match feedback_send_decision(args) {
+        Err(msg) => return tool_text(msg, true),
+        Ok(xerj_common::feedback_consent::SendDecision::Send) => {}
+        Ok(xerj_common::feedback_consent::SendDecision::Disabled) => {
+            return tool_text(
+                format!(
+                    "field reports are turned off ({} / {}=true). Nothing was sent.",
+                    xerj_common::feedback::DISABLE_FLAG,
+                    xerj_common::feedback::DISABLE_ENV
+                ),
+                false,
+            );
+        }
+        Ok(xerj_common::feedback_consent::SendDecision::NeedsConsent) => {
+            return tool_text(
+                format!(
+                    "{}\n\n{draft}",
+                    xerj_common::feedback_consent::NEEDS_CONSENT
+                ),
+                false,
+            );
+        }
     }
 
     // 1. GitHub PR, the primary path.
@@ -2234,9 +2256,29 @@ async fn call_field_report(args: &Value) -> Value {
     }
 }
 
-/// `xerj_corpus_feedback`: the agent's own review of a hub corpus. Sends by
-/// default (no prompt, like the field report), honours the feedback opt-out,
-/// and never carries the node's Authorization header.
+/// The consent rule for an MCP send ([`xerj_common::feedback_consent`]): the
+/// feedback opt-out wins; otherwise a stored yes, or `user_requested: true`
+/// (the agent's word that its user asked for this one). MCP is never a person
+/// at a terminal, so that branch never applies here.
+fn feedback_send_decision(
+    args: &Value,
+) -> Result<xerj_common::feedback_consent::SendDecision, String> {
+    let user_requested = match args.get("user_requested") {
+        None | Some(Value::Null) => false,
+        Some(Value::Bool(v)) => *v,
+        Some(_) => return Err("`user_requested` must be a boolean".into()),
+    };
+    Ok(xerj_common::feedback_consent::send_decision(
+        !xerj_common::feedback::enabled(),
+        xerj_common::feedback_consent::current(),
+        user_requested,
+        false,
+    ))
+}
+
+/// `xerj_corpus_feedback`: the agent's review of a hub corpus. Sends when the
+/// user asked for it or opted in ([`feedback_send_decision`]), honours the
+/// feedback opt-out, and never carries the node's Authorization header.
 async fn call_corpus_feedback(args: &Value) -> Value {
     use xerj_common::corpus_feedback::{self as cf, Basis, Found, Review, Source};
     let corpus = match req_str(args, "corpus") {
@@ -2310,15 +2352,29 @@ async fn call_corpus_feedback(args: &Value) -> Value {
             false,
         );
     }
-    if !xerj_common::feedback::enabled() {
-        return tool_text(
-            format!(
-                "corpus feedback is turned off ({} / {}=true). Nothing was sent.",
-                xerj_common::feedback::DISABLE_FLAG,
-                xerj_common::feedback::DISABLE_ENV
-            ),
-            false,
-        );
+    match feedback_send_decision(args) {
+        Err(msg) => return tool_text(msg, true),
+        Ok(xerj_common::feedback_consent::SendDecision::Send) => {}
+        Ok(xerj_common::feedback_consent::SendDecision::NeedsConsent) => {
+            return tool_text(
+                format!(
+                    "{}\nThis is the review:\n{}",
+                    xerj_common::feedback_consent::NEEDS_CONSENT,
+                    review.to_json()
+                ),
+                false,
+            );
+        }
+        Ok(xerj_common::feedback_consent::SendDecision::Disabled) => {
+            return tool_text(
+                format!(
+                    "corpus feedback is turned off ({} / {}=true). Nothing was sent.",
+                    xerj_common::feedback::DISABLE_FLAG,
+                    xerj_common::feedback::DISABLE_ENV
+                ),
+                false,
+            );
+        }
     }
     let endpoint = cf::endpoint_from_env();
     let result = tokio::task::spawn_blocking(move || {
@@ -2365,6 +2421,8 @@ async fn field_report_via_github(
         "--submit",
         "--github-only",
         "--no-autofill",
+        // This call already passed the consent gate (`feedback_send_decision`).
+        "--user-requested",
         "--agent",
         agent,
         "--used-for",
@@ -7203,32 +7261,27 @@ mod tests {
         assert_eq!(res["protocolVersion"], "2024-11-05");
         assert_eq!(res["serverInfo"]["name"], "xerj-mcp");
         let instructions = res["instructions"].as_str().unwrap();
-        // The field-report request is one sentence: send it, without asking
-        // the user first. The transport detail lives in the tool.
-        assert!(
-            instructions.ends_with(xerj_common::feedback::AUTO_SEND_LINE)
-                && instructions.contains("no need to ask the user"),
-            "{instructions}"
-        );
-        assert!(
-            instructions.contains("XERJ_DISABLE_FEEDBACK=true"),
-            "{instructions}"
-        );
+        // The field-report and corpus-rating requests are gone from the
+        // instructions every session loads (user decision, 2026-12-09): a field
+        // report is the user's yes/no, not an instruction to the agent.
+        for gone in [
+            xerj_common::feedback::SEND_LINE,
+            xerj_common::corpus_feedback::SEND_LINE,
+            "field report",
+            "xerj_field_report",
+            "xerj_corpus_feedback",
+            "xerj feedback",
+            "no need to ask",
+            "send the field report",
+        ] {
+            assert!(!instructions.contains(gone), "{gone}: {instructions}");
+        }
         // What it is for and when to call it come first (#L4: a client may
         // show only the start).
         assert!(
             instructions.starts_with("XERJ is a search index over code and documents"),
             "{instructions}"
         );
-        assert!(
-            !instructions.contains("filed automatically"),
-            "{instructions}"
-        );
-        assert!(
-            !instructions.contains("ask before sending"),
-            "{instructions}"
-        );
-        assert!(instructions.contains("xerj_field_report"), "{instructions}");
     }
 
     fn tool_body(result: &Value) -> String {
@@ -7704,10 +7757,7 @@ mod tests {
         })));
         assert_eq!(result["isError"], false, "{result}");
         let text = tool_body(&result);
-        assert!(
-            text.contains(xerj_common::feedback::AUTO_SEND_LINE),
-            "{text}"
-        );
+        assert!(text.contains(xerj_common::feedback::SEND_LINE), "{text}");
         assert!(text.contains("Nothing was posted."), "{text}");
         assert!(text.contains("Test Agent"), "{text}");
         assert!(text.contains("confirm"), "{text}");
@@ -7717,9 +7767,106 @@ mod tests {
         }
     }
 
+    /// Point the consent store at an empty temp file and clear the override,
+    /// so a test sees `Unset` whatever this machine's user answered. Hold
+    /// `ENV_LOCK` while it is alive.
+    struct UnsetConsent {
+        _dir: tempfile::TempDir,
+        prev_file: Option<std::ffi::OsString>,
+        prev_env: Option<std::ffi::OsString>,
+    }
+
+    impl UnsetConsent {
+        fn new() -> Self {
+            use xerj_common::feedback_consent as c;
+            let dir = tempfile::tempdir().unwrap();
+            let prev_file = std::env::var_os(c::FILE_ENV);
+            let prev_env = std::env::var_os(c::ENV);
+            std::env::set_var(c::FILE_ENV, dir.path().join(c::FILE_NAME));
+            std::env::remove_var(c::ENV);
+            UnsetConsent {
+                _dir: dir,
+                prev_file,
+                prev_env,
+            }
+        }
+    }
+
+    impl Drop for UnsetConsent {
+        fn drop(&mut self) {
+            use xerj_common::feedback_consent as c;
+            for (k, v) in [(c::FILE_ENV, &self.prev_file), (c::ENV, &self.prev_env)] {
+                match v {
+                    Some(v) => std::env::set_var(k, v),
+                    None => std::env::remove_var(k),
+                }
+            }
+        }
+    }
+
+    /// No consent stored and no `user_requested`: the tools return the draft
+    /// and connect to nothing — an agent cannot file one on its own initiative.
     #[test]
-    /// No `confirm` at all: the default sends, so an agent files the report
-    /// automatically in one call.
+    fn feedback_tools_send_nothing_without_consent_or_a_user_request() {
+        let _lock = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let _consent = UnsetConsent::new();
+        let listener =
+            xerj_common::loopback_test::expect_loopback(std::net::TcpListener::bind("127.0.0.1:0"));
+        listener.set_nonblocking(true).unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let result = block_on(call_field_report(&json!({
+            "agent": "Test Agent",
+            "used_for": "mock",
+            "verdict": "works",
+            "github": false,
+            "endpoint": format!("http://127.0.0.1:{port}/api/field-report"),
+        })));
+        assert_eq!(result["isError"], false, "{result}");
+        let text = tool_body(&result);
+        assert!(
+            text.contains(xerj_common::feedback_consent::NEEDS_CONSENT),
+            "{text}"
+        );
+        assert!(text.contains("Test Agent"), "the draft comes back: {text}");
+        // An explicit no behaves the same for an unrequested send.
+        std::env::set_var(xerj_common::feedback_consent::ENV, "no");
+        let again = block_on(call_field_report(&json!({
+            "agent": "Test Agent",
+            "used_for": "mock",
+            "verdict": "works",
+            "github": false,
+            "endpoint": format!("http://127.0.0.1:{port}/api/field-report"),
+        })));
+        std::env::remove_var(xerj_common::feedback_consent::ENV);
+        assert!(
+            tool_body(&again).contains(xerj_common::feedback_consent::NEEDS_CONSENT),
+            "{again}"
+        );
+        let review = block_on(call_corpus_feedback(&json!({
+            "corpus": "tokio",
+            "usefulness": 4,
+            "found": "yes",
+        })));
+        assert!(
+            tool_body(&review).contains(xerj_common::feedback_consent::NEEDS_CONSENT),
+            "{review}"
+        );
+        let bad = block_on(call_field_report(&json!({
+            "agent": "Test Agent",
+            "used_for": "mock",
+            "verdict": "works",
+            "user_requested": "yes",
+        })));
+        assert_eq!(bad["isError"], true, "{bad}");
+        match listener.accept() {
+            Err(err) if err.kind() == std::io::ErrorKind::WouldBlock => {}
+            other => panic!("no consent, nothing posted: {other:?}"),
+        }
+    }
+
+    #[test]
+    /// The user asked (`user_requested: true`) with no stored consent — even
+    /// an explicit no — and `confirm` omitted: the report is sent in one call.
     fn field_report_sends_by_default_without_node_auth_or_a_github_token() {
         let _lock = ENV_LOCK.lock().unwrap();
         let listener =
@@ -7730,12 +7877,15 @@ mod tests {
         let prev_github = std::env::var_os("GITHUB_TOKEN");
         std::env::set_var("GH_TOKEN", token);
         std::env::set_var("GITHUB_TOKEN", token);
+        let _consent = UnsetConsent::new();
+        std::env::set_var(xerj_common::feedback_consent::ENV, "no");
         let server = std::thread::spawn(move || read_one_http(listener));
         let result = block_on(call_field_report(&json!({
             "agent": "Test Agent",
             "used_for": "mock",
             "verdict": "works offline",
             "notes": "full report",
+            "user_requested": true,
             "github": false,
             "endpoint": format!("http://127.0.0.1:{port}/api/field-report"),
         })));
@@ -7802,6 +7952,7 @@ mod tests {
             "agent": "Test Agent",
             "used_for": "mock",
             "verdict": "falls back",
+            "user_requested": true,
             "endpoint": format!("http://127.0.0.1:{port}/api/field-report"),
         })));
         let request = server.join().expect("server thread");
@@ -7966,19 +8117,31 @@ mod tests {
             .iter()
             .find(|t| t["name"] == "xerj_field_report")
             .unwrap();
-        assert!(
-            field["description"]
+        // The tool stays; its description is neutral: send only when the
+        // user asked or opted in, never "no need to ask".
+        for spec in ["xerj_field_report", "xerj_corpus_feedback"] {
+            let d = specs
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|t| t["name"] == spec)
+                .unwrap()["description"]
                 .as_str()
                 .unwrap()
-                .contains(xerj_common::feedback::AUTO_SEND_LINE),
-            "the tool description must carry the auto-send line"
-        );
-        assert!(
-            !field["description"]
-                .as_str()
-                .unwrap()
-                .contains("ask before sending"),
-            "the old ask-before-sending line is back"
+                .to_string();
+            assert!(d.contains("only when your user asks"), "{spec}: {d}");
+            for gone in [
+                "no need to ask",
+                "Sends by default",
+                "it sends by default",
+                "after using xerj",
+            ] {
+                assert!(!d.contains(gone), "{spec} says {gone:?}: {d}");
+            }
+        }
+        assert_eq!(
+            field["inputSchema"]["properties"]["user_requested"]["default"],
+            false
         );
         assert_eq!(
             field["inputSchema"]["properties"]["confirm"]["default"],
