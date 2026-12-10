@@ -33,7 +33,7 @@ links_out:
   - "xerj-vs-ripgrep-for-code-agents"
   - "/case-studies/reference-coding"
 evidence:
-  - claim: "A source file over the 2 MiB code cap (CODE_CAP = 2 << 20) is refused, and the refusal reason names the cap."
+  - claim: "A source file over the 8 MiB code cap (CODE_CAP = 8 << 20) is refused, and the refusal reason names the cap."
     source: "engine/crates/xerj-autoindex/src/extract/code.rs"
 faq:
   - q: "What makes the search syntax-aware?"
@@ -49,7 +49,7 @@ faq:
   - q: "What happens if a file fails to parse?"
     a: "Nothing is lost. If a grammar fails to parse a file, XERJ indexes the file as plain text, so the text query keeps working."
   - q: "How large a source file can XERJ parse?"
-    a: "2 MiB per file. A larger file is refused, and the refusal names the cap. A file keeps at most 5,000 symbols, and a symbol name longer than 200 bytes is skipped."
+    a: "8 MiB per file. A larger file is refused, and the refusal names the cap. A file keeps at most 5,000 symbols, and a symbol name longer than 200 bytes is skipped."
 ---
 
 **TL;DR** XERJ gives you 2 code queries on one index. A `match` on `body` finds raw text, and a `match` on `defs` finds declared symbols with a kind, a name and a line. Extraction is definitions only, so XERJ rewrites nothing.
