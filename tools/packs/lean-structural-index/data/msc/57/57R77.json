@@ -1,0 +1,14 @@
+{
+  "id": "msc:57R77",
+  "name": "57R77 Complex cobordism (\\(\\mathrm{U}\\)- and \\(\\mathrm{SU}\\)-cobordism)",
+  "code": "57R77",
+  "level": "five",
+  "parent": "57Rxx",
+  "top": "57",
+  "text": "Complex cobordism (\\(\\mathrm{U}\\)- and \\(\\mathrm{SU}\\)-cobordism)",
+  "description": "Complex cobordism (\\(\\mathrm{U}\\)- and \\(\\mathrm{SU}\\)-cobordism) [See also 55N22]",
+  "body": "57R77\nComplex cobordism (\\(\\mathrm{U}\\)- and \\(\\mathrm{SU}\\)-cobordism)\nComplex cobordism (\\(\\mathrm{U}\\)- and \\(\\mathrm{SU}\\)-cobordism) [See also 55N22]",
+  "defs": [
+    "57R77"
+  ]
+}

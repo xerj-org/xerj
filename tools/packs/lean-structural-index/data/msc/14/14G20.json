@@ -1,0 +1,14 @@
+{
+  "id": "msc:14G20",
+  "name": "14G20 Local ground fields in algebraic geometry",
+  "code": "14G20",
+  "level": "five",
+  "parent": "14Gxx",
+  "top": "14",
+  "text": "Local ground fields in algebraic geometry",
+  "description": "Local ground fields in algebraic geometry",
+  "body": "14G20\nLocal ground fields in algebraic geometry\nLocal ground fields in algebraic geometry",
+  "defs": [
+    "14G20"
+  ]
+}

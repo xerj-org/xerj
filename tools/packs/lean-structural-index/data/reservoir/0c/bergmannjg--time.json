@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:bergmannjg/time",
+  "name": "time",
+  "owner": "bergmannjg",
+  "full_name": "bergmannjg/time",
+  "repo_url": "https://github.com/bergmannjg/time",
+  "git_url": "https://github.com/bergmannjg/time",
+  "default_branch": "main",
+  "homepage": "https://bergmannjg.github.io/time/Time.html",
+  "description": "Port of the haskell time library to Lean 4 and verification of date calculations",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=6",
+  "created_at_text": "created=2023-04-14T14:33:31Z",
+  "updated_at_text": "updated=2026-08-19T07:39:01Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.25.0",
+  "revision": "398905ecd3d0480782702a5e247badd8b29c295b",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "time\nbergmannjg/time\nPort of the haskell time library to Lean 4 and verification of date calculations\nlicense MIT\ntoolchain leanprover/lean4:v4.25.0\nrepo https://github.com/bergmannjg/time\nkeywords \nmsc \ndependencies \nstars stars=6\nupdated updated=2026-08-19T07:39:01Z",
+  "defs": [
+    "time",
+    "bergmannjg/time"
+  ]
+}

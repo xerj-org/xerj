@@ -1,0 +1,14 @@
+{
+  "id": "msc:78A70",
+  "name": "78A70 Biological applications of optics and electromagnetic theory",
+  "code": "78A70",
+  "level": "five",
+  "parent": "78Axx",
+  "top": "78",
+  "text": "Biological applications of optics and electromagnetic theory",
+  "description": "Biological applications of optics and electromagnetic theory [See also 92-XX]",
+  "body": "78A70\nBiological applications of optics and electromagnetic theory\nBiological applications of optics and electromagnetic theory [See also 92-XX]",
+  "defs": [
+    "78A70"
+  ]
+}

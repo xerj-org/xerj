@@ -1,0 +1,14 @@
+{
+  "id": "msc:32Qxx",
+  "name": "32Qxx Complex manifolds",
+  "code": "32Qxx",
+  "level": "three",
+  "parent": "32-XX",
+  "top": "32",
+  "text": "Complex manifolds",
+  "description": "Complex manifolds",
+  "body": "32Qxx\nComplex manifolds\nComplex manifolds",
+  "defs": [
+    "32Qxx"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:74R99",
+  "name": "74R99 Fracture and damage",
+  "code": "74R99",
+  "level": "five",
+  "parent": "74Rxx",
+  "top": "74",
+  "text": "Fracture and damage",
+  "description": "None of the above, but in this section",
+  "body": "74R99\nFracture and damage\nNone of the above, but in this section",
+  "defs": [
+    "74R99"
+  ]
+}

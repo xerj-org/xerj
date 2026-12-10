@@ -1,0 +1,14 @@
+{
+  "id": "msc:35Q35",
+  "name": "35Q35 PDEs in connection with fluid mechanics",
+  "code": "35Q35",
+  "level": "five",
+  "parent": "35Qxx",
+  "top": "35",
+  "text": "PDEs in connection with fluid mechanics",
+  "description": "PDEs in connection with fluid mechanics",
+  "body": "35Q35\nPDEs in connection with fluid mechanics\nPDEs in connection with fluid mechanics",
+  "defs": [
+    "35Q35"
+  ]
+}

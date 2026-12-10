@@ -1,0 +1,14 @@
+{
+  "id": "msc:42-XX",
+  "name": "42-XX Harmonic analysis on Euclidean spaces",
+  "code": "42-XX",
+  "level": "top",
+  "parent": "",
+  "top": "42",
+  "text": "Harmonic analysis on Euclidean spaces",
+  "description": "Harmonic analysis on Euclidean spaces",
+  "body": "42-XX\nHarmonic analysis on Euclidean spaces\nHarmonic analysis on Euclidean spaces",
+  "defs": [
+    "42-XX"
+  ]
+}

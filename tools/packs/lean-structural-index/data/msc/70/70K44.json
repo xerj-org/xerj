@@ -1,0 +1,14 @@
+{
+  "id": "msc:70K44",
+  "name": "70K44 Homoclinic and heteroclinic trajectories for nonlinear problems in mechanics",
+  "code": "70K44",
+  "level": "five",
+  "parent": "70Kxx",
+  "top": "70",
+  "text": "Homoclinic and heteroclinic trajectories for nonlinear problems in mechanics",
+  "description": "Homoclinic and heteroclinic trajectories for nonlinear problems in mechanics",
+  "body": "70K44\nHomoclinic and heteroclinic trajectories for nonlinear problems in mechanics\nHomoclinic and heteroclinic trajectories for nonlinear problems in mechanics",
+  "defs": [
+    "70K44"
+  ]
+}

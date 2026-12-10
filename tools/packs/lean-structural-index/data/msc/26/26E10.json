@@ -1,0 +1,14 @@
+{
+  "id": "msc:26E10",
+  "name": "26E10 \\(C^\\infty\\)-functions, quasi-analytic functions",
+  "code": "26E10",
+  "level": "five",
+  "parent": "26Exx",
+  "top": "26",
+  "text": "\\(C^\\infty\\)-functions, quasi-analytic functions",
+  "description": "\\(C^\\infty\\)-functions, quasi-analytic functions [See also 58C25]",
+  "body": "26E10\n\\(C^\\infty\\)-functions, quasi-analytic functions\n\\(C^\\infty\\)-functions, quasi-analytic functions [See also 58C25]",
+  "defs": [
+    "26E10"
+  ]
+}

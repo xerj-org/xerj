@@ -1,0 +1,14 @@
+{
+  "id": "msc:26D15",
+  "name": "26D15 Inequalities for sums, series and integrals",
+  "code": "26D15",
+  "level": "five",
+  "parent": "26Dxx",
+  "top": "26",
+  "text": "Inequalities for sums, series and integrals",
+  "description": "Inequalities for sums, series and integrals",
+  "body": "26D15\nInequalities for sums, series and integrals\nInequalities for sums, series and integrals",
+  "defs": [
+    "26D15"
+  ]
+}

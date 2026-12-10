@@ -1,0 +1,14 @@
+{
+  "id": "msc:55Q10",
+  "name": "55Q10 Stable homotopy groups",
+  "code": "55Q10",
+  "level": "five",
+  "parent": "55Qxx",
+  "top": "55",
+  "text": "Stable homotopy groups",
+  "description": "Stable homotopy groups",
+  "body": "55Q10\nStable homotopy groups\nStable homotopy groups",
+  "defs": [
+    "55Q10"
+  ]
+}

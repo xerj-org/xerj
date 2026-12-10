@@ -1,0 +1,14 @@
+{
+  "id": "msc:03F35",
+  "name": "03F35 Second- and higher-order arithmetic and fragments",
+  "code": "03F35",
+  "level": "five",
+  "parent": "03Fxx",
+  "top": "03",
+  "text": "Second- and higher-order arithmetic and fragments",
+  "description": "Second- and higher-order arithmetic and fragments [See also 03B30]",
+  "body": "03F35\nSecond- and higher-order arithmetic and fragments\nSecond- and higher-order arithmetic and fragments [See also 03B30]",
+  "defs": [
+    "03F35"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:35P10",
+  "name": "35P10 Completeness of eigenfunctions and eigenfunction expansions in context of PDEs",
+  "code": "35P10",
+  "level": "five",
+  "parent": "35Pxx",
+  "top": "35",
+  "text": "Completeness of eigenfunctions and eigenfunction expansions in context of PDEs",
+  "description": "Completeness of eigenfunctions and eigenfunction expansions in context of PDEs",
+  "body": "35P10\nCompleteness of eigenfunctions and eigenfunction expansions in context of PDEs\nCompleteness of eigenfunctions and eigenfunction expansions in context of PDEs",
+  "defs": [
+    "35P10"
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "id": "reservoir:Whysoserioushah/BrauerGroup",
+  "name": "BrauerGroup",
+  "owner": "Whysoserioushah",
+  "full_name": "Whysoserioushah/BrauerGroup",
+  "repo_url": "https://github.com/Whysoserioushah/BrauerGroup",
+  "git_url": "https://github.com/Whysoserioushah/BrauerGroup",
+  "default_branch": "main",
+  "homepage": "https://whysoserioushah.github.io/BrauerGroup/",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=7",
+  "created_at_text": "created=2024-07-05T17:35:54Z",
+  "updated_at_text": "updated=2026-09-17T09:32:37Z",
+  "keywords": [
+    "math",
+    "algebra",
+    "ring-theory",
+    "algebraic-number-theory"
+  ],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.35.0-rc1",
+  "revision": "4a76382448b76d7ef3a4cab9bf4d83e08d79feaa",
+  "dependencies": [
+    "mathlib@0.0.0",
+    "checkdecls@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "BrauerGroup\nWhysoserioushah/BrauerGroup\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.35.0-rc1\nrepo https://github.com/Whysoserioushah/BrauerGroup\nkeywords math algebra ring-theory algebraic-number-theory\nmsc \ndependencies mathlib@0.0.0 checkdecls@0.0.0\nstars stars=7\nupdated updated=2026-09-17T09:32:37Z",
+  "defs": [
+    "BrauerGroup",
+    "Whysoserioushah/BrauerGroup"
+  ]
+}

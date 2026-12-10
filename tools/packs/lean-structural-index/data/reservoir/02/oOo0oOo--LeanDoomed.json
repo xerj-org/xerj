@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:oOo0oOo/LeanDoomed",
+  "name": "LeanDoomed",
+  "owner": "oOo0oOo",
+  "full_name": "oOo0oOo/LeanDoomed",
+  "repo_url": "https://github.com/oOo0oOo/LeanDoomed",
+  "git_url": "https://github.com/oOo0oOo/LeanDoomed",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Simple Raycasting Example in Lean4 using SDL3",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=21",
+  "created_at_text": "created=2025-08-28T07:42:04Z",
+  "updated_at_text": "updated=2026-10-09T10:37:55Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "revision": "0d4dcb505cfe68c5a650de5ee64e5ad22c098cc5",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "LeanDoomed\noOo0oOo/LeanDoomed\nSimple Raycasting Example in Lean4 using SDL3\nlicense MIT\ntoolchain leanprover/lean4:v4.34.1\nrepo https://github.com/oOo0oOo/LeanDoomed\nkeywords \nmsc \ndependencies \nstars stars=21\nupdated updated=2026-10-09T10:37:55Z",
+  "defs": [
+    "LeanDoomed",
+    "oOo0oOo/LeanDoomed"
+  ]
+}

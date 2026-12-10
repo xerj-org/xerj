@@ -1,0 +1,14 @@
+{
+  "id": "msc:11A51",
+  "name": "11A51 Factorization; primality",
+  "code": "11A51",
+  "level": "five",
+  "parent": "11Axx",
+  "top": "11",
+  "text": "Factorization; primality",
+  "description": "Factorization; primality",
+  "body": "11A51\nFactorization; primality\nFactorization; primality",
+  "defs": [
+    "11A51"
+  ]
+}

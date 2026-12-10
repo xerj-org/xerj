@@ -1,0 +1,14 @@
+{
+  "id": "msc:34E15",
+  "name": "34E15 Singular perturbations for ordinary differential equations",
+  "code": "34E15",
+  "level": "five",
+  "parent": "34Exx",
+  "top": "34",
+  "text": "Singular perturbations for ordinary differential equations",
+  "description": "Singular perturbations for ordinary differential equations",
+  "body": "34E15\nSingular perturbations for ordinary differential equations\nSingular perturbations for ordinary differential equations",
+  "defs": [
+    "34E15"
+  ]
+}

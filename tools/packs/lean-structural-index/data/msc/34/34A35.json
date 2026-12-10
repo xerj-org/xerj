@@ -1,0 +1,14 @@
+{
+  "id": "msc:34A35",
+  "name": "34A35 Ordinary differential equations of infinite order",
+  "code": "34A35",
+  "level": "five",
+  "parent": "34Axx",
+  "top": "34",
+  "text": "Ordinary differential equations of infinite order",
+  "description": "Ordinary differential equations of infinite order",
+  "body": "34A35\nOrdinary differential equations of infinite order\nOrdinary differential equations of infinite order",
+  "defs": [
+    "34A35"
+  ]
+}

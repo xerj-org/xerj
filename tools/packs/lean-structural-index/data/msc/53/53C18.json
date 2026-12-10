@@ -1,0 +1,14 @@
+{
+  "id": "msc:53C18",
+  "name": "53C18 Conformal structures on manifolds",
+  "code": "53C18",
+  "level": "five",
+  "parent": "53Cxx",
+  "top": "53",
+  "text": "Conformal structures on manifolds",
+  "description": "Conformal structures on manifolds",
+  "body": "53C18\nConformal structures on manifolds\nConformal structures on manifolds",
+  "defs": [
+    "53C18"
+  ]
+}

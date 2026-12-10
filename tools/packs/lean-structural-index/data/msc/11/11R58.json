@@ -1,0 +1,14 @@
+{
+  "id": "msc:11R58",
+  "name": "11R58 Arithmetic theory of algebraic function fields",
+  "code": "11R58",
+  "level": "five",
+  "parent": "11Rxx",
+  "top": "11",
+  "text": "Arithmetic theory of algebraic function fields",
+  "description": "Arithmetic theory of algebraic function fields [See also 14Gxx, 14H05]",
+  "body": "11R58\nArithmetic theory of algebraic function fields\nArithmetic theory of algebraic function fields [See also 14Gxx, 14H05]",
+  "defs": [
+    "11R58"
+  ]
+}

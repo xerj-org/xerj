@@ -1,0 +1,14 @@
+{
+  "id": "msc:35J62",
+  "name": "35J62 Quasilinear elliptic equations",
+  "code": "35J62",
+  "level": "five",
+  "parent": "35Jxx",
+  "top": "35",
+  "text": "Quasilinear elliptic equations",
+  "description": "Quasilinear elliptic equations",
+  "body": "35J62\nQuasilinear elliptic equations\nQuasilinear elliptic equations",
+  "defs": [
+    "35J62"
+  ]
+}

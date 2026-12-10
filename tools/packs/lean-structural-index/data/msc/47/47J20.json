@@ -1,0 +1,14 @@
+{
+  "id": "msc:47J20",
+  "name": "47J20 Variational and other types of inequalities involving nonlinear operators (general)",
+  "code": "47J20",
+  "level": "five",
+  "parent": "47Jxx",
+  "top": "47",
+  "text": "Variational and other types of inequalities involving nonlinear operators (general)",
+  "description": "Variational and other types of inequalities involving nonlinear operators (general) [See also 49J40]",
+  "body": "47J20\nVariational and other types of inequalities involving nonlinear operators (general)\nVariational and other types of inequalities involving nonlinear operators (general) [See also 49J40]",
+  "defs": [
+    "47J20"
+  ]
+}

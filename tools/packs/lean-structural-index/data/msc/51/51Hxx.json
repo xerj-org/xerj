@@ -1,0 +1,14 @@
+{
+  "id": "msc:51Hxx",
+  "name": "51Hxx Topological geometry",
+  "code": "51Hxx",
+  "level": "three",
+  "parent": "51-XX",
+  "top": "51",
+  "text": "Topological geometry",
+  "description": "Topological geometry",
+  "body": "51Hxx\nTopological geometry\nTopological geometry",
+  "defs": [
+    "51Hxx"
+  ]
+}

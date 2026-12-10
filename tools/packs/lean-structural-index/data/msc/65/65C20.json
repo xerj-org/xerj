@@ -1,0 +1,14 @@
+{
+  "id": "msc:65C20",
+  "name": "65C20 Probabilistic models, generic numerical methods in probability and statistics",
+  "code": "65C20",
+  "level": "five",
+  "parent": "65Cxx",
+  "top": "65",
+  "text": "Probabilistic models, generic numerical methods in probability and statistics",
+  "description": "Probabilistic models, generic numerical methods in probability and statistics [See also 60-08, 62-08]",
+  "body": "65C20\nProbabilistic models, generic numerical methods in probability and statistics\nProbabilistic models, generic numerical methods in probability and statistics [See also 60-08, 62-08]",
+  "defs": [
+    "65C20"
+  ]
+}

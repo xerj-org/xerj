@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:HannahSantos/FMCn_Lean",
+  "name": "FMCn_Lean",
+  "owner": "HannahSantos",
+  "full_name": "HannahSantos/FMCn_Lean",
+  "repo_url": "https://github.com/HannahSantos/FMCn_Lean",
+  "git_url": "https://github.com/HannahSantos/FMCn_Lean",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "Repositório destinado às práticas de Lean4 da Monitoria de FMCn.",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=3",
+  "created_at_text": "created=2024-10-23T21:54:06Z",
+  "updated_at_text": "updated=2025-09-22T13:59:12Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:stable",
+  "revision": "7a8ee0d4ed770230ded8d85583f8bad310ba791f",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "FMCn_Lean\nHannahSantos/FMCn_Lean\nRepositório destinado às práticas de Lean4 da Monitoria de FMCn.\nlicense MIT\ntoolchain leanprover/lean4:stable\nrepo https://github.com/HannahSantos/FMCn_Lean\nkeywords \nmsc \ndependencies \nstars stars=3\nupdated updated=2025-09-22T13:59:12Z",
+  "defs": [
+    "FMCn_Lean",
+    "HannahSantos/FMCn_Lean"
+  ]
+}

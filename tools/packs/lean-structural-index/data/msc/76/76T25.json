@@ -1,0 +1,14 @@
+{
+  "id": "msc:76T25",
+  "name": "76T25 Granular flows",
+  "code": "76T25",
+  "level": "five",
+  "parent": "76Txx",
+  "top": "76",
+  "text": "Granular flows",
+  "description": "Granular flows [See also 74C99, 74E20]",
+  "body": "76T25\nGranular flows\nGranular flows [See also 74C99, 74E20]",
+  "defs": [
+    "76T25"
+  ]
+}

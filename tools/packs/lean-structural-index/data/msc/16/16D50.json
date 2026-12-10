@@ -1,0 +1,14 @@
+{
+  "id": "msc:16D50",
+  "name": "16D50 Injective modules, self-injective associative rings",
+  "code": "16D50",
+  "level": "five",
+  "parent": "16Dxx",
+  "top": "16",
+  "text": "Injective modules, self-injective associative rings",
+  "description": "Injective modules, self-injective associative rings [See also 16L60]",
+  "body": "16D50\nInjective modules, self-injective associative rings\nInjective modules, self-injective associative rings [See also 16L60]",
+  "defs": [
+    "16D50"
+  ]
+}

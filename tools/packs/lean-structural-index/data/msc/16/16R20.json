@@ -1,0 +1,14 @@
+{
+  "id": "msc:16R20",
+  "name": "16R20 Semiprime p.i. rings, rings embeddable in matrices over commutative rings",
+  "code": "16R20",
+  "level": "five",
+  "parent": "16Rxx",
+  "top": "16",
+  "text": "Semiprime p.i. rings, rings embeddable in matrices over commutative rings",
+  "description": "Semiprime p.i. rings, rings embeddable in matrices over commutative rings",
+  "body": "16R20\nSemiprime p.i. rings, rings embeddable in matrices over commutative rings\nSemiprime p.i. rings, rings embeddable in matrices over commutative rings",
+  "defs": [
+    "16R20"
+  ]
+}

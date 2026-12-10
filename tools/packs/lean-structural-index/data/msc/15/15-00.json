@@ -1,0 +1,14 @@
+{
+  "id": "msc:15-00",
+  "name": "15-00 General reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to linear algebra",
+  "code": "15-00",
+  "level": "hyphen",
+  "parent": "15-XX",
+  "top": "15",
+  "text": "General reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to linear algebra",
+  "description": "General reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to linear algebra",
+  "body": "15-00\nGeneral reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to linear algebra\nGeneral reference works (handbooks, dictionaries, bibliographies, etc.) pertaining to linear algebra",
+  "defs": [
+    "15-00"
+  ]
+}

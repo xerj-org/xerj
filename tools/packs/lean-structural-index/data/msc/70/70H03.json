@@ -1,0 +1,14 @@
+{
+  "id": "msc:70H03",
+  "name": "70H03 Lagrange's equations",
+  "code": "70H03",
+  "level": "five",
+  "parent": "70Hxx",
+  "top": "70",
+  "text": "Lagrange's equations",
+  "description": "Lagrange's equations",
+  "body": "70H03\nLagrange's equations\nLagrange's equations",
+  "defs": [
+    "70H03"
+  ]
+}

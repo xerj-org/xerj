@@ -1,0 +1,14 @@
+{
+  "id": "msc:90Bxx",
+  "name": "90Bxx Operations research and management science",
+  "code": "90Bxx",
+  "level": "three",
+  "parent": "90-XX",
+  "top": "90",
+  "text": "Operations research and management science",
+  "description": "Operations research and management science",
+  "body": "90Bxx\nOperations research and management science\nOperations research and management science",
+  "defs": [
+    "90Bxx"
+  ]
+}

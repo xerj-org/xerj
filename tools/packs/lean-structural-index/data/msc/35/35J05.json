@@ -1,0 +1,14 @@
+{
+  "id": "msc:35J05",
+  "name": "35J05 Laplace operator, Helmholtz equation (reduced wave equation), Poisson equation",
+  "code": "35J05",
+  "level": "five",
+  "parent": "35Jxx",
+  "top": "35",
+  "text": "Laplace operator, Helmholtz equation (reduced wave equation), Poisson equation",
+  "description": "Laplace operator, Helmholtz equation (reduced wave equation), Poisson equation [See also 31Axx, 31Bxx]",
+  "body": "35J05\nLaplace operator, Helmholtz equation (reduced wave equation), Poisson equation\nLaplace operator, Helmholtz equation (reduced wave equation), Poisson equation [See also 31Axx, 31Bxx]",
+  "defs": [
+    "35J05"
+  ]
+}

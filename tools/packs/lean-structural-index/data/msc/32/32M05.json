@@ -1,0 +1,14 @@
+{
+  "id": "msc:32M05",
+  "name": "32M05 Complex Lie groups, group actions on complex spaces",
+  "code": "32M05",
+  "level": "five",
+  "parent": "32Mxx",
+  "top": "32",
+  "text": "Complex Lie groups, group actions on complex spaces",
+  "description": "Complex Lie groups, group actions on complex spaces [See also 22E10]",
+  "body": "32M05\nComplex Lie groups, group actions on complex spaces\nComplex Lie groups, group actions on complex spaces [See also 22E10]",
+  "defs": [
+    "32M05"
+  ]
+}

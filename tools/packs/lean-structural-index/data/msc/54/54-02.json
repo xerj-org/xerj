@@ -1,0 +1,14 @@
+{
+  "id": "msc:54-02",
+  "name": "54-02 Research exposition (monographs, survey articles) pertaining to general topology",
+  "code": "54-02",
+  "level": "hyphen",
+  "parent": "54-XX",
+  "top": "54",
+  "text": "Research exposition (monographs, survey articles) pertaining to general topology",
+  "description": "Research exposition (monographs, survey articles) pertaining to general topology",
+  "body": "54-02\nResearch exposition (monographs, survey articles) pertaining to general topology\nResearch exposition (monographs, survey articles) pertaining to general topology",
+  "defs": [
+    "54-02"
+  ]
+}

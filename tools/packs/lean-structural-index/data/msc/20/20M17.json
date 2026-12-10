@@ -1,0 +1,14 @@
+{
+  "id": "msc:20M17",
+  "name": "20M17 Regular semigroups",
+  "code": "20M17",
+  "level": "five",
+  "parent": "20Mxx",
+  "top": "20",
+  "text": "Regular semigroups",
+  "description": "Regular semigroups",
+  "body": "20M17\nRegular semigroups\nRegular semigroups",
+  "defs": [
+    "20M17"
+  ]
+}

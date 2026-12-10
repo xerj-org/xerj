@@ -1,0 +1,14 @@
+{
+  "id": "msc:11E20",
+  "name": "11E20 General ternary and quaternary quadratic forms; forms of more than two variables",
+  "code": "11E20",
+  "level": "five",
+  "parent": "11Exx",
+  "top": "11",
+  "text": "General ternary and quaternary quadratic forms; forms of more than two variables",
+  "description": "General ternary and quaternary quadratic forms; forms of more than two variables",
+  "body": "11E20\nGeneral ternary and quaternary quadratic forms; forms of more than two variables\nGeneral ternary and quaternary quadratic forms; forms of more than two variables",
+  "defs": [
+    "11E20"
+  ]
+}

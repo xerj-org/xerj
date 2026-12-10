@@ -1,0 +1,14 @@
+{
+  "id": "msc:62Exx",
+  "name": "62Exx Statistical distribution theory",
+  "code": "62Exx",
+  "level": "three",
+  "parent": "62-XX",
+  "top": "62",
+  "text": "Statistical distribution theory",
+  "description": "Statistical distribution theory [See also 60Exx]",
+  "body": "62Exx\nStatistical distribution theory\nStatistical distribution theory [See also 60Exx]",
+  "defs": [
+    "62Exx"
+  ]
+}

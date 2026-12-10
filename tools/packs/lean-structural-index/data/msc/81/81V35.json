@@ -1,0 +1,14 @@
+{
+  "id": "msc:81V35",
+  "name": "81V35 Nuclear physics",
+  "code": "81V35",
+  "level": "five",
+  "parent": "81Vxx",
+  "top": "81",
+  "text": "Nuclear physics",
+  "description": "Nuclear physics",
+  "body": "81V35\nNuclear physics\nNuclear physics",
+  "defs": [
+    "81V35"
+  ]
+}

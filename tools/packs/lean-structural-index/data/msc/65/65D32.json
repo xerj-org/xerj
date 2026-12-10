@@ -1,0 +1,14 @@
+{
+  "id": "msc:65D32",
+  "name": "65D32 Numerical quadrature and cubature formulas",
+  "code": "65D32",
+  "level": "five",
+  "parent": "65Dxx",
+  "top": "65",
+  "text": "Numerical quadrature and cubature formulas",
+  "description": "Numerical quadrature and cubature formulas",
+  "body": "65D32\nNumerical quadrature and cubature formulas\nNumerical quadrature and cubature formulas",
+  "defs": [
+    "65D32"
+  ]
+}

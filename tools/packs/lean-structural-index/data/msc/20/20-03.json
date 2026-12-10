@@ -1,0 +1,14 @@
+{
+  "id": "msc:20-03",
+  "name": "20-03 History of group theory",
+  "code": "20-03",
+  "level": "hyphen",
+  "parent": "20-XX",
+  "top": "20",
+  "text": "History of group theory",
+  "description": "History of group theory [Consider also classification numbers from Section 01-XX]",
+  "body": "20-03\nHistory of group theory\nHistory of group theory [Consider also classification numbers from Section 01-XX]",
+  "defs": [
+    "20-03"
+  ]
+}

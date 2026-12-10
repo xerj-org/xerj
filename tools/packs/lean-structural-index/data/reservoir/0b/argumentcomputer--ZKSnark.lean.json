@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:argumentcomputer/ZKSnark.lean",
+  "name": "ZKSnark.lean",
+  "owner": "argumentcomputer",
+  "full_name": "argumentcomputer/ZKSnark.lean",
+  "repo_url": "https://github.com/argumentcomputer/ZKSnark.lean",
+  "git_url": "https://github.com/argumentcomputer/ZKSnark.lean",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "https://yatima-inc.github.io/ZKSnark.lean/",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=8",
+  "created_at_text": "created=2021-12-09T23:29:25Z",
+  "updated_at_text": "updated=2025-12-14T11:35:31Z",
+  "keywords": [
+    "zk-snarks",
+    "zkp"
+  ],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:nightly-2022-06-14",
+  "revision": "a92ff01fac8e59ffb0de13a41eac6461af6d7cf0",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "ZKSnark.lean\nargumentcomputer/ZKSnark.lean\nhttps://yatima-inc.github.io/ZKSnark.lean/\nlicense MIT\ntoolchain leanprover/lean4:nightly-2022-06-14\nrepo https://github.com/argumentcomputer/ZKSnark.lean\nkeywords zk-snarks zkp\nmsc \ndependencies \nstars stars=8\nupdated updated=2025-12-14T11:35:31Z",
+  "defs": [
+    "ZKSnark.lean",
+    "argumentcomputer/ZKSnark.lean"
+  ]
+}

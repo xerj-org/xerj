@@ -1,0 +1,14 @@
+{
+  "id": "msc:05B35",
+  "name": "05B35 Combinatorial aspects of matroids and geometric lattices",
+  "code": "05B35",
+  "level": "five",
+  "parent": "05Bxx",
+  "top": "05",
+  "text": "Combinatorial aspects of matroids and geometric lattices",
+  "description": "Combinatorial aspects of matroids and geometric lattices [See also 52B40, 90C27]",
+  "body": "05B35\nCombinatorial aspects of matroids and geometric lattices\nCombinatorial aspects of matroids and geometric lattices [See also 52B40, 90C27]",
+  "defs": [
+    "05B35"
+  ]
+}

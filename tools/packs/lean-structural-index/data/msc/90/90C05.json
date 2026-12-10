@@ -1,0 +1,14 @@
+{
+  "id": "msc:90C05",
+  "name": "90C05 Linear programming",
+  "code": "90C05",
+  "level": "five",
+  "parent": "90Cxx",
+  "top": "90",
+  "text": "Linear programming",
+  "description": "Linear programming",
+  "body": "90C05\nLinear programming\nLinear programming",
+  "defs": [
+    "90C05"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:19Lxx",
+  "name": "19Lxx Topological \\(K\\)-theory",
+  "code": "19Lxx",
+  "level": "three",
+  "parent": "19-XX",
+  "top": "19",
+  "text": "Topological \\(K\\)-theory",
+  "description": "Topological \\(K\\)-theory [See also 55N15, 55R50, 55S25]",
+  "body": "19Lxx\nTopological \\(K\\)-theory\nTopological \\(K\\)-theory [See also 55N15, 55R50, 55S25]",
+  "defs": [
+    "19Lxx"
+  ]
+}

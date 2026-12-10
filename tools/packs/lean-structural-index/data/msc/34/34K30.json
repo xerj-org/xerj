@@ -1,0 +1,14 @@
+{
+  "id": "msc:34K30",
+  "name": "34K30 Functional-differential equations in abstract spaces",
+  "code": "34K30",
+  "level": "five",
+  "parent": "34Kxx",
+  "top": "34",
+  "text": "Functional-differential equations in abstract spaces",
+  "description": "Functional-differential equations in abstract spaces [See also 34Gxx, 35R09, 35R10, 47Jxx]",
+  "body": "34K30\nFunctional-differential equations in abstract spaces\nFunctional-differential equations in abstract spaces [See also 34Gxx, 35R09, 35R10, 47Jxx]",
+  "defs": [
+    "34K30"
+  ]
+}

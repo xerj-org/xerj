@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:weso/shex_lean",
+  "name": "shex_lean",
+  "owner": "weso",
+  "full_name": "weso/shex_lean",
+  "repo_url": "https://github.com/weso/shex_lean",
+  "git_url": "https://github.com/weso/shex_lean",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "A lean implementation of ShEx",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2026-08-14T08:32:40Z",
+  "updated_at_text": "updated=2026-11-24T08:18:29Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.34.0-rc1",
+  "revision": "187974ae5aeae495dc2a666c9955a9ec75fdc95d",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "shex_lean\nweso/shex_lean\nA lean implementation of ShEx\nlicense MIT\ntoolchain leanprover/lean4:v4.34.0-rc1\nrepo https://github.com/weso/shex_lean\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=2\nupdated updated=2026-11-24T08:18:29Z",
+  "defs": [
+    "shex_lean",
+    "weso/shex_lean"
+  ]
+}

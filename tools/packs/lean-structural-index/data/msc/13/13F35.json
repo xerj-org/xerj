@@ -1,0 +1,14 @@
+{
+  "id": "msc:13F35",
+  "name": "13F35 Witt vectors and related rings",
+  "code": "13F35",
+  "level": "five",
+  "parent": "13Fxx",
+  "top": "13",
+  "text": "Witt vectors and related rings",
+  "description": "Witt vectors and related rings",
+  "body": "13F35\nWitt vectors and related rings\nWitt vectors and related rings",
+  "defs": [
+    "13F35"
+  ]
+}

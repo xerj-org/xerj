@@ -1,0 +1,14 @@
+{
+  "id": "msc:65D40",
+  "name": "65D40 Numerical approximation of high-dimensional functions; sparse grids",
+  "code": "65D40",
+  "level": "five",
+  "parent": "65Dxx",
+  "top": "65",
+  "text": "Numerical approximation of high-dimensional functions; sparse grids",
+  "description": "Numerical approximation of high-dimensional functions; sparse grids",
+  "body": "65D40\nNumerical approximation of high-dimensional functions; sparse grids\nNumerical approximation of high-dimensional functions; sparse grids",
+  "defs": [
+    "65D40"
+  ]
+}

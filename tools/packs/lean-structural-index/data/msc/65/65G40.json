@@ -1,0 +1,14 @@
+{
+  "id": "msc:65G40",
+  "name": "65G40 General methods in interval analysis",
+  "code": "65G40",
+  "level": "five",
+  "parent": "65Gxx",
+  "top": "65",
+  "text": "General methods in interval analysis",
+  "description": "General methods in interval analysis",
+  "body": "65G40\nGeneral methods in interval analysis\nGeneral methods in interval analysis",
+  "defs": [
+    "65G40"
+  ]
+}

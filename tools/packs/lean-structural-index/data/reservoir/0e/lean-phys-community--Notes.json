@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:lean-phys-community/Notes",
+  "name": "Notes",
+  "owner": "lean-phys-community",
+  "full_name": "lean-phys-community/Notes",
+  "repo_url": "https://github.com/lean-phys-community/PhysLean_notes",
+  "git_url": "https://github.com/lean-phys-community/PhysLean_notes",
+  "default_branch": "main",
+  "homepage": "https://notes.physlean.com",
+  "description": "Notes in PhysLean",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=3",
+  "created_at_text": "created=2025-03-05T15:01:04Z",
+  "updated_at_text": "updated=2025-05-07T11:24:55Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.19.0",
+  "revision": "1f0b07af5387a306098e4b4e620d6867ef99089d",
+  "dependencies": [
+    "PhysLean@0.0.0",
+    "verso@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=14",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Notes\nlean-phys-community/Notes\nNotes in PhysLean\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.19.0\nrepo https://github.com/lean-phys-community/PhysLean_notes\nkeywords \nmsc \ndependencies PhysLean@0.0.0 verso@0.0.0\nstars stars=3\nupdated updated=2025-05-07T11:24:55Z",
+  "defs": [
+    "Notes",
+    "lean-phys-community/Notes"
+  ]
+}

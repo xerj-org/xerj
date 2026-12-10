@@ -1,0 +1,14 @@
+{
+  "id": "msc:65F20",
+  "name": "65F20 Numerical solutions to overdetermined systems, pseudoinverses",
+  "code": "65F20",
+  "level": "five",
+  "parent": "65Fxx",
+  "top": "65",
+  "text": "Numerical solutions to overdetermined systems, pseudoinverses",
+  "description": "Numerical solutions to overdetermined systems, pseudoinverses",
+  "body": "65F20\nNumerical solutions to overdetermined systems, pseudoinverses\nNumerical solutions to overdetermined systems, pseudoinverses",
+  "defs": [
+    "65F20"
+  ]
+}

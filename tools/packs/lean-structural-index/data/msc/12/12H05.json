@@ -1,0 +1,14 @@
+{
+  "id": "msc:12H05",
+  "name": "12H05 Differential algebra",
+  "code": "12H05",
+  "level": "five",
+  "parent": "12Hxx",
+  "top": "12",
+  "text": "Differential algebra",
+  "description": "Differential algebra [See also 13Nxx]",
+  "body": "12H05\nDifferential algebra\nDifferential algebra [See also 13Nxx]",
+  "defs": [
+    "12H05"
+  ]
+}

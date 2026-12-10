@@ -1,0 +1,14 @@
+{
+  "id": "msc:97B40",
+  "name": "97B40 Educational policy for higher education",
+  "code": "97B40",
+  "level": "five",
+  "parent": "97Bxx",
+  "top": "97",
+  "text": "Educational policy for higher education",
+  "description": "Educational policy for higher education",
+  "body": "97B40\nEducational policy for higher education\nEducational policy for higher education",
+  "defs": [
+    "97B40"
+  ]
+}

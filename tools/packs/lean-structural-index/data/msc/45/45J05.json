@@ -1,0 +1,14 @@
+{
+  "id": "msc:45J05",
+  "name": "45J05 Integro-ordinary differential equations",
+  "code": "45J05",
+  "level": "five",
+  "parent": "45Jxx",
+  "top": "45",
+  "text": "Integro-ordinary differential equations",
+  "description": "Integro-ordinary differential equations [See also 34K05, 34K30, 47G20]",
+  "body": "45J05\nIntegro-ordinary differential equations\nIntegro-ordinary differential equations [See also 34K05, 34K30, 47G20]",
+  "defs": [
+    "45J05"
+  ]
+}

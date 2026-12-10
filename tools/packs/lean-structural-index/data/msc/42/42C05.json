@@ -1,0 +1,14 @@
+{
+  "id": "msc:42C05",
+  "name": "42C05 Orthogonal functions and polynomials, general theory of nontrigonometric harmonic analysis",
+  "code": "42C05",
+  "level": "five",
+  "parent": "42Cxx",
+  "top": "42",
+  "text": "Orthogonal functions and polynomials, general theory of nontrigonometric harmonic analysis",
+  "description": "Orthogonal functions and polynomials, general theory of nontrigonometric harmonic analysis [See also 33C45, 33C50, 33D45]",
+  "body": "42C05\nOrthogonal functions and polynomials, general theory of nontrigonometric harmonic analysis\nOrthogonal functions and polynomials, general theory of nontrigonometric harmonic analysis [See also 33C45, 33C50, 33D45]",
+  "defs": [
+    "42C05"
+  ]
+}

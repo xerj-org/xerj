@@ -1,0 +1,14 @@
+{
+  "id": "msc:49N05",
+  "name": "49N05 Linear optimal control problems",
+  "code": "49N05",
+  "level": "five",
+  "parent": "49Nxx",
+  "top": "49",
+  "text": "Linear optimal control problems",
+  "description": "Linear optimal control problems [See also 93C05]",
+  "body": "49N05\nLinear optimal control problems\nLinear optimal control problems [See also 93C05]",
+  "defs": [
+    "49N05"
+  ]
+}

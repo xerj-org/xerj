@@ -1,0 +1,14 @@
+{
+  "id": "msc:11S85",
+  "name": "11S85 Other nonanalytic theory",
+  "code": "11S85",
+  "level": "five",
+  "parent": "11Sxx",
+  "top": "11",
+  "text": "Other nonanalytic theory",
+  "description": "Other nonanalytic theory",
+  "body": "11S85\nOther nonanalytic theory\nOther nonanalytic theory",
+  "defs": [
+    "11S85"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:35K57",
+  "name": "35K57 Reaction-diffusion equations",
+  "code": "35K57",
+  "level": "five",
+  "parent": "35Kxx",
+  "top": "35",
+  "text": "Reaction-diffusion equations",
+  "description": "Reaction-diffusion equations \\{For diffusion processes and reaction effects, see 47D07, 58J65, 60J60, 60J70, 74N25, 76R50, 76V05, 80A23, 82B24, 82C24, 92E20\\}",
+  "body": "35K57\nReaction-diffusion equations\nReaction-diffusion equations \\{For diffusion processes and reaction effects, see 47D07, 58J65, 60J60, 60J70, 74N25, 76R50, 76V05, 80A23, 82B24, 82C24, 92E20\\}",
+  "defs": [
+    "35K57"
+  ]
+}

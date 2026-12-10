@@ -1,0 +1,14 @@
+{
+  "id": "msc:82B23",
+  "name": "82B23 Exactly solvable models; Bethe ansatz",
+  "code": "82B23",
+  "level": "five",
+  "parent": "82Bxx",
+  "top": "82",
+  "text": "Exactly solvable models; Bethe ansatz",
+  "description": "Exactly solvable models; Bethe ansatz",
+  "body": "82B23\nExactly solvable models; Bethe ansatz\nExactly solvable models; Bethe ansatz",
+  "defs": [
+    "82B23"
+  ]
+}

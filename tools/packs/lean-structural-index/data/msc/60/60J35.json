@@ -1,0 +1,14 @@
+{
+  "id": "msc:60J35",
+  "name": "60J35 Transition functions, generators and resolvents",
+  "code": "60J35",
+  "level": "five",
+  "parent": "60Jxx",
+  "top": "60",
+  "text": "Transition functions, generators and resolvents",
+  "description": "Transition functions, generators and resolvents [See also 47D03, 47D07]",
+  "body": "60J35\nTransition functions, generators and resolvents\nTransition functions, generators and resolvents [See also 47D03, 47D07]",
+  "defs": [
+    "60J35"
+  ]
+}

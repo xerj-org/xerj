@@ -1,0 +1,14 @@
+{
+  "id": "msc:05A30",
+  "name": "05A30 \\(q\\)-calculus and related topics",
+  "code": "05A30",
+  "level": "five",
+  "parent": "05Axx",
+  "top": "05",
+  "text": "\\(q\\)-calculus and related topics",
+  "description": "\\(q\\)-calculus and related topics [See also 33Dxx]",
+  "body": "05A30\n\\(q\\)-calculus and related topics\n\\(q\\)-calculus and related topics [See also 33Dxx]",
+  "defs": [
+    "05A30"
+  ]
+}

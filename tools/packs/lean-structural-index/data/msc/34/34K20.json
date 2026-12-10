@@ -1,0 +1,14 @@
+{
+  "id": "msc:34K20",
+  "name": "34K20 Stability theory of functional-differential equations",
+  "code": "34K20",
+  "level": "five",
+  "parent": "34Kxx",
+  "top": "34",
+  "text": "Stability theory of functional-differential equations",
+  "description": "Stability theory of functional-differential equations [See also 37C75]",
+  "body": "34K20\nStability theory of functional-differential equations\nStability theory of functional-differential equations [See also 37C75]",
+  "defs": [
+    "34K20"
+  ]
+}

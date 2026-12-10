@@ -1,0 +1,14 @@
+{
+  "id": "msc:47Nxx",
+  "name": "47Nxx Miscellaneous applications of operator theory",
+  "code": "47Nxx",
+  "level": "three",
+  "parent": "47-XX",
+  "top": "47",
+  "text": "Miscellaneous applications of operator theory",
+  "description": "Miscellaneous applications of operator theory [See also 46Nxx]",
+  "body": "47Nxx\nMiscellaneous applications of operator theory\nMiscellaneous applications of operator theory [See also 46Nxx]",
+  "defs": [
+    "47Nxx"
+  ]
+}

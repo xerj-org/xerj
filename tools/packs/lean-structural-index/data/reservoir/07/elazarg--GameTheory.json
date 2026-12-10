@@ -1,0 +1,38 @@
+{
+  "id": "reservoir:elazarg/GameTheory",
+  "name": "GameTheory",
+  "owner": "elazarg",
+  "full_name": "elazarg/GameTheory",
+  "repo_url": "https://github.com/elazarg/GameTheory",
+  "git_url": "https://github.com/elazarg/GameTheory",
+  "default_branch": "main",
+  "homepage": "https://github.com/elazarg/GameTheory",
+  "description": "Formalized game theory: static forms, sequential execution protocols, information models, mechanisms, and the standard equilibrium concepts.",
+  "package_license": "Apache-2.0",
+  "version_license": "Apache-2.0",
+  "stars_text": "stars=7",
+  "created_at_text": "created=2026-02-27T09:06:54Z",
+  "updated_at_text": "updated=2026-09-07T21:47:10Z",
+  "keywords": [
+    "math",
+    "game-theory"
+  ],
+  "version": "4.33.1",
+  "toolchain": "leanprover/lean4:v4.33.1",
+  "revision": "3dd93bf05286e5c6996fdf3e991d96a386156d4d",
+  "dependencies": [
+    "fixed-point-theorems@0.0.0",
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "GameTheory\nelazarg/GameTheory\nFormalized game theory: static forms, sequential execution protocols, information models, mechanisms, and the standard equilibrium concepts.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.33.1\nrepo https://github.com/elazarg/GameTheory\nkeywords math game-theory\nmsc \ndependencies fixed-point-theorems@0.0.0 leanprover-community/mathlib@0.0.0\nstars stars=7\nupdated updated=2026-09-07T21:47:10Z",
+  "defs": [
+    "GameTheory",
+    "elazarg/GameTheory"
+  ]
+}

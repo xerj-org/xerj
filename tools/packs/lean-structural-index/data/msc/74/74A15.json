@@ -1,0 +1,14 @@
+{
+  "id": "msc:74A15",
+  "name": "74A15 Thermodynamics in solid mechanics",
+  "code": "74A15",
+  "level": "five",
+  "parent": "74Axx",
+  "top": "74",
+  "text": "Thermodynamics in solid mechanics",
+  "description": "Thermodynamics in solid mechanics",
+  "body": "74A15\nThermodynamics in solid mechanics\nThermodynamics in solid mechanics",
+  "defs": [
+    "74A15"
+  ]
+}

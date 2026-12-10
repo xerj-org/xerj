@@ -1,0 +1,14 @@
+{
+  "id": "msc:52C20",
+  "name": "52C20 Tilings in \\(2\\) dimensions (aspects of discrete geometry)",
+  "code": "52C20",
+  "level": "five",
+  "parent": "52Cxx",
+  "top": "52",
+  "text": "Tilings in \\(2\\) dimensions (aspects of discrete geometry)",
+  "description": "Tilings in \\(2\\) dimensions (aspects of discrete geometry) [See also 05B45, 51M20]",
+  "body": "52C20\nTilings in \\(2\\) dimensions (aspects of discrete geometry)\nTilings in \\(2\\) dimensions (aspects of discrete geometry) [See also 05B45, 51M20]",
+  "defs": [
+    "52C20"
+  ]
+}

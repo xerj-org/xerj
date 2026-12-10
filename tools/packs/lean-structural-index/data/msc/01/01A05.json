@@ -1,0 +1,14 @@
+{
+  "id": "msc:01A05",
+  "name": "01A05 General histories, source books",
+  "code": "01A05",
+  "level": "five",
+  "parent": "01Axx",
+  "top": "01",
+  "text": "General histories, source books",
+  "description": "General histories, source books",
+  "body": "01A05\nGeneral histories, source books\nGeneral histories, source books",
+  "defs": [
+    "01A05"
+  ]
+}

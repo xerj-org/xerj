@@ -1,0 +1,14 @@
+{
+  "id": "msc:68Q17",
+  "name": "68Q17 Computational difficulty of problems (lower bounds, completeness, difficulty of approximation, etc.)",
+  "code": "68Q17",
+  "level": "five",
+  "parent": "68Qxx",
+  "top": "68",
+  "text": "Computational difficulty of problems (lower bounds, completeness, difficulty of approximation, etc.)",
+  "description": "Computational difficulty of problems (lower bounds, completeness, difficulty of approximation, etc.) [See also 68Q15]",
+  "body": "68Q17\nComputational difficulty of problems (lower bounds, completeness, difficulty of approximation, etc.)\nComputational difficulty of problems (lower bounds, completeness, difficulty of approximation, etc.) [See also 68Q15]",
+  "defs": [
+    "68Q17"
+  ]
+}

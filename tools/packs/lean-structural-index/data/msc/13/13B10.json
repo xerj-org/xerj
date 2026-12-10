@@ -1,0 +1,14 @@
+{
+  "id": "msc:13B10",
+  "name": "13B10 Morphisms of commutative rings",
+  "code": "13B10",
+  "level": "five",
+  "parent": "13Bxx",
+  "top": "13",
+  "text": "Morphisms of commutative rings",
+  "description": "Morphisms of commutative rings",
+  "body": "13B10\nMorphisms of commutative rings\nMorphisms of commutative rings",
+  "defs": [
+    "13B10"
+  ]
+}

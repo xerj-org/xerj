@@ -1,0 +1,14 @@
+{
+  "id": "msc:74M15",
+  "name": "74M15 Contact in solid mechanics",
+  "code": "74M15",
+  "level": "five",
+  "parent": "74Mxx",
+  "top": "74",
+  "text": "Contact in solid mechanics",
+  "description": "Contact in solid mechanics",
+  "body": "74M15\nContact in solid mechanics\nContact in solid mechanics",
+  "defs": [
+    "74M15"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:32Q20",
+  "name": "32Q20 Kähler-Einstein manifolds",
+  "code": "32Q20",
+  "level": "five",
+  "parent": "32Qxx",
+  "top": "32",
+  "text": "Kähler-Einstein manifolds",
+  "description": "Kähler-Einstein manifolds [See also 53Cxx]",
+  "body": "32Q20\nKähler-Einstein manifolds\nKähler-Einstein manifolds [See also 53Cxx]",
+  "defs": [
+    "32Q20"
+  ]
+}

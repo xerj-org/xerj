@@ -1,0 +1,14 @@
+{
+  "id": "msc:76T10",
+  "name": "76T10 Liquid-gas two-phase flows, bubbly flows",
+  "code": "76T10",
+  "level": "five",
+  "parent": "76Txx",
+  "top": "76",
+  "text": "Liquid-gas two-phase flows, bubbly flows",
+  "description": "Liquid-gas two-phase flows, bubbly flows",
+  "body": "76T10\nLiquid-gas two-phase flows, bubbly flows\nLiquid-gas two-phase flows, bubbly flows",
+  "defs": [
+    "76T10"
+  ]
+}

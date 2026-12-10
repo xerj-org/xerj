@@ -1,0 +1,14 @@
+{
+  "id": "msc:53C26",
+  "name": "53C26 Hyper-Kähler and quaternionic Kähler geometry, ``special'' geometry",
+  "code": "53C26",
+  "level": "five",
+  "parent": "53Cxx",
+  "top": "53",
+  "text": "Hyper-Kähler and quaternionic Kähler geometry, ``special'' geometry",
+  "description": "Hyper-Kähler and quaternionic Kähler geometry, ``special'' geometry",
+  "body": "53C26\nHyper-Kähler and quaternionic Kähler geometry, ``special'' geometry\nHyper-Kähler and quaternionic Kähler geometry, ``special'' geometry",
+  "defs": [
+    "53C26"
+  ]
+}

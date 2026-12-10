@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:ImperialCollegeLondon/IUM",
+  "name": "IUM",
+  "owner": "ImperialCollegeLondon",
+  "full_name": "ImperialCollegeLondon/IUM",
+  "repo_url": "https://github.com/ImperialCollegeLondon/IUM",
+  "git_url": "https://github.com/ImperialCollegeLondon/IUM",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Lean formalisation of parts of Imperial College London's Introduction to University Mathematics course",
+  "package_license": "",
+  "version_license": "",
+  "stars_text": "stars=20",
+  "created_at_text": "created=2024-03-09T10:35:22Z",
+  "updated_at_text": "updated=2026-04-23T19:03:37Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "",
+  "revision": "09b6ff9c1dd270676b78f5c98721f715ee2e0f76",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "IUM\nImperialCollegeLondon/IUM\nLean formalisation of parts of Imperial College London's Introduction to University Mathematics course\nlicense \ntoolchain \nrepo https://github.com/ImperialCollegeLondon/IUM\nkeywords \nmsc \ndependencies \nstars stars=20\nupdated updated=2026-04-23T19:03:37Z",
+  "defs": [
+    "IUM",
+    "ImperialCollegeLondon/IUM"
+  ]
+}

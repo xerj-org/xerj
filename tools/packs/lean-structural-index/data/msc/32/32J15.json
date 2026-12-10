@@ -1,0 +1,14 @@
+{
+  "id": "msc:32J15",
+  "name": "32J15 Compact complex surfaces",
+  "code": "32J15",
+  "level": "five",
+  "parent": "32Jxx",
+  "top": "32",
+  "text": "Compact complex surfaces",
+  "description": "Compact complex surfaces",
+  "body": "32J15\nCompact complex surfaces\nCompact complex surfaces",
+  "defs": [
+    "32J15"
+  ]
+}

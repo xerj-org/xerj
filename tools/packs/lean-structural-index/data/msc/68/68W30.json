@@ -1,0 +1,14 @@
+{
+  "id": "msc:68W30",
+  "name": "68W30 Symbolic computation and algebraic computation",
+  "code": "68W30",
+  "level": "five",
+  "parent": "68Wxx",
+  "top": "68",
+  "text": "Symbolic computation and algebraic computation",
+  "description": "Symbolic computation and algebraic computation [See also 11Yxx, 12-08, 13Pxx, 14Qxx, 16Z05, 17-08, 33F10]",
+  "body": "68W30\nSymbolic computation and algebraic computation\nSymbolic computation and algebraic computation [See also 11Yxx, 12-08, 13Pxx, 14Qxx, 16Z05, 17-08, 33F10]",
+  "defs": [
+    "68W30"
+  ]
+}

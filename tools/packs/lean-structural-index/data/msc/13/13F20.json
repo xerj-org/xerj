@@ -1,0 +1,14 @@
+{
+  "id": "msc:13F20",
+  "name": "13F20 Polynomial rings and ideals; rings of integer-valued polynomials",
+  "code": "13F20",
+  "level": "five",
+  "parent": "13Fxx",
+  "top": "13",
+  "text": "Polynomial rings and ideals; rings of integer-valued polynomials",
+  "description": "Polynomial rings and ideals; rings of integer-valued polynomials [See also 11C08, 13B25]",
+  "body": "13F20\nPolynomial rings and ideals; rings of integer-valued polynomials\nPolynomial rings and ideals; rings of integer-valued polynomials [See also 11C08, 13B25]",
+  "defs": [
+    "13F20"
+  ]
+}

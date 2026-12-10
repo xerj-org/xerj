@@ -1,0 +1,14 @@
+{
+  "id": "msc:32G08",
+  "name": "32G08 Deformations of fiber bundles",
+  "code": "32G08",
+  "level": "five",
+  "parent": "32Gxx",
+  "top": "32",
+  "text": "Deformations of fiber bundles",
+  "description": "Deformations of fiber bundles",
+  "body": "32G08\nDeformations of fiber bundles\nDeformations of fiber bundles",
+  "defs": [
+    "32G08"
+  ]
+}

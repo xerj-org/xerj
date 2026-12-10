@@ -1,0 +1,45 @@
+{
+  "id": "reservoir:YaelDillies/Toric",
+  "name": "Toric",
+  "owner": "YaelDillies",
+  "full_name": "YaelDillies/Toric",
+  "repo_url": "https://github.com/YaelDillies/toric",
+  "git_url": "https://github.com/YaelDillies/toric",
+  "default_branch": "master",
+  "homepage": "https://yaeldillies.github.io/toric/",
+  "description": "Formalisation of toric varieties in Lean 4",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=15",
+  "created_at_text": "created=2025-02-17T14:27:38Z",
+  "updated_at_text": "updated=2026-11-30T10:47:06Z",
+  "keywords": [
+    "math",
+    "algebraic-geometry",
+    "convex-geometry",
+    "algebraic-group",
+    "convex-cone",
+    "hopf-algebra"
+  ],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.37.0-rc1",
+  "revision": "328ab4965e0af3caebc2eac2f89ae81149b157a3",
+  "dependencies": [
+    "mathlib@0.0.0",
+    "checkdecls@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [
+    "14",
+    "52"
+  ],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Toric\nYaelDillies/Toric\nFormalisation of toric varieties in Lean 4\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.37.0-rc1\nrepo https://github.com/YaelDillies/toric\nkeywords math algebraic-geometry convex-geometry algebraic-group convex-cone hopf-algebra\nmsc \ndependencies mathlib@0.0.0 checkdecls@0.0.0\nstars stars=15\nupdated updated=2026-11-30T10:47:06Z",
+  "defs": [
+    "Toric",
+    "YaelDillies/Toric"
+  ]
+}

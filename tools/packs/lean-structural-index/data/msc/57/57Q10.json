@@ -1,0 +1,14 @@
+{
+  "id": "msc:57Q10",
+  "name": "57Q10 Simple homotopy type, Whitehead torsion, Reidemeister-Franz torsion, etc.",
+  "code": "57Q10",
+  "level": "five",
+  "parent": "57Qxx",
+  "top": "57",
+  "text": "Simple homotopy type, Whitehead torsion, Reidemeister-Franz torsion, etc.",
+  "description": "Simple homotopy type, Whitehead torsion, Reidemeister-Franz torsion, etc. [See also 19B28]",
+  "body": "57Q10\nSimple homotopy type, Whitehead torsion, Reidemeister-Franz torsion, etc.\nSimple homotopy type, Whitehead torsion, Reidemeister-Franz torsion, etc. [See also 19B28]",
+  "defs": [
+    "57Q10"
+  ]
+}

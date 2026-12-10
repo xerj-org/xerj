@@ -1,0 +1,14 @@
+{
+  "id": "msc:74K30",
+  "name": "74K30 Junctions",
+  "code": "74K30",
+  "level": "five",
+  "parent": "74Kxx",
+  "top": "74",
+  "text": "Junctions",
+  "description": "Junctions",
+  "body": "74K30\nJunctions\nJunctions",
+  "defs": [
+    "74K30"
+  ]
+}

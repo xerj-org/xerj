@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:UOR-Foundation/PrismCalculator",
+  "name": "PrismCalculator",
+  "owner": "UOR-Foundation",
+  "full_name": "UOR-Foundation/PrismCalculator",
+  "repo_url": "https://github.com/UOR-Foundation/calculator-example",
+  "git_url": "https://github.com/UOR-Foundation/calculator-example",
+  "default_branch": "main",
+  "homepage": "https://uor-foundation.github.io/calculator-example/",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2026-09-04T04:10:16Z",
+  "updated_at_text": "updated=2026-09-11T23:40:20Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.32.1",
+  "revision": "5051dc6adb18e9ca2b6ae4ca7090e638329831ef",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "PrismCalculator\nUOR-Foundation/PrismCalculator\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.32.1\nrepo https://github.com/UOR-Foundation/calculator-example\nkeywords \nmsc \ndependencies \nstars stars=2\nupdated updated=2026-09-11T23:40:20Z",
+  "defs": [
+    "PrismCalculator",
+    "UOR-Foundation/PrismCalculator"
+  ]
+}

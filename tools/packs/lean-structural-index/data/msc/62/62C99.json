@@ -1,0 +1,14 @@
+{
+  "id": "msc:62C99",
+  "name": "62C99 Statistical decision theory",
+  "code": "62C99",
+  "level": "five",
+  "parent": "62Cxx",
+  "top": "62",
+  "text": "Statistical decision theory",
+  "description": "None of the above, but in this section",
+  "body": "62C99\nStatistical decision theory\nNone of the above, but in this section",
+  "defs": [
+    "62C99"
+  ]
+}

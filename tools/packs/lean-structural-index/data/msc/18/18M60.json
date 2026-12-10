@@ -1,0 +1,14 @@
+{
+  "id": "msc:18M60",
+  "name": "18M60 Operads (general)",
+  "code": "18M60",
+  "level": "five",
+  "parent": "18Mxx",
+  "top": "18",
+  "text": "Operads (general)",
+  "description": "Operads (general)",
+  "body": "18M60\nOperads (general)\nOperads (general)",
+  "defs": [
+    "18M60"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:argumentcomputer/Poseidon.lean",
+  "name": "Poseidon.lean",
+  "owner": "argumentcomputer",
+  "full_name": "argumentcomputer/Poseidon.lean",
+  "repo_url": "https://github.com/argumentcomputer/Poseidon.lean",
+  "git_url": "https://github.com/argumentcomputer/Poseidon.lean",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "A Lean 4 implementation of the Poseidon zkSNARK-friendly hash function",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=8",
+  "created_at_text": "created=2022-08-30T11:20:43Z",
+  "updated_at_text": "updated=2024-11-19T01:49:25Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:nightly-2023-01-10",
+  "revision": "bc0152fae89babac48328efe449a9cbfc965e1a5",
+  "dependencies": [
+    "YatimaStdLib@0.0.0",
+    "LSpec@0.0.0",
+    "std@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Poseidon.lean\nargumentcomputer/Poseidon.lean\nA Lean 4 implementation of the Poseidon zkSNARK-friendly hash function\nlicense MIT\ntoolchain leanprover/lean4:nightly-2023-01-10\nrepo https://github.com/argumentcomputer/Poseidon.lean\nkeywords \nmsc \ndependencies YatimaStdLib@0.0.0 LSpec@0.0.0 std@0.0.0\nstars stars=8\nupdated updated=2024-11-19T01:49:25Z",
+  "defs": [
+    "Poseidon.lean",
+    "argumentcomputer/Poseidon.lean"
+  ]
+}

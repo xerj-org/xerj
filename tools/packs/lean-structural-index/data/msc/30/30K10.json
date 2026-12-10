@@ -1,0 +1,14 @@
+{
+  "id": "msc:30K10",
+  "name": "30K10 Universal Dirichlet series in one complex variable",
+  "code": "30K10",
+  "level": "five",
+  "parent": "30Kxx",
+  "top": "30",
+  "text": "Universal Dirichlet series in one complex variable",
+  "description": "Universal Dirichlet series in one complex variable",
+  "body": "30K10\nUniversal Dirichlet series in one complex variable\nUniversal Dirichlet series in one complex variable",
+  "defs": [
+    "30K10"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:93C42",
+  "name": "93C42 Fuzzy control/observation systems",
+  "code": "93C42",
+  "level": "five",
+  "parent": "93Cxx",
+  "top": "93",
+  "text": "Fuzzy control/observation systems",
+  "description": "Fuzzy control/observation systems",
+  "body": "93C42\nFuzzy control/observation systems\nFuzzy control/observation systems",
+  "defs": [
+    "93C42"
+  ]
+}

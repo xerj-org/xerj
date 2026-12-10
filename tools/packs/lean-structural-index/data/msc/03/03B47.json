@@ -1,0 +1,14 @@
+{
+  "id": "msc:03B47",
+  "name": "03B47 Substructural logics (including relevance, entailment, linear logic, Lambek calculus, BCK and BCI logics)",
+  "code": "03B47",
+  "level": "five",
+  "parent": "03Bxx",
+  "top": "03",
+  "text": "Substructural logics (including relevance, entailment, linear logic, Lambek calculus, BCK and BCI logics)",
+  "description": "Substructural logics (including relevance, entailment, linear logic, Lambek calculus, BCK and BCI logics) \\{For proof-theoretic aspects, see 03F52\\}",
+  "body": "03B47\nSubstructural logics (including relevance, entailment, linear logic, Lambek calculus, BCK and BCI logics)\nSubstructural logics (including relevance, entailment, linear logic, Lambek calculus, BCK and BCI logics) \\{For proof-theoretic aspects, see 03F52\\}",
+  "defs": [
+    "03B47"
+  ]
+}

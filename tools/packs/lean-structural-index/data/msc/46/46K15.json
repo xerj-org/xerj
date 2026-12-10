@@ -1,0 +1,14 @@
+{
+  "id": "msc:46K15",
+  "name": "46K15 Hilbert algebras",
+  "code": "46K15",
+  "level": "five",
+  "parent": "46Kxx",
+  "top": "46",
+  "text": "Hilbert algebras",
+  "description": "Hilbert algebras",
+  "body": "46K15\nHilbert algebras\nHilbert algebras",
+  "defs": [
+    "46K15"
+  ]
+}

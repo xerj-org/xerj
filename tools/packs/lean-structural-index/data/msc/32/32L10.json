@@ -1,0 +1,14 @@
+{
+  "id": "msc:32L10",
+  "name": "32L10 Sheaves and cohomology of sections of holomorphic vector bundles, general results",
+  "code": "32L10",
+  "level": "five",
+  "parent": "32Lxx",
+  "top": "32",
+  "text": "Sheaves and cohomology of sections of holomorphic vector bundles, general results",
+  "description": "Sheaves and cohomology of sections of holomorphic vector bundles, general results [See also 14F06, 14H60, 14J60, 18F20, 55N30]",
+  "body": "32L10\nSheaves and cohomology of sections of holomorphic vector bundles, general results\nSheaves and cohomology of sections of holomorphic vector bundles, general results [See also 14F06, 14H60, 14J60, 18F20, 55N30]",
+  "defs": [
+    "32L10"
+  ]
+}

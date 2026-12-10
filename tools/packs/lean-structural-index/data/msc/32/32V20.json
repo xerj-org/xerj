@@ -1,0 +1,14 @@
+{
+  "id": "msc:32V20",
+  "name": "32V20 Analysis on CR manifolds",
+  "code": "32V20",
+  "level": "five",
+  "parent": "32Vxx",
+  "top": "32",
+  "text": "Analysis on CR manifolds",
+  "description": "Analysis on CR manifolds",
+  "body": "32V20\nAnalysis on CR manifolds\nAnalysis on CR manifolds",
+  "defs": [
+    "32V20"
+  ]
+}

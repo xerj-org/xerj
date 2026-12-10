@@ -1,0 +1,14 @@
+{
+  "id": "msc:19C40",
+  "name": "19C40 Excision for \\(K_2\\)",
+  "code": "19C40",
+  "level": "five",
+  "parent": "19Cxx",
+  "top": "19",
+  "text": "Excision for \\(K_2\\)",
+  "description": "Excision for \\(K_2\\)",
+  "body": "19C40\nExcision for \\(K_2\\)\nExcision for \\(K_2\\)",
+  "defs": [
+    "19C40"
+  ]
+}

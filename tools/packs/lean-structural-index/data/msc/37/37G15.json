@@ -1,0 +1,14 @@
+{
+  "id": "msc:37G15",
+  "name": "37G15 Bifurcations of limit cycles and periodic orbits in dynamical systems",
+  "code": "37G15",
+  "level": "five",
+  "parent": "37Gxx",
+  "top": "37",
+  "text": "Bifurcations of limit cycles and periodic orbits in dynamical systems",
+  "description": "Bifurcations of limit cycles and periodic orbits in dynamical systems",
+  "body": "37G15\nBifurcations of limit cycles and periodic orbits in dynamical systems\nBifurcations of limit cycles and periodic orbits in dynamical systems",
+  "defs": [
+    "37G15"
+  ]
+}

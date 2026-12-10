@@ -1,0 +1,14 @@
+{
+  "id": "msc:92C37",
+  "name": "92C37 Cell biology",
+  "code": "92C37",
+  "level": "five",
+  "parent": "92Cxx",
+  "top": "92",
+  "text": "Cell biology",
+  "description": "Cell biology",
+  "body": "92C37\nCell biology\nCell biology",
+  "defs": [
+    "92C37"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:32G07",
+  "name": "32G07 Deformations of special (e.g., CR) structures",
+  "code": "32G07",
+  "level": "five",
+  "parent": "32Gxx",
+  "top": "32",
+  "text": "Deformations of special (e.g., CR) structures",
+  "description": "Deformations of special (e.g., CR) structures",
+  "body": "32G07\nDeformations of special (e.g., CR) structures\nDeformations of special (e.g., CR) structures",
+  "defs": [
+    "32G07"
+  ]
+}

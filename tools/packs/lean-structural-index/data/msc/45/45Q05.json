@@ -1,0 +1,14 @@
+{
+  "id": "msc:45Q05",
+  "name": "45Q05 Inverse problems for integral equations",
+  "code": "45Q05",
+  "level": "five",
+  "parent": "45Qxx",
+  "top": "45",
+  "text": "Inverse problems for integral equations",
+  "description": "Inverse problems for integral equations",
+  "body": "45Q05\nInverse problems for integral equations\nInverse problems for integral equations",
+  "defs": [
+    "45Q05"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:93B52",
+  "name": "93B52 Feedback control",
+  "code": "93B52",
+  "level": "five",
+  "parent": "93Bxx",
+  "top": "93",
+  "text": "Feedback control",
+  "description": "Feedback control",
+  "body": "93B52\nFeedback control\nFeedback control",
+  "defs": [
+    "93B52"
+  ]
+}

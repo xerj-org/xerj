@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:adomani/advents",
+  "name": "advents",
+  "owner": "adomani",
+  "full_name": "adomani/advents",
+  "repo_url": "https://github.com/adomani/advents",
+  "git_url": "https://github.com/adomani/advents",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "Advent of Code",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=3",
+  "created_at_text": "created=2023-12-01T06:23:19Z",
+  "updated_at_text": "updated=2025-12-18T13:26:34Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.26.0-rc2",
+  "revision": "24bd9ac6e0deaac712e6f7c425c58fbe7f3794c4",
+  "dependencies": [
+    "batteries@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "advents\nadomani/advents\nAdvent of Code\nlicense MIT\ntoolchain leanprover/lean4:v4.26.0-rc2\nrepo https://github.com/adomani/advents\nkeywords \nmsc \ndependencies batteries@0.0.0\nstars stars=3\nupdated updated=2025-12-18T13:26:34Z",
+  "defs": [
+    "advents",
+    "adomani/advents"
+  ]
+}

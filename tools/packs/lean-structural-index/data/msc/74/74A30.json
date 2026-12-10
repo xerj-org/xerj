@@ -1,0 +1,14 @@
+{
+  "id": "msc:74A30",
+  "name": "74A30 Nonsimple materials",
+  "code": "74A30",
+  "level": "five",
+  "parent": "74Axx",
+  "top": "74",
+  "text": "Nonsimple materials",
+  "description": "Nonsimple materials",
+  "body": "74A30\nNonsimple materials\nNonsimple materials",
+  "defs": [
+    "74A30"
+  ]
+}

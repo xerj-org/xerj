@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:girafe-ai/formalising-mathematics",
+  "name": "formalising-mathematics",
+  "owner": "girafe-ai",
+  "full_name": "girafe-ai/formalising-mathematics",
+  "repo_url": "https://github.com/girafe-ai/lean-course",
+  "git_url": "https://github.com/girafe-ai/lean-course",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "Course on theorem proving with Lean",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=7",
+  "created_at_text": "created=2025-02-12T09:38:19Z",
+  "updated_at_text": "updated=2025-12-24T18:48:51Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.16.0",
+  "revision": "f3f210818903600ae8a2424f5cc7f28cdae3798b",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "formalising-mathematics\ngirafe-ai/formalising-mathematics\nCourse on theorem proving with Lean\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.16.0\nrepo https://github.com/girafe-ai/lean-course\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=7\nupdated updated=2025-12-24T18:48:51Z",
+  "defs": [
+    "formalising-mathematics",
+    "girafe-ai/formalising-mathematics"
+  ]
+}

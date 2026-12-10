@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:powdr-labs/apc-optimizer",
+  "name": "apc-optimizer",
+  "owner": "powdr-labs",
+  "full_name": "powdr-labs/apc-optimizer",
+  "repo_url": "https://github.com/powdr-labs/apc-optimizer",
+  "git_url": "https://github.com/powdr-labs/apc-optimizer",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=10",
+  "created_at_text": "created=2025-09-30T13:46:09Z",
+  "updated_at_text": "updated=2026-10-14T10:28:05Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.30.0-rc1",
+  "revision": "1b3eb07d7aeda433c18fc1fec40f8d21e01fff5d",
+  "dependencies": [
+    "mathlib@0.0.0",
+    "verso@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=10",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "apc-optimizer\npowdr-labs/apc-optimizer\n\nlicense MIT\ntoolchain leanprover/lean4:v4.30.0-rc1\nrepo https://github.com/powdr-labs/apc-optimizer\nkeywords \nmsc \ndependencies mathlib@0.0.0 verso@0.0.0\nstars stars=10\nupdated updated=2026-10-14T10:28:05Z",
+  "defs": [
+    "apc-optimizer",
+    "powdr-labs/apc-optimizer"
+  ]
+}

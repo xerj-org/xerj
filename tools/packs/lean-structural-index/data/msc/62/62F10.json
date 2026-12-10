@@ -1,0 +1,14 @@
+{
+  "id": "msc:62F10",
+  "name": "62F10 Point estimation",
+  "code": "62F10",
+  "level": "five",
+  "parent": "62Fxx",
+  "top": "62",
+  "text": "Point estimation",
+  "description": "Point estimation",
+  "body": "62F10\nPoint estimation\nPoint estimation",
+  "defs": [
+    "62F10"
+  ]
+}

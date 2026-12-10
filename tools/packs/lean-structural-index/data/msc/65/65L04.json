@@ -1,0 +1,14 @@
+{
+  "id": "msc:65L04",
+  "name": "65L04 Numerical methods for stiff equations",
+  "code": "65L04",
+  "level": "five",
+  "parent": "65Lxx",
+  "top": "65",
+  "text": "Numerical methods for stiff equations",
+  "description": "Numerical methods for stiff equations",
+  "body": "65L04\nNumerical methods for stiff equations\nNumerical methods for stiff equations",
+  "defs": [
+    "65L04"
+  ]
+}

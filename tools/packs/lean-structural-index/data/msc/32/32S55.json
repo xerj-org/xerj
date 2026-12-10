@@ -1,0 +1,14 @@
+{
+  "id": "msc:32S55",
+  "name": "32S55 Milnor fibration; relations with knot theory",
+  "code": "32S55",
+  "level": "five",
+  "parent": "32Sxx",
+  "top": "32",
+  "text": "Milnor fibration; relations with knot theory",
+  "description": "Milnor fibration; relations with knot theory [See also 57K10, 57K45]",
+  "body": "32S55\nMilnor fibration; relations with knot theory\nMilnor fibration; relations with knot theory [See also 57K10, 57K45]",
+  "defs": [
+    "32S55"
+  ]
+}

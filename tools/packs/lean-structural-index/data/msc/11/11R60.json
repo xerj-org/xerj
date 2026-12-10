@@ -1,0 +1,14 @@
+{
+  "id": "msc:11R60",
+  "name": "11R60 Cyclotomic function fields (class groups, Bernoulli objects, etc.)",
+  "code": "11R60",
+  "level": "five",
+  "parent": "11Rxx",
+  "top": "11",
+  "text": "Cyclotomic function fields (class groups, Bernoulli objects, etc.)",
+  "description": "Cyclotomic function fields (class groups, Bernoulli objects, etc.)",
+  "body": "11R60\nCyclotomic function fields (class groups, Bernoulli objects, etc.)\nCyclotomic function fields (class groups, Bernoulli objects, etc.)",
+  "defs": [
+    "11R60"
+  ]
+}

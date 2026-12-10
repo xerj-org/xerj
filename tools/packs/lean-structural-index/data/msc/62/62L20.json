@@ -1,0 +1,14 @@
+{
+  "id": "msc:62L20",
+  "name": "62L20 Stochastic approximation",
+  "code": "62L20",
+  "level": "five",
+  "parent": "62Lxx",
+  "top": "62",
+  "text": "Stochastic approximation",
+  "description": "Stochastic approximation",
+  "body": "62L20\nStochastic approximation\nStochastic approximation",
+  "defs": [
+    "62L20"
+  ]
+}

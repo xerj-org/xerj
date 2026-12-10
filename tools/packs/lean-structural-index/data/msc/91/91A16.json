@@ -1,0 +1,14 @@
+{
+  "id": "msc:91A16",
+  "name": "91A16 Mean field games (aspects of game theory)",
+  "code": "91A16",
+  "level": "five",
+  "parent": "91Axx",
+  "top": "91",
+  "text": "Mean field games (aspects of game theory)",
+  "description": "Mean field games (aspects of game theory) \\{For partial differential equations, see 35Q89; for calculus of variations and optimal control, see 49N80\\}",
+  "body": "91A16\nMean field games (aspects of game theory)\nMean field games (aspects of game theory) \\{For partial differential equations, see 35Q89; for calculus of variations and optimal control, see 49N80\\}",
+  "defs": [
+    "91A16"
+  ]
+}

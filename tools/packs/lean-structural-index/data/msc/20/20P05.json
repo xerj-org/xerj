@@ -1,0 +1,14 @@
+{
+  "id": "msc:20P05",
+  "name": "20P05 Probabilistic methods in group theory",
+  "code": "20P05",
+  "level": "five",
+  "parent": "20Pxx",
+  "top": "20",
+  "text": "Probabilistic methods in group theory",
+  "description": "Probabilistic methods in group theory [See also 60Bxx]",
+  "body": "20P05\nProbabilistic methods in group theory\nProbabilistic methods in group theory [See also 60Bxx]",
+  "defs": [
+    "20P05"
+  ]
+}

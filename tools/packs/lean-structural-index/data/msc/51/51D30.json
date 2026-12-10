@@ -1,0 +1,14 @@
+{
+  "id": "msc:51D30",
+  "name": "51D30 Continuous geometries, geometric closure systems and related topics",
+  "code": "51D30",
+  "level": "five",
+  "parent": "51Dxx",
+  "top": "51",
+  "text": "Continuous geometries, geometric closure systems and related topics",
+  "description": "Continuous geometries, geometric closure systems and related topics [See also 06Cxx]",
+  "body": "51D30\nContinuous geometries, geometric closure systems and related topics\nContinuous geometries, geometric closure systems and related topics [See also 06Cxx]",
+  "defs": [
+    "51D30"
+  ]
+}

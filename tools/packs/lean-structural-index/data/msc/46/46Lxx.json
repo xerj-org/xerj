@@ -1,0 +1,14 @@
+{
+  "id": "msc:46Lxx",
+  "name": "46Lxx Selfadjoint operator algebras (\\(C^*\\)-algebras, von Neumann (\\(W^*\\)-) algebras, etc.)",
+  "code": "46Lxx",
+  "level": "three",
+  "parent": "46-XX",
+  "top": "46",
+  "text": "Selfadjoint operator algebras (\\(C^*\\)-algebras, von Neumann (\\(W^*\\)-) algebras, etc.)",
+  "description": "Selfadjoint operator algebras (\\(C^*\\)-algebras, von Neumann (\\(W^*\\)-) algebras, etc.) [See also 22D25, 47Lxx]",
+  "body": "46Lxx\nSelfadjoint operator algebras (\\(C^*\\)-algebras, von Neumann (\\(W^*\\)-) algebras, etc.)\nSelfadjoint operator algebras (\\(C^*\\)-algebras, von Neumann (\\(W^*\\)-) algebras, etc.) [See also 22D25, 47Lxx]",
+  "defs": [
+    "46Lxx"
+  ]
+}

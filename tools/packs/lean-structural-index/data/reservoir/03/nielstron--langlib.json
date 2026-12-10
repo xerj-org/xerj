@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:nielstron/langlib",
+  "name": "langlib",
+  "owner": "nielstron",
+  "full_name": "nielstron/langlib",
+  "repo_url": "https://github.com/nielstron/langlib",
+  "git_url": "https://github.com/nielstron/langlib",
+  "default_branch": "main",
+  "homepage": "https://nielstron.github.io/langlib/",
+  "description": "Library for formal language theory in Lean 4",
+  "package_license": "BSD-2-Clause",
+  "version_license": "",
+  "stars_text": "stars=5",
+  "created_at_text": "created=2026-04-09T15:04:57Z",
+  "updated_at_text": "updated=2026-08-27T15:34:14Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.33.0",
+  "revision": "c5fb8340b42543713f79e1c283a3f6a929cb71ef",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "langlib\nnielstron/langlib\nLibrary for formal language theory in Lean 4\nlicense BSD-2-Clause\ntoolchain leanprover/lean4:v4.33.0\nrepo https://github.com/nielstron/langlib\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=5\nupdated updated=2026-08-27T15:34:14Z",
+  "defs": [
+    "langlib",
+    "nielstron/langlib"
+  ]
+}

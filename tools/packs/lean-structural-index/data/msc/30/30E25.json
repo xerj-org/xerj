@@ -1,0 +1,14 @@
+{
+  "id": "msc:30E25",
+  "name": "30E25 Boundary value problems in the complex plane",
+  "code": "30E25",
+  "level": "five",
+  "parent": "30Exx",
+  "top": "30",
+  "text": "Boundary value problems in the complex plane",
+  "description": "Boundary value problems in the complex plane [See also 45Exx]",
+  "body": "30E25\nBoundary value problems in the complex plane\nBoundary value problems in the complex plane [See also 45Exx]",
+  "defs": [
+    "30E25"
+  ]
+}

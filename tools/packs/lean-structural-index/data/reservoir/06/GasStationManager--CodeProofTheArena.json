@@ -1,0 +1,37 @@
+{
+  "id": "reservoir:GasStationManager/CodeProofTheArena",
+  "name": "CodeProofTheArena",
+  "owner": "GasStationManager",
+  "full_name": "GasStationManager/CodeProofTheArena",
+  "repo_url": "https://github.com/GasStationManager/CodeProofTheArena",
+  "git_url": "https://github.com/GasStationManager/CodeProofTheArena",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Lean coding problem solving challenge website with proof verification",
+  "package_license": "GPL-3.0",
+  "version_license": "",
+  "stars_text": "stars=13",
+  "created_at_text": "created=2024-10-31T04:01:15Z",
+  "updated_at_text": "updated=2026-02-08T04:55:34Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.14.0-rc2",
+  "revision": "501192a7b7e14933f223495f84f4d9a8d6a8e5dc",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0",
+    "SafeVerify@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "CodeProofTheArena\nGasStationManager/CodeProofTheArena\nLean coding problem solving challenge website with proof verification\nlicense GPL-3.0\ntoolchain leanprover/lean4:v4.14.0-rc2\nrepo https://github.com/GasStationManager/CodeProofTheArena\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0 SafeVerify@0.0.0\nstars stars=13\nupdated updated=2026-02-08T04:55:34Z",
+  "defs": [
+    "CodeProofTheArena",
+    "GasStationManager/CodeProofTheArena"
+  ]
+}

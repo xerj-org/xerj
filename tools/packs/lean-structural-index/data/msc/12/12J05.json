@@ -1,0 +1,14 @@
+{
+  "id": "msc:12J05",
+  "name": "12J05 Normed fields",
+  "code": "12J05",
+  "level": "five",
+  "parent": "12Jxx",
+  "top": "12",
+  "text": "Normed fields",
+  "description": "Normed fields",
+  "body": "12J05\nNormed fields\nNormed fields",
+  "defs": [
+    "12J05"
+  ]
+}

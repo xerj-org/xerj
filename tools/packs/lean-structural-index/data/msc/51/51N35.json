@@ -1,0 +1,14 @@
+{
+  "id": "msc:51N35",
+  "name": "51N35 Questions of classical algebraic geometry",
+  "code": "51N35",
+  "level": "five",
+  "parent": "51Nxx",
+  "top": "51",
+  "text": "Questions of classical algebraic geometry",
+  "description": "Questions of classical algebraic geometry [See also 14Nxx]",
+  "body": "51N35\nQuestions of classical algebraic geometry\nQuestions of classical algebraic geometry [See also 14Nxx]",
+  "defs": [
+    "51N35"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:20M14",
+  "name": "20M14 Commutative semigroups",
+  "code": "20M14",
+  "level": "five",
+  "parent": "20Mxx",
+  "top": "20",
+  "text": "Commutative semigroups",
+  "description": "Commutative semigroups",
+  "body": "20M14\nCommutative semigroups\nCommutative semigroups",
+  "defs": [
+    "20M14"
+  ]
+}

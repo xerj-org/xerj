@@ -1,0 +1,14 @@
+{
+  "id": "msc:14G35",
+  "name": "14G35 Modular and Shimura varieties",
+  "code": "14G35",
+  "level": "five",
+  "parent": "14Gxx",
+  "top": "14",
+  "text": "Modular and Shimura varieties",
+  "description": "Modular and Shimura varieties [See also 11F41, 11F46, 11G18]",
+  "body": "14G35\nModular and Shimura varieties\nModular and Shimura varieties [See also 11F41, 11F46, 11G18]",
+  "defs": [
+    "14G35"
+  ]
+}

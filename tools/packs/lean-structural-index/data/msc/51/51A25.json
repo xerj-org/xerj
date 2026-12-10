@@ -1,0 +1,14 @@
+{
+  "id": "msc:51A25",
+  "name": "51A25 Algebraization in linear incidence geometry",
+  "code": "51A25",
+  "level": "five",
+  "parent": "51Axx",
+  "top": "51",
+  "text": "Algebraization in linear incidence geometry",
+  "description": "Algebraization in linear incidence geometry [See also 12Kxx, 20N05]",
+  "body": "51A25\nAlgebraization in linear incidence geometry\nAlgebraization in linear incidence geometry [See also 12Kxx, 20N05]",
+  "defs": [
+    "51A25"
+  ]
+}

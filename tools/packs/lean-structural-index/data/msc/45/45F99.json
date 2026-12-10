@@ -1,0 +1,14 @@
+{
+  "id": "msc:45F99",
+  "name": "45F99 Systems of linear integral equations",
+  "code": "45F99",
+  "level": "five",
+  "parent": "45Fxx",
+  "top": "45",
+  "text": "Systems of linear integral equations",
+  "description": "None of the above, but in this section",
+  "body": "45F99\nSystems of linear integral equations\nNone of the above, but in this section",
+  "defs": [
+    "45F99"
+  ]
+}

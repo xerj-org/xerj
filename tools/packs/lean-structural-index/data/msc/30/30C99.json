@@ -1,0 +1,14 @@
+{
+  "id": "msc:30C99",
+  "name": "30C99 Geometric function theory",
+  "code": "30C99",
+  "level": "five",
+  "parent": "30Cxx",
+  "top": "30",
+  "text": "Geometric function theory",
+  "description": "None of the above, but in this section",
+  "body": "30C99\nGeometric function theory\nNone of the above, but in this section",
+  "defs": [
+    "30C99"
+  ]
+}

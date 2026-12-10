@@ -1,0 +1,14 @@
+{
+  "id": "msc:90B40",
+  "name": "90B40 Search theory",
+  "code": "90B40",
+  "level": "five",
+  "parent": "90Bxx",
+  "top": "90",
+  "text": "Search theory",
+  "description": "Search theory",
+  "body": "90B40\nSearch theory\nSearch theory",
+  "defs": [
+    "90B40"
+  ]
+}

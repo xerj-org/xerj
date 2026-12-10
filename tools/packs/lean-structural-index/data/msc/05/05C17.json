@@ -1,0 +1,14 @@
+{
+  "id": "msc:05C17",
+  "name": "05C17 Perfect graphs",
+  "code": "05C17",
+  "level": "five",
+  "parent": "05Cxx",
+  "top": "05",
+  "text": "Perfect graphs",
+  "description": "Perfect graphs",
+  "body": "05C17\nPerfect graphs\nPerfect graphs",
+  "defs": [
+    "05C17"
+  ]
+}

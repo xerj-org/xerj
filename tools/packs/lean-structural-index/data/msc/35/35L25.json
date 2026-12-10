@@ -1,0 +1,14 @@
+{
+  "id": "msc:35L25",
+  "name": "35L25 Higher-order hyperbolic equations",
+  "code": "35L25",
+  "level": "five",
+  "parent": "35Lxx",
+  "top": "35",
+  "text": "Higher-order hyperbolic equations",
+  "description": "Higher-order hyperbolic equations",
+  "body": "35L25\nHigher-order hyperbolic equations\nHigher-order hyperbolic equations",
+  "defs": [
+    "35L25"
+  ]
+}

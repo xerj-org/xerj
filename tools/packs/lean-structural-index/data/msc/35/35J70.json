@@ -1,0 +1,14 @@
+{
+  "id": "msc:35J70",
+  "name": "35J70 Degenerate elliptic equations",
+  "code": "35J70",
+  "level": "five",
+  "parent": "35Jxx",
+  "top": "35",
+  "text": "Degenerate elliptic equations",
+  "description": "Degenerate elliptic equations",
+  "body": "35J70\nDegenerate elliptic equations\nDegenerate elliptic equations",
+  "defs": [
+    "35J70"
+  ]
+}

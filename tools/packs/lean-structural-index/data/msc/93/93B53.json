@@ -1,0 +1,14 @@
+{
+  "id": "msc:93B53",
+  "name": "93B53 Observers",
+  "code": "93B53",
+  "level": "five",
+  "parent": "93Bxx",
+  "top": "93",
+  "text": "Observers",
+  "description": "Observers",
+  "body": "93B53\nObservers\nObservers",
+  "defs": [
+    "93B53"
+  ]
+}

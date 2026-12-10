@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:alok/MusicNotation",
+  "name": "MusicNotation",
+  "owner": "alok",
+  "full_name": "alok/MusicNotation",
+  "repo_url": "https://github.com/alok/MusicNotation",
+  "git_url": "https://github.com/alok/MusicNotation",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Pure functional music notation system in Lean 4 with Unicode visualization",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2025-03-31T08:20:13Z",
+  "updated_at_text": "updated=2026-01-02T18:10:33Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4-nightly:nightly-2025-03-30",
+  "revision": "5874f66f9a4190b50e8a270806cb328aa2bbf4fd",
+  "dependencies": [
+    "LeanSearchClient@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "MusicNotation\nalok/MusicNotation\nPure functional music notation system in Lean 4 with Unicode visualization\nlicense Apache-2.0\ntoolchain leanprover/lean4-nightly:nightly-2025-03-30\nrepo https://github.com/alok/MusicNotation\nkeywords \nmsc \ndependencies LeanSearchClient@0.0.0\nstars stars=2\nupdated updated=2026-01-02T18:10:33Z",
+  "defs": [
+    "MusicNotation",
+    "alok/MusicNotation"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:47A05",
+  "name": "47A05 General (adjoints, conjugates, products, inverses, domains, ranges, etc.)",
+  "code": "47A05",
+  "level": "five",
+  "parent": "47Axx",
+  "top": "47",
+  "text": "General (adjoints, conjugates, products, inverses, domains, ranges, etc.)",
+  "description": "General (adjoints, conjugates, products, inverses, domains, ranges, etc.)",
+  "body": "47A05\nGeneral (adjoints, conjugates, products, inverses, domains, ranges, etc.)\nGeneral (adjoints, conjugates, products, inverses, domains, ranges, etc.)",
+  "defs": [
+    "47A05"
+  ]
+}

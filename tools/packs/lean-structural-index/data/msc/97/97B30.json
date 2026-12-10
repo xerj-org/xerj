@@ -1,0 +1,14 @@
+{
+  "id": "msc:97B30",
+  "name": "97B30 Educational policy for vocational education",
+  "code": "97B30",
+  "level": "five",
+  "parent": "97Bxx",
+  "top": "97",
+  "text": "Educational policy for vocational education",
+  "description": "Educational policy for vocational education",
+  "body": "97B30\nEducational policy for vocational education\nEducational policy for vocational education",
+  "defs": [
+    "97B30"
+  ]
+}

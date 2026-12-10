@@ -1,0 +1,14 @@
+{
+  "id": "msc:32A10",
+  "name": "32A10 Holomorphic functions of several complex variables",
+  "code": "32A10",
+  "level": "five",
+  "parent": "32Axx",
+  "top": "32",
+  "text": "Holomorphic functions of several complex variables",
+  "description": "Holomorphic functions of several complex variables",
+  "body": "32A10\nHolomorphic functions of several complex variables\nHolomorphic functions of several complex variables",
+  "defs": [
+    "32A10"
+  ]
+}

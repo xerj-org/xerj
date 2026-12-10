@@ -1,0 +1,14 @@
+{
+  "id": "msc:43A45",
+  "name": "43A45 Spectral synthesis on groups, semigroups, etc.",
+  "code": "43A45",
+  "level": "five",
+  "parent": "43Axx",
+  "top": "43",
+  "text": "Spectral synthesis on groups, semigroups, etc.",
+  "description": "Spectral synthesis on groups, semigroups, etc.",
+  "body": "43A45\nSpectral synthesis on groups, semigroups, etc.\nSpectral synthesis on groups, semigroups, etc.",
+  "defs": [
+    "43A45"
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "id": "reservoir:PierreSenellart/provenance",
+  "name": "provenance",
+  "owner": "PierreSenellart",
+  "full_name": "PierreSenellart/provenance",
+  "repo_url": "https://github.com/PierreSenellart/provenance-lean",
+  "git_url": "https://github.com/PierreSenellart/provenance-lean",
+  "default_branch": "main",
+  "homepage": "https://provsql.org/lean-docs/Provenance.html",
+  "description": "Database provenance in Lean 4: the semiring framework, an annotated relational algebra with difference and aggregation, ProvSQL's provenance-aware query rewriting, and HAVING provenance",
+  "package_license": "MIT",
+  "version_license": "MIT",
+  "stars_text": "stars=18",
+  "created_at_text": "created=2025-05-05T17:11:51Z",
+  "updated_at_text": "updated=2026-11-27T07:47:02Z",
+  "keywords": [
+    "provenance",
+    "semirings",
+    "databases",
+    "relational algebra",
+    "probabilistic databases",
+    "ProvSQL"
+  ],
+  "version": "1.4.0",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "revision": "e129074e768f217dda611fda43fb47741d868af1",
+  "dependencies": [
+    "descriptive-complexity@0.0.0",
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "provenance\nPierreSenellart/provenance\nDatabase provenance in Lean 4: the semiring framework, an annotated relational algebra with difference and aggregation, ProvSQL's provenance-aware query rewriting, and HAVING provenance\nlicense MIT\ntoolchain leanprover/lean4:v4.36.0\nrepo https://github.com/PierreSenellart/provenance-lean\nkeywords provenance semirings databases relational algebra probabilistic databases ProvSQL\nmsc \ndependencies descriptive-complexity@0.0.0 leanprover-community/mathlib@0.0.0\nstars stars=18\nupdated updated=2026-11-27T07:47:02Z",
+  "defs": [
+    "provenance",
+    "PierreSenellart/provenance"
+  ]
+}

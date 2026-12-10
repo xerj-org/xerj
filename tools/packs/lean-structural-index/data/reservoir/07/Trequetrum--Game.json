@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:Trequetrum/Game",
+  "name": "Game",
+  "owner": "Trequetrum",
+  "full_name": "Trequetrum/Game",
+  "repo_url": "https://github.com/Trequetrum/lean4game-logic",
+  "git_url": "https://github.com/Trequetrum/lean4game-logic",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Make/Encode some basic logic puzzles",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=22",
+  "created_at_text": "created=2023-11-07T23:01:02Z",
+  "updated_at_text": "updated=2026-11-10T12:41:24Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.7.0",
+  "revision": "40ceec5f3ca5dce6cec2800b8f5e4927631ca2da",
+  "dependencies": [
+    "GameServer@0.0.0",
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=7",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Game\nTrequetrum/Game\nMake/Encode some basic logic puzzles\nlicense MIT\ntoolchain leanprover/lean4:v4.7.0\nrepo https://github.com/Trequetrum/lean4game-logic\nkeywords \nmsc \ndependencies GameServer@0.0.0 mathlib@0.0.0\nstars stars=22\nupdated updated=2026-11-10T12:41:24Z",
+  "defs": [
+    "Game",
+    "Trequetrum/Game"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:32C36",
+  "name": "32C36 Local cohomology of analytic spaces",
+  "code": "32C36",
+  "level": "five",
+  "parent": "32Cxx",
+  "top": "32",
+  "text": "Local cohomology of analytic spaces",
+  "description": "Local cohomology of analytic spaces",
+  "body": "32C36\nLocal cohomology of analytic spaces\nLocal cohomology of analytic spaces",
+  "defs": [
+    "32C36"
+  ]
+}

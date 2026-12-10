@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:digama0/lean4lean",
+  "name": "lean4lean",
+  "owner": "digama0",
+  "full_name": "digama0/lean4lean",
+  "repo_url": "https://github.com/digama0/lean4lean",
+  "git_url": "https://github.com/digama0/lean4lean",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "Lean 4 kernel / 'external checker' written in Lean 4",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=291",
+  "created_at_text": "created=2023-10-13T02:43:51Z",
+  "updated_at_text": "updated=2026-11-30T06:47:36Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "revision": "23fd0341e823a332ce5df21a1897c8afcbf34471",
+  "dependencies": [
+    "batteries@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "lean4lean\ndigama0/lean4lean\nLean 4 kernel / 'external checker' written in Lean 4\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.36.0\nrepo https://github.com/digama0/lean4lean\nkeywords \nmsc \ndependencies batteries@0.0.0\nstars stars=291\nupdated updated=2026-11-30T06:47:36Z",
+  "defs": [
+    "lean4lean",
+    "digama0/lean4lean"
+  ]
+}

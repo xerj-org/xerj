@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:bjoernkjoshanssen/math654",
+  "name": "math654",
+  "owner": "bjoernkjoshanssen",
+  "full_name": "bjoernkjoshanssen/math654",
+  "repo_url": "https://github.com/bjoernkjoshanssen/math654",
+  "git_url": "https://github.com/bjoernkjoshanssen/math654",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Homework and lecture notes from Math 654, Fall 2022",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=3",
+  "created_at_text": "created=2022-11-07T22:02:37Z",
+  "updated_at_text": "updated=2026-01-22T07:28:25Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.27.0-rc1",
+  "revision": "208ae783f83a648220321632b61501b0564032ab",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "math654\nbjoernkjoshanssen/math654\nHomework and lecture notes from Math 654, Fall 2022\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.27.0-rc1\nrepo https://github.com/bjoernkjoshanssen/math654\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=3\nupdated updated=2026-01-22T07:28:25Z",
+  "defs": [
+    "math654",
+    "bjoernkjoshanssen/math654"
+  ]
+}

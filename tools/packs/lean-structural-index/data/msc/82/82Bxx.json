@@ -1,0 +1,14 @@
+{
+  "id": "msc:82Bxx",
+  "name": "82Bxx Equilibrium statistical mechanics",
+  "code": "82Bxx",
+  "level": "three",
+  "parent": "82-XX",
+  "top": "82",
+  "text": "Equilibrium statistical mechanics",
+  "description": "Equilibrium statistical mechanics",
+  "body": "82Bxx\nEquilibrium statistical mechanics\nEquilibrium statistical mechanics",
+  "defs": [
+    "82Bxx"
+  ]
+}

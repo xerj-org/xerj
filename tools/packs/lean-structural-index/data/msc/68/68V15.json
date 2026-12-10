@@ -1,0 +1,14 @@
+{
+  "id": "msc:68V15",
+  "name": "68V15 Theorem proving (automated and interactive theorem provers, deduction, resolution, etc.)",
+  "code": "68V15",
+  "level": "five",
+  "parent": "68Vxx",
+  "top": "68",
+  "text": "Theorem proving (automated and interactive theorem provers, deduction, resolution, etc.)",
+  "description": "Theorem proving (automated and interactive theorem provers, deduction, resolution, etc.) [See also 03B35]",
+  "body": "68V15\nTheorem proving (automated and interactive theorem provers, deduction, resolution, etc.)\nTheorem proving (automated and interactive theorem provers, deduction, resolution, etc.) [See also 03B35]",
+  "defs": [
+    "68V15"
+  ]
+}

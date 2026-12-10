@@ -1,0 +1,14 @@
+{
+  "id": "msc:11P81",
+  "name": "11P81 Elementary theory of partitions",
+  "code": "11P81",
+  "level": "five",
+  "parent": "11Pxx",
+  "top": "11",
+  "text": "Elementary theory of partitions",
+  "description": "Elementary theory of partitions [See also 05A17]",
+  "body": "11P81\nElementary theory of partitions\nElementary theory of partitions [See also 05A17]",
+  "defs": [
+    "11P81"
+  ]
+}

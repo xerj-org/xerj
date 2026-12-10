@@ -1,0 +1,14 @@
+{
+  "id": "msc:93Cxx",
+  "name": "93Cxx Model systems in control theory",
+  "code": "93Cxx",
+  "level": "three",
+  "parent": "93-XX",
+  "top": "93",
+  "text": "Model systems in control theory",
+  "description": "Model systems in control theory",
+  "body": "93Cxx\nModel systems in control theory\nModel systems in control theory",
+  "defs": [
+    "93Cxx"
+  ]
+}

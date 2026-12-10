@@ -1,0 +1,14 @@
+{
+  "id": "msc:05C12",
+  "name": "05C12 Distance in graphs",
+  "code": "05C12",
+  "level": "five",
+  "parent": "05Cxx",
+  "top": "05",
+  "text": "Distance in graphs",
+  "description": "Distance in graphs",
+  "body": "05C12\nDistance in graphs\nDistance in graphs",
+  "defs": [
+    "05C12"
+  ]
+}

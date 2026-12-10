@@ -1,0 +1,14 @@
+{
+  "id": "msc:62Cxx",
+  "name": "62Cxx Statistical decision theory",
+  "code": "62Cxx",
+  "level": "three",
+  "parent": "62-XX",
+  "top": "62",
+  "text": "Statistical decision theory",
+  "description": "Statistical decision theory [See also 90B50, 91B06] \\{For game theory, see 91A35\\}",
+  "body": "62Cxx\nStatistical decision theory\nStatistical decision theory [See also 90B50, 91B06] \\{For game theory, see 91A35\\}",
+  "defs": [
+    "62Cxx"
+  ]
+}

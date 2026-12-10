@@ -1,0 +1,14 @@
+{
+  "id": "msc:47G10",
+  "name": "47G10 Integral operators",
+  "code": "47G10",
+  "level": "five",
+  "parent": "47Gxx",
+  "top": "47",
+  "text": "Integral operators",
+  "description": "Integral operators [See also 45P05]",
+  "body": "47G10\nIntegral operators\nIntegral operators [See also 45P05]",
+  "defs": [
+    "47G10"
+  ]
+}

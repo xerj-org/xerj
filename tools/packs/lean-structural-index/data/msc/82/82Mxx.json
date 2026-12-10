@@ -1,0 +1,14 @@
+{
+  "id": "msc:82Mxx",
+  "name": "82Mxx Basic methods in statistical mechanics",
+  "code": "82Mxx",
+  "level": "three",
+  "parent": "82-XX",
+  "top": "82",
+  "text": "Basic methods in statistical mechanics",
+  "description": "Basic methods in statistical mechanics [See also 65-XX]",
+  "body": "82Mxx\nBasic methods in statistical mechanics\nBasic methods in statistical mechanics [See also 65-XX]",
+  "defs": [
+    "82Mxx"
+  ]
+}

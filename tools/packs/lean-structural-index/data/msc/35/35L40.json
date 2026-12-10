@@ -1,0 +1,14 @@
+{
+  "id": "msc:35L40",
+  "name": "35L40 First-order hyperbolic systems",
+  "code": "35L40",
+  "level": "five",
+  "parent": "35Lxx",
+  "top": "35",
+  "text": "First-order hyperbolic systems",
+  "description": "First-order hyperbolic systems",
+  "body": "35L40\nFirst-order hyperbolic systems\nFirst-order hyperbolic systems",
+  "defs": [
+    "35L40"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:74G05",
+  "name": "74G05 Explicit solutions of equilibrium problems in solid mechanics",
+  "code": "74G05",
+  "level": "five",
+  "parent": "74Gxx",
+  "top": "74",
+  "text": "Explicit solutions of equilibrium problems in solid mechanics",
+  "description": "Explicit solutions of equilibrium problems in solid mechanics",
+  "body": "74G05\nExplicit solutions of equilibrium problems in solid mechanics\nExplicit solutions of equilibrium problems in solid mechanics",
+  "defs": [
+    "74G05"
+  ]
+}

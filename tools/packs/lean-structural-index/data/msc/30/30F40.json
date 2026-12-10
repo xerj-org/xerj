@@ -1,0 +1,14 @@
+{
+  "id": "msc:30F40",
+  "name": "30F40 Kleinian groups (aspects of compact Riemann surfaces and uniformization)",
+  "code": "30F40",
+  "level": "five",
+  "parent": "30Fxx",
+  "top": "30",
+  "text": "Kleinian groups (aspects of compact Riemann surfaces and uniformization)",
+  "description": "Kleinian groups (aspects of compact Riemann surfaces and uniformization) [See also 20H10]",
+  "body": "30F40\nKleinian groups (aspects of compact Riemann surfaces and uniformization)\nKleinian groups (aspects of compact Riemann surfaces and uniformization) [See also 20H10]",
+  "defs": [
+    "30F40"
+  ]
+}

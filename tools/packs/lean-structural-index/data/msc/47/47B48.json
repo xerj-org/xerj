@@ -1,0 +1,14 @@
+{
+  "id": "msc:47B48",
+  "name": "47B48 Linear operators on Banach algebras",
+  "code": "47B48",
+  "level": "five",
+  "parent": "47Bxx",
+  "top": "47",
+  "text": "Linear operators on Banach algebras",
+  "description": "Linear operators on Banach algebras",
+  "body": "47B48\nLinear operators on Banach algebras\nLinear operators on Banach algebras",
+  "defs": [
+    "47B48"
+  ]
+}

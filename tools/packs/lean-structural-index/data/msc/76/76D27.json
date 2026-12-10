@@ -1,0 +1,14 @@
+{
+  "id": "msc:76D27",
+  "name": "76D27 Other free boundary flows; Hele-Shaw flows",
+  "code": "76D27",
+  "level": "five",
+  "parent": "76Dxx",
+  "top": "76",
+  "text": "Other free boundary flows; Hele-Shaw flows",
+  "description": "Other free boundary flows; Hele-Shaw flows",
+  "body": "76D27\nOther free boundary flows; Hele-Shaw flows\nOther free boundary flows; Hele-Shaw flows",
+  "defs": [
+    "76D27"
+  ]
+}

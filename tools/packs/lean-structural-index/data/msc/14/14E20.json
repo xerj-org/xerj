@@ -1,0 +1,14 @@
+{
+  "id": "msc:14E20",
+  "name": "14E20 Coverings in algebraic geometry",
+  "code": "14E20",
+  "level": "five",
+  "parent": "14Exx",
+  "top": "14",
+  "text": "Coverings in algebraic geometry",
+  "description": "Coverings in algebraic geometry [See also 14H30]",
+  "body": "14E20\nCoverings in algebraic geometry\nCoverings in algebraic geometry [See also 14H30]",
+  "defs": [
+    "14E20"
+  ]
+}

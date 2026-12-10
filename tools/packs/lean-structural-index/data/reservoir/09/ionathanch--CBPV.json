@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:ionathanch/CBPV",
+  "name": "CBPV",
+  "owner": "ionathanch",
+  "full_name": "ionathanch/CBPV",
+  "repo_url": "https://github.com/ionathanch/CBPV",
+  "git_url": "https://github.com/ionathanch/CBPV",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Lean 4 mechanization of assorted CBPV metatheory.",
+  "package_license": "Zlib",
+  "version_license": "",
+  "stars_text": "stars=5",
+  "created_at_text": "created=2025-07-03T23:48:55Z",
+  "updated_at_text": "updated=2026-09-03T19:59:30Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.28.0",
+  "revision": "d1f50090f695720e4952154849e5c2ed968d82f1",
+  "dependencies": [
+    "ionathanch/MutualInduction@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "CBPV\nionathanch/CBPV\nLean 4 mechanization of assorted CBPV metatheory.\nlicense Zlib\ntoolchain leanprover/lean4:v4.28.0\nrepo https://github.com/ionathanch/CBPV\nkeywords \nmsc \ndependencies ionathanch/MutualInduction@0.0.0\nstars stars=5\nupdated updated=2026-09-03T19:59:30Z",
+  "defs": [
+    "CBPV",
+    "ionathanch/CBPV"
+  ]
+}

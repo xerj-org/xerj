@@ -1,0 +1,14 @@
+{
+  "id": "msc:05C65",
+  "name": "05C65 Hypergraphs",
+  "code": "05C65",
+  "level": "five",
+  "parent": "05Cxx",
+  "top": "05",
+  "text": "Hypergraphs",
+  "description": "Hypergraphs",
+  "body": "05C65\nHypergraphs\nHypergraphs",
+  "defs": [
+    "05C65"
+  ]
+}

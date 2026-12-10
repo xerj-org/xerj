@@ -1,0 +1,14 @@
+{
+  "id": "msc:74F05",
+  "name": "74F05 Thermal effects in solid mechanics",
+  "code": "74F05",
+  "level": "five",
+  "parent": "74Fxx",
+  "top": "74",
+  "text": "Thermal effects in solid mechanics",
+  "description": "Thermal effects in solid mechanics",
+  "body": "74F05\nThermal effects in solid mechanics\nThermal effects in solid mechanics",
+  "defs": [
+    "74F05"
+  ]
+}

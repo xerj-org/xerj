@@ -1,0 +1,14 @@
+{
+  "id": "msc:05D10",
+  "name": "05D10 Ramsey theory",
+  "code": "05D10",
+  "level": "five",
+  "parent": "05Dxx",
+  "top": "05",
+  "text": "Ramsey theory",
+  "description": "Ramsey theory [See also 05C55]",
+  "body": "05D10\nRamsey theory\nRamsey theory [See also 05C55]",
+  "defs": [
+    "05D10"
+  ]
+}

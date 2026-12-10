@@ -1,0 +1,14 @@
+{
+  "id": "msc:92C75",
+  "name": "92C75 Biotechnology",
+  "code": "92C75",
+  "level": "five",
+  "parent": "92Cxx",
+  "top": "92",
+  "text": "Biotechnology",
+  "description": "Biotechnology",
+  "body": "92C75\nBiotechnology\nBiotechnology",
+  "defs": [
+    "92C75"
+  ]
+}

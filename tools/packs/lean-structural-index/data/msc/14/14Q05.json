@@ -1,0 +1,14 @@
+{
+  "id": "msc:14Q05",
+  "name": "14Q05 Computational aspects of algebraic curves",
+  "code": "14Q05",
+  "level": "five",
+  "parent": "14Qxx",
+  "top": "14",
+  "text": "Computational aspects of algebraic curves",
+  "description": "Computational aspects of algebraic curves [See also 14Hxx]",
+  "body": "14Q05\nComputational aspects of algebraic curves\nComputational aspects of algebraic curves [See also 14Hxx]",
+  "defs": [
+    "14Q05"
+  ]
+}

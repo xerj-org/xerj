@@ -1,0 +1,14 @@
+{
+  "id": "msc:49Lxx",
+  "name": "49Lxx Hamilton-Jacobi theories",
+  "code": "49Lxx",
+  "level": "three",
+  "parent": "49-XX",
+  "top": "49",
+  "text": "Hamilton-Jacobi theories",
+  "description": "Hamilton-Jacobi theories [See also 70H20, 35F21]",
+  "body": "49Lxx\nHamilton-Jacobi theories\nHamilton-Jacobi theories [See also 70H20, 35F21]",
+  "defs": [
+    "49Lxx"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:oOo0oOo/paranoia",
+  "name": "paranoia",
+  "owner": "oOo0oOo",
+  "full_name": "oOo0oOo/paranoia",
+  "repo_url": "https://github.com/oOo0oOo/LeanParanoia",
+  "git_url": "https://github.com/oOo0oOo/LeanParanoia",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Lean 4 proof verification without reference",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=5",
+  "created_at_text": "created=2025-10-31T11:59:26Z",
+  "updated_at_text": "updated=2026-03-24T18:43:22Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.25.0",
+  "revision": "11c2385ade3cc417d69ce837bfda9d2c5b1d61ab",
+  "dependencies": [
+    "lean4checker@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "paranoia\noOo0oOo/paranoia\nLean 4 proof verification without reference\nlicense MIT\ntoolchain leanprover/lean4:v4.25.0\nrepo https://github.com/oOo0oOo/LeanParanoia\nkeywords \nmsc \ndependencies lean4checker@0.0.0\nstars stars=5\nupdated updated=2026-03-24T18:43:22Z",
+  "defs": [
+    "paranoia",
+    "oOo0oOo/paranoia"
+  ]
+}

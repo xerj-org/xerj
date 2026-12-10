@@ -1,0 +1,14 @@
+{
+  "id": "msc:53C99",
+  "name": "53C99 Global differential geometry",
+  "code": "53C99",
+  "level": "five",
+  "parent": "53Cxx",
+  "top": "53",
+  "text": "Global differential geometry",
+  "description": "None of the above, but in this section",
+  "body": "53C99\nGlobal differential geometry\nNone of the above, but in this section",
+  "defs": [
+    "53C99"
+  ]
+}

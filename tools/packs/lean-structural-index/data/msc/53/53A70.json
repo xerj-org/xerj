@@ -1,0 +1,14 @@
+{
+  "id": "msc:53A70",
+  "name": "53A70 Discrete differential geometry",
+  "code": "53A70",
+  "level": "five",
+  "parent": "53Axx",
+  "top": "53",
+  "text": "Discrete differential geometry",
+  "description": "Discrete differential geometry",
+  "body": "53A70\nDiscrete differential geometry\nDiscrete differential geometry",
+  "defs": [
+    "53A70"
+  ]
+}

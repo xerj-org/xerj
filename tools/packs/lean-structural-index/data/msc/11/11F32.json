@@ -1,0 +1,14 @@
+{
+  "id": "msc:11F32",
+  "name": "11F32 Modular correspondences, etc.",
+  "code": "11F32",
+  "level": "five",
+  "parent": "11Fxx",
+  "top": "11",
+  "text": "Modular correspondences, etc.",
+  "description": "Modular correspondences, etc.",
+  "body": "11F32\nModular correspondences, etc.\nModular correspondences, etc.",
+  "defs": [
+    "11F32"
+  ]
+}

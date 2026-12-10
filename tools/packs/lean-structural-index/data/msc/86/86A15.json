@@ -1,0 +1,14 @@
+{
+  "id": "msc:86A15",
+  "name": "86A15 Seismology (including tsunami modeling), earthquakes",
+  "code": "86A15",
+  "level": "five",
+  "parent": "86Axx",
+  "top": "86",
+  "text": "Seismology (including tsunami modeling), earthquakes",
+  "description": "Seismology (including tsunami modeling), earthquakes",
+  "body": "86A15\nSeismology (including tsunami modeling), earthquakes\nSeismology (including tsunami modeling), earthquakes",
+  "defs": [
+    "86A15"
+  ]
+}

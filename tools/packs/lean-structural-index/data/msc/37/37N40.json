@@ -1,0 +1,14 @@
+{
+  "id": "msc:37N40",
+  "name": "37N40 Dynamical systems in optimization and economics",
+  "code": "37N40",
+  "level": "five",
+  "parent": "37Nxx",
+  "top": "37",
+  "text": "Dynamical systems in optimization and economics",
+  "description": "Dynamical systems in optimization and economics [See also 90-XX, 91-XX]",
+  "body": "37N40\nDynamical systems in optimization and economics\nDynamical systems in optimization and economics [See also 90-XX, 91-XX]",
+  "defs": [
+    "37N40"
+  ]
+}

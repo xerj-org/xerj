@@ -1,0 +1,14 @@
+{
+  "id": "msc:33F05",
+  "name": "33F05 Numerical approximation and evaluation of special functions",
+  "code": "33F05",
+  "level": "five",
+  "parent": "33Fxx",
+  "top": "33",
+  "text": "Numerical approximation and evaluation of special functions",
+  "description": "Numerical approximation and evaluation of special functions [See also 65D20]",
+  "body": "33F05\nNumerical approximation and evaluation of special functions\nNumerical approximation and evaluation of special functions [See also 65D20]",
+  "defs": [
+    "33F05"
+  ]
+}

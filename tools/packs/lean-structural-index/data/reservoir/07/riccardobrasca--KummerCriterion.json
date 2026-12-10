@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:riccardobrasca/KummerCriterion",
+  "name": "KummerCriterion",
+  "owner": "riccardobrasca",
+  "full_name": "riccardobrasca/KummerCriterion",
+  "repo_url": "https://github.com/riccardobrasca/KummerCriterion",
+  "git_url": "https://github.com/riccardobrasca/KummerCriterion",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "Proof of Kummer's criterion for regularity of a prime in Lean",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=3",
+  "created_at_text": "created=2026-06-02T12:32:43Z",
+  "updated_at_text": "updated=2026-09-01T16:09:55Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.34.0-rc2",
+  "revision": "972cab3c64ec7f9fdc889efb33f792ed12fc13cb",
+  "dependencies": [
+    "checkdecls@0.0.0",
+    "doc-gen4@0.0.0",
+    "flt-regular@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=13",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "KummerCriterion\nriccardobrasca/KummerCriterion\nProof of Kummer's criterion for regularity of a prime in Lean\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.34.0-rc2\nrepo https://github.com/riccardobrasca/KummerCriterion\nkeywords \nmsc \ndependencies checkdecls@0.0.0 doc-gen4@0.0.0 flt-regular@0.0.0\nstars stars=3\nupdated updated=2026-09-01T16:09:55Z",
+  "defs": [
+    "KummerCriterion",
+    "riccardobrasca/KummerCriterion"
+  ]
+}

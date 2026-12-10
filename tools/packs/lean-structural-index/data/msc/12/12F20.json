@@ -1,0 +1,14 @@
+{
+  "id": "msc:12F20",
+  "name": "12F20 Transcendental field extensions",
+  "code": "12F20",
+  "level": "five",
+  "parent": "12Fxx",
+  "top": "12",
+  "text": "Transcendental field extensions",
+  "description": "Transcendental field extensions",
+  "body": "12F20\nTranscendental field extensions\nTranscendental field extensions",
+  "defs": [
+    "12F20"
+  ]
+}

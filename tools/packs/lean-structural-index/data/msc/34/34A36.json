@@ -1,0 +1,14 @@
+{
+  "id": "msc:34A36",
+  "name": "34A36 Discontinuous ordinary differential equations",
+  "code": "34A36",
+  "level": "five",
+  "parent": "34Axx",
+  "top": "34",
+  "text": "Discontinuous ordinary differential equations",
+  "description": "Discontinuous ordinary differential equations",
+  "body": "34A36\nDiscontinuous ordinary differential equations\nDiscontinuous ordinary differential equations",
+  "defs": [
+    "34A36"
+  ]
+}

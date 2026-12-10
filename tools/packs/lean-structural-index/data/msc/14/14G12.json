@@ -1,0 +1,14 @@
+{
+  "id": "msc:14G12",
+  "name": "14G12 Hasse principle, weak and strong approximation, Brauer-Manin obstruction",
+  "code": "14G12",
+  "level": "five",
+  "parent": "14Gxx",
+  "top": "14",
+  "text": "Hasse principle, weak and strong approximation, Brauer-Manin obstruction",
+  "description": "Hasse principle, weak and strong approximation, Brauer-Manin obstruction [See also 14F22]",
+  "body": "14G12\nHasse principle, weak and strong approximation, Brauer-Manin obstruction\nHasse principle, weak and strong approximation, Brauer-Manin obstruction [See also 14F22]",
+  "defs": [
+    "14G12"
+  ]
+}

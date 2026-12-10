@@ -1,0 +1,14 @@
+{
+  "id": "msc:65N35",
+  "name": "65N35 Spectral, collocation and related methods for boundary value problems involving PDEs",
+  "code": "65N35",
+  "level": "five",
+  "parent": "65Nxx",
+  "top": "65",
+  "text": "Spectral, collocation and related methods for boundary value problems involving PDEs",
+  "description": "Spectral, collocation and related methods for boundary value problems involving PDEs",
+  "body": "65N35\nSpectral, collocation and related methods for boundary value problems involving PDEs\nSpectral, collocation and related methods for boundary value problems involving PDEs",
+  "defs": [
+    "65N35"
+  ]
+}

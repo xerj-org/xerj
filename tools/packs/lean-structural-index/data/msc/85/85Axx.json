@@ -1,0 +1,14 @@
+{
+  "id": "msc:85Axx",
+  "name": "85Axx Astronomy and astrophysics",
+  "code": "85Axx",
+  "level": "three",
+  "parent": "85-XX",
+  "top": "85",
+  "text": "Astronomy and astrophysics",
+  "description": "Astronomy and astrophysics \\{For celestial mechanics, see 70F15\\}",
+  "body": "85Axx\nAstronomy and astrophysics\nAstronomy and astrophysics \\{For celestial mechanics, see 70F15\\}",
+  "defs": [
+    "85Axx"
+  ]
+}

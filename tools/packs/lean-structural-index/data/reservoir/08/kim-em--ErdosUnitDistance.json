@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:kim-em/ErdosUnitDistance",
+  "name": "ErdosUnitDistance",
+  "owner": "kim-em",
+  "full_name": "kim-em/ErdosUnitDistance",
+  "repo_url": "https://github.com/kim-em/erdos-unit-distance",
+  "git_url": "https://github.com/kim-em/erdos-unit-distance",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "Formalization of Alpöge's disproof of the uniform-constant Erdős unit-distance conjecture (companion to mathlib4 branch kim/erdos-unit-distance)",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=7",
+  "created_at_text": "created=2026-06-11T12:05:04Z",
+  "updated_at_text": "updated=2026-08-27T10:35:40Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.32.2",
+  "revision": "d748fd08b40a72f61e982325f2f0599228ca08b3",
+  "dependencies": [
+    "mathlib@0.0.0",
+    "TauCeti@0.0.0",
+    "PrimeNumberTheoremAnd@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=12",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "ErdosUnitDistance\nkim-em/ErdosUnitDistance\nFormalization of Alpöge's disproof of the uniform-constant Erdős unit-distance conjecture (companion to mathlib4 branch kim/erdos-unit-distance)\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.32.2\nrepo https://github.com/kim-em/erdos-unit-distance\nkeywords \nmsc \ndependencies mathlib@0.0.0 TauCeti@0.0.0 PrimeNumberTheoremAnd@0.0.0\nstars stars=7\nupdated updated=2026-08-27T10:35:40Z",
+  "defs": [
+    "ErdosUnitDistance",
+    "kim-em/ErdosUnitDistance"
+  ]
+}

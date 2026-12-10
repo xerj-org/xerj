@@ -1,0 +1,14 @@
+{
+  "id": "msc:32D10",
+  "name": "32D10 Envelopes of holomorphy",
+  "code": "32D10",
+  "level": "five",
+  "parent": "32Dxx",
+  "top": "32",
+  "text": "Envelopes of holomorphy",
+  "description": "Envelopes of holomorphy",
+  "body": "32D10\nEnvelopes of holomorphy\nEnvelopes of holomorphy",
+  "defs": [
+    "32D10"
+  ]
+}

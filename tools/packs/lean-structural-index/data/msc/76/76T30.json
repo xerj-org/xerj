@@ -1,0 +1,14 @@
+{
+  "id": "msc:76T30",
+  "name": "76T30 Three or more component flows",
+  "code": "76T30",
+  "level": "five",
+  "parent": "76Txx",
+  "top": "76",
+  "text": "Three or more component flows",
+  "description": "Three or more component flows",
+  "body": "76T30\nThree or more component flows\nThree or more component flows",
+  "defs": [
+    "76T30"
+  ]
+}

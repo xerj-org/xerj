@@ -1,0 +1,14 @@
+{
+  "id": "msc:93B05",
+  "name": "93B05 Controllability",
+  "code": "93B05",
+  "level": "five",
+  "parent": "93Bxx",
+  "top": "93",
+  "text": "Controllability",
+  "description": "Controllability",
+  "body": "93B05\nControllability\nControllability",
+  "defs": [
+    "93B05"
+  ]
+}

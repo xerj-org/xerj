@@ -1,0 +1,14 @@
+{
+  "id": "msc:57M99",
+  "name": "57M99 General low-dimensional topology",
+  "code": "57M99",
+  "level": "five",
+  "parent": "57Mxx",
+  "top": "57",
+  "text": "General low-dimensional topology",
+  "description": "None of the above, but in this section",
+  "body": "57M99\nGeneral low-dimensional topology\nNone of the above, but in this section",
+  "defs": [
+    "57M99"
+  ]
+}

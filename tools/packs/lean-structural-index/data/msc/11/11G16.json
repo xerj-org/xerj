@@ -1,0 +1,14 @@
+{
+  "id": "msc:11G16",
+  "name": "11G16 Elliptic and modular units",
+  "code": "11G16",
+  "level": "five",
+  "parent": "11Gxx",
+  "top": "11",
+  "text": "Elliptic and modular units",
+  "description": "Elliptic and modular units [See also 11R27]",
+  "body": "11G16\nElliptic and modular units\nElliptic and modular units [See also 11R27]",
+  "defs": [
+    "11G16"
+  ]
+}

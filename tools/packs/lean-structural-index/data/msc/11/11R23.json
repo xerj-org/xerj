@@ -1,0 +1,14 @@
+{
+  "id": "msc:11R23",
+  "name": "11R23 Iwasawa theory",
+  "code": "11R23",
+  "level": "five",
+  "parent": "11Rxx",
+  "top": "11",
+  "text": "Iwasawa theory",
+  "description": "Iwasawa theory",
+  "body": "11R23\nIwasawa theory\nIwasawa theory",
+  "defs": [
+    "11R23"
+  ]
+}

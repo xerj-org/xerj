@@ -1,0 +1,14 @@
+{
+  "id": "msc:35G45",
+  "name": "35G45 Boundary value problems for systems of linear higher-order PDEs",
+  "code": "35G45",
+  "level": "five",
+  "parent": "35Gxx",
+  "top": "35",
+  "text": "Boundary value problems for systems of linear higher-order PDEs",
+  "description": "Boundary value problems for systems of linear higher-order PDEs",
+  "body": "35G45\nBoundary value problems for systems of linear higher-order PDEs\nBoundary value problems for systems of linear higher-order PDEs",
+  "defs": [
+    "35G45"
+  ]
+}

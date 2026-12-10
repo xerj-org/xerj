@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:stormj-UH/SpivakCalculus",
+  "name": "SpivakCalculus",
+  "owner": "stormj-UH",
+  "full_name": "stormj-UH/SpivakCalculus",
+  "repo_url": "https://github.com/stormj-UH/spivak-lean",
+  "git_url": "https://github.com/stormj-UH/spivak-lean",
+  "default_branch": "fourth-edition",
+  "homepage": "",
+  "description": "Michael Spivak's Calculus formalized in Lean 4: every theorem and every problem of all 30 chapters and 9 appendices, in both the 3rd and 4th editions",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=46",
+  "created_at_text": "created=2026-09-26T16:51:42Z",
+  "updated_at_text": "updated=2026-11-09T21:02:58Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.34.0-rc2",
+  "revision": "c24e9fcb7e96873ea9d4769c453be1b3ca48d211",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "SpivakCalculus\nstormj-UH/SpivakCalculus\nMichael Spivak's Calculus formalized in Lean 4: every theorem and every problem of all 30 chapters and 9 appendices, in both the 3rd and 4th editions\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.34.0-rc2\nrepo https://github.com/stormj-UH/spivak-lean\nkeywords \nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=46\nupdated updated=2026-11-09T21:02:58Z",
+  "defs": [
+    "SpivakCalculus",
+    "stormj-UH/SpivakCalculus"
+  ]
+}

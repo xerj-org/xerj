@@ -1,0 +1,14 @@
+{
+  "id": "msc:05C05",
+  "name": "05C05 Trees",
+  "code": "05C05",
+  "level": "five",
+  "parent": "05Cxx",
+  "top": "05",
+  "text": "Trees",
+  "description": "Trees",
+  "body": "05C05\nTrees\nTrees",
+  "defs": [
+    "05C05"
+  ]
+}

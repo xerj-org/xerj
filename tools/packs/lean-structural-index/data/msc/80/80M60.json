@@ -1,0 +1,14 @@
+{
+  "id": "msc:80M60",
+  "name": "80M60 Stochastic analysis in thermodynamics and heat transfer",
+  "code": "80M60",
+  "level": "five",
+  "parent": "80Mxx",
+  "top": "80",
+  "text": "Stochastic analysis in thermodynamics and heat transfer",
+  "description": "Stochastic analysis in thermodynamics and heat transfer",
+  "body": "80M60\nStochastic analysis in thermodynamics and heat transfer\nStochastic analysis in thermodynamics and heat transfer",
+  "defs": [
+    "80M60"
+  ]
+}

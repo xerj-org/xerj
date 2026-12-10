@@ -1,0 +1,14 @@
+{
+  "id": "msc:94A08",
+  "name": "94A08 Image processing (compression, reconstruction, etc.) in information and communication theory",
+  "code": "94A08",
+  "level": "five",
+  "parent": "94Axx",
+  "top": "94",
+  "text": "Image processing (compression, reconstruction, etc.) in information and communication theory",
+  "description": "Image processing (compression, reconstruction, etc.) in information and communication theory [See also 68U10]",
+  "body": "94A08\nImage processing (compression, reconstruction, etc.) in information and communication theory\nImage processing (compression, reconstruction, etc.) in information and communication theory [See also 68U10]",
+  "defs": [
+    "94A08"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:70K75",
+  "name": "70K75 Nonlinear modes",
+  "code": "70K75",
+  "level": "five",
+  "parent": "70Kxx",
+  "top": "70",
+  "text": "Nonlinear modes",
+  "description": "Nonlinear modes",
+  "body": "70K75\nNonlinear modes\nNonlinear modes",
+  "defs": [
+    "70K75"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:54C30",
+  "name": "54C30 Real-valued functions in general topology",
+  "code": "54C30",
+  "level": "five",
+  "parent": "54Cxx",
+  "top": "54",
+  "text": "Real-valued functions in general topology",
+  "description": "Real-valued functions in general topology [See also 26-XX]",
+  "body": "54C30\nReal-valued functions in general topology\nReal-valued functions in general topology [See also 26-XX]",
+  "defs": [
+    "54C30"
+  ]
+}

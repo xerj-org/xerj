@@ -1,0 +1,14 @@
+{
+  "id": "msc:20H20",
+  "name": "20H20 Other matrix groups over fields",
+  "code": "20H20",
+  "level": "five",
+  "parent": "20Hxx",
+  "top": "20",
+  "text": "Other matrix groups over fields",
+  "description": "Other matrix groups over fields",
+  "body": "20H20\nOther matrix groups over fields\nOther matrix groups over fields",
+  "defs": [
+    "20H20"
+  ]
+}

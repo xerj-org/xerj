@@ -1,0 +1,14 @@
+{
+  "id": "msc:52B05",
+  "name": "52B05 Combinatorial properties of polytopes and polyhedra (number of faces, shortest paths, etc.)",
+  "code": "52B05",
+  "level": "five",
+  "parent": "52Bxx",
+  "top": "52",
+  "text": "Combinatorial properties of polytopes and polyhedra (number of faces, shortest paths, etc.)",
+  "description": "Combinatorial properties of polytopes and polyhedra (number of faces, shortest paths, etc.) [See also 05Cxx]",
+  "body": "52B05\nCombinatorial properties of polytopes and polyhedra (number of faces, shortest paths, etc.)\nCombinatorial properties of polytopes and polyhedra (number of faces, shortest paths, etc.) [See also 05Cxx]",
+  "defs": [
+    "52B05"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:74D05",
+  "name": "74D05 Linear constitutive equations for materials with memory",
+  "code": "74D05",
+  "level": "five",
+  "parent": "74Dxx",
+  "top": "74",
+  "text": "Linear constitutive equations for materials with memory",
+  "description": "Linear constitutive equations for materials with memory",
+  "body": "74D05\nLinear constitutive equations for materials with memory\nLinear constitutive equations for materials with memory",
+  "defs": [
+    "74D05"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:54Jxx",
+  "name": "54Jxx Nonstandard topology",
+  "code": "54Jxx",
+  "level": "three",
+  "parent": "54-XX",
+  "top": "54",
+  "text": "Nonstandard topology",
+  "description": "Nonstandard topology [See also 03H05]",
+  "body": "54Jxx\nNonstandard topology\nNonstandard topology [See also 03H05]",
+  "defs": [
+    "54Jxx"
+  ]
+}

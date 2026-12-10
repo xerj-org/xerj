@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:pawelsberg/LeanDirectoryBrowser",
+  "name": "LeanDirectoryBrowser",
+  "owner": "pawelsberg",
+  "full_name": "pawelsberg/LeanDirectoryBrowser",
+  "repo_url": "https://github.com/pawelsberg/lean-directory-browser",
+  "git_url": "https://github.com/pawelsberg/lean-directory-browser",
+  "default_branch": "release/0/7/2/main",
+  "homepage": "",
+  "description": "It is a windows folder explorer written in lean4 (using code-proxy).",
+  "package_license": "LGPL-2.1",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2024-07-31T16:55:02Z",
+  "updated_at_text": "updated=2026-02-01T17:18:28Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:stable",
+  "revision": "5600841d55e4a634102f920ac5da3f65f893f1a7",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "LeanDirectoryBrowser\npawelsberg/LeanDirectoryBrowser\nIt is a windows folder explorer written in lean4 (using code-proxy).\nlicense LGPL-2.1\ntoolchain leanprover/lean4:stable\nrepo https://github.com/pawelsberg/lean-directory-browser\nkeywords \nmsc \ndependencies \nstars stars=2\nupdated updated=2026-02-01T17:18:28Z",
+  "defs": [
+    "LeanDirectoryBrowser",
+    "pawelsberg/LeanDirectoryBrowser"
+  ]
+}

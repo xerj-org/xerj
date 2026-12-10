@@ -1,0 +1,14 @@
+{
+  "id": "msc:94A50",
+  "name": "94A50 Theory of questionnaires",
+  "code": "94A50",
+  "level": "five",
+  "parent": "94Axx",
+  "top": "94",
+  "text": "Theory of questionnaires",
+  "description": "Theory of questionnaires",
+  "body": "94A50\nTheory of questionnaires\nTheory of questionnaires",
+  "defs": [
+    "94A50"
+  ]
+}

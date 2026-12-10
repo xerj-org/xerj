@@ -1,0 +1,14 @@
+{
+  "id": "msc:60J45",
+  "name": "60J45 Probabilistic potential theory",
+  "code": "60J45",
+  "level": "five",
+  "parent": "60Jxx",
+  "top": "60",
+  "text": "Probabilistic potential theory",
+  "description": "Probabilistic potential theory [See also 31Cxx, 31D05]",
+  "body": "60J45\nProbabilistic potential theory\nProbabilistic potential theory [See also 31Cxx, 31D05]",
+  "defs": [
+    "60J45"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:94A12",
+  "name": "94A12 Signal theory (characterization, reconstruction, filtering, etc.)",
+  "code": "94A12",
+  "level": "five",
+  "parent": "94Axx",
+  "top": "94",
+  "text": "Signal theory (characterization, reconstruction, filtering, etc.)",
+  "description": "Signal theory (characterization, reconstruction, filtering, etc.)",
+  "body": "94A12\nSignal theory (characterization, reconstruction, filtering, etc.)\nSignal theory (characterization, reconstruction, filtering, etc.)",
+  "defs": [
+    "94A12"
+  ]
+}

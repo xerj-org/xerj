@@ -1,0 +1,14 @@
+{
+  "id": "msc:80A30",
+  "name": "80A30 Chemical kinetics in thermodynamics and heat transfer",
+  "code": "80A30",
+  "level": "five",
+  "parent": "80Axx",
+  "top": "80",
+  "text": "Chemical kinetics in thermodynamics and heat transfer",
+  "description": "Chemical kinetics in thermodynamics and heat transfer [See also 76V05, 92C45, 92E20]",
+  "body": "80A30\nChemical kinetics in thermodynamics and heat transfer\nChemical kinetics in thermodynamics and heat transfer [See also 76V05, 92C45, 92E20]",
+  "defs": [
+    "80A30"
+  ]
+}

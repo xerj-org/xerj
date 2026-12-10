@@ -1,0 +1,14 @@
+{
+  "id": "msc:37B10",
+  "name": "37B10 Symbolic dynamics",
+  "code": "37B10",
+  "level": "five",
+  "parent": "37Bxx",
+  "top": "37",
+  "text": "Symbolic dynamics",
+  "description": "Symbolic dynamics",
+  "body": "37B10\nSymbolic dynamics\nSymbolic dynamics",
+  "defs": [
+    "37B10"
+  ]
+}

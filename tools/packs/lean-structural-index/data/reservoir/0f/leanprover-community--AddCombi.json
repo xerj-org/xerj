@@ -1,0 +1,37 @@
+{
+  "id": "reservoir:leanprover-community/AddCombi",
+  "name": "AddCombi",
+  "owner": "leanprover-community",
+  "full_name": "leanprover-community/AddCombi",
+  "repo_url": "https://github.com/leanprover-community/add-combi",
+  "git_url": "https://github.com/leanprover-community/add-combi",
+  "default_branch": "master",
+  "homepage": "https://leanprover-community.github.io/add-combi/",
+  "description": "The sublibrary of Mathlib dedicated to additive combinatorics",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=19",
+  "created_at_text": "created=2025-02-04T13:42:41Z",
+  "updated_at_text": "updated=2026-11-28T14:16:11Z",
+  "keywords": [
+    "math",
+    "additive-combinatorics"
+  ],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.37.0-rc1",
+  "revision": "d66459ce4e109313a49af3d99ae77405467e84a6",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "05",
+  "msc_tag_rule": "keyword:additive-combinatorics",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "AddCombi\nleanprover-community/AddCombi\nThe sublibrary of Mathlib dedicated to additive combinatorics\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.37.0-rc1\nrepo https://github.com/leanprover-community/add-combi\nkeywords math additive-combinatorics\nmsc 05\ndependencies mathlib@0.0.0\nstars stars=19\nupdated updated=2026-11-28T14:16:11Z",
+  "defs": [
+    "AddCombi",
+    "leanprover-community/AddCombi"
+  ]
+}

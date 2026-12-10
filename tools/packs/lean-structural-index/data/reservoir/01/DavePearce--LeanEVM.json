@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:DavePearce/LeanEVM",
+  "name": "LeanEVM",
+  "owner": "DavePearce",
+  "full_name": "DavePearce/LeanEVM",
+  "repo_url": "https://github.com/DavePearce/LeanEVM",
+  "git_url": "https://github.com/DavePearce/LeanEVM",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "A toy implementation of the EVM in Lean4.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=10",
+  "created_at_text": "created=2023-09-13T21:50:51Z",
+  "updated_at_text": "updated=2024-05-29T03:24:07Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.8.0-rc2",
+  "revision": "528e59ee754f05195e174599a3ceecdbe7be562a",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "LeanEVM\nDavePearce/LeanEVM\nA toy implementation of the EVM in Lean4.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.8.0-rc2\nrepo https://github.com/DavePearce/LeanEVM\nkeywords \nmsc \ndependencies \nstars stars=10\nupdated updated=2024-05-29T03:24:07Z",
+  "defs": [
+    "LeanEVM",
+    "DavePearce/LeanEVM"
+  ]
+}

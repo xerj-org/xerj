@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:jeswr/RustFFI",
+  "name": "RustFFI",
+  "owner": "jeswr",
+  "full_name": "jeswr/RustFFI",
+  "repo_url": "https://github.com/jeswr/RDF.lean",
+  "git_url": "https://github.com/jeswr/RDF.lean",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "An RDF Library for Lean4",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=8",
+  "created_at_text": "created=2024-02-24T21:30:13Z",
+  "updated_at_text": "updated=2026-02-15T11:14:52Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.6.0-rc1",
+  "revision": "762bdff78f0ee357fe4a5b8f9ca4145621952ee3",
+  "dependencies": [
+    "LeanCopilot@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=2",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "RustFFI\njeswr/RustFFI\nAn RDF Library for Lean4\nlicense MIT\ntoolchain leanprover/lean4:v4.6.0-rc1\nrepo https://github.com/jeswr/RDF.lean\nkeywords \nmsc \ndependencies LeanCopilot@0.0.0\nstars stars=8\nupdated updated=2026-02-15T11:14:52Z",
+  "defs": [
+    "RustFFI",
+    "jeswr/RustFFI"
+  ]
+}

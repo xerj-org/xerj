@@ -1,0 +1,14 @@
+{
+  "id": "msc:68T10",
+  "name": "68T10 Pattern recognition, speech recognition",
+  "code": "68T10",
+  "level": "five",
+  "parent": "68Txx",
+  "top": "68",
+  "text": "Pattern recognition, speech recognition",
+  "description": "Pattern recognition, speech recognition \\{For cluster analysis, see 62H30\\}",
+  "body": "68T10\nPattern recognition, speech recognition\nPattern recognition, speech recognition \\{For cluster analysis, see 62H30\\}",
+  "defs": [
+    "68T10"
+  ]
+}

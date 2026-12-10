@@ -1,0 +1,14 @@
+{
+  "id": "msc:35L77",
+  "name": "35L77 Higher-order quasilinear hyperbolic equations",
+  "code": "35L77",
+  "level": "five",
+  "parent": "35Lxx",
+  "top": "35",
+  "text": "Higher-order quasilinear hyperbolic equations",
+  "description": "Higher-order quasilinear hyperbolic equations",
+  "body": "35L77\nHigher-order quasilinear hyperbolic equations\nHigher-order quasilinear hyperbolic equations",
+  "defs": [
+    "35L77"
+  ]
+}

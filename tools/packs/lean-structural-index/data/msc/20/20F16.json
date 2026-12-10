@@ -1,0 +1,14 @@
+{
+  "id": "msc:20F16",
+  "name": "20F16 Solvable groups, supersolvable groups",
+  "code": "20F16",
+  "level": "five",
+  "parent": "20Fxx",
+  "top": "20",
+  "text": "Solvable groups, supersolvable groups",
+  "description": "Solvable groups, supersolvable groups [See also 20D10]",
+  "body": "20F16\nSolvable groups, supersolvable groups\nSolvable groups, supersolvable groups [See also 20D10]",
+  "defs": [
+    "20F16"
+  ]
+}

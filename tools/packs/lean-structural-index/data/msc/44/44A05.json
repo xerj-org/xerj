@@ -1,0 +1,14 @@
+{
+  "id": "msc:44A05",
+  "name": "44A05 General integral transforms",
+  "code": "44A05",
+  "level": "five",
+  "parent": "44Axx",
+  "top": "44",
+  "text": "General integral transforms",
+  "description": "General integral transforms [See also 42A38]",
+  "body": "44A05\nGeneral integral transforms\nGeneral integral transforms [See also 42A38]",
+  "defs": [
+    "44A05"
+  ]
+}

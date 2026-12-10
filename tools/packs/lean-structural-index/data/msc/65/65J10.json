@@ -1,0 +1,14 @@
+{
+  "id": "msc:65J10",
+  "name": "65J10 Numerical solutions to equations with linear operators",
+  "code": "65J10",
+  "level": "five",
+  "parent": "65Jxx",
+  "top": "65",
+  "text": "Numerical solutions to equations with linear operators",
+  "description": "Numerical solutions to equations with linear operators [do not use 65Fxx]",
+  "body": "65J10\nNumerical solutions to equations with linear operators\nNumerical solutions to equations with linear operators [do not use 65Fxx]",
+  "defs": [
+    "65J10"
+  ]
+}

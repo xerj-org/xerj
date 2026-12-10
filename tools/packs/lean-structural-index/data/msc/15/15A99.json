@@ -1,0 +1,14 @@
+{
+  "id": "msc:15A99",
+  "name": "15A99 Basic linear algebra",
+  "code": "15A99",
+  "level": "five",
+  "parent": "15Axx",
+  "top": "15",
+  "text": "Basic linear algebra",
+  "description": "None of the above, but in this section",
+  "body": "15A99\nBasic linear algebra\nNone of the above, but in this section",
+  "defs": [
+    "15A99"
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "reservoir:apnelson1/Matroid",
+  "name": "Matroid",
+  "owner": "apnelson1",
+  "full_name": "apnelson1/Matroid",
+  "repo_url": "https://github.com/apnelson1/Matroid",
+  "git_url": "https://github.com/apnelson1/Matroid",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=17",
+  "created_at_text": "created=2023-06-26T20:36:09Z",
+  "updated_at_text": "updated=2026-11-27T22:31:54Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.37.0-rc1",
+  "revision": "97c7487eec9864688cee3632e67f6d429b0a8910",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0",
+    "loogle@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Matroid\napnelson1/Matroid\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.37.0-rc1\nrepo https://github.com/apnelson1/Matroid\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0 loogle@0.0.0\nstars stars=17\nupdated updated=2026-11-27T22:31:54Z",
+  "defs": [
+    "Matroid",
+    "apnelson1/Matroid"
+  ]
+}

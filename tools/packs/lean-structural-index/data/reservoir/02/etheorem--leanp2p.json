@@ -1,0 +1,42 @@
+{
+  "id": "reservoir:etheorem/leanp2p",
+  "name": "leanp2p",
+  "owner": "etheorem",
+  "full_name": "etheorem/leanp2p",
+  "repo_url": "https://github.com/etheorem/leanp2p",
+  "git_url": "https://github.com/etheorem/leanp2p",
+  "default_branch": "hackathon26",
+  "homepage": "",
+  "description": "",
+  "package_license": "LGPL-3.0",
+  "version_license": "",
+  "stars_text": "stars=20",
+  "created_at_text": "created=2026-10-24T06:07:15Z",
+  "updated_at_text": "updated=2026-11-15T16:38:34Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.34.0",
+  "revision": "f7ea7f1969a086f0ff0e77dc05e269d08cc42043",
+  "dependencies": [
+    "snappyNative@0.0.0",
+    "Cli@0.0.0",
+    "LeanHazmatSecp256k1@0.0.0",
+    "LeanHazmatP256@0.0.0",
+    "LeanHazmatKeccak@0.0.0",
+    "StreamsShim@0.0.0",
+    "TlsNative@0.0.0",
+    "Backend@0.0.0",
+    "InteropHostname@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "leanp2p\netheorem/leanp2p\n\nlicense LGPL-3.0\ntoolchain leanprover/lean4:v4.34.0\nrepo https://github.com/etheorem/leanp2p\nkeywords \nmsc \ndependencies snappyNative@0.0.0 Cli@0.0.0 LeanHazmatSecp256k1@0.0.0 LeanHazmatP256@0.0.0 LeanHazmatKeccak@0.0.0 StreamsShim@0.0.0 TlsNative@0.0.0 Backend@0.0.0 InteropHostname@0.0.0\nstars stars=20\nupdated updated=2026-11-15T16:38:34Z",
+  "defs": [
+    "leanp2p",
+    "etheorem/leanp2p"
+  ]
+}

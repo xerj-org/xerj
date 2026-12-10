@@ -1,0 +1,14 @@
+{
+  "id": "msc:15A27",
+  "name": "15A27 Commutativity of matrices",
+  "code": "15A27",
+  "level": "five",
+  "parent": "15Axx",
+  "top": "15",
+  "text": "Commutativity of matrices",
+  "description": "Commutativity of matrices",
+  "body": "15A27\nCommutativity of matrices\nCommutativity of matrices",
+  "defs": [
+    "15A27"
+  ]
+}

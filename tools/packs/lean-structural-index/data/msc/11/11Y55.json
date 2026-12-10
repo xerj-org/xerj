@@ -1,0 +1,14 @@
+{
+  "id": "msc:11Y55",
+  "name": "11Y55 Calculation of integer sequences",
+  "code": "11Y55",
+  "level": "five",
+  "parent": "11Yxx",
+  "top": "11",
+  "text": "Calculation of integer sequences",
+  "description": "Calculation of integer sequences",
+  "body": "11Y55\nCalculation of integer sequences\nCalculation of integer sequences",
+  "defs": [
+    "11Y55"
+  ]
+}

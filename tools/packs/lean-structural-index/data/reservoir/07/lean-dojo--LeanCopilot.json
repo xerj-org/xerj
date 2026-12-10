@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:lean-dojo/LeanCopilot",
+  "name": "LeanCopilot",
+  "owner": "lean-dojo",
+  "full_name": "lean-dojo/LeanCopilot",
+  "repo_url": "https://github.com/lean-dojo/LeanCopilot",
+  "git_url": "https://github.com/lean-dojo/LeanCopilot",
+  "default_branch": "main",
+  "homepage": "https://leandojo.org/leancopilot.html",
+  "description": "LLMs as Copilots for Theorem Proving in Lean",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=1354",
+  "created_at_text": "created=2023-09-09T01:52:22Z",
+  "updated_at_text": "updated=2026-11-30T08:39:07Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "revision": "ee9eb62cf3357d0991ce942f718ce0dafc75dc73",
+  "dependencies": [
+    "aesop@0.0.0",
+    "batteries@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "LeanCopilot\nlean-dojo/LeanCopilot\nLLMs as Copilots for Theorem Proving in Lean\nlicense MIT\ntoolchain leanprover/lean4:v4.36.0\nrepo https://github.com/lean-dojo/LeanCopilot\nkeywords \nmsc \ndependencies aesop@0.0.0 batteries@0.0.0\nstars stars=1354\nupdated updated=2026-11-30T08:39:07Z",
+  "defs": [
+    "LeanCopilot",
+    "lean-dojo/LeanCopilot"
+  ]
+}

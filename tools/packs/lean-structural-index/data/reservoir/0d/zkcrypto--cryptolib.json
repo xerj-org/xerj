@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:zkcrypto/cryptolib",
+  "name": "cryptolib",
+  "owner": "zkcrypto",
+  "full_name": "zkcrypto/cryptolib",
+  "repo_url": "https://github.com/zkcrypto/cryptolib",
+  "git_url": "https://github.com/zkcrypto/cryptolib",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "The cryptography library of Lean 4",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=8",
+  "created_at_text": "created=2025-04-13T00:45:38Z",
+  "updated_at_text": "updated=2026-09-16T05:53:19Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.19.0-rc2",
+  "revision": "64de71c9f7027333ab7aa2d09add60f53f73a8de",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "cryptolib\nzkcrypto/cryptolib\nThe cryptography library of Lean 4\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.19.0-rc2\nrepo https://github.com/zkcrypto/cryptolib\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=8\nupdated updated=2026-09-16T05:53:19Z",
+  "defs": [
+    "cryptolib",
+    "zkcrypto/cryptolib"
+  ]
+}

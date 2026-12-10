@@ -1,0 +1,14 @@
+{
+  "id": "msc:35L75",
+  "name": "35L75 Higher-order nonlinear hyperbolic equations",
+  "code": "35L75",
+  "level": "five",
+  "parent": "35Lxx",
+  "top": "35",
+  "text": "Higher-order nonlinear hyperbolic equations",
+  "description": "Higher-order nonlinear hyperbolic equations",
+  "body": "35L75\nHigher-order nonlinear hyperbolic equations\nHigher-order nonlinear hyperbolic equations",
+  "defs": [
+    "35L75"
+  ]
+}

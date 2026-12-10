@@ -1,0 +1,14 @@
+{
+  "id": "msc:16D90",
+  "name": "16D90 Module categories in associative algebras",
+  "code": "16D90",
+  "level": "five",
+  "parent": "16Dxx",
+  "top": "16",
+  "text": "Module categories in associative algebras",
+  "description": "Module categories in associative algebras [See also 16Gxx, 16S90]; module theory in a category-theoretic context; Morita equivalence and duality",
+  "body": "16D90\nModule categories in associative algebras\nModule categories in associative algebras [See also 16Gxx, 16S90]; module theory in a category-theoretic context; Morita equivalence and duality",
+  "defs": [
+    "16D90"
+  ]
+}

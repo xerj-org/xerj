@@ -1,0 +1,14 @@
+{
+  "id": "msc:46Nxx",
+  "name": "46Nxx Miscellaneous applications of functional analysis",
+  "code": "46Nxx",
+  "level": "three",
+  "parent": "46-XX",
+  "top": "46",
+  "text": "Miscellaneous applications of functional analysis",
+  "description": "Miscellaneous applications of functional analysis [See also 47Nxx]",
+  "body": "46Nxx\nMiscellaneous applications of functional analysis\nMiscellaneous applications of functional analysis [See also 47Nxx]",
+  "defs": [
+    "46Nxx"
+  ]
+}

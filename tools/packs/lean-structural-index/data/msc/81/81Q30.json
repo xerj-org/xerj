@@ -1,0 +1,14 @@
+{
+  "id": "msc:81Q30",
+  "name": "81Q30 Feynman integrals and graphs; applications of algebraic topology and algebraic geometry",
+  "code": "81Q30",
+  "level": "five",
+  "parent": "81Qxx",
+  "top": "81",
+  "text": "Feynman integrals and graphs; applications of algebraic topology and algebraic geometry",
+  "description": "Feynman integrals and graphs; applications of algebraic topology and algebraic geometry [See also 05Cxx, 14D05, 32S40]",
+  "body": "81Q30\nFeynman integrals and graphs; applications of algebraic topology and algebraic geometry\nFeynman integrals and graphs; applications of algebraic topology and algebraic geometry [See also 05Cxx, 14D05, 32S40]",
+  "defs": [
+    "81Q30"
+  ]
+}

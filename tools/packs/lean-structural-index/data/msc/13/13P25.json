@@ -1,0 +1,14 @@
+{
+  "id": "msc:13P25",
+  "name": "13P25 Applications of commutative algebra (e.g., to statistics, control theory, optimization, etc.)",
+  "code": "13P25",
+  "level": "five",
+  "parent": "13Pxx",
+  "top": "13",
+  "text": "Applications of commutative algebra (e.g., to statistics, control theory, optimization, etc.)",
+  "description": "Applications of commutative algebra (e.g., to statistics, control theory, optimization, etc.)",
+  "body": "13P25\nApplications of commutative algebra (e.g., to statistics, control theory, optimization, etc.)\nApplications of commutative algebra (e.g., to statistics, control theory, optimization, etc.)",
+  "defs": [
+    "13P25"
+  ]
+}

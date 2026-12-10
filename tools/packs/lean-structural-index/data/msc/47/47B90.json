@@ -1,0 +1,14 @@
+{
+  "id": "msc:47B90",
+  "name": "47B90 Operator theory and harmonic analysis",
+  "code": "47B90",
+  "level": "five",
+  "parent": "47Bxx",
+  "top": "47",
+  "text": "Operator theory and harmonic analysis",
+  "description": "Operator theory and harmonic analysis [See also 42-XX, 43-XX, 44-XX]",
+  "body": "47B90\nOperator theory and harmonic analysis\nOperator theory and harmonic analysis [See also 42-XX, 43-XX, 44-XX]",
+  "defs": [
+    "47B90"
+  ]
+}

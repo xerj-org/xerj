@@ -1,0 +1,14 @@
+{
+  "id": "msc:12D15",
+  "name": "12D15 Fields related with sums of squares (formally real fields, Pythagorean fields, etc.)",
+  "code": "12D15",
+  "level": "five",
+  "parent": "12Dxx",
+  "top": "12",
+  "text": "Fields related with sums of squares (formally real fields, Pythagorean fields, etc.)",
+  "description": "Fields related with sums of squares (formally real fields, Pythagorean fields, etc.) [See also 11Exx]",
+  "body": "12D15\nFields related with sums of squares (formally real fields, Pythagorean fields, etc.)\nFields related with sums of squares (formally real fields, Pythagorean fields, etc.) [See also 11Exx]",
+  "defs": [
+    "12D15"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:76T06",
+  "name": "76T06 Liquid-liquid two component flows",
+  "code": "76T06",
+  "level": "five",
+  "parent": "76Txx",
+  "top": "76",
+  "text": "Liquid-liquid two component flows",
+  "description": "Liquid-liquid two component flows",
+  "body": "76T06\nLiquid-liquid two component flows\nLiquid-liquid two component flows",
+  "defs": [
+    "76T06"
+  ]
+}

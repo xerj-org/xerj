@@ -1,0 +1,14 @@
+{
+  "id": "msc:65J22",
+  "name": "65J22 Numerical solution to inverse problems in abstract spaces",
+  "code": "65J22",
+  "level": "five",
+  "parent": "65Jxx",
+  "top": "65",
+  "text": "Numerical solution to inverse problems in abstract spaces",
+  "description": "Numerical solution to inverse problems in abstract spaces",
+  "body": "65J22\nNumerical solution to inverse problems in abstract spaces\nNumerical solution to inverse problems in abstract spaces",
+  "defs": [
+    "65J22"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:35Q74",
+  "name": "35Q74 PDEs in connection with mechanics of deformable solids",
+  "code": "35Q74",
+  "level": "five",
+  "parent": "35Qxx",
+  "top": "35",
+  "text": "PDEs in connection with mechanics of deformable solids",
+  "description": "PDEs in connection with mechanics of deformable solids",
+  "body": "35Q74\nPDEs in connection with mechanics of deformable solids\nPDEs in connection with mechanics of deformable solids",
+  "defs": [
+    "35Q74"
+  ]
+}

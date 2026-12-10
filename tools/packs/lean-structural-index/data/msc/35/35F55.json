@@ -1,0 +1,14 @@
+{
+  "id": "msc:35F55",
+  "name": "35F55 Initial value problems for systems of nonlinear first-order PDEs",
+  "code": "35F55",
+  "level": "five",
+  "parent": "35Fxx",
+  "top": "35",
+  "text": "Initial value problems for systems of nonlinear first-order PDEs",
+  "description": "Initial value problems for systems of nonlinear first-order PDEs",
+  "body": "35F55\nInitial value problems for systems of nonlinear first-order PDEs\nInitial value problems for systems of nonlinear first-order PDEs",
+  "defs": [
+    "35F55"
+  ]
+}

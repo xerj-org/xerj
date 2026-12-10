@@ -1,0 +1,14 @@
+{
+  "id": "msc:32J99",
+  "name": "32J99 Compact analytic spaces",
+  "code": "32J99",
+  "level": "five",
+  "parent": "32Jxx",
+  "top": "32",
+  "text": "Compact analytic spaces",
+  "description": "None of the above, but in this section",
+  "body": "32J99\nCompact analytic spaces\nNone of the above, but in this section",
+  "defs": [
+    "32J99"
+  ]
+}

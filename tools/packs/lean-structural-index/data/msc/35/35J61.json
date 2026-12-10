@@ -1,0 +1,14 @@
+{
+  "id": "msc:35J61",
+  "name": "35J61 Semilinear elliptic equations",
+  "code": "35J61",
+  "level": "five",
+  "parent": "35Jxx",
+  "top": "35",
+  "text": "Semilinear elliptic equations",
+  "description": "Semilinear elliptic equations",
+  "body": "35J61\nSemilinear elliptic equations\nSemilinear elliptic equations",
+  "defs": [
+    "35J61"
+  ]
+}

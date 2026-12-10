@@ -1,0 +1,14 @@
+{
+  "id": "msc:81P45",
+  "name": "81P45 Quantum information, communication, networks (quantum-theoretic aspects)",
+  "code": "81P45",
+  "level": "five",
+  "parent": "81Pxx",
+  "top": "81",
+  "text": "Quantum information, communication, networks (quantum-theoretic aspects)",
+  "description": "Quantum information, communication, networks (quantum-theoretic aspects) [See also 94A15, 94A17]",
+  "body": "81P45\nQuantum information, communication, networks (quantum-theoretic aspects)\nQuantum information, communication, networks (quantum-theoretic aspects) [See also 94A15, 94A17]",
+  "defs": [
+    "81P45"
+  ]
+}

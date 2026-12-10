@@ -1,0 +1,14 @@
+{
+  "id": "msc:03C98",
+  "name": "03C98 Applications of model theory",
+  "code": "03C98",
+  "level": "five",
+  "parent": "03Cxx",
+  "top": "03",
+  "text": "Applications of model theory",
+  "description": "Applications of model theory [See also 03C60]",
+  "body": "03C98\nApplications of model theory\nApplications of model theory [See also 03C60]",
+  "defs": [
+    "03C98"
+  ]
+}

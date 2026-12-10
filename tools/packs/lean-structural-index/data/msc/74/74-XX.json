@@ -1,0 +1,14 @@
+{
+  "id": "msc:74-XX",
+  "name": "74-XX Mechanics of deformable solids",
+  "code": "74-XX",
+  "level": "top",
+  "parent": "",
+  "top": "74",
+  "text": "Mechanics of deformable solids",
+  "description": "Mechanics of deformable solids",
+  "body": "74-XX\nMechanics of deformable solids\nMechanics of deformable solids",
+  "defs": [
+    "74-XX"
+  ]
+}

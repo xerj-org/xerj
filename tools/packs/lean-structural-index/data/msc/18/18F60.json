@@ -1,0 +1,14 @@
+{
+  "id": "msc:18F60",
+  "name": "18F60 Categories of topological spaces and continuous mappings",
+  "code": "18F60",
+  "level": "five",
+  "parent": "18Fxx",
+  "top": "18",
+  "text": "Categories of topological spaces and continuous mappings",
+  "description": "Categories of topological spaces and continuous mappings [See also 54-XX]",
+  "body": "18F60\nCategories of topological spaces and continuous mappings\nCategories of topological spaces and continuous mappings [See also 54-XX]",
+  "defs": [
+    "18F60"
+  ]
+}

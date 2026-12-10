@@ -1,0 +1,14 @@
+{
+  "id": "msc:34G25",
+  "name": "34G25 Evolution inclusions",
+  "code": "34G25",
+  "level": "five",
+  "parent": "34Gxx",
+  "top": "34",
+  "text": "Evolution inclusions",
+  "description": "Evolution inclusions",
+  "body": "34G25\nEvolution inclusions\nEvolution inclusions",
+  "defs": [
+    "34G25"
+  ]
+}

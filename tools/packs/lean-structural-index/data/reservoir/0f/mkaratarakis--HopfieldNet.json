@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:mkaratarakis/HopfieldNet",
+  "name": "HopfieldNet",
+  "owner": "mkaratarakis",
+  "full_name": "mkaratarakis/HopfieldNet",
+  "repo_url": "https://github.com/mkaratarakis/HopfieldNet",
+  "git_url": "https://github.com/mkaratarakis/HopfieldNet",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=8",
+  "created_at_text": "created=2025-03-14T21:23:14Z",
+  "updated_at_text": "updated=2026-08-06T10:19:42Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.27.0-rc1",
+  "revision": "0bbb8999d1703776516f37f412334e01e07a30a0",
+  "dependencies": [
+    "checkdecls@0.0.0",
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "HopfieldNet\nmkaratarakis/HopfieldNet\n\nlicense MIT\ntoolchain leanprover/lean4:v4.27.0-rc1\nrepo https://github.com/mkaratarakis/HopfieldNet\nkeywords \nmsc \ndependencies checkdecls@0.0.0 mathlib@0.0.0\nstars stars=8\nupdated updated=2026-08-06T10:19:42Z",
+  "defs": [
+    "HopfieldNet",
+    "mkaratarakis/HopfieldNet"
+  ]
+}

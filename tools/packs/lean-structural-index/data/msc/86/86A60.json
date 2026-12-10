@@ -1,0 +1,14 @@
+{
+  "id": "msc:86A60",
+  "name": "86A60 Geological problems",
+  "code": "86A60",
+  "level": "five",
+  "parent": "86Axx",
+  "top": "86",
+  "text": "Geological problems",
+  "description": "Geological problems",
+  "body": "86A60\nGeological problems\nGeological problems",
+  "defs": [
+    "86A60"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:pitmonticone/Hochster",
+  "name": "Hochster",
+  "owner": "pitmonticone",
+  "full_name": "pitmonticone/Hochster",
+  "repo_url": "https://github.com/pitmonticone/Hochster",
+  "git_url": "https://github.com/pitmonticone/Hochster",
+  "default_branch": "main",
+  "homepage": "https://fmljohn.github.io/Hochster/",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2024-12-31T14:41:45Z",
+  "updated_at_text": "updated=2026-02-28T06:51:37Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.15.0-rc1",
+  "revision": "ae7cf4e3618c582b2e1a35e17ec512c4e86a1789",
+  "dependencies": [
+    "doc-gen4@0.0.0",
+    "checkdecls@0.0.0",
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=11",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Hochster\npitmonticone/Hochster\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.15.0-rc1\nrepo https://github.com/pitmonticone/Hochster\nkeywords \nmsc \ndependencies doc-gen4@0.0.0 checkdecls@0.0.0 mathlib@0.0.0\nstars stars=2\nupdated updated=2026-02-28T06:51:37Z",
+  "defs": [
+    "Hochster",
+    "pitmonticone/Hochster"
+  ]
+}

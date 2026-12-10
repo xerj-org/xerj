@@ -1,0 +1,14 @@
+{
+  "id": "msc:35D99",
+  "name": "35D99 Generalized solutions to partial differential equations",
+  "code": "35D99",
+  "level": "five",
+  "parent": "35Dxx",
+  "top": "35",
+  "text": "Generalized solutions to partial differential equations",
+  "description": "None of the above, but in this section",
+  "body": "35D99\nGeneralized solutions to partial differential equations\nNone of the above, but in this section",
+  "defs": [
+    "35D99"
+  ]
+}

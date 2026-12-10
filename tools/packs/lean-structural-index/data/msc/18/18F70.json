@@ -1,0 +1,14 @@
+{
+  "id": "msc:18F70",
+  "name": "18F70 Frames and locales, pointfree topology, Stone duality",
+  "code": "18F70",
+  "level": "five",
+  "parent": "18Fxx",
+  "top": "18",
+  "text": "Frames and locales, pointfree topology, Stone duality",
+  "description": "Frames and locales, pointfree topology, Stone duality [See also 06D22, 18B35]",
+  "body": "18F70\nFrames and locales, pointfree topology, Stone duality\nFrames and locales, pointfree topology, Stone duality [See also 06D22, 18B35]",
+  "defs": [
+    "18F70"
+  ]
+}

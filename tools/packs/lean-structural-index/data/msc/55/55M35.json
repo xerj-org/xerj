@@ -1,0 +1,14 @@
+{
+  "id": "msc:55M35",
+  "name": "55M35 Finite groups of transformations in algebraic topology (including Smith theory)",
+  "code": "55M35",
+  "level": "five",
+  "parent": "55Mxx",
+  "top": "55",
+  "text": "Finite groups of transformations in algebraic topology (including Smith theory)",
+  "description": "Finite groups of transformations in algebraic topology (including Smith theory) [See also 57S17]",
+  "body": "55M35\nFinite groups of transformations in algebraic topology (including Smith theory)\nFinite groups of transformations in algebraic topology (including Smith theory) [See also 57S17]",
+  "defs": [
+    "55M35"
+  ]
+}

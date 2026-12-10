@@ -1,0 +1,14 @@
+{
+  "id": "msc:35R09",
+  "name": "35R09 Integro-partial differential equations",
+  "code": "35R09",
+  "level": "five",
+  "parent": "35Rxx",
+  "top": "35",
+  "text": "Integro-partial differential equations",
+  "description": "Integro-partial differential equations [See also 34K30, 45K05]",
+  "body": "35R09\nIntegro-partial differential equations\nIntegro-partial differential equations [See also 34K30, 45K05]",
+  "defs": [
+    "35R09"
+  ]
+}

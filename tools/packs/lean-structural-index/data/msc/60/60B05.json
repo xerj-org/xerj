@@ -1,0 +1,14 @@
+{
+  "id": "msc:60B05",
+  "name": "60B05 Probability measures on topological spaces",
+  "code": "60B05",
+  "level": "five",
+  "parent": "60Bxx",
+  "top": "60",
+  "text": "Probability measures on topological spaces",
+  "description": "Probability measures on topological spaces",
+  "body": "60B05\nProbability measures on topological spaces\nProbability measures on topological spaces",
+  "defs": [
+    "60B05"
+  ]
+}

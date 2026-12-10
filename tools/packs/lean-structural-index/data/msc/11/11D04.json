@@ -1,0 +1,14 @@
+{
+  "id": "msc:11D04",
+  "name": "11D04 Linear Diophantine equations",
+  "code": "11D04",
+  "level": "five",
+  "parent": "11Dxx",
+  "top": "11",
+  "text": "Linear Diophantine equations",
+  "description": "Linear Diophantine equations",
+  "body": "11D04\nLinear Diophantine equations\nLinear Diophantine equations",
+  "defs": [
+    "11D04"
+  ]
+}

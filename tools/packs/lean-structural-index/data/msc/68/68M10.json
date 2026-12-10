@@ -1,0 +1,14 @@
+{
+  "id": "msc:68M10",
+  "name": "68M10 Network design and communication in computer systems",
+  "code": "68M10",
+  "level": "five",
+  "parent": "68Mxx",
+  "top": "68",
+  "text": "Network design and communication in computer systems",
+  "description": "Network design and communication in computer systems [See also 68R10, 90B18]",
+  "body": "68M10\nNetwork design and communication in computer systems\nNetwork design and communication in computer systems [See also 68R10, 90B18]",
+  "defs": [
+    "68M10"
+  ]
+}

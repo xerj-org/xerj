@@ -1,0 +1,14 @@
+{
+  "id": "msc:62G99",
+  "name": "62G99 Nonparametric inference",
+  "code": "62G99",
+  "level": "five",
+  "parent": "62Gxx",
+  "top": "62",
+  "text": "Nonparametric inference",
+  "description": "None of the above, but in this section",
+  "body": "62G99\nNonparametric inference\nNone of the above, but in this section",
+  "defs": [
+    "62G99"
+  ]
+}

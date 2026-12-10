@@ -1,0 +1,14 @@
+{
+  "id": "msc:28Axx",
+  "name": "28Axx Classical measure theory",
+  "code": "28Axx",
+  "level": "three",
+  "parent": "28-XX",
+  "top": "28",
+  "text": "Classical measure theory",
+  "description": "Classical measure theory",
+  "body": "28Axx\nClassical measure theory\nClassical measure theory",
+  "defs": [
+    "28Axx"
+  ]
+}

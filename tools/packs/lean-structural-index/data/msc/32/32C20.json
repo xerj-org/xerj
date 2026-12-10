@@ -1,0 +1,14 @@
+{
+  "id": "msc:32C20",
+  "name": "32C20 Normal analytic spaces",
+  "code": "32C20",
+  "level": "five",
+  "parent": "32Cxx",
+  "top": "32",
+  "text": "Normal analytic spaces",
+  "description": "Normal analytic spaces",
+  "body": "32C20\nNormal analytic spaces\nNormal analytic spaces",
+  "defs": [
+    "32C20"
+  ]
+}

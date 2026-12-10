@@ -1,0 +1,14 @@
+{
+  "id": "msc:62G35",
+  "name": "62G35 Nonparametric robustness",
+  "code": "62G35",
+  "level": "five",
+  "parent": "62Gxx",
+  "top": "62",
+  "text": "Nonparametric robustness",
+  "description": "Nonparametric robustness",
+  "body": "62G35\nNonparametric robustness\nNonparametric robustness",
+  "defs": [
+    "62G35"
+  ]
+}

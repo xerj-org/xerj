@@ -1,0 +1,14 @@
+{
+  "id": "msc:44A10",
+  "name": "44A10 Laplace transform",
+  "code": "44A10",
+  "level": "five",
+  "parent": "44Axx",
+  "top": "44",
+  "text": "Laplace transform",
+  "description": "Laplace transform",
+  "body": "44A10\nLaplace transform\nLaplace transform",
+  "defs": [
+    "44A10"
+  ]
+}

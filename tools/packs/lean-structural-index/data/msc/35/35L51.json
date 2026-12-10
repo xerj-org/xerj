@@ -1,0 +1,14 @@
+{
+  "id": "msc:35L51",
+  "name": "35L51 Second-order hyperbolic systems",
+  "code": "35L51",
+  "level": "five",
+  "parent": "35Lxx",
+  "top": "35",
+  "text": "Second-order hyperbolic systems",
+  "description": "Second-order hyperbolic systems",
+  "body": "35L51\nSecond-order hyperbolic systems\nSecond-order hyperbolic systems",
+  "defs": [
+    "35L51"
+  ]
+}

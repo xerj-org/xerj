@@ -1,0 +1,14 @@
+{
+  "id": "msc:74E40",
+  "name": "74E40 Chemical structure in solid mechanics",
+  "code": "74E40",
+  "level": "five",
+  "parent": "74Exx",
+  "top": "74",
+  "text": "Chemical structure in solid mechanics",
+  "description": "Chemical structure in solid mechanics",
+  "body": "74E40\nChemical structure in solid mechanics\nChemical structure in solid mechanics",
+  "defs": [
+    "74E40"
+  ]
+}

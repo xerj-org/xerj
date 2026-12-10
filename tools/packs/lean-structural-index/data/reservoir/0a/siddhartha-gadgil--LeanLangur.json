@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:siddhartha-gadgil/LeanLangur",
+  "name": "LeanLangur",
+  "owner": "siddhartha-gadgil",
+  "full_name": "siddhartha-gadgil/LeanLangur",
+  "repo_url": "https://github.com/siddhartha-gadgil/LeanLangur",
+  "git_url": "https://github.com/siddhartha-gadgil/LeanLangur",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Expositions and demos for Lean Prover",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=13",
+  "created_at_text": "created=2025-12-14T05:18:17Z",
+  "updated_at_text": "updated=2026-11-23T19:22:09Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.29.0",
+  "revision": "3b9b8d7e6d078faaf4f921adad35305e4bd023a2",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "LeanLangur\nsiddhartha-gadgil/LeanLangur\nExpositions and demos for Lean Prover\nlicense MIT\ntoolchain leanprover/lean4:v4.29.0\nrepo https://github.com/siddhartha-gadgil/LeanLangur\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=13\nupdated updated=2026-11-23T19:22:09Z",
+  "defs": [
+    "LeanLangur",
+    "siddhartha-gadgil/LeanLangur"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:60J80",
+  "name": "60J80 Branching processes (Galton-Watson, birth-and-death, etc.)",
+  "code": "60J80",
+  "level": "five",
+  "parent": "60Jxx",
+  "top": "60",
+  "text": "Branching processes (Galton-Watson, birth-and-death, etc.)",
+  "description": "Branching processes (Galton-Watson, birth-and-death, etc.)",
+  "body": "60J80\nBranching processes (Galton-Watson, birth-and-death, etc.)\nBranching processes (Galton-Watson, birth-and-death, etc.)",
+  "defs": [
+    "60J80"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:46N50",
+  "name": "46N50 Applications of functional analysis in quantum physics",
+  "code": "46N50",
+  "level": "five",
+  "parent": "46Nxx",
+  "top": "46",
+  "text": "Applications of functional analysis in quantum physics",
+  "description": "Applications of functional analysis in quantum physics",
+  "body": "46N50\nApplications of functional analysis in quantum physics\nApplications of functional analysis in quantum physics",
+  "defs": [
+    "46N50"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:00A17",
+  "name": "00A17 External book reviews",
+  "code": "00A17",
+  "level": "five",
+  "parent": "00Axx",
+  "top": "00",
+  "text": "External book reviews",
+  "description": "External book reviews",
+  "body": "00A17\nExternal book reviews\nExternal book reviews",
+  "defs": [
+    "00A17"
+  ]
+}

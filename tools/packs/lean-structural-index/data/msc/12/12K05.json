@@ -1,0 +1,14 @@
+{
+  "id": "msc:12K05",
+  "name": "12K05 Near-fields",
+  "code": "12K05",
+  "level": "five",
+  "parent": "12Kxx",
+  "top": "12",
+  "text": "Near-fields",
+  "description": "Near-fields [See also 16Y30]",
+  "body": "12K05\nNear-fields\nNear-fields [See also 16Y30]",
+  "defs": [
+    "12K05"
+  ]
+}

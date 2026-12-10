@@ -1,0 +1,14 @@
+{
+  "id": "msc:11C08",
+  "name": "11C08 Polynomials in number theory",
+  "code": "11C08",
+  "level": "five",
+  "parent": "11Cxx",
+  "top": "11",
+  "text": "Polynomials in number theory",
+  "description": "Polynomials in number theory [See also 13F20]",
+  "body": "11C08\nPolynomials in number theory\nPolynomials in number theory [See also 13F20]",
+  "defs": [
+    "11C08"
+  ]
+}

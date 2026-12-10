@@ -1,0 +1,14 @@
+{
+  "id": "msc:03D15",
+  "name": "03D15 Complexity of computation (including implicit computational complexity)",
+  "code": "03D15",
+  "level": "five",
+  "parent": "03Dxx",
+  "top": "03",
+  "text": "Complexity of computation (including implicit computational complexity)",
+  "description": "Complexity of computation (including implicit computational complexity) [See also 68Q15, 68Q17]",
+  "body": "03D15\nComplexity of computation (including implicit computational complexity)\nComplexity of computation (including implicit computational complexity) [See also 68Q15, 68Q17]",
+  "defs": [
+    "03D15"
+  ]
+}

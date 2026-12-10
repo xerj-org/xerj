@@ -1,0 +1,14 @@
+{
+  "id": "msc:68R10",
+  "name": "68R10 Graph theory (including graph drawing) in computer science",
+  "code": "68R10",
+  "level": "five",
+  "parent": "68Rxx",
+  "top": "68",
+  "text": "Graph theory (including graph drawing) in computer science",
+  "description": "Graph theory (including graph drawing) in computer science [See also 05Cxx, 90B10, 90C35]",
+  "body": "68R10\nGraph theory (including graph drawing) in computer science\nGraph theory (including graph drawing) in computer science [See also 05Cxx, 90B10, 90C35]",
+  "defs": [
+    "68R10"
+  ]
+}

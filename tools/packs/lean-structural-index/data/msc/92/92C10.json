@@ -1,0 +1,14 @@
+{
+  "id": "msc:92C10",
+  "name": "92C10 Biomechanics",
+  "code": "92C10",
+  "level": "five",
+  "parent": "92Cxx",
+  "top": "92",
+  "text": "Biomechanics",
+  "description": "Biomechanics [See also 74L15]",
+  "body": "92C10\nBiomechanics\nBiomechanics [See also 74L15]",
+  "defs": [
+    "92C10"
+  ]
+}

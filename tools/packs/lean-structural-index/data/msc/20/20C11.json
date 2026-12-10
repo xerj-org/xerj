@@ -1,0 +1,14 @@
+{
+  "id": "msc:20C11",
+  "name": "20C11 \\(p\\)-adic representations of finite groups",
+  "code": "20C11",
+  "level": "five",
+  "parent": "20Cxx",
+  "top": "20",
+  "text": "\\(p\\)-adic representations of finite groups",
+  "description": "\\(p\\)-adic representations of finite groups",
+  "body": "20C11\n\\(p\\)-adic representations of finite groups\n\\(p\\)-adic representations of finite groups",
+  "defs": [
+    "20C11"
+  ]
+}

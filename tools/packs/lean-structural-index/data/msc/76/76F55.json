@@ -1,0 +1,14 @@
+{
+  "id": "msc:76F55",
+  "name": "76F55 Statistical turbulence modeling",
+  "code": "76F55",
+  "level": "five",
+  "parent": "76Fxx",
+  "top": "76",
+  "text": "Statistical turbulence modeling",
+  "description": "Statistical turbulence modeling [See also 76M35]",
+  "body": "76F55\nStatistical turbulence modeling\nStatistical turbulence modeling [See also 76M35]",
+  "defs": [
+    "76F55"
+  ]
+}

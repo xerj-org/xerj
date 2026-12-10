@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:verse-lab/Loom",
+  "name": "Loom",
+  "owner": "verse-lab",
+  "full_name": "verse-lab/Loom",
+  "repo_url": "https://github.com/verse-lab/loom",
+  "git_url": "https://github.com/verse-lab/loom",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "Loom is a framework for automated generation of foundational multi-modal verifiers. This repository is a mirror with stable snapshots. Submit issues and PRs here.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=175",
+  "created_at_text": "created=2025-08-15T05:32:57Z",
+  "updated_at_text": "updated=2026-11-30T09:43:22Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.24.0",
+  "revision": "78928abc9054b31d0bea85985496490baae95244",
+  "dependencies": [
+    "auto@0.0.0",
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Loom\nverse-lab/Loom\nLoom is a framework for automated generation of foundational multi-modal verifiers. This repository is a mirror with stable snapshots. Submit issues and PRs here.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.24.0\nrepo https://github.com/verse-lab/loom\nkeywords \nmsc \ndependencies auto@0.0.0 leanprover-community/mathlib@0.0.0\nstars stars=175\nupdated updated=2026-11-30T09:43:22Z",
+  "defs": [
+    "Loom",
+    "verse-lab/Loom"
+  ]
+}

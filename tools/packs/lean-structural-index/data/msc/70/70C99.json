@@ -1,0 +1,14 @@
+{
+  "id": "msc:70C99",
+  "name": "70C99 Statics",
+  "code": "70C99",
+  "level": "five",
+  "parent": "70Cxx",
+  "top": "70",
+  "text": "Statics",
+  "description": "None of the above, but in this section",
+  "body": "70C99\nStatics\nNone of the above, but in this section",
+  "defs": [
+    "70C99"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:47A20",
+  "name": "47A20 Dilations, extensions, compressions of linear operators",
+  "code": "47A20",
+  "level": "five",
+  "parent": "47Axx",
+  "top": "47",
+  "text": "Dilations, extensions, compressions of linear operators",
+  "description": "Dilations, extensions, compressions of linear operators",
+  "body": "47A20\nDilations, extensions, compressions of linear operators\nDilations, extensions, compressions of linear operators",
+  "defs": [
+    "47A20"
+  ]
+}

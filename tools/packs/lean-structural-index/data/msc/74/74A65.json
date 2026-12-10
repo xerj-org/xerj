@@ -1,0 +1,14 @@
+{
+  "id": "msc:74A65",
+  "name": "74A65 Reactive materials",
+  "code": "74A65",
+  "level": "five",
+  "parent": "74Axx",
+  "top": "74",
+  "text": "Reactive materials",
+  "description": "Reactive materials",
+  "body": "74A65\nReactive materials\nReactive materials",
+  "defs": [
+    "74A65"
+  ]
+}

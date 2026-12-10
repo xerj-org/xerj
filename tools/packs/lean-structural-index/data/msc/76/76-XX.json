@@ -1,0 +1,14 @@
+{
+  "id": "msc:76-XX",
+  "name": "76-XX Fluid mechanics",
+  "code": "76-XX",
+  "level": "top",
+  "parent": "",
+  "top": "76",
+  "text": "Fluid mechanics",
+  "description": "Fluid mechanics \\{For general continuum mechanics, see 74Axx, or other parts of 74-XX\\}",
+  "body": "76-XX\nFluid mechanics\nFluid mechanics \\{For general continuum mechanics, see 74Axx, or other parts of 74-XX\\}",
+  "defs": [
+    "76-XX"
+  ]
+}

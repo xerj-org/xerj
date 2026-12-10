@@ -1,0 +1,14 @@
+{
+  "id": "msc:68W50",
+  "name": "68W50 Evolutionary algorithms, genetic algorithms (computational aspects)",
+  "code": "68W50",
+  "level": "five",
+  "parent": "68Wxx",
+  "top": "68",
+  "text": "Evolutionary algorithms, genetic algorithms (computational aspects)",
+  "description": "Evolutionary algorithms, genetic algorithms (computational aspects) [See also 68T05, 68T20, 90C59]",
+  "body": "68W50\nEvolutionary algorithms, genetic algorithms (computational aspects)\nEvolutionary algorithms, genetic algorithms (computational aspects) [See also 68T05, 68T20, 90C59]",
+  "defs": [
+    "68W50"
+  ]
+}

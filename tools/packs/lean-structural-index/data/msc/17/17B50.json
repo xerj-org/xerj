@@ -1,0 +1,14 @@
+{
+  "id": "msc:17B50",
+  "name": "17B50 Modular Lie (super)algebras",
+  "code": "17B50",
+  "level": "five",
+  "parent": "17Bxx",
+  "top": "17",
+  "text": "Modular Lie (super)algebras",
+  "description": "Modular Lie (super)algebras",
+  "body": "17B50\nModular Lie (super)algebras\nModular Lie (super)algebras",
+  "defs": [
+    "17B50"
+  ]
+}

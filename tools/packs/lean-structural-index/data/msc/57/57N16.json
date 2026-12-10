@@ -1,0 +1,14 @@
+{
+  "id": "msc:57N16",
+  "name": "57N16 Geometric structures on manifolds of high or arbitrary dimension",
+  "code": "57N16",
+  "level": "five",
+  "parent": "57Nxx",
+  "top": "57",
+  "text": "Geometric structures on manifolds of high or arbitrary dimension",
+  "description": "Geometric structures on manifolds of high or arbitrary dimension [See also 57M50]",
+  "body": "57N16\nGeometric structures on manifolds of high or arbitrary dimension\nGeometric structures on manifolds of high or arbitrary dimension [See also 57M50]",
+  "defs": [
+    "57N16"
+  ]
+}

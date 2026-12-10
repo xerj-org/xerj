@@ -1,0 +1,14 @@
+{
+  "id": "msc:33E05",
+  "name": "33E05 Elliptic functions and integrals",
+  "code": "33E05",
+  "level": "five",
+  "parent": "33Exx",
+  "top": "33",
+  "text": "Elliptic functions and integrals",
+  "description": "Elliptic functions and integrals",
+  "body": "33E05\nElliptic functions and integrals\nElliptic functions and integrals",
+  "defs": [
+    "33E05"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:NUS-Math-Formalization/Game",
+  "name": "Game",
+  "owner": "NUS-Math-Formalization",
+  "full_name": "NUS-Math-Formalization/Game",
+  "repo_url": "https://github.com/NUS-Math-Formalization/CalculusSkeleton",
+  "git_url": "https://github.com/NUS-Math-Formalization/CalculusSkeleton",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=4",
+  "created_at_text": "created=2024-08-19T18:33:06Z",
+  "updated_at_text": "updated=2025-04-10T00:41:49Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.7.0",
+  "revision": "f4bf3019d96956065c81ad1e516081c0f5a71516",
+  "dependencies": [
+    "GameServer@0.0.0",
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=7",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Game\nNUS-Math-Formalization/Game\n\nlicense MIT\ntoolchain leanprover/lean4:v4.7.0\nrepo https://github.com/NUS-Math-Formalization/CalculusSkeleton\nkeywords \nmsc \ndependencies GameServer@0.0.0 mathlib@0.0.0\nstars stars=4\nupdated updated=2025-04-10T00:41:49Z",
+  "defs": [
+    "Game",
+    "NUS-Math-Formalization/Game"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:81V65",
+  "name": "81V65 Quantum dots as quasi particles",
+  "code": "81V65",
+  "level": "five",
+  "parent": "81Vxx",
+  "top": "81",
+  "text": "Quantum dots as quasi particles",
+  "description": "Quantum dots as quasi particles [See also 82D20]",
+  "body": "81V65\nQuantum dots as quasi particles\nQuantum dots as quasi particles [See also 82D20]",
+  "defs": [
+    "81V65"
+  ]
+}

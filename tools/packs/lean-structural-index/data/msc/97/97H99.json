@@ -1,0 +1,14 @@
+{
+  "id": "msc:97H99",
+  "name": "97H99 Algebra education",
+  "code": "97H99",
+  "level": "five",
+  "parent": "97Hxx",
+  "top": "97",
+  "text": "Algebra education",
+  "description": "None of the above, but in this section",
+  "body": "97H99\nAlgebra education\nNone of the above, but in this section",
+  "defs": [
+    "97H99"
+  ]
+}

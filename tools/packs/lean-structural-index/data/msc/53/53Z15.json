@@ -1,0 +1,14 @@
+{
+  "id": "msc:53Z15",
+  "name": "53Z15 Applications of differential geometry to chemistry",
+  "code": "53Z15",
+  "level": "five",
+  "parent": "53Zxx",
+  "top": "53",
+  "text": "Applications of differential geometry to chemistry",
+  "description": "Applications of differential geometry to chemistry",
+  "body": "53Z15\nApplications of differential geometry to chemistry\nApplications of differential geometry to chemistry",
+  "defs": [
+    "53Z15"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:35S30",
+  "name": "35S30 Fourier integral operators applied to PDEs",
+  "code": "35S30",
+  "level": "five",
+  "parent": "35Sxx",
+  "top": "35",
+  "text": "Fourier integral operators applied to PDEs",
+  "description": "Fourier integral operators applied to PDEs [See also 43A32, 58J40]",
+  "body": "35S30\nFourier integral operators applied to PDEs\nFourier integral operators applied to PDEs [See also 43A32, 58J40]",
+  "defs": [
+    "35S30"
+  ]
+}

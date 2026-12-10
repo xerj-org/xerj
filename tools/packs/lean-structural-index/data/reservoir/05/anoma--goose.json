@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:anoma/goose",
+  "name": "goose",
+  "owner": "anoma",
+  "full_name": "anoma/goose",
+  "repo_url": "https://github.com/anoma/goose-lean",
+  "git_url": "https://github.com/anoma/goose-lean",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "GOOSE in Lean4",
+  "package_license": "ISC",
+  "version_license": "",
+  "stars_text": "stars=12",
+  "created_at_text": "created=2025-06-16T10:38:26Z",
+  "updated_at_text": "updated=2026-07-13T03:36:11Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.22.0",
+  "revision": "e66a7cbc27e334d98275b1b5e30a9858d2affac2",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "goose\nanoma/goose\nGOOSE in Lean4\nlicense ISC\ntoolchain leanprover/lean4:v4.22.0\nrepo https://github.com/anoma/goose-lean\nkeywords \nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=12\nupdated updated=2026-07-13T03:36:11Z",
+  "defs": [
+    "goose",
+    "anoma/goose"
+  ]
+}

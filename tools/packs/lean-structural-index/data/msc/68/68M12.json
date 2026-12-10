@@ -1,0 +1,14 @@
+{
+  "id": "msc:68M12",
+  "name": "68M12 Network protocols",
+  "code": "68M12",
+  "level": "five",
+  "parent": "68Mxx",
+  "top": "68",
+  "text": "Network protocols",
+  "description": "Network protocols",
+  "body": "68M12\nNetwork protocols\nNetwork protocols",
+  "defs": [
+    "68M12"
+  ]
+}

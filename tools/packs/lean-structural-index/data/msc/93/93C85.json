@@ -1,0 +1,14 @@
+{
+  "id": "msc:93C85",
+  "name": "93C85 Automated systems (robots, etc.) in control theory",
+  "code": "93C85",
+  "level": "five",
+  "parent": "93Cxx",
+  "top": "93",
+  "text": "Automated systems (robots, etc.) in control theory",
+  "description": "Automated systems (robots, etc.) in control theory [See also 68T40, 70B15, 70Q05]",
+  "body": "93C85\nAutomated systems (robots, etc.) in control theory\nAutomated systems (robots, etc.) in control theory [See also 68T40, 70B15, 70Q05]",
+  "defs": [
+    "93C85"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:33C67",
+  "name": "33C67 Hypergeometric functions associated with root systems",
+  "code": "33C67",
+  "level": "five",
+  "parent": "33Cxx",
+  "top": "33",
+  "text": "Hypergeometric functions associated with root systems",
+  "description": "Hypergeometric functions associated with root systems",
+  "body": "33C67\nHypergeometric functions associated with root systems\nHypergeometric functions associated with root systems",
+  "defs": [
+    "33C67"
+  ]
+}

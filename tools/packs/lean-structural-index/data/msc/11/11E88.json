@@ -1,0 +1,14 @@
+{
+  "id": "msc:11E88",
+  "name": "11E88 Quadratic spaces; Clifford algebras",
+  "code": "11E88",
+  "level": "five",
+  "parent": "11Exx",
+  "top": "11",
+  "text": "Quadratic spaces; Clifford algebras",
+  "description": "Quadratic spaces; Clifford algebras [See also 15A63, 15A66]",
+  "body": "11E88\nQuadratic spaces; Clifford algebras\nQuadratic spaces; Clifford algebras [See also 15A63, 15A66]",
+  "defs": [
+    "11E88"
+  ]
+}

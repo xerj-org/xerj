@@ -1,0 +1,14 @@
+{
+  "id": "msc:11H31",
+  "name": "11H31 Lattice packing and covering (number-theoretic aspects)",
+  "code": "11H31",
+  "level": "five",
+  "parent": "11Hxx",
+  "top": "11",
+  "text": "Lattice packing and covering (number-theoretic aspects)",
+  "description": "Lattice packing and covering (number-theoretic aspects) [See also 05B40, 52C15, 52C17]",
+  "body": "11H31\nLattice packing and covering (number-theoretic aspects)\nLattice packing and covering (number-theoretic aspects) [See also 05B40, 52C15, 52C17]",
+  "defs": [
+    "11H31"
+  ]
+}

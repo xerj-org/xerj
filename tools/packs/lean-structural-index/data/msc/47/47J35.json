@@ -1,0 +1,14 @@
+{
+  "id": "msc:47J35",
+  "name": "47J35 Nonlinear evolution equations",
+  "code": "47J35",
+  "level": "five",
+  "parent": "47Jxx",
+  "top": "47",
+  "text": "Nonlinear evolution equations",
+  "description": "Nonlinear evolution equations [See also 34G20, 35K90, 35L90, 35Qxx, 35R20, 37Kxx, 37Lxx, 47H20, 58D25]",
+  "body": "47J35\nNonlinear evolution equations\nNonlinear evolution equations [See also 34G20, 35K90, 35L90, 35Qxx, 35R20, 37Kxx, 37Lxx, 47H20, 58D25]",
+  "defs": [
+    "47J35"
+  ]
+}

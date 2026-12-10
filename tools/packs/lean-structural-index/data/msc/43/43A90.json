@@ -1,0 +1,14 @@
+{
+  "id": "msc:43A90",
+  "name": "43A90 Harmonic analysis and spherical functions",
+  "code": "43A90",
+  "level": "five",
+  "parent": "43Axx",
+  "top": "43",
+  "text": "Harmonic analysis and spherical functions",
+  "description": "Harmonic analysis and spherical functions [See also 22E45, 22E46, 33C55]",
+  "body": "43A90\nHarmonic analysis and spherical functions\nHarmonic analysis and spherical functions [See also 22E45, 22E46, 33C55]",
+  "defs": [
+    "43A90"
+  ]
+}

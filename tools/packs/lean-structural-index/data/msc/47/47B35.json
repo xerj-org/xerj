@@ -1,0 +1,14 @@
+{
+  "id": "msc:47B35",
+  "name": "47B35 Toeplitz operators, Hankel operators, Wiener-Hopf operators",
+  "code": "47B35",
+  "level": "five",
+  "parent": "47Bxx",
+  "top": "47",
+  "text": "Toeplitz operators, Hankel operators, Wiener-Hopf operators",
+  "description": "Toeplitz operators, Hankel operators, Wiener-Hopf operators \\{For other integral operators, see also 45P05, 47G10\\} [See also 32A25, 32M15]",
+  "body": "47B35\nToeplitz operators, Hankel operators, Wiener-Hopf operators\nToeplitz operators, Hankel operators, Wiener-Hopf operators \\{For other integral operators, see also 45P05, 47G10\\} [See also 32A25, 32M15]",
+  "defs": [
+    "47B35"
+  ]
+}

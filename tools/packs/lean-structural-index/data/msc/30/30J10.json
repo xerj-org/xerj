@@ -1,0 +1,14 @@
+{
+  "id": "msc:30J10",
+  "name": "30J10 Blaschke products",
+  "code": "30J10",
+  "level": "five",
+  "parent": "30Jxx",
+  "top": "30",
+  "text": "Blaschke products",
+  "description": "Blaschke products",
+  "body": "30J10\nBlaschke products\nBlaschke products",
+  "defs": [
+    "30J10"
+  ]
+}

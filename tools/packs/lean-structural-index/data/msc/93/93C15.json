@@ -1,0 +1,14 @@
+{
+  "id": "msc:93C15",
+  "name": "93C15 Control/observation systems governed by ordinary differential equations",
+  "code": "93C15",
+  "level": "five",
+  "parent": "93Cxx",
+  "top": "93",
+  "text": "Control/observation systems governed by ordinary differential equations",
+  "description": "Control/observation systems governed by ordinary differential equations [See also 34Hxx]",
+  "body": "93C15\nControl/observation systems governed by ordinary differential equations\nControl/observation systems governed by ordinary differential equations [See also 34Hxx]",
+  "defs": [
+    "93C15"
+  ]
+}

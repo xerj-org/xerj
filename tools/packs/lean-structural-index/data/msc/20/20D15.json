@@ -1,0 +1,14 @@
+{
+  "id": "msc:20D15",
+  "name": "20D15 Finite nilpotent groups, \\(p\\)-groups",
+  "code": "20D15",
+  "level": "five",
+  "parent": "20Dxx",
+  "top": "20",
+  "text": "Finite nilpotent groups, \\(p\\)-groups",
+  "description": "Finite nilpotent groups, \\(p\\)-groups",
+  "body": "20D15\nFinite nilpotent groups, \\(p\\)-groups\nFinite nilpotent groups, \\(p\\)-groups",
+  "defs": [
+    "20D15"
+  ]
+}

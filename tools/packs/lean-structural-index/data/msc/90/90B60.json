@@ -1,0 +1,14 @@
+{
+  "id": "msc:90B60",
+  "name": "90B60 Marketing, advertising",
+  "code": "90B60",
+  "level": "five",
+  "parent": "90Bxx",
+  "top": "90",
+  "text": "Marketing, advertising",
+  "description": "Marketing, advertising [See also 91B60]",
+  "body": "90B60\nMarketing, advertising\nMarketing, advertising [See also 91B60]",
+  "defs": [
+    "90B60"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:93C65",
+  "name": "93C65 Discrete event control/observation systems",
+  "code": "93C65",
+  "level": "five",
+  "parent": "93Cxx",
+  "top": "93",
+  "text": "Discrete event control/observation systems",
+  "description": "Discrete event control/observation systems",
+  "body": "93C65\nDiscrete event control/observation systems\nDiscrete event control/observation systems",
+  "defs": [
+    "93C65"
+  ]
+}

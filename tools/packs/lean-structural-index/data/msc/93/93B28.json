@@ -1,0 +1,14 @@
+{
+  "id": "msc:93B28",
+  "name": "93B28 Operator-theoretic methods",
+  "code": "93B28",
+  "level": "five",
+  "parent": "93Bxx",
+  "top": "93",
+  "text": "Operator-theoretic methods",
+  "description": "Operator-theoretic methods [See also 47A48, 47A57, 47B35, 47N70]",
+  "body": "93B28\nOperator-theoretic methods\nOperator-theoretic methods [See also 47A48, 47A57, 47B35, 47N70]",
+  "defs": [
+    "93B28"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:11P21",
+  "name": "11P21 Lattice points in specified regions",
+  "code": "11P21",
+  "level": "five",
+  "parent": "11Pxx",
+  "top": "11",
+  "text": "Lattice points in specified regions",
+  "description": "Lattice points in specified regions",
+  "body": "11P21\nLattice points in specified regions\nLattice points in specified regions",
+  "defs": [
+    "11P21"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:17C20",
+  "name": "17C20 Simple, semisimple Jordan algebras",
+  "code": "17C20",
+  "level": "five",
+  "parent": "17Cxx",
+  "top": "17",
+  "text": "Simple, semisimple Jordan algebras",
+  "description": "Simple, semisimple Jordan algebras",
+  "body": "17C20\nSimple, semisimple Jordan algebras\nSimple, semisimple Jordan algebras",
+  "defs": [
+    "17C20"
+  ]
+}

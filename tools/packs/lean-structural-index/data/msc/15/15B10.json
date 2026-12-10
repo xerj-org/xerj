@@ -1,0 +1,14 @@
+{
+  "id": "msc:15B10",
+  "name": "15B10 Orthogonal matrices",
+  "code": "15B10",
+  "level": "five",
+  "parent": "15Bxx",
+  "top": "15",
+  "text": "Orthogonal matrices",
+  "description": "Orthogonal matrices",
+  "body": "15B10\nOrthogonal matrices\nOrthogonal matrices",
+  "defs": [
+    "15B10"
+  ]
+}

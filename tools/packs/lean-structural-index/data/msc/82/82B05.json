@@ -1,0 +1,14 @@
+{
+  "id": "msc:82B05",
+  "name": "82B05 Classical equilibrium statistical mechanics (general)",
+  "code": "82B05",
+  "level": "five",
+  "parent": "82Bxx",
+  "top": "82",
+  "text": "Classical equilibrium statistical mechanics (general)",
+  "description": "Classical equilibrium statistical mechanics (general)",
+  "body": "82B05\nClassical equilibrium statistical mechanics (general)\nClassical equilibrium statistical mechanics (general)",
+  "defs": [
+    "82B05"
+  ]
+}

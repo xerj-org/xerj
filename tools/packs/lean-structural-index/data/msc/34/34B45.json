@@ -1,0 +1,14 @@
+{
+  "id": "msc:34B45",
+  "name": "34B45 Boundary value problems on graphs and networks for ordinary differential equations",
+  "code": "34B45",
+  "level": "five",
+  "parent": "34Bxx",
+  "top": "34",
+  "text": "Boundary value problems on graphs and networks for ordinary differential equations",
+  "description": "Boundary value problems on graphs and networks for ordinary differential equations",
+  "body": "34B45\nBoundary value problems on graphs and networks for ordinary differential equations\nBoundary value problems on graphs and networks for ordinary differential equations",
+  "defs": [
+    "34B45"
+  ]
+}

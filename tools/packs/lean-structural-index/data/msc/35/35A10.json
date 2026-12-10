@@ -1,0 +1,14 @@
+{
+  "id": "msc:35A10",
+  "name": "35A10 Cauchy-Kovalevskaya theorems",
+  "code": "35A10",
+  "level": "five",
+  "parent": "35Axx",
+  "top": "35",
+  "text": "Cauchy-Kovalevskaya theorems",
+  "description": "Cauchy-Kovalevskaya theorems",
+  "body": "35A10\nCauchy-Kovalevskaya theorems\nCauchy-Kovalevskaya theorems",
+  "defs": [
+    "35A10"
+  ]
+}

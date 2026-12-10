@@ -1,0 +1,14 @@
+{
+  "id": "msc:30L15",
+  "name": "30L15 Inequalities in metric spaces",
+  "code": "30L15",
+  "level": "five",
+  "parent": "30Lxx",
+  "top": "30",
+  "text": "Inequalities in metric spaces",
+  "description": "Inequalities in metric spaces",
+  "body": "30L15\nInequalities in metric spaces\nInequalities in metric spaces",
+  "defs": [
+    "30L15"
+  ]
+}

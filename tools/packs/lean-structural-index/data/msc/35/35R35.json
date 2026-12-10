@@ -1,0 +1,14 @@
+{
+  "id": "msc:35R35",
+  "name": "35R35 Free boundary problems for PDEs",
+  "code": "35R35",
+  "level": "five",
+  "parent": "35Rxx",
+  "top": "35",
+  "text": "Free boundary problems for PDEs",
+  "description": "Free boundary problems for PDEs",
+  "body": "35R35\nFree boundary problems for PDEs\nFree boundary problems for PDEs",
+  "defs": [
+    "35R35"
+  ]
+}

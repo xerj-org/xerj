@@ -1,0 +1,14 @@
+{
+  "id": "msc:58A25",
+  "name": "58A25 Currents in global analysis",
+  "code": "58A25",
+  "level": "five",
+  "parent": "58Axx",
+  "top": "58",
+  "text": "Currents in global analysis",
+  "description": "Currents in global analysis [See also 32C30, 53C65]",
+  "body": "58A25\nCurrents in global analysis\nCurrents in global analysis [See also 32C30, 53C65]",
+  "defs": [
+    "58A25"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:53C38",
+  "name": "53C38 Calibrations and calibrated geometries",
+  "code": "53C38",
+  "level": "five",
+  "parent": "53Cxx",
+  "top": "53",
+  "text": "Calibrations and calibrated geometries",
+  "description": "Calibrations and calibrated geometries",
+  "body": "53C38\nCalibrations and calibrated geometries\nCalibrations and calibrated geometries",
+  "defs": [
+    "53C38"
+  ]
+}

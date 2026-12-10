@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:chantakan/lean4-project",
+  "name": "lean4-project",
+  "owner": "chantakan",
+  "full_name": "chantakan/lean4-project",
+  "repo_url": "https://github.com/chantakan/lean4-devcontainer-template",
+  "git_url": "https://github.com/chantakan/lean4-devcontainer-template",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "A minimal Lean 4 development environment using VSCode DevContainer.",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=3",
+  "created_at_text": "created=2025-10-31T23:42:25Z",
+  "updated_at_text": "updated=2026-04-15T13:39:48Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.28.0",
+  "revision": "e70e8be30dae9c0ad8bd72a1e7f16a91c85d2465",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "lean4-project\nchantakan/lean4-project\nA minimal Lean 4 development environment using VSCode DevContainer.\nlicense MIT\ntoolchain leanprover/lean4:v4.28.0\nrepo https://github.com/chantakan/lean4-devcontainer-template\nkeywords \nmsc \ndependencies \nstars stars=3\nupdated updated=2026-04-15T13:39:48Z",
+  "defs": [
+    "lean4-project",
+    "chantakan/lean4-project"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:34A33",
+  "name": "34A33 Ordinary lattice differential equations",
+  "code": "34A33",
+  "level": "five",
+  "parent": "34Axx",
+  "top": "34",
+  "text": "Ordinary lattice differential equations",
+  "description": "Ordinary lattice differential equations",
+  "body": "34A33\nOrdinary lattice differential equations\nOrdinary lattice differential equations",
+  "defs": [
+    "34A33"
+  ]
+}

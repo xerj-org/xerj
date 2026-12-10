@@ -1,0 +1,14 @@
+{
+  "id": "msc:40F05",
+  "name": "40F05 Absolute and strong summability",
+  "code": "40F05",
+  "level": "five",
+  "parent": "40Fxx",
+  "top": "40",
+  "text": "Absolute and strong summability",
+  "description": "Absolute and strong summability [Should also be assigned at least one other classification number in Section 40-XX]",
+  "body": "40F05\nAbsolute and strong summability\nAbsolute and strong summability [Should also be assigned at least one other classification number in Section 40-XX]",
+  "defs": [
+    "40F05"
+  ]
+}

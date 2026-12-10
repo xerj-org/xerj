@@ -1,0 +1,14 @@
+{
+  "id": "msc:49R99",
+  "name": "49R99 Variational methods for eigenvalues of operators",
+  "code": "49R99",
+  "level": "five",
+  "parent": "49Rxx",
+  "top": "49",
+  "text": "Variational methods for eigenvalues of operators",
+  "description": "None of the above, but in this section",
+  "body": "49R99\nVariational methods for eigenvalues of operators\nNone of the above, but in this section",
+  "defs": [
+    "49R99"
+  ]
+}

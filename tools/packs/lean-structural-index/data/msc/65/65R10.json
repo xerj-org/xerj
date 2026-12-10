@@ -1,0 +1,14 @@
+{
+  "id": "msc:65R10",
+  "name": "65R10 Numerical methods for integral transforms",
+  "code": "65R10",
+  "level": "five",
+  "parent": "65Rxx",
+  "top": "65",
+  "text": "Numerical methods for integral transforms",
+  "description": "Numerical methods for integral transforms",
+  "body": "65R10\nNumerical methods for integral transforms\nNumerical methods for integral transforms",
+  "defs": [
+    "65R10"
+  ]
+}

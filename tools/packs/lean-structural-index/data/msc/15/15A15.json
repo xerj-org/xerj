@@ -1,0 +1,14 @@
+{
+  "id": "msc:15A15",
+  "name": "15A15 Determinants, permanents, traces, other special matrix functions",
+  "code": "15A15",
+  "level": "five",
+  "parent": "15Axx",
+  "top": "15",
+  "text": "Determinants, permanents, traces, other special matrix functions",
+  "description": "Determinants, permanents, traces, other special matrix functions [See also 19B10, 19B14]",
+  "body": "15A15\nDeterminants, permanents, traces, other special matrix functions\nDeterminants, permanents, traces, other special matrix functions [See also 19B10, 19B14]",
+  "defs": [
+    "15A15"
+  ]
+}

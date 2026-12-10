@@ -1,0 +1,14 @@
+{
+  "id": "msc:11R11",
+  "name": "11R11 Quadratic extensions",
+  "code": "11R11",
+  "level": "five",
+  "parent": "11Rxx",
+  "top": "11",
+  "text": "Quadratic extensions",
+  "description": "Quadratic extensions",
+  "body": "11R11\nQuadratic extensions\nQuadratic extensions",
+  "defs": [
+    "11R11"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:81U10",
+  "name": "81U10 \\(n\\)-body potential quantum scattering theory",
+  "code": "81U10",
+  "level": "five",
+  "parent": "81Uxx",
+  "top": "81",
+  "text": "\\(n\\)-body potential quantum scattering theory",
+  "description": "\\(n\\)-body potential quantum scattering theory",
+  "body": "81U10\n\\(n\\)-body potential quantum scattering theory\n\\(n\\)-body potential quantum scattering theory",
+  "defs": [
+    "81U10"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:45D99",
+  "name": "45D99 Volterra integral equations",
+  "code": "45D99",
+  "level": "five",
+  "parent": "45Dxx",
+  "top": "45",
+  "text": "Volterra integral equations",
+  "description": "None of the above, but in this section",
+  "body": "45D99\nVolterra integral equations\nNone of the above, but in this section",
+  "defs": [
+    "45D99"
+  ]
+}

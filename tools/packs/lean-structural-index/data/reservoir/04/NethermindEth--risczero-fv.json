@@ -1,0 +1,38 @@
+{
+  "id": "reservoir:NethermindEth/risczero-fv",
+  "name": "risczero-fv",
+  "owner": "NethermindEth",
+  "full_name": "NethermindEth/risczero-fv",
+  "repo_url": "https://github.com/NethermindEth/risczero-fv",
+  "git_url": "https://github.com/NethermindEth/risczero-fv",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=15",
+  "created_at_text": "created=2023-04-19T10:48:02Z",
+  "updated_at_text": "updated=2026-09-09T07:25:02Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:nightly-2023-06-10",
+  "revision": "ae23352ee66c9f4bbc6507e5ad8de1c2b63ccbd5",
+  "dependencies": [
+    "proofwidgets@0.0.0",
+    "mathlib@0.0.0",
+    "Qq@0.0.0",
+    "aesop@0.0.0",
+    "std@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "risczero-fv\nNethermindEth/risczero-fv\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:nightly-2023-06-10\nrepo https://github.com/NethermindEth/risczero-fv\nkeywords \nmsc \ndependencies proofwidgets@0.0.0 mathlib@0.0.0 Qq@0.0.0 aesop@0.0.0 std@0.0.0\nstars stars=15\nupdated updated=2026-09-09T07:25:02Z",
+  "defs": [
+    "risczero-fv",
+    "NethermindEth/risczero-fv"
+  ]
+}

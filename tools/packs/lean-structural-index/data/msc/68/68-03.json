@@ -1,0 +1,14 @@
+{
+  "id": "msc:68-03",
+  "name": "68-03 History of computer science",
+  "code": "68-03",
+  "level": "hyphen",
+  "parent": "68-XX",
+  "top": "68",
+  "text": "History of computer science",
+  "description": "History of computer science [Consider also classification numbers from Section 01-XX]",
+  "body": "68-03\nHistory of computer science\nHistory of computer science [Consider also classification numbers from Section 01-XX]",
+  "defs": [
+    "68-03"
+  ]
+}

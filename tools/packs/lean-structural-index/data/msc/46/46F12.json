@@ -1,0 +1,14 @@
+{
+  "id": "msc:46F12",
+  "name": "46F12 Integral transforms in distribution spaces",
+  "code": "46F12",
+  "level": "five",
+  "parent": "46Fxx",
+  "top": "46",
+  "text": "Integral transforms in distribution spaces",
+  "description": "Integral transforms in distribution spaces [See also 42-XX, 44-XX]",
+  "body": "46F12\nIntegral transforms in distribution spaces\nIntegral transforms in distribution spaces [See also 42-XX, 44-XX]",
+  "defs": [
+    "46F12"
+  ]
+}

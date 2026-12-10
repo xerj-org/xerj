@@ -1,0 +1,14 @@
+{
+  "id": "msc:92D40",
+  "name": "92D40 Ecology",
+  "code": "92D40",
+  "level": "five",
+  "parent": "92Dxx",
+  "top": "92",
+  "text": "Ecology",
+  "description": "Ecology",
+  "body": "92D40\nEcology\nEcology",
+  "defs": [
+    "92D40"
+  ]
+}

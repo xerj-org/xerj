@@ -1,0 +1,14 @@
+{
+  "id": "msc:17B60",
+  "name": "17B60 Lie (super)algebras associated with other structures (associative, Jordan, etc.)",
+  "code": "17B60",
+  "level": "five",
+  "parent": "17Bxx",
+  "top": "17",
+  "text": "Lie (super)algebras associated with other structures (associative, Jordan, etc.)",
+  "description": "Lie (super)algebras associated with other structures (associative, Jordan, etc.) [See also 16W10, 17C40, 17C50]",
+  "body": "17B60\nLie (super)algebras associated with other structures (associative, Jordan, etc.)\nLie (super)algebras associated with other structures (associative, Jordan, etc.) [See also 16W10, 17C40, 17C50]",
+  "defs": [
+    "17B60"
+  ]
+}

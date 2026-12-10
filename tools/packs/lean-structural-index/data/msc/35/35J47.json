@@ -1,0 +1,14 @@
+{
+  "id": "msc:35J47",
+  "name": "35J47 Second-order elliptic systems",
+  "code": "35J47",
+  "level": "five",
+  "parent": "35Jxx",
+  "top": "35",
+  "text": "Second-order elliptic systems",
+  "description": "Second-order elliptic systems",
+  "body": "35J47\nSecond-order elliptic systems\nSecond-order elliptic systems",
+  "defs": [
+    "35J47"
+  ]
+}

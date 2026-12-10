@@ -1,0 +1,14 @@
+{
+  "id": "msc:30A05",
+  "name": "30A05 Monogenic and polygenic functions of one complex variable",
+  "code": "30A05",
+  "level": "five",
+  "parent": "30Axx",
+  "top": "30",
+  "text": "Monogenic and polygenic functions of one complex variable",
+  "description": "Monogenic and polygenic functions of one complex variable",
+  "body": "30A05\nMonogenic and polygenic functions of one complex variable\nMonogenic and polygenic functions of one complex variable",
+  "defs": [
+    "30A05"
+  ]
+}

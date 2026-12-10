@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:hhu-adam/webeditor",
+  "name": "webeditor",
+  "owner": "hhu-adam",
+  "full_name": "hhu-adam/webeditor",
+  "repo_url": "https://github.com/hhu-adam/lean4web-tools",
+  "git_url": "https://github.com/hhu-adam/lean4web-tools",
+  "default_branch": "main",
+  "homepage": "https://reservoir.lean-lang.org/@hhu-adam/lean4web-tools",
+  "description": "Helper tool for projects run in lean4web",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=4",
+  "created_at_text": "created=2023-12-17T11:13:33Z",
+  "updated_at_text": "updated=2026-05-19T09:11:30Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:nightly",
+  "revision": "7c6673988461fc5422c2f2ccb11b8addddd83ccd",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "webeditor\nhhu-adam/webeditor\nHelper tool for projects run in lean4web\nlicense MIT\ntoolchain leanprover/lean4:nightly\nrepo https://github.com/hhu-adam/lean4web-tools\nkeywords \nmsc \ndependencies \nstars stars=4\nupdated updated=2026-05-19T09:11:30Z",
+  "defs": [
+    "webeditor",
+    "hhu-adam/webeditor"
+  ]
+}

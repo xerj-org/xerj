@@ -1,0 +1,14 @@
+{
+  "id": "msc:60H30",
+  "name": "60H30 Applications of stochastic analysis (to PDEs, etc.)",
+  "code": "60H30",
+  "level": "five",
+  "parent": "60Hxx",
+  "top": "60",
+  "text": "Applications of stochastic analysis (to PDEs, etc.)",
+  "description": "Applications of stochastic analysis (to PDEs, etc.)",
+  "body": "60H30\nApplications of stochastic analysis (to PDEs, etc.)\nApplications of stochastic analysis (to PDEs, etc.)",
+  "defs": [
+    "60H30"
+  ]
+}

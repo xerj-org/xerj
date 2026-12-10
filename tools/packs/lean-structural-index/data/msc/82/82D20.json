@@ -1,0 +1,14 @@
+{
+  "id": "msc:82D20",
+  "name": "82D20 Statistical mechanics of solids",
+  "code": "82D20",
+  "level": "five",
+  "parent": "82Dxx",
+  "top": "82",
+  "text": "Statistical mechanics of solids",
+  "description": "Statistical mechanics of solids",
+  "body": "82D20\nStatistical mechanics of solids\nStatistical mechanics of solids",
+  "defs": [
+    "82D20"
+  ]
+}

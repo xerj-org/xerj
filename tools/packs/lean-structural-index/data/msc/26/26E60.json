@@ -1,0 +1,14 @@
+{
+  "id": "msc:26E60",
+  "name": "26E60 Means",
+  "code": "26E60",
+  "level": "five",
+  "parent": "26Exx",
+  "top": "26",
+  "text": "Means",
+  "description": "Means [See also 47A64]",
+  "body": "26E60\nMeans\nMeans [See also 47A64]",
+  "defs": [
+    "26E60"
+  ]
+}

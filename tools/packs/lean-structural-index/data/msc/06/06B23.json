@@ -1,0 +1,14 @@
+{
+  "id": "msc:06B23",
+  "name": "06B23 Complete lattices, completions",
+  "code": "06B23",
+  "level": "five",
+  "parent": "06Bxx",
+  "top": "06",
+  "text": "Complete lattices, completions",
+  "description": "Complete lattices, completions",
+  "body": "06B23\nComplete lattices, completions\nComplete lattices, completions",
+  "defs": [
+    "06B23"
+  ]
+}

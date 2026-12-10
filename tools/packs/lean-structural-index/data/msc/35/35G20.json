@@ -1,0 +1,14 @@
+{
+  "id": "msc:35G20",
+  "name": "35G20 Nonlinear higher-order PDEs",
+  "code": "35G20",
+  "level": "five",
+  "parent": "35Gxx",
+  "top": "35",
+  "text": "Nonlinear higher-order PDEs",
+  "description": "Nonlinear higher-order PDEs",
+  "body": "35G20\nNonlinear higher-order PDEs\nNonlinear higher-order PDEs",
+  "defs": [
+    "35G20"
+  ]
+}

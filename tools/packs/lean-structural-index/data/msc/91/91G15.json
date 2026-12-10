@@ -1,0 +1,14 @@
+{
+  "id": "msc:91G15",
+  "name": "91G15 Financial markets",
+  "code": "91G15",
+  "level": "five",
+  "parent": "91Gxx",
+  "top": "91",
+  "text": "Financial markets",
+  "description": "Financial markets",
+  "body": "91G15\nFinancial markets\nFinancial markets",
+  "defs": [
+    "91G15"
+  ]
+}

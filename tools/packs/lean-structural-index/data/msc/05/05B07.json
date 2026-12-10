@@ -1,0 +1,14 @@
+{
+  "id": "msc:05B07",
+  "name": "05B07 Triple systems",
+  "code": "05B07",
+  "level": "five",
+  "parent": "05Bxx",
+  "top": "05",
+  "text": "Triple systems",
+  "description": "Triple systems",
+  "body": "05B07\nTriple systems\nTriple systems",
+  "defs": [
+    "05B07"
+  ]
+}

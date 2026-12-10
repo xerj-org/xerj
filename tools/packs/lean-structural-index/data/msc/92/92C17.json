@@ -1,0 +1,14 @@
+{
+  "id": "msc:92C17",
+  "name": "92C17 Cell movement (chemotaxis, etc.)",
+  "code": "92C17",
+  "level": "five",
+  "parent": "92Cxx",
+  "top": "92",
+  "text": "Cell movement (chemotaxis, etc.)",
+  "description": "Cell movement (chemotaxis, etc.)",
+  "body": "92C17\nCell movement (chemotaxis, etc.)\nCell movement (chemotaxis, etc.)",
+  "defs": [
+    "92C17"
+  ]
+}

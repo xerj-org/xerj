@@ -1,0 +1,14 @@
+{
+  "id": "msc:55Q70",
+  "name": "55Q70 Homotopy groups of special types",
+  "code": "55Q70",
+  "level": "five",
+  "parent": "55Qxx",
+  "top": "55",
+  "text": "Homotopy groups of special types",
+  "description": "Homotopy groups of special types [See also 55N05, 55N07]",
+  "body": "55Q70\nHomotopy groups of special types\nHomotopy groups of special types [See also 55N05, 55N07]",
+  "defs": [
+    "55Q70"
+  ]
+}

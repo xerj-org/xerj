@@ -1,0 +1,14 @@
+{
+  "id": "msc:35G99",
+  "name": "35G99 General higher-order partial differential equations and systems of higher-order partial differential equations",
+  "code": "35G99",
+  "level": "five",
+  "parent": "35Gxx",
+  "top": "35",
+  "text": "General higher-order partial differential equations and systems of higher-order partial differential equations",
+  "description": "None of the above, but in this section",
+  "body": "35G99\nGeneral higher-order partial differential equations and systems of higher-order partial differential equations\nNone of the above, but in this section",
+  "defs": [
+    "35G99"
+  ]
+}

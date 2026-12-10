@@ -1,0 +1,14 @@
+{
+  "id": "msc:43A75",
+  "name": "43A75 Harmonic analysis on specific compact groups",
+  "code": "43A75",
+  "level": "five",
+  "parent": "43Axx",
+  "top": "43",
+  "text": "Harmonic analysis on specific compact groups",
+  "description": "Harmonic analysis on specific compact groups",
+  "body": "43A75\nHarmonic analysis on specific compact groups\nHarmonic analysis on specific compact groups",
+  "defs": [
+    "43A75"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:35Nxx",
+  "name": "35Nxx Overdetermined problems for partial differential equations and systems of partial differential equations",
+  "code": "35Nxx",
+  "level": "three",
+  "parent": "35-XX",
+  "top": "35",
+  "text": "Overdetermined problems for partial differential equations and systems of partial differential equations",
+  "description": "Overdetermined problems for partial differential equations and systems of partial differential equations \\{For global analysis, see 58Hxx, 58J10, 58J15\\}",
+  "body": "35Nxx\nOverdetermined problems for partial differential equations and systems of partial differential equations\nOverdetermined problems for partial differential equations and systems of partial differential equations \\{For global analysis, see 58Hxx, 58J10, 58J15\\}",
+  "defs": [
+    "35Nxx"
+  ]
+}

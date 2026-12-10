@@ -1,0 +1,14 @@
+{
+  "id": "msc:05B99",
+  "name": "05B99 Designs and configurations",
+  "code": "05B99",
+  "level": "five",
+  "parent": "05Bxx",
+  "top": "05",
+  "text": "Designs and configurations",
+  "description": "None of the above, but in this section",
+  "body": "05B99\nDesigns and configurations\nNone of the above, but in this section",
+  "defs": [
+    "05B99"
+  ]
+}

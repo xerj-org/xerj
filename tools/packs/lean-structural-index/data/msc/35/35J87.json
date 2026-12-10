@@ -1,0 +1,14 @@
+{
+  "id": "msc:35J87",
+  "name": "35J87 Unilateral problems for nonlinear elliptic equations and variational inequalities with nonlinear elliptic operators",
+  "code": "35J87",
+  "level": "five",
+  "parent": "35Jxx",
+  "top": "35",
+  "text": "Unilateral problems for nonlinear elliptic equations and variational inequalities with nonlinear elliptic operators",
+  "description": "Unilateral problems for nonlinear elliptic equations and variational inequalities with nonlinear elliptic operators [See also 35R35, 49J40]",
+  "body": "35J87\nUnilateral problems for nonlinear elliptic equations and variational inequalities with nonlinear elliptic operators\nUnilateral problems for nonlinear elliptic equations and variational inequalities with nonlinear elliptic operators [See also 35R35, 49J40]",
+  "defs": [
+    "35J87"
+  ]
+}

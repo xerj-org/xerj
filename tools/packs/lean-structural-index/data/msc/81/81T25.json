@@ -1,0 +1,14 @@
+{
+  "id": "msc:81T25",
+  "name": "81T25 Quantum field theory on lattices",
+  "code": "81T25",
+  "level": "five",
+  "parent": "81Txx",
+  "top": "81",
+  "text": "Quantum field theory on lattices",
+  "description": "Quantum field theory on lattices",
+  "body": "81T25\nQuantum field theory on lattices\nQuantum field theory on lattices",
+  "defs": [
+    "81T25"
+  ]
+}

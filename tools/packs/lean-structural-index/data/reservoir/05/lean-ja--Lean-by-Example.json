@@ -1,0 +1,39 @@
+{
+  "id": "reservoir:lean-ja/Lean by Example",
+  "name": "Lean by Example",
+  "owner": "lean-ja",
+  "full_name": "lean-ja/Lean by Example",
+  "repo_url": "https://github.com/lean-ja/lean-by-example",
+  "git_url": "https://github.com/lean-ja/lean-by-example",
+  "default_branch": "main",
+  "homepage": "https://lean-ja.github.io/lean-by-example/",
+  "description": "プログラミング言語であるとともに定理証明支援系でもある Lean 言語と、その主要なライブラリの使い方を豊富なコード例とともに解説した資料です。",
+  "package_license": "",
+  "version_license": "",
+  "stars_text": "stars=200",
+  "created_at_text": "created=2023-09-15T18:37:04Z",
+  "updated_at_text": "updated=2026-11-30T09:17:11Z",
+  "keywords": [
+    "manual",
+    "reference",
+    "japanese"
+  ],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.37.0-rc1",
+  "revision": "dc4165144830cfcd1d86649b54ba271fcff662ef",
+  "dependencies": [
+    "mathlib@0.0.0",
+    "mdgen@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Lean by Example\nlean-ja/Lean by Example\nプログラミング言語であるとともに定理証明支援系でもある Lean 言語と、その主要なライブラリの使い方を豊富なコード例とともに解説した資料です。\nlicense \ntoolchain leanprover/lean4:v4.37.0-rc1\nrepo https://github.com/lean-ja/lean-by-example\nkeywords manual reference japanese\nmsc \ndependencies mathlib@0.0.0 mdgen@0.0.0\nstars stars=200\nupdated updated=2026-11-30T09:17:11Z",
+  "defs": [
+    "Lean by Example",
+    "lean-ja/Lean by Example"
+  ]
+}

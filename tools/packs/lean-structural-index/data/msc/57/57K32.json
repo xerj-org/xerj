@@ -1,0 +1,14 @@
+{
+  "id": "msc:57K32",
+  "name": "57K32 Hyperbolic 3-manifolds",
+  "code": "57K32",
+  "level": "five",
+  "parent": "57Kxx",
+  "top": "57",
+  "text": "Hyperbolic 3-manifolds",
+  "description": "Hyperbolic 3-manifolds",
+  "body": "57K32\nHyperbolic 3-manifolds\nHyperbolic 3-manifolds",
+  "defs": [
+    "57K32"
+  ]
+}

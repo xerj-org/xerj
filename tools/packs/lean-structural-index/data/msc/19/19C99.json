@@ -1,0 +1,14 @@
+{
+  "id": "msc:19C99",
+  "name": "19C99 Steinberg groups and \\(K_2\\)",
+  "code": "19C99",
+  "level": "five",
+  "parent": "19Cxx",
+  "top": "19",
+  "text": "Steinberg groups and \\(K_2\\)",
+  "description": "None of the above, but in this section",
+  "body": "19C99\nSteinberg groups and \\(K_2\\)\nNone of the above, but in this section",
+  "defs": [
+    "19C99"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:45P99",
+  "name": "45P99 Integral operators",
+  "code": "45P99",
+  "level": "five",
+  "parent": "45Pxx",
+  "top": "45",
+  "text": "Integral operators",
+  "description": "None of the above, but in this section",
+  "body": "45P99\nIntegral operators\nNone of the above, but in this section",
+  "defs": [
+    "45P99"
+  ]
+}

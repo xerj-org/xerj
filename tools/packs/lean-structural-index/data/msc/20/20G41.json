@@ -1,0 +1,14 @@
+{
+  "id": "msc:20G41",
+  "name": "20G41 Exceptional groups",
+  "code": "20G41",
+  "level": "five",
+  "parent": "20Gxx",
+  "top": "20",
+  "text": "Exceptional groups",
+  "description": "Exceptional groups",
+  "body": "20G41\nExceptional groups\nExceptional groups",
+  "defs": [
+    "20G41"
+  ]
+}

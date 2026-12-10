@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:Beneficial-AI-Foundation/Vericoding",
+  "name": "Vericoding",
+  "owner": "Beneficial-AI-Foundation",
+  "full_name": "Beneficial-AI-Foundation/Vericoding",
+  "repo_url": "https://github.com/Beneficial-AI-Foundation/vericoding",
+  "git_url": "https://github.com/Beneficial-AI-Foundation/vericoding",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "tools and benchmarks for verified coding",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=35",
+  "created_at_text": "created=2025-06-18T15:53:32Z",
+  "updated_at_text": "updated=2026-09-28T08:39:23Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.23.0-rc2",
+  "revision": "b265a3b2bce31e09d264306f419e810d02f98f44",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Vericoding\nBeneficial-AI-Foundation/Vericoding\ntools and benchmarks for verified coding\nlicense MIT\ntoolchain leanprover/lean4:v4.23.0-rc2\nrepo https://github.com/Beneficial-AI-Foundation/vericoding\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=35\nupdated updated=2026-09-28T08:39:23Z",
+  "defs": [
+    "Vericoding",
+    "Beneficial-AI-Foundation/Vericoding"
+  ]
+}

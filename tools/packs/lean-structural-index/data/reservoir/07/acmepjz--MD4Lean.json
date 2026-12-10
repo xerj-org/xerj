@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:acmepjz/MD4Lean",
+  "name": "MD4Lean",
+  "owner": "acmepjz",
+  "full_name": "acmepjz/MD4Lean",
+  "repo_url": "https://github.com/acmepjz/md4lean",
+  "git_url": "https://github.com/acmepjz/md4lean",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "a Lean wrapper for the MD4C Markdown parser",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=13",
+  "created_at_text": "created=2024-06-10T21:04:12Z",
+  "updated_at_text": "updated=2026-11-23T13:03:01Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "revision": "1651a1ae9f51979811c934203503a2c383c79d3e",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "MD4Lean\nacmepjz/MD4Lean\na Lean wrapper for the MD4C Markdown parser\nlicense MIT\ntoolchain leanprover/lean4:v4.36.0\nrepo https://github.com/acmepjz/md4lean\nkeywords \nmsc \ndependencies \nstars stars=13\nupdated updated=2026-11-23T13:03:01Z",
+  "defs": [
+    "MD4Lean",
+    "acmepjz/MD4Lean"
+  ]
+}

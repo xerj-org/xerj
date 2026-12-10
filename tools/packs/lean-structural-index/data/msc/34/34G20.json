@@ -1,0 +1,14 @@
+{
+  "id": "msc:34G20",
+  "name": "34G20 Nonlinear differential equations in abstract spaces",
+  "code": "34G20",
+  "level": "five",
+  "parent": "34Gxx",
+  "top": "34",
+  "text": "Nonlinear differential equations in abstract spaces",
+  "description": "Nonlinear differential equations in abstract spaces [See also 34K30, 47Jxx]",
+  "body": "34G20\nNonlinear differential equations in abstract spaces\nNonlinear differential equations in abstract spaces [See also 34K30, 47Jxx]",
+  "defs": [
+    "34G20"
+  ]
+}

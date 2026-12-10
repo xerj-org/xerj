@@ -1,0 +1,14 @@
+{
+  "id": "msc:11A05",
+  "name": "11A05 Multiplicative structure; Euclidean algorithm; greatest common divisors",
+  "code": "11A05",
+  "level": "five",
+  "parent": "11Axx",
+  "top": "11",
+  "text": "Multiplicative structure; Euclidean algorithm; greatest common divisors",
+  "description": "Multiplicative structure; Euclidean algorithm; greatest common divisors",
+  "body": "11A05\nMultiplicative structure; Euclidean algorithm; greatest common divisors\nMultiplicative structure; Euclidean algorithm; greatest common divisors",
+  "defs": [
+    "11A05"
+  ]
+}

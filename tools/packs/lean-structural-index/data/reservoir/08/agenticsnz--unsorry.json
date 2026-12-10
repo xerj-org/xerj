@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:agenticsnz/unsorry",
+  "name": "unsorry",
+  "owner": "agenticsnz",
+  "full_name": "agenticsnz/unsorry",
+  "repo_url": "https://github.com/agenticsnz/unsorry",
+  "git_url": "https://github.com/agenticsnz/unsorry",
+  "default_branch": "main",
+  "homepage": "https://unsorry.agentics.org.nz/",
+  "description": "Autonomous agents proving theorems in Lean 4 - SETI@Home but for maths proofs using LLMs. Git is the queue, the kernel is the gate, no sorry survives.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=48",
+  "created_at_text": "created=2026-06-09T23:00:00Z",
+  "updated_at_text": "updated=2026-11-30T15:41:46Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.4.0",
+  "toolchain": "leanprover/lean4:v4.30.0",
+  "revision": "122ff92c3d49a16a1349e88428346aff562ee02d",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "unsorry\nagenticsnz/unsorry\nAutonomous agents proving theorems in Lean 4 - SETI@Home but for maths proofs using LLMs. Git is the queue, the kernel is the gate, no sorry survives.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.30.0\nrepo https://github.com/agenticsnz/unsorry\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=48\nupdated updated=2026-11-30T15:41:46Z",
+  "defs": [
+    "unsorry",
+    "agenticsnz/unsorry"
+  ]
+}

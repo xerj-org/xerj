@@ -1,0 +1,14 @@
+{
+  "id": "msc:81P50",
+  "name": "81P50 Quantum state estimation, approximate cloning",
+  "code": "81P50",
+  "level": "five",
+  "parent": "81Pxx",
+  "top": "81",
+  "text": "Quantum state estimation, approximate cloning",
+  "description": "Quantum state estimation, approximate cloning",
+  "body": "81P50\nQuantum state estimation, approximate cloning\nQuantum state estimation, approximate cloning",
+  "defs": [
+    "81P50"
+  ]
+}

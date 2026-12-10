@@ -1,0 +1,14 @@
+{
+  "id": "msc:11Gxx",
+  "name": "11Gxx Arithmetic algebraic geometry (Diophantine geometry)",
+  "code": "11Gxx",
+  "level": "three",
+  "parent": "11-XX",
+  "top": "11",
+  "text": "Arithmetic algebraic geometry (Diophantine geometry)",
+  "description": "Arithmetic algebraic geometry (Diophantine geometry) [See also 11Dxx, 14Gxx, 14Kxx]",
+  "body": "11Gxx\nArithmetic algebraic geometry (Diophantine geometry)\nArithmetic algebraic geometry (Diophantine geometry) [See also 11Dxx, 14Gxx, 14Kxx]",
+  "defs": [
+    "11Gxx"
+  ]
+}

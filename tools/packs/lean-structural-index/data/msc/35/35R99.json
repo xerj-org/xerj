@@ -1,0 +1,14 @@
+{
+  "id": "msc:35R99",
+  "name": "35R99 Miscellaneous topics in partial differential equations",
+  "code": "35R99",
+  "level": "five",
+  "parent": "35Rxx",
+  "top": "35",
+  "text": "Miscellaneous topics in partial differential equations",
+  "description": "None of the above, but in this section",
+  "body": "35R99\nMiscellaneous topics in partial differential equations\nNone of the above, but in this section",
+  "defs": [
+    "35R99"
+  ]
+}

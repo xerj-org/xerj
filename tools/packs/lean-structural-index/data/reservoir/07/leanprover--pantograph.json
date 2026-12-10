@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:leanprover/pantograph",
+  "name": "pantograph",
+  "owner": "leanprover",
+  "full_name": "leanprover/pantograph",
+  "repo_url": "https://github.com/leanprover/Pantograph",
+  "git_url": "https://github.com/leanprover/Pantograph",
+  "default_branch": "dev",
+  "homepage": "https://git.leni.sh/aniva/Pantograph",
+  "description": "(Mirror) A Machine-to-Machine Interaction System for Lean 4",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=90",
+  "created_at_text": "created=2024-09-24T22:19:34Z",
+  "updated_at_text": "updated=2026-11-30T06:34:55Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.35.0",
+  "revision": "6479c9bb8ce67e94b24ffba57f59633b3da9b344",
+  "dependencies": [
+    "LSpec@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "pantograph\nleanprover/pantograph\n(Mirror) A Machine-to-Machine Interaction System for Lean 4\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.35.0\nrepo https://github.com/leanprover/Pantograph\nkeywords \nmsc \ndependencies LSpec@0.0.0\nstars stars=90\nupdated updated=2026-11-30T06:34:55Z",
+  "defs": [
+    "pantograph",
+    "leanprover/pantograph"
+  ]
+}

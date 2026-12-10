@@ -1,0 +1,38 @@
+{
+  "id": "reservoir:RileyBetts/lean-grpc",
+  "name": "lean-grpc",
+  "owner": "RileyBetts",
+  "full_name": "RileyBetts/lean-grpc",
+  "repo_url": "https://github.com/RileyBetts/lean-grpc",
+  "git_url": "https://github.com/RileyBetts/lean-grpc",
+  "default_branch": "main",
+  "homepage": "https://rileybetts.ai/oss/lean-grpc",
+  "description": "Pure Lean 4 gRPC stack (HTTP/2 + HPACK + gRPC); Async h2c + off-loop TLS",
+  "package_license": "Apache-2.0",
+  "version_license": "Apache-2.0",
+  "stars_text": "stars=6",
+  "created_at_text": "created=2026-07-30T20:20:19Z",
+  "updated_at_text": "updated=2026-08-26T06:12:33Z",
+  "keywords": [
+    "grpc",
+    "http2",
+    "hpack",
+    "protobuf",
+    "networking"
+  ],
+  "version": "1.5.0",
+  "toolchain": "leanprover/lean4:v4.32.1",
+  "revision": "2e7712ae2f43a26a03790b573e2d788616cef655",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "lean-grpc\nRileyBetts/lean-grpc\nPure Lean 4 gRPC stack (HTTP/2 + HPACK + gRPC); Async h2c + off-loop TLS\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.32.1\nrepo https://github.com/RileyBetts/lean-grpc\nkeywords grpc http2 hpack protobuf networking\nmsc \ndependencies \nstars stars=6\nupdated updated=2026-08-26T06:12:33Z",
+  "defs": [
+    "lean-grpc",
+    "RileyBetts/lean-grpc"
+  ]
+}

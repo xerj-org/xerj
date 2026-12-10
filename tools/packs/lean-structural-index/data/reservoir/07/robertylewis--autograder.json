@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:robertylewis/autograder",
+  "name": "autograder",
+  "owner": "robertylewis",
+  "full_name": "robertylewis/autograder",
+  "repo_url": "https://github.com/robertylewis/lean4-autograder-main",
+  "git_url": "https://github.com/robertylewis/lean4-autograder-main",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=14",
+  "created_at_text": "created=2023-01-20T02:32:30Z",
+  "updated_at_text": "updated=2026-09-16T17:47:30Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.33.0",
+  "revision": "21a53ca7ce04c7df3656516ae7b5fc8d7214f1a2",
+  "dependencies": [
+    "comparator@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=1",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "autograder\nrobertylewis/autograder\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.33.0\nrepo https://github.com/robertylewis/lean4-autograder-main\nkeywords \nmsc \ndependencies comparator@0.0.0\nstars stars=14\nupdated updated=2026-09-16T17:47:30Z",
+  "defs": [
+    "autograder",
+    "robertylewis/autograder"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:46C50",
+  "name": "46C50 Generalizations of inner products (semi-inner products, partial inner products, etc.)",
+  "code": "46C50",
+  "level": "five",
+  "parent": "46Cxx",
+  "top": "46",
+  "text": "Generalizations of inner products (semi-inner products, partial inner products, etc.)",
+  "description": "Generalizations of inner products (semi-inner products, partial inner products, etc.)",
+  "body": "46C50\nGeneralizations of inner products (semi-inner products, partial inner products, etc.)\nGeneralizations of inner products (semi-inner products, partial inner products, etc.)",
+  "defs": [
+    "46C50"
+  ]
+}

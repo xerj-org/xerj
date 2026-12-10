@@ -1,0 +1,14 @@
+{
+  "id": "msc:47A55",
+  "name": "47A55 Perturbation theory of linear operators",
+  "code": "47A55",
+  "level": "five",
+  "parent": "47Axx",
+  "top": "47",
+  "text": "Perturbation theory of linear operators",
+  "description": "Perturbation theory of linear operators [See also 47H14, 58J37, 70H09, 81Q15]",
+  "body": "47A55\nPerturbation theory of linear operators\nPerturbation theory of linear operators [See also 47H14, 58J37, 70H09, 81Q15]",
+  "defs": [
+    "47A55"
+  ]
+}

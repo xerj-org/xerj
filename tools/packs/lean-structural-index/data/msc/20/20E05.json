@@ -1,0 +1,14 @@
+{
+  "id": "msc:20E05",
+  "name": "20E05 Free nonabelian groups",
+  "code": "20E05",
+  "level": "five",
+  "parent": "20Exx",
+  "top": "20",
+  "text": "Free nonabelian groups",
+  "description": "Free nonabelian groups",
+  "body": "20E05\nFree nonabelian groups\nFree nonabelian groups",
+  "defs": [
+    "20E05"
+  ]
+}

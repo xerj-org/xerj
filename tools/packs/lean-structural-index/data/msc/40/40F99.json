@@ -1,0 +1,14 @@
+{
+  "id": "msc:40F99",
+  "name": "40F99 Absolute and strong summability",
+  "code": "40F99",
+  "level": "five",
+  "parent": "40Fxx",
+  "top": "40",
+  "text": "Absolute and strong summability",
+  "description": "None of the above, but in this section",
+  "body": "40F99\nAbsolute and strong summability\nNone of the above, but in this section",
+  "defs": [
+    "40F99"
+  ]
+}

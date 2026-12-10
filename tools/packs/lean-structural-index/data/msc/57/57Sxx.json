@@ -1,0 +1,14 @@
+{
+  "id": "msc:57Sxx",
+  "name": "57Sxx Topological transformation groups",
+  "code": "57Sxx",
+  "level": "three",
+  "parent": "57-XX",
+  "top": "57",
+  "text": "Topological transformation groups",
+  "description": "Topological transformation groups [See also 20F34, 22-XX, 37-XX, 54H15, 58D05]",
+  "body": "57Sxx\nTopological transformation groups\nTopological transformation groups [See also 20F34, 22-XX, 37-XX, 54H15, 58D05]",
+  "defs": [
+    "57Sxx"
+  ]
+}

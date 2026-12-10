@@ -1,0 +1,14 @@
+{
+  "id": "msc:30K15",
+  "name": "30K15 Universal functions of one complex variable",
+  "code": "30K15",
+  "level": "five",
+  "parent": "30Kxx",
+  "top": "30",
+  "text": "Universal functions of one complex variable",
+  "description": "Universal functions of one complex variable",
+  "body": "30K15\nUniversal functions of one complex variable\nUniversal functions of one complex variable",
+  "defs": [
+    "30K15"
+  ]
+}

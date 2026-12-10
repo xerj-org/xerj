@@ -1,0 +1,14 @@
+{
+  "id": "msc:35M30",
+  "name": "35M30 Mixed-type systems of PDEs",
+  "code": "35M30",
+  "level": "five",
+  "parent": "35Mxx",
+  "top": "35",
+  "text": "Mixed-type systems of PDEs",
+  "description": "Mixed-type systems of PDEs",
+  "body": "35M30\nMixed-type systems of PDEs\nMixed-type systems of PDEs",
+  "defs": [
+    "35M30"
+  ]
+}

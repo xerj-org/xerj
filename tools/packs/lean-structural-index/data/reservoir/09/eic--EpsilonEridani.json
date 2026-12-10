@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:eic/EpsilonEridani",
+  "name": "EpsilonEridani",
+  "owner": "eic",
+  "full_name": "eic/EpsilonEridani",
+  "repo_url": "https://github.com/eic/EpsilonEridani",
+  "git_url": "https://github.com/eic/EpsilonEridani",
+  "default_branch": "main",
+  "homepage": "https://eic.github.io/EpsilonEridani/",
+  "description": "An AIs-welcome Lean library downstream of Mathlib, Physlib, and Tau Ceti: AI handle the implementation and review, humans write the roadmaps and review rubrics",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=3",
+  "created_at_text": "created=2026-09-26T19:03:03Z",
+  "updated_at_text": "updated=2026-10-31T18:11:21Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.35.0",
+  "revision": "ab17c414332350586ed47a36137399ac425457c4",
+  "dependencies": [
+    "mathlib@0.0.0",
+    "TauCeti@0.0.0",
+    "Physlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "EpsilonEridani\neic/EpsilonEridani\nAn AIs-welcome Lean library downstream of Mathlib, Physlib, and Tau Ceti: AI handle the implementation and review, humans write the roadmaps and review rubrics\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.35.0\nrepo https://github.com/eic/EpsilonEridani\nkeywords \nmsc \ndependencies mathlib@0.0.0 TauCeti@0.0.0 Physlib@0.0.0\nstars stars=3\nupdated updated=2026-10-31T18:11:21Z",
+  "defs": [
+    "EpsilonEridani",
+    "eic/EpsilonEridani"
+  ]
+}

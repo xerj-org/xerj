@@ -1,0 +1,14 @@
+{
+  "id": "msc:11S82",
+  "name": "11S82 Non-Archimedean dynamical systems",
+  "code": "11S82",
+  "level": "five",
+  "parent": "11Sxx",
+  "top": "11",
+  "text": "Non-Archimedean dynamical systems",
+  "description": "Non-Archimedean dynamical systems [See mainly 37Pxx]",
+  "body": "11S82\nNon-Archimedean dynamical systems\nNon-Archimedean dynamical systems [See mainly 37Pxx]",
+  "defs": [
+    "11S82"
+  ]
+}

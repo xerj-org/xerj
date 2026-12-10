@@ -1,0 +1,14 @@
+{
+  "id": "msc:74J30",
+  "name": "74J30 Nonlinear waves in solid mechanics",
+  "code": "74J30",
+  "level": "five",
+  "parent": "74Jxx",
+  "top": "74",
+  "text": "Nonlinear waves in solid mechanics",
+  "description": "Nonlinear waves in solid mechanics",
+  "body": "74J30\nNonlinear waves in solid mechanics\nNonlinear waves in solid mechanics",
+  "defs": [
+    "74J30"
+  ]
+}

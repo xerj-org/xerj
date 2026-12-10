@@ -1,0 +1,14 @@
+{
+  "id": "msc:34K23",
+  "name": "34K23 Complex (chaotic) behavior of solutions to functional-differential equations",
+  "code": "34K23",
+  "level": "five",
+  "parent": "34Kxx",
+  "top": "34",
+  "text": "Complex (chaotic) behavior of solutions to functional-differential equations",
+  "description": "Complex (chaotic) behavior of solutions to functional-differential equations [See also 37D45]",
+  "body": "34K23\nComplex (chaotic) behavior of solutions to functional-differential equations\nComplex (chaotic) behavior of solutions to functional-differential equations [See also 37D45]",
+  "defs": [
+    "34K23"
+  ]
+}

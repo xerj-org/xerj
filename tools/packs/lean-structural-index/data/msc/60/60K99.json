@@ -1,0 +1,14 @@
+{
+  "id": "msc:60K99",
+  "name": "60K99 Special processes",
+  "code": "60K99",
+  "level": "five",
+  "parent": "60Kxx",
+  "top": "60",
+  "text": "Special processes",
+  "description": "None of the above, but in this section",
+  "body": "60K99\nSpecial processes\nNone of the above, but in this section",
+  "defs": [
+    "60K99"
+  ]
+}

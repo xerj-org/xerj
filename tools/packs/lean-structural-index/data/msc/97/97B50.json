@@ -1,0 +1,14 @@
+{
+  "id": "msc:97B50",
+  "name": "97B50 Mathematics teacher education",
+  "code": "97B50",
+  "level": "five",
+  "parent": "97Bxx",
+  "top": "97",
+  "text": "Mathematics teacher education",
+  "description": "Mathematics teacher education",
+  "body": "97B50\nMathematics teacher education\nMathematics teacher education",
+  "defs": [
+    "97B50"
+  ]
+}

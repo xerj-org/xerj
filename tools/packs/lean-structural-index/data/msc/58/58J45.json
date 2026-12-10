@@ -1,0 +1,14 @@
+{
+  "id": "msc:58J45",
+  "name": "58J45 Hyperbolic equations on manifolds",
+  "code": "58J45",
+  "level": "five",
+  "parent": "58Jxx",
+  "top": "58",
+  "text": "Hyperbolic equations on manifolds",
+  "description": "Hyperbolic equations on manifolds [See also 35Lxx]",
+  "body": "58J45\nHyperbolic equations on manifolds\nHyperbolic equations on manifolds [See also 35Lxx]",
+  "defs": [
+    "58J45"
+  ]
+}

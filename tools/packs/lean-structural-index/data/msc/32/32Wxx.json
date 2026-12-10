@@ -1,0 +1,14 @@
+{
+  "id": "msc:32Wxx",
+  "name": "32Wxx Differential operators in several variables",
+  "code": "32Wxx",
+  "level": "three",
+  "parent": "32-XX",
+  "top": "32",
+  "text": "Differential operators in several variables",
+  "description": "Differential operators in several variables",
+  "body": "32Wxx\nDifferential operators in several variables\nDifferential operators in several variables",
+  "defs": [
+    "32Wxx"
+  ]
+}

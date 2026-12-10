@@ -1,0 +1,14 @@
+{
+  "id": "msc:60K37",
+  "name": "60K37 Processes in random environments",
+  "code": "60K37",
+  "level": "five",
+  "parent": "60Kxx",
+  "top": "60",
+  "text": "Processes in random environments",
+  "description": "Processes in random environments",
+  "body": "60K37\nProcesses in random environments\nProcesses in random environments",
+  "defs": [
+    "60K37"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:46E05",
+  "name": "46E05 Lattices of continuous, differentiable or analytic functions",
+  "code": "46E05",
+  "level": "five",
+  "parent": "46Exx",
+  "top": "46",
+  "text": "Lattices of continuous, differentiable or analytic functions",
+  "description": "Lattices of continuous, differentiable or analytic functions",
+  "body": "46E05\nLattices of continuous, differentiable or analytic functions\nLattices of continuous, differentiable or analytic functions",
+  "defs": [
+    "46E05"
+  ]
+}

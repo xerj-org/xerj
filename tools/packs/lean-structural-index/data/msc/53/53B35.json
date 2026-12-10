@@ -1,0 +1,14 @@
+{
+  "id": "msc:53B35",
+  "name": "53B35 Local differential geometry of Hermitian and Kählerian structures",
+  "code": "53B35",
+  "level": "five",
+  "parent": "53Bxx",
+  "top": "53",
+  "text": "Local differential geometry of Hermitian and Kählerian structures",
+  "description": "Local differential geometry of Hermitian and Kählerian structures [See also 32Qxx]",
+  "body": "53B35\nLocal differential geometry of Hermitian and Kählerian structures\nLocal differential geometry of Hermitian and Kählerian structures [See also 32Qxx]",
+  "defs": [
+    "53B35"
+  ]
+}

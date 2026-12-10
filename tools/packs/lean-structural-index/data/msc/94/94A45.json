@@ -1,0 +1,14 @@
+{
+  "id": "msc:94A45",
+  "name": "94A45 Prefix, length-variable, comma-free codes",
+  "code": "94A45",
+  "level": "five",
+  "parent": "94Axx",
+  "top": "94",
+  "text": "Prefix, length-variable, comma-free codes",
+  "description": "Prefix, length-variable, comma-free codes [See also 20M35, 68Q45]",
+  "body": "94A45\nPrefix, length-variable, comma-free codes\nPrefix, length-variable, comma-free codes [See also 20M35, 68Q45]",
+  "defs": [
+    "94A45"
+  ]
+}

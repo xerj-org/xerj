@@ -1,0 +1,14 @@
+{
+  "id": "msc:30C30",
+  "name": "30C30 Schwarz-Christoffel-type mappings",
+  "code": "30C30",
+  "level": "five",
+  "parent": "30Cxx",
+  "top": "30",
+  "text": "Schwarz-Christoffel-type mappings",
+  "description": "Schwarz-Christoffel-type mappings [See also 65E10]",
+  "body": "30C30\nSchwarz-Christoffel-type mappings\nSchwarz-Christoffel-type mappings [See also 65E10]",
+  "defs": [
+    "30C30"
+  ]
+}

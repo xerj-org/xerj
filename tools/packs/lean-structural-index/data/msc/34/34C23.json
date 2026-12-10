@@ -1,0 +1,14 @@
+{
+  "id": "msc:34C23",
+  "name": "34C23 Bifurcation theory for ordinary differential equations",
+  "code": "34C23",
+  "level": "five",
+  "parent": "34Cxx",
+  "top": "34",
+  "text": "Bifurcation theory for ordinary differential equations",
+  "description": "Bifurcation theory for ordinary differential equations [See also 37Gxx]",
+  "body": "34C23\nBifurcation theory for ordinary differential equations\nBifurcation theory for ordinary differential equations [See also 37Gxx]",
+  "defs": [
+    "34C23"
+  ]
+}

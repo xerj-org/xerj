@@ -1,0 +1,14 @@
+{
+  "id": "msc:76N20",
+  "name": "76N20 Boundary-layer theory for compressible fluids and gas dynamics",
+  "code": "76N20",
+  "level": "five",
+  "parent": "76Nxx",
+  "top": "76",
+  "text": "Boundary-layer theory for compressible fluids and gas dynamics",
+  "description": "Boundary-layer theory for compressible fluids and gas dynamics",
+  "body": "76N20\nBoundary-layer theory for compressible fluids and gas dynamics\nBoundary-layer theory for compressible fluids and gas dynamics",
+  "defs": [
+    "76N20"
+  ]
+}

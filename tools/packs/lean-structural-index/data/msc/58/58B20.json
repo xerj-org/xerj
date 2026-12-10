@@ -1,0 +1,14 @@
+{
+  "id": "msc:58B20",
+  "name": "58B20 Riemannian, Finsler and other geometric structures on infinite-dimensional manifolds",
+  "code": "58B20",
+  "level": "five",
+  "parent": "58Bxx",
+  "top": "58",
+  "text": "Riemannian, Finsler and other geometric structures on infinite-dimensional manifolds",
+  "description": "Riemannian, Finsler and other geometric structures on infinite-dimensional manifolds [See also 53C20, 53C60]",
+  "body": "58B20\nRiemannian, Finsler and other geometric structures on infinite-dimensional manifolds\nRiemannian, Finsler and other geometric structures on infinite-dimensional manifolds [See also 53C20, 53C60]",
+  "defs": [
+    "58B20"
+  ]
+}

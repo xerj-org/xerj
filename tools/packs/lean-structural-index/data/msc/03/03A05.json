@@ -1,0 +1,14 @@
+{
+  "id": "msc:03A05",
+  "name": "03A05 Philosophical and critical aspects of logic and foundations",
+  "code": "03A05",
+  "level": "five",
+  "parent": "03Axx",
+  "top": "03",
+  "text": "Philosophical and critical aspects of logic and foundations",
+  "description": "Philosophical and critical aspects of logic and foundations \\{For philosophy of mathematics, see also 00A30\\}",
+  "body": "03A05\nPhilosophical and critical aspects of logic and foundations\nPhilosophical and critical aspects of logic and foundations \\{For philosophy of mathematics, see also 00A30\\}",
+  "defs": [
+    "03A05"
+  ]
+}

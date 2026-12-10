@@ -1,0 +1,14 @@
+{
+  "id": "msc:70Qxx",
+  "name": "70Qxx Control of mechanical systems",
+  "code": "70Qxx",
+  "level": "three",
+  "parent": "70-XX",
+  "top": "70",
+  "text": "Control of mechanical systems",
+  "description": "Control of mechanical systems [See also 60Gxx, 60Jxx]",
+  "body": "70Qxx\nControl of mechanical systems\nControl of mechanical systems [See also 60Gxx, 60Jxx]",
+  "defs": [
+    "70Qxx"
+  ]
+}

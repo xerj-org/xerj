@@ -1,0 +1,14 @@
+{
+  "id": "msc:37C45",
+  "name": "37C45 Dimension theory of smooth dynamical systems",
+  "code": "37C45",
+  "level": "five",
+  "parent": "37Cxx",
+  "top": "37",
+  "text": "Dimension theory of smooth dynamical systems",
+  "description": "Dimension theory of smooth dynamical systems",
+  "body": "37C45\nDimension theory of smooth dynamical systems\nDimension theory of smooth dynamical systems",
+  "defs": [
+    "37C45"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:83A05",
+  "name": "83A05 Special relativity",
+  "code": "83A05",
+  "level": "five",
+  "parent": "83Axx",
+  "top": "83",
+  "text": "Special relativity",
+  "description": "Special relativity",
+  "body": "83A05\nSpecial relativity\nSpecial relativity",
+  "defs": [
+    "83A05"
+  ]
+}

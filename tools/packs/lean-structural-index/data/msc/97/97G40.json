@@ -1,0 +1,14 @@
+{
+  "id": "msc:97G40",
+  "name": "97G40 Plane and solid geometry (educational aspects)",
+  "code": "97G40",
+  "level": "five",
+  "parent": "97Gxx",
+  "top": "97",
+  "text": "Plane and solid geometry (educational aspects)",
+  "description": "Plane and solid geometry (educational aspects)",
+  "body": "97G40\nPlane and solid geometry (educational aspects)\nPlane and solid geometry (educational aspects)",
+  "defs": [
+    "97G40"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:TauCetiProject/TauCetiRoadmap",
+  "name": "TauCetiRoadmap",
+  "owner": "TauCetiProject",
+  "full_name": "TauCetiProject/TauCetiRoadmap",
+  "repo_url": "https://github.com/TauCetiProject/TauCetiRoadmap",
+  "git_url": "https://github.com/TauCetiProject/TauCetiRoadmap",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Human-controlled roadmaps for Tau Ceti, an AIs-welcome Lean library downstream of Mathlib.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=61",
+  "created_at_text": "created=2026-06-03T02:25:26Z",
+  "updated_at_text": "updated=2026-11-30T19:52:11Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.36.0-rc2",
+  "revision": "39a2bd0c9769707401d1e8b2b0768032fd86e2de",
+  "dependencies": [
+    "TauCeti@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=9",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "TauCetiRoadmap\nTauCetiProject/TauCetiRoadmap\nHuman-controlled roadmaps for Tau Ceti, an AIs-welcome Lean library downstream of Mathlib.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.36.0-rc2\nrepo https://github.com/TauCetiProject/TauCetiRoadmap\nkeywords \nmsc \ndependencies TauCeti@0.0.0\nstars stars=61\nupdated updated=2026-11-30T19:52:11Z",
+  "defs": [
+    "TauCetiRoadmap",
+    "TauCetiProject/TauCetiRoadmap"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:47H14",
+  "name": "47H14 Perturbations of nonlinear operators",
+  "code": "47H14",
+  "level": "five",
+  "parent": "47Hxx",
+  "top": "47",
+  "text": "Perturbations of nonlinear operators",
+  "description": "Perturbations of nonlinear operators [See also 47A55, 58J37, 70H09, 70K60, 81Q15]",
+  "body": "47H14\nPerturbations of nonlinear operators\nPerturbations of nonlinear operators [See also 47A55, 58J37, 70H09, 70K60, 81Q15]",
+  "defs": [
+    "47H14"
+  ]
+}

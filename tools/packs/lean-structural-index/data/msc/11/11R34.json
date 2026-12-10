@@ -1,0 +1,14 @@
+{
+  "id": "msc:11R34",
+  "name": "11R34 Galois cohomology",
+  "code": "11R34",
+  "level": "five",
+  "parent": "11Rxx",
+  "top": "11",
+  "text": "Galois cohomology",
+  "description": "Galois cohomology [See also 12Gxx, 19F05]",
+  "body": "11R34\nGalois cohomology\nGalois cohomology [See also 12Gxx, 19F05]",
+  "defs": [
+    "11R34"
+  ]
+}

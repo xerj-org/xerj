@@ -1,0 +1,14 @@
+{
+  "id": "msc:47G20",
+  "name": "47G20 Integro-differential operators",
+  "code": "47G20",
+  "level": "five",
+  "parent": "47Gxx",
+  "top": "47",
+  "text": "Integro-differential operators",
+  "description": "Integro-differential operators [See also 34K30, 35R09, 35R10, 45J05, 45K05]",
+  "body": "47G20\nIntegro-differential operators\nIntegro-differential operators [See also 34K30, 35R09, 35R10, 45J05, 45K05]",
+  "defs": [
+    "47G20"
+  ]
+}

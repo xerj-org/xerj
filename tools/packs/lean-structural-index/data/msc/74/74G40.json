@@ -1,0 +1,14 @@
+{
+  "id": "msc:74G40",
+  "name": "74G40 Regularity of solutions of equilibrium problems in solid mechanics",
+  "code": "74G40",
+  "level": "five",
+  "parent": "74Gxx",
+  "top": "74",
+  "text": "Regularity of solutions of equilibrium problems in solid mechanics",
+  "description": "Regularity of solutions of equilibrium problems in solid mechanics",
+  "body": "74G40\nRegularity of solutions of equilibrium problems in solid mechanics\nRegularity of solutions of equilibrium problems in solid mechanics",
+  "defs": [
+    "74G40"
+  ]
+}

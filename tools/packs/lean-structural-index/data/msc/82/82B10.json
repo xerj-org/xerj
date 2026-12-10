@@ -1,0 +1,14 @@
+{
+  "id": "msc:82B10",
+  "name": "82B10 Quantum equilibrium statistical mechanics (general)",
+  "code": "82B10",
+  "level": "five",
+  "parent": "82Bxx",
+  "top": "82",
+  "text": "Quantum equilibrium statistical mechanics (general)",
+  "description": "Quantum equilibrium statistical mechanics (general)",
+  "body": "82B10\nQuantum equilibrium statistical mechanics (general)\nQuantum equilibrium statistical mechanics (general)",
+  "defs": [
+    "82B10"
+  ]
+}

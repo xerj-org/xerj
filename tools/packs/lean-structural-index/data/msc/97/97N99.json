@@ -1,0 +1,14 @@
+{
+  "id": "msc:97N99",
+  "name": "97N99 Education of numerical mathematics",
+  "code": "97N99",
+  "level": "five",
+  "parent": "97Nxx",
+  "top": "97",
+  "text": "Education of numerical mathematics",
+  "description": "None of the above, but in this section",
+  "body": "97N99\nEducation of numerical mathematics\nNone of the above, but in this section",
+  "defs": [
+    "97N99"
+  ]
+}

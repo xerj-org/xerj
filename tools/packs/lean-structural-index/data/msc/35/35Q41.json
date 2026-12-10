@@ -1,0 +1,14 @@
+{
+  "id": "msc:35Q41",
+  "name": "35Q41 Time-dependent Schrödinger equations and Dirac equations",
+  "code": "35Q41",
+  "level": "five",
+  "parent": "35Qxx",
+  "top": "35",
+  "text": "Time-dependent Schrödinger equations and Dirac equations",
+  "description": "Time-dependent Schrödinger equations and Dirac equations \\{For quantum theory, see 81Q05; for relativity and gravitational theory, see 83A05, 83C10\\}",
+  "body": "35Q41\nTime-dependent Schrödinger equations and Dirac equations\nTime-dependent Schrödinger equations and Dirac equations \\{For quantum theory, see 81Q05; for relativity and gravitational theory, see 83A05, 83C10\\}",
+  "defs": [
+    "35Q41"
+  ]
+}

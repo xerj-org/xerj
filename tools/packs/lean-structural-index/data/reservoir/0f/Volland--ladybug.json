@@ -1,0 +1,39 @@
+{
+  "id": "reservoir:Volland/ladybug",
+  "name": "ladybug",
+  "owner": "Volland",
+  "full_name": "Volland/ladybug",
+  "repo_url": "https://github.com/Volland/ladybug-lean",
+  "git_url": "https://github.com/Volland/ladybug-lean",
+  "default_branch": "main",
+  "homepage": "https://github.com/Volland/ladybug-lean",
+  "description": "LadybugDB graph database for Lean 4: typed Cypher DSL, cypher% syntax, ORM and an in-memory backend",
+  "package_license": "MIT",
+  "version_license": "MIT",
+  "stars_text": "stars=4",
+  "created_at_text": "created=2026-10-29T10:36:05Z",
+  "updated_at_text": "updated=2026-11-09T06:20:33Z",
+  "keywords": [
+    "database",
+    "graph",
+    "cypher",
+    "ffi",
+    "dsl",
+    "orm"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.35.0",
+  "revision": "22fad66e2475e93b85ad04fa3abe681a6afd7e9b",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "ladybug\nVolland/ladybug\nLadybugDB graph database for Lean 4: typed Cypher DSL, cypher% syntax, ORM and an in-memory backend\nlicense MIT\ntoolchain leanprover/lean4:v4.35.0\nrepo https://github.com/Volland/ladybug-lean\nkeywords database graph cypher ffi dsl orm\nmsc \ndependencies \nstars stars=4\nupdated updated=2026-11-09T06:20:33Z",
+  "defs": [
+    "ladybug",
+    "Volland/ladybug"
+  ]
+}

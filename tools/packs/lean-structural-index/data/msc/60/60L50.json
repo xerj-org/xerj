@@ -1,0 +1,14 @@
+{
+  "id": "msc:60L50",
+  "name": "60L50 Rough partial differential equations",
+  "code": "60L50",
+  "level": "five",
+  "parent": "60Lxx",
+  "top": "60",
+  "text": "Rough partial differential equations",
+  "description": "Rough partial differential equations",
+  "body": "60L50\nRough partial differential equations\nRough partial differential equations",
+  "defs": [
+    "60L50"
+  ]
+}

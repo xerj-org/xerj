@@ -1,0 +1,14 @@
+{
+  "id": "msc:53C55",
+  "name": "53C55 Global differential geometry of Hermitian and Kählerian manifolds",
+  "code": "53C55",
+  "level": "five",
+  "parent": "53Cxx",
+  "top": "53",
+  "text": "Global differential geometry of Hermitian and Kählerian manifolds",
+  "description": "Global differential geometry of Hermitian and Kählerian manifolds [See also 32Qxx]",
+  "body": "53C55\nGlobal differential geometry of Hermitian and Kählerian manifolds\nGlobal differential geometry of Hermitian and Kählerian manifolds [See also 32Qxx]",
+  "defs": [
+    "53C55"
+  ]
+}

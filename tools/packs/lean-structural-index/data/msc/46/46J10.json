@@ -1,0 +1,14 @@
+{
+  "id": "msc:46J10",
+  "name": "46J10 Banach algebras of continuous functions, function algebras",
+  "code": "46J10",
+  "level": "five",
+  "parent": "46Jxx",
+  "top": "46",
+  "text": "Banach algebras of continuous functions, function algebras",
+  "description": "Banach algebras of continuous functions, function algebras [See also 46E25]",
+  "body": "46J10\nBanach algebras of continuous functions, function algebras\nBanach algebras of continuous functions, function algebras [See also 46E25]",
+  "defs": [
+    "46J10"
+  ]
+}

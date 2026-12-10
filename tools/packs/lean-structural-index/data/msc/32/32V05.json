@@ -1,0 +1,14 @@
+{
+  "id": "msc:32V05",
+  "name": "32V05 CR structures, CR operators, and generalizations",
+  "code": "32V05",
+  "level": "five",
+  "parent": "32Vxx",
+  "top": "32",
+  "text": "CR structures, CR operators, and generalizations",
+  "description": "CR structures, CR operators, and generalizations",
+  "body": "32V05\nCR structures, CR operators, and generalizations\nCR structures, CR operators, and generalizations",
+  "defs": [
+    "32V05"
+  ]
+}

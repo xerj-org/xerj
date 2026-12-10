@@ -1,0 +1,14 @@
+{
+  "id": "msc:11F85",
+  "name": "11F85 \\(p\\)-adic theory, local fields",
+  "code": "11F85",
+  "level": "five",
+  "parent": "11Fxx",
+  "top": "11",
+  "text": "\\(p\\)-adic theory, local fields",
+  "description": "\\(p\\)-adic theory, local fields [See also 14G20, 22E50]",
+  "body": "11F85\n\\(p\\)-adic theory, local fields\n\\(p\\)-adic theory, local fields [See also 14G20, 22E50]",
+  "defs": [
+    "11F85"
+  ]
+}

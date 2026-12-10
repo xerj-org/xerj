@@ -1,0 +1,14 @@
+{
+  "id": "msc:35F25",
+  "name": "35F25 Initial value problems for nonlinear first-order PDEs",
+  "code": "35F25",
+  "level": "five",
+  "parent": "35Fxx",
+  "top": "35",
+  "text": "Initial value problems for nonlinear first-order PDEs",
+  "description": "Initial value problems for nonlinear first-order PDEs",
+  "body": "35F25\nInitial value problems for nonlinear first-order PDEs\nInitial value problems for nonlinear first-order PDEs",
+  "defs": [
+    "35F25"
+  ]
+}

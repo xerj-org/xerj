@@ -1,0 +1,14 @@
+{
+  "id": "msc:13J15",
+  "name": "13J15 Henselian rings",
+  "code": "13J15",
+  "level": "five",
+  "parent": "13Jxx",
+  "top": "13",
+  "text": "Henselian rings",
+  "description": "Henselian rings [See also 13B40]",
+  "body": "13J15\nHenselian rings\nHenselian rings [See also 13B40]",
+  "defs": [
+    "13J15"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:ImperialCollegeLondon/FLT",
+  "name": "FLT",
+  "owner": "ImperialCollegeLondon",
+  "full_name": "ImperialCollegeLondon/FLT",
+  "repo_url": "https://github.com/ImperialCollegeLondon/FLT",
+  "git_url": "https://github.com/ImperialCollegeLondon/FLT",
+  "default_branch": "main",
+  "homepage": "https://imperialcollegelondon.github.io/FLT/",
+  "description": "Ongoing Lean formalisation of the proof of Fermat's Last Theorem",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=1069",
+  "created_at_text": "created=2023-11-19T17:37:05Z",
+  "updated_at_text": "updated=2026-11-30T17:14:12Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.36.0-rc1",
+  "revision": "9b206551518fab091d7c5170fece4e0f414646cc",
+  "dependencies": [
+    "mathlib@0.0.0",
+    "checkdecls@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "FLT\nImperialCollegeLondon/FLT\nOngoing Lean formalisation of the proof of Fermat's Last Theorem\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.36.0-rc1\nrepo https://github.com/ImperialCollegeLondon/FLT\nkeywords \nmsc \ndependencies mathlib@0.0.0 checkdecls@0.0.0\nstars stars=1069\nupdated updated=2026-11-30T17:14:12Z",
+  "defs": [
+    "FLT",
+    "ImperialCollegeLondon/FLT"
+  ]
+}

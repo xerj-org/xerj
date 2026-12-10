@@ -1,0 +1,14 @@
+{
+  "id": "msc:35R37",
+  "name": "35R37 Moving boundary problems for PDEs",
+  "code": "35R37",
+  "level": "five",
+  "parent": "35Rxx",
+  "top": "35",
+  "text": "Moving boundary problems for PDEs",
+  "description": "Moving boundary problems for PDEs",
+  "body": "35R37\nMoving boundary problems for PDEs\nMoving boundary problems for PDEs",
+  "defs": [
+    "35R37"
+  ]
+}

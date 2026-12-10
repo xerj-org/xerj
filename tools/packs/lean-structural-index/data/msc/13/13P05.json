@@ -1,0 +1,14 @@
+{
+  "id": "msc:13P05",
+  "name": "13P05 Polynomials, factorization in commutative rings",
+  "code": "13P05",
+  "level": "five",
+  "parent": "13Pxx",
+  "top": "13",
+  "text": "Polynomials, factorization in commutative rings",
+  "description": "Polynomials, factorization in commutative rings [See also 12-08]",
+  "body": "13P05\nPolynomials, factorization in commutative rings\nPolynomials, factorization in commutative rings [See also 12-08]",
+  "defs": [
+    "13P05"
+  ]
+}

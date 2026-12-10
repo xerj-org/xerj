@@ -1,0 +1,45 @@
+{
+  "id": "reservoir:lana-agents/iut",
+  "name": "iut",
+  "owner": "lana-agents",
+  "full_name": "lana-agents/iut",
+  "repo_url": "https://github.com/lana-agents/iut",
+  "git_url": "https://github.com/lana-agents/iut",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Inter-universal Teichmüller theory: the ABC/IUT trunk.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=4",
+  "created_at_text": "created=2026-07-20T02:17:43Z",
+  "updated_at_text": "updated=2026-10-11T13:47:41Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.32.0",
+  "revision": "2b2190ddbcaf49590dcc8360430f7093210bd402",
+  "dependencies": [
+    "tempered-fundamental-groups@0.0.0",
+    "oka@0.0.0",
+    "belyi@0.0.0",
+    "orbicurve-cores@0.0.0",
+    "pi1@0.0.0",
+    "heights@0.0.0",
+    "genl@0.0.0",
+    "padic-log-volume@0.0.0",
+    "tate-curves-theta@0.0.0",
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=10",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "iut\nlana-agents/iut\nInter-universal Teichmüller theory: the ABC/IUT trunk.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.32.0\nrepo https://github.com/lana-agents/iut\nkeywords math\nmsc \ndependencies tempered-fundamental-groups@0.0.0 oka@0.0.0 belyi@0.0.0 orbicurve-cores@0.0.0 pi1@0.0.0 heights@0.0.0 genl@0.0.0 padic-log-volume@0.0.0 tate-curves-theta@0.0.0 leanprover-community/mathlib@0.0.0\nstars stars=4\nupdated updated=2026-10-11T13:47:41Z",
+  "defs": [
+    "iut",
+    "lana-agents/iut"
+  ]
+}

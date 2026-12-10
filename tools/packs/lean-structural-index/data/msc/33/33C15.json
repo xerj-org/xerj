@@ -1,0 +1,14 @@
+{
+  "id": "msc:33C15",
+  "name": "33C15 Confluent hypergeometric functions, Whittaker functions, \\({}_1F_1\\)",
+  "code": "33C15",
+  "level": "five",
+  "parent": "33Cxx",
+  "top": "33",
+  "text": "Confluent hypergeometric functions, Whittaker functions, \\({}_1F_1\\)",
+  "description": "Confluent hypergeometric functions, Whittaker functions, \\({}_1F_1\\)",
+  "body": "33C15\nConfluent hypergeometric functions, Whittaker functions, \\({}_1F_1\\)\nConfluent hypergeometric functions, Whittaker functions, \\({}_1F_1\\)",
+  "defs": [
+    "33C15"
+  ]
+}

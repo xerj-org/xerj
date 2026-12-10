@@ -1,0 +1,14 @@
+{
+  "id": "msc:03D32",
+  "name": "03D32 Algorithmic randomness and dimension",
+  "code": "03D32",
+  "level": "five",
+  "parent": "03Dxx",
+  "top": "03",
+  "text": "Algorithmic randomness and dimension",
+  "description": "Algorithmic randomness and dimension [See also 68Q30]",
+  "body": "03D32\nAlgorithmic randomness and dimension\nAlgorithmic randomness and dimension [See also 68Q30]",
+  "defs": [
+    "03D32"
+  ]
+}

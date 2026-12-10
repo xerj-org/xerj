@@ -1,0 +1,14 @@
+{
+  "id": "msc:70A05",
+  "name": "70A05 Axiomatics, foundations",
+  "code": "70A05",
+  "level": "five",
+  "parent": "70Axx",
+  "top": "70",
+  "text": "Axiomatics, foundations",
+  "description": "Axiomatics, foundations",
+  "body": "70A05\nAxiomatics, foundations\nAxiomatics, foundations",
+  "defs": [
+    "70A05"
+  ]
+}

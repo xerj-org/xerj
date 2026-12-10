@@ -1,0 +1,14 @@
+{
+  "id": "msc:94B60",
+  "name": "94B60 Other types of codes",
+  "code": "94B60",
+  "level": "five",
+  "parent": "94Bxx",
+  "top": "94",
+  "text": "Other types of codes",
+  "description": "Other types of codes",
+  "body": "94B60\nOther types of codes\nOther types of codes",
+  "defs": [
+    "94B60"
+  ]
+}

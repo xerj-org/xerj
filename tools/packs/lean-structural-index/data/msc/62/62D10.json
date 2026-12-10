@@ -1,0 +1,14 @@
+{
+  "id": "msc:62D10",
+  "name": "62D10 Missing data",
+  "code": "62D10",
+  "level": "five",
+  "parent": "62Dxx",
+  "top": "62",
+  "text": "Missing data",
+  "description": "Missing data",
+  "body": "62D10\nMissing data\nMissing data",
+  "defs": [
+    "62D10"
+  ]
+}

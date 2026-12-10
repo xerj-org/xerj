@@ -1,0 +1,14 @@
+{
+  "id": "msc:32Q28",
+  "name": "32Q28 Stein manifolds",
+  "code": "32Q28",
+  "level": "five",
+  "parent": "32Qxx",
+  "top": "32",
+  "text": "Stein manifolds",
+  "description": "Stein manifolds",
+  "body": "32Q28\nStein manifolds\nStein manifolds",
+  "defs": [
+    "32Q28"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:53Exx",
+  "name": "53Exx Geometric evolution equations",
+  "code": "53Exx",
+  "level": "three",
+  "parent": "53-XX",
+  "top": "53",
+  "text": "Geometric evolution equations",
+  "description": "Geometric evolution equations",
+  "body": "53Exx\nGeometric evolution equations\nGeometric evolution equations",
+  "defs": [
+    "53Exx"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:93B18",
+  "name": "93B18 Linearizations",
+  "code": "93B18",
+  "level": "five",
+  "parent": "93Bxx",
+  "top": "93",
+  "text": "Linearizations",
+  "description": "Linearizations",
+  "body": "93B18\nLinearizations\nLinearizations",
+  "defs": [
+    "93B18"
+  ]
+}

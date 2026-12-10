@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:chrisflav/db",
+  "name": "db",
+  "owner": "chrisflav",
+  "full_name": "chrisflav/db",
+  "repo_url": "https://github.com/chrisflav/db",
+  "git_url": "https://github.com/chrisflav/db",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=3",
+  "created_at_text": "created=2025-04-21T14:49:39Z",
+  "updated_at_text": "updated=2026-09-14T21:29:02Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.31.0",
+  "revision": "2361cf0994610ebb7ad32770ffa042c860338d0f",
+  "dependencies": [
+    "leansqlite@0.0.0",
+    "quot4@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "db\nchrisflav/db\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.31.0\nrepo https://github.com/chrisflav/db\nkeywords \nmsc \ndependencies leansqlite@0.0.0 quot4@0.0.0\nstars stars=3\nupdated updated=2026-09-14T21:29:02Z",
+  "defs": [
+    "db",
+    "chrisflav/db"
+  ]
+}

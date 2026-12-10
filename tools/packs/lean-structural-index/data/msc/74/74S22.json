@@ -1,0 +1,14 @@
+{
+  "id": "msc:74S22",
+  "name": "74S22 Isogeometric methods applied to problems in solid mechanics",
+  "code": "74S22",
+  "level": "five",
+  "parent": "74Sxx",
+  "top": "74",
+  "text": "Isogeometric methods applied to problems in solid mechanics",
+  "description": "Isogeometric methods applied to problems in solid mechanics",
+  "body": "74S22\nIsogeometric methods applied to problems in solid mechanics\nIsogeometric methods applied to problems in solid mechanics",
+  "defs": [
+    "74S22"
+  ]
+}

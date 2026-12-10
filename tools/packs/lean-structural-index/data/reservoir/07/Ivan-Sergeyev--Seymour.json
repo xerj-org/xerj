@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:Ivan-Sergeyev/Seymour",
+  "name": "Seymour",
+  "owner": "Ivan-Sergeyev",
+  "full_name": "Ivan-Sergeyev/Seymour",
+  "repo_url": "https://github.com/Ivan-Sergeyev/seymour",
+  "git_url": "https://github.com/Ivan-Sergeyev/seymour",
+  "default_branch": "main",
+  "homepage": "https://ivan-sergeyev.github.io/seymour/",
+  "description": "This project is about formally verifying Seymour's decomposition theorem for regular matroids.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=50",
+  "created_at_text": "created=2024-10-05T06:13:34Z",
+  "updated_at_text": "updated=2026-11-23T19:22:42Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.18.0",
+  "revision": "2769b10cb73fda17bafc0f13890dc057a2f4ff2a",
+  "dependencies": [
+    "checkdecls@0.0.0",
+    "linters@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=9",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Seymour\nIvan-Sergeyev/Seymour\nThis project is about formally verifying Seymour's decomposition theorem for regular matroids.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.18.0\nrepo https://github.com/Ivan-Sergeyev/seymour\nkeywords \nmsc \ndependencies checkdecls@0.0.0 linters@0.0.0\nstars stars=50\nupdated updated=2026-11-23T19:22:42Z",
+  "defs": [
+    "Seymour",
+    "Ivan-Sergeyev/Seymour"
+  ]
+}

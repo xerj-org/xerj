@@ -1,0 +1,14 @@
+{
+  "id": "msc:16Dxx",
+  "name": "16Dxx Modules, bimodules and ideals in associative algebras",
+  "code": "16Dxx",
+  "level": "three",
+  "parent": "16-XX",
+  "top": "16",
+  "text": "Modules, bimodules and ideals in associative algebras",
+  "description": "Modules, bimodules and ideals in associative algebras",
+  "body": "16Dxx\nModules, bimodules and ideals in associative algebras\nModules, bimodules and ideals in associative algebras",
+  "defs": [
+    "16Dxx"
+  ]
+}

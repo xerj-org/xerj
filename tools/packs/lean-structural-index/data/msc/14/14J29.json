@@ -1,0 +1,14 @@
+{
+  "id": "msc:14J29",
+  "name": "14J29 Surfaces of general type",
+  "code": "14J29",
+  "level": "five",
+  "parent": "14Jxx",
+  "top": "14",
+  "text": "Surfaces of general type",
+  "description": "Surfaces of general type",
+  "body": "14J29\nSurfaces of general type\nSurfaces of general type",
+  "defs": [
+    "14J29"
+  ]
+}

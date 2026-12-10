@@ -1,0 +1,14 @@
+{
+  "id": "msc:32A50",
+  "name": "32A50 Harmonic analysis of several complex variables",
+  "code": "32A50",
+  "level": "five",
+  "parent": "32Axx",
+  "top": "32",
+  "text": "Harmonic analysis of several complex variables",
+  "description": "Harmonic analysis of several complex variables [See mainly 43-XX]",
+  "body": "32A50\nHarmonic analysis of several complex variables\nHarmonic analysis of several complex variables [See mainly 43-XX]",
+  "defs": [
+    "32A50"
+  ]
+}

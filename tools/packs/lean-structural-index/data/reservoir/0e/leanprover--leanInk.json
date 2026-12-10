@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:leanprover/leanInk",
+  "name": "leanInk",
+  "owner": "leanprover",
+  "full_name": "leanprover/leanInk",
+  "repo_url": "https://github.com/leanprover/LeanInk",
+  "git_url": "https://github.com/leanprover/LeanInk",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "LeanInk is a command line helper tool for Alectryon which aims to ease the integration of Lean 4.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=67",
+  "created_at_text": "created=2021-10-15T13:35:30Z",
+  "updated_at_text": "updated=2026-09-20T14:47:48Z",
+  "keywords": [
+    "alectryon",
+    "visualization",
+    "interactive-theorem-proving"
+  ],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.6.0-rc1",
+  "revision": "799e0fa7abd4ea6ec0c54301f5543960b42599ae",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "leanInk\nleanprover/leanInk\nLeanInk is a command line helper tool for Alectryon which aims to ease the integration of Lean 4.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.6.0-rc1\nrepo https://github.com/leanprover/LeanInk\nkeywords alectryon visualization interactive-theorem-proving\nmsc \ndependencies \nstars stars=67\nupdated updated=2026-09-20T14:47:48Z",
+  "defs": [
+    "leanInk",
+    "leanprover/leanInk"
+  ]
+}

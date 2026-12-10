@@ -1,0 +1,14 @@
+{
+  "id": "msc:76Rxx",
+  "name": "76Rxx Diffusion and convection",
+  "code": "76Rxx",
+  "level": "three",
+  "parent": "76-XX",
+  "top": "76",
+  "text": "Diffusion and convection",
+  "description": "Diffusion and convection",
+  "body": "76Rxx\nDiffusion and convection\nDiffusion and convection",
+  "defs": [
+    "76Rxx"
+  ]
+}

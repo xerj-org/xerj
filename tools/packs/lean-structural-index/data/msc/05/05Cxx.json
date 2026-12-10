@@ -1,0 +1,14 @@
+{
+  "id": "msc:05Cxx",
+  "name": "05Cxx Graph theory",
+  "code": "05Cxx",
+  "level": "three",
+  "parent": "05-XX",
+  "top": "05",
+  "text": "Graph theory",
+  "description": "Graph theory \\{For computer science, see 68R10\\}",
+  "body": "05Cxx\nGraph theory\nGraph theory \\{For computer science, see 68R10\\}",
+  "defs": [
+    "05Cxx"
+  ]
+}

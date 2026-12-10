@@ -1,0 +1,14 @@
+{
+  "id": "msc:11F99",
+  "name": "11F99 Discontinuous groups and automorphic forms",
+  "code": "11F99",
+  "level": "five",
+  "parent": "11Fxx",
+  "top": "11",
+  "text": "Discontinuous groups and automorphic forms",
+  "description": "None of the above, but in this section",
+  "body": "11F99\nDiscontinuous groups and automorphic forms\nNone of the above, but in this section",
+  "defs": [
+    "11F99"
+  ]
+}

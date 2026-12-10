@@ -1,0 +1,14 @@
+{
+  "id": "msc:55T15",
+  "name": "55T15 Adams spectral sequences",
+  "code": "55T15",
+  "level": "five",
+  "parent": "55Txx",
+  "top": "55",
+  "text": "Adams spectral sequences",
+  "description": "Adams spectral sequences",
+  "body": "55T15\nAdams spectral sequences\nAdams spectral sequences",
+  "defs": [
+    "55T15"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:60A10",
+  "name": "60A10 Probabilistic measure theory",
+  "code": "60A10",
+  "level": "five",
+  "parent": "60Axx",
+  "top": "60",
+  "text": "Probabilistic measure theory",
+  "description": "Probabilistic measure theory \\{For ergodic theory, see 28Dxx, 60Fxx\\}",
+  "body": "60A10\nProbabilistic measure theory\nProbabilistic measure theory \\{For ergodic theory, see 28Dxx, 60Fxx\\}",
+  "defs": [
+    "60A10"
+  ]
+}

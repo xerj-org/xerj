@@ -1,0 +1,14 @@
+{
+  "id": "msc:47B60",
+  "name": "47B60 Linear operators on ordered spaces",
+  "code": "47B60",
+  "level": "five",
+  "parent": "47Bxx",
+  "top": "47",
+  "text": "Linear operators on ordered spaces",
+  "description": "Linear operators on ordered spaces",
+  "body": "47B60\nLinear operators on ordered spaces\nLinear operators on ordered spaces",
+  "defs": [
+    "47B60"
+  ]
+}

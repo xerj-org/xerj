@@ -1,0 +1,14 @@
+{
+  "id": "msc:15A54",
+  "name": "15A54 Matrices over function rings in one or more variables",
+  "code": "15A54",
+  "level": "five",
+  "parent": "15Axx",
+  "top": "15",
+  "text": "Matrices over function rings in one or more variables",
+  "description": "Matrices over function rings in one or more variables",
+  "body": "15A54\nMatrices over function rings in one or more variables\nMatrices over function rings in one or more variables",
+  "defs": [
+    "15A54"
+  ]
+}

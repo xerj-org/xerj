@@ -1,0 +1,14 @@
+{
+  "id": "msc:35A25",
+  "name": "35A25 Other special methods applied to PDEs",
+  "code": "35A25",
+  "level": "five",
+  "parent": "35Axx",
+  "top": "35",
+  "text": "Other special methods applied to PDEs",
+  "description": "Other special methods applied to PDEs",
+  "body": "35A25\nOther special methods applied to PDEs\nOther special methods applied to PDEs",
+  "defs": [
+    "35A25"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:80A32",
+  "name": "80A32 Chemically reacting flows",
+  "code": "80A32",
+  "level": "five",
+  "parent": "80Axx",
+  "top": "80",
+  "text": "Chemically reacting flows",
+  "description": "Chemically reacting flows [See also 92C45, 92E20]",
+  "body": "80A32\nChemically reacting flows\nChemically reacting flows [See also 92C45, 92E20]",
+  "defs": [
+    "80A32"
+  ]
+}

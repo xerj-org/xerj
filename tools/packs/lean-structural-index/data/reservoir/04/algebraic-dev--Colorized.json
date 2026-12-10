@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:algebraic-dev/Colorized",
+  "name": "Colorized",
+  "owner": "algebraic-dev",
+  "full_name": "algebraic-dev/Colorized",
+  "repo_url": "https://github.com/algebraic-dev/colorized",
+  "git_url": "https://github.com/algebraic-dev/colorized",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "🌈 | A Lean 4 library designed to enhance terminal output with vibrant ANSI escape sequences.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=5",
+  "created_at_text": "created=2023-12-18T21:51:52Z",
+  "updated_at_text": "updated=2026-02-05T22:50:27Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:stable",
+  "revision": "e631ffd114535e1ace876e1b7062d672f718454f",
+  "dependencies": [
+    "Specs@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=2",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Colorized\nalgebraic-dev/Colorized\n🌈 | A Lean 4 library designed to enhance terminal output with vibrant ANSI escape sequences.\nlicense Apache-2.0\ntoolchain leanprover/lean4:stable\nrepo https://github.com/algebraic-dev/colorized\nkeywords \nmsc \ndependencies Specs@0.0.0\nstars stars=5\nupdated updated=2026-02-05T22:50:27Z",
+  "defs": [
+    "Colorized",
+    "algebraic-dev/Colorized"
+  ]
+}

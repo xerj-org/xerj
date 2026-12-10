@@ -1,0 +1,14 @@
+{
+  "id": "msc:37C40",
+  "name": "37C40 Smooth ergodic theory, invariant measures for smooth dynamical systems",
+  "code": "37C40",
+  "level": "five",
+  "parent": "37Cxx",
+  "top": "37",
+  "text": "Smooth ergodic theory, invariant measures for smooth dynamical systems",
+  "description": "Smooth ergodic theory, invariant measures for smooth dynamical systems [See also 37Dxx]",
+  "body": "37C40\nSmooth ergodic theory, invariant measures for smooth dynamical systems\nSmooth ergodic theory, invariant measures for smooth dynamical systems [See also 37Dxx]",
+  "defs": [
+    "37C40"
+  ]
+}

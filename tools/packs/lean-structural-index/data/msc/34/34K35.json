@@ -1,0 +1,14 @@
+{
+  "id": "msc:34K35",
+  "name": "34K35 Control problems for functional-differential equations",
+  "code": "34K35",
+  "level": "five",
+  "parent": "34Kxx",
+  "top": "34",
+  "text": "Control problems for functional-differential equations",
+  "description": "Control problems for functional-differential equations [See also 49J21, 49K21, 93C23]",
+  "body": "34K35\nControl problems for functional-differential equations\nControl problems for functional-differential equations [See also 49J21, 49K21, 93C23]",
+  "defs": [
+    "34K35"
+  ]
+}

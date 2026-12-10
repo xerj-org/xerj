@@ -1,0 +1,14 @@
+{
+  "id": "msc:35G31",
+  "name": "35G31 Initial-boundary value problems for nonlinear higher-order PDEs",
+  "code": "35G31",
+  "level": "five",
+  "parent": "35Gxx",
+  "top": "35",
+  "text": "Initial-boundary value problems for nonlinear higher-order PDEs",
+  "description": "Initial-boundary value problems for nonlinear higher-order PDEs",
+  "body": "35G31\nInitial-boundary value problems for nonlinear higher-order PDEs\nInitial-boundary value problems for nonlinear higher-order PDEs",
+  "defs": [
+    "35G31"
+  ]
+}

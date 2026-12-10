@@ -1,0 +1,14 @@
+{
+  "id": "msc:93C35",
+  "name": "93C35 Multivariable systems, multidimensional control systems",
+  "code": "93C35",
+  "level": "five",
+  "parent": "93Cxx",
+  "top": "93",
+  "text": "Multivariable systems, multidimensional control systems",
+  "description": "Multivariable systems, multidimensional control systems",
+  "body": "93C35\nMultivariable systems, multidimensional control systems\nMultivariable systems, multidimensional control systems",
+  "defs": [
+    "93C35"
+  ]
+}

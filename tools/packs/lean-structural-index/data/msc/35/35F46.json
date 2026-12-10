@@ -1,0 +1,14 @@
+{
+  "id": "msc:35F46",
+  "name": "35F46 Initial-boundary value problems for systems of linear first-order PDEs",
+  "code": "35F46",
+  "level": "five",
+  "parent": "35Fxx",
+  "top": "35",
+  "text": "Initial-boundary value problems for systems of linear first-order PDEs",
+  "description": "Initial-boundary value problems for systems of linear first-order PDEs",
+  "body": "35F46\nInitial-boundary value problems for systems of linear first-order PDEs\nInitial-boundary value problems for systems of linear first-order PDEs",
+  "defs": [
+    "35F46"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:39B62",
+  "name": "39B62 Functional inequalities, including subadditivity, convexity, etc.",
+  "code": "39B62",
+  "level": "five",
+  "parent": "39Bxx",
+  "top": "39",
+  "text": "Functional inequalities, including subadditivity, convexity, etc.",
+  "description": "Functional inequalities, including subadditivity, convexity, etc. [See also 26A51, 26B25, 26Dxx]",
+  "body": "39B62\nFunctional inequalities, including subadditivity, convexity, etc.\nFunctional inequalities, including subadditivity, convexity, etc. [See also 26A51, 26B25, 26Dxx]",
+  "defs": [
+    "39B62"
+  ]
+}

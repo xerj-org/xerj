@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:rkirov/category-theory-in-context-lean",
+  "name": "category-theory-in-context-lean",
+  "owner": "rkirov",
+  "full_name": "rkirov/category-theory-in-context-lean",
+  "repo_url": "https://github.com/rkirov/category-theory-in-context-lean",
+  "git_url": "https://github.com/rkirov/category-theory-in-context-lean",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Lean Companion to the Category Theory in Context textbook by Emily Riehl",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=39",
+  "created_at_text": "created=2025-10-12T07:53:58Z",
+  "updated_at_text": "updated=2026-11-08T21:22:21Z",
+  "keywords": [
+    "math"
+  ],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.24.0-rc1",
+  "revision": "cae97fae75665bb93d36ff763c9243346806d12a",
+  "dependencies": [
+    "leanprover-community/mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=yes",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "category-theory-in-context-lean\nrkirov/category-theory-in-context-lean\nLean Companion to the Category Theory in Context textbook by Emily Riehl\nlicense MIT\ntoolchain leanprover/lean4:v4.24.0-rc1\nrepo https://github.com/rkirov/category-theory-in-context-lean\nkeywords math\nmsc \ndependencies leanprover-community/mathlib@0.0.0\nstars stars=39\nupdated updated=2026-11-08T21:22:21Z",
+  "defs": [
+    "category-theory-in-context-lean",
+    "rkirov/category-theory-in-context-lean"
+  ]
+}

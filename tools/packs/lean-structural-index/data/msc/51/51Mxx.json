@@ -1,0 +1,14 @@
+{
+  "id": "msc:51Mxx",
+  "name": "51Mxx Real and complex geometry",
+  "code": "51Mxx",
+  "level": "three",
+  "parent": "51-XX",
+  "top": "51",
+  "text": "Real and complex geometry",
+  "description": "Real and complex geometry",
+  "body": "51Mxx\nReal and complex geometry\nReal and complex geometry",
+  "defs": [
+    "51Mxx"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:80M50",
+  "name": "80M50 Optimization problems in thermodynamics and heat transfer",
+  "code": "80M50",
+  "level": "five",
+  "parent": "80Mxx",
+  "top": "80",
+  "text": "Optimization problems in thermodynamics and heat transfer",
+  "description": "Optimization problems in thermodynamics and heat transfer",
+  "body": "80M50\nOptimization problems in thermodynamics and heat transfer\nOptimization problems in thermodynamics and heat transfer",
+  "defs": [
+    "80M50"
+  ]
+}

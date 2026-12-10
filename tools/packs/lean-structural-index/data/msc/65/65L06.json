@@ -1,0 +1,14 @@
+{
+  "id": "msc:65L06",
+  "name": "65L06 Multistep, Runge-Kutta and extrapolation methods for ordinary differential equations",
+  "code": "65L06",
+  "level": "five",
+  "parent": "65Lxx",
+  "top": "65",
+  "text": "Multistep, Runge-Kutta and extrapolation methods for ordinary differential equations",
+  "description": "Multistep, Runge-Kutta and extrapolation methods for ordinary differential equations",
+  "body": "65L06\nMultistep, Runge-Kutta and extrapolation methods for ordinary differential equations\nMultistep, Runge-Kutta and extrapolation methods for ordinary differential equations",
+  "defs": [
+    "65L06"
+  ]
+}

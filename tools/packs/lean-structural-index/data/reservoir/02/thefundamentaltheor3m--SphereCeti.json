@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:thefundamentaltheor3m/SphereCeti",
+  "name": "SphereCeti",
+  "owner": "thefundamentaltheor3m",
+  "full_name": "thefundamentaltheor3m/SphereCeti",
+  "repo_url": "https://github.com/thefundamentaltheor3m/SphereCeti",
+  "git_url": "https://github.com/thefundamentaltheor3m/SphereCeti",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=3",
+  "created_at_text": "created=2026-08-25T15:47:58Z",
+  "updated_at_text": "updated=2026-09-16T18:05:56Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.34.0-rc1",
+  "revision": "c874b634c048b5d23f097bccf53c02400b2b5819",
+  "dependencies": [
+    "TauCeti@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=9",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "SphereCeti\nthefundamentaltheor3m/SphereCeti\n\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.34.0-rc1\nrepo https://github.com/thefundamentaltheor3m/SphereCeti\nkeywords \nmsc \ndependencies TauCeti@0.0.0\nstars stars=3\nupdated updated=2026-09-16T18:05:56Z",
+  "defs": [
+    "SphereCeti",
+    "thefundamentaltheor3m/SphereCeti"
+  ]
+}

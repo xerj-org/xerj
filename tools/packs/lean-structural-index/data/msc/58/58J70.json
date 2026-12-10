@@ -1,0 +1,14 @@
+{
+  "id": "msc:58J70",
+  "name": "58J70 Invariance and symmetry properties for PDEs on manifolds",
+  "code": "58J70",
+  "level": "five",
+  "parent": "58Jxx",
+  "top": "58",
+  "text": "Invariance and symmetry properties for PDEs on manifolds",
+  "description": "Invariance and symmetry properties for PDEs on manifolds [See also 35A30]",
+  "body": "58J70\nInvariance and symmetry properties for PDEs on manifolds\nInvariance and symmetry properties for PDEs on manifolds [See also 35A30]",
+  "defs": [
+    "58J70"
+  ]
+}

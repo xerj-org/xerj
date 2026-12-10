@@ -1,0 +1,14 @@
+{
+  "id": "msc:18G20",
+  "name": "18G20 Homological dimension (category-theoretic aspects)",
+  "code": "18G20",
+  "level": "five",
+  "parent": "18Gxx",
+  "top": "18",
+  "text": "Homological dimension (category-theoretic aspects)",
+  "description": "Homological dimension (category-theoretic aspects) [See also 13D05, 16E10]",
+  "body": "18G20\nHomological dimension (category-theoretic aspects)\nHomological dimension (category-theoretic aspects) [See also 13D05, 16E10]",
+  "defs": [
+    "18G20"
+  ]
+}

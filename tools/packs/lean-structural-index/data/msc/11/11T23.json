@@ -1,0 +1,14 @@
+{
+  "id": "msc:11T23",
+  "name": "11T23 Exponential sums",
+  "code": "11T23",
+  "level": "five",
+  "parent": "11Txx",
+  "top": "11",
+  "text": "Exponential sums",
+  "description": "Exponential sums",
+  "body": "11T23\nExponential sums\nExponential sums",
+  "defs": [
+    "11T23"
+  ]
+}

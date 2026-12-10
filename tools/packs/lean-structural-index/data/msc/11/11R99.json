@@ -1,0 +1,14 @@
+{
+  "id": "msc:11R99",
+  "name": "11R99 Algebraic number theory: global fields",
+  "code": "11R99",
+  "level": "five",
+  "parent": "11Rxx",
+  "top": "11",
+  "text": "Algebraic number theory: global fields",
+  "description": "None of the above, but in this section",
+  "body": "11R99\nAlgebraic number theory: global fields\nNone of the above, but in this section",
+  "defs": [
+    "11R99"
+  ]
+}

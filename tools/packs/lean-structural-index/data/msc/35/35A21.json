@@ -1,0 +1,14 @@
+{
+  "id": "msc:35A21",
+  "name": "35A21 Singularity in context of PDEs",
+  "code": "35A21",
+  "level": "five",
+  "parent": "35Axx",
+  "top": "35",
+  "text": "Singularity in context of PDEs",
+  "description": "Singularity in context of PDEs",
+  "body": "35A21\nSingularity in context of PDEs\nSingularity in context of PDEs",
+  "defs": [
+    "35A21"
+  ]
+}

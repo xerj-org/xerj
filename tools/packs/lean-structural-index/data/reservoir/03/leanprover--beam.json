@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:leanprover/beam",
+  "name": "beam",
+  "owner": "leanprover",
+  "full_name": "leanprover/beam",
+  "repo_url": "https://github.com/leanprover/lean-beam",
+  "git_url": "https://github.com/leanprover/lean-beam",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Claude/Codex skill and local workflow layer for efficient interaction with Lean 4 and Monte-Carlo Tree Search.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=61",
+  "created_at_text": "created=2026-03-13T22:56:23Z",
+  "updated_at_text": "updated=2026-11-30T19:41:39Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.37.0-rc1",
+  "revision": "1a380664ec8310f417ecf5ade756dfec3610455d",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "beam\nleanprover/beam\nClaude/Codex skill and local workflow layer for efficient interaction with Lean 4 and Monte-Carlo Tree Search.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.37.0-rc1\nrepo https://github.com/leanprover/lean-beam\nkeywords \nmsc \ndependencies \nstars stars=61\nupdated updated=2026-11-30T19:41:39Z",
+  "defs": [
+    "beam",
+    "leanprover/beam"
+  ]
+}

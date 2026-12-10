@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:marcusrossel/VerifiedCompiler",
+  "name": "VerifiedCompiler",
+  "owner": "marcusrossel",
+  "full_name": "marcusrossel/VerifiedCompiler",
+  "repo_url": "https://github.com/marcusrossel/verified-compiler",
+  "git_url": "https://github.com/marcusrossel/verified-compiler",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "A toy example of a verified compiler.",
+  "package_license": "MIT",
+  "version_license": "",
+  "stars_text": "stars=33",
+  "created_at_text": "created=2025-01-18T16:11:13Z",
+  "updated_at_text": "updated=2026-11-12T09:19:18Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.29.0",
+  "revision": "6940e67e5ec2d846310a927c2211d2b94f69162c",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "VerifiedCompiler\nmarcusrossel/VerifiedCompiler\nA toy example of a verified compiler.\nlicense MIT\ntoolchain leanprover/lean4:v4.29.0\nrepo https://github.com/marcusrossel/verified-compiler\nkeywords \nmsc \ndependencies \nstars stars=33\nupdated updated=2026-11-12T09:19:18Z",
+  "defs": [
+    "VerifiedCompiler",
+    "marcusrossel/VerifiedCompiler"
+  ]
+}

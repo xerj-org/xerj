@@ -1,0 +1,14 @@
+{
+  "id": "msc:26D10",
+  "name": "26D10 Inequalities involving derivatives and differential and integral operators",
+  "code": "26D10",
+  "level": "five",
+  "parent": "26Dxx",
+  "top": "26",
+  "text": "Inequalities involving derivatives and differential and integral operators",
+  "description": "Inequalities involving derivatives and differential and integral operators",
+  "body": "26D10\nInequalities involving derivatives and differential and integral operators\nInequalities involving derivatives and differential and integral operators",
+  "defs": [
+    "26D10"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:06C20",
+  "name": "06C20 Complemented modular lattices, continuous geometries",
+  "code": "06C20",
+  "level": "five",
+  "parent": "06Cxx",
+  "top": "06",
+  "text": "Complemented modular lattices, continuous geometries",
+  "description": "Complemented modular lattices, continuous geometries",
+  "body": "06C20\nComplemented modular lattices, continuous geometries\nComplemented modular lattices, continuous geometries",
+  "defs": [
+    "06C20"
+  ]
+}

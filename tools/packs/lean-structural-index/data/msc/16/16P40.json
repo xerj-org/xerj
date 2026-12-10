@@ -1,0 +1,14 @@
+{
+  "id": "msc:16P40",
+  "name": "16P40 Noetherian rings and modules (associative rings and algebras)",
+  "code": "16P40",
+  "level": "five",
+  "parent": "16Pxx",
+  "top": "16",
+  "text": "Noetherian rings and modules (associative rings and algebras)",
+  "description": "Noetherian rings and modules (associative rings and algebras)",
+  "body": "16P40\nNoetherian rings and modules (associative rings and algebras)\nNoetherian rings and modules (associative rings and algebras)",
+  "defs": [
+    "16P40"
+  ]
+}

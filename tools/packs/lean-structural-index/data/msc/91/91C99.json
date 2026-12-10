@@ -1,0 +1,14 @@
+{
+  "id": "msc:91C99",
+  "name": "91C99 Social and behavioral sciences: general topics",
+  "code": "91C99",
+  "level": "five",
+  "parent": "91Cxx",
+  "top": "91",
+  "text": "Social and behavioral sciences: general topics",
+  "description": "None of the above, but in this section",
+  "body": "91C99\nSocial and behavioral sciences: general topics\nNone of the above, but in this section",
+  "defs": [
+    "91C99"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:zksecurity/sigma",
+  "name": "sigma",
+  "owner": "zksecurity",
+  "full_name": "zksecurity/sigma",
+  "repo_url": "https://github.com/zksecurity/bulletproofs-formal-verification",
+  "git_url": "https://github.com/zksecurity/bulletproofs-formal-verification",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "Formal verification of knowledge soundness for Generalized Bulletproofs",
+  "package_license": "AGPL-3.0",
+  "version_license": "",
+  "stars_text": "stars=2",
+  "created_at_text": "created=2026-06-29T09:34:59Z",
+  "updated_at_text": "updated=2026-07-15T21:25:55Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.29.0",
+  "revision": "6d1193175de04feb4e478f4991f70859a14830fd",
+  "dependencies": [
+    "VCVio@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=12",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "sigma\nzksecurity/sigma\nFormal verification of knowledge soundness for Generalized Bulletproofs\nlicense AGPL-3.0\ntoolchain leanprover/lean4:v4.29.0\nrepo https://github.com/zksecurity/bulletproofs-formal-verification\nkeywords \nmsc \ndependencies VCVio@0.0.0\nstars stars=2\nupdated updated=2026-07-15T21:25:55Z",
+  "defs": [
+    "sigma",
+    "zksecurity/sigma"
+  ]
+}

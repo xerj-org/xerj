@@ -1,0 +1,14 @@
+{
+  "id": "msc:62G08",
+  "name": "62G08 Nonparametric regression and quantile regression",
+  "code": "62G08",
+  "level": "five",
+  "parent": "62Gxx",
+  "top": "62",
+  "text": "Nonparametric regression and quantile regression",
+  "description": "Nonparametric regression and quantile regression",
+  "body": "62G08\nNonparametric regression and quantile regression\nNonparametric regression and quantile regression",
+  "defs": [
+    "62G08"
+  ]
+}

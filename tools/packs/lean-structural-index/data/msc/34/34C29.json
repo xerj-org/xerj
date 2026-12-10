@@ -1,0 +1,14 @@
+{
+  "id": "msc:34C29",
+  "name": "34C29 Averaging method for ordinary differential equations",
+  "code": "34C29",
+  "level": "five",
+  "parent": "34Cxx",
+  "top": "34",
+  "text": "Averaging method for ordinary differential equations",
+  "description": "Averaging method for ordinary differential equations",
+  "body": "34C29\nAveraging method for ordinary differential equations\nAveraging method for ordinary differential equations",
+  "defs": [
+    "34C29"
+  ]
+}

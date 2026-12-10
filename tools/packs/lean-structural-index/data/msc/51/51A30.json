@@ -1,0 +1,14 @@
+{
+  "id": "msc:51A30",
+  "name": "51A30 Desarguesian and Pappian geometries",
+  "code": "51A30",
+  "level": "five",
+  "parent": "51Axx",
+  "top": "51",
+  "text": "Desarguesian and Pappian geometries",
+  "description": "Desarguesian and Pappian geometries",
+  "body": "51A30\nDesarguesian and Pappian geometries\nDesarguesian and Pappian geometries",
+  "defs": [
+    "51A30"
+  ]
+}

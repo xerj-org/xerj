@@ -1,0 +1,14 @@
+{
+  "id": "msc:37Mxx",
+  "name": "37Mxx Approximation methods and numerical treatment of dynamical systems",
+  "code": "37Mxx",
+  "level": "three",
+  "parent": "37-XX",
+  "top": "37",
+  "text": "Approximation methods and numerical treatment of dynamical systems",
+  "description": "Approximation methods and numerical treatment of dynamical systems \\{For numerical analysis, see also 65Pxx; for software etc., see 37-04\\}",
+  "body": "37Mxx\nApproximation methods and numerical treatment of dynamical systems\nApproximation methods and numerical treatment of dynamical systems \\{For numerical analysis, see also 65Pxx; for software etc., see 37-04\\}",
+  "defs": [
+    "37Mxx"
+  ]
+}

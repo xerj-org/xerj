@@ -1,0 +1,14 @@
+{
+  "id": "msc:28B05",
+  "name": "28B05 Vector-valued set functions, measures and integrals",
+  "code": "28B05",
+  "level": "five",
+  "parent": "28Bxx",
+  "top": "28",
+  "text": "Vector-valued set functions, measures and integrals",
+  "description": "Vector-valued set functions, measures and integrals [See also 46G10]",
+  "body": "28B05\nVector-valued set functions, measures and integrals\nVector-valued set functions, measures and integrals [See also 46G10]",
+  "defs": [
+    "28B05"
+  ]
+}

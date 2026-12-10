@@ -1,0 +1,14 @@
+{
+  "id": "msc:46Kxx",
+  "name": "46Kxx Topological (rings and) algebras with an involution",
+  "code": "46Kxx",
+  "level": "three",
+  "parent": "46-XX",
+  "top": "46",
+  "text": "Topological (rings and) algebras with an involution",
+  "description": "Topological (rings and) algebras with an involution [See also 16W10]",
+  "body": "46Kxx\nTopological (rings and) algebras with an involution\nTopological (rings and) algebras with an involution [See also 16W10]",
+  "defs": [
+    "46Kxx"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "reservoir:emilyriehl/InfinityCosmos",
+  "name": "InfinityCosmos",
+  "owner": "emilyriehl",
+  "full_name": "emilyriehl/InfinityCosmos",
+  "repo_url": "https://github.com/emilyriehl/infinity-cosmos",
+  "git_url": "https://github.com/emilyriehl/infinity-cosmos",
+  "default_branch": "main",
+  "homepage": "https://emilyriehl.github.io/infinity-cosmos/",
+  "description": "A blueprint for a formalization of infinity-cosmos theory in Lean.",
+  "package_license": "Apache-2.0",
+  "version_license": "",
+  "stars_text": "stars=125",
+  "created_at_text": "created=2024-08-01T12:18:46Z",
+  "updated_at_text": "updated=2026-11-25T12:51:47Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.34.0-rc1",
+  "revision": "89d7dc3ed861824535e540da489a46469dcc8e56",
+  "dependencies": [
+    "checkdecls@0.0.0",
+    "mathlib@0.0.0",
+    "hanwenzhu/LeanArchitect@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=8",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "InfinityCosmos\nemilyriehl/InfinityCosmos\nA blueprint for a formalization of infinity-cosmos theory in Lean.\nlicense Apache-2.0\ntoolchain leanprover/lean4:v4.34.0-rc1\nrepo https://github.com/emilyriehl/infinity-cosmos\nkeywords \nmsc \ndependencies checkdecls@0.0.0 mathlib@0.0.0 hanwenzhu/LeanArchitect@0.0.0\nstars stars=125\nupdated updated=2026-11-25T12:51:47Z",
+  "defs": [
+    "InfinityCosmos",
+    "emilyriehl/InfinityCosmos"
+  ]
+}

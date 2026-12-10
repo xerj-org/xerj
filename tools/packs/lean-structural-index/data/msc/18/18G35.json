@@ -1,0 +1,14 @@
+{
+  "id": "msc:18G35",
+  "name": "18G35 Chain complexes (category-theoretic aspects), dg categories",
+  "code": "18G35",
+  "level": "five",
+  "parent": "18Gxx",
+  "top": "18",
+  "text": "Chain complexes (category-theoretic aspects), dg categories",
+  "description": "Chain complexes (category-theoretic aspects), dg categories [See also 14F08, 18G80, 55U15]",
+  "body": "18G35\nChain complexes (category-theoretic aspects), dg categories\nChain complexes (category-theoretic aspects), dg categories [See also 14F08, 18G80, 55U15]",
+  "defs": [
+    "18G35"
+  ]
+}

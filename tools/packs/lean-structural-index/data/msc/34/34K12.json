@@ -1,0 +1,14 @@
+{
+  "id": "msc:34K12",
+  "name": "34K12 Growth, boundedness, comparison of solutions to functional-differential equations",
+  "code": "34K12",
+  "level": "five",
+  "parent": "34Kxx",
+  "top": "34",
+  "text": "Growth, boundedness, comparison of solutions to functional-differential equations",
+  "description": "Growth, boundedness, comparison of solutions to functional-differential equations [See also 37C35]",
+  "body": "34K12\nGrowth, boundedness, comparison of solutions to functional-differential equations\nGrowth, boundedness, comparison of solutions to functional-differential equations [See also 37C35]",
+  "defs": [
+    "34K12"
+  ]
+}

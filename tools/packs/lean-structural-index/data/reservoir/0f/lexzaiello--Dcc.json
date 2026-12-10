@@ -1,0 +1,35 @@
+{
+  "id": "reservoir:lexzaiello/Dcc",
+  "name": "Dcc",
+  "owner": "lexzaiello",
+  "full_name": "lexzaiello/Dcc",
+  "repo_url": "https://github.com/lexzaiello/DCC",
+  "git_url": "https://github.com/lexzaiello/DCC",
+  "default_branch": "master",
+  "homepage": "",
+  "description": "The dependently-typed combinator calculus (DCC).",
+  "package_license": "GPL-3.0",
+  "version_license": "",
+  "stars_text": "stars=4",
+  "created_at_text": "created=2025-12-20T04:01:27Z",
+  "updated_at_text": "updated=2026-07-05T05:48:59Z",
+  "keywords": [],
+  "version": "0.1.0",
+  "toolchain": "leanprover/lean4:v4.30.0-rc2",
+  "revision": "5f26a668b478157af00039c1b4248c6576ad1e46",
+  "dependencies": [
+    "mathlib@0.0.0",
+    "verso-slides@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=12",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "Dcc\nlexzaiello/Dcc\nThe dependently-typed combinator calculus (DCC).\nlicense GPL-3.0\ntoolchain leanprover/lean4:v4.30.0-rc2\nrepo https://github.com/lexzaiello/DCC\nkeywords \nmsc \ndependencies mathlib@0.0.0 verso-slides@0.0.0\nstars stars=4\nupdated updated=2026-07-05T05:48:59Z",
+  "defs": [
+    "Dcc",
+    "lexzaiello/Dcc"
+  ]
+}

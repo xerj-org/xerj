@@ -1,0 +1,14 @@
+{
+  "id": "msc:53B10",
+  "name": "53B10 Projective connections",
+  "code": "53B10",
+  "level": "five",
+  "parent": "53Bxx",
+  "top": "53",
+  "text": "Projective connections",
+  "description": "Projective connections",
+  "body": "53B10\nProjective connections\nProjective connections",
+  "defs": [
+    "53B10"
+  ]
+}

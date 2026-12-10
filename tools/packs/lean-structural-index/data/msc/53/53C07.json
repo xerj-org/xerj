@@ -1,0 +1,14 @@
+{
+  "id": "msc:53C07",
+  "name": "53C07 Special connections and metrics on vector bundles (Hermite-Einstein, Yang-Mills)",
+  "code": "53C07",
+  "level": "five",
+  "parent": "53Cxx",
+  "top": "53",
+  "text": "Special connections and metrics on vector bundles (Hermite-Einstein, Yang-Mills)",
+  "description": "Special connections and metrics on vector bundles (Hermite-Einstein, Yang-Mills) [See also 32Q20]",
+  "body": "53C07\nSpecial connections and metrics on vector bundles (Hermite-Einstein, Yang-Mills)\nSpecial connections and metrics on vector bundles (Hermite-Einstein, Yang-Mills) [See also 32Q20]",
+  "defs": [
+    "53C07"
+  ]
+}

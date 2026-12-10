@@ -1,0 +1,14 @@
+{
+  "id": "msc:20E45",
+  "name": "20E45 Conjugacy classes for groups",
+  "code": "20E45",
+  "level": "five",
+  "parent": "20Exx",
+  "top": "20",
+  "text": "Conjugacy classes for groups",
+  "description": "Conjugacy classes for groups",
+  "body": "20E45\nConjugacy classes for groups\nConjugacy classes for groups",
+  "defs": [
+    "20E45"
+  ]
+}

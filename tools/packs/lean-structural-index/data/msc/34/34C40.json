@@ -1,0 +1,14 @@
+{
+  "id": "msc:34C40",
+  "name": "34C40 Ordinary differential equations and systems on manifolds",
+  "code": "34C40",
+  "level": "five",
+  "parent": "34Cxx",
+  "top": "34",
+  "text": "Ordinary differential equations and systems on manifolds",
+  "description": "Ordinary differential equations and systems on manifolds",
+  "body": "34C40\nOrdinary differential equations and systems on manifolds\nOrdinary differential equations and systems on manifolds",
+  "defs": [
+    "34C40"
+  ]
+}

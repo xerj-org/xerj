@@ -1,0 +1,14 @@
+{
+  "id": "msc:47B33",
+  "name": "47B33 Linear composition operators",
+  "code": "47B33",
+  "level": "five",
+  "parent": "47Bxx",
+  "top": "47",
+  "text": "Linear composition operators",
+  "description": "Linear composition operators",
+  "body": "47B33\nLinear composition operators\nLinear composition operators",
+  "defs": [
+    "47B33"
+  ]
+}

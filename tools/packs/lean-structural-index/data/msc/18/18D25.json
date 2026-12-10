@@ -1,0 +1,14 @@
+{
+  "id": "msc:18D25",
+  "name": "18D25 Actions of a monoidal category, tensorial strength",
+  "code": "18D25",
+  "level": "five",
+  "parent": "18Dxx",
+  "top": "18",
+  "text": "Actions of a monoidal category, tensorial strength",
+  "description": "Actions of a monoidal category, tensorial strength \\{For functional programming, see also 68N18\\}",
+  "body": "18D25\nActions of a monoidal category, tensorial strength\nActions of a monoidal category, tensorial strength \\{For functional programming, see also 68N18\\}",
+  "defs": [
+    "18D25"
+  ]
+}

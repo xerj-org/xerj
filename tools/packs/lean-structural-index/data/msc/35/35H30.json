@@ -1,0 +1,14 @@
+{
+  "id": "msc:35H30",
+  "name": "35H30 Quasielliptic equations",
+  "code": "35H30",
+  "level": "five",
+  "parent": "35Hxx",
+  "top": "35",
+  "text": "Quasielliptic equations",
+  "description": "Quasielliptic equations",
+  "body": "35H30\nQuasielliptic equations\nQuasielliptic equations",
+  "defs": [
+    "35H30"
+  ]
+}

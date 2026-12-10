@@ -1,0 +1,14 @@
+{
+  "id": "msc:54B35",
+  "name": "54B35 Spectra in general topology",
+  "code": "54B35",
+  "level": "five",
+  "parent": "54Bxx",
+  "top": "54",
+  "text": "Spectra in general topology",
+  "description": "Spectra in general topology",
+  "body": "54B35\nSpectra in general topology\nSpectra in general topology",
+  "defs": [
+    "54B35"
+  ]
+}

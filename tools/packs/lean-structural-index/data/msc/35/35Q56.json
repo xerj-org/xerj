@@ -1,0 +1,14 @@
+{
+  "id": "msc:35Q56",
+  "name": "35Q56 Ginzburg-Landau equations",
+  "code": "35Q56",
+  "level": "five",
+  "parent": "35Qxx",
+  "top": "35",
+  "text": "Ginzburg-Landau equations",
+  "description": "Ginzburg-Landau equations \\{For optics and electromagnetic theory, see 78A25\\}",
+  "body": "35Q56\nGinzburg-Landau equations\nGinzburg-Landau equations \\{For optics and electromagnetic theory, see 78A25\\}",
+  "defs": [
+    "35Q56"
+  ]
+}

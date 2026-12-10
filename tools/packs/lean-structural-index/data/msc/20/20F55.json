@@ -1,0 +1,14 @@
+{
+  "id": "msc:20F55",
+  "name": "20F55 Reflection and Coxeter groups (group-theoretic aspects)",
+  "code": "20F55",
+  "level": "five",
+  "parent": "20Fxx",
+  "top": "20",
+  "text": "Reflection and Coxeter groups (group-theoretic aspects)",
+  "description": "Reflection and Coxeter groups (group-theoretic aspects) [See also 22E40, 51F15]",
+  "body": "20F55\nReflection and Coxeter groups (group-theoretic aspects)\nReflection and Coxeter groups (group-theoretic aspects) [See also 22E40, 51F15]",
+  "defs": [
+    "20F55"
+  ]
+}

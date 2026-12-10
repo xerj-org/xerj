@@ -1,0 +1,14 @@
+{
+  "id": "msc:58C35",
+  "name": "58C35 Integration on manifolds; measures on manifolds",
+  "code": "58C35",
+  "level": "five",
+  "parent": "58Cxx",
+  "top": "58",
+  "text": "Integration on manifolds; measures on manifolds",
+  "description": "Integration on manifolds; measures on manifolds [See also 28Cxx]",
+  "body": "58C35\nIntegration on manifolds; measures on manifolds\nIntegration on manifolds; measures on manifolds [See also 28Cxx]",
+  "defs": [
+    "58C35"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:60G10",
+  "name": "60G10 Stationary stochastic processes",
+  "code": "60G10",
+  "level": "five",
+  "parent": "60Gxx",
+  "top": "60",
+  "text": "Stationary stochastic processes",
+  "description": "Stationary stochastic processes",
+  "body": "60G10\nStationary stochastic processes\nStationary stochastic processes",
+  "defs": [
+    "60G10"
+  ]
+}

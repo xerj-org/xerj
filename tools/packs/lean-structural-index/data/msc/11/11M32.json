@@ -1,0 +1,14 @@
+{
+  "id": "msc:11M32",
+  "name": "11M32 Multiple Dirichlet series and zeta functions and multizeta values",
+  "code": "11M32",
+  "level": "five",
+  "parent": "11Mxx",
+  "top": "11",
+  "text": "Multiple Dirichlet series and zeta functions and multizeta values",
+  "description": "Multiple Dirichlet series and zeta functions and multizeta values",
+  "body": "11M32\nMultiple Dirichlet series and zeta functions and multizeta values\nMultiple Dirichlet series and zeta functions and multizeta values",
+  "defs": [
+    "11M32"
+  ]
+}

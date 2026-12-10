@@ -1,0 +1,14 @@
+{
+  "id": "msc:32A30",
+  "name": "32A30 Other generalizations of function theory of one complex variable",
+  "code": "32A30",
+  "level": "five",
+  "parent": "32Axx",
+  "top": "32",
+  "text": "Other generalizations of function theory of one complex variable",
+  "description": "Other generalizations of function theory of one complex variable [Should also be assigned at least one classification number from Section 30-XX] \\{For functions of several hypercomplex variables, see 30G35\\}",
+  "body": "32A30\nOther generalizations of function theory of one complex variable\nOther generalizations of function theory of one complex variable [Should also be assigned at least one classification number from Section 30-XX] \\{For functions of several hypercomplex variables, see 30G35\\}",
+  "defs": [
+    "32A30"
+  ]
+}

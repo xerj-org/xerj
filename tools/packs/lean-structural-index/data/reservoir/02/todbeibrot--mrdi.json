@@ -1,0 +1,34 @@
+{
+  "id": "reservoir:todbeibrot/mrdi",
+  "name": "mrdi",
+  "owner": "todbeibrot",
+  "full_name": "todbeibrot/mrdi",
+  "repo_url": "https://github.com/todbeibrot/Lean-Oscar",
+  "git_url": "https://github.com/todbeibrot/Lean-Oscar",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "An interface between Lean4 and Oscar.",
+  "package_license": "GPL-3.0",
+  "version_license": "",
+  "stars_text": "stars=4",
+  "created_at_text": "created=2024-04-05T21:09:52Z",
+  "updated_at_text": "updated=2026-06-18T00:20:23Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.7.0",
+  "revision": "ed34a2063adb78c877a4526c778ceab0305c0b1c",
+  "dependencies": [
+    "mathlib@0.0.0"
+  ],
+  "transitive_dependency_count_text": "n=6",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "mrdi\ntodbeibrot/mrdi\nAn interface between Lean4 and Oscar.\nlicense GPL-3.0\ntoolchain leanprover/lean4:v4.7.0\nrepo https://github.com/todbeibrot/Lean-Oscar\nkeywords \nmsc \ndependencies mathlib@0.0.0\nstars stars=4\nupdated updated=2026-06-18T00:20:23Z",
+  "defs": [
+    "mrdi",
+    "todbeibrot/mrdi"
+  ]
+}

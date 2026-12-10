@@ -1,0 +1,14 @@
+{
+  "id": "msc:60K15",
+  "name": "60K15 Markov renewal processes, semi-Markov processes",
+  "code": "60K15",
+  "level": "five",
+  "parent": "60Kxx",
+  "top": "60",
+  "text": "Markov renewal processes, semi-Markov processes",
+  "description": "Markov renewal processes, semi-Markov processes",
+  "body": "60K15\nMarkov renewal processes, semi-Markov processes\nMarkov renewal processes, semi-Markov processes",
+  "defs": [
+    "60K15"
+  ]
+}

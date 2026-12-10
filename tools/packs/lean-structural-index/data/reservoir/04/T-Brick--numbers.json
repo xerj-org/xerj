@@ -1,0 +1,32 @@
+{
+  "id": "reservoir:T-Brick/numbers",
+  "name": "numbers",
+  "owner": "T-Brick",
+  "full_name": "T-Brick/numbers",
+  "repo_url": "https://github.com/T-Brick/Numbers",
+  "git_url": "https://github.com/T-Brick/Numbers",
+  "default_branch": "main",
+  "homepage": "",
+  "description": "Arbitrary Bit-Length Integers in Lean",
+  "package_license": "GPL-3.0",
+  "version_license": "",
+  "stars_text": "stars=4",
+  "created_at_text": "created=2023-11-13T06:15:56Z",
+  "updated_at_text": "updated=2025-11-14T18:05:05Z",
+  "keywords": [],
+  "version": "0.0.0",
+  "toolchain": "leanprover/lean4:v4.25.0",
+  "revision": "f6494eb3029f3784fb9f5902e3c2c65ce917860b",
+  "dependencies": [],
+  "transitive_dependency_count_text": "n=0",
+  "math_related": "flag=no",
+  "msc_tag": "",
+  "msc_tag_rule": "",
+  "msc_tag_conflict": [],
+  "index_bundled_at": "bundled=2026-11-30T20:53:09Z",
+  "body": "numbers\nT-Brick/numbers\nArbitrary Bit-Length Integers in Lean\nlicense GPL-3.0\ntoolchain leanprover/lean4:v4.25.0\nrepo https://github.com/T-Brick/Numbers\nkeywords \nmsc \ndependencies \nstars stars=4\nupdated updated=2025-11-14T18:05:05Z",
+  "defs": [
+    "numbers",
+    "T-Brick/numbers"
+  ]
+}

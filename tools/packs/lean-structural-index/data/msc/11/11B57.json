@@ -1,0 +1,14 @@
+{
+  "id": "msc:11B57",
+  "name": "11B57 Farey sequences; the sequences \\(1^k, 2^k, \\dots\\)",
+  "code": "11B57",
+  "level": "five",
+  "parent": "11Bxx",
+  "top": "11",
+  "text": "Farey sequences; the sequences \\(1^k, 2^k, \\dots\\)",
+  "description": "Farey sequences; the sequences \\(1^k, 2^k, \\dots\\)",
+  "body": "11B57\nFarey sequences; the sequences \\(1^k, 2^k, \\dots\\)\nFarey sequences; the sequences \\(1^k, 2^k, \\dots\\)",
+  "defs": [
+    "11B57"
+  ]
+}

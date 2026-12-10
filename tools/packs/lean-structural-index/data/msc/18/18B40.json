@@ -1,0 +1,14 @@
+{
+  "id": "msc:18B40",
+  "name": "18B40 Groupoids, semigroupoids, semigroups, groups (viewed as categories)",
+  "code": "18B40",
+  "level": "five",
+  "parent": "18Bxx",
+  "top": "18",
+  "text": "Groupoids, semigroupoids, semigroups, groups (viewed as categories)",
+  "description": "Groupoids, semigroupoids, semigroups, groups (viewed as categories) [See also 20Axx, 20L05, 20Mxx]",
+  "body": "18B40\nGroupoids, semigroupoids, semigroups, groups (viewed as categories)\nGroupoids, semigroupoids, semigroups, groups (viewed as categories) [See also 20Axx, 20L05, 20Mxx]",
+  "defs": [
+    "18B40"
+  ]
+}

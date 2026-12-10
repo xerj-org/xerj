@@ -1,0 +1,14 @@
+{
+  "id": "msc:45K05",
+  "name": "45K05 Integro-partial differential equations",
+  "code": "45K05",
+  "level": "five",
+  "parent": "45Kxx",
+  "top": "45",
+  "text": "Integro-partial differential equations",
+  "description": "Integro-partial differential equations [See also 34K30, 35R09, 35R10, 47G20]",
+  "body": "45K05\nIntegro-partial differential equations\nIntegro-partial differential equations [See also 34K30, 35R09, 35R10, 47G20]",
+  "defs": [
+    "45K05"
+  ]
+}

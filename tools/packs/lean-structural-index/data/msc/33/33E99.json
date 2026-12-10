@@ -1,0 +1,14 @@
+{
+  "id": "msc:33E99",
+  "name": "33E99 Other special functions",
+  "code": "33E99",
+  "level": "five",
+  "parent": "33Exx",
+  "top": "33",
+  "text": "Other special functions",
+  "description": "None of the above, but in this section",
+  "body": "33E99\nOther special functions\nNone of the above, but in this section",
+  "defs": [
+    "33E99"
+  ]
+}

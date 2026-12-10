@@ -1,0 +1,14 @@
+{
+  "id": "msc:60G42",
+  "name": "60G42 Martingales with discrete parameter",
+  "code": "60G42",
+  "level": "five",
+  "parent": "60Gxx",
+  "top": "60",
+  "text": "Martingales with discrete parameter",
+  "description": "Martingales with discrete parameter",
+  "body": "60G42\nMartingales with discrete parameter\nMartingales with discrete parameter",
+  "defs": [
+    "60G42"
+  ]
+}

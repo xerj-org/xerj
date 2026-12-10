@@ -1,0 +1,14 @@
+{
+  "id": "msc:91Gxx",
+  "name": "91Gxx Actuarial science and mathematical finance",
+  "code": "91Gxx",
+  "level": "three",
+  "parent": "91-XX",
+  "top": "91",
+  "text": "Actuarial science and mathematical finance",
+  "description": "Actuarial science and mathematical finance \\{For statistics, see 62P05\\}",
+  "body": "91Gxx\nActuarial science and mathematical finance\nActuarial science and mathematical finance \\{For statistics, see 62P05\\}",
+  "defs": [
+    "91Gxx"
+  ]
+}

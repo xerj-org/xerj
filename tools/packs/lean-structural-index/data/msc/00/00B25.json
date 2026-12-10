@@ -1,0 +1,14 @@
+{
+  "id": "msc:00B25",
+  "name": "00B25 Proceedings of conferences of miscellaneous specific interest",
+  "code": "00B25",
+  "level": "five",
+  "parent": "00Bxx",
+  "top": "00",
+  "text": "Proceedings of conferences of miscellaneous specific interest",
+  "description": "Proceedings of conferences of miscellaneous specific interest",
+  "body": "00B25\nProceedings of conferences of miscellaneous specific interest\nProceedings of conferences of miscellaneous specific interest",
+  "defs": [
+    "00B25"
+  ]
+}

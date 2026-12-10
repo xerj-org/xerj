@@ -1,0 +1,14 @@
+{
+  "id": "msc:20B30",
+  "name": "20B30 Symmetric groups",
+  "code": "20B30",
+  "level": "five",
+  "parent": "20Bxx",
+  "top": "20",
+  "text": "Symmetric groups",
+  "description": "Symmetric groups",
+  "body": "20B30\nSymmetric groups\nSymmetric groups",
+  "defs": [
+    "20B30"
+  ]
+}

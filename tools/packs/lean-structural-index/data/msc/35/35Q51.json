@@ -1,0 +1,14 @@
+{
+  "id": "msc:35Q51",
+  "name": "35Q51 Soliton equations",
+  "code": "35Q51",
+  "level": "five",
+  "parent": "35Qxx",
+  "top": "35",
+  "text": "Soliton equations",
+  "description": "Soliton equations \\{For dynamical systems and ergodic theory, see 37K40\\}",
+  "body": "35Q51\nSoliton equations\nSoliton equations \\{For dynamical systems and ergodic theory, see 37K40\\}",
+  "defs": [
+    "35Q51"
+  ]
+}

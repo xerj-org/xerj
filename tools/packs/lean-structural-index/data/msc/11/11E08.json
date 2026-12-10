@@ -1,0 +1,14 @@
+{
+  "id": "msc:11E08",
+  "name": "11E08 Quadratic forms over local rings and fields",
+  "code": "11E08",
+  "level": "five",
+  "parent": "11Exx",
+  "top": "11",
+  "text": "Quadratic forms over local rings and fields",
+  "description": "Quadratic forms over local rings and fields",
+  "body": "11E08\nQuadratic forms over local rings and fields\nQuadratic forms over local rings and fields",
+  "defs": [
+    "11E08"
+  ]
+}

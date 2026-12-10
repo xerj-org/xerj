@@ -1,0 +1,14 @@
+{
+  "id": "msc:06B35",
+  "name": "06B35 Continuous lattices and posets, applications",
+  "code": "06B35",
+  "level": "five",
+  "parent": "06Bxx",
+  "top": "06",
+  "text": "Continuous lattices and posets, applications",
+  "description": "Continuous lattices and posets, applications [See also 06B30, 06D10, 06F30, 18B35, 22A26, 68Q55]",
+  "body": "06B35\nContinuous lattices and posets, applications\nContinuous lattices and posets, applications [See also 06B30, 06D10, 06F30, 18B35, 22A26, 68Q55]",
+  "defs": [
+    "06B35"
+  ]
+}

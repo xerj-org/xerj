@@ -1,0 +1,14 @@
+{
+  "id": "msc:15A24",
+  "name": "15A24 Matrix equations and identities",
+  "code": "15A24",
+  "level": "five",
+  "parent": "15Axx",
+  "top": "15",
+  "text": "Matrix equations and identities",
+  "description": "Matrix equations and identities",
+  "body": "15A24\nMatrix equations and identities\nMatrix equations and identities",
+  "defs": [
+    "15A24"
+  ]
+}

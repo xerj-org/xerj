@@ -1,0 +1,14 @@
+{
+  "id": "msc:68N20",
+  "name": "68N20 Theory of compilers and interpreters",
+  "code": "68N20",
+  "level": "five",
+  "parent": "68Nxx",
+  "top": "68",
+  "text": "Theory of compilers and interpreters",
+  "description": "Theory of compilers and interpreters",
+  "body": "68N20\nTheory of compilers and interpreters\nTheory of compilers and interpreters",
+  "defs": [
+    "68N20"
+  ]
+}

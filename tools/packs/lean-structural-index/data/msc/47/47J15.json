@@ -1,0 +1,14 @@
+{
+  "id": "msc:47J15",
+  "name": "47J15 Abstract bifurcation theory involving nonlinear operators",
+  "code": "47J15",
+  "level": "five",
+  "parent": "47Jxx",
+  "top": "47",
+  "text": "Abstract bifurcation theory involving nonlinear operators",
+  "description": "Abstract bifurcation theory involving nonlinear operators [See also 34C23, 37Gxx, 58E07, 58E09]",
+  "body": "47J15\nAbstract bifurcation theory involving nonlinear operators\nAbstract bifurcation theory involving nonlinear operators [See also 34C23, 37Gxx, 58E07, 58E09]",
+  "defs": [
+    "47J15"
+  ]
+}

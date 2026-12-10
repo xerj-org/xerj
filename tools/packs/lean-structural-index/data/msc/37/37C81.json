@@ -1,0 +1,14 @@
+{
+  "id": "msc:37C81",
+  "name": "37C81 Equivariant dynamical systems",
+  "code": "37C81",
+  "level": "five",
+  "parent": "37Cxx",
+  "top": "37",
+  "text": "Equivariant dynamical systems",
+  "description": "Equivariant dynamical systems",
+  "body": "37C81\nEquivariant dynamical systems\nEquivariant dynamical systems",
+  "defs": [
+    "37C81"
+  ]
+}

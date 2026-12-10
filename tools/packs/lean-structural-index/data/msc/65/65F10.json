@@ -1,0 +1,14 @@
+{
+  "id": "msc:65F10",
+  "name": "65F10 Iterative numerical methods for linear systems",
+  "code": "65F10",
+  "level": "five",
+  "parent": "65Fxx",
+  "top": "65",
+  "text": "Iterative numerical methods for linear systems",
+  "description": "Iterative numerical methods for linear systems [See also 65N22]",
+  "body": "65F10\nIterative numerical methods for linear systems\nIterative numerical methods for linear systems [See also 65N22]",
+  "defs": [
+    "65F10"
+  ]
+}

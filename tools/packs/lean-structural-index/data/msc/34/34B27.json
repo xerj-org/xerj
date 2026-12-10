@@ -1,0 +1,14 @@
+{
+  "id": "msc:34B27",
+  "name": "34B27 Green's functions for ordinary differential equations",
+  "code": "34B27",
+  "level": "five",
+  "parent": "34Bxx",
+  "top": "34",
+  "text": "Green's functions for ordinary differential equations",
+  "description": "Green's functions for ordinary differential equations",
+  "body": "34B27\nGreen's functions for ordinary differential equations\nGreen's functions for ordinary differential equations",
+  "defs": [
+    "34B27"
+  ]
+}

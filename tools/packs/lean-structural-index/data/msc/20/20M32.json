@@ -1,0 +1,14 @@
+{
+  "id": "msc:20M32",
+  "name": "20M32 Algebraic monoids",
+  "code": "20M32",
+  "level": "five",
+  "parent": "20Mxx",
+  "top": "20",
+  "text": "Algebraic monoids",
+  "description": "Algebraic monoids",
+  "body": "20M32\nAlgebraic monoids\nAlgebraic monoids",
+  "defs": [
+    "20M32"
+  ]
+}

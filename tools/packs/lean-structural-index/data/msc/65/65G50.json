@@ -1,0 +1,14 @@
+{
+  "id": "msc:65G50",
+  "name": "65G50 Roundoff error",
+  "code": "65G50",
+  "level": "five",
+  "parent": "65Gxx",
+  "top": "65",
+  "text": "Roundoff error",
+  "description": "Roundoff error",
+  "body": "65G50\nRoundoff error\nRoundoff error",
+  "defs": [
+    "65G50"
+  ]
+}

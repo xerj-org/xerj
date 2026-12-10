@@ -1,0 +1,14 @@
+{
+  "id": "msc:46Exx",
+  "name": "46Exx Linear function spaces and their duals",
+  "code": "46Exx",
+  "level": "three",
+  "parent": "46-XX",
+  "top": "46",
+  "text": "Linear function spaces and their duals",
+  "description": "Linear function spaces and their duals [See also 30H05, 32A38, 46F05] \\{For function algebras, see 46J10\\}",
+  "body": "46Exx\nLinear function spaces and their duals\nLinear function spaces and their duals [See also 30H05, 32A38, 46F05] \\{For function algebras, see 46J10\\}",
+  "defs": [
+    "46Exx"
+  ]
+}

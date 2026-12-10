@@ -1,0 +1,14 @@
+{
+  "id": "msc:30C45",
+  "name": "30C45 Special classes of univalent and multivalent functions of one complex variable (starlike, convex, bounded rotation, etc.)",
+  "code": "30C45",
+  "level": "five",
+  "parent": "30Cxx",
+  "top": "30",
+  "text": "Special classes of univalent and multivalent functions of one complex variable (starlike, convex, bounded rotation, etc.)",
+  "description": "Special classes of univalent and multivalent functions of one complex variable (starlike, convex, bounded rotation, etc.)",
+  "body": "30C45\nSpecial classes of univalent and multivalent functions of one complex variable (starlike, convex, bounded rotation, etc.)\nSpecial classes of univalent and multivalent functions of one complex variable (starlike, convex, bounded rotation, etc.)",
+  "defs": [
+    "30C45"
+  ]
+}

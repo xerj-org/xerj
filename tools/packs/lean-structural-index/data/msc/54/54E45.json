@@ -1,0 +1,14 @@
+{
+  "id": "msc:54E45",
+  "name": "54E45 Compact (locally compact) metric spaces",
+  "code": "54E45",
+  "level": "five",
+  "parent": "54Exx",
+  "top": "54",
+  "text": "Compact (locally compact) metric spaces",
+  "description": "Compact (locally compact) metric spaces",
+  "body": "54E45\nCompact (locally compact) metric spaces\nCompact (locally compact) metric spaces",
+  "defs": [
+    "54E45"
+  ]
+}

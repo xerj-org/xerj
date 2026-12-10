@@ -1,0 +1,14 @@
+{
+  "id": "msc:35Q84",
+  "name": "35Q84 Fokker-Planck equations",
+  "code": "35Q84",
+  "level": "five",
+  "parent": "35Qxx",
+  "top": "35",
+  "text": "Fokker-Planck equations",
+  "description": "Fokker-Planck equations \\{For fluid mechanics, see 76X05, 76W05; for statistical mechanics, see 82C31\\}",
+  "body": "35Q84\nFokker-Planck equations\nFokker-Planck equations \\{For fluid mechanics, see 76X05, 76W05; for statistical mechanics, see 82C31\\}",
+  "defs": [
+    "35Q84"
+  ]
+}

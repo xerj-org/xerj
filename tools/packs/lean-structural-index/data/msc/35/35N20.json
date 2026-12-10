@@ -1,0 +1,14 @@
+{
+  "id": "msc:35N20",
+  "name": "35N20 Overdetermined initial value problems for PDEs and systems of PDEs",
+  "code": "35N20",
+  "level": "five",
+  "parent": "35Nxx",
+  "top": "35",
+  "text": "Overdetermined initial value problems for PDEs and systems of PDEs",
+  "description": "Overdetermined initial value problems for PDEs and systems of PDEs",
+  "body": "35N20\nOverdetermined initial value problems for PDEs and systems of PDEs\nOverdetermined initial value problems for PDEs and systems of PDEs",
+  "defs": [
+    "35N20"
+  ]
+}

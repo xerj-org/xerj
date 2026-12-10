@@ -1,0 +1,14 @@
+{
+  "id": "msc:94A60",
+  "name": "94A60 Cryptography",
+  "code": "94A60",
+  "level": "five",
+  "parent": "94Axx",
+  "top": "94",
+  "text": "Cryptography",
+  "description": "Cryptography [See also 11T71, 14G50, 68P25, 81P94]",
+  "body": "94A60\nCryptography\nCryptography [See also 11T71, 14G50, 68P25, 81P94]",
+  "defs": [
+    "94A60"
+  ]
+}

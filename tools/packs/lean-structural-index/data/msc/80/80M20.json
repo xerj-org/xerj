@@ -1,0 +1,14 @@
+{
+  "id": "msc:80M20",
+  "name": "80M20 Finite difference methods applied to problems in thermodynamics and heat transfer",
+  "code": "80M20",
+  "level": "five",
+  "parent": "80Mxx",
+  "top": "80",
+  "text": "Finite difference methods applied to problems in thermodynamics and heat transfer",
+  "description": "Finite difference methods applied to problems in thermodynamics and heat transfer",
+  "body": "80M20\nFinite difference methods applied to problems in thermodynamics and heat transfer\nFinite difference methods applied to problems in thermodynamics and heat transfer",
+  "defs": [
+    "80M20"
+  ]
+}

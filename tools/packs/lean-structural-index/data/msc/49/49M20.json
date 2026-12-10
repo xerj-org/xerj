@@ -1,0 +1,14 @@
+{
+  "id": "msc:49M20",
+  "name": "49M20 Numerical methods of relaxation type",
+  "code": "49M20",
+  "level": "five",
+  "parent": "49Mxx",
+  "top": "49",
+  "text": "Numerical methods of relaxation type",
+  "description": "Numerical methods of relaxation type",
+  "body": "49M20\nNumerical methods of relaxation type\nNumerical methods of relaxation type",
+  "defs": [
+    "49M20"
+  ]
+}

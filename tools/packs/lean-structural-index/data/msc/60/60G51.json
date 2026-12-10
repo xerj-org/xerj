@@ -1,0 +1,14 @@
+{
+  "id": "msc:60G51",
+  "name": "60G51 Processes with independent increments; Lévy processes",
+  "code": "60G51",
+  "level": "five",
+  "parent": "60Gxx",
+  "top": "60",
+  "text": "Processes with independent increments; Lévy processes",
+  "description": "Processes with independent increments; Lévy processes",
+  "body": "60G51\nProcesses with independent increments; Lévy processes\nProcesses with independent increments; Lévy processes",
+  "defs": [
+    "60G51"
+  ]
+}

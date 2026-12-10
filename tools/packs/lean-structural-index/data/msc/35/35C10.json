@@ -1,0 +1,14 @@
+{
+  "id": "msc:35C10",
+  "name": "35C10 Series solutions to PDEs",
+  "code": "35C10",
+  "level": "five",
+  "parent": "35Cxx",
+  "top": "35",
+  "text": "Series solutions to PDEs",
+  "description": "Series solutions to PDEs",
+  "body": "35C10\nSeries solutions to PDEs\nSeries solutions to PDEs",
+  "defs": [
+    "35C10"
+  ]
+}

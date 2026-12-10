@@ -1,0 +1,14 @@
+{
+  "id": "msc:03-02",
+  "name": "03-02 Research exposition (monographs, survey articles) pertaining to mathematical logic and foundations",
+  "code": "03-02",
+  "level": "hyphen",
+  "parent": "03-XX",
+  "top": "03",
+  "text": "Research exposition (monographs, survey articles) pertaining to mathematical logic and foundations",
+  "description": "Research exposition (monographs, survey articles) pertaining to mathematical logic and foundations",
+  "body": "03-02\nResearch exposition (monographs, survey articles) pertaining to mathematical logic and foundations\nResearch exposition (monographs, survey articles) pertaining to mathematical logic and foundations",
+  "defs": [
+    "03-02"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "msc:47B28",
+  "name": "47B28 Nonselfadjoint operators",
+  "code": "47B28",
+  "level": "five",
+  "parent": "47Bxx",
+  "top": "47",
+  "text": "Nonselfadjoint operators",
+  "description": "Nonselfadjoint operators [See also 47A45, 81Q12]",
+  "body": "47B28\nNonselfadjoint operators\nNonselfadjoint operators [See also 47A45, 81Q12]",
+  "defs": [
+    "47B28"
+  ]
+}

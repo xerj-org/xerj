@@ -1,0 +1,14 @@
+{
+  "id": "msc:49N20",
+  "name": "49N20 Periodic optimal control problems",
+  "code": "49N20",
+  "level": "five",
+  "parent": "49Nxx",
+  "top": "49",
+  "text": "Periodic optimal control problems",
+  "description": "Periodic optimal control problems",
+  "body": "49N20\nPeriodic optimal control problems\nPeriodic optimal control problems",
+  "defs": [
+    "49N20"
+  ]
+}

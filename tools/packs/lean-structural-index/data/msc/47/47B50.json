@@ -1,0 +1,14 @@
+{
+  "id": "msc:47B50",
+  "name": "47B50 Linear operators on spaces with an indefinite metric",
+  "code": "47B50",
+  "level": "five",
+  "parent": "47Bxx",
+  "top": "47",
+  "text": "Linear operators on spaces with an indefinite metric",
+  "description": "Linear operators on spaces with an indefinite metric [See also 46C20]",
+  "body": "47B50\nLinear operators on spaces with an indefinite metric\nLinear operators on spaces with an indefinite metric [See also 46C20]",
+  "defs": [
+    "47B50"
+  ]
+}
