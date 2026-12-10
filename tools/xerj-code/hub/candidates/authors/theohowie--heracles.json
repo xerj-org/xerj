@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-agent, android, byok queries this for how theohowie/Heracles implements it: Heracles \u2014 Open-source Android Mobile AI Coding & Execution Agent (BYOK, Pure Dart Kernel, PRoot Linux Sandbox, Multi-Model Group Chat Arena (selected work: web)",
+ "domain": "an agent working on byok, dart, deepseek queries this for how theohowie/Heracles implements it: Heracles \u2014 Open-source Android Mobile AI Coding & Execution Agent (BYOK, Pure Dart Kernel, PRoot Linux Sandbox, Multi-Model Group Chat Arena (selected work: web)",
  "repos": [
   {
    "repo": "Heracles",

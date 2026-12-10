@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WRITE",
- "domain": "an agent working on macos, markdown, tauri queries this for how ywleeo/mark2 implements it: Markdown \u5de5\u5177\uff0c\u5f88\u597d\u7528\uff0c\u6709\u8fd9\u4e00\u4e2a\u5c31\u591f\u4e86\u3002 (selected work: src/modules, tests, src/components)",
+ "domain": "an agent working on macos, markdown, tauri queries this for how ywleeo/mark2 implements it: A 30 MB Markdown editor for Mac, built with Tauri + Rust. PDF/Excel/HTML open in the same window; Tab accepts an AI continuation at the curs (selected work: src/modules, tests, src/components)",
  "repos": [
   {
    "repo": "mark2",

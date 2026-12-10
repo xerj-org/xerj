@@ -1,0 +1,23 @@
+{
+ "corpus": "mnl-nox--file-manager",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on c, config, filemanager queries this for how mnl-nox/file-manager implements it: Gerenciador de arquivos feito em C para distro Linux como parte do estudo feito no c-lab repository",
+ "repos": [
+  {
+   "repo": "file-manager",
+   "url": "https://github.com/mnl-nox/file-manager",
+   "sha": "677eccf68201fb44d8b5cec1e0fe9edc6a11a64d",
+   "licence": "MIT (LICENSE file at pin 677eccf68201, GitHub licence API 2026-12-10)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-10T02:37Z",
+    "consent_receipt": "e6faff2df81e",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-10T02:37Z (receipt e6faff2df81e); pinned to the default-branch head. LICENSE file at pin 677eccf68201 detected as MIT by the GitHub licence API on 2026-12-10; used under that licence with attribution."
+   }
+  }
+ ]
+}
