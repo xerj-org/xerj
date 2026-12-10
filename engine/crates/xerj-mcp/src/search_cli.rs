@@ -311,6 +311,9 @@ pub(crate) fn render(v: &Value, label: &str, style: Style, budget: usize) -> Str
             rest.push(one_line());
         }
     }
+    // Entries of `rest` up to here are the page's own files; `more`
+    // (files past the page) follows them.
+    let page_rest = rest.len();
     for m in v
         .get("more")
         .and_then(Value::as_array)
@@ -329,30 +332,35 @@ pub(crate) fn render(v: &Value, label: &str, style: Style, budget: usize) -> Str
     if out.len() >= cap {
         return String::new();
     }
-    // Room kept for one bare `path:line` per later file, so a budget spent
-    // on the first files' lines still names every file (rg floor: a file
-    // the reply found is never cut from it). At most a quarter of the cap.
+    // Room kept for one bare `path:line` per file not yet printed — the
+    // later files and the ones already moved to "Other candidates" — and
+    // that section's head, so a budget spent on the first files' lines
+    // still names every file (rg floor: a file the reply found is never cut
+    // from it). At most a quarter of the cap.
+    let head = "\nOther candidates (path:line):\n";
     let bare = |r: &str| r.split_once("  ").map_or(r, |(l, _)| l).len() + 3;
     let tail: Vec<usize> = blocks
         .iter()
         .map(|(_, l)| bare(l))
         .chain(rest.iter().map(|r| bare(r)))
         .collect();
-    let reserve_after = |i: usize| {
-        let sum: usize = tail.iter().skip(i + 1).sum();
-        if cap == usize::MAX {
+    let reserve = |owed: usize, i: usize| {
+        let need = owed + tail.iter().skip(i + 1).sum::<usize>();
+        if cap == usize::MAX || need == 0 {
             0
         } else {
-            sum.min(cap / 4)
+            (need + head.len()).min(cap / 4)
         }
     };
     let mut overflow: Vec<String> = Vec::new();
+    let mut owed = 0;
     for (i, (block, loc_line)) in blocks.into_iter().enumerate() {
-        if out.len() + block.len() + reserve_after(i) <= cap {
+        let keep = reserve(owed, i);
+        if out.len() + block.len() + keep <= cap {
             out.push_str(&block);
         } else if i == 0 {
             // The first file alone is over the budget: its first lines.
-            let room = cap.saturating_sub(reserve_after(0));
+            let room = cap.saturating_sub(keep);
             for line in block.lines() {
                 if out.len() + line.len() + 1 > room {
                     break;
@@ -361,18 +369,28 @@ pub(crate) fn render(v: &Value, label: &str, style: Style, budget: usize) -> Str
                 out.push('\n');
             }
         } else {
+            owed += bare(&loc_line);
             overflow.push(loc_line);
         }
     }
+    let page_overflow = overflow.len() + page_rest;
     overflow.extend(rest);
     if !overflow.is_empty() {
-        let head = "\nOther candidates (path:line):\n";
         if out.len() + head.len() < cap {
+            // Room for the bare locators of the page's files after each
+            // entry: an entry's text never takes the room that names a
+            // later file of the page (`xerj prefetch` showed 6 of 10 files
+            // when the first rows' text spent the reserve kept above).
+            let mut page_after = vec![0usize; page_overflow];
+            for j in (0..page_overflow.saturating_sub(1)).rev() {
+                page_after[j] = page_after[j + 1] + bare(&overflow[j + 1]);
+            }
             let mut section = String::from(head);
             let mut any = false;
-            for r in overflow {
+            for (j, r) in overflow.into_iter().enumerate() {
+                let after = page_after.get(j).copied().unwrap_or(0);
                 let mut line = format!("  {r}\n");
-                if out.len() + section.len() + line.len() > cap {
+                if out.len() + section.len() + line.len() + after > cap {
                     // The text does not fit: the bare locator still does.
                     line = format!("  {}\n", r.split_once("  ").map_or(r.as_str(), |(l, _)| l));
                 }
@@ -818,6 +836,43 @@ mod tests {
                 s.contains(&format!("src/file{i}.rs")),
                 "file{i} missing:\n{s}"
             );
+        }
+    }
+
+    /// The shape that showed 6 of 10 files (rg gate, DEV-SYNTH syn-fb-05):
+    /// a first file with 20 long lines, three short blocks, then one-row
+    /// JSONL records. Width 250: the rows moved to "Other candidates" spent
+    /// the reserve on their text; width 260: a later row printed in place
+    /// after earlier ones had moved, and their locators had no room left.
+    #[test]
+    fn text_of_overflowed_rows_never_hides_a_later_file_of_the_page() {
+        for width in [250, 260] {
+            let long = (1..=20)
+                .map(|n| format!("{n}: {}", "w".repeat(width)))
+                .collect::<Vec<_>>()
+                .join("\n");
+            let short = "1: a\n2: b\n3: c".to_string();
+            let mut hits = vec![json!({"loc": "big/raw.jsonl", "lines": long})];
+            for i in 0..3 {
+                hits.push(json!({"loc": format!("docs/d{i}.md:1"), "lines": short}));
+            }
+            for i in 0..6 {
+                let rec = format!(
+                    "{}: {{\"id\":\"r{i}\",\"text\":\"{}\"}}",
+                    100 + i,
+                    "t".repeat(170)
+                );
+                hits.push(
+                    json!({"loc": format!("cat/c{i}/pointers.jsonl:{}", 100 + i), "lines": rec}),
+                );
+            }
+            let v = json!({"search": "hybrid", "hits": hits, "more": ["m/x.md:3", "m/y.md:4"]});
+            let s = render(&v, &"L".repeat(330), Style::Prefetch, 6000);
+            assert!(s.len() <= 6000, "{width}: {}", s.len());
+            assert!(s.contains("big/raw.jsonl\n  1: "), "{width}:\n{s}");
+            for f in (0..6).map(|i| format!("cat/c{i}/pointers.jsonl")) {
+                assert!(s.contains(&f), "{width}: {f} missing:\n{s}");
+            }
         }
     }
 
