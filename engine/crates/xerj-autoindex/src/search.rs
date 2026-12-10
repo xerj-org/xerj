@@ -323,7 +323,7 @@ pub(crate) fn passage_line(hit: &Value) -> Option<u64> {
 /// more indexed folders, each is led by its folder: `pdf/SKILL.md:3` alone
 /// does not say whether it is the Claude or the Codex copy. Hits from one
 /// folder print as before, however many folders the catalog holds.
-fn hit_locations(
+pub(crate) fn hit_locations(
     hits: &[Value],
     roots: &std::collections::BTreeMap<String, String>,
 ) -> Vec<String> {
@@ -459,7 +459,7 @@ fn record_locator(src: &Value) -> Option<&str> {
 
 /// A line an agent can cite: `_source.line` / `start_line`, else a lexical
 /// passage ordinal. A `defs` / `title` / `name` passage has none.
-fn citable_line(hit: &Value) -> Option<u64> {
+pub(crate) fn citable_line(hit: &Value) -> Option<u64> {
     let src = hit.get("_source").unwrap_or(&Value::Null);
     src.get("line")
         .or_else(|| src.get("start_line"))
@@ -467,7 +467,7 @@ fn citable_line(hit: &Value) -> Option<u64> {
         .or_else(|| passage_line(hit))
 }
 
-fn hit_path(hit: &Value) -> String {
+pub(crate) fn hit_path(hit: &Value) -> String {
     hit.get("_source")
         .and_then(|src| src.get("ax_path").or_else(|| src.get("path")))
         .and_then(Value::as_str)
@@ -846,7 +846,7 @@ pub(crate) fn place_best_symbol_before_file_body(
 /// best one ahead of it ([`place_best_symbol_before_file_body`]). A question
 /// of fewer than three content terms is a lookup and is left alone, and so is
 /// a failed read: the page stays as the engine ranked it.
-fn collapse_file_bodies_into_symbols(
+pub(crate) fn collapse_file_bodies_into_symbols(
     es: &Es,
     pattern: &str,
     body: &Value,
@@ -945,11 +945,11 @@ pub(crate) fn empty_lookup_report(
     } else {
         lines.push(format!("no match in {pattern} for: {query}"));
     }
-    if command == "search" && identifier {
+    if matches!(command, "search" | "pack") && identifier {
         lines.push(format!(
             "(looks like a symbol name — try: xerj def {query})"
         ));
-    } else if command == "search" && !prefix_absent {
+    } else if matches!(command, "search" | "pack") && !prefix_absent {
         // #3269: a sentence that matched nothing gets one concrete retry.
         lines.push(format!(
             "({})",

@@ -213,6 +213,7 @@ fn is_top_level_command(arg: &str) -> bool {
         arg,
         "index"
             | "search"
+            | "pack"
             | "batch-search"
             | "eval"
             | "sessions"
@@ -537,6 +538,8 @@ fn help_text(feedback: bool) -> String {
          \x20\x20\x20\x20xerj sources    [name]          live sources on a node: state, lag, rows/s\n\
          \x20\x20\x20\x20xerj search     \"<text>\"         retrieve code/passages from a running node — the\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20query client, no wrapper scripts (see xerj search --help)\n\
+         \x20\x20\x20\x20xerj pack       \"<question>\"     write one AI-ready file with only the code that answers\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20a question, in Markdown or XML (see xerj pack --help)\n\
          \x20\x20\x20\x20xerj eval       --qrels F --queries F  nDCG@k, recall@k, MRR per query + paired\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20significance test vs a saved run (see xerj eval --help)\n\
          \x20\x20\x20\x20xerj def        \"<symbol>\"       go-to-definition: where is this symbol defined, and\n\
@@ -3759,6 +3762,7 @@ fn main() -> Result<()> {
     // that a lookup never uses.
     match xerj_common::argv::subcommand().as_deref() {
         Some("search") => std::process::exit(xerj_autoindex::search::run_search_cli()),
+        Some("pack") => std::process::exit(xerj_autoindex::pack::run_pack_cli()),
         Some("def") => std::process::exit(xerj_autoindex::def::run_def_cli()),
         _ => {}
     }
@@ -4060,9 +4064,12 @@ mod help_text_tests {
     #[test]
     fn eval_is_a_listed_top_level_command() {
         assert!(super::is_top_level_command("eval"));
+        assert!(super::is_top_level_command("pack"));
         let help = help_text(false);
         assert!(help.contains("xerj eval"), "{help}");
         assert!(help.contains("see xerj eval --help"), "{help}");
+        assert!(help.contains("xerj pack"), "{help}");
+        assert!(help.contains("see xerj pack --help"), "{help}");
     }
 
     /// #2368: top-level help used to call `autoindex map` "the discovered data
@@ -4916,6 +4923,12 @@ async fn async_main() -> Result<()> {
     }
     if matches!(argv1.as_deref(), Some("search")) {
         let code = tokio::task::spawn_blocking(xerj_autoindex::search::run_search_cli)
+            .await
+            .unwrap_or(1);
+        std::process::exit(code);
+    }
+    if matches!(argv1.as_deref(), Some("pack")) {
+        let code = tokio::task::spawn_blocking(xerj_autoindex::pack::run_pack_cli)
             .await
             .unwrap_or(1);
         std::process::exit(code);
