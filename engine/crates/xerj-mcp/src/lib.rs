@@ -3000,21 +3000,24 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
             let result = apply_staleness(result, hint);
             // #2513: name the node's embedder on the search tools, and say
             // when a question ran on lexical feature hashing. The hybrid gate
-            // may have read it already.
-            let (result, backend) =
-                if embed_mode_reported(name) && result.get("isError") != Some(&Value::Bool(true)) {
-                    let mode = match embed_backend.take() {
-                        Some(known) => known,
-                        None => {
-                            let _t = trace::span("identity");
-                            node_embed_mode(ctx).await
-                        }
-                    };
-                    let result = apply_embed_mode(result, mode.as_deref(), name, &args);
-                    (result, mode)
-                } else {
-                    (result, None)
+            // may have read it already. A prefetch prints neither (`budget`),
+            // so it reads the identity only when the hybrid gate did.
+            let (result, backend) = if embed_mode_reported(name)
+                && result.get("isError") != Some(&Value::Bool(true))
+                && (budget::hints_wanted() || embed_backend.is_some())
+            {
+                let mode = match embed_backend.take() {
+                    Some(known) => known,
+                    None => {
+                        let _t = trace::span("identity");
+                        node_embed_mode(ctx).await
+                    }
                 };
+                let result = apply_embed_mode(result, mode.as_deref(), name, &args);
+                (result, mode)
+            } else {
+                (result, None)
+            };
             // Last: every pass above works on the JSON response. The text
             // answer is rendered from what they left.
             match text_request {
