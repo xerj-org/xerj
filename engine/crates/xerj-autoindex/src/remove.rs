@@ -78,6 +78,7 @@ struct Row {
 
 #[derive(Debug, Clone)]
 pub struct RemovePlan {
+    context_notes: Vec<xerj_common::context_notes::ContextNote>,
     pub prefix: String,
     roots: Vec<RootGroup>,
     pub selected_key: Option<String>,
@@ -186,6 +187,7 @@ pub fn execute(req: RemoveRequest) -> Result<RemoveReport> {
             }
         }
     }
+    plan_context_notes(&mut plan, &req)?;
     if plan.needs_root || plan.root_not_found || plan.empty {
         let code = if plan.empty && !plan.uncataloged.is_empty() {
             // A decision is required: `--uncataloged` names these indices.
@@ -277,20 +279,21 @@ fn refetch(es: &Es, req: &RemoveRequest) -> Result<RemovePlan> {
         }
     }
     let live = fetch_live(es, &mentioned)?;
-    Ok(plan_remove(
-        &req.prefix,
-        req.root.as_deref(),
-        &docs,
-        &live,
-        &aborted,
-    ))
+    let mut plan = plan_remove(&req.prefix, req.root.as_deref(), &docs, &live, &aborted);
+    plan_context_notes(&mut plan, req)?;
+    Ok(plan)
 }
 
 fn prompt_line(plan: &RemovePlan) -> String {
     format!(
-        "Remove {} index(es) and {} catalog row(s) for prefix {}? [y/N] ",
+        "Remove {} index(es) and {} catalog row(s){} for prefix {}? [y/N] ",
         plan.indices.len(),
         plan.rows.len(),
+        if plan.context_notes.is_empty() {
+            String::new()
+        } else {
+            format!(" and {} context note(s)", plan.context_notes.len())
+        },
         plan.prefix
     )
 }
@@ -640,6 +643,7 @@ pub fn plan_remove(
     };
 
     RemovePlan {
+        context_notes: Vec::new(),
         prefix: prefix.to_string(),
         roots,
         selected_key,
@@ -704,6 +708,7 @@ fn owns_row(source: &Value, selected_ids: &BTreeSet<&str>, single_root: bool) ->
 fn deletable_index(name: &str) -> bool {
     !name.is_empty()
         && name != CATALOG_INDEX
+        && name != xerj_common::AUTOINDEX_CONTEXT_INDEX
         && name != "_all"
         && !name.contains('*')
         && !name.contains('?')
@@ -1314,6 +1319,17 @@ fn apply(es: &Es, plan: &RemovePlan) -> Result<()> {
         }
         anyhow::bail!("DELETE {path} returned HTTP {status}: {body}");
     }
+    for note in &plan.context_notes {
+        let path = format!(
+            "/{}/_doc/{}?refresh=wait_for",
+            xerj_common::AUTOINDEX_CONTEXT_INDEX,
+            note.id()
+        );
+        let (status, body) = es.request_json("DELETE", &path, None)?;
+        if status != 404 && !(200..300).contains(&status) {
+            anyhow::bail!("context cleanup HTTP {status}: {body}");
+        }
+    }
     if plan.rows.is_empty() {
         return Ok(());
     }
@@ -1442,7 +1458,7 @@ fn plan_body(plan: &RemovePlan, exit_code: i32, deleted: bool, error: Option<Str
             .find(|g| g.key == *key)
             .map(|g| g.display.clone())
     });
-    json!({
+    let mut body = json!({
         "action": "autoindex-remove",
         "prefix": plan.prefix,
         "exit": exit_code,
@@ -1485,7 +1501,15 @@ fn plan_body(plan: &RemovePlan, exit_code: i32, deleted: bool, error: Option<Str
             "store_bytes": idx.store_bytes,
         })).collect::<Vec<_>>(),
         "error": error,
-    })
+    });
+    if !plan.context_notes.is_empty() {
+        body["remove"]["context_notes"] = json!(plan
+            .context_notes
+            .iter()
+            .map(|note| json!({"id":note.id(),"note":note}))
+            .collect::<Vec<_>>());
+    }
+    body
 }
 
 fn row_json(row: &Row) -> Value {
@@ -1607,6 +1631,21 @@ fn summary_text(plan: &RemovePlan, exit_code: i32, deleted: bool, error: Option<
         lines.push(format!("error: {error}"));
     }
     lines.join("\n")
+}
+
+fn plan_context_notes(plan: &mut RemovePlan, req: &RemoveRequest) -> Result<()> {
+    let Some(root) = selected_root_display(plan) else {
+        return Ok(());
+    };
+    let notes = crate::context::read_for_cleanup(
+        &req.url,
+        req.api_key.as_deref(),
+        req.ca_cert.as_deref(),
+        &plan.prefix,
+    )?;
+    plan.context_notes =
+        crate::context::removal_notes(&notes, &plan.prefix, &root, plan.roots.len() > 1);
+    Ok(())
 }
 
 #[cfg(test)]
@@ -2107,6 +2146,14 @@ mod tests {
         docs: &[CatalogDoc],
         live: &[&str],
     ) -> (String, std::sync::Arc<std::sync::Mutex<Vec<String>>>) {
+        spawn_catalog_server_with_context(docs, live, 404)
+    }
+
+    fn spawn_catalog_server_with_context(
+        docs: &[CatalogDoc],
+        live: &[&str],
+        context_status: u16,
+    ) -> (String, std::sync::Arc<std::sync::Mutex<Vec<String>>>) {
         let cat = Value::Array(live.iter().map(|n| json!({"index": n})).collect()).to_string();
         use std::io::{Read, Write};
         use std::sync::{Arc, Mutex};
@@ -2136,7 +2183,14 @@ mod tests {
                         Ok(n) => {
                             buf.extend_from_slice(&tmp[..n]);
                             while let Some((head, body)) = take_http(&mut buf) {
-                                let resp = answer(&head, &body, &catalog, &cat, &log_thread);
+                                let resp = answer(
+                                    &head,
+                                    &body,
+                                    &catalog,
+                                    &cat,
+                                    &log_thread,
+                                    context_status,
+                                );
                                 if stream.write_all(resp.as_bytes()).is_err() {
                                     return;
                                 }
@@ -2150,6 +2204,32 @@ mod tests {
             .recv_timeout(std::time::Duration::from_secs(2))
             .expect("catalog server thread");
         (format!("http://127.0.0.1:{port}"), log)
+    }
+
+    #[test]
+    fn context_remove_forbidden_preflight_does_not_delete() {
+        let docs = vec![
+            run("run:a", "ax", "/data/a", "2026-01-01T00:00:00Z"),
+            dataset("ds:ax:docs", "ax-docs", "docs", "a", 1, 1),
+        ];
+        let (url, log) = spawn_catalog_server_with_context(&docs, &[], 403);
+        let result = execute(RemoveRequest {
+            url,
+            ca_cert: None,
+            api_key: Some("caller".into()),
+            prefix: "ax".into(),
+            root: Some("/data/a".into()),
+            yes: true,
+            prompt: false,
+            state_dir: None,
+            uncataloged: false,
+        });
+        assert!(result.err().unwrap().to_string().contains("preflight"));
+        assert!(!log
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|line| line.starts_with("DELETE") || line.starts_with("BULK")));
     }
 
     fn take_http(buf: &mut Vec<u8>) -> Option<(String, Vec<u8>)> {
@@ -2183,6 +2263,7 @@ mod tests {
         catalog: &str,
         cat: &str,
         log: &std::sync::Arc<std::sync::Mutex<Vec<String>>>,
+        context_status: u16,
     ) -> String {
         let req = head.lines().next().unwrap_or("");
         let mut parts = req.split_whitespace();
@@ -2193,6 +2274,9 @@ mod tests {
             line = format!("BULK {}", String::from_utf8_lossy(body));
         }
         log.lock().unwrap().push(line);
+        if method == "HEAD" && path == format!("/{}", xerj_common::AUTOINDEX_CONTEXT_INDEX) {
+            return format!("HTTP/1.1 {context_status} Response\r\ncontent-length: 0\r\nconnection: close\r\n\r\n");
+        }
         let json_body = if method == "GET" && path == "/" {
             "{}".into()
         } else if path.contains("_search") {

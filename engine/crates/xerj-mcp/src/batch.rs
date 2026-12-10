@@ -271,6 +271,9 @@ fn citation(hit: &Value) -> Result<Value, String> {
             out.insert(key.into(), v.clone());
         }
     }
+    if let Some(note) = hit.get("context") {
+        out.insert("context".into(), note.clone());
+    }
     Ok(Value::Object(out))
 }
 
@@ -282,6 +285,12 @@ fn item_result(
     mapping: Option<&Value>,
     include_vectors: bool,
 ) -> Value {
+    if let Err(error) = xerj_autoindex::context::ensure_user_hits(&response) {
+        return failed(
+            base,
+            json!({"reason":"context_index_isolation","message":format!("{error:#}")}),
+        );
+    }
     let dropped = if include_vectors {
         Vec::new()
     } else {
@@ -550,6 +559,10 @@ pub(crate) async fn execute(ctx: &Ctx, args: &Value) -> Result<String, String> {
         items,
         include_vectors,
     } = envelope(args)?;
+    let index = crate::isolated_scope(ctx, &index)
+        .await?
+        .ok_or("select a user data index, not the context companion")?;
+
     // #2497: a bare string item is shorthand for {"query": <string>}.
     // #3272: an item `query` string that is a JSON object is the clause.
     let items: Vec<Value> = items
@@ -636,7 +649,29 @@ pub(crate) async fn execute(ctx: &Ctx, args: &Value) -> Result<String, String> {
             }
         }
     }
+    let flat: Vec<Value> = results
+        .iter()
+        .filter_map(|r| r["hits"].as_array())
+        .flatten()
+        .map(|h| h["hit"].clone())
+        .collect();
+    let mut contextual = json!({"hits":{"hits":flat}});
+    crate::decorate_context(ctx, &mut contextual, mapping.as_ref()).await;
+    let mut decorated = contextual["hits"]["hits"].as_array().into_iter().flatten();
+    for result in &mut results {
+        if let Some(hits) = result["hits"].as_array_mut() {
+            for hit in hits {
+                if let Some(note) = decorated.next().and_then(|h| h.get("context")) {
+                    hit["hit"]["context"] = note.clone();
+                    hit["citation"]["context"] = note.clone();
+                }
+            }
+        }
+    }
     let mut response = json!({"results":results});
+    if let Some(status) = contextual.pointer("/_xerj/context_status") {
+        response["_xerj"] = json!({"context_status":status});
+    }
     if let Some(error) = batch_error {
         response["batch_error"] = json!(error);
     }

@@ -136,6 +136,8 @@ pub trait XcHttp {
     fn cat_indices_json(&self, pattern: &str) -> Result<Vec<String>, String>;
     /// `POST /{index}/_search`. `Err` carries status + reason or transport.
     fn search(&self, index: &str, body: &Value) -> Result<Value, String>;
+    /// Adapter metadata only, after ranking and before JSON or text rendering.
+    fn decorate_context(&self, _response: &mut Value) {}
 }
 
 /// Everything a caller needs after the pipeline ran. The CLI prints `text`
@@ -604,6 +606,23 @@ pub fn run_code_query(
             }
         }
     }
+    let mut context_page = serde_json::json!({"hits":{"hits":hits}});
+    http.decorate_context(&mut context_page);
+    let hits = context_page["hits"]["hits"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default();
+    if let Some(status) = context_page.pointer("/_xerj/context_status") {
+        if let Some(object) = resp.as_object_mut() {
+            let metadata = object
+                .entry("_xerj")
+                .or_insert_with(|| serde_json::json!({}));
+            if let Some(metadata) = metadata.as_object_mut() {
+                metadata.insert("context_status".into(), status.clone());
+            }
+        }
+    }
+
     if params.as_json {
         if let Some(hits_arr) = resp.pointer_mut("/hits/hits").and_then(Value::as_array_mut) {
             *hits_arr = hits.clone();

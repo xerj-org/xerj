@@ -1301,7 +1301,7 @@ pub fn resolve_prefix(prefix: &str) -> Result<ResolvedPrefix, String> {
         return Err(err.trim_end_matches(" Nothing was walked.").to_string());
     }
     Ok(ResolvedPrefix {
-        pattern: format!("{sanitized}-*"),
+        pattern: xerj_common::context_notes::search_scope(&format!("{sanitized}-*")),
         prefix: sanitized,
     })
 }
@@ -1372,6 +1372,7 @@ pub fn answer_hits(
             let bare = hit_location(h);
             let path = hit_path(h);
             AnswerHit {
+                context: xerj_common::context_notes::hit_context(h),
                 // A line, not a page, a cell or a record locator.
                 has_line: !path.is_empty()
                     && bare
@@ -1661,6 +1662,13 @@ pub fn run_search_cli() -> i32 {
     // are strict, so the clause is HTTP 400 rather than a silent miss
     // (#1601). Read the mapping and drop a leg no resolved index maps; an
     // unreadable mapping keeps the code-shaped query.
+    let pattern = match crate::context::isolate_cli_scope(&url, api_key.as_deref(), &pattern) {
+        Ok(pattern) => pattern,
+        Err(error) => {
+            eprintln!("{error:#}");
+            return 1;
+        }
+    };
     let raw_mapping = es.get_json(&format!("/{pattern}/_mapping")).ok();
     let mapped = raw_mapping.as_ref().and_then(mapped_property_names);
     // Types are only trusted when the name union was readable. An error body
@@ -1772,6 +1780,17 @@ pub fn run_search_cli() -> i32 {
         embed_mode.as_deref(),
         Some(&query),
         "xerj search",
+    );
+    if let Err(error) = crate::context::ensure_user_hits(&resp) {
+        eprintln!("{error:#}");
+        return 1;
+    }
+    let context_auth = api_key.as_ref().map(|key| format!("ApiKey {key}"));
+    crate::context::decorate(
+        &url,
+        context_auth.as_deref(),
+        &mut resp,
+        raw_mapping.as_ref(),
     );
     let hint = stale.finish();
     if as_json {

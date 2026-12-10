@@ -288,6 +288,7 @@ pub enum Cmd {
     /// skill folder found gets its own root and prefix in [`crate::skills`].
     Skills(Box<IndexCfg>),
     Map(MapCfg),
+    Context(crate::context::ContextCfg),
     Status(StatusCfg),
     Remove(RemoveCfg),
     /// Boxed for the same reason as `Index`.
@@ -356,6 +357,7 @@ pub fn help_text_with(feedback: bool) -> String {
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20payload); pgvector via postgres://…\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20--pgvector-table T; see --help-vector\n\
          \x20\x20\x20\x20xerj autoindex map [OPTIONS]          print the data map of what is already indexed\n\
+         \x20\x20\x20\x20xerj autoindex context <add|list|rm>  manage folder context notes\n\
          \x20\x20\x20\x20xerj autoindex map <folder> [OPTIONS] preview a folder that is not indexed yet.\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20Same discovery as `xerj autoindex <folder>\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20--dry-run`: walk, sniff, infer, print the plan.\n\
@@ -1022,6 +1024,9 @@ pub(crate) fn prefix_rewrite_note(given: &str, used: &str) -> Option<String> {
 pub const DEFAULT_URL: &str = "http://localhost:9200";
 
 pub fn parse(args: Vec<String>) -> Result<Cmd, String> {
+    if crate::context::is_context_command(&args) {
+        return crate::context::parse_args(&args).map(Cmd::Context);
+    }
     // `--facts <namespace>` is its own mode with its own small flag set: it
     // writes table rows as facts and indexes nothing for search, so none of
     // the indexing flags below apply to it.

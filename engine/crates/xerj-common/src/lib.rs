@@ -56,6 +56,7 @@ pub mod calibration;
 pub mod code_query;
 pub mod code_rank;
 pub mod config;
+pub mod context_notes;
 pub mod corpus_feedback;
 pub mod cyber_finding;
 pub mod cyber_scope;
@@ -100,6 +101,9 @@ pub use types::{DocId, Document, FieldConfig, FieldType, IndexName, Schema, Segm
 /// machine traffic in the audit record (#1109), the client reads it back
 /// from `xerj gain`.
 pub const AUTOINDEX_CATALOG_INDEX: &str = "autoindex-catalog";
+
+/// Lazily created companion index for user-written folder context notes.
+pub const AUTOINDEX_CONTEXT_INDEX: &str = "autoindex-context";
 
 /// Crate-level result alias — uses [`XerjError`] as the error type.
 pub type Result<T> = std::result::Result<T, XerjError>;

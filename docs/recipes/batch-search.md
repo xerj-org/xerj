@@ -87,3 +87,16 @@ complete agent-task cost measurements.
 This is the batch retrieval part of [#1801](https://github.com/xerj-org/xerj/issues/1801).
 Full answer/abstain calibration and alias-aware ID discovery remain separate
 work; the adapter and retrieval evaluation do not close that issue.
+
+Autoindexed hits can also carry `context` metadata from folder notes. The
+matching note is copied into the citation before budgeting, so removing a raw
+`hit` body preserves its note. Context lookups share one bounded snapshot per
+relevant scope for the batch and use the caller credentials. See
+[folder context notes](zero-config-indexing.md#folder-context-notes).
+
+Context transport responses, including CLI CRUD reads, are capped at 256 KiB.
+Retrieval supports at most 512 hits and 512 distinct indices, fetching mappings
+in chunks of 16 within one three-second snapshot deadline and a 1,024-note
+bound. Incomplete or oversized snapshots report context unavailable. Empty-index
+freshness hits are skipped individually. Folder notes follow the hit run identity;
+missing or ambiguous run ownership permits only the prefix default.

@@ -156,6 +156,7 @@ pub(crate) async fn run(ctx: &Ctx, args: &Value) -> Value {
             Err(_) => return tool_text("definition freshness check failed", true),
         }
     }
+    crate::decorate_context(ctx, &mut response, mapping.as_ref()).await;
     if format.is_text() {
         if let Some(hint) = &hint {
             xerj_autoindex::staleness::attach(&mut response, hint);

@@ -1021,7 +1021,7 @@ fn render_hit(
     let restricted = licence::copy_warning_applies(&lic, opts.own);
 
     if opts.meatl {
-        return meatl_ok_line(&MeatlOk {
+        let line = meatl_ok_line(&MeatlOk {
             loc: &loc,
             score: Some(if opts.rrf_scores {
                 MeatlScore::Rrf(score)
@@ -1033,6 +1033,10 @@ fn render_hit(
             archived: source_looks_archived(&src),
             ..MeatlOk::default()
         });
+        return match crate::context_notes::hit_context(h) {
+            Some(note) => format!("{line}{}", context_line(&note, &loc, true)),
+            None => line,
+        };
     }
 
     let shown = if opts.rrf_scores {
@@ -1052,6 +1056,9 @@ fn render_hit(
         ""
     };
     let mut out = format!("\n─── {loc}  ({shown}{lic_part}{weak_part}{archived_part})\n");
+    if let Some(note) = crate::context_notes::hit_context(h) {
+        out.push_str(&context_line(&note, &loc, false));
+    }
 
     // `body` is the content field of every family EXCEPT plain text (`.txt`
     // mirrors put their passage in `text`, #1139) and `*-symbols` records
@@ -1362,8 +1369,10 @@ pub fn meatl_check(line: &str) -> Result<(), String> {
 // answer carries: no indent, no score, one hit per file.
 
 /// One hit of a local-index answer, already resolved to what is cited.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, serde::Serialize)]
 pub struct AnswerHit {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub context: Option<crate::context_notes::ContextNote>,
     /// `path:line`, `path page N`, `path#locator` or a bare path.
     pub loc: String,
     /// The file, for [`AnswerOpts::one_per_file`]. Empty: never merged.
@@ -1607,8 +1616,23 @@ pub fn render_answer(hits: &[AnswerHit], opts: &AnswerOpts) -> String {
                 }));
             }
         }
+        if let Some(note) = &hit.context {
+            out.push_str(&context_line(note, &hit.loc, opts.format.is_meatl()));
+        }
     }
     out
+}
+
+fn context_line(note: &crate::context_notes::ContextNote, loc: &str, meatl: bool) -> String {
+    if meatl {
+        format!(
+            "@mode context loc={} text={}\n",
+            serde_json::json!(loc),
+            serde_json::json!(note.text)
+        )
+    } else {
+        format!("    context: {}\n", note.text.replace('\n', "\n    "))
+    }
 }
 
 #[cfg(test)]
