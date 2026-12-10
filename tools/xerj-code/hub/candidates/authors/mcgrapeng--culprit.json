@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "OPS",
- "domain": "an agent working on ai, developer-tools, devtools queries this for how mcgrapeng/Culprit implements it: The Kubernetes dashboard that names the culprit \u2014 AI log diagnosis with verifiable, line-level citations. Runs on your laptop, reads your ku (selected work: frontend)",
+ "domain": "an agent working on ai, developer-tools, devtools queries this for how mcgrapeng/Culprit implements it: The Kubernetes dashboard that names the culprit \u2014 query-language log filtering (level:err container:app -noise \"phrase\"), hit walking, time  (selected work: frontend)",
  "repos": [
   {
    "repo": "Spotlight",

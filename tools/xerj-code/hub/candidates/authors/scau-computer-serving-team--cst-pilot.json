@@ -2,8 +2,8 @@
  "corpus": "scau-computer-serving-team--cst-pilot",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Rust queries this for how SCAU-Computer-Serving-Team/cst-pilot implements it: SCAU-Computer-Serving-Team/cst-pilot (Rust) (selected work: agent)",
+ "shelf": "WEB",
+ "domain": "an agent working on agent-harness, ai-agent, diagnostics queries this for how SCAU-Computer-Serving-Team/cst-pilot implements it: Portable Windows diagnostics Agent kit \u2014 Rust 2024 workspace with GPUI desktop, embedded TUI, React 19 Web UI, and Ed25519 WAL updater (selected work: agent)",
  "repos": [
   {
    "repo": "cst-pilot",

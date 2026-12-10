@@ -1,9 +1,9 @@
 {
- "corpus": "scribe-ide--scribe",
+ "corpus": "georgekiritsis--scribe",
  "cloned_at": null,
  "status": "draft",
  "shelf": "WRITE",
- "domain": "an agent working on jupyter, latex, latex-editor queries this for how Scribe-IDE/Scribe implements it: The LaTeX editor for working scientists. Paper, notebooks and figures in one project, compiled on your machine (selected work: src, the project root)",
+ "domain": "an agent working on jupyter, latex, latex-editor queries this for how GeorgeKiritsis/Scribe implements it: The LaTeX editor for working scientists. Paper, notebooks and figures in one project, compiled on your machine (selected work: src, the project root)",
  "repos": [
   {
    "repo": "Scribe",
