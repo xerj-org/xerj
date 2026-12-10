@@ -117,6 +117,7 @@
 
 mod batch;
 mod batch_cli;
+mod budget;
 mod compact;
 mod deepen;
 mod def;
@@ -130,6 +131,7 @@ mod references;
 mod search_cli;
 mod status;
 mod token_budget;
+mod trace;
 mod vectors;
 
 pub use batch_cli::run_batch_cli;
@@ -2416,7 +2418,7 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
     // `verbose`, and may run the hybrid legs (`hybrid::run`) instead of the
     // single BM25 request.
     let mut compact_page: Option<usize> = None;
-    let mut hybrid_result: Option<Value> = None;
+    let mut hybrid_result: Option<hybrid::Ran> = None;
     // Coverage of deferred-vector indices the semantic leg skipped.
     let mut pending_vectors: Option<Value> = None;
     let mut embed_backend: Option<Option<String>> = None;
@@ -2448,7 +2450,9 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
             }
             // Beside the search in `xerj search` / `xerj prefetch`: see
             // `start_search_staleness`.
-            if STALENESS_BESIDE_SEARCH.load(std::sync::atomic::Ordering::Relaxed) {
+            if STALENESS_BESIDE_SEARCH.load(std::sync::atomic::Ordering::Relaxed)
+                && budget::hints_wanted()
+            {
                 early_staleness = start_search_staleness(ctx, name, &args);
             }
             // #1961: a plain-string query is shaped from the target's mapping,
@@ -2461,6 +2465,7 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
                 Some(Value::String(q)) if !q.trim().is_empty()
             );
             let mapping = if plain {
+                let _t = trace::span("mapping");
                 fetch_mapping(ctx, &index).await
             } else {
                 None
@@ -2541,7 +2546,9 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
                 let mut groups = xerj_common::xccode::fields::semantic_groups(mapping.as_ref()).0;
                 let could = !groups.is_empty() && hybrid::wanted(mode, Some("neural"), q, &args);
                 let backend = if could {
+                    let t = trace::span("identity");
                     let backend = node_embed_mode(ctx).await;
+                    t.end();
                     embed_backend = Some(backend.clone());
                     backend
                 } else {
@@ -2551,7 +2558,9 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
                 if want && mode == hybrid::Mode::Auto {
                     // The node identity names what a NEW index gets; an index
                     // pinned to lexical keeps feature-hash vectors (rc.106).
+                    let t = trace::span("settings");
                     let pinned = hybrid::fetch_lexical_pinned(ctx, &index).await;
+                    t.end();
                     groups = hybrid::without_lexical(groups, &pinned);
                     // A deferred-vector index still backfilling stays on BM25
                     // until its vectors are complete; the reply says so.
@@ -2561,8 +2570,10 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
                         .collect();
                     semantic_indices.sort_unstable();
                     semantic_indices.dedup();
-                    if let Some(status) = hybrid::fetch_vector_status(ctx, &semantic_indices).await
-                    {
+                    let t = trace::span("vectors");
+                    let status = hybrid::fetch_vector_status(ctx, &semantic_indices).await;
+                    t.end();
+                    if let Some(status) = status {
                         let backfilling = hybrid::backfilling_indices(&status);
                         if !backfilling.is_empty() {
                             pending_vectors = hybrid::vector_coverage(&status);
@@ -2582,7 +2593,9 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
                         keep_tail: !verbose,
                         embedder: backend.as_deref(),
                     };
+                    let t = trace::span("hybrid");
                     hybrid_result = hybrid::run(ctx, plan).await;
+                    t.end();
                 }
             }
             built
@@ -2635,17 +2648,28 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
             let match_query = search_match_query(name, &args);
             // A compact reply is budgeted after compaction, not before.
             let engine_budget = if compact_page.is_some() { None } else { budget };
-            let hybrid_ran = hybrid_result.is_some();
+            let hybrid_ran = matches!(hybrid_result, Some(hybrid::Ran::Hybrid(_)));
             let result = match hybrid_result.take() {
-                Some(resp) => finish_search_text(
+                Some(hybrid::Ran::Hybrid(resp)) => finish_search_text(
                     resp.to_string(),
                     None,
                     match_query.as_deref(),
                     strip_vectors,
                     engine_budget,
                 ),
+                // The semantic leg missed a prefetch's deadline: the BM25
+                // leg's answer is the very response the BM25-only request
+                // below would get (same body), finished the same way.
+                Some(hybrid::Ran::Bm25(text)) => finish_search_text(
+                    text,
+                    demote_page,
+                    match_query.as_deref(),
+                    strip_vectors,
+                    engine_budget,
+                ),
                 None => {
-                    engine_request(
+                    let t = trace::span("bm25-only");
+                    let r = engine_request(
                         ctx,
                         method,
                         &path,
@@ -2655,7 +2679,9 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
                         match_query.as_deref(),
                         strip_vectors,
                     )
-                    .await
+                    .await;
+                    t.end();
+                    r
                 }
             };
             let result = if name == "xerj_search" {
@@ -2668,20 +2694,29 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
                 } else {
                     result
                 };
-                let result = explain_zero_hits(ctx, &args, result).await;
-                note_unindexed_files(ctx, &args, result).await
+                if budget::hints_wanted() {
+                    let t = trace::span("zero-hits+unindexed");
+                    let result = explain_zero_hits(ctx, &args, result).await;
+                    let result = note_unindexed_files(ctx, &args, result).await;
+                    t.end();
+                    result
+                } else {
+                    result
+                }
             } else {
                 result
             };
             // A failed call is not annotated (its early check is dropped).
-            let hint = if result.get("isError") == Some(&Value::Bool(true)) {
-                None
-            } else {
-                match early_staleness.take() {
-                    Some(task) => task.await.ok().flatten(),
-                    None => search_staleness(ctx, name, &args).await,
-                }
-            };
+            let hint =
+                if result.get("isError") == Some(&Value::Bool(true)) || !budget::hints_wanted() {
+                    None
+                } else {
+                    let _t = trace::span("staleness-wait");
+                    match early_staleness.take() {
+                        Some(task) => task.await.ok().flatten(),
+                        None => search_staleness(ctx, name, &args).await,
+                    }
+                };
             let result = apply_staleness(result, hint);
             // #2513: name the node's embedder on the search tools, and say
             // when a question ran on lexical feature hashing.
@@ -2689,7 +2724,10 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
                 if embed_mode_reported(name) && result.get("isError") != Some(&Value::Bool(true)) {
                     let mode = match embed_backend.take() {
                         Some(known) => known,
-                        None => node_embed_mode(ctx).await,
+                        None => {
+                            let _t = trace::span("identity-late");
+                            node_embed_mode(ctx).await
+                        }
                     };
                     let result = apply_embed_mode(result, mode.as_deref(), name, &args);
                     (result, mode)
@@ -2709,10 +2747,15 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
                     let deepen_index = (name == "xerj_search")
                         .then(|| path.trim_start_matches('/').split('/').next().unwrap_or(""))
                         .filter(|i| !i.is_empty());
+                    let t = trace::span("literal-wait");
                     let literal = match literal.take() {
-                        Some(handle) => handle.await.ok().flatten(),
+                        Some(handle) => budget::until(budget::RENDER_RESERVE, handle)
+                            .await
+                            .and_then(|j| j.ok())
+                            .flatten(),
                         None => None,
                     };
+                    t.end();
                     compact_tool_result(
                         ctx,
                         result,
@@ -2751,7 +2794,9 @@ async fn compact_tool_result(
     let Ok(resp) = serde_json::from_str::<Value>(text) else {
         return result;
     };
+    let t = trace::span("compact");
     let mut value = compact::compact_search(&resp, query, page, how);
+    t.end();
     // The rg floor (scripts/bench/rg-gate): literal files join the page before the
     // first files are deepened, so an added file gets answer lines too.
     // Reply pipeline (rc106-candidate2): engine rank -> hybrid RRF with the
@@ -2761,11 +2806,25 @@ async fn compact_tool_result(
     // one -> deepen / answer lines (`deepen::run`) -> floor annotation ->
     // token budget.
     if let Some(lit) = literal {
+        let _t = trace::span("floor-fuse");
         floor::fuse(&mut value, lit, page);
         compact::named_folders_first_entries(&mut value, query);
     }
     if let Some(index) = deepen_index {
-        deepen::run(ctx, &mut value, query, index).await;
+        // Under a prefetch's deadline the answer lines are optional: a late
+        // read leaves each entry with the lines the search returned.
+        let _t = trace::span("deepen");
+        if budget::deadline().is_none() {
+            deepen::run(ctx, &mut value, query, index).await;
+        } else {
+            // Rewritten on a copy: a read cut at the deadline leaves no
+            // half-applied entry behind.
+            let mut deepened = value.clone();
+            let read = deepen::run(ctx, &mut deepened, query, index);
+            if budget::until(budget::RENDER_RESERVE, read).await.is_some() {
+                value = deepened;
+            }
+        }
     }
     if let Some(lit) = literal {
         floor::annotate(&mut value, lit);
@@ -4383,6 +4442,7 @@ pub(crate) async fn search_staleness(
     let url = ctx.base_url.clone();
     let key = api_key_from_header(ctx.auth.clone());
     tokio::task::spawn_blocking(move || {
+        let _t = trace::span("staleness");
         xerj_autoindex::staleness::check(&url, key.as_deref(), &prefix)
     })
     .await
@@ -4423,6 +4483,7 @@ fn start_search_staleness(ctx: &Ctx, name: &str, args: &Value) -> Option<Stalene
     let url = ctx.base_url.clone();
     let key = api_key_from_header(ctx.auth.clone());
     Some(tokio::task::spawn_blocking(move || {
+        let _t = trace::span("staleness");
         xerj_autoindex::staleness::check(&url, key.as_deref(), &prefix)
     }))
 }
@@ -4707,6 +4768,7 @@ async fn engine_request(
         req = req.header("Authorization", auth);
     }
 
+    let mut http_span = trace::span("http");
     match req.send().await {
         Ok(resp) => {
             let status = resp.status();
@@ -4726,6 +4788,8 @@ async fn engine_request(
                 }
             };
             if status.is_success() {
+                http_span.note(format!("{path} {}", trace::took_of(&text)));
+                http_span.end();
                 finish_search_text(text, demote_page, match_query, strip_vectors, budget)
             } else if is_memory_store_path(path) {
                 if let Some(explained) = memory_flood_tool_text(ctx, &text).await {
@@ -8551,6 +8615,286 @@ mod tests {
             .find(|r| r.starts_with("POST /ax-docs/_search"))
             .unwrap();
         assert!(semantic.contains("\"semantic\""), "{semantic}");
+    }
+
+    /// A fixture node that answers each connection on its own thread, so a
+    /// slow route does not hold the others. A route is `(METHOD /path,
+    /// needle, body, delay)`: the first whose key matches and whose needle
+    /// (when given) occurs in the request answers, after `delay` ms.
+    #[allow(clippy::type_complexity)]
+    fn serve_scripted(
+        routes: Vec<(&'static str, Option<&'static str>, String, u64)>,
+    ) -> (String, std::sync::Arc<std::sync::Mutex<Vec<String>>>) {
+        use std::io::{Read, Write};
+        let listener =
+            xerj_common::loopback_test::expect_loopback(std::net::TcpListener::bind("127.0.0.1:0"));
+        let address = listener.local_addr().unwrap();
+        let seen = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+        let log = seen.clone();
+        let routes = std::sync::Arc::new(routes);
+        std::thread::spawn(move || {
+            for sock in listener.incoming() {
+                let Ok(mut sock) = sock else { return };
+                let routes = routes.clone();
+                let log = log.clone();
+                std::thread::spawn(move || {
+                    sock.set_read_timeout(Some(std::time::Duration::from_secs(5)))
+                        .unwrap();
+                    let mut buf = Vec::new();
+                    let mut tmp = [0u8; 8192];
+                    loop {
+                        match sock.read(&mut tmp) {
+                            Ok(0) | Err(_) => break,
+                            Ok(n) => {
+                                buf.extend_from_slice(&tmp[..n]);
+                                let Some(end) = buf.windows(4).position(|w| w == b"\r\n\r\n")
+                                else {
+                                    continue;
+                                };
+                                let headers =
+                                    String::from_utf8_lossy(&buf[..end]).to_ascii_lowercase();
+                                let length = headers
+                                    .lines()
+                                    .find_map(|l| l.strip_prefix("content-length:"))
+                                    .and_then(|v| v.trim().parse::<usize>().ok())
+                                    .unwrap_or(0);
+                                if buf.len() >= end + 4 + length {
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    let request = String::from_utf8_lossy(&buf).into_owned();
+                    let line = request.lines().next().unwrap_or("").to_string();
+                    let mut parts = line.split_whitespace();
+                    let method = parts.next().unwrap_or("");
+                    let target = parts.next().unwrap_or("");
+                    let path = target.split('?').next().unwrap_or("");
+                    let key = format!("{method} {path}");
+                    log.lock().unwrap().push(request.clone());
+                    let found = routes.iter().find(|(route, needle, _, _)| {
+                        key == *route && needle.is_none_or(|n| request.contains(n))
+                    });
+                    let (status, body, delay) = match found {
+                        Some((_, _, body, delay)) => ("200 OK", body.clone(), *delay),
+                        None => ("404 Not Found", r#"{"error":"not found"}"#.to_string(), 0),
+                    };
+                    std::thread::sleep(std::time::Duration::from_millis(delay));
+                    let reply = format!(
+                        "HTTP/1.1 {status}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                        body.len()
+                    );
+                    let _ = sock.write_all(reply.as_bytes());
+                });
+            }
+        });
+        (format!("http://{address}"), seen)
+    }
+
+    /// [`call`] under a prefetch's budget ([`budget::Policy`]).
+    fn call_budgeted(ctx: &Ctx, arguments: Value, deadline_ms: u64) -> (Value, u128) {
+        let policy =
+            budget::Policy::new(std::time::Duration::from_millis(deadline_ms), false, true);
+        let started = std::time::Instant::now();
+        let result = block_on(budget::scope(
+            Some(policy),
+            call_tool(
+                ctx,
+                &json!({"params": {"name": "xerj_search", "arguments": arguments}}),
+            ),
+        ));
+        (result, started.elapsed().as_millis())
+    }
+
+    const SEMANTIC_MAPPING: &str = r#"{"ax-docs":{"mappings":{"properties":{"body":{"type":"semantic_text"},"title":{"type":"text"}}}}}"#;
+    const BM25_ABC: &str = r#"{"hits":{"total":{"value":3},"hits":[
+        {"_index":"ax-docs","_id":"a","_score":3.0,"_source":{"ax_path":"a.md","line":4}},
+        {"_index":"ax-docs","_id":"b","_score":2.0,"_source":{"ax_path":"b.md","line":5}},
+        {"_index":"ax-docs","_id":"c","_score":1.0,"_source":{"ax_path":"c.md","line":6}}]}}"#;
+
+    /// rc.106 lane 16: a semantic-only hit is placed on its file line from
+    /// the text the semantic leg returned. The leg asks for its own field in
+    /// `_source`; no `ids` lookup follows. That lookup was not served from
+    /// the term index: on the XERJ snapshot it walked ax-docs' stored
+    /// documents, 1.3-1.6 s after both legs had answered.
+    #[test]
+    fn a_semantic_only_hit_is_anchored_from_the_leg_without_an_ids_lookup() {
+        // `d` is found by the semantic leg alone; its passage starts on the
+        // third line of a body whose first line is file line 10.
+        let semantic = r#"{"hits":{"total":{"value":1},"hits":[
+            {"_index":"ax-docs","_id":"d","_score":0.9,
+             "_source":{"ax_path":"d.md","start_line":10,"body":"intro\nmore\nretry backs off\n"},
+             "fields":{"_passage":[{"field":"body","ordinal":0,"start_offset":11,"end_offset":26,"text":"retry backs off"}]}}]}}"#;
+        let (url, seen) = serve_scripted(vec![
+            ("GET /ax-*/_mapping", None, SEMANTIC_MAPPING.to_string(), 0),
+            ("POST /ax-*/_search", None, BM25_ABC.to_string(), 0),
+            ("POST /ax-docs/_search", None, semantic.to_string(), 0),
+            ("GET /ax-*/_settings", None, NO_PIN.to_string(), 0),
+            ("GET /v1/embedding/identity", None, identity("neural"), 0),
+        ]);
+        let result = call(
+            &ctx_for(url),
+            "xerj_search",
+            json!({"query": "where does the retry policy back off"}),
+        );
+        assert_eq!(result["isError"], false, "{result}");
+        let body: Value = serde_json::from_str(&tool_body(&result)).unwrap();
+        assert_eq!(body["search"], "hybrid, embedder neural", "{body}");
+        let locs: Vec<&str> = body["hits"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|h| h["loc"].as_str())
+            .collect();
+        assert!(locs.contains(&"d.md:12"), "{body}");
+        let requests = seen.lock().unwrap().clone();
+        let leg = requests
+            .iter()
+            .find(|r| r.starts_with("POST /ax-docs/_search") && r.contains("\"semantic\""))
+            .expect("a semantic leg");
+        let leg_body: Value = serde_json::from_str(leg.split("\r\n\r\n").nth(1).unwrap()).unwrap();
+        assert!(
+            leg_body["_source"]
+                .as_array()
+                .is_some_and(|f| f.iter().any(|v| v == "body")),
+            "{leg_body}"
+        );
+        assert!(
+            !requests.iter().any(|r| r.contains("\"ids\"")),
+            "an ids lookup was sent: {requests:#?}"
+        );
+        // The field asked for only to anchor the hit is not in the reply.
+        assert!(!tool_body(&result).contains("intro"), "{body}");
+    }
+
+    /// rc.106 lane 16: under a prefetch's deadline a semantic leg that has
+    /// not answered is cut, and the reply is the BM25 leg's page, finished
+    /// as a BM25-only search — no second request, no wait past the budget.
+    #[test]
+    fn a_prefetch_deadline_cuts_a_slow_semantic_leg_to_the_bm25_page() {
+        let semantic = r#"{"hits":{"total":{"value":1},"hits":[
+            {"_index":"ax-docs","_id":"c","_score":0.9,"_source":{"ax_path":"c.md","line":6}}]}}"#;
+        let routes = || {
+            vec![
+                ("GET /ax-*/_mapping", None, SEMANTIC_MAPPING.to_string(), 0),
+                ("POST /ax-*/_search", None, BM25_ABC.to_string(), 0),
+                ("POST /ax-docs/_search", None, semantic.to_string(), 3000),
+                ("GET /ax-*/_settings", None, NO_PIN.to_string(), 0),
+                ("GET /v1/embedding/identity", None, identity("neural"), 0),
+            ]
+        };
+        let (url, seen) = serve_scripted(routes());
+        let args = json!({"query": "where does the retry policy back off"});
+        let (result, took) = call_budgeted(&ctx_for(url), args.clone(), 900);
+        assert_eq!(result["isError"], false, "{result}");
+        assert!(took < 2000, "waited {took} ms for a cut leg");
+        let body: Value = serde_json::from_str(&tool_body(&result)).unwrap();
+        assert_eq!(body["search"], "bm25, embedder neural", "{body}");
+        let locs: Vec<&str> = body["hits"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|h| h["loc"].as_str().unwrap())
+            .collect();
+        assert_eq!(locs, ["a.md:4", "b.md:5", "c.md:6"], "{body}");
+        let requests = seen.lock().unwrap().clone();
+        let bm25_requests = requests
+            .iter()
+            .filter(|r| r.starts_with("POST /ax-*/_search") && !r.contains("\"exists\""))
+            .count();
+        assert_eq!(bm25_requests, 1, "{requests:#?}");
+        // An explicit `hybrid` asked for the leg: it is waited for.
+        let (url, _) = serve_scripted(routes());
+        let mut explicit = args;
+        explicit["mode"] = json!("hybrid");
+        let started = std::time::Instant::now();
+        let result = block_on(budget::scope(
+            Some(budget::Policy::new(
+                std::time::Duration::from_millis(900),
+                false,
+                false,
+            )),
+            call_tool(
+                &ctx_for(url),
+                &json!({"params": {"name": "xerj_search", "arguments": explicit}}),
+            ),
+        ));
+        assert!(started.elapsed().as_millis() >= 2900, "{result}");
+        let body: Value = serde_json::from_str(&tool_body(&result)).unwrap();
+        assert_eq!(body["search"], "hybrid, embedder neural", "{body}");
+    }
+
+    /// rc.106 lane 16: the answer-lines read (`deepen`) is cut at a
+    /// prefetch's deadline, and a cut read leaves every entry exactly as the
+    /// search returned it, as if the read had found nothing.
+    #[test]
+    fn a_prefetch_deadline_leaves_entries_untouched_when_the_lines_read_is_late() {
+        let mapping = r#"{"ax-docs":{"mappings":{"properties":{"body":{"type":"text"}}}}}"#;
+        let page = r#"{"hits":{"total":{"value":1},"hits":[
+            {"_index":"ax-docs","_id":"a","_score":3.0,"_source":{"ax_path":"src/a.rs","start_line":1,"body":"fn retry() {}"}}]}}"#;
+        let deep = r#"{"hits":{"total":{"value":1},"hits":[
+            {"_index":"ax-docs","_id":"a#code","_score":1.0,"_source":{"ax_path":"src/a.rs","ax_locator":"code","start_line":1,"end_line":3,"body":"// retry policy\nfn retry() {}\n// backs off"}}]}}"#;
+        let empty = r#"{"hits":{"total":{"value":0},"hits":[]}}"#;
+        let run = |lines_body: &str, delay: u64, deadline: Option<u64>| {
+            let (url, _) = serve_scripted(vec![
+                ("GET /ax-*/_mapping", None, mapping.to_string(), 0),
+                (
+                    "POST /ax-*/_search",
+                    Some("\"exists\""),
+                    lines_body.to_string(),
+                    delay,
+                ),
+                ("POST /ax-*/_search", None, page.to_string(), 0),
+                ("GET /v1/embedding/identity", None, identity("lexical"), 0),
+            ]);
+            let args = json!({"query": "retry"});
+            match deadline {
+                Some(ms) => call_budgeted(&ctx_for(url), args, ms),
+                None => {
+                    let started = std::time::Instant::now();
+                    let r = call(&ctx_for(url), "xerj_search", args);
+                    (r, started.elapsed().as_millis())
+                }
+            }
+        };
+        let (nothing_read, _) = run(empty, 0, None);
+        let (read, _) = run(deep, 0, None);
+        assert_ne!(
+            tool_body(&read),
+            tool_body(&nothing_read),
+            "the read changes the reply"
+        );
+        let (late, took) = run(deep, 3000, Some(900));
+        assert!(took < 2000, "waited {took} ms for a cut read");
+        assert_eq!(tool_body(&late), tool_body(&nothing_read));
+    }
+
+    /// rc.106 lane 16: a prefetch prints no hints, so under its budget none
+    /// is computed — the unindexed-files catalog probe a few-hit search
+    /// sends is not sent.
+    #[test]
+    fn a_prefetch_sends_no_hint_requests() {
+        let mapping = r#"{"ax-docs":{"mappings":{"properties":{"body":{"type":"text"}}}}}"#;
+        let page = r#"{"hits":{"total":{"value":1},"hits":[
+            {"_index":"ax-docs","_id":"a","_score":3.0,"_source":{"ax_path":"a.md","line":4}}]}}"#;
+        let routes = || {
+            vec![
+                ("GET /ax-*/_mapping", None, mapping.to_string(), 0),
+                ("POST /ax-*/_search", None, page.to_string(), 0),
+                ("GET /v1/embedding/identity", None, identity("lexical"), 0),
+            ]
+        };
+        let probe = |requests: &[String]| requests.iter().any(|r| r.contains("\"skipped\""));
+        let (url, seen) = serve_scripted(routes());
+        call(&ctx_for(url), "xerj_search", json!({"query": "retry"}));
+        assert!(
+            probe(&seen.lock().unwrap()),
+            "the probe runs on an unbudgeted search"
+        );
+        let (url, seen) = serve_scripted(routes());
+        let (result, _) = call_budgeted(&ctx_for(url), json!({"query": "retry"}), 3000);
+        assert_eq!(result["isError"], false, "{result}");
+        assert!(!probe(&seen.lock().unwrap()), "{:#?}", seen.lock().unwrap());
     }
 
     #[test]

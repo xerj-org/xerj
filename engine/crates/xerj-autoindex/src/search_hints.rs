@@ -176,8 +176,10 @@ const MAX_SESSIONS: usize = 64;
 const PREFETCH_BYTES: usize = 6000;
 /// 4000, not 3000: never-seen prompts took 1-3 s in round 3 and 3 of 10 on
 /// the largest corpus hit a 3000 ms budget and injected nothing. The cost is
-/// up to a second more wait before the first turn on a slow node.
-const PREFETCH_MS: u64 = 4000;
+/// up to a second more wait before the first turn on a slow node. It is also
+/// `xerj prefetch`'s own default (`xerj_mcp::search_cli`), so a run without
+/// `--timeout-ms` measures what the hooks get.
+pub const PREFETCH_MS: u64 = 4000;
 /// A Grep result at most this long is left alone; also `xerj rg --budget`.
 const COMPACT_BUDGET: usize = 1500;
 const KEEP_TOP: &str = "3";

@@ -426,15 +426,19 @@ pub(crate) async fn run(ctx: &Ctx, value: &mut Value, query: &str, index: &str) 
         .enumerate()
         .map(|(k, (path, line, _))| (path.as_str(), *line, k < TIERS.len()))
         .collect();
+    let t = crate::trace::span("deepen-text");
     let mut docs = read(ctx, index, &text_request(&refs, query)).await;
+    t.end();
     if docs.is_empty() {
         return;
     }
     let mut trails = trails_wanted(hits, &docs, query);
     trails.truncate(TRAIL_FILES);
     if !trails.is_empty() {
+        let _t = crate::trace::span("deepen-trail");
         docs.extend(read(ctx, index, &trail_request(&trails)).await);
     }
+    let _t = crate::trace::span("deepen-apply");
     apply(hits, &docs, query);
 }
 

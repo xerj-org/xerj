@@ -6,7 +6,7 @@ What it runs, per question set (DEV and/or HELD-OUT) and per query form:
   arms
     mcp       one `xerj_search` tools/call through `xerj mcp` (stdio JSON-RPC, one server)
     cli       `xerj search --prefix P -- QUERY`         (text reply)
-    prefetch  `xerj prefetch --prefix P QUERY`          (text reply; 6000 B / 8 files / 3 s
+    prefetch  `xerj prefetch --prefix P QUERY`          (text reply; 6000 B / 10 files / 4 s
                                                          defaults, fail-open = empty reply)
     rg        an agent's realistic first call, replayed on the same corpus folder:
                 ident   -> `rg -n -F IDENT .`  (content: every path:line:text), files ranked by

@@ -379,21 +379,42 @@ pub(crate) async fn post_json(ctx: &Ctx, path: &str, body: &Value) -> Result<Val
 }
 
 async fn post(ctx: &Ctx, path: &str, body: &Value) -> Result<Value, String> {
+    let text = post_text(ctx, path, body).await?;
+    serde_json::from_str(&text).map_err(|e| e.to_string())
+}
+
+/// [`post`], the 2xx answer as the node sent it.
+async fn post_text(ctx: &Ctx, path: &str, body: &Value) -> Result<String, String> {
     let url = format!("{}{}", ctx.base_url, path);
     let mut req = ctx.client.post(&url).json(body);
     if let Some(auth) = &ctx.auth {
         req = req.header("Authorization", auth);
     }
+    let mut t = crate::trace::span("http");
     let resp = req.send().await.map_err(|e| e.to_string())?;
     let status = resp.status();
     let text = resp.text().await.map_err(|e| e.to_string())?;
+    if crate::trace::on() {
+        let what = body
+            .pointer("/query")
+            .and_then(|q| q.as_object())
+            .and_then(|o| o.keys().next().cloned())
+            .unwrap_or_default();
+        t.note(format!(
+            "POST {} q={what} {} bytes={}",
+            path.chars().take(90).collect::<String>(),
+            crate::trace::took_of(&text),
+            text.len()
+        ));
+    }
+    t.end();
     if !status.is_success() {
         return Err(format!(
             "HTTP {status}: {}",
             text.chars().take(300).collect::<String>()
         ));
     }
-    serde_json::from_str(&text).map_err(|e| e.to_string())
+    Ok(text)
 }
 
 /// Vector coverage of the semantic leg's indices, from
@@ -487,11 +508,43 @@ pub(crate) struct Plan<'a> {
     pub embedder: Option<&'a str>,
 }
 
+/// What [`run`] produced.
+pub(crate) enum Ran {
+    /// Both legs, fused (or the BM25 response unchanged when BM25 found
+    /// nothing).
+    Hybrid(Value),
+    /// The BM25 leg's answer as the node sent it: the semantic leg missed
+    /// the call's deadline ([`crate::budget`]). The caller finishes it
+    /// exactly like the BM25-only request, which sends the same body.
+    Bm25(String),
+}
+
+/// The semantic leg's `_source`: the BM25 projection plus the leg's own
+/// semantic field, so a semantic-only hit is re-anchored on file lines from
+/// the leg's answer instead of a second lookup. `true` when that field had
+/// to be added (it is removed again before fusion).
+fn source_with_field(source: &Value, field: &str) -> (Value, bool) {
+    match source.as_array() {
+        Some(list) if !list.iter().any(|v| v.as_str() == Some(field)) => {
+            let mut list = list.clone();
+            list.push(json!(field));
+            (Value::Array(list), true)
+        }
+        _ => (source.clone(), false),
+    }
+}
+
+/// The field a semantic hit's passage was cut from.
+fn passage_field(hit: &Value) -> Option<&str> {
+    hit.pointer("/fields/_passage/0/field")
+        .and_then(Value::as_str)
+}
+
 /// Run both legs and fuse them. `None` means the BM25 leg itself failed and
 /// the caller should take the ordinary single-request path, which reports
 /// the failure the way it always has. A BM25 miss comes back as the BM25
 /// response, unchanged.
-pub(crate) async fn run(ctx: &Ctx, plan: Plan<'_>) -> Option<Value> {
+pub(crate) async fn run(ctx: &Ctx, plan: Plan<'_>) -> Option<Ran> {
     let fetch = xerj_autoindex::search::search_fetch_size(plan.from + plan.page.max(1));
     let mut bm25_body = plan.bm25_body.clone();
     if let Some(obj) = bm25_body.as_object_mut() {
@@ -508,14 +561,15 @@ pub(crate) async fn run(ctx: &Ctx, plan: Plan<'_>) -> Option<Value> {
     let source = bm25_body.get("_source").cloned().unwrap_or(json!(true));
     let bm25_path = format!("/{}/_search", plan.index);
     let semantic_legs = plan.groups.iter().map(|(field, indices)| {
+        let (leg_source, added) = source_with_field(&source, field);
         let body = json!({
             "size": fetch,
             "query": {"semantic": {"field": field, "query": plan.query, "k": fetch}},
-            "_source": source,
+            "_source": leg_source,
             "fields": ["_passage"]
         });
         let path = format!("/{}/_search", indices.join(","));
-        async move { (field.clone(), post(ctx, &path, &body).await) }
+        async move { (field.clone(), added, post(ctx, &path, &body).await) }
     });
     let mut semantic_indices: Vec<&str> = plan
         .groups
@@ -524,15 +578,28 @@ pub(crate) async fn run(ctx: &Ctx, plan: Plan<'_>) -> Option<Value> {
         .collect();
     semantic_indices.sort_unstable();
     semantic_indices.dedup();
-    let (bm25_result, semantic_results, coverage) = tokio::join!(
-        post(ctx, &bm25_path, &bm25_body),
-        futures_util::future::join_all(semantic_legs),
-        fetch_vector_coverage(ctx, &semantic_indices)
+    let legs = crate::trace::span("hybrid-legs");
+    // Under a prefetch's time budget the semantic leg may be cut (see
+    // `budget`); the BM25 leg is never cut here.
+    let (bm25_result, semantic_side) = tokio::join!(
+        post_text(ctx, &bm25_path, &bm25_body),
+        crate::budget::semantic(async {
+            tokio::join!(
+                futures_util::future::join_all(semantic_legs),
+                fetch_vector_coverage(ctx, &semantic_indices)
+            )
+        })
     );
-    let mut bm25_resp = bm25_result.ok()?;
+    legs.end();
+    let bm25_text = bm25_result.ok()?;
+    let Some((semantic_results, coverage)) = semantic_side else {
+        return Some(Ran::Bm25(bm25_text));
+    };
+    let fuse_span = crate::trace::span("hybrid-fuse");
+    let mut bm25_resp: Value = serde_json::from_str(&bm25_text).ok()?;
     let mut bm25 = hits_of(&bm25_resp);
     if bm25.is_empty() {
-        return Some(bm25_resp);
+        return Some(Ran::Hybrid(bm25_resp));
     }
     if plan.code_corpus {
         xerj_autoindex::def::penalize_demoted_paths(&mut bm25);
@@ -542,10 +609,34 @@ pub(crate) async fn run(ctx: &Ctx, plan: Plan<'_>) -> Option<Value> {
     let mut semantic: Vec<Value> = Vec::new();
     let mut failures: Vec<String> = Vec::new();
     let mut fields: Vec<String> = Vec::new();
-    for (field, result) in semantic_results {
+    // The semantic field text of each semantic hit, by (index, id), for the
+    // re-anchoring below.
+    let mut texts: HashMap<(String, String), serde_json::Map<String, Value>> = HashMap::new();
+    for (field, added, result) in semantic_results {
         match result {
             Ok(resp) => {
-                semantic.extend(hits_of(&resp));
+                let mut hits = hits_of(&resp);
+                for hit in hits.iter_mut() {
+                    let k = key(hit);
+                    let Some(src) = hit.get_mut("_source").and_then(Value::as_object_mut) else {
+                        continue;
+                    };
+                    let Some(text) = src.get(&field).cloned() else {
+                        continue;
+                    };
+                    if added {
+                        // Rebuilt rather than `remove`d: with serde_json's
+                        // `preserve_order`, `remove` swaps the last key into
+                        // the hole, and the hit's `_source` must read as it
+                        // did before the field was asked for.
+                        *src = std::mem::take(src)
+                            .into_iter()
+                            .filter(|(k, _)| *k != field)
+                            .collect();
+                    }
+                    texts.entry(k).or_default().insert(field.clone(), text);
+                }
+                semantic.extend(hits);
                 fields.push(field);
             }
             Err(e) => failures.push(format!("{field}: {e}")),
@@ -580,21 +671,40 @@ pub(crate) async fn run(ctx: &Ctx, plan: Plan<'_>) -> Option<Value> {
             need.push(i);
         }
     }
+    fuse_span.end();
     let mut anchored: HashSet<usize> = HashSet::new();
-    if !need.is_empty() {
-        let ids: Vec<Value> = need
+    // The field text came back with the semantic leg (`source_with_field`):
+    // no lookup. Before, this was one `ids` search per reply over the
+    // indices holding the hits, and an `ids` query is not served from the
+    // term index — on the XERJ snapshot it walked ax-docs' 49,257 stored
+    // documents: p50 1.58 s over 52 code prefetches (rc.106 candidate 2,
+    // host load ~7), after both legs and before the answer lines.
+    let mut missing: Vec<usize> = Vec::new();
+    for &i in &need {
+        let k = key(&fused[i].0);
+        let held = passage_field(&fused[i].0)
+            .zip(texts.get(&k))
+            .is_some_and(|(f, t)| t.contains_key(f));
+        if !held {
+            missing.push(i);
+            continue;
+        }
+        let stored = Value::Object(texts.get(&k).cloned().unwrap_or_default());
+        if anchor_semantic_passage(&mut fused[i].0, &stored) {
+            anchored.insert(i);
+        }
+    }
+    // A projection that excluded the field (a caller's own `_source`): the
+    // stored text is looked up, as before, for those hits only.
+    if !missing.is_empty() {
+        let _t = crate::trace::span("anchor");
+        let ids: Vec<Value> = missing
             .iter()
             .filter_map(|&i| fused[i].0.get("_id").cloned())
             .collect();
-        let mut wanted_fields: Vec<String> = need
+        let mut wanted_fields: Vec<String> = missing
             .iter()
-            .filter_map(|&i| {
-                fused[i]
-                    .0
-                    .pointer("/fields/_passage/0/field")
-                    .and_then(Value::as_str)
-                    .map(str::to_string)
-            })
+            .filter_map(|&i| passage_field(&fused[i].0).map(str::to_string))
             .collect();
         wanted_fields.sort();
         wanted_fields.dedup();
@@ -607,13 +717,15 @@ pub(crate) async fn run(ctx: &Ctx, plan: Plan<'_>) -> Option<Value> {
         // index, and the pattern fanned a three-document lookup out to every
         // index under it (30 on the XERJ snapshot), each paying its own
         // query parse and segment walk — 640-770 ms measured for three ids.
-        let path = format!("/{}/_search", anchor_indices(&fused, &need, plan.index));
-        if let Ok(resp) = post(ctx, &path, &body).await {
+        let path = format!("/{}/_search", anchor_indices(&fused, &missing, plan.index));
+        let looked_up =
+            crate::budget::until(crate::budget::RENDER_RESERVE, post(ctx, &path, &body)).await;
+        if let Some(Ok(resp)) = looked_up {
             let stored: HashMap<(String, String), Value> = hits_of(&resp)
                 .into_iter()
                 .map(|h| (key(&h), h.get("_source").cloned().unwrap_or(Value::Null)))
                 .collect();
-            for &i in &need {
+            for &i in &missing {
                 let k = key(&fused[i].0);
                 if let Some(src) = stored.get(&k) {
                     if anchor_semantic_passage(&mut fused[i].0, src) {
@@ -677,7 +789,7 @@ pub(crate) async fn run(ctx: &Ctx, plan: Plan<'_>) -> Option<Value> {
         }
         xerj["retrieval"] = retrieval;
     }
-    Some(bm25_resp)
+    Some(Ran::Hybrid(bm25_resp))
 }
 
 #[cfg(test)]

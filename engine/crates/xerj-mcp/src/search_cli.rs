@@ -12,9 +12,11 @@
 //!
 //! `xerj prefetch` is what the Claude Code UserPromptSubmit hook runs before
 //! the first turn: the same reply under a byte budget (default 6000) and a
-//! time budget (default 3000 ms). It fails open: on a timeout, an error, an
-//! unreachable node or no hits it prints nothing and exits 0. It never starts
-//! a node.
+//! time budget (default 4000 ms, the budget the hooks pass). Optional steps
+//! are cut at it rather than the whole reply ([`crate::budget`]); a ranked search
+//! that still misses it, fails or finds nothing gets the literal page. It
+//! fails open: with neither page it prints nothing and exits 0. It never
+//! starts a node.
 
 use std::time::Duration;
 
@@ -58,9 +60,10 @@ USAGE:
     xerj prefetch [OPTIONS] \"<prompt or question>\"     (or the text on stdin with `-`)
 
 Prints a short labelled block (verbatim indexed lines under each path) or
-nothing. It fails open: a timeout, an error, an unreachable node, or no hits
-print nothing and exit 0. It never starts a node. Used by the Claude Code
-UserPromptSubmit hook (packaging/npm/xerj, mode prefetch).
+nothing. It fails open: with neither a ranked nor a literal page (an
+unreachable node, no hits anywhere) it prints nothing and exits 0. It never
+starts a node. Used by the Claude Code UserPromptSubmit hook
+(packaging/npm/xerj, mode prefetch).
 
 OPTIONS:
     --url <U>          node endpoint (default $XERJ_URL or the local node)
@@ -69,8 +72,13 @@ OPTIONS:
     -k, --size <N>     files to show (default 10; the first 8 with their lines,
                        the rest as one `path:line  text` row each)
     --budget <BYTES>   byte cap of the printed block (default 6000)
-    --timeout-ms <MS>  time budget (default 3000); on expiry the lines a literal
-                       search of the prompt's words found on disk are printed
+    --timeout-ms <MS>  time budget (default 4000, as the hooks pass it). Steps
+                       that miss it are left out and the ranked page still
+                       prints: the semantic leg (with a quarter of the budget
+                       left; the page is BM25), then the answer-lines read (60
+                       ms before the end; the files keep their matching lines).
+                       When the ranked search itself misses it, the lines a
+                       literal search of the prompt's words found on disk print
     --memory <NS>      recall the agent-memory namespace NS (POST /_memory/NS/_recall)
                        instead of searching an index: the saved memories that match the
                        prompt, verbatim under their source and save time, best first; a
@@ -81,8 +89,13 @@ OPTIONS:
 
 /// Default byte budget of a prefetch block.
 pub const PREFETCH_DEFAULT_BUDGET: usize = 6000;
-/// Default time budget of a prefetch, in milliseconds.
-pub const PREFETCH_DEFAULT_TIMEOUT_MS: u64 = 3000;
+/// Default time budget of a prefetch, in milliseconds: the budget both
+/// Claude Code hooks pass with `--timeout-ms` (packaging/npm/xerj/lib/hook.cjs
+/// and xerj-autoindex's search_hints, which says why it is 4000), so a run
+/// without the flag, such as the rg gate's prefetch arm, measures what an
+/// agent gets. It was 3000 while the hooks passed 4000, and the gate's
+/// prefetch arm sat on a 3 s deadline that no hook uses.
+pub const PREFETCH_DEFAULT_TIMEOUT_MS: u64 = xerj_autoindex::search_hints::PREFETCH_MS;
 /// Files a prefetch shows: rg's first page is ten files, and the rg gate
 /// (scripts/bench/rg-gate) counts a hit in the first ten (rc.106 review's
 /// hook asked for 8, which lost files 9-10 the MCP reply had).
@@ -429,41 +442,26 @@ async fn search_once(ctx: &Ctx, o: &Options) -> Result<Value, String> {
     serde_json::from_str::<Value>(&text).map_err(|_| text)
 }
 
-/// A prefetch in `auto` mode on a busy neural node can spend its whole time
-/// budget in the semantic leg (the rc.106 review saw 4-8 s). Past half the
-/// budget a BM25-only request starts beside it, and whichever answers first
-/// is used; the reply's `search` field says which. `xerj search` and an
-/// explicit `--mode` run the one request.
-async fn search_with_fallback(ctx: &Ctx, o: &Options, prefetch: bool) -> Result<Value, String> {
-    if !(prefetch && o.mode.is_none() && o.timeout_ms > 0) {
-        return search_once(ctx, o).await;
-    }
-    let first = search_once(ctx, o);
-    tokio::pin!(first);
-    tokio::select! {
-        r = &mut first => return r,
-        _ = tokio::time::sleep(Duration::from_millis(o.timeout_ms / 2)) => {}
-    }
-    let bm25 = Options {
-        mode: Some("bm25".into()),
-        query: o.query.clone(),
-        url: None,
-        auth: None,
-        api_key: None,
-        prefix: o.prefix.clone(),
-        index: o.index.clone(),
-        size: o.size,
-        budget: o.budget,
-        timeout_ms: o.timeout_ms,
-        help: false,
-        memory: None,
-    };
-    let second = search_once(ctx, &bm25);
-    tokio::pin!(second);
-    tokio::select! {
-        r = &mut first => r,
-        r = &mut second => r,
-    }
+/// The time budget a prefetch's tool call runs under ([`crate::budget`]):
+/// the semantic leg (in `auto` mode) and the answer-lines read are cut at the
+/// deadline instead of the whole reply, and hints it never prints are not
+/// computed. `xerj search` runs unbudgeted, as before.
+///
+/// This replaces a second request: a prefetch in `auto` mode used to start
+/// a BM25-only search past half its budget (a busy neural node can spend
+/// 4-8 s in the semantic leg, rc.106 review) and print whichever answered
+/// first. That duplicate search, with its own answer-lines read, ran on the
+/// node beside the first one exactly when the node was already slow.
+fn prefetch_policy(o: &Options, prefetch: bool) -> Option<crate::budget::Policy> {
+    (prefetch && o.timeout_ms > 0).then(|| {
+        crate::budget::Policy::new(
+            Duration::from_millis(o.timeout_ms),
+            false,
+            // `--mode hybrid` asked for the semantic leg; `auto` (the
+            // default) may drop it.
+            o.mode.as_deref() != Some("hybrid"),
+        )
+    })
 }
 
 fn hint_lines(v: &Value) -> Vec<String> {
@@ -487,6 +485,14 @@ fn hint_lines(v: &Value) -> Vec<String> {
 /// `xerj search` (plain, compact) when `prefetch` is false, `xerj prefetch`
 /// when true. `args` are the arguments after the subcommand.
 pub async fn run_search_cli(args: &[String], prefetch: bool) -> i32 {
+    crate::trace::origin();
+    let whole = crate::trace::span(if prefetch { "prefetch" } else { "search-cli" });
+    let code = run_search_cli_inner(args, prefetch).await;
+    whole.end();
+    code
+}
+
+async fn run_search_cli_inner(args: &[String], prefetch: bool) -> i32 {
     // One search per process: start the staleness check beside it (see
     // `crate::start_search_staleness`).
     crate::STALENESS_BESIDE_SEARCH.store(true, std::sync::atomic::Ordering::Relaxed);
@@ -534,7 +540,9 @@ pub async fn run_search_cli(args: &[String], prefetch: bool) -> i32 {
             .filter(|k| !k.is_empty())
             .map(|k| format!("ApiKey {k}"))
     });
+    let t = crate::trace::span("auth");
     let (auth, found) = resolve_auth(explicit, env_auth, &base_url);
+    t.end();
     if let (Some(found), false) = (found, prefetch) {
         eprintln!(
             "xerj search: no --api-key/XERJ_API_KEY given; using the admin key at {} ({})",
@@ -593,7 +601,8 @@ pub async fn run_search_cli(args: &[String], prefetch: bool) -> i32 {
         )),
         _ => None,
     };
-    let fut = search_with_fallback(&ctx, &o, prefetch);
+    let search_span = crate::trace::span("tool-call");
+    let fut = crate::budget::scope(prefetch_policy(&o, prefetch), search_once(&ctx, &o));
     let reply = if o.timeout_ms > 0 {
         match tokio::time::timeout(Duration::from_millis(o.timeout_ms), fut).await {
             Ok(r) => r,
@@ -605,6 +614,7 @@ pub async fn run_search_cli(args: &[String], prefetch: bool) -> i32 {
     } else {
         fut.await
     };
+    search_span.end();
     let style = if prefetch {
         Style::Prefetch
     } else {
@@ -620,6 +630,7 @@ pub async fn run_search_cli(args: &[String], prefetch: bool) -> i32 {
     };
     let reply = match (reply, literal) {
         (r, Some(handle)) if r.as_ref().map_or(true, empty) => {
+            let _t = crate::trace::span("literal-fallback");
             let lit = tokio::time::timeout(Duration::from_millis(LITERAL_GRACE_MS), handle)
                 .await
                 .ok()
@@ -640,7 +651,9 @@ pub async fn run_search_cli(args: &[String], prefetch: bool) -> i32 {
     };
     match reply {
         Ok(v) => {
+            let t = crate::trace::span("render");
             let text = render(&v, &label(style, &v, &scope_words(&o)), style, o.budget);
+            t.end();
             if prefetch {
                 if !text.is_empty() {
                     println!("{text}");
@@ -680,6 +693,27 @@ mod tests {
         v.iter().map(|s| s.to_string()).collect()
     }
 
+    /// A run without `--timeout-ms` (the rg gate's prefetch arm) measures
+    /// the budget the Claude Code hooks pass: the npm hook and the help text
+    /// say the same number (the Rust hook's constant is this one).
+    #[test]
+    fn the_default_time_budget_is_the_hooks_budget() {
+        let hook = std::fs::read_to_string(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../../packaging/npm/xerj/lib/hook.cjs"
+        ))
+        .expect("packaging/npm/xerj/lib/hook.cjs");
+        assert!(
+            hook.contains(&format!(
+                "const PREFETCH_MS = {PREFETCH_DEFAULT_TIMEOUT_MS};"
+            )),
+            "the npm hook passes another --timeout-ms than {PREFETCH_DEFAULT_TIMEOUT_MS}"
+        );
+        assert!(
+            PREFETCH_HELP.contains(&format!("(default {PREFETCH_DEFAULT_TIMEOUT_MS},")),
+            "{PREFETCH_HELP}"
+        );
+    }
     #[test]
     fn options_parse_and_prefetch_defaults() {
         let o = parse(

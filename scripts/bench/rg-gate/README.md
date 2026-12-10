@@ -22,7 +22,7 @@ starts nothing.
 |---|---|
 | `mcp` | one `xerj_search` `tools/call` through `xerj mcp` (stdio, one server process) |
 | `cli` | `xerj search --prefix P -- QUERY` (text) |
-| `prefetch` | `xerj prefetch --prefix P QUERY` (text; its own defaults: 6000 B, 8 files, 3 s, fail-open = empty) |
+| `prefetch` | `xerj prefetch --prefix P QUERY` (text; its own defaults: 6000 B, 10 files, 4 s — the budget the hooks pass — fail-open = empty) |
 | `rg` | identifier form: `rg -n -F IDENT` (every `path:line:text`), files ranked by match count. Keyword form: `rg -c -i -F -e TERM` per word of 3+ characters, shown as a files-with-matches list (the Grep tool default), files ranked by distinct words matched, then matches. Same conventions as `heldout-eval/heldout_eval.py` and `rank-eval/rg_eval.py`. |
 
 `rg` takes no sentence, so natural-language forms are XERJ-only: reported, not gated.
@@ -75,3 +75,25 @@ The scenario of a dev row: `q*` ids are the code corpus; `c*` ids the corp corpu
 aggregate; every gate cell). For inspectable sets also `<set>.rows.json` (per
 query, per arm: rank, line, bytes, ms, first files) and `<set>.raw.jsonl` (the
 reply text each XERJ arm returned).
+
+## Stage timings (`stages.py`)
+
+Where the time of one `xerj search` / `xerj prefetch` call goes. A binary with the
+stage tracer (`engine/crates/xerj-mcp/src/trace.rs`) prints, with
+`XERJ_TRACE_STAGES=1`, one `xerj-trace +START ms DURATION ms STAGE NOTE` line per
+stage on stderr (mapping and identity reads, each leg's HTTP call with the node's
+`took`, hybrid fusion, the rg-floor literal walk, staleness, answer lines, render).
+`stages.py` runs the dev sets one call at a time — with several `--bin LABEL=PATH`,
+each query once per binary, back to back, the order alternating per query — and
+`stages_report.py` summarises: wall p50/p90, how many prefetch pages were ranked vs
+literal, the score, and with `--stages` each stage's median start, duration and end.
+
+```
+python3 scripts/bench/rg-gate/stages.py --bin base=/path/old/xerj --bin fix=/path/new/xerj \
+  --url http://127.0.0.1:19260 --home "$HOME" --set dev --arm prefetch --out runs/ab-dev-prefetch.jsonl
+python3 scripts/bench/rg-gate/stages_report.py runs/ab-dev-prefetch.jsonl --by label,scenario,form
+python3 scripts/bench/rg-gate/stages_report.py runs/ab-dev-prefetch.jsonl --stages --label fix --scenario code
+```
+
+Start the node with `XERJ_DISABLE_QUERY_CACHE=1` to time every call as never seen;
+with the cache on, a repeated body is answered from it.

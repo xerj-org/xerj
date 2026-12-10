@@ -467,6 +467,7 @@ pub(crate) fn scan(roots: &[String], t: &Terms, deadline: Instant) -> Option<Lit
     let mut hits = Vec::new();
     let mut n = 0;
     let mut truncated = false;
+    let mut walk_span = crate::trace::span("literal-walk");
     for root in roots {
         let spec = Spec {
             patterns: t.terms.clone(),
@@ -487,6 +488,13 @@ pub(crate) fn scan(roots: &[String], t: &Terms, deadline: Instant) -> Option<Lit
             hits.push((rel, h.lines));
         }
     }
+    walk_span.note(format!(
+        "files={n} matched={} terms={} truncated={truncated}",
+        hits.len(),
+        t.terms.len()
+    ));
+    walk_span.end();
+    let _t = crate::trace::span("literal-rank");
     Some(rank(hits, t, n, truncated))
 }
 
@@ -515,9 +523,14 @@ pub(crate) fn spawn(
         if t.terms.is_empty() {
             return None;
         }
+        let mut roots_span = crate::trace::span("literal-roots");
         let mut dirs: Vec<String> = match cached_roots(&url, &prefix) {
-            Some(d) => d,
+            Some(d) => {
+                roots_span.note("cache");
+                d
+            }
             None => {
+                roots_span.note("catalog");
                 let roots = xerj_autoindex::staleness::fetch_folder_roots(
                     &url,
                     api_key.as_deref(),
@@ -540,6 +553,7 @@ pub(crate) fn spawn(
             !all.iter()
                 .any(|o| o != d && d.starts_with(&format!("{}/", o.trim_end_matches('/'))))
         });
+        roots_span.end();
         if dirs.is_empty() {
             return None;
         }
