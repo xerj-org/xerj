@@ -374,7 +374,11 @@ pub(crate) fn render(resp: &Value, req: &AnswerRequest) -> String {
             shown.loc = format!("{}/{}", part("_index"), part("_id"));
         }
     }
-    render_files(answer, req, &head)
+    render_files(answer, req, &head).unwrap_or_else(|| {
+        // Only the rg floor could have filled an empty ranked page, and none
+        // of its files met its rules.
+        token_budget::truncate_to_budget(&format!("{head}{}", no_hits(resp, req)), req.max_tokens)
+    })
 }
 
 /// Files on a text answer's page and the locator tail after them, for
@@ -387,7 +391,8 @@ fn page_files(files: usize) -> usize {
 /// The page of a text answer from its hits (one or more per file, in rank
 /// order), under `head`: one hit per file, the rg floor when the request
 /// carries its literal leg, then passages that shrink to fit `max_tokens`.
-fn render_files(answer: Vec<AnswerHit>, req: &AnswerRequest, head: &str) -> String {
+/// `None` when no file is left to show.
+fn render_files(answer: Vec<AnswerHit>, req: &AnswerRequest, head: &str) -> Option<String> {
     let files = req.files.max(1);
     let page = page_files(files);
     let mut answer = one_hit_per_file(answer, page);
@@ -398,6 +403,9 @@ fn render_files(answer: Vec<AnswerHit>, req: &AnswerRequest, head: &str) -> Stri
         let folders = answer.iter().any(|h| bare_path(h, req.roots) != h.path);
         let bare = |h: &AnswerHit| bare_path(h, req.roots);
         answer = crate::floor::fuse_answer(answer, lit, page, &bare, folders);
+    }
+    if answer.is_empty() {
+        return None;
     }
     mark_weak_hits(&mut answer);
     let tail = answer.split_off(files.min(answer.len()));
@@ -442,7 +450,7 @@ fn render_files(answer: Vec<AnswerHit>, req: &AnswerRequest, head: &str) -> Stri
         }
         text = page(chars);
     }
-    token_budget::truncate_to_budget(&text, req.max_tokens)
+    Some(token_budget::truncate_to_budget(&text, req.max_tokens))
 }
 
 /// The literal leg's own page (`floor::reply`) as a text answer: what
@@ -458,7 +466,7 @@ pub(crate) fn render_literal(lit: &crate::floor::Literal, req: &AnswerRequest) -
         literal: None,
         ..*req
     };
-    render_files(hits, &req, "")
+    render_files(hits, &req, "").unwrap_or_default()
 }
 
 #[cfg(test)]
@@ -729,5 +737,100 @@ mod tests {
         assert_eq!(opt_full(&json!({"full": 1200})), Ok(Some(1200)));
         assert!(opt_full(&json!({"full": "wide"})).is_err());
         assert!(opt_full(&json!({"full": 1_000_000})).is_err());
+    }
+
+    fn literal(
+        files: &[(&str, usize, &str)],
+        terms: &[&str],
+        single: bool,
+    ) -> crate::floor::Literal {
+        crate::floor::Literal {
+            files: files
+                .iter()
+                .map(|(p, n, t)| crate::floor::LitFile {
+                    path: p.to_string(),
+                    score: 1.0,
+                    coverage: 1.0,
+                    window: 1.0,
+                    best: vec![(*n, 1.0, t.to_string())],
+                    count: 1,
+                    terms_held: terms.len(),
+                    term_lines: 1,
+                    ..Default::default()
+                })
+                .collect(),
+            terms: terms.iter().map(|s| s.to_string()).collect(),
+            single,
+            ..Default::default()
+        }
+    }
+
+    /// The rg floor on the text answer: a ranked miss becomes the files a
+    /// literal search found, tagged and with their lines; with nothing the
+    /// floor's rules keep, it is still a miss.
+    #[test]
+    fn a_ranked_miss_shows_the_literal_files_or_stays_a_miss() {
+        let empty = response(Vec::new());
+        let lit = literal(
+            &[("big/index.rs", 51292, "const HNSW_EF_FLOOR: usize = 800;")],
+            &["HNSW_EF_FLOOR"],
+            true,
+        );
+        let text = render(
+            &empty,
+            &AnswerRequest {
+                literal: Some(&lit),
+                query: "HNSW_EF_FLOOR",
+                ..request(Format::Compact)
+            },
+        );
+        assert!(
+            text.starts_with("─── big/index.rs:51292 [on disk]\n"),
+            "{text}"
+        );
+        assert!(
+            text.contains("51292: const HNSW_EF_FLOOR: usize = 800;"),
+            "{text}"
+        );
+        assert!(text.contains("1 file(s) from 'tv-*'"), "{text}");
+        // A sentence whose literal file holds too little of it: no slot.
+        let mut weak = literal(
+            &[("notes.md", 3, "merge")],
+            &["merge", "policy", "tier"],
+            false,
+        );
+        weak.files[0].coverage = 0.2;
+        weak.files[0].window = 0.2;
+        let text = render(
+            &empty,
+            &AnswerRequest {
+                literal: Some(&weak),
+                query: "which merge policy picks the tier",
+                ..request(Format::Compact)
+            },
+        );
+        assert!(
+            text.starts_with("no match in tv-* for: which merge policy"),
+            "{text}"
+        );
+    }
+
+    /// The count line says what ranked the page only when it was not BM25
+    /// alone; a lexical node's answer is unchanged.
+    #[test]
+    fn the_count_line_names_the_hybrid_legs_only_when_they_ran() {
+        let plain = render(&page(), &request(Format::Compact));
+        assert!(!plain.contains("ranked by"), "{plain}");
+        let hybrid = render(
+            &page(),
+            &AnswerRequest {
+                ranked: Some("bm25 + semantic, embedder neural"),
+                ..request(Format::Compact)
+            },
+        );
+        assert!(
+            hybrid.contains("from 'tv-*' (ranked by bm25 + semantic, embedder neural). Cite"),
+            "{hybrid}"
+        );
     }
 }

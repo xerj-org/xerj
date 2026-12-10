@@ -177,8 +177,9 @@ fn label(scope: &str, literal: bool) -> String {
     } else {
         format!(
             "XERJ index search for this request ({scope}). Each file once: `─── path:line`, then \
-             a passage from the index as of its last run; `also:` names more files. Verify with \
-             Read before citing; open files only for what is missing."
+             a passage from the index as of its last run (`[on disk]`: lines read from the file \
+             just now); `also:` names more files. Verify with Read before citing; open files only \
+             for what is missing."
         )
     }
 }

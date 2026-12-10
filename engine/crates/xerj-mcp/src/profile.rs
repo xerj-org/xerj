@@ -284,7 +284,6 @@ pub(crate) fn instructions(all: bool, hub: bool) -> String {
 mod tests {
     use super::*;
 
-
     fn names(specs: &Value) -> Vec<&str> {
         specs
             .as_array()
