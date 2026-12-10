@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agent, bsd, coding-agent queries this for how lambda-symbolics/autolith implements it: Autolith is a self-modifiable general purpose Lisp AI agent (selected work: tests, src/application)",
+ "domain": "an agent working on agent, bsd, coding-agent queries this for how lambda-symbolics/autolith implements it: Autolith is a human-maximalist self-modifiable general purpose Lisp AI agent (selected work: tests, src/application)",
  "repos": [
   {
    "repo": "autolith",

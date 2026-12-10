@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "OPS",
- "domain": "an agent working on ABAP queries this for how brandeis-consulting/abap-prc implements it: The ABAP Processing Center - Implement processes with Monitoring, Error Handling, Notifications and Restart Capabilities (selected work: src/zabap_prc_ac, src, the project root)",
+ "domain": "an agent working on abap, abap-cloud, abapgit queries this for how brandeis-consulting/abap-prc implements it: ABAP Processing Center \u2013 build, run and monitor automated processes and mass processing in ABAP, with error handling, notifications and rest (selected work: src/zabap_prc_ac, src, the project root)",
  "repos": [
   {
    "repo": "abap-prc",
