@@ -2125,6 +2125,18 @@ fn decode_typed_vector_rows_controlled(
                 .map_err(|error| StorageError::Other(anyhow::anyhow!("lz4 decode: {error}")))?;
             parse_typed_vector_reader(raw.as_slice(), num_docs, column_index, checkpoint)
         }
+        // The writer dictionary-encodes a vector column whose packed values
+        // repeat (identical sections, re-indexed copies). Refusing it sent
+        // every such segment to the whole-section stored decode: on a
+        // passage-chunked autoindex segment, gigabytes of parsed documents
+        // to read one vector per row.
+        ColCodec::DictBitpack => dict_typed_rows_controlled(
+            column.payload,
+            num_docs,
+            column_index,
+            checkpoint,
+            xerj_common::packed_f32::json_to_f32_vector,
+        ),
         _ => Ok(Ok(None)),
     }
 }
@@ -2205,6 +2217,13 @@ fn decode_typed_vector_chunk_rows_controlled(
                 .map_err(|error| StorageError::Other(anyhow::anyhow!("lz4 decode: {error}")))?;
             parse_typed_chunk_reader(raw.as_slice(), num_docs, column_index, checkpoint)
         }
+        ColCodec::DictBitpack => dict_typed_rows_controlled(
+            column.payload,
+            num_docs,
+            column_index,
+            checkpoint,
+            json_to_f32_chunks,
+        ),
         _ => Ok(Ok(None)),
     }
 }
@@ -3672,6 +3691,38 @@ fn encode_dict_bitpack(entries: &[serde_json::Value], ids: &[u32], level: i32) -
 }
 
 fn decode_dict_bitpack(payload: &[u8], num_docs: usize) -> Result<Vec<serde_json::Value>> {
+    let DictBitpackParts {
+        entries,
+        ids,
+        null_id,
+    } = decode_dict_bitpack_parts(payload, num_docs)?;
+    let values: Vec<serde_json::Value> = ids
+        .into_iter()
+        .map(|id| {
+            if id == null_id {
+                serde_json::Value::Null
+            } else {
+                entries
+                    .get(id as usize)
+                    .cloned()
+                    .unwrap_or(serde_json::Value::Null)
+            }
+        })
+        .collect();
+    Ok(values)
+}
+
+/// A `DictBitpack` column as its dictionary and per-row entry ids, before
+/// any row is materialised. `null_id` (the dictionary length) marks a null
+/// row; an id past the dictionary reads as null, as in
+/// [`decode_dict_bitpack`].
+struct DictBitpackParts {
+    entries: Vec<serde_json::Value>,
+    ids: Vec<u32>,
+    null_id: u32,
+}
+
+fn decode_dict_bitpack_parts(payload: &[u8], num_docs: usize) -> Result<DictBitpackParts> {
     let mut cur = Cursor::new(payload);
     let dict_count =
         cur.read_u32::<LittleEndian>()
@@ -3738,21 +3789,75 @@ fn decode_dict_bitpack(payload: &[u8], num_docs: usize) -> Result<Vec<serde_json
     )?;
 
     let ids = bitunpack_u32(&packed, bit_width, num_docs);
-    let null_id = dict_count as u32;
-    let values: Vec<serde_json::Value> = ids
-        .into_iter()
-        .map(|id| {
-            if id == null_id {
-                serde_json::Value::Null
-            } else {
-                entries
-                    .get(id as usize)
-                    .cloned()
-                    .unwrap_or(serde_json::Value::Null)
-            }
-        })
-        .collect();
-    Ok(values)
+    Ok(DictBitpackParts {
+        entries,
+        ids,
+        null_id: dict_count as u32,
+    })
+}
+
+/// Typed kNN rows of a `DictBitpack` vector column: each dictionary entry
+/// is converted once by `convert`, and each row clones its entry. A null
+/// row (or a null entry) is `None`. `Ok(Ok(None))` when an entry has a
+/// shape `convert` refuses, exactly like a JSON column with such a row.
+fn dict_typed_rows_controlled<T: Clone>(
+    payload: &[u8],
+    num_docs: usize,
+    column_index: usize,
+    checkpoint: &mut dyn FnMut(StoredDecodeCheckpoint) -> std::ops::ControlFlow<()>,
+    convert: impl Fn(&serde_json::Value) -> Option<T>,
+) -> Result<std::result::Result<Option<Vec<Option<T>>>, ()>> {
+    let DictBitpackParts {
+        entries,
+        ids,
+        null_id,
+    } = decode_dict_bitpack_parts(payload, num_docs)?;
+    let mut typed: Vec<Option<T>> = Vec::with_capacity(entries.len());
+    for entry in &entries {
+        if entry.is_null() {
+            typed.push(None);
+            continue;
+        }
+        match convert(entry) {
+            Some(value) => typed.push(Some(value)),
+            None => return Ok(Ok(None)),
+        }
+    }
+    drop(entries);
+    let mut out = Vec::new();
+    out.try_reserve_exact(num_docs).map_err(|error| {
+        StorageError::Other(anyhow::anyhow!(
+            "cannot reserve {num_docs} dictionary vector rows: {error}"
+        ))
+    })?;
+    for (zero_based_row, id) in ids.into_iter().enumerate() {
+        out.push(if id == null_id {
+            None
+        } else {
+            typed.get(id as usize).cloned().flatten()
+        });
+        let processed = zero_based_row + 1;
+        if processed.is_multiple_of(STORED_DECODE_CHECK_INTERVAL)
+            && checkpoint(StoredDecodeCheckpoint {
+                phase: StoredDecodePhase::Rows,
+                column_index,
+                rows_processed: processed,
+            })
+            .is_break()
+        {
+            return Ok(Err(()));
+        }
+    }
+    Ok(Ok(Some(out)))
+}
+
+/// One stored chunk-vector cell (an array of vectors) as typed vectors.
+fn json_to_f32_chunks(value: &serde_json::Value) -> Option<Vec<Vec<f32>>> {
+    value
+        .as_array()?
+        .iter()
+        .map(xerj_common::packed_f32::json_to_f32_vector)
+        .collect()
 }
 
 fn encode_cross_dep<B: std::borrow::Borrow<serde_json::Value>>(
@@ -5534,6 +5639,77 @@ mod tests {
         };
         assert_eq!(projected.ids, vec![Some("ok".into()), None]);
         assert_eq!(projected.seq_nos, vec![Some(0), None]);
+    }
+
+    /// A dictionary-encoded vector column (the writer picks `DictBitpack`
+    /// when packed vectors repeat) projects like a JSON one. Before this it
+    /// was `UnsupportedVectorShape`, and the exact kNN scan decoded the
+    /// whole stored section of every such segment instead.
+    #[test]
+    fn v2_knn_projection_reads_dictionary_encoded_vectors_and_chunks() {
+        use xerj_common::packed_f32::pack_f32_vector;
+        let a = pack_f32_vector(&[1.0, -0.0]).unwrap();
+        let b = pack_f32_vector(&[0.5, 2.0]).unwrap();
+        let vector_dict = json!([a, b]);
+        // Rows: a, b, null, a, b. Id 2 is the null id (dictionary length).
+        let vector_ids = [0u32, 1, 2, 0, 1];
+        let chunk_dict = json!([[a.clone(), b.clone()], [b], []]);
+        let chunk_ids = [0u32, 1, 3, 0, 2];
+        let encoded = typed_fixture_with_columns(
+            5,
+            ColCodec::DictBitpack,
+            dict_bitpack_with_content_sizes(vector_dict.as_array().unwrap(), &vector_ids),
+            Some((
+                ColCodec::DictBitpack,
+                dict_bitpack_with_content_sizes(chunk_dict.as_array().unwrap(), &chunk_ids),
+            )),
+        );
+        let StoredV2KnnProjectionResult::Projected(projected) =
+            decode_stored_v2_knn_projection(&encoded, "embedding", Some("embedding_chunks"))
+                .unwrap()
+        else {
+            panic!("dictionary-encoded vectors should project");
+        };
+        let va = vec![1.0f32, -0.0];
+        let vb = vec![0.5f32, 2.0];
+        assert_eq!(
+            projected.vectors,
+            vec![
+                Some(va.clone()),
+                Some(vb.clone()),
+                None,
+                Some(va.clone()),
+                Some(vb.clone())
+            ]
+        );
+        assert_eq!(
+            projected.vectors[0].as_ref().unwrap()[1].to_bits(),
+            (-0.0f32).to_bits()
+        );
+        assert_eq!(
+            projected.vector_chunks,
+            Some(vec![
+                Some(vec![va.clone(), vb.clone()]),
+                Some(vec![vb.clone()]),
+                None,
+                Some(vec![va.clone(), vb]),
+                Some(Vec::new()),
+            ])
+        );
+        assert_eq!(projected.ids[4].as_deref(), Some("id-4"));
+
+        // An entry that is not a vector is the same explicit outcome as a
+        // JSON column holding it: the caller reads the stored documents.
+        let bad = typed_fixture_with_columns(
+            2,
+            ColCodec::DictBitpack,
+            dict_bitpack_with_content_sizes(&[json!("not a vector")], &[0, 0]),
+            None,
+        );
+        assert!(matches!(
+            decode_stored_v2_knn_projection(&bad, "embedding", None).unwrap(),
+            StoredV2KnnProjectionResult::UnsupportedVectorShape
+        ));
     }
 
     #[test]

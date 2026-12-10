@@ -1,0 +1,67 @@
+# A `must_not` `range` inside a `should` clause keeps that clause from
+# matching, and so from scoring, the excluded documents on a flushed segment.
+# The FTS projection used to skip the `range` (it has no postings) and leave
+# it to a whole-query membership re-test, which keeps a doc that matches
+# through another `should`, with the excluded clause's boost added. The
+# scores are exact: every clause is a `constant_score`.
+setup:
+  - do:
+      indices.create:
+        index: mn_range_should
+        body:
+          mappings:
+            properties:
+              t: { type: text }
+              n: { type: long }
+  - do:
+      bulk:
+        refresh: true
+        body:
+          - '{"index": {"_index": "mn_range_should", "_id": "big"}}'
+          - '{"t": "alpha beta", "n": 10089}'
+          - '{"index": {"_index": "mn_range_should", "_id": "small"}}'
+          - '{"t": "alpha beta", "n": 5}'
+  - do:
+      indices.flush:
+        index: mn_range_should
+
+---
+"must_not range in a should constant_score":
+  - do:
+      search:
+        index: mn_range_should
+        body:
+          query:
+            bool:
+              should:
+                - { constant_score: { filter: { match: { t: alpha } }, boost: 1 } }
+                - constant_score:
+                    boost: 1000
+                    filter:
+                      bool:
+                        filter: [ { match: { t: beta } } ]
+                        must_not: [ { range: { n: { gt: 8000 } } } ]
+  - match: { hits.total.value: 2 }
+  - match: { hits.hits.0._id: "small" }
+  - match: { hits.hits.0._score: 1001.0 }
+  - match: { hits.hits.1._id: "big" }
+  - match: { hits.hits.1._score: 1.0 }
+
+---
+"exists filter in a should constant_score":
+  - do:
+      search:
+        index: mn_range_should
+        body:
+          query:
+            bool:
+              should:
+                - { constant_score: { filter: { match: { t: alpha } }, boost: 1 } }
+                - constant_score:
+                    boost: 1000
+                    filter:
+                      bool:
+                        filter: [ { match: { t: beta } }, { exists: { field: missing_field } } ]
+  - match: { hits.total.value: 2 }
+  - match: { hits.hits.0._score: 1.0 }
+  - match: { hits.hits.1._score: 1.0 }

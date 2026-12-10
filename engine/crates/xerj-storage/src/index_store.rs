@@ -8040,7 +8040,7 @@ mod tests {
         // A fenced store never deletes bucket objects: the winner's
         // catalogue still names the segment both views share.
         let shared = catalog_ids(&after_a)[0].clone();
-        b.delete_segment_files(&[shared.clone().into()]);
+        b.delete_segment_files(std::slice::from_ref(&shared));
         assert!(
             backend
                 .exists(&crate::bundle::bundle_key(&shared))
