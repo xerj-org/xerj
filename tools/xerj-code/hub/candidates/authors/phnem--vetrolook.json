@@ -8,15 +8,15 @@
   {
    "repo": "VetroLook",
    "url": "https://github.com/Phnem/VetroLook",
-   "sha": "8835c48a29c964452bfa521032046feb74d58628",
-   "licence": "author's permission (LICENSE at pin 8835c48a29c9: NOASSERTION; repository: GPL-3.0)",
+   "sha": "b4aba510d14369b8a3e783f1609d52be87f3d33c",
+   "licence": "author's permission (LICENSE at pin b4aba510d143: NOASSERTION; repository: GPL-3.0)",
    "review": {
     "spdx": "NOASSERTION",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-11-17T23:38Z",
     "consent_receipt": "596319d9ee4a",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-17T23:38Z (receipt 596319d9ee4a); pinned to the default-branch head. LICENSE at pin 8835c48a29c9: NOASSERTION (repository: GPL-3.0); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-17T23:38Z (receipt 596319d9ee4a); pinned to the default-branch head. LICENSE at pin b4aba510d143: NOASSERTION (repository: GPL-3.0); used with the author's permission, with attribution."
    }
   }
  ]

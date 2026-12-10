@@ -8,15 +8,15 @@
   {
    "repo": "f1-championship-calc",
    "url": "https://github.com/kawishbit/f1-championship-calc",
-   "sha": "1ec8804085104694bc0be5831b49ddaf63299249",
-   "licence": "MIT (LICENSE file at pin 1ec880408510, GitHub licence API 2026-11-12)",
+   "sha": "ac3f280e09758e4a89f779504b9eeceb6d72aa9c",
+   "licence": "MIT (LICENSE file at pin ac3f280e0975, GitHub licence API 2026-12-10)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-12T03:38Z",
     "consent_receipt": "88c4c87778bf",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-12T03:38Z (receipt 88c4c87778bf); pinned to the default-branch head. LICENSE file at pin 1ec880408510 detected as MIT by the GitHub licence API on 2026-11-12; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-12T03:38Z (receipt 88c4c87778bf); pinned to the default-branch head. LICENSE file at pin ac3f280e0975 detected as MIT by the GitHub licence API on 2026-12-10; used under that licence with attribution."
    }
   }
  ]

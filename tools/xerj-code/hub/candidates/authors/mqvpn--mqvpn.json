@@ -1,9 +1,9 @@
 {
- "corpus": "mp0rta--mqvpn",
+ "corpus": "mqvpn--mqvpn",
  "cloned_at": null,
  "status": "draft",
  "shelf": "NET",
- "domain": "an agent working on http3, network-programming, quic queries this for how mp0rta/mqvpn implements it: Multipath VPN using MASQUE and Multipath QUIC (selected work: tests, src, src/bind)",
+ "domain": "an agent working on http3, network-programming, quic queries this for how mqvpn/mqvpn implements it: Multipath VPN using MASQUE and Multipath QUIC (selected work: tests, src, src/bind)",
  "repos": [
   {
    "repo": "mqvpn",

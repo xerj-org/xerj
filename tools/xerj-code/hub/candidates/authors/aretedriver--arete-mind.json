@@ -1,9 +1,9 @@
 {
- "corpus": "arete-consortium--animus",
+ "corpus": "aretedriver--arete-mind",
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai, local-first, python queries this for how Arete-Consortium/animus implements it: Personal AI operating environment with evidence-graded maturity, local-first control, and autonomous improvement (selected work: scripts, packages/core, tools)",
+ "domain": "an agent working on ai, local-first, python queries this for how AreteDriver/arete-mind implements it: Arete Mind (formerly Animus) is a local-first AI environment with persistent memory, governed agent workflows, and user control (selected work: scripts, packages/core, tools)",
  "repos": [
   {
    "repo": "animus",

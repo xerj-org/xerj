@@ -8,15 +8,15 @@
   {
    "repo": "rails-ai-bridge",
    "url": "https://github.com/igmarin/rails-ai-bridge",
-   "sha": "6e1239882bf358bff8153b4bb8fe623d44ea9ab2",
-   "licence": "MIT (LICENSE file at pin 6e1239882bf3, GitHub licence API 2026-12-10)",
+   "sha": "52138eba080bbc43f24e5045ee09cffde4bae127",
+   "licence": "MIT (LICENSE file at pin 52138eba080b, GitHub licence API 2026-12-10)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T22:01Z",
     "consent_receipt": "9dc791554eeb",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:01Z (receipt 9dc791554eeb); pinned to the default-branch head. LICENSE file at pin 6e1239882bf3 detected as MIT by the GitHub licence API on 2026-12-10; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:01Z (receipt 9dc791554eeb); pinned to the default-branch head. LICENSE file at pin 52138eba080b detected as MIT by the GitHub licence API on 2026-12-10; used under that licence with attribution."
    }
   }
  ]
