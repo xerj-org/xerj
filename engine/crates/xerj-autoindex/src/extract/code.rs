@@ -30,7 +30,14 @@ use tree_sitter::{Language, Node, Parser, Query, QueryCursor};
 
 /// Whole-file AST extraction budget. Hand-written source can exceed it too;
 /// size is not evidence that a file is generated.
-pub(crate) const CODE_CAP: u64 = 2 << 20;
+///
+/// 8 MiB, raised from 2 MiB (rc.106 retrieval work): this repository's own
+/// `xerj-engine/src/index.rs` (3.66 MB, hand-written) and
+/// `xerj-api/src/es_compat.rs` (2.6 MB) were skipped whole, so `xerj def
+/// HNSW_EF_FLOOR` and every question whose answer lives in them returned
+/// nothing. tree-sitter parses the 3.66 MB file in about a second; the cap
+/// now only bounds runaway generated sources.
+pub(crate) const CODE_CAP: u64 = 8 << 20;
 
 /// The reason a source file over [`CODE_CAP`] is skipped (#2483). It names
 /// the cap and the file's size, says the run is otherwise unaffected, and
@@ -2126,6 +2133,7 @@ const RUST_Q: &str = r#"
 (type_item name: (type_identifier) @type)
 (const_item name: (identifier) @const)
 (static_item name: (identifier) @static)
+(field_declaration name: (field_identifier) @field)
 "#;
 
 // Go's package-level `const`/`var` are anchored to `source_file` on purpose:
@@ -2879,7 +2887,7 @@ mod tests {
         .unwrap();
         assert_eq!(records, 0);
         let reason = stats.refusal.expect("an oversized file names its refusal");
-        assert!(reason.contains("2 MiB code cap"), "{reason}");
+        assert!(reason.contains("8 MiB code cap"), "{reason}");
         assert!(reason.contains(".xerjignore"), "{reason}");
 
         // Under the cap, the same shape is parsed and refuses nothing.
@@ -4180,6 +4188,32 @@ export { type specTypeOnly as Alias, valueStore };
         );
         assert!(has(&s, "LANES", "const"), "got {s:?}");
         assert!(has(&s, "NAME", "const"), "got {s:?}");
+    }
+    /// A named struct field is a declaration agents look up by name: config
+    /// knobs (`wal_max_size_mb`, `retention_days`) are fields of a settings
+    /// struct, and without a field record `xerj_search wal_max_size_mb`
+    /// ranked four reports that merely mention the key above
+    /// `config.rs`'s `pub wal_max_size_mb: u64` (rc.106 rank eval).
+    #[test]
+    fn rust_struct_fields_are_symbols() {
+        let src = "pub struct StorageConfig {\n    /// WAL rollover size.\n    pub wal_max_size_mb: u64,\n    flush_size_mb: u64,\n}\nstruct Tuple(u32);\n";
+        let s = syms("rust", src);
+        assert!(has(&s, "StorageConfig", "struct"), "got {s:?}");
+        assert!(has(&s, "wal_max_size_mb", "field"), "got {s:?}");
+        assert!(has(&s, "flush_size_mb", "field"), "got {s:?}");
+        let d = definitions("src/config.rs", "rust", src);
+        let field = d
+            .iter()
+            .find(|r| r.symbol == "wal_max_size_mb")
+            .expect("a record for the field");
+        assert_eq!(field.line, 3, "{field:?}");
+        assert_eq!(field.kind, "field", "{field:?}");
+        assert!(field.text.contains("pub wal_max_size_mb: u64"), "{field:?}");
+        // A tuple struct's positional fields have no name and stay out.
+        assert!(
+            !d.iter().any(|r| r.kind == "field" && r.symbol.is_empty()),
+            "{d:?}"
+        );
     }
     #[test]
     fn go_const_and_var() {
