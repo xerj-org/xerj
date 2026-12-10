@@ -3338,26 +3338,39 @@ fn run_detached() -> i32 {
 /// process on the signal instead: no panic, no core, and the conventional
 /// 128+13 status that shells report as 141.
 ///
-/// Process-global, so it reaches the server too, where the guarantee is
-/// narrower than the syscall alone would suggest. A plain socket write goes out
-/// as `send()` with `MSG_NOSIGNAL` (`SO_NOSIGPIPE` on macOS) and surfaces
-/// `EPIPE`, but `write_vectored` lowers to `writev()`, which takes no flags
-/// argument and so cannot carry it: a vectored write to an RST-broken socket
-/// under `SIG_DFL` does die on the signal. What protects the server is the
-/// runtime, not the write path — tokio/hyper is readiness-driven, observes the
-/// peer's reset on the read side, and tears the connection down before reaching
-/// a body `writev`. Confirmed empirically under sustained mid-write aborts
-/// (640+ RSTs, none of them signalled us), so it holds for this architecture
-/// rather than for socket writes in general. Its own stdout does change — the
-/// startup banner no longer aborts when the pipe has no reader, but tracing
-/// output, which discards write errors, no longer keeps a server alive past a
-/// vanished stdout either: the next log line terminates it. Supervised
-/// deployments point stdout at a file or `/dev/null` (`brain`'s boot path
-/// included), so in practice this only reaches `xerj | reader-that-leaves`.
+/// Process-global, so it reaches the server's startup too: the banner no
+/// longer aborts when stdout is a pipe without a reader. A node that serves
+/// puts `SIG_IGN` back once its banner is out ([`ignore_sigpipe_while_serving`]):
+/// a plain socket write goes out as `send()` with `MSG_NOSIGNAL`
+/// (`SO_NOSIGPIPE` on macOS) and surfaces `EPIPE`, but `write_vectored` lowers
+/// to `writev()`, which takes no flags argument and so cannot carry it, and
+/// tokio/hyper does not always see the peer's reset on the read side before a
+/// body `writev` (640+ mid-write aborts in one test did not reach it; rc.106
+/// `xerj prefetch` clients leaving at their time budget did, see that
+/// function).
 #[cfg(unix)]
 fn restore_default_sigpipe() {
     unsafe {
         libc::signal(libc::SIGPIPE, libc::SIG_DFL);
+    }
+}
+
+/// Ignore SIGPIPE from the moment the node serves: a client that leaves must
+/// never end it. Under [`restore_default_sigpipe`]'s `SIG_DFL`, a response
+/// `writev()` to a connection the client has reset raises SIGPIPE and the
+/// kernel ends the process without a log line. On rc.106 that happened to a
+/// node serving `xerj prefetch` clients that exit at their time budget with a
+/// request in flight (the candidate-2 client abandons the slower of two racing
+/// searches): exit status 141 twice under a paired benchmark and once in ~100
+/// calls of a tight-budget loop, on a node whose answer-lines read had become
+/// fast enough to be mid-write when the client left. With `SIG_IGN` the write
+/// returns `EPIPE` and hyper closes that one connection. Stdout writes are
+/// unaffected: `println!` here discards errors (top of this file) and tracing
+/// does too, so a vanished stdout loses lines instead of the node.
+#[cfg(unix)]
+fn ignore_sigpipe_while_serving() {
+    unsafe {
+        libc::signal(libc::SIGPIPE, libc::SIG_IGN);
     }
 }
 
@@ -4056,7 +4069,10 @@ mod neural_startup_tests {
         assert!(super::auto_neural_enabled(Some("1")));
         assert!(super::auto_neural_enabled(Some("yes")));
         for off in ["0", "false", "OFF", " no "] {
-            assert!(!super::auto_neural_enabled(Some(off)), "{off:?} must turn it off");
+            assert!(
+                !super::auto_neural_enabled(Some(off)),
+                "{off:?} must turn it off"
+            );
         }
     }
 
@@ -5947,6 +5963,8 @@ async fn async_main() -> Result<()> {
     let startup_ms = startup_start.elapsed().as_millis();
     info!("startup complete in {}ms", startup_ms);
     print_banner(&cfg, &bound, startup_ms, &data_dir_report);
+    #[cfg(unix)]
+    ignore_sigpipe_while_serving();
 
     // 12. Background flush timer
     let flusher = storage_available.then(|| {
