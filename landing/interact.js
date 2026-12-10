@@ -2,122 +2,179 @@
    Loaded at end of every marketing page. Vanilla — no framework. */
 (function () {
   'use strict';
-  const $  = (sel, root) => (root || document).querySelector(sel);
-  const $$ = (sel, root) => [...(root || document).querySelectorAll(sel)];
+
+  const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+  const esc = s => (window.CSS && CSS.escape ? CSS.escape(s) : s);
 
   /* ---------- theme toggle ---------- */
+  const THEME_KEY = 'xerj-theme';
   const root = document.documentElement;
-  $$('[data-theme]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const t = btn.getAttribute('data-theme');
-      if (!t || !btn.tagName || btn.tagName.toLowerCase() !== 'button') return;
-      root.setAttribute('data-theme', t);
-      $$('[data-theme]').forEach(b => b.classList.toggle('active', b.getAttribute('data-theme') === t));
+  const themeBtns = $$('button[data-theme]');
+
+  const applyTheme = (theme, persist = true) => {
+    if (!theme) return;
+    root.setAttribute('data-theme', theme);
+    themeBtns.forEach(btn => {
+      const active = btn.getAttribute('data-theme') === theme;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
     });
-  });
+    if (persist) {
+      try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
+    }
+  };
+
+  if (themeBtns.length) {
+    let initial = root.getAttribute('data-theme');
+    try { initial = localStorage.getItem(THEME_KEY) || initial; } catch (_) {}
+    if (initial) applyTheme(initial, false);
+
+    themeBtns.forEach(btn => {
+      btn.addEventListener('click', () => applyTheme(btn.getAttribute('data-theme')));
+    });
+  }
 
   /* ---------- copyable agent prompts and commands ---------- */
-  /* Reuses the homepage contract:
-       <button type="button" class="prompt-copy" data-copy="...">COPY THE PROMPT</button>
-     The value is read from the attribute so HTML-escaped quotes are restored
-     before it reaches the clipboard. */
+  const fallbackCopy = text => {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none';
+    document.body.appendChild(ta);
+    ta.select();
+    let copied = false;
+    try { copied = document.execCommand('copy'); } catch (_) {}
+    ta.remove();
+    return copied;
+  };
+
   $$('[data-copy]').forEach(btn => {
     const label = btn.textContent;
     let resetTimer;
+
+    const done = copied => {
+      clearTimeout(resetTimer);
+      btn.textContent = copied ? 'COPIED' : 'COPY FAILED';
+      btn.classList.toggle('is-copied', copied);
+      btn.classList.toggle('is-error', !copied);
+      resetTimer = setTimeout(() => {
+        btn.textContent = label;
+        btn.classList.remove('is-copied', 'is-error');
+      }, 1400);
+    };
+
     btn.addEventListener('click', () => {
-      const text = btn.getAttribute('data-copy');
-      const done = copied => {
-        clearTimeout(resetTimer);
-        btn.textContent = copied ? 'COPIED' : 'COPY FAILED';
-        resetTimer = setTimeout(() => { btn.textContent = label; }, 1400);
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => done(true), () => done(false));
+      const text = btn.getAttribute('data-copy') ?? '';
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => done(true))
+          .catch(() => done(fallbackCopy(text)));
       } else {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.setAttribute('readonly', '');
-        ta.style.position = 'absolute';
-        ta.style.left = '-9999px';
-        document.body.appendChild(ta);
-        ta.select();
-        let copied = false;
-        try { copied = document.execCommand('copy'); } catch (_) {}
-        document.body.removeChild(ta);
-        done(copied);
+        done(fallbackCopy(text));
       }
     });
   });
 
   /* ---------- chip filters ---------- */
-  /* Markup contract:
-       <div class="chips" data-filter="{group}">
-         <button class="chip active" data-value="all">ALL</button>
-         <button class="chip" data-value="finserv">FINSERV</button>
-         ...
-       </div>
-       <div data-filterable="{group}" data-tags="finserv healthcare">...</div>
-     Clicking a chip sets that value active; items NOT matching the selected value
-     get .dim (opacity 0.25, pointer-events none). "all" clears filters. */
   $$('.chips[data-filter]').forEach(group => {
-    const name = group.getAttribute('data-filter');
+    const name  = esc(group.getAttribute('data-filter'));
+    const chips = $$('.chip', group);
+    const items = $$(`[data-filterable="${name}"]`).map(el => ({
+      el,
+      tags: (el.getAttribute('data-tags') || '').split(/\s+/).filter(Boolean),
+    }));
+
+    chips.forEach(c => c.setAttribute('aria-pressed', String(c.classList.contains('active'))));
+
     group.addEventListener('click', e => {
       const chip = e.target.closest('.chip');
-      if (!chip) return;
-      $$('.chip', group).forEach(c => c.classList.remove('active'));
-      chip.classList.add('active');
+      if (!chip || !group.contains(chip)) return;
+
       const value = chip.getAttribute('data-value');
-      $$(`[data-filterable="${name}"]`).forEach(item => {
-        const tags = (item.getAttribute('data-tags') || '').split(/\s+/);
+      chips.forEach(c => {
+        const active = c === chip;
+        c.classList.toggle('active', active);
+        c.setAttribute('aria-pressed', String(active));
+      });
+
+      items.forEach(({ el, tags }) => {
         const match = value === 'all' || tags.includes(value);
-        item.classList.toggle('dim', !match);
+        el.classList.toggle('dim', !match);
+        el.inert = !match;
       });
     });
   });
 
   /* ---------- tabs / panes ---------- */
-  /* Markup contract:
-       <div class="tabs" data-tabs="{group}">
-         <button class="tab active" data-pane="single">SINGLE</button>
-         <button class="tab" data-pane="ha">HA</button>
-       </div>
-       <div class="pane active" data-pane="single" data-group="{group}">...</div>
-       <div class="pane"        data-pane="ha"     data-group="{group}">...</div> */
   $$('.tabs[data-tabs]').forEach(group => {
-    const name = group.getAttribute('data-tabs');
-    group.addEventListener('click', e => {
-      const tab = e.target.closest('.tab');
-      if (!tab) return;
-      $$('.tab', group).forEach(t => t.classList.remove('active'));
-      tab.classList.add('active');
+    const name  = esc(group.getAttribute('data-tabs'));
+    const tabs  = $$('.tab', group);
+    const panes = $$(`.pane[data-group="${name}"]`);
+
+    const activate = tab => {
       const paneId = tab.getAttribute('data-pane');
-      $$(`.pane[data-group="${name}"]`).forEach(p => {
+      tabs.forEach(t => {
+        const active = t === tab;
+        t.classList.toggle('active', active);
+        t.setAttribute('aria-selected', String(active));
+      });
+      panes.forEach(p => {
         p.classList.toggle('active', p.getAttribute('data-pane') === paneId);
       });
+    };
+
+    tabs.forEach(t => t.setAttribute('aria-selected', String(t.classList.contains('active'))));
+
+    group.addEventListener('click', e => {
+      const tab = e.target.closest('.tab');
+      if (tab && group.contains(tab)) activate(tab);
+    });
+
+    group.addEventListener('keydown', e => {
+      const idx = tabs.indexOf(e.target.closest('.tab'));
+      if (idx === -1) return;
+
+      const moves = {
+        ArrowRight: (idx + 1) % tabs.length,
+        ArrowLeft:  (idx - 1 + tabs.length) % tabs.length,
+        Home:       0,
+        End:        tabs.length - 1,
+      };
+      if (!(e.key in moves)) return;
+
+      e.preventDefault();
+      const next = tabs[moves[e.key]];
+      next.focus();
+      activate(next);
     });
   });
 
   /* ---------- sliders (cost-savings, catalog-scale) ---------- */
-  /* Markup contract:
-       <input type="range" data-slider="corpus" min="1" max="10" value="5"
-              data-format="{value}M events">
-       <span data-slider-out="corpus"></span>
-       <div data-slider-update="corpus" data-at-1="..." data-at-5="..." data-at-10="...">
-       The output element reflects the slider value with formatting.
-       Any element with data-slider-update matching the slider name will
-       swap its innerHTML for its data-at-{value} attribute. */
   $$('input[type="range"][data-slider]').forEach(slider => {
-    const name = slider.getAttribute('data-slider');
-    const fmt  = slider.getAttribute('data-format') || '{value}';
-    const out  = $$(`[data-slider-out="${name}"]`);
+    const name    = esc(slider.getAttribute('data-slider'));
+    const fmt     = slider.getAttribute('data-format') || '{value}';
+    const outputs = $$(`[data-slider-out="${name}"]`);
+    const targets = $$(`[data-slider-update="${name}"]`);
+    const min     = Number(slider.min || 0);
+    const max     = Number(slider.max || 100);
+
     const update = () => {
       const v = slider.value;
-      out.forEach(o => o.textContent = fmt.replace('{value}', v));
-      $$(`[data-slider-update="${name}"]`).forEach(target => {
+      const pct = max > min ? ((Number(v) - min) / (max - min)) * 100 : 0;
+      slider.style.setProperty('--slider-pct', `${pct}%`);
+
+      const formatted = fmt.replaceAll('{value}', v);
+      outputs.forEach(o => { o.textContent = formatted; });
+
+      targets.forEach(target => {
         const at = target.getAttribute('data-at-' + v);
-        if (at != null) target.innerHTML = at;
+        if (at !== null && target._lastAt !== at) {
+          target.innerHTML = at;
+          target._lastAt = at;
+        }
       });
     };
+
     slider.addEventListener('input', update);
     update();
   });
