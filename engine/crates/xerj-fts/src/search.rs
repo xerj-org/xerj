@@ -491,6 +491,38 @@ impl DocScoresQuery {
     }
 }
 
+/// A match set the CALLER answers per document (the engine's doc-values
+/// columns: a numeric `range`, an `exists`), instead of through the term
+/// dictionary.
+///
+/// Unlike [`DocScoresQuery`], the set is not materialised up front.
+/// [`FtsSearcher`]'s `bool` executor tests it only against the documents
+/// its other required clauses already admitted, so a `range start_line <= 40`
+/// beside a `term` on one file path costs one lookup per document of that
+/// file, not one per document of the segment. Only when nothing else bounds
+/// the clause (a bool with no other required clause, a `should` with no
+/// required clause beside it, a bare leaf) does it enumerate
+/// [`DocPredicate::doc_ids`].
+///
+/// Contract for the implementor: `matches(d)` is true exactly for the ids
+/// `doc_ids()` returns, both in this segment's stored positions, liveness
+/// not applied (the engine filters tombstones at materialisation, as for
+/// every other leaf).
+pub trait DocPredicate: Send + Sync + std::fmt::Debug {
+    /// Does stored position `doc_id` match?
+    fn matches(&self, doc_id: u32) -> bool;
+    /// Every matching stored position, ascending.
+    fn doc_ids(&self) -> Vec<u32>;
+}
+
+/// See [`DocPredicate`]. Every match scores `score` (ES scores a `range` or
+/// `exists` as its `boost`, a constant).
+#[derive(Debug, Clone)]
+pub struct PredicateQuery {
+    pub predicate: Arc<dyn DocPredicate>,
+    pub score: f32,
+}
+
 /// ES `constant_score`: the docs `query` matches, each scored exactly
 /// `score` (the wrapper's `boost`). The inner query's own score is dropped.
 ///
@@ -520,6 +552,9 @@ pub enum Query {
     DocScores(DocScoresQuery),
     /// See [`ConstantScoreQuery`].
     ConstantScore(Box<ConstantScoreQuery>),
+    /// See [`PredicateQuery`]. Engine-built per segment, never serialised.
+    #[serde(skip)]
+    Predicate(PredicateQuery),
 }
 
 // ── FtsSearcher ───────────────────────────────────────────────────────────────
@@ -940,6 +975,18 @@ impl FtsSearcher {
                     explanation: None,
                 })
                 .collect()),
+            // A predicate on its own enumerates its set; inside a `bool`
+            // with another required clause `execute_bool` only tests it.
+            Query::Predicate(pq) => Ok(pq
+                .predicate
+                .doc_ids()
+                .into_iter()
+                .map(|doc_id| ScoredHit {
+                    doc_id,
+                    score: pq.score,
+                    explanation: None,
+                })
+                .collect()),
             // #2654: match with the inner query, score every match `score`.
             Query::ConstantScore(cq) => {
                 let mut hits = self.execute(&cq.query, false)?;
@@ -1240,18 +1287,14 @@ impl FtsSearcher {
         // materialise-then-filter walk a multi-second uninterruptible unit.
         let mut out: Vec<String> = Vec::new();
         let mut seen = 0usize;
-        self.reader.for_each_term(field, |t| {
+        // Only the contiguous run of terms sharing the prefix is visited.
+        self.reader.for_each_term_with_prefix(field, prefix, |t| {
             seen += 1;
             if seen & 1023 == 0 && self.deadline_hit() {
                 return false;
             }
-            if t.starts_with(prefix) {
-                out.push(t.to_owned());
-                if out.len() >= max {
-                    return false;
-                }
-            }
-            true
+            out.push(t.to_owned());
+            out.len() < max
         });
         out
     }
@@ -1493,57 +1536,96 @@ impl FtsSearcher {
         // subset of the true answer — safe. Abandoning a `must` or `must_not`
         // clause would RELAX the query and admit documents it excludes, so
         // those bail the whole bool to an empty result instead.
+        // `DocPredicate` leaves (doc-values `range` / `exists`) are only
+        // TESTED against the documents the other required clauses admit,
+        // never enumerated, when such a clause exists. With every required
+        // clause a predicate, the first one enumerates (the "driver") and
+        // the rest are tested against it. A `should` predicate is tested
+        // when a required clause bounds the bool, a `must_not` one always.
+        let is_pred = |q: &Query| matches!(q, Query::Predicate(_));
+        let has_required = !bq.must.is_empty() || !bq.filter.is_empty();
+        let materialized_required = bq.must.iter().chain(bq.filter.iter()).any(|q| !is_pred(q));
+        // (in `must`, index) of the driver predicate.
+        let driver: Option<(bool, usize)> = if has_required && !materialized_required {
+            if bq.must.is_empty() {
+                Some((false, 0))
+            } else {
+                Some((true, 0))
+            }
+        } else {
+            None
+        };
+        let defer_must = |i: usize| is_pred(&bq.must[i]) && driver != Some((true, i));
+        let defer_filter = |i: usize| is_pred(&bq.filter[i]) && driver != Some((false, i));
+        let defer_should = |i: usize| has_required && is_pred(&bq.should[i]);
+        let defer_must_not = |i: usize| is_pred(&bq.must_not[i]);
+
         let mut clauses_run: usize = 0;
-        let mut run_clauses =
-            |slice: &[Query], partial_ok: bool| -> Result<Option<Vec<Vec<ScoredHit>>>> {
-                let mut out = Vec::with_capacity(slice.len());
-                for q in slice {
-                    // Poll every 64 clauses: one clause is a postings decode,
-                    // orders of magnitude coarser than the per-term probes the
-                    // expansion loops poll every 1 024 of.
-                    if clauses_run & 63 == 0 && self.deadline_hit() {
-                        return Ok(if partial_ok { Some(out) } else { None });
-                    }
-                    clauses_run += 1;
-                    out.push(self.execute(q, explain)?);
+        // `None` in the output marks a deferred predicate clause.
+        type ClauseHits = Vec<Option<Vec<ScoredHit>>>;
+        let mut run_clauses = |slice: &[Query],
+                               defer: &dyn Fn(usize) -> bool,
+                               partial_ok: bool|
+         -> Result<Option<ClauseHits>> {
+            let mut out = Vec::with_capacity(slice.len());
+            for (i, q) in slice.iter().enumerate() {
+                if defer(i) {
+                    out.push(None);
+                    continue;
                 }
-                Ok(Some(out))
-            };
-        let Some(must_hits) = run_clauses(&bq.must, false)? else {
+                // Poll every 64 clauses: one clause is a postings decode,
+                // orders of magnitude coarser than the per-term probes the
+                // expansion loops poll every 1 024 of.
+                if clauses_run & 63 == 0 && self.deadline_hit() {
+                    return Ok(if partial_ok { Some(out) } else { None });
+                }
+                clauses_run += 1;
+                out.push(Some(self.execute(q, explain)?));
+            }
+            Ok(Some(out))
+        };
+        let Some(must_hits) = run_clauses(&bq.must, &defer_must, false)? else {
             return Ok(Vec::new());
         };
         // `filter` narrows exactly like `must` (partial_ok = false for the
         // same reason: dropping one would RELAX the query).
-        let Some(filter_hits) = run_clauses(&bq.filter, false)? else {
+        let Some(filter_hits) = run_clauses(&bq.filter, &defer_filter, false)? else {
             return Ok(Vec::new());
         };
-        let Some(should_hits) = run_clauses(&bq.should, true)? else {
+        let Some(should_hits) = run_clauses(&bq.should, &defer_should, true)? else {
             return Ok(Vec::new());
         };
-        let Some(must_not_hits) = run_clauses(&bq.must_not, false)? else {
+        let Some(must_not_hits) = run_clauses(&bq.must_not, &defer_must_not, false)? else {
             return Ok(Vec::new());
         };
 
         // Build must_not doc_id set
         let must_not_docs: rustc_hash::FxHashSet<u32> = must_not_hits
             .iter()
+            .flatten()
             .flat_map(|hits| hits.iter().map(|h| h.doc_id))
+            .collect();
+        let must_not_preds: Vec<&PredicateQuery> = bq
+            .must_not
+            .iter()
+            .zip(&must_not_hits)
+            .filter_map(|(q, h)| match (q, h) {
+                (Query::Predicate(p), None) => Some(p),
+                _ => None,
+            })
             .collect();
 
         // Intersect must clauses
         let mut candidate_docs: Option<rustc_hash::FxHashSet<u32>> = None;
         let mut score_map: rustc_hash::FxHashMap<u32, f32> = rustc_hash::FxHashMap::default();
 
-        for must_result in &must_hits {
+        for must_result in must_hits.iter().flatten() {
             let doc_set: rustc_hash::FxHashSet<u32> =
                 must_result.iter().map(|h| h.doc_id).collect();
             candidate_docs = Some(match candidate_docs {
                 None => doc_set,
                 Some(prev) => prev.intersection(&doc_set).copied().collect(),
             });
-            for hit in must_result {
-                *score_map.entry(hit.doc_id).or_insert(0.0) += hit.score;
-            }
         }
 
         // Intersect filter clauses — membership ONLY.  Lucene builds a FILTER
@@ -1552,7 +1634,7 @@ impl FtsSearcher {
         // BooleanClause.java:84-87), so a filter is structurally incapable of
         // contributing to the score; there is nothing to add and then
         // subtract.  Deliberately no `score_map` update below (#361).
-        for filter_result in &filter_hits {
+        for filter_result in filter_hits.iter().flatten() {
             let doc_set: rustc_hash::FxHashSet<u32> =
                 filter_result.iter().map(|h| h.doc_id).collect();
             candidate_docs = Some(match candidate_docs {
@@ -1561,28 +1643,73 @@ impl FtsSearcher {
             });
         }
 
+        // Deferred required predicates: test the admitted documents only.
+        if let Some(c) = candidate_docs.as_mut() {
+            let deferred = bq
+                .must
+                .iter()
+                .zip(&must_hits)
+                .chain(bq.filter.iter().zip(&filter_hits));
+            for (q, hits) in deferred {
+                if let (Query::Predicate(p), None) = (q, hits) {
+                    c.retain(|d| p.predicate.matches(*d));
+                }
+            }
+        }
+
+        // `must` scores, summed per document in clause order (a deferred
+        // predicate adds its constant to every admitted document).
+        for (q, hits) in bq.must.iter().zip(&must_hits) {
+            match (q, hits) {
+                (_, Some(must_result)) => {
+                    for hit in must_result {
+                        *score_map.entry(hit.doc_id).or_insert(0.0) += hit.score;
+                    }
+                }
+                (Query::Predicate(p), None) => {
+                    for &d in candidate_docs.iter().flatten() {
+                        *score_map.entry(d).or_insert(0.0) += p.score;
+                    }
+                }
+                (_, None) => {}
+            }
+        }
+
         // Should clauses: track per-doc match count and scores
         let mut should_match_count: rustc_hash::FxHashMap<u32, u32> =
             rustc_hash::FxHashMap::default();
         // A doc outside the required set (must ∩ filter) can never be a hit,
         // so it is not counted or scored: with a narrow filter beside a
         // common `should` term this skips most of the map work (#3518).
-        for should_result in &should_hits {
-            for hit in should_result {
-                if candidate_docs
-                    .as_ref()
-                    .is_some_and(|c| !c.contains(&hit.doc_id))
-                {
-                    continue;
+        for (q, hits) in bq.should.iter().zip(&should_hits) {
+            match (q, hits) {
+                (_, Some(should_result)) => {
+                    for hit in should_result {
+                        if candidate_docs
+                            .as_ref()
+                            .is_some_and(|c| !c.contains(&hit.doc_id))
+                        {
+                            continue;
+                        }
+                        *should_match_count.entry(hit.doc_id).or_insert(0) += 1;
+                        *score_map.entry(hit.doc_id).or_insert(0.0) += hit.score;
+                    }
                 }
-                *should_match_count.entry(hit.doc_id).or_insert(0) += 1;
-                *score_map.entry(hit.doc_id).or_insert(0.0) += hit.score;
+                (Query::Predicate(p), None) => {
+                    for &d in candidate_docs.iter().flatten() {
+                        if p.predicate.matches(d) {
+                            *should_match_count.entry(d).or_insert(0) += 1;
+                            *score_map.entry(d).or_insert(0.0) += p.score;
+                        }
+                    }
+                }
+                (_, None) => {}
             }
         }
 
         // If no REQUIRED clauses at all (must ∪ filter), the candidate set is
         // the union of should docs.
-        if bq.must.is_empty() && bq.filter.is_empty() {
+        if !has_required {
             candidate_docs = Some(should_match_count.keys().copied().collect());
         }
 
@@ -1600,6 +1727,7 @@ impl FtsSearcher {
         let hits = candidates
             .into_iter()
             .filter(|doc_id| !must_not_docs.contains(doc_id))
+            .filter(|doc_id| !must_not_preds.iter().any(|p| p.predicate.matches(*doc_id)))
             .filter(|doc_id| {
                 // Check min_should_match
                 let matched_should = should_match_count.get(doc_id).copied().unwrap_or(0);
@@ -2258,6 +2386,124 @@ mod tests {
             !hits.is_empty(),
             "prefix 'la' should match docs containing 'lazy'"
         );
+    }
+
+    /// A `DocPredicate` leaf answers exactly like the same set materialised
+    /// as a `DocScores` leaf, in every `bool` position: deferred (tested
+    /// against the other required clauses), as the driver of a bool with no
+    /// other required clause, as a `should` with and without a required
+    /// clause beside it, and in `must_not`.
+    #[test]
+    fn predicate_leaf_matches_materialised_doc_set_in_every_position() {
+        #[derive(Debug)]
+        struct SetPred(Vec<u32>);
+        impl DocPredicate for SetPred {
+            fn matches(&self, doc_id: u32) -> bool {
+                self.0.contains(&doc_id)
+            }
+            fn doc_ids(&self) -> Vec<u32> {
+                self.0.clone()
+            }
+        }
+        let dir = TempDir::new().unwrap();
+        let searcher = setup_searcher(dir.path());
+        let set = vec![0u32, 2, 3];
+        let pred = |score: f32| {
+            Query::Predicate(PredicateQuery {
+                predicate: Arc::new(SetPred(set.clone())),
+                score,
+            })
+        };
+        let docs = |score: f32| {
+            Query::DocScores(DocScoresQuery::new(
+                set.iter().map(|&d| (d, score)).collect(),
+            ))
+        };
+        let fox = || Query::Term(TermQuery::new("body", "fox"));
+        let lazy = || Query::Term(TermQuery::new("body", "lazy"));
+        type Shape = fn(Query, Query, Query) -> BoolQuery;
+        let shapes: Vec<(&str, Shape)> = vec![
+            ("filter beside must", |p, a, _| {
+                BoolQuery::new().must(a).filter(p)
+            }),
+            ("must beside must", |p, a, b| {
+                BoolQuery::new().must(a).must(p).must(b)
+            }),
+            ("filter only", |p, _, _| BoolQuery::new().filter(p)),
+            ("two filters, no postings", |p, _, _| {
+                let q = p.clone();
+                BoolQuery::new().filter(p).filter(q)
+            }),
+            ("must only, should beside", |p, a, _| {
+                BoolQuery::new().must(p).should(a)
+            }),
+            ("should beside filter", |p, a, b| {
+                BoolQuery::new().filter(a).should(p).should(b)
+            }),
+            ("should, no required", |p, a, _| {
+                BoolQuery::new().should(a).should(p)
+            }),
+            ("should msm 2", |p, a, b| {
+                BoolQuery::new()
+                    .should(a)
+                    .should(p)
+                    .should(b)
+                    .min_should_match(2)
+            }),
+            ("must_not", |p, a, b| {
+                BoolQuery::new().should(a).should(b).must_not(p)
+            }),
+            ("nested", |p, a, b| {
+                BoolQuery::new()
+                    .should(Query::Bool(Box::new(BoolQuery::new().filter(a).filter(p))))
+                    .should(b)
+            }),
+        ];
+        for (name, shape) in shapes {
+            let with_pred = Query::Bool(Box::new(shape(pred(1.5), fox(), lazy())));
+            let with_docs = Query::Bool(Box::new(shape(docs(1.5), fox(), lazy())));
+            let mut got = searcher.search(&with_pred, 100, false).unwrap();
+            let mut want = searcher.search(&with_docs, 100, false).unwrap();
+            got.sort_by_key(|h| h.doc_id);
+            want.sort_by_key(|h| h.doc_id);
+            let pairs = |v: &[ScoredHit]| v.iter().map(|h| (h.doc_id, h.score)).collect::<Vec<_>>();
+            assert_eq!(pairs(&got), pairs(&want), "{name}");
+        }
+    }
+
+    /// The prefix walk visits exactly the terms the full dictionary walk
+    /// filtered by `starts_with` keeps, in the same order.
+    #[test]
+    fn prefix_range_walk_equals_filtered_full_walk() {
+        let dir = TempDir::new().unwrap();
+        let searcher = setup_searcher(dir.path());
+        let mut all = Vec::new();
+        searcher.reader.for_each_term("body", |t| {
+            all.push(t.to_owned());
+            true
+        });
+        assert!(all.len() > 5);
+        for prefix in ["", "l", "la", "lazy", "lazyz", "q", "zzzz", "\u{e9}", "0"] {
+            let want: Vec<String> = all
+                .iter()
+                .filter(|t| t.starts_with(prefix))
+                .cloned()
+                .collect();
+            assert_eq!(
+                searcher.expand_prefix("body", prefix, usize::MAX),
+                want,
+                "{prefix:?}"
+            );
+            let capped = searcher.expand_prefix("body", prefix, 1);
+            assert_eq!(
+                capped,
+                want.iter().take(1).cloned().collect::<Vec<_>>(),
+                "{prefix:?} cap 1"
+            );
+        }
+        assert!(searcher
+            .expand_prefix("missing_field", "a", usize::MAX)
+            .is_empty());
     }
 
     #[test]

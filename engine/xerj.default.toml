@@ -301,9 +301,9 @@ enabled = true
 # Zstandard effort level, applied when segments are re-encoded AT MERGE.
 #
 #   "fast"     — Zstd level 1. Fastest encode, loosest ratio.
-#   "balanced" — Zstd level 3. Recommended for most workloads.
+#   "balanced" — Zstd level 3. The default through rc.105.
 #   "best"     — Zstd level 6. Tightest measured ratio per byte of decode
-#                window. Best for cold storage or archival indexes.
+#                window. The default since rc.106.
 #
 # Flush ignores this and always writes level 3. Flush is the back-pressure-
 # critical bound on sustained ingest: raising its level to 19 once collapsed
@@ -315,7 +315,7 @@ enabled = true
 # it to data already on disk, re-merge: POST /{index}/_forcemerge. Segments
 # written at different levels coexist — zstd decode does not consult the level
 # a payload was written at, so no migration or reindex is needed.
-level = "balanced"
+level = "best"
 
 # ACCEPTED BUT NOT WIRED. The stored codec is columnar over the whole segment
 # section rather than blocked by document count, so there is no doc-block for

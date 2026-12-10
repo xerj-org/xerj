@@ -1194,7 +1194,8 @@ pub struct CompressionConfig {
     /// paths. Setting `false` warns at startup — see
     /// [`CompressionConfig::dormant_overrides`].
     pub enabled: bool,
-    /// Compression level: `"fast"`, `"balanced"`, or `"best"` (default: `"balanced"`).
+    /// Compression level: `"fast"`, `"balanced"`, or `"best"` (default: `"best"`
+    /// since rc.106; it was `"balanced"` through rc.105).
     ///
     /// Selects the Zstandard effort level used to re-encode a segment's
     /// durable artifacts **at merge time**. See [`CompressionLevel`] for the
@@ -1215,7 +1216,10 @@ impl Default for CompressionConfig {
     fn default() -> Self {
         Self {
             enabled: true,
-            level: CompressionLevel::Balanced,
+            // rc.106: merge re-encodes at the tightest measured level by
+            // default. Flush is unaffected (pinned at level 3, see
+            // [`CompressionLevel`]), so ingest throughput does not move.
+            level: CompressionLevel::Best,
             block_size_docs: 128,
         }
     }
@@ -4008,14 +4012,14 @@ mod tests {
         assert_eq!(CompressionLevel::Balanced.zstd_level(), 3);
         assert_eq!(CompressionLevel::Best.zstd_level(), 6);
 
-        // The default must stay byte-for-byte what flush already writes, so
-        // that adopting this build changes nothing for an operator who never
-        // touched the section.
+        // rc.106: the default merge level is "best" (zstd 6). Flush stays
+        // pinned at 3 independently of this setting.
         assert_eq!(
-            CompressionConfig::default().level.zstd_level(),
-            3,
-            "the default level must equal the pinned flush level"
+            CompressionConfig::default().level,
+            CompressionLevel::Best,
+            "the default merge level is the tightest measured level"
         );
+        assert_eq!(CompressionConfig::default().level.zstd_level(), 6);
     }
 
     #[test]

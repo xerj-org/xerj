@@ -428,16 +428,34 @@ pub fn coverage_match_clauses(query: &str, fields: &[String]) -> Vec<Value> {
 }
 
 /// The text an exact-phrase content clause matches, or `None` when the query
-/// is a single token.
+/// is a single token the analyzer keeps whole.
 ///
 /// This is the trimmed query as typed, not [`normalize_code_search_query`]'s
 /// output: dropping glue words or duplicate tokens from a pasted error
 /// message would turn it into a phrase the file does not contain. A single
 /// token is left to the existing clauses — as a phrase it scores the same
-/// documents as the `multi_match` and would only inflate them.
+/// documents as the `multi_match` and would only inflate them — unless it is
+/// hyphen- or slash-joined words ([`splits_into_words`]).
 pub fn exact_phrase_query(query: &str) -> Option<&str> {
     let trimmed = query.trim();
-    trimmed.split_whitespace().nth(1).map(|_| trimmed)
+    if trimmed.split_whitespace().nth(1).is_some() || splits_into_words(trimmed) {
+        return Some(trimmed);
+    }
+    None
+}
+
+/// One whitespace token the standard analyzer still cuts into several words:
+/// letters or digits joined by `-` or `/` (`timeout-minutes`,
+/// `read-under-write`, `client/server`). As bag-of-words those parts match
+/// any text holding both words anywhere; the phrase clause ranks the text
+/// that has them side by side, which is what the hyphenated term means.
+fn splits_into_words(token: &str) -> bool {
+    let b = token.as_bytes();
+    (1..b.len().saturating_sub(1)).any(|i| {
+        matches!(b[i], b'-' | b'/')
+            && b[i - 1].is_ascii_alphanumeric()
+            && b[i + 1].is_ascii_alphanumeric()
+    })
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1050,6 +1068,32 @@ pub fn code_symbol_fields_absent(mapped: Option<&BTreeSet<String>>) -> bool {
     }
 }
 
+/// True when the target is a source-code corpus, so the code-corpus passes
+/// apply: the test/example penalty, the definition passes, and the
+/// code-shaped field list (no `impl` prose leg).
+///
+/// The evidence is `defs`, which only the code extractor writes (a file
+/// whose grammar captured at least one declaration). `name` and `code` alone
+/// are not evidence: they are ordinary data-field names. rc.106 rank eval:
+/// one JSONL dataset with a `name` column
+/// (`corp-docs-research-llms-txt-manifest`) made a 21-index Markdown corpus
+/// "code", so its Markdown `impl` sections were never searched and the
+/// test-path penalty ran on prose.
+///
+/// The coverage tiers keep their historical gate
+/// ([`code_symbol_fields_absent`]): measured on the same corpus, dropping
+/// them as well moved 8 of 54 docs queries down (top-3 29 -> 25), keeping
+/// them moved none down.
+///
+/// An unreadable mapping (`None`) or an empty union keeps the historical
+/// code-shaped behavior, like [`field_mapped`].
+pub fn is_code_corpus(mapped: Option<&BTreeSet<String>>) -> bool {
+    match mapped {
+        Some(set) if !set.is_empty() => set.contains("defs"),
+        _ => true,
+    }
+}
+
 /// `preferred` entries whose base field is mapped, then `extras` (bare names).
 ///
 /// `prose_beside_code`: also name `text` and `message` when a code field is
@@ -1071,7 +1115,7 @@ pub fn weighted_query_fields(
         .filter(|(name, _)| field_lookup_ok(mapped, numeric, name))
         .map(|(_, weighted)| (*weighted).to_string())
         .collect();
-    let code_present = !code_symbol_fields_absent(mapped);
+    let code_present = is_code_corpus(mapped);
     if let Some(set) = mapped.filter(|set| !set.is_empty()) {
         for name in extras {
             if code_present && (*name == "impl" || !prose_beside_code) {
@@ -1997,6 +2041,32 @@ mod tests {
     }
 
     #[test]
+    fn only_defs_marks_a_code_corpus() {
+        assert!(is_code_corpus(None));
+        assert!(is_code_corpus(Some(&BTreeSet::new())));
+        assert!(is_code_corpus(Some(&names(&[
+            "name", "code", "defs", "body"
+        ]))));
+        assert!(!is_code_corpus(Some(&names(&[
+            "name", "text", "impl", "title"
+        ]))));
+        assert!(!is_code_corpus(Some(&names(&["code", "message"]))));
+        // A data `name` column next to Markdown: prose fields join, and the
+        // coverage tiers keep their historical gate.
+        let mixed = names(&["name", "text", "impl", "title", "body"]);
+        let fields = weighted_query_fields(
+            SEARCH_MM_FIELDS,
+            PROSE_EXTRA_FIELDS,
+            Some(&mixed),
+            None,
+            true,
+        );
+        assert!(fields.iter().any(|f| f == "impl"), "{fields:?}");
+        let body = search_query_body_for_mapping("read under write losses", 5, Some(&mixed), None);
+        assert!(body.to_string().contains("constant_score"), "{body}");
+    }
+
+    #[test]
     fn spaced_words_spell_the_identifier_four_ways() {
         assert_eq!(
             identifier_spellings("cat pending tasks"),
@@ -2026,6 +2096,24 @@ mod tests {
         ] {
             assert!(identifier_spellings(not_a_name).is_empty(), "{not_a_name}");
         }
+    }
+
+    #[test]
+    fn a_hyphenated_token_gets_the_phrase_clause_and_a_plain_one_does_not() {
+        assert_eq!(
+            exact_phrase_query(" timeout-minutes "),
+            Some("timeout-minutes")
+        );
+        assert_eq!(
+            exact_phrase_query("read-under-write"),
+            Some("read-under-write")
+        );
+        assert_eq!(exact_phrase_query("client/server"), Some("client/server"));
+        assert_eq!(exact_phrase_query("wal_max_size_mb"), None);
+        assert_eq!(exact_phrase_query("DEFAULT_MAX_MINUTES"), None);
+        assert_eq!(exact_phrase_query("-v"), None);
+        assert_eq!(exact_phrase_query("x-"), None);
+        assert_eq!(exact_phrase_query("rc.1"), None);
     }
 
     #[test]
