@@ -12138,10 +12138,11 @@ fn run_index_report_inner(
     // defers its vectors, no bulk waits for the model, so the bulks go out at
     // the keyword-ingest size and concurrency. Read from the node, not assumed:
     // an index an earlier run created inline keeps embedding inline.
-    if in_process_embedding && es.defers_vectors() {
-        if all_vectors_deferred(&es, &semantic_dataset_indices(&plan)) {
-            in_process_embedding = false;
-        }
+    if in_process_embedding
+        && es.defers_vectors()
+        && all_vectors_deferred(&es, &semantic_dataset_indices(&plan))
+    {
+        in_process_embedding = false;
     }
     let (pipe_cut, pipe_docs) = neural_bulk_window(in_process_embedding, cfg.bulk_mb, bulk_cut);
     let pipe_es = match neural_bulk_policy(in_process_embedding, cfg.bulk_timeout_secs) {

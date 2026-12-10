@@ -187,32 +187,38 @@ fn embed_workers() -> &'static EmbedWorkers {
         let mut started = 0;
         for i in 0..threads {
             let rx = rx.clone();
-            let spawned = std::thread::Builder::new()
-                .name(format!("xerj-embed-{i}"))
-                .spawn(move || {
-                    let solo = match rayon::ThreadPoolBuilder::new()
-                        .num_threads(1)
-                        .thread_name(move |_| format!("xerj-embed-{i}-gemm"))
-                        .build()
-                    {
-                        Ok(pool) => Some(pool),
-                        Err(e) => {
-                            tracing::warn!(error = %e, "embed worker: no one-thread pool; running batches unpinned");
-                            None
-                        }
-                    };
-                    loop {
-                        let job = {
-                            let guard = rx.lock().unwrap_or_else(|p| p.into_inner());
-                            guard.recv()
-                        };
-                        let Ok(job) = job else { return };
-                        match &solo {
-                            Some(pool) => pool.install(job),
-                            None => job(),
-                        }
+            // #1122: through xerj_common, never a std spawn, so a refused
+            // thread costs one worker, not the node.
+            let name = format!("xerj-embed-{i}");
+            let spawned = xerj_common::thread_spawn::spawn_detached(&name, None, move || {
+                // A one-thread rayon pool made of this thread itself
+                // (`use_current_thread`, as `xerj-engine` pools.rs
+                // `inline_install`): candle's GEMMs and candle-nn's
+                // `par_chunks` see one thread and run here, unsplit, and
+                // building it starts no thread.
+                let solo = match rayon::ThreadPoolBuilder::new()
+                    .num_threads(1)
+                    .use_current_thread()
+                    .build()
+                {
+                    Ok(pool) => Some(pool),
+                    Err(e) => {
+                        tracing::warn!(error = %e, "embed worker: no one-thread pool; running batches unpinned");
+                        None
                     }
-                });
+                };
+                loop {
+                    let job = {
+                        let guard = rx.lock().unwrap_or_else(|p| p.into_inner());
+                        guard.recv()
+                    };
+                    let Ok(job) = job else { return };
+                    match &solo {
+                        Some(pool) => pool.install(job),
+                        None => job(),
+                    }
+                }
+            });
             if spawned.is_ok() {
                 started += 1;
             }

@@ -116,16 +116,18 @@ fn main() -> anyhow::Result<()> {
     let cpu0 = process_cpu_secs();
     let started = Instant::now();
     let next = std::sync::atomic::AtomicUsize::new(0);
-    std::thread::scope(|scope| {
+    xerj_common::thread_spawn::scope(|scope| {
         let (next, windows, embedder) = (&next, &windows, &embedder);
         for _ in 0..concurrency {
-            scope.spawn(move || loop {
-                let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-                let Some(window) = windows.get(i) else {
-                    break;
-                };
-                embedder.embed_blocking(window).expect("embed");
-            });
+            scope
+                .spawn("xerj-neural-cpu", move || loop {
+                    let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                    let Some(window) = windows.get(i) else {
+                        break;
+                    };
+                    embedder.embed_blocking(window).expect("embed");
+                })
+                .expect("start a concurrent caller");
         }
     });
     let wall = started.elapsed().as_secs_f64();
