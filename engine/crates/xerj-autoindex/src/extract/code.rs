@@ -1840,7 +1840,7 @@ fn code_sections(text: &str) -> Vec<(usize, usize, usize, usize)> {
                 continue;
             }
             let key = (indent(line(l)), l.abs_diff(start + target), l);
-            if best.map_or(true, |b| (key.0, key.1) < (b.0, b.1)) {
+            if best.is_none_or(|b| (key.0, key.1) < (b.0, b.1)) {
                 best = Some(key);
             }
         }
