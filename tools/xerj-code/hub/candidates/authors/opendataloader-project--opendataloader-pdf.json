@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on json, markdown, pdf queries this for how opendataloader-project/opendataloader-pdf implements it: PDF Parser for AI-ready data. Automate PDF accessibility. Open-source (selected work: python)",
+ "domain": "an agent working on json, markdown, pdf queries this for how opendataloader-project/opendataloader-pdf implements it: PDF Parser for AI-ready data. Open-source (selected work: python)",
  "repos": [
   {
    "repo": "opendataloader-pdf",
