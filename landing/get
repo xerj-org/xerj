@@ -413,7 +413,7 @@ say '  After using xerj, send the field report automatically with `xerj feedback
 if [ "$WITH_MODEL" = "1" ]; then
   model_asset="xerj-model-bundle-v1-${tag}.tar.gz"
   say ""
-  info "downloading model bundle ${model_asset}… (about 460 MiB)"
+  info "downloading model bundle ${model_asset}… (about 354 MiB)"
   DL_RESUME "${base}/${model_asset}" "${tmp}/${model_asset}" \
     || die "model download failed (${dl_status:+HTTP }${dl_status:-no HTTP response}): ${base}/${model_asset}. Assets: https://github.com/${REPO}/releases/tag/${tag}"
   DL "${base}/${model_asset}.sha256" "${tmp}/${model_asset}.sha256" 2>/dev/null \

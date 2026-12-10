@@ -20,8 +20,13 @@ and test or lint fixes. The theme of the release is the coding agent that
 has grep already: `xerj init` now writes where Claude Code reads, `xerj
 search` prints each file once, plain-words questions on code rank by what
 the passage holds, and the MCP server answers in compact text from a
-10-tool list. Read the upgrade notes before you upgrade scripts that parse
-`xerj search`, `xerj_search` or `xerj_def` output.
+10-tool list. The release model bundle now serves XERJ Query-1.5 in place
+of Query-1: on a test written after the model was frozen it served 13
+wrong answers where Query-1 served 47, but it is not better on every test
+(the upgrade notes list where Query-1 does better), and Query-1 stays one
+download away. Read the upgrade notes before you upgrade scripts that parse
+`xerj search`, `xerj_search` or `xerj_def` output, or a node that serves
+`/_facts`.
 
 ### Highlights
 
@@ -42,6 +47,12 @@ the passage holds, and the MCP server answers in compact text from a
   (#3878).
 - `xerj search` / `xerj def` back to about 15 ms in a folder with one
   ignored file; they took about 400 ms since rc.100 (#3870).
+- **XERJ Query-1.5 is the facts model of the release model bundle
+  (release binaries only).** On a real-user test written after the model
+  was frozen (298 questions over 13 sources published 1-8 Dec 2026),
+  served wrong answers fell from 47 (Query-1) to 13, with 70 right
+  outcomes against 60. XERJ Score v2: 102.66 against 94.54 (Opus 5.5 =
+  100). It is not better on every test: see the upgrade notes.
 
 ### Upgrade notes
 
@@ -73,9 +84,107 @@ the passage holds, and the MCP server answers in compact text from a
   non-leaf `terms` order/size across indices now match a single-index
   search (#3342, #3365, #3434, #3751); `fixed_interval` date histograms
   bucket on the epoch grid (#3345).
-- Data directories: the rc.106 release binaries open a data directory
-  written by rc.105 with the same document counts and top hits (checked at
-  the cut).
+- **Data directories, provenance and the opt-in model flag are as in
+  rc.101-rc.105.** The rc.106 binaries are built from the same private tree
+  as rc.101-rc.105: public `main` at this cut (`43bea528` plus this release
+  commit) plus the XERJ-Query engine lanes plus the **Proprietary** model
+  crates `xerj-infer`, `xerj-serve` and `xerj-exec`, now with the Query-1.5
+  model kind. They keep the rc.101 storage defaults (ZPS4 postings,
+  row-dictionary stored text, on-disk format 4, or 5 once a writer uses the
+  ZPA postings family), so a data directory that rc.101-rc.105 wrote opens
+  in place, with no reindex: an rc.105-written directory gives the same
+  document counts and top hits on rc.106 (checked at the cut). A binary
+  built from public `main` writes format 3 and refuses a format-4 or
+  format-5 directory. `/_facts` answers 404 `xerj_query_not_enabled` unless
+  `--facts-model-dir <DIR>` is set, and `/_facts` and `xerj_facts_ask` exist
+  only in the release binaries, not in a build from this repository.
+- **The model bundle serves XERJ Query-1.5; Query-1 stays one download
+  away.** The rc.106 release asset `xerj-model-bundle-v1-v1.0.0-rc.106.tar.gz`
+  (top folder `q15v2_f1a3r1_ens`, the same layout as rc.105's:
+  `bundle.json`, `facts/`, `counting/`) holds Query-1.5 in `facts/` and
+  rc.105's counting roles, unchanged. To keep Query-1, download rc.105's
+  `xerj-model-bundle-v1-v1.0.0-rc.105.tar.gz` and its `.sha256`, unpack it
+  into an empty directory, and start the rc.106 binary with
+  `--facts-model-dir` pointing there: the rc.106 binary serves the rc.105
+  bundle as Query-1, and our 16 functional checks give the same results on
+  it as on rc.105 (16 / 16). Switching back and forth is a restart with
+  the other directory; the facts store and the data directory do not
+  change with the model.
+- **The rc.106 bundle needs the rc.106 binary.** rc.105 refuses it at
+  load: `GET /_facts` reports `model.state: "unavailable"` with `bundle
+  facts: rule is q15_decline_v1, not one of decline_v2, decline_v2_r8`, and
+  `_ask` answers `503 MODEL_UNAVAILABLE`. Upgrade the binary first (the
+  installer takes both from the same release).
+- **What a client sees from Query-1.5 on `POST /_facts/{ns}/_ask`.** Read
+  `final_status`, `final_answer` and `final_evidence_ids` as before.
+  - A declined answer is `final_status: "UNKNOWN"` with `reason_code:
+    "DECLINED"`. Query-1's decline layer answered `UNSUPPORTED` when it
+    declined an answer the model had produced.
+  - When no two of the three copies agree and none said `UNKNOWN`, the
+    answer is `UNKNOWN` with `reason_code: "NO_AGREEMENT"`.
+  - A raw `UNKNOWN` or `CONFLICT` is served as before: no answer, no
+    citations, `RAW_UNKNOWN` / `RAW_CONFLICT`.
+  - `decline.policy` is `q15_decline_v1`, and `decline` adds the score
+    (`p`, `s`, `p_head`, `p_role`, `role_logit`), `tau`, `mode`,
+    `version`, `raw_status`, `raw_answer` and `raw_evidence_ids`. Query-1's
+    repairs (`decline.repair`, `D2R_REPAIRED`) are not part of Query-1.5.
+  - New blocks: `ensemble` (each copy's seed, status, answer, evidence ids
+    and program, then `n_agree`, `n_same_program`, `group` and `from`) and
+    `query15` (entries, whether the entry table was cached, `table_ms`,
+    `table_kb`, `lines_read`).
+  - A `LOOKUP` pointer in `program` is a position in the namespace's entry
+    table (forward entries in fact-id order, then inverse entries), not a
+    position in Query-1's candidate listing; `trace[].fact_id` names the
+    record either way.
+  - `linker` and `manifest` are accepted and do not apply (`linker` reads
+    `none`); a `verify` name is echoed in `verify.option`, and the
+    bundle's rule decides what is served.
+  - `explain: true` returns one record per decision and the decline's
+    inputs, in a new shape.
+  - `model_info` reports `model_kind: "query15"`, `k: "all"`, the ensemble
+    members and the decline (`format`, `version`, `mode`, `tau`).
+
+  Counting answers (`path: "counting"`) are unchanged.
+- **On a large namespace the first question after a write or a restart
+  is slow with Query-1.5.** It builds an entry table for each new snapshot
+  on the first ask. With about 115,000 facts (4 MB of documents) that ask
+  took 52 s at the median (at most 73 s) where Query-1 took 0.73 s; with
+  about 1.1 million facts (40 MB) it took 300 s (at most 357 s) against
+  5.0 s, kept the node's 4 cores busy, and the node peaked at 13,685 MiB
+  against Query-1's 8,338 MiB. Later questions on the same snapshot took
+  0.54 s and 2.1 s. Up to 32 tables and 128 MiB are kept
+  (`XERJ_Q15_TABLE_CACHE`, `XERJ_Q15_TABLE_CACHE_MB`). For namespaces of
+  that size, keep Query-1 (the rc.105 bundle).
+- **Where Query-1.5 does worse than Query-1**, measured on the same nodes
+  and items:
+  - Questions outside the counting operations: Query-1.5 answered 53 of
+    787 that it should have declined; Query-1 answered 1.
+  - XERJ Score v2's `teacher_dev` family (small fact sets with edits and
+    planted conflicts, many from code packages): 9 wrong answers against
+    6 (381 right against 355).
+  - Many MQuAKE cases in one store: before either decline step,
+    Query-1.5's model gets fewer questions right than Query-1's (MQuAKE-T,
+    all 1,868 cases in one store: 4,841 against 5,043 of 5,604;
+    MQuAKE-Remastered-T, all edits in one store: 5,455 against 5,470 of
+    5,592). As served it has more right and fewer wrong
+    answers on both (4,792 / 148 against 4,720 / 223; 5,452 / 80 against
+    5,425 / 91).
+  - The inverse-direction test split (questions that ask a stored relation
+    from the value back to the subject): 2 wrong of 134; Query-1 had none.
+  - fresh_v1 (270 freshly worded questions over small invented worlds):
+    119 right / 6 wrong against 122 / 13.
+  - Cited evidence: 45 of 47 answers cite exactly the gold records,
+    against 37 of 37 for Query-1; the 2 misses are code-package items.
+  - The first question on a large namespace (above).
+  - Latency (the release speed test: both nodes on the same 4 quiet cores,
+    questions interleaved, 2 passes): the median is about the same, the
+    slowest 5% are slower. 200 development questions: p50 450.0 ms against
+    423.8 ms, p95 743.2 ms against 548.8 ms; the 160 questions of the
+    Query-1 blog post: p50 305.8 ms against 307.5 ms, p95 1,293.9 ms against
+    537.7 ms. Memory after start: 772 MiB against 672 MiB.
+
+  Its decline is also strict on real data: on the real-user test it held
+  back 32 right answers to stop 44 wrong ones.
 
 
 - **Inside an indexed folder, a bare question shows that folder's passages first (#3872).** Run in (or under) a folder `xerj autoindex` or `xerj ask <folder>` has indexed, `xerj "<question>"` and `xerj ask "<question>"` with no option but `--url` now print the top 3 local passages and the line `answered from: local index <prefix>-* (<folder>)`, then the hub's answer unchanged, so the last line is still the hub's. Before, the hub alone answered. When the hub has no answer (exit 1, 4 or 6) the local block is the answer: exit 0, the hub's output goes to stderr, and the last line is the local one. A script that re-ran on exit 4 with `--corpus` no longer sees 4 there. Any other hub failure keeps its exit code: 2 usage, 3 a pack failed verification, 5 no hub key. `xerj ask --hub "<question>"` asks the hub alone. `--json` (bare or `xerj ask --json`) still asks the hub alone and prints the hub Answer object with the same keys as before. `xerj ask <folder> "<question>"` now ends stdout with the same `answered from: local index …` line (it used to end with the `N passage(s) … Cite …` line); with `--json` stdout is still the search response and that line goes to stderr. The line also names any other indexed folder the same prefix pattern holds. An unchanged folder is no longer reindexed: `xerj ask <folder>` checks for edited, added or removed files and answers from the existing index (`--no-reindex` skips the check, `--fresh` rebuilds), and it reuses the prefix the folder is already indexed under instead of building a new `ask-*` index. `xerj search` and `xerj def` now exit 1 when nothing matched (they exited 0 unless the prefix was missing); `xerj search --json` on a miss still exits 0.
@@ -104,6 +213,39 @@ the passage holds, and the MCP server answers in compact text from a
   docs/SNAPSHOT_AND_RESTORE.md.
 
 ### Added
+
+- **XERJ Query-1.5, the facts model of the rc.106 model bundle**
+  ([docs/XERJ_QUERY_1_5.md](docs/XERJ_QUERY_1_5.md); release binaries
+  only). It answers over the same `/_facts` API and the same facts as
+  Query-1 and writes the same kind of program, with three differences: it
+  reads every fact of the namespace (each fact forward, and text-valued
+  facts from the value side too) in place of a listing of candidates;
+  three independently trained copies answer each question and the answer
+  that two or three of them agree on is served; and a trained decline
+  scores that answer and serves it only when the score reaches the
+  bundle's threshold (`tau` 0.313). Counting is unchanged. Measured
+  against Query-1 (rc.105 and its release bundle), both as served:
+  - a real-user test, 298 questions written by three AI writers over 13
+    sources published 1-8 Dec 2026, after the model was frozen, judged
+    blind: 70 right outcomes (a right answer, or a decline of an
+    unanswerable question) / 13 wrong / 215 declined, against 60 / 47 /
+    191; unanswerable questions declined 58 of 59 against 50 of 59
+    (McNemar p = 0.087: suggestive, not conclusive). Both answer few
+    answerable questions right, 12 against 10 of 239; 77 of the 239 have
+    no answer in the stored facts;
+  - XERJ Score v2 (1,600 facts and counting questions; Opus 5.5 = 100):
+    102.66 against 94.54 (95% interval of the difference 5.72 to 10.62);
+  - MQuAKE-T multi-hop case accuracy after edits, one store per case
+    (1,868 cases): 99.09% against 94.70%; MQuAKE-CF-3k (2,995 cases):
+    98.20% against 88.25%;
+  - comparison questions over gold facts, test splits: 2WikiMultihopQA
+    793 right / 0 wrong / 0 declined against 364 / 0 / 429, HotpotQA
+    54 / 0 / 0 against 42 / 0 / 12;
+  - the 160 questions of the Query-1 blog post: 140 / 2 / 18 against
+    129 / 1 / 30.
+
+  Where Query-1 does better is listed in the upgrade notes. The model
+  crates are proprietary and ship in the release binaries only.
 
 - **Vector-DB importers under `xerj autoindex` (#2999):** `xerj autoindex
   qdrant://...`, `chroma://...`, `pinecone://...`, and `postgres://...
@@ -190,6 +332,28 @@ the passage holds, and the MCP server answers in compact text from a
 
 ### Changed
 
+- **The release model bundle serves XERJ Query-1.5
+  (`xerj-model-bundle-v1-v1.0.0-rc.106.tar.gz`, top folder
+  `q15v2_f1a3r1_ens`).** The layout is rc.105's (`bundle.json`, `facts/`,
+  `counting/`). `bundle.json` names `"facts": {"path": "facts", "serve":
+  "f32", "rule": "q15_decline_v1"}`; `facts/` adds `decline.json`,
+  `decline.safetensors` and the second and third copies in `m29/` and
+  `m11/`; the counting roles and their settings are rc.105's. About 354 MiB
+  to download and 386 MiB unpacked (the rc.105 bundle: 389 MiB and 462
+  MiB). New environment settings:
+  `XERJ_Q15_TABLE_CACHE` (entry tables kept, default 32; 0 rebuilds on
+  every ask), `XERJ_Q15_TABLE_CACHE_MB` (default 128) and
+  `XERJ_Q15_ENSEMBLE_PARALLEL=0` (run the three copies one after another;
+  the answers are the same). The response changes are in the upgrade
+  notes; the contract is in `docs/FACTS_API.md` and `docs/MODEL_BUNDLE.md`.
+- Docs: `docs/XERJ_QUERY_1_5.md` is new (Query-1.5's capabilities, a
+  verified example each, and where Query-1 does better).
+  `docs/MODEL_QUICKSTART.md` and `docs/MODEL_BUNDLE.md` point at the rc.106
+  bundle (they pointed at rc.101) and say how to keep Query-1.
+  `docs/FACTS_API.md` documents the `scope` fact field (accepted by the
+  store and read by `_lookup`, but missing from the field table) and the
+  Query-1.5 response. `docs/XERJ_QUERY_1.md` says that it describes Query-1.
+
 - **Plain-words questions on code rank by what the passage holds
   (#3878).** A dataset that is at least half code by bytes is indexed with
   the `code_stem` analyzer (standard tokenizer, `word_delimiter`,
@@ -259,6 +423,11 @@ the passage holds, and the MCP server answers in compact text from a
 
 ### Fixed
 
+- `terms` on the `_index` meta-field matched nothing; it is now a
+  disjunction of index-name patterns applied at coordination time, as in
+  Elasticsearch (an empty list matches no index), in `_search` and
+  `_msearch`. `_count` ignored every `_index` constraint (`term`, `match`
+  and `terms` counted 0) and now applies them per index (PR #3887).
 - The CSV extractor now caps one record at 16 MiB of decoded bytes (issue [#3201](https://github.com/xerj-org/xerj/issues/3201)). A quoted field may span newlines, so a single record could previously be as large as the whole input stream: the parser buffered it all before returning it. An oversize record is now counted as junk and extraction stops there, with the records before it still indexed; an oversize header row junks the file instead of failing it, so one hostile file cannot abort the whole autoindex run.
 - A YAML alias bomb no longer OOMs autoindex: YAML parsed from untrusted files is now counted against a node budget that scales with the input (at least 100,000 expanded nodes, or one node per two input bytes) before any `Value` is materialised, and an over-budget stream is junk-filed instead of expanding. A 7,351 byte input that expanded to 17.85 GiB RSS is now rejected, while a large ordinary record file (20k items, about 1 MB) still extracts. (issue [#3157](https://github.com/xerj-org/xerj/issues/3157))
 - The SQL dump, XML, log and plain-text extractors now cap per-unit allocations (issue [#3211](https://github.com/xerj-org/xerj/issues/3211)). One tuple with more values than the 512-field per-record cap keeps only the first 512, and one quoted SQL string value is truncated at the 1 MiB head cap; XML elements nested past 128 deep have their subtree skipped instead of growing record keys quadratically; log `key=value` lifting stops at the 512-field cap; plain-text lines stored in the chunk window are truncated to the 8 KiB chunk cap, so the window can no longer reach 640 MiB. In every case the rest of the file still extracts.

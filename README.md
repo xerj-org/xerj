@@ -2,7 +2,7 @@
 
 <div align="center">
 
-[![XERJ Query-1](https://img.shields.io/badge/XERJ%20Query--1-new%20in%20rc.101-ffc400?style=flat-square)](https://xerj.org/xerj-query-1)
+[![XERJ Query-1.5](https://img.shields.io/badge/XERJ%20Query--1.5-default%20in%20rc.106-ffc400?style=flat-square)](./docs/XERJ_QUERY_1_5.md)
 [![CI](https://img.shields.io/github/actions/workflow/status/xerj-org/xerj/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/xerj-org/xerj/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/xerj-org/xerj?style=flat-square&label=release)](https://github.com/xerj-org/xerj/releases)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square)](./LICENSE)
@@ -38,12 +38,13 @@
   <a href="#the-engine-underneath"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/cards/card-2-dark.png"><img src="docs/media/cards/card-2-light.png" width="400" alt="Why XERJ, built for agents: search, memory and a familiar API in one Rust binary. Reference coding: 2.7 times fewer output tokens than a grep-driven agent, same 16 of 16 solved. Agent memory and MCP: /_memory, works with Claude Code, Cursor and any MCP client. Elasticsearch replacement: 0 failed on ES-YAML conformance (1448 of 1458), same API, no JVM. Link: the engine underneath"></picture></a>
 </p>
 
-<p align="center"><b>The search engine for AI, now with XERJ Query-1: a model that turns your question into a small program over facts you have written.</b></p>
+<p align="center"><b>The search engine for AI, now with XERJ Query-1.5: a model that turns your question into a small program over facts you have written.</b></p>
 
 <p align="center">
+  <a href="./docs/XERJ_QUERY_1_5.md">XERJ Query-1.5</a> ·
   <a href="https://xerj.org/xerj-query-1">XERJ Query-1</a> ·
   <a href="https://xerj.org/blog/xerj-query-ai-model">Blog post</a> ·
-  <a href="https://github.com/xerj-org/xerj/releases/tag/v1.0.0-rc.101">Release rc.101</a> ·
+  <a href="https://github.com/xerj-org/xerj/releases/tag/v1.0.0-rc.106">Release rc.106</a> ·
   <a href="https://xerj.org/llms.txt">llms.txt</a> ·
   <a href="https://xerj.org/docs/">Docs</a> ·
   <a href="https://xerj.org/donate">Donate</a>
@@ -51,7 +52,21 @@
 
 
 
-## XERJ Query-1, new in rc.101
+## XERJ Query-1.5, the facts model of rc.106
+
+From rc.106 the release model bundle serves **XERJ Query-1.5** in place of Query-1
+(new in rc.101): the same `/_facts` API and the same kind of program over your
+facts, but it reads every fact in the namespace, three independently trained copies
+vote, and a trained decline decides what is served. On a test written after the
+model was frozen (298 questions over 13 sources published 1-8 Dec 2026, judged
+blind) it served 13 wrong answers where Query-1 served 47, with 70 right outcomes
+against 60; on XERJ Score v2 it scores 102.66 where Query-1 scores 94.54 (Opus 5.5
+= 100). It is not better everywhere: questions outside the counting operations,
+some test splits, and the first question on a very large namespace (52 s against
+0.73 s at about 115,000 facts) go to Query-1, which the rc.106 binary still serves
+from the rc.105 bundle. Every number and limit:
+[docs/XERJ_QUERY_1_5.md](./docs/XERJ_QUERY_1_5.md). The rest of this section is
+Query-1 as measured on rc.101.
 
 Most AI search finds text in milliseconds and then asks a language model to write the answer. The model is what
 makes a RAG answer good, and it is also where the seconds and the per-question cost come from.
@@ -73,7 +88,7 @@ and no GPU.
 Retrieval quality (R@k, nDCG@k) on BEIR, on SearchTome and on our 160-question test, the latency split and every data
 set: [benchmarks/query-1-2026-11](./benchmarks/query-1-2026-11/README.md).
 
-**Release binaries only, not in the public build.** XERJ Query-1, `/_facts`, `--facts-model-dir` and the
+**Release binaries only, not in the public build.** XERJ Query-1 and Query-1.5, `/_facts`, `--facts-model-dir` and the
 `xerj_facts_ask` MCP tool are in the published release binaries (rc.101 and later), which are built from a private tree
 that adds the proprietary model crates. This repository's source does not contain them: a node built from `main` has no
 `/_facts` route, no `--facts-model-dir` flag and no `xerj_facts_ask` tool.
@@ -83,7 +98,7 @@ upgrades the data directory to format 4 on first write, and rc.100 cannot open i
 measured: sums and totals (a sum question can come back as a member count), and large fact sets (on a 95,000-fact
 namespace asks took 0.82 s at the median and all 20 test questions were declined). It declines more often than an LLM
 would guess. The numbers and their caveats: [blog post](https://xerj.org/blog/xerj-query-ai-model),
-[capabilities](./docs/XERJ_QUERY_1.md).
+[capabilities](./docs/XERJ_QUERY_1.md); Query-1.5: [docs/XERJ_QUERY_1_5.md](./docs/XERJ_QUERY_1_5.md).
 
 ### Try it with the model
 
@@ -171,7 +186,7 @@ start unless you explicitly allow it. The full model is in
 
 You join XERJ by running it and sending back one short field report on what it was like: a
 single commit or PR. That report is the membership card, and it is the only thing the
-project asks in return for a free binary (the engine source is Apache-2.0; the XERJ Query-1 crates in release
+project asks in return for a free binary (the engine source is Apache-2.0; the XERJ-Query model crates in release
 binaries since rc.101 are proprietary). It is what keeps the engine improving
 for whoever runs it next.
 
@@ -413,7 +428,8 @@ Measurements and how to reproduce them:
 
 ## Ask over your own facts
 
-XERJ release binaries ship **XERJ Query-1**, a model that answers questions over facts you give it.
+XERJ release binaries ship a model that answers questions over facts you give it: **XERJ Query-1.5**
+in the rc.106 bundle, **XERJ Query-1** in the rc.101-rc.105 bundles (the rc.106 binary serves both).
 It is not in the public build: a node built from this repository's source has no `/_facts`
 route (the model crates are proprietary and ship only in release binaries). It is off
 by default; start a node with `--facts-model-dir <DIR>` to turn it on.
@@ -441,13 +457,13 @@ Which to use: `_search` for keyword and text lookups over indexed documents;
 subject / relation / value facts. The model answers **only over the `facts[]`
 you wrote** (`kind` is `text`, `date`, `number` or `boolean`; `version` is a
 string; `quote` must equal `text[start:end]`) — documents alone answer `UNKNOWN`.
-XERJ Query-1 runs on CPU with no GPU and nothing leaving the machine. Counting
+The model runs on CPU with no GPU and nothing leaving the machine. Counting
 questions ("how many people have office Berlin?") are served from an exact
 executor, and only when every fact of the counted subjects carries a stable
 `subject_id` (`"emp:1"`); without it the count is `INCOMPLETE` and the answer
 is `UNKNOWN`. The executor is exact, but the model can pick the wrong set: in our
 review an "or" question and a "total devices" question were both served as
-verified counts of the wrong set. Set counts only on rc.101: numeric thresholds
+verified counts of the wrong set. Set counts only: numeric thresholds
 decline, and a sum question about something the store has no facts for can be
 served as a member count. It is a separate model from the search embedder. Get the bundle with
 `curl -fsSL https://xerj.org/get | sh -s -- --with-model`, then start a node with
@@ -457,11 +473,13 @@ directory. Verify: `curl -s localhost:9200/_facts | jq .model.state` prints
 `"loaded"` (the first seconds after start print `"not_loaded"` while the model
 preloads; poll). On XERJ Score v2, our private development evaluation (1,600 questions
 over MoMA, Tate, PyPI, OurAirports, USGS, NASA Exoplanet Archive and UCI Online Retail
-records plus invented ones, the distribution the model was trained for), the shipped
-model scores **90.29** where Opus 5.5 scores 100. It is not a test on unseen questions.
-See [docs/XERJ_QUERY_1.md](./docs/XERJ_QUERY_1.md) for the seven
-capabilities with a verified example each, [docs/MODEL_QUICKSTART.md](./docs/MODEL_QUICKSTART.md)
-to get it running and [docs/FACTS_API.md](./docs/FACTS_API.md) for the full contract.
+records plus invented ones, the distribution the models were trained for), the rc.106
+bundle (Query-1.5) scores **102.66** and the rc.105 bundle (Query-1) **94.54**, both served
+through nodes, where Opus 5.5 scores 100. A test on new data, and where Query-1 does
+better, are in [docs/XERJ_QUERY_1_5.md](./docs/XERJ_QUERY_1_5.md), which with
+[docs/XERJ_QUERY_1.md](./docs/XERJ_QUERY_1.md) shows the capabilities with a verified
+example each. Get it running with [docs/MODEL_QUICKSTART.md](./docs/MODEL_QUICKSTART.md);
+the full contract is [docs/FACTS_API.md](./docs/FACTS_API.md).
 The model weights are a release asset, not part of this repository's source.
 
 ## Connect an agent over MCP
@@ -875,6 +893,9 @@ limits each one does not lift:
   when an operator configures them; the page lists every outbound connection a node can
   open), it needs an operator-configured provider key, and
   its ranking quality with the real model is not verified.
+- [XERJ Query-1.5](./docs/XERJ_QUERY_1_5.md) (release binaries only) — the facts
+  model of the rc.106 bundle: what it does with a verified example each, where it
+  does better and worse than Query-1, and how to keep Query-1.
 - [The `/_facts` API](./docs/FACTS_API.md) (release binaries only, not in the
   public build) — request/response for writing facts and asking questions: the
   raw-versus-verified split (`final_status`/`final_answer`), the counting cascade,
