@@ -14,7 +14,7 @@ schema_type: "TechArticle"
 structured_data: [faq]
 agent_prompt: "Act as a coding agent. Read https://xerj.org/llms.txt, index a small labeled corpus into one XERJ index with a semantic_text field, then ask the same question through xerj_search, xerj_semantic_search, xerj_vector_search and xerj_hybrid_search over MCP, print the returned ids side by side, and say which tool you would call by default and why."
 answer: "Which should an agent call, MCP or API search, or vector search? Start with xerj_search, because XERJ's default embedder is lexical feature hashing. In our MCP capture the same question through 4 XERJ tools returned 3 different result sets, and the fused xerj_hybrid_search call returned 6 documents against 4, 3 and 3 for the single-signal tools."
-key_fact: "Four of the 23 XERJ MCP tools on main run the four retrieval modes: `xerj_search`, `xerj_semantic_search`, `xerj_vector_search` and `xerj_hybrid_search`."
+key_fact: "Four of the 25 XERJ MCP tools on main run the four retrieval modes: `xerj_search`, `xerj_semantic_search`, `xerj_vector_search` and `xerj_hybrid_search`."
 key_fact_source: "landing/docs/agents/schemas/mcp-tools.json"
 key_fact_date: "2026-10-28"
 intent_group: "retrieval research and eval"
@@ -57,7 +57,7 @@ faq:
 
 ## The 4 tools an agent can choose from
 
-XERJ exposes `xerj_search`, `xerj_semantic_search`, `xerj_vector_search` and `xerj_hybrid_search` over MCP. All 4 proxy to the same node and the same index, and they differ only in which signal they score.
+XERJ exposes `xerj_search`, `xerj_semantic_search`, `xerj_vector_search` and `xerj_hybrid_search` over MCP. The default `tools/list` shows only `xerj_search`; start the server with `xerj mcp --tools all` to list the other 3, which answer a call either way. All 4 proxy to the same node and the same index, and they differ only in which signal they score.
 
 `xerj_search` needs only an `index`. The other 3 need a `field` and either a query string or a literal embedding. Each costs the agent extra setup before the first call.
 

@@ -61,7 +61,7 @@ faq:
   - q: "Can I combine rerank with sort or aggregations?"
     a: "Aggregations work and still describe the full match set. `sort`, `search_after`, `collapse`, `scroll` and `size: 0` are refused with an HTTP 400 that names the conflict."
   - q: "Can an AI agent ask for reranking through MCP?"
-    a: "Yes. The `xerj_search` and `xerj_hybrid_search` tools take an optional `rerank` argument. It only works when the operator has set a provider key on the node."
+    a: "Yes. The `xerj_search` and `xerj_hybrid_search` tools take an optional `rerank` argument; both list it when the server runs `xerj mcp --tools all`. It only works when the operator has set a provider key on the node."
 ---
 
 **TL;DR** — Add `"rerank": {}` to a XERJ `_search` body. The top 30 hits go to an external judge, which returns a 0 to 1 relevance probability per document. That probability replaces `_score`. Order by it, never threshold it with `min_score` — the measured probabilities are not calibrated (ECE 0.10–0.31). It sends document text off the machine. Ranking quality is measured: [PR #975](https://github.com/xerj-org/xerj/pull/975) scored median nDCG@10 of 0.7410 SciFact, 0.3312 NFCorpus and 0.3638 FiQA over 1,271 queries.

@@ -172,7 +172,7 @@ Aggregations work and still describe the full match set. `sort`, `search_after`,
 
 ### Can an AI agent ask for reranking through MCP?
 
-Yes. The `xerj_search` and `xerj_hybrid_search` tools take an optional `rerank` argument. It only works when the operator has set a provider key on the node.
+Yes. The `xerj_search` and `xerj_hybrid_search` tools take an optional `rerank` argument; both list it when the server runs `xerj mcp --tools all`. It only works when the operator has set a provider key on the node.
 
 ## Evidence
 

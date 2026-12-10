@@ -10,7 +10,7 @@ source: "content/answers/mcp-api-search-or-vector-search.md"
 
 **Short answer** (updated 2026-10-28): Which should an agent call, MCP or API search, or vector search? Start with xerj_search, because XERJ's default embedder is lexical feature hashing. In our MCP capture the same question through 4 XERJ tools returned 3 different result sets, and the fused xerj_hybrid_search call returned 6 documents against 4, 3 and 3 for the single-signal tools.
 
-**Key number:** Four of the 23 XERJ MCP tools on main run the four retrieval modes: `xerj_search`, `xerj_semantic_search`, `xerj_vector_search` and `xerj_hybrid_search`. (as of 2026-10-28; source: [landing/docs/agents/schemas/mcp-tools.json](https://github.com/xerj-org/xerj/blob/main/landing/docs/agents/schemas/mcp-tools.json))
+**Key number:** Four of the 25 XERJ MCP tools on main run the four retrieval modes: `xerj_search`, `xerj_semantic_search`, `xerj_vector_search` and `xerj_hybrid_search`. (as of 2026-10-28; source: [landing/docs/agents/schemas/mcp-tools.json](https://github.com/xerj-org/xerj/blob/main/landing/docs/agents/schemas/mcp-tools.json))
 
 **TL;DR** — Start with `xerj_search`, because XERJ's default embedder is lexical feature hashing. In our MCP capture the same question through 4 XERJ tools returned 3 different result sets. The fused `xerj_hybrid_search` call returned 6 documents against 4, 3 and 3 for the single-signal tools.
 
@@ -48,7 +48,7 @@ xerj mcp --url http://127.0.0.1:9500 --disable-feedback
 
 ## The 4 tools an agent can choose from
 
-XERJ exposes `xerj_search`, `xerj_semantic_search`, `xerj_vector_search` and `xerj_hybrid_search` over MCP. All 4 proxy to the same node and the same index, and they differ only in which signal they score.
+XERJ exposes `xerj_search`, `xerj_semantic_search`, `xerj_vector_search` and `xerj_hybrid_search` over MCP. The default `tools/list` shows only `xerj_search`; start the server with `xerj mcp --tools all` to list the other 3, which answer a call either way. All 4 proxy to the same node and the same index, and they differ only in which signal they score.
 
 `xerj_search` needs only an `index`. The other 3 need a `field` and either a query string or a literal embedding. Each costs the agent extra setup before the first call.
 

@@ -164,7 +164,7 @@
       "name": "Can an AI agent ask for reranking through MCP?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes. The xerj_search and xerj_hybrid_search tools take an optional rerank argument. It only works when the operator has set a provider key on the node."
+        "text": "Yes. The xerj_search and xerj_hybrid_search tools take an optional rerank argument; both list it when the server runs xerj mcp --tools all. It only works when the operator has set a provider key on the node."
       }
     }
   ]
@@ -337,7 +337,7 @@ endpoint = "https://api.typesafe.ai/v1/systemone"
   <h3>Can I combine rerank with sort or aggregations?</h3>
   <p>Aggregations work and still describe the full match set. <code class="inline">sort</code>, <code class="inline">search_after</code>, <code class="inline">collapse</code>, <code class="inline">scroll</code> and <code class="inline">size: 0</code> are refused with an HTTP 400 that names the conflict.</p>
   <h3>Can an AI agent ask for reranking through MCP?</h3>
-  <p>Yes. The <code class="inline">xerj_search</code> and <code class="inline">xerj_hybrid_search</code> tools take an optional <code class="inline">rerank</code> argument. It only works when the operator has set a provider key on the node.</p>
+  <p>Yes. The <code class="inline">xerj_search</code> and <code class="inline">xerj_hybrid_search</code> tools take an optional <code class="inline">rerank</code> argument; both list it when the server runs <code class="inline">xerj mcp --tools all</code>. It only works when the operator has set a provider key on the node.</p>
   <h2>Evidence</h2>
   <ul>
     <li>Reranking is the only search-time feature that sends document text off the node. Proxy embeddings and the WAL tap also send text off the node when configured; the neural model download and cluster Raft messages carry no document or query text. A test checks that list against every outbound network client in the engine source. — <code>engine/crates/xerj-rerank/tests/egress_inventory.rs</code></li>

@@ -90,7 +90,7 @@ The streaming extractors cover JSON and JSONL, CSV with dialect sniffing, struct
 
 The node answers the Elasticsearch REST API. A `match_phrase` query and a filter on a keyword field work over plain HTTP. The `xerj autoindex map` command prints a data map of what the folder became, and an agent reads it before naming an index and a field.
 
-`xerj mcp` is a stdio MCP server in the same binary and serves 25 tools against a node you already started. Agent memory lives in the engine under `/_memory/{namespace}`.
+`xerj mcp` is a stdio MCP server in the same binary and serves 25 tools against a local node. By default `tools/list` shows 10 of them, and `--tools all` lists the rest. Agent memory lives in the engine under `/_memory/{namespace}`.
 
 XERJ is single-node. There is no replication and no failover. The default embedder is lexical feature hashing rather than a neural model, and neural retrieval is opt-in through `--embed-mode neural`. There is no OCR.
 

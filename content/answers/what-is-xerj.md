@@ -95,7 +95,7 @@ Every document carries `ax_path`, `ax_file`, `ax_format` and four more keyword p
 
 ## Hand the same node to an agent
 
-`xerj mcp` is a stdio MCP server inside the same binary. On main it serves 25 tools against a node that is already running.
+`xerj mcp` is a stdio MCP server inside the same binary. On main it serves 25 tools against a local node. By default `tools/list` shows 10 of them, and `--tools all` lists the rest.
 
 * Search and memory: `xerj_def`, `xerj_references`, `xerj_batch_search`, `xerj_search`, `xerj_semantic_search`, `xerj_vector_search`, `xerj_hybrid_search`, `xerj_memory_store` and `xerj_memory_recall`.
 * Link graph: four `xerj_brain_*` tools.

@@ -293,7 +293,7 @@ xerj autoindex ./docs --url http://127.0.0.1:9200 --prefix docs --progress plain
 </code></pre>
   <p>Every document carries <code class="inline">ax_path</code>, <code class="inline">ax_file</code>, <code class="inline">ax_format</code> and four more keyword provenance fields. A hit names the file it came from, so an agent can cite its source instead of guessing.</p>
   <h2>Hand the same node to an agent</h2>
-  <p><code class="inline">xerj mcp</code> is a stdio MCP server inside the same binary. On main it serves 25 tools against a node that is already running.</p>
+  <p><code class="inline">xerj mcp</code> is a stdio MCP server inside the same binary. On main it serves 25 tools against a local node. By default <code class="inline">tools/list</code> shows 10 of them, and <code class="inline">--tools all</code> lists the rest.</p>
   <ul>
     <li>Search and memory: <code class="inline">xerj_def</code>, <code class="inline">xerj_references</code>, <code class="inline">xerj_batch_search</code>, <code class="inline">xerj_search</code>, <code class="inline">xerj_semantic_search</code>, <code class="inline">xerj_vector_search</code>, <code class="inline">xerj_hybrid_search</code>, <code class="inline">xerj_memory_store</code> and <code class="inline">xerj_memory_recall</code>.</li>
     <li>Link graph: four <code class="inline">xerj_brain_*</code> tools.</li>

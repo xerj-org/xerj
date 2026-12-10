@@ -271,7 +271,7 @@
   <p>The command takes no configuration file and no mapping.</p>
   <p>The node answers the Elasticsearch REST API. A <code class="inline">match_phrase</code> query and a filter on a keyword field work over plain HTTP. <code class="inline">xerj autoindex map</code> prints a data map of what the folder became.</p>
   <p>An agent reads that map first. It then names a real index and a real field in the query.</p>
-  <p><code class="inline">xerj mcp</code> is a stdio MCP server in the same binary. It serves 25 tools against a node you already started. Agent memory lives in the engine under <code class="inline">/_memory/{namespace}</code>.</p>
+  <p><code class="inline">xerj mcp</code> is a stdio MCP server in the same binary. It serves 25 tools against a local node. By default <code class="inline">tools/list</code> shows 10 of them, and <code class="inline">--tools all</code> lists the rest. Agent memory lives in the engine under <code class="inline">/_memory/{namespace}</code>.</p>
   <p>XERJ is single-node. There is no replication and no failover. The index is as durable as the one host it lives on.</p>
   <p>The default embedder is lexical feature hashing, not a neural model. Neural retrieval is opt-in through <code class="inline">--embed-mode neural</code>.</p>
   <h2>Capabilities, side by side</h2>
@@ -308,7 +308,7 @@
   <p>Choose Elasticsearch instead when the documents must live on more than one host. XERJ has no replication and no failover. XERJ speaks the same REST API on one node.</p>
   <h2>When XERJ is the better fit</h2>
   <p>Choose XERJ when the caller is a program. An agent that speaks HTTP or MCP needs no wrapper and no subprocess protocol.</p>
-  <p><code class="inline">xerj mcp</code> serves 25 tools. A coding agent can start the node itself.</p>
+  <p><code class="inline">xerj mcp</code> serves 25 tools. By default <code class="inline">tools/list</code> shows 10 of them, and <code class="inline">--tools all</code> lists the rest. A coding agent can start the node itself.</p>
   <p>Choose XERJ when the folder is mixed. Format detection reads content, not the file extension. A CSV file with the wrong file extension still lands in a typed dataset.</p>
   <p>Refused files land in <code class="inline">autoindex-catalog</code> with a reason string. A missing file is explainable, not silent.</p>
   <p>Choose XERJ when the answer must carry provenance. Every document carries <code class="inline">ax_path</code>, <code class="inline">ax_file</code>, <code class="inline">ax_format</code> and four more keyword fields. A hit names its source file, so an agent can cite it.</p>

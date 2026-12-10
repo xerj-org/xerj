@@ -112,7 +112,7 @@ LocalSynapse documents an MCP server over stdio that opens no network port, with
 
 XERJ answers over the Elasticsearch REST API. An agent writes the query DSL it already knows: `match_phrase`, `terms`, `range`, aggregations and `_source` narrowing.
 
-`xerj mcp` serves 25 tools over stdio on top of that (22 in a build with no hub key), and `/_memory/{ns}` gives an agent namespaced memory in the engine.
+`xerj mcp` serves 25 tools over stdio on top of that (22 in a build with no hub key), and `/_memory/{ns}` gives an agent namespaced memory in the engine. By default `tools/list` shows 10 of them, and `--tools all` lists the rest.
 
 Pick the surface that matches your caller. A small tool list is easier for a simple agent, and a query language is more useful for one that asks precise questions.
 

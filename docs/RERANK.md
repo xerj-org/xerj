@@ -585,7 +585,9 @@ the lines.
 ## From an agent (MCP)
 
 `xerj_search` and `xerj_hybrid_search` take an optional `rerank` argument with
-the same fields. `true` or `{}` means defaults.
+the same fields. `true` or `{}` means defaults. Both list it in their schema
+when the server runs `xerj mcp --tools all`; the default `tools/list` shows a
+shorter `xerj_search` and no `xerj_hybrid_search`, and the argument still works.
 
 - With a **plain-string** `query`, the MCP server passes your string as
   `rerank.query`, because the plain-string path expands into a `bool` query that

@@ -200,7 +200,7 @@
       "canonical_url": "https://xerj.org/answers/claude-code-memory",
       "markdown_url": "https://xerj.org/answers/claude-code-memory.md",
       "cluster": "Agent memory: setup",
-      "updated": "2026-10-30",
+      "updated": "2026-12-10",
       "summary": "Claude Code remembers through CLAUDE.md files and auto memory. See what loads at session start, where the limits are, and how a memory server adds recall.",
       "intent_group": "agent memory",
       "answer": "How does Claude Code memory work? Claude Code loads CLAUDE.md files you write and an auto memory index Claude writes at the start of every session. For more history than fits in context, or memory shared across agents, add an MCP memory server such as XERJ that the agent searches on demand.",

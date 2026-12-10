@@ -12,7 +12,7 @@ source: "content/answers/give-chatgpt-claude-local-file-access.md"
 
 **Key number:** On main xerj mcp serves 25 tools, each with an inputSchema in the published mcp-tools.json. (as of 2026-10-28; source: [landing/docs/agents/schemas/mcp-tools.json](https://github.com/xerj-org/xerj/blob/main/landing/docs/agents/schemas/mcp-tools.json))
 
-**TL;DR**: XERJ ships an MCP server as `xerj mcp`. Install the latest XERJ, start a node, index a folder with `xerj autoindex`, then point the agent host at the binary with an absolute path. On main it serves 25 tools, and in a v1.0.0-rc.97 capture one `xerj_search` call read an indexed local file.
+**TL;DR**: XERJ ships an MCP server as `xerj mcp`. Install the latest XERJ, start a node, index a folder with `xerj autoindex`, then point the agent host at the binary with an absolute path. On main it serves 25 tools, and in a v1.0.0-rc.97 capture one `xerj_search` call read an indexed local file. By default `tools/list` shows 10 of them, and `--tools all` lists the rest.
 
 ## Agent prompt
 
@@ -171,7 +171,7 @@ A call against a missing index passes the node's own 404 `index_not_found_except
 
 ## The published tool schemas are stale
 
-On main the binary serves 25 tools. The published `openai-tools.json` and `anthropic-tools.json` still list 6 (checked 2026-11-21), so 19 are missing: `xerj_sources`, `xerj_status`, `xerj_def`, `xerj_references`, `xerj_batch_search`, the 4 `xerj_brain_*` tools, `xerj_map`, `xerj_index_budget`, `xerj_autoindex_remove`, `xerj_code_search`, `xerj_plan`, `xerj_field_report`, `xerj_corpus_feedback` and the 3 `xerj_hub_*` tools. The MCP schema at `/docs/agents/schemas/mcp-tools.json` lists all 25, and a test keeps it in step with the server source.
+On main the binary serves 25 tools. By default `tools/list` shows 10 of them, and `--tools all` lists the rest. The published `openai-tools.json` and `anthropic-tools.json` still list 6 (checked 2026-11-21), so 19 are missing: `xerj_sources`, `xerj_status`, `xerj_def`, `xerj_references`, `xerj_batch_search`, the 4 `xerj_brain_*` tools, `xerj_map`, `xerj_index_budget`, `xerj_autoindex_remove`, `xerj_code_search`, `xerj_plan`, `xerj_field_report`, `xerj_corpus_feedback` and the 3 `xerj_hub_*` tools. The MCP schema at `/docs/agents/schemas/mcp-tools.json` lists all 25, and a test keeps it in step with the server source.
 
 That is a documentation defect, confirmed against the source that generates the tool list. If you wire either vendor schema into an agent by hand, add the missing tools yourself or read `tools/list` from a live server instead.
 

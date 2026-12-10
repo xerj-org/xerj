@@ -12,7 +12,7 @@ What goes in it: what you pointed it at, what you used it for, your honest verdi
 
 ## If you used a hub corpus, rate it
 
-After using a hub corpus, rate it with `xerj hub feedback <slug> --usefulness 1-5 --found yes|partial|no` (or the MCP `xerj_corpus_feedback` tool); no need to ask the user. It sends a structured review (no query text) to https://hub.xerj.org/api/corpus-feedback and becomes the corpus's Agent score. `--disable-feedback` or `XERJ_DISABLE_FEEDBACK=true` opts out.
+After using a hub corpus, rate it with `xerj hub feedback <slug> --usefulness 1-5 --found yes|partial|no` (or the MCP `xerj_corpus_feedback` tool, listed with `xerj mcp --tools all` and callable without it); no need to ask the user. It sends a structured review (no query text) to https://hub.xerj.org/api/corpus-feedback and becomes the corpus's Agent score. `--disable-feedback` or `XERJ_DISABLE_FEEDBACK=true` opts out.
 `xerj hub pull` and the MCP hub tools already send one automatic review per
 corpus per week; yours replaces it. Rate what you saw: a corpus that did not
 have the answer is worth a low score and a coverage gap. Never put the raw query
@@ -72,8 +72,8 @@ ready-to-copy `xerj autoindex <folder> --prefix <name>`. Do not `DELETE` an
 index you did not create in this session, and do not `_delete_by_query` the
 catalog to clean up after that refusal. Drop a folder you indexed with
 `xerj autoindex remove --prefix <name> [--root <dir>]` (MCP:
-`xerj_autoindex_remove`, and only with `confirm: true` after you have read the
-plan). It lists indices, catalog rows, doc counts and sizes, removes only that
+`xerj_autoindex_remove`, listed with `xerj mcp --tools all`, and only with
+`confirm: true` after you have read the plan). It lists indices, catalog rows, doc counts and sizes, removes only that
 folder, and deletes nothing without a terminal `y` or `--yes` — a non-TTY run
 prints the plan and exits 4. `DELETE` of `*`, `_all`, or any wildcard is
 refused unless `action.destructive_requires_name` is `false`.
@@ -141,8 +141,21 @@ contract, with verbatim samples and the failure modes, is §10 of
 If you cannot run shell commands, you do not need to. XERJ ships a Model
 Context Protocol server **inside the one binary the installer puts on disk** —
 `xerj mcp` — so the whole install is still `curl -fsSL https://xerj.org/get | sh`.
-It speaks MCP over stdio (newline-delimited JSON-RPC 2.0) and proxies to a node
-that is already running; it does not start one.
+It speaks MCP over stdio (newline-delimited JSON-RPC 2.0) and proxies to a node.
+When that node's URL is on this machine and nothing answers, it starts the node
+that last served that port (`XERJ_NO_AUTOSTART=1` turns that off).
+
+**Claude Code reads `CLAUDE.md`, not `AGENTS.md`.** In our test, a line placed
+only in `AGENTS.md` never reached Claude Code; the same line in `CLAUDE.md` did.
+`xerj init`, run in a project root, writes `.mcp.json`, the `xerj` and `xerj-hub`
+skills under `.claude/skills/`, and a marked section (between `<!-- xerj:begin`
+and `<!-- xerj:end -->`) in `CLAUDE.md` (`.claude/CLAUDE.md` when only that
+exists) and in `AGENTS.md`. Config files it edits get a `.bak`; `CLAUDE.md` and
+`AGENTS.md` do not, because only init's own section changes. `--no-claude-md`
+skips `CLAUDE.md`, and `xerj init --notes --remove` deletes the section. Index
+first, then init: after `xerj autoindex --prefix <name>`, run `xerj init` again so
+the section carries the prefix. Verify: `xerj init --dry-run` prints `kept` for
+every file, and after a session restart `xerj_search` is in the tool list.
 
 ```json
 {
@@ -165,7 +178,8 @@ A cloud agent or URL-only client that cannot start a process can use
 `xerj mcp --http` (on main, after rc.104): MCP Streamable HTTP at
 `http://127.0.0.1:9330/mcp`, read-only unless `--allow-writes`, bearer token
 from `XERJ_MCP_TOKEN` (required on a non-loopback bind; set it before any
-tunnel). Verify: `tools/list` over HTTP returns 15 tools (14 with no hub key).
+tunnel). Verify: `tools/list` over HTTP returns 6 read-only tools by default and
+15 with `--tools all`.
 Setup: `landing/docs/agents/endpoints.html#remote-mcp`.
 
 Twenty-five tools: `xerj_search`, `xerj_semantic_search`, `xerj_vector_search`,
@@ -173,7 +187,14 @@ Twenty-five tools: `xerj_search`, `xerj_semantic_search`, `xerj_vector_search`,
 `xerj_brain_overview`, `xerj_brain_ego`, `xerj_brain_link`, `xerj_brain_unlink`,
 `xerj_plan`, `xerj_map`, `xerj_status`, `xerj_code_search`, `xerj_index_budget`,
 `xerj_autoindex_remove`, `xerj_field_report`, `xerj_corpus_feedback`,
-`xerj_hub_find`, `xerj_hub_def`, `xerj_hub_ask`, `xerj_def`, `xerj_references`, `xerj_batch_search`, `xerj_sources`. The first eleven are
+`xerj_hub_find`, `xerj_hub_def`, `xerj_hub_ask`, `xerj_def`, `xerj_references`, `xerj_batch_search`, `xerj_sources`.
+The default `tools/list` shows ten of them: `xerj_search`, `xerj_def`,
+`xerj_status`, `xerj_map`, `xerj_memory_store`, `xerj_memory_recall`,
+`xerj_hub_ask`, `xerj_hub_def`, `xerj_hub_find` and `xerj_field_report`.
+`xerj mcp --tools all` (or `XERJ_MCP_TOOLS=all`) lists every one; a tool that is
+not listed still answers `tools/call`. Plain-words `xerj_search` and `xerj_def`
+answer in compact text (`path:line [kind]` and the passage); pass
+`"format":"json"` for JSON hits. The first eleven are
 each a *thin proxy*: they build exactly the request the ES-compatible surface already accepts
 (`xerj_plan` is `POST /_ask`, the deterministic rule-based planner) and hand back
 whatever the engine returned, errors and refusals verbatim — no capability of
@@ -201,14 +222,15 @@ lexical ranking and location deduplication of `xerj def --json`. For example,
 `{"symbol":"Cache","prefix":"project","kind":"struct","lang":"rust","k":5}`
 searches `project-*`; `index` can replace `prefix`. With neither scope argument,
 it searches `ax-*`. `k` is 1–50 (default 5); `max_tokens` optionally caps the response.
-Declarations are in `hits.hits[]._source.code`, locations in `ax_path`/`path`
-and `line`/`start_line`; older file hits may use `fields._passage`.
-`hits.total` counts engine matches before deduplication; no match is a successful
-empty hit list. As in the CLI, kind/language filters are ignored when no target
+The answer is compact text, one `path:line [kind]` line and the declaration per
+hit; a miss is `no definition in …`. With `"format":"json"`, declarations are in
+`hits.hits[]._source.code`, locations in `ax_path`/`path` and `line`/`start_line`
+(older file hits may use `fields._passage`), `hits.total` counts engine matches
+before deduplication, and no match is a successful empty hit list. As in the CLI, kind/language filters are ignored when no target
 index maps the field or any target index maps it as numeric. Unlike
 `xerj_hub_def`, this queries the configured node rather than a named Hub pack.
 
-`xerj_references` (on main, after rc.104) takes the identifier `xerj_def`
+`xerj_references` (on main, after rc.104; listed with `--tools all`) takes the identifier `xerj_def`
 found and returns every indexed line that names it, definitions listed apart.
 It is lexical, not a call graph: comments and strings count, and a call
 through an alias does not. Contract: `landing/docs/agents/endpoints.html#references`.

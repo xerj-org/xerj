@@ -474,7 +474,7 @@ no local pack for 'lz4' and --no-fetch forbids downloading it; run: xerj hub pul
   <p>Two files, both generated from a real <code class="inline">tools/list</code>, never written by hand:</p>
   <ul>
     <li><a href="/docs/agents/schemas/mcp-tools-1.0.0-rc.104.json">mcp-tools-1.0.0-rc.104.json</a>: exactly what the rc.104 binary serves (24 tools). Each release adds <code class="inline">mcp-tools-&lt;version&gt;.json</code>, named by the version the binary itself reports, and attaches the same file to its GitHub release. A published one never changes.</li>
-    <li><a href="/docs/agents/schemas/mcp-tools.json">mcp-tools.json</a>: what main serves (25 tools; 22 with no hub key). It can list a tool your installed binary does not have yet.</li>
+    <li><a href="/docs/agents/schemas/mcp-tools.json">mcp-tools.json</a>: what main serves with <code class="inline">xerj mcp --tools all</code> (25 tools; 22 with no hub key). The default <code class="inline">tools/list</code> shows 10 of them, and a tool that is not listed still answers a call. It can list a tool your installed binary does not have yet.</li>
   </ul>
   <p>Read the file that matches <code class="inline">xerj --version</code>. To check it against the binary you hold, from a checkout of the release tag:</p>
 <pre class="code">XERJ_BIN="$(command -v xerj)" scripts/mcp-schema-check.sh --release
@@ -502,11 +502,12 @@ no local pack for 'lz4' and --no-fetch forbids downloading it; run: xerj hub pul
 <pre class="code">export XERJ_MCP_TOKEN="$(openssl rand -hex 32)"   # or --token-file &lt;path&gt;
 xerj mcp --http                                   # http://127.0.0.1:9330/mcp
 → xerj-mcp v… — MCP Streamable HTTP server at http://127.0.0.1:9330/mcp, proxying to http://localhost:9200
-→ xerj-mcp: 15 tools served (read-only; --allow-writes serves the rest); auth: bearer token required (from XERJ_MCP_TOKEN)</pre>
+→ xerj-mcp: 6 tools served (read-only; --allow-writes serves the rest); auth: bearer token required (from XERJ_MCP_TOKEN)</pre>
+  <p>Over HTTP the default tool set is 6; <code class="inline">xerj mcp --http --tools all</code> (or <code class="inline">XERJ_MCP_TOOLS=all</code>) serves 15 read-only tools.</p>
   <p>Verify from the same machine:</p>
 <pre class="code">curl -s http://127.0.0.1:9330/mcp -H "Authorization: Bearer $XERJ_MCP_TOKEN" \
   -H 'Content-Type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | jq '.result.tools | length'
-→ 15</pre>
+→ 6   (15 with --tools all)</pre>
   <p><strong>What is enforced.</strong></p>
   <ul>
     <li><strong>Bind.</strong> Default <code class="inline">127.0.0.1:9330</code> (<code class="inline">--bind ADDR:PORT</code>). A non-loopback bind refuses to start without a token.</li>
