@@ -70,10 +70,14 @@ def main():
         def successful(args):
             result = call(args)
             assert result["isError"] is False, result
-            # #2513: a search that succeeds then reads the node's embedder
-            # identity to report `_xerj.embed_mode`; it is always the last
-            # request and never replaces the search.
-            assert requests[-1:] == [("GET", "/v1/embedding/identity", None)], requests
+            # #2513: a search that succeeds then reads the embedder identity
+            # to report `_xerj.embed_mode`; it is always the last request and
+            # never replaces the search. rc.106: it names the searched indexes
+            # (`?index=`), whose embedder can differ from a new index's.
+            assert requests, requests
+            method, path, body = requests[-1]
+            assert (method, body) == ("GET", None), requests
+            assert path.startswith("/v1/embedding/identity?index="), requests
             requests.pop()
             return json.loads(result["content"][0]["text"])
 

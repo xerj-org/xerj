@@ -671,6 +671,7 @@ fn index_cfg(cfg: &BrainCfg, brain: &str, api_key: Option<String>) -> IndexCfg {
         sample: 500,
         no_semantic: false,
         code_analyzer: Default::default(),
+        vectors: Default::default(),
         brain: Some(brain.to_string()),
         no_graph: false,
         dry_run: false,

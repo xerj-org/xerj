@@ -27,6 +27,9 @@
 //! ```
 //!
 //! `XERJ_NEURAL_LOCAL_DIR=/path/to/model` loads air-gapped weights instead.
+//! `XERJ_EMBED_DEVICE=cpu|metal|auto` picks the device as the server does
+//! (`auto` when unset; Metal exists only in macOS builds), and the `loaded`
+//! line names the device the model landed on. Compare devices with two runs.
 //! `XERJ_NEURAL_CORPUS=/path/to/folder` adds an arm over real files, chunked
 //! the way ingest chunks a `semantic_text` field. `XERJ_NEURAL_BIGDOC=/path/to/
 //! file` replaces the synthesized big document with a real one.
@@ -148,8 +151,9 @@ fn main() -> anyhow::Result<()> {
     let t = Instant::now();
     let embedder = NeuralEmbedder::load(&cfg)?;
     println!(
-        "loaded model dims={} in {:.2}s on {} cores\n",
+        "loaded model dims={} on device={} in {:.2}s on {} cores\n",
         embedder.dims(),
+        embedder.device_kind(),
         t.elapsed().as_secs_f64(),
         std::thread::available_parallelism().map_or(0, |n| n.get())
     );

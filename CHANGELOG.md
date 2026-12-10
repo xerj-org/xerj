@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- **`xerj autoindex` on a neural node: keyword-searchable first, vectors backfilled by the node (`--vectors auto|inline|deferred`, index setting `index.xerj_vectors: deferred`).** With rc.106's neural `auto`, every `semantic_text` passage was embedded before its bulk answered, so nothing was searchable until the last vector existed (49 MB code checkout: ~14 min against ~1m43s lexical). An index created with `index.xerj_vectors: deferred` now publishes each document without its derived vector; a per-index background task (`xerj-engine/src/index/vector_backfill.rs`) finds documents whose semantic text has no `<field>_vector`, embeds them with the index's own embedder and re-publishes them with `if_seq_no` (a concurrent client write wins). The work is derived from the index itself, so it is idempotent and resumes after a restart (open-time re-scan); it waits for 3 s without deferred writes (`XERJ_VECTOR_BACKFILL_QUIET_MS`), runs one batch at a time node-wide of at most `XERJ_VECTOR_BACKFILL_THREADS` x 16 passages, checks write admission before embedding (a write block or the disk flood stage pauses it with `last_error`, retried with 30 s-10 min backoff, `XERJ_VECTOR_BACKFILL_RETRY_MS`), and never mixes backends: the identity is recorded at creation, a document without a vector is simply absent from kNN. The lexical embedder ignores the setting. `GET /{index}/_xerj_vectors` reports `mode`, `state`, `semantic_docs`, `docs_with_vectors`, `docs_pending`, `coverage_pct` (floored) and `totals` over the deferred indices. `xerj autoindex --vectors auto` (default) defers when the node's identity backend is `neural`/`onnx-experimental`; then, if the node confirms every semantic index is deferred, bulks use the keyword-ingest size and concurrency instead of the 128-doc / 4-in-flight neural policy. The run says what is searchable now, and `xerj-done` gains `vectors_deferred=1 vectors_ready=N vectors_pending=M` (only on such runs). Measured on an 8.6 MB subset of the code checkout (284 files, 11,665 records, 1,030 semantic documents), same shared 20-core aarch64 host (load 15-33, other builds running), `XERJ_EMBED_THREADS=6` on both nodes: inline neural (rc.106 candidate) reached searchable in 361.5 s with 2,366 node CPU-s; deferred reached searchable (BM25) in 7.7 s / 10.2 s (two runs, 15-21 CPU-s), vectors 50% at +219 s / +349 s and 90% at +440 s / +645 s after it (node CPU ~2,000-2,130 s by then). Neither deferred run reached 100% on that host: the disk was at 97-99% and the node's flood-stage block stopped writes (the first run, before the admission check, kept embedding batches it could not publish; the second paused as designed). Until its backfill completes, a `semantic` or hybrid query on such an index ranks only the documents that already have a vector: on the 6 code questions whose truth file is in the subset, hybrid search over a partially embedded index found 3/6 in the top 5 at 0.2% and at 50% coverage, the same as BM25 alone, against 5/6 with every vector present.
+- **Neural ingest is 2.4-2.9x faster, with no `_bulk` timeouts at default settings, and repeated semantic queries skip the model.** These are measured `xerj autoindex` runs on one shared 20-core aarch64 host, with the same records indexed before and after:
+
+  | Corpus | Records | Before | After | Timeouts after |
+  |---|---|---|---|---|
+  | 49 MB code checkout | 74,659 | 1,980 s | 822 s | 0 (16 when only the bulk size was cut) |
+  | 24 MB docs corpus | 60,441 | 902 s | 313 s | 0 |
+
+  The causes and the fixes:
+  - **CPU forward passes.** They now run on `XERJ_EMBED_THREADS` workers. Each worker runs whole passes on one thread instead of fanning every small matmul out over the global rayon pool. CPU per passage went from about 135 ms to about 100 ms.
+  - **Half precision on aarch64.** It is the default on builds with the `fp16` target feature, which brings the CPU cost to 57-79 ms per passage. The Linux aarch64 release binaries target baseline ARMv8-A, which has no FP16 arithmetic, so they run f32 (as do x86-64 builds); Apple Silicon builds (`target-cpu=apple-m1`) have it. Minimum cosine against f32 is 0.99997, inside the 0.9999 bar the Metal path is held to. `XERJ_NEURAL_DTYPE=f32` restores single precision. Candle's BERT attention mask turned NaN in f16/bf16; a vendored copy (`xerj-ai/src/bert.rs`) uses the dtype's finite minimum.
+  - **Duplicate passages.** Identical passage texts in one embed call are embedded once.
+  - **Bulk sizing.** `xerj autoindex` against an in-process model sends at most 128 docs / 1 MB per bulk and keeps 4 bulks in flight. The bulk timeout is 1,800 s unless `--bulk-timeout-secs` was given. Before, the default 20 workers queued about 40,000 passages on the node's shared embed workers, so requests passed 300 s and every retry re-sent a body the node was still embedding.
+  - **Query embeddings.** They are cached per process: 2,048 entries, single-flight, keyed by the model, so a repeated `semantic` / `semantic_text` query no longer runs the model again.
+  - **candle's elementwise pool.** The server now starts with `CANDLE_NUM_THREADS=1` unless it is set. candle-core 0.11.1 sends every elementwise op over 64K elements to one process-wide pool of `cores - 1` spinning threads, one call at a time, so concurrent embed workers queued on it. Measured on a 128-core Neoverse-N1 host (`examples/neural_cpu.rs`, f32, 8 workers): 4,711-5,100 CPU-ms per passage before, 1,036 after; `xerj autoindex` of `docs/` (3,256 semantic documents, deferred vectors) backfilled ~1.2 documents/s on ~6.5 cores before and ~2.3/s on ~2.6 cores after. Vectors are unchanged (the ops are elementwise).
+  - **`embedding.max_passages_per_field`** is a new setting, default `0` (all passages). It embeds only the N most natural-language passages per field. At 8 it cut code ingest server CPU to 7,070 s but dropped code-question top-5 from 12/16 to 8/16, so it stays opt-in.
+
+  Top-1 and top-5 on the 30 ground-truth questions (hybrid search on the rc.106 candidate build) are unchanged (9/30 and 20/30).
+
 - **Code indexing: large source files are searchable, in sections; struct fields are symbols; test files rank below source; a data column no longer turns a docs corpus into code.** Ported from the rc.106 candidate branch (5306f5676, f620e43e6; autoindex half). `xerj autoindex` now parses source files up to 8 MiB (was 2 MiB), so a 3.66 MB hand-written file is no longer skipped; a file over 1,000 lines is indexed as sections of about 500 lines cut at blank lines (`code`, then `code@<line>`), each with its own lines and definitions, so a long file competes as passages rather than as one document that holds every word; code text documents are titled with the repo-relative path; Rust struct fields are symbols (`kind: "field"`); `*_tests.rs`, `tests.rs`, `*_test.rs`, `*_test.go`, `test_*.py` and `*_test.py` take the test-path demotion; a corpus counts as code only when it maps `defs` (for `xerj search`, `xerj eval` and `xerj_search` alike), so a JSONL `name` column next to Markdown no longer hides the Markdown sections; Markdown line windows carry a `title` (file name and heading trail); a hyphen- or slash-joined term (`timeout-minutes`) also gets the exact-phrase clause. Applies to files indexed by this version; `xerj autoindex --fresh` re-indexes a folder with it. The candidate branch measured these together with MCP changes on a different base; this release's numbers come from the rc.106 benchmark, not from those runs.
 
 - **Inside an indexed folder, a bare question shows that folder's passages first (#3872).** Run in (or under) a folder `xerj autoindex` or `xerj ask <folder>` has indexed, `xerj "<question>"` and `xerj ask "<question>"` with no option but `--url` now print the top 3 local passages and the line `answered from: local index <prefix>-* (<folder>)`, then the hub's answer unchanged, so the last line is still the hub's. Before, the hub alone answered. When the hub has no answer (exit 1, 4 or 6) the local block is the answer: exit 0, the hub's output goes to stderr, and the last line is the local one. A script that re-ran on exit 4 with `--corpus` no longer sees 4 there. Any other hub failure keeps its exit code: 2 usage, 3 a pack failed verification, 5 no hub key. `xerj ask --hub "<question>"` asks the hub alone. `--json` (bare or `xerj ask --json`) still asks the hub alone and prints the hub Answer object with the same keys as before. `xerj ask <folder> "<question>"` now ends stdout with the same `answered from: local index …` line (it used to end with the `N passage(s) … Cite …` line); with `--json` stdout is still the search response and that line goes to stderr. The line also names any other indexed folder the same prefix pattern holds. An unchanged folder is no longer reindexed: `xerj ask <folder>` checks for edited, added or removed files and answers from the existing index (`--no-reindex` skips the check, `--fresh` rebuilds), and it reuses the prefix the folder is already indexed under instead of building a new `ask-*` index. `xerj search` and `xerj def` now exit 1 when nothing matched (they exited 0 unless the prefix was missing); `xerj search --json` on a miss still exits 0.
@@ -64,8 +83,66 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   space for a full copy of the selected indices. See
   docs/SNAPSHOT_AND_RESTORE.md.
 
+### Changed
+
+- **`embedding.mode = "auto"` builds new semantic indexes with the built-in
+  neural embedder.** Through rc.105, `auto` without an endpoint meant the
+  lexical feature-hash embedder. In the shipped server it now means the
+  bundled neural model (MiniLM, the same one `--embed-mode neural` loads) for
+  every index that has no vectors yet. The model loads, and on first use
+  downloads (~90 MB, once), when the first semantic index needs it, not at
+  startup, so a node that never builds a semantic index never fetches it (a
+  bare `GET /v1/embedding/identity`, which answers what a new index gets and
+  which `xerj autoindex` reads before a semantic run, also loads it). It runs
+  on the CPU in f32 in the Linux and Windows release binaries; a Mac build runs
+  it on Metal (below), or on the CPU in f16 when Metal is refused. Nothing that already
+  has vectors changes: an index keeps the backend recorded in its
+  `embedding_execution.json`, and an index that holds vectors from before
+  that record existed stays lexical, so an rc.105 data directory opens and
+  ranks exactly as before. `xerj autoindex` continues a corpus an earlier run
+  embedded with lexical on lexical (it pins new indexes of that run with the
+  create-only setting `index.xerj_embedding_backend`, and asks the identity
+  endpoint for `?backend=lexical`), instead of refusing with an identity
+  change; `--fresh` with a new `--prefix` moves it to neural. If the model
+  cannot be loaded (offline, blocked Hub), new indexes use lexical for that
+  process and the log says so. The first semantic index waits for that load:
+  the download, the load and a 32-passage ingest-rate probe (on the loaded
+  128-core gate host the PUT took 42-79 s, 54 s of it the probe). Offline it
+  fails at once when the connection is refused (PUT 0.7 s) and after about
+  30 s when packets are dropped (PUT 31.5 s); the index is then created
+  lexical. `xerj search` and the MCP search tools report
+  the embedder of the indexes they searched (`GET
+  /v1/embedding/identity?index=<pattern>`, new), not the node's choice for a
+  new index, so an rc.105 corpus answers `embed_mode: lexical` with the
+  lexical hint. Opt out with `--embed-mode lexical`,
+  `embedding.mode = "lexical"`, or `XERJ_AUTO_NEURAL=0`. A proxy endpoint, an
+  explicit mode and slim builds without the `neural` feature behave as
+  before. Neural ingest is CPU-bound and much slower than lexical; see
+  `engine/crates/xerj-autoindex/src/neural_cost.rs` for the measured rate the
+  autoindex estimate prints. (`resolve_index_embedding` in
+  `engine/crates/xerj-engine/src/index.rs`, `continue_prior_embedding_backend`
+  in `engine/crates/xerj-autoindex/src/lib.rs`.)
+
 ### Added
 
+- **Apple GPU (Metal) for the built-in neural embedder in macOS builds.**
+  `XERJ_EMBED_DEVICE` = `auto` (default) | `cpu` | `metal`. On a Mac, `auto`
+  keeps Metal only if a load-time probe embeds within cosine 0.9999 of the
+  CPU. Otherwise it falls back to the CPU with a warning that names the Metal
+  error. With `--embed-mode neural` (model loaded at startup), `metal`
+  refuses to start instead of falling back, and it is a startup error on
+  other platforms, which always use the CPU. Under rc.106's default `auto`
+  the model loads on first use, so the same refusal is a load failure: a WARN,
+  and new indexes use lexical (verified on Linux with
+  `XERJ_EMBED_DEVICE=metal`). Their builds and
+  dependency trees are unchanged, because the Metal backend is a macOS-only
+  dependency table. The device is logged at load and is not part of the
+  embedding identity, so switching devices never stops an index from opening
+  or resuming. This change leaves CPU vectors bit-identical (sha256 of a
+  64-passage window, measured before and after it). The local decide head
+  gets the same switch, `XERJ_DECIDE_DEVICE`, defaulting to `cpu`. Nothing
+  has been run on a Mac yet, so Metal's speed and its agreement with the CPU
+  are unmeasured. See docs/recipes/production-deployment.md §3.
 - **Vector-DB importers under `xerj autoindex` (#2999):** `xerj autoindex
   qdrant://...`, `chroma://...`, `pinecone://...`, and `postgres://...
   --pgvector-table <table>` import vectors, ids, and payloads into XERJ with

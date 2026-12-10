@@ -18,16 +18,23 @@
 //! `tokenizer.json`, and the safetensors weights. A HuggingFace mirror is
 //! `HF_ENDPOINT` (or [`NeuralConfig::hub_endpoint`]).
 //!
+//! The model runs on the CPU, or on Apple's GPU through Metal in macOS
+//! builds: `XERJ_EMBED_DEVICE` = `auto` (default) | `cpu` | `metal`, decided
+//! once at load by [`crate::device`] after a probe that must agree with the
+//! CPU. The device is not part of [`asset_identity`].
+//!
 //! Compiled only under the `neural` cargo feature.
 
+use crate::bert::BertModel;
 use anyhow::{anyhow, Context, Result};
 use candle_core::{DType, Device, Tensor};
 use candle_nn::VarBuilder;
-use candle_transformers::models::bert::{BertModel, Config, DTYPE};
+use candle_transformers::models::bert::{Config, DTYPE};
 use sha2::{Digest, Sha256};
 use std::path::{Path, PathBuf};
 use tokenizers::{Encoding, Tokenizer, TruncationParams};
 
+use crate::device::{DeviceKind, DeviceRequest, EMBED_DEVICE_ENV};
 use crate::microbatch::group_by_padded_cost;
 
 /// Default sentence encoder: 6-layer MiniLM, 384-dim, ~90 MB.
@@ -64,6 +71,15 @@ const PADDED_TOKEN_BUDGET: usize = 4_096;
 /// has to be a valid embedding-table index; 0 is what the tokenizer's own
 /// `PaddingParams::default()` used before batches were planned here.
 const PAD_TOKEN_ID: u32 = 0;
+
+/// What [`NeuralEmbedder::load`] embeds on the CPU and on Metal before it
+/// accepts Metal ([`crate::device`]). Two short passages of different token
+/// lengths, so the probe is one padded, masked batch, the shape real calls
+/// take, rather than a single row with nothing masked.
+const DEVICE_PROBE_PASSAGES: [&str; 2] = [
+    "XERJ checks that this device embeds a passage the way the CPU does.",
+    "a short probe",
+];
 
 /// What one [`NeuralEmbedder::embed_blocking_stats`] call actually pushed
 /// through the model. `padded_token_slots` equals `real_tokens` exactly when
@@ -109,10 +125,167 @@ impl Default for NeuralConfig {
     }
 }
 
+/// Environment variable that sizes the CPU embedding workers
+/// ([`embed_threads`]). Unset or `0` means one worker per available core.
+pub const EMBED_THREADS_ENV: &str = "XERJ_EMBED_THREADS";
+
+/// Workers that run CPU forward passes, one batch at a time each.
+///
+/// Candle's CPU matmul fans every GEMM out over rayon (`gemm`'s
+/// `Parallelism::Rayon(get_num_threads())`, candle-core 0.11.1
+/// `src/cpu_backend/mod.rs:1482-1487`; `gemm-common` 0.19.0
+/// `src/gemm.rs:164-171` is a plain `into_par_iter` over the current pool),
+/// and MiniLM's matrices are small (`rows × seq` by 384), so one forward
+/// pass split across every core spends most of its CPU on fan-out and
+/// wake-ups instead of arithmetic. On this repository's aarch64 build host
+/// (20 cores, shared, load 12-29) the `neural_cpu` example measured 211
+/// CPU-ms per real code passage with candle's default of 20 matmul threads
+/// and 59 CPU-ms with `RAYON_NUM_THREADS=1`: 3.6x the CPU for the same
+/// vectors. Nesting the GEMMs into a dedicated rayon pool (work stealing)
+/// still cost 134 CPU-ms.
+///
+/// So batches run *data-parallel* instead: each worker owns a one-thread
+/// rayon pool and runs whole forward passes inside it, so a batch's GEMMs,
+/// softmax and layer norms (candle-nn `ops.rs` uses `par_chunks`) execute on
+/// that one thread without splitting. [`NeuralEmbedder::embed_blocking`]
+/// queues its length-homogeneous batches here and waits for them, so one
+/// call with several batches uses several cores, and every concurrent
+/// `_bulk` request shares the same bounded queue instead of each driving its
+/// own forward passes into rayon's global pool. This is the
+/// TEI shape — a router queue cut into token-budgeted batches feeding a fixed
+/// set of model workers (`text-embeddings-inference` `core/src/queue.rs:
+/// 150-170`, approach only).
+///
+/// Worker count and placement do not change any vector (each batch is still
+/// one forward pass over the same rows), so they stay out of
+/// [`asset_identity`].
+pub fn embed_threads() -> usize {
+    embed_workers().threads
+}
+
+type EmbedJob = Box<dyn FnOnce() + Send + 'static>;
+
+struct EmbedWorkers {
+    queue: std::sync::Mutex<std::sync::mpsc::Sender<EmbedJob>>,
+    threads: usize,
+}
+
+fn embed_workers() -> &'static EmbedWorkers {
+    static WORKERS: std::sync::OnceLock<EmbedWorkers> = std::sync::OnceLock::new();
+    WORKERS.get_or_init(|| {
+        let threads = std::env::var(EMBED_THREADS_ENV)
+            .ok()
+            .and_then(|v| v.trim().parse::<usize>().ok())
+            .filter(|n| *n > 0)
+            .unwrap_or_else(|| {
+                std::thread::available_parallelism()
+                    .map(|n| n.get())
+                    .unwrap_or(1)
+            });
+        let (tx, rx) = std::sync::mpsc::channel::<EmbedJob>();
+        let rx = std::sync::Arc::new(std::sync::Mutex::new(rx));
+        let mut started = 0;
+        for i in 0..threads {
+            let rx = rx.clone();
+            // #1122: through xerj_common, never a std spawn, so a refused
+            // thread costs one worker, not the node.
+            let name = format!("xerj-embed-{i}");
+            let spawned = xerj_common::thread_spawn::spawn_detached(&name, None, move || {
+                // A one-thread rayon pool made of this thread itself
+                // (`use_current_thread`, as `xerj-engine` pools.rs
+                // `inline_install`): candle's GEMMs and candle-nn's
+                // `par_chunks` see one thread and run here, unsplit, and
+                // building it starts no thread.
+                let solo = match rayon::ThreadPoolBuilder::new()
+                    .num_threads(1)
+                    .use_current_thread()
+                    .build()
+                {
+                    Ok(pool) => Some(pool),
+                    Err(e) => {
+                        tracing::warn!(error = %e, "embed worker: no one-thread pool; running batches unpinned");
+                        None
+                    }
+                };
+                loop {
+                    let job = {
+                        let guard = rx.lock().unwrap_or_else(|p| p.into_inner());
+                        guard.recv()
+                    };
+                    let Ok(job) = job else { return };
+                    match &solo {
+                        Some(pool) => pool.install(job),
+                        None => job(),
+                    }
+                }
+            });
+            if spawned.is_ok() {
+                started += 1;
+            }
+        }
+        EmbedWorkers {
+            queue: std::sync::Mutex::new(tx),
+            // No worker thread at all: `run_batches` falls back to the
+            // caller's thread.
+            threads: started,
+        }
+    })
+}
+
+/// Environment variable that picks the precision the model's weights and
+/// activations run in on the CPU: `f32` or `f16`. Unset means
+/// [`default_weight_dtype`].
+pub const NEURAL_DTYPE_ENV: &str = "XERJ_NEURAL_DTYPE";
+
+/// Half precision where the CPU has native FP16 arithmetic (an aarch64 build
+/// with the `fp16` target feature, which `gemm` uses for its f16 kernels),
+/// single precision everywhere else, where f16 would be converted per
+/// element and run slower than f32.
+///
+/// Measured with the `neural_cpu` example on this repository's aarch64 build
+/// host, 512 real code passages, 8 concurrent callers: f32 102.8 / 103.8
+/// CPU-ms per passage, f16 78.7 / 78.5. Against the f32 vectors of the same
+/// 256 passages the f16 vectors have cosine >= 0.99997 (mean 0.999984); bf16
+/// was slower (122.5 CPU-ms) and further off (min 0.998), so it is not
+/// offered.
+///
+/// Like the device ([`crate::device`]), the dtype is not part of
+/// [`asset_identity`]: Metal is accepted against the CPU at a probe cosine of
+/// [`crate::device::MIN_PROBE_COSINE`] (0.9999) without changing the
+/// identity, and f16 against f32 sits above that bar (0.99997 measured), so
+/// an index embedded under either keeps resuming under the other.
+pub fn default_weight_dtype() -> DType {
+    if cfg!(all(target_arch = "aarch64", target_feature = "fp16")) {
+        DType::F16
+    } else {
+        DTYPE
+    }
+}
+
+/// The dtype this process loads the model in: [`NEURAL_DTYPE_ENV`] when it
+/// names `f32` or `f16`, else [`default_weight_dtype`].
+pub fn weight_dtype() -> DType {
+    match std::env::var(NEURAL_DTYPE_ENV).as_deref().map(str::trim) {
+        Ok("f32") => DType::F32,
+        Ok("f16") => DType::F16,
+        _ => default_weight_dtype(),
+    }
+}
+
+/// One padded forward pass, owned, so it can cross to an embed worker.
+struct ForwardJob {
+    model: std::sync::Arc<BertModel>,
+    device: Device,
+    ids: Vec<u32>,
+    mask: Vec<u32>,
+    batch: usize,
+    seq_len: usize,
+}
+
 /// A loaded BERT sentence embedder. Cheap to share behind an `Arc`; `embed`
 /// takes `&self` and is safe to call from many threads.
 pub struct NeuralEmbedder {
-    model: BertModel,
+    model: std::sync::Arc<BertModel>,
     tokenizer: Tokenizer,
     device: Device,
     dims: usize,
@@ -124,11 +297,39 @@ impl NeuralEmbedder {
         self.dims
     }
 
+    /// The device this embedder was placed on at load.
+    pub fn device_kind(&self) -> DeviceKind {
+        DeviceKind::of(&self.device)
+    }
+
     /// Load the model, downloading from the HuggingFace Hub when it is not
-    /// already cached (unless [`NeuralConfig::local_dir`] is set).
-    /// **Blocking** — the server runs this at startup, off the async
-    /// executor (see [`crate::Embedder::preload_neural`]).
+    /// already cached (unless [`NeuralConfig::local_dir`] is set), on the
+    /// device `XERJ_EMBED_DEVICE` selects (`auto` when unset; see
+    /// [`crate::device`]). **Blocking** — the server runs this at startup,
+    /// off the async executor (see [`crate::Embedder::preload_neural`]).
     pub fn load(cfg: &NeuralConfig) -> Result<Self> {
+        Self::load_on(
+            cfg,
+            DeviceRequest::from_env(EMBED_DEVICE_ENV, DeviceRequest::Auto)?,
+        )
+    }
+
+    /// [`Self::load`] with the device request given instead of read from the
+    /// environment.
+    pub fn load_on(cfg: &NeuralConfig, request: DeviceRequest) -> Result<Self> {
+        Self::load_on_dtype(cfg, request, weight_dtype())
+    }
+
+    /// [`Self::load_on`] with the CPU dtype given instead of read from
+    /// [`NEURAL_DTYPE_ENV`]. Metal always runs [`DTYPE`].
+    pub fn load_on_dtype(
+        cfg: &NeuralConfig,
+        request: DeviceRequest,
+        cpu_dtype: DType,
+    ) -> Result<Self> {
+        // Before any asset is resolved: a device this binary cannot provide
+        // must not cost a model download before it is refused.
+        crate::device::ensure_supported(EMBED_DEVICE_ENV, request)?;
         let (config_path, tokenizer_path, weights_path) = match &cfg.local_dir {
             Some(dir) => resolve_local(dir)?,
             None => resolve_from_hub(cfg)?,
@@ -157,26 +358,47 @@ impl NeuralEmbedder {
             }))
             .map_err(|e| anyhow!("configure tokenizer truncation: {e}"))?;
 
-        let device = Device::Cpu;
-        // Safetensors is memory-mapped; the file must outlive the model, which
-        // it does (candle copies tensors into the VarBuilder-backed model).
-        let vb = unsafe {
-            VarBuilder::from_mmaped_safetensors(std::slice::from_ref(&weights_path), DTYPE, &device)
+        let build = |device: &Device| -> Result<Self> {
+            // Safetensors is memory-mapped; the file must outlive the model,
+            // which it does (candle copies tensors into the VarBuilder-backed
+            // model, onto `device`).
+            let vb = unsafe {
+                VarBuilder::from_mmaped_safetensors(
+                    std::slice::from_ref(&weights_path),
+                    if matches!(device, Device::Cpu) {
+                        cpu_dtype
+                    } else {
+                        DTYPE
+                    },
+                    device,
+                )
                 .with_context(|| format!("map weights {}", weights_path.display()))?
+            };
+            let model =
+                BertModel::load(vb, &config).map_err(|e| anyhow!("load BERT model: {e}"))?;
+            Ok(Self {
+                model: std::sync::Arc::new(model),
+                tokenizer: tokenizer.clone(),
+                device: device.clone(),
+                dims,
+            })
         };
-        let model = BertModel::load(vb, &config).map_err(|e| anyhow!("load BERT model: {e}"))?;
-
-        Ok(Self {
-            model,
-            tokenizer,
-            device,
-            dims,
-        })
+        let probe = DEVICE_PROBE_PASSAGES.map(str::to_string);
+        let (embedder, _device) = crate::device::place(
+            "neural embedder",
+            EMBED_DEVICE_ENV,
+            request,
+            build,
+            |embedder: &Self| embedder.embed_blocking(&probe),
+            |cpu: &Vec<Vec<f32>>, metal: &Vec<Vec<f32>>| crate::device::vectors_agree(cpu, metal),
+        )?;
+        Ok(embedder)
     }
 
     /// Embed a batch of passages into L2-normalized sentence vectors using
     /// attention-masked mean pooling (the sentence-transformers convention).
-    /// **Blocking / CPU-bound** — call via `spawn_blocking`.
+    /// **Blocking** (compute-bound on the CPU, waits on the GPU under Metal)
+    /// — call via `spawn_blocking`.
     ///
     /// Output order matches input order regardless of how the passages were
     /// grouped internally.
@@ -223,6 +445,8 @@ impl NeuralEmbedder {
             ..BatchStats::default()
         };
         let mut ordered = vec![Vec::new(); texts.len()];
+        let mut planned = Vec::new();
+        let mut jobs = Vec::new();
         for rows in group_by_padded_cost(&lengths, MAX_BATCH_ROWS, PADDED_TOKEN_BUDGET) {
             let seq_len = rows.iter().map(|&i| lengths[i]).max().unwrap_or(0);
             if seq_len == 0 {
@@ -234,24 +458,68 @@ impl NeuralEmbedder {
             }
             stats.inference_calls += 1;
             stats.padded_token_slots += rows.len() * seq_len;
-            let vectors = self.forward_padded(&encodings, &rows, &lengths, seq_len)?;
-            for (i, vector) in rows.into_iter().zip(vectors) {
+            jobs.push(self.forward_job(&encodings, &rows, &lengths, seq_len));
+            planned.push(rows);
+        }
+        for (rows, vectors) in planned.into_iter().zip(self.run_batches(jobs)) {
+            for (i, vector) in rows.into_iter().zip(vectors?) {
                 ordered[i] = vector;
             }
         }
         Ok((ordered, stats))
     }
 
-    /// Run one rectangular forward pass over `rows`, right-padding each row to
-    /// `seq_len` with [`PAD_TOKEN_ID`] and attention-mask 0. Returns vectors in
-    /// `rows` order.
-    fn forward_padded(
+    /// Run `jobs` and return their vectors in job order.
+    ///
+    /// A lone text (a query) runs on the caller's thread, where candle's
+    /// default matmul threading gives the lowest latency on an idle machine,
+    /// and it never waits behind an ingest batch in the worker queue. Metal
+    /// serialises on the GPU, so it also stays on the caller. Everything else
+    /// is queued to the [`embed_threads`] workers.
+    fn run_batches(&self, jobs: Vec<ForwardJob>) -> Vec<Result<Vec<Vec<f32>>>> {
+        let rows: usize = jobs.iter().map(|j| j.batch).sum();
+        let workers = embed_workers();
+        if rows <= 1 || workers.threads == 0 || !matches!(self.device, Device::Cpu) {
+            return jobs.into_iter().map(ForwardJob::run).collect();
+        }
+        let count = jobs.len();
+        let (tx, rx) = std::sync::mpsc::channel::<(usize, Result<Vec<Vec<f32>>>)>();
+        let mut results: Vec<Option<Result<Vec<Vec<f32>>>>> = (0..count).map(|_| None).collect();
+        {
+            let queue = workers.queue.lock().unwrap_or_else(|p| p.into_inner());
+            for (i, job) in jobs.into_iter().enumerate() {
+                let tx = tx.clone();
+                let task: EmbedJob = Box::new(move || {
+                    let out = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| job.run()))
+                        .unwrap_or_else(|_| Err(anyhow!("neural forward pass panicked")));
+                    let _ = tx.send((i, out));
+                });
+                if let Err(std::sync::mpsc::SendError(task)) = queue.send(task) {
+                    // Every worker is gone; run it here.
+                    task();
+                }
+            }
+        }
+        drop(tx);
+        for (i, out) in rx.iter() {
+            results[i] = Some(out);
+        }
+        results
+            .into_iter()
+            .map(|r| r.unwrap_or_else(|| Err(anyhow!("neural forward pass lost its result"))))
+            .collect()
+    }
+
+    /// Build one rectangular forward pass over `rows`, right-padding each
+    /// row to `seq_len` with [`PAD_TOKEN_ID`] and attention-mask 0. Its
+    /// vectors come back in `rows` order.
+    fn forward_job(
         &self,
         encodings: &[Encoding],
         rows: &[usize],
         lengths: &[usize],
         seq_len: usize,
-    ) -> Result<Vec<Vec<f32>>> {
+    ) -> ForwardJob {
         let batch = rows.len();
         let mut ids: Vec<u32> = Vec::with_capacity(batch * seq_len);
         let mut mask: Vec<u32> = Vec::with_capacity(batch * seq_len);
@@ -262,20 +530,41 @@ impl NeuralEmbedder {
             mask.extend_from_slice(&encodings[row].get_attention_mask()[..len]);
             mask.resize(mask.len() + (seq_len - len), 0);
         }
+        ForwardJob {
+            model: self.model.clone(),
+            device: self.device.clone(),
+            ids,
+            mask,
+            batch,
+            seq_len,
+        }
+    }
+}
 
-        let input_ids = Tensor::from_vec(ids, (batch, seq_len), &self.device)
+impl ForwardJob {
+    fn run(self) -> Result<Vec<Vec<f32>>> {
+        let ForwardJob {
+            model,
+            device,
+            ids,
+            mask,
+            batch,
+            seq_len,
+        } = self;
+        let input_ids = Tensor::from_vec(ids, (batch, seq_len), &device)
             .map_err(|e| anyhow!("build input_ids tensor: {e}"))?;
-        let attention_mask = Tensor::from_vec(mask, (batch, seq_len), &self.device)
+        let attention_mask = Tensor::from_vec(mask, (batch, seq_len), &device)
             .map_err(|e| anyhow!("build attention_mask tensor: {e}"))?;
         let token_type_ids = input_ids
             .zeros_like()
             .map_err(|e| anyhow!("build token_type_ids: {e}"))?;
 
         // (batch, seq_len, hidden)
-        let hidden = self
-            .model
+        let hidden = model
             .forward(&input_ids, &token_type_ids, Some(&attention_mask))
-            .map_err(|e| anyhow!("bert forward: {e}"))?;
+            .map_err(|e| anyhow!("bert forward: {e}"))?
+            .to_dtype(DType::F32)
+            .map_err(|e| anyhow!("hidden to f32: {e}"))?;
 
         // Attention-masked mean pooling: sum(token * mask) / sum(mask).
         let mask_f = attention_mask
@@ -322,10 +611,12 @@ pub const INGEST_PROBE_CHARS: usize = 512;
 /// Time one batch of ingest-shaped passages.
 ///
 /// One untimed warmup passage runs first, so the timed call is not the
-/// process's first Candle forward. Returns `None` when the call fails or the
-/// clock reports 0 ms — that is "not measured", not a rate of infinity.
-/// The result is not part of [`asset_identity`]: batching and wall time do
-/// not change the vectors.
+/// process's first Candle forward (on Metal a first use of a kernel also
+/// compiles it). The rate is that of the device the embedder was placed on.
+/// Returns `None` when the call fails or the clock reports 0 ms — that is
+/// "not measured", not a rate of infinity. The result is not part of
+/// [`asset_identity`]: batching, device and wall time do not change what the
+/// identity has to name.
 pub fn measure_ingest_probe(
     embedder: &NeuralEmbedder,
 ) -> Option<xerj_common::config::NeuralIngestProbe> {
@@ -397,7 +688,13 @@ pub const POOLING: &str = "attention-mask-mean+l2-normalize";
 ///     identity that folded it in would have failed every resume across that
 ///     release for nothing;
 ///   * **thread count, device, host CPU features** — same reason, and they are
-///     not stable across the machines that must agree on one corpus.
+///     not stable across the machines that must agree on one corpus. The
+///     device is the sharpest case since Metal ([`crate::device`]): Metal
+///     kernels sum in a different order, so its vectors can differ from the
+///     CPU's in the low-order bits, which the load-time probe bounds against the
+///     CPU (cosine at or above [`crate::device::MIN_PROBE_COSINE`]). Folding
+///     the device in here would refuse every resume and every index open
+///     across a device switch over vectors that agree to that bound.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AssetIdentity {
     /// sha256 of `model.safetensors` — the weights.
@@ -671,7 +968,7 @@ fn resolve_from_hub(cfg: &NeuralConfig) -> Result<(PathBuf, PathBuf, PathBuf)> {
              tokenizer.json / model.safetensors."
         )
     })?;
-    tracing::info!(model = %model_id, "neural embedder: model ready");
+    tracing::info!(model = %model_id, dtype = ?weight_dtype(), "neural embedder: model ready");
     Ok((config, tokenizer, weights))
 }
 
@@ -792,6 +1089,91 @@ mod tests {
             stats.real_tokens,
             stats.inference_calls
         );
+    }
+
+    /// Off macOS, `metal` is refused before any asset is resolved: the error
+    /// names the device and not the missing model directory, so a device this
+    /// binary cannot provide never costs a model download first.
+    #[cfg(not(target_os = "macos"))]
+    #[test]
+    fn metal_off_macos_is_refused_before_the_model_is_resolved() {
+        let parent = tempfile::tempdir().expect("tempdir");
+        let cfg = NeuralConfig {
+            local_dir: Some(parent.path().join("no-such-model")),
+            ..NeuralConfig::default()
+        };
+        // `NeuralEmbedder` is not `Debug`, so `expect_err` cannot name the Ok side.
+        let metal = match NeuralEmbedder::load_on(&cfg, DeviceRequest::Metal) {
+            Ok(_) => panic!("metal cannot load off macOS"),
+            Err(e) => format!("{e:#}"),
+        };
+        assert!(metal.contains("XERJ_EMBED_DEVICE=metal"), "{metal}");
+        assert!(metal.contains("macOS"), "{metal}");
+        assert!(
+            !metal.contains("no-such-model"),
+            "the device must be refused before the model is looked up: {metal}"
+        );
+        // The same config on the CPU gets as far as the missing directory,
+        // which is what shows the order above.
+        let cpu = match NeuralEmbedder::load_on(&cfg, DeviceRequest::Cpu) {
+            Ok(_) => panic!("there is no model to load"),
+            Err(e) => format!("{e:#}"),
+        };
+        assert!(cpu.contains("no-such-model"), "{cpu}");
+    }
+
+    /// What `auto` picks must embed like the CPU: bit-identically where it
+    /// picks the CPU (every non-macOS host, or a Mac whose Metal was
+    /// refused), and within the probe's floor where it picks Metal. On a Mac
+    /// this is the measurement [`crate::device::MIN_PROBE_COSINE`] was chosen
+    /// without, over a real 64-passage mixed-length window. Live test (needs
+    /// the MiniLM weights), so `#[ignore]`d:
+    ///   cargo test -p xerj-ai --features neural -- --ignored --nocapture auto_device
+    #[test]
+    #[ignore]
+    fn auto_device_embeds_like_the_cpu() {
+        let cfg = NeuralConfig::default();
+        let cpu = NeuralEmbedder::load_on(&cfg, DeviceRequest::Cpu).expect("load on the CPU");
+        let auto = NeuralEmbedder::load_on(&cfg, DeviceRequest::Auto).expect("load under auto");
+        assert_eq!(cpu.device_kind(), DeviceKind::Cpu);
+
+        let mut texts = vec![long_passage()];
+        texts.extend((0..63).map(short_passage));
+        let on_cpu = cpu.embed_blocking(&texts).expect("embed on the CPU");
+        let on_auto = auto.embed_blocking(&texts).expect("embed under auto");
+        eprintln!("auto placed the embedder on {}", auto.device_kind());
+        match auto.device_kind() {
+            DeviceKind::Cpu => assert!(
+                on_cpu == on_auto,
+                "two CPU loads of the same model must embed bit-identically"
+            ),
+            DeviceKind::Metal => {
+                let summary = crate::device::vectors_agree(&on_cpu, &on_auto)
+                    .unwrap_or_else(|why| panic!("Metal disagrees with the CPU: {why}"));
+                eprintln!("metal vs cpu over {} passages: {summary}", texts.len());
+            }
+        }
+    }
+
+    /// Half precision on the CPU must stay inside the bar Metal is held to
+    /// against the CPU ([`crate::device::MIN_PROBE_COSINE`]), over the same
+    /// mixed-length, padded window. Live test, so `#[ignore]`d:
+    ///   cargo test -p xerj-ai --features neural -- --ignored f16_embeds_like_f32
+    #[test]
+    #[ignore]
+    fn f16_embeds_like_f32() {
+        let cfg = NeuralConfig::default();
+        let f32_model =
+            NeuralEmbedder::load_on_dtype(&cfg, DeviceRequest::Cpu, DType::F32).expect("load f32");
+        let f16_model =
+            NeuralEmbedder::load_on_dtype(&cfg, DeviceRequest::Cpu, DType::F16).expect("load f16");
+        let mut texts = vec![long_passage()];
+        texts.extend((0..63).map(short_passage));
+        let a = f32_model.embed_blocking(&texts).expect("embed f32");
+        let b = f16_model.embed_blocking(&texts).expect("embed f16");
+        let summary = crate::device::vectors_agree(&a, &b)
+            .unwrap_or_else(|why| panic!("f16 disagrees with f32: {why}"));
+        eprintln!("f16 vs f32 over {} passages: {summary}", texts.len());
     }
 
     /// Grouping reorders rows internally; the vectors that come back must still

@@ -113,7 +113,7 @@ fn field_warning(
         "field [{field}] sets {}, but that does not switch the embedder. This index embeds with \
          the server's {} backend, fixed at ingest time. Changing --embed-mode or this mapping \
          does not re-embed documents already written; re-index into a new index. The faster \
-         default is lexical (`xerj --embed-mode lexical`, or omit the flag).",
+         option is lexical (`xerj --embed-mode lexical`).",
         asked.join(" and "),
         resolved.backend
     ))
