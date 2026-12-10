@@ -93,8 +93,9 @@ pub(crate) fn passage_text(hit: &Value) -> Option<String> {
 
 /// `xerj search` has no mode flag. `--mode semantic` and `--mode hybrid`
 /// belong to `xerj code`. Saying "unexpected argument" and dumping USAGE
-/// hides that, and it hides that those modes still use lexical feature
-/// hashing unless the node was started with `--embed-mode neural`.
+/// hides that, and it hides that those modes embed with the index's own
+/// embedder, which is lexical feature hashing for an index built before
+/// rc.106 or on a node started with `--embed-mode lexical`.
 pub(crate) fn search_mode_refusal(asked: &str) -> String {
     let which = if asked.is_empty() {
         String::new()
@@ -104,7 +105,9 @@ pub(crate) fn search_mode_refusal(asked: &str) -> String {
     format!(
         "xerj search: no --mode{which}. This command always sends a lexical query. \
          xerj code --mode semantic and xerj code --mode hybrid are the commands that take a mode; \
-         unless the node was started with --embed-mode neural they still embed with lexical feature hashing."
+         they embed with the index's own embedder: the neural model for an index an rc.106 node built \
+         while its model loaded (or one started with --embed-mode neural), lexical feature hashing \
+         for an older index or one pinned lexical."
     )
 }
 
@@ -147,6 +150,27 @@ pub(crate) fn lexical_semantic_note(resp: &Value) -> Option<&'static str> {
 /// no model path, URL or key.
 pub const EMBED_IDENTITY_PATH: &str = "/v1/embedding/identity";
 
+/// [`EMBED_IDENTITY_PATH`] scoped to the indexes a search ran on:
+/// `?index=<pattern>` (rc.106). From rc.106 a node's `auto` gives NEW indexes
+/// the neural model while every index built earlier keeps the embedder it
+/// recorded, so the node-wide answer can say `neural` for an index that
+/// embeds with lexical hashing. The scoped answer is the searched indexes'
+/// own embedder (lexical if any of them is), and `backend: null` when none
+/// of them has a `semantic_text` field. A node before rc.106 ignores the
+/// parameter and answers for the node, which then described every index.
+pub fn embed_identity_path_for(pattern: &str) -> String {
+    let mut path = format!("{EMBED_IDENTITY_PATH}?index=");
+    for byte in pattern.bytes() {
+        match byte {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'*' | b',' => {
+                path.push(byte as char)
+            }
+            other => path.push_str(&format!("%{other:02X}")),
+        }
+    }
+    path
+}
+
 /// `_xerj.hints` code for a natural-language query on a lexical node (#2513).
 pub const LEXICAL_EMBEDDER_HINT: &str = "lexical_embedder";
 
@@ -176,20 +200,22 @@ pub use xerj_common::code_query::looks_natural_language;
 pub fn lexical_embedder_reason(tool: &str) -> String {
     let what = match tool {
         "xerj_semantic_search" | "xerj_hybrid_search" => {
-            "This node embeds with lexical feature hashing (embed_mode: lexical, the default), \
-             so the vector leg matched shared words, not meaning."
+            "This index embeds with lexical feature hashing (embed_mode: lexical), so the \
+             vector leg matched shared words, not meaning."
         }
         _ => {
-            "This is a keyword search, and this node's embedder is lexical feature hashing \
-             (embed_mode: lexical, the default), so semantic and hybrid search would also \
-             match words, not meaning."
+            "This is a keyword search, and these indexes embed with lexical feature hashing \
+             (embed_mode: lexical), so semantic and hybrid search would also match words, \
+             not meaning."
         }
     };
     format!(
         "{what} A natural-language question finds the passage only when it shares words with \
          it: use the words and identifiers the target text uses, or `xerj def <Symbol>` / \
-         xerj_def for a definition. Meaning-based matching needs a node started with \
-         --embed-mode neural and a re-index."
+         xerj_def for a definition. Meaning-based matching needs a re-index with the neural \
+         embedder: from rc.106 a new index gets it by default when the node can load the model \
+         (`xerj autoindex <folder> --fresh --prefix <new>`), or start the node with \
+         --embed-mode neural."
     )
 }
 
@@ -235,7 +261,7 @@ pub(crate) fn lexical_embedder_line(resp: &Value) -> Option<&'static str> {
         .iter()
         .any(|h| h.get("code").and_then(Value::as_str) == Some(LEXICAL_EMBEDDER_HINT))
         .then_some(
-            "xerj search: keyword match on a lexical node (embed_mode: lexical). A question \
+            "xerj search: keyword match on lexical indexes (embed_mode: lexical). A question \
              finds a passage only through shared words; use the words or identifiers the code \
              uses, or `xerj def <Symbol>`.",
         )
@@ -1761,10 +1787,11 @@ pub fn run_search_cli() -> i32 {
     // header cite the matched line. `xerj code --json` is the raw server
     // body and does not share this hit post-pass.
     xerj_common::xccode::passage::annotate_search_match_lines(&mut resp, &query);
-    // #2513: say which embedder the node runs, so a question that missed is
-    // not read as a semantic miss. An old node or a refused read adds nothing.
+    // #2513: say which embedder the searched indexes run, so a question that
+    // missed is not read as a semantic miss. An old node or a refused read
+    // adds nothing.
     let embed_mode = es
-        .get_json(EMBED_IDENTITY_PATH)
+        .get_json(&embed_identity_path_for(&pattern))
         .ok()
         .and_then(|body| embed_mode_from_identity(&body));
     attach_embed_mode(
@@ -2312,6 +2339,22 @@ mod tests {
         ] {
             assert_eq!(embed_mode_from_identity(&bad), None, "{bad}");
         }
+    }
+
+    #[test]
+    fn the_identity_read_is_scoped_to_the_searched_indexes() {
+        assert_eq!(
+            embed_identity_path_for("ax-*"),
+            "/v1/embedding/identity?index=ax-*"
+        );
+        assert_eq!(
+            embed_identity_path_for("a-*,b.c_d"),
+            "/v1/embedding/identity?index=a-*,b.c_d"
+        );
+        assert_eq!(
+            embed_identity_path_for("x y&z#"),
+            "/v1/embedding/identity?index=x%20y%26z%23"
+        );
     }
 
     #[test]

@@ -19,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
   The causes and the fixes:
   - **CPU forward passes.** They now run on `XERJ_EMBED_THREADS` workers. Each worker runs whole passes on one thread instead of fanning every small matmul out over the global rayon pool. CPU per passage went from about 135 ms to about 100 ms.
-  - **Half precision on aarch64.** It is the default on builds with the `fp16` target feature, which brings the CPU cost to 57-79 ms per passage. Minimum cosine against f32 is 0.99997, inside the 0.9999 bar the Metal path is held to. `XERJ_NEURAL_DTYPE=f32` restores single precision. Candle's BERT attention mask turned NaN in f16/bf16; a vendored copy (`xerj-ai/src/bert.rs`) uses the dtype's finite minimum.
+  - **Half precision on aarch64.** It is the default on builds with the `fp16` target feature, which brings the CPU cost to 57-79 ms per passage. The Linux aarch64 release binaries target baseline ARMv8-A, which has no FP16 arithmetic, so they run f32 (as do x86-64 builds); Apple Silicon builds (`target-cpu=apple-m1`) have it. Minimum cosine against f32 is 0.99997, inside the 0.9999 bar the Metal path is held to. `XERJ_NEURAL_DTYPE=f32` restores single precision. Candle's BERT attention mask turned NaN in f16/bf16; a vendored copy (`xerj-ai/src/bert.rs`) uses the dtype's finite minimum.
   - **Duplicate passages.** Identical passage texts in one embed call are embedded once.
   - **Bulk sizing.** `xerj autoindex` against an in-process model sends at most 128 docs / 1 MB per bulk and keeps 4 bulks in flight. The bulk timeout is 1,800 s unless `--bulk-timeout-secs` was given. Before, the default 20 workers queued about 40,000 passages on the node's shared embed workers, so requests passed 300 s and every retry re-sent a body the node was still embedding.
   - **Query embeddings.** They are cached per process: 2,048 entries, single-flight, keyed by the model, so a repeated `semantic` / `semantic_text` query no longer runs the model again.
@@ -57,8 +57,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   lexical feature-hash embedder. In the shipped server it now means the
   bundled neural model (MiniLM, the same one `--embed-mode neural` loads) for
   every index that has no vectors yet. The model loads, and on first use
-  downloads, when the first semantic index needs it, not at startup, so a node
-  that never builds a semantic index never fetches it. Nothing that already
+  downloads (~90 MB, once), when the first semantic index needs it, not at
+  startup, so a node that never builds a semantic index never fetches it (a
+  bare `GET /v1/embedding/identity`, which answers what a new index gets and
+  which `xerj autoindex` reads before a semantic run, also loads it). It runs
+  on the CPU in f32 in the Linux and Windows release binaries; a Mac build runs
+  it on Metal (below), or on the CPU in f16 when Metal is refused. Nothing that already
   has vectors changes: an index keeps the backend recorded in its
   `embedding_execution.json`, and an index that holds vectors from before
   that record existed stays lexical, so an rc.105 data directory opens and
@@ -68,7 +72,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   endpoint for `?backend=lexical`), instead of refusing with an identity
   change; `--fresh` with a new `--prefix` moves it to neural. If the model
   cannot be loaded (offline, blocked Hub), new indexes use lexical for that
-  process and the log says so. Opt out with `--embed-mode lexical`,
+  process and the log says so. `xerj search` and the MCP search tools report
+  the embedder of the indexes they searched (`GET
+  /v1/embedding/identity?index=<pattern>`, new), not the node's choice for a
+  new index, so an rc.105 corpus answers `embed_mode: lexical` with the
+  lexical hint. Opt out with `--embed-mode lexical`,
   `embedding.mode = "lexical"`, or `XERJ_AUTO_NEURAL=0`. A proxy endpoint, an
   explicit mode and slim builds without the `neural` feature behave as
   before. Neural ingest is CPU-bound and much slower than lexical; see
@@ -76,13 +84,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   autoindex estimate prints. (`resolve_index_embedding` in
   `engine/crates/xerj-engine/src/index.rs`, `continue_prior_embedding_backend`
   in `engine/crates/xerj-autoindex/src/lib.rs`.)
-- **`compression.level` defaults to `"best"` (zstd 6) at merge.** It was
-  `"balanced"` (zstd 3). Flush still writes zstd 3, so ingest throughput is
-  unchanged; merged segments get the tighter ratio measured in RFC #148
-  (about 14% smaller stored, `.dv` and `.meta`). Decoding does not depend on
-  the level, so existing segments need no migration and shrink as they merge
-  or on `POST /{index}/_forcemerge`. `level = "balanced"` restores the old
-  merge cost.
 
 ### Added
 

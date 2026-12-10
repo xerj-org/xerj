@@ -34459,6 +34459,24 @@ impl Index {
     /// The facts deliberately carry NO vector count: the engine exposes no
     /// per-field vector count on any stats surface, and a number it cannot
     /// back must not exist (the honest-claims rule binds UIs, not just docs).
+    /// rc.106: the embedder this index's `semantic_text` fields run, and the
+    /// configuration that names it, or `None` when the index has no
+    /// `semantic_text` field. Read from the index's own embedder, not from
+    /// the node's `auto`: an index recorded `lexical` under rc.105 (or pinned
+    /// with `index.xerj_embedding_backend`) answers `lexical` on a node whose
+    /// new indexes get the neural model. Never loads a model.
+    pub async fn semantic_embedder(
+        &self,
+    ) -> Option<(&'static str, xerj_common::config::EmbeddingConfig)> {
+        if !schema_has_embeddings(&self.schema.read().await.schema.fields) {
+            return None;
+        }
+        let backend = self.embedder.read().await.backend_name();
+        let mut cfg = self.embedding_config.clone();
+        cfg.mode = backend.to_string();
+        Some((backend, cfg))
+    }
+
     pub async fn semantic_field_facts(&self, field: &str) -> Option<SemanticFieldFacts> {
         let guard = self.schema.read().await;
         let resolved = resolve_field_alias(&guard.schema, field);

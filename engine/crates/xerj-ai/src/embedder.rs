@@ -285,6 +285,19 @@ impl Embedder {
         !matches!(self, Embedder::Lexical)
     }
 
+    /// The backend name `GET /v1/embedding/identity` reports for this
+    /// embedder: `lexical`, `proxy`, `neural` or `onnx-experimental`.
+    pub fn backend_name(&self) -> &'static str {
+        match self {
+            Embedder::Lexical => "lexical",
+            Embedder::Proxy(_) => "proxy",
+            #[cfg(feature = "neural")]
+            Embedder::Neural(_) => "neural",
+            #[cfg(feature = "onnx-experimental")]
+            Embedder::Onnx(_) => "onnx-experimental",
+        }
+    }
+
     /// `true` for the in-process trained models (Candle neural, experimental
     /// ONNX): their cost is this node's CPU, per passage, which is what the
     /// ingest passage budget (`embedding.max_passages_per_field`) bounds.

@@ -5178,6 +5178,16 @@ impl Engine {
         }
     }
 
+    /// The identity of an embedding configuration an index already resolved
+    /// (see [`crate::Index::semantic_embedder`]): its `mode` is concrete, so
+    /// this never takes the `auto` path and never loads a model for it.
+    pub fn embedding_execution_identity_of(
+        &self,
+        cfg: &xerj_common::config::EmbeddingConfig,
+    ) -> Result<EmbeddingExecutionIdentity> {
+        crate::index::embedding_execution_identity(cfg)
+    }
+
     /// Sum of every open index's live memtable footprint, in bytes. This is
     /// the quantity the process-wide memtable budget (item 1) is checked
     /// against — per-index back-pressure only ever sees one index's slice.

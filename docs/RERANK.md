@@ -35,8 +35,8 @@ So the working rule is: rank by the probability, never threshold the raw value
 with `min_score` as if the same number meant the same thing on every query.
 
 > **Measured with the real model (2026-09-20, pilot).** Over the first 40
-> judged SciFact test queries, BM25 shortlists (default lexical embedder, no
-> vectors), model pinned `jev-1.13.0`: this stage scored **0.8299 nDCG@10
+> judged SciFact test queries, BM25 shortlists (lexical embedder, then the
+> default, no vectors), model pinned `jev-1.13.0`: this stage scored **0.8299 nDCG@10
 > against BM25's 0.7750**. Until this change the stage put every candidate in
 > shared `state` and asked an untargeted "does this document answer the query"
 > per key — the model read that as one question about the pile and answered
@@ -618,7 +618,7 @@ nDCG@10 on the BEIR `test` split:
 | XERJ hybrid RRF | 0.6993 | 0.3448 | us, `--embed-mode neural` |
 
 Pilot run by this project (2026-09-20): first 40 judged SciFact test queries,
-BM25 top-30 shortlists from the default lexical embedder (no vectors), model
+BM25 top-30 shortlists from the lexical embedder (then the default; no vectors), model
 pinned `jev-1.13.0`, scoring byte-identical to `benchmarks/beir-hybrid`:
 
 | | SciFact (40 queries) | Run by |

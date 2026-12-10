@@ -31755,7 +31755,7 @@ fn inject_alias_bg_filter(v: &mut Value, filter: &Value) {
 /// on, so the filters ride with their member instead of one combined list.
 /// A missing name propagates `index_not_found`, matching
 /// ES's default `ignore_unavailable=false`.
-async fn resolve_selector_with_filters(
+pub(crate) async fn resolve_selector_with_filters(
     state: &AppState,
     spec: &str,
 ) -> std::result::Result<
