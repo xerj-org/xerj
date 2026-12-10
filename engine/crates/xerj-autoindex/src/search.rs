@@ -1669,10 +1669,11 @@ pub fn run_search_cli() -> i32 {
     let numeric = mapped
         .as_ref()
         .and(raw_mapping.as_ref().map(numeric_property_names));
-    // A readable mapping with none of `name` / `code` / `defs` is prose.
+    // A readable mapping without `defs` (only the code extractor writes it)
+    // is not a code corpus: a data `name` column next to Markdown is prose.
     // An unreadable mapping keeps the code-shaped query, and the same
     // test/example penalty (#2122).
-    let code_corpus = !xerj_common::code_query::code_symbol_fields_absent(mapped.as_ref());
+    let code_corpus = xerj_common::code_query::is_code_corpus(mapped.as_ref());
     // Mostly code, by the marker autoindex writes: a question is shaped for
     // code (content words, symbol bodies). Pages or mail with a few scripts
     // and indexes an older build made keep the historical body.
