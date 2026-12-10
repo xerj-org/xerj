@@ -324,6 +324,13 @@ systemctl --user enable xerj.service
 systemctl --user start xerj.service</pre>
   <p>Verify: <code class="inline">xerj service status</code> exits 0 and prints <code class="inline">state     active</code> (launchd: <code class="inline">running</code>) and a <code class="inline">url … (answering)</code> line. Tested on Linux with systemd 261; the macOS and Windows paths have unit tests for the files and commands they produce but have not been run on those systems yet.</p>
 
+  <h2 id="pack">xerj pack</h2>
+  <p>Export ranked indexed evidence for a question as one Markdown or well-formed XML document, with attribution, an admitted file tree, source identities and honest locations.</p>
+<pre class="code">xerj pack "&lt;question&gt;" [--prefix &lt;index&gt; | --corpus &lt;slug&gt;]
+  [--max-tokens N] [--format md|xml] [-o file]</pre>
+  <p>The default budget is 8000 estimated tokens; accepted values are 32–1000000, subject to envelope fit. The estimate is the complete document's UTF-8 byte count divided by four, rounded up, including the footer. It is not a model tokenizer guarantee. Stdout contains only the artifact; diagnostics use stderr. File output is atomic and refuses existing paths, including symlinks. Exit 1 means empty results or an operational failure; exit 2 means invalid arguments or insufficient budget.</p>
+  <p>Use <code class="inline">--url</code> and <code class="inline">--api-key</code> as for search. The node must be running. Explicit <code class="inline">--corpus</code> reads a restored cached Hub pack; it never downloads or contacts a hosted Hub. Local queries never fall back to Hub. Export does not publish feedback or reopen retrieved paths for content. Review paths and indexed text before sharing the artifact.</p>
+
   <h2 id="autoindex">xerj autoindex &lt;folder&gt;</h2>
   <p>Point it at a folder and it discovers, infers and indexes the contents — no mapping to write, no pipeline to configure. It is a client of a node that is <em>already running</em>, and it never reads the TOML config, so the endpoint and the credential are its own flags.</p>
 <pre class="code">USAGE:

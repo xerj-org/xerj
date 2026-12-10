@@ -383,6 +383,21 @@ curl localhost:9200/ax-orders/_search -H 'content-type: application/json' -d '{
 Vector and hybrid search use the same `knn` and `semantic` syntax you would send to
 Elasticsearch. Any Elasticsearch client library works if you point it at `localhost:9200`.
 
+## Export context for a question
+
+`xerj pack "where is Cache defined?" --prefix my-project --max-tokens 8000`
+exports ranked indexed snippets as one Markdown document for a chat UI.
+Use `--format xml` for well-formed Repomix-style XML and `-o context.xml` for
+atomic file publication that refuses existing files, including symlinks.
+
+The budget counts the **entire document** as estimated tokens:
+`ceil(UTF-8 bytes / 4)`. This is a byte-based estimate, not a model tokenizer;
+CJK, emoji and different models can have different actual token counts.
+`--corpus <slug>` explicitly selects an already restored Hub pack; it never
+falls back from local search to Hub, downloads a pack or starts a node.
+See [the runnable recipe](docs/recipes/pack.md) for isolation, privacy,
+provenance and independent validation.
+
 ## Score results with Jev
 
 A search score tells you which result is above which, but not whether a result really answers

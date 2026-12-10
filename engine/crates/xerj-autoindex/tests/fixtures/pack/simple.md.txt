@@ -1,0 +1,31 @@
+# Context pack — made with xerj
+
+```
+question: q
+scope: scope
+date: date
+```
+
+## Admitted file tree
+
+```
+src
+src/a.rs
+```
+
+## Evidence
+
+```
+path: src/a.rs
+index: one
+record: 1
+version: unknown
+lines 7-7
+truncated: false
+```
+
+```
+evidence
+```
+
+1 snippet(s); estimated tokens: 81 (ceil UTF-8 bytes / 4, complete document).

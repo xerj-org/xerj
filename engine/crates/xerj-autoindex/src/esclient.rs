@@ -14,6 +14,7 @@ use std::time::{Duration, Instant};
 #[derive(Clone)]
 pub struct Es {
     base: String,
+    read_limit: Option<usize>,
     http: reqwest::blocking::Client,
     api_key: Option<String>,
     bulk_timeout: Duration,
@@ -1529,6 +1530,76 @@ pub(crate) fn with_node_tls_policy(
 }
 
 impl Es {
+    /// Export keeps the normal TLS/auth/proxy policy, bounds JSON and refuses
+    /// redirects so the selected node cannot forward a question elsewhere.
+    pub fn for_export(url: &str, api_key: Option<String>, bytes: usize) -> Result<Self> {
+        Self::with_bulk_policy_and_ca_cert(
+            url,
+            api_key,
+            Duration::from_secs(30),
+            Duration::from_millis(250),
+            Duration::from_secs(8),
+            None,
+            Some(bytes),
+        )
+    }
+
+    fn export_json(
+        &self,
+        response: reqwest::blocking::Response,
+        allow_bad_request: bool,
+    ) -> Result<Value> {
+        use std::io::Read;
+        let status = response.status().as_u16();
+        match status {
+            401 | 403 => anyhow::bail!("authorization refused (HTTP {status})"),
+            404 => anyhow::bail!("missing scope (HTTP 404)"),
+            200..=299 => {}
+            400 if allow_bad_request => {}
+            _ => anyhow::bail!("node refused request (HTTP {status})"),
+        }
+        let limit = self.read_limit.expect("export limit");
+        let mut bytes = Vec::new();
+        response
+            .take(limit as u64 + 1)
+            .read_to_end(&mut bytes)
+            .context("cannot read export response")?;
+        anyhow::ensure!(bytes.len() <= limit, "response exceeds export byte limit");
+        Self::check_export_metadata(&bytes)?;
+        serde_json::from_slice(&bytes).context("malformed JSON response")
+    }
+
+    fn check_export_metadata(bytes: &[u8]) -> Result<()> {
+        let (mut quoted, mut escaped, mut depth, mut nodes) = (false, false, 0usize, 0usize);
+        for byte in bytes {
+            if quoted {
+                if escaped {
+                    escaped = false;
+                } else if *byte == b'\\' {
+                    escaped = true;
+                } else if *byte == b'"' {
+                    quoted = false;
+                }
+            } else {
+                match *byte {
+                    b'"' => quoted = true,
+                    b'{' | b'[' => {
+                        depth += 1;
+                        nodes += 1;
+                    }
+                    b'}' | b']' => depth = depth.saturating_sub(1),
+                    b':' | b',' => nodes += 1,
+                    _ => {}
+                }
+                anyhow::ensure!(
+                    depth <= 64 && nodes <= 65_536,
+                    "response exceeds export metadata allocation limit"
+                );
+            }
+        }
+        Ok(())
+    }
+
     pub fn new(url: &str, api_key: Option<String>) -> Result<Self> {
         Self::with_bulk_timeout(url, api_key, 300)
     }
@@ -1576,6 +1647,7 @@ impl Es {
             Duration::from_millis(250),
             Duration::from_secs(8),
             ca_cert,
+            None,
         )
     }
 
@@ -1593,6 +1665,7 @@ impl Es {
             retry_initial_delay,
             retry_max_delay,
             None,
+            None,
         )
     }
 
@@ -1603,6 +1676,7 @@ impl Es {
         retry_initial_delay: Duration,
         retry_max_delay: Duration,
         ca_cert: Option<PathBuf>,
+        export_limit: Option<usize>,
     ) -> Result<Self> {
         // Loopback skips HTTP(S)_PROXY / ALL_PROXY (#2379). A non-loopback
         // URL keeps them, including NO_PROXY. Same rule as `xerj mcp`.
@@ -1619,14 +1693,15 @@ impl Es {
             .or_else(env_ca_cert)
             .map(|path| load_ca_cert(&path))
             .transpose()?;
-        let http = with_node_tls_policy(
-            node_blocking_builder(url).timeout(Duration::from_secs(300)),
-            url,
-            ca_cert.as_ref(),
-        )?
-        .build()
-        .context("build http client")?;
+        let mut builder = node_blocking_builder(url).timeout(Duration::from_secs(300));
+        if export_limit.is_some() {
+            builder = builder.redirect(reqwest::redirect::Policy::none());
+        }
+        let http = with_node_tls_policy(builder, url, ca_cert.as_ref())?
+            .build()
+            .context("build http client")?;
         Ok(Es {
+            read_limit: export_limit,
             base: url.trim_end_matches('/').to_string(),
             http,
             api_key,
@@ -1728,6 +1803,9 @@ impl Es {
         let mut r = self.http.request(method, format!("{}{}", self.base, path));
         if let Some(k) = &self.api_key {
             r = r.header("Authorization", format!("ApiKey {k}"));
+        }
+        if self.read_limit.is_some() {
+            r = r.timeout(Duration::from_secs(30));
         }
         r
     }
@@ -1907,6 +1985,9 @@ impl Es {
             .req(reqwest::Method::GET, path)
             .send()
             .with_context(|| format!("no response from {}{}", self.base, path))?;
+        if self.read_limit.is_some() {
+            return self.export_json(resp, false);
+        }
         let status = resp.status();
         let body: Value = resp
             .json()
@@ -2773,7 +2854,11 @@ impl Es {
             },
             |resp| {
                 let status = resp.status();
-                let v: Value = resp.json().unwrap_or(Value::Null);
+                let v: Value = if self.read_limit.is_some() {
+                    self.export_json(resp, true)?
+                } else {
+                    resp.json().unwrap_or(Value::Null)
+                };
                 Ok((status, v))
             },
         )
@@ -2803,14 +2888,24 @@ impl Es {
         if status == reqwest::StatusCode::BAD_REQUEST && refuses_savings_param(&v) {
             let (status, v) = self.search_raw(index, body)?;
             if !SAVINGS_FALLBACK_WARNED.swap(true, std::sync::atomic::Ordering::Relaxed) {
-                eprintln!("{}", self.savings_fallback_warning());
+                if self.read_limit.is_some() {
+                    eprintln!("warning: selected node rejected ?savings=false; retried without it");
+                } else {
+                    eprintln!("{}", self.savings_fallback_warning());
+                }
             }
             if !status.is_success() {
+                if self.read_limit.is_some() {
+                    return Err(anyhow!("node refused search (HTTP {status})"));
+                }
                 return Err(anyhow!("search /{index} HTTP {status}: {v}"));
             }
             return Ok(v);
         }
         if !status.is_success() {
+            if self.read_limit.is_some() {
+                return Err(anyhow!("node refused search (HTTP {status})"));
+            }
             return Err(anyhow!("search /{index} HTTP {status}: {v}"));
         }
         Ok(v)
@@ -3243,6 +3338,17 @@ mod tests {
     use std::sync::atomic::{AtomicBool, Ordering};
     use std::sync::{mpsc, Arc, Mutex};
     use std::time::{Duration, Instant};
+
+    #[test]
+    fn export_metadata_is_bounded_before_value_allocation() {
+        assert!(Es::check_export_metadata(
+            format!("[{}]", "0,".repeat(65_537).trim_end_matches(',')).as_bytes()
+        )
+        .is_err());
+        assert!(Es::check_export_metadata("[".repeat(65).as_bytes()).is_err());
+        let quoted = serde_json::to_vec(&"{[,:\\\"".repeat(100_000)).unwrap();
+        assert!(Es::check_export_metadata(&quoted).is_ok());
+    }
 
     #[test]
     fn a_timed_out_search_is_not_a_zero_count() {
