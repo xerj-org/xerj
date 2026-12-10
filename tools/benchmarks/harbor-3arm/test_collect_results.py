@@ -68,8 +68,11 @@ class CollectorTests(unittest.TestCase):
             shutil.copyfile(HERE / "collect_results.py", root / "collect_results.py")
             for arm in ("native", "xerj", "xerj-tuned"):
                 cell = root / "jobs" / f"fixture.model.{arm}"
-                for task, reward, cost in [("solved", 1, 0.5), ("failed", None, 0.25)]:
-                    trial = cell / f"{task}__trial"
+                attempts = [(1, 0.5), (None, 0.25)]
+                if arm == "native":
+                    attempts.reverse()
+                for index, (reward, cost) in enumerate(attempts):
+                    trial = cell / f"matched-task__{index}"
                     trial.mkdir(parents=True)
                     (trial / "result.json").write_text(json.dumps({
                         "task_name": "matched-task", "reward": reward, "total_cost_usd": cost,
