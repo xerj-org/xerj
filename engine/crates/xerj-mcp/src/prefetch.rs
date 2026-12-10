@@ -63,10 +63,11 @@ OPTIONS:
 
 /// Default byte budget of a prefetch block.
 pub const PREFETCH_DEFAULT_BUDGET: usize = 6000;
-/// Default time budget of a prefetch, in milliseconds: the budget the
-/// Claude Code hooks pass with `--timeout-ms`, so a run without the flag
-/// measures what an agent gets.
-pub const PREFETCH_DEFAULT_TIMEOUT_MS: u64 = 4000;
+/// Default time budget of a prefetch, in milliseconds: the budget both
+/// Claude Code hooks pass with `--timeout-ms` (packaging/npm/xerj/lib/hook.cjs
+/// and xerj-autoindex's search_hints), so a run without the flag measures
+/// what an agent gets.
+pub const PREFETCH_DEFAULT_TIMEOUT_MS: u64 = xerj_autoindex::search_hints::PREFETCH_MS;
 /// Files a prefetch prints with a passage. The text answer adds up to as
 /// many again as locators (`also:`), so the page names ten files: rg's
 /// first page.
@@ -432,6 +433,28 @@ mod tests {
 
     fn a(v: &[&str]) -> Vec<String> {
         v.iter().map(|s| s.to_string()).collect()
+    }
+
+    /// A run without `--timeout-ms` measures the budget the Claude Code
+    /// hooks pass: the npm hook and the help text say the same number (the
+    /// Rust hook's constant is this one).
+    #[test]
+    fn the_default_time_budget_is_the_hooks_budget() {
+        let hook = std::fs::read_to_string(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../../packaging/npm/xerj/lib/hook.cjs"
+        ))
+        .expect("packaging/npm/xerj/lib/hook.cjs");
+        assert!(
+            hook.contains(&format!(
+                "const PREFETCH_MS = {PREFETCH_DEFAULT_TIMEOUT_MS};"
+            )),
+            "the npm hook passes another --timeout-ms than {PREFETCH_DEFAULT_TIMEOUT_MS}"
+        );
+        assert!(
+            PREFETCH_HELP.contains(&format!("(default {PREFETCH_DEFAULT_TIMEOUT_MS},")),
+            "{PREFETCH_HELP}"
+        );
     }
 
     #[test]

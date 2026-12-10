@@ -49,7 +49,7 @@ those two files before entering the enclave.
 | Cluster | Disabled | Single-node startup does not initialize the Raft transport |
 | REST / ES-compatible listeners | `127.0.0.1` | The default is loopback-only |
 | `xerj sessions hook` (opt-in `xerj init --memory`) | Off until installed | Sends redacted session exports/excerpts and runtime auth to the configured loopback node, reads memories back; remote URLs, redirects and proxies are refused. No external service or model is required |
-| `xerj init hook` (opt-in `xerj init --hooks`, either host) | Off until installed | Reads catalog run metadata using runtime auth from the configured loopback node; no tool input, query, tool result or session ID is sent. Proxies and redirects are disabled |
+| `xerj init hook` (opt-in `xerj init --hooks`, either host) | Off until installed | Reads catalog run metadata using runtime auth from the configured loopback node. With the Claude Code default (`prefetch`) it also sends the prompt's question as a search query to that same loopback node (`xerj prefetch`); with opt-in `compact`, `xerj rg` reads local files and sends the Grep pattern's words to that node for its file order. No tool result or session ID is sent; the shell guard reads the Bash command locally and sends nothing. Proxies and redirects are disabled |
 | `autoindex` and MCP clients | Localhost defaults | They connect to `localhost`; they do not create a public listener |
 | Runtime telemetry/update/license activation | None | No outbound call is made by the running binary for these purposes |
 
