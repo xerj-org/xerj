@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on C++ queries this for how AetheriumSimulator/qemu-hmos implements it: A QEMU distro for Huawei's HarmonyOS Tablets and laptops, working in progress (selected work: entry)",
+ "domain": "an agent working on ArkTS queries this for how AetheriumSimulator/qemu-hmos implements it: A QEMU distro for Huawei's HarmonyOS Tablets and laptops, working in progress (selected work: entry)",
  "repos": [
   {
    "repo": "qemu-hmos",

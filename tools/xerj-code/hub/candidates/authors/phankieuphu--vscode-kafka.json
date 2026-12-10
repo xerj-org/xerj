@@ -2,8 +2,8 @@
  "corpus": "phankieuphu--vscode-kafka",
  "cloned_at": null,
  "status": "draft",
- "shelf": "WEB",
- "domain": "an agent working on kafka, typescript, vscode-extension queries this for how phankieuphu/vscode-kafka implements it: Manage Apache Kafka clusters directly from VS Code: connect to one or more clusters, browse topics and partitions, inspect consumer groups a (selected work: src/ai, src/test, the project root)",
+ "shelf": "AI",
+ "domain": "an agent working on kafka, typescript, vscode-extension queries this for how phankieuphu/vscode-kafka implements it: Free, open-source Apache Kafka IDE in VS Code \u2014 Cluster Dashboard, Live Tail, JSONPath/Regex, Message Diff, DLQ Replay, Schema Registry Expl (selected work: src/ai, src/test, the project root)",
  "repos": [
   {
    "repo": "vscode-kafka",
