@@ -41,6 +41,8 @@ OPTIONS:
     --meatl         one MEATL line per definition instead of declarations:
                     @ok f=<path:line> kind=<kind> (grammar: tools/xerj-code/MEATL.md)
     --meatl-passage the same lines with the declaration in p=\"...\"
+    --brief         one line per definition (path:line kind text), the index's
+                    ranking plus declaration lines of that exact name on disk
 
 EXAMPLE:
     xerj def IOSIntfLine                       # exact identifier -> its declaration
@@ -129,6 +131,19 @@ const DEMOTED_PATH_GLOBS: &[&str] = &[
     "*/benches/*",
     "bench/*",
     "*/bench/*",
+    // Test files named by convention rather than by directory (rc.106 rank
+    // eval: `xerj-autoindex/src/incremental_reconcile_http_tests.rs` and
+    // `failure_resume_http_tests.rs` ranked 1 and 2 above `esclient.rs` for
+    // "bulk too many actions per request limit folder indexer split retry").
+    // Rust `#[cfg(test)] mod tests;` files, Go `_test.go`, pytest modules.
+    "*_tests.rs",
+    "*_test.rs",
+    "tests.rs",
+    "*/tests.rs",
+    "*_test.go",
+    "test_*.py",
+    "*/test_*.py",
+    "*_test.py",
 ];
 
 /// Fields `xerj def` may name. A numeric mapping of one of these on any
@@ -640,7 +655,12 @@ pub fn run_def_cli() -> i32 {
     let mut query: Option<String> = None;
 
     // Skip argv[0] (binary) + argv[1] ("def").
-    let mut it = xerj_common::argv::args_after_subcommand().into_iter();
+    let argv = xerj_common::argv::args_after_subcommand();
+    // `--brief`: one line per definition, index + disk (`tiny.rs`).
+    if argv.iter().any(|a| a == "--brief") {
+        return crate::tiny::run_def_brief(&argv);
+    }
+    let mut it = argv.into_iter();
     while let Some(a) = it.next() {
         match a.as_str() {
             "-h" | "--help" => {
@@ -1289,6 +1309,26 @@ mod tests {
             "a test suffix is not one of the path rules"
         );
         assert!(!path_is_demoted("src/fixtures/transcript.json"));
+        for test_file in [
+            "engine/crates/xerj-autoindex/src/failure_resume_http_tests.rs",
+            "crates/x/src/objwatch/tests.rs",
+            "tests.rs",
+            "pkg/server/handler_test.go",
+            "src/x/query_test.rs",
+            "pkg/tests/test_api.py",
+            "lib/parser_test.py",
+        ] {
+            assert!(path_is_demoted(test_file), "{test_file}");
+        }
+        for source in [
+            "engine/crates/xerj-autoindex/src/esclient.rs",
+            "src/contests.rs",
+            "src/attestation.rs",
+            "pkg/latest.go",
+            "src/protest_py.py",
+        ] {
+            assert!(!path_is_demoted(source), "{source}");
+        }
         assert!(!declaration_is_public("struct Runtime"));
         assert!(declaration_is_public("pub(crate) struct Runtime"));
         assert!(!declaration_is_public("publication"));

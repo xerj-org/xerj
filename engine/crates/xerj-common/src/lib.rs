@@ -7,13 +7,13 @@
 //! ## Design philosophy
 //!
 //! Unlike Elasticsearch's 3000+ configuration knobs, xerj deliberately exposes
-//! **140 settings**, each meaningful and production-tested. Every default
+//! **141 settings**, each meaningful and production-tested. Every default
 //! is chosen so that a fresh deployment with zero configuration changes performs
 //! well for the majority of workloads.
 //!
 //! ## Modules
 //!
-//! - [`config`]  — TOML-based configuration (140 settings)
+//! - [`config`]  — TOML-based configuration (141 settings)
 //! - [`code_query`] — query shaping shared by `xerj search` and the
 //!   `xerj_search` MCP tool (multi-word glue-token stripping, #1364)
 //! - [`feedback`] — the bug/UX-report invitation shared by every `--help`
@@ -64,6 +64,7 @@ pub mod disk_hint;
 pub mod document_limit;
 pub mod error;
 pub mod feedback;
+pub mod feedback_consent;
 pub mod field_coercion;
 pub mod field_report;
 pub mod fsio;

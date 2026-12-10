@@ -20,8 +20,8 @@
 [![llms.txt](https://img.shields.io/badge/llms.txt-agent%20ready-6f42c1?style=flat-square)](https://xerj.org/llms.txt)
 [![ES-YAML conformance](https://img.shields.io/badge/ES--YAML%20conformance-0%20failed%20(1448%2F1458)-brightgreen?style=flat-square)](https://xerj.org/benchmarks)
 [![Single binary](https://img.shields.io/badge/single%20binary-no%20JVM-orange?style=flat-square)](https://xerj.org/docs/install.html)
-[![Default embedder](https://img.shields.io/badge/default%20embedder-lexical%2C%20offline-teal?style=flat-square)](https://xerj.org/docs/vectors.html)
-[![Neural](https://img.shields.io/badge/neural%20embedder-opt--in%2C%20downloads%20~90%20MB-9c6ade?style=flat-square)](https://xerj.org/docs/vectors.html)
+[![Default embedder](https://img.shields.io/badge/default%20embedder-neural%20for%20new%20indexes-teal?style=flat-square)](./docs/recipes/semantic-search-rag.md#three-embedding-backends-lexical-built-in-neural-or-bring-your-own)
+[![Neural](https://img.shields.io/badge/neural%20model-downloads%20~90%20MB%20once%3B%20lexical%20offline-9c6ade?style=flat-square)](./docs/recipes/air-gapped-deployment.md)
 
 <a href="https://trendshift.io/repositories/116361?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-116361" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/116361" alt="xerj-org%2Fxerj | Trendshift" width="250" height="55"/></a>
 <a href="https://trendshift.io/repositories/116361#achievements" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/116361/daily?language=Rust" alt="XERJ | #1 Rust Repository Of The Day | Trendshift" width="250" height="55"/></a>
@@ -330,9 +330,12 @@ if needed): `xerj --insecure --data-dir ~/xerj-data &`, wait until `http://local
 responds, then `xerj autoindex ~/my-project`. See [Index a folder](#index-a-folder).
 
 For a host with no runtime internet access, follow the
-[air-gapped deployment recipe](./docs/recipes/air-gapped-deployment.md). The default lexical
-embedder is offline; neural mode needs the three model files staged locally before the first
-semantic operation.
+[air-gapped deployment recipe](./docs/recipes/air-gapped-deployment.md). From rc.106 a new
+semantic index embeds with the built-in neural model (all-MiniLM-L6-v2, on the CPU), which
+downloads once (~90 MB) the first time an index needs it. With no network the node logs a
+warning and new indexes use the offline lexical embedder instead; stage the three model files
+locally for neural, or start with `--embed-mode lexical` to skip the download attempt. An index
+built before rc.106 keeps the lexical embedder it was built with.
 
 ## Index a folder
 
@@ -662,7 +665,7 @@ By default `tools/list` shows a small set: `xerj_search`, `xerj_def`, `xerj_stat
 | Tool | What it does |
 |---|---|
 | `xerj_search` | keyword search over an index, from plain words (`query`) or an ES query-DSL clause (`query_dsl`) |
-| `xerj_semantic_search` (`--tools all`) | recall by meaning over a `semantic_text` field, the query embedded server-side (default embedder is lexical feature-hashing, not neural, unless the node runs `--embed-mode neural`) |
+| `xerj_semantic_search` (`--tools all`) | recall by meaning over a `semantic_text` field, the query embedded server-side by the index's own embedder (the built-in neural model for a new index on an rc.106 node that could load it; lexical feature-hashing, not neural, for an older index, an offline node or `--embed-mode lexical`) |
 | `xerj_vector_search` (`--tools all`) | kNN over a `dense_vector` field |
 | `xerj_hybrid_search` (`--tools all`) | RRF or linear fusion of sub-queries |
 | `xerj_memory_store` / `xerj_memory_recall` | durable agent memory in a namespace, recalled by text, meaning or vector |

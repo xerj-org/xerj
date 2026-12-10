@@ -21,8 +21,9 @@ binary disagree, the binary wins (`xerj --help`). Background:
 The model of the rc.106 bundle is XERJ Query-1.5, served on CPU; the bundles of
 rc.101-rc.105 hold XERJ Query-1, and the rc.106 binary serves both (section 7).
 It answers facts and counting questions over facts you have written to a
-namespace; it is not the search embedder (search's default embedder is lexical
-feature-hashing, a separate thing). It is **off by default**: without
+namespace; it is not the search embedder (search's embedder — from rc.106 the
+built-in MiniLM model for a new index, lexical feature-hashing when it cannot
+load — is a separate thing). It is **off by default**: without
 `--facts-model-dir` there is no `/_facts` route and no model loads.
 
 Every step below ends with a check and the output you should see.

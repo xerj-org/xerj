@@ -538,17 +538,18 @@ pub fn run_code_query(
     };
 
     // #1504: a vector leg ran. The note already says how many indices it
-    // covered; it did not say which embedder produced the vectors. The
-    // default is lexical feature-hashing, and a caller who read "vector
-    // over N of M" has guessed neural before. The line states the default
-    // and the flag that changes it. It does not claim the running node is
-    // or is not on that default — the client cannot see `--embed-mode`.
+    // covered; it did not say which embedder produced the vectors. Through
+    // rc.105 the default was lexical feature-hashing (from rc.106, new
+    // semantic indexes embed with the neural model), and a caller who read
+    // "vector over N of M" has guessed neural before. The line names both
+    // and does not claim which one this index uses — the client cannot see
+    // the index's recorded backend from here.
     if let Some(n) = note.as_mut() {
         if n.contains("vector over") || n.contains("vector only") {
             n.push_str(
-                "; vector leg uses the node's embedder (default is lexical \
-                 feature-hashing, not neural — start the node with --embed-mode neural \
-                 for the built-in BERT)",
+                "; vector leg uses the index's embedder (lexical feature-hashing unless \
+                 the index was built with the built-in neural model: the default for new \
+                 semantic indexes from rc.106, or --embed-mode neural)",
             );
         }
     }

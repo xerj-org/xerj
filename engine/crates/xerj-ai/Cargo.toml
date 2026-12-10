@@ -28,6 +28,7 @@ futures-util = "0.3"
 candle-core = { version = "0.11.1", optional = true }
 candle-nn = { version = "0.11.1", optional = true }
 candle-transformers = { version = "0.11.1", optional = true }
+rayon = { workspace = true, optional = true }
 tokenizers = { version = "0.21", optional = true, default-features = false, features = ["fancy-regex"] }
 # `ureq` (sync, blocking) pulls rustls by default — pure-Rust TLS, no OpenSSL,
 # so the neural feature cross-compiles cleanly to musl/aarch64/windows.
@@ -40,15 +41,35 @@ ort = { version = "2.0.0-rc.12", optional = true, default-features = false, feat
 ] }
 sha2 = { version = "0.10", optional = true }
 
+# Apple GPU (Metal) for the in-process candle models, on macOS targets ONLY.
+# These are the same three optional crates at the same version, so they are
+# still activated only by `neural` / `decide-local`. Cargo merges a dependency
+# that is named in two tables and unions its features on the targets where both
+# apply. Linux, Windows and musl never match this table, so their resolved
+# graphs do not change (`cargo tree -e features --target <triple>`). `metal` is
+# needed on all three crates: candle-nn's layer-norm/softmax/rope and
+# candle-transformers' models only get their Metal kernels from their own
+# `metal` feature. The device is chosen at load (XERJ_EMBED_DEVICE =
+# auto|cpu|metal), see src/device.rs.
+[target.'cfg(target_os = "macos")'.dependencies]
+candle-core = { version = "0.11.1", optional = true, features = ["metal"] }
+candle-nn = { version = "0.11.1", optional = true, features = ["metal"] }
+candle-transformers = { version = "0.11.1", optional = true, features = ["metal"] }
+# Named directly for one call: counting Metal devices before candle indexes the
+# device list, which panics on a Mac without a GPU (src/device.rs). Already in
+# the macOS graph under candle-core's `metal`, so this adds an edge, no crate.
+candle-metal-kernels = { version = "0.11.1", optional = true }
+
 [features]
 default = []
 # Bundles the neural BERT embedder. Adds ~candle + tokenizers to the build.
-neural = ["dep:candle-core", "dep:candle-nn", "dep:candle-transformers", "dep:tokenizers", "dep:hf-hub", "dep:sha2"]
+# `dep:candle-metal-kernels` only resolves on macOS (target table above).
+neural = ["dep:rayon", "dep:candle-core", "dep:candle-nn", "dep:candle-transformers", "dep:candle-metal-kernels", "dep:tokenizers", "dep:hf-hub", "dep:sha2"]
 # Local zero-shot decision head (issue #1057, tier 2 of the System One decide
 # ladder): a ModernBERT-class candle classifier loaded from a local model
 # directory. Deliberately does NOT include hf-hub — this tier has no download
 # path and adds nothing to the published egress inventory.
-decide-local = ["dep:candle-core", "dep:candle-nn", "dep:candle-transformers", "dep:tokenizers"]
+decide-local = ["dep:candle-core", "dep:candle-nn", "dep:candle-transformers", "dep:candle-metal-kernels", "dep:tokenizers"]
 # Experimental local ONNX backend; xerj-server exposes it only when the
 # feature is propagated and explicitly selected at runtime.
 onnx-experimental = ["dep:ort", "dep:tokenizers", "dep:sha2"]
@@ -65,4 +86,10 @@ required-features = ["onnx-experimental"]
 # MiniLM on first run; not built unless `neural` is on.
 [[example]]
 name = "neural_throughput"
+required-features = ["neural"]
+
+# CPU-time-per-passage harness for the Candle neural embedder: wall time on a
+# shared host measures the host's load; CPU per token measures the model.
+[[example]]
+name = "neural_cpu"
 required-features = ["neural"]

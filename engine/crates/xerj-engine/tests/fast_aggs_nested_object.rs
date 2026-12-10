@@ -199,16 +199,46 @@ async fn fast_and_brute_agree_on_suppressed_array_predicate() {
     assert_eq!(brute["aggs"]["sum_v"]["value"], 3_200.0);
 }
 
-/// The `.raw` multi-field of the same suppressed array: brute's top-level
-/// query resolver strips the suffix and reads `tags`, so the columnar path
-/// must reach the same fallback via the field's root.
+fn tags_keyword_query() -> Value {
+    json!({
+        "query": { "term": { "tags.keyword": "paris" } },
+        "size": 0,
+        "aggs": { "sum_v": { "sum": { "field": "v" } } }
+    })
+}
+
+/// A suffix on the same suppressed array. This test was written when brute's
+/// top-level query resolver stripped any suffix and read `tags`, so it pinned
+/// 3 200. #3533 (dc5fc1b94) changed that for query leaves: `tags` is
+/// dynamically mapped as `text` with a `.keyword` multi-field, so `tags.raw`
+/// is an unmapped leaf sub-field and a `term` on it matches nothing on BOTH
+/// paths, as in ES. That commit moved the same assertions in
+/// `fast_aggs_multifield_suffix.rs` but missed this file. Agreement is still
+/// the invariant; the absolute count moves to 0 with the brute reference,
+/// and the declared `.keyword` multi-field (below) keeps a live 3 200 leg so
+/// a change that empties both paths still fails.
 #[tokio::test]
 async fn fast_and_brute_agree_on_suppressed_array_raw_suffix_predicate() {
     let brute = agree(
         "tagsrawpred",
         tags_raw_query,
         "columnar fast path disagrees with the brute reference on a top-level \
-         `term` query against `tags.raw` (suppressed array, `.raw` multi-field)",
+         `term` query against `tags.raw` (suppressed array, unmapped sub-field)",
+    )
+    .await;
+    assert_eq!(brute["total"], 0);
+    assert_eq!(brute["aggs"]["sum_v"]["value"], 0.0);
+}
+
+/// The declared `.keyword` multi-field of the suppressed array: mapped, so
+/// both paths must find every `paris` doc.
+#[tokio::test]
+async fn fast_and_brute_agree_on_suppressed_array_keyword_predicate() {
+    let brute = agree(
+        "tagskwpred",
+        tags_keyword_query,
+        "columnar fast path disagrees with the brute reference on a top-level \
+         `term` query against `tags.keyword` (suppressed array, declared multi-field)",
     )
     .await;
     assert_eq!(brute["total"], 3_200);

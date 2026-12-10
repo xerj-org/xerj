@@ -258,16 +258,20 @@ impl TreeCache {
     }
 
     /// Cheap ref-counted clone on a cache hit (tree-sitter `Tree` wraps a
-    /// shared node pool); a fresh parse on a miss.
-    fn get_or_parse(&mut self, key: u64, language: &Language, body: &str) -> Option<Tree> {
-        if let Some(tree) = self.map.get(&key) {
-            let tree = tree.clone();
+    /// shared node pool).
+    fn get(&mut self, key: u64) -> Option<Tree> {
+        let tree = self.map.get(&key)?.clone();
+        self.touch(key);
+        Some(tree)
+    }
+
+    /// Keep a freshly parsed tree, evicting the least recently used one at
+    /// capacity. A tree another thread inserted meanwhile is kept as is.
+    fn insert(&mut self, key: u64, tree: &Tree) {
+        if self.map.contains_key(&key) {
             self.touch(key);
-            return Some(tree);
+            return;
         }
-        let mut parser = Parser::new();
-        parser.set_language(language).ok()?;
-        let tree = parser.parse(body.as_bytes(), None)?;
         if self.map.len() >= self.capacity {
             if let Some(oldest) = self.order.pop_front() {
                 self.map.remove(&oldest);
@@ -275,8 +279,26 @@ impl TreeCache {
         }
         self.map.insert(key, tree.clone());
         self.touch(key);
-        Some(tree)
     }
+}
+
+/// The parsed tree of `body`, from the cache or parsed now.
+///
+/// The parse runs OUTSIDE the cache lock. It used to run under it, so every
+/// `_passage` of every concurrent search in the process waited on one
+/// parse at a time: a cold `xerj_search` over a code corpus (two legs, a
+/// dozen indices, ~50 hits each, files of thousands of lines) spent over a
+/// second queued here. Two threads that miss on the same body both parse
+/// it; the trees are identical and the second insert keeps the first.
+fn cached_tree(key: u64, language: &Language, body: &str) -> Option<Tree> {
+    if let Some(tree) = cache().lock().get(key) {
+        return Some(tree);
+    }
+    let mut parser = Parser::new();
+    parser.set_language(language).ok()?;
+    let tree = parser.parse(body.as_bytes(), None)?;
+    cache().lock().insert(key, &tree);
+    Some(tree)
 }
 
 fn cache() -> &'static parking_lot::Mutex<TreeCache> {
@@ -362,10 +384,7 @@ pub fn enclosing_block(
     }
     let (grammar, kinds) = registry_entry(language)?;
     let key = cache_key(language, body);
-    let tree = {
-        let mut guard = cache().lock();
-        guard.get_or_parse(key, &grammar, body)?
-    };
+    let tree = cached_tree(key, &grammar, body)?;
     let root = tree.root_node();
     let node = root.descendant_for_byte_range(start, end)?;
     let mut cur = Some(node);

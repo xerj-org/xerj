@@ -39,6 +39,16 @@
 //! download budget is a property of the trained artifact (#1064), not of the
 //! loader.
 //!
+//! # Device
+//!
+//! The head runs on the CPU unless `XERJ_DECIDE_DEVICE` says otherwise:
+//! `cpu` (default) | `auto` | `metal`, where Metal exists only in macOS
+//! builds and is accepted only after a probe pair scores the same on Metal as
+//! on the CPU ([`crate::device`]). The default stays `cpu` because this is a
+//! small, latency-bound model whose published serving numbers
+//! (`docs/DECIDE_MODEL.md`) are CPU measurements; nobody has measured it on
+//! Metal.
+//!
 //! Compiled only under the `decide-local` cargo feature.
 
 use std::collections::HashMap;
@@ -51,6 +61,7 @@ use candle_nn::VarBuilder;
 use candle_transformers::models::modernbert::{Config, ModernBertForSequenceClassification};
 use tokenizers::{Encoding, Tokenizer, TruncationParams};
 
+use crate::device::{DeviceKind, DeviceRequest, DECIDE_DEVICE_ENV};
 use crate::microbatch::group_by_padded_cost;
 
 /// Cap on tokens per (premise, hypothesis) pair. Decision payloads are SMS-
@@ -122,9 +133,26 @@ impl DecideModel {
         &self.labels
     }
 
-    /// Load the model from a local directory. **Blocking** — callers run
-    /// this off the async executor (see [`DecideHandle`]).
+    /// The device this head was placed on at load.
+    pub fn device_kind(&self) -> DeviceKind {
+        DeviceKind::of(&self.device)
+    }
+
+    /// Load the model from a local directory, on the device
+    /// `XERJ_DECIDE_DEVICE` selects (`cpu` when unset; see the module docs).
+    /// **Blocking** — callers run this off the async executor (see
+    /// [`DecideHandle`]).
     pub fn load(cfg: &DecideConfig) -> Result<Self> {
+        Self::load_on(
+            cfg,
+            DeviceRequest::from_env(DECIDE_DEVICE_ENV, DeviceRequest::Cpu)?,
+        )
+    }
+
+    /// [`Self::load`] with the device request given instead of read from the
+    /// environment.
+    pub fn load_on(cfg: &DecideConfig, request: DeviceRequest) -> Result<Self> {
+        crate::device::ensure_supported(DECIDE_DEVICE_ENV, request)?;
         let dir = &cfg.model_dir;
         let config_path = dir.join("config.json");
         let tokenizer_path = dir.join("tokenizer.json");
@@ -163,31 +191,49 @@ impl DecideModel {
             }))
             .map_err(|e| anyhow!("configure decide tokenizer truncation: {e}"))?;
 
-        let device = Device::Cpu;
-        let vb = unsafe {
-            VarBuilder::from_mmaped_safetensors(
-                std::slice::from_ref(&weights_path),
-                DType::F32,
-                &device,
-            )
-            .with_context(|| format!("map decide weights {}", weights_path.display()))?
+        let build = |device: &Device| -> Result<Self> {
+            let vb = unsafe {
+                VarBuilder::from_mmaped_safetensors(
+                    std::slice::from_ref(&weights_path),
+                    DType::F32,
+                    device,
+                )
+                .with_context(|| format!("map decide weights {}", weights_path.display()))?
+            };
+            let model = ModernBertForSequenceClassification::load(vb, &config)
+                .map_err(|e| anyhow!("load ModernBERT classifier: {e}"))?;
+            Ok(Self {
+                model,
+                tokenizer: tokenizer.clone(),
+                device: device.clone(),
+                entailment,
+                pad_token_id: config.pad_token_id,
+                labels: labels.clone(),
+            })
         };
-        let model = ModernBertForSequenceClassification::load(vb, &config)
-            .map_err(|e| anyhow!("load ModernBERT classifier: {e}"))?;
-
-        Ok(Self {
-            model,
-            tokenizer,
-            device,
-            entailment,
-            pad_token_id: config.pad_token_id,
-            labels,
-        })
+        // One noul-shaped request: two hypotheses of different lengths, so the
+        // probe is one padded, masked batch like every real question.
+        let probe = [ScoreRequest {
+            premise: "urgent prize claim call now".to_string(),
+            hypotheses: vec![hypothesis("spam"), negation_hypothesis("spam")],
+        }];
+        let (model, _device) = crate::device::place(
+            "decide head",
+            DECIDE_DEVICE_ENV,
+            request,
+            build,
+            |model: &Self| model.score_blocking(&probe),
+            |cpu: &Vec<Vec<f32>>, metal: &Vec<Vec<f32>>| {
+                crate::device::probabilities_agree(cpu, metal)
+            },
+        )?;
+        Ok(model)
     }
 
     /// Score every request's hypotheses against its premise. Returns, per
     /// request, one probability per hypothesis (input order) summing to 1.
-    /// **Blocking / CPU-bound** — call via `spawn_blocking`.
+    /// **Blocking** (compute-bound on the CPU, waits on the GPU under Metal)
+    /// — call via `spawn_blocking`.
     ///
     /// All pairs across all requests are flattened and pushed through the
     /// model in length-homogeneous batches, so a request's cost is paid once
@@ -378,6 +424,7 @@ impl DecideHandle {
                     .map_err(|e| anyhow!("decide model load task panicked: {e}"))??;
                 tracing::info!(
                     model_dir = %self.cfg.model_dir.display(),
+                    device = model.device_kind().as_str(),
                     "local decision head loaded (ModernBERT-class, candle)"
                 );
                 Ok::<_, anyhow::Error>(Arc::new(model))
@@ -489,6 +536,66 @@ mod tests {
         assert!(msg.contains("NLI-shaped"), "{msg}");
     }
 
+    fn fixture_requests() -> Vec<ScoreRequest> {
+        vec![
+            ScoreRequest {
+                premise: "urgent prize claim call now".into(),
+                hypotheses: vec![hypothesis("spam"), negation_hypothesis("spam")],
+            },
+            ScoreRequest {
+                premise: "cancel my subscription and send the money back".into(),
+                hypotheses: vec![
+                    hypothesis("billing"),
+                    hypothesis("refund"),
+                    hypothesis("shipping"),
+                ],
+            },
+        ]
+    }
+
+    /// The device `auto` picks must score like the CPU: bit-identically where
+    /// it picks the CPU (every non-macOS host), within the probe's ceiling
+    /// where it picks Metal. On a Mac with a working GPU this runs the fixture
+    /// through Metal for real.
+    #[test]
+    fn auto_scores_like_the_cpu() {
+        let cfg = DecideConfig {
+            model_dir: fixture_dir("auto-vs-cpu"),
+        };
+        let cpu = DecideModel::load_on(&cfg, DeviceRequest::Cpu).expect("load on the CPU");
+        let auto = DecideModel::load_on(&cfg, DeviceRequest::Auto).expect("load under auto");
+        assert_eq!(cpu.device_kind(), DeviceKind::Cpu);
+        let requests = fixture_requests();
+        let on_cpu = cpu.score_blocking(&requests).expect("score on the CPU");
+        let on_auto = auto.score_blocking(&requests).expect("score under auto");
+        match auto.device_kind() {
+            DeviceKind::Cpu => assert_eq!(on_cpu, on_auto),
+            DeviceKind::Metal => {
+                crate::device::probabilities_agree(&on_cpu, &on_auto)
+                    .unwrap_or_else(|why| panic!("Metal disagrees with the CPU: {why}"));
+            }
+        }
+        if !crate::device::METAL_IN_BUILD {
+            assert_eq!(auto.device_kind(), DeviceKind::Cpu, "no Metal off macOS");
+        }
+    }
+
+    /// Off macOS, asking for Metal is a load error naming the variable, not a
+    /// quiet CPU load.
+    #[cfg(not(target_os = "macos"))]
+    #[test]
+    fn metal_off_macos_is_a_load_error() {
+        let cfg = DecideConfig {
+            model_dir: fixture_dir("metal-off-macos"),
+        };
+        let err = DecideModel::load_on(&cfg, DeviceRequest::Metal)
+            .err()
+            .expect("metal cannot load off macOS");
+        let msg = format!("{err:#}");
+        assert!(msg.contains("XERJ_DECIDE_DEVICE=metal"), "{msg}");
+        assert!(msg.contains("macOS"), "{msg}");
+    }
+
     #[test]
     fn handles_sharing_by_config_and_stay_lazy() {
         let cfg = DecideConfig {
@@ -562,6 +669,9 @@ pub mod testing {
         ((*seed >> 8) as f32 / 16_777_216.0) - 0.5
     }
 
+    /// Fixture tensors are built on the CPU because they only exist to be
+    /// written to `model.safetensors`; the device a model RUNS on is chosen
+    /// when that file is loaded ([`DecideModel::load_on`]).
     fn tensor(seed: &mut u32, shape: &[usize]) -> Result<Tensor> {
         let len: usize = shape.iter().product();
         let values: Vec<f32> = (0..len).map(|_| lcg(seed)).collect();

@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "XERJ_HOOKS_LOG=/home/make/ai/xerj-bench-data/hooks-log/fable-hooks.jsonl /home/make/ai/xerj-bench-data/node/current/bin/node /home/make/ai/xerj/benchmarks/rc106-agent-vs-grep-2026-12/setup/hooks/fable-prefetch-hook.cjs --url http://127.0.0.1:19220 --prefix ax --xerj /home/make/ai/xerj-bench-data/bin/fable-v2/xerj --k 8",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

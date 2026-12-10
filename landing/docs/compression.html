@@ -242,8 +242,8 @@
   <p>Three Zstandard effort levels, controlled by <code class="inline">[compression] level</code>:</p>
   <ul>
     <li><strong>fast</strong> — Zstd L1. Fastest encode, loosest ratio.</li>
-    <li><strong>balanced</strong> — Zstd L3. Default.</li>
-    <li><strong>best</strong> — Zstd L6. Tightest measured ratio per byte of decode window. Use for cold indices you query rarely.</li>
+    <li><strong>balanced</strong> — Zstd L3. The default through rc.105.</li>
+    <li><strong>best</strong> — Zstd L6. Tightest measured ratio per byte of decode window. The default since rc.106; set <code class="inline">level = "balanced"</code> to keep the rc.105 merge CPU cost.</li>
   </ul>
   <p><strong>The level applies at merge, not at flush.</strong> Freshly flushed segments are always written at L3: flush is the back-pressure-critical bound on ingest, and raising its level once collapsed sustained throughput from 1.55M docs/s to 21k docs/s with 75% of documents rejected. Merges run off that path, and they are what produces the long-lived segments where footprint actually matters. So a level change takes effect as segments merge, not the instant you restart — and re-merging an existing index (<code class="inline">POST /{index}/_forcemerge</code>) applies it to data already on disk.</p>
   <p>Levels are a write-side choice only. Zstd decoding does not depend on the level a payload was written at, so segments written at different levels coexist in one index with no migration and no reindex.</p>

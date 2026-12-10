@@ -222,3 +222,6 @@ file's sha256, licence, and citation beside the weights' own licence.
   tier-3 gates are rc.80 scope, not this card's.
 - Latency numbers are one machine, one client, CPU; they are measurements,
   not guarantees.
+- No Apple GPU numbers. In a macOS build, `XERJ_DECIDE_DEVICE=auto` or
+  `metal` can run the head on Metal, but it has not been measured there.
+  The default, `cpu`, is the configuration measured above.
