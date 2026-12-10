@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - **Duplicate passages.** Identical passage texts in one embed call are embedded once.
   - **Bulk sizing.** `xerj autoindex` against an in-process model sends at most 128 docs / 1 MB per bulk and keeps 4 bulks in flight. The bulk timeout is 1,800 s unless `--bulk-timeout-secs` was given. Before, the default 20 workers queued about 40,000 passages on the node's shared embed workers, so requests passed 300 s and every retry re-sent a body the node was still embedding.
   - **Query embeddings.** They are cached per process: 2,048 entries, single-flight, keyed by the model, so a repeated `semantic` / `semantic_text` query no longer runs the model again.
+  - **candle's elementwise pool.** The server now starts with `CANDLE_NUM_THREADS=1` unless it is set. candle-core 0.11.1 sends every elementwise op over 64K elements to one process-wide pool of `cores - 1` spinning threads, one call at a time, so concurrent embed workers queued on it. Measured on a 128-core Neoverse-N1 host (`examples/neural_cpu.rs`, f32, 8 workers): 4,711-5,100 CPU-ms per passage before, 1,036 after; `xerj autoindex` of `docs/` (3,256 semantic documents, deferred vectors) backfilled ~1.2 documents/s on ~6.5 cores before and ~2.3/s on ~2.6 cores after. Vectors are unchanged (the ops are elementwise).
   - **`embedding.max_passages_per_field`** is a new setting, default `0` (all passages). It embeds only the N most natural-language passages per field. At 8 it cut code ingest server CPU to 7,070 s but dropped code-question top-5 from 12/16 to 8/16, so it stays opt-in.
 
   Top-1 and top-5 on the 30 ground-truth questions (hybrid search on the rc.106 candidate build) are unchanged (9/30 and 20/30).
@@ -72,7 +73,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   endpoint for `?backend=lexical`), instead of refusing with an identity
   change; `--fresh` with a new `--prefix` moves it to neural. If the model
   cannot be loaded (offline, blocked Hub), new indexes use lexical for that
-  process and the log says so. `xerj search` and the MCP search tools report
+  process and the log says so. The first semantic index waits for that load:
+  the download, the load and a 32-passage ingest-rate probe (on the loaded
+  128-core gate host the PUT took 42-79 s, 54 s of it the probe). Offline it
+  fails at once when the connection is refused (PUT 0.7 s) and after about
+  30 s when packets are dropped (PUT 31.5 s); the index is then created
+  lexical. `xerj search` and the MCP search tools report
   the embedder of the indexes they searched (`GET
   /v1/embedding/identity?index=<pattern>`, new), not the node's choice for a
   new index, so an rc.105 corpus answers `embed_mode: lexical` with the

@@ -12,8 +12,11 @@ no model files; neural embedding is a separately staged path.
   CPU. The model loads the first time an index needs it, not at startup. On
   an air-gapped host without `embedding.local_model_dir` that first load
   tries the Hugging Face download, fails, logs a warning, and every new index
-  uses **lexical feature hashing** until the process restarts. Indexes built
-  before rc.106 keep the lexical embedder they recorded.
+  uses **lexical feature hashing** until the process restarts. The request
+  that creates that first index waits for the attempt: it fails at once when
+  the connection is refused, and after about 30 s when a firewall drops the
+  packets (measured: PUT 0.7 s and 31.5 s). Indexes built before rc.106 keep
+  the lexical embedder they recorded.
 - To stay lexical without that download attempt, start with
   `--embed-mode lexical` (or set `XERJ_AUTO_NEURAL=0`). Lexical needs no model,
   no embedding service, and no network connection.
