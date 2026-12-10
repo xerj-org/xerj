@@ -1820,13 +1820,16 @@ pub fn run_spec(flavor: Flavor, spec: &Spec, args: &[String]) -> Result<Rendered
     let roots = spec.paths.clone();
     let want_index = !spec.raw && !spec.quiet;
     let s2 = spec.clone();
-    let idx = std::thread::spawn(move || {
+    let order_job = move || {
         if want_index {
             index_order(&s2, &roots)
         } else {
             HashMap::new()
         }
-    });
+    };
+    // The node's file order is asked beside the disk walk. A thread that
+    // cannot start (#1122) runs the job after the walk instead.
+    let idx = xerj_common::thread_spawn::try_spawn_returning("xerj-rg-order", order_job);
     let mut hits = search(flavor, spec)?;
     if !spec.raw {
         // Overlapping path arguments (`rg x engine .`) find a file twice, as rg
@@ -1834,7 +1837,10 @@ pub fn run_spec(flavor: Flavor, spec: &Spec, args: &[String]) -> Result<Rendered
         let mut seen = std::collections::HashSet::new();
         hits.retain(|h| seen.insert(h.path.trim_start_matches("./").to_string()));
     }
-    let order = idx.join().unwrap_or_default();
+    let order = match idx {
+        Ok(thread) => thread.join().unwrap_or_default(),
+        Err(failed) => failed.job.map(|job| job()).unwrap_or_default(),
+    };
     rank(&mut hits, &order, &LineScorer::new(flavor, spec));
     let hl = build_pattern(flavor, spec)
         .ok()

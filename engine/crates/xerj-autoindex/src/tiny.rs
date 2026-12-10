@@ -201,20 +201,18 @@ pub fn render_find(resp: &Value, query: &str, k: usize, cap: usize) -> (String, 
     (out, shown)
 }
 
-fn parse_common(
-    args: &[String],
-    usage: &str,
-) -> Result<
-    (
-        Vec<String>,
-        Option<String>,
-        Option<String>,
-        usize,
-        usize,
-        bool,
-    ),
-    i32,
-> {
+/// What [`parse_common`] reads: the remaining words, `--prefix`, `--url`,
+/// `-k`, `--budget` and `--all`.
+type Common = (
+    Vec<String>,
+    Option<String>,
+    Option<String>,
+    usize,
+    usize,
+    bool,
+);
+
+fn parse_common(args: &[String], usage: &str) -> Result<Common, i32> {
     let mut rest = Vec::new();
     let mut prefix = None;
     let mut url = None;

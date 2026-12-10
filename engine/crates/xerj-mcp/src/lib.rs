@@ -5170,16 +5170,6 @@ async fn explain_zero_hits(ctx: &Ctx, args: &Value, result: Value) -> Value {
     tool_text(resp.to_string(), false)
 }
 
-/// Send one request to the configured XERJ base URL and wrap the response as
-/// an MCP tool result. Non-2xx responses (and transport errors) come back as
-/// `isError:true` with the engine's text verbatim, so the agent sees exactly
-/// what the engine said (including its "not a graph database" refusals).
-///
-/// `budget` (#1058): when `Some(max_tokens)`, a SUCCESSFUL response is held
-/// to that token budget by [`token_budget::budget_json_response`]. Errors are
-/// never budgeted — a refusal the agent cannot read end-to-end is worse than
-/// a long response, and refusals are small anyway.
-#[allow(clippy::too_many_arguments)]
 /// A successful search answer, as the tool returns it: the code-corpus
 /// ordering (`demote_page`), match lines, vectors stripped, the JSON budget.
 /// The single BM25 request and the hybrid legs (`hybrid::run`) end here.
@@ -5212,6 +5202,16 @@ fn finish_search_text(
     }
 }
 
+/// Send one request to the configured XERJ base URL and wrap the response as
+/// an MCP tool result. Non-2xx responses (and transport errors) come back as
+/// `isError:true` with the engine's text verbatim, so the agent sees exactly
+/// what the engine said (including its "not a graph database" refusals).
+///
+/// `budget` (#1058): when `Some(max_tokens)`, a SUCCESSFUL response is held
+/// to that token budget by [`token_budget::budget_json_response`]. Errors are
+/// never budgeted — a refusal the agent cannot read end-to-end is worse than
+/// a long response, and refusals are small anyway.
+#[allow(clippy::too_many_arguments)]
 async fn engine_request(
     ctx: &Ctx,
     method: Method,

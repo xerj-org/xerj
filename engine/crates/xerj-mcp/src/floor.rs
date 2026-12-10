@@ -439,6 +439,9 @@ fn window_mass(lines: &[(usize, Vec<bool>)], idf: &[f64], span: usize) -> f64 {
     best
 }
 
+/// A matching line of a file: its number, which terms it holds, its text.
+type MarkedLine = (usize, Vec<bool>, String);
+
 /// Score a walk's matches. `n` is the number of files the walk opened.
 ///
 /// A file's evidence is the rarity mass of the terms that occur *together*
@@ -466,7 +469,7 @@ pub(crate) fn rank(
         })
         .collect();
     // Per file: lines matching each term; per line: which terms.
-    let mut per_file: Vec<(String, Vec<usize>, Vec<(usize, Vec<bool>, String)>)> = Vec::new();
+    let mut per_file: Vec<(String, Vec<usize>, Vec<MarkedLine>)> = Vec::new();
     let mut df = vec![0usize; needles.len()];
     for (path, mut lines) in hits {
         lines.sort_by_key(|(n, _)| *n);
@@ -1018,7 +1021,7 @@ pub(crate) fn fuse(value: &mut Value, lit: &Literal, page: usize) -> usize {
         let first_cov = ranked.first().map(|e| cov(&path_of(e))).unwrap_or(0.0);
         let first_window = ranked
             .first()
-            .and_then(|e| path_of(e))
+            .and_then(path_of)
             .and_then(|p| lit.get(&p))
             .map_or(0.0, |f| f.window);
         // The ranked first file lacks the query's words (coverage), or holds

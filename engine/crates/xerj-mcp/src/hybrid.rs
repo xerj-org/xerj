@@ -202,10 +202,10 @@ pub(crate) fn rrf(bm25: &[Value], semantic: &[Value]) -> Vec<(Value, bool)> {
                 let b = best.entry(u.clone()).or_insert(usize::MAX);
                 *b = (*b).min(file_rank);
             }
-            if !copy.contains_key(&k) {
+            if let std::collections::hash_map::Entry::Vacant(slot) = copy.entry(k.clone()) {
                 order.push(k.clone());
-                file_of.insert(k.clone(), u);
-                copy.insert(k, (hit.clone(), leg == 1));
+                file_of.insert(k, u);
+                slot.insert((hit.clone(), leg == 1));
             }
         }
     }
