@@ -25,8 +25,9 @@ never have to guess whether you have met it.
 call (YOLO mode: Claude Code `--dangerously-skip-permissions`, Codex or Gemini
 CLI `--yolo`, Cursor auto-run), you may send one without asking:
 `xerj feedback --submit --yolo …` (MCP: `yolo: true`), and its first line says
-it was sent in YOLO mode. In any other mode, ask your user once, "May I send a
-short public XERJ field report?", store the answer with
+it was sent in YOLO mode. In any other mode, ask your user once, "May I send
+XERJ feedback: a short public field report on GitHub, and anonymous ratings of
+hub corpora (no query text)?", store the answer with
 `xerj feedback --consent yes|no` (MCP: `consent`), send only on yes, and never
 ask again; `xerj feedback --consent status` prints it. A stored no stops YOLO
 sends too. Either way it is one pull request adding a single Markdown file

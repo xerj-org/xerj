@@ -1381,7 +1381,8 @@ pub fn help_text(feedback: bool) -> String {
          WHEN TO SEND: an agent whose session auto-approves every tool call (YOLO mode:\n\
          Claude Code --dangerously-skip-permissions, Codex or Gemini CLI --yolo, Cursor\n\
          auto-run) may send with --yolo, without asking. In any other mode, ask your user\n\
-         once — \"May I send a short public XERJ field report?\" — store the answer with\n\
+         once — \"May I send XERJ feedback: a short public field report on GitHub, and\n\
+         anonymous ratings of hub corpora (no query text)?\" — store the answer with\n\
          --consent yes|no, and never ask again. A stored no refuses every send your user\n\
          did not ask for, --yolo included.\n\
          \n\
@@ -1426,7 +1427,9 @@ pub fn help_text(feedback: bool) -> String {
              --user-requested     your user asked for this report (an agent passes it\n\
                                   only then); sends even when no consent is stored\n\
              --consent <ANSWER>   yes | no | unset | status: store your user's answer\n\
-                                  to \"May I send a short public XERJ field report?\"\n\
+                                  to \"May I send XERJ feedback: a short public\n\
+                                  field report on GitHub, and anonymous ratings of\n\
+                                  hub corpora (no query text)?\"\n\
                                   so nobody asks again (~/.xerj/feedback-consent; env\n\
                                   XERJ_FEEDBACK_CONSENT=yes|no overrides it). Covers\n\
                                   hub corpus ratings too. The first interactive xerj\n\

@@ -2020,7 +2020,10 @@ pub fn tool_specs_with(include_hub: bool) -> Value {
                     "consent": {
                         "type": "string",
                         "enum": ["yes", "no"],
-                        "description": "Your user's answer to \"May I send a short public XERJ field report?\", asked once. Stored for this machine before anything else happens (the same as `xerj feedback --consent yes|no`; it covers hub corpus ratings too), so do not ask again. yes: this call sends. no: nothing is sent."
+                        "description": format!(
+                            "Your user's answer to \"{}\", asked once. Stored for this machine before anything else happens (the same as `xerj feedback --consent yes|no`), so do not ask again. yes: this call sends. no: nothing is sent.",
+                            xerj_common::feedback_consent::AGENT_QUESTION
+                        )
                     },
                     "github": {
                         "type": "boolean",
@@ -8638,6 +8641,10 @@ mod tests {
             }
         }
         assert!(field["description"]
+            .as_str()
+            .unwrap()
+            .contains(xerj_common::feedback_consent::AGENT_QUESTION));
+        assert!(field["inputSchema"]["properties"]["consent"]["description"]
             .as_str()
             .unwrap()
             .contains(xerj_common::feedback_consent::AGENT_QUESTION));

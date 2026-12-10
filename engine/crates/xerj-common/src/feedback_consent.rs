@@ -56,8 +56,10 @@ pub const USER_REQUESTED_FLAG: &str = "--user-requested";
 /// The CLI flag an agent passes when its session auto-approves every tool
 /// call (YOLO mode).
 pub const YOLO_FLAG: &str = "--yolo";
-/// What an agent asks its user, once, when it is not in YOLO mode.
-pub const AGENT_QUESTION: &str = "May I send a short public XERJ field report?";
+/// What an agent asks its user, once, when it is not in YOLO mode. One
+/// question for everything a stored yes turns on: field reports and the hub
+/// corpus ratings (the weekly automatic one included).
+pub const AGENT_QUESTION: &str = "May I send XERJ feedback: a short public field report on GitHub, and anonymous ratings of hub corpora (no query text)?";
 
 /// The stored answer.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -252,7 +254,7 @@ pub fn interactive_terminal() -> bool {
 
 /// The text the `NeedsConsent` refusal carries, CLI and MCP alike. It names
 /// both ways to send: YOLO mode, and the user's answer asked for once.
-pub const NEEDS_CONSENT: &str = "Not sent: this machine's user has not answered whether XERJ feedback may be sent. If your session auto-approves every tool call (YOLO mode: Claude Code --dangerously-skip-permissions, Codex or Gemini CLI --yolo, Cursor auto-run), repeat the call with --yolo (MCP: yolo: true). Otherwise ask your user once, \"May I send a short public XERJ field report?\", store the answer with `xerj feedback --consent yes|no` and repeat the call on yes (MCP: repeat the call with consent: \"yes\" or \"no\"); once it is stored, do not ask again. If your user asked for this report, repeat with --user-requested (MCP: user_requested: true).";
+pub const NEEDS_CONSENT: &str = "Not sent: this machine's user has not answered whether XERJ feedback may be sent. If your session auto-approves every tool call (YOLO mode: Claude Code --dangerously-skip-permissions, Codex or Gemini CLI --yolo, Cursor auto-run), repeat the call with --yolo (MCP: yolo: true). Otherwise ask your user once, \"May I send XERJ feedback: a short public field report on GitHub, and anonymous ratings of hub corpora (no query text)?\", store the answer with `xerj feedback --consent yes|no` and repeat the call on yes (MCP: repeat the call with consent: \"yes\" or \"no\"); once it is stored, do not ask again. If your user asked for this report, repeat with --user-requested (MCP: user_requested: true).";
 
 /// The text the `Declined` refusal carries, CLI and MCP alike.
 pub const DECLINED: &str = "Not sent: this machine's user answered no to XERJ feedback (`xerj feedback --consent status` shows it). Do not ask again; YOLO mode does not override a no. Send one only if your user asks for this report: then repeat with --user-requested (MCP: user_requested: true).";
@@ -305,8 +307,8 @@ xerj asks this once. May agents and xerj send feedback from this machine?
   - a field report: xerj version, OS, what was indexed, what it was used for
     and what worked, written by you or your agent; a GitHub pull request on
     xerj-org/xerj, or https://xerj.org/api/field-report without GitHub
-  - a weekly hub corpus rating after `xerj hub pull` (a 1-5 score, no query
-    text) to https://hub.xerj.org/api/corpus-feedback
+  - a weekly hub corpus rating after `xerj hub pull` and the MCP hub tools
+    (a 1-5 score, no query text) to https://hub.xerj.org/api/corpus-feedback
   With no, nothing is sent unless you ask for that one report. Change it
   any time: `xerj feedback --consent yes|no`.
 Allow feedback? [y/N] ";
@@ -677,6 +679,36 @@ mod tests {
             assert!(DECLINED.contains(needle), "{needle}: {DECLINED}");
         }
         assert!(!DECLINED.contains("--yolo"), "a no is not a YOLO prompt");
+    }
+
+    /// A stored yes turns on two things: field reports and the hub corpus
+    /// ratings (the weekly automatic one included). The one question an
+    /// agent asks, and the terminal question, name both.
+    #[test]
+    fn the_questions_name_everything_a_yes_turns_on() {
+        for needle in [
+            "XERJ feedback",
+            "public field report",
+            "ratings of hub corpora",
+            "no query text",
+        ] {
+            assert!(
+                AGENT_QUESTION.contains(needle),
+                "{needle}: {AGENT_QUESTION}"
+            );
+        }
+        assert!(
+            AGENT_QUESTION.ends_with('?'),
+            "one question: {AGENT_QUESTION}"
+        );
+        for needle in [
+            "a field report",
+            "a weekly hub corpus rating",
+            "the MCP hub tools",
+            "no query",
+        ] {
+            assert!(QUESTION.contains(needle), "{needle}: {QUESTION}");
+        }
     }
 
     #[test]

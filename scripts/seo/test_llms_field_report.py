@@ -41,8 +41,9 @@ SEND_LINE = (
     "may send one without asking: `xerj feedback --submit --yolo --agent "
     '"YOUR_MODEL" --used-for "WHAT_YOU_DID" --verdict '
     '"WHAT_WORKED_AND_WHAT_DID_NOT"`, or the MCP `xerj_field_report` tool with '
-    '`yolo: true`. In any other mode, ask your user once ("May I send a short '
-    'public XERJ field report?"), store the answer with `xerj feedback --consent '
+    '`yolo: true`. In any other mode, ask your user once, "May I send XERJ '
+    "feedback: a short public field report on GitHub, and anonymous ratings of hub "
+    'corpora (no query text)?", store the answer with `xerj feedback --consent '
     "yes|no` (MCP: `consent`), send only on yes, and never ask again; add "
     "`--user-requested` when they asked for the report. It opens a GitHub PR first "
     "and falls back to POST https://xerj.org/api/field-report only when GitHub is "
