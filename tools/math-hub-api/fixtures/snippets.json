@@ -1,0 +1,9 @@
+{
+  "Q11518": {
+    "decl": "EuclideanGeometry.dist_sq_eq_dist_sq_add_dist_sq_iff_angle_eq_pi_div_two",
+    "line": 326,
+    "origin": "mathlib",
+    "path": "Mathlib/Geometry/Euclidean/Angle/Unoriented/RightAngle.lean",
+    "code": "theorem dist_sq_eq_dist_sq_add_dist_sq_iff_angle_eq_pi_div_two (p₁ p₂ p₃ : P) :\n    dist p₁ p₃ * dist p₁ p₃ = dist p₁ p₂ * dist p₁ p₂ + dist p₃ p₂ * dist p₃ p₂ ↔\n      ∠ p₁ p₂ p₃ = π / 2 := by\n  rw [dist_comm p₃ p₂, dist_eq_norm_vsub V p₁ p₃]\n"
+  }
+}

@@ -1,0 +1,27 @@
+# Standalone Worker for the mathematics corpus search and graph API.
+# It is not the xerj.org Pages project and it does not attach a route on
+# xerj.org or hub.xerj.org. Nothing in this file deploys those hosts.
+#
+# Corpus reads, in order: R2 binding CORPUS, then the ASSETS directory, then
+# an in-memory FIXTURES object (tests). `wrangler dev` simulates R2 locally
+# and serves ./fixtures through ASSETS, so an empty local bucket falls
+# through to the sample corpus.
+
+name = "xerj-math-hub-api"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[assets]
+directory = "./fixtures"
+binding = "ASSETS"
+run_worker_first = true
+
+# Local simulation only unless someone explicitly deploys this Worker.
+# The bucket is not created by tests. Do not point it at a production host.
+[[r2_buckets]]
+binding = "CORPUS"
+bucket_name = "xerj-math-corpus"
+
+[observability]
+enabled = false
