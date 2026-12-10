@@ -91,7 +91,10 @@ const KNOWN: &[(&str, Role)] = &[
     // the node URL the client was given, nothing else. Covered by the
     // "command-line clients in the same binary ... send what they read to the
     // node URL you give them" bullet; it adds no node egress.
-    ("xerj-common/src/localnode.rs", Role::Client("`xerj autoindex`")),
+    (
+        "xerj-common/src/localnode.rs",
+        Role::Client("`xerj autoindex`"),
+    ),
     // Live database sources (#2984): the node opens a Postgres connection to
     // the database the operator registered, reads a snapshot and then a
     // logical-replication stream. Rows travel IN; outbound are the
