@@ -8,15 +8,15 @@
   {
    "repo": "Geoapify.SDK",
    "url": "https://github.com/steffenskov/Geoapify.SDK",
-   "sha": "c0277224c7e759507aa3620d6b3c9c3194d26a05",
-   "licence": "MIT (LICENSE file at pin c0277224c7e7, GitHub licence API 2026-12-06)",
+   "sha": "36ee3ed080434145b35b446c4e17caa8a6e64093",
+   "licence": "MIT (LICENSE file at pin 36ee3ed08043, GitHub licence API 2026-12-10)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T19:41Z",
     "consent_receipt": "cb146912c69f",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T19:41Z (receipt cb146912c69f); pinned to the default-branch head. LICENSE file at pin c0277224c7e7 detected as MIT by the GitHub licence API on 2026-12-06; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T19:41Z (receipt cb146912c69f); pinned to the default-branch head. LICENSE file at pin 36ee3ed08043 detected as MIT by the GitHub licence API on 2026-12-10; used under that licence with attribution."
    }
   }
  ]

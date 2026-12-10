@@ -1,0 +1,23 @@
+{
+ "corpus": "aunysillyme--lean-computer-use",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "AI",
+ "domain": "an agent working on accessibility, agent-skills, claude-code queries this for how aunysillyme/lean-computer-use implements it: Background Mac computer control for AI agents: desk tools, a fresh runner subagent, retry guards and a transcript token meter, installed wit",
+ "repos": [
+  {
+   "repo": "lean-computer-use",
+   "url": "https://github.com/aunysillyme/lean-computer-use",
+   "sha": "bbb37dd41e28a24e20a498d3500c4fe1f63a529e",
+   "licence": "MIT (LICENSE file at pin bbb37dd41e28, GitHub licence API 2026-12-10)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-10T18:37Z",
+    "consent_receipt": "5f9ace3944fc",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-10T18:37Z (receipt 5f9ace3944fc); pinned to the default-branch head. LICENSE file at pin bbb37dd41e28 detected as MIT by the GitHub licence API on 2026-12-10; used under that licence with attribution."
+   }
+  }
+ ]
+}

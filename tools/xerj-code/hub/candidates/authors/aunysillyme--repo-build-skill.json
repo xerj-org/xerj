@@ -1,0 +1,23 @@
+{
+ "corpus": "aunysillyme--repo-build-skill",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "AI",
+ "domain": "an agent working on aeo, agent-skills, agents-md queries this for how aunysillyme/repo-build-skill implements it: Skill pack that teaches your AI to build, release and launch a GitHub repo: stack pick, README, AGENTS.md, llms.txt, repo SEO and AEO, trust",
+ "repos": [
+  {
+   "repo": "repo-build-skill",
+   "url": "https://github.com/aunysillyme/repo-build-skill",
+   "sha": "dcc985dea5bee591a31a58b9bd621a0ce7559b9b",
+   "licence": "MIT (LICENSE file at pin dcc985dea5be, GitHub licence API 2026-12-10)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-10T18:37Z",
+    "consent_receipt": "d25087dbf274",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-10T18:37Z (receipt d25087dbf274); pinned to the default-branch head. LICENSE file at pin dcc985dea5be detected as MIT by the GitHub licence API on 2026-12-10; used under that licence with attribution."
+   }
+  }
+ ]
+}

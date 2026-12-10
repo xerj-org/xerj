@@ -8,15 +8,15 @@
   {
    "repo": "WebApi.Authentication",
    "url": "https://github.com/steffenskov/WebApi.Authentication",
-   "sha": "d5bb2f2ccb231a28b2d472c41a5544903690bcc9",
-   "licence": "MIT (LICENSE file at pin d5bb2f2ccb23, GitHub licence API 2026-12-05)",
+   "sha": "cbc20921a9948933246772e6f1b59bb995f55848",
+   "licence": "MIT (LICENSE file at pin cbc20921a994, GitHub licence API 2026-12-10)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T19:41Z",
     "consent_receipt": "44ce70641326",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T19:41Z (receipt 44ce70641326); pinned to the default-branch head. LICENSE file at pin d5bb2f2ccb23 detected as MIT by the GitHub licence API on 2026-12-05; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T19:41Z (receipt 44ce70641326); pinned to the default-branch head. LICENSE file at pin cbc20921a994 detected as MIT by the GitHub licence API on 2026-12-10; used under that licence with attribution."
    }
   }
  ]

@@ -1,0 +1,23 @@
+{
+ "corpus": "aunysillyme--lean-browser-use",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "AI",
+ "domain": "an agent working on ai-agents, browser-automation, browser-use queries this for how aunysillyme/lean-browser-use implements it: Cut Claude Code browser use cost 3% to 25% (about 14% in 2 runs): fresh runner subagent, bulk reads, 3 guards and a token meter. One npx com",
+ "repos": [
+  {
+   "repo": "lean-browser-use",
+   "url": "https://github.com/aunysillyme/lean-browser-use",
+   "sha": "14f72c994d37bfca363d9d267ceba676ea78da23",
+   "licence": "MIT (LICENSE file at pin 14f72c994d37, GitHub licence API 2026-12-10)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-10T18:37Z",
+    "consent_receipt": "a57e1919ca96",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-10T18:37Z (receipt a57e1919ca96); pinned to the default-branch head. LICENSE file at pin 14f72c994d37 detected as MIT by the GitHub licence API on 2026-12-10; used under that licence with attribution."
+   }
+  }
+ ]
+}
