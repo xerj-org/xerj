@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on aws, aws-cdk, bedrock queries this for how alazaroc/read-worthy implements it: Tells you which links in your reading backlog deserve your time, and why, judged against what you already know. Serverless on AWS (Bedrock), (selected work: frontend, backend, mcp-server)",
+ "domain": "an agent working on aws, bedrock, browser-extension queries this for how alazaroc/read-worthy implements it: Discover what to read and learn next with AI-powered, personalized recommendations based on your interests and knowledge. Built on AWS (selected work: frontend, backend, mcp-server)",
  "repos": [
   {
    "repo": "knowledge-inbox-zero",

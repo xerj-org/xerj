@@ -1,0 +1,23 @@
+{
+ "corpus": "araadh3111--pangolin-runrun",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on GDScript queries this for how Araadh3111/pangolin-runrun implements it: A 2d game about pangolin running to save her long lost love (selected work: pangolin-run)",
+ "repos": [
+  {
+   "repo": "pangolin-runrun",
+   "url": "https://github.com/Araadh3111/pangolin-runrun",
+   "sha": "2e9a50d9e0f36d586442179008b015f5687661bb",
+   "licence": "MIT (LICENSE file at pin 2e9a50d9e0f3, GitHub licence API 2026-12-10)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-11-29T05:09Z",
+    "consent_receipt": "dc2e9e51341d",
+    "note": "Inclusion consented by the commit author by email at 2026-11-29T05:09Z (receipt dc2e9e51341d); selected commit 2e9a50d9e0f3: \"Added sound effects lets go\". LICENSE file at pin 2e9a50d9e0f3 detected as MIT by the GitHub licence API on 2026-12-10; used under that licence with attribution."
+   }
+  }
+ ]
+}
