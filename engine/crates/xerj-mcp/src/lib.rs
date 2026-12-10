@@ -3027,8 +3027,13 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
                         None => None,
                     };
                     t.end();
-                    let ranked =
-                        ranked_note(hybrid_ran, backend.as_deref(), pending_vectors.as_ref());
+                    let retrieval = hybrid_ran.then(|| retrieval_of(&result)).flatten();
+                    let ranked = ranked_note(
+                        hybrid_ran,
+                        backend.as_deref(),
+                        pending_vectors.as_ref(),
+                        retrieval.as_ref(),
+                    );
                     let _t = trace::span("answer");
                     search_text_answer(
                         ctx,
@@ -3056,24 +3061,53 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
     }
 }
 
+/// `_xerj.retrieval` of a successful search result: what the hybrid legs
+/// recorded (`hybrid::run`).
+fn retrieval_of(result: &Value) -> Option<Value> {
+    let text = result.pointer("/content/0/text")?.as_str()?;
+    let resp: Value = serde_json::from_str(text).ok()?;
+    resp.pointer("/_xerj/retrieval").cloned()
+}
+
 /// What ranked a text answer's page, for its count line, when it was not
 /// BM25 alone: the hybrid legs, and the share of vectors still being
-/// computed when the semantic leg had to leave indices out. `None` keeps the
-/// count line as it always was.
+/// computed when the semantic leg had to leave indices out. A semantic leg
+/// that failed is named, never counted as ranking (`retrieval`:
+/// `semantic_failed`, `semantic_hits`). `None` keeps the count line as it
+/// always was.
 fn ranked_note(
     hybrid_ran: bool,
     embedder: Option<&str>,
     vectors: Option<&Value>,
+    retrieval: Option<&Value>,
 ) -> Option<String> {
     let pct = vectors
         .and_then(|v| v.get("coverage_pct"))
         .and_then(Value::as_f64);
+    let failed: Option<String> = retrieval
+        .and_then(|r| r.get("semantic_failed"))
+        .and_then(Value::as_array)
+        .and_then(|a| a.first())
+        .and_then(Value::as_str)
+        .map(|f| f.chars().take(120).collect());
+    let semantic_hits = retrieval
+        .and_then(|r| r.get("semantic_hits"))
+        .and_then(Value::as_u64)
+        .unwrap_or(0);
+    if hybrid_ran && semantic_hits == 0 {
+        if let Some(why) = &failed {
+            return Some(format!("bm25; the semantic leg failed: {why}"));
+        }
+    }
     match (hybrid_ran, pct) {
         (true, pct) => {
             let mut note = format!(
                 "bm25 + semantic, embedder {}",
                 embedder.unwrap_or("unknown")
             );
+            if let Some(why) = &failed {
+                note.push_str(&format!("; a semantic field failed: {why}"));
+            }
             if let Some(pct) = pct {
                 note.push_str(&format!(
                     "; vectors {pct}% computed, indices still embedding ranked by bm25 alone"
@@ -3156,6 +3190,42 @@ fn mapping_holds_files(mapping: &Value) -> bool {
                     .is_some()
             })
         })
+}
+
+#[cfg(test)]
+mod ranked_note_tests {
+    use super::*;
+
+    #[test]
+    fn the_count_line_names_what_ranked_and_never_a_failed_leg() {
+        assert_eq!(ranked_note(false, Some("lexical"), None, None), None);
+        assert_eq!(
+            ranked_note(
+                true,
+                Some("neural"),
+                None,
+                Some(&json!({"semantic_hits": 12}))
+            ),
+            Some("bm25 + semantic, embedder neural".into())
+        );
+        let failed = json!({"semantic_hits": 0, "semantic_failed": ["body: HTTP 500"]});
+        assert_eq!(
+            ranked_note(true, Some("neural"), None, Some(&failed)),
+            Some("bm25; the semantic leg failed: body: HTTP 500".into())
+        );
+        let partial = json!({"semantic_hits": 3, "semantic_failed": ["code: timeout"]});
+        let note = ranked_note(true, Some("neural"), None, Some(&partial)).unwrap();
+        assert!(
+            note.starts_with("bm25 + semantic") && note.contains("code: timeout"),
+            "{note}"
+        );
+        let vectors = json!({"coverage_pct": 41.5});
+        let note = ranked_note(false, Some("neural"), Some(&vectors), None).unwrap();
+        assert!(
+            note.starts_with("bm25;") && note.contains("41.5%"),
+            "{note}"
+        );
+    }
 }
 
 #[cfg(test)]
