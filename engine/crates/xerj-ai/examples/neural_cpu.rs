@@ -20,6 +20,8 @@
 //! * `XERJ_EMBED_THREADS` — size of the embedding pool every forward pass
 //!   runs on (`xerj_ai::neural::embed_threads`; default one per core).
 //! * `RAYON_NUM_THREADS` — the split count candle hands `gemm`.
+//! * `CANDLE_NUM_THREADS` — candle's elementwise pool; 1 unless set, as in
+//!   the server (xerj-server `default_candle_threads`).
 //!
 //! CPU time is the process's `utime + stime` from `/proc/self/stat` (Linux);
 //! elsewhere only wall time is printed.
@@ -74,6 +76,11 @@ fn corpus_passages(dir: &std::path::Path, want: usize) -> Vec<String> {
 }
 
 fn main() -> anyhow::Result<()> {
+    // The server's default (xerj-server `default_candle_threads`), so a run
+    // measures what a node does: candle's elementwise pool off unless set.
+    if std::env::var_os("CANDLE_NUM_THREADS").is_none() {
+        std::env::set_var("CANDLE_NUM_THREADS", "1");
+    }
     let dir = std::env::var("XERJ_NEURAL_CORPUS")
         .map_err(|_| anyhow::anyhow!("set XERJ_NEURAL_CORPUS to a folder"))?;
     let want: usize = std::env::var("XERJ_NEURAL_PASSAGES")

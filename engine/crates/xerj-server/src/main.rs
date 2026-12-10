@@ -3666,6 +3666,33 @@ fn open_crash_log(data_dir: &Path) {
 #[cfg(not(unix))]
 fn open_crash_log(_data_dir: &Path) {}
 
+/// Environment variable candle reads to size its process-wide CPU "barrier
+/// pool" (candle-core 0.11.1 `utils.rs` `candle_num_threads`).
+const CANDLE_THREADS_ENV: &str = "CANDLE_NUM_THREADS";
+
+/// One candle CPU thread unless the operator set [`CANDLE_THREADS_ENV`].
+///
+/// candle-core 0.11.1 runs every elementwise op on a tensor of 64K elements
+/// or more (`cpu_backend/utils.rs` `unary_map_vec_par` / `binary_map_vec_par`)
+/// on one process-wide pool of `cores - 1` threads, one call at a time behind
+/// a mutex, with workers that spin between calls. The built-in neural
+/// embedder already runs each forward pass whole on one embed worker
+/// (xerj-ai `neural.rs` `embed_workers`), so with that pool on, concurrent
+/// workers queue on its lock while its threads spin. Measured with xerj-ai
+/// `examples/neural_cpu.rs` on a 128-core Neoverse-N1 host (256 passages of
+/// `docs/`, 8 workers, 8 concurrent callers, f32): pool on 4,711 and 5,100
+/// CPU-ms per passage at 4.2-4.4 passages/s; `CANDLE_NUM_THREADS=1` 1,036
+/// CPU-ms at 5.5 passages/s. The ops are elementwise, so every vector is the
+/// same either way; matrix multiplies are unaffected (they go through `gemm`
+/// on the current rayon pool). The local decide and judge heads use candle
+/// too: their elementwise ops over 64K elements also stay on the calling
+/// thread.
+fn default_candle_threads() {
+    if std::env::var_os(CANDLE_THREADS_ENV).is_none() {
+        std::env::set_var(CANDLE_THREADS_ENV, "1");
+    }
+}
+
 fn main() -> Result<()> {
     // Before anything can write to stdout, including the `--help`/`--version`
     // fast paths inside `parse_args`. A node that dies must say so: the
@@ -3679,6 +3706,9 @@ fn main() -> Result<()> {
 
     #[cfg(unix)]
     raise_nofile_limit();
+
+    // Before any thread exists: it writes the process environment.
+    default_candle_threads();
 
     // Dispatch before creating Tokio's pool so each PDF worker stays small.
     // Before the flag hoist below, too: the hoist reads `std::env::args()`,
