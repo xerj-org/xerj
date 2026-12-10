@@ -8,15 +8,15 @@
   {
    "repo": "image-editor",
    "url": "https://github.com/jan-tdy/image-editor",
-   "sha": "e411760c53c0b8e17c63ad9d38e472626a8f302b",
-   "licence": "MIT (LICENSE file at pin e411760c53c0, GitHub licence API 2026-11-30)",
+   "sha": "d5a0db7415785496a66d2d350e0d8e5a573b45b5",
+   "licence": "MIT (LICENSE file at pin d5a0db741578, GitHub licence API 2026-12-10)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T19:53Z",
     "consent_receipt": "5c34d697b466",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T19:53Z (receipt 5c34d697b466); pinned to the default-branch head. LICENSE file at pin e411760c53c0 detected as MIT by the GitHub licence API on 2026-11-30; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T19:53Z (receipt 5c34d697b466); pinned to the default-branch head. LICENSE file at pin d5a0db741578 detected as MIT by the GitHub licence API on 2026-12-10; used under that licence with attribution."
    }
   }
  ]

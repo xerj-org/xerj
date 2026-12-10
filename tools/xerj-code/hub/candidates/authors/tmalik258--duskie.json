@@ -2,8 +2,8 @@
  "corpus": "tmalik258--duskie",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Rust queries this for how tmalik258/duskie implements it: tmalik258/duskie (Rust) (selected work: apps/desktop, crates/ai, crates/actions)",
+ "shelf": "AI",
+ "domain": "an agent working on Rust queries this for how tmalik258/duskie implements it: Open-source, local-first desktop companion for Windows. Find apps and files, revisit clipboard history, and act on downloads and screenshots (selected work: apps/desktop, crates/ai, crates/actions)",
  "repos": [
   {
    "repo": "duskie",
