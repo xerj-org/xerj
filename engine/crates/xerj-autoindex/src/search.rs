@@ -28,9 +28,11 @@ OPTIONS:
     --prefix <P>    one index prefix to search (default \"ax\" — what `xerj autoindex` writes);
                     no comma lists
     --api-key <K>   Authorization (or $XERJ_API_KEY; --insecure nodes need none)
-    -k <N>          number of passages to return (default 5). A non-number is a
-                    usage error, not a silent default
-    --full <CHARS>  max characters of each passage to print (default 600)
+    -k <N>          number of files to print a passage for (default 5); up to 5
+                    more files follow on one `also:` line. Each file prints once.
+                    A non-number is a usage error, not a silent default
+    --full <CHARS>  max characters of each passage to print (default 600, and at
+                    most 6 lines; any other value lifts the line cut)
     --json          print the raw response instead of formatted passages
     --meatl         one MEATL line per file instead of passages:
                     @ok f=<path:line> kind=<kind> (grammar: tools/xerj-code/MEATL.md)
@@ -1677,9 +1679,12 @@ pub fn run_search_cli() -> i32 {
     let code_text = raw_mapping
         .as_ref()
         .is_some_and(xerj_common::code_query::mapping_holds_code_text);
+    // Text shows each file once, so it ranks a wider window than the `-k`
+    // files it prints, as `xerj_search` does. `--json` keeps its `-k` hits.
+    let page = if as_json { k } else { cli_text_window(k) };
     let mut body = xerj_common::code_query::search_query_body_for_code_mapping(
         &query,
-        k,
+        page,
         mapped.as_ref(),
         numeric.as_ref(),
         raw_mapping.as_ref(),
@@ -1695,8 +1700,8 @@ pub fn run_search_cli() -> i32 {
         && code_text
         && xerj_common::code_query::question_content_terms(&query).is_some()
         && mapped.as_ref().is_some_and(|set| !set.is_empty());
-    if code_corpus && k > 0 {
-        body["size"] = json!(search_fetch_size(k));
+    if code_corpus && page > 0 {
+        body["size"] = json!(search_fetch_size(page));
     }
     // The catalog read and mtime walk run beside the query instead of after
     // it. On a cold node the catalog's sorted run lookup was ~0.26 s on top
@@ -1726,17 +1731,17 @@ pub fn run_search_cli() -> i32 {
     };
     // Test/example penalty, then the same-path line preference and the
     // catalog partition (#1504). `--json` sees the same order as the printer.
-    // The penalty trims the wider fetch back to `-k`.
+    // The penalty trims the wider fetch back to the page (`-k` for `--json`).
     let reranked = resp
         .pointer_mut("/hits/hits")
         .and_then(Value::as_array_mut)
-        .is_some_and(|hits| rank_plain_search_hits(hits, code_corpus, k, &query));
+        .is_some_and(|hits| rank_plain_search_hits(hits, code_corpus, page, &query));
     if reranked {
         xerj_common::code_rank::sync_max_score(&mut resp);
     }
     if first_tier.is_some() {
         if let Err(e) =
-            fill_from_any_term_tier(&es, &pattern, &body, &mut resp, code_corpus, k, &query)
+            fill_from_any_term_tier(&es, &pattern, &body, &mut resp, code_corpus, page, &query)
         {
             eprintln!("{}", query_failure_message("search", &url, &pattern, e));
             return 1;
@@ -1747,9 +1752,9 @@ pub fn run_search_cli() -> i32 {
     let symbols_mapped = mapped
         .as_ref()
         .is_some_and(|set| set.contains("impl") && set.contains("name"));
-    if code_corpus && symbols_mapped && k > 0 && !question {
+    if code_corpus && symbols_mapped && page > 0 && !question {
         if let Some(hits) = resp.pointer_mut("/hits/hits").and_then(Value::as_array_mut) {
-            collapse_file_bodies_into_symbols(&es, &pattern, &body, hits, &query, k);
+            collapse_file_bodies_into_symbols(&es, &pattern, &body, hits, &query, page);
         }
     }
     // Same annotation `xerj_search` adds (#2266), so `--json` and the printed
@@ -1830,33 +1835,82 @@ pub fn run_search_cli() -> i32 {
                     snippet_chars: full.min(MEATL_PASSAGE_CHARS),
                     show_score: false,
                     more_hint: None,
+                    max_lines: None,
                 },
             )
         );
         return 0;
     }
-    // Passage-first: `_passage` is the engine's matching snippet (an
-    // array-wrapped object with a text payload); `code` is the symbol
-    // declaration. Never the whole file body — that is the 9x token flood
-    // this command exists to avoid. A hit with neither prints its heading
-    // or title rather than a blank block.
-    print!(
-        "{}",
-        render_answer(
-            &answer,
-            &AnswerOpts {
-                format: AnswerFormat::Cli,
-                snippet_chars: full,
-                show_score: true,
-                more_hint: Some(format!("--full {} to see more", fuller_than(full))),
-            },
-        )
-    );
-    println!(
-        "\n{} passage(s) from '{pattern}'. Cite ax_path:line (ax_path#locator for a data row) for anything you rely on.",
-        hits.len()
-    );
+    print!("{}", cli_text_page(answer, k, full, &pattern));
     0
+}
+
+/// Files `xerj search` names after the ones that carry a passage, as
+/// locators on one `also:` line. A right file ranked sixth to tenth costs a
+/// dozen tokens to name and a second search to miss. Same as `xerj_search`.
+pub const CLI_TAIL_FILES: usize = 5;
+
+/// Lines of each passage at the default `--full`. Five files of this many
+/// lines, their headers and the `also:` line fit in the first 50 lines, so
+/// `xerj search ... | head -60` still shows all ten files.
+pub const CLI_PASSAGE_LINES: usize = 6;
+
+/// Hits ranked for a text answer: wide enough that one hit per file still
+/// fills `-k` files and the `also:` line. The window `xerj_search` uses.
+pub fn cli_text_window(k: usize) -> usize {
+    if k == 0 {
+        return 0;
+    }
+    k.saturating_add(CLI_TAIL_FILES)
+        .saturating_mul(3)
+        .clamp(30, 200)
+        .max(k)
+}
+
+/// The text `xerj search` prints for a ranked page.
+///
+/// One block per file, in rank order: a symbol hit and the file-body hit of
+/// the same file used to print as two blocks, so five hits named about three
+/// files and `| head -60` cut the rest. The file's other matched
+/// lines go on its header (`(also :131 :214)`). `-k` files carry a passage,
+/// up to [`CLI_TAIL_FILES`] more follow as locators. A hit below half of the
+/// best score keeps a quarter of its passage. At the default `--full` a
+/// passage is also cut to [`CLI_PASSAGE_LINES`] lines.
+///
+/// Passage-first: `_passage` is the engine's matching snippet; `code` is the
+/// symbol declaration. Never the whole file body, the 9x token flood this
+/// command exists to avoid. A hit with neither prints its heading or title.
+pub(crate) fn cli_text_page(
+    answer: Vec<AnswerHit>,
+    k: usize,
+    full: usize,
+    pattern: &str,
+) -> String {
+    let files = k.max(1);
+    let mut shown = xerj_common::xccode::render::one_hit_per_file(answer, files + CLI_TAIL_FILES);
+    xerj_common::xccode::render::mark_weak_hits(&mut shown);
+    let tail = shown.split_off(files.min(shown.len()));
+    let mut out = render_answer(
+        &shown,
+        &AnswerOpts {
+            format: AnswerFormat::Cli,
+            snippet_chars: full,
+            show_score: true,
+            more_hint: Some(format!("--full {} to see more", fuller_than(full))),
+            max_lines: (full == DEFAULT_FULL_CHARS).then_some(CLI_PASSAGE_LINES),
+        },
+    );
+    if !tail.is_empty() {
+        let locators: Vec<&str> = tail.iter().map(|h| h.loc.as_str()).collect();
+        out.push_str(&format!("\nalso: {}\n", locators.join(" ")));
+    }
+    let records = shown.iter().chain(&tail).all(|h| h.path.is_empty());
+    let unit = if records { "result(s)" } else { "file(s)" };
+    out.push_str(&format!(
+        "\n{} {unit} from '{pattern}'. Cite ax_path:line (ax_path#locator for a data row) for anything you rely on.\n",
+        shown.len() + tail.len()
+    ));
+    out
 }
 
 #[cfg(test)]
@@ -3749,6 +3803,7 @@ mod tests {
                 snippet_chars: MEATL_PASSAGE_CHARS,
                 show_score: false,
                 more_hint: None,
+                max_lines: None,
             },
         );
         assert_eq!(
@@ -3810,5 +3865,113 @@ mod tests {
         );
         assert_eq!(no_match_slug(0), "no-match");
         assert_eq!(no_match_slug(1), "no-index-under-prefix");
+    }
+
+    /// The page a symbol-heavy question gets back: each file twice, its
+    /// best symbol and then its file-body passage, every passage 20 lines.
+    fn twice_per_file(files: usize) -> Vec<Value> {
+        let passage: String = (0..20)
+            .map(|i| format!("line {i} of the passage\n"))
+            .collect();
+        let mut hits = Vec::new();
+        for f in 0..files {
+            let path = format!("src/f{f}.py");
+            let score = 100.0 - f as f64;
+            let mut sym = symbol(&path, &format!("s{f}"), 10 + f as u64, score);
+            sym["fields"] = json!({"_passage": [{"field": "impl", "text": passage}]});
+            hits.push(sym);
+            let mut body = file_body(&path, score);
+            body["fields"] = json!({"_passage": [{"field": "body", "text": passage}]});
+            hits.push(body);
+        }
+        hits
+    }
+
+    fn header_locs(text: &str) -> Vec<String> {
+        text.lines()
+            .filter_map(|l| l.strip_prefix("─── "))
+            .map(|l| l.split("  ").next().unwrap_or("").to_string())
+            .collect()
+    }
+
+    /// A symbol hit and the file-body hit of the same file used to print as
+    /// two blocks, so `-k 5` named about three files and an agent's
+    /// `| head -60` never saw the right one.
+    #[test]
+    fn each_file_prints_once_and_ten_files_fit_in_sixty_lines() {
+        let hits = twice_per_file(12);
+        let answer = answer_hits(&hits, &std::collections::BTreeMap::new());
+        let text = cli_text_page(answer, 5, DEFAULT_FULL_CHARS, "ax-*");
+
+        let locs = header_locs(&text);
+        let paths: BTreeSet<String> = locs
+            .iter()
+            .map(|l| {
+                l.split(" (also")
+                    .next()
+                    .unwrap_or("")
+                    .rsplit_once(':')
+                    .unwrap()
+                    .0
+                    .to_string()
+            })
+            .collect();
+        assert_eq!(locs.len(), 5, "{text}");
+        assert_eq!(paths.len(), 5, "one block per file:\n{text}");
+
+        let head: Vec<&str> = text.lines().take(60).collect();
+        let mut seen: BTreeSet<String> = BTreeSet::new();
+        for f in 0..12 {
+            if head.iter().any(|l| l.contains(&format!("src/f{f}.py:"))) {
+                seen.insert(format!("src/f{f}.py"));
+            }
+        }
+        assert_eq!(seen.len(), 10, "ten files in the first 60 lines:\n{text}");
+        let also = head
+            .iter()
+            .find(|l| l.starts_with("also: "))
+            .expect("an also: line");
+        assert_eq!(
+            also.split_whitespace().count(),
+            1 + CLI_TAIL_FILES,
+            "{also}"
+        );
+        assert!(
+            !text.contains("src/f10.py") && !text.contains("src/f11.py"),
+            "{text}"
+        );
+        assert!(
+            text.lines().count() <= 50,
+            "{} lines:\n{text}",
+            text.lines().count()
+        );
+        assert!(text.contains("\n10 file(s) from 'ax-*'."), "{text}");
+
+        // No path:line is printed twice anywhere on the page.
+        let mut cited: Vec<String> = locs.clone();
+        cited.extend(also.split_whitespace().skip(1).map(str::to_string));
+        let distinct: BTreeSet<&String> = cited.iter().collect();
+        assert_eq!(distinct.len(), cited.len(), "{text}");
+    }
+
+    #[test]
+    fn a_passage_is_cut_to_six_lines_only_at_the_default_width() {
+        let answer = || answer_hits(&twice_per_file(1), &std::collections::BTreeMap::new());
+        let passage_lines =
+            |text: &str| text.lines().filter(|l| l.starts_with("    line ")).count();
+        let cut = cli_text_page(answer(), 5, DEFAULT_FULL_CHARS, "ax-*");
+        assert_eq!(passage_lines(&cut), CLI_PASSAGE_LINES, "{cut}");
+        assert!(cut.contains("… (--full 1200 to see more)"), "{cut}");
+        let wide = cli_text_page(answer(), 5, 2000, "ax-*");
+        assert_eq!(passage_lines(&wide), 20, "{wide}");
+        assert!(!wide.contains("also: "), "{wide}");
+    }
+
+    #[test]
+    fn the_text_window_is_wide_enough_for_one_hit_per_file() {
+        assert_eq!(cli_text_window(0), 0);
+        assert_eq!(cli_text_window(5), 30);
+        assert_eq!(cli_text_window(20), 75);
+        assert_eq!(cli_text_window(500), 500);
     }
 }

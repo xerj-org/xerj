@@ -857,6 +857,7 @@ pub fn run_def_cli() -> i32 {
                     snippet_chars: crate::search::MEATL_PASSAGE_CHARS,
                     show_score: false,
                     more_hint: None,
+                    max_lines: None,
                 },
             )
         );
@@ -871,6 +872,7 @@ pub fn run_def_cli() -> i32 {
                 snippet_chars: usize::MAX,
                 show_score: false,
                 more_hint: None,
+                max_lines: None,
             },
         )
     );
@@ -1034,6 +1036,7 @@ mod tests {
                 snippet_chars: usize::MAX,
                 show_score: false,
                 more_hint: None,
+                max_lines: None,
             },
         );
         assert!(
@@ -1462,6 +1465,7 @@ mod tests {
                 snippet_chars: usize::MAX,
                 show_score: false,
                 more_hint: None,
+                max_lines: None,
             },
         );
         assert_eq!(
@@ -1477,6 +1481,7 @@ mod tests {
                 snippet_chars: crate::search::MEATL_PASSAGE_CHARS,
                 show_score: false,
                 more_hint: None,
+                max_lines: None,
             },
         );
         assert_eq!(

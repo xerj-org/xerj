@@ -362,6 +362,7 @@ pub(crate) fn render(resp: &Value, req: &AnswerRequest) -> String {
                 snippet_chars: chars,
                 show_score: false,
                 more_hint: None,
+                max_lines: None,
             },
         );
         if layout.is_meatl() {
@@ -373,6 +374,7 @@ pub(crate) fn render(resp: &Value, req: &AnswerRequest) -> String {
                     snippet_chars: 0,
                     show_score: false,
                     more_hint: None,
+                    max_lines: None,
                 },
             );
             format!("{head}{body}{locators}")
