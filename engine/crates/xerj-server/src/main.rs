@@ -4056,7 +4056,10 @@ mod neural_startup_tests {
         assert!(super::auto_neural_enabled(Some("1")));
         assert!(super::auto_neural_enabled(Some("yes")));
         for off in ["0", "false", "OFF", " no "] {
-            assert!(!super::auto_neural_enabled(Some(off)), "{off:?} must turn it off");
+            assert!(
+                !super::auto_neural_enabled(Some(off)),
+                "{off:?} must turn it off"
+            );
         }
     }
 

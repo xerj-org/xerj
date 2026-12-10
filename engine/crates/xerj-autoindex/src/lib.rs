@@ -8134,11 +8134,15 @@ fn continue_prior_embedding_backend(es: &Es, journal: &state::Journal) {
     if backend.is_some_and(|backend| backend != "lexical") {
         return;
     }
-    let Ok(current) = es.embedding_execution_identity() else { return };
+    let Ok(current) = es.embedding_execution_identity() else {
+        return;
+    };
     if current.identity_sha256 == sha {
         return;
     }
-    let Ok(lexical) = es.embedding_execution_identity_for(Some("lexical")) else { return };
+    let Ok(lexical) = es.embedding_execution_identity_for(Some("lexical")) else {
+        return;
+    };
     if lexical.backend == "lexical" && lexical.identity_sha256 == sha {
         es.pin_embedding_backend("lexical");
         eprintln!(
