@@ -1390,11 +1390,11 @@ fn literal_answer_hit(entry: &Value, lit: &Literal, folders: bool) -> Option<Ans
     })
 }
 
-/// [`annotate`] for an answer file the ranked search found: the file's best
-/// literal line is put on screen when the answer does not show it. A file
-/// cited without a line (a JSONL dump) now cites that line, and the line
-/// leads its passage; a file cited at another line lists it as `also :N`
-/// unless its passage already holds that line's text.
+/// An answer file the ranked search found gets its best literal line on
+/// screen when the answer does not show it. A file cited as a bare path (a
+/// JSONL dump) now cites that line, and the line leads its passage; a file
+/// cited at another line lists it as `also :N` unless its passage already
+/// holds that line's text. A page, cell or locator citation is kept.
 fn annotate_answer_hit(hit: &mut AnswerHit, bare: &str, lit: &Literal) {
     let Some(f) = lit.get(bare) else {
         return;
@@ -1417,7 +1417,9 @@ fn annotate_answer_hit(hit: &mut AnswerHit, bare: &str, lit: &Literal) {
                 hit.more.push(also);
             }
         }
-        None if !hit.path.is_empty() => {
+        // A bare path only: a `path page N` / `path cell N` / `path#locator`
+        // citation already names its place in the document.
+        None if !hit.path.is_empty() && hit.loc == hit.path => {
             hit.loc = format!("{}:{best}", hit.path);
             hit.has_line = true;
             if !shown(hit) {
@@ -1668,6 +1670,19 @@ mod tests {
         assert_eq!(out[1].loc, "a.md:3");
         assert_eq!(out[1].text.as_deref(), Some("x\ny"));
         assert!(out[1].more.is_empty());
+    }
+
+    #[test]
+    fn a_page_or_cell_citation_is_not_rewritten_to_a_raw_line() {
+        let mut pdf = answer_hit("docs/spec.pdf page 3", "docs/spec.pdf", "the needle_x rule");
+        pdf.has_line = false;
+        let l = lit(
+            &[("docs/spec.pdf", 1.0, 1.0, 88, "needle_x")],
+            &["needle_x"],
+        );
+        let out = fuse_answer(vec![pdf], &l, 10, &bare, false);
+        assert_eq!(out[0].loc, "docs/spec.pdf page 3");
+        assert!(!out[0].has_line);
     }
 
     #[test]
