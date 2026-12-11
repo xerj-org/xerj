@@ -1,9 +1,9 @@
 {
- "corpus": "roktas--sevgi",
+ "corpus": "roktas---sevgi",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on svg queries this for how roktas/sevgi implements it: Toolkit for Creating SVG Content Programmatically with Ruby (selected work: sundries, graphics, toplevel)",
+ "domain": "an agent working on svg queries this for how roktas/.sevgi implements it: Toolkit for Creating SVG Content Programmatically with Ruby (selected work: sundries, graphics, toplevel)",
  "repos": [
   {
    "repo": "sevgi",

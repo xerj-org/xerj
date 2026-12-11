@@ -1,0 +1,23 @@
+{
+ "corpus": "taodardev--poshli",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "API",
+ "domain": "an agent working on bourne-like, posix-compliant, posix queries this for how taodardev/poshli implements it: Standard Bourne-like, POSIX-compliant shell functions library for developers (selected work: tests, the project root, src)",
+ "repos": [
+  {
+   "repo": "poshli",
+   "url": "https://github.com/gonzalofdz/poshli",
+   "sha": "c5c28976cf50f3d82cbfec0f9205b4b34439db6e",
+   "licence": "LGPL-3.0 (LICENSE file at pin c5c28976cf50, GitHub licence API 2026-12-11)",
+   "review": {
+    "spdx": "LGPL-3.0",
+    "use": "approach-only",
+    "by": "author-consent",
+    "at": "2026-12-11T10:51Z",
+    "consent_receipt": "761e97a78536",
+    "note": "Inclusion consented by the commit author by email at 2026-12-11T10:51Z (receipt 761e97a78536); selected commit c5c28976cf50: \"Restore utility functions and add encoding module\". LICENSE file at pin c5c28976cf50 detected as LGPL-3.0 by the GitHub licence API on 2026-12-11; used under that licence with attribution."
+   }
+  }
+ ]
+}
