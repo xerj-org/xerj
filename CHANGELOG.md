@@ -29,9 +29,11 @@ files indexed in sections, and engine fixes for `range` / `exists` routing
 and BM25 scores. The release model bundle now serves XERJ Query-1.5 in
 place of Query-1: on a test written after the model was frozen it served 13
 wrong answers where Query-1 served 47, but it is not better on every test
-and its slowest answers are slower (the upgrade notes list where Query-1
-does better), and Query-1 stays one download away. Read the upgrade notes
-before you upgrade scripts that parse `xerj search`, `xerj_search` or
+(the upgrade notes list where Query-1 does better, and two latency
+measurements: on one x86_64 speed test its slowest answers were slower,
+and release against release on aarch64 rc.106 answered about twice as
+fast), and Query-1 stays one download away. Read the upgrade notes before
+you upgrade scripts that parse `xerj search`, `xerj_search` or
 `xerj_def` output, a node that builds semantic indexes, or a node that
 serves `/_facts`.
 
@@ -64,7 +66,9 @@ serves `/_facts`.
   and an ingest probe, and a 13 MB docs folder is keyword-searchable after
   149 s against 53 s with lexical, then finishes its vectors in the
   background in about an hour. `XERJ_AUTO_NEURAL=0` or `--embed-mode
-  lexical` keeps rc.105's behaviour.
+  lexical` keeps new indexes lexical, as rc.105 did, but an index rc.106
+  has already built neural then does not open, and it does not open after
+  a rollback to rc.105 either (see the upgrade notes).
 - **An agent's first turn without a tool call (PR #3903).** `xerj prefetch
   "<prompt>"` prints the `xerj_search` answer sized for a first turn, and
   `xerj init --hooks` installs it as a Claude Code prompt hook beside a
@@ -88,11 +92,20 @@ serves `/_facts`.
   served wrong answers fell from 47 (Query-1) to 13, with 70 right
   outcomes against 60. XERJ Score v2: 102.66 against 94.54 (Opus 5.5 =
   100). It is not better on every test: see the upgrade notes.
-  Its cost is latency: on the release speed test the slowest 5% of
-  answers are slower (p95 743 ms against 549 ms on 200 development
-  questions, 1,294 ms against 538 ms on the Query-1 blog-post set), and
-  the first question after a write on a large namespace builds a table
-  (52 s at about 115,000 facts, against 0.73 s for Query-1).
+  Latency depends on the build and the host. On the q15 lane's speed test
+  (rc.105 with Query-1 against a pre-release rc.106 build with Query-1.5,
+  x86_64 binaries on the same 4 cores of an AMD EPYC 7413 host, questions
+  interleaved, 2 passes, 29 Nov 2026), the slowest 5% of answers were
+  slower: p95 743 ms against 549 ms on 200 development questions, 1,294 ms
+  against 538 ms on the Query-1 blog-post set, with medians of 450 against
+  424 ms and 306 against 308 ms. Release against release (the shipped rc.105 binary and
+  bundle against the rc.106 candidate binary and bundle, both on the same 4
+  cores of an aarch64 Neoverse-N1 host, the same 200 questions
+  interleaved, 3 passes, 11 Dec 2026), rc.106 answers faster: p50 538 ms
+  against 1,123 ms, p95 692 ms against 1,485 ms, with 1.77 against 3.92
+  CPU-seconds per question. The first question after a write on a large
+  namespace builds a table (52 s at about 115,000 facts, against 0.73 s
+  for Query-1).
 
 ### Upgrade notes
 
@@ -109,9 +122,40 @@ serves `/_facts`.
   autoindex` continues a lexical corpus on lexical. `xerj search` and the
   MCP search tools report the embedder of the indexes they searched.
   `XERJ_AUTO_NEURAL=0`, `--embed-mode lexical` or `embedding.mode =
-  "lexical"` keep rc.105's behaviour. `xerj --help` (which lists
-  `XERJ_AUTO_NEURAL` under ENVIRONMENT), the shipped `xerj.default.toml`
-  and the docs say what `auto` runs (PR #3918).
+  "lexical"` make new indexes lexical, as rc.105 did; they do not open an
+  index rc.106 has already built neural (next note). `xerj --help` (which
+  lists `XERJ_AUTO_NEURAL` under ENVIRONMENT), the shipped
+  `xerj.default.toml` and the docs say what `auto` runs (PR #3918).
+- **Known issue: an index rc.106 built neural does not open after a
+  rollback to rc.105, or under the opt-out.** A `semantic_text` index that
+  rc.106 creates under the default records the neural embedder. rc.105, and
+  rc.106 started with `XERJ_AUTO_NEURAL=0` or `--embed-mode lexical`, do
+  not open it: the log has `failed to open index ... holds vectors
+  produced by embedding backend "neural" but this server resolves
+  embedding.mode="auto" to backend "lexical"`, and requests to that index
+  answer 503. Nothing is deleted: rc.106 with the default opens it
+  again. Indexes without a semantic field, and semantic indexes built
+  lexical (by rc.105, or by rc.106 under the opt-out), open on both
+  versions. rc.105 started with `--embed-mode neural` opens the neural index
+  but then refuses the lexical ones, so no rc.105 setting opens a data
+  directory that holds both (and rc.106 with `--embed-mode neural` refuses
+  the lexical ones the same way). To roll back: keep rc.106 for those
+  indexes, or before the rollback re-create each of them on rc.106 started
+  with `--embed-mode lexical`: create a new index and send its documents
+  again from their source; rc.105 opens that index. Do not fill it with
+  `_reindex` from the neural index (next note). Measured on aarch64 Linux
+  with the rc.106 candidate and the rc.105 release binaries.
+- **Known issue: `_reindex` copies the stored vectors instead of embedding
+  the text again.** When the source and destination indexes use different
+  embedders, the copy is labelled with the destination's embedder but holds
+  the source's vectors, and semantic search on it ranks wrongly without an
+  error. Measured: an rc.105 lexical index copied by `_reindex` into a new
+  index on rc.106 (the default gives it the neural model) scored its own
+  text 0.53 for a `semantic` query, where the same document sent with
+  `_doc` scores 1.0; a neural index copied into an index pinned lexical
+  scored 0.53 too. To move a corpus to the neural model, or back to
+  lexical, send its documents again from their source (`xerj autoindex
+  <folder> --fresh` with a new `--prefix` for a folder).
 - **`xerj_search` can add a semantic leg (PR #3903).** Over indexes that
   embed with a trained model, a sentence-shaped plain query also runs a
   kNN leg fused with BM25 (RRF), and the count line of the answer says
@@ -157,6 +201,31 @@ serves `/_facts`.
   changes the documents of mixed JSON datasets in both the full run and the
   generation path, whose prepared artifacts are reused by identity, and takes
   effect only after a re-index, so it is not a respin change.
+- **Where rc.106 is slower (measured, release against release).** The
+  rc.105 release binary against the rc.106 candidate on a 128-core aarch64
+  Neoverse-N1 host, nodes pinned to 16 cores, runs interleaved, 3 per
+  version, lexical embedder on both (`XERJ_AUTO_NEURAL=0`, so no model
+  runs in these rows); medians, rc.105 first:
+  - MCP calls after the first in one `xerj mcp` process: `xerj_search`
+    46 -> 82 ms, `xerj_def` 19 -> 49 ms. The first call of a process is
+    about 10 times faster (918 -> 82 ms and 888 -> 52 ms), so rc.106 comes
+    out ahead in a process that answers fewer than about 25 calls, and its
+    answers are 86-93% fewer tokens.
+  - `term` queries at saturation (48 clients): 6,392 -> 6,088 queries/s
+    (-4.8%), p50 +5.3%, p99 +4.7%. At a fixed 100 queries/s, p50 +0.9%
+    (+40 µs).
+  - `hybrid` (RRF) at saturation: p50 20.5 -> 21.9 ms (+6.9%) at the same
+    throughput, while p99 fell 67 -> 52 ms (-22%).
+  - `xerj autoindex` of a 58 MB repository (meilisearch): node CPU 27 ->
+    34 CPU-seconds (+26%), wall time 6.07 -> 6.41 s (+5.6%), node peak RSS
+    +4.6%.
+  - Bulk ingest of 500,000 log documents, timed without the final refresh:
+    95,276 -> 89,446 docs/s (-6.1%), inside the run-to-run spread
+    (92,874-95,446 against 87,685-94,255). Timed with the refresh, rc.106
+    is 5.5% faster.
+  - Smaller: force-merge to one segment +2.8% (logs) and +4.3% (vectors);
+    saturated read-under-write read p50 +8.8% with overlapping spreads,
+    while bulk p50 there is 12% faster.
 - **MCP replies are compact text by default (#3873).** Pass
   `"format": "json"` to `xerj_search` / `xerj_def` for the old JSON, and
   `xerj mcp --tools all` (or `XERJ_MCP_TOOLS=all`) to list all 25 tools.
@@ -277,12 +346,23 @@ serves `/_facts`.
   - Cited evidence: 45 of 47 answers cite exactly the gold records,
     against 37 of 37 for Query-1; the 2 misses are code-package items.
   - The first question on a large namespace (above).
-  - Latency (the release speed test: both nodes on the same 4 quiet cores,
+  - Latency on the q15 lane's speed test (29 Nov 2026: rc.105 with Query-1
+    against a pre-release rc.106 build with Query-1.5, x86_64 binaries,
+    both nodes on the same 4 quiet cores of an AMD EPYC 7413 host,
     questions interleaved, 2 passes): the median is about the same, the
     slowest 5% are slower. 200 development questions: p50 450.0 ms against
     423.8 ms, p95 743.2 ms against 548.8 ms; the 160 questions of the
     Query-1 blog post: p50 305.8 ms against 307.5 ms, p95 1,293.9 ms against
     537.7 ms. Memory after start: 772 MiB against 672 MiB.
+  - Latency, release against release (11 Dec 2026: the shipped rc.105
+    aarch64 binary with the Query-1 bundle against the rc.106 candidate
+    binary with the Query-1.5 bundle, both nodes on the same 4 cores of an
+    aarch64 Neoverse-N1 host, 4 facts threads, the same 200 development
+    questions interleaved, 3 passes, 0 errors): rc.106 answers faster, p50
+    538 ms against 1,123 ms and p95 692 ms against 1,485 ms, faster on
+    98.9% of question-passes, with 1.77 against 3.92 server CPU-seconds per
+    question. The absolute values depend on the host: the x86_64 host
+    above answered Query-1 in 424 ms at p50.
 
   Its decline is also strict on real data: on the real-user test it held
   back 32 right answers to stop 44 wrong ones.
@@ -501,7 +581,9 @@ serves `/_facts`.
   /v1/embedding/identity?index=<pattern>`, new), not the node's choice for a
   new index, so an rc.105 corpus answers `embed_mode: lexical` with the
   lexical hint. Opt out with `--embed-mode lexical`,
-  `embedding.mode = "lexical"`, or `XERJ_AUTO_NEURAL=0`. A proxy endpoint, an
+  `embedding.mode = "lexical"`, or `XERJ_AUTO_NEURAL=0`; an index rc.106
+  has already built neural does not open under the opt-out (upgrade
+  notes). A proxy endpoint, an
   explicit mode and slim builds without the `neural` feature behave as
   before. Neural ingest is CPU-bound and much slower than lexical; see
   `engine/crates/xerj-autoindex/src/neural_cost.rs` for the measured rate the
@@ -662,9 +744,10 @@ serves `/_facts`.
   the proxy when `embedding.default_endpoint` is set; otherwise a NEW semantic
   index gets all-MiniLM-L6-v2 on the CPU, loaded on first use after a one-time
   ~90 MB download; offline, new indexes are lexical until restart and the log
-  has a WARN; `XERJ_AUTO_NEURAL=0` keeps lexical with no load attempt; an
-  existing index keeps the embedder it recorded. `XERJ_AUTO_NEURAL` is listed
-  under ENVIRONMENT in `xerj --help` and in `landing/docs/env.html`.
+  has a WARN; an existing index keeps the embedder it recorded, and
+  `XERJ_AUTO_NEURAL=0` keeps new indexes lexical with no load attempt.
+  `XERJ_AUTO_NEURAL` is listed under ENVIRONMENT in `xerj --help` and in
+  `landing/docs/env.html`.
 - **MCP: the default `xerj_search` schema lists `index` and `query_dsl` again (rc.106 first-time-agent bench, PR #3918).**
   The lean `tools/list` had dropped both. The server still took them, but an
   MCP-only agent cannot pass an argument it cannot see, so an exact-record

@@ -243,12 +243,19 @@ Where Query-1 does better, on the same nodes and items:
 - **Cited evidence:** 45 of 47 answers cite exactly the gold records, against 37 of
   37 for Query-1; the 2 misses are on code-package items.
 - **The first question on a large namespace** ("What it does not do", below).
-- **Latency: the median is about the same, the slowest 5% are slower.** On the
-  release speed test (both nodes on the same 4 quiet cores, questions interleaved,
-  2 passes): 200 development questions p50 450.0 ms against 423.8 ms, p95 743.2 ms
-  against 548.8 ms; the 160 questions of the Query-1 blog post p50 305.8 ms against
-  307.5 ms, p95 1,293.9 ms against 537.7 ms. Memory after start: 772 MiB against
-  672 MiB.
+- **Latency depends on the build and the host.** On the q15 lane's speed test
+  (29 Nov 2026: rc.105 with Query-1 against a pre-release rc.106 build with
+  Query-1.5, x86_64 binaries, both nodes on the same 4 quiet cores of an AMD EPYC
+  7413 host, questions interleaved, 2 passes) the median is about the same and the
+  slowest 5% are slower: 200 development questions p50 450.0 ms against 423.8 ms,
+  p95 743.2 ms against 548.8 ms; the 160 questions of the Query-1 blog post p50
+  305.8 ms against 307.5 ms, p95 1,293.9 ms against 537.7 ms. Memory after start:
+  772 MiB against 672 MiB. Release against release (11 Dec 2026: the shipped
+  rc.105 aarch64 binary with the Query-1 bundle against the rc.106 candidate binary
+  with the Query-1.5 bundle, both nodes on the same 4 cores of an aarch64
+  Neoverse-N1 host, the same 200 development questions interleaved, 3 passes)
+  rc.106 answers faster: p50 538 ms against 1,123 ms, p95 692 ms against 1,485 ms,
+  with 1.77 against 3.92 server CPU-seconds per question.
 
 ## 8. Keep Query-1, or go back to it
 
