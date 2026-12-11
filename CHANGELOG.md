@@ -129,6 +129,9 @@ serves `/_facts`.
   index rc.106 has already built neural (next note). `xerj --help` (which
   lists `XERJ_AUTO_NEURAL` under ENVIRONMENT), the shipped
   `xerj.default.toml` and the docs say what `auto` runs (PR #3918).
+  Checked natively on x86_64 Linux: the gnu and musl release binaries,
+  each in one node that loaded MiniLM for a `semantic_text` index and
+  served the Query-1.5 bundle, pass our 16 functional checks (16 / 16).
 - **Known issue: an index rc.106 built neural does not open after a
   rollback to rc.105, or under the opt-out.** A `semantic_text` index that
   rc.106 creates under the default records the neural embedder. rc.105, and
