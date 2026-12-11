@@ -1,0 +1,23 @@
+{
+ "corpus": "sandeep-miriyala--job-finder",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "AI",
+ "domain": "an agent working on ai-agent, ai-agents, ai-agents-automation queries this for how sandeep-miriyala/job-finder implements it: AI job finder in Rust: searches LinkedIn, Naukri, Indeed, Foundit, Instahyre, Glassdoor and HR hiring posts 4x a day with Groq, scores jobs ",
+ "repos": [
+  {
+   "repo": "job-finder",
+   "url": "https://github.com/sandeep-miriyala/job-finder",
+   "sha": "14946136d8ecc0d7d5f01ddcb0d5af9985784fd8",
+   "licence": "author's permission (LICENSE at pin 14946136d8ec: NOASSERTION; repository: NOASSERTION)",
+   "review": {
+    "spdx": "NOASSERTION",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-11T14:10Z",
+    "consent_receipt": "2ebf663227ba",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-11T14:10Z (receipt 2ebf663227ba); pinned to the default-branch head. LICENSE at pin 14946136d8ec: NOASSERTION (repository: NOASSERTION); used with the author's permission, with attribution."
+   }
+  }
+ ]
+}

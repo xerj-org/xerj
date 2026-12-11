@@ -8,15 +8,15 @@
   {
    "repo": "rust-abuse-contact",
    "url": "https://github.com/chrj/rust-abuse-contact",
-   "sha": "7c9c3cbad5d6c9ed1530d193f25a8862b78c5816",
-   "licence": "MIT (LICENSE file at pin 7c9c3cbad5d6, GitHub licence API 2026-12-01)",
+   "sha": "2ca17411299ccc7195e57c1a2dba9ab469406cfa",
+   "licence": "MIT (LICENSE file at pin 2ca17411299c, GitHub licence API 2026-12-11)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-30T22:51Z",
     "consent_receipt": "d21cd96a2845",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-30T22:51Z (receipt d21cd96a2845); pinned to the default-branch head. LICENSE file at pin 7c9c3cbad5d6 detected as MIT by the GitHub licence API on 2026-12-01; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-30T22:51Z (receipt d21cd96a2845); pinned to the default-branch head. LICENSE file at pin 2ca17411299c detected as MIT by the GitHub licence API on 2026-12-11; used under that licence with attribution."
    }
   }
  ]

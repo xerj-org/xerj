@@ -8,15 +8,15 @@
   {
    "repo": "claudemod",
    "url": "https://github.com/Amitro123/claudemod",
-   "sha": "02f70f81e22480107766aae07e515dd7db67fb58",
-   "licence": "MIT (LICENSE file at pin 02f70f81e224, GitHub licence API 2026-12-11)",
+   "sha": "ddc8826d8849f67218b761d6ba38357dc05d1a3c",
+   "licence": "MIT (LICENSE file at pin ddc8826d8849, GitHub licence API 2026-12-11)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-23T22:32Z",
     "consent_receipt": "ab78269dc9fb",
-    "note": "Inclusion consented by the commit author by email at 2026-10-23T22:32Z (receipt ab78269dc9fb); selected commit 02f70f81e224: \"Fix bugs, add demo GIF generator and documentation\". LICENSE file at pin 02f70f81e224 detected as MIT by the GitHub licence API on 2026-12-11; used under that licence with attribution. Pinned to head 02f70f81e224 (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-10-23T22:32Z (receipt ab78269dc9fb); selected commit ddc8826d8849: \"Fix bugs, add demo GIF generator and documentation\". LICENSE file at pin ddc8826d8849 detected as MIT by the GitHub licence API on 2026-12-11; used under that licence with attribution. Pinned to head ddc8826d8849 (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

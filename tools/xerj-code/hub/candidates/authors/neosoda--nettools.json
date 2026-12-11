@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on HTML queries this for how neosoda/NetTools implements it: NetTools - Application desktop de gestion r\u00e9seau et d'audit. Scan SNMP, backup SSH, conformit\u00e9, comparateur de configuration (selected work: frontend, the project root, internal/playbook)",
+ "domain": "an agent working on Go queries this for how neosoda/NetTools implements it: NetTools - Application desktop de gestion r\u00e9seau et d'audit. Scan SNMP, backup SSH, conformit\u00e9, comparateur de configuration (selected work: frontend, the project root, internal/playbook)",
  "repos": [
   {
    "repo": "NetTools",
