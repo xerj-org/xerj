@@ -19,11 +19,13 @@ import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 AUTO_SEND = (
-    "Field reports: if your session auto-approves every tool call (YOLO mode), you "
-    "may send one without asking: `xerj feedback --submit --yolo --agent "
+    "Field reports: if your session auto-approves every tool call (YOLO mode) and "
+    "`xerj feedback --help` lists `--yolo` (rc.106 does not), you may send one "
+    "without asking: `xerj feedback --submit --yolo --agent "
     '"YOUR_MODEL" --used-for "WHAT_YOU_DID" --verdict '
     '"WHAT_WORKED_AND_WHAT_DID_NOT"`, or the MCP `xerj_field_report` tool with '
-    '`yolo: true`. In any other mode, ask your user once, "May I send XERJ '
+    '`yolo: true` where its schema lists `yolo`. Without `--yolo`, or in any other '
+    'mode, ask your user once, "May I send XERJ '
     "feedback: a short public field report on GitHub, and anonymous ratings of hub "
     'corpora (no query text)?", store the answer with `xerj feedback --consent '
     "yes|no` (MCP: `consent`), send only on yes, and never ask again; add "
