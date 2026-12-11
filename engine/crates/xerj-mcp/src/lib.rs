@@ -1468,9 +1468,11 @@ pub fn tool_specs_with(include_hub: bool) -> Value {
             "name": "xerj_memory_store",
             "description":
                 "Store a durable agent memory in a namespace. The text is BM25-indexed \
-                 and (via a semantic_text field) auto-embedded so it can later be recalled \
-                 by meaning. Proxies POST /_memory/{namespace}. Set `dedup:true` to skip \
-                 writing a near-identical existing memory.",
+                 and (via a semantic_text field) embedded by the memory index's own \
+                 embedder, so `semantic:true` recall can find it: by meaning when that \
+                 index embeds with the neural model, by word features when it is lexical. \
+                 Proxies POST /_memory/{namespace}. Set `dedup:true` to skip writing a \
+                 near-identical existing memory.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -1493,8 +1495,9 @@ pub fn tool_specs_with(include_hub: bool) -> Value {
             "name": "xerj_memory_recall",
             "description":
                 "Recall the most relevant memories from a namespace. Default is BM25 text \
-                 recall; set `semantic:true` to embed the query server-side and recall by \
-                 meaning; set `hybrid:true` to run both over the same `query` and fuse them \
+                 recall; set `semantic:true` to embed the query server-side with the memory \
+                 index's own embedder (by meaning when it is neural, by word features when \
+                 it is lexical); set `hybrid:true` to run both over the same `query` and fuse them \
                  by reciprocal rank; supply `vector` for pure vector recall. Proxies \
                  POST /_memory/{namespace}/_recall. \
                  Pass `max_tokens` to cap the response at a token budget (never exceeded; \
@@ -1504,7 +1507,7 @@ pub fn tool_specs_with(include_hub: bool) -> Value {
                 "properties": {
                     "namespace": { "type": "string" },
                     "query": { "type": "string", "description": "Query text (BM25, or embedded when semantic:true)." },
-                    "semantic": { "type": "boolean", "description": "Embed `query` server-side and recall by meaning." },
+                    "semantic": { "type": "boolean", "description": "Embed `query` server-side with the memory index's own embedder and recall by vector similarity (meaning only when that index embeds with the neural model)." },
                     "hybrid": {
                         "type": "boolean",
                         "description":

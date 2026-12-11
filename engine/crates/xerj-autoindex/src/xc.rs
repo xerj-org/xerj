@@ -321,8 +321,12 @@ retrieval over a reference corpus (see `xerj corpus list`):
   --mode MODE     bm25 (default, measured 12/12 top-3), semantic, or hybrid
                   Default ranking is lexical: it matches the words you typed,
                   and it is not a neural reading of the code. --mode semantic
-                  and --mode hybrid embed with lexical feature hashing unless
-                  the node was started with --embed-mode neural.
+                  and --mode hybrid embed the query with the embedder each
+                  corpus index was built with: the built-in neural model for
+                  an index an rc.106 node built while its model loaded (the
+                  default) or with --embed-mode neural; lexical feature
+                  hashing for an index built before rc.106, or with
+                  --embed-mode lexical or XERJ_AUTO_NEURAL=0.
   --hybrid        shorthand for --mode hybrid
   --lang LG       filter to one language field (e.g. rust, go)
   --full N        max chars per passage (default 800; 0 = file head only)
@@ -4129,6 +4133,20 @@ mod tests {
             CODE_USAGE.contains("Default ranking is lexical")
                 && CODE_USAGE.contains("not a neural reading")
                 && CODE_USAGE.contains("--embed-mode neural"),
+            "{CODE_USAGE}"
+        );
+        // rc.106: the vector leg embeds with each index's recorded embedder,
+        // and a new index gets the neural model by default. rc.105's rule
+        // ("lexical unless the node was started with --embed-mode neural")
+        // stayed here after #3918; the help must name both cases.
+        let flat = CODE_USAGE.split_whitespace().collect::<Vec<_>>().join(" ");
+        assert!(
+            !flat.contains("unless the node was started with --embed-mode neural"),
+            "{CODE_USAGE}"
+        );
+        assert!(
+            flat.contains("the embedder each corpus index was built with")
+                && flat.contains("XERJ_AUTO_NEURAL=0"),
             "{CODE_USAGE}"
         );
     }

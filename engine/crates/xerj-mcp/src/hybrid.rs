@@ -70,9 +70,9 @@ pub(crate) fn mode_schema() -> Value {
         "type": "string",
         "enum": ["auto", "bm25", "hybrid"],
         "description": "Plain-string queries only. auto (default): BM25 + semantic kNN fused \
-         by RRF when the node embeds with a real model (neural/proxy) and the query reads as \
-         a sentence; BM25 for identifiers or the lexical embedder. bm25: lexical only. \
-         hybrid: always add the semantic leg."
+         by RRF when the searched indexes embed with a real model (neural/proxy) and the \
+         query reads as a sentence; BM25 for identifiers or lexical indexes. bm25: lexical \
+         only. hybrid: always add the semantic leg."
     })
 }
 
