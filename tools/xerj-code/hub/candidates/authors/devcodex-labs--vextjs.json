@@ -2,8 +2,8 @@
  "corpus": "devcodex-labs--vextjs",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on adapter, api, cluster queries this for how devcodex-labs/vextjs implements it: AI-first full-stack Node.js framework for APIs and server-rendered React pages with one route model, typed contracts, OpenAPI, and machine-r (selected work: test, src/frontend, src/lib)",
+ "shelf": "NET",
+ "domain": "an agent working on adapter, api, cluster queries this for how devcodex-labs/vextjs implements it: VextJS is a high-performance, architecture-driven Node.js full-stack application framework designed for modern software engineering and AI-a (selected work: test, src/frontend, src/lib)",
  "repos": [
   {
    "repo": "vextjs",

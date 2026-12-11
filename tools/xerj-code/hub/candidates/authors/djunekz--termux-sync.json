@@ -8,15 +8,15 @@
   {
    "repo": "termux-sync",
    "url": "https://github.com/djunekz/termux-sync",
-   "sha": "f0f8efe04a086067a9d10eac42d6cc965ff182b6",
-   "licence": "MIT (LICENSE file at pin f0f8efe04a08, GitHub licence API 2026-12-03)",
+   "sha": "8bdc879da11f697e13a9950317efa74c5f2b2bcb",
+   "licence": "MIT (LICENSE file at pin 8bdc879da11f, GitHub licence API 2026-12-11)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T04:34Z",
     "consent_receipt": "abd0dbe0ad64",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T04:34Z (receipt abd0dbe0ad64); pinned to the default-branch head. LICENSE file at pin f0f8efe04a08 detected as MIT by the GitHub licence API on 2026-12-03; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T04:34Z (receipt abd0dbe0ad64); pinned to the default-branch head. LICENSE file at pin 8bdc879da11f detected as MIT by the GitHub licence API on 2026-12-11; used under that licence with attribution."
    }
   }
  ]
