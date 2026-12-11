@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on TypeScript queries this for how RexVane/PiWeb implements it: Modern web UI for the pi coding agent, driven by the official pi SDK without modifying pi (selected work: tests, src/lib, src/components)",
+ "domain": "an agent working on ai-agent, ai-coding-agent, claude-code queries this for how RexVane/PiWeb implements it: Self-hosted desktop & mobile web UI for Pi Coding Agent \u2014 AI coding chat, file diffs, Git growth tree, MCP, session import (Claude Code, Cod (selected work: tests, src/lib, src/components)",
  "repos": [
   {
    "repo": "PiWeb",

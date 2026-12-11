@@ -1,9 +1,9 @@
 {
- "corpus": "an0wen--pearl-database",
+ "corpus": "pearl-database--pearl-database",
  "cloned_at": null,
  "status": "draft",
  "shelf": "DB",
- "domain": "an agent working on Jupyter Notebook queries this for how an0wen/pearl-database implements it: Database of thermodynamic properties of material (selected work: scripts)",
+ "domain": "an agent working on Jupyter Notebook queries this for how PEARL-Database/pearl-database implements it: Database of thermodynamic properties of material (selected work: scripts)",
  "repos": [
   {
    "repo": "pearl-database",
