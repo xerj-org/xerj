@@ -18,9 +18,12 @@ Run it:
 Optional env:
     XERJ_URL   (default http://localhost:9200)
 
-The built-in default embedder is *lexical* (feature-hashing), not neural.
-For real neural semantics — with no change to the index, mapping, or the
-three queries below — pick a different backend when you start the server:
+Which embedder runs depends on the index: from rc.106 a new index gets the
+built-in neural model when the node can load it (one-time ~90 MB download),
+and the *lexical* feature-hashing embedder, not neural, when it cannot
+(offline) or with XERJ_AUTO_NEURAL=0; an index built earlier stays lexical.
+To choose explicitly — with no change to the index mapping or the three
+queries below — pick a backend when you start the server:
 
     # Built-in neural BERT (all-MiniLM-L6-v2), in-process — shipped in the
     # binary; the model auto-downloads (~90 MB) on first use, then caches.

@@ -79,9 +79,10 @@ that is not worth building. And **a local cross-encoder ships only if it beats
 0.699 / 0.345 on this harness** by more than the run-to-run spread described
 below; if it does not, it does not ship.
 
-Read these numbers with their limits. They are with the opt-in neural
-embedder; the **default embedder is lexical feature hashing** and was not part
-of this run. They are two small public corpora on one machine. At the time of these runs
+Read these numbers with their limits. They are with the neural embedder, which
+was opt-in at the time (from rc.106 it is what a new index gets by default when
+the node can load the model); **lexical feature hashing**, what an older index
+or an offline node runs, was not part of this run. They are two small public corpora on one machine. At the time of these runs
 the hybrid figure moved between runs of unchanged indices — 0.6993, 0.7023 and
 0.7044 on SciFact; 0.3448, 0.3446 and 0.3450 on NFCorpus — because documents
 with an equal fused score were ordered by a per-process hash seed. That was a

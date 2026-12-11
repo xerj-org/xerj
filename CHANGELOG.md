@@ -7,6 +7,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- **`xerj --help`, `xerj.default.toml` and the docs say what `embedding.mode = "auto"` runs (rc.106 first-time-agent bench).**
+  The rc.106 help still listed lexical as the default and said `auto` meant
+  "proxy if embedding.default_endpoint is set, else lexical", while from rc.106
+  (#3909) `auto` gives a new `semantic_text` index the built-in neural model.
+  The help, the shipped config file, the autoindex catalog gotchas and notes,
+  `landing/docs` (config, env, recipes, the vector-search playbook), the public
+  agent skill, the recipes and the README translations now say what runs:
+  the proxy when `embedding.default_endpoint` is set; otherwise a NEW semantic
+  index gets all-MiniLM-L6-v2 on the CPU, loaded on first use after a one-time
+  ~90 MB download; offline, new indexes are lexical until restart and the log
+  has a WARN; `XERJ_AUTO_NEURAL=0` keeps lexical with no load attempt; an
+  existing index keeps the embedder it recorded. `XERJ_AUTO_NEURAL` is listed
+  under ENVIRONMENT in `xerj --help` and in `landing/docs/env.html`.
+- **MCP: the default `xerj_search` schema lists `index` and `query_dsl` again (rc.106 first-time-agent bench).**
+  The lean `tools/list` had dropped both. The server still took them, but an
+  MCP-only agent cannot pass an argument it cannot see, so an exact-record
+  lookup went through the plain-words query and cited the wrong row. The
+  `query_dsl` description shows an exact lookup (`{"term":{"id":"…"}}`, field
+  names from `xerj_map`). Shorter wording of other lean arguments keeps the
+  default `tools/list` at 7,965 bytes (7,970 before; budget 8,000). The full
+  catalog (`--tools all`, `mcp-tools.json`) is unchanged.
+- **Known issue (not fixed in rc.106): a JSON or JSONL row with one sentence-length value can be unreachable by plain-words search.**
+  In a data file where most rows hold only short values, a row with one
+  prose-like string (24 or more characters and 4 or more words, such as a
+  six-word `summary`) gets no synthesized `text` passage, and inference maps
+  that field `keyword` because the other rows' values are short. The row then
+  has no analysed field. A plain-words `xerj search` or `xerj_search` for its
+  id (`INC-1042 owner severity`) cannot match it, and the compact answer shows
+  the file's first row (`incidents.jsonl#b0`), which ties with every other row
+  on the shared words. The compact passage does not pick the wrong block: the
+  right row is not among the hits. Look up an exact record with `query_dsl`
+  (`{"term":{"id":"INC-1042"}}`; `xerj_map` lists the fields) or a `term`
+  query on `POST /<index>/_search`. The fix belongs at ingest (synthesize the
+  passage when the prose sits in a field the dataset maps `keyword`). It
+  changes the documents of mixed JSON datasets in both the full run and the
+  generation path, whose prepared artifacts are reused by identity, and takes
+  effect only after a re-index, so it is not a respin change.
+
 - **MCP `xerj_search` adds a semantic leg when the searched indexes embed with a trained model (`mode`, from rc106-candidate3).** With `mode: "auto"` (the default), a sentence-shaped plain query over indexes whose embedder is `neural`, `proxy` or `onnx-experimental` runs the BM25 request and one `semantic` kNN leg per `semantic_text` field group together, and fuses them per file with RRF (k = 60); BM25's first three files keep a place near the top. Identifier-shaped queries, `sort` / `rerank` / `judge`, indices pinned to the lexical embedder and deferred-vector indices still backfilling stay on BM25 (an index re-scanning with every vector present keeps its leg). The embedder is read for the searched indexes (`GET /v1/embedding/identity?index=<searched>`, below), not the node's choice for a new index, and a selector holding any lexical index answers lexical: a corpus built under rc.105, or on a node with `embedding.mode = "lexical"`, runs no semantic leg and its answer is the BM25 answer it was. When the legs ran, the count line of the text answer says `(ranked by bm25 + semantic, embedder neural)`. `mode: "bm25" | "hybrid"` overrides; `mode` is refused before any node request when it is not one of the three. The tool description and the MCP instructions no longer say the ranking is always lexical.
 - **The rg floor: a plain `xerj_search` text answer and `xerj prefetch` hold what a literal search of the query's words finds on disk (from rc106-candidate3).** Beside the ranked search, the words are matched in the indexed folder with ripgrep's walker and regex engine (700 ms deadline; the folder roots are read from the autoindex catalog and cached for 10 minutes under `~/.cache/xerj/rg-floor/`). Its files join the page by the candidate's rules: the ranked first three files stay, files holding most of the query's rare words alternate with the ranked ones, a keyword list gets rg's own first files, and one token gets every file holding it when ten or fewer do. A file the leg adds is tagged `[on disk]` with its matching lines as `N: text`; a ranked file's best literal line is listed as `also :N` when its passage does not show it; a data file cited without a line now cites the record line. When the ranked search found nothing and the leg did, the answer is the leg's files. `format: "json"` is unchanged. `XERJ_RG_FLOOR=0` turns it off. Measured on this branch (optimised build, a 46 MB / 1,235-file checkout of `engine/crates` and `docs`, one loaded node): on 60 synthetic identifier and keyword forms drawn from definitions in that checkout (`scripts/bench/rg-gate/make_synth.py`'s `ref` rule), top-1 .750 and top-10 .883 with the floor and without it, the truth line shown .700 with it and .683 without; an agent's first `rg` call on the same forms: top-1 .483, top-10 .733, line .500, 24,312 bytes against 1,373. The leg costs time on every plain query: MCP `xerj_search` p50 10 → 18 ms on those forms, 13 → 21 ms (p90 15 → 27 ms) on 10 warm natural and identifier queries, and on a 243 MB / 4,150-file checkout of the whole repository 25 → 76 ms p50 (29 → 119 ms p90) on 20 warm queries. A file the index does not hold (written after the last run, or over the code cap) is found by the leg: on this branch, where the code cap is 2 MiB, `HNSW_EF_FLOOR` is defined in the 3.6 MB `xerj-engine/src/index.rs` and that file is on the page only with the floor.
 - **`xerj prefetch "<prompt>"`: the `xerj_search` answer for a prompt, sized for an agent's first turn (from rc106-candidate3).** The prompt is sent as one plain `xerj_search` (the MCP tool path, so one ranking) and the text answer is printed under a label that says where it came from and asks to verify with Read: 6000 bytes and 4000 ms by default (`--budget`, `--timeout-ms`), 5 files with a passage and up to 5 more as locators. Under the time budget the semantic leg is cut first and hints are not computed; a ranked search that misses the budget, fails or finds nothing prints the rg floor's own page instead, and with neither it prints nothing and exits 0. It never starts a node. `--memory NS` recalls an agent-memory namespace instead (`POST /_memory/NS/_recall`) and prints the matching memories verbatim under their source and save time. `XERJ_TRACE_STAGES=1` prints one stderr line per stage of a `xerj prefetch` or `xerj mcp` search. Measured on the checkout above: 0.30-0.61 s wall per call including process start, about 2.5 KB per block. `xerj search` keeps its own output.

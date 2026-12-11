@@ -301,7 +301,7 @@ compendium reached the top-3:
 
   <h2>How it works</h2>
   <ul>
-    <li><strong>Chunker.</strong> The built-in overlapping chunker (512-char passages, 64-char overlap) splits the field value; each passage is embedded with the same embedder used for the whole field (built-in lexical by default, or your configured OpenAI-compatible endpoint).</li>
+    <li><strong>Chunker.</strong> The built-in overlapping chunker (512-char passages, 64-char overlap) splits the field value; each passage is embedded with the same embedder used for the whole field (the one the index recorded: from rc.106 the built-in neural model for a new index when the node can load it, else built-in lexical, or your configured OpenAI-compatible endpoint).</li>
     <li><strong>Storage.</strong> The pooled whole-document vector stays in <code class="inline">&lt;field&gt;_vector</code> for back-compat and plain kNN; the per-passage vectors are persisted in <code class="inline">&lt;field&gt;_vector_chunks</code> <strong>only</strong> when the document spans more than one passage.</li>
     <li><strong>Scoring.</strong> A <code class="inline">semantic</code> query scores each candidate by the maximum similarity over its passage vectors, falling back to the single pooled vector for short documents.</li>
   </ul>
@@ -309,7 +309,7 @@ compendium reached the top-3:
   <h2>Notes and limits</h2>
   <ul>
     <li><strong>Short fields are byte-identical to before.</strong> A single-passage value stores one vector and scores exactly as it did pre-pipeline; no existing behavior changes.</li>
-    <li><strong>The built-in embedder is lexical</strong>, not neural — great for offline demos and CI. Point XERJ at an OpenAI-compatible <code class="inline">/v1/embeddings</code> endpoint (<code class="inline">[embedding]</code> in <code class="inline">xerj.toml</code>) for production semantics; the pipeline is identical, just higher-quality per-passage vectors.</li>
+    <li><strong>The lexical embedder</strong> (an index built before rc.106, an offline node, or <code class="inline">XERJ_AUTO_NEURAL=0</code>) is not neural — great for offline demos and CI. From rc.106 a new index gets the built-in neural model when the node can load it, or you can point XERJ at an OpenAI-compatible <code class="inline">/v1/embeddings</code> endpoint (<code class="inline">[embedding]</code> in <code class="inline">xerj.toml</code>). The pipeline is identical either way; only the per-passage vectors change.</li>
     <li><strong>Scoring is exact (brute-force max-sim)</strong> over the passage vectors, which is what makes the ranking deterministic on the corpus sizes these recipes use.</li>
   </ul>
 

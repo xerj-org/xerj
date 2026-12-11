@@ -689,8 +689,9 @@ pub fn infer_fields_with_policy(
             specs[i].es_type = "semantic_text".into();
             specs[i].notes.push(format!(
                 "hybrid lexical+vector body — elected because it looks like natural language \
-                 (word_ratio {:.2}, {:.1} tokens/value); embedded server-side (lexical by \
-                 default; Candle neural, proxy, or experimental ONNX if configured)",
+                 (word_ratio {:.2}, {:.1} tokens/value); embedded server-side by the index's \
+                 recorded embedder (neural for a new index on an rc.106 node that loaded its \
+                 model, else lexical; proxy or experimental ONNX if configured)",
                 a.map(|x| x.word_ratio()).unwrap_or(0.0),
                 a.map(|x| x.mean_tokens()).unwrap_or(0.0),
             ));
