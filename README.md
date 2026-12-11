@@ -506,7 +506,7 @@ Twenty-six clients can register `xerj mcp` as a local stdio server. The entry is
 two fields - the absolute path to the binary, and `mcp` as its only argument - but where that entry
 lives and which key wraps it differ per client. `tested` means the server was registered in that
 client and `xerj_search` appeared in its tool list; `untested` means the path and shape are
-transcribed from the client's own documentation and nobody has run it yet. Six rows have been run.
+transcribed from the client's own documentation and nobody has run it yet. Seven rows have been run.
 OpenCode v2.1.2 on Windows against `xerj` v1.0.0-rc.97 answered `initialize` and `tools/list`
 with its full tool list. Cline CLI 3.0.73 on Linux against `xerj` v1.0.0-rc.98 loaded this
 section's `mcpServers` block at `~/.cline/data/settings/cline_mcp_settings.json`. `xerj_search`
@@ -526,7 +526,7 @@ call against an autoindexed repository. DeepSeek Harness 44.7.0 on Windows again
 spawned `xerj mcp` without an application restart, exposed `mcp__xerj__xerj_search`,
 and executed a search. The tested entry was the profile patch; the `dsh/` bundle
 was not exercised. The run set `XERJ_DISABLE_FEEDBACK=true` and observed no automatic
-field report. [Contributor's verification and limits](https://github.com/xerj-org/xerj/pull/2446). Antigravity on Windows 11 (x86_64-pc-windows-msvc) against `xerj` v1.0.0-rc.100 loaded this section's `mcpServers` block at `~/.gemini/config/mcp_config.json` with `XERJ_DISABLE_FEEDBACK=true`: the client spawned `xerj.exe mcp`, received 22 tools in `tools/list` (including `xerj_search` and `xerj_def`), and executed one `xerj_search` and one `xerj_def` call against an autoindexed repository (`iscvlab/mcp-bridges`).
+field report. [Contributor's verification and limits](https://github.com/xerj-org/xerj/pull/2446). Antigravity on Windows 11 (x86_64-pc-windows-msvc) against `xerj` v1.0.0-rc.100 loaded this section's `mcpServers` block at `~/.gemini/config/mcp_config.json` with `XERJ_DISABLE_FEEDBACK=true`: the client spawned `xerj.exe mcp`, received 22 tools in `tools/list` (including `xerj_search` and `xerj_def`), and executed one `xerj_search` and one `xerj_def` call against an autoindexed repository (`iscvlab/mcp-bridges`). Codex (`codex-cli` 0.173.0-alpha.4.1 and Codex Desktop) on macOS (aarch64-apple-darwin) against `xerj` v1.0.0-rc.105 loaded this section's `[mcp_servers.xerj]` table from `~/.codex/config.toml` with `[mcp_servers.xerj.env]` (`XERJ_URL="http://localhost:9200"`, `XERJ_DISABLE_FEEDBACK="true"`): `codex mcp list` reported `xerj` enabled over `stdio`, the server returned 25 tools in `tools/list` (including `xerj_search`, `xerj_def` and `xerj_map`), and Codex exposed `mcp__xerj__*` tools and executed `xerj_map` and `xerj_search` calls against a local autoindexed repository.
 
 Correcting an `untested` row is a welcome first PR.
 
@@ -535,7 +535,7 @@ Correcting an `untested` row is a welcome first PR.
 | OpenCode | `opencode.json` in the project, or `~/.config/opencode/opencode.json` | `mcp.servers` | one command array, `environment` not `env`, needs a project root | tested |
 | Claude Code | `.mcp.json` (project scope) or `~/.claude.json` (local scope, the default, or user scope); `claude mcp add` writes any of them | `mcpServers` | `--` before the command is recommended; `xerj mcp` also registers without it | tested |
 | Cursor | `.cursor/mcp.json` in the project, or `~/.cursor/mcp.json` | `mcpServers` | no `type` for stdio | untested |
-| Codex | `~/.codex/config.toml`, or `.codex/config.toml` in trusted projects | `[mcp_servers.xerj]` | TOML, not JSON | untested |
+| Codex | `~/.codex/config.toml`, or `.codex/config.toml` in trusted projects | `[mcp_servers.xerj]` | TOML, not JSON | tested |
 | Gemini CLI | `.gemini/settings.json` or `~/.gemini/settings.json` | `mcpServers` | `gemini trust` the folder or stdio shows Disconnected | untested |
 | GitHub Copilot in VS Code | `.vscode/mcp.json` | `servers` | needs `"type": "stdio"`; the portable `.mcp.json` uses `mcpServers` | untested |
 | Windsurf | `%APPDATA%\devin\mcp_config.json`, `~/.config/devin/mcp_config.json` | `mcpServers` | the path is Devin's now, not `~/.codeium/windsurf` | untested |
