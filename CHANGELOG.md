@@ -35,8 +35,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   that field `keyword` because the other rows' values are short. The row then
   has no analysed field. A plain-words `xerj search` or `xerj_search` for its
   id (`INC-1042 owner severity`) cannot match it, and the compact answer shows
-  the file's first row (`incidents.jsonl#b0`), which ties with every other row
-  on the shared words. The compact passage does not pick the wrong block: the
+  the file's first row (`incidents.jsonl#b0`), which ties with the other
+  short rows on the shared words. The compact passage does not pick the wrong block: the
   right row is not among the hits. Look up an exact record with `query_dsl`
   (`{"term":{"id":"INC-1042"}}`; `xerj_map` lists the fields) or a `term`
   query on `POST /<index>/_search`. The fix belongs at ingest (synthesize the
