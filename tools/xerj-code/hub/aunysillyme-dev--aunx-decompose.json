@@ -1,0 +1,22 @@
+{
+  "corpus": "aunysillyme-dev--aunx-decompose",
+  "cloned_at": "2026-12-10T18:34:04Z",
+  "own": true,
+  "repos": [
+    {
+      "repo": "aunx-decompose",
+      "url": "https://github.com/aunysillyme-dev/aunx-decompose",
+      "licence": "MIT",
+      "sha": "e45e664d8a62d995a2e0489c9c69b00dcbc9790e",
+      "files": 82,
+      "bytes": 6881603,
+      "review": {
+        "spdx": "MIT",
+        "use": "adapt-with-attribution",
+        "by": "@aunysillyme",
+        "at": "2026-12-10",
+        "note": "Manifest built with xerj v1.0.0-rc.105 `corpus add --own`; the detector read MIT. First-party code (commits by @aunysillyme plus one outside contributor, @suirindo). LICENSE opened at pin e45e664d8a62: verbatim MIT License, 'Copyright (c) 2026 Auny LLC and contributors', no added clauses; package.json also declares MIT and the GitHub licence API reports MIT."
+      }
+    }
+  ]
+}
