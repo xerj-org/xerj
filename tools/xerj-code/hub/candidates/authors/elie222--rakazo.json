@@ -3,20 +3,20 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-agents, chatgpt, docker queries this for how elie222/rakazo implements it: Open-source Grok Bot alternative. Choose your own model and sandbox (selected work: apps/web, packages/db, packages/contracts)",
+ "domain": "an agent working on ai-agents, chatgpt, docker queries this for how elie222/rakazo implements it: Open-source Grok Bot alternative. Choose your own model and sandbox (selected work: apps/api)",
  "repos": [
   {
    "repo": "rakazo",
    "url": "https://github.com/elie222/rakazo",
-   "sha": "45a52aab4714223ceb5860895b18a1b02fd437c6",
-   "licence": "Apache-2.0 (LICENSE file at pin 45a52aab4714, GitHub licence API 2026-10-28)",
+   "sha": "22e79c918dc000bd06e933e258948278823b25f0",
+   "licence": "Apache-2.0 (LICENSE file at pin 22e79c918dc0, GitHub licence API 2026-12-10)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
-    "at": "2026-10-12T05:54Z",
-    "consent_receipt": "95bb7b192736",
-    "note": "Inclusion consented by the commit author by email at 2026-10-12T05:54Z (receipt 95bb7b192736); selected commit 45a52aab4714: \"feat(web): add Compact and Comfortable sidebar density (#1327)\". LICENSE file at pin 45a52aab4714 detected as Apache-2.0 by the GitHub licence API on 2026-10-28; used under that licence with attribution. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @elie222, who has not added it."
+    "at": "2026-12-03T07:09Z",
+    "consent_receipt": "26f9ac31fc8a",
+    "note": "Inclusion consented by the commit author by email at 2026-12-03T07:09Z (receipt 26f9ac31fc8a); selected commit 22e79c918dc0: \"Fix Qodo review findings on nested-zip account import (#3756)\". LICENSE file at pin 22e79c918dc0 detected as Apache-2.0 by the GitHub licence API on 2026-12-10; used under that licence with attribution. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @elie222, who has not added it."
    },
    "paths": [
     "apps/api/src",
