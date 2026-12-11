@@ -88,7 +88,7 @@ echo "── mcp schema $MODE · $LABEL ──"
   printf '%s\n' '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'
 # `${ARGS[@]+…}` — an empty array under `set -u` is an unbound-variable error
 # on bash 3.2, which is still /bin/bash on macOS.
-} | XERJ_MCP_TOOLS=all timeout 30 "$BIN" ${ARGS[@]+"${ARGS[@]}"} > "$WORK/out.jsonl" 2> "$WORK/err.log"
+} | timeout 30 "$BIN" ${ARGS[@]+"${ARGS[@]}"} > "$WORK/out.jsonl" 2> "$WORK/err.log"
 
 if [ ! -s "$WORK/out.jsonl" ]; then
   echo "FAIL: no JSON-RPC output from '$LABEL'; stderr:"

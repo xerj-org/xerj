@@ -1442,16 +1442,7 @@ const ASK_USAGE: &str = "usage: xerj ask \"<question>\" [options]
 Answers from a hub corpus - pulling its pre-indexed pack the first time - and
 always names the corpus, the pinned revision and the licence.
 
-Run inside a folder `xerj autoindex` (or `xerj ask <folder>`) has indexed, a
-question with no option but --url also prints that folder's top 3 passages
-first, ending with \"answered from: local index <prefix>-* (<folder>)\"; the
-hub's answer follows with its own last line. When only the local index has
-an answer (the hub exits 1, 4 or 6), it is the answer (exit 0) and the hub's
-output goes to stderr; any other hub failure (2, 3, 5) keeps its exit code.
---json and every other option ask the hub alone.
-
 options:
-  --hub                  the hub alone, even inside an indexed folder
   --corpus <slug>        skip routing and ask this corpus
   --def <SYMBOL>         exact definition lookup (file:line, declaration, value)
   --how                  a how-does-it-work question (ranked passages)
@@ -1561,9 +1552,6 @@ pub fn parse_ask_args(args: &[String]) -> Result<Option<AskArgs>, String> {
                 a.mode = ModeRequest::Files;
                 mode_flags += 1;
             }
-            // Consumed here so the flag is valid; what it does is done before
-            // this parser runs: the local-index route is skipped.
-            "--hub" => {}
             "--offline" => a.offline = true,
             "--no-fetch" => a.no_fetch = true,
             "--json" => a.json = true,
@@ -2215,21 +2203,6 @@ mod tests {
         assert_eq!(
             parsed(&["q", "--def", "LZ4_VERSION"]).mode,
             ModeRequest::Def("LZ4_VERSION".into())
-        );
-    }
-
-    /// `--hub` skips the local-index route (`xerj-server`'s `ask_folder`);
-    /// here it is a valid flag that changes nothing.
-    #[test]
-    fn the_hub_flag_is_accepted_and_changes_no_hub_argument() {
-        let a = parsed(&["--hub", "how does lz4 framing work"]);
-        assert_eq!(a.question, "how does lz4 framing work");
-        assert_eq!(a.mode, ModeRequest::Auto);
-        assert!(a.corpus.is_none() && !a.offline && !a.no_fetch && !a.json);
-        assert!(ASK_USAGE.contains("--hub "), "{ASK_USAGE}");
-        assert!(
-            ASK_USAGE.contains("answered from: local index"),
-            "{ASK_USAGE}"
         );
     }
 

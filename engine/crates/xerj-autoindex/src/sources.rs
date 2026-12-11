@@ -84,13 +84,13 @@ pub const SOURCES: &[Source] = &[
         name: "Agent memory",
         command: "xerj memory / MCP xerj_memory_* tools",
         status: Status::Available,
-        note: "lexical recall today",
+        note: "lexical, neural, and hybrid recall",
     },
     Source {
         name: "Facts for XERJ Query-1",
         command: "POST /_facts/<ns>/_bulk",
         status: Status::Available,
-        note: "needs xerj --facts-model-dir <DIR>; give each subject a subject_id",
+        note: "release binary only; needs xerj --facts-model-dir <DIR>; give each subject a subject_id",
     },
     Source {
         name: "Hub corpus packs",
@@ -112,9 +112,9 @@ pub const SOURCES: &[Source] = &[
     },
     Source {
         name: "Table rows as facts",
-        command: "rows become facts with subject_id = primary key",
-        status: Status::InProgress,
-        note: "today: write facts with /_facts/<ns>/_bulk",
+        command: "xerj autoindex <file> --facts <ns> --subject-col <col>",
+        status: Status::Available,
+        note: "indexes CSV/Parquet/JSONL rows as /_facts records (requires a Query-1 release binary)",
     },
 ];
 

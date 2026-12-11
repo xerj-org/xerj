@@ -36,10 +36,9 @@ python3 recipes/vector_quantization.py
 recipes/autoindex_semantic.sh
 ```
 
-For **real neural** semantics in the semantic/hybrid recipes, a new index
-on an rc.106 node gets the built-in neural model by default when it can load
-it (the model downloads once on first use); offline it falls back to lexical
-with a warning. `--embed-mode neural` insists on neural, and
+For **real neural** semantics in the semantic/hybrid recipes, start the
+server with `--embed-mode neural` — the neural embedder ships in the binary
+and its model auto-downloads on first use; the default mode is lexical.
 `autoindex_semantic.sh` does this for you.
 
 Every recipe honors `XERJ_URL` (default `http://localhost:9200`).
@@ -79,12 +78,11 @@ Every recipe honors `XERJ_URL` (default `http://localhost:9200`).
 
 ## Honest notes
 
-- The **lexical** built-in embedder (feature-hashing over word + character
-  n-grams, L2-normalized) is not neural. It is what an index built before
-  rc.106, an offline node, or `XERJ_AUTO_NEURAL=0` runs. It captures
+- The **default** built-in embedder is **lexical** (feature-hashing over
+  word + character n-grams, L2-normalized), not neural. It captures
   vocabulary overlap well and is perfect for offline demos and CI, but it
-  won't match true synonyms. To choose the backend — with no change to any
-  recipe — start the server with an explicit `--embed-mode`: `neural`
+  won't match true synonyms. For real neural semantics — with no change to
+  any recipe — start the server with a different `--embed-mode`: `neural`
   (built-in in-process BERT, all-MiniLM-L6-v2, shipped in the binary; the
   model auto-downloads on first use) or `proxy` (any OpenAI-compatible
   embeddings endpoint, set `[embedding] default_endpoint` in `xerj.toml` to

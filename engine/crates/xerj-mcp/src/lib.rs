@@ -96,27 +96,17 @@
 //! Diagnostics go to **stderr**; stdout is reserved exclusively for the
 //! JSON-RPC stream.
 //!
-//! ## What an answer costs
-//!
-//! `xerj_search` and `xerj_def` answer a plain query with compact text
-//! ([`answer`]): `path:line [kind]`, a short passage, five files, each file
-//! once. `format: "json"` returns the engine's response instead, and
-//! `format: "meatl"` / `"meatl_passage"` the MEATL lines `xerj search
-//! --meatl` prints (grammar: `tools/xerj-code/MEATL.md`).
-//!
-//! `tools/list` serves a small default set with short descriptions
-//! ([`profile`]); `xerj mcp --tools all` or `XERJ_MCP_TOOLS=all` lists
-//! everything.
-//!
 //! ## Token budgets (#1058, default since #2491)
 //!
-//! The search tools accept `max_tokens` for successful payloads. Errors are
-//! outside the budget. Enforcement lives in [`token_budget`]. A token is
-//! counted as four UTF-8 bytes: an estimate that tracks what a model pays,
-//! not a tokenizer. Omitting `max_tokens` applies
-//! [`token_budget::DEFAULT_MAX_TOKENS`] to a text answer and
-//! [`token_budget::DEFAULT_JSON_MAX_TOKENS`] to raw JSON. The batch tool and
-//! `xerj batch-search` use the JSON default over their whole response.
+//! The six search tools accept `max_tokens` for successful search payloads.
+//! Errors and the mandatory `xerj_search` staleness hint are outside the budget. Enforcement lives in [`token_budget`],
+//! counted with one named tokenizer (XERJ's `StandardTokenizer`, UAX #29
+//! words), with duplicate passages removed before budgeting and
+//! over-budget hits reduced to locators. Omitting `max_tokens` applies
+//! [`token_budget::DEFAULT_MAX_TOKENS`] rather than leaving the response
+//! unbounded. The batch tool and `xerj batch-search` use the same default
+//! over their whole successful JSON response. This word count is neither a
+//! byte cap nor a model/BPE token count and cannot guarantee a host output limit.
 #![cfg_attr(
     test,
     allow(
@@ -125,10 +115,11 @@
     )
 )]
 
-mod answer;
 mod batch;
 mod batch_cli;
 mod budget;
+mod compact;
+mod deepen;
 mod def;
 mod floor;
 mod http;
@@ -136,9 +127,8 @@ mod hub;
 mod hybrid;
 mod map;
 mod memory_prefetch;
-mod prefetch;
-mod profile;
 mod references;
+mod search_cli;
 mod status;
 mod token_budget;
 mod trace;
@@ -146,14 +136,14 @@ mod vectors;
 
 pub use batch_cli::run_batch_cli;
 pub use http::{HttpOptions, READ_ONLY_TOOLS as HTTP_READ_ONLY_TOOLS};
-pub use prefetch::run_prefetch_cli;
-pub use profile::{lean_specs, DEFAULT_TOOLS, TOOLS_ENV};
 
 use std::time::Duration;
 
 use serde_json::{json, Value};
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
-use xerj_common::code_query::{is_code_corpus, mapped_property_names, numeric_property_names};
+use xerj_common::code_query::{
+    is_code_corpus, mapped_property_names, numeric_property_names, search_query_body_for_mapping,
+};
 
 /// MCP protocol revision we default to when the client does not request one.
 const DEFAULT_PROTOCOL_VERSION: &str = "2025-06-18";
@@ -209,11 +199,6 @@ OPTIONS:
                     or the port a local node recorded when :9200 is closed.
     --no-autostart  Do not start the local node when nothing answers at a
                     loopback URL. Env: XERJ_NO_AUTOSTART=1
-    --tools <SET>   Which tools tools/list shows. default: the code-search
-                    set (search, def, status, map, hub ask/def/find, field
-                    report) with short descriptions. all: every tool, full
-                    descriptions. A call to an unlisted tool still works.
-                    Env: XERJ_MCP_TOOLS=all
     --auth <VALUE>  Authorization header sent verbatim on every proxied
                     request (e.g. 'ApiKey <token>'). Overrides XERJ_AUTH.
     --http          Serve MCP over Streamable HTTP (spec 2025-06-18) instead
@@ -253,7 +238,6 @@ ENVIRONMENT:
     XERJ_URL        Same as --url
     XERJ_AUTH       Same as --auth
     XERJ_NO_AUTOSTART=1  Same as --no-autostart
-    XERJ_MCP_TOOLS=all   Same as --tools all
     XERJ_MCP_TOKEN  Bearer token for --http (--token-file wins)
 
 MCP CLIENT CONFIG (Claude Desktop, IDE agents, any mcpServers-shaped config):
@@ -336,27 +320,14 @@ fn tools_paragraph(include_hub: bool) -> String {
         })
         .unwrap_or_default();
     let list = names.join(", ");
-    let listed = lean_specs(&specs);
-    let default_names: Vec<&str> = listed
-        .as_array()
-        .map(|tools| {
-            tools
-                .iter()
-                .filter_map(|t| t.get("name").and_then(Value::as_str))
-                .collect()
-        })
-        .unwrap_or_default();
     let mut para = format!(
         "proxies {n} tools — {list} — to a\n\
          XERJ node that\n\
-         is running. tools/list shows {d} of them by default ({default_list});\n\
-         --tools all shows every one. When the URL is on this machine and nothing answers, it starts\n\
+         is running. When the URL is on this machine and nothing answers, it starts\n\
          the node that last served that port, detached (off: XERJ_NO_AUTOSTART=1).\n\
          To start one yourself:\n\
          `xerj --detach --insecure --data-dir ~/xerj-data`.\n",
         n = names.len(),
-        d = default_names.len(),
-        default_list = default_names.join(", "),
     );
     let hub: Vec<&str> = names
         .iter()
@@ -423,11 +394,23 @@ fn resolve_auth(
     }
 }
 
+pub use search_cli::{run_search_cli, wants_raw_search};
+
 /// Library entry point. `args` are the arguments *after* the subcommand
 /// (`xerj mcp <args>`) or after the program name (`xerj-mcp <args>`).
 ///
 /// Runs until stdin reaches EOF, which is how an MCP host shuts a stdio
 /// server down.
+static CORE_PROFILE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+const CORE_PROFILE_TOOLS: &[&str] = &[
+    "xerj_search",
+    "xerj_def",
+    "xerj_references",
+    "xerj_memory_recall",
+    "xerj_memory_store",
+];
+
 pub async fn run(args: &[String]) -> anyhow::Result<()> {
     let mut url_override: Option<String> = None;
     let mut auth_override: Option<String> = None;
@@ -437,7 +420,6 @@ pub async fn run(args: &[String]) -> anyhow::Result<()> {
     let mut token_file: Option<String> = None;
     let mut allow_writes = false;
     let mut allowed_origins: Vec<String> = Vec::new();
-    let mut tools: Option<String> = None;
 
     let mut it = args.iter();
     while let Some(arg) = it.next() {
@@ -470,13 +452,6 @@ pub async fn run(args: &[String]) -> anyhow::Result<()> {
                 );
             }
             "--no-autostart" => no_autostart = true,
-            "--tools" => {
-                tools = Some(
-                    it.next()
-                        .ok_or_else(|| anyhow::anyhow!("--tools requires `default` or `all`"))?
-                        .clone(),
-                );
-            }
             "--http" => http_mode = true,
             "--bind" => {
                 bind = Some(
@@ -493,6 +468,16 @@ pub async fn run(args: &[String]) -> anyhow::Result<()> {
                 );
             }
             "--allow-writes" => allow_writes = true,
+            "--profile" => {
+                let p = it
+                    .next()
+                    .ok_or_else(|| anyhow::anyhow!("--profile requires `core` or `full`"))?;
+                match p.as_str() {
+                    "core" => CORE_PROFILE.store(true, std::sync::atomic::Ordering::Relaxed),
+                    "full" => CORE_PROFILE.store(false, std::sync::atomic::Ordering::Relaxed),
+                    other => anyhow::bail!("unknown --profile `{other}` — use `core` or `full`"),
+                }
+            }
             "--allow-origin" => allowed_origins.push(
                 it.next()
                     .ok_or_else(|| anyhow::anyhow!("--allow-origin requires an origin"))?
@@ -520,18 +505,6 @@ pub async fn run(args: &[String]) -> anyhow::Result<()> {
             }
         }
     }
-    // Which tools `tools/list` shows. The flag wins over the environment; a
-    // value that is neither set is refused, not read as the default.
-    let all_tools = match (tools, std::env::var(TOOLS_ENV).ok()) {
-        (Some(value), _) => {
-            profile::parse_tools(&value, "--tools").map_err(|e| anyhow::anyhow!(e))?
-        }
-        (None, Some(value)) => {
-            profile::parse_tools(&value, TOOLS_ENV).map_err(|e| anyhow::anyhow!(e))?
-        }
-        (None, None) => false,
-    };
-    profile::set_all_tools(all_tools);
     let http_setup = if http_mode {
         let addr: std::net::SocketAddr = bind
             .as_deref()
@@ -606,7 +579,7 @@ pub async fn run(args: &[String]) -> anyhow::Result<()> {
             .await
             .map_err(|e| anyhow::anyhow!("cannot listen on {addr}: {e}"))?;
         let local = listener.local_addr()?;
-        let served = served_tool_specs()
+        let served = tool_specs()
             .as_array()
             .map(|t| {
                 t.iter()
@@ -918,7 +891,19 @@ async fn handle_message(ctx: &Ctx, msg: Value) -> Option<Value> {
 
         "ping" => rpc_result(id, json!({})),
 
-        "tools/list" => rpc_result(id, json!({ "tools": served_tool_specs() })),
+        "tools/list" => {
+            let mut tools = tool_specs();
+            if CORE_PROFILE.load(std::sync::atomic::Ordering::Relaxed) {
+                if let Some(arr) = tools.as_array_mut() {
+                    arr.retain(|t| {
+                        t.get("name")
+                            .and_then(Value::as_str)
+                            .is_some_and(|n| CORE_PROFILE_TOOLS.contains(&n))
+                    });
+                }
+            }
+            rpc_result(id, json!({ "tools": tools }))
+        }
 
         "tools/call" => rpc_result(id, call_tool(ctx, &msg).await),
 
@@ -980,10 +965,20 @@ fn initialize_result(msg: &Value) -> Value {
             "name": "xerj-mcp",
             "version": env!("CARGO_PKG_VERSION"),
         },
-        // No field-report or corpus-rating request here (user decision,
-        // 2026-12-09): a report is the user's yes/no, not an instruction to
-        // every session.
-        "instructions": profile::instructions(profile::all_tools(), hub_tools_served()),
+        "instructions": format!(
+            "If your host defers tool schemas, load them first (Claude Code: ToolSearch \
+             \"select:mcp__xerj__xerj_search,mcp__xerj__xerj_def\" when this server is \
+             registered as `xerj`). XERJ tools proxy to a running XERJ engine \
+             (ES-compatible). Start with xerj_search: a plain-string `query` runs the definition-first code search and \
+             returns one entry per file (`loc` path:line plus a short numbered snippet); on a \
+             node whose embedder is a real model (neural or proxy) a sentence-like query also \
+             runs semantic kNN and the two rankings are fused by RRF. xerj_def finds a \
+             definition, xerj_references its uses, xerj_batch_search runs several queries in \
+             one call, xerj_map lists each index's fields BEFORE you write query DSL, and \
+             xerj_status says whether the node is up. `verbose: true` returns the full engine \
+             response. `rerank` sends document text to an external provider the operator \
+             configured: leave it out unless the user agreed."
+        ),
     })
 }
 
@@ -1020,11 +1015,8 @@ const BRAIN_HONESTY: &str = " Honesty: links come from deterministic lexical \
 
 /// The rule an agent has to see before it reaches for `DELETE /ax-docs`.
 const NEVER_DELETE_INDEX: &str = " Never DELETE an index you did not create in \
-     this session. A shared default prefix is not a reason to delete one: use \
-     `xerj autoindex remove --prefix <name>` (MCP tool `xerj_autoindex_remove` \
-     is the same operation). It lists the indices, catalog rows, doc counts and \
-     sizes, deletes nothing without confirmation, and never removes another \
-     folder under that prefix.";
+     this session; `xerj_autoindex_remove` (`xerj autoindex remove --prefix <name>`) \
+     lists what it would remove and deletes nothing without confirmation.";
 
 /// JSON-schema fragment for the optional `rerank` argument, shared by
 /// `xerj_search` and `xerj_hybrid_search` so the two descriptions cannot drift.
@@ -1037,53 +1029,29 @@ const NEVER_DELETE_INDEX: &str = " Never DELETE an index you did not create in \
 fn rerank_arg_schema(query_required: bool) -> Value {
     let defaults = xerj_rerank::RerankConfig::default();
     let question = if query_required {
-        "`query` (string, REQUIRED for this tool): the natural-language question to \
-         judge documents against."
+        "`query` (string, REQUIRED for this tool): the question;"
     } else {
-        "`query` (string): the natural-language question to judge documents against. \
-         Filled in for you when the tool's `query` is a plain string (that mode also \
-         returns the matching passage, which leads the text the judge reads); REQUIRED when \
-         the tool's `query` is a `bool`, a `knn`, or anything else with no single \
-         question in it (the node refuses rather than guess)."
+        "`query` (string): the question, filled in from a plain-string `query`, REQUIRED \
+         for a DSL query;"
     };
     let description = format!(
-        "Optional second-stage reranking. XERJ sends the text of the top `window` hits \
-         plus the question to an external relevance model, which returns a calibrated \
-         probability (0..1) per document. Hits are reordered by it, that probability \
-         REPLACES `_score`, and `min_score` prunes by it — an absolute relevance cut, \
-         which a BM25 score cannot give you. \
-         WORTH IT WHEN: a natural-language question over prose where the right document \
-         is probably in the top {default_window} but not at the top; or you need a yes/no relevance \
-         threshold rather than a relative rank. \
-         NOT WORTH IT FOR: exact identifier or symbol lookups (the first stage already \
-         ranks the definition first), filters, sorted or aggregation-only requests — it \
-         adds a paid network round-trip per search. \
-         NEEDS A CONFIGURED PROVIDER: the node's operator must have set a provider key \
-         (`[rerank] api_key` or TYPESAFE_API_KEY). You cannot supply one in this call. \
-         Without it the search fails with HTTP 503 `rerank_exception`; do not retry, \
-         repeat the search without `rerank`. HTTP 403 means the operator disabled it. \
-         PRIVACY: this is the only search-time feature that sends document text off the \
-         node. Proxy embeddings (`[embedding] default_endpoint`) and the WAL tap also send \
-         text off the node when an operator configures them, so never tell a user that \
-         nothing else leaves the machine — do not use rerank on data that must stay local \
-         unless the user has agreed. Only fields \
-         the response returns are sent, so `_source` filtering also limits what leaves. \
-         Pass true or {{}} for defaults, or an object with: {question} \
-         `window` (int, default {default_window}, max {max_window}): how many top hits \
-         are judged — every one is a paid judgement; `from`+`size` must fit inside it. \
-         `min_score` (0..1): drop hits judged below this probability. \
-         `fields` (string[]): which returned fields to send; default is every returned \
-         string field. `instructions` (string): override what \"relevant\" means for \
-         this corpus. `timeout_ms` (int, default {default_timeout_ms}). `model` (string). \
-         `provider` (string, default \"jev\"): \"cohere\" uses Cohere Rerank when the \
-         operator set `[rerank.cohere] api_key` or COHERE_API_KEY (models rerank-v5.0-fast, \
-         rerank-v5.0-pro, rerank-v3.5; `instructions` and `min_score` are refused with it). \
-         Cannot be combined with `sort`. \
-         READ THE RESPONSE'S `_rerank` BLOCK: `applied: true` means the order is the \
-         judge's and every `_score` is a probability or null (a hit with no verdict, \
-         counted in `unjudged`, sorts last); `applied: false` means the provider missed \
-         the deadline or answered nothing usable, and you are looking at the engine's own \
-         order with engine scores, stated in `reason`.",
+        "Optional second stage: an EXTERNAL relevance model re-judges the top `window` hits; \
+         its 0..1 probability replaces `_score` and `min_score` cuts by it. \
+         WORTH IT WHEN the right prose answer is in the top {default_window} but not first, or \
+         you need an absolute relevance cut. NOT WORTH IT FOR identifier lookups, filters, \
+         sorted or aggregation requests (a paid round-trip per search). \
+         NEEDS A CONFIGURED PROVIDER: the operator sets `[rerank] api_key` or \
+         TYPESAFE_API_KEY; without one the search fails with HTTP 503 `rerank_exception` \
+         (repeat it without `rerank`, do not retry); 403 means disabled. \
+         PRIVACY: rerank is the only search-time feature that sends document text off the \
+         node (the returned fields of the judged hits). Proxy embeddings \
+         (`[embedding] default_endpoint`) and the WAL tap also send text when configured, so \
+         never tell a user that nothing else leaves the machine. \
+         Pass true or {{}} for defaults, or {{{question} `window` (default {default_window}, \
+         max {max_window}), `min_score`, `fields`, `instructions`, `timeout_ms` (default \
+         {default_timeout_ms}), `model`, `provider` (\"jev\" default or \"cohere\")}}. \
+         Not with `sort`. Read `_rerank`: `applied: false` means engine order and scores, \
+         with `reason`.",
         default_window = defaults.window,
         max_window = xerj_rerank::MAX_WINDOW,
         default_timeout_ms = defaults.timeout.as_millis(),
@@ -1101,115 +1069,46 @@ fn rerank_arg_schema(query_required: bool) -> Value {
 /// (lower, unproven) quality ceiling, and the description says both.
 fn judge_arg_schema(query_required: bool) -> Value {
     let question = if query_required {
-        "`query` (string, REQUIRED for this tool): the natural-language question to \
-         judge documents against."
+        "`query` (string, REQUIRED for this tool): the question;"
     } else {
-        "`query` (string): the natural-language question to judge documents against. \
-         Filled in for you when the tool's `query` is a plain string; REQUIRED when \
-         the tool's `query` is a `bool`, a `knn`, or anything else with no single \
-         question in it (the node refuses rather than guess)."
+        "`query` (string): the question, filled in from a plain-string `query`, REQUIRED \
+         for a DSL query;"
     };
     let description = format!(
-        "Optional LOCAL judging of the returned hits — the zero-token second stage. \
-         The node re-scores every hit it was about to return, in process, against the \
-         question: no provider, no API key, no network call, and NO document text \
-         leaves the machine (unlike `rerank`). Each judged hit carries `_p_relevant`, \
-         a 0..1 relevance probability on an absolute scale — the engine's `_score` \
-         stays untouched beside it — and hits are reordered by it. \
-         `min_p` (0..1) drops hits judged below the probability and counts them in the \
-         response's `judged` block (`{{kept, dropped}}`): an absolute relevance cut you \
-         can threshold, which a BM25 score cannot give you. \
-         USE IT WHEN: you want a per-hit relevance number or a keep/drop cut on every \
-         search without cost, or the data must stay on the node. \
-         HONEST CEILING: with no local model armed the judge is a deterministic lexical \
-         scorer — it re-reads the same words the first stage read, with page-local \
-         statistics, and has NO semantic signal. The response's `judged.scorer` says \
-         which judge judged (`lexical` or `model`); read it before treating `_p_relevant` \
-         as understanding. Prefer `rerank` (paid, egress) when semantic judgement is \
-         worth the cost. \
-         Pass true or {{}} for defaults, or an object with: {question} \
-         `min_p` (0..1): drop hits judged below this probability. \
-         Cannot be combined with `sort`. \
-         READ THE RESPONSE'S `judged` BLOCK: `scorer` names the judge, `kept`/`dropped` \
-         count the page, `unjudged` counts hits with no text to judge (they carry no \
-         `_p_relevant` and sort last).",
+        "Optional LOCAL judging, the zero-token second stage: the node re-scores the hits it \
+         returns, in process, and NO document text leaves the machine (unlike `rerank`). Each \
+         hit gets `_p_relevant` (0..1) and hits are reordered by it; `_score` is kept. \
+         `min_p` drops hits below it, counted in the `judged` block (kept, dropped, \
+         unjudged). HONEST CEILING: without a local model the judge is a lexical scorer with \
+         no semantic signal; `judged.scorer` says `lexical` or `model`. Pass true or {{}} for \
+         defaults, or {{{question} `min_p`}}. Not with `sort`.",
     );
     json!({ "type": ["object", "boolean"], "description": description })
 }
 
-/// JSON-schema fragment for the optional `max_tokens` argument of the tools
-/// that return raw JSON (`xerj_hybrid_search`, `xerj_semantic_search`,
-/// `xerj_vector_search`, `xerj_memory_recall`), so the budget contract cannot
-/// drift between them.
+/// JSON-schema fragment for the optional `max_tokens` argument, shared by all
+/// six search tools (`xerj_def`, `xerj_search`, `xerj_hybrid_search`,
+/// `xerj_semantic_search`, `xerj_vector_search`, `xerj_code_search`) so the
+/// budget contract cannot drift between them.
 ///
 /// The description answers the three questions an agent deciding to spend a
-/// budget has: what a token IS here (bytes / 4, honestly scoped as an
-/// estimate), what happens when the budget binds (locators, not silent loss —
-/// and an accounting block that says exactly what was cut), and the floor
-/// below which the tool refuses rather than lie.
+/// budget has: what a token IS here (one named tokenizer, honestly scoped as
+/// an approximation), what happens when the budget binds (locators, not
+/// silent loss — and an accounting block that says exactly what was cut), and
+/// the floor below which the tool refuses rather than lie.
 fn max_tokens_arg_schema() -> Value {
-    max_tokens_schema_with(token_budget::DEFAULT_JSON_MAX_TOKENS, "")
-}
-
-/// [`max_tokens_arg_schema`] for a tool that answers with compact text unless
-/// asked for JSON (`xerj_search`, `xerj_def`, `xerj_code_search`).
-fn answer_max_tokens_arg_schema() -> Value {
-    max_tokens_schema_with(
-        token_budget::DEFAULT_MAX_TOKENS,
-        &format!(
-            " A text answer shrinks its passages to fit before it drops a file. With \
-             format json the default is {}.",
-            token_budget::DEFAULT_JSON_MAX_TOKENS
-        ),
-    )
-}
-
-fn max_tokens_schema_with(default: usize, text_answer: &str) -> Value {
     json!({
         "type": "integer",
         "minimum": token_budget::MIN_MAX_TOKENS,
-        "default": default,
+        "default": token_budget::DEFAULT_MAX_TOKENS,
         "description": format!(
-            "Token budget for the successful payload. A token is counted as {}: \
-             every key, quote and bracket counts. \
-             Errors are outside the budget and are never truncated.{text_answer} JSON \
-             responses dedupe overlapping file:line passages first (higher-ranked wins); hits \
-             that no longer fit are listed as LOCATORS ONLY (file:line, index/id) rather than \
-             dropped, and the response's `_token_budget` block accounts for every hit: kept, \
-             locator-only, deduped, dropped. Minimum {}; when omitted the budget is {}. Pass \
-             a larger integer to request more.",
+            "Word budget for the successful search payload, counted with {} (a \
+             deterministic proxy, not BPE). Default {}, minimum {}. Errors and staleness \
+             hints are outside this budget. Hits that do not fit come back as LOCATORS ONLY, \
+             and `_token_budget` (or `more`) accounts for them.",
             token_budget::TOKENIZER_NAME,
+            token_budget::DEFAULT_MAX_TOKENS,
             token_budget::MIN_MAX_TOKENS,
-            default,
-        )
-    })
-}
-
-/// JSON-schema fragment for the `format` argument of the code tools.
-fn format_arg_schema(json_note: &str) -> Value {
-    json!({
-        "type": "string",
-        "enum": answer::FORMATS,
-        "description": format!(
-            "Shape of the answer. compact (default for a plain query): `─── path:line [kind]` \
-             and a short passage per file, each file once. meatl: one \
-             `@ok f=path:line kind=..` line per file. meatl_passage: those lines with the \
-             passage in p=\"..\", so no second read is needed. json: the raw response{json_note}. \
-             MEATL grammar: tools/xerj-code/MEATL.md."
-        )
-    })
-}
-
-/// JSON-schema fragment for the `full` argument of the code tools.
-fn full_arg_schema() -> Value {
-    json!({
-        "type": "integer",
-        "minimum": 0,
-        "maximum": answer::MAX_PASSAGE_CHARS,
-        "description": format!(
-            "Characters of each passage in a text answer (default {}; 0 = locators only). \
-             Raise it instead of reading the file.",
-            answer::DEFAULT_PASSAGE_CHARS
         )
     })
 }
@@ -1229,18 +1128,6 @@ pub fn tool_specs() -> Value {
     tool_specs_with(hub_tools_served())
 }
 
-/// What `tools/list` answers in this process: the lean default set
-/// ([`lean_specs`]), or the whole catalogue ([`tool_specs`]) when the server
-/// was started with `--tools all` / `XERJ_MCP_TOOLS=all`.
-pub fn served_tool_specs() -> Value {
-    let full = tool_specs();
-    if profile::all_tools() {
-        full
-    } else {
-        lean_specs(&full)
-    }
-}
-
 /// [`tool_specs`] with the hub tools forced in or out. Tests use this so they
 /// do not have to mutate `XERJ_HUB_PUBKEY`, which is process-global.
 pub fn tool_specs_with(include_hub: bool) -> Value {
@@ -1251,119 +1138,70 @@ pub fn tool_specs_with(include_hub: bool) -> Value {
         {
             "name": "xerj_search",
             "description":
-                "Use instead of grep when you know what the code does but not the exact \
-                 string or file: plain words in, the 5 best files out as `path:line [kind]` \
-                 with the matching lines, each file once. For an exact string or a regex, \
-                 grep is fine. Ranking is BM25 (the words you type, not their meaning) \
-                 unless the indexes searched embed with a trained model (neural or proxy): \
-                 then a sentence-shaped query also runs a semantic kNN leg fused with BM25 by RRF, \
-                 and the answer's count line says `ranked by bm25 + semantic`. Files a \
-                 literal search of the query's words finds on disk join the page (tagged \
-                 `[on disk]` when the index did not rank them). \
-                 Pass `prefix` (a `xerj search --prefix` value, \
-                 resolved by that command) or `index` (a name or pattern) — not both; \
-                 with neither, searches `ax-*`. Pass `query` as a PLAIN STRING for the \
-                 definition-first code search (ranks the file that defines a symbol \
-                 above files that merely mention it — the right default for code): the \
-                 answer is compact text, and a stale index adds one `stale index` line \
-                 with the reindex command. `format: \"json\"` returns the engine's response \
-                 instead (POST /{index}/_search); the rest of this description is about that \
-                 JSON. Pass `query_dsl` (an ES query-DSL object, e.g. {\"term\":{\"status\":\"open\"}}, \
-                 or a bool clause) for structured queries: those answer in JSON. Omit both \
-                 for match_all. \
-                 Optional `rerank` adds a second stage that re-judges the top hits with \
-                 an external relevance model — read that argument's description before \
-                 using it: it needs a provider the operator configured, and it sends \
-                 document text off the machine. Optional `judge` re-judges the returned \
-                 hits LOCALLY (zero tokens, nothing leaves the node) and adds a \
-                 `_p_relevant` probability per hit — see that argument's description \
-                 for its honest ceiling. \
-                 Each hit carries `match_line` when a query term sits in the passage: \
-                 the absolute 1-based source line of the best-scoring match (a tie \
-                 takes the earliest line), and `match_lines` for every matched line \
-                 (capped). Cite `path:match_line`. Both are omitted when no term is \
-                 located or the passage start line is unknown. `start_line` remains \
-                 the passage start. \
-                 Pass `max_tokens` to override the default budget (see that argument \
-                 for how a token is counted, exceptions and the locator-only rule). \
-                 If this prefix was autoindexed from a folder on this machine and a file \
-                 there is newer than the last run, or an indexed file has been removed, \
-                 the response adds `_xerj.hints` code `index_stale` with the last index \
-                 time and a reindex command. Hits are returned with that hint. The check \
-                 stats at most 4096 entries, stops after 100ms, and skips hidden and \
-                 ignored paths. \
-                 The response's `_xerj.embed_mode` names the embedder the searched \
-                 indexes run (an index keeps the one it was built with: `neural` for a new \
-                 index on an rc.106 node that loaded its model, else `lexical` feature \
-                 hashing); a natural-language query on lexical indexes adds `_xerj.hints` \
-                 code `lexical_embedder` (words match, not meaning).",
+                "Search a XERJ index (POST /{index}/_search). A plain-string `query` runs \
+                 the definition-first code search and returns one entry per file, ranked: \
+                 `loc` (path:match_line), `lines` (numbered `N: text` lines read from the \
+                 index), `def` for a definition, `also` for other matched lines of that file. \
+                 For the first three files `lines` holds answer-ready lines: in code, the \
+                 declaration and best-matching lines of the definitions that contain the \
+                 query's words (up to 8, 4, 3 definitions); in prose, short windows (4, 3, 2). \
+                 Entries 4-5 keep a short snippet; later ones only their cited line. Verify \
+                 with Read before relying on a line. `size` counts files (default 10), like \
+                 `xerj search -k`. match_line is the best-matching \
+                 source line and match_lines (verbose) lists every matched line; both are \
+                 omitted when no term is located. When the node's embedder is a real model \
+                 (neural or proxy), a sentence-like query also runs semantic kNN over the \
+                 semantic_text fields and both rankings are fused by RRF; `search` says what \
+                 ran and `mode` overrides it. `query_dsl` takes an ES query object and returns \
+                 the engine response; `verbose: true` does the same for a plain string. Scope: \
+                 `prefix` or `index`, default `ax-*`. If the autoindexed folder on this machine \
+                 changed since the last run, hint `index_stale` gives a reindex command (the \
+                 check stats at most 4096 entries within 100ms).",
             "inputSchema": {
                 "type": "object",
                 "properties": {
                     "index": {
                         "type": "string",
                         "description": format!(
-                            "Index name or pattern to search. Defaults to `ax-*` — \
-                             the prefix `xerj autoindex` writes — so the common case needs \
-                             no argument. Pass an explicit name to search anything else. \
-                             Cannot be combined with `prefix`.{NEVER_DELETE_INDEX}"
+                            "Index name or pattern, default `ax-*` (what `xerj autoindex` \
+                             writes). Not with `prefix`.{NEVER_DELETE_INDEX}"
                         )
                     },
                     "prefix": {
                         "type": "string",
-                        "description": "Autoindex prefix, resolved by the same function as \
-                         `xerj search --prefix` and `xerj autoindex --prefix`: lower-case \
-                         [a-z0-9] runs joined by '-', so `project` searches `project-*` and \
-                         `My_Proj` searches `my-proj-*`. A trailing `-*` is dropped. \
-                         Whitespace is trimmed. An empty prefix, a prefix with no [a-z0-9] \
-                         character, or a prefix that cannot name an index is an error before \
-                         any request. Cannot be combined with a non-empty `index`. With \
-                         neither argument, searches `ax-*` (the CLI default when `--prefix` \
-                         is omitted)."
+                        "description": "Autoindex prefix as `xerj search --prefix` reads it: \
+                         `project` searches `project-*`. Not with `index`."
                     },
                     "query": {
                         "type": "string",
-                        "description": "What to search for, in plain words — the definition-first code search \
-                         `xerj search` runs. Use `query_dsl` for a structured clause. Omit both for \
-                         legacy match_all browsing; explicit query_dsl: {match_all: {}} is clearer. \
-                         A string that is a JSON object (\"{\\\"match_all\\\":{}}\") is read as \
-                         query DSL, and `_xerj.hints` says so."
+                        "description": "Plain words or a question. A string holding a JSON \
+                         object is read as query DSL."
                     },
                     "query_dsl": {
                         "type": "object",
-                        "description": "An Elasticsearch query-DSL clause, used INSTEAD of `query` when the \
-                         search needs structure plain words cannot express — a `filter`, a `bool`, a `knn`, \
-                         a field-scoped `match`, an explicit `match_all`. Cannot be combined with `query`. \
-                         The engine's own order is kept."
+                        "description": "An ES query-DSL clause (bool, filter, knn, match_all...) \
+                         instead of `query`. Engine order kept."
                     },
-                    "size": { "type": "integer", "description": "Max files in a text answer (default 5), max hits in a JSON response (default engine value)." },
-                    "full": full_arg_schema(),
-                    "format": format_arg_schema(" (default for `query_dsl` and for match_all)"),
+                    "size": { "type": "integer", "description": "Max entries; a compact (plain-string) reply counts files, as `xerj search -k` does. Default 10." },
                     "from": { "type": "integer", "description": "Offset for pagination." },
                     "sort": { "description": "ES sort clause (array or object)." },
                     "_source": { "description": "Source filtering (bool, field, or {includes,excludes})." },
-                    "include_vectors": vectors::arg_schema(),
                     "mode": hybrid::mode_schema(),
+                    "verbose": compact::verbose_schema(),
+                    "include_vectors": vectors::arg_schema(),
                     "rerank": rerank_arg_schema(false),
                     "judge": judge_arg_schema(false),
-                    "max_tokens": answer_max_tokens_arg_schema()
+                    "max_tokens": max_tokens_arg_schema()
                 }
             }
         },
         {
             "name": "xerj_semantic_search",
             "description":
-                "Meaning-based search over a `semantic_text` field. The query text is \
-                 embedded SERVER-SIDE by the index's own embedder (no external API key; \
-                 see `_xerj.embed_mode` below), then matched by vector similarity. Proxies POST /{index}/_search \
-                 with {\"query\":{\"semantic\":{...}}}. \
-                 The response's `_xerj.embed_mode` names the embedder the searched \
-                 indexes run (an index keeps the one it was built with: `neural` for a new \
-                 index on an rc.106 node that loaded its model, else `lexical` feature \
-                 hashing); a natural-language query on lexical indexes adds `_xerj.hints` \
-                 code `lexical_embedder` (words match, not meaning). \
-                 Pass `max_tokens` to override the default budget (see that argument \
-                 for how a token is counted, exceptions and the locator-only rule).",
+                "kNN search over a `semantic_text` field; the node embeds the query \
+                 (no API key). `_xerj.embed_mode` names the embedder: `lexical` feature \
+                 hashing (the default: words match, not meaning, and a natural-language query \
+                 adds hint `lexical_embedder`) or a model such as `neural`.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -1389,8 +1227,8 @@ pub fn tool_specs_with(include_hub: bool) -> Value {
                  800). Filtered kNN, non-cosine metrics, SQ8 fields, and small indexes \
                  run an exact brute-force scan. \
                  Proxies POST /{index}/_search with a top-level {\"knn\":{...}}. \
-                 Pass `max_tokens` to override the default budget (see that argument \
-                 for how a token is counted, exceptions and the locator-only rule).",
+                 Pass `max_tokens` to override the default word budget (see that argument \
+                 for the tokenizer, exceptions and locator-only rule).",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -1424,13 +1262,12 @@ pub fn tool_specs_with(include_hub: bool) -> Value {
                  Optional `judge` re-judges the fused hits LOCALLY (zero tokens, \
                  nothing leaves the node); `judge.query` is REQUIRED for the same \
                  reason. \
-                 The response's `_xerj.embed_mode` names the embedder the searched \
-                 indexes run (an index keeps the one it was built with: `neural` for a new \
-                 index on an rc.106 node that loaded its model, else `lexical` feature \
-                 hashing); a natural-language query on lexical indexes adds `_xerj.hints` \
-                 code `lexical_embedder` (words match, not meaning). \
-                 Pass `max_tokens` to override the default budget (see that argument \
-                 for how a token is counted, exceptions and the locator-only rule).",
+                 The response's `_xerj.embed_mode` names the embedder the node runs \
+                 (`lexical` feature hashing unless it was started with --embed-mode); a \
+                 natural-language query on a lexical node adds `_xerj.hints` code \
+                 `lexical_embedder` (words match, not meaning). \
+                 Pass `max_tokens` to override the default word budget (see that argument \
+                 for the tokenizer, exceptions and locator-only rule).",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -1468,11 +1305,9 @@ pub fn tool_specs_with(include_hub: bool) -> Value {
             "name": "xerj_memory_store",
             "description":
                 "Store a durable agent memory in a namespace. The text is BM25-indexed \
-                 and (via a semantic_text field) embedded by the memory index's own \
-                 embedder, so `semantic:true` recall can find it: by meaning when that \
-                 index embeds with the neural model, by word features when it is lexical. \
-                 Proxies POST /_memory/{namespace}. Set `dedup:true` to skip writing a \
-                 near-identical existing memory.",
+                 and (via a semantic_text field) auto-embedded so it can later be recalled \
+                 by meaning. Proxies POST /_memory/{namespace}. Set `dedup:true` to skip \
+                 writing a near-identical existing memory.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -1495,19 +1330,18 @@ pub fn tool_specs_with(include_hub: bool) -> Value {
             "name": "xerj_memory_recall",
             "description":
                 "Recall the most relevant memories from a namespace. Default is BM25 text \
-                 recall; set `semantic:true` to embed the query server-side with the memory \
-                 index's own embedder (by meaning when it is neural, by word features when \
-                 it is lexical); set `hybrid:true` to run both over the same `query` and fuse them \
+                 recall; set `semantic:true` to embed the query server-side and recall by \
+                 meaning; set `hybrid:true` to run both over the same `query` and fuse them \
                  by reciprocal rank; supply `vector` for pure vector recall. Proxies \
                  POST /_memory/{namespace}/_recall. \
                  Pass `max_tokens` to cap the response at a token budget (never exceeded; \
-                 see that argument for how a token is counted and the locator-only rule).",
+                 see that argument for the tokenizer and the locator-only rule).",
             "inputSchema": {
                 "type": "object",
                 "properties": {
                     "namespace": { "type": "string" },
                     "query": { "type": "string", "description": "Query text (BM25, or embedded when semantic:true)." },
-                    "semantic": { "type": "boolean", "description": "Embed `query` server-side with the memory index's own embedder and recall by vector similarity (meaning only when that index embeds with the neural model)." },
+                    "semantic": { "type": "boolean", "description": "Embed `query` server-side and recall by meaning." },
                     "hybrid": {
                         "type": "boolean",
                         "description":
@@ -1665,26 +1499,14 @@ pub fn tool_specs_with(include_hub: bool) -> Value {
             "description": format!(
                 "{} {}{NEVER_DELETE_INDEX}",
                 concat!(
-                "Per-index FIELD MAP from this node's autoindex catalog — call it ",
-                "BEFORE writing query DSL, so you stop guessing field names. For each ",
-                "catalogued index: record count, time field and time range, semantic ",
-                "body field, and every field the profiler inferred — name, es_type ",
-                "(keyword|text|long|double|boolean|date|semantic_text), date encoding, ",
-                "semantic tag, cardinality estimate, coverage, up to 5 examples, and ",
-                "the sampled date AND numeric min-max (numeric ranges appear on `long` ",
-                "fields only; fractional `double` ranges are not tracked). Reads the ",
-                "catalog index `autoindex-catalog` that `xerj autoindex <folder>` ",
-                "writes; never-autoindexed indexes are not listed. Honesty: every fact ",
-                "is inferred from a bounded sample taken at autoindex time — ",
-                "cardinality is an estimate (with `cardinality_overflow:true` it means ",
-                "AT LEAST that many), and min/max/coverage describe the sample, not ",
-                "the whole index. Up to 100 indexes per call (`indexes_omitted` ",
-                "reports more). When more than 8 indexes match and you did not pass ",
-                "`index`, the answer is a SUMMARY page (index, records, field names) ",
-                "— pass `index` or `detail: true` with `offset`/`limit` for full fields. ",
-                "`index_runs` lists, per autoindex prefix, `indexed_at`, `root` and, for a ",
-                "local git checkout, `indexed_commit` (HEAD at index time, from the reflog) ",
-                "and `head_commit` (HEAD now): compare them before trusting line numbers."
+                "Per-index FIELD MAP from the autoindex catalog: call it BEFORE writing ",
+                "query DSL. Per index: record count, time field and range, semantic field, ",
+                "and each inferred field (es_type, cardinality, coverage, examples, date and ",
+                "`long` min-max; `double` ranges are not tracked). Every fact comes from a ",
+                "bounded sample taken at autoindex time: estimates, not totals. Up to 100 ",
+                "indexes per call (`indexes_omitted` counts more); more than 8 matches without ",
+                "`index` return a summary page. `index_runs` gives `indexed_commit` and ",
+                "`head_commit`: compare them before trusting line numbers."
             ), xerj_autoindex::catalog::MAP_NAMESPACE_HINT),
             "inputSchema": {
                 "type": "object",
@@ -1744,10 +1566,9 @@ pub fn tool_specs_with(include_hub: bool) -> Value {
                 "each drops. This tool does not index. When decision_required is true, ",
                 "show the plans to the user and re-run `xerj autoindex` with --plan <name> ",
                 "or --yes for the recommended plan that fits. Do not start a run that ",
-                "does not fit. The ratios were measured with lexical feature-hash ",
-                "vectors; the built-in neural model (rc.106's default for a new index ",
-                "when the node can load it) writes vectors of the same width but embeds ",
-                "far slower. Kinds without a measured calibration are ",
+                "does not fit. Default embeddings in the estimate are the server's ",
+                "lexical feature-hash vectors unless that node was started with ",
+                "--embed-mode neural. Kinds without a measured calibration are ",
                 "unmeasured and do not refuse the run."
             )),
             "inputSchema": {
@@ -1814,15 +1635,9 @@ pub fn tool_specs_with(include_hub: bool) -> Value {
         {
             "name": "xerj_status",
             "description": concat!(
-                "Is this node up, and what is on it? Answers the \"is it running\" ",
-                "question in one call, without a search and without reading the ",
-                "autoindex catalog: up to three GETs with bounded response bodies. Reports the ",
-                "Elasticsearch-compatible version the node claims, cluster health, ",
-                "visible index count and up to 20 names, and whether `autoindex-catalog` ",
-                "appears in that list. A missing catalog does not mean other indices are empty. ",
-                "Call this before concluding that a 404 from xerj_map or ",
-                "xerj_search means the node is down. Failed, refused, malformed or oversized ",
-                "probes remain errors with unknown fields, rather than successful empty results."
+                "Is the node up and what is on it: ES-compatible version, cluster health, up ",
+                "to 20 indices, and whether `autoindex-catalog` exists. Bounded GETs, no search. ",
+                "Call it before treating a 404 from xerj_map or xerj_search as a down node."
             ),
             "inputSchema": {
                 "type": "object",
@@ -1880,10 +1695,8 @@ pub fn tool_specs_with(include_hub: bool) -> Value {
                 "Refuses indices older than 30 days (override with stale_ok). ",
                 "A no-match is NOT an error: it says the corpus is wrong for the task. ",
                 "A line `weak match: the corpus may not cover this` means the passages are nearest neighbours, not coverage — fall back to grep or another corpus. ",
-                "`format: \"meatl\"` returns one `@ok f=file:line score=.. why=<licence>` line per hit ",
-                "instead of passages (`xerj code --meatl`; grammar: tools/xerj-code/MEATL.md). ",
                 "Pass `max_tokens` to cap the response at a token budget (never exceeded; ",
-                "see that argument for how a token is counted and the locator-only rule). ",
+                "see that argument for the tokenizer and the locator-only rule). ",
                 "Corpora: `xerj corpus list`."),
             "inputSchema": {
                 "type": "object",
@@ -1893,12 +1706,11 @@ pub fn tool_specs_with(include_hub: bool) -> Value {
                     "k": { "type": "integer", "description": "Passages to return; clamped to 1..=50 (default 5)." },
                     "mode": { "type": "string", "enum": ["bm25", "semantic", "hybrid"], "description": "Retrieval arm (default bm25 — measured best)." },
                     "lang": { "type": "string", "description": "Filter to one language field (e.g. rust, go)." },
-                    "full": { "type": "integer", "description": "Max chars per passage (default 600; 0 = file head only)." },
-                    "format": { "type": "string", "enum": ["text", "meatl"], "description": "text (default): passages. meatl: one `@ok` locator line per hit, no passage." },
+                    "full": { "type": "integer", "description": "Max chars per passage (default 800; 0 = file head only)." },
                     "no_symbol": { "type": "boolean", "description": "Window selection instead of the matching definition." },
                     "stale_ok": { "type": "boolean", "description": "Override the 30-day staleness refusal." },
                     "licence_policy": { "type": "string", "enum": ["warn", "strict"], "description": "strict strips passage text from restricted-licence hits, keeping locator + warning (default warn). An own corpus's unidentified licence is not stripped." },
-                    "max_tokens": answer_max_tokens_arg_schema()
+                    "max_tokens": max_tokens_arg_schema()
                 },
                 "required": ["corpus", "query"]
             }
@@ -2615,71 +2427,7 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
     // request bodies are bit-identical with and without a budget. The
     // four `_search`-proxying tools and `xerj_memory_recall` take it here;
     // `xerj_code_search` reads it itself and budgets its rendered text.
-    //
-    // `xerj_search` answers a plain query with compact text unless the caller
-    // asks for JSON: then the JSON budget is skipped and the text renderer
-    // fits its own (`answer::render`), after every JSON pass has run.
-    let plain_search = name == "xerj_search"
-        && matches!(args.get("query"), Some(Value::String(q)) if !q.trim().is_empty());
-    // Every local check runs before the mapping read below: an invalid
-    // argument never costs a node request.
-    if name == "xerj_search" {
-        if let Err(msg) = validate_search_args(&args, plain_search) {
-            return tool_text(msg, true);
-        }
-    }
-    // A plain query's mapping, read once here and reused to shape the query:
-    // it also says whether the target holds autoindexed files at all.
-    let mut prefetched_mapping: Option<Option<Value>> = None;
-    let search_format = if name == "xerj_search" {
-        let shapes_json = json_shaping_args(&args);
-        let explicit = !matches!(args.get("format"), None | Some(Value::Null));
-        let mut default = if plain_search && shapes_json.is_none() {
-            answer::Format::Compact
-        } else {
-            answer::Format::Json
-        };
-        if plain_search && default.is_text() && !explicit {
-            if let Ok(index) = search_index(&args) {
-                let mapping = fetch_mapping(ctx, &index).await;
-                if mapping.as_ref().is_some_and(|m| !mapping_holds_files(m)) {
-                    // Records, not files: a text answer would keep only a
-                    // title. The document is the answer.
-                    default = answer::Format::Json;
-                }
-                prefetched_mapping = Some(mapping);
-            }
-        }
-        match answer::opt_format(&args, default) {
-            Ok(format) if format.is_text() && shapes_json.is_some() => {
-                return tool_text(text_refuses(shapes_json.unwrap_or_default()), true)
-            }
-            Ok(format) => format,
-            Err(msg) => return tool_text(msg, true),
-        }
-    } else {
-        answer::Format::Json
-    };
-    let text_answer = name == "xerj_search" && search_format.is_text();
-    let mut text_request: Option<(usize, Option<usize>, usize, String)> = None;
-    let budget = if text_answer {
-        let max_tokens =
-            match token_budget::opt_max_tokens_or(&args, token_budget::DEFAULT_MAX_TOKENS) {
-                Ok(n) => n,
-                Err(msg) => return tool_text(msg, true),
-            };
-        let full = match answer::opt_full(&args) {
-            Ok(full) => full,
-            Err(msg) => return tool_text(msg, true),
-        };
-        let files = match opt_u64(&args, "size") {
-            Ok(Some(n)) => n as usize,
-            Ok(None) => answer::DEFAULT_FILES,
-            Err(msg) => return tool_text(msg, true),
-        };
-        text_request = Some((files, full, max_tokens, String::new()));
-        None
-    } else if matches!(
+    let budget = if matches!(
         name,
         "xerj_search"
             | "xerj_hybrid_search"
@@ -2698,15 +2446,18 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
     // Set only for a plain-string code search (#2122). `Some(page)` means
     // the response hits are penalized and trimmed back to `page`.
     let mut demote_page: Option<usize> = None;
-    // rc.106: a plain-string `xerj_search` may run the hybrid legs
-    // (`hybrid::run`) instead of the single BM25 request, and its text answer
-    // takes the rg floor's literal leg (`floor`), started beside the search.
+    // rc.106: a plain-string `xerj_search` replies compactly unless
+    // `verbose`, and may run the hybrid legs (`hybrid::run`) instead of the
+    // single BM25 request.
+    let mut compact_page: Option<usize> = None;
     let mut hybrid_result: Option<hybrid::Ran> = None;
-    // Coverage of deferred-vector indices the semantic leg left out.
+    // Coverage of deferred-vector indices the semantic leg skipped.
     let mut pending_vectors: Option<Value> = None;
-    // The embedder identity, when the hybrid gate already read it.
     let mut embed_backend: Option<Option<String>> = None;
-    let mut literal: Option<floor::Pending> = None;
+    // The rg floor's literal leg (`floor`), started beside the search (or
+    // reused when an outer `xerj prefetch` already started it).
+    let mut literal: Option<floor::SharedHandle> = None;
+    let mut early_staleness: Option<StalenessTask> = None;
     let result = match name {
         "xerj_def" => {
             // Same staleness hint as xerj_search (#2426): an index older than
@@ -2730,6 +2481,13 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
             if let Err(msg) = search_query(&args) {
                 return tool_text(msg, true);
             }
+            // Beside the search in `xerj search` / `xerj prefetch`: see
+            // `start_search_staleness`.
+            if STALENESS_BESIDE_SEARCH.load(std::sync::atomic::Ordering::Relaxed)
+                && budget::hints_wanted()
+            {
+                early_staleness = start_search_staleness(ctx, name, &args);
+            }
             // #1961: a plain-string query is shaped from the target's mapping,
             // exactly like `xerj search` (#1602). Without this, a prose corpus
             // answers HTTP 400 `strict_unknown_fields` because the body names
@@ -2739,10 +2497,11 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
                 args.get("query"),
                 Some(Value::String(q)) if !q.trim().is_empty()
             );
-            let mapping = match (plain, prefetched_mapping.take()) {
-                (true, Some(mapping)) => mapping,
-                (true, None) => fetch_mapping(ctx, &index).await,
-                (false, _) => None,
+            let mapping = if plain {
+                let _t = trace::span("mapping");
+                fetch_mapping(ctx, &index).await
+            } else {
+                None
             };
             let mut built = match mapping.as_ref() {
                 Some(mapping) => build_search_with_mapping(&args, Some(mapping)),
@@ -2760,66 +2519,58 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
                     }
                 }
             }
-            if let Some(request) = text_request.as_mut() {
-                request.3 = index.clone();
-            }
-            // A text answer shows each file once, so it ranks a wider window
-            // than the files it prints.
-            let text_window = text_request
-                .as_ref()
-                .map(|(files, ..)| answer::candidate_window(*files));
+            let verbose = match compact::opt_verbose(&args) {
+                Ok(v) => v,
+                Err(msg) => return tool_text(msg, true),
+            };
+            let mode = match hybrid::opt_mode(&args) {
+                Ok(m) => m,
+                Err(msg) => return tool_text(msg, true),
+            };
+            let page = match opt_u64(&args, "size") {
+                Ok(Some(n)) => n as usize,
+                Ok(None) => DEFAULT_SEARCH_SIZE,
+                Err(msg) => return tool_text(msg, true),
+            };
             let from = match opt_u64(&args, "from") {
                 Ok(Some(n)) => n,
                 Ok(None) => 0,
                 Err(msg) => return tool_text(msg, true),
             };
-            if plain_search_demotes_test_paths(&args, mapping.as_ref()) {
-                let page = match opt_u64(&args, "size") {
-                    Ok(Some(n)) => n as usize,
-                    Ok(None) => DEFAULT_SEARCH_SIZE,
-                    Err(msg) => return tool_text(msg, true),
-                };
-                let page = text_window.unwrap_or(page);
-                demote_page = Some(page);
-                // First page only: a wider fetch, then trim back to `page`
-                // after the penalty. `from` > 0 keeps the caller's window.
-                if from == 0 && page > 0 {
-                    if let Ok((_, _, Some(body))) = built.as_mut() {
-                        body["size"] = json!(xerj_autoindex::search::search_fetch_size(page));
-                    }
+            let code_corpus = plain_search_demotes_test_paths(&args, mapping.as_ref());
+            if code_corpus {
+                // Compact replies collapse by file first and cut to `page`
+                // themselves, so the penalty pass keeps the whole fetch.
+                demote_page = Some(if verbose { page } else { usize::MAX });
+            }
+            if plain && !verbose {
+                compact_page = Some(page);
+                if let (true, Some(Value::String(q)), Some(prefix)) = (
+                    floor::enabled() && from == 0,
+                    args.get("query"),
+                    xerj_autoindex::search::prefix_from_scope(
+                        args.get("prefix").and_then(Value::as_str),
+                        args.get("index").and_then(Value::as_str),
+                    ),
+                ) {
+                    literal = Some(floor::shared_for(&prefix, q).unwrap_or_else(|| {
+                        floor::spawn_shared(
+                            ctx.base_url.clone(),
+                            api_key_from_header(ctx.auth.clone()),
+                            prefix,
+                            q.clone(),
+                        )
+                    }));
                 }
-            } else if let Some(window) = text_window.filter(|_| plain && from == 0) {
-                // Prose: no penalty pass, the same wider window.
+            }
+            // First page only: a wider fetch, then trim back to `page`
+            // after the penalty (or the per-file collapse). `from` > 0
+            // keeps the caller's window.
+            if (code_corpus || compact_page.is_some()) && from == 0 && page > 0 {
                 if let Ok((_, _, Some(body))) = built.as_mut() {
-                    body["size"] = json!(window);
+                    body["size"] = json!(xerj_autoindex::search::search_fetch_size(page));
                 }
             }
-            let code_corpus = demote_page.is_some();
-            // The rg floor (`floor`): a literal search of the query's words on
-            // the indexed folder, beside the ranked search. A text answer's
-            // first page only: JSON stays the engine's response.
-            if let (true, Some(Value::String(q)), Some(prefix)) = (
-                text_answer && plain && from == 0 && floor::enabled(),
-                args.get("query"),
-                xerj_autoindex::search::prefix_from_scope(
-                    args.get("prefix").and_then(Value::as_str),
-                    args.get("index").and_then(Value::as_str),
-                ),
-            ) {
-                // `xerj prefetch` started the leg already: one walk serves both.
-                literal = Some(floor::shared().unwrap_or_else(|| {
-                    floor::spawn_shared(
-                        ctx.base_url.clone(),
-                        api_key_from_header(ctx.auth.clone()),
-                        prefix,
-                        q.clone(),
-                    )
-                }));
-            }
-            let mode = match hybrid::opt_mode(&args) {
-                Ok(m) => m,
-                Err(msg) => return tool_text(msg, true),
-            };
             if let (true, Some(Value::String(q)), Ok((_, _, Some(body)))) = (
                 plain && mode != hybrid::Mode::Bm25,
                 args.get("query"),
@@ -2829,31 +2580,28 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
                 // would keep on BM25 even with a model, costs no identity GET.
                 let mut groups = xerj_common::xccode::fields::semantic_groups(mapping.as_ref()).0;
                 let could = !groups.is_empty() && hybrid::wanted(mode, Some("neural"), q, &args);
-                let backend = if could {
-                    // The searched indexes' own embedder (rc.106): on a node
-                    // whose `auto` gives new indexes the neural model, an
-                    // index built under rc.105 still holds lexical vectors,
-                    // and a selector with any lexical index answers lexical.
+                let (backend, passage_line_offset) = if could {
                     let t = trace::span("identity");
-                    let backend = node_embed_mode(ctx, Some(&index)).await;
+                    let info = node_embed_identity(ctx).await;
                     t.end();
+                    let backend = info.as_ref().map(|i| i.backend.clone());
+                    let plo = info.as_ref().is_some_and(|i| i.passage_line_offset);
                     embed_backend = Some(backend.clone());
-                    backend
+                    (backend, plo)
                 } else {
-                    None
+                    (None, false)
                 };
                 let want = could && hybrid::wanted(mode, backend.as_deref(), q, &args);
+                let mut fetched_vector_status: Option<Option<Value>> = None;
                 if want && mode == hybrid::Mode::Auto {
-                    // An index pinned to lexical keeps feature-hash vectors.
-                    // The identity read above already answers lexical for a
-                    // selector holding one; the pin check stays as a second
-                    // guard.
+                    // The node identity names what a NEW index gets; an index
+                    // pinned to lexical keeps feature-hash vectors (rc.106).
                     let t = trace::span("settings");
                     let pinned = hybrid::fetch_lexical_pinned(ctx, &index).await;
                     t.end();
                     groups = hybrid::without_lexical(groups, &pinned);
                     // A deferred-vector index still backfilling stays on BM25
-                    // until its vectors are complete; the answer says so.
+                    // until its vectors are complete; the reply says so.
                     let mut semantic_indices: Vec<&str> = groups
                         .iter()
                         .flat_map(|(_, i)| i.iter().map(String::as_str))
@@ -2863,20 +2611,16 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
                     let t = trace::span("vectors");
                     let status = hybrid::fetch_vector_status(ctx, &semantic_indices).await;
                     t.end();
-                    if let Some(status) = status {
-                        let backfilling = hybrid::backfilling_indices(&status);
+                    if let Some(status_ref) = status.as_ref() {
+                        let backfilling = hybrid::backfilling_indices(status_ref);
                         if !backfilling.is_empty() {
-                            pending_vectors = hybrid::vector_coverage(&status);
+                            pending_vectors = hybrid::vector_coverage(status_ref);
                             groups = hybrid::without_lexical(groups, &backfilling);
                         }
                     }
+                    fetched_vector_status = Some(status);
                 }
                 if want && !groups.is_empty() {
-                    let page = match (text_window, opt_u64(&args, "size")) {
-                        (Some(window), _) => window,
-                        (None, Ok(Some(n))) => n as usize,
-                        _ => DEFAULT_SEARCH_SIZE,
-                    };
                     let plan = hybrid::Plan {
                         index: &index,
                         bm25_body: body.clone(),
@@ -2885,9 +2629,10 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
                         page,
                         from: from as usize,
                         code_corpus,
-                        // A text answer collapses the fused hits by file itself.
-                        keep_tail: text_answer,
+                        keep_tail: !verbose,
                         embedder: backend.as_deref(),
+                        passage_line_offset,
+                        vector_status: fetched_vector_status,
                     };
                     let t = trace::span("hybrid");
                     hybrid_result = hybrid::run(ctx, plan).await;
@@ -2942,15 +2687,16 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
     match result {
         Ok((method, path, body)) => {
             let match_query = search_match_query(name, &args);
+            // A compact reply is budgeted after compaction, not before.
+            let engine_budget = if compact_page.is_some() { None } else { budget };
             let hybrid_ran = matches!(hybrid_result, Some(hybrid::Ran::Hybrid(_)));
             let result = match hybrid_result.take() {
-                // Both legs, fused and already ordered for a code corpus.
                 Some(hybrid::Ran::Hybrid(resp)) => finish_search_text(
                     resp.to_string(),
                     None,
                     match_query.as_deref(),
                     strip_vectors,
-                    budget,
+                    engine_budget,
                 ),
                 // The semantic leg missed a prefetch's deadline: the BM25
                 // leg's answer is the very response the BM25-only request
@@ -2960,16 +2706,16 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
                     demote_page,
                     match_query.as_deref(),
                     strip_vectors,
-                    budget,
+                    engine_budget,
                 ),
                 None => {
-                    let t = trace::span("search");
+                    let t = trace::span("bm25-only");
                     let r = engine_request(
                         ctx,
                         method,
                         &path,
                         body,
-                        budget,
+                        engine_budget,
                         demote_page,
                         match_query.as_deref(),
                         strip_vectors,
@@ -2989,392 +2735,224 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
                 } else {
                     result
                 };
-                // A prefetch prints no zero-hit reason (`budget`).
                 if budget::hints_wanted() {
-                    let _t = trace::span("zero-hits");
-                    explain_zero_hits(ctx, &args, result).await
+                    let t = trace::span("zero-hits+unindexed");
+                    let result = explain_zero_hits(ctx, &args, result).await;
+                    let result = note_unindexed_files(ctx, &args, result).await;
+                    t.end();
+                    result
                 } else {
                     result
                 }
             } else {
                 result
             };
-            // After the search, so a failed call does not pay for the catalog
-            // read and the check cannot take a connection the search needs.
+            // A failed call is not annotated (its early check is dropped).
             let hint =
                 if result.get("isError") == Some(&Value::Bool(true)) || !budget::hints_wanted() {
                     None
                 } else {
-                    let _t = trace::span("staleness");
-                    search_staleness(ctx, name, &args).await
+                    let _t = trace::span("staleness-wait");
+                    match early_staleness.take() {
+                        Some(task) => task.await.ok().flatten(),
+                        None => search_staleness(ctx, name, &args).await,
+                    }
                 };
             let result = apply_staleness(result, hint);
             // #2513: name the node's embedder on the search tools, and say
-            // when a question ran on lexical feature hashing: the embedder of
-            // the indexes searched, not the node's choice for a new index
-            // (rc.106). The hybrid gate may have read it already. A prefetch
-            // prints neither (`budget`), so it reads the identity only when
-            // the hybrid gate did.
-            let (result, backend) = if embed_mode_reported(name)
-                && result.get("isError") != Some(&Value::Bool(true))
-                && (budget::hints_wanted() || embed_backend.is_some())
-            {
-                let mode = match embed_backend.take() {
-                    Some(known) => known,
-                    None => {
-                        let _t = trace::span("identity");
-                        let searched = if name == "xerj_search" {
-                            search_index(&args).ok()
-                        } else {
-                            args.get("index")
-                                .and_then(Value::as_str)
-                                .map(str::to_string)
-                        };
-                        node_embed_mode(ctx, searched.as_deref()).await
-                    }
+            // when a question ran on lexical feature hashing.
+            let (result, backend) =
+                if embed_mode_reported(name) && result.get("isError") != Some(&Value::Bool(true)) {
+                    let mode = match embed_backend.take() {
+                        Some(known) => known,
+                        None => {
+                            let _t = trace::span("identity-late");
+                            node_embed_mode(ctx).await
+                        }
+                    };
+                    let result = apply_embed_mode(result, mode.as_deref(), name, &args);
+                    (result, mode)
+                } else {
+                    (result, None)
                 };
-                let result = apply_embed_mode(result, mode.as_deref(), name, &args);
-                (result, mode)
-            } else {
-                (result, None)
-            };
-            // Last: every pass above works on the JSON response. The text
-            // answer is rendered from what they left.
-            match text_request {
-                Some((files, full, max_tokens, pattern)) => {
+            match (compact_page, match_query.as_deref()) {
+                (Some(page), Some(query)) if result.get("isError") != Some(&Value::Bool(true)) => {
+                    let how = compact::Retrieval {
+                        mode: if hybrid_ran { "hybrid" } else { "bm25" },
+                        embedder: backend.as_deref(),
+                        skip_hints: &[hybrid::LEXICAL_ON_SEMANTIC],
+                        vectors: pending_vectors.as_ref(),
+                    };
+                    // Plain-string xerj_search only: xerj_def already shows
+                    // the declaration, and a batch item has its own budget.
+                    let deepen_index = (name == "xerj_search")
+                        .then(|| path.trim_start_matches('/').split('/').next().unwrap_or(""))
+                        .filter(|i| !i.is_empty());
                     let t = trace::span("literal-wait");
                     let literal = match literal.take() {
-                        Some(pending) => budget::until(budget::RENDER_RESERVE, pending)
+                        Some(handle) => budget::until(budget::RENDER_RESERVE, handle)
                             .await
                             .flatten(),
                         None => None,
                     };
                     t.end();
-                    let retrieval = hybrid_ran.then(|| retrieval_of(&result)).flatten();
-                    let ranked = ranked_note(
-                        hybrid_ran,
-                        backend.as_deref(),
-                        pending_vectors.as_ref(),
-                        retrieval.as_ref(),
-                    );
-                    let _t = trace::span("answer");
-                    search_text_answer(
+                    compact_tool_result(
                         ctx,
-                        &args,
                         result,
-                        answer::AnswerRequest {
-                            surface: answer::Surface::Search,
-                            format: search_format,
-                            files,
-                            full,
-                            max_tokens,
-                            pattern: &pattern,
-                            query: args.get("query").and_then(Value::as_str).unwrap_or(""),
-                            roots: &answer::NO_ROOTS,
-                            literal: literal.as_ref(),
-                            ranked: ranked.as_deref(),
-                        },
+                        query,
+                        page,
+                        &how,
+                        budget,
+                        deepen_index,
+                        literal.as_deref(),
                     )
                     .await
                 }
-                None => result,
+                _ => result,
             }
         }
         Err(msg) => tool_text(msg, true),
     }
 }
 
-/// `_xerj.retrieval` of a successful search result: what the hybrid legs
-/// recorded (`hybrid::run`).
-fn retrieval_of(result: &Value) -> Option<Value> {
-    let text = result.pointer("/content/0/text")?.as_str()?;
-    let resp: Value = serde_json::from_str(text).ok()?;
-    resp.pointer("/_xerj/retrieval").cloned()
-}
-
-/// What ranked a text answer's page, for its count line, when it was not
-/// BM25 alone: the hybrid legs, and the share of vectors still being
-/// computed when the semantic leg had to leave indices out. A semantic leg
-/// that failed is named, never counted as ranking (`retrieval`:
-/// `semantic_failed`, `semantic_hits`). `None` keeps the count line as it
-/// always was.
-fn ranked_note(
-    hybrid_ran: bool,
-    embedder: Option<&str>,
-    vectors: Option<&Value>,
-    retrieval: Option<&Value>,
-) -> Option<String> {
-    let pct = vectors
-        .and_then(|v| v.get("coverage_pct"))
-        .and_then(Value::as_f64);
-    let failed: Option<String> = retrieval
-        .and_then(|r| r.get("semantic_failed"))
-        .and_then(Value::as_array)
-        .and_then(|a| a.first())
-        .and_then(Value::as_str)
-        .map(|f| f.chars().take(120).collect());
-    let semantic_hits = retrieval
-        .and_then(|r| r.get("semantic_hits"))
-        .and_then(Value::as_u64)
-        .unwrap_or(0);
-    if hybrid_ran && semantic_hits == 0 {
-        if let Some(why) = &failed {
-            return Some(format!("bm25; the semantic leg failed: {why}"));
-        }
-    }
-    match (hybrid_ran, pct) {
-        (true, pct) => {
-            let mut note = format!(
-                "bm25 + semantic, embedder {}",
-                embedder.unwrap_or("unknown")
-            );
-            if let Some(why) = &failed {
-                note.push_str(&format!("; a semantic field failed: {why}"));
-            }
-            if let Some(pct) = pct {
-                note.push_str(&format!(
-                    "; vectors {pct}% computed, indices still embedding ranked by bm25 alone"
-                ));
-            }
-            Some(note)
-        }
-        (false, Some(pct)) => Some(format!(
-            "bm25; semantic vectors {pct}% computed, the semantic leg waits for all of them"
-        )),
-        (false, None) => None,
-    }
-}
-
-/// The `xerj_search` argument that only a JSON response can carry:
-/// `_source` picks fields of the document, `judge` adds `_p_relevant` to each
-/// hit. A text answer prints neither, so with one of them the default is
-/// JSON and an explicit text format is refused.
-fn json_shaping_args(args: &Value) -> Option<&'static str> {
-    if !matches!(args.get("_source"), None | Some(Value::Null)) {
-        return Some("_source");
-    }
-    if !matches!(
-        args.get("judge"),
-        None | Some(Value::Null) | Some(Value::Bool(false))
-    ) {
-        return Some("judge");
-    }
-    None
-}
-
-/// The refusal for a JSON-shaping argument beside an explicit text format.
-fn text_refuses(arg: &str) -> String {
-    format!(
-        "`{arg}` shapes a JSON response; pass format \"json\" with it, or drop it for the \
-         text answer"
-    )
-}
-
-/// The `xerj_search` checks that need no node, run before its first request
-/// (the mapping read that picks a plain query's answer format): scope,
-/// `query`/`query_dsl`, `size`/`from`, `rerank`/`judge`, `format` beside
-/// `_source`/`judge`, `full` on a text answer, and `max_tokens`.
-fn validate_search_args(args: &Value, plain_search: bool) -> Result<(), String> {
-    // A build without a mapping runs every validator the real build runs.
-    build_search(args)?;
-    hybrid::opt_mode(args)?;
-    let shapes_json = json_shaping_args(args);
-    let default = if plain_search && shapes_json.is_none() {
-        answer::Format::Compact
-    } else {
-        answer::Format::Json
-    };
-    if answer::opt_format(args, default)?.is_text() {
-        if let Some(arg) = shapes_json {
-            return Err(text_refuses(arg));
-        }
-        answer::opt_full(args)?;
-    }
-    token_budget::opt_max_tokens(args)?;
-    Ok(())
-}
-
-/// Whether a `GET /{index}/_mapping` response maps a file path (`ax_path`,
-/// or `path` on a reference corpus) in any of its indices: then its documents
-/// are files a `path:line` answer can cite. A target with none of them is
-/// records (`products`), and its plain-query answer stays the JSON document.
-/// A response that names no index is treated as files: its answer is the
-/// no-match text. One autoindex prefix mixes both (`tv-docs` beside a
-/// `tv-benches-*` data index), so one index with paths is enough.
-fn mapping_holds_files(mapping: &Value) -> bool {
-    let Some(indices) = mapping.as_object() else {
-        return true;
-    };
-    indices.is_empty()
-        || indices.values().any(|index| {
-            ["ax_path", "path"].iter().any(|field| {
-                index
-                    .pointer(&format!("/mappings/properties/{field}"))
-                    .is_some()
-            })
-        })
-}
-
-#[cfg(test)]
-mod ranked_note_tests {
-    use super::*;
-
-    #[test]
-    fn the_count_line_names_what_ranked_and_never_a_failed_leg() {
-        assert_eq!(ranked_note(false, Some("lexical"), None, None), None);
-        assert_eq!(
-            ranked_note(
-                true,
-                Some("neural"),
-                None,
-                Some(&json!({"semantic_hits": 12}))
-            ),
-            Some("bm25 + semantic, embedder neural".into())
-        );
-        let failed = json!({"semantic_hits": 0, "semantic_failed": ["body: HTTP 500"]});
-        assert_eq!(
-            ranked_note(true, Some("neural"), None, Some(&failed)),
-            Some("bm25; the semantic leg failed: body: HTTP 500".into())
-        );
-        let partial = json!({"semantic_hits": 3, "semantic_failed": ["code: timeout"]});
-        let note = ranked_note(true, Some("neural"), None, Some(&partial)).unwrap();
-        assert!(
-            note.starts_with("bm25 + semantic") && note.contains("code: timeout"),
-            "{note}"
-        );
-        let vectors = json!({"coverage_pct": 41.5});
-        let note = ranked_note(false, Some("neural"), Some(&vectors), None).unwrap();
-        assert!(
-            note.starts_with("bm25;") && note.contains("41.5%"),
-            "{note}"
-        );
-    }
-}
-
-#[cfg(test)]
-mod answer_shape_tests {
-    use super::*;
-
-    #[test]
-    fn records_answer_in_json_and_files_in_text() {
-        let files =
-            json!({"ax-docs": {"mappings": {"properties": {"ax_path": {"type": "keyword"}}}}});
-        let corpus =
-            json!({"tokio-code": {"mappings": {"properties": {"path": {"type": "keyword"}}}}});
-        let records =
-            json!({"products": {"mappings": {"properties": {"price": {"type": "long"}}}}});
-        let mixed = json!({
-            "tv-docs": files["ax-docs"].clone(),
-            "tv-benches-hdfs": records["products"].clone()
-        });
-        assert!(mapping_holds_files(&files));
-        assert!(mapping_holds_files(&corpus));
-        assert!(mapping_holds_files(&mixed));
-        assert!(mapping_holds_files(&json!({})));
-        assert!(!mapping_holds_files(&records));
-    }
-
-    #[test]
-    fn a_record_index_gets_its_whole_document() {
-        let args = json!({"index": "products", "query": "red shoes"});
-        let records = json!({"products": {"mappings": {"properties": {
-            "name": {"type": "text"}, "price": {"type": "long"}}}}});
-        let (_, _, body) = build_search_with_mapping(&args, Some(&records)).unwrap();
-        let body = body.unwrap();
-        assert!(body.get("_source").is_none(), "{body}");
-        assert_eq!(body["fields"], json!(["_passage"]), "{body}");
-        let files = json!({"ax-docs": {"mappings": {"properties": {
-            "ax_path": {"type": "keyword"}, "code": {"type": "text"}}}}});
-        let (_, _, body) = build_search_with_mapping(&args, Some(&files)).unwrap();
-        let body = body.unwrap();
-        assert!(
-            body["_source"]
-                .as_array()
-                .is_some_and(|f| f.contains(&json!("ax_path"))),
-            "{body}"
-        );
-        // The caller's own filter wins either way.
-        let picked = json!({"index": "products", "query": "red", "_source": ["price"]});
-        let (_, _, body) = build_search_with_mapping(&picked, Some(&records)).unwrap();
-        assert_eq!(body.unwrap()["_source"], json!(["price"]));
-    }
-
-    #[test]
-    fn source_and_judge_need_json() {
-        assert_eq!(json_shaping_args(&json!({"query": "x"})), None);
-        assert_eq!(json_shaping_args(&json!({"_source": null})), None);
-        assert_eq!(json_shaping_args(&json!({"judge": false})), None);
-        assert_eq!(
-            json_shaping_args(&json!({"_source": ["price"]})),
-            Some("_source")
-        );
-        assert_eq!(
-            json_shaping_args(&json!({"_source": false})),
-            Some("_source")
-        );
-        assert_eq!(json_shaping_args(&json!({"judge": true})), Some("judge"));
-        assert_eq!(
-            json_shaping_args(&json!({"judge": {"mode": "lexical"}})),
-            Some("judge")
-        );
-    }
-}
-
-/// Turn a successful JSON search result into the text answer. An error, or
-/// a body that is not a JSON object, is returned as it is.
-async fn search_text_answer(
+/// Replace a successful JSON search result with its compact form (rc.106),
+/// budgeted after compaction. A non-JSON payload is returned unchanged.
+#[allow(clippy::too_many_arguments)]
+async fn compact_tool_result(
     ctx: &Ctx,
-    args: &Value,
     result: Value,
-    request: answer::AnswerRequest<'_>,
+    query: &str,
+    page: usize,
+    how: &compact::Retrieval<'_>,
+    budget: Option<usize>,
+    deepen_index: Option<&str>,
+    literal: Option<&floor::Literal>,
 ) -> Value {
-    if result.get("isError") == Some(&Value::Bool(true)) {
+    let Some(text) = result.pointer("/content/0/text").and_then(Value::as_str) else {
         return result;
+    };
+    let Ok(resp) = serde_json::from_str::<Value>(text) else {
+        return result;
+    };
+    let t = trace::span("compact");
+    let mut value = compact::compact_search(&resp, query, page, how);
+    t.end();
+    // The rg floor (scripts/bench/rg-gate): literal files join the page before the
+    // first files are deepened, so an added file gets answer lines too.
+    // Reply pipeline (rc106-candidate2): engine rank -> hybrid RRF with the
+    // BM25 floor (`hybrid::lexical_floor`) -> named-folder scoping
+    // (`compact_search`) -> rg floor fusion (`floor::fuse`), then scoping again
+    // so a literal file from another project never leads a prompt that names
+    // one -> deepen / answer lines (`deepen::run`) -> floor annotation ->
+    // token budget.
+    if let Some(lit) = literal {
+        let _t = trace::span("floor-fuse");
+        floor::fuse(&mut value, lit, page);
+        compact::named_folders_first_entries(&mut value, query);
     }
-    let Some(resp) = result
-        .pointer("/content/0/text")
-        .and_then(Value::as_str)
-        .and_then(|text| serde_json::from_str::<Value>(text).ok())
-        .filter(Value::is_object)
-    else {
-        return result;
+    compact::demote_noise_sponges_entries(&mut value, query);
+    compact::boost_filename_matches_entries(&mut value, query);
+    if let Some(index) = deepen_index {
+        // Under a prefetch's deadline the answer lines are optional: a late
+        // read leaves each entry with the lines the search returned.
+        let _t = trace::span("deepen");
+        if budget::deadline().is_none() {
+            deepen::run(ctx, &mut value, query, index).await;
+        } else {
+            // Rewritten on a copy: a read cut at the deadline leaves no
+            // half-applied entry behind.
+            let mut deepened = value.clone();
+            let read = deepen::run(ctx, &mut deepened, query, index);
+            if budget::until(budget::RENDER_RESERVE, read).await.is_some() {
+                value = deepened;
+            }
+        }
+        // Attach bounded 1-hop high-signal Second Brain links on Turn 1 when
+        // a brain exists for this prefix (`<brain>-*`).
+        if let Some(brain) = index.strip_suffix("-*").filter(|b| !b.is_empty()) {
+            let _t = trace::span("brain-links");
+            if budget::deadline().is_none() {
+                attach_brain_links(ctx, &mut value, brain).await;
+            } else {
+                let mut linked = value.clone();
+                let fut = attach_brain_links(ctx, &mut linked, brain);
+                if budget::until(budget::RENDER_RESERVE, fut).await.is_some() {
+                    value = linked;
+                }
+            }
+        }
+    }
+    if let Some(lit) = literal {
+        floor::annotate(&mut value, lit);
+    }
+    compact::apply_not_found_abstention(&mut value, query);
+    let text = match budget {
+        Some(max_tokens) => compact::budget_compact(value, max_tokens),
+        None => value.to_string(),
     };
-    let roots = answer_folder_roots(ctx, args, &resp).await;
-    let request = answer::AnswerRequest {
-        roots: &roots,
-        ..request
-    };
-    tool_text(answer::render(&resp, &request), false)
+    tool_text(text, false)
 }
 
-/// The catalog's index-to-folder map for a text answer, read only when its
-/// file hits come from two or more indices: two folders can hold the same
-/// relative path, and the answer must say which is which (#2644), as
-/// `xerj search` does. Empty when the scope is not one prefix or the catalog
-/// cannot be read; the answer then names each file by its index.
-pub(crate) async fn answer_folder_roots(
-    ctx: &Ctx,
-    args: &Value,
-    resp: &Value,
-) -> std::collections::BTreeMap<String, String> {
-    if answer::file_hit_indices(resp).len() < 2 {
-        return std::collections::BTreeMap::new();
-    }
-    let Some(prefix) = xerj_autoindex::search::prefix_from_scope(
-        args.get("prefix").and_then(Value::as_str),
-        args.get("index").and_then(Value::as_str),
-    ) else {
-        return std::collections::BTreeMap::new();
+/// Attach bounded 1-hop high-signal Second Brain links (`mdlink`, `wikilink`,
+/// `pathcite`, `supersedes`) to the top hit of a compact search reply when a
+/// brain exists for `brain`. Fast no-op (404) when no brain was built.
+async fn attach_brain_links(ctx: &Ctx, value: &mut Value, brain: &str) {
+    let Some(hits) = value.get_mut("hits").and_then(Value::as_array_mut) else {
+        return;
     };
-    let url = ctx.base_url.clone();
-    let key = api_key_from_header(ctx.auth.clone());
-    tokio::task::spawn_blocking(move || {
-        xerj_autoindex::staleness::fetch_folder_roots(&url, key.as_deref(), &prefix)
-    })
-    .await
-    .ok()
-    .flatten()
-    .unwrap_or_default()
+    let Some(first) = hits.first_mut() else {
+        return;
+    };
+    let Some(loc) = first.get("loc").and_then(Value::as_str) else {
+        return;
+    };
+    let top_path = match loc.rsplit_once(':') {
+        Some((p, n)) if !p.is_empty() && n.parse::<u64>().is_ok() => p,
+        _ => loc,
+    }
+    .to_string();
+    let encoded = enc(&top_path);
+    let url = format!(
+        "{}/_graph/{}/ego?path={}&hops=1&direction=out&types=mdlink,wikilink,pathcite,supersedes&include_nodes=true&include_evidence=false&limit=8",
+        ctx.base_url.trim_end_matches('/'),
+        enc(brain),
+        encoded
+    );
+    let mut req = ctx.client.get(&url);
+    if let Some(auth) = &ctx.auth {
+        req = req.header("Authorization", auth);
+    }
+    let Ok(resp) = req.send().await else {
+        return;
+    };
+    if !resp.status().is_success() {
+        return;
+    }
+    let Ok(body) = resp.json::<Value>().await else {
+        return;
+    };
+    let mut linked: Vec<String> = Vec::new();
+    if let Some(nodes) = body.get("nodes").and_then(Value::as_object) {
+        for (_id, node) in nodes {
+            let p = node
+                .get("ax_path")
+                .or_else(|| node.get("path"))
+                .and_then(Value::as_str)
+                .unwrap_or("");
+            if !p.is_empty() && p != top_path && !linked.iter().any(|x| x == p) {
+                linked.push(p.to_string());
+                if linked.len() >= 4 {
+                    break;
+                }
+            }
+        }
+    }
+    linked.sort();
+    if !linked.is_empty() {
+        if let Some(obj) = first.as_object_mut() {
+            obj.insert("linked".into(), json!(linked));
+        }
+    }
 }
 
 /// The search tools whose results carry `_xerj.embed_mode` (#2513).
@@ -3385,26 +2963,36 @@ fn embed_mode_reported(name: &str) -> bool {
     )
 }
 
-/// The embedder backend of the searched indexes, from `GET
-/// /v1/embedding/identity?index=<searched>` (rc.106: an index keeps the
-/// embedder it was built with, so the node's default for new indexes is not
-/// the answer). Without an index, the node's. A refused key, an old node, a
-/// malformed body or a search over indexes with no `semantic_text` field is
-/// `None`, and the response then says nothing about the embedder instead of
-/// guessing.
-async fn node_embed_mode(ctx: &Ctx, searched: Option<&str>) -> Option<String> {
-    use xerj_autoindex::search::{
-        embed_identity_path_for, embed_mode_from_identity, EMBED_IDENTITY_PATH,
-    };
-    let path = match searched {
-        Some(index) => embed_identity_path_for(index),
-        None => EMBED_IDENTITY_PATH.to_string(),
-    };
-    let (code, text) = status::get(ctx, &path).await.ok()?;
+struct NodeEmbedIdentity {
+    backend: String,
+    passage_line_offset: bool,
+}
+
+/// The node's embedder backend and wire capabilities from
+/// `GET /v1/embedding/identity`.
+async fn node_embed_identity(ctx: &Ctx) -> Option<NodeEmbedIdentity> {
+    use xerj_autoindex::search::{embed_mode_from_identity, EMBED_IDENTITY_PATH};
+    let (code, text) = status::get(ctx, EMBED_IDENTITY_PATH).await.ok()?;
     if !(200..300).contains(&code) {
         return None;
     }
-    embed_mode_from_identity(&serde_json::from_str::<Value>(&text).ok()?)
+    let body = serde_json::from_str::<Value>(&text).ok()?;
+    let backend = embed_mode_from_identity(&body)?;
+    let passage_line_offset = body
+        .pointer("/data/passage_line_offset")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    Some(NodeEmbedIdentity {
+        backend,
+        passage_line_offset,
+    })
+}
+
+/// The node's embedder backend from `GET /v1/embedding/identity`. A refused
+/// key, an old node or a malformed body is `None`, and the response then
+/// says nothing about the embedder instead of guessing.
+async fn node_embed_mode(ctx: &Ctx) -> Option<String> {
+    node_embed_identity(ctx).await.map(|info| info.backend)
 }
 
 /// The text a search tool's query asks in words: `query` for `xerj_search`
@@ -3457,10 +3045,9 @@ fn apply_embed_mode(result: Value, mode: Option<&str>, name: &str, args: &Value)
 
 /// Plain-word `xerj_search` on a code corpus (#2122).
 ///
-/// Same gate as `xerj search` ([`is_code_corpus`]): a readable mapping
-/// without `defs` is prose and is left on the engine's order (a data `name`
-/// column does not make a Markdown corpus code). An unreadable mapping keeps
-/// the code-shaped query, so the demotion applies there too.
+/// Same gate as `xerj search`: a readable mapping with none of `name` /
+/// `code` / `defs` is prose and is left on the engine's order. An unreadable
+/// mapping keeps the code-shaped query, so the demotion applies there too.
 /// An explicit `sort`, `rerank`, or `judge` owns the order.
 fn plain_search_demotes_test_paths(args: &Value, mapping: Option<&Value>) -> bool {
     let Some(Value::String(q)) = args.get("query") else {
@@ -3479,38 +3066,22 @@ fn plain_search_demotes_test_paths(args: &Value, mapping: Option<&Value>) -> boo
     is_code_corpus(mapped.as_ref())
 }
 
-/// Order a plain-word page on a code corpus and trim it to the caller's page.
+/// Halve test/example/fuzz/bench scores and trim to the caller's page.
 ///
-/// A question whose page is mostly code is reordered by
-/// [`xerj_common::code_rank::rerank_question_hits`], and `_score` and
-/// `hits.max_score` then carry that order. Otherwise test/example/fuzz/bench
-/// scores are halved ([`xerj_autoindex::def::penalize_demoted_paths`], the
-/// `path_is_demoted` rules `xerj def` uses). A response that is not a search
+/// The penalty is [`xerj_autoindex::def::penalize_demoted_paths`] — the same
+/// `path_is_demoted` rules `xerj def` uses. A response that is not a search
 /// hit list is returned unchanged.
 fn apply_search_path_demotion(text: &str, page: usize, query: &str) -> String {
     let Ok(mut resp) = serde_json::from_str::<Value>(text) else {
         return text.to_string();
     };
-    let reranked;
     {
         let Some(hits) = resp.pointer_mut("/hits/hits").and_then(Value::as_array_mut) else {
             return text.to_string();
         };
-        // A question whose page is mostly code is ordered by `code_rank`, the
-        // pass `xerj search` runs; a lookup, or a page of docs or mail,
-        // returns `false` there and keeps the two passes below.
-        reranked = xerj_common::code_rank::rerank_question_hits(hits, query);
-        if !reranked {
-            xerj_autoindex::def::penalize_demoted_paths(hits);
-            xerj_common::xccode::render::demote_sparse_definition_hits(hits, query);
-        }
+        xerj_autoindex::def::penalize_demoted_paths_for_query(hits, query);
+        xerj_common::xccode::render::demote_sparse_definition_hits(hits, query);
         hits.truncate(page);
-        if reranked {
-            xerj_common::code_rank::settle_scores(hits);
-        }
-    }
-    if reranked {
-        xerj_common::code_rank::sync_max_score(&mut resp);
     }
     serde_json::to_string(&resp).unwrap_or_else(|_| text.to_string())
 }
@@ -3882,19 +3453,17 @@ fn build_search(args: &Value) -> Result<BuiltRequest, String> {
 /// One scope for both mapping discovery and search.
 ///
 /// `prefix` is [`xerj_autoindex::search::resolve_prefix`], the function
-/// `xerj search --prefix` uses. Omitting both (or passing `null`) uses the
-/// CLI default prefix (`ax`), which is what `xerj search` does when
-/// `--prefix` is omitted (#962). A present `index` or `prefix` that is not a
-/// non-empty string is an error, never the default: `index: ""`, `5`, `true`
-/// or `["docs"]` used to search `ax-*` silently and answer from the wrong
-/// corpus. Both is an error: the two scopes name different things and
-/// neither is a safe default.
+/// `xerj search --prefix` uses. `index` keeps its blank-as-absent behavior
+/// (#962). Neither argument uses the CLI default prefix (`ax`), which is
+/// what `xerj search` does when `--prefix` is omitted — an error there would
+/// break every caller that searches the default corpus. Both is an error:
+/// the two scopes name different things and neither is a safe default.
 fn search_index(args: &Value) -> Result<String, String> {
-    let index = match args.get("index") {
-        None | Some(Value::Null) => None,
-        Some(Value::String(s)) if !s.trim().is_empty() => Some(s.trim()),
-        Some(_) => return Err("`index` must be a non-empty string, for example {\"index\": \"docs\"}; omit it to search ax-*".into()),
-    };
+    let index = args
+        .get("index")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty());
     let prefix = match args.get("prefix") {
         None | Some(Value::Null) => None,
         Some(Value::String(s)) if !s.trim().is_empty() => Some(s.trim()),
@@ -3963,16 +3532,7 @@ fn build_search_with_mapping(
             // The same mapping-aware, definition-first shape as `xerj search`.
             let mapped = mapping.and_then(mapped_property_names);
             let numeric = mapping.map(numeric_property_names);
-            // A dataset autoindex marked as mostly code shapes a plain-words
-            // question, and an identifier lookup, for code as `xerj search`
-            // does.
-            let built = xerj_common::code_query::search_query_body_for_code_mapping(
-                q,
-                10,
-                mapped.as_ref(),
-                numeric.as_ref(),
-                mapping,
-            );
+            let built = search_query_body_for_mapping(q, 10, mapped.as_ref(), numeric.as_ref());
             body.insert("query".into(), built["query"].clone());
         }
         Some(q @ Value::Object(_)) => {
@@ -4001,10 +3561,8 @@ fn build_search_with_mapping(
     // String-mode defaults, only where the caller left them unset: project
     // `_source` down to the citation fields and ask for `_passage` so the
     // response is the matching snippet, not the whole file body (measured ~9x
-    // smaller for 3 code hits). An index of records (no file path in its
-    // mapping) keeps the whole document: there the fields are the answer.
-    let records = mapping.is_some_and(|m| !mapping_holds_files(m));
-    if plain_string && !records {
+    // smaller for 3 code hits).
+    if plain_string {
         body.entry("_source".to_string()).or_insert_with(|| {
             json!([
                 "ax_path",
@@ -4019,11 +3577,12 @@ fn build_search_with_mapping(
                 "language",
                 "kind",
                 "code",
-                "title"
+                "title",
+                // Tells a data-file row from a text passage (compact
+                // `rows_after_text`); never printed.
+                "ax_format"
             ])
         });
-    }
-    if plain_string {
         body.entry("fields".to_string())
             .or_insert_with(|| json!(["_passage"]));
     }
@@ -4591,9 +4150,6 @@ async fn run_autoindex_remove(ctx: &Ctx, args: &Value) -> Value {
     }
 }
 
-/// Characters of a passage `xerj_code_search` prints when `full` is omitted.
-const CODE_SEARCH_PASSAGE_CHARS: usize = 600;
-
 /// `xerj_code_search` — the SAME pipeline `xerj code` runs, from the SAME
 /// renderer; only the surface differs. Warnings ride the TOP of the tool text
 /// (MCP has no stderr channel, so warnings are content), and the exit-code
@@ -4611,25 +4167,11 @@ async fn run_code_search(ctx: &Ctx, args: &Value) -> Value {
     // #1058: the budget is enforced on the RENDERED text (this tool's payload
     // is the shared renderer's output, not the engine JSON). Refused here so
     // a mistyped budget never silently means "no budget".
-    let budget = match token_budget::opt_max_tokens_or(args, token_budget::DEFAULT_MAX_TOKENS) {
-        Ok(b) => Some(b),
+    let budget = match token_budget::opt_max_tokens(args) {
+        Ok(b) => b,
         Err(msg) => return tool_text(format!("xerj_code_search: {msg}"), true),
     };
     let mut p = xerj_common::xccode::CodeParams::new(&corpus, &query);
-    // 600 characters a passage, as `xerj search` prints: five of the CLI's
-    // 800 do not fit the default answer budget.
-    p.full = CODE_SEARCH_PASSAGE_CHARS;
-    match args.get("format") {
-        None | Some(Value::Null) => {}
-        Some(Value::String(f)) if f == "text" || f == "compact" => {}
-        Some(Value::String(f)) if f == "meatl" => p.meatl = true,
-        Some(_) => {
-            return tool_text(
-                "xerj_code_search: `format` must be \"text\" or \"meatl\"",
-                true,
-            )
-        }
-    }
     if let Some(k) = args.get("k") {
         match k.as_u64().filter(|n| (1..=50).contains(n)) {
             Some(n) => p.k = n as usize,
@@ -5021,9 +4563,8 @@ fn staleness_checked(name: &str) -> bool {
 /// has returned.
 ///
 /// The walk uses a blocking HTTP client, so it runs on a blocking thread.
-/// It starts only once the search result is in hand: a second connection
-/// during the search would be a different request, and a failed search has
-/// nothing to annotate. Other tools do not share this path: `xerj code`'s
+/// It starts once the result is in hand, except for `xerj_search` in the
+/// one-shot CLI, which starts it beside the search ([`start_search_staleness`]). Other tools do not share this path: `xerj code`'s
 /// 30-day refusal stays on `xerj_code_search`.
 pub(crate) async fn search_staleness(
     ctx: &Ctx,
@@ -5040,11 +4581,50 @@ pub(crate) async fn search_staleness(
     let url = ctx.base_url.clone();
     let key = api_key_from_header(ctx.auth.clone());
     tokio::task::spawn_blocking(move || {
+        let _t = trace::span("staleness");
         xerj_autoindex::staleness::check(&url, key.as_deref(), &prefix)
     })
     .await
     .ok()
     .flatten()
+}
+
+/// Set by `xerj search` / `xerj prefetch` (one search per process): start
+/// the staleness check beside the search. The long-lived `xerj mcp` server
+/// keeps the check after the search, where it pays the first-run cost once
+/// per process and opens no second connection while a search is in flight.
+pub(crate) static STALENESS_BESIDE_SEARCH: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(false);
+
+/// The staleness check of a search, already running on a blocking thread.
+type StalenessTask = tokio::task::JoinHandle<Option<xerj_autoindex::staleness::StalenessHint>>;
+
+/// [`search_staleness`], started when `xerj_search` starts rather than after
+/// it returns.
+///
+/// The check is a catalog read plus a bounded walk of the indexed folder,
+/// and its first run in a process costs about 0.4 s (measured: 395 ms the
+/// first `hint_for_stamp` on the XERJ snapshot, 4 ms the second). `xerj
+/// prefetch` is a new process for every prompt, so it paid that after
+/// every search, on the critical path of a hook with a 3 s budget. Run
+/// beside the search it costs nothing the search does not already wait
+/// for. It uses its own blocking client, so it takes no connection from
+/// the search; a search that fails drops its answer unread. Only the CLI
+/// does this ([`STALENESS_BESIDE_SEARCH`]).
+fn start_search_staleness(ctx: &Ctx, name: &str, args: &Value) -> Option<StalenessTask> {
+    if !staleness_checked(name) {
+        return None;
+    }
+    let prefix = xerj_autoindex::search::prefix_from_scope(
+        args.get("prefix").and_then(Value::as_str),
+        args.get("index").and_then(Value::as_str),
+    )?;
+    let url = ctx.base_url.clone();
+    let key = api_key_from_header(ctx.auth.clone());
+    Some(tokio::task::spawn_blocking(move || {
+        let _t = trace::span("staleness");
+        xerj_autoindex::staleness::check(&url, key.as_deref(), &prefix)
+    }))
 }
 
 /// Attach a staleness hint after the token budget so a tight budget cannot
@@ -5201,36 +4781,96 @@ async fn explain_zero_hits(ctx: &Ctx, args: &Value, result: Value) -> Value {
     tool_text(resp.to_string(), false)
 }
 
-/// A successful search answer, as the tool returns it: the code-corpus
-/// ordering (`demote_page`), match lines, vectors stripped, the JSON budget.
-/// The single BM25 request and the hybrid legs (`hybrid::run`) end here.
-fn finish_search_text(
-    text: String,
-    demote_page: Option<usize>,
-    match_query: Option<&str>,
-    strip_vectors: bool,
-    budget: Option<usize>,
-) -> Value {
-    let text = match demote_page {
-        Some(page) => apply_search_path_demotion(&text, page, match_query.unwrap_or("")),
-        None => text,
-    };
-    let text = match match_query {
-        Some(query) if !query.trim().is_empty() => {
-            xerj_common::xccode::passage::annotate_search_response(&text, query)
-        }
-        _ => text,
-    };
-    // Before the budget, so dropped vectors are not counted.
-    let text = if strip_vectors {
-        vectors::strip_text(&text)
+/// A plain-string search with fewer hits than this names the files the
+/// folder's last index run skipped.
+const FEW_HITS: usize = 3;
+
+/// At most this many skipped paths are named.
+const UNINDEXED_SHOWN: usize = 5;
+
+/// The `not_indexed` hint body: the skipped paths, and what to do.
+fn unindexed_hint(paths: &[String], total: u64) -> String {
+    let more = (total as usize).saturating_sub(paths.len());
+    let tail = if more > 0 {
+        format!(" (+{more} more)")
     } else {
-        text
+        String::new()
     };
-    match budget {
-        Some(max_tokens) => tool_text(token_budget::budget_json_response(&text, max_tokens), false),
-        None => tool_text(text, false),
+    format!(
+        "{total} file(s) under this prefix were not indexed at the last run, so search cannot \
+         see them; grep them directly: {}{tail}",
+        paths.join(", ")
+    )
+}
+
+/// On zero or few hits, name the files `xerj autoindex` skipped under the
+/// searched prefix (catalog rows `doc_kind:file`, `status:skipped`), so an
+/// agent greps them instead of concluding the code does not exist. rc.106
+/// rank eval: `xerj-engine/src/index.rs` was skipped by the code cap and
+/// `xerj_search HNSW_EF_FLOOR` answered with one unrelated config comment and
+/// no word that the defining file was never indexed. Best effort: any
+/// catalog failure leaves the result unchanged.
+async fn note_unindexed_files(ctx: &Ctx, args: &Value, result: Value) -> Value {
+    if result.get("isError") == Some(&Value::Bool(true))
+        || !matches!(args.get("query"), Some(Value::String(_)))
+    {
+        return result;
     }
+    let Some(text) = result.pointer("/content/0/text").and_then(Value::as_str) else {
+        return result;
+    };
+    let Ok(mut resp) = serde_json::from_str::<Value>(text) else {
+        return result;
+    };
+    let hits = resp
+        .pointer("/hits/hits")
+        .and_then(Value::as_array)
+        .map(Vec::len)
+        .unwrap_or(0);
+    if hits >= FEW_HITS {
+        return result;
+    }
+    let Some(prefix) = wanted_prefix(args) else {
+        return result;
+    };
+    let body = json!({
+        "size": UNINDEXED_SHOWN,
+        "query": {"bool": {"filter": [
+            {"term": {"doc_kind": "file"}},
+            {"term": {"status": "skipped"}},
+            {"term": {"prefix": prefix}}
+        ]}},
+        "sort": [{"bytes": "desc"}],
+        "_source": ["path"]
+    });
+    let Ok(found) =
+        hybrid::post_json(ctx, &format!("/{}/_search", map::CATALOG_INDEX), &body).await
+    else {
+        return result;
+    };
+    let total = found
+        .pointer("/hits/total/value")
+        .and_then(Value::as_u64)
+        .unwrap_or(0);
+    let paths: Vec<String> = found
+        .pointer("/hits/hits")
+        .and_then(Value::as_array)
+        .map(|hs| {
+            hs.iter()
+                .filter_map(|h| h.pointer("/_source/path").and_then(Value::as_str))
+                .map(str::to_string)
+                .collect()
+        })
+        .unwrap_or_default();
+    if paths.is_empty() {
+        return result;
+    }
+    push_hint(
+        &mut resp,
+        "not_indexed",
+        &unindexed_hint(&paths, total.max(paths.len() as u64)),
+    );
+    tool_text(resp.to_string(), false)
 }
 
 /// Send one request to the configured XERJ base URL and wrap the response as
@@ -5267,6 +4907,7 @@ async fn engine_request(
         req = req.header("Authorization", auth);
     }
 
+    let mut http_span = trace::span("http");
     match req.send().await {
         Ok(resp) => {
             let status = resp.status();
@@ -5286,6 +4927,8 @@ async fn engine_request(
                 }
             };
             if status.is_success() {
+                http_span.note(format!("{path} {}", trace::took_of(&text)));
+                http_span.end();
                 finish_search_text(text, demote_page, match_query, strip_vectors, budget)
             } else if is_memory_store_path(path) {
                 if let Some(explained) = memory_flood_tool_text(ctx, &text).await {
@@ -5306,6 +4949,37 @@ async fn engine_request(
             }
         }
         Err(e) => tool_text(transport_failure_text(&ctx.base_url, &url, &e), true),
+    }
+}
+
+/// The success path of a proxied search: the #2122 penalty, `match_line`
+/// annotation, vector stripping, then the word budget.
+fn finish_search_text(
+    text: String,
+    demote_page: Option<usize>,
+    match_query: Option<&str>,
+    strip_vectors: bool,
+    budget: Option<usize>,
+) -> Value {
+    let text = match demote_page {
+        Some(page) => apply_search_path_demotion(&text, page, match_query.unwrap_or("")),
+        None => text,
+    };
+    let text = match match_query {
+        Some(query) if !query.trim().is_empty() => {
+            xerj_common::xccode::passage::annotate_search_response(&text, query)
+        }
+        _ => text,
+    };
+    // Before the budget, so dropped vectors are not counted.
+    let text = if strip_vectors {
+        vectors::strip_text(&text)
+    } else {
+        text
+    };
+    match budget {
+        Some(max_tokens) => tool_text(token_budget::budget_json_response(&text, max_tokens), false),
+        None => tool_text(text, false),
     }
 }
 
@@ -6178,17 +5852,12 @@ mod tests {
                 .pattern;
         assert_eq!(path, format!("/{default_pattern}/_search"));
         assert_eq!(default_pattern, "ax-*");
-        // `null` is absent; a blank index is refused, never the default.
+        // Whitespace-only is treated as absent; explicit index still wins.
         let (_, path, _) = built(build_search(&json!({
-            "index": null,
+            "index": "  ",
             "query": "rotate keys"
         })));
         assert_eq!(path, "/ax-*/_search");
-        let error = build_search(&json!({"index": "  ", "query": "rotate keys"})).unwrap_err();
-        assert!(
-            error.contains("`index` must be a non-empty string"),
-            "{error}"
-        );
         let (_, path, _) = built(build_search(&json!({
             "index": "docs",
             "query": "rotate keys"
@@ -6207,7 +5876,7 @@ mod tests {
             assert!(body.get("prefix").is_none(), "{args}");
         }
         let (_, path, _) = built(build_search(&json!({
-            "index": null, "prefix": "project", "query": "retry policy"
+            "index": "  ", "prefix": "project", "query": "retry policy"
         })));
         assert_eq!(path, "/project-*/_search");
         // The pattern is the CLI resolver's, including autoindex's rewrite
@@ -6346,12 +6015,14 @@ mod tests {
         );
     }
 
-    /// rc.106 rank eval (5306f5676): `corp-docs-research-llms-txt-manifest`
-    /// maps a JSONL `name` column; that alone switched 21 Markdown/data
-    /// indices into the code-corpus passes. `defs` (written only by the code
-    /// extractor) is the evidence now, for `xerj_search` and `xerj search`.
+    /// #2122: the demotion is plain-word search on a code corpus. A prose
+    /// mapping, a DSL object, and an explicit sort/rerank/judge do not take it.
     #[test]
     fn a_data_name_column_does_not_make_a_markdown_corpus_code() {
+        // rc.106 rank eval: `corp-docs-research-llms-txt-manifest` maps a JSONL
+        // `name` column; that alone switched 21 Markdown/data indices into the
+        // code-corpus passes. `defs` (written only by the code extractor) is
+        // the evidence now.
         let docs_with_data = json!({
             "corp-docs": { "mappings": { "properties": {
                 "text": {"type": "text"}, "impl": {"type": "text"}, "title": {"type": "keyword"}
@@ -6364,20 +6035,33 @@ mod tests {
             &json!({"query": "read-under-write p99 losses"}),
             Some(&docs_with_data)
         ));
-        let (_, _, body) = build_search_with_mapping(
-            &json!({"index": "corp-*", "query": "read-under-write p99 losses vs Elasticsearch"}),
+        let body = build_search_with_mapping(
+            &json!({"query": "read-under-write p99 losses vs Elasticsearch"}),
             Some(&docs_with_data),
         )
+        .unwrap()
+        .2
         .unwrap();
-        let body = body.unwrap().to_string();
         // Markdown sections (`impl`) are searched; the coverage tiers keep
         // their historical gate (a mapped `name`).
-        assert!(body.contains("\"impl\""), "prose fields searched: {body}");
-        assert!(body.contains("constant_score"), "{body}");
+        assert!(
+            body.to_string().contains("\"impl\""),
+            "prose fields searched: {body}"
+        );
+        assert!(body.to_string().contains("constant_score"), "{body}");
     }
 
-    /// #2122: the demotion is plain-word search on a code corpus. A prose
-    /// mapping, a DSL object, and an explicit sort/rerank/judge do not take it.
+    #[test]
+    fn the_unindexed_hint_names_paths_and_the_rest() {
+        let h = unindexed_hint(&["a/index.rs".into(), "b/es_compat.rs".into()], 2);
+        assert!(h.contains("a/index.rs, b/es_compat.rs"), "{h}");
+        assert!(h.contains("grep them"), "{h}");
+        assert!(!h.contains("more"), "{h}");
+        let h = unindexed_hint(&["a.rs".into()], 7);
+        assert!(h.starts_with("7 file(s)"), "{h}");
+        assert!(h.contains("(+6 more)"), "{h}");
+    }
+
     #[test]
     fn plain_search_demotion_follows_the_code_corpus_gate() {
         let code = json!({
@@ -6420,10 +6104,9 @@ mod tests {
         ));
     }
 
-    /// A lookup (here an empty query, which `code_rank` does not reorder)
-    /// takes the same penalty the CLI applies: a barely-leading test drops
-    /// behind the implementation and stays on the page; the wider fetch is
-    /// trimmed back to the caller's size.
+    /// The same penalty the CLI applies: a barely-leading test drops behind
+    /// the implementation and stays on the page; the wider fetch is trimmed
+    /// back to the caller's size.
     #[test]
     fn plain_string_response_penalizes_test_paths_and_trims_the_window() {
         let raw = r#"{"hits":{"hits":[
@@ -6451,58 +6134,6 @@ mod tests {
         assert_eq!(resp["hits"]["hits"][2]["_score"], json!(6.0));
         assert_eq!(resp["hits"]["hits"][1]["_score"], json!(9.0));
         assert_eq!(apply_search_path_demotion("not json", 3, ""), "not json");
-    }
-
-    /// A question reordered by `code_rank` reports that order: `_score`
-    /// falls down the page and `hits.max_score` is the first hit's score,
-    /// not the engine's 1000-tier maximum.
-    #[test]
-    fn a_reranked_question_reports_falling_scores_and_its_max_score() {
-        let raw = r#"{"hits":{"max_score":1026.0,"hits":[
-            {"_id":"a","_score":1026.0,"_source":{"ax_path":"src/menu.test.tsx","start_line":1},
-             "fields":{"_passage":[{"field":"body","ordinal":0,"start_offset":0,"end_offset":9,"text":"it('x')"}]}},
-            {"_id":"b","_score":1010.0,"_source":{"ax_path":"src/page-menu.tsx","start_line":1},
-             "fields":{"_passage":[{"field":"body","ordinal":0,"start_offset":0,"end_offset":40,"text":"const copyLink = () => copy(pageUrl);"}]}},
-            {"_id":"c","_score":1009.0,"_source":{"ax_path":"src/page-menu.tsx","start_line":1},
-             "fields":{"_passage":[{"field":"body","ordinal":0,"start_offset":0,"end_offset":40,"text":"const copyLink = () => copy(pageUrl);"}]}}
-        ]}}"#;
-        let text = apply_search_path_demotion(raw, 3, "Where is the copy link in the page menu?");
-        let resp: Value = serde_json::from_str(&text).unwrap();
-        let hits = resp["hits"]["hits"].as_array().unwrap();
-        assert_eq!(hits[0]["_id"], "b", "{resp}");
-        let scores: Vec<f64> = hits.iter().map(|h| h["_score"].as_f64().unwrap()).collect();
-        assert!(scores.windows(2).all(|w| w[0] >= w[1]), "{scores:?}");
-        assert_eq!(resp["hits"]["max_score"].as_f64(), Some(scores[0]));
-        assert!(scores[0] < 1000.0, "{scores:?}");
-    }
-
-    /// The question shape (content words, symbol bodies) follows the
-    /// code-text marker autoindex writes on a dataset that is mostly code. A
-    /// folder of pages with a few scripts carries no marker and keeps the
-    /// historical body.
-    #[test]
-    fn plain_string_question_is_shaped_only_on_a_marked_code_dataset() {
-        let properties = json!({
-            "name": {"type": "keyword"}, "code": {"type": "text"}, "defs": {"type": "text"},
-            "body": {"type": "text"}, "title": {"type": "text"}, "impl": {"type": "text"}
-        });
-        let marked = json!({"p-docs": {"mappings": {
-            "_meta": {"xerj_text": "code"}, "properties": properties.clone()
-        }}});
-        let unmarked = json!({"p-docs": {"mappings": {"properties": properties}}});
-        let args = json!({"query": "How do I extract a gzipped tar archive?"});
-        let (_, _, code) = built(build_search_with_mapping(&args, Some(&marked)));
-        let (_, _, pages) = built(build_search_with_mapping(&args, Some(&unmarked)));
-        let leg = |body: &Value| body["query"]["bool"]["should"][0]["multi_match"].clone();
-        assert_eq!(leg(&code)["query"], json!("extract gzipped tar archive"));
-        assert!(leg(&code)["fields"]
-            .as_array()
-            .unwrap()
-            .contains(&json!("impl")));
-        assert!(!leg(&pages)["fields"]
-            .as_array()
-            .unwrap()
-            .contains(&json!("impl")));
     }
 
     /// A numeric mapping of a code field drops that leg (#1284 via #1601):
@@ -7010,30 +6641,18 @@ mod tests {
             if search_tools.contains(&name) {
                 assert!(prop.is_object(), "{name} must advertise `max_tokens`");
                 let d = prop["description"].as_str().expect("described");
-                // Name how a token is counted, the default and the floor, and
-                // the error exception instead of promising a total cap.
+                // Name the tokenizer, default and floor, and the existing
+                // staleness-warning exception instead of promising a total cap.
                 assert!(
                     d.contains(token_budget::TOKENIZER_NAME),
-                    "{name}: how a token is counted must be named: {d}"
+                    "{name}: the tokenizer must be named: {d}"
                 );
-                assert!(d.contains("bytes / 4"), "{name}: {d}");
-                assert!(d.contains("not a tokenizer"), "{name}: {d}");
-                assert!(d.contains("successful payload"), "{name}: {d}");
-                assert!(d.contains("Errors are outside the budget"), "{name}: {d}");
-                // A text answer is budgeted at a quarter of raw JSON.
-                let text_answer = matches!(name, "xerj_def" | "xerj_search" | "xerj_code_search");
-                let default = if text_answer {
-                    token_budget::DEFAULT_MAX_TOKENS
-                } else {
-                    token_budget::DEFAULT_JSON_MAX_TOKENS
-                };
-                assert_eq!(prop["default"], default, "{name}");
-                assert!(d.contains(&format!("budget is {default}")), "{name}: {d}");
-                assert_eq!(
-                    d.contains("shrinks its passages"),
-                    text_answer,
+                assert!(d.contains("successful search payload"), "{name}: {d}");
+                assert!(
+                    d.contains("staleness hints are outside this budget"),
                     "{name}: {d}"
                 );
+                assert_eq!(prop["default"], token_budget::DEFAULT_MAX_TOKENS);
                 assert!(d.contains("LOCATORS ONLY"), "{name}: {d}");
                 assert!(
                     d.contains(&token_budget::MIN_MAX_TOKENS.to_string()),
@@ -7067,7 +6686,7 @@ mod tests {
                 assert!(d.contains("dropped from the end of the page"), "{d}");
                 assert!(!d.contains("LOCATORS ONLY"), "{d}");
                 assert_eq!(prop["minimum"], token_budget::MIN_MAX_TOKENS);
-                assert_eq!(prop["default"], token_budget::DEFAULT_JSON_MAX_TOKENS);
+                assert_eq!(prop["default"], token_budget::DEFAULT_MAX_TOKENS);
             } else if name == "xerj_hub_ask" {
                 // The hub's own budget (docs/hub-v2-grpc-mcp-notes.md): the
                 // `xerj ask --max-tokens` cap, a SOFT ~4-chars-a-token trim of
@@ -7162,9 +6781,7 @@ mod tests {
             ("xerj_semantic_search", code_corpus_response.as_str()),
             ("xerj_vector_search", code_corpus_response.as_str()),
         ] {
-            // Binding budgets: the response is about 290 tokens at 4 bytes each.
-            assert!(token_budget::count_tokens(engine_text) > 200);
-            for max_tokens in [128usize, 160, 200] {
+            for max_tokens in [48usize, 96, 160] {
                 let out = token_budget::budget_json_response(engine_text, max_tokens);
                 assert!(
                     token_budget::count_tokens(&out) <= max_tokens,
@@ -7410,12 +7027,6 @@ mod tests {
         ] {
             assert!(!instructions.contains(gone), "{gone}: {instructions}");
         }
-        // What it is for and when to call it come first (#L4: a client may
-        // show only the start).
-        assert!(
-            instructions.starts_with("XERJ is a search index over code and documents"),
-            "{instructions}"
-        );
     }
 
     fn tool_body(result: &Value) -> String {
@@ -7564,7 +7175,7 @@ mod tests {
             &ctx,
             &json!({"params": {
                 "name": "xerj_search",
-                "arguments": {"prefix": "project", "format": "json", "query": "retry policy"}
+                "arguments": {"prefix": "project", "query": "retry policy", "verbose": true}
             }}),
         ));
         let requests = server.join().unwrap();
@@ -7606,7 +7217,7 @@ mod tests {
         let result = block_on(call_tool(
             &ctx,
             &json!({"params": {
-                "name": "xerj_search", "arguments": {"prefix": "project", "format": "json", "query": "retry policy"}
+                "name": "xerj_search", "arguments": {"prefix": "project", "query": "retry policy", "verbose": true}
             }}),
         ));
         let requests = server.join().unwrap();
@@ -7682,7 +7293,7 @@ mod tests {
         };
         let msg = json!({
             "params": { "name": "xerj_search", "arguments": {
-                "format": "json", "query": "how does the retry policy work"
+                "query": "how does the retry policy work", "verbose": true
             } }
         });
         let res = block_on(call_tool(&ctx, &msg));
@@ -7711,8 +7322,8 @@ mod tests {
     }
 
     /// #2122: plain-word search on a code index asks for the rerank window and
-    /// returns the implementation ahead of its test file. The test files are
-    /// still in the page.
+    /// returns the implementation ahead of a test file that only barely led.
+    /// The test file is still in the page.
     #[test]
     fn search_tool_demotes_test_paths_on_a_code_index() {
         let listener =
@@ -7728,7 +7339,7 @@ mod tests {
         };
         let msg = json!({
             "params": { "name": "xerj_search", "arguments": {
-                "format": "json", "query": "render the transcript",
+                "query": "render the transcript", "verbose": true,
                 "size": 3
             } }
         });
@@ -7747,15 +7358,12 @@ mod tests {
             .iter()
             .map(|h| h["_source"]["ax_path"].as_str().unwrap())
             .collect();
-        // A question is ordered by `code_rank`: `render` is in the path of
-        // the implementation and of its test, which is demoted behind it;
-        // `tests/contract.rs` holds none of the words and comes last.
         assert_eq!(
             paths,
             vec![
+                "tests/contract.rs",
                 "src/render.tsx",
-                "src/tests/render.test.tsx",
-                "tests/contract.rs"
+                "src/tests/render.test.tsx"
             ]
         );
     }
@@ -7776,7 +7384,7 @@ mod tests {
         };
         let msg = json!({
             "params": { "name": "xerj_search", "arguments": {
-                "format": "json", "query": "how does the retry policy work"
+                "query": "how does the retry policy work", "verbose": true
             } }
         });
         let res = block_on(call_tool(&ctx, &msg));
@@ -7842,7 +7450,7 @@ mod tests {
             &ctx,
             &json!({
                 "params": { "name": "xerj_search", "arguments": {
-                    "format": "json", "query": "render the transcript",
+                    "query": "render the transcript", "verbose": true,
                     "size": 3,
                     "from": 3
                 } }
@@ -8944,87 +8552,6 @@ mod tests {
 
     const EMPTY_PAGE: &str = r#"{"took":1,"hits":{"total":{"value":0,"relation":"eq"},"hits":[]}}"#;
 
-    /// Invalid `xerj_search` / `xerj_def` arguments are refused before any
-    /// node request, the plain-query mapping read included.
-    #[test]
-    fn invalid_search_and_def_arguments_send_no_request() {
-        let clause = json!({"bool": {"must": {"match": {"body": "search"}}}});
-        let search = [
-            json!({"query": "rust", "query_dsl": clause}),
-            json!({"query": clause, "query_dsl": clause}),
-            json!({"query_dsl": "not an object"}),
-            json!({"query": 42}),
-            json!({"query": "rust", "index": "docs", "prefix": "ax"}),
-            json!({"query": "rust", "index": 5}),
-            json!({"query": "rust", "index": true}),
-            json!({"query": "rust", "index": ["docs"]}),
-            json!({"query": "rust", "index": {"name": "docs"}}),
-            json!({"query": "rust", "index": ""}),
-            json!({"query": "rust", "index": "  "}),
-            json!({"query": "rust", "index": "", "prefix": "project"}),
-            json!({"query": "rust", "prefix": ""}),
-            json!({"query": "rust", "prefix": 5}),
-            json!({"query": "rust", "prefix": ["ax"]}),
-            json!({"query_dsl": {"match_all": {}}, "index": ""}),
-            json!({"query_dsl": {"match_all": {}}, "index": 5}),
-            json!({"query": "rust", "format": "yaml"}),
-            json!({"query": "rust", "format": "compact", "_source": ["path"]}),
-            json!({"query": "rust", "format": "text", "judge": true}),
-            json!({"query": "rust", "judge": "yes"}),
-            json!({"query": "rust", "judge": true, "sort": ["_score"]}),
-            json!({"query": "rust", "max_tokens": 1}),
-            json!({"query": "rust", "full": -1}),
-            json!({"query": "rust", "size": "ten"}),
-            json!({"query": "rust", "from": -1}),
-            json!({"query": "rust", "rerank": 42}),
-        ];
-        let def = [
-            json!({}),
-            json!({"symbol": "Cache", "index": 5}),
-            json!({"symbol": "Cache", "index": true}),
-            json!({"symbol": "Cache", "index": ["docs"]}),
-            json!({"symbol": "Cache", "index": ""}),
-            json!({"symbol": "Cache", "index": "  "}),
-            json!({"symbol": "Cache", "index": "", "prefix": "project"}),
-            json!({"symbol": "Cache", "prefix": ""}),
-            json!({"symbol": "Cache", "prefix": true}),
-            json!({"symbol": "Cache", "k": 0}),
-            json!({"symbol": "Cache", "format": "yaml"}),
-            json!({"symbol": "Cache", "max_tokens": 1}),
-            json!({"symbol": "Cache", "full": "all"}),
-            json!({"symbol": "Cache", "index": "docs", "prefix": "ax"}),
-        ];
-        let cases = search
-            .into_iter()
-            .map(|a| ("xerj_search", a))
-            .chain(def.into_iter().map(|a| ("xerj_def", a)));
-        for (tool, args) in cases {
-            let (url, seen) = serve_routes(vec![]);
-            let result = call(&ctx_for(url), tool, args.clone());
-            assert_eq!(result["isError"], true, "{tool} {args}: {result}");
-            let sent = seen.lock().unwrap().clone();
-            assert!(sent.is_empty(), "{tool} {args} sent {sent:?}");
-            if args.get("index").is_some_and(|v| !v.is_null()) && args.get("prefix").is_none() {
-                assert!(
-                    tool_body(&result).contains("`index` must be a non-empty string"),
-                    "{tool} {args}: {result}"
-                );
-            }
-        }
-        // The fake node records requests: a valid plain query reads the mapping.
-        let (url, seen) = serve_routes(vec![]);
-        call(
-            &ctx_for(url),
-            "xerj_search",
-            json!({"query": "rust", "index": "docs"}),
-        );
-        assert!(seen
-            .lock()
-            .unwrap()
-            .iter()
-            .any(|r| r.starts_with("GET /docs/_mapping")));
-    }
-
     #[test]
     fn a_json_string_query_is_read_as_dsl() {
         let mut args = json!({"query": "{\"match_all\":{}}"});
@@ -9089,7 +8616,7 @@ mod tests {
         let result = call(
             &ctx,
             "xerj_search",
-            json!({"prefix": "foo", "format": "json", "query": "retry"}),
+            json!({"prefix": "foo", "query": "retry"}),
         );
         assert_eq!(result["isError"], false, "{result}");
         let body: Value = serde_json::from_str(&tool_body(&result)).unwrap();
@@ -9098,7 +8625,8 @@ mod tests {
         assert!(hint.contains("no index matches foo-*"), "{hint}");
         assert!(hint.contains("prefixes on this node: grp-foo"), "{hint}");
         assert!(hint.contains("closest: grp-foo"), "{hint}");
-        assert!(body["hits"]["hits"].as_array().unwrap().is_empty());
+        // rc.106: the compact reply's `hits` is the entry list itself.
+        assert!(body["hits"].as_array().unwrap().is_empty());
     }
 
     /// #3269 acceptance: a node with no catalog and no index says `none`.
@@ -9109,11 +8637,7 @@ mod tests {
             ("GET /_cat/indices", "[]".to_string()),
         ]);
         let ctx = ctx_for(url);
-        let result = call(
-            &ctx,
-            "xerj_search",
-            json!({"prefix": "nope", "format": "json", "query": "x"}),
-        );
+        let result = call(&ctx, "xerj_search", json!({"prefix": "nope", "query": "x"}));
         let body: Value = serde_json::from_str(&tool_body(&result)).unwrap();
         assert_eq!(body["zero_hits_reason"], "no_index", "{body}");
         let hint = body["zero_hits_hint"].as_str().unwrap();
@@ -9135,7 +8659,7 @@ mod tests {
         let result = call(
             &ctx,
             "xerj_search",
-            json!({"prefix": "sled", "format": "json", "query": "how does the tree flush work"}),
+            json!({"prefix": "sled", "query": "how does the tree flush work"}),
         );
         let body: Value = serde_json::from_str(&tool_body(&result)).unwrap();
         assert_eq!(body["zero_hits_reason"], "no_match", "{body}");
@@ -9175,6 +8699,366 @@ mod tests {
         .to_string()
     }
 
+    /// rc.106: a sentence on a node with a real embedder fuses BM25 and kNN
+    /// by RRF, and the compact reply says so. `settings` / `backend` vary
+    /// the two things that must keep a search on BM25.
+    fn hybrid_case(backend: &str, settings: &str) -> (Value, Vec<String>) {
+        let mapping = r#"{"ax-docs":{"mappings":{"properties":{"body":{"type":"semantic_text"},"title":{"type":"text"}}}}}"#;
+        let bm25 = r#"{"hits":{"total":{"value":3},"hits":[
+            {"_index":"ax-docs","_id":"a","_score":3.0,"_source":{"ax_path":"a.md","line":4}},
+            {"_index":"ax-docs","_id":"b","_score":2.0,"_source":{"ax_path":"b.md","line":5}},
+            {"_index":"ax-docs","_id":"c","_score":1.0,"_source":{"ax_path":"c.md","line":6}}]}}"#;
+        let semantic = r#"{"hits":{"total":{"value":1},"hits":[
+            {"_index":"ax-docs","_id":"c","_score":0.9,"_source":{"ax_path":"c.md","line":6}}]}}"#;
+        let (url, seen) = serve_routes(vec![
+            ("GET /ax-*/_mapping", mapping.to_string()),
+            ("POST /ax-*/_search", bm25.to_string()),
+            ("POST /ax-docs/_search", semantic.to_string()),
+            ("GET /ax-*/_settings", settings.to_string()),
+            ("GET /v1/embedding/identity", identity(backend)),
+        ]);
+        let result = call(
+            &ctx_for(url),
+            "xerj_search",
+            json!({"query": "where does the retry policy back off"}),
+        );
+        assert_eq!(result["isError"], false, "{result}");
+        let body: Value = serde_json::from_str(&tool_body(&result)).unwrap();
+        let requests = seen.lock().unwrap().clone();
+        (body, requests)
+    }
+
+    const NO_PIN: &str = r#"{"ax-docs":{"settings":{"index":{"number_of_shards":"1"}}}}"#;
+
+    #[test]
+    fn a_sentence_on_a_neural_node_runs_hybrid_rrf() {
+        let (body, requests) = hybrid_case("neural", NO_PIN);
+        assert_eq!(body["search"], "hybrid, embedder neural", "{body}");
+        // c is ranked by both legs (1/63 + 1/61) and overtakes a (1/61).
+        let locs: Vec<&str> = body["hits"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|h| h["loc"].as_str().unwrap())
+            .collect();
+        assert_eq!(locs, ["c.md:6", "a.md:4", "b.md:5"], "{body}");
+        assert!(
+            body.get("_xerj").is_none() && body.get("took").is_none(),
+            "{body}"
+        );
+        assert!(requests
+            .iter()
+            .any(|r| r.starts_with("POST /ax-docs/_search")));
+        let semantic = requests
+            .iter()
+            .find(|r| r.starts_with("POST /ax-docs/_search"))
+            .unwrap();
+        assert!(semantic.contains("\"semantic\""), "{semantic}");
+    }
+
+    /// A fixture node that answers each connection on its own thread, so a
+    /// slow route does not hold the others. A route is `(METHOD /path,
+    /// needle, body, delay)`: the first whose key matches and whose needle
+    /// (when given) occurs in the request answers, after `delay` ms.
+    #[allow(clippy::type_complexity)]
+    fn serve_scripted(
+        routes: Vec<(&'static str, Option<&'static str>, String, u64)>,
+    ) -> (String, std::sync::Arc<std::sync::Mutex<Vec<String>>>) {
+        use std::io::{Read, Write};
+        let listener =
+            xerj_common::loopback_test::expect_loopback(std::net::TcpListener::bind("127.0.0.1:0"));
+        let address = listener.local_addr().unwrap();
+        let seen = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+        let log = seen.clone();
+        let routes = std::sync::Arc::new(routes);
+        std::thread::spawn(move || {
+            for sock in listener.incoming() {
+                let Ok(mut sock) = sock else { return };
+                let routes = routes.clone();
+                let log = log.clone();
+                std::thread::spawn(move || {
+                    sock.set_read_timeout(Some(std::time::Duration::from_secs(5)))
+                        .unwrap();
+                    let mut buf = Vec::new();
+                    let mut tmp = [0u8; 8192];
+                    loop {
+                        match sock.read(&mut tmp) {
+                            Ok(0) | Err(_) => break,
+                            Ok(n) => {
+                                buf.extend_from_slice(&tmp[..n]);
+                                let Some(end) = buf.windows(4).position(|w| w == b"\r\n\r\n")
+                                else {
+                                    continue;
+                                };
+                                let headers =
+                                    String::from_utf8_lossy(&buf[..end]).to_ascii_lowercase();
+                                let length = headers
+                                    .lines()
+                                    .find_map(|l| l.strip_prefix("content-length:"))
+                                    .and_then(|v| v.trim().parse::<usize>().ok())
+                                    .unwrap_or(0);
+                                if buf.len() >= end + 4 + length {
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    let request = String::from_utf8_lossy(&buf).into_owned();
+                    let line = request.lines().next().unwrap_or("").to_string();
+                    let mut parts = line.split_whitespace();
+                    let method = parts.next().unwrap_or("");
+                    let target = parts.next().unwrap_or("");
+                    let path = target.split('?').next().unwrap_or("");
+                    let key = format!("{method} {path}");
+                    log.lock().unwrap().push(request.clone());
+                    let found = routes.iter().find(|(route, needle, _, _)| {
+                        key == *route && needle.is_none_or(|n| request.contains(n))
+                    });
+                    let (status, body, delay) = match found {
+                        Some((_, _, body, delay)) => ("200 OK", body.clone(), *delay),
+                        None => ("404 Not Found", r#"{"error":"not found"}"#.to_string(), 0),
+                    };
+                    std::thread::sleep(std::time::Duration::from_millis(delay));
+                    let reply = format!(
+                        "HTTP/1.1 {status}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                        body.len()
+                    );
+                    let _ = sock.write_all(reply.as_bytes());
+                });
+            }
+        });
+        (format!("http://{address}"), seen)
+    }
+
+    /// [`call`] under a prefetch's budget ([`budget::Policy`]).
+    fn call_budgeted(ctx: &Ctx, arguments: Value, deadline_ms: u64) -> (Value, u128) {
+        let policy =
+            budget::Policy::new(std::time::Duration::from_millis(deadline_ms), false, true);
+        let started = std::time::Instant::now();
+        let result = block_on(budget::scope(
+            Some(policy),
+            call_tool(
+                ctx,
+                &json!({"params": {"name": "xerj_search", "arguments": arguments}}),
+            ),
+        ));
+        (result, started.elapsed().as_millis())
+    }
+
+    const SEMANTIC_MAPPING: &str = r#"{"ax-docs":{"mappings":{"properties":{"body":{"type":"semantic_text"},"title":{"type":"text"}}}}}"#;
+    const BM25_ABC: &str = r#"{"hits":{"total":{"value":3},"hits":[
+        {"_index":"ax-docs","_id":"a","_score":3.0,"_source":{"ax_path":"a.md","line":4}},
+        {"_index":"ax-docs","_id":"b","_score":2.0,"_source":{"ax_path":"b.md","line":5}},
+        {"_index":"ax-docs","_id":"c","_score":1.0,"_source":{"ax_path":"c.md","line":6}}]}}"#;
+
+    /// rc.106 lane 16: a semantic-only hit is placed on its file line from
+    /// the text the semantic leg returned. The leg asks for its own field in
+    /// `_source`; no `ids` lookup follows. That lookup was not served from
+    /// the term index: on the XERJ snapshot it walked ax-docs' stored
+    /// documents, 1.3-1.6 s after both legs had answered.
+    #[test]
+    fn a_semantic_only_hit_is_anchored_from_the_leg_without_an_ids_lookup() {
+        // `d` is found by the semantic leg alone; its passage starts on the
+        // third line of a body whose first line is file line 10.
+        let semantic = r#"{"hits":{"total":{"value":1},"hits":[
+            {"_index":"ax-docs","_id":"d","_score":0.9,
+             "_source":{"ax_path":"d.md","start_line":10,"body":"intro\nmore\nretry backs off\n"},
+             "fields":{"_passage":[{"field":"body","ordinal":0,"start_offset":11,"end_offset":26,"text":"retry backs off"}]}}]}}"#;
+        let (url, seen) = serve_scripted(vec![
+            ("GET /ax-*/_mapping", None, SEMANTIC_MAPPING.to_string(), 0),
+            ("POST /ax-*/_search", None, BM25_ABC.to_string(), 0),
+            ("POST /ax-docs/_search", None, semantic.to_string(), 0),
+            ("GET /ax-*/_settings", None, NO_PIN.to_string(), 0),
+            ("GET /v1/embedding/identity", None, identity("neural"), 0),
+        ]);
+        let result = call(
+            &ctx_for(url),
+            "xerj_search",
+            json!({"query": "where does the retry policy back off"}),
+        );
+        assert_eq!(result["isError"], false, "{result}");
+        let body: Value = serde_json::from_str(&tool_body(&result)).unwrap();
+        assert_eq!(body["search"], "hybrid, embedder neural", "{body}");
+        let locs: Vec<&str> = body["hits"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|h| h["loc"].as_str())
+            .collect();
+        assert!(locs.contains(&"d.md:12"), "{body}");
+        let requests = seen.lock().unwrap().clone();
+        let leg = requests
+            .iter()
+            .find(|r| r.starts_with("POST /ax-docs/_search") && r.contains("\"semantic\""))
+            .expect("a semantic leg");
+        let leg_body: Value = serde_json::from_str(leg.split("\r\n\r\n").nth(1).unwrap()).unwrap();
+        assert!(
+            leg_body["_source"]
+                .as_array()
+                .is_some_and(|f| f.iter().any(|v| v == "body")),
+            "{leg_body}"
+        );
+        assert!(
+            !requests.iter().any(|r| r.contains("\"ids\"")),
+            "an ids lookup was sent: {requests:#?}"
+        );
+        // The field asked for only to anchor the hit is not in the reply.
+        assert!(!tool_body(&result).contains("intro"), "{body}");
+    }
+
+    /// rc.106 lane 16: under a prefetch's deadline a semantic leg that has
+    /// not answered is cut, and the reply is the BM25 leg's page, finished
+    /// as a BM25-only search — no second request, no wait past the budget.
+    #[test]
+    fn a_prefetch_deadline_cuts_a_slow_semantic_leg_to_the_bm25_page() {
+        let semantic = r#"{"hits":{"total":{"value":1},"hits":[
+            {"_index":"ax-docs","_id":"c","_score":0.9,"_source":{"ax_path":"c.md","line":6}}]}}"#;
+        let routes = || {
+            vec![
+                ("GET /ax-*/_mapping", None, SEMANTIC_MAPPING.to_string(), 0),
+                ("POST /ax-*/_search", None, BM25_ABC.to_string(), 0),
+                ("POST /ax-docs/_search", None, semantic.to_string(), 3000),
+                ("GET /ax-*/_settings", None, NO_PIN.to_string(), 0),
+                ("GET /v1/embedding/identity", None, identity("neural"), 0),
+            ]
+        };
+        let (url, seen) = serve_scripted(routes());
+        let args = json!({"query": "where does the retry policy back off"});
+        let (result, took) = call_budgeted(&ctx_for(url), args.clone(), 900);
+        assert_eq!(result["isError"], false, "{result}");
+        assert!(took < 2000, "waited {took} ms for a cut leg");
+        let body: Value = serde_json::from_str(&tool_body(&result)).unwrap();
+        assert_eq!(body["search"], "bm25, embedder neural", "{body}");
+        let locs: Vec<&str> = body["hits"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|h| h["loc"].as_str().unwrap())
+            .collect();
+        assert_eq!(locs, ["a.md:4", "b.md:5", "c.md:6"], "{body}");
+        let requests = seen.lock().unwrap().clone();
+        let bm25_requests = requests
+            .iter()
+            .filter(|r| r.starts_with("POST /ax-*/_search") && !r.contains("\"exists\""))
+            .count();
+        assert_eq!(bm25_requests, 1, "{requests:#?}");
+        // An explicit `hybrid` asked for the leg: it is waited for.
+        let (url, _) = serve_scripted(routes());
+        let mut explicit = args;
+        explicit["mode"] = json!("hybrid");
+        let started = std::time::Instant::now();
+        let result = block_on(budget::scope(
+            Some(budget::Policy::new(
+                std::time::Duration::from_millis(900),
+                false,
+                false,
+            )),
+            call_tool(
+                &ctx_for(url),
+                &json!({"params": {"name": "xerj_search", "arguments": explicit}}),
+            ),
+        ));
+        assert!(started.elapsed().as_millis() >= 2900, "{result}");
+        let body: Value = serde_json::from_str(&tool_body(&result)).unwrap();
+        assert_eq!(body["search"], "hybrid, embedder neural", "{body}");
+    }
+
+    /// rc.106 lane 16: the answer-lines read (`deepen`) is cut at a
+    /// prefetch's deadline, and a cut read leaves every entry exactly as the
+    /// search returned it, as if the read had found nothing.
+    #[test]
+    fn a_prefetch_deadline_leaves_entries_untouched_when_the_lines_read_is_late() {
+        let mapping = r#"{"ax-docs":{"mappings":{"properties":{"body":{"type":"text"}}}}}"#;
+        let page = r#"{"hits":{"total":{"value":1},"hits":[
+            {"_index":"ax-docs","_id":"a","_score":3.0,"_source":{"ax_path":"src/a.rs","start_line":1,"body":"fn retry() {}"}}]}}"#;
+        let deep = r#"{"hits":{"total":{"value":1},"hits":[
+            {"_index":"ax-docs","_id":"a#code","_score":1.0,"_source":{"ax_path":"src/a.rs","ax_locator":"code","start_line":1,"end_line":3,"body":"// retry policy\nfn retry() {}\n// backs off"}}]}}"#;
+        let empty = r#"{"hits":{"total":{"value":0},"hits":[]}}"#;
+        let run = |lines_body: &str, delay: u64, deadline: Option<u64>| {
+            let (url, _) = serve_scripted(vec![
+                ("GET /ax-*/_mapping", None, mapping.to_string(), 0),
+                (
+                    "POST /ax-*/_search",
+                    Some("\"exists\""),
+                    lines_body.to_string(),
+                    delay,
+                ),
+                ("POST /ax-*/_search", None, page.to_string(), 0),
+                ("GET /v1/embedding/identity", None, identity("lexical"), 0),
+            ]);
+            let args = json!({"query": "retry"});
+            match deadline {
+                Some(ms) => call_budgeted(&ctx_for(url), args, ms),
+                None => {
+                    let started = std::time::Instant::now();
+                    let r = call(&ctx_for(url), "xerj_search", args);
+                    (r, started.elapsed().as_millis())
+                }
+            }
+        };
+        let (nothing_read, _) = run(empty, 0, None);
+        let (read, _) = run(deep, 0, None);
+        assert_ne!(
+            tool_body(&read),
+            tool_body(&nothing_read),
+            "the read changes the reply"
+        );
+        let (late, took) = run(deep, 3000, Some(900));
+        assert!(took < 2000, "waited {took} ms for a cut read");
+        assert_eq!(tool_body(&late), tool_body(&nothing_read));
+    }
+
+    /// rc.106 lane 16: a prefetch prints no hints, so under its budget none
+    /// is computed — the unindexed-files catalog probe a few-hit search
+    /// sends is not sent.
+    #[test]
+    fn a_prefetch_sends_no_hint_requests() {
+        let mapping = r#"{"ax-docs":{"mappings":{"properties":{"body":{"type":"text"}}}}}"#;
+        let page = r#"{"hits":{"total":{"value":1},"hits":[
+            {"_index":"ax-docs","_id":"a","_score":3.0,"_source":{"ax_path":"a.md","line":4}}]}}"#;
+        let routes = || {
+            vec![
+                ("GET /ax-*/_mapping", None, mapping.to_string(), 0),
+                ("POST /ax-*/_search", None, page.to_string(), 0),
+                ("GET /v1/embedding/identity", None, identity("lexical"), 0),
+            ]
+        };
+        let probe = |requests: &[String]| requests.iter().any(|r| r.contains("\"skipped\""));
+        let (url, seen) = serve_scripted(routes());
+        call(&ctx_for(url), "xerj_search", json!({"query": "retry"}));
+        assert!(
+            probe(&seen.lock().unwrap()),
+            "the probe runs on an unbudgeted search"
+        );
+        let (url, seen) = serve_scripted(routes());
+        let (result, _) = call_budgeted(&ctx_for(url), json!({"query": "retry"}), 3000);
+        assert_eq!(result["isError"], false, "{result}");
+        assert!(!probe(&seen.lock().unwrap()), "{:#?}", seen.lock().unwrap());
+    }
+
+    #[test]
+    fn lexical_vectors_never_take_the_semantic_leg() {
+        // A lexical node: BM25, and the reply names the embedder.
+        let (body, requests) = hybrid_case("lexical", NO_PIN);
+        assert_eq!(body["search"], "bm25, embedder lexical", "{body}");
+        assert!(!requests
+            .iter()
+            .any(|r| r.starts_with("POST /ax-docs/_search")));
+        assert!(body["hints"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|h| h["code"] == "lexical_embedder"));
+        // A neural node, but the index is pinned to lexical vectors.
+        let pinned = r#"{"ax-docs":{"settings":{"index":{"xerj_embedding_backend":"lexical"}}}}"#;
+        let (body, requests) = hybrid_case("neural", pinned);
+        assert_eq!(body["search"], "bm25, embedder neural", "{body}");
+        assert!(!requests
+            .iter()
+            .any(|r| r.starts_with("POST /ax-docs/_search")));
+        assert_eq!(body["hits"][0]["loc"], "a.md:4");
+    }
+
     /// #2513: a question on a lexical node says so, with the node's mode.
     #[test]
     fn a_question_on_a_lexical_node_names_the_embedder_and_hints_once() {
@@ -9187,7 +9071,7 @@ mod tests {
         let result = call(
             &ctx,
             "xerj_search",
-            json!({"index": "docs", "format": "json", "query": "when is a worktree path allowed"}),
+            json!({"index": "docs", "query": "when is a worktree path allowed", "verbose": true}),
         );
         assert_eq!(result["isError"], false, "{result}");
         let body: Value = serde_json::from_str(&tool_body(&result)).unwrap();
@@ -9202,48 +9086,12 @@ mod tests {
         assert!(reason.contains("keyword search"), "{reason}");
         assert!(reason.contains("--embed-mode neural"), "{reason}");
         assert_eq!(body["hits"]["total"]["value"], 1);
-        // The identity read follows the search; it never replaces it. It
-        // names the searched index (rc.106): an index keeps the embedder it
-        // was built with, whatever a new index on the node would get.
+        // The identity read follows the search; it never replaces it.
         let requests = seen.lock().unwrap().clone();
         assert!(requests.iter().any(|r| r.starts_with("POST /docs/_search")));
         assert!(requests
             .iter()
-            .any(|r| r.starts_with("GET /v1/embedding/identity?index=docs ")));
-    }
-
-    /// rc.106: `xerj_search` with a prefix asks about the indexes it
-    /// searched, and the semantic tool about its `index`.
-    #[test]
-    fn the_identity_read_names_the_searched_indexes() {
-        let page = r#"{"hits":{"total":{"value":0},"hits":[]}}"#;
-        let (url, seen) = serve_routes(vec![
-            ("POST /proj-*/_search", page.to_string()),
-            ("POST /docs/_search", page.to_string()),
-            ("GET /v1/embedding/identity", identity("neural")),
-        ]);
-        let ctx = ctx_for(url);
-        call(
-            &ctx,
-            "xerj_search",
-            json!({"prefix": "proj", "format": "json", "query": "where is the cache built"}),
-        );
-        let args = json!({"index": "docs", "field": "body", "query": "rolling back"});
-        call(&ctx, "xerj_semantic_search", args);
-        let requests = seen.lock().unwrap().clone();
-        let reads: Vec<&str> = requests
-            .iter()
-            .filter_map(|r| r.lines().next())
-            .filter(|l| l.starts_with("GET /v1/embedding/identity"))
-            .collect();
-        assert_eq!(
-            reads,
-            [
-                "GET /v1/embedding/identity?index=proj-* HTTP/1.1",
-                "GET /v1/embedding/identity?index=docs HTTP/1.1"
-            ],
-            "{requests:?}"
-        );
+            .any(|r| r.starts_with("GET /v1/embedding/identity")));
     }
 
     /// An identifier is a lookup: the mode is reported, the hint is not.
@@ -9257,7 +9105,7 @@ mod tests {
         let result = call(
             &ctx_for(url),
             "xerj_search",
-            json!({"index": "docs", "format": "json", "query": "parse_config"}),
+            json!({"index": "docs", "query": "parse_config", "verbose": true}),
         );
         let body: Value = serde_json::from_str(&tool_body(&result)).unwrap();
         assert_eq!(body["_xerj"]["embed_mode"], "lexical", "{body}");

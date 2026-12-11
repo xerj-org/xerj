@@ -45,9 +45,8 @@ new binary, then restart Claude Code; owned hook groups are updated in place.
   private journal. Opting in authorizes these automatic runs (`--max-minutes 0`);
   the subprocess has a shared 60-second dry-run/index deadline. The private
   `last-estimate.txt` records the dry-run output. No model is downloaded by the
-  indexer. Server-side memory embedding uses the embedder the memory index
-  recorded: from rc.106 the node's built-in neural model for a new index when
-  it can load it, otherwise lexical hashing, not neural understanding.
+  indexer. Server-side memory embedding follows the node's configured mode;
+  the default is lexical hashing, not neural understanding.
 - After indexing, the last four main-conversation text turns are excerpted
   into one `/_memory/<namespace>` entry per session. Archive filename/line and
   message ID accompany each excerpt. Repeated events reconcile and upsert the

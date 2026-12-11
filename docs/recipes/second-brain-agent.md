@@ -49,16 +49,13 @@ reaches the agent verbatim. Point it at the URL the CLI printed:
   "mcpServers": {
     "xerj": {
       "command": "xerj-mcp",
-      "args": ["--tools", "all"],
       "env": { "XERJ_URL": "http://localhost:9337" }
     }
   }
 }
 ```
 
-`--tools all` lists the four `xerj_brain_*` tools; the default `tools/list`
-shows 10 tools and leaves them out (they still answer a call). Secured server?
-Add `"XERJ_AUTH": "ApiKey <key>"` (the key a CLI-booted server
+Secured server? Add `"XERJ_AUTH": "ApiKey <key>"` (the key a CLI-booted server
 uses lives at `<data-dir>/admin.key`).
 
 The brain surface is four tools on top of XERJ's six search/memory tools:

@@ -93,7 +93,7 @@ pub fn note(
         None => format!(
             "neural ingest: {subject}. The embedding rate was not measured on this process, so \
              no time estimate is printed. Neural embedding is CPU-bound and much slower than the \
-             lexical embedder. {sticky}"
+             default lexical embedder. {sticky}"
         ),
     };
     Some(body)

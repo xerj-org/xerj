@@ -17,6 +17,7 @@ const ENVELOPE_KEYS: &[&str] = &[
     "size",
     "max_tokens",
     "include_vectors",
+    "verbose",
 ];
 
 pub const MAX_INPUT_BYTES: usize = 1024 * 1024;
@@ -33,7 +34,7 @@ pub(crate) const BATCH_TIME_BUDGET_MS: u64 = 25_000;
 pub(crate) fn spec() -> Value {
     json!({
         "name":"xerj_batch_search",
-        "description": "Search 1..50 IDs or questions in one call, in input order. Shares the CLI xerj batch-search adapter. Each result has its zero-based position, optional caller key, and status hits, abstain (only a complete empty search), or error. Hits carry citations: index/id plus file/line or record locator when available. This retrieves evidence, not generated answers or calibrated confidence. Use identifier plus an explicitly keyword-mapped field for exact IDs; query takes plain text or an ES query clause. One bad item never discards its siblings; identical inputs remain separate. The batch shares one 25 s time budget; an item it does not reach fails alone as search_incomplete. Uses one _msearch request, plus at most one mapping read; a response over 32 MiB is retried in halves, and an item still over it alone fails alone. Omitted or null max_tokens defaults to 4000 and caps the entire successful JSON response, a token counted as 4 UTF-8 bytes (an estimate of model tokens, not a tokenizer). Budgeting removes raw hit bodies, then extra hits, retaining each item's status and at least one citation per matched item. If that minimum cannot fit, returns an actionable tool error, never truncated JSON or a false abstention. Errors are not truncated.",
+        "description": "Run 1..50 identifier lookups or questions in one call (one _msearch), results in input order. Each result has its position, optional key, and status hits, abstain (an empty search) or error. Default hits are compact: `loc` (path:line) and a numbered snippet, one per file; `verbose: true` returns each hit's citation and raw hit. Exact IDs: identifier plus a keyword-mapped field. One bad item never fails its siblings; the batch shares one 25 s budget and an item it does not reach fails alone as search_incomplete. max_tokens (default 8000 UAX #29 words) caps the whole response and keeps every item's status.",
         "inputSchema":{
             "type":"object", "additionalProperties":false,
             "properties":{
@@ -53,7 +54,8 @@ pub(crate) fn spec() -> Value {
                 "prefix":{"type":"string","description":"Autoindex prefix, e.g. project searches project-*. Cannot combine with index."},
                 "size":{"type":"integer","minimum":1,"maximum":50,"default":3,"description":"Maximum hits per item."},
                 "include_vectors":vectors::arg_schema(),
-                "max_tokens":{"type":"integer","minimum":32,"default":token_budget::DEFAULT_JSON_MAX_TOKENS,"description":format!("Whole-response budget; a token is counted as {}; minimum 32. Omitted or null defaults to 4000; pass a larger integer for more. A successful response NEVER exceeds it. Preserves ordered item outcomes and at least one citation per matched item, removing raw bodies first. Refuses if that minimum cannot fit; split the batch or increase the budget. Errors are outside this budget.", token_budget::TOKENIZER_NAME)}
+                "verbose":crate::compact::verbose_schema(),
+                "max_tokens":{"type":"integer","minimum":32,"default":token_budget::DEFAULT_MAX_TOKENS,"description":format!("Whole-response budget counted with {} (not BPE or a byte cap); minimum 32. Omitted or null defaults to 8000 words; pass a larger integer for more. A successful response NEVER exceeds it. Preserves ordered item outcomes and at least one citation per matched item, removing raw bodies first. Refuses if that minimum cannot fit; split the batch or increase the budget. Errors are outside this budget.", token_budget::TOKENIZER_NAME)}
             },"required":["queries"]
         }
     })
@@ -126,12 +128,19 @@ pub(super) struct Batch<'a> {
     limit: Option<usize>,
     items: &'a [Value],
     include_vectors: bool,
+    verbose: bool,
 }
 
 pub(super) fn envelope(args: &Value) -> Result<Batch<'_>, String> {
     known_keys(args, ENVELOPE_KEYS)?;
     if args.to_string().len() > MAX_INPUT_BYTES {
         return Err("batch input exceeds 1 MiB; split it into smaller batches".into());
+    }
+    if args
+        .get("index")
+        .is_some_and(|v| !v.is_string() && !v.is_null())
+    {
+        return Err("`index` must be a string".into());
     }
     let index = search_index(args)?;
     let queries = args
@@ -148,12 +157,14 @@ pub(super) fn envelope(args: &Value) -> Result<Batch<'_>, String> {
     };
     let budget = token_budget::opt_max_tokens(args)?;
     let include_vectors = vectors::opt_include_vectors(args)?;
+    let verbose = crate::compact::opt_verbose(args)?;
     Ok(Batch {
         index,
         size,
         limit: budget,
         items: queries,
         include_vectors,
+        verbose,
     })
 }
 
@@ -191,6 +202,7 @@ fn item_body(
     index: &str,
     size: usize,
     mapping: Option<&Value>,
+    verbose: bool,
 ) -> Result<Value, String> {
     if item.get("identifier").is_some() {
         let field = text(item, "field")?;
@@ -212,16 +224,19 @@ fn item_body(
         return Ok(json!({"query":{"term":{(field):item["identifier"]}},"size":size}));
     }
     // #3272: the item's own `_source`, else the whole source (vectors are
-    // dropped from the response unless `include_vectors`).
-    let source = item
-        .get("_source")
-        .filter(|v| !v.is_null())
-        .cloned()
-        .unwrap_or(json!(true));
-    let args = json!({"index":index,"query":item["query"],"size":size,"_source":source});
+    // dropped from the response unless `include_vectors`). rc.106: a compact
+    // reply needs only the citation fields `xerj_search` projects.
+    let mut args = json!({"index":index,"query":item["query"],"size":size});
+    match item.get("_source").filter(|v| !v.is_null()) {
+        Some(source) => args["_source"] = source.clone(),
+        None if verbose => args["_source"] = json!(true),
+        None => {}
+    }
     let (_, _, body) = build_search_with_mapping(&args, mapping)?;
     let mut body = body.expect("search builder always supplies a body");
-    if crate::plain_search_demotes_test_paths(&args, mapping) {
+    // A compact reply collapses hits by file, so it fetches the wider window
+    // too and cuts to `size` files afterwards.
+    if !verbose || crate::plain_search_demotes_test_paths(&args, mapping) {
         body["size"] = json!(xerj_autoindex::search::search_fetch_size(size));
     }
     Ok(body)
@@ -376,6 +391,27 @@ fn item_result(
     base
 }
 
+/// rc.106: an item's `{citation, hit}` list as compact entries, one per
+/// file, at most `size` (see `crate::compact`).
+fn compact_item(mut result: Value, item: &Value, size: usize) -> Value {
+    let Some(entries) = result.get("hits").and_then(Value::as_array) else {
+        return result;
+    };
+    let raw: Vec<Value> = entries
+        .iter()
+        .filter_map(|e| e.get("hit").cloned())
+        .collect();
+    let query = item.get("query").and_then(Value::as_str).unwrap_or("");
+    let terms = xerj_common::xccode::passage::match_query_terms(query);
+    result["hits"] = json!(crate::compact::collapse_hits(&raw, &terms, size));
+    if let Some(obj) = result.as_object_mut() {
+        if obj.get("hits_omitted") == Some(&json!(0)) {
+            obj.remove("hits_omitted");
+        }
+    }
+    result
+}
+
 /// Why one `_msearch` round trip failed. Only an oversized body is worth
 /// retrying smaller; every other failure belongs to the whole request.
 enum MsearchError {
@@ -489,22 +525,23 @@ fn budget(mut response: Value, limit: Option<usize>) -> Result<String, String> {
             .as_array()
             .map_or(0, Vec::len);
         for j in (0..len).rev() {
-            if let Some(hit) = response["results"][i]["hits"][j]
-                .as_object_mut()
-                .unwrap()
-                .remove("hit")
-            {
-                // Count just the removed subtree rather than serializing a
-                // 32 MiB response once for every hit. That estimate rounds
-                // per subtree, so the crossing is measured on the whole
-                // response before it is trusted.
-                used = used.saturating_sub(count(&json!({"hit":hit})));
+            // The raw `hit` (verbose) or the compact snippet fields; the
+            // citation (`citation`, or compact `loc` / `id` / `def`) stays.
+            for key in ["hit", "lines", "text", "also"] {
+                if let Some(body) = response["results"][i]["hits"][j]
+                    .as_object_mut()
+                    .unwrap()
+                    .remove(key)
+                {
+                    // JSON punctuation separates fields into word boundaries.
+                    // Count just the removed subtree rather than serializing a
+                    // 32 MiB response once for every hit. Final serialization
+                    // is checked.
+                    used = used.saturating_sub(count(&json!({ key: body })));
+                }
             }
             if used <= limit {
-                used = count(&response);
-                if used <= limit {
-                    return checked_budget(&response, limit);
-                }
+                return checked_budget(&response, limit);
             }
         }
     }
@@ -522,15 +559,12 @@ fn budget(mut response: Value, limit: Option<usize>) -> Result<String, String> {
             let omitted = response["results"][i]["hits_omitted"].as_u64().unwrap_or(0);
             response["results"][i]["hits_omitted"] = json!(omitted + 1);
             if used <= limit {
-                used = count(&response);
-                if used <= limit {
-                    return checked_budget(&response, limit);
-                }
+                return checked_budget(&response, limit);
             }
         }
     }
     let minimum = token_budget::count_tokens(&response.to_string());
-    Err(format!("max_tokens {limit} cannot preserve every item outcome and one citation per matched item; this response needs at least {minimum} tokens (4 bytes each). Increase max_tokens or split the batch. Nothing was written."))
+    Err(format!("max_tokens {limit} cannot preserve every item outcome and one citation per matched item; this response needs at least {minimum} UAX #29 words. Increase max_tokens or split the batch. Nothing was written."))
 }
 
 fn checked_budget(response: &Value, limit: usize) -> Result<String, String> {
@@ -549,6 +583,7 @@ pub(crate) async fn execute(ctx: &Ctx, args: &Value) -> Result<String, String> {
         limit,
         items,
         include_vectors,
+        verbose,
     } = envelope(args)?;
     // #2497: a bare string item is shorthand for {"query": <string>}.
     // #3272: an item `query` string that is a JSON object is the clause.
@@ -589,7 +624,7 @@ pub(crate) async fn execute(ctx: &Ctx, args: &Value) -> Result<String, String> {
     for (i, item) in items.iter().enumerate() {
         let built = validation[i]
             .clone()
-            .and_then(|()| item_body(item, &index, size, mapping.as_ref()));
+            .and_then(|()| item_body(item, &index, size, mapping.as_ref(), verbose));
         match built {
             Ok(body) => {
                 entries.push(format!("{}\n{}\n", json!({"index":index}), body));
@@ -608,13 +643,25 @@ pub(crate) async fn execute(ctx: &Ctx, args: &Value) -> Result<String, String> {
             Ok(responses) => {
                 for (i, response) in pending.into_iter().zip(responses) {
                     results[i] = match response {
-                        Ok(response) => item_result(
+                        Ok(response) if verbose => item_result(
                             results[i].clone(),
                             response,
                             &items[i],
                             size,
                             mapping.as_ref(),
                             include_vectors,
+                        ),
+                        Ok(response) => compact_item(
+                            item_result(
+                                results[i].clone(),
+                                response,
+                                &items[i],
+                                xerj_autoindex::search::search_fetch_size(size),
+                                mapping.as_ref(),
+                                include_vectors,
+                            ),
+                            &items[i],
+                            size,
                         ),
                         Err(message) => failed(
                             results[i].clone(),

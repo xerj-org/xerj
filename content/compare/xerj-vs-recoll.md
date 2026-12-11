@@ -102,11 +102,11 @@ The node answers the Elasticsearch REST API. A `match_phrase` query and a filter
 
 An agent reads that map first. It then names a real index and a real field in the query.
 
-`xerj mcp` is a stdio MCP server in the same binary. It serves 25 tools against a local node. By default `tools/list` shows 10 of them, and `--tools all` lists the rest. Agent memory lives in the engine under `/_memory/{namespace}`.
+`xerj mcp` is a stdio MCP server in the same binary. It serves 25 tools against a node you already started. Agent memory lives in the engine under `/_memory/{namespace}`.
 
 XERJ is single-node. There is no replication and no failover. The index is as durable as the one host it lives on.
 
-From rc.106 a new index gets the built-in neural model when the node can load it. An older index uses lexical feature hashing, not a neural model.
+The default embedder is lexical feature hashing, not a neural model. Neural retrieval is opt-in through `--embed-mode neural`.
 
 ## Capabilities, side by side
 
@@ -157,7 +157,7 @@ Choose Elasticsearch instead when the documents must live on more than one host.
 
 Choose XERJ when the caller is a program. An agent that speaks HTTP or MCP needs no wrapper and no subprocess protocol.
 
-`xerj mcp` serves 25 tools. By default `tools/list` shows 10 of them, and `--tools all` lists the rest. A coding agent can start the node itself.
+`xerj mcp` serves 25 tools. A coding agent can start the node itself.
 
 Choose XERJ when the folder is mixed. Format detection reads content, not the file extension. A CSV file with the wrong file extension still lands in a typed dataset.
 

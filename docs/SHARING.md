@@ -358,10 +358,9 @@ every request it makes goes to the node itself.
    pasted over another one changes only the fragment; the page listens for that.
 4. It learns the mapping and searches: the `hybrid` query (BM25 fused with the
    node's embedder) where the index has a `semantic_text` field, `multi_match`
-   over the text fields otherwise. It says which on the page. What hybrid adds
-   depends on the index's embedder: on an index built before rc.106, or on an
-   offline node, that is lexical feature hashing, so hybrid there is not
-   "semantic AI": it ranks by word and sub-word overlap. A hybrid hit that contains none of the
+   over the text fields otherwise. It says which on the page. The default
+   embedder is lexical feature hashing, so hybrid here is not "semantic AI": it
+   ranks by word and sub-word overlap. A hybrid hit that contains none of the
    query's words is labelled as ranked by vector similarity, and when no listed
    hit contains them the page says "No document contains …" before the list.
 5. It shows the expiry, a read-only notice, and a sign-out that clears

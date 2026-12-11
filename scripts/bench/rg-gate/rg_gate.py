@@ -170,54 +170,12 @@ class Reply:
             self.shown[path].append(text)
 
 
-ANSWER_HEAD_RE = re.compile(r'^─── (?P<loc>\S+)(?P<rest>.*)$')
-ALSO_IN_HEAD_RE = re.compile(r'\(also ((?::\d+ ?)+)\)')
-
-
-def parse_answer(text, root):
-    """The rc.106 main text answer (MCP `xerj_search`, `xerj prefetch` after its label, and
-    `xerj search`): blocks headed `─── path:line [kind] (also :N :M)` with the passage under
-    them (indented in `xerj search`; a file the rg floor added shows `N: text` lines), then
-    `also: path:line path:line` (files past the passages) and a count line."""
-    r = Reply()
-    cur = None
-    for l in text.splitlines():
-        m = ANSWER_HEAD_RE.match(l.strip())
-        if m:
-            p, ln = split_loc(m.group('loc'))
-            cur = norm(p, root)
-            r.add(cur, ln)
-            a = ALSO_IN_HEAD_RE.search(m.group('rest'))
-            if a:
-                for n in re.findall(r':(\d+)', a.group(1)):
-                    r.add(cur, int(n))
-            continue
-        if l.startswith('also: '):
-            cur = None
-            for loc in l[len('also: '):].split():
-                p, ln = split_loc(loc)
-                r.add(norm(p, root), ln)
-            continue
-        if cur is None or not l.strip() or l.strip() == '…':
-            continue
-        if re.match(r'^\d+ (file|result|definition)', l):
-            cur = None
-            continue
-        n = NUM_RE.match(l)
-        if n:
-            r.add(cur, int(n.group(1)), n.group(2))
-        else:
-            r.add(cur, text=l.strip())
-    return r
-
-
 def parse_mcp(text, root):
     r = Reply()
     try:
         v = json.loads(text)
     except Exception:
-        # rc.106 main answers a plain query in text (#3873).
-        return parse_answer(text, root)
+        return r
     if not isinstance(v, dict):
         return r
     hits = v.get('hits')
@@ -436,8 +394,7 @@ def run_cmd_arm(items, a, env, kind, roots):
         ms = int((time.time() - t0) * 1000)
         text = text.rstrip('\n')
         root = roots[it['scenario']]
-        parse = parse_answer if '\n─── ' in '\n' + text else parse_text
-        res.append(score(it, parse(text, root), root, len(text.encode()), ms, err))
+        res.append(score(it, parse_text(text, root), root, len(text.encode()), ms, err))
         if a.raw is not None:
             a.raw.append((kind, it, text))
     return res

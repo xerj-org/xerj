@@ -297,7 +297,7 @@
     # default install stays binary-only. Same fail-closed rule as the binary.
     if ($WithModel) {
       $modelAsset = "xerj-model-bundle-v1-$tag.tar.gz"
-      Write-Step "downloading model bundle $modelAsset... (about 354 MiB)"
+      Write-Step "downloading model bundle $modelAsset... (about 460 MiB)"
       try {
         Get-Resumable -Uri "$base/$modelAsset" -OutFile (Join-Path $tmp $modelAsset)
       } catch {

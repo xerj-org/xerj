@@ -102,7 +102,7 @@ Meilisearch has its own search API, which is smaller and quicker to learn for a 
 
 Meilisearch merges its two result sets with a `semanticRatio` that defaults to 0.5, giving each side equal weight. XERJ fuses with Reciprocal Rank Fusion or with a weighted linear sum inside one query.
 
-The disclosure that matters more than either mechanism is which embedder the index runs. From rc.106 a new index gets the built-in neural model, on the CPU, when the node can load it. An older index uses lexical feature hashing, so it has no meaning-based signal to fuse and cannot connect synonyms.
+The disclosure that matters more than either mechanism: the XERJ default embedder is lexical feature hashing, not neural. On the default path there is no meaning-based signal to fuse, and connecting synonyms needs `--embed-mode neural`, which is opt-in and CPU-only.
 
 ## Where Meilisearch has a lead nobody should hide
 
@@ -136,7 +136,7 @@ Choose Meilisearch when you want a managed plan. XERJ has none.
 
 Choose XERJ when the corpus is a folder on a disk and nobody has built a pipeline for it. One command turns mixed formats into typed indices.
 
-Choose XERJ when the caller is an agent rather than a person. The same binary also holds namespaced agent memory and an MCP server that serves 25 tools. By default `tools/list` shows 10 of them, and `--tools all` lists the rest.
+Choose XERJ when the caller is an agent rather than a person. The same binary also holds namespaced agent memory and an MCP server that serves 25 tools.
 
 Choose XERJ when the files hold shapes Meilisearch never accepts. A SQLite database, a hostile CSV with a decimal comma and a folder of DOCX contracts all qualify.
 

@@ -594,6 +594,11 @@ pub struct EmbeddingExecutionIdentity {
     pub ingest_probe_passages: Option<u32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ingest_probe_millis: Option<u64>,
+    /// True when semantic `_passage` responses include `line_offset` (the
+    /// zero-based line index of `start_offset`), letting clients anchor
+    /// semantic passages without fetching the full stored field text.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub passage_line_offset: bool,
 }
 
 // ── Clustering types ─────────────────────────────────────────────────────────
@@ -5176,16 +5181,6 @@ impl Engine {
             }
             _ => self.embedding_execution_identity(),
         }
-    }
-
-    /// The identity of an embedding configuration an index already resolved
-    /// (see [`crate::Index::semantic_embedder`]): its `mode` is concrete, so
-    /// this never takes the `auto` path and never loads a model for it.
-    pub fn embedding_execution_identity_of(
-        &self,
-        cfg: &xerj_common::config::EmbeddingConfig,
-    ) -> Result<EmbeddingExecutionIdentity> {
-        crate::index::embedding_execution_identity(cfg)
     }
 
     /// Sum of every open index's live memtable footprint, in bytes. This is

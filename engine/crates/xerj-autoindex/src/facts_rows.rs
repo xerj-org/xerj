@@ -487,10 +487,12 @@ impl FactsClient {
         if ty == "xerj_query_not_enabled" {
             bail!("xerj_query_not_enabled: {reason}");
         }
-        if status.as_u16() == 404 {
+        if status.as_u16() == 404
+            || (status.as_u16() == 400 && ty == "invalid_index_name_exception")
+        {
             bail!(
-                "the node at {} does not serve /_facts (XERJ Query-1 needs rc.101 or later, \
-                 started with --facts-model-dir <DIR>)",
+                "the node at {} does not serve /_facts (XERJ Query-1 requires a release binary \
+                 rc.101 or later, started with --facts-model-dir <DIR>)",
                 self.base
             );
         }

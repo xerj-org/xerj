@@ -587,27 +587,9 @@ fn dataset_mapping_body(dataset: &PlanDataset, extra: &[infer::FieldSpec]) -> Va
         }
     }
     if let Some(analyzer) = &dataset.text_analyzer {
-        // `code_stem` is a name of the plan, not of the engine: it is sent
-        // as a `custom` analyzer of built-in parts.
-        let default = if analyzer == infer::CODE_STEM_TEXT_ANALYZER {
-            infer::code_stem_analyzer_definition()
-        } else {
-            json!({"type": analyzer})
-        };
         create_body["settings"] = json!({"analysis": {"analyzer": {
-            "default": default
+            "default": {"type": analyzer}
         }}});
-        // A dataset analyzed as code says so in its mapping, which `xerj
-        // search` and `xerj_search` already read: a plain-words question is
-        // then shaped for code there. A tldr-style folder of pages with a few
-        // scripts is not analyzed as code and keeps the prose query.
-        if analyzer == infer::CODE_STEM_TEXT_ANALYZER || analyzer == infer::CODE_TEXT_ANALYZER {
-            create_body["mappings"]["_meta"] = json!({
-                xerj_common::code_query::CODE_TEXT_META_KEY:
-                    xerj_common::code_query::CODE_TEXT_META_VALUE,
-                xerj_common::code_query::CODE_TEXT_ANALYZER_META_KEY: analyzer
-            });
-        }
     }
     // #1093: autoindex PUTs an explicit full schema, so a lookup naming a
     // field outside it is a mistake, not a dynamic-mapping probe — the exact
@@ -5474,74 +5456,6 @@ mod phase_a_grouping_tests {
         );
     }
 
-    /// End to end through the real planner and the create body: by default a
-    /// dataset that is mostly code (by bytes) gets `code_stem` and the
-    /// code-text marker `xerj search` reads, and a folder of pages with one
-    /// small script in it keeps the prose election and no marker.
-    #[test]
-    fn default_code_analyzer_follows_the_code_share_of_the_dataset() {
-        let marker = |plan: &Plan| -> Vec<Option<Value>> {
-            plan.datasets
-                .iter()
-                .map(|d| dataset_create_body(d).pointer("/mappings/_meta").cloned())
-                .collect()
-        };
-
-        let code = tempfile::tempdir().unwrap();
-        for name in ["server.c", "worker.c", "queue.c"] {
-            std::fs::write(code.path().join(name), CODE).unwrap();
-        }
-        std::fs::write(code.path().join("README.md"), PROSE).unwrap();
-        let plan = plan_for(code.path());
-        assert_eq!(
-            plan.datasets
-                .iter()
-                .map(|d| d.text_analyzer.as_deref())
-                .collect::<Vec<_>>(),
-            vec![Some(infer::CODE_STEM_TEXT_ANALYZER)],
-            "{:?}",
-            plan.datasets
-        );
-        assert_eq!(
-            dataset_create_body(&plan.datasets[0])["settings"]["analysis"]["analyzer"]["default"],
-            infer::code_stem_analyzer_definition()
-        );
-        assert_eq!(
-            marker(&plan),
-            vec![Some(json!({
-                xerj_common::code_query::CODE_TEXT_META_KEY:
-                    xerj_common::code_query::CODE_TEXT_META_VALUE,
-                xerj_common::code_query::CODE_TEXT_ANALYZER_META_KEY: infer::CODE_STEM_TEXT_ANALYZER
-            }))]
-        );
-
-        let pages = tempfile::tempdir().unwrap();
-        for name in ["tar.md", "gzip.md", "chmod.md", "chown.md", "crontab.md"] {
-            std::fs::write(
-                pages.path().join(name),
-                format!("{PROSE}\n{PROSE}\nSee the {name} page for every option.\n"),
-            )
-            .unwrap();
-        }
-        std::fs::write(pages.path().join("build.c"), CODE).unwrap();
-        let plan = plan_for(pages.path());
-        assert!(!plan.datasets.is_empty());
-        for dataset in &plan.datasets {
-            assert!(
-                !matches!(
-                    dataset.text_analyzer.as_deref(),
-                    Some(infer::CODE_STEM_TEXT_ANALYZER | infer::CODE_TEXT_ANALYZER)
-                ),
-                "a mostly-prose dataset must keep the prose election: {dataset:?}"
-            );
-        }
-        assert!(
-            marker(&plan).iter().all(Option::is_none),
-            "{:?}",
-            marker(&plan)
-        );
-    }
-
     /// #1504: desk-phone syslog (`<PRI>Mon dd hh:mm:ss host tag[pid]: msg`)
     /// used to plan as `txt-prose`, so timestamp, host and severity were not
     /// fields and the stemmer kept the stop word `is`. It plans as `logs`
@@ -6455,22 +6369,10 @@ fn build_phase_a(
         // #1198: `--code-analyzer code` overrides it for a dataset holding any
         // file the sniffer routed to the code extractor. Per-file family, not
         // `c.family`: a docs cluster is labelled `Family::Code` whatever it holds.
-        //
-        // The default (`auto`) needs half the dataset's bytes to be code: a
-        // folder of pages or mail with a few scripts is analyzed as prose.
-        let is_code = |m: usize| matches!(file_meta[m], Some((Family::Code, _)));
-        let code_bytes: u64 = c
+        let has_code = c
             .members
             .iter()
-            .filter(|&&m| is_code(m))
-            .map(|&m| files[m].size)
-            .sum();
-        let total_bytes: u64 = c.members.iter().map(|&m| files[m].size).sum();
-        let code_members = infer::CodeMembers::of_bytes(
-            code_bytes,
-            total_bytes,
-            c.members.iter().any(|&m| is_code(m)),
-        );
+            .any(|&m| matches!(file_meta[m], Some((Family::Code, _))));
         // A pure log cluster (not a docs cluster a log file was demoted
         // into). `c.family` is the cluster's own family; docs clusters are
         // labelled `Family::Code` by `dataset::cluster`.
@@ -6478,7 +6380,7 @@ fn build_phase_a(
         let text_analyzer = infer::elect_dataset_analyzer(
             &specs,
             &c.fields,
-            code_members,
+            has_code,
             cfg.code_analyzer,
             log_dataset,
         )
@@ -6587,6 +6489,15 @@ of `path`, `start_line` and `end_line` locates records this version writes. On a
 older index also request `ax_path` and `line`. Unchanged files are not rewritten \
 until the next republish or `--fresh`.";
 
+/// Give a staged record the locator names a client asks for (#2351).
+///
+/// `ax_path` stays the provenance field. `path` is filled with `rel` when
+/// the record has none. A code or SQL symbol stores only the file name in
+/// `path`; when that name is the basename of `rel`, it becomes `rel`, the
+/// same string as `ax_path`. Any other `path` — a log line's
+/// `/uploads/fw.bin`, a CSV column — is left as the source wrote it.
+/// A numeric `line` is copied into a missing `start_line`, and into a
+/// missing `end_line`. Values the extractor already set are not overwritten.
 /// Title a source file's text documents (`code`, and the `code@<line>`
 /// sections of a long file) with the repo-relative path instead of the bare
 /// file name.
@@ -6604,15 +6515,6 @@ pub(crate) fn title_code_text_with_path(fields: &mut Map<String, Value>, locator
     }
 }
 
-/// Give a staged record the locator names a client asks for (#2351).
-///
-/// `ax_path` stays the provenance field. `path` is filled with `rel` when
-/// the record has none. A code or SQL symbol stores only the file name in
-/// `path`; when that name is the basename of `rel`, it becomes `rel`, the
-/// same string as `ax_path`. Any other `path` — a log line's
-/// `/uploads/fw.bin`, a CSV column — is left as the source wrote it.
-/// A numeric `line` is copied into a missing `start_line`, and into a
-/// missing `end_line`. Values the extractor already set are not overwritten.
 pub(crate) fn align_hit_locators(fields: &mut Map<String, Value>, rel: &str) {
     let base = rel.rsplit(['/', '\\']).next().unwrap_or(rel);
     let symbol = fields.get("line").is_some_and(|v| v.is_number())
@@ -9493,18 +9395,9 @@ fn legacy_rebuild_argv(cfg: &IndexCfg, state_dir: &Path, prefix: &str) -> Vec<St
         argv.push("--label".to_owned());
         argv.push(label.to_string_lossy().into_owned());
     }
-    // `auto` is the default and is not spelled out; the other two shape the
-    // index and must survive a rebuild.
-    match cfg.code_analyzer {
-        infer::CodeAnalyzer::Auto => {}
-        infer::CodeAnalyzer::Standard => {
-            argv.push("--code-analyzer".to_owned());
-            argv.push("standard".to_owned());
-        }
-        infer::CodeAnalyzer::Code => {
-            argv.push("--code-analyzer".to_owned());
-            argv.push(infer::CODE_TEXT_ANALYZER.to_owned());
-        }
+    if cfg.code_analyzer == infer::CodeAnalyzer::Code {
+        argv.push("--code-analyzer".to_owned());
+        argv.push(infer::CODE_TEXT_ANALYZER.to_owned());
     }
     argv
 }
@@ -12145,11 +12038,10 @@ fn run_index_report_inner(
     // defers its vectors, no bulk waits for the model, so the bulks go out at
     // the keyword-ingest size and concurrency. Read from the node, not assumed:
     // an index an earlier run created inline keeps embedding inline.
-    if in_process_embedding
-        && es.defers_vectors()
-        && all_vectors_deferred(&es, &semantic_dataset_indices(&plan))
-    {
-        in_process_embedding = false;
+    if in_process_embedding && es.defers_vectors() {
+        if all_vectors_deferred(&es, &semantic_dataset_indices(&plan)) {
+            in_process_embedding = false;
+        }
     }
     let (pipe_cut, pipe_docs) = neural_bulk_window(in_process_embedding, cfg.bulk_mb, bulk_cut);
     let pipe_es = match neural_bulk_policy(in_process_embedding, cfg.bulk_timeout_secs) {
@@ -17010,34 +16902,7 @@ mod stem_default_tests {
             "{body}"
         );
         let undeclaring = dataset_create_body(&dataset("code", None));
-        assert_eq!(
-            body["mappings"]["properties"],
-            undeclaring["mappings"]["properties"]
-        );
-        // The code-text marker `xerj search` reads rides `_meta`, beside the
-        // properties and outside the identities below.
-        assert_eq!(
-            body["mappings"]["_meta"],
-            json!({
-                xerj_common::code_query::CODE_TEXT_META_KEY:
-                    xerj_common::code_query::CODE_TEXT_META_VALUE,
-                xerj_common::code_query::CODE_TEXT_ANALYZER_META_KEY: infer::CODE_TEXT_ANALYZER
-            })
-        );
-        // The query side reads the analyzer name back: `code` keeps an
-        // identifier whole under `standard`, `code_stem` under `stemmer`.
-        let whole = |body: &serde_json::Value| {
-            xerj_common::code_query::whole_identifier(
-                &json!({"p-code": {"mappings": body["mappings"].clone()}}),
-            )
-            .map(|w| w.analyzer)
-        };
-        assert_eq!(whole(&body), Some("standard"));
-        let code_stem = dataset_create_body(&dataset("code", Some(infer::CODE_STEM_TEXT_ANALYZER)));
-        assert_eq!(whole(&code_stem), Some(infer::STEMMING_TEXT_ANALYZER));
-        assert!(undeclaring["mappings"].get("_meta").is_none());
-        let stemmer = dataset_create_body(&dataset("prose", Some(infer::STEMMING_TEXT_ANALYZER)));
-        assert!(stemmer["mappings"].get("_meta").is_none(), "{stemmer}");
+        assert_eq!(body["mappings"], undeclaring["mappings"]);
 
         let mut plan = Plan {
             datasets: vec![dataset("code", None)],

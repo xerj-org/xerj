@@ -182,11 +182,10 @@ trigrams) so the demo needs no model download and cosine similarity is meaningfu
 > character n-grams (so `service`/`services`, `prefer`/`prefers` land near each
 > other), but it does not know that "car" ≈ "automobile". For real semantic recall
 > you pass vectors from your own model (OpenAI/Cohere/a local model) — the store and
-> recall calls are byte-for-byte the same. XERJ's own `semantic_text` embedding
-> depends on the memory index: from rc.106 a new one gets the built-in neural
-> model when the node can load it, and an index built earlier, or on an offline
-> node, stays lexical. The memory API also takes *your* vectors, so quality can
-> be your choice.
+> recall calls are byte-for-byte the same. XERJ's own built-in `semantic_text`
+> embedder is likewise lexical unless you configure an external `/v1/embeddings`
+> endpoint; the memory API deliberately takes *your* vectors so quality is your
+> choice.
 
 ```python
 #!/usr/bin/env python3

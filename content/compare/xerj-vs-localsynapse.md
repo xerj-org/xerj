@@ -112,7 +112,7 @@ LocalSynapse documents an MCP server over stdio that opens no network port, with
 
 XERJ answers over the Elasticsearch REST API. An agent writes the query DSL it already knows: `match_phrase`, `terms`, `range`, aggregations and `_source` narrowing.
 
-`xerj mcp` serves 25 tools over stdio on top of that (22 in a build with no hub key), and `/_memory/{ns}` gives an agent namespaced memory in the engine. By default `tools/list` shows 10 of them, and `--tools all` lists the rest.
+`xerj mcp` serves 25 tools over stdio on top of that (22 in a build with no hub key), and `/_memory/{ns}` gives an agent namespaced memory in the engine.
 
 Pick the surface that matches your caller. A small tool list is easier for a simple agent, and a query language is more useful for one that asks precise questions.
 
@@ -120,7 +120,7 @@ Pick the surface that matches your caller. A small tool list is easier for a sim
 
 LocalSynapse combines full-text BM25 with a local embedder, BGE-M3 running through ONNX Runtime on the CPU. It stores its index in a local SQLite database.
 
-XERJ ranks with BM25 and can fuse a vector clause with Reciprocal Rank Fusion or a weighted linear sum. From rc.106 a new index embeds with the built-in neural model, on the CPU, when the node can load it. An older index uses lexical feature hashing, which carries no meaning-based signal.
+XERJ ranks with BM25 and can fuse a vector clause with Reciprocal Rank Fusion or a weighted linear sum. The difference is the default: the XERJ default embedder is lexical feature hashing rather than neural, so the shipped default carries no meaning-based signal. Neural embeddings are opt-in through `--embed-mode neural`, and they are CPU-only.
 
 On a paraphrased question, a product that ships a neural embedder by default has the advantage. That was not measured here, and the mechanism is enough to say it.
 

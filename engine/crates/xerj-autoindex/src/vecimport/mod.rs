@@ -507,8 +507,9 @@ pub fn run(cfg: &VecImportCfg) -> Result<Report> {
     let limit = cfg.limit;
     let start_cursor = state.cursor.clone();
     let already = state.imported;
-    let reader =
-        xerj_common::thread_spawn::try_spawn_returning("xerj-vecimport-reader", move || {
+    let reader = xerj_common::thread_spawn::try_spawn_returning(
+        "xerj-vecimport-reader",
+        move || {
             let mut cursor = start_cursor;
             let mut read: u64 = already;
             loop {
@@ -531,9 +532,10 @@ pub fn run(cfg: &VecImportCfg) -> Result<Report> {
                 }
             }
             src
-        })
-        .map_err(|f| f.error)
-        .context("could not start vector import reader thread")?;
+        },
+    )
+    .map_err(|f| f.error)
+    .context("could not start vector import reader thread")?;
 
     let started = Instant::now();
     let mut res = Reservoir::new(cfg.verify);
@@ -562,49 +564,46 @@ pub fn run(cfg: &VecImportCfg) -> Result<Report> {
         let jpath = jpath.clone();
         let count = info.count;
         let progress_secs = cfg.progress_secs;
-        match xerj_common::thread_spawn::try_spawn_returning(
-            "xerj-vecimport-writer",
-            move || loop {
-                let job = { work_rx.lock().unwrap().recv() };
-                let Ok((seq, body, n, next)) = job else { break };
-                if wm.lock().unwrap().failed.is_some() {
+        match xerj_common::thread_spawn::try_spawn_returning("xerj-vecimport-writer", move || loop {
+            let job = { work_rx.lock().unwrap().recv() };
+            let Ok((seq, body, n, next)) = job else { break };
+            if wm.lock().unwrap().failed.is_some() {
+                break;
+            }
+            let outcome = es.bulk(body);
+            let mut w = wm.lock().unwrap();
+            match outcome {
+                Err(e) => {
+                    w.failed.get_or_insert(format!("{e:#}"));
                     break;
                 }
-                let outcome = es.bulk(body);
-                let mut w = wm.lock().unwrap();
-                match outcome {
-                    Err(e) => {
-                        w.failed.get_or_insert(format!("{e:#}"));
-                        break;
-                    }
-                    Ok(o) if o.server_errors > 0 => {
-                        w.failed.get_or_insert(format!(
+                Ok(o) if o.server_errors > 0 => {
+                    w.failed.get_or_insert(format!(
                         "XERJ refused {} item(s) for a server-side reason ({}); the journal points \
                          at the last contiguous acknowledged batch, re-run to resume",
                         o.server_errors,
                         o.first_server_error.unwrap_or_default()
                     ));
+                    break;
+                }
+                Ok(o) => {
+                    if o.item_errors > 0 {
+                        eprintln!(
+                            "warning: {} point(s) refused in a batch: {}",
+                            o.item_errors,
+                            o.first_error.unwrap_or_default()
+                        );
+                    }
+                    w.refused += o.item_errors;
+                    w.done.insert(seq, (n as u64, next));
+                    if let Err(e) = w.advance(&jpath) {
+                        w.failed.get_or_insert(format!("{e:#}"));
                         break;
                     }
-                    Ok(o) => {
-                        if o.item_errors > 0 {
-                            eprintln!(
-                                "warning: {} point(s) refused in a batch: {}",
-                                o.item_errors,
-                                o.first_error.unwrap_or_default()
-                            );
-                        }
-                        w.refused += o.item_errors;
-                        w.done.insert(seq, (n as u64, next));
-                        if let Err(e) = w.advance(&jpath) {
-                            w.failed.get_or_insert(format!("{e:#}"));
-                            break;
-                        }
-                        w.progress(started, count, progress_secs);
-                    }
+                    w.progress(started, count, progress_secs);
                 }
-            },
-        ) {
+            }
+        }) {
             Ok(w) => writers.push(w),
             Err(f) if i == 0 => {
                 drop(f.job);

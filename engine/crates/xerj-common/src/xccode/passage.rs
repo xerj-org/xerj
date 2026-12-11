@@ -128,12 +128,21 @@ pub fn symbol_passage(
     if terms.is_empty() {
         return None;
     }
+    let base = src
+        .get("start_line")
+        .and_then(Value::as_i64)
+        .filter(|&n| n > 0)
+        .unwrap_or(1);
     // (distinct terms covered, score, name, kind, line, text)
     let mut best: Option<(usize, i64, String, String, i64, String)> = None;
     for (name, kind, start, end) in spans {
-        let lo = (start - 1).max(0) as usize;
+        let rel_start = start - base;
+        if rel_start < 0 || rel_start as usize >= lines.len() {
+            continue;
+        }
+        let lo = rel_start as usize;
         let hi = end
-            .map(|e| e as usize)
+            .map(|e| (e - base + 1).max(0) as usize)
             .unwrap_or(lines.len())
             .min(lines.len());
         if hi <= lo {
@@ -1254,5 +1263,22 @@ the the the the";
         let raw = r#"{"hits":{"hits":[]}}"#;
         assert_eq!(annotate_search_response(raw, "slot"), raw);
         assert_eq!(annotate_search_response("not json", "slot"), "not json");
+    }
+
+    #[test]
+    fn symbol_passage_offsets_by_section_start_line() {
+        let body = "line_140\nline_141\nline_142\nline_143\npub fn target_fn() {\n    let polish = true;\n}\n";
+        let src = json!({
+            "start_line": 140,
+            "symbols": [
+                {"name": "earlier", "kind": "fn", "line": 10, "end_line": 15},
+                {"name": "target_fn", "kind": "fn", "line": 144, "end_line": 146}
+            ]
+        });
+        let (text, label) = symbol_passage(body, &src, "target_fn polish", 400)
+            .expect("chunked symbol passage must resolve");
+        assert!(text.contains("pub fn target_fn()"), "{text}");
+        assert!(text.contains("let polish = true;"), "{text}");
+        assert_eq!(label, "fn target_fn @ line 144");
     }
 }

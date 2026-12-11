@@ -27,6 +27,11 @@ cat queries.json | xerj batch-search --input -
 ```
 
 For MCP, call `xerj_batch_search` with that JSON object as `arguments`.
+Since rc.106 the MCP tool's hits are compact by default: one entry per file with
+`loc` (`path:line`, or `id` as `index/id` for a record without a path), a short
+numbered snippet in `lines`, `def` for a definition and `also` for other matched
+lines. Pass `"verbose": true` for the `citation` + `hit` shape described below;
+the CLI always prints that shape.
 `XERJ_URL`, `XERJ_AUTH`, explicit `--url`/`--auth` and loopback admin-key discovery
 work as for `xerj mcp`. The node must already be running. `prefix` can replace
 `index`; combining both is an error. With neither, the target is `ax-*`.
@@ -53,10 +58,10 @@ An unreadable mapping fails exact-ID items; plain text retains the established
 search-query fallback. Exact ID fields must be flat and keyword-mapped wherever
 present, with indexing enabled. Nested fields are outside this first version.
 
-`max_tokens` defaults to 4,000 when omitted or null, for both MCP and
+`max_tokens` defaults to 8,000 when omitted or null, for both MCP and
 `xerj batch-search`. Pass a larger integer to request more. It caps the entire
-successful response JSON, counting a token as 4 UTF-8 bytes, the same counter
-as the other MCP search tools. This is an estimate, **not a tokenizer**.
+successful response JSON, using the
+same UAX #29 word counter as the other MCP search tools. This is **not BPE**.
 If binding, the adapter removes raw `hit` bodies starting at later items,
 then extra hits; it retains every item outcome and at least one citation per
 matched item. `hits_omitted` counts omitted hits, and `_token_budget` names the

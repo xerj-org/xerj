@@ -285,7 +285,7 @@ mod pinecone_mock {
                             continue;
                         }
                         let i: usize = id[1..].parse().unwrap();
-                        m.insert(id.clone(), json!({"id": id, "values": vec_of(i), "metadata": {"n": i, "even": i.is_multiple_of(2)}}));
+                        m.insert(id.clone(), json!({"id": id, "values": vec_of(i), "metadata": {"n": i, "even": i % 2 == 0}}));
                     }
                     (200, json!({"vectors": m}))
                 } else if path == "/query" {
@@ -365,10 +365,9 @@ mod pinecone_mock {
     #[test]
     fn pinecone_end_to_end_run_imports_and_verifies_against_mock_xerj() {
         let pc_addr = serve();
-        let stored = std::sync::Arc::new(std::sync::Mutex::new(std::collections::BTreeMap::<
-            String,
-            Vec<f32>,
-        >::new()));
+        let stored = std::sync::Arc::new(std::sync::Mutex::new(
+            std::collections::BTreeMap::<String, Vec<f32>>::new(),
+        ));
         let stored_srv = std::sync::Arc::clone(&stored);
         let l = TcpListener::bind("127.0.0.1:0").unwrap();
         let xerj_addr = format!("http://{}", l.local_addr().unwrap());
@@ -521,7 +520,7 @@ mod pgvector_wire_mock {
     }
 
     fn ready() -> Vec<u8> {
-        pg_msg(b'Z', b"I")
+        pg_msg(b'Z', &[b'I'])
     }
 
     fn cmd_complete(tag: &str) -> Vec<u8> {
@@ -659,9 +658,7 @@ mod pgvector_wire_mock {
                         Some(r#"{"id":2,"emb":[0,1,0],"tag":"b"}"#),
                     ]));
                     out.extend(cmd_complete("SELECT 2"));
-                } else if sql.contains("row_to_json")
-                    && sql.contains("WHERE t.\"id\" > '2'::text::integer")
-                {
+                } else if sql.contains("row_to_json") && sql.contains("WHERE t.\"id\" > '2'::text::integer") {
                     out.extend(row_desc(&[("k", 25), ("v", 25), ("j", 25)]));
                     out.extend(data_row(&[
                         Some("10"),

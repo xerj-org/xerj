@@ -20466,9 +20466,11 @@ impl Index {
             mapped.truncate(k);
             return mapped;
         };
+        let doc_id_refs: Vec<&str> = mapped.iter().map(|(doc_id, _)| doc_id.as_str()).collect();
+        let fetched = self.get_documents_uncounted(&doc_id_refs).await;
         let mut rescored = Vec::with_capacity(mapped.len());
-        for (doc_id, _) in &mapped {
-            let exact = match self.get_document_uncounted(doc_id).await {
+        for ((doc_id, _), doc) in mapped.iter().zip(fetched) {
+            let exact = match doc {
                 Ok(Some(source)) => extract_numeric_vector(&source, &field)
                     .filter(|vector| vector.len() == query_vector.len())
                     .map(|vector| exact_hnsw_distance(metric, query_vector, &vector)),
@@ -21073,17 +21075,23 @@ impl Index {
         // fetch consults the version map first and returns None for
         // tombstoned ids.
         let chunk_field = format!("{field}_chunks");
+        let remaining = deadline.saturating_duration_since(std::time::Instant::now());
+        if remaining.is_zero() {
+            return None;
+        }
+        let doc_id_refs: Vec<&str> = doc_ids.iter().map(String::as_str).collect();
+        let fetched =
+            match tokio::time::timeout(remaining, self.get_documents_uncounted(&doc_id_refs)).await
+            {
+                Ok(docs) => docs,
+                Err(_) => return None,
+            };
         let mut scored: Vec<(String, f32, Value, Option<u32>)> = Vec::with_capacity(doc_ids.len());
-        for doc_id in doc_ids {
-            let remaining = deadline.saturating_duration_since(std::time::Instant::now());
-            if remaining.is_zero() {
-                return None;
-            }
-            let src =
-                match tokio::time::timeout(remaining, self.get_document_uncounted(&doc_id)).await {
-                    Ok(Ok(Some(source))) => source,
-                    _ => return None,
-                };
+        for (doc_id, doc) in doc_ids.into_iter().zip(fetched) {
+            let src = match doc {
+                Ok(Some(source)) => source,
+                _ => return None,
+            };
             // Multi-chunk semantic docs score by best passage in brute —
             // single-vector rescore would diverge, so hand the request back.
             if get_field_value(&src, &chunk_field).is_some() {
@@ -21400,17 +21408,23 @@ impl Index {
 
         // ── Hydrate the top-k from stored docs ────────────────────────
         let chunk_field = format!("{field}_chunks");
+        let remaining = deadline.saturating_duration_since(std::time::Instant::now());
+        if remaining.is_zero() {
+            return None;
+        }
+        let doc_id_refs: Vec<&str> = ranked.iter().map(|(_, doc_id)| doc_id.as_str()).collect();
+        let fetched =
+            match tokio::time::timeout(remaining, self.get_documents_uncounted(&doc_id_refs)).await
+            {
+                Ok(docs) => docs,
+                Err(_) => return None,
+            };
         let mut scored: Vec<(String, f32, Value, Option<u32>)> = Vec::with_capacity(ranked.len());
-        for (score, doc_id) in ranked {
-            let remaining = deadline.saturating_duration_since(std::time::Instant::now());
-            if remaining.is_zero() {
-                return None;
-            }
-            let src =
-                match tokio::time::timeout(remaining, self.get_document_uncounted(&doc_id)).await {
-                    Ok(Ok(Some(source))) => source,
-                    _ => return None,
-                };
+        for ((score, doc_id), doc) in ranked.into_iter().zip(fetched) {
+            let src = match doc {
+                Ok(Some(source)) => source,
+                _ => return None,
+            };
             // A chunked doc must be scored by its best passage, not the
             // pooled codes — same bail as `run_knn_hnsw`.
             if get_field_value(&src, &chunk_field).is_some() {
@@ -34794,24 +34808,6 @@ impl Index {
     /// The facts deliberately carry NO vector count: the engine exposes no
     /// per-field vector count on any stats surface, and a number it cannot
     /// back must not exist (the honest-claims rule binds UIs, not just docs).
-    /// rc.106: the embedder this index's `semantic_text` fields run, and the
-    /// configuration that names it, or `None` when the index has no
-    /// `semantic_text` field. Read from the index's own embedder, not from
-    /// the node's `auto`: an index recorded `lexical` under rc.105 (or pinned
-    /// with `index.xerj_embedding_backend`) answers `lexical` on a node whose
-    /// new indexes get the neural model. Never loads a model.
-    pub async fn semantic_embedder(
-        &self,
-    ) -> Option<(&'static str, xerj_common::config::EmbeddingConfig)> {
-        if !schema_has_embeddings(&self.schema.read().await.schema.fields) {
-            return None;
-        }
-        let backend = self.embedder.read().await.backend_name();
-        let mut cfg = self.embedding_config.clone();
-        cfg.mode = backend.to_string();
-        Some((backend, cfg))
-    }
-
     pub async fn semantic_field_facts(&self, field: &str) -> Option<SemanticFieldFacts> {
         let guard = self.schema.read().await;
         let resolved = resolve_field_alias(&guard.schema, field);
@@ -34874,18 +34870,10 @@ impl Index {
         self.validate_mapping_analyzers(&fields)?;
         let mut schema = self.schema.write().await;
         let current = schema.clone();
-        let needed = schema_needs_embedder(&current.schema.fields);
-        let embedded = schema_has_embeddings(&current.schema.fields);
-        let needs = needed || schema_needs_embedder(&fields);
-        let embeds = embedded || schema_has_embeddings(&fields);
-        // An index with no embedder until now, or a vector-only index that
-        // kept the lexical embedder under `auto` (`make_embedder_for`) and
-        // gains its first semantic field: that field embeds with what `auto`
-        // resolves to, the backend the identity check below records.
-        let activates_embedder = (needs && !needed)
-            || (embeds && !embedded && vector_only_schema_stays_lexical(&self.embedding_config));
+        let activates_embedder =
+            schema_needs_embedder(&fields) && !schema_needs_embedder(&current.schema.fields);
         let activated = if activates_embedder {
-            Some(make_embedder_for(needs, embeds, &self.embedding_config)?)
+            Some(make_embedder(&self.embedding_config)?)
         } else {
             None
         };
@@ -49180,6 +49168,7 @@ pub(crate) fn embedding_execution_identity(
         ingest_probe_bytes: probe.map(|probe| probe.bytes),
         ingest_probe_passages: probe.map(|probe| probe.passages),
         ingest_probe_millis: probe.map(|probe| probe.millis),
+        passage_line_offset: true,
     })
 }
 
@@ -49278,28 +49267,7 @@ pub fn auto_prefers_neural(cfg: &xerj_common::config::EmbeddingConfig) -> bool {
 /// `--embed-mode neural` does at startup); the outcome is kept for the life
 /// of the process. A node that never builds a semantic index never loads it.
 pub fn auto_resolves_to_neural(cfg: &xerj_common::config::EmbeddingConfig) -> bool {
-    note_auto_embedder_decision();
     auto_prefers_neural(cfg) && auto_neural_model_ready(cfg)
-}
-
-thread_local! {
-    static AUTO_EMBEDDER_DECISIONS: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
-}
-
-/// How many times this thread reached the `auto` embedder decision, the step
-/// that loads the neural model on a node whose `auto` prefers it
-/// ([`auto_resolves_to_neural`] and the semantic branch of
-/// `resolve_index_embedding`). Counted in every build, with or without the
-/// `neural` feature, so a test can prove a request never got that far
-/// without loading a model: a create or mapping update with no
-/// `semantic_text` field must leave it unchanged. Per thread, so tests
-/// running side by side do not see each other's requests.
-pub fn auto_embedder_decisions_on_this_thread() -> u64 {
-    AUTO_EMBEDDER_DECISIONS.with(std::cell::Cell::get)
-}
-
-fn note_auto_embedder_decision() {
-    AUTO_EMBEDDER_DECISIONS.with(|count| count.set(count.get() + 1));
 }
 
 /// Load the neural model for `auto` once per process. On failure (offline, a
@@ -49307,7 +49275,6 @@ fn note_auto_embedder_decision() {
 /// rest of this process and say so; nothing that already has vectors changes.
 fn auto_neural_model_ready(cfg: &xerj_common::config::EmbeddingConfig) -> bool {
     static READY: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    note_auto_embedder_decision();
     *READY.get_or_init(|| {
         let mut neural = cfg.clone();
         neural.mode = "neural".to_string();
@@ -49381,11 +49348,11 @@ pub(crate) fn resolve_index_embedding(
             Some(v.trim().to_string())
         }
         Some(other) => {
-            return Err(EngineError::Common(xerj_common::XerjError::embedding(
-                format!(
+            return Err(EngineError::Common(
+                xerj_common::XerjError::invalid_mapping(format!(
                     "index.xerj_embedding_backend must be \"lexical\" or \"neural\", got {other}"
-                ),
-            )));
+                )),
+            ));
         }
     };
     let mut out = cfg.clone();
@@ -50887,44 +50854,6 @@ mod embedding_identity_tests {
             .to_string();
         assert!(error.contains("readable FP32 model"), "{error}");
     }
-
-    /// rc.106: vector fields with no semantic field embed nothing at ingest
-    /// (the vectors come with the documents). Under `auto` such a schema
-    /// gets the lexical embedder in every build, as through rc.105, without
-    /// reaching the `auto` decision that loads the neural model, so creating
-    /// or opening a `dense_vector` index never loads it. A semantic schema
-    /// still reaches the decision, and an endpoint keeps the proxy.
-    #[test]
-    fn a_vector_only_schema_never_reaches_the_auto_embedder() {
-        let models = tempfile::tempdir().unwrap();
-        let prefers_neural = xerj_common::config::EmbeddingConfig {
-            local_model_dir: models.path().to_string_lossy().into_owned(),
-            ..auto_neural_cfg()
-        };
-        let mut vectors = Schema::empty();
-        vectors
-            .add_field(FieldConfig::new("v", FieldType::Vector))
-            .unwrap();
-        let before = auto_embedder_decisions_on_this_thread();
-        let embedder = make_embedder_for_schema(&vectors, &prefers_neural).unwrap();
-        assert!(!embedder.is_active(), "{}", embedder.describe());
-        assert_eq!(auto_embedder_decisions_on_this_thread(), before);
-
-        // The decision itself is counted whether or not this build can load
-        // the model; without the preference it stops before any load.
-        let historical = xerj_common::config::EmbeddingConfig::default();
-        let mut semantic = semantic_schema();
-        semantic.fields[0].options.dimensions = Some(384);
-        make_embedder_for_schema(&semantic, &historical).unwrap();
-        assert!(auto_embedder_decisions_on_this_thread() > before);
-
-        let with_endpoint = xerj_common::config::EmbeddingConfig {
-            default_endpoint: "http://127.0.0.1:9/v1".into(),
-            ..auto_neural_cfg()
-        };
-        let proxy = make_embedder_for_schema(&vectors, &with_endpoint).unwrap();
-        assert!(proxy.is_active(), "{}", proxy.describe());
-    }
 }
 
 fn make_embedder(cfg: &xerj_common::config::EmbeddingConfig) -> Result<xerj_ai::Embedder> {
@@ -50992,39 +50921,11 @@ fn make_embedder_for_schema(
     schema: &Schema,
     cfg: &xerj_common::config::EmbeddingConfig,
 ) -> Result<xerj_ai::Embedder> {
-    make_embedder_for(
-        schema_needs_embedder(&schema.fields),
-        schema_has_embeddings(&schema.fields),
-        cfg,
-    )
-}
-
-/// The embedder of a schema that `needs` one (a semantic field, or a
-/// `dense_vector` / chunk field) and `embeds` (has a semantic field).
-///
-/// A schema with vector fields but no semantic field embeds nothing at
-/// ingest: its vectors come with the documents. Under `auto` with no
-/// endpoint it gets the lexical embedder in every build, as through rc.105,
-/// so creating such an index, or opening one at startup, never loads the
-/// neural model that rc.106's `auto` gives new semantic indexes. Its first
-/// semantic field decides again (`Index::add_fields`).
-fn make_embedder_for(
-    needs: bool,
-    embeds: bool,
-    cfg: &xerj_common::config::EmbeddingConfig,
-) -> Result<xerj_ai::Embedder> {
-    if !needs || (!embeds && vector_only_schema_stays_lexical(cfg)) {
-        return Ok(xerj_ai::Embedder::lexical());
+    if schema_needs_embedder(&schema.fields) {
+        make_embedder(cfg)
+    } else {
+        Ok(xerj_ai::Embedder::lexical())
     }
-    make_embedder(cfg)
-}
-
-/// `true` when [`make_embedder`] would reach the `auto` decision: the mode is
-/// `auto` and no endpoint is set (the same test `make_embedder` makes, so
-/// the answer for a vector-only schema is the lexical embedder it gave such
-/// a schema before rc.106).
-fn vector_only_schema_stays_lexical(cfg: &xerj_common::config::EmbeddingConfig) -> bool {
-    embedding_mode_is_auto(cfg) && cfg.default_endpoint.is_empty()
 }
 
 #[cfg(feature = "onnx-experimental")]
@@ -52567,6 +52468,7 @@ fn passage_match_from_source(
     let page = passage_page_from_source(source);
     let (start_usize, end_usize) = refine_code_passage(source, field, text, start_usize, end_usize)
         .unwrap_or((start_usize, end_usize));
+    let line_offset = Some(text[..start_usize].bytes().filter(|&b| b == b'\n').count() as u32);
     Some(PassageMatch {
         field: field.to_string(),
         ordinal,
@@ -52574,6 +52476,7 @@ fn passage_match_from_source(
         end_offset: end_usize as u64,
         text: text[start_usize..end_usize].to_string(),
         page,
+        line_offset,
     })
 }
 
@@ -53105,6 +53008,7 @@ fn apply_lexical_passages(hits: Vec<Hit>, query: &QueryNode) -> Vec<Hit> {
                                 end_offset: end as u64,
                                 text: text[start..end].to_string(),
                                 page: None,
+                                line_offset: None,
                             },
                         ));
                     }
@@ -68379,21 +68283,20 @@ fn multi_match_field_is_mapped(
     false
 }
 
-/// Is `q` a single-field `match`, term-level or phrase leaf whose field is
-/// UNMAPPED in this index (no schema field anywhere on its dotted prefix
-/// chain, by the same rule as [`multi_match_field_is_mapped`])?
+/// Is `q` a single-field term-level or phrase leaf whose field is UNMAPPED
+/// in this index (no schema field anywhere on its dotted prefix chain, by
+/// the same rule as [`multi_match_field_is_mapped`])?
 ///
-/// Such a leaf matches no document (ES rewrites a `match` on an unmapped
-/// field to `MatchNoDocsQuery` too), so the FTS projection may skip it as a
-/// `should` child. A `match` on `defs` sent across a code index and a
-/// 100,000-row data index without that field took ~400 ms (the data index's
-/// stored scan) against ~3 ms for the same clause as a `match_phrase`; the
-/// deepen read's `should: [match body]` across a prefix hit the same scan on
-/// every data index without `body`.
-/// Declines (returns `false`) when the index has no schema fields at all —
-/// an unmapped index keeps the stored-doc scan, as before — and for every
-/// other node shape. (`range` / `exists` on an unmapped field project to an
-/// empty leaf in any position instead, see the projection.)
+/// Such a leaf matches no document, so the FTS projection may skip it as a
+/// `should` child. Declines (returns `false`) when the index has no schema
+/// fields at all — an unmapped index keeps the stored-doc scan, as before —
+/// and for every other node shape. (`range` / `exists` on an unmapped field
+/// project to an empty leaf in any position instead, see the projection.)
+///
+/// A single-field `match` is included: the deepen read sends
+/// `should: [match body]` across every index of a prefix, and on a data
+/// index without `body` the projected term named a field the segment has no
+/// postings for, so the segment fell to the stored-doc scan.
 fn should_leaf_targets_unmapped_field(
     q: &QueryNode,
     text_fields: &[String],
@@ -68403,9 +68306,9 @@ fn should_leaf_targets_unmapped_field(
         return false;
     }
     let field = match q {
-        QueryNode::Match { field, .. }
-        | QueryNode::Term { field, .. }
+        QueryNode::Term { field, .. }
         | QueryNode::Terms { field, .. }
+        | QueryNode::Match { field, .. }
         | QueryNode::MatchPhrase { field, .. }
         | QueryNode::MatchPhrasePrefix { field, .. }
         | QueryNode::Prefix { field, .. }
@@ -74468,21 +74371,11 @@ mod fts_projection_tests {
             must_not: vec![],
             minimum_should_match: None,
         };
-        let ghost_match = QueryNode::Match {
-            field: "code".into(),
-            query: "span context".into(),
-            operator: xerj_query::ast::BoolOperator::And,
-            boost: Some(2.0),
-            analyzer: Some("stemmer".into()),
-            minimum_should_match: None,
-            lenient: false,
-        };
         let with_ghosts = query_node_to_fts(
             &bool_of(vec![
                 mapped.clone(),
                 ghost_term.clone(),
                 ghost_phrase.clone(),
-                ghost_match.clone(),
             ]),
             &text_fields,
             &exact,
@@ -74498,7 +74391,7 @@ mod fts_projection_tests {
         // Only unmapped leaves: nothing positive projects, so the projection
         // still declines (stored scan answers, as before).
         assert!(query_node_to_fts(
-            &bool_of(vec![ghost_term, ghost_phrase, ghost_match]),
+            &bool_of(vec![ghost_term, ghost_phrase]),
             &text_fields,
             &exact
         )
@@ -76385,6 +76278,7 @@ mod lexical_passage_tests {
             end_offset: 20,
             text: "from-chunks".into(),
             page: None,
+            line_offset: None,
         };
         let hit = Hit {
             id: "doc-1".into(),

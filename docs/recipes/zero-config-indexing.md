@@ -114,8 +114,8 @@ page became a `title`/`headings`/`body` document with `body` as a
 
 Each dataset section ends with ready-to-send example queries, and the map
 closes with a **Gotchas** section listing engine behaviors verified on the
-running build — including the honesty note about which embedder an index
-runs (see limits below). `--json` gives the raw catalog documents;
+running build — including the honesty note that XERJ's built-in embedder is
+*lexical* (see limits below). `--json` gives the raw catalog documents;
 agents can also query the `autoindex-catalog` index directly.
 
 ## 3. Q1 — max temperature in the hostile CSV
@@ -541,12 +541,11 @@ Every number in this recipe traces to a run:
 
 ## Notes and honest limits
 
-- **Which embedder runs depends on the index.** Prose fields get
-  `semantic_text` unless `--no-semantic`. From rc.106 a new index embeds them
-  with the built-in neural model when the node can load it. An index built
-  earlier, or on an offline node, gets the lexical embedder (hash-bucket
-  384-dim vectors): that buys **hybrid lexical+vector** retrieval — useful
-  ranking, not semantic *understanding*, and no synonym-level recall. The `map` output repeats this warning so agents
+- **The built-in embedder is lexical, not neural.** Prose fields get
+  `semantic_text` (hash-bucket 384-dim vectors) unless `--no-semantic`. That
+  buys **hybrid lexical+vector** retrieval — useful ranking, not semantic
+  *understanding*. Don't expect synonym-level recall; for that, configure an
+  external embedding model. The `map` output repeats this warning so agents
   see it too.
 - **Inference is sampled** (default 500 records/file). A type that only
   appears past the sample horizon can be missed; raise `--sample` for

@@ -290,12 +290,9 @@ object reporting each aggregation's unlisted tail
 `date_histogram` over `created_at` across all asserted edges, so retiring an
 edge does not erase it from the timeline.
 
-`embedder` reports the node store's configured embedder id, read from the
-configuration, not from the index (`graph_api.rs`, `embedder_id`). Under the
-default `auto` with no endpoint it reports `lexical-feature-hash`, also for a
-brain whose nodes index was built on rc.106 with the built-in neural model, so
-it can under-state the embedder. `GET /v1/embedding/identity?index=<nodes
-index>` (`data.backend`) says which embedder that index really runs.
+`embedder` reports the node store's configured embedder id, and reports
+`lexical-feature-hash` for the built-in default (`graph_api.rs:1149`). The
+built-in embedder is lexical feature hashing, not a neural model.
 
 A brain that does not exist returns 404 with a short body rather than an error
 envelope:
@@ -415,8 +412,8 @@ Sourdough connects to kimchi when both pages actually say "ferments" and
 "lactobacillus". It does not connect them when one says "cultured" and the other
 says "fermented" — and note there is no stemming either, so "ferment",
 "ferments" and "fermentation" are three unrelated terms to this detector.
-Nothing in this path is a model: `sharedterm` uses no embedder at all, it
-compares words as strings.
+Nothing in this path is a model: XERJ's built-in embedder is lexical feature
+hashing and `sharedterm` does not use even that, it compares words as strings.
 Describe it as shared vocabulary, never as semantic understanding.
 
 Two limits follow from how it decides what "distinctive" means:

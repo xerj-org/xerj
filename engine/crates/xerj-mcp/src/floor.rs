@@ -59,19 +59,11 @@
 //!    page. Where rg would break a tie by path, a definition in source goes
 //!    first, then other source, then tests and docs; a file tied with the
 //!    last of rg's first files on both counts is on the page too.
-//! 6. **Show the line** ([`fuse_answer`]). Every file of the answer that
-//!    has a literal match gets its best matching line (the one holding the
-//!    rarest terms) on screen: listed as `also :N` when the passage does not
-//!    hold it, and a data file cited without a line (`x.jsonl`) now cites
-//!    the record line and leads its passage with it, the way `rg -n` prints
-//!    it. A file the leg adds is tagged `[on disk]`: its lines were read
-//!    from the file during the call, not from the index.
-//!
-//! The page rules (steps 4-5) were written and measured on rc106-candidate3's
-//! compact JSON reply, where a file is an entry with `loc` (`path:line`).
-//! This release's `xerj_search` answers in text (`answer.rs`, #3873), so
-//! [`fuse_answer`] hands the rules the answer's files as such entries and maps
-//! the page back: the rules themselves are unchanged.
+//! 6. **Show the line** ([`annotate`]). Every file entry that has a
+//!    literal match shows its best matching line (the one holding the
+//!    rarest terms) as `N: text` if it was not already on screen, and a
+//!    data file whose entry had no line (`"loc": "x.jsonl"`) now cites the
+//!    record line, the way `rg -n` prints it.
 //!
 //! Two related floors live elsewhere: inside hybrid fusion BM25's first
 //! three files keep a place near the top whatever RRF says
@@ -94,11 +86,14 @@
 //! `XERJ_RG_FLOOR=0` turns the leg off, `XERJ_RG_PAGE=0` only step 5 (for
 //! A/B measurement).
 
+use std::future::Future;
+use std::pin::Pin;
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use futures_util::future::{FutureExt, Shared};
 use serde_json::{json, Value};
 use xerj_autoindex::tinygrep::{self, Flavor, Spec};
-use xerj_common::xccode::render::AnswerHit;
 
 /// Time the disk walk may take, counted from the start of the tool call.
 /// The ranked search beside it takes longer on any non-trivial corpus.
@@ -334,9 +329,6 @@ pub(crate) fn keyword_shaped(query: &str) -> bool {
 #[derive(Debug, Clone, Default)]
 pub(crate) struct LitFile {
     pub path: String,
-    /// The folder root the file was found under ([`scan`]); `path` is
-    /// relative to it. Empty when unknown (tests, hand-built files).
-    pub root: String,
     pub score: f64,
     /// Share of the query's rarity mass anywhere in the file.
     pub coverage: f64,
@@ -439,9 +431,6 @@ fn window_mass(lines: &[(usize, Vec<bool>)], idf: &[f64], span: usize) -> f64 {
     best
 }
 
-/// A matching line of a file: its number, which terms it holds, its text.
-type MarkedLine = (usize, Vec<bool>, String);
-
 /// Score a walk's matches. `n` is the number of files the walk opened.
 ///
 /// A file's evidence is the rarity mass of the terms that occur *together*
@@ -469,7 +458,7 @@ pub(crate) fn rank(
         })
         .collect();
     // Per file: lines matching each term; per line: which terms.
-    let mut per_file: Vec<(String, Vec<usize>, Vec<MarkedLine>)> = Vec::new();
+    let mut per_file: Vec<(String, Vec<usize>, Vec<(usize, Vec<bool>, String)>)> = Vec::new();
     let mut df = vec![0usize; needles.len()];
     for (path, mut lines) in hits {
         lines.sort_by_key(|(n, _)| *n);
@@ -561,7 +550,6 @@ pub(crate) fn rank(
             let def = lines.iter().any(|l| l.2);
             lines.truncate(ADDED_LINES);
             LitFile {
-                root: String::new(),
                 count,
                 def,
                 terms_held,
@@ -655,7 +643,6 @@ pub(crate) fn scan(roots: &[String], t: &Terms, deadline: Instant) -> Option<Lit
         return None;
     }
     let mut hits = Vec::new();
-    let mut root_of: std::collections::HashMap<String, String> = std::collections::HashMap::new();
     let mut n = 0;
     let mut truncated = false;
     let mut walk_span = crate::trace::span("literal-walk");
@@ -676,7 +663,6 @@ pub(crate) fn scan(roots: &[String], t: &Terms, deadline: Instant) -> Option<Lit
                 continue;
             }
             let rel = h.path.strip_prefix(&base).unwrap_or(&h.path).to_string();
-            root_of.entry(rel.clone()).or_insert_with(|| root.clone());
             hits.push((rel, h.lines));
         }
     }
@@ -687,13 +673,7 @@ pub(crate) fn scan(roots: &[String], t: &Terms, deadline: Instant) -> Option<Lit
     ));
     walk_span.end();
     let _t = crate::trace::span("literal-rank");
-    let mut lit = rank(hits, t, n, truncated);
-    for f in &mut lit.files {
-        if let Some(root) = root_of.get(&f.path) {
-            f.root = root.clone();
-        }
-    }
-    Some(lit)
+    Some(rank(hits, t, n, truncated))
 }
 
 /// Is the leg on? `XERJ_RG_FLOOR=0|off|false` turns it off.
@@ -714,6 +694,51 @@ pub(crate) fn rg_page_enabled() -> bool {
         std::env::var("XERJ_RG_PAGE").ok().as_deref().map(str::trim),
         Some("0" | "off" | "false" | "no")
     )
+}
+
+/// A cloneable handle to a single in-flight literal disk walk so outer
+/// callers (`xerj prefetch` fallback) and inner tool execution (`xerj_search`
+/// compact floor) share ONE walk instead of walking the corpus twice.
+pub(crate) type SharedHandle = Shared<Pin<Box<dyn Future<Output = Option<Arc<Literal>>> + Send>>>;
+
+tokio::task_local! {
+    static SHARED_LITERAL: (String, String, SharedHandle);
+}
+
+/// Start one literal walk wrapped in a cloneable [`SharedHandle`].
+pub(crate) fn spawn_shared(
+    url: String,
+    api_key: Option<String>,
+    prefix: String,
+    query: String,
+) -> SharedHandle {
+    let handle = spawn(url, api_key, prefix, query);
+    let fut: Pin<Box<dyn Future<Output = Option<Arc<Literal>>> + Send>> =
+        Box::pin(async move { handle.await.ok().flatten().map(Arc::new) });
+    fut.shared()
+}
+
+/// Expose an already-started literal walk to nested `xerj_search` calls on the
+/// same task.
+pub(crate) async fn scope_shared<F: Future>(
+    prefix: String,
+    query: String,
+    handle: Option<SharedHandle>,
+    f: F,
+) -> F::Output {
+    match handle {
+        Some(h) => SHARED_LITERAL.scope((prefix, query, h), f).await,
+        None => f.await,
+    }
+}
+
+/// Reuse the task-scoped literal walk when it was already started for the same
+/// `(prefix, query)`.
+pub(crate) fn shared_for(prefix: &str, query: &str) -> Option<SharedHandle> {
+    SHARED_LITERAL
+        .try_with(|(p, q, h)| (p == prefix && q == query).then(|| h.clone()))
+        .ok()
+        .flatten()
 }
 
 /// Start the literal leg for a plain-string search of `prefix`; the handle
@@ -771,45 +796,25 @@ pub(crate) fn spawn(
     })
 }
 
-/// The literal leg as a future any number of readers can await: the text
-/// answer fuses it, and `xerj prefetch` prints it alone when the ranked
-/// search misses its budget. One walk serves both.
-pub(crate) type Pending =
-    futures_util::future::Shared<futures_util::future::BoxFuture<'static, Option<Literal>>>;
-
-/// [`spawn`], shareable.
-pub(crate) fn spawn_shared(
-    url: String,
-    api_key: Option<String>,
-    prefix: String,
-    query: String,
-) -> Pending {
-    use futures_util::FutureExt;
-    spawn(url, api_key, prefix, query)
-        .map(|joined| joined.ok().flatten())
-        .boxed()
-        .shared()
-}
-
-tokio::task_local! {
-    static SHARED: Pending;
-}
-
-/// Run `f` with `pending` as the literal leg a plain `xerj_search` inside it
-/// uses instead of starting its own walk (`xerj prefetch`).
-pub(crate) async fn with_shared<F: std::future::Future>(
-    pending: Option<Pending>,
-    f: F,
-) -> F::Output {
-    match pending {
-        Some(p) => SHARED.scope(p, f).await,
-        None => f.await,
+/// Stage-0 zero-wait progressive fallback: scan the caller's working directory
+/// directly when a prefix has no indexed/cataloged hits yet, guarding against
+/// walking `/` or `$HOME`.
+pub(crate) fn scan_cwd_stage0(query: &str) -> Option<Literal> {
+    let t = literal_terms(query);
+    if t.terms.is_empty() {
+        return None;
     }
-}
-
-/// The literal leg a caller started for this call ([`with_shared`]).
-pub(crate) fn shared() -> Option<Pending> {
-    SHARED.try_with(Pending::clone).ok()
+    let cwd = std::env::current_dir().ok()?;
+    let home = std::env::var_os("HOME").map(std::path::PathBuf::from);
+    if !cwd.is_dir() || cwd.parent().is_none() || home.as_deref() == Some(cwd.as_path()) {
+        return None;
+    }
+    let dir = cwd.to_str()?.to_string();
+    let deadline = Instant::now() + Duration::from_millis(DEADLINE_MS);
+    let mut lit = scan(&[dir], &t, deadline)?;
+    lit.single = single_token(query);
+    lit.keyword = !lit.single && keyword_shaped(query) && rg_page_enabled();
+    Some(lit)
 }
 
 /// How long a cached folder-root list is trusted (seconds).
@@ -1021,7 +1026,7 @@ pub(crate) fn fuse(value: &mut Value, lit: &Literal, page: usize) -> usize {
         let first_cov = ranked.first().map(|e| cov(&path_of(e))).unwrap_or(0.0);
         let first_window = ranked
             .first()
-            .and_then(path_of)
+            .and_then(|e| path_of(e))
             .and_then(|p| lit.get(&p))
             .map_or(0.0, |f| f.window);
         // The ranked first file lacks the query's words (coverage), or holds
@@ -1323,181 +1328,76 @@ fn finish(value: &mut Value, mut out: Vec<Value>, page: usize) {
     }
 }
 
-// ── The text answer ─────────────────────────────────────────────────────
-//
-// rc.106 main answers a plain `xerj_search` in text (`answer.rs`, #3873),
-// not in the compact JSON entries the page rules above were written and
-// measured on. The rules stay as they are; [`fuse_answer`] hands them the
-// answer's files as `{"loc": "path:line"}` entries and maps the page back.
-
-/// The tag of a file the literal leg added to a text answer: its lines were
-/// read from the file on disk during this call, not from the index.
-pub(crate) const ON_DISK: &str = "on disk";
-
-/// The line an answer file cites, when its location ends in one.
-fn answer_line(hit: &AnswerHit) -> Option<usize> {
-    if !hit.has_line {
-        return None;
+/// The line numbers a compact entry already shows or cites.
+fn shown_lines(entry: &Value) -> Vec<usize> {
+    let mut out: Vec<usize> = Vec::new();
+    if let Some((_, Some(n))) = loc_parts(entry) {
+        out.push(n);
     }
-    hit.loc.rsplit_once(':').and_then(|(_, n)| n.parse().ok())
-}
-
-/// An answer file as a page entry: `loc` is `bare:line` (`bare` is the path
-/// relative to its folder, how the literal leg names files) and `_i` its
-/// position in the answer. A record (no path) keeps its `index/id`.
-fn answer_entry(i: usize, hit: &AnswerHit, bare: &str) -> Value {
-    let loc = if hit.path.is_empty() {
-        hit.loc.clone()
-    } else {
-        match answer_line(hit) {
-            Some(n) => format!("{bare}:{n}"),
-            None => bare.to_string(),
-        }
-    };
-    json!({"loc": loc, "_i": i})
-}
-
-/// The file the literal leg found, as it is printed: its path relative to
-/// its folder, or under the folder when the answer names folders.
-fn shown_path(lit: &Literal, rel: &str, folders: bool) -> String {
-    match lit.get(rel).map(|f| f.root.as_str()) {
-        Some(root) if folders && !root.is_empty() => {
-            xerj_autoindex::search::folder_location(root, rel)
-        }
-        _ => rel.to_string(),
-    }
-}
-
-/// A page entry the literal leg created ([`literal_entry`]) as an answer
-/// file: its location, and its matching lines as the passage, `N: text`.
-fn literal_answer_hit(entry: &Value, lit: &Literal, folders: bool) -> Option<AnswerHit> {
-    let (rel, line) = loc_parts(entry)?;
-    let path = shown_path(lit, &rel, folders);
-    Some(AnswerHit {
-        loc: match line {
-            Some(n) => format!("{path}:{n}"),
-            None => path.clone(),
-        },
-        path,
-        has_line: line.is_some(),
-        kind: None,
-        notes: vec![ON_DISK.to_string()],
-        score: None,
-        archived: false,
-        text: entry
-            .get("lines")
-            .and_then(Value::as_str)
-            .map(str::to_string),
-        more: Vec::new(),
-        weak: false,
-    })
-}
-
-/// An answer file the ranked search found gets its best literal line on
-/// screen when the answer does not show it. A file cited as a bare path (a
-/// JSONL dump) now cites that line, and the line leads its passage; a file
-/// cited at another line lists it as `also :N` unless its passage already
-/// holds that line's text. A page, cell or locator citation is kept.
-fn annotate_answer_hit(hit: &mut AnswerHit, bare: &str, lit: &Literal) {
-    let Some(f) = lit.get(bare) else {
-        return;
-    };
-    let Some((best, c, text)) = f.best.first() else {
-        return;
-    };
-    if lit.terms.len() != 1 && *c + 1e-9 < LINE_COVERAGE {
-        return;
-    }
-    let line_text = text.trim();
-    let shown = |hit: &AnswerHit| {
-        !line_text.is_empty() && hit.text.as_deref().is_some_and(|t| t.contains(line_text))
-    };
-    match answer_line(hit) {
-        Some(n) if n == *best => {}
-        Some(_) => {
-            let also = format!(":{best}");
-            if !shown(hit) && !hit.more.contains(&also) {
-                hit.more.push(also);
-            }
-        }
-        // A bare path only: a `path page N` / `path cell N` / `path#locator`
-        // citation already names its place in the document.
-        None if !hit.path.is_empty() && hit.loc == hit.path => {
-            hit.loc = format!("{}:{best}", hit.path);
-            hit.has_line = true;
-            if !shown(hit) {
-                let row = format!("{best}: {}", clip_around(text, &lit.terms));
-                hit.text = Some(match hit.text.take() {
-                    Some(old) if !old.trim().is_empty() => format!("{row}\n{old}"),
-                    _ => row,
-                });
-            }
-        }
-        None => {}
-    }
-}
-
-/// The rg floor on a text answer's files: the page rules ([`fuse`]: the
-/// ranked head, strong literal files, rg's page, the identifier page) over
-/// the answer's first `page` files, then each ranked file's best literal
-/// line ([`annotate_answer_hit`]). `bare` names a file the way the literal
-/// leg does (relative to its folder); `folders` says the answer prints
-/// files under their folder (two or more folders), and a file the leg adds
-/// is printed the same way.
-pub(crate) fn fuse_answer(
-    hits: Vec<AnswerHit>,
-    lit: &Literal,
-    page: usize,
-    bare: &dyn Fn(&AnswerHit) -> String,
-    folders: bool,
-) -> Vec<AnswerHit> {
-    let bares: Vec<String> = hits.iter().map(bare).collect();
-    let entries: Vec<Value> = hits
-        .iter()
-        .zip(&bares)
-        .enumerate()
-        .map(|(i, (h, b))| answer_entry(i, h, b))
-        .collect();
-    let mut value = json!({"hits": entries});
-    fuse(&mut value, lit, page);
-    let mut slots: Vec<Option<AnswerHit>> = hits.into_iter().map(Some).collect();
-    let mut out: Vec<AnswerHit> = Vec::new();
-    for e in value["hits"].as_array().into_iter().flatten() {
-        match e.get("_i").and_then(Value::as_u64).map(|i| i as usize) {
-            Some(i) => {
-                if let Some(mut hit) = slots.get_mut(i).and_then(Option::take) {
-                    annotate_answer_hit(&mut hit, &bares[i], lit);
-                    out.push(hit);
+    if let Some(lines) = entry.get("lines").and_then(Value::as_str) {
+        for l in lines.lines() {
+            if let Some((n, _)) = l.split_once(": ") {
+                if let Ok(n) = n.trim().parse::<usize>() {
+                    out.push(n);
                 }
             }
-            None => out.extend(literal_answer_hit(e, lit, folders)),
         }
     }
     out
 }
 
-/// The literal leg's own page ([`reply`]) as answer files: what
-/// `xerj prefetch` prints when the ranked search missed its budget, failed
-/// or found nothing.
-pub(crate) fn reply_answer(lit: &Literal, page: usize) -> Vec<AnswerHit> {
-    let v = reply(lit, page);
-    let mut out: Vec<AnswerHit> = v["hits"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .filter_map(|e| literal_answer_hit(e, lit, false))
-        .collect();
-    // The next files as locators, the way rg would have listed them.
-    for m in v["more"].as_array().into_iter().flatten() {
-        if let Some(loc) = m.as_str() {
-            let e = json!({"loc": loc});
-            if let Some(mut hit) = literal_answer_hit(&e, lit, false) {
-                hit.text = None;
-                out.push(hit);
-            }
+/// Put each file entry's best literal line on screen (module doc, step 5).
+/// Returns how many entries changed.
+pub(crate) fn annotate(value: &mut Value, lit: &Literal) -> usize {
+    let Some(hits) = value.get_mut("hits").and_then(Value::as_array_mut) else {
+        return 0;
+    };
+    let single = lit.terms.len() == 1;
+    let mut changed = 0;
+    for entry in hits.iter_mut() {
+        let Some((path, line)) = loc_parts(entry) else {
+            continue;
+        };
+        let Some(f) = lit.get(&path) else {
+            continue;
+        };
+        let Some((best, c, text)) = f.best.first() else {
+            continue;
+        };
+        if !single && *c + 1e-9 < LINE_COVERAGE {
+            continue;
         }
+        let shown = shown_lines(entry);
+        if shown.contains(best) && entry.get("lines").is_some() {
+            continue;
+        }
+        let row = format!("{best}: {}", clip_around(text, &lit.terms));
+        let Some(obj) = entry.as_object_mut() else {
+            continue;
+        };
+        let mut rows: Vec<String> = obj
+            .get("lines")
+            .and_then(Value::as_str)
+            .map(|s| s.lines().map(str::to_string).collect())
+            .unwrap_or_default();
+        if !shown.contains(best) {
+            let pos = rows
+                .iter()
+                .position(|r| {
+                    r.split_once(": ")
+                        .and_then(|(n, _)| n.trim().parse::<usize>().ok())
+                        .is_some_and(|n| n > *best)
+                })
+                .unwrap_or(rows.len());
+            rows.insert(pos, row);
+        }
+        obj.insert("lines".into(), json!(rows.join("\n")));
+        if line.is_none() {
+            obj.insert("loc".into(), json!(format!("{path}:{best}")));
+        }
+        changed += 1;
     }
-    out
+    changed
 }
 
 #[cfg(test)]
@@ -1626,33 +1526,9 @@ mod tests {
         assert_eq!(v["more"], json!(["r9.md:1"]));
     }
 
-    fn answer_hit(loc: &str, path: &str, text: &str) -> AnswerHit {
-        AnswerHit {
-            loc: loc.into(),
-            path: path.into(),
-            has_line: loc
-                .rsplit_once(':')
-                .is_some_and(|(_, n)| n.parse::<u64>().is_ok()),
-            kind: None,
-            notes: Vec::new(),
-            score: Some(1.0),
-            archived: false,
-            text: Some(text.into()),
-            more: Vec::new(),
-            weak: false,
-        }
-    }
-
-    fn bare(h: &AnswerHit) -> String {
-        h.path.clone()
-    }
-
     #[test]
     fn a_record_file_entry_cites_and_shows_its_record_line() {
-        let hits = vec![
-            answer_hit("feedback/raw.jsonl", "feedback/raw.jsonl", "{\"other\":1}"),
-            answer_hit("a.md:3", "a.md", "x\ny"),
-        ];
+        let mut v = json!({"hits": [{"loc": "feedback/raw.jsonl"}, {"loc": "a.md:3", "lines": "2: x\n3: y"}]});
         let l = lit(
             &[(
                 "feedback/raw.jsonl",
@@ -1663,135 +1539,29 @@ mod tests {
             )],
             &["Christian_Dahlqvist"],
         );
-        let out = fuse_answer(hits, &l, 10, &bare, false);
-        assert_eq!(out[0].loc, "feedback/raw.jsonl:299");
-        assert!(out[0].has_line);
-        let text = out[0].text.as_deref().unwrap();
-        assert!(text.starts_with("299: {\"author\""), "{text}");
-        assert!(text.ends_with("{\"other\":1}"), "{text}");
+        assert_eq!(annotate(&mut v, &l), 1);
+        assert_eq!(v["hits"][0]["loc"], "feedback/raw.jsonl:299");
+        assert!(v["hits"][0]["lines"]
+            .as_str()
+            .unwrap()
+            .starts_with("299: {\"author\""));
         // An entry with no literal match is untouched.
-        assert_eq!(out[1].loc, "a.md:3");
-        assert_eq!(out[1].text.as_deref(), Some("x\ny"));
-        assert!(out[1].more.is_empty());
+        assert_eq!(v["hits"][1]["lines"], "2: x\n3: y");
     }
 
     #[test]
-    fn a_page_or_cell_citation_is_not_rewritten_to_a_raw_line() {
-        let mut pdf = answer_hit("docs/spec.pdf page 3", "docs/spec.pdf", "the needle_x rule");
-        pdf.has_line = false;
-        let l = lit(
-            &[("docs/spec.pdf", 1.0, 1.0, 88, "needle_x")],
-            &["needle_x"],
-        );
-        let out = fuse_answer(vec![pdf], &l, 10, &bare, false);
-        assert_eq!(out[0].loc, "docs/spec.pdf page 3");
-        assert!(!out[0].has_line);
-    }
-
-    #[test]
-    fn a_literal_line_off_screen_is_listed_once_as_also() {
-        let hits = vec![answer_hit("a.rs:3", "a.rs", "fn a() {}")];
+    fn annotate_inserts_the_literal_line_in_order_once() {
+        let mut v = json!({"hits": [{"loc": "a.rs:3", "lines": "2: a\n3: b\n90: z"}]});
         let l = lit(
             &[("a.rs", 1.0, 1.0, 40, "let flush_bytes = 4;")],
             &["flush_bytes"],
         );
-        let out = fuse_answer(hits, &l, 10, &bare, false);
-        assert_eq!(out[0].more, [":40"]);
-        let out = fuse_answer(out, &l, 10, &bare, false);
-        assert_eq!(out[0].more, [":40"], "listed once");
-        // Its passage already shows the line: nothing to add.
-        let hits = vec![answer_hit(
-            "a.rs:3",
-            "a.rs",
-            "fn a() {}\nlet flush_bytes = 4;",
-        )];
-        assert!(fuse_answer(hits, &l, 10, &bare, false)[0].more.is_empty());
-    }
-
-    /// The structural promise on the text answer: a file only the literal
-    /// leg found is on the page, tagged, with its line as the passage.
-    #[test]
-    fn a_text_answer_gets_the_file_only_the_literal_leg_finds() {
-        let hits: Vec<AnswerHit> = ["a.rs", "b.rs", "c.rs", "d.rs"]
-            .iter()
-            .enumerate()
-            .map(|(i, p)| answer_hit(&format!("{p}:{}", i + 3), p, "fn x() {}"))
-            .collect();
-        let l = lit(
-            &[("hidden/only.rs", 5.0, 1.0, 42, "const ONLY_HERE: u32 = 7;")],
-            &["ONLY_HERE"],
+        assert_eq!(annotate(&mut v, &l), 1);
+        assert_eq!(
+            v["hits"][0]["lines"],
+            "2: a\n3: b\n40: let flush_bytes = 4;\n90: z"
         );
-        let out = fuse_answer(hits, &l, 10, &bare, false);
-        assert_eq!(out.len(), 5);
-        let added = out.iter().find(|h| h.path == "hidden/only.rs").unwrap();
-        assert_eq!(added.loc, "hidden/only.rs:42");
-        assert_eq!(added.notes, [ON_DISK]);
-        assert_eq!(added.text.as_deref(), Some("42: const ONLY_HERE: u32 = 7;"));
-        // The ranked files keep their order around it.
-        let ranked: Vec<&str> = out
-            .iter()
-            .filter(|h| h.notes.is_empty())
-            .map(|h| h.path.as_str())
-            .collect();
-        assert_eq!(ranked, ["a.rs", "b.rs", "c.rs", "d.rs"]);
-    }
-
-    /// An answer that prints files under their folder (two folders) matches
-    /// them by the path the leg uses, and prints an added file the same way.
-    #[test]
-    fn folders_are_matched_bare_and_added_files_shown_under_their_root() {
-        let hits = vec![answer_hit(
-            "/w/one/src/a.rs:3",
-            "/w/one/src/a.rs",
-            "fn a() {}",
-        )];
-        let mut l = lit(
-            &[
-                ("src/a.rs", 1.0, 1.0, 9, "let needle_x = 1;"),
-                ("src/b.rs", 5.0, 1.0, 4, "let needle_x = 2;"),
-            ],
-            &["needle_x"],
-        );
-        l.files[0].root = "/w/one".into();
-        l.files[1].root = "/w/two".into();
-        let strip = |h: &AnswerHit| {
-            h.path
-                .strip_prefix("/w/one/")
-                .or_else(|| h.path.strip_prefix("/w/two/"))
-                .unwrap_or(&h.path)
-                .to_string()
-        };
-        let out = fuse_answer(hits, &l, 10, &strip, true);
-        let paths: Vec<&str> = out.iter().map(|h| h.path.as_str()).collect();
-        assert!(paths.contains(&"/w/two/src/b.rs"), "{paths:?}");
-        assert_eq!(paths.iter().filter(|p| p.ends_with("src/a.rs")).count(), 1);
-    }
-
-    #[test]
-    fn the_literal_only_page_as_answer_files_ends_in_locators() {
-        let files: Vec<(String, f64, f64, usize, String)> = (0..14)
-            .map(|i| {
-                (
-                    format!("f{i:02}.md"),
-                    20.0 - i as f64,
-                    1.0,
-                    i + 1,
-                    format!("needle {i}"),
-                )
-            })
-            .collect();
-        let refs: Vec<(&str, f64, f64, usize, &str)> = files
-            .iter()
-            .map(|(p, s, c, n, t)| (p.as_str(), *s, *c, *n, t.as_str()))
-            .collect();
-        let l = lit(&refs, &["needle"]);
-        let out = reply_answer(&l, 10);
-        assert_eq!(out[0].loc, "f00.md:1");
-        assert_eq!(out[0].text.as_deref(), Some("1: needle 0"));
-        assert!(out.iter().all(|h| h.notes == [ON_DISK]));
-        // Past the page: locators only.
-        assert!(out.len() > 10);
-        assert!(out[10..].iter().all(|h| h.text.is_none()));
+        assert_eq!(annotate(&mut v, &l), 0);
     }
 
     #[test]

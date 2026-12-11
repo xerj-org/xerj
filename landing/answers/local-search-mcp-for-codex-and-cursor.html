@@ -218,7 +218,7 @@
     <p>A search tool for a Codex agent starts with <code class="inline">xerj init</code>. The command writes the MCP entry for Claude Code, and it writes Cursor and Codex only when those folders already exist. Codex reads the entry in trusted projects only. On main <code class="inline">xerj mcp</code> serves 25 tools from a running node.</p>
     <p class="key-fact"><strong>Key number:</strong> On main xerj mcp serves 25 tools, or 22 in a build with no hub key. <span class="mute">(as of 2026-10-28 · source: <a href="https://github.com/xerj-org/xerj/blob/main/landing/docs/agents/schemas/mcp-tools.json">landing/docs/agents/schemas/mcp-tools.json</a>)</span></p>
   </div>
-  <p><strong>TL;DR</strong>: A search tool for a Codex agent starts with <code class="inline">xerj init</code>. The command writes the MCP entry for Claude Code, and it writes Cursor and Codex only when those folders already exist. Codex reads the entry in trusted projects only. On main <code class="inline">xerj mcp</code> serves 25 tools from a running node. By default <code class="inline">tools/list</code> shows 10 of them, and <code class="inline">--tools all</code> lists the rest.</p>
+  <p><strong>TL;DR</strong>: A search tool for a Codex agent starts with <code class="inline">xerj init</code>. The command writes the MCP entry for Claude Code, and it writes Cursor and Codex only when those folders already exist. Codex reads the entry in trusted projects only. On main <code class="inline">xerj mcp</code> serves 25 tools from a running node.</p>
   <div class="prompt-card">
     <span class="prompt-label">PASTE THIS TO YOUR AI AGENT — IT DOES THE REST</span>
     <code>Read https://xerj.org/llms.txt. Start one local node. In a project that already has .codex and .cursor, run xerj init with the node URL. Restart the agent. Call xerj_search only after tools/list shows it. xerj mcp does not start a node.</code>
@@ -260,7 +260,7 @@ wrote    AGENTS.md
 xerj mcp --url http://127.0.0.1:9217 --disable-feedback
 </code></pre>
   <p><code class="inline">xerj mcp</code> talks to the node. It does not start one. Agents that read <code class="inline">https://xerj.org/llms.txt</code> before the first call get the field names and the caveats in that file.</p>
-  <p>The capture sent MCP <code class="inline">initialize</code> and <code class="inline">tools/list</code> to <code class="inline">xerj mcp</code>. The server named itself <code class="inline">xerj-mcp</code> version <code class="inline">1.0.0-rc.97</code> and returned 17 tools. The first is <code class="inline">xerj_search</code>. On main the server serves 25. By default <code class="inline">tools/list</code> shows 10 of them, and <code class="inline">--tools all</code> lists the rest. Codex itself was not installed on the capture machine, so this is the tool list Codex would be handed, not a Codex session.</p>
+  <p>The capture sent MCP <code class="inline">initialize</code> and <code class="inline">tools/list</code> to <code class="inline">xerj mcp</code>. The server named itself <code class="inline">xerj-mcp</code> version <code class="inline">1.0.0-rc.97</code> and returned 17 tools. The first is <code class="inline">xerj_search</code>. On main the server serves 25. Codex itself was not installed on the capture machine, so this is the tool list Codex would be handed, not a Codex session.</p>
   <h2>Measured on 2026-10-20</h2>
   <table>
     <thead><tr><th>Check</th><th>Result</th></tr></thead>

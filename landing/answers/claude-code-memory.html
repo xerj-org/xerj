@@ -80,7 +80,7 @@
   "image": "https://xerj.org/og/xerj-card.png",
   "inLanguage": "en",
   "datePublished": "2026-10-30",
-  "dateModified": "2026-12-10",
+  "dateModified": "2026-10-30",
   "author": {
     "@type": "Organization",
     "name": "XERJ documentation team",
@@ -141,7 +141,7 @@
       "name": "Does Claude Code read AGENTS.md?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "No. In our December 2026 test, a project with only AGENTS.md gave Claude Code none of its text, while the same line in CLAUDE.md was loaded. To use one file, put @AGENTS.md in CLAUDE.md."
+        "text": "Yes, when a directory has no CLAUDE.md, recent versions read AGENTS.md instead."
       }
     },
     {
@@ -221,9 +221,9 @@
   <div class="breadcrumb"><a href="/">HOME</a><span class="sep">·</span><a href="/answers/">ANSWERS</a><span class="sep">·</span>HOW DOES CLAUDE CODE MEMORY WORK, AND WHEN DO YOU NEED MORE?</div>
   <div class="kicker"><span>ANSWERS · AGENT MEMORY: SETUP</span></div>
   <h1>How does Claude Code memory work, and when do you need more?</h1>
-  <div class="source-note">AUTHOR · XERJ documentation team · REVIEWED BY · XERJ engineering team · PUBLISHED · 2026-10-30 · UPDATED · 2026-12-10</div>
+  <div class="source-note">AUTHOR · XERJ documentation team · REVIEWED BY · XERJ engineering team · PUBLISHED · 2026-10-30 · UPDATED · 2026-10-30</div>
   <div class="prompt-card answer-first" id="short-answer">
-    <span class="prompt-label">SHORT ANSWER · UPDATED 2026-12-10</span>
+    <span class="prompt-label">SHORT ANSWER · UPDATED 2026-10-30</span>
     <p>How does Claude Code memory work? Claude Code loads CLAUDE.md files you write and an auto memory index Claude writes at the start of every session. For more history than fits in context, or memory shared across agents, add an MCP memory server such as XERJ that the agent searches on demand.</p>
     <p class="key-fact"><strong>Key number:</strong> Claude Code loads the first 200 lines or 25KB of MEMORY.md at the start of each session; topic files are read on demand. <span class="mute">(as of 2026-10-30 · source: <a href="https://code.claude.com/docs/en/memory">code.claude.com/docs/en/memory</a>)</span></p>
   </div>
@@ -332,7 +332,7 @@ claude mcp add --scope user xerj -- xerj mcp
   <h3>How do I turn auto memory off?</h3>
   <p>Use the /memory command to toggle it, or set CLAUDE_CODE_DISABLE_AUTO_MEMORY=1.</p>
   <h3>Does Claude Code read AGENTS.md?</h3>
-  <p>No. In our December 2026 test, a project with only AGENTS.md gave Claude Code none of its text, while the same line in CLAUDE.md was loaded. To use one file, put <code class="inline">@AGENTS.md</code> in CLAUDE.md.</p>
+  <p>Yes, when a directory has no CLAUDE.md, recent versions read AGENTS.md instead.</p>
   <h3>When do I need a memory server?</h3>
   <p>When notes outgrow what should load every session, when you want search over old sessions, or when several agents should share one memory.</p>
   <h3>Does XERJ replace CLAUDE.md?</h3>

@@ -345,10 +345,8 @@ Said plainly, because the absence of a feature is a fact about the product:
 - **The bucket's ignore files are honoured only where they were fetched.** Only
   `.gitignore` / `.xerjignore` objects are mirrored; a rule file kept outside the
   prefix has no effect.
-- **The embedder is the node's.** Indexing a bucket does not change it: from
-  rc.106 a new index gets the built-in neural model when the node can load it
-  and the lexical embedder otherwise (see `docs/EXPERIMENTAL_ONNX.md` for the
-  ONNX backend).
+- **The embedder is lexical by default.** Indexing a bucket does not change that
+  (see `docs/EXPERIMENTAL_ONNX.md`).
 
 ## Measured runs
 

@@ -438,11 +438,7 @@ const STOP = new Set(['what', 'which', 'when', 'where', 'does', 'that', 'this', 
 
 function promptQuery(prompt) {
   if (typeof prompt !== 'string') return '';
-  let p = prompt;
-  // A benchmark-style prompt is rules + "QUESTION: ..."; a normal prompt is the question itself.
-  const m = /(?:^|\n)\s*(?:QUESTION|TASK|Question|Task)\s*:\s*([\s\S]+)$/.exec(p);
-  if (m) p = m[1];
-  return p.replace(/\s+/g, ' ').trim().slice(0, 1200);
+  return prompt.replace(/\s+/g, ' ').trim().slice(0, 1200);
 }
 
 function identifiers(q) {
@@ -458,11 +454,36 @@ function identifiers(q) {
   return out;
 }
 
+function isNonSearchPrompt(q) {
+  const s = (q || '').trim();
+  if (!s) return true;
+  if (identifiers(s).length > 0) return false;
+  if (/(?:^|\s)[\w.-]+\/[\w./-]+|\.(?:rs|py|ts|tsx|js|jsx|go|java|c|cpp|h|md|toml|yaml|yml|json)\b/i.test(s)) {
+    return false;
+  }
+  const low = s.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  const words = low ? low.split(' ') : [];
+  if (words.length === 0) return true;
+  // Pure arithmetic / numeric question (e.g., "what is 17 * 23?")
+  const nonNum = words.filter((w) => !/^\d+$/.test(w) && !['what', 'is', 'equals', 'plus', 'minus', 'times', 'divided', 'by', 'compute', 'calculate'].includes(w));
+  if (nonNum.length === 0) return true;
+  if (words.length <= 12) {
+    const conversational = /^(?:looks good|thanks|thank you|thx|yes|yep|yeah|ok|okay|sure|sounds good|sounds great|great|nice|awesome|cool|perfect|go ahead|proceed|continue|please|lgtm|approved|do it)\b/;
+    const shellAction = /\b(?:cargo\s+(?:test|fmt|clippy|check|build)|git\s+(?:status|diff|log|commit|push|pull|add|rebase)|npm\s+test|pytest|commit and push|rename that|format with)\b/;
+    const searchIntent = /\b(?:where|how\s+does|which\s+callers|explain|find|search|trace|compare|architecture|implement(?:ed|ation)?|defined)\b/;
+    if ((conversational.test(low) || shellAction.test(low)) && !searchIntent.test(low)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 // `xerj prefetch` prints the MCP xerj_search reply as one labelled block (or
 // nothing), already inside --budget bytes and --timeout-ms: one ranking,
 // shared with `xerj search` and the MCP tool (xerj-mcp search_cli.rs).
 async function prefetchBlock(o, cov, cwd, prompt) {
   const q = promptQuery(prompt);
+  if (isNonSearchPrompt(q)) return null;
   if (q.split(/\s+/).filter((w) => w.length > 2).length < 2 && !identifiers(q).length) return null;
   const args = ['prefetch', '--prefix', cov.prefix, '--url', o.url, '--budget', String(o.prefetchBytes),
     '--timeout-ms', String(o.prefetchMs), '--', q];

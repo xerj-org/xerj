@@ -368,8 +368,8 @@
       <code class="inline">defs</code> and <code class="inline">title</code> — with a measured (not hand-picked)
       boost on <code class="inline">defs</code> so exact symbol names outrank prose — RRF-fused with a vector arm
       where an index supports it. When no index does, it degrades to BM25-only and says so; a silently
-      lexical-only "hybrid" would be a lie. An index built before rc.106, or on an offline node, embeds with
-      lexical feature-hashing — vocabulary overlap, not neural understanding.</li>
+      lexical-only "hybrid" would be a lie. The default embedder is lexical feature-hashing — vocabulary overlap,
+      not neural understanding.</li>
     <li><strong>5 · The loop has discipline.</strong> Before writing non-trivial code against an unfamiliar API the
       agent retrieves, reads the returned definition with its <code class="inline">file:line</code>, adapts it,
       cites the source, and checks the licence. If nothing relevant comes back it says so and falls back to normal

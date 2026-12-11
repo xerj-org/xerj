@@ -344,7 +344,6 @@ fn resolve<M>(
 /// [`place`]'s `agree` for embeddings: the same number of vectors of the same
 /// width, every cosine finite, and every pair at or above
 /// [`MIN_PROBE_COSINE`].
-#[cfg_attr(not(feature = "neural"), allow(dead_code))]
 pub(crate) fn vectors_agree(
     cpu: &[Vec<f32>],
     metal: &[Vec<f32>],
@@ -402,7 +401,6 @@ pub(crate) fn vectors_agree(
 /// [`place`]'s `agree` for decide probabilities: the same shape, every value
 /// finite, and no probability further than [`MAX_PROBE_ABS_DIFF`] from the
 /// CPU's.
-#[cfg_attr(not(feature = "decide-local"), allow(dead_code))]
 pub(crate) fn probabilities_agree(
     cpu: &[Vec<f32>],
     metal: &[Vec<f32>],

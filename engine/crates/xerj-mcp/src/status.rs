@@ -15,6 +15,8 @@ const MAX_RESPONSE_BYTES: usize = 256 * 1024;
 /// Bound each response before parsing, including chunked bodies. A readable
 /// HTTP error is evidence of reachability, not a successful status probe.
 pub(crate) async fn get(ctx: &Ctx, path: &str) -> Result<(u16, String), String> {
+    let mut t = crate::trace::span("http");
+    t.note(format!("GET {}", path.chars().take(90).collect::<String>()));
     let url = format!("{}{}", ctx.base_url, path);
     let mut req = ctx.client.get(&url);
     if let Some(auth) = &ctx.auth {

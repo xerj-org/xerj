@@ -430,8 +430,7 @@ mod tests {
                 .unwrap();
         assert_eq!(pw.as_deref(), Some("s:ecret"));
         assert_eq!(cp.sslmode, SslMode::Require);
-        let (_, pw2) =
-            parse_url_with_password("postgres://app@db.local/shop?password=abc").unwrap();
+        let (_, pw2) = parse_url_with_password("postgres://app@db.local/shop?password=abc").unwrap();
         assert_eq!(pw2.as_deref(), Some("abc"));
     }
 

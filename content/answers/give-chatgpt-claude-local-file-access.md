@@ -52,7 +52,7 @@ faq:
     a: "Only with a scoped API key. XERJ has no RBAC and no SSO, and `GET /_security/roles` reports `\"enforced\": false` for the seeded roles."
 ---
 
-**TL;DR**: XERJ ships an MCP server as `xerj mcp`. Install the latest XERJ, start a node, index a folder with `xerj autoindex`, then point the agent host at the binary with an absolute path. On main it serves 25 tools, and in a v1.0.0-rc.97 capture one `xerj_search` call read an indexed local file. By default `tools/list` shows 10 of them, and `--tools all` lists the rest.
+**TL;DR**: XERJ ships an MCP server as `xerj mcp`. Install the latest XERJ, start a node, index a folder with `xerj autoindex`, then point the agent host at the binary with an absolute path. On main it serves 25 tools, and in a v1.0.0-rc.97 capture one `xerj_search` call read an indexed local file.
 
 ## What `xerj mcp` actually is
 
@@ -162,7 +162,7 @@ The hit names `01-runbook.md`, a file on the local disk. The agent now has a pat
 
 ## Read the `_xerj.hints` block
 
-That same response carried a hint object about the `body` field. XERJ scored it with BM25 and did not consult the embedding written at index time. From rc.106 a new index embeds with the built-in neural model when the node can load it; an older index uses lexical feature hashing.
+That same response carried a hint object about the `body` field. XERJ scored it with BM25 and did not consult the embedding written at index time. XERJ's default embedder is lexical feature hashing, and the neural embedder is opt-in through `--embed-mode neural`.
 
 The hint names the query to run instead. An agent that reads `_xerj.hints` corrects itself without a second round trip through you.
 
@@ -179,7 +179,7 @@ A call against a missing index passes the node's own 404 `index_not_found_except
 
 ## The published tool schemas are stale
 
-On main the binary serves 25 tools. By default `tools/list` shows 10 of them, and `--tools all` lists the rest. The published `openai-tools.json` and `anthropic-tools.json` still list 6 (checked 2026-11-21), so 19 are missing: `xerj_sources`, `xerj_status`, `xerj_def`, `xerj_references`, `xerj_batch_search`, the 4 `xerj_brain_*` tools, `xerj_map`, `xerj_index_budget`, `xerj_autoindex_remove`, `xerj_code_search`, `xerj_plan`, `xerj_field_report`, `xerj_corpus_feedback` and the 3 `xerj_hub_*` tools. The MCP schema at `/docs/agents/schemas/mcp-tools.json` lists all 25, and a test keeps it in step with the server source.
+On main the binary serves 25 tools. The published `openai-tools.json` and `anthropic-tools.json` still list 6 (checked 2026-11-21), so 19 are missing: `xerj_sources`, `xerj_status`, `xerj_def`, `xerj_references`, `xerj_batch_search`, the 4 `xerj_brain_*` tools, `xerj_map`, `xerj_index_budget`, `xerj_autoindex_remove`, `xerj_code_search`, `xerj_plan`, `xerj_field_report`, `xerj_corpus_feedback` and the 3 `xerj_hub_*` tools. The MCP schema at `/docs/agents/schemas/mcp-tools.json` lists all 25, and a test keeps it in step with the server source.
 
 That is a documentation defect, confirmed against the source that generates the tool list. If you wire either vendor schema into an agent by hand, add the missing tools yourself or read `tools/list` from a live server instead.
 

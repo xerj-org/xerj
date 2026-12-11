@@ -192,10 +192,8 @@ search proxy takes a single exact index name — and the results header names
 which. While a search is in flight the table says so; when one fails it shows
 the error and zero rows.
 
-`SEMANTIC` and `HYBRID` use the index's `semantic_text` field, embedded by the
-embedder that index recorded: the built-in neural model for a new index on an
-rc.106 node that loaded it, lexical feature hashing (not a neural model) for an
-index built earlier or on an offline node. Two things the
+`SEMANTIC` and `HYBRID` use the index's `semantic_text` field. With the default
+embedder that is lexical feature hashing, not a neural model. Two things the
 console does because of how the engine treats `hybrid`, both measured on a live
 node: a HYBRID search carries no aggregations (the engine answers `400` to
 `aggs` beside a fusion query), so Discover shows no facets or histogram under

@@ -90,8 +90,7 @@ def main():
                 {'jsonrpc': '2.0', 'id': 1, 'method': 'initialize', 'params': {}},
                 {'jsonrpc': '2.0', 'id': 2, 'method': 'tools/call', 'params': {
                     'name': 'xerj_search', 'arguments': {'index': 'cjkjudge-docs',
-                    'query_dsl': {'match_all': {}}, 'size': 3, 'judge': {'query': '雷同'},
-                    'format': 'json'}}},
+                    'query_dsl': {'match_all': {}}, 'size': 3, 'judge': {'query': '雷同'}}}},
             ]
             raw = run([binary, 'mcp', '--url', url], ''.join(json.dumps(m) + '\n' for m in messages))
             reply = next(json.loads(line)['result'] for line in raw.splitlines() if json.loads(line).get('id') == 2)

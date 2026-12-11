@@ -7,380 +7,120 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.0.0-rc.106] - 2026-12-10
+- **A keyword search's 10-file page holds rg's own first files, and `xerj prefetch`'s literal-only page never ranks below rg.** The rg gate's keyword arm is an agent's first `rg` call: files ordered by how many of the query's words they hold anywhere, then by matching lines. The literal leg scores words held *together* (within 30 lines), so files that hold every word spread out — long sources, changelogs, dumps — sank below the page: rg's first three files were all on XERJ's page for only 0.66 / 0.76 / 0.80 of keyword and identifier forms on DEV / DEV-SYNTH / dev-l12 (reference code 0.70 / 0.77), and a sealed set lost one cell (reference code, top 10). The walk now keeps rg's two keys per file (words held, matching lines), and for a keyword-shaped query (no `?`, at least 60% content words) the page holds rg's first 3 files and the next one if it ties with the third on both keys, the first 3 in rg's order that are not listings (one bare word per matching line, or the words held only far apart — found by shape, not by name), and any file of rg's first 10 whose name spells two query words. Where rg would break a tie by path, a definition in source goes first, then source, then tests and docs. They take free slots, or the slots of the entries the literal leg ranks lowest below XERJ's first 3 files, in XERJ's order; displaced entries move to `more`. The literal-only page (`xerj prefetch` past its time budget) is built by the same code: the identifier page over no ranked files, or this page over the literal order with rg's first 6. Also: a single token is searched as typed, like `rg -F` (`64,487` was the word `487`, found in 54 files); the identifier page lists a file once; and `xerj prefetch`'s 6000-byte block names every file of the page (overflowed rows' text had used the room kept for later locators, so one reply showed 6 of 10 files). `XERJ_RG_PAGE=0` turns the new step off. Measured (`scripts/bench/rg-gate/run.sh dev`, plus `SYNTH_SET=…/dev-l12.jsonl`; keyword+identifier forms; candidate-2 binary → this one): rg's first three on the page 0.656 → 0.979 (DEV), 0.755 → 1.000 (DEV-SYNTH), 0.800 → 1.000 (dev-l12); top 1 unchanged on all three; top 10 0.885 → 0.896 on DEV and unchanged elsewhere; forms whose answer is in rg's top 10 and not in XERJ's 1 → 0 (DEV); losing cells 0 → 0 in the mcp, cli and prefetch arms; mean reply bytes +1.6% / +1.2% / −0.8%. Literal-only page, forced (`xerj prefetch --timeout-ms 300` against a node that never answers, 282 forms): rg's first three on the page 0.89 / 0.90 / 0.91 → 1.000, answers in rg's top 10 but not on the page 2 → 0, top 1 128 → 129 (rg 95), top 10 236 → 236 (rg 223), and the dev-l12 feedback top-10 cell that was below rg (0.786 vs 0.821) is level. The page under prefetch's BM25-only race (forced with `--mode bm25`): rg's first three on the page 0.65 / 0.74 / 0.80 → 0.98 / 1.000 / 1.000, top 1 154 → 154 of 282, and two top-10 answers given back on dev-l12 reference code (47 → 45 of 52, rg 42), both files rg itself ranks 20th and 140th. 126-question rank eval: MRR 0.621 → 0.622, top 1 63 → 63, top 10 109 → 110, answer line shown 93 → 93, mean bytes 5757 → 5825. Code: `engine/crates/xerj-mcp/src/floor.rs` (`rg_page`, `rg_order`, `LitFile::listing`, `verbatim_token`, `reply`), `engine/crates/xerj-mcp/src/search_cli.rs` (`render`).
+- **A node no longer dies when a client resets a connection while the node is writing its response.** `main` restores the default SIGPIPE disposition so that `xerj … | head` ends quietly, and the server inherited it. A response `writev()` cannot carry `MSG_NOSIGNAL`, so a write to a connection the client had reset raised SIGPIPE, and the kernel ended the node with status 141 and no log line. It happened on rc.106 test nodes serving `xerj prefetch` clients that exit at their time budget with a request in flight. A loop of tight-budget calls ended such a node after 24 iterations of 4 calls. A node now ignores SIGPIPE once its banner is printed (`xerj-server/src/main.rs`, `ignore_sigpipe_while_serving`), and the same loop ran 160 calls without ending it. The CLI keeps the default disposition.
+- **An index the node re-scans after a start keeps its semantic leg.** `_xerj_vectors` lists an index under `totals.backfilling` whenever its state is not `complete`. A complete deferred index re-scans 60 s after every all-clear pass, so once after every node start. During that pass (about two minutes for the code index's 6,509 semantic documents), `xerj_search`, `xerj search` and `xerj prefetch` left the index out of the semantic leg while the reply said its vectors were 100% backfilled. An index whose counts are exact, with every semantic document embedded and nothing pending, now keeps its leg (`hybrid.rs`, `backfilling_indices`). Measured on 16 natural code prompts during that pass: the leg over the code index was sent in 0 of 77 calls before and in 78 of 78 after. Top 1 went from .39 to .56 and top 10 from .64 to .82, at the same latency.
+- **`xerj prefetch` prints the ranked page on code prompts instead of its literal fallback, and `xerj search` / MCP `xerj_search` answer sooner.** On the rc.106 candidate-2 node the rg gate's prefetch arm sat on its 3 s deadline for code (prefix `ax`, the XERJ source tree) and printed the literal page. On the 16 natural-language code prompts of the dev set, that page put the answer first for 2 prompts, where the ranked page put it first for 9. Three causes, all in `xerj-mcp`:
+  - A semantic-only hit was placed on its file line by an `ids` `_search` sent after both legs had answered. The node serves `ids` by walking the code index's stored documents: 1,462 ms p50, in 52 of 72 code searches. Each semantic leg now returns its own field in `_source`, and the hit is anchored from that text (`hybrid.rs`). The lookup remains only for a caller whose `_source` projection excludes the field.
+  - The prefetch budget was an outer timeout, so anything late lost the whole ranked reply. Past half the budget, a second BM25-only search, with its own answer-lines read, was sent beside the first. `xerj prefetch` now runs its search under a budget (`budget.rs`). In `auto` mode the semantic leg is cut when a quarter of the budget is left (at least 300 ms), and the page is the BM25 leg's, so the answer-lines read that follows still fits. The answer-lines read is cut 60 ms before it, and the files keep the lines the search matched. There is no second request. The literal page still prints when the ranked search itself misses the deadline, fails or finds nothing.
+  - Prefetch computed hints it never prints: the staleness check, the unindexed-files probe and the zero-hit reasons. It no longer does. `xerj search` and `xerj mcp` run every stage as before.
 
-<!-- notes-exempt: #3660 #3695 #3700 #3701 #3734 #3835 (CLA signatures, .contributors only) -->
-<!-- notes-exempt: #3304 #3318 #3417 #3428 #3429 #3430 #3431 #3433 #3435 #3436 #3437 #3438 #3535 #3536 #3537 #3539 #3540 #3541 #3542 #3543 #3544 #3545 #3546 #3547 #3548 #3549 #3550 #3551 #3553 #3554 #3555 #3556 #3557 #3558 #3559 #3560 #3561 #3562 #3563 #3564 #3568 #3569 #3570 #3571 #3572 #3573 #3574 #3575 #3576 #3577 #3578 #3579 #3580 #3581 #3582 #3583 #3584 #3585 #3586 #3587 #3588 #3589 #3590 #3591 #3592 #3593 #3594 #3595 #3596 #3597 #3598 #3599 #3600 #3601 #3602 #3603 #3604 #3605 #3606 #3607 #3608 #3609 #3610 #3611 #3612 #3613 #3614 #3615 #3616 #3617 #3618 #3619 #3620 #3621 #3622 #3623 #3624 #3625 #3626 #3627 #3628 #3629 #3630 #3631 #3632 #3633 #3634 #3635 #3636 #3637 #3638 #3650 #3655 #3671 #3673 #3676 #3678 #3690 #3693 #3697 #3721 #3724 #3772 #3803 #3804 #3817 #3821 #3833 #3836 #3837 #3838 #3840 #3843 #3844 #3848 #3857 #3911 (agent field reports under user-feedback/, documents only, no binary change) -->
-<!-- notes-exempt: #3194 (FACTS_API.md wording) #3685 #3698 #3707 (README and ROADMAP translations) - docs only -->
-<!-- notes-exempt: #3667 #3668 (test-only: deterministic lib tests, agg memory-budget tests) #3879 #3880 (rustfmt, clippy and a racy pdf timeout test; no behaviour change) #3659 (benchmark harness, no binary change) -->
+  `xerj prefetch`'s default `--timeout-ms` is now 4000, the budget both Claude Code hooks pass (`packaging/npm/xerj/lib/hook.cjs`, `search_hints::PREFETCH_MS`). It was 3000, so a run without the flag, such as the rg gate's prefetch arm, measured a deadline that no hook uses. `XERJ_TRACE_STAGES=1` prints one stderr line per stage of a `xerj search`, `xerj prefetch` or `xerj mcp` call (`xerj-mcp/src/trace.rs`). When it is off nothing prints and replies are unchanged. `scripts/bench/rg-gate/stages.py` runs the dev sets with it (README, "Stage timings").
 
-**rc.106: 199 merged pull requests since rc.105, 50 of them product
-changes.** The rest are agent field reports, CLA signatures, translations
-and test or lint fixes. The theme of the release is the coding agent that
-has grep already: `xerj init` now writes where Claude Code reads, `xerj
-search` prints each file once, plain-words questions on code rank by what
-the passage holds, and the MCP server answers in compact text from a
-10-tool list. It also carries the work of the rc106-candidate3 branch,
-ported in four pull requests: `xerj prefetch` and `xerj init --hooks` for
-an agent's first turn, `xerj rg` / `xerj grep`, a literal on-disk floor
-under the `xerj_search` text answer, the built-in neural embedder as the
-default for new semantic indexes with faster neural ingest, large source
-files indexed in sections, and engine fixes for `range` / `exists` routing
-and BM25 scores. The release model bundle now serves XERJ Query-1.5 in
-place of Query-1: on a test written after the model was frozen it served 13
-wrong answers where Query-1 served 47, but it is not better on every test
-(the upgrade notes list where Query-1 does better, and two latency
-measurements: on one x86_64 speed test its slowest answers were slower,
-and release against release on aarch64 rc.106 answered about twice as
-fast), and Query-1 stays one download away. Read the upgrade notes before
-you upgrade scripts that parse `xerj search`, `xerj_search` or
-`xerj_def` output, a node that builds semantic indexes, or a node that
-serves `/_facts`.
+  Measured on a copy of the candidate-2 data (63 `ax` / `corp` / `ref` indices) with the query cache off. The candidate-2 client and this one ran paired per query on the same node, over the rg gate's 126 dev forms. Each cell is p50 ms, candidate-2 client → this one:
 
-### Highlights
+  | Server | Arm | code | corp | feedback |
+  |---|---|---|---|---|
+  | candidate 2 | `xerj search` | 3,883 → 2,438 | 1,081 → 817 | 1,066 → 772 |
+  | candidate 2 + `range`/`exists` projection | `xerj search` | 2,049 → 663 | 667 → 368 | 698 → 353 |
+  | candidate 2 | `xerj prefetch --timeout-ms 3000` | 3,044 → 2,767 | 1,198 → 899 | 1,188 → 933 |
+  | candidate 2 + `range`/`exists` projection | `xerj prefetch --timeout-ms 3000` | 2,248 → 669 | 700 → 380 | 722 → 392 |
 
-- **Claude Code with XERJ against Claude Code with grep, measured on main
-  `43bea528b`, before the rc106-candidate3 ports landed.** One repository, 24 paired runs per
-  model, find-the-file questions with a known answer; arm A has grep only,
-  arm D has XERJ wired by `xerj init`. Claude Opus 5.5: total cost -29%
-  (lower in 22 of 24 pairs), wall time -11%, correct 24/24 vs 22/24.
-  Claude Fable 5.2: total cost -35% (lower in 22 of 24 pairs), wall time
-  -23%, correct 23/24 in both arms. This is one repository and one kind of
-  question; it is not a general claim about every codebase or task.
-- `xerj search` on the 22 commands those agents ran: the right file in the
-  first 60 lines 4/22 before, 20/22 after; distinct files in the first 60
-  lines 2.45 -> 10 (#3881).
-- Plain-words questions on code, right lines at rank 1 over MCP: 5/60 ->
-  15/60 on the PR's 60-question set; a test file as the top hit 23/60 ->
-  0. grep still finds more: right lines in the top 10, 35/60 vs 54/60
-  (#3878).
-- `xerj search` / `xerj def` back to about 15 ms in a folder with one
-  ignored file; they took about 400 ms since rc.100 (#3870).
-- **New semantic indexes embed with the built-in neural model by default
-  (PR #3909).** Through rc.105 `embedding.mode = "auto"` meant lexical
-  feature hashing; now a new index with a `semantic_text` field gets
-  MiniLM on the CPU (a ~90 MB download on first use). An index that
-  already holds vectors keeps its embedder, so an rc.105 data directory
-  ranks as before. The cost, measured on a loaded 128-core aarch64 gate
-  host: the first semantic index waits 42-79 s for the download, the load
-  and an ingest probe, and a 13 MB docs folder is keyword-searchable after
-  149 s against 53 s with lexical, then finishes its vectors in the
-  background in about an hour. `XERJ_AUTO_NEURAL=0` or `--embed-mode
-  lexical` keeps new indexes lexical, as rc.105 did, but an index rc.106
-  has already built neural then does not open, and it does not open after
-  a rollback to rc.105 either (see the upgrade notes).
-- **An agent's first turn without a tool call (PR #3903).** `xerj prefetch
-  "<prompt>"` prints the `xerj_search` answer sized for a first turn, and
-  `xerj init --hooks` installs it as a Claude Code prompt hook beside a
-  shell guard. `xerj rg` / `xerj grep` read every line from disk with
-  ripgrep's engine and print files ranked under a 1,500-character budget.
-  On 60 synthetic questions whose words are copied from the answer line
-  (a test of literal recall over one repository, not of ranking; measured
-  on the PR branch), the MCP `xerj_search` answer had the right file first
-  45 times against 29 for an agent's first `rg` call, in 1,373 bytes
-  against 24,312.
-- **`range` / `exists` inside a `bool` no longer send a search to the
-  stored-document scan (PR #3910).** Same index copy, one node, p50: a
-  `must` with a numeric `range` filter 1,098 -> 33 ms, `should[match,
-  range]` 3,015 -> 39 ms, the agent deepen read 603 -> 21 ms warm. One
-  shape is slower: a `should` holding a `constant_score` whose filter has a
-  date `range` in `must_not` went 1,121 -> 3,119 ms, the price of scores
-  that are now right (excluded documents used to keep a +1000 boost).
-- **XERJ Query-1.5 is the facts model of the release model bundle
-  (release binaries only).** On a real-user test written after the model
-  was frozen (298 questions over 13 sources published 1-8 Dec 2026),
-  served wrong answers fell from 47 (Query-1) to 13, with 70 right
-  outcomes against 60. XERJ Score v2: 102.66 against 94.54 (Opus 5.5 =
-  100). It is not better on every test: see the upgrade notes.
-  Latency depends on the build and the host. On the q15 lane's speed test
-  (rc.105 with Query-1 against a pre-release rc.106 build with Query-1.5,
-  x86_64 binaries on the same 4 cores of an AMD EPYC 7413 host, questions
-  interleaved, 2 passes, 29 Nov 2026), the slowest 5% of answers were
-  slower: p95 743 ms against 549 ms on 200 development questions, 1,294 ms
-  against 538 ms on the Query-1 blog-post set, with medians of 450 against
-  424 ms and 306 against 308 ms. Release against release (the shipped rc.105 binary and
-  bundle against the rc.106 candidate binary and bundle, both on the same 4
-  cores of an aarch64 Neoverse-N1 host, the same 200 questions
-  interleaved, 3 passes, 11 Dec 2026), rc.106 answers faster: p50 538 ms
-  against 1,123 ms, p95 692 ms against 1,485 ms, with 1.77 against 3.92
-  CPU-seconds per question. The first question after a write on a large
-  namespace builds a table (52 s at about 115,000 facts, against 0.73 s
-  for Query-1).
+  The `xerj search` rows cover every form (code 72, corp 43, feedback 11), the prefetch rows the keyword forms (code 41, corp 30, feedback 8). On the 16 natural-language code prompts, prefetch went from 3,047 to 2,977 ms on the candidate-2 server, printing the ranked page for all 16 where the candidate-2 client printed the literal page for all 16 (top 1 .125 → .562). With the projection it went from 2,326 to 748 ms (top 1 .438 → .562).
 
-### Upgrade notes
+  Wherever timing did not decide the page, the two clients' replies were byte-identical: 126 of 126 `xerj search` pairs on each server, and every prefetch pair except those where the candidate-2 client printed its literal page or the page of its half-budget BM25 request.
+- **`xerj search` and `xerj prefetch` no longer spend ~0.4 s of every call compiling tree-sitter queries.** The staleness check that runs beside each search walks the indexed folder. Every file it skipped asked `is_code_ext`, which built the language registry, and building the registry compiled all 37 tree-sitter definition queries: about 340 ms with no file-system call in an strace of one `xerj search`. Each `xerj search` and `xerj prefetch` is a new process, so every call paid it. A language's query now compiles the first time that language extracts a file (`xerj-autoindex/src/extract/code.rs`), and name and extension lookups compile nothing. The staleness check of `xerj search` on 72 code queries (query cache off) went from p50 409 ms to 16 ms and from p90 470 ms to 28 ms.
+- **The agent's deepen read stays on the inverted index: a numeric `range` or an `exists` no longer sends a whole search to the stored-document scan.** The `xerj_search` / `xerj prefetch` deepen request (`xerj-mcp/src/deepen.rs`) picks each cited file's documents with per-file `bool`s holding `range start_line` / `end_line`, `exists end_line` and `exists body`, under a `should`. Neither leaf had an FTS projection: inside a `should` child either one declined the whole request to the stored scan (394acad3e), and under `filter` / `must_not` it left a residual re-tested against `_source`. Two more things declined the same way when the request crosses a prefix's indices: a `range` / `exists` on a field an index does not map, and a `should` `match` on one. A keyword `prefix` (`ax_locator: "code@"`) also walked the field's whole term dictionary per clause. Now (`xerj-engine/src/index.rs`, `xerj-fts/src/search.rs`):
+  - A `range` on a long / double field with doc values, and an `exists` on a top-level keyword / numeric / boolean / date / text field (its value column, or a text field's presence bitmap), project as a `Predicate` leaf at any depth.
+  - The FTS `bool` executor tests a `Predicate` leaf only against the documents its other required clauses admit. It enumerates the leaf only when nothing else bounds it.
+  - A `range` / `exists` on a field that neither the engine schema nor the ES mapping (runtime fields included) names projects as an empty leaf, under `dynamic` / `strict` mapping. A `should` `match` on an unmapped field is skipped, like the term-level leaves (#2467).
+  - A keyword `prefix` reads one contiguous range of the term dictionary.
+  - A segment without a usable column (the field is absent there, multi-valued, or mixed-type) takes the stored scan for that segment only.
+  - A tree whose only positive leaves are predicates keeps its previous doc-values / scan routing. A top-level `exists` on a text field therefore still runs the stored scan, 263–317 ms warm over `l14ref-*` on both binaries.
 
-- **New semantic indexes embed with the neural model (PR #3909).** With
-  the default `embedding.mode = "auto"`, the first index that has a
-  `semantic_text` field downloads MiniLM (~90 MB, once, from the Hugging
-  Face Hub) and loads it; the `PUT` of that index waits for the download,
-  the load and a 32-passage ingest probe (42-79 s on a loaded 128-core
-  gate host). A create or mapping update without a `semantic_text` field,
-  an index with only `dense_vector` fields (created, or opened at startup)
-  and `xerj index` into an index without a semantic field load nothing (PR
-  #3925). Without network it falls back to lexical for that process
-  with a logged warning: 0.7 s when the connection is refused, about 31 s
-  when packets are dropped. The loaded model adds about 151 MB of RSS and
-  one embed worker thread per core. Indexes that already hold vectors keep
-  the embedder they recorded, so rc.105 corpora stay lexical, and `xerj
-  autoindex` continues a lexical corpus on lexical. `xerj search` and the
-  MCP search tools report the embedder of the indexes they searched.
-  `XERJ_AUTO_NEURAL=0`, `--embed-mode lexical` or `embedding.mode =
-  "lexical"` make new indexes lexical, as rc.105 did; they do not open an
-  index rc.106 has already built neural (next note). `xerj --help` (which
-  lists `XERJ_AUTO_NEURAL` under ENVIRONMENT), the shipped
-  `xerj.default.toml` and the docs say what `auto` runs (PR #3918).
-  Checked natively on x86_64 Linux: the gnu and musl release binaries,
-  each in one node that loaded MiniLM for a `semantic_text` index and
-  served the Query-1.5 bundle, pass our 16 functional checks (16 / 16).
-- **Known issue: an index rc.106 built neural does not open after a
-  rollback to rc.105, or under the opt-out.** A `semantic_text` index that
-  rc.106 creates under the default records the neural embedder. rc.105, and
-  rc.106 started with `XERJ_AUTO_NEURAL=0` or `--embed-mode lexical`, do
-  not open it: the log has `failed to open index ... holds vectors
-  produced by embedding backend "neural" but this server resolves
-  embedding.mode="auto" to backend "lexical"` on rc.105 and under
-  `XERJ_AUTO_NEURAL=0`, and `embedding.mode="lexical"` in its place under
-  `--embed-mode lexical`, `embedding.mode = "lexical"` or
-  `XERJ_EMBED_MODE=lexical`. Requests to that index answer 503. Nothing is
-  deleted: rc.106 with the default opens it again. Indexes without a
-  semantic field, and semantic indexes built
-  lexical (by rc.105, or by rc.106 under the opt-out), open on both
-  versions. rc.105 started with `--embed-mode neural` opens the neural index
-  but then refuses the lexical ones, so no rc.105 setting opens a data
-  directory that holds both (and rc.106 with `--embed-mode neural` refuses
-  the lexical ones the same way). To roll back: keep rc.106 for those
-  indexes, or before the rollback re-create each of them on rc.106 started
-  with `--embed-mode lexical`: create a new index and send its documents
-  again from their source; rc.105 opens that index. Do not fill it with
-  `_reindex` from the neural index (next note). Measured on aarch64 Linux
-  with the rc.106 candidate and the rc.105 release binaries.
-- **Known issue: `_reindex` copies the stored vectors instead of embedding
-  the text again.** When the source and destination indexes use different
-  embedders, the copy is labelled with the destination's embedder but holds
-  the source's vectors, and semantic search on it ranks wrongly without an
-  error. Measured: an rc.105 lexical index copied by `_reindex` into a new
-  index on rc.106 (the default gives it the neural model) scored its own
-  text 0.53 for a `semantic` query, where the same document sent with
-  `_doc` scores 1.0; a neural index copied into an index pinned lexical
-  scored 0.53 too. To move a corpus to the neural model, or back to
-  lexical, send its documents again from their source (`xerj autoindex
-  <folder> --fresh` with a new `--prefix` for a folder).
-- **`xerj_search` can add a semantic leg (PR #3903).** Over indexes that
-  embed with a trained model, a sentence-shaped plain query also runs a
-  kNN leg fused with BM25 (RRF), and the count line of the answer says
-  `ranked by bm25 + semantic`. A selector that holds any lexical index,
-  such as an rc.105 corpus, stays on BM25. Pass `mode: "bm25"` for the
-  BM25-only answer.
-- **Merges compress at zstd 6 (PR #3910).** The default `[compression]
-  level` is now `"best"` (it was `"balanced"`, zstd 3). Existing segments
-  are not rewritten; they shrink as they merge. Set `level = "balanced"`
-  to keep rc.105's.
-- **Large source files are indexed in sections (PR #3908).** `xerj
-  autoindex` parses source files up to 8 MiB (was 2 MiB), and a file over
-  1,000 lines becomes `code` plus `code@<line>` documents. An index built
-  before rc.106 keeps its documents until it is re-indexed.
-- **Agents are no longer told to send field reports (PR #3903).** The MCP
-  instructions, the `xerj init` texts, the installers and `xerj autoindex`
-  no longer ask. A person at a terminal is asked once, `Allow feedback?
-  [y/N]`; agents, MCP, pipes and CI never are. `landing/llms.txt` still
-  carries the old first-run ask until its own change lands.
-- **`xerj init --hooks` installs the prefetch hook and a shell guard
-  (PR #3903).** The advisory hint of #3869 is now `--mode hint`. The files
-  `xerj init` writes are at version 11; re-run `xerj init` to refresh
-  unedited ones.
-- **Known issues.** On an index whose memtable holds documents, a `range`
-  / `exists` over a segment whose column cannot answer it (an array or an
-  explicit `null` in that field) scores that segment's hits `1 + ln(1 +
-  tf)` instead of BM25, so they can outrank the rest; which documents
-  match does not change (PR #3910). An explicit JSON `null` in a numeric
-  field matches a `range` (pre-existing; not changed in this release).
-- **Known issue (not fixed in rc.106): a JSON or JSONL row with one sentence-length value can be unreachable by plain-words search.**
-  In a data file where most rows hold only short values, a row with one
-  prose-like string (24 or more characters and 4 or more words, such as a
-  six-word `summary`) gets no synthesized `text` passage, and inference maps
-  that field `keyword` because the other rows' values are short. The row then
-  has no analysed field. A plain-words `xerj search` or `xerj_search` for its
-  id (`INC-1042 owner severity`) cannot match it, and the compact answer shows
-  the file's first row (`incidents.jsonl#b0`), which ties with the other
-  short rows on the shared words. The compact passage does not pick the wrong block: the
-  right row is not among the hits. Look up an exact record with `query_dsl`
-  (`{"term":{"id":"INC-1042"}}`; `xerj_map` lists the fields) or a `term`
-  query on `POST /<index>/_search`. The fix belongs at ingest (synthesize the
-  passage when the prose sits in a field the dataset maps `keyword`). It
-  changes the documents of mixed JSON datasets in both the full run and the
-  generation path, whose prepared artifacts are reused by identity, and takes
-  effect only after a re-index, so it is not a respin change.
-- **Where rc.106 is slower (measured, release against release).** The
-  rc.105 release binary against the rc.106 candidate on a 128-core aarch64
-  Neoverse-N1 host, nodes pinned to 16 cores, runs interleaved, 3 per
-  version, lexical embedder on both (`XERJ_AUTO_NEURAL=0`, so no model
-  runs in these rows); medians, rc.105 first:
-  - MCP calls after the first in one `xerj mcp` process: `xerj_search`
-    46 -> 82 ms, `xerj_def` 19 -> 49 ms. The first call of a process is
-    about 10 times faster (918 -> 82 ms and 888 -> 52 ms), so rc.106 comes
-    out ahead in a process that answers fewer than about 25 calls, and its
-    answers are 86-93% fewer tokens.
-  - `term` queries at saturation (48 clients): 6,392 -> 6,088 queries/s
-    (-4.8%), p50 +5.3%, p99 +4.7%. At a fixed 100 queries/s, p50 +0.9%
-    (+40 µs).
-  - `hybrid` (RRF) at saturation: p50 20.5 -> 21.9 ms (+6.9%) at the same
-    throughput, while p99 fell 67 -> 52 ms (-22%).
-  - `xerj autoindex` of a 58 MB repository (meilisearch): node CPU 27 ->
-    34 CPU-seconds (+26%), wall time 6.07 -> 6.41 s (+5.6%), node peak RSS
-    +4.6%.
-  - Bulk ingest of 500,000 log documents, timed without the final refresh:
-    95,276 -> 89,446 docs/s (-6.1%), inside the run-to-run spread
-    (92,874-95,446 against 87,685-94,255). Timed with the refresh, rc.106
-    is 5.5% faster.
-  - Smaller: force-merge to one segment +2.8% (logs) and +4.3% (vectors);
-    saturated read-under-write read p50 +8.8% with overlapping spreads,
-    while bulk p50 there is 12% faster.
-- **MCP replies are compact text by default (#3873).** Pass
-  `"format": "json"` to `xerj_search` / `xerj_def` for the old JSON, and
-  `xerj mcp --tools all` (or `XERJ_MCP_TOOLS=all`) to list all 25 tools.
-  The entry under Changed has the details.
-- **`xerj search` text output changed (#3881):** one block per file, an
-  `also:` line, and the footer `N file(s) from '<prefix>-*'` (was `N
-  passage(s)`). `--json` is unchanged. `xerj search` and `xerj def` exit 1
-  when nothing matched (#3872); `--json` on a miss still exits 0.
-- **Code ranking needs a re-created index (#3878).** The `code_stem`
-  analyzer and the `_meta.xerj_text = "code"` marker are set when an index
-  is created. An index created before rc.106 keeps its analyzer and the
-  previous query and ranking until it is re-created.
-- **`xerj init` now edits CLAUDE.md (#3869):** one marked section
-  (`<!-- xerj:begin ... -->` to `<!-- xerj:end -->`), with a `.bak` before
-  an edit. `--no-claude-md` skips it; `xerj init --notes --remove`
-  deletes it.
-- Requests that used to answer 200 and now answer 400: a document that is
-  not a JSON object (#3175), a `ctx._source` path deeper than 64 segments
-  in a scripted update (#3224), and `fuzziness` on `match_phrase` or
-  `match_phrase_prefix` (#3179).
-- Results that change: `term` / `terms` with a whole raw value on analysed
-  text, and term-level queries on an unmapped sub-field, now match nothing,
-  as in Elasticsearch (#3317, #3652); a per-field `analyzer` on a text
-  field is now applied, so re-create such an index to re-analyse old
-  documents (#3316); multi-index `from` paging, `_msearch` aggregations and
-  non-leaf `terms` order/size across indices now match a single-index
-  search (#3342, #3365, #3434, #3751); `fixed_interval` date histograms
-  bucket on the epoch grid (#3345).
-- **Data directories, provenance and the opt-in model flag are as in
-  rc.101-rc.105.** The rc.106 binaries are built from the same private tree
-  as rc.101-rc.105: public `main` at this cut (`6abd8ee2` plus this release
-  commit) plus the XERJ-Query engine lanes plus the **Proprietary** model
-  crates `xerj-infer`, `xerj-serve` and `xerj-exec`, now with the Query-1.5
-  model kind. They keep the rc.101 storage defaults (ZPS4 postings,
-  row-dictionary stored text, on-disk format 4, or 5 once a writer uses the
-  ZPA postings family), so a data directory that rc.101-rc.105 wrote opens
-  in place, with no reindex: an rc.105-written directory gives the same
-  document counts and top hits on rc.106 (checked at the cut). A binary
-  built from public `main` writes format 3 and refuses a format-4 or
-  format-5 directory. `/_facts` answers 404 `xerj_query_not_enabled` unless
-  `--facts-model-dir <DIR>` is set, and `/_facts` and `xerj_facts_ask` exist
-  only in the release binaries, not in a build from this repository.
-- **The model bundle serves XERJ Query-1.5; Query-1 stays one download
-  away.** The rc.106 release asset `xerj-model-bundle-v1-v1.0.0-rc.106.tar.gz`
-  (top folder `q15v2_f1a3r1_ens`, the same layout as rc.105's:
-  `bundle.json`, `facts/`, `counting/`) holds Query-1.5 in `facts/` and
-  rc.105's counting roles, unchanged. To keep Query-1, download rc.105's
-  `xerj-model-bundle-v1-v1.0.0-rc.105.tar.gz` and its `.sha256`, unpack it
-  into an empty directory, and start the rc.106 binary with
-  `--facts-model-dir` pointing there: the rc.106 binary serves the rc.105
-  bundle as Query-1, and our 16 functional checks give the same results on
-  it as on rc.105 (16 / 16). Switching back and forth is a restart with
-  the other directory; the facts store and the data directory do not
-  change with the model.
-- **The rc.106 bundle needs the rc.106 binary.** rc.105 refuses it at
-  load: `GET /_facts` reports `model.state: "unavailable"` with `bundle
-  facts: rule is q15_decline_v1, not one of decline_v2, decline_v2_r8`, and
-  `_ask` answers `503 MODEL_UNAVAILABLE`. Upgrade the binary first (the
-  installer takes both from the same release).
-- **What a client sees from Query-1.5 on `POST /_facts/{ns}/_ask`.** Read
-  `final_status`, `final_answer` and `final_evidence_ids` as before.
-  - A declined answer is `final_status: "UNKNOWN"` with `reason_code:
-    "DECLINED"`. Query-1's decline layer answered `UNSUPPORTED` when it
-    declined an answer the model had produced.
-  - When no two of the three copies agree and none said `UNKNOWN`, the
-    answer is `UNKNOWN` with `reason_code: "NO_AGREEMENT"`.
-  - A raw `UNKNOWN` or `CONFLICT` is served as before: no answer, no
-    citations, `RAW_UNKNOWN` / `RAW_CONFLICT`.
-  - `decline.policy` is `q15_decline_v1`, and `decline` adds the score
-    (`p`, `s`, `p_head`, `p_role`, `role_logit`), `tau`, `mode`,
-    `version`, `raw_status`, `raw_answer` and `raw_evidence_ids`. Query-1's
-    repairs (`decline.repair`, `D2R_REPAIRED`) are not part of Query-1.5.
-  - New blocks: `ensemble` (each copy's seed, status, answer, evidence ids
-    and program, then `n_agree`, `n_same_program`, `group` and `from`) and
-    `query15` (entries, whether the entry table was cached, `table_ms`,
-    `table_kb`, `lines_read`).
-  - A `LOOKUP` pointer in `program` is a position in the namespace's entry
-    table (forward entries in fact-id order, then inverse entries), not a
-    position in Query-1's candidate listing; `trace[].fact_id` names the
-    record either way.
-  - `linker` and `manifest` are accepted and do not apply (`linker` reads
-    `none`); a `verify` name is echoed in `verify.option`, and the
-    bundle's rule decides what is served.
-  - `explain: true` returns one record per decision and the decline's
-    inputs, in a new shape.
-  - `model_info` reports `model_kind: "query15"`, `k: "all"`, the ensemble
-    members and the decline (`format`, `version`, `mode`, `tau`).
+  Scores are unchanged: a `range` scores its `boost` and an `exists` scores 1, as in ES and in the scan.
 
-  Counting answers (`path: "counting"`) are unchanged.
-- **On a large namespace the first question after a write or a restart
-  is slow with Query-1.5.** It builds an entry table for each new snapshot
-  on the first ask. With about 115,000 facts (4 MB of documents) that ask
-  took 52 s at the median (at most 73 s) where Query-1 took 0.73 s; with
-  about 1.1 million facts (40 MB) it took 300 s (at most 357 s) against
-  5.0 s, kept the node's 4 cores busy, and the node peaked at 13,685 MiB
-  against Query-1's 8,338 MiB. Later questions on the same snapshot took
-  0.54 s and 2.1 s. Up to 32 tables and 128 MiB are kept
-  (`XERJ_Q15_TABLE_CACHE`, `XERJ_Q15_TABLE_CACHE_MB`). For namespaces of
-  that size, keep Query-1 (the rc.105 bundle).
-- **Where Query-1.5 does worse than Query-1**, measured on the same nodes
-  and items:
-  - Questions outside the counting operations: Query-1.5 answered 53 of
-    787 that it should have declined; Query-1 answered 1.
-  - XERJ Score v2's `teacher_dev` family (small fact sets with edits and
-    planted conflicts, many from code packages): 9 wrong answers against
-    6 (381 right against 355).
-  - Many MQuAKE cases in one store: before either decline step,
-    Query-1.5's model gets fewer questions right than Query-1's (MQuAKE-T,
-    all 1,868 cases in one store: 4,841 against 5,043 of 5,604;
-    MQuAKE-Remastered-T, all edits in one store: 5,455 against 5,470 of
-    5,592). As served it has more right and fewer wrong
-    answers on both (4,792 / 148 against 4,720 / 223; 5,452 / 80 against
-    5,425 / 91).
-  - The inverse-direction test split (questions that ask a stored relation
-    from the value back to the subject): 2 wrong of 134; Query-1 had none.
-  - fresh_v1 (270 freshly worded questions over small invented worlds):
-    119 right / 6 wrong against 122 / 13.
-  - Cited evidence: 45 of 47 answers cite exactly the gold records,
-    against 37 of 37 for Query-1; the 2 misses are code-package items.
-  - The first question on a large namespace (above).
-  - Latency on the q15 lane's speed test (29 Nov 2026: rc.105 with Query-1
-    against a pre-release rc.106 build with Query-1.5, x86_64 binaries,
-    both nodes on the same 4 quiet cores of an AMD EPYC 7413 host,
-    questions interleaved, 2 passes): the median is about the same, the
-    slowest 5% are slower. 200 development questions: p50 450.0 ms against
-    423.8 ms, p95 743.2 ms against 548.8 ms; the 160 questions of the
-    Query-1 blog post: p50 305.8 ms against 307.5 ms, p95 1,293.9 ms against
-    537.7 ms. Memory after start: 772 MiB against 672 MiB.
-  - Latency, release against release (11 Dec 2026: the shipped rc.105
-    aarch64 binary with the Query-1 bundle against the rc.106 candidate
-    binary with the Query-1.5 bundle, both nodes on the same 4 cores of an
-    aarch64 Neoverse-N1 host, 4 facts threads, the same 200 development
-    questions interleaved, 3 passes, 0 errors): rc.106 answers faster, p50
-    538 ms against 1,123 ms and p95 692 ms against 1,485 ms, faster on
-    98.9% of question-passes, with 1.77 against 3.92 server CPU-seconds per
-    question. The absolute values depend on the host: the x86_64 host
-    above answered Query-1 in 424 ms at p50.
+  Measured on one node over `ref-peers-2026-12-08`, autoindexed with lexical embeddings (176,651 documents in 13 indices). The deepen shapes ran over `l14ref-*`, 10 plan queries each, baseline 66a128db8 → this change. The first request of each query on a fresh process (p50, then max of 10):
 
-  Its decline is also strict on real data: on the real-user test it held
-  back 32 right answers to stop 44 wrong ones.
+  | Read | First request p50 | First request max | Warm p50 | Warm p90 |
+  |---|---|---|---|---|
+  | Ranked read (10 files, `size` 600) | 621 → 23 ms | 811 → 163 ms | 603 → 21 ms | 712 → 55 ms |
+  | Filter-only read (3 files) | 377 → 8 ms | 401 → 32 ms | 380 → 6 ms | 405 → 29 ms |
+  | Sorted heading-trail read | 323 → 5 ms | 357 → 53 ms | 319 → 5 ms | 352 → 19 ms |
 
+  "Warm" means 50 distinct, equivalent requests after the first one. Exact repeats are served by the query-result cache, 2–9 ms on both binaries.
 
-- **Inside an indexed folder, a bare question shows that folder's passages first (#3872).** Run in (or under) a folder `xerj autoindex` or `xerj ask <folder>` has indexed, `xerj "<question>"` and `xerj ask "<question>"` with no option but `--url` now print the top 3 local passages and the line `answered from: local index <prefix>-* (<folder>)`, then the hub's answer unchanged, so the last line is still the hub's. Before, the hub alone answered. When the hub has no answer (exit 1, 4 or 6) the local block is the answer: exit 0, the hub's output goes to stderr, and the last line is the local one. A script that re-ran on exit 4 with `--corpus` no longer sees 4 there. Any other hub failure keeps its exit code: 2 usage, 3 a pack failed verification, 5 no hub key. `xerj ask --hub "<question>"` asks the hub alone. `--json` (bare or `xerj ask --json`) still asks the hub alone and prints the hub Answer object with the same keys as before. `xerj ask <folder> "<question>"` now ends stdout with the same `answered from: local index …` line (it used to end with the `N passage(s) … Cite …` line); with `--json` stdout is still the search response and that line goes to stderr. The line also names any other indexed folder the same prefix pattern holds. An unchanged folder is no longer reindexed: `xerj ask <folder>` checks for edited, added or removed files and answers from the existing index (`--no-reindex` skips the check, `--fresh` rebuilds), and it reuses the prefix the folder is already indexed under instead of building a new `ask-*` index. `xerj search` and `xerj def` now exit 1 when nothing matched (they exited 0 unless the prefix was missing); `xerj search --json` on a miss still exits 0.
+  Answers:
+  - All 30 totals are equal.
+  - Every hit with a score is identical in id, order and score.
+  - Within each index, zero-score ties keep the same order. Which index's zero-score documents fill a page past its scored hits does change, but the baseline changes it too, between restarts of the same binary.
 
-- **A refused thread no longer aborts the node at the last ten std spawn sites (#1122, #3750, PR #3754).** Creating or restoring a database source at the thread or memory limit used to abort the node (`Builder::spawn(..).expect(..)`). Now the source shows `state: error` with a message, and the node stays up. Hybrid search legs, the `.seg`/`.sidx` and batch fsync helpers, the trash reaper, three child reapers, the autoindex search helpers and the per-folder skill watches now start through `xerj_common::thread_spawn`. When a thread is refused, the work runs on the calling thread, is left to the boot sweep, or is reported, depending on the site. Under the memory gate, hybrid legs run one after another. `engine/clippy.toml` makes the four std spawns a clippy error so they cannot come back.
-- **Snapshot restore verifies before it replaces anything (#3745, PR #3748).** A
+  Tests: `doc_value_predicate_tests` (index.rs); `predicate_leaf_matches_materialised_doc_set_in_every_position` and `prefix_range_walk_equals_filtered_full_walk` (search.rs); new range / exists shapes in `bm25_flush_state_parity.rs`.
+- **The rg floor ranks by words held together, and `xerj search` / `xerj prefetch` print files in the reply's order.** Causes of the remaining held-out rg-gate losses, found on the inspectable sets: (1) the literal leg scored a file by the rarity of the query words it held *anywhere*, so a word list (`fjall/examples/suffix-search/english_words.txt`) or a JSONL dump holding every word on unrelated lines took the literal slots on most reference-code queries and kept the record that holds all the words from being put first; it now scores the words a file holds *together* — within 30 lines, or on one line of a `.jsonl`/`.ndjson`/`.csv`/`.tsv` record file — plus 0.35 of those it holds only apart, and puts the best literal file first also when it holds the words together (>= 0.8 of the query's rarity mass) and the ranked first file holds them only apart (window share lower by > 0.3); literal files need 0.7 (was 0.8) of the mass anywhere for a slot. (2) The text renderer of `xerj search` and `xerj prefetch` printed every one-line entry after all multi-line ones, so a JSONL record the floor ranked first printed third; entries now print in rank order. (3) An identifier query (one token or one quoted span: a symbol, config key or record id) now gets rg's guarantee: when ten or fewer files hold it, every one of them is on the 10-file page (ranked files holding it first in XERJ's order, then the ones the ranker missed: definitions, other source, tests/docs, record files by matching records), and when more do, the files with the most matching lines come before ranked files that do not hold it at all; ident forms over DEV + DEV-SYNTH + dev-l12 (103 forms) now have no question where rg's top 10 holds the truth and an XERJ arm's does not. (4) `xerj prefetch` showed 8 files where the MCP reply had 10; it now shows 10 (the first 8 with their lines, 9-10 as one `path:line  text` row each), a prefetch whose ranked search misses its time budget or returns no hits prints the literal page (waiting at most 300 ms more for it), lists 10 more literal files as locators (was 7), and the literal leg reads the prefix's folder roots from a 10-minute cache (`~/.cache/xerj/rg-floor/`) instead of a catalog search that a loaded node can answer after the whole budget: with `--timeout-ms 300` over the 186 kw+ident forms of DEV-SYNTH + dev-l12, 0 empty replies, wall p50 346 / max 390 ms, top10 .898 (before: .876, p50 383 / max 474 ms). Measured with `scripts/bench/rg-gate/` on node :19260 (shared, loaded: latency columns are not comparable between runs), bin before = lane-9 rg floor, kw+ident forms: DEV 0 → 0 losing cells, prefetch code top10 .875 → .911 (MCP/CLI unchanged at .911/.885 ALL); DEV-SYNTH 0 → 0, MCP ref top10 .933 → .983, top1 .550 → .650, feedback top1 .391 → .435, prefetch ref top1 .333 → .650; new dev set `dev-l12.jsonl` (40 hand-written ref + feedback questions drawn like the held-out set, seeds 1212+k) 2 → 0 losing cells: feedback top1 MCP .607 → .714, CLI .357 → .714, prefetch .357 → .714 (rg .536), ref top10 MCP .865 → .923, CLI .865 → .923 (rg .808); natural-language forms (not gated) MCP ref top10 .500 → .654, top1 .269 → .231. Hybrid vs BM25-only on natural-language forms (same binary, `mode`): ref top10 .500 vs .385 and top1 .269 vs .077 (n=26), so the semantic leg stays on for reference code; feedback records prefer BM25 (top10 .824 hybrid vs .941, n=17), not changed here.
+- **Semantic and hybrid search no longer decode whole stored sections for a page of hits, and cold `xerj_search` / `xerj prefetch` are faster.** On the code index of a neural-autoindexed node (`axn-*`, ~87k documents), a `semantic` query with `size` 20 raised RSS from 4.0 to 5.3 GB for 2.1-2.2 s and, near the memory limit, failed with `stored_values_decode would be 8.0 GB`. Root cause: autoindex stores `body_vector` dictionary-encoded (`DictBitpack`), which the typed kNN projection (`decode_stored_v2_knn_projection`) refused, so every exact scan whose vector column was not cached fell back to decoding the whole stored section (admitted at 4x the section size). The projection now reads dictionary-encoded vectors and chunk lists (`xerj-storage/src/stored_codec.rs`). Also: the cold page decode leaves the vector companions out when an include-list `_source` hides them (it did so only for the default `_source`); a vector column the full hydration budget refuses now displaces whole stored sections instead of being rebuilt by every query (the #3455 rule for FTS readers); `_passage` of a page is resolved in parallel and tree-sitter parses no longer run under the parse-cache lock; `xerj_search` reads semantic-only anchors from the indices that hold them (three ids over 30 indices took 640-770 ms); and `xerj search` / `xerj prefetch` start the staleness check beside the search instead of after it (its first run in a process costs ~0.4 s, and these commands are a new process per prompt; the `xerj mcp` server keeps the old order). Measured on one node with the same data (load 15-40 from a concurrent benchmark): `axn-docs` semantic k=20 1.53 s → 0.35 s and k=60 1.29 s → 0.33 s, peak RSS 2.31 → 1.46 GB, hydration cache 1,326 → 284 MB; the 126-query rank eval returned byte-identical replies (top-10 files identical, docs p50 1,275 → 201 ms, code p50 unchanged at ~0.8 s); `xerj prefetch` on the round-3 benchmark prompts with a never-seen token (process start included, two cold passes) went from p50 1,095-1,577 / 938-1,500 / 2,195-2,203 ms to 497-612 / 260-432 / 1,393-1,485 ms on the code / docs / peer corpora, p90 1,613-1,669 / 1,501-1,613 / 2,588-2,590 → 1,162-1,338 / 450-547 / 1,584-1,586 ms (host load average 20-40 during the old build's passes, about 13 during the new one's, so part of that gap is load). Outputs that differ are ones where the old build fell back to BM25 after 1.5 s or cut a semantic leg at its deadline; given time, the old build printed the same bytes. Not fixed: on the `ref-*` peer corpus the deepen `_search` falls to the stored-document scan (its `range`/`exists` clauses inside `should` are not FTS-projected) and costs 1.0-1.5 s cold, so cold `ref` prefetch stays near the 3 s budget.
+- **`xerj autoindex` on a neural node: keyword-searchable first, vectors backfilled by the node (`--vectors auto|inline|deferred`, index setting `index.xerj_vectors: deferred`).** With rc.106's neural `auto`, every `semantic_text` passage was embedded before its bulk answered, so nothing was searchable until the last vector existed (49 MB code checkout: ~14 min against ~1m43s lexical). An index created with `index.xerj_vectors: deferred` now publishes each document without its derived vector; a per-index background task (`xerj-engine/src/index/vector_backfill.rs`) finds documents whose semantic text has no `<field>_vector`, embeds them with the index's own embedder and re-publishes them with `if_seq_no` (a concurrent client write wins). The work is derived from the index itself, so it is idempotent and resumes after a restart (open-time re-scan); it waits for 3 s without deferred writes (`XERJ_VECTOR_BACKFILL_QUIET_MS`), runs one batch at a time node-wide of at most `XERJ_VECTOR_BACKFILL_THREADS` x 16 passages, checks write admission before embedding (a write block or the disk flood stage pauses it with `last_error`, retried with 30 s-10 min backoff, `XERJ_VECTOR_BACKFILL_RETRY_MS`), and never mixes backends: the identity is recorded at creation, a document without a vector is simply absent from kNN. The lexical embedder ignores the setting. `GET /{index}/_xerj_vectors` reports `mode`, `state`, `semantic_docs`, `docs_with_vectors`, `docs_pending`, `coverage_pct` (floored) and `totals` over the deferred indices. `xerj autoindex --vectors auto` (default) defers when the node's identity backend is `neural`/`onnx-experimental`; then, if the node confirms every semantic index is deferred, bulks use the keyword-ingest size and concurrency instead of the 128-doc / 4-in-flight neural policy. The run says what is searchable now, and `xerj-done` gains `vectors_deferred=1 vectors_ready=N vectors_pending=M` (only on such runs). MCP `xerj_search` in `mode: auto` keeps a still-backfilling index on BM25 and says so (`search: "bm25, embedder neural, vectors 63% backfilled"`, plus a `vectors` object); `mode: hybrid` still queries it and reports the coverage. Measured on an 8.6 MB subset of the code checkout (284 files, 11,665 records, 1,030 semantic documents), same shared 20-core aarch64 host (load 15-33, other builds running), `XERJ_EMBED_THREADS=6` on both nodes: inline neural (rc.106 candidate) reached searchable in 361.5 s with 2,366 node CPU-s; deferred reached searchable (BM25) in 7.7 s / 10.2 s (two runs, 15-21 CPU-s), vectors 50% at +219 s / +349 s and 90% at +440 s / +645 s after it (node CPU ~2,000-2,130 s by then). Neither deferred run reached 100% on that host: the disk was at 97-99% and the node's flood-stage block stopped writes (the first run, before the admission check, kept embedding batches it could not publish; the second paused as designed). Top-5 on the 6 code questions whose truth file is in the subset (MCP `xerj_search`): inline hybrid 5/6 (top-1 3/6); BM25 only 3/6 (top-1 2/6); deferred right after the run 3/6 (top-1 2/6, BM25 with the coverage note); hybrid over a partially embedded index 3/6 at 0.2% (top-1 0/6) and 3/6 at 50% (top-1 2/6), which is why `auto` waits for full coverage.
+- **Agent memory with no tool call: `npx xerj hooks install --mode …,memory` and `xerj prefetch --memory NS`.**
+  - **Why.** In the rc.106 agent-vs-grep round 3, the memory suite (save notes in one session, answer from them in a fresh one, with a distractor) had the MCP memory tools lose to writing notes files and grepping them: billed input +35 % [+24, +49], wall +34 %, 0 of 12 scenarios cheaper. The transcripts show why: 24/24 save sessions saved to the notes directory *and* to XERJ, 12/12 recall sessions read the notes files anyway, and the extra API calls were ToolSearch loads (9), "check what I stored" recalls in save sessions (11) and store-only turns (~10), each ~22-25k billed input, with +1,250 tokens of tool listing on every call. A tool the agent must load and call cannot undercut the `Write` it already makes.
+  - **What.** Hook mode `memory`: PostToolUse on Write/Edit/MultiEdit stores a file written under `--memory-dir` (default `notes`) in `/_memory/{ns}`, one memory per file, upserted on edit, silently. UserPromptSubmit injects `xerj prefetch --memory NS`: the saved memories that match the prompt, verbatim under their source and save time, best first, within 6000 B; an over-budget memory is cut to its numbered lines that share words with the prompt, and the label says when the block is everything saved. Namespace: `--memory-ns`, else `mem-` + 16 hex of sha256 of the memory dir. No engine change; needs no autoindex run. Limits: files written by Bash redirection are not captured; deleting a file does not delete its memory.
+  - **Measured** (benchmarks/rc106-agent-vs-grep-2026-12, runs-l10: memory suite, 4 scenarios x 3 sessions, Claude Haiku and Sonnet, 2 repeats, grep vs grep + these hooks, same prompts and tools, same window; blind Sonnet judge). Billed input -25 % [-35, -13] pooled (7 of 8 agent x scenario pairs cheaper; Haiku -33 % [-44, -21], Sonnet -12 % [-22, +1]), turns -25 % [-34, -15], wall +2 % [-4, +10], correct 47/48 vs 46/48. The recall session answered from the injected block with no tool call in 16/16 runs (16 API calls vs 44 for grep; its billed input 368k vs 978k). Hook latency: recall p50 51 ms / p90 162 ms; capture ~0.6 s per written note (neural embedding on store).
+- **The rg floor: a compact `xerj_search` / `xerj search` / `xerj prefetch` reply now holds what a literal search of the query's words finds, and `scripts/bench/rg-gate/` exits non-zero when any of the three is worse than an agent's first `rg` call on a gated cell.** On held-out questions an agent's first `rg` call still beat the ranked reply on some cells: a large file holding every query word spread over its length (a CHANGELOG, a JSONL dump) lost to shorter sections; a JSONL record came back as a bare `path` with no line; file-level RRF could push the file BM25 ranked first below where `rg` lists it. Each plain-string search now runs a literal leg beside the ranked search: the query's discriminative words (quoted spans, then words of 3+ characters minus stopwords; one bare word uses ripgrep smart case) are matched on the indexed folder (the catalog's `root`) with ripgrep's walker and regex engine (`tinygrep::search_until`, new, under a 700 ms deadline), files are scored by the rarity of the words they hold, and the reply keeps its first three ranked files, then alternates literal files holding at least 80% of the query's rarity mass with the rest of the ranked page; when the ranked first file holds less than half of what the best literal file holds, the literal file goes first. Every file entry with a literal match shows its best matching line, so a JSONL entry now cites and shows its record line as `rg -n` would. In hybrid fusion, BM25's first three files keep file positions 3-5 at worst whatever RRF says (`hybrid::lexical_floor`). A `xerj prefetch` that misses its time budget prints the literal leg alone (labelled as read from disk) instead of nothing, and a prefetch block always names every file as `path:line` even when the first files used the byte budget. `XERJ_RG_FLOOR=0` turns the leg off. Measured with the new gate (zero tolerance per scenario: top10 and top1 file recall, truth line shown at least rg's; mean bytes at most rg's), node :19260, same index, before → after: rank-eval DEV set 3 → 0 losing cells (MCP top10 .802 → .885 vs rg .646, line .646 → .760); DEV-SYNTH (ref + feedback, words copied from the truth line) 12 → 0 (feedback MCP top10 .587 → .913 vs rg .891, top1 .239 → .391 vs .304); HELD-OUT (100 questions, aggregates only, run once with this change) 15 → 7 losing cells: MCP top10 .890 → .930 (rg .910), top1 .560 → .585 (rg .395), line shown .775 → .855 (rg .500), mean bytes 4,096 → 4,778 (rg 23,095); still losing: feedback top1 (.30-.35 vs rg .50, all arms), ref top10 (.825-.875 vs rg .90, all arms) and prefetch code top10 (.963 vs .975). Cost: the literal leg runs beside the ranked search; with the node's response cache warm (so the search itself is ~30 ms) the MCP call went from p50 32 → 50 ms and p90 44 → 78 ms over the 126 DEV queries (same binary, `XERJ_RG_FLOOR=0` vs on); a cold walk of the 60–84 MB bench folders takes 60–130 ms (`xerj rg`, 5 words). Of the DEV top10 gain, .802 → .833 is the hybrid BM25 floor and .833 → .885 the literal leg.
+- **A prompt that names a project is searched in that project.** In a corpus of several repositories (one top-level folder each), a task prompt such as "reproduce the per-keyspace write backpressure of the peer project fjall (checkout under fjall/)" ranked tantivy, redb and usearch files among the first five: the task's words are shared by every project, and the BM25 page of 50 hits held three fjall files. A plain-string `xerj_search` (and `xerj search` / `xerj prefetch`, which run it) now adds one clause worth one coverage tier (1,000) to a hit whose path starts with a top-level folder the query names and that shares a word with the query, and puts the hits under a named folder first after hybrid fusion. A folder is named when a query word equals it (`fjall`, `lsm-tree`, `tantivy's`, `fjall/src`); conventional layout words (`docs`, `src`, `tests`, `examples`, ...) never count, because they are ordinary words in questions. Measured on the 10 `ref_code` task prompts of `benchmarks/rc106-agent-vs-grep-2026-12` (full task text, `ref` prefix, neural hybrid, read-only on the bench node): MRR 0.662 → 0.770, top-1 5 → 7, top-3 8 → 8, top-10 9 → 9; BM25 only (a `--no-semantic` copy of the same peer checkout) MRR 0.298 → 0.500, top-3 3 → 8. The 4-8-word short forms of the same tasks, which name no project, are unchanged (MRR 0.710), and so is the 126-query rank eval (MRR 0.614, top-1 65, top-3 86, top-10 102; BM25-only code 0.602). Ten prompts are a small set; the change only acts when a query names a top-level folder.
+- **Field reports and hub corpus ratings go only with the user's consent; installation never asks.** User decision, 2026-12-09: a field report is a yes/no the user answers once on the first interactive run, or a report they ask for, and setup must not ask at all. Before this, every agent surface told the agent to send one "automatically … no need to ask the user", and `xerj hub pull` sent an automatic review and printed a request to rate the corpus.
+  - **MCP `initialize` instructions no longer ask for a field report or a corpus rating.** The two sentences (`AUTO_SEND_LINE` 415 bytes, the corpus line 362 bytes) are gone, so the instructions every MCP session loads drop from 1,695 to 916 bytes (−779 bytes, 46%, per session; 916 confirmed with `initialize` on the rebuilt binary, 1,695 counted from the source it replaces). `xerj_field_report` and `xerj_corpus_feedback` stay; their descriptions say to call them only when the user asks or opted in, and each gains `user_requested` (default `false`). Without a stored yes and without `user_requested: true` they return the draft and send nothing. `landing/docs/agents/schemas/mcp-tools.json` regenerated.
+  - **Consent state** (`xerj_common::feedback_consent`): `unset` / `yes` / `no` in `~/.xerj/feedback-consent` (`XERJ_FEEDBACK_CONSENT_FILE` moves it; `XERJ_FEEDBACK_CONSENT=yes|no` overrides it per process). `xerj feedback --consent yes|no|unset|status` sets or prints it.
+  - **The one-time question.** The first run of a working command (`search`, `def`, `autoindex`, `hub`, …) asks on stderr, `Allow feedback? [y/N]`, when stdin and stdout are terminals, `CI` is unset, there is no `--yes`, no agent host is named in the environment (`CLAUDECODE`, `CURSOR_AGENT`, `CODEX_SANDBOX`, …), feedback is not disabled and nothing is stored. Enter means no. The answer is stored and never asked again. `init`, `mcp`, `service`, hooks (`prefetch`, `init hook`), `feedback` and the node itself never ask, and agents, MCP, pipes and CI are never prompted.
+  - **Sends.** An explicit send (`xerj feedback --submit`, `--open-pr`, `xerj hub feedback`, the two MCP tools) goes out on a stored yes, when a person runs it at a terminal, or with `--user-requested` / `user_requested: true`; a stored no still lets a user-requested send through. Otherwise `--submit` prints the report, sends nothing and exits 3. `--disable-feedback` / `XERJ_DISABLE_FEEDBACK=true` still win over everything.
+  - **Hub corpus automatic review: changed.** The weekly automatic review after `xerj hub pull` and after the MCP `xerj_hub_ask` / `xerj_hub_def` tools is now sent only on a stored yes (it used to go out unless feedback was disabled). `xerj hub pull` no longer prints the request to rate the corpus. An explicit `xerj hub feedback` still works.
+  - **Removed asks.** The field-report line at the end of the `landing/get` and `landing/get.ps1` install banners; the field-report sentence in the `--help` invitation on every help screen (the bug / confusing-flow invitation stays); the line after every `xerj autoindex` run; the field-report line in the `SKILL.md` and `AGENTS.md` section `xerj init` writes (`INIT_FILES_VERSION` 8 → 9, so an unedited older file is upgraded). `xerj init --hooks` and the npm hook installer printed none; tests now hold all of these to no ask.
+  - **Docs.** `AGENTS.md`, `.github/AI_CONTRIBUTIONS.md`, `user-feedback/16-agent-field-reports/README.md`, `landing/llms-full.txt`, `landing/for-agents.html`, `landing/product.html` and the field-report JSON schema state the consent rule. `landing/llms.txt` changes in a separate commit (one open PR edits that file at a time): its first-run step 5, "Send your field report", is gone.
+  - **Tests.** `feedback_consent` unit tests (prompt only for a person at a terminal; CI, `--yes`, agents, disabled, env override and a stored answer never asked; answers persist; Enter is no; the send rule); `xerj-hub` automatic reviews need a yes; `xerj-mcp` instructions carry no ask, the tools send nothing without consent or a request; `xerj feedback` exits 3 without consent and sends on yes or on request; installers, init texts and the indexing footer carry no ask (Rust and `packaging/npm/xerj` node tests).
+- **MCP `xerj_search` describes the reply it now gives.** The tool description names the answer-ready `lines` of the first three files (in code, the declaration and best-matching lines of up to 8 / 4 / 3 definitions; in prose, 4 / 3 / 2 windows), says that entries 4-5 keep a snippet and later entries only their cited line, and says that `size` counts files, as `xerj search -k` does. `landing/docs/agents/schemas/mcp-tools.json` was regenerated with `scripts/mcp-schema-check.sh --write`.
+- **`xerj init --hooks` installs what `npx xerj hooks install` installs: `prefetch` plus the shell guard, instead of the advisory hint; `compact` and the prefetch default change in both.** The Rust installer still wrote only the #2642 hint (a PreToolUse line on Grep/Glob/3rd Read). Claude Code now gets a UserPromptSubmit group (`xerj prefetch` for the prompt: at most 6000 bytes, nothing after 4 s) and the PreToolUse Bash shell guard (`engine/crates/xerj-autoindex/src/shell_guard.rs`, a port of the npm guard checked against the same 64 recorded commands). `--mode prefetch,compact` adds the PostToolUse Grep group (a result over 1500 bytes replaced by `xerj rg --keep-top 3` when that is at least 15% smaller), `--mode hint` keeps the advisory line, and `--no-shell-guard` drops the guard. Gemini CLI keeps `hint` only. **`compact` is now opt-in in both installers** (the npm default was `prefetch,compact`). In round 3 of the agent-vs-grep benchmark (1,128 Claude Code runs, blind-judged; `benchmarks/rc106-agent-vs-grep-2026-12/ROUND3.md`), prefetch alone was as good as or better than prefetch plus compact on billed input against grep: qa −32% vs −28%, ref_qa −33% at 36/36 correct vs −22% at 30/36, ref_port −7% vs +3%. corp_qa (−15% vs −19%) is the only suite where compact helped. **The prefetch budget is now 4000 ms (was 3000) in both hooks.** Never-seen prompts took 1–3 s in that round's cold probe, and on the largest corpus (177k passages) 3 of 10 hit the 3000 ms budget and injected nothing. The trade-off is up to one more second before the first turn when the node is slow; the hook still fails open. The #2642 rule still binds the search modes: no permission decision, no rewritten tool call, no exit 2, and every failure abstains. The guard is the one exception, and it acts only on a wait loop that cannot end. Re-running init over an earlier hint install replaces that group (config version 1 is still read and removed; version 2 owns one group per mode). `--mode hint --no-shell-guard` writes the version-1 bytes unchanged. `npx xerj hooks install --mode hint` now delegates with `--mode hint`. With prefetch, the prompt's question goes to the configured loopback node as a search query, and docs/RERANK.md and the air-gapped recipe now say so.
+- **Shell guard: a wait loop whose `pgrep -f` matches its own shell is fixed before it runs (`packaging/npm/xerj`, on by default).** Claude Code runs a Bash command as `bash -c "<the whole command>"`, so `while pgrep -f "run.sh --agent claude-opus" >/dev/null; do sleep 30; done` finds its own shell and never ends, and `pkill -f PAT; …` kills its own shell before the rest runs. In one session on 2026-12-09 agents sent 25 such wait loops; 21 shells were found still sleeping, for up to 14 h, and a benchmark agent never noticed its runs had finished 8 h earlier. The installed hook now adds a PreToolUse Bash check in every mode: it compiles each `pgrep -f`/`pkill -f` pattern as the extended regex pgrep uses and tests it against the command's own text (and the `eval '…'` form Claude Code passes). A self-matching pattern inside a `while`/`until` loop is rewritten to the bracket form (`[r]un.sh --agent claude-opus`: same processes, not this command) through `updatedInput` with no permission decision, so the host's rules still judge it; when brackets cannot help (the pattern also appears elsewhere in the command, or the loop sits inside another quoted script) the call is denied with a one-line reason and the PID-based alternative. A one-shot `pkill -f`, or a `$(pgrep -f …)` feeding `tail --pid`/`kill -0`, is rewritten when that is safe and never denied. Everything else passes untouched: bracket patterns, `while kill -0 $P`, one-shot `pgrep -af foo | wc -l`, `$VAR` patterns, and heredoc text. It needs no node, binary or index. Fixtures: all 25 loops from that session (23 rewritten, 2 denied because the pattern text recurs later in the command) and 39 other pgrep/pkill commands from it (no deny); a bash test shows the original loop still waiting at its 2 s timeout and the rewritten one ending with its target. `npx xerj hooks install --no-shell-guard` (hook flag `--shell-guard off`) turns it off.
+- **The binary reports `1.0.0-rc.106`.** `engine/Cargo.toml`'s workspace version moves from `1.0.0-rc.105` to `1.0.0-rc.106` and `Cargo.lock` is restamped (`cargo update --workspace --offline`; only the workspace crates' version lines change), so `xerj --version`, the MCP `serverInfo.version` and the field-report default version name the release candidate this branch builds. The landing footer stamps are left to the release commit, as in every earlier rc.
+- **`xerj search` prints the MCP `xerj_search` reply; `xerj prefetch` and the default Claude Code hooks put it in front of the first turn.** The rc.106 search review measured `xerj search` at MRR 0.306 on its 126-query eval, against 0.579 for MCP `xerj_search` with the retrieval-quality ranking (docs/research/rc106-search-review.md): the CLI sent one lexical request and printed 600-character passages. Plain `xerj search` now calls the same tool path (`xerj-mcp/src/search_cli.rs` drives `xerj_search` in-process), so it gets per-file collapse, hybrid BM25+kNN with file-level RRF on a trained embedder, and answer-ready lines for the first three files, printed as `path:line` with `N: text` lines. `--raw` (and `--json`, `--full`, `--all-terms-first`, which imply it) keeps the old output. `-k` now counts files (default 10), and `--mode`, `--budget` and `--timeout-ms` are new. `xerj prefetch "<prompt>"` prints the same reply as one labelled block ("Verify with Read") of at most `--budget` bytes (default 6000). It fails open: past `--timeout-ms` (default 3000), on an error or with no hits it prints nothing and exits 0, and it never starts a node. In packaging/npm/xerj the `prefetch` hook mode now runs `xerj prefetch` (it used to run `xerj find` + `def --brief`, which put a truth line on screen for 2 of 16 code questions). A new `compact` mode compacts large Grep results without the Bash rewrite. `npx xerj hooks install` with no `--mode` now picks `prefetch` when a `xerj` binary is found, else `hint` (this entry first shipped `prefetch,compact`; round 3 moved compact to opt-in, see the `xerj init --hooks` entry above). No default denies or redirects anything. `xerj rg --keep-top N` makes the first N ranked files show every matching line, so only their context lines and the later files are trimmed. The Grep compaction uses `--keep-top 3`: the token-CLI measurement found that the per-file cap hid the line that answered in long Markdown files (truth line ±3: corp 2/14 for `xerj rg` against 6/14 for the recorded Grep output). Compaction still applies only when the result is at least 15% smaller than the original. The deepen step of answer-ready lines now reads only the section that holds the cited line of a long source file (files over 1,000 lines are indexed as ~500-line sections). Measured with the review harness (`xerj-bench-data/fable-eval/ev.py`, 126 queries) on a node that this build re-indexed (neural): `xerj search` reached MRR 0.598 (top-1 63, top-3 86) with a truth line shown for 79 queries, against MRR 0.306 (top-1 31, top-3 44) with 35 shown for the rc.106 CLI. On the same node MCP `xerj_search` reached MRR 0.605 with 79 shown. Three hybrid `xerj prefetch` calls on that node took 1.6-1.7 s while it was ingesting another corpus.
+- **`xerj_search` shows the lines that answer, not one window per file.** The compact reply gave each file one six-line window around its best-scoring line. On the 126-query rank eval the right file was in the first three for 81 queries, but a truth line was on screen for 55, so an agent pointed at the right file still had to Grep and Read it; in the Claude Code runs of `benchmarks/rc106-agent-vs-grep-2026-12` each extra turn re-bills about 19,000 tokens (610 runs, r = 0.80 between turns and billed input for Opus). The first three files of a plain-string `xerj_search` now carry answer-ready lines: for code, the declaration line and best matching lines of up to 8 / 4 / 3 definitions (the index's own `symbols[]` spans plus the doc comment above each), chosen by which query terms each definition contains; for prose, 4 / 3 / 2 short windows. Terms match on sub-words with light stemming (`flushed` finds `should_flush`); this is lexical. One extra `_search` reads the indexed text of those files; if it fails the entry is unchanged. `loc`, ranking, `verbose: true`, `xerj_def` and `xerj_batch_search` are unchanged. Measured through `xerj mcp` on one node and index (neural hybrid, rank-eval node), same ranking code with and without this change: truth line shown 55 → 79 of 126 (code 26 → 49 of 72, identifiers 12 → 16 of 17, questions as asked 10 → 15 of 30), mean reply 3,128 → 5,650 bytes, file ranking identical (top-1 58, top-3 81, MRR 0.579). Prose gains little for its bytes (docs 29 → 30 of 54, about 3.6 → 6.2 kB): the windows are a stopgap until prose gets a section-aware picker. On the rc.106 node's index (2 MiB cap): 51 → 67. In a 60-run Claude Code check (Sonnet and Haiku, 16 code and 14 docs questions, one run each) that injected this reply before the first turn, billed input fell 19–41% against the grep arm with the same prompt and tools; see the review. Harness and raw replies: `xerj-bench-data/fable-eval/` (`ev.py`, `out/rank-mcp`, `out/fable2-mcp`, `out/fable2-on-rc106data`). New: `xerj_common::answer_lines`, `xerj-mcp/src/deepen.rs`. Review: docs/research/rc106-search-review.md.
+- **Prose hits in `xerj_search`, `xerj search` and `xerj prefetch` show the section that answers: heading trail plus the matching paragraph lines.** The answer-ready lines above gave prose files 4 / 3 / 2 six-line windows, which added one truth line in 54 docs queries for about 2.6 kB, and the deepen read took the first 400 documents of the first three files in no order, so a long file (this repository's CHANGELOG.md is 620 indexed sections) arrived as an arbitrary third of itself. Now a prose file (non-code sections with line numbers) is cut into units (paragraph, list item, table row, heading); each unit is scored by the query terms it holds, weighted by how rare each term is in the file, with smaller credit for terms in the neighbouring units and in its heading trail; the best units are shown as their first line and best matching lines under their two innermost headings, within a byte budget by position (1600 / 1000 / 600 / 400 / 400 bytes for entries one to five, 250 for six to ten). A query term on at most two lines of the file that no shown unit contains gets its first line from what is left of the budget. The deepen read is one `_search` for the first ten entries, ranked by the query, so a capped read (now 600 documents) keeps the sections that match; when a picked line's level-1/2 heading was not among them, one more `_search` reads the sections up to 1,000 lines above it. Code entries are unchanged (first three, by definition). Measured through `xerj mcp` on the rank-eval node (126 queries, `xerj-bench-data/fable-eval/ev.py`, ranking identical: top-1 61, top-3 83, MRR 0.594): truth line shown on docs 31 → 38 of 54 at 6,105 → 5,826 bytes per reply; code 49 → 49 of 72 (5,287 → 5,250 bytes); all 80 → 87 of 126 (5,638 → 5,497 bytes); no query lost a truth line. Latency on 35 uncached queries per run, alternating binaries on the shared, loaded node (load average 15-27): median 2.37 / 2.58 s against 2.16 / 1.69 s before, so the deepen step costs a few hundred ms more; a first version with one read per file took 5.0-5.3 s (ten concurrent `_search` calls over `corp-*` serialised on the node). `xerj prefetch` and `xerj search` print the same reply, so they get the same lines. New: `answer_lines::{pick_prose, render_prose, section_known, heading_level, PROSE_BUDGETS}`; `deepen::{text_request, trail_request, trails_wanted}`.
+- **Code search finds definitions in large files, struct fields and the source before its tests; docs search stops leading with data dumps.** Measured with a 126-query retrieval eval (30 ground-truth questions, the queries real agents sent for them, and identifier queries) through `xerj mcp` against a neural-indexed checkout: target file in the top 3 went from 69 to 81, MRR from 0.462 to 0.579, and the average reply from 4,022 to 3,128 bytes; on the 72 code queries the target ranked first 44 times instead of 30. Changes: autoindex's whole-file code cap rises from 2 MiB to 8 MiB, so `xerj-engine/src/index.rs` (3.66 MB) and `xerj-api/src/es_compat.rs` (2.6 MB) are parsed and searchable instead of skipped; Rust struct fields are symbols (`kind: "field"`), so `xerj_search wal_max_size_mb` puts the config field first; `*_tests.rs`, `tests.rs`, `*_test.go` and `test_*.py` take the test-path demotion; a corpus counts as code only when it maps `defs` (a JSONL dataset with a `name` column no longer turns a Markdown corpus into a code corpus, so Markdown sections are searched); a compact reply keeps at most one data file's rows (JSONL/CSV records with no line) ahead of text and code hits; entries after the fifth show only their cited line; and a plain `xerj_search` with fewer than three hits names the files the last index run skipped (`not_indexed` hint) so the agent can grep them. The MCP `instructions` now open with the ToolSearch step for hosts that defer tool schemas. Harness and raw responses: see the commit body.
+- **A document scores the same `_score` before and after a flush.** A text `match` answered by the segment FTS executor scored ES BM25, but the same `match` on a document still in the memtable, or inside a shape the FTS projection cannot lower (a scoring `range` / `exists` / `prefix` beside it, the gated `constant_score{…must_not…}` of the entry below), went through the stored-document scan, which scored `boost × (1 + ln(1 + tf))` with no IDF or length norm, and then through a page-local IDF rescore. On an 8-document fixture `bool{should:[match alpha, constant_score{filter:{bool{filter:[match], must_not:[range]}}, boost:1000}]}` scored one document 1.6931 unflushed, 0.2943 flushed and 0.1234 half-flushed; `bool{should:[match, range]}` scored 1.6931 in every state where ES gives 0.2943; a `dis_max` over the scan scored every hit 1.0. A watch index re-indexing files as an agent edits them therefore re-ranked each document it touched. The scan now scores text `match` and text `term` clauses with exact BM25 (`ScanBm25` in `xerj-engine/src/index.rs`) from the statistics the FTS executor uses: the union over every segment and the memtable, `N` = documents with the field, the field's index-time analyzer, and the field length quantised as a segment's norm stores it. It covers trees whose scoring clauses are those leaves, constant leaves (`range`, `terms`, `prefix`, `wildcard`, `exists`, `constant_score`, `match_all`) and `bool` / `boost` / `dis_max` over them, and leaves the page heuristics off when it scored the page. Two memtable-side divergences went with it: a memtable-only index used every buffered document as `N` (a segment counts the documents that have the field), and the memtable scored a field's true length where a segment scores its quantised norm (they differ from 24 tokens up). Not covered, unchanged: keyword `term` clauses inside such a `bool` (the memtable has no keyword postings to take their df from), `match_phrase`, `multi_match` and `query_string` inside a scan-only shape, and pages whose memtable share came from an id-only constant arm (a bare text `term` still scores 1.0 buffered and BM25 flushed). Cost, one 20,000-document run each on the shared host (`size:10`, median of 21): `bool{should:[match, range]}` on one segment 133 → 152–156 ms, the gated `constant_score` shape on the memtable 50 → 54–56 ms, the other two cells flat; every matched document is now analysed for its length. Tests: `xerj-engine/tests/bm25_flush_state_parity.rs` (17 shapes × memtable / one segment / half flushed / several segments, plus hand-computed ES BM25), `must_not_range_in_should_scoring.rs` now asserts exact scores on every path.
+- **A `must_not` inside a `should` clause no longer leaks that clause's score onto excluded documents.** On flushed segments, `bool{should:[multi_match, constant_score{filter:{bool{filter:[…], must_not:[range end_line > 8000]}}, boost:1000}]}` returned a document with `end_line: 10089` scored `13 + 1000`; the same clause alone, or with a `must_not` `term`, excluded it. A `range` has no postings, so the FTS projection skipped the exclusion and left it to a re-test of the whole query, which keeps a document that matches through the other `should` and cannot take back the boost. A numeric (`long`/`double`) `range` in `must_not` now projects as its exact doc-values match set in any `bool`, so this shape stays on the inverted-index path with exact scores. Any other skipped exclusion or filter (`exists`, a date or keyword `range`, a nested `bool` with one) inside a `should` or multi-clause `dis_max` child now sends the query to the stored-document scan, which applies it per clause (and, since the entry above, scores its `match` clauses with the same BM25 as the FTS path). ES-YAML: `search/802_must_not_range_in_should_flushed.yml`.
+- **`xerj rg` / `xerj grep`: the grep an agent already types, with output sized for a context window; plus `xerj find`, `xerj refs`, `xerj def --brief`, and `rewrite` / `prefetch` hook modes.**
+  - **Why.** In the rc.106 agent-vs-grep runs agents kept choosing Grep/`rg` (already loaded, no ToolSearch step), and search output was where tokens went. This keeps the habit and changes the rendering.
+  - **`xerj rg` / `xerj grep`.** rg/grep-compatible flags (`-n -i -S -s -w -x -F -v -o -l -c -q -m -A/-B/-C -e -g --iglob -t -T --hidden --no-ignore -u -L --max-depth`; grep `-r -R -E -G -h -H -L --include --exclude --exclude-dir`). Lines are read from disk with ripgrep's own `ignore` walker (default types, `-g` overrides, `.gitignore`/`.ignore`/`.rgignore`) and the `regex` crate ripgrep uses; the index is never the source of a line. Output is grouped by file (path once), ranked (a line declaring a name the pattern matches, source before side directories/docs/tests/data, coverage of the pattern's alternatives, index order when a loopback node answers in 350 ms), indentation dropped, long lines cut around the match, a per-file cap with `+N more`, and a budget (default 1500 chars, `--budget N`, `--all`) closed by one line naming the unshown files and the exact command for more. `--raw` prints `rg -n` lines. Unimplemented flags, PCRE-only patterns, back-references and piped stdin run the real `rg`/`grep` unchanged (Claude Code's bundled ripgrep when no `rg` is on `PATH`).
+  - **`xerj find <words>`** renders the `xerj search` ranking one line per hit (`path:line [kind name]  line text`, the text read from disk). **`xerj refs NAME`** is an identifier-bounded disk scan with declarations listed first. **`xerj def --brief NAME`** merges the index's definitions with declaration lines of that exact name on disk, so a constant the index never catalogued is still found and a stopped node still answers.
+  - **Hooks (`packaging/npm/xerj`).** `--mode rewrite` rewrites Bash `rg …`/`grep …` (alone, in `&&`/`;` chains, or piped only into `head`) to `<xerj> rg …` through PreToolUse `updatedInput`, with no permission decision, so the host's allow rules judge the rewritten command; the built-in Grep tool is compacted after it runs (PostToolUse `updatedToolOutput`, only when the result is over the budget and the compact form is at least 15% smaller; paged calls are left alone) or, with `--grep deny`, denied with the equivalent command. `--mode prefetch` (UserPromptSubmit) adds `xerj def --brief` lines for identifier-shaped tokens and the top `xerj find` lines, capped (default 1400 bytes) and labelled "verify with Read". The two combine (`--mode prefetch,rewrite`). Same gate and fail-open rules as the other modes.
+  - **Measured** (offline, no LLM; `scripts/token-cli/`): on 37 real Grep-tool calls mined from the rc.106 benchmark transcripts, the recorded Grep output totalled 121,755 bytes and `xerj rg` 37,487 (−69%; median 2,274 → 1,311 per call). On the agents' own first two searches for the 30 ground-truth questions the truth file stayed in view (code 11/16 vs 12/16, docs 11/14 vs 10/14) but the exact truth line was shown less often (code 7/16 vs 9/16, docs 2/14 vs 6/14) because of the per-file cap. `find`/`prefetch` blocks are 120-260 tokens but held the truth line for code 2/16 and docs 0/14. Match-set parity against ripgrep 14.1.1 / GNU grep: 64 of 64 cases equal. Seven `claude -p --model haiku` runs confirmed Claude Code 2.1.340 honours `updatedToolOutput` on Grep (14 results, 113,867 → 22,497 bytes) and `updatedInput` on Bash. Full table: `docs/research/token-cli-2026-12/MEASUREMENT.md`.
+- **`npx xerj hooks install` puts XERJ in front of Claude Code's own Grep (new npm package `packaging/npm/xerj`, unpublished).**
+  - **Why.** In the rc.106 agent-vs-grep runs, Claude chose its built-in Grep and Read in about 80-90% of runs even with the XERJ MCP server connected.
+  - **What it installs.** The package writes hooks to `.claude/settings.json`, in one of three modes:
+    - `hint`: the existing advisory line. Install delegates to `xerj init --hooks` when the binary is found.
+    - `augment`: PostToolUse on Grep, Glob and `rg`/`grep` Bash commands. It appends the top 5 XERJ `path:line snippet` rows for the same pattern, capped at 1200 bytes.
+    - `redirect`: PreToolUse on Grep and Glob. It denies the first call for each new pattern and names one exact XERJ tool: an MCP tool plus the ToolSearch line that loads it, or the `xerj search` / `xerj def` command line. The same call made again passes, so does every call after 2 denials in a session, and Read is never blocked.
+    - Every mode also adds a one-line SessionStart note.
+  - **When it acts.** Only when the loopback node's autoindex catalog records a nonempty run covering the session folder. Otherwise it fails open on every error within a 1.5 s watchdog.
+  - **Install safety.** Install is idempotent, keeps a backup of the previous settings, never touches foreign hooks, and refuses malformed or symlinked settings.
+  - **Measured on the rc.106 node.** Wall time per call, Node startup included: augment p50 53 ms; redirect p50 43 ms. Model-visible text per call: augment 517 B p50, redirect reason 228 B, SessionStart 237 B.
+  - **Verified in Claude Code.** In real `claude -p --model haiku` runs, the hooks load from `--settings` under `--setting-sources project`.
+- **Neural ingest is 2.4-2.9x faster, with no `_bulk` timeouts at default settings, and repeated hybrid queries skip the model.** These are measured `xerj autoindex` runs on one shared 20-core aarch64 host, with the same records indexed before and after:
+
+  | Corpus | Records | Before | After | Timeouts after |
+  |---|---|---|---|---|
+  | 49 MB code checkout | 74,659 | 1,980 s | 822 s | 0 (16 when only the bulk size was cut) |
+  | 24 MB docs corpus | 60,441 | 902 s | 313 s | 0 |
+
+  The causes and the fixes:
+  - **CPU forward passes.** They now run on `XERJ_EMBED_THREADS` workers. Each worker runs whole passes on one thread instead of fanning every small matmul out over the global rayon pool. CPU per passage went from about 135 ms to about 100 ms.
+  - **Half precision on aarch64.** It is the default on builds with the `fp16` target feature, which brings the CPU cost to 57-79 ms per passage. Minimum cosine against f32 is 0.99997, inside the 0.9999 bar the Metal path is held to. `XERJ_NEURAL_DTYPE=f32` restores single precision. Candle's BERT attention mask turned NaN in f16/bf16; a vendored copy (`xerj-ai/src/bert.rs`) uses the dtype's finite minimum.
+  - **Duplicate passages.** Identical passage texts in one embed call are embedded once.
+  - **Bulk sizing.** `xerj autoindex` against an in-process model sends at most 128 docs / 1 MB per bulk and keeps 4 bulks in flight. The bulk timeout is 1,800 s unless `--bulk-timeout-secs` was given. Before, the default 20 workers queued about 40,000 passages on the node's shared embed workers, so requests passed 300 s and every retry re-sent a body the node was still embedding.
+  - **Query embeddings.** They are cached per process: 2,048 entries, single-flight, keyed by the model. The MCP hybrid search now sends its BM25 leg and all semantic legs concurrently. Repeat-query hybrid p50 is 25 ms. Novel-query p50 went from 966 ms to 559-572 ms; most of what remains is the BM25 leg (about 300 ms cold).
+  - **`embedding.max_passages_per_field`** is a new setting, default `0` (all passages). It embeds only the N most natural-language passages per field. At 8 it cut code ingest server CPU to 7,070 s but dropped code-question top-5 from 12/16 to 8/16, so it stays opt-in.
+
+  Top-1 and top-5 on the 30 ground-truth questions are unchanged (9/30 and 20/30).
+
+- **MCP search tools answer in far fewer tokens, and `xerj_search` goes hybrid on a real embedder.** A plain-string `xerj_search`, `xerj_def` and `xerj_batch_search` now reply with one entry per file: `loc` (`path:line`), a short numbered snippet (the matched line, one before, four after, plus the line of the function or heading that owns it), `def` for a definition and `also` for other matched lines; `xerj_references` returns one `path:line (enclosing) text` string per line. `verbose: true` restores the full engine response; tool names and every existing argument are unchanged. When the node's embedder is a trained model (`neural`, `proxy`), a sentence-like plain-string query also runs semantic kNN over the index's `semantic_text` fields and fuses both rankings by RRF (k = 60); identifier-shaped queries, the lexical feature-hash embedder and indices pinned to `lexical` stay BM25, and the reply's `search` field says which ran (`mode: "bm25"|"hybrid"` overrides). Tool descriptions were shortened (`tools/list` 68.6 KB to 51.8 KB). `xerj batch-search` (CLI) keeps its `{citation, hit}` output. Measured on 21 fixed agent calls against a neural-indexed checkout: tool-result bytes 424,654 to 62,858 (about 85% fewer), the same 15 of 24 targets found, and the target file ranked first on 7 of 13 searches instead of 5; see the commit body.
+- **A refused thread no longer aborts the node at the last ten std spawn sites (#1122, #3750).** Creating or restoring a database source at the thread or memory limit used to abort the node (`Builder::spawn(..).expect(..)`). Now the source shows `state: error` with a message, and the node stays up. Hybrid search legs, the `.seg`/`.sidx` and batch fsync helpers, the trash reaper, three child reapers, the autoindex search helpers and the per-folder skill watches now start through `xerj_common::thread_spawn`. When a thread is refused, the work runs on the calling thread, is left to the boot sweep, or is reported, depending on the site. Under the memory gate, hybrid legs run one after another. `engine/clippy.toml` makes the four std spawns a clippy error so they cannot come back.
+- **Snapshot restore verifies before it replaces anything (#3745).** A
   snapshot now records the size and SHA-256 of every file in
   `manifest.json` and fsyncs what it copies. Restore stages each index under
   `<data_dir>/_restore`, refuses the whole restore on any checksum, size,
@@ -402,62 +142,52 @@ serves `/_facts`.
   space for a full copy of the selected indices. See
   docs/SNAPSHOT_AND_RESTORE.md.
 
+### Changed
+
+- **`embedding.mode = "auto"` builds new semantic indexes with the built-in
+  neural embedder.** Through rc.105, `auto` without an endpoint meant the
+  lexical feature-hash embedder. In the shipped server it now means the
+  bundled neural model (MiniLM, the same one `--embed-mode neural` loads) for
+  every index that has no vectors yet. The model loads, and on first use
+  downloads, when the first semantic index needs it, not at startup, so a node
+  that never builds a semantic index never fetches it. Nothing that already
+  has vectors changes: an index keeps the backend recorded in its
+  `embedding_execution.json`, and an index that holds vectors from before
+  that record existed stays lexical, so an rc.105 data directory opens and
+  ranks exactly as before. `xerj autoindex` continues a corpus an earlier run
+  embedded with lexical on lexical (it pins new indexes of that run with the
+  create-only setting `index.xerj_embedding_backend`, and asks the identity
+  endpoint for `?backend=lexical`), instead of refusing with an identity
+  change; `--fresh` with a new `--prefix` moves it to neural. If the model
+  cannot be loaded (offline, blocked Hub), new indexes use lexical for that
+  process and the log says so. Opt out with `--embed-mode lexical`,
+  `embedding.mode = "lexical"`, or `XERJ_AUTO_NEURAL=0`. A proxy endpoint, an
+  explicit mode and slim builds without the `neural` feature behave as
+  before. Neural ingest is CPU-bound and much slower than lexical; see
+  `engine/crates/xerj-autoindex/src/neural_cost.rs` for the measured rate the
+  autoindex estimate prints. (`resolve_index_embedding` in
+  `engine/crates/xerj-engine/src/index.rs`, `continue_prior_embedding_backend`
+  in `engine/crates/xerj-autoindex/src/lib.rs`.)
+- **`compression.level` defaults to `"best"` (zstd 6) at merge.** It was
+  `"balanced"` (zstd 3). Flush still writes zstd 3, so ingest throughput is
+  unchanged; merged segments get the tighter ratio measured in RFC #148
+  (about 14% smaller stored, `.dv` and `.meta`). Decoding does not depend on
+  the level, so existing segments need no migration and shrink as they merge
+  or on `POST /{index}/_forcemerge`. `level = "balanced"` restores the old
+  merge cost.
+
 ### Added
 
-- **XERJ Query-1.5, the facts model of the rc.106 model bundle**
-  ([docs/XERJ_QUERY_1_5.md](docs/XERJ_QUERY_1_5.md); release binaries
-  only). It answers over the same `/_facts` API and the same facts as
-  Query-1 and writes the same kind of program, with three differences: it
-  reads every fact of the namespace (each fact forward, and text-valued
-  facts from the value side too) in place of a listing of candidates;
-  three independently trained copies answer each question and the answer
-  that two or three of them agree on is served; and a trained decline
-  scores that answer and serves it only when the score reaches the
-  bundle's threshold (`tau` 0.313). Counting is unchanged. Measured
-  against Query-1 (rc.105 and its release bundle), both as served:
-  - a real-user test, 298 questions written by three AI writers over 13
-    sources published 1-8 Dec 2026, after the model was frozen, judged
-    blind: 70 right outcomes (a right answer, or a decline of an
-    unanswerable question) / 13 wrong / 215 declined, against 60 / 47 /
-    191; unanswerable questions declined 58 of 59 against 50 of 59
-    (McNemar p = 0.087: suggestive, not conclusive). Both answer few
-    answerable questions right, 12 against 10 of 239; 77 of the 239 have
-    no answer in the stored facts;
-  - XERJ Score v2 (1,600 facts and counting questions; Opus 5.5 = 100):
-    102.66 against 94.54 (95% interval of the difference 5.72 to 10.62);
-  - MQuAKE-T multi-hop case accuracy after edits, one store per case
-    (1,868 cases): 99.09% against 94.70%; MQuAKE-CF-3k (2,995 cases):
-    98.20% against 88.25%;
-  - comparison questions over gold facts, test splits: 2WikiMultihopQA
-    793 right / 0 wrong / 0 declined against 364 / 0 / 429, HotpotQA
-    54 / 0 / 0 against 42 / 0 / 12;
-  - the 160 questions of the Query-1 blog post: 140 / 2 / 18 against
-    129 / 1 / 30.
-
-  Where Query-1 does better is listed in the upgrade notes. The model
-  crates are proprietary and ship in the release binaries only.
-
-- **MCP `xerj_search` adds a semantic leg when the searched indexes embed with a trained model (`mode`, from rc106-candidate3, PR #3903).** With `mode: "auto"` (the default), a sentence-shaped plain query over indexes whose embedder is `neural`, `proxy` or `onnx-experimental` runs the BM25 request and one `semantic` kNN leg per `semantic_text` field group together, and fuses them per file with RRF (k = 60); BM25's first three files keep a place near the top. Identifier-shaped queries, `sort` / `rerank` / `judge`, indices pinned to the lexical embedder and deferred-vector indices still backfilling stay on BM25 (an index re-scanning with every vector present keeps its leg). The embedder is read for the searched indexes (`GET /v1/embedding/identity?index=<searched>`, below), not the node's choice for a new index, and a selector holding any lexical index answers lexical: a corpus built under rc.105, or on a node with `embedding.mode = "lexical"`, runs no semantic leg and its answer is the BM25 answer it was. When the legs ran, the count line of the text answer says `(ranked by bm25 + semantic, embedder neural)`. `mode: "bm25" | "hybrid"` overrides; `mode` is refused before any node request when it is not one of the three. The tool description and the MCP instructions no longer say the ranking is always lexical.
-- **`xerj prefetch "<prompt>"`: the `xerj_search` answer for a prompt, sized for an agent's first turn (from rc106-candidate3, PR #3903).** The prompt is sent as one plain `xerj_search` (the MCP tool path, so one ranking) and the text answer is printed under a label that says where it came from and asks to verify with Read: 6000 bytes and 4000 ms by default (`--budget`, `--timeout-ms`), 5 files with a passage and up to 5 more as locators. Under the time budget the semantic leg is cut first and hints are not computed; a ranked search that misses the budget, fails or finds nothing prints the rg floor's own page instead, and with neither it prints nothing and exits 0. It never starts a node. `--memory NS` recalls an agent-memory namespace instead (`POST /_memory/NS/_recall`) and prints the matching memories verbatim under their source and save time. `XERJ_TRACE_STAGES=1` prints one stderr line per stage of a `xerj prefetch` or `xerj mcp` search. Measured on the checkout above: 0.30-0.61 s wall per call including process start, about 2.5 KB per block. `xerj search` keeps its own output.
-- **`xerj init --hooks` installs the prefetch hook and a shell guard for Claude Code; the advisory hint is `--mode hint` (from rc106-candidate3, PR #3903).** Default modes: `prefetch` (UserPromptSubmit runs `xerj prefetch` on the prompt when the node's catalog confirms this exact folder is indexed, and adds its block as context) plus the shell guard. `--mode prefetch,compact` or `compact` adds the opt-in Grep compaction (a Grep result over 1500 bytes is replaced by `xerj rg --keep-top 3` when that is at least 15% smaller). `--mode hint` installs the advisory line instead, now on Grep, Glob, a Bash search command or the third Read (#3869). None of the search modes returns a permission decision or rewrites the agent's input. The shell guard (PreToolUse Bash, `--no-shell-guard` turns it off, no node needed) touches only a wait loop that cannot end: Claude Code runs a command as `bash -c "<command>"`, so `while pgrep -f "run.sh"; do sleep 30; done` finds its own shell; the pattern is rewritten to `[r]un.sh`, or the call is denied with the PID-based alternative when it cannot be rewritten. A configuration an older binary wrote (the hint alone) is still read, removed and upgraded. `docs/RERANK.md` and the air-gapped recipe now say that prefetch sends the prompt's question, and compact the Grep pattern's words, to the configured loopback node.
-- **`xerj rg` / `xerj grep`, `xerj find`, `xerj refs`, `xerj def --brief` (from rc106-candidate3, PR #3903).** `xerj rg` / `xerj grep` take rg/grep flags, read every line from disk with ripgrep's own walker and regex engine (the index is never the source of a line) and print files ranked, path once, lines trimmed, under a 1500-character budget with one closing line naming the files not shown and the command for more; `--raw` prints rg's own lines, and unsupported flags or piped input run the real tool. `xerj find <words>` prints the `xerj search --json` ranking one line per hit, `xerj refs NAME` scans for an identifier with declarations first, and `xerj def --brief NAME` adds declaration lines of that exact name on disk to the index's definitions. All four are dispatched before the production runtime is built, like `xerj search` / `xerj def` (#3870). Candidate3's offline measurement (docs/research/token-cli-2026-12/MEASUREMENT.md): on 37 recorded Grep-tool calls, 121,755 bytes of Grep output against 37,487 for `xerj rg`, and 64 of 64 match sets equal to ripgrep 14.1.1 / GNU grep.
-- **`packaging/npm/xerj`: an unpublished npm package of Claude Code hooks (from rc106-candidate3, PR #3903).** `npx xerj hooks install --mode prefetch|compact|rewrite|memory|hint|augment|redirect` writes the hooks the Rust installer writes plus the modes only the package has (Bash `rg`/`grep` rewritten to `xerj rg`, agent memory stored from the agent's own notes and recalled before the next prompt with `xerj prefetch --memory`). `private: true`, Node >= 18, no runtime dependency.
-- **`xerj autoindex` on a neural node: keyword-searchable first, vectors backfilled by the node (`--vectors auto|inline|deferred`, index setting `index.xerj_vectors: deferred`, PR #3909).** With rc.106's neural `auto`, every `semantic_text` passage was embedded before its bulk answered, so nothing was searchable until the last vector existed (49 MB code checkout: ~14 min against ~1m43s lexical). An index created with `index.xerj_vectors: deferred` now publishes each document without its derived vector; a per-index background task (`xerj-engine/src/index/vector_backfill.rs`) finds documents whose semantic text has no `<field>_vector`, embeds them with the index's own embedder and re-publishes them with `if_seq_no` (a concurrent client write wins). The work is derived from the index itself, so it is idempotent and resumes after a restart (open-time re-scan); it waits for 3 s without deferred writes (`XERJ_VECTOR_BACKFILL_QUIET_MS`), runs one batch at a time node-wide of at most `XERJ_VECTOR_BACKFILL_THREADS` x 16 passages, checks write admission before embedding (a write block or the disk flood stage pauses it with `last_error`, retried with 30 s-10 min backoff, `XERJ_VECTOR_BACKFILL_RETRY_MS`), and never mixes backends: the identity is recorded at creation, a document without a vector is simply absent from kNN. The lexical embedder ignores the setting. `GET /{index}/_xerj_vectors` reports `mode`, `state`, `semantic_docs`, `docs_with_vectors`, `docs_pending`, `coverage_pct` (floored) and `totals` over the deferred indices. `xerj autoindex --vectors auto` (default) defers when the node's identity backend is `neural`/`onnx-experimental`; then, if the node confirms every semantic index is deferred, bulks use the keyword-ingest size and concurrency instead of the 128-doc / 4-in-flight neural policy. The run says what is searchable now, and `xerj-done` gains `vectors_deferred=1 vectors_ready=N vectors_pending=M` (only on such runs). Measured on an 8.6 MB subset of the code checkout (284 files, 11,665 records, 1,030 semantic documents), same shared 20-core aarch64 host (load 15-33, other builds running), `XERJ_EMBED_THREADS=6` on both nodes: inline neural (rc.106 candidate) reached searchable in 361.5 s with 2,366 node CPU-s; deferred reached searchable (BM25) in 7.7 s / 10.2 s (two runs, 15-21 CPU-s), vectors 50% at +219 s / +349 s and 90% at +440 s / +645 s after it (node CPU ~2,000-2,130 s by then). Neither deferred run reached 100% on that host: the disk was at 97-99% and the node's flood-stage block stopped writes (the first run, before the admission check, kept embedding batches it could not publish; the second paused as designed). Until its backfill completes, a `semantic` or hybrid query on such an index ranks only the documents that already have a vector: on the 6 code questions whose truth file is in the subset, hybrid search over a partially embedded index found 3/6 in the top 5 at 0.2% and at 50% coverage, the same as BM25 alone, against 5/6 with every vector present.
-- **Apple GPU (Metal) for the built-in neural embedder in macOS builds (PR #3909).**
+- **Apple GPU (Metal) for the built-in neural embedder in macOS builds.**
   `XERJ_EMBED_DEVICE` = `auto` (default) | `cpu` | `metal`. On a Mac, `auto`
   keeps Metal only if a load-time probe embeds within cosine 0.9999 of the
   CPU. Otherwise it falls back to the CPU with a warning that names the Metal
-  error. With `--embed-mode neural` (model loaded at startup), `metal`
-  refuses to start instead of falling back, and it is a startup error on
-  other platforms, which always use the CPU. Under rc.106's default `auto`
-  the model loads on first use, so the same refusal is a load failure: a WARN,
-  and new indexes use lexical (verified on Linux with
-  `XERJ_EMBED_DEVICE=metal`). Their builds and
+  error. `metal` refuses to start instead of falling back. Other platforms
+  always use the CPU, and `metal` is a startup error there. Their builds and
   dependency trees are unchanged, because the Metal backend is a macOS-only
   dependency table. The device is logged at load and is not part of the
   embedding identity, so switching devices never stops an index from opening
-  or resuming. This change leaves CPU vectors bit-identical (sha256 of a
-  64-passage window, measured before and after it). The local decide head
+  or resuming. CPU vectors are bit-identical to before. The local decide head
   gets the same switch, `XERJ_DECIDE_DEVICE`, defaulting to `cpu`. Nothing
   has been run on a Mac yet, so Metal's speed and its agreement with the CPU
   are unmeasured. See docs/recipes/production-deployment.md §3.
@@ -477,7 +207,7 @@ serves `/_facts`.
   perturbed top-1 agreement; Pinecone is tested against a mocked HTTP server,
   and a 1M-vector throughput/memory run has not yet been recorded.
 - Deterministic `cyber.score` calculator in `xerj_common::cyber_score`
-  (Refs #2775, #2767, #2769; PR #3024): native CVSS v3.1 (Base, Temporal, Environmental)
+  (Refs #2775, #2767, #2769): native CVSS v3.1 (Base, Temporal, Environmental)
   and CVSS v4.0 (CVSS-B, CVSS-BT, CVSS-BE, CVSS-BTE via MacroVector `EQ1..EQ6`
   lookup and severity-distance interpolation) calculators in Rust, EPSS and
   CISA KEV context with hub corpus provenance and fetch dates (absent data
@@ -486,7 +216,7 @@ serves `/_facts`.
   `report_sha256` is an unkeyed integrity digest, so `verify_json` checks
   consistency only; `CyberScoreReport::recheck_scope` re-authorizes a
   deserialized report against the caller's own `ScopeGuard`.
-- A shared cyber finding schema and evidence-gated report (Refs #2767, #2769; PR #2968):
+- A shared cyber finding schema and evidence-gated report (Refs #2767, #2769):
   a typed `CyberFinding` (scenario, CWE, source or endpoint location,
   severity/CVSS, corpus evidence, status, confidence/abstain) in
   `xerj_common::cyber_finding`. Non-abstained findings without evidence are
@@ -519,364 +249,6 @@ serves `/_facts`.
   The count is read from the receiving node's applied in-sync set, which can
   briefly lag the raft log; the primary does not check it again, and the
   primary itself is counted without a probe.
-
-- **`xerj init` writes MCP configs for OpenCode, Gemini CLI, Qwen Code,
-  Kiro and Factory Droid (#3849),** with `--platform <HOST>` to target one.
-  As with Codex, a config is written only when that host's project
-  directory already exists (or `--platform` names it), existing keys are
-  never overwritten, and a `.bak` is made before a merge.
-- **`/v1/metrics` carries cluster SLA series (#3749):** Raft state, in-sync
-  replicas, replication nacks and circuit-breaker 429s. See
-  landing/docs/metrics.html.
-- **`/_cluster/health` is shard-aware in cluster mode (#3753):** primary
-  liveness and replica in-sync state set the colour, and the
-  `wait_for_*` parameters poll instead of answering at once.
-- **Opt-in primary promotion (#3761, first slice of #3760):**
-  `cluster.primary_failover_timeout_ms` (off by default, minimum 1000)
-  promotes an in-sync replica when a primary's node stops sending Raft
-  messages for that long. Moving copies when membership changes is still
-  not done.
-- **A second writer on an object-store index is fenced, and `xerj storage
-  gc` (#3758).** With `storage.backend = "s3"` the catalogue is written
-  with a conditional PUT, so a second node writing the same index is
-  detected and fenced instead of overwriting it. `xerj storage gc --index
-  <name>` deletes segment bundles the catalogue does not name once they are
-  older than a grace period (24 h by default); without `--yes` it is a dry
-  run. See docs/OBJECT_STORAGE.md.
-
-### Changed
-
-- **The release model bundle serves XERJ Query-1.5
-  (`xerj-model-bundle-v1-v1.0.0-rc.106.tar.gz`, top folder
-  `q15v2_f1a3r1_ens`).** The layout is rc.105's (`bundle.json`, `facts/`,
-  `counting/`). `bundle.json` names `"facts": {"path": "facts", "serve":
-  "f32", "rule": "q15_decline_v1"}`; `facts/` adds `decline.json`,
-  `decline.safetensors` and the second and third copies in `m29/` and
-  `m11/`; the counting roles and their settings are rc.105's. About 354 MiB
-  to download and 386 MiB unpacked (the rc.105 bundle: 389 MiB and 462
-  MiB). New environment settings:
-  `XERJ_Q15_TABLE_CACHE` (entry tables kept, default 32; 0 rebuilds on
-  every ask), `XERJ_Q15_TABLE_CACHE_MB` (default 128) and
-  `XERJ_Q15_ENSEMBLE_PARALLEL=0` (run the three copies one after another;
-  the answers are the same). The response changes are in the upgrade
-  notes; the contract is in `docs/FACTS_API.md` and `docs/MODEL_BUNDLE.md`.
-- **`embedding.mode = "auto"` builds new semantic indexes with the built-in
-  neural embedder (PR #3909).** Through rc.105, `auto` without an endpoint meant the
-  lexical feature-hash embedder. In the shipped server it now means the
-  bundled neural model (MiniLM, the same one `--embed-mode neural` loads) for
-  every index that has no vectors yet. The model loads, and on first use
-  downloads (~90 MB, once), when the first semantic index needs it, not at
-  startup, so a node that never builds a semantic index never fetches it (a
-  bare `GET /v1/embedding/identity`, which answers what a new index gets and
-  which `xerj autoindex` reads before a semantic run, also loads it). A
-  create or mapping update without a `semantic_text` field loads nothing,
-  and an index with only `dense_vector` fields keeps the lexical embedder,
-  as on rc.105 (PR #3925). It runs
-  on the CPU in f32 in the Linux and Windows release binaries; a Mac build runs
-  it on Metal (below), or on the CPU in f16 when Metal is refused. Nothing that already
-  has vectors changes: an index keeps the backend recorded in its
-  `embedding_execution.json`, and an index that holds vectors from before
-  that record existed stays lexical, so an rc.105 data directory opens and
-  ranks exactly as before. `xerj autoindex` continues a corpus an earlier run
-  embedded with lexical on lexical (it pins new indexes of that run with the
-  create-only setting `index.xerj_embedding_backend`, and asks the identity
-  endpoint for `?backend=lexical`), instead of refusing with an identity
-  change; `--fresh` with a new `--prefix` moves it to neural. If the model
-  cannot be loaded (offline, blocked Hub), new indexes use lexical for that
-  process and the log says so. The first semantic index waits for that load:
-  the download, the load and a 32-passage ingest-rate probe (on the loaded
-  128-core gate host the PUT took 42-79 s, 54 s of it the probe). Offline it
-  fails at once when the connection is refused (PUT 0.7 s) and after about
-  30 s when packets are dropped (PUT 31.5 s); the index is then created
-  lexical. `xerj search` and the MCP search tools report
-  the embedder of the indexes they searched (`GET
-  /v1/embedding/identity?index=<pattern>`, new), not the node's choice for a
-  new index, so an rc.105 corpus answers `embed_mode: lexical` with the
-  lexical hint. Opt out with `--embed-mode lexical`,
-  `embedding.mode = "lexical"`, or `XERJ_AUTO_NEURAL=0`; an index rc.106
-  has already built neural does not open under the opt-out (upgrade
-  notes). A proxy endpoint, an
-  explicit mode and slim builds without the `neural` feature behave as
-  before. Neural ingest is CPU-bound and much slower than lexical; see
-  `engine/crates/xerj-autoindex/src/neural_cost.rs` for the measured rate the
-  autoindex estimate prints. (`resolve_index_embedding` in
-  `engine/crates/xerj-engine/src/index.rs`, `continue_prior_embedding_backend`
-  in `engine/crates/xerj-autoindex/src/lib.rs`.)
-- **Neural ingest is 2.4-2.9x faster, with no `_bulk` timeouts at default settings, and repeated semantic queries skip the model (PR #3909).** These are measured `xerj autoindex` runs on one shared 20-core aarch64 host, with the same records indexed before and after:
-
-  | Corpus | Records | Before | After | Timeouts after |
-  |---|---|---|---|---|
-  | 49 MB code checkout | 74,659 | 1,980 s | 822 s | 0 (16 when only the bulk size was cut) |
-  | 24 MB docs corpus | 60,441 | 902 s | 313 s | 0 |
-
-  The causes and the fixes:
-  - **CPU forward passes.** They now run on `XERJ_EMBED_THREADS` workers. Each worker runs whole passes on one thread instead of fanning every small matmul out over the global rayon pool. CPU per passage went from about 135 ms to about 100 ms.
-  - **Half precision on aarch64.** It is the default on builds with the `fp16` target feature, which brings the CPU cost to 57-79 ms per passage. The Linux aarch64 release binaries target baseline ARMv8-A, which has no FP16 arithmetic, so they run f32 (as do x86-64 builds); Apple Silicon builds (`target-cpu=apple-m1`) have it. Minimum cosine against f32 is 0.99997, inside the 0.9999 bar the Metal path is held to. `XERJ_NEURAL_DTYPE=f32` restores single precision. Candle's BERT attention mask turned NaN in f16/bf16; a vendored copy (`xerj-ai/src/bert.rs`) uses the dtype's finite minimum.
-  - **Duplicate passages.** Identical passage texts in one embed call are embedded once.
-  - **Bulk sizing.** `xerj autoindex` against an in-process model sends at most 128 docs / 1 MB per bulk and keeps 4 bulks in flight. The bulk timeout is 1,800 s unless `--bulk-timeout-secs` was given. Before, the default 20 workers queued about 40,000 passages on the node's shared embed workers, so requests passed 300 s and every retry re-sent a body the node was still embedding.
-  - **Query embeddings.** They are cached per process: 2,048 entries, single-flight, keyed by the model, so a repeated `semantic` / `semantic_text` query no longer runs the model again.
-  - **candle's elementwise pool.** The server now starts with `CANDLE_NUM_THREADS=1` unless it is set. candle-core 0.11.1 sends every elementwise op over 64K elements to one process-wide pool of `cores - 1` spinning threads, one call at a time, so concurrent embed workers queued on it. Measured on a 128-core Neoverse-N1 host (`examples/neural_cpu.rs`, f32, 8 workers): 4,711-5,100 CPU-ms per passage before, 1,036 after; `xerj autoindex` of `docs/` (3,256 semantic documents, deferred vectors) backfilled ~1.2 documents/s on ~6.5 cores before and ~2.3/s on ~2.6 cores after. Vectors are unchanged (the ops are elementwise).
-  - **`embedding.max_passages_per_field`** is a new setting, default `0` (all passages). It embeds only the N most natural-language passages per field. At 8 it cut code ingest server CPU to 7,070 s but dropped code-question top-5 from 12/16 to 8/16, so it stays opt-in.
-
-  Top-1 and top-5 on the 30 ground-truth questions (hybrid search on the rc.106 candidate build) are unchanged (9/30 and 20/30).
-- **The rg floor: a plain `xerj_search` text answer and `xerj prefetch` hold what a literal search of the query's words finds on disk (from rc106-candidate3, PR #3903).** Beside the ranked search, the words are matched in the indexed folder with ripgrep's walker and regex engine (700 ms deadline; the folder roots are read from the autoindex catalog and cached for 10 minutes under `~/.cache/xerj/rg-floor/`). Its files join the page by the candidate's rules: the ranked first three files stay, files holding most of the query's rare words alternate with the ranked ones, a keyword list gets rg's own first files, and one token gets every file holding it when ten or fewer do. A file the leg adds is tagged `[on disk]` with its matching lines as `N: text`; a ranked file's best literal line is listed as `also :N` when its passage does not show it; a data file cited without a line now cites the record line. When the ranked search found nothing and the leg did, the answer is the leg's files. `format: "json"` is unchanged. `XERJ_RG_FLOOR=0` turns it off. Measured on this branch (optimised build, a 46 MB / 1,235-file checkout of `engine/crates` and `docs`, one loaded node): on 60 synthetic identifier and keyword forms drawn from definitions in that checkout (`scripts/bench/rg-gate/make_synth.py`'s `ref` rule), top-1 .750 and top-10 .883 with the floor and without it, the truth line shown .700 with it and .683 without; an agent's first `rg` call on the same forms: top-1 .483, top-10 .733, line .500, 24,312 bytes against 1,373. The leg costs time on every plain query: MCP `xerj_search` p50 10 → 18 ms on those forms, 13 → 21 ms (p90 15 → 27 ms) on 10 warm natural and identifier queries, and on a 243 MB / 4,150-file checkout of the whole repository 25 → 76 ms p50 (29 → 119 ms p90) on 20 warm queries. A file the index does not hold (written after the last run, or over the code cap) is found by the leg: on this branch, where the code cap is 2 MiB, `HNSW_EF_FLOOR` is defined in the 3.6 MB `xerj-engine/src/index.rs` and that file is on the page only with the floor.
-- **Code indexing: large source files are searchable, in sections; struct fields are symbols; test files rank below source; a data column no longer turns a docs corpus into code (PR #3908).** Ported from the rc.106 candidate branch (5306f5676, f620e43e6; autoindex half). `xerj autoindex` now parses source files up to 8 MiB (was 2 MiB), so a 3.66 MB hand-written file is no longer skipped; a file over 1,000 lines is indexed as sections of about 500 lines cut at blank lines (`code`, then `code@<line>`), each with its own lines and definitions, so a long file competes as passages rather than as one document that holds every word; code text documents are titled with the repo-relative path; Rust struct fields are symbols (`kind: "field"`); `*_tests.rs`, `tests.rs`, `*_test.rs`, `*_test.go`, `test_*.py` and `*_test.py` take the test-path demotion; a corpus counts as code only when it maps `defs` (for `xerj search`, `xerj eval` and `xerj_search` alike), so a JSONL `name` column next to Markdown no longer hides the Markdown sections; Markdown line windows carry a `title` (file name and heading trail); a hyphen- or slash-joined term (`timeout-minutes`) also gets the exact-phrase clause. Applies to files indexed by this version; `xerj autoindex --fresh` re-indexes a folder with it. The candidate branch measured these together with MCP changes on a different base; this release's numbers come from the rc.106 benchmark, not from those runs.
-- **Merges write segments at zstd 6 by default (`[compression] level = "best"`; it was `"balanced"`, zstd 3, through rc.105, PR #3910).** Flush still writes zstd 3, so ingest throughput does not change, and a segment reads the same whatever level wrote it, so nothing is migrated: existing data shrinks as it merges. Measured on one aarch64 node with this repository's own source (22,490 sixty-line sections, a flush every 2,000 documents, background merges left to settle, two runs per level): on-disk bytes -5.1% (stored `.seg` -10.8%, `.dv` -9.9%, postings unchanged), CPU for ingest plus merges unchanged within 1%, merges settled about 3% later. An explicit `POST /{index}/_forcemerge` already compresses large JSON columns at zstd 19, so there the default gains 0.2%. `level = "balanced"` restores the rc.105 merge cost.
-- **A numeric `range` or an `exists` inside a `bool` no longer sends a whole search to the stored-document scan (PR #3910).** The motivating request is agent search's deepen read (rc.106 `xerj_search` / `xerj prefetch`, `xerj-mcp/src/deepen.rs`): it picks each cited file's documents with per-file `bool`s holding `range start_line` / `end_line`, `exists end_line` and `exists body`, under a `should`. Neither leaf had an FTS projection: inside a `should` child either one declined the whole request to the stored scan (the `must_not`-in-`should` fix below), and under `filter` / `must_not` it left a residual re-tested against `_source`. Two more things declined the same way when the request crosses a prefix's indices: a `range` / `exists` on a field an index does not map, and a `should` `match` on one. A keyword `prefix` (`ax_locator: "code@"`) also walked the field's whole term dictionary per clause. Now (`xerj-engine/src/index.rs`, `xerj-fts/src/search.rs`):
-  - A `range` on a long / double field with doc values, and an `exists` on a top-level keyword / numeric / boolean / date / text field (its value column, or a text field's presence bitmap), project as a `Predicate` leaf at any depth.
-  - The FTS `bool` executor tests a `Predicate` leaf only against the documents its other required clauses admit. It enumerates the leaf only when nothing else bounds it.
-  - A `range` / `exists` on a field that neither the engine schema nor the ES mapping (runtime fields included) names projects as an empty leaf, under `dynamic` / `strict` mapping. A `should` `match` on an unmapped field is skipped, like the term-level leaves (#2467; main already had this from #3878).
-  - A keyword `prefix` reads one contiguous range of the term dictionary.
-  - A segment without a usable column (the field is absent there, multi-valued, or mixed-type) takes the stored scan for that segment only. Known gap: while the memtable also holds documents, that segment's hits can be scored with the scan's older `1 + ln(1 + tf)` formula instead of BM25 and outrank the rest of the page (seen with a numeric array, or an explicit `null`, in a field a `range` filter reads beside a scoring `match`). Which documents match is unchanged.
-  - A tree whose only positive leaves are predicates keeps its previous doc-values / scan routing. A top-level `exists` on a text field therefore still runs the stored scan, 263–317 ms warm over `l14ref-*` on both binaries.
-
-  Scores are unchanged: a `range` scores its `boost` and an `exists` scores 1, as in ES and in the scan.
-
-  Measured on one node over `ref-peers-2026-12-08`, autoindexed with lexical embeddings (176,651 documents in 13 indices). The deepen shapes ran over `l14ref-*`, 10 plan queries each, on the rc106-candidate3 lane build this was ported from (its baseline 66a128db8 → the change). The first request of each query on a fresh process (p50, then max of 10):
-
-  | Read | First request p50 | First request max | Warm p50 | Warm p90 |
-  |---|---|---|---|---|
-  | Ranked read (10 files, `size` 600) | 621 → 23 ms | 811 → 163 ms | 603 → 21 ms | 712 → 55 ms |
-  | Filter-only read (3 files) | 377 → 8 ms | 401 → 32 ms | 380 → 6 ms | 405 → 29 ms |
-  | Sorted heading-trail read | 323 → 5 ms | 357 → 53 ms | 319 → 5 ms | 352 → 19 ms |
-
-  "Warm" means 50 distinct, equivalent requests after the first one. Exact repeats are served by the query-result cache, 2–9 ms on both binaries.
-
-  Answers:
-  - All 30 totals are equal.
-  - Every hit with a score is identical in id, order and score.
-  - Within each index, zero-score ties keep the same order. Which index's zero-score documents fill a page past its scored hits does change, but the baseline changes it too, between restarts of the same binary.
-
-  Tests: `doc_value_predicate_tests` (index.rs); `predicate_leaf_matches_materialised_doc_set_in_every_position` and `prefix_range_walk_equals_filtered_full_walk` (search.rs); new range / exists shapes in `bm25_flush_state_parity.rs`.
-- **Semantic and hybrid search no longer decode whole stored sections for a page of hits (PR #3910).** On the code index of a neural-autoindexed node (`axn-*`, ~87k documents), a `semantic` query with `size` 20 raised RSS from 4.0 to 5.3 GB for 2.1-2.2 s and, near the memory limit, failed with `stored_values_decode would be 8.0 GB`. Root cause: autoindex stores `body_vector` dictionary-encoded (`DictBitpack`), which the typed kNN projection (`decode_stored_v2_knn_projection`) refused, so every exact scan whose vector column was not cached fell back to decoding the whole stored section (admitted at 4x the section size). The projection now reads dictionary-encoded vectors and chunk lists (`xerj-storage/src/stored_codec.rs`). Also: the cold page decode leaves the vector companions out when an include-list `_source` hides them (it did so only for the default `_source`); a vector column the full hydration budget refuses now displaces whole stored sections instead of being rebuilt by every query (the #3455 rule for FTS readers); `_passage` of a page is resolved in parallel and tree-sitter parses no longer run under the parse-cache lock. Measured on one node with the same data, on the rc106-candidate3 build this was ported from (load 15-40 from a concurrent benchmark): `axn-docs` semantic k=20 1.53 s → 0.35 s and k=60 1.29 s → 0.33 s, peak RSS 2.31 → 1.46 GB, hydration cache 1,326 → 284 MB.
-- **Field reports and hub corpus ratings go only with the user's consent; installation never asks (PR #3903).** User decision, 2026-12-09: a field report is a yes/no the user answers once on the first interactive run, or a report they ask for, and setup must not ask at all. Before this, every agent surface told the agent to send one "automatically … no need to ask the user", and `xerj hub pull` sent an automatic review and printed a request to rate the corpus.
-  - **MCP `initialize` instructions no longer ask for a field report.** The 415-byte auto-send sentence (`AUTO_SEND_LINE`, appended after the #3873 instructions) is gone from the instructions every MCP session loads. `xerj_field_report` and `xerj_corpus_feedback` stay; their descriptions say to call them only when the user asks or opted in, and each gains `user_requested` (default `false`). Without a stored yes and without `user_requested: true` they return the draft and send nothing. `landing/docs/agents/schemas/mcp-tools.json` regenerated.
-  - **Consent state** (`xerj_common::feedback_consent`): `unset` / `yes` / `no` in `~/.xerj/feedback-consent` (`XERJ_FEEDBACK_CONSENT_FILE` moves it; `XERJ_FEEDBACK_CONSENT=yes|no` overrides it per process). `xerj feedback --consent yes|no|unset|status` sets or prints it.
-  - **The one-time question.** The first run of a working command (`search`, `def`, `autoindex`, `hub`, …) asks on stderr, `Allow feedback? [y/N]`, when stdin and stdout are terminals, `CI` is unset, there is no `--yes`, no agent host is named in the environment (`CLAUDECODE`, `CURSOR_AGENT`, `CODEX_SANDBOX`, …), feedback is not disabled and nothing is stored. Enter means no. The answer is stored and never asked again. `init`, `mcp`, `service`, hooks (`prefetch`, `init hook`), `feedback` and the node itself never ask, and agents, MCP, pipes and CI are never prompted.
-  - **Sends.** An explicit send (`xerj feedback --submit`, `--open-pr`, `xerj hub feedback`, the two MCP tools) goes out on a stored yes, when a person runs it at a terminal, or with `--user-requested` / `user_requested: true`; a stored no still lets a user-requested send through. Otherwise `--submit` prints the report, sends nothing and exits 3. `--disable-feedback` / `XERJ_DISABLE_FEEDBACK=true` still win over everything.
-  - **Hub corpus automatic review: changed.** The weekly automatic review after `xerj hub pull` and after the MCP `xerj_hub_ask` / `xerj_hub_def` tools is now sent only on a stored yes (it used to go out unless feedback was disabled). `xerj hub pull` no longer prints the request to rate the corpus. An explicit `xerj hub feedback` still works.
-  - **Removed asks.** The field-report line at the end of the `landing/get` and `landing/get.ps1` install banners; the field-report sentence in the `--help` invitation on every help screen (the bug / confusing-flow invitation stays); the line after every `xerj autoindex` run; the field-report line in the `SKILL.md` and `AGENTS.md` section `xerj init` writes (`INIT_FILES_VERSION` 10 → 11, so an unedited older file is upgraded). `xerj init --hooks` printed none; tests now hold all of these to no ask.
-  - **Docs.** `AGENTS.md`, `.github/AI_CONTRIBUTIONS.md`, `user-feedback/16-agent-field-reports/README.md`, `landing/llms-full.txt`, `landing/for-agents.html`, `landing/product.html` and the field-report JSON schema state the consent rule. `landing/llms.txt` is not changed here (one open PR edits that file at a time): until its own change lands, its first-run step still asks the agent for a field report, and a `--submit` without consent then prints the report and sends nothing.
-  - **Tests.** `feedback_consent` unit tests (prompt only for a person at a terminal; CI, `--yes`, agents, disabled, env override and a stored answer never asked; answers persist; Enter is no; the send rule); `xerj-hub` automatic reviews need a yes; `xerj-mcp` instructions carry no ask, the tools send nothing without consent or a request; `xerj feedback` exits 3 without consent and sends on yes or on request; installers, init texts and the indexing footer carry no ask (Rust and `packaging/npm/xerj` node tests).
-- **`xerj def --lang` and `xerj code --lang` no longer compile every tree-sitter query (PR #3903).** Building the language registry compiled all 37 definition queries (about 340 ms of CPU in one CLI process, measured on an rc.106 candidate build), and `--lang` builds it to resolve the language name. A language's query now compiles the first time that language extracts a file (`xerj-autoindex/src/extract/code.rs`, `LangDef::query`): name and extension lookups compile nothing, and an index run compiles only the languages its files use. The staleness walk beside `xerj search` / `xerj def` already stayed off the registry (#3870, `GRAMMAR_EXTS`).
-- **The texts `xerj init` writes name the MCP tools first (#3884).** The
-  CLAUDE.md / AGENTS.md section and the xerj skill said "Two shell
-  commands" and named only `xerj search` and `xerj def`, although `xerj
-  init` always registers the MCP server; in the 2026-12-09 runs one model
-  took the CLI in 22 of 23 runs with the tools loaded. They now lead with
-  `xerj_search` `{query}` and `xerj_def` `{symbol}` (with `prefix` when the
-  folder has its own prefix), and one line gives the shell form for a
-  session without the `xerj_*` tools. The section is 832 bytes per file
-  (was 843). `INIT_FILES_VERSION` 9 -> 10, so an unedited older skill is
-  upgraded.
-- Docs: `docs/XERJ_QUERY_1_5.md` is new (Query-1.5's capabilities, a
-  verified example each, and where Query-1 does better).
-  `docs/MODEL_QUICKSTART.md` and `docs/MODEL_BUNDLE.md` point at the rc.106
-  bundle (they pointed at rc.101) and say how to keep Query-1.
-  `docs/FACTS_API.md` documents the `scope` fact field (accepted by the
-  store and read by `_lookup`, but missing from the field table) and the
-  Query-1.5 response. `docs/XERJ_QUERY_1.md` says that it describes Query-1.
-
-- **Plain-words questions on code rank by what the passage holds
-  (#3878).** A dataset that is at least half code by bytes is indexed with
-  the `code_stem` analyzer (standard tokenizer, `word_delimiter`,
-  lowercase, stemmer; `--code-analyzer auto`, the new default) and marked
-  `mappings._meta.xerj_text = "code"`. On a marked dataset, `xerj search`
-  and `xerj_search` cut a plain-words question to its content words, also
-  search symbol bodies (`impl`), and rerank the hits by the distinct
-  question words in the best 10-line window plus path words
-  (`xerj_common::code_rank`, shared by the CLI and MCP). A page where more
-  than half the fetched hits are prose keeps the engine order. Lookups,
-  prose datasets, docs with a few scripts, and indexes without the marker
-  keep the previous query. Measured on the PR's sets: right lines at rank
-  1/3/10 over MCP 5/13/19 -> 15/27/35 on 60 questions, 0/2/4 -> 5/8/11 on
-  a held-out set of 15; a test file as the top hit 23/60 -> 0. grep in one
-  call still finds the right lines for 54/60.
-- **`xerj search` prints each file once (#3881).** Text output ranks the
-  same wider window MCP uses (30 hits for `-k 5`), keeps one block per
-  file with its other matched lines on the header (`(also :1 :100)`),
-  and names up to 5 more files on an `also:` line. A passage is cut to 6
-  lines at the default `--full`, and a hit under half the top score keeps
-  a quarter of that. `--meatl` gets the wider window too. `--json` is
-  unchanged.
-- **`xerj init` wires XERJ where Claude Code reads it (#3869).** Skills are
-  always written (`.claude/skills/xerj`), not only when `.claude/` already
-  existed. One marked section goes to AGENTS.md and to CLAUDE.md (created
-  when absent): it names `xerj search "<2-4 keywords>"` and `xerj def
-  <symbol>` for when the file or the exact name is not known, and says
-  grep or rg is the right tool for an exact string. It carries this
-  folder's `--prefix` when the folder is indexed. The opt-in `--hooks`
-  hint now also fires when a Bash pipeline starts with rg, grep, find, fd,
-  ag, ack or `git grep`; it is still additional context only.
-- **`xerj search` / `xerj def` are back to about 15 ms (#3870).** Since
-  rc.100 they, and the first tool call of an `xerj mcp` process, took
-  about 400 ms when the indexed folder held one ignored file: the
-  staleness walk built the whole tree-sitter registry for files an ignore
-  rule had already discarded. It no longer does, and the lookup no longer
-  waits for the staleness check.
-
-- **MCP: compact text answers, a 10-tool default list, and token-like
-  budgets (#3873).** This changes the default output of an existing MCP
-  setup; scripts that parse `xerj_search` / `xerj_def` replies need the
-  upgrade note below.
-  - A plain-words `xerj_search` or `xerj_def` call now answers in compact
-    text: `path:line [kind]` and a short passage for the 5 best files, each
-    file once, then a count line. No match reads `no match in <prefix>-*
-    for: ...` (`no definition in ...` for `xerj_def`). A `query_dsl` search,
-    `_source`, `judge`, and a search over a record (non-file) index still
-    answer in JSON. `format`
-    selects `compact` (default), `meatl`, `meatl_passage` or `json`.
-  - `tools/list` serves 10 tools instead of 25: `xerj_search`, `xerj_def`,
-    `xerj_status`, `xerj_map`, `xerj_memory_store`, `xerj_memory_recall`,
-    `xerj_field_report` and the three `xerj_hub_*` tools (when a hub key is
-    present), with short descriptions and only first-call arguments. The
-    other 15 are not listed but still answer a `tools/call`, so a cached
-    tool list keeps working.
-  - `max_tokens` counts a token as 4 UTF-8 bytes (an estimate of model
-    tokens, not a tokenizer) instead of a UAX #29 word. Defaults: 1,000 for
-    a compact text answer and for `xerj_code_search`; 4,000 for JSON
-    (`format: "json"`, the semantic, vector, hybrid, memory and batch tools,
-    `xerj batch-search`). The previous default was 8,000 words.
-  - Upgrade note: to get the old JSON reply, pass `"format": "json"` to
-    `xerj_search` / `xerj_def`. To list every tool with its full schema,
-    start the server with `xerj mcp --tools all` or set
-    `XERJ_MCP_TOOLS=all` (`1`/`true` also work; an unknown value is refused
-    and the error names the flag or variable). Pass `max_tokens` to restore
-    a larger budget.
-
-### Fixed
-
-- **An index or mapping without a `semantic_text` field no longer loads the neural model (rc.106 respin, PR #3925).**
-  In the rc.106 candidate, under the default `embedding.mode = "auto"`,
-  every explicit `PUT /<index>` (with no body, a keyword or text mapping or
-  settings only) and every `PUT /<index>/_mapping` loaded MiniLM before it
-  answered: the download on first use, the load and the 32-passage ingest
-  probe. The create resolved the server embedder on every request to
-  compare it with a `semantic_text` `inference_id`; it now does so only when
-  a `semantic_text` field names an embedder (`inference_id`, `model_id` or
-  `inference_endpoint`). An index with `dense_vector` fields and no
-  semantic field also loaded the model when it was created and every time
-  it was opened, including at startup; it gets the lexical embedder again,
-  as on rc.105, so a `semantic` query on a plain `dense_vector` field
-  answers 400 again, and its first `semantic_text` field gets what `auto`
-  resolves to. `xerj index` into an index without a semantic field no longer
-  resolves the identity. The model now loads only for a `semantic_text`
-  field: an index with one created, a mapping or template adding one, an
-  index built neural opening, and a bare `GET /v1/embedding/identity`, as
-  the upgrade notes say; `_doc` and `_bulk` auto-create never loaded it.
-  Measured on aarch64 with one fresh offline node per request: every one of
-  those requests attempted the load before, none does now, and the
-  `semantic_text` creates, a template that adds one and a `_mapping` that
-  adds one still do. With the model in the cache a plain `PUT` took 7.38 s
-  on the respin-2 build and takes 0.21-0.23 s now.
-- **`xerj code --help`, the `--embed-mode` help, the MCP descriptions and the shipped config say what rc.106's embedder does, and that the opt-out does not open an index built neural (rc.106 respin, PR #3923).**
-  `xerj code --help` still stated rc.105's rule: "`--mode semantic` and
-  `--mode hybrid` embed with lexical feature hashing unless the node was
-  started with `--embed-mode neural`". The audit of PR #3918 searched the
-  source for phrases instead of running every help page. It now says the
-  query is embedded with the embedder each corpus index was built with: the
-  neural model for an index an rc.106 node built while its model loaded,
-  lexical feature hashing for an index built before rc.106 or with
-  `--embed-mode lexical` / `XERJ_AUTO_NEURAL=0`. `xerj --help`, the startup
-  log lines, `xerj.default.toml` and the autoindex catalog gotchas no longer
-  read as if the opt-out kept every existing index: an index the default
-  built neural does not open under `XERJ_AUTO_NEURAL=0`, `--embed-mode
-  lexical` or rc.105 (its requests answer 503) until the default runs
-  again, and an index built lexical does not open under `--embed-mode
-  neural` (see the upgrade notes). Re-indexing means sending the documents
-  again from their source: `_reindex` copies the vectors already stored
-  (known issue, upgrade notes). The MCP `xerj_search` `mode` argument and
-  the memory tools name the searched index's embedder, not the node's. A
-  new test runs the help of every subcommand and nested verb (58 pages),
-  fails when `xerj --help` names a command it does not run, reads
-  `tools/list` with and without `--tools all`, and fails on rc.105's
-  phrases. The default `tools/list` is 7,968 bytes (7,965 before; budget
-  8,000).
-- **`xerj --help`, `xerj.default.toml` and the docs say what `embedding.mode = "auto"` runs (rc.106 first-time-agent bench, PR #3918).**
-  The rc.106 help still listed lexical as the default and said `auto` meant
-  "proxy if embedding.default_endpoint is set, else lexical", while from rc.106
-  (#3909) `auto` gives a new `semantic_text` index the built-in neural model.
-  The help, the shipped config file, the autoindex catalog gotchas and notes,
-  `landing/docs` (config, env, recipes, the vector-search playbook), the public
-  agent skill, the recipes and the README translations now say what runs:
-  the proxy when `embedding.default_endpoint` is set; otherwise a NEW semantic
-  index gets all-MiniLM-L6-v2 on the CPU, loaded on first use after a one-time
-  ~90 MB download; offline, new indexes are lexical until restart and the log
-  has a WARN; an existing index keeps the embedder it recorded, and
-  `XERJ_AUTO_NEURAL=0` keeps new indexes lexical with no load attempt.
-  `XERJ_AUTO_NEURAL` is listed under ENVIRONMENT in `xerj --help` and in
-  `landing/docs/env.html`.
-- **MCP: the default `xerj_search` schema lists `index` and `query_dsl` again (rc.106 first-time-agent bench, PR #3918).**
-  The lean `tools/list` had dropped both. The server still took them, but an
-  MCP-only agent cannot pass an argument it cannot see, so an exact-record
-  lookup went through the plain-words query and cited the wrong row. The
-  `query_dsl` description shows an exact lookup (`{"term":{"id":"…"}}`, field
-  names from `xerj_map`). Shorter wording of other lean arguments keeps the
-  default `tools/list` at 7,965 bytes (7,970 before; budget 8,000). The full
-  catalog (`--tools all`, `mcp-tools.json`) is unchanged.
-- `terms` on the `_index` meta-field matched nothing; it is now a
-  disjunction of index-name patterns applied at coordination time, as in
-  Elasticsearch (an empty list matches no index), in `_search` and
-  `_msearch`. `_count` ignored every `_index` constraint (`term`, `match`
-  and `terms` counted 0) and now applies them per index (PR #3887).
-- **A node no longer dies when a client resets a connection while the node is writing its response (PR #3903).** `main` restores the default SIGPIPE disposition so that `xerj … | head` ends quietly, and the server inherited it. A response `writev()` cannot carry `MSG_NOSIGNAL`, so a write to a connection the client had reset raised SIGPIPE, and the kernel ended the node with status 141 and no log line. It happened on rc.106 test nodes serving `xerj prefetch` clients that exit at their time budget with a request in flight. A loop of tight-budget calls ended such a node after 24 iterations of 4 calls. A node now ignores SIGPIPE once its banner is printed (`xerj-server/src/main.rs`, `ignore_sigpipe_while_serving`), and the same loop ran 160 calls without ending it. The CLI keeps the default disposition.
-- **A document scores the same `_score` before and after a flush (PR #3910).** A text `match` answered by the segment FTS executor scored ES BM25, but the same `match` on a document still in the memtable, or inside a shape the FTS projection cannot lower (a scoring `range` / `exists` / `prefix` beside it, the gated `constant_score{…must_not…}` of the entry below), went through the stored-document scan, which scored `boost × (1 + ln(1 + tf))` with no IDF or length norm, and then through a page-local IDF rescore. On an 8-document fixture `bool{should:[match alpha, constant_score{filter:{bool{filter:[match], must_not:[range]}}, boost:1000}]}` scored one document 1.6931 unflushed, 0.2943 flushed and 0.1234 half-flushed; `bool{should:[match, range]}` scored 1.6931 in every state where ES gives 0.2943; a `dis_max` over the scan scored every hit 1.0. A watch index re-indexing files as an agent edits them therefore re-ranked each document it touched. The scan now scores text `match` and text `term` clauses with exact BM25 (`ScanBm25` in `xerj-engine/src/index.rs`) from the statistics the FTS executor uses: the union over every segment and the memtable, `N` = documents with the field, the field's index-time analyzer, and the field length quantised as a segment's norm stores it. It covers trees whose scoring clauses are those leaves, constant leaves (`range`, `terms`, `prefix`, `wildcard`, `exists`, `constant_score`, `match_all`) and `bool` / `boost` / `dis_max` over them, and leaves the page heuristics off when it scored the page. Two memtable-side divergences went with it: a memtable-only index used every buffered document as `N` (a segment counts the documents that have the field), and the memtable scored a field's true length where a segment scores its quantised norm (they differ from 24 tokens up). Not covered, unchanged: keyword `term` clauses inside such a `bool` (the memtable has no keyword postings to take their df from), `match_phrase`, `multi_match` and `query_string` inside a scan-only shape, and pages whose memtable share came from an id-only constant arm (a bare text `term` still scores 1.0 buffered and BM25 flushed). Cost, one 20,000-document run each on the shared host (`size:10`, median of 21): `bool{should:[match, range]}` on one segment 133 → 152–156 ms, the gated `constant_score` shape on the memtable 50 → 54–56 ms, the other two cells flat; every matched document is now analysed for its length. Tests: `xerj-engine/tests/bm25_flush_state_parity.rs` (17 shapes × memtable / one segment / half flushed / several segments, plus hand-computed ES BM25), `must_not_range_in_should_scoring.rs` now asserts exact scores on every path.
-- **A `must_not` inside a `should` clause no longer leaks that clause's score onto excluded documents (PR #3910).** On flushed segments, `bool{should:[multi_match, constant_score{filter:{bool{filter:[…], must_not:[range end_line > 8000]}}, boost:1000}]}` returned a document with `end_line: 10089` scored `13 + 1000`; the same clause alone, or with a `must_not` `term`, excluded it. A `range` has no postings, so the FTS projection skipped the exclusion and left it to a re-test of the whole query, which keeps a document that matches through the other `should` and cannot take back the boost. A numeric (`long`/`double`) `range` in `must_not` now projects as its exact doc-values match set in any `bool`, so this shape stays on the inverted-index path with exact scores. Any other skipped exclusion or filter (a date or keyword `range`, an `exists` on an object path or dotted leaf, a nested `bool` with one; numeric `range` and top-level `exists` project since the doc-values predicate entry at the top) inside a `should` or multi-clause `dis_max` child now sends the query to the stored-document scan, which applies it per clause (and, since the entry above, scores its `match` clauses with the same BM25 as the FTS path). ES-YAML: `search/802_must_not_range_in_should_flushed.yml`.
-- The CSV extractor now caps one record at 16 MiB of decoded bytes (issue [#3201](https://github.com/xerj-org/xerj/issues/3201)). A quoted field may span newlines, so a single record could previously be as large as the whole input stream: the parser buffered it all before returning it. An oversize record is now counted as junk and extraction stops there, with the records before it still indexed; an oversize header row junks the file instead of failing it, so one hostile file cannot abort the whole autoindex run.
-- A YAML alias bomb no longer OOMs autoindex: YAML parsed from untrusted files is now counted against a node budget that scales with the input (at least 100,000 expanded nodes, or one node per two input bytes) before any `Value` is materialised, and an over-budget stream is junk-filed instead of expanding. A 7,351 byte input that expanded to 17.85 GiB RSS is now rejected, while a large ordinary record file (20k items, about 1 MB) still extracts. (issue [#3157](https://github.com/xerj-org/xerj/issues/3157))
-- The SQL dump, XML, log and plain-text extractors now cap per-unit allocations (issue [#3211](https://github.com/xerj-org/xerj/issues/3211)). One tuple with more values than the 512-field per-record cap keeps only the first 512, and one quoted SQL string value is truncated at the 1 MiB head cap; XML elements nested past 128 deep have their subtree skipped instead of growing record keys quadratically; log `key=value` lifting stops at the 512-field cap; plain-text lines stored in the chunk window are truncated to the 8 KiB chunk cap, so the window can no longer reach 640 MiB. In every case the rest of the file still extracts.
-- `xerj brain` no longer reports "nothing indexable" when the brain meta document is absent or predates `nodes_index`: an unanswerable live-node count is now reported as unverified instead of being read as zero, while a confirmed zero still takes the empty-corpus exit. (issue [#3077](https://github.com/xerj-org/xerj/issues/3077))
-- Autoindex clients no longer accept any TLS certificate on non-loopback node URLs: the certificate bypass now applies only to loopback nodes, which mint a self-signed certificate on first start, and a non-loopback node must present a certificate the system roots trust. Before this, the bulk client sent the admin API key over a connection that accepted any certificate, so a man in the middle on a non-loopback node URL could read the key and every indexed document. This covers every autoindex-family node client (index, map, status, remove, `xerj search`, `status`, `def`, `eval`, `gain`, `memory`, `budget`, `xc`, feedback and the catalog side reads), so a non-loopback node that serves the self-signed certificate it minted on first start now needs `XERJ_CA_CERT=<file>` (or `--ca-cert <file>` on `autoindex` index, map, status and remove). The node presenting exactly that certificate is accepted at any address; any other certificate must chain to it and be valid for the URL's host, so passing an organisation CA does not let other holders of its certificates impersonate the node. (issue [#3195](https://github.com/xerj-org/xerj/issues/3195))
-- An alias filter declared on one member no longer applies to every member:
-  `_search`, `_count`, `_msearch`, `_delete_by_query`, `_update_by_query`,
-  EQL and `_cat/count` now pair each member's filter with its own index, so
-  a partially filtered alias stops silently dropping the unfiltered members'
-  documents (#3065).
-- A malformed alias filter no longer lets `_msearch` / `_msearch/template`
-  run the sub-request unfiltered: the parse failure now fails that item
-  only, instead of adding a second response and leaking the documents the
-  alias hides. Alias filters also get the unqueryable-`exists` rewrite the
-  user query gets, so an `exists` filter on an `index: false` field with no
-  doc values matches nothing instead of matching from source (#3185).
-- A boolean field in `query_string` matched nothing once combined with another clause (issue [#3171](https://github.com/xerj-org/xerj/issues/3171)). Two causes, both fixed: the lenient exemption that keeps a `match` from rewriting to a `term` applied to boolean fields as well as numeric ones, so every lenient boolean clause (and `query_string` is lenient by default) stayed a `match`; and the stored-doc scan's `match` predicate had no arm for a JSON boolean value, so it never matched there. `tag:red AND active:false` on the issue's 300-doc index now returns 41 (was 0), `NOT active:true` 163 (was 300), `active:false OR tag:red` 199 (was 77), on `_search` and `_count`, before and after `_flush`. The lenient exemption for numeric fields (#1284) is unchanged.
-- `xerj corpus add --from <pack>` and `hub pull` validate every source
-  slug in a pack manifest before building a path from it, so a crafted
-  pack can no longer write or delete outside the corpus directory (#3167).
-- A document that is not a JSON object is refused with a 400 before the
-  ingest pipeline runs; it used to panic in the pipeline and, under
-  `panic = "abort"`, end the node. Bulk `create` gets the same check
-  `index` had (#3175).
-- `match` and `multi_match` honour `fuzziness` and `prefix_length`; they
-  ignored them. `match_phrase` and `match_phrase_prefix` with `fuzziness`
-  answer 400, as in Elasticsearch (#3179).
-- `_bulk` with `ignore_malformed` / `ignore_above` in the mapping no longer
-  shifts every following document onto the previous action's index and
-  id after an unreadable action line; that item alone is refused (#3191).
-- A scripted `_update` whose `ctx._source` path is deeper than 64 segments
-  answers 400; it used to overflow the stack and end the node (#3224).
-- A per-field `analyzer` on a text field is applied at index and search
-  time; it was accepted and echoed by `_mapping` but never used (#3316).
-- `term` / `terms` with the whole raw value no longer match analysed text,
-  as in Elasticsearch (#3317).
-- A search over more than one index applies `from` once: each index is
-  asked for `from + size` hits and the merge cuts the page. `from=50`
-  over 130 hits returned 30 or nothing (#3342).
-- `date_histogram` with `fixed_interval` buckets on the epoch grid, not
-  the calendar grid (a fixed `1w` runs Thursday to Wednesday, as in
-  Elasticsearch) (#3345).
-- An `_msearch` item over several indices merges their aggregations; it
-  returned the first index's buckets only (#3365).
-- Non-leaf `terms` (a child agg, a metric order or a script) and every
-  `multi_terms` keep the requested order and size, with
-  `sum_other_doc_count` recomputed, across indices (#3434). The
-  re-sort runs only when more than one index was searched, which fixed
-  three `bucket_sort.yml` regressions it caused on one index (#3751).
-- A scripted `update` inside `_bulk` runs the script; it answered `noop`
-  and left the document unchanged (#3471).
-- Term-level queries on an unmapped sub-field match nothing instead of
-  reading the parent value (#3652).
-- Keyword normalizers apply in `fields` and sort values, `query_string`,
-  dynamic templates, across a flush, and in the request cache (#3662).
 
 ## [1.0.0-rc.105] - 2026-11-23
 
@@ -1921,6 +1293,24 @@ The model, its bundle and its serve rule are those of rc.102.
   per-aggregation cap from `limits.max_buckets` still applies too, so a
   setting above it does not raise that cap. `_async_search`,
   `_search/template` and `_msearch/template` do not read the setting yet.
+- The CSV extractor now caps one record at 16 MiB of decoded bytes (issue [#3201](https://github.com/xerj-org/xerj/issues/3201)). A quoted field may span newlines, so a single record could previously be as large as the whole input stream: the parser buffered it all before returning it. An oversize record is now counted as junk and extraction stops there, with the records before it still indexed; an oversize header row junks the file instead of failing it, so one hostile file cannot abort the whole autoindex run.
+- A YAML alias bomb no longer OOMs autoindex: YAML parsed from untrusted files is now counted against a node budget that scales with the input (at least 100,000 expanded nodes, or one node per two input bytes) before any `Value` is materialised, and an over-budget stream is junk-filed instead of expanding. A 7,351 byte input that expanded to 17.85 GiB RSS is now rejected, while a large ordinary record file (20k items, about 1 MB) still extracts. (issue [#3157](https://github.com/xerj-org/xerj/issues/3157))
+- The SQL dump, XML, log and plain-text extractors now cap per-unit allocations (issue [#3211](https://github.com/xerj-org/xerj/issues/3211)). One tuple with more values than the 512-field per-record cap keeps only the first 512, and one quoted SQL string value is truncated at the 1 MiB head cap; XML elements nested past 128 deep have their subtree skipped instead of growing record keys quadratically; log `key=value` lifting stops at the 512-field cap; plain-text lines stored in the chunk window are truncated to the 8 KiB chunk cap, so the window can no longer reach 640 MiB. In every case the rest of the file still extracts.
+- `xerj brain` no longer reports "nothing indexable" when the brain meta document is absent or predates `nodes_index`: an unanswerable live-node count is now reported as unverified instead of being read as zero, while a confirmed zero still takes the empty-corpus exit. (issue [#3077](https://github.com/xerj-org/xerj/issues/3077))
+- Autoindex clients no longer accept any TLS certificate on non-loopback node URLs: the certificate bypass now applies only to loopback nodes, which mint a self-signed certificate on first start, and a non-loopback node must present a certificate the system roots trust. Before this, the bulk client sent the admin API key over a connection that accepted any certificate, so a man in the middle on a non-loopback node URL could read the key and every indexed document. This covers every autoindex-family node client (index, map, status, remove, `xerj search`, `status`, `def`, `eval`, `gain`, `memory`, `budget`, `xc`, feedback and the catalog side reads), so a non-loopback node that serves the self-signed certificate it minted on first start now needs `XERJ_CA_CERT=<file>` (or `--ca-cert <file>` on `autoindex` index, map, status and remove). The node presenting exactly that certificate is accepted at any address; any other certificate must chain to it and be valid for the URL's host, so passing an organisation CA does not let other holders of its certificates impersonate the node. (issue [#3195](https://github.com/xerj-org/xerj/issues/3195))
+- An alias filter declared on one member no longer applies to every member:
+  `_search`, `_count`, `_msearch`, `_delete_by_query`, `_update_by_query`,
+  EQL and `_cat/count` now pair each member's filter with its own index, so
+  a partially filtered alias stops silently dropping the unfiltered members'
+  documents (#3065).
+- A malformed alias filter no longer lets `_msearch` / `_msearch/template`
+  run the sub-request unfiltered: the parse failure now fails that item
+  only, instead of adding a second response and leaking the documents the
+  alias hides. Alias filters also get the unqueryable-`exists` rewrite the
+  user query gets, so an `exists` filter on an `index: false` field with no
+  doc values matches nothing instead of matching from source (#3185).
+- A boolean field in `query_string` matched nothing once combined with another clause (issue [#3171](https://github.com/xerj-org/xerj/issues/3171)). Two causes, both fixed: the lenient exemption that keeps a `match` from rewriting to a `term` applied to boolean fields as well as numeric ones, so every lenient boolean clause (and `query_string` is lenient by default) stayed a `match`; and the stored-doc scan's `match` predicate had no arm for a JSON boolean value, so it never matched there. `tag:red AND active:false` on the issue's 300-doc index now returns 41 (was 0), `NOT active:true` 163 (was 300), `active:false OR tag:red` 199 (was 77), on `_search` and `_count`, before and after `_flush`. The lenient exemption for numeric fields (#1284) is unchanged.
+
 ## [1.0.0-rc.102] - 2026-11-06
 
 <!-- notes-exempt: #2971 #2972 #2976 #2978 #2980 #2990 #3032 #3034 (site, blog, donation and README/AGENTS pages only, no shipped-binary change) -->

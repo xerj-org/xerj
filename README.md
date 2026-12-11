@@ -2,7 +2,7 @@
 
 <div align="center">
 
-[![XERJ Query-1.5](https://img.shields.io/badge/XERJ%20Query--1.5-default%20in%20rc.106-ffc400?style=flat-square)](./docs/XERJ_QUERY_1_5.md)
+[![XERJ Query-1](https://img.shields.io/badge/XERJ%20Query--1-new%20in%20rc.101-ffc400?style=flat-square)](https://xerj.org/xerj-query-1)
 [![CI](https://img.shields.io/github/actions/workflow/status/xerj-org/xerj/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/xerj-org/xerj/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/xerj-org/xerj?style=flat-square&label=release)](https://github.com/xerj-org/xerj/releases)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square)](./LICENSE)
@@ -20,8 +20,8 @@
 [![llms.txt](https://img.shields.io/badge/llms.txt-agent%20ready-6f42c1?style=flat-square)](https://xerj.org/llms.txt)
 [![ES-YAML conformance](https://img.shields.io/badge/ES--YAML%20conformance-0%20failed%20(1448%2F1458)-brightgreen?style=flat-square)](https://xerj.org/benchmarks)
 [![Single binary](https://img.shields.io/badge/single%20binary-no%20JVM-orange?style=flat-square)](https://xerj.org/docs/install.html)
-[![Default embedder](https://img.shields.io/badge/default%20embedder-neural%20for%20new%20indexes-teal?style=flat-square)](./docs/recipes/semantic-search-rag.md#three-embedding-backends-lexical-built-in-neural-or-bring-your-own)
-[![Neural](https://img.shields.io/badge/neural%20model-downloads%20~90%20MB%20once%3B%20lexical%20offline-9c6ade?style=flat-square)](./docs/recipes/air-gapped-deployment.md)
+[![Default embedder](https://img.shields.io/badge/default%20embedder-lexical%2C%20offline-teal?style=flat-square)](https://xerj.org/docs/vectors.html)
+[![Neural](https://img.shields.io/badge/neural%20embedder-opt--in%2C%20downloads%20~90%20MB-9c6ade?style=flat-square)](https://xerj.org/docs/vectors.html)
 
 <a href="https://trendshift.io/repositories/116361?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-116361" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/116361" alt="xerj-org%2Fxerj | Trendshift" width="250" height="55"/></a>
 <a href="https://trendshift.io/repositories/116361#achievements" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/116361/daily?language=Rust" alt="XERJ | #1 Rust Repository Of The Day | Trendshift" width="250" height="55"/></a>
@@ -38,13 +38,12 @@
   <a href="#the-engine-underneath"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/cards/card-2-dark.png"><img src="docs/media/cards/card-2-light.png" width="400" alt="Why XERJ, built for agents: search, memory and a familiar API in one Rust binary. Reference coding: 2.7 times fewer output tokens than a grep-driven agent, same 16 of 16 solved. Agent memory and MCP: /_memory, works with Claude Code, Cursor and any MCP client. Elasticsearch replacement: 0 failed on ES-YAML conformance (1448 of 1458), same API, no JVM. Link: the engine underneath"></picture></a>
 </p>
 
-<p align="center"><b>The search engine for AI, now with XERJ Query-1.5: a model that turns your question into a small program over facts you have written.</b></p>
+<p align="center"><b>The search engine for AI, now with XERJ Query-1: a model that turns your question into a small program over facts you have written.</b></p>
 
 <p align="center">
-  <a href="./docs/XERJ_QUERY_1_5.md">XERJ Query-1.5</a> ·
   <a href="https://xerj.org/xerj-query-1">XERJ Query-1</a> ·
   <a href="https://xerj.org/blog/xerj-query-ai-model">Blog post</a> ·
-  <a href="https://github.com/xerj-org/xerj/releases/tag/v1.0.0-rc.106">Release rc.106</a> ·
+  <a href="https://github.com/xerj-org/xerj/releases/tag/v1.0.0-rc.101">Release rc.101</a> ·
   <a href="https://xerj.org/llms.txt">llms.txt</a> ·
   <a href="https://xerj.org/docs/">Docs</a> ·
   <a href="https://xerj.org/donate">Donate</a>
@@ -52,21 +51,7 @@
 
 
 
-## XERJ Query-1.5, the facts model of rc.106
-
-From rc.106 the release model bundle serves **XERJ Query-1.5** in place of Query-1
-(new in rc.101): the same `/_facts` API and the same kind of program over your
-facts, but it reads every fact in the namespace, three independently trained copies
-vote, and a trained decline decides what is served. On a test written after the
-model was frozen (298 questions over 13 sources published 1-8 Dec 2026, judged
-blind) it served 13 wrong answers where Query-1 served 47, with 70 right outcomes
-against 60; on XERJ Score v2 it scores 102.66 where Query-1 scores 94.54 (Opus 5.5
-= 100). It is not better everywhere: questions outside the counting operations,
-some test splits, and the first question on a very large namespace (52 s against
-0.73 s at about 115,000 facts) go to Query-1, which the rc.106 binary still serves
-from the rc.105 bundle. Every number and limit:
-[docs/XERJ_QUERY_1_5.md](./docs/XERJ_QUERY_1_5.md). The rest of this section is
-Query-1 as measured on rc.101.
+## XERJ Query-1, new in rc.101
 
 Most AI search finds text in milliseconds and then asks a language model to write the answer. The model is what
 makes a RAG answer good, and it is also where the seconds and the per-question cost come from.
@@ -88,7 +73,7 @@ and no GPU.
 Retrieval quality (R@k, nDCG@k) on BEIR, on SearchTome and on our 160-question test, the latency split and every data
 set: [benchmarks/query-1-2026-11](./benchmarks/query-1-2026-11/README.md).
 
-**Release binaries only, not in the public build.** XERJ Query-1 and Query-1.5, `/_facts`, `--facts-model-dir` and the
+**Release binaries only, not in the public build.** XERJ Query-1, `/_facts`, `--facts-model-dir` and the
 `xerj_facts_ask` MCP tool are in the published release binaries (rc.101 and later), which are built from a private tree
 that adds the proprietary model crates. This repository's source does not contain them: a node built from `main` has no
 `/_facts` route, no `--facts-model-dir` flag and no `xerj_facts_ask` tool.
@@ -98,7 +83,7 @@ upgrades the data directory to format 4 on first write, and rc.100 cannot open i
 measured: sums and totals (a sum question can come back as a member count), and large fact sets (on a 95,000-fact
 namespace asks took 0.82 s at the median and all 20 test questions were declined). It declines more often than an LLM
 would guess. The numbers and their caveats: [blog post](https://xerj.org/blog/xerj-query-ai-model),
-[capabilities](./docs/XERJ_QUERY_1.md); Query-1.5: [docs/XERJ_QUERY_1_5.md](./docs/XERJ_QUERY_1_5.md).
+[capabilities](./docs/XERJ_QUERY_1.md).
 
 ### Try it with the model
 
@@ -186,7 +171,7 @@ start unless you explicitly allow it. The full model is in
 
 You join XERJ by running it and sending back one short field report on what it was like: a
 single commit or PR. That report is the membership card, and it is the only thing the
-project asks in return for a free binary (the engine source is Apache-2.0; the XERJ-Query model crates in release
+project asks in return for a free binary (the engine source is Apache-2.0; the XERJ Query-1 crates in release
 binaries since rc.101 are proprietary). It is what keeps the engine improving
 for whoever runs it next.
 
@@ -330,12 +315,9 @@ if needed): `xerj --insecure --data-dir ~/xerj-data &`, wait until `http://local
 responds, then `xerj autoindex ~/my-project`. See [Index a folder](#index-a-folder).
 
 For a host with no runtime internet access, follow the
-[air-gapped deployment recipe](./docs/recipes/air-gapped-deployment.md). From rc.106 a new
-semantic index embeds with the built-in neural model (all-MiniLM-L6-v2, on the CPU), which
-downloads once (~90 MB) the first time an index needs it. With no network the node logs a
-warning and new indexes use the offline lexical embedder instead; stage the three model files
-locally for neural, or start with `--embed-mode lexical` to skip the download attempt. An index
-built before rc.106 keeps the lexical embedder it was built with.
+[air-gapped deployment recipe](./docs/recipes/air-gapped-deployment.md). The default lexical
+embedder is offline; neural mode needs the three model files staged locally before the first
+semantic operation.
 
 ## Index a folder
 
@@ -431,8 +413,7 @@ Measurements and how to reproduce them:
 
 ## Ask over your own facts
 
-XERJ release binaries ship a model that answers questions over facts you give it: **XERJ Query-1.5**
-in the rc.106 bundle, **XERJ Query-1** in the rc.101-rc.105 bundles (the rc.106 binary serves both).
+XERJ release binaries ship **XERJ Query-1**, a model that answers questions over facts you give it.
 It is not in the public build: a node built from this repository's source has no `/_facts`
 route (the model crates are proprietary and ship only in release binaries). It is off
 by default; start a node with `--facts-model-dir <DIR>` to turn it on.
@@ -460,13 +441,13 @@ Which to use: `_search` for keyword and text lookups over indexed documents;
 subject / relation / value facts. The model answers **only over the `facts[]`
 you wrote** (`kind` is `text`, `date`, `number` or `boolean`; `version` is a
 string; `quote` must equal `text[start:end]`) — documents alone answer `UNKNOWN`.
-The model runs on CPU with no GPU and nothing leaving the machine. Counting
+XERJ Query-1 runs on CPU with no GPU and nothing leaving the machine. Counting
 questions ("how many people have office Berlin?") are served from an exact
 executor, and only when every fact of the counted subjects carries a stable
 `subject_id` (`"emp:1"`); without it the count is `INCOMPLETE` and the answer
 is `UNKNOWN`. The executor is exact, but the model can pick the wrong set: in our
 review an "or" question and a "total devices" question were both served as
-verified counts of the wrong set. Set counts only: numeric thresholds
+verified counts of the wrong set. Set counts only on rc.101: numeric thresholds
 decline, and a sum question about something the store has no facts for can be
 served as a member count. It is a separate model from the search embedder. Get the bundle with
 `curl -fsSL https://xerj.org/get | sh -s -- --with-model`, then start a node with
@@ -476,13 +457,11 @@ directory. Verify: `curl -s localhost:9200/_facts | jq .model.state` prints
 `"loaded"` (the first seconds after start print `"not_loaded"` while the model
 preloads; poll). On XERJ Score v2, our private development evaluation (1,600 questions
 over MoMA, Tate, PyPI, OurAirports, USGS, NASA Exoplanet Archive and UCI Online Retail
-records plus invented ones, the distribution the models were trained for), the rc.106
-bundle (Query-1.5) scores **102.66** and the rc.105 bundle (Query-1) **94.54**, both served
-through nodes, where Opus 5.5 scores 100. A test on new data, and where Query-1 does
-better, are in [docs/XERJ_QUERY_1_5.md](./docs/XERJ_QUERY_1_5.md), which with
-[docs/XERJ_QUERY_1.md](./docs/XERJ_QUERY_1.md) shows the capabilities with a verified
-example each. Get it running with [docs/MODEL_QUICKSTART.md](./docs/MODEL_QUICKSTART.md);
-the full contract is [docs/FACTS_API.md](./docs/FACTS_API.md).
+records plus invented ones, the distribution the model was trained for), the shipped
+model scores **90.29** where Opus 5.5 scores 100. It is not a test on unseen questions.
+See [docs/XERJ_QUERY_1.md](./docs/XERJ_QUERY_1.md) for the seven
+capabilities with a verified example each, [docs/MODEL_QUICKSTART.md](./docs/MODEL_QUICKSTART.md)
+to get it running and [docs/FACTS_API.md](./docs/FACTS_API.md) for the full contract.
 The model weights are a release asset, not part of this repository's source.
 
 ## Connect an agent over MCP
@@ -660,18 +639,18 @@ the other direction: it hosts an MCP endpoint other agents connect to, and its s
 their servers from the harness underneath. Grok Bot has no documented local stdio registration; the
 Grok CLI does, which is the `grok` row above.
 
-By default `tools/list` shows a small set: `xerj_search`, `xerj_def`, `xerj_status`, `xerj_map`, `xerj_memory_store`, `xerj_memory_recall`, `xerj_field_report`, and the three `xerj_hub_*` tools when a hub key is present. Start the server with `xerj mcp --tools all` (or set `XERJ_MCP_TOOLS=all`) to list every tool; the rows below marked "`--tools all`" need it, because an MCP client calls only listed tools. With `--tools all`, 25 tools are exposed when Hub tools are enabled, and 22 in a build with no hub key; in a release binary, `--facts-model-dir` adds `xerj_facts_ask` (a build from this source has no such flag or tool). The rc.104 release serves 24, because `xerj_references` arrived after it; the rc.101 release has 23 and 24, because `xerj_sources` arrives in rc.102. Twelve are thin proxies over an endpoint XERJ already serves:
+On main, 25 tools are exposed when Hub tools are enabled, and 22 in a build with no hub key; in a release binary, `--facts-model-dir` adds `xerj_facts_ask` (a build from this source has no such flag or tool). The rc.104 release serves 24, because `xerj_references` arrived after it; the rc.101 release has 23 and 24, because `xerj_sources` arrives in rc.102. Twelve are thin proxies over an endpoint XERJ already serves:
 
 | Tool | What it does |
 |---|---|
 | `xerj_search` | keyword search over an index, from plain words (`query`) or an ES query-DSL clause (`query_dsl`) |
-| `xerj_semantic_search` (`--tools all`) | recall by meaning over a `semantic_text` field, the query embedded server-side by the index's own embedder (the built-in neural model for a new index on an rc.106 node that could load it; lexical feature-hashing, not neural, for an older index, an offline node or `--embed-mode lexical`) |
-| `xerj_vector_search` (`--tools all`) | kNN over a `dense_vector` field |
-| `xerj_hybrid_search` (`--tools all`) | RRF or linear fusion of sub-queries |
+| `xerj_semantic_search` | recall by meaning over a `semantic_text` field, the query embedded server-side (default embedder is lexical feature-hashing, not neural, unless the node runs `--embed-mode neural`) |
+| `xerj_vector_search` | kNN over a `dense_vector` field |
+| `xerj_hybrid_search` | RRF or linear fusion of sub-queries |
 | `xerj_memory_store` / `xerj_memory_recall` | durable agent memory in a namespace, recalled by text, meaning or vector |
-| `xerj_brain_overview` / `xerj_brain_ego` / `xerj_brain_link` / `xerj_brain_unlink` (`--tools all`) | the second-brain link index: orient, expand one node's evidence-backed neighborhood, assert and retire links |
-| `xerj_plan` (`--tools all`) | a plain-words filter in, validated query DSL out (`POST /_ask`; deterministic and rule-based, not an LLM) |
-| `xerj_sources` (`--tools all`) | list, inspect, connect or delete live database sources on the node (`/_xerj/sources`: Postgres snapshot, then logical replication) |
+| `xerj_brain_overview` / `xerj_brain_ego` / `xerj_brain_link` / `xerj_brain_unlink` | the second-brain link index: orient, expand one node's evidence-backed neighborhood, assert and retire links |
+| `xerj_plan` | a plain-words filter in, validated query DSL out (`POST /_ask`; deterministic and rule-based, not an LLM) |
+| `xerj_sources` | list, inspect, connect or delete live database sources on the node (`/_xerj/sources`: Postgres snapshot, then logical replication) |
 
 For `xerj_search`, pass `{"prefix":"project","query":"retry policy"}` to search
 `project-*`, matching `xerj search --prefix project`. `prefix` is resolved by
@@ -688,43 +667,39 @@ both fields. The published schema separates the types to simplify tool calls
 still pass an object in `query`, and omitting both fields retains `match_all`
 browsing. Prefer an explicit `query_dsl` clause when browsing is intended.
 
-`max_tokens` counts a token as 4 UTF-8 bytes (an estimate of model tokens, not
-a tokenizer). A plain-words `xerj_search` / `xerj_def` answers in compact text
-(`path:line [kind]` and a short passage, 5 files, each once) with a default
-budget of 1,000; pass `format: "json"` for the raw response. JSON responses
-(the other search tools, `query_dsl`, and `xerj batch-search`) default to 4,000.
-A larger integer requests more evidence; accounting explains any trimming.
-Errors and mandatory `xerj_search` staleness hints are outside this budget and
-remain visible.
+Search tools and `xerj batch-search` default to an 8,000 UAX #29 word budget
+when `max_tokens` is omitted or null. A larger integer requests more evidence;
+accounting explains any trimming. This is not a byte cap or a model/BPE token
+limit. Errors and mandatory `xerj_search` staleness hints are outside this
+budget and remain visible.
 
 `xerj_def` finds local definitions with the same query, ranking and location deduplication
 as `xerj def --json`. For example, `{"symbol":"Cache","prefix":"project","kind":"struct","lang":"rust","k":5}`
 searches `project-*`; `index` can replace `prefix`, with the same scope rules as `xerj_search`.
 `symbol` also accepts capability phrases. `k` must be 1–50 (default 5); optional `max_tokens`
-caps the response. The default answer is compact text (`path:line [kind]` and the declaration); with
-`format: "json"` the result is ES JSON: declarations live in `hits.hits[]._source.code`,
+caps the response. Results are ES JSON: declarations live in `hits.hits[]._source.code`,
 locations in `ax_path`/`path` and `line`/`start_line`; older file hits may use `fields._passage`.
-`hits.total` counts engine matches before deduplication. No match returns an empty hit list (in text: `no definition in <prefix>-* for: ...`).
+`hits.total` counts engine matches before deduplication. No match returns an empty hit list.
 As in the CLI, kind/language filters are ignored when no target index maps the field
 or any target index maps it as numeric. Ranking is lexical. This tool queries the configured node;
 `xerj_hub_def` instead looks up definitions in a named Hub pack.
 
-`xerj_references` (`--tools all`; on main, after rc.104) takes the identifier `xerj_def` found and returns
+`xerj_references` (on main, after rc.104) takes the identifier `xerj_def` found and returns
 every indexed line that names it, with the definitions listed apart: `{"symbol":"Cache","prefix":"project"}`.
 It is lexical, not a call graph: comments and strings count, and a call through an alias does not.
 Contract and measured precision/recall: [endpoint contract](https://xerj.org/docs/agents/endpoints#references).
 
 Two more are not plain proxies: `xerj_map` returns the per-index field map from the autoindex
-catalog (trimmed to a byte cap, otherwise verbatim), and `xerj_code_search` (`--tools all`) runs the `xerj code`
+catalog (trimmed to a byte cap, otherwise verbatim), and `xerj_code_search` runs the `xerj code`
 reference-coding pipeline ([`tools/xerj-code/`](tools/xerj-code/)) and returns its rendered text.
-`xerj_index_budget` (`--tools all`) counts a folder and estimates its index against the node's disk budget
-before `xerj autoindex` hashes anything (it does not index). `xerj_autoindex_remove` (`--tools all`) drops
+`xerj_index_budget` counts a folder and estimates its index against the node's disk budget
+before `xerj autoindex` hashes anything (it does not index). `xerj_autoindex_remove` drops
 one autoindexed folder after listing it, and deletes nothing unless `confirm` is true.
 `xerj_status` probes the node banner, cluster health and visible indices with
 up to three bounded reads. A missing autoindex catalog does not mean the node
 has no data; refused or malformed probes remain errors or unknown status.
-`xerj_batch_search` (`--tools all`) retrieves ordered batches with per-item outcomes and citations.
-`xerj_corpus_feedback` (`--tools all`) rates a hub corpus.
+`xerj_batch_search` retrieves ordered batches with per-item outcomes and citations.
+`xerj_corpus_feedback` rates a hub corpus.
 `xerj_field_report` files a field report, and `xerj_hub_find`, `xerj_hub_def` and `xerj_hub_ask`
 answer from Corpus Hub packs already on the machine (the `xerj ask` flow).
 
@@ -896,9 +871,6 @@ limits each one does not lift:
   when an operator configures them; the page lists every outbound connection a node can
   open), it needs an operator-configured provider key, and
   its ranking quality with the real model is not verified.
-- [XERJ Query-1.5](./docs/XERJ_QUERY_1_5.md) (release binaries only) — the facts
-  model of the rc.106 bundle: what it does with a verified example each, where it
-  does better and worse than Query-1, and how to keep Query-1.
 - [The `/_facts` API](./docs/FACTS_API.md) (release binaries only, not in the
   public build) — request/response for writing facts and asking questions: the
   raw-versus-verified split (`final_status`/`final_answer`), the counting cascade,

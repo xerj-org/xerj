@@ -80,13 +80,13 @@ The Omnisearch README points at a third-party MCP server that detects Omnisearch
 
 The difference is what it depends on. That route needs Obsidian running and the local HTTP server enabled.
 
-`xerj mcp` is a stdio MCP server in the same binary as the engine. It serves 25 tools, and it needs no editor at all. By default `tools/list` shows 10 of them, and `--tools all` lists the rest.
+`xerj mcp` is a stdio MCP server in the same binary as the engine. It serves 25 tools, and it needs no editor at all.
 
 ## What XERJ reads in a vault, and how
 
 Thirteen families are covered. For a vault the ones that matter are plain text and markdown, PDF, DOCX, HTML, CSV and JSON.
 
-Ranking is BM25, and a vector clause can be fused into the same query with Reciprocal Rank Fusion or a weighted linear sum. From rc.106 a new index embeds with the built-in neural model when the node can load it. On an older index the embedder is lexical feature hashing, so the fused vector side carries no meaning-based signal.
+Ranking is BM25, and a vector clause can be fused into the same query with Reciprocal Rank Fusion or a weighted linear sum. The default embedder is lexical feature hashing, not neural, so the fused vector side carries no meaning-based signal until `--embed-mode neural` is turned on.
 
 One operational note. Put the node's data directory outside the vault you index, or the node will index its own storage.
 

@@ -72,7 +72,7 @@ async fn batch_preserves_positions_errors_duplicates_and_exact_ids() {
     let result = body(
         &call(
             &url,
-            json!({"index":"docs","queries":[
+            json!({"index":"docs","verbose":true,"queries":[
                 {"key":"same","identifier":"CVE-2026-12345","field":"advisory"},
                 {"query":{"match":{"body":"missing"}}},
                 {"query":{"match":{"body":"broken"}}},
@@ -278,15 +278,42 @@ async fn batch_accepts_fifty_and_budget_never_loses_an_item() {
         .unwrap()
         .iter()
         .all(|r| r["status"] == "hits"));
-    // A token is 4 bytes of the response, rounded up.
+    use unicode_segmentation::UnicodeSegmentation;
     assert!(
         result["content"][0]["text"]
             .as_str()
             .unwrap()
-            .len()
-            .div_ceil(4)
+            .unicode_words()
+            .count()
             <= 3000
     );
+}
+
+/// rc.106: the MCP default is one compact entry per file (`loc`, numbered
+/// `lines`), and a second hit of the same file joins `also`.
+#[tokio::test]
+async fn batch_default_hits_are_compact_one_per_file() {
+    let a1 = json!({"_index":"docs","_id":"1","_score":2.0,
+        "_source":{"ax_path":"src/a.rs","line":3,"name":"retry","kind":"fn","code":"fn retry() {}"}});
+    let a2 =
+        json!({"_index":"docs","_id":"2","_score":1.5,"_source":{"ax_path":"src/a.rs","line":40}});
+    let b =
+        json!({"_index":"docs","_id":"3","_score":1.0,"_source":{"ax_path":"src/b.rs","line":9}});
+    let response = json!({"hits":{"hits":[a1, a2, b]}});
+    let result = fixture(
+        json!({"responses":[response]}),
+        json!({"queries":[{"query":{"match_all":{}}}]}),
+    )
+    .await;
+    let value = body(&result);
+    let hits = value["results"][0]["hits"].as_array().unwrap();
+    assert_eq!(hits.len(), 2, "{value}");
+    assert_eq!(hits[0]["loc"], "src/a.rs:3");
+    assert_eq!(hits[0]["def"], "fn retry");
+    assert_eq!(hits[0]["lines"], "3: fn retry() {}");
+    assert_eq!(hits[0]["also"], json!([40]));
+    assert_eq!(hits[1]["loc"], "src/b.rs:9");
+    assert!(hits[0].get("citation").is_none() && hits[0].get("hit").is_none());
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -337,7 +364,7 @@ async fn batch_exact_identifier_is_not_a_prefix_or_token_match_on_a_real_node() 
     let result = body(
         &call(
             &url,
-            json!({"index":"advisories","queries":[
+            json!({"index":"advisories","verbose":true,"queries":[
                 {"identifier":"CVE-2026-12345","field":"id"},
                 {"identifier":"CVE-2026-1234","field":"id"},
                 {"identifier":"CVE-2026-12345","field":"body"},
@@ -366,17 +393,18 @@ async fn batch_exact_identifier_is_not_a_prefix_or_token_match_on_a_real_node() 
 
 #[tokio::test]
 async fn binding_budget_counts_omitted_hits_and_keeps_the_first_citation() {
+    use unicode_segmentation::UnicodeSegmentation;
     let response = json!({"responses":[{"hits":{"hits":[
         {"_index":"docs","_id":"first","_source":{"body":"evidence ".repeat(400)}},
         {"_index":"docs","_id":"second","_source":{"body":"evidence ".repeat(400)}}
     ]}}]});
-    let mut args = json!({"queries":[{"query":{"match_all":{}}}]});
+    let mut args = json!({"verbose":true,"queries":[{"query":{"match_all":{}}}]});
     let mut skeleton = body(&fixture(response.clone(), args.clone()).await);
     for hit in skeleton["results"][0]["hits"].as_array_mut().unwrap() {
         hit.as_object_mut().unwrap().remove("hit");
     }
-    skeleton["_token_budget"] = json!({"tokenizer":"bytes-div-4","max_tokens":0});
-    // Add an immutable error outcome so the envelope is above the 32-token
+    skeleton["_token_budget"] = json!({"tokenizer":"standard-uax29-words","max_tokens":0});
+    // Add an immutable error outcome so the envelope is above the 32-word
     // floor; choose a budget that fits all outcomes but not both citations.
     args["queries"]
         .as_array_mut()
@@ -386,7 +414,7 @@ async fn binding_budget_counts_omitted_hits_and_keeps_the_first_citation() {
     let mut error = invalid["results"][0].clone();
     error["position"] = json!(1);
     skeleton["results"].as_array_mut().unwrap().push(error);
-    let limit = skeleton.to_string().len().div_ceil(4) - 1;
+    let limit = skeleton.to_string().unicode_words().count() - 1;
     assert!(limit >= 32);
     args["max_tokens"] = json!(limit);
     let result = fixture(response, args).await;
@@ -403,8 +431,8 @@ async fn binding_budget_counts_omitted_hits_and_keeps_the_first_citation() {
         result["content"][0]["text"]
             .as_str()
             .unwrap()
-            .len()
-            .div_ceil(4)
+            .unicode_words()
+            .count()
             <= limit
     );
 }
@@ -448,7 +476,7 @@ async fn an_oversized_msearch_is_split_and_only_the_oversized_item_fails() {
     let result = body(
         &call(
             &url,
-            json!({"index":"docs","queries":[
+            json!({"index":"docs","verbose":true,"queries":[
                 {"query":{"match":{"body":"small one"}}},
                 {"query":{"match":{"body":"big one"}}},
                 {"query":{"match":{"body":"big two"}}},
@@ -516,7 +544,7 @@ async fn the_batch_sends_one_budget_and_a_timed_out_item_fails_alone() {
     let result = body(
         &call(
             &url,
-            json!({"index":"docs","queries":[
+            json!({"index":"docs","verbose":true,"queries":[
                 {"query":{"match":{"body":"slow scan"}}},
                 {"query":{"match":{"body":"quick lookup"}}}
             ]}),

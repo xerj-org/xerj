@@ -22,8 +22,8 @@ Output is one JSON object with ordered results; position is zero-based and
 authoritative even for duplicate keys. status is hits, abstain (complete empty
 search only), or error. Hits contain citations and raw evidence, not generated
 answers or calibrated confidence. A miss does not discard its siblings.
-max_tokens defaults to 4000 when omitted or null; pass a larger integer for more.
-A token is counted as 4 bytes of the entire JSON: an estimate, not a tokenizer.
+max_tokens defaults to 8000 when omitted or null; pass a larger integer for more.
+It counts the entire JSON as UAX #29 words, not bytes or model/BPE tokens.
 It removes raw bodies and then extra hits, retaining every item outcome and
 one citation per matched item; an insufficient budget is an error, not truncation.
 
@@ -101,7 +101,7 @@ pub async fn run_batch_cli(args: &[String]) -> i32 {
             return 2;
         }
     };
-    let input = match read_input(&opts.input) {
+    let mut input = match read_input(&opts.input) {
         Ok(v) => v,
         Err(e) => {
             eprintln!("error: {e}");
@@ -111,6 +111,12 @@ pub async fn run_batch_cli(args: &[String]) -> i32 {
     if let Err(e) = batch::envelope(&input) {
         eprintln!("error: {e}");
         return 2;
+    }
+    // The CLI keeps the full `{citation, hit}` shape it has always printed;
+    // only the MCP tool defaults to compact entries (rc.106).
+    if let Some(obj) = input.as_object_mut() {
+        obj.entry("verbose")
+            .or_insert(serde_json::Value::Bool(true));
     }
     let base_url = opts
         .url

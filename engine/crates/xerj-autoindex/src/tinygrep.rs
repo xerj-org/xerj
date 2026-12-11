@@ -891,8 +891,14 @@ pub fn search_until(
                 wb.types(tb.build().map_err(|e| e.to_string())?);
             }
             if !s.globs.is_empty() || !s.iglobs.is_empty() {
-                let cwd = std::env::current_dir().map_err(|e| e.to_string())?;
-                let mut ob = ignore::overrides::OverrideBuilder::new(cwd);
+                // Anchor overrides at the searched directory when walking one
+                // explicit root so `-g '!sub/**'` works on paths outside cwd.
+                let base = if dirs.len() == 1 {
+                    Path::new(dirs[0]).to_path_buf()
+                } else {
+                    std::env::current_dir().map_err(|e| e.to_string())?
+                };
+                let mut ob = ignore::overrides::OverrideBuilder::new(base);
                 for g in &s.globs {
                     ob.add(g).map_err(|e| e.to_string())?;
                 }
@@ -1424,12 +1430,21 @@ pub fn render(
         return Rendered { text: out, exit };
     }
 
-    let per_file = s.per_file.unwrap_or(match total_files {
-        _ if s.budget == 0 => usize::MAX,
-        0..=1 => 20,
-        2..=3 => 8,
-        4..=8 => 4,
-        _ => 3,
+    let per_file = s.per_file.unwrap_or_else(|| {
+        if s.budget == 0 {
+            usize::MAX
+        } else {
+            let base: usize = match total_files {
+                0..=1 => 20,
+                2..=3 => 8,
+                4..=8 => 4,
+                _ => 3,
+            };
+            // Scale the default per-file cap when the caller raises `--budget`
+            // above `DEFAULT_BUDGET` while still letting `cap` bound output.
+            let scale = (s.budget / DEFAULT_BUDGET.max(1)).max(1);
+            base.saturating_mul(scale)
+        }
     });
     let mut binary_files = 0usize;
     let mut text_files = 0usize;
@@ -1820,16 +1835,13 @@ pub fn run_spec(flavor: Flavor, spec: &Spec, args: &[String]) -> Result<Rendered
     let roots = spec.paths.clone();
     let want_index = !spec.raw && !spec.quiet;
     let s2 = spec.clone();
-    let order_job = move || {
+    let idx = std::thread::spawn(move || {
         if want_index {
             index_order(&s2, &roots)
         } else {
             HashMap::new()
         }
-    };
-    // The node's file order is asked beside the disk walk. A thread that
-    // cannot start (#1122) runs the job after the walk instead.
-    let idx = xerj_common::thread_spawn::try_spawn_returning("xerj-rg-order", order_job);
+    });
     let mut hits = search(flavor, spec)?;
     if !spec.raw {
         // Overlapping path arguments (`rg x engine .`) find a file twice, as rg
@@ -1837,10 +1849,7 @@ pub fn run_spec(flavor: Flavor, spec: &Spec, args: &[String]) -> Result<Rendered
         let mut seen = std::collections::HashSet::new();
         hits.retain(|h| seen.insert(h.path.trim_start_matches("./").to_string()));
     }
-    let order = match idx {
-        Ok(thread) => thread.join().unwrap_or_default(),
-        Err(failed) => failed.job.map(|job| job()).unwrap_or_default(),
-    };
+    let order = idx.join().unwrap_or_default();
     rank(&mut hits, &order, &LineScorer::new(flavor, spec));
     let hl = build_pattern(flavor, spec)
         .ok()

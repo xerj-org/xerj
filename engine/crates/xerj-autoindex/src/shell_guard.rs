@@ -402,12 +402,6 @@ fn mask_heredocs(cmd: &str) -> String {
 
 /// `run.sh --agent` -> `[r]un.sh --agent`: the first literal character of
 /// each alternative becomes a one-character bracket expression.
-/// `{n}`, `{n,}`, `{n,m}` at the start of the rest of a pattern.
-fn quantifier_re() -> &'static Regex {
-    static Q: OnceLock<Regex> = OnceLock::new();
-    Q.get_or_init(|| Regex::new(r"^\{\d*(,\d*)?\}").expect("static"))
-}
-
 fn bracket_pattern(p: &str) -> Option<String> {
     let chars: Vec<char> = p.chars().collect();
     let mut out = String::with_capacity(p.len() + 8);
@@ -444,7 +438,9 @@ fn bracket_pattern(p: &str) -> Option<String> {
         }
         if c == '{' {
             let rest: String = chars[i..].iter().collect();
-            if let Some(m) = quantifier_re().find(&rest) {
+            static Q: OnceLock<Regex> = OnceLock::new();
+            let q = Q.get_or_init(|| Regex::new(r"^\{\d*(,\d*)?\}").expect("static"));
+            if let Some(m) = q.find(&rest) {
                 out.push_str(m.as_str());
                 i += m.as_str().chars().count();
                 continue;

@@ -21,8 +21,8 @@
 [![llms.txt](https://img.shields.io/badge/llms.txt-agent%20ready-6f42c1?style=flat-square)](https://xerj.org/llms.txt)
 [![ES-YAML conformance](https://img.shields.io/badge/ES--YAML%20conformance-1444%2F1454-brightgreen?style=flat-square)](https://xerj.org/benchmarks)
 [![Single static binary](https://img.shields.io/badge/single%20static%20binary-no%20JVM-orange?style=flat-square)](https://xerj.org/docs/install.html)
-[![Default embedder](https://img.shields.io/badge/default%20embedder-neural%20for%20new%20indexes-teal?style=flat-square)](./docs/recipes/semantic-search-rag.md#three-embedding-backends-lexical-built-in-neural-or-bring-your-own)
-[![Neural](https://img.shields.io/badge/neural%20model-downloads%20~90%20MB%20once%3B%20lexical%20offline-9c6ade?style=flat-square)](./docs/recipes/air-gapped-deployment.md)
+[![Default embedder](https://img.shields.io/badge/default%20embedder-lexical%2C%20offline-teal?style=flat-square)](https://xerj.org/docs/vectors.html)
+[![Neural](https://img.shields.io/badge/neural%20embedder-opt--in%2C%20downloads%20~90%20MB-9c6ade?style=flat-square)](https://xerj.org/docs/vectors.html)
 
 XERJ は、任意のフォルダを自動でインデックス化する、コミュニティに信頼されたローカル AI 検索です。
 コーディングエージェントがファイルを 1 つずつ読んでトークンを浪費する代わりに、必要なコードだけを
@@ -201,12 +201,8 @@ Elasticsearch API を話すため、既存のクライアント、ダッシュ�
 
 実行時にインターネットへ接続できないホストでは、
 [エアギャップ環境へのデプロイ手順](./docs/recipes/air-gapped-deployment.md) に従ってください。
-rc.106 からは、新しいセマンティックインデックスは組み込みの neural モデル（all-MiniLM-L6-v2、CPU 上）で
-埋め込まれ、インデックスが最初に必要としたときに一度だけ（約 90 MB）ダウンロードされます。ネットワークが
-ない場合、ノードは警告をログに出し、新しいインデックスはオフラインで動く lexical 埋め込みを使います。
-neural を使うには 3 つのモデルファイルをローカルに配置し、ダウンロードの試行を省くには
-`--embed-mode lexical` で起動してください。rc.106 より前に作られたインデックスは、作成時の lexical
-埋め込みを使い続けます。
+デフォルトの lexical 埋め込みはオフラインで動作します。neural モードでは、最初のセマンティック操作の前に
+3 つのモデルファイルをローカルに配置しておく必要があります。
 
 ## フォルダをインデックスする
 
@@ -339,7 +335,7 @@ xerj mcp                                # 2. MCP stdio server (your client runs 
 | ツール | 機能 |
 |---|---|
 | `xerj_search` | インデックスに対する ES クエリ DSL 検索 |
-| `xerj_semantic_search` | `semantic_text` フィールドに対する意味による想起。クエリはサーバー側でインデックス自身の埋め込みで埋め込まれる（モデルを読み込めた rc.106 ノード上の新しいインデックスでは組み込みの neural モデル、古いインデックス・オフラインのノード・`--embed-mode lexical` では neural ではなく lexical feature-hashing） |
+| `xerj_semantic_search` | `semantic_text` フィールドに対する意味による想起。クエリはサーバー側で埋め込まれる（ノードが `--embed-mode neural` で動いていない限り、デフォルトの埋め込みは neural ではなく lexical feature-hashing） |
 | `xerj_vector_search` | `dense_vector` フィールドに対する kNN |
 | `xerj_hybrid_search` | サブクエリの RRF または線形融合 |
 | `xerj_memory_store` / `xerj_memory_recall` | 名前空間ごとの永続的なエージェントメモリ。テキスト、意味、またはベクトルで想起 |

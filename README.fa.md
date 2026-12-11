@@ -46,8 +46,8 @@ XERJ با ابزارهایی مانند <bdi>Claude Code</bdi>، <bdi>Cursor</bd
 [![llms.txt](https://img.shields.io/badge/llms.txt-agent%20ready-6f42c1?style=flat-square)](https://xerj.org/llms.txt)
 [![ES-YAML conformance](https://img.shields.io/badge/ES--YAML%20conformance-1444%2F1454-brightgreen?style=flat-square)](https://xerj.org/benchmarks)
 [![Single static binary](https://img.shields.io/badge/single%20static%20binary-no%20JVM-orange?style=flat-square)](https://xerj.org/docs/install.html)
-[![Default embedder](https://img.shields.io/badge/default%20embedder-neural%20for%20new%20indexes-teal?style=flat-square)](./docs/recipes/semantic-search-rag.md#three-embedding-backends-lexical-built-in-neural-or-bring-your-own)
-[![Neural](https://img.shields.io/badge/neural%20model-downloads%20~90%20MB%20once%3B%20lexical%20offline-9c6ade?style=flat-square)](./docs/recipes/air-gapped-deployment.md)
+[![Default embedder](https://img.shields.io/badge/default%20embedder-lexical%2C%20offline-teal?style=flat-square)](https://xerj.org/docs/vectors.html)
+[![Neural](https://img.shields.io/badge/neural%20embedder-opt--in%2C%20downloads%20\~90%20MB-9c6ade?style=flat-square)](https://xerj.org/docs/vectors.html)
 
 </div>
 
@@ -373,7 +373,7 @@ done in 158.1s, 593 datasets, 83103 records live, 790 junk records</code></pre>
 </p>
 
 <p dir="rtl" align="right">
-از rc.106، هر نمایهٔ معنایی جدید با مدل عصبی داخلی (<span dir="ltr" style="direction: ltr; unicode-bidi: isolate;">all-MiniLM-L6-v2</span>، روی CPU) تعبیه می‌شود که نخستین بار که نمایه‌ای به آن نیاز دارد، یک‌بار (حدود ۹۰ مگابایت) دانلود می‌شود. بدون اینترنت، نود یک هشدار ثبت می‌کند و نمایه‌های جدید از موتور تعبیه‌سازی واژگانی (<span dir="ltr" style="direction: ltr; unicode-bidi: isolate;">Lexical Embedder</span>) استفاده می‌کنند که بدون اینترنت کار می‌کند؛ برای حالت عصبی (<span dir="ltr" style="direction: ltr; unicode-bidi: isolate;">Neural Mode</span>) سه فایل مدل را به‌صورت محلی آماده کنید، یا برای صرف‌نظر از تلاش دانلود، نود را با <span dir="ltr" style="direction: ltr; unicode-bidi: isolate;">--embed-mode lexical</span> اجرا کنید. نمایه‌ای که پیش از rc.106 ساخته شده، تعبیه‌ساز واژگانی خود را نگه می‌دارد.
+موتور تعبیه‌سازی واژگانی (<span dir="ltr" style="direction: ltr; unicode-bidi: isolate;">Lexical Embedder</span>) به‌صورت پیش‌فرض بدون نیاز به اینترنت کار می‌کند؛ اما برای استفاده از حالت عصبی (<span dir="ltr" style="direction: ltr; unicode-bidi: isolate;">Neural Mode</span>)، باید سه فایل مدل موردنیاز را پیش از اولین عملیات معنایی، به‌صورت محلی آماده کرده باشید.
 </p>
 
 <h2 dir="rtl" align="right">ایندکس کردن یک پوشه</h2>
@@ -889,7 +889,7 @@ DeepSeek Harness هر سرور MCP را به‌عنوان یک افزونه مس
 </tr>
 <tr>
 <td><code>xerj_semantic_search</code></td>
-<td>بازیابی بر اساس معنا در یک فیلد <code>semantic_text</code>؛ تبدیل پرس‌وجو به بردار در سمت سرور و با تعبیه‌ساز خود همان نمایه انجام می‌شود: برای نمایهٔ جدید روی نودی با نسخهٔ rc.106 که توانسته مدل را بارگذاری کند، مدل عصبی داخلی؛ و برای نمایهٔ قدیمی‌تر، نود بدون اینترنت یا با گزینهٔ <code>--embed-mode lexical</code>، روش واژگانی مبتنی بر هش‌گذاری ویژگی‌ها، نه مدل عصبی.</td>
+<td>بازیابی بر اساس معنا در یک فیلد <code>semantic_text</code>؛ تبدیل پرس‌وجو به بردار در سمت سرور انجام می‌شود. به‌صورت پیش‌فرض، از روش واژگانی مبتنی بر هش‌گذاری ویژگی‌ها استفاده می‌شود، نه مدل عصبی؛ مگر اینکه نود با گزینه <code>--embed-mode neural</code> اجرا شده باشد.</td>
 </tr>
 <tr>
 <td><code>xerj_vector_search</code></td>

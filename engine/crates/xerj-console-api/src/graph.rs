@@ -749,12 +749,14 @@ fn embedder_id(engine: &Engine) -> String {
     let emb = &engine.config().embedding;
     match emb.mode.as_str() {
         "neural" => emb.neural_model.clone(),
+        "onnx-experimental" => "onnx-experimental".into(),
         "proxy" if !emb.default_model.is_empty() => emb.default_model.clone(),
         "proxy" => "proxy".into(),
         "auto" if !emb.default_endpoint.is_empty() && !emb.default_model.is_empty() => {
             emb.default_model.clone()
         }
         "auto" if !emb.default_endpoint.is_empty() => "proxy".into(),
+        "auto" if xerj_engine::index::auto_resolves_to_neural(emb) => emb.neural_model.clone(),
         _ => "lexical-feature-hash".into(),
     }
 }

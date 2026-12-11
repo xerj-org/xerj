@@ -201,18 +201,20 @@ pub fn render_find(resp: &Value, query: &str, k: usize, cap: usize) -> (String, 
     (out, shown)
 }
 
-/// What [`parse_common`] reads: the remaining words, `--prefix`, `--url`,
-/// `-k`, `--budget` and `--all`.
-type Common = (
-    Vec<String>,
-    Option<String>,
-    Option<String>,
-    usize,
-    usize,
-    bool,
-);
-
-fn parse_common(args: &[String], usage: &str) -> Result<Common, i32> {
+fn parse_common(
+    args: &[String],
+    usage: &str,
+) -> Result<
+    (
+        Vec<String>,
+        Option<String>,
+        Option<String>,
+        usize,
+        usize,
+        bool,
+    ),
+    i32,
+> {
     let mut rest = Vec::new();
     let mut prefix = None;
     let mut url = None;
@@ -290,11 +292,89 @@ pub fn declaration_regex(name: &str) -> String {
     )
 }
 
+/// Declaration regex narrowed to an optional `--kind` filter when provided.
+fn declaration_regex_for_kind(name: &str, kind: Option<&str>) -> String {
+    let n = regex::escape(name);
+    match kind.map(|k| k.trim().to_ascii_lowercase()).as_deref() {
+        Some("fn" | "func" | "function" | "method") => {
+            format!(r"\b(?:fn|def|function|func)\s+{n}\b")
+        }
+        Some("struct") => format!(r"\bstruct\s+{n}\b"),
+        Some("enum") => format!(r"\benum\s+{n}\b"),
+        Some("trait") => format!(r"\btrait\s+{n}\b"),
+        Some("interface") => format!(r"\binterface\s+{n}\b"),
+        Some("class") => format!(r"\bclass\s+{n}\b"),
+        Some("type" | "typedef") => format!(r"\btype\s+{n}\b"),
+        Some("const" | "constant") => format!(r"\bconst\s+{n}\b"),
+        Some("static") => format!(r"\bstatic\s+(?:mut\s+)?{n}\b"),
+        Some("mod" | "module") => format!(r"\b(?:mod|module|namespace)\s+{n}\b"),
+        Some("macro") => format!(r"\bmacro_rules!\s*{n}\b"),
+        _ => declaration_regex(name),
+    }
+}
+
+/// Non-code data/doc/log extensions excluded from `xerj def --brief` disk scans
+/// so JSON dumps, logs, and Markdown prose never masquerade as definitions.
+const DEF_DISK_EXCLUDES: &[&str] = &[
+    "!*.json",
+    "!*.jsonl",
+    "!*.ndjson",
+    "!*.log",
+    "!*.txt",
+    "!*.csv",
+    "!*.tsv",
+    "!*.md",
+    "!*.markdown",
+    "!*.rst",
+    "!*.lock",
+    "!*.svg",
+    "!*.xml",
+    "!*.html",
+    "!*.htm",
+    "!*.yaml",
+    "!*.yml",
+    "!*.toml",
+];
+
+fn lang_globs(lang: &str) -> &'static [&'static str] {
+    match crate::extract::code::lang_filter_value(lang).as_str() {
+        "rust" => &["*.rs"],
+        "python" => &["*.py", "*.pyi"],
+        "javascript" => &["*.js", "*.mjs", "*.cjs", "*.jsx"],
+        "typescript" => &["*.ts", "*.mts", "*.cts", "*.tsx"],
+        "go" => &["*.go"],
+        "java" => &["*.java"],
+        "c" => &["*.c", "*.h"],
+        "cpp" => &["*.cc", "*.cpp", "*.cxx", "*.hpp", "*.hh", "*.hxx", "*.h"],
+        "csharp" => &["*.cs"],
+        "ruby" => &["*.rb"],
+        "php" => &["*.php"],
+        "kotlin" => &["*.kt", "*.kts"],
+        "swift" => &["*.swift"],
+        "scala" => &["*.scala"],
+        "shell" => &["*.sh", "*.bash", "*.zsh"],
+        "sql" => &["*.sql"],
+        _ => &[],
+    }
+}
+
 /// Declaration lines of `name` on disk under `paths`, ranked.
-fn disk_definitions(name: &str, paths: &[String]) -> Vec<(String, usize, String)> {
+fn disk_definitions(
+    name: &str,
+    paths: &[String],
+    kind: Option<&str>,
+    lang: Option<&str>,
+) -> Vec<(String, usize, String)> {
+    let mut globs: Vec<String> = DEF_DISK_EXCLUDES.iter().map(|g| (*g).to_string()).collect();
+    if let Some(l) = lang {
+        for g in lang_globs(l) {
+            globs.push((*g).to_string());
+        }
+    }
     let spec = Spec {
-        patterns: vec![declaration_regex(name)],
+        patterns: vec![declaration_regex_for_kind(name, kind)],
         paths: paths.to_vec(),
+        globs,
         budget: 0,
         no_index: true,
         ..Spec::default()
@@ -318,11 +398,35 @@ fn disk_definitions(name: &str, paths: &[String]) -> Vec<(String, usize, String)
 
 /// `xerj def --brief <symbol>` (dispatched from `def.rs` when `--brief` is given).
 pub fn run_def_brief(args: &[String]) -> i32 {
-    let (words, prefix, url, k, budget, all) =
-        match parse_common(args, "xerj def --brief [--prefix P] [-k N] <symbol>\n") {
-            Ok(v) => v,
-            Err(code) => return code,
-        };
+    let usage = "xerj def --brief [--prefix P] [--kind K] [--lang L] [--url U] [--api-key K] [-k N] <symbol>\n";
+    let mut words = Vec::new();
+    let mut prefix: Option<String> = None;
+    let mut url: Option<String> = None;
+    let mut api_key: Option<String> = None;
+    let mut kind: Option<String> = None;
+    let mut lang: Option<String> = None;
+    let mut k = 8usize;
+    let mut budget = DEFAULT_BUDGET;
+    let mut all = false;
+    let mut it = args.iter().cloned();
+    while let Some(a) = it.next() {
+        match a.as_str() {
+            "-h" | "--help" => {
+                print!("{usage}");
+                return 0;
+            }
+            "--prefix" => prefix = it.next(),
+            "--url" => url = it.next(),
+            "--api-key" => api_key = it.next(),
+            "--kind" => kind = it.next(),
+            "--lang" => lang = it.next(),
+            "-k" => k = it.next().and_then(|v| v.parse().ok()).unwrap_or(k),
+            "--budget" => budget = it.next().and_then(|v| v.parse().ok()).unwrap_or(budget),
+            "--all" => all = true,
+            "--brief" | "--disable-feedback" => {}
+            _ => words.push(a),
+        }
+    }
     let query = words.join(" ");
     if query.trim().is_empty() {
         eprintln!("xerj def --brief: a symbol is required.");
@@ -343,6 +447,18 @@ pub fn run_def_brief(args: &[String]) -> i32 {
         if let Some(p) = &prefix {
             dargs.push("--prefix".into());
             dargs.push(p.clone());
+        }
+        if let Some(kd) = &kind {
+            dargs.push("--kind".into());
+            dargs.push(kd.clone());
+        }
+        if let Some(lg) = &lang {
+            dargs.push("--lang".into());
+            dargs.push(lg.clone());
+        }
+        if let Some(key) = &api_key {
+            dargs.push("--api-key".into());
+            dargs.push(key.clone());
         }
         dargs.push(query.clone());
         if let Some(resp) = self_json("def", &dargs, &url) {
@@ -381,7 +497,7 @@ pub fn run_def_brief(args: &[String]) -> i32 {
     }
     if crate::search::is_identifier(&query) && shown < k {
         sources.push("disk");
-        for (path, ln, text) in disk_definitions(&query, &[]) {
+        for (path, ln, text) in disk_definitions(&query, &[], kind.as_deref(), lang.as_deref()) {
             let loc = format!("{path}:{ln}");
             // The index may cite the same declaration a line or two apart.
             if seen.iter().any(|s: &String| {

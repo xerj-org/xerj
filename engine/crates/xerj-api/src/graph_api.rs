@@ -709,6 +709,11 @@ pub struct EgoParams {
     /// iterator: feed a slice of the previous response's `reachable` back in.
     #[serde(default)]
     pub nodes: Option<String>,
+    /// File-level path seed (e.g. `docs/architecture.md`): resolves all section
+    /// and file-card doc ids whose `ax_path`/`path`/`ax_paths` match `path` in
+    /// the brain's nodes index and expands from all of them in one call.
+    #[serde(default)]
+    pub path: Option<String>,
     /// 1 (default) or 2; anything else is a 400 with the not-a-graph-database
     /// wording.
     #[serde(default)]
@@ -766,16 +771,17 @@ pub async fn ego(
             return denied;
         }
     }
-    if params.node.is_some() && params.nodes.is_some() {
+    let seed_modes = usize::from(params.node.is_some())
+        + usize::from(params.nodes.is_some())
+        + usize::from(params.path.is_some());
+    if seed_modes > 1 {
         return error_response(
             StatusCode::BAD_REQUEST,
-            "`node` and `nodes` are mutually exclusive — `nodes` is the multi-seed form",
+            "`node`, `nodes`, and `path` are mutually exclusive",
         );
     }
-    // Seed list: `node` is the 1-element case of `nodes`. Deduped preserving
-    // order (the order is part of the `reachable` contract), then clamped to
-    // EGO_SEEDS_CAP with the clip counted — never silent.
-    let raw_seeds: Vec<String> = match (params.node.as_deref(), params.nodes.as_deref()) {
+    let index = edges_index(&brain);
+    let mut raw_seeds: Vec<String> = match (params.node.as_deref(), params.nodes.as_deref()) {
         (Some(n), None) if !n.is_empty() => vec![n.to_string()],
         (None, Some(ns)) => ns
             .split(',')
@@ -785,6 +791,51 @@ pub async fn ego(
             .collect(),
         _ => Vec::new(),
     };
+    if let Some(file_path) = params
+        .path
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+    {
+        let nodes_idx = match params.nodes_index.as_deref() {
+            Some(explicit) => explicit.to_string(),
+            None => resolve_nodes_index(&state, &brain, &index).await,
+        };
+        if let Err(denied) = authorize_nodes_index(&principal, &nodes_idx) {
+            return denied;
+        }
+        let existing: Vec<&str> = nodes_index_names(&nodes_idx)
+            .filter(|name| index_exists(&state, name))
+            .collect();
+        if !existing.is_empty() {
+            let path_body = EsSearchBody {
+                query: Some(json!({
+                    "bool": {
+                        "should": [
+                            { "term": { "ax_path": file_path } },
+                            { "term": { "path": file_path } },
+                            { "term": { "ax_paths": file_path } }
+                        ],
+                        "minimum_should_match": 1
+                    }
+                })),
+                size: EGO_SEEDS_CAP,
+                source: Some(json!(false)),
+                ..Default::default()
+            };
+            if let Ok(resp) =
+                overview_search(&state, &existing.join(","), &principal, path_body).await
+            {
+                if let Some(hits) = resp.pointer("/hits/hits").and_then(Value::as_array) {
+                    for h in hits {
+                        if let Some(id) = h.get("_id").and_then(Value::as_str) {
+                            raw_seeds.push(id.to_string());
+                        }
+                    }
+                }
+            }
+        }
+    }
     let mut seeds: Vec<String> = Vec::with_capacity(raw_seeds.len());
     {
         let mut seen: HashSet<&str> = HashSet::with_capacity(raw_seeds.len());
@@ -846,7 +897,6 @@ pub async fn ego(
     let include_nodes = params.include_nodes.unwrap_or(false);
     let include_evidence = params.include_evidence.unwrap_or(true);
 
-    let index = edges_index(&brain);
     let Ok(idx) = state.engine.get_index(&index) else {
         return error_response(
             StatusCode::NOT_FOUND,
@@ -1189,12 +1239,14 @@ fn embedder_id(state: &AppState) -> String {
     let emb = &state.config.embedding;
     match emb.mode.as_str() {
         "neural" => emb.neural_model.clone(),
+        "onnx-experimental" => "onnx-experimental".into(),
         "proxy" if !emb.default_model.is_empty() => emb.default_model.clone(),
         "proxy" => "proxy".into(),
         "auto" if !emb.default_endpoint.is_empty() && !emb.default_model.is_empty() => {
             emb.default_model.clone()
         }
         "auto" if !emb.default_endpoint.is_empty() => "proxy".into(),
+        "auto" if xerj_engine::index::auto_resolves_to_neural(emb) => emb.neural_model.clone(),
         _ => "lexical-feature-hash".into(),
     }
 }
@@ -1300,8 +1352,8 @@ pub async fn overview(
         .unwrap_or(Value::Null);
     let (types, types_other) = terms_list(&aggs, "by_type", "type", "live");
     let (detectors, detectors_other) = terms_list(&aggs, "by_detector", "detector", "live");
-    let (hubs_out, hubs_out_other) = terms_list(&aggs, "top_src", "id", "live_edges");
-    let (hubs_in, hubs_in_other) = terms_list(&aggs, "top_dst", "id", "live_edges");
+    let (mut hubs_out, hubs_out_other) = terms_list(&aggs, "top_src", "id", "live_edges");
+    let (mut hubs_in, hubs_in_other) = terms_list(&aggs, "top_dst", "id", "live_edges");
 
     // 3. Created-over-time histogram (all asserted edges, not just live —
     // the timeline shows assertion activity, invalidation does not erase it).
@@ -1369,6 +1421,62 @@ pub async fn overview(
     } else {
         0
     };
+
+    // Hydrate human-readable `path` and `title` on overview hubs (bounded to
+    // at most the top 40 hub ids) so callers never have to decode opaque hex ids.
+    if !existing.is_empty() && (!hubs_out.is_empty() || !hubs_in.is_empty()) {
+        let mut hub_ids: Vec<String> = Vec::new();
+        for h in hubs_out.iter().chain(hubs_in.iter()) {
+            if let Some(id) = h.get("id").and_then(Value::as_str) {
+                if !hub_ids.iter().any(|x| x == id) {
+                    hub_ids.push(id.to_string());
+                }
+            }
+        }
+        if !hub_ids.is_empty() {
+            let hydrate_body = EsSearchBody {
+                query: Some(json!({ "ids": { "values": hub_ids } })),
+                size: hub_ids.len(),
+                source: Some(json!(["ax_path", "path", "title"])),
+                ..Default::default()
+            };
+            if let Ok(resp) =
+                overview_search(&state, &existing.join(","), &principal, hydrate_body).await
+            {
+                let mut meta: std::collections::HashMap<String, (Option<String>, Option<String>)> =
+                    std::collections::HashMap::new();
+                if let Some(hits) = resp.pointer("/hits/hits").and_then(Value::as_array) {
+                    for hit in hits {
+                        let Some(id) = hit.get("_id").and_then(Value::as_str) else {
+                            continue;
+                        };
+                        let src = hit.get("_source").unwrap_or(&Value::Null);
+                        let p = src
+                            .get("ax_path")
+                            .or_else(|| src.get("path"))
+                            .and_then(Value::as_str)
+                            .map(String::from);
+                        let t = src.get("title").and_then(Value::as_str).map(String::from);
+                        meta.insert(id.to_string(), (p, t));
+                    }
+                }
+                for h in hubs_out.iter_mut().chain(hubs_in.iter_mut()) {
+                    if let Some(id) = h.get("id").and_then(Value::as_str).map(String::from) {
+                        if let Some((p, t)) = meta.get(&id) {
+                            if let Some(obj) = h.as_object_mut() {
+                                if let Some(path_val) = p {
+                                    obj.insert("path".into(), json!(path_val));
+                                }
+                                if let Some(title_val) = t {
+                                    obj.insert("title".into(), json!(title_val));
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     Json(json!({
         "brain": brain,

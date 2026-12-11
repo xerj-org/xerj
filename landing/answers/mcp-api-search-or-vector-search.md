@@ -8,11 +8,11 @@ source: "content/answers/mcp-api-search-or-vector-search.md"
 
 # Should an agent use API search or vector search?
 
-**Short answer** (updated 2026-10-28): Which should an agent call, MCP or API search, or vector search? Start with xerj_search: BM25, plus a semantic leg on an index with a trained model. In our MCP capture the same question through 4 XERJ tools returned 3 different result sets, and the fused xerj_hybrid_search call returned 6 documents against 4, 3 and 3 for the single-signal tools.
+**Short answer** (updated 2026-10-28): Which should an agent call, MCP or API search, or vector search? Start with xerj_search, because XERJ's default embedder is lexical feature hashing. In our MCP capture the same question through 4 XERJ tools returned 3 different result sets, and the fused xerj_hybrid_search call returned 6 documents against 4, 3 and 3 for the single-signal tools.
 
-**Key number:** Four of the 25 XERJ MCP tools on main run the four retrieval modes: `xerj_search`, `xerj_semantic_search`, `xerj_vector_search` and `xerj_hybrid_search`. (as of 2026-10-28; source: [landing/docs/agents/schemas/mcp-tools.json](https://github.com/xerj-org/xerj/blob/main/landing/docs/agents/schemas/mcp-tools.json))
+**Key number:** Four of the 23 XERJ MCP tools on main run the four retrieval modes: `xerj_search`, `xerj_semantic_search`, `xerj_vector_search` and `xerj_hybrid_search`. (as of 2026-10-28; source: [landing/docs/agents/schemas/mcp-tools.json](https://github.com/xerj-org/xerj/blob/main/landing/docs/agents/schemas/mcp-tools.json))
 
-**TL;DR** — Start with `xerj_search`. It ranks with BM25, plus a semantic leg on an index with a trained model. In our MCP capture the same question through 4 XERJ tools returned 3 different result sets. The fused `xerj_hybrid_search` call returned 6 documents against 4, 3 and 3 for the single-signal tools.
+**TL;DR** — Start with `xerj_search`, because XERJ's default embedder is lexical feature hashing. In our MCP capture the same question through 4 XERJ tools returned 3 different result sets. The fused `xerj_hybrid_search` call returned 6 documents against 4, 3 and 3 for the single-signal tools.
 
 ## Agent prompt
 
@@ -48,13 +48,13 @@ xerj mcp --url http://127.0.0.1:9500 --disable-feedback
 
 ## The 4 tools an agent can choose from
 
-XERJ exposes `xerj_search`, `xerj_semantic_search`, `xerj_vector_search` and `xerj_hybrid_search` over MCP. The default `tools/list` shows only `xerj_search`; start the server with `xerj mcp --tools all` to list the other 3, which answer a call either way. All 4 proxy to the same node and the same index, and they differ only in which signal they score.
+XERJ exposes `xerj_search`, `xerj_semantic_search`, `xerj_vector_search` and `xerj_hybrid_search` over MCP. All 4 proxy to the same node and the same index, and they differ only in which signal they score.
 
 `xerj_search` needs only an `index`. The other 3 need a `field` and either a query string or a literal embedding. Each costs the agent extra setup before the first call.
 
 ## One question, 4 tools, 3 answers
 
-We asked *how do I keep my car running well* through each tool against 20 labeled documents in one index. The capture ran the lexical feature-hashing embedder, the default before rc.106, so every vector row below is a lexical result.
+We asked *how do I keep my car running well* through each tool against 20 labeled documents in one index. XERJ's default embedder is lexical feature hashing, and the neural embedder is opt-in through `--embed-mode neural`, so every vector row below is a lexical result.
 
 | tool | total hits | top 3 ids |
 | --- | --- | --- |
@@ -104,9 +104,9 @@ An agent that reads `_xerj.hints` fixes its own query. An agent that ignores the
 
 ## What the embedder choice is worth
 
-A separate run scored 8 judged queries over the same 20 labeled documents in 5 retrieval modes, once on each embedder. From rc.106 a new index gets the neural one when the node can load it.
+A separate run scored 8 judged queries over the same 20 labeled documents in 5 retrieval modes. The default embedder is lexical feature hashing; the neural embedder is opt-in.
 
-| mode | precision@3, lexical | precision@3, `--embed-mode neural` |
+| mode | precision@3, lexical default | precision@3, `--embed-mode neural` |
 | --- | --- | --- |
 | BM25 | 0.375 | 0.375 |
 | `semantic` | 0.4167 | 0.6667 |
@@ -129,7 +129,7 @@ curl -s -XPOST 'http://127.0.0.1:9500/qvec/_doc/q1' -H 'content-type: applicatio
 
 Call `xerj_search` first. The tool needs no embedder, no field name and no vector, and it answers structured and phrase questions directly. Escalate to `xerj_hybrid_search` when the first result set looks too narrow.
 
-Call `xerj_semantic_search` only on an index that embeds with the neural model. `GET /v1/embedding/identity?index=<name>` names the embedder. On a lexical index it costs an extra round trip to reach a ranking built from token overlap.
+Call `xerj_semantic_search` only on a node started with `--embed-mode neural`. On the default lexical embedder it costs an extra round trip to reach a ranking built from token overlap.
 
 When the lookup must say that nothing matched, and cite file:line when it does answer, see [retrieval that says not found](/answers/retrieval-that-says-not-found-with-file-line-citations).
 
@@ -151,9 +151,9 @@ Call `xerj_search` first. It is the only tool that needs no embedding and no vec
 
 Both read the same dense vectors. On this corpus they returned the identical 3 ids in the identical order with identical scores.
 
-### Does the embedder match synonyms?
+### Does the default embedder understand synonyms?
 
-It depends on the index. An index built before rc.106, or on an offline node, uses lexical feature hashing with no model and does not. From rc.106 a new index gets the built-in neural model when the node can load it.
+No. The default embedder is lexical feature hashing with no model. Synonym matching needs `--embed-mode neural`, which is opt-in and CPU-only.
 
 ### How much does the neural embedder change the ranking?
 

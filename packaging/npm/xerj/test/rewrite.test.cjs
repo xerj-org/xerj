@@ -39,7 +39,7 @@ test('Grep tool input -> xerj rg arguments', () => {
 });
 
 test('prefetch query and identifiers', () => {
-  assert.equal(H.promptQuery('Rules: be brief.\n\nQUESTION: What does   HNSW_EF_FLOOR do?'), 'What does HNSW_EF_FLOOR do?');
+  assert.equal(H.promptQuery('  What does\n  HNSW_EF_FLOOR   do?  '), 'What does HNSW_EF_FLOOR do?');
   assert.deepEqual(H.identifiers('What does HNSW_EF_FLOOR do in search_bounded and Vec::new?'), ['HNSW_EF_FLOOR', 'search_bounded']);
   assert.deepEqual(H.identifiers('which beam width does the graph use'), []);
   assert.deepEqual(H.identifiers('the activeDialog and IndexStore types'), ['activeDialog', 'IndexStore']);
@@ -126,7 +126,7 @@ test('Grep: deny names the equivalent command; compact replaces a large result',
 test('prefetch injects the `xerj prefetch` block with its byte and time budgets', async (t) => {
   const { root, bin, node, env } = await setup(t);
   const ev = { hook_event_name: 'UserPromptSubmit', session_id: 's', cwd: root,
-    prompt: 'Rules...\nQUESTION: where is needle_fn defined and what calls it?' };
+    prompt: 'where is needle_fn defined and what calls it?' };
   const r = await runHook(['--mode', 'prefetch', '--url', node.url, '--xerj-cmd', bin], ev, env);
   const ctx = r.json.hookSpecificOutput.additionalContext;
   assert.match(ctx, /^XERJ index search for this request/);

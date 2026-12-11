@@ -1522,11 +1522,6 @@ fn pinned_node_tls_config(cert: &NodeCaCert) -> Result<rustls::ClientConfig> {
 /// hostname. No system root is trusted in that mode. Without one,
 /// loopback nodes accept their self-signed certificate and anything else
 /// verifies normally.
-///
-/// The loopback client also skips loading the system roots. It verifies no
-/// certificate, so the roots are never read, and loading them (the bundle
-/// plus every file under the certificate directory) was paid by each of the
-/// three clients a `xerj search` against `http://localhost` builds.
 pub(crate) fn with_node_tls_policy(
     builder: reqwest::blocking::ClientBuilder,
     url: &str,
@@ -1535,9 +1530,7 @@ pub(crate) fn with_node_tls_policy(
     Ok(if let Some(cert) = ca_cert {
         builder.use_preconfigured_tls(pinned_node_tls_config(cert)?)
     } else if node_tls_bypass_allowed(url) {
-        builder
-            .danger_accept_invalid_certs(true)
-            .tls_built_in_root_certs(false)
+        builder.danger_accept_invalid_certs(true)
     } else {
         builder
     })
@@ -3351,23 +3344,15 @@ mod tests {
     fn the_create_body_carries_the_embedding_pin_only_when_set() {
         let mapping = serde_json::json!({"mappings": {"properties": {}}});
         let plain = super::with_index_settings(&mapping, None);
-        assert_eq!(
-            plain.pointer("/settings/index/xerj_ingest_shards"),
-            Some(&serde_json::json!(1))
-        );
-        assert!(plain
-            .pointer("/settings/index/xerj_embedding_backend")
-            .is_none());
+        assert_eq!(plain.pointer("/settings/index/xerj_ingest_shards"), Some(&serde_json::json!(1)));
+        assert!(plain.pointer("/settings/index/xerj_embedding_backend").is_none());
 
         let pinned = super::with_index_settings(&mapping, Some("lexical"));
         assert_eq!(
             pinned.pointer("/settings/index/xerj_embedding_backend"),
             Some(&serde_json::json!("lexical"))
         );
-        assert_eq!(
-            pinned.pointer("/settings/index/xerj_ingest_shards"),
-            Some(&serde_json::json!(1))
-        );
+        assert_eq!(pinned.pointer("/settings/index/xerj_ingest_shards"), Some(&serde_json::json!(1)));
         // The mapping itself, which generation identities hash, is untouched.
         assert_eq!(pinned.get("mappings"), mapping.get("mappings"));
     }

@@ -76,69 +76,10 @@ pub(crate) fn memories(reply: &Value) -> Vec<Memory> {
 }
 
 const STOP: &[&str] = &[
-    "the",
-    "and",
-    "for",
-    "are",
-    "was",
-    "were",
-    "what",
-    "which",
-    "when",
-    "where",
-    "who",
-    "whom",
-    "why",
-    "how",
-    "does",
-    "did",
-    "that",
-    "this",
-    "with",
-    "from",
-    "into",
-    "have",
-    "has",
-    "had",
-    "there",
-    "their",
-    "about",
-    "would",
-    "should",
-    "could",
-    "after",
-    "before",
-    "you",
-    "your",
-    "any",
-    "all",
-    "not",
-    "but",
-    "they",
-    "them",
-    "then",
-    "than",
-    "its",
-    "our",
-    "saved",
-    "save",
-    "note",
-    "notes",
-    "session",
-    "sessions",
-    "answer",
-    "questions",
-    "question",
-    "below",
-    "say",
-    "found",
-    "memory",
-    "rather",
-    "guessing",
-    "anything",
-    "earlier",
-    "continuing",
-    "work",
+    "the", "and", "for", "are", "was", "were", "what", "which", "when", "where", "who", "whom",
+    "why", "how", "does", "did", "that", "this", "with", "from", "into", "have", "has", "had",
+    "there", "their", "about", "would", "should", "could", "after", "before", "you", "your", "any",
+    "all", "not", "but", "they", "them", "then", "than", "its", "our",
 ];
 
 /// Lower-cased query words worth matching lines on (3+ chars, not stop words).
@@ -271,7 +212,7 @@ pub(crate) fn render(
     };
     let out = format!("{label}\n\n{}", body.trim_end());
     if out.len() > cap {
-        return crate::prefetch::clip(&out, cap).to_string();
+        return crate::search_cli::clip_bytes(&out, cap).to_string();
     }
     out
 }
@@ -309,7 +250,7 @@ pub(crate) async fn memory_block(
     budget: usize,
 ) -> Result<String, String> {
     valid_namespace(ns)?;
-    let mut body = json!({"query": query, "k": k});
+    let mut body = json!({"query": query, "k": k, "recency_weight": 0.4});
     if hybrid {
         body["hybrid"] = json!(true);
     }
@@ -335,7 +276,78 @@ pub(crate) async fn memory_block(
             .and_then(|v| v.get("count").and_then(Value::as_u64)),
         _ => None,
     };
-    Ok(render(ns, &memories(&reply), total, query, budget))
+    let mems = memories_filtered_and_ranked(&reply, query, hybrid);
+    if mems.is_empty() {
+        return Ok(String::new());
+    }
+    Ok(render(ns, &mems, total, query, budget))
+}
+
+/// Filter weak unrelated neural hits (`(1+cos)/2` calibrated floor) and ensure
+/// newer / non-superseded notes outrank older contradicting notes.
+fn memories_filtered_and_ranked(reply: &Value, query: &str, hybrid: bool) -> Vec<Memory> {
+    let terms = query_terms(query);
+    let raw_hits = reply
+        .get("hits")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    let mut scored: Vec<(f64, bool, String, Memory)> = Vec::new();
+    for h in raw_hits {
+        let Some(text) = h.get("text").and_then(Value::as_str) else {
+            continue;
+        };
+        if text.trim().is_empty() {
+            continue;
+        }
+        let score = h.get("score").and_then(Value::as_f64).unwrap_or(0.0);
+        let low = text.to_lowercase();
+        let term_hits = terms.iter().filter(|t| low.contains(t.as_str())).count();
+        // Under neural hybrid, `(1+cos)/2` puts unrelated notes at ~0.50-0.66;
+        // require either at least one query content term OR high cosine >= 0.78.
+        if hybrid && !terms.is_empty() && term_hits == 0 && score < 0.78 {
+            continue;
+        }
+        let meta = h.get("metadata");
+        let s = |k: &str| {
+            meta.and_then(|m| m.get(k))
+                .and_then(Value::as_str)
+                .filter(|s| !s.is_empty())
+                .map(str::to_string)
+        };
+        let saved_at = s("saved_at");
+        let is_superseded = low.contains("superseded by")
+            || low.contains("deprecated in favor of")
+            || low.contains("obsolete:");
+        let eff_score = if is_superseded { score * 0.65 } else { score };
+        let mem = Memory {
+            id: h
+                .get("id")
+                .and_then(Value::as_str)
+                .unwrap_or("?")
+                .to_string(),
+            text: text.to_string(),
+            path: s("path"),
+            saved_at: saved_at.clone(),
+        };
+        scored.push((eff_score, is_superseded, saved_at.unwrap_or_default(), mem));
+    }
+    // Sort by effective score, preferring non-superseded & newer `saved_at`
+    // when two notes are close in relevance (e.g. v1 vs v2 config updates).
+    scored.sort_by(|a, b| {
+        let close = (a.0 - b.0).abs() <= 0.15 * a.0.abs().max(b.0.abs()).max(1.0);
+        if close {
+            a.1.cmp(&b.1)
+                .then_with(|| b.2.cmp(&a.2))
+                .then_with(|| b.0.partial_cmp(&a.0).unwrap_or(std::cmp::Ordering::Equal))
+        } else {
+            b.0.partial_cmp(&a.0)
+                .unwrap_or(std::cmp::Ordering::Equal)
+                .then_with(|| a.1.cmp(&b.1))
+                .then_with(|| b.2.cmp(&a.2))
+        }
+    });
+    scored.into_iter().map(|(_, _, _, m)| m).collect()
 }
 
 #[cfg(test)]

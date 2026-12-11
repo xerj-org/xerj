@@ -634,12 +634,19 @@ pub async fn store(
         );
     }
 
+    let created = body.get("result").and_then(Value::as_str) != Some("updated");
+    let http_status = if created {
+        StatusCode::CREATED
+    } else {
+        StatusCode::OK
+    };
+
     (
-        StatusCode::CREATED,
+        http_status,
         Json(json!({
             "id": id,
             "namespace": namespace,
-            "created": true,
+            "created": created,
         })),
     )
         .into_response()

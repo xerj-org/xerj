@@ -214,10 +214,6 @@ fn is_top_level_command(arg: &str) -> bool {
         "index"
             | "search"
             | "prefetch"
-            | "rg"
-            | "grep"
-            | "find"
-            | "refs"
             | "batch-search"
             | "eval"
             | "sessions"
@@ -452,9 +448,9 @@ fn help_text(feedback: bool) -> String {
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20export XERJ_API_KEY=\"$(cat ~/xerj-data/admin.key)\"\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20On Windows PowerShell:\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20$env:XERJ_API_KEY = Get-Content \"$env:USERPROFILE\\xerj-data\\admin.key\"\n\
-         \x20\x20\x20\x20--embed-mode <MODE>    Embedding backend: auto (the default) | lexical | neural |\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20proxy | onnx-experimental\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20lexical  built-in feature-hash (offline, not neural; the fastest)\n\
+         \x20\x20\x20\x20--embed-mode <MODE>    Embedding backend: lexical | neural | proxy | auto |\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20onnx-experimental\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20lexical  built-in feature-hash (default; offline, not neural)\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20neural   built-in BERT (all-MiniLM-L6-v2) — real semantics,\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20in-process. The model (~90 MB) loads at startup:\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20downloaded from the HuggingFace Hub, or read from\n\
@@ -465,24 +461,13 @@ fn help_text(feedback: bool) -> String {
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20Or set HF_ENDPOINT to a Hub mirror and start again.\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20The mode is fixed per index at ingest time. Documents keep\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20the vectors written when they were indexed. Changing\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20--embed-mode does not re-embed an existing index; re-index\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20from the source (_reindex copies the stored vectors). An\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20index built with another embedder does not open under a\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20fixed mode: its requests answer 503.\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20--embed-mode does not re-embed an existing index; re-index.\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20Lexical is the fast default.\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20proxy    external OpenAI-compatible embeddings endpoint.\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20embedding.default_endpoint may be a /v1 base, a bare host,\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20or the full /v1/embeddings URL (a trailing slash is ignored).\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20Any other path refuses to start and names the URL to set.\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20auto     the default. proxy if embedding.default_endpoint is set.\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20Otherwise a NEW semantic_text index gets the neural model\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20above, loaded on first use: a one-time ~90 MB download, then\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20it runs on the CPU (macOS builds may use Metal). If it cannot\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20load (offline), new indexes are lexical until restart and the\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20log has a WARN. An existing index keeps the embedder it\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20recorded. XERJ_AUTO_NEURAL=0 keeps new indexes lexical with\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20no load attempt. An index built neural does not open (503)\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20under XERJ_AUTO_NEURAL=0, --embed-mode lexical or rc.105;\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20run the default again to open it.\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20auto     proxy if embedding.default_endpoint is set, else lexical\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20onnx-experimental  local all-MiniLM-L6-v2-compatible FP32\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20ONNX prototype; width 384, named BERT inputs and\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20token output; requires matching tokenizer.json;\n\
@@ -557,10 +542,6 @@ fn help_text(feedback: bool) -> String {
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20significance test vs a saved run (see xerj eval --help)\n\
          \x20\x20\x20\x20xerj def        \"<symbol>\"       go-to-definition: where is this symbol defined, and\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20what is its signature (see xerj def --help)\n\
-         \x20\x20\x20\x20xerj prefetch   \"<prompt>\"       the xerj_search answer for a prompt, sized for an\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20agent's first turn; prints nothing on any failure\n\
-         \x20\x20\x20\x20xerj rg | grep  <rg/grep args>  matches read from disk, ranked and compact; also\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20xerj find <words>, xerj refs <NAME>, xerj def --brief\n\
          \x20\x20\x20\x20xerj status     [--prefix <p>]  when a prefix was indexed, its commit then and now,\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20and how many files changed since (xerj status --help)\n\
          \x20\x20\x20\x20xerj code       <corpus> \"<q>\"  reference-coding retrieval: how did peer projects\n\
@@ -604,8 +585,6 @@ fn help_text(feedback: bool) -> String {
          \x20\x20\x20\x20XERJ_CONFIG      Config file path\n\
          \x20\x20\x20\x20XERJ_SHUTDOWN_TIMEOUT_SECS  same as --shutdown-timeout (default 30)\n\
          \x20\x20\x20\x20XERJ_EMBED_MODE  Embedding backend (lexical|neural|proxy|auto|onnx-experimental)\n\
-         \x20\x20\x20\x20XERJ_AUTO_NEURAL  0 keeps auto lexical for new indexes, with no model load;\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20an index already built neural then does not open (503)\n\
          \x20\x20\x20\x20XERJ_ONNX_MODEL  FP32 ONNX model path\n\
          \x20\x20\x20\x20XERJ_ONNX_TOKENIZER matching tokenizer.json path\n\
          \x20\x20\x20\x20XERJ_COMPAT_DISTRIBUTION  elasticsearch|opensearch — same as --compat-distribution\n\
@@ -659,10 +638,8 @@ fn ask_help_lines(hub: bool) -> &'static str {
     // survive. Descriptions in this block start at column 40, same as the
     // other USAGE lines.
     if hub {
-        "\x20\x20\x20\x20xerj ask \"<question>\"               answer a question from a hub corpus,\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20whose pre-indexed pack is pulled the\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20first time; inside an indexed folder,\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20that folder's passages are printed first\n\
+        "\x20\x20\x20\x20xerj ask \"<question>\"               answer a question from a hub corpus: the\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20pre-indexed pack is pulled the first time\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20(see xerj ask --help); `xerj \"<question>\"`\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20is the same. `xerj hub stop` stops the\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20node xerj ask started\n\
@@ -1423,10 +1400,8 @@ fn embed_mode_fixed_at_ingest_warning(mode: &str) -> Option<String> {
     Some(format!(
         "embedding.mode={trimmed} is fixed per index at ingest time. Documents keep the vectors \
          written when they were indexed. Changing --embed-mode does not re-embed an existing \
-         index; re-index from the source into a new index (`_reindex` copies the stored \
-         vectors). An index built with another embedder does not open \
-         under this mode (its requests answer 503); the default `auto` opens lexical and neural \
-         indexes. For the fast lexical embedder, start with `xerj --embed-mode lexical`."
+         index; re-index into a new index. For the fast lexical embedder, start with \
+         `xerj --embed-mode lexical`."
     ))
 }
 
@@ -1448,8 +1423,7 @@ fn note_auto_neural(cfg: &Config) {
             model = %cfg.embedding.neural_model,
             "embedding.mode=auto: new semantic indexes embed with the built-in neural model \
              (loaded on first use); existing indexes keep the embedder they were built with. \
-             --embed-mode lexical or XERJ_AUTO_NEURAL=0 keeps new indexes lexical, and an index \
-             built neural does not open under either (its requests answer 503)"
+             --embed-mode lexical or XERJ_AUTO_NEURAL=0 keeps lexical"
         );
     }
 }
@@ -2721,22 +2695,15 @@ fn index_help_text(feedback: bool) -> String {
 
 /// `xerj index` on a neural node: say how long embedding this file might take,
 /// from the startup probe, before the ingest loop starts.
-///
-/// Under the rc.106 default (`auto` preferring the neural model) the node
-/// identity loads the model, so an index with no `semantic_text` field,
-/// which embeds nothing, returns before asking for it.
 async fn warn_neural_cli_index(engine: &Engine, index: &xerj_engine::Index, file_bytes: u64) {
-    let schema = index.schema().await;
-    let embeds = schema.fields.iter().any(|field| field.embedding.is_some());
-    if !embeds && xerj_engine::index::auto_prefers_neural(&engine.config().embedding) {
-        return;
-    }
     let Ok(identity) = engine.embedding_execution_identity() else {
         return;
     };
     if identity.backend != "neural" {
         return;
     }
+    let schema = index.schema().await;
+    let embeds = schema.fields.iter().any(|field| field.embedding.is_some());
     if !embeds {
         eprintln!(
             "warning: embedding.mode=neural is fixed per index at ingest time. This index has no \
@@ -2770,34 +2737,6 @@ async fn warn_neural_cli_index(engine: &Engine, index: &xerj_engine::Index, file
              --embed-mode does not re-embed documents already written; re-index. The faster \
              option is `xerj --embed-mode lexical`."
         ),
-    }
-}
-
-#[cfg(all(test, feature = "neural"))]
-mod cli_index_embedder_tests {
-    /// `xerj index` into an index with no `semantic_text` field resolved the
-    /// node identity first, which under the rc.106 default loads the neural
-    /// model. It must not reach the `auto` decision. The empty local model
-    /// directory keeps a regression from downloading anything. Current-thread
-    /// runtime: the count is per thread. A build without the `neural` feature
-    /// has no model to load and still asks for the identity.
-    #[tokio::test(flavor = "current_thread")]
-    async fn a_plain_index_never_reaches_the_auto_embedder() {
-        let data = tempfile::tempdir().expect("tempdir");
-        let models = tempfile::tempdir().expect("tempdir");
-        let mut cfg = xerj_common::config::Config::default();
-        cfg.server.data_dir = data.path().to_string_lossy().into_owned();
-        cfg.embedding.auto_prefers_neural = true;
-        cfg.embedding.local_model_dir = models.path().to_string_lossy().into_owned();
-        let engine = xerj_engine::Engine::new(cfg).expect("engine");
-        let index = engine.get_or_create_index("plain").expect("index");
-        let before = xerj_engine::index::auto_embedder_decisions_on_this_thread();
-        super::warn_neural_cli_index(&engine, &index, 1 << 20).await;
-        assert_eq!(
-            xerj_engine::index::auto_embedder_decisions_on_this_thread(),
-            before,
-            "a plain index must not resolve the auto embedder"
-        );
     }
 }
 
@@ -3739,33 +3678,6 @@ fn open_crash_log(data_dir: &Path) {
 #[cfg(not(unix))]
 fn open_crash_log(_data_dir: &Path) {}
 
-/// Environment variable candle reads to size its process-wide CPU "barrier
-/// pool" (candle-core 0.11.1 `utils.rs` `candle_num_threads`).
-const CANDLE_THREADS_ENV: &str = "CANDLE_NUM_THREADS";
-
-/// One candle CPU thread unless the operator set [`CANDLE_THREADS_ENV`].
-///
-/// candle-core 0.11.1 runs every elementwise op on a tensor of 64K elements
-/// or more (`cpu_backend/utils.rs` `unary_map_vec_par` / `binary_map_vec_par`)
-/// on one process-wide pool of `cores - 1` threads, one call at a time behind
-/// a mutex, with workers that spin between calls. The built-in neural
-/// embedder already runs each forward pass whole on one embed worker
-/// (xerj-ai `neural.rs` `embed_workers`), so with that pool on, concurrent
-/// workers queue on its lock while its threads spin. Measured with xerj-ai
-/// `examples/neural_cpu.rs` on a 128-core Neoverse-N1 host (256 passages of
-/// `docs/`, 8 workers, 8 concurrent callers, f32): pool on 4,711 and 5,100
-/// CPU-ms per passage at 4.2-4.4 passages/s; `CANDLE_NUM_THREADS=1` 1,036
-/// CPU-ms at 5.5 passages/s. The ops are elementwise, so every vector is the
-/// same either way; matrix multiplies are unaffected (they go through `gemm`
-/// on the current rayon pool). The local decide and judge heads use candle
-/// too: their elementwise ops over 64K elements also stay on the calling
-/// thread.
-fn default_candle_threads() {
-    if std::env::var_os(CANDLE_THREADS_ENV).is_none() {
-        std::env::set_var(CANDLE_THREADS_ENV, "1");
-    }
-}
-
 fn main() -> Result<()> {
     // Before anything can write to stdout, including the `--help`/`--version`
     // fast paths inside `parse_args`. A node that dies must say so: the
@@ -3779,9 +3691,6 @@ fn main() -> Result<()> {
 
     #[cfg(unix)]
     raise_nofile_limit();
-
-    // Before any thread exists: it writes the process environment.
-    default_candle_threads();
 
     // Dispatch before creating Tokio's pool so each PDF worker stays small.
     // Before the flag hoist below, too: the hoist reads `std::env::args()`,
@@ -3872,13 +3781,6 @@ fn main() -> Result<()> {
         let rt = build_runtime(2)?;
         return rt.block_on(xerj_mcp::run(&args));
     }
-    // `xerj prefetch` (the Claude Code UserPromptSubmit hook): one
-    // `xerj_search` through the MCP tool path, on two threads like `mcp`.
-    if matches!(xerj_common::argv::subcommand().as_deref(), Some("prefetch")) {
-        let args = xerj_common::argv::args_after_subcommand();
-        let rt = build_runtime(2)?;
-        std::process::exit(rt.block_on(xerj_mcp::run_prefetch_cli(&args)));
-    }
     if matches!(
         xerj_common::argv::subcommand().as_deref(),
         Some("batch-search")
@@ -3901,27 +3803,6 @@ fn main() -> Result<()> {
     if matches!(xerj_common::argv::subcommand().as_deref(), Some("eval")) {
         let args = xerj_common::argv::args_after_subcommand();
         std::process::exit(xerj_autoindex::eval::run_cli(&args));
-    }
-    // `xerj search` / `xerj def`: one blocking lookup against a running node.
-    // Dispatched before the production runtime, which starts 8×cores workers
-    // plus the warmed blocking pool (544 threads on a 32-core box, ~10 ms)
-    // that a lookup never uses.
-    //
-    // `xerj rg` / `xerj grep` / `xerj find` / `xerj refs`: compact,
-    // agent-sized grep/find/refs (tinygrep.rs, tiny.rs). Synchronous disk
-    // walks (plus at most one loopback search), so off the runtime too.
-    match xerj_common::argv::subcommand().as_deref() {
-        Some("search") => std::process::exit(xerj_autoindex::search::run_search_cli()),
-        Some("def") => std::process::exit(xerj_autoindex::def::run_def_cli()),
-        Some("rg") => std::process::exit(xerj_autoindex::tinygrep::run_cli(
-            xerj_autoindex::tinygrep::Flavor::Rg,
-        )),
-        Some("grep") => std::process::exit(xerj_autoindex::tinygrep::run_cli(
-            xerj_autoindex::tinygrep::Flavor::Grep,
-        )),
-        Some("find") => std::process::exit(xerj_autoindex::tiny::run_find_cli()),
-        Some("refs") => std::process::exit(xerj_autoindex::tiny::run_refs_cli()),
-        _ => {}
     }
     // Cores from the resource policy, so `XERJ_NUM_CPUS` and a container CPU
     // quota reach the async runtime the same way they reach every pool (#240).
@@ -4229,20 +4110,6 @@ mod neural_startup_tests {
 mod help_text_tests {
     use super::{auth_disabled_line, embed_mode_fixed_at_ingest_warning, help_text};
 
-    /// The agent-sized lookups are top-level commands, so their arguments
-    /// are theirs: `xerj rg -e --detach` searches for the string `--detach`
-    /// instead of starting a detached node (the `--detach` check skips a
-    /// listed subcommand), and `xerj --url U find …` hoists the flag.
-    #[test]
-    fn the_agent_lookups_are_listed_top_level_commands() {
-        for cmd in ["prefetch", "rg", "grep", "find", "refs"] {
-            assert!(super::is_top_level_command(cmd), "{cmd}");
-        }
-        let help = help_text(false);
-        assert!(help.contains("xerj prefetch"), "{help}");
-        assert!(help.contains("xerj rg | grep"), "{help}");
-    }
-
     /// #1798: `xerj eval` is a listed subcommand, and a flag written before
     /// it (`xerj --url U eval …`) is hoisted behind it like the others.
     #[test]
@@ -4325,84 +4192,6 @@ mod help_text_tests {
         assert!(
             help.contains("re-index"),
             "help must say a change requires a re-index:\n{help}"
-        );
-    }
-
-    /// rc.106 first-time-agent bench: `--help` still called lexical the
-    /// default and said `auto` meant "proxy if an endpoint is set, else
-    /// lexical", while `auto` (the default) builds a new semantic index with
-    /// the neural model (#3909). The help is what an agent reads first.
-    #[test]
-    fn embed_mode_help_says_what_auto_runs() {
-        let help = help_text(true);
-        let flag = help
-            .lines()
-            .position(|l| l.contains("--embed-mode <MODE>"))
-            .expect("--embed-mode must be documented");
-        assert!(
-            help.lines()
-                .nth(flag)
-                .unwrap()
-                .contains("auto (the default)"),
-            "the flag line must name auto as the default:\n{help}"
-        );
-        let lexical = help
-            .lines()
-            .find(|l| l.trim_start().starts_with("lexical  "))
-            .expect("lexical mode must be documented");
-        assert!(
-            !lexical.contains("default"),
-            "lexical is not the default: {lexical}"
-        );
-        assert!(!help.contains("fast default"), "{help}");
-        let auto = help
-            .lines()
-            .position(|l| l.trim_start().starts_with("auto     "))
-            .expect("auto mode must be documented");
-        // The block wraps, so compare with the line breaks folded to spaces.
-        let window: String = help
-            .lines()
-            .skip(auto)
-            .take(10)
-            .flat_map(str::split_whitespace)
-            .collect::<Vec<_>>()
-            .join(" ");
-        for needle in [
-            "the default",
-            "default_endpoint",
-            "NEW semantic_text index gets the neural model",
-            "~90 MB",
-            "CPU",
-            "lexical until restart",
-            "WARN",
-            "XERJ_AUTO_NEURAL=0",
-            "existing index keeps the embedder it recorded",
-            // rc.106 respin (B2): the opt-out does not keep an index the
-            // default built neural; that index does not open under it.
-            "An index built neural does not open (503) under XERJ_AUTO_NEURAL=0, \
-             --embed-mode lexical or rc.105",
-        ] {
-            assert!(
-                window.contains(needle),
-                "auto help lacks {needle:?}:\n{window}"
-            );
-        }
-        assert!(
-            !help.contains("else lexical"),
-            "the rc.105 auto line is back:\n{help}"
-        );
-        assert!(
-            help.contains("XERJ_AUTO_NEURAL  0 keeps auto lexical"),
-            "{help}"
-        );
-        assert!(
-            help.contains("an index already built neural then does not open (503)"),
-            "{help}"
-        );
-        let flat = help.split_whitespace().collect::<Vec<_>>().join(" ");
-        assert!(
-            !flat.contains("keeps lexical with no load attempt. An existing index"),
-            "the opt-out reads as keeping every existing index again:\n{help}"
         );
     }
 
@@ -5180,6 +4969,19 @@ async fn async_main() -> Result<()> {
             .unwrap_or(1);
         std::process::exit(code);
     }
+    if matches!(argv1.as_deref(), Some("search") | Some("prefetch")) {
+        // rc.106: plain `xerj search` is the MCP xerj_search path (compact,
+        // hybrid on a trained embedder, answer-ready lines); `--raw`,
+        // `--json`, `--full` and `--all-terms-first` keep the old output.
+        // `xerj prefetch` is the same reply under a byte and time budget.
+        let args = xerj_common::argv::args_after_subcommand();
+        let prefetch = argv1.as_deref() == Some("prefetch");
+        let help_raw =
+            args.iter().any(|a| a == "--raw") && args.iter().any(|a| a == "--help" || a == "-h");
+        if prefetch || (!xerj_mcp::wants_raw_search(&args) && !help_raw) {
+            std::process::exit(xerj_mcp::run_search_cli(&args, prefetch).await);
+        }
+    }
     if matches!(argv1.as_deref(), Some("search")) {
         let code = tokio::task::spawn_blocking(xerj_autoindex::search::run_search_cli)
             .await
@@ -5190,6 +4992,31 @@ async fn async_main() -> Result<()> {
         let code = tokio::task::spawn_blocking(xerj_autoindex::def::run_def_cli)
             .await
             .unwrap_or(1);
+        std::process::exit(code);
+    }
+    // Compact, agent-sized grep/find/refs (tinygrep.rs, tiny.rs). Synchronous:
+    // off the runtime like `def`.
+    if matches!(argv1.as_deref(), Some("rg") | Some("grep")) {
+        let flavor = if argv1.as_deref() == Some("rg") {
+            xerj_autoindex::tinygrep::Flavor::Rg
+        } else {
+            xerj_autoindex::tinygrep::Flavor::Grep
+        };
+        let code = tokio::task::spawn_blocking(move || xerj_autoindex::tinygrep::run_cli(flavor))
+            .await
+            .unwrap_or(2);
+        std::process::exit(code);
+    }
+    if matches!(argv1.as_deref(), Some("find")) {
+        let code = tokio::task::spawn_blocking(xerj_autoindex::tiny::run_find_cli)
+            .await
+            .unwrap_or(2);
+        std::process::exit(code);
+    }
+    if matches!(argv1.as_deref(), Some("refs")) {
+        let code = tokio::task::spawn_blocking(xerj_autoindex::tiny::run_refs_cli)
+            .await
+            .unwrap_or(2);
         std::process::exit(code);
     }
     if matches!(argv1.as_deref(), Some("status")) {
@@ -5319,11 +5146,9 @@ async fn async_main() -> Result<()> {
         // `xerj ask <folder> "q"` (#1800): index the folder with autoindex,
         // then answer from it. Anything else is the hub ask, unchanged.
         let args: Vec<String> = xerj_common::argv::args_after_subcommand();
-        // With no folder, the index that covers the working directory is
-        // asked first; the hub gets what it has no passage for.
         let code = tokio::task::spawn_blocking(move || match ask_folder::folder_request(&args) {
             Some(req) => ask_folder::run_cli(req),
-            None => ask_folder::local_then_hub(&args),
+            None => xerj_hub::cli::run_ask(&args),
         })
         .await
         .unwrap_or(1);
@@ -5340,10 +5165,9 @@ async fn async_main() -> Result<()> {
     }
     if xerj_hub::cli::is_bare_question(argv1.as_deref()) {
         // `xerj "how does lz4 frame work"`: argv[1] is not a subcommand, does
-        // not start with `-`, and contains a space — the same as `xerj ask`
-        // with no folder.
+        // not start with `-`, and contains a space — the same as `xerj ask`.
         let args: Vec<String> = std::env::args().skip(1).collect();
-        let code = tokio::task::spawn_blocking(move || ask_folder::local_then_hub(&args))
+        let code = tokio::task::spawn_blocking(move || xerj_hub::cli::run_ask(&args))
             .await
             .unwrap_or(1);
         std::process::exit(code);

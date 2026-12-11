@@ -102,22 +102,14 @@ Subdirectories and additional directories abstain rather than guess the scope.
 
 ### `--mode hint`
 
-On `Grep`, `Glob`, a `Bash` command that runs a search tool, or the third
-`Read` in a session, the hint mode may return one line of
-`PreToolUse.additionalContext`. Claude Code builds without a Grep tool search
-through Bash, so the Claude hint matcher is `Grep|Glob|Read|Bash`. A Bash
-command counts only when `rg`, `grep`, `egrep`, `fgrep`, `find`, `fd`, `ag`,
-`ack` or `git grep` is the first command of a pipeline; `cargo test | grep
-FAILED` does not count. Every other Bash call leaves the hint before it reads or
-writes any file, and only the command word is read: no argument is kept, sent or
-stored. It never returns a permission decision
+On `Grep`, `Glob`, or the third `Read` in a session, the hook may return one
+line of `PreToolUse.additionalContext`. It never returns a permission decision
 or replacement input; the host retains its normal permission flow and tool call.
 After a hint, at least ten matching tool invocations must pass before another.
 Calls made while the node is offline count but do not consume a hint slot.
 Counters survive hook process exits. A bounded FIFO keeps 64 session hashes;
-an evicted session starts a new counter if used again. The hint blocks or
-rewrites no command (the shell guard below is the one hook that may). Gemini's
-shell tool is not matched. Quotas, counters and session hashes are per host: a Gemini hint
+an evicted session starts a new counter if used again. Shell grep/rg is not
+intercepted. Quotas, counters and session hashes are per host: a Gemini hint
 never consumes a Claude hint slot. Windows and remote nodes are unsupported in
 this version.
 

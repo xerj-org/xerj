@@ -345,9 +345,8 @@ impl Source for PgVector {
         // the source's own top-1 approximate.
         self.conn.simple_query("BEGIN")?;
         let res = (|| -> Result<Option<String>> {
-            self.conn.simple_query(
-                "SET LOCAL enable_indexscan = off; SET LOCAL enable_bitmapscan = off",
-            )?;
+            self.conn
+                .simple_query("SET LOCAL enable_indexscan = off; SET LOCAL enable_bitmapscan = off")?;
             let q = self.conn.simple_query(&sql)?;
             Ok(q.rows
                 .first()

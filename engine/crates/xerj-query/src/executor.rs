@@ -106,6 +106,12 @@ pub struct PassageMatch {
     /// Autoindex PDF page identity when the source carries a numeric `page`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub page: Option<u64>,
+    /// Zero-based line index of `start_offset` within `field` when computed by
+    /// the engine. Semantic passages carry their chunk ordinal in `ordinal`, so
+    /// this supplies the file-line anchor without transferring the full stored
+    /// field text over HTTP.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub line_offset: Option<u32>,
 }
 
 /// Total hits information (mirrors ES semantics exactly).

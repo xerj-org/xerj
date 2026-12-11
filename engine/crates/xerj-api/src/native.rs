@@ -140,6 +140,7 @@ mod passage_wire_tests {
             end_offset: 704,
             text: "quarterly evidence".to_string(),
             page: Some(17),
+            line_offset: None,
         };
         let enriched = native_hit_value(&hit(Some(passage)));
         assert_eq!(enriched["_passage"]["ordinal"], 2);
@@ -906,52 +907,11 @@ pub async fn health(State(state): State<AppState>) -> impl IntoResponse {
     Json(resp).into_response()
 }
 
-/// The embedder a set of existing indexes runs, for
-/// `GET /v1/embedding/identity?index=<selector>` (rc.106).
-///
-/// `Some((config, backends))`: the configuration to report and every
-/// backend the matched `semantic_text` indexes run, sorted. When they differ
-/// the report is lexical if any of them is, so a client never calls a
-/// partly lexical search neural. `None`: no matched index has a
-/// `semantic_text` field, so no embedder took part.
-async fn indices_embedder(
-    members: &[(String, std::sync::Arc<xerj_engine::Index>, Vec<Value>)],
-) -> Option<(xerj_common::config::EmbeddingConfig, Vec<&'static str>)> {
-    let mut chosen: Option<(&'static str, xerj_common::config::EmbeddingConfig)> = None;
-    let mut backends: Vec<&'static str> = Vec::new();
-    for (_, idx, _) in members {
-        let Some((backend, cfg)) = idx.semantic_embedder().await else {
-            continue;
-        };
-        if !backends.contains(&backend) {
-            backends.push(backend);
-        }
-        if chosen
-            .as_ref()
-            .is_none_or(|(b, _)| *b != "lexical" && backend == "lexical")
-        {
-            chosen = Some((backend, cfg));
-        }
-    }
-    backends.sort_unstable();
-    chosen.map(|(_, cfg)| (cfg, backends))
-}
-
 /// Machine-readable, privacy-safe embedding identity for resumable ingestion.
 ///
 /// `?backend=lexical|neural` (rc.106) asks for the identity of an index
 /// pinned with `index.xerj_embedding_backend`; see
-/// `Engine::embedding_execution_identity_for`. Without `index`, the answer
-/// is what a NEW index on this node embeds with.
-///
-/// `?index=<selector>` (rc.106) answers for existing indexes instead: the
-/// embedder their `semantic_text` fields actually run, read from each index
-/// (see [`indices_embedder`]), with `scope.backends` listing every backend
-/// among them. On a node whose `auto` gives new indexes the neural model, an
-/// index built under rc.105 still embeds with lexical hashing, and this is
-/// what `xerj search` and the MCP search tools report as `embed_mode`. When
-/// no matched index has a `semantic_text` field, `data.backend` is `null`:
-/// nothing was embedded, and asking loads no model.
+/// `Engine::embedding_execution_identity_for`.
 pub async fn embedding_execution_identity(
     State(state): State<AppState>,
     axum::extract::Query(params): axum::extract::Query<std::collections::HashMap<String, String>>,
@@ -960,69 +920,17 @@ pub async fn embedding_execution_identity(
     let request_id = Uuid::new_v4().to_string();
     let engine = state.engine.clone();
     let backend = params.get("backend").cloned();
-    let selector = params
-        .get("index")
-        .map(|s| s.trim().to_string())
-        .filter(|s| !s.is_empty());
-    let mut scope: Option<Value> = None;
-    let result = match selector {
-        Some(selector) => {
-            let members =
-                match crate::es_compat::resolve_selector_with_filters(&state, &selector).await {
-                    Ok(members) => members,
-                    Err(error) => {
-                        return native_error(
-                            error,
-                            Some(&request_id),
-                            started.elapsed().as_millis() as u64,
-                        )
-                        .into_response()
-                    }
-                };
-            let Some((cfg, backends)) = indices_embedder(&members).await else {
-                return Json(NativeResponse::new(
-                    serde_json::json!({
-                        "backend": null,
-                        "scope": {"index": selector, "backends": []},
-                        "reason": "no matched index has a semantic_text field, so no embedder \
-                                   took part in a search over it",
-                    }),
-                    started.elapsed().as_millis() as u64,
-                    &request_id,
-                ))
-                .into_response();
-            };
-            scope = Some(serde_json::json!({"index": selector, "backends": backends}));
-            tokio::task::spawn_blocking(move || engine.embedding_execution_identity_of(&cfg)).await
-        }
-        None => {
-            tokio::task::spawn_blocking(move || {
-                engine.embedding_execution_identity_for(backend.as_deref())
-            })
-            .await
-        }
-    };
+    let result = tokio::task::spawn_blocking(move || {
+        engine.embedding_execution_identity_for(backend.as_deref())
+    })
+    .await;
     match result {
-        Ok(Ok(identity)) => match scope {
-            None => Json(NativeResponse::new(
-                identity,
-                started.elapsed().as_millis() as u64,
-                &request_id,
-            ))
-            .into_response(),
-            Some(scope) => {
-                let mut data = serde_json::to_value(&identity).unwrap_or(Value::Null);
-                if let Some(obj) = data.as_object_mut() {
-                    obj.insert("scope".into(), scope);
-                }
-                Json(NativeResponse::new(
-                    data,
-                    started.elapsed().as_millis() as u64,
-                    &request_id,
-                ))
-                .into_response()
-            }
-        },
+        Ok(Ok(identity)) => Json(NativeResponse::new(
+            identity,
+            started.elapsed().as_millis() as u64,
+            &request_id,
+        ))
+        .into_response(),
         Ok(Err(error)) => {
             tracing::warn!(error = %error, "embedding execution identity is unavailable");
             native_error(

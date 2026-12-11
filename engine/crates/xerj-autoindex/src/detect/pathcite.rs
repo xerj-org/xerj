@@ -35,7 +35,8 @@
 //! mdlink signal is the stronger one.
 
 use super::{
-    line_at, CorpusFile, CorpusIndex, DetectorCounters, EdgeDetector, EdgeDraft, SectionCtx,
+    line_at, resolve_local, CorpusFile, CorpusIndex, DetectorCounters, EdgeDetector, EdgeDraft,
+    LinkTarget, SectionCtx,
 };
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::OnceLock;
@@ -70,28 +71,32 @@ enum Resolved<'a> {
 }
 
 fn resolve<'a>(corpus: &'a CorpusIndex, token: &str) -> Resolved<'a> {
-    if let Some(f) = corpus.files.get(token) {
-        return Resolved::Hit(f);
-    }
     let segments = token.split('/').filter(|s| !s.is_empty()).count();
     let name = token.rsplit('/').next().unwrap_or(token);
     let candidates = corpus.by_name.get(name);
-    if segments >= 2 {
-        let suffix = format!("/{token}");
-        let mut hits = candidates
-            .into_iter()
-            .flatten()
-            .filter(|rel| rel.ends_with(&suffix));
-        return match (hits.next(), hits.next()) {
-            // Sorted vec ⇒ the first suffix hit IS the smallest rel.
-            (Some(rel), None) => Resolved::Hit(&corpus.files[rel]),
-            (Some(rel), Some(_)) => Resolved::Ambiguous(&corpus.files[rel]),
-            (None, _) => Resolved::Miss,
+    if segments < 2 {
+        // Bare one-segment filenames (`AGENTS.md`, `README.md`, `index.rs`) are
+        // NEVER linked by pathcite even when a file of that name sits at the
+        // corpus root — prose mentions of external or generic filenames would
+        // otherwise poison root hubs with hundreds of false edges.
+        return match candidates {
+            Some(rels) if !rels.is_empty() => Resolved::BareRefused,
+            _ => Resolved::Noise,
         };
     }
-    match candidates {
-        Some(rels) if !rels.is_empty() => Resolved::BareRefused,
-        _ => Resolved::Noise,
+    if let Some(f) = corpus.files.get(token) {
+        return Resolved::Hit(f);
+    }
+    let suffix = format!("/{token}");
+    let mut hits = candidates
+        .into_iter()
+        .flatten()
+        .filter(|rel| rel.ends_with(&suffix));
+    match (hits.next(), hits.next()) {
+        // Sorted vec ⇒ the first suffix hit IS the smallest rel.
+        (Some(rel), None) => Resolved::Hit(&corpus.files[rel]),
+        (Some(rel), Some(_)) => Resolved::Ambiguous(&corpus.files[rel]),
+        (None, _) => Resolved::Miss,
     }
 }
 
@@ -102,36 +107,52 @@ impl EdgeDetector for Pathcite {
 
     fn detect_text(&self, ctx: &SectionCtx<'_>, out: &mut Vec<EdgeDraft>) {
         for m in token_re().find_iter(ctx.text) {
-            let mut token = m.as_str();
-            loop {
-                let trimmed = token
-                    .trim_start_matches('/')
-                    .trim_start_matches("./")
-                    .trim_start_matches("../");
-                if trimmed.len() == token.len() {
-                    break;
+            let raw = m.as_str();
+            let (target, offset) = if raw.starts_with("./") || raw.starts_with("../") {
+                // Relative paths resolve against the citing file's directory;
+                // never strip `../` and accidentally fall back to a root file.
+                let mut trimmed = raw;
+                loop {
+                    let next = trimmed
+                        .trim_start_matches("./")
+                        .trim_start_matches("../");
+                    if next.len() == trimmed.len() {
+                        break;
+                    }
+                    trimmed = next;
                 }
-                token = trimmed;
-            }
-            if token.is_empty() {
-                continue;
-            }
-            let offset = (m.start() + (m.as_str().len() - token.len())) as u64;
-            let target = match resolve(ctx.corpus, token) {
-                Resolved::Hit(f) => f,
-                Resolved::Ambiguous(f) => {
-                    self.ambiguous.fetch_add(1, Ordering::Relaxed);
-                    f
+                let off = (m.start() + (raw.len() - trimmed.len())) as u64;
+                match resolve_local(ctx.corpus, &ctx.file.dir, raw) {
+                    LinkTarget::Hit(f) => (f, off),
+                    LinkTarget::Miss => {
+                        self.unresolved.fetch_add(1, Ordering::Relaxed);
+                        continue;
+                    }
+                    LinkTarget::External | LinkTarget::Empty => continue,
                 }
-                Resolved::Miss => {
-                    self.unresolved.fetch_add(1, Ordering::Relaxed);
+            } else {
+                let token = raw.trim_start_matches('/');
+                if token.is_empty() {
                     continue;
                 }
-                Resolved::BareRefused => {
-                    self.ambiguous.fetch_add(1, Ordering::Relaxed);
-                    continue;
-                }
-                Resolved::Noise => continue,
+                let offset = (m.start() + (raw.len() - token.len())) as u64;
+                let f = match resolve(ctx.corpus, token) {
+                    Resolved::Hit(f) => f,
+                    Resolved::Ambiguous(f) => {
+                        self.ambiguous.fetch_add(1, Ordering::Relaxed);
+                        f
+                    }
+                    Resolved::Miss => {
+                        self.unresolved.fetch_add(1, Ordering::Relaxed);
+                        continue;
+                    }
+                    Resolved::BareRefused => {
+                        self.ambiguous.fetch_add(1, Ordering::Relaxed);
+                        continue;
+                    }
+                    Resolved::Noise => continue,
+                };
+                (f, offset)
             };
             if target.rel == ctx.file.rel {
                 continue; // self-citation says nothing

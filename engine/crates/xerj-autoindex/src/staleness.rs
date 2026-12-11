@@ -9,12 +9,6 @@
 //!
 //! # Cost
 //!
-//! [`check`] answers within [`HINT_DEADLINE`] or not at all: the work runs
-//! on its own thread and a late answer is dropped, so a slow catalog, a slow
-//! disk, or CPU spent inside one ignore decision cannot hold the printed
-//! result. `xerj search` / `xerj def` start it with [`spawn_check`] beside
-//! the query and collect it with [`PendingHint::finish`].
-//!
 //! One catalog search (2s timeout, no retry) loads the newest run for the
 //! prefix. The freshness stamp is `summary_generated_at` when that parses,
 //! otherwise `started`. `started` is the beginning of a run, so a file saved
@@ -22,8 +16,7 @@
 //! has no summary time; the hint names a reindex, which is safe.
 //!
 //! The walk then stats at most [`STAT_CAP`] entries and stops after
-//! [`WALK_WALL`], or at what is left of [`HINT_DEADLINE`] when that is
-//! sooner. Children of a directory are stat'd, then admitted
+//! [`WALK_WALL`]. Children of a directory are stat'd, then admitted
 //! subdirectories are entered newest-mtime first, so a new page is visited
 //! before an old sibling tree spends the cap. Hidden names, symlinks,
 //! `.gitignore` / `.xerjignore`, the built-in ignore defaults, and
@@ -41,7 +34,6 @@
 use std::fs;
 use std::io::ErrorKind;
 use std::path::{Component, Path, PathBuf};
-use std::sync::mpsc;
 use std::time::{Duration, Instant, SystemTime};
 
 use crate::catalog::CORPUS_SCOPE_FIELD;
@@ -54,11 +46,6 @@ use serde_json::{json, Value};
 pub const STAT_CAP: u64 = 4096;
 /// A slow disk stops here instead of turning search into a tree walk.
 pub const WALK_WALL: Duration = Duration::from_millis(100);
-/// The whole check (client, catalog reads, walk) gets this long from the
-/// moment it starts. After that the caller prints without the hint. The
-/// check took ~350 ms of CPU on every `xerj search` from rc.100 to rc.105
-/// and the result waited for all of it.
-pub const HINT_DEADLINE: Duration = Duration::from_millis(50);
 /// mtime must be newer than the index stamp by more than this. Covers
 /// one-second filesystem resolution around the moment the run finished.
 pub const MTIME_GRACE: Duration = Duration::from_secs(2);
@@ -135,67 +122,8 @@ pub struct IndexStamp {
 /// directory, compare it to the files there.
 ///
 /// `None` on every failure: a catalog the node does not have, a transport
-/// error, an unreadable folder. Also `None` when the answer is not ready
-/// [`HINT_DEADLINE`] after the call. The caller prints the search either way.
+/// error, an unreadable folder. The caller prints the search either way.
 pub fn check(url: &str, api_key: Option<&str>, prefix: &str) -> Option<StalenessHint> {
-    spawn_check(url, api_key, prefix).finish()
-}
-
-/// A staleness check running on its own thread.
-#[derive(Debug)]
-pub struct PendingHint {
-    answer: Option<mpsc::Receiver<Option<StalenessHint>>>,
-    deadline: Instant,
-}
-
-impl PendingHint {
-    /// The hint, if the check has one by its deadline. A check that is still
-    /// running is left behind; its walk stops at the same deadline.
-    pub fn finish(self) -> Option<StalenessHint> {
-        let answer = self.answer?;
-        let left = self.deadline.saturating_duration_since(Instant::now());
-        answer.recv_timeout(left).ok().flatten()
-    }
-}
-
-/// Start [`check`] without waiting for it, so it overlaps the caller's own
-/// query. The deadline counts from here. If no thread can be started there
-/// is no hint (#1122: the CLI does not abort, and does not run the walk on
-/// the thread that prints).
-pub fn spawn_check(url: &str, api_key: Option<&str>, prefix: &str) -> PendingHint {
-    spawn_check_within(url, api_key, prefix, HINT_DEADLINE)
-}
-
-fn spawn_check_within(
-    url: &str,
-    api_key: Option<&str>,
-    prefix: &str,
-    budget: Duration,
-) -> PendingHint {
-    let deadline = Instant::now() + budget;
-    let (url, api_key, prefix) = (
-        url.to_string(),
-        api_key.map(str::to_string),
-        prefix.to_string(),
-    );
-    let (tx, rx) = mpsc::channel();
-    let started = xerj_common::thread_spawn::spawn_detached("xerj-stale-check", None, move || {
-        let _ = tx.send(check_by(&url, api_key.as_deref(), &prefix, deadline));
-    });
-    PendingHint {
-        answer: started.is_ok().then_some(rx),
-        deadline,
-    }
-}
-
-/// The check itself, on the calling thread. The walk's wall clock is cut to
-/// what is left before `deadline`, so time spent on the catalog counts.
-fn check_by(
-    url: &str,
-    api_key: Option<&str>,
-    prefix: &str,
-    deadline: Instant,
-) -> Option<StalenessHint> {
     let prefix = prefix.trim();
     let url = url.trim().trim_end_matches('/');
     if prefix.is_empty() || url.is_empty() {
@@ -204,15 +132,7 @@ fn check_by(
     let client = CatalogClient::new(url, api_key)?;
     let runs = fetch_runs(&client, prefix)?;
     let stamp = latest_stamp(&runs, prefix)?;
-    let left = deadline.saturating_duration_since(Instant::now());
-    if left.is_zero() {
-        return None;
-    }
-    let limits = WalkLimits {
-        wall: WALK_WALL.min(left),
-        ..WalkLimits::default()
-    };
-    hint_for_stamp(&stamp, &limits, || {
+    hint_for_stamp(&stamp, &WalkLimits::default(), || {
         fetch_files(&client, prefix).unwrap_or_default()
     })
 }
@@ -578,17 +498,11 @@ struct Walker {
 
 impl Walker {
     fn charge(&mut self) -> bool {
-        if self.stats >= self.limits.stat_cap || self.expired() {
+        if self.stats >= self.limits.stat_cap || self.started.elapsed() >= self.limits.wall {
             return false;
         }
         self.stats += 1;
         true
-    }
-
-    /// The wall clock, read after work that is CPU and not a stat: loading
-    /// a directory's ignore files, matching one path against them.
-    fn expired(&self) -> bool {
-        self.started.elapsed() >= self.limits.wall
     }
 
     fn newer(&self, mtime: SystemTime) -> bool {
@@ -604,9 +518,6 @@ impl Walker {
         }
         self.stack.truncate_to(depth);
         self.stack.enter_dir(dir, depth);
-        if self.expired() {
-            return WalkControl::Stop;
-        }
         let entries = match fs::read_dir(dir) {
             Ok(entries) => entries,
             Err(_) => return WalkControl::Continue,
@@ -653,12 +564,9 @@ impl Walker {
             if !file_type.is_file() || self.stack.skip_file(&path).is_some() {
                 continue;
             }
-            if self.newer(mtime) && !init_notes_only(&path, meta.len()) {
+            if self.newer(mtime) {
                 return WalkControl::Newer(rel_of(&self.root, &path));
             }
-        }
-        if complete && self.expired() {
-            return WalkControl::Stop;
         }
         if complete && self.newer(dir_mtime) && !child_newer {
             self.suspect = true;
@@ -675,16 +583,6 @@ impl Walker {
         }
         WalkControl::Continue
     }
-}
-
-/// A CLAUDE.md or AGENTS.md that `xerj init` created after the index: only
-/// its marked section, no page of the user's. Not a stale corpus.
-fn init_notes_only(path: &Path, len: u64) -> bool {
-    matches!(
-        path.file_name().and_then(|n| n.to_str()),
-        Some("CLAUDE.md" | "AGENTS.md")
-    ) && len <= 16 * 1024
-        && fs::read_to_string(path).is_ok_and(|t| crate::init::holds_only_init_notes(&t))
 }
 
 fn rel_of(root: &Path, path: &Path) -> String {
@@ -1423,90 +1321,5 @@ mod tests {
     #[test]
     fn a_closed_catalog_port_is_silence() {
         assert!(check("http://127.0.0.1:1", None, "ok-knowledge").is_none());
-    }
-
-    /// One catalog answer on `listener`, sent `delay` after the request.
-    fn serve_runs(
-        listener: std::net::TcpListener,
-        delay: Duration,
-        runs: Value,
-    ) -> std::thread::JoinHandle<()> {
-        use std::io::{Read, Write};
-        std::thread::spawn(move || {
-            let (mut sock, _) = listener.accept().unwrap();
-            let mut buf = [0u8; 8192];
-            let _ = sock.read(&mut buf);
-            std::thread::sleep(delay);
-            let body = json!({"hits": {"hits": runs}}).to_string();
-            let _ = write!(
-                sock,
-                "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
-                body.len()
-            );
-        })
-    }
-
-    fn tree_with_a_page_newer_than_its_run() -> (tempfile::TempDir, Value) {
-        let dir = tempfile::tempdir().unwrap();
-        fs::create_dir_all(dir.path().join("docs")).unwrap();
-        fs::write(dir.path().join("docs/page.md"), "created after the run\n").unwrap();
-        let run = run_doc(
-            "ok-knowledge",
-            &dir.path().display().to_string(),
-            "2026-10-23T23:46:52Z",
-        );
-        (dir, json!([{"_source": run}]))
-    }
-
-    /// The deadline drops a late answer, not every answer: a catalog that
-    /// replies at once still names the newer page.
-    #[test]
-    fn a_prompt_catalog_yields_the_hint_inside_the_deadline() {
-        let (_dir, runs) = tree_with_a_page_newer_than_its_run();
-        let listener = crate::test_loopback::bind();
-        let url = format!("http://{}", listener.local_addr().unwrap());
-        let server = serve_runs(listener, Duration::ZERO, runs);
-        // A loaded test machine gets more than HINT_DEADLINE; the path is
-        // the same.
-        let found = spawn_check_within(&url, None, "ok-knowledge", Duration::from_secs(10))
-            .finish()
-            .expect("newer page");
-        assert_eq!(found.change, "newer");
-        assert!(found.cli_line().contains("docs/page.md"));
-        server.join().unwrap();
-    }
-
-    /// The same tree and catalog, answered after the deadline: no hint, and
-    /// the caller is released at the deadline, not at the answer.
-    #[test]
-    fn a_late_catalog_is_dropped_at_the_deadline() {
-        let (_dir, runs) = tree_with_a_page_newer_than_its_run();
-        let listener = crate::test_loopback::bind();
-        let url = format!("http://{}", listener.local_addr().unwrap());
-        let server = serve_runs(listener, Duration::from_millis(600), runs);
-        let started = Instant::now();
-        let pending = spawn_check_within(&url, None, "ok-knowledge", HINT_DEADLINE);
-        assert!(pending.finish().is_none());
-        assert!(
-            started.elapsed() < Duration::from_millis(400),
-            "the caller waited {:?}",
-            started.elapsed()
-        );
-        server.join().unwrap();
-    }
-
-    /// A walk that starts with no time left reports nothing, even with a
-    /// newer page in the first directory.
-    #[test]
-    fn a_spent_wall_clock_is_quiet() {
-        let (dir, _) = tree_with_a_page_newer_than_its_run();
-        let indexed_at = SystemTime::now() - Duration::from_secs(24 * 3600);
-        let spent = WalkLimits {
-            wall: Duration::ZERO,
-            ..limits(STAT_CAP)
-        };
-        assert!(hint_for_stamp(&stamp(dir.path(), indexed_at), &spent, Vec::new).is_none());
-        let found = hint(dir.path(), indexed_at, STAT_CAP, &[]).expect("newer page");
-        assert_eq!(found.change, "newer");
     }
 }

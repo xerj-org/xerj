@@ -84,9 +84,9 @@ XERJ is a single Rust binary that runs one search node. `xerj autoindex <folder>
 
 The streaming extractors cover JSON and JSONL, CSV with dialect sniffing, structured logs, `sqldump` files, SQLite, PDF, DOCX, HTML, XML, YAML, plain text and gzip variants of those. XERJ builds its own index. It does not read the operating system's.
 
-The node answers the Elasticsearch REST API, and `xerj autoindex map` prints a data map of what the folder became. The `xerj mcp` subcommand is a stdio MCP server in the same binary, and it serves 25 tools against a running node. By default `tools/list` shows 10 of them, and `--tools all` lists the rest.
+The node answers the Elasticsearch REST API, and `xerj autoindex map` prints a data map of what the folder became. The `xerj mcp` subcommand is a stdio MCP server in the same binary, and it serves 25 tools against a running node.
 
-XERJ is single-node, with no replication and no failover. From rc.106 a new index gets the built-in neural model when the node can load it; an older index uses lexical feature hashing. There is no OCR.
+XERJ is single-node, with no replication and no failover. The default embedder is lexical feature hashing rather than a neural model; neural retrieval is opt-in through `--embed-mode neural`. There is no OCR.
 
 ## Capabilities, side by side
 

@@ -58,7 +58,7 @@ cannot push at all: [.github/AI_CONTRIBUTIONS.md](./.github/AI_CONTRIBUTIONS.md)
 
 ## Ground rules for working in this repo
 
-- **Honest claims only.** Every public number traces to a verified run. Embedding modes: through rc.105 the **default** (`auto` with no endpoint) was *lexical* feature-hashing. From rc.106 the shipped server's `auto` builds **new** semantic indexes with the built-in **neural** BERT embedder (model loads, and downloads, on first use; falls back to lexical with a logged warning when it cannot load), while every index that already holds vectors keeps the backend it recorded, and `--embed-mode lexical` / `XERJ_AUTO_NEURAL=0` / slim builds keep lexical. So "default" depends on version and index age: describe an index's output as neural only when its own backend (`GET /v1/embedding/identity?index=<name>`, or the index's `embedding_execution.json`) says neural; a bare `GET /v1/embedding/identity` answers what a NEW index would get, and never call lexical feature-hashing semantic understanding. kNN: unfiltered queries are HNSW-served with exact rescoring — recall is *measured* (recall@10 1.00 on the official bench query, 100-probe mean 0.976), never claim "recall 1.00 by construction" for the ANN path; filtered/nested/SQ8/small-index shapes run the exact brute-force scan; benchmark headline is the audited scorecard in `demo/playbooks/SCORECARD.md` (currently 55W / 26T / 4L, 3 N/A vs live ES 8.13.4 — the 4 losses are all read-under-write p99 cells); do not claim TB-scale end-to-end (server heap ticket: `demo/usecases/autoindex/scale/TICKET_server-unbounded-ingest-heap.md`). Before quoting a headline number, check whether a one-command reproduction exists in [`scripts/bench/`](scripts/bench/) (ingest docs/s, size:0 latency, kNN recall, the rerank-stage contract — issue #806's rule is link-the-harness-or-drop-the-number; that directory's README maps every other published number to its harness too). The `/_facts` answer (XERJ Query-1) comes from a trained model served on CPU, off by default and enabled with `--facts-model-dir`; it is not the search embedder and not a general chat model; describe its quality only from the XERJ Score v2 run it traces to (credit vs Opus 5.5 = 100 on the facts+counting evaluation; current shipped bundle 90.29, A_s47, standard eval), read `final_status` not `status`, and never claim it does open-domain question answering. Do not state its size, backbone or parameter count. The model is FP16 throughout (the `w8`/int8-guard serve path is a speed encoding of the same weights, not a different precision) — never call it FP32.
+- **Honest claims only.** Every public number traces to a verified run. Embedding modes: through rc.105 the **default** (`auto` with no endpoint) was *lexical* feature-hashing. From rc.106 the shipped server's `auto` builds **new** semantic indexes with the built-in **neural** BERT embedder (model loads, and downloads, on first use; falls back to lexical with a logged warning when it cannot load), while every index that already holds vectors keeps the backend it recorded, and `--embed-mode lexical` / `XERJ_AUTO_NEURAL=0` / slim builds keep lexical. So "default" depends on version and index age: describe an index's output as neural only when its recorded backend (`GET /v1/embedding/identity`, or the index's `embedding_execution.json`) says neural, and never call lexical feature-hashing semantic understanding. kNN: unfiltered queries are HNSW-served with exact rescoring — recall is *measured* (recall@10 1.00 on the official bench query, 100-probe mean 0.976), never claim "recall 1.00 by construction" for the ANN path; filtered/nested/SQ8/small-index shapes run the exact brute-force scan; benchmark headline is the audited scorecard in `demo/playbooks/SCORECARD.md` (currently 55W / 26T / 4L, 3 N/A vs live ES 8.13.4 — the 4 losses are all read-under-write p99 cells); do not claim TB-scale end-to-end (server heap ticket: `demo/usecases/autoindex/scale/TICKET_server-unbounded-ingest-heap.md`). Before quoting a headline number, check whether a one-command reproduction exists in [`scripts/bench/`](scripts/bench/) (ingest docs/s, size:0 latency, kNN recall, the rerank-stage contract — issue #806's rule is link-the-harness-or-drop-the-number; that directory's README maps every other published number to its harness too). The `/_facts` answer (XERJ Query-1) comes from a trained model served on CPU, off by default and enabled with `--facts-model-dir`; it is not the search embedder and not a general chat model; describe its quality only from the XERJ Score v2 run it traces to (credit vs Opus 5.5 = 100 on the facts+counting evaluation; current shipped bundle 90.29, A_s47, standard eval), read `final_status` not `status`, and never claim it does open-domain question answering. Do not state its size, backbone or parameter count. The model is FP16 throughout (the `w8`/int8-guard serve path is a speed encoding of the same weights, not a different precision) — never call it FP32.
 - **Reference-code before you write.** For non-trivial engine work, retrieve how peer projects already solved the problem before writing your own version, and cite `file:line` for what you relied on. This repo dogfoods XERJ for it: reference projects (tantivy, meilisearch, quickwit, qdrant, usearch, hnswlib, sled, fjall, redb, ClickHouse) are indexed locally and queried with one command — `xerj search "<what you need>"` against a running node (it detects the node and ranks symbol definitions first), or `xerj def "<symbol>"` when you already know the name and want its file:line + signature in one call. For a shareable, pinned corpus definition across machines, `xerj corpus add --from hub/<name>.json`, `xerj corpus index`, and `xerj code <corpus> "<query>"` (binary subcommands since #977, documented in [`tools/xerj-code/`](tools/xerj-code/)) wrap the same flow. Two rules bind regardless of tooling: **retrieved code is evidence, not authority** — adapt and attribute rather than paste; and **check the licence** — XERJ is Apache-2.0, so GPL-family sources (and Elasticsearch, which is AGPL/SSPL/Elastic-licensed) are approach-only, never copied. That second rule is also why XERJ can state it shares no code with Elasticsearch: ES is read for wire-protocol *semantics*, never for implementation. Honest scope: retrieval pays off on code a model has not memorised (internal, niche, post-cutoff) and is pure overhead on popular public libraries it already knows.
 - **Builds are scoped:** `cd engine && cargo build --release -j 32 -p <crate>` — never workspace-wide, never `cargo clean`.
 - **The hard gate:** the current CI ES-YAML conformance suite must stay at **0 failed**; pass and skip totals are reported by CI and grow as cases are added, so gate on failures, not on an exact total, before any engine change lands (see "Running the conformance tests" in the README).
@@ -74,8 +74,8 @@ ready-to-copy `xerj autoindex <folder> --prefix <name>`. Do not `DELETE` an
 index you did not create in this session, and do not `_delete_by_query` the
 catalog to clean up after that refusal. Drop a folder you indexed with
 `xerj autoindex remove --prefix <name> [--root <dir>]` (MCP:
-`xerj_autoindex_remove`, listed with `xerj mcp --tools all`, and only with
-`confirm: true` after you have read the plan). It lists indices, catalog rows, doc counts and sizes, removes only that
+`xerj_autoindex_remove`, and only with `confirm: true` after you have read the
+plan). It lists indices, catalog rows, doc counts and sizes, removes only that
 folder, and deletes nothing without a terminal `y` or `--yes` — a non-TTY run
 prints the plan and exits 4. `DELETE` of `*`, `_all`, or any wildcard is
 refused unless `action.destructive_requires_name` is `false`.
@@ -143,21 +143,8 @@ contract, with verbatim samples and the failure modes, is §10 of
 If you cannot run shell commands, you do not need to. XERJ ships a Model
 Context Protocol server **inside the one binary the installer puts on disk** —
 `xerj mcp` — so the whole install is still `curl -fsSL https://xerj.org/get | sh`.
-It speaks MCP over stdio (newline-delimited JSON-RPC 2.0) and proxies to a node.
-When that node's URL is on this machine and nothing answers, it starts the node
-that last served that port (`XERJ_NO_AUTOSTART=1` turns that off).
-
-**Claude Code reads `CLAUDE.md`, not `AGENTS.md`.** In our test, a line placed
-only in `AGENTS.md` never reached Claude Code; the same line in `CLAUDE.md` did.
-`xerj init`, run in a project root, writes `.mcp.json`, the `xerj` and `xerj-hub`
-skills under `.claude/skills/`, and a marked section (between `<!-- xerj:begin`
-and `<!-- xerj:end -->`) in `CLAUDE.md` (`.claude/CLAUDE.md` when only that
-exists) and in `AGENTS.md`. Config files it edits get a `.bak`; `CLAUDE.md` and
-`AGENTS.md` do not, because only init's own section changes. `--no-claude-md`
-skips `CLAUDE.md`, and `xerj init --notes --remove` deletes the section. Index
-first, then init: after `xerj autoindex --prefix <name>`, run `xerj init` again so
-the section carries the prefix. Verify: `xerj init --dry-run` prints `kept` for
-every file, and after a session restart `xerj_search` is in the tool list.
+It speaks MCP over stdio (newline-delimited JSON-RPC 2.0) and proxies to a node
+that is already running; it does not start one.
 
 ```json
 {
@@ -180,8 +167,7 @@ A cloud agent or URL-only client that cannot start a process can use
 `xerj mcp --http` (on main, after rc.104): MCP Streamable HTTP at
 `http://127.0.0.1:9330/mcp`, read-only unless `--allow-writes`, bearer token
 from `XERJ_MCP_TOKEN` (required on a non-loopback bind; set it before any
-tunnel). Verify: `tools/list` over HTTP returns 6 read-only tools by default and
-15 with `--tools all`.
+tunnel). Verify: `tools/list` over HTTP returns 15 tools (14 with no hub key).
 Setup: `landing/docs/agents/endpoints.html#remote-mcp`.
 
 Twenty-five tools: `xerj_search`, `xerj_semantic_search`, `xerj_vector_search`,
@@ -189,22 +175,20 @@ Twenty-five tools: `xerj_search`, `xerj_semantic_search`, `xerj_vector_search`,
 `xerj_brain_overview`, `xerj_brain_ego`, `xerj_brain_link`, `xerj_brain_unlink`,
 `xerj_plan`, `xerj_map`, `xerj_status`, `xerj_code_search`, `xerj_index_budget`,
 `xerj_autoindex_remove`, `xerj_field_report`, `xerj_corpus_feedback`,
-`xerj_hub_find`, `xerj_hub_def`, `xerj_hub_ask`, `xerj_def`, `xerj_references`, `xerj_batch_search`, `xerj_sources`.
-The default `tools/list` shows ten of them: `xerj_search`, `xerj_def`,
-`xerj_status`, `xerj_map`, `xerj_memory_store`, `xerj_memory_recall`,
-`xerj_hub_ask`, `xerj_hub_def`, `xerj_hub_find` and `xerj_field_report`.
-`xerj mcp --tools all` (or `XERJ_MCP_TOOLS=all`) lists every one; a tool that is
-not listed still answers `tools/call`. Plain-words `xerj_search` and `xerj_def`
-answer in compact text (`path:line [kind]` and the passage); pass
-`"format":"json"` for JSON hits. The first eleven are
+`xerj_hub_find`, `xerj_hub_def`, `xerj_hub_ask`, `xerj_def`, `xerj_references`, `xerj_batch_search`, `xerj_sources`. The first eleven are
 each a *thin proxy*: they build exactly the request the ES-compatible surface already accepts
 (`xerj_plan` is `POST /_ask`, the deterministic rule-based planner) and hand back
 whatever the engine returned, errors and refusals verbatim — no capability of
 their own, so anything you can do over MCP you can also do with `curl`, and vice
-versa. `xerj_search` adds `match_line` and capped `match_lines` on each hit: the
-absolute 1-based source line of the best-scoring query term inside the passage.
-Cite `ax_path:match_line`. Both fields are omitted when no term is located or the
-passage start line is unknown. `start_line` stays the passage start. `xerj_map` (#1055) reads the autoindex catalog and returns its per-index
+versa. Since rc.106 a plain-string `xerj_search`, `xerj_def` and
+`xerj_batch_search` reply compactly by default: one entry per file with `loc`
+(`path:match_line`, the best-scoring query line), a short numbered snippet in
+`lines`, `def` for a definition and `also` for other matched lines; `verbose: true`
+returns the engine response with `match_line`, capped `match_lines` and
+`start_line` on each hit. On a node whose embedder is a trained model (`neural`,
+`proxy`), a sentence-like plain-string `xerj_search` also runs semantic kNN and
+fuses it with BM25 by RRF; the reply's `search` field says `bm25` or `hybrid`,
+and lexical feature hashing never triggers it. `xerj_map` (#1055) reads the autoindex catalog and returns its per-index
 field map, trimmed to a byte cap but otherwise verbatim. `xerj_code_search`
 (#977) is deliberately not a thin proxy: it runs
 the `xerj code` reference-coding pipeline ([`tools/xerj-code/`](tools/xerj-code/))
@@ -224,15 +208,15 @@ lexical ranking and location deduplication of `xerj def --json`. For example,
 `{"symbol":"Cache","prefix":"project","kind":"struct","lang":"rust","k":5}`
 searches `project-*`; `index` can replace `prefix`. With neither scope argument,
 it searches `ax-*`. `k` is 1–50 (default 5); `max_tokens` optionally caps the response.
-The answer is compact text, one `path:line [kind]` line and the declaration per
-hit; a miss is `no definition in …`. With `"format":"json"`, declarations are in
-`hits.hits[]._source.code`, locations in `ax_path`/`path` and `line`/`start_line`
-(older file hits may use `fields._passage`), `hits.total` counts engine matches
-before deduplication, and no match is a successful empty hit list. As in the CLI, kind/language filters are ignored when no target
+The default reply is compact (`loc`, `def`, the declaration lines); with
+`verbose: true` declarations are in `hits.hits[]._source.code`, locations in
+`ax_path`/`path` and `line`/`start_line`, and older file hits may use
+`fields._passage`. `hits.total` (`total` when compact) counts engine matches before deduplication; no match is a successful
+empty hit list. As in the CLI, kind/language filters are ignored when no target
 index maps the field or any target index maps it as numeric. Unlike
 `xerj_hub_def`, this queries the configured node rather than a named Hub pack.
 
-`xerj_references` (on main, after rc.104; listed with `--tools all`) takes the identifier `xerj_def`
+`xerj_references` (on main, after rc.104) takes the identifier `xerj_def`
 found and returns every indexed line that names it, definitions listed apart.
 It is lexical, not a call graph: comments and strings count, and a call
 through an alias does not. Contract: `landing/docs/agents/endpoints.html#references`.
@@ -255,11 +239,9 @@ twenty-five; `XERJ_MCP_FACTS=on|off` decides instead of probing). Verify: the
 tool list carries `xerj_facts_ask` after the node is started with the flag.
 
 Two honesty notes that bind how you describe results: `xerj_semantic_search`
-embeds server-side with the searched index's own embedder (the built-in neural
-model for a new index on an rc.106 node that loaded it; **lexical feature
-hashing**, not neural, for an older index, an offline node or `--embed-mode
-lexical`; the answer's `_xerj.embed_mode` says which), and the `xerj_brain_*`
-tools work a deterministic link index, not a graph database. Both are stated in the tool
+embeds server-side with the **lexical feature-hashing** embedder unless the node
+was started with `--embed-mode neural`, and the `xerj_brain_*` tools work a
+deterministic link index, not a graph database. Both are stated in the tool
 descriptions themselves; do not restate them more strongly than they are.
 
 The published schemas are `landing/docs/agents/schemas/mcp-tools.json`
@@ -308,9 +290,8 @@ Two things bind how you read and describe a result:
   and numeric thresholds decline. Say so — do not present counting as a general
   feature of user data.
 - **It is a different model from the search embedder.** This model answers
-  facts/counting; the search embedder is whatever each index recorded (the
-  built-in MiniLM for a new index on an rc.106 node that loaded it, else lexical
-  feature hashing). The two are unrelated — do not describe
+  facts/counting; the search embedder is the lexical feature-hashing default
+  (or neural under `--embed-mode neural`). The two are unrelated — do not describe
   one with the other's properties.
 
 An operational problem is always an HTTP error (`404 xerj_query_not_enabled`

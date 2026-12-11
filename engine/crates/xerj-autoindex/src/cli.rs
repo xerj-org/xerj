@@ -151,8 +151,8 @@ pub struct IndexCfg {
     pub max_file_bytes: u64,
     pub sample: usize,
     pub no_semantic: bool,
-    /// `--code-analyzer` (#1198): which analyzer newly created datasets that
-    /// hold source code get. `auto` (default) splits identifiers and stems.
+    /// `--code-analyzer` (#1198): `code` declares the built-in identifier-aware
+    /// analyzer on newly created datasets that hold source code.
     pub code_analyzer: crate::infer::CodeAnalyzer,
     /// `--vectors` (rc.106): when the node computes `semantic_text` vectors
     /// for new indices. See [`VectorsMode`].
@@ -534,19 +534,12 @@ pub fn help_text_with(feedback: bool) -> String {
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20indices keyword-searchable first and lets the node\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20embed semantic_text in the background; auto defers\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20on a neural node; inline embeds before each bulk answers\n\
-         \x20\x20\x20\x20--code-analyzer <A>  auto (default), standard or code: the analyzer NEWLY\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20created datasets get. `auto`: a dataset at least half\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20source code by bytes splits snake_case, camelCase and\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20kebab-case names (the original token is kept) and\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20stems, so plain words reach identifiers, and a\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20plain-words question on it is shaped for code. Pages\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20or mail with a few scripts keep the prose analyzer.\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20Measured +0.6-3.1% store size on four repositories.\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20`code` splits without stemming on any dataset with\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20code (#1198). `standard` is the election before this\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20default. An existing index keeps its analyzer, --fresh\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20included: `xerj autoindex remove --prefix <P>`, then\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20index again\n\
+         \x20\x20\x20\x20--code-analyzer <A>  standard (default) or code: `code` declares the built-in\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20identifier-aware analyzer (splits snake_case/camelCase,\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20keeps the original token) on NEWLY created datasets\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20holding source code; existing indexes keep theirs.\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20Measured +0.11 file-localization acc@5 (#1198); costs\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20~15% index size and ~2.4x text-analysis time\n\
          \x20\x20\x20\x20--brain <NAME>       second-brain name; relationship edges land in\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20.xerj-memory-<NAME>-edges (default: folder name slug)\n\
          \x20\x20\x20\x20--no-graph           skip relationship detection (wikilinks, local links,\n\
@@ -733,9 +726,8 @@ pub fn help_text_with(feedback: bool) -> String {
          EMBEDDINGS:\n\
          \x20\x20\x20\x20autoindex sends semantic_text to the running server; it does not choose the\n\
          \x20\x20\x20\x20server's embedding backend. From rc.106 a server builds new semantic indexes\n\
-         \x20\x20\x20\x20with its built-in neural model when the model loads (lexical when it cannot,\n\
-         \x20\x20\x20\x20for indexes built earlier, and with --embed-mode lexical or XERJ_AUTO_NEURAL=0,\n\
-         \x20\x20\x20\x20under which an index built neural does not open). For the\n\
+         \x20\x20\x20\x20with its built-in neural model (lexical for indexes built earlier, and with\n\
+         \x20\x20\x20\x20--embed-mode lexical or XERJ_AUTO_NEURAL=0). For the\n\
          \x20\x20\x20\x20experimental ONNX backend, start xerj with `--embed-mode onnx-experimental\n\
          \x20\x20\x20\x20--onnx-model MODEL.onnx --onnx-tokenizer tokenizer.json`, then run autoindex.\n\
          \x20\x20\x20\x20ONNX runs only for fields inferred as semantic_text (normally long body text;\n\
@@ -1467,7 +1459,7 @@ pub fn parse(args: Vec<String>) -> Result<Cmd, String> {
             "--code-analyzer" => {
                 let raw = it
                     .next()
-                    .ok_or("--code-analyzer needs a value: auto, standard or code")?;
+                    .ok_or("--code-analyzer needs a value: standard or code")?;
                 code_analyzer = crate::infer::CodeAnalyzer::parse(&raw)?;
                 code_analyzer_explicit = true;
             }
@@ -3558,18 +3550,13 @@ mod tests {
         );
     }
 
-    /// #1198: `--code-analyzer` defaults to `auto`, takes `standard` and
-    /// `code`, and refuses anything else by name instead of silently falling
-    /// back.
+    /// #1198: `--code-analyzer` defaults to `standard`, takes `code`, and
+    /// refuses anything else by name instead of silently falling back.
     #[test]
     fn code_analyzer_flag_parses_and_refuses_unknown_values() {
         assert_eq!(
             index(&["data"]).code_analyzer,
-            crate::infer::CodeAnalyzer::Auto
-        );
-        assert_eq!(
-            index(&["data", "--code-analyzer", "auto"]).code_analyzer,
-            crate::infer::CodeAnalyzer::Auto
+            crate::infer::CodeAnalyzer::Standard
         );
         assert_eq!(
             index(&["data", "--code-analyzer", "code"]).code_analyzer,

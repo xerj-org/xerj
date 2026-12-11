@@ -207,26 +207,12 @@ async fn http_lists_read_only_tools_by_default_and_every_tool_with_allow_writes(
         .iter()
         .map(|t| t["name"].as_str().unwrap().to_string())
         .collect();
-    // HTTP lists what stdio lists (the default set unless `--tools all`),
-    // minus the tools that store, link, delete or send.
-    let listed: Vec<String> = xerj_mcp::served_tool_specs()
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(|t| t["name"].as_str().unwrap().to_string())
-        .collect();
-    assert!(
-        listed.len() < full.len(),
-        "the default list is the small set"
-    );
-    let expected: Vec<String> = listed
+    let expected: Vec<String> = full
         .iter()
         .filter(|n| xerj_mcp::HTTP_READ_ONLY_TOOLS.contains(&n.as_str()))
         .cloned()
         .collect();
     assert_eq!(served, expected);
-    assert!(served.contains(&"xerj_search".to_string()));
-    assert!(served.contains(&"xerj_def".to_string()));
     for writer in [
         "xerj_memory_store",
         "xerj_brain_link",
@@ -235,10 +221,7 @@ async fn http_lists_read_only_tools_by_default_and_every_tool_with_allow_writes(
     ] {
         assert!(!served.contains(&writer.to_string()), "{writer}");
     }
-    // Unlisted is not refused: a read-only tool outside the default list
-    // is still one this endpoint serves when called.
-    assert!(!served.contains(&"xerj_references".to_string()));
-    assert!(xerj_mcp::HTTP_READ_ONLY_TOOLS.contains(&"xerj_references"));
+    assert!(served.contains(&"xerj_references".to_string()));
 
     let all = mcp(
         &node,
@@ -249,7 +232,7 @@ async fn http_lists_read_only_tools_by_default_and_every_tool_with_allow_writes(
     )
     .await;
     let (_, _, body) = post(&all, &[BEARER], list()).await;
-    assert_eq!(names(&body), listed, "--allow-writes serves the stdio list");
+    assert_eq!(names(&body), full, "--allow-writes serves the stdio list");
 }
 
 #[tokio::test]
@@ -314,7 +297,7 @@ async fn a_tool_call_over_http_equals_the_same_call_over_stdio() {
         &node,
         None,
         json!({"jsonrpc":"2.0","id":4,"method":"tools/call","params":{
-            "name":"xerj_references","arguments":{"index":"p-docs","symbol":"activeDialog"}}}),
+            "name":"xerj_references","arguments":{"index":"p-docs","symbol":"activeDialog","verbose":true}}}),
     )
     .await
     .unwrap();

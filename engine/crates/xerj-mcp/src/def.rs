@@ -4,37 +4,21 @@ use serde_json::{json, Value};
 use xerj_autoindex::def::{definition_query, finalize_definition_response};
 
 use crate::{
-    answer, engine_request, fetch_mapping, opt_u64, search_index, token_budget, tool_text, Ctx,
-    Method,
+    engine_request, fetch_mapping, opt_u64, search_index, token_budget, tool_text, Ctx, Method,
 };
 
 pub(crate) fn spec() -> Value {
     json!({
         "name": "xerj_def",
         "description": concat!(
-            "Go to definition: a symbol name in, where it is declared out, as `path:line [kind]` ",
-            "with the declaration, each file once (other lines of that file follow as `also`). ",
-            "Use instead of grep for \"where is X defined\": it ranks the declaration above the ",
-            "call sites. Searches local autoindexed data, like `xerj def`. ",
-            "Lexical ranking, not neural: shares the CLI's mapping-aware query, preferred-kind ",
-            "and public-declaration ranking, location deduplication and bounded candidate window. ",
-            "The answer is compact text; a stale index adds one `stale index` line with the ",
-            "reindex command. `format: \"json\"` returns ES JSON instead, and the rest of this ",
-            "description is about that JSON: declarations in hits.hits[]._source.code and locations in ",
-            "ax_path/path plus line/start_line (page/cell for documents); older file-level hits ",
-            "may carry fields._passage instead. hits.total counts engine matches before deduplication. ",
-            "No match is a successful empty hits list. Unlike xerj_hub_def, this queries the ",
-            "configured node, not a Hub pack. Optional max_tokens caps the response; see its ",
-            "tokenizer and locator-only rule. ",
-            "If this prefix was autoindexed from a folder on this machine and a file there is ",
-            "newer than the last run, or an indexed file has been removed, the response adds ",
-            "`_xerj.hints` code `index_stale` with the last index time and a reindex command, ",
-            "the same check as xerj_search. On such a stale prefix, hits whose file changed are ",
-            "re-read: a moved declaration gets its current line with `reanchored: true` and ",
-            "`indexed_line`, a removed one is dropped, and when no hit is an exact-name ",
-            "definition the changed code files are parsed read-only and matches come back with ",
-            "`unindexed: true`. A hit that names the symbol only inside a string or list is ",
-            "ranked last with `reference: true`."
+            "Find a symbol's definition in autoindexed data, like `xerj def`: lexical ranking ",
+            "(not neural) with kind and public-declaration preferences. Default reply: one ",
+            "entry per file with `loc` (path:line), `def` (kind name) and the declaration ",
+            "lines; `verbose: true` returns the engine JSON. No match is an empty list. If the ",
+            "autoindexed folder changed since the last run, hint `index_stale` says so and ",
+            "changed files are re-read: a moved declaration carries `reanchored: true`, one ",
+            "parsed from an unindexed file `unindexed: true`, and a name found only inside a ",
+            "string `reference: true`."
         ),
         "inputSchema": {
             "type": "object",
@@ -42,18 +26,17 @@ pub(crate) fn spec() -> Value {
                 "symbol": {"type":"string", "minLength":1,
                     "description":"Symbol name or capability phrase, as in `xerj def Cache`. Must not be blank."},
                 "prefix": {"type":"string",
-                    "description":"Autoindex prefix: project searches project-*. Trimmed, must not be empty. Cannot be combined with index. Defaults to ax when neither scope is given."},
+                    "description":"Autoindex prefix: project searches project-*. Not with index. Default ax."},
                 "index": {"type":"string",
-                    "description":"Explicit index name or pattern instead of prefix, as in xerj_search. Must not be blank."},
+                    "description":"Index name or pattern instead of prefix."},
                 "kind": {"type":"string",
-                    "description":"Symbol kind, e.g. function, struct or class. Like the CLI, ignored when no index maps kind or any maps it as numeric."},
+                    "description":"Symbol kind, e.g. function, struct, class."},
                 "lang": {"type":"string",
-                    "description":"Language, e.g. rust or python. Like the CLI, ignored when no index maps language or any maps it as numeric."},
+                    "description":"Language, e.g. rust, python."},
                 "k": {"type":"integer", "minimum":1, "maximum":50, "default":5,
-                    "description":"Maximum unique definitions to return (1..=50, default 5)."},
-                "full": crate::full_arg_schema(),
-                "format": crate::format_arg_schema(" (`xerj def --json`)"),
-                "max_tokens": crate::answer_max_tokens_arg_schema()
+                    "description":"Maximum unique definitions (default 5)."},
+                "verbose": crate::compact::verbose_schema(),
+                "max_tokens": crate::max_tokens_arg_schema()
             },
             "required":["symbol"]
         }
@@ -70,38 +53,33 @@ fn optional_text<'a>(args: &'a Value, key: &str) -> Result<Option<&'a str>, Stri
 
 pub(crate) async fn run(ctx: &Ctx, args: &Value) -> Value {
     // Validate all locally knowable inputs before the first mapping request.
-    let validated = (|| -> Result<_, String> {
+    let validated = (|| {
         let symbol = optional_text(args, "symbol")?
             .ok_or("`symbol` is required, for example {\"symbol\":\"Cache\"}")?;
+        if args
+            .get("index")
+            .is_some_and(|v| !v.is_null() && !v.is_string())
+        {
+            return Err("`index` must be a string".to_string());
+        }
         let index = search_index(args)?;
         let kind = optional_text(args, "kind")?;
-        let lang = optional_text(args, "lang")?;
+        let lang =
+            optional_text(args, "lang")?.map(xerj_autoindex::extract::code::lang_filter_value);
         let k = opt_u64(args, "k")?.unwrap_or(5);
         if !(1..=50).contains(&k) {
             return Err("`k` must be an integer from 1 to 50".into());
         }
-        let format = answer::opt_format(args, answer::Format::Compact)?;
-        let full = answer::opt_full(args)?;
-        let budget = if format.is_text() {
-            token_budget::opt_max_tokens_or(args, token_budget::DEFAULT_MAX_TOKENS)?
-        } else {
-            token_budget::opt_max_tokens_or(args, token_budget::DEFAULT_JSON_MAX_TOKENS)?
-        };
-        Ok((symbol, index, kind, lang, k as usize, budget, format, full))
+        let budget = token_budget::opt_max_tokens(args)?;
+        let verbose = crate::compact::opt_verbose(args)?;
+        Ok((symbol, index, kind, lang, k as usize, budget, verbose))
     })();
-    let (symbol, index, kind, lang, files, budget, format, full) = match validated {
+    let (symbol, index, kind, lang, k, budget, verbose) = match validated {
         Ok(args) => args,
         Err(error) => return tool_text(error, true),
     };
-    // A text answer shows each file once, so it ranks a wider window than
-    // the files it prints. JSON keeps `k` definitions.
-    let k = if format.is_text() {
-        answer::candidate_window(files)
-    } else {
-        files
-    };
     let mapping = fetch_mapping(ctx, &index).await;
-    let body = definition_query(symbol, kind, lang, k, mapping.as_ref());
+    let body = definition_query(symbol, kind, lang.as_deref(), k, mapping.as_ref());
     let result = engine_request(
         ctx,
         Method::Post,
@@ -130,11 +108,7 @@ pub(crate) async fn run(ctx: &Ctx, args: &Value) -> Value {
     finalize_definition_response(&mut response, symbol, k);
     let hint = crate::search_staleness(ctx, "xerj_def", args).await;
     if let Some(hint) = hint.clone() {
-        let (symbol, kind, lang) = (
-            symbol.to_string(),
-            kind.map(str::to_string),
-            lang.map(str::to_string),
-        );
+        let (symbol, kind, lang) = (symbol.to_string(), kind.map(str::to_string), lang.clone());
         // File reads and a bounded walk: off the async runtime.
         let corrected = tokio::task::spawn_blocking(move || {
             let fixed = xerj_autoindex::freshness::correct_definition_response(
@@ -156,33 +130,41 @@ pub(crate) async fn run(ctx: &Ctx, args: &Value) -> Value {
             Err(_) => return tool_text("definition freshness check failed", true),
         }
     }
-    if format.is_text() {
+    if !verbose {
+        // rc.106: `loc` + `def` + the declaration lines, one entry per file.
+        // Staleness rides on the compact reply's `hints` like xerj_search's.
+        let mut response = response;
         if let Some(hint) = &hint {
-            xerj_autoindex::staleness::attach(&mut response, hint);
+            let merged =
+                xerj_autoindex::staleness::merge_response_json(&response.to_string(), hint);
+            if let Ok(v) = serde_json::from_str::<Value>(&merged) {
+                response = v;
+            }
         }
-        let roots = crate::answer_folder_roots(ctx, args, &response).await;
+        let how = crate::compact::Retrieval {
+            mode: "definition",
+            embedder: None,
+            skip_hints: &[],
+            vectors: None,
+        };
+        let value = crate::compact::compact_search(&response, symbol, k, &how);
         return tool_text(
-            answer::render(
-                &response,
-                &answer::AnswerRequest {
-                    surface: answer::Surface::Def,
-                    format,
-                    files,
-                    full,
-                    max_tokens: budget,
-                    pattern: &index,
-                    query: symbol,
-                    roots: &roots,
-                    literal: None,
-                    ranked: None,
-                },
-            ),
+            match budget {
+                Some(max_tokens) => crate::compact::budget_compact(value, max_tokens),
+                None => value.to_string(),
+            },
             false,
         );
     }
     let text = response.to_string();
     crate::apply_staleness(
-        tool_text(token_budget::budget_json_response(&text, budget), false),
+        tool_text(
+            match budget {
+                Some(max_tokens) => token_budget::budget_json_response(&text, max_tokens),
+                None => text,
+            },
+            false,
+        ),
         hint,
     )
 }

@@ -1,9 +1,8 @@
 # Experimental ONNX embedding backend
 
 Status: end-to-end experimental server mode for GNU/Linux glibc builds. It is
-off by default. XERJ's default is `auto` (from rc.106 the built-in Candle
-neural model for a new index when it loads, else the non-neural lexical
-feature hash); `--embed-mode neural` remains the built-in Candle backend.
+off by default. XERJ's default remains the non-neural lexical feature hash;
+`--embed-mode neural` remains the built-in Candle backend.
 
 ## Exact model contract
 

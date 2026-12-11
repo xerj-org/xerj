@@ -42,22 +42,15 @@ pub(crate) fn spec() -> Value {
     json!({
         "name": "xerj_references",
         "description": concat!(
-            "Every indexed line that names an exact identifier, excluding its definitions: ",
-            "path, line, the line's text and the enclosing symbol (narrowest declaration ",
-            "around it). Use it for \"where is X used / who calls X\" after xerj_def found the ",
-            "definition. Lexical, not a call graph: finds the files whose text holds `symbol` ",
-            "as a phrase, then scans each file's stored text for it with identifier ",
-            "boundaries, case-sensitive. Comments and strings count; calls through an alias ",
-            "do not; same-named symbols are not told apart. Lines that declare `symbol` ",
-            "(from the file's symbol catalogue) come back in `definitions`, not ",
-            "`references`. A mention inside a section of a long text file that the index ",
-            "stores without a line number comes back in `unlocated` (path, section, text; ",
-            "first 50, counted in `unlocated_total`), never with a guessed line. ",
-            "`total` counts every located reference line; `references` is the ",
-            "page `from`..`from+size`, sorted by path then line. `truncated: true` means more ",
-            "than 2000 matching files and the scan stopped. Indices that map neither `body` nor `text` are ",
-            "skipped. Optional max_tokens trims the ",
-            "page from its end and says so in `budget`."
+            "Every indexed line that names an exact identifier, minus its definitions, as ",
+            "`path:line (enclosing symbol) text`, sorted by path then line. Use it after xerj_def ",
+            "for \"who uses X\". Lexical, not a call graph: an identifier-bounded, ",
+            "case-sensitive scan of the stored text; comments and strings count, aliases do ",
+            "not. Declarations come back in `definitions`, mentions with no stored line in ",
+            "`unlocated` (never a guessed line). `total` counts located lines; `from`/`size` ",
+            "page them; `truncated: true` means the 2000-file scan cap stopped it. ",
+            "`verbose: true` returns objects with every field. max_tokens trims the page ",
+            "from its end and says so in `budget`."
         ),
         "inputSchema": {
             "type": "object",
@@ -65,13 +58,14 @@ pub(crate) fn spec() -> Value {
                 "symbol": {"type":"string", "minLength":1,
                     "description":"Exact identifier, e.g. `activeDialog`, `SEND_PROTOCOL` or a dotted `ActiveUtils.activeDialog` / `Vec::new`. No spaces."},
                 "prefix": {"type":"string",
-                    "description":"Autoindex prefix: project searches project-*. Cannot be combined with index. Defaults to ax when neither scope is given."},
+                    "description":"Autoindex prefix: project searches project-*. Cannot be combined with a non-empty index. Defaults to ax when neither scope is given."},
                 "index": {"type":"string",
                     "description":"Explicit index name or pattern instead of prefix."},
                 "from": {"type":"integer", "minimum":0, "default":0,
                     "description":"First reference of the page (0-based)."},
                 "size": {"type":"integer", "minimum":1, "maximum":500, "default":50,
                     "description":"References per page (1..=500, default 50)."},
+                "verbose": crate::compact::verbose_schema(),
                 "max_tokens": max_tokens_schema()
             },
             "required":["symbol"]
@@ -86,15 +80,16 @@ fn max_tokens_schema() -> Value {
     json!({
         "type": "integer",
         "minimum": token_budget::MIN_MAX_TOKENS,
-        "default": token_budget::DEFAULT_JSON_MAX_TOKENS,
+        "default": token_budget::DEFAULT_MAX_TOKENS,
         "description": format!(
-            "Token budget for the successful JSON result. A token is counted as {}. References are \
+            "Word budget for the successful JSON result, counted with {}. References are \
              dropped from the end of the page until it fits; `budget.trimmed` says how many \
              and `next_from` continues there. Totals, definitions and unlocated counts are \
-             kept. Minimum {}; when omitted the budget is {}.",
+             kept. Minimum {}; when omitted the budget is {} UAX #29 words. Not a byte cap \
+             or a model-token count.",
             token_budget::TOKENIZER_NAME,
             token_budget::MIN_MAX_TOKENS,
-            token_budget::DEFAULT_JSON_MAX_TOKENS,
+            token_budget::DEFAULT_MAX_TOKENS,
         )
     })
 }
@@ -442,9 +437,10 @@ pub(crate) async fn run(ctx: &Ctx, args: &Value) -> Value {
             return Err(format!("`size` must be an integer from 1 to {MAX_SIZE}"));
         }
         let budget = token_budget::opt_max_tokens(args)?;
-        Ok((symbol, index, from as usize, size as usize, budget))
+        let verbose = crate::compact::opt_verbose(args)?;
+        Ok((symbol, index, from as usize, size as usize, budget, verbose))
     })();
-    let (symbol, index, from, size, budget) = match validated {
+    let (symbol, index, from, size, budget, verbose) = match validated {
         Ok(v) => v,
         Err(e) => return tool_text(e, true),
     };
@@ -556,6 +552,43 @@ pub(crate) async fn run(ctx: &Ctx, args: &Value) -> Value {
                        longer token), then an identifier-bounded, case-sensitive line scan of the \
                        stored text; not a call graph",
         });
+        if !verbose {
+            // rc.106: one string per line, and no fields that are zero,
+            // empty, or the same for every call.
+            let line = |v: &Value| {
+                let path = v["path"].as_str().unwrap_or("");
+                let n = v["line"].as_u64().unwrap_or(0);
+                let text = v["text"].as_str().unwrap_or("");
+                match (v.pointer("/enclosing/kind"), v.pointer("/enclosing/name")) {
+                    (Some(Value::String(k)), Some(Value::String(name))) => {
+                        json!(format!("{path}:{n} ({k} {name}) {text}"))
+                    }
+                    _ => json!(format!("{path}:{n} {text}")),
+                }
+            };
+            for key in ["references", "definitions"] {
+                let lines: Vec<Value> = out[key]
+                    .as_array()
+                    .map(|a| a.iter().map(line).collect())
+                    .unwrap_or_default();
+                out[key] = json!(lines);
+            }
+            if let Some(obj) = out.as_object_mut() {
+                for key in ["method", "scanned_files", "engine_files_matched", "size"] {
+                    obj.remove(key);
+                }
+                if from == 0 {
+                    obj.remove("from");
+                }
+                if obj.get("truncated") == Some(&json!(false)) {
+                    obj.remove("truncated");
+                }
+                if obj.get("unlocated_total") == Some(&json!(0)) {
+                    obj.remove("unlocated_total");
+                    obj.remove("unlocated");
+                }
+            }
+        }
         if from + page.len() < total {
             out["next_from"] = json!(from + page.len());
         }

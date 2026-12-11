@@ -32,8 +32,6 @@ curl localhost:9200/_xerj/sources/shop
 ```
 
 Agents use the MCP tool `xerj_sources` (`action`: list, status, connect, delete).
-It is listed when the server runs `xerj mcp --tools all` (or `XERJ_MCP_TOOLS=all`);
-the default `tools/list` leaves it out, and a call to it still works.
 
 Each table becomes one index, `src-<name>-<schema>-<table>` (change the prefix
 with `--index-prefix`). The document id is the primary key, so every change

@@ -9,25 +9,19 @@
 > the release binaries.
 
 The capabilities overview, one verified example per capability:
-[XERJ_QUERY_1_5.md](./XERJ_QUERY_1_5.md) for XERJ Query-1.5, the model of the
-rc.106 bundle, and [XERJ_QUERY_1.md](./XERJ_QUERY_1.md) for XERJ Query-1. This page
-is the contract.
+[XERJ_QUERY_1.md](./XERJ_QUERY_1.md). This page is the contract.
 
 What this file is: the request/response reference for the `/_facts` endpoints —
 the facts store, the exact executor, and the learned compiler the engine serves.
-Last updated: 2026-12-09 (rc.106). If this document and the engine
+Last updated: 2026-11-05 (rc.101). If this document and the engine
 disagree, the release binary wins (its facts handler and `xerj-serve` are
 not in this repository); the [CHANGELOG](../CHANGELOG.md) carries the
 release summary. Companion docs: [MODEL_BUNDLE.md](./MODEL_BUNDLE.md) (what the
 model directory is and how roles are served) and
 [MODEL_QUICKSTART.md](./MODEL_QUICKSTART.md) (get the model and serve it).
 
-`/_facts` is the surface of XERJ's facts model, the model that answers over a facts
-namespace: **XERJ Query-1.5** in the rc.106 bundle, **XERJ Query-1** in the
-rc.101-rc.105 bundles. The rc.106 binary serves either
-([MODEL_BUNDLE.md](./MODEL_BUNDLE.md)); requests are the same for both, and where a
-response differs this page says so ([Query-1.5 responses](#query-15-responses)).
-It is compiled into the default build from rc.101 and is **off until
+`/_facts` is the surface of **XERJ Query-1**, the model that answers over a facts
+namespace. It is compiled into the default build from rc.101 and is **off until
 the server is started with `--facts-model-dir <DIR>`** (`XERJ_FACTS_MODEL_DIR` is
 the environment equivalent; the flag wins when both are given). On a node started
 without it, every path and method under `/_facts` answers
@@ -100,7 +94,6 @@ Fact fields, every one required unless marked optional:
 | `fact_id` | non-empty string, unique in the namespace; a second write of the same id is `Fact identity cannot be overwritten` (correct a fact through `_world` `edits`, below) |
 | `subject`, `relation` | the key `_lookup` and the model match on — write them the way a question would name them (`"Ana Bel"`, `"start date"`) |
 | `subject_id` | optional for lookups, **required for counting**: one stable id per subject (`"emp:1"`), the same on every fact about that subject; a count over subjects that lack it is `INCOMPLETE` → `UNKNOWN` |
-| `scope` | optional, a non-empty string; `"default"` when absent. With `subject` and `relation` it makes the fact's key: two facts disagree (`CONFLICT`) only when the whole key matches, an edit can supersede only a fact of the same key (else `Supersession cannot retract a different fact key`), and `_lookup` reads one scope (its `scope`, default `"default"`). `_ask` takes no scope: a question over facts that differ only in scope is answered from one of them, not as a `CONFLICT`. An empty string is `Fact identifiers and writer version must be nonempty`. The evidence of an answer and `GET .../{fact_id}` show it |
 | `kind` | exactly one of `text`, `date`, `number`, `boolean`; anything else (`string`, `int`, `entity`, `bool`, …) is `Unsupported value kind` |
 | `value` | `text` / `number`: a non-empty **string** (`"170"`, not `170`); `date`: `YYYY-MM-DD` exactly (else `Dates must have exact YYYY-MM-DD precision`); `boolean`: JSON `true` / `false` |
 | `unit` | optional, `number` only (`"cm"`); a `boolean` fact takes no unit (`Boolean requires a bool and no unit`) |
@@ -112,8 +105,7 @@ that are not quotes of a stored document cannot be written: put the sentence in
 a document first, then quote it.
 
 `_world` additionally takes `base_documents` / `base_facts` and an `edits` array
-(`{"op": "correct", "doc": {...}, "fact": {...}, "supersedes": "<fact_id>"}`, where
-the new fact has the superseded one's `subject`, `relation` and `scope`, or
+(`{"op": "correct", "doc": {...}, "fact": {...}, "supersedes": "<fact_id>"}` or
 `{"op": "withdraw_document", "doc_id, "version"}`). A commit returns the new
 revision (`committed.to_rev`); `GET /_facts/{ns}` reports `revision` and
 `published_rev`. A batch over the node's configured
@@ -129,10 +121,10 @@ Request body:
 | `question` | yes | at most 4096 bytes |
 | `revision` | no | ask at a committed revision — see "Revision and phase" below |
 | `item_id` | no | at most 256 bytes; **salts manifest order only, it does not select a point in history** |
-| `linker` | no | one of: `casefold_v3` (Query-1; Query-1.5 accepts it and reads every fact, so it does not apply) |
-| `manifest` | no | one of: `relation_aware`, `reference` (Query-1; accepted and not applied by Query-1.5) |
-| `verify` | no | one of: `served` (default), `bindings`, `bindings_path`, `bindings_all`, `decline_v2`; under Query-1.5 the name is echoed in `verify.option` and the bundle's rule decides what is served |
-| `explain` | no | include extra per-step detail (Query-1.5: one record per decision, and the decline's inputs) |
+| `linker` | no | one of: `casefold_v3` |
+| `manifest` | no | one of: `relation_aware`, `reference` |
+| `verify` | no | one of: `served` (default), `bindings`, `bindings_path`, `bindings_all` |
+| `explain` | no | include extra per-step detail |
 | `wait_for_ms` | no | how long to wait for a projection that is rebuilding |
 | `timeout_ms` | no | this request's deadline; it can only shorten the node's |
 
@@ -190,62 +182,6 @@ not to be relied on.
 - A raw `UNKNOWN` / `CONFLICT` is a **factual** outcome, not an error. Every
   operational problem is an HTTP error instead (below).
 
-### Query-1.5 responses
-
-With a Query-1.5 role (the rc.106 bundle; `model.info.model_kind` is `"query15"`)
-the request is the same and the response keeps the fields above. What differs
-(checked with the rc.106 bundle):
-
-- **What is served.** Three copies of the model answer and vote; the bundle's
-  rule then decides. Under `q15_decline_v1` an `ANSWER` is served when the trained
-  decline's score `s` reaches `tau`; otherwise `final_status` is `UNKNOWN`,
-  `final_answer` null, `final_evidence_ids` `[]` and `reason_code` `DECLINED`.
-  When no two copies agree on an answer (or a `CONFLICT`) and none said `UNKNOWN`,
-  the answer is `UNKNOWN` with `reason_code` `NO_AGREEMENT`. Under both Query-1.5
-  rules a raw `UNKNOWN` or `CONFLICT` is served as itself with no answer, no
-  citations and `reason_code` `RAW_UNKNOWN` / `RAW_CONFLICT`, as Query-1 serves
-  them; under `q15_raw` an `ANSWER` is served as the program computed it.
-  `status`, `answer` and `evidence_ids` are always the program's own.
-- **`decline`** keeps the shape of Query-1's decline object and adds the score:
-
-  | field | meaning |
-  |---|---|
-  | `policy`, `stage` | `q15_decline_v1`, `trained head` |
-  | `accepted` | true when the answer is served |
-  | `p`, `s` | the score compared with `tau` |
-  | `p_head` | the trained decline's estimate that the program's answer is right |
-  | `p_role`, `role_logit` | a second check for comparison programs; null when the bundle's `mode` does not use it (the rc.106 bundle's `mode` is `head`) |
-  | `tau`, `mode`, `version` | the threshold (0.31299301981925964 in the rc.106 bundle), how the score is formed, and the decline's version |
-  | `reason_code`, `policy_code`, `detail` | why it was declined (`DECLINED`, `NO_AGREEMENT`, `RAW_UNKNOWN`, `RAW_CONFLICT`), or null; `detail` states the comparison with `tau` |
-  | `raw_status`, `raw_answer`, `raw_evidence_ids` | the program's own result before the decline |
-  | `final_status`, `final_answer`, `final_evidence_ids` | as at the top level |
-
-  With `explain: true` it also carries the inputs the decline read (`features`,
-  and `plan` / `comparison` when they apply). Query-1's repairs
-  (`decline.repair`, `D2R_REPAIRED`) are not part of Query-1.5.
-- **`ensemble`**: every copy's `seed`, `status`, `answer`, `evidence_ids`,
-  `program` (as text, `"LOOKUP -> Ana Bel | height | 170 cm"`) and `decisions`;
-  then `n_agree` (how many copies gave the served answer; 0 without agreement),
-  `n_same_program`, `group` (the agreeing seeds) and `from` (the copy whose
-  evidence and program are served). `timings_us.model` adds up the copies.
-- **`program`**: a `LOOKUP` pointer is a position in the namespace's entry table
-  (forward entries in fact-id order, then the inverse entries of text-valued
-  facts, marked `"in"`), not a position in a candidate listing; a `CHAIN` pointer
-  is a slot of the hop listing, as before. `trace[].fact_id` names the record
-  either way.
-- **`query15`**: `entries` (the entry table's size), `table` (`"cached"` when the
-  snapshot's table was already built), `table_ms`, `table_kb` and `lines_read`.
-  The table of a snapshot is built on the first ask after a write or a restart
-  and kept for up to 32 snapshots and 128 MiB (`XERJ_Q15_TABLE_CACHE`,
-  `XERJ_Q15_TABLE_CACHE_MB`); on a large namespace that first ask is slow
-  ([XERJ_QUERY_1_5.md](./XERJ_QUERY_1_5.md#what-it-does-not-do)).
-- **`linker`** reads `none` and **`question_used`** is the question as asked;
-  `linker` and `manifest` in the request do not apply. A `verify` name in the
-  request is echoed in `verify.option`, and `verify.rule` names the bundle's rule.
-- **`explain: true`** adds `explain`, one record per decision (`t`, `op`,
-  `op_probs`, `pointer`, `top`, `read`, `result`, ...), in place of Query-1's
-  per-step detail.
-
 ### The counting cascade
 
 When the question routes to counting, the answer is served only if **all** of
@@ -256,10 +192,8 @@ these hold; otherwise the fact path answers under `decline_v2` and `path` is
 2. its **hard checks** passed (`guard_v3`);
 3. the served counting model reported `status: "ANSWER"` with a non-empty
    `program_sha256`;
-4. under counting signal `A` (the rc.101 bundle), **only then** the partner model
-   runs, and the answer is served iff it produced the **same program hash**. Under
-   signal `H` (the rc.102-rc.106 bundles) the partner model does not run and
-   `partner_agreement` is `null`.
+4. **only then** the partner model runs, and the answer is served iff it produced
+   the **same program hash**.
 
 **What this means for facts you wrote yourself.** Counting engages only on facts that carry **`subject_id`**: a plain "how many
 <subjects> have <relation> <value>" compiles to a distinct count over
@@ -301,21 +235,18 @@ curl -s localhost:9200/_facts/team/_bulk -H 'content-type: application/json' -d 
           {"fact_id":"f2","subject":"Di Eve","subject_id":"emp:2","relation":"office","kind":"text","value":"Munich","doc_id":"d2","version":"v1","start":25,"end":31,"quote":"Munich"}]}'
 curl -s localhost:9200/_facts/team/_ask -H 'content-type: application/json' \
   -d '{"question":"How many people have office Berlin?"}' | jq '{path, final_status, final_answer, agree: .counting.partner_agreement}'
-# -> {"path": "counting", "final_status": "ANSWER", "final_answer": 2, "agree": null}
-#    (the rc.106 bundle; the rc.101 bundle, signal A, answered "agree": true)
+# -> {"path": "counting", "final_status": "ANSWER", "final_answer": 2, "agree": true}
 ```
 
 Without the three `subject_id` fields the same request answers
 `{"path": "facts", "final_status": "UNKNOWN"}` with
-`counting.status: "INCOMPLETE"` (measured on rc.101, and with the rc.106 bundle).
+`counting.status: "INCOMPLETE"` (measured on rc.101).
 
 The response carries a counting block recording `routed`, `hard_ok`, `status`,
 `program_sha256`, `partner_agreement` (true / false / null when the partner did
-not run), and `notes`. Under signal `A` a failed partner counts as no agreement —
-nothing is served from a single model — and `partner_agreement` tells you whether
-two independently-seeded models wrote the same program for this count. Under
-signal `H` a count is served on its hard checks, and `partner_agreement` is
-`null`.
+not run), and `notes`. A failed partner counts as no agreement — nothing is
+served from a single model. `partner_agreement` tells you whether two
+independently-seeded models wrote the same program for this count.
 
 ### Revision and phase — a serving-contract note
 
@@ -333,7 +264,7 @@ is correct behaviour, not a defect: name the revision.
 
 ## `GET /_facts` and `GET /_facts/{ns}`
 
-`GET /_facts` answers (rc.101, measured; the shape is the same on rc.106):
+`GET /_facts` answers (rc.101, measured):
 
 ```json
 {"namespaces": [...], "loaded": [...], "max_resident_namespaces": N, "evictions": N,
@@ -353,20 +284,15 @@ answers `503 MODEL_UNAVAILABLE` until the node restarts with a working
 `--facts-model-dir`).
 With `--facts-model-dir` the node starts loading the model in the background at
 boot (`XERJ_FACTS_PRELOAD`, on by default), so the first status calls say
-`not_loaded`: measured 3.5 s from boot to `loaded` on a laptop-class x86_64 with
-the rc.101 bundle.
+`not_loaded`: measured 3.5 s from boot to `loaded` on a laptop-class x86_64.
 Poll while the state is `not_loaded`, and stop on anything else: `unavailable`
 never becomes `loaded`. The loop in
 [MODEL_QUICKSTART.md](./MODEL_QUICKSTART.md) does this. Wait for `loaded`
 before timing anything. `XERJ_FACTS_PRELOAD=0` skips the
 preload: the state stays `not_loaded` until the first `_ask`, which then pays
-the load (3.4 s measured with the rc.101 bundle) and answers; later asks run at the
-usual latency.
+the load (3.4 s measured) and answers; later asks run at the usual latency.
 `model.counting.state` is `ready` when the bundle carries a healthy counting
-role; a plain facts export reports `COUNTING_OFF`. `model.info.model_kind` is
-`"query15"` for a Query-1.5 role and null for Query-1; a Query-1.5 role also
-reports its `ensemble` members and its `decline` (`format`, `version`, `mode`,
-`tau`).
+role; a plain facts export reports `COUNTING_OFF`.
 
 `ask_limits` mirrors the admission bounds (null = unbounded). The write-batch cap
 `limits.max_actions_per_bulk` is server configuration and is not reported here.
@@ -396,7 +322,7 @@ content fingerprint.
 | 404 | `index_not_found_exception` | `no facts namespace [x]`: `_ask` / `_lookup` on a namespace nothing was ever written to |
 
 **Two different `_ask` routes.** `POST /_facts/{ns}/_ask` is this API: a question
-over facts, answered by the facts model (XERJ Query-1.5 with the rc.106 bundle). `POST /_ask` (no `/_facts`) is the
+over facts, answered by XERJ Query-1. `POST /_ask` (no `/_facts`) is the
 rule-based query planner for `_search` (`{index, prompt}` in, a validated query
 DSL out); a free-text question sent there answers `422 unresolved_phrase`
 naming the phrase it could not ground. If you see `unresolved_phrase`, you called

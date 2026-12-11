@@ -50,7 +50,7 @@ use axum::routing::any;
 use axum::Router;
 use serde_json::{json, Value};
 
-use crate::{handle_message, rpc_error, tool_text, Ctx};
+use crate::{handle_message, rpc_error, tool_specs, tool_text, Ctx};
 
 /// Default listen address: loopback, so a plain `xerj mcp --http` is reachable
 /// from this machine only.
@@ -231,7 +231,7 @@ async fn handle_scoped(shared: &Shared, msg: Value) -> Option<Value> {
     match method {
         "tools/list" if !shared.opts.allow_writes => {
             let id = msg.get("id").cloned()?;
-            let tools: Vec<Value> = crate::served_tool_specs()
+            let tools: Vec<Value> = tool_specs()
                 .as_array()
                 .map(|all| {
                     all.iter()

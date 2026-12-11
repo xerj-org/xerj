@@ -384,21 +384,17 @@ RULES = [
                     r"\bconcept(?:ual)?\s+(?:search|match|similarity)\b|"
                     r"\bsearch by meaning\b|\bmeaning[- ]based\b)"),
         "requires": _NEURAL_QUALIFIER,
-        "reason": ("LEXICAL FEATURE HASHING has no model and no semantics, and it is what an index "
-                   "built before rc.106, an offline node, or XERJ_AUTO_NEURAL=0 runs (from rc.106 "
-                   "a new index gets the neural model only when the node can load it). "
-                   "Observed end-to-end on a lexical node: two documents indexed into a "
+        "reason": ("THE DEFAULT EMBEDDER IS LEXICAL FEATURE HASHING with no model and no semantics. "
+                   "Observed end-to-end on a default node: two documents indexed into a "
                    "`semantic_text` field, then `{\"query\":{\"semantic\":{\"field\":\"text\","
                    "\"query\":\"car\"}}}` ranked 1st 'a canine barked loudly' (0.5169) and 2nd "
-                   "'the automobile is red' (0.5000). The lexical embedder ranks an UNRELATED "
+                   "'the automobile is red' (0.5000). The default embedder ranks an UNRELATED "
                    "sentence above the exact synonym - on this probe it is anti-correlated, not "
-                   "weakly semantic. Neural is a downloaded MiniLM-class model on the CPU."),
+                   "weakly semantic. Neural is opt-in, downloaded, CPU-only and runs at ~15 docs/s."),
         "evidence": [RJ + ":29", LC + ":632", LC + ":277"],
-        "rewrite": ("'Semantic search when the index embeds with the neural model (from rc.106 "
-                    "the default for a new index when the node can load the downloaded MiniLM-class "
-                    "model; or `--embed-mode neural`). An older index or an offline node runs lexical "
-                    "feature hashing, which cannot connect synonyms.' Put the qualifier in the SAME "
-                    "paragraph as the claim."),
+        "rewrite": ("'Semantic search with `--embed-mode neural` (opt-in, downloaded MiniLM-class "
+                    "model, CPU-only). The default embedder is lexical feature hashing and cannot "
+                    "connect synonyms.' Put the qualifier in the SAME paragraph as the claim."),
     },
     {
         "id": "FC-MEANING",
@@ -411,21 +407,20 @@ RULES = [
                     r"knows what you mean|grasp(?:s)? the meaning|"
                     r"understand(?:s)? natural language|figures out what you meant)"),
         "requires": _NEURAL_QUALIFIER,
-        "reason": ("Same probe as FC-SEMANTIC: on the lexical feature-hashing embedder, "
+        "reason": ("Same probe as FC-SEMANTIC: on the default lexical feature-hashing embedder, "
                    "the query 'car' ranked 'a canine barked loudly' ABOVE 'the automobile is red'. "
                    "'Understands the meaning' is not a softer version of the semantic claim - it is "
-                   "a stronger one, and it is false on a lexical index."),
+                   "a stronger one, and it is false by default."),
         "evidence": [RJ + ":29", LC + ":632"],
-        "rewrite": ("'XERJ ranks with BM25, plus vectors from the index's embedder: lexical feature "
-                    "hashing on an older index or an offline node, the neural model on a new index "
-                    "from rc.106 (or `--embed-mode neural`).' Never claim comprehension."),
+        "rewrite": ("'XERJ matches your query lexically by default (BM25 plus feature-hashed "
+                    "vectors). Run with `--embed-mode neural` to get a real embedding model.' "
+                    "Never claim comprehension."),
     },
     {
         "id": "FC-EMBED-DEFAULT",
-        "title": "Embeddings / vectors mentioned without the embedder disclosure",
-        "intent": "standing rule 4 - which embedder runs (lexical feature hashing or the neural "
-                  "model) must appear in any article that mentions semantic search, embeddings "
-                  "or vectors",
+        "title": "Embeddings / vectors mentioned without the lexical-default disclosure",
+        "intent": "standing rule 4 - 'lexical by default; neural is opt-in' must appear in any "
+                  "article that mentions semantic search, embeddings or vectors",
         "sev": WARN,
         "kind": "pattern",
         "scope": "document",
@@ -433,13 +428,10 @@ RULES = [
                    r"\bvector search\b|\bhybrid search\b|\bsemantic\w*\b)",
         "requires": _NEURAL_QUALIFIER,
         "reason": "Standing rule 4 of the ledger: \"'Lexical by default; neural is opt-in' appears "
-                  "in any article that mentions semantic search, embeddings, or vectors.\" From "
-                  "rc.106 the disclosure is which embedder an index runs, since the default "
-                  "changed for new indexes.",
+                  "in any article that mentions semantic search, embeddings, or vectors.\"",
         "evidence": [LC + ":650", LC + ":632"],
-        "rewrite": "Add one sentence: 'From rc.106 a new XERJ index embeds with the built-in "
-                   "neural model when the node can load it; an older index or an offline node "
-                   "uses lexical feature hashing.'",
+        "rewrite": "Add one sentence: 'XERJ's default embedder is lexical feature hashing; the "
+                   "neural embedder is opt-in via `--embed-mode neural`.'",
     },
     {
         "id": "FC-SEMANTIC-MATCH",
@@ -1093,7 +1085,7 @@ RULES = [
                    "single C++ daemon with no JVM. OpenSearch, Vespa, Qdrant, Milvus, Weaviate, "
                    "LanceDB and Bleve also ship rank fusion. XERJ additionally LOSES to Manticore "
                    "on neural breadth: Manticore ships Qwen/Llama/Mistral/Gemma-class models; "
-                   "XERJ's neural path is MiniLM-class, and an index built before rc.106 is lexical."),
+                   "XERJ's neural path is MiniLM-class and its default is lexical."),
         "evidence": [RC + ":146", RC + ":161"],
         "rewrite": ("'Like Manticore Search, XERJ ships embeddings and RRF fusion in one binary "
                     "with no JVM and no external service. What XERJ adds is a published, "

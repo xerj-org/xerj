@@ -2,7 +2,7 @@
   "tools": [
     {
       "name": "xerj_def",
-      "description": "Go to definition: a symbol name in, where it is declared out, as `path:line [kind]` with the declaration, each file once (other lines of that file follow as `also`). Use instead of grep for \"where is X defined\": it ranks the declaration above the call sites. Searches local autoindexed data, like `xerj def`. Lexical ranking, not neural: shares the CLI's mapping-aware query, preferred-kind and public-declaration ranking, location deduplication and bounded candidate window. The answer is compact text; a stale index adds one `stale index` line with the reindex command. `format: \"json\"` returns ES JSON instead, and the rest of this description is about that JSON: declarations in hits.hits[]._source.code and locations in ax_path/path plus line/start_line (page/cell for documents); older file-level hits may carry fields._passage instead. hits.total counts engine matches before deduplication. No match is a successful empty hits list. Unlike xerj_hub_def, this queries the configured node, not a Hub pack. Optional max_tokens caps the response; see its tokenizer and locator-only rule. If this prefix was autoindexed from a folder on this machine and a file there is newer than the last run, or an indexed file has been removed, the response adds `_xerj.hints` code `index_stale` with the last index time and a reindex command, the same check as xerj_search. On such a stale prefix, hits whose file changed are re-read: a moved declaration gets its current line with `reanchored: true` and `indexed_line`, a removed one is dropped, and when no hit is an exact-name definition the changed code files are parsed read-only and matches come back with `unindexed: true`. A hit that names the symbol only inside a string or list is ranked last with `reference: true`.",
+      "description": "Find a symbol's definition in autoindexed data, like `xerj def`: lexical ranking (not neural) with kind and public-declaration preferences. Default reply: one entry per file with `loc` (path:line), `def` (kind name) and the declaration lines; `verbose: true` returns the engine JSON. No match is an empty list. If the autoindexed folder changed since the last run, hint `index_stale` says so and changed files are re-read: a moved declaration carries `reanchored: true`, one parsed from an unindexed file `unindexed: true`, and a name found only inside a string `reference: true`.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -13,48 +13,36 @@
           },
           "prefix": {
             "type": "string",
-            "description": "Autoindex prefix: project searches project-*. Trimmed, must not be empty. Cannot be combined with index. Defaults to ax when neither scope is given."
+            "description": "Autoindex prefix: project searches project-*. Not with index. Default ax."
           },
           "index": {
             "type": "string",
-            "description": "Explicit index name or pattern instead of prefix, as in xerj_search. Must not be blank."
+            "description": "Index name or pattern instead of prefix."
           },
           "kind": {
             "type": "string",
-            "description": "Symbol kind, e.g. function, struct or class. Like the CLI, ignored when no index maps kind or any maps it as numeric."
+            "description": "Symbol kind, e.g. function, struct, class."
           },
           "lang": {
             "type": "string",
-            "description": "Language, e.g. rust or python. Like the CLI, ignored when no index maps language or any maps it as numeric."
+            "description": "Language, e.g. rust, python."
           },
           "k": {
             "type": "integer",
             "minimum": 1,
             "maximum": 50,
             "default": 5,
-            "description": "Maximum unique definitions to return (1..=50, default 5)."
+            "description": "Maximum unique definitions (default 5)."
           },
-          "full": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 20000,
-            "description": "Characters of each passage in a text answer (default 400; 0 = locators only). Raise it instead of reading the file."
-          },
-          "format": {
-            "type": "string",
-            "enum": [
-              "compact",
-              "meatl",
-              "meatl_passage",
-              "json"
-            ],
-            "description": "Shape of the answer. compact (default for a plain query): `─── path:line [kind]` and a short passage per file, each file once. meatl: one `@ok f=path:line kind=..` line per file. meatl_passage: those lines with the passage in p=\"..\", so no second read is needed. json: the raw response (`xerj def --json`). MEATL grammar: tools/xerj-code/MEATL.md."
+          "verbose": {
+            "type": "boolean",
+            "description": "Default false: one entry per file with `loc` (path:line) and a short numbered snippet. true returns the full engine response (all hits, `_source`, `_passage` offsets, scores)."
           },
           "max_tokens": {
             "type": "integer",
             "minimum": 32,
-            "default": 1000,
-            "description": "Token budget for the successful payload. A token is counted as UTF-8 bytes / 4, rounded up (an estimate of model tokens, not a tokenizer): every key, quote and bracket counts. Errors are outside the budget and are never truncated. A text answer shrinks its passages to fit before it drops a file. With format json the default is 4000. JSON responses dedupe overlapping file:line passages first (higher-ranked wins); hits that no longer fit are listed as LOCATORS ONLY (file:line, index/id) rather than dropped, and the response's `_token_budget` block accounts for every hit: kept, locator-only, deduped, dropped. Minimum 32; when omitted the budget is 1000. Pass a larger integer to request more."
+            "default": 8000,
+            "description": "Word budget for the successful search payload, counted with XERJ's StandardTokenizer (UAX #29 word boundaries) (a deterministic proxy, not BPE). Default 8000, minimum 32. Errors and staleness hints are outside this budget. Hits that do not fit come back as LOCATORS ONLY, and `_token_budget` (or `more`) accounts for them."
           }
         },
         "required": [
@@ -64,7 +52,7 @@
     },
     {
       "name": "xerj_references",
-      "description": "Every indexed line that names an exact identifier, excluding its definitions: path, line, the line's text and the enclosing symbol (narrowest declaration around it). Use it for \"where is X used / who calls X\" after xerj_def found the definition. Lexical, not a call graph: finds the files whose text holds `symbol` as a phrase, then scans each file's stored text for it with identifier boundaries, case-sensitive. Comments and strings count; calls through an alias do not; same-named symbols are not told apart. Lines that declare `symbol` (from the file's symbol catalogue) come back in `definitions`, not `references`. A mention inside a section of a long text file that the index stores without a line number comes back in `unlocated` (path, section, text; first 50, counted in `unlocated_total`), never with a guessed line. `total` counts every located reference line; `references` is the page `from`..`from+size`, sorted by path then line. `truncated: true` means more than 2000 matching files and the scan stopped. Indices that map neither `body` nor `text` are skipped. Optional max_tokens trims the page from its end and says so in `budget`.",
+      "description": "Every indexed line that names an exact identifier, minus its definitions, as `path:line (enclosing symbol) text`, sorted by path then line. Use it after xerj_def for \"who uses X\". Lexical, not a call graph: an identifier-bounded, case-sensitive scan of the stored text; comments and strings count, aliases do not. Declarations come back in `definitions`, mentions with no stored line in `unlocated` (never a guessed line). `total` counts located lines; `from`/`size` page them; `truncated: true` means the 2000-file scan cap stopped it. `verbose: true` returns objects with every field. max_tokens trims the page from its end and says so in `budget`.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -75,7 +63,7 @@
           },
           "prefix": {
             "type": "string",
-            "description": "Autoindex prefix: project searches project-*. Cannot be combined with index. Defaults to ax when neither scope is given."
+            "description": "Autoindex prefix: project searches project-*. Cannot be combined with a non-empty index. Defaults to ax when neither scope is given."
           },
           "index": {
             "type": "string",
@@ -94,11 +82,15 @@
             "default": 50,
             "description": "References per page (1..=500, default 50)."
           },
+          "verbose": {
+            "type": "boolean",
+            "description": "Default false: one entry per file with `loc` (path:line) and a short numbered snippet. true returns the full engine response (all hits, `_source`, `_passage` offsets, scores)."
+          },
           "max_tokens": {
             "type": "integer",
             "minimum": 32,
-            "default": 4000,
-            "description": "Token budget for the successful JSON result. A token is counted as UTF-8 bytes / 4, rounded up (an estimate of model tokens, not a tokenizer). References are dropped from the end of the page until it fits; `budget.trimmed` says how many and `next_from` continues there. Totals, definitions and unlocated counts are kept. Minimum 32; when omitted the budget is 4000."
+            "default": 8000,
+            "description": "Word budget for the successful JSON result, counted with XERJ's StandardTokenizer (UAX #29 word boundaries). References are dropped from the end of the page until it fits; `budget.trimmed` says how many and `next_from` continues there. Totals, definitions and unlocated counts are kept. Minimum 32; when omitted the budget is 8000 UAX #29 words. Not a byte cap or a model-token count."
           }
         },
         "required": [
@@ -108,7 +100,7 @@
     },
     {
       "name": "xerj_batch_search",
-      "description": "Search 1..50 IDs or questions in one call, in input order. Shares the CLI xerj batch-search adapter. Each result has its zero-based position, optional caller key, and status hits, abstain (only a complete empty search), or error. Hits carry citations: index/id plus file/line or record locator when available. This retrieves evidence, not generated answers or calibrated confidence. Use identifier plus an explicitly keyword-mapped field for exact IDs; query takes plain text or an ES query clause. One bad item never discards its siblings; identical inputs remain separate. The batch shares one 25 s time budget; an item it does not reach fails alone as search_incomplete. Uses one _msearch request, plus at most one mapping read; a response over 32 MiB is retried in halves, and an item still over it alone fails alone. Omitted or null max_tokens defaults to 4000 and caps the entire successful JSON response, a token counted as 4 UTF-8 bytes (an estimate of model tokens, not a tokenizer). Budgeting removes raw hit bodies, then extra hits, retaining each item's status and at least one citation per matched item. If that minimum cannot fit, returns an actionable tool error, never truncated JSON or a false abstention. Errors are not truncated.",
+      "description": "Run 1..50 identifier lookups or questions in one call (one _msearch), results in input order. Each result has its position, optional key, and status hits, abstain (an empty search) or error. Default hits are compact: `loc` (path:line) and a numbered snippet, one per file; `verbose: true` returns each hit's citation and raw hit. Exact IDs: identifier plus a keyword-mapped field. One bad item never fails its siblings; the batch shares one 25 s budget and an item it does not reach fails alone as search_incomplete. max_tokens (default 8000 UAX #29 words) caps the whole response and keeps every item's status.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -179,13 +171,17 @@
           },
           "include_vectors": {
             "type": "boolean",
-            "description": "Return embedding vectors (dense_vector and semantic_text embedding arrays) in `_source`. Default false: they are dropped from every hit and `_xerj.hints` code `vectors_omitted` names the fields."
+            "description": "Return embedding vectors in `_source`. Default false: dropped, and hint `vectors_omitted` names the fields."
+          },
+          "verbose": {
+            "type": "boolean",
+            "description": "Default false: one entry per file with `loc` (path:line) and a short numbered snippet. true returns the full engine response (all hits, `_source`, `_passage` offsets, scores)."
           },
           "max_tokens": {
             "type": "integer",
             "minimum": 32,
-            "default": 4000,
-            "description": "Whole-response budget; a token is counted as UTF-8 bytes / 4, rounded up (an estimate of model tokens, not a tokenizer); minimum 32. Omitted or null defaults to 4000; pass a larger integer for more. A successful response NEVER exceeds it. Preserves ordered item outcomes and at least one citation per matched item, removing raw bodies first. Refuses if that minimum cannot fit; split the batch or increase the budget. Errors are outside this budget."
+            "default": 8000,
+            "description": "Whole-response budget counted with XERJ's StandardTokenizer (UAX #29 word boundaries) (not BPE or a byte cap); minimum 32. Omitted or null defaults to 8000 words; pass a larger integer for more. A successful response NEVER exceeds it. Preserves ordered item outcomes and at least one citation per matched item, removing raw bodies first. Refuses if that minimum cannot fit; split the batch or increase the budget. Errors are outside this budget."
           }
         },
         "required": [
@@ -195,45 +191,29 @@
     },
     {
       "name": "xerj_search",
-      "description": "Use instead of grep when you know what the code does but not the exact string or file: plain words in, the 5 best files out as `path:line [kind]` with the matching lines, each file once. For an exact string or a regex, grep is fine. Ranking is BM25 (the words you type, not their meaning) unless the indexes searched embed with a trained model (neural or proxy): then a sentence-shaped query also runs a semantic kNN leg fused with BM25 by RRF, and the answer's count line says `ranked by bm25 + semantic`. Files a literal search of the query's words finds on disk join the page (tagged `[on disk]` when the index did not rank them). Pass `prefix` (a `xerj search --prefix` value, resolved by that command) or `index` (a name or pattern) — not both; with neither, searches `ax-*`. Pass `query` as a PLAIN STRING for the definition-first code search (ranks the file that defines a symbol above files that merely mention it — the right default for code): the answer is compact text, and a stale index adds one `stale index` line with the reindex command. `format: \"json\"` returns the engine's response instead (POST /{index}/_search); the rest of this description is about that JSON. Pass `query_dsl` (an ES query-DSL object, e.g. {\"term\":{\"status\":\"open\"}}, or a bool clause) for structured queries: those answer in JSON. Omit both for match_all. Optional `rerank` adds a second stage that re-judges the top hits with an external relevance model — read that argument's description before using it: it needs a provider the operator configured, and it sends document text off the machine. Optional `judge` re-judges the returned hits LOCALLY (zero tokens, nothing leaves the node) and adds a `_p_relevant` probability per hit — see that argument's description for its honest ceiling. Each hit carries `match_line` when a query term sits in the passage: the absolute 1-based source line of the best-scoring match (a tie takes the earliest line), and `match_lines` for every matched line (capped). Cite `path:match_line`. Both are omitted when no term is located or the passage start line is unknown. `start_line` remains the passage start. Pass `max_tokens` to override the default budget (see that argument for how a token is counted, exceptions and the locator-only rule). If this prefix was autoindexed from a folder on this machine and a file there is newer than the last run, or an indexed file has been removed, the response adds `_xerj.hints` code `index_stale` with the last index time and a reindex command. Hits are returned with that hint. The check stats at most 4096 entries, stops after 100ms, and skips hidden and ignored paths. The response's `_xerj.embed_mode` names the embedder the searched indexes run (an index keeps the one it was built with: `neural` for a new index on an rc.106 node that loaded its model, else `lexical` feature hashing); a natural-language query on lexical indexes adds `_xerj.hints` code `lexical_embedder` (words match, not meaning).",
+      "description": "Search a XERJ index (POST /{index}/_search). A plain-string `query` runs the definition-first code search and returns one entry per file, ranked: `loc` (path:match_line), `lines` (numbered `N: text` lines read from the index), `def` for a definition, `also` for other matched lines of that file. For the first three files `lines` holds answer-ready lines: in code, the declaration and best-matching lines of the definitions that contain the query's words (up to 8, 4, 3 definitions); in prose, short windows (4, 3, 2). Entries 4-5 keep a short snippet; later ones only their cited line. Verify with Read before relying on a line. `size` counts files (default 10), like `xerj search -k`. match_line is the best-matching source line and match_lines (verbose) lists every matched line; both are omitted when no term is located. When the node's embedder is a real model (neural or proxy), a sentence-like query also runs semantic kNN over the semantic_text fields and both rankings are fused by RRF; `search` says what ran and `mode` overrides it. `query_dsl` takes an ES query object and returns the engine response; `verbose: true` does the same for a plain string. Scope: `prefix` or `index`, default `ax-*`. If the autoindexed folder on this machine changed since the last run, hint `index_stale` gives a reindex command (the check stats at most 4096 entries within 100ms).",
       "inputSchema": {
         "type": "object",
         "properties": {
           "index": {
             "type": "string",
-            "description": "Index name or pattern to search. Defaults to `ax-*` — the prefix `xerj autoindex` writes — so the common case needs no argument. Pass an explicit name to search anything else. Cannot be combined with `prefix`. Never DELETE an index you did not create in this session. A shared default prefix is not a reason to delete one: use `xerj autoindex remove --prefix <name>` (MCP tool `xerj_autoindex_remove` is the same operation). It lists the indices, catalog rows, doc counts and sizes, deletes nothing without confirmation, and never removes another folder under that prefix."
+            "description": "Index name or pattern, default `ax-*` (what `xerj autoindex` writes). Not with `prefix`. Never DELETE an index you did not create in this session; `xerj_autoindex_remove` (`xerj autoindex remove --prefix <name>`) lists what it would remove and deletes nothing without confirmation."
           },
           "prefix": {
             "type": "string",
-            "description": "Autoindex prefix, resolved by the same function as `xerj search --prefix` and `xerj autoindex --prefix`: lower-case [a-z0-9] runs joined by '-', so `project` searches `project-*` and `My_Proj` searches `my-proj-*`. A trailing `-*` is dropped. Whitespace is trimmed. An empty prefix, a prefix with no [a-z0-9] character, or a prefix that cannot name an index is an error before any request. Cannot be combined with a non-empty `index`. With neither argument, searches `ax-*` (the CLI default when `--prefix` is omitted)."
+            "description": "Autoindex prefix as `xerj search --prefix` reads it: `project` searches `project-*`. Not with `index`."
           },
           "query": {
             "type": "string",
-            "description": "What to search for, in plain words — the definition-first code search `xerj search` runs. Use `query_dsl` for a structured clause. Omit both for legacy match_all browsing; explicit query_dsl: {match_all: {}} is clearer. A string that is a JSON object (\"{\\\"match_all\\\":{}}\") is read as query DSL, and `_xerj.hints` says so."
+            "description": "Plain words or a question. A string holding a JSON object is read as query DSL."
           },
           "query_dsl": {
             "type": "object",
-            "description": "An Elasticsearch query-DSL clause, used INSTEAD of `query` when the search needs structure plain words cannot express — a `filter`, a `bool`, a `knn`, a field-scoped `match`, an explicit `match_all`. Cannot be combined with `query`. The engine's own order is kept."
+            "description": "An ES query-DSL clause (bool, filter, knn, match_all...) instead of `query`. Engine order kept."
           },
           "size": {
             "type": "integer",
-            "description": "Max files in a text answer (default 5), max hits in a JSON response (default engine value)."
-          },
-          "full": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 20000,
-            "description": "Characters of each passage in a text answer (default 400; 0 = locators only). Raise it instead of reading the file."
-          },
-          "format": {
-            "type": "string",
-            "enum": [
-              "compact",
-              "meatl",
-              "meatl_passage",
-              "json"
-            ],
-            "description": "Shape of the answer. compact (default for a plain query): `─── path:line [kind]` and a short passage per file, each file once. meatl: one `@ok f=path:line kind=..` line per file. meatl_passage: those lines with the passage in p=\"..\", so no second read is needed. json: the raw response (default for `query_dsl` and for match_all). MEATL grammar: tools/xerj-code/MEATL.md."
+            "description": "Max entries; a compact (plain-string) reply counts files, as `xerj search -k` does. Default 10."
           },
           "from": {
             "type": "integer",
@@ -245,10 +225,6 @@
           "_source": {
             "description": "Source filtering (bool, field, or {includes,excludes})."
           },
-          "include_vectors": {
-            "type": "boolean",
-            "description": "Return embedding vectors (dense_vector and semantic_text embedding arrays) in `_source`. Default false: they are dropped from every hit and `_xerj.hints` code `vectors_omitted` names the fields."
-          },
           "mode": {
             "type": "string",
             "enum": [
@@ -256,34 +232,42 @@
               "bm25",
               "hybrid"
             ],
-            "description": "Plain-string queries only. auto (default): BM25 + semantic kNN fused by RRF when the searched indexes embed with a real model (neural/proxy) and the query reads as a sentence; BM25 for identifiers or lexical indexes. bm25: lexical only. hybrid: always add the semantic leg."
+            "description": "Plain-string queries only. auto (default): BM25 + semantic kNN fused by RRF when the node embeds with a real model (neural/proxy) and the query reads as a sentence; BM25 for identifiers or the lexical embedder. bm25: lexical only. hybrid: always add the semantic leg."
+          },
+          "verbose": {
+            "type": "boolean",
+            "description": "Default false: one entry per file with `loc` (path:line) and a short numbered snippet. true returns the full engine response (all hits, `_source`, `_passage` offsets, scores)."
+          },
+          "include_vectors": {
+            "type": "boolean",
+            "description": "Return embedding vectors in `_source`. Default false: dropped, and hint `vectors_omitted` names the fields."
           },
           "rerank": {
             "type": [
               "object",
               "boolean"
             ],
-            "description": "Optional second-stage reranking. XERJ sends the text of the top `window` hits plus the question to an external relevance model, which returns a calibrated probability (0..1) per document. Hits are reordered by it, that probability REPLACES `_score`, and `min_score` prunes by it — an absolute relevance cut, which a BM25 score cannot give you. WORTH IT WHEN: a natural-language question over prose where the right document is probably in the top 30 but not at the top; or you need a yes/no relevance threshold rather than a relative rank. NOT WORTH IT FOR: exact identifier or symbol lookups (the first stage already ranks the definition first), filters, sorted or aggregation-only requests — it adds a paid network round-trip per search. NEEDS A CONFIGURED PROVIDER: the node's operator must have set a provider key (`[rerank] api_key` or TYPESAFE_API_KEY). You cannot supply one in this call. Without it the search fails with HTTP 503 `rerank_exception`; do not retry, repeat the search without `rerank`. HTTP 403 means the operator disabled it. PRIVACY: this is the only search-time feature that sends document text off the node. Proxy embeddings (`[embedding] default_endpoint`) and the WAL tap also send text off the node when an operator configures them, so never tell a user that nothing else leaves the machine — do not use rerank on data that must stay local unless the user has agreed. Only fields the response returns are sent, so `_source` filtering also limits what leaves. Pass true or {} for defaults, or an object with: `query` (string): the natural-language question to judge documents against. Filled in for you when the tool's `query` is a plain string (that mode also returns the matching passage, which leads the text the judge reads); REQUIRED when the tool's `query` is a `bool`, a `knn`, or anything else with no single question in it (the node refuses rather than guess). `window` (int, default 30, max 300): how many top hits are judged — every one is a paid judgement; `from`+`size` must fit inside it. `min_score` (0..1): drop hits judged below this probability. `fields` (string[]): which returned fields to send; default is every returned string field. `instructions` (string): override what \"relevant\" means for this corpus. `timeout_ms` (int, default 10000). `model` (string). `provider` (string, default \"jev\"): \"cohere\" uses Cohere Rerank when the operator set `[rerank.cohere] api_key` or COHERE_API_KEY (models rerank-v5.0-fast, rerank-v5.0-pro, rerank-v3.5; `instructions` and `min_score` are refused with it). Cannot be combined with `sort`. READ THE RESPONSE'S `_rerank` BLOCK: `applied: true` means the order is the judge's and every `_score` is a probability or null (a hit with no verdict, counted in `unjudged`, sorts last); `applied: false` means the provider missed the deadline or answered nothing usable, and you are looking at the engine's own order with engine scores, stated in `reason`."
+            "description": "Optional second stage: an EXTERNAL relevance model re-judges the top `window` hits; its 0..1 probability replaces `_score` and `min_score` cuts by it. WORTH IT WHEN the right prose answer is in the top 30 but not first, or you need an absolute relevance cut. NOT WORTH IT FOR identifier lookups, filters, sorted or aggregation requests (a paid round-trip per search). NEEDS A CONFIGURED PROVIDER: the operator sets `[rerank] api_key` or TYPESAFE_API_KEY; without one the search fails with HTTP 503 `rerank_exception` (repeat it without `rerank`, do not retry); 403 means disabled. PRIVACY: rerank is the only search-time feature that sends document text off the node (the returned fields of the judged hits). Proxy embeddings (`[embedding] default_endpoint`) and the WAL tap also send text when configured, so never tell a user that nothing else leaves the machine. Pass true or {} for defaults, or {`query` (string): the question, filled in from a plain-string `query`, REQUIRED for a DSL query; `window` (default 30, max 300), `min_score`, `fields`, `instructions`, `timeout_ms` (default 10000), `model`, `provider` (\"jev\" default or \"cohere\")}. Not with `sort`. Read `_rerank`: `applied: false` means engine order and scores, with `reason`."
           },
           "judge": {
             "type": [
               "object",
               "boolean"
             ],
-            "description": "Optional LOCAL judging of the returned hits — the zero-token second stage. The node re-scores every hit it was about to return, in process, against the question: no provider, no API key, no network call, and NO document text leaves the machine (unlike `rerank`). Each judged hit carries `_p_relevant`, a 0..1 relevance probability on an absolute scale — the engine's `_score` stays untouched beside it — and hits are reordered by it. `min_p` (0..1) drops hits judged below the probability and counts them in the response's `judged` block (`{kept, dropped}`): an absolute relevance cut you can threshold, which a BM25 score cannot give you. USE IT WHEN: you want a per-hit relevance number or a keep/drop cut on every search without cost, or the data must stay on the node. HONEST CEILING: with no local model armed the judge is a deterministic lexical scorer — it re-reads the same words the first stage read, with page-local statistics, and has NO semantic signal. The response's `judged.scorer` says which judge judged (`lexical` or `model`); read it before treating `_p_relevant` as understanding. Prefer `rerank` (paid, egress) when semantic judgement is worth the cost. Pass true or {} for defaults, or an object with: `query` (string): the natural-language question to judge documents against. Filled in for you when the tool's `query` is a plain string; REQUIRED when the tool's `query` is a `bool`, a `knn`, or anything else with no single question in it (the node refuses rather than guess). `min_p` (0..1): drop hits judged below this probability. Cannot be combined with `sort`. READ THE RESPONSE'S `judged` BLOCK: `scorer` names the judge, `kept`/`dropped` count the page, `unjudged` counts hits with no text to judge (they carry no `_p_relevant` and sort last)."
+            "description": "Optional LOCAL judging, the zero-token second stage: the node re-scores the hits it returns, in process, and NO document text leaves the machine (unlike `rerank`). Each hit gets `_p_relevant` (0..1) and hits are reordered by it; `_score` is kept. `min_p` drops hits below it, counted in the `judged` block (kept, dropped, unjudged). HONEST CEILING: without a local model the judge is a lexical scorer with no semantic signal; `judged.scorer` says `lexical` or `model`. Pass true or {} for defaults, or {`query` (string): the question, filled in from a plain-string `query`, REQUIRED for a DSL query; `min_p`}. Not with `sort`."
           },
           "max_tokens": {
             "type": "integer",
             "minimum": 32,
-            "default": 1000,
-            "description": "Token budget for the successful payload. A token is counted as UTF-8 bytes / 4, rounded up (an estimate of model tokens, not a tokenizer): every key, quote and bracket counts. Errors are outside the budget and are never truncated. A text answer shrinks its passages to fit before it drops a file. With format json the default is 4000. JSON responses dedupe overlapping file:line passages first (higher-ranked wins); hits that no longer fit are listed as LOCATORS ONLY (file:line, index/id) rather than dropped, and the response's `_token_budget` block accounts for every hit: kept, locator-only, deduped, dropped. Minimum 32; when omitted the budget is 1000. Pass a larger integer to request more."
+            "default": 8000,
+            "description": "Word budget for the successful search payload, counted with XERJ's StandardTokenizer (UAX #29 word boundaries) (a deterministic proxy, not BPE). Default 8000, minimum 32. Errors and staleness hints are outside this budget. Hits that do not fit come back as LOCATORS ONLY, and `_token_budget` (or `more`) accounts for them."
           }
         }
       }
     },
     {
       "name": "xerj_semantic_search",
-      "description": "Meaning-based search over a `semantic_text` field. The query text is embedded SERVER-SIDE by the index's own embedder (no external API key; see `_xerj.embed_mode` below), then matched by vector similarity. Proxies POST /{index}/_search with {\"query\":{\"semantic\":{...}}}. The response's `_xerj.embed_mode` names the embedder the searched indexes run (an index keeps the one it was built with: `neural` for a new index on an rc.106 node that loaded its model, else `lexical` feature hashing); a natural-language query on lexical indexes adds `_xerj.hints` code `lexical_embedder` (words match, not meaning). Pass `max_tokens` to override the default budget (see that argument for how a token is counted, exceptions and the locator-only rule).",
+      "description": "kNN search over a `semantic_text` field; the node embeds the query (no API key). `_xerj.embed_mode` names the embedder: `lexical` feature hashing (the default: words match, not meaning, and a natural-language query adds hint `lexical_embedder`) or a model such as `neural`.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -311,13 +295,13 @@
           },
           "include_vectors": {
             "type": "boolean",
-            "description": "Return embedding vectors (dense_vector and semantic_text embedding arrays) in `_source`. Default false: they are dropped from every hit and `_xerj.hints` code `vectors_omitted` names the fields."
+            "description": "Return embedding vectors in `_source`. Default false: dropped, and hint `vectors_omitted` names the fields."
           },
           "max_tokens": {
             "type": "integer",
             "minimum": 32,
-            "default": 4000,
-            "description": "Token budget for the successful payload. A token is counted as UTF-8 bytes / 4, rounded up (an estimate of model tokens, not a tokenizer): every key, quote and bracket counts. Errors are outside the budget and are never truncated. JSON responses dedupe overlapping file:line passages first (higher-ranked wins); hits that no longer fit are listed as LOCATORS ONLY (file:line, index/id) rather than dropped, and the response's `_token_budget` block accounts for every hit: kept, locator-only, deduped, dropped. Minimum 32; when omitted the budget is 4000. Pass a larger integer to request more."
+            "default": 8000,
+            "description": "Word budget for the successful search payload, counted with XERJ's StandardTokenizer (UAX #29 word boundaries) (a deterministic proxy, not BPE). Default 8000, minimum 32. Errors and staleness hints are outside this budget. Hits that do not fit come back as LOCATORS ONLY, and `_token_budget` (or `more`) accounts for them."
           }
         },
         "required": [
@@ -329,7 +313,7 @@
     },
     {
       "name": "xerj_vector_search",
-      "description": "K-nearest-neighbour search over a `dense_vector` field, given a caller-supplied query vector. NOTE: unfiltered kNN is HNSW-served (approximate) with exact rescoring — measured recall@10 1.00 on the official bench query; num_candidates sets the beam width (floored at 800). Filtered kNN, non-cosine metrics, SQ8 fields, and small indexes run an exact brute-force scan. Proxies POST /{index}/_search with a top-level {\"knn\":{...}}. Pass `max_tokens` to override the default budget (see that argument for how a token is counted, exceptions and the locator-only rule).",
+      "description": "K-nearest-neighbour search over a `dense_vector` field, given a caller-supplied query vector. NOTE: unfiltered kNN is HNSW-served (approximate) with exact rescoring — measured recall@10 1.00 on the official bench query; num_candidates sets the beam width (floored at 800). Filtered kNN, non-cosine metrics, SQ8 fields, and small indexes run an exact brute-force scan. Proxies POST /{index}/_search with a top-level {\"knn\":{...}}. Pass `max_tokens` to override the default word budget (see that argument for the tokenizer, exceptions and locator-only rule).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -364,13 +348,13 @@
           },
           "include_vectors": {
             "type": "boolean",
-            "description": "Return embedding vectors (dense_vector and semantic_text embedding arrays) in `_source`. Default false: they are dropped from every hit and `_xerj.hints` code `vectors_omitted` names the fields."
+            "description": "Return embedding vectors in `_source`. Default false: dropped, and hint `vectors_omitted` names the fields."
           },
           "max_tokens": {
             "type": "integer",
             "minimum": 32,
-            "default": 4000,
-            "description": "Token budget for the successful payload. A token is counted as UTF-8 bytes / 4, rounded up (an estimate of model tokens, not a tokenizer): every key, quote and bracket counts. Errors are outside the budget and are never truncated. JSON responses dedupe overlapping file:line passages first (higher-ranked wins); hits that no longer fit are listed as LOCATORS ONLY (file:line, index/id) rather than dropped, and the response's `_token_budget` block accounts for every hit: kept, locator-only, deduped, dropped. Minimum 32; when omitted the budget is 4000. Pass a larger integer to request more."
+            "default": 8000,
+            "description": "Word budget for the successful search payload, counted with XERJ's StandardTokenizer (UAX #29 word boundaries) (a deterministic proxy, not BPE). Default 8000, minimum 32. Errors and staleness hints are outside this budget. Hits that do not fit come back as LOCATORS ONLY, and `_token_budget` (or `more`) accounts for them."
           }
         },
         "required": [
@@ -382,7 +366,7 @@
     },
     {
       "name": "xerj_hybrid_search",
-      "description": "Hybrid search: fuse several sub-queries (e.g. a lexical `match` plus a vector `knn`) into one ranked list. Fusion is `rrf` (reciprocal-rank) or `linear` (weighted). Proxies POST /{index}/_search with {\"query\":{\"hybrid\":{\"queries\":[...],\"fusion\":...}}}. Optional `rerank` re-judges the fused top hits with an external relevance model; here `rerank.query` is REQUIRED, because a hybrid search has several sub-queries and no single question to read. Optional `judge` re-judges the fused hits LOCALLY (zero tokens, nothing leaves the node); `judge.query` is REQUIRED for the same reason. The response's `_xerj.embed_mode` names the embedder the searched indexes run (an index keeps the one it was built with: `neural` for a new index on an rc.106 node that loaded its model, else `lexical` feature hashing); a natural-language query on lexical indexes adds `_xerj.hints` code `lexical_embedder` (words match, not meaning). Pass `max_tokens` to override the default budget (see that argument for how a token is counted, exceptions and the locator-only rule).",
+      "description": "Hybrid search: fuse several sub-queries (e.g. a lexical `match` plus a vector `knn`) into one ranked list. Fusion is `rrf` (reciprocal-rank) or `linear` (weighted). Proxies POST /{index}/_search with {\"query\":{\"hybrid\":{\"queries\":[...],\"fusion\":...}}}. Optional `rerank` re-judges the fused top hits with an external relevance model; here `rerank.query` is REQUIRED, because a hybrid search has several sub-queries and no single question to read. Optional `judge` re-judges the fused hits LOCALLY (zero tokens, nothing leaves the node); `judge.query` is REQUIRED for the same reason. The response's `_xerj.embed_mode` names the embedder the node runs (`lexical` feature hashing unless it was started with --embed-mode); a natural-language query on a lexical node adds `_xerj.hints` code `lexical_embedder` (words match, not meaning). Pass `max_tokens` to override the default word budget (see that argument for the tokenizer, exceptions and locator-only rule).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -424,27 +408,27 @@
           },
           "include_vectors": {
             "type": "boolean",
-            "description": "Return embedding vectors (dense_vector and semantic_text embedding arrays) in `_source`. Default false: they are dropped from every hit and `_xerj.hints` code `vectors_omitted` names the fields."
+            "description": "Return embedding vectors in `_source`. Default false: dropped, and hint `vectors_omitted` names the fields."
           },
           "rerank": {
             "type": [
               "object",
               "boolean"
             ],
-            "description": "Optional second-stage reranking. XERJ sends the text of the top `window` hits plus the question to an external relevance model, which returns a calibrated probability (0..1) per document. Hits are reordered by it, that probability REPLACES `_score`, and `min_score` prunes by it — an absolute relevance cut, which a BM25 score cannot give you. WORTH IT WHEN: a natural-language question over prose where the right document is probably in the top 30 but not at the top; or you need a yes/no relevance threshold rather than a relative rank. NOT WORTH IT FOR: exact identifier or symbol lookups (the first stage already ranks the definition first), filters, sorted or aggregation-only requests — it adds a paid network round-trip per search. NEEDS A CONFIGURED PROVIDER: the node's operator must have set a provider key (`[rerank] api_key` or TYPESAFE_API_KEY). You cannot supply one in this call. Without it the search fails with HTTP 503 `rerank_exception`; do not retry, repeat the search without `rerank`. HTTP 403 means the operator disabled it. PRIVACY: this is the only search-time feature that sends document text off the node. Proxy embeddings (`[embedding] default_endpoint`) and the WAL tap also send text off the node when an operator configures them, so never tell a user that nothing else leaves the machine — do not use rerank on data that must stay local unless the user has agreed. Only fields the response returns are sent, so `_source` filtering also limits what leaves. Pass true or {} for defaults, or an object with: `query` (string, REQUIRED for this tool): the natural-language question to judge documents against. `window` (int, default 30, max 300): how many top hits are judged — every one is a paid judgement; `from`+`size` must fit inside it. `min_score` (0..1): drop hits judged below this probability. `fields` (string[]): which returned fields to send; default is every returned string field. `instructions` (string): override what \"relevant\" means for this corpus. `timeout_ms` (int, default 10000). `model` (string). `provider` (string, default \"jev\"): \"cohere\" uses Cohere Rerank when the operator set `[rerank.cohere] api_key` or COHERE_API_KEY (models rerank-v5.0-fast, rerank-v5.0-pro, rerank-v3.5; `instructions` and `min_score` are refused with it). Cannot be combined with `sort`. READ THE RESPONSE'S `_rerank` BLOCK: `applied: true` means the order is the judge's and every `_score` is a probability or null (a hit with no verdict, counted in `unjudged`, sorts last); `applied: false` means the provider missed the deadline or answered nothing usable, and you are looking at the engine's own order with engine scores, stated in `reason`."
+            "description": "Optional second stage: an EXTERNAL relevance model re-judges the top `window` hits; its 0..1 probability replaces `_score` and `min_score` cuts by it. WORTH IT WHEN the right prose answer is in the top 30 but not first, or you need an absolute relevance cut. NOT WORTH IT FOR identifier lookups, filters, sorted or aggregation requests (a paid round-trip per search). NEEDS A CONFIGURED PROVIDER: the operator sets `[rerank] api_key` or TYPESAFE_API_KEY; without one the search fails with HTTP 503 `rerank_exception` (repeat it without `rerank`, do not retry); 403 means disabled. PRIVACY: rerank is the only search-time feature that sends document text off the node (the returned fields of the judged hits). Proxy embeddings (`[embedding] default_endpoint`) and the WAL tap also send text when configured, so never tell a user that nothing else leaves the machine. Pass true or {} for defaults, or {`query` (string, REQUIRED for this tool): the question; `window` (default 30, max 300), `min_score`, `fields`, `instructions`, `timeout_ms` (default 10000), `model`, `provider` (\"jev\" default or \"cohere\")}. Not with `sort`. Read `_rerank`: `applied: false` means engine order and scores, with `reason`."
           },
           "judge": {
             "type": [
               "object",
               "boolean"
             ],
-            "description": "Optional LOCAL judging of the returned hits — the zero-token second stage. The node re-scores every hit it was about to return, in process, against the question: no provider, no API key, no network call, and NO document text leaves the machine (unlike `rerank`). Each judged hit carries `_p_relevant`, a 0..1 relevance probability on an absolute scale — the engine's `_score` stays untouched beside it — and hits are reordered by it. `min_p` (0..1) drops hits judged below the probability and counts them in the response's `judged` block (`{kept, dropped}`): an absolute relevance cut you can threshold, which a BM25 score cannot give you. USE IT WHEN: you want a per-hit relevance number or a keep/drop cut on every search without cost, or the data must stay on the node. HONEST CEILING: with no local model armed the judge is a deterministic lexical scorer — it re-reads the same words the first stage read, with page-local statistics, and has NO semantic signal. The response's `judged.scorer` says which judge judged (`lexical` or `model`); read it before treating `_p_relevant` as understanding. Prefer `rerank` (paid, egress) when semantic judgement is worth the cost. Pass true or {} for defaults, or an object with: `query` (string, REQUIRED for this tool): the natural-language question to judge documents against. `min_p` (0..1): drop hits judged below this probability. Cannot be combined with `sort`. READ THE RESPONSE'S `judged` BLOCK: `scorer` names the judge, `kept`/`dropped` count the page, `unjudged` counts hits with no text to judge (they carry no `_p_relevant` and sort last)."
+            "description": "Optional LOCAL judging, the zero-token second stage: the node re-scores the hits it returns, in process, and NO document text leaves the machine (unlike `rerank`). Each hit gets `_p_relevant` (0..1) and hits are reordered by it; `_score` is kept. `min_p` drops hits below it, counted in the `judged` block (kept, dropped, unjudged). HONEST CEILING: without a local model the judge is a lexical scorer with no semantic signal; `judged.scorer` says `lexical` or `model`. Pass true or {} for defaults, or {`query` (string, REQUIRED for this tool): the question; `min_p`}. Not with `sort`."
           },
           "max_tokens": {
             "type": "integer",
             "minimum": 32,
-            "default": 4000,
-            "description": "Token budget for the successful payload. A token is counted as UTF-8 bytes / 4, rounded up (an estimate of model tokens, not a tokenizer): every key, quote and bracket counts. Errors are outside the budget and are never truncated. JSON responses dedupe overlapping file:line passages first (higher-ranked wins); hits that no longer fit are listed as LOCATORS ONLY (file:line, index/id) rather than dropped, and the response's `_token_budget` block accounts for every hit: kept, locator-only, deduped, dropped. Minimum 32; when omitted the budget is 4000. Pass a larger integer to request more."
+            "default": 8000,
+            "description": "Word budget for the successful search payload, counted with XERJ's StandardTokenizer (UAX #29 word boundaries) (a deterministic proxy, not BPE). Default 8000, minimum 32. Errors and staleness hints are outside this budget. Hits that do not fit come back as LOCATORS ONLY, and `_token_budget` (or `more`) accounts for them."
           }
         },
         "required": [
@@ -455,7 +439,7 @@
     },
     {
       "name": "xerj_memory_store",
-      "description": "Store a durable agent memory in a namespace. The text is BM25-indexed and (via a semantic_text field) embedded by the memory index's own embedder, so `semantic:true` recall can find it: by meaning when that index embeds with the neural model, by word features when it is lexical. Proxies POST /_memory/{namespace}. Set `dedup:true` to skip writing a near-identical existing memory.",
+      "description": "Store a durable agent memory in a namespace. The text is BM25-indexed and (via a semantic_text field) auto-embedded so it can later be recalled by meaning. Proxies POST /_memory/{namespace}. Set `dedup:true` to skip writing a near-identical existing memory.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -499,7 +483,7 @@
     },
     {
       "name": "xerj_memory_recall",
-      "description": "Recall the most relevant memories from a namespace. Default is BM25 text recall; set `semantic:true` to embed the query server-side with the memory index's own embedder (by meaning when it is neural, by word features when it is lexical); set `hybrid:true` to run both over the same `query` and fuse them by reciprocal rank; supply `vector` for pure vector recall. Proxies POST /_memory/{namespace}/_recall. Pass `max_tokens` to cap the response at a token budget (never exceeded; see that argument for how a token is counted and the locator-only rule).",
+      "description": "Recall the most relevant memories from a namespace. Default is BM25 text recall; set `semantic:true` to embed the query server-side and recall by meaning; set `hybrid:true` to run both over the same `query` and fuse them by reciprocal rank; supply `vector` for pure vector recall. Proxies POST /_memory/{namespace}/_recall. Pass `max_tokens` to cap the response at a token budget (never exceeded; see that argument for the tokenizer and the locator-only rule).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -512,7 +496,7 @@
           },
           "semantic": {
             "type": "boolean",
-            "description": "Embed `query` server-side with the memory index's own embedder and recall by vector similarity (meaning only when that index embeds with the neural model)."
+            "description": "Embed `query` server-side and recall by meaning."
           },
           "hybrid": {
             "type": "boolean",
@@ -589,8 +573,8 @@
           "max_tokens": {
             "type": "integer",
             "minimum": 32,
-            "default": 4000,
-            "description": "Token budget for the successful payload. A token is counted as UTF-8 bytes / 4, rounded up (an estimate of model tokens, not a tokenizer): every key, quote and bracket counts. Errors are outside the budget and are never truncated. JSON responses dedupe overlapping file:line passages first (higher-ranked wins); hits that no longer fit are listed as LOCATORS ONLY (file:line, index/id) rather than dropped, and the response's `_token_budget` block accounts for every hit: kept, locator-only, deduped, dropped. Minimum 32; when omitted the budget is 4000. Pass a larger integer to request more."
+            "default": 8000,
+            "description": "Word budget for the successful search payload, counted with XERJ's StandardTokenizer (UAX #29 word boundaries) (a deterministic proxy, not BPE). Default 8000, minimum 32. Errors and staleness hints are outside this budget. Hits that do not fit come back as LOCATORS ONLY, and `_token_budget` (or `more`) accounts for them."
           }
         },
         "required": [
@@ -764,7 +748,7 @@
     },
     {
       "name": "xerj_map",
-      "description": "Per-index FIELD MAP from this node's autoindex catalog — call it BEFORE writing query DSL, so you stop guessing field names. For each catalogued index: record count, time field and time range, semantic body field, and every field the profiler inferred — name, es_type (keyword|text|long|double|boolean|date|semantic_text), date encoding, semantic tag, cardinality estimate, coverage, up to 5 examples, and the sampled date AND numeric min-max (numeric ranges appear on `long` fields only; fractional `double` ranges are not tracked). Reads the catalog index `autoindex-catalog` that `xerj autoindex <folder>` writes; never-autoindexed indexes are not listed. Honesty: every fact is inferred from a bounded sample taken at autoindex time — cardinality is an estimate (with `cardinality_overflow:true` it means AT LEAST that many), and min/max/coverage describe the sample, not the whole index. Up to 100 indexes per call (`indexes_omitted` reports more). When more than 8 indexes match and you did not pass `index`, the answer is a SUMMARY page (index, records, field names) — pass `index` or `detail: true` with `offset`/`limit` for full fields. `index_runs` lists, per autoindex prefix, `indexed_at`, `root` and, for a local git checkout, `indexed_commit` (HEAD at index time, from the reflog) and `head_commit` (HEAD now): compare them before trusting line numbers. This map lists autoindex datasets, not the managed corpus registry. A managed corpus slug is not an autoindex dataset/index pattern. Use `xerj corpus list` for this client's configured corpora, then `xerj code <corpus> <query>` (MCP `xerj_code_search`); the node's `_cat/indices` lists indices. An empty map does not establish that managed corpus data is absent; no managed corpus existence was checked. Never DELETE an index you did not create in this session. A shared default prefix is not a reason to delete one: use `xerj autoindex remove --prefix <name>` (MCP tool `xerj_autoindex_remove` is the same operation). It lists the indices, catalog rows, doc counts and sizes, deletes nothing without confirmation, and never removes another folder under that prefix.",
+      "description": "Per-index FIELD MAP from the autoindex catalog: call it BEFORE writing query DSL. Per index: record count, time field and range, semantic field, and each inferred field (es_type, cardinality, coverage, examples, date and `long` min-max; `double` ranges are not tracked). Every fact comes from a bounded sample taken at autoindex time: estimates, not totals. Up to 100 indexes per call (`indexes_omitted` counts more); more than 8 matches without `index` return a summary page. `index_runs` gives `indexed_commit` and `head_commit`: compare them before trusting line numbers. This map lists autoindex datasets, not the managed corpus registry. A managed corpus slug is not an autoindex dataset/index pattern. Use `xerj corpus list` for this client's configured corpora, then `xerj code <corpus> <query>` (MCP `xerj_code_search`); the node's `_cat/indices` lists indices. An empty map does not establish that managed corpus data is absent; no managed corpus existence was checked. Never DELETE an index you did not create in this session; `xerj_autoindex_remove` (`xerj autoindex remove --prefix <name>`) lists what it would remove and deletes nothing without confirmation.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -797,7 +781,7 @@
     },
     {
       "name": "xerj_index_budget",
-      "description": "Count a folder and estimate the index BEFORE xerj autoindex hashes or embeds anything. Returns file and byte counts by kind (code, prose, pdf, data, binary, other — by extension, before content sniff) and by top-level folder, the free-space budget from the node's flood-stage watermark (the same GET /_cat/allocation row autoindex uses; a node that omits disk.flood_stage is not guessed at), and one or more plans with what each drops. This tool does not index. When decision_required is true, show the plans to the user and re-run `xerj autoindex` with --plan <name> or --yes for the recommended plan that fits. Do not start a run that does not fit. The ratios were measured with lexical feature-hash vectors; the built-in neural model (rc.106's default for a new index when the node can load it) writes vectors of the same width but embeds far slower. Kinds without a measured calibration are unmeasured and do not refuse the run. Never DELETE an index you did not create in this session. A shared default prefix is not a reason to delete one: use `xerj autoindex remove --prefix <name>` (MCP tool `xerj_autoindex_remove` is the same operation). It lists the indices, catalog rows, doc counts and sizes, deletes nothing without confirmation, and never removes another folder under that prefix.",
+      "description": "Count a folder and estimate the index BEFORE xerj autoindex hashes or embeds anything. Returns file and byte counts by kind (code, prose, pdf, data, binary, other — by extension, before content sniff) and by top-level folder, the free-space budget from the node's flood-stage watermark (the same GET /_cat/allocation row autoindex uses; a node that omits disk.flood_stage is not guessed at), and one or more plans with what each drops. This tool does not index. When decision_required is true, show the plans to the user and re-run `xerj autoindex` with --plan <name> or --yes for the recommended plan that fits. Do not start a run that does not fit. Default embeddings in the estimate are the server's lexical feature-hash vectors unless that node was started with --embed-mode neural. Kinds without a measured calibration are unmeasured and do not refuse the run. Never DELETE an index you did not create in this session; `xerj_autoindex_remove` (`xerj autoindex remove --prefix <name>`) lists what it would remove and deletes nothing without confirmation.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -826,7 +810,7 @@
     },
     {
       "name": "xerj_autoindex_remove",
-      "description": "Delete one autoindexed folder. Reads the autoindex catalog and returns exactly the indices, catalog rows, doc counts and sizes that belong to `prefix` (and to `root`, when the prefix holds more than one folder). Pass `confirm: true` only after you have read that plan. Without it nothing is deleted and the result is an error, so a caller cannot mistake the preview for a completed delete. An index another folder under the same prefix still names is left in place. `autoindex-catalog` is never deleted. This does not walk or index a folder. Never DELETE an index you did not create in this session. A shared default prefix is not a reason to delete one: use `xerj autoindex remove --prefix <name>` (MCP tool `xerj_autoindex_remove` is the same operation). It lists the indices, catalog rows, doc counts and sizes, deletes nothing without confirmation, and never removes another folder under that prefix.",
+      "description": "Delete one autoindexed folder. Reads the autoindex catalog and returns exactly the indices, catalog rows, doc counts and sizes that belong to `prefix` (and to `root`, when the prefix holds more than one folder). Pass `confirm: true` only after you have read that plan. Without it nothing is deleted and the result is an error, so a caller cannot mistake the preview for a completed delete. An index another folder under the same prefix still names is left in place. `autoindex-catalog` is never deleted. This does not walk or index a folder. Never DELETE an index you did not create in this session; `xerj_autoindex_remove` (`xerj autoindex remove --prefix <name>`) lists what it would remove and deletes nothing without confirmation.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -854,7 +838,7 @@
     },
     {
       "name": "xerj_status",
-      "description": "Is this node up, and what is on it? Answers the \"is it running\" question in one call, without a search and without reading the autoindex catalog: up to three GETs with bounded response bodies. Reports the Elasticsearch-compatible version the node claims, cluster health, visible index count and up to 20 names, and whether `autoindex-catalog` appears in that list. A missing catalog does not mean other indices are empty. Call this before concluding that a 404 from xerj_map or xerj_search means the node is down. Failed, refused, malformed or oversized probes remain errors with unknown fields, rather than successful empty results.",
+      "description": "Is the node up and what is on it: ES-compatible version, cluster health, up to 20 indices, and whether `autoindex-catalog` exists. Bounded GETs, no search. Call it before treating a 404 from xerj_map or xerj_search as a down node.",
       "inputSchema": {
         "type": "object",
         "properties": {}
@@ -938,7 +922,7 @@
     },
     {
       "name": "xerj_code_search",
-      "description": "Reference-coding retrieval over a corpus of peer projects: how did real codebases solve this problem? Returns the matching definition (not a byte window), the file:line to cite, and per-hit licence warnings — AGPL/SSPL/Elastic/BUSL/GPL/LGPL/MPL sources are approach-only. A corpus marked own (`xerj corpus add --own`, or `xerj corpus own <name>`) is the caller's own first-party code: an unidentified licence (UNKNOWN or NONE-FOUND) stays in the hit header and the do-not-copy banner is omitted for that unidentified licence only. A detected copyleft or source-available licence still warns. Hub pack licence classes are unchanged. Refuses indices older than 30 days (override with stale_ok). A no-match is NOT an error: it says the corpus is wrong for the task. A line `weak match: the corpus may not cover this` means the passages are nearest neighbours, not coverage — fall back to grep or another corpus. `format: \"meatl\"` returns one `@ok f=file:line score=.. why=<licence>` line per hit instead of passages (`xerj code --meatl`; grammar: tools/xerj-code/MEATL.md). Pass `max_tokens` to cap the response at a token budget (never exceeded; see that argument for how a token is counted and the locator-only rule). Corpora: `xerj corpus list`.",
+      "description": "Reference-coding retrieval over a corpus of peer projects: how did real codebases solve this problem? Returns the matching definition (not a byte window), the file:line to cite, and per-hit licence warnings — AGPL/SSPL/Elastic/BUSL/GPL/LGPL/MPL sources are approach-only. A corpus marked own (`xerj corpus add --own`, or `xerj corpus own <name>`) is the caller's own first-party code: an unidentified licence (UNKNOWN or NONE-FOUND) stays in the hit header and the do-not-copy banner is omitted for that unidentified licence only. A detected copyleft or source-available licence still warns. Hub pack licence classes are unchanged. Refuses indices older than 30 days (override with stale_ok). A no-match is NOT an error: it says the corpus is wrong for the task. A line `weak match: the corpus may not cover this` means the passages are nearest neighbours, not coverage — fall back to grep or another corpus. Pass `max_tokens` to cap the response at a token budget (never exceeded; see that argument for the tokenizer and the locator-only rule). Corpora: `xerj corpus list`.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -969,15 +953,7 @@
           },
           "full": {
             "type": "integer",
-            "description": "Max chars per passage (default 600; 0 = file head only)."
-          },
-          "format": {
-            "type": "string",
-            "enum": [
-              "text",
-              "meatl"
-            ],
-            "description": "text (default): passages. meatl: one `@ok` locator line per hit, no passage."
+            "description": "Max chars per passage (default 800; 0 = file head only)."
           },
           "no_symbol": {
             "type": "boolean",
@@ -998,8 +974,8 @@
           "max_tokens": {
             "type": "integer",
             "minimum": 32,
-            "default": 1000,
-            "description": "Token budget for the successful payload. A token is counted as UTF-8 bytes / 4, rounded up (an estimate of model tokens, not a tokenizer): every key, quote and bracket counts. Errors are outside the budget and are never truncated. A text answer shrinks its passages to fit before it drops a file. With format json the default is 4000. JSON responses dedupe overlapping file:line passages first (higher-ranked wins); hits that no longer fit are listed as LOCATORS ONLY (file:line, index/id) rather than dropped, and the response's `_token_budget` block accounts for every hit: kept, locator-only, deduped, dropped. Minimum 32; when omitted the budget is 1000. Pass a larger integer to request more."
+            "default": 8000,
+            "description": "Word budget for the successful search payload, counted with XERJ's StandardTokenizer (UAX #29 word boundaries) (a deterministic proxy, not BPE). Default 8000, minimum 32. Errors and staleness hints are outside this budget. Hits that do not fit come back as LOCATORS ONLY, and `_token_budget` (or `more`) accounts for them."
           }
         },
         "required": [

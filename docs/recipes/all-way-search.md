@@ -17,13 +17,10 @@ Runnable version: [`docs/examples/all-way-search/all_way_search.py`](../examples
 (stdlib-only Python 3; also at [`recipes/all_way_search.py`](../../recipes/all_way_search.py)).
 
 > **Embedder matters for three of the five modes.** Semantic, hybrid, and
-> filtered-semantic are only as good as the index's embedding backend. From
-> rc.106 a node started without `--embed-mode` gives a new index the built-in
-> **neural** BERT embedder when it can load the model (it downloads once), and
-> the built-in **lexical** embedder (offline, deterministic, but not neural)
-> when it cannot; through rc.105 the default was lexical. For the results below,
-> pin the built-in **neural** BERT embedder — one flag, no change to the mapping
-> or any query:
+> filtered-semantic are only as good as the server's embedding backend. The
+> default is the built-in **lexical** embedder (offline, deterministic, but not
+> neural). For the results below, start the server with the built-in **neural**
+> BERT embedder — one flag, no change to the mapping or any query:
 >
 > ```bash
 > # the neural embedder ships in the binary; the model auto-downloads on first use
@@ -176,9 +173,8 @@ binary), and no sync job to keep them consistent — the vector and the text are
 written together at ingest and queried together. Pick the retrieval mode per
 question; the storage is shared.
 
-A new index gets the neural model by default from rc.106 when the node can load
-it, and the lexical embedder otherwise (honest about it: `embed_mode: lexical`);
-`--embed-mode neural` makes the model a requirement, and `--embed-mode proxy`
-uses an external model, with no change to your mapping or queries. See
+The default embedder is lexical and honest about it; `--embed-mode neural` (or
+`--embed-mode proxy` for an external model) upgrades the semantic/hybrid/filtered
+modes with no change to your mapping or queries. See
 [Semantic search & RAG](./semantic-search-rag.md) for the embedder trade-offs
 and [Hybrid search](./hybrid-search.md) for fusion tuning.

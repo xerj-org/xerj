@@ -72,12 +72,7 @@ async fn json_budget_identity_survives_http_dispatch_and_source_projection() {
         let url = format!("http://{}", listener.local_addr().unwrap());
         let server = tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
         for (name, arguments) in [
-            // A plain query answers with text unless JSON is asked for; the
-            // JSON budget is what this test pins.
-            (
-                "xerj_search",
-                json!({"index":"ax-*","query":"independent","format":"json"}),
-            ),
+            ("xerj_search", json!({"index":"ax-*","query":"independent"})),
             (
                 "xerj_search",
                 json!({"index":"ax-*","query":{"match_all":{}}}),
@@ -114,9 +109,17 @@ async fn json_budget_identity_survives_http_dispatch_and_source_projection() {
                 assert_eq!(response["result"]["isError"], false, "{response}");
                 let text = response["result"]["content"][0]["text"].as_str().unwrap();
                 let body: Value = serde_json::from_str(text).unwrap();
+                // A plain-string xerj_search replies compactly (rc.106):
+                // one entry per file, where a file is (index, path). Two
+                // blocks of one file are one entry; the same path in two
+                // indices stays two.
+                let (hits, expected) = match body["hits"].as_array() {
+                    Some(entries) => (entries, if different_indices { 2 } else { 1 }),
+                    None => (body["hits"]["hits"].as_array().unwrap(), 2),
+                };
                 assert_eq!(
-                    body["hits"]["hits"].as_array().unwrap().len(),
-                    2,
+                    hits.len(),
+                    expected,
                     "{name}, different_indices={different_indices}, budget={budget:?}: {body}"
                 );
                 if let Some(baseline) = &baseline {
@@ -130,7 +133,27 @@ async fn json_budget_identity_survives_http_dispatch_and_source_projection() {
             }
         }
         {
-            let requests = requests.lock().unwrap();
+            // The answer-ready-lines read (`deepen`, after a plain-string
+            // xerj_search is compacted) is a request of its own; it must be
+            // budget-independent too, so it is checked as its own pair.
+            let all = requests.lock().unwrap();
+            let is_deepen = |b: &Value| {
+                b["_source"]
+                    .as_array()
+                    .is_some_and(|s| s.iter().any(|f| f == "symbols"))
+                    && b["size"] == 600
+            };
+            let deepen: Vec<&Value> = all.iter().filter(|b| is_deepen(b)).collect();
+            assert_eq!(
+                deepen.len(),
+                2,
+                "one deepen read per plain-string call: {deepen:?}"
+            );
+            assert_eq!(
+                deepen[0], deepen[1],
+                "the budget must not change the deepen read"
+            );
+            let requests: Vec<Value> = all.iter().filter(|b| !is_deepen(b)).cloned().collect();
             assert!(
                 requests.len() >= 2 && requests.len().is_multiple_of(2),
                 "each call is made with and without a budget: {}",
@@ -144,8 +167,32 @@ async fn json_budget_identity_survives_http_dispatch_and_source_projection() {
             }
         }
         {
-            // Two `xerj_search` calls, each with and without a budget.
-            let catalog = catalog.lock().unwrap();
+            // Two `xerj_search` calls, each with and without a budget. The
+            // skipped-file lookup (`status: skipped`, made when a page has
+            // fewer than three hits) is a separate catalog read.
+            // The rg floor's folder-root read (`floor::spawn`, one per
+            // plain-string call, beside the search) is its own catalog read
+            // and must not depend on the budget either.
+            let is_floor_root =
+                |b: &Value| b["query"]["bool"]["should"][1]["prefix"]["prefix"] == "ax-";
+            let all = catalog.lock().unwrap();
+            let floor: Vec<&Value> = all.iter().filter(|b| is_floor_root(b)).collect();
+            assert_eq!(
+                floor.len(),
+                2,
+                "one folder-root read per plain-string call: {floor:?}"
+            );
+            assert_eq!(
+                floor[0], floor[1],
+                "the budget must not change the floor's read"
+            );
+            let catalog: Vec<_> = all
+                .iter()
+                .filter(|b| !is_floor_root(b))
+                .filter(|b| b["query"]["bool"]["filter"][1]["term"]["status"] != "skipped")
+                .cloned()
+                .collect();
+            drop(all);
             assert_eq!(catalog.len(), 4, "{catalog:?}");
             for body in catalog.iter() {
                 assert_eq!(body["query"]["bool"]["must"][0]["term"]["doc_kind"], "run");

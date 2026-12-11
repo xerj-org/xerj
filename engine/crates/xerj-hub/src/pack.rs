@@ -492,11 +492,8 @@ fn extract_into(members: &BTreeMap<String, Vec<u8>>, dest: &Path) -> Result<()> 
 
 // ── builder: defs + file inventory from a cloned corpus tree (plan §2/§3) ────
 
-/// Largest file read for AST extraction when building a pack — past a couple
-/// MB a "file" is usually a generated bundle, not human code. This was the
-/// ingest extractor's `CODE_CAP` until rc.106, which raised `CODE_CAP` to
-/// 8 MiB so `xerj autoindex` parses large hand-written files (in sections).
-/// Packs keep 2 MiB, so a rebuilt pack's `defs.jsonl` does not grow.
+/// Largest file read for AST extraction — past a couple MB a "file" is a
+/// generated bundle, not human code (mirrors the ingest extractor's `CODE_CAP`).
 const DEFS_READ_CAP: u64 = 2 << 20;
 
 /// Walk a cloned corpus tree and return (a) every definition

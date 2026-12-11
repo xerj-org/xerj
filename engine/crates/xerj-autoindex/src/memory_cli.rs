@@ -11,25 +11,28 @@ use crate::esclient::Es;
 use crate::flood::{disk_facts_from_allocation, explain_memory_flood, DiskFacts};
 
 const USAGE: &str = "\
-xerj memory — store one agent memory on a running XERJ node
+xerj memory — store, recall, list, or forget agent memories on a running XERJ node
 
 USAGE:
-    xerj memory store <namespace> --text <text>
+    xerj memory store  <namespace> --text <text> [--id <id>] [--url <U>] [--json]
+    xerj memory recall <namespace> [--url <U>] [-k <N>] [--mode hybrid|lexical] [--json] <query...>
+    xerj memory list   <namespace> [--url <U>] [--size <N>] [--json]
+    xerj memory forget <namespace> <id> [--url <U>]
 
 OPTIONS:
     --url <U>       node endpoint (default $XERJ_URL or http://localhost:9200)
     --api-key <K>   API key (or $XERJ_API_KEY; a loopback node falls back to <data-dir>/admin.key)
-    --text <text>   the memory to store
-    --id <id>       optional explicit id
+    --text <text>   the memory to store (for `store`)
+    --id <id>       optional explicit id (for `store`)
+    -k <N>          number of memories to recall (default 8)
+    --mode <M>      `hybrid` (default) or `lexical` (for `recall`)
     --json          print the raw response body on success
 
-A disk flood-stage write block is explained in plain text: free space, the
-data-dir path, and whether to free space or restart with --data-dir on
-another drive. Other errors are the server's own reason.
-
 EXAMPLE:
-    xerj --insecure --data-dir ./xerj-data &
-    xerj memory store agent-ada --text \"the user prefers dark mode\"
+    xerj memory store  agent-ada --text \"the user prefers dark mode\"
+    xerj memory recall agent-ada \"dark mode preference\"
+    xerj memory list   agent-ada
+    xerj memory forget agent-ada <id>
 ";
 
 /// Entry point for the `memory` subcommand. Returns a process exit code.
@@ -42,11 +45,11 @@ pub fn run_memory_from(args: &[String]) -> i32 {
         print!("{USAGE}");
         return 0;
     }
-    let Some(verb) = args.first() else {
+    let Some(verb) = args.first().map(String::as_str) else {
         print!("{USAGE}");
         return 0;
     };
-    if verb != "store" {
+    if !matches!(verb, "store" | "recall" | "list" | "forget") {
         eprintln!("xerj memory: unknown command '{verb}'\n\n{USAGE}");
         return 2;
     }
@@ -59,7 +62,11 @@ pub fn run_memory_from(args: &[String]) -> i32 {
     let mut namespace: Option<String> = None;
     let mut text: Option<String> = None;
     let mut id: Option<String> = None;
+    let mut mode = String::from("hybrid");
+    let mut k: u64 = 8;
+    let mut size: u64 = 20;
     let mut as_json = false;
+    let mut positional: Vec<String> = Vec::new();
 
     let mut it = args.iter().skip(1).cloned();
     while let Some(arg) = it.next() {
@@ -68,17 +75,30 @@ pub fn run_memory_from(args: &[String]) -> i32 {
             "--api-key" => api_key = it.next(),
             "--text" => text = it.next(),
             "--id" => id = it.next(),
+            "-k" => {
+                if let Some(v) = it.next() {
+                    k = v.parse().unwrap_or(8);
+                }
+            }
+            "--size" => {
+                if let Some(v) = it.next() {
+                    size = v.parse().unwrap_or(20);
+                }
+            }
+            "--mode" => {
+                if let Some(v) = it.next() {
+                    mode = v;
+                }
+            }
             "--json" => as_json = true,
             "--disable-feedback" => {}
+            "--" => positional.extend(it.by_ref()),
             other if other.starts_with('-') => {
                 eprintln!("xerj memory: unexpected argument '{other}'\n\n{USAGE}");
                 return 2;
             }
             other if namespace.is_none() => namespace = Some(other.to_string()),
-            other => {
-                eprintln!("xerj memory: unexpected argument '{other}'\n\n{USAGE}");
-                return 2;
-            }
+            other => positional.push(other.to_string()),
         }
     }
 
@@ -89,15 +109,8 @@ pub fn run_memory_from(args: &[String]) -> i32 {
             return 2;
         }
     };
-    let text = match text {
-        Some(text) if !text.is_empty() => text,
-        _ => {
-            eprintln!("xerj memory: --text is required.\n\n{USAGE}");
-            return 2;
-        }
-    };
     if url.is_empty() {
-        url = "http://localhost:9200".to_string();
+        url = xerj_common::localnode::default_url();
     }
     if api_key.is_none() && xerj_common::localauth::url_is_loopback(&url) {
         if let Some(found) =
@@ -122,39 +135,178 @@ pub fn run_memory_from(args: &[String]) -> i32 {
             return 1;
         }
     };
-    let mut payload = json!({ "text": text });
-    if let Some(id) = id {
-        payload["id"] = json!(id);
-    }
-    let path = format!("/_memory/{namespace}");
-    let (status, body) = match es.request_json("POST", &path, Some(&payload)) {
-        Ok(pair) => pair,
-        Err(error) => {
-            eprintln!("xerj memory: {error}");
-            return 1;
+
+    match verb {
+        "store" => {
+            if !positional.is_empty() {
+                eprintln!(
+                    "xerj memory: unexpected argument '{}'\n\n{USAGE}",
+                    positional[0]
+                );
+                return 2;
+            }
+            let text = match text {
+                Some(text) if !text.is_empty() => text,
+                _ => {
+                    eprintln!("xerj memory: --text is required.\n\n{USAGE}");
+                    return 2;
+                }
+            };
+            let mut payload = json!({ "text": text });
+            if let Some(id) = id {
+                payload["id"] = json!(id);
+            }
+            let path = format!("/_memory/{namespace}");
+            let (status, body) = match es.request_json("POST", &path, Some(&payload)) {
+                Ok(pair) => pair,
+                Err(error) => {
+                    eprintln!("xerj memory: {error}");
+                    return 1;
+                }
+            };
+            if (200..300).contains(&status) {
+                if as_json {
+                    println!(
+                        "{}",
+                        serde_json::to_string(&body).unwrap_or_else(|_| body.to_string())
+                    );
+                } else if let Some(id) = body.get("id").and_then(Value::as_str) {
+                    let created = body
+                        .get("created")
+                        .and_then(Value::as_bool)
+                        .unwrap_or(false);
+                    println!("stored {id} created={created}");
+                } else {
+                    println!(
+                        "{}",
+                        serde_json::to_string(&body).unwrap_or_else(|_| body.to_string())
+                    );
+                }
+                return 0;
+            }
+            report_write_failure(&es, status, &body)
         }
-    };
-    if (200..300).contains(&status) {
-        if as_json {
-            println!(
-                "{}",
-                serde_json::to_string(&body).unwrap_or_else(|_| body.to_string())
-            );
-        } else if let Some(id) = body.get("id").and_then(Value::as_str) {
-            let created = body
-                .get("created")
-                .and_then(Value::as_bool)
-                .unwrap_or(false);
-            println!("stored {id} created={created}");
-        } else {
-            println!(
-                "{}",
-                serde_json::to_string(&body).unwrap_or_else(|_| body.to_string())
-            );
+        "recall" => {
+            let query = positional.join(" ").trim().to_string();
+            if query.is_empty() {
+                eprintln!("xerj memory recall: a query is required.\n\n{USAGE}");
+                return 2;
+            }
+            let mut payload = json!({
+                "query": query,
+                "k": k,
+                "recency_weight": 0.4,
+            });
+            if mode.eq_ignore_ascii_case("hybrid") {
+                payload["hybrid"] = json!(true);
+            }
+            let path = format!("/_memory/{namespace}/_recall");
+            let (status, body) = match es.request_json("POST", &path, Some(&payload)) {
+                Ok(pair) => pair,
+                Err(error) => {
+                    eprintln!("xerj memory recall: {error}");
+                    return 1;
+                }
+            };
+            if !(200..300).contains(&status) {
+                eprintln!("xerj memory recall: HTTP {status}: {body}");
+                return 1;
+            }
+            if as_json {
+                println!(
+                    "{}",
+                    serde_json::to_string(&body).unwrap_or_else(|_| body.to_string())
+                );
+                return 0;
+            }
+            let hits = body
+                .get("hits")
+                .and_then(Value::as_array)
+                .cloned()
+                .unwrap_or_default();
+            if hits.is_empty() {
+                println!("NOT FOUND: no matching memories for {:?} in {}", query, namespace);
+                return 1;
+            }
+            for (i, h) in hits.iter().enumerate() {
+                let id = h.get("id").and_then(Value::as_str).unwrap_or("?");
+                let src = h
+                    .pointer("/metadata/path")
+                    .and_then(Value::as_str)
+                    .unwrap_or(id);
+                let text = h.get("text").and_then(Value::as_str).unwrap_or("").trim();
+                println!("[{}] {src}\n{text}\n", i + 1);
+            }
+            0
         }
-        return 0;
+        "list" => {
+            let path = format!("/_memory/{namespace}?size={size}");
+            let (status, body) = match es.request_json("GET", &path, None) {
+                Ok(pair) => pair,
+                Err(error) => {
+                    eprintln!("xerj memory list: {error}");
+                    return 1;
+                }
+            };
+            if !(200..300).contains(&status) {
+                eprintln!("xerj memory list: HTTP {status}: {body}");
+                return 1;
+            }
+            if as_json {
+                println!(
+                    "{}",
+                    serde_json::to_string(&body).unwrap_or_else(|_| body.to_string())
+                );
+                return 0;
+            }
+            let items = body
+                .get("memories")
+                .or_else(|| body.get("hits"))
+                .and_then(Value::as_array)
+                .cloned()
+                .unwrap_or_default();
+            for item in items {
+                let id = item.get("id").and_then(Value::as_str).unwrap_or("?");
+                let src = item
+                    .pointer("/metadata/path")
+                    .and_then(Value::as_str)
+                    .unwrap_or(id);
+                let line = item
+                    .get("text")
+                    .and_then(Value::as_str)
+                    .unwrap_or("")
+                    .lines()
+                    .next()
+                    .unwrap_or("");
+                println!("{id}\t{src}\t{line}");
+            }
+            0
+        }
+        "forget" => {
+            let target_id = id
+                .or_else(|| positional.first().cloned())
+                .unwrap_or_default();
+            if target_id.is_empty() {
+                eprintln!("xerj memory forget: an id is required.\n\n{USAGE}");
+                return 2;
+            }
+            let path = format!("/_memory/{namespace}/{target_id}");
+            let (status, body) = match es.request_json("DELETE", &path, None) {
+                Ok(pair) => pair,
+                Err(error) => {
+                    eprintln!("xerj memory forget: {error}");
+                    return 1;
+                }
+            };
+            if (200..300).contains(&status) {
+                println!("forgot {target_id}");
+                return 0;
+            }
+            eprintln!("xerj memory forget: HTTP {status}: {body}");
+            1
+        }
+        _ => 2,
     }
-    report_write_failure(&es, status, &body)
 }
 
 fn report_write_failure(es: &Es, status: u16, body: &Value) -> i32 {

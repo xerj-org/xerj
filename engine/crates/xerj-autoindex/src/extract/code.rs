@@ -76,27 +76,10 @@ struct LangDef {
 /// Is this extension a language we extract definitions from? Cheap check
 /// used by the sniffer. Covers the tree-sitter rows and the line-scanned
 /// languages in [`LINE_LANGS`].
-///
-/// This reads [`GRAMMAR_EXTS`], not [`registry`]. It is called for each
-/// file an ignore rule discards, and until rc.105 the registry compiled
-/// every grammar's query when it was built (~350 ms of CPU): the staleness
-/// walk beside every `xerj search` / `xerj def` paid that for one ignored
-/// `.png`. Building the registry compiles nothing now ([`LangDef::query`]),
-/// and this lookup still does not build it.
 pub fn is_code_ext(ext: &str) -> bool {
     let e = ext.to_ascii_lowercase();
-    GRAMMAR_EXTS.contains(&e.as_str()) || line_lang(&e).is_some()
+    registry().iter().any(|d| d.exts.contains(&e.as_str())) || line_lang(&e).is_some()
 }
-
-/// Every extension a [`registry`] row claims. A row added there without its
-/// extensions here fails `grammar_exts_match_the_registry`.
-const GRAMMAR_EXTS: &[&str] = &[
-    "py", "pyi", "js", "jsx", "mjs", "cjs", "ts", "mts", "cts", "tsx", "rs", "go", "java", "c",
-    "h", "cpp", "cc", "cxx", "hpp", "hh", "hxx", "rb", "php", "cs", "sh", "bash", "kt", "kts",
-    "swift", "scala", "sc", "dart", "lua", "luau", "pl", "pm", "r", "jl", "hs", "ex", "exs", "erl",
-    "hrl", "ml", "mli", "zig", "m", "mm", "groovy", "gradle", "ps1", "psm1", "psd1", "fs", "fsx",
-    "nix", "f90", "f95", "f03", "sol", "clj", "cljs", "cljc", "scm", "ss", "sld", "sps",
-];
 
 /// A language with no registered tree-sitter grammar whose definitions are
 /// found by a line scan ([`super::code_regex`]). #3270: assembly labels were
@@ -252,9 +235,11 @@ impl LangDef {
     ///
     /// Not when the registry is built: compiling all 37 queries took about
     /// 340 ms (rc.106, measured in a `xerj search` process), and the
-    /// registry also answers [`canonical_language`] and `lang_filter_value`
-    /// — name and extension lookups that need no query. A process that
-    /// extracts one language's files compiles that language's query alone.
+    /// registry is also what answers [`is_code_ext`] and
+    /// [`canonical_language`] — name and extension lookups. A `xerj search`
+    /// CLI process paid the whole compile because its staleness walk asked
+    /// `is_code_ext` about one ignored `.png`, and that check sat on the
+    /// critical path of every warm search.
     fn query(&self) -> &Query {
         self.query
             .get_or_init(|| compile_query(self.name, &self.language, self.source))
@@ -325,17 +310,8 @@ fn looks_like_objc(text: &str) -> bool {
     .any(|m| text.contains(m))
 }
 
-static REG: OnceLock<Vec<LangDef>> = OnceLock::new();
-
-/// Has this process built the grammar registry yet? For the test that
-/// keeps the staleness walk off [`registry`]. Building it compiles no query
-/// ([`LangDef::query`] compiles one language's on first use).
-#[doc(hidden)]
-pub fn grammar_registry_built() -> bool {
-    REG.get().is_some()
-}
-
 fn registry() -> &'static [LangDef] {
+    static REG: OnceLock<Vec<LangDef>> = OnceLock::new();
     REG.get_or_init(rows)
 }
 
@@ -1849,7 +1825,7 @@ fn code_sections(text: &str) -> Vec<(usize, usize, usize, usize)> {
     }
     let total = if text.is_empty() { 0 } else { starts.len() };
     if total <= CODE_SECTION_SPLIT_LINES {
-        return vec![(1, total, 0, text.len())];
+        return vec![(1.min(total.max(1)), total, 0, text.len())];
     }
     let line = |n: usize| -> &str {
         // 1-based line n, without its terminator.
@@ -1874,7 +1850,7 @@ fn code_sections(text: &str) -> Vec<(usize, usize, usize, usize)> {
                 continue;
             }
             let key = (indent(line(l)), l.abs_diff(start + target), l);
-            if best.is_none_or(|b| (key.0, key.1) < (b.0, b.1)) {
+            if best.map_or(true, |b| (key.0, key.1) < (b.0, b.1)) {
                 best = Some(key);
             }
         }
@@ -3691,23 +3667,6 @@ export { type specTypeOnly as Alias, valueStore };
         let s = syms("haskell", "module M where\nadd a b = a + b\n");
         let f = s.iter().find(|x| x.line == 2).unwrap();
         assert_eq!(f.code, "add a b = a + b", "{f:?}");
-    }
-
-    /// `is_code_ext` answers from the static table so it never compiles a
-    /// grammar. The table must name exactly what the registry claims.
-    #[test]
-    fn grammar_exts_match_the_registry() {
-        use std::collections::BTreeSet;
-        let table: BTreeSet<&str> = GRAMMAR_EXTS.iter().copied().collect();
-        assert_eq!(table.len(), GRAMMAR_EXTS.len(), "duplicate in GRAMMAR_EXTS");
-        let claimed: BTreeSet<&str> = registry()
-            .iter()
-            .flat_map(|d| d.exts.iter().copied())
-            .collect();
-        assert_eq!(table, claimed);
-        for ext in &table {
-            assert_eq!(*ext, ext.to_ascii_lowercase(), "lookups are lowercased");
-        }
     }
 
     #[test]

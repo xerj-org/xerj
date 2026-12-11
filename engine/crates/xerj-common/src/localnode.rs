@@ -184,7 +184,7 @@ pub fn restart_args(record: Option<&LaunchRecord>, data_dir: &Path, port: u16) -
 /// packs is skipped, and a stopped node whose data dir is under the system
 /// temp dir (a test or scratch node) is never the one brought back.
 pub fn default_url() -> String {
-    format!("http://localhost:{}", default_port())
+    format!("http://127.0.0.1:{}", default_port())
 }
 
 /// The port part of [`default_url`].
@@ -193,7 +193,7 @@ pub fn default_port() -> u16 {
     match crate::home::home_dir() {
         Some(home) => default_port_in(
             &home,
-            &|port| port_accepts("localhost", port, PROBE_TIMEOUT),
+            &|port| port_accepts("127.0.0.1", port, PROBE_TIMEOUT),
             &nodedir::pid_state,
             &|dir: &Path| !dir.starts_with(&temp),
         ),

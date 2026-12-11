@@ -59,7 +59,7 @@ export const searchDiscover = {
       title:  'SEARCH · DISCOVER',
       kicker: 'INTERACTIVE QUERY CONSOLE',
       meta:   resolved ? [resolved.toUpperCase()] : [],
-      caption: 'Type a query, press Enter. The query, the facets and the histogram all use the fields this index\'s mapping really has, and the REQUEST panel shows exactly what was sent. SEMANTIC and HYBRID use the index\'s semantic_text field, embedded by the embedder that index recorded: the built-in neural model for a new index on an rc.106 node that loaded it, lexical feature hashing (not a neural model) for an older index or an offline node.',
+      caption: 'Type a query, press Enter. The query, the facets and the histogram all use the fields this index\'s mapping really has, and the REQUEST panel shows exactly what was sent. SEMANTIC and HYBRID use the index\'s semantic_text field; with the default embedder that is lexical feature hashing, not a neural model.',
       panels: [
 
         { id: 'searchbox', eyebrow: 'QUERY · TYPE · INDEX · FILTERS', cols: 12, type: 'searchbox',

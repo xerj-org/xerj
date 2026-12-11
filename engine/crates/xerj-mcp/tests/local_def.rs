@@ -145,6 +145,7 @@ async fn local_def_preserves_errors_and_refuses_malformed_success() {
 
 #[tokio::test]
 async fn local_def_applies_token_budget_after_ranking() {
+    use unicode_segmentation::UnicodeSegmentation;
     let hit = json!({"_id":"real", "_score":1, "_source":{
         "ax_path":"src/cache.rs", "line":7, "kind":"struct",
         "code":format!("pub struct Cache {}", "many words ".repeat(500))}});
@@ -158,77 +159,14 @@ async fn local_def_applies_token_budget_after_ranking() {
         &url,
         Some("ApiKey fixture".into()),
         json!({"jsonrpc":"2.0","id":1,"method":"tools/call", "params":{
-            "name":"xerj_def","arguments":{"symbol":"Cache","max_tokens":128,"format":"json"}}}),
+            "name":"xerj_def","arguments":{"symbol":"Cache","max_tokens":128}}}),
     )
     .await
     .unwrap();
     assert_eq!(response["result"]["isError"], false, "{response}");
     let text = response["result"]["content"][0]["text"].as_str().unwrap();
-    // A token is 4 bytes, rounded up.
-    assert!(text.len().div_ceil(4) <= 128, "{text}");
+    assert!(text.unicode_words().count() <= 128, "{text}");
     assert!(text.contains("src/cache.rs"), "{text}");
-    server.abort();
-}
-
-/// The default answer is text, not the engine's JSON: the location, the kind
-/// and the declaration, inside the default budget, with no envelope.
-#[tokio::test]
-async fn local_def_answers_with_compact_text_by_default() {
-    let hits = json!([
-        {"_index":"ax-code","_id":"real","_score":9.0,"_source":{
-            "ax_path":"src/cache.rs","line":7,"kind":"struct","code":"pub struct Cache {\n    map: HashMap<Key, Entry>,\n}"}},
-        {"_index":"ax-code","_id":"new","_score":5.0,"_source":{
-            "ax_path":"src/cache.rs","line":31,"kind":"function","code":"pub fn new() -> Cache"}},
-        {"_index":"ax-code","_id":"alias","_score":4.0,"_source":{
-            "ax_path":"src/alias.rs","line":3,"kind":"type","code":"type Cache = Store;"}}
-    ]);
-    let (url, server, _) = mock_node(
-        json!({}),
-        axum::http::StatusCode::OK,
-        json!({"took":1,"_shards":{"total":1},"hits":{"total":{"value":3},"hits":hits}})
-            .to_string(),
-    )
-    .await;
-    let ask = |arguments: Value| {
-        let url = url.clone();
-        async move {
-            let response = xerj_mcp::handle_message_for_test(
-                &url,
-                Some("ApiKey fixture".into()),
-                json!({"jsonrpc":"2.0","id":1,"method":"tools/call",
-                    "params":{"name":"xerj_def","arguments":arguments}}),
-            )
-            .await
-            .unwrap();
-            assert_eq!(response["result"]["isError"], false, "{response}");
-            response["result"]["content"][0]["text"]
-                .as_str()
-                .unwrap()
-                .to_string()
-        }
-    };
-    let text = ask(json!({"symbol":"Cache"})).await;
-    assert_eq!(
-        text,
-        "─── src/cache.rs:7 [struct] (also :31)\n\
-         pub struct Cache {\n    map: HashMap<Key, Entry>,\n}\n\
-         ─── src/alias.rs:3 [type]\n\
-         type Cache = Store;\n\
-         2 definition file(s) from 'ax-*'. Cite path:line.\n"
-    );
-    for envelope in ["_shards", "_source", "\"hits\"", "took"] {
-        assert!(!text.contains(envelope), "{envelope}: {text}");
-    }
-    assert!(text.len().div_ceil(4) <= 1000);
-    let meatl = ask(json!({"symbol":"Cache","format":"meatl"})).await;
-    // The alias scores under half of the best hit: flagged, still listed.
-    assert_eq!(
-        meatl,
-        "@ok f=src/cache.rs:7 kind=struct more=:31\n@ok f=src/alias.rs:3 kind=type weak\n"
-    );
-    let raw = ask(json!({"symbol":"Cache","format":"json"})).await;
-    let raw: Value = serde_json::from_str(&raw).expect("format json is the engine response");
-    assert_eq!(raw["hits"]["hits"].as_array().unwrap().len(), 3);
     server.abort();
 }
 
@@ -270,10 +208,14 @@ async fn local_def_rejects_invalid_arguments_before_http() {
     }
 }
 
-/// The JSON response (`format: "json"`), which carries the ranked hit list
-/// these tests pin. The default text answer has its own test below.
+/// The engine-shaped reply (`verbose: true`) these tests assert on; the
+/// compact default is checked by `compact_lookup`.
 async fn lookup(url: &str, mut arguments: Value) -> Value {
-    arguments["format"] = json!("json");
+    arguments["verbose"] = json!(true);
+    compact_lookup(url, arguments).await
+}
+
+async fn compact_lookup(url: &str, arguments: Value) -> Value {
     let response = xerj_mcp::handle_message_for_test(
         url,
         Some("ApiKey fixture".into()),
@@ -380,6 +322,14 @@ async fn local_def_returns_ranked_unique_declarations_in_the_requested_scope_inn
     ] {
         let mut args = scope;
         args["symbol"] = json!("Cache");
+        // rc.106 default: one compact entry per file.
+        let compact = compact_lookup(&url, args.clone()).await;
+        assert_eq!(compact["hits"][0]["loc"], "src/cache.rs:7", "{compact}");
+        assert_eq!(compact["hits"][0]["def"], "struct Cache", "{compact}");
+        assert_eq!(
+            compact["hits"][0]["lines"], "7: pub struct Cache",
+            "{compact}"
+        );
         let result = lookup(&url, args.clone()).await;
         let hits = result["hits"]["hits"].as_array().unwrap();
         assert_eq!(hits.len(), 4, "{result}");

@@ -242,7 +242,7 @@
 
   <p>With XERJ you don't. You map one field as <code class="inline">semantic_text</code>, ingest your docs with a normal <code class="inline">_bulk</code>, and XERJ <strong>embeds each document on ingest</strong> with a built-in, zero-config embedder. Then a <code class="inline">semantic</code> query retrieves by meaning from the same index you already full-text search. One engine, one wire protocol (Elasticsearch 8.x), no extra moving parts.</p>
 
-  <p>This recipe indexes a tiny KB, retrieves passages with paraphrased questions (different words, same meaning), assembles the context bundle you'd hand an LLM, and is honest about where the lexical embedder stops and the built-in neural model (or your own endpoint) takes over.</p>
+  <p>This recipe indexes a tiny KB, retrieves passages with paraphrased questions (different words, same meaning), assembles the context bundle you'd hand an LLM, and is honest about where the built-in lexical embedder stops and a real neural endpoint takes over.</p>
 
   <hr>
 
@@ -327,17 +327,16 @@ RESULT: 5/5 semantic retrievals returned the right doc at rank 1</pre>
    match    top -&gt; NO HITS
    semantic top -&gt; kb-2 Refund policy</pre>
 
-  <h2>Three embedding backends: lexical, built-in neural, or bring-your-own</h2>
+  <h2>Three embedding backends: lexical (default), built-in neural, or bring-your-own</h2>
   <p>The <code class="inline">semantic_text</code> mapping and the <code class="inline">semantic</code> query above are <strong>identical</strong> across all three backends. You choose the backend once, at the server, with <code class="inline">--embed-mode</code> (or <code class="inline">embedding.mode</code> in config, or <code class="inline">XERJ_EMBED_MODE</code>):</p>
   <ul>
-    <li><strong><code class="inline">auto</code> (default)</strong> — from rc.106, a new index gets the built-in neural model below when it can load, else the lexical embedder (offline, with a warning in the log); an existing index keeps the backend it recorded, and <code class="inline">XERJ_AUTO_NEURAL=0</code> keeps lexical. With <code class="inline">embedding.default_endpoint</code> set, it uses that endpoint. Through rc.105 <code class="inline">auto</code> was lexical.</li>
-    <li><strong><code class="inline">lexical</code></strong> — built-in feature-hash embedder. Offline, deterministic, zero download. Maps overlapping and related vocabulary into vector space.</li>
+    <li><strong><code class="inline">lexical</code> (default)</strong> — built-in feature-hash embedder. Offline, deterministic, zero download. Maps overlapping and related vocabulary into vector space.</li>
     <li><strong><code class="inline">neural</code></strong> — built-in BERT sentence encoder (<code class="inline">all-MiniLM-L6-v2</code>) running in-process via <code class="inline">candle</code>. Pure Rust, no Python, no external service. The model auto-downloads (~90&nbsp;MB) once on first use, or point <code class="inline">embedding.local_model_dir</code> at a pre-staged copy for a fully <strong>air-gapped</strong> install.</li>
     <li><strong><code class="inline">proxy</code></strong> — bring your own model: XERJ calls any OpenAI-compatible <code class="inline">/v1/embeddings</code> service (OpenAI, Cohere, a local vLLM). Set <code class="inline">embedding.default_endpoint</code> in config, or point a field at it in the mapping via <code class="inline">inference_endpoint</code> / <code class="inline">inference_id</code>.</li>
   </ul>
 
-  <h3>The lexical embedder — know where it stops</h3>
-  <p>The lexical embedder (what an index built before rc.106, or offline, runs) is a <strong>lexical</strong> model. It shines when the question and the answer share <em>some</em> terms (a synonym here, a rephrase there), which covers a lot of real support/FAQ traffic. It is <strong>not</strong> a neural sentence embedder and won't capture deep semantics with no lexical bridge. Concretely, from this same KB:</p>
+  <h3>The default is lexical — know where it stops</h3>
+  <p>The zero-config embedder is a <strong>lexical</strong> model. It shines when the question and the answer share <em>some</em> terms (a synonym here, a rephrase there), which covers a lot of real support/FAQ traffic. It is <strong>not</strong> a neural sentence embedder and won't capture deep semantics with no lexical bridge. Concretely, from this same KB:</p>
 <pre class="code">Q: 'how do I rotate my API key'
    semantic top -&gt; kb-5 Rate limits   (expected kb-1)   # --embed-mode lexical</pre>
   <p>The doc is <em>titled</em> "Rotating an API key," but only its <strong>body</strong> is embedded, and the body never uses the word "rotate" — so a pure "rotate" paraphrase misses in lexical mode.</p>
@@ -359,17 +358,15 @@ xerj --insecure --data-dir ./data --embed-mode neural</pre>
 
   <h2>Reproduce it yourself</h2>
   <p>Start XERJ on its default port (<code class="inline">9200</code>) and run the example — no keys, no external services, stdlib Python only:</p>
-<pre class="code"># 1. Start a throwaway XERJ (ES-compat wire on :9200 by default). The numbers
-#    below are the lexical embedder's; without the flag an rc.106 node embeds
-#    the new index with the neural model and prints different scores.
-xerj --insecure --data-dir ./data --embed-mode lexical
+<pre class="code"># 1. Start a throwaway XERJ (ES-compat wire on :9200 by default)
+xerj --insecure --data-dir ./data
 
 # 2. In another shell, run the demo (honors $XERJ_URL, default http://localhost:9200)
 python3 docs/examples/semantic-search-rag/rag_demo.py</pre>
 
   <p>Point it at a non-default host/port with <code class="inline">XERJ_URL=http://host:port</code> (the older <code class="inline">BASE</code> variable still works as an alias). The <a href="https://github.com/xerj-org/xerj/blob/main/docs/examples/semantic-search-rag/rag_demo.py">script</a> (stdlib only — <code class="inline">urllib</code> + <code class="inline">json</code>, no pip) creates the index, bulk-loads the KB, runs the five semantic retrievals with assertions, prints the RAG context bundle, shows the keyword-vs-semantic contrast, demonstrates the lexical-embedder miss, scores the ranking with <code class="inline">_rank_eval</code>, and exits non-zero if any of the five retrievals regress — so it doubles as a CI gate.</p>
 
-  <p>The lexical embedder is deterministic (an offline model), so every run with <code class="inline">--embed-mode lexical</code> prints the same numbers:</p>
+  <p>The built-in embedder is deterministic (offline lexical model), so every run prints the same numbers:</p>
 <pre class="code">bulk -&gt; errors=False items=5
 ...
 Q: 'how do I regenerate my API token'  top -&gt; kb-1 'Rotating an API key' score=0.6626 OK
@@ -415,7 +412,7 @@ unknown-metric -&gt; HTTP 400 (fail-loud, not a misleading number)</pre>
 
   <!-- Print-only branded footer (hidden on screen, visible in PDF) -->
   <div class="print-footer" style="display:none;">
-    <span>XERJ.AI · V1.0.0-RC.106 · 2026-08-11</span>
+    <span>XERJ.AI · V1.0.0-RC.105 · 2026-08-11</span>
     <a href="https://xerj.org/docs/">https://xerj.org/docs/</a>
     <span>Recipe · Semantic search &amp; RAG</span>
   </div>

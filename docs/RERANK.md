@@ -35,8 +35,8 @@ So the working rule is: rank by the probability, never threshold the raw value
 with `min_score` as if the same number meant the same thing on every query.
 
 > **Measured with the real model (2026-09-20, pilot).** Over the first 40
-> judged SciFact test queries, BM25 shortlists (lexical embedder, then the
-> default, no vectors), model pinned `jev-1.13.0`: this stage scored **0.8299 nDCG@10
+> judged SciFact test queries, BM25 shortlists (default lexical embedder, no
+> vectors), model pinned `jev-1.13.0`: this stage scored **0.8299 nDCG@10
 > against BM25's 0.7750**. Until this change the stage put every candidate in
 > shared `state` and asked an untargeted "does this document answer the query"
 > per key — the model read that as one question about the pile and answered
@@ -423,7 +423,7 @@ client appears in a source file this list does not account for:
 | **Cohere Rerank** — `[rerank.cohere]`, `COHERE_API_KEY` / `COHERE_ENDPOINT` | The question, the model name, and the returned text of up to `window` hits, to `api.cohere.com` unless `endpoint` names a private Cohere deployment | A search whose `rerank` block says `"provider": "cohere"` | Off: no key is configured |
 | **Proxy embeddings** — `[embedding] default_endpoint`, `--embed-mode proxy` | Document text of the fields it embeds, and the text of queries it embeds | Document text at write time (index, `_bulk`, update, reindex); query text at search time, for every query it embeds (`semantic`, hybrid, semantic memory recall) | Off: `default_endpoint` is empty |
 | **WAL tap** — `[wal_tap]`, `PUT /_xerj/wal_tap` | Every write on the tapped indices (indexed documents and deletes), as `_bulk` to `{target_url}/_bulk`; never system indices | Continuously, every `poll_interval_ms` | Off: `enabled = false` |
-| **Neural model download** — `auto` (from rc.106) or `--embed-mode neural` | HTTPS requests to the HuggingFace Hub naming the model (`config.json`, `tokenizer.json`, `model.safetensors`); no document or query text | The first time the neural embedder loads without `embedding.local_model_dir`; later starts read the local cache | On from rc.106 when `auto` builds its first semantic index (through rc.105: off, the default embedder was lexical). Off with `--embed-mode lexical`, `XERJ_AUTO_NEURAL=0`, or a populated `embedding.local_model_dir` |
+| **Neural model download** — `--embed-mode neural` | HTTPS requests to the HuggingFace Hub naming the model (`config.json`, `tokenizer.json`, `model.safetensors`); no document or query text | The first time the neural embedder loads without `embedding.local_model_dir`; later starts read the local cache | On from rc.106 when `auto` builds its first semantic index (through rc.105: off, the default embedder was lexical). Off with `--embed-mode lexical`, `XERJ_AUTO_NEURAL=0`, or a populated `embedding.local_model_dir` |
 | **Cluster transport** — `[cluster] enabled = true` | Raft messages to the configured `peers`: index names, mappings, shard assignments, node addresses, cluster settings; no document text and no queries | While cluster mode runs | Off: single node |
 | **Live database sources** — `xerj connect`, `PUT /_xerj/sources/{name}` | A Postgres connection to the database you register: the user name and the password read from the environment variable or file you referenced, the `SELECT`s of the first snapshot, and logical-replication commands (replication slot, `START_REPLICATION`, standby status updates carrying the applied LSN). Rows travel INTO the machine; no document text from other indices and no query text is sent | While a source is registered: the snapshot once, then a continuous replication stream (or polling, when replication is not permitted) | Off: no source is registered |
 | **Object storage backend** — `[storage]`, `S3Backend` | S3 requests to the configured endpoint: bucket and key names, ranged reads, and the credentials from the environment. The index bundles it writes when it is the active home DO carry stored document text — no query text ever leaves | Since v1.0.0-rc.77 ([#1008](https://github.com/xerj-org/xerj/pull/1008) closing [#965](https://github.com/xerj-org/xerj/issues/965)): one immutable ZBM1 bundle per segment family plus `snapshot.json`, when `storage.backend = "s3"` and `storage.s3_bucket` names an existing bucket | Off: the default backend is `local` |
@@ -590,9 +590,7 @@ the lines.
 ## From an agent (MCP)
 
 `xerj_search` and `xerj_hybrid_search` take an optional `rerank` argument with
-the same fields. `true` or `{}` means defaults. Both list it in their schema
-when the server runs `xerj mcp --tools all`; the default `tools/list` shows a
-shorter `xerj_search` and no `xerj_hybrid_search`, and the argument still works.
+the same fields. `true` or `{}` means defaults.
 
 - With a **plain-string** `query`, the MCP server passes your string as
   `rerank.query`, because the plain-string path expands into a `bool` query that
@@ -624,7 +622,7 @@ nDCG@10 on the BEIR `test` split:
 | XERJ hybrid RRF | 0.6993 | 0.3448 | us, `--embed-mode neural` |
 
 Pilot run by this project (2026-09-20): first 40 judged SciFact test queries,
-BM25 top-30 shortlists from the lexical embedder (then the default; no vectors), model
+BM25 top-30 shortlists from the default lexical embedder (no vectors), model
 pinned `jev-1.13.0`, scoring byte-identical to `benchmarks/beir-hybrid`:
 
 | | SciFact (40 queries) | Run by |
@@ -641,10 +639,9 @@ the stage and raw-API rows need not agree to the digit. Per-query logs and the
 runner: `benchmarks/beir-hybrid/results/2026-09-20-rerank-pilot/`.
 
 **Our rows were measured with `--embed-mode neural` and the
-`all-MiniLM-L6-v2` model**, the model a new index gets by default from rc.106
-when the node can load it. An index built earlier, or on an offline node, embeds
-with lexical feature hashing, which has no model in it; do not read the vector
-or hybrid rows as what such an index scores. The BM25 row uses no
+`all-MiniLM-L6-v2` model, not with the default embedder.** XERJ's default
+embedder is lexical feature hashing, which has no model in it; do not read the
+vector or hybrid rows as what a default node scores. The BM25 row uses no
 embedder at all. Method, raw output and the reproduce commands are in
 [`benchmarks/beir-hybrid`](../benchmarks/beir-hybrid).
 

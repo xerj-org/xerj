@@ -285,19 +285,6 @@ impl Embedder {
         !matches!(self, Embedder::Lexical)
     }
 
-    /// The backend name `GET /v1/embedding/identity` reports for this
-    /// embedder: `lexical`, `proxy`, `neural` or `onnx-experimental`.
-    pub fn backend_name(&self) -> &'static str {
-        match self {
-            Embedder::Lexical => "lexical",
-            Embedder::Proxy(_) => "proxy",
-            #[cfg(feature = "neural")]
-            Embedder::Neural(_) => "neural",
-            #[cfg(feature = "onnx-experimental")]
-            Embedder::Onnx(_) => "onnx-experimental",
-        }
-    }
-
     /// `true` for the in-process trained models (Candle neural, experimental
     /// ONNX): their cost is this node's CPU, per passage, which is what the
     /// ingest passage budget (`embedding.max_passages_per_field`) bounds.
@@ -345,9 +332,6 @@ impl Embedder {
         Ok(vector.as_ref().clone())
     }
 
-    /// `None` for the embedders the query cache does not serve (lexical,
-    /// proxy), and in builds with no in-process model at all.
-    #[cfg(any(feature = "neural", feature = "onnx-experimental"))]
     fn query_cache_key(&self) -> Option<u64> {
         use std::hash::{Hash, Hasher};
         let mut hasher = std::collections::hash_map::DefaultHasher::new();
@@ -366,11 +350,6 @@ impl Embedder {
             _ => return None,
         }
         Some(hasher.finish())
-    }
-
-    #[cfg(not(any(feature = "neural", feature = "onnx-experimental")))]
-    fn query_cache_key(&self) -> Option<u64> {
-        None
     }
 
     /// A short human-readable label for logs / honesty reporting.

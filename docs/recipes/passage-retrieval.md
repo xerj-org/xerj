@@ -138,9 +138,8 @@ so it doubles as a CI gate.
 
 - **Chunker.** The built-in overlapping chunker (512-char passages, 64-char
   overlap) splits the field value; each passage is embedded with the same
-  embedder used for the whole field (the index's own: built-in neural by
-  default for a new index from rc.106 when the model loads, built-in lexical
-  otherwise, or your configured OpenAI-compatible endpoint).
+  embedder used for the whole field (built-in lexical by default, or your
+  configured OpenAI-compatible endpoint).
 - **Storage.** The pooled whole-document vector stays in `<field>_vector` for
   back-compat and plain kNN; the per-passage vectors are persisted in
   `<field>_vector_chunks` **only** when the document spans more than one
@@ -154,12 +153,10 @@ so it doubles as a CI gate.
 - **Short fields are byte-identical to before.** A single-passage value stores
   one vector and scores exactly as it did pre-pipeline; no existing behavior
   changes.
-- **The lexical embedder** (an index built before rc.106, an offline node, or
-  `XERJ_AUTO_NEURAL=0`) is not neural — great for offline demos and CI. From
-  rc.106 a new index gets the built-in neural model when the node can load it.
-  You can also point XERJ at an OpenAI-compatible embeddings endpoint
+- **The built-in embedder is lexical**, not neural — great for offline demos
+  and CI. Point XERJ at an OpenAI-compatible embeddings endpoint
   (`embedding.default_endpoint` in `xerj.toml`: a `/v1` base, a bare host,
-  or the full `/v1/embeddings` URL). The pipeline is identical either way;
-  only the per-passage vectors change.
+  or the full `/v1/embeddings` URL) for production semantics; the pipeline is
+  identical, just higher-quality per-passage vectors.
 - **Scoring is exact (brute-force max-sim)** over the passage vectors, which is
   what makes the ranking deterministic on the corpus sizes these recipes use.

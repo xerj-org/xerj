@@ -1007,7 +1007,7 @@ fn spawn_worker(path: &Path) -> Result<WorkerResponse> {
         };
 
     let started = Instant::now();
-    let timeout = worker_timeout();
+    let timeout = Duration::from_secs(WORKER_TIMEOUT_SECS.load(Ordering::Relaxed));
     let mut closed = 0;
     let mut after_eof = Duration::from_millis(1);
     let status = loop {
@@ -1113,26 +1113,6 @@ fn validate_response_identity(response: &WorkerResponse) -> Result<()> {
 }
 
 static WORKER_TIMEOUT_SECS: AtomicU64 = AtomicU64::new(120);
-
-/// The worker timeout for this call. A test sets `TEST_WORKER_TIMEOUT_SECS`
-/// on its own thread: `configure_timeout` writes the process-global value,
-/// and any concurrently running autoindex test resets it to its own config
-/// (`run` calls `configure_timeout(cfg.pdf_timeout_secs)`).
-fn worker_timeout() -> Duration {
-    #[cfg(test)]
-    if let Some(seconds) = TEST_WORKER_TIMEOUT_SECS.with(std::cell::Cell::get) {
-        return Duration::from_secs(seconds);
-    }
-    Duration::from_secs(WORKER_TIMEOUT_SECS.load(Ordering::Relaxed))
-}
-
-#[cfg(test)]
-thread_local! {
-    /// Per-thread override of the worker timeout, read by [`worker_timeout`].
-    /// `spawn_worker` supervises the child on the calling thread.
-    pub(crate) static TEST_WORKER_TIMEOUT_SECS: std::cell::Cell<Option<u64>> =
-        const { std::cell::Cell::new(None) };
-}
 
 struct CappedRead {
     prefix: Vec<u8>,
@@ -1890,20 +1870,19 @@ mod tests {
         std::fs::write(&worker, "#!/bin/sh\nexec >&- 2>&-\nexec sleep 30\n").unwrap();
         std::fs::set_permissions(&worker, std::fs::Permissions::from_mode(0o700)).unwrap();
         let previous = std::env::var_os("XERJ_PDF_WORKER_BIN");
-        struct Restore(Option<std::ffi::OsString>);
+        struct Restore(Option<std::ffi::OsString>, u64);
         impl Drop for Restore {
             fn drop(&mut self) {
                 match self.0.take() {
                     Some(value) => std::env::set_var("XERJ_PDF_WORKER_BIN", value),
                     None => std::env::remove_var("XERJ_PDF_WORKER_BIN"),
                 }
-                super::TEST_WORKER_TIMEOUT_SECS.with(|t| t.set(None));
+                super::WORKER_TIMEOUT_SECS.store(self.1, Ordering::Relaxed);
             }
         }
-        let _restore = Restore(previous);
+        let _restore = Restore(previous, super::WORKER_TIMEOUT_SECS.load(Ordering::Relaxed));
         std::env::set_var("XERJ_PDF_WORKER_BIN", &worker);
-        // On this thread only: a concurrent autoindex run resets the global.
-        super::TEST_WORKER_TIMEOUT_SECS.with(|t| t.set(Some(1)));
+        super::configure_timeout(1);
         let started = std::time::Instant::now();
         let error = super::extract(&pdf, &mut |_| true).unwrap_err();
         let elapsed = started.elapsed();

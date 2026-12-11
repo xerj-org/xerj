@@ -283,8 +283,8 @@
   <p>XERJ is a single Rust binary that runs one search node. <code class="inline">xerj autoindex &lt;folder&gt;</code> reads the folder and detects each file family by content. It infers a dataset per file shape and writes the documents.</p>
   <p>The command takes no configuration file and no mapping. It also needs no helper program on the host, because the binary parses the formats in process.</p>
   <p>The node answers the Elasticsearch REST API. <code class="inline">xerj autoindex map</code> prints a data map of what the folder became. An agent reads that map, then names a real index and a real field.</p>
-  <p><code class="inline">xerj mcp</code> is a stdio MCP server in the same binary. It serves 25 tools against a local node. By default <code class="inline">tools/list</code> shows 10 of them, and <code class="inline">--tools all</code> lists the rest. Agent memory lives in the engine under <code class="inline">/_memory/{namespace}</code>.</p>
-  <p>XERJ is single-node. There is no replication and no failover. From rc.106 a new index gets the built-in neural model when the node can load it; an older index uses lexical feature hashing.</p>
+  <p><code class="inline">xerj mcp</code> is a stdio MCP server in the same binary. It serves 25 tools against a node you already started. Agent memory lives in the engine under <code class="inline">/_memory/{namespace}</code>.</p>
+  <p>XERJ is single-node. There is no replication and no failover. The default embedder is lexical feature hashing, not a neural model, and neural retrieval is opt-in through <code class="inline">--embed-mode neural</code>.</p>
   <h2>Capabilities, side by side</h2>
   <p>Every row is a documented capability of each tool. No row is a measured result.</p>
   <table>
@@ -322,7 +322,7 @@
   <p>Choose Elasticsearch instead when the documents must live on more than one host. XERJ has no replication and no failover. XERJ speaks the same REST API on one node.</p>
   <h2>When XERJ is the better fit</h2>
   <p>Choose XERJ when the same folder answers many questions. The parse happens once, and every later query reads the index rather than the PDFs.</p>
-  <p>Choose XERJ when the caller is a program. An agent that speaks HTTP or MCP needs no wrapper and no output parser. <code class="inline">xerj mcp</code> serves 25 tools. By default <code class="inline">tools/list</code> shows 10 of them, and <code class="inline">--tools all</code> lists the rest.</p>
+  <p>Choose XERJ when the caller is a program. An agent that speaks HTTP or MCP needs no wrapper and no output parser. <code class="inline">xerj mcp</code> serves 25 tools.</p>
   <p>Choose XERJ when the order of the answers matters. rga returns every match in file order. BM25 puts the best documents first.</p>
   <p>Choose XERJ when the answer must carry provenance. Every document carries <code class="inline">ax_path</code>, <code class="inline">ax_file</code>, <code class="inline">ax_format</code> and four more keyword fields, so an agent can cite the source file.</p>
   <p>Choose XERJ when a refused file must be explainable. Files that XERJ does not parse land in <code class="inline">autoindex-catalog</code> with a reason string, rather than passing in silence.</p>

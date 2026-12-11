@@ -182,7 +182,7 @@ pub fn catalog_mapping() -> Value {
 pub const GOTCHAS: &[&str] = &[
     "hybrid search: use {\"query\":{\"hybrid\":{\"queries\":[…]}}} ONLY — retriever.rrf is a silent stub and rank.rrf is ignored on this engine",
     "indexes CREATED by this build stem English text fields (Snowball, via a declared `analysis.analyzer.default`) whenever the profiler marked the dataset's prose semantic — plurals and inflections match (`databases` ↔ `database`) on `text`/`semantic_text` fields of THOSE indexes; keyword fields are never stemmed, and indexes an older build created keep the unstemmed `standard` analyzer (analysis settings are fixed at index creation — reindex into a fresh index to change them)",
-    "semantic_text fields are embedded server-side by the embedder each index recorded when it was built: from rc.106 the default (`embedding.mode = auto`, no endpoint) gives a NEW index the built-in neural model (all-MiniLM-L6-v2 on the CPU, loaded on first use after a one-time ~90 MB download), and the built-in LEXICAL feature-hash embedder (384-dim hybrid lexical+vector, NOT neural) when that model cannot load (offline, logged as a WARN) or with `XERJ_AUTO_NEURAL=0` / `--embed-mode lexical`; an index built before rc.106 stays lexical. `GET /v1/embedding/identity?index=<name>` says which (`data.backend`). Other backends: `--embed-mode proxy`, or an ONNX-enabled build with `--embed-mode onnx-experimental --onnx-model … --onnx-tokenizer …`; ONNX runs only when this map shows a semantic_field, and its first real inference is confirmed by the server activation log. `--embed-mode` is fixed per index at ingest: changing it does not re-embed documents already written, and an index built with another embedder does not open under a fixed mode or `XERJ_AUTO_NEURAL=0` (503); re-index into a new index from the source documents (`_reindex` copies the stored vectors). A mapping inference_id or inference_endpoint does not switch the embedder",
+    "semantic_text fields are embedded server-side: the DEFAULT is the built-in LEXICAL feature-hash embedder (384-dim hybrid lexical+vector, NOT neural) — start the server with `--embed-mode neural` (built-in Candle BERT), `--embed-mode proxy`, or an ONNX-enabled build with `--embed-mode onnx-experimental --onnx-model … --onnx-tokenizer …` for neural semantics; ONNX runs only when this map shows a semantic_field, and its first real inference is confirmed by the server activation log. `--embed-mode` is fixed per index at ingest: changing it does not re-embed documents already written; re-index into a new index. A mapping inference_id or inference_endpoint does not switch the embedder",
     "semantic queries ignore _source filtering and return the ~8KB *_vector field in _source — strip client-side",
     "exact filters use TOP-LEVEL keyword fields (term on .keyword subfields returns 0 hits on this engine)",
     "all dates are normalized to RFC3339 UTC millis; mappings use strict_date_optional_time||epoch_millis",
@@ -496,7 +496,7 @@ pub fn build_sample_queries(pd: &PlanDataset, correlations: &[KeyCorr]) -> Vec<V
         if let Some(sf) = &pd.semantic_field {
             out.push(json!({
                 "class": "hybrid_lexical_vector",
-                "title": format!("Hybrid lexical+vector (RRF) on {sf} — embedder recorded per index (neural for a new index on an rc.106 node that loaded its model, else lexical; proxy or experimental ONNX if configured)"),
+                "title": format!("Hybrid lexical+vector (RRF) on {sf} — embedder set server-side (lexical by default; Candle neural, proxy, or experimental ONNX if configured)"),
                 "request": format!("POST /{}/_search", pd.index),
                 "body": {"query": {"hybrid": {"queries": [
                     {"query": {"match": {(sf.clone()): word.clone()}}, "weight": 1},
@@ -1034,7 +1034,7 @@ pub fn render_map_page(
         s.push_str(&format!("### `{}`\n\n", g("index_name")));
         if let Some(sem) = d.get("semantic_field").filter(|v| v.is_string()) {
             s.push_str(&format!(
-                "semantic body field: `{}` (hybrid lexical+vector; embedder recorded per index — neural for a new index on an rc.106 node that loaded its model, else lexical; proxy or experimental ONNX if configured)\n\n",
+                "semantic body field: `{}` (hybrid lexical+vector; embedder set server-side — lexical by default, Candle neural, proxy, or experimental ONNX if configured)\n\n",
                 pretty_val(sem)
             ));
         }

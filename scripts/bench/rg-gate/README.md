@@ -16,18 +16,6 @@ Needs a running node that autoindexed the bench corpora (prefix `ax` =
 all under `$XERJ_BENCH_DATA/corpus`), `rg` on `PATH`, and `python3`. It builds and
 starts nothing.
 
-## Replies on rc.106 main
-
-The gate was written against rc106-candidate3, where `xerj_search` answered
-in compact JSON and `xerj search` printed that reply. On main, `xerj_search`
-answers a plain query in text (#3873), `xerj prefetch` prints that text under
-a label, and `xerj search` keeps its own output (#3881). `rg_gate.py`
-reads all three with `parse_answer` (`─── path:line` heads, the `(also :N)`
-lines, `N: text` lines of a file the rg floor added, and the `also:` row);
-a JSON reply (`format: "json"`) is still read by `parse_mcp`. The question
-sets and corpora named below are not in the repository; candidate3's numbers
-were measured on its own reply and do not carry over to main's.
-
 ## Arms
 
 | arm | what runs, per query form |

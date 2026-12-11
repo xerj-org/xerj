@@ -21,8 +21,8 @@
 [![llms.txt](https://img.shields.io/badge/llms.txt-agent%20ready-6f42c1?style=flat-square)](https://xerj.org/llms.txt)
 [![ES-YAML conformance](https://img.shields.io/badge/ES--YAML%20conformance-1444%2F1454-brightgreen?style=flat-square)](https://xerj.org/benchmarks)
 [![Single static binary](https://img.shields.io/badge/single%20static%20binary-no%20JVM-orange?style=flat-square)](https://xerj.org/docs/install.html)
-[![Default embedder](https://img.shields.io/badge/default%20embedder-neural%20for%20new%20indexes-teal?style=flat-square)](./docs/recipes/semantic-search-rag.md#three-embedding-backends-lexical-built-in-neural-or-bring-your-own)
-[![Neural](https://img.shields.io/badge/neural%20model-downloads%20~90%20MB%20once%3B%20lexical%20offline-9c6ade?style=flat-square)](./docs/recipes/air-gapped-deployment.md)
+[![Default embedder](https://img.shields.io/badge/default%20embedder-lexical%2C%20offline-teal?style=flat-square)](https://xerj.org/docs/vectors.html)
+[![Neural](https://img.shields.io/badge/neural%20embedder-opt--in%2C%20downloads%20~90%20MB-9c6ade?style=flat-square)](https://xerj.org/docs/vectors.html)
 
 <div dir="rtl">
 
@@ -180,7 +180,7 @@ irm https://xerj.org/get.ps1 | iex
 أوامر أولى بعد التثبيت (يطبع المثبت أين استقر `xerj`؛ أضفه إلى PATH إن لزم): `xerj --insecure --data-dir ~/xerj-data &`، انتظر حتى يجيب `http://localhost:9200`، ثم `xerj autoindex ~/my-project`. انظر [فهرسة مجلد](#فهرسة-مجلد).
 
 لمضيف بلا وصول إلى الإنترنت وقت التشغيل، اتبع
-[وصفة النشر المعزول](./docs/recipes/air-gapped-deployment.md). منذ rc.106 يُضمَّن كل فهرس دلالي جديد بالنموذج العصبي المدمج (all-MiniLM-L6-v2، على المعالج المركزي)، ويُنزَّل مرة واحدة (نحو 90 ميغابايت) أول مرة يحتاجه فيها فهرس. بلا شبكة تسجل العقدة تحذيرا وتستخدم الفهارس الجديدة المضمّن المعجمي الذي يعمل بلا شبكة؛ جهّز ملفات النموذج الثلاثة محليا للوضع العصبي، أو ابدأ بـ `--embed-mode lexical` لتخطي محاولة التنزيل. الفهرس المبني قبل rc.106 يحتفظ بالمضمّن المعجمي الذي بُني به.
+[وصفة النشر المعزول](./docs/recipes/air-gapped-deployment.md). المضمّن المعجمي الافتراضي يعمل بلا شبكة؛ الوضع العصبي يحتاج ملفات النموذج الثلاثة مجهزة محليا قبل أول عملية دلالية.
 
 ## فهرسة مجلد
 
@@ -299,7 +299,7 @@ xerj mcp                                # 2. MCP stdio server (your client runs 
 | الأداة | ماذا تفعل |
 |---|---|
 | `xerj_search` | بحث بلغة استعلام ES على فهرس |
-| `xerj_semantic_search` | استرجاع بالمعنى على حقل `semantic_text`، والاستعلام يُضمَّن في الخادم بمضمّن الفهرس نفسه (النموذج العصبي المدمج لفهرس جديد على عقدة rc.106 استطاعت تحميله؛ وتجزئة سمات معجمية لا عصبية لفهرس أقدم أو لعقدة بلا شبكة أو مع `--embed-mode lexical`) |
+| `xerj_semantic_search` | استرجاع بالمعنى على حقل `semantic_text`، والاستعلام يُضمَّن في الخادم (المضمّن الافتراضي تجزئة سمات معجمية لا عصبية، ما لم تعمل العقدة بـ `--embed-mode neural`) |
 | `xerj_vector_search` | kNN على حقل `dense_vector` |
 | `xerj_hybrid_search` | دمج RRF أو خطي لاستعلامات فرعية |
 | `xerj_memory_store` / `xerj_memory_recall` | ذاكرة وكيل دائمة في فضاء أسماء، تُسترجع بالنص أو المعنى أو المتجه |

@@ -20,7 +20,6 @@ use crate::search::{
     query_failure_message, weighted_query_fields,
 };
 use serde_json::{json, Value};
-use xerj_common::xccode::render::{render_answer, AnswerFormat, AnswerHit, AnswerOpts};
 
 const USAGE: &str = "\
 xerj def — find where a symbol is defined (go-to-definition, no scripts)
@@ -38,9 +37,6 @@ OPTIONS:
     --kind <KIND>   filter by symbol kind (function, class, method, ...)
     --lang <LANG>   filter by language (python, rust, typescript, ...)
     --json          print the raw response instead of formatted definitions
-    --meatl         one MEATL line per definition instead of declarations:
-                    @ok f=<path:line> kind=<kind> (grammar: tools/xerj-code/MEATL.md)
-    --meatl-passage the same lines with the declaration in p=\"...\"
     --brief         one line per definition (path:line kind text), the index's
                     ranking plus declaration lines of that exact name on disk
 
@@ -204,24 +200,14 @@ pub fn definition_query(
 ) -> Value {
     let mapped = mapping.and_then(mapped_property_names);
     let numeric = mapped.as_ref().and(mapping.map(numeric_property_names));
-    let mut body = def_query(
+    def_query(
         query,
         kind,
         lang,
         def_collect_size(k),
         mapped.as_ref(),
         numeric.as_ref(),
-    );
-    // A dataset analyzed as code splits the identifier; the recall legs must
-    // still match it whole, or `TopDocs` lists every `top`/`doc` symbol.
-    if let Some(mapping) = mapping.filter(|m| xerj_common::code_query::mapping_holds_code_text(m)) {
-        xerj_common::code_query::require_whole_identifier(
-            &mut body,
-            query,
-            xerj_common::code_query::whole_identifier(mapping).as_ref(),
-        );
-    }
-    body
+    )
 }
 
 /// Rank the fetched window, keep the best hit per location, and return `k`
@@ -235,6 +221,43 @@ pub fn finalize_definition_response(response: &mut Value, query: &str, k: usize)
         .unwrap_or_default();
     rerank_def_hits(&mut hits, query);
     let mut hits = unique_locations(hits);
+    // Drop redundant file-level `defs`-outline hits for any file that already
+    // has a concrete symbol-doc hit (`_source.name` + `_source.code`), so
+    // `xerj def` shows the symbol declaration rather than dumping unrelated
+    // sibling names from the same file's outline.
+    let symbol_files: BTreeSet<String> = hits
+        .iter()
+        .filter(|h| {
+            let src = h.get("_source").unwrap_or(&Value::Null);
+            src.get("name")
+                .and_then(Value::as_str)
+                .is_some_and(|s| !s.is_empty())
+                && src
+                    .get("code")
+                    .and_then(Value::as_str)
+                    .is_some_and(|s| !s.is_empty())
+        })
+        .map(|h| source_path_for_demotion(h.get("_source").unwrap_or(&Value::Null)).to_string())
+        .filter(|p| !p.is_empty())
+        .collect();
+    if !symbol_files.is_empty() {
+        hits.retain(|h| {
+            let src = h.get("_source").unwrap_or(&Value::Null);
+            let is_symbol = src
+                .get("name")
+                .and_then(Value::as_str)
+                .is_some_and(|s| !s.is_empty())
+                || src
+                    .get("code")
+                    .and_then(Value::as_str)
+                    .is_some_and(|s| !s.is_empty());
+            if is_symbol {
+                return true;
+            }
+            let path = source_path_for_demotion(src);
+            !symbol_files.contains(path)
+        });
+    }
     demote_literal_references(&mut hits, query);
     hits.truncate(k);
     if let Some(slot) = response.pointer_mut("/hits/hits") {
@@ -302,6 +325,20 @@ fn build_def_query(
         // `code` holds the declaration text; a phrase hit there ("def <name>(",
         // "class <name>:") is a definition even when `name` casing differs.
         should.push(json!({ "match_phrase": { "code": { "query": query, "boost": 4 } } }));
+    }
+    if is_identifier(query) && query.len() >= 4 && field_lookup_ok(mapped, numeric, "name") {
+        // Partial-identifier fallback (below exact `term` boost 12): lets
+        // `replaceLiveDocument` find `replaceLiveDocumentHtml` and
+        // `update_doc_content` find `brain_update_doc_content`.
+        should.push(json!({
+            "wildcard": {
+                "name": {
+                    "value": format!("*{query}*"),
+                    "case_insensitive": true,
+                    "boost": 5.0
+                }
+            }
+        }));
     }
     let mut filter = Vec::new();
     if let Some(kd) = kind {
@@ -416,11 +453,36 @@ fn source_path_for_demotion(src: &Value) -> &str {
 /// including `*.test.ts` and `fixtures/`, are left alone. Hits with no
 /// numeric `_score` are not given one.
 pub fn penalize_demoted_paths(hits: &mut [Value]) {
+    penalize_demoted_paths_for_query(hits, "");
+}
+
+/// Query-aware version of [`penalize_demoted_paths`]: preserves `benches/*`
+/// and `bench/*` scores when the query explicitly asks for benchmarks, and
+/// `examples/*` when the query explicitly asks for examples.
+pub fn penalize_demoted_paths_for_query(hits: &mut [Value], query: &str) {
+    let q_low = query.to_ascii_lowercase();
+    let wants_bench = q_low
+        .split(|c: char| !c.is_ascii_alphanumeric())
+        .any(|w| matches!(w, "bench" | "benches" | "benchmark" | "benchmarks"));
+    let wants_example = q_low
+        .split(|c: char| !c.is_ascii_alphanumeric())
+        .any(|w| matches!(w, "example" | "examples"));
     let mut adjusted: Vec<(f64, Option<f64>)> = Vec::with_capacity(hits.len());
     let mut any = false;
     for hit in hits.iter() {
         let src = hit.get("_source").unwrap_or(&Value::Null);
-        let demoted = path_is_demoted(source_path_for_demotion(src));
+        let path = source_path_for_demotion(src);
+        let is_bench = path.starts_with("benches/")
+            || path.starts_with("bench/")
+            || path.contains("/benches/")
+            || path.contains("/bench/");
+        let is_example = path.starts_with("examples/")
+            || path.starts_with("example/")
+            || path.contains("/examples/")
+            || path.contains("/example/");
+        let demoted = path_is_demoted(path)
+            && !(wants_bench && is_bench)
+            && !(wants_example && is_example);
         let base = hit.get("_score").and_then(Value::as_f64);
         let (sort_score, rewrite) = match base {
             Some(base) if demoted => {
@@ -620,10 +682,17 @@ pub(crate) fn demote_literal_references(hits: &mut Vec<Value>, query: &str) {
     *hits = declarations;
 }
 
-/// What the freshness pass (#3268) or the reference check (#3270) said
-/// about a hit. Printed after its kind in the bracketed tag.
-fn hit_notes(hit: &Value) -> Vec<String> {
+/// The bracketed tag after a hit's location: its kind plus what the
+/// freshness pass (#3268) or the reference check (#3270) said about it.
+fn hit_tag(hit: &Value) -> String {
     let mut tags = Vec::new();
+    if let Some(kind) = hit
+        .pointer("/_source/kind")
+        .and_then(Value::as_str)
+        .filter(|k| !k.is_empty())
+    {
+        tags.push(kind.to_string());
+    }
     if hit.get("reanchored") == Some(&Value::Bool(true)) {
         match hit.get("indexed_line").and_then(Value::as_u64) {
             Some(old) => tags.push(format!("reanchored, indexed at line {old}")),
@@ -636,7 +705,11 @@ fn hit_notes(hit: &Value) -> Vec<String> {
     if hit.get("reference") == Some(&Value::Bool(true)) {
         tags.push("reference: named inside a string or list, not declared".into());
     }
-    tags
+    if tags.is_empty() {
+        String::new()
+    } else {
+        format!("  [{}]", tags.join(", "))
+    }
 }
 
 /// Entry point for the `def` subcommand. Returns a process exit code.
@@ -651,7 +724,6 @@ pub fn run_def_cli() -> i32 {
     let mut kind: Option<String> = None;
     let mut lang: Option<String> = None;
     let mut as_json = false;
-    let mut meatl: Option<AnswerFormat> = None;
     let mut query: Option<String> = None;
 
     // Skip argv[0] (binary) + argv[1] ("def").
@@ -686,8 +758,6 @@ pub fn run_def_cli() -> i32 {
                     .map(|l| crate::extract::code::lang_filter_value(&l))
             }
             "--json" => as_json = true,
-            "--meatl" => meatl = Some(AnswerFormat::Meatl),
-            "--meatl-passage" => meatl = Some(AnswerFormat::MeatlPassage),
             "--disable-feedback" => {}
             other if !other.starts_with('-') && query.is_none() => query = Some(other.to_string()),
             other => {
@@ -790,7 +860,7 @@ pub fn run_def_cli() -> i32 {
     };
 
     let mut hits = finalize_definition_response(&mut resp, &query, k);
-    let hint = stale.finish();
+    let hint = stale.join().ok().flatten();
     // #3268: only a prefix the check found stale is compared with the
     // folder, so a fresh tree reads no file and prints what it always did.
     let correction = hint.as_ref().map(|hint| {
@@ -827,75 +897,42 @@ pub fn run_def_cli() -> i32 {
     }
 
     if let Some(hint) = &hint {
-        match meatl {
-            Some(_) => print!("{}", crate::search::stale_meatl_line(hint)),
-            None => println!("{}", hint.cli_line_for("def")),
-        }
+        println!("{}", hint.cli_line_for("def"));
     }
     if let Some(line) = correction.as_ref().and_then(|c| c.cli_line()) {
-        match meatl {
-            // A correction note is prose: off the MEATL stream.
-            Some(_) => eprintln!("{line}"),
-            None => println!("{line}"),
-        }
+        println!("{line}");
     }
 
     if hits.is_empty() {
         let snap = corpus_snapshot(&es, &prefix);
         let (lines, exit) = empty_lookup_report("def", &prefix, &query, false, &snap);
-        if meatl.is_some() {
-            print!(
-                "{}",
-                xerj_common::xccode::render::meatl_no_line(
-                    &query,
-                    crate::search::no_match_slug(exit)
-                )
-            );
-            for line in lines {
-                eprintln!("{line}");
-            }
-            return exit;
-        }
         for line in lines {
             println!("{line}");
         }
         return exit;
     }
 
-    // The declaration, not the file: `code` on symbol docs is the
-    // signature block; `_passage` covers file-level hits. The preview
-    // keeps later short lines up to 600 characters — `xerj search
-    // --full` exists for reading the whole file.
-    let answer = answer_hits(&hits);
-    if let Some(format) = meatl {
-        print!(
-            "{}",
-            render_answer(
-                &answer,
-                &AnswerOpts {
-                    format,
-                    snippet_chars: crate::search::MEATL_PASSAGE_CHARS,
-                    show_score: false,
-                    more_hint: None,
-                    max_lines: None,
-                },
-            )
-        );
-        return 0;
+    for h in &hits {
+        let src = h.get("_source").cloned().unwrap_or(Value::Null);
+        let loc = hit_location(h);
+        let tag = hit_tag(h);
+        println!("\n─── {loc}{tag}");
+        // The declaration, not the file: `code` on symbol docs is the
+        // signature block; `_passage` covers file-level hits. The preview
+        // keeps later short lines up to 600 characters — `xerj search
+        // --full` exists for reading the whole file.
+        let passage_owned = passage_text(h);
+        let decl = src
+            .get("code")
+            .and_then(Value::as_str)
+            .map(str::to_string)
+            .or(passage_owned);
+        if let Some(text) = decl {
+            for l in declaration_preview(&text).lines() {
+                println!("    {l}");
+            }
+        }
     }
-    print!(
-        "{}",
-        render_answer(
-            &answer,
-            &AnswerOpts {
-                format: AnswerFormat::Cli,
-                snippet_chars: usize::MAX,
-                show_score: false,
-                more_hint: None,
-                max_lines: None,
-            },
-        )
-    );
     println!(
         "\n{} definition(s) from '{pattern}'. Cite path:line for anything you rely on.",
         hits.len()
@@ -903,63 +940,14 @@ pub fn run_def_cli() -> i32 {
     0
 }
 
-/// The hits of a `xerj def` response as the renderer's answer hits: the
-/// cited location, the kind, the freshness notes and the declaration preview.
-pub fn answer_hits(hits: &[Value]) -> Vec<AnswerHit> {
-    hits.iter()
-        .map(|h| {
-            let src = h.get("_source").unwrap_or(&Value::Null);
-            let loc = hit_location(h);
-            let path = src
-                .get("ax_path")
-                .or_else(|| src.get("path"))
-                .and_then(Value::as_str)
-                .unwrap_or("")
-                .to_string();
-            let decl = src
-                .get("code")
-                .and_then(Value::as_str)
-                .map(str::to_string)
-                .or_else(|| passage_text(h));
-            AnswerHit {
-                has_line: !path.is_empty()
-                    && loc
-                        .strip_prefix(path.as_str())
-                        .and_then(|rest| rest.strip_prefix(':'))
-                        .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit())),
-                path,
-                loc,
-                kind: src
-                    .get("kind")
-                    .and_then(Value::as_str)
-                    .filter(|k| !k.is_empty())
-                    .map(str::to_string),
-                notes: hit_notes(h),
-                score: h.get("_score").and_then(Value::as_f64),
-                archived: false,
-                text: decl.map(|text| declaration_preview(&text)),
-                more: Vec::new(),
-                weak: false,
-            }
-        })
-        .collect()
-}
-
 /// The same `path:line` can come back twice: a symbol doc and a file-level
 /// hit, or two passages of one declaration. `xerj def` is a location list,
 /// so the first (highest-ranked) hit for a location is the one that is shown.
-/// A location is per index: two indexed folders can both hold `src/lib.rs:2`,
-/// and those are two definitions, not one.
 fn unique_locations(hits: Vec<Value>) -> Vec<Value> {
     let mut seen = BTreeSet::new();
     let mut out = Vec::with_capacity(hits.len());
     for hit in hits {
-        let index = hit
-            .get("_index")
-            .and_then(Value::as_str)
-            .unwrap_or("")
-            .to_string();
-        if seen.insert((index, hit_location(&hit))) {
+        if seen.insert(hit_location(&hit)) {
             out.push(hit);
         }
     }
@@ -1014,13 +1002,6 @@ mod tests {
         assert_eq!(kept.len(), 2, "{kept:?}");
         assert_eq!(kept[0]["_id"], "a");
         assert_eq!(kept[1]["_id"], "c");
-        // The same path and line in two indexed folders: two definitions.
-        let mut other = hit("d", 266);
-        other["_index"] = json!("ax-b-docs");
-        let mut first = hit("a", 266);
-        first["_index"] = json!("ax-docs");
-        let kept = unique_locations(vec![first, other]);
-        assert_eq!(kept.len(), 2, "{kept:?}");
     }
 
     /// #3270: `foo:` in an assembly file is the definition. `"foo"` inside a
@@ -1046,22 +1027,10 @@ mod tests {
         assert_eq!(hits[0]["_source"]["ax_path"], "rt/lib.s");
         assert_eq!(hits[1]["reference"], true);
         assert!(hits[0].get("reference").is_none());
-        let notes = hit_notes(&hits[1]).join(", ");
-        assert!(notes.contains("reference"), "{notes}");
-        // The printed tag is the kind, then the notes.
-        let printed = render_answer(
-            &answer_hits(&hits[1..2]),
-            &AnswerOpts {
-                format: AnswerFormat::Cli,
-                snippet_chars: usize::MAX,
-                show_score: false,
-                more_hint: None,
-                max_lines: None,
-            },
-        );
         assert!(
-            printed.contains("reference: named inside a string or list, not declared]"),
-            "{printed}"
+            hit_tag(&hits[1]).contains("reference"),
+            "{}",
+            hit_tag(&hits[1])
         );
 
         assert!(only_in_literals("X = ['a',\n  'foo',\n]", "foo", true));
@@ -1168,69 +1137,6 @@ mod tests {
             def_query(query, None, None, 5, Some(&BTreeSet::new()), None),
             def_query(query, None, None, 5, None, None)
         );
-    }
-
-    /// A dataset analyzed as code splits `TopDocs` into sub-words; its recall
-    /// leg requires them all. Without the marker the body is unchanged.
-    #[test]
-    fn identifier_def_on_a_code_dataset_matches_the_whole_identifier() {
-        let props = json!({
-            "name": {"type": "keyword"}, "defs": {"type": "text"}, "code": {"type": "text"},
-            "body": {"type": "text"}, "title": {"type": "text"}, "impl": {"type": "text"}
-        });
-        let marked = json!({"p-src": {"mappings": {
-            "_meta": {"xerj_text": "code"}, "properties": props.clone()
-        }}});
-        let unmarked = json!({"p-src": {"mappings": {"properties": props}}});
-        let recall = |body: &Value| {
-            body["query"]["bool"]["should"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .find_map(|c| c.get("multi_match").cloned())
-                .unwrap()
-        };
-        let body = definition_query("TopDocs", None, None, 5, Some(&marked));
-        assert_eq!(recall(&body)["operator"], json!("and"), "{body}");
-        let rendered = body.to_string();
-        assert!(!rendered.contains("match_phrase"), "{rendered}");
-        assert!(
-            body["query"]["bool"]["should"]
-                .as_array()
-                .unwrap()
-                .contains(&json!({"match": {"defs": {
-                    "query": "TopDocs", "operator": "and", "boost": 8
-                }}})),
-            "{rendered}"
-        );
-        // With the analyzer named, the recall leg scores the whole token:
-        // an all-terms filter plus a `stemmer` match per text field.
-        let mut named = marked.clone();
-        named["p-src"]["mappings"]["_meta"]["xerj_text_analyzer"] = json!("code_stem");
-        let body = definition_query("TopDocs", None, None, 5, Some(&named));
-        let legs = body["query"]["bool"]["should"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .find_map(|c| c.pointer("/bool/should").cloned())
-            .unwrap();
-        assert_eq!(
-            legs[0]["constant_score"]["filter"]["multi_match"]["operator"],
-            json!("and"),
-            "{body}"
-        );
-        assert!(
-            legs.as_array()
-                .unwrap()
-                .contains(&json!({"match": {"defs": {
-                    "query": "TopDocs", "operator": "and", "analyzer": "stemmer", "boost": 3.0
-                }}})),
-            "{body}"
-        );
-        let body = definition_query("TopDocs", None, None, 5, Some(&unmarked));
-        assert!(recall(&body).get("operator").is_none(), "{body}");
-        let body = definition_query("flush", None, None, 5, Some(&marked));
-        assert!(recall(&body).get("operator").is_none(), "{body}");
     }
 
     /// A struct/function outranks a type alias and a test double of the same
@@ -1474,67 +1380,5 @@ mod tests {
             .map(|f| f.as_str().unwrap().split('^').next().unwrap())
             .collect();
         assert_eq!(bare, vec!["code", "title"]);
-    }
-
-    #[test]
-    fn answer_hits_carry_the_declaration_preview_and_the_freshness_notes() {
-        let hits = vec![
-            json!({"_source": {"ax_path": "src/cache.rs", "line": 7, "kind": "struct",
-                               "code": "pub struct Cache"},
-                   "reanchored": true, "indexed_line": 5}),
-            json!({"_source": {"ax_path": "src/old.rs"},
-                   "fields": {"_passage": [{"field": "defs", "text": "struct Cache"}]}}),
-        ];
-        let answer = answer_hits(&hits);
-        assert_eq!(answer[0].loc, "src/cache.rs:7");
-        assert!(answer[0].has_line);
-        assert_eq!(answer[0].kind.as_deref(), Some("struct"));
-        assert_eq!(
-            answer[0].notes,
-            vec!["reanchored, indexed at line 5".to_string()]
-        );
-        assert_eq!(answer[0].text.as_deref(), Some("pub struct Cache"));
-        assert_eq!(answer[1].loc, "src/old.rs");
-        assert!(!answer[1].has_line);
-
-        // `xerj def` prints exactly what it printed before the shared renderer.
-        let printed = render_answer(
-            &answer,
-            &AnswerOpts {
-                format: AnswerFormat::Cli,
-                snippet_chars: usize::MAX,
-                show_score: false,
-                more_hint: None,
-                max_lines: None,
-            },
-        );
-        assert_eq!(
-            printed,
-            "\n─── src/cache.rs:7  [struct, reanchored, indexed at line 5]\n    pub struct Cache\n\
-             \n─── src/old.rs\n    struct Cache\n"
-        );
-        // `xerj def --meatl`: the note rides in `why`.
-        let meatl = render_answer(
-            &answer,
-            &AnswerOpts {
-                format: AnswerFormat::Meatl,
-                snippet_chars: crate::search::MEATL_PASSAGE_CHARS,
-                show_score: false,
-                more_hint: None,
-                max_lines: None,
-            },
-        );
-        assert_eq!(
-            meatl,
-            "@ok f=src/cache.rs:7 kind=struct why=\"reanchored, indexed at line 5\"\n@ok f=src/old.rs\n"
-        );
-        for line in meatl.lines() {
-            assert_eq!(
-                xerj_common::xccode::render::meatl_check(line),
-                Ok(()),
-                "{line}"
-            );
-        }
-        assert!(USAGE.contains("--meatl ") && USAGE.contains("--meatl-passage"));
     }
 }

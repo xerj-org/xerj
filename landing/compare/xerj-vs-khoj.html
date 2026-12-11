@@ -156,7 +156,7 @@
       "name": "Does XERJ do meaning-based matching by default?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "From rc.106, a new index does when the node can load the built-in neural model, which runs on the CPU. An older index, or one built offline, uses lexical feature hashing, not neural."
+        "text": "No. The default embedder is lexical feature hashing, not neural. Neural embeddings are opt-in through --embed-mode neural and CPU-only."
       }
     },
     {
@@ -287,11 +287,11 @@ xerj autoindex ./my-docs --prefix docs --state-dir ./state-docs
   <p>No database server, no Python environment and no model download sit on that path. That is a smaller commitment, and it buys a smaller product.</p>
   <h2>How retrieval differs</h2>
   <p>Khoj creates meaning vectors with a bi-encoder and re-ranks the candidates with a slower cross-encoder, and both models are configurable.</p>
-  <p>XERJ ships two embedders in the binary. From rc.106 a new index gets the neural one, on the CPU, when the node can load its model. An older index, or one built offline, uses lexical feature hashing and can miss a question worded differently from the document.</p>
+  <p>XERJ ships a zero-config embedder in the binary, and the default one is lexical feature hashing rather than neural. On the default path there is no meaning-based signal at all, so a question worded differently from the document can miss. Neural embeddings are opt-in through <code class="inline">--embed-mode neural</code>, and they are CPU-only.</p>
   <p>Read that plainly: on the shipped default, Khoj's retrieval understands a paraphrase and XERJ's does not.</p>
   <h2>Where the agent boundary sits</h2>
   <p>Khoj can connect to a Model Context Protocol server built by somebody else, which makes it a client of that ecosystem. Its documentation does not describe Khoj exposing an MCP server of its own, and it does expose an HTTP API with key or bearer authentication for third-party applications.</p>
-  <p>XERJ sits on the other side of that line. <code class="inline">xerj mcp</code> is a stdio MCP server in the same binary, serving 25 tools on main, and <code class="inline">/_memory/{ns}</code> gives an agent namespaced memory in the engine. By default <code class="inline">tools/list</code> shows 10 of them, and <code class="inline">--tools all</code> lists the rest.</p>
+  <p>XERJ sits on the other side of that line. <code class="inline">xerj mcp</code> is a stdio MCP server in the same binary, serving 25 tools on main, and <code class="inline">/_memory/{ns}</code> gives an agent namespaced memory in the engine.</p>
   <h2>The limits you inherit with XERJ</h2>
   <p>XERJ is single-node only. There is no data-plane replication and no failover, so one host is the whole deployment.</p>
   <p>The server retains heap for every document it indexes, which is an open tracked defect. Corpora past a few million documents can exhaust memory on one node.</p>
@@ -319,7 +319,7 @@ xerj autoindex ./my-docs --prefix docs --state-dir ./state-docs
   <h3>What does XERJ need to run?</h3>
   <p>One binary and a data directory. There is no database server, no Python environment and no model download on the default path.</p>
   <h3>Does XERJ do meaning-based matching by default?</h3>
-  <p>From rc.106, a new index does when the node can load the built-in neural model, which runs on the CPU. An older index, or one built offline, uses lexical feature hashing, not neural.</p>
+  <p>No. The default embedder is lexical feature hashing, not neural. Neural embeddings are opt-in through --embed-mode neural and CPU-only.</p>
   <h3>Is there a measured comparison on this page?</h3>
   <p>No. No head-to-head was run. Every Khoj fact here comes from Khoj's own documentation or repository.</p>
   <h3>Is Khoj free, and what license is it under?</h3>

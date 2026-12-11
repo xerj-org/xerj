@@ -10,11 +10,7 @@
 //!   nothing on top of prefetch except on the docs corpus): PostToolUse Grep: a result over 1500 bytes is replaced by
 //!   `xerj rg --keep-top 3` (same matches from disk, ranked; every matching
 //!   line of the first three files kept) when that is >= 15% smaller.
-//! * `hint`: the original #2642 advisory line on Grep/Glob/3rd Read, and on a
-//!   Bash command that runs a search: Claude Code builds without a Grep tool
-//!   search through Bash (`rg`, `grep`, `find`), so the Claude matcher
-//!   includes Bash and [`bash_searches`] decides, before any file or network
-//!   I/O, whether a command is a search at all (#3869).
+//! * `hint`: the original #2642 advisory line on Grep/Glob/3rd Read.
 //!
 //! #2642's rule still binds the search modes: they never return a permission
 //! decision, never rewrite the agent's input and never exit 2, so the host's
@@ -98,6 +94,7 @@ pub(crate) struct Modes {
     hint: bool,
     prefetch: bool,
     compact: bool,
+    memory: bool,
     guard: bool,
 }
 
@@ -107,6 +104,7 @@ impl Modes {
         hint: true,
         prefetch: false,
         compact: false,
+        memory: false,
         guard: false,
     };
 
@@ -126,18 +124,19 @@ impl Modes {
                 "hint" => m.hint = true,
                 "prefetch" => m.prefetch = true,
                 "compact" => m.compact = true,
+                "memory" => m.memory = true,
                 other => anyhow::bail!(
-                    "unknown hook mode '{other}'; use prefetch and/or compact (comma list), or hint"
+                    "unknown hook mode '{other}'; use prefetch, compact, and/or memory (comma list), or hint"
                 ),
             }
         }
         ensure!(
-            m.hint || m.prefetch || m.compact,
-            "--mode needs prefetch, compact or hint"
+            m.hint || m.prefetch || m.compact || m.memory,
+            "--mode needs prefetch, compact, memory or hint"
         );
         ensure!(
-            !(m.hint && (m.prefetch || m.compact)),
-            "hint does not combine with prefetch/compact"
+            !(m.hint && (m.prefetch || m.compact || m.memory)),
+            "hint does not combine with prefetch/compact/memory"
         );
         ensure!(
             host == Host::Claude || m == Self::HINT,
@@ -151,6 +150,7 @@ impl Modes {
             (self.hint, "hint"),
             (self.prefetch, "prefetch"),
             (self.compact, "compact"),
+            (self.memory, "memory"),
         ]
         .iter()
         .filter(|(on, _)| *on)
@@ -167,62 +167,6 @@ struct Owned {
     group: Value,
 }
 
-/// True when a Bash command line runs a file-search tool at the head of a
-/// pipeline: `rg`, `grep` (`egrep`, `fgrep`), `find`, `fd`, `ag`, `ack`,
-/// `git grep`. A `grep` that only filters another command's output
-/// (`cargo test | grep FAILED`) is not a search of the folder and does not
-/// count. Only command words are read; no argument is kept, sent or stored.
-/// Quoting is followed far enough that a `|` inside a pattern does not split.
-fn bash_searches(command: &str) -> bool {
-    fn head_searches(segment: &str) -> bool {
-        let mut words = segment.split_whitespace().skip_while(|w| {
-            w.contains('=') || matches!(*w, "command" | "sudo" | "time" | "exec" | "nice")
-        });
-        let Some(word) = words.next() else {
-            return false;
-        };
-        match word.rsplit('/').next().unwrap_or(word) {
-            "rg" | "grep" | "egrep" | "fgrep" | "find" | "fd" | "ag" | "ack" => true,
-            "git" => words.find(|w| !w.starts_with('-')) == Some("grep"),
-            _ => false,
-        }
-    }
-    let mut segment = String::new();
-    let mut piped = false;
-    let mut quote = None;
-    let mut chars = command.chars().peekable();
-    while let Some(c) = chars.next() {
-        if let Some(q) = quote {
-            if c == q {
-                quote = None;
-            }
-            continue;
-        }
-        let next_piped = match c {
-            '\'' | '"' => {
-                quote = Some(c);
-                continue;
-            }
-            '|' => chars.next_if_eq(&'|').is_none(),
-            '&' => {
-                chars.next_if_eq(&'&');
-                false
-            }
-            ';' | '\n' | '(' | ')' | '{' | '}' | '`' => false,
-            _ => {
-                segment.push(c);
-                continue;
-            }
-        };
-        if !piped && head_searches(&segment) {
-            return true;
-        }
-        segment.clear();
-        piped = next_piped;
-    }
-    !piped && head_searches(&segment)
-}
-
 #[cfg(test)]
 const DIRECTORY: &str = Host::Claude.directory();
 #[cfg(test)]
@@ -237,7 +181,7 @@ const PREFETCH_BYTES: usize = 6000;
 /// 4000, not 3000: never-seen prompts took 1-3 s in round 3 and 3 of 10 on
 /// the largest corpus hit a 3000 ms budget and injected nothing. The cost is
 /// up to a second more wait before the first turn on a slow node. It is also
-/// `xerj prefetch`'s own default (`xerj_mcp::prefetch`), so a run without
+/// `xerj prefetch`'s own default (`xerj_mcp::search_cli`), so a run without
 /// `--timeout-ms` measures what the hooks get.
 pub const PREFETCH_MS: u64 = 4000;
 /// A Grep result at most this long is left alone; also `xerj rg --budget`.
@@ -298,12 +242,10 @@ fn command(host: Host, project: &Path, binary: &Path) -> Result<String> {
     ))
 }
 
-/// The #2642 hint group. Its matcher includes Bash since #3869; a
-/// configuration an older binary wrote keeps the group it stored, so removal
-/// still matches what is in the settings file.
+/// The #2642 hint group (exactly the bytes every earlier version wrote).
 fn group(host: Host, project: &Path, binary: &Path) -> Result<Value> {
     let (matcher, timeout) = match host {
-        Host::Claude => ("Grep|Glob|Read|Bash", 2),
+        Host::Claude => ("Grep|Glob|Read", 2),
         // Gemini regex matchers are unanchored by default. Do not match MCP tools.
         Host::Gemini => ("^(grep_search|search_file_content|glob|read_file)$", 2000),
     };
@@ -328,8 +270,14 @@ fn groups_for(host: Host, modes: Modes, project: &Path, binary: &Path) -> Result
         add(host.event(), group(host, project, binary)?);
     }
     // Seconds: above the binary's own budget (prefetch 4 s, rg 3.5 s) plus a probe.
-    if modes.prefetch {
+    if modes.prefetch || modes.memory {
         add("UserPromptSubmit", json!({"hooks": hook(7)}));
+    }
+    if modes.memory {
+        add(
+            "PostToolUse",
+            json!({"matcher":"Write|Edit", "hooks": hook(5)}),
+        );
     }
     if modes.compact {
         add("PostToolUse", json!({"matcher":"Grep", "hooks": hook(6)}));
@@ -745,28 +693,6 @@ fn probe(config: &Config) -> Result<Option<String>> {
     ))
 }
 
-/// This folder's prefix in the catalog of the loopback node at `url`, for the
-/// section `xerj init` writes. `None` on any failure (no node, not loopback,
-/// not indexed, ambiguous ownership): the same test the hint itself passes.
-pub(crate) fn indexed_prefix_of(project: &Path, url: &str) -> Option<String> {
-    loopback(url).ok()?;
-    let config = Config {
-        version: 1,
-        enabled: true,
-        project: project.canonicalize().ok()?,
-        url: reqwest::Url::parse(url)
-            .ok()?
-            .as_str()
-            .trim_end_matches('/')
-            .into(),
-        group: Value::Null,
-        groups: Vec::new(),
-        mode: None,
-        guard: false,
-    };
-    probe(&config).ok().flatten()
-}
-
 /// Runs the xerj binary itself (`prefetch`, `rg`) and returns its stdout.
 type Runner<'a> = &'a dyn Fn(&[String], &Path, Duration, &str) -> Result<String>;
 
@@ -815,22 +741,7 @@ fn handle_full(
     let tool_name = event["tool_name"].as_str().unwrap_or_default();
     if host == Host::Claude {
         match (name, tool_name) {
-            ("PreToolUse", "Bash") => {
-                // The guard first. A command it leaves alone may still be a
-                // search the hint answers (#3869), when the hint is on.
-                let guarded = guard(project, &event);
-                if let Ok(Some(out)) = guarded {
-                    return Ok(Some(out));
-                }
-                let hint_on = project
-                    .canonicalize()
-                    .ok()
-                    .and_then(|p| load(host, &p).ok())
-                    .is_some_and(|(_, modes)| modes.hint);
-                if !hint_on {
-                    return guarded;
-                }
-            }
+            ("PreToolUse", "Bash") => return guard(project, &event),
             ("UserPromptSubmit", _) => return prefetch(project, &event, probe, run),
             ("PostToolUse", "Grep") => return compact(project, &event, probe, run),
             _ => {}
@@ -1093,19 +1004,9 @@ fn hint(
     probe: impl FnOnce(&Config) -> Result<Option<String>>,
 ) -> Result<Option<Value>> {
     ensure!(event["hook_event_name"] == host.event(), "wrong event");
-    let name = event["tool_name"].as_str().context("missing tool")?;
-    let tool = if host == Host::Claude && name == "Bash" {
-        // Decided from the command word alone, before any file or network I/O:
-        // every other Bash call leaves here.
-        let command = event
-            .pointer("/tool_input/command")
-            .and_then(Value::as_str)
-            .context("missing command")?;
-        ensure!(bash_searches(command), "not a search command");
-        "Grep"
-    } else {
-        host.tool(name).context("unmatched tool")?
-    };
+    let tool = host
+        .tool(event["tool_name"].as_str().context("missing tool")?)
+        .context("unmatched tool")?;
     let sid = event["session_id"]
         .as_str()
         .filter(|s| !s.is_empty() && s.len() <= 256)
@@ -1145,7 +1046,7 @@ fn hint(
     let output = prefix.map(|prefix| {
         session.last_hint = Some(session.calls);
         json!({"hookSpecificOutput":{"hookEventName":host.event(), "additionalContext":format!(
-            "This folder is indexed by XERJ. When you do not know the file or the exact name, `xerj search --prefix {prefix} --url {endpoint} \"<2-4 keywords>\"` ranks passages with file:line and `xerj def --prefix {prefix} --url {endpoint} <symbol>` finds a definition; grep is right for an exact string.")}})
+            "This folder has an indexed XERJ corpus: try `xerj search --prefix {prefix} --url {endpoint} \"<words>\"` or `xerj def --prefix {prefix} --url {endpoint} \"<symbol>\"` for cited passages.")}})
     });
     atomic(&path, &encode(&counters)?)?;
     Ok(output)
