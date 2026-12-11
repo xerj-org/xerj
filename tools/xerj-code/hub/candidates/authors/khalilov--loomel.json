@@ -8,15 +8,15 @@
   {
    "repo": "loomel",
    "url": "https://github.com/khalilov/loomel",
-   "sha": "cfe21dfd03b62fd76a04cfc3dc75293aef807d59",
-   "licence": "ISC (LICENSE file at pin cfe21dfd03b6, GitHub licence API 2026-12-11)",
+   "sha": "4b13a85694317dbe4a7cc10324dd3a494c8bb54c",
+   "licence": "ISC (LICENSE file at pin 4b13a8569431, GitHub licence API 2026-12-11)",
    "review": {
     "spdx": "ISC",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-30T07:38Z",
     "consent_receipt": "ac5f26cdbece",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-30T07:38Z (receipt ac5f26cdbece); pinned to the default-branch head. LICENSE file at pin cfe21dfd03b6 detected as ISC by the GitHub licence API on 2026-12-11; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-30T07:38Z (receipt ac5f26cdbece); pinned to the default-branch head. LICENSE file at pin 4b13a8569431 detected as ISC by the GitHub licence API on 2026-12-11; used under that licence with attribution."
    }
   }
  ]

@@ -8,15 +8,15 @@
   {
    "repo": "Aegis",
    "url": "https://github.com/sebin-gg/Aegis",
-   "sha": "5c35096c11f6925c53005ddb65aa23071f589f6a",
-   "licence": "MIT (LICENSE file at pin 5c35096c11f6, GitHub licence API 2026-12-10)",
+   "sha": "e1dd3b052759020155bf59d06278dbee1f121032",
+   "licence": "MIT (LICENSE file at pin e1dd3b052759, GitHub licence API 2026-12-11)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-02T15:14Z",
     "consent_receipt": "ef2161818f44",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-02T15:14Z (receipt ef2161818f44); pinned to the default-branch head. LICENSE file at pin 5c35096c11f6 detected as MIT by the GitHub licence API on 2026-12-10; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-02T15:14Z (receipt ef2161818f44); pinned to the default-branch head. LICENSE file at pin e1dd3b052759 detected as MIT by the GitHub licence API on 2026-12-11; used under that licence with attribution."
    }
   }
  ]

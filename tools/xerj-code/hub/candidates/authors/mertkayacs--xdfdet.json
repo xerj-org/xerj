@@ -8,15 +8,15 @@
   {
    "repo": "xdfdet",
    "url": "https://github.com/mertkayacs/xdfdet",
-   "sha": "4eb8e7629612d562b8aea6bf13a4e42704331119",
-   "licence": "MIT (LICENSE file at pin 4eb8e7629612, GitHub licence API 2026-12-11)",
+   "sha": "d8e631f12591f7c7aba362b447735f23a61b483d",
+   "licence": "MIT (LICENSE file at pin d8e631f12591, GitHub licence API 2026-12-11)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-10T08:10Z",
     "consent_receipt": "e9082e463488",
-    "note": "Inclusion consented by the commit author by email at 2026-10-10T08:10Z (receipt e9082e463488); selected commit 4eb8e7629612: \"Rebuild as a package with CLI, tests and released models\". LICENSE file at pin 4eb8e7629612 detected as MIT by the GitHub licence API on 2026-12-11; used under that licence with attribution. Pinned to head 4eb8e7629612 (contains the selected commit): the LICENSE at the selected commit was GPL-3.0."
+    "note": "Inclusion consented by the commit author by email at 2026-10-10T08:10Z (receipt e9082e463488); selected commit d8e631f12591: \"Rebuild as a package with CLI, tests and released models\". LICENSE file at pin d8e631f12591 detected as MIT by the GitHub licence API on 2026-12-11; used under that licence with attribution. Pinned to head d8e631f12591 (contains the selected commit): the LICENSE at the selected commit was GPL-3.0."
    }
   }
  ]
