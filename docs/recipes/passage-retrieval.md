@@ -154,10 +154,12 @@ so it doubles as a CI gate.
 - **Short fields are byte-identical to before.** A single-passage value stores
   one vector and scores exactly as it did pre-pipeline; no existing behavior
   changes.
-- **The built-in embedder is lexical**, not neural — great for offline demos
-  and CI. Point XERJ at an OpenAI-compatible embeddings endpoint
+- **The lexical embedder** (an index built before rc.106, an offline node, or
+  `XERJ_AUTO_NEURAL=0`) is not neural — great for offline demos and CI. From
+  rc.106 a new index gets the built-in neural model when the node can load it.
+  You can also point XERJ at an OpenAI-compatible embeddings endpoint
   (`embedding.default_endpoint` in `xerj.toml`: a `/v1` base, a bare host,
-  or the full `/v1/embeddings` URL) for production semantics; the pipeline is
-  identical, just higher-quality per-passage vectors.
+  or the full `/v1/embeddings` URL). The pipeline is identical either way;
+  only the per-passage vectors change.
 - **Scoring is exact (brute-force max-sim)** over the passage vectors, which is
   what makes the ranking deterministic on the corpus sizes these recipes use.

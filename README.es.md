@@ -21,8 +21,8 @@
 [![llms.txt](https://img.shields.io/badge/llms.txt-agent%20ready-6f42c1?style=flat-square)](https://xerj.org/llms.txt)
 [![ES-YAML conformance](https://img.shields.io/badge/ES--YAML%20conformance-1444%2F1454-brightgreen?style=flat-square)](https://xerj.org/benchmarks)
 [![Single static binary](https://img.shields.io/badge/single%20static%20binary-no%20JVM-orange?style=flat-square)](https://xerj.org/docs/install.html)
-[![Default embedder](https://img.shields.io/badge/default%20embedder-lexical%2C%20offline-teal?style=flat-square)](https://xerj.org/docs/vectors.html)
-[![Neural](https://img.shields.io/badge/neural%20embedder-opt--in%2C%20downloads%20~90%20MB-9c6ade?style=flat-square)](https://xerj.org/docs/vectors.html)
+[![Default embedder](https://img.shields.io/badge/default%20embedder-neural%20for%20new%20indexes-teal?style=flat-square)](./docs/recipes/semantic-search-rag.md#three-embedding-backends-lexical-built-in-neural-or-bring-your-own)
+[![Neural](https://img.shields.io/badge/neural%20model-downloads%20~90%20MB%20once%3B%20lexical%20offline-9c6ade?style=flat-square)](./docs/recipes/air-gapped-deployment.md)
 
 > Esta página es la traducción al español del [README en inglés](./README.md). Si hay diferencias, prevalece la versión en inglés. Las cifras, los costes y las salidas de ejemplo se toman del original y de los registros que cita; esta traducción no los volvió a medir.
 
@@ -219,9 +219,13 @@ tu PATH si hace falta): `xerj --insecure --data-dir ~/xerj-data &`, espera a que
 [Indexar una carpeta](#indexar-una-carpeta).
 
 En un host sin acceso a internet en tiempo de ejecución, sigue la
-[receta de despliegue aislado](./docs/recipes/air-gapped-deployment.md). El embedder
-léxico predeterminado funciona sin red; el modo neuronal necesita los tres archivos del
-modelo preparados en local antes de la primera operación semántica.
+[receta de despliegue aislado](./docs/recipes/air-gapped-deployment.md). Desde rc.106 un
+índice semántico nuevo se embebe con el modelo neuronal integrado (all-MiniLM-L6-v2, en la
+CPU), que se descarga una vez (~90 MB) la primera vez que un índice lo necesita. Sin red, el
+nodo registra un aviso y los índices nuevos usan el embedder léxico, que funciona sin red;
+prepara en local los tres archivos del modelo para el modo neuronal, o arranca con
+`--embed-mode lexical` para no intentar la descarga. Un índice creado antes de rc.106
+conserva el embedder léxico con el que se creó.
 
 ## Indexar una carpeta
 
@@ -366,7 +370,7 @@ Se exponen trece herramientas. Once son proxies finos sobre un endpoint que XERJ
 | Herramienta | Qué hace |
 |---|---|
 | `xerj_search` | búsqueda con el DSL de consultas de ES sobre un índice |
-| `xerj_semantic_search` | recuperación por significado sobre un campo `semantic_text`; la consulta se embebe en el servidor (el embedder predeterminado es hashing de rasgos léxico, no neuronal, salvo que el nodo corra con `--embed-mode neural`) |
+| `xerj_semantic_search` | recuperación por significado sobre un campo `semantic_text`; la consulta se embebe en el servidor con el embedder propio del índice (el modelo neuronal integrado para un índice nuevo en un nodo rc.106 que pudo cargarlo; hashing de rasgos léxico, no neuronal, para un índice anterior, un nodo sin red o `--embed-mode lexical`) |
 | `xerj_vector_search` | kNN sobre un campo `dense_vector` |
 | `xerj_hybrid_search` | fusión RRF o lineal de subconsultas |
 | `xerj_memory_store` / `xerj_memory_recall` | memoria durable del agente en un espacio de nombres, recuperada por texto, significado o vector |

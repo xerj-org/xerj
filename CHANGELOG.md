@@ -7,6 +7,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- **`xerj --help`, `xerj.default.toml` and the docs say what `embedding.mode = "auto"` runs (rc.106 first-time-agent bench).**
+  The rc.106 help still listed lexical as the default and said `auto` meant
+  "proxy if embedding.default_endpoint is set, else lexical", while from rc.106
+  (#3909) `auto` gives a new `semantic_text` index the built-in neural model.
+  The help, the shipped config file, the autoindex catalog gotchas and notes,
+  `landing/docs` (config, env, recipes, the vector-search playbook), the public
+  agent skill, the recipes and the README translations now say what runs:
+  the proxy when `embedding.default_endpoint` is set; otherwise a NEW semantic
+  index gets all-MiniLM-L6-v2 on the CPU, loaded on first use after a one-time
+  ~90 MB download; offline, new indexes are lexical until restart and the log
+  has a WARN; `XERJ_AUTO_NEURAL=0` keeps lexical with no load attempt; an
+  existing index keeps the embedder it recorded. `XERJ_AUTO_NEURAL` is listed
+  under ENVIRONMENT in `xerj --help` and in `landing/docs/env.html`.
+- **MCP: the default `xerj_search` schema lists `index` and `query_dsl` again (rc.106 first-time-agent bench).**
+  The lean `tools/list` had dropped both. The server still took them, but an
+  MCP-only agent cannot pass an argument it cannot see, so an exact-record
+  lookup went through the plain-words query and cited the wrong row. The
+  `query_dsl` description shows an exact lookup (`{"term":{"id":"…"}}`, field
+  names from `xerj_map`). Shorter wording of other lean arguments keeps the
+  default `tools/list` at 7,965 bytes (7,970 before; budget 8,000). The full
+  catalog (`--tools all`, `mcp-tools.json`) is unchanged.
+- **Known issue (not fixed in rc.106): a JSON or JSONL row with one sentence-length value can be unreachable by plain-words search.**
+  In a data file where most rows hold only short values, a row with one
+  prose-like string (24 or more characters and 4 or more words, such as a
+  six-word `summary`) gets no synthesized `text` passage, and inference maps
+  that field `keyword` because the other rows' values are short. The row then
+  has no analysed field. A plain-words `xerj search` or `xerj_search` for its
+  id (`INC-1042 owner severity`) cannot match it, and the compact answer shows
+  the file's first row (`incidents.jsonl#b0`), which ties with the other
+  short rows on the shared words. The compact passage does not pick the wrong block: the
+  right row is not among the hits. Look up an exact record with `query_dsl`
+  (`{"term":{"id":"INC-1042"}}`; `xerj_map` lists the fields) or a `term`
+  query on `POST /<index>/_search`. The fix belongs at ingest (synthesize the
+  passage when the prose sits in a field the dataset maps `keyword`). It
+  changes the documents of mixed JSON datasets in both the full run and the
+  generation path, whose prepared artifacts are reused by identity, and takes
+  effect only after a re-index, so it is not a respin change.
+
 ## [1.0.0-rc.106] - 2026-12-10
 
 <!-- notes-exempt: #3660 #3695 #3700 #3701 #3734 #3835 (CLA signatures, .contributors only) -->

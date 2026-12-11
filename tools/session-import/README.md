@@ -21,8 +21,9 @@ The example uses only the committed synthetic transcript, prepares a private
 export, starts a private loopback node on unused ports, dry-runs autoindex,
 indexes and queries the decision, repeats indexing to check idempotence, then
 checks graceful restart. It removes its own temporary data at exit. It neither
-contacts nor removes any existing node/index. The node runs in default lexical
-mode; indexing explicitly uses `--no-semantic`. No semantic-quality claim is made.
+contacts nor removes any existing node/index. Indexing explicitly uses
+`--no-semantic`, so no semantic field is created and no embedding model is
+loaded. No semantic-quality claim is made.
 
 ## Import your own archived transcript
 
