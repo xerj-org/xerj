@@ -724,8 +724,7 @@ pub(crate) fn path_is_noise_sponge(path: &str) -> bool {
         || file.contains("english_words")
         || file.contains("wordlist")
         || file.contains("dictionary")
-        || (low.ends_with(".json")
-            && (low.contains("grafana") || low.contains("dashboards/")))
+        || (low.ends_with(".json") && (low.contains("grafana") || low.contains("dashboards/")))
         || (file.starts_with("raw.") && low.ends_with(".json"))
 }
 
@@ -834,9 +833,11 @@ fn explicit_rare_identifiers(query: &str) -> Vec<String> {
             && raw.chars().any(|c| c.is_ascii_alphabetic())
             && !raw.starts_with('_')
             && !raw.ends_with('_');
-        let has_camel = raw.as_bytes().windows(2).any(|w| {
-            w[0].is_ascii_lowercase() && w[1].is_ascii_uppercase()
-        }) && raw.chars().any(|c| c.is_ascii_lowercase());
+        let has_camel = raw
+            .as_bytes()
+            .windows(2)
+            .any(|w| w[0].is_ascii_lowercase() && w[1].is_ascii_uppercase())
+            && raw.chars().any(|c| c.is_ascii_lowercase());
         if has_snake || has_camel {
             let low = raw.to_ascii_lowercase();
             if !out.contains(&low) {

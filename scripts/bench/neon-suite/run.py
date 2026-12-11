@@ -38,6 +38,7 @@ from cats import (  # noqa: E402
     cat9_ts_monorepo_why_not_ru,
     cat10_incremental_pr_drift,
     cat11_jsonl_logs_and_rag,
+    cat12_reference_coding,
 )
 from common import run_cli  # noqa: E402
 
@@ -53,6 +54,7 @@ CATEGORIES = [
     ("ts_monorepo_why_not_ru", cat9_ts_monorepo_why_not_ru),
     ("incremental_pr_drift", cat10_incremental_pr_drift),
     ("jsonl_logs_and_rag", cat11_jsonl_logs_and_rag),
+    ("reference_coding", cat12_reference_coding),
 ]
 
 

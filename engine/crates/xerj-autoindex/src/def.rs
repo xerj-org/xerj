@@ -480,9 +480,8 @@ pub fn penalize_demoted_paths_for_query(hits: &mut [Value], query: &str) {
             || path.starts_with("example/")
             || path.contains("/examples/")
             || path.contains("/example/");
-        let demoted = path_is_demoted(path)
-            && !(wants_bench && is_bench)
-            && !(wants_example && is_example);
+        let demoted =
+            path_is_demoted(path) && !(wants_bench && is_bench) && !(wants_example && is_example);
         let base = hit.get("_score").and_then(Value::as_f64);
         let (sort_score, rewrite) = match base {
             Some(base) if demoted => {

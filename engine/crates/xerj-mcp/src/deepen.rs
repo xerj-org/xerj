@@ -240,7 +240,12 @@ enum Text {
 
 /// The file of entry `(path, line, index)` from `docs`, or `None` when no
 /// document of it has a body.
-fn text_of(docs: &[Value], path: &str, line: Option<u32>, index: Option<&str>) -> Option<(Text, u32)> {
+fn text_of(
+    docs: &[Value],
+    path: &str,
+    line: Option<u32>,
+    index: Option<&str>,
+) -> Option<(Text, u32)> {
     let mut file = FileLines::default();
     let mut symbols: Vec<Symbol> = Vec::new();
     let (mut code, mut numbered, mut unnumbered) = (false, false, false);
@@ -275,7 +280,10 @@ fn text_of(docs: &[Value], path: &str, line: Option<u32>, index: Option<&str>) -
             .and_then(|n| u32::try_from(n).ok());
         let doc_lines = body.lines().count() as u32;
         if doc_lines > 0 {
-            let inferred_end = start.unwrap_or(1).saturating_add(doc_lines).saturating_sub(1);
+            let inferred_end = start
+                .unwrap_or(1)
+                .saturating_add(doc_lines)
+                .saturating_sub(1);
             max_end_line = max_end_line.max(inferred_end);
         }
         code |= is_code;
@@ -392,14 +400,16 @@ pub(crate) fn apply(hits: &mut [Value], docs: &[Value], query: &str) -> usize {
             Some((Text::Code(file, symbols), total)) if rank < TIERS.len() => {
                 let shown = answer_lines::pick(&file, &symbols, &terms, &TIERS[rank]);
                 (
-                    (!shown.is_empty()).then(|| answer_lines::render(&file, &shown, MAX_LINE_CHARS)),
+                    (!shown.is_empty())
+                        .then(|| answer_lines::render(&file, &shown, MAX_LINE_CHARS)),
                     total,
                 )
             }
             Some((Text::Other(file), total)) if rank < TIERS.len() => {
                 let shown = answer_lines::pick(&file, &[], &terms, &TIERS[rank]);
                 (
-                    (!shown.is_empty()).then(|| answer_lines::render(&file, &shown, MAX_LINE_CHARS)),
+                    (!shown.is_empty())
+                        .then(|| answer_lines::render(&file, &shown, MAX_LINE_CHARS)),
                     total,
                 )
             }
@@ -466,16 +476,24 @@ pub(crate) async fn run(ctx: &Ctx, value: &mut Value, query: &str, index: &str) 
         }
     };
     let t = crate::trace::span("deepen-text");
+    let text_started = std::time::Instant::now();
     let mut docs = read(ctx, &target_index, &text_request(&refs, query)).await;
+    let text_elapsed_ms = text_started.elapsed().as_millis();
     t.end();
     if docs.is_empty() {
         return;
     }
-    let mut trails = trails_wanted(hits, &docs, query);
-    trails.truncate(TRAIL_FILES);
-    if !trails.is_empty() {
-        let _t = crate::trace::span("deepen-trail");
-        docs.extend(read(ctx, &target_index, &trail_request(&trails)).await);
+    // Under a time-budgeted prefetch, skip the optional second `deepen-trail`
+    // round-trip when the primary `deepen-text` read already took >= 80 ms
+    // (large multi-segment corpus), avoiding a ~200 ms latency spike.
+    let allow_trail = crate::budget::deadline().is_none() || text_elapsed_ms < 80;
+    if allow_trail {
+        let mut trails = trails_wanted(hits, &docs, query);
+        trails.truncate(TRAIL_FILES);
+        if !trails.is_empty() {
+            let _t = crate::trace::span("deepen-trail");
+            docs.extend(read(ctx, &target_index, &trail_request(&trails)).await);
+        }
     }
     let _t = crate::trace::span("deepen-apply");
     apply(hits, &docs, query);

@@ -1320,9 +1320,13 @@ fn build_search_query(
         // contains that filename stem, even when the stem appears sparsely in
         // body text.
         for raw in query.split_whitespace() {
-            let tok = raw.trim_matches(|c: char| !(c.is_ascii_alphanumeric() || c == '_' || c == '-' || c == '.'));
+            let tok = raw.trim_matches(|c: char| {
+                !(c.is_ascii_alphanumeric() || c == '_' || c == '-' || c == '.')
+            });
             let is_upper_stem = tok.len() >= 5
-                && tok.chars().all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || c == '_' || c == '-')
+                && tok
+                    .chars()
+                    .all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || c == '_' || c == '-')
                 && tok.chars().any(|c| c.is_ascii_uppercase());
             let is_explicit_file = tok.len() >= 5
                 && tok.contains('.')
@@ -1330,7 +1334,15 @@ fn build_search_query(
                     stem.len() >= 2
                         && matches!(
                             ext.to_ascii_lowercase().as_str(),
-                            "md" | "rs" | "py" | "ts" | "js" | "go" | "toml" | "yaml" | "yml" | "json"
+                            "md" | "rs"
+                                | "py"
+                                | "ts"
+                                | "js"
+                                | "go"
+                                | "toml"
+                                | "yaml"
+                                | "yml"
+                                | "json"
                         )
                 });
             if is_upper_stem || is_explicit_file {
@@ -1343,7 +1355,7 @@ fn build_search_query(
                             "ax_path": {
                                 "value": format!("*/{tok}.*"),
                                 "case_insensitive": true,
-                                "boost": 28.0
+                                "boost": 1200.0
                             }
                         }
                     }));
@@ -1352,7 +1364,7 @@ fn build_search_query(
                             "ax_path": {
                                 "value": format!("{tok}.*"),
                                 "case_insensitive": true,
-                                "boost": 28.0
+                                "boost": 1200.0
                             }
                         }
                     }));

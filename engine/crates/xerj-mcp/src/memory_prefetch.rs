@@ -43,6 +43,7 @@ pub(crate) struct Memory {
 }
 
 /// The recall hits of a `/_memory/{ns}/_recall` reply.
+#[cfg(test)]
 pub(crate) fn memories(reply: &Value) -> Vec<Memory> {
     reply
         .get("hits")

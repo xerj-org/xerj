@@ -1,0 +1,79 @@
+{
+  "meta": {
+    "label": "rc105-refcode",
+    "timestamp_utc": "2026-12-11T22:10:38Z",
+    "xerj_bin": "/home/make/ai/xerj-bench-data/bin/rc105/xerj",
+    "xerj_version": "xerj v1.0.0-rc.105",
+    "repo_sha": "b760d963f",
+    "host": "Linux-aarch64",
+    "live_url": null,
+    "elapsed_s": 1.72
+  },
+  "summary": {
+    "passed": 8,
+    "total": 8
+  },
+  "categories": [
+    {
+      "category": "reference_coding",
+      "checks": [
+        {
+          "name": "hub_sync_signed_catalogue",
+          "passed": true,
+          "observed": "rc=0, corpora=514, ms=715",
+          "target": "rc=0, signed catalogue with >= 100 corpora"
+        },
+        {
+          "name": "hub_find_evaluates_repos_with_licence_and_class",
+          "passed": true,
+          "observed": "rc=0, routing=confident, top=xerj-search, eval_fields=True",
+          "target": "rc=0, routing=confident, top=xerj-search with licence_spdx/licence_class/pin_date/ask_for"
+        },
+        {
+          "name": "hub_find_abstains_on_uncovered_topic",
+          "passed": true,
+          "observed": "rc=1, has_no_coverage=True",
+          "target": "rc=1, routing: no_coverage + points to xerj autoindex"
+        },
+        {
+          "name": "mcp_hub_find_works_offline_from_synced_catalogue",
+          "passed": true,
+          "observed": "len=754, has_xerj_search=True",
+          "target": "MCP xerj_hub_find returns xerj-search + licence metadata"
+        },
+        {
+          "name": "corpus_add_and_index_detects_apache_vs_gpl_licences",
+          "passed": true,
+          "observed": "add_rc=0, idx_rc=0, licences={'peer-apache': 'Apache-2.0', 'peer-gpl': 'GPL'}, shas_40=True",
+          "target": "add=0, index=0|3, 40-char SHAs, Apache-2.0 + GPL-3.0 detected"
+        },
+        {
+          "name": "xerj_code_returns_file_line_and_licence_banner_on_gpl_only",
+          "passed": true,
+          "observed": "apache_hit=True, gpl_hit_with_banner=True, ms=35",
+          "target": "Apache-2.0 passage with no warning; GPL-3.0 passage WITH do-not-copy banner"
+        },
+        {
+          "name": "xerj_code_honest_no_match_and_mcp_code_search",
+          "passed": true,
+          "observed": "nomatch_honest=True (out=\"no passage in 'ref-peers' matches: nonexistent_quantum_flux_symbol_xyz\\nthe corpus is likely wrong for this task \u2014 fall b\"), mcp_code_ok=True",
+          "target": "Honest no-match without fake hits + MCP xerj_code_search returns wal.rs"
+        },
+        {
+          "name": "xerj_code_refuses_stale_corpus_and_stale_ok_overrides",
+          "passed": true,
+          "observed": "stale_refused=True, stale_ok_passed=True",
+          "target": "35-day-old corpus refused with reindex hint; --stale-ok succeeds"
+        }
+      ],
+      "metrics": {
+        "hub_sync_ms": 715,
+        "hub_corpora_count": 514,
+        "hub_find_ms": 31,
+        "corpus_index_ms": 470,
+        "xerj_code_ms": 35
+      },
+      "elapsed_s": 1.72
+    }
+  ]
+}

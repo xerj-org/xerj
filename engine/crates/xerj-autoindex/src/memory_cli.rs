@@ -225,7 +225,10 @@ pub fn run_memory_from(args: &[String]) -> i32 {
                 .cloned()
                 .unwrap_or_default();
             if hits.is_empty() {
-                println!("NOT FOUND: no matching memories for {:?} in {}", query, namespace);
+                println!(
+                    "NOT FOUND: no matching memories for {:?} in {}",
+                    query, namespace
+                );
                 return 1;
             }
             for (i, h) in hits.iter().enumerate() {

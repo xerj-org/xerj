@@ -68,7 +68,7 @@ def run(xerj_bin: str, repo_root: str, live_url: str | None = None, keep: bool =
             cdef = tmp / "corpus.json"
             cdef.write_text(
                 json.dumps({
-                    "corpus": "neon_ast_test",
+                    "corpus": "neon-ast-test",
                     "prefix": "neoncode",
                     "repos": [{"repo": "neon-bench-repo", "url": str(repo), "sha": head_sha, "licence": "Apache-2.0"}],
                 }),
@@ -76,10 +76,10 @@ def run(xerj_bin: str, repo_root: str, live_url: str | None = None, keep: bool =
             )
             c_env = {"XERJ_CODE_HOME": str(tmp / "code-home")}
             run_cli(xerj_bin, ["corpus", "add", "--from", str(cdef)], extra_env=c_env)
-            run_cli(xerj_bin, ["corpus", "index", "neon_ast_test", "--url", node.url], extra_env=c_env, timeout=60.0)
+            run_cli(xerj_bin, ["corpus", "index", "neon-ast-test", "--url", node.url], extra_env=c_env, timeout=60.0)
             r_code = run_cli(
                 xerj_bin,
-                ["code", "neon_ast_test", "deep_section_rescorer", "--url", node.url],
+                ["code", "neon-ast-test", "deep_section_rescorer", "--url", node.url],
                 extra_env=c_env,
                 timeout=30.0,
             )

@@ -165,6 +165,7 @@ def mcp_stdio_calls(
     calls: list[dict[str, Any]],
     extra_args: list[str] | None = None,
     timeout: float = 20.0,
+    extra_env: dict[str, str] | None = None,
 ) -> list[dict[str, Any]]:
     """Send initialize + notifications/initialized + custom JSON-RPC requests to `xerj mcp`."""
     msgs = [
@@ -187,6 +188,7 @@ def mcp_stdio_calls(
         xerj_bin,
         ["mcp", "--url", url, *(extra_args or [])],
         stdin_text=stdin_payload,
+        extra_env=extra_env,
         timeout=timeout,
     )
     replies = []

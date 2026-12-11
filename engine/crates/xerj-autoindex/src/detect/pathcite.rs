@@ -113,9 +113,7 @@ impl EdgeDetector for Pathcite {
                 // never strip `../` and accidentally fall back to a root file.
                 let mut trimmed = raw;
                 loop {
-                    let next = trimmed
-                        .trim_start_matches("./")
-                        .trim_start_matches("../");
+                    let next = trimmed.trim_start_matches("./").trim_start_matches("../");
                     if next.len() == trimmed.len() {
                         break;
                     }

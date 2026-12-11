@@ -2457,7 +2457,9 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
     // The rg floor's literal leg (`floor`), started beside the search (or
     // reused when an outer `xerj prefetch` already started it).
     let mut literal: Option<floor::SharedHandle> = None;
+    let tool_started = std::time::Instant::now();
     let mut early_staleness: Option<StalenessTask> = None;
+    let mut mapping_index_count: usize = 0;
     let result = match name {
         "xerj_def" => {
             // Same staleness hint as xerj_search (#2426): an index older than
@@ -2503,6 +2505,10 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
             } else {
                 None
             };
+            mapping_index_count = mapping
+                .as_ref()
+                .and_then(Value::as_object)
+                .map_or(0, |m| m.len());
             let mut built = match mapping.as_ref() {
                 Some(mapping) => build_search_with_mapping(&args, Some(mapping)),
                 None => build_search(&args),
@@ -2804,6 +2810,8 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
                         &how,
                         budget,
                         deepen_index,
+                        mapping_index_count > 1,
+                        tool_started.elapsed().as_millis(),
                         literal.as_deref(),
                     )
                     .await
@@ -2826,6 +2834,8 @@ async fn compact_tool_result(
     how: &compact::Retrieval<'_>,
     budget: Option<usize>,
     deepen_index: Option<&str>,
+    scope_deepen: bool,
+    search_elapsed_ms: u128,
     literal: Option<&floor::Literal>,
 ) -> Value {
     let Some(text) = result.pointer("/content/0/text").and_then(Value::as_str) else {
@@ -2853,16 +2863,52 @@ async fn compact_tool_result(
     compact::demote_noise_sponges_entries(&mut value, query);
     compact::boost_filename_matches_entries(&mut value, query);
     if let Some(index) = deepen_index {
+        // Scope deepen's `_search` to the concrete `_index` names of the raw
+        // hits (e.g. `ax-docs`) when the target wildcard expands to multiple
+        // indices, avoiding a 23-index fanout while preserving single-index
+        // request routing.
+        let concrete_deepen_index: String = if scope_deepen {
+            let mut idxs: Vec<&str> = resp
+                .pointer("/hits/hits")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .take(12)
+                .filter_map(|h| h.get("_index").and_then(Value::as_str))
+                .filter(|s| !s.is_empty())
+                .collect();
+            idxs.sort_unstable();
+            idxs.dedup();
+            if idxs.is_empty() {
+                index.to_string()
+            } else {
+                idxs.join(",")
+            }
+        } else {
+            index.to_string()
+        };
         // Under a prefetch's deadline the answer lines are optional: a late
-        // read leaves each entry with the lines the search returned.
+        // read leaves each entry with the lines the search returned. On a
+        // large corpus where the primary search already took >= 150 ms,
+        // deepen directly in-memory from the `_source` bodies already
+        // returned in `resp["hits"]["hits"]` instead of paying another ~250 ms
+        // multi-segment `_search` round-trip.
         let _t = trace::span("deepen");
         if budget::deadline().is_none() {
-            deepen::run(ctx, &mut value, query, index).await;
+            deepen::run(ctx, &mut value, query, &concrete_deepen_index).await;
+        } else if search_elapsed_ms >= 150 {
+            if let (Some(hits), Some(raw_docs)) = (
+                value.get_mut("hits").and_then(Value::as_array_mut),
+                resp.pointer("/hits/hits").and_then(Value::as_array),
+            ) {
+                let _t = trace::span("deepen-in-memory");
+                deepen::apply(hits, raw_docs, query);
+            }
         } else {
             // Rewritten on a copy: a read cut at the deadline leaves no
             // half-applied entry behind.
             let mut deepened = value.clone();
-            let read = deepen::run(ctx, &mut deepened, query, index);
+            let read = deepen::run(ctx, &mut deepened, query, &concrete_deepen_index);
             if budget::until(budget::RENDER_RESERVE, read).await.is_some() {
                 value = deepened;
             }
