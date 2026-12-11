@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- **`xerj code --help`, the `--embed-mode` help, the MCP descriptions and the shipped config say what rc.106's embedder does, and that the opt-out does not open an index built neural (rc.106 respin).**
+  `xerj code --help` still stated rc.105's rule: "`--mode semantic` and
+  `--mode hybrid` embed with lexical feature hashing unless the node was
+  started with `--embed-mode neural`". The audit of the previous fix searched
+  the source for phrases instead of running every help text. It now says the
+  query is embedded with the embedder each corpus index was built with: the
+  neural model for an index an rc.106 node built while its model loaded,
+  lexical feature hashing for an index built before rc.106 or with
+  `--embed-mode lexical` / `XERJ_AUTO_NEURAL=0`. `xerj --help`, the startup
+  log lines, `xerj.default.toml` and the autoindex catalog gotchas no longer
+  read as if the opt-out kept every existing index: an index the default
+  built neural does not open under `XERJ_AUTO_NEURAL=0`, `--embed-mode
+  lexical` or rc.105 (its requests answer 503) until the default runs again,
+  and an index built lexical does not open under `--embed-mode neural`.
+  Re-indexing means sending the documents again from their source: `_reindex`
+  copies the vectors already stored. The MCP `xerj_search` `mode` argument
+  and the memory tools name the searched index's embedder, not the node's.
+  A new test, `help_embedder_claims`, runs the help of every subcommand and
+  nested verb (and fails when `xerj --help` names a command it does not
+  run), plus `tools/list` with and without `--tools all`, and fails on
+  rc.105's phrases. The default `tools/list` is 7,968 bytes (budget 8,000).
 - **`xerj --help`, `xerj.default.toml` and the docs say what `embedding.mode = "auto"` runs (rc.106 first-time-agent bench).**
   The rc.106 help still listed lexical as the default and said `auto` meant
   "proxy if embedding.default_endpoint is set, else lexical", while from rc.106

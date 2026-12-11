@@ -156,7 +156,7 @@ const LEAN: &[Lean] = &[
             ("namespace", "Namespace the memories were stored in."),
             ("query", "What to recall, in plain words."),
             ("k", "Memories to return (default 10)."),
-            ("semantic", "true: recall by the node's embedder instead of words."),
+            ("semantic", "true: recall with the index's embedder instead of words."),
             ("max_tokens", "Answer budget. A token is counted as 4 bytes."),
         ],
         always_load: false,
