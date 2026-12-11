@@ -102,7 +102,7 @@ Meilisearch has its own search API, which is smaller and quicker to learn for a 
 
 Meilisearch merges its two result sets with a `semanticRatio` that defaults to 0.5, giving each side equal weight. XERJ fuses with Reciprocal Rank Fusion or with a weighted linear sum inside one query.
 
-The disclosure that matters more than either mechanism: the XERJ default embedder is lexical feature hashing, not neural. On the default path there is no meaning-based signal to fuse, and connecting synonyms needs `--embed-mode neural`, which is opt-in and CPU-only.
+The disclosure that matters more than either mechanism is which embedder the index runs. From rc.106 a new index gets the built-in neural model, on the CPU, when the node can load it. An older index uses lexical feature hashing, so it has no meaning-based signal to fuse and cannot connect synonyms.
 
 ## Where Meilisearch has a lead nobody should hide
 

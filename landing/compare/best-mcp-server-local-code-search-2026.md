@@ -14,7 +14,7 @@ source: "content/compare/best-mcp-server-local-code-search-2026.md"
 
 Last checked: 2026-10-19. Every third-party fact on this page was re-read from the tool's own docs or repository on that date.
 
-**TL;DR** — There is no single best local code-search MCP server; there are four jobs. Serena owns symbol navigation and refactoring. Semble and cocoindex-code own embedding-based search with no API key (XERJ's default embedder is lexical feature hashing). ast-grep MCP owns structural patterns. XERJ owns one index over code and everything beside it. No head-to-head was run.
+**TL;DR** — There is no single best local code-search MCP server; there are four jobs. Serena owns symbol navigation and refactoring. Semble and cocoindex-code own embedding-based search with no API key (XERJ gives a new index a neural model by default only from rc.106). ast-grep MCP owns structural patterns. XERJ owns one index over code and everything beside it. No head-to-head was run.
 
 ## Agent prompt
 
@@ -56,7 +56,7 @@ Semble chunks files with tree-sitter and scores chunks with a static embedding m
 
 cocoindex-code builds an AST-based index. Its full install pulls in sentence-transformers so local embeddings work with no key; the slim install requires a cloud embedding provider.
 
-Both beat XERJ's default path on synonym-style questions, because XERJ's default embedder is lexical feature hashing. XERJ needs `--embed-mode neural` for that.
+Both beat a lexical XERJ index on synonym-style questions, because lexical feature hashing has no model. From rc.106 a new XERJ index gets a neural model when the node can load it.
 
 ## Claude Context and codedb: hosted embeddings by default
 
@@ -74,7 +74,7 @@ Use it beside an index, not instead of one. Choose ast-grep when the question is
 
 XERJ is a search engine first. `xerj autoindex` reads a repository plus the docs, logs, JSONL, CSV, PDFs and SQLite files around it, writes a `defs` field and a `symbols` array for 36 tree-sitter languages, and `xerj mcp` serves 25 tools over that node, memory included. By default `tools/list` shows 10 of them, and `--tools all` lists the rest.
 
-What it gives up: no references, no edits, a lexical default embedder, single-node only, and heavy memory while indexing. Our own [JSONL benchmark](/compare/best-local-full-text-search-jsonl-csv-2026) measured the node peaking at about 9.1 GiB resident while indexing a 9.7 MB file. For code-only questions, compare it with ripgrep first: on 30 disclosed tasks ripgrep won 5 outright ([XERJ vs ripgrep](/compare/xerj-vs-ripgrep-for-code-agents)). Choose ripgrep when the agent searches a tree once.
+What it gives up: no references, no edits, a lexical embedder on indexes built before rc.106, single-node only, and heavy memory while indexing. Our own [JSONL benchmark](/compare/best-local-full-text-search-jsonl-csv-2026) measured the node peaking at about 9.1 GiB resident while indexing a 9.7 MB file. For code-only questions, compare it with ripgrep first: on 30 disclosed tasks ripgrep won 5 outright ([XERJ vs ripgrep](/compare/xerj-vs-ripgrep-for-code-agents)). Choose ripgrep when the agent searches a tree once.
 
 ## How this page was checked
 
@@ -92,7 +92,7 @@ Serena. It drives real language servers, so it can find references and perform s
 
 ### Which one searches by meaning offline?
 
-Semble and cocoindex-code ship local embedding models. XERJ's default embedder is lexical feature hashing; embedding-based retrieval needs the opt-in --embed-mode neural, which downloads a small model once.
+Semble and cocoindex-code ship local embedding models. From rc.106 XERJ gives a new index its built-in neural model, downloaded once, when the node can load it; an older index uses lexical feature hashing.
 
 ### When does XERJ beat the code-only servers?
 

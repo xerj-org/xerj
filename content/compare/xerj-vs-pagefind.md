@@ -106,7 +106,7 @@ XERJ is single-node only. There is no data-plane replication and no failover, so
 
 The server retains heap for every document it indexes, which is an open tracked defect. Corpora past a few million documents can exhaust memory on one node.
 
-The default embedder is lexical feature hashing, not neural. Matching a differently worded question needs `--embed-mode neural`, which is opt-in and CPU-only.
+From rc.106 a new index embeds with the built-in neural model, on the CPU, when the node can load it. An older index uses lexical feature hashing, not neural, and can miss a differently worded question.
 
 ## When to choose Pagefind instead
 

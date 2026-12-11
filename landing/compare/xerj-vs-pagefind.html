@@ -288,7 +288,7 @@
   <h2>The limits you inherit with XERJ</h2>
   <p>XERJ is single-node only. There is no data-plane replication and no failover, so one host is the whole deployment.</p>
   <p>The server retains heap for every document it indexes, which is an open tracked defect. Corpora past a few million documents can exhaust memory on one node.</p>
-  <p>The default embedder is lexical feature hashing, not neural. Matching a differently worded question needs <code class="inline">--embed-mode neural</code>, which is opt-in and CPU-only.</p>
+  <p>From rc.106 a new index embeds with the built-in neural model, on the CPU, when the node can load it. An older index uses lexical feature hashing, not neural, and can miss a differently worded question.</p>
   <h2>When to choose Pagefind instead</h2>
   <p>Choose Pagefind whenever a person will search a site you build. That is its job, and it needs no infrastructure.</p>
   <p>Choose Pagefind when the search must work from static hosting. A chunked index in the browser saves the bandwidth and the process you would otherwise run.</p>

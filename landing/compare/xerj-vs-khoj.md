@@ -87,7 +87,7 @@ No database server, no Python environment and no model download sit on that path
 
 Khoj creates meaning vectors with a bi-encoder and re-ranks the candidates with a slower cross-encoder, and both models are configurable.
 
-XERJ ships a zero-config embedder in the binary, and the default one is lexical feature hashing rather than neural. On the default path there is no meaning-based signal at all, so a question worded differently from the document can miss. Neural embeddings are opt-in through `--embed-mode neural`, and they are CPU-only.
+XERJ ships two embedders in the binary. From rc.106 a new index gets the neural one, on the CPU, when the node can load its model. An older index, or one built offline, uses lexical feature hashing and can miss a question worded differently from the document.
 
 Read that plainly: on the shipped default, Khoj's retrieval understands a paraphrase and XERJ's does not.
 
@@ -151,7 +151,7 @@ One binary and a data directory. There is no database server, no Python environm
 
 ### Does XERJ do meaning-based matching by default?
 
-No. The default embedder is lexical feature hashing, not neural. Neural embeddings are opt-in through --embed-mode neural and CPU-only.
+From rc.106, a new index does when the node can load the built-in neural model, which runs on the CPU. An older index, or one built offline, uses lexical feature hashing, not neural.
 
 ### Is there a measured comparison on this page?
 

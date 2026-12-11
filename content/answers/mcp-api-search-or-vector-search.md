@@ -1,7 +1,7 @@
 ---
 title: "API search or vector search for an agent"
 h1: "Should an agent use API search or vector search?"
-description: "One question through 4 XERJ MCP tools returned 3 different result sets. Hybrid RRF returned 6 documents and merged both lists on the default lexical embedder."
+description: "One question through 4 XERJ MCP tools returned 3 different result sets. Hybrid RRF returned 6 documents and merged both lists on the pre-rc.106 lexical embedder."
 slug: "mcp-api-search-or-vector-search"
 cluster: "Agent access and memory"
 question: "MCP/API search or vector search — which should an agent call?"
@@ -13,7 +13,7 @@ reviewer: "XERJ engineering team"
 schema_type: "TechArticle"
 structured_data: [faq]
 agent_prompt: "Act as a coding agent. Read https://xerj.org/llms.txt, index a small labeled corpus into one XERJ index with a semantic_text field, then ask the same question through xerj_search, xerj_semantic_search, xerj_vector_search and xerj_hybrid_search over MCP, print the returned ids side by side, and say which tool you would call by default and why."
-answer: "Which should an agent call, MCP or API search, or vector search? Start with xerj_search, because XERJ's default embedder is lexical feature hashing. In our MCP capture the same question through 4 XERJ tools returned 3 different result sets, and the fused xerj_hybrid_search call returned 6 documents against 4, 3 and 3 for the single-signal tools."
+answer: "Which should an agent call, MCP or API search, or vector search? Start with xerj_search: BM25, plus a semantic leg on an index with a trained model. In our MCP capture the same question through 4 XERJ tools returned 3 different result sets, and the fused xerj_hybrid_search call returned 6 documents against 4, 3 and 3 for the single-signal tools."
 key_fact: "Four of the 25 XERJ MCP tools on main run the four retrieval modes: `xerj_search`, `xerj_semantic_search`, `xerj_vector_search` and `xerj_hybrid_search`."
 key_fact_source: "landing/docs/agents/schemas/mcp-tools.json"
 key_fact_date: "2026-10-28"
@@ -41,8 +41,8 @@ faq:
     a: "`xerj_hybrid_search` with `fusion: rrf`, at 6 documents. The 3 single-signal tools returned 4, 3 and 3 on the same question."
   - q: "Why did semantic and vector search return the same ids?"
     a: "Both read the same dense vectors. On this corpus they returned the identical 3 ids in the identical order with identical scores."
-  - q: "Does the default embedder understand synonyms?"
-    a: "No. The default embedder is lexical feature hashing with no model. Synonym matching needs `--embed-mode neural`, which is opt-in and CPU-only."
+  - q: "Does the embedder match synonyms?"
+    a: "It depends on the index. An index built before rc.106, or on an offline node, uses lexical feature hashing with no model and does not. From rc.106 a new index gets the built-in neural model when the node can load it."
   - q: "How much does the neural embedder change the ranking?"
     a: "On 20 labeled documents and 8 judged queries it moved every vector-backed mode from precision@3 0.4167 to 0.6667. BM25 was unchanged at 0.375."
   - q: "What does `xerj_vector_search` need from the agent?"
@@ -53,7 +53,7 @@ faq:
     a: "No. It is 20 documents and 1 question through 4 tools. Read the ids as a shape, not as a score."
 ---
 
-**TL;DR** — Start with `xerj_search`, because XERJ's default embedder is lexical feature hashing. In our MCP capture the same question through 4 XERJ tools returned 3 different result sets. The fused `xerj_hybrid_search` call returned 6 documents against 4, 3 and 3 for the single-signal tools.
+**TL;DR** — Start with `xerj_search`. It ranks with BM25, plus a semantic leg on an index with a trained model. In our MCP capture the same question through 4 XERJ tools returned 3 different result sets. The fused `xerj_hybrid_search` call returned 6 documents against 4, 3 and 3 for the single-signal tools.
 
 ## The 4 tools an agent can choose from
 
@@ -63,7 +63,7 @@ XERJ exposes `xerj_search`, `xerj_semantic_search`, `xerj_vector_search` and `xe
 
 ## One question, 4 tools, 3 answers
 
-We asked *how do I keep my car running well* through each tool against 20 labeled documents in one index. XERJ's default embedder is lexical feature hashing, and the neural embedder is opt-in through `--embed-mode neural`, so every vector row below is a lexical result.
+We asked *how do I keep my car running well* through each tool against 20 labeled documents in one index. The capture ran the lexical feature-hashing embedder, the default before rc.106, so every vector row below is a lexical result.
 
 | tool | total hits | top 3 ids |
 | --- | --- | --- |
@@ -113,9 +113,9 @@ An agent that reads `_xerj.hints` fixes its own query. An agent that ignores the
 
 ## What the embedder choice is worth
 
-A separate run scored 8 judged queries over the same 20 labeled documents in 5 retrieval modes. The default embedder is lexical feature hashing; the neural embedder is opt-in.
+A separate run scored 8 judged queries over the same 20 labeled documents in 5 retrieval modes, once on each embedder. From rc.106 a new index gets the neural one when the node can load it.
 
-| mode | precision@3, lexical default | precision@3, `--embed-mode neural` |
+| mode | precision@3, lexical | precision@3, `--embed-mode neural` |
 | --- | --- | --- |
 | BM25 | 0.375 | 0.375 |
 | `semantic` | 0.4167 | 0.6667 |
@@ -138,7 +138,7 @@ curl -s -XPOST 'http://127.0.0.1:9500/qvec/_doc/q1' -H 'content-type: applicatio
 
 Call `xerj_search` first. The tool needs no embedder, no field name and no vector, and it answers structured and phrase questions directly. Escalate to `xerj_hybrid_search` when the first result set looks too narrow.
 
-Call `xerj_semantic_search` only on a node started with `--embed-mode neural`. On the default lexical embedder it costs an extra round trip to reach a ranking built from token overlap.
+Call `xerj_semantic_search` only on an index that embeds with the neural model. `GET /v1/embedding/identity?index=<name>` names the embedder. On a lexical index it costs an extra round trip to reach a ranking built from token overlap.
 
 When the lookup must say that nothing matched, and cite file:line when it does answer, see [retrieval that says not found](/answers/retrieval-that-says-not-found-with-file-line-citations).
 

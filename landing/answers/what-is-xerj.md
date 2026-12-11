@@ -98,7 +98,7 @@ Every document carries `ax_path`, `ax_file`, `ax_format` and four more keyword p
 
 That list is the published tool schema file, and a test keeps it in step with the server source. A build with no hub key serves 22, without the three hub tools. The v1.0.0-rc.98 release served 20 of them, without `xerj_def` and `xerj_batch_search`. A live `tools/list` from v1.0.0-rc.97 on 2026-10-19 returned 17.
 
-The semantic tool runs whichever embedder the node loaded, and the default embedder is lexical feature hashing rather than a neural model.
+The semantic tool runs the embedder each index recorded: the built-in neural model for a new rc.106 index when the node can load it, else lexical feature hashing.
 
 The command does not start a node. Start one first, then register `xerj mcp --url http://127.0.0.1:9200` in the agent host with an absolute path to the binary.
 
@@ -110,9 +110,9 @@ Each namespace is an ordinary index named `.xerj-memory-{namespace}` under the n
 
 ## Which embedder actually runs
 
-The default embedder is lexical feature hashing over word unigrams and character trigrams. It loads no model file and makes no network call, and it matches wording rather than meaning, so it cannot connect a query to a synonym.
+From rc.106 a new index embeds with a MiniLM-class neural model on the local CPU, after a one-time download, when the node can load it. Offline, or on an index built before rc.106, the embedder is lexical feature hashing over word unigrams and character trigrams. That one loads no model file, makes no network call, and matches wording rather than meaning.
 
-The flag `--embed-mode neural` swaps in a MiniLM-class model that runs on the local CPU. That mode is opt-in, and a node reports the backend it loaded at `GET /v1/embedding/identity`.
+`XERJ_AUTO_NEURAL=0` or `--embed-mode lexical` keeps lexical, and `--embed-mode neural` refuses to start without the model. `GET /v1/embedding/identity?index=<name>` reports the backend an index runs.
 
 ## The license and the shape of the binary
 
@@ -123,7 +123,7 @@ XERJ uses the Apache-2.0 license and ships as one native executable. There is no
 | license | Apache-2.0 |
 | distribution | one native binary |
 | wire protocol | Elasticsearch-8 compatible |
-| default embedder | lexical feature hashing |
+| default embedder | from rc.106, the built-in neural model for a new index when the node can load it; else lexical feature hashing |
 | topology | single node |
 
 ## What XERJ is not
@@ -158,7 +158,7 @@ Yes. XERJ uses the Apache-2.0 license, which permits commercial use, modificatio
 
 ### Does XERJ do semantic search out of the box?
 
-No. The default embedder is lexical feature hashing, which matches wording rather than meaning. A neural embedder is opt-in through `--embed-mode neural`.
+From rc.106, a new index embeds with the built-in neural model when the node can load it, after a one-time download. An older index uses lexical feature hashing, which matches wording rather than meaning.
 
 ### Can XERJ run across more than one machine?
 

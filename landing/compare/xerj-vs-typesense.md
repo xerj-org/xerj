@@ -88,7 +88,7 @@ Do not read this section as parity. No faceting comparison was measured, so trea
 
 Typesense publishes its formula: `rank_fusion_score = 0.7 * K + 0.3 * S`, where `K` and `S` are the two rankings, tunable through `alpha`. XERJ fuses with Reciprocal Rank Fusion or with a weighted linear sum inside one query.
 
-The disclosure matters more than the formula. The XERJ default embedder is lexical feature hashing, not neural, so the default path carries no meaning-based signal at all. Neural embeddings are opt-in through `--embed-mode neural`, and they are CPU-only.
+The disclosure matters more than the formula. From rc.106 a new XERJ index embeds with the built-in neural model, on the CPU, when the node can load it. An older index uses lexical feature hashing, not neural, and carries no meaning-based signal at all.
 
 ## Licenses and who runs it
 

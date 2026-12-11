@@ -84,7 +84,7 @@ The node answers the Elasticsearch REST API. `xerj autoindex map` prints a data 
 
 `xerj mcp` is a stdio MCP server in the same binary. It serves 25 tools against a local node. By default `tools/list` shows 10 of them, and `--tools all` lists the rest. Agent memory lives in the engine under `/_memory/{namespace}`.
 
-XERJ is single-node. There is no replication and no failover. The default embedder is lexical feature hashing, not a neural model, and neural retrieval is opt-in through `--embed-mode neural`.
+XERJ is single-node. There is no replication and no failover. From rc.106 a new index gets the built-in neural model when the node can load it; an older index uses lexical feature hashing.
 
 ## Capabilities, side by side
 

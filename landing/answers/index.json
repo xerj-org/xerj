@@ -27,9 +27,9 @@
       "markdown_url": "https://xerj.org/answers/mcp-api-search-or-vector-search.md",
       "cluster": "Agent access and memory",
       "updated": "2026-10-28",
-      "summary": "One question through 4 XERJ MCP tools returned 3 different result sets. Hybrid RRF returned 6 documents and merged both lists on the default lexical embedder.",
+      "summary": "One question through 4 XERJ MCP tools returned 3 different result sets. Hybrid RRF returned 6 documents and merged both lists on the pre-rc.106 lexical embedder.",
       "intent_group": "retrieval research and eval",
-      "answer": "Which should an agent call, MCP or API search, or vector search? Start with xerj_search, because XERJ's default embedder is lexical feature hashing. In our MCP capture the same question through 4 XERJ tools returned 3 different result sets, and the fused xerj_hybrid_search call returned 6 documents against 4, 3 and 3 for the single-signal tools.",
+      "answer": "Which should an agent call, MCP or API search, or vector search? Start with xerj_search: BM25, plus a semantic leg on an index with a trained model. In our MCP capture the same question through 4 XERJ tools returned 3 different result sets, and the fused xerj_hybrid_search call returned 6 documents against 4, 3 and 3 for the single-signal tools.",
       "queries": [
         "local search engine for AI agents MCP server BM25",
         "mcp server bm25"

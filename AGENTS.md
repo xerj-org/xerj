@@ -255,9 +255,11 @@ twenty-five; `XERJ_MCP_FACTS=on|off` decides instead of probing). Verify: the
 tool list carries `xerj_facts_ask` after the node is started with the flag.
 
 Two honesty notes that bind how you describe results: `xerj_semantic_search`
-embeds server-side with the **lexical feature-hashing** embedder unless the node
-was started with `--embed-mode neural`, and the `xerj_brain_*` tools work a
-deterministic link index, not a graph database. Both are stated in the tool
+embeds server-side with the searched index's own embedder (the built-in neural
+model for a new index on an rc.106 node that loaded it; **lexical feature
+hashing**, not neural, for an older index, an offline node or `--embed-mode
+lexical`; the answer's `_xerj.embed_mode` says which), and the `xerj_brain_*`
+tools work a deterministic link index, not a graph database. Both are stated in the tool
 descriptions themselves; do not restate them more strongly than they are.
 
 The published schemas are `landing/docs/agents/schemas/mcp-tools.json`
@@ -306,8 +308,9 @@ Two things bind how you read and describe a result:
   and numeric thresholds decline. Say so — do not present counting as a general
   feature of user data.
 - **It is a different model from the search embedder.** This model answers
-  facts/counting; the search embedder is the lexical feature-hashing default
-  (or neural under `--embed-mode neural`). The two are unrelated — do not describe
+  facts/counting; the search embedder is whatever each index recorded (the
+  built-in MiniLM for a new index on an rc.106 node that loaded it, else lexical
+  feature hashing). The two are unrelated — do not describe
   one with the other's properties.
 
 An operational problem is always an HTTP error (`404 xerj_query_not_enabled`

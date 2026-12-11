@@ -88,7 +88,7 @@ An agent reads that map first. It then names a real index and a real field in th
 
 XERJ is single-node. There is no replication and no failover. The index is as durable as the one host it lives on.
 
-The default embedder is lexical feature hashing, not a neural model. Neural retrieval is opt-in through `--embed-mode neural`.
+From rc.106 a new index gets the built-in neural model when the node can load it. An older index uses lexical feature hashing, not a neural model.
 
 ## Capabilities, side by side
 

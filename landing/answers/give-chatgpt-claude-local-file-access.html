@@ -336,7 +336,7 @@ is ALREADY RUNNING. This command does not start a node; start one first with
 </code></pre>
   <p>The hit names <code class="inline">01-runbook.md</code>, a file on the local disk. The agent now has a path and a title without opening a single file itself.</p>
   <h2>Read the <code class="inline">_xerj.hints</code> block</h2>
-  <p>That same response carried a hint object about the <code class="inline">body</code> field. XERJ scored it with BM25 and did not consult the embedding written at index time. XERJ's default embedder is lexical feature hashing, and the neural embedder is opt-in through <code class="inline">--embed-mode neural</code>.</p>
+  <p>That same response carried a hint object about the <code class="inline">body</code> field. XERJ scored it with BM25 and did not consult the embedding written at index time. From rc.106 a new index embeds with the built-in neural model when the node can load it; an older index uses lexical feature hashing.</p>
   <p>The hint names the query to run instead. An agent that reads <code class="inline">_xerj.hints</code> corrects itself without a second round trip through you.</p>
   <h2>Failures come back as results, not as errors</h2>
   <p>Two failure shapes matter when you write the agent's error handling. Both arrive as a JSON-RPC <strong>success</strong> carrying <code class="inline">isError: true</code>, not as a JSON-RPC error object.</p>

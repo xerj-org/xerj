@@ -162,7 +162,7 @@ The hit names `01-runbook.md`, a file on the local disk. The agent now has a pat
 
 ## Read the `_xerj.hints` block
 
-That same response carried a hint object about the `body` field. XERJ scored it with BM25 and did not consult the embedding written at index time. XERJ's default embedder is lexical feature hashing, and the neural embedder is opt-in through `--embed-mode neural`.
+That same response carried a hint object about the `body` field. XERJ scored it with BM25 and did not consult the embedding written at index time. From rc.106 a new index embeds with the built-in neural model when the node can load it; an older index uses lexical feature hashing.
 
 The hint names the query to run instead. An agent that reads `_xerj.hints` corrects itself without a second round trip through you.
 

@@ -99,7 +99,7 @@ Pick the surface that matches your caller. A small tool list is easier for a sim
 
 LocalSynapse combines full-text BM25 with a local embedder, BGE-M3 running through ONNX Runtime on the CPU. It stores its index in a local SQLite database.
 
-XERJ ranks with BM25 and can fuse a vector clause with Reciprocal Rank Fusion or a weighted linear sum. The difference is the default: the XERJ default embedder is lexical feature hashing rather than neural, so the shipped default carries no meaning-based signal. Neural embeddings are opt-in through `--embed-mode neural`, and they are CPU-only.
+XERJ ranks with BM25 and can fuse a vector clause with Reciprocal Rank Fusion or a weighted linear sum. From rc.106 a new index embeds with the built-in neural model, on the CPU, when the node can load it. An older index uses lexical feature hashing, which carries no meaning-based signal.
 
 On a paraphrased question, a product that ships a neural embedder by default has the advantage. That was not measured here, and the mechanism is enough to say it.
 
