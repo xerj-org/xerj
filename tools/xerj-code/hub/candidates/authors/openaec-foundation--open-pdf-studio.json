@@ -8,15 +8,15 @@
   {
    "repo": "open-pdf-studio",
    "url": "https://github.com/OpenAEC-Foundation/open-pdf-studio",
-   "sha": "5f8157e58c1fec1e4707bebe995bacbd209bd18f",
-   "licence": "LGPL-3.0 (LICENSE file at pin 5f8157e58c1f, GitHub licence API 2026-12-10)",
+   "sha": "9ff36a5ca9952c882ffa51444f734b204a3e7dcf",
+   "licence": "LGPL-3.0 (LICENSE file at pin 9ff36a5ca995, GitHub licence API 2026-12-11)",
    "review": {
     "spdx": "LGPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-11-10T14:01Z",
     "consent_receipt": "e06f93492f84",
-    "note": "Inclusion consented by the commit author by email at 2026-11-10T14:01Z (receipt e06f93492f84); selected commit 5f8157e58c1f: \"feat(werkplek): drawing frames from the company house style in New do\u2026\". LICENSE file at pin 5f8157e58c1f detected as LGPL-3.0 by the GitHub licence API on 2026-12-10; used under that licence with attribution. Pinned to head 5f8157e58c1f (contains the selected commit): the LICENSE at the selected commit was NOASSERTION. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @OpenAEC-Foundation, who has not added it."
+    "note": "Inclusion consented by the commit author by email at 2026-11-10T14:01Z (receipt e06f93492f84); selected commit 9ff36a5ca995: \"feat(werkplek): drawing frames from the company house style in New do\u2026\". LICENSE file at pin 9ff36a5ca995 detected as LGPL-3.0 by the GitHub licence API on 2026-12-11; used under that licence with attribution. Pinned to head 9ff36a5ca995 (contains the selected commit): the LICENSE at the selected commit was NOASSERTION. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @OpenAEC-Foundation, who has not added it."
    },
    "paths": [
     "open-pdf-studio/js/core",
