@@ -3,20 +3,20 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on blast-radius, breaking-changes, developer-tools queries this for how aaryanrwt/athena implements it: Deterministic Git & AST change intelligence engine and Model Context Protocol (MCP) server. Detects breaking changes, maps caller blast radi (selected work: src/athena, tests)",
+ "domain": "an agent working on blast-radius, breaking-changes, developer-tools queries this for how aaryanrwt/athena implements it: Local-first CLI and MCP server across 14 languages that catches breaking API changes, traces affected callers, selects impacted tests, appli (selected work: src/athena, tests)",
  "repos": [
   {
    "repo": "athena",
    "url": "https://github.com/aaryanrwt/athena",
-   "sha": "b58ecb74aa3e9c880d4a9696aac9bc06be382aee",
-   "licence": "Apache-2.0 (LICENSE file at pin b58ecb74aa3e, GitHub licence API 2026-12-11)",
+   "sha": "c4a510a3a1da364fd5d021deba456ac1b9d4abdf",
+   "licence": "Apache-2.0 (LICENSE file at pin c4a510a3a1da, GitHub licence API 2026-12-11)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-27T08:09Z",
     "consent_receipt": "0a040e167929",
-    "note": "Inclusion consented by the commit author by email at 2026-10-27T08:09Z (receipt 0a040e167929); selected commit b58ecb74aa3e: \"feat(v1.0.0): add public API exposure flag, dynamic call detection, c\u2026\". LICENSE file at pin b58ecb74aa3e detected as Apache-2.0 by the GitHub licence API on 2026-12-11; used under that licence with attribution. Pinned to head b58ecb74aa3e (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-10-27T08:09Z (receipt 0a040e167929); selected commit c4a510a3a1da: \"feat(v1.0.0): add public API exposure flag, dynamic call detection, c\u2026\". LICENSE file at pin c4a510a3a1da detected as Apache-2.0 by the GitHub licence API on 2026-12-11; used under that licence with attribution. Pinned to head c4a510a3a1da (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]

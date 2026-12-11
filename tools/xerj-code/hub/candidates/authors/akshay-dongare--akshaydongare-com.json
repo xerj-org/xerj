@@ -8,15 +8,15 @@
   {
    "repo": "akshaydongare.com",
    "url": "https://github.com/Akshay-Dongare/akshaydongare.com",
-   "sha": "7c4a58c6f0c38be2766410c0da235f3953f7f876",
-   "licence": "MIT (LICENSE file at pin 7c4a58c6f0c3, GitHub licence API 2026-12-04)",
+   "sha": "98b95ef368218e0b7a5e401bc696f73d4abfebca",
+   "licence": "MIT (LICENSE file at pin 98b95ef36821, GitHub licence API 2026-12-11)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-28T22:55Z",
     "consent_receipt": "048c4087088b",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:55Z (receipt 048c4087088b); pinned to the default-branch head. LICENSE file at pin 7c4a58c6f0c3 detected as MIT by the GitHub licence API on 2026-12-04; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-28T22:55Z (receipt 048c4087088b); pinned to the default-branch head. LICENSE file at pin 98b95ef36821 detected as MIT by the GitHub licence API on 2026-12-11; used under that licence with attribution."
    }
   }
  ]
