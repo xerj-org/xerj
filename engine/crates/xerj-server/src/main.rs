@@ -2721,15 +2721,22 @@ fn index_help_text(feedback: bool) -> String {
 
 /// `xerj index` on a neural node: say how long embedding this file might take,
 /// from the startup probe, before the ingest loop starts.
+///
+/// Under the rc.106 default (`auto` preferring the neural model) the node
+/// identity loads the model, so an index with no `semantic_text` field,
+/// which embeds nothing, returns before asking for it.
 async fn warn_neural_cli_index(engine: &Engine, index: &xerj_engine::Index, file_bytes: u64) {
+    let schema = index.schema().await;
+    let embeds = schema.fields.iter().any(|field| field.embedding.is_some());
+    if !embeds && xerj_engine::index::auto_prefers_neural(&engine.config().embedding) {
+        return;
+    }
     let Ok(identity) = engine.embedding_execution_identity() else {
         return;
     };
     if identity.backend != "neural" {
         return;
     }
-    let schema = index.schema().await;
-    let embeds = schema.fields.iter().any(|field| field.embedding.is_some());
     if !embeds {
         eprintln!(
             "warning: embedding.mode=neural is fixed per index at ingest time. This index has no \
@@ -2763,6 +2770,34 @@ async fn warn_neural_cli_index(engine: &Engine, index: &xerj_engine::Index, file
              --embed-mode does not re-embed documents already written; re-index. The faster \
              option is `xerj --embed-mode lexical`."
         ),
+    }
+}
+
+#[cfg(all(test, feature = "neural"))]
+mod cli_index_embedder_tests {
+    /// `xerj index` into an index with no `semantic_text` field resolved the
+    /// node identity first, which under the rc.106 default loads the neural
+    /// model. It must not reach the `auto` decision. The empty local model
+    /// directory keeps a regression from downloading anything. Current-thread
+    /// runtime: the count is per thread. A build without the `neural` feature
+    /// has no model to load and still asks for the identity.
+    #[tokio::test(flavor = "current_thread")]
+    async fn a_plain_index_never_reaches_the_auto_embedder() {
+        let data = tempfile::tempdir().expect("tempdir");
+        let models = tempfile::tempdir().expect("tempdir");
+        let mut cfg = xerj_common::config::Config::default();
+        cfg.server.data_dir = data.path().to_string_lossy().into_owned();
+        cfg.embedding.auto_prefers_neural = true;
+        cfg.embedding.local_model_dir = models.path().to_string_lossy().into_owned();
+        let engine = xerj_engine::Engine::new(cfg).expect("engine");
+        let index = engine.get_or_create_index("plain").expect("index");
+        let before = xerj_engine::index::auto_embedder_decisions_on_this_thread();
+        super::warn_neural_cli_index(&engine, &index, 1 << 20).await;
+        assert_eq!(
+            xerj_engine::index::auto_embedder_decisions_on_this_thread(),
+            before,
+            "a plain index must not resolve the auto embedder"
+        );
     }
 }
 
