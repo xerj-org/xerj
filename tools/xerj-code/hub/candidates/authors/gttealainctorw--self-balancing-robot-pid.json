@@ -2,8 +2,8 @@
  "corpus": "gttealainctorw--self-balancing-robot-pid",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on C queries this for how gttealainctorw/self-balancing-robot-pid implements it: gttealainctorw/self-balancing-robot-pid (C) (selected work: firmware, matlab, the project root)",
+ "shelf": "WEB",
+ "domain": "an agent working on arduino, arduino-nano, autotune queries this for how gttealainctorw/self-balancing-robot-pid implements it: Two-wheeled self-balancing robot with cascade PID (no encoders), on-robot auto-tune and a Wi-Fi web app with a 3D digital twin. One firmware (selected work: firmware, matlab, the project root)",
  "repos": [
   {
    "repo": "self-balancing-robot-pid",

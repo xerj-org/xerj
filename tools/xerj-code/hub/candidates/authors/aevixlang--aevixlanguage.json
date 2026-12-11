@@ -1,9 +1,9 @@
 {
- "corpus": "aevixlang--aevix",
+ "corpus": "aevixlang--aevixlanguage",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Python queries this for how AevixLang/Aevix implements it: The Aevix Programming Language \u2014 a high-performance systems language with self-optimizing semantics, epoch-based memory, and proof-carrying  (selected work: tools)",
+ "domain": "an agent working on aevix, compiler, llvm queries this for how AevixLang/AevixLanguage implements it: A systems programming language with epoch-based memory management, typed errors, and native compilation (selected work: tools)",
  "repos": [
   {
    "repo": "Aevix",

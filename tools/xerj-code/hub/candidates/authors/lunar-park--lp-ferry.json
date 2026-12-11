@@ -2,8 +2,8 @@
  "corpus": "lunar-park--lp-ferry",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on asset-management, backup, cli queries this for how Lunar-Park/lp-ferry implements it: Local-first CLI and terminal UI for post-production media ops: probe camera cards, organize footage, generate proxies, build DaVinci Resolve (selected work: tests, src/file_ferry)",
+ "shelf": "DB",
+ "domain": "an agent working on asset-management, backup, cli queries this for how Lunar-Park/lp-ferry implements it: Verified, local-first file transport for people and agents. Copy-only disk and machine-to-machine transfers with readback checksums, receipt (selected work: tests, src/file_ferry)",
  "repos": [
   {
    "repo": "file-ferry",
