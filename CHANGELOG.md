@@ -7,6 +7,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- **An index or mapping without a `semantic_text` field no longer loads the neural model (rc.106 respin).**
+  Under the rc.106 default (`embedding.mode = "auto"`, no endpoint), any
+  explicit `PUT /<index>`, with no body, a keyword or text mapping or
+  settings only, and any `PUT /<index>/_mapping` loaded MiniLM before it
+  answered: a ~90 MB download on first use, the load and a 32-passage
+  ingest probe. The create resolved the server embedder on every request
+  to compare it with a `semantic_text` `inference_id`, and under `auto`
+  that resolution loads the model. It is now resolved only when a
+  `semantic_text` field names an embedder (`inference_id`, `model_id` or
+  `inference_endpoint`), the one mapping that can warn. An index with
+  `dense_vector` fields and no semantic field also loaded the model when it
+  was created and every time it was opened, including at startup; it gets
+  the lexical embedder again, as in rc.105, so a `semantic` query on a plain
+  `dense_vector` field answers 400 again instead of embedding the text with
+  MiniLM. When such an index gains its first `semantic_text` field, that
+  field embeds with what `auto` resolves to, the backend its record names.
+  `xerj index` into an index without a semantic field no longer resolves the
+  identity either. The model now loads only for a `semantic_text` field:
+  when an index with one is created, when a mapping or a template adds one,
+  when an index built neural opens, and for a bare `GET
+  /v1/embedding/identity`, as the notes say; `_doc` and `_bulk` auto-create
+  never loaded it. Measured on aarch64, one fresh offline node
+  per request (a load attempt logs at once): before, each of those requests
+  attempted the load; now none does, and the `semantic_text` creates, a
+  template that adds one and a `_mapping` that adds one still do. With the
+  model in the cache a plain `PUT` took 7.38 s on the previous build and
+  takes 0.21-0.23 s now. A test counts the `auto` decisions a request makes
+  (`auto_embedder_decisions_on_this_thread`): none for a create or mapping
+  without a `semantic_text` field, a `dense_vector` index or `xerj index`
+  into a plain index, at least one for each `semantic_text` mapping.
 - **`xerj code --help`, the `--embed-mode` help, the MCP descriptions and the shipped config say what rc.106's embedder does, and that the opt-out does not open an index built neural (rc.106 respin).**
   `xerj code --help` still stated rc.105's rule: "`--mode semantic` and
   `--mode hybrid` embed with lexical feature hashing unless the node was
