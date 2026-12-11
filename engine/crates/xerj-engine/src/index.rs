@@ -34874,10 +34874,18 @@ impl Index {
         self.validate_mapping_analyzers(&fields)?;
         let mut schema = self.schema.write().await;
         let current = schema.clone();
-        let activates_embedder =
-            schema_needs_embedder(&fields) && !schema_needs_embedder(&current.schema.fields);
+        let needed = schema_needs_embedder(&current.schema.fields);
+        let embedded = schema_has_embeddings(&current.schema.fields);
+        let needs = needed || schema_needs_embedder(&fields);
+        let embeds = embedded || schema_has_embeddings(&fields);
+        // An index with no embedder until now, or a vector-only index that
+        // kept the lexical embedder under `auto` (`make_embedder_for`) and
+        // gains its first semantic field: that field embeds with what `auto`
+        // resolves to, the backend the identity check below records.
+        let activates_embedder = (needs && !needed)
+            || (embeds && !embedded && vector_only_schema_stays_lexical(&self.embedding_config));
         let activated = if activates_embedder {
-            Some(make_embedder(&self.embedding_config)?)
+            Some(make_embedder_for(needs, embeds, &self.embedding_config)?)
         } else {
             None
         };
@@ -49270,7 +49278,28 @@ pub fn auto_prefers_neural(cfg: &xerj_common::config::EmbeddingConfig) -> bool {
 /// `--embed-mode neural` does at startup); the outcome is kept for the life
 /// of the process. A node that never builds a semantic index never loads it.
 pub fn auto_resolves_to_neural(cfg: &xerj_common::config::EmbeddingConfig) -> bool {
+    note_auto_embedder_decision();
     auto_prefers_neural(cfg) && auto_neural_model_ready(cfg)
+}
+
+thread_local! {
+    static AUTO_EMBEDDER_DECISIONS: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
+}
+
+/// How many times this thread reached the `auto` embedder decision, the step
+/// that loads the neural model on a node whose `auto` prefers it
+/// ([`auto_resolves_to_neural`] and the semantic branch of
+/// `resolve_index_embedding`). Counted in every build, with or without the
+/// `neural` feature, so a test can prove a request never got that far
+/// without loading a model: a create or mapping update with no
+/// `semantic_text` field must leave it unchanged. Per thread, so tests
+/// running side by side do not see each other's requests.
+pub fn auto_embedder_decisions_on_this_thread() -> u64 {
+    AUTO_EMBEDDER_DECISIONS.with(std::cell::Cell::get)
+}
+
+fn note_auto_embedder_decision() {
+    AUTO_EMBEDDER_DECISIONS.with(|count| count.set(count.get() + 1));
 }
 
 /// Load the neural model for `auto` once per process. On failure (offline, a
@@ -49278,6 +49307,7 @@ pub fn auto_resolves_to_neural(cfg: &xerj_common::config::EmbeddingConfig) -> bo
 /// rest of this process and say so; nothing that already has vectors changes.
 fn auto_neural_model_ready(cfg: &xerj_common::config::EmbeddingConfig) -> bool {
     static READY: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    note_auto_embedder_decision();
     *READY.get_or_init(|| {
         let mut neural = cfg.clone();
         neural.mode = "neural".to_string();
@@ -50857,6 +50887,44 @@ mod embedding_identity_tests {
             .to_string();
         assert!(error.contains("readable FP32 model"), "{error}");
     }
+
+    /// rc.106: vector fields with no semantic field embed nothing at ingest
+    /// (the vectors come with the documents). Under `auto` such a schema
+    /// gets the lexical embedder in every build, as through rc.105, without
+    /// reaching the `auto` decision that loads the neural model, so creating
+    /// or opening a `dense_vector` index never loads it. A semantic schema
+    /// still reaches the decision, and an endpoint keeps the proxy.
+    #[test]
+    fn a_vector_only_schema_never_reaches_the_auto_embedder() {
+        let models = tempfile::tempdir().unwrap();
+        let prefers_neural = xerj_common::config::EmbeddingConfig {
+            local_model_dir: models.path().to_string_lossy().into_owned(),
+            ..auto_neural_cfg()
+        };
+        let mut vectors = Schema::empty();
+        vectors
+            .add_field(FieldConfig::new("v", FieldType::Vector))
+            .unwrap();
+        let before = auto_embedder_decisions_on_this_thread();
+        let embedder = make_embedder_for_schema(&vectors, &prefers_neural).unwrap();
+        assert!(!embedder.is_active(), "{}", embedder.describe());
+        assert_eq!(auto_embedder_decisions_on_this_thread(), before);
+
+        // The decision itself is counted whether or not this build can load
+        // the model; without the preference it stops before any load.
+        let historical = xerj_common::config::EmbeddingConfig::default();
+        let mut semantic = semantic_schema();
+        semantic.fields[0].options.dimensions = Some(384);
+        make_embedder_for_schema(&semantic, &historical).unwrap();
+        assert!(auto_embedder_decisions_on_this_thread() > before);
+
+        let with_endpoint = xerj_common::config::EmbeddingConfig {
+            default_endpoint: "http://127.0.0.1:9/v1".into(),
+            ..auto_neural_cfg()
+        };
+        let proxy = make_embedder_for_schema(&vectors, &with_endpoint).unwrap();
+        assert!(proxy.is_active(), "{}", proxy.describe());
+    }
 }
 
 fn make_embedder(cfg: &xerj_common::config::EmbeddingConfig) -> Result<xerj_ai::Embedder> {
@@ -50924,11 +50992,39 @@ fn make_embedder_for_schema(
     schema: &Schema,
     cfg: &xerj_common::config::EmbeddingConfig,
 ) -> Result<xerj_ai::Embedder> {
-    if schema_needs_embedder(&schema.fields) {
-        make_embedder(cfg)
-    } else {
-        Ok(xerj_ai::Embedder::lexical())
+    make_embedder_for(
+        schema_needs_embedder(&schema.fields),
+        schema_has_embeddings(&schema.fields),
+        cfg,
+    )
+}
+
+/// The embedder of a schema that `needs` one (a semantic field, or a
+/// `dense_vector` / chunk field) and `embeds` (has a semantic field).
+///
+/// A schema with vector fields but no semantic field embeds nothing at
+/// ingest: its vectors come with the documents. Under `auto` with no
+/// endpoint it gets the lexical embedder in every build, as through rc.105,
+/// so creating such an index, or opening one at startup, never loads the
+/// neural model that rc.106's `auto` gives new semantic indexes. Its first
+/// semantic field decides again (`Index::add_fields`).
+fn make_embedder_for(
+    needs: bool,
+    embeds: bool,
+    cfg: &xerj_common::config::EmbeddingConfig,
+) -> Result<xerj_ai::Embedder> {
+    if !needs || (!embeds && vector_only_schema_stays_lexical(cfg)) {
+        return Ok(xerj_ai::Embedder::lexical());
     }
+    make_embedder(cfg)
+}
+
+/// `true` when [`make_embedder`] would reach the `auto` decision: the mode is
+/// `auto` and no endpoint is set (the same test `make_embedder` makes, so
+/// the answer for a vector-only schema is the lexical embedder it gave such
+/// a schema before rc.106).
+fn vector_only_schema_stays_lexical(cfg: &xerj_common::config::EmbeddingConfig) -> bool {
+    embedding_mode_is_auto(cfg) && cfg.default_endpoint.is_empty()
 }
 
 #[cfg(feature = "onnx-experimental")]
