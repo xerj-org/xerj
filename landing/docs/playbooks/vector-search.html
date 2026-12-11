@@ -289,7 +289,7 @@ timeout_ms       = 5000</pre>
 }</pre>
 
   <h2>Semantic search · embed at query time</h2>
-  <p>Skip the client-side embedding step. Map a field as <code class="inline">semantic_text</code> and XERJ embeds both the document at ingest and the query at search time — with the built-in lexical feature-hashing embedder by default, or with the endpoint configured in <code class="inline">[embedding]</code> above. The clause is <code class="inline">semantic</code>; it takes <code class="inline">field</code> and <code class="inline">query</code>, and <code class="inline">k</code> defaults to 10.</p>
+  <p>Skip the client-side embedding step. Map a field as <code class="inline">semantic_text</code> and XERJ embeds both the document at ingest and the query at search time, with the embedder the index recorded when it was created. From rc.106 the default (<code class="inline">auto</code>, no endpoint) gives a new index the built-in neural model (<code class="inline">all-MiniLM-L6-v2</code> on the CPU, a one-time ~90&nbsp;MB download on first use); offline, or with <code class="inline">XERJ_AUTO_NEURAL=0</code>, it is the built-in lexical feature-hashing embedder, and an index built before rc.106 stays lexical. With the endpoint configured in <code class="inline">[embedding]</code> above, <code class="inline">auto</code> uses that endpoint. <code class="inline">GET /v1/embedding/identity?index=docs</code> says which. The clause is <code class="inline">semantic</code>; it takes <code class="inline">field</code> and <code class="inline">query</code>, and <code class="inline">k</code> defaults to 10.</p>
 <pre class="code">$ curl -sX PUT http://localhost:9200/docs/_mapping \
     -H 'Content-Type: application/json' \
     -d '{ "properties": { "summary": { "type": "semantic_text" } } }'</pre>
@@ -320,7 +320,7 @@ timeout_ms       = 5000</pre>
 
   <!-- Print-only branded footer (hidden on screen, visible in PDF) -->
   <div class="print-footer" style="display:none;">
-    <span>XERJ.AI · V1.0.0-RC.105 · 2026-08-11</span>
+    <span>XERJ.AI · V1.0.0-RC.106 · 2026-08-11</span>
     <a href="https://xerj.org/docs/">https://xerj.org/docs/</a>
     <span>Playbook · Vector & RAG</span>
   </div>

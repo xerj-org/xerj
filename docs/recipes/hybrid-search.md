@@ -49,9 +49,11 @@ PUT /helpdesk
 > the demo is deterministic and you can see exactly why each result
 > ranks where it does. In production you fill `vec` with a real embedding
 > model — or skip the vectors entirely and use a `semantic_text` field,
-> which auto-embeds on ingest. (XERJ's built-in embedder is lexical, good
-> for demos and keyword-semantic overlap; point `inference_id` at an
-> external `/v1/embeddings` endpoint for neural-quality vectors.)
+> which auto-embeds on ingest. (From rc.106 a new index gets the built-in
+> neural model when the node can load it; an index built earlier, or on an
+> offline node, uses the lexical embedder, good for demos and keyword-semantic
+> overlap. `embedding.default_endpoint` plugs in an external `/v1/embeddings`
+> service.)
 
 ### 2. The corpus
 

@@ -25,8 +25,12 @@ Follow the relevant reference rather than loading every linked document:
 - For retrieving implementations from reference corpora, read the
   [Corpus Hub guide](https://xerj.org/docs/corpus-hub).
 
-The default embedder uses lexical feature hashing. Describe retrieval as
-neural only when the selected node has neural embedding enabled. If the
+Which embedder an index runs depends on when it was built: from rc.106 a new
+semantic index gets the built-in neural model (all-MiniLM-L6-v2, CPU, one-time
+~90 MB download) and falls back to lexical feature hashing when the model
+cannot load; every index built before rc.106 stays lexical.
+`GET /v1/embedding/identity?index=<name>` (`data.backend`) says which. Describe
+retrieval as neural only when that says `neural`. If the
 installed binary and a guide disagree, prefer that binary's help and report
 the discrepancy rather than inventing a flag or endpoint.
 

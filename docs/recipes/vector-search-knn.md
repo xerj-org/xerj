@@ -257,9 +257,10 @@ vectors.**
   **for** you at ingest time and at query time, so you send plain strings
   and never touch a vector. Great when your data is text and you want
   semantic search with zero embedding plumbing.
-  *Honest caveat:* the built-in embedder is **lexical, not neural** —
-  excellent for demos and keyword-semantic overlap, but for
-  production-grade semantic quality point XERJ at an external
+  *Honest caveat:* an index built before rc.106, or on an offline node,
+  embeds with the **lexical, not neural** embedder — excellent for demos and
+  keyword-semantic overlap. From rc.106 a new index gets the built-in neural
+  model when the node can load it, or you can point XERJ at an external
   OpenAI-compatible embeddings endpoint
   (`embedding.default_endpoint`: a `/v1` base, a bare host, or the full
   `/v1/embeddings` URL; any other path refuses to start), after which both

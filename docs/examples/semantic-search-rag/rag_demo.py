@@ -152,11 +152,13 @@ def main():
     print(f"   match  top -> {(kw[0]['_id']+' '+kw[0]['_source']['title']) if kw else 'NO HITS'}")
     print(f"   semantic top -> {sm[0]['_id']} {sm[0]['_source']['title']}")
 
-    # 6) Honest limitation: the BUILT-IN embedder is lexical. A true paraphrase
+    # 6) Honest limitation of the LEXICAL embedder (an index built before
+    #    rc.106, an offline node, or --embed-mode lexical). A true paraphrase
     #    with no token overlap against the embedded *body* text can miss. Here
     #    the KB titled "Rotating an API key" is stored, but its body never says
-    #    "rotate", so a "rotate" paraphrase does not retrieve it. Wire an
-    #    external /v1/embeddings endpoint for production-grade neural semantics.
+    #    "rotate", so a "rotate" paraphrase does not retrieve it. A new index on
+    #    an rc.106 node that loads the neural model, or an external
+    #    /v1/embeddings endpoint, gives neural semantics.
     print("\n=== HONEST LIMITATION (lexical embedder, no body-token overlap) ===")
     q = "how do I rotate my API key"
     sm = semantic(q, k=1)

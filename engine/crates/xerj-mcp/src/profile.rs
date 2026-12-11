@@ -81,12 +81,12 @@ struct Lean {
     always_load: bool,
 }
 
-const PREFIX_ARG: &str = "Index prefix to search (default `ax`, what `xerj autoindex` writes). xerj_status lists what is indexed.";
-const FORMAT_ARG: &str = "compact (default): path:line, kind and passage. meatl: one `@ok f=path:line` line per file. meatl_passage: those lines with the passage in p=\"..\". json: the raw response.";
+const PREFIX_ARG: &str = "Index prefix (default `ax`, what `xerj autoindex` writes).";
+const FORMAT_ARG: &str = "compact (default): path:line, kind, passage. meatl: one `@ok f=path:line` line per file; meatl_passage adds p=\"..\". json: the raw response.";
 const FULL_ARG: &str =
     "Characters of each passage (default 400). Raise it instead of reading the file.";
 const MAX_TOKENS_ARG: &str =
-    "Answer budget, default 1000. A token is counted as 4 bytes. Passages shrink to fit.";
+    "Answer budget, default 1000 tokens of 4 bytes. Passages shrink to fit.";
 
 const LEAN: &[Lean] = &[
     Lean {
@@ -95,6 +95,11 @@ const LEAN: &[Lean] = &[
         args: &[
             ("query", "What to find: plain words, or a symbol name."),
             ("prefix", PREFIX_ARG),
+            ("index", "Index name or pattern instead of `prefix`."),
+            (
+                "query_dsl",
+                "Query DSL instead of `query`, e.g. {\"term\":{\"id\":\"…\"}} for an exact value (fields: xerj_map). Answers in JSON.",
+            ),
             ("size", "Files to return (default 5)."),
             ("full", FULL_ARG),
             ("format", FORMAT_ARG),
@@ -125,7 +130,7 @@ const LEAN: &[Lean] = &[
     },
     Lean {
         name: "xerj_map",
-        description: "Field map of the indexed data, from the autoindex catalog: per index the record count and each field's name, type, examples and ranges. Read it before writing a structured query. Every fact is inferred from a bounded sample taken at index time: counts are estimates.",
+        description: "Field map of the indexed data, from the autoindex catalog: per index the record count and each field's name, type, examples and ranges. Read it before writing query_dsl. Inferred from a sample at index time: counts are estimates.",
         args: &[
             ("index", "Index name or `*` glob. Default: every catalogued index."),
             ("detail", "true: full field entries. false: index, records and field names."),
@@ -146,19 +151,19 @@ const LEAN: &[Lean] = &[
     },
     Lean {
         name: "xerj_memory_recall",
-        description: "Recall the memories of a namespace that best match a query. Text match by default; `semantic: true` embeds the query on the node (lexical feature hashing unless the node runs a neural embedder).",
+        description: "Recall the memories of a namespace that best match a query. Text match by default; `semantic: true` embeds the query with the embedder the memory index was built with.",
         args: &[
             ("namespace", "Namespace the memories were stored in."),
             ("query", "What to recall, in plain words."),
             ("k", "Memories to return (default 10)."),
-            ("semantic", "true: recall by the node's embedder instead of words."),
+            ("semantic", "true: recall with the index's embedder instead of words."),
             ("max_tokens", "Answer budget. A token is counted as 4 bytes."),
         ],
         always_load: false,
     },
     Lean {
         name: "xerj_hub_ask",
-        description: "Ask a question about a public library or dependency: answered from its pinned source corpus (hub.xerj.org) in one call, with file:line, without cloning it. Never downloads: when the pack is not on this machine the answer names the `xerj hub pull` line to run.",
+        description: "Ask a question about a public library or dependency: answered from its pinned source corpus (hub.xerj.org) with file:line, without cloning it. Never downloads: when the pack is not on this machine the answer names the `xerj hub pull` line to run.",
         args: &[
             ("question", "The question, in plain words."),
             ("corpus", "Corpus slug, e.g. tokio. Omit to route by the question."),
@@ -458,6 +463,28 @@ mod tests {
         assert!(parse_tools("x", "--tools")
             .unwrap_err()
             .starts_with("--tools "));
+    }
+
+    /// rc.106 first-time-agent bench: the lean `xerj_search` listed neither
+    /// `index` nor `query_dsl`. The server still took them, but an MCP-only
+    /// agent cannot pass an argument it cannot see, so an exact-record lookup
+    /// ("INC-1042 owner severity") went through the plain-words query and
+    /// cited the wrong row of a JSONL file.
+    #[test]
+    fn the_lean_search_lists_index_and_query_dsl() {
+        let lean = lean_specs(&crate::tool_specs_with(true));
+        let search = &lean.as_array().unwrap()[0];
+        assert_eq!(search["name"], "xerj_search");
+        let props = &search["inputSchema"]["properties"];
+        assert_eq!(props["index"]["type"], "string", "{props}");
+        assert_eq!(props["query_dsl"]["type"], "object", "{props}");
+        let dsl = props["query_dsl"]["description"].as_str().unwrap();
+        assert!(
+            dsl.contains("term") && dsl.contains("xerj_map") && dsl.contains("JSON"),
+            "query_dsl must show an exact lookup, where the fields are, and the answer shape: {dsl}"
+        );
+        let index = props["index"]["description"].as_str().unwrap();
+        assert!(index.contains("prefix"), "{index}");
     }
 
     /// A compact answer that cuts a passage says "pass `full` for more", so

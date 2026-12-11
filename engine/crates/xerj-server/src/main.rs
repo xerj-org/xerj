@@ -452,9 +452,9 @@ fn help_text(feedback: bool) -> String {
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20export XERJ_API_KEY=\"$(cat ~/xerj-data/admin.key)\"\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20On Windows PowerShell:\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20$env:XERJ_API_KEY = Get-Content \"$env:USERPROFILE\\xerj-data\\admin.key\"\n\
-         \x20\x20\x20\x20--embed-mode <MODE>    Embedding backend: lexical | neural | proxy | auto |\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20onnx-experimental\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20lexical  built-in feature-hash (default; offline, not neural)\n\
+         \x20\x20\x20\x20--embed-mode <MODE>    Embedding backend: auto (the default) | lexical | neural |\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20proxy | onnx-experimental\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20lexical  built-in feature-hash (offline, not neural; the fastest)\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20neural   built-in BERT (all-MiniLM-L6-v2) — real semantics,\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20in-process. The model (~90 MB) loads at startup:\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20downloaded from the HuggingFace Hub, or read from\n\
@@ -465,13 +465,24 @@ fn help_text(feedback: bool) -> String {
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20Or set HF_ENDPOINT to a Hub mirror and start again.\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20The mode is fixed per index at ingest time. Documents keep\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20the vectors written when they were indexed. Changing\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20--embed-mode does not re-embed an existing index; re-index.\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20Lexical is the fast default.\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20--embed-mode does not re-embed an existing index; re-index\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20from the source (_reindex copies the stored vectors). An\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20index built with another embedder does not open under a\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20fixed mode: its requests answer 503.\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20proxy    external OpenAI-compatible embeddings endpoint.\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20embedding.default_endpoint may be a /v1 base, a bare host,\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20or the full /v1/embeddings URL (a trailing slash is ignored).\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20Any other path refuses to start and names the URL to set.\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20auto     proxy if embedding.default_endpoint is set, else lexical\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20auto     the default. proxy if embedding.default_endpoint is set.\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20Otherwise a NEW semantic_text index gets the neural model\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20above, loaded on first use: a one-time ~90 MB download, then\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20it runs on the CPU (macOS builds may use Metal). If it cannot\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20load (offline), new indexes are lexical until restart and the\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20log has a WARN. An existing index keeps the embedder it\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20recorded. XERJ_AUTO_NEURAL=0 keeps new indexes lexical with\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20no load attempt. An index built neural does not open (503)\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20under XERJ_AUTO_NEURAL=0, --embed-mode lexical or rc.105;\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20run the default again to open it.\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20onnx-experimental  local all-MiniLM-L6-v2-compatible FP32\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20ONNX prototype; width 384, named BERT inputs and\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20token output; requires matching tokenizer.json;\n\
@@ -593,6 +604,8 @@ fn help_text(feedback: bool) -> String {
          \x20\x20\x20\x20XERJ_CONFIG      Config file path\n\
          \x20\x20\x20\x20XERJ_SHUTDOWN_TIMEOUT_SECS  same as --shutdown-timeout (default 30)\n\
          \x20\x20\x20\x20XERJ_EMBED_MODE  Embedding backend (lexical|neural|proxy|auto|onnx-experimental)\n\
+         \x20\x20\x20\x20XERJ_AUTO_NEURAL  0 keeps auto lexical for new indexes, with no model load;\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20an index already built neural then does not open (503)\n\
          \x20\x20\x20\x20XERJ_ONNX_MODEL  FP32 ONNX model path\n\
          \x20\x20\x20\x20XERJ_ONNX_TOKENIZER matching tokenizer.json path\n\
          \x20\x20\x20\x20XERJ_COMPAT_DISTRIBUTION  elasticsearch|opensearch — same as --compat-distribution\n\
@@ -1410,8 +1423,10 @@ fn embed_mode_fixed_at_ingest_warning(mode: &str) -> Option<String> {
     Some(format!(
         "embedding.mode={trimmed} is fixed per index at ingest time. Documents keep the vectors \
          written when they were indexed. Changing --embed-mode does not re-embed an existing \
-         index; re-index into a new index. For the fast lexical embedder, start with \
-         `xerj --embed-mode lexical`."
+         index; re-index from the source into a new index (`_reindex` copies the stored \
+         vectors). An index built with another embedder does not open \
+         under this mode (its requests answer 503); the default `auto` opens lexical and neural \
+         indexes. For the fast lexical embedder, start with `xerj --embed-mode lexical`."
     ))
 }
 
@@ -1433,7 +1448,8 @@ fn note_auto_neural(cfg: &Config) {
             model = %cfg.embedding.neural_model,
             "embedding.mode=auto: new semantic indexes embed with the built-in neural model \
              (loaded on first use); existing indexes keep the embedder they were built with. \
-             --embed-mode lexical or XERJ_AUTO_NEURAL=0 keeps lexical"
+             --embed-mode lexical or XERJ_AUTO_NEURAL=0 keeps new indexes lexical, and an index \
+             built neural does not open under either (its requests answer 503)"
         );
     }
 }
@@ -2705,15 +2721,22 @@ fn index_help_text(feedback: bool) -> String {
 
 /// `xerj index` on a neural node: say how long embedding this file might take,
 /// from the startup probe, before the ingest loop starts.
+///
+/// Under the rc.106 default (`auto` preferring the neural model) the node
+/// identity loads the model, so an index with no `semantic_text` field,
+/// which embeds nothing, returns before asking for it.
 async fn warn_neural_cli_index(engine: &Engine, index: &xerj_engine::Index, file_bytes: u64) {
+    let schema = index.schema().await;
+    let embeds = schema.fields.iter().any(|field| field.embedding.is_some());
+    if !embeds && xerj_engine::index::auto_prefers_neural(&engine.config().embedding) {
+        return;
+    }
     let Ok(identity) = engine.embedding_execution_identity() else {
         return;
     };
     if identity.backend != "neural" {
         return;
     }
-    let schema = index.schema().await;
-    let embeds = schema.fields.iter().any(|field| field.embedding.is_some());
     if !embeds {
         eprintln!(
             "warning: embedding.mode=neural is fixed per index at ingest time. This index has no \
@@ -2747,6 +2770,34 @@ async fn warn_neural_cli_index(engine: &Engine, index: &xerj_engine::Index, file
              --embed-mode does not re-embed documents already written; re-index. The faster \
              option is `xerj --embed-mode lexical`."
         ),
+    }
+}
+
+#[cfg(all(test, feature = "neural"))]
+mod cli_index_embedder_tests {
+    /// `xerj index` into an index with no `semantic_text` field resolved the
+    /// node identity first, which under the rc.106 default loads the neural
+    /// model. It must not reach the `auto` decision. The empty local model
+    /// directory keeps a regression from downloading anything. Current-thread
+    /// runtime: the count is per thread. A build without the `neural` feature
+    /// has no model to load and still asks for the identity.
+    #[tokio::test(flavor = "current_thread")]
+    async fn a_plain_index_never_reaches_the_auto_embedder() {
+        let data = tempfile::tempdir().expect("tempdir");
+        let models = tempfile::tempdir().expect("tempdir");
+        let mut cfg = xerj_common::config::Config::default();
+        cfg.server.data_dir = data.path().to_string_lossy().into_owned();
+        cfg.embedding.auto_prefers_neural = true;
+        cfg.embedding.local_model_dir = models.path().to_string_lossy().into_owned();
+        let engine = xerj_engine::Engine::new(cfg).expect("engine");
+        let index = engine.get_or_create_index("plain").expect("index");
+        let before = xerj_engine::index::auto_embedder_decisions_on_this_thread();
+        super::warn_neural_cli_index(&engine, &index, 1 << 20).await;
+        assert_eq!(
+            xerj_engine::index::auto_embedder_decisions_on_this_thread(),
+            before,
+            "a plain index must not resolve the auto embedder"
+        );
     }
 }
 
@@ -4274,6 +4325,84 @@ mod help_text_tests {
         assert!(
             help.contains("re-index"),
             "help must say a change requires a re-index:\n{help}"
+        );
+    }
+
+    /// rc.106 first-time-agent bench: `--help` still called lexical the
+    /// default and said `auto` meant "proxy if an endpoint is set, else
+    /// lexical", while `auto` (the default) builds a new semantic index with
+    /// the neural model (#3909). The help is what an agent reads first.
+    #[test]
+    fn embed_mode_help_says_what_auto_runs() {
+        let help = help_text(true);
+        let flag = help
+            .lines()
+            .position(|l| l.contains("--embed-mode <MODE>"))
+            .expect("--embed-mode must be documented");
+        assert!(
+            help.lines()
+                .nth(flag)
+                .unwrap()
+                .contains("auto (the default)"),
+            "the flag line must name auto as the default:\n{help}"
+        );
+        let lexical = help
+            .lines()
+            .find(|l| l.trim_start().starts_with("lexical  "))
+            .expect("lexical mode must be documented");
+        assert!(
+            !lexical.contains("default"),
+            "lexical is not the default: {lexical}"
+        );
+        assert!(!help.contains("fast default"), "{help}");
+        let auto = help
+            .lines()
+            .position(|l| l.trim_start().starts_with("auto     "))
+            .expect("auto mode must be documented");
+        // The block wraps, so compare with the line breaks folded to spaces.
+        let window: String = help
+            .lines()
+            .skip(auto)
+            .take(10)
+            .flat_map(str::split_whitespace)
+            .collect::<Vec<_>>()
+            .join(" ");
+        for needle in [
+            "the default",
+            "default_endpoint",
+            "NEW semantic_text index gets the neural model",
+            "~90 MB",
+            "CPU",
+            "lexical until restart",
+            "WARN",
+            "XERJ_AUTO_NEURAL=0",
+            "existing index keeps the embedder it recorded",
+            // rc.106 respin (B2): the opt-out does not keep an index the
+            // default built neural; that index does not open under it.
+            "An index built neural does not open (503) under XERJ_AUTO_NEURAL=0, \
+             --embed-mode lexical or rc.105",
+        ] {
+            assert!(
+                window.contains(needle),
+                "auto help lacks {needle:?}:\n{window}"
+            );
+        }
+        assert!(
+            !help.contains("else lexical"),
+            "the rc.105 auto line is back:\n{help}"
+        );
+        assert!(
+            help.contains("XERJ_AUTO_NEURAL  0 keeps auto lexical"),
+            "{help}"
+        );
+        assert!(
+            help.contains("an index already built neural then does not open (503)"),
+            "{help}"
+        );
+        let flat = help.split_whitespace().collect::<Vec<_>>().join(" ");
+        assert!(
+            !flat.contains("keeps lexical with no load attempt. An existing index"),
+            "the opt-out reads as keeping every existing index again:\n{help}"
         );
     }
 

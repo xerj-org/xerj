@@ -395,7 +395,7 @@ curl localhost:9200/ax-*/_search -H 'Content-Type: application/json' \
   <h2>Honest caveats</h2>
   <p>This repo has a standing honesty bar. Read these before you rely on any of the above.</p>
   <ul>
-    <li><strong>The built-in embedder is lexical, not neural.</strong> Prose fields get <code class="inline">semantic_text</code> (hash-bucket 384-dim vectors) unless <code class="inline">--no-semantic</code>. That buys <strong>hybrid lexical+vector</strong> retrieval — useful ranking, not semantic <em>understanding</em>. Don't expect synonym-level recall; for that, configure an external embedding model. The <code class="inline">map</code> output repeats this warning so agents see it too.</li>
+    <li><strong>Which embedder runs depends on the index.</strong> Prose fields get <code class="inline">semantic_text</code> unless <code class="inline">--no-semantic</code>. From rc.106 a new index embeds them with the built-in neural model when the node can load it. An index built earlier, or on an offline node, gets the lexical embedder (hash-bucket 384-dim vectors): <strong>hybrid lexical+vector</strong> retrieval — useful ranking, not semantic <em>understanding</em>, and no synonym-level recall. The <code class="inline">map</code> output repeats this warning so agents see it too.</li>
     <li><strong>Inference is sampled</strong> (default 500 records/file). A type that only appears past the sample horizon can be missed; raise <code class="inline">--sample</code> for pathological files. Values that fail coercion at index time are dropped from the record and counted; the record itself still indexes — never fatal.</li>
     <li><strong>Legacy encodings:</strong> UTF-8 and Latin-1 text decode correctly (verified); a planted Shift-JIS file was indexed as mojibake — the one miss in the 81-check ground-truth verification.</li>
     <li><strong>Archives are recorded, not extracted:</strong> a <code class="inline">tar.gz</code> shows up in the junk report with a reason instead of being unpacked.</li>
@@ -406,7 +406,7 @@ curl localhost:9200/ax-*/_search -H 'Content-Type: application/json' \
 
   <!-- Print-only branded footer (hidden on screen, visible in PDF) -->
   <div class="print-footer" style="display:none;">
-    <span>XERJ.AI · V1.0.0-RC.105 · 2026-08-11</span>
+    <span>XERJ.AI · V1.0.0-RC.106 · 2026-08-11</span>
     <a href="https://xerj.org/docs/">https://xerj.org/docs/</a>
     <span>Recipe · Zero-config autoindex</span>
   </div>
