@@ -3,20 +3,20 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on TypeScript queries this for how graffhyrum/stepdown-rule implements it: Deprecated mirror. Canonical source: packages/stepdown-rule in graffhyrum/ts-quality",
+ "domain": "an agent working on TypeScript queries this for how graffhyrum/stepdown-rule implements it: Clean Code Stepdown Rule analyzer for TypeScript",
  "repos": [
   {
    "repo": "stepdown-rule",
    "url": "https://github.com/graffhyrum/stepdown-rule",
-   "sha": "e4da072060b64c7dce85c75c256339a9aa9916dc",
-   "licence": "MIT (LICENSE file at pin e4da072060b6, GitHub licence API 2026-12-03)",
+   "sha": "53929c18cf4af079ab02f20f68ad2b3b58c4e818",
+   "licence": "MIT (LICENSE file at pin 53929c18cf4a, GitHub licence API 2026-12-11)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-29T01:58Z",
     "consent_receipt": "ff6d08d848e9",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T01:58Z (receipt ff6d08d848e9); pinned to the default-branch head. LICENSE file at pin e4da072060b6 detected as MIT by the GitHub licence API on 2026-12-03; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-29T01:58Z (receipt ff6d08d848e9); pinned to the default-branch head. LICENSE file at pin 53929c18cf4a detected as MIT by the GitHub licence API on 2026-12-11; used under that licence with attribution."
    }
   }
  ]

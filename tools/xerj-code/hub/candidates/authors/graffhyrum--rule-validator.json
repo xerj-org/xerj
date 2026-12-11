@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on TypeScript queries this for how graffhyrum/rule-validator implements it: Deprecated mirror. Canonical source: packages/rule-validator in graffhyrum/ts-quality (selected work: src/rules, src, src/typescript)",
+ "domain": "an agent working on TypeScript queries this for how graffhyrum/rule-validator implements it: Custom architecture and coding rule validator for TypeScript (selected work: src/rules, src, src/typescript)",
  "repos": [
   {
    "repo": "rule-validator",
