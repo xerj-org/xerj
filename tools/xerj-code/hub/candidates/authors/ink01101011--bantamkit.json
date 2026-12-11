@@ -8,15 +8,15 @@
   {
    "repo": "bantamkit",
    "url": "https://github.com/Ink01101011/bantamkit",
-   "sha": "81157ffd76483b87cd637d14313638b983a8d686",
-   "licence": "MIT (LICENSE file at pin 81157ffd7648, GitHub licence API 2026-12-11)",
+   "sha": "5dd8f3408380f344cd366406a4805627662fd6ab",
+   "licence": "MIT (LICENSE file at pin 5dd8f3408380, GitHub licence API 2026-12-11)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-25T03:42Z",
     "consent_receipt": "849bc078bdc6",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-25T03:42Z (receipt 849bc078bdc6); pinned to the default-branch head. LICENSE file at pin 81157ffd7648 detected as MIT by the GitHub licence API on 2026-12-11; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-25T03:42Z (receipt 849bc078bdc6); pinned to the default-branch head. LICENSE file at pin 5dd8f3408380 detected as MIT by the GitHub licence API on 2026-12-11; used under that licence with attribution."
    }
   }
  ]
