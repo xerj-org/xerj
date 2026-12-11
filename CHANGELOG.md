@@ -577,7 +577,7 @@ serves `/_facts`.
   than half the fetched hits are prose keeps the engine order. Lookups,
   prose datasets, docs with a few scripts, and indexes without the marker
   keep the previous query. Measured on the PR's sets: right lines at rank
-  1/3/10 over MCP 5/13/19 -> 15/27/35 on 60 questions, 0/2/4 -> 5/9/11 on
+  1/3/10 over MCP 5/13/19 -> 15/27/35 on 60 questions, 0/2/4 -> 5/8/11 on
   a held-out set of 15; a test file as the top hit 23/60 -> 0. grep in one
   call still finds the right lines for 54/60.
 - **`xerj search` prints each file once (#3881).** Text output ranks the
