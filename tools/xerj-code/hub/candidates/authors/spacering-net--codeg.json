@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on acp, agent, claude-code queries this for how spacering-net/codeg implements it: Collaborative multi-agent AI coding workspace: aggregate sessions from Claude Code, Codex, OpenCode, Pi, Grok Build, etc. Desktop app, self- (selected work: src-tauri, src/lib)",
+ "domain": "an agent working on acp, agent, claude-code queries this for how spacering-net/codeg implements it: Collaborative multi-agent AI coding workspace: aggregate sessions from Claude Code, Codex, OpenCode, Pi, Grok, Antigravity, etc. Desktop app (selected work: src-tauri, src/lib)",
  "repos": [
   {
    "repo": "codeg",

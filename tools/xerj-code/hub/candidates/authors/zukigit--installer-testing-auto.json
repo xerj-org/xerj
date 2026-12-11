@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on Go queries this for how zukigit/installer-testing-auto implements it: installer testing automation tool (selected work: internal/runner, internal/config)",
+ "domain": "an agent working on Go queries this for how zukigit/installer-testing-auto implements it: tool to test installer files (selected work: internal/runner, internal/config)",
  "repos": [
   {
    "repo": "installer-testing-auto",

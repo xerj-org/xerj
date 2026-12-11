@@ -8,15 +8,15 @@
   {
    "repo": "zsh-config",
    "url": "https://github.com/nisavid/zsh-config",
-   "sha": "4a4d99aeff1532e4766be0d17ed950c2a5b0257c",
-   "licence": "Unlicense (LICENSE file at pin 4a4d99aeff15, GitHub licence API 2026-11-29)",
+   "sha": "06ad994d3062c763bb79ddbc68f1abf67f94d4af",
+   "licence": "Unlicense (LICENSE file at pin 06ad994d3062, GitHub licence API 2026-12-11)",
    "review": {
     "spdx": "Unlicense",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-06T21:16Z",
     "consent_receipt": "e47782922cd6",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-06T21:16Z (receipt e47782922cd6); pinned to the default-branch head. LICENSE file at pin 4a4d99aeff15 detected as Unlicense by the GitHub licence API on 2026-11-29; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-06T21:16Z (receipt e47782922cd6); pinned to the default-branch head. LICENSE file at pin 06ad994d3062 detected as Unlicense by the GitHub licence API on 2026-12-11; used under that licence with attribution."
    }
   }
  ]
