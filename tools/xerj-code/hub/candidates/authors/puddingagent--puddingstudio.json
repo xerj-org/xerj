@@ -1,9 +1,9 @@
 {
- "corpus": "puddingagent--puddingagent",
+ "corpus": "puddingagent--puddingstudio",
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on C# queries this for how PuddingAgent/PuddingAgent implements it: A harness Agent system for DeepSeek (selected work: Source, Tests, the project root)",
+ "domain": "an agent working on C# queries this for how PuddingAgent/PuddingStudio implements it: A harness Agent system for DeepSeek (selected work: Source, Tests, the project root)",
  "repos": [
   {
    "repo": "PuddingAgent",
