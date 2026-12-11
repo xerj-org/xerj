@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 <!-- notes-exempt: #3194 (FACTS_API.md wording) #3685 #3698 #3707 (README and ROADMAP translations) - docs only -->
 <!-- notes-exempt: #3667 #3668 (test-only: deterministic lib tests, agg memory-budget tests) #3879 #3880 (rustfmt, clippy and a racy pdf timeout test; no behaviour change) #3659 (benchmark harness, no binary change) -->
 
-**rc.106: 197 merged pull requests since rc.105, 48 of them product
+**rc.106: 198 merged pull requests since rc.105, 49 of them product
 changes.** The rest are agent field reports, CLA signatures, translations
 and test or lint fixes. The theme of the release is the coding agent that
 has grep already: `xerj init` now writes where Claude Code reads, `xerj
@@ -256,7 +256,7 @@ serves `/_facts`.
   bucket on the epoch grid (#3345).
 - **Data directories, provenance and the opt-in model flag are as in
   rc.101-rc.105.** The rc.106 binaries are built from the same private tree
-  as rc.101-rc.105: public `main` at this cut (`6cfb8531` plus this release
+  as rc.101-rc.105: public `main` at this cut (`57b086cc` plus this release
   commit) plus the XERJ-Query engine lanes plus the **Proprietary** model
   crates `xerj-infer`, `xerj-serve` and `xerj-exec`, now with the Query-1.5
   model kind. They keep the rc.101 storage defaults (ZPS4 postings,
@@ -734,6 +734,29 @@ serves `/_facts`.
 
 ### Fixed
 
+- **`xerj code --help`, the `--embed-mode` help, the MCP descriptions and the shipped config say what rc.106's embedder does, and that the opt-out does not open an index built neural (rc.106 respin, PR #3923).**
+  `xerj code --help` still stated rc.105's rule: "`--mode semantic` and
+  `--mode hybrid` embed with lexical feature hashing unless the node was
+  started with `--embed-mode neural`". The audit of PR #3918 searched the
+  source for phrases instead of running every help page. It now says the
+  query is embedded with the embedder each corpus index was built with: the
+  neural model for an index an rc.106 node built while its model loaded,
+  lexical feature hashing for an index built before rc.106 or with
+  `--embed-mode lexical` / `XERJ_AUTO_NEURAL=0`. `xerj --help`, the startup
+  log lines, `xerj.default.toml` and the autoindex catalog gotchas no longer
+  read as if the opt-out kept every existing index: an index the default
+  built neural does not open under `XERJ_AUTO_NEURAL=0`, `--embed-mode
+  lexical` or rc.105 (its requests answer 503) until the default runs
+  again, and an index built lexical does not open under `--embed-mode
+  neural` (see the upgrade notes). Re-indexing means sending the documents
+  again from their source: `_reindex` copies the vectors already stored
+  (known issue, upgrade notes). The MCP `xerj_search` `mode` argument and
+  the memory tools name the searched index's embedder, not the node's. A
+  new test runs the help of every subcommand and nested verb (58 pages),
+  fails when `xerj --help` names a command it does not run, reads
+  `tools/list` with and without `--tools all`, and fails on rc.105's
+  phrases. The default `tools/list` is 7,968 bytes (7,965 before; budget
+  8,000).
 - **`xerj --help`, `xerj.default.toml` and the docs say what `embedding.mode = "auto"` runs (rc.106 first-time-agent bench, PR #3918).**
   The rc.106 help still listed lexical as the default and said `auto` meant
   "proxy if embedding.default_endpoint is set, else lexical", while from rc.106
