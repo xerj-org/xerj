@@ -733,8 +733,9 @@ pub fn help_text_with(feedback: bool) -> String {
          EMBEDDINGS:\n\
          \x20\x20\x20\x20autoindex sends semantic_text to the running server; it does not choose the\n\
          \x20\x20\x20\x20server's embedding backend. From rc.106 a server builds new semantic indexes\n\
-         \x20\x20\x20\x20with its built-in neural model (lexical for indexes built earlier, and with\n\
-         \x20\x20\x20\x20--embed-mode lexical or XERJ_AUTO_NEURAL=0). For the\n\
+         \x20\x20\x20\x20with its built-in neural model when the model loads (lexical when it cannot,\n\
+         \x20\x20\x20\x20for indexes built earlier, and with --embed-mode lexical or XERJ_AUTO_NEURAL=0,\n\
+         \x20\x20\x20\x20under which an index built neural does not open). For the\n\
          \x20\x20\x20\x20experimental ONNX backend, start xerj with `--embed-mode onnx-experimental\n\
          \x20\x20\x20\x20--onnx-model MODEL.onnx --onnx-tokenizer tokenizer.json`, then run autoindex.\n\
          \x20\x20\x20\x20ONNX runs only for fields inferred as semantic_text (normally long body text;\n\

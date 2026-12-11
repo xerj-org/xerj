@@ -447,13 +447,16 @@ time_partition = "1h"
 #     Otherwise a NEW semantic_text index gets the built-in neural model
 #     (all-MiniLM-L6-v2, on the CPU), loaded on first use after a one-time
 #     ~90 MB download. If it cannot load (offline), new indexes are lexical
-#     until restart and the log has a WARN. XERJ_AUTO_NEURAL=0 keeps lexical
-#     with no load attempt. An existing index keeps the embedder it recorded.
+#     until restart and the log has a WARN. An existing index keeps the
+#     embedder it recorded. XERJ_AUTO_NEURAL=0 keeps new indexes lexical
+#     with no load attempt.
 #   - lexical: built-in feature hashing. Offline, not neural, the fastest.
 #   - neural: the same model, loaded at startup; a failed load stops the node.
 #   - proxy: the endpoint below; a missing or unusable one stops the node.
 # The embedder is fixed per index at ingest: changing it does not re-embed
-# an existing index.
+# an existing index, and an index built with another embedder does not open
+# (its requests answer 503). An index built neural opens under "auto" with
+# no endpoint, or "neural"; not under "lexical", XERJ_AUTO_NEURAL=0 or rc.105.
 # mode = "auto"
 
 # OpenAI-compatible embeddings URL. Empty (the default): no proxy, and `auto`
