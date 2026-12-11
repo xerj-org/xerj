@@ -2870,11 +2870,29 @@ mod runtime_field_type_tests {
     /// settings alone answered only after a ~90 MB download, the load and an
     /// ingest probe. A `dense_vector` index also loaded it at creation and at
     /// every startup through its embedder. None of them reaches the `auto`
-    /// decision now; every mapping with a `semantic_text` field still does.
-    /// Current-thread runtime: the count is per thread.
+    /// decision now, on a node that prefers neural or not. Every mapping
+    /// with a `semantic_text` field still does; those run on a node that
+    /// does not prefer neural, where the decision is counted but stops before
+    /// any model load, so they never depend on the process-wide model state
+    /// another test may have set. Current-thread runtime: the count is per
+    /// thread.
     #[tokio::test(flavor = "current_thread")]
     async fn only_a_semantic_text_mapping_reaches_the_auto_embedder() {
-        let router = crate::router::build_es_compat_router(auto_neural_state());
+        for prefers_neural in [true, false] {
+            let state = if prefers_neural {
+                auto_neural_state()
+            } else {
+                test_state()
+            };
+            let router = crate::router::build_es_compat_router(state);
+            plain_mappings_never_reach_the_auto_embedder(&router).await;
+            if !prefers_neural {
+                semantic_mappings_reach_the_auto_embedder(&router).await;
+            }
+        }
+    }
+
+    async fn plain_mappings_never_reach_the_auto_embedder(router: &axum::Router) {
         let vector = json!({"type": "dense_vector", "dims": 3});
         let plain = [
             ("PUT", "/no-model-nobody", None),
@@ -2915,13 +2933,18 @@ mod runtime_field_type_tests {
             ),
         ];
         for (method, path, body) in plain {
-            let decisions = auto_decisions(&router, method, path, body.clone()).await;
+            let decisions = auto_decisions(router, method, path, body.clone()).await;
             assert_eq!(
                 decisions, 0,
                 "{method} {path} {body:?} has no semantic_text field and must not reach the \
                  auto embedder"
             );
         }
+    }
+
+    /// Runs after [`plain_mappings_never_reach_the_auto_embedder`] on the same
+    /// node, whose text and `dense_vector` indexes it extends.
+    async fn semantic_mappings_reach_the_auto_embedder(router: &axum::Router) {
         let semantic = [
             (
                 "PUT",
@@ -2954,7 +2977,7 @@ mod runtime_field_type_tests {
             ),
         ];
         for (method, path, body) in semantic {
-            let decisions = auto_decisions(&router, method, path, Some(body.clone())).await;
+            let decisions = auto_decisions(router, method, path, Some(body.clone())).await;
             assert!(
                 decisions > 0,
                 "{method} {path} {body} has a semantic_text field and must still resolve auto"
