@@ -14,8 +14,11 @@ index you already full-text search. One engine, one wire protocol (Elasticsearch
 
 This recipe indexes a tiny KB, retrieves passages with paraphrased questions
 (different words, same meaning), assembles the context bundle you'd hand an LLM,
-and is honest about where the built-in lexical embedder stops and a real neural
-endpoint takes over.
+and is honest about where the built-in lexical embedder stops and the built-in
+neural model takes over. The walk-through runs on a node started with
+`--embed-mode lexical`, so its numbers are reproducible offline; from rc.106 a
+node started without the flag embeds a new index with the neural model instead
+(see [Three embedding backends](#three-embedding-backends-lexical-built-in-neural-or-bring-your-own)).
 
 ---
 
@@ -138,7 +141,7 @@ Q: 'get my money back after buying'
    semantic top -> kb-2 Refund policy
 ```
 
-## Three embedding backends: lexical (default), built-in neural, or bring-your-own
+## Three embedding backends: lexical, built-in neural, or bring-your-own
 
 The `semantic_text` mapping and the `semantic` query are **identical** across all
 three backends — you pick the backend once, at the server, and every ingest and
@@ -147,13 +150,15 @@ query uses it. Choose with `--embed-mode` (or `embedding.mode` in config, or the
 
 | `--embed-mode` | Backend | Quality | Setup |
 |---|---|---|---|
-| `lexical` *(default)* | Built-in feature-hash | Lexical overlap only | None — offline, deterministic |
-| `neural` | Built-in **BERT** (all-MiniLM-L6-v2) via `candle` | True neural semantics | None — ships in the binary; model auto-downloads on first use |
+| `auto` *(default)* | From rc.106: built-in **BERT** for a new index when the model loads, else built-in feature-hash; an existing index keeps the backend it recorded | As the backend it picked | None; the model downloads once (~90 MB) the first time an index needs it. With no network the node logs a warning and uses lexical. Through rc.105 `auto` was lexical |
+| `lexical` | Built-in feature-hash | Lexical overlap only | None — offline, deterministic |
+| `neural` | Built-in **BERT** (all-MiniLM-L6-v2) via `candle` | True neural semantics | None — ships in the binary; model auto-downloads when the process starts |
 | `proxy` | Any external OpenAI-compatible embeddings API | Whatever model you point at | Set `embedding.default_endpoint` to a `/v1` base, a bare host, or the full `/v1/embeddings` URL |
 
-### The default is lexical — know where it stops
+### The lexical embedder — know where it stops
 
-The zero-config embedder is a **lexical** model — it maps overlapping and related
+The lexical embedder (`--embed-mode lexical`, an offline node's fallback, and
+every index built before rc.106) is a **lexical** model — it maps overlapping and related
 vocabulary into vector space. It shines when the question and the answer share
 *some* terms (a synonym here, a rephrase there), which covers a lot of real
 support/FAQ traffic. It is **not** a neural sentence embedder and won't capture
@@ -186,6 +191,13 @@ Measured on the standard sentence-similarity pair, the built-in neural
 embedder scores a paraphrase at cosine **0.72** vs an unrelated sentence at
 **−0.04**; the lexical embedder cannot separate them that way.
 
+The encoder runs on the CPU. A macOS build runs it on the Apple GPU (Metal)
+instead when a check at startup shows the GPU embeds like the CPU.
+`XERJ_EMBED_DEVICE=auto|cpu|metal` overrides that choice, and Linux and
+Windows builds always use the CPU. See
+[production deployment §3](./production-deployment.md#which-device-runs-the-model-xerj_embed_device)
+for what each value does. Switching devices does not stop an index from opening.
+
 Two honest takeaways that still apply in every mode:
 
 - **Embed the text that carries the meaning.** If titles matter, index them into
@@ -198,8 +210,8 @@ Two honest takeaways that still apply in every mode:
   `/embeddings` is used unchanged. A trailing slash is ignored. Any other
   path refuses to start and names the URL to set. Embedding happens at ingest time.
 
-Everything in the numbered walk-through above uses the default lexical embedder —
-no external service was configured for this recipe.
+Everything in the numbered walk-through above uses the lexical embedder
+(`--embed-mode lexical`) — no external service was configured for this recipe.
 
 ---
 
@@ -209,8 +221,10 @@ Start XERJ on its default port (`9200`) and run the example — no keys, no
 external services, stdlib Python only:
 
 ```bash
-# 1. Start a throwaway XERJ (ES-compat wire on :9200 by default)
-xerj --insecure --data-dir ./data
+# 1. Start a throwaway XERJ (ES-compat wire on :9200 by default). The numbers
+#    below are the lexical embedder's; without the flag an rc.106 node embeds
+#    the new index with the neural model and prints different scores.
+xerj --insecure --data-dir ./data --embed-mode lexical
 
 # 2. In another shell, run the demo (honors $XERJ_URL, default http://localhost:9200)
 python3 docs/examples/semantic-search-rag/rag_demo.py
@@ -224,7 +238,7 @@ keyword-vs-semantic contrast, demonstrates the lexical-embedder miss, scores the
 ranking with `_rank_eval`, and exits non-zero if any of the five retrievals
 regress — so it doubles as a CI gate.
 
-The built-in embedder is deterministic (offline lexical model), so every run
+The lexical embedder is deterministic (offline, no model), so every run
 prints the same numbers:
 
 ```

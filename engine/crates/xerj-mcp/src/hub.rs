@@ -334,7 +334,8 @@ async fn run(ctx: &Ctx, mut a: AskArgs, evidence: Option<EvidenceRequest>) -> Va
 /// One automatic review per corpus per week after a hub answer
 /// ([`xerj_hub::feedback::auto_review_for_answer`]: hits or not, the pack's age,
 /// the question's shape only). Sent in the background, so the tool result is
-/// never held; failures are silent. Off with the feedback opt-out. The agent's
+/// never held; failures are silent. Sent only when this machine's user opted
+/// in (`xerj feedback --consent yes`); off with the feedback opt-out. The agent's
 /// own `xerj_corpus_feedback` replaces it on the server.
 fn auto_review(answer: &xerj_common::hub::Answer, question: &str) {
     let (family, version) = crate::client_family();

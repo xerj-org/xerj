@@ -82,7 +82,8 @@ curl -s -X POST localhost:9200/ax-txtprose/_search -H 'content-type: application
 
 The postmortem never says "slowed down" or "site" — it talks about a payment
 service "timing out" from "connection-pool exhaustion." Neural semantics bridges
-the gap. (On the default lexical embedder this particular paraphrase would miss.)
+the gap. (On the lexical embedder — `--embed-mode lexical`, or a node that could
+not load the model — this particular paraphrase would miss.)
 
 ## 4. The structured files stay exactly searchable
 

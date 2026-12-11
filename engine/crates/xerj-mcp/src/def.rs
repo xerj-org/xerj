@@ -173,6 +173,8 @@ pub(crate) async fn run(ctx: &Ctx, args: &Value) -> Value {
                     pattern: &index,
                     query: symbol,
                     roots: &roots,
+                    literal: None,
+                    ranked: None,
                 },
             ),
             false,

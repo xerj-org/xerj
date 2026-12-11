@@ -67,6 +67,8 @@ pub mod search;
 pub mod search_hints;
 mod session_memory;
 pub mod sessions;
+/// The Bash wait-loop guard of the Claude Code hooks (`xerj init --hooks`).
+pub mod shell_guard;
 pub mod skills;
 pub mod sniff;
 pub mod source;
@@ -79,6 +81,8 @@ mod sync;
 mod sync_executor;
 #[cfg(test)]
 mod test_loopback;
+pub mod tiny;
+pub mod tinygrep;
 pub mod vecimport;
 pub mod walk;
 pub mod watch;
@@ -170,10 +174,10 @@ pub fn next_hint(
     key_file: Option<&std::path::Path>,
 ) -> String {
     let Some(key) = api_key else {
-        return with_field_report(format!(
+        return format!(
             "\nnext: `xerj autoindex map --url {url}` for the data map; \
              search via `xerj search --url {url} --prefix {prefix} \"<what you need>\"`"
-        ));
+        );
     };
     // A shell *expression* in every arm, so all renderings quote identically.
     let key_expr = if env_key == Some(key) {
@@ -184,28 +188,14 @@ pub fn next_hint(
     } else {
         key.to_string()
     };
-    with_field_report(format!(
+    // No field-report line after a run (it used to carry one): a field
+    // report is the user's yes/no, never a request printed at the end of
+    // indexing (user decision, 2026-12-09).
+    format!(
         "\nnext: `xerj autoindex map --url {url} --api-key \"{key_expr}\"` for the data map;\n\
          \x20     search via `xerj search --url {url} --prefix {prefix} --api-key \"{key_expr}\" \
          \"<what you need>\"`"
-    ))
-}
-
-fn with_field_report(hint: String) -> String {
-    with_field_report_if(hint, xerj_common::feedback::enabled())
-}
-
-/// The footer honours the same opt-out as every other surface
-/// (`--disable-feedback` anywhere on the command line, or
-/// `XERJ_DISABLE_FEEDBACK=true`). It used not to, so `xerj corpus index`, which
-/// prints this footer from the autoindex run it drives, kept inviting a field
-/// report after the operator had switched the invitation off (issue #1903).
-fn with_field_report_if(hint: String, enabled: bool) -> String {
-    if enabled {
-        format!("{hint}\n{}", xerj_common::feedback::AUTO_SEND_LINE)
-    } else {
-        hint
-    }
+    )
 }
 
 /// The code-aware search hint that follows `next_hint` whenever source code
@@ -497,7 +487,7 @@ fn install_dataset_mappings(
 ///   body only, the digests are byte-identical to an older build's for the
 ///   same specs and no existing state dir aborts on upgrade. The transport
 ///   layer then adds `settings.index.xerj_ingest_shards` beside it
-///   (`with_single_wal_shard`), the established precedent for a create-only
+///   (`with_index_settings`), the established precedent for a create-only
 ///   setting that lives outside the frozen contract.
 /// - **New indexes only.** Analysis settings are immutable server-side after
 ///   creation (a settings PUT naming `analysis` is refused), and
@@ -2116,13 +2106,18 @@ fn inventory_size_map(inventory: &content::Inventory) -> HashMap<&str, u64> {
 /// Best-effort: a failed identity read does not fail the run (the later pin
 /// still does, on a real semantic ingest) and never invents a rate. Zero
 /// source bytes print nothing, including a lexical corpus.
+///
+/// Also decides `--vectors` (rc.106): with `auto` on a node that embeds with an
+/// in-process model, or with `deferred`, the indexes this run creates carry
+/// `index.xerj_vectors: deferred` ([`Es::set_defer_vectors`]).
 fn note_neural_ingest_cost(
     es: &Es,
     source_bytes: u64,
     kind: neural_cost::SourceBytes,
     pr: &Progress,
+    vectors: cli::VectorsMode,
 ) {
-    if source_bytes == 0 {
+    if source_bytes == 0 && vectors != cli::VectorsMode::Deferred {
         return;
     }
     let identity = match es.embedding_execution_identity() {
@@ -2134,9 +2129,99 @@ fn note_neural_ingest_cost(
             return;
         }
     };
+    let defer = vectors.defers(&identity.backend);
+    es.set_defer_vectors(defer);
+    if source_bytes == 0 {
+        return;
+    }
     if let Some(message) = neural_cost::note(&identity, source_bytes, kind) {
         pr.note(&message);
     }
+    if defer {
+        pr.note(&format!(
+            "vectors: deferred — new indexes are keyword-searchable (BM25) when this run ends; \
+             the node computes their {} semantic_text vectors in the background afterwards, \
+             and hybrid search uses only the documents already embedded until it finishes \
+             (`GET /<index>/_xerj_vectors` reports coverage; --vectors inline waits for them)",
+            identity.backend
+        ));
+    }
+}
+
+/// The indexes of `plan`'s datasets that carry a semantic field.
+fn semantic_dataset_indices(plan: &Plan) -> Vec<String> {
+    plan.datasets
+        .iter()
+        .filter(|d| d.semantic_field.is_some())
+        .map(|d| d.index.clone())
+        .collect()
+}
+
+/// `true` when the node reports `mode: deferred` for every index in
+/// `indices` that has a semantic field.
+fn all_vectors_deferred(es: &Es, indices: &[String]) -> bool {
+    let Some(status) = es.vector_backfill_status(indices) else {
+        return false;
+    };
+    let Some(map) = status.get("indices").and_then(Value::as_object) else {
+        return false;
+    };
+    !map.is_empty()
+        && map
+            .values()
+            .all(|v| v.get("mode").and_then(Value::as_str) == Some("deferred"))
+}
+
+/// After indexing: what is searchable now and what the node is still
+/// embedding. Adds `vectors_deferred`, `vectors_ready` and `vectors_pending` to
+/// `xerj-done` when this run deferred vectors; nothing otherwise.
+fn report_vector_backfill(es: &Es, indices: &[String], pr: &Progress) {
+    if !es.defers_vectors() || indices.is_empty() {
+        return;
+    }
+    let Some(status) = es.vector_backfill_status(indices) else {
+        pr.note(
+            "vectors: deferred, but GET /<index>/_xerj_vectors did not answer; the corpus is \
+             keyword-searchable, vector coverage is unknown",
+        );
+        return;
+    };
+    let total = |k: &str| {
+        status
+            .pointer(&format!("/totals/{k}"))
+            .and_then(Value::as_u64)
+    };
+    let (Some(semantic), Some(ready)) = (total("semantic_docs"), total("docs_with_vectors")) else {
+        return;
+    };
+    let pending = semantic.saturating_sub(ready);
+    let deferred_indices = status
+        .get("indices")
+        .and_then(Value::as_object)
+        .map_or(0, |m| {
+            m.values()
+                .filter(|v| v.get("mode").and_then(Value::as_str) == Some("deferred"))
+                .count()
+        });
+    if deferred_indices == 0 {
+        return;
+    }
+    let pct = if semantic == 0 {
+        100.0
+    } else {
+        (ready as f64 * 1000.0 / semantic as f64).floor() / 10.0
+    };
+    pr.note(&format!(
+        "searchable now: keyword (BM25) over every indexed record; semantic vectors: {ready} of \
+         {semantic} documents ({pct}%), the other {pending} are being embedded by the node in \
+         the background (it continues after this command exits and resumes after a restart). \
+         Hybrid search says `vectors N% backfilled` until it is done."
+    ));
+    pr.add_done_fields(&[
+        ("vectors_deferred", 1),
+        ("vectors_ready", ready),
+        ("vectors_pending", pending),
+    ]);
 }
 
 fn recount_plan_file_counts(plan: &mut Plan) {
@@ -3655,6 +3740,72 @@ struct PipeState {
 /// must overlap, not alternate).
 const MAX_IN_FLIGHT: usize = 8;
 
+/// Documents per shared bulk request when nothing else cuts it first.
+const BULK_PIPE_DOC_CAP: usize = 5000;
+
+/// Documents per bulk request when the node embeds with an in-process model.
+///
+/// A `_bulk` answers only after every document in it is embedded, and on a
+/// CPU node that is the request's whole cost: one BERT row per 448 bytes of
+/// `semantic_text` (512-character passages, 64 overlap), 59-210 CPU-ms per
+/// code passage measured on the rc.106 candidate. Eight requests of up to
+/// 8 MB / 5,000 documents in flight left single requests waiting past the
+/// client's 300 s timeout on the 49 MB XERJ snapshot — one request timed out
+/// five times in a row (1,503 s), and every timeout re-sent a body the node
+/// was still embedding.
+const NEURAL_BULK_DOC_CAP: usize = 128;
+
+/// Byte cut for the same case: about 2,000 passages per request (the code
+/// corpus averages ~2,000 passages per MB), so [`NEURAL_BULKS_IN_FLIGHT`]
+/// bulks queue at most ~8,000 passages on the node's embed workers. `--bulk-mb 1` is what finished the 82 MB peer
+/// corpus without timeouts on rc.106 before this default existed.
+const NEURAL_BULK_BYTES: usize = 1 << 20;
+
+/// Bulks outstanding at once when the node embeds in process. One bulk of
+/// ~2,000 passages is already 60+ forward batches, more than the node's embed
+/// workers, so four keep the node saturated while bounding each request's
+/// queueing delay. Measured on rc.106-neural-perf, code corpus, load 40-58:
+/// with 20 in flight (the worker default) 16 bulks timed out at 300 s and the
+/// run aborted at 2,077 s.
+const NEURAL_BULKS_IN_FLIGHT: usize = 4;
+
+/// Request timeout for the same case when `--bulk-timeout-secs` was left at
+/// its default (300 s). A bulk the node is still embedding is not stuck; a
+/// timeout there only makes the client re-send work the node is doing.
+const NEURAL_BULK_TIMEOUT_SECS: u64 = 1_800;
+
+/// Default of `--bulk-timeout-secs` (cli.rs).
+const DEFAULT_BULK_TIMEOUT_SECS: u64 = 300;
+
+/// `(in-flight cap, timeout override)` for bulks to an in-process embedder.
+fn neural_bulk_policy(
+    in_process_embedding: bool,
+    bulk_timeout_secs: u64,
+) -> Option<(usize, Option<u64>)> {
+    if !in_process_embedding {
+        return None;
+    }
+    let timeout =
+        (bulk_timeout_secs == DEFAULT_BULK_TIMEOUT_SECS).then_some(NEURAL_BULK_TIMEOUT_SECS);
+    Some((NEURAL_BULKS_IN_FLIGHT, timeout))
+}
+
+/// `(byte cut, document cap)` for the shared bulk pipe. An explicit
+/// `--bulk-mb` (anything but the default 8) is the operator's choice and
+/// wins; otherwise a run against an in-process embedding model is cut by
+/// [`NEURAL_BULK_DOC_CAP`] / [`NEURAL_BULK_BYTES`].
+fn neural_bulk_window(
+    in_process_embedding: bool,
+    bulk_mb: usize,
+    bulk_cut: usize,
+) -> (usize, usize) {
+    if in_process_embedding && bulk_mb == 8 {
+        (bulk_cut.min(NEURAL_BULK_BYTES), NEURAL_BULK_DOC_CAP)
+    } else {
+        (bulk_cut, BULK_PIPE_DOC_CAP)
+    }
+}
+
 /// ONE bulk buffer shared by every phase-B worker (#1147).
 ///
 /// Phase B used to drain each file's staged records into a buffer that lived
@@ -4734,15 +4885,15 @@ mod clustering_key_tests {
     fn perl_code_cap_scan_preserves_the_size_skip_with_a_larger_whole_file_allowance() {
         let dir = tempfile::tempdir().unwrap();
         let prefix = "sub important_function { return 1; }\n#";
-        let size = (2 << 20) + 1;
+        let size = (crate::extract::code::CODE_CAP as usize) + 1;
         let body = format!("{prefix}{}\n", "x".repeat(size - prefix.len() - 1));
         let scanned = scan(dir.path(), "handwritten.pl", &body);
         assert_eq!(scanned.sniffed.unwrap().family, Family::Code);
         assert!(scanned.sketches.is_empty());
         let (status, reason) = scanned.junk.unwrap();
         assert_eq!(status, "skipped");
-        assert!(reason.contains("2097153 bytes"), "{reason}");
-        assert!(reason.contains("2097152 bytes"), "{reason}");
+        assert!(reason.contains(&format!("{size} bytes")), "{reason}");
+        assert!(reason.contains("8388608 bytes"), "{reason}");
         assert!(reason.contains("--max-file-mb"), "{reason}");
         assert!(!reason.contains("no records extracted"), "{reason}");
     }
@@ -5064,6 +5215,7 @@ mod phase_a_grouping_tests {
             sample: 500,
             no_semantic: false,
             code_analyzer: Default::default(),
+            vectors: Default::default(),
             brain: None,
             no_graph: true,
             // The gate is switched off in these fixtures on purpose: they assert
@@ -6435,6 +6587,23 @@ that relative path. Prose stores `start_line` and `end_line`. A `_source` includ
 of `path`, `start_line` and `end_line` locates records this version writes. On an \
 older index also request `ax_path` and `line`. Unchanged files are not rewritten \
 until the next republish or `--fresh`.";
+
+/// Title a source file's text documents (`code`, and the `code@<line>`
+/// sections of a long file) with the repo-relative path instead of the bare
+/// file name.
+///
+/// The path is where a code base says what a file is about
+/// (`xerj-mcp/src/lib.rs`, `xerj-hub/src/router.rs`), and once a long file is
+/// indexed as sections only the first one holds the module docs that name
+/// the subject. The standard analyzer splits the path at `/` and `-`, so
+/// `mcp`, `hub` and `router` become matchable title terms on every section.
+/// Symbol records (`code:<line>:<name>`) keep the symbol as their title.
+pub(crate) fn title_code_text_with_path(fields: &mut Map<String, Value>, locator: &str, rel: &str) {
+    let text_doc = locator == "code" || locator.starts_with("code@");
+    if text_doc && !rel.is_empty() && fields.contains_key("body") && fields.contains_key("title") {
+        fields.insert("title".into(), Value::String(rel.to_string()));
+    }
+}
 
 /// Give a staged record the locator names a client asks for (#2351).
 ///
@@ -7933,6 +8102,63 @@ fn invocation_report_timestamps(
     summary_generated_at: chrono::DateTime<chrono::Utc>,
 ) -> (String, String) {
     (started.to_rfc3339(), summary_generated_at.to_rfc3339())
+}
+
+/// rc.106: continue a corpus that an earlier run embedded with lexical `auto`.
+///
+/// On an rc.106 server, `embedding.mode = "auto"` builds NEW indexes with the
+/// built-in neural embedder. A journal written against rc.105's lexical
+/// `auto` would then see a different identity and refuse to continue, which
+/// is right in principle (mixed vector spaces rank as noise) but would make
+/// every existing corpus fail on upgrade. When the identity the journal
+/// recorded is exactly the server's lexical identity, this pins the run to
+/// lexical instead: indexes it creates carry `index.xerj_embedding_backend =
+/// "lexical"`, and its identity checks ask for the lexical identity. Indexes
+/// that already exist keep their recorded backend on the server side.
+///
+/// Silent and side-effect free when nothing applies: no prior identity, an
+/// unchanged one, a prior backend other than lexical, a server that ignores
+/// the hint, or an identity request that fails (the run's own checks then
+/// report the problem with their usual message).
+fn continue_prior_embedding_backend(es: &Es, journal: &state::Journal) {
+    let prior = journal
+        .pending_sync
+        .as_ref()
+        .and_then(|pending| pending.desired.execution.as_ref())
+        .or_else(|| {
+            journal
+                .committed_manifest
+                .as_ref()
+                .and_then(|manifest| manifest.execution.as_ref())
+        });
+    let (backend, sha) = match prior {
+        Some(execution) => (
+            Some(execution.embedding_backend.as_str()),
+            Some(execution.embedding_identity_sha256.as_str()),
+        ),
+        None => (None, journal.embedding_identity_sha256.as_deref()),
+    };
+    let Some(sha) = sha else { return };
+    if backend.is_some_and(|backend| backend != "lexical") {
+        return;
+    }
+    let Ok(current) = es.embedding_execution_identity() else {
+        return;
+    };
+    if current.identity_sha256 == sha {
+        return;
+    }
+    let Ok(lexical) = es.embedding_execution_identity_for(Some("lexical")) else {
+        return;
+    };
+    if lexical.backend == "lexical" && lexical.identity_sha256 == sha {
+        es.pin_embedding_backend("lexical");
+        eprintln!(
+            "note: an earlier run embedded this corpus with the lexical embedder; continuing \
+             with lexical so its vectors stay comparable. New corpora on this server use the \
+             neural embedder. To move this one, re-run with --fresh and a new --prefix."
+        );
+    }
 }
 
 fn pin_pending_embedding_identity(
@@ -9749,6 +9975,7 @@ fn run_index_report_inner(
             cfg.fresh,
         )?;
         sync_executor::gc_snapshots(&state_dir, &journal)?;
+        continue_prior_embedding_backend(&es, &journal);
         let pending = journal
             .pending_sync
             .as_ref()
@@ -10280,6 +10507,7 @@ fn run_index_report_inner(
                 changed_bytes,
                 neural_cost::SourceBytes::SemanticSource,
                 &pr,
+                cfg.vectors,
             );
             println!("{}", serde_json::to_string_pretty(&plan)?);
             // stdout is the RESULT, stderr is PROGRESS: the projection above is
@@ -10334,6 +10562,7 @@ fn run_index_report_inner(
             cfg.fresh,
         )?;
         sync_executor::gc_snapshots(&state_dir, &journal)?;
+        continue_prior_embedding_backend(&es, &journal);
         let base = journal
             .committed_manifest
             .as_ref()
@@ -10375,6 +10604,7 @@ fn run_index_report_inner(
         if serde_json::to_value(&plan)? == serde_json::to_value(&base.plan)? {
             let summary = finish_generated_run(&es, &mut journal, &cfg)?;
             let code = generated_exit_code(&summary);
+            report_vector_backfill(&es, &semantic_dataset_indices(&plan), &pr);
             finish_generated_progress(&pr, code, &summary, dataless_skipped);
             return Ok((code, Some(summary)));
         }
@@ -10386,7 +10616,9 @@ fn run_index_report_inner(
             changed_bytes,
             neural_cost::SourceBytes::SemanticSource,
             &pr,
+            cfg.vectors,
         );
+        let vector_indices = semantic_dataset_indices(&plan);
         begin_non_graph_generation(
             &es,
             &mut journal,
@@ -10413,6 +10645,7 @@ fn run_index_report_inner(
         )?;
         let summary = finish_generated_run(&es, &mut journal, &cfg)?;
         let code = generated_exit_code(&summary);
+        report_vector_backfill(&es, &vector_indices, &pr);
         finish_generated_progress(&pr, code, &summary, dataless_skipped);
         return Ok((code, Some(summary)));
     }
@@ -10604,6 +10837,7 @@ fn run_index_report_inner(
         cfg.fresh,
     )?;
     sync_executor::gc_snapshots(&state_dir, &journal)?;
+    continue_prior_embedding_backend(&es, &journal);
     let resumed_with_plan = journal.plan.is_some() && !genesis_recovery;
     if inventory.files.is_empty() && inventory.unreadable.is_empty() && !resumed_with_plan {
         if dataless_skipped > 0 {
@@ -11203,6 +11437,7 @@ fn run_index_report_inner(
         neural_cost::semantic_source_bytes(&plan, &sizes),
         neural_cost::SourceBytes::SemanticSource,
         &pr,
+        cfg.vectors,
     );
 
     if cfg.dry_run {
@@ -11245,6 +11480,7 @@ fn run_index_report_inner(
             .map(|(key, file)| (key.as_str(), file.size))
             .collect();
         let (plan, installed_identity) = preflight_generation_mappings(&es, plan, &sizes, &pr)?;
+        let vector_indices = semantic_dataset_indices(&plan);
         begin_non_graph_generation(
             &es,
             &mut journal,
@@ -11272,10 +11508,14 @@ fn run_index_report_inner(
         )?;
         let summary = finish_generated_run(&es, &mut journal, &cfg)?;
         let code = generated_exit_code(&summary);
+        report_vector_backfill(&es, &vector_indices, &pr);
         finish_generated_progress(&pr, code, &summary, dataless_skipped);
         return Ok((code, Some(summary)));
     }
 
+    // Set when the node embeds `semantic_text` with an in-process model, so
+    // the bulk pipe below can size requests by embedding work, not bytes.
+    let mut in_process_embedding = false;
     if plan
         .datasets
         .iter()
@@ -11284,6 +11524,7 @@ fn run_index_report_inner(
         let identity = es
             .embedding_execution_identity()
             .context("semantic autoindex could not pin the server embedding execution identity")?;
+        in_process_embedding = matches!(identity.backend.as_str(), "neural" | "onnx-experimental");
         journal.pin_embedding_identity(
             &identity.identity_sha256,
             identity.resumable,
@@ -11901,13 +12142,40 @@ fn run_index_report_inner(
     // round-trip per file (~12 records/s measured). The same cut, now crossed
     // by whatever the workers are staging concurrently, is what fills a bulk.
     let worker_count = cfg.workers.min(n_todo.max(1));
+    // `--vectors deferred` (rc.106): when every semantic index this run writes
+    // defers its vectors, no bulk waits for the model, so the bulks go out at
+    // the keyword-ingest size and concurrency. Read from the node, not assumed:
+    // an index an earlier run created inline keeps embedding inline.
+    if in_process_embedding
+        && es.defers_vectors()
+        && all_vectors_deferred(&es, &semantic_dataset_indices(&plan))
+    {
+        in_process_embedding = false;
+    }
+    let (pipe_cut, pipe_docs) = neural_bulk_window(in_process_embedding, cfg.bulk_mb, bulk_cut);
+    let pipe_es = match neural_bulk_policy(in_process_embedding, cfg.bulk_timeout_secs) {
+        Some((in_flight, timeout)) => {
+            es.for_in_process_embedding(in_flight, timeout.map(std::time::Duration::from_secs))
+        }
+        None => es.clone(),
+    };
+    if in_process_embedding {
+        pr.note(&format!(
+            "neural embedding: bulk requests capped at {} documents / {} MB, {} in flight, \
+             {} s request timeout (--bulk-mb / --bulk-timeout-secs choose them)",
+            pipe_docs,
+            (pipe_cut >> 20).max(1),
+            NEURAL_BULKS_IN_FLIGHT,
+            pipe_es.bulk_timeout().as_secs()
+        ));
+    }
     let pipe = {
-        let es = &es;
+        let es = &pipe_es;
         let rejected = &rejected_records;
         BulkPipe::new(
             move |body| es.bulk(body),
-            bulk_cut,
-            5000,
+            pipe_cut,
+            pipe_docs,
             rejected,
             worker_count,
         )
@@ -12130,6 +12398,7 @@ fn run_index_report_inner(
                     // `_source` include of path/start_line/end_line locates
                     // the record that gets indexed.
                     align_hit_locators(&mut fields, &f.rel);
+                    title_code_text_with_path(&mut fields, &rec.locator, &f.rel);
                     // `--label` (#1062): decide the record BEFORE it is
                     // staged — after coerce, which would drop fields
                     // the plan does not describe, and before the bulk
@@ -13927,6 +14196,7 @@ fn run_index_report_inner(
     // #2411: new files absent from a frozen plan need a rebuild. Do not mark
     // that stale-plan outcome ok. Other exit-3 outcomes still use their existing
     // flags (for example datasets_refused); ok alone is not full coverage.
+    report_vector_backfill(&es, &semantic_dataset_indices(&plan), &pr);
     let complete = pdf_worker_unavailable.is_none() && skipped_appeared == 0;
     pr.finish(
         complete,
@@ -16254,12 +16524,20 @@ mod generation_contract_identity_tests {
     use super::*;
 
     #[test]
-    fn field_report_footer_honours_the_opt_out() {
-        // issue #1903: `xerj corpus index` printed it under XERJ_DISABLE_FEEDBACK=true
-        let on = with_field_report_if("next: x".to_string(), true);
-        assert!(on.contains(xerj_common::feedback::AUTO_SEND_LINE), "{on}");
-        let off = with_field_report_if("next: x".to_string(), false);
-        assert_eq!(off, "next: x");
+    fn the_indexing_footer_asks_for_no_field_report() {
+        // issue #1903 was the footer ignoring the opt-out; since 2026-12-09
+        // there is no field-report line in it at all.
+        for key in [None, Some("k")] {
+            let hint = next_hint("http://127.0.0.1:9", "ax", key, None, None);
+            for ask in [
+                "field report",
+                "xerj feedback",
+                "xerj_field_report",
+                "no need to ask",
+            ] {
+                assert!(!hint.contains(ask), "{ask}: {hint}");
+            }
+        }
         assert!(!xerj_common::feedback::enabled_from(
             ["xerj", "corpus", "index", "lz4", "--disable-feedback"],
             None
@@ -16453,8 +16731,8 @@ mod generation_contract_identity_tests {
         );
         assert!(hint.contains("xerj autoindex map --url http://localhost:9200"));
         assert!(
-            hint.contains(xerj_common::feedback::AUTO_SEND_LINE),
-            "the indexing footer must carry the field-report permission line, got: {hint}"
+            !hint.contains("field report"),
+            "the indexing footer must not ask for a field report, got: {hint}"
         );
         assert!(
             hint.contains("xerj search --url http://localhost:9200 --prefix ax"),
@@ -17630,7 +17908,11 @@ mod container_progress_tests {
 
 #[cfg(test)]
 mod bulk_pipe_tests {
-    use super::{AtomicU64, BulkPipe, Mutex, Ordering};
+    use super::{
+        neural_bulk_policy, neural_bulk_window, AtomicU64, BulkPipe, Mutex, Ordering,
+        BULK_PIPE_DOC_CAP, NEURAL_BULKS_IN_FLIGHT, NEURAL_BULK_BYTES, NEURAL_BULK_DOC_CAP,
+        NEURAL_BULK_TIMEOUT_SECS,
+    };
     use crate::esclient::BulkOutcome;
 
     fn outcome() -> BulkOutcome {
@@ -17653,6 +17935,44 @@ mod bulk_pipe_tests {
             bodies.lock().unwrap().push(body);
             Ok(outcome())
         }
+    }
+
+    /// A run against an in-process embedding model cuts requests by
+    /// embedding work unless the operator chose `--bulk-mb`; every other run
+    /// keeps the byte cut and the 5,000-document cap.
+    #[test]
+    fn neural_runs_bound_bulks_in_flight_and_lift_only_the_default_timeout() {
+        assert_eq!(neural_bulk_policy(false, 300), None);
+        assert_eq!(
+            neural_bulk_policy(true, 300),
+            Some((NEURAL_BULKS_IN_FLIGHT, Some(NEURAL_BULK_TIMEOUT_SECS)))
+        );
+        // An explicit --bulk-timeout-secs is the operator's choice.
+        assert_eq!(
+            neural_bulk_policy(true, 120),
+            Some((NEURAL_BULKS_IN_FLIGHT, None))
+        );
+    }
+
+    #[test]
+    fn neural_runs_cut_bulks_small_unless_bulk_mb_was_chosen() {
+        let default_cut = 8 << 20;
+        assert_eq!(
+            neural_bulk_window(true, 8, default_cut),
+            (NEURAL_BULK_BYTES, NEURAL_BULK_DOC_CAP)
+        );
+        assert_eq!(
+            neural_bulk_window(false, 8, default_cut),
+            (default_cut, BULK_PIPE_DOC_CAP)
+        );
+        assert_eq!(
+            neural_bulk_window(true, 24, 24 << 20),
+            (24 << 20, BULK_PIPE_DOC_CAP)
+        );
+        assert_eq!(
+            neural_bulk_window(true, 1, 1 << 20),
+            (1 << 20, BULK_PIPE_DOC_CAP)
+        );
     }
 
     /// #1147's headline: many small files share ONE bulk instead of paying

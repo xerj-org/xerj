@@ -92,6 +92,7 @@ fn index_cfg(root: &Path, state_dir: &Path, url: &str, no_graph: bool) -> IndexC
         // The older run elected `semantic_text` for prose; the rerun does not.
         no_semantic: no_graph,
         code_analyzer: Default::default(),
+        vectors: Default::default(),
         brain: None,
         no_graph,
         max_minutes: 0,

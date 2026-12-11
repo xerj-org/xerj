@@ -68,8 +68,8 @@ pub fn note(
         ),
     };
     let sticky = "The embedding mode is fixed per index at ingest: changing --embed-mode does not \
-                  re-embed documents already written; re-index into a new index. The faster default \
-                  is lexical (`xerj --embed-mode lexical`, or omit the flag).";
+                  re-embed documents already written; re-index into a new index. The faster option \
+                  is lexical (`xerj --embed-mode lexical`).";
     let body = match probe {
         Some((bytes, passages, millis)) => {
             let probe_seconds = estimate_seconds(source_bytes, bytes, millis);

@@ -16,8 +16,9 @@ are pinned to commit
 Lucene links point to official Apache Lucene 10.3.1 documentation. The XERJ
 source wins if a nearby overview page says something different.
 
-The default XERJ embedding fallback is lexical feature-hashing, not neural
-semantic understanding ([`Embedder`](https://github.com/xerj-org/xerj/blob/24711999dd866ceec2a6e7c91d934c2c27d7066c/engine/crates/xerj-ai/src/embedder.rs#L7-L23)).
+The XERJ embedding fallback is lexical feature-hashing, not neural semantic
+understanding; from rc.106 the default `auto` gives a new index the built-in
+neural model when it can load it, and that fallback otherwise ([`Embedder`](https://github.com/xerj-org/xerj/blob/24711999dd866ceec2a6e7c91d934c2c27d7066c/engine/crates/xerj-ai/src/embedder.rs#L7-L23)).
 The built-in neural BERT backend is opt-in via `--embed-mode neural` and
 downloads its model on first use ([model loader](https://github.com/xerj-org/xerj/blob/24711999dd866ceec2a6e7c91d934c2c27d7066c/engine/crates/xerj-ai/src/neural.rs#L225-L275)).
 
