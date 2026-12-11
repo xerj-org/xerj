@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on JavaScript queries this for how PixelAnay/Engram implements it: The AI that remembers you. A persistent personal intelligence for Obsidian (selected work: the project root, src, src/chat)",
+ "domain": "an agent working on TypeScript queries this for how PixelAnay/Engram implements it: The AI that remembers you. A persistent personal intelligence for Obsidian (selected work: the project root, src, src/chat)",
  "repos": [
   {
    "repo": "Engram",

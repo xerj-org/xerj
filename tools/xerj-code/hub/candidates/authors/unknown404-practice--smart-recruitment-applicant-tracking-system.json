@@ -1,0 +1,23 @@
+{
+ "corpus": "unknown404-practice--smart-recruitment-applicant-tracking-system",
+ "cloned_at": null,
+ "status": "draft",
+ "shelf": "DB",
+ "domain": "an agent working on applicant-tracking-system, ats, docker queries this for how unknown404-practice/Smart-Recruitment-Applicant-Tracking-System implements it: Open-source Smart Employee ATS built with React 18, TypeScript, Express, PostgreSQL & Docker. Features Candidate self-service, 6-stage row-l",
+ "repos": [
+  {
+   "repo": "Smart-Recruitment-Applicant-Tracking-System",
+   "url": "https://github.com/unknown404-practice/Smart-Recruitment-Applicant-Tracking-System",
+   "sha": "a5422e247ce679af9f71de1e770a5ddc07501670",
+   "licence": "MIT (LICENSE file at pin a5422e247ce6, GitHub licence API 2026-12-11)",
+   "review": {
+    "spdx": "MIT",
+    "use": "adapt-with-attribution",
+    "by": "author-consent",
+    "at": "2026-12-11T15:30Z",
+    "consent_receipt": "bf98a737f9bd",
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-11T15:30Z (receipt bf98a737f9bd); pinned to the default-branch head. LICENSE file at pin a5422e247ce6 detected as MIT by the GitHub licence API on 2026-12-11; used under that licence with attribution."
+   }
+  }
+ ]
+}

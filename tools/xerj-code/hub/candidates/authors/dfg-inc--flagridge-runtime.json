@@ -1,9 +1,9 @@
 {
- "corpus": "dfg-inc--praxis-runtime",
+ "corpus": "dfg-inc--flagridge-runtime",
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on JavaScript queries this for how dfg-inc/praxis-runtime implements it: dfg-inc/praxis-runtime (JavaScript) (selected work: plugins, packages/mcp, tools)",
+ "domain": "an agent working on JavaScript queries this for how dfg-inc/flagridge-runtime implements it: dfg-inc/flagridge-runtime (JavaScript) (selected work: plugins, packages/mcp, tools)",
  "repos": [
   {
    "repo": "praxis-runtime",

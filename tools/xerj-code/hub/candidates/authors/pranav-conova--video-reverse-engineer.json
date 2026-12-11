@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on ast, beat-detection, computer-vision queries this for how Pranav-Conova/video-reverse-engineer implements it: \ud83c\udfac Reverse-engineer any viral video edit (TikTok, Reels, Shorts, trailers) into an AST: every cut, beat, zoom, transition and caption. Then r (selected work: editast, tests)",
+ "domain": "an agent working on ast, beat-detection, computer-vision queries this for how Pranav-Conova/video-reverse-engineer implements it: \ud83c\udfac Reverse-engineer any video edit into code, then re-render it with your own clips and music (selected work: editast, tests)",
  "repos": [
   {
    "repo": "video-reverse-engineer",
