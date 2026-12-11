@@ -2816,6 +2816,152 @@ mod runtime_field_type_tests {
         assert_eq!(body["acknowledged"], true, "{body}");
     }
 
+    /// A node on the rc.106 default: `auto` prefers the neural model, as
+    /// `load_config` sets it. The empty local model directory makes any
+    /// load attempt fail at once instead of downloading, in a build with the
+    /// `neural` feature.
+    fn auto_neural_state() -> AppState {
+        let dir = tempfile::tempdir().expect("tempdir").keep();
+        let models = tempfile::tempdir().expect("tempdir").keep();
+        let mut config = Config::default();
+        config.server.data_dir = dir.to_string_lossy().into_owned();
+        config.storage.wal_sync = WalSync::Async;
+        config.embedding.auto_prefers_neural = true;
+        config.embedding.local_model_dir = models.to_string_lossy().into_owned();
+        let metrics = Metrics::new().expect("metrics");
+        let engine = Engine::new(config.clone()).expect("engine");
+        AppState::new(config, engine, metrics)
+    }
+
+    /// How many `auto` embedder decisions (the step that loads the neural
+    /// model under the rc.106 default) one request made on this thread.
+    async fn auto_decisions(
+        router: &axum::Router,
+        method: &str,
+        path: &str,
+        body: Option<Value>,
+    ) -> u64 {
+        let before = xerj_engine::index::auto_embedder_decisions_on_this_thread();
+        let request = Request::builder().method(method).uri(path);
+        let request = match &body {
+            Some(body) => request
+                .header("content-type", "application/json")
+                .body(Body::from(body.to_string())),
+            None => request.body(Body::empty()),
+        }
+        .expect("request");
+        let response = router.clone().oneshot(request).await.expect("response");
+        let status = response.status();
+        let bytes = to_bytes(response.into_body(), usize::MAX)
+            .await
+            .expect("response bytes");
+        assert!(
+            status.is_success(),
+            "{method} {path} {body:?}: {status} {}",
+            String::from_utf8_lossy(&bytes)
+        );
+        xerj_engine::index::auto_embedder_decisions_on_this_thread() - before
+    }
+
+    /// rc.106: under the default `auto` every `PUT /<index>` and `PUT
+    /// /<index>/_mapping` resolved the server embedder for the
+    /// `semantic_text` warning, and the resolution loads the neural model,
+    /// so a create with no body, a keyword, text or `dense_vector` mapping or
+    /// settings alone answered only after a ~90 MB download, the load and an
+    /// ingest probe. A `dense_vector` index also loaded it at creation and at
+    /// every startup through its embedder. None of them reaches the `auto`
+    /// decision now; every mapping with a `semantic_text` field still does.
+    /// Current-thread runtime: the count is per thread.
+    #[tokio::test(flavor = "current_thread")]
+    async fn only_a_semantic_text_mapping_reaches_the_auto_embedder() {
+        let router = crate::router::build_es_compat_router(auto_neural_state());
+        let vector = json!({"type": "dense_vector", "dims": 3});
+        let plain = [
+            ("PUT", "/no-model-nobody", None),
+            (
+                "PUT",
+                "/no-model-keyword",
+                Some(json!({"mappings": {"properties": {"k": {"type": "keyword"}}}})),
+            ),
+            (
+                "PUT",
+                "/no-model-text",
+                Some(json!({"mappings": {"properties": {"t": {"type": "text"}}}})),
+            ),
+            (
+                "PUT",
+                "/no-model-settings",
+                Some(json!({"settings": {"number_of_replicas": 0}})),
+            ),
+            (
+                "PUT",
+                "/no-model-vector",
+                Some(json!({"mappings": {"properties": {"v": vector}}})),
+            ),
+            (
+                "PUT",
+                "/no-model-text/_mapping",
+                Some(json!({"properties": {"k": {"type": "keyword"}}})),
+            ),
+            (
+                "PUT",
+                "/no-model-keyword/_mapping",
+                Some(json!({"properties": {"v": vector}})),
+            ),
+            (
+                "POST",
+                "/no-model-doc/_doc",
+                Some(json!({"t": "hello", "n": 1})),
+            ),
+        ];
+        for (method, path, body) in plain {
+            let decisions = auto_decisions(&router, method, path, body.clone()).await;
+            assert_eq!(
+                decisions, 0,
+                "{method} {path} {body:?} has no semantic_text field and must not reach the \
+                 auto embedder"
+            );
+        }
+        let semantic = [
+            (
+                "PUT",
+                "/model-bare",
+                json!({"mappings": {"properties": {"b": {"type": "semantic_text"}}}}),
+            ),
+            (
+                "PUT",
+                "/model-sized",
+                json!({"mappings": {"properties": {
+                    "b": {"type": "semantic_text", "dimensions": 384}
+                }}}),
+            ),
+            (
+                "PUT",
+                "/model-named",
+                json!({"mappings": {"properties": {
+                    "b": {"type": "semantic_text", "dimensions": 384, "inference_id": "other"}
+                }}}),
+            ),
+            (
+                "PUT",
+                "/no-model-text/_mapping",
+                json!({"properties": {"s": {"type": "semantic_text"}}}),
+            ),
+            (
+                "PUT",
+                "/no-model-vector/_mapping",
+                json!({"properties": {"s": {"type": "semantic_text", "dimensions": 384}}}),
+            ),
+        ];
+        for (method, path, body) in semantic {
+            let decisions = auto_decisions(&router, method, path, Some(body.clone())).await;
+            assert!(
+                decisions > 0,
+                "{method} {path} {body} has a semantic_text field and must still resolve auto"
+            );
+        }
+    }
+
     #[tokio::test]
     async fn create_index_accepts_a_lookup_runtime_field_over_http() {
         let (status, body) = create_index_with_runtime_type("lookup").await;
@@ -3856,7 +4002,17 @@ pub async fn put_mapping(
 /// failure yields no warning rather than a failed create: the mapping still
 /// does not switch the embedder, and the index-open guard remains the hard
 /// check.
+///
+/// Resolved only when a `semantic_text` field names an embedder, the one
+/// mapping that can warn. Under the rc.106 default (`auto`, no endpoint) the
+/// identity loads the neural model, downloading it on first use, so a create
+/// or mapping update without such a field must not ask: a keyword mapping,
+/// a settings-only body or no body at all used to answer only after the
+/// model load and its ingest probe.
 fn embedder_warnings(state: &AppState, body: &Value) -> Vec<String> {
+    if !crate::embed_warning::names_an_embedder(body) {
+        return Vec::new();
+    }
     let Ok(identity) = state.engine.embedding_execution_identity() else {
         return Vec::new();
     };

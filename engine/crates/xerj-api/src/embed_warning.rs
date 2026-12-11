@@ -44,6 +44,23 @@ pub fn semantic_embedder_warnings(body: &Value, resolved: &ResolvedEmbedder) -> 
     warnings
 }
 
+/// `true` when a `semantic_text` field in `body` names an embedder
+/// (`inference_id`, `model_id` or `inference_endpoint`): the only mapping
+/// [`semantic_embedder_warnings`] can warn about. It reads the body alone, so
+/// a caller asks it before resolving the server's embedder, which under the
+/// rc.106 default `auto` loads the neural model.
+pub fn names_an_embedder(body: &Value) -> bool {
+    let Some(properties) = properties_of(body) else {
+        return false;
+    };
+    let mut fields = Vec::new();
+    collect(properties, "", &mut fields);
+    fields.iter().any(|(_, spec)| {
+        let (inference_id, endpoint) = requested_embedder(spec);
+        inference_id.is_some() || endpoint.is_some()
+    })
+}
+
 fn properties_of(body: &Value) -> Option<&Map<String, Value>> {
     body.get("mappings")
         .and_then(|mappings| mappings.get("properties"))
@@ -74,11 +91,10 @@ fn collect<'a>(
     }
 }
 
-fn field_warning(
-    field: &str,
-    spec: &Map<String, Value>,
-    resolved: &ResolvedEmbedder,
-) -> Option<String> {
+/// The embedder one `semantic_text` field asks for: its `inference_id` (or
+/// `model_id`) and its `inference_endpoint`, each trimmed, `None` when absent
+/// or blank.
+fn requested_embedder(spec: &Map<String, Value>) -> (Option<&str>, Option<&str>) {
     let inference_id = spec
         .get("inference_id")
         .or_else(|| spec.get("model_id"))
@@ -90,6 +106,15 @@ fn field_warning(
         .and_then(Value::as_str)
         .map(str::trim)
         .filter(|endpoint| !endpoint.is_empty());
+    (inference_id, endpoint)
+}
+
+fn field_warning(
+    field: &str,
+    spec: &Map<String, Value>,
+    resolved: &ResolvedEmbedder,
+) -> Option<String> {
+    let (inference_id, endpoint) = requested_embedder(spec);
     if inference_id.is_none() && endpoint.is_none() {
         return None;
     }
@@ -250,5 +275,37 @@ mod tests {
         assert_eq!(warnings.len(), 1, "{warnings:?}");
         assert!(warnings[0].contains("other.example"));
         assert!(!warnings[0].contains("inference_id/model_id"));
+    }
+
+    /// The gate a create or mapping update checks before it resolves the
+    /// server's embedder: only a `semantic_text` that names one can warn, so
+    /// only that mapping may pay for the resolution.
+    #[test]
+    fn only_a_semantic_text_that_names_an_embedder_needs_the_server_embedder() {
+        for quiet in [
+            Value::Null,
+            json!({}),
+            json!({"settings": {"number_of_replicas": 0}}),
+            json!({"mappings": {"properties": {"k": {"type": "keyword"}}}}),
+            json!({"mappings": {"properties": {"v": {"type": "dense_vector", "dims": 3}}}}),
+            json!({"mappings": {"properties": {"body": {"type": "semantic_text"}}}}),
+            json!({"properties": {"body": {"type": "semantic_text", "inference_id": "  "}}}),
+            // Only a semantic_text field's keys count.
+            json!({"properties": {"t": {"type": "text", "inference_id": "lexical"}}}),
+        ] {
+            assert!(!names_an_embedder(&quiet), "{quiet}");
+            assert!(semantic_embedder_warnings(&quiet, &lexical()).is_empty());
+        }
+        for named in [
+            json!({"mappings": {"properties": {
+                "body": {"type": "semantic_text", "inference_id": "lexical"}
+            }}}),
+            json!({"properties": {"body": {"type": "semantic_text", "model_id": "m"}}}),
+            json!({"properties": {"obj": {"properties": {
+                "body": {"type": "semantic_text", "inference_endpoint": "https://e.test/v1"}
+            }}}}),
+        ] {
+            assert!(names_an_embedder(&named), "{named}");
+        }
     }
 }
