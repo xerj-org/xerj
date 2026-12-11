@@ -429,7 +429,7 @@ time_partition = "1h"
 #
 # NOTE: Token limits are model-specific, not xerj-specific.
 #
-# xerj delegates embedding generation to the configured external API.
+# With a proxy endpoint, xerj delegates embedding generation to that API.
 # Ensure your input text fits within the model's token window:
 #   - OpenAI text-embedding-ada-002:  8,191 tokens
 #   - OpenAI text-embedding-3-small:  8,191 tokens
@@ -441,9 +441,24 @@ time_partition = "1h"
 
 [embedding]
 
-# OpenAI-compatible embeddings URL. Leave empty to disable automatic
-# embedding (vectors must be provided by the client). Accepted forms,
-# trailing slash optional (#2355):
+# Which embedder fills semantic_text fields. Unset, the mode is "auto"
+# (override with --embed-mode or XERJ_EMBED_MODE):
+#   - auto (default): the proxy endpoint below when default_endpoint is set.
+#     Otherwise a NEW semantic_text index gets the built-in neural model
+#     (all-MiniLM-L6-v2, on the CPU), loaded on first use after a one-time
+#     ~90 MB download. If it cannot load (offline), new indexes are lexical
+#     until restart and the log has a WARN. XERJ_AUTO_NEURAL=0 keeps lexical
+#     with no load attempt. An existing index keeps the embedder it recorded.
+#   - lexical: built-in feature hashing. Offline, not neural, the fastest.
+#   - neural: the same model, loaded at startup; a failed load stops the node.
+#   - proxy: the endpoint below; a missing or unusable one stops the node.
+# The embedder is fixed per index at ingest: changing it does not re-embed
+# an existing index.
+# mode = "auto"
+
+# OpenAI-compatible embeddings URL. Empty (the default): no proxy, and `auto`
+# above picks the built-in embedder. Accepted forms, trailing slash optional
+# (#2355):
 #   - a base ending in /v1 — /embeddings is appended
 #       "http://localhost:8000/v1"  →  http://localhost:8000/v1/embeddings
 #   - a bare host — /embeddings is appended

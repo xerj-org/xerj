@@ -20,8 +20,8 @@
 [![llms.txt](https://img.shields.io/badge/llms.txt-agent%20ready-6f42c1?style=flat-square)](https://xerj.org/llms.txt)
 [![ES-YAML conformance](https://img.shields.io/badge/ES--YAML%20conformance-0%20failed%20(1448%2F1458)-brightgreen?style=flat-square)](https://xerj.org/benchmarks)
 [![Single binary](https://img.shields.io/badge/single%20binary-no%20JVM-orange?style=flat-square)](https://xerj.org/docs/install.html)
-[![Default embedder](https://img.shields.io/badge/default%20embedder-lexical%2C%20offline-teal?style=flat-square)](https://xerj.org/docs/vectors.html)
-[![Neural](https://img.shields.io/badge/neural%20embedder-opt--in%2C%20downloads%20~90%20MB-9c6ade?style=flat-square)](https://xerj.org/docs/vectors.html)
+[![Default embedder](https://img.shields.io/badge/default%20embedder-neural%20for%20new%20indexes-teal?style=flat-square)](./docs/recipes/semantic-search-rag.md#three-embedding-backends-lexical-built-in-neural-or-bring-your-own)
+[![Neural](https://img.shields.io/badge/neural%20model-downloads%20~90%20MB%20once%3B%20lexical%20offline-9c6ade?style=flat-square)](./docs/recipes/air-gapped-deployment.md)
 
 <a href="https://trendshift.io/repositories/116361?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-116361" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/116361" alt="xerj-org%2Fxerj | Trendshift" width="250" height="55"/></a>
 <a href="https://trendshift.io/repositories/116361#achievements" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/116361/daily?language=Rust" alt="XERJ | #1 Rust Repository Of The Day | Trendshift" width="250" height="55"/></a>
@@ -222,7 +222,7 @@ Tek bir statik çalıştırılabilir dosya; JVM veya ek bağımlılık gerekmez.
 
 Kurulumdan sonraki ilk komutlar (kurucu `xerj` dosyasının konumunu yazdırır; gerekirse PATH’e ekleyin): `xerj --insecure --data-dir ~/xerj-data &` çalıştırın, `http://localhost:9200` yanıt verene kadar bekleyin, ardından `xerj autoindex ~/my-project` çalıştırın. Bkz. [Bir klasörü indeksleme](#index-a-folder).
 
-Çalışma sırasında internete çıkamayan makineler için [çevrimdışı dağıtım kılavuzuna](./docs/recipes/air-gapped-deployment.md) bakın. Varsayılan sözcüksel vektörleştirici çevrimdışı çalışır. Sinir ağı modunda ilk anlamsal işlemden önce üç model dosyasını yerel olarak hazırlamanız gerekir.
+Çalışma sırasında internete çıkamayan makineler için [çevrimdışı dağıtım kılavuzuna](./docs/recipes/air-gapped-deployment.md) bakın. rc.106'dan itibaren yeni bir anlamsal dizin, yerleşik sinir ağı modeliyle (all-MiniLM-L6-v2, CPU üzerinde) vektörleştirilir; model, bir dizin ona ilk ihtiyaç duyduğunda bir kez (~90 MB) indirilir. Ağ yoksa düğüm bir uyarı kaydeder ve yeni dizinler çevrimdışı çalışan sözcüksel vektörleştiriciyi kullanır. Sinir ağı modu için üç model dosyasını yerel olarak hazırlayın ya da indirme denemesini atlamak için `--embed-mode lexical` ile başlatın. rc.106'dan önce kurulan bir dizin, kurulduğu sözcüksel vektörleştiriciyi korur.
 
 <a id="index-a-folder"></a>
 
@@ -455,7 +455,7 @@ Ana dalda Hub araçları etkinken 25 araç, Hub anahtarı olmadan derlendiğinde
 | Araç | İşlevi |
 |---|---|
 | `xerj_search` | Düz metin (`query`) veya ES sorgu dili ifadesiyle (`query_dsl`) bir indekste anahtar sözcük arar. |
-| `xerj_semantic_search` | `semantic_text` alanında anlama göre arar. Sorgu sunucuda vektöre dönüştürülür. Düğüm `--embed-mode neural` ile çalışmıyorsa varsayılan yöntem sinir ağı değil, sözcüksel özelliklerin özetlenmesidir. |
+| `xerj_semantic_search` | `semantic_text` alanında anlama göre arar. Sorgu sunucuda, dizinin kendi vektörleştiricisiyle vektöre dönüştürülür: modeli yükleyebilen bir rc.106 düğümündeki yeni bir dizinde yerleşik sinir ağı modeli; daha eski bir dizinde, çevrimdışı bir düğümde veya `--embed-mode lexical` ile sinir ağı değil, sözcüksel özellik karması (feature hashing). |
 | `xerj_vector_search` | `dense_vector` alanında kNN araması yapar. |
 | `xerj_hybrid_search` | Alt sorguları RRF veya doğrusal birleştirmeyle bir araya getirir. |
 | `xerj_memory_store` / `xerj_memory_recall` | Ajanın kalıcı belleğini bir ad alanında saklar; metin, anlam veya vektörle geri çağırır. |

@@ -418,8 +418,9 @@
   <p class="wide">Two questions, both answered on public datasets anyone can download. How much does hybrid
   retrieval add over BM25? And how many routing and spam decisions can labelled history settle with no model
   call at all? <strong>Every vector and hybrid figure in this section was measured with
-  <code class="inline">--embed-mode neural</code> and the built-in all-MiniLM-L6-v2 model — not with the default
-  embedder, which is lexical feature hashing and has no model in it.</strong> The BM25 rows use no embedder and
+  <code class="inline">--embed-mode neural</code> and the built-in all-MiniLM-L6-v2 model, the model a new index
+  gets by default from rc.106 when the node can load it. An index built earlier, or on an offline node, runs
+  lexical feature hashing, which has no model in it and does not score like these rows.</strong> The BM25 rows use no embedder and
   hold on any node. The Jev rows below are written up verdict-first — wins, losses, and the judge's bill — in
   <a href="/blog/does-xerj-beat-jev">the blog post: does XERJ beat JEV?</a></p>
 
