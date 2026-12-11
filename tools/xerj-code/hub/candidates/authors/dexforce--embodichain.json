@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on agents, data-generation, embodied-ai queries this for how DexForce/EmbodiChain implements it: An end-to-end, GPU-accelerated, and modular platform for building generalized Embodied Intelligence (selected work: scripts, tests)",
+ "domain": "an agent working on agents, data-generation, embodied-ai queries this for how DexForce/EmbodiChain implements it: Generative Simulation and Model Learning for Physical AI (selected work: scripts, tests)",
  "repos": [
   {
    "repo": "EmbodiChain",

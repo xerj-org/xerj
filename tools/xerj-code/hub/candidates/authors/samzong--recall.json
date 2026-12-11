@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on claude-code, cli, codex queries this for how samzong/Recall implements it: Switch agents. Keep the history. Local-first search across your AI coding sessions (selected work: src, src/sync, src/adapters)",
+ "domain": "an agent working on claude-code, cli, codex queries this for how samzong/Recall implements it: One unified context layer for AI coding agents (selected work: src, src/sync, src/adapters)",
  "repos": [
   {
    "repo": "Recall",
