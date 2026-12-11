@@ -1,9 +1,9 @@
 {
- "corpus": "mhmdsdqi87-cloud--teka-nexus",
+ "corpus": "tekaweb--teka-nexus",
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on code-editor, coding-academy, developer-tools queries this for how mhmdsdqi87-cloud/TEKA-NEXUS implements it: TEKA NEXUS \u062a\u06a9\u0627 \u0646\u06a9\u0633\u0648\u0633 \u2014 Social network for developers + free 300-lesson coding academy + 12 coding-game modules \u00b7 \u0634\u0628\u06a9\u0647 \u0627\u062c\u062a\u0645\u0627\u0639\u06cc \u0628\u0631\u0646\u0627\u0645\u0647\u200c\u0646\u0648\u06cc\u0633\u200c\u0647\u0627 (selected work: src/app, src/lib)",
+ "domain": "an agent working on code-editor, coding-academy, developer-tools queries this for how TEKAweb/TEKA-NEXUS implements it: TEKA NEXUS \u062a\u06a9\u0627 \u0646\u06a9\u0633\u0648\u0633 \u2014 Social network for developers + free 300-lesson coding academy + 12 coding-game modules \u00b7 \u0634\u0628\u06a9\u0647 \u0627\u062c\u062a\u0645\u0627\u0639\u06cc \u0628\u0631\u0646\u0627\u0645\u0647\u200c\u0646\u0648\u06cc\u0633\u200c\u0647\u0627 (selected work: src/app, src/lib)",
  "repos": [
   {
    "repo": "TEKA-NEXUS",

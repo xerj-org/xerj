@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on Python queries this for how takkub/agent-takkub implements it: Desktop cockpit for orchestrating Claude Code dev teammates on Windows (PyQt6 + pywinpty + pyte) (selected work: src/agent_takkub, tests, bin)",
+ "domain": "an agent working on agent-orchestration, ai-agents, claude queries this for how takkub/agent-takkub implements it: AI dev team in one desktop cockpit: a Lead agent runs Claude, Codex, Gemini, OpenCode and Cursor. Windows + macOS (selected work: src/agent_takkub, tests, bin)",
  "repos": [
   {
    "repo": "agent-takkub",

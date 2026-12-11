@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on claude-code, cli, ddd queries this for how p-hzamora/noesis implements it: Capture finished agent work, curate what is worth keeping, and store it as notes (selected work: tests, src/noesis, the project root)",
+ "domain": "an agent working on claude-code, cli, ddd queries this for how p-hzamora/noesis implements it: Memory for coding agents. Graph + vectors, curated by agents, approved by you. Claude Code and Codex (selected work: tests, src/noesis, the project root)",
  "repos": [
   {
    "repo": "noesis",

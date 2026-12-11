@@ -8,15 +8,15 @@
   {
    "repo": "cerbere-AG",
    "url": "https://github.com/chrismsmr-celcom/cerbere-AG",
-   "sha": "08a5d78225926bf51337ae7b20c6efa27918f1b8",
-   "licence": "Apache-2.0 (LICENSE file at pin 08a5d7822592, GitHub licence API 2026-12-11)",
+   "sha": "d16a1bb51281cbf5ad204d73ed35a044f7a83c54",
+   "licence": "Apache-2.0 (LICENSE file at pin d16a1bb51281, GitHub licence API 2026-12-11)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-10T05:41Z",
     "consent_receipt": "410e55819a9f",
-    "note": "Inclusion consented by the commit author by email at 2026-10-10T05:41Z (receipt 410e55819a9f); selected commit 08a5d7822592: \"fix:deploy.sh without rollback and AGENTGUARD_WHITELIST_FAIL_MODE=ope\u2026\". LICENSE file at pin 08a5d7822592 detected as Apache-2.0 by the GitHub licence API on 2026-12-11; used under that licence with attribution. Pinned to head 08a5d7822592 (contains the selected commit): the LICENSE at the selected commit was NOASSERTION."
+    "note": "Inclusion consented by the commit author by email at 2026-10-10T05:41Z (receipt 410e55819a9f); selected commit d16a1bb51281: \"fix:deploy.sh without rollback and AGENTGUARD_WHITELIST_FAIL_MODE=ope\u2026\". LICENSE file at pin d16a1bb51281 detected as Apache-2.0 by the GitHub licence API on 2026-12-11; used under that licence with attribution. Pinned to head d16a1bb51281 (contains the selected commit): the LICENSE at the selected commit was NOASSERTION."
    }
   }
  ]
