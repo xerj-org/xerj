@@ -382,8 +382,8 @@ around it:
 | `2` | usage error, unreachable node, transport failure, 30-day staleness refusal, standalone-semantic failure |
 | `3` | corpus is in `state/` but has **0 live indices on this node** — "This is NOT a 'no match' — the corpus simply is not loaded on this server." Re-index, or point `XERJ_URL` at the node that holds it |
 
-This is deliberately different from sibling `xerj search`, which exits `0` on an
-empty result — different tool, different contract.
+Sibling `xerj search` also exits `1` on a miss, but its `--json` form exits `0`
+with an empty `hits.hits` — different tool, different contract.
 
 ### Retrieval modes
 

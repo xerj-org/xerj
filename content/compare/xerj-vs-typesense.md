@@ -108,7 +108,7 @@ Do not read this section as parity. No faceting comparison was measured, so trea
 
 Typesense publishes its formula: `rank_fusion_score = 0.7 * K + 0.3 * S`, where `K` and `S` are the two rankings, tunable through `alpha`. XERJ fuses with Reciprocal Rank Fusion or with a weighted linear sum inside one query.
 
-The disclosure matters more than the formula. The XERJ default embedder is lexical feature hashing, not neural, so the default path carries no meaning-based signal at all. Neural embeddings are opt-in through `--embed-mode neural`, and they are CPU-only.
+The disclosure matters more than the formula. From rc.106 a new XERJ index embeds with the built-in neural model, on the CPU, when the node can load it. An older index uses lexical feature hashing, not neural, and carries no meaning-based signal at all.
 
 ## Licenses and who runs it
 
@@ -116,7 +116,7 @@ The Typesense server is GPL-3.0. XERJ is Apache-2.0. If you plan to embed either
 
 Typesense Cloud sells a dedicated cluster at a fixed hourly cost rather than charging per document or per search. XERJ ships self-hosted only, with no managed product at all, so a managed plan is a reason to pick Typesense.
 
-Typesense documents conversational search and natural-language search as first-party features. Its documentation index lists no MCP server page, so treat any MCP server for Typesense as a community project until the vendor documents one. XERJ ships `xerj mcp` in the same binary, serving 25 tools.
+Typesense documents conversational search and natural-language search as first-party features. Its documentation index lists no MCP server page, so treat any MCP server for Typesense as a community project until the vendor documents one. XERJ ships `xerj mcp` in the same binary, serving 25 tools. By default `tools/list` shows 10 of them, and `--tools all` lists the rest.
 
 ## The limits you inherit with XERJ
 

@@ -156,7 +156,7 @@
       "name": "Does XERJ do semantic search out of the box?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "No. The default embedder is lexical feature hashing, which matches wording rather than meaning. A neural embedder is opt-in through --embed-mode neural."
+        "text": "From rc.106, a new index embeds with the built-in neural model when the node can load it, after a one-time download. An older index uses lexical feature hashing, which matches wording rather than meaning."
       }
     },
     {
@@ -293,7 +293,7 @@ xerj autoindex ./docs --url http://127.0.0.1:9200 --prefix docs --progress plain
 </code></pre>
   <p>Every document carries <code class="inline">ax_path</code>, <code class="inline">ax_file</code>, <code class="inline">ax_format</code> and four more keyword provenance fields. A hit names the file it came from, so an agent can cite its source instead of guessing.</p>
   <h2>Hand the same node to an agent</h2>
-  <p><code class="inline">xerj mcp</code> is a stdio MCP server inside the same binary. On main it serves 25 tools against a node that is already running.</p>
+  <p><code class="inline">xerj mcp</code> is a stdio MCP server inside the same binary. On main it serves 25 tools against a local node. By default <code class="inline">tools/list</code> shows 10 of them, and <code class="inline">--tools all</code> lists the rest.</p>
   <ul>
     <li>Search and memory: <code class="inline">xerj_def</code>, <code class="inline">xerj_references</code>, <code class="inline">xerj_batch_search</code>, <code class="inline">xerj_search</code>, <code class="inline">xerj_semantic_search</code>, <code class="inline">xerj_vector_search</code>, <code class="inline">xerj_hybrid_search</code>, <code class="inline">xerj_memory_store</code> and <code class="inline">xerj_memory_recall</code>.</li>
     <li>Link graph: four <code class="inline">xerj_brain_*</code> tools.</li>
@@ -301,14 +301,14 @@ xerj autoindex ./docs --url http://127.0.0.1:9200 --prefix docs --progress plain
     <li>Corpus Hub: three <code class="inline">xerj_hub_*</code> tools that query Corpus Hub packs.</li>
   </ul>
   <p>That list is the published tool schema file, and a test keeps it in step with the server source. A build with no hub key serves 22, without the three hub tools. The v1.0.0-rc.98 release served 20 of them, without <code class="inline">xerj_def</code> and <code class="inline">xerj_batch_search</code>. A live <code class="inline">tools/list</code> from v1.0.0-rc.97 on 2026-10-19 returned 17.</p>
-  <p>The semantic tool runs whichever embedder the node loaded, and the default embedder is lexical feature hashing rather than a neural model.</p>
+  <p>The semantic tool runs the embedder each index recorded: the built-in neural model for a new rc.106 index when the node can load it, else lexical feature hashing.</p>
   <p>The command does not start a node. Start one first, then register <code class="inline">xerj mcp --url http://127.0.0.1:9200</code> in the agent host with an absolute path to the binary.</p>
   <h2>Store agent memory in the same process</h2>
   <p>Agent memory is an endpoint on the node, not a second deployment. An agent stores a fact with <code class="inline">POST /_memory/{namespace}</code> and reads it back with <code class="inline">_recall</code>, on the same port that answers <code class="inline">_search</code>.</p>
   <p>Each namespace is an ordinary index named <code class="inline">.xerj-memory-{namespace}</code> under the node data directory, so memory outlives a restart. Two agents on one host keep separate memory by using separate namespaces.</p>
   <h2>Which embedder actually runs</h2>
-  <p>The default embedder is lexical feature hashing over word unigrams and character trigrams. It loads no model file and makes no network call, and it matches wording rather than meaning, so it cannot connect a query to a synonym.</p>
-  <p>The flag <code class="inline">--embed-mode neural</code> swaps in a MiniLM-class model that runs on the local CPU. That mode is opt-in, and a node reports the backend it loaded at <code class="inline">GET /v1/embedding/identity</code>.</p>
+  <p>From rc.106 a new index embeds with a MiniLM-class neural model on the local CPU, after a one-time download, when the node can load it. Offline, or on an index built before rc.106, the embedder is lexical feature hashing over word unigrams and character trigrams. That one loads no model file, makes no network call, and matches wording rather than meaning.</p>
+  <p><code class="inline">XERJ_AUTO_NEURAL=0</code> or <code class="inline">--embed-mode lexical</code> keeps lexical, and <code class="inline">--embed-mode neural</code> refuses to start without the model. <code class="inline">GET /v1/embedding/identity?index=&lt;name&gt;</code> reports the backend an index runs.</p>
   <h2>The license and the shape of the binary</h2>
   <p>XERJ uses the Apache-2.0 license and ships as one native executable. There is no container to pull, no JVM to install and no package manager step between the download and a running node.</p>
   <table>
@@ -317,7 +317,7 @@ xerj autoindex ./docs --url http://127.0.0.1:9200 --prefix docs --progress plain
       <tr><td>license</td><td>Apache-2.0</td></tr>
       <tr><td>distribution</td><td>one native binary</td></tr>
       <tr><td>wire protocol</td><td>Elasticsearch-8 compatible</td></tr>
-      <tr><td>default embedder</td><td>lexical feature hashing</td></tr>
+      <tr><td>default embedder</td><td>from rc.106, the built-in neural model for a new index when the node can load it; else lexical feature hashing</td></tr>
       <tr><td>topology</td><td>single node</td></tr>
     </tbody>
   </table>
@@ -337,7 +337,7 @@ xerj autoindex ./docs --url http://127.0.0.1:9200 --prefix docs --progress plain
   <h3>Is it free for commercial use?</h3>
   <p>Yes. XERJ uses the Apache-2.0 license, which permits commercial use, modification and redistribution without a reciprocal source obligation.</p>
   <h3>Does XERJ do semantic search out of the box?</h3>
-  <p>No. The default embedder is lexical feature hashing, which matches wording rather than meaning. A neural embedder is opt-in through <code class="inline">--embed-mode neural</code>.</p>
+  <p>From rc.106, a new index embeds with the built-in neural model when the node can load it, after a one-time download. An older index uses lexical feature hashing, which matches wording rather than meaning.</p>
   <h3>Can XERJ run across more than one machine?</h3>
   <p>No. XERJ is single-node, with no replication, no sharding and no failover. One host is the whole deployment.</p>
   <h3>Does XERJ crawl websites?</h3>

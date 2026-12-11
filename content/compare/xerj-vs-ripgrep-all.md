@@ -110,9 +110,9 @@ The command takes no configuration file and no mapping. It also needs no helper 
 
 The node answers the Elasticsearch REST API. `xerj autoindex map` prints a data map of what the folder became. An agent reads that map, then names a real index and a real field.
 
-`xerj mcp` is a stdio MCP server in the same binary. It serves 25 tools against a node you already started. Agent memory lives in the engine under `/_memory/{namespace}`.
+`xerj mcp` is a stdio MCP server in the same binary. It serves 25 tools against a local node. By default `tools/list` shows 10 of them, and `--tools all` lists the rest. Agent memory lives in the engine under `/_memory/{namespace}`.
 
-XERJ is single-node. There is no replication and no failover. The default embedder is lexical feature hashing, not a neural model, and neural retrieval is opt-in through `--embed-mode neural`.
+XERJ is single-node. There is no replication and no failover. From rc.106 a new index gets the built-in neural model when the node can load it; an older index uses lexical feature hashing.
 
 ## Capabilities, side by side
 
@@ -166,7 +166,7 @@ Choose Elasticsearch instead when the documents must live on more than one host.
 
 Choose XERJ when the same folder answers many questions. The parse happens once, and every later query reads the index rather than the PDFs.
 
-Choose XERJ when the caller is a program. An agent that speaks HTTP or MCP needs no wrapper and no output parser. `xerj mcp` serves 25 tools.
+Choose XERJ when the caller is a program. An agent that speaks HTTP or MCP needs no wrapper and no output parser. `xerj mcp` serves 25 tools. By default `tools/list` shows 10 of them, and `--tools all` lists the rest.
 
 Choose XERJ when the order of the answers matters. rga returns every match in file order. BM25 puts the best documents first.
 

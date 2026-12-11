@@ -151,7 +151,7 @@ Two caps bound the extractor: a 2 MB file cap and 5,000 symbols per file. A pars
 
 Install the latest XERJ before you write any host configuration, so that the `xerj mcp` subcommand is present.
 
-The published `openai-tools.json` and `anthropic-tools.json` still list 6 tools, while on main the binary serves 25 (checked 2026-11-21). The 19 missing names include the 4 `xerj_brain_*` tools, `xerj_code_search` and the 3 `xerj_hub_*` tools. Read `tools/list` from a live server, or the generated `mcp-tools.json`, instead of copying either file.
+The published `openai-tools.json` and `anthropic-tools.json` still list 6 tools, while on main the binary serves 25 (checked 2026-11-21). The 19 missing names include the 4 `xerj_brain_*` tools, `xerj_code_search` and the 3 `xerj_hub_*` tools. The default `tools/list` shows 10 of the 25; `xerj mcp --tools all` lists every one. Read `tools/list` from a live server, or the generated `mcp-tools.json`, instead of copying either file.
 
 ## What the capture was
 
