@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 <!-- notes-exempt: #3194 (FACTS_API.md wording) #3685 #3698 #3707 (README and ROADMAP translations) - docs only -->
 <!-- notes-exempt: #3667 #3668 (test-only: deterministic lib tests, agg memory-budget tests) #3879 #3880 (rustfmt, clippy and a racy pdf timeout test; no behaviour change) #3659 (benchmark harness, no binary change) -->
 
-**rc.106: 198 merged pull requests since rc.105, 49 of them product
+**rc.106: 199 merged pull requests since rc.105, 50 of them product
 changes.** The rest are agent field reports, CLA signatures, translations
 and test or lint fixes. The theme of the release is the coding agent that
 has grep already: `xerj init` now writes where Claude Code reads, `xerj
@@ -114,7 +114,10 @@ serves `/_facts`.
   `semantic_text` field downloads MiniLM (~90 MB, once, from the Hugging
   Face Hub) and loads it; the `PUT` of that index waits for the download,
   the load and a 32-passage ingest probe (42-79 s on a loaded 128-core
-  gate host). Without network it falls back to lexical for that process
+  gate host). A create or mapping update without a `semantic_text` field,
+  an index with only `dense_vector` fields (created, or opened at startup)
+  and `xerj index` into an index without a semantic field load nothing (PR
+  #3925). Without network it falls back to lexical for that process
   with a logged warning: 0.7 s when the connection is refused, about 31 s
   when packets are dropped. The loaded model adds about 151 MB of RSS and
   one embed worker thread per core. Indexes that already hold vectors keep
@@ -132,9 +135,12 @@ serves `/_facts`.
   rc.106 started with `XERJ_AUTO_NEURAL=0` or `--embed-mode lexical`, do
   not open it: the log has `failed to open index ... holds vectors
   produced by embedding backend "neural" but this server resolves
-  embedding.mode="auto" to backend "lexical"`, and requests to that index
-  answer 503. Nothing is deleted: rc.106 with the default opens it
-  again. Indexes without a semantic field, and semantic indexes built
+  embedding.mode="auto" to backend "lexical"` on rc.105 and under
+  `XERJ_AUTO_NEURAL=0`, and `embedding.mode="lexical"` in its place under
+  `--embed-mode lexical`, `embedding.mode = "lexical"` or
+  `XERJ_EMBED_MODE=lexical`. Requests to that index answer 503. Nothing is
+  deleted: rc.106 with the default opens it again. Indexes without a
+  semantic field, and semantic indexes built
   lexical (by rc.105, or by rc.106 under the opt-out), open on both
   versions. rc.105 started with `--embed-mode neural` opens the neural index
   but then refuses the lexical ones, so no rc.105 setting opens a data
@@ -256,7 +262,7 @@ serves `/_facts`.
   bucket on the epoch grid (#3345).
 - **Data directories, provenance and the opt-in model flag are as in
   rc.101-rc.105.** The rc.106 binaries are built from the same private tree
-  as rc.101-rc.105: public `main` at this cut (`57b086cc` plus this release
+  as rc.101-rc.105: public `main` at this cut (`6abd8ee2` plus this release
   commit) plus the XERJ-Query engine lanes plus the **Proprietary** model
   crates `xerj-infer`, `xerj-serve` and `xerj-exec`, now with the Query-1.5
   model kind. They keep the rc.101 storage defaults (ZPS4 postings,
@@ -559,7 +565,10 @@ serves `/_facts`.
   downloads (~90 MB, once), when the first semantic index needs it, not at
   startup, so a node that never builds a semantic index never fetches it (a
   bare `GET /v1/embedding/identity`, which answers what a new index gets and
-  which `xerj autoindex` reads before a semantic run, also loads it). It runs
+  which `xerj autoindex` reads before a semantic run, also loads it). A
+  create or mapping update without a `semantic_text` field loads nothing,
+  and an index with only `dense_vector` fields keeps the lexical embedder,
+  as on rc.105 (PR #3925). It runs
   on the CPU in f32 in the Linux and Windows release binaries; a Mac build runs
   it on Metal (below), or on the CPU in f16 when Metal is refused. Nothing that already
   has vectors changes: an index keeps the backend recorded in its
@@ -734,6 +743,29 @@ serves `/_facts`.
 
 ### Fixed
 
+- **An index or mapping without a `semantic_text` field no longer loads the neural model (rc.106 respin, PR #3925).**
+  In the rc.106 candidate, under the default `embedding.mode = "auto"`,
+  every explicit `PUT /<index>` (with no body, a keyword or text mapping or
+  settings only) and every `PUT /<index>/_mapping` loaded MiniLM before it
+  answered: the download on first use, the load and the 32-passage ingest
+  probe. The create resolved the server embedder on every request to
+  compare it with a `semantic_text` `inference_id`; it now does so only when
+  a `semantic_text` field names an embedder (`inference_id`, `model_id` or
+  `inference_endpoint`). An index with `dense_vector` fields and no
+  semantic field also loaded the model when it was created and every time
+  it was opened, including at startup; it gets the lexical embedder again,
+  as on rc.105, so a `semantic` query on a plain `dense_vector` field
+  answers 400 again, and its first `semantic_text` field gets what `auto`
+  resolves to. `xerj index` into an index without a semantic field no longer
+  resolves the identity. The model now loads only for a `semantic_text`
+  field: an index with one created, a mapping or template adding one, an
+  index built neural opening, and a bare `GET /v1/embedding/identity`, as
+  the upgrade notes say; `_doc` and `_bulk` auto-create never loaded it.
+  Measured on aarch64 with one fresh offline node per request: every one of
+  those requests attempted the load before, none does now, and the
+  `semantic_text` creates, a template that adds one and a `_mapping` that
+  adds one still do. With the model in the cache a plain `PUT` took 7.38 s
+  on the respin-2 build and takes 0.21-0.23 s now.
 - **`xerj code --help`, the `--embed-mode` help, the MCP descriptions and the shipped config say what rc.106's embedder does, and that the opt-out does not open an index built neural (rc.106 respin, PR #3923).**
   `xerj code --help` still stated rc.105's rule: "`--mode semantic` and
   `--mode hybrid` embed with lexical feature hashing unless the node was
