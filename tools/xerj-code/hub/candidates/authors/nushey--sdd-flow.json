@@ -3,20 +3,20 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on ai-agents, development, sdd queries this for how nushey/sdd-flow implements it: Spec-Driven-Development workflow based on real team-members",
+ "domain": "an agent working on ai-agents, development, sdd queries this for how nushey/sdd-flow implements it: AI Development workflow",
  "repos": [
   {
    "repo": "sdd-flow",
    "url": "https://github.com/nushey/sdd-flow",
-   "sha": "64a36666e89c3a8224b2de99e2888994543d6063",
-   "licence": "author's permission (LICENSE at pin 64a36666e89c: NONE; repository: none)",
+   "sha": "f792a18533e0908e31abd27d6514a8cd998e4422",
+   "licence": "author's permission (LICENSE at pin f792a18533e0: NONE; repository: none)",
    "review": {
     "spdx": "NONE",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-31T22:52Z",
     "consent_receipt": "e2ef0f8be664",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-31T22:52Z (receipt e2ef0f8be664); pinned to the default-branch head. LICENSE at pin 64a36666e89c: NONE (repository: none); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-10-31T22:52Z (receipt e2ef0f8be664); pinned to the default-branch head. LICENSE at pin f792a18533e0: NONE (repository: none); used with the author's permission, with attribution."
    }
   }
  ]
