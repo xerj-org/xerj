@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on mcp, security, agent-security queries this for how hashgraph-online/hol-guard implements it: Open-source antivirus and firewall for AI agents: block risky tools, secret access, prompt injection, malicious packages, MCP servers, plugi (selected work: src/codex_plugin_scanner, tests, scripts)",
+ "domain": "an agent working on mcp, security, agent-security queries this for how hashgraph-online/hol-guard implements it: Save up to 70% on your token spend and secure your AI Agent with an open-source antivirus and firewall for AI agents: block risky tools, sec (selected work: src/codex_plugin_scanner, tests, scripts)",
  "repos": [
   {
    "repo": "hol-guard",
