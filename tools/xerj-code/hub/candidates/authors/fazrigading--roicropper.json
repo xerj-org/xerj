@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on cli, computer-vision, dataset-preparation queries this for how fazrigading/ROICropper implements it: \ud83d\udcf7\ufe0f Region-of-Interest (ROI) Cropper: Crop image objects to any aspect ratio while still focused on the main object. CLI + Web UI, batch-read (selected work: src/roicropper, cli, api)",
+ "domain": "an agent working on cli, computer-vision, dataset-preparation queries this for how fazrigading/ROICropper implements it: Region-of-Interest (ROI) Cropper: Crop image objects to any aspect ratio while still focused on the main object. CLI + Web UI, batch-ready (selected work: src/roicropper, cli, api)",
  "repos": [
   {
    "repo": "ROICropper",

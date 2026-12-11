@@ -8,15 +8,15 @@
   {
    "repo": "kubeswift",
    "url": "https://github.com/kubeswift-io/kubeswift",
-   "sha": "0ff4d9e3a05bd42eede0fb1243a2d92f716f45b5",
-   "licence": "Apache-2.0 (LICENSE file at pin 0ff4d9e3a05b, GitHub licence API 2026-12-11)",
+   "sha": "142e81d7a02c7e17909a7a8d2285dfe88050d665",
+   "licence": "Apache-2.0 (LICENSE file at pin 142e81d7a02c, GitHub licence API 2026-12-11)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-18T08:01Z",
     "consent_receipt": "8ac13f3d900a",
-    "note": "Inclusion consented by the commit author by email at 2026-10-18T08:01Z (receipt 8ac13f3d900a); selected commit 0ff4d9e3a05b: \"fix(sandbox): replace a warm slot whose guest agent never answers (#808)\". LICENSE file at pin 0ff4d9e3a05b detected as Apache-2.0 by the GitHub licence API on 2026-12-11; used under that licence with attribution. Pinned to head 0ff4d9e3a05b (contains the selected commit): the LICENSE at the selected commit was AGPL-3.0. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @kubeswift-io, who has not added it."
+    "note": "Inclusion consented by the commit author by email at 2026-10-18T08:01Z (receipt 8ac13f3d900a); selected commit 142e81d7a02c: \"fix(sandbox): replace a warm slot whose guest agent never answers (#808)\". LICENSE file at pin 142e81d7a02c detected as Apache-2.0 by the GitHub licence API on 2026-12-11; used under that licence with attribution. Pinned to head 142e81d7a02c (contains the selected commit): the LICENSE at the selected commit was AGPL-3.0. Commit-scoped: only the directories changed by the consenting commit author(s); the repository is maintained by @kubeswift-io, who has not added it."
    },
    "paths": [
     "cmd/controller-manager",
