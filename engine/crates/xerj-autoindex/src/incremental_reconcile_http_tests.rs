@@ -6094,6 +6094,99 @@ impl Rng {
 }
 
 #[test]
+fn watch_resumes_a_sealed_generation_with_repeated_file_status() {
+    let _guard = HTTP_E2E_LOCK.lock().unwrap_or_else(|p| p.into_inner());
+    let _replay_guard = sync_executor::REPLAY_FAILPOINT_TEST_LOCK
+        .lock()
+        .unwrap_or_else(|p| p.into_inner());
+    let corpus = tempfile::tempdir().unwrap();
+    let state_dir = tempfile::tempdir().unwrap();
+    let root = corpus.path().canonicalize().unwrap();
+    let live = root.join("live.csv");
+    fs::write(root.join("stable.csv"), "id,value\n1,stable\n").unwrap();
+    fs::write(&live, "id,value\n2,before\n").unwrap();
+    let endpoint = HttpEndpoint::start();
+    let config = cfg(&root, state_dir.path(), &endpoint.url, false);
+
+    // Change the file between hash and seal, then interrupt publication.
+    sync_executor::arm_snapshot_source_hook(state_dir.path(), move || {
+        fs::write(live, "id,value\n2,settled\n").unwrap();
+    });
+    endpoint.state.lock().unwrap().fail_next_data_bulk = true;
+    assert!(run_index(config.clone()).is_err());
+    assert_eq!(journal_events(state_dir.path(), "sync_commit"), 0);
+
+    // #3805: reproduce an older sync_begin that retained the scan rejection
+    // alongside the later quarantine. Its digest covers BOTH rows.
+    let path = state_dir.path().join("journal.ndjson");
+    let raw = fs::read_to_string(&path).unwrap();
+    let mut records: Vec<Value> = raw
+        .lines()
+        .map(|line| serde_json::from_str(line).unwrap())
+        .collect();
+    let begin = records
+        .iter_mut()
+        .find(|r| r["kind"] == "sync_begin")
+        .unwrap();
+    let mut desired: sync::GenerationManifest =
+        serde_json::from_value(begin["desired"].take()).unwrap();
+    let junk = &mut desired.plan.junk_files;
+    assert_eq!(junk.len(), 1);
+    assert_eq!(junk[0].status, "skipped");
+    let expected_reason = junk[0].reason.clone();
+    assert!(expected_reason.starts_with("changed while this run was reading it"));
+    let id = catalog::file_id(&config.prefix, &junk[0].file_key);
+    junk.insert(
+        0,
+        JunkFile {
+            status: "junk".into(),
+            reason: "unsupported dataset/schema evolution".into(),
+            ..junk[0].clone()
+        },
+    );
+    begin["desired_manifest_digest"] = json!(sync::manifest_digest(&desired).unwrap());
+    begin["desired"] = json!(desired);
+    let journal: String = records.iter().map(|r| format!("{r}\n")).collect();
+    fs::write(&path, &journal).unwrap();
+
+    let mut carry = watch::Carry::default();
+    let full = watch::ChangeSet::full();
+    let (code, summary) = watch::one_pass(&config, &root, &mut carry, &full)
+        .0
+        .unwrap();
+    assert_eq!(code, 3);
+    let summary = summary.unwrap();
+    assert_eq!(summary["files_total"], 2);
+    assert_eq!(summary["files_junk"], 1);
+    assert_eq!(summary["skipped"]["count"], 1);
+    let skipped = summary["skipped"]["files"].as_array().unwrap();
+    assert_eq!(skipped.len(), 1);
+    assert_eq!(skipped[0]["path"], "live.csv");
+    assert_eq!(skipped[0]["status"], "skipped");
+    assert_eq!(skipped[0]["reason"], expected_reason);
+    assert!(summary.get("family_junk_warnings").is_none());
+    assert_eq!(endpoint.catalog_doc(&id).unwrap()["status"], "skipped");
+    assert_eq!(paths(&endpoint.data_docs()), ["stable.csv"]);
+    assert!(fs::read_to_string(&path).unwrap().starts_with(&journal));
+    assert_eq!(journal_events(state_dir.path(), "sync_commit"), 1);
+
+    // Only the following pass may publish the newer bytes.
+    assert_eq!(
+        watch::one_pass(&config, &root, &mut carry, &full)
+            .0
+            .unwrap()
+            .0,
+        0
+    );
+    assert!(endpoint.catalog_doc(&id).is_none());
+    let docs = endpoint.data_docs();
+    assert_eq!(paths(&docs), ["live.csv", "stable.csv"]);
+    assert!(docs.iter().any(|doc| doc["value"] == "settled"));
+    a_rerun_changes_nothing(&config, &endpoint, "replayed duplicate file status");
+    assert_eq!(journal_events(state_dir.path(), "sync_commit"), 2);
+}
+
+#[test]
 fn a_watch_edit_can_join_an_existing_content_group() {
     watch_edit_joins_existing_content(false);
 }

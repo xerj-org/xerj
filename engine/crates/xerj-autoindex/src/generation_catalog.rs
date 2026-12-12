@@ -170,6 +170,7 @@ pub fn project_generation(
         .execution
         .as_ref()
         .context("catalog generation has no execution identity")?;
+    let plan = crate::sync::catalog_plan(&desired.plan);
     let mut documents = BTreeMap::new();
     let mut managed_ids = BTreeSet::new();
     // #294 tripwire: counted from the sealed manifest, so a resumed or no-op
@@ -192,9 +193,14 @@ pub fn project_generation(
         .execution
         .as_ref()
         .map_or(execution.prefix.as_str(), |prior| prior.prefix.as_str());
-    let mut base_junk_by_key: BTreeMap<&str, Value> = BTreeMap::new();
+    // An ambiguous prior status cannot prove that the live document is
+    // unchanged. Keep the key but force a rewrite for that file only.
+    let mut base_junk_by_key = BTreeMap::new();
     for junk in &base.plan.junk_files {
-        base_junk_by_key.insert(junk.file_key.as_str(), serde_json::to_value(junk)?);
+        base_junk_by_key
+            .entry(junk.file_key.as_str())
+            .and_modify(|prior| *prior = None)
+            .or_insert(Some(serde_json::to_value(junk)?));
     }
     let base_duplicate_by_id: BTreeMap<String, &crate::state::DuplicateFile> = base
         .plan
@@ -214,7 +220,7 @@ pub fn project_generation(
         .collect();
 
     for group in &desired.groups {
-        let assignment = desired.plan.files.get(&group.content_id).with_context(|| {
+        let assignment = plan.files.get(&group.content_id).with_context(|| {
             format!(
                 "catalog group {} has no desired file assignment",
                 group.group_id
@@ -236,7 +242,7 @@ pub fn project_generation(
             &metadata.generation_id,
         );
         managed_ids.insert(id.clone());
-        if !group_unchanged {
+        if !group_unchanged || base_junk_by_key.contains_key(group.content_id.as_str()) {
             insert_unique(&mut documents, id, doc)?;
         }
         for alias in &group.aliases {
@@ -259,9 +265,7 @@ pub fn project_generation(
         }
     }
 
-    for junk in &desired.plan.junk_files {
-        // A junk/skipped file has no `plan.files` entry by construction, so
-        // these cannot double-count the groups above.
+    for junk in &plan.junk_files {
         code.observe(&junk.format, 0);
         let (id, doc) = catalog::file_doc(
             &execution.prefix,
@@ -276,7 +280,12 @@ pub fn project_generation(
             &metadata.generation_id,
         );
         managed_ids.insert(id.clone());
-        if base_junk_by_key.get(junk.file_key.as_str()) != Some(&serde_json::to_value(junk)?) {
+        let prior = base_junk_by_key
+            .get(junk.file_key.as_str())
+            .and_then(Option::as_ref);
+        if base.plan.files.contains_key(&junk.file_key)
+            || prior != Some(&serde_json::to_value(junk)?)
+        {
             insert_unique(&mut documents, id, doc)?;
         }
     }
@@ -342,7 +351,7 @@ pub fn project_generation(
         .iter()
         .map(|group| 1usize + group.aliases.len())
         .sum::<usize>()
-        .checked_add(desired.plan.junk_files.len())
+        .checked_add(plan.junk_files.len())
         .context("catalog file count overflow")?;
     let mut run_doc = json!({
         "doc_kind": "run",
@@ -356,7 +365,7 @@ pub fn project_generation(
         "unique_content_files": desired.groups.len(),
         "files_indexed": desired.groups.len(),
         "duplicate_files": desired.plan.duplicate_files.len(),
-        "files_junk": desired.plan.junk_files.len(),
+        "files_junk": plan.junk_files.len(),
         "records_total": total_records,
         "junk_records_total": total_junk_records,
         // Code/AST coverage (`CodeCoverage`): `records_total` counts records,
@@ -374,12 +383,12 @@ pub fn project_generation(
     // #2336: absent unless every PDF failed to start the isolated parser, so
     // a generation with no such failure serializes the run document it always
     // did. The terminal line reads this field back and exits 1.
-    if let Some(n) = desired.plan.pdf_worker_unavailable_count() {
+    if let Some(n) = plan.pdf_worker_unavailable_count() {
         run_doc["pdf_worker_unavailable"] = json!(n);
     }
     // #2370: omitted when no family is entirely or mostly junked, so a clean
     // generation serializes the run document it always did.
-    let family_warnings = crate::family_junk::from_groups(&desired.plan, &desired.groups);
+    let family_warnings = crate::family_junk::from_groups(&plan, &desired.groups);
     if !family_warnings.is_empty() {
         run_doc["family_junk_warnings"] = serde_json::to_value(&family_warnings)
             .expect("family junk warnings are strings and counts");
@@ -648,12 +657,138 @@ mod tests {
     }
 
     #[test]
+    fn new_and_replayed_generations_keep_one_status_per_content_key() {
+        let rejected = JunkFile {
+            file_key: "bad".into(),
+            rel: "bad.csv".into(),
+            format: "csv".into(),
+            status: "junk".into(),
+            reason: "first rejection".into(),
+            bytes: 10,
+        };
+        let skipped = JunkFile {
+            status: "skipped".into(),
+            reason: "changed during seal".into(),
+            ..rejected.clone()
+        };
+        let stale = JunkFile {
+            file_key: "live".into(),
+            rel: "live.csv".into(),
+            ..rejected.clone()
+        };
+        let plan = Plan {
+            datasets: vec![dataset()],
+            files: [("live".into(), assignment("live.csv"))].into(),
+            junk_files: vec![rejected, stale, skipped],
+            ..Plan::default()
+        };
+        let mut desired = manifest(1, "g1", plan, vec![group("live", "live.csv", vec![])]);
+        desired.execution.as_mut().unwrap().brain = "disabled".into();
+        let base = CommittedManifest::genesis().unwrap();
+        let pending = crate::sync::PendingSync::new("g1".into(), &base, desired.clone()).unwrap();
+        assert_eq!(pending.desired.plan.junk_files.len(), 1);
+        assert_eq!(pending.desired.plan.junk_files[0].status, "skipped");
+        assert_ne!(
+            pending.desired_manifest_digest,
+            crate::sync::manifest_digest(&desired).unwrap()
+        );
+
+        // A sealed plan with the old rows must project exactly as the new one.
+        let project = |base: &CommittedManifest, desired: &GenerationManifest| {
+            project_generation(
+                base,
+                desired,
+                &metadata("g1"),
+                &stats(),
+                &BTreeMap::new(),
+                &BTreeSet::new(),
+            )
+            .unwrap()
+        };
+        let replay = project(&base, &desired);
+        assert_eq!(replay, project(&base, &pending.desired));
+        assert_eq!(replay.documents["file:ax:live"]["status"], "indexed");
+        assert_eq!(replay.documents["file:ax:bad"]["status"], "skipped");
+        assert_eq!(replay.documents["run:g1"]["files_total"], 2);
+
+        // Even a seemingly unchanged row needs repair if its prior status
+        // was ambiguous. Once repaired, the incremental skip works again.
+        let repair = project(&committed(desired), &pending.desired);
+        assert!(repair.documents.contains_key("file:ax:live"));
+        assert!(repair.documents.contains_key("file:ax:bad"));
+        let clean = project(&committed(pending.desired.clone()), &pending.desired);
+        assert!(clean.documents.keys().all(|id| !id.starts_with("file:")));
+    }
+
+    #[test]
+    fn equal_manifest_digests_choose_the_same_file_status_on_replay() {
+        let junk = JunkFile {
+            file_key: "bad".into(),
+            rel: "z.csv".into(),
+            format: "csv".into(),
+            status: "junk".into(),
+            reason: "scan rejection".into(),
+            bytes: 10,
+        };
+        let skipped = JunkFile {
+            rel: "a.csv".into(),
+            status: "skipped".into(),
+            reason: "changed during seal".into(),
+            ..junk.clone()
+        };
+        let plan = Plan {
+            junk_files: vec![junk, skipped],
+            ..Plan::default()
+        };
+        let mut z_first = manifest(1, "g1", plan, vec![]);
+        z_first.execution.as_mut().unwrap().brain = "disabled".into();
+        let mut a_first = z_first.clone();
+        a_first.plan.junk_files.reverse();
+        let digest = crate::sync::manifest_digest(&z_first).unwrap();
+        assert_eq!(digest, crate::sync::manifest_digest(&a_first).unwrap());
+
+        let base = CommittedManifest::genesis().unwrap();
+        let file_doc = |desired: &GenerationManifest| {
+            let projection = project_generation(
+                &base,
+                desired,
+                &metadata("g1"),
+                &BTreeMap::new(),
+                &BTreeMap::new(),
+                &BTreeSet::new(),
+            )
+            .unwrap();
+            projection.documents["file:ax:bad"].clone()
+        };
+        let seal_and_replay = |desired: GenerationManifest| {
+            let mut pending =
+                crate::sync::PendingSync::new("g1".into(), &base, desired.clone()).unwrap();
+            assert_eq!(pending.desired.plan.junk_files.len(), 1);
+            let sealed = file_doc(&pending.desired);
+
+            // Legacy sync_begin preserved both rows under the same digest.
+            pending.desired = desired;
+            pending.desired_manifest_digest = digest.clone();
+            pending.validate_against(&base).unwrap();
+            (sealed, file_doc(&pending.desired))
+        };
+        let (sealed_z_first, replay_z_first) = seal_and_replay(z_first);
+        let (sealed_a_first, replay_a_first) = seal_and_replay(a_first);
+        assert_eq!(replay_z_first, replay_a_first);
+        assert_eq!(replay_z_first, sealed_z_first);
+        assert_eq!(sealed_z_first, sealed_a_first);
+        assert_eq!(sealed_z_first["path"], "z.csv");
+        assert_eq!(sealed_z_first["status"], "junk");
+    }
+
+    #[test]
     fn quarantining_an_already_rejected_file_keeps_catalog_ids_unique() {
         let directory = tempfile::tempdir().unwrap();
         let path = directory.path().join("changing.json");
         std::fs::write(&path, "{\"unmapped\": true}").unwrap();
         let files = crate::walk::walk(directory.path(), false).unwrap();
         let mut inventory = crate::content::resolve_reporting(files, &|_| {}).unwrap();
+        let path = inventory.files[0].path.clone();
         let key = inventory.keys[0].clone();
         let mut plan = Plan {
             junk_files: vec![JunkFile {

@@ -4,11 +4,12 @@
 //! It defines the complete state an eventual synchronization executor must
 //! durably bind before publication.
 
-use crate::state::{DuplicateFile, Plan};
+use crate::state::{DuplicateFile, JunkFile, Plan};
 use anyhow::{Context, Result};
 use serde::de::{DeserializeSeed, Error as _, MapAccess, SeqAccess, Visitor};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::fmt;
 
@@ -358,6 +359,9 @@ impl PendingSync {
         mut desired: GenerationManifest,
     ) -> Result<Self> {
         canonicalize_manifest_order(&mut desired);
+        if let Cow::Owned(plan) = catalog_plan(&desired.plan) {
+            desired.plan = plan;
+        }
         validate_manifest(&desired, false)?;
         validate_supported_manifest_delta(base, &desired)?;
         let operations = plan_operations(&base.groups, &desired.groups);
@@ -1111,6 +1115,45 @@ fn validate_plan_projection(plan: &Plan, groups: &[ManifestGroup]) -> Result<()>
     Ok(())
 }
 
+/// #3805: one file status per content key. A live assignment owns its id.
+/// Otherwise take the last row in the digest's stable (file_key, rel) order:
+/// the lexicographically greatest path wins, with its last recorded status.
+/// Keep this out of manifest_digest: an old sync_begin binds *all* its rows.
+/// Replay and reporting use this view without changing the sealed manifest.
+pub(crate) fn catalog_plan(plan: &Plan) -> Cow<'_, Plan> {
+    // Generations are sorted by key. Borrow the common case without a map.
+    if plan.junk_files.is_sorted_by(|a, b| a.file_key < b.file_key)
+        && plan
+            .junk_files
+            .iter()
+            .all(|j| !plan.files.contains_key(&j.file_key))
+    {
+        return Cow::Borrowed(plan);
+    }
+
+    let mut resolved = plan.clone();
+    let rows = &mut resolved.junk_files;
+    rows.retain(|row| !plan.files.contains_key(&row.file_key));
+    sort_junk_files(rows);
+    // dedup_by drops the later row, so move the winner into the retained slot.
+    rows.dedup_by(|later, earlier| {
+        if later.file_key != earlier.file_key {
+            return false;
+        }
+        std::mem::swap(later, earlier);
+        true
+    });
+    Cow::Owned(resolved)
+}
+
+fn sort_junk_files(rows: &mut [JunkFile]) {
+    rows.sort_by(|left, right| {
+        left.file_key
+            .cmp(&right.file_key)
+            .then_with(|| left.rel.cmp(&right.rel))
+    });
+}
+
 fn canonicalize_manifest_order(manifest: &mut GenerationManifest) {
     manifest.plan.datasets.sort_by(|left, right| {
         left.slug
@@ -1127,11 +1170,7 @@ fn canonicalize_manifest_order(manifest: &mut GenerationManifest) {
         assignment.assignments.sort();
         assignment.assignments.dedup();
     }
-    manifest.plan.junk_files.sort_by(|left, right| {
-        left.file_key
-            .cmp(&right.file_key)
-            .then_with(|| left.rel.cmp(&right.rel))
-    });
+    sort_junk_files(&mut manifest.plan.junk_files);
     manifest.plan.duplicate_files.sort_by(|left, right| {
         left.file_key
             .cmp(&right.file_key)

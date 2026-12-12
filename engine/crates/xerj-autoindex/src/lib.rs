@@ -8235,22 +8235,23 @@ fn finish_generated_run(es: &Es, journal: &mut state::Journal, cfg: &IndexCfg) -
         .collect();
     // Same lines the graph route prints (`unextracted_archive_lines`): the
     // `--no-graph` route has its own, shorter summary and said nothing either.
+    let plan = sync::catalog_plan(&committed.plan);
     let unextracted_archives = {
-        let junk: Vec<&JunkFile> = committed.plan.junk_files.iter().collect();
+        let junk: Vec<&JunkFile> = plan.junk_files.iter().collect();
         unextracted_archive_lines(&junk)
     };
     // Taken while `committed` still borrows the journal. `journal.finish`
     // needs that borrow back, and the printed summary (human and --json)
     // lists the same skips the plan recorded (#2056).
-    let skip_lines = skipped_lines_from_plan(&committed.plan.junk_files);
+    let skip_lines = skipped_lines_from_plan(&plan.junk_files);
     let skip_doc = {
-        let refs: Vec<&JunkFile> = committed.plan.junk_files.iter().collect();
+        let refs: Vec<&JunkFile> = plan.junk_files.iter().collect();
         skipped_json(&refs)
     };
     // #2370: owned here, while `committed` still borrows the journal. A no-op
     // re-run's catalog document may predate the field; the summary below is
     // recomputed from the sealed generation either way.
-    let family_warnings = family_junk::from_groups(&committed.plan, &committed.groups);
+    let family_warnings = family_junk::from_groups(&plan, &committed.groups);
     let family_warning_lines: Vec<String> = family_warnings
         .iter()
         .map(|warning| warning.line())
@@ -8310,7 +8311,7 @@ fn finish_generated_run(es: &Es, journal: &mut state::Journal, cfg: &IndexCfg) -
     // Recomputed from the committed plan, not only copied from the catalog
     // document: a no-op re-run reads the previous run document, which may
     // predate this field, and a family-wide worker failure must still exit 1.
-    if let Some(n) = committed.plan.pdf_worker_unavailable_count() {
+    if let Some(n) = plan.pdf_worker_unavailable_count() {
         summary["pdf_worker_unavailable"] = json!(n);
     }
     // Absent when no family tripped the threshold, so a clean run document
