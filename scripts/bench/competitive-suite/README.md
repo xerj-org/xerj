@@ -47,6 +47,10 @@ for the count), one request at a time, with XERJ's query cache off
   search-time `ef` gives low recall on this set; the harness repeats the
   unfiltered k=10 queries with `ef:200` and records `knn10_recall_ef200`.
   Meilisearch exposes no per-query knob.
+- **No embedding model runs.** Every engine indexes the corpus's own
+  vectors. XERJ starts with `--embed-mode lexical`, so its default `auto`
+  mode does not load the built-in neural model; Weaviate runs with no
+  vectorizer module, Meilisearch with a `userProvided` embedder.
 - **Compare allocated disk, not apparent size.** Qdrant preallocates sparse
   files, so its apparent size grows with the number of CPUs and is many times
   the blocks it allocates for this corpus.

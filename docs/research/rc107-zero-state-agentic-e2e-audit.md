@@ -2,12 +2,13 @@
 
 **Date:** 2026-12-11
 **Binary audited:** a development build of the `rc107-neon` branch (it reported `xerj v1.0.0-rc.106`)
-**Method:** six independent AI coding agents with no prior conversation context, each in a fresh sandbox with its own throwaway node and the query cache off (`XERJ_DISABLE_QUERY_CACHE=1`). Each onboarded only from `--help` and the public docs (`landing/llms.txt`, [`docs/recipes/reference-coding-agent-guide.md`](../recipes/reference-coding-agent-guide.md)), ran its use case end to end, and compared XERJ with the tools it already had (`grep`, `jq`, reading files).
+**Method:** six independent AI coding agents with no prior conversation context, each in a fresh sandbox with its own throwaway node and the query cache off (`XERJ_DISABLE_QUERY_CACHE=1`). Each onboarded only from `--help` and the public docs (`landing/llms.txt`, [`docs/recipes/reference-coding-agent-guide.md`](../recipes/reference-coding-agent-guide.md)), ran its use case end to end, and compared XERJ with the tools it already had (`grep`, `jq`, reading files). The branch does not record which model or agent harness ran them: its commit messages credit "Gemini 4 Neon", and no transcript was committed.
 
 Because the build was a development build, some defects below are in
 features that were new on the branch and never shipped (for example
 `xerj memory list` and `--profile core`); others predate it. The status
-column is what the branch's fix commit (`10333dddd`) says it changed; the
+column is what the branch's fix commit (`10333dddd`) says it changed,
+corrected where a re-run on the branch head disagreed (section 2); the
 release build is what confirms it.
 
 ---
@@ -27,11 +28,23 @@ release build is what confirms it.
 
 ## 2. Defect register
 
-Checked against the published rc.106 binary on 2026-12-12 (x86_64, lexical
-nodes): P0-1, P0-3, P0-6 (a) and (b), P0-8 and P1-4 (b) and (c) reproduce
-there, and P0-5 follows from rc.106's `same_cwd`, which requires the exact
-project root. P0-2, P0-4 and P0-7 are in features the branch added
-(`NOT FOUND`, `xerj memory list`, `--profile core`), so no release had them.
+Re-run on 2026-12-12 (x86_64, lexical nodes) with
+[`data/rc107-neon/first_run_bugs.py`](./data/rc107-neon/first_run_bugs.py),
+on the published rc.106 binary and on a development build of the branch head
+(`c485455a9`):
+
+- rc.106 has P0-1, P0-3, P0-5, P0-6 (a) and (b), P0-8 and P1-4 (b) and (c).
+  P0-2, P0-4 and P0-7 are in features the branch added (`NOT FOUND`,
+  `xerj memory list`, `--profile core`), so no release had them.
+- The branch head fixes P0-1, P0-2, P0-4, P0-5, P0-6 (a), P0-7, P0-8 and
+  P1-4 (b) and (c). It does **not** fix P0-3 (as the register says) or
+  P0-6 (b): compact `xerj search` and MCP `xerj_search` still point at
+  `src/cache.rs:8` for a struct declared on line 6 under two attribute lines;
+  only the numbered lines printed under that header are right.
+- P0-1's further effects were not reproduced: on a two-policy fixture,
+  rc.106 and the branch head extract the same `mdlink` and `pathcite` edges.
+  What differs is the field: rc.106 stores the table section in `text`, the
+  branch head in `body`.
 
 ### P0: first-run correctness
 
@@ -42,7 +55,7 @@ project root. P0-2, P0-4 and P0-7 are in features the branch added
 | P0-3 | JSONL typing | templated `msg` values inferred as `keyword`, and the synthesized `text` field missing on most rows, so `match` on `msg` or `text` returned 0 hits | **not addressed** |
 | P0-4 | `xerj memory list` | printed nothing without `--json` (it read the wrong response key) | fixed (`memory_cli.rs`) |
 | P0-5 | hooks in subdirectories | the `UserPromptSubmit` hook from `xerj init --hooks --mode prefetch,memory` printed nothing when run from a subdirectory | fixed (`search_hints.rs`: `same_cwd` accepts subdirectories of the project root) |
-| P0-6 | Rust attributes | (a) `xerj def --brief --kind struct Foo` printed the `#[derive(...)]` line; (b) compact `xerj search` / `xerj_search` reported an attributed struct's `loc` past its attribute lines (two attributes: two lines late) | fixed (`tiny.rs` skips leading `#[...]` / `@...` lines) |
+| P0-6 | Rust attributes | (a) `xerj def --brief --kind struct Foo` printed the `#[derive(...)]` line; (b) compact `xerj search` / `xerj_search` reported an attributed struct's `loc` past its attribute lines (two attributes: two lines late) | (a) fixed (`tiny.rs` skips leading `#[...]` / `@...` lines); (b) **not fixed** on `c485455a9` (the numbered lines are right, the `loc` is not) |
 | P0-7 | MCP `--profile core` | the profile filtered `tools/list` but `tools/call` still ran every tool, and the flag was missing from `xerj mcp --help` | fixed (`lib.rs`); only relevant if the profile ships |
 | P0-8 | `xerj rg` from a subprocess | `xerj rg PATTERN` with no path read an empty pipe as stdin and exited 1 | fixed (`tinygrep.rs` checks `FIONREAD` on FIFOs) |
 
@@ -62,7 +75,7 @@ project root. P0-2, P0-4 and P0-7 are in features the branch added
 | ID | Area | Gap | Status on the branch |
 |---|---|---|---|
 | P2-1 | `xerj --help` | the daily commands (`search`, `def`, `refs`, `rg`, `prefetch`) were not listed | fixed |
-| P2-2 | `llms.txt`, `autoindex map` | "the default embedding mode is lexical" on rc.106+ nodes; no mention of the new memory commands or hooks mode | `main` already rewrote the embedder line for rc.106; the rest waits for the release binary |
+| P2-2 | `llms.txt`, `autoindex map`, `--help` | "the default embedding mode is lexical" on rc.106+ nodes; no mention of the new memory commands or hooks mode | open on `c485455a9`: `xerj --help` still calls lexical the default and `auto` "proxy if an endpoint is set, else lexical", and `xerj code --help` says semantic queries use lexical feature hashing unless the node was started with `--embed-mode neural`, while the server's `auto` gives new semantic indexes the built-in neural model; `xerj init --help` does not list the `memory` hook mode. The release build is checked against the help text |
 | P2-3 | flag consistency | `xerj memory` takes a positional namespace and `--api-key`; `xerj prefetch` takes `--memory <NS>` and `--auth` | not in the fix commit |
 | P2-4 | version string | the build reported `v1.0.0-rc.106` | set at the release cut |
 

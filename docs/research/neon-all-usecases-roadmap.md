@@ -1,6 +1,6 @@
 # rc.107 (Neon) iteration roadmap and validation contract
 
-**Branch:** `rc107-neon` (developed on `rc106-candidate3` @ `4991f925a`; ported onto `main` file by file)
+**Branch:** `rc107-neon` (developed on `rc106-candidate3` @ `4991f925a`); rc.107 ships this branch's code
 **Goal:** make XERJ clearly worth using in every core agent and search job —
 repositories small and large (questions, edits, reference coding, multi-turn
 sessions), company knowledge, a second brain (`/_graph`) and agent memory
@@ -37,7 +37,9 @@ Four reviews of `rc106-candidate3`, before any code changed:
    source, and cold HNSW and payload latency.
 3. **History from rc.76 to rc106-candidate3.** The MCP server grew from 11 to
    25 tools (on rc.106, `tools/list` shows 10 of them in 8,013 bytes by default
-   and all 25 in 68,887 bytes with `--tools all`); field reports became
+   and all 25 in 68,887 bytes with `--tools all`; the branch's development
+   build lists all 25 in 52,128 bytes by default and 5 in 13,580 bytes with
+   `--profile core`); field reports became
    consent-only (`c4bd39079`); two product paths carried benchmark-shaped
    heuristics: the `QUESTION:` / `TASK:` prompt parser in
    `packaging/npm/xerj/lib/hook.cjs` and benchmark-prompt words in the

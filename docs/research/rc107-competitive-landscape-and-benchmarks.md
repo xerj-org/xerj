@@ -21,6 +21,17 @@ local processes, each on a fresh data dir with its defaults:
 | Weaviate | 1.41.3 | `weaviate-v1.41.3-linux-arm64.tar.gz` | `d55aa99b23af7a064e30296b2931c388074f5ed597522f8ec6d433755abd6975` (matches GitHub's published digest) |
 | Typesense | 30.2 (the latest release, April 2026; the first version used 29.0 from June 2025) | `typesense-server-30.2-linux-arm64.tar.gz` from dl.typesense.org | `a9b9d6e2927c863900306290e8532c17f66bdff34ef2ad043b24ed4ccec8a6bc` (no digest published; this is the downloaded file's) |
 
+For x86_64 hosts the same versions ship as `qdrant-x86_64-unknown-linux-musl.tar.gz`
+(`3d0dc4b50492afa37fb4657a605211e86c8e4c9ba53f31161f72ed5c60fc24a2`),
+`meilisearch-linux-amd64`
+(`26c0be1309175050ce9b4d86b0f7653575af77595c1c4504a9892c1d1ecf7a27`) and
+`weaviate-v1.41.3-linux-amd64.tar.gz`
+(`c41b2135283ab73e750c2e82b9c34a14f7abe91b0f4ae5d38a8d79d51e86c274`), each
+matching GitHub's published digest, and
+`typesense-server-30.2-linux-amd64.tar.gz`
+(`cd791605e7c6cc7be457794f534cd4b9f9d361781adb10e40020efc22840ebc3`, the
+downloaded file's; no digest published).
+
 The corpus is synthetic and deterministic (seed `20261211`): 5,000 documents
 with a 128-d vector, two text fields, a keyword and an integer, and 30 queries.
 Tracks: first start, restart, ingest, RSS, disk (apparent and allocated),

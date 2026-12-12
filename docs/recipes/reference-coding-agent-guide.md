@@ -2,8 +2,9 @@
 
 How an AI coding agent picks reference repositories, finds pre-indexed packs
 on **hub.xerj.org**, looks code up over the CLI or MCP, and reads what comes
-back. Flags and exit codes below are those of `xerj` v1.0.0-rc.106; when this
-page and `xerj <command> --help` disagree, the help text wins.
+back. Flags and exit codes below were checked on `xerj` v1.0.0-rc.106 and on
+a development build of rc.107; when this page and `xerj <command> --help`
+disagree on a flag or an exit code, the help text of your binary wins.
 
 ---
 
@@ -111,7 +112,7 @@ the field-report rule in [llms.txt](https://xerj.org/llms.txt):
 
 - In YOLO mode (your session auto-approves every tool call), with a build
   whose `xerj hub feedback --help` lists `--yolo`, you may send one without
-  asking. rc.106 lists none.
+  asking. rc.106 and the rc.107 development build list none.
 - In any other mode, ask your user once and store the answer with
   `xerj feedback --consent yes` (or `no`). Send only after a yes, or with
   `--user-requested` when your user asks for the rating.
