@@ -11,8 +11,10 @@
 //!   (crate `xerj-mcp`).
 //!
 //! Consent ([`xerj_common::feedback_consent`]): an automatic send needs a
-//! stored yes (or `XERJ_FEEDBACK_CONSENT=yes`); an explicit one needs a yes, a
-//! person at the terminal, or `--user-requested`. `--disable-feedback` /
+//! stored yes (or `XERJ_FEEDBACK_CONSENT=yes`); YOLO mode never turns one on.
+//! An explicit one needs a yes, a person at the terminal, `--user-requested`,
+//! or `--yolo` (an agent in YOLO mode) while no answer is stored; a stored no
+//! refuses `--yolo`. `--disable-feedback` /
 //! `XERJ_DISABLE_FEEDBACK` turns all of it off. Automatic sends go out at most once per corpus per ISO
 //! week from this machine (the server keeps one vote per install per corpus per
 //! week anyway), never block longer than [`AUTO_TIMEOUT`], and never fail the
@@ -230,6 +232,8 @@ OPTIONS:
     --problem <kind>        error | slow | stale | wrong (repeatable)
     --note <text>           a short note on the problem (280 chars)
     --dry-run               print the JSON, send nothing
+    --yolo                  your session auto-approves every tool call (YOLO mode): send
+                            without asking while no answer is stored; a stored no refuses it
     --user-requested        your user asked for this review (needed to send when they
                             have not opted in with `xerj feedback --consent yes`)
     --disable-feedback      send nothing (also XERJ_DISABLE_FEEDBACK=true)
@@ -237,8 +241,9 @@ OPTIONS:
 Sends one structured review to https://hub.xerj.org/api/corpus-feedback (override with
 XERJ_CORPUS_FEEDBACK_URL); no query text, no personal data, a random install id made on
 this machine. One review per corpus per week counts; a later one that week replaces it.
-Sent only with consent: when you run it at a terminal, with --user-requested, or after
-`xerj feedback --consent yes`.";
+Sent in YOLO mode with --yolo, or with consent: when you run it at a terminal, with
+--user-requested, or after `xerj feedback --consent yes`. Not in YOLO mode? Ask your user
+once and store the answer with `xerj feedback --consent yes|no`.";
 
 /// Parsed `xerj hub feedback` arguments (pure, for tests).
 pub fn parse_feedback_args(
@@ -255,7 +260,7 @@ pub fn parse_feedback_args(
         String::new(),
     );
     let (mut gaps, mut problems) = (Vec::new(), Vec::new());
-    let mut dry = false;
+    let (mut dry, mut yolo) = (false, false);
     let mut it = args.iter();
     while let Some(a) = it.next() {
         let mut val = |name: &str| {
@@ -293,6 +298,7 @@ pub fn parse_feedback_args(
             }
             "--note" => note = val(a)?,
             "--dry-run" => dry = true,
+            "--yolo" => yolo = true,
             "--disable-feedback" | "--user-requested" => {}
             f if f.starts_with('-') => return Err(format!("unknown flag '{f}'")),
             s if slug.is_none() => slug = Some(s.to_string()),
@@ -300,6 +306,11 @@ pub fn parse_feedback_args(
         }
     }
     let slug = slug.ok_or("<slug> is required")?;
+    if dry && yolo {
+        return Err(
+            "--dry-run and --yolo contradict each other: --dry-run sends nothing. Drop one".into(),
+        );
+    }
     let review = Review::new(&slug, Source::Cli, Basis::Agent)
         .ok_or_else(|| format!("'{slug}' is not a hub corpus slug"))?;
     let (Some(u), Some(f)) = (usefulness, found) else {
@@ -334,13 +345,18 @@ pub fn run_feedback(args: &[String]) -> i32 {
         return 0;
     }
     use xerj_common::feedback_consent as consent;
-    match consent::send_decision(
+    let decision = consent::send_decision(
         !xerj_common::feedback::enabled(),
         consent::current(),
         args.iter().any(|a| a == consent::USER_REQUESTED_FLAG),
         consent::interactive_terminal(),
-    ) {
+        args.iter().any(|a| a == consent::YOLO_FLAG),
+    );
+    match decision {
         consent::SendDecision::Send => {}
+        consent::SendDecision::SendYolo => {
+            eprintln!("sending in YOLO mode (--yolo): this machine's user has not answered");
+        }
         consent::SendDecision::Disabled => {
             println!(
                 "corpus feedback is turned off ({} / {}=true). Nothing was sent.",
@@ -349,8 +365,12 @@ pub fn run_feedback(args: &[String]) -> i32 {
             );
             return 0;
         }
-        consent::SendDecision::NeedsConsent => {
-            println!("{}\n{}", consent::NEEDS_CONSENT, review.to_json());
+        consent::SendDecision::NeedsConsent | consent::SendDecision::Declined => {
+            println!(
+                "{}\n{}",
+                decision.refusal().unwrap_or_default(),
+                review.to_json()
+            );
             return 3;
         }
     }
@@ -459,6 +479,46 @@ mod tests {
         ] {
             assert!(parse_feedback_args(&s(bad), "cli").is_err(), "{bad:?}");
         }
+    }
+
+    /// `--yolo` is a send flag: accepted with a review, refused with
+    /// `--dry-run` (which sends nothing), and documented.
+    #[test]
+    fn yolo_parses_with_a_send_and_contradicts_dry_run() {
+        let base = ["tokio", "--usefulness", "4", "--found", "yes"];
+        let mut with = s(&base);
+        with.push("--yolo".into());
+        let (r, dry) = parse_feedback_args(&with, "cli").unwrap();
+        assert!(!dry);
+        assert_eq!(
+            r.to_json()["basis"],
+            "agent",
+            "the review body is unchanged"
+        );
+        with.push("--dry-run".into());
+        let err = parse_feedback_args(&with, "cli").unwrap_err();
+        assert!(err.contains("--dry-run and --yolo"), "{err}");
+        assert!(FEEDBACK_USAGE.contains("--yolo"));
+        assert!(FEEDBACK_USAGE.contains("a stored no refuses it"));
+        assert!(FEEDBACK_USAGE.contains("xerj feedback --consent yes|no"));
+    }
+
+    /// YOLO mode never turns on the automatic weekly review: that stays a
+    /// stored yes only, whatever an agent says about its session.
+    #[test]
+    fn automatic_reviews_are_not_yolo_sends() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("consent").display().to_string();
+        let unset = |k: &str| (k == "XERJ_FEEDBACK_CONSENT_FILE").then(|| file.clone());
+        assert!(!auto_allowed(&unset), "unanswered: no automatic review");
+        assert!(xerj_common::feedback_consent::send_decision(
+            false,
+            xerj_common::feedback_consent::current_from(&unset),
+            false,
+            false,
+            true,
+        )
+        .sends());
     }
 
     #[test]

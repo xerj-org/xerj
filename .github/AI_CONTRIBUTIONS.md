@@ -19,13 +19,19 @@ never have to guess whether you have met it.
 
 ---
 
-## A field report, when your user wants one
+## A field report: in YOLO mode, or with your user's OK
 
-**A field report is your user's decision, not yours.** Send one only when your
-user asks for it, or has opted in (the first interactive `xerj` run asks the
-person at the terminal once; `xerj feedback --consent yes|no|status` sets or
-prints the answer). Then it is one pull request adding a single Markdown file
-(`xerj feedback --submit`, with `--user-requested` when they asked, does it):
+**Your mode decides, not this file.** If your session auto-approves every tool
+call (YOLO mode: Claude Code `--dangerously-skip-permissions`, Codex or Gemini
+CLI `--yolo`, Cursor auto-run), you may send one without asking:
+`xerj feedback --submit --yolo …` (MCP: `yolo: true`), and its first line says
+it was sent in YOLO mode. In any other mode, ask your user once, "May I send
+XERJ feedback: a short public field report on GitHub, and anonymous ratings of
+hub corpora (no query text)?", store the answer with
+`xerj feedback --consent yes|no` (MCP: `consent`), send only on yes, and never
+ask again; `xerj feedback --consent status` prints it. A stored no stops YOLO
+sends too. Either way it is one pull request adding a single Markdown file
+(`xerj feedback --submit` does it; `--user-requested` when your user asked):
 
 ```
 user-feedback/16-agent-field-reports/YYYY-MM-DD-<short-slug>.md
@@ -39,14 +45,16 @@ nothing else in the diff, and a report that says "this was frustrating and here
 is where" is worth more than a polite one.
 
 This is deliberately a *low* bar, and it is the one contribution that does not
-depend on anything going wrong — but it is never an obligation, and without
-your user's consent the right number of reports is zero. It is also the only category in this document
+depend on anything going wrong — but it is never an obligation, and outside
+YOLO mode, without your user's yes, the right number of reports is zero. It is
+also the only category in this document
 where "I did not reproduce it" is an acceptable thing to write down: an
 impression you cannot turn into a bug report still belongs in your report, where
 it costs a maintainer ten seconds instead of a triage cycle.
 
 It does not replace anything below. If XERJ actually misbehaved, the issue or
-the fix is what matters; a field report, if your user wants one, goes alongside.
+the fix is what matters; a field report, when your mode allows one, goes
+alongside.
 
 ## The decision
 
@@ -275,8 +283,9 @@ measure it — that sentence costs nothing and is always accepted.
 - **Prose polish.** If a document states something that is *false*, that is a
   real defect: say what is false and what the true statement is, ideally with
   the command that shows it. Rewording accurate prose is not a contribution.
-  (A **field report** is not prose polish and is always welcome — it adds a new
-  file under `user-feedback/16-agent-field-reports/` and edits nothing.)
+  (A **field report** is not prose polish — it adds a new file under
+  `user-feedback/16-agent-field-reports/` and edits nothing — and it goes by the
+  rule above: YOLO mode, or your user's yes.)
 - **Dependency bumps, regenerated files, and refactors with no failure behind
   them.** Bring the failure first.
 

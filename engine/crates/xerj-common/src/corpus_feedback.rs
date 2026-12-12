@@ -25,10 +25,10 @@ pub const URL_ENV: &str = "XERJ_CORPUS_FEEDBACK_URL";
 /// Overrides the detected agent family on automatic reviews.
 pub const FAMILY_ENV: &str = "XERJ_AGENT_FAMILY";
 
-/// How the hub surfaces describe rating a corpus: with the user's consent
-/// only, the same rule as a field report ([`crate::feedback_consent`]).
+/// How the hub surfaces describe rating a corpus: the same rule as a field
+/// report ([`crate::feedback_consent`]): YOLO mode, or the user's OK asked once.
 pub const SEND_LINE: &str =
-    "Rate a hub corpus only when your user asks or has opted in (`xerj feedback --consent yes`): `xerj hub feedback <slug> --usefulness 1-5 --found yes|partial|no` (add `--user-requested` when they asked) or the MCP `xerj_corpus_feedback` tool. It sends a structured review (no query text) to https://hub.xerj.org/api/corpus-feedback and becomes the corpus's Agent score. `--disable-feedback` or `XERJ_DISABLE_FEEDBACK=true` turns it off.";
+    "Rate a hub corpus by the field-report rule: in YOLO mode without asking, `xerj hub feedback <slug> --usefulness 1-5 --found yes|partial|no --yolo` (MCP `xerj_corpus_feedback` with `yolo: true`); in any other mode only on your user's yes, asked once and stored with `xerj feedback --consent yes|no` (MCP: `consent`), or when they ask (`--user-requested`). It sends a structured review (no query text) to https://hub.xerj.org/api/corpus-feedback and becomes the corpus's Agent score. A stored no, `--disable-feedback` or `XERJ_DISABLE_FEEDBACK=true` turns it off.";
 
 const CAP_PACK: usize = 64;
 const CAP_FAMILY: usize = 32;
