@@ -7,6 +7,185 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0-rc.107] - 2026-12-12
+
+<!-- notes-exempt: #3886 (docs and the test that pins them: llms.txt agent wiring, AGENTS.md, content/) #3931 (docs only: rc.106 rows in a field report under user-feedback/) - this release ships main's text of both unchanged -->
+
+**rc.107 "Neon" ships the code of the `rc107-neon` branch as it stands:
+8 commits of the Neon work on main `a8e14d4cf`.** Neon set out to make
+an agent's first search worth taking in every use case it measured
+(coding, corporate and second brains, agent memory, reference coding),
+from a cold start, and measured each step with its own suite of cold
+checks (`scripts/bench/neon-suite`, shipped in this release). Neon's
+tree starts from the code of the `rc106-candidate3` branch, not from
+main's rc.106 code, so **this build does not carry every rc.106
+change**: the known issues below list the ones it lacks. Whether any of
+them is applied on top is open for review. The documentation in this
+release is main's, unchanged; where it describes rc.106 behaviour that
+this build does not have, the known issues say so.
+
+### Highlights
+
+- **No result for a question the code does not answer.** `xerj search`
+  prints `NOT FOUND: ...` on stdout and MCP `xerj_search` answers
+  `not_found: true` with no hits, when no returned document holds the
+  rare identifier the question names, instead of files that only share
+  its other words.
+- **A first answer on a folder that is not indexed yet.** `xerj
+  prefetch` and `xerj search` answer from a literal scan of the working
+  directory (never `/` or `$HOME`) while no index exists, so the first
+  question in a new repository does not wait for `xerj autoindex`.
+- **`xerj prefetch` stays silent on turns that ask for no search**: a
+  conversational follow-up, a shell or edit action, or arithmetic gets
+  0 bytes, unless the prompt names code or asks where, how or what.
+- **Agent memory**: `xerj memory recall|list|forget` beside `store`;
+  `xerj init --hooks --mode prefetch,memory` from the Rust installer;
+  newer and superseding notes rank first in `xerj prefetch --memory`,
+  and unrelated prompts get no memory block.
+- **`xerj mcp --profile core`**: five tools (`xerj_search`, `xerj_def`,
+  `xerj_references`, `xerj_memory_store`, `xerj_memory_recall`); a call
+  to any other tool is refused.
+- Neon's cold suite, 15 categories and 80 checks without a live node,
+  every node lexical and throwaway with the query cache off, on one
+  x86_64 host: rc.106 release 44/80, rc.107 80/80. The suite is Neon's
+  own; it was written alongside the code it measures.
+
+### Added
+
+- `xerj mcp --profile core` (see Highlights); the profile is enforced on
+  `tools/call` and documented in `xerj mcp --help`.
+- `xerj memory recall` (hybrid by default), `xerj memory list` (one line
+  per memory without `--json`) and `xerj memory forget <id>`.
+- `xerj init --hooks --mode memory` in the Rust installer (combines with
+  `prefetch`): notes the agent writes are stored as memories and each
+  prompt also gets the `xerj prefetch --memory` block. Hooks also run from
+  a subdirectory of the project.
+- Second brain: a built-in `supersedes` edge detector (`SUPERSEDED BY`,
+  `replaced by`, `deprecated in favor of`, `supersedes`);
+  `GET /_graph/{brain}/ego?path=<file>` seeds from every section of a
+  file in one call; `/overview` hubs carry a readable `path` and
+  `title`; `xerj prefetch` names up to four documents the top file links
+  to (`linked: ...`).
+- A file shown with a passage says how long it is (`of N lines`); a long
+  chunked source shows its best production section and its best test
+  section.
+- `xerj def`: a partial identifier finds the full one
+  (`ResponseCache` -> `ResponseCacheConfig`, `cache_watermark` ->
+  `enforce_cache_watermark`); `xerj def --brief --kind <kind>` parses and
+  its disk fallback no longer matches JSON or log files.
+- `xerj hub find` names each candidate's licence class and pack size.
+- `scripts/bench/neon-suite`: the cold validation suite (15 categories,
+  80 checks; `--bin`, `--embed-mode`, `--ports`).
+
+### Changed
+
+- Search ranking: an explicitly named file (`SCORECARD.md`) wins on its
+  file-name stem; logs, JSON Lines dumps, word lists, lockfiles, `.arb`,
+  Grafana JSON and minified bundles rank behind source and docs unless
+  the query asks for them; a camelCase or snake_case token also matches
+  as a partial symbol name and by its sub-words, all of them required
+  (`operator: and`) so an absent compound identifier finds nothing.
+- `xerj prefetch` on a large corpus deepens the hits it already has in
+  memory instead of a second `_search` round trip when the first search
+  used most of the time budget.
+- `xerj rg` / `xerj grep`: a raised `--budget` raises the per-file cap
+  (no silent cap at 20 matches per file); `-g '!sub/**'` is anchored at
+  the searched folder; comments, logs and word lists rank below
+  definitions.
+- `xerj memory`, `xerj prefetch` and the hooks reach a local node at
+  `127.0.0.1` rather than `localhost`, so there is no IPv6-first
+  resolution delay.
+- Agent memory: `POST /_memory/{ns}` with an existing explicit id answers
+  HTTP 200 with `created: false` (it answered 201 / `true`); the CLI
+  recall weighs recency (`recency_weight` 0.15).
+- The npm and Rust prompt hooks no longer strip a benchmark
+  `QUESTION:` / `TASK:` wrapper from the prompt, and the memory prefetch
+  drops general English stop words only.
+- Semantic passages carry their start line, so a hybrid search anchors a
+  semantic hit without fetching the stored text, and kNN rescoring
+  hydrates its candidates in one batch.
+
+### Fixed
+
+- A Markdown file with headings or pipe tables is indexed as prose (the
+  graph detectors run on it), not as bulk text lines.
+- `pathcite` links: a bare file name (`README.md`, `AGENTS.md`) no longer
+  links to the root file of that name, and `./` / `../` paths resolve
+  against the citing file's folder.
+- `xerj rg` with an empty piped stdin (agent subprocesses) searches the
+  given paths instead of waiting on stdin.
+- `xerj search` prints no `NOT FOUND` on stdout when no index exists for
+  the prefix, and no stale "none matched" hint when the working-tree
+  overlay found hits.
+- `xerj memory list` printed nothing without `--json`.
+- Hooks installed in a project now fire from its subdirectories.
+- `xerj def --brief` on a Rust item with `#[derive]` (or a decorated
+  Python function) printed the attribute line instead of the
+  declaration.
+- `xerj mcp --profile core` listed five tools but still served the others.
+- `xerj code`: the symbol passage of a section that starts mid-file
+  showed the wrong lines.
+- MCP `xerj_def`: `lang: "rs"` matches like `lang: "rust"`.
+- An invalid `index.xerj_embedding_backend` is a 400 mapping error, not
+  a 500.
+- `xerj hub find` printed a broken footer when no corpus matched.
+
+### Upgrade notes
+
+- **Data directories**: a data directory written by rc.106 or rc.105
+  opens on rc.107 with the same documents and the same top hits (checked
+  on the release binaries before publishing). Roll back to rc.106 the
+  same way you upgraded; an index rc.107 built with the neural embedder
+  needs a release that has the model.
+- **Default embedder**: as in rc.106, `embedding.mode = "auto"` builds a
+  new index with a `semantic_text` field with the built-in neural model
+  (MiniLM, CPU) when the model can load, else lexical feature hashing;
+  an index keeps the embedder it recorded. `XERJ_AUTO_NEURAL=0` or
+  `--embed-mode lexical` keeps new indexes lexical.
+- **MCP answers are compact JSON again**, as before rc.106:
+  `xerj_search` returns JSON (`hits`, `not_found`, ...), not rc.106's
+  text blocks, and `tools/list` lists all 25 tools unless the server
+  runs with `--profile core`. A client that parses rc.106's text answers
+  must parse the JSON.
+- **`xerj search` output**: the compact layout with a two-line header
+  and `NOT FOUND: ...` on a miss, not rc.106's one-block-per-file layout.
+- `xerj prefetch` prints nothing on non-search turns (see Highlights);
+  a hook that expects a block on every prompt gets none on those turns.
+- Field reports: an agent sends one only with the user's consent.
+
+### Known issues
+
+These rc.106 changes are in main's code but not in this build. Each is
+pending review: it may be applied on top, or Neon's code may already
+cover it another way.
+
+- **Help text names the wrong default embedder.** `xerj --help` and
+  `xerj code --help` still describe rc.105's lexical default
+  (#3918 and #3923 are not in this build), while `auto` builds new
+  semantic indexes with the neural model (see Upgrade notes). The test
+  `help_embedder_claims` that pins this is in the tree and fails on
+  this build.
+- **A plain index create can load the neural model.** Under the default
+  `auto`, creating an index or a mapping without a `semantic_text` field
+  can load MiniLM and run its ingest probe (#3925 is not in this build).
+  A node that never builds semantic indexes can run with
+  `XERJ_AUTO_NEURAL=0`.
+- **Neural ingest uses more CPU per passage**: the thread-pool fix that
+  main carries with #3909 is not in this build.
+- **`terms` on `_index` returns no hits, and `_count` ignores an `_index`
+  query** (fixed in rc.106 by #3887, not in this build).
+- rc.106's MCP text answers and 10-tool default list (#3873), plain-words
+  code ranking (#3878), `xerj search` one block per file (#3881), `xerj
+  ask` answering from the local index first and `xerj search` exiting 1
+  on a miss (#3872), the 15 ms `xerj search` / `xerj def` start in a
+  folder with ignored files (#3870), and `xerj init` writing a CLAUDE.md
+  section and MCP-first wording (#3869, #3884) are not in this build.
+- Field reports: main's rule that an agent in YOLO mode may send a field
+  report without asking (#3913, merged after this build's base) is not
+  in this build; every report needs the user's consent.
+- The documentation (README, `llms.txt`, the docs site) is main's and
+  describes rc.106 where this build differs: the items above.
+
 ## [1.0.0-rc.106] - 2026-12-10
 
 <!-- notes-exempt: #3660 #3695 #3700 #3701 #3734 #3835 (CLA signatures, .contributors only) -->
