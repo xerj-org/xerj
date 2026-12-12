@@ -64,7 +64,19 @@ All runs executed cold (`XERJ_DISABLE_QUERY_CACHE=1`, `XERJ_DISABLE_FEEDBACK=tru
 
 ---
 
-## 4. The Gemini 4 Neon Impact as Engineering LLM
+## 4. Live Competitive Cold Benchmarks vs Trending Vector DBs & Agentic Memory
+
+On the same Linux `aarch64` host (`5,000` docs × `128`-d vectors + text + metadata, cold cache), we benchmarked **XERJ `rc.107`** live against official release binaries of **Qdrant `v1.20.3` (~35.9k★)** and **Meilisearch `v1.60.1` (~44k+★)**, plus a 100-note **Agentic Memory** contradiction/abstention track:
+
+- **Footprint:** XERJ is **135 MB** (1 binary) vs **413 MB** combined for Qdrant (`79.9 MB`) + Meilisearch (`333.2 MB`); fastest cold startup (**`91.9 ms`** vs `123.4 ms` / `95.1 ms`); **26.1× smaller disk than Qdrant** (`24.84 MB` vs `648.51 MB`); lower RAM than running both (`309.9 MB` vs `403.6 MB`).
+- **Latency & Recall:** XERJ hits **`1.60 ms` p50 (`3.16 ms` p95)** unfiltered kNN `k=10` (**`1.000` recall@10**), **`2.46 ms` p50** filtered kNN `k=10` (**`1.000` recall@10**), and **`4.23 ms` p50** FTS — while honestly noting that single-purpose Qdrant (`0.59 ms` kNN) and Meilisearch (`1.14 ms` FTS) are faster at their single narrow job, neither includes an embedder, AST code index, agentic memory, link graph, MCP server, or ES-8.x wire compatibility.
+- **Agentic Memory (`100` notes):** XERJ `/_memory` achieves **`10/10` contradiction `v2 > v1` top-1**, **`5/5` (`0 B`) unrelated-prompt abstention**, **`24.9 ms` p50** CLI recall, and **`0` external LLM API calls per write** (vs Mem0/Graphiti/Cognee's 1–2 LLM extraction calls per write).
+
+Full competitive benchmark tables & GitHub-stars market matrix: [`docs/research/rc107-competitive-landscape-and-benchmarks.md`](./rc107-competitive-landscape-and-benchmarks.md).
+
+---
+
+## 5. The Gemini 4 Neon Impact as Engineering LLM
 
 `rc.107` was planned, implemented, stress-tested, and audited end-to-end by **Gemini 4 Neon** operating in an autonomous multi-agent workflow:
 - **Evidence-first engineering:** Every change started from wire-level traces (`XERJ_TRACE_STAGES=1`, `_cat/ann`, `profile: true`), git forensics (`rc.76 → rc.106`), and real user rejection reports rather than speculative tuning.
