@@ -53,7 +53,7 @@ a feature the branch added, found and fixed before any release had it.
 | Cold repository | `xerj rg PATTERN` with no path, from a subprocess whose stdin is an empty pipe, read the pipe instead of searching `.` | has it: exit 2, "rg without a path reads piped stdin" (or no hits when a real `rg` is on `PATH`) | `subprocess.run(["xerj", "rg", "PATTERN"], input="")` in a folder that contains `PATTERN` | fixed [R] (`tinygrep.rs` checks `FIONREAD` on FIFOs) |
 | Cold repository | `xerj def --brief` printed a Rust struct's `#[derive]` line; compact `xerj search` reported the struct two lines late | has it: `src/cache.rs:5 struct #[derive(Debug, Clone)]`; `src/cache.rs:7 [struct] (also :5)` | a struct with two attribute lines, `xerj def --brief <Struct>`, `xerj search <Struct>` | fixed [R] (`tiny.rs` skips leading `#[...]` / `@...` lines) |
 | Cold repository | `xerj search` with no index printed `NOT FOUND` on stdout while stderr said no index existed | new in rc.107: rc.106 has no `NOT FOUND` line | `xerj search <absent>` against a node with no index | fixed before release |
-| Reference coding | a question no pack covers listed the nearest packs and said `ask one with xerj_hub_ask`; MCP `xerj_hub_find` text had no licence class or pack size | has it | `xerj hub find "lattice quantum chromodynamics gauge field monte carlo"`, and the MCP tool | fixed [R]: the footer names `xerj autoindex`; the text shows licence class and size |
+| Reference coding | a question no pack covers listed the nearest packs and ended `routing: no_corpus; ask one with xerj_hub_ask {question, corpus}`; MCP `xerj_hub_find` text had no licence class or pack size | has it | `xerj hub find "lattice quantum chromodynamics gauge field monte carlo"`, and the MCP tool | fixed [R]: the footer names `xerj autoindex`; the text shows licence class and size |
 | MCP only | `--profile core` filtered `tools/list` but `tools/call` still ran every tool; the flag was missing from `xerj mcp --help` | new in rc.107: rc.106 has `--tools`, no `--profile` | `tools/call` of a non-core tool under `--profile core` | fixed before release [R: only if the release keeps `--profile core`] |
 | Second brain | a `.md` file containing a pipe table was indexed as `txt-lines` (`text`, not `body`), so the link detectors skipped it | has it: `ax_format: txt-lines` | `xerj autoindex` a folder with a Markdown policy that has a table | fixed [R]: Markdown with headings or tables stays `txt-prose` |
 | Agent memory | `xerj memory list` printed nothing without `--json` | new in rc.107: rc.106 has only `xerj memory store` | `xerj memory list <ns>` | fixed before release |
@@ -92,9 +92,10 @@ Each item stays only if the release binary has it [R]:
 - `xerj init --hooks --mode prefetch,memory` installs prompt-time search and
   memory recall with no Node dependency.
 - Second brain: `GET /_graph/{brain}/ego?path=` aggregates every section of a
-  file; `/overview` names the embedder the brain was built with and shows
-  readable paths; no false `pathcite` edges to root files such as
-  `AGENTS.md`.
+  file; `/overview` names the embedder the brain was built with (rc.106's
+  `embedder_id` reports `lexical-feature-hash` for an `auto` node with no
+  embedding endpoint, even when its indexes are neural) and shows readable paths; no false `pathcite` edges to root files
+  such as `AGENTS.md`.
 - The CLI's local-node default is `http://127.0.0.1:<port>` (rc.106:
   `http://localhost:<port>`), so Windows does not try `::1` first. A user
   reported about a second per CLI call from that; it was not measured here,
