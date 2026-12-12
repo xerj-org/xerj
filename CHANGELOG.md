@@ -133,11 +133,13 @@ this build does not have, the known issues say so.
 
 ### Upgrade notes
 
-- **Data directories**: a data directory written by rc.106 or rc.105
-  opens on rc.107 with the same documents and the same top hits (checked
-  on the release binaries before publishing). Roll back to rc.106 the
-  same way you upgraded; an index rc.107 built with the neural embedder
-  needs a release that has the model.
+- **Data directories**: a data directory written by rc.106 (keyword
+  indexes and a neural `semantic_text` index) or by rc.105 (lexical)
+  opens on rc.107 with the same counts and the same top hits, and after
+  rc.107 writes to it, the release that wrote it opens it again with the
+  same results (checked on the release binaries: x86_64 lexical, and
+  aarch64 with the neural model). rc.106's note on neural indexes under
+  rc.105 or `XERJ_AUTO_NEURAL=0` was not re-measured for rc.107.
 - **Default embedder**: as in rc.106, `embedding.mode = "auto"` builds a
   new index with a `semantic_text` field with the built-in neural model
   (MiniLM, CPU) when the model can load, else lexical feature hashing;
