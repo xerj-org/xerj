@@ -57034,10 +57034,7 @@ fn lenient_typed_leaf(
             }
             spelled(spellings)
         }
-        // A boolean keeps the exact `term`: in the memtable a
-        // `constant_score` over `match` on a boolean field matches nothing
-        // (a separate defect), so the spelled form would change hits at
-        // `_flush`.
+        // A boolean has only two exact spellings, independent of the analyzer.
         FieldType::Boolean => match text {
             "true" | "false" => Some(QueryNode::Term {
                 field: path.to_string(),
@@ -57773,7 +57770,26 @@ fn rewrite_keyword_full_text_to_term(q: &QueryNode, schema: &Schema) -> QueryNod
     if let Some(expanded) = expand_field_pattern_clause(q, schema) {
         return rewrite_keyword_full_text_to_term(&expanded, schema);
     }
+    let invalid_boolean = |field: &str, query: &str| {
+        query.parse::<bool>().is_err() && field_is_boolean(schema, field)
+    };
     match q {
+        // Dynamic fields and lowered `query_string` clauses can bypass the
+        // API's boolean rewrite (#3487). Reject invalid lenient values before
+        // text analysis turns "TRUE" or "not false" into a boolean hit.
+        // Strict clauses still go through `mistyped_term_value` for the 400.
+        QueryNode::Match {
+            field,
+            query,
+            lenient: true,
+            ..
+        }
+        | QueryNode::MatchPhrase {
+            field,
+            query,
+            lenient: true,
+            ..
+        } if invalid_boolean(field, query) => QueryNode::MatchNone,
         QueryNode::Match {
             field,
             query,
@@ -57812,19 +57828,27 @@ fn rewrite_keyword_full_text_to_term(q: &QueryNode, schema: &Schema) -> QueryNod
             query,
             boost,
             match_type,
+            lenient,
             ..
-        } if fields
-            .iter()
-            .any(|f| is_keyword_field(schema, parse_field_boost(f).0)) =>
+        } if fields.iter().any(|f| {
+            let name = parse_field_boost(f).0;
+            is_keyword_field(schema, name) || (*lenient && invalid_boolean(name, query))
+        }) =>
         {
             // A multi_match field spec may carry a `^boost` suffix ("tags^2");
             // strip it before consulting the mapping (otherwise a boosted
             // keyword field escapes the rewrite and keeps flipping at flush),
             // and fold that field boost into the rewritten keyword `Term`.
+            // Leniency applies per field. Keep matching text and keyword
+            // siblings, but never turn an all-rejected list into "all fields".
             let (kw, text): (Vec<String>, Vec<String>) = fields
                 .iter()
+                .filter(|f| !*lenient || !invalid_boolean(parse_field_boost(f).0, query))
                 .cloned()
                 .partition(|f| is_keyword_field(schema, parse_field_boost(f).0));
+            if kw.is_empty() && text.is_empty() {
+                return QueryNode::MatchNone;
+            }
             let mut should: Vec<QueryNode> = kw
                 .into_iter()
                 .map(|f| {

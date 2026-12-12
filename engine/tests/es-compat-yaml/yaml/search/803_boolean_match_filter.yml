@@ -1,0 +1,99 @@
+# #3487: a dynamically mapped boolean can reach the engine as a match
+# instead of a term. Neither filtering nor flushing should change its value.
+setup:
+  - do:
+      indices.create:
+        index: bool_filter
+  - do:
+      bulk:
+        refresh: true
+        body:
+          - '{"index": {"_index": "bool_filter", "_id": "1"}}'
+          - '{"active": true}'
+          - '{"index": {"_index": "bool_filter", "_id": "2"}}'
+          - '{"active": false}'
+          - '{"index": {"_index": "bool_filter", "_id": "3"}}'
+          - '{"active": true}'
+
+---
+"boolean match filters are exact before and after flush":
+  - do:
+      search:
+        index: bool_filter
+        body: { query: { constant_score: { filter: { match: { active: true } } } } }
+  - match: { hits.total.value: 2 }
+  - do:
+      count:
+        index: bool_filter
+        body: { query: { bool: { filter: [ { match: { active: "false" } } ] } } }
+  - match: { count: 1 }
+  - do:
+      search:
+        index: bool_filter
+        body: { query: { constant_score: { filter: { match: { active: { query: "TRUE", lenient: true } } } } } }
+  - match: { hits.total.value: 0 }
+  - do:
+      search:
+        index: bool_filter
+        body: { query: { query_string: { query: 'active:"TRUE"', lenient: true } } }
+  - match: { hits.total.value: 0 }
+  - do:
+      count:
+        index: bool_filter
+        body: { query: { constant_score: { filter: { query_string: { query: 'active:"FALSE"', lenient: true } } } } }
+  - match: { count: 0 }
+  - do:
+      search:
+        index: bool_filter
+        body: { query: { constant_score: { filter: { query_string: { query: 'active:"true"', lenient: true } } } } }
+  - match: { hits.total.value: 2 }
+  - do:
+      count:
+        index: bool_filter
+        body: { query: { query_string: { query: 'active:"false"', lenient: true } } }
+  - match: { count: 1 }
+
+  - do:
+      indices.flush:
+        index: bool_filter
+  - do:
+      search:
+        index: bool_filter
+        body: { query: { constant_score: { filter: { match: { active: true } } } } }
+  - match: { hits.total.value: 2 }
+  - do:
+      count:
+        index: bool_filter
+        body: { query: { bool: { filter: [ { match: { active: "false" } } ] } } }
+  - match: { count: 1 }
+  - do:
+      search:
+        index: bool_filter
+        body: { query: { constant_score: { filter: { match: { active: { query: "TRUE", lenient: true } } } } } }
+  - match: { hits.total.value: 0 }
+  - do:
+      search:
+        index: bool_filter
+        body: { query: { query_string: { query: 'active:"TRUE"', lenient: true } } }
+  - match: { hits.total.value: 0 }
+  - do:
+      count:
+        index: bool_filter
+        body: { query: { constant_score: { filter: { query_string: { query: 'active:"FALSE"', lenient: true } } } } }
+  - match: { count: 0 }
+  - do:
+      search:
+        index: bool_filter
+        body: { query: { constant_score: { filter: { query_string: { query: 'active:"true"', lenient: true } } } } }
+  - match: { hits.total.value: 2 }
+  - do:
+      count:
+        index: bool_filter
+        body: { query: { query_string: { query: 'active:"false"', lenient: true } } }
+  - match: { count: 1 }
+  - do:
+      catch: bad_request
+      count:
+        index: bool_filter
+        body: { query: { bool: { filter: [ { match: { active: "TRUE" } } ] } } }
+  - match: { status: 400 }

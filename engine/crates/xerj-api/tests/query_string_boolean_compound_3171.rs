@@ -125,6 +125,141 @@ async fn hits(app: &axum::Router, path: &str, query: &Value) -> (StatusCode, Val
     (st, got)
 }
 
+/// #3487: filters can take the stored-document scan before the first flush.
+/// Exercise both that path and the exact-value rewrite for explicit mappings.
+#[test]
+fn boolean_match_filters_across_flush() {
+    check_boolean_filters(vec![
+        (json!(true), 2),
+        (json!("true"), 2),
+        (json!({"query": "true"}), 2),
+        (json!(false), 1),
+        (json!("false"), 1),
+    ]);
+}
+
+#[test]
+fn lenient_boolean_filters_require_exact_values() {
+    check_boolean_filters(vec![
+        (json!({"query": "abc", "lenient": true}), 0),
+        (json!({"query": "TRUE", "lenient": true}), 0),
+        (json!({"query": "not false", "lenient": true}), 0),
+    ]);
+}
+
+fn check_boolean_filters(cases: Vec<(Value, u64)>) {
+    let mut queries = Vec::new();
+    for (value, want) in cases {
+        let clause = json!({"match": {"active": value}});
+        queries.push((json!({"constant_score": {"filter": clause}}), want));
+        queries.push((json!({"bool": {"filter": [clause]}}), want));
+    }
+    check_boolean_queries(queries);
+}
+
+/// Quoted query_string clauses lower to MatchPhrase, not Match (#3487).
+#[test]
+fn lenient_quoted_boolean_queries_require_exact_values() {
+    let mut cases = Vec::new();
+    for (value, want) in [
+        ("TRUE", 0),
+        ("FALSE", 0),
+        ("not false", 0),
+        ("true", 2),
+        ("false", 1),
+    ] {
+        let clause = json!({"query_string": {
+            "query": format!(r#"active:"{value}""#), "lenient": true
+        }});
+        let filtered = json!({"constant_score": {"filter": clause}});
+        cases.push((clause, want));
+        cases.push((filtered, want));
+    }
+    check_boolean_queries(cases);
+}
+
+#[test]
+fn lenient_multi_match_skips_invalid_boolean_fields() {
+    check_boolean_queries(vec![
+        (
+            json!({"multi_match": {"query": "TRUE", "fields": ["active"], "lenient": true}}),
+            0,
+        ),
+        (
+            json!({"multi_match": {"query": "FALSE", "fields": ["active^2"], "lenient": true}}),
+            0,
+        ),
+        // Only the inactive document contains "true" in its text field.
+        (
+            json!({"multi_match": {"query": "TRUE", "fields": ["active^2", "note"], "lenient": true}}),
+            1,
+        ),
+        (
+            json!({"multi_match": {"query": "true", "fields": ["active"], "lenient": true}}),
+            2,
+        ),
+    ]);
+}
+
+fn check_boolean_queries(cases: Vec<(Value, u64)>) {
+    let rt = tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(2)
+        .thread_stack_size(4 * 1024 * 1024)
+        .enable_all()
+        .build()
+        .unwrap();
+    rt.block_on(rt.spawn(async move {
+        let (app, _dir) = app().await;
+        for (index, mapping) in [
+            ("dynamic", json!({})),
+            (
+                "mapped",
+                json!({"mappings": {"properties": {"active": {"type": "boolean"}}}}),
+            ),
+        ] {
+            let (st, body) = send(
+                &app,
+                "PUT",
+                &format!("/{index}"),
+                "application/json",
+                mapping.to_string(),
+            )
+            .await;
+            assert_eq!(st, StatusCode::OK, "create {index}: {body}");
+            for (id, active) in [true, false, true].into_iter().enumerate() {
+                let path = format!("/{index}/_doc/{id}");
+                let (st, body) = send(
+                    &app,
+                    "PUT",
+                    &path,
+                    "application/json",
+                    json!({"active": active, "note": if active { "other" } else { "true" }})
+                        .to_string(),
+                )
+                .await;
+                assert_eq!(st, StatusCode::CREATED, "{path}: {body}");
+            }
+            for phase in ["before", "after"] {
+                if phase == "after" {
+                    let path = format!("/{index}/_flush");
+                    let (st, body) =
+                        send(&app, "POST", &path, "application/json", String::new()).await;
+                    assert_eq!(st, StatusCode::OK, "{path}: {body}");
+                }
+                for (query, want) in &cases {
+                    for endpoint in ["_search", "_count"] {
+                        let path = format!("/{index}/{endpoint}");
+                        let (st, got) = hits(&app, &path, query).await;
+                        assert_eq!(st, StatusCode::OK, "{phase} flush: {path} {query}");
+                        assert_eq!(got, json!(*want), "{phase} flush: {path} {query}");
+                    }
+                }
+            }
+        }
+    }))
+    .unwrap();
+}
+
 /// The reported cases: a lone boolean clause works, but AND / NOT / OR
 /// combinations return the wrong count. Checked twice: once with the docs
 /// memtable-resident (stored-doc scan path) and once after `_flush`
@@ -138,6 +273,15 @@ async fn boolean_field_combines_in_query_string() {
         (
             json!({"query_string": {"query": "tag:red AND active:false"}}),
             41,
+        ),
+        // The parser lowers this to a lenient match after the API rewrite.
+        (
+            json!({"query_string": {"query": "tag:red AND active:TRUE", "lenient": true}}),
+            0,
+        ),
+        (
+            json!({"multi_match": {"query": "red", "fields": ["active", "tag^2"], "lenient": true}}),
+            77,
         ),
         (json!({"query_string": {"query": "NOT active:true"}}), 163),
         (
@@ -207,10 +351,16 @@ async fn numeric_lenient_and_other_fields_unchanged() {
     // Without `lenient`, a value that is not a boolean is a 400, as
     // in ES (#3511): the rewrite leaves it a `match` and the strict
     // typed-value check refuses it, on both endpoints.
-    let strict = json!({"match": {"active": "abc"}});
-    for path in ["/p/_count", "/p/_search"] {
-        let (st, _got) = hits(&app, path, &strict).await;
-        assert_eq!(st, StatusCode::BAD_REQUEST, "{path} {strict}");
+    for strict in [
+        json!({"match": {"active": "abc"}}),
+        json!({"query_string": {"query": r#"active:"TRUE""#, "lenient": false}}),
+        // The direct match_phrase DSL is always strict.
+        json!({"match_phrase": {"active": {"query": "TRUE", "slop": 1}}}),
+    ] {
+        for path in ["/p/_count", "/p/_search"] {
+            let (st, _got) = hits(&app, path, &strict).await;
+            assert_eq!(st, StatusCode::BAD_REQUEST, "{path} {strict}");
+        }
     }
 }
 
