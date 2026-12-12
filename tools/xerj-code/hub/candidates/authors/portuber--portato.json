@@ -2,7 +2,7 @@
  "corpus": "portuber--portato",
  "cloned_at": null,
  "status": "draft",
- "shelf": "WEB",
+ "shelf": "AI",
  "domain": "an agent working on bubbletea, cli, devtools queries this for how portuber/portato implements it: SSH port-forwarding manager with a TUI \u2014 toggle local, remote and SOCKS5 tunnels from one screen. Single Go binary, background daemon, autos (selected work: internal/forward, internal/config, internal/tui)",
  "repos": [
   {
