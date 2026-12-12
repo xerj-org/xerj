@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on C# queries this for how axufuris/VoraMediaServer implements it: Vora Media Server backend system, Admin Interface, and Client Web Interface (selected work: tests, src/Vora.Web, src/Vora.Application)",
+ "domain": "an agent working on docker, dotnet, dvr queries this for how axufuris/VoraMediaServer implements it: Vora Media Server: a free, self-hosted media server for movies, TV, music, podcasts, internet radio and live TV (IPTV, HDHomeRun, DVR), with (selected work: tests, src/Vora.Web, src/Vora.Application)",
  "repos": [
   {
    "repo": "VoraMediaServer",

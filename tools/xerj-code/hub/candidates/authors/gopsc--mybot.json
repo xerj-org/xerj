@@ -2,8 +2,8 @@
  "corpus": "gopsc--mybot",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on python3, raspberry-pi, robot queries this for how gopsc/mybot implements it: gopsc/mybot (Python) (selected work: tests, pymybot, the project root)",
+ "shelf": "AI",
+ "domain": "an agent working on python3, raspberry-pi, robot queries this for how gopsc/mybot implements it: pymybot is an open-source Python toolkit for building robots. Write motion scripts, plug in an AI agent, and test everything in a 3D sim bef (selected work: tests, pymybot, the project root)",
  "repos": [
   {
    "repo": "mybot",
