@@ -70,7 +70,7 @@ On the same Linux `aarch64` host (`5,000` docs × `128`-d vectors + text + metad
 
 - **Footprint:** XERJ is **135 MB** (1 binary) vs **413 MB** combined for Qdrant (`79.9 MB`) + Meilisearch (`333.2 MB`); fastest cold startup (**`91.9 ms`** vs `123.4 ms` / `95.1 ms`); **26.1× smaller disk than Qdrant** (`24.84 MB` vs `648.51 MB`); lower RAM than running both (`309.9 MB` vs `403.6 MB`).
 - **Latency & Recall:** XERJ hits **`1.60 ms` p50 (`3.16 ms` p95)** unfiltered kNN `k=10` (**`1.000` recall@10**), **`2.46 ms` p50** filtered kNN `k=10` (**`1.000` recall@10**), and **`4.23 ms` p50** FTS — while honestly noting that single-purpose Qdrant (`0.59 ms` kNN) and Meilisearch (`1.14 ms` FTS) are faster at their single narrow job, neither includes an embedder, AST code index, agentic memory, link graph, MCP server, or ES-8.x wire compatibility.
-- **Agentic Memory (`100` notes):** XERJ `/_memory` achieves **`10/10` contradiction `v2 > v1` top-1**, **`5/5` (`0 B`) unrelated-prompt abstention**, **`24.9 ms` p50** CLI recall, and **`0` external LLM API calls per write** (vs Mem0/Graphiti/Cognee's 1–2 LLM extraction calls per write).
+- **Agentic Memory & Facts / GraphRAG (`100` notes):** XERJ `/_memory` achieves **`10/10` contradiction `v2 > v1` top-1**, **`5/5` (`0 B`) unrelated-prompt abstention**, **`24.9 ms` p50** CLI recall, and **`0` external LLM API calls per write** (vs **Mem0 ~70.4k★**, **Cognee ~33.9k★**, **Graphiti/Zep ~33.5k★**, and graph-backed facts DBs like **FalkorDB ~10.5k+★** which require external LLM extraction pipelines and separate graph/vector/FTS/MCP services).
 
 Full competitive benchmark tables & GitHub-stars market matrix: [`docs/research/rc107-competitive-landscape-and-benchmarks.md`](./rc107-competitive-landscape-and-benchmarks.md).
 
