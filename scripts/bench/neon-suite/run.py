@@ -39,6 +39,9 @@ from cats import (  # noqa: E402
     cat10_incremental_pr_drift,
     cat11_jsonl_logs_and_rag,
     cat12_reference_coding,
+    cat13_greenfield_multisession,
+    cat14_security_audit_taint,
+    cat15_harness_modern_patterns,
 )
 from common import run_cli  # noqa: E402
 
@@ -55,6 +58,9 @@ CATEGORIES = [
     ("incremental_pr_drift", cat10_incremental_pr_drift),
     ("jsonl_logs_and_rag", cat11_jsonl_logs_and_rag),
     ("reference_coding", cat12_reference_coding),
+    ("greenfield_multisession", cat13_greenfield_multisession),
+    ("security_audit_taint", cat14_security_audit_taint),
+    ("harness_modern_patterns", cat15_harness_modern_patterns),
 ]
 
 

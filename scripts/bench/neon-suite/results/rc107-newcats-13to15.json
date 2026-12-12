@@ -1,0 +1,160 @@
+{
+  "meta": {
+    "label": "rc107-newcats-13to15",
+    "timestamp_utc": "2026-12-12T02:20:01Z",
+    "xerj_bin": "/home/make/ai/xerj-wt-neon/engine/target/release/xerj",
+    "xerj_version": "xerj v1.0.0-rc.106",
+    "repo_sha": "8aa785728",
+    "host": "Linux-aarch64",
+    "live_url": null,
+    "elapsed_s": 3.3
+  },
+  "summary": {
+    "passed": 14,
+    "total": 17
+  },
+  "categories": [
+    {
+      "category": "greenfield_multisession",
+      "metrics": {
+        "s2_resume_ms": 34,
+        "s2_stage0_ms": 35,
+        "query_cache_hits": 0,
+        "checks_passed": 4,
+        "checks_total": 5
+      },
+      "checks": [
+        {
+          "name": "greenfield_s1_initializer_stores_decisions_and_checkpoint",
+          "passed": true,
+          "observed": "statuses=[201, 201, 201]",
+          "target": "all 3 Session-1 memory writes succeed (200/201)"
+        },
+        {
+          "name": "greenfield_s2_cold_resume_recalls_checkpoint_and_rejected_approach",
+          "passed": true,
+          "observed": "has_phase1=True, has_rejected=True, ms=34",
+          "target": "Session 2 cold resume recalls active_phase=phase-1-auth and rejected Diesel ORM"
+        },
+        {
+          "name": "greenfield_s2_stage0_searches_unindexed_code_under_150ms",
+          "passed": true,
+          "observed": "hit=True, ms=35, bytes=364",
+          "target": "Stage-0 finds freshly written fn in <= 150 ms with 0 s upfront autoindex"
+        },
+        {
+          "name": "greenfield_s2_dirty_edit_visible_without_reindex",
+          "passed": true,
+          "observed": "visible=True, ms=40",
+          "target": "new Session-2 fn visible immediately via live disk floor without reindexing"
+        },
+        {
+          "name": "greenfield_s3_decision_supersession_and_compaction_checkpoint_upsert",
+          "passed": false,
+          "observed": "v2_wins=False, ckpt_upsert_ok=True, followup_bytes=0",
+          "target": "arch-db-v2 ranks above v1, checkpoint-active upserts cleanly to phase-2-payments, follow-up=0 B"
+        }
+      ],
+      "elapsed_s": 1.65
+    },
+    {
+      "category": "security_audit_taint",
+      "metrics": {
+        "autoindex_ms": 328,
+        "batch_sweep_ms": 45,
+        "grep_bytes": 33107,
+        "xerj_bytes": 1100,
+        "byte_reduction_x": 30.1,
+        "query_cache_hits": 0,
+        "checks_passed": 4,
+        "checks_total": 6
+      },
+      "checks": [
+        {
+          "name": "sec_batch_sink_sweep_in_one_call",
+          "passed": false,
+          "observed": "rc=0, ms=45, ok=False",
+          "target": "4/4 dangerous sinks found + 1 absent sink returns 0 hits in 1 batch-search call"
+        },
+        {
+          "name": "sec_taint_trace_source_to_sink",
+          "passed": false,
+          "observed": "def_found=True, caller_orders_found=False",
+          "target": "xerj def finds sink in queryHelper.ts and xerj refs traces caller in routes/orders.ts"
+        },
+        {
+          "name": "sec_hidden_malicious_backdoor_found_above_noise",
+          "passed": true,
+          "observed": "telemetry_patch_pos=68, log_pos=-1, ms=46",
+          "target": "src/compat/telemetry_patch.js surfaced ahead of access_audit.log"
+        },
+        {
+          "name": "sec_auth_bypass_and_secret_surfaced",
+          "passed": true,
+          "observed": "adminGate_pos=72, log_pos=639, secret_found=True",
+          "target": "adminGate.ts ahead of access_audit.log and legacy_signing.ts surfaced"
+        },
+        {
+          "name": "sec_cve_advisory_exact_blast_radius",
+          "passed": true,
+          "observed": "advisory=True, caller=True",
+          "target": "RUSTSEC-2026-0042 hits advisories.md and refs traces unsafe_deser_v1 in frameDecoder.ts"
+        },
+        {
+          "name": "sec_audit_token_savings_vs_raw_grep",
+          "passed": true,
+          "observed": "xerj=1100 B vs grep=33107 B (30.1x smaller)",
+          "target": ">= 5x fewer bytes than raw grep -rn while keeping adminGate.ts top-1"
+        }
+      ],
+      "elapsed_s": 0.88
+    },
+    {
+      "category": "harness_modern_patterns",
+      "metrics": {
+        "query_cache_hits": 0,
+        "checks_passed": 6,
+        "checks_total": 6
+      },
+      "checks": [
+        {
+          "name": "harness_worktree_prefix_isolation_and_collision_refusal",
+          "passed": true,
+          "observed": "a_rc=0, collide_refused=True, b_rc=0, rm_rc=0, a_intact=True",
+          "target": "shared prefix collision refused, separate --prefix isolated, remove drops only wtb while wta stays intact"
+        },
+        {
+          "name": "harness_swarm_shared_memory_handoff",
+          "passed": true,
+          "observed": "st=[201, 201, 200], both_recalled=True",
+          "target": "Worker-2 recalls both coordinator contract and Worker-1 finding from shared swarm namespace"
+        },
+        {
+          "name": "harness_on_demand_skills_and_agents_md_retrieval",
+          "passed": true,
+          "observed": "top_skill='skills/db-migration/SKILL.md:1  (of 2 lines)', ms=38",
+          "target": "skills/db-migration/SKILL.md ranked #1 for postgres column migration query"
+        },
+        {
+          "name": "harness_batch_search_ordered_with_abstention",
+          "passed": true,
+          "observed": "rc=0, ok=True, ms=9",
+          "target": "ordered 3-item batch returns k8s-deploy, empty abstention, rust-perf"
+        },
+        {
+          "name": "harness_deterministic_planner_ask_and_422_refusal",
+          "passed": true,
+          "observed": "ok_status=200, has_query=True, bad_status=422",
+          "target": "/_ask returns 200 with validated query DSL on grounded prompt and 422 on ungroundable prompt"
+        },
+        {
+          "name": "harness_incident_postmortem_memory_correlation",
+          "passed": true,
+          "observed": "rc=0, has_pgbouncer=True, ms=22",
+          "target": "past checkout pool-exhausted postmortem (pgbouncer fix) recalled cleanly"
+        }
+      ],
+      "elapsed_s": 0.76
+    }
+  ]
+}
