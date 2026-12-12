@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on gh-extension queries this for how bradtaniguchi/gh-pr-pro implements it: Github CLI extension to provide extensive pull request metrics, extensive filtering, with built in caching, with csv/json/text output (selected work: pkg/metrics, pkg/cache, pkg/cmd)",
+ "domain": "an agent working on gh-extension, analytics, cli queries this for how bradtaniguchi/gh-pr-pro implements it: GitHub CLI extension for local PR analytics \u2014 merge & review cycle times, CI failure rates, rework, reviewer workload, and local caching (selected work: pkg/metrics, pkg/cache, pkg/cmd)",
  "repos": [
   {
    "repo": "gh-pr-pro",

@@ -8,15 +8,15 @@
   {
    "repo": "healthcare-agents",
    "url": "https://github.com/ajhcs/healthcare-agents",
-   "sha": "777a74f52a5dbfd9431e07c963a84b4707e905d9",
-   "licence": "Apache-2.0 (LICENSE file at pin 777a74f52a5d, GitHub licence API 2026-11-19)",
+   "sha": "9d9ab1db1a35e3acba4c044548a1c485ed5f7721",
+   "licence": "Apache-2.0 (LICENSE file at pin 9d9ab1db1a35, GitHub licence API 2026-12-12)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-10T23:53Z",
     "consent_receipt": "fb919deeafe7",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-10T23:53Z (receipt fb919deeafe7); pinned to the default-branch head. LICENSE file at pin 777a74f52a5d detected as Apache-2.0 by the GitHub licence API on 2026-11-19; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-10T23:53Z (receipt fb919deeafe7); pinned to the default-branch head. LICENSE file at pin 9d9ab1db1a35 detected as Apache-2.0 by the GitHub licence API on 2026-12-12; used under that licence with attribution."
    }
   }
  ]

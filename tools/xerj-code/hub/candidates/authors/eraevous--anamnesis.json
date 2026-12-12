@@ -8,15 +8,15 @@
   {
    "repo": "Anamnesis",
    "url": "https://github.com/eraevous/Anamnesis",
-   "sha": "1107e1c189b5f34c8c6a404a02e428ef816dc0b0",
-   "licence": "author's permission (LICENSE at pin 1107e1c189b5: NONE; repository: none)",
+   "sha": "06596c1dc6940dd7f8da7cc576c16c466a2a92c1",
+   "licence": "author's permission (LICENSE at pin 06596c1dc694: NONE; repository: none)",
    "review": {
     "spdx": "NONE",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-12T17:12Z",
     "consent_receipt": "0df17be8ce6a",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-12T17:12Z (receipt 0df17be8ce6a); pinned to the default-branch head. LICENSE at pin 1107e1c189b5: NONE (repository: none); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-12T17:12Z (receipt 0df17be8ce6a); pinned to the default-branch head. LICENSE at pin 06596c1dc694: NONE (repository: none); used with the author's permission, with attribution."
    }
   }
  ]

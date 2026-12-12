@@ -8,15 +8,15 @@
   {
    "repo": "GLD.SerializerBenchmark",
    "url": "https://github.com/leo-gan/GLD.SerializerBenchmark",
-   "sha": "4488b3674f66b52a7111488ef9ba40c25b3c170d",
-   "licence": "MIT (LICENSE file at pin 4488b3674f66, GitHub licence API 2026-12-11)",
+   "sha": "3baff480b2c7787eb6fc5c837f6ddd9a74118cdd",
+   "licence": "MIT (LICENSE file at pin 3baff480b2c7, GitHub licence API 2026-12-12)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-05T23:52Z",
     "consent_receipt": "5a5386deb175",
-    "note": "Inclusion consented by the commit author by email at 2026-10-05T23:52Z (receipt 5a5386deb175); selected commit 4488b3674f66: \"Score new serializers and require the compliance rerun (#340)\". LICENSE file at pin 4488b3674f66 detected as MIT by the GitHub licence API on 2026-12-11; used under that licence with attribution."
+    "note": "Inclusion consented by the commit author by email at 2026-10-05T23:52Z (receipt 5a5386deb175); selected commit 3baff480b2c7: \"Deduplicate the serializer catalog (#341)\". LICENSE file at pin 3baff480b2c7 detected as MIT by the GitHub licence API on 2026-12-12; used under that licence with attribution."
    }
   }
  ]
