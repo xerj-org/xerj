@@ -8,15 +8,15 @@
   {
    "repo": "rk-bench",
    "url": "https://github.com/anguoyang/rk-bench",
-   "sha": "51dba1c905a938a28cf93049adfd8b50623ba5ba",
-   "licence": "Apache-2.0 (LICENSE file at pin 51dba1c905a9, GitHub licence API 2026-12-11)",
+   "sha": "2f7589650add694710d01e4fa8d82f8d2ff7d4d0",
+   "licence": "Apache-2.0 (LICENSE file at pin 2f7589650add, GitHub licence API 2026-12-12)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-05T11:45Z",
     "consent_receipt": "e71b805e27b9",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-05T11:45Z (receipt e71b805e27b9); pinned to the default-branch head. LICENSE file at pin 51dba1c905a9 detected as Apache-2.0 by the GitHub licence API on 2026-12-11; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-05T11:45Z (receipt e71b805e27b9); pinned to the default-branch head. LICENSE file at pin 2f7589650add detected as Apache-2.0 by the GitHub licence API on 2026-12-12; used under that licence with attribution."
    }
   }
  ]

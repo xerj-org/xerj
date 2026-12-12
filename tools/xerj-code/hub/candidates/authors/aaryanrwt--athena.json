@@ -8,15 +8,15 @@
   {
    "repo": "athena",
    "url": "https://github.com/aaryanrwt/athena",
-   "sha": "e09f8e52d6ad97926bbe5c2c18a8132d8fbd574e",
-   "licence": "Apache-2.0 (LICENSE file at pin e09f8e52d6ad, GitHub licence API 2026-12-12)",
+   "sha": "377fd41669f8e9b20a3d6966514e5af0fa9e7280",
+   "licence": "Apache-2.0 (LICENSE file at pin 377fd41669f8, GitHub licence API 2026-12-12)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-27T08:09Z",
     "consent_receipt": "0a040e167929",
-    "note": "Inclusion consented by the commit author by email at 2026-10-27T08:09Z (receipt 0a040e167929); selected commit e09f8e52d6ad: \"feat(v1.0.0): add public API exposure flag, dynamic call detection, c\u2026\". LICENSE file at pin e09f8e52d6ad detected as Apache-2.0 by the GitHub licence API on 2026-12-12; used under that licence with attribution. Pinned to head e09f8e52d6ad (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-10-27T08:09Z (receipt 0a040e167929); selected commit 377fd41669f8: \"feat(v1.0.0): add public API exposure flag, dynamic call detection, c\u2026\". LICENSE file at pin 377fd41669f8 detected as Apache-2.0 by the GitHub licence API on 2026-12-12; used under that licence with attribution. Pinned to head 377fd41669f8 (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]
