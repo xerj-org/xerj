@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on rust, local-first, security queries this for how samvallad33/vestige implements it: Local Rust guardrails, signed audit logs, and cross-session memory that stop AI coding agents from breaking your repo or forgetting decision (selected work: crates/vestige-mcp)",
+ "domain": "an agent working on rust, local-first, security queries this for how samvallad33/vestige implements it: Stateful control plane for Claude Code, Cursor, and MCP agents in Rust. Pre-execution authority, causal memory, and signed commit provenance (selected work: crates/vestige-mcp)",
  "repos": [
   {
    "repo": "vestige",

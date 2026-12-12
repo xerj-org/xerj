@@ -8,15 +8,15 @@
   {
    "repo": "kalibrieren",
    "url": "https://github.com/kalibrieren/kalibrieren",
-   "sha": "04b3ed0c10d284253e64d3cda2713b2247e987fc",
-   "licence": "author's permission (LICENSE at pin 04b3ed0c10d2: NONE; repository: none)",
+   "sha": "7a606a0e7d39dd6a858581509c6a7b3c0e8d17fc",
+   "licence": "author's permission (LICENSE at pin 7a606a0e7d39: NONE; repository: none)",
    "review": {
     "spdx": "NONE",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-16T20:25Z",
     "consent_receipt": "35e23f314d76",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-16T20:25Z (receipt 35e23f314d76); pinned to the default-branch head. LICENSE at pin 04b3ed0c10d2: NONE (repository: none); used with the author's permission, with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-16T20:25Z (receipt 35e23f314d76); pinned to the default-branch head. LICENSE at pin 7a606a0e7d39: NONE (repository: none); used with the author's permission, with attribution."
    }
   }
  ]
