@@ -2479,11 +2479,24 @@ pub struct FieldLengths<'a> {
 
 impl FieldLengths<'_> {
     /// Same answer as [`FtsIndexReader::field_length`] for this field.
+    ///
+    /// Dense fast path: when every document up to `doc_id` carries the field,
+    /// `norms[doc_id]` holds `doc_id` directly in O(1); otherwise fall back to
+    /// binary search bounded at `doc_id` (doc IDs are strictly increasing, so
+    /// `norms[i].0 >= i` and `doc_id` can never appear past index `doc_id`).
+    #[inline]
     pub fn get(&self, doc_id: u32) -> Option<u16> {
-        self.norms
+        let idx = doc_id as usize;
+        if let Some(&(id, len, _)) = self.norms.get(idx) {
+            if id == doc_id {
+                return Some(len);
+            }
+        }
+        let upper = idx.min(self.norms.len());
+        self.norms[..upper]
             .binary_search_by_key(&doc_id, |(id, _, _)| *id)
             .ok()
-            .map(|idx| self.norms[idx].1)
+            .map(|i| self.norms[i].1)
     }
 }
 
@@ -3100,6 +3113,35 @@ impl FtsIndexReader {
             has_positions,
             codec,
         ))
+    }
+
+    /// Like [`Self::postings_reader`], but skips decoding and allocating
+    /// per-document position vectors. Callers iterate with
+    /// [`crate::postings::PostingsReader::next_doc_freq`].
+    pub fn postings_reader_doc_freq_only<'a>(
+        &'a self,
+        field: &str,
+        tp: &TermPostings,
+    ) -> Option<crate::postings::PostingsReader<'a>> {
+        let data = self.postings_data(field, tp)?;
+        let has_positions = self.field_has_positions(field);
+        let codec = if self.field_post_block_v2(field) {
+            crate::postings::PostCodec::v2_for(
+                has_positions,
+                tp.total_term_frequency,
+                tp.doc_frequency,
+            )
+        } else {
+            crate::postings::PostCodec::V1
+        };
+        Some(
+            crate::postings::PostingsReader::new_with_codec_doc_freq_only(
+                data,
+                tp.doc_frequency,
+                has_positions,
+                codec,
+            ),
+        )
     }
 
     /// Whether this field's `.post` envelope is ZPS2 (FOR inner framing).

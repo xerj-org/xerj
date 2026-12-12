@@ -722,6 +722,42 @@ pub fn uvarint_decode(cursor: &mut Cursor<&[u8]>) -> io::Result<u64> {
     }
 }
 
+/// Skip a single variable-byte `u32` without reconstructing the integer.
+#[inline]
+fn skip_vbyte(cursor: &mut Cursor<&[u8]>) -> io::Result<()> {
+    let pos = cursor.position() as usize;
+    let slice = *cursor.get_ref();
+    let mut i = pos;
+    let limit = (pos + 5).min(slice.len());
+    while i < limit {
+        let byte = slice[i];
+        i += 1;
+        if byte & 0x80 != 0 {
+            cursor.set_position(i as u64);
+            return Ok(());
+        }
+    }
+    if i >= slice.len() {
+        Err(io::Error::new(
+            io::ErrorKind::UnexpectedEof,
+            "vbyte truncated",
+        ))
+    } else {
+        Err(io::Error::new(io::ErrorKind::InvalidData, "vbyte overflow"))
+    }
+}
+
+/// Skip one document's position group (count + `count` delta vbytes) with zero
+/// heap allocation, for callers that only need `(doc_id, term_freq)`.
+#[inline]
+fn skip_position_group(cursor: &mut Cursor<&[u8]>) -> io::Result<()> {
+    let count = vbyte_decode(cursor)? as usize;
+    for _ in 0..count {
+        skip_vbyte(cursor)?;
+    }
+    Ok(())
+}
+
 /// Decode one document's position group — a vbyte count followed by that
 /// many delta-encoded positions.
 fn decode_position_group(cursor: &mut Cursor<&[u8]>) -> io::Result<Vec<u32>> {
@@ -773,11 +809,13 @@ pub struct PostingsReader<'a> {
     doc_frequency: u32,
     /// Docs consumed so far.
     docs_read: u32,
-    /// Current block's decoded doc IDs (up to BLOCK_SIZE).
-    block_docs: Vec<u32>,
-    /// Current block's decoded term freqs.
-    block_freqs: Vec<u32>,
-    /// Current block's decoded positions per doc.
+    /// Current block's decoded doc IDs (fixed-size buffer — zero heap alloc).
+    block_docs: [u32; BLOCK_SIZE],
+    /// Current block's decoded term freqs (fixed-size buffer — zero heap alloc).
+    block_freqs: [u32; BLOCK_SIZE],
+    /// Number of valid entries in `block_docs`/`block_freqs` (0 or BLOCK_SIZE).
+    block_len: usize,
+    /// Current block's decoded positions per doc (empty when `skip_positions`).
     block_positions: Vec<Vec<u32>>,
     /// Index within the current block.
     block_idx: usize,
@@ -787,17 +825,23 @@ pub struct PostingsReader<'a> {
     blocks_processed: usize,
     /// Whether we are in the residual section.
     in_residual: bool,
-    /// Residual entries (decoded all at once).
+    /// Residual entries (decoded all at once when positions are needed).
     residual: Vec<DecodedPosting>,
     /// Index within the residual.
     residual_idx: usize,
-    /// Last doc ID seen (for delta decoding across blocks).
+    /// Remaining residual postings when streaming doc/freq directly
+    /// (`skip_positions == true` — zero heap allocations).
+    residual_remaining: usize,
+    /// Last doc ID seen (for delta decoding across blocks and streaming residual).
     last_doc_id: u32,
     /// `true` when the posting list contains freq + position blocks.
     /// `false` for docs-only fields (keyword, numeric, ip), in which
     /// case the reader synthesises `term_freq = 1` and empty positions
     /// for every posting.
     has_positions: bool,
+    /// When `true`, skip decoding/allocating per-doc position lists; callers
+    /// read `(doc_id, term_freq)` via [`Self::next_doc_freq`].
+    skip_positions: bool,
     /// Inner block framing (ZPS1 legacy vs ZPS2) + freq-elision marker.
     codec: PostCodec,
 }
@@ -840,14 +884,37 @@ impl<'a> PostingsReader<'a> {
         has_positions: bool,
         codec: PostCodec,
     ) -> Self {
+        Self::new_with_codec_inner(data, doc_frequency, has_positions, codec, false)
+    }
+
+    /// Like [`Self::new_with_codec`], but skips decoding and allocating
+    /// per-document position lists — use with [`Self::next_doc_freq`] on
+    /// non-phrase queries (`match`, `multi_match`, `term`, `bool` filters).
+    pub fn new_with_codec_doc_freq_only(
+        data: &'a [u8],
+        doc_frequency: u32,
+        has_positions: bool,
+        codec: PostCodec,
+    ) -> Self {
+        Self::new_with_codec_inner(data, doc_frequency, has_positions, codec, true)
+    }
+
+    fn new_with_codec_inner(
+        data: &'a [u8],
+        doc_frequency: u32,
+        has_positions: bool,
+        codec: PostCodec,
+        skip_positions: bool,
+    ) -> Self {
         let num_full_blocks = doc_frequency as usize / BLOCK_SIZE;
         Self {
             data,
             cursor: Cursor::new(data),
             doc_frequency,
             docs_read: 0,
-            block_docs: Vec::new(),
-            block_freqs: Vec::new(),
+            block_docs: [0u32; BLOCK_SIZE],
+            block_freqs: [1u32; BLOCK_SIZE],
+            block_len: 0,
             block_positions: Vec::new(),
             block_idx: 0,
             num_full_blocks,
@@ -855,10 +922,73 @@ impl<'a> PostingsReader<'a> {
             in_residual: false,
             residual: Vec::new(),
             residual_idx: 0,
+            residual_remaining: 0,
             last_doc_id: 0,
             has_positions,
+            skip_positions,
             codec,
         }
+    }
+
+    /// Advance to the next `(doc_id, term_freq)` without allocating a
+    /// positions `Vec`. Use on readers created with
+    /// [`Self::new_with_codec_doc_freq_only`] (also works on normal readers).
+    #[inline]
+    pub fn next_doc_freq(&mut self) -> Option<(u32, u32)> {
+        if self.docs_read >= self.doc_frequency {
+            return None;
+        }
+
+        if !self.in_residual && self.block_idx >= self.block_len {
+            if self.blocks_processed < self.num_full_blocks {
+                self.decode_next_full_block().ok()?;
+            } else if self.skip_positions {
+                self.residual_remaining = self.cursor.read_u8().ok()? as usize;
+                self.in_residual = true;
+            } else {
+                self.decode_residual().ok()?;
+                self.in_residual = true;
+            }
+        }
+
+        if self.in_residual {
+            if self.skip_positions {
+                if self.residual_remaining == 0 {
+                    return None;
+                }
+                let doc_delta = vbyte_decode(&mut self.cursor).ok()?;
+                let doc_id = self.last_doc_id + doc_delta;
+                self.last_doc_id = doc_id;
+                let term_freq = if self.has_positions {
+                    let tf = if self.freq_omitted() {
+                        1u32
+                    } else {
+                        vbyte_decode(&mut self.cursor).ok()?
+                    };
+                    skip_position_group(&mut self.cursor).ok()?;
+                    tf
+                } else {
+                    1u32
+                };
+                self.residual_remaining -= 1;
+                self.docs_read += 1;
+                return Some((doc_id, term_freq));
+            }
+            if self.residual_idx >= self.residual.len() {
+                return None;
+            }
+            let p = &self.residual[self.residual_idx];
+            let pair = (p.doc_id, p.term_freq);
+            self.residual_idx += 1;
+            self.docs_read += 1;
+            return Some(pair);
+        }
+
+        let doc_id = self.block_docs[self.block_idx];
+        let term_freq = self.block_freqs[self.block_idx];
+        self.block_idx += 1;
+        self.docs_read += 1;
+        Some((doc_id, term_freq))
     }
 
     /// Advance to the next posting. Returns `None` when exhausted.
@@ -868,12 +998,20 @@ impl<'a> PostingsReader<'a> {
     /// `Item` lifetime, so `next` stays inherent by design.
     #[allow(clippy::should_implement_trait)]
     pub fn next(&mut self) -> Option<DecodedPosting> {
+        if self.skip_positions {
+            let (doc_id, term_freq) = self.next_doc_freq()?;
+            return Some(DecodedPosting {
+                doc_id,
+                term_freq,
+                positions: Vec::new(),
+            });
+        }
         if self.docs_read >= self.doc_frequency {
             return None;
         }
 
         // Need to load the next block?
-        if !self.in_residual && self.block_idx >= self.block_docs.len() {
+        if !self.in_residual && self.block_idx >= self.block_len {
             if self.blocks_processed < self.num_full_blocks {
                 self.decode_next_full_block().ok()?;
             } else {
@@ -887,7 +1025,12 @@ impl<'a> PostingsReader<'a> {
             if self.residual_idx >= self.residual.len() {
                 return None;
             }
-            let posting = self.residual[self.residual_idx].clone();
+            let entry = &mut self.residual[self.residual_idx];
+            let posting = DecodedPosting {
+                doc_id: entry.doc_id,
+                term_freq: entry.term_freq,
+                positions: std::mem::take(&mut entry.positions),
+            };
             self.residual_idx += 1;
             self.docs_read += 1;
             return Some(posting);
@@ -895,7 +1038,7 @@ impl<'a> PostingsReader<'a> {
 
         let doc_id = self.block_docs[self.block_idx];
         let term_freq = self.block_freqs[self.block_idx];
-        let positions = self.block_positions[self.block_idx].clone();
+        let positions = std::mem::take(&mut self.block_positions[self.block_idx]);
         self.block_idx += 1;
         self.docs_read += 1;
 
@@ -914,45 +1057,74 @@ impl<'a> PostingsReader<'a> {
             PostCodec::V2 { .. } => unpack_u32_block_v2(self.data, &mut self.cursor, &mut deltas)?,
         }
 
-        // Reconstruct absolute doc IDs
-        let mut doc_ids = vec![0u32; BLOCK_SIZE];
-        doc_ids[0] = self.last_doc_id + deltas[0];
+        // Reconstruct absolute doc IDs directly into the fixed buffer.
+        self.block_docs[0] = self.last_doc_id + deltas[0];
         for j in 1..BLOCK_SIZE {
-            doc_ids[j] = doc_ids[j - 1] + deltas[j];
+            self.block_docs[j] = self.block_docs[j - 1] + deltas[j];
         }
-        self.last_doc_id = doc_ids[BLOCK_SIZE - 1];
+        self.last_doc_id = self.block_docs[BLOCK_SIZE - 1];
 
         // A positioned term whose freq stream was elided (ttf == df) or a
         // docs-only field: every frequency is 1 by construction, so the
         // block's freq bytes simply are not there.
         let freq_stored = self.has_positions && !self.freq_omitted();
-        let (freqs, positions) = if self.has_positions {
-            let freqs = if freq_stored {
-                let mut freqs = [0u32; BLOCK_SIZE];
+        if self.has_positions {
+            if freq_stored {
                 match self.codec {
-                    PostCodec::V1 => unpack_u32_block_v1(self.data, &mut self.cursor, &mut freqs)?,
+                    PostCodec::V1 => {
+                        unpack_u32_block_v1(self.data, &mut self.cursor, &mut self.block_freqs)?
+                    }
                     PostCodec::V2 { .. } => {
-                        unpack_u32_block_v2(self.data, &mut self.cursor, &mut freqs)?
+                        unpack_u32_block_v2(self.data, &mut self.cursor, &mut self.block_freqs)?
                     }
                 }
-                freqs.to_vec()
             } else {
-                vec![1u32; BLOCK_SIZE]
-            };
-            (freqs, self.decode_block_positions()?)
+                self.block_freqs.fill(1);
+            }
+            if self.skip_positions {
+                self.skip_block_positions()?;
+            } else {
+                self.block_positions = self.decode_block_positions()?;
+            }
         } else {
             // Docs-only mode: synthesise freq=1 and empty positions.
-            let freqs = vec![1u32; BLOCK_SIZE];
-            let positions: Vec<Vec<u32>> = vec![Vec::new(); BLOCK_SIZE];
-            (freqs, positions)
-        };
+            self.block_freqs.fill(1);
+            if !self.skip_positions {
+                self.block_positions = vec![Vec::new(); BLOCK_SIZE];
+            }
+        }
 
-        self.block_docs = doc_ids.to_vec();
-        self.block_freqs = freqs;
-        self.block_positions = positions;
+        self.block_len = BLOCK_SIZE;
         self.block_idx = 0;
         self.blocks_processed += 1;
 
+        Ok(())
+    }
+
+    /// Skip one full block's positions stream with zero heap allocation.
+    fn skip_block_positions(&mut self) -> io::Result<()> {
+        match self.codec {
+            PostCodec::V1 => {
+                let pos_byte_len = self.cursor.read_u32::<LittleEndian>()? as usize;
+                let pos_end = (self.cursor.position() as usize)
+                    .checked_add(pos_byte_len)
+                    .ok_or_else(|| {
+                        io::Error::new(io::ErrorKind::UnexpectedEof, "postings positions overflow")
+                    })?;
+                if pos_end > self.data.len() {
+                    return Err(io::Error::new(
+                        io::ErrorKind::UnexpectedEof,
+                        "postings positions truncated",
+                    ));
+                }
+                self.cursor.set_position(pos_end as u64);
+            }
+            PostCodec::V2 { .. } => {
+                for _ in 0..BLOCK_SIZE {
+                    skip_position_group(&mut self.cursor)?;
+                }
+            }
+        }
         Ok(())
     }
 
@@ -1387,5 +1559,45 @@ mod tests {
             assert_eq!(p.term_freq, if i == 5 { 2 } else { 1 });
         }
         assert!(reader.next().is_none());
+    }
+
+    #[test]
+    fn next_doc_freq_matches_next_across_blocks_residual_and_elision() {
+        const P1: &[u32] = &[0];
+        const P3: &[u32] = &[0, 4, 9];
+        // 300 docs = 2 full 128-doc blocks + 44-doc residual, with mixed tf.
+        let mixed: Vec<(u32, u32, &[u32])> = (0u32..300)
+            .map(|i| {
+                if i % 7 == 0 {
+                    (i * 3 + 1, 3, P3)
+                } else {
+                    (i * 3 + 1, 1, P1)
+                }
+            })
+            .collect();
+        let (data_mixed, df_m, ttf_m) = build_postings(&mixed);
+        let codec_m = PostCodec::v2_for(true, ttf_m, df_m);
+        let mut full_r = PostingsReader::new_with_codec(&data_mixed, df_m, true, codec_m);
+        let mut fast_r =
+            PostingsReader::new_with_codec_doc_freq_only(&data_mixed, df_m, true, codec_m);
+        let mut count = 0;
+        while let Some(p) = full_r.next() {
+            assert_eq!(fast_r.next_doc_freq(), Some((p.doc_id, p.term_freq)));
+            count += 1;
+        }
+        assert_eq!(count, 300);
+        assert_eq!(fast_r.next_doc_freq(), None);
+
+        // Elided freq stream (ttf == df) + residual-only (< 128 docs).
+        let small: Vec<(u32, u32, &[u32])> = (0u32..45).map(|i| (i * 2, 1, P1)).collect();
+        let (data_small, df_s, ttf_s) = build_postings(&small);
+        let codec_s = PostCodec::v2_for(true, ttf_s, df_s);
+        let mut full_s = PostingsReader::new_with_codec(&data_small, df_s, true, codec_s);
+        let mut fast_s =
+            PostingsReader::new_with_codec_doc_freq_only(&data_small, df_s, true, codec_s);
+        while let Some(p) = full_s.next() {
+            assert_eq!(fast_s.next_doc_freq(), Some((p.doc_id, p.term_freq)));
+        }
+        assert_eq!(fast_s.next_doc_freq(), None);
     }
 }

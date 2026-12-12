@@ -102,6 +102,14 @@ impl Bm25Scorer {
         self.idf(doc_freq) * self.tf_norm(term_freq, doc_length)
     }
 
+    /// Score a single `(term, document)` pair using a precomputed `idf` (from
+    /// [`Self::idf`]), hoisting the transcendental `ln()` out of hot postings
+    /// loops while remaining bit-identical to [`Self::score_term`].
+    #[inline]
+    pub fn score_term_with_idf(&self, idf: f32, term_freq: u32, doc_length: u32) -> f32 {
+        idf * self.tf_norm(term_freq, doc_length)
+    }
+
     /// Score with a full explanation breakdown.
     pub fn score_term_explain(
         &self,

@@ -22104,6 +22104,7 @@ impl Index {
     ) -> Vec<Hit> {
         use rayon::prelude::*;
         let mut by_segment: HashMap<&str, (Vec<u32>, u64)> = HashMap::new();
+        let mut total_positions = 0usize;
         for hit in &hits {
             if let Some((seg, pos, doc_count)) = deferred.get(&hit.id) {
                 by_segment
@@ -22111,6 +22112,7 @@ impl Index {
                     .or_insert_with(|| (Vec::new(), *doc_count))
                     .0
                     .push(*pos);
+                total_positions += 1;
             }
         }
         if by_segment.is_empty() {
@@ -22120,27 +22122,62 @@ impl Index {
             .into_iter()
             .map(|(seg, (positions, doc_count))| (seg, positions, doc_count))
             .collect();
-        // (segment, docs by row, projected?)
-        let loaded: Vec<(&str, HashMap<u32, Value>, bool)> = segments
-            .par_iter()
-            .map(|(seg, positions, doc_count)| {
+        let load_segment =
+            |item: &(usize, &str, Vec<u32>, u64)| -> (usize, HashMap<u32, Value>, bool) {
+                let (idx, seg, positions, doc_count) = item;
+                // Check the warm in-memory offset index FIRST so warm deferred FTS
+                // pages avoid opening the segment file and zstd-decompressing
+                // columns on every query. When `keep` is present, skip unrequested
+                // fields (e.g., dense_vector arrays) via `parse_stored_doc_projected`.
+                if let Some(slices) = self
+                    .stored_slices_cache
+                    .get(*seg)
+                    .map(|e| Arc::clone(e.value()))
+                {
+                    let mut docs: HashMap<u32, Value> = HashMap::with_capacity(positions.len());
+                    let mut any_projected = false;
+                    for &pos in positions {
+                        let Some(&(start, end)) = slices.offsets.get(pos as usize) else {
+                            continue;
+                        };
+                        let Some(slice) = slices.bytes.get(start as usize..end as usize) else {
+                            continue;
+                        };
+                        let (doc, projected) = if let Some(keep) = keep {
+                            match parse_stored_doc_projected(slice, keep) {
+                                Some(d) => (Some(d), true),
+                                None => (serde_json::from_slice::<Value>(slice).ok(), false),
+                            }
+                        } else {
+                            (serde_json::from_slice::<Value>(slice).ok(), false)
+                        };
+                        if let Some(doc) = doc {
+                            any_projected |= projected;
+                            docs.insert(pos, doc);
+                        }
+                    }
+                    return (*idx, docs, any_projected);
+                }
                 if let Some(rows) = self.hydrate_fts_rows_cold(seg, positions, keep) {
-                    return (*seg, rows, keep.is_some());
+                    return (*idx, rows, keep.is_some());
                 }
                 let mut docs: HashMap<u32, Value> = HashMap::with_capacity(positions.len());
                 if let Some(slices) = self.stored_slices_for(seg, *doc_count) {
                     for &pos in positions {
-                        let doc = slices
-                            .offsets
-                            .get(pos as usize)
-                            .and_then(|&(start, end)| {
-                                slices.bytes.get(start as usize..end as usize)
-                            })
-                            .and_then(|slice| serde_json::from_slice::<Value>(slice).ok());
+                        let Some(&(start, end)) = slices.offsets.get(pos as usize) else {
+                            continue;
+                        };
+                        let Some(slice) = slices.bytes.get(start as usize..end as usize) else {
+                            continue;
+                        };
+                        let doc = keep
+                            .and_then(|k| parse_stored_doc_projected(slice, k))
+                            .or_else(|| serde_json::from_slice::<Value>(slice).ok());
                         if let Some(doc) = doc {
                             docs.insert(pos, doc);
                         }
                     }
+                    return (*idx, docs, keep.is_some());
                 } else if let Some(all) = self.store.open_segment_arc(seg).ok().and_then(|reader| {
                     match reader.section(SectionType::Stored) {
                         Ok(Some(raw)) => xerj_storage::stored_codec::decode_stored(raw)
@@ -22155,12 +22192,26 @@ impl Index {
                         }
                     }
                 }
-                (*seg, docs, false)
-            })
+                (*idx, docs, false)
+            };
+        let indexed_segments: Vec<(usize, &str, Vec<u32>, u64)> = segments
+            .into_iter()
+            .enumerate()
+            .map(|(i, (seg, pos, dc))| (i, seg, pos, dc))
             .collect();
+        // Avoid rayon thread-pool dispatch overhead when every segment is warm
+        // in memory and we only have a small page to parse.
+        let all_warm = indexed_segments
+            .iter()
+            .all(|(_, seg, _, _)| self.stored_slices_cache.contains_key(*seg));
+        let loaded: Vec<(usize, HashMap<u32, Value>, bool)> = if all_warm && total_positions < 32 {
+            indexed_segments.iter().map(load_segment).collect()
+        } else {
+            indexed_segments.par_iter().map(load_segment).collect()
+        };
         let mut docs_by_segment: HashMap<&str, (HashMap<u32, Value>, bool)> = loaded
             .into_iter()
-            .map(|(seg, docs, projected)| (seg, (docs, projected)))
+            .map(|(idx, docs, projected)| (indexed_segments[idx].1, (docs, projected)))
             .collect();
         let mut out = Vec::with_capacity(hits.len());
         for mut hit in hits {
@@ -22205,7 +22256,16 @@ impl Index {
     /// that now lives in the memtable, or a segment that can no longer be
     /// read (a merge retired it). Hits that already carry a source (memtable
     /// documents, stored-scan hits) are kept as they are.
-    fn hydrate_deferred_hybrid_page(&self, mut page: Vec<Hit>) -> Option<Vec<Hit>> {
+    #[cfg(test)]
+    fn hydrate_deferred_hybrid_page(&self, page: Vec<Hit>) -> Option<Vec<Hit>> {
+        self.hydrate_deferred_hybrid_page_projected(page, None)
+    }
+
+    fn hydrate_deferred_hybrid_page_projected(
+        &self,
+        mut page: Vec<Hit>,
+        keep: Option<&[String]>,
+    ) -> Option<Vec<Hit>> {
         // segment -> (doc count, [(page slot, row)])
         let mut by_segment: HashMap<Arc<str>, Vec<(usize, u32)>> = HashMap::new();
         let mut wanted: Vec<usize> = Vec::new();
@@ -22266,7 +22326,7 @@ impl Index {
             let positions: Vec<u32> = rows.iter().map(|&(_, position)| position).collect();
             let cold = match warm {
                 Some(_) => None,
-                None => self.hydrate_fts_rows_cold(&segment, &positions, None),
+                None => self.hydrate_fts_rows_cold(&segment, &positions, keep),
             };
             // A section the row decoder cannot address (the LZ4 layout of a
             // small segment, a legacy wrapper) is read through its offset
@@ -22281,7 +22341,9 @@ impl Index {
                         let &(start, end) = slices.offsets.get(position as usize)?;
                         let slice = slices.bytes.get(start as usize..end as usize)?;
                         // serde_json, not simd_json: see ffd49ac.
-                        let mut doc = serde_json::from_slice::<Value>(slice).ok()?;
+                        let mut doc = keep
+                            .and_then(|k| parse_stored_doc_projected(slice, k))
+                            .or_else(|| serde_json::from_slice::<Value>(slice).ok())?;
                         if doc.get("_id").and_then(Value::as_str) != Some(page[slot].id.as_str()) {
                             return None;
                         }
@@ -22335,7 +22397,20 @@ impl Index {
         doc_count: u64,
         positions: &[u32],
     ) -> Option<HashMap<u32, Value>> {
+        use rayon::prelude::*;
         let from_slices = |slices: &StoredSlices| -> Option<HashMap<u32, Value>> {
+            if positions.len() >= 32 {
+                let parsed: Option<Vec<(u32, Value)>> = positions
+                    .par_iter()
+                    .map(|&pos| {
+                        let &(start, end) = slices.offsets.get(pos as usize)?;
+                        let slice = slices.bytes.get(start as usize..end as usize)?;
+                        // serde_json, not simd_json: see ffd49ac.
+                        Some((pos, serde_json::from_slice::<Value>(slice).ok()?))
+                    })
+                    .collect();
+                return parsed.map(|v| v.into_iter().collect());
+            }
             let mut docs = HashMap::with_capacity(positions.len());
             for &pos in positions {
                 let &(start, end) = slices.offsets.get(pos as usize)?;
@@ -24730,7 +24805,10 @@ impl Index {
             .take(request.size)
             .collect();
         let (page, savings) = if defer {
-            let Some(page) = self.hydrate_deferred_hybrid_page(page) else {
+            let hybrid_keep = hybrid_row_hydration_keep(request);
+            let Some(page) =
+                self.hydrate_deferred_hybrid_page_projected(page, hybrid_keep.as_deref())
+            else {
                 return Ok(None);
             };
             let generated_companion_fields = self.embedding_companion_fields().await;
@@ -30236,7 +30314,7 @@ impl Index {
         // `should` bool, and the other two only ever REMOVE a bounded-count
         // shortcut, leaving the FTS path's own authoritative `seg_hits.len()`
         // tally. Outcome unchanged; the gates themselves are not.
-        let query_needs_fts: bool = query_node_to_fts_request(
+        let fts_query_probe: Option<FtsQuery> = query_node_to_fts_request(
             query,
             &text_fields,
             &exact_fields,
@@ -30244,8 +30322,8 @@ impl Index {
             self.segment_analyzer_binding(&segment_field_analyzers),
             pinned_probe,
             DateDocs::Probe(&date_doc_fields),
-        )
-        .is_some();
+        );
+        let query_needs_fts: bool = fts_query_probe.is_some();
 
         // ── Precomputed segment agg fast path (M2 G2) ─────────────────────
         //
@@ -30590,15 +30668,6 @@ impl Index {
             // entirely — that call eagerly reads .fst/.meta/.post/.norms
             // for every text field, which costs ~50 MB per segment and is
             // wasted work when the query is a stored-doc scan.
-            let fts_query_probe = query_node_to_fts_request(
-                query,
-                &text_fields,
-                &exact_fields,
-                fts_kw_fields,
-                self.segment_analyzer_binding(&segment_field_analyzers),
-                pinned_probe,
-                DateDocs::Probe(&date_doc_fields),
-            );
             let needs_fts = fts_query_probe.is_some();
             // #361: a bool with a non-projectable non-scoring (`filter`/`must_not`)
             // child projects only its scoring subtree — the residual clause is
@@ -30634,20 +30703,39 @@ impl Index {
             // Text fields — so keyword projections silently searched an
             // empty reader.  Restricting the extension to the queried
             // fields keeps the eager `.fst/.meta/.post/.norms` read bounded.
+            let mut fts_probe_fields: Vec<String> = Vec::new();
             let fts_open_fields: Vec<String> = {
                 let mut all = text_fields.clone();
                 if let Some(fq) = &fts_query_probe {
-                    let mut qf: Vec<String> = Vec::new();
-                    collect_fts_query_fields(fq, &mut qf);
-                    for f in qf {
-                        if !all.contains(&f) {
-                            all.push(f);
+                    collect_fts_query_fields(fq, &mut fts_probe_fields);
+                    for f in &fts_probe_fields {
+                        if !all.contains(f) {
+                            all.push(f.clone());
                         }
                     }
                 }
                 all
             };
-            drop(fts_query_probe); // only needed for the decision + field list
+            let fts_open_field_refs: Vec<&str> =
+                fts_open_fields.iter().map(|s| s.as_str()).collect();
+            let fts_open_suffix = fts_reader_fields_suffix(&fts_open_field_refs);
+            // When the query carries no per-segment pinned IDs, date-range doc
+            // sets, or doc-values predicates, `query_node_to_fts_request` yields
+            // the exact same `FtsQuery` on every segment. Reuse `fts_query_probe`
+            // directly instead of re-tokenizing and allocating the FTS AST per
+            // segment.
+            let fts_query_segment_invariant: bool = needs_fts
+                && pinned_probe.is_none()
+                && !query_has_predicate_leaves(query, &date_doc_fields)
+                && {
+                    if date_doc_fields.dates.is_empty() && date_doc_fields.ranges.is_empty() {
+                        true
+                    } else {
+                        let mut leaves = Vec::new();
+                        collect_date_docs_leaves(query, &date_doc_fields, &mut leaves);
+                        leaves.is_empty()
+                    }
+                };
 
             // F1: when the EXACT total is already known independently of the
             // scan — MatchAll (overwritten with `live_doc_count()` below) or a
@@ -30897,7 +30985,6 @@ impl Index {
                 };
                 let hits_before_segment = all_hits.len();
 
-                let field_refs: Vec<&str> = fts_open_fields.iter().map(|s| s.as_str()).collect();
                 // `QueryString` is steered by its own flag rather than added
                 // to `is_doc_scan_query` (which also steers the MEMTABLE
                 // branch, where `query_string` must keep its BM25 route), and
@@ -30916,7 +31003,12 @@ impl Index {
                 let mut fts_deadline_tripped = false;
                 let t_fts = std::time::Instant::now();
                 let reader_opt = if needs_fts {
-                    self.fts_reader_for(&fts_dir, &seg_id, &field_refs)
+                    self.fts_reader_for_with_suffix(
+                        &fts_dir,
+                        &seg_id,
+                        &fts_open_field_refs,
+                        &fts_open_suffix,
+                    )
                 } else {
                     None
                 };
@@ -30940,45 +31032,54 @@ impl Index {
                             // document happens to sit in.  `None` keeps this
                             // segment's own stats (single-arm gate).
                             .with_collection_stats(collection_stats());
-                    // #892 — resolve the pinned kNN ids to THIS segment's
-                    // stored positions. `None` (no pinned tree, ghosts present,
-                    // or a segment whose id index is incomplete) leaves the
-                    // projection exactly as it was: it declines, and this
-                    // segment alone falls through to the stored-doc scan below.
-                    let pinned_positions = pinned_probe
-                        .and_then(|_| self.id_pos_map_for(seg_id.as_str(), meta.doc_count));
-                    // #3492: this segment's match sets for the date leaves.
-                    // `None` (a leaf whose set cannot be built) sends this
-                    // segment to the stored-doc scan: the probe already
-                    // counted the leaf as projectable, so declining it inside
-                    // a `filter` would drop the clause instead.
-                    let date_docs_map = self.date_docs_for_segment(
-                        &segments_dir,
-                        seg_id.as_str(),
-                        meta.doc_count,
-                        query,
-                        &date_doc_fields,
-                    );
-                    let fts_query = date_docs_map.as_ref().and_then(|date_docs_map| {
-                        query_node_to_fts_request(
+                    let per_seg_fts_query: Option<FtsQuery> = if fts_query_segment_invariant {
+                        None
+                    } else {
+                        // #892 — resolve the pinned kNN ids to THIS segment's
+                        // stored positions. `None` (no pinned tree, ghosts present,
+                        // or a segment whose id index is incomplete) leaves the
+                        // projection exactly as it was: it declines, and this
+                        // segment alone falls through to the stored-doc scan below.
+                        let pinned_positions = pinned_probe
+                            .and_then(|_| self.id_pos_map_for(seg_id.as_str(), meta.doc_count));
+                        // #3492: this segment's match sets for the date leaves.
+                        // `None` (a leaf whose set cannot be built) sends this
+                        // segment to the stored-doc scan: the probe already
+                        // counted the leaf as projectable, so declining it inside
+                        // a `filter` would drop the clause instead.
+                        let date_docs_map = self.date_docs_for_segment(
+                            &segments_dir,
+                            seg_id.as_str(),
+                            meta.doc_count,
                             query,
-                            &text_fields,
-                            &exact_fields,
-                            fts_kw_fields,
-                            self.segment_analyzer_binding(&segment_field_analyzers),
-                            pinned_positions
-                                .as_ref()
-                                .map(|map| PinnedIds::Positions(map)),
-                            DateDocs::Segment(&date_doc_fields, date_docs_map),
-                        )
-                        // A doc-values predicate leaf with no usable column
-                        // here: this segment takes the stored-doc scan.
-                        .filter(|_| {
-                            !date_docs_map
-                                .unresolved
-                                .load(std::sync::atomic::Ordering::Relaxed)
+                            &date_doc_fields,
+                        );
+                        date_docs_map.as_ref().and_then(|date_docs_map| {
+                            query_node_to_fts_request(
+                                query,
+                                &text_fields,
+                                &exact_fields,
+                                fts_kw_fields,
+                                self.segment_analyzer_binding(&segment_field_analyzers),
+                                pinned_positions
+                                    .as_ref()
+                                    .map(|map| PinnedIds::Positions(map)),
+                                DateDocs::Segment(&date_doc_fields, date_docs_map),
+                            )
+                            // A doc-values predicate leaf with no usable column
+                            // here: this segment takes the stored-doc scan.
+                            .filter(|_| {
+                                !date_docs_map
+                                    .unresolved
+                                    .load(std::sync::atomic::Ordering::Relaxed)
+                            })
                         })
-                    });
+                    };
+                    let fts_query_ref: Option<&FtsQuery> = if fts_query_segment_invariant {
+                        fts_query_probe.as_ref()
+                    } else {
+                        per_seg_fts_query.as_ref()
+                    };
 
                     // Count-only fast path for single-term FTS queries:
                     // call `term_doc_freq` directly on the segment reader
@@ -30993,7 +31094,7 @@ impl Index {
                     // tally below (same correctness-over-speed convention as
                     // the F1 / size:0 shortcut gates).
                     if count_only && !deletes_present {
-                        if let Some(FtsQuery::Term(t)) = fts_query.as_ref() {
+                        if let Some(FtsQuery::Term(t)) = fts_query_ref {
                             if let Some(df) = reader.term_doc_freq(&t.field, &t.term) {
                                 total_count += df as u64;
                                 continue;
@@ -31001,45 +31102,39 @@ impl Index {
                         }
                     }
 
-                    if let Some(fq) = fts_query {
+                    if let Some(fq_base) = fts_query_ref {
                         // Check if the FTS reader actually has data for the
                         // queried field(s).  M5.4 skips FTS build at flush,
                         // so the reader may open successfully (empty sidecars)
                         // but contain no terms — in that case fall through to
                         // stored-doc scan instead of claiming "0 matches".
-                        // Generalised from the old single-`Term` probe: a
-                        // Bool projection (multi_match / lowered
-                        // query_string / simple_query_string) over a field
-                        // with no FTS data would otherwise "authoritatively"
-                        // report 0 matches for the segment. Require every
-                        // referenced field to be present; if any is missing,
-                        // fall through to the stored-doc scan.
                         //
-                        // HETEROGENEOUS SEGMENTS: for a pure disjunction that
-                        // rule is far stricter than it needs to be. A
-                        // field-less `query_string` projects one `should`
-                        // clause per (token, text field), and any field first
-                        // indexed after a flush is missing from every older
-                        // segment — so a single late field pushed EVERY older
-                        // segment onto the stored-doc scan. Prune the clauses
-                        // naming fields this segment never indexed (they can
-                        // only match nothing here) and keep the postings path;
-                        // if nothing survives, fall through as before.
-                        // #3464: a missing DOTTED field is not "no values
-                        // here". An object leaf in a segment built before it
-                        // had side-cars (or a multi-field, which never has
-                        // one) still has values in the stored documents, so
-                        // its clause must stay and send this segment to the
-                        // scan. Pruning it dropped those matches: `bool
-                        // should [match meta.title, match title]` found
-                        // nothing on meta.title after `_flush`.
-                        let fq = prune_missing_should_fields(&fq, &|f| {
-                            f.contains('.') || reader.field_stats(f).is_some()
-                        })
-                        .unwrap_or(fq);
-                        let fts_has_field = {
+                        // Fast path: when every referenced field is already
+                        // present in `reader`, `prune_missing_should_fields` is
+                        // a no-op and we borrow `fq_base` directly with zero
+                        // cloning.
+                        let all_present = if fts_query_segment_invariant {
+                            fts_probe_fields
+                                .iter()
+                                .all(|f| reader.field_stats(f).is_some())
+                        } else {
                             let mut qf: Vec<String> = Vec::new();
-                            collect_fts_query_fields(&fq, &mut qf);
+                            collect_fts_query_fields(fq_base, &mut qf);
+                            qf.iter().all(|f| reader.field_stats(f).is_some())
+                        };
+                        let pruned_owned: Option<FtsQuery> = if all_present {
+                            None
+                        } else {
+                            prune_missing_should_fields(fq_base, &|f| {
+                                f.contains('.') || reader.field_stats(f).is_some()
+                            })
+                        };
+                        let fq: &FtsQuery = pruned_owned.as_ref().unwrap_or(fq_base);
+                        let fts_has_field = if all_present {
+                            true
+                        } else {
+                            let mut qf: Vec<String> = Vec::new();
+                            collect_fts_query_fields(fq, &mut qf);
                             qf.iter().all(|f| reader.field_stats(f).is_some())
                         };
 
@@ -31100,7 +31195,7 @@ impl Index {
                             let mut dead_matches: u64 = 0;
                             let bounded = if deletes_present {
                                 let bm = ghost_bm.as_deref();
-                                searcher.search_bounded_observed(&fq, fts_cap, false, |doc_id| {
+                                searcher.search_bounded_observed(fq, fts_cap, false, |doc_id| {
                                     if let Some(bm) = bm {
                                         let w =
                                             bm.get((doc_id / 64) as usize).copied().unwrap_or(0);
@@ -31110,7 +31205,7 @@ impl Index {
                                     }
                                 })
                             } else {
-                                searcher.search_bounded(&fq, fts_cap, false)
+                                searcher.search_bounded(fq, fts_cap, false)
                             };
                             // Record a deadline trip regardless of Ok/Err —
                             // the expansion may have stopped early either
@@ -31366,7 +31461,7 @@ impl Index {
                                         .unwrap_or(0);
                                     if dead_in_top > 0 {
                                         if let Ok((full, _)) =
-                                            searcher.search_bounded(&fq, usize::MAX, false)
+                                            searcher.search_bounded(fq, usize::MAX, false)
                                         {
                                             seg_hits = full;
                                         }
@@ -31737,7 +31832,13 @@ impl Index {
                                         let past_window: std::cell::OnceCell<
                                             Option<Resident<StoredSlices>>,
                                         > = std::cell::OnceCell::new();
-                                        let identity_walk = defer_walk && sort_topk.is_none();
+                                        // Defer `_source` JSON parsing on warm
+                                        // segments just like cold segments do:
+                                        // extract `_id` alone during the
+                                        // cross-segment top-k walk, then parse
+                                        // only the final surviving winners once
+                                        // the segment loop finishes.
+                                        let identity_walk = sort_topk.is_none();
                                         let fetch_doc = |pos: u32| -> Option<Value> {
                                             if let Some(ids) = cold_ids.as_ref() {
                                                 // Identity only: `_source` is
@@ -31933,7 +32034,7 @@ impl Index {
                                                 doc.get("_source").cloned().unwrap_or(Value::Null);
                                             seen_ids.insert(id.clone());
                                             if cold_ids.is_some()
-                                                || (defer_walk
+                                                || (identity_walk
                                                     && slices_opt.is_some()
                                                     && doc.get("_source").is_none())
                                             {
@@ -33204,11 +33305,21 @@ impl Index {
                             let Some((seg, pos)) = row_projected.get(&hit.id) else {
                                 continue;
                             };
-                            if let Some(source) = self
-                                .hydrate_fts_rows_cold(seg, &[*pos], None)
-                                .and_then(|mut rows| rows.remove(pos))
-                                .and_then(|mut doc| doc.get_mut("_source").map(Value::take))
-                            {
+                            let restored = self
+                                .stored_slices_cache
+                                .get(seg.as_str())
+                                .and_then(|slices| {
+                                    let &(start, end) = slices.offsets.get(*pos as usize)?;
+                                    let slice = slices.bytes.get(start as usize..end as usize)?;
+                                    let mut doc = serde_json::from_slice::<Value>(slice).ok()?;
+                                    doc.get_mut("_source").map(Value::take)
+                                })
+                                .or_else(|| {
+                                    self.hydrate_fts_rows_cold(seg, &[*pos], None)
+                                        .and_then(|mut rows| rows.remove(pos))
+                                        .and_then(|mut doc| doc.get_mut("_source").map(Value::take))
+                                });
+                            if let Some(source) = restored {
                                 hit.source = source;
                             }
                         }
@@ -38048,14 +38159,21 @@ impl Index {
         segment_id: &str,
         fields: &[&str],
     ) -> Option<Resident<Arc<FtsIndexReader>>> {
-        // The field set is part of the identity: `open` loads only the fields
-        // it is given, so a reader opened for a narrower set must never serve a
-        // query that needs a wider one. Sort so that permutations of the same
-        // set share one entry.
-        let mut sorted: Vec<&str> = fields.to_vec();
-        sorted.sort_unstable();
-        sorted.dedup();
-        let key = format!("{segment_id}\u{1}{}", sorted.join("\u{2}"));
+        let suffix = fts_reader_fields_suffix(fields);
+        self.fts_reader_for_with_suffix(fts_dir, segment_id, fields, &suffix)
+    }
+
+    fn fts_reader_for_with_suffix(
+        &self,
+        fts_dir: &std::path::Path,
+        segment_id: &str,
+        fields: &[&str],
+        sorted_fields_suffix: &str,
+    ) -> Option<Resident<Arc<FtsIndexReader>>> {
+        let mut key = String::with_capacity(segment_id.len() + 1 + sorted_fields_suffix.len());
+        key.push_str(segment_id);
+        key.push('\u{1}');
+        key.push_str(sorted_fields_suffix);
 
         if let Some(hit) = self.fts_reader_cache.get(&key) {
             return Some(Arc::clone(hit.value()));
@@ -38082,6 +38200,36 @@ impl Index {
             &self.segment_hydration_budget,
             permit,
         ))
+    }
+
+    /// Look up an already-resident [`FtsIndexReader`] in `self.fts_reader_cache`
+    /// covering `fields_suffix` (or the wider `open_fields_suffix`, which is the
+    /// exact key `search_inner`'s segment loop caches under). A full reader is
+    /// opened via the same `open_inner` path as `open_stats_only` and serves
+    /// bit-identical `field_stats` / `term_doc_freq` with zero syscalls.
+    fn cached_fts_reader_for_stats(
+        &self,
+        segment_id: &str,
+        fields_suffix: &str,
+        open_fields_suffix: Option<&str>,
+    ) -> Option<Resident<Arc<FtsIndexReader>>> {
+        let mut key = String::with_capacity(segment_id.len() + 1 + fields_suffix.len());
+        key.push_str(segment_id);
+        key.push('\u{1}');
+        key.push_str(fields_suffix);
+        if let Some(hit) = self.fts_reader_cache.get(&key) {
+            return Some(Arc::clone(hit.value()));
+        }
+        if let Some(open_suffix) = open_fields_suffix {
+            if open_suffix != fields_suffix {
+                key.truncate(segment_id.len() + 1);
+                key.push_str(open_suffix);
+                if let Some(hit) = self.fts_reader_cache.get(&key) {
+                    return Some(Arc::clone(hit.value()));
+                }
+            }
+        }
+        None
     }
 
     /// #3455: let an FTS reader displace this index's decoded stored sections
@@ -38772,22 +38920,48 @@ impl Index {
 
         let mut out = xerj_fts::CollectionStats::new();
         let segments_dir = self.data_dir.join("segments");
+        // Precompute the cache key suffixes once: `search_inner` caches segment
+        // FTS readers under `text_fields ∪ queried_fields`, so warm segments
+        // answer `field_stats` / `term_doc_freq` straight from memory without
+        // reopening/mmapping `.fst` and `.meta` on disk per query.
+        let fields_suffix = fts_reader_fields_suffix(&field_refs);
+        let open_fields_suffix = {
+            let mut open_refs: Vec<&str> = text_fields.iter().map(String::as_str).collect();
+            for &f in &field_refs {
+                if !open_refs.contains(&f) {
+                    open_refs.push(f);
+                }
+            }
+            fts_reader_fields_suffix(&open_refs)
+        };
         for meta in snap.segments.iter() {
-            let Ok(reader) =
-                xerj_fts::FtsIndexReader::open_stats_only(&segments_dir, &meta.id, &field_refs)
-            else {
-                // A segment whose statistics we cannot read would skew the
-                // union low and silently inflate every other arm's IDF.
-                // Fall back to per-arm statistics rather than half a union —
-                // and SAY so (#1186: every decline from index-wide stats is
-                // a silent ranking change, never a quiet local decision).
-                tracing::warn!(
-                    segment = %meta.id,
-                    "search: BM25 collection statistics declined — segment stats \
-                     unreadable; segments will score against their own df/avgdl and \
-                     scores will not be comparable across segments"
-                );
-                return None;
+            let cached = self.cached_fts_reader_for_stats(
+                &meta.id,
+                &fields_suffix,
+                Some(open_fields_suffix.as_str()),
+            );
+            let uncached;
+            let reader: &xerj_fts::FtsIndexReader = if let Some(ref resident) = cached {
+                resident.value().as_ref()
+            } else {
+                let Ok(opened) =
+                    xerj_fts::FtsIndexReader::open_stats_only(&segments_dir, &meta.id, &field_refs)
+                else {
+                    // A segment whose statistics we cannot read would skew the
+                    // union low and silently inflate every other arm's IDF.
+                    // Fall back to per-arm statistics rather than half a union —
+                    // and SAY so (#1186: every decline from index-wide stats is
+                    // a silent ranking change, never a quiet local decision).
+                    tracing::warn!(
+                        segment = %meta.id,
+                        "search: BM25 collection statistics declined — segment stats \
+                         unreadable; segments will score against their own df/avgdl and \
+                         scores will not be comparable across segments"
+                    );
+                    return None;
+                };
+                uncached = opened;
+                &uncached
             };
             for f in &fields {
                 if let Some(fs) = reader.field_stats(f) {
@@ -38884,18 +39058,29 @@ impl Index {
             return None;
         }
         let field_refs: Vec<&str> = fields.iter().map(String::as_str).collect();
+        let fields_suffix = fts_reader_fields_suffix(&field_refs);
         let mut stats = xerj_fts::CollectionStats::new();
         let segments_dir = self.data_dir.join("segments");
         for segment_id in segment_ids {
-            let Ok(reader) =
-                xerj_fts::FtsIndexReader::open_stats_only(&segments_dir, segment_id, &field_refs)
-            else {
-                tracing::warn!(
-                    segment = %segment_id,
-                    "search: stored-scan BM25 statistics declined — segment stats \
-                     unreadable; the scan keeps its IDF-less scorer for this query"
-                );
-                return None;
+            let cached = self.cached_fts_reader_for_stats(segment_id, &fields_suffix, None);
+            let uncached;
+            let reader: &xerj_fts::FtsIndexReader = if let Some(ref resident) = cached {
+                resident.value().as_ref()
+            } else {
+                let Ok(opened) = xerj_fts::FtsIndexReader::open_stats_only(
+                    &segments_dir,
+                    segment_id,
+                    &field_refs,
+                ) else {
+                    tracing::warn!(
+                        segment = %segment_id,
+                        "search: stored-scan BM25 statistics declined — segment stats \
+                         unreadable; the scan keeps its IDF-less scorer for this query"
+                    );
+                    return None;
+                };
+                uncached = opened;
+                &uncached
             };
             for f in &fields {
                 if let Some(fs) = reader.field_stats(f) {
@@ -52579,16 +52764,148 @@ const ROW_PROJECTION_PASSAGE_FIELDS: &[&str] = &[
 /// rescore, explain, highlight, `fields` other than `_passage`, the
 /// `_savings` measurement that counts the bytes a filter withheld, a query
 /// clause this walker does not know) keeps the whole document.
-fn fts_row_hydration_keep(request: &SearchRequest, query: &QueryNode) -> Option<Vec<String>> {
-    let includes = match &request.source {
-        SourceFilter::Includes(includes) => includes,
-        SourceFilter::Fields { includes, .. } => includes,
-        // `Enabled(false)` still needs the raw source: the response layer
-        // resolves `fields` from it and suppresses it later.
-        SourceFilter::Default | SourceFilter::Enabled(_) => return None,
-    };
-    if includes.is_empty()
+fn fts_reader_fields_suffix(fields: &[&str]) -> String {
+    let mut sorted: Vec<&str> = fields.to_vec();
+    sorted.sort_unstable();
+    sorted.dedup();
+    sorted.join("\u{2}")
+}
+
+/// Narrowing `_source` field list for deferred hybrid page hydration: skips
+/// unrequested large columns (e.g., `dense_vector` arrays) when nothing
+/// downstream observes the full `_source`.
+fn hybrid_row_hydration_keep(request: &SearchRequest) -> Option<Vec<String>> {
+    if !matches!(request.savings, xerj_query::ast::SavingsMode::Off)
+        || !request.fields.is_empty()
+        || request.script_fields.is_some()
+        || request.highlight.is_some()
+        || request.collapse.is_some()
+        || !request.rescore.is_empty()
+        || request.explain
+        || !request.sort.is_empty()
         || request.aggs.is_some()
+    {
+        return None;
+    }
+    match &request.source {
+        SourceFilter::Includes(includes) if !includes.is_empty() => Some(includes.clone()),
+        SourceFilter::Fields { includes, .. } if !includes.is_empty() => Some(includes.clone()),
+        SourceFilter::Enabled(false) => Some(Vec::new()),
+        _ => None,
+    }
+}
+
+/// Parse a warm `StoredSlices` JSON document (`{"_id": ..., "_source": {...}}`),
+/// deserializing only top-level `_source` fields matched by
+/// [`row_projection_keeps_column`] and skipping all other fields via
+/// [`serde::de::IgnoredAny`] (zero float parsing / zero heap allocation for
+/// unrequested `dense_vector` arrays). Uses `serde_json` (preserving ffd49ac
+/// safety). Returns `None` if the slice does not have an object `_source`, so
+/// callers fall back to full `serde_json::from_slice`.
+fn parse_stored_doc_projected(slice: &[u8], keep: &[String]) -> Option<Value> {
+    use serde::de::{DeserializeSeed, IgnoredAny, MapAccess, Visitor};
+    use std::borrow::Cow;
+
+    struct SourceSeed<'a>(&'a [String]);
+    impl<'de> DeserializeSeed<'de> for SourceSeed<'_> {
+        type Value = Value;
+        fn deserialize<D>(self, deserializer: D) -> std::result::Result<Self::Value, D::Error>
+        where
+            D: serde::Deserializer<'de>,
+        {
+            struct SourceVisitor<'a>(&'a [String]);
+            impl<'de> Visitor<'de> for SourceVisitor<'_> {
+                type Value = Value;
+                fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                    f.write_str("a JSON object for _source")
+                }
+                fn visit_map<A>(self, mut map: A) -> std::result::Result<Self::Value, A::Error>
+                where
+                    A: MapAccess<'de>,
+                {
+                    let mut out = serde_json::Map::with_capacity(self.0.len());
+                    while let Some(key) = map.next_key::<Cow<'de, str>>()? {
+                        if row_projection_keeps_column(self.0, &key) {
+                            let val = map.next_value::<Value>()?;
+                            out.insert(key.into_owned(), val);
+                        } else {
+                            let _ = map.next_value::<IgnoredAny>()?;
+                        }
+                    }
+                    Ok(Value::Object(out))
+                }
+            }
+            deserializer.deserialize_map(SourceVisitor(self.0))
+        }
+    }
+
+    struct StoredDocSeed<'a>(&'a [String]);
+    impl<'de> DeserializeSeed<'de> for StoredDocSeed<'_> {
+        type Value = Option<Value>;
+        fn deserialize<D>(self, deserializer: D) -> std::result::Result<Self::Value, D::Error>
+        where
+            D: serde::Deserializer<'de>,
+        {
+            struct DocVisitor<'a>(&'a [String]);
+            impl<'de> Visitor<'de> for DocVisitor<'_> {
+                type Value = Option<Value>;
+                fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                    f.write_str("a stored document JSON object")
+                }
+                fn visit_map<A>(self, mut map: A) -> std::result::Result<Self::Value, A::Error>
+                where
+                    A: MapAccess<'de>,
+                {
+                    let mut id: Option<Value> = None;
+                    let mut source: Option<Value> = None;
+                    while let Some(key) = map.next_key::<Cow<'de, str>>()? {
+                        match key.as_ref() {
+                            "_id" => {
+                                id = Some(map.next_value::<Value>()?);
+                            }
+                            "_source" => {
+                                source = Some(map.next_value_seed(SourceSeed(self.0))?);
+                            }
+                            _ => {
+                                let _ = map.next_value::<IgnoredAny>()?;
+                            }
+                        }
+                    }
+                    let (Some(id), Some(source)) = (id, source) else {
+                        return Ok(None);
+                    };
+                    let mut out = serde_json::Map::with_capacity(2);
+                    out.insert("_id".to_string(), id);
+                    out.insert("_source".to_string(), source);
+                    Ok(Some(Value::Object(out)))
+                }
+            }
+            deserializer.deserialize_map(DocVisitor(self.0))
+        }
+    }
+
+    let mut de = serde_json::Deserializer::from_slice(slice);
+    let doc = StoredDocSeed(keep).deserialize(&mut de).ok()??;
+    de.end().ok()?;
+    Some(doc)
+}
+
+fn fts_row_hydration_keep(request: &SearchRequest, query: &QueryNode) -> Option<Vec<String>> {
+    let includes: &[String] = match &request.source {
+        SourceFilter::Includes(includes) if !includes.is_empty() => includes.as_slice(),
+        SourceFilter::Fields { includes, .. } if !includes.is_empty() => includes.as_slice(),
+        // `Enabled(false)` with no `fields` requested only needs the query's
+        // fields (for heuristic rescore if ever triggered); when `fields` are
+        // requested, the response layer resolves them from raw `_source`.
+        SourceFilter::Enabled(false) if request.fields.is_empty() => &[],
+        SourceFilter::Default
+        | SourceFilter::Enabled(_)
+        | SourceFilter::Includes(_)
+        | SourceFilter::Fields { .. } => {
+            return None;
+        }
+    };
+    if request.aggs.is_some()
         || !request.sort.is_empty()
         || request.script_fields.is_some()
         || request.collapse.is_some()
@@ -52604,7 +52921,7 @@ fn fts_row_hydration_keep(request: &SearchRequest, query: &QueryNode) -> Option<
     {
         return None;
     }
-    let mut keep: Vec<String> = includes.clone();
+    let mut keep: Vec<String> = includes.to_vec();
     if !collect_row_projection_query_fields(query, &mut keep) {
         return None;
     }
@@ -79073,6 +79390,40 @@ mod hybrid_deferred_source_tests {
             .is_some());
         idx.delete_document(&fresh.hits[0].id).await.unwrap();
         assert!(idx.hydrate_deferred_hybrid_page(fresh.hits).is_none());
+    }
+
+    #[test]
+    fn parse_stored_doc_projected_skips_unrequested_vectors_and_preserves_kept_fields() {
+        let raw = serde_json::to_vec(&json!({
+            "_id": "doc-42",
+            "_source": {
+                "title": "engineering spec",
+                "category": "cat_3",
+                "meta": {"author": "alice", "ignored": 1},
+                "vec": [0.1, -0.2, 0.3, 0.4],
+                "body": "long text"
+            }
+        }))
+        .unwrap();
+        let keep = vec![
+            "title".to_string(),
+            "category".to_string(),
+            "meta.author".to_string(),
+        ];
+        let parsed = parse_stored_doc_projected(&raw, &keep).expect("projected parse succeeds");
+        assert_eq!(parsed["_id"], json!("doc-42"));
+        assert_eq!(parsed["_source"]["title"], json!("engineering spec"));
+        assert_eq!(parsed["_source"]["category"], json!("cat_3"));
+        assert_eq!(
+            parsed["_source"]["meta"],
+            json!({"author": "alice", "ignored": 1})
+        );
+        assert!(parsed["_source"].get("vec").is_none());
+        assert!(parsed["_source"].get("body").is_none());
+
+        // Non-object `_source` returns None so the caller falls back to full parse.
+        let non_obj = br#"{"_id":"x","_source":null}"#;
+        assert!(parse_stored_doc_projected(non_obj, &keep).is_none());
     }
 
     /// End to end: the hybrid page carries the stored documents, filtered by
