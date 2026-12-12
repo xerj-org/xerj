@@ -1742,67 +1742,98 @@ pub async fn process_bulk_with_opts(
         })
         .collect();
 
-    for mut action in parsed {
-        // ── Numeric / boolean type enforcement (issue #781) ──────────────
-        //
-        // A field mapped `integer` used to keep whatever arrived — `1.9`,
-        // `9999999999`, `"abc"`, even an object — so `range {gte: 1.5}`
-        // matched a doc that ES stores as `1` and `term {i: 1}` missed it.
-        // Values ES coerces are coerced here (`1.9` → `1`, `"5"` → `5`,
-        // `"true"` → `true`); values ES refuses become a per-item 400
-        // `document_parsing_exception`, like the date-format check below.
-        //
-        // Runs at partition time so it covers the turbo batch path as well
-        // as the per-item loop. Actions carrying a pipeline are skipped: ES
-        // runs the pipeline before parsing the document, so those are
-        // checked after their pipeline in the per-item loop instead.
-        // `update` merges into a doc that was already validated on write.
+    // ── Numeric / boolean type enforcement (issue #781) ──────────────────────
+    //
+    // A field mapped `integer` used to keep whatever arrived — `1.9`,
+    // `9999999999`, `"abc"`, even an object — so `range {gte: 1.5}`
+    // matched a doc that ES stores as `1` and `term {i: 1}` missed it.
+    // Values ES coerces are coerced here (`1.9` → `1`, `"5"` → `5`,
+    // `"true"` → `true`); values ES refuses become a per-item 400
+    // `document_parsing_exception`, like the date-format check below.
+    //
+    // Pre-populate the per-index coercion properties map once, then run
+    // JSON parse + coercion in parallel on `ingest_pool` for batches >= 16 so
+    // vector-bearing / large documents do not pay a serial full-DOM parse on
+    // one core during bulk partitioning.
+    let mut coerce_candidates = 0usize;
+    for action in &parsed {
         if matches!(action.action_type.as_str(), "index" | "create") && action.pipeline.is_none() {
-            let props = typed_numeric_props(&action.target_index, &mut index_type_check_props);
-            if let Some(props) = props {
-                // `index` actions defer the JSON parse to the turbo path, so
-                // the body may not be built yet — parse it here, and only
-                // pay the re-serialize when a value actually changed.
-                let parsed_body = match action.doc_body.take() {
-                    Some(Value::Object(o)) => Some(o),
-                    Some(other) => {
-                        action.doc_body = Some(other);
-                        None
+            if typed_numeric_props(&action.target_index, &mut index_type_check_props).is_some() {
+                coerce_candidates += 1;
+            }
+        }
+    }
+
+    let coerce_action = |action: &mut ParsedAction| -> Option<BulkItemResult> {
+        if !matches!(action.action_type.as_str(), "index" | "create") || action.pipeline.is_some() {
+            return None;
+        }
+        let props = index_type_check_props
+            .get(&action.target_index)
+            .and_then(|p| p.as_ref())?;
+        // `index` actions defer the JSON parse to the turbo path, so the body
+        // may not be built yet — parse it here, and only pay re-serialization
+        // when a value actually changed.
+        let keep_body = action.action_type != "index"
+            || action.if_seq_no.is_some()
+            || action.if_primary_term.is_some()
+            || action.routing.is_some()
+            || action.dynamic_templates.is_some();
+        let parsed_body = match action.doc_body.take() {
+            Some(Value::Object(o)) => Some(o),
+            Some(other) => {
+                action.doc_body = Some(other);
+                None
+            }
+            None => match serde_json::from_slice::<Value>(&action.doc_bytes) {
+                Ok(Value::Object(o)) => Some(o),
+                _ => None,
+            },
+        };
+        if let Some(mut body) = parsed_body {
+            match xerj_common::field_coercion::coerce_document(&mut body, props) {
+                Ok(changed) => {
+                    // Serialize from the map itself, not a clone of it —
+                    // `preserve_order` is on workspace-wide, so the caller's
+                    // `_source` key order survives.
+                    if changed {
+                        if let Ok(bytes) = serde_json::to_vec(&body) {
+                            action.doc_bytes = std::sync::Arc::from(bytes.as_slice());
+                        }
                     }
-                    None => match serde_json::from_slice::<Value>(&action.doc_bytes) {
-                        Ok(Value::Object(o)) => Some(o),
-                        _ => None,
-                    },
-                };
-                if let Some(mut body) = parsed_body {
-                    match xerj_common::field_coercion::coerce_document(&mut body, &props) {
-                        Ok(changed) => {
-                            // Serialize from the map itself, not a clone of
-                            // it — `preserve_order` is on workspace-wide, so
-                            // the caller's `_source` key order survives.
-                            if changed {
-                                if let Ok(bytes) = serde_json::to_vec(&body) {
-                                    action.doc_bytes = std::sync::Arc::from(bytes.as_slice());
-                                }
-                            }
-                            action.doc_body = Some(Value::Object(body));
-                        }
-                        Err(bad) => {
-                            items[action.item_index] = Some(BulkItemResult {
-                                action: action.action_type.clone(),
-                                index: action.target_index.clone(),
-                                id: action.doc_id.clone().unwrap_or_default(),
-                                status: 400,
-                                result: None,
-                                error: Some(bad.reason(&action.doc_id.clone().unwrap_or_default())),
-                                get_source: None,
-                            });
-                            errors = true;
-                            continue;
-                        }
+                    if keep_body {
+                        action.doc_body = Some(Value::Object(body));
                     }
                 }
+                Err(bad) => {
+                    return Some(BulkItemResult {
+                        action: action.action_type.clone(),
+                        index: action.target_index.clone(),
+                        id: action.doc_id.clone().unwrap_or_default(),
+                        status: 400,
+                        result: None,
+                        error: Some(bad.reason(&action.doc_id.clone().unwrap_or_default())),
+                        get_source: None,
+                    });
+                }
             }
+        }
+        None
+    };
+
+    let coerce_errors: Vec<Option<BulkItemResult>> = if coerce_candidates >= 16 {
+        crate::ingest_pool().install(|| parsed.par_iter_mut().map(coerce_action).collect())
+    } else if coerce_candidates > 0 {
+        parsed.iter_mut().map(coerce_action).collect()
+    } else {
+        Vec::new()
+    };
+
+    for (idx_pos, action) in parsed.into_iter().enumerate() {
+        if let Some(err_item) = coerce_errors.get(idx_pos).and_then(|e| e.clone()) {
+            items[action.item_index] = Some(err_item);
+            errors = true;
+            continue;
         }
         // `index` with no `if_seq_no` / `routing` goes through the
         // turbo batch path. Actions that carry CAS or routing metadata
