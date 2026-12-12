@@ -58,6 +58,7 @@ pub mod code_rank;
 pub mod config;
 pub mod corpus_feedback;
 pub mod cyber_finding;
+pub mod cyber_fuzz_plan;
 pub mod cyber_scope;
 pub mod cyber_score;
 pub mod disk_hint;
