@@ -885,6 +885,12 @@ serves `/_facts`.
 - Keyword normalizers apply in `fields` and sort values, `query_string`,
   dynamic templates, across a flush, and in the request cache (#3662).
 
+### Added
+
+- Add a deterministic `xerj tools list` catalog grouped by core, hub, writing,
+  bio and cyber packs, with per-pack tool and catalog-token counts, plus pack
+  overview documentation (#2768).
+
 ## [1.0.0-rc.105] - 2026-11-23
 
 <!-- notes-exempt: #3341 #3343 (CLA signatures, .contributors only) -->
