@@ -15,7 +15,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>rc.107 (Neon): the first-run bugs zero-state agents found</title>
-<meta name="description" content="Six AI agents with no prior context onboarded XERJ from its help text and hit first-run bugs: six in rc.106, three in new features. rc.107 fixes all but one.">
+<meta name="description" content="Six AI agents with no prior context onboarded XERJ from its help text and hit first-run bugs: seven in rc.106, three in new features. rc.107 fixes all but two.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@400;700;800;900&family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -28,7 +28,7 @@
 <meta property="og:site_name" content="XERJ.ai">
 <meta property="og:type" content="article">
 <meta property="og:title" content="rc.107 (Neon): the first-run bugs zero-state agents found">
-<meta property="og:description" content="Six AI agents with no prior context onboarded XERJ from its help text and hit first-run bugs: six in rc.106, three in new features. rc.107 fixes all but one.">
+<meta property="og:description" content="Six AI agents with no prior context onboarded XERJ from its help text and hit first-run bugs: seven in rc.106, three in new features. rc.107 fixes all but two.">
 <meta property="og:url" content="https://xerj.org/blog/rc107-neon-agentic-retrieval">
 <meta property="og:image" content="https://xerj.org/og/xerj-card.png">
 <meta property="og:image:width" content="1200">
@@ -37,7 +37,7 @@
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="rc.107 (Neon): the first-run bugs zero-state agents found">
-<meta name="twitter:description" content="Six AI agents with no prior context onboarded XERJ from its help text and hit first-run bugs: six in rc.106, three in new features. rc.107 fixes all but one.">
+<meta name="twitter:description" content="Six AI agents with no prior context onboarded XERJ from its help text and hit first-run bugs: seven in rc.106, three in new features. rc.107 fixes all but two.">
 <meta name="twitter:image" content="https://xerj.org/og/xerj-card.png">
 <script type="application/ld+json">
 {
@@ -73,7 +73,7 @@
   "@context": "https://schema.org",
   "@type": "Article",
   "headline": "rc.107 (Neon): the first-run bugs zero-state agents found",
-  "description": "Six AI agents with no prior context onboarded XERJ from its help text and hit first-run bugs: six in rc.106, three in new features. rc.107 fixes all but one.",
+  "description": "Six AI agents with no prior context onboarded XERJ from its help text and hit first-run bugs: seven in rc.106, three in new features. rc.107 fixes all but two.",
   "url": "https://xerj.org/blog/rc107-neon-agentic-retrieval",
   "image": "https://xerj.org/og/xerj-card.png",
   "inLanguage": "en",
@@ -156,7 +156,7 @@
   <h1>RC.107 (NEON): WHAT SIX AGENTS<br><span class="accent">HIT ON THEIR FIRST RUN.</span></h1>
   <p class="blog-byline">AUTHOR · XERJ ENGINEERING · PUBLISHED · <time datetime="2026-12-12" data-rc107-refresh="release_date">2026-12-12</time></p>
 
-  <p class="uc-lead">Unit tests prove what you already thought to test. Before rc.107 shipped, we gave six AI agents with no prior context a fresh sandbox, the <code class="inline">--help</code> text and <a href="/llms.txt">llms.txt</a>, and one real job each: a cold repository, reference coding, MCP only, a second brain, agent memory, and logs with multilingual documents. They hit first-run bugs that no unit test had caught: six that rc.106 has, and three in features new in this release. <span data-rc107-refresh="fix_summary">rc.107 fixes all of them but one.</span></p>
+  <p class="uc-lead">Unit tests prove what you already thought to test. Before rc.107 shipped, we gave six AI agents with no prior context a fresh sandbox, the <code class="inline">--help</code> text and <a href="/llms.txt">llms.txt</a>, and one real job each: a cold repository, reference coding, MCP only, a second brain, agent memory, and logs with multilingual documents. They hit first-run bugs that no unit test had caught: seven that rc.106 has, and three in features new in this release. <span data-rc107-refresh="fix_summary">rc.107 fixes all of them but two.</span></p>
 </div>
 
 <section class="scene-section" style="border-top:0; padding-top:0;">
@@ -181,11 +181,12 @@
     <thead><tr><th>Sandbox</th><th>What the agent hit</th><th>rc.106</th><th>rc.107</th></tr></thead>
     <tbody>
       <tr><td>Cold repository</td><td><code class="inline">xerj rg PATTERN</code> with no path, run from an agent's subprocess, took the empty stdin pipe as its input and did not search the folder.</td><td>Has it</td><td class="w" data-rc107-refresh="fix_rg_stdin">Fixed</td></tr>
-      <tr><td>Cold repository</td><td><code class="inline">xerj def --brief</code> printed a Rust struct's <code class="inline">#[derive]</code> line instead of its signature, and compact <code class="inline">xerj search</code> gave an attributed struct the wrong line number.</td><td>Has it</td><td class="w" data-rc107-refresh="fix_rust_attributes">Fixed</td></tr>
+      <tr><td>Cold repository</td><td><code class="inline">xerj def --brief</code> printed a Rust struct's <code class="inline">#[derive]</code> line, or a Python function's decorator, instead of its signature.</td><td>Has it</td><td class="w" data-rc107-refresh="fix_rust_attributes">Fixed</td></tr>
+      <tr><td>Cold repository</td><td>Compact <code class="inline">xerj search</code> points at a struct with attribute lines two lines past its declaration.</td><td>Has it</td><td class="l" data-rc107-refresh="fix_compact_locator">Not in rc.107: the numbered lines under the header are right, the header line is not</td></tr>
       <tr><td>Cold repository</td><td><code class="inline">xerj search</code> on a folder with no index printed <code class="inline">NOT FOUND</code> on stdout while stderr said no index existed.</td><td>New in rc.107</td><td class="w" data-rc107-refresh="fix_not_found_no_index">Fixed before release</td></tr>
       <tr><td>Reference coding</td><td>A question no Corpus Hub pack covers ended by suggesting the agent ask one of the unrelated packs it listed. The MCP <code class="inline">xerj_hub_find</code> text left out each pack's licence class and size.</td><td>Has it</td><td class="w" data-rc107-refresh="fix_refcode">Fixed: a no-coverage answer points to <code class="inline">xerj autoindex</code></td></tr>
       <tr><td>MCP only</td><td>A tool outside the lean MCP profile still answered when called, and the profile flag was missing from <code class="inline">xerj mcp --help</code>.</td><td>New in rc.107</td><td class="w" data-rc107-refresh="fix_mcp_profile">Fixed before release</td></tr>
-      <tr><td>Second brain</td><td>A Markdown policy containing a table was filed as bulk text lines, so the link detectors skipped it.</td><td>Has it</td><td class="w" data-rc107-refresh="fix_brain">Fixed: Markdown with headings or tables stays prose</td></tr>
+      <tr><td>Second brain</td><td>A Markdown policy containing a table was indexed as bulk text lines instead of prose.</td><td>Has it</td><td class="w" data-rc107-refresh="fix_brain">Fixed: Markdown with headings or tables stays prose</td></tr>
       <tr><td>Agent memory</td><td><code class="inline">xerj memory list</code> printed nothing without <code class="inline">--json</code>.</td><td>New in rc.107</td><td class="w" data-rc107-refresh="fix_memory_list">Fixed before release</td></tr>
       <tr><td>Agent memory</td><td>The prompt hook printed nothing when Claude Code ran it from a subdirectory of the project.</td><td>Has it</td><td class="w" data-rc107-refresh="fix_hook_subdir">Fixed</td></tr>
       <tr><td>Logs and multilingual RAG</td><td>Templated JSONL <code class="inline">msg</code> values were typed as keywords, so a <code class="inline">match</code> on <code class="inline">msg</code> returned no hits.</td><td>Has it</td><td class="l" data-rc107-refresh="fix_jsonl">Not in rc.107</td></tr>
@@ -203,9 +204,8 @@
     <li><strong>An explicit <code class="inline">NOT FOUND</code>.</strong> When a symbol does not exist, <code class="inline">xerj search</code> says so on stdout and MCP answers <code class="inline">not_found: true</code>, so an agent does not fall back to grep to double-check.</li>
     <li><strong>Noise ranks last.</strong> Translation bundles, dashboard JSON, minified files, logs, JSONL dumps, lockfiles and word lists rank behind source and docs unless the query names them.</li>
     <li><strong>No wait on a new folder.</strong> A folder with no index yet answers the first question from a disk scan.</li>
-    <li><strong>Memory you can manage.</strong> <code class="inline">xerj memory recall</code>, <code class="inline">list</code> and <code class="inline">forget</code>; re-storing an id updates it in place; <code class="inline">xerj prefetch --memory</code> shows when each note was saved and prefers the newer of two that disagree.</li>
-    <li><strong>Memory in the prompt hook.</strong> <code class="inline">xerj init --hooks --mode prefetch,memory</code> adds memory recall to the prompt-time search hook for Claude Code.</li>
-    <li><strong>A second brain you can read.</strong> One <code class="inline">ego?path=</code> call returns the links of every section of a file, the overview shows readable paths and the embedder the brain was built with, and prose that merely mentions <code class="inline">AGENTS.md</code> no longer links to it.</li>
+    <li><strong>Memory you can manage.</strong> <code class="inline">xerj memory recall</code>, <code class="inline">list</code> and <code class="inline">forget</code>; re-storing an id updates it in place; <code class="inline">xerj prefetch --memory</code> weighs recency, so the newer of two notes that disagree ranks first in our check.</li>
+    <li><strong>A second brain you can read.</strong> One <code class="inline">ego?path=</code> call returns the links of every section of a file, the overview shows readable paths and the embedder the node runs, and prose that merely mentions <code class="inline">AGENTS.md</code> no longer links to it.</li>
     <li><strong>No IPv6 detour on Windows.</strong> The CLI reaches the local node at <code class="inline">127.0.0.1</code> instead of trying <code class="inline">localhost</code>, which Windows resolves to the IPv6 address first.</li>
   </ul>
 </section>

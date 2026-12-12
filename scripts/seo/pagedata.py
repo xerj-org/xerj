@@ -302,15 +302,16 @@ PAGES: dict[str, dict[str, str]] = {
         og_image_alt="Cover: “Corpus Hub v2” in display type beside the post’s square-matrix art, labelled with its figures. The art: a faint wall of 251 small tiles above 14 larger square-matrix tiles; a yellow route runs from the top into one yellow tile and down to a framed node",
     ),
     # rc.107 (Neon) release post. The bug table traces to
-    # docs/research/rc107-zero-state-agentic-e2e-audit.md, and each row was
-    # reproduced on the published rc.106 binary or is marked new in rc.107.
+    # docs/research/rc107-zero-state-agentic-e2e-audit.md; each row was
+    # reproduced on the published rc.106 binary and on a development build of
+    # rc107-neon (docs/research/data/rc107-neon/first_run_bugs.py).
     # Every rc.107 value carries data-rc107-refresh and is replaced from the
     # release build (docs/research/rc107-neon-release-blog.md lists the keys).
     # No cover yet: it waits for the final numbers.
     "blog/rc107-neon-agentic-retrieval.html": dict(
         label="rc.107", kind="article",
         title="rc.107 (Neon): the first-run bugs zero-state agents found",
-        description="Six AI agents with no prior context onboarded XERJ from its help text and hit first-run bugs: six in rc.106, three in new features. rc.107 fixes all but one.",
+        description="Six AI agents with no prior context onboarded XERJ from its help text and hit first-run bugs: seven in rc.106, three in new features. rc.107 fixes all but two.",
         published="2026-12-12", updated="2026-12-12",
     ),
     "blog/index.html": dict(
