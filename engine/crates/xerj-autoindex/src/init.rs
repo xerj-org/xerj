@@ -103,8 +103,9 @@ OPTIONS:
     --memory        opt in to project-local Claude Code session handoff (macOS/Linux)
     --hooks         opt in to search hooks (macOS/Linux): prefetch + shell
                     guard for Claude Code, the advisory hint for Gemini
-    --mode <M>      with --hooks: prefetch (Claude default), prefetch,compact,
-                    compact, or hint (the advisory line; Gemini's only mode)
+    --mode <M>      with --hooks: prefetch (Claude default), compact, rewrite,
+                    memory (comma list, e.g. prefetch,rewrite), or hint
+                    (the advisory line; Gemini's only mode)
     --no-shell-guard
                     with --hooks: leave Bash commands alone (see below)
     --host <HOST>   with --hooks: claude (default) or gemini
@@ -131,8 +132,12 @@ The default is prefetch: UserPromptSubmit adds the `xerj prefetch` block for
 the prompt (ranked files with a passage each, at most 6000 bytes, nothing after
 4 s). Opt-in compact: a Grep result over 1500 bytes comes back as
 `xerj rg --keep-top 3` when that is at least 15% smaller (every matching line of
-the first three files is kept). Neither denies, redirects or rewrites a tool
-call. --mode hint installs the earlier advisory line instead: Grep/Glob, a Bash
+the first three files is kept). Opt-in rewrite: compact on PostToolUse Grep,
+plus PreToolUse Bash rewrites standalone or head-piped rg/grep commands to
+`xerj rg`/`xerj grep` via updatedInput (failing open on unsupported flags,
+redirects or complex shell constructs). Opt-in memory: recalls notes on
+UserPromptSubmit and captures edits under notes/ on PostToolUse Write|Edit.
+--mode hint installs the earlier advisory line instead: Grep/Glob, a Bash
 command that runs rg, grep, find, fd, ag or ack (how Claude Code searches when
 it has no Grep tool), or the third Read can add a one-line hint naming the
 project-scoped search, at most once per ten matching calls per session (up to
@@ -995,7 +1000,7 @@ struct InitFlags {
     memory: bool,
     hooks: bool,
     host: Option<crate::search_hints::Host>,
-    /// `--mode` with `--hooks`: prefetch, compact, both, or hint.
+    /// `--mode` with `--hooks`: prefetch, compact, rewrite, memory (comma list), or hint.
     hook_mode: Option<String>,
     /// `--no-shell-guard` turns the Bash wait-loop guard off.
     shell_guard: bool,
@@ -1064,7 +1069,7 @@ fn read_init_flags(args: impl IntoIterator<Item = String>) -> Result<InitFlags, 
             "--hooks" => hooks = true,
             "--mode" => {
                 let value = it.next().ok_or(
-                    "xerj init: --mode requires prefetch,compact, prefetch, compact or hint",
+                    "xerj init: --mode requires prefetch, compact, rewrite, memory (comma list) or hint",
                 )?;
                 hook_mode = Some(value);
             }
