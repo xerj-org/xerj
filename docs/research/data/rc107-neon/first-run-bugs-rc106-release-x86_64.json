@@ -1,0 +1,134 @@
+{
+ "label": "rc106-release-x86_64",
+ "version": "xerj v1.0.0-rc.106",
+ "rows": {
+  "P0-8 rg, no path, empty stdin": {
+   "out": {
+    "rc": 2,
+    "stdout": "",
+    "stderr": "xerj rg: rg without a path reads piped stdin, and no real rg was found on PATH\n"
+   },
+   "ok": false
+  },
+  "P0-6a def --brief signature": {
+   "out": {
+    "rust": {
+     "rc": 0,
+     "stdout": "src/cache.rs:6 struct #[derive(Debug, Clone)]\nattr/src/cache.rs:6  pub struct ResponseCacheConfig {\n-- 2 definition(s) (index+disk). Uses: xerj refs ResponseCacheConfig\n",
+     "stderr": ""
+    },
+    "python": {
+     "rc": 0,
+     "stdout": "limiter.py:6 function @functools.lru_cache(maxsize=None)\nattr/limiter.py:6  def rate_limit_key(user):\n-- 2 definition(s) (index+disk). Uses: xerj refs rate_limit_key\n",
+     "stderr": ""
+    }
+   },
+   "ok": false
+  },
+  "P0-6b compact search locator": {
+   "out": {
+    "cli": {
+     "rc": 0,
+     "stdout": "\n\u2500\u2500\u2500 src/cache.rs:8  [struct] (also :6)  (score 21.48)\n    #[derive(Debug, Clone)]\n    #[serde(default)]\n    pub struct ResponseCacheConfig\n\n1 file(s) from 'pattr-*'. Cite ax_path:line (ax_path#locator for a data row) for anything you rely on.\n",
+     "stderr": ""
+    },
+    "mcp": "\u2500\u2500\u2500 src/cache.rs:8 [struct] (also :6)\n#[derive(Debug, Clone)]\n#[serde(default)]\npub struct ResponseCacheConfig\n1 file(s) from 'pattr-*'. Cite path:line.\n"
+   },
+   "cli_line": 8,
+   "mcp_line": 8,
+   "ok": false
+  },
+  "P0-1 Markdown table": {
+   "out": [
+    {
+     "ax_format": "md",
+     "fields": [
+      "end_line",
+      "start_line",
+      "text",
+      "title"
+     ]
+    }
+   ],
+   "ok": false
+  },
+  "P0-3 JSONL msg": {
+   "out": {
+    "msg_mapping": {
+     "plog-jsonl": {
+      "type": "keyword"
+     }
+    },
+    "match_msg_timeout": 0
+   },
+   "ok": false
+  },
+  "P0-4 memory list": {
+   "out": {
+    "rc": 2,
+    "stdout": "",
+    "stderr": "xerj memory: unknown command 'list'\n\nxerj memory \u2014 store one agent memory on a running XERJ node\n\nUSAGE:\n    xerj memory store <namespace> --text <text>\n\nOPTIONS:\n    --url <U>       node endpoint (default $XERJ_URL or http://localhost:9200)\n    --api-key <K>   API key (or $XERJ_API_KEY; a loopback node falls back to <data-dir>/admin.key)\n    --text <text>   the memory to store\n    --id <id>       optional explicit id\n    --json          print the raw response body on success\n\nA disk flood-stage write block is explained in plain text: free space, the\ndata-dir path, and whether to free space or restart with --data-dir on\nanother drive. Other errors are the server's own reason.\n\nEXAMPLE:\n    xerj --insecure --data-dir ./xerj-data &\n    xerj memory store agent-ada --text \"the user prefers dark mode\"\n\n"
+   },
+   "ok": false
+  },
+  "P0-5 hook from a subdirectory": {
+   "out": {
+    "init": {
+     "rc": 0,
+     "stdout": "enabled Claude Code search hooks: prefetch (UserPromptSubmit), shell guard (PreToolUse Bash) (loopback only)\nUse xerj init --hooks --remove to disable; private backups/counters remain in .claude/xerj-hints/\n",
+     "stderr": ""
+    },
+    "root": {
+     "rc": 0,
+     "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"UserPromptSubmit\",\"additionalContext\":\"XERJ index search for this request (index prefix pproj). Each file once: `\u2500\u2500\u2500 path:line`, then a passage from the index as of its last run (`[on disk]`: lines read from the file just now); `also:` names more files. Verify with Read before citing; open files only for what is missing.\\n\\n\u2500\u2500\u2500 src/watermark.rs:2 [const]\\npub const CACHE_WATERMARK_BYTES: usize = 4096;\\n1 file(s) from 'pproj-*'. Cite path:line.\"}}\n",
+     "stderr": ""
+    },
+    "subdir": {
+     "rc": 0,
+     "stdout": "",
+     "stderr": ""
+    }
+   },
+   "ok": false,
+   "control_root_prints": true
+  },
+  "P0-7 MCP --profile core": {
+   "out": {
+    "tools_list": {
+     "default": {
+      "tools": 10,
+      "response_line_bytes": 8013
+     },
+     "profile_core": {
+      "error": "Error: unknown argument `--profile` \u2014 see `xerj mcp --help`\n"
+     },
+     "tools_all": {
+      "tools": 25,
+      "response_line_bytes": 68887
+     }
+    },
+    "non_core_call": "Error: unknown argument `--profile` \u2014 see `xerj mcp --help`\n"
+   },
+   "ok": false
+  },
+  "P0-2 search with no index": {
+   "out": {
+    "rc": 1,
+    "stdout": "no indices named ax-* \u2014 this is not a search result; this node holds no indices yet\n(looks like a symbol name \u2014 try: xerj def absentSymbolXyz)\n(index a relevant repo first: xerj autoindex <folder>)\n",
+    "stderr": ""
+   },
+   "ok": true
+  },
+  "P1-4 hub no coverage": {
+   "out": {
+    "cli": {
+     "rc": 1,
+     "stdout": "curve25519-dalek \u2014 An agent working on elliptic-curve or signature crypto in Rust queries this for the dalek curve25519/ed25519/x25519 field-arithmetic and group-operation code.  (score 0.29, pin 2026-10-13, BSD-3-Clause)\nagentops \u2014 An agent monitoring multi-step agent runs queries this for session replay, cost tracking, and per-step event instrumentation.  (score 0.17, pin 2026-10-13, MIT)\nargo-cd \u2014 An agent building GitOps delivery queries this for declarative continuous deployment, sync waves/hooks and drift detection.  (score 0.17, pin 2026-10-13, Apache-2.0)\nargo-workflows \u2014 An agent orchestrating pipelines on Kubernetes queries this for DAG/step workflow specs, artifacts, retries and the workflow controller.  (score 0.17, pin 2026-10-13, Apache-2.0)\narroyo \u2014 an agent working on SQL stream processing with windowing queries this for a Rust engine's state backends and exactly-once checkpoints  (score 0.17, pin 2026-10-13, Apache-2.0)\nrouting: no_corpus; ask one with xerj_hub_ask {question, corpus}\n",
+     "stderr": ""
+    },
+    "mcp": "curve25519-dalek \u2014 An agent working on elliptic-curve or signature crypto in Rust queries this for the dalek curve25519/ed25519/x25519 field-arithmetic and group-operation code.  (score 0.29, pin 2026-10-13, BSD-3-Clause)\nagentops \u2014 An agent monitoring multi-step agent runs queries this for session replay, cost tracking, and per-step event instrumentation.  (score 0.17, pin 2026-10-13, MIT)\nargo-cd \u2014 An agent building GitOps delivery queries this for declarative continuous deployment, sync waves/hooks and drift detection.  (score 0.17, pin 2026-10-13, Apache-2.0)\nargo-workflows \u2014 An agent orchestrating pipelines on Kubernetes queries this for DAG/step workflow specs, artifacts, retries and the workflow controller.  (score 0.17, pin 2026-10-13, Apache-2.0)\narroyo \u2014 an agent working on SQL stream processing with windowing queries this for a Rust engine's state backends and exactly-once checkpoints  (score 0.17, pin 2026-10-13, Apache-2.0)\nrouting: no_corpus; ask one with xerj_hub_ask {question, corpus}"
+   },
+   "ok": false
+  }
+ }
+}

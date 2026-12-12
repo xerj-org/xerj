@@ -1,0 +1,134 @@
+{
+ "label": "rc107-neon-c485455a9-x86_64",
+ "version": "xerj v1.0.0-rc.106",
+ "rows": {
+  "P0-8 rg, no path, empty stdin": {
+   "out": {
+    "rc": 0,
+    "stdout": "notes.txt\n 2: the PATTERN_X1 line\n",
+    "stderr": ""
+   },
+   "ok": true
+  },
+  "P0-6a def --brief signature": {
+   "out": {
+    "rust": {
+     "rc": 0,
+     "stdout": "src/cache.rs:6 struct pub struct ResponseCacheConfig\nattr/src/cache.rs:6  pub struct ResponseCacheConfig {\n-- 2 definition(s) (index+disk). Uses: xerj refs ResponseCacheConfig\n",
+     "stderr": ""
+    },
+    "python": {
+     "rc": 0,
+     "stdout": "limiter.py:6 function def rate_limit_key(user):\nattr/limiter.py:6  def rate_limit_key(user):\n-- 2 definition(s) (index+disk). Uses: xerj refs rate_limit_key\n",
+     "stderr": ""
+    }
+   },
+   "ok": true
+  },
+  "P0-6b compact search locator": {
+   "out": {
+    "cli": {
+     "rc": 0,
+     "stdout": "xerj search (index prefix pattr, bm25, embedder lexical):\n\nsrc/cache.rs:8  (of 9 lines)\n  3: /// Bounded response cache configuration.\n  4: #[derive(Debug, Clone)]\n  6: pub struct ResponseCacheConfig {\n  7:     pub max_entries: usize,\n",
+     "stderr": ""
+    },
+    "mcp": "{\"search\":\"bm25, embedder lexical\",\"total\":2,\"hits\":[{\"loc\":\"src/cache.rs:8\",\"lines\":\"3: /// Bounded response cache configuration.\\n4: #[derive(Debug, Clone)]\\n6: pub struct ResponseCacheConfig {\\n7:     pub max_entries: usize,\",\"total_lines\":9}]}"
+   },
+   "cli_line": 8,
+   "mcp_line": 8,
+   "ok": false
+  },
+  "P0-1 Markdown table": {
+   "out": [
+    {
+     "ax_format": "md",
+     "fields": [
+      "body",
+      "end_line",
+      "start_line",
+      "title"
+     ]
+    }
+   ],
+   "ok": true
+  },
+  "P0-3 JSONL msg": {
+   "out": {
+    "msg_mapping": {
+     "plog-jsonl": {
+      "type": "keyword"
+     }
+    },
+    "match_msg_timeout": 0
+   },
+   "ok": false
+  },
+  "P0-4 memory list": {
+   "out": {
+    "rc": 0,
+    "stdout": "66c503c0-e97e-414b-8012-15840b9a9fb8\t66c503c0-e97e-414b-8012-15840b9a9fb8\tthe user prefers dark mode\n",
+    "stderr": ""
+   },
+   "ok": true
+  },
+  "P0-5 hook from a subdirectory": {
+   "out": {
+    "init": {
+     "rc": 0,
+     "stdout": "enabled Claude Code search hooks: prefetch (UserPromptSubmit), shell guard (PreToolUse Bash) (loopback only)\nUse xerj init --hooks --remove to disable; private backups/counters remain in .claude/xerj-hints/\n",
+     "stderr": ""
+    },
+    "root": {
+     "rc": 0,
+     "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"UserPromptSubmit\",\"additionalContext\":\"XERJ index search for this request (index prefix pproj, bm25, embedder lexical). The lines below are verbatim from the indexed files as of the last index run, as \\\"N: text\\\" under each path (N is the file line; gaps between numbers are skipped lines). Verify with Read before citing; open files only for what is missing.\\n\\nsrc/watermark.rs  (of 2 lines)\\n  1: /// The cache watermark is set by CACHE_WATERMARK_BYTES.\\n  2: pub const CACHE_WATERMARK_BYTES: usize = 4096;\"}}\n",
+     "stderr": ""
+    },
+    "subdir": {
+     "rc": 0,
+     "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"UserPromptSubmit\",\"additionalContext\":\"XERJ index search for this request (index prefix pproj, bm25, embedder lexical). The lines below are verbatim from the indexed files as of the last index run, as \\\"N: text\\\" under each path (N is the file line; gaps between numbers are skipped lines). Verify with Read before citing; open files only for what is missing.\\n\\nsrc/watermark.rs  (of 2 lines)\\n  1: /// The cache watermark is set by CACHE_WATERMARK_BYTES.\\n  2: pub const CACHE_WATERMARK_BYTES: usize = 4096;\"}}\n",
+     "stderr": ""
+    }
+   },
+   "ok": true,
+   "control_root_prints": true
+  },
+  "P0-7 MCP --profile core": {
+   "out": {
+    "tools_list": {
+     "default": {
+      "tools": 25,
+      "response_line_bytes": 52128
+     },
+     "profile_core": {
+      "tools": 5,
+      "response_line_bytes": 13580
+     },
+     "tools_all": {
+      "error": "Error: unknown argument `--tools` \u2014 see `xerj mcp --help`\n"
+     }
+    },
+    "non_core_call": "tool 'xerj_brain_overview' is not enabled under --profile core; start `xerj mcp` with `--profile full` (default) to use it"
+   },
+   "ok": true
+  },
+  "P0-2 search with no index": {
+   "out": {
+    "rc": 1,
+    "stdout": "",
+    "stderr": "xerj search: no index matches ax-* \u2014 this is not a search result; prefixes on this node: none (index a folder first: xerj autoindex <folder>)\n"
+   },
+   "ok": true
+  },
+  "P1-4 hub no coverage": {
+   "out": {
+    "cli": {
+     "rc": 1,
+     "stdout": "curve25519-dalek \u2014 An agent working on elliptic-curve or signature crypto in Rust queries this for the dalek curve25519/ed25519/x25519 field-arithmetic and group-operation code.  (score 0.29, pin 2026-10-13, BSD-3-Clause, adapt-with-attribution, 6.6 MB)\nagentops \u2014 An agent monitoring multi-step agent runs queries this for session replay, cost tracking, and per-step event instrumentation.  (score 0.17, pin 2026-10-13, MIT, adapt-with-attribution, 17.6 MB)\nargo-cd \u2014 An agent building GitOps delivery queries this for declarative continuous deployment, sync waves/hooks and drift detection.  (score 0.17, pin 2026-10-13, Apache-2.0, adapt-with-attribution, 85.4 MB)\nargo-workflows \u2014 An agent orchestrating pipelines on Kubernetes queries this for DAG/step workflow specs, artifacts, retries and the workflow controller.  (score 0.17, pin 2026-10-13, Apache-2.0, adapt-with-attribution, 87.5 MB)\narroyo \u2014 an agent working on SQL stream processing with windowing queries this for a Rust engine's state backends and exactly-once checkpoints  (score 0.17, pin 2026-10-13, Apache-2.0, adapt-with-attribution, 36.8 MB)\nrouting: no_corpus; no hub corpus covers this topic; index it locally with `xerj autoindex <path>`, then `xerj code` or `xerj search`. Discover what the hub does have with `xerj hub find`\n",
+     "stderr": "xerj hub: catalogue is 37 days old\n"
+    },
+    "mcp": "curve25519-dalek \u2014 An agent working on elliptic-curve or signature crypto in Rust queries this for the dalek curve25519/ed25519/x25519 field-arithmetic and group-operation code.  (score 0.29, pin 2026-10-13, BSD-3-Clause, adapt-with-attribution, 6.6 MB)\nagentops \u2014 An agent monitoring multi-step agent runs queries this for session replay, cost tracking, and per-step event instrumentation.  (score 0.17, pin 2026-10-13, MIT, adapt-with-attribution, 17.6 MB)\nargo-cd \u2014 An agent building GitOps delivery queries this for declarative continuous deployment, sync waves/hooks and drift detection.  (score 0.17, pin 2026-10-13, Apache-2.0, adapt-with-attribution, 85.4 MB)\nargo-workflows \u2014 An agent orchestrating pipelines on Kubernetes queries this for DAG/step workflow specs, artifacts, retries and the workflow controller.  (score 0.17, pin 2026-10-13, Apache-2.0, adapt-with-attribution, 87.5 MB)\narroyo \u2014 an agent working on SQL stream processing with windowing queries this for a Rust engine's state backends and exactly-once checkpoints  (score 0.17, pin 2026-10-13, Apache-2.0, adapt-with-attribution, 36.8 MB)\nrouting: no_corpus; no hub corpus covers this topic; index it locally with `xerj autoindex <path>`, then `xerj code` or `xerj search`. Discover what the hub does have with `xerj hub find`"
+   },
+   "ok": true
+  }
+ }
+}

@@ -1,0 +1,773 @@
+{
+  "meta": {
+    "label": "rc107-neon-c485455a9-x86_64-lexical-cwdfix",
+    "timestamp_utc": "2026-12-12T06:36:01Z",
+    "xerj_bin": "xerj built from rc107-neon c485455a9 (cargo build --release -p xerj-server, x86_64-unknown-linux-gnu)",
+    "xerj_version": "xerj v1.0.0-rc.106",
+    "repo_sha": "c485455a9",
+    "host": "Linux-x86_64",
+    "live_url": null,
+    "elapsed_s": 14.22,
+    "xerj_bin_sha256": "2c7b26c5312bf46ecd8c667a3dbfc4d2b5dee78f9218a078bcb0a2877726d55d",
+    "suite": "scripts/bench/neon-suite at rc107-neon c485455a9, with one change: cat14 runs `xerj refs` inside the fixture (cwd=str(repo)) in sec_cve_advisory_exact_blast_radius",
+    "note": "development build of the rc107-neon branch, run from that tree; every throwaway node lexical (--embed-mode lexical, XERJ_AUTO_NEURAL=0) except memory_mcp's, which the suite starts with --embed-mode neural, no live node, run from an empty working directory"
+  },
+  "summary": {
+    "passed": 80,
+    "total": 80
+  },
+  "categories": [
+    {
+      "category": "cold_latency",
+      "metrics": {
+        "throwaway_hnsw_k5_p50_ms": 0.0,
+        "throwaway_hnsw_k5_max_ms": 0,
+        "throwaway_hnsw_k20_p50_ms": 0.0,
+        "throwaway_hnsw_k20_max_ms": 0,
+        "throwaway_hnsw_k60_p50_ms": 1.0,
+        "throwaway_hnsw_k60_max_ms": 1,
+        "throwaway_hnsw_k60_over_k5_ratio": 1.0,
+        "throwaway_query_cache_hits": 0
+      },
+      "checks": [
+        {
+          "name": "throwaway_hnsw_graph_covered",
+          "passed": true,
+          "observed": "[{'index': 'hnsw-hydrate-bench', 'present': True, 'field': 'vec', 'nodes': 3600, 'tombstones': 0, 'vector_docs': 3600, 'coverage': 3600, 'covered': True, 'passage_exact_fields': [], 'semantic_ann_blocked_by_passages': False, 'stale': False,",
+          "target": "HNSW graph built and covered before timing"
+        },
+        {
+          "name": "throwaway_hnsw_batched_hydration_scaling",
+          "passed": true,
+          "observed": "k=5: 0.0ms, k=20: 0.0ms, k=60: 1.0ms (k60/k5=1.0x)",
+          "target": "k=60 p50 <= 60 ms (batched segment hydration)"
+        },
+        {
+          "name": "throwaway_query_cache_disabled",
+          "passed": true,
+          "observed": "xerj_query_cache_hits=0",
+          "target": "0 (cold execution guaranteed)"
+        }
+      ],
+      "elapsed_s": 0.73
+    },
+    {
+      "category": "rg_rerank",
+      "metrics": {
+        "rg_def_ms": 20,
+        "rg_def_bytes": 1280,
+        "raw_grep_bytes": 10042,
+        "rg_byte_savings_pct": 87.3,
+        "rg_large_budget_shown_of_45": 45,
+        "rg_median_ms": 19.0,
+        "rg_max_ms": 22,
+        "checks_passed": 5,
+        "checks_total": 5
+      },
+      "checks": [
+        {
+          "name": "rg_ranks_definition_above_comments_and_logs",
+          "passed": true,
+          "observed": "first_file='./src/cache.rs', ms=20, bytes=1280 vs raw grep 10042 (+87.3% saved)",
+          "target": "first_file == 'src/cache.rs' (definition above 24-line comments_only.rs & 30-line .log)"
+        },
+        {
+          "name": "rg_large_budget_does_not_silently_cap_at_20",
+          "passed": true,
+          "observed": "shown 45/45 matches with --budget 50000 (4573 B)",
+          "target": "45/45 matches shown when --budget 50000 easily fits them (~4 KB)"
+        },
+        {
+          "name": "rg_relative_negated_glob_excludes_subdir",
+          "passed": true,
+          "observed": "leaked_sub=False, kept_root=True",
+          "target": "leaked_sub=False, kept_root=True for `-g '!sub/**' <path>/src`"
+        },
+        {
+          "name": "rg_demotes_wordlists_and_json_sponges",
+          "passed": true,
+          "observed": "first_file='./benches/all.rs'",
+          "target": "first_file == 'benches/all.rs' (above dissections.json & english_words.txt)"
+        },
+        {
+          "name": "rg_vault_ranks_markdown_above_raw_jsonl",
+          "passed": true,
+          "observed": "first_file='./playbooks/SCORECARD.md'",
+          "target": "SCORECARD.md or README.md above feedback/reddit_raw.jsonl"
+        }
+      ],
+      "elapsed_s": 0.1
+    },
+    {
+      "category": "coding_ast",
+      "metrics": {
+        "autoindex_ms": 161,
+        "query_cache_hits": 0,
+        "checks_passed": 8,
+        "checks_total": 8
+      },
+      "checks": [
+        {
+          "name": "ast_bug1_symbol_passage_on_chunked_section",
+          "passed": true,
+          "observed": "no_symbol_match=False, sentinel_shown=True",
+          "target": "symbol_passage subtracts (start_line - 1) on code@<start> sections and shows deep_section_rescorer body"
+        },
+        {
+          "name": "ast_bug2_compact_def_attribute_line_numbers",
+          "passed": true,
+          "observed": "rust_struct_at_6=True, rust_attr_shifted=False, py_attr_shifted=False",
+          "target": "leading #[derive]/@decorator lines keep their true earlier line numbers matching loc"
+        },
+        {
+          "name": "ast_bug3_mcp_def_lang_alias_parity",
+          "passed": true,
+          "observed": "lang='rs' matched=True, lang='rust' matched=True",
+          "target": "MCP xerj_def normalizes lang='rs' -> 'rust' identically to CLI"
+        },
+        {
+          "name": "ast_bug4_def_brief_flags_and_no_noise_files",
+          "passed": true,
+          "observed": "rc=0, out='src/cache.rs:6 struct pub struct ResponseCacheConfig\\n-- 1 definition(s) (index+disk). Uses: xerj refs ResponseCacheConfig'",
+          "target": "rc=0, parses --kind struct, returns src/cache.rs with no .json/.log false hits"
+        },
+        {
+          "name": "def_cli_no_noisy_sibling_outline_dump",
+          "passed": true,
+          "observed": "found=True, noisy_sibling_dump=False",
+          "target": "exact symbol definition without dumping unrelated sibling defs"
+        },
+        {
+          "name": "long_file_deepen_shows_prod_and_test_with_extent",
+          "passed": true,
+          "observed": "has_prod=True, has_test=True, has_file_extent_cue=True",
+          "target": "shows BOTH prod impl + test section + file total-lines extent cue"
+        },
+        {
+          "name": "coding_prefetch_ranks_bench_above_noise_sponges",
+          "passed": true,
+          "observed": "benches/all.rs pos=323, first_sponge_pos=694",
+          "target": "benches/all.rs shown and ranked ahead of dissections.json / english_words.txt / .log"
+        },
+        {
+          "name": "partial_identifier_camel_and_snake_match",
+          "passed": true,
+          "observed": "camel_prefix_found=True, snake_suffix_found=True",
+          "target": "partial camelCase ('ResponseCache') and snake_case ('cache_watermark') resolve full symbols"
+        }
+      ],
+      "elapsed_s": 0.9
+    },
+    {
+      "category": "multiturn_abstention",
+      "metrics": {
+        "non_search_abstention_pct": 100.0,
+        "non_search_total_noise_bytes": 0,
+        "non_search_median_ms": 16.0,
+        "real_search_recall_pct": 100.0,
+        "real_search_median_ms": 26.0,
+        "query_cache_hits": 0,
+        "checks_passed": 5,
+        "checks_total": 5
+      },
+      "checks": [
+        {
+          "name": "fairness_no_benchmark_prompt_regex_in_hook",
+          "passed": true,
+          "observed": "hook.cjs has QUESTION|TASK regex = False",
+          "target": "False (zero benchmark-shaped stripping in product hook)"
+        },
+        {
+          "name": "fairness_no_benchmark_stopwords_in_memory_prefetch",
+          "passed": true,
+          "observed": "found benchmark stopwords: []",
+          "target": "[] (general English stopwords only)"
+        },
+        {
+          "name": "prefetch_abstains_on_conversational_followups",
+          "passed": true,
+          "observed": "10/10 (100.0%) abstained, noise=0B, med=16.0ms; leaked=[]",
+          "target": ">= 90% abstention (0 B injected on non-search follow-ups)"
+        },
+        {
+          "name": "prefetch_preserves_recall_on_real_queries",
+          "passed": true,
+          "observed": "6/6 (100.0%) returned hits; missed=[]",
+          "target": "100% non-abstention on real search questions"
+        },
+        {
+          "name": "search_explicit_not_found_on_absent_identifier",
+          "passed": true,
+          "observed": "cli_not_found=True, mcp_not_found=True, mcp='{\"search\":\"bm25, embedder lexical\",\"total\":1,\"hits\":[],\"hints\":[{\"code\":\"lexical_embedder\",\"reason\":\"This is a keyword search, and this node\\'s embedder is lexic'",
+          "target": "CLI prints 'NOT FOUND' and MCP returns not_found=true with hits=[] on absent identifier"
+        }
+      ],
+      "elapsed_s": 0.75
+    },
+    {
+      "category": "corp_brain",
+      "metrics": {
+        "autoindex_ms": 173,
+        "query_cache_hits": 0,
+        "checks_passed": 4,
+        "checks_total": 4
+      },
+      "checks": [
+        {
+          "name": "corp_ranks_superseding_policy_v2_above_v1",
+          "passed": true,
+          "observed": "v2_pos=329, v1_pos=619, table_and_30days=True",
+          "target": "policy-v2.md ranked ahead of superseded policy-v1.md with table intact"
+        },
+        {
+          "name": "corp_filename_query_hits_scorecard_and_finding",
+          "passed": true,
+          "observed": "has_SCORECARD=True, has_MIXED_FINDING=True",
+          "target": "both exact-named files surfaced in xerj search"
+        },
+        {
+          "name": "corp_surfaces_canonical_july8_finding_above_noise",
+          "passed": true,
+          "observed": "has_july8_finding=True, reddit_not_above_canonical=True",
+          "target": "canonical July 8 finding surfaced and above raw JSONL feedback"
+        },
+        {
+          "name": "corp_raw_jsonl_scrape_does_not_dominate_top1",
+          "passed": true,
+          "observed": "first_hit='docs/research/nested/report.md  (of 4 lines)', bytes=1335",
+          "target": "feedback/reddit_raw.jsonl is NOT ranked #1"
+        }
+      ],
+      "elapsed_s": 0.52
+    },
+    {
+      "category": "second_brain",
+      "metrics": {
+        "node_identity_backend": "lexical",
+        "autoindex_ms": 171,
+        "overview_ms": 4,
+        "pathcite_false_edges_from_report": 0,
+        "ego_by_path_ms": 1,
+        "query_cache_hits": 0,
+        "checks_passed": 6,
+        "checks_total": 6
+      },
+      "checks": [
+        {
+          "name": "brain_overview_reports_true_neural_embedder",
+          "passed": true,
+          "observed": "identity='lexical', overview.embedder='lexical-feature-hash'",
+          "target": "overview.embedder == 'neural' on auto-neural nodes"
+        },
+        {
+          "name": "brain_overview_hubs_include_readable_paths",
+          "passed": true,
+          "observed": "hub_count=20, sample={'id': '16d06d97980a4362c82a5d955898cb79', 'live_edges': 6, 'path': 'docs/architecture.md', 'title': '# Atlas Architecture'}",
+          "target": "hubs include human-readable path/ax_path (not opaque hex IDs only)"
+        },
+        {
+          "name": "brain_pathcite_zero_false_root_edges",
+          "passed": true,
+          "observed": "false_root_AGENTS=0, false_root_README=0, true_nested_README=2",
+          "target": "0 false edges to root AGENTS.md/README.md; ../README.md resolves to docs/research/README.md"
+        },
+        {
+          "name": "brain_ego_by_path_aggregates_all_sections",
+          "passed": true,
+          "observed": "status=200, ms=1, has_spec=True, has_console=True, has_policy=True",
+          "target": "HTTP 200 returning all 3 outbound linked docs across early + late sections in 1 call"
+        },
+        {
+          "name": "brain_auto_detects_supersedes_edge",
+          "passed": true,
+          "observed": "supersedes_edges=2",
+          "target": ">= 1 supersedes edge auto-detected from policy-v1 -> policy-v2"
+        },
+        {
+          "name": "brain_prefetch_surfaces_1hop_linked_docs",
+          "passed": true,
+          "observed": "has_linked_line_with_target=True, ms=32, bytes=860",
+          "target": "xerj prefetch automatically attaches 1-hop high-signal brain links on Turn 1"
+        }
+      ],
+      "elapsed_s": 0.44
+    },
+    {
+      "category": "memory_mcp",
+      "metrics": {
+        "memory_contradiction_ms": 43,
+        "memory_unrelated_total_bytes": 0,
+        "memory_cross_note_ms": 42,
+        "mcp_full_tools_count": 25,
+        "mcp_full_tools_bytes": 53617,
+        "mcp_core_tools_count": 5,
+        "mcp_core_tools_bytes": 13915,
+        "query_cache_hits": 0,
+        "checks_passed": 8,
+        "checks_total": 8
+      },
+      "checks": [
+        {
+          "name": "memory_prefetch_ranks_newer_v2_above_obsolete_v1",
+          "passed": true,
+          "observed": "v2_pos=263, v1_pos=357, ms=43",
+          "target": "15-deploy-config-v2.md ranked #1 ahead of 01-deploy-config-v1.md"
+        },
+        {
+          "name": "memory_prefetch_abstains_on_unrelated_neural_prompts",
+          "passed": true,
+          "observed": "unrelated injected bytes = [0, 0] (total=0 B)",
+          "target": "0 B injected on unrelated prompts under neural hybrid"
+        },
+        {
+          "name": "memory_prefetch_recalls_cross_note_pair",
+          "passed": true,
+          "observed": "has_bulk=True, has_gc=True, ms=42",
+          "target": "both 05-bulk-limits.md and 04-snapshot-gc.md recalled"
+        },
+        {
+          "name": "memory_upsert_returns_200_created_false",
+          "passed": true,
+          "observed": "status=200, created=False",
+          "target": "HTTP 200 with created: false on existing explicit id update"
+        },
+        {
+          "name": "rust_init_hooks_supports_prefetch_memory_mode",
+          "passed": true,
+          "observed": "rc=0, stderr=''",
+          "target": "rc=0 (native Rust hooks support --mode prefetch,memory with zero Node)"
+        },
+        {
+          "name": "memory_cli_supports_recall_subcommand",
+          "passed": true,
+          "observed": "recall_rc=0, list_rc=0, list_bytes=752",
+          "target": "recall & list both return rc=0 and show 04-snapshot-gc without --json or raw curl"
+        },
+        {
+          "name": "mcp_core_profile_cuts_schema_below_15kb",
+          "passed": true,
+          "observed": "full=25 tools (53,617 B), core=5 tools (13,915 B), non_core_blocked=True",
+          "target": "`xerj mcp --profile core` serves lean core tools in < 15,000 B and blocks non-core calls"
+        },
+        {
+          "name": "query1_public_cli_ergonomics_honest",
+          "passed": true,
+          "observed": "sources_types_accurate=True, preflight_no_raw_es400=True, fp_rc=2",
+          "target": "xerj sources --types accurate + autoindex --facts gives friendly Query-1 message on public builds"
+        }
+      ],
+      "elapsed_s": 3.07
+    },
+    {
+      "category": "progressive_autoindex",
+      "metrics": {
+        "q1_zero_index_ms": 26,
+        "stream_median_ms": 23.0,
+        "stream_top1_of_8": 8,
+        "stream_truth_shown_of_8": 7,
+        "per_query": [
+          {
+            "q": 1,
+            "ms": 26,
+            "bytes": 1359,
+            "top1": true,
+            "truth_shown": true
+          },
+          {
+            "q": 2,
+            "ms": 24,
+            "bytes": 856,
+            "top1": true,
+            "truth_shown": false
+          },
+          {
+            "q": 3,
+            "ms": 24,
+            "bytes": 781,
+            "top1": true,
+            "truth_shown": true
+          },
+          {
+            "q": 4,
+            "ms": 22,
+            "bytes": 629,
+            "top1": true,
+            "truth_shown": true
+          },
+          {
+            "q": 5,
+            "ms": 22,
+            "bytes": 358,
+            "top1": true,
+            "truth_shown": true
+          },
+          {
+            "q": 6,
+            "ms": 23,
+            "bytes": 441,
+            "top1": true,
+            "truth_shown": true
+          },
+          {
+            "q": 7,
+            "ms": 22,
+            "bytes": 529,
+            "top1": true,
+            "truth_shown": true
+          },
+          {
+            "q": 8,
+            "ms": 23,
+            "bytes": 376,
+            "top1": true,
+            "truth_shown": true
+          }
+        ],
+        "query_cache_hits": 0,
+        "checks_passed": 4,
+        "checks_total": 4
+      },
+      "checks": [
+        {
+          "name": "progressive_q1_answers_unindexed_repo_under_150ms",
+          "passed": true,
+          "observed": "q1_hit=True, q1_ms=26ms, q1_bytes=1359",
+          "target": "Query 1 answers accurately on unindexed repo in <= 150 ms (0 s upfront autoindex)"
+        },
+        {
+          "name": "progressive_stream_high_recall_without_upfront_autoindex",
+          "passed": true,
+          "observed": "top1=8/8, truth_shown=7/8, med=23.0ms",
+          "target": "top1 >= 6/8 and truth_shown >= 7/8 across cold-start stream"
+        },
+        {
+          "name": "progressive_topic_shift_q6_no_filter_bubble",
+          "passed": true,
+          "observed": "q6_topic_shift_ok=True",
+          "target": "cold Module B query at Q6 still surfaces benches/all.rs cleanly"
+        },
+        {
+          "name": "progressive_zero_raw_prompt_privacy_leak",
+          "passed": true,
+          "observed": "raw_prompt_leaked=False",
+          "target": "False (structural counters only, never raw prompt strings on disk)"
+        }
+      ],
+      "elapsed_s": 0.38
+    },
+    {
+      "category": "ts_monorepo_why_not_ru",
+      "metrics": {
+        "autoindex_ms": 101,
+        "unindexed_ts_q1_ms": 24,
+        "query_cache_hits": 0,
+        "checks_passed": 4,
+        "checks_total": 4
+      },
+      "checks": [
+        {
+          "name": "ts_why_not_ru_partial_camel_and_snake_def",
+          "passed": true,
+          "observed": "replaceLiveDocument->Html=True, update_doc_content->brain_=True",
+          "target": "partial camelCase and snake_case resolve full TS definitions"
+        },
+        {
+          "name": "ts_why_not_ru_source_beats_arb_grafana_and_bundle",
+          "passed": true,
+          "observed": "ts_pos=80, noise_pos=571",
+          "target": "TypeScript source ranked ahead of .arb, grafana JSON, and .min.js"
+        },
+        {
+          "name": "ts_why_not_ru_not_found_on_absent_symbol",
+          "passed": true,
+          "observed": "cli_not_found=True, mcp_not_found=True",
+          "target": "explicit NOT FOUND on absent symbol (CLI + MCP)"
+        },
+        {
+          "name": "ts_why_not_ru_zero_wait_unindexed_first_query",
+          "passed": true,
+          "observed": "hit=True, ms=24, bytes=1248",
+          "target": "unindexed TS monorepo answers Q1 in <= 150 ms"
+        }
+      ],
+      "elapsed_s": 0.45
+    },
+    {
+      "category": "incremental_pr_drift",
+      "metrics": {
+        "inc_reindex_ms": 53,
+        "inc_unchanged_rerun_ms": 28,
+        "query_cache_hits": 0,
+        "checks_passed": 4,
+        "checks_total": 4
+      },
+      "checks": [
+        {
+          "name": "inc_added_file_surfaces_after_reindex",
+          "passed": true,
+          "observed": "found=True, rc=0, reindex_ms=53",
+          "target": "added file symbol resolves immediately after reindex"
+        },
+        {
+          "name": "inc_deleted_file_purged_no_ghost_hits",
+          "passed": true,
+          "observed": "ai2_rc=0, no_ghost=True, search_rc=1",
+          "target": "deleted file produces zero ghost hits after reindex"
+        },
+        {
+          "name": "inc_unchanged_rerun_no_duplicate_docs",
+          "passed": true,
+          "observed": "before=4, after=4, ms=28",
+          "target": "unchanged rerun keeps doc count invariant (0 duplicates)"
+        },
+        {
+          "name": "inc_dirty_pr_uncommitted_edit_visible_via_prefetch",
+          "passed": true,
+          "observed": "visible=True, ms=23",
+          "target": "uncommitted working-tree symbol surfaced via prefetch disk floor"
+        }
+      ],
+      "elapsed_s": 0.47
+    },
+    {
+      "category": "jsonl_logs_and_rag",
+      "metrics": {
+        "autoindex_ms": 96,
+        "ops_dsl_ms": 1,
+        "query_cache_hits": 0,
+        "checks_passed": 4,
+        "checks_total": 4
+      },
+      "checks": [
+        {
+          "name": "ops_jsonl_structured_error_filter_and_trace_id",
+          "passed": true,
+          "observed": "status=200, top_trace='tr-9941-pool', ms=1",
+          "target": "structured level=ERROR + msg query returns tr-9941-pool top-1"
+        },
+        {
+          "name": "ops_incident_search_surfaces_runbook",
+          "passed": true,
+          "observed": "has_runbook=True, ms=27",
+          "target": "incident query surfaces runbooks/pool-exhaustion.md"
+        },
+        {
+          "name": "rag_cjk_compound_and_statute_recall",
+          "passed": true,
+          "observed": "compound_ok=True, statute_147_ok=True",
+          "target": "both CJK compound and \u7b2c147\u6761 statute surface cjk_margin_rules.md"
+        },
+        {
+          "name": "rag_hits_total_matches_index_facet_count",
+          "passed": true,
+          "observed": "hits.total=43, sum(by_idx)=43",
+          "target": "hits.total.value == sum(_index terms buckets)"
+        }
+      ],
+      "elapsed_s": 0.37
+    },
+    {
+      "category": "reference_coding",
+      "checks": [
+        {
+          "name": "hub_sync_signed_catalogue",
+          "passed": true,
+          "observed": "rc=0, corpora=514, ms=846",
+          "target": "rc=0, signed catalogue with >= 100 corpora"
+        },
+        {
+          "name": "hub_find_evaluates_repos_with_licence_and_class",
+          "passed": true,
+          "observed": "rc=0, routing=confident, top=xerj-search, eval_fields=True",
+          "target": "rc=0, routing=confident, top=xerj-search with licence_spdx/licence_class/pin_date/ask_for"
+        },
+        {
+          "name": "hub_find_abstains_on_uncovered_topic",
+          "passed": true,
+          "observed": "rc=1, has_no_coverage=True",
+          "target": "rc=1, routing: no_coverage + points to xerj autoindex"
+        },
+        {
+          "name": "mcp_hub_find_works_offline_from_synced_catalogue",
+          "passed": true,
+          "observed": "len=846, has_xerj_search=True",
+          "target": "MCP xerj_hub_find returns xerj-search + licence metadata"
+        },
+        {
+          "name": "corpus_add_and_index_detects_apache_vs_gpl_licences",
+          "passed": true,
+          "observed": "add_rc=0, idx_rc=0, licences={'peer-apache': 'Apache-2.0', 'peer-gpl': 'GPL'}, shas_40=True",
+          "target": "add=0, index=0|3, 40-char SHAs, Apache-2.0 + GPL-3.0 detected"
+        },
+        {
+          "name": "xerj_code_returns_file_line_and_licence_banner_on_gpl_only",
+          "passed": true,
+          "observed": "apache_hit=True, gpl_hit_with_banner=True, ms=29",
+          "target": "Apache-2.0 passage with no warning; GPL-3.0 passage WITH do-not-copy banner"
+        },
+        {
+          "name": "xerj_code_honest_no_match_and_mcp_code_search",
+          "passed": true,
+          "observed": "nomatch_honest=True (out=\"no passage in 'ref-peers' matches: nonexistent_quantum_flux_symbol_xyz\\nthe corpus is likely wrong for this task \u2014 fall b\"), mcp_code_ok=True",
+          "target": "Honest no-match without fake hits + MCP xerj_code_search returns wal.rs"
+        },
+        {
+          "name": "xerj_code_refuses_stale_corpus_and_stale_ok_overrides",
+          "passed": true,
+          "observed": "stale_refused=True, stale_ok_passed=True",
+          "target": "35-day-old corpus refused with reindex hint; --stale-ok succeeds"
+        }
+      ],
+      "metrics": {
+        "hub_sync_ms": 846,
+        "hub_corpora_count": 514,
+        "hub_find_ms": 33,
+        "corpus_index_ms": 88,
+        "xerj_code_ms": 29
+      },
+      "elapsed_s": 1.43
+    },
+    {
+      "category": "greenfield_multisession",
+      "metrics": {
+        "s2_resume_ms": 20,
+        "s2_stage0_ms": 23,
+        "query_cache_hits": 0,
+        "checks_passed": 5,
+        "checks_total": 5
+      },
+      "checks": [
+        {
+          "name": "greenfield_s1_initializer_stores_decisions_and_checkpoint",
+          "passed": true,
+          "observed": "statuses=[201, 201, 201]",
+          "target": "all 3 Session-1 memory writes succeed (200/201)"
+        },
+        {
+          "name": "greenfield_s2_cold_resume_recalls_checkpoint_and_rejected_approach",
+          "passed": true,
+          "observed": "has_phase1=True, has_rejected=True, ms=20",
+          "target": "Session 2 cold resume recalls active_phase=phase-1-auth and rejected Diesel ORM"
+        },
+        {
+          "name": "greenfield_s2_stage0_searches_unindexed_code_under_150ms",
+          "passed": true,
+          "observed": "hit=True, ms=23, bytes=364",
+          "target": "Stage-0 finds freshly written fn in <= 150 ms with 0 s upfront autoindex"
+        },
+        {
+          "name": "greenfield_s2_dirty_edit_visible_without_reindex",
+          "passed": true,
+          "observed": "visible=True, ms=27",
+          "target": "new Session-2 fn visible immediately via live disk floor without reindexing"
+        },
+        {
+          "name": "greenfield_s3_decision_supersession_and_compaction_checkpoint_upsert",
+          "passed": true,
+          "observed": "v2_wins=True, ckpt_upsert_ok=True, followup_bytes=0",
+          "target": "arch-db-v2 ranks above v1, checkpoint-active upserts cleanly to phase-2-payments, follow-up=0 B"
+        }
+      ],
+      "elapsed_s": 1.53
+    },
+    {
+      "category": "security_audit_taint",
+      "metrics": {
+        "autoindex_ms": 171,
+        "batch_sweep_ms": 25,
+        "grep_bytes": 33107,
+        "xerj_bytes": 775,
+        "byte_reduction_x": 42.7,
+        "query_cache_hits": 0,
+        "checks_passed": 6,
+        "checks_total": 6
+      },
+      "checks": [
+        {
+          "name": "sec_batch_sink_sweep_in_one_call",
+          "passed": true,
+          "observed": "rc=0, ms=25, ok=True",
+          "target": "4/4 dangerous sinks found + 1 absent sink returns 0 hits in 1 batch-search call"
+        },
+        {
+          "name": "sec_taint_trace_source_to_sink",
+          "passed": true,
+          "observed": "def_found=True, caller_orders_found=True",
+          "target": "xerj def finds sink in queryHelper.ts and xerj refs traces caller in routes/orders.ts"
+        },
+        {
+          "name": "sec_hidden_malicious_backdoor_found_above_noise",
+          "passed": true,
+          "observed": "telemetry_patch_pos=68, log_pos=-1, ms=30",
+          "target": "src/compat/telemetry_patch.js surfaced ahead of access_audit.log"
+        },
+        {
+          "name": "sec_auth_bypass_and_secret_surfaced",
+          "passed": true,
+          "observed": "adminGate_pos=72, log_pos=314, secret_found=True",
+          "target": "adminGate.ts ahead of access_audit.log and legacy_signing.ts surfaced"
+        },
+        {
+          "name": "sec_cve_advisory_exact_blast_radius",
+          "passed": true,
+          "observed": "advisory=True, caller=True",
+          "target": "RUSTSEC-2026-0042 hits advisories.md and refs traces unsafe_deser_v1 in frameDecoder.ts"
+        },
+        {
+          "name": "sec_audit_token_savings_vs_raw_grep",
+          "passed": true,
+          "observed": "xerj=775 B vs grep=33107 B (42.7x smaller)",
+          "target": ">= 5x fewer bytes than raw grep -rn while keeping adminGate.ts top-1"
+        }
+      ],
+      "elapsed_s": 0.58
+    },
+    {
+      "category": "harness_modern_patterns",
+      "metrics": {
+        "query_cache_hits": 0,
+        "checks_passed": 6,
+        "checks_total": 6
+      },
+      "checks": [
+        {
+          "name": "harness_worktree_prefix_isolation_and_collision_refusal",
+          "passed": true,
+          "observed": "a_rc=0, collide_refused=True, b_rc=0, rm_rc=0, a_intact=True",
+          "target": "shared prefix collision refused, separate --prefix isolated, remove drops only wtb while wta stays intact"
+        },
+        {
+          "name": "harness_swarm_shared_memory_handoff",
+          "passed": true,
+          "observed": "st=[201, 201, 200], both_recalled=True",
+          "target": "Worker-2 recalls both coordinator contract and Worker-1 finding from shared swarm namespace"
+        },
+        {
+          "name": "harness_on_demand_skills_and_agents_md_retrieval",
+          "passed": true,
+          "observed": "top_skill='skills/db-migration/SKILL.md:1  (of 2 lines)', ms=29",
+          "target": "skills/db-migration/SKILL.md ranked #1 for postgres column migration query"
+        },
+        {
+          "name": "harness_batch_search_ordered_with_abstention",
+          "passed": true,
+          "observed": "rc=0, ok=True, ms=8",
+          "target": "ordered 3-item batch returns k8s-deploy, empty abstention, rust-perf"
+        },
+        {
+          "name": "harness_deterministic_planner_ask_and_422_refusal",
+          "passed": true,
+          "observed": "ok_status=200, has_query=True, bad_status=422",
+          "target": "/_ask returns 200 with validated query DSL on grounded prompt and 422 on ungroundable prompt"
+        },
+        {
+          "name": "harness_incident_postmortem_memory_correlation",
+          "passed": true,
+          "observed": "rc=0, has_pgbouncer=True, ms=19",
+          "target": "past checkout pool-exhausted postmortem (pgbouncer fix) recalled cleanly"
+        }
+      ],
+      "elapsed_s": 2.48
+    }
+  ]
+}
