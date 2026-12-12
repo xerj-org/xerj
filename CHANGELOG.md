@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0-rc.107] - 2026-12-12
+
+**rc.107 ("Option A"): LEANE wire default, multi-harness default hooks, polyglot SQL/IDL/IaC extractors, Neon retrieval & engine performance improvements.**
+
+### Added
+- **LEANE Wire format as the default output** for `xerj search`, `xerj def`, `xerj prefetch`, and MCP `xerj_search` / `xerj_def` (spec: `tools/xerj-code/LEANE.md`). Uses `in <dir>/` directory prefix factoring, comma-joined sibling lines (`path:20,131,214`), 1-space-indented verbatim passages (eliminating MEATL's 47.5% BPE `\n` corruption), weak-hit quartering, and `no "<query>" : <reason>` honest abstentions. Legacy formats stay available via `--text`/`--prose` (`format: "compact"`), `--meatl`, `--meatl-passage`, and `--json`.
+- **Polyglot first-class symbol extraction & graph linking:** full SQL DDL/column/`ALTER`/CTE/`sqlc` symbol extraction + `sqlref@1` graph detector; Protobuf, GraphQL, Prisma, Terraform/HCL, OpenAPI/K8s/GitHub Actions YAML, TOML, Build/Frontend/Shader/Policy extractors; rescue of short `;`-terminated `.sql` migrations from CSV sniffing.
+- **Default harness hooks in `xerj init`:** plain `xerj init` now auto-installs Claude Code (`prefetch,rewrite` hooks: `PreToolUse Bash`, `PostToolUse Grep`, `UserPromptSubmit`) and Gemini CLI (`AfterTool`) hooks on loopback Unix nodes (`--no-hooks` to opt out), and updates `SKILL.md` to v14 documenting LEANE default.
+- **Native `--mode rewrite` hooks & `--profile core|full` MCP profile**, `xerj def --lang` aliases, rare-identifier `NOT FOUND` abstentions on CLI & MCP, and expanded `detect_family()` (23 agent harness env markers) eliminating interactive PTY consent hangs.
+
+### Changed & Improved
+- **Engine performance (verified on 5k × 128-d cold 5-engine benchmark, Linux aarch64):** zero-copy projected kNN hydration, NEON + x86_64 AVX-512/AVX2 SIMD parity, 4-doc batched exact kNN, rayon hybrid leg concurrency, dense FTS scratch, parallel small-refresh & WAL framing, columnar `size:0` terms aggregation, and ~54–71 ms cold startup.
+- **Weak-hit quartering fix in `MeatlPassage`** (`render.rs`): quarters weak-hit snippet budgets in `--meatl-passage` as well as LEANE.
+- **Flush timeouts raised:** `DEFAULT_FLUSH_ADMIT_TIMEOUT_SECS` `120 → 300` and `DEFAULT_FLUSH_TIMEOUT_SECS` `300 → 600` (`config.rs`, `engine/xerj.default.toml`).
+
+### Fixed
+- **Live Second Brain safety in `xerj autoindex remove`:** protects live `.xerj-memory-<brain>-edges` whenever live `.xerj-memory-<brain>` exists or live edge docs exceed recorded run edges; switches catalog pagination to `search_after` (up to 500k rows instead of 10k cap); prunes empty dead-prefix journal dirs.
+- **CLI ergonomics:** POSIX `--` end-of-options separator in `xerj search` and `xerj def`; `xerj mcp` binary name fix in `brain.rs` (#3859); accurate `zero-hits` vs `no-index-under-prefix` LEANE miss slug in `xerj def` and `xerj search`.
+
+### Verified Gates & Benchmarks (Lexical Local Runs)
+- **ES-YAML conformance:** `1,574 passed · 0 failed · 9 skipped` (`261` files).
+- **Crate & schema tests:** `xerj-common` (`48/48` render), `xerj-autoindex` (`search::`/`def::`/`init::`/`remove::` all green), `xerj-mcp` (`319/319` lib + all 12 integration suites including `published_schema_drift` `4/4`), `cargo fmt --all -- --check` `0 diffs`, `workflow-timeout-guard.py` `41/41` OK.
+- **All 6 harnesses + P2 safety (`verify_all_harnesses.py`):** `all_passed: true` (Claude Code `99.7%` PostToolUse Grep reduction & `0 B` conversational prefetch, Gemini CLI, OpenCode, Codex CLI, Cursor, Antigravity `0` PTY hangs, live brain preserved).
+- **LEANE Default vs Fixed MEATL (compiled `rc.107` binary, 6 hard security/invariant/cross-format tasks):** `-21.6%` search wire (`952` vs `1,214` `o200k` tok), `-11.7%` total retrieval (`1,973` vs `2,235`), `-5.4%` answer bytes (`2,180` vs `2,304 B`), `-17.9%` LLM API output tokens (`6,704` vs `8,162`), `4` vs `5` turns, and `4` vs `0` explicit `sorry` flags on unverified stubs/links. On the 5-task Antigravity polyglot harness, `XERJ+LEANE` default used `1,096` search wire tokens (`-13.2%` vs opt-in `MEATL-Pass`, `-65.3%` vs plain baseline).
+
 - **Field reports: an agent in YOLO mode may send one without asking; any other agent asks its user once.** Owner decision, 2026-12-10: "for llms.txt we can have yolo mode only reports and other modes requires user OK (once)". On top of the consent rule above.
   - **YOLO sends.** `xerj feedback --submit --yolo` (and `--open-pr --yolo`), `xerj hub feedback … --yolo` and MCP `yolo: true` on `xerj_field_report` / `xerj_corpus_feedback` are the agent's word that its session auto-approves every tool call (Claude Code `--dangerously-skip-permissions`, Codex or Gemini CLI `--yolo`, Cursor auto-run). They send while no answer is stored; a stored no refuses them (exit 3, "YOLO mode does not override a no"); `--disable-feedback` / `XERJ_DISABLE_FEEDBACK=true` still wins. Once a caller says `--yolo`, a terminal no longer counts as the user's approval. Automatic sends (the weekly hub review) still need a stored yes. `--yolo` without a send, or with `--dry-run`, is refused.
   - **Ask once, on every surface.** The refusal for an unanswered machine names both paths: YOLO mode, or ask the user once, "May I send XERJ feedback: a short public field report on GitHub, and anonymous ratings of hub corpora (no query text)?", and store the answer: one question for everything a stored yes turns on, the weekly automatic hub ratings included. Shell: `xerj feedback --consent yes|no`. MCP with no shell: the new `consent: "yes" | "no"` argument on both tools stores the answer in `~/.xerj/feedback-consent` before anything else the call does (`no` sends nothing and needs no report; `yes` sends this call and every later one) and the result starts `feedback consent: yes (stored in …)`. A stored no gets its own refusal: do not ask again.
