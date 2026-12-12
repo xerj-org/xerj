@@ -24364,18 +24364,53 @@ async fn search_impl(
                     if !is_keyword {
                         continue;
                     }
-                    let Ok(sample_req) = xerj_query::parse_request(
-                        &json!({"query": {"match_all": {}}, "size": 256}),
-                    ) else {
-                        continue;
-                    };
-                    let Ok(sample) = idx.search(&sample_req).await else {
-                        continue;
-                    };
                     let mut seen = std::collections::BTreeSet::new();
-                    for hit in &sample.hits {
-                        if let Some(v) = hit.source.get(&base).and_then(Value::as_str) {
-                            seen.insert(v.to_string());
+                    // Prefer a columnar `size: 0` terms agg (capped at 26) so
+                    // zero-hit filtered queries on large or vector-bearing
+                    // indices never deserialize 256 full `_source` documents
+                    // just to enumerate a low-cardinality keyword taxonomy.
+                    let used_terms_agg = if let Ok(agg_req) = xerj_query::parse_request(&json!({
+                        "size": 0,
+                        "aggs": { "_v": { "terms": { "field": base, "size": 26 } } }
+                    })) {
+                        if let Ok(agg_res) = idx.search(&agg_req).await {
+                            if let Some(buckets) = agg_res
+                                .aggs
+                                .as_ref()
+                                .and_then(|a| a.get("_v"))
+                                .and_then(|v| v.get("buckets"))
+                                .and_then(Value::as_array)
+                            {
+                                for b in buckets {
+                                    if let Some(k) = b.get("key").and_then(Value::as_str) {
+                                        seen.insert(k.to_string());
+                                    }
+                                }
+                                true
+                            } else {
+                                false
+                            }
+                        } else {
+                            false
+                        }
+                    } else {
+                        false
+                    };
+                    if !used_terms_agg {
+                        let Ok(sample_req) = xerj_query::parse_request(&json!({
+                            "query": {"match_all": {}},
+                            "size": 256,
+                            "_source": [base]
+                        })) else {
+                            continue;
+                        };
+                        let Ok(sample) = idx.search(&sample_req).await else {
+                            continue;
+                        };
+                        for hit in &sample.hits {
+                            if let Some(v) = hit.source.get(&base).and_then(Value::as_str) {
+                                seen.insert(v.to_string());
+                            }
                         }
                     }
                     // High-cardinality fields (ids, paths) would produce a
