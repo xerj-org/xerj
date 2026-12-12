@@ -19858,18 +19858,43 @@ impl Index {
     /// Takes a collected `Vec`, not an iterator: a borrowing iterator held
     /// across the `.await`s makes the future not provably `Send`.
     async fn index_vectors_batch(&self, docs: Vec<(&str, &Value)>) {
-        let mut pending: Vec<(String, Vec<f32>)> = Vec::new();
-        let mut pending_ids: HashSet<&str> = HashSet::new();
-        for (doc_id, source) in docs {
-            let Some(vector) = self.graph_vector_for(doc_id, source).await else {
-                continue;
-            };
-            if !pending_ids.insert(doc_id) {
-                self.hnsw_insert_vectors(std::mem::take(&mut pending)).await;
-                pending_ids.clear();
-                pending_ids.insert(doc_id);
+        if docs.is_empty() {
+            return;
+        }
+        let mut pending: Vec<(String, Vec<f32>)> = Vec::with_capacity(docs.len());
+        let mut pending_ids: HashSet<&str> = HashSet::with_capacity(docs.len());
+        // Fast path: when no SQ8 stores exist and the HNSW field is already
+        // pinned (every batch after the first vector-bearing doc), avoid
+        // acquiring `sq8_stores.read()` and cloning `hnsw_field` on every doc.
+        let fast_field = if self.sq8_stores.read().is_empty() {
+            self.hnsw_field.read().unwrap().clone()
+        } else {
+            None
+        };
+        if let Some(field) = fast_field {
+            for (doc_id, source) in docs {
+                let Some(vector) = extract_numeric_vector(source, &field) else {
+                    continue;
+                };
+                if !pending_ids.insert(doc_id) {
+                    self.hnsw_insert_vectors(std::mem::take(&mut pending)).await;
+                    pending_ids.clear();
+                    pending_ids.insert(doc_id);
+                }
+                pending.push((doc_id.to_string(), vector));
             }
-            pending.push((doc_id.to_string(), vector));
+        } else {
+            for (doc_id, source) in docs {
+                let Some(vector) = self.graph_vector_for(doc_id, source).await else {
+                    continue;
+                };
+                if !pending_ids.insert(doc_id) {
+                    self.hnsw_insert_vectors(std::mem::take(&mut pending)).await;
+                    pending_ids.clear();
+                    pending_ids.insert(doc_id);
+                }
+                pending.push((doc_id.to_string(), vector));
+            }
         }
         self.hnsw_insert_vectors(pending).await;
     }
@@ -53800,20 +53825,29 @@ fn push_field_root_keys(field: &str, out: &mut Vec<String>) -> bool {
 /// Returns `None` when the field is absent, not an array, empty, or holds
 /// any non-number element.
 fn extract_numeric_vector(source: &Value, field: &str) -> Option<Vec<f32>> {
-    let value = get_field_value(source, field)?;
-    // Packed strings are the retained form (#1940). Number arrays remain
-    // valid for segments written before that, and for a caller that raced
-    // a vector in before compaction.
-    if value
-        .as_str()
-        .is_some_and(xerj_common::packed_f32::is_packed_f32)
-        || value
-            .as_array()
-            .is_some_and(|arr| !arr.is_empty() && arr.iter().all(Value::is_number))
-    {
-        return xerj_common::packed_f32::json_to_f32_vector(&value);
+    // Fast zero-clone borrow for top-level fields (no '.' in path — 99%+ of
+    // dense_vector mappings). Avoids deep-cloning a 128..1536-element
+    // `serde_json::Value::Array` on every document during bulk ingest.
+    if !field.contains('.') {
+        let value = source.as_object()?.get(field)?;
+        return value_to_numeric_vector(value);
     }
-    None
+    let value = get_field_value(source, field)?;
+    value_to_numeric_vector(&value)
+}
+
+#[inline]
+fn value_to_numeric_vector(value: &Value) -> Option<Vec<f32>> {
+    match value {
+        // Packed strings are the retained form (#1940). Number arrays remain
+        // valid for segments written before that, and for a caller that raced
+        // a vector in before compaction.
+        Value::Array(arr) if !arr.is_empty() => xerj_common::packed_f32::json_to_f32_vector(value),
+        Value::String(text) if xerj_common::packed_f32::is_packed_f32(text) => {
+            xerj_common::packed_f32::json_to_f32_vector(value)
+        }
+        _ => None,
+    }
 }
 
 /// Collect every dense_vector-mapped field in schema order (dotted paths
