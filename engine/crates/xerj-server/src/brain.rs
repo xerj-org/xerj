@@ -419,7 +419,7 @@ fn run(cfg: BrainCfg) -> Result<i32> {
     // get past it (ONBOARDING-401-REPRO.md §3). `$XERJ_API_KEY` when the
     // caller already exported it, so the secret is not echoed needlessly.
     println!(
-        "  agents: {} xerj-mcp",
+        "  agents: {} xerj mcp",
         mcp_env(&cfg.url, api_key.as_deref())
     );
     // Read once, at the end of a run that just finished — deliberately NOT on

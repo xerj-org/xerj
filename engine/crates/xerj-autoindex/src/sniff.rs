@@ -569,9 +569,16 @@ fn sniff_bytes(
     // #2337: `.sql` is not a tree-sitter extension. Claiming it before this
     // point would mark every dump as code and the row extractor would never
     // run. A file that survived the dump test is schema, a migration, or a
-    // routine — source, indexed as code.
-    if is_sql_filename(logical_path) && matches!(out.family, Family::TxtLines | Family::TxtProse) {
+    // routine — source, indexed as code. Also rescue short semicolon-terminated
+    // SQL migrations that the `;`-delimiter CSV sniffer otherwise claims.
+    if is_sql_filename(logical_path)
+        && matches!(
+            out.family,
+            Family::TxtLines | Family::TxtProse | Family::Csv
+        )
+    {
         out.family = Family::Code;
+        out.csv = None;
     }
     // #2740: an HTML partial or a server/JS template opens with `<` and has
     // closing tags, so the content check calls it XML, and the XML extractor
@@ -6392,5 +6399,12 @@ mod template_sniff_tests {
 
         let tex = "\\chapter{Intro}\nShort.\n\\section{Design}\nDetails.\n\\subsection{API}\nOk.\n";
         assert_eq!(family(tex, "paper.tex"), Family::TxtProse);
+    }
+
+    #[test]
+    fn short_semicolon_sql_migration_is_code_not_csv() {
+        let sql = "ALTER TABLE billing_accounts ADD COLUMN vat_tax_id TEXT;\n\
+                   ALTER TABLE billing_accounts ADD CONSTRAINT chk_plan_tier CHECK (plan_tier IN ('free','pro','enterprise'));\n";
+        assert_eq!(family(sql, "002_add_tax_id.sql"), Family::Code);
     }
 }

@@ -304,11 +304,9 @@ pub(crate) fn apply_rare_identifier_abstention(resp: &mut Value, query: &str) {
     if ids.is_empty() {
         return;
     }
-    let has_hits = resp
-        .pointer("/hits/hits")
-        .and_then(Value::as_array)
-        .is_some_and(|hits| !hits.is_empty());
-    if !has_hits {
+    if resp.get("zero_hits_reason").and_then(Value::as_str)
+        == Some(xerj_autoindex::zero_hits::REASON_NO_INDEX)
+    {
         return;
     }
     let any_hit_matches_id = resp
@@ -1234,6 +1232,18 @@ mod tests {
         apply_rare_identifier_abstention(&mut prose, "how does retry policy work");
         assert!(prose.get("not_found").is_none());
         assert_eq!(prose["hits"]["hits"].as_array().unwrap().len(), 1);
+
+        // Zero-hit engine responses with a rare identifier also stamp not_found + hint.
+        let mut empty = response(vec![]);
+        apply_rare_identifier_abstention(
+            &mut empty,
+            "where is nonExistentYjsSubtreeRecovery defined",
+        );
+        assert_eq!(empty["not_found"], json!(true));
+        assert!(empty["zero_hits_hint"]
+            .as_str()
+            .unwrap_or_default()
+            .contains("nonexistentyjssubtreerecovery"));
     }
 
     #[test]

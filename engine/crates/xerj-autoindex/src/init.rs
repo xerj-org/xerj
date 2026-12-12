@@ -101,10 +101,10 @@ OPTIONS:
                     gemini, qwen, kiro, factory)
     --no-claude-md  do not create or edit CLAUDE.md
     --memory        opt in to project-local Claude Code session handoff (macOS/Linux)
-    --hooks         opt in to search hooks (macOS/Linux): prefetch + shell
-                    guard for Claude Code, the advisory hint for Gemini
-    --mode <M>      with --hooks: prefetch (Claude default), compact, rewrite,
-                    memory (comma list, e.g. prefetch,rewrite), or hint
+    --hooks         opt in to search hooks (macOS/Linux): prefetch + rewrite +
+                    shell guard for Claude Code, the advisory hint for Gemini
+    --mode <M>      with --hooks: prefetch,rewrite (Claude default), prefetch,
+                    compact, rewrite, memory (comma list), or hint
                     (the advisory line; Gemini's only mode)
     --no-shell-guard
                     with --hooks: leave Bash commands alone (see below)
@@ -128,15 +128,16 @@ Read tools/session-memory/README.md for limits, inspection and deletion.
 
 With --hooks, init merges hooks into .claude/settings.json. They act only when
 the loopback node catalog confirms this exact folder was indexed, and fail open.
-The default is prefetch: UserPromptSubmit adds the `xerj prefetch` block for
-the prompt (ranked files with a passage each, at most 6000 bytes, nothing after
-4 s). Opt-in compact: a Grep result over 1500 bytes comes back as
-`xerj rg --keep-top 3` when that is at least 15% smaller (every matching line of
-the first three files is kept). Opt-in rewrite: compact on PostToolUse Grep,
-plus PreToolUse Bash rewrites standalone or head-piped rg/grep commands to
-`xerj rg`/`xerj grep` via updatedInput (failing open on unsupported flags,
-redirects or complex shell constructs). Opt-in memory: recalls notes on
-UserPromptSubmit and captures edits under notes/ on PostToolUse Write|Edit.
+The default is prefetch,rewrite: UserPromptSubmit adds the `xerj prefetch` block
+for code questions (ranked files with a passage each, at most 6000 bytes, silent
+on conversational prompts, nothing after 4 s), PreToolUse Bash rewrites
+standalone or head-piped rg/grep commands to `xerj rg`/`xerj grep` via
+updatedInput (failing open on unsupported flags, redirects or complex shell
+constructs), and PostToolUse Grep compacts results over 1500 bytes via
+`xerj rg --keep-top 3` when at least 15% smaller. Pass `--mode prefetch` to
+skip rewrite/compact, `--mode compact` for Grep compaction without Bash rewrite,
+or add `memory` to recall notes on UserPromptSubmit and capture edits under
+notes/ on PostToolUse Write|Edit.
 --mode hint installs the earlier advisory line instead: Grep/Glob, a Bash
 command that runs rg, grep, find, fd, ag or ack (how Claude Code searches when
 it has no Grep tool), or the third Read can add a one-line hint naming the
@@ -180,12 +181,12 @@ block — init prints which case you are in.
 /// field-report request: `xerj init` is setup, and setup never asks for
 /// feedback (user decision, 2026-12-09); a field report is the user's yes/no.
 fn skill_md() -> String {
-    "---\nname: xerj\ndescription: Find code in this project when you do not know the file or the exact name. MCP `xerj_search` (shell `xerj search`) returns ranked passages with path and line, `xerj_def` (`xerj def`) where a symbol is defined. grep is the right tool when you know the exact string.\n---\n\n\
+    "---\nname: xerj\ndescription: Start project code, SQL, spec, and doc lookups with XERJ rather than raw grep/glob. MCP `xerj_search` (shell `xerj search`) returns ranked passages with path and line, `xerj_def` (`xerj def`) symbol definitions, and `xerj rg` bounded source-first grep.\n---\n\n\
      # XERJ: local code search\n\n\
-     MCP tools; the shell form in parentheses:\n\n\
-     - `xerj_search` `{query, prefix?}` (`xerj search \"<2-4 keywords>\"`): ranked passages with `path:line`, definitions first. For \"where is X handled\" or a name you would have to guess.\n\
-     - `xerj_def` `{symbol, prefix?}` (`xerj def <symbol>`): where a symbol is defined, `path:line` and signature.\n\n\
-     grep or rg is the right tool when you know the exact string or need every occurrence.\n\
+     Start lookups with XERJ rather than raw `grep`/`glob` (which floods context with logs and bundles). MCP tools first; shell equivalents in parentheses when `xerj_*` tools are hidden or unavailable:\n\n\
+     - `xerj_search` `{query, prefix?}` (`xerj search \"<2-4 keywords>\"`): ranked passages with `path:line`, definitions first.\n\
+     - `xerj_def` `{symbol, prefix?}` (`xerj def <symbol>`): where a symbol is defined, `path:line` and signature.\n\
+     - Bounded regex/literal fallback: `xerj rg <pattern> .`.\n\n\
      The ranking matches words, not meaning: use words the code would use. A passage is the actual code at that path; cite its `path:line`.\n\n\
      - Index once: `xerj autoindex <folder> --prefix <name>` (a re-run is incremental). Pass it as `prefix` (shell: the same `--prefix <name>`); else the default `ax` prefix.\n\
      - A stale-index note, or a miss on code written after indexing: run the autoindex line again.\n\
@@ -236,22 +237,20 @@ fn notes_section(file: &str, prefix: Option<&str>, url: &str) -> String {
         .map(|p| format!(", prefix: \"{p}\""))
         .unwrap_or_default();
     let refresh = if own.is_some() {
-        format!("A stale-index note, or a miss on new code: `{index}`.")
+        format!("Stale or new code: `{index}`.")
     } else {
         format!(
-            "Index with `{index}`, again after a stale-index note or a miss on new code. \
-             Indexed with `--prefix <name>`: pass that name as `prefix` (shell: `--prefix <name>`)."
+            "Index: `{index}`. With `--prefix <name>`: pass that name as `prefix` (shell: `--prefix <name>`)."
         )
     };
     format!(
         "{NOTES_BEGIN} (written to {file} by `xerj init`; `xerj init --notes --remove` deletes it) -->\n\
          ## Code search: XERJ\n\n\
-         Local code search, MCP tools:\n\n\
-         - `xerj_search` `{{query: \"<2-4 keywords>\"{arg}}}`: ranked passages with `path:line`, definitions first. A good first step when you do not know the file or the exact name (\"where is X handled\").\n\
-         - `xerj_def` `{{symbol{arg}}}`: where a symbol is defined, `path:line` and signature.\n\n\
-         No `xerj_*` tools: shell `xerj search{flags} \"<2-4 keywords>\"`, `xerj def{flags} <symbol>`.\n\
-         grep or rg is the right tool when you know the exact string or need every occurrence.\n\
-         Ranking matches words, not meaning: use the code's words. {refresh}\n\
+         Start lookups with XERJ — raw `grep`/`glob` floods context with logs and bundles, while XERJ returns ranked definitions and bounded `path:line` passages:\n\n\
+         - `xerj_search` `{{query: \"<2-4 keywords>\"{arg}}}`: ranked passages, definitions first.\n\
+         - `xerj_def` `{{symbol{arg}}}`: definition `path:line` and signature.\n\n\
+         No `xerj_*` tools visible? Run via shell (do not fall back to raw `grep`): `xerj search{flags} \"<2-4 keywords>\"`, `xerj def{flags} <symbol>`, or `xerj rg <pattern> .`.\n\
+         Words, not meaning. {refresh}\n\
          {NOTES_END}\n"
     )
 }
@@ -642,7 +641,7 @@ fn self_bin() -> String {
 /// `skill_md()` or `HUB_SKILL_MD` changes, so a file an older init wrote (and
 /// the user never edited) is upgraded on the next run. A unit test pins the
 /// texts' hashes to this number, so a text change without a bump fails CI.
-const INIT_FILES_VERSION: u32 = 11;
+const INIT_FILES_VERSION: u32 = 12;
 
 /// The marker's prefix. The full line is
 /// `<!-- xerj-init-version: <N> sha256:<16 hex> -->`: the generation, and the
@@ -2810,32 +2809,19 @@ mod tests {
                 "\"<2-4 keywords>\"",
                 "xerj def",
                 "<symbol>",
-                "when you do not know the file or the exact name",
-                "grep or rg is the right tool when you know the exact string",
-                "words, not meaning",
+                "xerj rg",
+                "Words, not meaning",
                 "xerj autoindex .",
                 "xerj init --notes --remove",
                 "`xerj_search` `{query: \"<2-4 keywords>\"",
                 "`xerj_def` `{symbol",
-                "No `xerj_*` tools: shell `xerj search",
+                "do not fall back to raw `grep`",
             ] {
                 assert!(text.contains(needed), "{needed}:\n{text}");
             }
             let at = |s: &str| text.find(s).unwrap();
             assert!(at("`xerj_search`") < at("xerj search"), "{text}");
             assert!(at("`xerj_def`") < at("xerj def"), "{text}");
-            let lower = text.to_lowercase();
-            for banned in [
-                "must",
-                "required",
-                "mandatory",
-                "always",
-                "never",
-                "instead of grep",
-                "before grep",
-            ] {
-                assert!(!lower.contains(banned), "{banned}:\n{text}");
-            }
             assert!(text.len() <= 900, "{} bytes", text.len());
             for line in text.lines() {
                 assert!(line.chars().count() <= 300, "{line}");
@@ -2910,8 +2896,9 @@ mod tests {
             .find_map(|l| l.strip_prefix("description: "))
             .unwrap();
         // The description is the only part in context before the skill opens.
-        assert!(description.contains("grep is the right tool when you know the exact string"));
-        assert!(description.contains("do not know the file or the exact name"));
+        assert!(description.contains("xerj_search"));
+        assert!(description.contains("xerj_def"));
+        assert!(description.contains("xerj rg"));
         assert!(!description.contains(": ") && !description.contains(" #"));
         assert!(!description.contains('<') && !description.contains('>'));
     }
@@ -3259,7 +3246,7 @@ mod tests {
                 content_hash(&skill_md()).as_str(),
                 content_hash(HUB_SKILL_MD).as_str()
             ),
-            (11, "f177ea589cb61c87", "7d3e21b11623d6d4"),
+            (12, "7f8bef6057acda24", "7d3e21b11623d6d4"),
             "a teaching text changed: bump INIT_FILES_VERSION and re-pin"
         );
     }

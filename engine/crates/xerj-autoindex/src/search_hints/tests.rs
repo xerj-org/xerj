@@ -687,10 +687,10 @@ fn matchers(s: &Value, event: &str) -> Vec<Value> {
 fn modes_parse_like_the_npm_installer() {
     let d = Modes::parse(Host::Claude, None, true).unwrap();
     assert_eq!(
-        (d.prefetch, d.compact, d.hint, d.guard),
-        (true, false, false, true)
+        (d.prefetch, d.compact, d.rewrite, d.hint, d.guard),
+        (true, false, true, false, true)
     );
-    assert_eq!(d.mode(), "prefetch");
+    assert_eq!(d.mode(), "prefetch,rewrite");
     assert_eq!(
         Modes::parse(Host::Claude, Some("compact,prefetch"), true)
             .unwrap()
@@ -726,8 +726,11 @@ fn default_install_owns_three_groups_and_upgrades_or_removes_cleanly() {
     // An existing #2642 hint (version-1 config) is replaced, not duplicated.
     install(p.path(), false, false).unwrap();
     let lines = install_default(p.path(), false).unwrap();
-    assert!(lines[0].contains("prefetch (UserPromptSubmit)") && lines[0].contains("shell guard"));
-    assert!(!lines[0].contains("compact"), "compact is opt-in");
+    assert!(
+        lines[0].contains("prefetch (UserPromptSubmit)")
+            && lines[0].contains("rewrite (PreToolUse Bash + PostToolUse Grep)")
+            && lines[0].contains("shell guard")
+    );
     let s = settings_of(p.path());
     assert_eq!(
         matchers(&s, "PreToolUse"),
@@ -737,7 +740,7 @@ fn default_install_owns_three_groups_and_upgrades_or_removes_cleanly() {
         s["hooks"]["PreToolUse"][0],
         foreign["hooks"]["PreToolUse"][0]
     );
-    assert!(matchers(&s, "PostToolUse").is_empty(), "compact is opt-in");
+    assert_eq!(matchers(&s, "PostToolUse"), vec![json!("Grep")]);
     assert_eq!(s["hooks"]["UserPromptSubmit"].as_array().unwrap().len(), 1);
     assert_eq!(s["hooks"]["UserPromptSubmit"][0]["hooks"][0]["timeout"], 7);
     let cmd = s["hooks"]["UserPromptSubmit"][0]["hooks"][0]["command"]
@@ -754,7 +757,7 @@ fn default_install_owns_three_groups_and_upgrades_or_removes_cleanly() {
             .unwrap();
     assert_eq!(
         (config.version, config.mode.as_deref(), config.guard),
-        (2, Some("prefetch"), true)
+        (2, Some("prefetch,rewrite"), true)
     );
     // Idempotent.
     let before = fs::read(p.path().join(SETTINGS)).unwrap();
@@ -1045,7 +1048,7 @@ fn shell_guard_rewrites_or_denies_bash_and_needs_no_node() {
     )
     .unwrap()
     .is_none());
-    // --no-shell-guard: Bash is not this hook's business.
+    // --no-shell-guard with --mode prefetch: Bash is not this hook's business.
     let off = project();
     configure_hooks(
         Host::Claude,
@@ -1053,7 +1056,7 @@ fn shell_guard_rewrites_or_denies_bash_and_needs_no_node() {
         "http://127.0.0.1:9200",
         (false, false),
         Path::new("/opt/xerj"),
-        Modes::parse(Host::Claude, None, false).unwrap(),
+        Modes::parse(Host::Claude, Some("prefetch"), false).unwrap(),
     )
     .unwrap();
     assert!(matchers(&settings_of(off.path()), "PreToolUse").is_empty());
@@ -1062,6 +1065,24 @@ fn shell_guard_rewrites_or_denies_bash_and_needs_no_node() {
         json!({"hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"while pgrep -f \"x y\"; do sleep 1; done"}}),
     );
     assert!(handle_with(Host::Claude, off.path(), &e, no_probe).is_err());
+    // --no-shell-guard with default (prefetch,rewrite): guard stays off (pgrep is untouched).
+    let off_rw = project();
+    configure_hooks(
+        Host::Claude,
+        off_rw.path(),
+        "http://127.0.0.1:9200",
+        (false, false),
+        Path::new("/opt/xerj"),
+        Modes::parse(Host::Claude, None, false).unwrap(),
+    )
+    .unwrap();
+    let e_rw = ev(
+        off_rw.path(),
+        json!({"hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"while pgrep -f \"x y\"; do sleep 1; done"}}),
+    );
+    assert!(handle_with(Host::Claude, off_rw.path(), &e_rw, no_probe)
+        .unwrap()
+        .is_none());
 }
 
 fn bash_event(p: &Path, sid: &str, command: &str) -> Vec<u8> {

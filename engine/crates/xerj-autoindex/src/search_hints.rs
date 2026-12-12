@@ -126,7 +126,7 @@ impl Modes {
     /// (Claude only).
     pub(crate) fn parse(host: Host, mode: Option<&str>, guard: bool) -> Result<Self> {
         let mode = mode.unwrap_or(match host {
-            Host::Claude => "prefetch",
+            Host::Claude => "prefetch,rewrite",
             Host::Gemini => "hint",
         });
         let mut m = Self {

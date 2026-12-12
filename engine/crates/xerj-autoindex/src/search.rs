@@ -1528,6 +1528,19 @@ fn parse_search_cli(
                 eprintln!("{}", search_mode_refusal(&asked));
                 return Ok(SearchCli::Refuse);
             }
+            "--" => {
+                if let Some(rest) = it.next() {
+                    if query.is_none() {
+                        query = Some(rest);
+                    } else {
+                        return Err(format!("unexpected argument '{rest}'"));
+                    }
+                }
+                if let Some(extra) = it.next() {
+                    return Err(format!("unexpected argument '{extra}'"));
+                }
+                break;
+            }
             other if !other.starts_with('-') && query.is_none() => query = Some(other.to_string()),
             other if other.starts_with('-') => {
                 eprintln!("{}", unknown_flag_refusal(other));
@@ -2591,6 +2604,21 @@ mod tests {
         let err = parse_search_cli(words(&["one", "two"]).into_iter(), String::new(), None)
             .expect_err("two queries");
         assert!(err.contains("unexpected argument 'two'"), "{err}");
+
+        // POSIX `--` ends flag parsing so queries (including leading `-`) pass cleanly.
+        let parsed = parse_search_cli(
+            words(&["--prefix", "proj", "--", "-leading-dash query"]).into_iter(),
+            String::new(),
+            None,
+        )
+        .expect("posix -- separator");
+        match parsed {
+            SearchCli::Query(q) => {
+                assert_eq!(q.prefix, "proj");
+                assert_eq!(q.query.as_deref(), Some("-leading-dash query"));
+            }
+            other => panic!("expected Query after --, got {other:?}"),
+        }
     }
 
     #[test]

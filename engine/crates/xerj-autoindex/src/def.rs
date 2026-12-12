@@ -766,6 +766,21 @@ pub fn run_def_cli() -> i32 {
             "--meatl" => meatl = Some(AnswerFormat::Meatl),
             "--meatl-passage" => meatl = Some(AnswerFormat::MeatlPassage),
             "--disable-feedback" => {}
+            "--" => {
+                if let Some(rest) = it.next() {
+                    if query.is_none() {
+                        query = Some(rest);
+                    } else {
+                        eprintln!("xerj def: unexpected argument '{rest}'\n\n{USAGE}");
+                        return 2;
+                    }
+                }
+                if let Some(extra) = it.next() {
+                    eprintln!("xerj def: unexpected argument '{extra}'\n\n{USAGE}");
+                    return 2;
+                }
+                break;
+            }
             other if !other.starts_with('-') && query.is_none() => query = Some(other.to_string()),
             other => {
                 eprintln!("xerj def: unexpected argument '{other}'\n\n{USAGE}");
