@@ -2,8 +2,8 @@
  "corpus": "eecornwell--atlas-scanner",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Python queries this for how Eecornwell/atlas-scanner implements it: A low cost, open source hardware and software system for capturing 3D environments using sensor fusion and a variety of capture methods incl (selected work: src/calibration, src/post_processing, src)",
+ "shelf": "WEB",
+ "domain": "an agent working on Python queries this for how Eecornwell/atlas-scanner implements it: A low cost, DIY, open source hardware and software system for capturing 3D environments using sensor fusion and a variety of capture methods (selected work: src/calibration, src/post_processing, src)",
  "repos": [
   {
    "repo": "atlas-scanner",
