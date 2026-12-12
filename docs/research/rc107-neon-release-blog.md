@@ -12,7 +12,7 @@ A fix stays in the post only if the release binary has it.
 | `suite_rc107` | cold regression checks passed, out of total | `python3 scripts/bench/neon-suite/run.py --bin <rc.107 release binary> --label rc107-release`, from the root of the release tree, with the `cat14` change in [data/rc107-neon/README.md](./data/rc107-neon/README.md) (without it, one check passes for the wrong reason from the repository root and fails from any other directory). Add `--live-url` only for a node you own; without it the suite has 80 checks |
 | `suite_cat_*` | per-category passed/total | the JSON report of the same run |
 | `es_yaml` | ES-YAML conformance: failed (must be 0) | the release gate run |
-| `fix_summary`, `fix_*` | whether the release binary has each fix | `python3 docs/research/data/rc107-neon/first_run_bugs.py --suite scripts/bench/neon-suite --bin <rc.107 release binary> --label rc107-release --out <report.json>` (section 1) |
+| `fix_summary`, `fix_*` | whether the release binary has each fix; `fix_summary` also sets the counts in the page description (`scripts/seo/pagedata.py`, then `python3 scripts/seo/fix_heads.py --write`) | `python3 docs/research/data/rc107-neon/first_run_bugs.py --suite scripts/bench/neon-suite --bin <rc.107 release binary> --label rc107-release --out <report.json>` (section 1) |
 | `changes_list` | the items in section 2 | each item's check on the release binary |
 | `release_date` | publish date | the release |
 
