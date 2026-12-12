@@ -193,11 +193,13 @@ macro_rules! half_dot_body {
     }};
 }
 
+#[cfg_attr(target_arch = "aarch64", allow(dead_code))]
 #[inline(always)]
 fn decode8_scalar(h: &[u16; 8]) -> [f32; 8] {
     h.map(half_bits_to_f32)
 }
 
+#[cfg_attr(target_arch = "aarch64", allow(dead_code))]
 #[inline(always)]
 fn dot_half_scalar(a: &[f32], b: &[u16]) -> f32 {
     half_dot_body!(a, b, decode8_scalar)
@@ -230,6 +232,53 @@ unsafe fn dot_half_avx2(a: &[f32], b: &[u16]) -> f32 {
     half_dot_body!(a, b, decode8)
 }
 
+/// [`dot_half_scalar`] with ARM64 NEON hardware `fcvtl`/`fcvtl2` (base ARMv8.0-A).
+///
+/// Uses separate `vmulq_f32` + `vaddq_f32` (not FMA) and the exact same 8-lane
+/// reduction tree as `half_dot_body!`, so the result is bit-identical to
+/// [`dot_half_scalar`] on every finite and special input.
+#[cfg(target_arch = "aarch64")]
+#[inline]
+fn dot_half_neon(a: &[f32], b: &[u16]) -> f32 {
+    use core::arch::aarch64::{
+        float32x4_t, vaddq_f32, vdupq_n_f32, vld1q_f32, vmulq_f32, vst1q_f32,
+    };
+    let (ca, ra) = a.as_chunks::<8>();
+    let (cb, rb) = b.as_chunks::<8>();
+    let mut s = unsafe {
+        let mut acc_lo = vdupq_n_f32(0.0);
+        let mut acc_hi = vdupq_n_f32(0.0);
+        for (x, h) in ca.iter().zip(cb.iter()) {
+            let x_lo = vld1q_f32(x.as_ptr());
+            let x_hi = vld1q_f32(x.as_ptr().add(4));
+            let y_lo: float32x4_t;
+            let y_hi: float32x4_t;
+            // SAFETY: `h` is 8 × u16 (16 readable bytes); `fcvtl`/`fcvtl2`
+            // are mandatory base ARMv8.0-A AdvSIMD instructions.
+            core::arch::asm!(
+                "ldr {tmp:q}, [{ptr}]",
+                "fcvtl {lo:v}.4s, {tmp:v}.4h",
+                "fcvtl2 {hi:v}.4s, {tmp:v}.8h",
+                ptr = in(reg) h.as_ptr(),
+                tmp = out(vreg) _,
+                lo = out(vreg) y_lo,
+                hi = out(vreg) y_hi,
+                options(pure, readonly, nostack),
+            );
+            acc_lo = vaddq_f32(acc_lo, vmulq_f32(x_lo, y_lo));
+            acc_hi = vaddq_f32(acc_hi, vmulq_f32(x_hi, y_hi));
+        }
+        let pair = vaddq_f32(acc_lo, acc_hi);
+        let mut lanes = [0.0f32; 4];
+        vst1q_f32(lanes.as_mut_ptr(), pair);
+        (lanes[0] + lanes[1]) + (lanes[2] + lanes[3])
+    };
+    for (x, &h) in ra.iter().zip(rb.iter()) {
+        s += x * half_bits_to_f32(h);
+    }
+    s
+}
+
 /// `query · vector` for a stored half-precision vector, `scale` applied.
 #[inline(always)]
 fn dot_half<const AVX2: bool>(a: &[f32], b: &[u16], scale: f32) -> f32 {
@@ -241,7 +290,14 @@ fn dot_half<const AVX2: bool>(a: &[f32], b: &[u16], scale: f32) -> f32 {
             return unsafe { dot_half_avx2(a, b) } * scale;
         }
     }
-    dot_half_scalar(a, b) * scale
+    #[cfg(target_arch = "aarch64")]
+    {
+        dot_half_neon(a, b) * scale
+    }
+    #[cfg(not(target_arch = "aarch64"))]
+    {
+        dot_half_scalar(a, b) * scale
+    }
 }
 
 /// True when the AVX2 kernels (AVX2 + FMA + F16C) can run on this CPU.
@@ -635,7 +691,30 @@ impl GraphStorageRead for SlabGraphRead<'_> {
                 _mm_prefetch(base.add(64), _MM_HINT_T0);
             }
         }
-        #[cfg(not(target_arch = "x86_64"))]
+        #[cfg(target_arch = "aarch64")]
+        unsafe {
+            let base = self.slab.vectors.get(slot).as_ptr() as *const u8;
+            core::arch::asm!(
+                "prfm pldl1keep, [{p}]",
+                p = in(reg) base,
+                options(nostack, preserves_flags),
+            );
+            if self.slab.dim > 32 {
+                core::arch::asm!(
+                    "prfm pldl1keep, [{p}, #64]",
+                    p = in(reg) base,
+                    options(nostack, preserves_flags),
+                );
+            }
+            if self.slab.dim > 64 {
+                core::arch::asm!(
+                    "prfm pldl1keep, [{p}, #128]",
+                    p = in(reg) base,
+                    options(nostack, preserves_flags),
+                );
+            }
+        }
+        #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
         {
             let _ = slot;
         }
@@ -849,13 +928,41 @@ fn distance_error_bound(
 /// Decode `slot`'s stored vector into `out` (cleared first).
 fn decode_vector_into(graph: &impl GraphStorageRead, slot: u32, out: &mut Vec<f32>) {
     let scale = graph.vector_scale(slot);
+    let codes = graph.vector(slot);
     out.clear();
-    out.extend(
-        graph
-            .vector(slot)
-            .iter()
-            .map(|&code| half_bits_to_f32(code) * scale),
-    );
+    #[cfg(target_arch = "aarch64")]
+    {
+        use core::arch::aarch64::{float32x4_t, vdupq_n_f32, vmulq_f32, vst1q_f32};
+        let (chunks, rem) = codes.as_chunks::<8>();
+        out.reserve(codes.len());
+        let scale_v = unsafe { vdupq_n_f32(scale) };
+        let mut buf = [0.0f32; 8];
+        for h in chunks {
+            unsafe {
+                let y_lo: float32x4_t;
+                let y_hi: float32x4_t;
+                core::arch::asm!(
+                    "ldr {tmp:q}, [{ptr}]",
+                    "fcvtl {lo:v}.4s, {tmp:v}.4h",
+                    "fcvtl2 {hi:v}.4s, {tmp:v}.8h",
+                    ptr = in(reg) h.as_ptr(),
+                    tmp = out(vreg) _,
+                    lo = out(vreg) y_lo,
+                    hi = out(vreg) y_hi,
+                    options(pure, readonly, nostack),
+                );
+                vst1q_f32(buf.as_mut_ptr(), vmulq_f32(y_lo, scale_v));
+                vst1q_f32(buf.as_mut_ptr().add(4), vmulq_f32(y_hi, scale_v));
+            }
+            out.extend_from_slice(&buf);
+        }
+        for &code in rem {
+            out.push(half_bits_to_f32(code) * scale);
+        }
+        return;
+    }
+    #[cfg(not(target_arch = "aarch64"))]
+    out.extend(codes.iter().map(|&code| half_bits_to_f32(code) * scale));
 }
 
 /// `slot`'s stored vector, decoded to `f32`.
@@ -3401,6 +3508,48 @@ mod tests {
                         scalar.to_bits(),
                         avx.to_bits(),
                         "len {len} off {off}: scalar {scalar} avx2 {avx}"
+                    );
+                }
+            }
+        }
+    }
+
+    /// The ARM64 NEON compilation of the beam-search dot product must return
+    /// the exact same bits as the scalar compilation across chunked, unaligned,
+    /// and remainder lengths.
+    #[test]
+    fn neon_dot_matches_scalar_bits() {
+        #[cfg(target_arch = "aarch64")]
+        {
+            let mut state = 0xC0FFEE_u64;
+            let mut next = || {
+                state = state.wrapping_mul(6364136223846793005).wrapping_add(1);
+                let unit = ((state >> 33) as u32 as f32) / 2147483648.0;
+                unit * 4.0 - 2.0
+            };
+            let mut data = Vec::with_capacity(2048);
+            for _ in 0..2048 {
+                data.push(next());
+            }
+            data[3] = 0.0;
+            data[4] = -0.0;
+            data[10] = 1.0e20;
+            data[11] = -1.0e-20;
+            for &len in &[
+                0usize, 1, 7, 8, 9, 15, 16, 17, 31, 32, 63, 64, 128, 384, 768,
+            ] {
+                for &off in &[0usize, 1] {
+                    if off + len * 2 > data.len() {
+                        continue;
+                    }
+                    let a = &data[off..off + len];
+                    let (b, _) = half_encode(&data[off + len..off + len * 2]);
+                    let scalar = dot_half_scalar(a, &b);
+                    let neon = dot_half_neon(a, &b);
+                    assert_eq!(
+                        scalar.to_bits(),
+                        neon.to_bits(),
+                        "len {len} off {off}: scalar {scalar} neon {neon}"
                     );
                 }
             }

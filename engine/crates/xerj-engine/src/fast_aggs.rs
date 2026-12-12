@@ -170,7 +170,12 @@ fn mem_preds_from_agg_filter(filter: &Value) -> Option<Vec<MemBoolPred>> {
 /// Minimum index size (live docs) before the columnar path activates.
 /// Below this the brute JSON path answers in single-digit milliseconds and
 /// remains the reference implementation for conformance corpora.
-const FAST_AGG_MIN_DOCS: u64 = 10_000;
+/// Threshold below which the brute agg interpreter runs; at or above this
+/// count the columnar `.dv` fast path serves supported agg plans.
+/// 1 000 keeps tiny test/memtable indices on the brute path (including
+/// `agg_memory_budget.rs`'s 900-doc guard) while unlocking sub-millisecond
+/// columnar aggs on small-to-medium corpora (e.g. 1k–10k docs).
+const FAST_AGG_MIN_DOCS: u64 = 1_000;
 
 fn fast_aggs_disabled() -> bool {
     static DISABLED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
