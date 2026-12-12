@@ -151,7 +151,7 @@ mod vectors;
 pub use batch_cli::run_batch_cli;
 pub use http::{HttpOptions, READ_ONLY_TOOLS as HTTP_READ_ONLY_TOOLS};
 pub use prefetch::run_prefetch_cli;
-pub use profile::{lean_specs, DEFAULT_TOOLS, TOOLS_ENV};
+pub use profile::{core_specs, lean_specs, CORE_PROFILE_TOOLS, DEFAULT_TOOLS, TOOLS_ENV};
 
 use std::time::Duration;
 
@@ -218,6 +218,11 @@ OPTIONS:
                     report) with short descriptions. all: every tool, full
                     descriptions. A call to an unlisted tool still works.
                     Env: XERJ_MCP_TOOLS=all
+    --profile <core|full>
+                    Alias for tool-set selection. full: same as --tools all.
+                    core: expose and enforce only the 5 core coding/memory tools
+                    (xerj_search, xerj_def, xerj_references, xerj_memory_store,
+                    xerj_memory_recall) and reject calls to other tools.
     --auth <VALUE>  Authorization header sent verbatim on every proxied
                     request (e.g. 'ApiKey <token>'). Overrides XERJ_AUTH.
     --http          Serve MCP over Streamable HTTP (spec 2025-06-18) instead
@@ -444,6 +449,7 @@ pub async fn run(args: &[String]) -> anyhow::Result<()> {
     let mut allow_writes = false;
     let mut allowed_origins: Vec<String> = Vec::new();
     let mut tools: Option<String> = None;
+    let mut profile_arg: Option<String> = None;
 
     let mut it = args.iter();
     while let Some(arg) = it.next() {
@@ -480,6 +486,13 @@ pub async fn run(args: &[String]) -> anyhow::Result<()> {
                 tools = Some(
                     it.next()
                         .ok_or_else(|| anyhow::anyhow!("--tools requires `default` or `all`"))?
+                        .clone(),
+                );
+            }
+            "--profile" => {
+                profile_arg = Some(
+                    it.next()
+                        .ok_or_else(|| anyhow::anyhow!("--profile requires `core` or `full`"))?
                         .clone(),
                 );
             }
@@ -526,17 +539,28 @@ pub async fn run(args: &[String]) -> anyhow::Result<()> {
             }
         }
     }
-    // Which tools `tools/list` shows. The flag wins over the environment; a
-    // value that is neither set is refused, not read as the default.
-    let all_tools = match (tools, std::env::var(TOOLS_ENV).ok()) {
-        (Some(value), _) => {
-            profile::parse_tools(&value, "--tools").map_err(|e| anyhow::anyhow!(e))?
-        }
-        (None, Some(value)) => {
-            profile::parse_tools(&value, TOOLS_ENV).map_err(|e| anyhow::anyhow!(e))?
-        }
-        (None, None) => false,
+    // Which tools `tools/list` shows (and, for `--profile core`, enforces on
+    // `tools/call`). CLI flags win over the environment; combining `--tools`
+    // and `--profile` on the same command line is refused.
+    if tools.is_some() && profile_arg.is_some() {
+        anyhow::bail!("--tools and --profile cannot be combined; pass one or the other");
+    }
+    let (core_profile, all_tools) = if let Some(value) = profile_arg {
+        let core = profile::parse_profile(&value, "--profile").map_err(|e| anyhow::anyhow!(e))?;
+        (core, !core)
+    } else {
+        let all = match (tools, std::env::var(TOOLS_ENV).ok()) {
+            (Some(value), _) => {
+                profile::parse_tools(&value, "--tools").map_err(|e| anyhow::anyhow!(e))?
+            }
+            (None, Some(value)) => {
+                profile::parse_tools(&value, TOOLS_ENV).map_err(|e| anyhow::anyhow!(e))?
+            }
+            (None, None) => false,
+        };
+        (false, all)
     };
+    profile::set_core_profile(core_profile);
     profile::set_all_tools(all_tools);
     let http_setup = if http_mode {
         let addr: std::net::SocketAddr = bind
@@ -1240,7 +1264,9 @@ pub fn tool_specs() -> Value {
 /// was started with `--tools all` / `XERJ_MCP_TOOLS=all`.
 pub fn served_tool_specs() -> Value {
     let full = tool_specs();
-    if profile::all_tools() {
+    if profile::is_core_profile() {
+        core_specs(&full)
+    } else if profile::all_tools() {
         full
     } else {
         lean_specs(&full)
@@ -2696,6 +2722,9 @@ async fn call_tool(ctx: &Ctx, msg: &Value) -> Value {
         .pointer("/params/name")
         .and_then(Value::as_str)
         .unwrap_or_default();
+    if let Some(err) = profile::core_profile_rejection(profile::is_core_profile(), name) {
+        return tool_text(err, true);
+    }
     if !tool_needs_node(name) {
         return call_tool_inner(ctx, msg).await;
     }
@@ -3456,7 +3485,7 @@ async fn search_text_answer(
     if result.get("isError") == Some(&Value::Bool(true)) {
         return result;
     }
-    let Some(resp) = result
+    let Some(mut resp) = result
         .pointer("/content/0/text")
         .and_then(Value::as_str)
         .and_then(|text| serde_json::from_str::<Value>(text).ok())
@@ -3464,6 +3493,7 @@ async fn search_text_answer(
     else {
         return result;
     };
+    answer::apply_rare_identifier_abstention(&mut resp, request.query);
     let roots = answer_folder_roots(ctx, args, &resp).await;
     let request = answer::AnswerRequest {
         roots: &roots,

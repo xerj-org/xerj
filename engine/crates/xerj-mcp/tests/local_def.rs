@@ -399,6 +399,21 @@ async fn local_def_returns_ranked_unique_declarations_in_the_requested_scope_inn
             filtered["hits"]["hits"][0]["_source"]["ax_path"],
             "src/cache.py"
         );
+        // Extension aliases (`rs` -> `rust`, `py` -> `python`) match the CLI.
+        args["kind"] = json!("struct");
+        args["lang"] = json!("rs");
+        let rs_filtered = lookup(&url, args.clone()).await;
+        assert_eq!(
+            rs_filtered["hits"]["hits"][0]["_source"]["ax_path"],
+            "src/cache.rs"
+        );
+        args["kind"] = json!("class");
+        args["lang"] = json!("py");
+        let py_filtered = lookup(&url, args.clone()).await;
+        assert_eq!(
+            py_filtered["hits"]["hits"][0]["_source"]["ax_path"],
+            "src/cache.py"
+        );
         args["symbol"] = json!("MissingIdentifier");
         assert_eq!(lookup(&url, args).await["hits"]["hits"], json!([]));
     }

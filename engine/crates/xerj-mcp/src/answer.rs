@@ -14,7 +14,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use serde_json::Value;
+use serde_json::{json, Value};
 use xerj_common::xccode::render::{
     mark_weak_hits, meatl_no_line, meatl_weak_line, one_hit_per_file, render_answer, AnswerFormat,
     AnswerHit, AnswerOpts,
@@ -252,6 +252,97 @@ fn notes(resp: &Value, format: Format) -> String {
         }
     }
     out
+}
+
+/// Rare code/config identifiers explicitly named in a query (CamelCase with
+/// >= 2 humps, snake_case, or SCREAMING_SNAKE >= 7 chars).
+fn explicit_rare_identifiers(query: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    for raw in query.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_')) {
+        if raw.len() < 7 {
+            continue;
+        }
+        let has_snake = raw.contains('_')
+            && raw.chars().any(|c| c.is_ascii_alphabetic())
+            && !raw.starts_with('_')
+            && !raw.ends_with('_');
+        let has_camel = raw
+            .as_bytes()
+            .windows(2)
+            .any(|w| w[0].is_ascii_lowercase() && w[1].is_ascii_uppercase())
+            && raw.chars().any(|c| c.is_ascii_lowercase());
+        if has_snake || has_camel {
+            let low = raw.to_ascii_lowercase();
+            if !out.contains(&low) {
+                out.push(low);
+            }
+        }
+    }
+    out
+}
+
+fn value_contains_any_ci(v: &Value, needles: &[String]) -> bool {
+    match v {
+        Value::String(s) => {
+            let low = s.to_ascii_lowercase();
+            needles.iter().any(|n| low.contains(n.as_str()))
+        }
+        Value::Array(arr) => arr.iter().any(|item| value_contains_any_ci(item, needles)),
+        Value::Object(map) => map.values().any(|val| value_contains_any_ci(val, needles)),
+        _ => false,
+    }
+}
+
+/// Abstain cleanly when a plain-string `xerj_search` query names explicit rare
+/// code/config identifiers and zero returned engine hits actually contain any
+/// of them — preventing semantic or BM25 OR-match noise from masquerading as a
+/// match. Clears `hits.hits` and stamps `zero_hits_reason`/`zero_hits_hint` so
+/// [`render`] prints an explicit `no match` (unless the literal disk floor
+/// found the identifier on disk).
+pub(crate) fn apply_rare_identifier_abstention(resp: &mut Value, query: &str) {
+    let ids = explicit_rare_identifiers(query);
+    if ids.is_empty() {
+        return;
+    }
+    let has_hits = resp
+        .pointer("/hits/hits")
+        .and_then(Value::as_array)
+        .is_some_and(|hits| !hits.is_empty());
+    if !has_hits {
+        return;
+    }
+    let any_hit_matches_id = resp
+        .pointer("/hits/hits")
+        .and_then(Value::as_array)
+        .is_some_and(|hits| {
+            hits.iter().any(|h| {
+                h.get("_id").is_some_and(|v| value_contains_any_ci(v, &ids))
+                    || h.get("_source")
+                        .is_some_and(|v| value_contains_any_ci(v, &ids))
+                    || h.get("fields")
+                        .is_some_and(|v| value_contains_any_ci(v, &ids))
+            })
+        });
+    if !any_hit_matches_id {
+        if let Some(hits_obj) = resp.get_mut("hits").and_then(Value::as_object_mut) {
+            hits_obj.insert("hits".into(), json!([]));
+            hits_obj.insert("total".into(), json!({ "value": 0, "relation": "eq" }));
+        }
+        if let Some(obj) = resp.as_object_mut() {
+            obj.insert("not_found".into(), json!(true));
+            obj.insert(
+                "zero_hits_reason".into(),
+                json!(xerj_autoindex::zero_hits::REASON_NO_MATCH),
+            );
+            obj.insert(
+                "zero_hits_hint".into(),
+                json!(format!(
+                    "none of the requested identifier(s) ({}) matched any indexed document",
+                    ids.join(", ")
+                )),
+            );
+        }
+    }
 }
 
 /// The answer when the page is empty: say so, and say why when known.
@@ -832,5 +923,59 @@ mod tests {
             hybrid.contains("from 'tv-*' (ranked by bm25 + semantic, embedder neural). Cite"),
             "{hybrid}"
         );
+    }
+
+    #[test]
+    fn rare_identifier_abstention_clears_unrelated_noise_and_keeps_real_matches() {
+        let mut noisy = response(vec![symbol(
+            "src/config.rs",
+            10,
+            "function",
+            "pub fn configure_server() {}",
+        )]);
+        let q = "where is NonExistentWidgetFactory configured";
+        apply_rare_identifier_abstention(&mut noisy, q);
+        assert_eq!(noisy["not_found"], json!(true));
+        assert_eq!(noisy["hits"]["hits"], json!([]));
+        let compact = render(
+            &noisy,
+            &AnswerRequest {
+                query: q,
+                ..request(Format::Compact)
+            },
+        );
+        assert!(
+            compact.contains("no match in tv-* for:")
+                && compact.contains("nonexistentwidgetfactory"),
+            "{compact}"
+        );
+        let meatl = render(
+            &noisy,
+            &AnswerRequest {
+                query: q,
+                ..request(Format::Meatl)
+            },
+        );
+        assert!(meatl.starts_with("@no "), "{meatl}");
+        for line in meatl.lines() {
+            assert_eq!(xerj_common::xccode::render::meatl_check(line), Ok(()));
+        }
+
+        // When a hit actually mentions the rare identifier, keep it intact.
+        let mut real = response(vec![symbol(
+            "src/widgets.rs",
+            42,
+            "struct",
+            "pub struct RealWidgetFactory;",
+        )]);
+        apply_rare_identifier_abstention(&mut real, "where is RealWidgetFactory defined");
+        assert!(real.get("not_found").is_none());
+        assert_eq!(real["hits"]["hits"].as_array().unwrap().len(), 1);
+
+        // Plain prose queries are never abstained.
+        let mut prose = response(vec![symbol("src/a.rs", 1, "function", "fn f() {}")]);
+        apply_rare_identifier_abstention(&mut prose, "how does retry policy work");
+        assert!(prose.get("not_found").is_none());
+        assert_eq!(prose["hits"]["hits"].as_array().unwrap().len(), 1);
     }
 }
