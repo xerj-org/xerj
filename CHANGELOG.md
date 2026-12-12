@@ -502,6 +502,15 @@ serves `/_facts`.
   calculator), black-box and exploitability findings
   require a `ScopeGuard` and echo it, and reports carry an RFC 8785 SHA-256
   receipt. A shared library primitive, not a wired cyber recipe.
+- Added corpus-resolved `cyber.cve_context` and citation-checked
+  `cyber.advisory` output (Refs #2776, #2767, #2769) with loud unknown-ID
+  failures and RFC 8785 report sealing. The advisory's score is computed by
+  `cyber_score`: the CVSS score comes from the cited record's vector
+  (`CvssEvaluation`), and EPSS and KEV are `ThreatIntelField` values that carry
+  corpus provenance (`source_corpus`, `pin_sha`, `fetched_at`) or are stated as
+  absent, replacing bare `cvss_score`, `epss_probability` and
+  `kev_known_exploited` values. Its findings are `CyberFinding` values
+  (`scenario: Advisory`) sealed by `CyberFindingReport::finalize`.
 - **`wait_for_active_shards` on document writes (#3757, part of #1170).**
   Index, auto-id index, `_create`, `_update`, `DELETE /{index}/_doc/{id}`
   and `_bulk` used to accept the parameter and ignore it. They now read
