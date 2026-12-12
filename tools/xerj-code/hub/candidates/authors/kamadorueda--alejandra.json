@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "API",
- "domain": "an agent working on nix, rust, fmt queries this for how kamadorueda/alejandra implements it: The Uncompromising Nix Code Formatter (selected work: src/alejandra)",
+ "domain": "an agent working on nix, rust, fmt queries this for how kamadorueda/alejandra implements it: Format and lint your Nix code (selected work: src/alejandra)",
  "repos": [
   {
    "repo": "alejandra",

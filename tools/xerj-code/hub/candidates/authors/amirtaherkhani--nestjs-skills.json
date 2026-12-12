@@ -8,15 +8,15 @@
   {
    "repo": "nestjs-skills",
    "url": "https://github.com/amirtaherkhani/nestjs-skills",
-   "sha": "1e46ee4dbfe0987625a54c198392869d56f284b4",
-   "licence": "Apache-2.0 (LICENSE file at pin 1e46ee4dbfe0, GitHub licence API 2026-12-02)",
+   "sha": "e413db916616386fd4e083130c0a9edc2e31b3f3",
+   "licence": "Apache-2.0 (LICENSE file at pin e413db916616, GitHub licence API 2026-12-12)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-06T16:51Z",
     "consent_receipt": "8afaf018e62e",
-    "note": "Inclusion consented by the commit author by email at 2026-10-06T16:51Z (receipt 8afaf018e62e); selected commit 1e46ee4dbfe0: \"feat: add standalone audits and executable skill evaluations\". LICENSE file at pin 1e46ee4dbfe0 detected as Apache-2.0 by the GitHub licence API on 2026-12-02; used under that licence with attribution. Pinned to head 1e46ee4dbfe0 (contains the selected commit): the LICENSE at the selected commit was MIT."
+    "note": "Inclusion consented by the commit author by email at 2026-10-06T16:51Z (receipt 8afaf018e62e); selected commit e413db916616: \"feat: add standalone audits and executable skill evaluations\". LICENSE file at pin e413db916616 detected as Apache-2.0 by the GitHub licence API on 2026-12-12; used under that licence with attribution. Pinned to head e413db916616 (contains the selected commit): the LICENSE at the selected commit was MIT."
    }
   }
  ]
