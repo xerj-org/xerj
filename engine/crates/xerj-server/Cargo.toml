@@ -68,9 +68,11 @@ prost.workspace = true
 # RSS back down after each flush — critical under the 4 GB cgroup cap.
 [features]
 # The shipped binary is batteries-included: the built-in neural BERT
-# embedder (candle + MiniLM) is ON by default, so end users just add
-# `--embed-mode neural` at runtime and the model downloads and loads at
-# startup — a blocked Hub refuses to start, it does not fail every ingest.
+# embedder (candle + MiniLM) is ON by default. From rc.106 the default
+# `auto` loads it (downloading once) the first time a new semantic index
+# needs it, and uses lexical when it cannot; `--embed-mode neural` loads it
+# at startup instead — a blocked Hub refuses to start, it does not fail every
+# ingest.
 # No special build, no separate binary. Build with
 # `--no-default-features` for a slimmer binary without the neural backend
 # (the lexical + proxy backends still work).

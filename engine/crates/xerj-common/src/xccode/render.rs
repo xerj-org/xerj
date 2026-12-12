@@ -159,7 +159,7 @@ pub fn render(
 /// re-run the same dead query — this is the line that stops the loop.
 pub fn no_match_text(corpus: &str, query: &str, meatl: bool) -> String {
     if meatl {
-        format!("@no q=\"{query}\" why=no-match-in-corpus\n")
+        meatl_no_line(query, "no-match-in-corpus")
     } else {
         format!(
             "No passage in '{corpus}' matches: {query}\n\
@@ -1021,23 +1021,18 @@ fn render_hit(
     let restricted = licence::copy_warning_applies(&lic, opts.own);
 
     if opts.meatl {
-        let shown = if opts.rrf_scores {
-            format!("rrf={score:.4}")
-        } else {
-            format!("score={score:.2}")
-        };
-        let why = if lic.is_empty() {
-            String::new()
-        } else {
-            format!(" why={lic}")
-        };
-        let weak_tok = if weak { " weak" } else { "" };
-        let archived_tok = if source_looks_archived(&src) {
-            " archived"
-        } else {
-            ""
-        };
-        return format!("@ok f={loc} {shown}{why}{weak_tok}{archived_tok}\n");
+        return meatl_ok_line(&MeatlOk {
+            loc: &loc,
+            score: Some(if opts.rrf_scores {
+                MeatlScore::Rrf(score)
+            } else {
+                MeatlScore::Score(score)
+            }),
+            why: (!lic.is_empty()).then_some(lic.as_str()),
+            weak,
+            archived: source_looks_archived(&src),
+            ..MeatlOk::default()
+        });
     }
 
     let shown = if opts.rrf_scores {
@@ -1134,6 +1129,484 @@ fn render_hit(
     if restricted {
         out.push_str(&licence::hit_warning_line(&lic));
         out.push('\n');
+    }
+    out
+}
+
+// ───────────────────────── MEATL lines (one writer) ─────────────────────────
+//
+// Spec: `tools/xerj-code/MEATL.md`. Every MEATL line XERJ prints is built
+// here, and [`meatl_check`] is the grammar the spec states. The tests run
+// each shipped shape through it, so the renderer and the spec cannot drift.
+
+/// Keys the grammar admits. An unknown key is an error.
+const MEATL_KEYS: &[&str] = &[
+    "q", "k", "corpus", "lang", "f", "e", "why", "score", "rrf", "kind", "more", "fix", "p",
+];
+
+/// Bare tokens the grammar admits after the verb.
+const MEATL_FLAGS: &[&str] = &["weak", "archived"];
+
+/// Verbs and the key each one requires (`""`: none).
+const MEATL_VERBS: &[(&str, &str)] = &[
+    ("need", "q"),
+    ("ok", "f"),
+    ("no", "q"),
+    ("weak", "why"),
+    ("edit", "f"),
+    ("fail", "e"),
+    ("done", ""),
+];
+
+/// A MEATL value: bare when it has no whitespace, quote, backslash or `=`
+/// and is not empty; otherwise double-quoted with `\"`, `\\`, `\n`, `\t`.
+pub fn meatl_value(value: &str) -> String {
+    let bare = !value.is_empty()
+        && !value
+            .chars()
+            .any(|c| c.is_whitespace() || c.is_control() || matches!(c, '"' | '\\' | '='));
+    if bare {
+        value.to_string()
+    } else {
+        meatl_quoted(value)
+    }
+}
+
+/// Always-quoted form of [`meatl_value`], for `q` and `p`.
+pub fn meatl_quoted(value: &str) -> String {
+    let mut out = String::with_capacity(value.len() + 2);
+    out.push('"');
+    for c in value.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\t' => out.push_str("\\t"),
+            '\r' => {}
+            c if c.is_control() => out.push(' '),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+/// The score a MEATL `@ok` line carries.
+#[derive(Debug, Clone, Copy)]
+pub enum MeatlScore {
+    /// `score=12.34` (BM25).
+    Score(f64),
+    /// `rrf=0.1234` (fused rank).
+    Rrf(f64),
+}
+
+/// One `@ok` evidence line.
+#[derive(Debug, Default)]
+pub struct MeatlOk<'a> {
+    /// `path:line`, `path:start-end`, or what the surface cites.
+    pub loc: &'a str,
+    pub score: Option<MeatlScore>,
+    pub kind: Option<&'a str>,
+    /// Licence on a corpus hit, a short reason elsewhere.
+    pub why: Option<&'a str>,
+    /// Other lines of the same file that also matched.
+    pub more: &'a [String],
+    pub weak: bool,
+    pub archived: bool,
+    /// The short passage. `None` is the locator-only line.
+    pub passage: Option<&'a str>,
+}
+
+/// `@ok f=<loc>[ score=..|rrf=..][ kind=..][ why=..][ more=..][ weak][ archived][ p=".."]`
+/// with the trailing newline.
+pub fn meatl_ok_line(ok: &MeatlOk) -> String {
+    let mut out = format!("@ok f={}", meatl_value(ok.loc));
+    match ok.score {
+        Some(MeatlScore::Score(s)) => out.push_str(&format!(" score={s:.2}")),
+        Some(MeatlScore::Rrf(s)) => out.push_str(&format!(" rrf={s:.4}")),
+        None => {}
+    }
+    if let Some(kind) = ok.kind.filter(|k| !k.is_empty()) {
+        out.push_str(&format!(" kind={}", meatl_value(kind)));
+    }
+    if let Some(why) = ok.why.filter(|w| !w.is_empty()) {
+        out.push_str(&format!(" why={}", meatl_value(why)));
+    }
+    if !ok.more.is_empty() {
+        out.push_str(&format!(" more={}", meatl_value(&ok.more.join(","))));
+    }
+    if ok.weak {
+        out.push_str(" weak");
+    }
+    if ok.archived {
+        out.push_str(" archived");
+    }
+    if let Some(p) = ok.passage.filter(|p| !p.is_empty()) {
+        out.push_str(&format!(" p={}", meatl_quoted(p)));
+    }
+    out.push('\n');
+    out
+}
+
+/// `@no q="<query>" why=<slug>` with the trailing newline.
+pub fn meatl_no_line(query: &str, why: &str) -> String {
+    format!("@no q={} why={}\n", meatl_quoted(query), meatl_value(why))
+}
+
+/// `@weak why=<slug>[ fix="<command>"]` with the trailing newline: the
+/// answer may be wrong for a stated reason (a stale index, a thin corpus).
+pub fn meatl_weak_line(why: &str, fix: Option<&str>) -> String {
+    let mut out = format!("@weak why={}", meatl_value(why));
+    if let Some(fix) = fix.filter(|f| !f.is_empty()) {
+        out.push_str(&format!(" fix={}", meatl_quoted(fix)));
+    }
+    out.push('\n');
+    out
+}
+
+/// Check one line against the MEATL grammar in `tools/xerj-code/MEATL.md`.
+/// `Err` names what is wrong. A trailing newline is not part of the line.
+pub fn meatl_check(line: &str) -> Result<(), String> {
+    let Some(rest) = line.strip_prefix('@') else {
+        return Err("a MEATL line starts with '@'".into());
+    };
+    // `@mode <text>`: a note on how the answer was produced, free text.
+    if let Some(note) = rest.strip_prefix("mode ") {
+        return if note.trim().is_empty() {
+            Err("@mode needs text".into())
+        } else {
+            Ok(())
+        };
+    }
+    let (verb, mut tail) = match rest.split_once(' ') {
+        Some((v, t)) => (v, t),
+        None => (rest, ""),
+    };
+    let Some((_, required)) = MEATL_VERBS.iter().find(|(v, _)| *v == verb) else {
+        return Err(format!("unknown verb '@{verb}'"));
+    };
+    let mut seen: Vec<&str> = Vec::new();
+    while !tail.is_empty() {
+        if tail.starts_with(' ') {
+            return Err("fields are separated by exactly one space".into());
+        }
+        let key_end = tail.find(['=', ' ']).unwrap_or(tail.len());
+        let key = &tail[..key_end];
+        if tail[key_end..].starts_with('=') {
+            if !MEATL_KEYS.contains(&key) {
+                return Err(format!("unknown key '{key}'"));
+            }
+            if seen.contains(&key) {
+                return Err(format!("key '{key}' is repeated"));
+            }
+            seen.push(key);
+            let value = &tail[key_end + 1..];
+            let used = if let Some(quoted) = value.strip_prefix('"') {
+                let mut end = None;
+                let mut escaped = false;
+                for (i, c) in quoted.char_indices() {
+                    if escaped {
+                        if !matches!(c, '"' | '\\' | 'n' | 't') {
+                            return Err(format!("bad escape '\\{c}' in '{key}'"));
+                        }
+                        escaped = false;
+                    } else if c == '\\' {
+                        escaped = true;
+                    } else if c == '"' {
+                        end = Some(i);
+                        break;
+                    }
+                }
+                let Some(end) = end else {
+                    return Err(format!("unterminated quote in '{key}'"));
+                };
+                end + 2
+            } else {
+                let end = value.find(' ').unwrap_or(value.len());
+                let bare = &value[..end];
+                if bare.is_empty() {
+                    return Err(format!("key '{key}' has no value"));
+                }
+                if bare.contains(['"', '\\', '=']) {
+                    return Err(format!("value of '{key}' must be quoted"));
+                }
+                end
+            };
+            tail = &value[used..];
+        } else {
+            if !MEATL_FLAGS.contains(&key) {
+                return Err(format!("unknown flag '{key}'"));
+            }
+            tail = &tail[key_end..];
+        }
+        if let Some(next) = tail.strip_prefix(' ') {
+            if next.is_empty() {
+                return Err("trailing space".into());
+            }
+            tail = next;
+        } else if !tail.is_empty() {
+            return Err("fields are separated by one space".into());
+        }
+    }
+    if !required.is_empty() && !seen.contains(required) {
+        return Err(format!("@{verb} requires '{required}'"));
+    }
+    Ok(())
+}
+
+// ─────────────── local-index answers (`xerj search` / `xerj def`) ───────────
+//
+// `xerj search`, `xerj def` and the MCP tools `xerj_search` / `xerj_def`
+// print the same hit list through [`render_answer`]. The CLI layout is the
+// text those commands have always printed. The lean layout is what an MCP
+// answer carries: no indent, no score, one hit per file.
+
+/// One hit of a local-index answer, already resolved to what is cited.
+#[derive(Debug, Clone, Default)]
+pub struct AnswerHit {
+    /// `path:line`, `path page N`, `path#locator` or a bare path.
+    pub loc: String,
+    /// The file, for [`AnswerOpts::one_per_file`]. Empty: never merged.
+    pub path: String,
+    /// `loc` ends in a line an agent can cite.
+    pub has_line: bool,
+    pub kind: Option<String>,
+    /// What the freshness or reference pass said about the hit.
+    pub notes: Vec<String>,
+    pub score: Option<f64>,
+    pub archived: bool,
+    /// Passage or declaration, uncut.
+    pub text: Option<String>,
+    /// Filled by [`one_hit_per_file`]: other matched lines of the same file.
+    pub more: Vec<String>,
+    /// Filled by [`mark_weak_hits`]: scores well below the page's best hit.
+    /// The lean and CLI layouts print a quarter of its passage; MEATL adds
+    /// `weak`.
+    pub weak: bool,
+}
+
+/// Mark every hit whose score is below half of the best score on the page,
+/// the rule `xerj code` marks a passage `weak` by. A page with no scores
+/// marks nothing.
+pub fn mark_weak_hits(hits: &mut [AnswerHit]) {
+    let top = hits.iter().filter_map(|h| h.score).fold(0.0, f64::max);
+    for hit in hits {
+        hit.weak = hit.score.is_some_and(|s| passage_is_score_weak(s, top));
+    }
+}
+
+/// The layout of a local-index answer.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AnswerFormat {
+    /// `xerj search` / `xerj def` text: blank line, header, indented snippet.
+    Cli,
+    /// Header and snippet with no indent, no score and no blank lines.
+    Lean,
+    /// One `@ok` locator line per hit.
+    Meatl,
+    /// `@ok` lines that carry the short passage in `p`.
+    MeatlPassage,
+}
+
+impl AnswerFormat {
+    pub fn is_meatl(self) -> bool {
+        matches!(self, Self::Meatl | Self::MeatlPassage)
+    }
+}
+
+/// How [`render_answer`] prints.
+#[derive(Debug, Clone)]
+pub struct AnswerOpts {
+    pub format: AnswerFormat,
+    /// Characters of each passage to print.
+    pub snippet_chars: usize,
+    /// Print `(score N.NN)` in a CLI header, `score=` on a MEATL line.
+    pub show_score: bool,
+    /// CLI layout: what follows `… (` when a passage was cut, e.g.
+    /// `--full 1200 to see more`. `None` prints no cut line.
+    pub more_hint: Option<String>,
+    /// CLI layout: most lines of each passage, on top of `snippet_chars`.
+    /// A weak hit gets a quarter of both. `None` cuts by characters alone.
+    pub max_lines: Option<usize>,
+}
+
+/// How many sibling lines `more` lists for one file.
+const MORE_LINES_PER_FILE: usize = 3;
+
+/// Keep one hit per file, in rank order, and at most `max_hits` files.
+///
+/// The hit kept for a file is its first hit with a citable line, else its
+/// first hit. The other matched lines of that file are listed on it
+/// (`more`, at most three), so nothing found is hidden: the agent gets five
+/// files instead of five windows into one.
+pub fn one_hit_per_file(hits: Vec<AnswerHit>, max_hits: usize) -> Vec<AnswerHit> {
+    let mut out: Vec<AnswerHit> = Vec::new();
+    let mut slot: HashMap<String, usize> = HashMap::new();
+    for hit in hits {
+        if hit.path.is_empty() {
+            if out.len() < max_hits {
+                out.push(hit);
+            }
+            continue;
+        }
+        match slot.get(&hit.path) {
+            Some(&i) => {
+                let kept = &mut out[i];
+                if !kept.has_line && hit.has_line {
+                    let mut replacement = hit;
+                    replacement.more = std::mem::take(&mut kept.more);
+                    *kept = replacement;
+                } else if hit.has_line {
+                    let line = hit
+                        .loc
+                        .strip_prefix(kept.path.as_str())
+                        .unwrap_or(&hit.loc)
+                        .to_string();
+                    let own = kept.loc.strip_prefix(kept.path.as_str()).unwrap_or("");
+                    if line != own
+                        && kept.more.len() < MORE_LINES_PER_FILE
+                        && !kept.more.contains(&line)
+                    {
+                        kept.more.push(line);
+                    }
+                }
+            }
+            None => {
+                if out.len() < max_hits {
+                    slot.insert(hit.path.clone(), out.len());
+                    out.push(hit);
+                }
+            }
+        }
+    }
+    out
+}
+
+/// The first `chars` characters of `text`, and whether anything was cut.
+fn cut_chars(text: &str, chars: usize) -> (String, bool) {
+    let mut it = text.chars();
+    let cut: String = it.by_ref().take(chars).collect();
+    (cut, it.next().is_some())
+}
+
+/// A passage for the lean layouts: blank edge lines and trailing spaces
+/// dropped, then the first `chars` characters, cut back to a whole line when
+/// that keeps at least half of them.
+fn lean_snippet(text: &str, chars: usize) -> (String, bool) {
+    let lines: Vec<&str> = text.lines().map(str::trim_end).collect();
+    let first = lines.iter().position(|l| !l.is_empty()).unwrap_or(0);
+    let last = lines
+        .iter()
+        .rposition(|l| !l.is_empty())
+        .map_or(0, |i| i + 1);
+    let joined = lines.get(first..last).unwrap_or(&[]).join("\n");
+    let (mut cut, was_cut) = cut_chars(&joined, chars);
+    if was_cut {
+        if let Some(nl) = cut.rfind('\n') {
+            if cut[..nl].chars().count() * 2 >= chars {
+                cut.truncate(nl);
+            }
+        }
+    }
+    (cut, was_cut)
+}
+
+/// Render the hit blocks of a local-index answer. Headers, snippets and
+/// MEATL lines only: the caller adds its own notes and footer.
+pub fn render_answer(hits: &[AnswerHit], opts: &AnswerOpts) -> String {
+    let mut out = String::new();
+    for hit in hits {
+        let mut tags: Vec<&str> = Vec::new();
+        if let Some(kind) = hit.kind.as_deref().filter(|k| !k.is_empty()) {
+            tags.push(kind);
+        }
+        tags.extend(hit.notes.iter().map(String::as_str));
+        match opts.format {
+            AnswerFormat::Cli => {
+                let tag = if tags.is_empty() {
+                    String::new()
+                } else {
+                    format!("  [{}]", tags.join(", "))
+                };
+                out.push_str(&format!("\n─── {}{tag}", hit.loc));
+                if !hit.more.is_empty() {
+                    out.push_str(&format!(" (also {})", hit.more.join(" ")));
+                }
+                if opts.show_score {
+                    let archived = if hit.archived { ", archived" } else { "" };
+                    out.push_str(&format!(
+                        "  (score {:.2}{archived})",
+                        hit.score.unwrap_or(0.0)
+                    ));
+                }
+                out.push('\n');
+                if let Some(text) = hit.text.as_deref() {
+                    let quarter = |n: usize| if hit.weak { (n / 4).max(n.min(1)) } else { n };
+                    let (snippet, mut was_cut) = cut_chars(text, quarter(opts.snippet_chars));
+                    let lines = opts.max_lines.map_or(usize::MAX, quarter);
+                    for (i, line) in snippet.lines().enumerate() {
+                        if i == lines {
+                            was_cut = true;
+                            break;
+                        }
+                        out.push_str(&format!("    {line}\n"));
+                    }
+                    if was_cut {
+                        if let Some(hint) = &opts.more_hint {
+                            out.push_str(&format!("    … ({hint})\n"));
+                        }
+                    }
+                }
+            }
+            AnswerFormat::Lean => {
+                out.push_str(&format!("─── {}", hit.loc));
+                if !tags.is_empty() {
+                    out.push_str(&format!(" [{}]", tags.join(", ")));
+                }
+                if hit.archived {
+                    out.push_str(" (archived)");
+                }
+                if !hit.more.is_empty() {
+                    out.push_str(&format!(" (also {})", hit.more.join(" ")));
+                }
+                out.push('\n');
+                // A weak hit keeps its place and a quarter of its passage:
+                // a one-line declaration still prints whole.
+                let chars = if hit.weak {
+                    opts.snippet_chars / 4
+                } else {
+                    opts.snippet_chars
+                };
+                if chars > 0 {
+                    if let Some(text) = hit.text.as_deref() {
+                        let (snippet, was_cut) = lean_snippet(text, chars);
+                        if !snippet.is_empty() {
+                            out.push_str(&snippet);
+                            out.push_str(if was_cut { "\n…\n" } else { "\n" });
+                        }
+                    }
+                }
+            }
+            AnswerFormat::Meatl | AnswerFormat::MeatlPassage => {
+                let why = hit.notes.join("; ");
+                let passage = match (opts.format, hit.text.as_deref()) {
+                    (AnswerFormat::MeatlPassage, Some(text)) if opts.snippet_chars > 0 => {
+                        Some(lean_snippet(text, opts.snippet_chars).0)
+                    }
+                    _ => None,
+                };
+                out.push_str(&meatl_ok_line(&MeatlOk {
+                    loc: &hit.loc,
+                    score: hit.score.filter(|_| opts.show_score).map(MeatlScore::Score),
+                    kind: hit.kind.as_deref(),
+                    why: (!why.is_empty()).then_some(why.as_str()),
+                    more: &hit.more,
+                    weak: hit.weak,
+                    archived: hit.archived,
+                    passage: passage.as_deref(),
+                }));
+            }
+        }
     }
     out
 }
@@ -2588,5 +3061,375 @@ mod tests {
         let mut combined = vec![scored("README.md", 14.0), scored("src/wal.rs", 10.0)];
         demote_sparse_definition_hits(&mut combined, "WAL rotation");
         assert_eq!(paths(&combined), vec!["src/wal.rs", "README.md"]);
+    }
+
+    // ── MEATL grammar and the local-index answer renderer ──────────────────
+
+    fn answer_hit(path: &str, line: Option<u64>, kind: &str, text: &str) -> AnswerHit {
+        AnswerHit {
+            loc: match line {
+                Some(n) => format!("{path}:{n}"),
+                None => path.to_string(),
+            },
+            path: path.to_string(),
+            has_line: line.is_some(),
+            kind: (!kind.is_empty()).then(|| kind.to_string()),
+            score: Some(12.345),
+            text: (!text.is_empty()).then(|| text.to_string()),
+            ..AnswerHit::default()
+        }
+    }
+
+    /// The spec (`tools/xerj-code/MEATL.md`) and the renderer are one
+    /// grammar: every line any surface ships parses under [`meatl_check`].
+    #[test]
+    fn every_shipped_meatl_line_parses_under_the_spec_grammar() {
+        let mut lines: Vec<String> = Vec::new();
+        // `xerj code --meatl`: mode note, weak page, licence, flags, rrf.
+        let corpus = render(
+            &[agpl_hit(), apache_hit()],
+            &licences(),
+            &RenderOpts {
+                corpus: "xerj-search",
+                query: "start",
+                full: 800,
+                no_symbol: false,
+                meatl: true,
+                rrf_scores: false,
+                age_days: Some(2),
+                strict_licence: false,
+                own: false,
+                lexical_lines: false,
+                checkout: None,
+            },
+            Some("hybrid RRF(k=60) — BM25 over 9 index(es), vector over 3 of 9"),
+        );
+        lines.extend(corpus.lines().map(str::to_string));
+        lines.push(WEAK_PAGE_MEATL.to_string());
+        lines.push("@ok f=scann/tune.md:10 rrf=0.0328 weak".to_string());
+        lines.push("@ok f=old/a.rs:3 score=1.00 why=MIT weak archived".to_string());
+        lines.extend(
+            no_match_text("kv", "say \"hi\" \\ twice", true)
+                .lines()
+                .map(str::to_string),
+        );
+        // `xerj search --meatl` / `xerj def --meatl` and the MCP formats.
+        let mut local = vec![
+            answer_hit(
+                "src/a.rs",
+                Some(21),
+                "struct",
+                "pub struct A {\n\tx: u8,\n}",
+            ),
+            answer_hit("docs/guide.pdf page 3", None, "", "a \"quoted\" line"),
+        ];
+        local[0].more = vec![":93".into(), ":131".into()];
+        local[0].notes = vec!["reanchored, indexed at line 20".into()];
+        local[1].archived = true;
+        for format in [AnswerFormat::Meatl, AnswerFormat::MeatlPassage] {
+            for show_score in [false, true] {
+                let text = render_answer(
+                    &local,
+                    &AnswerOpts {
+                        format,
+                        snippet_chars: 80,
+                        show_score,
+                        more_hint: None,
+                        max_lines: None,
+                    },
+                );
+                lines.extend(text.lines().map(str::to_string));
+            }
+        }
+        lines.extend(
+            meatl_weak_line("index-stale", Some("xerj autoindex /repo --prefix tv"))
+                .lines()
+                .map(str::to_string),
+        );
+        // The spec's own examples.
+        for example in [
+            "@need q=\"graceful shutdown broadcast channel\" k=3 corpus=async-rust",
+            "@ok f=tokio/src/sync/broadcast.rs:412-448 why=cancel-safe-recv score=0.81",
+            "@no q=\"io_uring submission queue\" why=not-in-corpus",
+            "@edit f=src/server.rs:88 why=adopt-broadcast-shutdown",
+            "@fail e=type-mismatch f=src/server.rs:91 why=recv-returns-result",
+            "@done f=src/server.rs why=shutdown-path-tested",
+            "@done",
+        ] {
+            lines.push(example.to_string());
+        }
+        assert!(lines.len() > 15, "{lines:?}");
+        for line in &lines {
+            assert_eq!(meatl_check(line), Ok(()), "{line}");
+        }
+    }
+
+    /// The spec page is checked, not trusted: every `@` line inside a code
+    /// fence of `tools/xerj-code/MEATL.md` parses under [`meatl_check`].
+    #[test]
+    fn every_meatl_line_in_the_spec_page_parses() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .ancestors()
+            .nth(3)
+            .expect("crate manifest dir is <repo>/engine/crates/xerj-common")
+            .join("tools/xerj-code/MEATL.md");
+        let spec = std::fs::read_to_string(&path)
+            .unwrap_or_else(|e| panic!("cannot read {}: {e}", path.display()));
+        let mut in_fence = false;
+        let mut checked = 0;
+        for line in spec.lines() {
+            if line.starts_with("```") {
+                in_fence = !in_fence;
+                continue;
+            }
+            if in_fence && line.starts_with('@') {
+                assert_eq!(meatl_check(line), Ok(()), "{line}");
+                checked += 1;
+            }
+        }
+        assert!(
+            checked >= 15,
+            "only {checked} MEATL lines found in the spec"
+        );
+        // The spec names the keys, flags and verbs the checker admits.
+        for key in MEATL_KEYS {
+            assert!(
+                spec.contains(&format!("| `{key}` |")),
+                "key `{key}` is not in the spec"
+            );
+        }
+        for flag in MEATL_FLAGS {
+            assert!(
+                spec.contains(&format!("| `{flag}` |")),
+                "flag `{flag}` is not in the spec"
+            );
+        }
+        for (verb, _) in MEATL_VERBS {
+            assert!(
+                spec.contains(&format!("| `@{verb}` |")),
+                "verb `@{verb}` is not in the spec"
+            );
+        }
+    }
+
+    #[test]
+    fn meatl_check_refuses_what_the_spec_refuses() {
+        for (line, why) in [
+            ("ok f=a.rs:1", "starts with '@'"),
+            ("@found f=a.rs:1", "unknown verb"),
+            ("@ok f=a.rs:1 colour=red", "unknown key"),
+            ("@ok score=1.0", "requires 'f'"),
+            ("@no why=x", "requires 'q'"),
+            ("@ok f=a.rs:1 maybe", "unknown flag"),
+            ("@ok f=a.rs:1  kind=fn", "one space"),
+            ("@ok f=a.rs:1 p=\"open", "unterminated"),
+            ("@ok f=a.rs:1 p=\"a\\qb\"", "bad escape"),
+            ("@ok f=a.rs:1 f=b.rs:2", "repeated"),
+            ("@ok f=", "no value"),
+            ("@mode ", "needs text"),
+        ] {
+            let err = meatl_check(line).expect_err(line);
+            assert!(err.contains(why), "{line}: {err}");
+        }
+    }
+
+    #[test]
+    fn meatl_values_quote_only_when_they_must() {
+        assert_eq!(meatl_value("src/a.rs:21"), "src/a.rs:21");
+        assert_eq!(meatl_value("Apache-2.0/MIT"), "Apache-2.0/MIT");
+        assert_eq!(meatl_value("doc.pdf page 3"), "\"doc.pdf page 3\"");
+        assert_eq!(meatl_value(""), "\"\"");
+        assert_eq!(
+            meatl_quoted("a\n\tb \"c\" \\"),
+            "\"a\\n\\tb \\\"c\\\" \\\\\""
+        );
+    }
+
+    #[test]
+    fn the_passage_variant_carries_the_snippet_on_the_same_line() {
+        let hits = vec![answer_hit(
+            "src/a.rs",
+            Some(21),
+            "struct",
+            "#[derive(Debug)]\npub struct A",
+        )];
+        let opts = |format| AnswerOpts {
+            format,
+            snippet_chars: 400,
+            show_score: false,
+            more_hint: None,
+            max_lines: None,
+        };
+        assert_eq!(
+            render_answer(&hits, &opts(AnswerFormat::Meatl)),
+            "@ok f=src/a.rs:21 kind=struct\n"
+        );
+        assert_eq!(
+            render_answer(&hits, &opts(AnswerFormat::MeatlPassage)),
+            "@ok f=src/a.rs:21 kind=struct p=\"#[derive(Debug)]\\npub struct A\"\n"
+        );
+    }
+
+    #[test]
+    fn one_hit_per_file_keeps_rank_order_and_lists_the_other_lines() {
+        let hits = vec![
+            answer_hit("src/a.rs", None, "", "defs catalog"),
+            answer_hit("src/a.rs", Some(21), "struct", "pub struct A"),
+            answer_hit("src/b.rs", Some(7), "function", "fn b()"),
+            answer_hit("src/a.rs", Some(93), "", "impl A"),
+            answer_hit("src/a.rs", Some(21), "", "same line again"),
+            answer_hit("src/a.rs", Some(131), "function", "fn default()"),
+            answer_hit("src/c.rs", Some(1), "", "c"),
+            answer_hit("src/d.rs", Some(1), "", "d"),
+        ];
+        let kept = one_hit_per_file(hits, 3);
+        let locs: Vec<&str> = kept.iter().map(|h| h.loc.as_str()).collect();
+        assert_eq!(locs, vec!["src/a.rs:21", "src/b.rs:7", "src/c.rs:1"]);
+        assert_eq!(kept[0].more, vec![":93".to_string(), ":131".to_string()]);
+        assert_eq!(kept[0].text.as_deref(), Some("pub struct A"));
+        let paths: std::collections::HashSet<&str> = kept.iter().map(|h| h.path.as_str()).collect();
+        assert_eq!(paths.len(), kept.len(), "a file appears once");
+    }
+
+    #[test]
+    fn a_weak_hit_keeps_its_place_with_a_shorter_passage() {
+        let long = "let value = compute();\n".repeat(40);
+        let mut hits = vec![
+            answer_hit("src/a.rs", Some(1), "struct", "pub struct A"),
+            answer_hit("tests/a.rs", Some(9), "", &long),
+            answer_hit("src/b.rs", Some(2), "type", "pub type B = A;"),
+        ];
+        hits[0].score = Some(146.5);
+        hits[1].score = Some(55.6);
+        hits[2].score = Some(80.0);
+        mark_weak_hits(&mut hits);
+        assert_eq!(
+            hits.iter().map(|h| h.weak).collect::<Vec<_>>(),
+            vec![false, true, false],
+            "below half of the best score is weak"
+        );
+        let opts = |format| AnswerOpts {
+            format,
+            snippet_chars: 400,
+            show_score: false,
+            more_hint: None,
+            max_lines: None,
+        };
+        let lean = render_answer(&hits, &opts(AnswerFormat::Lean));
+        let weak_block = lean
+            .split("─── ")
+            .find(|b| b.starts_with("tests/a.rs:9"))
+            .unwrap();
+        assert!(weak_block.len() <= 140, "{weak_block}");
+        assert!(weak_block.ends_with("…\n"), "{weak_block}");
+        assert!(lean.contains("pub type B = A;"), "{lean}");
+        let meatl = render_answer(&hits, &opts(AnswerFormat::Meatl));
+        assert_eq!(
+            meatl,
+            "@ok f=src/a.rs:1 kind=struct\n@ok f=tests/a.rs:9 weak\n@ok f=src/b.rs:2 kind=type\n"
+        );
+        // No scores, nothing marked.
+        let mut unscored = vec![answer_hit("a", None, "", "x")];
+        unscored[0].score = None;
+        mark_weak_hits(&mut unscored);
+        assert!(!unscored[0].weak);
+    }
+
+    #[test]
+    fn the_cli_layout_is_the_text_xerj_search_and_def_print() {
+        let mut hit = answer_hit(
+            "src/a.rs",
+            Some(21),
+            "struct",
+            "line one\n  line two\nline three",
+        );
+        hit.archived = true;
+        let search = render_answer(
+            std::slice::from_ref(&hit),
+            &AnswerOpts {
+                format: AnswerFormat::Cli,
+                snippet_chars: 12,
+                show_score: true,
+                more_hint: Some("--full 24 to see more".into()),
+                max_lines: None,
+            },
+        );
+        assert_eq!(
+            search,
+            "\n─── src/a.rs:21  [struct]  (score 12.35, archived)\n    line one\n      l\n    … (--full 24 to see more)\n"
+        );
+        hit.notes = vec!["reanchored".into()];
+        let def = render_answer(
+            &[hit],
+            &AnswerOpts {
+                format: AnswerFormat::Cli,
+                snippet_chars: usize::MAX,
+                show_score: false,
+                more_hint: None,
+                max_lines: None,
+            },
+        );
+        assert_eq!(
+            def,
+            "\n─── src/a.rs:21  [struct, reanchored]\n    line one\n      line two\n    line three\n"
+        );
+    }
+
+    /// `xerj search` prints each file once: the other matched lines go on
+    /// the header, a passage stops at `max_lines`, a weak hit keeps a quarter.
+    #[test]
+    fn the_cli_layout_names_other_lines_and_cuts_by_lines() {
+        let text: String = (1..=8).map(|i| format!("l{i}\n")).collect();
+        let mut strong = answer_hit("src/a.rs", Some(4), "function", &text);
+        strong.more = vec![":1".into(), ":30".into()];
+        let mut weak = answer_hit("src/b.rs", Some(2), "", &text);
+        weak.weak = true;
+        let out = render_answer(
+            &[strong, weak],
+            &AnswerOpts {
+                format: AnswerFormat::Cli,
+                snippet_chars: 600,
+                show_score: false,
+                more_hint: Some("--full 1200 to see more".into()),
+                max_lines: Some(4),
+            },
+        );
+        assert_eq!(
+            out,
+            "\n─── src/a.rs:4  [function] (also :1 :30)\n    l1\n    l2\n    l3\n    l4\n    … (--full 1200 to see more)\n\
+             \n─── src/b.rs:2\n    l1\n    … (--full 1200 to see more)\n"
+        );
+    }
+
+    #[test]
+    fn the_lean_layout_has_no_indent_no_score_and_marks_a_cut() {
+        let mut hit = answer_hit(
+            "src/a.rs",
+            Some(21),
+            "function",
+            "\nfn a() {   \n    let x = 1;\n    let y = 2;\n}\n\n",
+        );
+        hit.more = vec![":40".into()];
+        let opts = |snippet_chars| AnswerOpts {
+            format: AnswerFormat::Lean,
+            snippet_chars,
+            show_score: false,
+            more_hint: None,
+            max_lines: None,
+        };
+        assert_eq!(
+            render_answer(std::slice::from_ref(&hit), &opts(600)),
+            "─── src/a.rs:21 [function] (also :40)\nfn a() {\n    let x = 1;\n    let y = 2;\n}\n"
+        );
+        // Cut back to a whole line, with the cut marked.
+        assert_eq!(
+            render_answer(std::slice::from_ref(&hit), &opts(30)),
+            "─── src/a.rs:21 [function] (also :40)\nfn a() {\n    let x = 1;\n…\n"
+        );
+        // Zero characters is the locator alone.
+        assert_eq!(
+            render_answer(&[hit], &opts(0)),
+            "─── src/a.rs:21 [function] (also :40)\n"
+        );
     }
 }

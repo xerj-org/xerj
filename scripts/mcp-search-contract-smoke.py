@@ -70,6 +70,15 @@ def main():
         def successful(args):
             result = call(args)
             assert result["isError"] is False, result
+            # #2513: a search that succeeds then reads the embedder identity
+            # to report `_xerj.embed_mode`; it is always the last request and
+            # never replaces the search. rc.106: it names the searched indexes
+            # (`?index=`), whose embedder can differ from a new index's.
+            assert requests, requests
+            method, path, body = requests[-1]
+            assert (method, body) == ("GET", None), requests
+            assert path.startswith("/v1/embedding/identity?index="), requests
+            requests.pop()
             return json.loads(result["content"][0]["text"])
 
         try:
@@ -103,8 +112,8 @@ def main():
             for extra in ({}, {"max_tokens": None}):
                 response = successful({"index": "docs", "query_dsl": clause, **extra})
                 accounting = response["_token_budget"]
-                assert accounting["max_tokens"] == 8000 and accounting["tokens_used"] <= 8000, accounting
-            print("PASS absent/null budget applies 8000 words with explicit trimming accounting")
+                assert accounting["max_tokens"] == 4000 and accounting["tokens_used"] <= 4000, accounting
+            print("PASS absent/null budget applies 4000 tokens (bytes / 4) with explicit trimming accounting")
 
             result = call({}, name="xerj_status")
             assert result["isError"] is False, result

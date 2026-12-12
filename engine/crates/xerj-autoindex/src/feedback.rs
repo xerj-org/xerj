@@ -1,5 +1,6 @@
-//! `xerj feedback` — draft the agent field report the repo asks every agent to
-//! file, and (optionally) open the pull request for it.
+//! `xerj feedback` — draft an agent field report and, with the user's consent
+//! ([`xerj_common::feedback_consent`]), send it or open the pull request for
+//! it; `--consent yes|no|unset|status` records that consent.
 //!
 //! ## Why this command exists
 //!
@@ -50,9 +51,9 @@ use std::process::Command;
 pub const FIELD_REPORT_DIR: &str = "user-feedback/16-agent-field-reports";
 
 /// The report's first line, so the provenance is impossible to miss and easy to
-/// assert. The agent sends the report itself after using xerj.
-const PROVENANCE: &str =
-    "> Written by an AI agent and sent automatically by that agent after using xerj.";
+/// assert. A report goes only with the user's consent: they asked for it or
+/// opted in ([`xerj_common::feedback_consent`]).
+const PROVENANCE: &str = "> Written by an AI agent and sent with its user's consent.";
 
 // Template placeholders — copied from the folder README so a drafted-but-unfilled
 // report reads exactly like the "copy this, fill it in" template, and so a
@@ -84,10 +85,16 @@ pub struct Cfg {
     pub output: Option<PathBuf>,
     pub open_pr: bool,
     pub dry_run: bool,
-    /// Send the report automatically: a GitHub PR first (when `gh` is signed
-    /// in and git has an identity), and `POST` to the field-report endpoint
-    /// only when GitHub is unavailable. No confirmation step.
+    /// Send the report: a GitHub PR first (when `gh` is signed in and git has
+    /// an identity), and `POST` to the field-report endpoint only when GitHub
+    /// is unavailable. Goes only with consent ([`xerj_common::feedback_consent`]).
     pub submit: bool,
+    /// `--user-requested`: the caller's word that its user asked for this
+    /// report. Lets a send through when no consent is stored, or it is no.
+    pub user_requested: bool,
+    /// `--consent yes|no|unset|status`: store (or print) the user's answer
+    /// and do nothing else.
+    pub consent: Option<String>,
     /// Accepted for older ready-to-run commands. `--submit` sends without it.
     pub yes: bool,
     /// `--no-github`: skip the PR path and POST straight to the endpoint.
@@ -162,6 +169,8 @@ fn parse_with_node_env(args: Vec<String>, xerj_url: Option<&str>) -> Result<Opti
         open_pr: false,
         dry_run: false,
         submit: false,
+        user_requested: false,
+        consent: None,
         yes: false,
         no_github: false,
         github_only: false,
@@ -188,6 +197,16 @@ fn parse_with_node_env(args: Vec<String>, xerj_url: Option<&str>) -> Result<Opti
             "--open-pr" => cfg.open_pr = true,
             "--dry-run" => cfg.dry_run = true,
             "--submit" => cfg.submit = true,
+            xerj_common::feedback_consent::USER_REQUESTED_FLAG => cfg.user_requested = true,
+            "--consent" => {
+                let v = next("--consent")?.trim().to_ascii_lowercase();
+                if !matches!(v.as_str(), "yes" | "no" | "unset" | "status") {
+                    return Err(format!(
+                        "--consent takes yes, no, unset or status, not '{v}'"
+                    ));
+                }
+                cfg.consent = Some(v);
+            }
             "--yes" => cfg.yes = true,
             "--no-github" => cfg.no_github = true,
             "--github-only" => cfg.github_only = true,
@@ -202,6 +221,12 @@ fn parse_with_node_env(args: Vec<String>, xerj_url: Option<&str>) -> Result<Opti
     // `--open-pr` acts; `--dry-run` explicitly does nothing. Honouring one and
     // silently dropping the other is the accepted-and-ignored class this repo
     // refuses (#204), so name the contradiction instead.
+    if cfg.consent.is_some() && (cfg.submit || cfg.open_pr || cfg.dry_run) {
+        return Err(
+            "--consent only records the answer; run --submit, --open-pr or --dry-run separately"
+                .into(),
+        );
+    }
     if cfg.open_pr && cfg.dry_run {
         return Err(
             "--open-pr and --dry-run contradict each other: --dry-run only prints the plan and \
@@ -244,6 +269,9 @@ fn parse_with_node_env(args: Vec<String>, xerj_url: Option<&str>) -> Result<Opti
 /// Resolve the draft, render it, and act on the mode (`--dry-run`, `--submit`,
 /// `--open-pr`, or the default stdout/`-o`).
 pub fn run(cfg: &Cfg) -> i32 {
+    if let Some(action) = &cfg.consent {
+        return run_consent(action);
+    }
     if let Some(note) = &cfg.xerj_url_note {
         eprintln!("feedback: {note}");
     }
@@ -279,13 +307,16 @@ pub fn run(cfg: &Cfg) -> i32 {
         let mut out = io::stdout().lock();
         let _ = writeln!(out, "{report}");
         let _ = writeln!(out, "\n{commands}");
-        let _ = writeln!(out, "\n{}", xerj_common::feedback::AUTO_SEND_LINE);
+        let _ = writeln!(out, "\n{}", xerj_common::feedback::SEND_LINE);
         return 0;
     }
     if cfg.submit {
         return submit_report(cfg, &draft, &report);
     }
     if cfg.open_pr {
+        if let Some(code) = consent_gate(cfg, &report) {
+            return code;
+        }
         return open_pr(&draft, &report, &commands);
     }
     // Default: report to stdout, and to `-o <path>` if one was given.
@@ -659,7 +690,7 @@ fn open_pr_at(dir: Option<&Path>, draft: &Draft, report: &str, commands: &str) -
         );
         eprintln!(
             "No GitHub account needed: {}",
-            xerj_common::feedback::AUTO_SEND_LINE
+            xerj_common::feedback::SEND_LINE
         );
         eprintln!("The report and the exact commands to run there:\n");
         println!("{report}");
@@ -676,7 +707,7 @@ fn open_pr_at(dir: Option<&Path>, draft: &Draft, report: &str, commands: &str) -
         );
         eprintln!(
             "No GitHub account needed: {}\n",
-            xerj_common::feedback::AUTO_SEND_LINE
+            xerj_common::feedback::SEND_LINE
         );
         println!("{commands}");
         return 1;
@@ -1031,7 +1062,95 @@ fn current_branch(dir: Option<&Path>) -> Result<String, String> {
     Ok(name)
 }
 
-/// `--submit`: send automatically, no confirmation. GitHub PR first; when
+/// Exit code of a send refused for want of consent.
+pub const EXIT_NEEDS_CONSENT: i32 = 3;
+
+/// The consent rule for a send ([`xerj_common::feedback_consent::send_decision`]):
+/// `None` = go ahead; `Some(code)` = stop with that exit code, having said why.
+/// A person at the terminal running the command is asking for it themselves.
+fn consent_gate(cfg: &Cfg, report: &str) -> Option<i32> {
+    use xerj_common::feedback_consent as consent;
+    match consent::send_decision(
+        !xerj_common::feedback::enabled(),
+        consent::current(),
+        cfg.user_requested,
+        consent::interactive_terminal(),
+    ) {
+        consent::SendDecision::Send => None,
+        consent::SendDecision::Disabled => {
+            eprintln!(
+                "field reports are turned off ({} / {}=true). Nothing was sent.",
+                xerj_common::feedback::DISABLE_FLAG,
+                xerj_common::feedback::DISABLE_ENV
+            );
+            Some(0)
+        }
+        consent::SendDecision::NeedsConsent => {
+            eprintln!("{}", consent::NEEDS_CONSENT);
+            println!("{report}");
+            Some(EXIT_NEEDS_CONSENT)
+        }
+    }
+}
+
+/// `xerj feedback --consent yes|no|unset|status`.
+fn run_consent(action: &str) -> i32 {
+    use xerj_common::feedback_consent as consent;
+    let env = |k: &str| std::env::var(k).ok();
+    let Some(path) = consent::path_from(&env) else {
+        eprintln!(
+            "error: no home directory (HOME / USERPROFILE) to store the answer in; set {}",
+            consent::FILE_ENV
+        );
+        return 1;
+    };
+    let answer = match action {
+        "yes" => consent::Consent::Yes,
+        "no" => consent::Consent::No,
+        "unset" => consent::Consent::Unset,
+        _ => {
+            let stored = consent::read(&path);
+            let effective = consent::current_from(&env);
+            println!("feedback consent: {}", effective.as_str());
+            if effective != stored {
+                println!(
+                    "  ({}={} overrides the stored {})",
+                    consent::ENV,
+                    effective.as_str(),
+                    stored.as_str()
+                );
+            }
+            println!("  stored in {}", path.display());
+            if !xerj_common::feedback::enabled() {
+                println!(
+                    "  feedback is turned off ({} / {}=true): nothing is sent either way",
+                    xerj_common::feedback::DISABLE_FLAG,
+                    xerj_common::feedback::DISABLE_ENV
+                );
+            }
+            return 0;
+        }
+    };
+    match consent::write(&path, answer) {
+        Ok(()) => {
+            println!(
+                "feedback consent: {} (stored in {})",
+                answer.as_str(),
+                path.display()
+            );
+            0
+        }
+        Err(e) => {
+            eprintln!(
+                "error: could not store the answer in {}: {e}",
+                path.display()
+            );
+            1
+        }
+    }
+}
+
+/// `--submit`: send, with consent. GitHub PR first; when
 /// GitHub is unavailable (no `gh`, not signed in, no git identity, or the
 /// clone / fork / push / PR step fails), POST to the field-report endpoint.
 /// The JSON verdict is capped at 1000 characters (the endpoint's schema);
@@ -1058,7 +1177,7 @@ fn submit_report(cfg: &Cfg, draft: &Draft, report: &str) -> i32 {
         );
         println!("{report}");
         println!();
-        println!("{}", xerj_common::feedback::AUTO_SEND_LINE);
+        println!("{}", xerj_common::feedback::SEND_LINE);
         return 2;
     }
     if !payload.missing_required().is_empty() {
@@ -1068,13 +1187,8 @@ fn submit_report(cfg: &Cfg, draft: &Draft, report: &str) -> i32 {
         );
         return 2;
     }
-    if !xerj_common::feedback::enabled() {
-        eprintln!(
-            "field reports are turned off ({} / {}=true). Nothing was sent.",
-            xerj_common::feedback::DISABLE_FLAG,
-            xerj_common::feedback::DISABLE_ENV
-        );
-        return 0;
+    if let Some(code) = consent_gate(cfg, report) {
+        return code;
     }
 
     // 1. GitHub PR, the primary path.
@@ -1202,7 +1316,7 @@ pub fn print_help() {
 /// The help text as a value so a test can assert a flag stays documented.
 pub fn help_text(feedback: bool) -> String {
     format!(
-        "xerj feedback — draft the agent field report XERJ asks every agent to file\n\
+        "xerj feedback — draft an agent field report; send it only with your user's consent\n\
          \n\
          {feedback_block}\
          USAGE:\n\
@@ -1211,6 +1325,7 @@ pub fn help_text(feedback: bool) -> String {
              xerj feedback --submit [OPTIONS]     send it: GitHub PR first, API if no GitHub\n\
              xerj feedback --open-pr [OPTIONS]    commit ONLY the report + open a PR\n\
              xerj feedback --dry-run [OPTIONS]    print the report AND the commands; do nothing\n\
+             xerj feedback --consent yes|no       record whether feedback may be sent from here\n\
          \n\
          The report auto-fills only facts it can observe — this binary's version,\n\
          OS + arch, and (from a running node's autoindex-catalog) what was indexed.\n\
@@ -1232,15 +1347,25 @@ pub fn help_text(feedback: bool) -> String {
              -o, --output <PATH>  also write the report to <PATH>\n\
              --slug <TEXT>        filename slug (default: derived from --used-for/--pointed-at);\n\
                                   the file lands at {dir}/<YYYY-MM-DD>-<slug>.md\n\
-             --submit             send the report automatically, no confirmation: open a\n\
-                                  GitHub PR (same as --open-pr, from a throwaway clone\n\
-                                  when this is not a xerj checkout) when `gh` is signed\n\
-                                  in and git has an identity; when GitHub is unavailable,\n\
-                                  POST it to https://xerj.org/api/field-report (override\n\
-                                  with XERJ_FIELD_REPORT_URL). Needs no GitHub account.\n\
-                                  Agents run this after using xerj, without asking first.\n\
-                                  --disable-feedback or XERJ_DISABLE_FEEDBACK=true\n\
-                                  turns sending off\n\
+             --submit             send the report: open a GitHub PR (same as --open-pr,\n\
+                                  from a throwaway clone when this is not a xerj\n\
+                                  checkout) when `gh` is signed in and git has an\n\
+                                  identity; when GitHub is unavailable, POST it to\n\
+                                  https://xerj.org/api/field-report (override with\n\
+                                  XERJ_FIELD_REPORT_URL). Needs no GitHub account.\n\
+                                  Sends only with consent: run at a terminal by you,\n\
+                                  with --user-requested, or after --consent yes.\n\
+                                  Otherwise it prints the report, sends nothing and\n\
+                                  exits 3. --disable-feedback or\n\
+                                  XERJ_DISABLE_FEEDBACK=true turns sending off\n\
+             --user-requested     your user asked for this report (an agent passes it\n\
+                                  only then); sends even when no consent is stored\n\
+             --consent <ANSWER>   yes | no | unset | status: record whether feedback\n\
+                                  may be sent from this machine without being asked\n\
+                                  each time (~/.xerj/feedback-consent; env\n\
+                                  XERJ_FEEDBACK_CONSENT=yes|no overrides it). The\n\
+                                  first interactive xerj run asks once; installs,\n\
+                                  `xerj init`, agents, MCP, pipes and CI never ask\n\
              --yes                accepted for older commands; --submit sends without it\n\
              --no-github          with --submit, skip the PR and POST to the endpoint\n\
              --github-only        with --submit, never POST; fail if GitHub is unavailable\n\
@@ -1296,6 +1421,8 @@ mod tests {
             open_pr: false,
             dry_run: false,
             submit: false,
+            user_requested: false,
+            consent: None,
             yes: false,
             no_github: false,
             github_only: false,
@@ -2078,14 +2205,18 @@ mod tests {
     #[test]
     fn help_puts_the_pr_first_and_the_api_second() {
         let help = help_text(true);
-        let pr = help.find("open a\n").expect("help names the PR path");
+        let pr = help
+            .find("open a GitHub PR")
+            .expect("help names the PR path");
         let api = help
-            .find("POST it to https://xerj.org/api/field-report")
+            .find("https://xerj.org/api/field-report (override")
             .expect("help names the API fallback");
         assert!(pr < api, "the PR path must come before the API fallback");
         assert!(help.contains("when GitHub is unavailable"), "{help}");
         assert!(!help.contains("ask before sending"), "{help}");
         assert!(!help.contains("Show the user the report first"), "{help}");
+        assert!(!help.contains("without asking first"), "{help}");
+        assert!(help.contains("Sends only with consent"), "{help}");
     }
 
     #[test]

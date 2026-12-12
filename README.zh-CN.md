@@ -23,8 +23,8 @@
 [![llms.txt](https://img.shields.io/badge/llms.txt-agent%20ready-6f42c1?style=flat-square)](https://xerj.org/llms.txt)
 [![ES-YAML conformance](https://img.shields.io/badge/ES--YAML%20conformance-0%20failed%20(1448%2F1458)-brightgreen?style=flat-square)](https://xerj.org/benchmarks)
 [![Single static binary](https://img.shields.io/badge/single%20static%20binary-no%20JVM-orange?style=flat-square)](https://xerj.org/docs/install.html)
-[![Default embedder](https://img.shields.io/badge/default%20embedder-lexical%2C%20offline-teal?style=flat-square)](https://xerj.org/docs/vectors.html)
-[![Neural](https://img.shields.io/badge/neural%20embedder-opt--in%2C%20downloads%20~90%20MB-9c6ade?style=flat-square)](https://xerj.org/docs/vectors.html)
+[![Default embedder](https://img.shields.io/badge/default%20embedder-neural%20for%20new%20indexes-teal?style=flat-square)](./docs/recipes/semantic-search-rag.md#three-embedding-backends-lexical-built-in-neural-or-bring-your-own)
+[![Neural](https://img.shields.io/badge/neural%20model-downloads%20~90%20MB%20once%3B%20lexical%20offline-9c6ade?style=flat-square)](./docs/recipes/air-gapped-deployment.md)
 
 > 本文是 [英文 README](./README.md) 的简体中文译本；如有差异，以英文版为准。文中的测量数据、费用和示例输出均沿用原文及其引用记录，并非本次翻译重新实测的结果。
 
@@ -190,7 +190,7 @@ irm https://xerj.org/get.ps1 | iex
 
 安装器会输出 `xerj` 的安装位置，必要时将其加入 `PATH`。安装后先运行 `xerj --insecure --data-dir ~/xerj-data &`，等待 `http://localhost:9200` 能响应，再执行 `xerj autoindex ~/my-project`。详见[索引文件夹](#索引文件夹)。
 
-运行环境无法访问互联网时，请参考[离线部署指南](./docs/recipes/air-gapped-deployment.md)。默认词法嵌入器可离线运行；神经模式则需要在首次语义操作前，将三个模型文件准备在本地。
+运行环境无法访问互联网时，请参考[离线部署指南](./docs/recipes/air-gapped-deployment.md)。从 rc.106 起，新的语义索引使用内置神经模型（all-MiniLM-L6-v2，在 CPU 上运行）嵌入，首次有索引需要时下载一次（约 90 MB）。没有网络时，节点会记录一条警告，新索引改用离线的词法嵌入器；如需神经模式，请把三个模型文件准备在本地，或用 `--embed-mode lexical` 启动以跳过下载尝试。rc.106 之前建立的索引保留建立时的词法嵌入器。
 
 ## 索引文件夹
 
@@ -415,7 +415,7 @@ DeepSeek Harness 在 `$DSH_HOME/cordis.patch.yml`（或某个 profile 的 `$DSH_
 | 工具 | 用途 |
 |---|---|
 | `xerj_search` | 对索引执行 ES 查询 DSL 搜索 |
-| `xerj_semantic_search` | 在 `semantic_text` 字段上检索，由服务端嵌入查询；默认使用词法特征哈希，只有节点以 `--embed-mode neural` 运行时才使用神经嵌入 |
+| `xerj_semantic_search` | 在 `semantic_text` 字段上按语义检索，由服务端用该索引自己的嵌入器嵌入查询（rc.106 节点能加载模型时，新索引使用内置神经模型；旧索引、离线节点或 `--embed-mode lexical` 使用词法特征哈希，而非神经嵌入） |
 | `xerj_vector_search` | 对 `dense_vector` 字段执行 kNN 搜索 |
 | `xerj_hybrid_search` | 使用 RRF 或线性融合合并子查询 |
 | `xerj_memory_store` / `xerj_memory_recall` | 在命名空间中持久保存智能体记忆，通过文本、语义或向量检索 |

@@ -58,7 +58,7 @@ faq:
   - q: "What does XERJ need to run?"
     a: "One binary and a data directory. There is no database server, no Python environment and no model download on the default path."
   - q: "Does XERJ do meaning-based matching by default?"
-    a: "No. The default embedder is lexical feature hashing, not neural. Neural embeddings are opt-in through --embed-mode neural and CPU-only."
+    a: "From rc.106, a new index does when the node can load the built-in neural model, which runs on the CPU. An older index, or one built offline, uses lexical feature hashing, not neural."
   - q: "Is there a measured comparison on this page?"
     a: "No. No head-to-head was run. Every Khoj fact here comes from Khoj's own documentation or repository."
   - q: "Is Khoj free, and what license is it under?"
@@ -108,7 +108,7 @@ No database server, no Python environment and no model download sit on that path
 
 Khoj creates meaning vectors with a bi-encoder and re-ranks the candidates with a slower cross-encoder, and both models are configurable.
 
-XERJ ships a zero-config embedder in the binary, and the default one is lexical feature hashing rather than neural. On the default path there is no meaning-based signal at all, so a question worded differently from the document can miss. Neural embeddings are opt-in through `--embed-mode neural`, and they are CPU-only.
+XERJ ships two embedders in the binary. From rc.106 a new index gets the neural one, on the CPU, when the node can load its model. An older index, or one built offline, uses lexical feature hashing and can miss a question worded differently from the document.
 
 Read that plainly: on the shipped default, Khoj's retrieval understands a paraphrase and XERJ's does not.
 
@@ -116,7 +116,7 @@ Read that plainly: on the shipped default, Khoj's retrieval understands a paraph
 
 Khoj can connect to a Model Context Protocol server built by somebody else, which makes it a client of that ecosystem. Its documentation does not describe Khoj exposing an MCP server of its own, and it does expose an HTTP API with key or bearer authentication for third-party applications.
 
-XERJ sits on the other side of that line. `xerj mcp` is a stdio MCP server in the same binary, serving 25 tools on main, and `/_memory/{ns}` gives an agent namespaced memory in the engine.
+XERJ sits on the other side of that line. `xerj mcp` is a stdio MCP server in the same binary, serving 25 tools on main, and `/_memory/{ns}` gives an agent namespaced memory in the engine. By default `tools/list` shows 10 of them, and `--tools all` lists the rest.
 
 ## The limits you inherit with XERJ
 

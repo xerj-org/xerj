@@ -21,6 +21,10 @@ path = "src/main.rs"
 [dependencies]
 # Async runtime (needs `io-std` for stdin/stdout, `rt-multi-thread`, `macros`).
 tokio = { workspace = true }
+# `join_all` for the hybrid legs and `Shared` for the rg floor's literal leg
+# (one disk walk read by the text answer and by `xerj prefetch`). Already in
+# the lock file (tokio/reqwest/hyper use it), so no new package.
+futures-util = "0.3"
 # HTTP client used to proxy every tool call to the running XERJ engine.
 # Inherits the workspace's default-features=false + rustls-tls config, so it
 # builds in the same offline/cross-compile matrix as the rest of the tree.
@@ -43,13 +47,6 @@ xerj-common = { path = "../xerj-common" }
 # ceilings and the builder refuses exactly what the node would refuse — the
 # two cannot drift. A light leaf: it adds no dependency this crate lacks.
 xerj-rerank = { path = "../xerj-rerank" }
-# The `max_tokens` budget (#1058) counts with XERJ's StandardTokenizer —
-# UAX #29 word boundaries via `unicode_words()`. Depended on directly (the
-# same crate and the same call xerj-fts's StandardTokenizer makes,
-# engine/crates/xerj-fts/src/analyzer.rs) rather than pulling the whole FTS
-# stack into this thin proxy; the count is identical by construction.
-# See src/token_budget.rs.
-unicode-segmentation = "1"
 # Corpus Hub v2 (plan §7): the `xerj_hub_*` tools run the `xerj ask` flow
 # itself (`xerj_hub::ask`), the one implementation the CLI and the gRPC
 # service share — the tools are adapters, not a second copy of the flow.
@@ -71,3 +68,6 @@ tempfile = { workspace = true }
 # restored fixture corpus (the keystone's mini-c), as `xerj-hub`'s own tests do.
 xerj-api = { path = "../xerj-api" }
 xerj-engine = { path = "../xerj-engine" }
+# Tests compare the `max_tokens` counter (bytes / 4, src/token_budget.rs)
+# with the UAX #29 word count it replaced.
+unicode-segmentation = "1"

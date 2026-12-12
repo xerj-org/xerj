@@ -8,20 +8,26 @@
 //! The batch adapter shares the tokenizer and default but preserves every
 //! item outcome using its own whole-response budgeting algorithm.
 //!
-//! ## The one tokenizer
+//! ## The one counter
 //!
-//! Tokens are counted with **XERJ's `StandardTokenizer`** — UAX #29 word
-//! boundaries, `unicode_words()` — the same word split the engine's own
-//! analyzer uses for BM25 analysis
-//! (`engine/crates/xerj-fts/src/analyzer.rs`, `StandardTokenizer::tokenize`).
-//! This crate calls `unicode-segmentation` directly rather than depending on
-//! the whole FTS stack: `StandardTokenizer` *is* `input.unicode_words()`, so
-//! the count is identical by construction (same crate, same function)
-//! without dragging FST/roaring/zstd into a thin proxy. Honesty, stated in
-//! the tool description too: UAX #29 words approximate model context tokens
-//! and under-count subword splits (`snake_case_name` is ONE word here,
-//! several BPE pieces); the budget is enforced in *these* tokens, the only
-//! count that is deterministic and available offline.
+//! A token here is **four UTF-8 bytes, rounded up** (`bytes / 4`). It is an
+//! estimate, not a tokenizer: over the 24 `xerj search` / `xerj def` text
+//! answers and the 24 MCP JSON answers of one measured repository, it came to
+//! 0.92 to 1.06 of the count a BPE tokenizer gives (tiktoken `cl100k_base`).
+//! Dense JSON runs lowest: one hit object alone measured 0.79. The budget used to count UAX #29 words. That count is deterministic
+//! too, but it does not track what a model pays: `snake_case_name` is one
+//! word and several BPE pieces, and JSON punctuation is no word at all, so
+//! responses of 9,811 model tokens passed under an 8,000 "token" budget.
+//! Bytes do not have that hole: every key, quote and bracket counts.
+//!
+//! ## Two defaults
+//!
+//! * [`DEFAULT_MAX_TOKENS`]: the compact text answers (`xerj_search`,
+//!   `xerj_def`, `xerj_code_search`, `xerj_references`).
+//! * [`DEFAULT_JSON_MAX_TOKENS`]: raw JSON, which a caller asks for by name
+//!   (`format: "json"`, a `query_dsl`, the semantic / vector / hybrid /
+//!   memory / batch tools). An Elasticsearch envelope costs several times
+//!   the text it carries.
 //!
 //! ## Enforcement model (both surfaces)
 //!
@@ -44,42 +50,47 @@
 //! than a long response.
 
 use serde_json::{json, Value};
-use unicode_segmentation::UnicodeSegmentation;
 
 /// How the budget counts tokens, named in tool descriptions so an agent knows
 /// what a "token" is before spending one. Kept as a constant so the shared
 /// descriptions cannot drift.
-pub const TOKENIZER_NAME: &str = "XERJ's StandardTokenizer (UAX #29 word boundaries)";
+pub const TOKENIZER_NAME: &str =
+    "UTF-8 bytes / 4, rounded up (an estimate of model tokens, not a tokenizer)";
 
-/// The short name for accounting blocks (`standard-uax29-words` is what
+/// The short name for accounting blocks (`bytes-div-4` is what
 /// `_token_budget.tokenizer` reports).
-pub const TOKENIZER_ID: &str = "standard-uax29-words";
+pub const TOKENIZER_ID: &str = "bytes-div-4";
+
+/// Bytes one budget token stands for.
+pub const BYTES_PER_TOKEN: usize = 4;
 
 /// Smallest accepted `max_tokens`. Below this not even the response envelope
 /// (header + accounting note) fits, so the tool refuses rather than return a
 /// budget it cannot honor.
 pub const MIN_MAX_TOKENS: usize = 32;
 
-/// Budget applied when the caller passes no `max_tokens` (#2491).
+/// Budget of a compact text answer when the caller passes no `max_tokens`.
 ///
-/// Six individual search tools, the batch tool and `xerj batch-search` apply
-/// this UAX #29 word budget to successful output. Long identifiers and
-/// punctuation can occupy many bytes while counting as few words: this is
-/// neither a byte cap nor a model-context/BPE limit. Callers may request any
-/// value at or above [`MIN_MAX_TOKENS`]; errors remain untruncated.
-pub const DEFAULT_MAX_TOKENS: usize = 8_000;
+/// 1,000 tokens is 4,000 bytes: five files with a short passage each. It was
+/// 8,000 UAX #29 words (#2491), under which a default `xerj_search` answer
+/// measured 8,253 model tokens. Callers may request any value at or above
+/// [`MIN_MAX_TOKENS`]; errors remain untruncated.
+pub const DEFAULT_MAX_TOKENS: usize = 1_000;
+
+/// Budget of a raw JSON response when the caller passes no `max_tokens`:
+/// 16,000 bytes. JSON is opt-in on the code tools and the only shape of the
+/// semantic, vector, hybrid, memory and batch tools.
+pub const DEFAULT_JSON_MAX_TOKENS: usize = 4_000;
 
 /// Tokens reserved for the `_token_budget` accounting block before any hit is
-/// admitted. The block's fixed fields (keys + counts) measure ~14 word tokens;
-/// locator stubs inside it are charged against the content budget separately,
-/// so 32 leaves margin without padding the response.
-const NOTE_RESERVE: usize = 32;
+/// admitted. The block's fixed fields (keys + counts) are about 150 bytes;
+/// locator stubs inside it are charged against the content budget separately.
+const NOTE_RESERVE: usize = 48;
 
-/// What inserting `"tokens_used":<n>` adds to the serialized JSON, in word
-/// tokens: the key is one word, the number is one. (serde_json's default map
-/// is sorted, so insertion order cannot change the count.) Lets the
-/// accounting report its own final size without a circular measurement.
-const TOKENS_USED_INSERT: usize = 2;
+/// Upper bound on what inserting `"tokens_used":<n>,` adds to the serialized
+/// JSON: at most 24 bytes. Lets the accounting report its own final size
+/// without a circular measurement.
+const TOKENS_USED_INSERT: usize = 6;
 
 /// Marker appended by the hard truncation fallback.
 const TRUNCATION_MARKER: &str = "\n[truncated at the max_tokens budget]";
@@ -91,16 +102,23 @@ const TRUNCATION_MARKER: &str = "\n[truncated at the max_tokens budget]";
 /// that asked for a budget and silently got none would trust a response whose
 /// size it cannot predict.
 ///
-/// Absent or null means [`DEFAULT_MAX_TOKENS`] (#2491). The `Option` shape is
-/// retained for internal response paths that bypass budgeting explicitly.
+/// Absent or null means [`DEFAULT_JSON_MAX_TOKENS`]: this is the reader the
+/// raw-JSON tools use. Text answers call [`opt_max_tokens_or`] with
+/// [`DEFAULT_MAX_TOKENS`]. The `Option` shape is retained for internal
+/// response paths that bypass budgeting explicitly.
 pub fn opt_max_tokens(args: &Value) -> Result<Option<usize>, String> {
+    opt_max_tokens_or(args, DEFAULT_JSON_MAX_TOKENS).map(Some)
+}
+
+/// [`opt_max_tokens`] with the default the surface uses.
+pub fn opt_max_tokens_or(args: &Value, default: usize) -> Result<usize, String> {
     match args.get("max_tokens") {
-        None | Some(Value::Null) => Ok(Some(DEFAULT_MAX_TOKENS)),
+        None | Some(Value::Null) => Ok(default),
         Some(v) => match v.as_u64() {
-            Some(n) if n as usize >= MIN_MAX_TOKENS => Ok(Some(n as usize)),
+            Some(n) if n as usize >= MIN_MAX_TOKENS => Ok(n as usize),
             _ => Err(format!(
-                "`max_tokens` must be an integer >= {MIN_MAX_TOKENS} (tokens are counted as \
-                 UAX #29 words by XERJ's StandardTokenizer — see the argument's description)"
+                "`max_tokens` must be an integer >= {MIN_MAX_TOKENS} (a token is counted as \
+                 4 UTF-8 bytes — see the argument's description)"
             )),
         },
     }
@@ -108,14 +126,13 @@ pub fn opt_max_tokens(args: &Value) -> Result<Option<usize>, String> {
 
 // ────────────────────────────── counting ────────────────────────────────────
 
-/// Count tokens the way the budget counts them: UAX #29 words, punctuation
-/// and whitespace dropped — `StandardTokenizer::tokenize` without the Token
-/// structs.
+/// Count tokens the way the budget counts them: UTF-8 bytes divided by
+/// [`BYTES_PER_TOKEN`], rounded up.
 pub fn count_tokens(text: &str) -> usize {
-    text.unicode_words().count()
+    text.len().div_ceil(BYTES_PER_TOKEN)
 }
 
-/// Hard floor: cut at a word boundary so the result fits `max_tokens`,
+/// Hard floor: cut at a character boundary so the result fits `max_tokens`,
 /// marking the cut when there is room for the marker. Every path in this
 /// module funnels through either a budgeted assembly (which reserves
 /// headroom) or this function, so the never-exceed invariant holds even for
@@ -131,14 +148,9 @@ pub fn truncate_to_budget(text: &str, max_tokens: usize) -> String {
     } else {
         (max_tokens, false)
     };
-    // Byte end of the last word that still fits (same offset trick
-    // StandardTokenizer uses: unicode_words yields subslices of `text`).
-    let mut kept_end = 0usize;
-    for (i, word) in text.unicode_words().enumerate() {
-        if i >= allowed {
-            break;
-        }
-        kept_end = word.as_ptr() as usize + word.len() - text.as_ptr() as usize;
+    let mut kept_end = (allowed * BYTES_PER_TOKEN).min(text.len());
+    while kept_end > 0 && !text.is_char_boundary(kept_end) {
+        kept_end -= 1;
     }
     let mut out = text[..kept_end].to_string();
     if with_marker {
@@ -179,10 +191,15 @@ fn hit_span(hit: &Value) -> Option<HitSpan> {
     let record = src
         .get("ax_locator")
         .and_then(Value::as_str)
-        // Whole-file code and its symbol records share file-global lines.
-        // Other locators (rows, pages, sections, ...) are independent spaces.
+        // Whole-file code, its sections (`code@<line>`) and its symbol
+        // records share file-global lines. Other locators (rows, pages,
+        // sections, ...) are independent spaces.
         .filter(|loc| {
-            !loc.is_empty() && *loc != "file" && *loc != "code" && !loc.starts_with("code:")
+            !loc.is_empty()
+                && *loc != "file"
+                && *loc != "code"
+                && !loc.starts_with("code:")
+                && !loc.starts_with("code@")
         })
         .map(str::to_owned);
     let source = HitSource {
@@ -629,13 +646,46 @@ mod tests {
     // ── the tokenizer ──────────────────────────────────────────────────────
 
     #[test]
-    fn count_tokens_is_uax29_words() {
-        // Same function StandardTokenizer uses (unicode_words): punctuation
-        // and whitespace dropped, snake_case is one word.
-        assert_eq!(count_tokens("hello, world!"), 2);
-        assert_eq!(count_tokens("snake_case_name"), 1);
+    fn count_tokens_is_bytes_over_four_rounded_up() {
         assert_eq!(count_tokens(""), 0);
-        assert_eq!(count_tokens("max_tokens\": 12345, \"hits_full"), 3);
+        assert_eq!(count_tokens("a"), 1);
+        assert_eq!(count_tokens("abcd"), 1);
+        assert_eq!(count_tokens("abcde"), 2);
+        // What the word count missed: an identifier is as long as it is, and
+        // JSON punctuation is paid for.
+        assert_eq!(count_tokens("snake_case_name"), 4);
+        assert_eq!(count_tokens("{\"a\":{\"b\":[]}}"), 4);
+        // Bytes, not characters: a 3-byte character is most of a token.
+        assert_eq!(count_tokens("───"), 3);
+    }
+
+    /// The reason the counter changed. One hit of a real `xerj_search` JSON
+    /// answer is 643 bytes, so 161 tokens here; tiktoken cl100k_base counts
+    /// 205 for the same text. The UAX #29 word count the budget used before
+    /// is less than half of this count: identifiers are one word each and
+    /// JSON punctuation is none.
+    #[test]
+    fn the_count_tracks_json_that_the_word_count_missed() {
+        use unicode_segmentation::UnicodeSegmentation;
+        let hit = r##"{"_index":"tv-docs","_id":"f852e2b1291ea7dba4225d56da0b9eae","_score":146.51794,"_source":{"title":"LogMergePolicy","path":"src/indexer/log_merge_policy.rs","language":"rust","kind":"struct","line":20,"start_line":20,"code":"#[derive(Debug, Clone)]\npub struct LogMergePolicy","ax_path":"src/indexer/log_merge_policy.rs","ax_paths":["src/indexer/log_merge_policy.rs"],"ax_file":"axf2-b6fcc992f770cf5ec390efb7d6495856-3b68","ax_locator":"code:20:LogMergePolicy"},"fields":{"_passage":[{"field":"code","ordinal":0,"start_offset":0,"end_offset":49,"text":"#[derive(Debug, Clone)]\npub struct LogMergePolicy"}]},"match_line":21,"match_lines":[21]}"##;
+        assert_eq!(hit.len(), 643);
+        assert_eq!(count_tokens(hit), 161);
+        let words = hit.unicode_words().count();
+        assert!(words * 2 < count_tokens(hit), "{words} words");
+    }
+
+    #[test]
+    fn truncation_cuts_on_a_character_boundary() {
+        let text = "─".repeat(400);
+        for n in [11usize, 12, 13, 14, 40] {
+            let out = truncate_to_budget(&text, n);
+            assert!(
+                count_tokens(&out) <= n,
+                "budget {n}: {}",
+                count_tokens(&out)
+            );
+            assert!(out.contains("truncated at the max_tokens budget"), "{out}");
+        }
     }
 
     #[test]
@@ -659,13 +709,23 @@ mod tests {
     fn opt_max_tokens_validates() {
         assert_eq!(
             opt_max_tokens(&json!({})),
-            Ok(Some(DEFAULT_MAX_TOKENS)),
+            Ok(Some(DEFAULT_JSON_MAX_TOKENS)),
             "an omitted budget must fall back to the default, not to unbounded"
         );
         assert_eq!(
             opt_max_tokens(&json!({ "max_tokens": null })),
-            Ok(Some(DEFAULT_MAX_TOKENS))
+            Ok(Some(DEFAULT_JSON_MAX_TOKENS))
         );
+        // A text answer has the smaller default; an explicit value wins.
+        assert_eq!(
+            opt_max_tokens_or(&json!({}), DEFAULT_MAX_TOKENS),
+            Ok(DEFAULT_MAX_TOKENS)
+        );
+        assert_eq!(
+            opt_max_tokens_or(&json!({ "max_tokens": 5000 }), DEFAULT_MAX_TOKENS),
+            Ok(5000)
+        );
+        const { assert!(DEFAULT_MAX_TOKENS <= 1_000 && DEFAULT_MAX_TOKENS < DEFAULT_JSON_MAX_TOKENS) };
         assert_eq!(opt_max_tokens(&json!({ "max_tokens": 500 })), Ok(Some(500)));
         for bad in [
             json!({ "max_tokens": 0 }),
@@ -683,10 +743,10 @@ mod tests {
     /// #2491: a search that passes no `max_tokens` used to return whatever the
     /// engine produced, and a response past the host's tool-output limit was
     /// spilled to a temp file instead of shown to the agent. Absent now means
-    /// `DEFAULT_MAX_TOKENS`, so the same call stays within this word budget.
+    /// `DEFAULT_JSON_MAX_TOKENS`, so the same call stays within this budget.
     #[test]
     fn an_unbudgeted_search_response_is_bounded_by_default() {
-        // A response larger than the default word budget: 400 hits
+        // A response larger than the default budget: 400 hits
         // carrying 400 lines of body each.
         let resp = search_response(
             (1..=400)
@@ -695,20 +755,26 @@ mod tests {
         );
         let unbounded = count_tokens(&resp);
         assert!(
-            unbounded > DEFAULT_MAX_TOKENS,
+            unbounded > DEFAULT_JSON_MAX_TOKENS,
             "the fixture must be big enough to need the default cap: {unbounded}"
         );
 
         let budget = opt_max_tokens(&json!({}))
             .expect("absent max_tokens is not an error")
             .expect("absent max_tokens must apply the default budget");
-        assert_eq!(budget, DEFAULT_MAX_TOKENS);
+        assert_eq!(budget, DEFAULT_JSON_MAX_TOKENS);
 
         let out = budget_json_response(&resp, budget);
         let used = count_tokens(&out);
         assert!(
-            used <= DEFAULT_MAX_TOKENS,
-            "default budget {DEFAULT_MAX_TOKENS} exceeded: {used}\n---\n{out}\n---"
+            used <= DEFAULT_JSON_MAX_TOKENS,
+            "default budget {DEFAULT_JSON_MAX_TOKENS} exceeded: {used}\n---\n{out}\n---"
+        );
+        // The budget is a byte bound now: 4 bytes a token.
+        assert!(
+            out.len() <= DEFAULT_JSON_MAX_TOKENS * BYTES_PER_TOKEN,
+            "{}",
+            out.len()
         );
         // Bounded by dropping content, not by dropping the answer: the
         // accounting block has to say what went, or the agent cannot tell a
@@ -719,16 +785,23 @@ mod tests {
         );
     }
 
+    /// The hole the word count had: one 100,000-byte "word" counted as a
+    /// single token and passed any budget whole. Counted in bytes it is
+    /// 25,000 tokens, and the default budget reduces the hit to a locator.
     #[test]
-    fn word_budget_does_not_claim_a_byte_limit() {
+    fn a_long_unbroken_value_is_counted_and_cut() {
         let resp = search_response(vec![json!({
             "_index": "docs", "_id": "long", "_source": {
                 "body": "x".repeat(100_000)
             }
         })]);
         assert!(resp.len() > 100_000);
-        assert!(count_tokens(&resp) < DEFAULT_MAX_TOKENS);
-        assert_eq!(budget_json_response(&resp, DEFAULT_MAX_TOKENS), resp);
+        assert!(count_tokens(&resp) > DEFAULT_JSON_MAX_TOKENS);
+        let out = budget_json_response(&resp, DEFAULT_JSON_MAX_TOKENS);
+        assert!(count_tokens(&out) <= DEFAULT_JSON_MAX_TOKENS);
+        let v: Value = serde_json::from_str(&out).expect("still one JSON document");
+        assert_eq!(v["_token_budget"]["hits_full"], 0);
+        assert_eq!(v["_token_budget"]["hits_locator_only"][0]["_id"], "long");
     }
 
     // ── JSON surface: per-tool budget enforcement ──────────────────────────
@@ -750,7 +823,8 @@ mod tests {
         assert_eq!(tb["max_tokens"], 300, "the budget is self-describing");
         // The tight regime: a budget too small for ANY full passage still
         // returns locators rather than nothing.
-        let tight: Value = serde_json::from_str(&budget_json_response(&resp, 96)).unwrap();
+        // (One hit here is about 160 tokens at 4 bytes each; a locator, 25.)
+        let tight: Value = serde_json::from_str(&budget_json_response(&resp, 160)).unwrap();
         assert_eq!(tight["_token_budget"]["hits_full"], 0);
         assert!(
             !tight["_token_budget"]["hits_locator_only"]
@@ -1026,9 +1100,13 @@ mod tests {
 
     #[test]
     fn non_json_and_hitless_responses_still_respect_the_budget() {
-        let out = budget_json_response("not json at all, just a long stream of words ", 8);
-        assert!(count_tokens(&out) <= 8, "{out}");
+        let long = "not json at all, just a long stream of words ".repeat(8);
+        let out = budget_json_response(&long, 32);
+        assert!(count_tokens(&out) <= 32, "{out}");
         assert!(out.contains("truncated at the max_tokens"));
+        // Too small for the marker: still never over.
+        let out = budget_json_response(&long, 8);
+        assert!(count_tokens(&out) <= 8, "{out}");
 
         let agg = compact(&json!({
             "took": 1,

@@ -79,7 +79,8 @@ def main():
                     {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}},
                     {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {
                         "name": "xerj_def", "arguments": {
-                            "symbol": symbol, "prefix": "project", "k": 2, **filters}}},
+                            "symbol": symbol, "prefix": "project", "k": 2,
+                            "format": "json", **filters}}},
                 ]
                 stdout = run(["mcp", "--url", url, "--auth", "ApiKey fixture",
                               "--disable-feedback"],

@@ -14,6 +14,7 @@ use crate::esclient::Es;
 use crate::staleness;
 use serde_json::{json, Value};
 use xerj_common::xccode::demote_catalog_noise;
+use xerj_common::xccode::render::{render_answer, AnswerFormat, AnswerHit, AnswerOpts};
 
 const USAGE: &str = "\
 xerj search — retrieve code from a running XERJ node (reference coding, no scripts)
@@ -27,10 +28,16 @@ OPTIONS:
     --prefix <P>    one index prefix to search (default \"ax\" — what `xerj autoindex` writes);
                     no comma lists
     --api-key <K>   Authorization (or $XERJ_API_KEY; --insecure nodes need none)
-    -k <N>          number of passages to return (default 5). A non-number is a
-                    usage error, not a silent default
-    --full <CHARS>  max characters of each passage to print (default 600)
+    -k <N>          number of files to print a passage for (default 5); up to 5
+                    more files follow on one `also:` line. Each file prints once.
+                    A non-number is a usage error, not a silent default
+    --full <CHARS>  max characters of each passage to print (default 600, and at
+                    most 6 lines; any other value lifts the line cut)
     --json          print the raw response instead of formatted passages
+    --meatl         one MEATL line per file instead of passages:
+                    @ok f=<path:line> kind=<kind> (grammar: tools/xerj-code/MEATL.md)
+    --meatl-passage the same lines with the short passage in p=\"...\", so no
+                    second read is needed
     --all-terms-first
                     rank passages that contain every query word first, then fill
                     the page from the usual any-word ranking (opt-in, #3007)
@@ -48,6 +55,11 @@ file there is newer than the last index, or an indexed file has been removed,
 the command prints the last index time and a reindex command, then prints the
 passages. The check stats at most 4096 entries, stops after 100ms, and skips
 hidden and ignored paths.
+
+EXIT CODES:
+    0 passages printed (--json: the response, with or without hits)
+    1 nothing matched, no index under --prefix, or the query failed
+    2 usage error, or no node answered
 ";
 
 /// Extract the `_passage` snippet from a hit. The engine returns it under
@@ -81,8 +93,9 @@ pub(crate) fn passage_text(hit: &Value) -> Option<String> {
 
 /// `xerj search` has no mode flag. `--mode semantic` and `--mode hybrid`
 /// belong to `xerj code`. Saying "unexpected argument" and dumping USAGE
-/// hides that, and it hides that those modes still use lexical feature
-/// hashing unless the node was started with `--embed-mode neural`.
+/// hides that, and it hides that those modes embed with the index's own
+/// embedder, which is lexical feature hashing for an index built before
+/// rc.106 or on a node started with `--embed-mode lexical`.
 pub(crate) fn search_mode_refusal(asked: &str) -> String {
     let which = if asked.is_empty() {
         String::new()
@@ -92,7 +105,9 @@ pub(crate) fn search_mode_refusal(asked: &str) -> String {
     format!(
         "xerj search: no --mode{which}. This command always sends a lexical query. \
          xerj code --mode semantic and xerj code --mode hybrid are the commands that take a mode; \
-         unless the node was started with --embed-mode neural they still embed with lexical feature hashing."
+         they embed with the index's own embedder: the neural model for an index an rc.106 node built \
+         while its model loaded (or one started with --embed-mode neural), lexical feature hashing \
+         for an older index or one pinned lexical."
     )
 }
 
@@ -135,6 +150,27 @@ pub(crate) fn lexical_semantic_note(resp: &Value) -> Option<&'static str> {
 /// no model path, URL or key.
 pub const EMBED_IDENTITY_PATH: &str = "/v1/embedding/identity";
 
+/// [`EMBED_IDENTITY_PATH`] scoped to the indexes a search ran on:
+/// `?index=<pattern>` (rc.106). From rc.106 a node's `auto` gives NEW indexes
+/// the neural model while every index built earlier keeps the embedder it
+/// recorded, so the node-wide answer can say `neural` for an index that
+/// embeds with lexical hashing. The scoped answer is the searched indexes'
+/// own embedder (lexical if any of them is), and `backend: null` when none
+/// of them has a `semantic_text` field. A node before rc.106 ignores the
+/// parameter and answers for the node, which then described every index.
+pub fn embed_identity_path_for(pattern: &str) -> String {
+    let mut path = format!("{EMBED_IDENTITY_PATH}?index=");
+    for byte in pattern.bytes() {
+        match byte {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'*' | b',' => {
+                path.push(byte as char)
+            }
+            other => path.push_str(&format!("%{other:02X}")),
+        }
+    }
+    path
+}
+
 /// `_xerj.hints` code for a natural-language query on a lexical node (#2513).
 pub const LEXICAL_EMBEDDER_HINT: &str = "lexical_embedder";
 
@@ -164,20 +200,22 @@ pub use xerj_common::code_query::looks_natural_language;
 pub fn lexical_embedder_reason(tool: &str) -> String {
     let what = match tool {
         "xerj_semantic_search" | "xerj_hybrid_search" => {
-            "This node embeds with lexical feature hashing (embed_mode: lexical, the default), \
-             so the vector leg matched shared words, not meaning."
+            "This index embeds with lexical feature hashing (embed_mode: lexical), so the \
+             vector leg matched shared words, not meaning."
         }
         _ => {
-            "This is a keyword search, and this node's embedder is lexical feature hashing \
-             (embed_mode: lexical, the default), so semantic and hybrid search would also \
-             match words, not meaning."
+            "This is a keyword search, and these indexes embed with lexical feature hashing \
+             (embed_mode: lexical), so semantic and hybrid search would also match words, \
+             not meaning."
         }
     };
     format!(
         "{what} A natural-language question finds the passage only when it shares words with \
          it: use the words and identifiers the target text uses, or `xerj def <Symbol>` / \
-         xerj_def for a definition. Meaning-based matching needs a node started with \
-         --embed-mode neural and a re-index."
+         xerj_def for a definition. Meaning-based matching needs a re-index with the neural \
+         embedder: from rc.106 a new index gets it by default when the node can load the model \
+         (`xerj autoindex <folder> --fresh --prefix <new>`), or start the node with \
+         --embed-mode neural."
     )
 }
 
@@ -223,7 +261,7 @@ pub(crate) fn lexical_embedder_line(resp: &Value) -> Option<&'static str> {
         .iter()
         .any(|h| h.get("code").and_then(Value::as_str) == Some(LEXICAL_EMBEDDER_HINT))
         .then_some(
-            "xerj search: keyword match on a lexical node (embed_mode: lexical). A question \
+            "xerj search: keyword match on lexical indexes (embed_mode: lexical). A question \
              finds a passage only through shared words; use the words or identifiers the code \
              uses, or `xerj def <Symbol>`.",
         )
@@ -346,6 +384,13 @@ pub(crate) fn display_root(root: &str) -> String {
     } else {
         root.to_string()
     }
+}
+
+/// A hit's location led by its indexed folder, as `xerj search` prints it
+/// when the hits come from two or more folders (#2644). The MCP answer uses
+/// it for the same case.
+pub fn folder_location(root: &str, loc: &str) -> String {
+    display_join(root, loc)
 }
 
 /// `root` joined with a hit's location (`/` separated) in the root's own separator.
@@ -531,13 +576,25 @@ pub fn search_fetch_size(k: usize) -> usize {
 /// of test/example/fuzz/bench paths and the page is trimmed back to `page`
 /// after the existing same-path and catalog passes. A prose corpus skips
 /// the penalty and the trim — the node was asked for `page` hits already.
+///
+/// Returns whether `xerj_common::code_rank` reordered the page (a question
+/// whose fetched hits are mostly code); its `_score`s then fall in page order.
 pub(crate) fn rank_plain_search_hits(
     hits: &mut Vec<Value>,
     code_corpus: bool,
     page: usize,
     query: &str,
-) {
-    if code_corpus {
+) -> bool {
+    // A question on a code corpus is ordered by what each passage holds
+    // (`xerj_common::code_rank`): coverage of the question inside a
+    // ten-line window, the path, the engine's order, and a penalty on
+    // test/doc/generated paths. That pass replaces the two below for a
+    // question; a lookup, or a page that is mostly docs or mail, returns
+    // `false` there and keeps them.
+    let reranked = code_corpus && xerj_common::code_rank::rerank_question_hits(hits, query);
+    if reranked {
+        // Ordered above.
+    } else if code_corpus {
         crate::def::penalize_demoted_paths(hits);
         // README/docs/demo/icon hits behind implementation for a question
         // (#2513), then the sparse-definition pass. The same entry point
@@ -555,7 +612,11 @@ pub(crate) fn rank_plain_search_hits(
     if code_corpus {
         ordered.truncate(page);
     }
+    if reranked {
+        xerj_common::code_rank::settle_scores(&mut ordered);
+    }
     *hits = ordered;
+    reranked
 }
 
 /// Fill a short all-terms page (#3007) from the plain any-term body.
@@ -876,11 +937,15 @@ pub(crate) struct CorpusSnapshot {
     pub autoindex_mapped: Option<bool>,
 }
 
+/// Exit code of `xerj search` and `xerj def` when the printed result has no
+/// passage: the prefix names no index, or the query matched nothing.
+pub const EXIT_NO_MATCH: i32 = 1;
+
 /// Lines to print, and the process exit code, when `xerj search` or
 /// `xerj def` has no hits.
 ///
-/// A prefix that matches no index exits `1` and names the prefixes already
-/// on the node, in that same line. The line says it is not a search result:
+/// The exit code is always [`EXIT_NO_MATCH`]. A prefix that matches no index
+/// names the prefixes already on the node, in that same line. The line says it is not a search result:
 /// it returns before any query runs, and a one-line reading of "no indices
 /// named …" was taken for an instant empty search (#2321). The
 /// `xerj autoindex <folder>` hint is only for a node whose catalog and index
@@ -973,8 +1038,10 @@ pub(crate) fn empty_lookup_report(
                 .to_string(),
         );
     }
-    let exit = if prefix_absent { 1 } else { 0 };
-    (lines, exit)
+    // Nothing matched is exit 1 whatever the reason, as `grep`, `xerj code`
+    // and `xerj ask` do. A real miss used to exit 0, so a script or an agent
+    // that checked the status read "no match" as an answer.
+    (lines, EXIT_NO_MATCH)
 }
 
 /// The refusal line for a prefix that matches nothing.
@@ -1309,6 +1376,78 @@ pub fn prefix_rewrite_note(given: &str, resolved: &ResolvedPrefix) -> Option<Str
     }
 }
 
+/// Characters of a passage a `--meatl-passage` line and the MCP `meatl_passage`
+/// format carry in `p`: enough for a signature and its first lines.
+pub const MEATL_PASSAGE_CHARS: usize = 320;
+
+/// The hits of a `xerj search` response as the renderer's answer hits:
+/// the cited location, the kind and the passage to print.
+///
+/// `roots` is the catalog's index-to-folder map. With hits from two or more
+/// indexed folders each location is led by its folder (#2644); pass an empty
+/// map to print locations as stored.
+pub fn answer_hits(
+    hits: &[Value],
+    roots: &std::collections::BTreeMap<String, String>,
+) -> Vec<AnswerHit> {
+    let locations = hit_locations(hits, roots);
+    hits.iter()
+        .zip(locations)
+        .map(|(h, loc)| {
+            let src = h.get("_source").unwrap_or(&Value::Null);
+            let bare = hit_location(h);
+            let path = hit_path(h);
+            AnswerHit {
+                // A line, not a page, a cell or a record locator.
+                has_line: !path.is_empty()
+                    && bare
+                        .strip_prefix(path.as_str())
+                        .and_then(|rest| rest.strip_prefix(':'))
+                        .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit())),
+                path: match loc.strip_suffix(bare.as_str()) {
+                    // Two folders: the folder is part of the file's identity.
+                    Some(folder) if !path.is_empty() => format!("{folder}{path}"),
+                    _ => path,
+                },
+                loc,
+                kind: src
+                    .get("kind")
+                    .and_then(Value::as_str)
+                    .filter(|k| !k.is_empty())
+                    .map(str::to_string),
+                notes: Vec::new(),
+                score: h.get("_score").and_then(Value::as_f64),
+                archived: xerj_common::xccode::render::source_looks_archived(src),
+                text: hit_display_text(h),
+                more: Vec::new(),
+                weak: false,
+            }
+        })
+        .collect()
+}
+
+/// The stale-index note as a MEATL line: `@weak why=index-stale fix="..."`.
+pub fn stale_meatl_line(hint: &staleness::StalenessHint) -> String {
+    xerj_common::xccode::render::meatl_weak_line("index-stale", stale_fix_command(hint))
+}
+
+/// The reindex command a stale-index reason ends with.
+pub fn stale_fix_command(hint: &staleness::StalenessHint) -> Option<&str> {
+    hint.reason
+        .split_once("Reindex with: ")
+        .map(|(_, command)| command.trim())
+        .filter(|command| !command.is_empty())
+}
+
+/// `why` of the `@no` line: the prefix holds nothing, or nothing matched.
+pub(crate) fn no_match_slug(exit: i32) -> &'static str {
+    if exit == 0 {
+        "no-match"
+    } else {
+        "no-index-under-prefix"
+    }
+}
+
 /// `-k` / `--full`. A value that does not parse used to be consumed and
 /// dropped, so `xerj search -k abc` kept the default of 5 and never said so.
 pub(crate) fn parse_count_arg(flag: &str, next: Option<String>) -> Result<usize, String> {
@@ -1338,6 +1477,8 @@ struct ParsedSearch {
     k: usize,
     full: usize,
     as_json: bool,
+    /// `--meatl` / `--meatl-passage`.
+    meatl: Option<AnswerFormat>,
     all_terms_first: bool,
     query: Option<String>,
 }
@@ -1361,6 +1502,7 @@ fn parse_search_cli(
     let mut k: usize = 5;
     let mut full: usize = DEFAULT_FULL_CHARS;
     let mut as_json = false;
+    let mut meatl: Option<AnswerFormat> = None;
     let mut all_terms_first = false;
     let mut query: Option<String> = None;
 
@@ -1374,6 +1516,8 @@ fn parse_search_cli(
             "-k" => k = parse_count_arg("-k", it.next())?,
             "--full" => full = parse_count_arg("--full", it.next())?,
             "--json" => as_json = true,
+            "--meatl" => meatl = Some(AnswerFormat::Meatl),
+            "--meatl-passage" => meatl = Some(AnswerFormat::MeatlPassage),
             "--all-terms-first" => all_terms_first = true,
             // Read by feedback::enabled from the raw argv. Accepted so
             // `xerj search --disable-feedback` is not an unexpected argument.
@@ -1398,28 +1542,23 @@ fn parse_search_cli(
         k,
         full,
         as_json,
+        meatl,
         all_terms_first,
         query,
     }))
 }
 
 /// Start the staleness check on its own thread so it overlaps the search.
-/// The check uses its own blocking client with a short timeout. If no
-/// thread can be started the check runs at `join` instead (#1122): the
-/// overlap is lost, the hint is not, and the CLI does not abort.
+/// The check uses its own blocking client with a short timeout, and the
+/// printed result waits for it only until [`staleness::HINT_DEADLINE`]. If
+/// no thread can be started there is no hint (#1122): the CLI does not
+/// abort and does not walk the tree before it prints.
 pub(crate) fn spawn_staleness_check(
     url: &str,
     api_key: Option<&str>,
     prefix: &str,
-) -> xerj_common::thread_spawn::Deferred<Option<staleness::StalenessHint>> {
-    let (url, api_key, prefix) = (
-        url.to_string(),
-        api_key.map(str::to_string),
-        prefix.to_string(),
-    );
-    xerj_common::thread_spawn::try_spawn_or_defer("xerj-stale-check", move || {
-        staleness::check(&url, api_key.as_deref(), &prefix)
-    })
+) -> staleness::PendingHint {
+    staleness::spawn_check(url, api_key, prefix)
 }
 
 /// #3377: does every index behind `pattern` declare a CJK bigram default
@@ -1463,6 +1602,7 @@ pub fn run_search_cli() -> i32 {
         k,
         full,
         as_json,
+        meatl,
         all_terms_first,
         query,
     } = parsed;
@@ -1555,23 +1695,46 @@ pub fn run_search_cli() -> i32 {
     let numeric = mapped
         .as_ref()
         .and(raw_mapping.as_ref().map(numeric_property_names));
-    // A readable mapping with none of `name` / `code` / `defs` is prose.
+    // A readable mapping without `defs` (only the code extractor writes it)
+    // is not a code corpus: a data `name` column next to Markdown is prose.
     // An unreadable mapping keeps the code-shaped query, and the same
     // test/example penalty (#2122).
-    let code_corpus = !xerj_common::code_query::code_symbol_fields_absent(mapped.as_ref());
-    let mut body = search_query_body_for_mapping(&query, k, mapped.as_ref(), numeric.as_ref());
+    let code_corpus = xerj_common::code_query::is_code_corpus(mapped.as_ref());
+    // Mostly code, by the marker autoindex writes: a question is shaped for
+    // code (content words, symbol bodies). Pages or mail with a few scripts
+    // and indexes an older build made keep the historical body.
+    let code_text = raw_mapping
+        .as_ref()
+        .is_some_and(xerj_common::code_query::mapping_holds_code_text);
+    // Text shows each file once, so it ranks a wider window than the `-k`
+    // files it prints, as `xerj_search` does. `--json` keeps its `-k` hits.
+    let page = if as_json { k } else { cli_text_window(k) };
+    let mut body = xerj_common::code_query::search_query_body_for_code_mapping(
+        &query,
+        page,
+        mapped.as_ref(),
+        numeric.as_ref(),
+        raw_mapping.as_ref(),
+    );
     // #3377: an index that analyzes with CJK bigrams needs no run phrases.
     if !xerj_common::code_query::cjk_runs(&query).is_empty() && cjk_bigram_indices(&es, &pattern) {
         xerj_common::code_query::drop_cjk_run_phrases(&mut body, &query);
     }
-    if code_corpus && k > 0 {
-        body["size"] = json!(search_fetch_size(k));
+    // A question's page is reordered by passage (`code_rank`); the per-file
+    // symbol lookup below (#3378) is not needed for it, the symbol bodies
+    // are already in the query.
+    let question = code_corpus
+        && code_text
+        && xerj_common::code_query::question_content_terms(&query).is_some()
+        && mapped.as_ref().is_some_and(|set| !set.is_empty());
+    if code_corpus && page > 0 {
+        body["size"] = json!(search_fetch_size(page));
     }
     // The catalog read and mtime walk run beside the query instead of after
     // it. On a cold node the catalog's sorted run lookup was ~0.26 s on top
     // of the search (#2422). A failed search exits without waiting for it.
-    // A missing catalog, a remote folder, or a check that hits its cap leaves
-    // the response unchanged (#2345).
+    // A missing catalog, a remote folder, or a check that hits its cap or
+    // its deadline leaves the response unchanged (#2345).
     let stale = spawn_staleness_check(&url, api_key.as_deref(), &prefix);
     let folders = {
         let (url, api_key, prefix) = (url.to_string(), api_key.clone(), prefix.to_string());
@@ -1595,13 +1758,17 @@ pub fn run_search_cli() -> i32 {
     };
     // Test/example penalty, then the same-path line preference and the
     // catalog partition (#1504). `--json` sees the same order as the printer.
-    // The penalty trims the wider fetch back to `-k`.
-    if let Some(hits) = resp.pointer_mut("/hits/hits").and_then(Value::as_array_mut) {
-        rank_plain_search_hits(hits, code_corpus, k, &query);
+    // The penalty trims the wider fetch back to the page (`-k` for `--json`).
+    let reranked = resp
+        .pointer_mut("/hits/hits")
+        .and_then(Value::as_array_mut)
+        .is_some_and(|hits| rank_plain_search_hits(hits, code_corpus, page, &query));
+    if reranked {
+        xerj_common::code_rank::sync_max_score(&mut resp);
     }
     if first_tier.is_some() {
         if let Err(e) =
-            fill_from_any_term_tier(&es, &pattern, &body, &mut resp, code_corpus, k, &query)
+            fill_from_any_term_tier(&es, &pattern, &body, &mut resp, code_corpus, page, &query)
         {
             eprintln!("{}", query_failure_message("search", &url, &pattern, e));
             return 1;
@@ -1612,19 +1779,20 @@ pub fn run_search_cli() -> i32 {
     let symbols_mapped = mapped
         .as_ref()
         .is_some_and(|set| set.contains("impl") && set.contains("name"));
-    if code_corpus && symbols_mapped && k > 0 {
+    if code_corpus && symbols_mapped && page > 0 && !question {
         if let Some(hits) = resp.pointer_mut("/hits/hits").and_then(Value::as_array_mut) {
-            collapse_file_bodies_into_symbols(&es, &pattern, &body, hits, &query, k);
+            collapse_file_bodies_into_symbols(&es, &pattern, &body, hits, &query, page);
         }
     }
     // Same annotation `xerj_search` adds (#2266), so `--json` and the printed
     // header cite the matched line. `xerj code --json` is the raw server
     // body and does not share this hit post-pass.
     xerj_common::xccode::passage::annotate_search_match_lines(&mut resp, &query);
-    // #2513: say which embedder the node runs, so a question that missed is
-    // not read as a semantic miss. An old node or a refused read adds nothing.
+    // #2513: say which embedder the searched indexes run, so a question that
+    // missed is not read as a semantic miss. An old node or a refused read
+    // adds nothing.
     let embed_mode = es
-        .get_json(EMBED_IDENTITY_PATH)
+        .get_json(&embed_identity_path_for(&pattern))
         .ok()
         .and_then(|body| embed_mode_from_identity(&body));
     attach_embed_mode(
@@ -1633,7 +1801,7 @@ pub fn run_search_cli() -> i32 {
         Some(&query),
         "xerj search",
     );
-    let hint = stale.join().ok().flatten();
+    let hint = stale.finish();
     if as_json {
         if let Some(hint) = &hint {
             staleness::attach(&mut resp, hint);
@@ -1649,7 +1817,10 @@ pub fn run_search_cli() -> i32 {
         eprintln!("{line}");
     }
     if let Some(hint) = &hint {
-        println!("{}", hint.cli_line());
+        match meatl {
+            Some(_) => print!("{}", stale_meatl_line(hint)),
+            None => println!("{}", hint.cli_line()),
+        }
     }
 
     let hits = resp
@@ -1661,6 +1832,17 @@ pub fn run_search_cli() -> i32 {
         let snap = corpus_snapshot(&es, &prefix);
         let (lines, exit) =
             empty_lookup_report("search", &prefix, &query, suggests_def(&query), &snap);
+        if meatl.is_some() {
+            // The first line is the reason; the retry hints stay on stderr.
+            print!(
+                "{}",
+                xerj_common::xccode::render::meatl_no_line(&query, no_match_slug(exit))
+            );
+            for line in lines {
+                eprintln!("{line}");
+            }
+            return exit;
+        }
         for line in lines {
             println!("{line}");
         }
@@ -1668,43 +1850,95 @@ pub fn run_search_cli() -> i32 {
     }
 
     let folders = folders.join().ok().flatten().unwrap_or_default();
-    let locations = hit_locations(&hits, &folders);
-    for (h, loc) in hits.iter().zip(locations) {
-        let src = h.get("_source").cloned().unwrap_or(Value::Null);
-        let score = h.get("_score").and_then(Value::as_f64).unwrap_or(0.0);
-        let kind = src.get("kind").and_then(Value::as_str).unwrap_or("");
-        let tag = if kind.is_empty() {
-            String::new()
-        } else {
-            format!("  [{kind}]")
-        };
-        let archived = if xerj_common::xccode::render::source_looks_archived(&src) {
-            ", archived"
-        } else {
-            ""
-        };
-        println!("\n─── {loc}{tag}  (score {score:.2}{archived})");
-        // Passage-first: `_passage` is the engine's matching snippet (an
-        // array-wrapped object with a text payload); `code` is the symbol
-        // declaration. Never the whole file body — that is the 9x token flood
-        // this command exists to avoid. A hit with neither prints its heading
-        // or title rather than a blank block.
-        let passage_owned = hit_display_text(h);
-        if let Some(text) = passage_owned.as_deref() {
-            let snippet: String = text.chars().take(full).collect();
-            for l in snippet.lines() {
-                println!("    {l}");
-            }
-            if text.chars().count() > full {
-                println!("    … (--full {} to see more)", fuller_than(full));
-            }
-        }
+    let answer = answer_hits(&hits, &folders);
+    if let Some(format) = meatl {
+        // A locator list: one line per file, the other lines in `more`.
+        let answer = xerj_common::xccode::render::one_hit_per_file(answer, k.max(1));
+        print!(
+            "{}",
+            render_answer(
+                &answer,
+                &AnswerOpts {
+                    format,
+                    snippet_chars: full.min(MEATL_PASSAGE_CHARS),
+                    show_score: false,
+                    more_hint: None,
+                    max_lines: None,
+                },
+            )
+        );
+        return 0;
     }
-    println!(
-        "\n{} passage(s) from '{pattern}'. Cite ax_path:line (ax_path#locator for a data row) for anything you rely on.",
-        hits.len()
-    );
+    print!("{}", cli_text_page(answer, k, full, &pattern));
     0
+}
+
+/// Files `xerj search` names after the ones that carry a passage, as
+/// locators on one `also:` line. A right file ranked sixth to tenth costs a
+/// dozen tokens to name and a second search to miss. Same as `xerj_search`.
+pub const CLI_TAIL_FILES: usize = 5;
+
+/// Lines of each passage at the default `--full`. Five files of this many
+/// lines, their headers and the `also:` line fit in the first 50 lines, so
+/// `xerj search ... | head -60` still shows all ten files.
+pub const CLI_PASSAGE_LINES: usize = 6;
+
+/// Hits ranked for a text answer: wide enough that one hit per file still
+/// fills `-k` files and the `also:` line. The window `xerj_search` uses.
+pub fn cli_text_window(k: usize) -> usize {
+    if k == 0 {
+        return 0;
+    }
+    k.saturating_add(CLI_TAIL_FILES)
+        .saturating_mul(3)
+        .clamp(30, 200)
+        .max(k)
+}
+
+/// The text `xerj search` prints for a ranked page.
+///
+/// One block per file, in rank order: a symbol hit and the file-body hit of
+/// the same file used to print as two blocks, so five hits named about three
+/// files and `| head -60` cut the rest. The file's other matched
+/// lines go on its header (`(also :131 :214)`). `-k` files carry a passage,
+/// up to [`CLI_TAIL_FILES`] more follow as locators. A hit below half of the
+/// best score keeps a quarter of its passage. At the default `--full` a
+/// passage is also cut to [`CLI_PASSAGE_LINES`] lines.
+///
+/// Passage-first: `_passage` is the engine's matching snippet; `code` is the
+/// symbol declaration. Never the whole file body, the 9x token flood this
+/// command exists to avoid. A hit with neither prints its heading or title.
+pub(crate) fn cli_text_page(
+    answer: Vec<AnswerHit>,
+    k: usize,
+    full: usize,
+    pattern: &str,
+) -> String {
+    let files = k.max(1);
+    let mut shown = xerj_common::xccode::render::one_hit_per_file(answer, files + CLI_TAIL_FILES);
+    xerj_common::xccode::render::mark_weak_hits(&mut shown);
+    let tail = shown.split_off(files.min(shown.len()));
+    let mut out = render_answer(
+        &shown,
+        &AnswerOpts {
+            format: AnswerFormat::Cli,
+            snippet_chars: full,
+            show_score: true,
+            more_hint: Some(format!("--full {} to see more", fuller_than(full))),
+            max_lines: (full == DEFAULT_FULL_CHARS).then_some(CLI_PASSAGE_LINES),
+        },
+    );
+    if !tail.is_empty() {
+        let locators: Vec<&str> = tail.iter().map(|h| h.loc.as_str()).collect();
+        out.push_str(&format!("\nalso: {}\n", locators.join(" ")));
+    }
+    let records = shown.iter().chain(&tail).all(|h| h.path.is_empty());
+    let unit = if records { "result(s)" } else { "file(s)" };
+    out.push_str(&format!(
+        "\n{} {unit} from '{pattern}'. Cite ax_path:line (ax_path#locator for a data row) for anything you rely on.\n",
+        shown.len() + tail.len()
+    ));
+    out
 }
 
 #[cfg(test)]
@@ -1902,9 +2136,11 @@ mod tests {
     }
 
     /// The CLI's catalog read must overlap the query, not follow it (#2422).
-    /// A catalog that answers after 600 ms must not hold up the caller.
+    /// A catalog that answers after 600 ms must not hold up the caller, at
+    /// the start or when the result is ready to print: the hint is dropped
+    /// at its deadline.
     #[test]
-    fn staleness_check_runs_beside_the_search_instead_of_after_it() {
+    fn staleness_check_runs_beside_the_search_and_never_holds_the_result() {
         use std::io::{Read, Write};
         let listener = crate::test_loopback::bind();
         let url = format!("http://{}", listener.local_addr().unwrap());
@@ -1927,9 +2163,12 @@ mod tests {
             "starting the check blocked for {:?}",
             started.elapsed()
         );
-        // No run doc in the catalog, so no hint, once it has answered.
-        assert!(handle.join().unwrap().is_none());
-        assert!(started.elapsed() >= std::time::Duration::from_millis(500));
+        assert!(handle.finish().is_none());
+        assert!(
+            started.elapsed() < std::time::Duration::from_millis(400),
+            "the result waited {:?} for a catalog that answers at 600 ms",
+            started.elapsed()
+        );
         server.join().unwrap();
     }
     use xerj_common::code_query::normalize_code_search_query;
@@ -2101,6 +2340,22 @@ mod tests {
         ] {
             assert_eq!(embed_mode_from_identity(&bad), None, "{bad}");
         }
+    }
+
+    #[test]
+    fn the_identity_read_is_scoped_to_the_searched_indexes() {
+        assert_eq!(
+            embed_identity_path_for("ax-*"),
+            "/v1/embedding/identity?index=ax-*"
+        );
+        assert_eq!(
+            embed_identity_path_for("a-*,b.c_d"),
+            "/v1/embedding/identity?index=a-*,b.c_d"
+        );
+        assert_eq!(
+            embed_identity_path_for("x y&z#"),
+            "/v1/embedding/identity?index=x%20y%26z%23"
+        );
     }
 
     #[test]
@@ -2860,11 +3115,20 @@ mod tests {
         assert_eq!(phrase_fields(&body), vec!["body"], "{body}");
     }
 
-    /// A code corpus — and an unreadable mapping — keep the #916 shape,
-    /// including when the union also carries prose fields.
+    /// A lookup on a code corpus — and on an unreadable mapping — keeps the
+    /// #916 shape, including when the union also carries prose fields. A
+    /// plain-words question is reshaped (`code_query::question_content_terms`)
+    /// but searches the same field list where `impl` is not mapped.
     #[test]
     fn code_mapping_and_unreadable_mapping_keep_the_historical_query() {
-        let query = "fsync the WAL segment";
+        let question = "fsync the WAL segment";
+        let code_only = names_of(&["name", "code", "body", "defs", "title"]);
+        assert_eq!(
+            search_query_body_for_mapping(question, 5, Some(&code_only), Some(&BTreeSet::new()))
+                ["query"]["bool"]["should"][0]["multi_match"]["fields"],
+            search_query_body(question, 5)["query"]["bool"]["should"][0]["multi_match"]["fields"],
+        );
+        let query = "fsync WalSegment";
         let historical = search_query_body(query, 5);
         assert_eq!(
             search_query_body_for_mapping(query, 5, None, None),
@@ -2876,7 +3140,6 @@ mod tests {
             historical
         );
         assert!(mapped_property_names(&json!({"error": "no such index"})).is_none());
-        let code_only = names_of(&["name", "code", "body", "defs", "title"]);
         assert_eq!(
             search_query_body_for_mapping(query, 5, Some(&code_only), Some(&BTreeSet::new())),
             historical,
@@ -3028,7 +3291,7 @@ mod tests {
     }
 
     #[test]
-    fn a_miss_on_a_real_prefix_stays_exit_zero_and_lists_the_others() {
+    fn a_miss_on_a_real_prefix_exits_one_and_lists_the_others() {
         let (lines, exit) = empty_lookup_report(
             "search",
             "sled",
@@ -3040,7 +3303,7 @@ mod tests {
                 Some(vec!["sled"]),
             ),
         );
-        assert_eq!(exit, 0, "{lines:?}");
+        assert_eq!(exit, EXIT_NO_MATCH, "{lines:?}");
         let text = lines.join("\n");
         assert!(text.contains("no match in sled-*"), "{text}");
         assert!(text.contains("prefixes on this node: sled"), "{text}");
@@ -3151,7 +3414,7 @@ mod tests {
                 Some(vec!["sled"]),
             ),
         );
-        assert_eq!(exit, 0);
+        assert_eq!(exit, EXIT_NO_MATCH);
         let text = lines.join("\n");
         assert!(text.contains("no match in sled-*"), "{text}");
         assert!(text.contains("two or three distinctive words"), "{text}");
@@ -3491,7 +3754,7 @@ mod tests {
             ("another prefix finished", Some(runs("other"))),
         ] {
             let (text, exit) = no_hit_report("search", catalog, true);
-            assert_eq!(exit, 0, "{label}: {text}");
+            assert_eq!(exit, EXIT_NO_MATCH, "{label}: {text}");
             assert!(
                 text.contains("no match in rp-* for: refresh_once"),
                 "{label}: {text}"
@@ -3524,5 +3787,235 @@ mod tests {
         let (text, _) = no_hit_report("search", Some(runs("")), false);
         assert!(!text.contains("has finished on this node"), "{text}");
         assert!(text.contains("--prefix is the index name"), "{text}");
+    }
+
+    // ── `--meatl`, and the answer hits the MCP tools render from ───────────
+
+    fn parsed(args: &[&str]) -> ParsedSearch {
+        match parse_search_cli(args.iter().map(|a| a.to_string()), String::new(), None) {
+            Ok(SearchCli::Query(parsed)) => parsed,
+            other => panic!("not a query: {other:?}"),
+        }
+    }
+
+    #[test]
+    fn meatl_flags_pick_the_format_and_leave_the_default_alone() {
+        assert_eq!(parsed(&["retry policy"]).meatl, None);
+        assert_eq!(
+            parsed(&["--meatl", "retry policy"]).meatl,
+            Some(AnswerFormat::Meatl)
+        );
+        assert_eq!(
+            parsed(&["retry policy", "--meatl-passage"]).meatl,
+            Some(AnswerFormat::MeatlPassage)
+        );
+        assert!(USAGE.contains("--meatl ") && USAGE.contains("--meatl-passage"));
+        assert!(USAGE.contains("tools/xerj-code/MEATL.md"), "{USAGE}");
+    }
+
+    #[test]
+    fn answer_hits_carry_the_cited_location_the_kind_and_the_passage() {
+        let hits = vec![
+            json!({"_index": "ax-docs", "_score": 12.5,
+                   "_source": {"ax_path": "src/wal.rs", "line": 40, "kind": "function",
+                               "code": "fn rotate(&mut self)"}}),
+            json!({"_index": "ax-docs", "_score": 3.0,
+                   "_source": {"ax_path": "guide.pdf", "page": 3, "title": "Rotation"}}),
+            json!({"_index": "ax-docs", "_score": 2.0,
+                   "_source": {"ax_path": "archive/old/wal.rs", "start_line": 7},
+                   "fields": {"_passage": [{"field": "body", "ordinal": 6, "text": "old rotate"}]}}),
+        ];
+        let answer = answer_hits(&hits, &std::collections::BTreeMap::new());
+        assert_eq!(answer[0].loc, "src/wal.rs:40");
+        assert_eq!(answer[0].path, "src/wal.rs");
+        assert!(answer[0].has_line);
+        assert_eq!(answer[0].kind.as_deref(), Some("function"));
+        assert_eq!(answer[0].text.as_deref(), Some("fn rotate(&mut self)"));
+        assert_eq!(answer[0].score, Some(12.5));
+        // A page is cited as a page: it is not a line.
+        assert_eq!(answer[1].loc, "guide.pdf page 3");
+        assert!(!answer[1].has_line);
+        assert_eq!(answer[1].text.as_deref(), Some("Rotation"));
+        assert!(answer[2].archived);
+        assert_eq!(answer[2].loc, "archive/old/wal.rs:7");
+
+        // The lines `--meatl` prints: one per file, grammar-checked.
+        let lines = render_answer(
+            &xerj_common::xccode::render::one_hit_per_file(answer, 5),
+            &AnswerOpts {
+                format: AnswerFormat::MeatlPassage,
+                snippet_chars: MEATL_PASSAGE_CHARS,
+                show_score: false,
+                more_hint: None,
+                max_lines: None,
+            },
+        );
+        assert_eq!(
+            lines,
+            "@ok f=src/wal.rs:40 kind=function p=\"fn rotate(&mut self)\"\n\
+             @ok f=\"guide.pdf page 3\" p=\"Rotation\"\n\
+             @ok f=archive/old/wal.rs:7 archived p=\"old rotate\"\n"
+        );
+        for line in lines.lines() {
+            assert_eq!(
+                xerj_common::xccode::render::meatl_check(line),
+                Ok(()),
+                "{line}"
+            );
+        }
+    }
+
+    #[test]
+    fn hits_from_two_folders_keep_the_folder_in_the_file_identity() {
+        let hits = vec![
+            json!({"_index": "ax-a-docs", "_source": {"ax_path": "pdf/SKILL.md", "line": 3}}),
+            json!({"_index": "ax-b-docs", "_source": {"ax_path": "pdf/SKILL.md", "line": 3}}),
+        ];
+        let mut roots = std::collections::BTreeMap::new();
+        // Catalog prefix -> the folder it was indexed from.
+        roots.insert("ax-a".to_string(), "/home/u/.claude/skills".to_string());
+        roots.insert("ax-b".to_string(), "/home/u/.codex/skills".to_string());
+        let answer = answer_hits(&hits, &roots);
+        assert_eq!(answer[0].loc, "/home/u/.claude/skills/pdf/SKILL.md:3");
+        assert_ne!(answer[0].path, answer[1].path, "two folders, two files");
+        let kept = xerj_common::xccode::render::one_hit_per_file(answer, 5);
+        assert_eq!(kept.len(), 2);
+    }
+
+    #[test]
+    fn a_stale_index_is_one_meatl_line_with_the_reindex_command() {
+        let hint = staleness::StalenessHint {
+            code: "index_stale",
+            reason: "The index for prefix `tv` was last built at 2026-10-23T23:46:52Z. `src/a.rs` is newer than that index, so a page on disk can be missing from these results. Reindex with: xerj autoindex /repo --prefix tv".into(),
+            indexed_at: "2026-10-23T23:46:52Z".into(),
+            root: "/repo".into(),
+            run_id: String::new(),
+            prefix: "tv".into(),
+            path: "src/a.rs".into(),
+            change: "newer",
+        };
+        assert_eq!(
+            stale_fix_command(&hint),
+            Some("xerj autoindex /repo --prefix tv")
+        );
+        let line = stale_meatl_line(&hint);
+        assert_eq!(
+            line,
+            "@weak why=index-stale fix=\"xerj autoindex /repo --prefix tv\"\n"
+        );
+        assert_eq!(
+            xerj_common::xccode::render::meatl_check(line.trim_end()),
+            Ok(())
+        );
+        assert_eq!(no_match_slug(0), "no-match");
+        assert_eq!(no_match_slug(1), "no-index-under-prefix");
+    }
+
+    /// The page a symbol-heavy question gets back: each file twice, its
+    /// best symbol and then its file-body passage, every passage 20 lines.
+    fn twice_per_file(files: usize) -> Vec<Value> {
+        let passage: String = (0..20)
+            .map(|i| format!("line {i} of the passage\n"))
+            .collect();
+        let mut hits = Vec::new();
+        for f in 0..files {
+            let path = format!("src/f{f}.py");
+            let score = 100.0 - f as f64;
+            let mut sym = symbol(&path, &format!("s{f}"), 10 + f as u64, score);
+            sym["fields"] = json!({"_passage": [{"field": "impl", "text": passage}]});
+            hits.push(sym);
+            let mut body = file_body(&path, score);
+            body["fields"] = json!({"_passage": [{"field": "body", "text": passage}]});
+            hits.push(body);
+        }
+        hits
+    }
+
+    fn header_locs(text: &str) -> Vec<String> {
+        text.lines()
+            .filter_map(|l| l.strip_prefix("─── "))
+            .map(|l| l.split("  ").next().unwrap_or("").to_string())
+            .collect()
+    }
+
+    /// A symbol hit and the file-body hit of the same file used to print as
+    /// two blocks, so `-k 5` named about three files and an agent's
+    /// `| head -60` never saw the right one.
+    #[test]
+    fn each_file_prints_once_and_ten_files_fit_in_sixty_lines() {
+        let hits = twice_per_file(12);
+        let answer = answer_hits(&hits, &std::collections::BTreeMap::new());
+        let text = cli_text_page(answer, 5, DEFAULT_FULL_CHARS, "ax-*");
+
+        let locs = header_locs(&text);
+        let paths: BTreeSet<String> = locs
+            .iter()
+            .map(|l| {
+                l.split(" (also")
+                    .next()
+                    .unwrap_or("")
+                    .rsplit_once(':')
+                    .unwrap()
+                    .0
+                    .to_string()
+            })
+            .collect();
+        assert_eq!(locs.len(), 5, "{text}");
+        assert_eq!(paths.len(), 5, "one block per file:\n{text}");
+
+        let head: Vec<&str> = text.lines().take(60).collect();
+        let mut seen: BTreeSet<String> = BTreeSet::new();
+        for f in 0..12 {
+            if head.iter().any(|l| l.contains(&format!("src/f{f}.py:"))) {
+                seen.insert(format!("src/f{f}.py"));
+            }
+        }
+        assert_eq!(seen.len(), 10, "ten files in the first 60 lines:\n{text}");
+        let also = head
+            .iter()
+            .find(|l| l.starts_with("also: "))
+            .expect("an also: line");
+        assert_eq!(
+            also.split_whitespace().count(),
+            1 + CLI_TAIL_FILES,
+            "{also}"
+        );
+        assert!(
+            !text.contains("src/f10.py") && !text.contains("src/f11.py"),
+            "{text}"
+        );
+        assert!(
+            text.lines().count() <= 50,
+            "{} lines:\n{text}",
+            text.lines().count()
+        );
+        assert!(text.contains("\n10 file(s) from 'ax-*'."), "{text}");
+
+        // No path:line is printed twice anywhere on the page.
+        let mut cited: Vec<String> = locs.clone();
+        cited.extend(also.split_whitespace().skip(1).map(str::to_string));
+        let distinct: BTreeSet<&String> = cited.iter().collect();
+        assert_eq!(distinct.len(), cited.len(), "{text}");
+    }
+
+    #[test]
+    fn a_passage_is_cut_to_six_lines_only_at_the_default_width() {
+        let answer = || answer_hits(&twice_per_file(1), &std::collections::BTreeMap::new());
+        let passage_lines =
+            |text: &str| text.lines().filter(|l| l.starts_with("    line ")).count();
+        let cut = cli_text_page(answer(), 5, DEFAULT_FULL_CHARS, "ax-*");
+        assert_eq!(passage_lines(&cut), CLI_PASSAGE_LINES, "{cut}");
+        assert!(cut.contains("… (--full 1200 to see more)"), "{cut}");
+        let wide = cli_text_page(answer(), 5, 2000, "ax-*");
+        assert_eq!(passage_lines(&wide), 20, "{wide}");
+        assert!(!wide.contains("also: "), "{wide}");
+    }
+
+    #[test]
+    fn the_text_window_is_wide_enough_for_one_hit_per_file() {
+        assert_eq!(cli_text_window(0), 0);
+        assert_eq!(cli_text_window(5), 30);
+        assert_eq!(cli_text_window(20), 75);
+        assert_eq!(cli_text_window(500), 500);
     }
 }

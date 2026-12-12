@@ -2816,6 +2816,175 @@ mod runtime_field_type_tests {
         assert_eq!(body["acknowledged"], true, "{body}");
     }
 
+    /// A node on the rc.106 default: `auto` prefers the neural model, as
+    /// `load_config` sets it. The empty local model directory makes any
+    /// load attempt fail at once instead of downloading, in a build with the
+    /// `neural` feature.
+    fn auto_neural_state() -> AppState {
+        let dir = tempfile::tempdir().expect("tempdir").keep();
+        let models = tempfile::tempdir().expect("tempdir").keep();
+        let mut config = Config::default();
+        config.server.data_dir = dir.to_string_lossy().into_owned();
+        config.storage.wal_sync = WalSync::Async;
+        config.embedding.auto_prefers_neural = true;
+        config.embedding.local_model_dir = models.to_string_lossy().into_owned();
+        let metrics = Metrics::new().expect("metrics");
+        let engine = Engine::new(config.clone()).expect("engine");
+        AppState::new(config, engine, metrics)
+    }
+
+    /// How many `auto` embedder decisions (the step that loads the neural
+    /// model under the rc.106 default) one request made on this thread.
+    async fn auto_decisions(
+        router: &axum::Router,
+        method: &str,
+        path: &str,
+        body: Option<Value>,
+    ) -> u64 {
+        let before = xerj_engine::index::auto_embedder_decisions_on_this_thread();
+        let request = Request::builder().method(method).uri(path);
+        let request = match &body {
+            Some(body) => request
+                .header("content-type", "application/json")
+                .body(Body::from(body.to_string())),
+            None => request.body(Body::empty()),
+        }
+        .expect("request");
+        let response = router.clone().oneshot(request).await.expect("response");
+        let status = response.status();
+        let bytes = to_bytes(response.into_body(), usize::MAX)
+            .await
+            .expect("response bytes");
+        assert!(
+            status.is_success(),
+            "{method} {path} {body:?}: {status} {}",
+            String::from_utf8_lossy(&bytes)
+        );
+        xerj_engine::index::auto_embedder_decisions_on_this_thread() - before
+    }
+
+    /// rc.106: under the default `auto` every `PUT /<index>` and `PUT
+    /// /<index>/_mapping` resolved the server embedder for the
+    /// `semantic_text` warning, and the resolution loads the neural model,
+    /// so a create with no body, a keyword, text or `dense_vector` mapping or
+    /// settings alone answered only after a ~90 MB download, the load and an
+    /// ingest probe. A `dense_vector` index also loaded it at creation and at
+    /// every startup through its embedder. None of them reaches the `auto`
+    /// decision now, on a node that prefers neural or not. Every mapping
+    /// with a `semantic_text` field still does; those run on a node that
+    /// does not prefer neural, where the decision is counted but stops before
+    /// any model load, so they never depend on the process-wide model state
+    /// another test may have set. Current-thread runtime: the count is per
+    /// thread.
+    #[tokio::test(flavor = "current_thread")]
+    async fn only_a_semantic_text_mapping_reaches_the_auto_embedder() {
+        for prefers_neural in [true, false] {
+            let state = if prefers_neural {
+                auto_neural_state()
+            } else {
+                test_state()
+            };
+            let router = crate::router::build_es_compat_router(state);
+            plain_mappings_never_reach_the_auto_embedder(&router).await;
+            if !prefers_neural {
+                semantic_mappings_reach_the_auto_embedder(&router).await;
+            }
+        }
+    }
+
+    async fn plain_mappings_never_reach_the_auto_embedder(router: &axum::Router) {
+        let vector = json!({"type": "dense_vector", "dims": 3});
+        let plain = [
+            ("PUT", "/no-model-nobody", None),
+            (
+                "PUT",
+                "/no-model-keyword",
+                Some(json!({"mappings": {"properties": {"k": {"type": "keyword"}}}})),
+            ),
+            (
+                "PUT",
+                "/no-model-text",
+                Some(json!({"mappings": {"properties": {"t": {"type": "text"}}}})),
+            ),
+            (
+                "PUT",
+                "/no-model-settings",
+                Some(json!({"settings": {"number_of_replicas": 0}})),
+            ),
+            (
+                "PUT",
+                "/no-model-vector",
+                Some(json!({"mappings": {"properties": {"v": vector}}})),
+            ),
+            (
+                "PUT",
+                "/no-model-text/_mapping",
+                Some(json!({"properties": {"k": {"type": "keyword"}}})),
+            ),
+            (
+                "PUT",
+                "/no-model-keyword/_mapping",
+                Some(json!({"properties": {"v": vector}})),
+            ),
+            (
+                "POST",
+                "/no-model-doc/_doc",
+                Some(json!({"t": "hello", "n": 1})),
+            ),
+        ];
+        for (method, path, body) in plain {
+            let decisions = auto_decisions(router, method, path, body.clone()).await;
+            assert_eq!(
+                decisions, 0,
+                "{method} {path} {body:?} has no semantic_text field and must not reach the \
+                 auto embedder"
+            );
+        }
+    }
+
+    /// Runs after [`plain_mappings_never_reach_the_auto_embedder`] on the same
+    /// node, whose text and `dense_vector` indexes it extends.
+    async fn semantic_mappings_reach_the_auto_embedder(router: &axum::Router) {
+        let semantic = [
+            (
+                "PUT",
+                "/model-bare",
+                json!({"mappings": {"properties": {"b": {"type": "semantic_text"}}}}),
+            ),
+            (
+                "PUT",
+                "/model-sized",
+                json!({"mappings": {"properties": {
+                    "b": {"type": "semantic_text", "dimensions": 384}
+                }}}),
+            ),
+            (
+                "PUT",
+                "/model-named",
+                json!({"mappings": {"properties": {
+                    "b": {"type": "semantic_text", "dimensions": 384, "inference_id": "other"}
+                }}}),
+            ),
+            (
+                "PUT",
+                "/no-model-text/_mapping",
+                json!({"properties": {"s": {"type": "semantic_text"}}}),
+            ),
+            (
+                "PUT",
+                "/no-model-vector/_mapping",
+                json!({"properties": {"s": {"type": "semantic_text", "dimensions": 384}}}),
+            ),
+        ];
+        for (method, path, body) in semantic {
+            let decisions = auto_decisions(router, method, path, Some(body.clone())).await;
+            assert!(
+                decisions > 0,
+                "{method} {path} {body} has a semantic_text field and must still resolve auto"
+            );
+        }
+    }
+
     #[tokio::test]
     async fn create_index_accepts_a_lookup_runtime_field_over_http() {
         let (status, body) = create_index_with_runtime_type("lookup").await;
@@ -3856,7 +4025,17 @@ pub async fn put_mapping(
 /// failure yields no warning rather than a failed create: the mapping still
 /// does not switch the embedder, and the index-open guard remains the hard
 /// check.
+///
+/// Resolved only when a `semantic_text` field names an embedder, the one
+/// mapping that can warn. Under the rc.106 default (`auto`, no endpoint) the
+/// identity loads the neural model, downloading it on first use, so a create
+/// or mapping update without such a field must not ask: a keyword mapping,
+/// a settings-only body or no body at all used to answer only after the
+/// model load and its ingest probe.
 fn embedder_warnings(state: &AppState, body: &Value) -> Vec<String> {
+    if !crate::embed_warning::names_an_embedder(body) {
+        return Vec::new();
+    }
     let Ok(identity) = state.engine.embedding_execution_identity() else {
         return Vec::new();
     };
@@ -29592,6 +29771,11 @@ pub async fn count_docs(
                         }
                     });
                 }
+                // `_index` constraints narrow the indices, as in `_search`.
+                if !index_constraints_admit(&mut query_val, ix_name) {
+                    successful += 1;
+                    continue;
+                }
                 // Resolve `terms` lookups exactly as `_search` does — without
                 // this, `_count` silently returned 0 for a filter that
                 // `_search` counts correctly (the parser sees the raw lookup
@@ -29695,6 +29879,9 @@ pub async fn count_docs(
             .and_then(|b| b.get("query"))
             .cloned()
             .unwrap_or(json!({ "match_all": {} }));
+        if !index_constraints_admit(&mut query_val, &index) {
+            return count_response(0, params.filter_path.as_deref());
+        }
         // Resolve `terms` lookups before parsing — `_search` does this at its
         // coordination step, and `_count` must match or it silently returns 0
         // where `_search` returns the real total.
@@ -29731,18 +29918,36 @@ pub async fn count_docs(
     } else {
         content_doc_count(&idx).await
     };
+    count_response(count, params.filter_path.as_deref())
+}
 
+/// The single-index `_count` response body.
+fn count_response(count: u64, filter_path: Option<&str>) -> Response {
     let mut body_out = json!({
         "count": count,
         "_shards": { "total": 1, "successful": 1, "skipped": 0, "failed": 0 }
     });
-    if let Some(ref fp) = params.filter_path {
+    if let Some(fp) = filter_path {
         if !fp.is_empty() {
             let paths: Vec<&str> = fp.split(',').map(str::trim).collect();
             body_out = apply_filter_path(body_out, &paths);
         }
     }
     Json(body_out).into_response()
+}
+
+/// Strip the `_index` constraints from a per-index query (`_count`) and say
+/// whether `index` satisfies them. `_search` applies the same patterns to its
+/// coordination-time index list; `_count` runs one query per index, so it
+/// asks per index. Left in the query, the clause looked up a field no
+/// document stores and every count was 0.
+fn index_constraints_admit(query: &mut Value, index: &str) -> bool {
+    let mut patterns = Vec::new();
+    strip_index_constraints(query, &mut patterns);
+    if query.as_object().is_some_and(|o| o.is_empty()) {
+        *query = json!({ "match_all": {} });
+    }
+    patterns.is_empty() || patterns.iter().any(|p| p == index || glob_match(p, index))
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -31755,7 +31960,7 @@ fn inject_alias_bg_filter(v: &mut Value, filter: &Value) {
 /// on, so the filters ride with their member instead of one combined list.
 /// A missing name propagates `index_not_found`, matching
 /// ES's default `ignore_unavailable=false`.
-async fn resolve_selector_with_filters(
+pub(crate) async fn resolve_selector_with_filters(
     state: &AppState,
     spec: &str,
 ) -> std::result::Result<
@@ -52775,15 +52980,51 @@ fn stringify_for_keyword(v: Value) -> Value {
     }
 }
 
-/// Strip `match`/`term`/`bool` constraints that target the metadata
-/// `_index` field. The stripped patterns are pushed to `out`, so the
-/// caller can use them to filter the coordination-time index_names
+/// Strip `match`/`term`/`terms`/`bool` constraints that target the
+/// metadata `_index` field. The stripped patterns are pushed to `out`, so
+/// the caller can use them to filter the coordination-time index_names
 /// list. Empty-leaf objects from removal are pruned.
 fn strip_index_constraints(q: &mut Value, out: &mut Vec<String>) {
     let Some(obj) = q.as_object_mut() else { return };
     let keys: Vec<String> = obj.keys().cloned().collect();
     for key in keys {
         let remove_this = match key.as_str() {
+            // ES `IndexFieldType#termsQuery`: a document matches when its
+            // index name matches ANY listed value (each a simple-match
+            // pattern, like `term`). Left in place, the clause reached the
+            // engine as a lookup on a field no document carries: 0 hits.
+            // The lookup form (`{"_index": {"index": …}}`) is not a list and
+            // stays untouched.
+            "terms" => {
+                let values = obj
+                    .get(&key)
+                    .and_then(Value::as_object)
+                    .and_then(|vo| vo.get("_index"))
+                    .and_then(Value::as_array)
+                    .map(|arr| {
+                        arr.iter()
+                            .filter_map(|v| match v {
+                                Value::String(s) => Some(s.clone()),
+                                Value::Number(n) => Some(n.to_string()),
+                                Value::Bool(b) => Some(b.to_string()),
+                                _ => None,
+                            })
+                            .collect::<Vec<_>>()
+                    });
+                match values {
+                    Some(vals) if vals.is_empty() => {
+                        // An empty list matches no index. No real index is
+                        // named "", so the empty pattern filters out all.
+                        out.push(String::new());
+                        true
+                    }
+                    Some(vals) => {
+                        out.extend(vals);
+                        true
+                    }
+                    None => false,
+                }
+            }
             "match" | "term" => {
                 let take_out = obj
                     .get(&key)
@@ -52829,6 +53070,72 @@ fn strip_index_constraints(q: &mut Value, out: &mut Vec<String>) {
         if remove_this {
             obj.remove(&key);
         }
+    }
+}
+
+#[cfg(test)]
+mod strip_index_constraints_tests {
+    use super::*;
+
+    fn strip(mut q: Value) -> (Value, Vec<String>) {
+        let mut out = Vec::new();
+        strip_index_constraints(&mut q, &mut out);
+        (q, out)
+    }
+
+    #[test]
+    fn terms_on_index_becomes_an_index_name_filter() {
+        // ES `ConstantFieldType#termsQuery`: any listed name matching the
+        // index matches all its docs. It used to stay in the query as a
+        // lookup on a field no document has, so it answered 0 hits.
+        let (q, out) = strip(json!({ "terms": { "_index": ["logs-a", "logs-b*"] } }));
+        assert_eq!(q, json!({}));
+        assert_eq!(out, vec!["logs-a".to_string(), "logs-b*".to_string()]);
+        assert!(out.iter().any(|p| glob_match(p, "logs-b2")));
+        assert!(!out.iter().any(|p| p == "logs-c" || glob_match(p, "logs-c")));
+    }
+
+    #[test]
+    fn terms_on_index_inside_bool_filter_is_stripped() {
+        let (q, out) = strip(json!({ "bool": {
+            "filter": [ { "terms": { "_index": ["a"] } } ],
+            "must": [ { "match": { "title": "x" } } ]
+        }}));
+        assert_eq!(out, vec!["a".to_string()]);
+        assert_eq!(q["bool"]["filter"], json!([]));
+        assert_eq!(q["bool"]["must"][0], json!({ "match": { "title": "x" } }));
+    }
+
+    #[test]
+    fn empty_terms_on_index_matches_no_index() {
+        let (q, out) = strip(json!({ "terms": { "_index": [] } }));
+        assert_eq!(q, json!({}));
+        assert!(!out.is_empty());
+        assert!(!out.iter().any(|p| p == "a" || glob_match(p, "a")));
+    }
+
+    #[test]
+    fn count_admits_only_the_named_indices() {
+        let mut q = json!({ "terms": { "_index": ["ta", "tc"] } });
+        assert!(index_constraints_admit(&mut q, "ta"));
+        assert_eq!(q, json!({ "match_all": {} }));
+        let mut q = json!({ "terms": { "_index": ["ta", "tc"] } });
+        assert!(!index_constraints_admit(&mut q, "tb"));
+        let mut q = json!({ "bool": { "must": [ { "term": { "_index": "t*" } } ],
+                                       "filter": [ { "term": { "k": "x" } } ] } });
+        assert!(index_constraints_admit(&mut q, "tb"));
+        assert_eq!(q["bool"]["filter"][0], json!({ "term": { "k": "x" } }));
+        let mut q = json!({ "match": { "k": "x" } });
+        assert!(index_constraints_admit(&mut q, "anything"));
+        assert_eq!(q, json!({ "match": { "k": "x" } }));
+    }
+
+    #[test]
+    fn terms_on_other_fields_and_lookup_form_are_untouched() {
+        let plain = json!({ "terms": { "tag": ["a"] } });
+        assert_eq!(strip(plain.clone()), (plain, vec![]));
+        let lookup = json!({ "terms": { "_index": { "index": "i", "id": "1", "path": "p" } } });
+        assert_eq!(strip(lookup.clone()), (lookup, vec![]));
     }
 }
 
@@ -56623,6 +56930,54 @@ pub async fn index_recovery(
 // ─────────────────────────────────────────────────────────────────────────────
 // GET /{index}/_segments
 // ─────────────────────────────────────────────────────────────────────────────
+
+/// `GET /{index}/_xerj_vectors`: per-index `semantic_text` vector coverage.
+///
+/// An index created with `index.xerj_vectors: deferred` is published without
+/// its derived vectors and embedded in the background; this answers how far
+/// that backfill is (`docs_with_vectors` of `semantic_docs`, `coverage_pct`,
+/// `state`). An index with no `semantic_text` field is left out; an inline
+/// index is listed with `mode: inline`. `totals` sums the deferred indices.
+pub async fn index_vector_backfill(
+    State(state): State<AppState>,
+    Path(index): Path<String>,
+) -> impl IntoResponse {
+    let index = strip_remote_cluster_prefix(&index);
+    let members = match resolve_selector_with_filters(&state, &index).await {
+        Ok(m) => m,
+        Err(e) => return ApiError::new(e).into_response(),
+    };
+    let mut indices = serde_json::Map::new();
+    let (mut semantic, mut with, mut pending) = (0u64, 0u64, 0u64);
+    let mut incomplete: Vec<String> = Vec::new();
+    for (name, idx, _) in &members {
+        let Some(status) = idx.vector_backfill_status().await else {
+            continue;
+        };
+        // Totals cover the deferred indices: an inline index embeds every
+        // document before it is published, so it has nothing pending.
+        if status.get("mode").and_then(Value::as_str) == Some("deferred") {
+            let n = |k: &str| status.get(k).and_then(Value::as_u64).unwrap_or(0);
+            semantic += n("semantic_docs");
+            with += n("docs_with_vectors");
+            pending += n("docs_pending");
+            if status.get("state").and_then(Value::as_str) != Some("complete") {
+                incomplete.push(name.clone());
+            }
+        }
+        indices.insert(name.clone(), status);
+    }
+    let mut totals = json!({
+        "semantic_docs": semantic,
+        "docs_with_vectors": with,
+        "docs_pending": pending,
+        "backfilling": incomplete,
+    });
+    if semantic > 0 {
+        totals["coverage_pct"] = json!((with as f64 * 1000.0 / semantic as f64).floor() / 10.0);
+    }
+    Json(json!({"indices": indices, "totals": totals})).into_response()
+}
 
 pub async fn index_segments(
     State(state): State<AppState>,

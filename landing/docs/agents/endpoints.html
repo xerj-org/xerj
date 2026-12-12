@@ -310,13 +310,13 @@
  "_source": ["body"]}
 
 → top hit _id "2" — "Reverting a broken release to the previous version." (shares no words)</pre>
-  <p><strong>Honesty:</strong> the zero-config built-in embedder is deterministic and lexical, not a large neural model — great for offline, reproducible retrieval. For meaning-based matching, start the node with <code class="inline">--embed-mode neural</code> (the built-in BERT encoder) or <code class="inline">--embed-mode proxy</code> (your own OpenAI-compatible embeddings service) and re-index; the query shape is unchanged. An <code class="inline">inference_id</code> / <code class="inline">inference_endpoint</code> in the mapping does not switch the embedder: the create response says so in a warning.</p>
+  <p><strong>Honesty:</strong> which embedder answers depends on the index. From rc.106 a new index gets the built-in BERT encoder (all-MiniLM-L6-v2, on the CPU, a one-time ~90&nbsp;MB download) when the node can load it. An index built earlier, or on an offline node, uses the deterministic lexical embedder, not a neural model — great for offline, reproducible retrieval, but it matches words, not meaning. To move such an index to a model, re-index it on a node that loads one (or start with <code class="inline">--embed-mode proxy</code> for your own OpenAI-compatible embeddings service); the query shape is unchanged. An <code class="inline">inference_id</code> / <code class="inline">inference_endpoint</code> in the mapping does not switch the embedder: the create response says so in a warning.</p>
   <h3 id="embed-mode">Which embedder answered</h3>
-  <p><code class="inline">GET /v1/embedding/identity</code> names the node's embedder in <code class="inline">data.backend</code> (<code class="inline">lexical</code>, <code class="inline">neural</code>, <code class="inline">proxy</code>, <code class="inline">onnx-experimental</code>), with no model path, URL or key. On main (not in rc.104), the MCP tools <code class="inline">xerj_search</code>, <code class="inline">xerj_semantic_search</code>, <code class="inline">xerj_hybrid_search</code> and <code class="inline">xerj search --json</code> copy it into the response, and add one hint when a natural-language question ran on a lexical node:</p>
+  <p><code class="inline">GET /v1/embedding/identity?index=&lt;name&gt;</code> names the embedder that index runs, and a bare <code class="inline">GET /v1/embedding/identity</code> the one a new index would get, in <code class="inline">data.backend</code> (<code class="inline">lexical</code>, <code class="inline">neural</code>, <code class="inline">proxy</code>, <code class="inline">onnx-experimental</code>), with no model path, URL or key. On main (not in rc.104), the MCP tools <code class="inline">xerj_search</code>, <code class="inline">xerj_semantic_search</code>, <code class="inline">xerj_hybrid_search</code> and <code class="inline">xerj search --json</code> copy it into the response, and add one hint when a natural-language question ran on lexical indexes:</p>
 <pre class="code">"_xerj": {
   "embed_mode": "lexical",
   "hints": [{"code": "lexical_embedder",
-             "reason": "This is a keyword search, and this node's embedder is lexical feature hashing (embed_mode: lexical, the default), so semantic and hybrid search would also match words, not meaning. …"}]
+             "reason": "This is a keyword search, and these indexes embed with lexical feature hashing (embed_mode: lexical), so semantic and hybrid search would also match words, not meaning. …"}]
 }</pre>
   <p>A lookup (<code class="inline">parse_config</code>, <code class="inline">Tree::flush</code>, one or two words) gets <code class="inline">embed_mode</code> and no hint. A node that does not answer the identity read (an old build, or a key without access) gets neither: the tools never guess the default. Rephrase with the words and identifiers the target text uses, or call <code class="inline">xerj_def</code> for a definition.</p>
 
@@ -474,7 +474,7 @@ no local pack for 'lz4' and --no-fetch forbids downloading it; run: xerj hub pul
   <p>Two files, both generated from a real <code class="inline">tools/list</code>, never written by hand:</p>
   <ul>
     <li><a href="/docs/agents/schemas/mcp-tools-1.0.0-rc.104.json">mcp-tools-1.0.0-rc.104.json</a>: exactly what the rc.104 binary serves (24 tools). Each release adds <code class="inline">mcp-tools-&lt;version&gt;.json</code>, named by the version the binary itself reports, and attaches the same file to its GitHub release. A published one never changes.</li>
-    <li><a href="/docs/agents/schemas/mcp-tools.json">mcp-tools.json</a>: what main serves (25 tools; 22 with no hub key). It can list a tool your installed binary does not have yet.</li>
+    <li><a href="/docs/agents/schemas/mcp-tools.json">mcp-tools.json</a>: what main serves with <code class="inline">xerj mcp --tools all</code> (25 tools; 22 with no hub key). The default <code class="inline">tools/list</code> shows 10 of them, and a tool that is not listed still answers a call. It can list a tool your installed binary does not have yet.</li>
   </ul>
   <p>Read the file that matches <code class="inline">xerj --version</code>. To check it against the binary you hold, from a checkout of the release tag:</p>
 <pre class="code">XERJ_BIN="$(command -v xerj)" scripts/mcp-schema-check.sh --release
@@ -502,11 +502,12 @@ no local pack for 'lz4' and --no-fetch forbids downloading it; run: xerj hub pul
 <pre class="code">export XERJ_MCP_TOKEN="$(openssl rand -hex 32)"   # or --token-file &lt;path&gt;
 xerj mcp --http                                   # http://127.0.0.1:9330/mcp
 → xerj-mcp v… — MCP Streamable HTTP server at http://127.0.0.1:9330/mcp, proxying to http://localhost:9200
-→ xerj-mcp: 15 tools served (read-only; --allow-writes serves the rest); auth: bearer token required (from XERJ_MCP_TOKEN)</pre>
+→ xerj-mcp: 6 tools served (read-only; --allow-writes serves the rest); auth: bearer token required (from XERJ_MCP_TOKEN)</pre>
+  <p>Over HTTP the default tool set is 6; <code class="inline">xerj mcp --http --tools all</code> (or <code class="inline">XERJ_MCP_TOOLS=all</code>) serves 15 read-only tools.</p>
   <p>Verify from the same machine:</p>
 <pre class="code">curl -s http://127.0.0.1:9330/mcp -H "Authorization: Bearer $XERJ_MCP_TOKEN" \
   -H 'Content-Type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | jq '.result.tools | length'
-→ 15</pre>
+→ 6   (15 with --tools all)</pre>
   <p><strong>What is enforced.</strong></p>
   <ul>
     <li><strong>Bind.</strong> Default <code class="inline">127.0.0.1:9330</code> (<code class="inline">--bind ADDR:PORT</code>). A non-loopback bind refuses to start without a token.</li>

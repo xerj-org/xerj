@@ -285,6 +285,94 @@ impl Embedder {
         !matches!(self, Embedder::Lexical)
     }
 
+    /// The backend name `GET /v1/embedding/identity` reports for this
+    /// embedder: `lexical`, `proxy`, `neural` or `onnx-experimental`.
+    pub fn backend_name(&self) -> &'static str {
+        match self {
+            Embedder::Lexical => "lexical",
+            Embedder::Proxy(_) => "proxy",
+            #[cfg(feature = "neural")]
+            Embedder::Neural(_) => "neural",
+            #[cfg(feature = "onnx-experimental")]
+            Embedder::Onnx(_) => "onnx-experimental",
+        }
+    }
+
+    /// `true` for the in-process trained models (Candle neural, experimental
+    /// ONNX): their cost is this node's CPU, per passage, which is what the
+    /// ingest passage budget (`embedding.max_passages_per_field`) bounds.
+    pub fn is_in_process_model(&self) -> bool {
+        match self {
+            #[cfg(feature = "neural")]
+            Embedder::Neural(_) => true,
+            #[cfg(feature = "onnx-experimental")]
+            Embedder::Onnx(_) => true,
+            _ => false,
+        }
+    }
+
+    /// Embed one query text.
+    ///
+    /// For the in-process models the vector is memoized in a bounded,
+    /// process-wide cache keyed by model and text ([`QueryEmbeddingCache`]),
+    /// and concurrent callers of the same text share one forward pass. A
+    /// hybrid search that fans one question out over several semantic fields
+    /// (the MCP `xerj_search` sends one `semantic` request per field group)
+    /// used to embed the same string once per request. Meilisearch keeps the
+    /// same kind of cache for search-time embeddings
+    /// (`crates/milli/src/vector/embedder/mod.rs:253-280, 441-476`, an LRU
+    /// keyed by the query text; approach only). Lexical and proxy embedders
+    /// are not cached: lexical costs microseconds, and a proxy's answer is
+    /// the remote service's to cache.
+    pub async fn embed_query(&self, text: &str) -> Result<Vec<f32>> {
+        let Some(model_key) = self.query_cache_key() else {
+            return self
+                .embed_batch(vec![text.to_string()])
+                .await?
+                .pop()
+                .ok_or_else(|| anyhow!("embedder returned no vector for the query"));
+        };
+        let cell = QueryEmbeddingCache::global().cell(model_key, text);
+        let vector = cell
+            .get_or_try_init(|| async {
+                let mut vectors = self.embed_batch(vec![text.to_string()]).await?;
+                vectors
+                    .pop()
+                    .map(std::sync::Arc::new)
+                    .ok_or_else(|| anyhow!("embedder returned no vector for the query"))
+            })
+            .await?;
+        Ok(vector.as_ref().clone())
+    }
+
+    /// `None` for the embedders the query cache does not serve (lexical,
+    /// proxy), and in builds with no in-process model at all.
+    #[cfg(any(feature = "neural", feature = "onnx-experimental"))]
+    fn query_cache_key(&self) -> Option<u64> {
+        use std::hash::{Hash, Hasher};
+        let mut hasher = std::collections::hash_map::DefaultHasher::new();
+        match self {
+            #[cfg(feature = "neural")]
+            Embedder::Neural(handle) => {
+                "neural".hash(&mut hasher);
+                handle.cfg.hash(&mut hasher);
+            }
+            #[cfg(feature = "onnx-experimental")]
+            Embedder::Onnx(handle) => {
+                "onnx".hash(&mut hasher);
+                handle.cfg.model_sha256.hash(&mut hasher);
+                handle.cfg.tokenizer_sha256.hash(&mut hasher);
+            }
+            _ => return None,
+        }
+        Some(hasher.finish())
+    }
+
+    #[cfg(not(any(feature = "neural", feature = "onnx-experimental")))]
+    fn query_cache_key(&self) -> Option<u64> {
+        None
+    }
+
     /// A short human-readable label for logs / honesty reporting.
     pub fn describe(&self) -> &'static str {
         match self {
@@ -848,6 +936,103 @@ mod onnx_handle_tests {
     }
 }
 
+/// Bounded, process-wide memo of query embeddings for the in-process models
+/// (see [`Embedder::embed_query`]). Entries are evicted oldest-first once
+/// [`QueryEmbeddingCache::CAPACITY`] is reached; a failed embed leaves its
+/// cell empty, so the next caller retries instead of caching the error.
+pub struct QueryEmbeddingCache {
+    inner: std::sync::Mutex<QueryCacheInner>,
+}
+
+type QueryCell = std::sync::Arc<tokio::sync::OnceCell<std::sync::Arc<Vec<f32>>>>;
+
+#[derive(Default)]
+struct QueryCacheInner {
+    cells: std::collections::HashMap<(u64, String), QueryCell>,
+    order: std::collections::VecDeque<(u64, String)>,
+}
+
+impl QueryEmbeddingCache {
+    /// Distinct (model, query) pairs kept. A 384-d vector is 1.5 KB, so the
+    /// cache tops out near 3 MB plus the query strings.
+    pub const CAPACITY: usize = 2048;
+
+    /// Longest query text cached, in bytes; longer texts are embedded every
+    /// time (they are passages, not queries, and would crowd the cache).
+    pub const MAX_TEXT_BYTES: usize = 2048;
+
+    fn global() -> &'static Self {
+        static CACHE: std::sync::OnceLock<QueryEmbeddingCache> = std::sync::OnceLock::new();
+        CACHE.get_or_init(|| QueryEmbeddingCache {
+            inner: std::sync::Mutex::new(QueryCacheInner::default()),
+        })
+    }
+
+    fn cell(&self, model: u64, text: &str) -> QueryCell {
+        if text.len() > Self::MAX_TEXT_BYTES {
+            return QueryCell::default();
+        }
+        let mut inner = self.inner.lock().unwrap_or_else(|p| p.into_inner());
+        let key = (model, text.to_string());
+        if let Some(cell) = inner.cells.get(&key) {
+            return cell.clone();
+        }
+        while inner.order.len() >= Self::CAPACITY {
+            match inner.order.pop_front() {
+                Some(old) => {
+                    inner.cells.remove(&old);
+                }
+                None => break,
+            }
+        }
+        let cell = QueryCell::default();
+        inner.cells.insert(key.clone(), cell.clone());
+        inner.order.push_back(key);
+        cell
+    }
+
+    /// Entries currently held (tests and diagnostics).
+    pub fn len(&self) -> usize {
+        self.inner
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .cells
+            .len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+}
+
+/// Collapse identical texts before a forward pass: `(unique texts, for each
+/// input the position of its text in the unique list)`. Overlapping chunks
+/// never repeat, but whole passages do — licence headers, generated stubs,
+/// repeated log lines, byte-identical files under two paths — and each copy
+/// used to cost a full row of the forward pass.
+pub fn dedup_texts(texts: Vec<String>) -> (Vec<String>, Vec<usize>) {
+    let mut seen: std::collections::HashMap<&str, usize> = std::collections::HashMap::new();
+    let mut slots = Vec::with_capacity(texts.len());
+    let mut unique_idx = Vec::new();
+    for (i, text) in texts.iter().enumerate() {
+        let next = seen.len();
+        let slot = *seen.entry(text.as_str()).or_insert(next);
+        if slot == next {
+            unique_idx.push(i);
+        }
+        slots.push(slot);
+    }
+    if unique_idx.len() == texts.len() {
+        return (texts, slots);
+    }
+    let mut texts = texts.into_iter().map(Some).collect::<Vec<_>>();
+    let unique = unique_idx
+        .into_iter()
+        .map(|i| texts[i].take().unwrap_or_default())
+        .collect();
+    (unique, slots)
+}
+
 /// Lazily-loaded neural backend. The heavy model is loaded once, on the first
 /// `embed_batch`, off the async executor via `spawn_blocking`; every later
 /// call reuses the shared `Arc`.
@@ -882,9 +1067,96 @@ impl NeuralHandle {
 
     async fn embed_batch(&self, texts: Vec<String>) -> Result<Vec<Vec<f32>>> {
         let model = self.get().await?;
-        tokio::task::spawn_blocking(move || model.embed_blocking(&texts))
+        let (unique, slots) = dedup_texts(texts);
+        let vectors = tokio::task::spawn_blocking(move || model.embed_blocking(&unique))
             .await
-            .map_err(|e| anyhow!("neural embed task panicked: {e}"))?
+            .map_err(|e| anyhow!("neural embed task panicked: {e}"))??;
+        if vectors.len() != slots.iter().copied().max().map_or(0, |m| m + 1) {
+            return Err(anyhow!(
+                "neural embedder returned {} vectors for {} distinct texts",
+                vectors.len(),
+                slots.iter().copied().max().map_or(0, |m| m + 1)
+            ));
+        }
+        Ok(slots
+            .into_iter()
+            .map(|slot| vectors[slot].clone())
+            .collect())
+    }
+}
+
+#[cfg(test)]
+mod query_cache_and_dedup_tests {
+    use super::{dedup_texts, QueryCacheInner, QueryEmbeddingCache};
+
+    #[test]
+    fn dedup_collapses_repeats_and_maps_every_input_back() {
+        let texts = ["a", "b", "a", "c", "b", "a"].map(String::from).to_vec();
+        let (unique, slots) = dedup_texts(texts.clone());
+        assert_eq!(unique, ["a", "b", "c"].map(String::from).to_vec());
+        assert_eq!(slots, vec![0, 1, 0, 2, 1, 0]);
+        for (text, slot) in texts.iter().zip(&slots) {
+            assert_eq!(&unique[*slot], text);
+        }
+        // All distinct: the input comes back as is.
+        let (unique, slots) = dedup_texts(["x", "y"].map(String::from).to_vec());
+        assert_eq!(unique, ["x", "y"].map(String::from).to_vec());
+        assert_eq!(slots, vec![0, 1]);
+    }
+
+    fn cache() -> QueryEmbeddingCache {
+        QueryEmbeddingCache {
+            inner: std::sync::Mutex::new(QueryCacheInner::default()),
+        }
+    }
+
+    #[test]
+    fn the_same_model_and_text_share_one_cell() {
+        let cache = cache();
+        let a = cache.cell(1, "where is the bulk timeout");
+        let b = cache.cell(1, "where is the bulk timeout");
+        let other_model = cache.cell(2, "where is the bulk timeout");
+        assert!(std::sync::Arc::ptr_eq(&a, &b));
+        assert!(!std::sync::Arc::ptr_eq(&a, &other_model));
+        assert_eq!(cache.len(), 2);
+    }
+
+    #[test]
+    fn the_cache_is_bounded_and_evicts_oldest_first() {
+        let cache = cache();
+        let first = cache.cell(7, "q0");
+        for i in 1..=QueryEmbeddingCache::CAPACITY {
+            cache.cell(7, &format!("q{i}"));
+        }
+        assert_eq!(cache.len(), QueryEmbeddingCache::CAPACITY);
+        // "q0" was evicted: asking again gives a fresh cell.
+        assert!(!std::sync::Arc::ptr_eq(&first, &cache.cell(7, "q0")));
+    }
+
+    #[test]
+    fn long_texts_are_never_cached() {
+        let cache = cache();
+        let long = "x".repeat(QueryEmbeddingCache::MAX_TEXT_BYTES + 1);
+        let a = cache.cell(1, &long);
+        let b = cache.cell(1, &long);
+        assert!(!std::sync::Arc::ptr_eq(&a, &b));
+        assert!(cache.is_empty());
+    }
+
+    #[tokio::test]
+    async fn a_failed_embed_is_not_cached() {
+        let cache = cache();
+        let cell = cache.cell(1, "q");
+        let failed: anyhow::Result<&std::sync::Arc<Vec<f32>>> = cell
+            .get_or_try_init(|| async { Err(anyhow::anyhow!("backend down")) })
+            .await;
+        assert!(failed.is_err());
+        let again = cache.cell(1, "q");
+        let ok = again
+            .get_or_try_init(|| async { Ok::<_, anyhow::Error>(std::sync::Arc::new(vec![1.0])) })
+            .await
+            .unwrap();
+        assert_eq!(ok.as_slice(), &[1.0]);
     }
 }
 

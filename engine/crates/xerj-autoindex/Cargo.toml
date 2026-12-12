@@ -34,6 +34,9 @@ walkdir = "2"
 # hidden-file and unreadable-entry behaviour is unchanged.
 # Licence: Unlicense OR MIT — compatible with XERJ's Apache-2.0.
 ignore = "0.4"
+# `xerj grep --include/--exclude` basename globs. Already in the lock file
+# (a dependency of `ignore`), so no new package. Licence: Unlicense OR MIT.
+globset = "0.4"
 encoding_rs = "0.8"
 # Terminal cell width for the progress bar (#3102): a CJK character is two
 # cells, so counting `char`s overflowed the line. Already in the lock file at

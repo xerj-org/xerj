@@ -1,6 +1,6 @@
 # xerj Default Configuration
 # ============================================================
-# This file sets 59 of XERJ's 140 user-facing settings to their
+# This file sets 59 of XERJ's 141 user-facing settings to their
 # production-ready defaults, and describes the rest in comments.
 # Every value here IS the default, so copying this file changes
 # nothing until you edit it (a test enforces that). The complete
@@ -301,9 +301,9 @@ enabled = true
 # Zstandard effort level, applied when segments are re-encoded AT MERGE.
 #
 #   "fast"     — Zstd level 1. Fastest encode, loosest ratio.
-#   "balanced" — Zstd level 3. Recommended for most workloads.
+#   "balanced" — Zstd level 3. The default through rc.105.
 #   "best"     — Zstd level 6. Tightest measured ratio per byte of decode
-#                window. Best for cold storage or archival indexes.
+#                window. The default since rc.106.
 #
 # Flush ignores this and always writes level 3. Flush is the back-pressure-
 # critical bound on sustained ingest: raising its level to 19 once collapsed
@@ -315,7 +315,7 @@ enabled = true
 # it to data already on disk, re-merge: POST /{index}/_forcemerge. Segments
 # written at different levels coexist — zstd decode does not consult the level
 # a payload was written at, so no migration or reindex is needed.
-level = "balanced"
+level = "best"
 
 # ACCEPTED BUT NOT WIRED. The stored codec is columnar over the whole segment
 # section rather than blocked by document count, so there is no doc-block for
@@ -425,11 +425,11 @@ retention_days = 90
 # Valid values: "1m", "5m", "15m", "1h", "6h", "1d"
 time_partition = "1h"
 
-# ── External Embedding Service (4 of 19 settings) ─────────────────────────────
+# ── External Embedding Service (4 of 21 settings) ─────────────────────────────
 #
 # NOTE: Token limits are model-specific, not xerj-specific.
 #
-# xerj delegates embedding generation to the configured external API.
+# With a proxy endpoint, xerj delegates embedding generation to that API.
 # Ensure your input text fits within the model's token window:
 #   - OpenAI text-embedding-ada-002:  8,191 tokens
 #   - OpenAI text-embedding-3-small:  8,191 tokens
@@ -441,9 +441,27 @@ time_partition = "1h"
 
 [embedding]
 
-# OpenAI-compatible embeddings URL. Leave empty to disable automatic
-# embedding (vectors must be provided by the client). Accepted forms,
-# trailing slash optional (#2355):
+# Which embedder fills semantic_text fields. Unset, the mode is "auto"
+# (override with --embed-mode or XERJ_EMBED_MODE):
+#   - auto (default): the proxy endpoint below when default_endpoint is set.
+#     Otherwise a NEW semantic_text index gets the built-in neural model
+#     (all-MiniLM-L6-v2, on the CPU), loaded on first use after a one-time
+#     ~90 MB download. If it cannot load (offline), new indexes are lexical
+#     until restart and the log has a WARN. An existing index keeps the
+#     embedder it recorded. XERJ_AUTO_NEURAL=0 keeps new indexes lexical
+#     with no load attempt.
+#   - lexical: built-in feature hashing. Offline, not neural, the fastest.
+#   - neural: the same model, loaded at startup; a failed load stops the node.
+#   - proxy: the endpoint below; a missing or unusable one stops the node.
+# The embedder is fixed per index at ingest: changing it does not re-embed
+# an existing index, and an index built with another embedder does not open
+# (its requests answer 503). An index built neural opens under "auto" with
+# no endpoint, or "neural"; not under "lexical", XERJ_AUTO_NEURAL=0 or rc.105.
+# mode = "auto"
+
+# OpenAI-compatible embeddings URL. Empty (the default): no proxy, and `auto`
+# above picks the built-in embedder. Accepted forms, trailing slash optional
+# (#2355):
 #   - a base ending in /v1 — /embeddings is appended
 #       "http://localhost:8000/v1"  →  http://localhost:8000/v1/embeddings
 #   - a bare host — /embeddings is appended
@@ -478,6 +496,15 @@ timeout_ms = 5000
 # model instead of one; outputs are unchanged (each window stays its own batch).
 # Range: 1 – 64.
 # neural_window_concurrency = 1
+
+# In-process models (neural, onnx-experimental): most passages of one
+# semantic_text value embedded at ingest. A longer value (autoindex stores a
+# whole source file as one body) embeds its first passage plus the passages
+# that read most like natural language, in document order; BM25 still indexes
+# every byte, but semantic recall inside long fields drops (8 of 16 benchmark
+# code questions in the top 5 at 8, against 12 with every passage). 0 embeds
+# every passage. Range: 0 – 4096.
+# max_passages_per_field = 0
 
 # ── Resource Limits (7 of 15 settings) ────────────────────────────────────────
 

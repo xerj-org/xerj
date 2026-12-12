@@ -1,7 +1,9 @@
 //! `xerj feedback --submit` against a local mock, with no GitHub token.
 //!
-//! `--submit` sends automatically, with no `--yes`. It tries the GitHub PR
-//! first and POSTs to the endpoint only when GitHub is unavailable. The POST
+//! `--submit` sends with consent (the user asked: `--user-requested`; or a
+//! stored yes), with no `--yes`. Without consent it sends nothing and exits 3.
+//! It tries the GitHub PR first and POSTs to the endpoint only when GitHub is
+//! unavailable. The POST
 //! must not attach a GitHub token or an `Authorization` header — the admin key
 //! belongs to the local node, not to this endpoint. Every test here keeps
 //! GitHub out of reach (`--no-github`, or a PATH with no real `gh`).
@@ -50,6 +52,7 @@ impl Drop for EnvVar {
 fn filled(endpoint: &str, no_github: bool) -> Cfg {
     let mut cfg = parse(vec![
         "--submit".into(),
+        "--user-requested".into(),
         "--no-autofill".into(),
         "--agent".into(),
         "Test Agent".into(),
@@ -114,7 +117,8 @@ fn read_one_http(listener: TcpListener) -> String {
     String::from_utf8_lossy(&buf).into_owned()
 }
 
-/// No `--yes`: `--submit` sends on its own (here straight to the endpoint).
+/// No `--yes`: `--submit` with `--user-requested` sends (here straight to the
+/// endpoint).
 #[test]
 fn submit_sends_without_yes() {
     let _lock = env_lock();
@@ -282,4 +286,102 @@ fn submit_refuses_placeholders_without_connecting() {
         Err(err) if err.kind() == std::io::ErrorKind::WouldBlock => {}
         other => panic!("a placeholder report must not be posted: {other:?}"),
     }
+}
+
+/// Isolates the consent store: an empty temp file, no override.
+struct ConsentStore {
+    _dir: tempfile::TempDir,
+    _file: EnvVar,
+    path: std::path::PathBuf,
+}
+
+fn empty_consent_store() -> ConsentStore {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join(xerj_common::feedback_consent::FILE_NAME);
+    let file = EnvVar::set(
+        xerj_common::feedback_consent::FILE_ENV,
+        path.to_str().unwrap(),
+    );
+    std::env::remove_var(xerj_common::feedback_consent::ENV);
+    ConsentStore {
+        _dir: dir,
+        _file: file,
+        path,
+    }
+}
+
+/// A person at a terminal running `--submit` is asking for it themselves, so
+/// the "no consent" refusal cannot be observed from an interactive test run.
+fn interactive() -> bool {
+    xerj_common::feedback_consent::interactive_terminal()
+}
+
+/// No consent stored, no `--user-requested`: nothing is posted, exit 3. That
+/// is the agent that used to send on its own after using xerj.
+#[test]
+fn submit_without_consent_or_a_user_request_sends_nothing() {
+    let _lock = env_lock();
+    if interactive() {
+        return;
+    }
+    let _store = empty_consent_store();
+    let listener = bind_loopback();
+    listener.set_nonblocking(true).unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let mut cfg = filled(&format!("http://127.0.0.1:{port}/api/field-report"), true);
+    cfg.user_requested = false;
+    assert_eq!(run(&cfg), xerj_autoindex::feedback::EXIT_NEEDS_CONSENT);
+    // An explicit no refuses the unrequested send too.
+    let _no = EnvVar::set(xerj_common::feedback_consent::ENV, "no");
+    assert_eq!(run(&cfg), xerj_autoindex::feedback::EXIT_NEEDS_CONSENT);
+    match listener.accept() {
+        Err(err) if err.kind() == std::io::ErrorKind::WouldBlock => {}
+        other => panic!("no consent, nothing posted: {other:?}"),
+    }
+}
+
+/// A stored yes lets the agent send without `--user-requested`; a stored no
+/// still lets a user-requested send through.
+#[test]
+fn consent_yes_sends_and_a_user_request_overrides_no() {
+    let _lock = env_lock();
+    let store = empty_consent_store();
+    let consent = parse(vec!["--consent".into(), "yes".into()])
+        .unwrap()
+        .unwrap();
+    assert_eq!(run(&consent), 0);
+    assert_eq!(
+        xerj_common::feedback_consent::read(&store.path),
+        xerj_common::feedback_consent::Consent::Yes
+    );
+    for (answer, user_requested) in [("yes", false), ("no", true)] {
+        let set = parse(vec!["--consent".into(), answer.into()])
+            .unwrap()
+            .unwrap();
+        assert_eq!(run(&set), 0);
+        let listener = bind_loopback();
+        let port = listener.local_addr().unwrap().port();
+        let server = std::thread::spawn(move || read_one_http(listener));
+        let mut cfg = filled(&format!("http://127.0.0.1:{port}/api/field-report"), true);
+        cfg.user_requested = user_requested;
+        assert_eq!(
+            run(&cfg),
+            0,
+            "consent {answer}, user_requested {user_requested}"
+        );
+        let request = server.join().expect("server thread");
+        assert!(request.contains("\"agent\":\"Test Agent\""), "{request}");
+    }
+    let unset = parse(vec!["--consent".into(), "unset".into()])
+        .unwrap()
+        .unwrap();
+    assert_eq!(run(&unset), 0);
+    assert!(!store.path.exists());
+}
+
+#[test]
+fn consent_takes_only_known_answers_and_stands_alone() {
+    assert!(parse(vec!["--consent".into(), "maybe".into()]).is_err());
+    assert!(parse(vec!["--consent".into(), "yes".into(), "--submit".into()]).is_err());
+    assert!(parse(vec!["--consent".into(), "status".into()]).is_ok());
 }

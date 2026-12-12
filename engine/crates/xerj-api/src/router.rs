@@ -844,6 +844,11 @@ pub fn build_es_compat_router_with_hub(
         // ── Recovery & Segments ───────────────────────────────────────────────
         .route("/:index/_recovery", get(es_compat::index_recovery))
         .route("/:index/_segments", get(es_compat::index_segments))
+        // Deferred-vector backfill coverage (`index.xerj_vectors = "deferred"`).
+        .route(
+            "/:index/_xerj_vectors",
+            get(es_compat::index_vector_backfill),
+        )
         // ── Freeze / Unfreeze ─────────────────────────────────────────────────
         .route("/:index/_freeze", post(es_compat::freeze_index))
         .route("/:index/_unfreeze", post(es_compat::unfreeze_index))
@@ -1538,6 +1543,75 @@ mod tests {
                 assert!(!encoded.contains(secret_field), "{secret_field} leaked");
             }
         }
+    }
+
+    /// rc.106: `?index=` answers for the indexes a search ran on, read from
+    /// each index's own embedder, never from what a new index would get, and
+    /// never by loading a model. Here the node's `auto` prefers neural while
+    /// the semantic index is pinned lexical, as every corpus `xerj autoindex`
+    /// continues from rc.105 is.
+    #[tokio::test]
+    async fn embedding_identity_for_indexes_reports_their_own_embedder() {
+        fn request(method: &str, uri: &str, body: &str) -> Request<Body> {
+            Request::builder()
+                .method(method)
+                .uri(uri)
+                .header("content-type", "application/json")
+                .body(Body::from(body.to_string()))
+                .unwrap()
+        }
+        async fn get_json(app: &Router, uri: &str) -> (axum::http::StatusCode, serde_json::Value) {
+            let response = app.clone().oneshot(request("GET", uri, "")).await.unwrap();
+            let status = response.status();
+            let bytes = axum::body::to_bytes(response.into_body(), usize::MAX)
+                .await
+                .unwrap();
+            let value = serde_json::from_slice(&bytes).unwrap_or(serde_json::Value::Null);
+            (status, value)
+        }
+        let state = test_state_with("elasticsearch", |config| {
+            config.embedding.auto_prefers_neural = true;
+        });
+        let app = build_es_compat_router(state);
+        for (uri, body) in [
+            (
+                "/sem",
+                r#"{"settings":{"index":{"xerj_embedding_backend":"lexical"}},
+                    "mappings":{"properties":{"body":{"type":"semantic_text"}}}}"#,
+            ),
+            (
+                "/plain",
+                r#"{"mappings":{"properties":{"title":{"type":"text"}}}}"#,
+            ),
+        ] {
+            let response = app
+                .clone()
+                .oneshot(request("PUT", uri, body))
+                .await
+                .unwrap();
+            assert!(response.status().is_success(), "PUT {uri}");
+        }
+        for uri in [
+            "/v1/embedding/identity?index=sem",
+            "/v1/embedding/identity?index=sem,plain",
+            "/v1/embedding/identity?index=s*",
+        ] {
+            let (status, value) = get_json(&app, uri).await;
+            assert_eq!(status, axum::http::StatusCode::OK, "{uri}: {value}");
+            assert_eq!(value["data"]["backend"], "lexical", "{uri}: {value}");
+            assert_eq!(value["data"]["dimensions"], 384, "{uri}: {value}");
+            assert_eq!(
+                value["data"]["scope"]["backends"],
+                serde_json::json!(["lexical"]),
+                "{uri}: {value}"
+            );
+        }
+        let (status, value) = get_json(&app, "/v1/embedding/identity?index=plain").await;
+        assert_eq!(status, axum::http::StatusCode::OK, "{value}");
+        assert!(value["data"]["backend"].is_null(), "{value}");
+        assert_eq!(value["data"]["scope"]["backends"], serde_json::json!([]));
+        let (status, _) = get_json(&app, "/v1/embedding/identity?index=no-such-index").await;
+        assert_eq!(status, axum::http::StatusCode::NOT_FOUND);
     }
 
     #[cfg(feature = "onnx-experimental")]

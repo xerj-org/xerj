@@ -26,8 +26,8 @@ MCP 클라이언트에서 사용할 수 있습니다.
 [![llms.txt](https://img.shields.io/badge/llms.txt-agent%20ready-6f42c1?style=flat-square)](https://xerj.org/llms.txt)
 [![ES-YAML conformance](https://img.shields.io/badge/ES--YAML%20conformance-1444%2F1454-brightgreen?style=flat-square)](https://xerj.org/benchmarks)
 [![Single static binary](https://img.shields.io/badge/single%20static%20binary-no%20JVM-orange?style=flat-square)](https://xerj.org/docs/install.html)
-[![Default embedder](https://img.shields.io/badge/default%20embedder-lexical%2C%20offline-teal?style=flat-square)](https://xerj.org/docs/vectors.html)
-[![Neural](https://img.shields.io/badge/neural%20embedder-opt--in%2C%20downloads%20~90%20MB-9c8ade?style=flat-square)](https://xerj.org/docs/vectors.html)
+[![Default embedder](https://img.shields.io/badge/default%20embedder-neural%20for%20new%20indexes-teal?style=flat-square)](./docs/recipes/semantic-search-rag.md#three-embedding-backends-lexical-built-in-neural-or-bring-your-own)
+[![Neural](https://img.shields.io/badge/neural%20model-downloads%20~90%20MB%20once%3B%20lexical%20offline-9c6ade?style=flat-square)](./docs/recipes/air-gapped-deployment.md)
 
 XERJ는 커뮤니티의 신뢰를 받는 로컬 AI 검색 엔진으로, 어떤 폴더든 자동으로 색인합니다. 덕분에
 코딩 에이전트는 파일을 하나씩 읽으며 토큰을 낭비하는 대신, 정확히 필요한 코드를 바로 가져올 수
@@ -199,9 +199,12 @@ irm https://xerj.org/get.ps1 | iex
 `xerj autoindex ~/my-project`. [폴더 색인](#폴더-색인)을 참고하세요.
 
 런타임 인터넷 접근이 없는 호스트는
-[에어갭 배포 레시피](./docs/recipes/air-gapped-deployment.md)를 따르세요. 기본 어휘(lexical)
-임베더는 오프라인입니다; 뉴런(neural) 모드는 첫 시맨틱 연산 전에 모델 파일 세 개를 로컬에
-준비해야 합니다.
+[에어갭 배포 레시피](./docs/recipes/air-gapped-deployment.md)를 따르세요. rc.106부터 새
+시맨틱 인덱스는 내장 뉴런(neural) 모델(all-MiniLM-L6-v2, CPU)로 임베딩하며, 인덱스가 처음
+필요로 할 때 한 번(~90 MB) 내려받습니다. 네트워크가 없으면 노드가 경고를 기록하고 새 인덱스는
+오프라인 어휘(lexical) 임베더를 씁니다. 뉴런 모드에는 모델 파일 세 개를 로컬에 준비하고, 다운로드
+시도를 건너뛰려면 `--embed-mode lexical`로 시작하세요. rc.106 이전에 만든 인덱스는 만들 때의
+어휘 임베더를 유지합니다.
 
 ## 폴더 색인
 
@@ -460,7 +463,7 @@ Grok CLI에는 있으며, 그것이 위의 `grok` 행입니다.
 | 도구 | 하는 일 |
 |---|---|
 | `xerj_search` | 인덱스에 대한 ES query-DSL 검색 |
-| `xerj_semantic_search` | `semantic_text` 필드에 대한 의미 검색, 질의는 서버 쪽에서 임베딩 (노드가 `--embed-mode neural`로 실행하지 않는 한 기본 임베더는 뉴런이 아닌 어휘 feature-hashing) |
+| `xerj_semantic_search` | `semantic_text` 필드에 대한 의미 검색, 질의는 서버 쪽에서 인덱스 자신의 임베더로 임베딩 (모델을 로드할 수 있는 rc.106 노드의 새 인덱스는 내장 뉴런 모델, 이전 인덱스·오프라인 노드·`--embed-mode lexical`에서는 뉴런이 아닌 어휘 feature-hashing) |
 | `xerj_vector_search` | `dense_vector` 필드에 대한 kNN |
 | `xerj_hybrid_search` | 하위 질의들의 RRF 또는 선형 융합 |
 | `xerj_memory_store` / `xerj_memory_recall` | 네임스페이스의 영속적 에이전트 메모리, 텍스트·의미·벡터로 재소환 |

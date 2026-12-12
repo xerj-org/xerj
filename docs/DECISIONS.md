@@ -57,7 +57,13 @@ Both surfaces answer through one ordered ladder, per question (#1057):
    no-support outcome: no `[decisions] index` at all, a configured index that
    is missing, a question whose payload retrieves no labelled neighbour. No
    download path, no outbound client — the directory arrives the way any other
-   air-gapped asset does.
+   air-gapped asset does. The head runs on the CPU. In a macOS build,
+   `XERJ_DECIDE_DEVICE=auto` puts it on the Apple GPU (Metal) when a probe
+   pair scores within 0.001 of the CPU, and falls back to the CPU otherwise.
+   `XERJ_DECIDE_DEVICE=metal` refuses to load instead of falling back. The
+   default stays `cpu` because the serving latency in
+   [DECIDE_MODEL.md](./DECIDE_MODEL.md) was measured on the CPU, and the
+   head has not been measured on Metal.
 3. **Hosted key** — reserved, not built. When tiers 1 and 2 cannot answer, the
    documented errors stand rather than a fabricated probability.
 

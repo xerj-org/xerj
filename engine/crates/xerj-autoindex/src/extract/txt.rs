@@ -242,6 +242,14 @@ pub(crate) fn is_skill_file(logical: &Path) -> bool {
     logical.file_name().is_some_and(|n| n == "SKILL.md")
 }
 
+/// The logical file name when it names a Markdown file (`.md`, `.markdown`,
+/// `.mdx`), for [`extract_lines`]' window titles.
+pub(crate) fn markdown_name(logical: &Path) -> Option<&str> {
+    let name = logical.file_name()?.to_str()?;
+    let ext = name.rsplit_once('.')?.1.to_ascii_lowercase();
+    matches!(ext.as_str(), "md" | "markdown" | "mdx").then_some(name)
+}
+
 /// #2644: what a SKILL.md's frontmatter says the skill is. An agent with
 /// hundreds of skills finds one by what it is for, and two keys already say
 /// that: `name` and `description`. Without them as fields, a prose SKILL.md was
@@ -365,11 +373,16 @@ fn skill_card_from_head(path: &Path, gzip: bool) -> Result<Option<SkillCard>> {
 
 /// `skill`: the logical file is an agent skill's `SKILL.md` ([`is_skill_file`]);
 /// every window then carries its [`SkillCard`] fields.
+///
+/// `markdown`: the logical file name when the file is Markdown. Each window
+/// then carries a `title`: the file name's words and the heading trail in
+/// force at the window's first line ([`MarkdownTrail`]).
 pub fn extract_lines(
     path: &Path,
     gzip: bool,
     limit_bytes: Option<u64>,
     skill: bool,
+    markdown: Option<&str>,
     sink: Sink,
 ) -> Result<ExtractStats> {
     let extra = if skill {
@@ -400,6 +413,7 @@ pub fn extract_lines(
     let mut filled = 0usize;
     let mut line_no = 0usize;
     let mut stopped = false;
+    let mut trail = markdown.map(MarkdownTrail::new);
 
     loop {
         buf.clear();
@@ -417,6 +431,7 @@ pub fn extract_lines(
         let one_byte_per_char = encoding == crate::sniff::WINDOWS_1252_LOSSY;
         let line = line.trim_end_matches(['\n', '\r']);
         let blank = line.trim().is_empty();
+        let context = trail.as_mut().map(|t| t.advance(line));
         if blank && window.is_empty() {
             continue;
         }
@@ -436,6 +451,7 @@ pub fn extract_lines(
                 line: line_no,
                 byte: start,
                 blank: true,
+                context,
             });
             continue;
         }
@@ -446,6 +462,7 @@ pub fn extract_lines(
                 line: line_no,
                 byte: piece_start,
                 blank: false,
+                context: context.clone(),
             });
             piece_start += if one_byte_per_char {
                 piece.chars().count()
@@ -481,6 +498,93 @@ struct WindowLine {
     /// Byte offset the line starts at.
     byte: u64,
     blank: bool,
+    /// Markdown only: the window title for a window starting here.
+    context: Option<std::rc::Rc<str>>,
+}
+
+/// The heading trail of a Markdown file, line by line.
+///
+/// A 40-line window usually starts inside a section, so its text does not
+/// hold the heading that says what the section is about, and no window holds
+/// the file's name. Documentation search indexes the page title and heading
+/// hierarchy as short fields beside the content for this reason (DocSearch's
+/// `hierarchy.lvl0..lvl6` records; approach only, no code borrowed). A
+/// window's `title` is `<file name words> / <h1> / <h2> / ...` as in force
+/// at its first line; ATX headings inside fenced code blocks do not count.
+///
+/// The field only ranks where the dataset maps `title` as `text` (inference
+/// decides; a corpus whose sampled titles are short file names maps it
+/// `keyword`, and there the trail is stored but inert).
+struct MarkdownTrail {
+    stem: String,
+    headings: Vec<(usize, String)>,
+    fence: Option<&'static str>,
+    current: std::rc::Rc<str>,
+}
+
+impl MarkdownTrail {
+    fn new(name: &str) -> Self {
+        let stem = name
+            .rsplit(['/', '\\'])
+            .next()
+            .unwrap_or(name)
+            .rsplit_once('.')
+            .map_or(name, |(stem, _)| stem);
+        let stem = stem
+            .split(|c: char| !c.is_alphanumeric())
+            .filter(|w| !w.is_empty())
+            .collect::<Vec<_>>()
+            .join(" ");
+        let current = std::rc::Rc::from(stem.as_str());
+        Self {
+            stem,
+            headings: Vec::new(),
+            fence: None,
+            current,
+        }
+    }
+
+    /// The title in force at `line` (a heading line starts its own section).
+    fn advance(&mut self, line: &str) -> std::rc::Rc<str> {
+        let t = line.trim_start();
+        let indent = line.len() - t.len();
+        for marker in ["```", "~~~"] {
+            if indent <= 3 && t.starts_with(marker) {
+                match self.fence {
+                    None => self.fence = Some(marker),
+                    Some(open) if open == marker => self.fence = None,
+                    Some(_) => {}
+                }
+                return self.current.clone();
+            }
+        }
+        if self.fence.is_some() || indent > 3 {
+            return self.current.clone();
+        }
+        let level = t.bytes().take_while(|&b| b == b'#').count();
+        if !(1..=6).contains(&level) {
+            return self.current.clone();
+        }
+        let rest = &t[level..];
+        if !(rest.is_empty() || rest.starts_with([' ', '\t'])) {
+            return self.current.clone();
+        }
+        let text = rest.trim().trim_end_matches('#').trim();
+        let text: String = text.chars().take(200).collect();
+        self.headings.retain(|(l, _)| *l < level);
+        if !text.is_empty() {
+            self.headings.push((level, text));
+        }
+        let mut title = self.stem.clone();
+        for (_, h) in &self.headings {
+            if !title.is_empty() {
+                title.push_str(" / ");
+            }
+            title.push_str(h);
+        }
+        self.current = std::rc::Rc::from(title.as_str());
+        self.current.clone()
+    }
 }
 
 /// Index of the first of the last `keep` non-blank lines in `window[..end]`
@@ -553,6 +657,12 @@ fn flush_window(
         let mut ok = true;
         if !text.trim().is_empty() {
             let mut fields = extra.clone();
+            // A skill card's `title` (its `name`) wins over the trail.
+            if let Some(title) = window[0].context.as_deref().filter(|t| !t.is_empty()) {
+                fields
+                    .entry("title")
+                    .or_insert_with(|| Value::String(title.to_string()));
+            }
             fields.insert("text".into(), Value::String(text));
             fields.insert(
                 "start_line".into(),
@@ -594,6 +704,72 @@ mod chunk_tests {
     use super::*;
     use std::io::Write;
 
+    /// Each Markdown window is titled with the file name's words and the
+    /// heading trail in force at its first line; a `#` line inside a fenced
+    /// block is not a heading; a plain text file gets no title.
+    #[test]
+    fn markdown_windows_carry_the_file_name_and_heading_trail() {
+        let dir = std::env::temp_dir().join(format!("xerj-md-trail-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let p = dir.join("blob");
+        let mut text =
+            String::from("# Hybrid search\n\nIntro.\n\n## Fusion\n\n```sh\n# not a heading\n```\n");
+        for i in 0..60 {
+            text.push_str(&format!("fusion line {i}\n"));
+        }
+        text.push_str("### When kNN alone is better\n");
+        for i in 0..60 {
+            text.push_str(&format!("knn line {i}\n"));
+        }
+        text.push_str("## Next\n");
+        for i in 0..80 {
+            text.push_str(&format!("next line {i}\n"));
+        }
+        std::fs::write(&p, &text).unwrap();
+        let titled = |name: Option<&str>| {
+            let mut out = Vec::new();
+            let mut sink = |r: RawRecord| {
+                out.push((
+                    r.fields["start_line"].as_u64().unwrap(),
+                    r.fields
+                        .get("title")
+                        .and_then(Value::as_str)
+                        .map(str::to_string),
+                ));
+                true
+            };
+            extract_lines(&p, false, None, false, name, &mut sink).unwrap();
+            out
+        };
+        let md = titled(markdown_name(Path::new("docs/recipes/hybrid-search.md")));
+        assert_eq!(
+            md[0],
+            (1, Some("hybrid search / Hybrid search".to_string()))
+        );
+        let lines: Vec<&str> = text.lines().collect();
+        for (start, title) in &md {
+            let title = title.as_deref().unwrap();
+            let line = lines[*start as usize - 1];
+            let want = if line.starts_with("knn") || line.starts_with("### When") {
+                "hybrid search / Hybrid search / Fusion / When kNN alone is better"
+            } else if line.starts_with("next") || line.starts_with("## Next") {
+                "hybrid search / Hybrid search / Next"
+            } else if line.starts_with("fusion") {
+                "hybrid search / Hybrid search / Fusion"
+            } else {
+                continue;
+            };
+            assert_eq!(title, want, "window at line {start}: {line}");
+        }
+        assert!(md
+            .iter()
+            .any(|(_, t)| t.as_deref().unwrap().ends_with("/ Next")));
+        assert!(titled(None).iter().all(|(_, t)| t.is_none()));
+        assert_eq!(markdown_name(Path::new("notes.txt")), None);
+        assert_eq!(markdown_name(Path::new("README.MD")), Some("README.MD"));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
     fn run(lines: &[&str]) -> Vec<(String, u64, u64, String)> {
         let dir = std::env::temp_dir().join(format!("xerj-chunk-{}", lines.len()));
         std::fs::create_dir_all(&dir).unwrap();
@@ -614,7 +790,7 @@ mod chunk_tests {
                 ));
                 true
             };
-            extract_lines(&p, false, None, false, &mut sink).unwrap();
+            extract_lines(&p, false, None, false, None, &mut sink).unwrap();
         }
         let _ = std::fs::remove_file(&p);
         out
@@ -868,7 +1044,7 @@ mod chunk_tests {
                 ));
                 true
             };
-            extract_lines(&p, false, None, false, &mut sink).unwrap();
+            extract_lines(&p, false, None, false, None, &mut sink).unwrap();
         }
         out
     }

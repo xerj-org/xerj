@@ -59,6 +59,20 @@ async fn prefix_search_returns_only_its_corpus_for_plain_and_dsl_queries() {
         ] {
             let mut arguments = scope;
             arguments["query"] = query.clone();
+            // These indices hold records, not files (no `ax_path` in the
+            // mapping), so a plain query answers with the JSON documents by
+            // default, as a DSL clause does. An explicit text format still
+            // names the one hit by index and id, from the same corpus.
+            if query.is_string() {
+                let mut compact = arguments.clone();
+                compact["format"] = json!("compact");
+                let text = text_answer(&url, compact).await;
+                assert!(
+                    text.starts_with(&format!("─── {expected_index}/1\n")),
+                    "{text}"
+                );
+                assert_eq!(text.matches("─── ").count(), 1, "{text}");
+            }
             let response = xerj_mcp::handle_message_for_test(
                 &url,
                 None,
@@ -79,4 +93,22 @@ async fn prefix_search_returns_only_its_corpus_for_plain_and_dsl_queries() {
     }
     server.abort();
     let _ = server.await;
+}
+
+async fn text_answer(url: &str, arguments: Value) -> String {
+    let response = xerj_mcp::handle_message_for_test(
+        url,
+        None,
+        json!({
+            "jsonrpc": "2.0", "id": 1, "method": "tools/call",
+            "params": {"name": "xerj_search", "arguments": arguments}
+        }),
+    )
+    .await
+    .unwrap();
+    assert_eq!(response["result"]["isError"], false, "{response}");
+    response["result"]["content"][0]["text"]
+        .as_str()
+        .unwrap()
+        .to_string()
 }

@@ -21,10 +21,11 @@ Run it:
     xerj --insecure --data-dir ./data &          # start XERJ
     python3 recipes/all_way_search.py
 
-For REAL neural semantics (recommended — modes 2/4/5 get much sharper),
-start the server with the built-in BERT embedder instead of the default
-lexical one. It ships in the binary; just add the flag (the model
-auto-downloads on first use):
+Modes 2/4/5 are sharpest with REAL neural semantics. From rc.106 a new
+index gets the built-in BERT embedder by default when the node can load it
+(the model downloads once, ~90 MB, on first use); offline, or with
+XERJ_AUTO_NEURAL=0, it gets the lexical one. To insist on neural (the node
+refuses to start without the model):
 
     xerj --insecure --data-dir ./data --embed-mode neural
 
@@ -127,8 +128,9 @@ def main():
     call("POST", "/_bulk?refresh=true", "\n".join(lines) + "\n")
     n = call("GET", f"/{INDEX}/_count")["count"]
     print(f"indexed {n} help-center articles into `{INDEX}` — one index, five ways to search it")
-    print("(semantic/hybrid/filtered quality tracks the server's --embed-mode: "
-          "lexical by default, sharpest with `--embed-mode neural`)\n")
+    print("(semantic/hybrid/filtered quality tracks the index's embedder: "
+          "neural for a new index on an rc.106 node that loaded its model, "
+          "else lexical)\n")
 
     # ── 2. FULL-TEXT (BM25): literal tokens win. The user pasted an error
     #       string; only exact-term matching reliably surfaces the doc that

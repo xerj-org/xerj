@@ -131,6 +131,7 @@ fn index_cfg(root: &Path, state_dir: &Path, url: &str, prefix: &str) -> IndexCfg
         sample: 50,
         no_semantic: false,
         code_analyzer: Default::default(),
+        vectors: Default::default(),
         brain: Some(format!("brain-{prefix}")),
         no_graph: true,
         max_minutes: 0,

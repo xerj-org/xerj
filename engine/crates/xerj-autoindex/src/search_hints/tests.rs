@@ -379,6 +379,9 @@ fn http_probe_bounds_catalog_and_never_follows_redirects_or_sends_tool_input() {
             project: PathBuf::from("/work"),
             url,
             group: json!({}),
+            groups: Vec::new(),
+            mode: None,
+            guard: false,
         };
         let got = probe(&config);
         if shape == "ok" {
@@ -413,6 +416,7 @@ fn failed_settings_publication_rolls_back_config_and_allows_retry() {
         "http://127.0.0.1:9200",
         (false, true),
         Path::new("/bin/xerj"),
+        Modes::HINT,
         |_, _| anyhow::bail!("injected publication failure"),
     )
     .unwrap_err();
@@ -630,6 +634,7 @@ fn gemini_refusals_preserve_settings_and_failed_publication_is_recoverable() {
         "http://127.0.0.1:9200",
         (false, true),
         Path::new("/bin/xerj"),
+        Modes::HINT,
         |_, _| anyhow::bail!("injected failure"),
     )
     .unwrap_err();
@@ -655,4 +660,507 @@ fn gemini_refusals_preserve_settings_and_failed_publication_is_recoverable() {
     }
     fs::write(&settings, first).unwrap();
     gemini_install(p.path(), false, true).unwrap();
+}
+
+// --- the default since rc.106: prefetch + compact + shell guard -------------
+fn install_default(p: &Path, remove: bool) -> Result<Vec<String>> {
+    configure_hooks(
+        Host::Claude,
+        p,
+        "http://127.0.0.1:9200",
+        (false, remove),
+        Path::new("/opt/xerj"),
+        Modes::parse(Host::Claude, None, true).unwrap(),
+    )
+}
+fn settings_of(p: &Path) -> Value {
+    serde_json::from_slice(&fs::read(p.join(SETTINGS)).unwrap()).unwrap()
+}
+fn matchers(s: &Value, event: &str) -> Vec<Value> {
+    s["hooks"][event]
+        .as_array()
+        .map(|a| a.iter().map(|g| g["matcher"].clone()).collect())
+        .unwrap_or_default()
+}
+
+#[test]
+fn modes_parse_like_the_npm_installer() {
+    let d = Modes::parse(Host::Claude, None, true).unwrap();
+    assert_eq!(
+        (d.prefetch, d.compact, d.hint, d.guard),
+        (true, false, false, true)
+    );
+    assert_eq!(d.mode(), "prefetch");
+    assert_eq!(
+        Modes::parse(Host::Claude, Some("compact,prefetch"), true)
+            .unwrap()
+            .mode(),
+        "prefetch,compact"
+    );
+    assert_eq!(
+        Modes::parse(Host::Claude, Some("hint"), false).unwrap(),
+        Modes::HINT
+    );
+    assert!(
+        Modes::parse(Host::Claude, Some("compact"), true)
+            .unwrap()
+            .compact
+    );
+    // Gemini: the advisory hint only, and no Bash guard.
+    assert_eq!(Modes::parse(Host::Gemini, None, true).unwrap(), Modes::HINT);
+    for bad in ["hint,compact", "redirect", ""] {
+        assert!(
+            Modes::parse(Host::Claude, Some(bad), true).is_err(),
+            "{bad}"
+        );
+    }
+    assert!(Modes::parse(Host::Gemini, Some("prefetch"), true).is_err());
+}
+
+#[test]
+fn default_install_owns_three_groups_and_upgrades_or_removes_cleanly() {
+    let p = project();
+    fs::create_dir(p.path().join(".claude")).unwrap();
+    let foreign = json!({"hooks":{"PreToolUse":[{"matcher":"Bash","hooks":[{"type":"command","command":"audit"}]}]}});
+    fs::write(p.path().join(SETTINGS), encode(&foreign).unwrap()).unwrap();
+    // An existing #2642 hint (version-1 config) is replaced, not duplicated.
+    install(p.path(), false, false).unwrap();
+    let lines = install_default(p.path(), false).unwrap();
+    assert!(lines[0].contains("prefetch (UserPromptSubmit)") && lines[0].contains("shell guard"));
+    assert!(!lines[0].contains("compact"), "compact is opt-in");
+    let s = settings_of(p.path());
+    assert_eq!(
+        matchers(&s, "PreToolUse"),
+        vec![json!("Bash"), json!("Bash")]
+    );
+    assert_eq!(
+        s["hooks"]["PreToolUse"][0],
+        foreign["hooks"]["PreToolUse"][0]
+    );
+    assert!(matchers(&s, "PostToolUse").is_empty(), "compact is opt-in");
+    assert_eq!(s["hooks"]["UserPromptSubmit"].as_array().unwrap().len(), 1);
+    assert_eq!(s["hooks"]["UserPromptSubmit"][0]["hooks"][0]["timeout"], 7);
+    let cmd = s["hooks"]["UserPromptSubmit"][0]["hooks"][0]["command"]
+        .as_str()
+        .unwrap();
+    assert!(
+        cmd.ends_with(" init hook --project ".to_owned().as_str())
+            || cmd.contains(" init hook --project ")
+    );
+    // No permission decision, redirect or input rewrite anywhere but the guard group.
+    assert!(!s.to_string().contains("deny"));
+    let config: Config =
+        serde_json::from_slice(&fs::read(p.path().join(DIRECTORY).join("config.json")).unwrap())
+            .unwrap();
+    assert_eq!(
+        (config.version, config.mode.as_deref(), config.guard),
+        (2, Some("prefetch"), true)
+    );
+    // Idempotent.
+    let before = fs::read(p.path().join(SETTINGS)).unwrap();
+    install_default(p.path(), false).unwrap();
+    assert_eq!(fs::read(p.path().join(SETTINGS)).unwrap(), before);
+    // An edited owned group refuses removal without touching settings.
+    let mut edited = settings_of(p.path());
+    edited["hooks"]["UserPromptSubmit"][0]["matcher"] = json!("x");
+    fs::write(p.path().join(SETTINGS), encode(&edited).unwrap()).unwrap();
+    assert!(install_default(p.path(), true).is_err());
+    fs::write(p.path().join(SETTINGS), &before).unwrap();
+    let removed = install_default(p.path(), true).unwrap();
+    // A version-2 removal names hooks, not the v1 hint's single event.
+    assert_eq!(
+        removed[0],
+        "disabled Claude Code search hooks (loopback only)"
+    );
+    assert_eq!(settings_of(p.path()), foreign);
+}
+
+/// prefetch,compact + guard: every runtime path enabled.
+fn default_project() -> tempfile::TempDir {
+    let p = project();
+    configure_hooks(
+        Host::Claude,
+        p.path(),
+        "http://127.0.0.1:9200",
+        (false, false),
+        Path::new("/opt/xerj"),
+        Modes::parse(Host::Claude, Some("prefetch,compact"), true).unwrap(),
+    )
+    .unwrap();
+    p
+}
+fn ev(p: &Path, value: Value) -> Vec<u8> {
+    let mut v = value;
+    v["cwd"] = json!(p.canonicalize().unwrap());
+    v["session_id"] = json!("s");
+    serde_json::to_vec(&v).unwrap()
+}
+
+#[test]
+fn prefetch_runs_the_binary_with_the_prompt_and_budget_and_fails_open() {
+    let p = default_project();
+    let seen = std::cell::RefCell::new(Vec::new());
+    let runner = |args: &[String], cwd: &Path, t: Duration, url: &str| -> Result<String> {
+        seen.borrow_mut()
+            .push((args.to_vec(), cwd.to_path_buf(), t, url.to_string()));
+        Ok(
+            "XERJ search (prefix my-repo)\nsrc/a.rs:12\n  12: fn flush() {}\nVerify with Read.\n"
+                .into(),
+        )
+    };
+    let e = ev(
+        p.path(),
+        json!({"hook_event_name":"UserPromptSubmit",
+        "prompt":"Rules: be brief.\n\nQUESTION: where is   the WAL flushed?"}),
+    );
+    let out = handle_full(
+        Host::Claude,
+        p.path(),
+        &e,
+        |_| Ok(Some("my-repo".into())),
+        &runner,
+    )
+    .unwrap()
+    .unwrap();
+    assert_eq!(
+        out["hookSpecificOutput"]["hookEventName"],
+        "UserPromptSubmit"
+    );
+    assert!(out["hookSpecificOutput"]["additionalContext"]
+        .as_str()
+        .unwrap()
+        .starts_with("XERJ search"));
+    let (args, cwd, t, url) = seen.borrow()[0].clone();
+    assert_eq!(
+        args,
+        [
+            "prefetch",
+            "--prefix",
+            "my-repo",
+            "--url",
+            "http://127.0.0.1:9200",
+            "--budget",
+            "6000",
+            "--timeout-ms",
+            "4000",
+            "--",
+            "where is the WAL flushed?"
+        ]
+    );
+    assert_eq!(cwd, p.path().canonicalize().unwrap());
+    assert_eq!(
+        (t, url.as_str()),
+        (Duration::from_millis(4700), "http://127.0.0.1:9200")
+    );
+    // Unindexed, a failing binary, an empty reply or a one-word prompt: nothing.
+    assert!(
+        handle_full(Host::Claude, p.path(), &e, |_| Ok(None), &runner)
+            .unwrap()
+            .is_none()
+    );
+    let fail = |_: &[String], _: &Path, _: Duration, _: &str| -> Result<String> {
+        anyhow::bail!("timeout")
+    };
+    assert!(handle_full(Host::Claude, p.path(), &e, |_| Ok(Some("r".into())), &fail).is_err());
+    let empty =
+        |_: &[String], _: &Path, _: Duration, _: &str| -> Result<String> { Ok("\n".into()) };
+    assert!(
+        handle_full(Host::Claude, p.path(), &e, |_| Ok(Some("r".into())), &empty)
+            .unwrap()
+            .is_none()
+    );
+    let short = ev(
+        p.path(),
+        json!({"hook_event_name":"UserPromptSubmit", "prompt":"hi"}),
+    );
+    assert!(handle_full(
+        Host::Claude,
+        p.path(),
+        &short,
+        |_| panic!("probed"),
+        &runner
+    )
+    .unwrap()
+    .is_none());
+    // A hint-only install never prefetches.
+    let h = project();
+    install(h.path(), false, false).unwrap();
+    assert!(handle_full(
+        Host::Claude,
+        h.path(),
+        &ev(
+            h.path(),
+            json!({"hook_event_name":"UserPromptSubmit","prompt":"where is the WAL flushed"})
+        ),
+        |_| panic!("probed"),
+        &runner
+    )
+    .is_err());
+}
+
+#[test]
+fn compact_replaces_a_large_grep_result_only_for_a_real_saving() {
+    let p = default_project();
+    let big = (0..200)
+        .map(|i| format!("src/f{i}.rs:1:needle"))
+        .collect::<Vec<_>>()
+        .join("\n");
+    let grep = |content: &str, extra: Value| {
+        let mut input = json!({"pattern":"needle","output_mode":"content","-i":true,"glob":"*.rs"});
+        for (k, v) in extra.as_object().unwrap() {
+            input[k] = v.clone();
+        }
+        ev(
+            p.path(),
+            json!({"hook_event_name":"PostToolUse","tool_name":"Grep","tool_input":input,
+            "tool_response":{"mode":"content","content":content,"numLines":200,"filenames":[]}}),
+        )
+    };
+    let seen = std::cell::RefCell::new(Vec::new());
+    let small = |args: &[String], _: &Path, _: Duration, _: &str| -> Result<String> {
+        seen.borrow_mut().push(args.to_vec());
+        Ok("src/f1.rs\n1: needle\n(+199 files: xerj rg --all needle)\n".into())
+    };
+    let out = handle_full(
+        Host::Claude,
+        p.path(),
+        &grep(&big, json!({})),
+        |_| Ok(Some("r".into())),
+        &small,
+    )
+    .unwrap()
+    .unwrap();
+    let o = &out["hookSpecificOutput"];
+    assert_eq!(o["hookEventName"], "PostToolUse");
+    assert_eq!(
+        o["updatedToolOutput"]["content"],
+        "src/f1.rs\n1: needle\n(+199 files: xerj rg --all needle)"
+    );
+    assert_eq!(o["updatedToolOutput"]["numLines"], 3);
+    assert!(o.get("permissionDecision").is_none() && o.get("updatedInput").is_none());
+    assert_eq!(
+        seen.borrow()[0],
+        [
+            "rg",
+            "--budget",
+            "1500",
+            "--keep-top",
+            "3",
+            "-i",
+            "-g",
+            "*.rs",
+            "-e",
+            "needle"
+        ]
+    );
+    // Small results, paged calls, unindexed roots and no real saving: untouched.
+    assert!(handle_full(
+        Host::Claude,
+        p.path(),
+        &grep("a:1:needle", json!({})),
+        |_| panic!("probed"),
+        &small
+    )
+    .unwrap()
+    .is_none());
+    assert!(handle_full(
+        Host::Claude,
+        p.path(),
+        &grep(&big, json!({"offset":20})),
+        |_| panic!("probed"),
+        &small
+    )
+    .unwrap()
+    .is_none());
+    assert!(handle_full(
+        Host::Claude,
+        p.path(),
+        &grep(&big, json!({})),
+        |_| Ok(None),
+        &small
+    )
+    .unwrap()
+    .is_none());
+    let same = |_: &[String], _: &Path, _: Duration, _: &str| -> Result<String> { Ok(big.clone()) };
+    assert!(handle_full(
+        Host::Claude,
+        p.path(),
+        &grep(&big, json!({})),
+        |_| Ok(Some("r".into())),
+        &same
+    )
+    .unwrap()
+    .is_none());
+    assert!(handle_full(
+        Host::Claude,
+        p.path(),
+        &grep(&big, json!({"multiline":true})),
+        |_| Ok(Some("r".into())),
+        &small
+    )
+    .unwrap()
+    .is_none());
+}
+
+#[test]
+fn shell_guard_rewrites_or_denies_bash_and_needs_no_node() {
+    let p = default_project();
+    let bash = |command: &str| {
+        ev(
+            p.path(),
+            json!({"hook_event_name":"PreToolUse","tool_name":"Bash",
+            "tool_input":{"command":command,"description":"wait"}}),
+        )
+    };
+    let no_probe = |_: &Config| -> Result<Option<String>> { panic!("the guard must not probe") };
+    let out = handle_with(
+        Host::Claude,
+        p.path(),
+        &bash(r#"while pgrep -f "run.sh --agent x" >/dev/null; do sleep 30; done"#),
+        no_probe,
+    )
+    .unwrap()
+    .unwrap();
+    let o = &out["hookSpecificOutput"];
+    assert_eq!(
+        o["updatedInput"]["command"],
+        r#"while pgrep -f "[r]un.sh --agent x" >/dev/null; do sleep 30; done"#
+    );
+    assert_eq!(o["updatedInput"]["description"], "wait");
+    assert!(o.get("permissionDecision").is_none());
+    let deny = handle_with(
+        Host::Claude,
+        p.path(),
+        &bash(r#"while pgrep -f "make all" >/dev/null; do sleep 1; done; make all"#),
+        no_probe,
+    )
+    .unwrap()
+    .unwrap();
+    assert_eq!(deny["hookSpecificOutput"]["permissionDecision"], "deny");
+    assert!(handle_with(
+        Host::Claude,
+        p.path(),
+        &bash("pgrep -af foo | wc -l"),
+        no_probe
+    )
+    .unwrap()
+    .is_none());
+    // --no-shell-guard: Bash is not this hook's business.
+    let off = project();
+    configure_hooks(
+        Host::Claude,
+        off.path(),
+        "http://127.0.0.1:9200",
+        (false, false),
+        Path::new("/opt/xerj"),
+        Modes::parse(Host::Claude, None, false).unwrap(),
+    )
+    .unwrap();
+    assert!(matchers(&settings_of(off.path()), "PreToolUse").is_empty());
+    let e = ev(
+        off.path(),
+        json!({"hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"while pgrep -f \"x y\"; do sleep 1; done"}}),
+    );
+    assert!(handle_with(Host::Claude, off.path(), &e, no_probe).is_err());
+}
+
+fn bash_event(p: &Path, sid: &str, command: &str) -> Vec<u8> {
+    serde_json::to_vec(&json!({"hook_event_name":"PreToolUse","cwd":p.canonicalize().unwrap(), "session_id":sid,"tool_name":"Bash","tool_input":{"command":command}})).unwrap()
+}
+/// Claude Code builds without a Grep tool search through Bash. The matcher
+/// used to be `Grep|Glob|Read`, so the hint never fired there (0 hints in a
+/// 3-run field check, 2026-12-08).
+#[test]
+fn bash_search_commands_are_recognised_by_their_command_word() {
+    for yes in [
+        "rg -n 'fn main' src",
+        "grep -rn \"a|b\" .",
+        "cd engine && grep -rn foo crates",
+        "find . -name '*.rs' | head",
+        "find . -name '*.rs' -exec grep -l foo {} +",
+        "fd -e rs config",
+        "git grep -n needle",
+        "git --no-pager grep needle",
+        "LC_ALL=C /usr/bin/rg needle",
+        "ls; ag needle",
+        "echo $(rg -l needle)",
+        "ack needle\nls",
+    ] {
+        assert!(bash_searches(yes), "{yes}");
+    }
+    for no in [
+        "",
+        "cargo test 2>&1 | grep FAILED",
+        "cat a.txt | grep -c x || true",
+        "git status",
+        "git log --grep fix",
+        "ls -la",
+        "xerj search \"grep\"",
+        "echo 'rg; grep; find'",
+        "sed -n 1,20p src/find.rs",
+        "cargo build && ./target/release/app | rg warn",
+    ] {
+        assert!(!bash_searches(no), "{no}");
+    }
+}
+#[test]
+fn bash_matcher_hints_on_a_search_and_ignores_every_other_command() {
+    let p = project();
+    install(p.path(), false, false).unwrap();
+    let settings: Value =
+        serde_json::from_slice(&fs::read(p.path().join(SETTINGS)).unwrap()).unwrap();
+    assert_eq!(
+        settings["hooks"]["PreToolUse"][0]["matcher"],
+        "Grep|Glob|Read|Bash"
+    );
+    let dir = p.path().join(DIRECTORY);
+    for other in ["cargo build", "git status", "cargo test | grep ok"] {
+        assert!(handle_with(
+            Host::Claude,
+            p.path(),
+            &bash_event(p.path(), "s", other),
+            |_| panic!("probe on a non-search command")
+        )
+        .is_err());
+    }
+    assert!(
+        !dir.join("counters.json").exists(),
+        "a non-search Bash call must leave before any state is written"
+    );
+    let output = handle_with(
+        Host::Claude,
+        p.path(),
+        &bash_event(p.path(), "s", "rg -n 'secret pattern' src"),
+        |_| Ok(Some("my-repo".into())),
+    )
+    .unwrap()
+    .unwrap();
+    let specific = output["hookSpecificOutput"].as_object().unwrap();
+    assert_eq!(specific.len(), 2, "context only: no decision, no rewrite");
+    let hint = specific["additionalContext"].as_str().unwrap();
+    assert_eq!(hint.lines().count(), 1, "{hint}");
+    assert!(hint.contains("xerj search --prefix my-repo"), "{hint}");
+    assert!(hint.contains("grep is right for an exact string"), "{hint}");
+    let counters = fs::read_to_string(dir.join("counters.json")).unwrap();
+    assert!(!counters.contains("secret pattern"));
+    for _ in 0..9 {
+        assert!(handle_with(
+            Host::Claude,
+            p.path(),
+            &bash_event(p.path(), "s", "grep -rn x ."),
+            |_| Ok(Some("my-repo".into()))
+        )
+        .unwrap()
+        .is_none());
+    }
+    // Gemini has no Bash matcher: its shell tool is not matched at all.
+    let mut gemini: Value = serde_json::from_slice(&bash_event(p.path(), "s", "rg x")).unwrap();
+    gemini["hook_event_name"] = json!("AfterTool");
+    assert!(handle_with(
+        Host::Gemini,
+        p.path(),
+        &serde_json::to_vec(&gemini).unwrap(),
+        |_| panic!("gemini probe")
+    )
+    .is_err());
 }

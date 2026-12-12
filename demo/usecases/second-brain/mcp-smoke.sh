@@ -42,7 +42,7 @@ echo "── xerj-mcp smoke · XERJ_URL=$XERJ_URL ──"
   printf '%s\n' '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'
   printf '%s\n' "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"xerj_brain_overview\",\"arguments\":{\"brain\":\"$BRAIN\"}}}"
   sleep 2
-} | timeout 30 "$MCP_BIN" > "$WORK/out.jsonl" 2> "$WORK/err.log"
+} | XERJ_MCP_TOOLS=all timeout 30 "$MCP_BIN" > "$WORK/out.jsonl" 2> "$WORK/err.log"
 
 if [ ! -s "$WORK/out.jsonl" ]; then
   echo "FAIL: xerj-mcp produced no output; stderr:"

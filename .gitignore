@@ -225,3 +225,7 @@ scripts/seo/evidence/
 
 # Writing review API documentation
 !docs/writing-review.md
+
+# npm hooks package docs (packaging/npm/xerj): README ships in the tarball,
+# RESEARCH records the evidence behind the hook design.
+!packaging/npm/xerj/*.md

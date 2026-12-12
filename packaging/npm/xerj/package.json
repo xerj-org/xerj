@@ -1,0 +1,16 @@
+{
+  "name": "xerj",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Claude Code hooks for a local XERJ index: ranked lines before the first turn, compact Grep results, and a guard for pgrep -f wait loops that match their own shell. The engine itself is the xerj binary.",
+  "license": "Apache-2.0",
+  "homepage": "https://xerj.org",
+  "repository": { "type": "git", "url": "https://github.com/xerj-org/xerj.git", "directory": "packaging/npm/xerj" },
+  "bin": { "xerj": "bin/xerj.cjs" },
+  "files": ["bin/", "lib/", "README.md"],
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node --test test/*.test.cjs",
+    "test:integration": "XERJ_IT_URL=http://127.0.0.1:19206 node --test test/*.test.cjs"
+  }
+}
