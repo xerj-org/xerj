@@ -2,8 +2,8 @@
  "corpus": "isfhan--burger-api",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on TypeScript queries this for how Isfhan/burger-api implements it: burger-api is a modern, open source API framework built on Bun.js. It combines the simplicity of file-based routing with powerful features l (selected work: packages/cli, packages/burger-api)",
+ "shelf": "AI",
+ "domain": "an agent working on agent-skills, agents-md, ai-agents queries this for how Isfhan/burger-api implements it: AI-native. Bun-fast. Type-safe. A file-based API framework for Bun, built for you and your coding agent (selected work: packages/cli, packages/burger-api)",
  "repos": [
   {
    "repo": "burger-api",

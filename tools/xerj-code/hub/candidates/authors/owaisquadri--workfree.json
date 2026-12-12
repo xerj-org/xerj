@@ -2,8 +2,8 @@
  "corpus": "owaisquadri--workfree",
  "cloned_at": null,
  "status": "draft",
- "shelf": "API",
- "domain": "an agent working on Swift queries this for how OwaisQuadri/workfree implements it: Ownership-based Git worktree cleanup, with optional simgit copy-on-write storage (selected work: Sources, Tests, integrations)",
+ "shelf": "AI",
+ "domain": "an agent working on agent-skill, agent-skills, agents queries this for how OwaisQuadri/workfree implements it: Copy-on-write git worktrees that clean up after you and your agents (selected work: Sources, Tests, integrations)",
  "repos": [
   {
    "repo": "workfree",
