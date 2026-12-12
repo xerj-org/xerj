@@ -170,13 +170,20 @@ cover it another way.
   semantic indexes with the neural model (see Upgrade notes). The test
   `help_embedder_claims` that pins this is in the tree and fails on
   this build.
-- **A plain index create can load the neural model.** Under the default
-  `auto`, creating an index or a mapping without a `semantic_text` field
-  can load MiniLM and run its ingest probe (#3925 is not in this build).
-  A node that never builds semantic indexes can run with
-  `XERJ_AUTO_NEURAL=0`.
+- **A plain index create loads the neural model.** Under the default
+  `auto`, creating an index without a `semantic_text` field loads MiniLM
+  (#3925 is not in this build): on an aarch64 host a `PUT` of a
+  text-only index took 11.3 s and loaded the model, where rc.106 took
+  1.4 s and loaded nothing. A node that never builds semantic indexes
+  can run with `XERJ_AUTO_NEURAL=0`.
 - **Neural ingest uses more CPU per passage**: the thread-pool fix that
   main carries with #3909 is not in this build.
+- **The embedder is reported per node, not per index**:
+  `GET /v1/embedding/identity?index=<i>` (and the `embed_mode` an MCP
+  answer reports) says `neural` for an index with no `semantic_text`
+  field, or one built lexical by an older release, on a node whose
+  `auto` is neural. rc.106 scoped it to the searched indexes (main's
+  part of #3909).
 - **`terms` on `_index` matches nothing, and so does `_count` with an
   `_index` query** (fixed in rc.106 by #3887, not in this build).
   Measured over two indexes of 3 documents each, `idx-*`: `terms` on
