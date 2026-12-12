@@ -757,9 +757,8 @@ impl FtsSearcher {
             ord: usize,
             tq: &'b TermQuery,
             bm25: crate::bm25::Bm25Scorer,
-            /// The `doc_freq` the generic path would score with
-            /// (`scoring_df`, i.e. index-wide when collection stats are on).
-            score_df: u64,
+            /// Precomputed `bm25.idf(score_df)` hoisted out of the per-doc loop.
+            idf: f32,
             reader: PostingsReader<'a>,
             doc: u32,
             tf: u32,
@@ -787,25 +786,25 @@ impl FtsSearcher {
                 // empty per-clause `Vec`.
                 continue;
             };
-            // The factory reads the field's real positions layout and the
-            // envelope's block codec — a docs-only reader must synthesise
-            // tf=1 rather than misparse a positions-bearing stream, exactly
-            // like `scan_term`; the decoded positions are simply never read.
-            let Some(mut reader) = self.reader.postings_reader(&tq.field, &tp) else {
+            // Skip decoding/allocating positions — WAND only needs (doc_id, tf).
+            let Some(mut reader) = self.reader.postings_reader_doc_freq_only(&tq.field, &tp) else {
                 continue;
             };
-            let Some(first) = reader.next() else { continue };
+            let Some((doc, tf)) = reader.next_doc_freq() else {
+                continue;
+            };
             let bm25 = self.make_scorer(&tq.field);
             let score_df = self.scoring_df(&tq.field, &tq.term, tp.doc_frequency as u64);
-            let ubound = bm25.idf(score_df) * (bm25.k1 + 1.0) * tq.boost;
+            let idf = bm25.idf(score_df);
+            let ubound = idf * (bm25.k1 + 1.0) * tq.boost;
             scorers.push(WandTerm {
                 ord,
                 tq,
                 bm25,
-                score_df,
+                idf,
                 reader,
-                doc: first.doc_id,
-                tf: first.term_freq,
+                doc,
+                tf,
                 ubound,
             });
         }
@@ -856,7 +855,7 @@ impl FtsSearcher {
                     } else {
                         self.reader.field_length(&s.tq.field, d).unwrap_or(1) as u32
                     };
-                    sum += s.bm25.score_term(s.score_df, s.tf, doc_len) * s.tq.boost;
+                    sum += s.bm25.score_term_with_idf(s.idf, s.tf, doc_len) * s.tq.boost;
                 }
                 top.push(ScoredHit {
                     doc_id: d,
@@ -874,10 +873,10 @@ impl FtsSearcher {
             // scratch buffer a stable sort spills to on >20-element slices —
             // this re-sort runs once per DOC, so that alloc was per-doc too.
             for s in scorers.iter_mut().take(k) {
-                match s.reader.next() {
-                    Some(next) => {
-                        s.doc = next.doc_id;
-                        s.tf = next.term_freq;
+                match s.reader.next_doc_freq() {
+                    Some((doc, tf)) => {
+                        s.doc = doc;
+                        s.tf = tf;
                     }
                     None => s.doc = u32::MAX,
                 }
@@ -1033,33 +1032,48 @@ impl FtsSearcher {
         // length for this segment's list, a different quantity that happens to
         // share a name.
         let score_df = self.scoring_df(&tq.field, &tq.term, tp.doc_frequency as u64);
-        let mut reader = match self.reader.postings_reader(&tq.field, &tp) {
+        let idf = scorer.idf(score_df);
+        let mut reader = match self.reader.postings_reader_doc_freq_only(&tq.field, &tp) {
             Some(r) => r,
             None => return Ok(()),
         };
 
         let lengths = self.reader.field_lengths(&tq.field);
-        while let Some(posting) = reader.next() {
-            let doc_len = lengths.get(posting.doc_id).unwrap_or(1) as u32;
+        while let Some((doc_id, term_freq)) = reader.next_doc_freq() {
+            let doc_len = lengths.get(doc_id).unwrap_or(1) as u32;
 
             let (score, explanation) = if explain {
-                let bd = scorer.score_term_explain(&tq.term, score_df, posting.term_freq, doc_len);
+                let bd = scorer.score_term_explain(&tq.term, score_df, term_freq, doc_len);
                 let s = bd.score * tq.boost;
                 let boosted_bd = ScoreBreakdown { score: s, ..bd };
                 (s, Some(QueryExplanation::new(vec![boosted_bd])))
             } else {
-                let s = scorer.score_term(score_df, posting.term_freq, doc_len) * tq.boost;
+                let s = scorer.score_term_with_idf(idf, term_freq, doc_len) * tq.boost;
                 (s, None)
             };
 
             emit(ScoredHit {
-                doc_id: posting.doc_id,
+                doc_id,
                 score,
                 explanation,
             });
         }
 
         Ok(())
+    }
+
+    /// Emit matching doc IDs for a non-scoring `TermQuery` (`filter` / `must_not`)
+    /// without BM25 scoring, field-length lookups, or position decoding.
+    fn scan_term_doc_ids<F: FnMut(u32)>(&self, tq: &TermQuery, mut emit: F) {
+        let Some(tp) = self.reader.lookup_term(&tq.field, &tq.term) else {
+            return;
+        };
+        let Some(mut reader) = self.reader.postings_reader_doc_freq_only(&tq.field, &tp) else {
+            return;
+        };
+        while let Some((doc_id, _)) = reader.next_doc_freq() {
+            emit(doc_id);
+        }
     }
 
     // ── Phrase query ──────────────────────────────────────────────────────────
@@ -1516,6 +1530,84 @@ impl FtsSearcher {
                     0
                 });
 
+        // Fast path for pure `should` disjunctions (e.g., per-field multi-token
+        // `match`/`multi_match` children): stream Term clauses directly into a
+        // single FxHashMap instead of allocating per-term Vecs + 3 hash tables.
+        if !explain && bq.must.is_empty() && bq.filter.is_empty() && bq.must_not.is_empty() {
+            if bq.should.is_empty() {
+                return Ok(Vec::new());
+            }
+            if bq.should.len() == 1 && min_should <= 1 {
+                let mut hits = self.execute(&bq.should[0], false)?;
+                if (bq.boost - 1.0).abs() > f32::EPSILON {
+                    for h in &mut hits {
+                        h.score *= bq.boost;
+                    }
+                }
+                return Ok(hits);
+            }
+            if min_should <= 1 {
+                let mut score_map: rustc_hash::FxHashMap<u32, f32> =
+                    rustc_hash::FxHashMap::default();
+                for (clauses_run, q) in bq.should.iter().enumerate() {
+                    if clauses_run & 63 == 0 && self.deadline_hit() {
+                        break;
+                    }
+                    match q {
+                        Query::Term(tq) => {
+                            self.scan_term(tq, false, |h| {
+                                *score_map.entry(h.doc_id).or_insert(0.0) += h.score;
+                            })?;
+                        }
+                        _ => {
+                            for h in self.execute(q, false)? {
+                                *score_map.entry(h.doc_id).or_insert(0.0) += h.score;
+                            }
+                        }
+                    }
+                }
+                return Ok(score_map
+                    .into_iter()
+                    .map(|(doc_id, score)| ScoredHit {
+                        doc_id,
+                        score: score * bq.boost,
+                        explanation: None,
+                    })
+                    .collect());
+            }
+            let mut acc: rustc_hash::FxHashMap<u32, (f32, u32)> = rustc_hash::FxHashMap::default();
+            for (clauses_run, q) in bq.should.iter().enumerate() {
+                if clauses_run & 63 == 0 && self.deadline_hit() {
+                    break;
+                }
+                match q {
+                    Query::Term(tq) => {
+                        self.scan_term(tq, false, |h| {
+                            let e = acc.entry(h.doc_id).or_insert((0.0, 0));
+                            e.0 += h.score;
+                            e.1 += 1;
+                        })?;
+                    }
+                    _ => {
+                        for h in self.execute(q, false)? {
+                            let e = acc.entry(h.doc_id).or_insert((0.0, 0));
+                            e.0 += h.score;
+                            e.1 += 1;
+                        }
+                    }
+                }
+            }
+            return Ok(acc
+                .into_iter()
+                .filter(|&(_, (_, count))| count >= min_should)
+                .map(|(doc_id, (score, _))| ScoredHit {
+                    doc_id,
+                    score: score * bq.boost,
+                    explanation: None,
+                })
+                .collect());
+        }
+
         // Execute all sub-queries.
         //
         // Cooperative deadline (RC4 blocker 12, extended to clause fan-out):
@@ -1561,108 +1653,161 @@ impl FtsSearcher {
         let defer_must_not = |i: usize| is_pred(&bq.must_not[i]);
 
         let mut clauses_run: usize = 0;
-        // `None` in the output marks a deferred predicate clause.
-        type ClauseHits = Vec<Option<Vec<ScoredHit>>>;
-        let mut run_clauses = |slice: &[Query],
-                               defer: &dyn Fn(usize) -> bool,
-                               partial_ok: bool|
-         -> Result<Option<ClauseHits>> {
-            let mut out = Vec::with_capacity(slice.len());
-            for (i, q) in slice.iter().enumerate() {
-                if defer(i) {
-                    out.push(None);
-                    continue;
-                }
-                // Poll every 64 clauses: one clause is a postings decode,
-                // orders of magnitude coarser than the per-term probes the
-                // expansion loops poll every 1 024 of.
-                if clauses_run & 63 == 0 && self.deadline_hit() {
-                    return Ok(if partial_ok { Some(out) } else { None });
-                }
-                clauses_run += 1;
-                out.push(Some(self.execute(q, explain)?));
-            }
-            Ok(Some(out))
-        };
-        let Some(must_hits) = run_clauses(&bq.must, &defer_must, false)? else {
-            return Ok(Vec::new());
-        };
-        // `filter` narrows exactly like `must` (partial_ok = false for the
-        // same reason: dropping one would RELAX the query).
-        let Some(filter_hits) = run_clauses(&bq.filter, &defer_filter, false)? else {
-            return Ok(Vec::new());
-        };
-        let Some(should_hits) = run_clauses(&bq.should, &defer_should, true)? else {
-            return Ok(Vec::new());
-        };
-        let Some(must_not_hits) = run_clauses(&bq.must_not, &defer_must_not, false)? else {
-            return Ok(Vec::new());
-        };
-
-        // Build must_not doc_id set
-        let must_not_docs: rustc_hash::FxHashSet<u32> = must_not_hits
-            .iter()
-            .flatten()
-            .flat_map(|hits| hits.iter().map(|h| h.doc_id))
-            .collect();
-        let must_not_preds: Vec<&PredicateQuery> = bq
-            .must_not
-            .iter()
-            .zip(&must_not_hits)
-            .filter_map(|(q, h)| match (q, h) {
-                (Query::Predicate(p), None) => Some(p),
-                _ => None,
-            })
-            .collect();
-
-        // Intersect must clauses
         let mut candidate_docs: Option<rustc_hash::FxHashSet<u32>> = None;
-        let mut score_map: rustc_hash::FxHashMap<u32, f32> = rustc_hash::FxHashMap::default();
 
-        for must_result in must_hits.iter().flatten() {
-            let doc_set: rustc_hash::FxHashSet<u32> =
-                must_result.iter().map(|h| h.doc_id).collect();
+        // Intersect non-scoring `filter` clauses FIRST: Lucene builds a FILTER
+        // clause's Weight with `ScoreMode.COMPLETE_NO_SCORES`, so `Term` filters
+        // never need BM25 scoring or field-length lookups, and an empty filter
+        // intersection short-circuits before executing expensive `must`/`should`
+        // subtrees (#361).
+        let mut filter_deferred_indices: Vec<usize> = Vec::new();
+        for (i, q) in bq.filter.iter().enumerate() {
+            if defer_filter(i) {
+                filter_deferred_indices.push(i);
+                continue;
+            }
+            if clauses_run & 63 == 0 && self.deadline_hit() {
+                return Ok(Vec::new());
+            }
+            clauses_run += 1;
+            let doc_set: rustc_hash::FxHashSet<u32> = match q {
+                Query::Term(tq) => {
+                    let mut set = rustc_hash::FxHashSet::default();
+                    self.scan_term_doc_ids(tq, |d| {
+                        set.insert(d);
+                    });
+                    set
+                }
+                _ => self
+                    .execute(q, false)?
+                    .into_iter()
+                    .map(|h| h.doc_id)
+                    .collect(),
+            };
+            if doc_set.is_empty() {
+                return Ok(Vec::new());
+            }
             candidate_docs = Some(match candidate_docs {
                 None => doc_set,
-                Some(prev) => prev.intersection(&doc_set).copied().collect(),
+                Some(mut prev) => {
+                    prev.retain(|d| doc_set.contains(d));
+                    if prev.is_empty() {
+                        return Ok(Vec::new());
+                    }
+                    prev
+                }
             });
         }
 
-        // Intersect filter clauses — membership ONLY.  Lucene builds a FILTER
-        // clause's Weight with `ScoreMode.COMPLETE_NO_SCORES`
-        // (BooleanWeight.java:49-64, gated on `BooleanClause.isScoring()` at
-        // BooleanClause.java:84-87), so a filter is structurally incapable of
-        // contributing to the score; there is nothing to add and then
-        // subtract.  Deliberately no `score_map` update below (#361).
-        for filter_result in filter_hits.iter().flatten() {
-            let doc_set: rustc_hash::FxHashSet<u32> =
-                filter_result.iter().map(|h| h.doc_id).collect();
-            candidate_docs = Some(match candidate_docs {
-                None => doc_set,
-                Some(prev) => prev.intersection(&doc_set).copied().collect(),
-            });
+        // Execute `must` clauses and intersect into `candidate_docs` early so an
+        // empty intersection bails before running remaining clauses or scoring.
+        let mut must_hits: Vec<Option<Vec<ScoredHit>>> = Vec::with_capacity(bq.must.len());
+        for (i, q) in bq.must.iter().enumerate() {
+            if defer_must(i) {
+                must_hits.push(None);
+                continue;
+            }
+            if clauses_run & 63 == 0 && self.deadline_hit() {
+                return Ok(Vec::new());
+            }
+            clauses_run += 1;
+            let hits = self.execute(q, explain)?;
+            if hits.is_empty() {
+                return Ok(Vec::new());
+            }
+            match candidate_docs.as_mut() {
+                None => {
+                    candidate_docs = Some(hits.iter().map(|h| h.doc_id).collect());
+                }
+                Some(prev) => {
+                    let mut next = rustc_hash::FxHashSet::default();
+                    for h in &hits {
+                        if prev.contains(&h.doc_id) {
+                            next.insert(h.doc_id);
+                        }
+                    }
+                    if next.is_empty() {
+                        return Ok(Vec::new());
+                    }
+                    *prev = next;
+                }
+            }
+            must_hits.push(Some(hits));
         }
 
         // Deferred required predicates: test the admitted documents only.
         if let Some(c) = candidate_docs.as_mut() {
-            let deferred = bq
-                .must
-                .iter()
-                .zip(&must_hits)
-                .chain(bq.filter.iter().zip(&filter_hits));
-            for (q, hits) in deferred {
+            for (q, hits) in bq.must.iter().zip(&must_hits) {
                 if let (Query::Predicate(p), None) = (q, hits) {
                     c.retain(|d| p.predicate.matches(*d));
                 }
             }
+            for &i in &filter_deferred_indices {
+                if let Query::Predicate(p) = &bq.filter[i] {
+                    c.retain(|d| p.predicate.matches(*d));
+                }
+            }
+            if c.is_empty() {
+                return Ok(Vec::new());
+            }
         }
 
-        // `must` scores, summed per document in clause order (a deferred
-        // predicate adds its constant to every admitted document).
+        // Execute `should` and `must_not` clauses only if required clauses left
+        // candidates (or there were no required clauses).
+        let mut should_hits: Vec<Option<Vec<ScoredHit>>> = Vec::with_capacity(bq.should.len());
+        for (i, q) in bq.should.iter().enumerate() {
+            if defer_should(i) {
+                should_hits.push(None);
+                continue;
+            }
+            if clauses_run & 63 == 0 && self.deadline_hit() {
+                break;
+            }
+            clauses_run += 1;
+            should_hits.push(Some(self.execute(q, explain)?));
+        }
+
+        let mut must_not_docs: rustc_hash::FxHashSet<u32> = rustc_hash::FxHashSet::default();
+        let mut must_not_preds: Vec<&PredicateQuery> = Vec::new();
+        for (i, q) in bq.must_not.iter().enumerate() {
+            if defer_must_not(i) {
+                if let Query::Predicate(p) = q {
+                    must_not_preds.push(p);
+                }
+                continue;
+            }
+            if clauses_run & 63 == 0 && self.deadline_hit() {
+                return Ok(Vec::new());
+            }
+            clauses_run += 1;
+            match q {
+                Query::Term(tq) if !explain => {
+                    self.scan_term_doc_ids(tq, |d| {
+                        must_not_docs.insert(d);
+                    });
+                }
+                _ => {
+                    for h in self.execute(q, explain)? {
+                        must_not_docs.insert(h.doc_id);
+                    }
+                }
+            }
+        }
+
+        let mut score_map: rustc_hash::FxHashMap<u32, f32> = rustc_hash::FxHashMap::default();
+
+        // `must` scores, summed per document in clause order (only for surviving
+        // required candidates; a deferred predicate adds its constant to each).
         for (q, hits) in bq.must.iter().zip(&must_hits) {
             match (q, hits) {
                 (_, Some(must_result)) => {
                     for hit in must_result {
+                        if candidate_docs
+                            .as_ref()
+                            .is_some_and(|c| !c.contains(&hit.doc_id))
+                        {
+                            continue;
+                        }
                         *score_map.entry(hit.doc_id).or_insert(0.0) += hit.score;
                     }
                 }
@@ -1752,10 +1897,45 @@ impl FtsSearcher {
     /// score = max(sub scores) + tie_breaker × Σ(other matching sub scores),
     /// all multiplied by the query boost.
     fn execute_dis_max(&self, dq: &DisMaxQuery, explain: bool) -> Result<Vec<ScoredHit>> {
+        if dq.queries.is_empty() {
+            return Ok(Vec::new());
+        }
+        // Fast path for `tie_breaker == 0.0` (the ES default for `multi_match`
+        // `best_fields`): track `max` alone in a single `FxHashMap<u32, f32>`.
+        if dq.tie_breaker == 0.0 {
+            let mut acc: rustc_hash::FxHashMap<u32, f32> = rustc_hash::FxHashMap::default();
+            for (idx, sub) in dq.queries.iter().enumerate() {
+                let sub_hits = self.execute(sub, explain)?;
+                if idx == 0 {
+                    acc.reserve(sub_hits.len());
+                }
+                for hit in sub_hits {
+                    acc.entry(hit.doc_id)
+                        .and_modify(|m| {
+                            if hit.score > *m {
+                                *m = hit.score;
+                            }
+                        })
+                        .or_insert(hit.score);
+                }
+            }
+            return Ok(acc
+                .into_iter()
+                .map(|(doc_id, max)| ScoredHit {
+                    doc_id,
+                    score: max * dq.boost,
+                    explanation: None,
+                })
+                .collect());
+        }
         // Per-doc (max, sum) accumulator over sub-query scores.
-        let mut acc: std::collections::HashMap<u32, (f32, f32)> = std::collections::HashMap::new();
-        for sub in &dq.queries {
-            for hit in self.execute(sub, explain)? {
+        let mut acc: rustc_hash::FxHashMap<u32, (f32, f32)> = rustc_hash::FxHashMap::default();
+        for (idx, sub) in dq.queries.iter().enumerate() {
+            let sub_hits = self.execute(sub, explain)?;
+            if idx == 0 {
+                acc.reserve(sub_hits.len());
+            }
+            for hit in sub_hits {
                 let e = acc.entry(hit.doc_id).or_insert((f32::NEG_INFINITY, 0.0));
                 if hit.score > e.0 {
                     e.0 = hit.score;
