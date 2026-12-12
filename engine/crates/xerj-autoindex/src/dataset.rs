@@ -158,7 +158,7 @@ fn jaccard(a: &HashSet<&str>, b: &HashSet<&str>) -> f64 {
 /// tabular by nature, logs/jsonl are collections by nature, and sql groups
 /// carry a real table schema.
 pub(crate) fn demotable_family(f: Family) -> bool {
-    matches!(f, Family::Json | Family::Yaml | Family::Xml)
+    matches!(f, Family::Json | Family::Yaml | Family::Toml | Family::Xml)
 }
 
 /// May a data cluster of this family fold into the document dataset by size
@@ -169,7 +169,10 @@ pub(crate) fn demotable_family(f: Family) -> bool {
 /// nature, and workbooks, SQLite and SQL carry real table schemas: they
 /// stay datasets.
 pub(crate) fn foldable_family(f: Family) -> bool {
-    matches!(f, Family::Json | Family::Yaml | Family::Xml | Family::Html)
+    matches!(
+        f,
+        Family::Json | Family::Yaml | Family::Toml | Family::Xml | Family::Html
+    )
 }
 
 /// May a data cluster of this family merge, past [`MAX_DATASETS_PER_RUN`],

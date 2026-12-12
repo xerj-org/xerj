@@ -16,6 +16,9 @@ pub enum Family {
     Xml,
     Html,
     Yaml,
+    /// TOML configuration / project manifest (`Cargo.toml`, `pyproject.toml`,
+    /// `rust-toolchain.toml`, `fly.toml`, `wrangler.toml`, …).
+    Toml,
     TxtProse,
     TxtLines,
     Pdf,
@@ -89,6 +92,7 @@ impl Family {
             Family::Xml => "xml",
             Family::Html => "html",
             Family::Yaml => "yaml",
+            Family::Toml => "toml",
             Family::TxtProse => "txt-prose",
             Family::TxtLines => "txt-lines",
             Family::Pdf => "pdf",
@@ -465,18 +469,25 @@ fn sniff_bytes(
         }
     }
 
-    // 2c. Source code: a known code extension whose content is text. We only
-    // reach here after the binary guards above, so a text `.py`/`.rs`/`.go`/…
-    // routes to the tree-sitter AST extractor (crate::extract::code). Extension
-    // is the right signal — code vs prose is not reliably content-sniffable.
-    if let Some(ext) = logical_path.extension().and_then(|e| e.to_str()) {
-        // #2732: a Vue/Svelte component opens with `<template>` or `<script>`
-        // and used to fall to the XML branch below, whose extractor junked it.
-        if crate::extract::code::is_code_ext(ext) || crate::extract::code::is_component_ext(ext) {
-            let mut s = mk(Family::Code);
-            s.encoding = encoding;
-            return Ok(s);
-        }
+    // 2c. Source code: a known code extension (or special build/container
+    // filename) whose content is text. We only reach here after the binary
+    // guards above, so a text `.py`/`.rs`/`.go`/… or `Dockerfile`/`Makefile`/…
+    // routes to the code extractor (crate::extract::code). Extension/name is
+    // the right signal — code vs prose is not reliably content-sniffable.
+    if is_special_code_filename(logical_path)
+        || logical_path
+            .extension()
+            .and_then(|e| e.to_str())
+            .is_some_and(|ext| {
+                // #2732: a Vue/Svelte component opens with `<template>` or `<script>`
+                // and used to fall to the XML branch below, whose extractor junked it.
+                crate::extract::code::is_code_ext(ext)
+                    || crate::extract::code::is_component_ext(ext)
+            })
+    {
+        let mut s = mk(Family::Code);
+        s.encoding = encoding;
+        return Ok(s);
     }
 
     // 3. Text heuristics — complete lines only (last line may be truncated).
@@ -489,6 +500,15 @@ fn sniff_bytes(
         .copied()
         .filter(|l| !l.trim().is_empty())
         .collect();
+
+    // 2d. Valid TOML (`Cargo.toml`, `pyproject.toml`, `rust-toolchain.toml`,
+    // `fly.toml`, `wrangler.toml`, …). Checked before `classify_text` so a
+    // TOML file with many commas in feature arrays is never misread as CSV.
+    if is_toml_filename(logical_path) && looks_like_toml(&text, &nonblank, prefix.len() == PREFIX) {
+        let mut s = mk(Family::Toml);
+        s.encoding = encoding;
+        return Ok(s);
+    }
 
     let md_named = logical_path
         .extension()
@@ -516,6 +536,17 @@ fn sniff_bytes(
         if has_md_structure {
             out.family = Family::TxtProse;
             out.csv = None;
+        }
+    }
+    // Technical documentation formats (`.rst`, `.adoc`, `.asciidoc`, `.org`,
+    // `.tex`) carrying section headings stay `TxtProse` — never bulk
+    // `txt-lines` or CSV — so heading-aware section extraction runs on them.
+    if matches!(out.family, Family::TxtLines | Family::Csv) {
+        if let Some(kind) = tech_doc_ext(logical_path) {
+            if has_tech_doc_headings(kind, &lines) {
+                out.family = Family::TxtProse;
+                out.csv = None;
+            }
         }
     }
     // #2337: `.sql` is not a tree-sitter extension. Claiming it before this
@@ -559,14 +590,179 @@ fn markup_template_family(path: &Path, nonblank: &[&str]) -> Option<Family> {
     }
 }
 
-/// `.sql`, or a gzipped `.sql.gz`. Case-insensitive. The dump-vs-source
-/// decision is content; this only says the name is SQL.
+/// `.sql` and common SQL dialect extensions (`.pgsql`, `.psql`, `.plsql`,
+/// `.tsql`, `.ddl`, `.dml`, `.cql`), or their gzipped `.gz` forms.
+/// Case-insensitive. The dump-vs-source decision is content; this only says
+/// the name is SQL.
 pub(crate) fn is_sql_filename(path: &Path) -> bool {
     let Some(name) = path.file_name().and_then(|n| n.to_str()) else {
         return false;
     };
-    let name = name.as_bytes();
-    ends_with_ascii_ignore(name, b".sql") || ends_with_ascii_ignore(name, b".sql.gz")
+    let bytes = name.as_bytes();
+    let trimmed = if ends_with_ascii_ignore(bytes, b".gz") {
+        &bytes[..bytes.len() - 3]
+    } else {
+        bytes
+    };
+    const SQL_EXTS: &[&[u8]] = &[
+        b".sql", b".pgsql", b".psql", b".plsql", b".tsql", b".ddl", b".dml", b".cql",
+    ];
+    SQL_EXTS
+        .iter()
+        .any(|ext| ends_with_ascii_ignore(trimmed, ext))
+}
+
+/// Extensionless or special build/container filenames that are source code when
+/// their content is text. Checked only after binary guards in `sniff_bytes`.
+pub(crate) fn is_special_code_filename(path: &Path) -> bool {
+    let Some(name) = path.file_name().and_then(|n| n.to_str()) else {
+        return false;
+    };
+    if matches!(
+        name,
+        "BUILD" | "BUILD.bazel" | "WORKSPACE" | "WORKSPACE.bazel"
+    ) {
+        return true;
+    }
+    let lower = name.to_ascii_lowercase();
+    if matches!(
+        lower.as_str(),
+        "dockerfile" | "containerfile" | "makefile" | "gnumakefile" | "justfile" | "cmakelists.txt"
+    ) {
+        return true;
+    }
+    for prefix in ["dockerfile.", "containerfile."] {
+        if let Some(suffix) = lower.strip_prefix(prefix) {
+            if !suffix.is_empty()
+                && !matches!(suffix, "md" | "markdown" | "rst" | "adoc" | "org" | "tex")
+            {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+fn is_toml_filename(path: &Path) -> bool {
+    let Some(name) = path.file_name().and_then(|n| n.to_str()) else {
+        return false;
+    };
+    let bytes = name.as_bytes();
+    ends_with_ascii_ignore(bytes, b".toml") || ends_with_ascii_ignore(bytes, b".toml.gz")
+}
+
+/// Content validation for `.toml` files.
+///
+/// When the whole file fits in the sniff prefix (`!truncated`), require a full
+/// `toml::Table` parse so misnamed prose/JSON/binary text falls through cleanly.
+/// When the file was truncated at the 8 KiB prefix boundary, accept either a
+/// valid parse or clear TOML structure (`[table]` headers / `key = value` lines).
+fn looks_like_toml(text: &str, nonblank: &[&str], truncated: bool) -> bool {
+    let clean = text.strip_prefix('\u{feff}').unwrap_or(text);
+    if clean.trim().is_empty() {
+        return false;
+    }
+    if toml::from_str::<toml::Table>(clean).is_ok() {
+        return true;
+    }
+    if !truncated {
+        return false;
+    }
+    let mut table_headers = 0usize;
+    let mut assignments = 0usize;
+    for line in nonblank {
+        let t = line.trim();
+        if t.starts_with('#') {
+            continue;
+        }
+        if t.starts_with('[') && t.ends_with(']') && t.len() >= 3 {
+            table_headers += 1;
+        } else if let Some((k, v)) = t.split_once('=') {
+            let k = k.trim();
+            if !k.is_empty()
+                && !v.trim().is_empty()
+                && k.chars()
+                    .all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '.' | '"' | '\''))
+            {
+                assignments += 1;
+            }
+        }
+    }
+    assignments >= 2 || (table_headers >= 1 && assignments >= 1)
+}
+
+fn tech_doc_ext(path: &Path) -> Option<&'static str> {
+    let name = path.file_name()?.to_str()?.to_ascii_lowercase();
+    let name = name.strip_suffix(".gz").unwrap_or(&name);
+    let (_, ext) = name.rsplit_once('.')?;
+    match ext {
+        "rst" => Some("rst"),
+        "adoc" | "asciidoc" => Some("adoc"),
+        "org" => Some("org"),
+        "tex" => Some("tex"),
+        _ => None,
+    }
+}
+
+fn is_rst_adornment_line(line: &str) -> bool {
+    let t = line.trim_end();
+    if t.len() < 3 || t.starts_with([' ', '\t']) {
+        return false;
+    }
+    let mut chars = t.chars();
+    let Some(first) = chars.next() else {
+        return false;
+    };
+    matches!(
+        first,
+        '=' | '-' | '~' | '^' | '"' | '+' | '#' | '*' | '`' | '\'' | ':' | '.' | '_'
+    ) && chars.all(|c| c == first)
+}
+
+fn has_tech_doc_headings(kind: &str, lines: &[&str]) -> bool {
+    match kind {
+        "rst" => lines.windows(2).any(|w| {
+            let title = w[0].trim();
+            !title.is_empty()
+                && !w[0].starts_with([' ', '\t'])
+                && !title.starts_with(".. ")
+                && !is_rst_adornment_line(w[0])
+                && is_rst_adornment_line(w[1])
+                && w[1].trim_end().len() + 2 >= title.chars().count()
+        }),
+        "adoc" => lines.iter().any(|l| {
+            let level = l.bytes().take_while(|&b| b == b'=').count();
+            (1..=6).contains(&level)
+                && l[level..].starts_with([' ', '\t'])
+                && !l[level..].trim().is_empty()
+        }),
+        "org" => lines.iter().any(|l| {
+            let level = l.bytes().take_while(|&b| b == b'*').count();
+            (1..=6).contains(&level)
+                && l[level..].starts_with([' ', '\t'])
+                && !l[level..].trim().is_empty()
+        }),
+        "tex" => lines.iter().any(|l| {
+            let t = l.trim_start();
+            !t.starts_with('%')
+                && [
+                    "\\part",
+                    "\\chapter",
+                    "\\section",
+                    "\\subsection",
+                    "\\subsubsection",
+                    "\\paragraph",
+                ]
+                .iter()
+                .any(|cmd| {
+                    t.strip_prefix(cmd).is_some_and(|rest| {
+                        let rest = rest.strip_prefix('*').unwrap_or(rest);
+                        rest.starts_with('{') || rest.starts_with('[')
+                    })
+                })
+        }),
+        _ => false,
+    }
 }
 
 fn ends_with_ascii_ignore(name: &[u8], suffix: &[u8]) -> bool {
@@ -6089,5 +6285,95 @@ mod template_sniff_tests {
         assert_eq!(family(svg, "logo.svg"), Family::Xml);
         let xhtml = "<?xml version=\"1.0\"?>\n<html xmlns=\"http://www.w3.org/1999/xhtml\">\n<body><p>x</p></body>\n</html>\n";
         assert_eq!(family(xhtml, "page.xhtml"), Family::Html);
+    }
+
+    #[test]
+    fn multi_dialect_sql_files_distinguish_schema_from_dump() {
+        let ddl = "CREATE TABLE orders (\n  id BIGINT PRIMARY KEY,\n  total NUMERIC NOT NULL\n);\n";
+        let dump = "CREATE TABLE orders (id INT);\nINSERT INTO orders VALUES (1);\n";
+        for ext in [
+            "sql", "pgsql", "psql", "plsql", "tsql", "ddl", "dml", "cql", "PGSQL",
+        ] {
+            assert_eq!(
+                family(ddl, &format!("schema.{ext}")),
+                Family::Code,
+                "DDL .{ext} must classify as Code"
+            );
+            assert_eq!(
+                family(dump, &format!("backup.{ext}")),
+                Family::SqlDump,
+                "Dump .{ext} must stay SqlDump"
+            );
+            assert!(is_sql_filename(Path::new(&format!("backup.{ext}.gz"))));
+        }
+    }
+
+    #[test]
+    fn extensionless_build_and_container_files_classify_as_code_when_text() {
+        let text = "FROM rust:1.84-slim\nWORKDIR /app\nRUN cargo build --release\n";
+        for name in [
+            "Dockerfile",
+            "Dockerfile.prod",
+            "Dockerfile.alpine",
+            "Containerfile",
+            "Makefile",
+            "GNUmakefile",
+            "Justfile",
+            "justfile",
+            "CMakeLists.txt",
+            "BUILD",
+            "BUILD.bazel",
+            "WORKSPACE",
+            "WORKSPACE.bazel",
+        ] {
+            assert_eq!(
+                family(text, name),
+                Family::Code,
+                "{name} must classify as Code when text"
+            );
+        }
+        // Binary payload with a special code filename must stay Binary.
+        let dir = tempfile::tempdir().unwrap();
+        let elf = dir.path().join("Makefile");
+        std::fs::write(
+            &elf,
+            b"\x7fELF\x02\x01\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00",
+        )
+        .unwrap();
+        assert_eq!(sniff(&elf).unwrap().family, Family::Binary);
+    }
+
+    #[test]
+    fn valid_toml_manifests_classify_as_toml_and_invalid_falls_through() {
+        let cargo = "[package]\nname = \"demo\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n\
+                     [dependencies]\nserde = { version = \"1\", features = [\"a\", \"b\", \"c\"] }\n";
+        for name in [
+            "Cargo.toml",
+            "pyproject.toml",
+            "rust-toolchain.toml",
+            "fly.toml",
+            "wrangler.toml",
+        ] {
+            assert_eq!(family(cargo, name), Family::Toml, "{name} must be Toml");
+        }
+        // Misnamed plain prose in a `.toml` file does not parse as TOML and falls through.
+        let prose = "This is not a valid TOML file at all.\nJust some ordinary prose lines.\n";
+        assert_ne!(family(prose, "notes.toml"), Family::Toml);
+    }
+
+    #[test]
+    fn technical_docs_with_headings_stay_txt_prose() {
+        let rst = "Title\n=====\n\nShort line.\n\nSection\n-------\n\nMore text.\n";
+        assert_eq!(family(rst, "guide.rst"), Family::TxtProse);
+
+        let adoc = "= Guide\n\n== Install\n\nRun make.\n\n=== Linux\n\nUse curl.\n";
+        assert_eq!(family(adoc, "guide.adoc"), Family::TxtProse);
+        assert_eq!(family(adoc, "guide.asciidoc"), Family::TxtProse);
+
+        let org = "* Architecture\nShort note.\n** Storage\na,b,c\nd,e,f\n";
+        assert_eq!(family(org, "design.org"), Family::TxtProse);
+
+        let tex = "\\chapter{Intro}\nShort.\n\\section{Design}\nDetails.\n\\subsection{API}\nOk.\n";
+        assert_eq!(family(tex, "paper.tex"), Family::TxtProse);
     }
 }

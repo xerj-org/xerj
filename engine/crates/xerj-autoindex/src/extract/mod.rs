@@ -25,6 +25,7 @@ pub(crate) mod rlimit;
 pub mod sqldump;
 pub mod sqlite_x;
 pub mod sqlsrc;
+pub mod toml_x;
 pub mod txt;
 pub mod unity;
 pub mod xls;
@@ -468,7 +469,10 @@ pub fn extract(
         Family::Xml => xml_x::extract(path, sn.gzip, sink),
         Family::Html => html::extract(path, sn.gzip, sink),
         Family::Yaml => yaml_x::extract(path, sn.gzip, sink),
-        Family::TxtProse => txt::extract_prose(path, sn.gzip, txt::is_skill_file(logical), sink),
+        Family::Toml => toml_x::extract(path, logical, sn.gzip, sink),
+        Family::TxtProse => {
+            txt::extract_prose_with_name(path, logical, sn.gzip, txt::is_skill_file(logical), sink)
+        }
         Family::TxtLines => txt::extract_lines(
             path,
             sn.gzip,
@@ -534,7 +538,16 @@ pub fn extract(
             }
             Ok(stats)
         }
-        Family::Code => code::extract(path, sn, sink),
+        Family::Code => {
+            let stats = code::extract(path, sn, sink)?;
+            if stats.records == 0
+                && stats.refusal.is_none()
+                && crate::sniff::is_special_code_filename(logical)
+            {
+                return extract_as_document_with_name(path, logical, sn.gzip, sink);
+            }
+            Ok(stats)
+        }
         Family::UnityYaml => unity::extract_unity(path, sn.gzip, limit_bytes, sink),
         Family::UnityMeta => unity::extract_meta(path, sn.gzip, sink),
         Family::Bvh => bvh::extract(path, sn.gzip, sink),
@@ -2481,5 +2494,63 @@ mod phrase_skip_tests {
             text.contains("wait_for_register"),
             "a stub must stay indexed for xerj def: {text}"
         );
+    }
+
+    #[test]
+    fn special_build_files_toml_and_tech_docs_dispatch_cleanly_end_to_end() {
+        let dir = tempfile::tempdir().unwrap();
+
+        // 1. Extensionless build/container file sniffed as Code must never junk.
+        let df_path = dir.path().join("Dockerfile");
+        std::fs::write(&df_path, "FROM rust:1.84-slim\nRUN cargo build\n").unwrap();
+        let sn = crate::sniff::sniff(&df_path).unwrap();
+        assert_eq!(sn.family, Family::Code);
+        let mut recs = Vec::new();
+        let stats = extract(&df_path, &sn, None, &mut |r| {
+            recs.push(r);
+            true
+        })
+        .unwrap();
+        assert!(stats.records >= 1 && stats.junk == 0, "{stats:?}");
+        assert!(recs[0].fields["body"]
+            .as_str()
+            .unwrap()
+            .contains("FROM rust:1.84-slim"));
+
+        // 2. Cargo.toml sniffed as Toml routes to toml_x.
+        let toml_path = dir.path().join("Cargo.toml");
+        std::fs::write(
+            &toml_path,
+            "[package]\nname = \"demo\"\nversion = \"1.0.0\"\nedition = \"2021\"\n",
+        )
+        .unwrap();
+        let sn = crate::sniff::sniff(&toml_path).unwrap();
+        assert_eq!(sn.family, Family::Toml);
+        let mut recs = Vec::new();
+        let stats = extract(&toml_path, &sn, None, &mut |r| {
+            recs.push(r);
+            true
+        })
+        .unwrap();
+        assert_eq!(stats.records, 1);
+        assert_eq!(recs[0].fields["name"], "demo");
+
+        // 3. Technical doc (.rst) sniffed as TxtProse splits by headings.
+        let rst_path = dir.path().join("guide.rst");
+        std::fs::write(
+            &rst_path,
+            "Overview\n========\n\nIntro.\n\nDetails\n-------\n\nBody.\n",
+        )
+        .unwrap();
+        let sn = crate::sniff::sniff(&rst_path).unwrap();
+        assert_eq!(sn.family, Family::TxtProse);
+        let mut recs = Vec::new();
+        let stats = extract(&rst_path, &sn, None, &mut |r| {
+            recs.push(r);
+            true
+        })
+        .unwrap();
+        assert_eq!(stats.records, 2);
+        assert_eq!(recs[1].fields["title"], "Overview / Details");
     }
 }

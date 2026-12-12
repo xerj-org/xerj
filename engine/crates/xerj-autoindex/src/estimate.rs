@@ -117,6 +117,7 @@ pub fn exact_scan_bytes(
         Family::Json
         | Family::Html
         | Family::Yaml
+        | Family::Toml
         | Family::TxtProse
         | Family::Code
         | Family::Docx
@@ -682,6 +683,7 @@ mod tests {
             Family::Json,
             Family::Html,
             Family::Yaml,
+            Family::Toml,
             Family::TxtProse,
             Family::Code,
             Family::Docx,
@@ -772,6 +774,7 @@ mod tests {
             Family::Xml,
             Family::Html,
             Family::Yaml,
+            Family::Toml,
             Family::TxtProse,
             Family::TxtLines,
             Family::Pdf,

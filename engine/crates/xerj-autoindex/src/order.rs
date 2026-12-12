@@ -201,7 +201,7 @@ pub fn band(rel: &str, family: Family) -> Band {
         | Family::Man
         | Family::Eml
         | Family::Mbox => Band::SourceAndDocs,
-        Family::Yaml | Family::Json | Family::Xml => Band::Config,
+        Family::Yaml | Family::Toml | Family::Json | Family::Xml => Band::Config,
         Family::Csv
         | Family::Jsonl
         | Family::Sqlite
@@ -243,7 +243,7 @@ pub fn band_from_family_str(rel: &str, family: &str) -> Band {
         // because its family list was written by hand and omitted `Eml` too.
         "code" | "txt-prose" | "html" | "pdf" | "docx" | "doc" | "pptx" | "epub" | "ipynb"
         | "man" | "unity" | "eml" | "mbox" => Band::SourceAndDocs,
-        "yaml" | "json" | "xml" | "unity-meta" => Band::Config,
+        "yaml" | "toml" | "json" | "xml" | "unity-meta" => Band::Config,
         "csv" | "jsonl" | "sqlite" | "sqldump" | "xlsx" | "xls" | "bvh" => Band::Data,
         // Pre-existing drift, caught by
         // `estimate::tests::the_two_band_functions_agree_for_every_family`:

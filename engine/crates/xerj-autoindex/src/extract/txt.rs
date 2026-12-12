@@ -51,6 +51,21 @@ const FRONTMATTER_MAX_BYTES: usize = 64 << 10;
 
 /// `skill`: the logical file is an agent skill's `SKILL.md` ([`is_skill_file`]).
 pub fn extract_prose(path: &Path, gzip: bool, skill: bool, sink: Sink) -> Result<ExtractStats> {
+    extract_prose_with_name(path, path, gzip, skill, sink)
+}
+
+/// [`extract_prose`], preserving the logical filename so technical
+/// documentation formats (`.rst`, `.adoc`/`.asciidoc`, `.org`, `.tex`) get
+/// heading-aware section splitting even when reading content-addressed
+/// snapshot blobs (#294). Markdown and plain-text files take the existing
+/// paragraph-sectioning path unchanged.
+pub fn extract_prose_with_name(
+    path: &Path,
+    logical: &Path,
+    gzip: bool,
+    skill: bool,
+    sink: Sink,
+) -> Result<ExtractStats> {
     let mut stats = ExtractStats::default();
     let Some(bytes) = super::read_whole(path, gzip, TXT_CAP)? else {
         stats.junk += 1;
@@ -63,10 +78,20 @@ pub fn extract_prose(path: &Path, gzip: bool, skill: bool, sink: Sink) -> Result
         .and_then(|c| c.name.clone())
         .or_else(|| prose_title(&text).map(|t| cap_title(&t)))
         .unwrap_or_else(|| {
-            path.file_stem()
+            logical
+                .file_stem()
                 .map(|s| s.to_string_lossy().to_string())
                 .unwrap_or_else(|| "untitled".into())
         });
+    let extra = card.map(|c| c.fields()).unwrap_or_default();
+
+    if let Some(markup) = doc_markup(logical) {
+        if let Some(sections) = split_markup_sections(&text, markup, &title) {
+            emit_markup_sections(sections, &extra, MAX_RECORDS_PER_FILE, sink, &mut stats);
+            return Ok(stats);
+        }
+    }
+
     // #1941: a prose section's record must carry the file line it starts on,
     // or a hit has no line to cite (`guide.md:1` for a passage at line 245).
     // `body` below is `text.trim()`, so shift by the newlines the trim removed.
@@ -75,7 +100,7 @@ pub fn extract_prose(path: &Path, gzip: bool, skill: bool, sink: Sink) -> Result
     emit_document_extra(
         &title,
         &[],
-        &card.map(|c| c.fields()).unwrap_or_default(),
+        &extra,
         text.trim(),
         Some(base_line),
         MAX_RECORDS_PER_FILE,
@@ -83,6 +108,452 @@ pub fn extract_prose(path: &Path, gzip: bool, skill: bool, sink: Sink) -> Result
         &mut stats,
     );
     Ok(stats)
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum DocMarkup {
+    Rst,
+    AsciiDoc,
+    Org,
+    Latex,
+}
+
+fn doc_markup(logical: &Path) -> Option<DocMarkup> {
+    let name = logical.file_name()?.to_str()?.to_ascii_lowercase();
+    let name = name.strip_suffix(".gz").unwrap_or(&name);
+    let (_, ext) = name.rsplit_once('.')?;
+    match ext {
+        "rst" => Some(DocMarkup::Rst),
+        "adoc" | "asciidoc" => Some(DocMarkup::AsciiDoc),
+        "org" => Some(DocMarkup::Org),
+        "tex" => Some(DocMarkup::Latex),
+        _ => None,
+    }
+}
+
+struct MarkupSection {
+    title: String,
+    headings: Vec<String>,
+    body: String,
+    start_line: u64,
+    end_line: u64,
+}
+
+struct DetectedHeading {
+    /// 0-based index of the first line belonging to this heading.
+    start_idx: usize,
+    level: usize,
+    text: String,
+}
+
+fn is_rst_adornment(line: &str) -> Option<char> {
+    let t = line.trim_end();
+    if t.len() < 3 || t.starts_with([' ', '\t']) {
+        return None;
+    }
+    let mut chars = t.chars();
+    let first = chars.next()?;
+    let valid = matches!(
+        first,
+        '=' | '-' | '~' | '^' | '"' | '+' | '#' | '*' | '`' | '\'' | ':' | '.' | '_'
+    );
+    (valid && chars.all(|c| c == first)).then_some(first)
+}
+
+fn detect_rst_headings(lines: &[&str]) -> Vec<DetectedHeading> {
+    let mut out = Vec::new();
+    let mut styles: Vec<(char, bool)> = Vec::new();
+    let mut level_for = |style: (char, bool)| -> usize {
+        if let Some(pos) = styles.iter().position(|&s| s == style) {
+            pos + 1
+        } else {
+            styles.push(style);
+            styles.len()
+        }
+    };
+    let mut i = 0usize;
+    while i < lines.len() {
+        // Overline + title + underline.
+        if i + 2 < lines.len() {
+            if let (Some(top), Some(bot)) =
+                (is_rst_adornment(lines[i]), is_rst_adornment(lines[i + 2]))
+            {
+                let title = lines[i + 1].trim();
+                if top == bot
+                    && !title.is_empty()
+                    && is_rst_adornment(lines[i + 1]).is_none()
+                    && lines[i + 2].trim_end().len() + 2 >= title.chars().count()
+                {
+                    let level = level_for((top, true));
+                    out.push(DetectedHeading {
+                        start_idx: i,
+                        level,
+                        text: cap_title(title),
+                    });
+                    i += 3;
+                    continue;
+                }
+            }
+        }
+        // Title + underline.
+        if i + 1 < lines.len() {
+            let line = lines[i];
+            let title = line.trim();
+            if !title.is_empty()
+                && !line.starts_with([' ', '\t'])
+                && !title.starts_with(".. ")
+                && is_rst_adornment(line).is_none()
+            {
+                if let Some(ch) = is_rst_adornment(lines[i + 1]) {
+                    if lines[i + 1].trim_end().len() + 2 >= title.chars().count() {
+                        let level = level_for((ch, false));
+                        out.push(DetectedHeading {
+                            start_idx: i,
+                            level,
+                            text: cap_title(title),
+                        });
+                        i += 2;
+                        continue;
+                    }
+                }
+            }
+        }
+        i += 1;
+    }
+    out
+}
+
+fn detect_asciidoc_headings(lines: &[&str]) -> Vec<DetectedHeading> {
+    let mut out = Vec::new();
+    let mut fence: Option<&'static str> = None;
+    for (i, &line) in lines.iter().enumerate() {
+        let t = line.trim_end();
+        for marker in ["----", "....", "```"] {
+            if t == marker || (marker == "```" && t.starts_with(marker)) {
+                match fence {
+                    None => fence = Some(marker),
+                    Some(open) if open == marker => fence = None,
+                    Some(_) => {}
+                }
+                break;
+            }
+        }
+        if fence.is_some() {
+            continue;
+        }
+        let level = line.bytes().take_while(|&b| b == b'=').count();
+        if !(1..=6).contains(&level) {
+            continue;
+        }
+        let rest = &line[level..];
+        if !rest.starts_with([' ', '\t']) {
+            continue;
+        }
+        let mut text = rest.trim();
+        // Strip optional symmetric trailing `===`.
+        if let Some(stripped) = text.strip_suffix(&"=".repeat(level)) {
+            if stripped.ends_with([' ', '\t']) {
+                text = stripped.trim();
+            }
+        }
+        if !text.is_empty() {
+            out.push(DetectedHeading {
+                start_idx: i,
+                level,
+                text: cap_title(text),
+            });
+        }
+    }
+    out
+}
+
+fn detect_org_headings(lines: &[&str]) -> Vec<DetectedHeading> {
+    let mut out = Vec::new();
+    let mut in_block = false;
+    for (i, &line) in lines.iter().enumerate() {
+        let lower = line.trim().to_ascii_lowercase();
+        if lower.starts_with("#+begin_src") || lower.starts_with("#+begin_example") {
+            in_block = true;
+            continue;
+        }
+        if lower.starts_with("#+end_src") || lower.starts_with("#+end_example") {
+            in_block = false;
+            continue;
+        }
+        if in_block {
+            continue;
+        }
+        let level = line.bytes().take_while(|&b| b == b'*').count();
+        if !(1..=6).contains(&level) {
+            continue;
+        }
+        let rest = &line[level..];
+        if !rest.starts_with([' ', '\t']) {
+            continue;
+        }
+        let text = rest.trim();
+        if !text.is_empty() {
+            out.push(DetectedHeading {
+                start_idx: i,
+                level,
+                text: cap_title(text),
+            });
+        }
+    }
+    out
+}
+
+fn parse_latex_heading(line: &str) -> Option<(usize, String)> {
+    let t = line.trim_start();
+    if t.starts_with('%') {
+        return None;
+    }
+    const CMDS: &[(&str, usize)] = &[
+        ("\\part", 1),
+        ("\\chapter", 2),
+        ("\\section", 3),
+        ("\\subsection", 4),
+        ("\\subsubsection", 5),
+        ("\\paragraph", 6),
+    ];
+    for &(cmd, level) in CMDS {
+        let Some(mut rest) = t.strip_prefix(cmd) else {
+            continue;
+        };
+        if let Some(after_star) = rest.strip_prefix('*') {
+            rest = after_star;
+        }
+        rest = rest.trim_start();
+        // Skip optional short title `[...]`.
+        if rest.starts_with('[') {
+            let mut depth = 0usize;
+            let mut end = None;
+            for (idx, ch) in rest.char_indices() {
+                match ch {
+                    '[' => depth += 1,
+                    ']' => {
+                        depth = depth.saturating_sub(1);
+                        if depth == 0 {
+                            end = Some(idx + 1);
+                            break;
+                        }
+                    }
+                    _ => {}
+                }
+            }
+            rest = rest[end?..].trim_start();
+        }
+        if !rest.starts_with('{') {
+            continue;
+        }
+        let mut depth = 0usize;
+        let mut close = None;
+        for (idx, ch) in rest.char_indices() {
+            match ch {
+                '{' => depth += 1,
+                '}' => {
+                    depth = depth.saturating_sub(1);
+                    if depth == 0 {
+                        close = Some(idx);
+                        break;
+                    }
+                }
+                _ => {}
+            }
+        }
+        let close = close?;
+        let inner = rest[1..close].trim();
+        if !inner.is_empty() {
+            return Some((level, cap_title(inner)));
+        }
+    }
+    None
+}
+
+fn detect_latex_headings(lines: &[&str]) -> Vec<DetectedHeading> {
+    let mut out = Vec::new();
+    let mut in_verbatim = false;
+    for (i, &line) in lines.iter().enumerate() {
+        let t = line.trim();
+        if t.contains("\\begin{verbatim}") || t.contains("\\begin{lstlisting}") {
+            in_verbatim = true;
+            continue;
+        }
+        if t.contains("\\end{verbatim}") || t.contains("\\end{lstlisting}") {
+            in_verbatim = false;
+            continue;
+        }
+        if in_verbatim {
+            continue;
+        }
+        if let Some((level, text)) = parse_latex_heading(line) {
+            out.push(DetectedHeading {
+                start_idx: i,
+                level,
+                text,
+            });
+        }
+    }
+    out
+}
+
+/// Split a technical markup document (`.rst`, `.adoc`, `.org`, `.tex`) into
+/// heading-delimited sections carrying accurate 1-based `start_line`/`end_line`
+/// and hierarchical heading titles. Returns `None` when no headings are found.
+fn split_markup_sections(
+    text: &str,
+    markup: DocMarkup,
+    fallback_title: &str,
+) -> Option<Vec<MarkupSection>> {
+    let lines: Vec<&str> = text.lines().collect();
+    let headings = match markup {
+        DocMarkup::Rst => detect_rst_headings(&lines),
+        DocMarkup::AsciiDoc => detect_asciidoc_headings(&lines),
+        DocMarkup::Org => detect_org_headings(&lines),
+        DocMarkup::Latex => detect_latex_headings(&lines),
+    };
+    if headings.is_empty() {
+        return None;
+    }
+
+    let mut sections: Vec<MarkupSection> = Vec::new();
+    let trim_slice = |start: usize, end: usize| -> Option<(String, u64, u64)> {
+        let mut s = start;
+        while s < end && lines[s].trim().is_empty() {
+            s += 1;
+        }
+        let mut e = end;
+        while e > s && lines[e - 1].trim().is_empty() {
+            e -= 1;
+        }
+        if s >= e {
+            return None;
+        }
+        Some((lines[s..e].join("\n"), (s + 1) as u64, e as u64))
+    };
+
+    // Optional preamble before the first heading.
+    if headings[0].start_idx > 0 {
+        if let Some((body, start_line, end_line)) = trim_slice(0, headings[0].start_idx) {
+            let preamble_title = if markup == DocMarkup::Org {
+                lines[..headings[0].start_idx]
+                    .iter()
+                    .find_map(|l| {
+                        let t = l.trim();
+                        if t.len() >= 8 && t[..8].eq_ignore_ascii_case("#+title:") {
+                            let v = t[8..].trim();
+                            (!v.is_empty()).then(|| cap_title(v))
+                        } else {
+                            None
+                        }
+                    })
+                    .unwrap_or_else(|| fallback_title.to_string())
+            } else {
+                fallback_title.to_string()
+            };
+            sections.push(MarkupSection {
+                title: preamble_title,
+                headings: Vec::new(),
+                body,
+                start_line,
+                end_line,
+            });
+        }
+    }
+
+    let mut stack: Vec<(usize, String)> = Vec::new();
+    for (hi, h) in headings.iter().enumerate() {
+        let end = headings
+            .get(hi + 1)
+            .map(|next| next.start_idx)
+            .unwrap_or(lines.len());
+        stack.retain(|(lvl, _)| *lvl < h.level);
+        stack.push((h.level, h.text.clone()));
+        let trail: Vec<String> = stack.iter().map(|(_, t)| t.clone()).collect();
+        let title = cap_title(&trail.join(" / "));
+        if let Some((body, start_line, end_line)) = trim_slice(h.start_idx, end) {
+            sections.push(MarkupSection {
+                title,
+                headings: trail,
+                body,
+                start_line,
+                end_line,
+            });
+        }
+    }
+
+    (!sections.is_empty()).then_some(sections)
+}
+
+fn emit_markup_sections(
+    sections: Vec<MarkupSection>,
+    extra: &Map<String, Value>,
+    max_records: usize,
+    sink: Sink,
+    stats: &mut ExtractStats,
+) {
+    let mut expanded: Vec<(String, Vec<String>, String, u64, u64)> = Vec::new();
+    for sec in sections {
+        if sec.body.len() <= super::SECTION_CHARS {
+            expanded.push((
+                sec.title,
+                sec.headings,
+                sec.body,
+                sec.start_line,
+                sec.end_line,
+            ));
+            if expanded.len() > max_records {
+                break;
+            }
+        } else {
+            super::for_each_section_lined(&sec.body, &mut |sub, rel_line| {
+                let start_line = sec.start_line + rel_line - 1;
+                let span = sub.lines().count().max(1) as u64;
+                let end_line = start_line + span - 1;
+                expanded.push((
+                    sec.title.clone(),
+                    sec.headings.clone(),
+                    sub,
+                    start_line,
+                    end_line,
+                ));
+                expanded.len() <= max_records
+            });
+            if expanded.len() > max_records {
+                break;
+            }
+        }
+    }
+    if expanded.len() > max_records {
+        expanded.truncate(max_records);
+        stats.truncated = true;
+    }
+    let multi = expanded.len() > 1;
+    for (i, (title, headings, body, start_line, end_line)) in expanded.into_iter().enumerate() {
+        let mut fields = extra.clone();
+        fields.insert("title".into(), Value::String(title));
+        if !headings.is_empty() {
+            fields.insert(
+                "headings".into(),
+                Value::Array(headings.into_iter().map(Value::String).collect()),
+            );
+        }
+        if multi {
+            fields.insert("section".into(), Value::Number((i as u64).into()));
+        }
+        fields.insert("start_line".into(), Value::Number(start_line.into()));
+        fields.insert("end_line".into(), Value::Number(end_line.into()));
+        fields.insert("body".into(), Value::String(body));
+        stats.records += 1;
+        if !sink(RawRecord {
+            fields,
+            locator: format!("s{i}"),
+            group: None,
+            origin: FieldOrigin::Extractor,
+        }) {
+            return;
+        }
+    }
 }
 
 /// The title of a prose document: the first non-blank line, unless the text
@@ -1411,5 +1882,168 @@ mod chunk_tests {
             assert_eq!(records[0].fields["body"], text.trim());
             assert_eq!(records[0].fields["start_line"], 1);
         }
+    }
+
+    fn prose_named(logical: &str, text: &str) -> Vec<RawRecord> {
+        let dir = tempfile::tempdir().unwrap();
+        let blob = dir.path().join("blob");
+        std::fs::write(&blob, text).unwrap();
+        let mut records = Vec::new();
+        extract_prose_with_name(&blob, Path::new(logical), false, false, &mut |r| {
+            records.push(r);
+            true
+        })
+        .unwrap();
+        records
+    }
+
+    #[test]
+    fn rst_underline_and_overline_headings_split_into_titled_sections() {
+        let rst = "\
+==================
+Architecture Guide
+==================
+
+Overview of the retrieval stack.
+
+Storage Engine
+--------------
+
+WAL durability and segment layout.
+
+Compaction
+~~~~~~~~~~
+
+Tiered merge policy details.
+";
+        let recs = prose_named("docs/arch.rst", rst);
+        assert_eq!(recs.len(), 3);
+        assert_eq!(recs[0].fields["title"], "Architecture Guide");
+        assert_eq!(recs[0].fields["start_line"], 1);
+        assert_eq!(recs[0].fields["end_line"], 5);
+        assert!(recs[0].fields["body"]
+            .as_str()
+            .unwrap()
+            .contains("Overview of the retrieval stack."));
+
+        assert_eq!(
+            recs[1].fields["title"],
+            "Architecture Guide / Storage Engine"
+        );
+        assert_eq!(recs[1].fields["start_line"], 7);
+        assert_eq!(recs[1].fields["end_line"], 10);
+
+        assert_eq!(
+            recs[2].fields["title"],
+            "Architecture Guide / Storage Engine / Compaction"
+        );
+        assert_eq!(recs[2].fields["start_line"], 12);
+        assert_eq!(recs[2].fields["end_line"], 15);
+    }
+
+    #[test]
+    fn asciidoc_headings_split_sections_and_ignore_code_blocks() {
+        let adoc = "\
+= Getting Started
+:toc:
+
+Welcome to XERJ.
+
+== Installation
+
+----
+== not a heading inside listing block
+----
+
+Run the installer.
+
+=== Linux
+
+Use curl to install.
+";
+        let recs = prose_named("guide.adoc", adoc);
+        assert_eq!(recs.len(), 3);
+        assert_eq!(recs[0].fields["title"], "Getting Started");
+        assert_eq!(recs[0].fields["start_line"], 1);
+        assert_eq!(recs[1].fields["title"], "Getting Started / Installation");
+        assert_eq!(recs[1].fields["start_line"], 6);
+        assert!(recs[1].fields["body"]
+            .as_str()
+            .unwrap()
+            .contains("not a heading inside listing block"));
+        assert_eq!(
+            recs[2].fields["title"],
+            "Getting Started / Installation / Linux"
+        );
+        assert_eq!(recs[2].fields["start_line"], 14);
+
+        let recs2 = prose_named("guide.asciidoc", adoc);
+        assert_eq!(recs2.len(), 3);
+    }
+
+    #[test]
+    fn org_mode_headings_split_sections_and_ignore_src_blocks() {
+        let org = "\
+#+TITLE: System Design
+
+* Architecture
+Core components.
+
+#+BEGIN_SRC text
+* not a heading
+#+END_SRC
+
+** Indexer
+Inverted index details.
+
+*** BM25
+Scoring formula.
+";
+        let recs = prose_named("design.org", org);
+        assert_eq!(recs.len(), 4);
+        assert_eq!(recs[0].fields["title"], "System Design");
+        assert_eq!(recs[0].fields["start_line"], 1);
+        assert_eq!(recs[1].fields["title"], "Architecture");
+        assert_eq!(recs[1].fields["start_line"], 3);
+        assert_eq!(recs[2].fields["title"], "Architecture / Indexer");
+        assert_eq!(recs[2].fields["start_line"], 10);
+        assert_eq!(recs[3].fields["title"], "Architecture / Indexer / BM25");
+        assert_eq!(recs[3].fields["start_line"], 13);
+    }
+
+    #[test]
+    fn latex_headings_split_sections_and_ignore_comments_and_verbatim() {
+        let tex = "\
+\\documentclass{report}
+\\begin{document}
+\\chapter{Introduction}
+Intro text.
+% \\section{Commented Out}
+\\begin{verbatim}
+\\section{Inside Verbatim}
+\\end{verbatim}
+
+\\section[Arch]{Architecture Overview}
+System details.
+
+\\subsection{Vector \\texttt{HNSW}}
+Graph parameters.
+\\end{document}
+";
+        let recs = prose_named("paper.tex", tex);
+        assert_eq!(recs.len(), 4);
+        assert_eq!(recs[0].fields["start_line"], 1);
+        assert_eq!(recs[1].fields["title"], "Introduction");
+        assert_eq!(recs[1].fields["start_line"], 3);
+        assert_eq!(
+            recs[2].fields["title"],
+            "Introduction / Architecture Overview"
+        );
+        assert_eq!(recs[2].fields["start_line"], 10);
+        assert_eq!(
+            recs[3].fields["title"],
+            "Introduction / Architecture Overview / Vector \\texttt{HNSW}"
+        );
+        assert_eq!(recs[3].fields["start_line"], 13);
     }
 }
