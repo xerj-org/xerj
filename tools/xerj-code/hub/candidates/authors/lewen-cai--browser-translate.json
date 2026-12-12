@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on browser-extension, byok, chrome-extension queries this for how Lewen-Cai/browser-translate implements it: Open-source, privacy-first browser translation extension. Bring your own LLM key. Zero relay, zero telemetry (selected work: src/core, src/storage, src/entrypoints)",
+ "domain": "an agent working on browser-extension, byok, chrome-extension queries this for how Lewen-Cai/browser-translate implements it: Open-source browser extension that translates webpages and video subtitles. Use your own LLM key, a local model, or free services (selected work: src/core, src/storage, src/entrypoints)",
  "repos": [
   {
    "repo": "browser-translate",

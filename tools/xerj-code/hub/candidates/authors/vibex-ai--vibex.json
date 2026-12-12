@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "AI",
- "domain": "an agent working on acp, ade, agents queries this for how vibex-ai/vibex implements it: Your agents. Your workspace. Your control\u2014from prompt to commit, desktop to mobile. Works with Codex, Claude Code, OpenCode, Pi, Grok, DeepS (selected work: apps/desktop)",
+ "domain": "an agent working on acp, ade, agents queries this for how vibex-ai/vibex implements it: Your agents. Your workspace. Your control\u2014from prompt to commit, desktop to terminal to mobile. Works with Codex, Claude Code, OpenCode, Pi, (selected work: apps/desktop)",
  "repos": [
   {
    "repo": "vibex",
