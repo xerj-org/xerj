@@ -3604,6 +3604,276 @@ fn zigzag_varint_decode(cur: &mut Cursor<&[u8]>) -> Result<i64> {
     Ok(((result >> 1) as i64) ^ -((result & 1) as i64))
 }
 
+/// Fast SIMD-assisted brace-walk over a canonical stored JSON array
+/// (`[{"_id":...}, {"_id":...}, ...]`), returning `(start, end)` byte offsets
+/// for each top-level document object. Uses `memchr` (ARM64 NEON / x86_64
+/// SSE2/AVX2) to skip over strings and non-brace runs (such as long float
+/// arrays) at memory-bandwidth speed.
+pub fn brace_walk_json_array_offsets_simd(bytes: &[u8]) -> Vec<(u32, u32)> {
+    let n = bytes.len();
+    let mut out: Vec<(u32, u32)> = Vec::new();
+    let mut i = 0usize;
+    while i < n && (bytes[i].is_ascii_whitespace() || bytes[i] == b'[') {
+        i += 1;
+    }
+    loop {
+        while i < n && (bytes[i].is_ascii_whitespace() || bytes[i] == b',') {
+            i += 1;
+        }
+        if i >= n || bytes[i] == b']' || bytes[i] != b'{' {
+            break;
+        }
+        let start = i;
+        let Some(end) = skip_json_delimited(bytes, start, b'{', b'}') else {
+            break;
+        };
+        out.push((start as u32, end as u32));
+        i = end;
+    }
+    out
+}
+
+/// Fast zero-copy projected parser for a single canonical stored document JSON
+/// slice (`{"_id": "...", "_seq_no": ..., "_source": { ... }}`).
+///
+/// Keeps ONLY the top-level `_source` fields for which `keep_field(name)`
+/// returns `true`. Unrequested fields (such as 128–1536-float `dense_vector`
+/// arrays) are skipped in byte-scan time via SIMD `memchr` without parsing
+/// numbers or allocating intermediate `serde_json::Value`s.
+///
+/// Returns `Some((id, Value::Object(source)))` on a valid canonical stored
+/// document, or `None` on legacy pre-`_source` shapes, non-object `_source`,
+/// or malformed JSON so callers can fall back to `serde_json::from_slice`.
+pub fn parse_stored_doc_source_projected<F>(
+    slice: &[u8],
+    keep_field: F,
+) -> Option<(String, serde_json::Value)>
+where
+    F: Fn(&str) -> bool,
+{
+    let n = slice.len();
+    let mut pos = skip_json_ws(slice, 0);
+    if slice.get(pos) != Some(&b'{') {
+        return None;
+    }
+    pos = skip_json_ws(slice, pos + 1);
+
+    let mut id: Option<String> = None;
+    let mut source: Option<serde_json::Map<String, serde_json::Value>> = None;
+
+    if slice.get(pos) == Some(&b'}') {
+        return None;
+    }
+
+    loop {
+        let (key, next) = parse_json_string_cow(slice, pos)?;
+        pos = skip_json_ws(slice, next);
+        if slice.get(pos) != Some(&b':') {
+            return None;
+        }
+        pos = skip_json_ws(slice, pos + 1);
+
+        match key.as_ref() {
+            "_id" => {
+                let (id_str, after) = parse_json_string_cow(slice, pos)?;
+                id = Some(id_str.into_owned());
+                pos = after;
+            }
+            "_source" => {
+                let (map, after) = parse_projected_object(slice, pos, &keep_field)?;
+                source = Some(map);
+                pos = after;
+            }
+            _ => {
+                pos = skip_json_value(slice, pos)?;
+            }
+        }
+
+        pos = skip_json_ws(slice, pos);
+        match slice.get(pos) {
+            Some(&b',') => {
+                pos = skip_json_ws(slice, pos + 1);
+            }
+            Some(&b'}') => {
+                pos = skip_json_ws(slice, pos + 1);
+                break;
+            }
+            _ => return None,
+        }
+    }
+
+    if pos != n {
+        return None;
+    }
+    Some((id?, serde_json::Value::Object(source?)))
+}
+
+#[inline]
+fn skip_json_ws(bytes: &[u8], mut pos: usize) -> usize {
+    let n = bytes.len();
+    while pos < n && matches!(bytes[pos], b' ' | b'\t' | b'\r' | b'\n') {
+        pos += 1;
+    }
+    pos
+}
+
+/// Scan a JSON string starting at the opening `"` at `start`, returning
+/// `(end_exclusive, has_backslash_escape)`.
+#[inline]
+fn scan_json_string(bytes: &[u8], start: usize) -> Option<(usize, bool)> {
+    if bytes.get(start) != Some(&b'"') {
+        return None;
+    }
+    let mut pos = start + 1;
+    let mut has_escape = false;
+    loop {
+        let rel = memchr::memchr2(b'"', b'\\', &bytes[pos..])?;
+        pos += rel;
+        if bytes[pos] == b'"' {
+            return Some((pos + 1, has_escape));
+        }
+        has_escape = true;
+        pos += 2;
+        if pos > bytes.len() {
+            return None;
+        }
+    }
+}
+
+#[inline]
+fn parse_json_string_cow(bytes: &[u8], start: usize) -> Option<(std::borrow::Cow<'_, str>, usize)> {
+    let (end, has_escape) = scan_json_string(bytes, start)?;
+    if !has_escape {
+        let inner = &bytes[start + 1..end - 1];
+        if inner.iter().any(|&b| b < 0x20) {
+            return None;
+        }
+        let s = std::str::from_utf8(inner).ok()?;
+        Some((std::borrow::Cow::Borrowed(s), end))
+    } else {
+        let s: String = serde_json::from_slice(&bytes[start..end]).ok()?;
+        Some((std::borrow::Cow::Owned(s), end))
+    }
+}
+
+#[inline]
+fn skip_json_delimited(bytes: &[u8], start: usize, open: u8, close: u8) -> Option<usize> {
+    if bytes.get(start) != Some(&open) {
+        return None;
+    }
+    let mut depth = 1usize;
+    let mut pos = start + 1;
+    loop {
+        let rel = memchr::memchr3(b'"', open, close, &bytes[pos..])?;
+        pos += rel;
+        let b = bytes[pos];
+        if b == b'"' {
+            pos = scan_json_string(bytes, pos)?.0;
+        } else if b == open {
+            depth += 1;
+            pos += 1;
+        } else {
+            depth -= 1;
+            pos += 1;
+            if depth == 0 {
+                return Some(pos);
+            }
+        }
+    }
+}
+
+#[inline]
+fn skip_json_value(bytes: &[u8], start: usize) -> Option<usize> {
+    match *bytes.get(start)? {
+        b'"' => Some(scan_json_string(bytes, start)?.0),
+        b'[' => skip_json_delimited(bytes, start, b'[', b']'),
+        b'{' => skip_json_delimited(bytes, start, b'{', b'}'),
+        b't' => (bytes.get(start..start + 4) == Some(b"true")).then_some(start + 4),
+        b'f' => (bytes.get(start..start + 5) == Some(b"false")).then_some(start + 5),
+        b'n' => (bytes.get(start..start + 4) == Some(b"null")).then_some(start + 4),
+        b'-' | b'0'..=b'9' => {
+            let mut pos = start + 1;
+            while pos < bytes.len()
+                && !matches!(
+                    bytes[pos],
+                    b',' | b'}' | b']' | b' ' | b'\t' | b'\r' | b'\n'
+                )
+            {
+                pos += 1;
+            }
+            Some(pos)
+        }
+        _ => None,
+    }
+}
+
+#[inline]
+fn parse_kept_json_value(bytes: &[u8], start: usize) -> Option<(serde_json::Value, usize)> {
+    match *bytes.get(start)? {
+        b'"' => {
+            let (s, end) = parse_json_string_cow(bytes, start)?;
+            Some((serde_json::Value::String(s.into_owned()), end))
+        }
+        b't' if bytes.get(start..start + 4) == Some(b"true") => {
+            Some((serde_json::Value::Bool(true), start + 4))
+        }
+        b'f' if bytes.get(start..start + 5) == Some(b"false") => {
+            Some((serde_json::Value::Bool(false), start + 5))
+        }
+        b'n' if bytes.get(start..start + 4) == Some(b"null") => {
+            Some((serde_json::Value::Null, start + 4))
+        }
+        _ => {
+            let end = skip_json_value(bytes, start)?;
+            let value = serde_json::from_slice::<serde_json::Value>(&bytes[start..end]).ok()?;
+            Some((value, end))
+        }
+    }
+}
+
+fn parse_projected_object<F>(
+    slice: &[u8],
+    start: usize,
+    keep_field: &F,
+) -> Option<(serde_json::Map<String, serde_json::Value>, usize)>
+where
+    F: Fn(&str) -> bool,
+{
+    if slice.get(start) != Some(&b'{') {
+        return None;
+    }
+    let mut pos = skip_json_ws(slice, start + 1);
+    let mut map = serde_json::Map::new();
+    if slice.get(pos) == Some(&b'}') {
+        return Some((map, pos + 1));
+    }
+    loop {
+        let (key, next) = parse_json_string_cow(slice, pos)?;
+        pos = skip_json_ws(slice, next);
+        if slice.get(pos) != Some(&b':') {
+            return None;
+        }
+        pos = skip_json_ws(slice, pos + 1);
+        if keep_field(key.as_ref()) {
+            let (value, after) = parse_kept_json_value(slice, pos)?;
+            map.insert(key.into_owned(), value);
+            pos = after;
+        } else {
+            pos = skip_json_value(slice, pos)?;
+        }
+        pos = skip_json_ws(slice, pos);
+        match slice.get(pos) {
+            Some(&b',') => {
+                pos = skip_json_ws(slice, pos + 1);
+            }
+            Some(&b'}') => {
+                return Some((map, pos + 1));
+            }
+            _ => return None,
+        }
+    }
+}
+
 /// The merge-path long-effort zstd candidate (see [`RAW_LONG_LEVEL`]):
 /// level 19, long-distance matching on, window log capped at both
 /// [`RAW_LONG_WINDOW_LOG_MAX`] and the input's own size (a window larger
@@ -6722,5 +6992,68 @@ mod tests {
         let mid = corrupt.len() / 2;
         corrupt.truncate(mid);
         assert!(zstd_decode_presized(&corrupt).is_err());
+    }
+
+    #[test]
+    fn parse_stored_doc_source_projected_matches_serde_and_skips_vectors() {
+        let vec128: Vec<f32> = (0..128).map(|i| (i as f32 * 0.137).sin()).collect();
+        let doc = serde_json::json!({
+            "_id": "doc-42",
+            "_seq_no": 42,
+            "_source": {
+                "category": "electronics",
+                "title": "hello \"world\"\nline2 \\ slash",
+                "vec": vec128,
+                "nested": {"a": [1, {"b": "}]\"["}], "flag": true},
+                "count": 12345,
+                "active": false,
+                "empty_val": null
+            }
+        });
+        let raw = serde_json::to_vec(&doc).unwrap();
+
+        // Keep only `category` — skips 128-float `vec` and `nested`.
+        let (id, src) =
+            parse_stored_doc_source_projected(&raw, |k| k == "category").expect("canonical doc");
+        assert_eq!(id, "doc-42");
+        assert_eq!(src, serde_json::json!({"category": "electronics"}));
+
+        // Keep escaped string, number, bool, null, nested object; skip `vec`.
+        let (id, src) = parse_stored_doc_source_projected(&raw, |k| k != "vec").unwrap();
+        assert_eq!(id, "doc-42");
+        let mut expected = doc["_source"].as_object().unwrap().clone();
+        expected.remove("vec");
+        assert_eq!(src, serde_json::Value::Object(expected));
+
+        // Keep nothing (`_source: false` case).
+        let (id, src) = parse_stored_doc_source_projected(&raw, |_| false).unwrap();
+        assert_eq!(id, "doc-42");
+        assert_eq!(src, serde_json::json!({}));
+
+        // Legacy doc without `_source` returns None so caller falls back.
+        let legacy = br#"{"_id":"old","category":"x"}"#;
+        assert!(parse_stored_doc_source_projected(legacy, |_| true).is_none());
+
+        // Malformed / trailing bytes return None.
+        let mut bad = raw.clone();
+        bad.extend_from_slice(b" trailing");
+        assert!(parse_stored_doc_source_projected(&bad, |_| true).is_none());
+    }
+
+    #[test]
+    fn brace_walk_json_array_offsets_simd_handles_strings_and_nested_objects() {
+        let docs = serde_json::json!([
+            {"_id": "1", "_source": {"text": "braces } { \" inside", "vec": [1.0, 2.0, 3.0]}},
+            {"_id": "2", "_source": {"nested": {"a": {"b": [1, 2]}}, "k": "v"}},
+            {"_id": "3", "_source": {}}
+        ]);
+        let raw = serde_json::to_vec(&docs).unwrap();
+        let offsets = brace_walk_json_array_offsets_simd(&raw);
+        assert_eq!(offsets.len(), 3);
+        for (i, &(s, e)) in offsets.iter().enumerate() {
+            let parsed: serde_json::Value =
+                serde_json::from_slice(&raw[s as usize..e as usize]).unwrap();
+            assert_eq!(parsed, docs[i]);
+        }
     }
 }

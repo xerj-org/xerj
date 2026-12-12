@@ -46,6 +46,10 @@
 
 use serde_json::Value;
 use std::borrow::Cow;
+use std::collections::{BTreeMap, HashSet};
+use xerj_common::types::{FieldType, Schema};
+use xerj_query::ast::{QueryNode, SavingsMode, SearchRequest, SourceFilter};
+use xerj_storage::doc_values::Column;
 
 use crate::index::get_field_value;
 
@@ -220,6 +224,28 @@ impl ColumnBuilder {
             chunk_field: format!("{field}_chunks"),
             mode,
             column: SegmentVectorColumn::default(),
+        }
+    }
+
+    /// Like [`Self::new`], pre-sizing the flat vector buffer and per-doc
+    /// metadata tables when the segment's row count and vector dimension are
+    /// already known (e.g. from typed kNN projection).
+    pub(crate) fn with_capacity(
+        field: &str,
+        mode: ColumnMode,
+        doc_capacity: usize,
+        float_capacity: usize,
+    ) -> Self {
+        Self {
+            field: field.to_string(),
+            chunk_field: format!("{field}_chunks"),
+            mode,
+            column: SegmentVectorColumn {
+                data: Vec::with_capacity(float_capacity),
+                entries: Vec::with_capacity(doc_capacity),
+                docs: Vec::with_capacity(doc_capacity),
+                identities: Vec::with_capacity(doc_capacity),
+            },
         }
     }
 
@@ -428,6 +454,21 @@ pub(crate) fn dot_f64(a: &[f32], b: &[f32]) -> f64 {
         .sum()
 }
 
+/// Strictly sequential `f64` dot product against a query vector widened to
+/// `f64` once up front (`query.iter().map(|&x| x as f64)`).
+///
+/// Bit-identical to [`dot_f64`] — the exact same `f64` operands are multiplied
+/// and summed in exact index order — while eliminating redundant `f32 -> f64`
+/// conversions of the query vector on every candidate in an exact scan.
+#[inline]
+pub(crate) fn dot_f64_with_query(query_f64: &[f64], doc: &[f32]) -> f64 {
+    query_f64
+        .iter()
+        .zip(doc.iter())
+        .map(|(&q, &d)| q * (d as f64))
+        .sum()
+}
+
 /// Strictly sequential `f64` Euclidean norm. Same warning as [`dot_f64`].
 #[inline]
 pub(crate) fn norm_f64(v: &[f32]) -> f64 {
@@ -435,6 +476,447 @@ pub(crate) fn norm_f64(v: &[f32]) -> f64 {
         .map(|x| (*x as f64) * (*x as f64))
         .sum::<f64>()
         .sqrt()
+}
+
+/// Top-level `_source` column projection safe to apply while hydrating kNN
+/// winners before `apply_source_filter_measured` runs.
+#[derive(Clone, Copy)]
+pub(crate) enum KnnSourceProjection<'a> {
+    /// Keep every top-level field (fallback when aggs, highlight, fields,
+    /// scripts, sort, collapse, rescore, explain, savings, or defer_source
+    /// could observe arbitrary `_source` fields).
+    All,
+    /// Keep no `_source` fields (`_source: false`), plus optional `extra_kept`.
+    Empty { extra_kept: Option<&'a str> },
+    /// Keep only top-level fields matching `includes` (plus optional `extra_kept`).
+    Includes {
+        includes: &'a [String],
+        extra_kept: Option<&'a str>,
+    },
+    /// Keep every top-level field except literal / `prefix*` exclusions.
+    Excludes {
+        excludes: &'a [String],
+        extra_kept: Option<&'a str>,
+    },
+    /// Keep every top-level field except generated embedding companions.
+    OmitSet {
+        omit: &'a HashSet<String>,
+        extra_kept: Option<&'a str>,
+    },
+}
+
+impl<'a> KnnSourceProjection<'a> {
+    pub(crate) fn for_request(
+        request: &'a SearchRequest,
+        generated_companion_fields: &'a HashSet<String>,
+    ) -> Self {
+        if request.aggs.is_some()
+            || !request.fields.is_empty()
+            || request.highlight.is_some()
+            || request.script_fields.is_some()
+            || !request.sort.is_empty()
+            || request.collapse.is_some()
+            || !request.rescore.is_empty()
+            || request.explain
+            || request.leaf_ts_field.is_some()
+            || request.defer_source
+            || !matches!(request.savings, SavingsMode::Off)
+        {
+            return Self::All;
+        }
+        match &request.source {
+            SourceFilter::Enabled(false) => Self::Empty { extra_kept: None },
+            SourceFilter::Enabled(true) => Self::All,
+            SourceFilter::Includes(includes) if !includes.is_empty() => Self::Includes {
+                includes,
+                extra_kept: None,
+            },
+            SourceFilter::Fields { includes, .. } if !includes.is_empty() => Self::Includes {
+                includes,
+                extra_kept: None,
+            },
+            SourceFilter::Fields { includes, excludes }
+                if includes.is_empty() && !excludes.is_empty() =>
+            {
+                Self::Excludes {
+                    excludes,
+                    extra_kept: None,
+                }
+            }
+            SourceFilter::Default
+                if !generated_companion_fields.is_empty()
+                    && !generated_companion_fields
+                        .iter()
+                        .any(|f| f.contains('.') || f.contains('*')) =>
+            {
+                Self::OmitSet {
+                    omit: generated_companion_fields,
+                    extra_kept: None,
+                }
+            }
+            _ => Self::All,
+        }
+    }
+
+    #[inline]
+    pub(crate) fn with_extra_kept(self, field: &'a str) -> Self {
+        match self {
+            Self::All => Self::All,
+            Self::Empty { .. } => Self::Empty {
+                extra_kept: Some(field),
+            },
+            Self::Includes { includes, .. } => Self::Includes {
+                includes,
+                extra_kept: Some(field),
+            },
+            Self::Excludes { excludes, .. } => Self::Excludes {
+                excludes,
+                extra_kept: Some(field),
+            },
+            Self::OmitSet { omit, .. } => Self::OmitSet {
+                omit,
+                extra_kept: Some(field),
+            },
+        }
+    }
+
+    #[inline]
+    pub(crate) fn is_all(self) -> bool {
+        matches!(self, Self::All)
+    }
+
+    #[inline]
+    pub(crate) fn keeps(self, column: &str) -> bool {
+        match self {
+            Self::All => true,
+            Self::Empty { extra_kept } => extra_kept == Some(column),
+            Self::Includes {
+                includes,
+                extra_kept,
+            } => extra_kept == Some(column) || projection_keeps_column(includes, column),
+            Self::Excludes {
+                excludes,
+                extra_kept,
+            } => {
+                if extra_kept == Some(column) {
+                    return true;
+                }
+                !excludes.iter().any(|exc| {
+                    if exc.contains('.') {
+                        return false;
+                    }
+                    if let Some(prefix) = exc.strip_suffix('*') {
+                        !prefix.contains('*') && column.starts_with(prefix)
+                    } else {
+                        !exc.contains('*') && column == exc
+                    }
+                })
+            }
+            Self::OmitSet { omit, extra_kept } => {
+                extra_kept == Some(column) || !omit.contains(column)
+            }
+        }
+    }
+}
+
+#[inline]
+fn projection_keeps_column(keep: &[String], column: &str) -> bool {
+    keep.iter().any(|field| {
+        if let Some(prefix) = field.strip_suffix('*') {
+            if prefix.contains('*') {
+                return true;
+            }
+            return column.starts_with(prefix)
+                || (prefix.starts_with(column) && prefix[column.len()..].starts_with('.'));
+        }
+        if field.contains('*') {
+            return true;
+        }
+        column == field
+            || (field.starts_with(column) && field[column.len()..].starts_with('.'))
+            || (column.starts_with(field.as_str()) && column[field.len()..].starts_with('.'))
+    })
+}
+
+/// Resolve a kNN `filter` directly against one segment's `.dv` columns,
+/// returning the ascending list of matching doc positions in `0..doc_count`,
+/// or `None` if any clause cannot be answered authoritatively from `.dv`
+/// (in which case the caller falls back to the stored-document scan).
+///
+/// Supports `Term` (keyword without normalizer, numeric, boolean), `Terms`
+/// (keyword without normalizer, numeric), `Range` (numeric/date), and `Bool`
+/// conjunctions (`must` + `filter`, empty `should`/`must_not`), plus
+/// `Constant` / `Boosted` wrappers.
+pub(crate) fn dv_knn_filter_positions(
+    cols: &BTreeMap<String, Column>,
+    filter: &QueryNode,
+    schema: &Schema,
+    doc_count: usize,
+) -> Option<Vec<u32>> {
+    match filter {
+        QueryNode::Constant { query, .. } | QueryNode::Boosted { query, .. } => {
+            dv_knn_filter_positions(cols, query, schema, doc_count)
+        }
+        QueryNode::Term { field, value, .. } => {
+            dv_term_positions_sorted(cols, field, std::slice::from_ref(value), schema, doc_count)
+        }
+        QueryNode::Terms { field, values, .. } => {
+            dv_term_positions_sorted(cols, field, values, schema, doc_count)
+        }
+        QueryNode::Range {
+            field,
+            gte,
+            gt,
+            lte,
+            lt,
+            ..
+        } => dv_range_positions_sorted(
+            cols,
+            field,
+            gte.as_ref(),
+            gt.as_ref(),
+            lte.as_ref(),
+            lt.as_ref(),
+            schema,
+            doc_count,
+        ),
+        QueryNode::Bool {
+            must,
+            should,
+            must_not,
+            filter,
+            ..
+        } if should.is_empty()
+            && must_not.is_empty()
+            && (!must.is_empty() || !filter.is_empty()) =>
+        {
+            let mut sets: Vec<Vec<u32>> = Vec::with_capacity(must.len() + filter.len());
+            for clause in must.iter().chain(filter.iter()) {
+                let positions = dv_knn_filter_positions(cols, clause, schema, doc_count)?;
+                if positions.is_empty() {
+                    return Some(Vec::new());
+                }
+                sets.push(positions);
+            }
+            sets.sort_by_key(Vec::len);
+            let mut iter = sets.into_iter();
+            let mut acc = iter.next().unwrap_or_default();
+            for next in iter {
+                acc = intersect_sorted_u32(&acc, &next);
+                if acc.is_empty() {
+                    break;
+                }
+            }
+            Some(acc)
+        }
+        _ => None,
+    }
+}
+
+fn dv_term_positions_sorted(
+    cols: &BTreeMap<String, Column>,
+    field: &str,
+    values: &[Value],
+    schema: &Schema,
+    doc_count: usize,
+) -> Option<Vec<u32>> {
+    if field.starts_with('_') {
+        return None;
+    }
+    let fc = schema.field(field)?;
+    if values.is_empty() {
+        return Some(Vec::new());
+    }
+    match fc.field_type {
+        FieldType::Keyword if fc.options.normalizer.is_none() => {
+            let Column::Keyword(kw_col) = cols.get(field)? else {
+                return None;
+            };
+            if kw_col.doc_count as usize != doc_count {
+                return None;
+            }
+            let mut ords: Vec<u32> = Vec::with_capacity(values.len());
+            for v in values {
+                let Value::String(s) = v else {
+                    return None;
+                };
+                // CIDR subnets expand in source scan, never a single literal ord (#786).
+                if s.contains('/') {
+                    return None;
+                }
+                if let Some(ord) = kw_col.ord_for_term(s) {
+                    ords.push(ord);
+                }
+            }
+            if ords.is_empty() {
+                return Some(Vec::new());
+            }
+            ords.sort_unstable();
+            ords.dedup();
+            let est: usize = ords
+                .iter()
+                .map(|&o| kw_col.per_ord_count.get(o as usize).copied().unwrap_or(0) as usize)
+                .sum();
+            let mut out = Vec::with_capacity(est);
+            let no_nulls = kw_col.null_bitmap.is_empty();
+            if ords.len() == 1 {
+                let target = ords[0];
+                if no_nulls {
+                    for (pos, &ord) in kw_col.ords.iter().enumerate() {
+                        if ord == target {
+                            out.push(pos as u32);
+                        }
+                    }
+                } else {
+                    for (pos, &ord) in kw_col.ords.iter().enumerate() {
+                        if ord == target && !kw_col.null_bitmap.contains(pos as u32) {
+                            out.push(pos as u32);
+                        }
+                    }
+                }
+            } else if ords.len() <= 8 {
+                if no_nulls {
+                    for (pos, &ord) in kw_col.ords.iter().enumerate() {
+                        if ords.contains(&ord) {
+                            out.push(pos as u32);
+                        }
+                    }
+                } else {
+                    for (pos, &ord) in kw_col.ords.iter().enumerate() {
+                        if ords.contains(&ord) && !kw_col.null_bitmap.contains(pos as u32) {
+                            out.push(pos as u32);
+                        }
+                    }
+                }
+            } else if no_nulls {
+                for (pos, &ord) in kw_col.ords.iter().enumerate() {
+                    if ords.binary_search(&ord).is_ok() {
+                        out.push(pos as u32);
+                    }
+                }
+            } else {
+                for (pos, &ord) in kw_col.ords.iter().enumerate() {
+                    if ords.binary_search(&ord).is_ok() && !kw_col.null_bitmap.contains(pos as u32)
+                    {
+                        out.push(pos as u32);
+                    }
+                }
+            }
+            Some(out)
+        }
+        FieldType::Long | FieldType::Double => {
+            let Column::Numeric(num_col) = cols.get(field)? else {
+                return None;
+            };
+            if num_col.doc_count as usize != doc_count {
+                return None;
+            }
+            let mut out = Vec::new();
+            for v in values {
+                let f = v.as_f64()?;
+                out.extend(num_col.range_doc_ids(f, f, true, true));
+            }
+            out.sort_unstable();
+            out.dedup();
+            Some(out)
+        }
+        FieldType::Boolean => {
+            let Column::Numeric(num_col) = cols.get(field)? else {
+                return None;
+            };
+            if num_col.doc_count as usize != doc_count {
+                return None;
+            }
+            let mut out = Vec::new();
+            for v in values {
+                let Value::Bool(b) = v else {
+                    return None;
+                };
+                let f = if *b { 1.0f64 } else { 0.0f64 };
+                out.extend(num_col.range_doc_ids(f, f, true, true));
+            }
+            out.sort_unstable();
+            out.dedup();
+            Some(out)
+        }
+        _ => None,
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn dv_range_positions_sorted(
+    cols: &BTreeMap<String, Column>,
+    field: &str,
+    gte: Option<&Value>,
+    gt: Option<&Value>,
+    lte: Option<&Value>,
+    lt: Option<&Value>,
+    schema: &Schema,
+    doc_count: usize,
+) -> Option<Vec<u32>> {
+    if field.starts_with('_') {
+        return None;
+    }
+    let fc = schema.field(field)?;
+    if !matches!(
+        fc.field_type,
+        FieldType::Long | FieldType::Double | FieldType::Date
+    ) {
+        return None;
+    }
+    let Column::Numeric(num_col) = cols.get(field)? else {
+        return None;
+    };
+    if num_col.doc_count as usize != doc_count {
+        return None;
+    }
+    let parse = |v: Option<&Value>| -> Option<Option<f64>> {
+        match v {
+            None => Some(None),
+            Some(Value::Number(n)) => Some(n.as_f64()),
+            Some(Value::String(s)) => {
+                if let Ok(f) = s.parse::<f64>() {
+                    return Some(Some(f));
+                }
+                crate::aggs::parse_date_ms(&Value::String(s.clone())).map(|ms| Some(ms as f64))
+            }
+            _ => None,
+        }
+    };
+    let gte = parse(gte)?;
+    let gt = parse(gt)?;
+    let lte = parse(lte)?;
+    let lt = parse(lt)?;
+    let (lo, lo_incl) = match (gte, gt) {
+        (Some(v), _) => (v, true),
+        (None, Some(v)) => (v, false),
+        (None, None) => (f64::NEG_INFINITY, true),
+    };
+    let (hi, hi_incl) = match (lte, lt) {
+        (Some(v), _) => (v, true),
+        (None, Some(v)) => (v, false),
+        (None, None) => (f64::INFINITY, true),
+    };
+    let mut out = num_col.range_doc_ids(lo, hi, lo_incl, hi_incl);
+    out.sort_unstable();
+    Some(out)
+}
+
+fn intersect_sorted_u32(a: &[u32], b: &[u32]) -> Vec<u32> {
+    let mut out = Vec::with_capacity(a.len().min(b.len()));
+    let (mut i, mut j) = (0usize, 0usize);
+    while i < a.len() && j < b.len() {
+        match a[i].cmp(&b[j]) {
+            std::cmp::Ordering::Less => i += 1,
+            std::cmp::Ordering::Greater => j += 1,
+            std::cmp::Ordering::Equal => {
+                out.push(a[i]);
+                i += 1;
+                j += 1;
+            }
+        }
+    }
+    out
 }
 
 #[cfg(test)]
@@ -586,5 +1068,133 @@ mod tests {
         b.push_source(&json!({"v": [2.0]}));
         assert_eq!(b.column().len(), 1);
         assert_eq!(views(b.column(), 0), vec![(0, vec![2.0])]);
+    }
+
+    #[test]
+    fn dot_f64_with_query_is_bit_identical_to_dot_f64() {
+        for dim in [0usize, 1, 7, 128, 384] {
+            let q: Vec<f32> = (0..dim)
+                .map(|i| ((i as f32 * 0.173).sin()) * 1.7 - 0.3)
+                .collect();
+            let d: Vec<f32> = (0..dim)
+                .map(|i| ((i as f32 * 0.311).cos()) * 1.3 + 0.2)
+                .collect();
+            let q64: Vec<f64> = q.iter().map(|&x| x as f64).collect();
+            assert_eq!(
+                dot_f64(&q, &d).to_bits(),
+                dot_f64_with_query(&q64, &d).to_bits(),
+                "dim={dim} must be bit-identical"
+            );
+        }
+    }
+
+    #[test]
+    fn dv_knn_filter_positions_supports_term_terms_range_and_bool() {
+        use xerj_common::types::FieldConfig;
+        use xerj_storage::doc_values::{KeywordColumn, NumericColumn};
+
+        let mut schema = Schema::empty();
+        schema
+            .add_field(FieldConfig::new("category", FieldType::Keyword))
+            .unwrap();
+        schema
+            .add_field(FieldConfig::new("price", FieldType::Long))
+            .unwrap();
+
+        let kw = KeywordColumn::from_iter(vec![
+            Some("books".to_string()),
+            Some("tech".to_string()),
+            None,
+            Some("tech".to_string()),
+            Some("music".to_string()),
+        ])
+        .unwrap();
+        let num = NumericColumn::from_iter(
+            [
+                Some(10.0f64),
+                Some(50.0),
+                Some(30.0),
+                Some(100.0),
+                Some(20.0),
+            ]
+            .into_iter()
+            .map(|v| v.map(|f| f.to_bits() as i64)),
+        );
+        let mut cols = BTreeMap::new();
+        cols.insert("category".to_string(), Column::Keyword(kw));
+        cols.insert("price".to_string(), Column::Numeric(num));
+
+        // Single keyword term
+        let term_q = QueryNode::Term {
+            field: "category".into(),
+            value: json!("tech"),
+            boost: None,
+        };
+        assert_eq!(
+            dv_knn_filter_positions(&cols, &term_q, &schema, 5),
+            Some(vec![1, 3])
+        );
+
+        // Multi-term keyword `terms`
+        let terms_q = QueryNode::Terms {
+            field: "category".into(),
+            values: vec![json!("books"), json!("music"), json!("missing")],
+            boost: None,
+        };
+        assert_eq!(
+            dv_knn_filter_positions(&cols, &terms_q, &schema, 5),
+            Some(vec![0, 4])
+        );
+
+        // Numeric range
+        let range_q = QueryNode::Range {
+            field: "price".into(),
+            gte: Some(json!(20)),
+            gt: None,
+            lte: Some(json!(60)),
+            lt: None,
+            boost: None,
+            lenient: false,
+        };
+        assert_eq!(
+            dv_knn_filter_positions(&cols, &range_q, &schema, 5),
+            Some(vec![1, 2, 4])
+        );
+
+        // Bool filter conjunction: category == "tech" AND 20 <= price <= 60
+        let bool_q = QueryNode::Bool {
+            must: vec![],
+            should: vec![],
+            must_not: vec![],
+            filter: vec![term_q, range_q],
+            minimum_should_match: None,
+        };
+        assert_eq!(
+            dv_knn_filter_positions(&cols, &bool_q, &schema, 5),
+            Some(vec![1])
+        );
+
+        // CIDR string bails safely to None
+        let cidr_q = QueryNode::Term {
+            field: "category".into(),
+            value: json!("10.0.0.0/8"),
+            boost: None,
+        };
+        assert_eq!(dv_knn_filter_positions(&cols, &cidr_q, &schema, 5), None);
+    }
+
+    #[test]
+    fn knn_source_projection_skips_unrequested_vectors() {
+        let mut req = SearchRequest::default();
+        req.source = SourceFilter::Includes(vec!["category".into()]);
+        let empty = HashSet::new();
+        let proj = KnnSourceProjection::for_request(&req, &empty);
+        assert!(!proj.is_all());
+        assert!(proj.keeps("category"));
+        assert!(!proj.keeps("vec"));
+
+        // With aggs, falls back to All
+        req.aggs = Some(json!({"c": {"terms": {"field": "category"}}}));
+        assert!(KnnSourceProjection::for_request(&req, &empty).is_all());
     }
 }

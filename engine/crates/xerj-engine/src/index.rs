@@ -21108,19 +21108,38 @@ impl Index {
         // Columnar HNSW rescore fast path: score all `ef` HNSW candidates
         // directly from flat `f32` `SegmentVectorColumn`s (bit-identical to
         // `compute_vector_similarity`), rank to top `k`, and hydrate `_source`
-        // ONLY for the winning `k` documents (or zero when `defer_source` is
-        // set, e.g. hybrid RRF legs). Avoids decoding `ef` full JSON documents
-        // (and their 128–1536 float arrays) only to discard `ef - k` of them.
-        let mut columnar_scored: Option<Vec<(String, f32, Value, Option<u32>)>> = {
+        // ONLY for the winning page (or zero when `defer_source` is set, e.g.
+        // hybrid RRF legs) using projected JSON decoding so unrequested vector
+        // arrays are skipped without float parsing or allocation.
+        let (generated_companion_fields, knn_schema) = {
+            let schema = self.schema.read().await;
+            (
+                generated_embedding_companion_fields(&schema.schema),
+                // #1745: filter/filters aggs evaluate their clauses with the
+                // query matcher; only clone the mapping when this request
+                // actually carries aggregations.
+                request.aggs.as_ref().map(|_| schema.schema.clone()),
+            )
+        };
+        let mut columnar_scored: Option<(
+            Vec<(String, f32, Value, Option<u32>)>,
+            HashMap<String, (std::sync::Arc<str>, u64, u32)>,
+        )> = {
             use crate::vector_column::{ColumnMode, DocVectorsView};
             let snap = self.store.snapshot();
             let scorer = QueryScorer::new(similarity, query_vec);
             let mut seg_cols: HashMap<
-                String,
+                std::sync::Arc<str>,
                 Option<Resident<crate::vector_column::SegmentVectorColumn>>,
+            > = HashMap::new();
+            let mut seg_pos_maps: HashMap<
+                std::sync::Arc<str>,
+                Option<Resident<HashMap<String, u32>>>,
             > = HashMap::new();
             let mut scores_out: Vec<(String, f32, Value, Option<u32>)> =
                 Vec::with_capacity(doc_ids.len());
+            let mut locs_out: HashMap<String, (std::sync::Arc<str>, u64, u32)> =
+                HashMap::with_capacity(doc_ids.len());
             let mut all_columnar = true;
             for doc_id in &doc_ids {
                 match self.store.version_map.get(doc_id.as_str()) {
@@ -21136,7 +21155,11 @@ impl Index {
                     all_columnar = false;
                     break;
                 };
-                let Some(pos_map) = self.id_pos_map_for(&seg_id, doc_count) else {
+                if !seg_pos_maps.contains_key(&seg_id) {
+                    let pm = self.id_pos_map_for(&seg_id, doc_count);
+                    seg_pos_maps.insert(std::sync::Arc::clone(&seg_id), pm);
+                }
+                let Some(pos_map) = seg_pos_maps.get(&seg_id).and_then(|m| m.as_ref()) else {
                     all_columnar = false;
                     break;
                 };
@@ -21144,7 +21167,7 @@ impl Index {
                     all_columnar = false;
                     break;
                 };
-                if !seg_cols.contains_key(seg_id.as_ref()) {
+                if !seg_cols.contains_key(&seg_id) {
                     let column_key = format!(
                         "{seg_id}\u{1}{field}\u{1}{}",
                         ColumnMode::BestPassage.key_tag()
@@ -21164,9 +21187,9 @@ impl Index {
                             Err(_) => return None,
                         }
                     };
-                    seg_cols.insert(seg_id.to_string(), col);
+                    seg_cols.insert(std::sync::Arc::clone(&seg_id), col);
                 }
-                let Some(col) = seg_cols.get(seg_id.as_ref()).and_then(|c| c.as_ref()) else {
+                let Some(col) = seg_cols.get(&seg_id).and_then(|c| c.as_ref()) else {
                     all_columnar = false;
                     break;
                 };
@@ -21174,19 +21197,20 @@ impl Index {
                     DocVectorsView::Chunks(_) => return None,
                     DocVectorsView::Pooled(v) if v.values.len() == query_vec.len() => {
                         let score = scorer.score(v);
+                        locs_out.insert(doc_id.clone(), (seg_id, doc_count, pos));
                         scores_out.push((doc_id.clone(), score, Value::Null, None));
                     }
                     _ => return None,
                 }
             }
             if all_columnar {
-                Some(scores_out)
+                Some((scores_out, locs_out))
             } else {
                 None
             }
         };
 
-        let scored: Vec<(String, f32, Value, Option<u32>)> = if let Some(mut cscored) =
+        let scored: Vec<(String, f32, Value, Option<u32>)> = if let Some((mut cscored, locs)) =
             columnar_scored.take()
         {
             order_knn_pool_page_order(self, &mut cscored);
@@ -21198,24 +21222,87 @@ impl Index {
             if defer_columnar || (request.size == 0 && request.aggs.is_none()) {
                 cscored
             } else {
-                let win_refs: Vec<&str> = cscored.iter().map(|(id, _, _, _)| id.as_str()).collect();
-                let rem = deadline.saturating_duration_since(std::time::Instant::now());
-                if rem.is_zero() {
-                    return None;
-                }
-                let fetched = match tokio::time::timeout(
-                    rem,
-                    self.get_documents_uncounted(&win_refs),
-                )
-                .await
-                {
-                    Ok(docs) => docs,
-                    Err(_) => return None,
+                let page_range = if request.aggs.is_some() {
+                    0..cscored.len()
+                } else {
+                    let start = request.from.min(cscored.len());
+                    start..request.from.saturating_add(request.size).min(cscored.len())
                 };
-                for (entry, doc) in cscored.iter_mut().zip(fetched) {
-                    match doc {
-                        Ok(Some(source)) => entry.2 = source,
-                        _ => return None,
+                let source_projection = crate::vector_column::KnnSourceProjection::for_request(
+                    request,
+                    &generated_companion_fields,
+                );
+                // Group winning page rows by segment so warm slices are looked
+                // up once per segment and decoded with projected zero-copy
+                // skipping of unrequested vector columns.
+                let mut missing_slots: Vec<usize> = Vec::new();
+                let mut warm_cache: HashMap<std::sync::Arc<str>, Option<Resident<StoredSlices>>> =
+                    HashMap::new();
+                for slot in page_range.clone() {
+                    let doc_id = &cscored[slot].0;
+                    let Some((seg_id, _doc_count, pos)) = locs.get(doc_id.as_str()) else {
+                        missing_slots.push(slot);
+                        continue;
+                    };
+                    if !warm_cache.contains_key(seg_id) {
+                        let cached = self
+                            .stored_slices_cache
+                            .get(seg_id.as_ref())
+                            .map(|entry| Arc::clone(entry.value()));
+                        warm_cache.insert(std::sync::Arc::clone(seg_id), cached);
+                    }
+                    let hydrated =
+                        warm_cache
+                            .get(seg_id)
+                            .and_then(|s| s.as_ref())
+                            .and_then(|slices| {
+                                let &(start, end) = slices.offsets.get(*pos as usize)?;
+                                let slice = slices.bytes.get(start as usize..end as usize)?;
+                                if !source_projection.is_all() {
+                                    if let Some((id, source)) =
+                                    xerj_storage::stored_codec::parse_stored_doc_source_projected(
+                                        slice,
+                                        |col| source_projection.keeps(col),
+                                    )
+                                {
+                                    if id == *doc_id {
+                                        return Some(source);
+                                    }
+                                    return None;
+                                }
+                                }
+                                let doc = serde_json::from_slice::<Value>(slice).ok()?;
+                                let (id, source) = knn_stored_hit_owned(doc);
+                                (id == *doc_id).then_some(source)
+                            });
+                    match hydrated {
+                        Some(source) => cscored[slot].2 = source,
+                        None => missing_slots.push(slot),
+                    }
+                }
+                if !missing_slots.is_empty() {
+                    let win_refs: Vec<&str> = missing_slots
+                        .iter()
+                        .map(|&slot| cscored[slot].0.as_str())
+                        .collect();
+                    let rem = deadline.saturating_duration_since(std::time::Instant::now());
+                    if rem.is_zero() {
+                        return None;
+                    }
+                    let fetched = match tokio::time::timeout(
+                        rem,
+                        self.get_documents_uncounted_projected(&win_refs, source_projection),
+                    )
+                    .await
+                    {
+                        Ok(docs) => docs,
+                        Err(_) => return None,
+                    };
+                    for (slot, doc) in missing_slots.into_iter().zip(fetched) {
+                        match doc {
+                            Ok(Some(source)) => cscored[slot].2 = source,
+                            _ => return None,
+                        }
                     }
                 }
                 cscored
@@ -21287,16 +21374,6 @@ impl Index {
             candidates = scored.len(),
             "knn served via HNSW (coverage gate passed)"
         );
-        let (generated_companion_fields, knn_schema) = {
-            let schema = self.schema.read().await;
-            (
-                generated_embedding_companion_fields(&schema.schema),
-                // #1745: filter/filters aggs evaluate their clauses with the
-                // query matcher; only clone the mapping when this request
-                // actually carries aggregations.
-                request.aggs.as_ref().map(|_| schema.schema.clone()),
-            )
-        };
         Some(knn_result_from_scored(
             self,
             request,
@@ -21329,25 +21406,35 @@ impl Index {
     /// behaviour (BBQ disk quantisation, IVF clustering) are not
     /// necessary for wire-correctness on these tests because the
     /// expected doc order is deterministic given exact scoring.
+    #[cfg(not(test))]
+    async fn exact_scan_checkpoint(&self, position: usize, deadline: std::time::Instant) -> bool {
+        // Yield cooperatively every 4,096 positions (~0.2–1.2 ms of work) so
+        // huge exact scans never starve Tokio workers, while avoiding 40–80
+        // pointless scheduler reschedules per 5k-doc scan (which added >1 ms
+        // of tail latency). Deadline is still checked on every checkpoint.
+        if position > 0 && (position & 4095) == 0 {
+            tokio::task::yield_now().await;
+        }
+        self.scan_clock_now(position) >= deadline
+    }
+
+    #[cfg(test)]
     async fn exact_scan_checkpoint(&self, _position: usize, deadline: std::time::Instant) -> bool {
         tokio::task::yield_now().await;
-        #[cfg(test)]
-        {
-            self.test_scan_checkpoint_count
-                .fetch_add(1, Ordering::Relaxed);
-            let delay_ms = self.test_scan_checkpoint_delay_ms.load(Ordering::Relaxed);
-            if _position > 0 && delay_ms > 0 {
-                tokio::time::sleep(std::time::Duration::from_millis(delay_ms)).await;
-            }
-            // Deterministic gate (see `test_scan_checkpoint_gate`). Free when
-            // no test holds the mutex, so this is a no-op for every other
-            // test; when one does hold it, the scan waits here — inside its
-            // loop, before it looks at the clock — until released.
-            if _position > 0 {
-                self.test_scan_checkpoint_parked
-                    .fetch_add(1, Ordering::SeqCst);
-                let _gate = self.test_scan_checkpoint_gate.lock().await;
-            }
+        self.test_scan_checkpoint_count
+            .fetch_add(1, Ordering::Relaxed);
+        let delay_ms = self.test_scan_checkpoint_delay_ms.load(Ordering::Relaxed);
+        if _position > 0 && delay_ms > 0 {
+            tokio::time::sleep(std::time::Duration::from_millis(delay_ms)).await;
+        }
+        // Deterministic gate (see `test_scan_checkpoint_gate`). Free when
+        // no test holds the mutex, so this is a no-op for every other
+        // test; when one does hold it, the scan waits here — inside its
+        // loop, before it looks at the clock — until released.
+        if _position > 0 {
+            self.test_scan_checkpoint_parked
+                .fetch_add(1, Ordering::SeqCst);
+            let _gate = self.test_scan_checkpoint_gate.lock().await;
         }
         self.scan_clock_now(_position) >= deadline
     }
@@ -21553,18 +21640,36 @@ impl Index {
         ranked.truncate(k.max(1));
 
         // ── Hydrate the top-k from stored docs ────────────────────────
+        let (generated_companion_fields, knn_schema) = {
+            let schema = self.schema.read().await;
+            (
+                generated_embedding_companion_fields(&schema.schema),
+                // #1745: filter/filters aggs evaluate their clauses with the
+                // query matcher; only clone the mapping when this request
+                // actually carries aggregations.
+                request.aggs.as_ref().map(|_| schema.schema.clone()),
+            )
+        };
         let chunk_field = format!("{field}_chunks");
         let remaining = deadline.saturating_duration_since(std::time::Instant::now());
         if remaining.is_zero() {
             return None;
         }
         let doc_id_refs: Vec<&str> = ranked.iter().map(|(_, doc_id)| doc_id.as_str()).collect();
-        let fetched =
-            match tokio::time::timeout(remaining, self.get_documents_uncounted(&doc_id_refs)).await
-            {
-                Ok(docs) => docs,
-                Err(_) => return None,
-            };
+        let source_projection = crate::vector_column::KnnSourceProjection::for_request(
+            request,
+            &generated_companion_fields,
+        )
+        .with_extra_kept(chunk_field.as_str());
+        let fetched = match tokio::time::timeout(
+            remaining,
+            self.get_documents_uncounted_projected(&doc_id_refs, source_projection),
+        )
+        .await
+        {
+            Ok(docs) => docs,
+            Err(_) => return None,
+        };
         let mut scored: Vec<(String, f32, Value, Option<u32>)> = Vec::with_capacity(ranked.len());
         for ((score, doc_id), doc) in ranked.into_iter().zip(fetched) {
             let src = match doc {
@@ -21590,16 +21695,6 @@ impl Index {
             return None;
         }
 
-        let (generated_companion_fields, knn_schema) = {
-            let schema = self.schema.read().await;
-            (
-                generated_embedding_companion_fields(&schema.schema),
-                // #1745: filter/filters aggs evaluate their clauses with the
-                // query matcher; only clone the mapping when this request
-                // actually carries aggregations.
-                request.aggs.as_ref().map(|_| schema.schema.clone()),
-            )
-        };
         Some(knn_result_from_scored(
             self,
             request,
@@ -21774,7 +21869,12 @@ impl Index {
             let read_permit = admission
                 .admit(vector_column_estimate(rows, dims), "vector_column")
                 .ok()?;
-            let mut builder = ColumnBuilder::new(&vector_field, ColumnMode::BestPassage);
+            let mut builder = ColumnBuilder::with_capacity(
+                &vector_field,
+                ColumnMode::BestPassage,
+                rows,
+                rows.saturating_mul(dims),
+            );
             for row in 0..rows {
                 builder.push_projected(
                     projection.ids[row].as_deref(),
@@ -22706,27 +22806,11 @@ impl Index {
         let clean_segments = mem_docs.is_empty()
             && self.store.version_map.ghost_events() == 0
             && snap.segments.iter().all(|m| !m.has_tombstones);
-        // Columnar `.dv` pre-filter for exact keyword `term` filters on non-SQ8
-        // scans: evaluates `field == target` directly on the segment's
-        // `KeywordColumn` without hydrating `stored_values_for` JSON.
-        let dv_kw_term_filter: Option<(&str, &str)> = if !use_sq8 {
-            match filter.as_deref() {
-                Some(QueryNode::Term {
-                    field: filter_field,
-                    value: Value::String(target),
-                    ..
-                }) if !filter_field.starts_with('_')
-                    && dmq_schema
-                        .field(filter_field)
-                        .is_some_and(|fc| fc.field_type == FieldType::Keyword) =>
-                {
-                    Some((filter_field.as_str(), target.as_str()))
-                }
-                _ => None,
-            }
-        } else {
-            None
-        };
+        // Columnar `.dv` pre-filter for non-SQ8 filtered scans: evaluates
+        // `Term`, `Terms`, `Range`, and `Bool { must, filter }` conjunctions
+        // directly on `.dv` keyword/numeric columns without hydrating
+        // `stored_values_for` JSON.
+        let dv_filter_node: Option<&QueryNode> = if !use_sq8 { filter.as_deref() } else { None };
         let segments_dir = self.data_dir.join("segments");
         let mut segment_views: Vec<KnnSegmentView> = Vec::with_capacity(snap.segments.len());
         for meta in snap.segments.iter() {
@@ -22760,19 +22844,27 @@ impl Index {
             // passage-chunked corpus tens of kilobytes a document, so they
             // overflow the hydration budget and every query used to decode
             // the whole corpus again (FiQA, 57,638 documents: 6-7 s a query).
-            // Columnar `.dv` keyword `term` pre-filter fast path: when the
-            // segment has both a `KeywordColumn` for the filtered field and a
-            // `SegmentVectorColumn`, filter directly on ordinals and skip
-            // `stored_values_for` JSON hydration completely.
-            if let Some((filter_field, target_val)) = dv_kw_term_filter {
+            // Columnar `.dv` pre-filter fast path: when the segment has `.dv`
+            // columns answering `dv_filter_node` and a `SegmentVectorColumn`,
+            // resolve matching positions directly from `.dv` (keyword/numeric
+            // Term/Terms/Range/Bool conjunctions) and skip `stored_values_for`
+            // JSON hydration completely.
+            if let Some(filter_node) = dv_filter_node {
                 if let Some(dv_cols) = self.dv_columns_for(&segments_dir, &meta.id) {
-                    if let Some(xerj_storage::doc_values::Column::Keyword(kw_col)) =
-                        dv_cols.get(filter_field)
-                    {
-                        let Some(target_ord) = kw_col.ord_for_term(target_val) else {
-                            // Term does not exist in this segment at all.
+                    if let Some(matched_positions) = crate::vector_column::dv_knn_filter_positions(
+                        dv_cols.value(),
+                        filter_node,
+                        &dmq_schema,
+                        meta.doc_count as usize,
+                    ) {
+                        if matched_positions.is_empty() {
+                            // Keep cooperative checkpoint visible even on 0-match segments.
+                            if self.exact_scan_checkpoint(0, deadline).await {
+                                timed_out = true;
+                                break;
+                            }
                             continue;
-                        };
+                        }
                         let column = match cached_column.as_ref() {
                             Some(column) => Some(Arc::clone(column)),
                             None => match tokio::time::timeout_at(
@@ -22791,20 +22883,18 @@ impl Index {
                             },
                         };
                         if let Some(column) = column {
-                            if kw_col.doc_count as usize == column.len() {
+                            if meta.doc_count as usize == column.len() {
                                 let view = segment_views.len();
                                 let mut segment_complete = true;
-                                for position in 0..column.len() {
-                                    if position & 127 == 0
-                                        && self.exact_scan_checkpoint(position, deadline).await
+                                for (idx, &pos_u32) in matched_positions.iter().enumerate() {
+                                    if idx & 127 == 0
+                                        && self.exact_scan_checkpoint(idx, deadline).await
                                     {
                                         timed_out = true;
                                         segment_complete = false;
                                         break;
                                     }
-                                    if kw_col.ord_for(position as u32) != Some(target_ord) {
-                                        continue;
-                                    }
+                                    let position = pos_u32 as usize;
                                     let Some((id, doc_seq)) = column.identity(position) else {
                                         continue;
                                     };
@@ -23152,78 +23242,140 @@ impl Index {
             // kNN and short single-chunk docs have no such companion, so they
             // fall through to the exact single-vector scan below (unchanged).
             let scorer = QueryScorer::new(similarity, query_vec);
-            for (position, at) in candidates.iter().enumerate() {
-                if position & 127 == 0 && self.exact_scan_checkpoint(position, deadline).await {
-                    timed_out = true;
-                    break;
-                }
-                // Apply filter: if the filter doesn't match this doc, skip.
-                // Segments pre-filtered via `.dv` keyword columns already matched.
-                let already_filtered = matches!(
-                    *at,
-                    KnnCandidateAt::Segment { view, .. } if segment_views[view].pre_filtered
-                );
-                if !already_filtered {
-                    if let (Some(plan), Some(f)) = (filter_plan.as_ref(), filter.as_deref()) {
-                        let (id, source) = at.id_and_source(&mem_docs, &segment_views);
-                        if !plan.matches(f, id, source, &dmq_schema) {
-                            continue;
+            let can_parallel_score = !cfg!(test)
+                && mem_docs.is_empty()
+                && segment_views
+                    .iter()
+                    .all(|v| filter.is_none() || v.pre_filtered)
+                && candidates.len().saturating_mul(query_vec.len()) >= 262_144
+                && deadline.saturating_duration_since(std::time::Instant::now())
+                    >= std::time::Duration::from_millis(50);
+            if can_parallel_score {
+                use rayon::prelude::*;
+                let qlen = query_vec.len();
+                let chunk_results: Vec<Vec<(usize, f32, Option<u32>)>> = candidates
+                    .par_chunks(512)
+                    .enumerate()
+                    .map(|(chunk_idx, chunk)| {
+                        let base = chunk_idx * 512;
+                        let mut local = Vec::with_capacity(chunk.len());
+                        for (offset, at) in chunk.iter().enumerate() {
+                            let KnnCandidateAt::Segment {
+                                view,
+                                position: doc_position,
+                            } = *at
+                            else {
+                                continue;
+                            };
+                            let (score, passage_ordinal) =
+                                match segment_views[view].column.doc(doc_position) {
+                                    DocVectorsView::Absent => continue,
+                                    DocVectorsView::Chunks(passages) => {
+                                        let mut best: Option<(f32, u32)> = None;
+                                        for passage in passages {
+                                            if passage.values.len() != qlen {
+                                                continue;
+                                            }
+                                            choose_passage_winner(
+                                                &mut best,
+                                                scorer.score(passage),
+                                                passage.ordinal,
+                                            );
+                                        }
+                                        match best {
+                                            Some((score, ordinal)) => (score, Some(ordinal)),
+                                            None => continue,
+                                        }
+                                    }
+                                    DocVectorsView::Pooled(vector) => {
+                                        if vector.values.len() != qlen {
+                                            continue;
+                                        }
+                                        (scorer.score(vector), Some(0))
+                                    }
+                                };
+                            local.push((base + offset, score, passage_ordinal));
                         }
-                    }
+                        local
+                    })
+                    .collect();
+                for chunk in chunk_results {
+                    scored.extend(chunk);
                 }
-                let vectors = match *at {
-                    KnnCandidateAt::Memtable(slot) => {
-                        memtable_scratch.clear();
-                        memtable_scratch.push_source(&mem_docs[slot].1);
-                        memtable_scratch.column().doc(0)
+            } else {
+                for (position, at) in candidates.iter().enumerate() {
+                    if position & 127 == 0 && self.exact_scan_checkpoint(position, deadline).await {
+                        timed_out = true;
+                        break;
                     }
-                    KnnCandidateAt::Segment {
-                        view,
-                        position: doc_position,
-                    } => segment_views[view].column.doc(doc_position),
-                };
-                let (score, passage_ordinal) = match vectors {
-                    DocVectorsView::Absent => continue,
-                    DocVectorsView::Chunks(passages) => {
-                        // Best-matching passage over the stored chunk vectors.
-                        let mut best: Option<(f32, u32)> = None;
-                        for passage in passages {
-                            // Bounds ONE pathological document. The per-128-
-                            // documents checkpoint above is the scan's cadence;
-                            // this used to fire at passage 0 of every document
-                            // as well, which was one `yield_now` per document
-                            // per query for no bound the outer check lacks.
-                            if passage.ordinal > 0
-                                && passage.ordinal & 31 == 0
-                                && self
-                                    .exact_scan_checkpoint(passage.ordinal as usize, deadline)
-                                    .await
-                            {
-                                timed_out = true;
-                                break;
-                            }
-                            if passage.values.len() != query_vec.len() {
+                    // Apply filter: if the filter doesn't match this doc, skip.
+                    // Segments pre-filtered via `.dv` columns already matched.
+                    let already_filtered = matches!(
+                        *at,
+                        KnnCandidateAt::Segment { view, .. } if segment_views[view].pre_filtered
+                    );
+                    if !already_filtered {
+                        if let (Some(plan), Some(f)) = (filter_plan.as_ref(), filter.as_deref()) {
+                            let (id, source) = at.id_and_source(&mem_docs, &segment_views);
+                            if !plan.matches(f, id, source, &dmq_schema) {
                                 continue;
                             }
-                            choose_passage_winner(
-                                &mut best,
-                                scorer.score(passage),
-                                passage.ordinal,
-                            );
-                        }
-                        match best {
-                            Some((score, ordinal)) => (score, Some(ordinal)),
-                            None => continue,
                         }
                     }
-                    DocVectorsView::Pooled(vector) => {
-                        if vector.values.len() != query_vec.len() {
-                            continue;
+                    let vectors = match *at {
+                        KnnCandidateAt::Memtable(slot) => {
+                            memtable_scratch.clear();
+                            memtable_scratch.push_source(&mem_docs[slot].1);
+                            memtable_scratch.column().doc(0)
                         }
-                        (scorer.score(vector), Some(0))
-                    }
-                };
-                scored.push((position, score, passage_ordinal));
+                        KnnCandidateAt::Segment {
+                            view,
+                            position: doc_position,
+                        } => segment_views[view].column.doc(doc_position),
+                    };
+                    let (score, passage_ordinal) = match vectors {
+                        DocVectorsView::Absent => continue,
+                        DocVectorsView::Chunks(passages) => {
+                            // Best-matching passage over the stored chunk vectors.
+                            let mut best: Option<(f32, u32)> = None;
+                            for passage in passages {
+                                // Bounds ONE pathological document. The per-128-
+                                // documents checkpoint above is the scan's cadence;
+                                // this used to fire at passage 0 of every document
+                                // as well, which was one `yield_now` per document
+                                // per query for no bound the outer check lacks.
+                                if passage.ordinal > 0
+                                    && passage.ordinal & 31 == 0
+                                    && self
+                                        .exact_scan_checkpoint(passage.ordinal as usize, deadline)
+                                        .await
+                                {
+                                    timed_out = true;
+                                    break;
+                                }
+                                if passage.values.len() != query_vec.len() {
+                                    continue;
+                                }
+                                choose_passage_winner(
+                                    &mut best,
+                                    scorer.score(passage),
+                                    passage.ordinal,
+                                );
+                            }
+                            match best {
+                                Some((score, ordinal)) => (score, Some(ordinal)),
+                                None => continue,
+                            }
+                        }
+                        DocVectorsView::Pooled(vector) => {
+                            if vector.values.len() != query_vec.len() {
+                                continue;
+                            }
+                            (scorer.score(vector), Some(0))
+                        }
+                    };
+                    scored.push((position, score, passage_ordinal));
+                }
             }
         }
         if trace_phases {
@@ -23253,12 +23405,24 @@ impl Index {
         }
 
         // ── Rank, cap the pool at k, THEN hydrate (#939) ──────────────
-        // Same comparator, same stability and same `k.max(1)` cap as
-        // `knn_result_from_scored`, applied to 16-byte tuples instead of to
-        // every candidate's source. Only the survivors are cloned out of the
-        // shared stored values, so a query pays for `k` sources, not for the
-        // corpus.
-        rank_knn_pool(&mut scored, k, |entry| entry.1);
+        // O(N + k log k) partial selection when all scores are non-NaN and
+        // `scored.len() > 2 * top_k`, breaking ties by candidate index `entry.0`
+        // (which is strictly increasing in scan order) and normalizing `-0.0`
+        // to `0.0` so the top-k and tie order are mathematically identical to
+        // stable `rank_knn_pool`. Falls back to `rank_knn_pool` on any NaN.
+        let top_k = k.max(1);
+        if scored.len() > top_k.saturating_mul(2) && !scored.iter().any(|(_, s, _)| s.is_nan()) {
+            let cmp = |a: &(usize, f32, Option<u32>), b: &(usize, f32, Option<u32>)| {
+                let sa = if a.1 == 0.0 { 0.0f32 } else { a.1 };
+                let sb = if b.1 == 0.0 { 0.0f32 } else { b.1 };
+                sb.total_cmp(&sa).then_with(|| a.0.cmp(&b.0))
+            };
+            scored.select_nth_unstable_by(top_k, cmp);
+            scored.truncate(top_k);
+            scored.sort_unstable_by(cmp);
+        } else {
+            rank_knn_pool(&mut scored, k, |entry| entry.1);
+        }
         // #3006: put the capped pool in page order BEFORE hydrating, from ids
         // alone (#3017's `score, seq_no, _id` key needs no source), so only
         // the documents the response returns are hydrated. A `k: 300` request
@@ -23348,19 +23512,18 @@ impl Index {
             && request.collapse.is_none()
             && request.rescore.is_empty())
         .then(|| Arc::new(companion_omit));
+        let source_projection = crate::vector_column::KnnSourceProjection::for_request(
+            request,
+            &generated_companion_fields,
+        );
         let mut column_hits: HashMap<(usize, usize), (String, Value)> = HashMap::new();
         for (view, positions) in by_view {
             let hydrate_started = std::time::Instant::now();
             let rows_wanted = positions.len();
             // #3006: a warm segment hydrates from its cached offset index —
-            // one JSON parse per returned row. The row decoder below walks
-            // every requested column end to end to reach its rows, so its
-            // cost is the segment's, not the page's: measured 20 ms on a
-            // 721-doc and 80 ms on a 3,080-doc segment of 768-dim vectors,
-            // for 10 rows as for 300, against a 2 ms scan. A cold segment
-            // still takes the row decode and then schedules the same
-            // background warm the BM25 cold path does (#2422/#2423), so the
-            // next query is warm.
+            // one JSON parse per returned row, skipping unrequested `_source`
+            // fields (e.g. 128–1536-float vector arrays when `_source` names
+            // only metadata columns) via `parse_stored_doc_source_projected`.
             let warm_rows = self
                 .stored_slices_cache
                 .get(segment_views[view].segment_id.as_str())
@@ -23371,6 +23534,16 @@ impl Index {
                         .map(|&position| {
                             let &(start, end) = slices.offsets.get(position)?;
                             let slice = slices.bytes.get(start as usize..end as usize)?;
+                            if !source_projection.is_all() {
+                                if let Some(hit) =
+                                    xerj_storage::stored_codec::parse_stored_doc_source_projected(
+                                        slice,
+                                        |col| source_projection.keeps(col),
+                                    )
+                                {
+                                    return Some(hit);
+                                }
+                            }
                             // serde_json, not simd_json: see ffd49ac.
                             let doc = serde_json::from_slice::<Value>(slice).ok()?;
                             Some(knn_stored_hit_owned(doc))
@@ -25965,14 +26138,40 @@ impl Index {
         doc_count: u64,
         positions: &[usize],
     ) -> Option<Vec<(String, Value)>> {
+        self.cold_stored_rows_projected(
+            seg_id,
+            doc_count,
+            positions,
+            crate::vector_column::KnnSourceProjection::All,
+        )
+    }
+
+    fn cold_stored_rows_projected(
+        &self,
+        seg_id: &str,
+        doc_count: u64,
+        positions: &[usize],
+        projection: crate::vector_column::KnnSourceProjection<'_>,
+    ) -> Option<Vec<(String, Value)>> {
         use xerj_storage::stored_codec::{
-            decode_stored_v2_rows_projected_parallel, StoredV2RowHydrationResult,
+            decode_stored_v2_rows_projected_parallel, stored_v2_source_column_names,
+            StoredV2RowHydrationResult,
         };
         let reader = self.store.open_segment_arc(seg_id).ok()?;
         let bytes = reader.section(SectionType::Stored).ok()??;
-        let StoredV2RowHydrationResult::Hydrated { rows, .. } =
+        let hydrated = if projection.is_all() {
             decode_stored_v2_rows_projected_parallel(bytes, positions, None).ok()?
-        else {
+        } else if let Some(names) = stored_v2_source_column_names(bytes).ok()? {
+            let include: Vec<&str> = names
+                .iter()
+                .map(String::as_str)
+                .filter(|col| projection.keeps(col))
+                .collect();
+            decode_stored_v2_rows_projected_parallel(bytes, positions, Some(&include)).ok()?
+        } else {
+            decode_stored_v2_rows_projected_parallel(bytes, positions, None).ok()?
+        };
+        let StoredV2RowHydrationResult::Hydrated { rows, .. } = hydrated else {
             return None;
         };
         let by_ordinal: HashMap<usize, (String, Value)> = rows
@@ -26009,10 +26208,27 @@ impl Index {
     /// Every id the batched row decode does not answer goes through the
     /// single-id path, so the lookup semantics are the same.
     async fn get_documents_uncounted(&self, ids: &[&str]) -> Vec<Result<Option<Value>>> {
+        self.get_documents_uncounted_projected(ids, crate::vector_column::KnnSourceProjection::All)
+            .await
+    }
+
+    /// Column-projected batch variant of [`Self::get_documents_uncounted`].
+    /// Warm segments are grouped so `stored_slices_cache` is looked up once
+    /// per segment and each row is parsed through
+    /// `parse_stored_doc_source_projected` (skipping unrequested vector arrays);
+    /// cold segments decode only kept columns via `cold_stored_rows_projected`.
+    async fn get_documents_uncounted_projected(
+        &self,
+        ids: &[&str],
+        projection: crate::vector_column::KnnSourceProjection<'_>,
+    ) -> Vec<Result<Option<Value>>> {
         let mut out: Vec<Option<Result<Option<Value>>>> = ids.iter().map(|_| None).collect();
         let mut cold: HashMap<std::sync::Arc<str>, (u64, Vec<(usize, usize)>)> = HashMap::new();
+        let mut warm: HashMap<std::sync::Arc<str>, Vec<(usize, usize)>> = HashMap::new();
         {
             let snap = self.store.snapshot();
+            let mut pos_maps: HashMap<std::sync::Arc<str>, Option<Resident<HashMap<String, u32>>>> =
+                HashMap::new();
             for (slot, id) in ids.iter().enumerate() {
                 match self.store.version_map.get(id) {
                     Some(entry) if !entry.deleted => {}
@@ -26027,23 +26243,58 @@ impl Index {
                 let Some((seg_id, doc_count)) = self.get_owning_segment(&snap, id) else {
                     continue;
                 };
-                if !self.get_reads_cold_rows(&seg_id) {
-                    continue;
+                if !pos_maps.contains_key(&seg_id) {
+                    let pm = self.id_pos_map_for(&seg_id, doc_count);
+                    pos_maps.insert(std::sync::Arc::clone(&seg_id), pm);
                 }
-                let Some(pos_map) = self.id_pos_map_for(&seg_id, doc_count) else {
+                let Some(&pos) = pos_maps
+                    .get(&seg_id)
+                    .and_then(|pm| pm.as_ref())
+                    .and_then(|pm| pm.get(*id))
+                else {
                     continue;
                 };
-                if let Some(&pos) = pos_map.get(*id) {
+                if self.get_reads_cold_rows(&seg_id) {
                     cold.entry(seg_id)
                         .or_insert_with(|| (doc_count, Vec::new()))
                         .1
                         .push((slot, pos as usize));
+                } else if !projection.is_all() && self.stored_slices_cache.contains_key(&*seg_id) {
+                    warm.entry(seg_id).or_default().push((slot, pos as usize));
+                }
+            }
+        }
+        for (seg_id, wanted) in warm {
+            let Some(slices) = self
+                .stored_slices_cache
+                .get(&*seg_id)
+                .map(|entry| Arc::clone(entry.value()))
+            else {
+                continue;
+            };
+            for (slot, pos) in wanted {
+                let Some(&(start, end)) = slices.offsets.get(pos) else {
+                    continue;
+                };
+                let Some(slice) = slices.bytes.get(start as usize..end as usize) else {
+                    continue;
+                };
+                if let Some((row_id, source)) =
+                    xerj_storage::stored_codec::parse_stored_doc_source_projected(slice, |col| {
+                        projection.keeps(col)
+                    })
+                {
+                    if row_id == ids[slot] {
+                        out[slot] = Some(Ok(Some(source)));
+                    }
                 }
             }
         }
         for (seg_id, (doc_count, wanted)) in cold {
             let positions: Vec<usize> = wanted.iter().map(|&(_, pos)| pos).collect();
-            let Some(rows) = self.cold_stored_rows(&seg_id, doc_count, &positions) else {
+            let Some(rows) =
+                self.cold_stored_rows_projected(&seg_id, doc_count, &positions, projection)
+            else {
                 continue;
             };
             for (&(slot, _), (row_id, source)) in wanted.iter().zip(rows) {
@@ -26156,9 +26407,11 @@ impl Index {
                             if let Some(slice) = slices.bytes.get(start as usize..end as usize) {
                                 // serde_json (not simd_json): same root cause
                                 // as the KNN cache — see ffd49ac.
-                                if let Ok(doc) = serde_json::from_slice::<Value>(slice) {
+                                if let Ok(Value::Object(mut doc)) =
+                                    serde_json::from_slice::<Value>(slice)
+                                {
                                     if doc.get("_id").and_then(Value::as_str) == Some(id) {
-                                        return Ok(doc.get("_source").cloned());
+                                        return Ok(doc.remove("_source"));
                                     }
                                 }
                             }
@@ -52543,6 +52796,7 @@ fn cosine_score(dot: f64, na: f64, nb: f64) -> f64 {
 struct QueryScorer<'a> {
     similarity: &'a str,
     query: &'a [f32],
+    query_f64: Vec<f64>,
     query_norm: f64,
     cosine: bool,
 }
@@ -52552,9 +52806,15 @@ impl<'a> QueryScorer<'a> {
         // Mirrors the `_` arm of `compute_vector_similarity`: anything that is
         // not one of the three named metrics is cosine.
         let cosine = !matches!(similarity, "l2_norm" | "dot_product" | "max_inner_product");
+        let query_f64 = if cosine {
+            query.iter().map(|&x| x as f64).collect()
+        } else {
+            Vec::new()
+        };
         Self {
             similarity,
             query,
+            query_f64,
             query_norm: if cosine {
                 crate::vector_column::norm_f64(query)
             } else {
@@ -52569,7 +52829,7 @@ impl<'a> QueryScorer<'a> {
     fn score(&self, vector: crate::vector_column::StoredVector<'_>) -> f32 {
         if self.cosine {
             cosine_score(
-                crate::vector_column::dot_f64(self.query, vector.values),
+                crate::vector_column::dot_f64_with_query(&self.query_f64, vector.values),
                 self.query_norm,
                 vector.norm,
             ) as f32

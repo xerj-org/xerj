@@ -78,12 +78,9 @@ impl QuantizedData {
                 let start = idx * dim;
                 let end = start + dim;
                 if end <= bytes.len() {
-                    let vec: Vec<f32> = bytes[start..end]
-                        .iter()
-                        .enumerate()
-                        .map(|(d, &b)| mins[d] + (b as f32 / 255.0) * scales[d])
-                        .collect();
-                    Some(vec)
+                    let mut out = vec![0.0f32; dim];
+                    Sq8Params::decode_slices_into(mins, scales, &bytes[start..end], &mut out);
+                    Some(out)
                 } else {
                     None
                 }
@@ -154,19 +151,20 @@ impl Quantizer for NoneQuantizer {
 
     fn distance(&self, query: &[f32], quantized: &QuantizedData, id: usize) -> Result<f32> {
         let dim = query.len();
+        if let QuantizedData::F32(data) = quantized {
+            let start = id * dim;
+            let end = start + dim;
+            if end <= data.len() {
+                return Ok(crate::distance::l2_squared_simd(query, &data[start..end]));
+            }
+            return Err(XerjError::internal(format!(
+                "NoneQuantizer: id {id} out of range"
+            )));
+        }
         let stored = quantized
             .get_f32(id, dim)
             .ok_or_else(|| XerjError::internal(format!("NoneQuantizer: id {id} out of range")))?;
-
-        let dist: f32 = query
-            .iter()
-            .zip(stored.iter())
-            .map(|(&a, &b)| {
-                let d = a - b;
-                d * d
-            })
-            .sum();
-        Ok(dist)
+        Ok(crate::distance::l2_squared_simd(query, &stored))
     }
 
     fn name(&self) -> &'static str {
@@ -193,6 +191,7 @@ pub struct Scalar8Quantizer;
 
 impl Scalar8Quantizer {
     /// Encode a single f32 dimension value to u8.
+    #[cfg(test)]
     #[inline]
     fn encode_dim(value: f32, min: f32, scale: f32) -> u8 {
         if scale == 0.0 {
@@ -203,6 +202,7 @@ impl Scalar8Quantizer {
     }
 
     /// Decode a u8 back to an approximate f32.
+    #[cfg(test)]
     #[inline]
     fn decode_dim(byte: u8, min: f32, scale: f32) -> f32 {
         min + (byte as f32 / 255.0) * scale
@@ -235,14 +235,7 @@ impl Quantizer for Scalar8Quantizer {
                     "Scalar8Quantizer: inconsistent vector dimensions",
                 ));
             }
-            for (d, &v) in vec.iter().enumerate() {
-                if v < mins[d] {
-                    mins[d] = v;
-                }
-                if v > maxs[d] {
-                    maxs[d] = v;
-                }
-            }
+            Sq8Params::update_min_max_simd(vec, &mut mins, &mut maxs);
         }
 
         let scales: Vec<f32> = mins
@@ -252,11 +245,10 @@ impl Quantizer for Scalar8Quantizer {
             .collect();
 
         // Encode all vectors
-        let mut bytes = Vec::with_capacity(vectors.len() * dim);
-        for vec in vectors {
-            for (d, &v) in vec.iter().enumerate() {
-                bytes.push(Self::encode_dim(v, mins[d], scales[d]));
-            }
+        let mut bytes = vec![0u8; vectors.len() * dim];
+        for (i, vec) in vectors.iter().enumerate() {
+            let start = i * dim;
+            Sq8Params::encode_slices_into(&mins, &scales, vec, &mut bytes[start..start + dim]);
         }
 
         Ok(QuantizedVectors {
@@ -294,17 +286,7 @@ impl Quantizer for Scalar8Quantizer {
             )));
         }
 
-        let dist: f32 = query
-            .iter()
-            .enumerate()
-            .map(|(d, &q)| {
-                let stored = Self::decode_dim(bytes[start + d], mins[d], scales[d]);
-                let diff = q - stored;
-                diff * diff
-            })
-            .sum();
-
-        Ok(dist)
+        Ok(sq8_l2_squared_simd(query, &bytes[start..end], mins, scales))
     }
 
     fn name(&self) -> &'static str {
@@ -397,14 +379,7 @@ impl Sq8Params {
                 continue;
             }
             seen = true;
-            for (d, &x) in v.iter().enumerate() {
-                if x < mins[d] {
-                    mins[d] = x;
-                }
-                if x > maxs[d] {
-                    maxs[d] = x;
-                }
-            }
+            Self::update_min_max_simd(v, &mut mins, &mut maxs);
         }
         if !seen {
             mins = vec![0.0; dim];
@@ -441,15 +416,82 @@ impl Sq8Params {
     /// without anything having to cache those codes per document.
     #[inline]
     pub fn encode_into(&self, v: &[f32], out: &mut [u8]) {
+        Self::encode_slices_into(&self.mins, &self.scales, v, out);
+    }
+
+    /// Encode `v` into `out` given borrowed `mins` and `scales` slices without
+    /// constructing an owned [`Sq8Params`]. Bit-identical to
+    /// [`Scalar8Quantizer::encode_dim`] for every `f32` value (including
+    /// `scale == 0.0`, NaN, infinities, and `.5` rounding ties).
+    #[inline]
+    pub fn encode_slices_into(mins: &[f32], scales: &[f32], v: &[f32], out: &mut [u8]) {
+        let n = v.len();
+        if mins.len() >= n && scales.len() >= n && out.len() >= n {
+            #[cfg(target_arch = "aarch64")]
+            {
+                // SAFETY: NEON (`asimd`) is mandatory on all aarch64 targets,
+                // and all slices were checked to have length >= `n`.
+                unsafe {
+                    sq8_encode_neon(&mins[..n], &scales[..n], &v[..n], &mut out[..n]);
+                }
+                return;
+            }
+            #[cfg(target_arch = "x86_64")]
+            {
+                if std::arch::is_x86_feature_detected!("avx2") {
+                    // SAFETY: runtime check confirmed AVX2, and all slices
+                    // were checked to have length >= `n`.
+                    unsafe {
+                        sq8_encode_avx2(&mins[..n], &scales[..n], &v[..n], &mut out[..n]);
+                    }
+                    return;
+                }
+            }
+        }
         for (d, &x) in v.iter().enumerate() {
-            let min = self.mins.get(d).copied().unwrap_or(0.0);
-            let scale = self.scales.get(d).copied().unwrap_or(0.0);
+            let min = mins.get(d).copied().unwrap_or(0.0);
+            let scale = scales.get(d).copied().unwrap_or(0.0);
             if scale == 0.0 {
                 out[d] = 0u8;
                 continue;
             }
             let normalized = (x - min) / scale;
             out[d] = (normalized * 255.0).round().clamp(0.0, 255.0) as u8;
+        }
+    }
+
+    /// Update per-dimension `mins` and `maxs` from `v`, bit-identical to
+    /// `if x < mins[d] { mins[d] = x; } if x > maxs[d] { maxs[d] = x; }`.
+    #[inline]
+    pub(crate) fn update_min_max_simd(v: &[f32], mins: &mut [f32], maxs: &mut [f32]) {
+        let n = v.len().min(mins.len()).min(maxs.len());
+        #[cfg(target_arch = "aarch64")]
+        {
+            // SAFETY: NEON is mandatory on aarch64 and slices have len >= `n`.
+            unsafe {
+                sq8_update_min_max_neon(&v[..n], &mut mins[..n], &mut maxs[..n]);
+            }
+            return;
+        }
+        #[cfg(target_arch = "x86_64")]
+        {
+            if std::arch::is_x86_feature_detected!("avx2") {
+                // SAFETY: runtime check confirmed AVX2 and slices have len >= `n`.
+                unsafe {
+                    sq8_update_min_max_avx2(&v[..n], &mut mins[..n], &mut maxs[..n]);
+                }
+                return;
+            }
+        }
+        #[allow(unreachable_code)]
+        for d in 0..n {
+            let x = v[d];
+            if x < mins[d] {
+                mins[d] = x;
+            }
+            if x > maxs[d] {
+                maxs[d] = x;
+            }
         }
     }
 
@@ -465,12 +507,511 @@ impl Sq8Params {
     /// the hot kNN scan. `out` must be at least `codes.len()` long.
     #[inline]
     pub fn decode_into(&self, codes: &[u8], out: &mut [f32]) {
+        Self::decode_slices_into(&self.mins, &self.scales, codes, out);
+    }
+
+    /// Decode `codes` into `out` given borrowed `mins` and `scales` slices.
+    /// Bit-identical to `min + (b as f32 / 255.0) * scale`.
+    #[inline]
+    pub fn decode_slices_into(mins: &[f32], scales: &[f32], codes: &[u8], out: &mut [f32]) {
+        let n = codes.len();
+        if mins.len() >= n && scales.len() >= n && out.len() >= n {
+            #[cfg(target_arch = "aarch64")]
+            {
+                // SAFETY: NEON is mandatory on aarch64 and slices have len >= `n`.
+                unsafe {
+                    sq8_decode_neon(&mins[..n], &scales[..n], &codes[..n], &mut out[..n]);
+                }
+                return;
+            }
+            #[cfg(target_arch = "x86_64")]
+            {
+                if std::arch::is_x86_feature_detected!("avx2") {
+                    // SAFETY: runtime check confirmed AVX2 and slices have len >= `n`.
+                    unsafe {
+                        sq8_decode_avx2(&mins[..n], &scales[..n], &codes[..n], &mut out[..n]);
+                    }
+                    return;
+                }
+            }
+        }
         for (d, &b) in codes.iter().enumerate() {
-            let min = self.mins.get(d).copied().unwrap_or(0.0);
-            let scale = self.scales.get(d).copied().unwrap_or(0.0);
+            let min = mins.get(d).copied().unwrap_or(0.0);
+            let scale = scales.get(d).copied().unwrap_or(0.0);
             out[d] = min + (b as f32 / 255.0) * scale;
         }
     }
+
+    /// SIMD-accelerated fused squared L2 distance between `query` and encoded
+    /// `codes`, decoding in registers without writing an intermediate f32 buffer.
+    #[inline]
+    pub fn l2_squared_codes(&self, query: &[f32], codes: &[u8]) -> f32 {
+        sq8_l2_squared_simd(query, codes, &self.mins, &self.scales)
+    }
+
+    /// SIMD-accelerated fused dot product between `query` and encoded `codes`,
+    /// decoding in registers without writing an intermediate f32 buffer.
+    #[inline]
+    pub fn dot_codes(&self, query: &[f32], codes: &[u8]) -> f32 {
+        sq8_dot_simd(query, codes, &self.mins, &self.scales)
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SQ8 SIMD kernels (ARM64 NEON + x86_64 AVX2)
+// ─────────────────────────────────────────────────────────────────────────────
+
+#[cfg(target_arch = "aarch64")]
+#[target_feature(enable = "neon")]
+unsafe fn sq8_update_min_max_neon(v: &[f32], mins: &mut [f32], maxs: &mut [f32]) {
+    use std::arch::aarch64::*;
+    let n = v.len();
+    let pv = v.as_ptr();
+    let pmin = mins.as_mut_ptr();
+    let pmax = maxs.as_mut_ptr();
+    let mut i = 0usize;
+    while i + 4 <= n {
+        let vx = vld1q_f32(pv.add(i));
+        let vmin = vld1q_f32(pmin.add(i));
+        let vmax = vld1q_f32(pmax.add(i));
+        // Exact IEEE `<` / `>` selection: bit-identical to `if x < min / if x > max`
+        // including NaN and -0.0/+0.0 semantics.
+        let new_min = vbslq_f32(vcltq_f32(vx, vmin), vx, vmin);
+        let new_max = vbslq_f32(vcgtq_f32(vx, vmax), vx, vmax);
+        vst1q_f32(pmin.add(i), new_min);
+        vst1q_f32(pmax.add(i), new_max);
+        i += 4;
+    }
+    while i < n {
+        let x = *pv.add(i);
+        if x < *pmin.add(i) {
+            *pmin.add(i) = x;
+        }
+        if x > *pmax.add(i) {
+            *pmax.add(i) = x;
+        }
+        i += 1;
+    }
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx2")]
+unsafe fn sq8_update_min_max_avx2(v: &[f32], mins: &mut [f32], maxs: &mut [f32]) {
+    use std::arch::x86_64::*;
+    let n = v.len();
+    let pv = v.as_ptr();
+    let pmin = mins.as_mut_ptr();
+    let pmax = maxs.as_mut_ptr();
+    let mut i = 0usize;
+    while i + 8 <= n {
+        let vx = _mm256_loadu_ps(pv.add(i));
+        let vmin = _mm256_loadu_ps(pmin.add(i));
+        let vmax = _mm256_loadu_ps(pmax.add(i));
+        let lt_mask = _mm256_cmp_ps::<_CMP_LT_OQ>(vx, vmin);
+        let gt_mask = _mm256_cmp_ps::<_CMP_GT_OQ>(vx, vmax);
+        _mm256_storeu_ps(pmin.add(i), _mm256_blendv_ps(vmin, vx, lt_mask));
+        _mm256_storeu_ps(pmax.add(i), _mm256_blendv_ps(vmax, vx, gt_mask));
+        i += 8;
+    }
+    while i < n {
+        let x = *pv.add(i);
+        if x < *pmin.add(i) {
+            *pmin.add(i) = x;
+        }
+        if x > *pmax.add(i) {
+            *pmax.add(i) = x;
+        }
+        i += 1;
+    }
+}
+
+#[cfg(target_arch = "aarch64")]
+#[target_feature(enable = "neon")]
+unsafe fn sq8_encode_neon(mins: &[f32], scales: &[f32], v: &[f32], out: &mut [u8]) {
+    use std::arch::aarch64::*;
+    let n = v.len();
+    let pv = v.as_ptr();
+    let pmin = mins.as_ptr();
+    let pscale = scales.as_ptr();
+    let pout = out.as_mut_ptr();
+    let vzero = vdupq_n_f32(0.0);
+    let v255 = vdupq_n_f32(255.0);
+    let mut i = 0usize;
+    while i + 8 <= n {
+        let vx0 = vld1q_f32(pv.add(i));
+        let vmin0 = vld1q_f32(pmin.add(i));
+        let vscale0 = vld1q_f32(pscale.add(i));
+        let norm0 = vdivq_f32(vsubq_f32(vx0, vmin0), vscale0);
+        // `vrndaq_f32` (`FRINTA`) is IEEE round-ties-away-from-zero, exact match to `f32::round()`.
+        let r0 = vrndaq_f32(vmulq_f32(norm0, v255));
+        let c0 = vbslq_f32(vcgtq_f32(r0, v255), v255, r0);
+        let c0 = vbslq_f32(vcgtq_f32(c0, vzero), c0, vzero);
+        let nz0 = vmvnq_u32(vceqq_f32(vscale0, vzero));
+        let u0 = vandq_u32(vcvtq_u32_f32(c0), nz0);
+
+        let vx1 = vld1q_f32(pv.add(i + 4));
+        let vmin1 = vld1q_f32(pmin.add(i + 4));
+        let vscale1 = vld1q_f32(pscale.add(i + 4));
+        let norm1 = vdivq_f32(vsubq_f32(vx1, vmin1), vscale1);
+        let r1 = vrndaq_f32(vmulq_f32(norm1, v255));
+        let c1 = vbslq_f32(vcgtq_f32(r1, v255), v255, r1);
+        let c1 = vbslq_f32(vcgtq_f32(c1, vzero), c1, vzero);
+        let nz1 = vmvnq_u32(vceqq_f32(vscale1, vzero));
+        let u1 = vandq_u32(vcvtq_u32_f32(c1), nz1);
+
+        let u16s = vcombine_u16(vqmovn_u32(u0), vqmovn_u32(u1));
+        vst1_u8(pout.add(i), vqmovn_u16(u16s));
+        i += 8;
+    }
+    while i < n {
+        let scale = *pscale.add(i);
+        if scale == 0.0 {
+            *pout.add(i) = 0;
+        } else {
+            let normalized = (*pv.add(i) - *pmin.add(i)) / scale;
+            *pout.add(i) = (normalized * 255.0).round().clamp(0.0, 255.0) as u8;
+        }
+        i += 1;
+    }
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx2")]
+unsafe fn sq8_encode_avx2(mins: &[f32], scales: &[f32], v: &[f32], out: &mut [u8]) {
+    use std::arch::x86_64::*;
+    let n = v.len();
+    let pv = v.as_ptr();
+    let pmin = mins.as_ptr();
+    let pscale = scales.as_ptr();
+    let pout = out.as_mut_ptr();
+    let vzero = _mm256_setzero_ps();
+    let v255 = _mm256_set1_ps(255.0);
+    // `nextafter(0.5f32, 0.0f32)` = 0.49999997f32: for every y in (0, 255),
+    // `trunc(y + 0.49999997)` equals `y.round()` (ties-away-from-zero) bit-for-bit.
+    let vhalf_down = _mm256_set1_ps(f32::from_bits(0x3eff_ffff));
+    let mut i = 0usize;
+    while i + 8 <= n {
+        let vx = _mm256_loadu_ps(pv.add(i));
+        let vmin = _mm256_loadu_ps(pmin.add(i));
+        let vscale = _mm256_loadu_ps(pscale.add(i));
+        let norm = _mm256_div_ps(_mm256_sub_ps(vx, vmin), vscale);
+        let scaled = _mm256_mul_ps(norm, v255);
+        // Clamp negative/NaN to 0 and >=255 to 255 before exact positive ties-away rounding.
+        let pos_mask = _mm256_cmp_ps::<_CMP_GT_OQ>(scaled, vzero);
+        let clamped_lo = _mm256_blendv_ps(vzero, scaled, pos_mask);
+        let hi_mask = _mm256_cmp_ps::<_CMP_GT_OQ>(clamped_lo, v255);
+        let clamped = _mm256_blendv_ps(clamped_lo, v255, hi_mask);
+        let rounded = _mm256_round_ps::<{ _MM_FROUND_TO_ZERO | _MM_FROUND_NO_EXC }>(_mm256_add_ps(
+            clamped, vhalf_down,
+        ));
+        let nz_mask = _mm256_cmp_ps::<_CMP_NEQ_OQ>(vscale, vzero);
+        let masked = _mm256_and_ps(rounded, nz_mask);
+        let i32s = _mm256_cvttps_epi32(masked);
+        // Pack 8 × i32 in [0, 255] down to 8 × u8.
+        let lo128 = _mm256_castsi256_si128(i32s);
+        let hi128 = _mm256_extracti128_si256::<1>(i32s);
+        let u16s = _mm_packus_epi32(lo128, hi128);
+        let u8s = _mm_packus_epi16(u16s, u16s);
+        let packed = _mm_cvtsi128_si64(u8s) as u64;
+        std::ptr::copy_nonoverlapping(packed.to_ne_bytes().as_ptr(), pout.add(i), 8);
+        i += 8;
+    }
+    while i < n {
+        let scale = *pscale.add(i);
+        if scale == 0.0 {
+            *pout.add(i) = 0;
+        } else {
+            let normalized = (*pv.add(i) - *pmin.add(i)) / scale;
+            *pout.add(i) = (normalized * 255.0).round().clamp(0.0, 255.0) as u8;
+        }
+        i += 1;
+    }
+}
+
+#[cfg(target_arch = "aarch64")]
+#[target_feature(enable = "neon")]
+unsafe fn sq8_decode_neon(mins: &[f32], scales: &[f32], codes: &[u8], out: &mut [f32]) {
+    use std::arch::aarch64::*;
+    let n = codes.len();
+    let pc = codes.as_ptr();
+    let pmin = mins.as_ptr();
+    let pscale = scales.as_ptr();
+    let pout = out.as_mut_ptr();
+    let v255 = vdupq_n_f32(255.0);
+    let mut i = 0usize;
+    while i + 8 <= n {
+        let u8s = vld1_u8(pc.add(i));
+        let u16s = vmovl_u8(u8s);
+        let f0 = vcvtq_f32_u32(vmovl_u16(vget_low_u16(u16s)));
+        let f1 = vcvtq_f32_u32(vmovl_u16(vget_high_u16(u16s)));
+        // Separate `vdivq_f32`, `vmulq_f32`, `vaddq_f32` (no FMA) so every bit
+        // matches `min + (b as f32 / 255.0) * scale`.
+        let d0 = vaddq_f32(
+            vld1q_f32(pmin.add(i)),
+            vmulq_f32(vdivq_f32(f0, v255), vld1q_f32(pscale.add(i))),
+        );
+        let d1 = vaddq_f32(
+            vld1q_f32(pmin.add(i + 4)),
+            vmulq_f32(vdivq_f32(f1, v255), vld1q_f32(pscale.add(i + 4))),
+        );
+        vst1q_f32(pout.add(i), d0);
+        vst1q_f32(pout.add(i + 4), d1);
+        i += 8;
+    }
+    while i < n {
+        *pout.add(i) = *pmin.add(i) + (*pc.add(i) as f32 / 255.0) * *pscale.add(i);
+        i += 1;
+    }
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx2")]
+unsafe fn sq8_decode_avx2(mins: &[f32], scales: &[f32], codes: &[u8], out: &mut [f32]) {
+    use std::arch::x86_64::*;
+    let n = codes.len();
+    let pc = codes.as_ptr();
+    let pmin = mins.as_ptr();
+    let pscale = scales.as_ptr();
+    let pout = out.as_mut_ptr();
+    let v255 = _mm256_set1_ps(255.0);
+    let mut i = 0usize;
+    while i + 8 <= n {
+        let u8s = _mm_loadl_epi64(pc.add(i) as *const __m128i);
+        let f = _mm256_cvtepi32_ps(_mm256_cvtepu8_epi32(u8s));
+        let d = _mm256_add_ps(
+            _mm256_loadu_ps(pmin.add(i)),
+            _mm256_mul_ps(_mm256_div_ps(f, v255), _mm256_loadu_ps(pscale.add(i))),
+        );
+        _mm256_storeu_ps(pout.add(i), d);
+        i += 8;
+    }
+    while i < n {
+        *pout.add(i) = *pmin.add(i) + (*pc.add(i) as f32 / 255.0) * *pscale.add(i);
+        i += 1;
+    }
+}
+
+#[inline]
+fn sq8_l2_squared_simd(query: &[f32], codes: &[u8], mins: &[f32], scales: &[f32]) -> f32 {
+    let n = query
+        .len()
+        .min(codes.len())
+        .min(mins.len())
+        .min(scales.len());
+    #[cfg(target_arch = "aarch64")]
+    {
+        // SAFETY: NEON is mandatory on aarch64 and slices have len >= `n`.
+        return unsafe { sq8_l2_squared_neon(&query[..n], &codes[..n], &mins[..n], &scales[..n]) };
+    }
+    #[cfg(target_arch = "x86_64")]
+    {
+        if std::arch::is_x86_feature_detected!("avx2") {
+            // SAFETY: runtime check confirmed AVX2 and slices have len >= `n`.
+            return unsafe {
+                sq8_l2_squared_avx2(&query[..n], &codes[..n], &mins[..n], &scales[..n])
+            };
+        }
+    }
+    #[allow(unreachable_code)]
+    {
+        let mut sum = 0.0f32;
+        for d in 0..n {
+            let stored = mins[d] + (codes[d] as f32 / 255.0) * scales[d];
+            let diff = query[d] - stored;
+            sum += diff * diff;
+        }
+        sum
+    }
+}
+
+#[inline]
+fn sq8_dot_simd(query: &[f32], codes: &[u8], mins: &[f32], scales: &[f32]) -> f32 {
+    let n = query
+        .len()
+        .min(codes.len())
+        .min(mins.len())
+        .min(scales.len());
+    #[cfg(target_arch = "aarch64")]
+    {
+        // SAFETY: NEON is mandatory on aarch64 and slices have len >= `n`.
+        return unsafe { sq8_dot_neon(&query[..n], &codes[..n], &mins[..n], &scales[..n]) };
+    }
+    #[cfg(target_arch = "x86_64")]
+    {
+        if std::arch::is_x86_feature_detected!("avx2") {
+            // SAFETY: runtime check confirmed AVX2 and slices have len >= `n`.
+            return unsafe { sq8_dot_avx2(&query[..n], &codes[..n], &mins[..n], &scales[..n]) };
+        }
+    }
+    #[allow(unreachable_code)]
+    {
+        let mut sum = 0.0f32;
+        for d in 0..n {
+            let stored = mins[d] + (codes[d] as f32 / 255.0) * scales[d];
+            sum += query[d] * stored;
+        }
+        sum
+    }
+}
+
+#[cfg(target_arch = "aarch64")]
+#[target_feature(enable = "neon")]
+unsafe fn sq8_l2_squared_neon(query: &[f32], codes: &[u8], mins: &[f32], scales: &[f32]) -> f32 {
+    use std::arch::aarch64::*;
+    let n = query.len();
+    let pq = query.as_ptr();
+    let pc = codes.as_ptr();
+    let pmin = mins.as_ptr();
+    let pscale = scales.as_ptr();
+    let vinv255 = vdupq_n_f32(1.0 / 255.0);
+    let mut acc0 = vdupq_n_f32(0.0);
+    let mut acc1 = vdupq_n_f32(0.0);
+    let mut i = 0usize;
+    while i + 8 <= n {
+        let u16s = vmovl_u8(vld1_u8(pc.add(i)));
+        let f0 = vcvtq_f32_u32(vmovl_u16(vget_low_u16(u16s)));
+        let f1 = vcvtq_f32_u32(vmovl_u16(vget_high_u16(u16s)));
+        let s0 = vfmaq_f32(
+            vld1q_f32(pmin.add(i)),
+            vmulq_f32(f0, vinv255),
+            vld1q_f32(pscale.add(i)),
+        );
+        let s1 = vfmaq_f32(
+            vld1q_f32(pmin.add(i + 4)),
+            vmulq_f32(f1, vinv255),
+            vld1q_f32(pscale.add(i + 4)),
+        );
+        let d0 = vsubq_f32(vld1q_f32(pq.add(i)), s0);
+        let d1 = vsubq_f32(vld1q_f32(pq.add(i + 4)), s1);
+        acc0 = vfmaq_f32(acc0, d0, d0);
+        acc1 = vfmaq_f32(acc1, d1, d1);
+        i += 8;
+    }
+    let mut sum = vaddvq_f32(vaddq_f32(acc0, acc1));
+    while i < n {
+        let stored = *pmin.add(i) + (*pc.add(i) as f32 / 255.0) * *pscale.add(i);
+        let diff = *pq.add(i) - stored;
+        sum += diff * diff;
+        i += 1;
+    }
+    sum
+}
+
+#[cfg(target_arch = "aarch64")]
+#[target_feature(enable = "neon")]
+unsafe fn sq8_dot_neon(query: &[f32], codes: &[u8], mins: &[f32], scales: &[f32]) -> f32 {
+    use std::arch::aarch64::*;
+    let n = query.len();
+    let pq = query.as_ptr();
+    let pc = codes.as_ptr();
+    let pmin = mins.as_ptr();
+    let pscale = scales.as_ptr();
+    let vinv255 = vdupq_n_f32(1.0 / 255.0);
+    let mut acc0 = vdupq_n_f32(0.0);
+    let mut acc1 = vdupq_n_f32(0.0);
+    let mut i = 0usize;
+    while i + 8 <= n {
+        let u16s = vmovl_u8(vld1_u8(pc.add(i)));
+        let f0 = vcvtq_f32_u32(vmovl_u16(vget_low_u16(u16s)));
+        let f1 = vcvtq_f32_u32(vmovl_u16(vget_high_u16(u16s)));
+        let s0 = vfmaq_f32(
+            vld1q_f32(pmin.add(i)),
+            vmulq_f32(f0, vinv255),
+            vld1q_f32(pscale.add(i)),
+        );
+        let s1 = vfmaq_f32(
+            vld1q_f32(pmin.add(i + 4)),
+            vmulq_f32(f1, vinv255),
+            vld1q_f32(pscale.add(i + 4)),
+        );
+        acc0 = vfmaq_f32(acc0, vld1q_f32(pq.add(i)), s0);
+        acc1 = vfmaq_f32(acc1, vld1q_f32(pq.add(i + 4)), s1);
+        i += 8;
+    }
+    let mut sum = vaddvq_f32(vaddq_f32(acc0, acc1));
+    while i < n {
+        let stored = *pmin.add(i) + (*pc.add(i) as f32 / 255.0) * *pscale.add(i);
+        sum += *pq.add(i) * stored;
+        i += 1;
+    }
+    sum
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx2")]
+unsafe fn hsum256_sq8(v: std::arch::x86_64::__m256) -> f32 {
+    use std::arch::x86_64::*;
+    let lo = _mm256_castps256_ps128(v);
+    let hi = _mm256_extractf128_ps(v, 1);
+    let sum128 = _mm_add_ps(lo, hi);
+    let shuf = _mm_movehdup_ps(sum128);
+    let sums = _mm_add_ps(sum128, shuf);
+    let shuf2 = _mm_movehl_ps(sums, sums);
+    _mm_cvtss_f32(_mm_add_ss(sums, shuf2))
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx2")]
+unsafe fn sq8_l2_squared_avx2(query: &[f32], codes: &[u8], mins: &[f32], scales: &[f32]) -> f32 {
+    use std::arch::x86_64::*;
+    let n = query.len();
+    let pq = query.as_ptr();
+    let pc = codes.as_ptr();
+    let pmin = mins.as_ptr();
+    let pscale = scales.as_ptr();
+    let vinv255 = _mm256_set1_ps(1.0 / 255.0);
+    let mut acc = _mm256_setzero_ps();
+    let mut i = 0usize;
+    while i + 8 <= n {
+        let u8s = _mm_loadl_epi64(pc.add(i) as *const __m128i);
+        let f = _mm256_cvtepi32_ps(_mm256_cvtepu8_epi32(u8s));
+        let stored = _mm256_add_ps(
+            _mm256_loadu_ps(pmin.add(i)),
+            _mm256_mul_ps(_mm256_mul_ps(f, vinv255), _mm256_loadu_ps(pscale.add(i))),
+        );
+        let diff = _mm256_sub_ps(_mm256_loadu_ps(pq.add(i)), stored);
+        acc = _mm256_add_ps(acc, _mm256_mul_ps(diff, diff));
+        i += 8;
+    }
+    let mut sum = hsum256_sq8(acc);
+    while i < n {
+        let stored = *pmin.add(i) + (*pc.add(i) as f32 / 255.0) * *pscale.add(i);
+        let diff = *pq.add(i) - stored;
+        sum += diff * diff;
+        i += 1;
+    }
+    sum
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx2")]
+unsafe fn sq8_dot_avx2(query: &[f32], codes: &[u8], mins: &[f32], scales: &[f32]) -> f32 {
+    use std::arch::x86_64::*;
+    let n = query.len();
+    let pq = query.as_ptr();
+    let pc = codes.as_ptr();
+    let pmin = mins.as_ptr();
+    let pscale = scales.as_ptr();
+    let vinv255 = _mm256_set1_ps(1.0 / 255.0);
+    let mut acc = _mm256_setzero_ps();
+    let mut i = 0usize;
+    while i + 8 <= n {
+        let u8s = _mm_loadl_epi64(pc.add(i) as *const __m128i);
+        let f = _mm256_cvtepi32_ps(_mm256_cvtepu8_epi32(u8s));
+        let stored = _mm256_add_ps(
+            _mm256_loadu_ps(pmin.add(i)),
+            _mm256_mul_ps(_mm256_mul_ps(f, vinv255), _mm256_loadu_ps(pscale.add(i))),
+        );
+        acc = _mm256_add_ps(acc, _mm256_mul_ps(_mm256_loadu_ps(pq.add(i)), stored));
+        i += 8;
+    }
+    let mut sum = hsum256_sq8(acc);
+    while i < n {
+        let stored = *pmin.add(i) + (*pc.add(i) as f32 / 255.0) * *pscale.add(i);
+        sum += *pq.add(i) * stored;
+        i += 1;
+    }
+    sum
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -894,5 +1435,108 @@ mod tests {
             mean_recall >= 0.90,
             "SQ8 recall@{k} should be >=0.90, got {mean_recall:.4}"
         );
+    }
+
+    #[test]
+    fn sq8_simd_encode_decode_fit_are_bit_identical_to_scalar() {
+        let mut rng = XorShift(0xface_b00c_1337_cafe);
+        for dim in [1usize, 3, 4, 7, 8, 9, 15, 16, 17, 64, 128, 131] {
+            let sample: Vec<Vec<f32>> = (0..32)
+                .map(|_| (0..dim).map(|_| rng.next_gauss() * 3.0).collect())
+                .collect();
+            let params = Sq8Params::fit(&sample, dim);
+            // Scalar reference fit
+            let mut ref_mins = vec![f32::MAX; dim];
+            let mut ref_maxs = vec![f32::MIN; dim];
+            for v in &sample {
+                for d in 0..dim {
+                    if v[d] < ref_mins[d] {
+                        ref_mins[d] = v[d];
+                    }
+                    if v[d] > ref_maxs[d] {
+                        ref_maxs[d] = v[d];
+                    }
+                }
+            }
+            let ref_scales: Vec<f32> = ref_mins
+                .iter()
+                .zip(ref_maxs.iter())
+                .map(|(&mn, &mx)| mx - mn)
+                .collect();
+            assert_eq!(params.mins, ref_mins, "dim={dim} mins mismatch");
+            assert_eq!(params.scales, ref_scales, "dim={dim} scales mismatch");
+
+            // Check bit-identical encode & decode on sample + out-of-range + tie vectors.
+            for v in &sample {
+                let got_codes = params.encode(v);
+                let ref_codes: Vec<u8> = (0..dim)
+                    .map(|d| Scalar8Quantizer::encode_dim(v[d], ref_mins[d], ref_scales[d]))
+                    .collect();
+                assert_eq!(got_codes, ref_codes, "dim={dim} encode mismatch");
+
+                let got_dec = params.decode(&got_codes);
+                let ref_dec: Vec<f32> = (0..dim)
+                    .map(|d| Scalar8Quantizer::decode_dim(got_codes[d], ref_mins[d], ref_scales[d]))
+                    .collect();
+                for d in 0..dim {
+                    assert_eq!(
+                        got_dec[d].to_bits(),
+                        ref_dec[d].to_bits(),
+                        "dim={dim} d={d} decode bit mismatch"
+                    );
+                }
+
+                // Fused SIMD distance matches decoded reference within float tolerance.
+                let q = &sample[0];
+                let ref_l2: f32 = q
+                    .iter()
+                    .zip(ref_dec.iter())
+                    .map(|(a, b)| (a - b) * (a - b))
+                    .sum();
+                let got_l2 = params.l2_squared_codes(q, &got_codes);
+                assert!(
+                    (ref_l2 - got_l2).abs() <= 1e-3 * (1.0 + ref_l2.abs()),
+                    "dim={dim} l2_squared_codes ref={ref_l2} got={got_l2}"
+                );
+                let ref_dot: f32 = q.iter().zip(ref_dec.iter()).map(|(a, b)| a * b).sum();
+                let got_dot = params.dot_codes(q, &got_codes);
+                assert!(
+                    (ref_dot - got_dot).abs() <= 1e-3 * (1.0 + ref_dot.abs()),
+                    "dim={dim} dot_codes ref={ref_dot} got={got_dot}"
+                );
+            }
+        }
+
+        // Edge cases: zero scale, exact .5 ties, 0.49999997, NaN, +/-inf, out-of-range.
+        let mins = vec![0.0f32; 16];
+        let mut scales = vec![255.0f32; 16];
+        scales[0] = 0.0;
+        let edge_v = vec![
+            42.0,
+            0.0,
+            -5.0,
+            300.0,
+            0.5,
+            1.5,
+            2.5,
+            254.5,
+            f32::from_bits(0x3eff_ffff), // 0.49999997 -> must round to 0, NOT 1
+            1.4999999,
+            f32::NAN,
+            f32::INFINITY,
+            f32::NEG_INFINITY,
+            -0.0,
+            127.5,
+            255.0,
+        ];
+        let params = Sq8Params {
+            mins: mins.clone(),
+            scales: scales.clone(),
+        };
+        let got = params.encode(&edge_v);
+        let expected: Vec<u8> = (0..16)
+            .map(|d| Scalar8Quantizer::encode_dim(edge_v[d], mins[d], scales[d]))
+            .collect();
+        assert_eq!(got, expected, "edge-case encode must be bit-identical");
     }
 }
