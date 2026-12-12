@@ -3933,7 +3933,8 @@ fn main() -> Result<()> {
         .filter(|&n| n > 0)
         .unwrap_or_else(|| (cores * 8).clamp(64, 512));
     let rt = build_runtime(worker_threads)?;
-    run_to_exit(rt, async_main())
+    let blocking_pool_warm_target = additional_blocking_threads(worker_threads);
+    run_to_exit(rt, async_main(blocking_pool_warm_target))
 }
 
 /// Drive the server future to completion, then tear the runtime down without
@@ -4049,9 +4050,14 @@ fn additional_blocking_threads(worker_threads: usize) -> usize {
 /// Build the production multi-threaded Tokio runtime with the deliberate worker
 /// count and [`RT_THREAD_STACK_SIZE`]. Factored out of `main` so the exact
 /// builder configuration the server boots with is exercised by a test.
+///
+/// Blocking-pool pre-warming (#1122) is deferred to [`warm_blocking_pool`]
+/// after the HTTP listeners start serving, so cold startup and short-lived CLI
+/// subcommands do not pay for synchronously spawning hundreds of OS threads
+/// before `async_main` runs.
 fn build_runtime(worker_threads: usize) -> Result<tokio::runtime::Runtime> {
     let blocking = additional_blocking_threads(worker_threads);
-    let rt = tokio::runtime::Builder::new_multi_thread()
+    tokio::runtime::Builder::new_multi_thread()
         .enable_all()
         .worker_threads(worker_threads)
         .max_blocking_threads(blocking)
@@ -4059,13 +4065,12 @@ fn build_runtime(worker_threads: usize) -> Result<tokio::runtime::Runtime> {
         .thread_stack_size(RT_THREAD_STACK_SIZE)
         .thread_name("xerj-rt")
         .build()
-        .context("build tokio runtime")?;
-    warm_blocking_pool(&rt, blocking);
-    Ok(rt)
+        .context("build tokio runtime")
 }
 
-/// Start `spare` blocking threads now, while the process is still near its
-/// idle RSS, and then let them go idle.
+/// Start `spare` blocking threads in the background right after the listeners
+/// begin serving, while the process is still near its idle boot RSS, and then
+/// let them go idle.
 ///
 /// `Runtime::build` has already turned `worker_threads` blocking threads
 /// into workers. [`additional_blocking_threads`] is the rest of the cap.
@@ -4073,49 +4078,55 @@ fn build_runtime(worker_threads: usize) -> Result<tokio::runtime::Runtime> {
 /// is when the box is out of memory and the spawn aborts the process. A
 /// shortfall is logged. The server still boots: the cap remains, and a
 /// later spawn stops at it.
-fn warm_blocking_pool(rt: &tokio::runtime::Runtime, spare: usize) {
+async fn warm_blocking_pool(spare: usize, phase: tokio::sync::watch::Receiver<ShutdownPhase>) {
     if spare == 0 {
         return;
     }
     let started = Arc::new(AtomicUsize::new(0));
+    let all_started = Arc::new(tokio::sync::Notify::new());
     let release = Arc::new(AtomicBool::new(false));
     let pair = Arc::new((std::sync::Mutex::new(()), std::sync::Condvar::new()));
-    rt.block_on(async {
-        let mut joins = Vec::with_capacity(spare);
-        for _ in 0..spare {
-            let started = Arc::clone(&started);
-            let release = Arc::clone(&release);
-            let pair = Arc::clone(&pair);
-            joins.push(tokio::task::spawn_blocking(move || {
-                started.fetch_add(1, Ordering::SeqCst);
-                let (lock, cv) = &*pair;
-                let mut guard = lock.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
-                while !release.load(Ordering::SeqCst) {
-                    let (next, _) = cv
-                        .wait_timeout(guard, std::time::Duration::from_secs(2))
-                        .unwrap_or_else(|poisoned| poisoned.into_inner());
-                    guard = next;
-                }
-            }));
-        }
-        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(2);
-        while started.load(Ordering::SeqCst) < spare && std::time::Instant::now() < deadline {
-            tokio::task::yield_now().await;
-            std::thread::sleep(std::time::Duration::from_millis(2));
-        }
-        let up = started.load(Ordering::SeqCst);
+    let mut joins = Vec::with_capacity(spare);
+    for _ in 0..spare {
+        let started = Arc::clone(&started);
+        let all_started = Arc::clone(&all_started);
+        let release = Arc::clone(&release);
+        let pair = Arc::clone(&pair);
+        joins.push(tokio::task::spawn_blocking(move || {
+            if started.fetch_add(1, Ordering::AcqRel) + 1 == spare {
+                all_started.notify_one();
+            }
+            let (lock, cv) = &*pair;
+            let mut guard = lock.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+            while !release.load(Ordering::Acquire) {
+                let (next, _) = cv
+                    .wait_timeout(guard, std::time::Duration::from_secs(2))
+                    .unwrap_or_else(|poisoned| poisoned.into_inner());
+                guard = next;
+            }
+        }));
+    }
+    let shutting_down = tokio::select! {
+        _ = all_started.notified() => false,
+        _ = tokio::time::sleep(std::time::Duration::from_secs(2)) => false,
+        _ = wait_for_phase(phase, |p| p != ShutdownPhase::Serving) => true,
+    };
+    if !shutting_down {
+        let up = started.load(Ordering::Acquire);
         if up < spare {
             warn!(
                 "started {up} of {spare} blocking-pool threads at boot; a later \
                  spawn_blocking may still create a thread (#1122)"
             );
         }
-        release.store(true, Ordering::SeqCst);
-        pair.1.notify_all();
+    }
+    release.store(true, Ordering::Release);
+    pair.1.notify_all();
+    if !shutting_down {
         for join in joins {
             let _ = tokio::time::timeout(std::time::Duration::from_secs(2), join).await;
         }
-    });
+    }
 }
 
 /// #1840: a neural startup whose Hub cannot be reached fails once, here,
@@ -5167,7 +5178,7 @@ mod runtime_tests {
     }
 }
 
-async fn async_main() -> Result<()> {
+async fn async_main(blocking_pool_warm_target: usize) -> Result<()> {
     // Subcommand dispatch — check argv[1] before any other parsing.
     let argv1 = xerj_common::argv::subcommand();
     if matches!(argv1.as_deref(), Some("index")) {
@@ -5633,9 +5644,10 @@ async fn async_main() -> Result<()> {
         avoid.push(cfg.cluster.port);
     }
 
+    let requested_es_port = cfg.server.es_compat_port;
     let (es_listener, bound_es_port) = bind_listener_candidate(
         ip,
-        cfg.server.es_compat_port,
+        requested_es_port,
         "ES-compat",
         cfg.server.auto_port,
         &avoid,
@@ -5666,13 +5678,16 @@ async fn async_main() -> Result<()> {
     // #3267: record the port this node holds and how it was started, so a
     // client that later finds the port closed can start this same node again
     // (`xerj mcp`, `xerj search`), and a client with no XERJ_URL finds a node
-    // that is not on :9200. `--auto-port` may have moved the port, so the
-    // pointer for the bound port is published too.
+    // that is not on :9200. `--auto-port` or ephemeral `:0` may have moved the
+    // port, so republish the port->data-dir pointer only when the bound port
+    // differs from the requested port already published in step 4.
     let data_dir_path = Path::new(&cfg.server.data_dir);
-    if let Err(error) =
-        xerj_common::nodedir::publish_data_dir_for_port(bound_es_port, data_dir_path)
-    {
-        warn!("could not publish the data-dir path for port {bound_es_port}: {error}");
+    if bound_es_port != requested_es_port {
+        if let Err(error) =
+            xerj_common::nodedir::publish_data_dir_for_port(bound_es_port, data_dir_path)
+        {
+            warn!("could not publish the data-dir path for port {bound_es_port}: {error}");
+        }
     }
     if let Err(error) = xerj_common::localnode::write_launch_record(data_dir_path, bound_es_port) {
         warn!(
@@ -5695,11 +5710,17 @@ async fn async_main() -> Result<()> {
             .context("gRPC: read the bound address")?,
     };
 
-    // 8. Engine (opens existing indices from disk). While it opens, the
-    //    ES-compat and REST ports answer "starting" (#2575). Not on TLS
-    //    ports: a cleartext answer there would be a downgrade, so those
-    //    connections wait in the accept backlog instead of being refused.
-    let starting = if tls_config.is_none() {
+    // 8. Engine (opens existing indices from disk). While it opens an existing
+    //    data directory, the ES-compat and REST ports answer "starting" (#2575).
+    //    On a freshly created empty directory (`data_dir_report.created`), there
+    //    are zero indices to replay and `Engine::new` finishes in ~2 ms, so
+    //    skipping the temporary starting responder avoids cloning two sockets,
+    //    building two throwaway routers, and handing early probes a 503 that
+    //    triggers a client retry sleep instead of letting them connect straight
+    //    through the kernel backlog once the real router accepts.
+    //    Not on TLS ports: a cleartext answer there would be a downgrade, so
+    //    those connections wait in the accept backlog instead of being refused.
+    let starting = if tls_config.is_none() && !data_dir_report.created {
         Some(StartingResponder::start(&[
             (&es_listener, "ES-compat"),
             (&rest_listener, "native REST"),
@@ -5922,6 +5943,53 @@ async fn async_main() -> Result<()> {
             }
         );
     }
+    // Overlap single-node AppState + router construction with Xerj Console
+    // bootstrap: neither `AppState::new` nor the native/ES router builders read
+    // `.xerj_*` indices, so building them concurrently hides ~5 ms of CPU work
+    // behind Console's first-launch disk I/O. In cluster mode (`pending_cluster`
+    // is `Some`), keep the strict sequential order so Console bootstrap runs
+    // against the unattached engine before Raft replay and router build.
+    let mut metrics = Some(metrics);
+    let parallel_state_task = if storage_available && pending_cluster.is_none() {
+        let state_cfg = cfg.clone();
+        let state_engine = engine.clone();
+        let state_metrics = metrics.take().expect("metrics present");
+        let decide_mode_arg = args.decide_mode.clone();
+        let decide_model_dir_arg = args.decide_model_dir.clone();
+        Some(tokio::spawn(async move {
+            let mut state = AppState::new(state_cfg, state_engine, state_metrics);
+            state.cluster_transport = cluster_transport_outcome;
+            if decide_mode_arg.is_some() || decide_model_dir_arg.is_some() {
+                let mode = decide_mode_arg
+                    .or_else(|| std::env::var("XERJ_DECIDE_MODE").ok())
+                    .unwrap_or_default();
+                let model_dir =
+                    decide_model_dir_arg.or_else(|| std::env::var("XERJ_DECIDE_MODEL_DIR").ok());
+                let (settings, warning) =
+                    xerj_api::systemone_api::DecideSettings::resolve(&mode, model_dir.as_deref());
+                info!(
+                    mode = %if mode.is_empty() { "history" } else { mode.as_str() },
+                    from = "CLI",
+                    "decide ladder resolved (tier 2 {})",
+                    if settings.local_available() { "armed" } else { "off" }
+                );
+                if let Some(warning) = warning {
+                    warn!("{warning}");
+                }
+                state.decide = std::sync::Arc::new(settings);
+            }
+            xerj_engine::set_engine_metrics(state.metrics.clone());
+            let hub_shared = xerj_api::hub_api::HubShared::new(state.clone());
+            let native_state = state.clone();
+            let native_task = tokio::spawn(async move { build_native_router(native_state) });
+            let es_router = build_es_compat_router_with_hub(state.clone(), hub_shared.clone());
+            let native_router = native_task.await.context("build native router task")?;
+            Ok::<_, anyhow::Error>((state, native_router, hub_shared, es_router))
+        }))
+    } else {
+        None
+    };
+
     let xerj_console_state = if storage_available {
         let outcome = xerj_console_api::bootstrap::run(
             &engine,
@@ -5981,96 +6049,90 @@ async fn async_main() -> Result<()> {
         }
     }
 
-    // 9b. Application state
-    let mut state = AppState::new(cfg.clone(), engine, metrics);
+    // 9b & 9c. Application state + routers (either already constructed in
+    //          parallel with Console bootstrap above, or built sequentially for
+    //          clustered / read-only storage boots).
+    let (state, mut native_router, hub_shared, mut es_router) =
+        if let Some(task) = parallel_state_task {
+            task.await.context("initialise app state and routers")??
+        } else {
+            let mut state = AppState::new(
+                cfg.clone(),
+                engine,
+                metrics.expect("metrics present when parallel task not spawned"),
+            );
 
-    // 9b-i. The cluster-transport boot outcome (#1171): `AppState::new`
-    //   seeds the field from the config alone because it cannot see the
-    //   boot; overwrite it with what actually happened in step 8b before
-    //   any router exists to read it. A node whose configured ring failed
-    //   to bind (or whose cluster-state storage was unavailable) serves
-    //   single-node while the operator believes it is clustered — this is
-    //   what lets /_cluster/health say yellow instead of green forever.
-    state.cluster_transport = cluster_transport_outcome;
+            // 9b-i. The cluster-transport boot outcome (#1171): `AppState::new`
+            //   seeds the field from the config alone because it cannot see the
+            //   boot; overwrite it with what actually happened in step 8b before
+            //   any router exists to read it. A node whose configured ring failed
+            //   to bind (or whose cluster-state storage was unavailable) serves
+            //   single-node while the operator believes it is clustered — this is
+            //   what lets /_cluster/health say yellow instead of green forever.
+            state.cluster_transport = cluster_transport_outcome;
 
-    // Metadata writes propose through this handle. The runner applies
-    // committed entries onto `state.engine` before any router is built, so
-    // the first request already sees a node that can elect and replicate.
-    if let Some((mut node, tick, shutdown_rx)) = pending_cluster {
-        node.set_applier(std::sync::Arc::new(xerj_engine::EngineMetadataApplier {
-            engine: std::sync::Arc::clone(&state.engine),
-        }));
-        let node_id = node.raft.id.clone();
-        let handle = node.handle();
-        // Attach before replay. Replica-store recovery asks which node this
-        // is; before attach, that id is the single-node "local" and no plan
-        // names it.
-        state.engine.attach_cluster(handle.clone());
-        // Document and search forwarding. Installed before the runner and
-        // before HTTP accept, so a committed shard plan can be served.
-        handle.set_shard_handler(std::sync::Arc::new(
-            xerj_api::cluster_shard::ApiShardHandler::new(state.clone()),
-        ));
-        node.replay_committed().await;
-        if cfg.cluster.primary_failover_timeout_ms > 0 {
-            node.set_primary_failover_timeout(Some(std::time::Duration::from_millis(
-                cfg.cluster.primary_failover_timeout_ms,
-            )));
-        }
-        let mut runner = ClusterRunner::new(node, tick, shutdown_rx);
-        info!(node = %node_id, "Starting cluster runner (Raft mode)");
-        tokio::spawn(async move { runner.run().await });
-    }
+            // Metadata writes propose through this handle. The runner applies
+            // committed entries onto `state.engine` before any router is built, so
+            // the first request already sees a node that can elect and replicate.
+            if let Some((mut node, tick, shutdown_rx)) = pending_cluster {
+                node.set_applier(std::sync::Arc::new(xerj_engine::EngineMetadataApplier {
+                    engine: std::sync::Arc::clone(&state.engine),
+                }));
+                let node_id = node.raft.id.clone();
+                let handle = node.handle();
+                // Attach before replay. Replica-store recovery asks which node this
+                // is; before attach, that id is the single-node "local" and no plan
+                // names it.
+                state.engine.attach_cluster(handle.clone());
+                // Document and search forwarding. Installed before the runner and
+                // before HTTP accept, so a committed shard plan can be served.
+                handle.set_shard_handler(std::sync::Arc::new(
+                    xerj_api::cluster_shard::ApiShardHandler::new(state.clone()),
+                ));
+                node.replay_committed().await;
+                if cfg.cluster.primary_failover_timeout_ms > 0 {
+                    node.set_primary_failover_timeout(Some(std::time::Duration::from_millis(
+                        cfg.cluster.primary_failover_timeout_ms,
+                    )));
+                }
+                let mut runner = ClusterRunner::new(node, tick, shutdown_rx);
+                info!(node = %node_id, "Starting cluster runner (Raft mode)");
+                tokio::spawn(async move { runner.run().await });
+            }
 
-    // 9b-iia. Decide-ladder override (#1057): `--decide-mode` /
-    //   `--decide-model-dir` flags or XERJ_DECIDE_MODE / XERJ_DECIDE_MODEL_DIR
-    //   env (flags win; the flag can fill either half, so `--decide-mode local`
-    //   alone honours an env-set XERJ_DECIDE_MODEL_DIR) — the same
-    //   flag-over-env shape as `--embed-mode`. `AppState::new` already
-    //   resolved the env half; when a decide flag is present we re-resolve
-    //   with it through the same `DecideSettings::resolve` and replace the
-    //   `state.decide` seam (pub, and replaced rather than mutated, so no
-    //   other holder can observe a half-built tier). `resolve` is a warning,
-    //   never a panic: an unarmable request boots on the history vote with
-    //   the reason in the log, exactly as the env path does.
-    if args.decide_mode.is_some() || args.decide_model_dir.is_some() {
-        let mode = args
-            .decide_mode
-            .clone()
-            .or_else(|| std::env::var("XERJ_DECIDE_MODE").ok())
-            .unwrap_or_default();
-        let model_dir = args
-            .decide_model_dir
-            .clone()
-            .or_else(|| std::env::var("XERJ_DECIDE_MODEL_DIR").ok());
-        let (settings, warning) =
-            xerj_api::systemone_api::DecideSettings::resolve(&mode, model_dir.as_deref());
-        info!(
-            mode = %if mode.is_empty() { "history" } else { mode.as_str() },
-            from = "CLI",
-            "decide ladder resolved (tier 2 {})",
-            if settings.local_available() { "armed" } else { "off" }
-        );
-        if let Some(warning) = warning {
-            warn!("{warning}");
-        }
-        state.decide = std::sync::Arc::new(settings);
-    }
+            // 9b-iia. Decide-ladder override (#1057)
+            if args.decide_mode.is_some() || args.decide_model_dir.is_some() {
+                let mode = args
+                    .decide_mode
+                    .clone()
+                    .or_else(|| std::env::var("XERJ_DECIDE_MODE").ok())
+                    .unwrap_or_default();
+                let model_dir = args
+                    .decide_model_dir
+                    .clone()
+                    .or_else(|| std::env::var("XERJ_DECIDE_MODEL_DIR").ok());
+                let (settings, warning) =
+                    xerj_api::systemone_api::DecideSettings::resolve(&mode, model_dir.as_deref());
+                info!(
+                    mode = %if mode.is_empty() { "history" } else { mode.as_str() },
+                    from = "CLI",
+                    "decide ladder resolved (tier 2 {})",
+                    if settings.local_available() { "armed" } else { "off" }
+                );
+                if let Some(warning) = warning {
+                    warn!("{warning}");
+                }
+                state.decide = std::sync::Arc::new(settings);
+            }
 
-    // 9b-i. Observability wiring (RC4 W4 item 2).
-    //   (a) Install the process-wide metrics handle the engine records
-    //       flush/merge/WAL/index-latency observations into — the flush, merge
-    //       and WAL write sites live deep in xerj-engine, which is built before
-    //       `Metrics` exists and holds no handle to it.
-    // (b) used to spawn a 10 s gauge refresher here. #874 removed it: its
-    //     per-tick cost walked every index's WAL subtree on an async runtime
-    //     worker — O(indices x wal shards) of stat()s whether anyone read the
-    //     values or not, ~0.7 % of one core at 450 idle indices (measured in
-    //     benchmarks/idle-budget/README.md). The /v1/metrics handler now
-    //     refreshes doc_count / segment_count / wal_size_bytes / memory_usage
-    //     at scrape time, so the gauges are live exactly when they are
-    //     observable and cost nothing while nobody is looking.
-    xerj_engine::set_engine_metrics(state.metrics.clone());
+            // 9b-i. Observability wiring (RC4 W4 item 2).
+            xerj_engine::set_engine_metrics(state.metrics.clone());
+
+            let native_router = build_native_router(state.clone());
+            let hub_shared = xerj_api::hub_api::HubShared::new(state.clone());
+            let es_router = build_es_compat_router_with_hub(state.clone(), hub_shared.clone());
+            (state, native_router, hub_shared, es_router)
+        };
 
     // 9b-2. WAL tap (issue #320) — one-directional push of an allowlisted
     //       index subset to an external ES-compatible target. The loop always
@@ -6101,19 +6163,7 @@ async fn async_main() -> Result<()> {
     //       from its acknowledged LSN; none exist until one is added.
     xerj_api::sources_api::start(&state);
 
-    // 9c. Routers — engine and Xerj Console are *peer* surfaces.  Each crate
-    //     builds a complete Router (routes + its own auth + its own
-    //     middleware) and `xerj-server` merges them onto the same TCP
-    //     listeners.  Engine layers (admin Bearer auth) apply only to
-    //     engine routes; Xerj Console's session-cookie auth applies only to
-    //     /_xerj-console/api/v1/* routes.  Yanking xerj-console-api out of this
-    //     merge would leave xerj-api compiling and serving on its own
-    //     — a property worth preserving.
-    let mut native_router = build_native_router(state.clone());
-    // One hub state for the ES-compat `/_hub/v1/*` routes AND the gRPC
-    // `XerjHub` service: one rate-limit budget per client across both.
-    let hub_shared = xerj_api::hub_api::HubShared::new(state.clone());
-    let mut es_router = build_es_compat_router_with_hub(state.clone(), hub_shared.clone());
+    // 9c. Merge Xerj Console routes onto both peer surfaces.
     if let Some(console_state) = xerj_console_state {
         let xerj_console_router = xerj_console_api::xerj_console_router(console_state);
         native_router = native_router.merge(xerj_console_router.clone());
@@ -6141,6 +6191,54 @@ async fn async_main() -> Result<()> {
     print_banner(&cfg, &bound, startup_ms, &data_dir_report);
     #[cfg(unix)]
     ignore_sigpipe_while_serving();
+
+    // 13. Start servers concurrently BEFORE spawning background maintenance
+    //     threads (resource sampler, blocking-pool warmer, lifecycle manager)
+    //     so `/_cluster/health` and `/health/ready` answer immediately. Their
+    //     sockets stay open until `phase_tx` says the final flush has finished;
+    //     see `ShutdownPhase`.
+    let es_tls = tls_config.clone();
+    let es_phase = phase_rx.clone();
+    let mut es = tokio::spawn(async move {
+        if let Err(e) = serve_on(es_router, es_listener, "ES-compat", es_tls, es_phase).await {
+            error!("ES-compat: {e:#}");
+        }
+    });
+
+    let rest_tls = tls_config.clone();
+    let rest_phase = phase_rx.clone();
+    let mut rest = tokio::spawn(async move {
+        if let Err(e) = serve_on(
+            native_router,
+            rest_listener,
+            "native REST",
+            rest_tls,
+            rest_phase,
+        )
+        .await
+        {
+            error!("native REST: {e:#}");
+        }
+    });
+
+    // gRPC closes when draining starts, before the flush. It is not the port
+    // a readiness probe uses. The bind already succeeded above — a *later*
+    // transport failure is logged rather than fatal, because by then the
+    // process has made no false claim: it did hold the port.
+    let grpc_state = state.clone();
+    let grpc_phase = phase_rx.clone();
+    let mut grpc = tokio::spawn(async move {
+        if let Err(e) = grpc::serve_grpc_on(
+            grpc_listener,
+            grpc_state,
+            hub_shared,
+            wait_for_phase(grpc_phase, |phase| phase != ShutdownPhase::Serving),
+        )
+        .await
+        {
+            error!("gRPC server: {e:#}");
+        }
+    });
 
     // 12. Background flush timer
     let flusher = storage_available.then(|| {
@@ -6193,50 +6291,11 @@ async fn async_main() -> Result<()> {
     }
 
     let _ingest_memory_trace = storage_available.then(|| ingest_memory_trace::spawn(&state.engine));
-    // 13. Start servers concurrently. Their sockets stay open until
-    // `phase_tx` says the final flush has finished; see `ShutdownPhase`.
-    let rest_tls = tls_config.clone();
-    let rest_phase = phase_rx.clone();
-    let mut rest = tokio::spawn(async move {
-        if let Err(e) = serve_on(
-            native_router,
-            rest_listener,
-            "native REST",
-            rest_tls,
-            rest_phase,
-        )
-        .await
-        {
-            error!("native REST: {e:#}");
-        }
-    });
 
-    let es_tls = tls_config.clone();
-    let es_phase = phase_rx.clone();
-    let mut es = tokio::spawn(async move {
-        if let Err(e) = serve_on(es_router, es_listener, "ES-compat", es_tls, es_phase).await {
-            error!("ES-compat: {e:#}");
-        }
-    });
-
-    // gRPC closes when draining starts, before the flush. It is not the port
-    // a readiness probe uses. The bind already succeeded above — a *later*
-    // transport failure is logged rather than fatal, because by then the
-    // process has made no false claim: it did hold the port.
-    let grpc_state = state.clone();
-    let grpc_phase = phase_rx;
-    let mut grpc = tokio::spawn(async move {
-        if let Err(e) = grpc::serve_grpc_on(
-            grpc_listener,
-            grpc_state,
-            hub_shared,
-            wait_for_phase(grpc_phase, |phase| phase != ShutdownPhase::Serving),
-        )
-        .await
-        {
-            error!("gRPC server: {e:#}");
-        }
-    });
+    // 12d. Pre-warm the Tokio blocking pool (#1122) in the background while
+    //      the process is still at idle boot RSS, without delaying the first
+    //      accepted HTTP request.
+    tokio::spawn(warm_blocking_pool(blocking_pool_warm_target, phase_rx));
 
     // 14. Park until the signal, or until a listener task returns on its own
     // (a transport error). Do not join the HTTP listeners here: they are what
