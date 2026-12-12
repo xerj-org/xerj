@@ -8,15 +8,15 @@
   {
    "repo": "migrate-v2v",
    "url": "https://github.com/jjbailey/migrate-v2v",
-   "sha": "a72313f622bbe2c17903d0ac1d01391ac4a7180c",
-   "licence": "GPL-3.0 (LICENSE file at pin a72313f622bb, GitHub licence API 2026-12-08)",
+   "sha": "17d7b1c3fcf50507a84271407ef91c1bf5747769",
+   "licence": "GPL-3.0 (LICENSE file at pin 17d7b1c3fcf5, GitHub licence API 2026-12-12)",
    "review": {
     "spdx": "GPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-11-01T02:23Z",
     "consent_receipt": "9383d79138bc",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-01T02:23Z (receipt 9383d79138bc); pinned to the default-branch head. LICENSE file at pin a72313f622bb detected as GPL-3.0 by the GitHub licence API on 2026-12-08; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-01T02:23Z (receipt 9383d79138bc); pinned to the default-branch head. LICENSE file at pin 17d7b1c3fcf5 detected as GPL-3.0 by the GitHub licence API on 2026-12-12; used under that licence with attribution."
    }
   }
  ]

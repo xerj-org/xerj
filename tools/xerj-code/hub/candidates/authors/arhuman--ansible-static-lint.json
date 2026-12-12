@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "OPS",
- "domain": "an agent working on ansible, ansible-lint, ci queries this for how arhuman/ansible-static-lint implements it: Static Ansible linting in Go: the 38 ansible-lint rules decidable from YAML alone, byte-for-byte pep8 output, no Ansible runtime (selected work: internal/rules, internal/parse)",
+ "domain": "an agent working on ansible, ansible-lint, ci queries this for how arhuman/ansible-static-lint implements it: Static Ansible linting in Go: the 40 ansible-lint rules decidable from YAML alone, byte-for-byte pep8 output, no Ansible runtime (selected work: internal/rules, internal/parse)",
  "repos": [
   {
    "repo": "ansible-static-lint",
