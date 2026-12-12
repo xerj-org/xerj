@@ -448,6 +448,20 @@ fn install_dataset_mappings(
         let update_body = json!({
             "properties": create_body["mappings"]["properties"].clone()
         });
+        // #3841: an index an older build created keeps its analyzer whatever
+        // this run would elect — say so instead of silently rebuilding into it.
+        match es.index_settings(&dataset.index) {
+            Ok(existing) => {
+                if let Some(warning) =
+                    analyzer_drift_warning(&dataset.index, existing.as_ref(), &create_body)
+                {
+                    eprintln!("{warning}");
+                }
+            }
+            Err(error) => {
+                return Err(error.context(format!("read settings of {}", dataset.index)));
+            }
+        }
         let installed = es
             .ensure_index(&dataset.index, &create_body)
             .with_context(|| format!("create generation index {}", dataset.index))
@@ -465,6 +479,53 @@ fn install_dataset_mappings(
         installed_one();
     }
     Ok(refused)
+}
+
+/// #3841: what a rebuilt dataset's index keeps when this build would elect a
+/// different analyzer, as the one line the run prints about it; `None` when
+/// the index is new or already carries the elected analyzer.
+///
+/// Analysis settings are fixed at index creation, so `xerj autoindex --fresh`
+/// re-ingests every document into the mapping the index already has: a corpus
+/// built before the #3396 CJK election keeps `standard` (one token per Han
+/// character) however often it is rebuilt, and the rc.105 note's "until they
+/// are reindexed" reads as exactly that rebuild. Reporting the drift is the
+/// part a run can do without changing what the index does.
+///
+/// `existing` is the body of `GET /<index>/_settings` (`None` for a 404, i.e.
+/// a fresh index). Both the nested form the engine serves and the flat
+/// `index.analysis.analyzer.default.type` key an Elasticsearch-style body may
+/// carry are read; an undeclared analyzer means `standard` on either side.
+fn analyzer_drift_warning(
+    index: &str,
+    existing: Option<&Value>,
+    desired: &Value,
+) -> Option<String> {
+    let existing = existing?;
+    let current = existing
+        .pointer(&format!(
+            "/{index}/settings/index/analysis/analyzer/default/type"
+        ))
+        .or_else(|| {
+            existing.pointer(&format!(
+                "/{index}/settings/index.analysis.analyzer.default.type"
+            ))
+        })
+        .and_then(Value::as_str)
+        .unwrap_or("standard");
+    let elected = desired
+        .pointer("/settings/analysis/analyzer/default/type")
+        .and_then(Value::as_str)
+        .unwrap_or("standard");
+    if current == elected {
+        return None;
+    }
+    Some(format!(
+        "autoindex: index `{index}` keeps its analyzer `{current}` — analysis settings are fixed at \
+         index creation, so this rebuild reuses the existing mapping and `--fresh` alone never \
+         re-elects one. This build would elect `{elected}`. To re-elect, delete the index (e.g. \
+         `xerj autoindex remove --prefix <p>`), then index again. Continuing with `{current}`."
+    ))
 }
 
 /// The index-create body for one dataset: the frozen mapping
@@ -984,6 +1045,50 @@ fn legacy_text_field_in_conflict(msg: &str) -> Option<String> {
     let open = head.rfind("field [")? + "field [".len();
     let close = open + head[open..].find(']')?;
     Some(head[open..close].to_string())
+}
+
+#[cfg(test)]
+mod analyzer_drift_tests {
+    use super::analyzer_drift_warning;
+    use serde_json::json;
+
+    /// #3841: an index an older build created keeps its analyzer; the run
+    /// must say which one it is keeping and how to re-elect.
+    #[test]
+    fn drift_names_both_analyzers_and_the_remedy() {
+        let existing = json!({"ax-prose": {"settings": {"index": {"analysis": {"analyzer": {"default": {"type": "standard"}}}}}}});
+        let desired =
+            json!({"settings": {"analysis": {"analyzer": {"default": {"type": "xerj_cjk"}}}}});
+        let warning = analyzer_drift_warning("ax-prose", Some(&existing), &desired).unwrap();
+        assert!(warning.contains("`standard`"), "{warning}");
+        assert!(warning.contains("`xerj_cjk`"), "{warning}");
+        assert!(warning.contains("autoindex remove --prefix"), "{warning}");
+    }
+
+    /// Nothing to say on a fresh index (404), on an agreeing analyzer, or on
+    /// two undeclared (i.e. both `standard`) settings.
+    #[test]
+    fn drift_is_silent_when_there_is_nothing_to_report() {
+        let desired =
+            json!({"settings": {"analysis": {"analyzer": {"default": {"type": "xerj_cjk"}}}}});
+        assert!(analyzer_drift_warning("ax-prose", None, &desired).is_none());
+        let same = json!({"ax-prose": {"settings": {"index": {"analysis": {"analyzer": {"default": {"type": "xerj_cjk"}}}}}}});
+        assert!(analyzer_drift_warning("ax-prose", Some(&same), &desired).is_none());
+        let plain = json!({"ax-prose": {"settings": {}}});
+        assert!(analyzer_drift_warning("ax-prose", Some(&plain), &json!({"mappings": {}})).is_none());
+    }
+
+    /// An Elasticsearch-style flat settings body reads the same as the
+    /// engine's nested one, so the warning does not disappear against a
+    /// compatible server that answers in the flat form.
+    #[test]
+    fn drift_reads_the_flat_settings_form() {
+        let flat = json!({"ax-prose": {"settings": {"index.analysis.analyzer.default.type": "standard"}}});
+        let desired =
+            json!({"settings": {"analysis": {"analyzer": {"default": {"type": "xerj_cjk"}}}}});
+        let warning = analyzer_drift_warning("ax-prose", Some(&flat), &desired).unwrap();
+        assert!(warning.contains("`standard`"), "{warning}");
+    }
 }
 
 #[cfg(test)]
