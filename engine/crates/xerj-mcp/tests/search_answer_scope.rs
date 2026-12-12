@@ -85,11 +85,9 @@ fn catalog_runs(a: &str, b: &str) -> Value {
     json!({"hits": {"total": {"value": 2}, "hits": [run("ax", a), run("ax-b", b)]}})
 }
 
-/// The two blocks of a compact answer: the `─── ` headers, in order.
+/// The two blocks of a default LEANE answer: the `ok ` headers, in order.
 fn headers(text: &str) -> Vec<&str> {
-    text.lines()
-        .filter_map(|l| l.strip_prefix("─── "))
-        .collect()
+    text.lines().filter_map(|l| l.strip_prefix("ok ")).collect()
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -99,20 +97,23 @@ async fn the_same_path_in_two_folders_is_two_files() {
     let (err, text) = call(&url, "xerj_search", json!({"query": "retry policy"})).await;
     assert!(!err, "{text}");
     assert_eq!(
+        xerj_common::xccode::render::leane_check(&text),
+        Ok(()),
+        "{text}"
+    );
+    assert_eq!(
         headers(&text),
         vec![
-            "[ax-b-docs] src/lib.rs:2 [struct]",
-            "[ax-docs] src/lib.rs:2 [struct]"
+            "[ax-b-docs] src/lib.rs:2 : struct",
+            "[ax-docs] src/lib.rs:2 : struct"
         ],
         "{text}"
     );
-    assert!(text.contains("2 file(s) from 'ax-*'"), "{text}");
     assert!(text.contains("jitter") && text.contains("u32 }"), "{text}");
     let (err, text) = call(&url, "xerj_def", json!({"symbol": "RetryPolicy"})).await;
     assert!(!err, "{text}");
     assert_eq!(headers(&text).len(), 2, "{text}");
     assert!(text.contains("[ax-docs] src/lib.rs:2"), "{text}");
-    assert!(text.contains("2 definition file(s)"), "{text}");
     let (_, meatl) = call(
         &url,
         "xerj_search",
@@ -234,5 +235,5 @@ async fn arguments_only_json_can_carry_are_not_ignored() {
         json!({"query": "retry policy", "judge": false}),
     )
     .await;
-    assert!(!err && text.starts_with("─── "), "{text}");
+    assert!(!err && text.starts_with("ok "), "{text}");
 }

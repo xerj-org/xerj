@@ -81,7 +81,7 @@ pub(crate) async fn run(ctx: &Ctx, args: &Value) -> Value {
         if !(1..=50).contains(&k) {
             return Err("`k` must be an integer from 1 to 50".into());
         }
-        let format = answer::opt_format(args, answer::Format::Compact)?;
+        let format = answer::opt_format(args, answer::Format::LeanePassage)?;
         let full = answer::opt_full(args)?;
         let budget = if format.is_text() {
             token_budget::opt_max_tokens_or(args, token_budget::DEFAULT_MAX_TOKENS)?

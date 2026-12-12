@@ -1354,6 +1354,153 @@ pub fn meatl_check(line: &str) -> Result<(), String> {
     Ok(())
 }
 
+// ───────────────────────── LEANE wire (one writer) ──────────────────────────
+//
+// Spec: `tools/xerj-code/LEANE.md`. LEANE replaces MEATL's quoted `p="..."`
+// attribute (which broke BPE merges on escaped `\n` newlines) with 1-space
+// verbatim continuation lines and `in <dir>/` prefix factoring.
+
+/// Sanitize a single-line LEANE header segment so outside text (paths,
+/// notes, kinds) can never inject a newline or control character into the
+/// structured stream.
+fn leane_clean_inline(s: &str) -> String {
+    s.chars()
+        .map(|c| match c {
+            '\n' | '\r' | '\t' => ' ',
+            c if c.is_control() => ' ',
+            c => c,
+        })
+        .collect::<String>()
+        .trim()
+        .to_string()
+}
+
+/// Split `loc` into `(Some(dir_without_trailing_slash), filename_and_suffix)`
+/// when `loc` is a repo-relative path with at least one `/` and no whitespace
+/// in the directory portion. Paths with spaces, brackets (`[index] ...`) or no
+/// `/` return `(None, loc)`.
+fn leane_split_dir(loc: &str) -> (Option<&str>, &str) {
+    // Strip any `:line` / `#locator` / ` page N` suffix before finding the last
+    // path separator so `#foo/bar` never looks like a directory.
+    let path_end = loc.find([':', '#', ' ']).unwrap_or(loc.len());
+    let path_part = &loc[..path_end];
+    let Some(slash) = path_part.rfind('/') else {
+        return (None, loc);
+    };
+    let dir = &loc[..slash];
+    if dir.is_empty() || dir.chars().any(|c| c.is_whitespace() || c.is_control()) {
+        return (None, loc);
+    }
+    let rel = &loc[slash + 1..];
+    if rel.is_empty() {
+        return (None, loc);
+    }
+    (Some(dir), rel)
+}
+
+/// Format sibling lines (`hit.more`, typically `[":131", ":214"]`) onto `loc`:
+/// when `loc` already ends with `:<digits>` and every sibling starts with `:`,
+/// attach them as `path:20,131,214` (one compact locator token); otherwise
+/// append them as `,l1,l2`.
+fn leane_loc_with_more(loc: &str, more: &[String]) -> String {
+    let base = leane_clean_inline(loc);
+    if more.is_empty() {
+        return base;
+    }
+    let mut extras: Vec<String> = Vec::with_capacity(more.len());
+    for m in more {
+        let cleaned = leane_clean_inline(m);
+        let stripped = cleaned.strip_prefix(':').unwrap_or(&cleaned);
+        if !stripped.is_empty() {
+            extras.push(stripped.to_string());
+        }
+    }
+    if extras.is_empty() {
+        return base;
+    }
+    let ends_with_line = base
+        .rsplit_once(':')
+        .is_some_and(|(_, tail)| !tail.is_empty() && tail.chars().all(|c| c.is_ascii_digit()));
+    if ends_with_line {
+        format!("{base},{}", extras.join(","))
+    } else {
+        format!("{base} (+{})", extras.join(","))
+    }
+}
+
+/// `no "<query>" : <why>` with the trailing newline.
+pub fn leane_no_line(query: &str, why: &str) -> String {
+    let slug = leane_clean_inline(why);
+    let slug = if slug.is_empty() { "zero-hits" } else { &slug };
+    format!("no {} : {slug}\n", meatl_quoted(query))
+}
+
+/// `weak <why>[ | fix: <command>]` with the trailing newline.
+pub fn leane_weak_line(why: &str, fix: Option<&str>) -> String {
+    let slug = leane_clean_inline(why);
+    let mut out = format!("weak {slug}");
+    if let Some(fix) = fix.map(leane_clean_inline).filter(|f| !f.is_empty()) {
+        out.push_str(&format!(" | fix: {fix}"));
+    }
+    out.push('\n');
+    out
+}
+
+/// Check a LEANE wire stream (one or more lines) against `tools/xerj-code/LEANE.md`.
+/// Verifies headers (`in`, `ok`, `no`, `weak`, `mode`) and that 1-space-indented
+/// verbatim passage lines only appear after an `ok` header.
+pub fn leane_check(text: &str) -> Result<(), String> {
+    let mut after_ok = false;
+    for (idx, raw) in text.lines().enumerate() {
+        let lineno = idx + 1;
+        if raw.starts_with(' ') {
+            if !after_ok {
+                return Err(format!(
+                    "line {lineno}: indented verbatim line must follow an `ok` header"
+                ));
+            }
+            continue;
+        }
+        if raw.is_empty() {
+            return Err(format!(
+                "line {lineno}: unexpected blank line in LEANE stream"
+            ));
+        }
+        if let Some(rest) = raw.strip_prefix("in ") {
+            let dir = rest.trim();
+            if dir.is_empty() || dir.contains(' ') {
+                return Err(format!("line {lineno}: invalid `in` directory '{rest}'"));
+            }
+            after_ok = false;
+        } else if let Some(rest) = raw.strip_prefix("ok ") {
+            if rest.trim().is_empty() {
+                return Err(format!("line {lineno}: `ok` requires a locator"));
+            }
+            after_ok = true;
+        } else if let Some(rest) = raw.strip_prefix("no ") {
+            if !rest.starts_with('"') || !rest.contains(" : ") {
+                return Err(format!(
+                    "line {lineno}: `no` must be `no \"<query>\" : <reason>`"
+                ));
+            }
+            after_ok = false;
+        } else if let Some(rest) = raw.strip_prefix("weak ") {
+            if rest.trim().is_empty() {
+                return Err(format!("line {lineno}: `weak` requires a reason"));
+            }
+            after_ok = false;
+        } else if let Some(rest) = raw.strip_prefix("mode ") {
+            if rest.trim().is_empty() {
+                return Err(format!("line {lineno}: `mode` requires text"));
+            }
+            after_ok = false;
+        } else {
+            return Err(format!("line {lineno}: unknown LEANE wire head '{raw}'"));
+        }
+    }
+    Ok(())
+}
+
 // ─────────────── local-index answers (`xerj search` / `xerj def`) ───────────
 //
 // `xerj search`, `xerj def` and the MCP tools `xerj_search` / `xerj_def`
@@ -1398,19 +1545,31 @@ pub fn mark_weak_hits(hits: &mut [AnswerHit]) {
 /// The layout of a local-index answer.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AnswerFormat {
-    /// `xerj search` / `xerj def` text: blank line, header, indented snippet.
+    /// `xerj search` / `xerj def` legacy prose text: blank line, header, indented snippet.
     Cli,
-    /// Header and snippet with no indent, no score and no blank lines.
+    /// Legacy compact header (`─── path:line`) and snippet with no indent, no score and no blank lines.
     Lean,
-    /// One `@ok` locator line per hit.
+    /// One `@ok` MEATL locator line per hit.
     Meatl,
-    /// `@ok` lines that carry the short passage in `p`.
+    /// MEATL `@ok` lines that carry the short passage in `p`.
     MeatlPassage,
+    /// One LEANE `ok <loc> [: <kind>]` locator line per hit with `in <dir>/` prefix factoring.
+    Leane,
+    /// LEANE `ok` headers followed by 1-space-indented verbatim passage lines.
+    LeanePassage,
 }
 
 impl AnswerFormat {
     pub fn is_meatl(self) -> bool {
         matches!(self, Self::Meatl | Self::MeatlPassage)
+    }
+
+    pub fn is_leane(self) -> bool {
+        matches!(self, Self::Leane | Self::LeanePassage)
+    }
+
+    pub fn is_structured(self) -> bool {
+        self.is_meatl() || self.is_leane()
     }
 }
 
@@ -1511,10 +1670,105 @@ fn lean_snippet(text: &str, chars: usize) -> (String, bool) {
     (cut, was_cut)
 }
 
-/// Render the hit blocks of a local-index answer. Headers, snippets and
-/// MEATL lines only: the caller adds its own notes and footer.
+/// Render the hit blocks of a local-index answer. Headers, snippets, LEANE
+/// blocks and MEATL lines only: the caller adds its own notes and footer.
 pub fn render_answer(hits: &[AnswerHit], opts: &AnswerOpts) -> String {
     let mut out = String::new();
+    if opts.format.is_leane() {
+        let mut active_dir: Option<&str> = None;
+        for (idx, hit) in hits.iter().enumerate() {
+            let (dir, rel) = leane_split_dir(&hit.loc);
+            // Open an `in <dir>/` block only when >= 2 consecutive hits share
+            // that exact parent directory (so single hits pay 0 extra tokens).
+            let loc_display = match (active_dir, dir) {
+                (Some(cur), Some(d)) if cur == d => rel,
+                (_, Some(d)) => {
+                    let next_same = hits
+                        .get(idx + 1)
+                        .and_then(|n| leane_split_dir(&n.loc).0)
+                        .is_some_and(|nd| nd == d);
+                    if next_same {
+                        out.push_str(&format!("in {d}/\n"));
+                        active_dir = Some(d);
+                        rel
+                    } else {
+                        active_dir = None;
+                        &hit.loc
+                    }
+                }
+                (Some(_), None) => {
+                    // Bare root filename after an `in <dir>/` block needs `in .`
+                    // so it cannot be resolved relative to the previous directory.
+                    if !hit.loc.contains('/') {
+                        out.push_str("in .\n");
+                    }
+                    active_dir = None;
+                    &hit.loc
+                }
+                (None, None) => &hit.loc,
+            };
+
+            let loc_str = leane_loc_with_more(loc_display, &hit.more);
+            out.push_str(&format!("ok {loc_str}"));
+            if let Some(kind) = hit
+                .kind
+                .as_deref()
+                .map(leane_clean_inline)
+                .filter(|k| !k.is_empty())
+            {
+                out.push_str(&format!(" : {kind}"));
+            }
+            if opts.show_score {
+                if let Some(score) = hit.score {
+                    out.push_str(&format!(" #{score:.2}"));
+                }
+            }
+            if hit.weak {
+                out.push_str(" weak");
+            }
+            if hit.archived {
+                out.push_str(" archived");
+            }
+            let notes: Vec<String> = hit
+                .notes
+                .iter()
+                .map(|n| leane_clean_inline(n))
+                .filter(|n| !n.is_empty())
+                .collect();
+            if !notes.is_empty() {
+                out.push_str(&format!(" | {}", notes.join(", ")));
+            }
+            out.push('\n');
+
+            if opts.format == AnswerFormat::LeanePassage && opts.snippet_chars > 0 {
+                if let Some(text) = hit.text.as_deref() {
+                    let quarter = |n: usize| if hit.weak { (n / 4).max(n.min(1)) } else { n };
+                    let chars = quarter(opts.snippet_chars);
+                    let (snippet, mut was_cut) = lean_snippet(text, chars);
+                    if !snippet.is_empty() {
+                        let line_cap = opts.max_lines.map_or(usize::MAX, quarter);
+                        for (i, line) in snippet.lines().enumerate() {
+                            if i == line_cap {
+                                was_cut = true;
+                                break;
+                            }
+                            out.push(' ');
+                            out.push_str(line);
+                            out.push('\n');
+                        }
+                        if was_cut {
+                            if let Some(hint) = &opts.more_hint {
+                                out.push_str(&format!(" … ({hint})\n"));
+                            } else {
+                                out.push_str(" …\n");
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return out;
+    }
     for hit in hits {
         let mut tags: Vec<&str> = Vec::new();
         if let Some(kind) = hit.kind.as_deref().filter(|k| !k.is_empty()) {
@@ -1589,9 +1843,14 @@ pub fn render_answer(hits: &[AnswerHit], opts: &AnswerOpts) -> String {
             }
             AnswerFormat::Meatl | AnswerFormat::MeatlPassage => {
                 let why = hit.notes.join("; ");
+                let chars = if hit.weak {
+                    opts.snippet_chars / 4
+                } else {
+                    opts.snippet_chars
+                };
                 let passage = match (opts.format, hit.text.as_deref()) {
-                    (AnswerFormat::MeatlPassage, Some(text)) if opts.snippet_chars > 0 => {
-                        Some(lean_snippet(text, opts.snippet_chars).0)
+                    (AnswerFormat::MeatlPassage, Some(text)) if chars > 0 => {
+                        Some(lean_snippet(text, chars).0)
                     }
                     _ => None,
                 };
@@ -1605,6 +1864,9 @@ pub fn render_answer(hits: &[AnswerHit], opts: &AnswerOpts) -> String {
                     archived: hit.archived,
                     passage: passage.as_deref(),
                 }));
+            }
+            AnswerFormat::Leane | AnswerFormat::LeanePassage => {
+                unreachable!("handled above")
             }
         }
     }
@@ -3431,5 +3693,143 @@ mod tests {
             render_answer(&[hit], &opts(0)),
             "─── src/a.rs:21 [function] (also :40)\n"
         );
+    }
+
+    #[test]
+    fn leane_factors_shared_directories_and_keeps_single_hits_flat() {
+        let mut h1 = answer_hit(
+            "src/indexer/log_merge_policy.rs",
+            Some(20),
+            "struct",
+            "pub struct LogMergePolicy {\n    pub min_merge: usize,\n}\n",
+        );
+        h1.more = vec![":131".into(), ":214".into()];
+        let h2 = answer_hit(
+            "src/indexer/mod.rs",
+            Some(50),
+            "type",
+            "pub type Policy = LogMergePolicy;",
+        );
+        let h3 = answer_hit("Cargo.toml", Some(1), "toml", "[package]\nname = \"demo\"");
+        let h4 = answer_hit(
+            "src/auth/webhook.rs",
+            Some(4),
+            "function",
+            "pub fn verify() {}",
+        );
+
+        let locs = render_answer(
+            &[h1.clone(), h2.clone(), h3.clone(), h4.clone()],
+            &AnswerOpts {
+                format: AnswerFormat::Leane,
+                snippet_chars: 0,
+                show_score: false,
+                more_hint: None,
+                max_lines: None,
+            },
+        );
+        assert_eq!(
+            locs,
+            "in src/indexer/\n\
+             ok log_merge_policy.rs:20,131,214 : struct\n\
+             ok mod.rs:50 : type\n\
+             in .\n\
+             ok Cargo.toml:1 : toml\n\
+             ok src/auth/webhook.rs:4 : function\n"
+        );
+        assert_eq!(leane_check(&locs), Ok(()));
+
+        // Single hit pays zero `in` header overhead.
+        let single = render_answer(
+            std::slice::from_ref(&h4),
+            &AnswerOpts {
+                format: AnswerFormat::Leane,
+                snippet_chars: 0,
+                show_score: false,
+                more_hint: None,
+                max_lines: None,
+            },
+        );
+        assert_eq!(single, "ok src/auth/webhook.rs:4 : function\n");
+        assert_eq!(leane_check(&single), Ok(()));
+
+        // Passage mode emits 1-space verbatim lines with zero quote/newline escaping.
+        let pass = render_answer(
+            &[h1, h2],
+            &AnswerOpts {
+                format: AnswerFormat::LeanePassage,
+                snippet_chars: 400,
+                show_score: false,
+                more_hint: None,
+                max_lines: None,
+            },
+        );
+        assert_eq!(
+            pass,
+            "in src/indexer/\n\
+             ok log_merge_policy.rs:20,131,214 : struct\n \
+             pub struct LogMergePolicy {\n     \
+             pub min_merge: usize,\n \
+             }\n\
+             ok mod.rs:50 : type\n \
+             pub type Policy = LogMergePolicy;\n"
+        );
+        assert!(!pass.contains("\\n"), "{pass}");
+        assert_eq!(leane_check(&pass), Ok(()));
+    }
+
+    #[test]
+    fn leane_and_meatl_passage_both_quarter_weak_hit_snippets() {
+        let long_body = "line_1234567890\n".repeat(30);
+        let strong = answer_hit("src/a.rs", Some(1), "function", &long_body);
+        let mut weak = answer_hit("src/b.rs", Some(2), "function", &long_body);
+        weak.weak = true;
+
+        let leane = render_answer(
+            &[strong.clone(), weak.clone()],
+            &AnswerOpts {
+                format: AnswerFormat::LeanePassage,
+                snippet_chars: 400,
+                show_score: false,
+                more_hint: None,
+                max_lines: None,
+            },
+        );
+        assert_eq!(leane_check(&leane), Ok(()));
+        let blocks: Vec<&str> = leane.split("ok ").skip(1).collect();
+        assert_eq!(blocks.len(), 2);
+        assert!(blocks[1].len() < blocks[0].len() / 2, "{leane}");
+        assert!(blocks[1].contains(" weak\n"), "{leane}");
+
+        let meatl = render_answer(
+            &[strong, weak],
+            &AnswerOpts {
+                format: AnswerFormat::MeatlPassage,
+                snippet_chars: 400,
+                show_score: false,
+                more_hint: None,
+                max_lines: None,
+            },
+        );
+        let mlines: Vec<&str> = meatl.lines().collect();
+        assert_eq!(mlines.len(), 2);
+        assert!(mlines[1].len() < mlines[0].len() / 2, "{meatl}");
+        for line in mlines {
+            assert_eq!(meatl_check(line), Ok(()));
+        }
+    }
+
+    #[test]
+    fn leane_check_accepts_wire_lines_and_rejects_malformed_input() {
+        let valid = format!(
+            "{}{}",
+            leane_weak_line("index-stale", Some("xerj autoindex /repo --prefix ax")),
+            leane_no_line("CircuitBreakerQuorum99", "zero-hits")
+        );
+        assert_eq!(leane_check(&valid), Ok(()));
+        assert!(leane_check(" orphan indented line\n").is_err());
+        assert!(leane_check("ok\n").is_err());
+        assert!(leane_check("no bare : zero-hits\n").is_err());
+        assert!(leane_check("unknown something\n").is_err());
     }
 }

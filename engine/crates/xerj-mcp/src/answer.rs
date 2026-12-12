@@ -16,8 +16,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde_json::{json, Value};
 use xerj_common::xccode::render::{
-    mark_weak_hits, meatl_no_line, meatl_weak_line, one_hit_per_file, render_answer, AnswerFormat,
-    AnswerHit, AnswerOpts,
+    leane_no_line, leane_weak_line, mark_weak_hits, meatl_no_line, meatl_weak_line,
+    one_hit_per_file, render_answer, AnswerFormat, AnswerHit, AnswerOpts,
 };
 
 use crate::token_budget;
@@ -41,7 +41,11 @@ pub(crate) const MAX_PASSAGE_CHARS: usize = 20_000;
 /// What a code tool returns.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Format {
-    /// `─── path:line [kind]` and a short passage per file.
+    /// LEANE wire with 1-space verbatim passages (default).
+    LeanePassage,
+    /// LEANE locator lines only (`ok <path:line> : <kind>`).
+    Leane,
+    /// Legacy `─── path:line [kind]` and a short passage per file.
     Compact,
     /// One MEATL `@ok` locator line per file.
     Meatl,
@@ -58,6 +62,8 @@ impl Format {
 
     fn layout(self) -> AnswerFormat {
         match self {
+            Self::Leane => AnswerFormat::Leane,
+            Self::LeanePassage => AnswerFormat::LeanePassage,
             Self::Meatl => AnswerFormat::Meatl,
             Self::MeatlPassage => AnswerFormat::MeatlPassage,
             Self::Compact | Self::Json => AnswerFormat::Lean,
@@ -66,7 +72,14 @@ impl Format {
 }
 
 /// The `format` values, for schemas and refusals.
-pub(crate) const FORMATS: &[&str] = &["compact", "meatl", "meatl_passage", "json"];
+pub(crate) const FORMATS: &[&str] = &[
+    "leane_passage",
+    "leane",
+    "compact",
+    "meatl",
+    "meatl_passage",
+    "json",
+];
 
 /// Read the optional `format` argument. A value that is not one of
 /// [`FORMATS`] is an error: an agent that asked for JSON and got text would
@@ -75,6 +88,8 @@ pub(crate) fn opt_format(args: &Value, default: Format) -> Result<Format, String
     match args.get("format") {
         None | Some(Value::Null) => Ok(default),
         Some(Value::String(s)) => match s.trim().to_ascii_lowercase().as_str() {
+            "leane_passage" | "leane-passage" | "leane+p" => Ok(Format::LeanePassage),
+            "leane" => Ok(Format::Leane),
             "compact" | "text" => Ok(Format::Compact),
             "meatl" => Ok(Format::Meatl),
             "meatl_passage" | "meatl-passage" | "meatl+p" => Ok(Format::MeatlPassage),
@@ -233,6 +248,8 @@ fn notes(resp: &Value, format: Format) -> String {
         let fix = stale_fix(reason);
         if format.layout().is_meatl() {
             out.push_str(&meatl_weak_line("index-stale", fix));
+        } else if format.layout().is_leane() {
+            out.push_str(&leane_weak_line("index-stale", fix));
         } else {
             let path = stale
                 .get("path")
@@ -356,6 +373,17 @@ fn no_hits(resp: &Value, req: &AnswerRequest) -> String {
         let mut out = meatl_no_line(req.query, why);
         if let Some(detail) = detail {
             out.push_str(&format!("@mode {}\n", detail.replace('\n', " ")));
+        }
+        return out;
+    }
+    if req.format.layout().is_leane() {
+        let why = match reason {
+            Some(xerj_autoindex::zero_hits::REASON_NO_INDEX) => "no-index-under-prefix",
+            _ => "zero-hits",
+        };
+        let mut out = leane_no_line(req.query, why);
+        if let Some(detail) = detail {
+            out.push_str(&format!("mode {}\n", detail.replace('\n', " ")));
         }
         return out;
     }
@@ -704,7 +732,7 @@ pub(crate) fn render(resp: &Value, req: &AnswerRequest) -> String {
         Surface::Search => xerj_autoindex::search::answer_hits(hits, &NO_ROOTS),
         Surface::Def => xerj_autoindex::def::answer_hits(hits),
     };
-    if req.surface == Surface::Def && req.format == Format::Compact {
+    if req.surface == Surface::Def && matches!(req.format, Format::Compact | Format::LeanePassage) {
         number_attributed_def_hits(&mut answer, hits);
     }
     scope_by_folder(&mut answer, hits, req.roots);
@@ -777,6 +805,18 @@ fn render_files(answer: Vec<AnswerHit>, req: &AnswerRequest, head: &str) -> Opti
                 &tail,
                 &AnswerOpts {
                     format: AnswerFormat::Meatl,
+                    snippet_chars: 0,
+                    show_score: false,
+                    more_hint: None,
+                    max_lines: None,
+                },
+            );
+            format!("{head}{body}{locators}")
+        } else if layout.is_leane() {
+            let locators = render_answer(
+                &tail,
+                &AnswerOpts {
+                    format: AnswerFormat::Leane,
                     snippet_chars: 0,
                     show_score: false,
                     more_hint: None,
@@ -1325,5 +1365,47 @@ mod tests {
         let pos_bench = out.find("benches/all.rs").unwrap();
         let pos_sponge = out.find("dissections.json").unwrap();
         assert!(pos_bench < pos_sponge, "{out}");
+    }
+
+    #[test]
+    fn leane_formats_are_grammar_checked_and_factor_directories() {
+        let locators = render(&page(), &request(Format::Leane));
+        assert!(locators.starts_with("in src/indexer/\n"), "{locators}");
+        assert!(
+            locators.contains("ok log_merge_policy.rs:20,131,214 : struct\n"),
+            "{locators}"
+        );
+        assert!(locators.contains("ok mod.rs:50 : type\n"), "{locators}");
+        assert_eq!(
+            xerj_common::xccode::render::leane_check(&locators),
+            Ok(()),
+            "{locators}"
+        );
+
+        let passages = render(&page(), &request(Format::LeanePassage));
+        assert!(passages.starts_with("in src/indexer/\n"), "{passages}");
+        assert!(
+            passages.contains("\n pub struct LogMergePolicy"),
+            "{passages}"
+        );
+        assert!(!passages.contains("\\n"), "{passages}");
+        assert_eq!(
+            xerj_common::xccode::render::leane_check(&passages),
+            Ok(()),
+            "{passages}"
+        );
+
+        // Stale index + miss lines conform to LEANE wire grammar.
+        let miss = response(vec![]);
+        let miss_out = render(&miss, &request(Format::LeanePassage));
+        assert!(
+            miss_out.starts_with("no \"LogMergePolicy\" : zero-hits\n"),
+            "{miss_out}"
+        );
+        assert_eq!(
+            xerj_common::xccode::render::leane_check(&miss_out),
+            Ok(()),
+            "{miss_out}"
+        );
     }
 }

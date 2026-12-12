@@ -34,6 +34,10 @@ OPTIONS:
     --full <CHARS>  max characters of each passage to print (default 600, and at
                     most 6 lines; any other value lifts the line cut)
     --json          print the raw response instead of formatted passages
+    --leane-passage LEANE wire with 1-space verbatim passages (default; grammar:
+                    tools/xerj-code/LEANE.md)
+    --leane         LEANE locator lines only (`ok <path:line> : <kind>`, no passages)
+    --text, --prose legacy box-drawing prose output (`─── path:line`)
     --meatl         one MEATL line per file instead of passages:
                     @ok f=<path:line> kind=<kind> (grammar: tools/xerj-code/MEATL.md)
     --meatl-passage the same lines with the short passage in p=\"...\", so no
@@ -1432,6 +1436,11 @@ pub fn stale_meatl_line(hint: &staleness::StalenessHint) -> String {
     xerj_common::xccode::render::meatl_weak_line("index-stale", stale_fix_command(hint))
 }
 
+/// The stale-index note as a LEANE line: `weak index-stale | fix: ...`.
+pub fn stale_leane_line(hint: &staleness::StalenessHint) -> String {
+    xerj_common::xccode::render::leane_weak_line("index-stale", stale_fix_command(hint))
+}
+
 /// The reindex command a stale-index reason ends with.
 pub fn stale_fix_command(hint: &staleness::StalenessHint) -> Option<&str> {
     hint.reason
@@ -1446,6 +1455,17 @@ pub(crate) fn no_match_slug(exit: i32) -> &'static str {
         "no-match"
     } else {
         "no-index-under-prefix"
+    }
+}
+
+/// Accurate LEANE `no` reason slug derived from the corpus snapshot: emits
+/// `no-index-under-prefix` only when the prefix actually has zero indices, and
+/// `zero-hits` when indices exist under the prefix but nothing matched.
+pub(crate) fn leane_no_match_slug(snap: &CorpusSnapshot) -> &'static str {
+    if matches!(snap.under_prefix, Some(ref names) if names.is_empty()) {
+        "no-index-under-prefix"
+    } else {
+        "zero-hits"
     }
 }
 
@@ -1478,8 +1498,9 @@ struct ParsedSearch {
     k: usize,
     full: usize,
     as_json: bool,
-    /// `--meatl` / `--meatl-passage`.
-    meatl: Option<AnswerFormat>,
+    /// Output layout (`--leane-passage` default, `--leane`, `--meatl`,
+    /// `--meatl-passage`, or `--text`/`--prose` for legacy CLI output).
+    output_format: AnswerFormat,
     all_terms_first: bool,
     query: Option<String>,
 }
@@ -1503,7 +1524,7 @@ fn parse_search_cli(
     let mut k: usize = 5;
     let mut full: usize = DEFAULT_FULL_CHARS;
     let mut as_json = false;
-    let mut meatl: Option<AnswerFormat> = None;
+    let mut output_format = AnswerFormat::LeanePassage;
     let mut all_terms_first = false;
     let mut query: Option<String> = None;
 
@@ -1517,8 +1538,11 @@ fn parse_search_cli(
             "-k" => k = parse_count_arg("-k", it.next())?,
             "--full" => full = parse_count_arg("--full", it.next())?,
             "--json" => as_json = true,
-            "--meatl" => meatl = Some(AnswerFormat::Meatl),
-            "--meatl-passage" => meatl = Some(AnswerFormat::MeatlPassage),
+            "--leane" => output_format = AnswerFormat::Leane,
+            "--leane-passage" => output_format = AnswerFormat::LeanePassage,
+            "--text" | "--prose" => output_format = AnswerFormat::Cli,
+            "--meatl" => output_format = AnswerFormat::Meatl,
+            "--meatl-passage" => output_format = AnswerFormat::MeatlPassage,
             "--all-terms-first" => all_terms_first = true,
             // Read by feedback::enabled from the raw argv. Accepted so
             // `xerj search --disable-feedback` is not an unexpected argument.
@@ -1556,7 +1580,7 @@ fn parse_search_cli(
         k,
         full,
         as_json,
-        meatl,
+        output_format,
         all_terms_first,
         query,
     }))
@@ -1704,7 +1728,7 @@ pub fn run_search_cli() -> i32 {
         k,
         full,
         as_json,
-        meatl,
+        output_format,
         all_terms_first,
         query,
     } = parsed;
@@ -1920,9 +1944,12 @@ pub fn run_search_cli() -> i32 {
         eprintln!("{line}");
     }
     if let Some(hint) = &hint {
-        match meatl {
-            Some(_) => print!("{}", stale_meatl_line(hint)),
-            None => println!("{}", hint.cli_line()),
+        if output_format.is_meatl() {
+            print!("{}", stale_meatl_line(hint));
+        } else if output_format.is_leane() {
+            print!("{}", stale_leane_line(hint));
+        } else {
+            println!("{}", hint.cli_line());
         }
     }
 
@@ -1935,12 +1962,31 @@ pub fn run_search_cli() -> i32 {
         let snap = corpus_snapshot(&es, &prefix);
         let (lines, exit) =
             empty_lookup_report("search", &prefix, &query, suggests_def(&query), &snap);
-        if meatl.is_some() {
+        if output_format.is_meatl() {
             // The first line is the reason; the retry hints stay on stderr.
             print!(
                 "{}",
                 xerj_common::xccode::render::meatl_no_line(&query, no_match_slug(exit))
             );
+            for line in lines {
+                eprintln!("{line}");
+            }
+            return exit;
+        }
+        if output_format.is_leane() {
+            let prefix_absent = matches!(snap.under_prefix, Some(ref names) if names.is_empty());
+            let rare_ids = explicit_rare_identifiers(&query);
+            let slug = leane_no_match_slug(&snap);
+            print!(
+                "{}",
+                xerj_common::xccode::render::leane_no_line(&query, slug)
+            );
+            if !prefix_absent && !rare_ids.is_empty() {
+                println!(
+                    "mode NOT FOUND: none of the requested identifier(s) ({}) matched any indexed document",
+                    rare_ids.join(", ")
+                );
+            }
             for line in lines {
                 eprintln!("{line}");
             }
@@ -1963,15 +2009,16 @@ pub fn run_search_cli() -> i32 {
 
     let folders = folders.join().ok().flatten().unwrap_or_default();
     let answer = answer_hits(&hits, &folders);
-    if let Some(format) = meatl {
+    if output_format.is_meatl() {
         // A locator list: one line per file, the other lines in `more`.
-        let answer = xerj_common::xccode::render::one_hit_per_file(answer, k.max(1));
+        let mut answer = xerj_common::xccode::render::one_hit_per_file(answer, k.max(1));
+        xerj_common::xccode::render::mark_weak_hits(&mut answer);
         print!(
             "{}",
             render_answer(
                 &answer,
                 &AnswerOpts {
-                    format,
+                    format: output_format,
                     snippet_chars: full.min(MEATL_PASSAGE_CHARS),
                     show_score: false,
                     more_hint: None,
@@ -1979,6 +2026,56 @@ pub fn run_search_cli() -> i32 {
                 },
             )
         );
+        return 0;
+    }
+    if output_format.is_leane() {
+        let files = k.max(1);
+        let window = if output_format == AnswerFormat::LeanePassage {
+            files + CLI_TAIL_FILES
+        } else {
+            files
+        };
+        let mut shown = xerj_common::xccode::render::one_hit_per_file(answer, window);
+        xerj_common::xccode::render::mark_weak_hits(&mut shown);
+        let tail = if output_format == AnswerFormat::LeanePassage {
+            shown.split_off(files.min(shown.len()))
+        } else {
+            Vec::new()
+        };
+        print!(
+            "{}",
+            render_answer(
+                &shown,
+                &AnswerOpts {
+                    format: output_format,
+                    snippet_chars: if output_format == AnswerFormat::LeanePassage {
+                        full
+                    } else {
+                        0
+                    },
+                    show_score: false,
+                    more_hint: None,
+                    max_lines: (output_format == AnswerFormat::LeanePassage
+                        && full == DEFAULT_FULL_CHARS)
+                        .then_some(CLI_PASSAGE_LINES),
+                },
+            )
+        );
+        if !tail.is_empty() {
+            print!(
+                "{}",
+                render_answer(
+                    &tail,
+                    &AnswerOpts {
+                        format: AnswerFormat::Leane,
+                        snippet_chars: 0,
+                        show_score: false,
+                        more_hint: None,
+                        max_lines: None,
+                    },
+                )
+            );
+        }
         return 0;
     }
     print!("{}", cli_text_page(answer, k, full, &pattern));
@@ -3926,16 +4023,37 @@ mod tests {
     }
 
     #[test]
-    fn meatl_flags_pick_the_format_and_leave_the_default_alone() {
-        assert_eq!(parsed(&["retry policy"]).meatl, None);
+    fn format_flags_default_to_leane_passage_and_preserve_legacy_modes() {
         assert_eq!(
-            parsed(&["--meatl", "retry policy"]).meatl,
-            Some(AnswerFormat::Meatl)
+            parsed(&["retry policy"]).output_format,
+            AnswerFormat::LeanePassage
         );
         assert_eq!(
-            parsed(&["retry policy", "--meatl-passage"]).meatl,
-            Some(AnswerFormat::MeatlPassage)
+            parsed(&["--leane", "retry policy"]).output_format,
+            AnswerFormat::Leane
         );
+        assert_eq!(
+            parsed(&["--leane-passage", "retry policy"]).output_format,
+            AnswerFormat::LeanePassage
+        );
+        assert_eq!(
+            parsed(&["--text", "retry policy"]).output_format,
+            AnswerFormat::Cli
+        );
+        assert_eq!(
+            parsed(&["--prose", "retry policy"]).output_format,
+            AnswerFormat::Cli
+        );
+        assert_eq!(
+            parsed(&["--meatl", "retry policy"]).output_format,
+            AnswerFormat::Meatl
+        );
+        assert_eq!(
+            parsed(&["retry policy", "--meatl-passage"]).output_format,
+            AnswerFormat::MeatlPassage
+        );
+        assert!(USAGE.contains("--leane ") && USAGE.contains("--leane-passage"));
+        assert!(USAGE.contains("tools/xerj-code/LEANE.md"), "{USAGE}");
         assert!(USAGE.contains("--meatl ") && USAGE.contains("--meatl-passage"));
         assert!(USAGE.contains("tools/xerj-code/MEATL.md"), "{USAGE}");
     }

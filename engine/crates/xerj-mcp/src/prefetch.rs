@@ -181,16 +181,16 @@ fn label(scope: &str, literal: bool) -> String {
     if literal {
         format!(
             "XERJ literal search for this request ({scope}; the ranked search did not answer in \
-             time). The lines below were read from the files on disk just now, as \"N: text\" \
-             under each `─── path:line`, files holding the request's rarest words first. Verify \
-             with Read before citing."
+             time). The lines below were read from the files on disk just now, as 1-space verbatim \
+             lines under each `ok path:line` (LEANE wire), files holding the request's rarest words \
+             first. Verify with Read before citing."
         )
     } else {
         format!(
-            "XERJ index search for this request ({scope}). Each file once: `─── path:line`, then \
-             a passage from the index as of its last run (`[on disk]`: lines read from the file \
-             just now); `also:` names more files. Verify with Read before citing; open files only \
-             for what is missing."
+            "XERJ index search for this request ({scope}). Each file once in LEANE wire (`in <dir>/` \
+             + `ok path:line : kind` + 1-space verbatim passage from the index; `| on disk` = lines \
+             read just now). Trailing `ok` lines with no passage are extra matched files. Verify \
+             with Read before citing; open files only for what is missing."
         )
     }
 }
@@ -209,7 +209,7 @@ fn tool_args(o: &Options, max_tokens: usize) -> Value {
     let mut args = json!({
         "query": o.query,
         "size": files(o),
-        "format": "compact",
+        "format": "leane_passage",
         "max_tokens": max_tokens,
     });
     if let Some(p) = &o.prefix {
@@ -273,7 +273,9 @@ fn ranked_answer(result: &Value) -> Option<String> {
     }
     let text = result.pointer("/content/0/text").and_then(Value::as_str)?;
     let text = text.trim_end();
-    (!text.is_empty() && !text.starts_with("no match in ")).then(|| text.to_string())
+    let is_miss =
+        text.starts_with("no match in ") || text.starts_with("no \"") || text.starts_with("@no ");
+    (!text.is_empty() && !is_miss).then(|| text.to_string())
 }
 
 /// Fast (< 1 ms) conversational / shell-action / arithmetic follow-up gate for
@@ -469,34 +471,76 @@ fn url_encode(s: &str) -> String {
     out
 }
 
-/// Locate the first `─── <loc>` block inside a compact text answer: returns
-/// `(header_line_idx, bare_path, block_end_line_idx)` where `block_end_line_idx`
-/// is the index of the first line after that file's passage.
+/// Locate the first hit block (`ok <loc>` in LEANE or legacy `─── <loc>`)
+/// inside a text answer: returns `(header_line_idx, bare_path, block_end_line_idx)`
+/// where `block_end_line_idx` is the index of the first line after that file's passage.
 fn first_hit_span(lines: &[&str]) -> Option<(usize, String, usize)> {
-    let header_idx = lines.iter().position(|l| l.starts_with("─── "))?;
-    let rest = lines[header_idx].strip_prefix("─── ")?;
-    let loc = rest.split_whitespace().next()?;
-    let loc = loc.split('#').next().unwrap_or(loc);
-    let path = match loc.rsplit_once(':') {
-        Some((p, n)) if !p.is_empty() && n.parse::<u64>().is_ok() => p,
-        _ => loc,
-    };
+    let mut active_dir: Option<&str> = None;
+    let mut found: Option<(usize, String, bool)> = None;
+    for (idx, line) in lines.iter().enumerate() {
+        if let Some(dir) = line.strip_prefix("in ") {
+            let dir = dir.trim().trim_end_matches('/');
+            active_dir = if dir.is_empty() || dir == "." {
+                None
+            } else {
+                Some(dir)
+            };
+            continue;
+        }
+        if let Some(rest) = line.strip_prefix("ok ") {
+            let raw_loc = rest.split_whitespace().next()?;
+            let raw_loc = raw_loc.split('#').next().unwrap_or(raw_loc);
+            // Strip `:line` or `:line,l2,l3`
+            let rel_path = match raw_loc.rsplit_once(':') {
+                Some((p, n))
+                    if !p.is_empty()
+                        && n.split(',').all(|part| {
+                            !part.is_empty() && part.chars().all(|c| c.is_ascii_digit())
+                        }) =>
+                {
+                    p
+                }
+                _ => raw_loc,
+            };
+            let full_path = match active_dir {
+                Some(d) if !rel_path.contains('/') => format!("{d}/{rel_path}"),
+                _ => rel_path.to_string(),
+            };
+            found = Some((idx, full_path, true));
+            break;
+        }
+        if let Some(rest) = line.strip_prefix("─── ") {
+            let loc = rest.split_whitespace().next()?;
+            let loc = loc.split('#').next().unwrap_or(loc);
+            let path = match loc.rsplit_once(':') {
+                Some((p, n)) if !p.is_empty() && n.parse::<u64>().is_ok() => p,
+                _ => loc,
+            };
+            found = Some((idx, path.to_string(), false));
+            break;
+        }
+    }
+    let (header_idx, path, is_leane) = found?;
     if path.is_empty() {
         return None;
     }
     let mut end_idx = lines.len();
     for (i, line) in lines.iter().enumerate().skip(header_idx + 1) {
-        if line.starts_with("─── ")
-            || line.starts_with("also: ")
-            || line.contains(" file(s) from '")
-            || line.contains(" result(s) from '")
-            || line.contains(" definition file(s) from '")
-        {
+        let ends = if is_leane {
+            !line.starts_with(' ')
+        } else {
+            line.starts_with("─── ")
+                || line.starts_with("also: ")
+                || line.contains(" file(s) from '")
+                || line.contains(" result(s) from '")
+                || line.contains(" definition file(s) from '")
+        };
+        if ends {
             end_idx = i;
             break;
         }
     }
-    Some((header_idx, path.to_string(), end_idx))
+    Some((header_idx, path, end_idx))
 }
 
 /// Fetch up to 4 bounded 1-hop high-signal Second Brain links (`mdlink`,
@@ -1013,7 +1057,7 @@ async fn run(args: &[String]) -> i32 {
         &lit,
         &crate::answer::AnswerRequest {
             surface: crate::answer::Surface::Search,
-            format: crate::answer::Format::Compact,
+            format: crate::answer::Format::LeanePassage,
             files: files(&o),
             full: None,
             max_tokens,
@@ -1093,7 +1137,7 @@ mod tests {
         assert_eq!(
             tool_args(&o, 900),
             json!({"query": "how does flush", "prefix": "ax", "size": 3,
-                   "format": "compact", "max_tokens": 900})
+                   "format": "leane_passage", "max_tokens": 900})
         );
     }
 

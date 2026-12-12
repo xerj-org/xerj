@@ -1221,11 +1221,11 @@ fn format_arg_schema(json_note: &str) -> Value {
         "type": "string",
         "enum": answer::FORMATS,
         "description": format!(
-            "Shape of the answer. compact (default for a plain query): `─── path:line [kind]` \
-             and a short passage per file, each file once. meatl: one \
-             `@ok f=path:line kind=..` line per file. meatl_passage: those lines with the \
-             passage in p=\"..\", so no second read is needed. json: the raw response{json_note}. \
-             MEATL grammar: tools/xerj-code/MEATL.md."
+            "Shape of the answer. leane_passage (default for a plain query): `ok path:line : kind` \
+             with `in <dir>/` prefix factoring and 1-space verbatim passage lines (0% BPE newline corruption). \
+             leane: locator lines only. compact: legacy `─── path:line [kind]` passages. \
+             meatl / meatl_passage: legacy `@ok f=path:line` lines. json: the raw response{json_note}. \
+             LEANE grammar: tools/xerj-code/LEANE.md."
         )
     })
 }
@@ -2789,7 +2789,7 @@ async fn call_tool_inner(ctx: &Ctx, msg: &Value) -> Value {
         let shapes_json = json_shaping_args(&args);
         let explicit = !matches!(args.get("format"), None | Some(Value::Null));
         let mut default = if plain_search && shapes_json.is_none() {
-            answer::Format::Compact
+            answer::Format::LeanePassage
         } else {
             answer::Format::Json
         };
@@ -3334,7 +3334,7 @@ fn validate_search_args(args: &Value, plain_search: bool) -> Result<(), String> 
     hybrid::opt_mode(args)?;
     let shapes_json = json_shaping_args(args);
     let default = if plain_search && shapes_json.is_none() {
-        answer::Format::Compact
+        answer::Format::LeanePassage
     } else {
         answer::Format::Json
     };

@@ -8,9 +8,9 @@
     ],
     "no_hooks_flag_respected": true,
     "claude_md_bytes": 815,
-    "skill_has_meatl_passage": true,
+    "skill_has_leane_default": true,
     "mcp_tools": 10,
-    "mcp_bytes": 7997,
+    "mcp_bytes": 8011,
     "pre_bash_rg_rewritten": true,
     "pre_bash_grep_rewritten": true,
     "post_grep_raw_bytes": 45651,
@@ -30,10 +30,11 @@
     "config_toml_registered": true
   },
   "cursor": {
-    "mcp_and_meatl_rule_written": true
+    "mcp_and_leane_rule_written": true
   },
   "antigravity": {
-    "meatl_passage_and_zero_pty_hang": true,
+    "leane_default_and_zero_pty_hang": true,
+    "leane_output": "ok src/ledger.rs:1 : struct\n pub struct InvoiceReconciler",
     "meatl_output": "@ok f=src/ledger.rs:1 kind=struct p=\"pub struct InvoiceReconciler\""
   },
   "p2_remove_safety": {

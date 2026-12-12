@@ -149,7 +149,7 @@ struct Lean {
 }
 
 const PREFIX_ARG: &str = "Index prefix (default `ax`, what `xerj autoindex` writes).";
-const FORMAT_ARG: &str = "compact (default): path:line, kind, passage. meatl: one `@ok f=path:line` line per file; meatl_passage adds p=\"..\". json: the raw response.";
+const FORMAT_ARG: &str = "leane_passage (default): `ok path:line` + verbatim passage. leane: locators. compact/meatl/meatl_passage: legacy. json: raw.";
 const FULL_ARG: &str =
     "Characters of each passage (default 400). Raise it instead of reading the file.";
 const MAX_TOKENS_ARG: &str =

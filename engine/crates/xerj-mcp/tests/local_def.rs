@@ -210,6 +210,20 @@ async fn local_def_answers_with_compact_text_by_default() {
     let text = ask(json!({"symbol":"Cache"})).await;
     assert_eq!(
         text,
+        "in src/\n\
+         ok cache.rs:7,31 : struct\n \
+         pub struct Cache {\n     map: HashMap<Key, Entry>,\n }\n\
+         ok alias.rs:3 : type weak\n \
+         type Cache = Store;\n"
+    );
+    assert_eq!(
+        xerj_common::xccode::render::leane_check(&text),
+        Ok(()),
+        "{text}"
+    );
+    let compact = ask(json!({"symbol":"Cache","format":"compact"})).await;
+    assert_eq!(
+        compact,
         "─── src/cache.rs:7 [struct] (also :31)\n\
          pub struct Cache {\n    map: HashMap<Key, Entry>,\n}\n\
          ─── src/alias.rs:3 [type]\n\

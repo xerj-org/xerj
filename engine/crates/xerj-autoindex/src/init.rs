@@ -186,8 +186,8 @@ fn skill_md() -> String {
     "---\nname: xerj\ndescription: Start project code, SQL, spec, and doc lookups with XERJ rather than raw grep/glob. MCP `xerj_search` (shell `xerj search`) returns ranked passages with path and line, `xerj_def` (`xerj def`) symbol definitions, and `xerj rg` bounded source-first grep.\n---\n\n\
      # XERJ: local code search\n\n\
      Start lookups with XERJ rather than raw `grep`/`glob` (which floods context with logs and bundles). MCP tools first; shell equivalents in parentheses when `xerj_*` tools are hidden or unavailable:\n\n\
-     - `xerj_search` `{query, prefix?}` (`xerj search \"<2-4 keywords>\"`): ranked passages with `path:line`, definitions first. Pass `format: \"meatl_passage\"` (CLI `--meatl-passage`) for compact token-saving lines.\n\
-     - `xerj_def` `{symbol, prefix?}` (`xerj def <symbol>`): where a symbol is defined, `path:line` and signature (supports `--meatl-passage`).\n\
+     - `xerj_search` `{query, prefix?}` (`xerj search \"<2-4 keywords>\"`): ranked passages in LEANE wire by default (`ok path:line : kind` + 1-space verbatim lines, `in <dir>/` prefix factoring). Pass `format: \"leane\"` (CLI `--leane`) for locators only, or `--text` for legacy prose.\n\
+     - `xerj_def` `{symbol, prefix?}` (`xerj def <symbol>`): where a symbol is defined in LEANE wire (`path:line` and verbatim declaration; `--leane` for locators only).\n\
      - Bounded regex/literal fallback: `xerj rg <pattern> .`.\n\n\
      The ranking matches words, not meaning: use words the code would use. A passage is the actual code at that path; cite its `path:line`.\n\n\
      - Index once: `xerj autoindex <folder> --prefix <name>` (a re-run is incremental). Pass it as `prefix` (shell: the same `--prefix <name>`); else the default `ax` prefix.\n\
@@ -643,7 +643,7 @@ fn self_bin() -> String {
 /// `skill_md()` or `HUB_SKILL_MD` changes, so a file an older init wrote (and
 /// the user never edited) is upgraded on the next run. A unit test pins the
 /// texts' hashes to this number, so a text change without a bump fails CI.
-const INIT_FILES_VERSION: u32 = 13;
+const INIT_FILES_VERSION: u32 = 14;
 
 /// The marker's prefix. The full line is
 /// `<!-- xerj-init-version: <N> sha256:<16 hex> -->`: the generation, and the
@@ -3312,7 +3312,7 @@ mod tests {
                 content_hash(&skill_md()).as_str(),
                 content_hash(HUB_SKILL_MD).as_str()
             ),
-            (13, "53abcfb516579b98", "7d3e21b11623d6d4"),
+            (14, "579cacd0a5df9177", "7d3e21b11623d6d4"),
             "a teaching text changed: bump INIT_FILES_VERSION and re-pin"
         );
     }

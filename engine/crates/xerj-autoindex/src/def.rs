@@ -38,6 +38,10 @@ OPTIONS:
     --kind <KIND>   filter by symbol kind (function, class, method, ...)
     --lang <LANG>   filter by language (python, rust, typescript, ...)
     --json          print the raw response instead of formatted definitions
+    --leane-passage LEANE wire with 1-space verbatim declarations (default;
+                    grammar: tools/xerj-code/LEANE.md)
+    --leane         LEANE locator lines only (`ok <path:line> : <kind>`, no body)
+    --text, --prose legacy box-drawing prose output (`─── path:line`)
     --meatl         one MEATL line per definition instead of declarations:
                     @ok f=<path:line> kind=<kind> (grammar: tools/xerj-code/MEATL.md)
     --meatl-passage the same lines with the declaration in p=\"...\"
@@ -728,7 +732,7 @@ pub fn run_def_cli() -> i32 {
     let mut kind: Option<String> = None;
     let mut lang: Option<String> = None;
     let mut as_json = false;
-    let mut meatl: Option<AnswerFormat> = None;
+    let mut output_format = AnswerFormat::LeanePassage;
     let mut query: Option<String> = None;
 
     // Skip argv[0] (binary) + argv[1] ("def").
@@ -763,8 +767,11 @@ pub fn run_def_cli() -> i32 {
                     .map(|l| crate::extract::code::lang_filter_value(&l))
             }
             "--json" => as_json = true,
-            "--meatl" => meatl = Some(AnswerFormat::Meatl),
-            "--meatl-passage" => meatl = Some(AnswerFormat::MeatlPassage),
+            "--leane" => output_format = AnswerFormat::Leane,
+            "--leane-passage" => output_format = AnswerFormat::LeanePassage,
+            "--text" | "--prose" => output_format = AnswerFormat::Cli,
+            "--meatl" => output_format = AnswerFormat::Meatl,
+            "--meatl-passage" => output_format = AnswerFormat::MeatlPassage,
             "--disable-feedback" => {}
             "--" => {
                 if let Some(rest) = it.next() {
@@ -919,28 +926,45 @@ pub fn run_def_cli() -> i32 {
     }
 
     if let Some(hint) = &hint {
-        match meatl {
-            Some(_) => print!("{}", crate::search::stale_meatl_line(hint)),
-            None => println!("{}", hint.cli_line_for("def")),
+        if output_format.is_meatl() {
+            print!("{}", crate::search::stale_meatl_line(hint));
+        } else if output_format.is_leane() {
+            print!("{}", crate::search::stale_leane_line(hint));
+        } else {
+            println!("{}", hint.cli_line_for("def"));
         }
     }
     if let Some(line) = correction.as_ref().and_then(|c| c.cli_line()) {
-        match meatl {
-            // A correction note is prose: off the MEATL stream.
-            Some(_) => eprintln!("{line}"),
-            None => println!("{line}"),
+        if output_format.is_structured() {
+            // A correction note is prose: off the structured stream.
+            eprintln!("{line}");
+        } else {
+            println!("{line}");
         }
     }
 
     if hits.is_empty() {
         let snap = corpus_snapshot(&es, &prefix);
         let (lines, exit) = empty_lookup_report("def", &prefix, &query, false, &snap);
-        if meatl.is_some() {
+        if output_format.is_meatl() {
             print!(
                 "{}",
                 xerj_common::xccode::render::meatl_no_line(
                     &query,
                     crate::search::no_match_slug(exit)
+                )
+            );
+            for line in lines {
+                eprintln!("{line}");
+            }
+            return exit;
+        }
+        if output_format.is_leane() {
+            print!(
+                "{}",
+                xerj_common::xccode::render::leane_no_line(
+                    &query,
+                    crate::search::leane_no_match_slug(&snap)
                 )
             );
             for line in lines {
@@ -959,14 +983,34 @@ pub fn run_def_cli() -> i32 {
     // keeps later short lines up to 600 characters — `xerj search
     // --full` exists for reading the whole file.
     let answer = answer_hits(&hits);
-    if let Some(format) = meatl {
+    if output_format.is_meatl() {
         print!(
             "{}",
             render_answer(
                 &answer,
                 &AnswerOpts {
-                    format,
+                    format: output_format,
                     snippet_chars: crate::search::MEATL_PASSAGE_CHARS,
+                    show_score: false,
+                    more_hint: None,
+                    max_lines: None,
+                },
+            )
+        );
+        return 0;
+    }
+    if output_format.is_leane() {
+        print!(
+            "{}",
+            render_answer(
+                &answer,
+                &AnswerOpts {
+                    format: output_format,
+                    snippet_chars: if output_format == AnswerFormat::LeanePassage {
+                        DECLARATION_PREVIEW_CHARS
+                    } else {
+                        0
+                    },
                     show_score: false,
                     more_hint: None,
                     max_lines: None,

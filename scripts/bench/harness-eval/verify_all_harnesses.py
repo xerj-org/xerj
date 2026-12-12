@@ -188,14 +188,21 @@ def main() -> None:
         # 5. Cursor
         cursor_mcp = json.loads((repo / ".cursor" / "mcp.json").read_text(encoding="utf-8"))
         cursor_rule = (repo / ".cursor" / "rules" / "xerj.mdc").read_text(encoding="utf-8")
-        cursor_ok = ("xerj" in cursor_mcp.get("mcpServers", {})) and ("--meatl-passage" in cursor_rule)
+        cursor_ok = ("xerj" in cursor_mcp.get("mcpServers", {})) and ("LEANE" in cursor_rule)
 
-        # 6. Antigravity (PTY env detection + --meatl-passage)
+        # 6. Antigravity (PTY env detection + LEANE default + legacy --meatl-passage)
         agy_env = env.copy()
         agy_env.pop("XERJ_DISABLE_FEEDBACK", None)
         agy_env["ANTIGRAVITY_AGENT"] = "1"
+        agy_leane = run_cmd([xerj_bin, "def", "--prefix", "all6", "--url", url, "InvoiceReconciler"], repo, agy_env)
         agy_meatl = run_cmd([xerj_bin, "def", "--meatl-passage", "--prefix", "all6", "--url", url, "InvoiceReconciler"], repo, agy_env)
-        agy_ok = (agy_meatl["rc"] == 0) and ("@ok " in agy_meatl["stdout"]) and ("Allow feedback?" not in agy_meatl["stderr"])
+        agy_ok = (
+            (agy_leane["rc"] == 0)
+            and ("ok src/ledger.rs:1" in agy_leane["stdout"])
+            and ("Allow feedback?" not in agy_leane["stderr"])
+            and (agy_meatl["rc"] == 0)
+            and ("@ok " in agy_meatl["stdout"])
+        )
 
         # 7. P2 remove safety: create a live brain memory index, verify `autoindex remove` protects it
         req = urllib.request.Request(
@@ -226,7 +233,7 @@ def main() -> None:
                 no_hooks_ok,
                 "xerj" in mcp_json.get("mcpServers", {}),
                 len(mcp_tools) == 10,
-                "--meatl-passage" in skill_md,
+                "LEANE" in skill_md,
                 sorted(claude_settings.get("hooks", {}).keys()) == ["PostToolUse", "PreToolUse", "UserPromptSubmit"],
                 "xerj" in rg_cmd and " rg " in rg_cmd,
                 "xerj" in grep_cmd and " grep " in grep_cmd,
@@ -244,7 +251,7 @@ def main() -> None:
                 "default_init_installed_hooks": sorted(claude_settings.get("hooks", {}).keys()),
                 "no_hooks_flag_respected": no_hooks_ok,
                 "claude_md_bytes": len(claude_md.encode("utf-8")),
-                "skill_has_meatl_passage": "--meatl-passage" in skill_md,
+                "skill_has_leane_default": "LEANE" in skill_md,
                 "mcp_tools": len(mcp_tools),
                 "mcp_bytes": len(mcp_line.encode("utf-8")),
                 "pre_bash_rg_rewritten": "xerj" in rg_cmd and " rg " in rg_cmd,
@@ -258,8 +265,12 @@ def main() -> None:
             "gemini_cli": {"mcp_registered": gemini_has_mcp, "after_tool_hook_auto_installed": gemini_has_hook},
             "opencode": {"mcp_servers_registered": oc_ok},
             "codex_cli": {"config_toml_registered": codex_ok},
-            "cursor": {"mcp_and_meatl_rule_written": cursor_ok},
-            "antigravity": {"meatl_passage_and_zero_pty_hang": agy_ok, "meatl_output": agy_meatl["stdout"].strip()},
+            "cursor": {"mcp_and_leane_rule_written": cursor_ok},
+            "antigravity": {
+                "leane_default_and_zero_pty_hang": agy_ok,
+                "leane_output": agy_leane["stdout"].strip(),
+                "meatl_output": agy_meatl["stdout"].strip(),
+            },
             "p2_remove_safety": {
                 "remove_rc": rm_plan["rc"],
                 "live_brain_memory_preserved": brain_alive,
