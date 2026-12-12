@@ -308,7 +308,7 @@ xerj autoindex ./docs --url http://127.0.0.1:9200 --prefix docs --progress plain
   <p>Each namespace is an ordinary index named <code class="inline">.xerj-memory-{namespace}</code> under the node data directory, so memory outlives a restart. Two agents on one host keep separate memory by using separate namespaces.</p>
   <h2>Which embedder actually runs</h2>
   <p>From rc.106 a new index embeds with a MiniLM-class neural model on the local CPU, after a one-time download, when the node can load it. Offline, or on an index built before rc.106, the embedder is lexical feature hashing over word unigrams and character trigrams. That one loads no model file, makes no network call, and matches wording rather than meaning.</p>
-  <p><code class="inline">XERJ_AUTO_NEURAL=0</code> or <code class="inline">--embed-mode lexical</code> keeps lexical, and <code class="inline">--embed-mode neural</code> refuses to start without the model. <code class="inline">GET /v1/embedding/identity?index=&lt;name&gt;</code> reports the backend an index runs.</p>
+  <p><code class="inline">XERJ_AUTO_NEURAL=0</code> or <code class="inline">--embed-mode lexical</code> keeps lexical, and <code class="inline">--embed-mode neural</code> refuses to start without the model. <code class="inline">GET /&lt;name&gt;/_xerj_vectors</code> reports the backend an index runs (<code class="inline">"embedder":"neural"</code>); on rc.106, so does <code class="inline">GET /v1/embedding/identity?index=&lt;name&gt;</code>.</p>
   <h2>The license and the shape of the binary</h2>
   <p>XERJ uses the Apache-2.0 license and ships as one native executable. There is no container to pull, no JVM to install and no package manager step between the download and a running node.</p>
   <table>
@@ -399,7 +399,7 @@ xerj autoindex ./docs --url http://127.0.0.1:9200 --prefix docs --progress plain
     <a href="/answers/classify-text-from-labelled-history-without-llm" class=""><span class="eyebrow">29</span>Can I route tickets or filter spam from labelled history, without an LLM call?</a>
     <a href="/answers/reduce-embedding-api-cost" class=""><span class="eyebrow">30</span>How do I reduce embedding API cost?</a>
     <a href="/answers/local-embeddings-without-openai-api" class=""><span class="eyebrow">31</span>I want local search that works offline, no cloud embeddings. What are my options?</a>
-    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When should I turn on neural embeddings, and when is the lexical default enough?</a>
+    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When do neural embeddings help, and when is lexical matching enough?</a>
     <a href="/answers/count-keyword-mentions-over-time-jsonl" class=""><span class="eyebrow">33</span>Count mentions of a word over time in a posts file</a>
     <a href="/answers/search-yaml-xml-config-repository" class=""><span class="eyebrow">34</span>How do I find every place a config key is set across YAML and XML in a repo?</a>
     <a href="/answers/full-text-search-sqlite-database" class=""><span class="eyebrow">35</span>How do I full-text search a SQLite database I just copied onto disk?</a>

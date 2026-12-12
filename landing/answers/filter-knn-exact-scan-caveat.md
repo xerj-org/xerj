@@ -127,7 +127,7 @@ You have four honest options, and none of them is a hidden fast path.
 
 **Narrow the corpus, not the query.** An index that only ever holds the subset you care about lets the unfiltered form do the work.
 
-**Reach for lexical retrieval where it fits.** The default embedder in XERJ is lexical feature hashing rather than a neural model. A keyword filter plus BM25 answers many of the questions a filtered vector query was written for. The [hybrid retrieval page](/answers/how-xerj-combines-search) covers fusing the two in one request.
+**Reach for lexical retrieval where it fits.** A keyword filter plus BM25 answers many of the questions a filtered vector query was written for. The [hybrid retrieval page](/answers/how-xerj-combines-search) covers fusing the two in one request.
 
 ## What this page does not claim
 
@@ -181,7 +181,7 @@ No, the opposite. The exact scan has recall 1.00 by construction. The graph path
 ## Related
 
 - [How does XERJ combine BM25 and kNN?](/answers/how-xerj-combines-search)
-- [When should I turn on neural embeddings, and when is the lexical default enough?](/answers/do-search-embeddings-help)
+- [When do neural embeddings help, and when is lexical matching enough?](/answers/do-search-embeddings-help)
 - [What's the actual difference between a vector database and full-text search when I have a folder?](/answers/vector-database-vs-full-text-search)
 - [How do I build RAG without a vector database?](/answers/rag-without-vector-database)
 - [Should my agent call a search API or stand up Qdrant for persistent memory?](/compare/xerj-vs-vector-database)

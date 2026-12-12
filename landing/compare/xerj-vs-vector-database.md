@@ -56,7 +56,7 @@ curl -s http://127.0.0.1:9200/v1/embedding/identity
 
 ### Command 5
 
-Note: Start a node on the opt-in neural embedder instead of the lexical default.
+Note: Start a node that requires the neural embedder at startup.
 
 ```sh
 xerj --insecure --data-dir ./xerj-neural --embed-mode neural
@@ -68,7 +68,7 @@ Agent memory here is an endpoint on the node, not a separate deployment. An agen
 
 The store is an ordinary XERJ index named `.xerj-memory-{namespace}` under the node data directory, so memory outlives a restart. Each namespace is its own index, which is how two agents on one host keep separate memory. Namespace isolation is enforced by scoped API keys rather than by roles, and the node reports role enforcement as off, so read `/answers/private-agent-memory-namespaces` before you trust a shared host.
 
-The default embedder is lexical feature hashing inside the binary. That means the memory path needs no model download and no API key, and it also means recall matches terms rather than paraphrases until you opt in to `--embed-mode neural`.
+From rc.106 a new memory namespace embeds with the built-in neural model, downloaded once and run in the binary, with no API key. An older namespace, or one under `--embed-mode lexical`, uses lexical feature hashing, which needs no download and matches terms rather than paraphrases.
 
 ## What was measured, and what was not
 
@@ -80,7 +80,7 @@ No Qdrant index was built for this page and no head-to-head was run. Nothing bel
 
 ## The measured result, with the misses
 
-The default embedder is lexical feature hashing, so the vector-backed modes here carry no semantic understanding at all. The opt-in neural embedder changes every vector-backed row.
+The lexical columns ran lexical feature hashing (the default before rc.106), so their vector-backed modes carry no semantic understanding at all. The neural embedder, which a new index gets from rc.106, changes every vector-backed row.
 
 | Mode | precision@3, lexical | recall, lexical | precision@3, neural | recall, neural |
 | --- | --- | --- | --- | --- |
@@ -96,7 +96,7 @@ The capture publishes every miss. On the query `car` the lexical modes returned 
 
 Hybrid earns its place even with the weak default embedder. Hybrid linear at 0.4583 beat `semantic` at 0.4167 and BM25 at 0.375. Fusion adds a signal that neither side supplies alone.
 
-The neural column is the stronger argument for disclosure, not for XERJ. The opt-in `--embed-mode neural` took recall from 0.7083 to 1.0. The lexical default is therefore measurably worse at the job most readers think they are buying.
+The neural column is the stronger argument for disclosure, not for XERJ. The neural embedder took recall from 0.7083 to 1.0. The lexical embedder, which an index built before rc.106 still runs, is therefore measurably worse at the job most readers think they are buying.
 
 ## One index instead of two systems
 
@@ -180,11 +180,11 @@ No. The numbers here come from a 20-document retrieval capture on XERJ alone. No
 
 ### Which retrieval mode won the measured test?
 
-Hybrid linear fusion, at precision@3 0.4583 and recall 0.7708 on the lexical default. It beat BM25, semantic and kNN on the same 8 judged queries.
+Hybrid linear fusion, at precision@3 0.4583 and recall 0.7708 on the lexical embedder (the default before rc.106). It beat BM25, semantic and kNN on the same 8 judged queries.
 
 ### Does the default embedder do semantic matching?
 
-No. The default embedder is lexical feature hashing and cannot connect synonyms. Semantic matching needs --embed-mode neural, which is opt-in and CPU-only.
+From rc.106, yes for a new index with prose-like fields: it embeds them with the built-in neural model (CPU-only, downloaded once). An index built earlier, or with --embed-mode lexical, uses lexical feature hashing, which cannot connect synonyms.
 
 ### When should I choose Qdrant instead?
 

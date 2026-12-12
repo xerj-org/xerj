@@ -10,7 +10,7 @@ source: "content/answers/rag-without-vector-database.md"
 
 **Short answer** (updated 2026-10-31): How do I build RAG without a vector database? Keep the inverted index and the dense vectors in one XERJ index and retrieve with one hybrid request, which fuses a BM25 sub-query and a kNN sub-query with Reciprocal Rank Fusion. No second service runs. Our 20-document capture returned d08, d04 and d10.
 
-**Key number:** On BEIR SciFact, hybrid RRF with the opt-in neural embedder scored nDCG@10 0.6993, above both BM25 (0.6572) and vectors alone (0.6764). (as of 2026-09-18; source: [benchmarks/beir-hybrid/results/scifact.txt](https://github.com/xerj-org/xerj/blob/main/benchmarks/beir-hybrid/results/scifact.txt))
+**Key number:** On BEIR SciFact, hybrid RRF with the neural embedder (all-MiniLM-L6-v2) scored nDCG@10 0.6993, above both BM25 (0.6572) and vectors alone (0.6764). (as of 2026-09-18; source: [benchmarks/beir-hybrid/results/scifact.txt](https://github.com/xerj-org/xerj/blob/main/benchmarks/beir-hybrid/results/scifact.txt))
 
 **TL;DR** — XERJ holds the inverted index and the dense vector in one index, so a RAG retrieval layer needs no second service. One `hybrid` request fuses a BM25 sub-query and a kNN sub-query with Reciprocal Rank Fusion. Our 20-document capture returned `d08`, `d04` and `d10`.
 
@@ -48,7 +48,7 @@ curl -s -XGET 'http://127.0.0.1:9440/v1/embedding/identity'
 
 ## One index, both signals
 
-XERJ stores the text and the embedding in the same index, so a RAG pipeline reads from one place. XERJ embeds a `semantic_text` field at write time and adds a companion `<field>_vector` field beside it. The default embedder is lexical feature hashing, not a neural model, and `--embed-mode neural` is the opt-in that changes that.
+XERJ stores the text and the embedding in the same index, so a RAG pipeline reads from one place. XERJ embeds a `semantic_text` field at write time and adds a companion `<field>_vector` field beside it. From rc.106 a new index embeds it with the built-in neural model when the model loads; an index built earlier, or with `--embed-mode lexical`, uses lexical feature hashing, not a neural model.
 
 Our capture created one index named `eval` with a `semantic_text` field called `text`, then bulk-loaded 20 labeled documents. The `_bulk` response reported `"errors": false` and 20 created items. `GET /v1/embedding/identity` answered `"backend": "lexical"` with `"dimensions": 384`.
 
@@ -102,7 +102,7 @@ XERJ ships three fusion names and only two of them work.
 | `linear` | works | weighted combination of normalized scores |
 | `learned` | rejected | HTTP 400 at parse time; there is no learned or trained fusion |
 
-On our judged set the two working strategies did not score the same. Precision at 3 was 0.4167 for `rrf` and 0.4583 for `linear`, against a BM25 baseline of 0.375, all on the lexical default embedder.
+On our judged set the two working strategies did not score the same. Precision at 3 was 0.4167 for `rrf` and 0.4583 for `linear`, against a BM25 baseline of 0.375, all on the lexical embedder (the default before rc.106).
 
 ## No second service runs
 
@@ -122,7 +122,7 @@ parse error: `knn` requires `query_vector` (or `vector`) as a float array
 
 The supported route has two steps. Index the query text into a `semantic_text` field, then read the companion `<field>_vector` value back out of `_source` and paste it into the kNN clause. Our harness uses exactly that route.
 
-The captured request carried all 384 floats, of which only 39 were non-zero on the lexical default.
+The captured request carried all 384 floats, of which only 39 were non-zero on the lexical embedder.
 
 ## What this capture does not show
 
@@ -144,7 +144,7 @@ Two work: `rrf` with a default k of 60, and `linear` weighted scores. The third 
 
 ### Is the default embedder semantic?
 
-No. The default embedder is lexical feature hashing with no model. Run the node with `--embed-mode neural` to get a downloaded MiniLM-class embedder.
+It depends on the index. From rc.106 a new index with prose-like fields embeds with the built-in neural model (MiniLM-class, downloaded once); an index built earlier, or with `--embed-mode lexical`, uses lexical feature hashing with no model. `GET /<name>/_xerj_vectors` says which (`"embedder":"neural"` for a neural index).
 
 ### Can I send a query string to kNN?
 

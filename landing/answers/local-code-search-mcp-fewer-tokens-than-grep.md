@@ -159,7 +159,7 @@ The ratio is 19 times fewer bytes for the search, measured once on one repositor
 
 - You need regular expressions over source. xerj has no regex search; use ripgrep.
 - The repository is small enough to read whole, or you only search it once. The index costs a node and a step.
-- You need natural-language matching with no shared words. The default ranking is lexical. The default embedder is lexical feature hashing; `--embed-mode neural` downloads all-MiniLM-L6-v2, about 90 MB, and is opt-in.
+- You need natural-language matching with no shared words. `xerj search` ranks by BM25, the words you typed. From rc.106 a new index also embeds file bodies with the built-in neural model (all-MiniLM-L6-v2, about 90 MB, downloaded once), and MCP `xerj_search` adds a semantic leg for a sentence-shaped query on such an index; an index built earlier stays lexical.
 - The machine must stay idle. The published 15-repository run measured 8% CPU and 8.3 GB for an idle xerj node against 0.03% and 119 MB for Zoekt.
 
 ## FAQ
@@ -197,7 +197,7 @@ The published coding-agent benchmark measured 2.7 times fewer output tokens than
 - Wall times 8 to 23 ms for xerj search, 5 to 7 ms for rg — `benchmarks/agent-intents-2026-10-19/README.md`
 - On main xerj mcp serves 25 tools, or 22 in a build with no hub key — `landing/docs/agents/schemas/mcp-tools.json`
 - 2.7 times fewer output tokens, 9,982 vs 26,477; idle 8% CPU and 8.3 GB vs Zoekt 0.03% and 119 MB — `landing/benchmarks/index.html`
-- --embed-mode neural downloads all-MiniLM-L6-v2, about 90 MB; lexical by default — [https://github.com/xerj-org/xerj/blob/main/README.md](https://github.com/xerj-org/xerj/blob/main/README.md)
+- the neural embedder downloads all-MiniLM-L6-v2, about 90 MB, once; from rc.106 a new index with prose-like fields gets it by default — [https://github.com/xerj-org/xerj/blob/main/README.md](https://github.com/xerj-org/xerj/blob/main/README.md)
 
 ## Related
 

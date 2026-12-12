@@ -292,7 +292,7 @@
   <p>Compare <code class="inline">_count</code> with the bucket total whenever you report a number from a CSV index. The two answer different questions, and the gap tells you how many documents lack the field you grouped on.</p>
   <h2>What this capture does not show</h2>
   <p>This is a single-node run of 1 file on 1 host, so it measures inference and correctness rather than throughput. XERJ has no replication and no failover in this configuration.</p>
-  <p>Ranking on the text column is BM25. The default embedder in XERJ is lexical feature hashing, so it cannot connect a query to a synonym; neural embeddings are opt-in through <code class="inline">--embed-mode neural</code>.</p>
+  <p>Ranking on the text column is BM25. autoindex makes at most one column of a table <code class="inline">semantic_text</code>, and only one that reads as prose (mostly words, about 80 characters a value or more); from rc.106 a new index embeds that column with the built-in neural model. Short, coded or numeric columns get no embedder. rc.106 then loads no model; rc.107 loads it the first time the node creates an index, autoindexes or searches, and <code class="inline">XERJ_AUTO_NEURAL=0</code> avoids that.</p>
   <p>Every number above comes from <code class="inline">RUN-A</code>, captured on 2026-08-21 on a 16-core AMD EPYC 9645 host.</p>
   <h2>FAQ</h2>
   <h3>How do I index a CSV with hundreds of columns?</h3>
@@ -353,7 +353,7 @@
     <a href="/answers/classify-text-from-labelled-history-without-llm" class=""><span class="eyebrow">29</span>Can I route tickets or filter spam from labelled history, without an LLM call?</a>
     <a href="/answers/reduce-embedding-api-cost" class=""><span class="eyebrow">30</span>How do I reduce embedding API cost?</a>
     <a href="/answers/local-embeddings-without-openai-api" class=""><span class="eyebrow">31</span>I want local search that works offline, no cloud embeddings. What are my options?</a>
-    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When should I turn on neural embeddings, and when is the lexical default enough?</a>
+    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When do neural embeddings help, and when is lexical matching enough?</a>
     <a href="/answers/count-keyword-mentions-over-time-jsonl" class=""><span class="eyebrow">33</span>Count mentions of a word over time in a posts file</a>
     <a href="/answers/search-yaml-xml-config-repository" class=""><span class="eyebrow">34</span>How do I find every place a config key is set across YAML and XML in a repo?</a>
     <a href="/answers/full-text-search-sqlite-database" class=""><span class="eyebrow">35</span>How do I full-text search a SQLite database I just copied onto disk?</a>

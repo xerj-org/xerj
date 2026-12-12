@@ -164,7 +164,7 @@
       "name": "Does this search understand synonyms?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "No. The default embedder is lexical feature hashing, so a query matches terms and phrases. Neural retrieval is opt-in through --embed-mode neural."
+        "text": "xerj search does not: it ranks by BM25, so a query matches terms and phrases. From rc.106 a new index also embeds prose and file bodies with the built-in neural model, and a semantic or hybrid query over it can reach a synonym."
       }
     }
   ]
@@ -304,7 +304,7 @@
   <p>Use <code class="inline">ax_format</code> to restrict a search to one family. Use <code class="inline">ax_path</code> to point a reader or an agent back at the file on disk. XERJ renames a user field named <code class="inline">ax_*</code> to <code class="inline">data_ax_*</code>, so your own columns never overwrite provenance.</p>
   <h2>What this run does not show</h2>
   <p>This measurement is a single-node run of 6 small files, so it says nothing about throughput or about multi-node behavior. XERJ has no replication and no failover, and the captured configuration is one node on one host.</p>
-  <p>Ranking here is BM25 over the extracted text. The default embedder in XERJ is lexical feature hashing, so it cannot connect a query to a synonym; neural embeddings are opt-in through <code class="inline">--embed-mode neural</code>.</p>
+  <p>Ranking here is BM25 over the extracted text, which cannot connect a query to a synonym. From rc.106 a new index also embeds prose-like fields with the built-in neural model for <code class="inline">semantic</code> and hybrid queries; an index built earlier stays lexical.</p>
   <p>Binary files never reach an index. XERJ marks each refused file <code class="inline">status=junk</code> in the <code class="inline">autoindex-catalog</code> index with a reason string, so a missing file is always explainable rather than silent.</p>
   <h2>FAQ</h2>
   <h3>I have a folder of PDFs, Word docs, and markdown. How do I search all of them at once?</h3>
@@ -320,7 +320,7 @@
   <h3>What happens to binary files in the folder?</h3>
   <p>XERJ refuses binary files and never indexes them. Each refusal lands in the <code class="inline">autoindex-catalog</code> index with the file path and a reason string.</p>
   <h3>Does this search understand synonyms?</h3>
-  <p>No. The default embedder is lexical feature hashing, so a query matches terms and phrases. Neural retrieval is opt-in through <code class="inline">--embed-mode neural</code>.</p>
+  <p><code class="inline">xerj search</code> does not: it ranks by BM25, so a query matches terms and phrases. From rc.106 a new index also embeds prose and file bodies with the built-in neural model, and a <code class="inline">semantic</code> or hybrid query over it can reach a synonym.</p>
   <h2>Related</h2>
   <ul>
     <li><a href="/answers/search-all-pdfs-in-a-folder">I downloaded a bunch of papers as PDFs. How do I search across them?</a></li>
@@ -370,7 +370,7 @@
     <a href="/answers/classify-text-from-labelled-history-without-llm" class=""><span class="eyebrow">29</span>Can I route tickets or filter spam from labelled history, without an LLM call?</a>
     <a href="/answers/reduce-embedding-api-cost" class=""><span class="eyebrow">30</span>How do I reduce embedding API cost?</a>
     <a href="/answers/local-embeddings-without-openai-api" class=""><span class="eyebrow">31</span>I want local search that works offline, no cloud embeddings. What are my options?</a>
-    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When should I turn on neural embeddings, and when is the lexical default enough?</a>
+    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When do neural embeddings help, and when is lexical matching enough?</a>
     <a href="/answers/count-keyword-mentions-over-time-jsonl" class=""><span class="eyebrow">33</span>Count mentions of a word over time in a posts file</a>
     <a href="/answers/search-yaml-xml-config-repository" class=""><span class="eyebrow">34</span>How do I find every place a config key is set across YAML and XML in a repo?</a>
     <a href="/answers/full-text-search-sqlite-database" class=""><span class="eyebrow">35</span>How do I full-text search a SQLite database I just copied onto disk?</a>

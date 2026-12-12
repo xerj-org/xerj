@@ -67,7 +67,7 @@ graph: 7 edges → .xerj-memory-notes-edges (samedir@2 2, sequence@2 3, wikilink
 | `samedir@2` | 2 | `same_dir` |
 | `wikilink@2` | 2 | `wikilink` |
 
-The overview also names the embedder in use, which was `lexical-feature-hash` on our default node. The embedder name matters here. The same brain backs the optional `semantic: true` recall mode, and the default embedder is lexical feature hashing rather than a neural model.
+The overview also names the embedder in use, which was `lexical-feature-hash` on our node (captured before rc.106). The embedder name matters here. The same brain backs the optional `semantic: true` recall mode, which matches by meaning only when its memory index embeds with the neural model: from rc.106 a new one does when the model loads, and an older one keeps lexical feature hashing.
 
 ## The detectors are structural
 

@@ -274,7 +274,7 @@
       <tr><td><code class="inline">wikilink@2</code></td><td>2</td><td><code class="inline">wikilink</code></td></tr>
     </tbody>
   </table>
-  <p>The overview also names the embedder in use, which was <code class="inline">lexical-feature-hash</code> on our default node. The embedder name matters here. The same brain backs the optional <code class="inline">semantic: true</code> recall mode, and the default embedder is lexical feature hashing rather than a neural model.</p>
+  <p>The overview also names the embedder in use, which was <code class="inline">lexical-feature-hash</code> on our node (captured before rc.106). The embedder name matters here. The same brain backs the optional <code class="inline">semantic: true</code> recall mode, which matches by meaning only when its memory index embeds with the neural model: from rc.106 a new one does when the model loads, and an older one keeps lexical feature hashing.</p>
   <h2>The detectors are structural</h2>
   <p>Seven of the eight edge detectors read structure: wikilinks, Markdown links, hrefs, path citations, section order and directory chains. The one content-reading detector compares unstemmed strings, so it matches literal text rather than concepts.</p>
   <p>Every edge in our capture came from a structural detector. A <code class="inline">wikilink</code> edge came from the literal line <code class="inline">See [[00-overview]] for context.</code>, and a <code class="inline">same_dir</code> edge came from two files sharing a directory.</p>
@@ -366,7 +366,7 @@ Iterate: expand again from this response's 'reachable' ids.
     <a href="/answers/classify-text-from-labelled-history-without-llm" class=""><span class="eyebrow">29</span>Can I route tickets or filter spam from labelled history, without an LLM call?</a>
     <a href="/answers/reduce-embedding-api-cost" class=""><span class="eyebrow">30</span>How do I reduce embedding API cost?</a>
     <a href="/answers/local-embeddings-without-openai-api" class=""><span class="eyebrow">31</span>I want local search that works offline, no cloud embeddings. What are my options?</a>
-    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When should I turn on neural embeddings, and when is the lexical default enough?</a>
+    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When do neural embeddings help, and when is lexical matching enough?</a>
     <a href="/answers/count-keyword-mentions-over-time-jsonl" class=""><span class="eyebrow">33</span>Count mentions of a word over time in a posts file</a>
     <a href="/answers/search-yaml-xml-config-repository" class=""><span class="eyebrow">34</span>How do I find every place a config key is set across YAML and XML in a repo?</a>
     <a href="/answers/full-text-search-sqlite-database" class=""><span class="eyebrow">35</span>How do I full-text search a SQLite database I just copied onto disk?</a>

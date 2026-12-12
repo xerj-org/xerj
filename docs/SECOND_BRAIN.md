@@ -294,8 +294,10 @@ edge does not erase it from the timeline.
 configuration, not from the index (`graph_api.rs`, `embedder_id`). Under the
 default `auto` with no endpoint it reports `lexical-feature-hash`, also for a
 brain whose nodes index was built on rc.106 with the built-in neural model, so
-it can under-state the embedder. `GET /v1/embedding/identity?index=<nodes
-index>` (`data.backend`) says which embedder that index really runs.
+it can under-state the embedder. On rc.106, `GET /v1/embedding/identity?index=<nodes
+index>` (`data.backend`) says which embedder that index really runs; rc.107 ignores
+`index` there, so read `GET /<nodes index>/_xerj_vectors` (`"embedder":"neural"` for a
+neural index).
 
 A brain that does not exist returns 404 with a short body rather than an error
 envelope:

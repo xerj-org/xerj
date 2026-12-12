@@ -260,7 +260,7 @@ no match in sessions-* for: why did we decide zstd
   <pre class="code"><code class="language-sh">curl -s -XPOST http://127.0.0.1:9217/sessions-jsonl/_search -H 'content-type: application/json' -d '{"size":2,"_source":["type","timestamp","message_role","message_content","ax_path"],"query":{"match":{"message_content":"zstd"}}}'
 </code></pre>
   <p><code class="inline">took</code> was 0. Both hits are <code class="inline">session-short.jsonl</code>. The user line is <code class="inline">why did we decide to compress segments with zstd</code>, timestamp <code class="inline">2026-10-01T15:04:05.000Z</code>. The assistant line stores the content array as a JSON string, including <code class="inline">We picked zstd</code>. The same word on <code class="inline">body</code> returned 0 hits. The decision text is on <code class="inline">message_content</code>.</p>
-  <p>The response scored that field with BM25. The default embedder is lexical feature hashing. <code class="inline">--embed-mode neural</code> was not on.</p>
+  <p>The response scored that field with BM25. The capture ran the lexical embedder (the default before rc.106), and a BM25 query does not consult the embedding either way.</p>
   <h2>A long line did index</h2>
   <p><code class="inline">session-tool.jsonl</code> is one line of 10,769 bytes. A phrase search for <code class="inline">TOOL_OUTPUT_MARKER</code> returned 1 hit, <code class="inline">ax_path</code> <code class="inline">session-tool.jsonl</code>, on <code class="inline">sessions-docs</code>, and <code class="inline">took</code> was 0. The extractor's line cap, <code class="inline">MAX_LINE</code> in <code class="inline">extract/mod.rs</code>, is 16 MB. This line is under that cap, and it indexed.</p>
   <p>Session memory as a product is issue 1793, and it was open on 2026-10-20. This page does not ship that feature.</p>
@@ -341,7 +341,7 @@ no match in sessions-* for: why did we decide zstd
     <a href="/answers/classify-text-from-labelled-history-without-llm" class=""><span class="eyebrow">29</span>Can I route tickets or filter spam from labelled history, without an LLM call?</a>
     <a href="/answers/reduce-embedding-api-cost" class=""><span class="eyebrow">30</span>How do I reduce embedding API cost?</a>
     <a href="/answers/local-embeddings-without-openai-api" class=""><span class="eyebrow">31</span>I want local search that works offline, no cloud embeddings. What are my options?</a>
-    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When should I turn on neural embeddings, and when is the lexical default enough?</a>
+    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When do neural embeddings help, and when is lexical matching enough?</a>
     <a href="/answers/count-keyword-mentions-over-time-jsonl" class=""><span class="eyebrow">33</span>Count mentions of a word over time in a posts file</a>
     <a href="/answers/search-yaml-xml-config-repository" class=""><span class="eyebrow">34</span>How do I find every place a config key is set across YAML and XML in a repo?</a>
     <a href="/answers/full-text-search-sqlite-database" class=""><span class="eyebrow">35</span>How do I full-text search a SQLite database I just copied onto disk?</a>

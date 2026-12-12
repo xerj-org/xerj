@@ -108,6 +108,6 @@ Compare `_count` with the bucket total whenever you report a number from a CSV i
 
 This is a single-node run of 1 file on 1 host, so it measures inference and correctness rather than throughput. XERJ has no replication and no failover in this configuration.
 
-Ranking on the text column is BM25. The default embedder in XERJ is lexical feature hashing, so it cannot connect a query to a synonym; neural embeddings are opt-in through `--embed-mode neural`.
+Ranking on the text column is BM25. autoindex makes at most one column of a table `semantic_text`, and only one that reads as prose (mostly words, about 80 characters a value or more); from rc.106 a new index embeds that column with the built-in neural model. Short, coded or numeric columns get no embedder. rc.106 then loads no model; rc.107 loads it the first time the node creates an index, autoindexes or searches, and `XERJ_AUTO_NEURAL=0` avoids that.
 
 Every number above comes from `RUN-A`, captured on 2026-08-21 on a 16-core AMD EPYC 9645 host.

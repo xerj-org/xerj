@@ -288,7 +288,7 @@
       <tr><td><code class="inline">cancel</code></td><td>Index nothing and exit 0</td></tr>
     </tbody>
   </table>
-  <p>The <code class="inline">fast</code> option states its own limit in the capture. The default embedder is lexical feature hashing, so the saving stays small unless the node runs <code class="inline">--embed-mode neural</code>.</p>
+  <p>The <code class="inline">fast</code> option states its own limit in the capture. On a lexical node the saving stays small. From rc.106 a new index embeds its prose-like fields with the neural model, but <code class="inline">xerj autoindex</code> defers those vectors, so keyword search is ready when the run ends either way; <code class="inline">fast</code> then also skips the background embedding.</p>
   <h2>Answering the gate</h2>
   <p>Re-run the identical command with an answer. The captured re-run with <code class="inline">--yes</code> exited 0 and indexed 2,500 files into 5,000 documents in 157.7 s.</p>
   <pre class="code"><code class="language-sh">xerj autoindex ./pdfs --url http://127.0.0.1:9200 --prefix gate2 --state-dir ./state-gate2 --pdf-workers 1 --max-minutes 1 --progress plain --yes
@@ -355,7 +355,7 @@
     <a href="/answers/classify-text-from-labelled-history-without-llm" class=""><span class="eyebrow">29</span>Can I route tickets or filter spam from labelled history, without an LLM call?</a>
     <a href="/answers/reduce-embedding-api-cost" class=""><span class="eyebrow">30</span>How do I reduce embedding API cost?</a>
     <a href="/answers/local-embeddings-without-openai-api" class=""><span class="eyebrow">31</span>I want local search that works offline, no cloud embeddings. What are my options?</a>
-    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When should I turn on neural embeddings, and when is the lexical default enough?</a>
+    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When do neural embeddings help, and when is lexical matching enough?</a>
     <a href="/answers/count-keyword-mentions-over-time-jsonl" class=""><span class="eyebrow">33</span>Count mentions of a word over time in a posts file</a>
     <a href="/answers/search-yaml-xml-config-repository" class=""><span class="eyebrow">34</span>How do I find every place a config key is set across YAML and XML in a repo?</a>
     <a href="/answers/full-text-search-sqlite-database" class=""><span class="eyebrow">35</span>How do I full-text search a SQLite database I just copied onto disk?</a>

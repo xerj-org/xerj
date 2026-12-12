@@ -121,7 +121,7 @@ Use `ax_format` to restrict a search to one family. Use `ax_path` to point a rea
 
 This measurement is a single-node run of 6 small files, so it says nothing about throughput or about multi-node behavior. XERJ has no replication and no failover, and the captured configuration is one node on one host.
 
-Ranking here is BM25 over the extracted text. The default embedder in XERJ is lexical feature hashing, so it cannot connect a query to a synonym; neural embeddings are opt-in through `--embed-mode neural`.
+Ranking here is BM25 over the extracted text, which cannot connect a query to a synonym. From rc.106 a new index also embeds prose-like fields with the built-in neural model for `semantic` and hybrid queries; an index built earlier stays lexical.
 
 Binary files never reach an index. XERJ marks each refused file `status=junk` in the `autoindex-catalog` index with a reason string, so a missing file is always explainable rather than silent.
 
@@ -153,7 +153,7 @@ XERJ refuses binary files and never indexes them. Each refusal lands in the `aut
 
 ### Does this search understand synonyms?
 
-No. The default embedder is lexical feature hashing, so a query matches terms and phrases. Neural retrieval is opt-in through `--embed-mode neural`.
+`xerj search` does not: it ranks by BM25, so a query matches terms and phrases. From rc.106 a new index also embeds prose and file bodies with the built-in neural model, and a `semantic` or hybrid query over it can reach a synonym.
 
 ## Related
 

@@ -102,7 +102,7 @@ curl -s -XPOST http://127.0.0.1:9217/sessions-jsonl/_search -H 'content-type: ap
 
 `took` was 0. Both hits are `session-short.jsonl`. The user line is `why did we decide to compress segments with zstd`, timestamp `2026-10-01T15:04:05.000Z`. The assistant line stores the content array as a JSON string, including `We picked zstd`. The same word on `body` returned 0 hits. The decision text is on `message_content`.
 
-The response scored that field with BM25. The default embedder is lexical feature hashing. `--embed-mode neural` was not on.
+The response scored that field with BM25. The capture ran the lexical embedder (the default before rc.106), and a BM25 query does not consult the embedding either way.
 
 ## A long line did index
 

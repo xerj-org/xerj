@@ -111,6 +111,6 @@ XERJ has no Confluence connector and fetches nothing over the network. During th
 
 Export the space from Confluence yourself, unzip it to local disk, then index the folder. XERJ runs single-node here, with no replication and no failover.
 
-The default embedder in XERJ is lexical feature hashing, so a query that shares no words with the page does not match it. Neural embeddings are opt-in through `--embed-mode neural`.
+Confluence pages are prose, so from rc.106 a new index embeds their bodies with the built-in neural model, and a `semantic` or hybrid query can match a page that shares no words with it. On an index built earlier, or with `--embed-mode lexical`, the embedder is lexical feature hashing and such a query does not match.
 
 Every number above comes from RUN-B, captured on 2026-08-21. The binary was a `ci-test` profile build, so no wall-clock figure from this run is published as a performance number.

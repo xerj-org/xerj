@@ -140,7 +140,7 @@
       "name": "Is the default embedder semantic?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "No. The default embedder is lexical feature hashing with no model. Run the node with --embed-mode neural to get a downloaded MiniLM-class embedder."
+        "text": "It depends on the index. From rc.106 a new index with prose-like fields embeds with the built-in neural model (MiniLM-class, downloaded once); an index built earlier, or with --embed-mode lexical, uses lexical feature hashing with no model. GET /<name>/_xerj_vectors says which (\"embedder\":\"neural\" for a neural index)."
       }
     },
     {
@@ -224,7 +224,7 @@
   <div class="prompt-card answer-first" id="short-answer">
     <span class="prompt-label">SHORT ANSWER · UPDATED 2026-10-31</span>
     <p>How do I build RAG without a vector database? Keep the inverted index and the dense vectors in one XERJ index and retrieve with one hybrid request, which fuses a BM25 sub-query and a kNN sub-query with Reciprocal Rank Fusion. No second service runs. Our 20-document capture returned d08, d04 and d10.</p>
-    <p class="key-fact"><strong>Key number:</strong> On BEIR SciFact, hybrid RRF with the opt-in neural embedder scored nDCG@10 0.6993, above both BM25 (0.6572) and vectors alone (0.6764). <span class="mute">(as of 2026-09-18 · source: <a href="https://github.com/xerj-org/xerj/blob/main/benchmarks/beir-hybrid/results/scifact.txt">benchmarks/beir-hybrid/results/scifact.txt</a>)</span></p>
+    <p class="key-fact"><strong>Key number:</strong> On BEIR SciFact, hybrid RRF with the neural embedder (all-MiniLM-L6-v2) scored nDCG@10 0.6993, above both BM25 (0.6572) and vectors alone (0.6764). <span class="mute">(as of 2026-09-18 · source: <a href="https://github.com/xerj-org/xerj/blob/main/benchmarks/beir-hybrid/results/scifact.txt">benchmarks/beir-hybrid/results/scifact.txt</a>)</span></p>
   </div>
   <p><strong>TL;DR</strong> — XERJ holds the inverted index and the dense vector in one index, so a RAG retrieval layer needs no second service. One <code class="inline">hybrid</code> request fuses a BM25 sub-query and a kNN sub-query with Reciprocal Rank Fusion. Our 20-document capture returned <code class="inline">d08</code>, <code class="inline">d04</code> and <code class="inline">d10</code>.</p>
   <div class="prompt-card">
@@ -251,7 +251,7 @@
     <span class="hero-proof">Name the embedder in use. The capture returned backend lexical, 384 dimensions.</span>
   </div>
   <h2>One index, both signals</h2>
-  <p>XERJ stores the text and the embedding in the same index, so a RAG pipeline reads from one place. XERJ embeds a <code class="inline">semantic_text</code> field at write time and adds a companion <code class="inline">&lt;field&gt;_vector</code> field beside it. The default embedder is lexical feature hashing, not a neural model, and <code class="inline">--embed-mode neural</code> is the opt-in that changes that.</p>
+  <p>XERJ stores the text and the embedding in the same index, so a RAG pipeline reads from one place. XERJ embeds a <code class="inline">semantic_text</code> field at write time and adds a companion <code class="inline">&lt;field&gt;_vector</code> field beside it. From rc.106 a new index embeds it with the built-in neural model when the model loads; an index built earlier, or with <code class="inline">--embed-mode lexical</code>, uses lexical feature hashing, not a neural model.</p>
   <p>Our capture created one index named <code class="inline">eval</code> with a <code class="inline">semantic_text</code> field called <code class="inline">text</code>, then bulk-loaded 20 labeled documents. The <code class="inline">_bulk</code> response reported <code class="inline">"errors": false</code> and 20 created items. <code class="inline">GET /v1/embedding/identity</code> answered <code class="inline">"backend": "lexical"</code> with <code class="inline">"dimensions": 384</code>.</p>
   <pre class="code"><code class="language-json">{"mappings":{"properties":{
   "doc_id":{"type":"keyword"},
@@ -292,7 +292,7 @@
       <tr><td><code class="inline">learned</code></td><td>rejected</td><td>HTTP 400 at parse time; there is no learned or trained fusion</td></tr>
     </tbody>
   </table>
-  <p>On our judged set the two working strategies did not score the same. Precision at 3 was 0.4167 for <code class="inline">rrf</code> and 0.4583 for <code class="inline">linear</code>, against a BM25 baseline of 0.375, all on the lexical default embedder.</p>
+  <p>On our judged set the two working strategies did not score the same. Precision at 3 was 0.4167 for <code class="inline">rrf</code> and 0.4583 for <code class="inline">linear</code>, against a BM25 baseline of 0.375, all on the lexical embedder (the default before rc.106).</p>
   <h2>No second service runs</h2>
   <p>A process inventory taken during the memory run found one XERJ process and nothing else. The inventory line reads <code class="inline">none of postgres/qdrant/redis/weaviate/milvus/chroma/elasticsearch/opensearch is running</code>. The node listened on three loopback ports only: 8430 native REST, 8431 gRPC, and 9430 Elasticsearch-compatible.</p>
   <p>A separate 50 ms sampler watched the retrieval node for its whole life and counted 0 non-loopback peers across 42 samples covering 3.51 s. That sampler polls <code class="inline">/proc/net/tcp</code>, so a connection that opens and closes inside one 50 ms gap escapes it. State that limit whenever you cite the number.</p>
@@ -302,7 +302,7 @@
   <pre class="code"><code class="language-text">parse error: `knn` requires `query_vector` (or `vector`) as a float array
 </code></pre>
   <p>The supported route has two steps. Index the query text into a <code class="inline">semantic_text</code> field, then read the companion <code class="inline">&lt;field&gt;_vector</code> value back out of <code class="inline">_source</code> and paste it into the kNN clause. Our harness uses exactly that route.</p>
-  <p>The captured request carried all 384 floats, of which only 39 were non-zero on the lexical default.</p>
+  <p>The captured request carried all 384 floats, of which only 39 were non-zero on the lexical embedder.</p>
   <h2>What this capture does not show</h2>
   <p>The corpus is 20 documents on one shared host, so these numbers size a design, not a production plan. The evaluation ran one request per query per mode, so the latency figures are context for the response and not a benchmark. The run's own summary file lists every miss.</p>
   <h2>FAQ</h2>
@@ -313,7 +313,7 @@
   <h3>Which fusion strategies exist?</h3>
   <p>Two work: <code class="inline">rrf</code> with a default k of 60, and <code class="inline">linear</code> weighted scores. The third variant, <code class="inline">learned</code>, is rejected with a 400 at parse time.</p>
   <h3>Is the default embedder semantic?</h3>
-  <p>No. The default embedder is lexical feature hashing with no model. Run the node with <code class="inline">--embed-mode neural</code> to get a downloaded MiniLM-class embedder.</p>
+  <p>It depends on the index. From rc.106 a new index with prose-like fields embeds with the built-in neural model (MiniLM-class, downloaded once); an index built earlier, or with <code class="inline">--embed-mode lexical</code>, uses lexical feature hashing with no model. <code class="inline">GET /&lt;name&gt;/_xerj_vectors</code> says which (<code class="inline">"embedder":"neural"</code> for a neural index).</p>
   <h3>Can I send a query string to kNN?</h3>
   <p>No. XERJ rejects <code class="inline">query_vector_builder</code> with a 400 and needs a literal float array. Index the query text and read the companion vector back out of <code class="inline">_source</code>.</p>
   <h3>How many nodes does this need?</h3>
@@ -368,7 +368,7 @@
     <a href="/answers/classify-text-from-labelled-history-without-llm" class=""><span class="eyebrow">29</span>Can I route tickets or filter spam from labelled history, without an LLM call?</a>
     <a href="/answers/reduce-embedding-api-cost" class=""><span class="eyebrow">30</span>How do I reduce embedding API cost?</a>
     <a href="/answers/local-embeddings-without-openai-api" class=""><span class="eyebrow">31</span>I want local search that works offline, no cloud embeddings. What are my options?</a>
-    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When should I turn on neural embeddings, and when is the lexical default enough?</a>
+    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When do neural embeddings help, and when is lexical matching enough?</a>
     <a href="/answers/count-keyword-mentions-over-time-jsonl" class=""><span class="eyebrow">33</span>Count mentions of a word over time in a posts file</a>
     <a href="/answers/search-yaml-xml-config-repository" class=""><span class="eyebrow">34</span>How do I find every place a config key is set across YAML and XML in a repo?</a>
     <a href="/answers/full-text-search-sqlite-database" class=""><span class="eyebrow">35</span>How do I full-text search a SQLite database I just copied onto disk?</a>

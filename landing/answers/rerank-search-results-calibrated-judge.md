@@ -192,4 +192,4 @@ Yes. The `xerj_search` and `xerj_hybrid_search` tools take an optional `rerank` 
 - [The rc.80 gates](/blog/the-rc80-gates)
 - [How do I improve a basic FAISS RAG pipeline?](/answers/improve-basic-faiss-rag-pipeline) (same intent: retrieval research and eval)
 - [Can I route tickets or filter spam from labelled history, without an LLM call?](/answers/classify-text-from-labelled-history-without-llm) (same intent: retrieval research and eval)
-- [When should I turn on neural embeddings, and when is the lexical default enough?](/answers/do-search-embeddings-help) (same intent: retrieval research and eval)
+- [When do neural embeddings help, and when is lexical matching enough?](/answers/do-search-embeddings-help) (same intent: retrieval research and eval)

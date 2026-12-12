@@ -33,7 +33,7 @@ evidence:
     source: "https://docs.letta.com/llms.txt"
   - claim: "Cognee is an Apache-2.0 open-source AI memory platform that turns documents, code and conversations into a graph of entities and relationships plus searchable chunks. It runs locally without an LLM key using a local GLiNER extraction model; an LLM key adds generated answers."
     source: "https://github.com/topoteretes/cognee"
-  - claim: "XERJ memory: POST /_memory/{namespace} stores the text the agent sends, recall defaults to BM25, the configured embedder runs at write time, with lexical feature hashing by default, and each namespace is its own index."
+  - claim: "XERJ memory: POST /_memory/{namespace} stores the text the agent sends, recall defaults to BM25, the namespace's embedder runs at write time (from rc.106 the built-in neural model for a new namespace, lexical feature hashing for an older one), and each namespace is its own index."
     source: "engine/crates/xerj-api/src/memory_api.rs"
 commands:
   - cmd: "curl -fsSL https://xerj.org/get | sh"
@@ -54,7 +54,7 @@ links_out:
   - "answers/store-agent-memory-without-llm-call"
 faq:
   - q: "What is the main difference between XERJ and Mem0?"
-    a: "Mem0 extracts facts by default and supports raw inserts with infer=false. XERJ stores the supplied text and generates a search vector with its configured embedder, lexical feature hashing by default."
+    a: "Mem0 extracts facts by default and supports raw inserts with infer=false. XERJ stores the supplied text and generates a search vector with the namespace's embedder: from rc.106 the built-in neural model for a new namespace, lexical feature hashing for an older one."
   - q: "Is Zep open source?"
     a: "Zep Cloud is a commercial cloud product. Zep Community Edition is deprecated. The open-source part is Graphiti, an Apache-2.0 framework where you bring your own graph database, LLM and embedder."
   - q: "Is Letta a memory layer?"
@@ -77,7 +77,7 @@ faq:
 | Zep and Graphiti | Zep Cloud, plus the open Graphiti framework for temporal context graphs | Graphiti: you supply the LLM | Graphiti: Apache 2.0 |
 | Letta | harness for stateful agents with memory blocks and MemFS | runs your agent's model | Apache 2.0 |
 | Cognee | memory platform that builds a graph of entities and relationships | local extraction model and embedder; LLM optional | Apache 2.0 |
-| XERJ | search engine for AI agents with a memory API | lexical by default; neural/proxy embedder optional | Apache 2.0 |
+| XERJ | search engine for AI agents with a memory API | BM25 recall by default; built-in neural embedder for a new namespace from rc.106, lexical or proxy optional | Apache 2.0 |
 
 Each row comes from the project's own README, linked in the sources.
 
@@ -113,7 +113,7 @@ Choose XERJ when you want memory and search in one place, on your machine, with 
 
 ## Limits you inherit with XERJ
 
-XERJ is single-node: no replication and no failover. It does not extract facts or build entity links for you. The default embedder is lexical feature hashing, so `semantic: true` recall matches shared words unless you start the node with `--embed-mode neural`. Memories are permanent until explicitly forgotten.
+XERJ is single-node: no replication and no failover. It does not extract facts or build entity links for you. On a namespace created before rc.106 the embedder is lexical feature hashing, so `semantic: true` recall matches shared words; a namespace created on rc.106 or later embeds with the built-in neural model when it loads. Memories are permanent until explicitly forgotten.
 
 ## What was not measured
 

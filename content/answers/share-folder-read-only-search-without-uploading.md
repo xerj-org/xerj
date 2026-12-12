@@ -57,7 +57,7 @@ faq:
   - q: "Can they come back to the link later?"
     a: "Only while the browser tab stays open, unless you allow more than one open. One open is one browser tab. Opening the same link again in that tab keeps the session. A closed tab is a spent open, so give `--max-claims 5` to someone who will read over several days."
   - q: "Is the search AI? Does it write answers?"
-    a: "No. It is search and reading only: no text is generated and no model is called. The default embedder is lexical feature hashing, so ranking is by word and sub-word overlap plus BM25."
+    a: "No. It is search and reading only, and no text is generated. Where the index has a `semantic_text` field the page fuses BM25 with that index's embedder: from rc.106 a new index with prose-like fields uses the built-in neural model (an embedding model run on the node), and an index built earlier uses lexical feature hashing, which ranks by word and sub-word overlap."
 ---
 
 **TL;DR** — Index the folder with `xerj brain`, then run `xerj share` on the same folder. The other person gets a link and a passcode. They open a read-only search page in a browser and read what they find. The documents and the index stay on your machine. You can revoke it at any time.
@@ -87,7 +87,7 @@ A page that asks for the passcode, then a reading room over that one index: a se
 
 Email is shown as text. HTML in a message body is displayed as its source and never rendered, and addresses inside documents are not turned into links, because document text is other people's content.
 
-Search here means search. No text is generated and no model is called. Where the index has a `semantic_text` field the page uses the `hybrid` query, which fuses BM25 with the node's embedder. The default embedder is lexical feature hashing, so that ranking is word and sub-word overlap, not meaning. The page says which mode it is using.
+Search here means search, and no text is generated. Where the index has a `semantic_text` field the page uses the `hybrid` query, which fuses BM25 with that index's embedder. From rc.106 a new index with prose-like fields embeds with the built-in neural model, an embedding model that runs on the node; on an index built earlier the embedder is lexical feature hashing, so that ranking is word and sub-word overlap, not meaning. The page says which mode it is using.
 
 ## What stays on your machine
 

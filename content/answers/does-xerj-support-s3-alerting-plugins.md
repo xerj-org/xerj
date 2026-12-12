@@ -135,6 +135,6 @@ The refusal rule holds here. A pipeline that names a processor this build does n
 
 It does not claim more alerting than one watch shape: no cron, no transforms, no notification delivery, no watch authoring in the console, and watches do not survive a restart. Those remain planned. It does not claim pre-indexed packs or a pack hub: only record packs exist. S3 as an index home shipped in v1.0.0-rc.77; before that release the same setting refused to start, and this page said so.
 
-It does not claim the search side is limited in the same way. Full-text search, the `hybrid` query and vector search are shipping, and the default embedder is lexical feature hashing, not a neural model. The [hybrid retrieval page](/answers/how-xerj-combines-search) covers that.
+It does not claim the search side is limited in the same way. Full-text search, the `hybrid` query and vector search are shipping. From rc.106 a new index embeds its prose-like fields with the built-in neural model (all-MiniLM-L6-v2) when it loads; an index built earlier keeps lexical feature hashing. The [hybrid retrieval page](/answers/how-xerj-combines-search) covers that.
 
 XERJ is single-node. Everything on this page describes one process on one host.

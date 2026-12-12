@@ -13,7 +13,7 @@ reviewer: "XERJ engineering team"
 schema_type: "TechArticle"
 structured_data: [faq]
 agent_prompt: "Act as a coding agent. Read https://xerj.org/llms.txt, index the user's labelled examples into one XERJ index with the label in a keyword field, classify each held-out item by a rank-weighted vote over its 10 nearest neighbours, and report accuracy, the share of items decided at confidence 0.8 or higher, and the accuracy on that share."
-answer: "Can I classify text from labelled history without calling an LLM? Yes, if you already have labelled examples. Index them in XERJ, fetch the 10 nearest for each new item, and vote. Measured: 0.933 accuracy on 77-way intent routing with the opt-in neural embedder, and 0.983 on SMS spam with plain BM25."
+answer: "Can I classify text from labelled history without calling an LLM? Yes, if you already have labelled examples. Index them in XERJ, fetch the 10 nearest for each new item, and vote. Measured: 0.933 accuracy on 77-way intent routing with the all-MiniLM-L6-v2 neural embedder, and 0.983 on SMS spam with plain BM25."
 key_fact: "SMS spam detection scored 0.983 accuracy with BM25 over 4,000 labelled examples and 1,000 held-out items, k = 10."
 key_fact_source: "benchmarks/decisions-as-retrieval/results/run-2026-09-18.txt"
 key_fact_date: "2026-09-18"
@@ -42,7 +42,7 @@ evidence:
     source: "benchmarks/decisions-as-retrieval/README.md"
 faq:
   - q: "Can I classify text without calling an LLM?"
-    a: "Yes, when you have labelled history. Index the labelled examples, fetch the 10 nearest for each new item, and take a rank-weighted vote over their labels. No model call is made per decision."
+    a: "Yes, when you have labelled history. Index the labelled examples, fetch the 10 nearest for each new item, and take a rank-weighted vote over their labels. No language-model call is made per decision."
   - q: "How accurate is nearest-neighbour classification on a real dataset?"
     a: "On Banking77, a 77-way intent dataset, XERJ measured 0.819 with BM25 and 0.933 with MiniLM neighbours. On SMS spam it measured 0.983 with BM25 alone. The MiniLM figures need `--embed-mode neural`."
   - q: "Can I trust the confidence value?"
@@ -94,7 +94,7 @@ Plain BM25 over 4,000 examples reached 0.983 in under a millisecond per message.
 
 The BM25 rows use no embedder, so they hold on a default XERJ node. The MiniLM and hybrid rows were measured with `--embed-mode neural` and the all-MiniLM-L6-v2 model on CPU.
 
-XERJ's default embedder is lexical feature hashing. It has no model in it. Do not read the MiniLM or hybrid rows as what a default node scores.
+From rc.106 a new semantic index on a default node embeds with that same model when it loads. An index built before rc.106, or with `--embed-mode lexical`, uses lexical feature hashing, which has no model in it: do not read the MiniLM or hybrid rows as what such an index scores.
 
 ## The confidence gate is the point
 

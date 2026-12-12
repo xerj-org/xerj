@@ -100,6 +100,6 @@ Omnisearch is a plugin for a person searching inside Obsidian, and it keeps that
 
 No Obsidian app, plugin or sync service was involved. XERJ has no connector and fetches nothing over the network, so copy or mount the vault to local disk first.
 
-XERJ ran single-node, with no replication and no failover. The default embedder is lexical feature hashing, so a paraphrase that shares no words with the query does not match. Neural embeddings are opt-in through `--embed-mode neural`.
+XERJ ran single-node, with no replication and no failover. Notes and attachments are prose, so from rc.106 a new index embeds them with the built-in neural model, and a `semantic` or hybrid query can match a paraphrase. This capture ran the lexical embedder (the default before rc.106), where a paraphrase that shares no words with the query does not match.
 
 Every number here comes from RUN-B, captured on 2026-08-21 with a `ci-test` profile build, so no wall-clock figure is published as a performance number.

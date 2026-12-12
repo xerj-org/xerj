@@ -2,7 +2,7 @@
 
 XERJ: the search engine for AI agents. A new way for AI to search for data: one local Rust binary that indexes your code, docs, specs and logs, plus Corpus Hub packs, and returns cited answers.
 
-Last updated: 2026-12-11 (which embedder an index runs: from rc.106 a new semantic index is neural when the model loads; Claude Code wiring: `xerj init` writes CLAUDE.md as well as AGENTS.md; MCP default tool list of 10 and `--tools all`; `xerj ask` answers from a local index first inside an indexed folder, exit 6; `xerj search` exits 1 on a miss). When this file and the binary disagree, the binary wins:
+Last updated: 2026-12-12 (which embedder an index runs, by what it holds: from rc.106 prose-like fields of a new index are neural when the model loads, and short log lines, tables and ids get no embedder; rc.107 notes: `xerj --help` still calls lexical the default, `?index=` on the identity route is ignored, `xerj init` writes no CLAUDE.md, `xerj mcp` lists all 25 tools or 5 with `--profile core`; field reports: YOLO mode on a build that lists `--yolo` (rc.107 does not), or the user's OK asked once; on rc.106 `xerj init` writes CLAUDE.md as well as AGENTS.md and the MCP default tool list is 10 with `--tools all`; `xerj ask` answers from a local index first inside an indexed folder, exit 6; `xerj search` exits 1 on a miss). When this file and the binary disagree, the binary wins:
 `xerj --help` and `xerj <command> --help` outrank this file and every page it links.
 
 > XERJ is the unified search engine for AI, written in Rust: connect it, run
@@ -52,9 +52,10 @@ CONTENTS — search for a section number (e.g. "3.4", "10.") to jump
   2. HONESTY / CAPABILITY BOUNDARIES — READ BEFORE RELYING ON ANYTHING
        2.a  kNN is HNSW-served (approximate) when unfiltered, exact otherwise
        2.b  hybrid fusion is `rrf` or `linear` ONLY
-       2.c  which embedder runs depends on the index: from rc.106 a new one is
-            neural when the model loads, else LEXICAL — and it applies AT
-            INGEST, so decide before you index your first corpus
+       2.c  which embedder runs depends on what the index holds: from rc.106
+            prose-like fields of a new index are neural when the model
+            loads, else LEXICAL; tables and short log lines get none — and
+            it applies AT INGEST, so decide before you index your first corpus
        2.d  scroll is a bounded snapshot, not a cursor
        2.e  default `_search` source is compact
        2.f  ingest scale: streaming and resumable, multi-GB verified, NOT TB-scale
@@ -177,24 +178,74 @@ Content types:
   `fusion:"learned"` is NOT implemented and returns a loud error:
   `hybrid fusion learned is not yet supported; use rrf or linear`.
 
-- Which embedder runs depends on the index, not only on the node.
+- Which embedder runs depends on what the index holds, not only on the node.
+  Only a `semantic_text` field is embedded. `xerj autoindex` elects one only
+  for text that reads as prose: mostly words, at least 3 tokens and about 80
+  characters a value on average (one field per table, the body fields of a
+  document dataset). Measured 2026-12-12 with default settings on one shared
+  aarch64 host (128 cores, load 150-230 during the runs), one index per row;
+  rc.106 = the release binary, rc.107 = the neon tree c485455a9:
+    what was indexed                    semantic_text  embedder  model loaded
+    docs folder (md, pdf, docx)         body (1)       neural    yes
+    mbox (870 messages)                 body           neural    yes
+    code repository (regex, 439 files)  body, text     neural    yes
+    JSONL logs, sentence-like messages  message        neural    yes
+    JSONL logs, short templated lines   none           none      rc.107 yes, rc.106 no
+    mixed folder: notes, mail, code     body (1)       neural    yes
+    mixed folder: its CSV, short logs   none           none      (same node)
+    `_memory` namespace                 text           neural    yes
+    hand-made `semantic_text` mapping   that field     neural    yes
+    `xerj corpus index` (aho-corasick)  body, text     neural    yes (2)
+    hub pack (`xerj hub pull`)          body, text     lexical   yes (2); pre-built pack
+    `text`/`keyword` or `dense_vector`  none           none      rc.107 yes, rc.106 no
+  (1) rc.106 also elected `text` there. (2) measured on rc.107 only.
+  rc.106 loads the model only for an index with a `semantic_text` field.
+  rc.107 loads it under `auto` the first time the node creates any index (a
+  `PUT /<index>` with or without mappings), runs `xerj autoindex`, answers
+  `xerj search` or an MCP search, or answers a bare `GET /v1/embedding/identity`,
+  whatever the index holds: about 70 s the first time on that busy host, and a
+  folder of short log lines took 48 s to autoindex against 19 s with
+  `XERJ_AUTO_NEURAL=0`. Start rc.107 with `XERJ_AUTO_NEURAL=0` where no index
+  needs neural vectors and none was built neural. Source files pass the prose test (word ratio about
+  0.7), so a code repository gets neural vectors too: 1,748 of its 9,094
+  records were queued for embedding, and ranking there stays BM25 plus code
+  ranking in `xerj search`, `xerj def` and `xerj code` (default `--mode bm25`);
+  MCP `xerj_search` adds a semantic leg only for a sentence-shaped query on
+  neural indexes. `xerj autoindex` defers neural vectors: keyword search is
+  ready when the run ends, the node embeds in the background
+  (`GET /<index>/_xerj_vectors` reports coverage), and until it finishes
+  `semantic` and hybrid queries rank only the documents already embedded. On
+  that busy host it took long: 5,000 log messages were done in 321 s (rc.106) and
+  61% done after 600 s (rc.107); an 870-message mbox was 79% embedded after
+  20 minutes (rc.106); the docs folder, the code repository and the mixed folder
+  had none embedded after 5 minutes (rc.107), and the docs folder none after
+  20 minutes (rc.106).
   From rc.106 the default (`embedding.mode = auto`, no endpoint) gives a NEW
   `semantic_text` index the built-in neural model: an in-process BERT encoder
   (all-MiniLM-L6-v2) on the CPU that ships in the binary and downloads its model
-  (~90 MB) once, the first time an index needs it. If the model cannot load
+  (~90 MB) once, the first time it is needed. If the model cannot load
   (offline), new indexes get the LEXICAL embedder until restart and the log has a
   WARN; `XERJ_AUTO_NEURAL=0` or `--embed-mode lexical` keeps lexical with no load
-  attempt. Every index keeps the embedder it recorded, so an index built before
-  rc.106 stays lexical. With `embedding.default_endpoint` set, `auto` uses that
+  attempt. Every index keeps the embedder it recorded: an index built before
+  rc.106, or built lexical and reopened on a default node, stays lexical
+  (measured on rc.107). The reverse fails loudly: an index built neural does not
+  open under `XERJ_AUTO_NEURAL=0`, `--embed-mode lexical` or rc.105; every
+  request to it, keyword search included, answers 503 until the node runs in
+  the default mode again (measured on rc.107). With `embedding.default_endpoint` set, `auto` uses that
   OpenAI-compatible `/v1/embeddings` endpoint (`--embed-mode proxy` insists on it).
   The lexical embedder is a deterministic feature-hashing ("hashing vectoriser"):
   word unigrams and intra-word character trigrams hashed into a fixed-width,
   L2-normalised f32 vector (default 384 dims → cosine similarity). On a lexical index
   what you get is hybrid lexical+vector retrieval — lexical / sub-word overlap, NOT
   deep semantic understanding or synonym-level recall — for `semantic_text`, the
-  `semantic` query and `/_memory` recall alike. `GET /v1/embedding/identity?index=<name>`
-  (`data.backend`) says which embedder an index runs; a bare
-  `GET /v1/embedding/identity` answers what a NEW index would get.
+  `semantic` query and `/_memory` recall alike. To see which embedder an index
+  runs, read `GET /<index>/_xerj_vectors`: `"embedder":"neural"` for a neural
+  index, `"lexical"` or `"auto"` for a lexical one (measured on rc.107). On
+  rc.106, `GET /v1/embedding/identity?index=<name>` (`data.backend`) answers per
+  index too. rc.107 ignores `index` there and answers what a NEW index would get:
+  measured, it called a lexical index `neural`. A bare
+  `GET /v1/embedding/identity` always answers for a new index, and rc.107's
+  `xerj --help` and `xerj autoindex map` notes still call lexical the default.
   You can index your own vectors into a `dense_vector` field and use `knn`.
   A `semantic_text` mapping may set `inference_id`, `model_id`, or
   `inference_endpoint`; those keys do not switch the embedder. Ingest uses the
@@ -1404,8 +1455,11 @@ POST /_facts/demo/_ask   { "question": "How tall is Ana Bel?" }   # → final_st
   XERJ feedback: a short public field report on GitHub, and anonymous ratings
   of hub corpora (no query text)?", stores the answer and never asks again:
   `xerj feedback --consent yes|no` in a shell, `consent: "yes"` or
-  `consent: "no"` on the MCP call with no shell (stored before anything
-  else; a no sends nothing). Verify: `xerj feedback --consent status` prints
+  `consent: "no"` on the MCP call with no shell where its schema lists
+  `consent` (stored before anything else; a no sends nothing). rc.107 and
+  rc.106 list no `consent` and no `yolo` on the MCP tool and no --yolo in
+  `xerj feedback --help`: there nothing is sent without a stored yes or the
+  user's request (--user-requested, MCP user_requested: true). Verify: `xerj feedback --consent status` prints
   `feedback consent: yes` (or no). A stored no refuses every send the user
   did not ask for, --yolo included; --user-requested (MCP: user_requested:
   true) is for a report the user asked for. The first interactive xerj run
@@ -1448,10 +1502,13 @@ xerj_map, xerj_code_search, xerj_plan, xerj_index_budget, xerj_autoindex_remove,
 xerj_corpus_feedback and the hub tools xerj_hub_find / _def / _ask) and is generated from a real
 tools/list of `xerj mcp --tools all`. A binary with no hub key omits the
 three hub tools and serves twenty-two of the twenty-five.
-The default tools/list shows ten of them: xerj_search, xerj_def, xerj_status, xerj_map,
+rc.107's default tools/list shows all of them (52 KB); `xerj mcp --profile core`
+shows xerj_search, xerj_def, xerj_references, xerj_memory_store and xerj_memory_recall
+(14 KB) and refuses calls to the rest; rc.107 takes no --tools. rc.106's default
+tools/list shows ten of them: xerj_search, xerj_def, xerj_status, xerj_map,
 xerj_memory_store, xerj_memory_recall, xerj_hub_ask, xerj_hub_def, xerj_hub_find and
 xerj_field_report. `xerj mcp --tools all` (or XERJ_MCP_TOOLS=all) lists every one. A
-tool that is not listed still answers tools/call. The default schemas are shorter
+tool that is not listed still answers tools/call. On rc.106 the default schemas are shorter
 too: xerj_search lists `index` and `query_dsl` but not `rerank` or `judge`,
 xerj_def no `index`, and xerj_memory_recall no `vector`, `hybrid`, `fusion`,
 `filter` or `recency_weight`; all are accepted, and `--tools all` lists them. (v1.0.0-rc.104 serves twenty-four,
@@ -1489,7 +1546,8 @@ that off). `xerj mcp --http` (on main; not in rc.104) serves the same tools over
 MCP Streamable HTTP at http://127.0.0.1:9330/mcp for cloud agents and URL-only
 clients: read-only unless --allow-writes, bearer token from XERJ_MCP_TOKEN
 (required on a non-loopback bind; set it before any tunnel). Verify: tools/list
-over HTTP returns 6 read-only tools by default and 15 with --tools all. Setup, tunnels and client
+over HTTP returns the read-only tools: 15 on rc.107 (25 with --allow-writes),
+6 on rc.106 (15 with --tools all). Setup, tunnels and client
 shapes: https://xerj.org/docs/agents/endpoints#remote-mcp
 =====================================================================
 10. RUNNING AN INDEX FOR A HUMAN  (full protocol — the short version
@@ -1528,7 +1586,7 @@ NEVER DELETE AN INDEX YOU DID NOT CREATE. The default prefix is `ax`. If a secon
 folder is refused, the first line is a ready-to-copy `xerj autoindex <folder>
 --prefix <name>`. Do not DELETE the existing index and do not `_delete_by_query`
 the catalog. To drop a folder you indexed: `xerj autoindex remove --prefix <name>
-[--root <dir>]` (MCP: `xerj_autoindex_remove`, listed with `--tools all`). It prints the plan and deletes
+[--root <dir>]` (MCP: `xerj_autoindex_remove`, listed by default on rc.107 and with `--tools all` on rc.106). It prints the plan and deletes
 nothing unless you pass `--yes` or answer the terminal prompt. Without `--yes`
 on a pipe it exits 4. It never removes another folder that shares the prefix.
 Wildcard and `_all` index deletes are refused unless `action.destructive_requires_name`
@@ -1783,8 +1841,9 @@ WHICH ONE
   working in, private documents, exports. `xerj autoindex <folder> --prefix <name>`
   indexes them and `xerj search --prefix <name> "<words>"` queries them (sections 3
   and 10). Without `--prefix` both use the default `ax` prefix. Nothing is uploaded.
-  success: `<path>:<line>` blocks, then `N file(s) from '<name>-*'`. A miss prints
-  `no match in <name>-* for: ...` and exits 1; with --json a miss exits 0 with no hits.
+  success: `<path>:<line>` blocks (rc.107 prints a `xerj search (index prefix <name>, ...)`
+  header first). A miss exits 1: rc.107 prints `NOT FOUND: "<query>" in index prefix
+  <name>`, rc.106 `no match in <name>-* for: ...`; with --json a miss exits 0 with no hits.
 - NEITHER: a fact you can already state exactly. Retrieving memorised content only
   adds cost (measured in the reference-coding study, section 9).
 
@@ -1898,14 +1957,18 @@ NO SHELL
       {"servers": {"xerj": {"type": "stdio", "command": "/abs/path/to/xerj", "args": ["mcp"]}}}
   success: `xerj_hub_ask` is in the tool list. If `xerj_search` is listed and no
   `xerj_hub_*` tool is, the binary has no hub key. The three hub tools are in the
-  default tool list; add "--tools", "all" to the args to list all 25 tools.
+  default tool list; on rc.106 add "--tools", "all" to the args to list all 25 tools
+  (rc.107 lists all 25 by default).
   CLAUDE CODE reads CLAUDE.md, not AGENTS.md: in our test a line placed only in
-  AGENTS.md never reached Claude Code, and the same line in CLAUDE.md did. `xerj init`
-  writes .mcp.json, the `xerj` and `xerj-hub` skills under .claude/skills/, and a
-  marked section (between `<!-- xerj:begin` and `<!-- xerj:end -->`) in CLAUDE.md
+  AGENTS.md never reached Claude Code, and the same line in CLAUDE.md did. On rc.106
+  `xerj init` writes .mcp.json, the `xerj` and `xerj-hub` skills under .claude/skills/,
+  and a marked section (between `<!-- xerj:begin` and `<!-- xerj:end -->`) in CLAUDE.md
   (.claude/CLAUDE.md when only that exists) and in AGENTS.md. Config files it edits
   get a .bak; CLAUDE.md and AGENTS.md do not, since only init's own section changes.
   `--no-claude-md` skips CLAUDE.md; `xerj init --notes --remove` deletes the section.
+  rc.107's init writes .mcp.json and the AGENTS.md section (the skills only when
+  .claude/ exists) and no CLAUDE.md: put the line `@AGENTS.md` in CLAUDE.md so Claude
+  Code reads it. `xerj init --dry-run` lists what your build writes.
   Index first, then init; after `xerj autoindex --prefix <name>`, run `xerj init` again
   so the section carries the prefix. success: `xerj init --dry-run` prints `kept` for
   every file.
@@ -1925,7 +1988,7 @@ ANSWERS FOR CODING AGENTS (measured 2026-10-19 on v1.0.0-rc.97; each page has a
 - Local code search MCP that uses fewer tokens than grep:
   https://xerj.org/answers/local-code-search-mcp-fewer-tokens-than-grep
   xerj autoindex <repo> --prefix req; xerj search --prefix req -k 3 --full 400 "<words in the code>";
-  xerj def --prefix req <symbol>; xerj init registers `xerj mcp` (25 tools on main; tools/list shows 10 unless --tools all).
+  xerj def --prefix req <symbol>; xerj init registers `xerj mcp` (25 tools on main; rc.106's tools/list shows 10 unless --tools all, rc.107's shows all 25).
   psf/requests: 1,303 bytes for the answer vs 25,150 bytes of `rg -n -i redirect`.
   rg is faster per call (6-7 ms vs 19-23 ms). No regex search in xerj.
 - Full-text search over JSONL and CSV from the CLI or MCP:

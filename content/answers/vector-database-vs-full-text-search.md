@@ -43,7 +43,7 @@ faq:
   - q: "Do I need a vector database for this, or am I overcomplicating it?"
     a: "For one folder on one host it is usually more parts than the job needs. XERJ keeps the dense vector beside the inverted index, and one `_search` request can query either or fuse both."
   - q: "Do I even need embeddings for search, or is full-text enough?"
-    a: "Full-text is enough when people type words that appear in the files. On our 8 judged queries BM25 scored 0.375 precision at 3 and kNN 0.4167, both on the lexical default embedder."
+    a: "Full-text is enough when people type words that appear in the files. On our 8 judged queries BM25 scored 0.375 precision at 3 and kNN 0.4167, both on the lexical embedder (the default before rc.106)."
   - q: "When should I combine keyword search and vector search?"
     a: "When both are partly right. Weighted `linear` fusion scored 0.4583 precision at 3 on the same judged set, the best of the 4 modes, and it was still wrong on more than half the judged documents at k of 3."
   - q: "When does BM25 beat vectors?"
@@ -62,7 +62,7 @@ Full-text search finds documents that contain your tokens and ranks them with BM
 
 Hybrid search sends both sub-queries in one request and fuses the two ranked lists with Reciprocal Rank Fusion.
 
-XERJ stores the inverted index and the `dense_vector` field in the same index, so all three are clauses against one endpoint. The default embedder behind the vector clause is lexical feature hashing, and `--embed-mode neural` is the opt-in that replaces it.
+XERJ stores the inverted index and the `dense_vector` field in the same index, so all three are clauses against one endpoint. The vector clause uses the index's own embedder: from rc.106 the built-in neural model for a new index with prose-like fields, and lexical feature hashing for an index built earlier or with `--embed-mode lexical`.
 
 ## Three queries where the modes differ
 
@@ -74,7 +74,7 @@ Our capture ran 8 judged queries against 20 labeled documents on a single-node h
 | `how does the index recover after a restart` | d07, d08 | d04, d08, d07 | d08, d04, d10 | d08, d04, d10 |
 | `tail latency` | d14 | d14, d07, 2 total hits | d14, d07, d15 | d14, d07, d15 |
 
-The first row is a recall failure and a precision failure at once. BM25 found the one document containing the literal token `car`. The vector clause added `Coffee bean storage` and `Inverted index basics` instead of the two synonym documents, because the lexical default embedder cannot connect a synonym.
+The first row is a recall failure and a precision failure at once. BM25 found the one document containing the literal token `car`. The vector clause added `Coffee bean storage` and `Inverted index basics` instead of the two synonym documents, because the lexical embedder this run used cannot connect a synonym.
 
 The second row is the one query in 8 where the top hit changes. BM25 put `Canine behaviour notes` first because that document repeats common words from the question. Both vector-backed modes put `Checkpoint journal replay` first, one of the two judged documents.
 

@@ -55,11 +55,11 @@ The reference server from the modelcontextprotocol project is a good small start
 
 XERJ is the search engine for AI agents. `xerj mcp` is an MCP stdio server inside the same binary. Point it at a local node you already started.
 
-- `xerj_memory_store` saves a fact to a namespace. The configured embedder runs at write time; lexical feature hashing is the default.
+- `xerj_memory_store` saves a fact to a namespace. The namespace's embedder runs at write time: the built-in neural model for a namespace created on rc.106 or later, lexical feature hashing for an older one.
 - `xerj_memory_recall` finds it again. The default is BM25 over the stored text.
 - Each namespace is its own index. Privacy between agents requires separately scoped API keys, not only different namespace names.
 
-The default embedder is lexical feature hashing. Recall with `semantic: true` matches shared words unless the node runs with `--embed-mode neural`.
+Recall with `semantic: true` matches by meaning on a namespace that embeds with the neural model (from rc.106, a new one when the model loads), and by shared words on a lexical one.
 
 ## Limits to know
 
@@ -89,7 +89,7 @@ xerj_memory_store saves a fact to a namespace and xerj_memory_recall finds it ag
 
 ### Does the XERJ memory server need an API key or a model?
 
-The default lexical embedder needs no model download or external provider key. A secured XERJ node still requires its own API key. Neural or proxy embedding is optional and also runs when memories are stored.
+No external provider key. From rc.106 a new namespace embeds with the built-in neural model, downloaded once (~90 MB) and run on the node; `--embed-mode lexical` needs no model download at all. A secured XERJ node still requires its own API key. A proxy embedder is optional and also runs when memories are stored.
 
 ### Where does XERJ keep the memories?
 

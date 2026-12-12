@@ -132,7 +132,7 @@
       "name": "What's the simplest local memory for a coding agent?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "One namespace on one local node. The default embedder is lexical feature hashing inside the binary, so the store path needs no model download and no API key."
+        "text": "One namespace on one local node, and no API key on either embedder. From rc.106 a new namespace embeds with the built-in neural model, which runs inside the binary after a one-time ~90 MB download; --embed-mode lexical keeps the store path free of any model download."
       }
     },
     {
@@ -164,7 +164,7 @@
       "name": "Does the memory path need a model or an API key?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "No. The default embedder is lexical feature hashing inside the binary, and our capture saw 0 non-loopback connections during store and recall."
+        "text": "No API key. Our capture ran the lexical embedder inside the binary (the default before rc.106) and saw 0 non-loopback connections during store and recall. From rc.106 a new namespace loads the built-in neural model instead, which is downloaded once from Hugging Face and carries no memory text; --embed-mode lexical keeps it model-free."
       }
     }
   ]
@@ -294,7 +294,7 @@ none of postgres/qdrant/redis/weaviate/milvus/chroma/elasticsearch/opensearch is
   <h3>What's a simple way to give an agent long-term memory on my laptop?</h3>
   <p>Store facts with <code class="inline">POST /_memory/{namespace}</code> on a local node and read them back with <code class="inline">_recall</code>. Peak resident size across the whole memory run was 100,928 kB.</p>
   <h3>What's the simplest local memory for a coding agent?</h3>
-  <p>One namespace on one local node. The default embedder is lexical feature hashing inside the binary, so the store path needs no model download and no API key.</p>
+  <p>One namespace on one local node, and no API key on either embedder. From rc.106 a new namespace embeds with the built-in neural model, which runs inside the binary after a one-time ~90 MB download; <code class="inline">--embed-mode lexical</code> keeps the store path free of any model download.</p>
   <h3>Which ports does the node open?</h3>
   <p>Three, all bound to 127.0.0.1 in our capture: 8430 for the native REST API, 8431 for gRPC and 9430 for the Elasticsearch-compatible API.</p>
   <h3>Where is the memory actually stored?</h3>
@@ -302,7 +302,7 @@ none of postgres/qdrant/redis/weaviate/milvus/chroma/elasticsearch/opensearch is
   <h3>What do I give up by not running a vector database?</h3>
   <p>Multi-node serving. XERJ is single-node, with no replication, no sharding and no failover, so one host is the whole deployment.</p>
   <h3>Does the memory path need a model or an API key?</h3>
-  <p>No. The default embedder is lexical feature hashing inside the binary, and our capture saw 0 non-loopback connections during store and recall.</p>
+  <p>No API key. Our capture ran the lexical embedder inside the binary (the default before rc.106) and saw 0 non-loopback connections during store and recall. From rc.106 a new namespace loads the built-in neural model instead, which is downloaded once from Hugging Face and carries no memory text; <code class="inline">--embed-mode lexical</code> keeps it model-free.</p>
   <h2>Related</h2>
   <ul>
     <li><a href="/answers/coding-agent-memory-across-sessions">How do people store user preferences so an agent can recall them next week?</a></li>
@@ -350,7 +350,7 @@ none of postgres/qdrant/redis/weaviate/milvus/chroma/elasticsearch/opensearch is
     <a href="/answers/classify-text-from-labelled-history-without-llm" class=""><span class="eyebrow">29</span>Can I route tickets or filter spam from labelled history, without an LLM call?</a>
     <a href="/answers/reduce-embedding-api-cost" class=""><span class="eyebrow">30</span>How do I reduce embedding API cost?</a>
     <a href="/answers/local-embeddings-without-openai-api" class=""><span class="eyebrow">31</span>I want local search that works offline, no cloud embeddings. What are my options?</a>
-    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When should I turn on neural embeddings, and when is the lexical default enough?</a>
+    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When do neural embeddings help, and when is lexical matching enough?</a>
     <a href="/answers/count-keyword-mentions-over-time-jsonl" class=""><span class="eyebrow">33</span>Count mentions of a word over time in a posts file</a>
     <a href="/answers/search-yaml-xml-config-repository" class=""><span class="eyebrow">34</span>How do I find every place a config key is set across YAML and XML in a repo?</a>
     <a href="/answers/full-text-search-sqlite-database" class=""><span class="eyebrow">35</span>How do I full-text search a SQLite database I just copied onto disk?</a>

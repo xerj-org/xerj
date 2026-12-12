@@ -52,7 +52,7 @@ Khoj is not a search library with a demo page attached. Its own documentation de
 
 It also ships clients: browser, desktop, phone, Obsidian, Emacs and a WhatsApp path. That is a product, and building it is a different amount of work from building an index.
 
-XERJ provides a browser Console for search and administration and an optional neural embedder. It does not provide a conversational personal assistant or a phone client. If you want the finished application, Khoj is the honest answer and this page will not argue.
+XERJ provides a browser Console for search and administration and a built-in neural embedder, which a new index gets from rc.106. It does not provide a conversational personal assistant or a phone client. If you want the finished application, Khoj is the honest answer and this page will not argue.
 
 ## What each one actually is
 
@@ -81,7 +81,7 @@ xerj --insecure --data-dir ./xerj-data
 xerj autoindex ./my-docs --prefix docs --state-dir ./state-docs
 ```
 
-No database server, no Python environment and no model download sit on that path. That is a smaller commitment, and it buys a smaller product.
+No database server and no Python environment sit on that path; from rc.106 the autoindex step downloads the built-in neural model once (~90 MB) to embed the documents, and `--embed-mode lexical` on the first line skips it. That is a smaller commitment, and it buys a smaller product.
 
 ## How retrieval differs
 
@@ -119,7 +119,7 @@ Choose XERJ when you already run an agent and it needs local files. One binary a
 
 Choose XERJ when the corpus is not only documents. SQLite, CSV dialects and SQL exports are the difference.
 
-Choose XERJ when you want no database server and no model download in the setup path.
+Choose XERJ when you want no database server and no Python environment in the setup path.
 
 ## What was not measured
 
@@ -135,7 +135,7 @@ A self-hostable personal application with chat, custom agents, scheduled researc
 
 ### Khoj vs a local search engine for an agent?
 
-Khoj is the finished application. A local search engine is the layer underneath: XERJ focuses on retrieval, with a browser Console and an optional neural embedder; it does not provide a conversational personal assistant.
+Khoj is the finished application. A local search engine is the layer underneath: XERJ focuses on retrieval, with a browser Console and a built-in neural embedder that a new index gets from rc.106; it does not provide a conversational personal assistant.
 
 ### Self-hosted second brain vs a folder index?
 
@@ -147,7 +147,7 @@ Docker or pip, a chat model that is local or remote, and Postgres with the pgvec
 
 ### What does XERJ need to run?
 
-One binary and a data directory. There is no database server, no Python environment and no model download on the default path.
+One binary and a data directory. There is no database server and no Python environment; from rc.106 the first semantic index downloads the built-in neural model once (~90 MB), and `--embed-mode lexical` skips that.
 
 ### Does XERJ do meaning-based matching by default?
 

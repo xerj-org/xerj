@@ -300,7 +300,7 @@
   <h2>What the capture does not cover</h2>
   <p>The measurement is a single-node run of 2 small files on one host, so it shows behavior and not throughput. XERJ has no replication and no failover in this configuration.</p>
   <p>The extractor reads the zipped OpenXML format that <code class="inline">.docx</code> uses. Convert a legacy <code class="inline">.doc</code> file to <code class="inline">.docx</code> first. Excel workbooks (<code class="inline">.xlsx</code>) and PowerPoint decks (<code class="inline">.pptx</code>) have their own extractors, so they can sit in the same folder. XERJ has no extractor for <code class="inline">.rtf</code> or <code class="inline">.odt</code>, and refuses a file in either format rather than parsing part of it.</p>
-  <p>Ranking is BM25 over the extracted paragraph text. The default embedder in XERJ is lexical feature hashing and cannot connect a query to a synonym; neural embeddings are opt-in through <code class="inline">--embed-mode neural</code>.</p>
+  <p>Ranking is BM25 over the extracted paragraph text, which cannot connect a query to a synonym. From rc.106 a new index also embeds that text with the built-in neural model for <code class="inline">semantic</code> and hybrid queries; an index built earlier, or with <code class="inline">--embed-mode lexical</code>, keeps lexical feature hashing.</p>
   <h2>FAQ</h2>
   <h3>How do I search through a folder of contracts in .docx?</h3>
   <p>Run <code class="inline">xerj autoindex</code> on the folder, then send a <code class="inline">match_phrase</code> query for the clause wording. XERJ reads the paragraph text of each DOCX file, so a clause is found wherever it sits.</p>
@@ -362,7 +362,7 @@
     <a href="/answers/classify-text-from-labelled-history-without-llm" class=""><span class="eyebrow">29</span>Can I route tickets or filter spam from labelled history, without an LLM call?</a>
     <a href="/answers/reduce-embedding-api-cost" class=""><span class="eyebrow">30</span>How do I reduce embedding API cost?</a>
     <a href="/answers/local-embeddings-without-openai-api" class=""><span class="eyebrow">31</span>I want local search that works offline, no cloud embeddings. What are my options?</a>
-    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When should I turn on neural embeddings, and when is the lexical default enough?</a>
+    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When do neural embeddings help, and when is lexical matching enough?</a>
     <a href="/answers/count-keyword-mentions-over-time-jsonl" class=""><span class="eyebrow">33</span>Count mentions of a word over time in a posts file</a>
     <a href="/answers/search-yaml-xml-config-repository" class=""><span class="eyebrow">34</span>How do I find every place a config key is set across YAML and XML in a repo?</a>
     <a href="/answers/full-text-search-sqlite-database" class=""><span class="eyebrow">35</span>How do I full-text search a SQLite database I just copied onto disk?</a>

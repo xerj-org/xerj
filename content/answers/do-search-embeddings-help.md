@@ -1,7 +1,7 @@
 ---
-title: "When are neural embeddings worth turning on?"
-h1: "When should I turn on neural embeddings, and when is the lexical default enough?"
-description: "Embeddings only helped when we opted into the neural embedder. On XERJ's lexical default, kNN promoted coffee storage above the synonyms for the query car."
+title: "When do neural embeddings help search?"
+h1: "When do neural embeddings help, and when is lexical matching enough?"
+description: "Embeddings only helped with the neural embedder, which a new index gets from rc.106. On the lexical embedder, kNN promoted coffee storage above the synonyms for the query car."
 slug: "do-search-embeddings-help"
 cluster: "Embeddings: selection"
 question: "Do I even need embeddings for search, or is full-text enough?"
@@ -13,7 +13,7 @@ reviewer: "XERJ engineering team"
 schema_type: "TechArticle"
 structured_data: [faq]
 agent_prompt: "Act as a coding agent. Read https://xerj.org/llms.txt, index a small judged corpus into one XERJ index, run each query as BM25 and as kNN on the default node, then restart the node with --embed-mode neural and run the same queries again. Report precision at 3 and every miss for all three modes."
-answer: "Do I even need embeddings for search, or is full-text enough? On XERJ's default lexical embedder, full-text BM25 is close: 0.4167 precision at 3 against BM25's 0.375 on 8 judged queries. Embeddings clearly helped only after opting into --embed-mode neural, which moved precision at 3 to 0.6667 and recall to 1.0."
+answer: "Do I even need embeddings for search, or is full-text enough? With XERJ's lexical embedder, full-text BM25 is close: 0.4167 precision at 3 against BM25's 0.375 on 8 judged queries. Embeddings helped only with the neural embedder, which moved precision at 3 to 0.6667 and recall to 1.0; from rc.106 a new index with prose-like fields gets it by default."
 key_fact: "On BEIR SciFact, hybrid RRF with the neural embedder scored nDCG@10 0.6993 against 0.6572 for BM25 alone."
 key_fact_source: "benchmarks/beir-hybrid/results/scifact.txt"
 key_fact_date: "2026-09-18"
@@ -25,11 +25,11 @@ commands:
   - cmd: "curl -s -XPUT 'http://127.0.0.1:9440/eval' -H 'content-type: application/json' -d '{\"mappings\":{\"properties\":{\"doc_id\":{\"type\":\"keyword\"},\"title\":{\"type\":\"text\"},\"text\":{\"type\":\"semantic_text\"}}}}'"
     note: "Create the judged index first. Without this step the queries below answer 404. Port 9440 is the capture's Elasticsearch-compatible listener; the default is 9200."
   - cmd: "curl -s -XGET 'http://127.0.0.1:9440/v1/embedding/identity'"
-    note: "Ask the node which embedder it uses. The default answer is backend lexical, 384 dimensions."
+    note: "Ask the node which embedder a new index gets. The capture's node (before rc.106) answered backend lexical, 384 dimensions; add `?index=<name>` to ask about one index."
   - cmd: "curl -s -XPOST 'http://127.0.0.1:9440/eval/_search' -H 'content-type: application/json' -d '{\"query\":{\"match\":{\"text\":\"car\"}},\"size\":3,\"_source\":[\"doc_id\",\"title\"]}'"
     note: "Run the BM25 baseline for one query before you compare anything."
   - cmd: "xerj --insecure --data-dir ./xerj-neural --embed-mode neural"
-    note: "Start a node on the opt-in neural embedder with its own data directory. Stop the default node first, because both bind the same ports."
+    note: "Start a node that requires the neural embedder, with its own data directory. Stop the first node before, because both bind the same ports."
 links_out:
   - "local-embeddings-without-openai-api"
   - "xerj-vs-vector-database"
@@ -39,41 +39,41 @@ links_out:
   - "/answers/classify-text-from-labelled-history-without-llm"
 faq:
   - q: "Do I even need embeddings for search, or is full-text enough?"
-    a: "Full-text is enough until the queries stop sharing tokens with the files. XERJ's default embedder is lexical feature hashing, and on our judged set it never recovered a synonym BM25 missed."
+    a: "Full-text is enough until the queries stop sharing tokens with the files. XERJ's lexical embedder (feature hashing) never recovered a synonym BM25 missed on our judged set; the neural embedder, which a new index gets from rc.106, did."
   - q: "When should I turn on neural embeddings?"
-    a: "When paraphrases matter more than exact wording. On 8 judged queries, precision at 3 moved from 0.4167 to 0.6667 and recall from 0.7083 to 1.0 after `--embed-mode neural`."
+    a: "When paraphrases matter more than exact wording. From rc.106 they are on for a new index with prose-like fields when the model loads, and `--embed-mode neural` requires them. On 8 judged queries, precision at 3 moved from 0.4167 to 0.6667 and recall from 0.7083 to 1.0 with the neural embedder."
   - q: "When should I combine keyword search and vector search?"
     a: "When both are partly right. The `hybrid` clause fuses a BM25 sub-query and a kNN sub-query, and weighted `linear` fusion was the strongest lexical-mode result at 0.4583."
   - q: "My embedding API bill is too high. How do I cut it?"
-    a: "Run the embedder on the host. The default is lexical feature hashing inside the binary and calls nothing, and `--embed-mode neural` runs a MiniLM-class model on the CPU, so neither path bills per request."
+    a: "Run the embedder on the host. The built-in neural model (MiniLM-class, on the CPU) and lexical feature hashing both run inside the binary, so neither path bills per request."
   - q: "What is XERJ's default embedder?"
-    a: "Signed feature hashing over word unigrams and character trigrams, into 384 dimensions. It has no model, no training and no semantics."
+    a: "It depends on the index. From rc.106 a new index with prose-like fields gets the built-in neural model, all-MiniLM-L6-v2. An index built earlier, an offline node, or `--embed-mode lexical` uses signed feature hashing over word unigrams and character trigrams, into 384 dimensions, with no model, no training and no semantics."
   - q: "What does the neural embedder cost?"
     a: "A downloaded MiniLM-class model, which occupied 88 MB in our machine's cache, CPU-only execution, and about 15 docs/s on short strings. It also makes an autoindex state non-resumable."
   - q: "Is BM25 enough on its own?"
     a: "BM25 alone scored 0.375 precision at 3 and 0.6875 recall on our set. It found every literal token and missed every synonym."
 ---
 
-**TL;DR** — Embeddings help only when you opt into XERJ's neural embedder. The default embedder is lexical feature hashing, and on 8 judged queries it scored 0.4167 precision at 3 against BM25's 0.375. The opt-in flag `--embed-mode neural` moved the same measurement to 0.6667 and recall to 1.0.
+**TL;DR** — Embeddings help only with XERJ's neural embedder, which a new index with prose-like fields gets from rc.106. The lexical embedder (feature hashing, the default before rc.106) scored 0.4167 precision at 3 on 8 judged queries against BM25's 0.375; the neural embedder moved the same measurement to 0.6667 and recall to 1.0.
 
 ## The honest answer
 
-You buy synonym reach with embeddings, and XERJ's default embedder does not deliver it. The default embedder uses feature hashing over word unigrams and character trigrams, packed into 384 dimensions, with no model and no training. Pass `--embed-mode neural` at startup to load a downloaded MiniLM-class model instead.
+You buy synonym reach with embeddings, and XERJ's lexical embedder does not deliver it. It uses feature hashing over word unigrams and character trigrams, packed into 384 dimensions, with no model and no training. From rc.106 a new index with prose-like fields gets a downloaded MiniLM-class model instead; an index built earlier keeps the lexical embedder until you re-index it.
 
-Both modes answer the same `semantic` and `knn` requests, so the request shape gives no warning about which one is loaded. Ask the node directly with `GET /v1/embedding/identity`.
+Both modes answer the same `semantic` and `knn` requests, so the request shape gives no warning about which one an index runs. Ask the node directly: `GET /<name>/_xerj_vectors` says `"embedder":"neural"` for a neural index. On rc.106, `GET /v1/embedding/identity?index=<name>` answers per index too; rc.107 ignores `index` there and answers for a new index.
 
 ```json
 {"data":{"backend":"lexical","dimensions":384,
   "semantic_contract":"semantic_text-derived-vector.v1","resumable":true}}
 ```
 
-## What the default embedder did with synonyms
+## What the lexical embedder did with synonyms
 
-Our capture indexed 20 labeled documents into one index and ran 8 judged queries in five retrieval modes. On the query `car`, the default embedder ranked `Car servicing checklist` first, `Coffee bean storage` second and `Inverted index basics` third. Neither judged synonym appeared: not `Automobile maintenance schedule`, and not `Vehicle inspection rules`.
+Our capture indexed 20 labeled documents into one index and ran 8 judged queries in five retrieval modes. On the query `car`, the lexical embedder ranked `Car servicing checklist` first, `Coffee bean storage` second and `Inverted index basics` third. Neither judged synonym appeared: not `Automobile maintenance schedule`, and not `Vehicle inspection rules`.
 
-That result is not weak semantics. An earlier two-document probe on a default node scored `a canine barked loudly` at 0.5169 and `the automobile is red` at 0.5000 for the query `car`. The unrelated sentence outranked the exact synonym.
+That result is not weak semantics. An earlier two-document probe on a lexical node scored `a canine barked loudly` at 0.5169 and `the automobile is red` at 0.5000 for the query `car`. The unrelated sentence outranked the exact synonym.
 
-The same pattern appears twice more in our run. On `dog` the default embedder put `Car servicing checklist` in position 2. On `bicycle` it returned `Capacity planning` and `Backup verification`, and it missed `Cycling safety`.
+The same pattern appears twice more in our run. On `dog` the lexical embedder put `Car servicing checklist` in position 2. On `bicycle` it returned `Capacity planning` and `Backup verification`, and it missed `Cycling safety`.
 
 ## Every judged query, all three modes
 
@@ -94,7 +94,7 @@ Document ids are the fixture's own labels, and the full titles and misses are in
 
 Same corpus, same queries, same judgments, k of 3. The only change is the embedder the node started with.
 
-| mode | precision at 3, lexical default | recall, lexical | precision at 3, neural | recall, neural |
+| mode | precision at 3, lexical | recall, lexical | precision at 3, neural | recall, neural |
 | --- | --- | --- | --- | --- |
 | BM25 | 0.375 | 0.6875 | 0.375 | 0.6875 |
 | `semantic` | 0.4167 | 0.7083 | 0.6667 | 1.0 |
@@ -102,7 +102,7 @@ Same corpus, same queries, same judgments, k of 3. The only change is the embedd
 | hybrid `rrf` | 0.4167 | 0.7083 | 0.6667 | 1.0 |
 | hybrid `linear` | 0.4583 | 0.7708 | 0.6667 | 1.0 |
 
-BM25 is identical in both columns, which is the control this comparison needs. Every vector-backed mode gained. On the lexical default the best result came from weighted `linear` fusion, not from the vectors alone.
+BM25 is identical in both columns, which is the control this comparison needs. Every vector-backed mode gained. On the lexical embedder the best result came from weighted `linear` fusion, not from the vectors alone.
 
 ## What the neural embedder costs
 
@@ -118,7 +118,7 @@ Answer three questions in order.
 2. Do you index few enough documents that about 15 docs/s is acceptable?
 3. Can you accept a downloaded model with no XERJ-pinned checksum?
 
-If all three answers are yes, start the node with `--embed-mode neural`. If any answer is no, run BM25 with weighted `linear` fusion. Treat the default vectors as a small tiebreaker, not a meaning layer.
+If all three answers are yes, keep the neural model a new index gets from rc.106, or require it with `--embed-mode neural`. If any answer is no, start the node with `--embed-mode lexical` and run BM25 with weighted `linear` fusion. Treat lexical vectors as a small tiebreaker, not a meaning layer.
 
 ## What this capture does not show
 

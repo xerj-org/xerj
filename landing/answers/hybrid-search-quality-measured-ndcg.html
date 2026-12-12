@@ -124,7 +124,7 @@
       "name": "Do these numbers apply to a default XERJ node?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Only the BM25 row does. The vector and hybrid rows need --embed-mode neural. The default embedder is lexical feature hashing, which has no model in it."
+        "text": "The BM25 row does. The vector and hybrid rows need the neural embedder: --embed-mode neural, or from rc.106 a new index on a default node whose model loaded. They do not apply to an index built before rc.106 or with --embed-mode lexical, which embeds with lexical feature hashing and has no model in it."
       }
     },
     {
@@ -223,10 +223,10 @@
   <div class="source-note">AUTHOR · XERJ documentation team · REVIEWED BY · XERJ engineering team · PUBLISHED · 2026-09-18 · UPDATED · 2026-10-31</div>
   <div class="prompt-card answer-first" id="short-answer">
     <span class="prompt-label">SHORT ANSWER · UPDATED 2026-10-31</span>
-    <p>How much better is hybrid search than BM25 alone? On two public BEIR datasets XERJ's hybrid RRF beat both BM25 and vectors: nDCG@10 0.6993 against 0.6572 on SciFact and 0.3448 against 0.3016 on NFCorpus. Those runs used --embed-mode neural with all-MiniLM-L6-v2; the default lexical embedder is not covered.</p>
+    <p>How much better is hybrid search than BM25 alone? On two public BEIR datasets XERJ's hybrid RRF beat both BM25 and vectors: nDCG@10 0.6993 against 0.6572 on SciFact and 0.3448 against 0.3016 on NFCorpus. Those runs used --embed-mode neural with all-MiniLM-L6-v2; the lexical embedder is not covered.</p>
     <p class="key-fact"><strong>Key number:</strong> On BEIR NFCorpus (323 test queries, 3,633 documents), hybrid RRF scored nDCG@10 0.3448 against 0.3016 for BM25. <span class="mute">(as of 2026-09-18 · source: <a href="https://github.com/xerj-org/xerj/blob/main/benchmarks/beir-hybrid/results/nfcorpus.txt">benchmarks/beir-hybrid/results/nfcorpus.txt</a>)</span></p>
   </div>
-  <p><strong>TL;DR</strong> — On two public BEIR datasets, XERJ's hybrid RRF beat BM25 alone and beat vectors alone: nDCG@10 0.6993 against 0.6572 on SciFact, and 0.3448 against 0.3016 on NFCorpus. These runs used <code class="inline">--embed-mode neural</code> with all-MiniLM-L6-v2. The default embedder is lexical feature hashing, and these vector figures do not apply to it.</p>
+  <p><strong>TL;DR</strong> — On two public BEIR datasets, XERJ's hybrid RRF beat BM25 alone and beat vectors alone: nDCG@10 0.6993 against 0.6572 on SciFact, and 0.3448 against 0.3016 on NFCorpus. These runs used <code class="inline">--embed-mode neural</code> with all-MiniLM-L6-v2, the model a new index gets by default from rc.106. The vector figures do not apply to a lexical index (built before rc.106, or with <code class="inline">--embed-mode lexical</code>).</p>
   <div class="prompt-card">
     <span class="prompt-label">PASTE THIS TO YOUR AI AGENT — IT DOES THE REST</span>
     <code>Act as a coding agent. Read https://xerj.org/llms.txt, start a throwaway XERJ node with --embed-mode neural, load the BEIR SciFact corpus with benchmarks/beir-hybrid/load.py, run benchmarks/beir-hybrid/eval.py, and report nDCG@10 for the BM25, vector-only, reorder and hybrid RRF arms next to the published figures.</code>
@@ -236,7 +236,7 @@
     <span class="prompt-label">RUN THIS XERJ COMMAND</span>
     <code>xerj --insecure --data-dir ./beir-data --embed-mode neural</code>
     <button type="button" class="prompt-copy" data-copy="xerj --insecure --data-dir ./beir-data --embed-mode neural">COPY COMMAND</button>
-    <span class="hero-proof">Start a throwaway node with the neural embedder. Without this flag the embedder is lexical feature hashing and the vector and hybrid figures on this page do not apply.</span>
+    <span class="hero-proof">Start a throwaway node with the neural embedder. From rc.106 a new index on a default node gets the same model when it loads; on a lexical index the vector and hybrid figures on this page do not apply.</span>
   </div>
   <div class="prompt-card">
     <span class="prompt-label">RUN THIS XERJ COMMAND</span>
@@ -263,7 +263,7 @@
   </table>
   <p>The run was made on 2026-09-18 with xerj v1.0.0-rc.74, on one node and one shard with default settings. The raw output is committed next to the scripts in <code class="inline">benchmarks/beir-hybrid</code>.</p>
   <h2>Which embedder these numbers need</h2>
-  <p>Read this before you quote a row. XERJ embeds with lexical feature hashing by default. That embedder has no model in it and cannot connect synonyms.</p>
+  <p>Read this before you quote a row. An index built before rc.106, or with <code class="inline">--embed-mode lexical</code>, embeds with lexical feature hashing, which has no model in it and cannot connect synonyms. From rc.106 a new index gets the neural model these rows were measured with.</p>
   <p>The vector, reorder and hybrid rows were measured with <code class="inline">--embed-mode neural</code>. That flag loads the built-in all-MiniLM-L6-v2 model, 384 dimensions, on CPU. A default node does not score these figures on those three rows. The BM25 row uses no embedder at all, so it holds on any node.</p>
   <h2>Fusion beat reordering</h2>
   <p>The third row is the one that changes a design decision. It takes the BM25 top 30 and reorders them with the same MiniLM model. It scored 0.6855 on SciFact and 0.3323 on NFCorpus.</p>
@@ -305,7 +305,7 @@
   <h3>How much better is hybrid search than BM25?</h3>
   <p>On two public BEIR datasets XERJ's hybrid RRF scored nDCG@10 0.6993 against 0.6572 for BM25 on SciFact, and 0.3448 against 0.3016 on NFCorpus. Both runs used <code class="inline">--embed-mode neural</code>.</p>
   <h3>Do these numbers apply to a default XERJ node?</h3>
-  <p>Only the BM25 row does. The vector and hybrid rows need <code class="inline">--embed-mode neural</code>. The default embedder is lexical feature hashing, which has no model in it.</p>
+  <p>The BM25 row does. The vector and hybrid rows need the neural embedder: <code class="inline">--embed-mode neural</code>, or from rc.106 a new index on a default node whose model loaded. They do not apply to an index built before rc.106 or with <code class="inline">--embed-mode lexical</code>, which embeds with lexical feature hashing and has no model in it.</p>
   <h3>Is reranking a BM25 shortlist with the same embedding model a good idea?</h3>
   <p>Not in this run. Reordering the BM25 top 30 by MiniLM scored 0.6855 on SciFact, below 0.6993 for fusing with the same model. Fusion beat reordering on both datasets.</p>
   <h3>How does XERJ hybrid compare to hosted rerankers?</h3>
@@ -325,7 +325,7 @@
   <h2>Related</h2>
   <ul>
     <li><a href="/answers/reciprocal-rank-fusion-when-to-use">What is Reciprocal Rank Fusion?</a></li>
-    <li><a href="/answers/do-search-embeddings-help">When should I turn on neural embeddings, and when is the lexical default enough?</a></li>
+    <li><a href="/answers/do-search-embeddings-help">When do neural embeddings help, and when is lexical matching enough?</a></li>
     <li><a href="/answers/rerank-search-results-calibrated-judge">How do I rerank search results with a relevance judge?</a></li>
     <li><a href="/answers/local-embeddings-without-openai-api">I want local search that works offline, no cloud embeddings. What are my options?</a></li>
     <li><a href="/answers/retrieval-that-says-not-found-with-file-line-citations">Retrieval that says not found, and cites file and line when it does answer</a></li>
@@ -374,7 +374,7 @@
     <a href="/answers/classify-text-from-labelled-history-without-llm" class=""><span class="eyebrow">29</span>Can I route tickets or filter spam from labelled history, without an LLM call?</a>
     <a href="/answers/reduce-embedding-api-cost" class=""><span class="eyebrow">30</span>How do I reduce embedding API cost?</a>
     <a href="/answers/local-embeddings-without-openai-api" class=""><span class="eyebrow">31</span>I want local search that works offline, no cloud embeddings. What are my options?</a>
-    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When should I turn on neural embeddings, and when is the lexical default enough?</a>
+    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When do neural embeddings help, and when is lexical matching enough?</a>
     <a href="/answers/count-keyword-mentions-over-time-jsonl" class=""><span class="eyebrow">33</span>Count mentions of a word over time in a posts file</a>
     <a href="/answers/search-yaml-xml-config-repository" class=""><span class="eyebrow">34</span>How do I find every place a config key is set across YAML and XML in a repo?</a>
     <a href="/answers/full-text-search-sqlite-database" class=""><span class="eyebrow">35</span>How do I full-text search a SQLite database I just copied onto disk?</a>

@@ -106,7 +106,7 @@ XERJ infers an Elasticsearch type per column rather than copying the SQLite decl
 | `subject` | `text` |
 | `body` | `semantic_text` |
 
-XERJ elects `semantic_text` for a long prose column such as `body`. The default embedder in XERJ is lexical feature hashing, so that field cannot connect a query to a synonym. The neural embedder is opt-in through `--embed-mode neural`.
+XERJ elects `semantic_text` for a long prose column such as `body`. From rc.106 a new index embeds that field with the built-in neural model (all-MiniLM-L6-v2, ~90 MB downloaded once), so a `semantic` or hybrid query can reach a synonym; an index built earlier, or with `--embed-mode lexical`, keeps lexical feature hashing, which cannot.
 
 ## The query that searched a TEXT column
 

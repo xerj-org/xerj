@@ -115,7 +115,7 @@ Yes. The capture ran the executable directly on the host with no container runti
 
 ### I want local search that works offline, no cloud embeddings. What are my options?
 
-Run the binary on the host and index the folder in place. The default embedder is lexical feature hashing and runs in-process, so the default path needs no embedding service.
+Run the binary on the host and index the folder in place. Both built-in embedders run in-process, so no embedding service is needed: from rc.106 a new index with prose-like fields gets the neural model after a one-time download, and `--embed-mode lexical` keeps lexical feature hashing with no download.
 
 ### I just want to search logs on my laptop. I don't want Elasticsearch in Docker.
 

@@ -291,7 +291,7 @@
   <p>The conformance figure is 1,444 of 1,454 ES-YAML cases, with 0 failed and 10 skipped, and it carries a mandatory caveat: it is a curated 229-file subset. Expected-error (<code class="inline">catch:</code>) checks are enforced except for the cases listed in catch-lenient.txt. Some request shapes still differ on both sides. In the same capture Elasticsearch answered <code class="inline">match_phrase_prefix</code>, <code class="inline">combined_fields</code> and <code class="inline">_count</code> with a 400, and other shapes will differ the other way.</p>
   <p>Plan a bridge, not parity. Send your real queries at a XERJ node and read the responses before you move anything.</p>
   <p>One difference runs the other way. Elastic's subscription matrix marks Reciprocal Rank Fusion for hybrid search and the Inference API as Enterprise-tier features. XERJ fuses with Reciprocal Rank Fusion at no license tier, and it is Apache-2.0.</p>
-  <p>Read that with the disclosure it needs. The XERJ default embedder is lexical feature hashing, not neural, so fusion on the default path carries no meaning-based signal. Neural embeddings are opt-in through <code class="inline">--embed-mode neural</code>, and they are CPU-only.</p>
+  <p>Read that with the disclosure it needs. Fusion carries a meaning-based signal only on an index whose embedder is neural: from rc.106 a new index with prose-like fields gets the built-in neural model (CPU-only) when it loads. An index built earlier, or with <code class="inline">--embed-mode lexical</code>, embeds with lexical feature hashing, and fusion there carries no meaning-based signal.</p>
   <h2>One node is the whole deployment</h2>
   <p>XERJ is single-node only. There is no data-plane replication, no failover, no shard rebalancing and no multi-region mode.</p>
   <p>Elasticsearch is a distributed system by design, and that is the difference that decides most production questions. If a host loss must not lose the index, XERJ needs a snapshot plan and Elasticsearch already has an answer.</p>
@@ -398,7 +398,7 @@
     <a href="/answers/classify-text-from-labelled-history-without-llm" class=""><span class="eyebrow">29</span>Can I route tickets or filter spam from labelled history, without an LLM call?</a>
     <a href="/answers/reduce-embedding-api-cost" class=""><span class="eyebrow">30</span>How do I reduce embedding API cost?</a>
     <a href="/answers/local-embeddings-without-openai-api" class=""><span class="eyebrow">31</span>I want local search that works offline, no cloud embeddings. What are my options?</a>
-    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When should I turn on neural embeddings, and when is the lexical default enough?</a>
+    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When do neural embeddings help, and when is lexical matching enough?</a>
     <a href="/answers/count-keyword-mentions-over-time-jsonl" class=""><span class="eyebrow">33</span>Count mentions of a word over time in a posts file</a>
     <a href="/answers/search-yaml-xml-config-repository" class=""><span class="eyebrow">34</span>How do I find every place a config key is set across YAML and XML in a repo?</a>
     <a href="/answers/full-text-search-sqlite-database" class=""><span class="eyebrow">35</span>How do I full-text search a SQLite database I just copied onto disk?</a>

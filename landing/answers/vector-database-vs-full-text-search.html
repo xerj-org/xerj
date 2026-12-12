@@ -132,7 +132,7 @@
       "name": "Do I even need embeddings for search, or is full-text enough?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Full-text is enough when people type words that appear in the files. On our 8 judged queries BM25 scored 0.375 precision at 3 and kNN 0.4167, both on the lexical default embedder."
+        "text": "Full-text is enough when people type words that appear in the files. On our 8 judged queries BM25 scored 0.375 precision at 3 and kNN 0.4167, both on the lexical embedder (the default before rc.106)."
       }
     },
     {
@@ -267,7 +267,7 @@
   <h2>The mechanical difference</h2>
   <p>Full-text search finds documents that contain your tokens and ranks them with BM25. A kNN query ignores tokens, embeds the query into a dense vector, and returns the nearest stored vectors by cosine similarity.</p>
   <p>Hybrid search sends both sub-queries in one request and fuses the two ranked lists with Reciprocal Rank Fusion.</p>
-  <p>XERJ stores the inverted index and the <code class="inline">dense_vector</code> field in the same index, so all three are clauses against one endpoint. The default embedder behind the vector clause is lexical feature hashing, and <code class="inline">--embed-mode neural</code> is the opt-in that replaces it.</p>
+  <p>XERJ stores the inverted index and the <code class="inline">dense_vector</code> field in the same index, so all three are clauses against one endpoint. The vector clause uses the index's own embedder: from rc.106 the built-in neural model for a new index with prose-like fields, and lexical feature hashing for an index built earlier or with <code class="inline">--embed-mode lexical</code>.</p>
   <h2>Three queries where the modes differ</h2>
   <p>Our capture ran 8 judged queries against 20 labeled documents on a single-node host. The judged sets come from the fixture's own published judgments, so this page reports declared misses rather than misses chosen after the fact.</p>
   <table>
@@ -278,7 +278,7 @@
       <tr><td><code class="inline">tail latency</code></td><td>d14</td><td>d14, d07, 2 total hits</td><td>d14, d07, d15</td><td>d14, d07, d15</td></tr>
     </tbody>
   </table>
-  <p>The first row is a recall failure and a precision failure at once. BM25 found the one document containing the literal token <code class="inline">car</code>. The vector clause added <code class="inline">Coffee bean storage</code> and <code class="inline">Inverted index basics</code> instead of the two synonym documents, because the lexical default embedder cannot connect a synonym.</p>
+  <p>The first row is a recall failure and a precision failure at once. BM25 found the one document containing the literal token <code class="inline">car</code>. The vector clause added <code class="inline">Coffee bean storage</code> and <code class="inline">Inverted index basics</code> instead of the two synonym documents, because the lexical embedder this run used cannot connect a synonym.</p>
   <p>The second row is the one query in 8 where the top hit changes. BM25 put <code class="inline">Canine behaviour notes</code> first because that document repeats common words from the question. Both vector-backed modes put <code class="inline">Checkpoint journal replay</code> first, one of the two judged documents.</p>
   <p>The third row shows the padding effect. BM25 stopped at 2 hits because only 2 documents contain the tokens. The vector clause always returns k results, so it filled position 3 with <code class="inline">Capacity planning</code>.</p>
   <h2>What the aggregate says</h2>
@@ -324,7 +324,7 @@
   <h3>Do I need a vector database for this, or am I overcomplicating it?</h3>
   <p>For one folder on one host it is usually more parts than the job needs. XERJ keeps the dense vector beside the inverted index, and one <code class="inline">_search</code> request can query either or fuse both.</p>
   <h3>Do I even need embeddings for search, or is full-text enough?</h3>
-  <p>Full-text is enough when people type words that appear in the files. On our 8 judged queries BM25 scored 0.375 precision at 3 and kNN 0.4167, both on the lexical default embedder.</p>
+  <p>Full-text is enough when people type words that appear in the files. On our 8 judged queries BM25 scored 0.375 precision at 3 and kNN 0.4167, both on the lexical embedder (the default before rc.106).</p>
   <h3>When should I combine keyword search and vector search?</h3>
   <p>When both are partly right. Weighted <code class="inline">linear</code> fusion scored 0.4583 precision at 3 on the same judged set, the best of the 4 modes, and it was still wrong on more than half the judged documents at k of 3.</p>
   <h3>When does BM25 beat vectors?</h3>
@@ -336,7 +336,7 @@
   <h2>Related</h2>
   <ul>
     <li><a href="/answers/rag-without-vector-database">How do I build RAG without a vector database?</a></li>
-    <li><a href="/answers/do-search-embeddings-help">When should I turn on neural embeddings, and when is the lexical default enough?</a></li>
+    <li><a href="/answers/do-search-embeddings-help">When do neural embeddings help, and when is lexical matching enough?</a></li>
     <li><a href="/answers/mcp-api-search-or-vector-search">Should an agent use API search or vector search?</a></li>
     <li><a href="/compare/xerj-vs-vector-database">Should my agent call a search API or stand up Qdrant for persistent memory?</a></li>
     <li><a href="/answers/bm25-vs-vector-search">BM25 vs vector search: which one should you use?</a></li>
@@ -381,7 +381,7 @@
     <a href="/answers/classify-text-from-labelled-history-without-llm" class=""><span class="eyebrow">29</span>Can I route tickets or filter spam from labelled history, without an LLM call?</a>
     <a href="/answers/reduce-embedding-api-cost" class=""><span class="eyebrow">30</span>How do I reduce embedding API cost?</a>
     <a href="/answers/local-embeddings-without-openai-api" class=""><span class="eyebrow">31</span>I want local search that works offline, no cloud embeddings. What are my options?</a>
-    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When should I turn on neural embeddings, and when is the lexical default enough?</a>
+    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When do neural embeddings help, and when is lexical matching enough?</a>
     <a href="/answers/count-keyword-mentions-over-time-jsonl" class=""><span class="eyebrow">33</span>Count mentions of a word over time in a posts file</a>
     <a href="/answers/search-yaml-xml-config-repository" class=""><span class="eyebrow">34</span>How do I find every place a config key is set across YAML and XML in a repo?</a>
     <a href="/answers/full-text-search-sqlite-database" class=""><span class="eyebrow">35</span>How do I full-text search a SQLite database I just copied onto disk?</a>

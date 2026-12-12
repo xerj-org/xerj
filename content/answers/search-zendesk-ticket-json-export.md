@@ -117,7 +117,7 @@ XERJ inferred the types from the values, with no mapping written by hand.
 | `id`, `requester_id`, `assignee_id`, `organization_id`, `group_id` | `long` |
 | `is_public`, `has_incidents`, `allow_channelback` | `boolean` |
 
-The `date` typing is what makes a range query over `created_at` work straight after the run. The default embedder in XERJ is lexical feature hashing, so a `semantic_text` field written by that embedder cannot connect a query to a synonym. Neural embeddings are opt-in through `--embed-mode neural`.
+The `date` typing is what makes a range query over `created_at` work straight after the run. From rc.106 a new index embeds its `semantic_text` field with the built-in neural model, so a `semantic` or hybrid query can reach a synonym; a field written by the lexical embedder (an index built earlier, or with `--embed-mode lexical`) cannot.
 
 ## What this capture does not show
 

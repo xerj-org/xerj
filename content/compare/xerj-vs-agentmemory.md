@@ -54,7 +54,7 @@ faq:
     a: "agentmemory resolved to 143 npm packages and downloads the iii-engine runtime binary. XERJ is one binary."
 ---
 
-**TL;DR** agentmemory captures what happens in your coding sessions through hooks and finds it later with BM25. XERJ stores what your agent decides to save. It is lexical by default; neural is opt-in. On our 75 question test the keyword modes were close, and XERJ semantic recall found 94.7%.
+**TL;DR** agentmemory captures what happens in your coding sessions through hooks and finds it later with BM25. XERJ stores what your agent decides to save. Recall is BM25 by default; from rc.106 a new namespace also embeds with the built-in neural model for `semantic: true` recall. On our 75 question test the keyword modes were close, and XERJ semantic recall found 94.7%.
 
 ```visual
 agentmemory-paths

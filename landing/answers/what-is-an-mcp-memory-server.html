@@ -148,7 +148,7 @@
       "name": "Does the XERJ memory server need an API key or a model?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "The default lexical embedder needs no model download or external provider key. A secured XERJ node still requires its own API key. Neural or proxy embedding is optional and also runs when memories are stored."
+        "text": "No external provider key. From rc.106 a new namespace embeds with the built-in neural model, downloaded once (~90 MB) and run on the node; --embed-mode lexical needs no model download at all. A secured XERJ node still requires its own API key. A proxy embedder is optional and also runs when memories are stored."
       }
     },
     {
@@ -258,11 +258,11 @@
   <h2>How XERJ does it</h2>
   <p>XERJ is the search engine for AI agents. <code class="inline">xerj mcp</code> is an MCP stdio server inside the same binary. Point it at a local node you already started.</p>
   <ul>
-    <li><code class="inline">xerj_memory_store</code> saves a fact to a namespace. The configured embedder runs at write time; lexical feature hashing is the default.</li>
+    <li><code class="inline">xerj_memory_store</code> saves a fact to a namespace. The namespace's embedder runs at write time: the built-in neural model for a namespace created on rc.106 or later, lexical feature hashing for an older one.</li>
     <li><code class="inline">xerj_memory_recall</code> finds it again. The default is BM25 over the stored text.</li>
     <li>Each namespace is its own index. Privacy between agents requires separately scoped API keys, not only different namespace names.</li>
   </ul>
-  <p>The default embedder is lexical feature hashing. Recall with <code class="inline">semantic: true</code> matches shared words unless the node runs with <code class="inline">--embed-mode neural</code>.</p>
+  <p>Recall with <code class="inline">semantic: true</code> matches by meaning on a namespace that embeds with the neural model (from rc.106, a new one when the model loads), and by shared words on a lexical one.</p>
   <h2>Limits to know</h2>
   <p>XERJ is single-node. Memories are permanent until explicitly forgotten; there is no decay and no TTL.</p>
   <h2>Try it</h2>
@@ -277,7 +277,7 @@
   <h3>Which memory tools does xerj mcp expose?</h3>
   <p>xerj_memory_store saves a fact to a namespace and xerj_memory_recall finds it again. They call POST /_memory/{namespace} and its _recall endpoint on a local node.</p>
   <h3>Does the XERJ memory server need an API key or a model?</h3>
-  <p>The default lexical embedder needs no model download or external provider key. A secured XERJ node still requires its own API key. Neural or proxy embedding is optional and also runs when memories are stored.</p>
+  <p>No external provider key. From rc.106 a new namespace embeds with the built-in neural model, downloaded once (~90 MB) and run on the node; <code class="inline">--embed-mode lexical</code> needs no model download at all. A secured XERJ node still requires its own API key. A proxy embedder is optional and also runs when memories are stored.</p>
   <h3>Where does XERJ keep the memories?</h3>
   <p>In the node data directory, one .xerj-memory-{namespace} index per namespace. Change the location by starting the node with a different data directory.</p>
   <h2>Evidence</h2>
@@ -333,7 +333,7 @@
     <a href="/answers/classify-text-from-labelled-history-without-llm" class=""><span class="eyebrow">29</span>Can I route tickets or filter spam from labelled history, without an LLM call?</a>
     <a href="/answers/reduce-embedding-api-cost" class=""><span class="eyebrow">30</span>How do I reduce embedding API cost?</a>
     <a href="/answers/local-embeddings-without-openai-api" class=""><span class="eyebrow">31</span>I want local search that works offline, no cloud embeddings. What are my options?</a>
-    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When should I turn on neural embeddings, and when is the lexical default enough?</a>
+    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When do neural embeddings help, and when is lexical matching enough?</a>
     <a href="/answers/count-keyword-mentions-over-time-jsonl" class=""><span class="eyebrow">33</span>Count mentions of a word over time in a posts file</a>
     <a href="/answers/search-yaml-xml-config-repository" class=""><span class="eyebrow">34</span>How do I find every place a config key is set across YAML and XML in a repo?</a>
     <a href="/answers/full-text-search-sqlite-database" class=""><span class="eyebrow">35</span>How do I full-text search a SQLite database I just copied onto disk?</a>

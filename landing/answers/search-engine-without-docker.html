@@ -132,7 +132,7 @@
       "name": "I want local search that works offline, no cloud embeddings. What are my options?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Run the binary on the host and index the folder in place. The default embedder is lexical feature hashing and runs in-process, so the default path needs no embedding service."
+        "text": "Run the binary on the host and index the folder in place. Both built-in embedders run in-process, so no embedding service is needed: from rc.106 a new index with prose-like fields gets the neural model after a one-time download, and --embed-mode lexical keeps lexical feature hashing with no download."
       }
     },
     {
@@ -300,7 +300,7 @@
   <h3>Is there a search engine I can run locally without Docker?</h3>
   <p>Yes. The capture ran the executable directly on the host with no container runtime. Docker remains optional packaging.</p>
   <h3>I want local search that works offline, no cloud embeddings. What are my options?</h3>
-  <p>Run the binary on the host and index the folder in place. The default embedder is lexical feature hashing and runs in-process, so the default path needs no embedding service.</p>
+  <p>Run the binary on the host and index the folder in place. Both built-in embedders run in-process, so no embedding service is needed: from rc.106 a new index with prose-like fields gets the neural model after a one-time download, and <code class="inline">--embed-mode lexical</code> keeps lexical feature hashing with no download.</p>
   <h3>I just want to search logs on my laptop. I don't want Elasticsearch in Docker.</h3>
   <p>Yes. Start the binary on a scratch data directory, index the log folder, and query the Elasticsearch-compatible port that the same process serves.</p>
   <h3>Does XERJ need a JVM?</h3>
@@ -359,7 +359,7 @@
     <a href="/answers/classify-text-from-labelled-history-without-llm" class=""><span class="eyebrow">29</span>Can I route tickets or filter spam from labelled history, without an LLM call?</a>
     <a href="/answers/reduce-embedding-api-cost" class=""><span class="eyebrow">30</span>How do I reduce embedding API cost?</a>
     <a href="/answers/local-embeddings-without-openai-api" class=""><span class="eyebrow">31</span>I want local search that works offline, no cloud embeddings. What are my options?</a>
-    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When should I turn on neural embeddings, and when is the lexical default enough?</a>
+    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When do neural embeddings help, and when is lexical matching enough?</a>
     <a href="/answers/count-keyword-mentions-over-time-jsonl" class=""><span class="eyebrow">33</span>Count mentions of a word over time in a posts file</a>
     <a href="/answers/search-yaml-xml-config-repository" class=""><span class="eyebrow">34</span>How do I find every place a config key is set across YAML and XML in a repo?</a>
     <a href="/answers/full-text-search-sqlite-database" class=""><span class="eyebrow">35</span>How do I full-text search a SQLite database I just copied onto disk?</a>

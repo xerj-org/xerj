@@ -116,7 +116,7 @@
       "name": "Can I classify text without calling an LLM?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes, when you have labelled history. Index the labelled examples, fetch the 10 nearest for each new item, and take a rank-weighted vote over their labels. No model call is made per decision."
+        "text": "Yes, when you have labelled history. Index the labelled examples, fetch the 10 nearest for each new item, and take a rank-weighted vote over their labels. No language-model call is made per decision."
       }
     },
     {
@@ -223,7 +223,7 @@
   <div class="source-note">AUTHOR · XERJ documentation team · REVIEWED BY · XERJ engineering team · PUBLISHED · 2026-09-18 · UPDATED · 2026-10-28</div>
   <div class="prompt-card answer-first" id="short-answer">
     <span class="prompt-label">SHORT ANSWER · UPDATED 2026-10-28</span>
-    <p>Can I classify text from labelled history without calling an LLM? Yes, if you already have labelled examples. Index them in XERJ, fetch the 10 nearest for each new item, and vote. Measured: 0.933 accuracy on 77-way intent routing with the opt-in neural embedder, and 0.983 on SMS spam with plain BM25.</p>
+    <p>Can I classify text from labelled history without calling an LLM? Yes, if you already have labelled examples. Index them in XERJ, fetch the 10 nearest for each new item, and vote. Measured: 0.933 accuracy on 77-way intent routing with the all-MiniLM-L6-v2 neural embedder, and 0.983 on SMS spam with plain BM25.</p>
     <p class="key-fact"><strong>Key number:</strong> SMS spam detection scored 0.983 accuracy with BM25 over 4,000 labelled examples and 1,000 held-out items, k = 10. <span class="mute">(as of 2026-09-18 · source: <a href="https://github.com/xerj-org/xerj/blob/main/benchmarks/decisions-as-retrieval/results/run-2026-09-18.txt">benchmarks/decisions-as-retrieval/results/run-2026-09-18.txt</a>)</span></p>
   </div>
   <p><strong>TL;DR</strong> — If you already have labelled examples, you can route and filter text with no LLM or API call. Index the examples, fetch the 10 nearest for each new item, and vote. Measured: 0.933 accuracy on 77-way intent routing and 0.983 on SMS spam. The 0.933 figure needs <code class="inline">--embed-mode neural</code>, which runs one local MiniLM embedding per item; the spam figure is plain BM25, with no model of any kind.</p>
@@ -282,7 +282,7 @@
   <p>Plain BM25 over 4,000 examples reached 0.983 in under a millisecond per message. The neural arm did not improve accuracy here, and it cost far more time.</p>
   <h2>Which embedder these numbers need</h2>
   <p>The BM25 rows use no embedder, so they hold on a default XERJ node. The MiniLM and hybrid rows were measured with <code class="inline">--embed-mode neural</code> and the all-MiniLM-L6-v2 model on CPU.</p>
-  <p>XERJ's default embedder is lexical feature hashing. It has no model in it. Do not read the MiniLM or hybrid rows as what a default node scores.</p>
+  <p>From rc.106 a new semantic index on a default node embeds with that same model when it loads. An index built before rc.106, or with <code class="inline">--embed-mode lexical</code>, uses lexical feature hashing, which has no model in it: do not read the MiniLM or hybrid rows as what such an index scores.</p>
   <h2>The confidence gate is the point</h2>
   <p>An expected calibration error of 0.012 means the reported confidence is usable: averaged over confidence bins, the gap between the confidence the vote reported and the accuracy observed at that confidence was about one point in this run.</p>
   <p>That makes the confidence a gate. On Banking77, the MiniLM arm decided 86.9% of items at confidence 0.8 or higher, and was right on 0.979 of them. Only the remaining items need a judge model or a person.</p>
@@ -295,7 +295,7 @@
   <p>The gap between the two datasets' latencies is query length. Short banking messages embed in a few milliseconds, and longer SMS bodies take tens.</p>
   <h2>FAQ</h2>
   <h3>Can I classify text without calling an LLM?</h3>
-  <p>Yes, when you have labelled history. Index the labelled examples, fetch the 10 nearest for each new item, and take a rank-weighted vote over their labels. No model call is made per decision.</p>
+  <p>Yes, when you have labelled history. Index the labelled examples, fetch the 10 nearest for each new item, and take a rank-weighted vote over their labels. No language-model call is made per decision.</p>
   <h3>How accurate is nearest-neighbour classification on a real dataset?</h3>
   <p>On Banking77, a 77-way intent dataset, XERJ measured 0.819 with BM25 and 0.933 with MiniLM neighbours. On SMS spam it measured 0.983 with BM25 alone. The MiniLM figures need <code class="inline">--embed-mode neural</code>.</p>
   <h3>Can I trust the confidence value?</h3>
@@ -317,7 +317,7 @@
     <li><a href="/answers/store-agent-memory-without-llm-call">How do I stop an agent memory store from filling with near-duplicate notes?</a></li>
     <li><a href="/answers/hybrid-search-quality-measured-ndcg">How much better is hybrid search than BM25? Measured nDCG numbers</a></li>
     <li><a href="/answers/rerank-search-results-calibrated-judge">How do I rerank search results with a relevance judge?</a></li>
-    <li><a href="/answers/do-search-embeddings-help">When should I turn on neural embeddings, and when is the lexical default enough?</a></li>
+    <li><a href="/answers/do-search-embeddings-help">When do neural embeddings help, and when is lexical matching enough?</a></li>
     <li><a href="/answers/local-embeddings-without-openai-api">I want local search that works offline, no cloud embeddings. What are my options?</a> <span class="mute">· same intent: retrieval research and eval</span></li>
     <li><a href="/answers/vector-database-vs-full-text-search">What's the actual difference between a vector database and full-text search when I have a folder?</a> <span class="mute">· same intent: retrieval research and eval</span></li>
     <li><a href="/answers/filter-knn-exact-scan-caveat">Why did my filtered vector search get slower when I added a filter?</a> <span class="mute">· same intent: retrieval research and eval</span></li>
@@ -358,7 +358,7 @@
     <a href="/answers/classify-text-from-labelled-history-without-llm" class="active"><span class="eyebrow">29</span>Can I route tickets or filter spam from labelled history, without an LLM call?</a>
     <a href="/answers/reduce-embedding-api-cost" class=""><span class="eyebrow">30</span>How do I reduce embedding API cost?</a>
     <a href="/answers/local-embeddings-without-openai-api" class=""><span class="eyebrow">31</span>I want local search that works offline, no cloud embeddings. What are my options?</a>
-    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When should I turn on neural embeddings, and when is the lexical default enough?</a>
+    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When do neural embeddings help, and when is lexical matching enough?</a>
     <a href="/answers/count-keyword-mentions-over-time-jsonl" class=""><span class="eyebrow">33</span>Count mentions of a word over time in a posts file</a>
     <a href="/answers/search-yaml-xml-config-repository" class=""><span class="eyebrow">34</span>How do I find every place a config key is set across YAML and XML in a repo?</a>
     <a href="/answers/full-text-search-sqlite-database" class=""><span class="eyebrow">35</span>How do I full-text search a SQLite database I just copied onto disk?</a>

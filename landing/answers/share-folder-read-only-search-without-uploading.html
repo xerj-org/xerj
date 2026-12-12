@@ -164,7 +164,7 @@
       "name": "Is the search AI? Does it write answers?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "No. It is search and reading only: no text is generated and no model is called. The default embedder is lexical feature hashing, so ranking is by word and sub-word overlap plus BM25."
+        "text": "No. It is search and reading only, and no text is generated. Where the index has a semantic_text field the page fuses BM25 with that index's embedder: from rc.106 a new index with prose-like fields uses the built-in neural model (an embedding model run on the node), and an index built earlier uses lexical feature hashing, which ranks by word and sub-word overlap."
       }
     }
   ]
@@ -279,7 +279,7 @@
   <h2>What the other person sees</h2>
   <p>A page that asks for the passcode, then a reading room over that one index: a search field, highlighted passages, and a document view. The page states that access is read-only, shows when it ends, and has a sign-out button.</p>
   <p>Email is shown as text. HTML in a message body is displayed as its source and never rendered, and addresses inside documents are not turned into links, because document text is other people's content.</p>
-  <p>Search here means search. No text is generated and no model is called. Where the index has a <code class="inline">semantic_text</code> field the page uses the <code class="inline">hybrid</code> query, which fuses BM25 with the node's embedder. The default embedder is lexical feature hashing, so that ranking is word and sub-word overlap, not meaning. The page says which mode it is using.</p>
+  <p>Search here means search, and no text is generated. Where the index has a <code class="inline">semantic_text</code> field the page uses the <code class="inline">hybrid</code> query, which fuses BM25 with that index's embedder. From rc.106 a new index with prose-like fields embeds with the built-in neural model, an embedding model that runs on the node; on an index built earlier the embedder is lexical feature hashing, so that ranking is word and sub-word overlap, not meaning. The page says which mode it is using.</p>
   <h2>What stays on your machine</h2>
   <p>The documents and the index are not uploaded, synced or copied to a hosting service. The guest installs nothing. What does leave your machine is what the guest asks to see: search results and the documents they open, sent to their browser.</p>
   <p>With <code class="inline">--tunnel</code> that traffic passes through Cloudflare, which terminates the HTTPS connection. The folder is not uploaded there, but the operator of a TLS endpoint can read what passes through it: the passcode, the guest key, every search and every document the guest opens. The command prints this with the link, and the guest page shows it before the passcode is typed. The second article linked below covers that trade.</p>
@@ -316,7 +316,7 @@
   <h3>Can they come back to the link later?</h3>
   <p>Only while the browser tab stays open, unless you allow more than one open. One open is one browser tab. Opening the same link again in that tab keeps the session. A closed tab is a spent open, so give <code class="inline">--max-claims 5</code> to someone who will read over several days.</p>
   <h3>Is the search AI? Does it write answers?</h3>
-  <p>No. It is search and reading only: no text is generated and no model is called. The default embedder is lexical feature hashing, so ranking is by word and sub-word overlap plus BM25.</p>
+  <p>No. It is search and reading only, and no text is generated. Where the index has a <code class="inline">semantic_text</code> field the page fuses BM25 with that index's embedder: from rc.106 a new index with prose-like fields uses the built-in neural model (an embedding model run on the node), and an index built earlier uses lexical feature hashing, which ranks by word and sub-word overlap.</p>
   <h2>Evidence</h2>
   <ul>
     <li>A share defaults to 24h and 1 claim; the longest lifetime is 30 days and the most claims is 50. — <code>engine/crates/xerj-api/src/share.rs</code></li>
@@ -368,7 +368,7 @@
     <a href="/answers/classify-text-from-labelled-history-without-llm" class=""><span class="eyebrow">29</span>Can I route tickets or filter spam from labelled history, without an LLM call?</a>
     <a href="/answers/reduce-embedding-api-cost" class=""><span class="eyebrow">30</span>How do I reduce embedding API cost?</a>
     <a href="/answers/local-embeddings-without-openai-api" class=""><span class="eyebrow">31</span>I want local search that works offline, no cloud embeddings. What are my options?</a>
-    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When should I turn on neural embeddings, and when is the lexical default enough?</a>
+    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When do neural embeddings help, and when is lexical matching enough?</a>
     <a href="/answers/count-keyword-mentions-over-time-jsonl" class=""><span class="eyebrow">33</span>Count mentions of a word over time in a posts file</a>
     <a href="/answers/search-yaml-xml-config-repository" class=""><span class="eyebrow">34</span>How do I find every place a config key is set across YAML and XML in a repo?</a>
     <a href="/answers/full-text-search-sqlite-database" class=""><span class="eyebrow">35</span>How do I full-text search a SQLite database I just copied onto disk?</a>

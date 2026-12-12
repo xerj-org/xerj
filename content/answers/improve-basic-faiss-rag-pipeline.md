@@ -49,7 +49,7 @@ faq:
   - q: "Can I highlight results from a hybrid query?"
     a: "No. The hybrid sub-request zeroes `highlight`, `sort`, `collapse`, `rescore`, `min_score`, `explain` and `profile`, and the result carries no aggregations."
   - q: "Will fusion fix a weak embedder?"
-    a: "Partly. Weighted `linear` fusion reached 0.4583 precision at 3 on the lexical default, against 0.6667 for every vector-backed mode under `--embed-mode neural`."
+    a: "Partly. Weighted `linear` fusion reached 0.4583 precision at 3 on the lexical embedder (the default before rc.106), against 0.6667 for every vector-backed mode under `--embed-mode neural`."
 ---
 
 **TL;DR** — Load the chunk store into one XERJ index with a `semantic_text` field. Retrieve with the `hybrid` clause instead of vectors alone. Our 20-chunk migration indexed cleanly, and the two request shapes a FAISS user writes first both returned HTTP 400.
@@ -112,7 +112,7 @@ On the question `how does the index recover after a restart`, BM25 alone ranked 
 
 ## Fix the embedder before you tune the fusion
 
-Fusion cannot recover a document that neither list returned. The same 8 queries under `--embed-mode neural` reached precision at 3 of 0.6667 and recall of 1.0, against 0.4167 and 0.7083 on the lexical default.
+Fusion cannot recover a document that neither list returned. The same 8 queries under `--embed-mode neural` reached precision at 3 of 0.6667 and recall of 1.0, against 0.4167 and 0.7083 on the lexical embedder.
 
 Change the embedder first, then tune weights. The neural embedder is a downloaded MiniLM-class model, runs CPU-only at about 15 docs/s on short strings, and makes an autoindex state non-resumable.
 

@@ -164,7 +164,7 @@
       "name": "Will fusion fix a weak embedder?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Partly. Weighted linear fusion reached 0.4583 precision at 3 on the lexical default, against 0.6667 for every vector-backed mode under --embed-mode neural."
+        "text": "Partly. Weighted linear fusion reached 0.4583 precision at 3 on the lexical embedder (the default before rc.106), against 0.6667 for every vector-backed mode under --embed-mode neural."
       }
     }
   ]
@@ -296,7 +296,7 @@
     </tbody>
   </table>
   <h2>Fix the embedder before you tune the fusion</h2>
-  <p>Fusion cannot recover a document that neither list returned. The same 8 queries under <code class="inline">--embed-mode neural</code> reached precision at 3 of 0.6667 and recall of 1.0, against 0.4167 and 0.7083 on the lexical default.</p>
+  <p>Fusion cannot recover a document that neither list returned. The same 8 queries under <code class="inline">--embed-mode neural</code> reached precision at 3 of 0.6667 and recall of 1.0, against 0.4167 and 0.7083 on the lexical embedder.</p>
   <p>Change the embedder first, then tune weights. The neural embedder is a downloaded MiniLM-class model, runs CPU-only at about 15 docs/s on short strings, and makes an autoindex state non-resumable.</p>
   <h2>Chunking and the limits of the hybrid clause</h2>
   <p>XERJ chunks a <code class="inline">semantic_text</code> field automatically at 512 characters with a 64-character overlap, splitting at sentence breaks first. The field must be top-level, because a nested <code class="inline">semantic_text</code> field is a mapping error.</p>
@@ -317,7 +317,7 @@
   <h3>Can I highlight results from a hybrid query?</h3>
   <p>No. The hybrid sub-request zeroes <code class="inline">highlight</code>, <code class="inline">sort</code>, <code class="inline">collapse</code>, <code class="inline">rescore</code>, <code class="inline">min_score</code>, <code class="inline">explain</code> and <code class="inline">profile</code>, and the result carries no aggregations.</p>
   <h3>Will fusion fix a weak embedder?</h3>
-  <p>Partly. Weighted <code class="inline">linear</code> fusion reached 0.4583 precision at 3 on the lexical default, against 0.6667 for every vector-backed mode under <code class="inline">--embed-mode neural</code>.</p>
+  <p>Partly. Weighted <code class="inline">linear</code> fusion reached 0.4583 precision at 3 on the lexical embedder (the default before rc.106), against 0.6667 for every vector-backed mode under <code class="inline">--embed-mode neural</code>.</p>
   <h2>Related</h2>
   <ul>
     <li><a href="/answers/rag-without-vector-database">How do I build RAG without a vector database?</a></li>
@@ -366,7 +366,7 @@
     <a href="/answers/classify-text-from-labelled-history-without-llm" class=""><span class="eyebrow">29</span>Can I route tickets or filter spam from labelled history, without an LLM call?</a>
     <a href="/answers/reduce-embedding-api-cost" class=""><span class="eyebrow">30</span>How do I reduce embedding API cost?</a>
     <a href="/answers/local-embeddings-without-openai-api" class=""><span class="eyebrow">31</span>I want local search that works offline, no cloud embeddings. What are my options?</a>
-    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When should I turn on neural embeddings, and when is the lexical default enough?</a>
+    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When do neural embeddings help, and when is lexical matching enough?</a>
     <a href="/answers/count-keyword-mentions-over-time-jsonl" class=""><span class="eyebrow">33</span>Count mentions of a word over time in a posts file</a>
     <a href="/answers/search-yaml-xml-config-repository" class=""><span class="eyebrow">34</span>How do I find every place a config key is set across YAML and XML in a repo?</a>
     <a href="/answers/full-text-search-sqlite-database" class=""><span class="eyebrow">35</span>How do I full-text search a SQLite database I just copied onto disk?</a>

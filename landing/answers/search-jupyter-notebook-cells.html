@@ -327,7 +327,7 @@ corpus labelled-20
   <p>Each text output is capped at 40 lines, so a long training log does not become the notebook. Terminal colors are stripped, and a progress bar keeps only its final state.</p>
   <h2>What this capture does not show</h2>
   <p>Only 2 notebooks were indexed, so this run demonstrates the extraction unit and the locator rather than notebook-scale behavior. XERJ does not run, render or convert a notebook, and it fetched nothing over the network. R Markdown (<code class="inline">.Rmd</code>), Quarto (<code class="inline">.qmd</code>) and Jupytext or marimo <code class="inline">.py</code> notebooks are not read as notebooks.</p>
-  <p>XERJ runs single-node here, with no replication and no failover. The default embedder in XERJ is lexical feature hashing, so a query and a paraphrase that share no words do not match. Neural embeddings are opt-in through <code class="inline">--embed-mode neural</code>.</p>
+  <p>XERJ runs single-node here, with no replication and no failover. From rc.106 a new index embeds prose-like fields with the built-in neural model, so a <code class="inline">semantic</code> or hybrid query can match a paraphrase there. This capture ran the lexical embedder (the default before rc.106), where a query and a paraphrase that share no words do not match.</p>
   <p>Every number above comes from RUN-C, captured on 2026-10-05 on a build of <code class="inline">main</code> after v1.0.0-rc.82 (commit <code class="inline">06185966</code>); notebook extraction is not in the v1.0.0-rc.82 release itself. The binary was a <code class="inline">quick</code> profile build, so no wall-clock figure from this run is published as a performance number.</p>
   <h2>FAQ</h2>
   <h3>I need to find a function I wrote in a notebook months ago. How do I search all .ipynb files?</h3>
@@ -392,7 +392,7 @@ corpus labelled-20
     <a href="/answers/classify-text-from-labelled-history-without-llm" class=""><span class="eyebrow">29</span>Can I route tickets or filter spam from labelled history, without an LLM call?</a>
     <a href="/answers/reduce-embedding-api-cost" class=""><span class="eyebrow">30</span>How do I reduce embedding API cost?</a>
     <a href="/answers/local-embeddings-without-openai-api" class=""><span class="eyebrow">31</span>I want local search that works offline, no cloud embeddings. What are my options?</a>
-    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When should I turn on neural embeddings, and when is the lexical default enough?</a>
+    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When do neural embeddings help, and when is lexical matching enough?</a>
     <a href="/answers/count-keyword-mentions-over-time-jsonl" class=""><span class="eyebrow">33</span>Count mentions of a word over time in a posts file</a>
     <a href="/answers/search-yaml-xml-config-repository" class=""><span class="eyebrow">34</span>How do I find every place a config key is set across YAML and XML in a repo?</a>
     <a href="/answers/full-text-search-sqlite-database" class=""><span class="eyebrow">35</span>How do I full-text search a SQLite database I just copied onto disk?</a>

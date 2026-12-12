@@ -85,7 +85,7 @@ Plan a bridge, not parity. Send your real queries at a XERJ node and read the re
 
 One difference runs the other way. Elastic's subscription matrix marks Reciprocal Rank Fusion for hybrid search and the Inference API as Enterprise-tier features. XERJ fuses with Reciprocal Rank Fusion at no license tier, and it is Apache-2.0.
 
-Read that with the disclosure it needs. The XERJ default embedder is lexical feature hashing, not neural, so fusion on the default path carries no meaning-based signal. Neural embeddings are opt-in through `--embed-mode neural`, and they are CPU-only.
+Read that with the disclosure it needs. Fusion carries a meaning-based signal only on an index whose embedder is neural: from rc.106 a new index with prose-like fields gets the built-in neural model (CPU-only) when it loads. An index built earlier, or with `--embed-mode lexical`, embeds with lexical feature hashing, and fusion there carries no meaning-based signal.
 
 ## One node is the whole deployment
 

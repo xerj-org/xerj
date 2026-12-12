@@ -83,9 +83,9 @@ The [Reciprocal Rank Fusion page](/answers/reciprocal-rank-fusion-when-to-use) w
 
 ## Which embedder the vector half uses
 
-The vector sub-query searches whatever embedder the node started with. The default embedder is lexical feature hashing, so it matches terms and sub-words rather than meaning, and fusing it with BM25 combines two lexical signals.
+The vector sub-query embeds the query with the embedder the index recorded when it was built. From rc.106 that is the built-in neural model for a new index with prose-like fields. On an index built earlier, or with `--embed-mode lexical`, it is lexical feature hashing, which matches terms and sub-words rather than meaning, and fusing it with BM25 combines two lexical signals.
 
-Start the node with `--embed-mode neural` when you want the vector half to match a paraphrase. The route `GET /v1/embedding/identity` reports the backend the node actually loaded. Read it before you judge a ranking.
+From rc.106 a new index with prose-like fields gets the neural model, so its vector half can match a paraphrase; `--embed-mode neural` makes the node refuse to start without it. The route `GET /v1/embedding/identity` reports what a new index gets, and `GET /<index>/_xerj_vectors` what one index runs. Read them before you judge a ranking.
 
 ## When one signal alone is the better request
 
@@ -123,7 +123,7 @@ For a `knn` sub-query, yes. Send the floats in `query_vector`, using the same em
 
 ### Will hybrid search find synonyms of my query terms?
 
-Not on a default node. The default embedder is lexical feature hashing, so fusing it with BM25 combines two lexical signals. Start the node with `--embed-mode neural` for paraphrase matching.
+It depends on the index's embedder. From rc.106 a new index embeds prose-like fields with the built-in neural model, so its vector side can match a paraphrase. An index built earlier, or with `--embed-mode lexical`, uses lexical feature hashing, and fusing that with BM25 combines two lexical signals. `GET /v1/embedding/identity?index=<name>` says which.
 
 ### Which fusion methods can I choose?
 
@@ -139,5 +139,5 @@ Not on a default node. The default embedder is lexical feature hashing, so fusin
 - [What is hybrid search?](/answers/what-is-hybrid-search)
 - [BM25 vs vector search: which one should you use?](/answers/bm25-vs-vector-search)
 - [Should an agent use API search or vector search?](/answers/mcp-api-search-or-vector-search) (same intent: retrieval research and eval)
-- [When should I turn on neural embeddings, and when is the lexical default enough?](/answers/do-search-embeddings-help) (same intent: retrieval research and eval)
+- [When do neural embeddings help, and when is lexical matching enough?](/answers/do-search-embeddings-help) (same intent: retrieval research and eval)
 - [How much better is hybrid search than BM25? Measured nDCG numbers](/answers/hybrid-search-quality-measured-ndcg) (same intent: retrieval research and eval)

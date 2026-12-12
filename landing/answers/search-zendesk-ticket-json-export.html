@@ -312,7 +312,7 @@
       <tr><td><code class="inline">is_public</code>, <code class="inline">has_incidents</code>, <code class="inline">allow_channelback</code></td><td><code class="inline">boolean</code></td></tr>
     </tbody>
   </table>
-  <p>The <code class="inline">date</code> typing is what makes a range query over <code class="inline">created_at</code> work straight after the run. The default embedder in XERJ is lexical feature hashing, so a <code class="inline">semantic_text</code> field written by that embedder cannot connect a query to a synonym. Neural embeddings are opt-in through <code class="inline">--embed-mode neural</code>.</p>
+  <p>The <code class="inline">date</code> typing is what makes a range query over <code class="inline">created_at</code> work straight after the run. From rc.106 a new index embeds its <code class="inline">semantic_text</code> field with the built-in neural model, so a <code class="inline">semantic</code> or hybrid query can reach a synonym; a field written by the lexical embedder (an index built earlier, or with <code class="inline">--embed-mode lexical</code>) cannot.</p>
   <h2>What this capture does not show</h2>
   <p>XERJ has no Zendesk connector, no API token flow and no sync job. The node observed 0 distinct non-loopback peers across 185 samples over its whole life. Request the export from Zendesk yourself, save it to disk, then index the folder.</p>
   <p>If you flatten the export to JSONL, a line at or above 16 MB is skipped and counted as junk (<code class="inline">MAX_LINE</code>, <code class="inline">16 &lt;&lt; 20</code>, in <code class="inline">engine/crates/xerj-autoindex/src/extract/mod.rs</code>). The rest of the file still indexes.</p>
@@ -381,7 +381,7 @@
     <a href="/answers/classify-text-from-labelled-history-without-llm" class=""><span class="eyebrow">29</span>Can I route tickets or filter spam from labelled history, without an LLM call?</a>
     <a href="/answers/reduce-embedding-api-cost" class=""><span class="eyebrow">30</span>How do I reduce embedding API cost?</a>
     <a href="/answers/local-embeddings-without-openai-api" class=""><span class="eyebrow">31</span>I want local search that works offline, no cloud embeddings. What are my options?</a>
-    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When should I turn on neural embeddings, and when is the lexical default enough?</a>
+    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When do neural embeddings help, and when is lexical matching enough?</a>
     <a href="/answers/count-keyword-mentions-over-time-jsonl" class=""><span class="eyebrow">33</span>Count mentions of a word over time in a posts file</a>
     <a href="/answers/search-yaml-xml-config-repository" class=""><span class="eyebrow">34</span>How do I find every place a config key is set across YAML and XML in a repo?</a>
     <a href="/answers/full-text-search-sqlite-database" class=""><span class="eyebrow">35</span>How do I full-text search a SQLite database I just copied onto disk?</a>

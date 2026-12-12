@@ -320,7 +320,7 @@
   <p><strong>Accept the exact scan.</strong> Recall is 1.00 on it. For a corpus that is small, or for a query that is rare, that is the right answer and no work is needed.</p>
   <p><strong>Make the filter unnecessary.</strong> <code class="inline">xerj autoindex</code> already splits a folder into typed datasets, so the thing you were filtering on is often already a separate index. Query <code class="inline">/&lt;prefix&gt;-&lt;dataset&gt;/_search</code> with an unfiltered <code class="inline">knn</code> instead of querying everything with a <code class="inline">filter</code>.</p>
   <p><strong>Narrow the corpus, not the query.</strong> An index that only ever holds the subset you care about lets the unfiltered form do the work.</p>
-  <p><strong>Reach for lexical retrieval where it fits.</strong> The default embedder in XERJ is lexical feature hashing rather than a neural model. A keyword filter plus BM25 answers many of the questions a filtered vector query was written for. The <a href="/answers/how-xerj-combines-search">hybrid retrieval page</a> covers fusing the two in one request.</p>
+  <p><strong>Reach for lexical retrieval where it fits.</strong> A keyword filter plus BM25 answers many of the questions a filtered vector query was written for. The <a href="/answers/how-xerj-combines-search">hybrid retrieval page</a> covers fusing the two in one request.</p>
   <h2>What this page does not claim</h2>
   <p>It does not claim a filtered query is slow. It does not claim a threshold in milliseconds, and it does not claim a ratio between the two paths.</p>
   <p>It also does not claim the graph path is exact. It is approximate and exact-rescored, which is why its scores agree with the exact path even though its candidate set may not.</p>
@@ -352,7 +352,7 @@
   <h2>Related</h2>
   <ul>
     <li><a href="/answers/how-xerj-combines-search">How does XERJ combine BM25 and kNN?</a></li>
-    <li><a href="/answers/do-search-embeddings-help">When should I turn on neural embeddings, and when is the lexical default enough?</a></li>
+    <li><a href="/answers/do-search-embeddings-help">When do neural embeddings help, and when is lexical matching enough?</a></li>
     <li><a href="/answers/vector-database-vs-full-text-search">What's the actual difference between a vector database and full-text search when I have a folder?</a></li>
     <li><a href="/answers/rag-without-vector-database">How do I build RAG without a vector database?</a></li>
     <li><a href="/compare/xerj-vs-vector-database">Should my agent call a search API or stand up Qdrant for persistent memory?</a></li>
@@ -396,7 +396,7 @@
     <a href="/answers/classify-text-from-labelled-history-without-llm" class=""><span class="eyebrow">29</span>Can I route tickets or filter spam from labelled history, without an LLM call?</a>
     <a href="/answers/reduce-embedding-api-cost" class=""><span class="eyebrow">30</span>How do I reduce embedding API cost?</a>
     <a href="/answers/local-embeddings-without-openai-api" class=""><span class="eyebrow">31</span>I want local search that works offline, no cloud embeddings. What are my options?</a>
-    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When should I turn on neural embeddings, and when is the lexical default enough?</a>
+    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When do neural embeddings help, and when is lexical matching enough?</a>
     <a href="/answers/count-keyword-mentions-over-time-jsonl" class=""><span class="eyebrow">33</span>Count mentions of a word over time in a posts file</a>
     <a href="/answers/search-yaml-xml-config-repository" class=""><span class="eyebrow">34</span>How do I find every place a config key is set across YAML and XML in a repo?</a>
     <a href="/answers/full-text-search-sqlite-database" class=""><span class="eyebrow">35</span>How do I full-text search a SQLite database I just copied onto disk?</a>

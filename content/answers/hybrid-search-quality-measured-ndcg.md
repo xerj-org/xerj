@@ -13,7 +13,7 @@ reviewer: "XERJ engineering team"
 schema_type: "TechArticle"
 structured_data: [faq]
 agent_prompt: "Act as a coding agent. Read https://xerj.org/llms.txt, start a throwaway XERJ node with --embed-mode neural, load the BEIR SciFact corpus with benchmarks/beir-hybrid/load.py, run benchmarks/beir-hybrid/eval.py, and report nDCG@10 for the BM25, vector-only, reorder and hybrid RRF arms next to the published figures."
-answer: "How much better is hybrid search than BM25 alone? On two public BEIR datasets XERJ's hybrid RRF beat both BM25 and vectors: nDCG@10 0.6993 against 0.6572 on SciFact and 0.3448 against 0.3016 on NFCorpus. Those runs used --embed-mode neural with all-MiniLM-L6-v2; the default lexical embedder is not covered."
+answer: "How much better is hybrid search than BM25 alone? On two public BEIR datasets XERJ's hybrid RRF beat both BM25 and vectors: nDCG@10 0.6993 against 0.6572 on SciFact and 0.3448 against 0.3016 on NFCorpus. Those runs used --embed-mode neural with all-MiniLM-L6-v2; the lexical embedder is not covered."
 key_fact: "On BEIR NFCorpus (323 test queries, 3,633 documents), hybrid RRF scored nDCG@10 0.3448 against 0.3016 for BM25."
 key_fact_source: "benchmarks/beir-hybrid/results/nfcorpus.txt"
 key_fact_date: "2026-09-18"
@@ -23,7 +23,7 @@ queries:
   - "bm25s vs pyserini BEIR nDCG@10 reproduction"
 commands:
   - cmd: "xerj --insecure --data-dir ./beir-data --embed-mode neural"
-    note: "Start a throwaway node with the neural embedder. Without this flag the embedder is lexical feature hashing and the vector and hybrid figures on this page do not apply."
+    note: "Start a throwaway node with the neural embedder. From rc.106 a new index on a default node gets the same model when it loads; on a lexical index the vector and hybrid figures on this page do not apply."
   - cmd: "curl -LO https://public.ukp.informatik.tu-darmstadt.de/thakur/BEIR/datasets/scifact.zip"
     note: "Download the public BEIR SciFact dataset: 5,183 documents and 300 test queries."
   - cmd: "curl -s 'http://127.0.0.1:9200/v1/embedding/identity'"
@@ -54,7 +54,7 @@ faq:
   - q: "How much better is hybrid search than BM25?"
     a: "On two public BEIR datasets XERJ's hybrid RRF scored nDCG@10 0.6993 against 0.6572 for BM25 on SciFact, and 0.3448 against 0.3016 on NFCorpus. Both runs used `--embed-mode neural`."
   - q: "Do these numbers apply to a default XERJ node?"
-    a: "Only the BM25 row does. The vector and hybrid rows need `--embed-mode neural`. The default embedder is lexical feature hashing, which has no model in it."
+    a: "The BM25 row does. The vector and hybrid rows need the neural embedder: `--embed-mode neural`, or from rc.106 a new index on a default node whose model loaded. They do not apply to an index built before rc.106 or with `--embed-mode lexical`, which embeds with lexical feature hashing and has no model in it."
   - q: "Is reranking a BM25 shortlist with the same embedding model a good idea?"
     a: "Not in this run. Reordering the BM25 top 30 by MiniLM scored 0.6855 on SciFact, below 0.6993 for fusing with the same model. Fusion beat reordering on both datasets."
   - q: "How does XERJ hybrid compare to hosted rerankers?"
@@ -65,7 +65,7 @@ faq:
     a: "About 3 to 7 documents per second on CPU in this run. SciFact's 5,183 short abstracts took about 25 minutes to index."
 ---
 
-**TL;DR** — On two public BEIR datasets, XERJ's hybrid RRF beat BM25 alone and beat vectors alone: nDCG@10 0.6993 against 0.6572 on SciFact, and 0.3448 against 0.3016 on NFCorpus. These runs used `--embed-mode neural` with all-MiniLM-L6-v2. The default embedder is lexical feature hashing, and these vector figures do not apply to it.
+**TL;DR** — On two public BEIR datasets, XERJ's hybrid RRF beat BM25 alone and beat vectors alone: nDCG@10 0.6993 against 0.6572 on SciFact, and 0.3448 against 0.3016 on NFCorpus. These runs used `--embed-mode neural` with all-MiniLM-L6-v2, the model a new index gets by default from rc.106. The vector figures do not apply to a lexical index (built before rc.106, or with `--embed-mode lexical`).
 
 ## The numbers
 
@@ -82,7 +82,7 @@ The run was made on 2026-09-18 with xerj v1.0.0-rc.74, on one node and one shard
 
 ## Which embedder these numbers need
 
-Read this before you quote a row. XERJ embeds with lexical feature hashing by default. That embedder has no model in it and cannot connect synonyms.
+Read this before you quote a row. An index built before rc.106, or with `--embed-mode lexical`, embeds with lexical feature hashing, which has no model in it and cannot connect synonyms. From rc.106 a new index gets the neural model these rows were measured with.
 
 The vector, reorder and hybrid rows were measured with `--embed-mode neural`. That flag loads the built-in all-MiniLM-L6-v2 model, 384 dimensions, on CPU. A default node does not score these figures on those three rows. The BM25 row uses no embedder at all, so it holds on any node.
 

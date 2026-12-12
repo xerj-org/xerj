@@ -314,7 +314,7 @@ autoindex: memory safe zone 966 MiB allows 1 PDF worker(s) at 1536 MiB each, not
   <p>Treat the 1536 MiB per-worker reservation as the planning number, because it is what XERJ itself uses to decide the worker count. A measured per-worker high-water mark needs a separate run.</p>
   <h2>The cost signal at 2,500 PDFs</h2>
   <p>A separate run pointed <code class="inline">autoindex</code> at 2,500 PDFs with <code class="inline">--max-minutes 1</code>. The decision gate measured a client-side extraction floor of 2.2 minutes to 2.3 minutes across 10 workers. The gate then exited 4 and wrote a machine-readable decision request.</p>
-  <p>That floor covers client-side extraction only. Server-side indexing time, embedding time and network time are outside it. The same corpus re-run with <code class="inline">--yes</code> exited 0, and XERJ embeds with lexical feature hashing by default.</p>
+  <p>That floor covers client-side extraction only. Server-side indexing time, embedding time and network time are outside it. The same corpus re-run with <code class="inline">--yes</code> exited 0. That run embedded with lexical feature hashing (the default before rc.106). From rc.106 a new index embeds PDF text with the built-in neural model, deferred: keyword search is ready when the run ends, and the vectors fill in afterwards.</p>
   <h2>So is PDF indexing efficient</h2>
   <p>PDF indexing pays off when the alternative is to open every file by hand, and PDF is still the slowest family XERJ parses. Plan for extraction time first, memory second, and a refusal path for image-only input.</p>
   <p>Run <code class="inline">xerj autoindex --dry-run</code> on the folder first. Set <code class="inline">--max-minutes</code> to a duration you accept. Every number here came from 1 single-node XERJ process.</p>
@@ -380,7 +380,7 @@ autoindex: memory safe zone 966 MiB allows 1 PDF worker(s) at 1536 MiB each, not
     <a href="/answers/classify-text-from-labelled-history-without-llm" class=""><span class="eyebrow">29</span>Can I route tickets or filter spam from labelled history, without an LLM call?</a>
     <a href="/answers/reduce-embedding-api-cost" class=""><span class="eyebrow">30</span>How do I reduce embedding API cost?</a>
     <a href="/answers/local-embeddings-without-openai-api" class=""><span class="eyebrow">31</span>I want local search that works offline, no cloud embeddings. What are my options?</a>
-    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When should I turn on neural embeddings, and when is the lexical default enough?</a>
+    <a href="/answers/do-search-embeddings-help" class=""><span class="eyebrow">32</span>When do neural embeddings help, and when is lexical matching enough?</a>
     <a href="/answers/count-keyword-mentions-over-time-jsonl" class=""><span class="eyebrow">33</span>Count mentions of a word over time in a posts file</a>
     <a href="/answers/search-yaml-xml-config-repository" class=""><span class="eyebrow">34</span>How do I find every place a config key is set across YAML and XML in a repo?</a>
     <a href="/answers/full-text-search-sqlite-database" class=""><span class="eyebrow">35</span>How do I full-text search a SQLite database I just copied onto disk?</a>

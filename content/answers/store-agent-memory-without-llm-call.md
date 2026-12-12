@@ -1,7 +1,7 @@
 ---
 title: "Stop agent memory filling with duplicate notes"
 h1: "How do I stop an agent memory store from filling with near-duplicate notes?"
-description: "Send dedup true on the store call and XERJ returns the existing id instead of a second document. The default lexical embedder needs no model; neural or proxy embedding is opt-in."
+description: "Send dedup true on the store call and XERJ returns the existing id instead of a second document. No LLM is called: from rc.106 a new namespace embeds with a local neural model."
 slug: "store-agent-memory-without-llm-call"
 cluster: "Agent memory: model dependency"
 question: "How do I dedup agent memory?"
@@ -28,7 +28,7 @@ commands:
   - cmd: "curl -s -XPOST 'http://127.0.0.1:9430/_memory/agentmem/_recall' -H 'content-type: application/json' -d '{\"query\":\"where is the deploy runbook\",\"k\":5}'"
     note: "Plain recall. This runs BM25 over the memory text and invokes no embedder."
   - cmd: "curl -s -XPOST 'http://127.0.0.1:9430/_memory/agentmem/_recall' -H 'content-type: application/json' -d '{\"query\":\"which file documents restarting the service\",\"semantic\":true,\"k\":5}'"
-    note: "Recall with server-side embedding. On a default node the embedder is lexical feature hashing."
+    note: "Recall with server-side embedding by the namespace's own embedder: the built-in neural model for a namespace created on rc.106 or later, lexical feature hashing for an older one."
 evidence:
   - claim: "The memory store call accepts dedup and dedup_threshold, dedup_threshold defaults to a cosine similarity of 0.95, and _recall accepts recency_weight."
     source: "engine/crates/xerj-api/src/memory_api.rs"
@@ -45,13 +45,13 @@ faq:
   - q: "Can I prefer recent memories when recalling?"
     a: "Yes. `_recall` accepts `recency_weight`, clamped between 0 and 1, which blends the stored time into the ranking. Leave it out and the ranking is relevance only."
   - q: "How do I keep long-term memory from repeating itself?"
-    a: "Deduplicate at write time and choose the threshold deliberately. The comparison uses the configured embedder, which by default is lexical feature hashing, so it matches wording rather than meaning."
+    a: "Deduplicate at write time and choose the threshold deliberately. The comparison uses the namespace's embedder: on a namespace created on rc.106 or later that is the built-in neural model, which compares meaning; on an older one it is lexical feature hashing, which matches wording."
   - q: "Can I store agent memory without an LLM call?"
     a: "Yes. A store call is one HTTP POST that writes a document. There is no generative summarization or fact-extraction step. The text is still embedded using the configured lexical, neural or proxy backend."
   - q: "Does recall call a model?"
     a: "Only when you ask. A plain `query` runs BM25, a supplied `vector` runs kNN on your own embedding, and `semantic: true` embeds server-side."
   - q: "What embedder runs for semantic recall?"
-    a: "Lexical feature hashing by default, which is a hash function with no model and no network call. `--embed-mode neural` swaps in a downloaded MiniLM-class model."
+    a: "From rc.106 a new namespace uses the built-in neural model, a MiniLM-class model downloaded once and run on the node. An older namespace, or one under `--embed-mode lexical`, uses lexical feature hashing, a hash function with no model and no network call."
   - q: "Does XERJ rewrite or summarize what I store?"
     a: "No. The stored `text` is the text you sent. Embedding creates a companion vector without rewriting the supplied text."
 ---
@@ -64,7 +64,7 @@ faq:
 
 A cosine score at or above the threshold returns the existing id. The response carries `"deduplicated": true`, and no second document is written.
 
-The comparison uses the embedder the node runs. On the default that is lexical feature hashing, so it matches wording and not meaning. A node started with `--embed-mode neural` changes what counts as a near-duplicate.
+The comparison uses the namespace's own embedder. On a namespace created on rc.106 or later that is the built-in neural model, so near-duplicates are judged by meaning; on an older namespace, or under `--embed-mode lexical`, it is lexical feature hashing, which matches wording and not meaning. The capture on this page ran the lexical embedder.
 
 ## Prefer recent memories at recall time
 
@@ -82,7 +82,7 @@ The stored document carries what you sent. A later `GET /_memory/{namespace}` re
 
 ## What the network watch saw
 
-With the default lexical backend, our capture polled `/proc/net/tcp` and `/proc/net/tcp6` against the node process tree during store and recall. The watch ran 31 samples at a 50 ms interval, covering 2.27 s and up to 7 processes. That watch counted 0 distinct non-loopback peers.
+With the lexical backend, the default before rc.106, our capture polled `/proc/net/tcp` and `/proc/net/tcp6` against the node process tree during store and recall. The watch ran 31 samples at a 50 ms interval, covering 2.27 s and up to 7 processes. That watch counted 0 distinct non-loopback peers.
 
 ```json
 {"count_distinct_non_loopback_peers":0,"samples_taken":31,
@@ -106,7 +106,7 @@ The choice changes the answer. Our plain-query recall put the deploy memory firs
 
 ## The default embedder is not a model
 
-The `semantic: true` mode does invoke an embedder. On a default node that embedder is lexical feature hashing over word unigrams and character trigrams into 384 dimensions. That embedder loads no model file and makes no network call.
+The `semantic: true` mode does invoke an embedder, and still no LLM. From rc.106 a new namespace embeds with the built-in neural model (all-MiniLM-L6-v2, on the CPU, downloaded once). An older namespace, or one under `--embed-mode lexical`, uses lexical feature hashing over word unigrams and character trigrams into 384 dimensions, which loads no model file and makes no network call.
 
 The node reports the backend directly.
 
