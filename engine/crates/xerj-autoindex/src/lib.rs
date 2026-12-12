@@ -56,6 +56,7 @@ mod objsource_s3_tests;
 /// `--watch` for object storage: poll a bucket, feed a change feed, count the cost.
 pub mod objwatch;
 pub mod order;
+pub mod pack;
 pub mod pool;
 pub mod progress;
 mod reconcile_plan;
