@@ -1,0 +1,1297 @@
+{
+  "tools": [
+    {
+      "name": "xerj_def",
+      "description": "Find a symbol's definition in autoindexed data, like `xerj def`: lexical ranking (not neural) with kind and public-declaration preferences. Default reply: one entry per file with `loc` (path:line), `def` (kind name) and the declaration lines; `verbose: true` returns the engine JSON. No match is an empty list. If the autoindexed folder changed since the last run, hint `index_stale` says so and changed files are re-read: a moved declaration carries `reanchored: true`, one parsed from an unindexed file `unindexed: true`, and a name found only inside a string `reference: true`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Symbol name or capability phrase, as in `xerj def Cache`. Must not be blank."
+          },
+          "prefix": {
+            "type": "string",
+            "description": "Autoindex prefix: project searches project-*. Not with index. Default ax."
+          },
+          "index": {
+            "type": "string",
+            "description": "Index name or pattern instead of prefix."
+          },
+          "kind": {
+            "type": "string",
+            "description": "Symbol kind, e.g. function, struct, class."
+          },
+          "lang": {
+            "type": "string",
+            "description": "Language, e.g. rust, python."
+          },
+          "k": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 5,
+            "description": "Maximum unique definitions (default 5)."
+          },
+          "verbose": {
+            "type": "boolean",
+            "description": "Default false: one entry per file with `loc` (path:line) and a short numbered snippet. true returns the full engine response (all hits, `_source`, `_passage` offsets, scores)."
+          },
+          "max_tokens": {
+            "type": "integer",
+            "minimum": 32,
+            "default": 8000,
+            "description": "Word budget for the successful search payload, counted with XERJ's StandardTokenizer (UAX #29 word boundaries) (a deterministic proxy, not BPE). Default 8000, minimum 32. Errors and staleness hints are outside this budget. Hits that do not fit come back as LOCATORS ONLY, and `_token_budget` (or `more`) accounts for them."
+          }
+        },
+        "required": [
+          "symbol"
+        ]
+      }
+    },
+    {
+      "name": "xerj_references",
+      "description": "Every indexed line that names an exact identifier, minus its definitions, as `path:line (enclosing symbol) text`, sorted by path then line. Use it after xerj_def for \"who uses X\". Lexical, not a call graph: an identifier-bounded, case-sensitive scan of the stored text; comments and strings count, aliases do not. Declarations come back in `definitions`, mentions with no stored line in `unlocated` (never a guessed line). `total` counts located lines; `from`/`size` page them; `truncated: true` means the 2000-file scan cap stopped it. `verbose: true` returns objects with every field. max_tokens trims the page from its end and says so in `budget`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Exact identifier, e.g. `activeDialog`, `SEND_PROTOCOL` or a dotted `ActiveUtils.activeDialog` / `Vec::new`. No spaces."
+          },
+          "prefix": {
+            "type": "string",
+            "description": "Autoindex prefix: project searches project-*. Cannot be combined with a non-empty index. Defaults to ax when neither scope is given."
+          },
+          "index": {
+            "type": "string",
+            "description": "Explicit index name or pattern instead of prefix."
+          },
+          "from": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "First reference of the page (0-based)."
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 50,
+            "description": "References per page (1..=500, default 50)."
+          },
+          "verbose": {
+            "type": "boolean",
+            "description": "Default false: one entry per file with `loc` (path:line) and a short numbered snippet. true returns the full engine response (all hits, `_source`, `_passage` offsets, scores)."
+          },
+          "max_tokens": {
+            "type": "integer",
+            "minimum": 32,
+            "default": 8000,
+            "description": "Word budget for the successful JSON result, counted with XERJ's StandardTokenizer (UAX #29 word boundaries). References are dropped from the end of the page until it fits; `budget.trimmed` says how many and `next_from` continues there. Totals, definitions and unlocated counts are kept. Minimum 32; when omitted the budget is 8000 UAX #29 words. Not a byte cap or a model-token count."
+          }
+        },
+        "required": [
+          "symbol"
+        ]
+      }
+    },
+    {
+      "name": "xerj_batch_search",
+      "description": "Run 1..50 identifier lookups or questions in one call (one _msearch), results in input order. Each result has its position, optional key, and status hits, abstain (an empty search) or error. Default hits are compact: `loc` (path:line) and a numbered snippet, one per file; `verbose: true` returns each hit's citation and raw hit. Exact IDs: identifier plus a keyword-mapped field. One bad item never fails its siblings; the batch shares one 25 s budget and an item it does not reach fails alone as search_incomplete. max_tokens (default 8000 UAX #29 words) caps the whole response and keeps every item's status.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "queries": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "description": "Ordered queries. A plain string item is shorthand for {\"query\": <string>}. Duplicate keys are allowed; position is authoritative. Entire input is limited to 1 MiB.",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "object",
+                  "description": "Pass query, or identifier plus field. Items are checked one by one: an item with an unknown key, or with both query and identifier, fails alone and its error lists the allowed keys (key, query, identifier, field, _source); the other items still run.",
+                  "properties": {
+                    "key": {
+                      "type": "string",
+                      "description": "Optional correlation key, at most 256 UTF-8 bytes."
+                    },
+                    "query": {
+                      "oneOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        {
+                          "type": "object"
+                        }
+                      ],
+                      "description": "Plain text or ES query clause; a string that is a JSON object is read as the clause. Cannot be combined with identifier/field."
+                    },
+                    "identifier": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Exact value, used verbatim in a term query; requires field."
+                    },
+                    "field": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Flat keyword field for identifier. Must be mapped as keyword wherever present; unreadable, absent or conflicting mappings fail this item."
+                    },
+                    "_source": {
+                      "description": "Source filtering for this item's hits (bool, field list, or {includes,excludes}). Default: the whole _source, minus embedding vectors."
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "index": {
+            "type": "string",
+            "description": "Index or pattern; alternative to prefix. Defaults to ax-*."
+          },
+          "prefix": {
+            "type": "string",
+            "description": "Autoindex prefix, e.g. project searches project-*. Cannot combine with index."
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 3,
+            "description": "Maximum hits per item."
+          },
+          "include_vectors": {
+            "type": "boolean",
+            "description": "Return embedding vectors in `_source`. Default false: dropped, and hint `vectors_omitted` names the fields."
+          },
+          "verbose": {
+            "type": "boolean",
+            "description": "Default false: one entry per file with `loc` (path:line) and a short numbered snippet. true returns the full engine response (all hits, `_source`, `_passage` offsets, scores)."
+          },
+          "max_tokens": {
+            "type": "integer",
+            "minimum": 32,
+            "default": 8000,
+            "description": "Whole-response budget counted with XERJ's StandardTokenizer (UAX #29 word boundaries) (not BPE or a byte cap); minimum 32. Omitted or null defaults to 8000 words; pass a larger integer for more. A successful response NEVER exceeds it. Preserves ordered item outcomes and at least one citation per matched item, removing raw bodies first. Refuses if that minimum cannot fit; split the batch or increase the budget. Errors are outside this budget."
+          }
+        },
+        "required": [
+          "queries"
+        ]
+      }
+    },
+    {
+      "name": "xerj_search",
+      "description": "Search a XERJ index (POST /{index}/_search). A plain-string `query` runs the definition-first code search and returns one entry per file, ranked: `loc` (path:match_line), `lines` (numbered `N: text` lines read from the index), `def` for a definition, `also` for other matched lines of that file. For the first three files `lines` holds answer-ready lines: in code, the declaration and best-matching lines of the definitions that contain the query's words (up to 8, 4, 3 definitions); in prose, short windows (4, 3, 2). Entries 4-5 keep a short snippet; later ones only their cited line. Verify with Read before relying on a line. `size` counts files (default 10), like `xerj search -k`. match_line is the best-matching source line and match_lines (verbose) lists every matched line; both are omitted when no term is located. When the node's embedder is a real model (neural or proxy), a sentence-like query also runs semantic kNN over the semantic_text fields and both rankings are fused by RRF; `search` says what ran and `mode` overrides it. `query_dsl` takes an ES query object and returns the engine response; `verbose: true` does the same for a plain string. Scope: `prefix` or `index`, default `ax-*`. If the autoindexed folder on this machine changed since the last run, hint `index_stale` gives a reindex command (the check stats at most 4096 entries within 100ms).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "string",
+            "description": "Index name or pattern, default `ax-*` (what `xerj autoindex` writes). Not with `prefix`. Never DELETE an index you did not create in this session; `xerj_autoindex_remove` (`xerj autoindex remove --prefix <name>`) lists what it would remove and deletes nothing without confirmation."
+          },
+          "prefix": {
+            "type": "string",
+            "description": "Autoindex prefix as `xerj search --prefix` reads it: `project` searches `project-*`. Not with `index`."
+          },
+          "query": {
+            "type": "string",
+            "description": "Plain words or a question. A string holding a JSON object is read as query DSL."
+          },
+          "query_dsl": {
+            "type": "object",
+            "description": "An ES query-DSL clause (bool, filter, knn, match_all...) instead of `query`. Engine order kept."
+          },
+          "size": {
+            "type": "integer",
+            "description": "Max entries; a compact (plain-string) reply counts files, as `xerj search -k` does. Default 10."
+          },
+          "from": {
+            "type": "integer",
+            "description": "Offset for pagination."
+          },
+          "sort": {
+            "description": "ES sort clause (array or object)."
+          },
+          "_source": {
+            "description": "Source filtering (bool, field, or {includes,excludes})."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "bm25",
+              "hybrid"
+            ],
+            "description": "Plain-string queries only. auto (default): BM25 + semantic kNN fused by RRF when the node embeds with a real model (neural/proxy) and the query reads as a sentence; BM25 for identifiers or the lexical embedder. bm25: lexical only. hybrid: always add the semantic leg."
+          },
+          "verbose": {
+            "type": "boolean",
+            "description": "Default false: one entry per file with `loc` (path:line) and a short numbered snippet. true returns the full engine response (all hits, `_source`, `_passage` offsets, scores)."
+          },
+          "include_vectors": {
+            "type": "boolean",
+            "description": "Return embedding vectors in `_source`. Default false: dropped, and hint `vectors_omitted` names the fields."
+          },
+          "rerank": {
+            "type": [
+              "object",
+              "boolean"
+            ],
+            "description": "Optional second stage: an EXTERNAL relevance model re-judges the top `window` hits; its 0..1 probability replaces `_score` and `min_score` cuts by it. WORTH IT WHEN the right prose answer is in the top 30 but not first, or you need an absolute relevance cut. NOT WORTH IT FOR identifier lookups, filters, sorted or aggregation requests (a paid round-trip per search). NEEDS A CONFIGURED PROVIDER: the operator sets `[rerank] api_key` or TYPESAFE_API_KEY; without one the search fails with HTTP 503 `rerank_exception` (repeat it without `rerank`, do not retry); 403 means disabled. PRIVACY: rerank is the only search-time feature that sends document text off the node (the returned fields of the judged hits). Proxy embeddings (`[embedding] default_endpoint`) and the WAL tap also send text when configured, so never tell a user that nothing else leaves the machine. Pass true or {} for defaults, or {`query` (string): the question, filled in from a plain-string `query`, REQUIRED for a DSL query; `window` (default 30, max 300), `min_score`, `fields`, `instructions`, `timeout_ms` (default 10000), `model`, `provider` (\"jev\" default or \"cohere\")}. Not with `sort`. Read `_rerank`: `applied: false` means engine order and scores, with `reason`."
+          },
+          "judge": {
+            "type": [
+              "object",
+              "boolean"
+            ],
+            "description": "Optional LOCAL judging, the zero-token second stage: the node re-scores the hits it returns, in process, and NO document text leaves the machine (unlike `rerank`). Each hit gets `_p_relevant` (0..1) and hits are reordered by it; `_score` is kept. `min_p` drops hits below it, counted in the `judged` block (kept, dropped, unjudged). HONEST CEILING: without a local model the judge is a lexical scorer with no semantic signal; `judged.scorer` says `lexical` or `model`. Pass true or {} for defaults, or {`query` (string): the question, filled in from a plain-string `query`, REQUIRED for a DSL query; `min_p`}. Not with `sort`."
+          },
+          "max_tokens": {
+            "type": "integer",
+            "minimum": 32,
+            "default": 8000,
+            "description": "Word budget for the successful search payload, counted with XERJ's StandardTokenizer (UAX #29 word boundaries) (a deterministic proxy, not BPE). Default 8000, minimum 32. Errors and staleness hints are outside this budget. Hits that do not fit come back as LOCATORS ONLY, and `_token_budget` (or `more`) accounts for them."
+          }
+        }
+      }
+    },
+    {
+      "name": "xerj_semantic_search",
+      "description": "kNN search over a `semantic_text` field; the node embeds the query (no API key). `_xerj.embed_mode` names the embedder: `lexical` feature hashing (the default: words match, not meaning, and a natural-language query adds hint `lexical_embedder`) or a model such as `neural`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string",
+            "description": "Name of the semantic_text field."
+          },
+          "query": {
+            "type": "string",
+            "description": "Natural-language query text to embed and match."
+          },
+          "k": {
+            "type": "integer",
+            "description": "Number of nearest results (default 10)."
+          },
+          "filter": {
+            "type": "object",
+            "description": "Optional ES query clause applied as a pre-filter."
+          },
+          "_source": {
+            "description": "Source filtering (bool, field, or {includes,excludes})."
+          },
+          "include_vectors": {
+            "type": "boolean",
+            "description": "Return embedding vectors in `_source`. Default false: dropped, and hint `vectors_omitted` names the fields."
+          },
+          "max_tokens": {
+            "type": "integer",
+            "minimum": 32,
+            "default": 8000,
+            "description": "Word budget for the successful search payload, counted with XERJ's StandardTokenizer (UAX #29 word boundaries) (a deterministic proxy, not BPE). Default 8000, minimum 32. Errors and staleness hints are outside this budget. Hits that do not fit come back as LOCATORS ONLY, and `_token_budget` (or `more`) accounts for them."
+          }
+        },
+        "required": [
+          "index",
+          "field",
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "xerj_vector_search",
+      "description": "K-nearest-neighbour search over a `dense_vector` field, given a caller-supplied query vector. NOTE: unfiltered kNN is HNSW-served (approximate) with exact rescoring — measured recall@10 1.00 on the official bench query; num_candidates sets the beam width (floored at 800). Filtered kNN, non-cosine metrics, SQ8 fields, and small indexes run an exact brute-force scan. Proxies POST /{index}/_search with a top-level {\"knn\":{...}}. Pass `max_tokens` to override the default word budget (see that argument for the tokenizer, exceptions and locator-only rule).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string",
+            "description": "Name of the dense_vector field."
+          },
+          "query_vector": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "description": "Query embedding; length must match the field's dims."
+          },
+          "k": {
+            "type": "integer",
+            "description": "Number of nearest neighbours (default 10)."
+          },
+          "num_candidates": {
+            "type": "integer",
+            "description": "Optional candidate pool size."
+          },
+          "filter": {
+            "type": "object",
+            "description": "Optional ES query clause applied as a pre-filter."
+          },
+          "_source": {
+            "description": "Source filtering (bool, field, or {includes,excludes})."
+          },
+          "include_vectors": {
+            "type": "boolean",
+            "description": "Return embedding vectors in `_source`. Default false: dropped, and hint `vectors_omitted` names the fields."
+          },
+          "max_tokens": {
+            "type": "integer",
+            "minimum": 32,
+            "default": 8000,
+            "description": "Word budget for the successful search payload, counted with XERJ's StandardTokenizer (UAX #29 word boundaries) (a deterministic proxy, not BPE). Default 8000, minimum 32. Errors and staleness hints are outside this budget. Hits that do not fit come back as LOCATORS ONLY, and `_token_budget` (or `more`) accounts for them."
+          }
+        },
+        "required": [
+          "index",
+          "field",
+          "query_vector"
+        ]
+      }
+    },
+    {
+      "name": "xerj_hybrid_search",
+      "description": "Hybrid search: fuse several sub-queries (e.g. a lexical `match` plus a vector `knn`) into one ranked list. Fusion is `rrf` (reciprocal-rank) or `linear` (weighted). Proxies POST /{index}/_search with {\"query\":{\"hybrid\":{\"queries\":[...],\"fusion\":...}}}. Optional `rerank` re-judges the fused top hits with an external relevance model; here `rerank.query` is REQUIRED, because a hybrid search has several sub-queries and no single question to read. Optional `judge` re-judges the fused hits LOCALLY (zero tokens, nothing leaves the node); `judge.query` is REQUIRED for the same reason. The response's `_xerj.embed_mode` names the embedder the node runs (`lexical` feature hashing unless it was started with --embed-mode); a natural-language query on a lexical node adds `_xerj.hints` code `lexical_embedder` (words match, not meaning). Pass `max_tokens` to override the default word budget (see that argument for the tokenizer, exceptions and locator-only rule).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "string"
+          },
+          "queries": {
+            "type": "array",
+            "description": "Sub-queries to fuse. Each item is {\"query\": <ES query clause>, \"weight\": <number, optional>}.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "query": {
+                  "type": "object"
+                },
+                "weight": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "query"
+              ]
+            }
+          },
+          "fusion": {
+            "type": "string",
+            "enum": [
+              "rrf",
+              "linear"
+            ],
+            "description": "Fusion strategy (default rrf)."
+          },
+          "size": {
+            "type": "integer",
+            "description": "Max fused hits to return."
+          },
+          "_source": {
+            "description": "Source filtering (bool, field, or {includes,excludes})."
+          },
+          "include_vectors": {
+            "type": "boolean",
+            "description": "Return embedding vectors in `_source`. Default false: dropped, and hint `vectors_omitted` names the fields."
+          },
+          "rerank": {
+            "type": [
+              "object",
+              "boolean"
+            ],
+            "description": "Optional second stage: an EXTERNAL relevance model re-judges the top `window` hits; its 0..1 probability replaces `_score` and `min_score` cuts by it. WORTH IT WHEN the right prose answer is in the top 30 but not first, or you need an absolute relevance cut. NOT WORTH IT FOR identifier lookups, filters, sorted or aggregation requests (a paid round-trip per search). NEEDS A CONFIGURED PROVIDER: the operator sets `[rerank] api_key` or TYPESAFE_API_KEY; without one the search fails with HTTP 503 `rerank_exception` (repeat it without `rerank`, do not retry); 403 means disabled. PRIVACY: rerank is the only search-time feature that sends document text off the node (the returned fields of the judged hits). Proxy embeddings (`[embedding] default_endpoint`) and the WAL tap also send text when configured, so never tell a user that nothing else leaves the machine. Pass true or {} for defaults, or {`query` (string, REQUIRED for this tool): the question; `window` (default 30, max 300), `min_score`, `fields`, `instructions`, `timeout_ms` (default 10000), `model`, `provider` (\"jev\" default or \"cohere\")}. Not with `sort`. Read `_rerank`: `applied: false` means engine order and scores, with `reason`."
+          },
+          "judge": {
+            "type": [
+              "object",
+              "boolean"
+            ],
+            "description": "Optional LOCAL judging, the zero-token second stage: the node re-scores the hits it returns, in process, and NO document text leaves the machine (unlike `rerank`). Each hit gets `_p_relevant` (0..1) and hits are reordered by it; `_score` is kept. `min_p` drops hits below it, counted in the `judged` block (kept, dropped, unjudged). HONEST CEILING: without a local model the judge is a lexical scorer with no semantic signal; `judged.scorer` says `lexical` or `model`. Pass true or {} for defaults, or {`query` (string, REQUIRED for this tool): the question; `min_p`}. Not with `sort`."
+          },
+          "max_tokens": {
+            "type": "integer",
+            "minimum": 32,
+            "default": 8000,
+            "description": "Word budget for the successful search payload, counted with XERJ's StandardTokenizer (UAX #29 word boundaries) (a deterministic proxy, not BPE). Default 8000, minimum 32. Errors and staleness hints are outside this budget. Hits that do not fit come back as LOCATORS ONLY, and `_token_budget` (or `more`) accounts for them."
+          }
+        },
+        "required": [
+          "index",
+          "queries"
+        ]
+      }
+    },
+    {
+      "name": "xerj_memory_store",
+      "description": "Store a durable agent memory in a namespace. The text is BM25-indexed and (via a semantic_text field) auto-embedded so it can later be recalled by meaning. Proxies POST /_memory/{namespace}. Set `dedup:true` to skip writing a near-identical existing memory.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "namespace": {
+            "type": "string",
+            "description": "Memory namespace (isolates recall)."
+          },
+          "text": {
+            "type": "string",
+            "description": "Free text of the memory."
+          },
+          "metadata": {
+            "type": "object",
+            "description": "Optional structured metadata."
+          },
+          "id": {
+            "type": "string",
+            "description": "Optional explicit id (upsert)."
+          },
+          "vector": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "description": "Optional precomputed embedding to enable vector recall."
+          },
+          "dedup": {
+            "type": "boolean",
+            "description": "Skip write if a near-duplicate exists."
+          },
+          "dedup_threshold": {
+            "type": "number",
+            "description": "Similarity threshold for dedup."
+          }
+        },
+        "required": [
+          "namespace",
+          "text"
+        ]
+      }
+    },
+    {
+      "name": "xerj_memory_recall",
+      "description": "Recall the most relevant memories from a namespace. Default is BM25 text recall; set `semantic:true` to embed the query server-side and recall by meaning; set `hybrid:true` to run both over the same `query` and fuse them by reciprocal rank; supply `vector` for pure vector recall. Proxies POST /_memory/{namespace}/_recall. Pass `max_tokens` to cap the response at a token budget (never exceeded; see that argument for the tokenizer and the locator-only rule).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "namespace": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string",
+            "description": "Query text (BM25, or embedded when semantic:true)."
+          },
+          "semantic": {
+            "type": "boolean",
+            "description": "Embed `query` server-side and recall by meaning."
+          },
+          "hybrid": {
+            "type": "boolean",
+            "description": "Run BM25 and server-side semantic recall over `query` and fuse the two rankings (reciprocal rank fusion). Off by default; cannot be combined with `vector` or `semantic`."
+          },
+          "fusion": {
+            "type": "string",
+            "enum": [
+              "rrf",
+              "linear"
+            ],
+            "description": "Fusion for hybrid:true — `rrf` (default) or `linear`."
+          },
+          "vector": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "description": "Query embedding for pure vector recall (takes precedence)."
+          },
+          "k": {
+            "type": "integer",
+            "description": "Number of memories to return (default 10)."
+          },
+          "filter": {
+            "type": "object",
+            "description": "Optional metadata pre-filter (ES query clause)."
+          },
+          "recency_weight": {
+            "type": "number",
+            "description": "Blend relevance with recency in [0,1]; 0=pure relevance, 1=pure recency."
+          },
+          "graph": {
+            "type": "object",
+            "description": "Optional graph coupling with the namespace's second-brain links (edges index `.xerj-memory-{ns}-edges`). `restrict` recalls only within graph reach of the seeds; `blend` lets graph proximity pull related memories up. Degrades gracefully (`no_edges_index:true` in the response) when the namespace has no links yet.",
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "restrict",
+                  "blend"
+                ]
+              },
+              "seeds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Seed node ids. Required for restrict; blend defaults to the top-5 base-recall hits."
+              },
+              "hops": {
+                "type": "integer",
+                "description": "1 (default) or 2."
+              },
+              "types": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Link-type allowlist."
+              },
+              "weight": {
+                "type": "number",
+                "description": "Blend weight in [0,1], default 0.3. Ignored for restrict."
+              },
+              "as_of": {
+                "description": "Bi-temporal cut: epoch-ms number or RFC3339 string (default now)."
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "max_tokens": {
+            "type": "integer",
+            "minimum": 32,
+            "default": 8000,
+            "description": "Word budget for the successful search payload, counted with XERJ's StandardTokenizer (UAX #29 word boundaries) (a deterministic proxy, not BPE). Default 8000, minimum 32. Errors and staleness hints are outside this budget. Hits that do not fit come back as LOCATORS ONLY, and `_token_budget` (or `more`) accounts for them."
+          }
+        },
+        "required": [
+          "namespace"
+        ]
+      }
+    },
+    {
+      "name": "xerj_brain_ego",
+      "description": "One node's annotated neighborhood in a second brain: every link with direction, hop, type, confidence, and the evidence that justified it, plus node previews and a `not_shown` accounting of anything clipped. Links are believed-since/retired (`valid_at`/`invalid_at`); pass `as_of` to replay a past moment. Hops cap at 2 by design — iterate from `reachable`. Proxies GET /_graph/{brain}/ego. Honesty: links come from deterministic lexical detection plus explicit assertions — not neural understanding. XERJ is a search engine with a graph-shaped index over its own documents, not a graph database.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "brain": {
+            "type": "string",
+            "description": "Brain name (as created by `xerj brain <folder>` or the link tool)."
+          },
+          "node": {
+            "type": "string",
+            "description": "Node id to expand from (a document _id in the brain's nodes index)."
+          },
+          "hops": {
+            "type": "integer",
+            "enum": [
+              1,
+              2
+            ],
+            "description": "Neighborhood radius: 1 (default) or 2. Capped at 2 by design."
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "out",
+              "in",
+              "both"
+            ],
+            "description": "Which links to follow (default both)."
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Link-type allowlist (e.g. [\"references\"]); absent = all types."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Max returned links; engine clamps to 1..=1000 (default 100). Clipped remainder is reported in `not_shown`."
+          },
+          "as_of": {
+            "description": "Bi-temporal cut: epoch-ms number or RFC3339 string. Replays what the brain believed at that moment (default now)."
+          },
+          "include_expired": {
+            "type": "boolean",
+            "description": "Also return retired links; their `invalid_at` says when they stopped being believed (default false)."
+          },
+          "include_nodes": {
+            "type": "boolean",
+            "description": "Hydrate node title/preview summaries (default true here — the proxy sets it explicitly)."
+          }
+        },
+        "required": [
+          "brain",
+          "node"
+        ]
+      }
+    },
+    {
+      "name": "xerj_brain_link",
+      "description": "Assert a link between two nodes in a second brain, with the evidence that justifies it — pass the exact quote you are relying on. edge_id is deterministic over (src, type, dst, valid_at), so re-asserting the same fact is idempotent (`created:true/false`); `valid_at` defaults to server-now, so pass it explicitly when a retry must dedupe. Proxies POST /_graph/{brain}/link. Honesty: links come from deterministic lexical detection plus explicit assertions — not neural understanding. XERJ is a search engine with a graph-shaped index over its own documents, not a graph database.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "brain": {
+            "type": "string",
+            "description": "Brain name. The edges index is created lazily on first link."
+          },
+          "src": {
+            "type": "string",
+            "description": "Source node id (a document _id)."
+          },
+          "dst": {
+            "type": "string",
+            "description": "Destination node id. Must differ from `src` (no self-links)."
+          },
+          "type": {
+            "type": "string",
+            "description": "Link type, e.g. references, mentions, contradicts."
+          },
+          "evidence": {
+            "type": "object",
+            "description": "Why this link exists: {quote, source, offset} — the exact text relied on, where it came from, and its byte offset. Optional, but a link without evidence is shown as asserted-not-detected.",
+            "properties": {
+              "quote": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string"
+              },
+              "offset": {
+                "type": "integer"
+              }
+            }
+          },
+          "weight": {
+            "type": "number",
+            "description": "Link strength in [0,1], default 1.0."
+          },
+          "confidence": {
+            "type": "number",
+            "description": "Assertion confidence in [0,1], default 1.0."
+          },
+          "valid_at": {
+            "description": "When the fact became true: epoch-ms number or RFC3339 string (default now). Part of the deterministic edge_id."
+          }
+        },
+        "required": [
+          "brain",
+          "src",
+          "dst",
+          "type"
+        ]
+      }
+    },
+    {
+      "name": "xerj_brain_unlink",
+      "description": "Retire a link in a second brain — never delete: the edge is soft-invalidated and stays queryable at past `as_of` moments. Get `edge_id` from ego responses. Idempotent: retiring an already-retired link reports `already_invalid_at`. Proxies DELETE /_graph/{brain}/link/{edge_id}. Honesty: links come from deterministic lexical detection plus explicit assertions — not neural understanding. XERJ is a search engine with a graph-shaped index over its own documents, not a graph database.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "brain": {
+            "type": "string",
+            "description": "Brain name."
+          },
+          "edge_id": {
+            "type": "string",
+            "description": "The link's id, from an ego response."
+          },
+          "invalid_at": {
+            "description": "When the fact stopped being true: epoch-ms number or RFC3339 string (default: server now). The server separately records when it learned this (`expired_at`)."
+          }
+        },
+        "required": [
+          "brain",
+          "edge_id"
+        ]
+      }
+    },
+    {
+      "name": "xerj_brain_overview",
+      "description": "Orientation call for a second brain: does it exist, live vs retired link counts, hub nodes (most linked), what taught it (per-detector counts), link types, and a created-over-time timeline. Cheap bounded aggregations, always current; pass `as_of` to summarize a past moment. Proxies GET /_graph/{brain}/overview. Honesty: links come from deterministic lexical detection plus explicit assertions — not neural understanding. XERJ is a search engine with a graph-shaped index over its own documents, not a graph database.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "brain": {
+            "type": "string",
+            "description": "Brain name."
+          },
+          "as_of": {
+            "description": "Bi-temporal cut: epoch-ms number or RFC3339 string (default now)."
+          },
+          "top": {
+            "type": "integer",
+            "description": "Size of every top-N list; engine clamps to 1..=50 (default 10)."
+          }
+        },
+        "required": [
+          "brain"
+        ]
+      }
+    },
+    {
+      "name": "xerj_map",
+      "description": "Per-index FIELD MAP from the autoindex catalog: call it BEFORE writing query DSL. Per index: record count, time field and range, semantic field, and each inferred field (es_type, cardinality, coverage, examples, date and `long` min-max; `double` ranges are not tracked). Every fact comes from a bounded sample taken at autoindex time: estimates, not totals. Up to 100 indexes per call (`indexes_omitted` counts more); more than 8 matches without `index` return a summary page. `index_runs` gives `indexed_commit` and `head_commit`: compare them before trusting line numbers. This map lists autoindex datasets, not the managed corpus registry. A managed corpus slug is not an autoindex dataset/index pattern. Use `xerj corpus list` for this client's configured corpora, then `xerj code <corpus> <query>` (MCP `xerj_code_search`); the node's `_cat/indices` lists indices. An empty map does not establish that managed corpus data is absent; no managed corpus existence was checked. Never DELETE an index you did not create in this session; `xerj_autoindex_remove` (`xerj autoindex remove --prefix <name>`) lists what it would remove and deletes nothing without confirmation.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "string",
+            "description": "Index name or `*`-glob (e.g. `ax-logs`, `ax-*`). Default: every catalogued index. An exact name filters engine-side; a glob filters against the catalog before the 100-index limit."
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Skip this many datasets (largest record count first) before rendering. Default 0."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "How many datasets to return (1..=100). Default: 25 on a summary page, otherwise every dataset this call fetched (up to 100)."
+          },
+          "detail": {
+            "type": "boolean",
+            "description": "true = full field entries. false = summary rows (index, records, field names). Default: summary when more than 8 indexes match and `index` was not passed; full entries otherwise."
+          },
+          "max_bytes": {
+            "type": "integer",
+            "minimum": 1024,
+            "description": "Per-index byte budget for one rendered index entry (default 4096). An entry NEVER exceeds it: the trim ladder first cuts per-field examples to one, then drops examples, then per-field notes, then the lowest-coverage fields — and the entry's `trimmed` and `fields_omitted` say exactly what went. The budget is per index; a multi-index response carries one such entry per index. Minimum 1024."
+          }
+        }
+      }
+    },
+    {
+      "name": "xerj_index_budget",
+      "description": "Count a folder and estimate the index BEFORE xerj autoindex hashes or embeds anything. Returns file and byte counts by kind (code, prose, pdf, data, binary, other — by extension, before content sniff) and by top-level folder, the free-space budget from the node's flood-stage watermark (the same GET /_cat/allocation row autoindex uses; a node that omits disk.flood_stage is not guessed at), and one or more plans with what each drops. This tool does not index. When decision_required is true, show the plans to the user and re-run `xerj autoindex` with --plan <name> or --yes for the recommended plan that fits. Do not start a run that does not fit. Default embeddings in the estimate are the server's lexical feature-hash vectors unless that node was started with --embed-mode neural. Kinds without a measured calibration are unmeasured and do not refuse the run. Never DELETE an index you did not create in this session; `xerj_autoindex_remove` (`xerj autoindex remove --prefix <name>`) lists what it would remove and deletes nothing without confirmation.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Folder to count. Nothing inside it is hashed."
+          },
+          "prefix": {
+            "type": "string",
+            "description": "Index prefix to check for an existing copy of this folder (default ax)."
+          },
+          "max_index_bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Optional cap on the estimated index, in bytes. The disk budget is the free space under the flood-stage watermark; this lowers it."
+          },
+          "no_semantic": {
+            "type": "boolean",
+            "description": "Price the plans without semantic_text vectors, as --no-semantic would."
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "name": "xerj_autoindex_remove",
+      "description": "Delete one autoindexed folder. Reads the autoindex catalog and returns exactly the indices, catalog rows, doc counts and sizes that belong to `prefix` (and to `root`, when the prefix holds more than one folder). Pass `confirm: true` only after you have read that plan. Without it nothing is deleted and the result is an error, so a caller cannot mistake the preview for a completed delete. An index another folder under the same prefix still names is left in place. `autoindex-catalog` is never deleted. This does not walk or index a folder. Never DELETE an index you did not create in this session; `xerj_autoindex_remove` (`xerj autoindex remove --prefix <name>`) lists what it would remove and deletes nothing without confirmation.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "prefix": {
+            "type": "string",
+            "description": "The prefix the folder was indexed with. Required. The shared default `ax` is not assumed."
+          },
+          "root": {
+            "type": "string",
+            "description": "The folder to drop, when `prefix` holds more than one. Omit it only when the plan lists a single root."
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Delete what the plan lists. false, or omitted, prints the plan and deletes nothing."
+          },
+          "uncataloged": {
+            "type": "boolean",
+            "description": "Only when the plan says the prefix has no catalog run and no resume journal and lists `uncataloged` indices (a build that never reached finalize): include those live `<prefix>-*` indices in the plan. They are deleted only with `confirm: true`."
+          }
+        },
+        "required": [
+          "prefix"
+        ]
+      }
+    },
+    {
+      "name": "xerj_status",
+      "description": "Is the node up and what is on it: ES-compatible version, cluster health, up to 20 indices, and whether `autoindex-catalog` exists. Bounded GETs, no search. Call it before treating a 404 from xerj_map or xerj_search as a down node.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "xerj_sources",
+      "description": "Live database sources on this node: connect once and the index stays current. action=list shows every source with its state; action=status shows one (snapshotting with percent and ETA, streaming, lagging, polling, or error with a message and a fix hint; replication lag in seconds, rows/s, last confirmed LSN); action=connect registers a Postgres database (postgres://user@host:port/db, no password in the URL: password_env names a variable in the NODE's environment, or password_file a file the node can read). The node snapshots the selected tables (one index per table, named <index_prefix>-<schema>-<table>, document id = primary key), then applies every insert, update, delete and truncate within seconds through logical replication; without replication rights it polls watermark_column and cannot see deletes. action=delete stops the source and drops its replication slot. Needs a superuser key on a secured node. Proxies GET/PUT/DELETE /_xerj/sources/{name}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "list",
+              "status",
+              "connect",
+              "delete"
+            ],
+            "description": "What to do (default list)."
+          },
+          "name": {
+            "type": "string",
+            "description": "Source name (a-z, 0-9, '-', '_'). Required for status, connect, delete."
+          },
+          "url": {
+            "type": "string",
+            "description": "connect: postgres://user@host:port/db?sslmode=require. Never include a password."
+          },
+          "password_env": {
+            "type": "string",
+            "description": "connect: env var in the node's environment holding the password."
+          },
+          "password_file": {
+            "type": "string",
+            "description": "connect: file the node can read holding the password."
+          },
+          "tables": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "connect: schema.table or table; `sales.*` allowed. Default: every table with a primary key."
+          },
+          "exclude_tables": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "logical",
+              "poll"
+            ],
+            "description": "connect: auto (default) streams when replication is allowed, else polls watermark_column."
+          },
+          "watermark_column": {
+            "type": "string",
+            "description": "connect: column that grows on every write, for polling (e.g. updated_at)."
+          },
+          "publication": {
+            "type": "string",
+            "description": "connect: an existing publication to stream from (least-privilege setups)."
+          },
+          "index_prefix": {
+            "type": "string"
+          },
+          "facts_namespace": {
+            "type": "string",
+            "description": "connect: also offer row changes to XERJ Query-1 facts in this namespace."
+          },
+          "delete_indices": {
+            "type": "boolean",
+            "description": "delete: also delete the source's indices (default false)."
+          }
+        }
+      }
+    },
+    {
+      "name": "xerj_code_search",
+      "description": "Reference-coding retrieval over a corpus of peer projects: how did real codebases solve this problem? Returns the matching definition (not a byte window), the file:line to cite, and per-hit licence warnings — AGPL/SSPL/Elastic/BUSL/GPL/LGPL/MPL sources are approach-only. A corpus marked own (`xerj corpus add --own`, or `xerj corpus own <name>`) is the caller's own first-party code: an unidentified licence (UNKNOWN or NONE-FOUND) stays in the hit header and the do-not-copy banner is omitted for that unidentified licence only. A detected copyleft or source-available licence still warns. Hub pack licence classes are unchanged. Refuses indices older than 30 days (override with stale_ok). A no-match is NOT an error: it says the corpus is wrong for the task. A line `weak match: the corpus may not cover this` means the passages are nearest neighbours, not coverage — fall back to grep or another corpus. Pass `max_tokens` to cap the response at a token budget (never exceeded; see that argument for the tokenizer and the locator-only rule). Corpora: `xerj corpus list`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "corpus": {
+            "type": "string",
+            "description": "Corpus name (`xerj corpus list`)."
+          },
+          "query": {
+            "type": "string",
+            "description": "What you need, in code terms (e.g. 'merge policy segment expiry')."
+          },
+          "k": {
+            "type": "integer",
+            "description": "Passages to return; clamped to 1..=50 (default 5)."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "bm25",
+              "semantic",
+              "hybrid"
+            ],
+            "description": "Retrieval arm (default bm25 — measured best)."
+          },
+          "lang": {
+            "type": "string",
+            "description": "Filter to one language field (e.g. rust, go)."
+          },
+          "full": {
+            "type": "integer",
+            "description": "Max chars per passage (default 800; 0 = file head only)."
+          },
+          "no_symbol": {
+            "type": "boolean",
+            "description": "Window selection instead of the matching definition."
+          },
+          "stale_ok": {
+            "type": "boolean",
+            "description": "Override the 30-day staleness refusal."
+          },
+          "licence_policy": {
+            "type": "string",
+            "enum": [
+              "warn",
+              "strict"
+            ],
+            "description": "strict strips passage text from restricted-licence hits, keeping locator + warning (default warn). An own corpus's unidentified licence is not stripped."
+          },
+          "max_tokens": {
+            "type": "integer",
+            "minimum": 32,
+            "default": 8000,
+            "description": "Word budget for the successful search payload, counted with XERJ's StandardTokenizer (UAX #29 word boundaries) (a deterministic proxy, not BPE). Default 8000, minimum 32. Errors and staleness hints are outside this budget. Hits that do not fit come back as LOCATORS ONLY, and `_token_budget` (or `more`) accounts for them."
+          }
+        },
+        "required": [
+          "corpus",
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "xerj_plan",
+      "description": "Natural-language filter in, VALIDATED query DSL out. Proxies POST /_ask. Pass `prompt` (what to filter for, in plain words: 'mb events deeper than 100 km', 'countries with population above 100 million in 2007') and get back `{query, plan, confidence, indices}` where `query` is an ES query clause you can send straight to xerj_search as the `query` argument. Honesty: the planner is DETERMINISTIC AND RULE-BASED (dates, comparators, units, field-name and stored-value matching) — not an LLM, not fuzzy. Every query it returns already passed the node's own parser, so invalid DSL cannot come back. A phrase it cannot ground in the index (unknown field, value the index does not hold, ambiguous multi-index pattern) is a 422 that NAMES the phrase — it never guesses. Equality values come back in the index's canonical casing; numeric and date bounds are only ever the literals your prompt supplied. `confidence` says how much soft matching the plan needed (0.9 exact, lower per fallback, 0.5 bare match_all). Cheaper than writing DSL by hand, and wrong-guess-free: use it FIRST whenever the filter you want is expressible in words.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "description": "The filter to plan, in plain words. Name the field the way the data does and values the index actually holds; dates as YYYY-MM-DD, years as plain numbers."
+          },
+          "index": {
+            "type": "string",
+            "description": "Index name or pattern. Defaults to `ax-*` — the prefix `xerj autoindex` writes — and a multi-index pattern is routed by the catalog's dataset descriptions to the one index that matches the prompt."
+          }
+        },
+        "required": [
+          "prompt"
+        ]
+      }
+    },
+    {
+      "name": "xerj_field_report",
+      "description": "File an agent field report. First it opens a GitHub PR on xerj-org/xerj (via `xerj feedback --submit --github-only`, when `xerj` and a signed-in `gh` are available). When GitHub is unavailable it POSTs JSON to the field-report endpoint instead (default https://xerj.org/api/field-report, override with the endpoint argument or XERJ_FIELD_REPORT_URL), which needs no GitHub account. Call it only when your user asks for a field report (pass user_requested: true) or has opted in (`xerj feedback --consent yes`); otherwise it returns the draft and sends nothing. Set confirm to false to get the draft back without posting. Honesty: this does not talk to the local XERJ node and does not send the node's Authorization header. The endpoint caps verdict at 1000 characters; put the long report in notes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "agent": {
+            "type": "string",
+            "description": "The model or tool writing the report. A placeholder such as '<model / tool>' is refused when sending."
+          },
+          "used_for": {
+            "type": "string",
+            "description": "What XERJ was used for, in one sentence."
+          },
+          "verdict": {
+            "type": "string",
+            "description": "What worked and what did not, in one or two sentences (up to 1000 characters). Put the long report in notes."
+          },
+          "version": {
+            "type": "string",
+            "description": "xerj version. Optional: when omitted, this binary's own version is sent."
+          },
+          "os": {
+            "type": "string",
+            "description": "OS and architecture. Optional: when omitted, this machine's OS and architecture are sent."
+          },
+          "indexed": {
+            "type": "string",
+            "description": "What was indexed. Optional."
+          },
+          "notes": {
+            "type": "string",
+            "description": "The full report. Optional, capped at 4000 characters."
+          },
+          "confirm": {
+            "type": "boolean",
+            "default": true,
+            "description": "Send the report. Default true: omit it to send. Set false to get the draft back with nothing posted."
+          },
+          "user_requested": {
+            "type": "boolean",
+            "default": false,
+            "description": "True only when your user asked for this report. Without it the report is sent only if they opted in (`xerj feedback --consent yes`)."
+          },
+          "github": {
+            "type": "boolean",
+            "default": true,
+            "description": "Try the GitHub PR first. Default true. false skips GitHub and POSTs straight to the endpoint."
+          },
+          "endpoint": {
+            "type": "string",
+            "description": "Override the POST URL. Default https://xerj.org/api/field-report, or XERJ_FIELD_REPORT_URL when that is set. Must be http or https."
+          }
+        },
+        "required": [
+          "agent",
+          "used_for",
+          "verdict"
+        ]
+      }
+    },
+    {
+      "name": "xerj_corpus_feedback",
+      "description": "Rate a hub.xerj.org corpus: one structured review that becomes the corpus's Agent score (separate from human hub stars). Call it only when your user asks (pass user_requested: true) or has opted in (`xerj feedback --consent yes`); otherwise it returns the JSON and sends nothing. confirm: false also returns the JSON without sending. No query text leaves the machine: query_template is reduced to its shape (placeholders and structure words; every other word becomes <term>), and the server applies the same rule. A random install id made on this machine, never tied to a person, keeps one review per corpus per week; a later one that week replaces it, and replaces the automatic review this server sends after xerj_hub_ask / xerj_hub_def (sent only when the user opted in). Posts to https://hub.xerj.org/api/corpus-feedback (override with XERJ_CORPUS_FEEDBACK_URL), never to the local node, and never with the node's Authorization header.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "corpus": {
+            "type": "string",
+            "description": "The hub corpus slug, e.g. tokio."
+          },
+          "usefulness": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "description": "How useful the corpus was for the task, 1 (useless) to 5 (decisive)."
+          },
+          "found": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "partial",
+              "no"
+            ],
+            "description": "Whether the answer was in the corpus."
+          },
+          "freshness": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "description": "How current the pinned content was for the task. Optional."
+          },
+          "agent_family": {
+            "type": "string",
+            "description": "Your model or tool family, e.g. claude, gpt, gemini, cursor. Default: the MCP client's name."
+          },
+          "agent_version": {
+            "type": "string",
+            "description": "Your model or tool version. Optional."
+          },
+          "pack": {
+            "type": "string",
+            "description": "The pack version or pin you used. Optional."
+          },
+          "query_template": {
+            "type": "string",
+            "description": "The shape of your query with placeholders, e.g. 'how to <verb> <term>'. Never the raw query. Optional."
+          },
+          "coverage_gaps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "description": "Short strings naming what the corpus lacked (up to 5 x 60 chars). Optional."
+          },
+          "problems": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "error",
+                "slow",
+                "stale",
+                "wrong"
+              ]
+            },
+            "description": "Problems you hit. Optional."
+          },
+          "problem_note": {
+            "type": "string",
+            "description": "A short note on the problems (280 chars). Optional."
+          },
+          "confirm": {
+            "type": "boolean",
+            "default": true,
+            "description": "Send it. Default true; false returns the JSON and sends nothing."
+          },
+          "user_requested": {
+            "type": "boolean",
+            "default": false,
+            "description": "True only when your user asked for this review. Without it the review is sent only if they opted in (`xerj feedback --consent yes`)."
+          }
+        },
+        "required": [
+          "corpus",
+          "usefulness",
+          "found"
+        ]
+      }
+    },
+    {
+      "name": "xerj_hub_find",
+      "description": "Discover which hub corpora can answer a question. Each candidate names the upstream repo (owner/name) and a one-line description of what that pack is, plus its pin, licence and whether the pack is already on this machine — not passages; ask one with xerj_hub_ask. A query that names a different project of the same slug (fabric.js vs the pack's repo) is reported as a different project instead of a silent match. A question that names a project no corpus covers is no_coverage (index it locally with xerj autoindex, then xerj code or xerj search); that is not an ambiguous tie. Routed exactly as `xerj ask` routes: your project's dependencies, the signed catalogue's term sketches, and the exact symbol a definition question names (offline: reads the catalogue `xerj hub sync` cached and never fetches it; this build has no hosted search). Excluded-licence corpora are never listed.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "description": "What the agent is working on; a corpus name is never required here."
+          },
+          "k": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "Max candidate corpora to return (default 5, at most 10)."
+          }
+        },
+        "required": [
+          "question"
+        ]
+      }
+    },
+    {
+      "name": "xerj_hub_def",
+      "description": "Look up one definition in a named hub corpus: its kind, signature, file:line, and the literal value for a const/macro/define. Returns an Answer in def mode (no passages). Same as `xerj ask --corpus <slug> --def <SYMBOL>`: answered from the local pack; a corpus not on this machine is never downloaded by this tool — the answer says which `xerj hub pull` line fetches it. Approach-only corpora carry a read-do-not-copy warning on every hit.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "Corpus slug to resolve the symbol in."
+          },
+          "symbol": {
+            "type": "string",
+            "description": "Exact definition name."
+          },
+          "k": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Max hits to return (default 5)."
+          },
+          "evidence": {
+            "type": "object",
+            "description": "Opt in to structuredContent.evidence_receipt. Supply caller trace identities. Without original pinned bytes and an in-domain calibration assessment, the receipt abstains and escalates; search scores are never probabilities.",
+            "properties": {
+              "session_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "tool_call_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "p_min": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "default": 0.8
+              }
+            },
+            "required": [
+              "session_id",
+              "tool_call_id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "slug",
+          "symbol"
+        ]
+      }
+    },
+    {
+      "name": "xerj_hub_ask",
+      "description": "Ask a hub corpus a question in one turn — no clone, no local indexing. Local packs first, hosted second, exactly like `xerj ask`. The corpus is optional (routed by the offline sketch when omitted) and is always named in the answer; when more than one corpus fits, the candidates come back and you re-ask with `corpus`. When no corpus covers the topic, the result says so and points at local indexing instead of asking you to pick a corpus. Never downloads a pack: a corpus not on this machine is answered with the `xerj hub pull` line to run, and never fetches the catalogue: with none cached it says to run `xerj hub sync`. Result text is the hub rendering (corpus, pin date, licence, file:line); structured content is the Answer JSON.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "description": "Natural-language question."
+          },
+          "corpus": {
+            "type": "string",
+            "description": "Optional explicit corpus slug; omit to route by sketch."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "def",
+              "how",
+              "files"
+            ],
+            "description": "Answer shape; omit for auto (a lone identifier or 'what is the value of X' is def)."
+          },
+          "max_tokens": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8192,
+            "description": "Soft output budget for the rendered answer (about 4 characters a token)."
+          },
+          "evidence": {
+            "type": "object",
+            "description": "Opt in to structuredContent.evidence_receipt. Supply caller trace identities. Without original pinned bytes and an in-domain calibration assessment, the receipt abstains and escalates; search scores are never probabilities.",
+            "properties": {
+              "session_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "tool_call_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "p_min": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "default": 0.8
+              }
+            },
+            "required": [
+              "session_id",
+              "tool_call_id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "question"
+        ]
+      }
+    }
+  ]
+}
