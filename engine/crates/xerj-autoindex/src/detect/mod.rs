@@ -24,6 +24,7 @@ pub mod pathcite;
 pub mod samedir;
 pub mod sequence;
 pub mod sharedterm;
+pub mod sqlref;
 pub mod supersedes;
 pub mod wikilink;
 
@@ -440,6 +441,7 @@ pub fn default_detectors() -> Vec<Box<dyn EdgeDetector>> {
         Box::new(samedir::SameDir),
         Box::new(sharedterm::SharedTerm::default()),
         Box::new(emailthread::EmailThread::default()),
+        Box::new(sqlref::SqlRef::default()),
     ]
 }
 
@@ -460,6 +462,7 @@ pub fn detector_tag_for(edge_type: &str) -> &'static str {
         // One detector, two edge types: both are facts read off the same
         // parsed message, versioned together.
         emailthread::REPLIES_TO | emailthread::ATTACHMENT_OF => emailthread::TAG,
+        sqlref::EDGE_TYPE => sqlref::TAG,
         _ => "unknown@0",
     }
 }

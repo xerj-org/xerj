@@ -26,6 +26,12 @@ const BODY_CAP: usize = 2 << 20;
 const STMT_CAP: usize = 64 << 10;
 const CODE_CHARS: usize = 400;
 const IMPL_CAP: usize = 16 << 10;
+/// Cap per-table extracted columns so very wide tables cannot explode doc count.
+const MAX_COLUMNS_PER_TABLE: usize = 200;
+/// Cap CTEs extracted from a single statement.
+const MAX_CTES_PER_STMT: usize = 200;
+/// Cap `ALTER TABLE` actions scanned in a single statement.
+const MAX_ALTER_ACTIONS_PER_STMT: usize = 200;
 /// #2877: an `INSERT`-only `.sql` file at or under this size is a seed
 /// migration (default settings, lookup rows), not a dump, wherever it lives.
 const SEED_MAX_BYTES: u64 = 256 << 10;
@@ -54,6 +60,10 @@ enum Phase {
 
 struct ScanOut {
     symbols: Vec<SqlSym>,
+    /// `(table_name, column_name)` pairs discovered in `CREATE TABLE` and
+    /// `ALTER TABLE ... ADD [COLUMN]`, used to populate both qualified and
+    /// bare column names in `defs` and `columns`.
+    columns: Vec<(String, String)>,
     saw_row_data: bool,
     /// A `COPY … FROM stdin` block was seen: bulk row data, never a seed.
     saw_copy: bool,
@@ -147,6 +157,7 @@ fn scan_sql(mut reader: impl Read) -> Result<ScanOut> {
     let mut stmt_line: usize = 1;
     let mut stmt_end_line: usize = 1;
     let mut symbols = Vec::new();
+    let mut columns = Vec::new();
     let mut saw_row_data = false;
     let mut saw_copy = false;
     let mut bytes: u64 = 0;
@@ -211,6 +222,7 @@ fn scan_sql(mut reader: impl Read) -> Result<ScanOut> {
                     stmt_line,
                     stmt_end_line,
                     &mut symbols,
+                    &mut columns,
                     &mut saw_row_data,
                     &mut ddl,
                 ) {
@@ -231,6 +243,7 @@ fn scan_sql(mut reader: impl Read) -> Result<ScanOut> {
             stmt_line,
             stmt_end_line,
             &mut symbols,
+            &mut columns,
             &mut saw_row_data,
             &mut ddl,
         )
@@ -245,6 +258,7 @@ fn scan_sql(mut reader: impl Read) -> Result<ScanOut> {
     };
     Ok(ScanOut {
         symbols,
+        columns,
         saw_row_data,
         saw_copy,
         bytes,
@@ -259,6 +273,7 @@ fn take_statement(
     line: usize,
     end_line: usize,
     symbols: &mut Vec<SqlSym>,
+    columns: &mut Vec<(String, String)>,
     saw_row_data: &mut bool,
     ddl: &mut String,
 ) -> bool {
@@ -267,29 +282,51 @@ fn take_statement(
     if trimmed.is_empty() {
         return false;
     }
+    let base_line = line_of(&text, trimmed, line);
     let head = trim_sql_noise(trimmed);
     if head.is_empty() {
         return false;
     }
     let copy = is_copy_stdin(head);
-    let insert = is_insert_values(head);
-    if copy || insert {
+    if copy {
         *saw_row_data = true;
-        return copy;
+        return true;
     }
-    if let Some((kind, name)) = match_create(head) {
+    let has_named_query = extract_named_queries(trimmed, base_line, end_line, symbols);
+    let insert = is_insert_values(head);
+    if insert && !has_named_query {
+        *saw_row_data = true;
+        return false;
+    }
+    if let Some((kind, name, after_name)) = match_create(head) {
+        let create_line = line_of(trimmed, head, base_line);
         let code = cap_chars(trimmed, CODE_CHARS);
         let impl_text = cap_bytes(trimmed, IMPL_CAP);
         symbols.push(SqlSym {
-            name,
+            name: name.clone(),
             kind,
-            line,
-            end_line: end_line.max(line),
+            line: create_line,
+            end_line: end_line.max(create_line),
             code,
             impl_text,
         });
+        if kind == "table" {
+            if trim_sql_noise(after_name).starts_with('(') {
+                extract_create_table_members(
+                    trimmed, base_line, &name, after_name, symbols, columns,
+                );
+            } else {
+                extract_view_ctes(trimmed, base_line, after_name, symbols);
+            }
+        } else if kind == "view" {
+            extract_view_ctes(trimmed, base_line, after_name, symbols);
+        }
+    } else if extract_alter_table(trimmed, base_line, end_line, head, symbols, columns) {
+        // ALTER TABLE symbol + added columns/constraints already recorded.
+    } else {
+        extract_ctes(trimmed, base_line, head, symbols);
     }
-    if is_source_stmt(head) {
+    if has_named_query || is_source_stmt(head) {
         append_ddl(ddl, trimmed);
     }
     false
@@ -304,12 +341,27 @@ fn is_insert_values(head: &str) -> bool {
 }
 
 fn is_source_stmt(head: &str) -> bool {
+    let head = skip_leading_jinja(head);
     let Some(word) = first_word(head) else {
         return false;
     };
     matches!(
         word.to_ascii_lowercase().as_str(),
-        "create" | "alter" | "drop" | "grant" | "revoke" | "comment" | "do"
+        "create"
+            | "alter"
+            | "drop"
+            | "grant"
+            | "revoke"
+            | "comment"
+            | "do"
+            | "select"
+            | "with"
+            | "update"
+            | "delete"
+            | "merge"
+            | "truncate"
+            | "refresh"
+            | "call"
     )
 }
 
@@ -395,6 +447,59 @@ fn trim_sql_noise(s: &str) -> &str {
     }
 }
 
+fn offset_in(base: &str, sub: &str) -> usize {
+    let base_ptr = base.as_ptr() as usize;
+    let sub_ptr = sub.as_ptr() as usize;
+    debug_assert!(sub_ptr >= base_ptr && sub_ptr <= base_ptr + base.len());
+    sub_ptr.saturating_sub(base_ptr).min(base.len())
+}
+
+fn line_of(base: &str, sub: &str, base_line: usize) -> usize {
+    let off = offset_in(base, sub);
+    base_line
+        + base.as_bytes()[..off]
+            .iter()
+            .filter(|&&b| b == b'\n')
+            .count()
+}
+
+fn end_line_of(base: &str, sub: &str, base_line: usize) -> usize {
+    let trimmed = sub.trim_end();
+    if trimmed.is_empty() {
+        return line_of(base, sub, base_line);
+    }
+    let start = offset_in(base, trimmed);
+    let end = (start + trimmed.len()).min(base.len());
+    base_line
+        + base.as_bytes()[..end]
+            .iter()
+            .filter(|&&b| b == b'\n')
+            .count()
+}
+
+/// Skip leading SQL comments, whitespace, and dbt/Jinja blocks (`{{ ... }}`,
+/// `{% ... %}`, `{# ... #}`) so analytics/dbt models starting with
+/// `{{ config(...) }}` still classify and extract CTEs cleanly.
+fn skip_leading_jinja(mut s: &str) -> &str {
+    loop {
+        s = trim_sql_noise(s);
+        let close = if let Some(rest) = s.strip_prefix("{{") {
+            rest.find("}}").map(|i| 2 + i + 2)
+        } else if let Some(rest) = s.strip_prefix("{%") {
+            rest.find("%}").map(|i| 2 + i + 2)
+        } else if let Some(rest) = s.strip_prefix("{#") {
+            rest.find("#}").map(|i| 2 + i + 2)
+        } else {
+            None
+        };
+        if let Some(advance) = close {
+            s = &s[advance..];
+            continue;
+        }
+        return s;
+    }
+}
+
 fn starts_with_kw(s: &str, kw: &str) -> bool {
     let s = trim_sql_noise(s);
     // `get` also rejects a prefix that ends inside a character, so a head
@@ -429,7 +534,8 @@ impl<'a> Words<'a> {
 
     fn skip_ws(&mut self) {
         let rest = &self.s[self.i..];
-        self.i += rest.len() - rest.trim_start().len();
+        let cleaned = trim_sql_noise(rest);
+        self.i += rest.len() - cleaned.len();
     }
 
     fn eat(&mut self, kw: &str) -> bool {
@@ -456,9 +562,13 @@ impl<'a> Words<'a> {
         self.skip_ws();
         &self.s[self.i..]
     }
+
+    fn advance_to(&mut self, tail: &'a str) {
+        self.i = offset_in(self.s, tail);
+    }
 }
 
-fn match_create(stmt: &str) -> Option<(&'static str, String)> {
+fn match_create(stmt: &str) -> Option<(&'static str, String, &str)> {
     let mut w = Words::new(stmt);
     if !w.eat("create") {
         return None;
@@ -478,6 +588,12 @@ fn match_create(stmt: &str) -> Option<(&'static str, String)> {
             || w.eat("constraint")
             || w.eat("global")
             || w.eat("local")
+            || w.eat("foreign")
+            || w.eat("recursive")
+            || w.eat("fulltext")
+            || w.eat("spatial")
+            || w.eat("clustered")
+            || w.eat("nonclustered")
         {
             continue;
         }
@@ -497,10 +613,16 @@ fn match_create(stmt: &str) -> Option<(&'static str, String)> {
         "trigger"
     } else if w.eat("type") {
         "type"
+    } else if w.eat("domain") {
+        "domain"
     } else if w.eat("schema") {
         "schema"
     } else if w.eat("sequence") {
         "sequence"
+    } else if w.eat("policy") {
+        "policy"
+    } else if w.eat("extension") {
+        "extension"
     } else {
         return None;
     };
@@ -515,31 +637,624 @@ fn match_create(stmt: &str) -> Option<(&'static str, String)> {
         }
         break;
     }
-    let name = parse_qualified_name(w.rest())?;
+    if kind == "schema" {
+        let _ = w.eat("authorization");
+    }
+    let name_pos = w.rest();
+    // Anonymous Postgres index: `CREATE INDEX ON tbl (col)` has no index name.
+    if kind == "index" && starts_with_unquoted_kw(name_pos, "on") {
+        return None;
+    }
+    let (name, after_name) = parse_qualified_name_rest(name_pos)?;
     if name.is_empty() || name.chars().count() > 200 {
         return None;
     }
-    Some((kind, name))
+    Some((kind, name, after_name))
 }
 
-fn parse_qualified_name(s: &str) -> Option<String> {
-    let mut rest = s.trim_start();
+fn parse_qualified_name_rest(s: &str) -> Option<(String, &str)> {
+    let mut rest = trim_sql_noise(s);
     let (name, next) = parse_ident(rest)?;
     if name.is_empty() {
         return None;
     }
     let mut last = name;
-    rest = next.trim_start();
+    rest = trim_sql_noise(next);
     while let Some(r) = rest.strip_prefix('.') {
-        rest = r.trim_start();
+        rest = trim_sql_noise(r);
         let (name, next) = parse_ident(rest)?;
         if name.is_empty() {
             return None;
         }
         last = name;
-        rest = next.trim_start();
+        rest = trim_sql_noise(next);
     }
-    Some(last)
+    Some((last, rest))
+}
+
+fn starts_with_unquoted_kw(s: &str, kw: &str) -> bool {
+    let s = trim_sql_noise(s);
+    if matches!(s.as_bytes().first(), Some(b'"' | b'`' | b'[')) {
+        return false;
+    }
+    starts_with_kw(s, kw)
+}
+
+/// If `bytes[i..]` starts a Postgres dollar-quote tag (`$$` or `$tag$`),
+/// return the tag slice (including both `$` delimiters).
+fn match_dollar_tag(bytes: &[u8], i: usize) -> Option<&[u8]> {
+    if bytes.get(i) != Some(&b'$') {
+        return None;
+    }
+    let mut j = i + 1;
+    if j < bytes.len() && bytes[j] == b'$' {
+        return Some(&bytes[i..=j]);
+    }
+    if j < bytes.len() && (bytes[j].is_ascii_alphabetic() || bytes[j] == b'_') {
+        j += 1;
+        while j < bytes.len() && (bytes[j].is_ascii_alphanumeric() || bytes[j] == b'_') {
+            j += 1;
+        }
+        if j < bytes.len() && bytes[j] == b'$' {
+            return Some(&bytes[i..=j]);
+        }
+    }
+    None
+}
+
+/// Advance past a SQL comment, quoted literal/identifier, or dollar-quoted
+/// body if one starts at `bytes[i]`. Returns `Some(next_index)` when consumed.
+fn skip_sql_atom(bytes: &[u8], i: usize) -> Option<usize> {
+    let b = *bytes.get(i)?;
+    match b {
+        b'-' if bytes.get(i + 1) == Some(&b'-') => {
+            let mut j = i + 2;
+            while j < bytes.len() && bytes[j] != b'\n' {
+                j += 1;
+            }
+            Some(j)
+        }
+        b'/' if bytes.get(i + 1) == Some(&b'*') => {
+            let mut j = i + 2;
+            let mut depth = 1usize;
+            while j + 1 < bytes.len() && depth > 0 {
+                if bytes[j] == b'/' && bytes[j + 1] == b'*' {
+                    depth += 1;
+                    j += 2;
+                } else if bytes[j] == b'*' && bytes[j + 1] == b'/' {
+                    depth -= 1;
+                    j += 2;
+                } else {
+                    j += 1;
+                }
+            }
+            Some(if depth == 0 { j } else { bytes.len() })
+        }
+        b'\'' | b'"' | b'`' => {
+            let mut j = i + 1;
+            while j < bytes.len() {
+                if bytes[j] == b {
+                    if bytes.get(j + 1) == Some(&b) {
+                        j += 2;
+                        continue;
+                    }
+                    return Some(j + 1);
+                }
+                j += 1;
+            }
+            Some(bytes.len())
+        }
+        b'$' => {
+            let tag = match_dollar_tag(bytes, i)?;
+            let mut j = i + tag.len();
+            while j + tag.len() <= bytes.len() {
+                if &bytes[j..j + tag.len()] == tag {
+                    return Some(j + tag.len());
+                }
+                j += 1;
+            }
+            Some(bytes.len())
+        }
+        _ => None,
+    }
+}
+
+/// Given `s` starting with `(`, return `(inside, rest_after_close)`. If the
+/// closing `)` was truncated by [`STMT_CAP`], returns everything after `(`.
+fn skip_balanced_paren(s: &str) -> Option<(&str, &str)> {
+    if !s.starts_with('(') {
+        return None;
+    }
+    let bytes = s.as_bytes();
+    let mut i = 1usize;
+    let mut depth = 1usize;
+    while i < bytes.len() {
+        if let Some(next) = skip_sql_atom(bytes, i) {
+            i = next;
+            continue;
+        }
+        match bytes[i] {
+            b'(' => depth += 1,
+            b')' => {
+                depth -= 1;
+                if depth == 0 {
+                    return Some((&s[1..i], &s[i + 1..]));
+                }
+            }
+            _ => {}
+        }
+        i += 1;
+    }
+    Some((&s[1..], &s[s.len()..]))
+}
+
+/// Split `s` on commas at parenthesis depth 0, ignoring commas inside SQL
+/// strings, quoted identifiers, dollar-quoted blocks, and comments.
+fn split_top_level_commas(s: &str) -> Vec<&str> {
+    let bytes = s.as_bytes();
+    let mut parts = Vec::new();
+    let mut start = 0usize;
+    let mut i = 0usize;
+    let mut depth = 0usize;
+    while i < bytes.len() {
+        if let Some(next) = skip_sql_atom(bytes, i) {
+            i = next;
+            continue;
+        }
+        match bytes[i] {
+            b'(' => depth += 1,
+            b')' => depth = depth.saturating_sub(1),
+            b',' if depth == 0 => {
+                parts.push(&s[start..i]);
+                start = i + 1;
+            }
+            _ => {}
+        }
+        i += 1;
+    }
+    parts.push(&s[start..]);
+    parts
+}
+
+fn is_table_clause_kw(s: &str) -> bool {
+    const TABLE_CLAUSE_KWS: &[&str] = &[
+        "primary",
+        "foreign",
+        "unique",
+        "check",
+        "exclude",
+        "index",
+        "key",
+        "fulltext",
+        "spatial",
+        "like",
+        "period",
+        "constraint",
+        "generated",
+        "with",
+        "select",
+        "values",
+        "cluster",
+        "distributed",
+        "partition",
+    ];
+    TABLE_CLAUSE_KWS
+        .iter()
+        .any(|kw| starts_with_unquoted_kw(s, kw))
+}
+
+fn is_alter_add_non_column_kw(s: &str) -> bool {
+    const NON_COL_KWS: &[&str] = &[
+        "constraint",
+        "primary",
+        "foreign",
+        "unique",
+        "check",
+        "exclude",
+        "index",
+        "key",
+        "fulltext",
+        "spatial",
+        "partition",
+        "period",
+        "generated",
+        "supplemental",
+    ];
+    NON_COL_KWS.iter().any(|kw| starts_with_unquoted_kw(s, kw))
+}
+
+fn extract_create_table_members(
+    full_text: &str,
+    base_line: usize,
+    table_name: &str,
+    after_name: &str,
+    symbols: &mut Vec<SqlSym>,
+    columns: &mut Vec<(String, String)>,
+) {
+    let rest = trim_sql_noise(after_name);
+    let Some((inside, _)) = skip_balanced_paren(rest) else {
+        return;
+    };
+    let mut col_count = 0usize;
+    for raw_item in split_top_level_commas(inside) {
+        let item = trim_sql_noise(raw_item).trim_end();
+        if item.is_empty() {
+            continue;
+        }
+        let item_line = line_of(full_text, item, base_line);
+        let item_end_line = end_line_of(full_text, item, base_line).max(item_line);
+        if starts_with_unquoted_kw(item, "constraint") {
+            let mut cw = Words::new(item);
+            let _ = cw.eat("constraint");
+            if let Some((cname, _)) = parse_ident(cw.rest()) {
+                if !cname.is_empty() && cname.chars().count() <= 200 {
+                    symbols.push(SqlSym {
+                        name: cname,
+                        kind: "constraint",
+                        line: item_line,
+                        end_line: item_end_line,
+                        code: cap_chars(item, CODE_CHARS),
+                        impl_text: cap_bytes(item, IMPL_CAP),
+                    });
+                }
+            }
+            continue;
+        }
+        if is_table_clause_kw(item) {
+            continue;
+        }
+        if col_count >= MAX_COLUMNS_PER_TABLE {
+            continue;
+        }
+        let Some((col, _)) = parse_ident(item) else {
+            continue;
+        };
+        if col.is_empty() || col.chars().count() > 200 {
+            continue;
+        }
+        col_count += 1;
+        columns.push((table_name.to_string(), col.clone()));
+        symbols.push(SqlSym {
+            name: format!("{table_name}.{col}"),
+            kind: "column",
+            line: item_line,
+            end_line: item_end_line,
+            code: cap_chars(item, CODE_CHARS),
+            impl_text: cap_bytes(item, IMPL_CAP),
+        });
+    }
+}
+
+fn extract_alter_table(
+    full_text: &str,
+    base_line: usize,
+    stmt_end_line: usize,
+    head: &str,
+    symbols: &mut Vec<SqlSym>,
+    columns: &mut Vec<(String, String)>,
+) -> bool {
+    let mut w = Words::new(head);
+    if !w.eat("alter") || !w.eat("table") {
+        return false;
+    }
+    loop {
+        if w.eat("if") {
+            let _ = w.eat("exists");
+            continue;
+        }
+        if w.eat("only") {
+            continue;
+        }
+        break;
+    }
+    let Some((table_name, after_name)) = parse_qualified_name_rest(w.rest()) else {
+        return false;
+    };
+    if table_name.is_empty() || table_name.chars().count() > 200 {
+        return false;
+    }
+    let alter_line = line_of(full_text, head, base_line);
+    let trimmed_head = head.trim_end();
+    symbols.push(SqlSym {
+        name: table_name.clone(),
+        kind: "alter_table",
+        line: alter_line,
+        end_line: stmt_end_line.max(alter_line),
+        code: cap_chars(trimmed_head, CODE_CHARS),
+        impl_text: cap_bytes(trimmed_head, IMPL_CAP),
+    });
+
+    for raw_act in split_top_level_commas(after_name)
+        .into_iter()
+        .take(MAX_ALTER_ACTIONS_PER_STMT)
+    {
+        let act = trim_sql_noise(raw_act).trim_end();
+        if act.is_empty() {
+            continue;
+        }
+        let mut aw = Words::new(act);
+        if !aw.eat("add") {
+            continue;
+        }
+        let act_line = line_of(full_text, act, base_line);
+        let act_end_line = end_line_of(full_text, act, base_line).max(act_line);
+        if aw.eat("constraint") {
+            if aw.eat("if") {
+                let _ = aw.eat("not");
+                let _ = aw.eat("exists");
+            }
+            if let Some((cname, _)) = parse_ident(aw.rest()) {
+                if !cname.is_empty() && cname.chars().count() <= 200 {
+                    symbols.push(SqlSym {
+                        name: cname,
+                        kind: "constraint",
+                        line: act_line,
+                        end_line: act_end_line,
+                        code: cap_chars(act, CODE_CHARS),
+                        impl_text: cap_bytes(act, IMPL_CAP),
+                    });
+                }
+            }
+            continue;
+        }
+        let explicit_col = aw.eat("column");
+        if aw.eat("if") {
+            let _ = aw.eat("not");
+            let _ = aw.eat("exists");
+        }
+        let col_rest = aw.rest();
+        if col_rest.starts_with('(') {
+            extract_create_table_members(
+                full_text,
+                base_line,
+                &table_name,
+                col_rest,
+                symbols,
+                columns,
+            );
+            continue;
+        }
+        if !explicit_col && is_alter_add_non_column_kw(col_rest) {
+            continue;
+        }
+        let Some((col, tail)) = parse_ident(col_rest) else {
+            continue;
+        };
+        if !explicit_col {
+            let tail = trim_sql_noise(tail);
+            if tail.is_empty() || tail.starts_with('(') {
+                continue;
+            }
+        }
+        if col.is_empty() || col.chars().count() > 200 {
+            continue;
+        }
+        columns.push((table_name.clone(), col.clone()));
+        symbols.push(SqlSym {
+            name: format!("{table_name}.{col}"),
+            kind: "column",
+            line: act_line,
+            end_line: act_end_line,
+            code: cap_chars(act, CODE_CHARS),
+            impl_text: cap_bytes(act, IMPL_CAP),
+        });
+    }
+    true
+}
+
+fn extract_view_ctes(
+    full_text: &str,
+    base_line: usize,
+    after_name: &str,
+    symbols: &mut Vec<SqlSym>,
+) {
+    let mut w = Words::new(after_name);
+    // Optional view column list: `CREATE VIEW v (a, b) AS ...`
+    if w.rest().starts_with('(') {
+        if let Some((_, after)) = skip_balanced_paren(w.rest()) {
+            w.advance_to(after);
+        }
+    }
+    // Optional `WITH (security_barrier = true)` storage parameters before `AS`.
+    if w.eat("with") && w.rest().starts_with('(') {
+        if let Some((_, after)) = skip_balanced_paren(w.rest()) {
+            w.advance_to(after);
+        }
+    }
+    if w.eat("as") {
+        extract_ctes(full_text, base_line, w.rest(), symbols);
+    }
+}
+
+fn extract_ctes(full_text: &str, base_line: usize, slice: &str, symbols: &mut Vec<SqlSym>) {
+    let start = skip_leading_jinja(slice);
+    let mut w = Words::new(start);
+    if !w.eat("with") {
+        return;
+    }
+    let _ = w.eat("recursive");
+    for _ in 0..MAX_CTES_PER_STMT {
+        let cte_start = w.rest();
+        let Some((cte_name, after_name)) = parse_ident(cte_start) else {
+            break;
+        };
+        if cte_name.is_empty() || cte_name.chars().count() > 200 {
+            break;
+        }
+        w.advance_to(after_name);
+        // Optional column list: `cte_name (col1, col2) AS (...)`
+        if w.rest().starts_with('(') {
+            let Some((_, after_cols)) = skip_balanced_paren(w.rest()) else {
+                break;
+            };
+            w.advance_to(after_cols);
+        }
+        if !w.eat("as") {
+            break;
+        }
+        let _ = w.eat("not");
+        let _ = w.eat("materialized");
+        let body_start = w.rest();
+        let Some((_, after_body)) = skip_balanced_paren(body_start) else {
+            break;
+        };
+        let cte_len = offset_in(cte_start, after_body);
+        let cte_slice = cte_start[..cte_len].trim_end();
+        let cte_line = line_of(full_text, cte_start, base_line);
+        let cte_end = end_line_of(full_text, cte_slice, base_line).max(cte_line);
+        symbols.push(SqlSym {
+            name: cte_name,
+            kind: "cte",
+            line: cte_line,
+            end_line: cte_end,
+            code: cap_chars(cte_slice, CODE_CHARS),
+            impl_text: cap_bytes(cte_slice, IMPL_CAP),
+        });
+        w.advance_to(after_body);
+        let next = w.rest();
+        if let Some(after_comma) = next.strip_prefix(',') {
+            w.advance_to(after_comma);
+        } else {
+            break;
+        }
+    }
+}
+
+/// Parse a `sqlc`, `HugSQL`, or `Yesql` query annotation from the body of a
+/// SQL comment (after `--` or inside `/* ... */`).
+///
+/// Supported forms:
+/// - `-- name: GetUserById :one` (`sqlc` / `Yesql` / `aiosql`)
+/// - `-- name: users-by-country` (`Yesql`, no trailing prose)
+/// - `-- :name get-user :? :1` (`HugSQL`)
+/// - `/* name: GetUserById :one */` (`sqlc` block comment)
+fn parse_query_annotation(comment_body: &str) -> Option<String> {
+    let body = comment_body.trim();
+    let (rest, is_hugsql) = if let Some(after) = body.strip_prefix(":name") {
+        if !after.starts_with(char::is_whitespace) {
+            return None;
+        }
+        (after.trim_start(), true)
+    } else if body.len() >= 5
+        && body
+            .get(..5)
+            .is_some_and(|p| p.eq_ignore_ascii_case("name:"))
+    {
+        let after = &body[5..];
+        if !after.starts_with(char::is_whitespace) {
+            return None;
+        }
+        (after.trim_start(), false)
+    } else {
+        return None;
+    };
+    let name_end = rest
+        .find(|c: char| c.is_ascii_whitespace())
+        .unwrap_or(rest.len());
+    let name = &rest[..name_end];
+    if name.is_empty() || name.chars().count() > 120 {
+        return None;
+    }
+    let first = name.as_bytes()[0];
+    if !(first.is_ascii_alphabetic() || first == b'_') {
+        return None;
+    }
+    let valid_chars = name.bytes().all(|b| {
+        b.is_ascii_alphanumeric()
+            || matches!(b, b'_' | b'-' | b'?' | b'!' | b'.')
+            || (is_hugsql && b == b'*')
+    });
+    if !valid_chars {
+        return None;
+    }
+    // Reject prose comments like `-- name: the user's full name`: anything
+    // after the query name on the same line must be empty, a `:tag` (sqlc /
+    // HugSQL), or a trailing `--` comment.
+    let trailing = rest[name_end..].trim();
+    if !trailing.is_empty() && !trailing.starts_with(':') && !trailing.starts_with("--") {
+        return None;
+    }
+    Some(name.to_string())
+}
+
+/// Extract `sqlc` / `HugSQL` / `Yesql` named query annotations from `full_text`,
+/// skipping comments that appear inside string literals. Returns `true` when
+/// at least one named query symbol was emitted.
+fn extract_named_queries(
+    full_text: &str,
+    base_line: usize,
+    stmt_end_line: usize,
+    symbols: &mut Vec<SqlSym>,
+) -> bool {
+    let bytes = full_text.as_bytes();
+    let mut hits: Vec<(usize, String)> = Vec::new();
+    let mut i = 0usize;
+    while i < bytes.len() {
+        match bytes[i] {
+            b'-' if bytes.get(i + 1) == Some(&b'-') => {
+                let start = i;
+                let mut end = i + 2;
+                while end < bytes.len() && bytes[end] != b'\n' {
+                    end += 1;
+                }
+                if let Some(name) = parse_query_annotation(&full_text[i + 2..end]) {
+                    hits.push((start, name));
+                }
+                i = end;
+            }
+            b'/' if bytes.get(i + 1) == Some(&b'*') => {
+                let start = i;
+                let next = skip_sql_atom(bytes, i).unwrap_or(bytes.len());
+                if next >= start + 4 && &bytes[next - 2..next] == b"*/" {
+                    let body = &full_text[start + 2..next - 2];
+                    if !body.contains('\n') {
+                        if let Some(name) = parse_query_annotation(body) {
+                            hits.push((start, name));
+                        }
+                    }
+                }
+                i = next;
+            }
+            b'\'' | b'"' | b'`' | b'$' => {
+                if let Some(next) = skip_sql_atom(bytes, i) {
+                    i = next;
+                    continue;
+                }
+                i += 1;
+            }
+            _ => i += 1,
+        }
+    }
+    if hits.is_empty() {
+        return false;
+    }
+    let mut emitted = false;
+    for idx in 0..hits.len() {
+        let (start, ref name) = hits[idx];
+        let end = hits
+            .get(idx + 1)
+            .map(|(o, _)| *o)
+            .unwrap_or(full_text.len());
+        let slice = full_text[start..end].trim_end();
+        // A comment with no SQL following it is not a query.
+        if trim_sql_noise(slice).is_empty() {
+            continue;
+        }
+        let q_line = line_of(full_text, slice, base_line);
+        let q_end = end_line_of(full_text, slice, base_line)
+            .min(stmt_end_line)
+            .max(q_line);
+        symbols.push(SqlSym {
+            name: name.clone(),
+            kind: "query",
+            line: q_line,
+            end_line: q_end,
+            code: cap_chars(slice, CODE_CHARS),
+            impl_text: cap_bytes(slice, IMPL_CAP),
+        });
+        emitted = true;
+    }
+    emitted
 }
 
 fn parse_ident(s: &str) -> Option<(String, &str)> {
@@ -613,12 +1328,17 @@ fn emit(logical: &Path, scan: &ScanOut, sink: Sink) -> ExtractStats {
     fields.insert("language".into(), Value::String("sql".into()));
     if !scan.symbols.is_empty() {
         let mut seen = std::collections::HashSet::new();
-        let defs: Vec<String> = scan
+        let mut defs: Vec<String> = scan
             .symbols
             .iter()
             .filter(|s| seen.insert((s.kind, s.name.as_str())))
             .map(|s| format!("{} {}", s.kind, s.name))
             .collect();
+        for (_table, col) in &scan.columns {
+            if seen.insert(("column", col.as_str())) {
+                defs.push(format!("column {col}"));
+            }
+        }
         fields.insert("defs".into(), Value::String(defs.join("\n")));
         let arr: Vec<Value> = scan
             .symbols
@@ -638,6 +1358,20 @@ fn emit(logical: &Path, scan: &ScanOut, sink: Sink) -> ExtractStats {
             "symbol_count".into(),
             Value::Number((scan.symbols.len() as u64).into()),
         );
+    }
+    if !scan.columns.is_empty() {
+        let mut seen_cols = std::collections::HashSet::new();
+        let mut col_vals = Vec::with_capacity(scan.columns.len() * 2);
+        for (table, col) in &scan.columns {
+            let qualified = format!("{table}.{col}");
+            if seen_cols.insert(qualified.clone()) {
+                col_vals.push(Value::String(qualified));
+            }
+            if seen_cols.insert(col.clone()) {
+                col_vals.push(Value::String(col.clone()));
+            }
+        }
+        fields.insert("columns".into(), Value::Array(col_vals));
     }
     fields.insert("body".into(), Value::String(scan.body.clone()));
     let line_count = scan.body.lines().count() as u64;
@@ -1043,5 +1777,359 @@ mod tests {
         ] {
             assert!(!is_migration_path(Path::new(no)), "{no}");
         }
+    }
+
+    #[test]
+    fn create_ddl_covers_all_object_kinds_and_quoted_names() {
+        let sql = "\
+CREATE TEMP TABLE \"public\".\"users\" (id bigint PRIMARY KEY, email text NOT NULL);
+CREATE UNLOGGED TABLE `orders` (id bigint);
+CREATE MATERIALIZED VIEW IF NOT EXISTS analytics.daily_rev AS SELECT 1;
+CREATE UNIQUE INDEX CONCURRENTLY IF NOT EXISTS idx_users_email ON users (email);
+CREATE INDEX ON users (id);
+CREATE OR REPLACE FUNCTION public.compute_tax(a numeric) RETURNS numeric AS $$ SELECT a; $$ LANGUAGE sql;
+CREATE OR REPLACE PROCEDURE archive_orders() LANGUAGE sql AS $$ SELECT 1; $$;
+CREATE CONSTRAINT TRIGGER trg_orders AFTER INSERT ON orders FOR EACH ROW EXECUTE FUNCTION touch();
+CREATE TYPE public.order_status AS ENUM ('open', 'closed');
+CREATE DOMAIN public.email_addr AS text CHECK (VALUE ~ '^.+@.+$');
+CREATE SCHEMA IF NOT EXISTS billing;
+CREATE SCHEMA AUTHORIZATION app_owner;
+CREATE SEQUENCE IF NOT EXISTS public.inv_seq START 100;
+CREATE POLICY \"tenant_read\" ON public.orders USING (true);
+CREATE EXTENSION IF NOT EXISTS \"uuid-ossp\";
+";
+        let dir = tempfile::tempdir().unwrap();
+        let path = write(dir.path(), "all_ddl.sql", sql);
+        let (stats, recs) = direct(&path, Path::new("schema/all_ddl.sql"));
+        assert!(stats.refusal.is_none());
+        let defs = recs
+            .iter()
+            .find_map(|r| r.fields.get("defs").and_then(|v| v.as_str()))
+            .unwrap_or("");
+        for want in [
+            "table users",
+            "table orders",
+            "view daily_rev",
+            "index idx_users_email",
+            "function compute_tax",
+            "procedure archive_orders",
+            "trigger trg_orders",
+            "type order_status",
+            "domain email_addr",
+            "schema billing",
+            "schema app_owner",
+            "sequence inv_seq",
+            "policy tenant_read",
+            "extension uuid-ossp",
+        ] {
+            assert!(defs.contains(want), "missing `{want}` in:\n{defs}");
+        }
+        assert!(
+            !defs.contains("index ON"),
+            "anonymous index must not capture ON as symbol:\n{defs}"
+        );
+    }
+
+    #[test]
+    fn create_table_extracts_columns_constraints_exact_lines_and_caps_wide_tables() {
+        let sql = "\
+-- Core users table
+CREATE TABLE \"public\".\"users\" (
+    id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    email varchar(255) NOT NULL DEFAULT 'a,b@example.com', -- comment, with comma
+    stripe_customer_id text UNIQUE,
+    total_cents numeric(12, 2) DEFAULT 0.00,
+    \"check\" boolean DEFAULT false,
+    `key` text,
+    CONSTRAINT fk_users_org FOREIGN KEY (org_id) REFERENCES orgs(id),
+    PRIMARY KEY (id),
+    UNIQUE (email),
+    CHECK (total_cents >= 0),
+    INDEX idx_email (email),
+    LIKE base_users INCLUDING ALL
+);
+";
+        let dir = tempfile::tempdir().unwrap();
+        let path = write(dir.path(), "users.sql", sql);
+        let (stats, recs) = direct(&path, Path::new("schema/users.sql"));
+        assert!(stats.refusal.is_none());
+        assert!(stats.records >= 8, "{stats:?}");
+        let file = recs.iter().find(|r| r.locator == "code").unwrap();
+        let defs = file.fields["defs"].as_str().unwrap();
+        for want in [
+            "table users",
+            "column users.id",
+            "column id",
+            "column users.email",
+            "column email",
+            "column users.stripe_customer_id",
+            "column stripe_customer_id",
+            "column users.total_cents",
+            "column users.check",
+            "column users.key",
+            "constraint fk_users_org",
+        ] {
+            assert!(defs.contains(want), "missing `{want}` in:\n{defs}");
+        }
+        for bad in [
+            "column users.PRIMARY",
+            "column users.UNIQUE",
+            "column users.CHECK",
+            "column users.INDEX",
+            "column users.LIKE",
+        ] {
+            assert!(
+                !defs.contains(bad),
+                "table constraint misparsed as column `{bad}`:\n{defs}"
+            );
+        }
+        let cols = file.fields["columns"].as_array().unwrap();
+        assert!(cols.iter().any(|v| v == "users.stripe_customer_id"));
+        assert!(cols.iter().any(|v| v == "stripe_customer_id"));
+
+        // Exact line check: `email` is on line 4, `stripe_customer_id` is on line 5.
+        let email_rec = recs
+            .iter()
+            .find(|r| r.fields.get("name").and_then(Value::as_str) == Some("users.email"))
+            .expect("users.email declaration record");
+        assert_eq!(email_rec.fields["kind"], serde_json::json!("column"));
+        assert_eq!(email_rec.fields["line"], serde_json::json!(4));
+        let stripe_rec = recs
+            .iter()
+            .find(|r| {
+                r.fields.get("name").and_then(Value::as_str) == Some("users.stripe_customer_id")
+            })
+            .expect("users.stripe_customer_id declaration record");
+        assert_eq!(stripe_rec.fields["line"], serde_json::json!(5));
+
+        // Cap check: a 250-column table caps at MAX_COLUMNS_PER_TABLE (200).
+        let mut wide = String::from("CREATE TABLE huge (\n");
+        for i in 0..250 {
+            if i > 0 {
+                wide.push_str(",\n");
+            }
+            wide.push_str(&format!("  col_{i} int"));
+        }
+        wide.push_str("\n);\n");
+        let wide_path = write(dir.path(), "wide.sql", &wide);
+        let (_, wide_recs) = direct(&wide_path, Path::new("schema/wide.sql"));
+        let col_sym_count = wide_recs
+            .iter()
+            .filter(|r| r.fields.get("kind").and_then(Value::as_str) == Some("column"))
+            .count();
+        assert_eq!(col_sym_count, MAX_COLUMNS_PER_TABLE);
+    }
+
+    #[test]
+    fn alter_table_extracts_table_added_columns_and_constraints() {
+        let sql = "\
+ALTER TABLE IF EXISTS ONLY \"public\".\"users\"
+    ADD COLUMN IF NOT EXISTS stripe_customer_id text NOT NULL,
+    ADD billing_email varchar(255) DEFAULT 'a,b@c.com',
+    ADD CONSTRAINT fk_users_org FOREIGN KEY (org_id) REFERENCES orgs(id),
+    ADD PRIMARY KEY (id),
+    ADD UNIQUE (billing_email),
+    ADD CHECK (billing_email <> ''),
+    DROP COLUMN legacy_flag;
+ALTER TABLE orders ADD COLUMN (shipped_at timestamptz, tracking_code text);
+";
+        let dir = tempfile::tempdir().unwrap();
+        let path = write(dir.path(), "002_alter_users.sql", sql);
+        let (stats, recs) = direct(&path, Path::new("migrations/002_alter_users.sql"));
+        assert!(stats.refusal.is_none());
+        let file = recs.iter().find(|r| r.locator == "code").unwrap();
+        let defs = file.fields["defs"].as_str().unwrap();
+        for want in [
+            "alter_table users",
+            "column users.stripe_customer_id",
+            "column stripe_customer_id",
+            "column users.billing_email",
+            "column billing_email",
+            "constraint fk_users_org",
+            "alter_table orders",
+            "column orders.shipped_at",
+            "column orders.tracking_code",
+        ] {
+            assert!(defs.contains(want), "missing `{want}` in:\n{defs}");
+        }
+        for bad in [
+            "column users.PRIMARY",
+            "column users.UNIQUE",
+            "column users.CHECK",
+            "column users.legacy_flag",
+        ] {
+            assert!(!defs.contains(bad), "unexpected `{bad}` in:\n{defs}");
+        }
+        let stripe = recs
+            .iter()
+            .find(|r| {
+                r.fields.get("name").and_then(Value::as_str) == Some("users.stripe_customer_id")
+            })
+            .unwrap();
+        assert_eq!(stripe.fields["line"], serde_json::json!(2));
+        let fk = recs
+            .iter()
+            .find(|r| r.fields.get("name").and_then(Value::as_str) == Some("fk_users_org"))
+            .unwrap();
+        assert_eq!(fk.fields["kind"], serde_json::json!("constraint"));
+        assert_eq!(fk.fields["line"], serde_json::json!(4));
+    }
+
+    #[test]
+    fn ctes_and_dbt_models_extract_chained_recursive_and_view_ctes() {
+        let dbt_sql = "\
+{{ config(materialized='table') }}
+{# daily revenue rollup #}
+WITH
+  raw_orders AS (
+    SELECT * FROM {{ ref('stg_orders') }}
+  ),
+  paid_orders (order_id, amount) AS MATERIALIZED (
+    SELECT id, amount FROM raw_orders WHERE status = 'paid'
+  ),
+  totals AS NOT MATERIALIZED (
+    SELECT SUM(amount) AS revenue FROM paid_orders
+  )
+SELECT * FROM totals;
+";
+        let dir = tempfile::tempdir().unwrap();
+        let path = write(dir.path(), "fct_revenue.sql", dbt_sql);
+        let (stats, recs) = indexed(&path);
+        assert!(stats.refusal.is_none());
+        let file = recs.iter().find(|r| r.locator == "code").unwrap();
+        assert_eq!(file.fields["language"], serde_json::json!("sql"));
+        let defs = file.fields["defs"].as_str().unwrap();
+        for want in ["cte raw_orders", "cte paid_orders", "cte totals"] {
+            assert!(defs.contains(want), "missing `{want}` in:\n{defs}");
+        }
+        let raw_rec = recs
+            .iter()
+            .find(|r| r.fields.get("name").and_then(Value::as_str) == Some("raw_orders"))
+            .unwrap();
+        assert_eq!(raw_rec.fields["line"], serde_json::json!(4));
+        let paid_rec = recs
+            .iter()
+            .find(|r| r.fields.get("name").and_then(Value::as_str) == Some("paid_orders"))
+            .unwrap();
+        assert_eq!(paid_rec.fields["line"], serde_json::json!(7));
+
+        // Recursive CTE + CTE inside CREATE VIEW + non-CTE WITH clause must not false-positive.
+        let rec_sql = "\
+WITH RECURSIVE org_tree AS (
+    SELECT id, parent_id FROM orgs WHERE parent_id IS NULL
+    UNION ALL
+    SELECT o.id, o.parent_id FROM orgs o JOIN org_tree t ON o.parent_id = t.id
+)
+SELECT * FROM org_tree;
+
+CREATE OR REPLACE VIEW v_summary AS
+WITH base_rows AS (SELECT 1 AS x)
+SELECT * FROM base_rows;
+
+CREATE TABLE tz_test (ts timestamp WITH TIME ZONE);
+";
+        let path2 = write(dir.path(), "recursive.sql", rec_sql);
+        let (_, recs2) = direct(&path2, Path::new("queries/recursive.sql"));
+        let defs2 = recs2.iter().find(|r| r.locator == "code").unwrap().fields["defs"]
+            .as_str()
+            .unwrap();
+        assert!(defs2.contains("cte org_tree"), "{defs2}");
+        assert!(defs2.contains("view v_summary"), "{defs2}");
+        assert!(defs2.contains("cte base_rows"), "{defs2}");
+        assert!(!defs2.contains("cte TIME"), "{defs2}");
+    }
+
+    #[test]
+    fn sqlc_hugsql_and_yesql_named_queries_emit_query_symbols() {
+        let sql = "\
+-- Queries for user management.
+
+-- name: GetUserById :one
+SELECT id, email FROM users WHERE id = $1;
+
+-- name: CreateUser :one
+INSERT INTO users (email, name)
+VALUES ($1, $2)
+RETURNING id, email;
+
+/* name: DeleteUser :exec */
+DELETE FROM users WHERE id = $1;
+
+-- name: users-by-country
+SELECT id FROM users WHERE country = :country;
+
+-- name: the user's display name is optional
+SELECT '-- name: NotAQuery :one' AS lit;
+";
+        let dir = tempfile::tempdir().unwrap();
+        let path = write(dir.path(), "users_queries.sql", sql);
+        let (stats, recs) = direct(&path, Path::new("queries/users_queries.sql"));
+        assert!(stats.refusal.is_none());
+        let defs = recs.iter().find(|r| r.locator == "code").unwrap().fields["defs"]
+            .as_str()
+            .unwrap();
+        for want in [
+            "query GetUserById",
+            "query CreateUser",
+            "query DeleteUser",
+            "query users-by-country",
+        ] {
+            assert!(defs.contains(want), "missing `{want}` in:\n{defs}");
+        }
+        assert!(
+            !defs.contains("query the"),
+            "prose comment false-matched:\n{defs}"
+        );
+        assert!(
+            !defs.contains("NotAQuery"),
+            "string literal false-matched:\n{defs}"
+        );
+
+        let get_rec = recs
+            .iter()
+            .find(|r| r.fields.get("name").and_then(Value::as_str) == Some("GetUserById"))
+            .unwrap();
+        assert_eq!(get_rec.fields["kind"], serde_json::json!("query"));
+        assert_eq!(get_rec.fields["line"], serde_json::json!(3));
+
+        // HugSQL multi-query file without semicolons.
+        let hug = "\
+-- :name get-user :? :1
+SELECT * FROM users WHERE id = :id
+
+-- :name create-user! :! :n
+INSERT INTO users (email) VALUES (:email)
+";
+        let hug_path = write(dir.path(), "hug.sql", hug);
+        let (_, hug_recs) = direct(&hug_path, Path::new("queries/hug.sql"));
+        let hug_defs = hug_recs
+            .iter()
+            .find(|r| r.locator == "code")
+            .unwrap()
+            .fields["defs"]
+            .as_str()
+            .unwrap();
+        assert!(hug_defs.contains("query get-user"), "{hug_defs}");
+        assert!(hug_defs.contains("query create-user!"), "{hug_defs}");
+        let create_hug = hug_recs
+            .iter()
+            .find(|r| r.fields.get("name").and_then(Value::as_str) == Some("create-user!"))
+            .unwrap();
+        assert_eq!(create_hug.fields["line"], serde_json::json!(4));
+    }
+
+    #[test]
+    fn pg_dump_header_select_with_copy_only_stays_refused() {
+        let sql = "SET statement_timeout = 0;\n\
+                   SELECT pg_catalog.set_config('search_path', '', false);\n\
+                   COPY users (id, email) FROM stdin;\n\
+                   1\tann@example.com\n\
+                   \\.\n";
+        let dir = tempfile::tempdir().unwrap();
+        let path = write(dir.path(), "pgdump_data_only.sql", sql);
+        let (stats, recs) = indexed(&path);
+        assert_eq!(stats.records, 0);
+        assert!(recs.is_empty());
+        assert_eq!(stats.refusal.as_deref(), Some(DATA_ONLY_DUMP_REASON));
     }
 }
