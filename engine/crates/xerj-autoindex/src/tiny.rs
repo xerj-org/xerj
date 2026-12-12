@@ -343,15 +343,53 @@ fn lang_globs(lang: &str) -> &'static [&'static str] {
         "go" => &["*.go"],
         "java" => &["*.java"],
         "c" => &["*.c", "*.h"],
-        "cpp" => &["*.cc", "*.cpp", "*.cxx", "*.hpp", "*.hh", "*.hxx", "*.h"],
+        "cpp" => &[
+            "*.cc", "*.cpp", "*.cxx", "*.hpp", "*.hh", "*.hxx", "*.h", "*.cu", "*.cuh",
+        ],
         "csharp" => &["*.cs"],
         "ruby" => &["*.rb"],
         "php" => &["*.php"],
         "kotlin" => &["*.kt", "*.kts"],
         "swift" => &["*.swift"],
         "scala" => &["*.scala"],
-        "shell" => &["*.sh", "*.bash", "*.zsh"],
-        "sql" => &["*.sql"],
+        "bash" | "shell" => &["*.sh", "*.bash", "*.zsh"],
+        "sql" => &["*.sql", "*.pgsql", "*.psql", "*.plsql", "*.tsql", "*.ddl"],
+        "proto" => &["*.proto"],
+        "graphql" => &["*.graphql", "*.gql"],
+        "prisma" => &["*.prisma"],
+        "hcl" => &["*.tf", "*.tfvars", "*.hcl"],
+        "dockerfile" => &[
+            "Dockerfile",
+            "Dockerfile.*",
+            "*.dockerfile",
+            "Containerfile",
+            "Containerfile.*",
+        ],
+        "makefile" => &[
+            "Makefile",
+            "GNUmakefile",
+            "*.mk",
+            "Justfile",
+            "justfile",
+            "*.just",
+        ],
+        "cmake" => &["CMakeLists.txt", "*.cmake"],
+        "starlark" => &[
+            "BUILD",
+            "BUILD.bazel",
+            "WORKSPACE",
+            "WORKSPACE.bazel",
+            "*.bzl",
+        ],
+        "css" => &["*.css", "*.scss", "*.sass", "*.less"],
+        "wgsl" => &["*.wgsl"],
+        "glsl" => &["*.glsl", "*.vert", "*.frag", "*.comp"],
+        "rego" => &["*.rego"],
+        "cue" => &["*.cue"],
+        "vue" => &["*.vue"],
+        "svelte" => &["*.svelte"],
+        "astro" => &["*.astro"],
+        "mdx" => &["*.mdx"],
         _ => &[],
     }
 }
@@ -363,12 +401,15 @@ fn disk_definitions(
     kind: Option<&str>,
     lang: Option<&str>,
 ) -> Vec<(String, usize, String)> {
-    let mut globs: Vec<String> = DEF_DISK_EXCLUDES.iter().map(|g| (*g).to_string()).collect();
-    if let Some(l) = lang {
-        for g in lang_globs(l) {
-            globs.push((*g).to_string());
-        }
-    }
+    let lang_specific: &[&str] = lang.map(lang_globs).unwrap_or(&[]);
+    // When `--lang` resolves to explicit file globs (e.g. `CMakeLists.txt`),
+    // use those whitelist globs directly so `!*.txt` in `DEF_DISK_EXCLUDES`
+    // does not suppress `CMakeLists.txt`.
+    let globs: Vec<String> = if !lang_specific.is_empty() {
+        lang_specific.iter().map(|g| (*g).to_string()).collect()
+    } else {
+        DEF_DISK_EXCLUDES.iter().map(|g| (*g).to_string()).collect()
+    };
     let spec = Spec {
         patterns: vec![declaration_regex_for_kind(name, kind)],
         paths: paths.to_vec(),
@@ -663,5 +704,45 @@ mod tests {
         assert!(text.contains("neural index"), "{text}");
         let (tight, n) = render_find(&resp, "ef floor", 8, 60);
         assert_eq!(n, 1, "{tight}");
+    }
+
+    #[test]
+    fn lang_globs_cover_sql_idl_iac_build_frontend_and_shader_formats() {
+        for (lang, required) in [
+            ("sql", "*.sql"),
+            ("pgsql", "*.pgsql"),
+            ("ddl", "*.ddl"),
+            ("proto", "*.proto"),
+            ("protobuf", "*.proto"),
+            ("graphql", "*.graphql"),
+            ("gql", "*.gql"),
+            ("prisma", "*.prisma"),
+            ("tf", "*.tf"),
+            ("terraform", "*.hcl"),
+            ("astro", "*.astro"),
+            ("mdx", "*.mdx"),
+            ("zsh", "*.zsh"),
+            ("cu", "*.cu"),
+            ("cuh", "*.cuh"),
+            ("wgsl", "*.wgsl"),
+            ("glsl", "*.glsl"),
+            ("rego", "*.rego"),
+            ("cue", "*.cue"),
+            ("dockerfile", "*.dockerfile"),
+            ("docker", "Dockerfile"),
+            ("makefile", "Makefile"),
+            ("make", "*.mk"),
+            ("just", "Justfile"),
+            ("cmake", "CMakeLists.txt"),
+            ("cmake", "*.cmake"),
+            ("bazel", "BUILD"),
+            ("bzl", "*.bzl"),
+        ] {
+            let globs = lang_globs(lang);
+            assert!(
+                globs.contains(&required),
+                "lang_globs({lang:?}) missing {required:?}: {globs:?}"
+            );
+        }
     }
 }

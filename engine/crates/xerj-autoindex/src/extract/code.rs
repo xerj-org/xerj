@@ -92,10 +92,11 @@ pub fn is_code_ext(ext: &str) -> bool {
 /// extensions here fails `grammar_exts_match_the_registry`.
 const GRAMMAR_EXTS: &[&str] = &[
     "py", "pyi", "js", "jsx", "mjs", "cjs", "ts", "mts", "cts", "tsx", "rs", "go", "java", "c",
-    "h", "cpp", "cc", "cxx", "hpp", "hh", "hxx", "rb", "php", "cs", "sh", "bash", "kt", "kts",
-    "swift", "scala", "sc", "dart", "lua", "luau", "pl", "pm", "r", "jl", "hs", "ex", "exs", "erl",
-    "hrl", "ml", "mli", "zig", "m", "mm", "groovy", "gradle", "ps1", "psm1", "psd1", "fs", "fsx",
-    "nix", "f90", "f95", "f03", "sol", "clj", "cljs", "cljc", "scm", "ss", "sld", "sps",
+    "h", "cpp", "cc", "cxx", "hpp", "hh", "hxx", "cu", "cuh", "rb", "php", "cs", "sh", "bash",
+    "zsh", "kt", "kts", "swift", "scala", "sc", "dart", "lua", "luau", "pl", "pm", "r", "jl", "hs",
+    "ex", "exs", "erl", "hrl", "ml", "mli", "zig", "m", "mm", "groovy", "gradle", "ps1", "psm1",
+    "psd1", "fs", "fsx", "nix", "f90", "f95", "f03", "sol", "clj", "cljs", "cljc", "scm", "ss",
+    "sld", "sps",
 ];
 
 /// A language with no registered tree-sitter grammar whose definitions are
@@ -122,10 +123,137 @@ const LINE_LANGS: &[LineLang] = &[
         exts: &["gd"],
         scan: super::code_regex::gdscript_symbols,
     },
+    LineLang {
+        name: "proto",
+        exts: &["proto"],
+        scan: super::code_regex::proto_symbols,
+    },
+    LineLang {
+        name: "graphql",
+        exts: &["graphql", "gql"],
+        scan: super::code_regex::graphql_symbols,
+    },
+    LineLang {
+        name: "prisma",
+        exts: &["prisma"],
+        scan: super::code_regex::prisma_symbols,
+    },
+    LineLang {
+        name: "hcl",
+        exts: &["tf", "tfvars", "hcl"],
+        scan: super::code_regex::hcl_symbols,
+    },
+    LineLang {
+        name: "dockerfile",
+        exts: &["dockerfile"],
+        scan: super::code_regex::dockerfile_symbols,
+    },
+    LineLang {
+        name: "makefile",
+        exts: &["mk", "just"],
+        scan: super::code_regex::makefile_symbols,
+    },
+    LineLang {
+        name: "cmake",
+        exts: &["cmake"],
+        scan: super::code_regex::cmake_symbols,
+    },
+    LineLang {
+        name: "starlark",
+        exts: &["bzl"],
+        scan: super::code_regex::starlark_symbols,
+    },
+    LineLang {
+        name: "css",
+        exts: &["css", "scss", "sass", "less"],
+        scan: super::code_regex::css_symbols,
+    },
+    LineLang {
+        name: "wgsl",
+        exts: &["wgsl"],
+        scan: super::code_regex::wgsl_symbols,
+    },
+    LineLang {
+        name: "glsl",
+        exts: &["glsl", "vert", "frag", "comp"],
+        scan: super::code_regex::glsl_symbols,
+    },
+    LineLang {
+        name: "rego",
+        exts: &["rego"],
+        scan: super::code_regex::rego_symbols,
+    },
+    LineLang {
+        name: "cue",
+        exts: &["cue"],
+        scan: super::code_regex::cue_symbols,
+    },
 ];
 
 fn line_lang(ext: &str) -> Option<&'static LineLang> {
     LINE_LANGS.iter().find(|l| l.exts.contains(&ext))
+}
+
+fn line_lang_by_name(name: &str) -> Option<&'static LineLang> {
+    LINE_LANGS.iter().find(|l| l.name == name)
+}
+
+/// Extensionless and prefix-named build/container files recognized as code
+/// (`Dockerfile`, `Dockerfile.*`, `Containerfile`, `Makefile`, `GNUmakefile`,
+/// `Justfile`, `justfile`, `CMakeLists.txt`, `BUILD`, `BUILD.bazel`,
+/// `WORKSPACE`, `WORKSPACE.bazel`).
+fn line_lang_for_filename(path: &Path) -> Option<&'static LineLang> {
+    let name = path.file_name()?.to_str()?;
+    let lower = name.to_ascii_lowercase();
+    if lower == "dockerfile"
+        || lower == "containerfile"
+        || lower.starts_with("dockerfile.")
+        || lower.starts_with("containerfile.")
+    {
+        return line_lang_by_name("dockerfile");
+    }
+    if matches!(name, "Makefile" | "GNUmakefile" | "Justfile" | "justfile") || lower == "makefile" {
+        return line_lang_by_name("makefile");
+    }
+    if name.eq_ignore_ascii_case("CMakeLists.txt") {
+        return line_lang_by_name("cmake");
+    }
+    if matches!(
+        name,
+        "BUILD" | "BUILD.bazel" | "WORKSPACE" | "WORKSPACE.bazel"
+    ) {
+        return line_lang_by_name("starlark");
+    }
+    None
+}
+
+/// Does this file path name a code file — either by extension or by a known
+/// extensionless/prefix filename (`Dockerfile`, `Makefile`, `Justfile`,
+/// `CMakeLists.txt`, `BUILD`, `WORKSPACE`, …)? Reads static tables only.
+pub fn is_code_filename(path: &Path) -> bool {
+    if line_lang_for_filename(path).is_some() {
+        return true;
+    }
+    path.extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| is_code_ext(e) || is_component_ext(e))
+}
+
+/// The language name `path` is extracted as, handling both extensionless /
+/// prefix filenames (`Dockerfile`, `Makefile`, `CMakeLists.txt`, `BUILD`, …),
+/// component formats (`.vue`, `.svelte`, `.astro`, `.mdx`), and extensions.
+pub fn language_for_path(path: &Path, text: &str) -> Option<&'static str> {
+    if let Some(line) = line_lang_for_filename(path) {
+        return Some(line.name);
+    }
+    let ext = path.extension().and_then(|e| e.to_str())?;
+    match ext.to_ascii_lowercase().as_str() {
+        "vue" => Some("vue"),
+        "svelte" => Some("svelte"),
+        "astro" => Some("astro"),
+        "mdx" => Some("mdx"),
+        _ => language_for(ext, text),
+    }
 }
 
 fn line_symbols(lang: &LineLang, text: &str) -> Vec<Symbol> {
@@ -165,12 +293,16 @@ pub fn language_for(ext: &str, text: &str) -> Option<&'static str> {
     }
 }
 
-/// #2732: Vue and Svelte single-file components. No grammar claims the whole
-/// file — markup, script and style in one — so it is not a registry row; its
-/// `<script>` blocks are parsed with the JS/TS grammar instead
-/// ([`component_script`]) and the file keeps its own `language`.
+/// #2732: Vue, Svelte, Astro and MDX component/document files. No grammar
+/// claims the whole file — markup/markdown, script/frontmatter and style in
+/// one — so they are not registry rows; their script/frontmatter/export blocks
+/// are parsed with the JS/TS/TSX grammar instead ([`component_script_for_ext`])
+/// and the file keeps its own `language`.
 pub fn is_component_ext(ext: &str) -> bool {
-    matches!(ext.to_ascii_lowercase().as_str(), "vue" | "svelte")
+    matches!(
+        ext.to_ascii_lowercase().as_str(),
+        "vue" | "svelte" | "astro" | "mdx"
+    )
 }
 
 /// The component with everything outside its `<script>` blocks blanked to
@@ -216,6 +348,203 @@ fn component_script(text: &str) -> (String, &'static str) {
     (String::from_utf8(masked).unwrap_or_default(), grammar)
 }
 
+/// Astro (`.astro`): keep TypeScript frontmatter between leading `---` ... `---`
+/// fences (plus any `<script>` blocks in the template), blanking markup/styles
+/// to spaces while preserving every line offset.
+fn astro_script(text: &str) -> (String, &'static str) {
+    let mut keep = vec![false; text.len()];
+    let mut pos = 0usize;
+    let mut state = 0u8; // 0 = before open fence, 1 = inside frontmatter, 2 = after frontmatter
+    let mut after_frontmatter = 0usize;
+    for chunk in text.split_inclusive('\n') {
+        let line_no_nl = chunk.trim_end_matches(['\r', '\n']);
+        let trimmed = line_no_nl.trim_start_matches('\u{feff}').trim();
+        match state {
+            0 => {
+                if trimmed == "---" {
+                    state = 1;
+                } else if !trimmed.is_empty() {
+                    state = 2;
+                    after_frontmatter = pos;
+                }
+            }
+            1 => {
+                if trimmed == "---" {
+                    state = 2;
+                    after_frontmatter = pos + chunk.len();
+                } else {
+                    keep[pos..pos + line_no_nl.len()]
+                        .iter_mut()
+                        .for_each(|k| *k = true);
+                }
+            }
+            _ => {}
+        }
+        pos += chunk.len();
+    }
+    if state == 2 && after_frontmatter < text.len() {
+        let lower = text.to_ascii_lowercase();
+        let mut from = after_frontmatter;
+        while let Some(open) = lower[from..].find("<script").map(|i| from + i) {
+            let Some(tag_end) = lower[open..].find('>').map(|i| open + i + 1) else {
+                break;
+            };
+            let close = lower[tag_end..]
+                .find("</script")
+                .map_or(text.len(), |i| tag_end + i);
+            keep[tag_end..close].iter_mut().for_each(|k| *k = true);
+            from = close;
+        }
+    }
+    let masked: Vec<u8> = text
+        .bytes()
+        .zip(&keep)
+        .map(|(b, &k)| if k || b == b'\n' { b } else { b' ' })
+        .collect();
+    (String::from_utf8(masked).unwrap_or_default(), "typescript")
+}
+
+/// Update `(brace, paren, bracket)` nesting depths across one JS/TS/TSX line,
+/// ignoring string literals and `//` line comments.
+fn update_js_delims(line: &str, brace: &mut i32, paren: &mut i32, bracket: &mut i32) {
+    let mut in_quote: Option<char> = None;
+    let mut chars = line.chars().peekable();
+    while let Some(c) = chars.next() {
+        if let Some(q) = in_quote {
+            if c == '\\' {
+                chars.next();
+            } else if c == q {
+                in_quote = None;
+            }
+            continue;
+        }
+        if c == '/' && chars.peek() == Some(&'/') {
+            break;
+        }
+        match c {
+            '"' | '\'' | '`' => in_quote = Some(c),
+            '{' => *brace += 1,
+            '}' => *brace -= 1,
+            '(' => *paren += 1,
+            ')' => *paren -= 1,
+            '[' => *bracket += 1,
+            ']' => *bracket -= 1,
+            _ => {}
+        }
+    }
+}
+
+/// MDX (`.mdx`): keep top-level ESM `import` / `export` blocks while blanking
+/// Markdown prose, YAML frontmatter and fenced code blocks to spaces, keeping
+/// every line number exact.
+fn mdx_script(text: &str) -> (String, &'static str) {
+    let mut keep = vec![false; text.len()];
+    let mut pos = 0usize;
+    let mut in_frontmatter = false;
+    let mut first_line = true;
+    let mut fence: Option<(char, usize)> = None;
+    let mut in_stmt = false;
+    let mut brace = 0i32;
+    let mut paren = 0i32;
+    let mut bracket = 0i32;
+
+    for chunk in text.split_inclusive('\n') {
+        let line_no_nl = chunk.trim_end_matches(['\r', '\n']);
+        let trimmed = line_no_nl.trim_start_matches('\u{feff}').trim();
+        if first_line {
+            first_line = false;
+            if trimmed == "---" {
+                in_frontmatter = true;
+                pos += chunk.len();
+                continue;
+            }
+        }
+        if in_frontmatter {
+            if trimmed == "---" || trimmed == "..." {
+                in_frontmatter = false;
+            }
+            pos += chunk.len();
+            continue;
+        }
+        let leading_spaces = line_no_nl.bytes().take_while(|&b| b == b' ').count();
+        if let Some((fch, flen)) = fence {
+            if leading_spaces <= 3 {
+                let run = trimmed.chars().take_while(|&c| c == fch).count();
+                if run >= flen && trimmed[run..].trim().is_empty() {
+                    fence = None;
+                }
+            }
+            pos += chunk.len();
+            continue;
+        }
+        if !in_stmt && leading_spaces <= 3 {
+            let fch = trimmed.chars().next();
+            if matches!(fch, Some('`' | '~')) {
+                let c = fch.unwrap();
+                let run = trimmed.chars().take_while(|&x| x == c).count();
+                if run >= 3 {
+                    fence = Some((c, run));
+                    pos += chunk.len();
+                    continue;
+                }
+            }
+        }
+        if !in_stmt && !line_no_nl.starts_with([' ', '\t']) {
+            let is_import = line_no_nl
+                .strip_prefix("import")
+                .is_some_and(|r| r.starts_with([' ', '\t', '{', '*', '"', '\'']));
+            let is_export = line_no_nl
+                .strip_prefix("export")
+                .is_some_and(|r| r.starts_with([' ', '\t', '{']));
+            if is_import || is_export {
+                in_stmt = true;
+                brace = 0;
+                paren = 0;
+                bracket = 0;
+            }
+        }
+        if in_stmt {
+            keep[pos..pos + line_no_nl.len()]
+                .iter_mut()
+                .for_each(|k| *k = true);
+            update_js_delims(line_no_nl, &mut brace, &mut paren, &mut bracket);
+            let code_trimmed = line_no_nl
+                .split("//")
+                .next()
+                .unwrap_or(line_no_nl)
+                .trim_end();
+            let continues = brace > 0
+                || paren > 0
+                || bracket > 0
+                || code_trimmed.ends_with(['=', ',', '(', '{', '[', '+', '\\'])
+                || code_trimmed.ends_with("=>")
+                || code_trimmed.ends_with("&&")
+                || code_trimmed.ends_with("||");
+            if !continues {
+                in_stmt = false;
+                brace = 0;
+                paren = 0;
+                bracket = 0;
+            }
+        }
+        pos += chunk.len();
+    }
+    let masked: Vec<u8> = text
+        .bytes()
+        .zip(&keep)
+        .map(|(b, &k)| if k || b == b'\n' { b } else { b' ' })
+        .collect();
+    (String::from_utf8(masked).unwrap_or_default(), "tsx")
+}
+
+fn component_script_for_ext(ext: &str, text: &str) -> (String, &'static str) {
+    match ext.to_ascii_lowercase().as_str() {
+        "astro" => astro_script(text),
+        "mdx" => mdx_script(text),
+        _ => component_script(text),
+    }
+}
+
 /// #2205: the `language` a code record carries is the registry row's NAME
 /// (`javascript`, `typescript`, `python` …), so `--lang js` matched nothing
 /// and `xerj code` answered "No passage". Resolve what a user types — a
@@ -235,6 +564,19 @@ pub fn canonical_language(input: &str) -> Option<&'static str> {
                 .find(|l| l.name == wanted)
                 .or_else(|| line_lang(&wanted))
                 .map(|l| l.name)
+        })
+        .or(match wanted.as_str() {
+            "sql" | "pgsql" | "psql" | "plsql" | "tsql" | "ddl" => Some("sql"),
+            "protobuf" => Some("proto"),
+            "terraform" => Some("hcl"),
+            "docker" | "containerfile" => Some("dockerfile"),
+            "make" | "justfile" | "gnumakefile" => Some("makefile"),
+            "bazel" => Some("starlark"),
+            "vue" => Some("vue"),
+            "svelte" => Some("svelte"),
+            "astro" => Some("astro"),
+            "mdx" => Some("mdx"),
+            _ => None,
         })
 }
 
@@ -378,7 +720,7 @@ fn rows() -> Vec<LangDef> {
         def("c", &["c", "h"], tree_sitter_c::LANGUAGE.into(), C_Q),
         def(
             "cpp",
-            &["cpp", "cc", "cxx", "hpp", "hh", "hxx"],
+            &["cpp", "cc", "cxx", "hpp", "hh", "hxx", "cu", "cuh"],
             tree_sitter_cpp::LANGUAGE.into(),
             CPP_Q,
         ),
@@ -392,7 +734,7 @@ fn rows() -> Vec<LangDef> {
         ),
         def(
             "bash",
-            &["sh", "bash"],
+            &["sh", "bash", "zsh"],
             tree_sitter_bash::LANGUAGE.into(),
             BASH_Q,
         ),
@@ -575,6 +917,17 @@ pub fn extract(path: &Path, sn: &crate::sniff::Sniffed, sink: Sink) -> Result<Ex
     if crate::sniff::is_sql_filename(named) {
         return super::sqlsrc::extract(path, named, sn.gzip, sink);
     }
+    if let Some(line) = line_lang_for_filename(named) {
+        let Some(bytes) = super::read_whole(path, false, CODE_CAP)? else {
+            stats.junk += 1;
+            stats.refusal = Some(code_cap_refusal(path));
+            return Ok(stats);
+        };
+        let (text, _) = crate::sniff::decode_text(&bytes);
+        let symbols = line_symbols(line, &text);
+        emit_code_doc(named, line.name, &text, &symbols, &mut stats, sink);
+        return Ok(stats);
+    }
     if is_component_ext(&ext) {
         let Some(bytes) = super::read_whole(path, false, CODE_CAP)? else {
             stats.junk += 1;
@@ -582,7 +935,7 @@ pub fn extract(path: &Path, sn: &crate::sniff::Sniffed, sink: Sink) -> Result<Ex
             return Ok(stats);
         };
         let (text, _) = crate::sniff::decode_text(&bytes);
-        let (script, grammar) = component_script(&text);
+        let (script, grammar) = component_script_for_ext(&ext, &text);
         let symbols = registry()
             .iter()
             .find(|d| d.name == grammar)
@@ -1456,6 +1809,13 @@ pub fn extract_value(lang: &str, decl: &str) -> Option<String> {
 pub fn definitions(file_rel: &str, lang: &str, text: &str) -> Vec<xerj_common::hub::DefRecord> {
     let symbols = if let Some(line) = LINE_LANGS.iter().find(|l| l.name == lang) {
         line_symbols(line, text)
+    } else if is_component_ext(lang) {
+        let (script, grammar) = component_script_for_ext(lang, text);
+        registry()
+            .iter()
+            .find(|d| d.name == grammar)
+            .and_then(|d| parse_symbols(d, &script))
+            .unwrap_or_default()
     } else if let Some(def) = registry().iter().find(|d| d.name == lang) {
         parse_symbols(def, text).unwrap_or_default()
     } else {
@@ -5775,5 +6135,446 @@ export { type specTypeOnly as Alias, valueStore };
             method_rec.fields.get("end_line").and_then(Value::as_u64),
             Some(4)
         );
+    }
+
+    #[test]
+    fn idl_iac_build_shader_and_policy_extensions_extract_symbols() {
+        let dir = tempfile::tempdir().unwrap();
+        let cases: &[(&str, &str, &str, &str, &str)] = &[
+            (
+                "user.proto",
+                "proto",
+                "syntax = \"proto3\";\npackage acme.v1;\nmessage User { string id = 1; }\nservice UserSvc {\n  rpc GetUser(User) returns (User);\n}\n",
+                "GetUser",
+                "rpc",
+            ),
+            (
+                "schema.graphql",
+                "graphql",
+                "type User { id: ID! }\nquery GetUser { user { id } }\n",
+                "User",
+                "type",
+            ),
+            (
+                "ops.gql",
+                "graphql",
+                "fragment UserFields on User { id }\n",
+                "UserFields",
+                "fragment",
+            ),
+            (
+                "schema.prisma",
+                "prisma",
+                "datasource db { provider = \"postgresql\" }\nmodel Account { id Int @id }\n",
+                "Account",
+                "model",
+            ),
+            (
+                "main.tf",
+                "hcl",
+                "resource \"aws_s3_bucket\" \"logs\" {\n  bucket = \"logs\"\n}\n",
+                "aws_s3_bucket.logs",
+                "resource",
+            ),
+            (
+                "prod.tfvars",
+                "hcl",
+                "region = \"us-east-1\"\n",
+                "region",
+                "variable",
+            ),
+            (
+                "config.hcl",
+                "hcl",
+                "variable \"env\" {\n  default = \"prod\"\n}\n",
+                "env",
+                "variable",
+            ),
+            (
+                "app.dockerfile",
+                "dockerfile",
+                "FROM rust:1.80 AS builder\nARG VERSION=1\nEXPOSE 8080\n",
+                "builder",
+                "stage",
+            ),
+            (
+                "rules.mk",
+                "makefile",
+                ".PHONY: build\nbuild:\n\tcargo build\n",
+                "build",
+                "target",
+            ),
+            (
+                "tasks.just",
+                "makefile",
+                "check:\n    cargo test\n",
+                "check",
+                "target",
+            ),
+            (
+                "deps.cmake",
+                "cmake",
+                "function(setup_target name)\nendfunction()\nadd_library(core STATIC a.cc)\n",
+                "core",
+                "target",
+            ),
+            (
+                "defs.bzl",
+                "starlark",
+                "def build_pkg(ctx):\n    pass\n",
+                "build_pkg",
+                "function",
+            ),
+            (
+                "theme.css",
+                "css",
+                ":root {\n  --color-primary: #3366ff;\n}\n@keyframes spin { from {} to {} }\n",
+                "--color-primary",
+                "property",
+            ),
+            (
+                "mixins.scss",
+                "css",
+                "@mixin flex-center() { display: flex; }\n@function rem($px) { @return $px; }\n",
+                "flex-center",
+                "mixin",
+            ),
+            (
+                "compute.wgsl",
+                "wgsl",
+                "struct Params { n: u32 }\n@compute fn step() {}\n",
+                "step",
+                "function",
+            ),
+            (
+                "shader.frag",
+                "glsl",
+                "struct Light { vec3 color; };\nvoid main() {}\n",
+                "main",
+                "function",
+            ),
+            (
+                "authz.rego",
+                "rego",
+                "package authz\nallow if { true }\n",
+                "allow",
+                "rule",
+            ),
+            (
+                "schema.cue",
+                "cue",
+                "package cfg\n#Server: { port: int }\n",
+                "#Server",
+                "definition",
+            ),
+            (
+                "deploy.zsh",
+                "bash",
+                "#!/usr/bin/env zsh\ndeploy_release() {\n  echo ok\n}\n",
+                "deploy_release",
+                "function",
+            ),
+            (
+                "kernel.cu",
+                "cpp",
+                "struct Vec3 { float x, y, z; };\nvoid launch_kernel(int n) {}\n",
+                "launch_kernel",
+                "function",
+            ),
+            (
+                "kernel.cuh",
+                "cpp",
+                "struct GpuBuf { float *ptr; };\n",
+                "GpuBuf",
+                "struct",
+            ),
+        ];
+        for &(file, expected_lang, src, want_name, want_kind) in cases {
+            let ext = file.rsplit('.').next().unwrap();
+            assert!(is_code_ext(ext), "{file} ext {ext} must be code");
+            assert_eq!(
+                language_for(ext, src),
+                Some(expected_lang),
+                "{file}: language_for"
+            );
+            let path = dir.path().join(file);
+            std::fs::write(&path, src).unwrap();
+            let sn = crate::sniff::sniff_with_name(&path, Path::new(file)).unwrap();
+            assert_eq!(sn.family, crate::sniff::Family::Code, "{file}");
+            let mut records: Vec<RawRecord> = Vec::new();
+            let stats = extract(&path, &sn, &mut |r| {
+                records.push(r);
+                true
+            })
+            .unwrap();
+            assert_eq!(stats.junk, 0, "{file}");
+            assert_eq!(
+                records[0].fields.get("language").and_then(Value::as_str),
+                Some(expected_lang),
+                "{file}"
+            );
+            assert!(
+                records.iter().any(|r| {
+                    r.locator.starts_with("code:")
+                        && r.fields.get("name").and_then(Value::as_str) == Some(want_name)
+                        && r.fields.get("kind").and_then(Value::as_str) == Some(want_kind)
+                }),
+                "{file}: expected ({want_name}, {want_kind}), got {records:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn extensionless_and_prefix_code_filenames_resolve_and_extract() {
+        let dir = tempfile::tempdir().unwrap();
+        let cases: &[(&str, &str, &str, &str)] = &[
+            (
+                "Dockerfile",
+                "dockerfile",
+                "FROM alpine:3.20 AS runtime\nEXPOSE 8080\n",
+                "runtime",
+            ),
+            (
+                "Dockerfile.prod",
+                "dockerfile",
+                "FROM rust:1.80 AS builder\nARG PROFILE=release\n",
+                "builder",
+            ),
+            (
+                "Containerfile",
+                "dockerfile",
+                "FROM fedora:40 AS base\nENV PORT=9000\n",
+                "base",
+            ),
+            (
+                "Makefile",
+                "makefile",
+                ".PHONY: build\nbuild:\n\tcargo build\n",
+                "build",
+            ),
+            ("GNUmakefile", "makefile", "test:\n\tcargo test\n", "test"),
+            ("Justfile", "makefile", "lint:\n    cargo clippy\n", "lint"),
+            ("justfile", "makefile", "fmt:\n    cargo fmt\n", "fmt"),
+            (
+                "CMakeLists.txt",
+                "cmake",
+                "project(Demo)\nadd_executable(demo_bin main.cpp)\n",
+                "demo_bin",
+            ),
+            (
+                "BUILD",
+                "starlark",
+                "cc_library(\n    name = \"core_lib\",\n)\n",
+                "core_lib",
+            ),
+            (
+                "BUILD.bazel",
+                "starlark",
+                "rust_binary(\n    name = \"xerj_cli\",\n)\n",
+                "xerj_cli",
+            ),
+            (
+                "WORKSPACE",
+                "starlark",
+                "workspace(name = \"xerj_ws\")\n",
+                "xerj_ws",
+            ),
+            (
+                "WORKSPACE.bazel",
+                "starlark",
+                "workspace(name = \"xerj_ws_bazel\")\n",
+                "xerj_ws_bazel",
+            ),
+        ];
+        assert!(!is_code_filename(Path::new("notes.txt")));
+        assert!(!is_code_filename(Path::new("README")));
+        for &(file, expected_lang, src, want_name) in cases {
+            let logical = Path::new("repo").join(file);
+            assert!(is_code_filename(&logical), "{file} must be code filename");
+            assert_eq!(
+                language_for_path(&logical, src),
+                Some(expected_lang),
+                "{file}: language_for_path"
+            );
+            let blob = dir.path().join(format!("blob_{file}"));
+            std::fs::write(&blob, src).unwrap();
+            let sn = crate::sniff::Sniffed {
+                family: crate::sniff::Family::Code,
+                gzip: false,
+                binary_kind: None,
+                csv: None,
+                encoding: "utf-8",
+                logical_name: Some(logical),
+            };
+            let mut records: Vec<RawRecord> = Vec::new();
+            let stats = extract(&blob, &sn, &mut |r| {
+                records.push(r);
+                true
+            })
+            .unwrap();
+            assert_eq!(stats.junk, 0, "{file}");
+            assert_eq!(
+                records[0].fields.get("language").and_then(Value::as_str),
+                Some(expected_lang),
+                "{file}"
+            );
+            assert!(
+                records.iter().any(|r| {
+                    r.locator.starts_with("code:")
+                        && r.fields.get("name").and_then(Value::as_str) == Some(want_name)
+                }),
+                "{file}: expected symbol {want_name}, got {records:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn astro_and_mdx_extract_declarations_with_exact_line_numbers() {
+        let astro = "\
+---
+import Layout from '../layouts/Layout.astro';
+export interface Props {
+  title: string;
+}
+export function formatHeading(raw: string): string {
+  return raw.trim();
+}
+---
+<Layout title={Astro.props.title}>
+  <h1>{formatHeading('hi')}</h1>
+</Layout>
+";
+        let mdx = "\
+---
+title: Guide
+---
+
+import { Callout } from './Callout';
+
+export const meta = {
+  author: 'xerj',
+};
+
+# Intro
+
+```ts
+export function insideFence() {
+  return 0;
+}
+```
+
+export function GuideBanner({ title }: { title: string }) {
+  return <Callout>{title}</Callout>;
+}
+";
+        assert!(is_component_ext("astro") && is_component_ext("mdx"));
+        assert_eq!(
+            language_for_path(Path::new("src/Page.astro"), astro),
+            Some("astro")
+        );
+        assert_eq!(
+            language_for_path(Path::new("docs/Guide.mdx"), mdx),
+            Some("mdx")
+        );
+
+        let dir = tempfile::tempdir().unwrap();
+        // Astro
+        let astro_path = dir.path().join("Page.astro");
+        std::fs::write(&astro_path, astro).unwrap();
+        let sn = crate::sniff::sniff_with_name(&astro_path, Path::new("Page.astro")).unwrap();
+        assert_eq!(sn.family, crate::sniff::Family::Code);
+        let mut records: Vec<RawRecord> = Vec::new();
+        let stats = extract(&astro_path, &sn, &mut |r| {
+            records.push(r);
+            true
+        })
+        .unwrap();
+        assert_eq!(stats.junk, 0);
+        assert_eq!(records[0].fields["language"], "astro");
+        let props = records
+            .iter()
+            .find(|r| r.fields.get("name").and_then(Value::as_str) == Some("Props"))
+            .expect("Props interface");
+        assert_eq!(props.fields["line"], 3);
+        let fmt_fn = records
+            .iter()
+            .find(|r| r.fields.get("name").and_then(Value::as_str) == Some("formatHeading"))
+            .expect("formatHeading fn");
+        assert_eq!(fmt_fn.fields["line"], 6);
+
+        // MDX
+        let mdx_path = dir.path().join("Guide.mdx");
+        std::fs::write(&mdx_path, mdx).unwrap();
+        let sn = crate::sniff::sniff_with_name(&mdx_path, Path::new("Guide.mdx")).unwrap();
+        assert_eq!(sn.family, crate::sniff::Family::Code);
+        let mut records: Vec<RawRecord> = Vec::new();
+        let stats = extract(&mdx_path, &sn, &mut |r| {
+            records.push(r);
+            true
+        })
+        .unwrap();
+        assert_eq!(stats.junk, 0);
+        assert_eq!(records[0].fields["language"], "mdx");
+        let meta = records
+            .iter()
+            .find(|r| r.fields.get("name").and_then(Value::as_str) == Some("meta"))
+            .expect("meta export const");
+        assert_eq!(meta.fields["line"], 7);
+        let banner = records
+            .iter()
+            .find(|r| r.fields.get("name").and_then(Value::as_str) == Some("GuideBanner"))
+            .expect("GuideBanner export fn");
+        assert_eq!(banner.fields["line"], 19);
+        assert!(
+            !records
+                .iter()
+                .any(|r| r.fields.get("name").and_then(Value::as_str) == Some("insideFence")),
+            "fenced code block inside MDX must not emit a top-level symbol"
+        );
+    }
+
+    #[test]
+    fn lang_filter_value_resolves_sql_and_new_format_aliases() {
+        for (input, expected) in [
+            ("sql", "sql"),
+            ("pgsql", "sql"),
+            ("psql", "sql"),
+            ("plsql", "sql"),
+            ("tsql", "sql"),
+            ("ddl", "sql"),
+            ("proto", "proto"),
+            ("protobuf", "proto"),
+            ("gql", "graphql"),
+            ("graphql", "graphql"),
+            ("prisma", "prisma"),
+            ("tf", "hcl"),
+            ("terraform", "hcl"),
+            ("hcl", "hcl"),
+            ("docker", "dockerfile"),
+            ("dockerfile", "dockerfile"),
+            ("make", "makefile"),
+            ("makefile", "makefile"),
+            ("just", "makefile"),
+            ("cmake", "cmake"),
+            ("bzl", "starlark"),
+            ("bazel", "starlark"),
+            ("starlark", "starlark"),
+            ("scss", "css"),
+            ("wgsl", "wgsl"),
+            ("frag", "glsl"),
+            ("rego", "rego"),
+            ("cue", "cue"),
+            ("zsh", "bash"),
+            ("cu", "cpp"),
+            ("cuh", "cpp"),
+            ("astro", "astro"),
+            ("mdx", "mdx"),
+        ] {
+            assert_eq!(
+                lang_filter_value(input),
+                expected,
+                "lang_filter_value({input:?})"
+            );
+        }
     }
 }
