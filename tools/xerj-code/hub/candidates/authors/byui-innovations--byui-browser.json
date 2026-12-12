@@ -1,9 +1,9 @@
 {
- "corpus": "byui-browser--byui-browser",
+ "corpus": "byui-innovations--byui-browser",
  "cloned_at": null,
  "status": "draft",
  "shelf": "WEB",
- "domain": "an agent working on Rust queries this for how byui-browser/byui-browser implements it: The BYU-Idaho browser developed by students (selected work: crates/js)",
+ "domain": "an agent working on Rust queries this for how byui-innovations/byui-browser implements it: The BYU-Idaho browser developed by students (selected work: crates/js)",
  "repos": [
   {
    "repo": "byui-browser",

@@ -8,15 +8,15 @@
   {
    "repo": "Bumao-core",
    "url": "https://github.com/Bumao-Ai/Bumao-core",
-   "sha": "29e82d6425947f51ebdb1d7c406457ccc80585a2",
-   "licence": "Apache-2.0 (LICENSE file at pin 29e82d642594, GitHub licence API 2026-12-11)",
+   "sha": "e7b72f5d0b629c42116fe905345a602c1cb26096",
+   "licence": "Apache-2.0 (LICENSE file at pin e7b72f5d0b62, GitHub licence API 2026-12-12)",
    "review": {
     "spdx": "Apache-2.0",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-11T13:49Z",
     "consent_receipt": "fd90a51265d7",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-11T13:49Z (receipt fd90a51265d7); pinned to the default-branch head. LICENSE file at pin 29e82d642594 detected as Apache-2.0 by the GitHub licence API on 2026-12-11; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-11T13:49Z (receipt fd90a51265d7); pinned to the default-branch head. LICENSE file at pin e7b72f5d0b62 detected as Apache-2.0 by the GitHub licence API on 2026-12-12; used under that licence with attribution."
    }
   }
  ]
