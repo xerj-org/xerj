@@ -8,15 +8,15 @@
   {
    "repo": "BinLab",
    "url": "https://github.com/mnl-nox/BinLab",
-   "sha": "9b1258fbb1485015a849250f278ef0ac65c59e4d",
-   "licence": "MIT (LICENSE file at pin 9b1258fbb148, GitHub licence API 2026-12-10)",
+   "sha": "5b7da23071a9ab76cd1099b4bd50687408cdd5f3",
+   "licence": "MIT (LICENSE file at pin 5b7da23071a9, GitHub licence API 2026-12-12)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-12-10T02:36Z",
     "consent_receipt": "4c48ca3f223a",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-10T02:36Z (receipt 4c48ca3f223a); pinned to the default-branch head. LICENSE file at pin 9b1258fbb148 detected as MIT by the GitHub licence API on 2026-12-10; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-12-10T02:36Z (receipt 4c48ca3f223a); pinned to the default-branch head. LICENSE file at pin 5b7da23071a9 detected as MIT by the GitHub licence API on 2026-12-12; used under that licence with attribution."
    }
   }
  ]

@@ -8,15 +8,15 @@
   {
    "repo": "fluxDB",
    "url": "https://github.com/fluxdb-alt/fluxDB",
-   "sha": "e45bb3cf27641a345d871580a059ad92a296e88a",
-   "licence": "GPL-3.0 (LICENSE file at pin e45bb3cf2764, GitHub licence API 2026-12-11)",
+   "sha": "e7043dd632d941fba00dff46b44e34a75c200369",
+   "licence": "GPL-3.0 (LICENSE file at pin e7043dd632d9, GitHub licence API 2026-12-12)",
    "review": {
     "spdx": "GPL-3.0",
     "use": "approach-only",
     "by": "author-consent",
     "at": "2026-10-22T05:13Z",
     "consent_receipt": "38bdd5deb032",
-    "note": "Inclusion consented by the commit author by email at 2026-10-22T05:13Z (receipt 38bdd5deb032); selected commit e45bb3cf2764: \"feat(ai): \u5199\u5165\u81ea\u52a8\u653e\u884c\u6539\u4e3a\u89c4\u5219\u5206\u4e0e\u8bc4\u5ba1\u98ce\u9669\u5206\u52a0\u6743\". LICENSE file at pin e45bb3cf2764 detected as GPL-3.0 by the GitHub licence API on 2026-12-11; used under that licence with attribution. Pinned to head e45bb3cf2764 (contains the selected commit): the LICENSE at the selected commit was NOASSERTION."
+    "note": "Inclusion consented by the commit author by email at 2026-10-22T05:13Z (receipt 38bdd5deb032); selected commit e7043dd632d9: \"feat(ai): \u5199\u5165\u81ea\u52a8\u653e\u884c\u6539\u4e3a\u89c4\u5219\u5206\u4e0e\u8bc4\u5ba1\u98ce\u9669\u5206\u52a0\u6743\". LICENSE file at pin e7043dd632d9 detected as GPL-3.0 by the GitHub licence API on 2026-12-12; used under that licence with attribution. Pinned to head e7043dd632d9 (contains the selected commit): the LICENSE at the selected commit was NOASSERTION."
    }
   }
  ]
