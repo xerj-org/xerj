@@ -2510,7 +2510,10 @@ pub struct FtsIndexReader {
     #[allow(dead_code)]
     segment_id: String,
     /// Loaded per-field data
-    fields: HashMap<String, LoadedField>,
+    fields: rustc_hash::FxHashMap<String, LoadedField>,
+    /// Upper-bound hint on segment doc count (max of loaded norms max doc_id+1
+    /// and field stats doc_count) for sizing dense scratch accumulators.
+    max_doc_hint: u32,
     /// Set by [`FtsIndexReader::open_stats_only`]: the postings envelope and
     /// the norms table were NOT loaded, so this reader can answer
     /// `field_stats` / `term_doc_freq` (FST + `.meta` only) and nothing else.
@@ -2728,7 +2731,8 @@ impl FtsIndexReader {
         let segment_dir = segment_dir.as_ref().to_path_buf();
         let segment_id = segment_id.into();
         let layout = segment_filename_layout(&segment_dir, &segment_id)?;
-        let mut fields = HashMap::new();
+        let mut fields = rustc_hash::FxHashMap::default();
+        let mut max_doc_hint: u32 = 0;
 
         for &field_name in field_names {
             // The immutable segment discriminator is the sole authority.
@@ -2891,6 +2895,11 @@ impl FtsIndexReader {
                 Self::load_norms(&norms_path)?
             };
 
+            if let Some(&(last_id, _, _)) = norms.last() {
+                max_doc_hint = max_doc_hint.max(last_id.saturating_add(1));
+            }
+            max_doc_hint = max_doc_hint.max(meta.stats.total_docs.min(u32::MAX as u64) as u32);
+
             fields.insert(
                 field_name.to_owned(),
                 LoadedField {
@@ -2907,6 +2916,7 @@ impl FtsIndexReader {
             segment_dir,
             segment_id,
             fields,
+            max_doc_hint,
             stats_only,
         })
     }
@@ -3023,28 +3033,33 @@ impl FtsIndexReader {
         total
     }
 
-    /// Look up a term in a field.
-    ///
-    /// Returns `Some(TermPostings)` if the term exists, `None` otherwise.
-    pub fn lookup_term(&self, field: &str, term: &str) -> Option<TermPostings> {
-        let loaded = self.fields.get(field)?;
+    /// Hint for the upper bound on `doc_id + 1` in this segment (for sizing
+    /// dense scratch accumulators).
+    #[inline]
+    pub fn max_doc_hint(&self) -> u32 {
+        self.max_doc_hint
+    }
+
+    #[inline]
+    fn lookup_term_in_loaded(loaded: &LoadedField, term: &str) -> Option<TermPostings> {
         let fst_value = loaded.fst.get(term.as_bytes())?;
         match loaded.meta.fst_value_format {
             FstValueFormat::MetaByteOffset => {
                 // ZFM3: the FST value is the byte offset of a 24-byte
                 // record inside the flat `.meta` array.
                 let off = fst_value as usize;
-                let end = off.checked_add(ZFM3_RECORD_LEN)?;
-                let rec = loaded
-                    .meta
-                    .flat_records
-                    .get(off.checked_sub(ZFM3_HEADER_LEN)?..end.checked_sub(ZFM3_HEADER_LEN)?)?;
+                let start = off.checked_sub(ZFM3_HEADER_LEN)?;
+                let end = start.checked_add(ZFM3_RECORD_LEN)?;
+                let rec = loaded.meta.flat_records.get(start..end)?;
                 // rec is exactly 24 bytes: df(4) ttf(8) off(8) len(4).
-                let mut cur = std::io::Cursor::new(rec);
-                let doc_frequency = cur.read_u32::<LittleEndian>().ok()?;
-                let total_term_frequency = cur.read_u64::<LittleEndian>().ok()?;
-                let postings_offset = cur.read_u64::<LittleEndian>().ok()?;
-                let postings_length = cur.read_u32::<LittleEndian>().ok()?;
+                let doc_frequency = u32::from_le_bytes([rec[0], rec[1], rec[2], rec[3]]);
+                let total_term_frequency = u64::from_le_bytes([
+                    rec[4], rec[5], rec[6], rec[7], rec[8], rec[9], rec[10], rec[11],
+                ]);
+                let postings_offset = u64::from_le_bytes([
+                    rec[12], rec[13], rec[14], rec[15], rec[16], rec[17], rec[18], rec[19],
+                ]);
+                let postings_length = u32::from_le_bytes([rec[20], rec[21], rec[22], rec[23]]);
                 Some(TermPostings {
                     doc_frequency,
                     total_term_frequency,
@@ -3065,6 +3080,95 @@ impl FtsIndexReader {
                 })
             }
         }
+    }
+
+    /// Look up a term in a field.
+    ///
+    /// Returns `Some(TermPostings)` if the term exists, `None` otherwise.
+    #[inline]
+    pub fn lookup_term(&self, field: &str, term: &str) -> Option<TermPostings> {
+        let loaded = self.fields.get(field)?;
+        Self::lookup_term_in_loaded(loaded, term)
+    }
+
+    /// Single-lookup entry point for doc+freq scoring scans: resolves the
+    /// field once in `self.fields` and returns `(TermPostings, PostingsReader,
+    /// FieldLengths, &FieldStats)`.
+    #[inline]
+    pub fn open_term_scan<'a>(
+        &'a self,
+        field: &str,
+        term: &str,
+    ) -> Option<(
+        TermPostings,
+        crate::postings::PostingsReader<'a>,
+        FieldLengths<'a>,
+        &'a FieldStats,
+    )> {
+        if self.stats_only {
+            return None;
+        }
+        let loaded = self.fields.get(field)?;
+        let tp = Self::lookup_term_in_loaded(loaded, term)?;
+        let start = tp.postings_offset as usize;
+        let end = start + tp.postings_length as usize;
+        let data = loaded.post_data.as_bytes().get(start..end)?;
+        let has_positions = loaded.meta.has_positions;
+        let codec = if loaded.post_block_v2 {
+            crate::postings::PostCodec::v2_for(
+                has_positions,
+                tp.total_term_frequency,
+                tp.doc_frequency,
+            )
+        } else {
+            crate::postings::PostCodec::V1
+        };
+        let reader = crate::postings::PostingsReader::new_with_codec_doc_freq_only(
+            data,
+            tp.doc_frequency,
+            has_positions,
+            codec,
+        );
+        let lengths = FieldLengths {
+            norms: loaded.norms.as_slice(),
+        };
+        Some((tp, reader, lengths, &loaded.meta.stats))
+    }
+
+    /// Single-lookup entry point for non-scoring `TermQuery` filter /
+    /// `must_not` scans.
+    #[inline]
+    pub fn open_term_doc_ids<'a>(
+        &'a self,
+        field: &str,
+        term: &str,
+    ) -> Option<crate::postings::PostingsReader<'a>> {
+        if self.stats_only {
+            return None;
+        }
+        let loaded = self.fields.get(field)?;
+        let tp = Self::lookup_term_in_loaded(loaded, term)?;
+        let start = tp.postings_offset as usize;
+        let end = start + tp.postings_length as usize;
+        let data = loaded.post_data.as_bytes().get(start..end)?;
+        let has_positions = loaded.meta.has_positions;
+        let codec = if loaded.post_block_v2 {
+            crate::postings::PostCodec::v2_for(
+                has_positions,
+                tp.total_term_frequency,
+                tp.doc_frequency,
+            )
+        } else {
+            crate::postings::PostCodec::V1
+        };
+        Some(
+            crate::postings::PostingsReader::new_with_codec_doc_freq_only(
+                data,
+                tp.doc_frequency,
+                has_positions,
+                codec,
+            ),
+        )
     }
 
     /// Get the raw postings bytes for a term (to hand to `PostingsReader`).

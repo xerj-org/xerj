@@ -290,9 +290,11 @@ impl std::ops::AddAssign<&FieldStats> for FieldStats {
 #[derive(Debug, Clone, Default)]
 pub struct CollectionStats {
     /// Per-field union over every live arm.
-    fields: std::collections::HashMap<String, FieldStats>,
-    /// Index-wide doc_freq for exactly the (field, term) pairs the query needs.
-    doc_freq: std::collections::HashMap<(String, String), u64>,
+    fields: rustc_hash::FxHashMap<String, FieldStats>,
+    /// Index-wide doc_freq for exactly the (field, term) pairs the query needs,
+    /// keyed as `field -> term -> df` so `df(field, term)` and `add_doc_freq`
+    /// never allocate temporary `String`s on lookup/update.
+    doc_freq: rustc_hash::FxHashMap<String, rustc_hash::FxHashMap<String, u64>>,
 }
 
 impl CollectionStats {
@@ -318,13 +320,21 @@ impl CollectionStats {
         if df == 0 {
             return;
         }
-        *self
-            .doc_freq
-            .entry((field.to_owned(), term.to_owned()))
-            .or_insert(0) += df;
+        if let Some(terms) = self.doc_freq.get_mut(field) {
+            if let Some(acc) = terms.get_mut(term) {
+                *acc += df;
+                return;
+            }
+            terms.insert(term.to_owned(), df);
+            return;
+        }
+        let mut terms = rustc_hash::FxHashMap::default();
+        terms.insert(term.to_owned(), df);
+        self.doc_freq.insert(field.to_owned(), terms);
     }
 
     /// The union `FieldStats` for `field`, if any arm indexed it.
+    #[inline]
     pub fn field(&self, field: &str) -> Option<&FieldStats> {
         self.fields.get(field)
     }
@@ -334,6 +344,7 @@ impl CollectionStats {
     /// `None` when no arm reported the field — callers must then fall back to
     /// their local statistics rather than score against `N = 0` (which would
     /// clamp every IDF to zero).
+    #[inline]
     pub fn scorer(&self, field: &str) -> Option<Bm25Scorer> {
         self.fields
             .get(field)
@@ -343,13 +354,11 @@ impl CollectionStats {
 
     /// Index-wide doc_freq for `(field, term)`; `None` when the pair was not
     /// collected (caller falls back to its local df).
+    #[inline]
     pub fn df(&self, field: &str, term: &str) -> Option<u64> {
-        // Borrowing a `(String, String)` key without allocating needs the
-        // `Borrow` trick, which tuples don't support — this map is only ever
-        // probed a handful of times per query (once per field × query term),
-        // so the two short allocations are not worth a custom key type.
         self.doc_freq
-            .get(&(field.to_owned(), term.to_owned()))
+            .get(field)
+            .and_then(|terms| terms.get(term))
             .copied()
     }
 
@@ -369,7 +378,9 @@ impl CollectionStats {
     /// caller that folded one arm's stats discover which terms that arm
     /// analysed, so the same set can be collected from the others.
     pub fn term_keys(&self) -> impl Iterator<Item = (&String, &String)> {
-        self.doc_freq.keys().map(|(f, t)| (f, t))
+        self.doc_freq
+            .iter()
+            .flat_map(|(f, terms)| terms.keys().map(move |t| (f, t)))
     }
 }
 

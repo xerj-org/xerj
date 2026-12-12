@@ -542,10 +542,90 @@ fn unpack_u32_block_v2(
             "postings data truncated",
         ));
     }
-    bitpacking::BitPacker4x::new().decompress(&data[start..end], out, num_bits);
-    for value in out.iter_mut() {
-        *value = value.wrapping_add(min);
+    let compressed = &data[start..end];
+    bitpacking::BitPacker4x::new().decompress(compressed, out, num_bits);
+    if min != 0 {
+        for value in out.iter_mut() {
+            *value = value.wrapping_add(min);
+        }
     }
+    cursor.set_position(end as u64);
+    Ok(())
+}
+
+/// Decode a 128-element delta block in ZPS2 framing and compute absolute
+/// doc IDs starting from `initial` directly into `out`.
+///
+/// Uses `BitPacker4x::decompress_sorted` (SIMD NEON/SSE/AVX2 bit-unpack +
+/// prefix sum in one pass) when `min == 0`, and falls back to unpack + add
+/// + prefix sum when `min > 0` or `num_bits == 0`.
+fn unpack_u32_block_v2_sorted(
+    data: &[u8],
+    cursor: &mut Cursor<&[u8]>,
+    initial: u32,
+    out: &mut [u32; BLOCK_SIZE],
+) -> io::Result<()> {
+    use bitpacking::BitPacker;
+    let num_bits = cursor.read_u8()?;
+    let min = vbyte_decode(cursor)?;
+    if num_bits == 0 {
+        let mut acc = initial;
+        for slot in out.iter_mut() {
+            acc = acc.wrapping_add(min);
+            *slot = acc;
+        }
+        return Ok(());
+    }
+    if num_bits > 32 {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "postings block: invalid bit width",
+        ));
+    }
+    let byte_len = BLOCK_SIZE * num_bits as usize / 8;
+    let start = cursor.position() as usize;
+    let end = start + byte_len;
+    if end > data.len() {
+        return Err(io::Error::new(
+            io::ErrorKind::UnexpectedEof,
+            "postings data truncated",
+        ));
+    }
+    let compressed = &data[start..end];
+    if min == 0 {
+        bitpacking::BitPacker4x::new().decompress_sorted(initial, compressed, out, num_bits);
+    } else {
+        bitpacking::BitPacker4x::new().decompress(compressed, out, num_bits);
+        let mut acc = initial;
+        for value in out.iter_mut() {
+            acc = acc.wrapping_add(value.wrapping_add(min));
+            *value = acc;
+        }
+    }
+    cursor.set_position(end as u64);
+    Ok(())
+}
+
+/// Decode a 128-element delta block in ZPS1 framing directly into absolute
+/// doc IDs starting from `initial` using SIMD `decompress_sorted`.
+fn unpack_u32_block_v1_sorted(
+    data: &[u8],
+    cursor: &mut Cursor<&[u8]>,
+    initial: u32,
+    out: &mut [u32; BLOCK_SIZE],
+) -> io::Result<()> {
+    use bitpacking::BitPacker;
+    let num_bits = cursor.read_u8()?;
+    let byte_len = cursor.read_u32::<LittleEndian>()? as usize;
+    let start = cursor.position() as usize;
+    let end = start + byte_len;
+    if end > data.len() {
+        return Err(io::Error::new(
+            io::ErrorKind::UnexpectedEof,
+            "postings data truncated",
+        ));
+    }
+    bitpacking::BitPacker4x::new().decompress_sorted(initial, &data[start..end], out, num_bits);
     cursor.set_position(end as u64);
     Ok(())
 }
@@ -722,38 +802,109 @@ pub fn uvarint_decode(cursor: &mut Cursor<&[u8]>) -> io::Result<u64> {
     }
 }
 
-/// Skip a single variable-byte `u32` without reconstructing the integer.
-#[inline]
-fn skip_vbyte(cursor: &mut Cursor<&[u8]>) -> io::Result<()> {
-    let pos = cursor.position() as usize;
-    let slice = *cursor.get_ref();
-    let mut i = pos;
-    let limit = (pos + 5).min(slice.len());
-    while i < limit {
-        let byte = slice[i];
-        i += 1;
-        if byte & 0x80 != 0 {
-            cursor.set_position(i as u64);
-            return Ok(());
+/// Fast slice-based vbyte `u32` decode (inlines the 1-byte common case).
+#[inline(always)]
+fn vbyte_decode_slice(data: &[u8], pos: &mut usize) -> io::Result<u32> {
+    let p = *pos;
+    if p < data.len() {
+        let b0 = data[p];
+        if b0 & 0x80 != 0 {
+            *pos = p + 1;
+            return Ok((b0 & 0x7F) as u32);
         }
     }
-    if i >= slice.len() {
-        Err(io::Error::new(
-            io::ErrorKind::UnexpectedEof,
-            "vbyte truncated",
-        ))
-    } else {
-        Err(io::Error::new(io::ErrorKind::InvalidData, "vbyte overflow"))
+    vbyte_decode_slice_slow(data, pos)
+}
+
+#[cold]
+#[inline(never)]
+fn vbyte_decode_slice_slow(data: &[u8], pos: &mut usize) -> io::Result<u32> {
+    let mut result = 0u32;
+    let mut shift = 0u32;
+    let mut i = *pos;
+    let len = data.len();
+    loop {
+        if i >= len {
+            return Err(io::Error::new(
+                io::ErrorKind::UnexpectedEof,
+                "vbyte truncated",
+            ));
+        }
+        let byte = data[i];
+        i += 1;
+        result |= ((byte & 0x7F) as u32) << shift;
+        if byte & 0x80 != 0 {
+            *pos = i;
+            return Ok(result);
+        }
+        shift += 7;
+        if shift >= 35 {
+            return Err(io::Error::new(io::ErrorKind::InvalidData, "vbyte overflow"));
+        }
     }
 }
 
-/// Skip one document's position group (count + `count` delta vbytes) with zero
-/// heap allocation, for callers that only need `(doc_id, term_freq)`.
-#[inline]
-fn skip_position_group(cursor: &mut Cursor<&[u8]>) -> io::Result<()> {
-    let count = vbyte_decode(cursor)? as usize;
-    for _ in 0..count {
-        skip_vbyte(cursor)?;
+/// Skip `count` consecutive vbyte-encoded `u32` values directly on `data`
+/// starting at `*pos`, using a fast SWAR byte-tag scan for large groups.
+#[inline(always)]
+fn skip_vbytes_slice(data: &[u8], pos: &mut usize, mut count: usize) -> io::Result<()> {
+    let mut i = *pos;
+    let len = data.len();
+    // SWAR fast path: each vbyte ends at a byte with bit 7 set (`0x80`).
+    // Process 8 bytes at a time while `count >= 8` and we have 8 bytes ahead.
+    while count >= 8 && i + 8 <= len {
+        let word = u64::from_ne_bytes([
+            data[i],
+            data[i + 1],
+            data[i + 2],
+            data[i + 3],
+            data[i + 4],
+            data[i + 5],
+            data[i + 6],
+            data[i + 7],
+        ]);
+        let done = (word & 0x8080_8080_8080_8080).count_ones() as usize;
+        // Guard against malformed >5-byte vbytes only if done == 0.
+        if done == 0 {
+            return Err(io::Error::new(io::ErrorKind::InvalidData, "vbyte overflow"));
+        }
+        count -= done;
+        i += 8;
+    }
+    while count > 0 {
+        let limit = (i + 5).min(len);
+        let mut found = false;
+        while i < limit {
+            let b = data[i];
+            i += 1;
+            if b & 0x80 != 0 {
+                found = true;
+                break;
+            }
+        }
+        if !found {
+            return if i >= len {
+                Err(io::Error::new(
+                    io::ErrorKind::UnexpectedEof,
+                    "vbyte truncated",
+                ))
+            } else {
+                Err(io::Error::new(io::ErrorKind::InvalidData, "vbyte overflow"))
+            };
+        }
+        count -= 1;
+    }
+    *pos = i;
+    Ok(())
+}
+
+/// Skip one document's position group (count + `count` delta vbytes) directly
+/// on `data[*pos..]`, avoiding `Cursor` overhead.
+#[inline(always)]
+fn skip_position_group_slice(data: &[u8], pos: &mut usize) -> io::Result<()> {
+    let count = vbyte_decode_slice(data, pos)? as usize;
+    if count > 0 {
+        skip_vbytes_slice(data, pos, count)?;
     }
     Ok(())
 }
@@ -956,20 +1107,22 @@ impl<'a> PostingsReader<'a> {
                 if self.residual_remaining == 0 {
                     return None;
                 }
-                let doc_delta = vbyte_decode(&mut self.cursor).ok()?;
+                let mut pos = self.cursor.position() as usize;
+                let doc_delta = vbyte_decode_slice(self.data, &mut pos).ok()?;
                 let doc_id = self.last_doc_id + doc_delta;
                 self.last_doc_id = doc_id;
                 let term_freq = if self.has_positions {
                     let tf = if self.freq_omitted() {
                         1u32
                     } else {
-                        vbyte_decode(&mut self.cursor).ok()?
+                        vbyte_decode_slice(self.data, &mut pos).ok()?
                     };
-                    skip_position_group(&mut self.cursor).ok()?;
+                    skip_position_group_slice(self.data, &mut pos).ok()?;
                     tf
                 } else {
                     1u32
                 };
+                self.cursor.set_position(pos as u64);
                 self.residual_remaining -= 1;
                 self.docs_read += 1;
                 return Some((doc_id, term_freq));
@@ -989,6 +1142,108 @@ impl<'a> PostingsReader<'a> {
         self.block_idx += 1;
         self.docs_read += 1;
         Some((doc_id, term_freq))
+    }
+
+    /// Stream every remaining `(doc_id, term_freq)` into `emit` in tight
+    /// register-hoisted block & residual loops (zero per-posting iterator
+    /// dispatch or `Cursor` reloads). Use on `skip_positions` readers.
+    #[inline]
+    pub fn for_each_doc_freq<F: FnMut(u32, u32)>(&mut self, mut emit: F) {
+        if !self.skip_positions {
+            while let Some((doc_id, tf)) = self.next_doc_freq() {
+                emit(doc_id, tf);
+            }
+            return;
+        }
+        // Drain any partially-consumed full block first.
+        if !self.in_residual && self.block_idx < self.block_len {
+            let start = self.block_idx;
+            let end = self.block_len;
+            for i in start..end {
+                emit(self.block_docs[i], self.block_freqs[i]);
+            }
+            self.docs_read += (end - start) as u32;
+            self.block_idx = end;
+        }
+        // Decode & emit all remaining full blocks.
+        while !self.in_residual && self.blocks_processed < self.num_full_blocks {
+            if self.decode_next_full_block().is_err() {
+                return;
+            }
+            for i in 0..BLOCK_SIZE {
+                emit(self.block_docs[i], self.block_freqs[i]);
+            }
+            self.docs_read += BLOCK_SIZE as u32;
+            self.block_idx = BLOCK_SIZE;
+        }
+        if self.docs_read >= self.doc_frequency {
+            return;
+        }
+        // Enter residual section if not already there.
+        if !self.in_residual {
+            let Ok(rem) = self.cursor.read_u8() else {
+                return;
+            };
+            self.residual_remaining = rem as usize;
+            self.in_residual = true;
+        }
+        // Tight register-hoisted residual scan.
+        let mut rem = self
+            .residual_remaining
+            .min((self.doc_frequency - self.docs_read) as usize);
+        if rem == 0 {
+            return;
+        }
+        let data = self.data;
+        let mut pos = self.cursor.position() as usize;
+        let mut last_doc = self.last_doc_id;
+        let has_positions = self.has_positions;
+        let freq_omitted = self.freq_omitted();
+        let mut emitted = 0usize;
+        if !has_positions {
+            while rem > 0 {
+                let Ok(delta) = vbyte_decode_slice(data, &mut pos) else {
+                    break;
+                };
+                last_doc += delta;
+                emit(last_doc, 1);
+                emitted += 1;
+                rem -= 1;
+            }
+        } else if freq_omitted {
+            while rem > 0 {
+                let Ok(delta) = vbyte_decode_slice(data, &mut pos) else {
+                    break;
+                };
+                last_doc += delta;
+                if skip_position_group_slice(data, &mut pos).is_err() {
+                    break;
+                }
+                emit(last_doc, 1);
+                emitted += 1;
+                rem -= 1;
+            }
+        } else {
+            while rem > 0 {
+                let Ok(delta) = vbyte_decode_slice(data, &mut pos) else {
+                    break;
+                };
+                last_doc += delta;
+                let Ok(tf) = vbyte_decode_slice(data, &mut pos) else {
+                    break;
+                };
+                if skip_position_group_slice(data, &mut pos).is_err() {
+                    break;
+                }
+                emit(last_doc, tf);
+                emitted += 1;
+                rem -= 1;
+            }
+        }
+        self.cursor.set_position(pos as u64);
+        self.last_doc_id = last_doc;
+        self.residual_remaining -= emitted;
+        self.docs_read += emitted as u32;
     }
 
     /// Advance to the next posting. Returns `None` when exhausted.
@@ -1050,17 +1305,21 @@ impl<'a> PostingsReader<'a> {
     }
 
     fn decode_next_full_block(&mut self) -> io::Result<()> {
-        // Read doc_id deltas
-        let mut deltas = [0u32; BLOCK_SIZE];
+        // Decode doc_id deltas directly into absolute doc IDs (SIMD
+        // `decompress_sorted` when V1 or V2 with min == 0).
         match self.codec {
-            PostCodec::V1 => unpack_u32_block_v1(self.data, &mut self.cursor, &mut deltas)?,
-            PostCodec::V2 { .. } => unpack_u32_block_v2(self.data, &mut self.cursor, &mut deltas)?,
-        }
-
-        // Reconstruct absolute doc IDs directly into the fixed buffer.
-        self.block_docs[0] = self.last_doc_id + deltas[0];
-        for j in 1..BLOCK_SIZE {
-            self.block_docs[j] = self.block_docs[j - 1] + deltas[j];
+            PostCodec::V1 => unpack_u32_block_v1_sorted(
+                self.data,
+                &mut self.cursor,
+                self.last_doc_id,
+                &mut self.block_docs,
+            )?,
+            PostCodec::V2 { .. } => unpack_u32_block_v2_sorted(
+                self.data,
+                &mut self.cursor,
+                self.last_doc_id,
+                &mut self.block_docs,
+            )?,
         }
         self.last_doc_id = self.block_docs[BLOCK_SIZE - 1];
 
@@ -1082,7 +1341,13 @@ impl<'a> PostingsReader<'a> {
                 self.block_freqs.fill(1);
             }
             if self.skip_positions {
-                self.skip_block_positions()?;
+                // If this is the very last posting block and there is no
+                // residual tail, we don't even need to skip past its positions.
+                let more_after = self.blocks_processed + 1 < self.num_full_blocks
+                    || (self.num_full_blocks * BLOCK_SIZE) < self.doc_frequency as usize;
+                if more_after {
+                    self.skip_block_positions()?;
+                }
             } else {
                 self.block_positions = self.decode_block_positions()?;
             }
@@ -1120,9 +1385,12 @@ impl<'a> PostingsReader<'a> {
                 self.cursor.set_position(pos_end as u64);
             }
             PostCodec::V2 { .. } => {
+                let mut pos = self.cursor.position() as usize;
+                let data = self.data;
                 for _ in 0..BLOCK_SIZE {
-                    skip_position_group(&mut self.cursor)?;
+                    skip_position_group_slice(data, &mut pos)?;
                 }
+                self.cursor.set_position(pos as u64);
             }
         }
         Ok(())

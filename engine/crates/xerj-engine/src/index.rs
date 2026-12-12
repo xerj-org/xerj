@@ -22330,6 +22330,179 @@ impl Index {
         }
     }
 
+    /// Fast narrow-projection hydration directly from the bounded scalar
+    /// column cache (`COL_CACHE`), bypassing `serde_json` scanning over huge
+    /// unrequested fields (such as 128-d `dense_vector` JSON arrays in warm
+    /// `stored_slices_cache`). Only handles small immutable segments
+    /// (`doc_count <= 8_192`), `<= 4` explicit top-level `keep` fields, and
+    /// non-null scalar columns (#415 safe). Returns `None` for any other shape.
+    fn try_hydrate_narrow_from_col_cache(
+        &self,
+        segment_id: &str,
+        positions: &[u32],
+        keep: &[String],
+        doc_count: u64,
+    ) -> Option<HashMap<u32, Value>> {
+        const MAX_COL_CACHE_DOCS: u64 = 8_192;
+        if doc_count == 0
+            || doc_count > MAX_COL_CACHE_DOCS
+            || keep.is_empty()
+            || keep.len() > 4
+            || !keep.iter().all(|k| !k.contains('*') && !k.contains('.'))
+        {
+            return None;
+        }
+        self.hydrate_fts_rows_cold_col_cache_only(segment_id, positions, keep, doc_count)
+    }
+
+    fn cold_col_cache() -> &'static dashmap::DashMap<(String, String, String), Arc<Vec<Value>>> {
+        static COL_CACHE: std::sync::OnceLock<
+            dashmap::DashMap<(String, String, String), Arc<Vec<Value>>>,
+        > = std::sync::OnceLock::new();
+        COL_CACHE.get_or_init(dashmap::DashMap::new)
+    }
+
+    fn hydrate_fts_rows_cold_col_cache_only(
+        &self,
+        segment_id: &str,
+        positions: &[u32],
+        keep: &[String],
+        doc_count: u64,
+    ) -> Option<HashMap<u32, Value>> {
+        use xerj_storage::stored_codec::{
+            decode_stored_projection, stored_v2_source_column_names, StoredV2ProjectionResult,
+        };
+        const MAX_COL_CACHE_DOCS: u64 = 8_192;
+        const MAX_COL_CACHE_ENTRIES: usize = 512;
+        if doc_count == 0 || doc_count > MAX_COL_CACHE_DOCS || keep.len() > 4 {
+            return None;
+        }
+        let col_cache = Self::cold_col_cache();
+        let dir_str = self.data_dir.to_string_lossy();
+
+        // Ultra-fast hot hit path: no segment open, no V2 header parse.
+        if !keep.is_empty() && keep.iter().all(|k| !k.contains('*') && !k.contains('.')) {
+            if let Some(id_vec) = self.cached_segment_row_ids_if_present(segment_id) {
+                let mut col_vecs: Vec<(&str, Arc<Vec<Value>>)> = Vec::with_capacity(keep.len());
+                let mut all_cached = true;
+                for col in keep {
+                    let k = (
+                        dir_str.as_ref().to_owned(),
+                        segment_id.to_owned(),
+                        col.clone(),
+                    );
+                    if let Some(hit) = col_cache.get(&k) {
+                        col_vecs.push((col.as_str(), Arc::clone(hit.value())));
+                    } else {
+                        all_cached = false;
+                        break;
+                    }
+                }
+                if all_cached {
+                    let mut out: HashMap<u32, Value> = HashMap::with_capacity(positions.len());
+                    for &p in positions {
+                        let idx = p as usize;
+                        let id = id_vec.get(idx)?;
+                        let mut src = serde_json::Map::with_capacity(col_vecs.len());
+                        for (col, vals) in &col_vecs {
+                            if let Some(v) = vals.get(idx) {
+                                src.insert((*col).to_owned(), v.clone());
+                            }
+                        }
+                        let mut doc = serde_json::Map::with_capacity(2);
+                        doc.insert("_id".to_string(), Value::String(id.clone()));
+                        doc.insert("_source".to_string(), Value::Object(src));
+                        out.insert(p, Value::Object(doc));
+                    }
+                    if positions.iter().all(|p| out.contains_key(p)) {
+                        return Some(out);
+                    }
+                }
+            }
+        }
+
+        // Populate missing scalar columns once from stored_v2/v3.
+        let reader = self.store.open_segment_arc(segment_id).ok()?;
+        let bytes = reader.section(SectionType::Stored).ok()??;
+        let names = stored_v2_source_column_names(bytes).ok()??;
+        let include: Vec<&str> = names
+            .iter()
+            .map(String::as_str)
+            .filter(|column| row_projection_keeps_column(keep, column))
+            .collect();
+        if include.len() > 4 {
+            return None;
+        }
+        let id_vec = self.cached_segment_row_ids(segment_id, doc_count)?;
+        let mut col_vecs: Vec<(&str, Arc<Vec<Value>>)> = Vec::with_capacity(include.len());
+        let mut missing: Vec<&str> = Vec::new();
+        for &col in &include {
+            let k = (
+                dir_str.as_ref().to_owned(),
+                segment_id.to_owned(),
+                col.to_owned(),
+            );
+            if let Some(hit) = col_cache.get(&k) {
+                col_vecs.push((col, Arc::clone(hit.value())));
+            } else {
+                missing.push(col);
+            }
+        }
+        if !missing.is_empty() {
+            let StoredV2ProjectionResult::Projected(proj) =
+                decode_stored_projection(bytes, &missing).ok()?
+            else {
+                return None;
+            };
+            if col_cache.len() + missing.len() > MAX_COL_CACHE_ENTRIES {
+                col_cache.clear();
+            }
+            for &col in &missing {
+                let vals = proj.columns.get(col)?;
+                // Decline columns with any Null entry so explicit `_source`
+                // nulls (#415) keep the exact V3 row decoder.
+                if vals.len() as u64 != doc_count || vals.iter().any(Value::is_null) {
+                    return None;
+                }
+                let cacheable = !vals
+                    .first()
+                    .is_some_and(|v| matches!(v, Value::Array(a) if a.len() > 8));
+                let arc = Arc::new(vals.clone());
+                if cacheable {
+                    col_cache.insert(
+                        (
+                            dir_str.as_ref().to_owned(),
+                            segment_id.to_owned(),
+                            col.to_owned(),
+                        ),
+                        Arc::clone(&arc),
+                    );
+                }
+                col_vecs.push((col, arc));
+            }
+        }
+        let mut out: HashMap<u32, Value> = HashMap::with_capacity(positions.len());
+        for &p in positions {
+            let idx = p as usize;
+            let id = id_vec.get(idx)?;
+            let mut src = serde_json::Map::with_capacity(col_vecs.len());
+            for (col, vals) in &col_vecs {
+                if let Some(v) = vals.get(idx) {
+                    src.insert((*col).to_owned(), v.clone());
+                }
+            }
+            let mut doc = serde_json::Map::with_capacity(2);
+            doc.insert("_id".to_string(), Value::String(id.clone()));
+            doc.insert("_source".to_string(), Value::Object(src));
+            out.insert(p, Value::Object(doc));
+        }
+        if positions.iter().all(|p| out.contains_key(p)) {
+            Some(out)
+        } else {
+            None
+        }
+    }
+
     fn hydrate_fts_rows_cold(
         &self,
         segment_id: &str,
@@ -22337,14 +22510,25 @@ impl Index {
         keep: Option<&[String]>,
     ) -> Option<HashMap<u32, Value>> {
         use xerj_storage::stored_codec::{
-            decode_stored_v2_rows_projected_parallel, stored_v2_source_column_names,
-            StoredV2RowHydrationResult,
+            decode_stored_v2_rows_projected, decode_stored_v2_rows_projected_parallel,
+            stored_v2_source_column_names, StoredV2RowHydrationResult,
         };
+        if let Some(keep) = keep {
+            if let Ok(reader) = self.store.open_segment_arc(segment_id) {
+                let doc_count = reader.header().doc_count;
+                if let Some(out) = self
+                    .hydrate_fts_rows_cold_col_cache_only(segment_id, positions, keep, doc_count)
+                {
+                    return Some(out);
+                }
+            }
+        }
         let reader = self.store.open_segment_arc(segment_id).ok()?;
         let bytes = reader.section(SectionType::Stored).ok()??;
         let ordinals: Vec<usize> = positions.iter().map(|&p| p as usize).collect();
-        // Columns decode concurrently: a handful of rows still streams every
-        // wanted column, so the serial sum was the cost of a cold page.
+        // Avoid Rayon dispatch overhead on narrow/small cold reads (e.g., 1-2
+        // projected columns for 1-8 page hits per segment); keep parallel
+        // column decode for wide/unprojected or deep cold pages.
         let hydrated = match keep {
             Some(keep) => {
                 let names = stored_v2_source_column_names(bytes).ok()??;
@@ -22353,7 +22537,12 @@ impl Index {
                     .map(String::as_str)
                     .filter(|column| row_projection_keeps_column(keep, column))
                     .collect();
-                decode_stored_v2_rows_projected_parallel(bytes, &ordinals, Some(&include)).ok()?
+                if include.len() <= 2 && ordinals.len() <= 8 {
+                    decode_stored_v2_rows_projected(bytes, &ordinals, &include).ok()?
+                } else {
+                    decode_stored_v2_rows_projected_parallel(bytes, &ordinals, Some(&include))
+                        .ok()?
+                }
             }
             None => decode_stored_v2_rows_projected_parallel(bytes, &ordinals, None).ok()?,
         };
@@ -22375,6 +22564,60 @@ impl Index {
             return None;
         }
         Some(out)
+    }
+
+    fn cold_row_ids_cache() -> &'static dashmap::DashMap<(String, String), Arc<Vec<String>>> {
+        static CACHE: std::sync::OnceLock<dashmap::DashMap<(String, String), Arc<Vec<String>>>> =
+            std::sync::OnceLock::new();
+        CACHE.get_or_init(dashmap::DashMap::new)
+    }
+
+    fn cached_segment_row_ids_if_present(&self, segment_id: &str) -> Option<Arc<Vec<String>>> {
+        let dir_key = self.data_dir.to_string_lossy();
+        let key = (dir_key.into_owned(), segment_id.to_owned());
+        Self::cold_row_ids_cache()
+            .get(&key)
+            .map(|hit| Arc::clone(hit.value()))
+    }
+
+    /// Cached `pos -> _id` vector for small/medium immutable cold segments
+    /// (`doc_count <= 32_768`), avoiding repeated disk opens + zstd `__id`
+    /// column decompressions across cold queries while `stored_slices_cache`
+    /// is still warming one segment at a time (#2427).
+    fn cached_segment_row_ids(&self, segment_id: &str, doc_count: u64) -> Option<Arc<Vec<String>>> {
+        const MAX_CACHED_DOCS: u64 = 32_768;
+        const MAX_CACHED_SEGMENTS: usize = 512;
+        if doc_count == 0 || doc_count > MAX_CACHED_DOCS {
+            return None;
+        }
+        let cache = Self::cold_row_ids_cache();
+        let dir_key = self.data_dir.to_string_lossy();
+        let key = (dir_key.into_owned(), segment_id.to_owned());
+        if let Some(hit) = cache.get(&key) {
+            return Some(Arc::clone(hit.value()));
+        }
+        use xerj_storage::stored_codec::{decode_stored_projection, StoredV2ProjectionResult};
+        let reader = self.store.open_segment_arc(segment_id).ok()?;
+        let raw = reader.section(SectionType::Stored).ok()??;
+        let StoredV2ProjectionResult::Projected(projection) =
+            decode_stored_projection(raw, &["__id"]).ok()?
+        else {
+            return None;
+        };
+        let col = projection.columns.get("__id")?;
+        if col.len() as u64 != doc_count {
+            return None;
+        }
+        let mut ids = Vec::with_capacity(col.len());
+        for v in col {
+            ids.push(v.as_str()?.to_owned());
+        }
+        let arc = Arc::new(ids);
+        if cache.len() >= MAX_CACHED_SEGMENTS {
+            cache.clear();
+        }
+        cache.insert(key, Arc::clone(&arc));
+        Some(arc)
     }
 
     /// `_id` per row for `positions` of a cold segment, decoded from the
@@ -22425,6 +22668,89 @@ impl Index {
         keep: Option<&[String]>,
         row_projected: &mut HashMap<String, (String, u32)>,
     ) -> Vec<Hit> {
+        // Fast warm in-place path: when the page is small (< 32 hits) and
+        // every deferred hit's segment is already resident in
+        // `stored_slices_cache` (and not eligible for the faster narrow scalar
+        // column cache), hydrate directly into `hits` without building
+        // intermediate HashMaps/Vecs or dispatching to Rayon.
+        if hits.len() < 32 {
+            let narrow_col_cache = keep.is_some_and(|k| {
+                !k.is_empty()
+                    && k.len() <= 4
+                    && k.iter().all(|c| !c.contains('*') && !c.contains('.'))
+            });
+            let mut all_warm = true;
+            for hit in &hits {
+                if let Some((seg, _, dc)) = deferred.get(&hit.id) {
+                    if (narrow_col_cache && *dc <= 8_192)
+                        || !self.stored_slices_cache.contains_key(seg.as_str())
+                    {
+                        all_warm = false;
+                        break;
+                    }
+                }
+            }
+            if all_warm {
+                let mut out = Vec::with_capacity(hits.len());
+                let mut last_seg: Option<(&str, Resident<StoredSlices>)> = None;
+                for mut hit in hits {
+                    let Some((seg, pos, _)) = deferred.get(&hit.id) else {
+                        out.push(hit);
+                        continue;
+                    };
+                    let slices_arc = match &last_seg {
+                        Some((cached_seg, arc)) if *cached_seg == seg.as_str() => Arc::clone(arc),
+                        _ => {
+                            let Some(entry) = self.stored_slices_cache.get(seg.as_str()) else {
+                                continue;
+                            };
+                            let arc = Arc::clone(entry.value());
+                            last_seg = Some((seg.as_str(), Arc::clone(&arc)));
+                            arc
+                        }
+                    };
+                    let Some(&(start, end)) = slices_arc.offsets.get(*pos as usize) else {
+                        continue;
+                    };
+                    let Some(slice) = slices_arc.bytes.get(start as usize..end as usize) else {
+                        continue;
+                    };
+                    let (source, projected) = if let Some(k) = keep {
+                        if let Some((_id, src)) =
+                            xerj_storage::stored_codec::parse_stored_doc_source_projected(
+                                slice,
+                                |col| row_projection_keeps_column(k, col),
+                            )
+                        {
+                            (Some(src), true)
+                        } else {
+                            (
+                                serde_json::from_slice::<Value>(slice)
+                                    .ok()
+                                    .and_then(|mut d| d.get_mut("_source").map(Value::take)),
+                                false,
+                            )
+                        }
+                    } else {
+                        (
+                            serde_json::from_slice::<Value>(slice)
+                                .ok()
+                                .and_then(|mut d| d.get_mut("_source").map(Value::take)),
+                            false,
+                        )
+                    };
+                    let Some(source) = source else {
+                        continue;
+                    };
+                    hit.source = source;
+                    if projected {
+                        row_projected.insert(hit.id.clone(), (seg.clone(), *pos));
+                    }
+                    out.push(hit);
+                }
+                return out;
+            }
+        }
         use rayon::prelude::*;
         let mut by_segment: HashMap<&str, (Vec<u32>, u64)> = HashMap::new();
         let mut total_positions = 0usize;
@@ -22448,7 +22774,17 @@ impl Index {
         let load_segment =
             |item: &(usize, &str, Vec<u32>, u64)| -> (usize, HashMap<u32, Value>, bool) {
                 let (idx, seg, positions, doc_count) = item;
-                // Check the warm in-memory offset index FIRST so warm deferred FTS
+                // Fast narrow scalar column-cache path FIRST: bypasses
+                // `serde_json` lexing past unrequested 128-d vector arrays
+                // inside warm JSON slices (~25 µs/doc -> <1 µs/doc).
+                if let Some(k) = keep {
+                    if let Some(rows) =
+                        self.try_hydrate_narrow_from_col_cache(seg, positions, k, *doc_count)
+                    {
+                        return (*idx, rows, true);
+                    }
+                }
+                // Check the warm in-memory offset index next so warm deferred FTS
                 // pages avoid opening the segment file and zstd-decompressing
                 // columns on every query. When `keep` is present, skip unrequested
                 // fields (e.g., dense_vector arrays) via `parse_stored_doc_projected`.
@@ -22522,12 +22858,14 @@ impl Index {
             .enumerate()
             .map(|(i, (seg, pos, dc))| (i, seg, pos, dc))
             .collect();
-        // Avoid rayon thread-pool dispatch overhead when every segment is warm
-        // in memory and we only have a small page to parse.
-        let all_warm = indexed_segments
-            .iter()
-            .all(|(_, seg, _, _)| self.stored_slices_cache.contains_key(*seg));
-        let loaded: Vec<(usize, HashMap<u32, Value>, bool)> = if all_warm && total_positions < 32 {
+        // Avoid Rayon dispatch overhead (~150 µs) when the page is small and
+        // every segment is either warm in `stored_slices_cache` OR small
+        // enough (`doc_count <= 8_192`) to be served from our narrow projected
+        // column cache in microseconds.
+        let all_fast = indexed_segments.iter().all(|(_, seg, _, dc)| {
+            self.stored_slices_cache.contains_key(*seg) || (keep.is_some() && *dc <= 8_192)
+        });
+        let loaded: Vec<(usize, HashMap<u32, Value>, bool)> = if all_fast && total_positions < 32 {
             indexed_segments.iter().map(load_segment).collect()
         } else {
             indexed_segments.par_iter().map(load_segment).collect()
@@ -22589,9 +22927,10 @@ impl Index {
         mut page: Vec<Hit>,
         keep: Option<&[String]>,
     ) -> Option<Vec<Hit>> {
-        // segment -> (doc count, [(page slot, row)])
-        let mut by_segment: HashMap<Arc<str>, Vec<(usize, u32)>> = HashMap::new();
-        let mut wanted: Vec<usize> = Vec::new();
+        // segment -> [(page slot, row)]
+        let mut by_segment: rustc_hash::FxHashMap<Arc<str>, Vec<(usize, u32)>> =
+            rustc_hash::FxHashMap::default();
+        let mut wanted: Vec<usize> = Vec::with_capacity(page.len());
         for (slot, hit) in page.iter().enumerate() {
             if hit.source.is_null() {
                 wanted.push(slot);
@@ -22601,7 +22940,7 @@ impl Index {
             return Some(page);
         }
         let snap = self.store.snapshot();
-        let mut doc_counts: HashMap<Arc<str>, u64> = HashMap::new();
+        let mut doc_counts: rustc_hash::FxHashMap<Arc<str>, u64> = rustc_hash::FxHashMap::default();
         for slot in wanted {
             let hit = &page[slot];
             let seq_no = hit.seq_no?;
@@ -22640,16 +22979,135 @@ impl Index {
                 .push((slot, position));
         }
         drop(snap);
-        for (segment, rows) in by_segment {
-            let doc_count = doc_counts.get(&segment).copied().unwrap_or(0);
+        let seg_groups: Vec<(Arc<str>, Vec<(usize, u32)>, u64)> = by_segment
+            .into_iter()
+            .map(|(segment, rows)| {
+                let doc_count = doc_counts.get(&segment).copied().unwrap_or(0);
+                (segment, rows, doc_count)
+            })
+            .collect();
+        // Only fan out cold hybrid page hydration onto Rayon when at least one
+        // cold segment is large (`doc_count > 8_192`) or unprojected; small
+        // projected cold segments hit our in-memory column cache in ~2 µs so
+        // Rayon wakeup (~150 µs) would dominate.
+        let needs_parallel_cold = seg_groups.len() >= 2
+            && seg_groups.iter().any(|(seg, _, dc)| {
+                !self.stored_slices_cache.contains_key(&**seg) && (keep.is_none() || *dc > 8_192)
+            });
+        if needs_parallel_cold {
+            // Hydrate cold segments in parallel so a 10-hit hybrid page spread
+            // across cold segments does not pay N serial zstd column decodes.
+            use rayon::prelude::*;
+            let page_ids: Vec<&str> = page.iter().map(|h| h.id.as_str()).collect();
+            let results: Vec<Option<Vec<(usize, Value)>>> = seg_groups
+                .par_iter()
+                .map(|(segment, rows, doc_count)| {
+                    let warm = self
+                        .stored_slices_cache
+                        .get(&**segment)
+                        .map(|entry| Arc::clone(entry.value()));
+                    let cold = match warm {
+                        Some(_) => None,
+                        None => {
+                            let positions: Vec<u32> =
+                                rows.iter().map(|&(_, position)| position).collect();
+                            self.hydrate_fts_rows_cold(segment, &positions, keep)
+                        }
+                    };
+                    let warm = match (&warm, &cold) {
+                        (None, None) => Some(self.stored_slices_for(segment, *doc_count)?),
+                        _ => warm,
+                    };
+                    let mut hydrated_rows = Vec::with_capacity(rows.len());
+                    match warm {
+                        Some(slices) => {
+                            for &(slot, position) in rows {
+                                let &(start, end) = slices.offsets.get(position as usize)?;
+                                let slice = slices.bytes.get(start as usize..end as usize)?;
+                                if let Some(k) = keep {
+                                    if let Some((id, source)) =
+                                        xerj_storage::stored_codec::parse_stored_doc_source_projected(
+                                            slice,
+                                            |col| row_projection_keeps_column(k, col),
+                                        )
+                                    {
+                                        if id != page_ids[slot] {
+                                            return None;
+                                        }
+                                        hydrated_rows.push((slot, source));
+                                        continue;
+                                    }
+                                }
+                                let mut doc = serde_json::from_slice::<Value>(slice).ok()?;
+                                if doc.get("_id").and_then(Value::as_str) != Some(page_ids[slot]) {
+                                    return None;
+                                }
+                                let src = doc
+                                    .get_mut("_source")
+                                    .map(Value::take)
+                                    .unwrap_or(Value::Null);
+                                hydrated_rows.push((slot, src));
+                            }
+                        }
+                        None => {
+                            let mut docs = cold?;
+                            for &(slot, position) in rows {
+                                let mut doc = docs.remove(&position)?;
+                                if doc.get("_id").and_then(Value::as_str) != Some(page_ids[slot]) {
+                                    return None;
+                                }
+                                let src = doc
+                                    .get_mut("_source")
+                                    .map(Value::take)
+                                    .unwrap_or(Value::Null);
+                                hydrated_rows.push((slot, src));
+                            }
+                            self.schedule_cold_stored_warm(segment, *doc_count);
+                        }
+                    }
+                    Some(hydrated_rows)
+                })
+                .collect();
+            for group in results {
+                let rows = group?;
+                for (slot, src) in rows {
+                    page[slot].source = src;
+                }
+            }
+            return Some(page);
+        }
+        for (segment, rows, doc_count) in seg_groups {
+            // Fast narrow scalar column-cache path FIRST: avoids scanning
+            // 128-d `dense_vector` JSON arrays in warm `stored_slices_cache`
+            // (~25 µs/doc -> <1 µs/doc).
+            if let Some(k) = keep {
+                let positions: Vec<u32> = rows.iter().map(|&(_, position)| position).collect();
+                if let Some(mut docs) =
+                    self.try_hydrate_narrow_from_col_cache(&segment, &positions, k, doc_count)
+                {
+                    for (slot, position) in rows {
+                        let mut doc = docs.remove(&position)?;
+                        if doc.get("_id").and_then(Value::as_str) != Some(page[slot].id.as_str()) {
+                            return None;
+                        }
+                        page[slot].source = doc
+                            .get_mut("_source")
+                            .map(Value::take)
+                            .unwrap_or(Value::Null);
+                    }
+                    continue;
+                }
+            }
             let warm = self
                 .stored_slices_cache
                 .get(&*segment)
                 .map(|entry| Arc::clone(entry.value()));
-            let positions: Vec<u32> = rows.iter().map(|&(_, position)| position).collect();
             let cold = match warm {
                 Some(_) => None,
-                None => self.hydrate_fts_rows_cold(&segment, &positions, keep),
+                None => {
+                    let positions: Vec<u32> = rows.iter().map(|&(_, position)| position).collect();
+                    self.hydrate_fts_rows_cold(&segment, &positions, keep)
+                }
             };
             // A section the row decoder cannot address (the LZ4 layout of a
             // small segment, a legacy wrapper) is read through its offset
@@ -22663,10 +23121,25 @@ impl Index {
                     for (slot, position) in rows {
                         let &(start, end) = slices.offsets.get(position as usize)?;
                         let slice = slices.bytes.get(start as usize..end as usize)?;
+                        // Zero-copy projected `_source` decode when `keep` is
+                        // present (skips unrequested dense_vector arrays and
+                        // avoids allocating an outer `{"_id","_source"}` map).
+                        if let Some(k) = keep {
+                            if let Some((id, source)) =
+                                xerj_storage::stored_codec::parse_stored_doc_source_projected(
+                                    slice,
+                                    |col| row_projection_keeps_column(k, col),
+                                )
+                            {
+                                if id != page[slot].id {
+                                    return None;
+                                }
+                                page[slot].source = source;
+                                continue;
+                            }
+                        }
                         // serde_json, not simd_json: see ffd49ac.
-                        let mut doc = keep
-                            .and_then(|k| parse_stored_doc_projected(slice, k))
-                            .or_else(|| serde_json::from_slice::<Value>(slice).ok())?;
+                        let mut doc = serde_json::from_slice::<Value>(slice).ok()?;
                         if doc.get("_id").and_then(Value::as_str) != Some(page[slot].id.as_str()) {
                             return None;
                         }
@@ -25815,18 +26288,27 @@ impl Index {
                 }
             }))
         };
-        // #1122: helpers start through `map_on_threads`, not std's scoped
-        // spawn, whose child panics (and with `panic = "abort"` kills the
-        // node) when its signal stack cannot be mapped. A leg whose thread
-        // is refused, or every leg once the memory gate has closed, runs
-        // here on the request thread.
+        // Run hybrid legs concurrently on the warm Rayon pool (`rayon::join`
+        // for the 2-leg BM25+kNN common case, `par_iter` for >2 legs),
+        // avoiding per-query OS thread creation/teardown (~200-400 µs) and
+        // signal-stack allocation (#1122) while preserving exact leg order,
+        // task-locals, and panic propagation.
+        let exec = || -> Vec<(Result<SearchResult>, Option<String>)> {
+            if sub_requests.len() == 2 {
+                let (a, b) =
+                    rayon::join(|| run_leg(&sub_requests[0]), || run_leg(&sub_requests[1]));
+                vec![a, b]
+            } else {
+                use rayon::prelude::*;
+                sub_requests.par_iter().map(&run_leg).collect()
+            }
+        };
         let outcomes: Vec<(Result<SearchResult>, Option<String>)> =
-            tokio::task::block_in_place(|| {
-                xerj_common::thread_spawn::map_on_threads("xerj-hybrid-leg", sub_requests, run_leg)
-                    .into_iter()
-                    .map(|outcome| outcome.unwrap_or_else(|panic| std::panic::resume_unwind(panic)))
-                    .collect()
-            });
+            if rayon::current_thread_index().is_some() {
+                exec()
+            } else {
+                tokio::task::block_in_place(exec)
+            };
         outcomes
             .into_iter()
             .map(|(outcome, fault)| {
@@ -26046,6 +26528,7 @@ impl Index {
             }
         }
 
+        let legs_us = started.elapsed().as_micros() as u64;
         // Apply fusion. A tied fused score is broken by arrival order, the
         // same `seq_no ASC, _id ASC` every other score-ranked page uses
         // (#270/#940) — resolved through the version map once per distinct
@@ -26065,6 +26548,7 @@ impl Index {
                 )));
             }
         };
+        let fuse_us = started.elapsed().as_micros() as u64;
 
         // Apply pagination on the fused list.
         let total_value = fused.len() as u64;
@@ -26080,13 +26564,27 @@ impl Index {
             else {
                 return Ok(None);
             };
+            let hyd_us = started.elapsed().as_micros() as u64;
             let generated_companion_fields = self.embedding_companion_fields().await;
-            apply_source_filter_measured(
+            let res = apply_source_filter_measured(
                 page,
                 &request.source,
                 &generated_companion_fields,
                 Some(request),
-            )
+            );
+            let total_us = started.elapsed().as_micros() as u64;
+            if (total_us / 1_000) >= phase_log_threshold_ms() {
+                warn!(
+                    total_us,
+                    legs_us,
+                    fuse_us = fuse_us.saturating_sub(legs_us),
+                    hydrate_us = hyd_us.saturating_sub(fuse_us),
+                    filter_us = total_us.saturating_sub(hyd_us),
+                    index = self.name.as_str(),
+                    "hybrid_pass phase breakdown"
+                );
+            }
+            res
         } else {
             (page, merge_sub_savings(sub_savings))
         };
@@ -26861,7 +27359,9 @@ impl Index {
         for h in hits.iter().filter(|h| h.score == min_score) {
             let key = (
                 h.score,
-                self.lookup_seq_no(&h.id).unwrap_or(u64::MAX),
+                h.seq_no
+                    .or_else(|| self.lookup_seq_no(&h.id))
+                    .unwrap_or(u64::MAX),
                 h.id.clone(),
             );
             let worse = match worst.as_ref() {
@@ -26888,12 +27388,49 @@ impl Index {
     #[allow(clippy::type_complexity)]
     fn trim_page_to_cap(
         &self,
-        hits: Vec<Hit>,
+        mut hits: Vec<Hit>,
         cap: usize,
     ) -> (Vec<Hit>, Option<(f32, u64, String)>) {
+        if cap == 0 || hits.is_empty() {
+            return (Vec::new(), None);
+        }
+        // Fast zero-alloc O(N) in-place selection when every hit already
+        // carries its resolved `seq_no` (true for all warm/cold FTS hits).
+        if hits.iter().all(|h| h.seq_no.is_some()) {
+            let cmp = |a: &Hit, b: &Hit| {
+                b.score
+                    .partial_cmp(&a.score)
+                    .unwrap_or(std::cmp::Ordering::Equal)
+                    .then_with(|| {
+                        a.seq_no
+                            .unwrap_or(u64::MAX)
+                            .cmp(&b.seq_no.unwrap_or(u64::MAX))
+                    })
+                    .then_with(|| a.id.cmp(&b.id))
+            };
+            if hits.len() > cap {
+                hits.select_nth_unstable_by(cap - 1, cmp);
+                hits.truncate(cap);
+                let worst = hits
+                    .last()
+                    .map(|h| (h.score, h.seq_no.unwrap_or(u64::MAX), h.id.clone()));
+                return (hits, worst);
+            }
+            let worst = hits
+                .iter()
+                .max_by(|a, b| cmp(a, b))
+                .map(|h| (h.score, h.seq_no.unwrap_or(u64::MAX), h.id.clone()));
+            return (hits, worst);
+        }
         let mut decorated: Vec<(u64, Hit)> = hits
             .into_iter()
-            .map(|h| (self.lookup_seq_no(&h.id).unwrap_or(u64::MAX), h))
+            .map(|h| {
+                let seq = h
+                    .seq_no
+                    .or_else(|| self.lookup_seq_no(&h.id))
+                    .unwrap_or(u64::MAX);
+                (seq, h)
+            })
             .collect();
         decorated.sort_by(|a, b| {
             b.1.score
@@ -26928,9 +27465,29 @@ impl Index {
     /// 1131-1156` ties by `GlobalDocAddress` in both comparators) — every
     /// score re-sort routes through here so they cannot drift again.
     fn sort_hits_page_order(&self, hits: &mut Vec<Hit>) {
+        if hits.iter().all(|h| h.seq_no.is_some()) {
+            hits.sort_unstable_by(|a, b| {
+                b.score
+                    .partial_cmp(&a.score)
+                    .unwrap_or(std::cmp::Ordering::Equal)
+                    .then_with(|| {
+                        a.seq_no
+                            .unwrap_or(u64::MAX)
+                            .cmp(&b.seq_no.unwrap_or(u64::MAX))
+                    })
+                    .then_with(|| a.id.cmp(&b.id))
+            });
+            return;
+        }
         let mut decorated: Vec<(u64, Hit)> = std::mem::take(hits)
             .into_iter()
-            .map(|h| (self.lookup_seq_no(&h.id).unwrap_or(u64::MAX), h))
+            .map(|h| {
+                let seq = h
+                    .seq_no
+                    .or_else(|| self.lookup_seq_no(&h.id))
+                    .unwrap_or(u64::MAX);
+                (seq, h)
+            })
             .collect();
         decorated.sort_by(|a, b| {
             b.1.score
@@ -26965,12 +27522,14 @@ impl Index {
         }
         (
             Some(ver.seq_no.saturating_sub(1)),
-            Some(
+            Some(if self.external_versions.is_empty() {
+                ver.version
+            } else {
                 self.external_versions
                     .get(id)
                     .map(|v| *v)
-                    .unwrap_or(ver.version),
-            ),
+                    .unwrap_or(ver.version)
+            }),
         )
     }
 
@@ -28113,10 +28672,11 @@ impl Index {
                 &normalizers,
             );
             let typeless = crate::memtable::lexically_typeless_fields(&schema.schema);
-            let lowered = if typeless.is_empty()
-                && (schema.schema.fields.is_empty()
-                    || !query_has_unmapped_leaf_subfield(&resolved, &schema.schema))
-            {
+            let needs_lower = (!typeless.is_empty()
+                && query_mentions_lexical_typeless(&resolved, &typeless))
+                || (!schema.schema.fields.is_empty()
+                    && query_has_unmapped_leaf_subfield(&resolved, &schema.schema));
+            let lowered = if !needs_lower {
                 resolved
             } else {
                 lower_unsatisfiable_clauses(&resolved, &typeless, &schema.schema)
@@ -29243,13 +29803,6 @@ impl Index {
             )));
         }
 
-        // #396: the memtable brute-scan matcher must see the mapping so
-        // `prefix`/`wildcard` apply the same keyword/text folding rules as the
-        // segment matcher (buffered answers must not change at flush). Resolved
-        // once (owned; the read guard is released immediately, so no re-entrancy
-        // with the guards taken later in this function).
-        let dmq_schema = self.schema().await;
-
         // Implicit @timestamp "sort segments on timestamp" handling (see
         // `SearchRequest::leaf_ts_field`).  Two regimes:
         //
@@ -29343,7 +29896,13 @@ impl Index {
         // declared `"index": false` with no doc values has neither postings nor
         // a column to scan, and ES fails the query rather than answering it
         // from `_source` (#204 — accepted means honoured).
-        let (resolved_query, search_normalizers) = {
+        let (
+            dmq_schema,
+            resolved_query,
+            search_normalizers,
+            dynamic_unmapped_absent,
+            generated_companion_fields,
+        ) = {
             let schema = self.schema.read().await;
             let normalizers = self.cached_keyword_normalizers(&schema.schema);
             // One definition of "buildable" (alias/keyword rewrites + the
@@ -29399,20 +29958,37 @@ impl Index {
             // the lowering the missing postings hand the clause to the
             // stored-doc scan. See `lower_lexically_typeless_clauses`.
             let typeless = crate::memtable::lexically_typeless_fields(&schema.schema);
-            let lowered = if typeless.is_empty()
-                && (schema.schema.fields.is_empty()
-                    || !query_has_unmapped_leaf_subfield(&resolved, &schema.schema))
-            {
+            let needs_lower = (!typeless.is_empty()
+                && query_mentions_lexical_typeless(&resolved, &typeless))
+                || (!schema.schema.fields.is_empty()
+                    && query_has_unmapped_leaf_subfield(&resolved, &schema.schema));
+            let lowered = if !needs_lower {
                 resolved
             } else {
                 lower_unsatisfiable_clauses(&resolved, &typeless, &schema.schema)
+            };
+            let dyn_unmapped_absent = matches!(
+                self.dynamic_mode(&schema),
+                xerj_common::schema::DynamicMapping::Dynamic
+                    | xerj_common::schema::DynamicMapping::Strict
+            );
+            let companion_fields = if request.defer_source {
+                HashSet::new()
+            } else {
+                generated_embedding_companion_fields(&schema.schema)
             };
             // #399 — and it belongs HERE for exactly the reason above: every
             // path decision below is made on the SHAPE of this tree, so a
             // `bool` wrapper that ES erases before it builds a `Weight` has to
             // be erased before `is_doc_scan_query` or `query_node_to_fts` can
             // read it. See `unwrap_single_clause_bool`.
-            (unwrap_single_clause_bool(lowered), normalizers)
+            (
+                schema.schema.clone(),
+                unwrap_single_clause_bool(lowered),
+                normalizers,
+                dyn_unmapped_absent,
+                companion_fields,
+            )
         };
         let query = &resolved_query;
         // #574: resolve each rescore stage's secondary query the same way the
@@ -29880,47 +30456,15 @@ impl Index {
             std::collections::HashSet<String>,
             std::collections::HashSet<String>,
         ) = {
-            let schema_guard = self.schema.read().await;
             let mut tf: Vec<String> = Vec::new();
             let mut ef: std::collections::HashSet<String> = std::collections::HashSet::new();
             let mut kw: std::collections::HashSet<String> = std::collections::HashSet::new();
             let mut num: std::collections::HashSet<String> = std::collections::HashSet::new();
             let mut bf: std::collections::HashSet<String> = std::collections::HashSet::new();
-            for f in &schema_guard.schema.fields {
-                // These sets are the field-less expansion: what a bare
-                // `query_string` / `simple_query_string` / `multi_match` on
-                // `*` projects a clause onto. ES expands `*` over SEARCHABLE
-                // fields only (`MappedFieldType.isSearchable()` = has terms OR
-                // has doc values), so a field declared `"index": false` with no
-                // doc values must not appear here — otherwise the projected
-                // clause falls through the per-segment `fts_has_field` gate
-                // onto the stored-doc scan and matches the field's `_source`
-                // text, which is the accepted-and-ignored bug wearing a
-                // different hat (#204). A named query on the same field is
-                // rejected outright by `unsearchable_query_field`; this is the
-                // implicit-expansion half of the same rule.
-                //
-                // `index: false` WITH doc values stays in: ES calls it
-                // searchable and answers it from the column (8.1 doc-values
-                // search). We answer it exactly too — see
-                // `memtable::fts_excluded_fields` for why such a field keeps
-                // its postings rather than falling back to the scan.
+            for f in &dmq_schema.fields {
                 if !f.options.indexed && !f.options.doc_values {
                     continue;
                 }
-                // #328 — a `dense_vector` has no lexical representation at
-                // all, so it is not a field a `*` expansion may project onto.
-                // A vector field is declared with vector attributes and
-                // nothing else, so it never acquires index options and can
-                // never own terms (`lucene/core/src/java/org/apache/lucene/
-                // document/KnnFloatVectorField.java:70`, and `FieldInfo.java:565`
-                // for what `IndexOptions.NONE` means). Leaving it in would push
-                // a clause onto a field whose term dictionary this release
-                // stops building (`memtable::fts_excluded_fields`), and the
-                // per-segment `fts_has_field` gate would then hand the whole
-                // query to the stored-doc scan. A clause that NAMES the field
-                // rather than expanding onto it is handled separately, by
-                // `lower_lexically_typeless_clauses`.
                 if matches!(f.field_type, FieldType::Vector) {
                     continue;
                 }
@@ -29942,15 +30486,8 @@ impl Index {
                     _ => {}
                 }
             }
-            // #3464: object leaves have side-cars of their own. A non-text
-            // leaf's side-car is keyword-analysed, so the projection must look
-            // it up by whole value (`exact_fields`), and a keyword leaf's
-            // `term` may project onto it (`object_kw`, the projection's
-            // keyword set only: the columnar scorers keep top-level `kw`).
-            // Text leaves stay out of `tf`, which is also the field-less
-            // expansion; patterns reach them through #3413's expansion.
             let mut object_kw: std::collections::HashSet<String> = std::collections::HashSet::new();
-            for (path, field_type) in crate::memtable::fts_object_leaf_paths(&schema_guard.schema) {
+            for (path, field_type) in crate::memtable::fts_object_leaf_paths(&dmq_schema) {
                 if matches!(field_type, FieldType::Text) {
                     continue;
                 }
@@ -30111,9 +30648,8 @@ impl Index {
         // does — without this, `ids` hits scored 0.0 where ES returns the
         // constant 1.0 (2026-07-10 scorecard, B1).  Serialized-form probe,
         // computed ONCE per query (mirrors the memtable DocsForScan arm).
-        let query_may_read_id: bool = serde_json::to_string(query)
-            .map(|s| s.contains("_id") || s.contains("Ids") || s.contains("ids"))
-            .unwrap_or(true);
+        // Zero-alloc AST check replacing `serde_json::to_string(query)`.
+        let query_may_read_id: bool = query_may_read_id_ast(query);
 
         // Constant BM25 base score when the scoring surface (the peeled
         // function_score's inner query, or the whole query) is a single
@@ -30543,14 +31079,7 @@ impl Index {
         // #3492: the date fields whose `constant_score` range leaves project
         // to per-segment doc-values match sets (`DateDocs`).
         let mut date_doc_fields = date_doc_field_names(&dmq_schema);
-        date_doc_fields.unmapped_absent = {
-            let guard = self.schema.read().await;
-            matches!(
-                self.dynamic_mode(&guard),
-                xerj_common::schema::DynamicMapping::Dynamic
-                    | xerj_common::schema::DynamicMapping::Strict
-            )
-        };
+        date_doc_fields.unmapped_absent = dynamic_unmapped_absent;
         date_doc_fields.coverage = self.es_coverage_snapshot();
         // Exact memtable match total captured by the fused DV walk below and
         // threaded into `try_shortcut_count`, whose bool-conjunction arm
@@ -31258,7 +31787,7 @@ impl Index {
             }
             // Lock dropped here
         };
-        phase_marks.push(("mem_snapshot", phase_t0.elapsed().as_millis() as u64));
+        phase_marks.push(("mem_snapshot", phase_t0.elapsed().as_micros() as u64));
         // #1013 — capture-bracket validation, replacing end-of-search
         // validation (see `search`). The segment snapshot and the memtable
         // capture above are consistent iff no publication began or finished
@@ -31672,7 +32201,7 @@ impl Index {
         // ghost-aware (physical Lucene-parity term stats, liveness-filtered
         // matching via the per-segment ghost bitmaps). Only a non-empty
         // memtable — rows with no doc-values columns — keeps the brute path.
-        let scored_fast_ready: bool = scored_plan.is_some() && self.memtable.doc_count() == 0;
+        let scored_fast_ready: bool = scored_plan.is_some() && mem_doc_count == 0;
         let mut shortcut_count: Option<u64> = if scored_fast_ready {
             None
         } else {
@@ -31727,7 +32256,7 @@ impl Index {
         // result is stashed in `precomputed_aggs` and consumed at the
         // agg-section below.
         let mut precomputed_aggs: Option<Value> = None;
-        phase_marks.push(("mem_admit", phase_t0.elapsed().as_millis() as u64));
+        phase_marks.push(("mem_admit", phase_t0.elapsed().as_micros() as u64));
         let dbg_sort_topk = sort_topk.is_some();
         let dbg_mem_hits = all_hits.len();
         let dbg_mem_seen = seen_ids.len();
@@ -31742,24 +32271,14 @@ impl Index {
         // only the matching docs' doc-values, byte-identical to the brute
         // path.  Non-columnarizable queries (FTS, must_not/should bool, …)
         // yield `agg_filter == None` here and keep the exact brute fallback.
-        let agg_filter: Option<Value> = if is_match_all {
+        let fast_agg_eligible = size == 0 && request.aggs.is_some() && request.min_score.is_none();
+        let agg_filter: Option<Value> = if !fast_agg_eligible || is_match_all {
             None
         } else {
             query_node_to_agg_filter(query, &dmq_schema)
         };
-        // #3510: a filter-only `bool` (`must`/`filter`, nested, under
-        // `constant_score`) projects to an FTS conjunction as a whole, so
-        // `query_needs_fts` kept it off this path even when every leaf takes
-        // it on its own (`term cat` and `range n` each do; `bool.filter
-        // [term cat, range n]` ran the brute `_source` corpus). The columnar
-        // filter is the AND of its leaves, so the bool matches the brute path
-        // exactly when each leaf does: the leaf converts
-        // (`agg_filter.is_some()` covers the whole tree) and would not need
-        // FTS alone. A leaf that does (a `term` on analysed text, `match`)
-        // keeps the bool on the brute path. Each leaf is projected exactly as
-        // it would be at the top level, where a keyword `term` sees no FTS
-        // keyword fields (#1359, `fts_kw_fields` above).
-        let fts_conjunction_columnar = query_needs_fts
+        let fts_conjunction_columnar = fast_agg_eligible
+            && query_needs_fts
             && agg_filter.is_some()
             && filter_conjunction_leaves_all(query, &|leaf| {
                 query_node_to_fts_request(
@@ -31777,9 +32296,7 @@ impl Index {
                 )
                 .is_none()
             });
-        if size == 0
-            && request.aggs.is_some()
-            && request.min_score.is_none()
+        if fast_agg_eligible
             && (!query_needs_fts || fts_conjunction_columnar)
             && (is_match_all || agg_filter.is_some())
         {
@@ -31882,7 +32399,7 @@ impl Index {
             materialisation_limit
         };
 
-        phase_marks.push(("fast_aggs+gates", phase_t0.elapsed().as_millis() as u64));
+        phase_marks.push(("fast_aggs+gates", phase_t0.elapsed().as_micros() as u64));
 
         // ── Columnar function_score fast path ─────────────────────────────
         // `function_score { match_all, field_value_factor }` scored straight
@@ -32291,7 +32808,160 @@ impl Index {
                 });
                 v
             };
-            for meta in ordered_segments {
+
+            // Pre-resolve every segment's resident FTS reader ONCE using a
+            // single reusable cache-key buffer (zero per-segment String
+            // allocations on cache hits), and seed `stats_cell` from these
+            // same readers so `build_collection_stats` never re-tokenizes the
+            // query or re-probes `fts_reader_cache`.
+            let preloaded_fts_readers: Vec<Option<Resident<Arc<FtsIndexReader>>>> = if needs_fts {
+                let mut key_buf = String::with_capacity(64 + fts_open_suffix.len());
+                ordered_segments
+                    .iter()
+                    .map(|meta| {
+                        self.fts_reader_for_with_key_buf(
+                            &segments_dir,
+                            &meta.id,
+                            &fts_open_field_refs,
+                            &fts_open_suffix,
+                            &mut key_buf,
+                        )
+                    })
+                    .collect()
+            } else {
+                Vec::new()
+            };
+            if stats_gate_open && needs_fts && stats_cell.get().is_none() {
+                let _ = stats_cell.set(
+                    self.build_collection_stats_with_readers(
+                        &ordered_segments,
+                        &preloaded_fts_readers,
+                        fts_query_probe.as_ref(),
+                        query,
+                        &dmq_schema,
+                        &text_fields,
+                        &exact_fields,
+                        fts_kw_fields,
+                        mem_doc_count,
+                        pinned_probe,
+                        &date_doc_fields,
+                        &segment_field_analyzers,
+                        &mem_field_analyzer,
+                    )
+                    .map(Arc::new),
+                );
+            }
+
+            // Optional parallel per-segment FTS scoring across multi-segment
+            // indices: runs each segment's lock-free `search_bounded` on the
+            // Rayon pool, then feeds the exact per-segment `(hits, total,
+            // dead_matches, deadline_tripped)` tuples into the deterministic
+            // `ordered_segments` merge loop below.
+            type PrecomputedSegFts = Option<(
+                std::result::Result<(Vec<xerj_fts::ScoredHit>, u64), anyhow::Error>,
+                u64,
+                bool,
+                Option<Arc<Vec<u64>>>,
+            )>;
+            // True when every segment will be handled by FTS on a deferred
+            // hybrid leg and `keep_sources_deferred` will skip hydrating
+            // `deferred_sources` completely — avoids inserting ~100+ unused
+            // `(String, (String, u32, u64))` entries into `deferred_sources`.
+            let skip_deferred_recording: bool = defer_walk
+                && mem_doc_count == 0
+                && !heuristic_scored_applied
+                && peeled_fs.is_none()
+                && !matches!(query, QueryNode::Pinned { .. })
+                && needs_fts
+                && fts_query_segment_invariant
+                && !residual_gate
+                && !count_only
+                && sort_topk.is_none()
+                && !ordered_segments.is_empty()
+                && preloaded_fts_readers.len() == ordered_segments.len()
+                && preloaded_fts_readers.iter().all(|r| {
+                    r.as_ref().is_some_and(|res| {
+                        fts_probe_fields
+                            .iter()
+                            .all(|f| res.value().field_stats(f).is_some())
+                    })
+                });
+            let total_seg_docs: u64 = ordered_segments.iter().map(|m| m.doc_count).sum();
+            let par_fts_results: Vec<PrecomputedSegFts> = if needs_fts
+                && fts_query_segment_invariant
+                && !residual_gate
+                && !count_only
+                && sort_topk.is_none()
+                && should_parallelize_fts_segments(ordered_segments.len(), total_seg_docs)
+            {
+                if let Some(fq_base) = fts_query_probe.as_ref() {
+                    use rayon::prelude::*;
+                    let shared_stats = collection_stats();
+                    let deadline_opt = fanout_deadline_armed().then_some(search_deadline);
+                    let fts_cap = materialisation_limit;
+                    ordered_segments
+                        .par_iter()
+                        .enumerate()
+                        .map(|(seg_idx, meta)| {
+                            let reader_res = preloaded_fts_readers.get(seg_idx)?.as_ref()?;
+                            let reader = Arc::clone(&**reader_res);
+                            let all_present = fts_probe_fields
+                                .iter()
+                                .all(|f| reader.field_stats(f).is_some());
+                            let pruned_owned: Option<FtsQuery> = if all_present {
+                                None
+                            } else {
+                                prune_missing_should_fields(fq_base, &|f| {
+                                    f.contains('.') || reader.field_stats(f).is_some()
+                                })
+                            };
+                            let fq: &FtsQuery = pruned_owned.as_ref().unwrap_or(fq_base);
+                            let fts_has_field = if all_present {
+                                true
+                            } else {
+                                let mut qf: Vec<String> = Vec::new();
+                                collect_fts_query_fields(fq, &mut qf);
+                                qf.iter().all(|f| reader.field_stats(f).is_some())
+                            };
+                            if !fts_has_field {
+                                return None;
+                            }
+                            let searcher = FtsSearcher::new(reader, Arc::clone(&self.registry))
+                                .with_deadline(deadline_opt)
+                                .with_collection_stats(shared_stats.clone());
+                            let mut dead_matches: u64 = 0;
+                            let ghost_bm = if deletes_present {
+                                self.ghost_positions_for(meta.id.as_str(), meta.doc_count)
+                            } else {
+                                None
+                            };
+                            let bounded = if deletes_present {
+                                let bm = ghost_bm.as_deref();
+                                searcher.search_bounded_observed(fq, fts_cap, false, |doc_id| {
+                                    if let Some(bm) = bm {
+                                        let w =
+                                            bm.get((doc_id / 64) as usize).copied().unwrap_or(0);
+                                        if (w >> (doc_id % 64)) & 1 == 1 {
+                                            dead_matches += 1;
+                                        }
+                                    }
+                                })
+                            } else {
+                                searcher.search_bounded(fq, fts_cap, false)
+                            };
+                            let tripped = searcher.deadline_tripped();
+                            Some((bounded, dead_matches, tripped, ghost_bm))
+                        })
+                        .collect()
+                } else {
+                    Vec::new()
+                }
+            } else {
+                Vec::new()
+            };
+            let mut par_fts_iter = par_fts_results.into_iter();
+            for (seg_idx, meta) in ordered_segments.into_iter().enumerate() {
+                let precomputed_fts = par_fts_iter.next().flatten();
                 dbg_segs += 1;
                 // F1: once the exact total is authoritative AND the bounded
                 // collector is full, remaining segments can neither add a
@@ -32353,7 +33023,6 @@ impl Index {
                 }
 
                 let seg_id = meta.id.clone();
-                let fts_dir = segments_dir.clone();
 
                 // #191 / #1359 — on the stored-scan path each segment gets its
                 // OWN `materialisation_limit` of headroom, whether or not
@@ -32392,197 +33061,157 @@ impl Index {
                 let mut fts_deadline_tripped = false;
                 let t_fts = std::time::Instant::now();
                 let reader_opt = if needs_fts {
-                    self.fts_reader_for_with_suffix(
-                        &fts_dir,
-                        &seg_id,
-                        &fts_open_field_refs,
-                        &fts_open_suffix,
-                    )
+                    preloaded_fts_readers
+                        .get(seg_idx)
+                        .and_then(|r| r.as_ref().map(Arc::clone))
                 } else {
                     None
                 };
                 dbg_fts_ms += t_fts.elapsed().as_millis() as u64;
                 if let Some(reader) = reader_opt {
                     let reader = Arc::clone(&*reader);
-                    // Arm the cooperative deadline (RC4 blocker 12): the
-                    // searcher's multi-term expansions (prefix / wildcard /
-                    // fuzzy term-dictionary walks) are otherwise
-                    // uninterruptible units that the outer tokio timeout
-                    // can never preempt (`block_in_place` completes the
-                    // whole search on first poll — live: `timeout: 1ms`
-                    // wildcard ran 3.7 s / fuzzy 8.3 s with
-                    // `timed_out: false`).
-                    let searcher =
-                        FtsSearcher::new(Arc::clone(&reader), Arc::clone(&self.registry))
-                            .with_deadline(fanout_deadline_armed().then_some(search_deadline))
-                            // #188: index-wide BM25 statistics — one union of
-                            // avgdl/N/df over every segment plus the memtable,
-                            // so `_score` stops depending on which segment a
-                            // document happens to sit in.  `None` keeps this
-                            // segment's own stats (single-arm gate).
-                            .with_collection_stats(collection_stats());
-                    let per_seg_fts_query: Option<FtsQuery> = if fts_query_segment_invariant {
-                        None
+                    // Fast path: reuse the parallel per-segment FTS result when
+                    // `par_fts_results` already ran `search_bounded` for this segment.
+                    let mut par_outcome = precomputed_fts;
+                    let (
+                        mut seg_fts_bounded,
+                        seg_fts_dead_matches,
+                        mut fts_has_field_ready,
+                        mut ghost_bm,
+                    ) = if let Some((bounded, dead, tripped, gbm)) = par_outcome.take() {
+                        if tripped {
+                            fts_deadline_tripped = true;
+                        }
+                        (Some(bounded), dead, true, gbm)
                     } else {
-                        // #892 — resolve the pinned kNN ids to THIS segment's
-                        // stored positions. `None` (no pinned tree, ghosts present,
-                        // or a segment whose id index is incomplete) leaves the
-                        // projection exactly as it was: it declines, and this
-                        // segment alone falls through to the stored-doc scan below.
-                        let pinned_positions = pinned_probe
-                            .and_then(|_| self.id_pos_map_for(seg_id.as_str(), meta.doc_count));
-                        // #3492: this segment's match sets for the date leaves.
-                        // `None` (a leaf whose set cannot be built) sends this
-                        // segment to the stored-doc scan: the probe already
-                        // counted the leaf as projectable, so declining it inside
-                        // a `filter` would drop the clause instead.
-                        let date_docs_map = self.date_docs_for_segment(
-                            &segments_dir,
-                            seg_id.as_str(),
-                            meta.doc_count,
-                            query,
-                            &date_doc_fields,
-                        );
-                        date_docs_map.as_ref().and_then(|date_docs_map| {
-                            query_node_to_fts_request(
+                        (None, 0u64, false, None)
+                    };
+                    let mut per_seg_fts_query: Option<FtsQuery> = None;
+                    let mut pruned_owned: Option<FtsQuery> = None;
+                    let mut fts_query_ref_opt: Option<&FtsQuery> = None;
+                    if !fts_has_field_ready {
+                        if !fts_query_segment_invariant {
+                            // #892 — resolve the pinned kNN ids to THIS segment's
+                            // stored positions. `None` (no pinned tree, ghosts present,
+                            // or a segment whose id index is incomplete) leaves the
+                            // projection exactly as it was: it declines, and this
+                            // segment alone falls through to the stored-doc scan below.
+                            let pinned_positions = pinned_probe
+                                .and_then(|_| self.id_pos_map_for(seg_id.as_str(), meta.doc_count));
+                            // #3492: this segment's match sets for the date leaves.
+                            // `None` (a leaf whose set cannot be built) sends this
+                            // segment to the stored-doc scan: the probe already
+                            // counted the leaf as projectable, so declining it inside
+                            // a `filter` would drop the clause instead.
+                            let date_docs_map = self.date_docs_for_segment(
+                                &segments_dir,
+                                seg_id.as_str(),
+                                meta.doc_count,
                                 query,
-                                &text_fields,
-                                &exact_fields,
-                                fts_kw_fields,
-                                self.segment_analyzer_binding(&segment_field_analyzers),
-                                pinned_positions
-                                    .as_ref()
-                                    .map(|map| PinnedIds::Positions(map)),
-                                DateDocs::Segment(&date_doc_fields, date_docs_map),
-                            )
-                            // A doc-values predicate leaf with no usable column
-                            // here: this segment takes the stored-doc scan.
-                            .filter(|_| {
-                                !date_docs_map
-                                    .unresolved
-                                    .load(std::sync::atomic::Ordering::Relaxed)
-                            })
-                        })
-                    };
-                    let fts_query_ref: Option<&FtsQuery> = if fts_query_segment_invariant {
-                        fts_query_probe.as_ref()
-                    } else {
-                        per_seg_fts_query.as_ref()
-                    };
+                                &date_doc_fields,
+                            );
+                            per_seg_fts_query = date_docs_map.as_ref().and_then(|date_docs_map| {
+                                query_node_to_fts_request(
+                                    query,
+                                    &text_fields,
+                                    &exact_fields,
+                                    fts_kw_fields,
+                                    self.segment_analyzer_binding(&segment_field_analyzers),
+                                    pinned_positions
+                                        .as_ref()
+                                        .map(|map| PinnedIds::Positions(map)),
+                                    DateDocs::Segment(&date_doc_fields, date_docs_map),
+                                )
+                                // A doc-values predicate leaf with no usable column
+                                // here: this segment takes the stored-doc scan.
+                                .filter(|_| {
+                                    !date_docs_map
+                                        .unresolved
+                                        .load(std::sync::atomic::Ordering::Relaxed)
+                                })
+                            });
+                        }
+                        let fts_query_ref: Option<&FtsQuery> = if fts_query_segment_invariant {
+                            fts_query_probe.as_ref()
+                        } else {
+                            per_seg_fts_query.as_ref()
+                        };
 
-                    // Count-only fast path for single-term FTS queries:
-                    // call `term_doc_freq` directly on the segment reader
-                    // so we never decode the postings list.  This is the
-                    // bug fix that pulls `match field:term` from
-                    // truncated-256-hits to exact total.
-                    // `!deletes_present` (b7 DEFECT 1c): `term_doc_freq` is
-                    // the segment's PHYSICAL postings count — in the
-                    // flush→merge ghost window it counts tombstoned docs and
-                    // superseded old versions.  With ghosts present, fall
-                    // through to `search_bounded` + the liveness-filtered
-                    // tally below (same correctness-over-speed convention as
-                    // the F1 / size:0 shortcut gates).
-                    if count_only && !deletes_present {
-                        if let Some(FtsQuery::Term(t)) = fts_query_ref {
-                            if let Some(df) = reader.term_doc_freq(&t.field, &t.term) {
-                                total_count += df as u64;
-                                continue;
+                        // Count-only fast path for single-term FTS queries:
+                        // call `term_doc_freq` directly on the segment reader
+                        // so we never decode the postings list.  This is the
+                        // bug fix that pulls `match field:term` from
+                        // truncated-256-hits to exact total.
+                        // `!deletes_present` (b7 DEFECT 1c): `term_doc_freq` is
+                        // the segment's PHYSICAL postings count — in the
+                        // flush→merge ghost window it counts tombstoned docs and
+                        // superseded old versions.  With ghosts present, fall
+                        // through to `search_bounded` + the liveness-filtered
+                        // tally below (same correctness-over-speed convention as
+                        // the F1 / size:0 shortcut gates).
+                        if count_only && !deletes_present {
+                            if let Some(FtsQuery::Term(t)) = fts_query_ref {
+                                if let Some(df) = reader.term_doc_freq(&t.field, &t.term) {
+                                    total_count += df as u64;
+                                    continue;
+                                }
+                            }
+                        }
+
+                        if let Some(fq_base) = fts_query_ref {
+                            let all_present = if fts_query_segment_invariant {
+                                fts_probe_fields
+                                    .iter()
+                                    .all(|f| reader.field_stats(f).is_some())
+                            } else {
+                                let mut qf: Vec<String> = Vec::new();
+                                collect_fts_query_fields(fq_base, &mut qf);
+                                qf.iter().all(|f| reader.field_stats(f).is_some())
+                            };
+                            if !all_present {
+                                pruned_owned = prune_missing_should_fields(fq_base, &|f| {
+                                    f.contains('.') || reader.field_stats(f).is_some()
+                                });
+                            }
+                            let fq: &FtsQuery = pruned_owned.as_ref().unwrap_or(fq_base);
+                            let fts_has_field = if all_present {
+                                true
+                            } else {
+                                let mut qf: Vec<String> = Vec::new();
+                                collect_fts_query_fields(fq, &mut qf);
+                                qf.iter().all(|f| reader.field_stats(f).is_some())
+                            };
+                            if fts_has_field {
+                                fts_query_ref_opt = Some(fq);
+                                fts_has_field_ready = true;
                             }
                         }
                     }
 
-                    if let Some(fq_base) = fts_query_ref {
-                        // Check if the FTS reader actually has data for the
-                        // queried field(s).  M5.4 skips FTS build at flush,
-                        // so the reader may open successfully (empty sidecars)
-                        // but contain no terms — in that case fall through to
-                        // stored-doc scan instead of claiming "0 matches".
-                        //
-                        // Fast path: when every referenced field is already
-                        // present in `reader`, `prune_missing_should_fields` is
-                        // a no-op and we borrow `fq_base` directly with zero
-                        // cloning.
-                        let all_present = if fts_query_segment_invariant {
-                            fts_probe_fields
-                                .iter()
-                                .all(|f| reader.field_stats(f).is_some())
-                        } else {
-                            let mut qf: Vec<String> = Vec::new();
-                            collect_fts_query_fields(fq_base, &mut qf);
-                            qf.iter().all(|f| reader.field_stats(f).is_some())
-                        };
-                        let pruned_owned: Option<FtsQuery> = if all_present {
-                            None
-                        } else {
-                            prune_missing_should_fields(fq_base, &|f| {
-                                f.contains('.') || reader.field_stats(f).is_some()
-                            })
-                        };
-                        let fq: &FtsQuery = pruned_owned.as_ref().unwrap_or(fq_base);
-                        let fts_has_field = if all_present {
-                            true
-                        } else {
-                            let mut qf: Vec<String> = Vec::new();
-                            collect_fts_query_fields(fq, &mut qf);
-                            qf.iter().all(|f| reader.field_stats(f).is_some())
-                        };
-
-                        // Counting is DECOUPLED from materialisation on the
-                        // scored FTS path.  `search_bounded` returns the EXACT
-                        // segment match `seg_total` (counted over the full match
-                        // set, independent of the page cap) alongside the best
-                        // `cap` hits.  Previously the size>0 path passed
-                        // `fetch_limit` and tallied `total_count` per materialised
-                        // hit, so `hits.total` was capped at the ~256
-                        // materialisation limit while size:0 (which used
-                        // `usize::MAX`) was exact — DEFECT #3.  Now both paths add
-                        // the full `seg_total` so the count agrees, and we
-                        // materialise *sources* for only the top
-                        // `materialisation_limit` hits.
-                        //
-                        // PERF (bounded top-N): the old code built + fully sorted
-                        // the ENTIRE match set per segment even for size:10 —
-                        // O(N log N) on tens of thousands of hits.  On the common
-                        // path (no field sort, not count-only, no deletes) only
-                        // the top `materialisation_limit` sources are ever
-                        // materialised (the loop below breaks there), so we cap
-                        // the collector heap at `materialisation_limit`: O(N log
-                        // cap) work, O(cap) memory, byte-identical top-k prefix.
-                        // The three cases that consume PAST the page cap keep the
-                        // legacy full-set path (`usize::MAX`):
-                        //   * `sort_topk.is_some()` — the field-sort arm narrows
-                        //     *every* matching doc_id to sort candidates.
-                        //   * `count_only` — wants the exact total with no page
-                        //     cap (and never materialises).
-                        //   * `deletes_present` — tombstones/superseded dups can
-                        //     skip past `materialisation_limit` matches while
-                        //     filling the page, so the page needs more than the
-                        //     top-`cap` by score.
+                    if fts_has_field_ready {
                         let fts_cap = if count_only || sort_topk.is_some() || residual_gate {
                             usize::MAX
                         } else {
-                            // #179 — `deletes_present` no longer forces the
-                            // unbounded scan.  The heap is bounded to
-                            // `materialisation_limit`; LIVE matches are counted by
-                            // an observer over the full (still-scanned) match set
-                            // below, and only a segment that truncates a ghost
-                            // re-expands (rare).  See `search_bounded_observed`.
                             materialisation_limit
                         };
-                        if fts_has_field {
-                            // #179 — under deletes, build the segment ghost bitmap
-                            // up front and count dead matches with an observer while
-                            // the (bounded) scan visits every posting, so the heap
-                            // stays O(cap) yet the live count stays exact (b7 DEFECT
-                            // 1c).  On the no-delete hot path we call the plain
-                            // `search_bounded` (byte-identical to before).
-                            let ghost_bm: Option<Arc<Vec<u64>>> = if deletes_present {
+                        let searcher_lazy = || {
+                            FtsSearcher::new(Arc::clone(&reader), Arc::clone(&self.registry))
+                                .with_deadline(fanout_deadline_armed().then_some(search_deadline))
+                                .with_collection_stats(collection_stats())
+                        };
+                        let mut searcher_cell: Option<FtsSearcher> = None;
+                        let mut dead_matches: u64 = seg_fts_dead_matches;
+                        let bounded = if let Some(b) = seg_fts_bounded.take() {
+                            b
+                        } else {
+                            let fq = fts_query_ref_opt.expect("fts_has_field_ready implies fq");
+                            let searcher = searcher_cell.insert(searcher_lazy());
+                            ghost_bm = if deletes_present {
                                 self.ghost_positions_for(seg_id.as_str(), meta.doc_count)
                             } else {
                                 None
                             };
-                            let mut dead_matches: u64 = 0;
-                            let bounded = if deletes_present {
+                            let res = if deletes_present {
                                 let bm = ghost_bm.as_deref();
                                 searcher.search_bounded_observed(fq, fts_cap, false, |doc_id| {
                                     if let Some(bm) = bm {
@@ -32596,80 +33225,874 @@ impl Index {
                             } else {
                                 searcher.search_bounded(fq, fts_cap, false)
                             };
-                            // Record a deadline trip regardless of Ok/Err —
-                            // the expansion may have stopped early either
-                            // way (RC4 blocker 12).
                             if searcher.deadline_tripped() {
                                 fts_deadline_tripped = true;
                             }
-                            if let Ok((seg_hits, seg_total)) = bounded {
-                                // FTS is authoritative for this segment (field
-                                // present + searcher ran) — mark handled the same
-                                // way for count-only and size>0 so the fall-through
-                                // decision (and thus the count) agrees.
-                                fts_handled = true;
-                                #[cfg(test)]
-                                SEG_FTS_HANDLED.with(|c| c.set(c.get() + 1));
-                                // #361 — this segment's hits carry exact BM25.
-                                fts_scored_applied = true;
-                                // #361 — residual membership gate. This bool has a
-                                // non-projectable, non-scoring `filter`/`must_not`
-                                // that the projection dropped from the FTS bool, so
-                                // `seg_hits` (with `fts_cap == usize::MAX` forced
-                                // above) is a SUPERSET of the answer. Re-apply
-                                // membership with `doc_matches_query` over the
-                                // original (alias/keyword-resolved) query on every
-                                // match, counting + materialising only survivors.
-                                // A dedicated pass, not inline gating: the bounded
-                                // walk below early-outs below `page_worst` and skips
-                                // non-entering segments, so gating there would
-                                // undercount. Cost is O(matches) source reads for
-                                // residual queries only (uncommon) — the same
-                                // correctness-over-speed convention as the deletes
-                                // path.
-                                if residual_gate {
-                                    let slices =
-                                        self.stored_slices_for(seg_id.as_str(), meta.doc_count);
-                                    let whole: Option<Vec<Value>> = if slices.is_some() {
-                                        None
-                                    } else {
-                                        let seg_reader = self.store.open_segment_arc(&seg_id)?;
-                                        match seg_reader.section(SectionType::Stored) {
-                                            Ok(Some(raw)) => {
-                                                xerj_storage::stored_codec::decode_stored(raw)
-                                                    .ok()
-                                                    .and_then(|b| {
-                                                        serde_json::from_slice::<Vec<Value>>(&b)
-                                                            .ok()
-                                                    })
-                                            }
-                                            _ => None,
+                            res
+                        };
+                        // Keep `fq` available if the rare delete-reexpand
+                        // branch below needs it.
+                        let fq_for_reexpand =
+                            fts_query_ref_opt.or_else(|| fts_query_probe.as_ref());
+                        if let Ok((seg_hits, seg_total)) = bounded {
+                            // FTS is authoritative for this segment (field
+                            // present + searcher ran) — mark handled the same
+                            // way for count-only and size>0 so the fall-through
+                            // decision (and thus the count) agrees.
+                            fts_handled = true;
+                            #[cfg(test)]
+                            SEG_FTS_HANDLED.with(|c| c.set(c.get() + 1));
+                            // #361 — this segment's hits carry exact BM25.
+                            fts_scored_applied = true;
+                            // #361 — residual membership gate. This bool has a
+                            // non-projectable, non-scoring `filter`/`must_not`
+                            // that the projection dropped from the FTS bool, so
+                            // `seg_hits` (with `fts_cap == usize::MAX` forced
+                            // above) is a SUPERSET of the answer. Re-apply
+                            // membership with `doc_matches_query` over the
+                            // original (alias/keyword-resolved) query on every
+                            // match, counting + materialising only survivors.
+                            // A dedicated pass, not inline gating: the bounded
+                            // walk below early-outs below `page_worst` and skips
+                            // non-entering segments, so gating there would
+                            // undercount. Cost is O(matches) source reads for
+                            // residual queries only (uncommon) — the same
+                            // correctness-over-speed convention as the deletes
+                            // path.
+                            if residual_gate {
+                                let slices =
+                                    self.stored_slices_for(seg_id.as_str(), meta.doc_count);
+                                let whole: Option<Vec<Value>> = if slices.is_some() {
+                                    None
+                                } else {
+                                    let seg_reader = self.store.open_segment_arc(&seg_id)?;
+                                    match seg_reader.section(SectionType::Stored) {
+                                        Ok(Some(raw)) => {
+                                            xerj_storage::stored_codec::decode_stored(raw)
+                                                .ok()
+                                                .and_then(|b| {
+                                                    serde_json::from_slice::<Vec<Value>>(&b).ok()
+                                                })
                                         }
+                                        _ => None,
+                                    }
+                                };
+                                let fetch = |pos: u32| -> Option<Value> {
+                                    if let Some(s) = slices.as_deref() {
+                                        let &(a, b) = s.offsets.get(pos as usize)?;
+                                        serde_json::from_slice::<Value>(
+                                            s.bytes.get(a as usize..b as usize)?,
+                                        )
+                                        .ok()
+                                    } else {
+                                        whole.as_ref().and_then(|d| d.get(pos as usize).cloned())
+                                    }
+                                };
+                                let mut seg_admitted: usize = 0;
+                                for (scanned, sh) in seg_hits.iter().enumerate() {
+                                    // #2431: per-hit source reads + full
+                                    // query re-test over O(matches) hits.
+                                    if segment_deadline_hit(scanned, Some(search_deadline)) {
+                                        deadline_exceeded = true;
+                                        break;
+                                    }
+                                    #[cfg(test)]
+                                    RESIDUAL_HITS_DECODED.with(|c| c.set(c.get() + 1));
+                                    let doc = match fetch(sh.doc_id) {
+                                        Some(d) => d,
+                                        None => continue,
                                     };
-                                    let fetch = |pos: u32| -> Option<Value> {
-                                        if let Some(s) = slices.as_deref() {
-                                            let &(a, b) = s.offsets.get(pos as usize)?;
-                                            serde_json::from_slice::<Value>(
-                                                s.bytes.get(a as usize..b as usize)?,
-                                            )
-                                            .ok()
+                                    let id = doc
+                                        .get("_id")
+                                        .and_then(Value::as_str)
+                                        .unwrap_or("")
+                                        .to_string();
+                                    // Same liveness/staleness check the normal
+                                    // walk uses: skip tombstoned or superseded
+                                    // copies (live version in a newer segment).
+                                    // #1212: capture-scoped — see the main
+                                    // walk's copy for the PostCapture arm.
+                                    let (mut hit_seq_no, mut hit_version) = (None, None);
+                                    if let Some(ver) = self.store.version_map.get(&id) {
+                                        match captured_verdict_for_segment_hit(
+                                            &ver,
+                                            seg_id.as_str(),
+                                            &captured_segment_ids,
+                                        ) {
+                                            CapturedEntryVerdict::Invisible => continue,
+                                            CapturedEntryVerdict::Live => {
+                                                let (s, v) = self.hit_seq_version(&id, &ver);
+                                                hit_seq_no = s;
+                                                hit_version = v;
+                                            }
+                                            CapturedEntryVerdict::PostCapture => {}
+                                        }
+                                    }
+                                    if seen_ids.contains(&id) {
+                                        continue;
+                                    }
+                                    let source = doc.get("_source").cloned().unwrap_or(Value::Null);
+                                    // Membership: re-test the dropped residual
+                                    // clause via the whole original query.
+                                    let mut src_with_id = source.clone();
+                                    if let Some(obj) = src_with_id.as_object_mut() {
+                                        obj.insert("_id".to_string(), Value::String(id.clone()));
+                                    }
+                                    if !doc_matches_query_typed(query, &src_with_id, &dmq_schema) {
+                                        continue;
+                                    }
+                                    total_count += 1;
+                                    seen_ids.insert(id.clone());
+                                    // #577: under `count_only` (size:0) the page is
+                                    // empty, so — exactly like the normal walk, which
+                                    // does NOT materialise a hit at all under
+                                    // count_only (the `if !count_only` guards near
+                                    // this pass at ~14939/14975) — skip the `Hit`
+                                    // build and `_source` retention; only the count
+                                    // matters. Without this a size:0 bool with a
+                                    // non-projectable filter held O(matches) hydrated
+                                    // `Hit`s before the (empty) slice discarded them.
+                                    if !count_only {
+                                        let hit = Hit {
+                                            id,
+                                            score: sh.score,
+                                            source,
+                                            seq_no: hit_seq_no,
+                                            version: hit_version,
+                                            sort: Vec::new(),
+                                            explain: None,
+                                            highlight: None,
+                                            matched_queries: Vec::new(),
+                                            passage: None,
+                                        };
+                                        if let Some(topk) = sort_topk.as_mut() {
+                                            let seq = hit_seq_no.unwrap_or(u64::MAX);
+                                            topk.offer(hit, seq, self);
                                         } else {
-                                            whole
+                                            all_hits.push(hit);
+                                            seg_admitted += 1;
+                                            #[cfg(test)]
+                                            RESIDUAL_HITS_PEAK
+                                                .with(|c| c.set(c.get().max(all_hits.len())));
+                                            // #577: `fts_cap == usize::MAX` for the
+                                            // residual gate, so a non-selective
+                                            // non-projectable filter over a large
+                                            // segment would grow `all_hits` to
+                                            // O(matches) before the post-loop slice.
+                                            // Eager-trim to the page cap here, the
+                                            // same shape the normal walk uses at its
+                                            // `materialisation_limit.saturating_mul(2)`
+                                            // check — `trim_page_to_cap` keeps the
+                                            // top `materialisation_limit` by score, so
+                                            // the page is unchanged.
+                                            if all_hits.len()
+                                                > materialisation_limit.saturating_mul(2)
+                                            {
+                                                let (kept, _worst) = self.trim_page_to_cap(
+                                                    std::mem::take(&mut all_hits),
+                                                    materialisation_limit,
+                                                );
+                                                all_hits = kept;
+                                            }
+                                            // This segment has admitted its own best
+                                            // `materialisation_limit` hits; with the
+                                            // shortcut total standing in for the tally
+                                            // (`residual_bounded_ok`), the rest of its
+                                            // matches can only be counted, so stop. A
+                                            // shortcut already below the exact running
+                                            // tally is not trusted (it under-counts
+                                            // some field shapes, see the F1 overwrite).
+                                            if residual_bounded_ok
+                                                && seg_admitted >= materialisation_limit
+                                                && shortcut_count
+                                                    .is_some_and(|sc| total_count <= sc)
+                                            {
+                                                residual_truncated = true;
+                                                break;
+                                            }
+                                        }
+                                    }
+                                }
+                                // Preserve the segment-tail deadline propagation
+                                // that the `continue` below would otherwise skip.
+                                if fts_deadline_tripped {
+                                    deadline_exceeded = true;
+                                }
+                                continue;
+                            }
+                            // Exact count — identical for count_only and size>0.
+                            // GHOST WINDOW (b7 DEFECT 1c): `seg_total` is the
+                            // segment's PHYSICAL match count — between a flush
+                            // that wrote tombstones/overwrites and the merge
+                            // that purges them it counts deleted docs and
+                            // superseded old versions (live-observed 40 vs
+                            // ES 26).  #179 — the LIVE total is
+                            // `seg_total - dead_matches`, where `dead_matches`
+                            // was tallied by the observer above over the FULL
+                            // match set (the scan visits every posting even when
+                            // the heap is bounded to the page cap), so this is
+                            // exact WITHOUT forcing `fts_cap == usize::MAX` to
+                            // hold the complete hit list.  `dead_matches` is 0
+                            // unless `deletes_present` and the ghost bitmap was
+                            // built — matching the old physical-count fallback.
+                            total_count += seg_total.saturating_sub(dead_matches);
+                            // #179 — materialisation correctness under deletes.
+                            // `seg_hits` is the top-`cap` by SCORE and the walk
+                            // below skips ghosts inline.  Underfill is possible
+                            // ONLY when this segment truncated its match set
+                            // (`seg_total > cap`) AND a ghost sits INSIDE the
+                            // kept top-`cap`: that ghost holds a slot a lower-
+                            // scored live hit (now stranded past the bound) would
+                            // have taken.  A ghost that scored below the cap was
+                            // never kept and displaces nothing, so we test the
+                            // returned slice, not the whole match set — an
+                            // index with an old low-scoring delete keeps the
+                            // bounded fast path.  When it can underfill, re-expand
+                            // THIS segment uncapped so the walk sees every live
+                            // candidate (rare).  The exact live count above used
+                            // `dead_matches` over the FULL set and is untouched.
+                            let mut seg_hits = seg_hits;
+                            if deletes_present
+                                && fts_cap != usize::MAX
+                                && seg_total > fts_cap as u64
+                            {
+                                let dead_in_top = ghost_bm
+                                    .as_deref()
+                                    .map(|bm| {
+                                        seg_hits
+                                            .iter()
+                                            .filter(|sh| {
+                                                bm.get((sh.doc_id / 64) as usize).is_some_and(|w| {
+                                                    (w >> (sh.doc_id % 64)) & 1 == 1
+                                                })
+                                            })
+                                            .count()
+                                    })
+                                    .unwrap_or(0);
+                                if dead_in_top > 0 {
+                                    if let Some(fq_re) = fq_for_reexpand {
+                                        let re_pruned = if fts_probe_fields
+                                            .iter()
+                                            .all(|f| reader.field_stats(f).is_some())
+                                        {
+                                            None
+                                        } else {
+                                            prune_missing_should_fields(fq_re, &|f| {
+                                                f.contains('.') || reader.field_stats(f).is_some()
+                                            })
+                                        };
+                                        let fq_use = re_pruned.as_ref().unwrap_or(fq_re);
+                                        if let Ok((full, _)) = searcher_cell
+                                            .get_or_insert_with(searcher_lazy)
+                                            .search_bounded(fq_use, usize::MAX, false)
+                                        {
+                                            seg_hits = full;
+                                        }
+                                    }
+                                }
+                            }
+                            // Field-sorted FTS (e.g. bool/match under the
+                            // implicit `@timestamp desc` index sort): the
+                            // legacy arm below decodes + parses the WHOLE
+                            // stored section per segment per query and offers
+                            // every match to the heap.  Narrow the match set
+                            // to the per-segment top-cap candidates by
+                            // primary sort key (+ ties) and hydrate only
+                            // those.  `hits.total` is already exact
+                            // (`seg_hits.len()` tallied above), so hydrate's
+                            // own partial tally is discarded.
+                            let mut fts_sorted_handled = false;
+                            #[allow(clippy::unnecessary_unwrap)]
+                            // is_some() gate; as_mut() below needs the checked form
+                            if !count_only && !seg_hits.is_empty() && sort_topk.is_some() {
+                                let cand_opt = {
+                                    let topk_ref = sort_topk.as_ref().expect("gated on is_some");
+                                    let matches: HashSet<u32> =
+                                        seg_hits.iter().map(|sh| sh.doc_id).collect();
+                                    self.narrow_matches_to_sort_candidates(
+                                        &segments_dir,
+                                        &seg_id,
+                                        meta.doc_count,
+                                        topk_ref,
+                                        materialisation_limit,
+                                        &matches,
+                                    )
+                                };
+                                if let Some(cand) = cand_opt {
+                                    let best_rejected =
+                                        cand.ordered.first().zip(sort_topk.as_ref()).is_some_and(
+                                            |(&(kb, _), topk)| {
+                                                topk.primary_f64_rejects(f64::from_bits(kb as u64))
+                                            },
+                                        );
+                                    if best_rejected {
+                                        // No candidate can enter the page —
+                                        // total is already exact from
+                                        // seg_hits.len(); skip the stored
+                                        // bytes entirely.
+                                        fts_sorted_handled = true;
+                                    } else if let Some(slices) =
+                                        self.stored_slices_for(seg_id.as_str(), meta.doc_count)
+                                    {
+                                        let mut discard = 0u64;
+                                        self.hydrate_sorted_candidates(
+                                            &slices,
+                                            &cand,
+                                            query,
+                                            false,
+                                            ids_only,
+                                            sort_topk.as_mut().expect("gated on is_some"),
+                                            &mut seen_ids,
+                                            &mut discard,
+                                            Some(search_deadline),
+                                            &mut deadline_exceeded,
+                                            score_doc,
+                                        );
+                                        fts_sorted_handled = true;
+                                    }
+                                }
+                            }
+                            // Materialise sources for the top hits only.
+                            // `seg_hits` is score-sorted descending, so the
+                            // prefix we take is this SEGMENT's top-k.
+                            //
+                            // #177 — across segments the collector used to be
+                            // a plain FIFO capped at `materialisation_limit`:
+                            // the first segments visited filled it and every
+                            // later segment was dropped whole, however well
+                            // its documents scored.  The page was therefore
+                            // "the best hits of whichever segments happened to
+                            // fit", not the global top-k, and it moved
+                            // whenever the cap moved — which is what made a
+                            // `highlight` block (which only widened the cap)
+                            // rewrite every `_score` and `_id`.
+                            //
+                            // `page_worst` is the lowest score currently kept,
+                            // defined only once the collector is at its cap
+                            // (below the cap nothing has to be displaced).  A
+                            // segment is opened when it can beat that, and its
+                            // descending run is walked until it can't.
+                            //
+                            // #179 — `page_worst` is maintained INCREMENTALLY
+                            // inside the walk (see the push site below), not
+                            // only recomputed once per segment here, and the
+                            // overflow is trimmed back to the cap the moment
+                            // `all_hits` exceeds 2×cap — not just after the
+                            // whole segment run.  That is what actually holds
+                            // the admission walk to O(cap) work and a 2×cap
+                            // peak, and it does so EVEN under `deletes_present`,
+                            // where `fts_cap == usize::MAX` (above) hands this
+                            // loop a `seg_hits` spanning every physical match.
+                            // Before #179 that combination broke the bound: the
+                            // fill-up segment left `page_worst == None` for its
+                            // whole run, so it hydrated `_source` for every one
+                            // of the O(matches) hits and grew `all_hits` to
+                            // O(matches) before the end-of-run trim — an ~8×
+                            // read regression on any index that had ever seen a
+                            // delete/overwrite (`ghost_events()` is monotonic
+                            // and global, so that branch is permanent).  (The
+                            // O(matches) score-sort *inside* `search_bounded`
+                            // is a separate cost governed by `fts_cap`, not by
+                            // this admission walk, and is out of scope here.)
+                            //
+                            // #191 — `page_worst` is the FULL page key
+                            // `(score, seq_no, _id)` of the worst kept hit,
+                            // not just its score.  A score-only bound is
+                            // only sound when the walk visits documents in
+                            // tie-break order, which is what Lucene relies
+                            // on ("Since docs are returned in-order (i.e.,
+                            // increasing doc Id), a document with equal
+                            // score to pqTop.score cannot compete since
+                            // HitQueue favors documents with lower doc Ids"
+                            // — lucene/core/src/java/org/apache/lucene/
+                            // search/TopScoreDocCollector.java:122-124, over
+                            // the `(score, doc)` comparator in
+                            // HitQueue.java:76-82).  XERJ ties by `seq_no`
+                            // (arrival order = ES `_doc`) but walks segments
+                            // in snapshot order and documents in STORED
+                            // LAYOUT order — neither is seq-ascending — so
+                            // an equal-scoring hit met later in the walk can
+                            // still own a smaller `seq_no` and must be
+                            // allowed to compete.
+                            let mut page_worst: Option<(f32, u64, String)> = if sort_topk.is_none()
+                                && !count_only
+                                && all_hits.len() >= materialisation_limit
+                            {
+                                self.worst_page_key(&all_hits)
+                            } else {
+                                None
+                            };
+                            // The `sort_topk.is_some()` disjunct keeps the
+                            // segment unconditionally enterable on the
+                            // field-sort path.  That is deliberate and settled
+                            // (#179): the sorted path NEVER pushes to
+                            // `all_hits` — every admission routes through
+                            // `topk.offer()` (see the push site below and the
+                            // sorted admission macros), so `all_hits.len()`
+                            // stays 0 and the second disjunct (`0 < cap`) is
+                            // ALREADY unconditionally true for it.  The explicit
+                            // `sort_topk.is_some()` therefore changes no
+                            // decision today; it makes the invariant visible and
+                            // future-proofs it, since were `all_hits` ever
+                            // pre-seeded past the cap by an earlier stage the
+                            // bare length gate would wrongly begin skipping later
+                            // segments and drop global sort candidates.  The
+                            // bounded `SortTopK` heap — not this cap — bounds the
+                            // sorted path's memory.
+                            //
+                            // #191 — a segment whose best score BEATS the
+                            // worst kept hit can always contribute.  A
+                            // segment whose best score merely TIES it can
+                            // still contribute, but only through the
+                            // `seq_no` tie-break, and only if it holds a
+                            // document that arrived no later than the worst
+                            // kept hit.  `min_seq_no` decides that in O(1)
+                            // from the segment meta — the same
+                            // later-segment argument `scored_columnar`'s
+                            // `later_min_seq` break already makes — so an
+                            // all-tied corpus does not degrade into opening
+                            // every segment.  A segment written before
+                            // `min_seq_no` was recorded reads back 0, which
+                            // simply makes the gate admit it: correct, just
+                            // not shortcut.
+                            let seg_can_enter = sort_topk.is_some()
+                                || all_hits.len() < materialisation_limit
+                                || seg_hits.first().zip(page_worst.as_ref()).is_some_and(
+                                    |(sh, worst)| {
+                                        sh.score > worst.0
+                                            || (sh.score == worst.0 && meta.min_seq_no <= worst.1)
+                                    },
+                                );
+                            if !fts_sorted_handled
+                                && !count_only
+                                && !seg_hits.is_empty()
+                                && seg_can_enter
+                            {
+                                // F2 RANDOM-ACCESS source hydration.  The
+                                // scored FTS page needs `_source` for only
+                                // the top-(from+size) matched doc_ids, yet
+                                // the legacy path decoded the ENTIRE stored
+                                // section (`from_slice::<Vec<Value>>`,
+                                // ~10 MB / O(N) per 100k docs) just to index
+                                // them — the dominant size>0 scored-read cost
+                                // (~485 ms at size:10 vs ~1 ms at size:0).
+                                // Reuse the per-segment offset index
+                                // (`stored_slices_for`, the SAME
+                                // random-access mechanism the term /
+                                // doc-values page hydration uses) to parse
+                                // ONLY the page's doc slices: O(page) parses
+                                // on a warm segment.  Each slice is a
+                                // complete top-level `{...}` object (see
+                                // `brace_walk_offsets`), so parsing it with
+                                // the SAME `serde_json` parser the legacy
+                                // path used yields a byte-identical
+                                // `_source` — we deliberately do NOT switch
+                                // to simd_json here (the M7 raw-bytes
+                                // payload corruption noted below still
+                                // applies).
+                                //
+                                // #2422/#2423 — but only when that offset
+                                // index is already RESIDENT. Building it
+                                // cold decompresses and brace-walks the
+                                // whole section (every row, every column)
+                                // to read the page, which is what a
+                                // freshly started node, or one whose cache
+                                // budget evicted the segment, paid on
+                                // every query: seconds on a 30k-doc
+                                // autoindex segment. Cold, decode only
+                                // the rows the walk below can visit — the
+                                // score-ordered prefix not already beaten
+                                // by the page's entry worst (the walk's
+                                // threshold only tightens, so this is a
+                                // superset) — and only the columns the
+                                // request can observe.
+                                // #2422: set when the cold row window
+                                // below was cut short; the walk then
+                                // falls back to the full decode for any
+                                // row past it instead of skipping it.
+                                let mut cold_window_truncated = false;
+                                // Cold score-ordered top-k: the walk
+                                // reads only each candidate's `_id`
+                                // (version-map check, dedup, page key),
+                                // so decode the identity columns for
+                                // every candidate and defer `_source`
+                                // until the segment loop has picked the
+                                // page's winners (see the hydration
+                                // after the loop). The first segment a
+                                // page meets has no score floor, so
+                                // without this a broad query decoded the
+                                // whole stored section inline to show
+                                // five hits (~1.45 s on a 131 MB
+                                // section).
+                                let mut cold_row_ids_vec: Option<Arc<Vec<String>>> = None;
+                                let mut cold_ids: Option<HashMap<u32, String>> = None;
+                                let cold_rows: Option<HashMap<u32, Value>> = if self
+                                    .stored_slices_cache
+                                    .contains_key(seg_id.as_str())
+                                    || self.decoded_stored_cache.contains_key(seg_id.as_str())
+                                {
+                                    None
+                                } else if sort_topk.is_none() {
+                                    let entry_worst = page_worst.as_ref().map(|worst| worst.0);
+                                    let has_candidate = seg_hits.first().is_some_and(|sh| {
+                                        entry_worst.is_none_or(|worst| sh.score >= worst)
+                                    });
+                                    if has_candidate {
+                                        // Fast bounded immutable `pos -> _id` cache
+                                        // avoids repeated zstd `__id` decompressions
+                                        // across cold queries.
+                                        cold_row_ids_vec = self.cached_segment_row_ids(
+                                            seg_id.as_str(),
+                                            meta.doc_count,
+                                        );
+                                        if cold_row_ids_vec.is_none() {
+                                            let candidates: Vec<u32> = seg_hits
+                                                .iter()
+                                                .take_while(|sh| {
+                                                    entry_worst
+                                                        .is_none_or(|worst| sh.score >= worst)
+                                                })
+                                                .map(|sh| sh.doc_id)
+                                                .collect();
+                                            if !candidates.is_empty() {
+                                                cold_ids = self
+                                                    .cold_fts_row_ids(seg_id.as_str(), &candidates);
+                                            }
+                                        }
+                                    }
+                                    if cold_row_ids_vec.is_some() || cold_ids.is_some() {
+                                        self.cold_row_hydrations.fetch_add(1, Ordering::Relaxed);
+                                        self.schedule_cold_stored_warm(
+                                            seg_id.as_str(),
+                                            meta.doc_count,
+                                        );
+                                    }
+                                    None
+                                } else {
+                                    // A field sort offers every match to
+                                    // the top-N heap, so its candidates
+                                    // are all matches: decode a bounded
+                                    // score-ordered window and read any
+                                    // row past it from the full decode.
+                                    let mut candidates: Vec<u32> =
+                                        seg_hits.iter().map(|sh| sh.doc_id).collect();
+                                    let window = materialisation_limit.saturating_mul(4).max(256);
+                                    if candidates.len() > window {
+                                        candidates.truncate(window);
+                                        cold_window_truncated = true;
+                                    }
+                                    // Only with a column projection: the
+                                    // stored columns are whole-stream
+                                    // zstd, so an unprojected row decode
+                                    // decompresses every column anyway —
+                                    // the full cost — without leaving the
+                                    // offset index behind, and the
+                                    // background warm then pays it a
+                                    // second time (measured: a `_savings`
+                                    // request's first cold query went
+                                    // 2.3 s -> 6.6 s). The full decode
+                                    // below caches for the next query.
+                                    let worth_it = fts_row_keep.is_some();
+                                    if worth_it && !candidates.is_empty() {
+                                        let rows = self.hydrate_fts_rows_cold(
+                                            seg_id.as_str(),
+                                            &candidates,
+                                            fts_row_keep.as_deref(),
+                                        );
+                                        if rows.is_some() {
+                                            self.cold_row_hydrations
+                                                .fetch_add(1, Ordering::Relaxed);
+                                            self.schedule_cold_stored_warm(
+                                                seg_id.as_str(),
+                                                meta.doc_count,
+                                            );
+                                        }
+                                        rows
+                                    } else {
+                                        None
+                                    }
+                                };
+                                let slices_opt = if cold_rows.is_some()
+                                    || cold_ids.is_some()
+                                    || cold_row_ids_vec.is_some()
+                                {
+                                    None
+                                } else {
+                                    self.stored_slices_for(seg_id.as_str(), meta.doc_count)
+                                };
+                                // Legacy whole-section fallback ONLY when the
+                                // offset index can't be built (open/decode
+                                // failure or a malformed/incomplete section).
+                                // Merge-race hardening (2026-07): a genuine
+                                // segment-open failure must FAIL the query
+                                // (`?`), not silently shrink its results —
+                                // under the read-lease fix the files are
+                                // guaranteed present, so an open error is
+                                // real corruption.
+                                let whole_fallback: Option<Vec<Value>> = if slices_opt.is_some()
+                                    || cold_rows.is_some()
+                                    || cold_ids.is_some()
+                                    || cold_row_ids_vec.is_some()
+                                {
+                                    None
+                                } else {
+                                    let seg_reader = self.store.open_segment_arc(&seg_id)?;
+                                    match seg_reader.section(SectionType::Stored) {
+                                        Ok(Some(raw)) => {
+                                            match xerj_storage::stored_codec::decode_stored(raw) {
+                                                // serde_json — see ffd49ac,
+                                                // simd_json silently
+                                                // corrupts some M7
+                                                // raw-bytes payloads.
+                                                Ok(b) => {
+                                                    serde_json::from_slice::<Vec<Value>>(&b).ok()
+                                                }
+                                                Err(_) => None,
+                                            }
+                                        }
+                                        _ => None,
+                                    }
+                                };
+                                if cold_rows.is_some()
+                                    || cold_ids.is_some()
+                                    || cold_row_ids_vec.is_some()
+                                    || slices_opt.is_some()
+                                    || whole_fallback.is_some()
+                                {
+                                    // Owned parsed doc for a stored position,
+                                    // shared by both source layouts.  The
+                                    // slice arm parses one object on demand;
+                                    // the fallback clones from the fully
+                                    // decoded Vec.
+                                    let past_window: std::cell::OnceCell<
+                                        Option<Resident<StoredSlices>>,
+                                    > = std::cell::OnceCell::new();
+                                    // Defer `_source` JSON parsing on warm
+                                    // segments just like cold segments do:
+                                    // extract `_id` alone during the
+                                    // cross-segment top-k walk, then parse
+                                    // only the final surviving winners once
+                                    // the segment loop finishes.
+                                    let identity_walk = sort_topk.is_none();
+                                    let fetch_doc = |pos: u32| -> Option<Value> {
+                                        if let Some(ids) = cold_ids.as_ref() {
+                                            // Identity only: `_source` is
+                                            // hydrated for the winners
+                                            // after the segment loop.
+                                            let id = ids.get(&pos)?;
+                                            let mut doc = serde_json::Map::with_capacity(1);
+                                            doc.insert(
+                                                "_id".to_string(),
+                                                Value::String(id.clone()),
+                                            );
+                                            return Some(Value::Object(doc));
+                                        }
+                                        if let Some(rows) = cold_rows.as_ref() {
+                                            if let Some(doc) = rows.get(&pos) {
+                                                return Some(doc.clone());
+                                            }
+                                            if !cold_window_truncated {
+                                                return None;
+                                            }
+                                            let slices = past_window
+                                                .get_or_init(|| {
+                                                    self.stored_slices_for(
+                                                        seg_id.as_str(),
+                                                        meta.doc_count,
+                                                    )
+                                                })
+                                                .as_deref()?;
+                                            let &(start, end) = slices.offsets.get(pos as usize)?;
+                                            let slice =
+                                                slices.bytes.get(start as usize..end as usize)?;
+                                            serde_json::from_slice::<Value>(slice).ok()
+                                        } else if let Some(slices) = slices_opt.as_deref() {
+                                            let &(start, end) = slices.offsets.get(pos as usize)?;
+                                            let slice =
+                                                slices.bytes.get(start as usize..end as usize)?;
+                                            // #3018: identity only, as
+                                            // the cold walk above; an
+                                            // escaped `_id` takes the
+                                            // full parse.
+                                            if identity_walk {
+                                                if let Some(id) = extract_stored_id_str(slice) {
+                                                    let mut doc = serde_json::Map::with_capacity(1);
+                                                    doc.insert(
+                                                        "_id".to_string(),
+                                                        Value::String(id.to_string()),
+                                                    );
+                                                    return Some(Value::Object(doc));
+                                                }
+                                            }
+                                            serde_json::from_slice::<Value>(slice).ok()
+                                        } else {
+                                            whole_fallback
                                                 .as_ref()
                                                 .and_then(|d| d.get(pos as usize).cloned())
                                         }
                                     };
-                                    let mut seg_admitted: usize = 0;
+                                    // #179 — reduce `all_hits` to the best
+                                    // `materialisation_limit` hits seen so far
+                                    // by the SAME comparator the final page sort
+                                    // uses (score DESC, seq_no ASC, `_id` ASC),
+                                    // and return the surviving worst PAGE KEY
+                                    // (the new cap-th `(score, seq_no, _id)`,
+                                    // = the last of the kept set under that
+                                    // comparator).  Shared by the in-walk 2×cap
+                                    // eager trim and the end-of-run trim so
+                                    // admission and final ordering always agree.
+                                    #[allow(clippy::type_complexity)]
+                                    let trim_to_cap = |hits: Vec<Hit>| -> (
+                                        Vec<Hit>,
+                                        Option<(f32, u64, String)>,
+                                    ) {
+                                        self.trim_page_to_cap(hits, materialisation_limit)
+                                    };
                                     for (scanned, sh) in seg_hits.iter().enumerate() {
-                                        // #2431: per-hit source reads + full
-                                        // query re-test over O(matches) hits.
+                                        // #2431: source decode per hit; under
+                                        // a sort this walks every match.
                                         if segment_deadline_hit(scanned, Some(search_deadline)) {
                                             deadline_exceeded = true;
                                             break;
                                         }
-                                        #[cfg(test)]
-                                        RESIDUAL_HITS_DECODED.with(|c| c.set(c.get() + 1));
-                                        let doc = match fetch(sh.doc_id) {
+                                        // `seg_hits` descends by score, so once
+                                        // a hit's score is STRICTLY below the
+                                        // worst kept score, neither it nor any
+                                        // hit after it can displace a kept hit —
+                                        // the rest are already counted in
+                                        // `total_count`, so stop decoding
+                                        // sources.  #179 — `page_worst` is now
+                                        // maintained incrementally at the push
+                                        // site below, so this early-out fires
+                                        // WITHIN the fill-up segment too (once
+                                        // the collector first reaches its cap),
+                                        // not only in later segments; that is
+                                        // what bounds the walk under
+                                        // `deletes_present`.  The comparison is
+                                        // STRICT (`<`): a hit that TIES the
+                                        // worst kept score is still hydrated so
+                                        // the trim's comparator (seq_no/`_id`)
+                                        // can rank it — a `<=` here would drop
+                                        // the tie-winners of a boundary or
+                                        // all-equal top cluster and move the
+                                        // page.  When a field sort is active we
+                                        // must NOT stop: every match has to be
+                                        // offered to the bounded top-N heap so
+                                        // the survivors are the GLOBAL top-N by
+                                        // the sort key, not the highest-scoring
+                                        // prefix.
+                                        if sort_topk.is_none()
+                                            && page_worst
+                                                .as_ref()
+                                                .is_some_and(|worst| sh.score < worst.0)
+                                        {
+                                            break;
+                                        }
+                                        // Fast zero-alloc identity path on
+                                        // warm segments (and cold_ids):
+                                        // extract `_id` as `&str` without
+                                        // building a temporary `BTreeMap` /
+                                        // `Value::Object`, verify liveness
+                                        // & dedup on `&str`, and allocate
+                                        // `String` only for admitted hits.
+                                        let mut id_and_source: Option<(String, Value, bool)> = None;
+                                        if identity_walk {
+                                            let borrowed_id: Option<&str> =
+                                                if let Some(ids) = cold_row_ids_vec.as_deref() {
+                                                    ids.get(sh.doc_id as usize).map(String::as_str)
+                                                } else if let Some(ids) = cold_ids.as_ref() {
+                                                    ids.get(&sh.doc_id).map(String::as_str)
+                                                } else if let Some(slices) = slices_opt.as_deref() {
+                                                    slices
+                                                        .offsets
+                                                        .get(sh.doc_id as usize)
+                                                        .and_then(|&(start, end)| {
+                                                            slices
+                                                                .bytes
+                                                                .get(start as usize..end as usize)
+                                                        })
+                                                        .and_then(extract_stored_id_str)
+                                                } else {
+                                                    None
+                                                };
+                                            if let Some(id_str) = borrowed_id {
+                                                let mut hit_seq_no = None;
+                                                let mut hit_version = None;
+                                                let mut ver_is_live = false;
+                                                if let Some(ver) =
+                                                    self.store.version_map.get(id_str)
+                                                {
+                                                    match captured_verdict_for_segment_hit(
+                                                        &ver,
+                                                        seg_id.as_str(),
+                                                        &captured_segment_ids,
+                                                    ) {
+                                                        CapturedEntryVerdict::Invisible => continue,
+                                                        CapturedEntryVerdict::Live => {
+                                                            let (s, v) =
+                                                                self.hit_seq_version(id_str, &ver);
+                                                            hit_seq_no = s;
+                                                            hit_version = v;
+                                                            ver_is_live = true;
+                                                        }
+                                                        CapturedEntryVerdict::PostCapture => {}
+                                                    }
+                                                }
+                                                // When the memtable is empty, no deletes/overwrites
+                                                // exist, and `version_map` confirmed this doc's
+                                                // live owner is THIS segment, each unique `doc_id`
+                                                // in `seg_hits` can appear at most once globally —
+                                                // skip `seen_ids` hashing + String clone.
+                                                let need_seen_dedup = !(mem_doc_count == 0
+                                                    && !deletes_present
+                                                    && ver_is_live);
+                                                if need_seen_dedup && seen_ids.contains(id_str) {
+                                                    continue;
+                                                }
+                                                let id = id_str.to_string();
+                                                if need_seen_dedup {
+                                                    seen_ids.insert(id.clone());
+                                                }
+                                                if !skip_deferred_recording {
+                                                    deferred_sources.insert(
+                                                        id.clone(),
+                                                        (
+                                                            seg_id.to_string(),
+                                                            sh.doc_id,
+                                                            meta.doc_count,
+                                                        ),
+                                                    );
+                                                }
+                                                let hit = Hit {
+                                                    id,
+                                                    score: sh.score,
+                                                    source: Value::Null,
+                                                    seq_no: hit_seq_no,
+                                                    version: hit_version,
+                                                    sort: Vec::new(),
+                                                    explain: None,
+                                                    highlight: None,
+                                                    matched_queries: Vec::new(),
+                                                    passage: None,
+                                                };
+                                                all_hits.push(hit);
+                                                if all_hits.len() >= materialisation_limit {
+                                                    if all_hits.len()
+                                                        > materialisation_limit.saturating_mul(2)
+                                                    {
+                                                        let (kept, worst) = trim_to_cap(
+                                                            std::mem::take(&mut all_hits),
+                                                        );
+                                                        all_hits = kept;
+                                                        page_worst = worst;
+                                                    } else if page_worst.is_none() {
+                                                        page_worst = self.worst_page_key(&all_hits);
+                                                    }
+                                                }
+                                                continue;
+                                            }
+                                        }
+                                        let doc = match fetch_doc(sh.doc_id) {
                                             Some(d) => d,
                                             None => continue,
                                         };
@@ -32678,13 +34101,47 @@ impl Index {
                                             .and_then(Value::as_str)
                                             .unwrap_or("")
                                             .to_string();
-                                        // Same liveness/staleness check the normal
-                                        // walk uses: skip tombstoned or superseded
-                                        // copies (live version in a newer segment).
-                                        // #1212: capture-scoped — see the main
-                                        // walk's copy for the PostCapture arm.
-                                        let (mut hit_seq_no, mut hit_version) = (None, None);
+                                        let _ = &mut id_and_source;
+                                        // Resolved here, from the SAME
+                                        // version-map entry the
+                                        // deleted/stale check below
+                                        // reads, so `_seq_no`/`_version`
+                                        // never diverge from `source`
+                                        // (#440).
+                                        let mut hit_seq_no = None;
+                                        let mut hit_version = None;
                                         if let Some(ver) = self.store.version_map.get(&id) {
+                                            // Tombstoned, or SUPERSEDED —
+                                            // the live version resides in
+                                            // a newer segment or the
+                                            // memtable, so this segment's
+                                            // stored copy is a stale
+                                            // ghost.  Pre-fix only
+                                            // `deleted` was checked and
+                                            // the OLDEST segment's copy
+                                            // won the `seen_ids` dedup:
+                                            // `_search` served the stale
+                                            // gen-0 `_source` for
+                                            // overwritten ids while
+                                            // `GET /_doc` returned gen-1
+                                            // (b7 DEFECT 1c).
+                                            //
+                                            // #1212: the check is
+                                            // CAPTURE-SCOPED. A merge or
+                                            // flush that published after
+                                            // this capture repoints the
+                                            // live entry at a segment the
+                                            // frozen snapshot never held;
+                                            // the old equality check then
+                                            // dropped every hit from the
+                                            // merged-away segments and
+                                            // the page came back short or
+                                            // empty with `timed_out`
+                                            // absent. PostCapture keeps
+                                            // the hit (the captured
+                                            // world's live copy) and
+                                            // declines to report the
+                                            // later world's seq/version.
                                             match captured_verdict_for_segment_hit(
                                                 &ver,
                                                 seg_id.as_str(),
@@ -32699,826 +34156,109 @@ impl Index {
                                                 CapturedEntryVerdict::PostCapture => {}
                                             }
                                         }
+                                        // Dedup against memtable/earlier
+                                        // segments WITHOUT touching
+                                        // `total_count` (already tallied
+                                        // above via `seg_total`).
                                         if seen_ids.contains(&id) {
                                             continue;
                                         }
                                         let source =
                                             doc.get("_source").cloned().unwrap_or(Value::Null);
-                                        // Membership: re-test the dropped residual
-                                        // clause via the whole original query.
-                                        let mut src_with_id = source.clone();
-                                        if let Some(obj) = src_with_id.as_object_mut() {
-                                            obj.insert(
-                                                "_id".to_string(),
-                                                Value::String(id.clone()),
+                                        seen_ids.insert(id.clone());
+                                        if cold_ids.is_some()
+                                            || (identity_walk
+                                                && slices_opt.is_some()
+                                                && doc.get("_source").is_none())
+                                        {
+                                            deferred_sources.insert(
+                                                id.clone(),
+                                                (seg_id.to_string(), sh.doc_id, meta.doc_count),
+                                            );
+                                        } else if cold_rows.is_some() && fts_row_keep.is_some() {
+                                            row_projected.insert(
+                                                id.clone(),
+                                                (seg_id.to_string(), sh.doc_id),
                                             );
                                         }
-                                        if !doc_matches_query_typed(
-                                            query,
-                                            &src_with_id,
-                                            &dmq_schema,
-                                        ) {
-                                            continue;
-                                        }
-                                        total_count += 1;
-                                        seen_ids.insert(id.clone());
-                                        // #577: under `count_only` (size:0) the page is
-                                        // empty, so — exactly like the normal walk, which
-                                        // does NOT materialise a hit at all under
-                                        // count_only (the `if !count_only` guards near
-                                        // this pass at ~14939/14975) — skip the `Hit`
-                                        // build and `_source` retention; only the count
-                                        // matters. Without this a size:0 bool with a
-                                        // non-projectable filter held O(matches) hydrated
-                                        // `Hit`s before the (empty) slice discarded them.
-                                        if !count_only {
-                                            let hit = Hit {
-                                                id,
-                                                score: sh.score,
-                                                source,
-                                                seq_no: hit_seq_no,
-                                                version: hit_version,
-                                                sort: Vec::new(),
-                                                explain: None,
-                                                highlight: None,
-                                                matched_queries: Vec::new(),
-                                                passage: None,
-                                            };
-                                            if let Some(topk) = sort_topk.as_mut() {
-                                                let seq = hit_seq_no.unwrap_or(u64::MAX);
-                                                topk.offer(hit, seq, self);
-                                            } else {
-                                                all_hits.push(hit);
-                                                seg_admitted += 1;
-                                                #[cfg(test)]
-                                                RESIDUAL_HITS_PEAK
-                                                    .with(|c| c.set(c.get().max(all_hits.len())));
-                                                // #577: `fts_cap == usize::MAX` for the
-                                                // residual gate, so a non-selective
-                                                // non-projectable filter over a large
-                                                // segment would grow `all_hits` to
-                                                // O(matches) before the post-loop slice.
-                                                // Eager-trim to the page cap here, the
-                                                // same shape the normal walk uses at its
-                                                // `materialisation_limit.saturating_mul(2)`
-                                                // check — `trim_page_to_cap` keeps the
-                                                // top `materialisation_limit` by score, so
-                                                // the page is unchanged.
+                                        let hit = Hit {
+                                            id,
+                                            score: sh.score,
+                                            source,
+                                            seq_no: hit_seq_no,
+                                            version: hit_version,
+                                            sort: Vec::new(),
+                                            explain: None,
+                                            highlight: None,
+                                            matched_queries: Vec::new(),
+                                            passage: None,
+                                        };
+                                        if let Some(topk) = sort_topk.as_mut() {
+                                            let seq = hit_seq_no.unwrap_or(u64::MAX);
+                                            topk.offer(hit, seq, self);
+                                        } else {
+                                            all_hits.push(hit);
+                                            // #179 — hold the collector at
+                                            // O(cap).  Once it first reaches the
+                                            // cap, establish `page_worst` so the
+                                            // STRICT early-out above can stop the
+                                            // walk within this very segment; once
+                                            // it exceeds 2×cap, trim back to the
+                                            // best cap by the final comparator
+                                            // and refresh `page_worst` to the new
+                                            // cap-th key.  Between cap and 2×cap
+                                            // no recompute is needed: `page_worst`
+                                            // is established the instant the
+                                            // collector holds exactly `cap` hits,
+                                            // so it IS the cap-th key at that
+                                            // moment, and every later push can only
+                                            // improve the true cap-th key.  A stale
+                                            // `page_worst` is therefore a WEAKER
+                                            // threshold than the truth — it admits
+                                            // more than strictly necessary, never
+                                            // less, which is the safe direction.
+                                            if all_hits.len() >= materialisation_limit {
                                                 if all_hits.len()
                                                     > materialisation_limit.saturating_mul(2)
                                                 {
-                                                    let (kept, _worst) = self.trim_page_to_cap(
-                                                        std::mem::take(&mut all_hits),
-                                                        materialisation_limit,
-                                                    );
+                                                    let (kept, worst) =
+                                                        trim_to_cap(std::mem::take(&mut all_hits));
                                                     all_hits = kept;
-                                                }
-                                                // This segment has admitted its own best
-                                                // `materialisation_limit` hits; with the
-                                                // shortcut total standing in for the tally
-                                                // (`residual_bounded_ok`), the rest of its
-                                                // matches can only be counted, so stop. A
-                                                // shortcut already below the exact running
-                                                // tally is not trusted (it under-counts
-                                                // some field shapes, see the F1 overwrite).
-                                                if residual_bounded_ok
-                                                    && seg_admitted >= materialisation_limit
-                                                    && shortcut_count
-                                                        .is_some_and(|sc| total_count <= sc)
-                                                {
-                                                    residual_truncated = true;
-                                                    break;
+                                                    page_worst = worst;
+                                                } else if page_worst.is_none() {
+                                                    page_worst = self.worst_page_key(&all_hits);
                                                 }
                                             }
                                         }
                                     }
-                                    // Preserve the segment-tail deadline propagation
-                                    // that the `continue` below would otherwise skip.
-                                    if fts_deadline_tripped {
-                                        deadline_exceeded = true;
-                                    }
-                                    continue;
-                                }
-                                // Exact count — identical for count_only and size>0.
-                                // GHOST WINDOW (b7 DEFECT 1c): `seg_total` is the
-                                // segment's PHYSICAL match count — between a flush
-                                // that wrote tombstones/overwrites and the merge
-                                // that purges them it counts deleted docs and
-                                // superseded old versions (live-observed 40 vs
-                                // ES 26).  #179 — the LIVE total is
-                                // `seg_total - dead_matches`, where `dead_matches`
-                                // was tallied by the observer above over the FULL
-                                // match set (the scan visits every posting even when
-                                // the heap is bounded to the page cap), so this is
-                                // exact WITHOUT forcing `fts_cap == usize::MAX` to
-                                // hold the complete hit list.  `dead_matches` is 0
-                                // unless `deletes_present` and the ghost bitmap was
-                                // built — matching the old physical-count fallback.
-                                total_count += seg_total.saturating_sub(dead_matches);
-                                // #179 — materialisation correctness under deletes.
-                                // `seg_hits` is the top-`cap` by SCORE and the walk
-                                // below skips ghosts inline.  Underfill is possible
-                                // ONLY when this segment truncated its match set
-                                // (`seg_total > cap`) AND a ghost sits INSIDE the
-                                // kept top-`cap`: that ghost holds a slot a lower-
-                                // scored live hit (now stranded past the bound) would
-                                // have taken.  A ghost that scored below the cap was
-                                // never kept and displaces nothing, so we test the
-                                // returned slice, not the whole match set — an
-                                // index with an old low-scoring delete keeps the
-                                // bounded fast path.  When it can underfill, re-expand
-                                // THIS segment uncapped so the walk sees every live
-                                // candidate (rare).  The exact live count above used
-                                // `dead_matches` over the FULL set and is untouched.
-                                let mut seg_hits = seg_hits;
-                                if deletes_present
-                                    && fts_cap != usize::MAX
-                                    && seg_total > fts_cap as u64
-                                {
-                                    let dead_in_top = ghost_bm
-                                        .as_deref()
-                                        .map(|bm| {
-                                            seg_hits
-                                                .iter()
-                                                .filter(|sh| {
-                                                    bm.get((sh.doc_id / 64) as usize).is_some_and(
-                                                        |w| (w >> (sh.doc_id % 64)) & 1 == 1,
-                                                    )
-                                                })
-                                                .count()
-                                        })
-                                        .unwrap_or(0);
-                                    if dead_in_top > 0 {
-                                        if let Ok((full, _)) =
-                                            searcher.search_bounded(fq, usize::MAX, false)
-                                        {
-                                            seg_hits = full;
-                                        }
-                                    }
-                                }
-                                // Field-sorted FTS (e.g. bool/match under the
-                                // implicit `@timestamp desc` index sort): the
-                                // legacy arm below decodes + parses the WHOLE
-                                // stored section per segment per query and offers
-                                // every match to the heap.  Narrow the match set
-                                // to the per-segment top-cap candidates by
-                                // primary sort key (+ ties) and hydrate only
-                                // those.  `hits.total` is already exact
-                                // (`seg_hits.len()` tallied above), so hydrate's
-                                // own partial tally is discarded.
-                                let mut fts_sorted_handled = false;
-                                #[allow(clippy::unnecessary_unwrap)]
-                                // is_some() gate; as_mut() below needs the checked form
-                                if !count_only && !seg_hits.is_empty() && sort_topk.is_some() {
-                                    let cand_opt = {
-                                        let topk_ref =
-                                            sort_topk.as_ref().expect("gated on is_some");
-                                        let matches: HashSet<u32> =
-                                            seg_hits.iter().map(|sh| sh.doc_id).collect();
-                                        self.narrow_matches_to_sort_candidates(
-                                            &segments_dir,
-                                            &seg_id,
-                                            meta.doc_count,
-                                            topk_ref,
-                                            materialisation_limit,
-                                            &matches,
-                                        )
-                                    };
-                                    if let Some(cand) = cand_opt {
-                                        let best_rejected = cand
-                                            .ordered
-                                            .first()
-                                            .zip(sort_topk.as_ref())
-                                            .is_some_and(|(&(kb, _), topk)| {
-                                                topk.primary_f64_rejects(f64::from_bits(kb as u64))
-                                            });
-                                        if best_rejected {
-                                            // No candidate can enter the page —
-                                            // total is already exact from
-                                            // seg_hits.len(); skip the stored
-                                            // bytes entirely.
-                                            fts_sorted_handled = true;
-                                        } else if let Some(slices) =
-                                            self.stored_slices_for(seg_id.as_str(), meta.doc_count)
-                                        {
-                                            let mut discard = 0u64;
-                                            self.hydrate_sorted_candidates(
-                                                &slices,
-                                                &cand,
-                                                query,
-                                                false,
-                                                ids_only,
-                                                sort_topk.as_mut().expect("gated on is_some"),
-                                                &mut seen_ids,
-                                                &mut discard,
-                                                Some(search_deadline),
-                                                &mut deadline_exceeded,
-                                                score_doc,
-                                            );
-                                            fts_sorted_handled = true;
-                                        }
-                                    }
-                                }
-                                // Materialise sources for the top hits only.
-                                // `seg_hits` is score-sorted descending, so the
-                                // prefix we take is this SEGMENT's top-k.
-                                //
-                                // #177 — across segments the collector used to be
-                                // a plain FIFO capped at `materialisation_limit`:
-                                // the first segments visited filled it and every
-                                // later segment was dropped whole, however well
-                                // its documents scored.  The page was therefore
-                                // "the best hits of whichever segments happened to
-                                // fit", not the global top-k, and it moved
-                                // whenever the cap moved — which is what made a
-                                // `highlight` block (which only widened the cap)
-                                // rewrite every `_score` and `_id`.
-                                //
-                                // `page_worst` is the lowest score currently kept,
-                                // defined only once the collector is at its cap
-                                // (below the cap nothing has to be displaced).  A
-                                // segment is opened when it can beat that, and its
-                                // descending run is walked until it can't.
-                                //
-                                // #179 — `page_worst` is maintained INCREMENTALLY
-                                // inside the walk (see the push site below), not
-                                // only recomputed once per segment here, and the
-                                // overflow is trimmed back to the cap the moment
-                                // `all_hits` exceeds 2×cap — not just after the
-                                // whole segment run.  That is what actually holds
-                                // the admission walk to O(cap) work and a 2×cap
-                                // peak, and it does so EVEN under `deletes_present`,
-                                // where `fts_cap == usize::MAX` (above) hands this
-                                // loop a `seg_hits` spanning every physical match.
-                                // Before #179 that combination broke the bound: the
-                                // fill-up segment left `page_worst == None` for its
-                                // whole run, so it hydrated `_source` for every one
-                                // of the O(matches) hits and grew `all_hits` to
-                                // O(matches) before the end-of-run trim — an ~8×
-                                // read regression on any index that had ever seen a
-                                // delete/overwrite (`ghost_events()` is monotonic
-                                // and global, so that branch is permanent).  (The
-                                // O(matches) score-sort *inside* `search_bounded`
-                                // is a separate cost governed by `fts_cap`, not by
-                                // this admission walk, and is out of scope here.)
-                                //
-                                // #191 — `page_worst` is the FULL page key
-                                // `(score, seq_no, _id)` of the worst kept hit,
-                                // not just its score.  A score-only bound is
-                                // only sound when the walk visits documents in
-                                // tie-break order, which is what Lucene relies
-                                // on ("Since docs are returned in-order (i.e.,
-                                // increasing doc Id), a document with equal
-                                // score to pqTop.score cannot compete since
-                                // HitQueue favors documents with lower doc Ids"
-                                // — lucene/core/src/java/org/apache/lucene/
-                                // search/TopScoreDocCollector.java:122-124, over
-                                // the `(score, doc)` comparator in
-                                // HitQueue.java:76-82).  XERJ ties by `seq_no`
-                                // (arrival order = ES `_doc`) but walks segments
-                                // in snapshot order and documents in STORED
-                                // LAYOUT order — neither is seq-ascending — so
-                                // an equal-scoring hit met later in the walk can
-                                // still own a smaller `seq_no` and must be
-                                // allowed to compete.
-                                let mut page_worst: Option<(f32, u64, String)> = if sort_topk
-                                    .is_none()
-                                    && !count_only
-                                    && all_hits.len() >= materialisation_limit
-                                {
-                                    self.worst_page_key(&all_hits)
-                                } else {
-                                    None
-                                };
-                                // The `sort_topk.is_some()` disjunct keeps the
-                                // segment unconditionally enterable on the
-                                // field-sort path.  That is deliberate and settled
-                                // (#179): the sorted path NEVER pushes to
-                                // `all_hits` — every admission routes through
-                                // `topk.offer()` (see the push site below and the
-                                // sorted admission macros), so `all_hits.len()`
-                                // stays 0 and the second disjunct (`0 < cap`) is
-                                // ALREADY unconditionally true for it.  The explicit
-                                // `sort_topk.is_some()` therefore changes no
-                                // decision today; it makes the invariant visible and
-                                // future-proofs it, since were `all_hits` ever
-                                // pre-seeded past the cap by an earlier stage the
-                                // bare length gate would wrongly begin skipping later
-                                // segments and drop global sort candidates.  The
-                                // bounded `SortTopK` heap — not this cap — bounds the
-                                // sorted path's memory.
-                                //
-                                // #191 — a segment whose best score BEATS the
-                                // worst kept hit can always contribute.  A
-                                // segment whose best score merely TIES it can
-                                // still contribute, but only through the
-                                // `seq_no` tie-break, and only if it holds a
-                                // document that arrived no later than the worst
-                                // kept hit.  `min_seq_no` decides that in O(1)
-                                // from the segment meta — the same
-                                // later-segment argument `scored_columnar`'s
-                                // `later_min_seq` break already makes — so an
-                                // all-tied corpus does not degrade into opening
-                                // every segment.  A segment written before
-                                // `min_seq_no` was recorded reads back 0, which
-                                // simply makes the gate admit it: correct, just
-                                // not shortcut.
-                                let seg_can_enter = sort_topk.is_some()
-                                    || all_hits.len() < materialisation_limit
-                                    || seg_hits.first().zip(page_worst.as_ref()).is_some_and(
-                                        |(sh, worst)| {
-                                            sh.score > worst.0
-                                                || (sh.score == worst.0
-                                                    && meta.min_seq_no <= worst.1)
-                                        },
-                                    );
-                                if !fts_sorted_handled
-                                    && !count_only
-                                    && !seg_hits.is_empty()
-                                    && seg_can_enter
-                                {
-                                    // F2 RANDOM-ACCESS source hydration.  The
-                                    // scored FTS page needs `_source` for only
-                                    // the top-(from+size) matched doc_ids, yet
-                                    // the legacy path decoded the ENTIRE stored
-                                    // section (`from_slice::<Vec<Value>>`,
-                                    // ~10 MB / O(N) per 100k docs) just to index
-                                    // them — the dominant size>0 scored-read cost
-                                    // (~485 ms at size:10 vs ~1 ms at size:0).
-                                    // Reuse the per-segment offset index
-                                    // (`stored_slices_for`, the SAME
-                                    // random-access mechanism the term /
-                                    // doc-values page hydration uses) to parse
-                                    // ONLY the page's doc slices: O(page) parses
-                                    // on a warm segment.  Each slice is a
-                                    // complete top-level `{...}` object (see
-                                    // `brace_walk_offsets`), so parsing it with
-                                    // the SAME `serde_json` parser the legacy
-                                    // path used yields a byte-identical
-                                    // `_source` — we deliberately do NOT switch
-                                    // to simd_json here (the M7 raw-bytes
-                                    // payload corruption noted below still
-                                    // applies).
-                                    //
-                                    // #2422/#2423 — but only when that offset
-                                    // index is already RESIDENT. Building it
-                                    // cold decompresses and brace-walks the
-                                    // whole section (every row, every column)
-                                    // to read the page, which is what a
-                                    // freshly started node, or one whose cache
-                                    // budget evicted the segment, paid on
-                                    // every query: seconds on a 30k-doc
-                                    // autoindex segment. Cold, decode only
-                                    // the rows the walk below can visit — the
-                                    // score-ordered prefix not already beaten
-                                    // by the page's entry worst (the walk's
-                                    // threshold only tightens, so this is a
-                                    // superset) — and only the columns the
-                                    // request can observe.
-                                    // #2422: set when the cold row window
-                                    // below was cut short; the walk then
-                                    // falls back to the full decode for any
-                                    // row past it instead of skipping it.
-                                    let mut cold_window_truncated = false;
-                                    // Cold score-ordered top-k: the walk
-                                    // reads only each candidate's `_id`
-                                    // (version-map check, dedup, page key),
-                                    // so decode the identity columns for
-                                    // every candidate and defer `_source`
-                                    // until the segment loop has picked the
-                                    // page's winners (see the hydration
-                                    // after the loop). The first segment a
-                                    // page meets has no score floor, so
-                                    // without this a broad query decoded the
-                                    // whole stored section inline to show
-                                    // five hits (~1.45 s on a 131 MB
-                                    // section).
-                                    let mut cold_ids: Option<HashMap<u32, String>> = None;
-                                    let cold_rows: Option<HashMap<u32, Value>> = if self
-                                        .stored_slices_cache
-                                        .contains_key(seg_id.as_str())
-                                        || self.decoded_stored_cache.contains_key(seg_id.as_str())
+                                    // #177 — trim the overflow back to the cap
+                                    // by SCORE, so what survives into the next
+                                    // segment is the best `materialisation_limit`
+                                    // seen so far rather than the oldest.  The
+                                    // comparator is the one the post-loop page
+                                    // sort uses (score DESC, seq_no ASC, `_id`
+                                    // ASC), so admission and final ordering
+                                    // agree and the page is stable under any
+                                    // cap: `size:1` and `size:200` return the
+                                    // same top hit, and adding `highlight`
+                                    // returns the same page.  #179 — the in-walk
+                                    // eager trim already caps `all_hits` at
+                                    // 2×cap during the segment; this end-of-run
+                                    // trim is the final normalisation back to
+                                    // exactly the cap before the next segment.
+                                    if sort_topk.is_none() && all_hits.len() > materialisation_limit
                                     {
-                                        None
-                                    } else if sort_topk.is_none() {
-                                        let entry_worst = page_worst.as_ref().map(|worst| worst.0);
-                                        // A superset of the rows the walk can
-                                        // visit: the threshold only tightens.
-                                        let candidates: Vec<u32> = seg_hits
-                                            .iter()
-                                            .take_while(|sh| {
-                                                entry_worst.is_none_or(|worst| sh.score >= worst)
-                                            })
-                                            .map(|sh| sh.doc_id)
-                                            .collect();
-                                        if !candidates.is_empty() {
-                                            cold_ids =
-                                                self.cold_fts_row_ids(seg_id.as_str(), &candidates);
-                                        }
-                                        if cold_ids.is_some() {
-                                            self.cold_row_hydrations
-                                                .fetch_add(1, Ordering::Relaxed);
-                                            self.schedule_cold_stored_warm(
-                                                seg_id.as_str(),
-                                                meta.doc_count,
-                                            );
-                                        }
-                                        None
-                                    } else {
-                                        // A field sort offers every match to
-                                        // the top-N heap, so its candidates
-                                        // are all matches: decode a bounded
-                                        // score-ordered window and read any
-                                        // row past it from the full decode.
-                                        let mut candidates: Vec<u32> =
-                                            seg_hits.iter().map(|sh| sh.doc_id).collect();
-                                        let window =
-                                            materialisation_limit.saturating_mul(4).max(256);
-                                        if candidates.len() > window {
-                                            candidates.truncate(window);
-                                            cold_window_truncated = true;
-                                        }
-                                        // Only with a column projection: the
-                                        // stored columns are whole-stream
-                                        // zstd, so an unprojected row decode
-                                        // decompresses every column anyway —
-                                        // the full cost — without leaving the
-                                        // offset index behind, and the
-                                        // background warm then pays it a
-                                        // second time (measured: a `_savings`
-                                        // request's first cold query went
-                                        // 2.3 s -> 6.6 s). The full decode
-                                        // below caches for the next query.
-                                        let worth_it = fts_row_keep.is_some();
-                                        if worth_it && !candidates.is_empty() {
-                                            let rows = self.hydrate_fts_rows_cold(
-                                                seg_id.as_str(),
-                                                &candidates,
-                                                fts_row_keep.as_deref(),
-                                            );
-                                            if rows.is_some() {
-                                                self.cold_row_hydrations
-                                                    .fetch_add(1, Ordering::Relaxed);
-                                                self.schedule_cold_stored_warm(
-                                                    seg_id.as_str(),
-                                                    meta.doc_count,
-                                                );
-                                            }
-                                            rows
-                                        } else {
-                                            None
-                                        }
-                                    };
-                                    let slices_opt = if cold_rows.is_some() || cold_ids.is_some() {
-                                        None
-                                    } else {
-                                        self.stored_slices_for(seg_id.as_str(), meta.doc_count)
-                                    };
-                                    // Legacy whole-section fallback ONLY when the
-                                    // offset index can't be built (open/decode
-                                    // failure or a malformed/incomplete section).
-                                    // Merge-race hardening (2026-07): a genuine
-                                    // segment-open failure must FAIL the query
-                                    // (`?`), not silently shrink its results —
-                                    // under the read-lease fix the files are
-                                    // guaranteed present, so an open error is
-                                    // real corruption.
-                                    let whole_fallback: Option<Vec<Value>> = if slices_opt.is_some()
-                                        || cold_rows.is_some()
-                                        || cold_ids.is_some()
-                                    {
-                                        None
-                                    } else {
-                                        let seg_reader = self.store.open_segment_arc(&seg_id)?;
-                                        match seg_reader.section(SectionType::Stored) {
-                                            Ok(Some(raw)) => {
-                                                match xerj_storage::stored_codec::decode_stored(raw)
-                                                {
-                                                    // serde_json — see ffd49ac,
-                                                    // simd_json silently
-                                                    // corrupts some M7
-                                                    // raw-bytes payloads.
-                                                    Ok(b) => {
-                                                        serde_json::from_slice::<Vec<Value>>(&b)
-                                                            .ok()
-                                                    }
-                                                    Err(_) => None,
-                                                }
-                                            }
-                                            _ => None,
-                                        }
-                                    };
-                                    if cold_rows.is_some()
-                                        || cold_ids.is_some()
-                                        || slices_opt.is_some()
-                                        || whole_fallback.is_some()
-                                    {
-                                        // Owned parsed doc for a stored position,
-                                        // shared by both source layouts.  The
-                                        // slice arm parses one object on demand;
-                                        // the fallback clones from the fully
-                                        // decoded Vec.
-                                        let past_window: std::cell::OnceCell<
-                                            Option<Resident<StoredSlices>>,
-                                        > = std::cell::OnceCell::new();
-                                        // Defer `_source` JSON parsing on warm
-                                        // segments just like cold segments do:
-                                        // extract `_id` alone during the
-                                        // cross-segment top-k walk, then parse
-                                        // only the final surviving winners once
-                                        // the segment loop finishes.
-                                        let identity_walk = sort_topk.is_none();
-                                        let fetch_doc = |pos: u32| -> Option<Value> {
-                                            if let Some(ids) = cold_ids.as_ref() {
-                                                // Identity only: `_source` is
-                                                // hydrated for the winners
-                                                // after the segment loop.
-                                                let id = ids.get(&pos)?;
-                                                let mut doc = serde_json::Map::with_capacity(1);
-                                                doc.insert(
-                                                    "_id".to_string(),
-                                                    Value::String(id.clone()),
-                                                );
-                                                return Some(Value::Object(doc));
-                                            }
-                                            if let Some(rows) = cold_rows.as_ref() {
-                                                if let Some(doc) = rows.get(&pos) {
-                                                    return Some(doc.clone());
-                                                }
-                                                if !cold_window_truncated {
-                                                    return None;
-                                                }
-                                                let slices = past_window
-                                                    .get_or_init(|| {
-                                                        self.stored_slices_for(
-                                                            seg_id.as_str(),
-                                                            meta.doc_count,
-                                                        )
-                                                    })
-                                                    .as_deref()?;
-                                                let &(start, end) =
-                                                    slices.offsets.get(pos as usize)?;
-                                                let slice = slices
-                                                    .bytes
-                                                    .get(start as usize..end as usize)?;
-                                                serde_json::from_slice::<Value>(slice).ok()
-                                            } else if let Some(slices) = slices_opt.as_deref() {
-                                                let &(start, end) =
-                                                    slices.offsets.get(pos as usize)?;
-                                                let slice = slices
-                                                    .bytes
-                                                    .get(start as usize..end as usize)?;
-                                                // #3018: identity only, as
-                                                // the cold walk above; an
-                                                // escaped `_id` takes the
-                                                // full parse.
-                                                if identity_walk {
-                                                    if let Some(id) = extract_stored_id_str(slice) {
-                                                        let mut doc =
-                                                            serde_json::Map::with_capacity(1);
-                                                        doc.insert(
-                                                            "_id".to_string(),
-                                                            Value::String(id.to_string()),
-                                                        );
-                                                        return Some(Value::Object(doc));
-                                                    }
-                                                }
-                                                serde_json::from_slice::<Value>(slice).ok()
-                                            } else {
-                                                whole_fallback
-                                                    .as_ref()
-                                                    .and_then(|d| d.get(pos as usize).cloned())
-                                            }
-                                        };
-                                        // #179 — reduce `all_hits` to the best
-                                        // `materialisation_limit` hits seen so far
-                                        // by the SAME comparator the final page sort
-                                        // uses (score DESC, seq_no ASC, `_id` ASC),
-                                        // and return the surviving worst PAGE KEY
-                                        // (the new cap-th `(score, seq_no, _id)`,
-                                        // = the last of the kept set under that
-                                        // comparator).  Shared by the in-walk 2×cap
-                                        // eager trim and the end-of-run trim so
-                                        // admission and final ordering always agree.
-                                        #[allow(clippy::type_complexity)]
-                                        let trim_to_cap = |hits: Vec<Hit>| -> (
-                                            Vec<Hit>,
-                                            Option<(f32, u64, String)>,
-                                        ) {
-                                            self.trim_page_to_cap(hits, materialisation_limit)
-                                        };
-                                        for (scanned, sh) in seg_hits.iter().enumerate() {
-                                            // #2431: source decode per hit; under
-                                            // a sort this walks every match.
-                                            if segment_deadline_hit(scanned, Some(search_deadline))
-                                            {
-                                                deadline_exceeded = true;
-                                                break;
-                                            }
-                                            // `seg_hits` descends by score, so once
-                                            // a hit's score is STRICTLY below the
-                                            // worst kept score, neither it nor any
-                                            // hit after it can displace a kept hit —
-                                            // the rest are already counted in
-                                            // `total_count`, so stop decoding
-                                            // sources.  #179 — `page_worst` is now
-                                            // maintained incrementally at the push
-                                            // site below, so this early-out fires
-                                            // WITHIN the fill-up segment too (once
-                                            // the collector first reaches its cap),
-                                            // not only in later segments; that is
-                                            // what bounds the walk under
-                                            // `deletes_present`.  The comparison is
-                                            // STRICT (`<`): a hit that TIES the
-                                            // worst kept score is still hydrated so
-                                            // the trim's comparator (seq_no/`_id`)
-                                            // can rank it — a `<=` here would drop
-                                            // the tie-winners of a boundary or
-                                            // all-equal top cluster and move the
-                                            // page.  When a field sort is active we
-                                            // must NOT stop: every match has to be
-                                            // offered to the bounded top-N heap so
-                                            // the survivors are the GLOBAL top-N by
-                                            // the sort key, not the highest-scoring
-                                            // prefix.
-                                            if sort_topk.is_none()
-                                                && page_worst
-                                                    .as_ref()
-                                                    .is_some_and(|worst| sh.score < worst.0)
-                                            {
-                                                break;
-                                            }
-                                            let doc = match fetch_doc(sh.doc_id) {
-                                                Some(d) => d,
-                                                None => continue,
-                                            };
-                                            let id = doc
-                                                .get("_id")
-                                                .and_then(Value::as_str)
-                                                .unwrap_or("")
-                                                .to_string();
-                                            // Resolved here, from the SAME
-                                            // version-map entry the
-                                            // deleted/stale check below
-                                            // reads, so `_seq_no`/`_version`
-                                            // never diverge from `source`
-                                            // (#440).
-                                            let mut hit_seq_no = None;
-                                            let mut hit_version = None;
-                                            if let Some(ver) = self.store.version_map.get(&id) {
-                                                // Tombstoned, or SUPERSEDED —
-                                                // the live version resides in
-                                                // a newer segment or the
-                                                // memtable, so this segment's
-                                                // stored copy is a stale
-                                                // ghost.  Pre-fix only
-                                                // `deleted` was checked and
-                                                // the OLDEST segment's copy
-                                                // won the `seen_ids` dedup:
-                                                // `_search` served the stale
-                                                // gen-0 `_source` for
-                                                // overwritten ids while
-                                                // `GET /_doc` returned gen-1
-                                                // (b7 DEFECT 1c).
-                                                //
-                                                // #1212: the check is
-                                                // CAPTURE-SCOPED. A merge or
-                                                // flush that published after
-                                                // this capture repoints the
-                                                // live entry at a segment the
-                                                // frozen snapshot never held;
-                                                // the old equality check then
-                                                // dropped every hit from the
-                                                // merged-away segments and
-                                                // the page came back short or
-                                                // empty with `timed_out`
-                                                // absent. PostCapture keeps
-                                                // the hit (the captured
-                                                // world's live copy) and
-                                                // declines to report the
-                                                // later world's seq/version.
-                                                match captured_verdict_for_segment_hit(
-                                                    &ver,
-                                                    seg_id.as_str(),
-                                                    &captured_segment_ids,
-                                                ) {
-                                                    CapturedEntryVerdict::Invisible => continue,
-                                                    CapturedEntryVerdict::Live => {
-                                                        let (s, v) =
-                                                            self.hit_seq_version(&id, &ver);
-                                                        hit_seq_no = s;
-                                                        hit_version = v;
-                                                    }
-                                                    CapturedEntryVerdict::PostCapture => {}
-                                                }
-                                            }
-                                            // Dedup against memtable/earlier
-                                            // segments WITHOUT touching
-                                            // `total_count` (already tallied
-                                            // above via `seg_total`).
-                                            if seen_ids.contains(&id) {
-                                                continue;
-                                            }
-                                            let source =
-                                                doc.get("_source").cloned().unwrap_or(Value::Null);
-                                            seen_ids.insert(id.clone());
-                                            if cold_ids.is_some()
-                                                || (identity_walk
-                                                    && slices_opt.is_some()
-                                                    && doc.get("_source").is_none())
-                                            {
-                                                deferred_sources.insert(
-                                                    id.clone(),
-                                                    (seg_id.to_string(), sh.doc_id, meta.doc_count),
-                                                );
-                                            } else if cold_rows.is_some() && fts_row_keep.is_some()
-                                            {
-                                                row_projected.insert(
-                                                    id.clone(),
-                                                    (seg_id.to_string(), sh.doc_id),
-                                                );
-                                            }
-                                            let hit = Hit {
-                                                id,
-                                                score: sh.score,
-                                                source,
-                                                seq_no: hit_seq_no,
-                                                version: hit_version,
-                                                sort: Vec::new(),
-                                                explain: None,
-                                                highlight: None,
-                                                matched_queries: Vec::new(),
-                                                passage: None,
-                                            };
-                                            if let Some(topk) = sort_topk.as_mut() {
-                                                let seq = hit_seq_no.unwrap_or(u64::MAX);
-                                                topk.offer(hit, seq, self);
-                                            } else {
-                                                all_hits.push(hit);
-                                                // #179 — hold the collector at
-                                                // O(cap).  Once it first reaches the
-                                                // cap, establish `page_worst` so the
-                                                // STRICT early-out above can stop the
-                                                // walk within this very segment; once
-                                                // it exceeds 2×cap, trim back to the
-                                                // best cap by the final comparator
-                                                // and refresh `page_worst` to the new
-                                                // cap-th key.  Between cap and 2×cap
-                                                // no recompute is needed: `page_worst`
-                                                // is established the instant the
-                                                // collector holds exactly `cap` hits,
-                                                // so it IS the cap-th key at that
-                                                // moment, and every later push can only
-                                                // improve the true cap-th key.  A stale
-                                                // `page_worst` is therefore a WEAKER
-                                                // threshold than the truth — it admits
-                                                // more than strictly necessary, never
-                                                // less, which is the safe direction.
-                                                if all_hits.len() >= materialisation_limit {
-                                                    if all_hits.len()
-                                                        > materialisation_limit.saturating_mul(2)
-                                                    {
-                                                        let (kept, worst) = trim_to_cap(
-                                                            std::mem::take(&mut all_hits),
-                                                        );
-                                                        all_hits = kept;
-                                                        page_worst = worst;
-                                                    } else if page_worst.is_none() {
-                                                        page_worst = self.worst_page_key(&all_hits);
-                                                    }
-                                                }
-                                            }
-                                        }
-                                        // #177 — trim the overflow back to the cap
-                                        // by SCORE, so what survives into the next
-                                        // segment is the best `materialisation_limit`
-                                        // seen so far rather than the oldest.  The
-                                        // comparator is the one the post-loop page
-                                        // sort uses (score DESC, seq_no ASC, `_id`
-                                        // ASC), so admission and final ordering
-                                        // agree and the page is stable under any
-                                        // cap: `size:1` and `size:200` return the
-                                        // same top hit, and adding `highlight`
-                                        // returns the same page.  #179 — the in-walk
-                                        // eager trim already caps `all_hits` at
-                                        // 2×cap during the segment; this end-of-run
-                                        // trim is the final normalisation back to
-                                        // exactly the cap before the next segment.
-                                        if sort_topk.is_none()
-                                            && all_hits.len() > materialisation_limit
-                                        {
-                                            // `page_worst` is recomputed fresh at the
-                                            // next segment's entry, so the trimmed
-                                            // worst is not needed past here.
-                                            let (kept, _worst) =
-                                                trim_to_cap(std::mem::take(&mut all_hits));
-                                            all_hits = kept;
-                                        }
+                                        // `page_worst` is recomputed fresh at the
+                                        // next segment's entry, so the trimmed
+                                        // worst is not needed past here.
+                                        let (kept, _worst) =
+                                            trim_to_cap(std::mem::take(&mut all_hits));
+                                        all_hits = kept;
                                     }
                                 }
                             }
                         }
-                    } // close fts_has_field
+                    } // close fts_has_field_ready
                 }
 
                 // Propagate an FTS expansion deadline trip into the
@@ -34341,7 +35081,7 @@ impl Index {
         // faithfully reflects full query semantics (flattened / subobjects:false
         // / passthrough field resolution the doc-values shortcut can't model),
         // so we keep it and never overwrite.
-        phase_marks.push(("segment_loop", phase_t0.elapsed().as_millis() as u64));
+        phase_marks.push(("segment_loop", phase_t0.elapsed().as_micros() as u64));
         let scan_hit_cap: bool = all_hits.len() >= materialisation_limit;
 
         // De-duplication is already enforced by `seen_ids` inside the
@@ -34357,9 +35097,20 @@ impl Index {
         };
 
         // --- Fill memtable sources (for hits that don't yet have a source) ---
-        let mut final_hits = self
-            .fill_memtable_sources(final_hits, &deferred_sources)
-            .await;
+        // Skip the per-hit scan when the memtable is empty and every hit
+        // already has its source + seq_no (or sources are intentionally left
+        // deferred for a hybrid leg).
+        let mut final_hits = if mem_doc_count == 0
+            && (keep_sources_deferred
+                || final_hits
+                    .iter()
+                    .all(|h| !h.source.is_null() && h.seq_no.is_some()))
+        {
+            final_hits
+        } else {
+            self.fill_memtable_sources(final_hits, &deferred_sources)
+                .await
+        };
 
         // --- Apply pinned query: boost pinned IDs to the top ---
         // Assign pinned IDs a score higher than any organic result so they sort first.
@@ -35153,7 +35904,7 @@ impl Index {
             vec![]
         };
 
-        phase_marks.push(("hydrate+corpus", phase_t0.elapsed().as_millis() as u64));
+        phase_marks.push(("hydrate+corpus", phase_t0.elapsed().as_micros() as u64));
         // --- Run aggregations over the full matched set (before pagination) ---
         let agg_start = std::time::Instant::now();
         let agg_result = if let Some(aggs_def) = &request.aggs {
@@ -35416,10 +36167,6 @@ impl Index {
         let (page, savings) = if request.defer_source {
             (page, None)
         } else {
-            let generated_companion_fields = {
-                let schema = self.schema.read().await;
-                generated_embedding_companion_fields(&schema.schema)
-            };
             apply_source_filter_measured(
                 page,
                 &request.source,
@@ -35453,9 +36200,10 @@ impl Index {
             None
         };
 
-        let inner_ms = phase_t0.elapsed().as_millis() as u64;
+        let inner_us = phase_t0.elapsed().as_micros() as u64;
+        let inner_ms = inner_us / 1_000;
         if inner_ms >= phase_log_threshold_ms() {
-            phase_marks.push(("aggs+page", inner_ms));
+            phase_marks.push(("aggs+page", inner_us));
             // Cumulative marks → per-phase deltas for the log line.
             let mut prev = 0u64;
             let breakdown: Vec<String> = phase_marks
@@ -35463,11 +36211,12 @@ impl Index {
                 .map(|(name, at)| {
                     let d = at.saturating_sub(prev);
                     prev = *at;
-                    format!("{name}={d}ms")
+                    format!("{name}={d}us")
                 })
                 .collect();
             warn!(
                 total_ms = inner_ms,
+                total_us = inner_us,
                 index = self.name.as_str(),
                 phases = %breakdown.join(" "),
                 gates = %format!(
@@ -39586,11 +40335,30 @@ impl Index {
         sorted_fields_suffix: &str,
     ) -> Option<Resident<Arc<FtsIndexReader>>> {
         let mut key = String::with_capacity(segment_id.len() + 1 + sorted_fields_suffix.len());
+        self.fts_reader_for_with_key_buf(
+            fts_dir,
+            segment_id,
+            fields,
+            sorted_fields_suffix,
+            &mut key,
+        )
+    }
+
+    fn fts_reader_for_with_key_buf(
+        &self,
+        fts_dir: &std::path::Path,
+        segment_id: &str,
+        fields: &[&str],
+        sorted_fields_suffix: &str,
+        key: &mut String,
+    ) -> Option<Resident<Arc<FtsIndexReader>>> {
+        key.clear();
+        key.reserve(segment_id.len() + 1 + sorted_fields_suffix.len());
         key.push_str(segment_id);
         key.push('\u{1}');
         key.push_str(sorted_fields_suffix);
 
-        if let Some(hit) = self.fts_reader_cache.get(&key) {
+        if let Some(hit) = self.fts_reader_cache.get(key.as_str()) {
             return Some(Arc::clone(hit.value()));
         }
 
@@ -39608,7 +40376,7 @@ impl Index {
         Some(self.publish_current_permitted(
             &self.fts_reader_cache,
             segment_id,
-            key,
+            key.clone(),
             SegmentCacheCategory::FtsReader,
             bytes,
             reader,
@@ -40157,9 +40925,45 @@ impl Index {
     // needs, and they are all borrowed from `search_inner`'s frame — bundling
     // them into a struct would only move the same list one level out.
     #[allow(clippy::too_many_arguments)]
+    #[allow(clippy::too_many_arguments)]
     fn build_collection_stats(
         &self,
         snap: &xerj_storage::index_store::IndexSnapshot,
+        query: &QueryNode,
+        schema: &Schema,
+        text_fields: &[String],
+        exact_fields: &HashSet<String>,
+        keyword_fields: &HashSet<String>,
+        mem_doc_count: usize,
+        pinned: Option<PinnedIds<'_>>,
+        date_doc_fields: &DocSetFields,
+        field_analyzers: &HashMap<String, String>,
+        field_analyzer: &dyn Fn(&str) -> Arc<AnalyzerPipeline>,
+    ) -> Option<xerj_fts::CollectionStats> {
+        let segs: Vec<&xerj_storage::segment::SegmentMeta> = snap.segments.iter().collect();
+        self.build_collection_stats_with_readers(
+            &segs,
+            &[],
+            None,
+            query,
+            schema,
+            text_fields,
+            exact_fields,
+            keyword_fields,
+            mem_doc_count,
+            pinned,
+            date_doc_fields,
+            field_analyzers,
+            field_analyzer,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn build_collection_stats_with_readers(
+        &self,
+        segments: &[&xerj_storage::segment::SegmentMeta],
+        preloaded_readers: &[Option<Resident<Arc<FtsIndexReader>>>],
+        precomputed_fq: Option<&FtsQuery>,
         query: &QueryNode,
         schema: &Schema,
         text_fields: &[String],
@@ -40179,121 +40983,84 @@ impl Index {
         // contribution to the index-wide statistics.
         field_analyzer: &dyn Fn(&str) -> Arc<AnalyzerPipeline>,
     ) -> Option<xerj_fts::CollectionStats> {
-        // Widest pre-pass we will pay for, budgeted per COST CLASS (#1186):
-        //
-        //  * FIELD probes — `open_stats_only` mmaps one FST per (segment,
-        //    field) and `field_stats` walks its meta.  A field-less
-        //    `query_string` over a wide mapping can project hundreds of
-        //    leaves, and that product (fields × segments) is the explosion
-        //    the original 4096 combined cap existed to stop.  Unchanged.
-        //
-        //  * TERM probes — one FST seek per (segment, term).  These were
-        //    lumped into the same 4096 cap, which had a correctness cost the
-        //    field case does not: a long `match` query (an agent pasting a
-        //    blob, a 1502-term repro) crossed the cap on any multi-segment
-        //    index, the pre-pass silently declined, and every segment fell
-        //    back to its own df/avgdl — padding a query with terms that
-        //    match NOTHING reordered the whole top-5 (#1186).  Execution
-        //    itself already pays ~one postings seek per (segment, term), so
-        //    the pre-pass at most doubles a cost the query is already
-        //    incurring: Lucene collects `TermStates` for every clause it
-        //    executes and never falls back to per-leaf statistics (its
-        //    bound is the clause count, which refuses the query instead of
-        //    re-scoring it).  The term budget below only exists so a
-        //    pathological million-term query cannot make the pre-pass
-        //    dominate a search that execution would itself refuse.  The bar
-        //    is set at 2^20 probes (~1–2 s of FST seeks) — a query must
-        //    exceed a MILLION (term × segment) products to hit it, i.e. a
-        //    1,500-term query on a ~700-segment index; anything the engine
-        //    answers in sane time keeps index-wide statistics, and when the
-        //    budget DOES decline it says so on the log instead of silently
-        //    changing the ranking.  (The reporter's literal repro — 1,502
-        //    terms on a 32-core box's ~128 flush segments, ≈192k probes —
-        //    sits comfortably inside.)
         const MAX_STATS_FIELD_PROBES: usize = 4096;
         const MAX_STATS_TERM_PROBES: usize = 1_048_576;
 
-        let fq = query_node_to_fts_request(
-            query,
-            text_fields,
-            exact_fields,
-            keyword_fields,
-            self.segment_analyzer_binding(field_analyzers),
-            pinned,
-            DateDocs::Probe(date_doc_fields),
-        )?;
+        let owned_fq: Option<FtsQuery> = if precomputed_fq.is_some() {
+            None
+        } else {
+            Some(query_node_to_fts_request(
+                query,
+                text_fields,
+                exact_fields,
+                keyword_fields,
+                self.segment_analyzer_binding(field_analyzers),
+                pinned,
+                DateDocs::Probe(date_doc_fields),
+            )?)
+        };
+        let fq: &FtsQuery = precomputed_fq
+            .or(owned_fq.as_ref())
+            .expect("either precomputed or freshly built");
         let mut fields: Vec<String> = Vec::new();
-        collect_fts_query_fields(&fq, &mut fields);
+        collect_fts_query_fields(fq, &mut fields);
         if fields.is_empty() {
             return None;
         }
         let mut pairs: Vec<(String, String)> = Vec::new();
-        collect_fts_query_terms(&fq, &mut pairs);
+        collect_fts_query_terms(fq, &mut pairs);
         let field_refs: Vec<&str> = fields.iter().map(|s| s.as_str()).collect();
 
-        // The memtable's own contribution, analysed with ITS analyzer over the
-        // raw query text — the same input its FTS arm will score, so the
-        // tokens line up with the ones it actually uses.  Collected FIRST so
-        // any token the segment projection never named (per-field analyzers
-        // can differ) joins `pairs` and gets its segment-side df in the single
-        // pass below, instead of the memtable silently keeping a local df.
-        // A filtered `bool` (#2403) has no query text of its own, but its
-        // memtable arm scores the one `must` match: count that clause, or a
-        // mixed index scores its segment hits against a union that left the
-        // unflushed docs out. A field-centric `multi_match` (#3329) has no
-        // `extract_query_text` either; its memtable arm scores its query text
-        // over its fields, so count that too.
-        let mem_analyzer = self.memtable.default_analyzer();
-        let mem_text =
-            match bool_filter_mem_fts_must(query, schema, text_fields, mem_analyzer.as_deref()) {
-                Some((plan, _, _)) => plan.text().map(str::to_string),
-                None => extract_query_text(query)
-                    .or_else(|| {
-                        multi_match_mem_fts_subs(
-                            query,
-                            schema,
-                            text_fields,
-                            mem_analyzer.as_deref(),
-                        )
-                        .and_then(|(subs, _)| subs.first().map(|s| s.1.to_string()))
-                    })
-                    .or_else(|| {
-                        if self.scan_analyzers().is_some() {
-                            return None;
-                        }
-                        phrase_mem_fts_subs(query, schema, text_fields, mem_analyzer.as_deref())
-                            .and_then(|subs| subs.first().map(|((_, text, _), _)| text.to_string()))
-                    })
-                    .or_else(|| {
-                        // #3349: a planned `bool` scores every leaf's text.
-                        let plan = mem_score_plan(
-                            query,
-                            &MemPlanCtx {
+        // Skip memtable analyzer/plan resolution completely when the memtable
+        // is empty (the common steady state on flushed indices).
+        let mem_stats: Option<xerj_fts::CollectionStats> = if mem_doc_count > 0 {
+            let mem_analyzer = self.memtable.default_analyzer();
+            let mem_text =
+                match bool_filter_mem_fts_must(query, schema, text_fields, mem_analyzer.as_deref())
+                {
+                    Some((plan, _, _)) => plan.text().map(str::to_string),
+                    None => extract_query_text(query)
+                        .or_else(|| {
+                            multi_match_mem_fts_subs(
+                                query,
                                 schema,
                                 text_fields,
-                                exact_fields,
-                                analyzer: mem_analyzer.as_deref()?,
-                                phrase_ok: self.scan_analyzers().is_none(),
-                            },
-                        )?;
-                        let mut texts = Vec::new();
-                        plan.collect_texts(&mut texts);
-                        Some(texts.join(" "))
-                    })
-                    .or_else(|| {
-                        // A shape the memtable answers by the stored scan
-                        // (`ScanBm25`): its documents are part of the
-                        // collection the segments score against too, or a
-                        // mixed index scores flushed hits on a smaller N
-                        // than the buffered ones.
-                        let mut leaves = Vec::new();
-                        if !scan_bm25_leaves(query, schema, &mut leaves) || leaves.is_empty() {
-                            return None;
-                        }
-                        Some(leaves.iter().map(|l| l.text).collect::<Vec<_>>().join(" "))
-                    }),
-            };
-        let mem_stats: Option<xerj_fts::CollectionStats> = if mem_doc_count > 0 {
+                                mem_analyzer.as_deref(),
+                            )
+                            .and_then(|(subs, _)| subs.first().map(|s| s.1.to_string()))
+                        })
+                        .or_else(|| {
+                            if self.scan_analyzers().is_some() {
+                                return None;
+                            }
+                            phrase_mem_fts_subs(query, schema, text_fields, mem_analyzer.as_deref())
+                                .and_then(|subs| {
+                                    subs.first().map(|((_, text, _), _)| text.to_string())
+                                })
+                        })
+                        .or_else(|| {
+                            let plan = mem_score_plan(
+                                query,
+                                &MemPlanCtx {
+                                    schema,
+                                    text_fields,
+                                    exact_fields,
+                                    analyzer: mem_analyzer.as_deref()?,
+                                    phrase_ok: self.scan_analyzers().is_none(),
+                                },
+                            )?;
+                            let mut texts = Vec::new();
+                            plan.collect_texts(&mut texts);
+                            Some(texts.join(" "))
+                        })
+                        .or_else(|| {
+                            let mut leaves = Vec::new();
+                            if !scan_bm25_leaves(query, schema, &mut leaves) || leaves.is_empty() {
+                                return None;
+                            }
+                            Some(leaves.iter().map(|l| l.text).collect::<Vec<_>>().join(" "))
+                        }),
+                };
             mem_text.and_then(|text| {
                 self.memtable
                     .collection_stats(&text, &field_refs, field_analyzer)
@@ -40309,7 +41076,7 @@ impl Index {
             }
         }
 
-        let segs = snap.segments.len().max(1);
+        let segs = segments.len().max(1);
         if fields.len() * segs > MAX_STATS_FIELD_PROBES {
             tracing::warn!(
                 fields = fields.len(),
@@ -40335,48 +41102,51 @@ impl Index {
 
         let mut out = xerj_fts::CollectionStats::new();
         let segments_dir = self.data_dir.join("segments");
-        // Precompute the cache key suffixes once: `search_inner` caches segment
-        // FTS readers under `text_fields ∪ queried_fields`, so warm segments
-        // answer `field_stats` / `term_doc_freq` straight from memory without
-        // reopening/mmapping `.fst` and `.meta` on disk per query.
-        let fields_suffix = fts_reader_fields_suffix(&field_refs);
-        let open_fields_suffix = {
+        let need_cache_fallback = preloaded_readers.len() != segments.len()
+            || preloaded_readers.iter().any(|r| r.is_none());
+        let (fields_suffix, open_fields_suffix) = if need_cache_fallback {
+            let fs = fts_reader_fields_suffix(&field_refs);
             let mut open_refs: Vec<&str> = text_fields.iter().map(String::as_str).collect();
             for &f in &field_refs {
                 if !open_refs.contains(&f) {
                     open_refs.push(f);
                 }
             }
-            fts_reader_fields_suffix(&open_refs)
+            (fs, fts_reader_fields_suffix(&open_refs))
+        } else {
+            (String::new(), String::new())
         };
-        for meta in snap.segments.iter() {
-            let cached = self.cached_fts_reader_for_stats(
-                &meta.id,
-                &fields_suffix,
-                Some(open_fields_suffix.as_str()),
-            );
+        for (idx, meta) in segments.iter().enumerate() {
+            let preloaded = preloaded_readers.get(idx).and_then(|r| r.as_ref());
+            let cached;
             let uncached;
-            let reader: &xerj_fts::FtsIndexReader = if let Some(ref resident) = cached {
+            let reader: &xerj_fts::FtsIndexReader = if let Some(resident) = preloaded {
                 resident.value().as_ref()
             } else {
-                let Ok(opened) =
-                    xerj_fts::FtsIndexReader::open_stats_only(&segments_dir, &meta.id, &field_refs)
-                else {
-                    // A segment whose statistics we cannot read would skew the
-                    // union low and silently inflate every other arm's IDF.
-                    // Fall back to per-arm statistics rather than half a union —
-                    // and SAY so (#1186: every decline from index-wide stats is
-                    // a silent ranking change, never a quiet local decision).
-                    tracing::warn!(
-                        segment = %meta.id,
-                        "search: BM25 collection statistics declined — segment stats \
-                         unreadable; segments will score against their own df/avgdl and \
-                         scores will not be comparable across segments"
-                    );
-                    return None;
-                };
-                uncached = opened;
-                &uncached
+                cached = self.cached_fts_reader_for_stats(
+                    &meta.id,
+                    &fields_suffix,
+                    Some(open_fields_suffix.as_str()),
+                );
+                if let Some(ref resident) = cached {
+                    resident.value().as_ref()
+                } else {
+                    let Ok(opened) = xerj_fts::FtsIndexReader::open_stats_only(
+                        &segments_dir,
+                        &meta.id,
+                        &field_refs,
+                    ) else {
+                        tracing::warn!(
+                            segment = %meta.id,
+                            "search: BM25 collection statistics declined — segment stats \
+                             unreadable; segments will score against their own df/avgdl and \
+                             scores will not be comparable across segments"
+                        );
+                        return None;
+                    };
+                    uncached = opened;
+                    &uncached
+                }
             };
             for f in &fields {
                 if let Some(fs) = reader.field_stats(f) {
@@ -54176,6 +54946,159 @@ fn hybrid_parallel_legs_enabled() -> bool {
     })
 }
 
+/// Whether `search_inner` should fan out per-segment FTS `search_bounded`
+/// calls onto the Rayon pool. On small corpora (< 20k docs across segments),
+/// serial execution with dense scratch accumulators finishes in tens of
+/// microseconds — faster than Rayon worker wakeup (~100-150 µs).
+/// Override with `XERJ_FTS_PAR_SEGMENTS` (`0`/`off` = always serial; `N` =
+/// parallelize whenever `segments >= N`).
+fn should_parallelize_fts_segments(seg_count: usize, total_seg_docs: u64) -> bool {
+    static OVERRIDE: std::sync::OnceLock<Option<usize>> = std::sync::OnceLock::new();
+    let ov = *OVERRIDE.get_or_init(|| {
+        match std::env::var("XERJ_FTS_PAR_SEGMENTS")
+            .as_deref()
+            .map(str::trim)
+        {
+            Ok("0") | Ok("false") | Ok("off") => Some(usize::MAX),
+            Ok(val) => Some(val.parse::<usize>().unwrap_or(4).max(2)),
+            Err(_) => None,
+        }
+    });
+    match ov {
+        Some(min_segs) => seg_count >= min_segs,
+        None => seg_count >= 4 && total_seg_docs >= 20_000,
+    }
+}
+
+/// Zero-allocation check for whether a query contains any lexical clause
+/// targeting a field in `typeless` (e.g. a `dense_vector` field named inside
+/// `match`/`term`/`multi_match`). Skips `QueryNode::Knn` because
+/// `lower_unsatisfiable_clauses` never rewrites `Knn` clauses.
+fn query_mentions_lexical_typeless(
+    q: &QueryNode,
+    typeless: &std::collections::HashSet<String>,
+) -> bool {
+    match q {
+        QueryNode::MatchAll | QueryNode::MatchNone | QueryNode::Ids { .. } => false,
+        QueryNode::Term { field, .. }
+        | QueryNode::Terms { field, .. }
+        | QueryNode::Range { field, .. }
+        | QueryNode::Prefix { field, .. }
+        | QueryNode::Wildcard { field, .. }
+        | QueryNode::Regexp { field, .. }
+        | QueryNode::Exists { field }
+        | QueryNode::Match { field, .. }
+        | QueryNode::MatchPhrase { field, .. }
+        | QueryNode::MatchPhrasePrefix { field, .. }
+        | QueryNode::Fuzzy { field, .. } => typeless.contains(field.as_str()),
+        QueryNode::MultiMatch { fields, .. } | QueryNode::SimpleQueryString { fields, .. } => {
+            fields.iter().any(|f| {
+                let (name, _) = parse_field_boost(f);
+                typeless.contains(name)
+            })
+        }
+        QueryNode::QueryString { default_field, .. } => {
+            default_field
+                .as_deref()
+                .is_some_and(|f| typeless.contains(f))
+                || true
+        }
+        QueryNode::Bool {
+            must,
+            should,
+            must_not,
+            filter,
+            ..
+        } => must
+            .iter()
+            .chain(should)
+            .chain(must_not)
+            .chain(filter)
+            .any(|c| query_mentions_lexical_typeless(c, typeless)),
+        QueryNode::Constant { query, .. }
+        | QueryNode::Boosted { query, .. }
+        | QueryNode::Named { query, .. }
+        | QueryNode::Nested { query, .. }
+        | QueryNode::FunctionScore { query, .. } => {
+            query_mentions_lexical_typeless(query, typeless)
+        }
+        QueryNode::DisMax { queries, .. } => queries
+            .iter()
+            .any(|c| query_mentions_lexical_typeless(c, typeless)),
+        QueryNode::Boosting {
+            positive, negative, ..
+        } => {
+            query_mentions_lexical_typeless(positive, typeless)
+                || query_mentions_lexical_typeless(negative, typeless)
+        }
+        QueryNode::Knn { filter, .. } => filter
+            .as_deref()
+            .is_some_and(|f| query_mentions_lexical_typeless(f, typeless)),
+        QueryNode::Hybrid { queries, .. } => queries
+            .iter()
+            .any(|wq| query_mentions_lexical_typeless(&wq.query, typeless)),
+        _ => true,
+    }
+}
+
+/// Zero-allocation AST check replacing `serde_json::to_string(query)` for
+/// deciding whether `query` may reference `_id` or contain an `ids` clause.
+fn query_may_read_id_ast(q: &QueryNode) -> bool {
+    match q {
+        QueryNode::MatchAll | QueryNode::MatchNone => false,
+        QueryNode::Ids { .. } | QueryNode::Pinned { .. } => true,
+        QueryNode::Term { field, .. }
+        | QueryNode::Terms { field, .. }
+        | QueryNode::Range { field, .. }
+        | QueryNode::Prefix { field, .. }
+        | QueryNode::Wildcard { field, .. }
+        | QueryNode::Regexp { field, .. }
+        | QueryNode::Exists { field }
+        | QueryNode::Match { field, .. }
+        | QueryNode::MatchPhrase { field, .. }
+        | QueryNode::MatchPhrasePrefix { field, .. }
+        | QueryNode::Fuzzy { field, .. } => field == "_id",
+        QueryNode::MultiMatch { fields, .. } => {
+            fields.iter().any(|f| f == "_id" || f.starts_with("_id^"))
+        }
+        QueryNode::SimpleQueryString { fields, query, .. } => {
+            fields.iter().any(|f| f == "_id" || f.starts_with("_id^")) || query.contains("_id")
+        }
+        QueryNode::QueryString {
+            default_field,
+            query,
+            ..
+        } => default_field.as_deref() == Some("_id") || query.contains("_id"),
+        QueryNode::Bool {
+            must,
+            should,
+            must_not,
+            filter,
+            ..
+        } => must
+            .iter()
+            .chain(should)
+            .chain(must_not)
+            .chain(filter)
+            .any(query_may_read_id_ast),
+        QueryNode::Constant { query, .. }
+        | QueryNode::Boosted { query, .. }
+        | QueryNode::Named { query, .. }
+        | QueryNode::Nested { query, .. } => query_may_read_id_ast(query),
+        QueryNode::DisMax { queries, .. } => queries.iter().any(query_may_read_id_ast),
+        QueryNode::Boosting {
+            positive, negative, ..
+        } => query_may_read_id_ast(positive) || query_may_read_id_ast(negative),
+        QueryNode::FunctionScore { query, .. } => query_may_read_id_ast(query),
+        QueryNode::Knn { filter, .. } => filter.as_deref().is_some_and(query_may_read_id_ast),
+        QueryNode::Hybrid { queries, .. } => {
+            queries.iter().any(|wq| query_may_read_id_ast(&wq.query))
+        }
+        // Conservative default for script / custom / exotic leaves.
+        _ => true,
+    }
+}
+
 /// Whether an unfiltered kNN over `vector_doc_count` vectors of `dims` f32s
 /// should take the exact scan instead of the HNSW graph (#3006).
 fn knn_prefers_exact_scan(vector_doc_count: u64, dims: usize, max_bytes: u64) -> bool {
@@ -56081,7 +57004,7 @@ struct FusedEntry {
 /// for lookup and nothing about the output can depend on hash order.
 fn fuse_accumulate(
     entries: &mut Vec<FusedEntry>,
-    slot_by_id: &mut HashMap<String, usize>,
+    slot_by_id: &mut rustc_hash::FxHashMap<String, usize>,
     contrib: f32,
     mut h: Hit,
     seq_no_of: &dyn Fn(&str) -> u64,
@@ -56103,10 +57026,11 @@ fn fuse_accumulate(
         None => {
             let mut hit = h;
             hit.score = 0.0; // overwritten with the fused score on output
+            let seq_no = hit.seq_no.unwrap_or_else(|| seq_no_of(&hit.id));
             slot_by_id.insert(hit.id.clone(), entries.len());
             entries.push(FusedEntry {
                 score: contrib,
-                seq_no: seq_no_of(&hit.id),
+                seq_no,
                 hit,
             });
         }
@@ -56158,8 +57082,10 @@ fn fuse_rrf(
     seq_no_of: &dyn Fn(&str) -> u64,
 ) -> Vec<Hit> {
     let kf = k as f32;
-    let mut entries: Vec<FusedEntry> = Vec::new();
-    let mut slot_by_id: HashMap<String, usize> = HashMap::new();
+    let cap: usize = sub_results.iter().map(|(h, _)| h.len()).sum();
+    let mut entries: Vec<FusedEntry> = Vec::with_capacity(cap);
+    let mut slot_by_id: rustc_hash::FxHashMap<String, usize> =
+        rustc_hash::FxHashMap::with_capacity_and_hasher(cap, Default::default());
     for (hits, weight) in sub_results {
         for (rank_zero_based, h) in hits.into_iter().enumerate() {
             let rank = (rank_zero_based + 1) as f32;
@@ -56177,8 +57103,10 @@ fn fuse_rrf(
 /// leg contributes 0.0 to every document it returns, so whole lists tie
 /// here, not just pairs.
 fn fuse_linear(sub_results: Vec<(Vec<Hit>, f32)>, seq_no_of: &dyn Fn(&str) -> u64) -> Vec<Hit> {
-    let mut entries: Vec<FusedEntry> = Vec::new();
-    let mut slot_by_id: HashMap<String, usize> = HashMap::new();
+    let cap: usize = sub_results.iter().map(|(h, _)| h.len()).sum();
+    let mut entries: Vec<FusedEntry> = Vec::with_capacity(cap);
+    let mut slot_by_id: rustc_hash::FxHashMap<String, usize> =
+        rustc_hash::FxHashMap::with_capacity_and_hasher(cap, Default::default());
     for (hits, weight) in sub_results {
         // Min-max normalise within this sub-list.
         let (mut lo, mut hi) = (f32::INFINITY, f32::NEG_INFINITY);
