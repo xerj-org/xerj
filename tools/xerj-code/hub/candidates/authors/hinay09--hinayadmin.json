@@ -3,7 +3,7 @@
  "cloned_at": null,
  "status": "draft",
  "shelf": "DB",
- "domain": "an agent working on admin, goframe, golang queries this for how hinay09/hinayadmin implements it: \u901a\u7528\u540e\u53f0\u7ba1\u7406\u7cfb\u7edf\u811a\u624b\u67b6, \u524d\u540e\u7aef\u5206\u79bb\u67b6\u6784\u3002\u540e\u7aef: Go 1.26 + GoFrame v2.10 + MySQL + Redis + JWT + Casbin v2 \uff0c\u524d\u7aef: Nuxt 4 + Vue 3 + Element Plus + Pinia + ECharts (Typ (selected work: server, web_src)",
+ "domain": "an agent working on admin, goframe, golang queries this for how hinay09/hinayadmin implements it: \u901a\u7528\u540e\u53f0\u7ba1\u7406\u7cfb\u7edf\u811a\u624b\u67b6, \u524d\u540e\u7aef\u5206\u79bb\u67b6\u6784\u3002\u540e\u7aef: Go 1.27.5 + GoFrame v2.10 + MySQL + Redis + JWT + Casbin v2 \uff0c\u524d\u7aef: Nuxt 4 + Vue 3 + Element Plus + Pinia + ECharts (T (selected work: server, web_src)",
  "repos": [
   {
    "repo": "hinayadmin",
