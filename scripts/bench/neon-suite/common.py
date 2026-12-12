@@ -34,9 +34,17 @@ def clean_env(extra: dict[str, str] | None = None) -> dict[str, str]:
     return env
 
 
+def port_range() -> tuple[int, int]:
+    """Loopback ports the suite may use: `NEON_SUITE_PORTS=LO-HI` (run.py --ports)."""
+    raw = os.environ.get("NEON_SUITE_PORTS", "29710-31900")
+    lo, _, hi = raw.partition("-")
+    return int(lo), int(hi or lo)
+
+
 def pick_free_port_triple() -> int:
     """Find a free port p such that p, p+1, p+2 are all bindable on 127.0.0.1."""
-    for base in range(29710, 31900, 10):
+    lo, hi = port_range()
+    for base in range(lo, hi - 2, 3):
         sockets = []
         ok = True
         for p in (base, base + 1, base + 2):
@@ -249,8 +257,11 @@ class ThrowawayNode:
         )
         self.log_handle = open(self.tmpdir / "node.log", "w")
         args = [self.xerj_bin, "--config", str(cfg), "--insecure"]
-        if self.embed_mode:
-            args += ["--embed-mode", self.embed_mode]
+        # `NEON_SUITE_EMBED_MODE` (run.py --embed-mode) overrides every node's
+        # mode, e.g. `lexical` on a host where no model may load.
+        embed_mode = os.environ.get("NEON_SUITE_EMBED_MODE") or self.embed_mode
+        if embed_mode:
+            args += ["--embed-mode", embed_mode]
         self.proc = subprocess.Popen(
             args,
             stdout=self.log_handle,

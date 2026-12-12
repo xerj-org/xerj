@@ -2,7 +2,7 @@
   "meta": {
     "label": "rc106-final-11cat",
     "timestamp_utc": "2026-12-11T21:31:16Z",
-    "xerj_bin": "/tmp/xerj-official-rc106/xerj-1.0.0-rc.106-aarch64-unknown-linux-gnu/xerj",
+    "xerj_bin": "<bins>/rc106/xerj-1.0.0-rc.106-aarch64-unknown-linux-gnu/xerj",
     "xerj_version": "xerj v1.0.0-rc.106",
     "repo_sha": "d10ac9677",
     "host": "Linux-aarch64",

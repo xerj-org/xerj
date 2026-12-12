@@ -1,7 +1,7 @@
 # scripts/bench/neon-suite — Cold All-Use-Cases Iteration Validation Suite
 
 Deterministic, zero-dependency Python harness validating every iteration of the
-`neon-all-usecases` roadmap (`docs/research/neon-all-usecases-roadmap.md`) across
+`neon-all-usecases` roadmap (`docs/research/neon-all-usecases-roadmap.md` on the `rc107-neon` branch) across
 all 8 categories:
 
 1. `cold_latency` — Throwaway 2,500-vector HNSW `k=5/20/60` hydration scaling (`/_cat/ann` verified) + optional live read-only `XERJ_TRACE_STAGES=1` payload & duplicate-work audit.
@@ -15,18 +15,22 @@ all 8 categories:
 
 ## Fairness & Cold-Execution Invariants
 
-- Every throwaway node binds a free private loopback port (`29710+`, never `:9200`), uses a temp data dir cleaned up on exit, and runs with `XERJ_DISABLE_QUERY_CACHE=1`, `XERJ_DISABLE_FEEDBACK=true`, and `XERJ_NO_AUTOSTART=1`.
+- Every throwaway node binds a free private loopback port (`29710+`, or the `--ports LO-HI` range; never `:9200`), uses a temp data dir cleaned up on exit, and runs with `XERJ_DISABLE_QUERY_CACHE=1`, `XERJ_DISABLE_FEEDBACK=true`, and `XERJ_NO_AUTOSTART=1`.
 - Each node verifies `xerj_query_cache_hits == 0` via `/v1/metrics`.
 - Zero sealed evaluation sets are read or touched.
 
 ## Quick Commands
 
 ```bash
-# Run full 8-category baseline on rc106-cand3:
+# Run every category against a binary (the binary path is the --bin argument):
 python3 scripts/bench/neon-suite/run.py \
-  --bin /home/make/ai/xerj-bench-data/bin/rc106-cand3/xerj \
-  --label iter0-baseline \
-  --live-url http://127.0.0.1:19560
+  --bin <path-to>/xerj \
+  --label iter0-baseline
+
+# On a host where no model may load, keep every node lexical and pin the ports:
+python3 scripts/bench/neon-suite/run.py \
+  --bin <path-to>/xerj --label laptop-lexical \
+  --embed-mode lexical --ports 29810-29899
 
 # Run a single category while iterating:
 python3 scripts/bench/neon-suite/run.py \

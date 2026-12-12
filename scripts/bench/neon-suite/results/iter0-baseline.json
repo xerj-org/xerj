@@ -2,7 +2,7 @@
   "meta": {
     "label": "iter0-baseline",
     "timestamp_utc": "2026-12-11T04:53:17Z",
-    "xerj_bin": "/home/make/ai/xerj-bench-data/bin/rc106-cand3/xerj",
+    "xerj_bin": "<bins>/rc106-cand3/xerj",
     "xerj_version": "xerj v1.0.0-rc.106",
     "repo_sha": "cf55051c8",
     "host": "Linux-aarch64",

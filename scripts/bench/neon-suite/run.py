@@ -5,7 +5,8 @@ Usage:
     python3 scripts/bench/neon-suite/run.py \\
         --bin /path/to/xerj \\
         --label iter0-baseline \\
-        [--live-url http://127.0.0.1:19560] \\
+        [--live-url http://127.0.0.1:<port>] \\
+        [--ports 29810-29899] [--embed-mode lexical] \\
         [--cats cold_latency,rg_rerank,...] \\
         [--out-dir /path/to/results]
 """
@@ -15,6 +16,7 @@ from __future__ import annotations
 import argparse
 import datetime
 import json
+import os
 import platform
 import subprocess
 import sys
@@ -118,11 +120,17 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Run XERJ Neon All-Use-Cases cold validation suite.")
     ap.add_argument("--bin", required=True, help="Path to xerj binary to benchmark.")
     ap.add_argument("--label", required=True, help="Iteration label (e.g. iter0-baseline, iter1-speed).")
-    ap.add_argument("--live-url", default=None, help="Optional read-only live neural node URL (e.g. http://127.0.0.1:19560).")
+    ap.add_argument("--live-url", default=None, help="Optional read-only live neural node URL (never a node other work depends on).")
+    ap.add_argument("--ports", default=None, help="Loopback port range LO-HI for throwaway nodes (default 29710-31900).")
+    ap.add_argument("--embed-mode", default=None, help="Override every throwaway node's --embed-mode (e.g. lexical where no model may load).")
     ap.add_argument("--cats", default=None, help="Comma-separated subset of categories to run.")
     ap.add_argument("--out-dir", default=str(SUITE_DIR / "results"), help="Directory to save JSON & Markdown reports.")
     ap.add_argument("--keep", action="store_true", help="Keep throwaway node dirs for debugging.")
     args = ap.parse_args()
+    if args.ports:
+        os.environ["NEON_SUITE_PORTS"] = args.ports
+    if args.embed_mode:
+        os.environ["NEON_SUITE_EMBED_MODE"] = args.embed_mode
 
     wanted = None
     if args.cats:

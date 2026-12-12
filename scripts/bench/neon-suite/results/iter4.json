@@ -2,7 +2,7 @@
   "meta": {
     "label": "iter4",
     "timestamp_utc": "2026-12-11T20:18:28Z",
-    "xerj_bin": "/home/make/ai/xerj-wt-neon/engine/target/release/xerj",
+    "xerj_bin": "<build>/release/xerj",
     "xerj_version": "xerj v1.0.0-rc.106",
     "repo_sha": "e64455548",
     "host": "Linux-aarch64",
