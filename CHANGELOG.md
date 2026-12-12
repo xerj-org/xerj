@@ -48,8 +48,11 @@ this build does not have, the known issues say so.
   53,617 for the default 25-tool list (measured on the rc.107 binary).
 - Neon's cold suite, 15 categories and 80 checks without a live node,
   every node lexical and throwaway with the query cache off, on one
-  x86_64 host: rc.106 release 44/80, rc.107 80/80. The suite is Neon's
-  own; it was written alongside the code it measures.
+  x86_64 host, run from this release's tree: rc.106 release 46/80,
+  rc.107 80/80. Two of the 80 checks read the source tree the suite sits
+  in, not the binary, so they pass for both; on the other 78, rc.106
+  passes 44 and rc.107 78. The suite is Neon's own; it was written
+  alongside the code it measures.
 
 ### Added
 
