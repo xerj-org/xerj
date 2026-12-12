@@ -146,11 +146,12 @@ this build does not have, the known issues say so.
   (MiniLM, CPU) when the model can load, else lexical feature hashing;
   an index keeps the embedder it recorded. `XERJ_AUTO_NEURAL=0` or
   `--embed-mode lexical` keeps new indexes lexical.
-- **MCP answers are compact JSON again**, as before rc.106:
-  `xerj_search` returns JSON (`hits`, `not_found`, ...), not rc.106's
-  text blocks, and `tools/list` lists all 25 tools unless the server
-  runs with `--profile core`. A client that parses rc.106's text answers
-  must parse the JSON.
+- **MCP answers are JSON, not rc.106's text blocks**: `xerj_search`
+  returns a compact JSON object (`search`, `total`, `hits` with `loc` and
+  `lines`, `hints`; a miss has `not_found: true` and no hits), and
+  `tools/list` lists all 25 tools unless the server runs with
+  `--profile core`. A client that parses rc.106's text answers must parse
+  the JSON.
 - **`xerj search` output**: a header line names the index prefix, the
   search mode and the embedder; then one entry per file (`path:line (of N
   lines)` and its numbered lines). A miss prints `NOT FOUND: ...` on
