@@ -21,7 +21,7 @@
 //! the reply this release's `xerj_search` gives. `xerj search` keeps its
 //! own output (#3881).
 
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use serde_json::{json, Value};
 
@@ -75,6 +75,17 @@ const PREFETCH_DEFAULT_FILES: u64 = 5;
 /// How long a prefetch whose ranked search missed its budget still waits
 /// for the literal page (started beside it; normally finished already).
 const LITERAL_GRACE_MS: u64 = 300;
+/// Time cap for Stage-0 unindexed working-directory literal fallback.
+const STAGE0_DEADLINE_MS: u64 = 100;
+/// Time cap for Turn-1 brain links + long-file section enrichment.
+const ENRICH_TIMEOUT_MS: u64 = 200;
+/// Minimum total file lines before attaching `(of N lines)` and cross-section
+/// lines on a ranked prefetch hit.
+const LONG_FILE_MIN_LINES: u64 = 200;
+/// Byte cap for cross-section extra lines added to the top prefetch hit.
+const LONG_FILE_EXTRA_CAP: usize = 900;
+/// Longest enriched line kept, in characters.
+const MAX_EXTRA_LINE_CHARS: usize = 160;
 /// Longest prompt text sent as the query, in characters.
 const MAX_QUERY_CHARS: usize = 1200;
 
@@ -265,6 +276,596 @@ fn ranked_answer(result: &Value) -> Option<String> {
     (!text.is_empty() && !text.starts_with("no match in ")).then(|| text.to_string())
 }
 
+/// Fast (< 1 ms) conversational / shell-action / arithmetic follow-up gate for
+/// `xerj prefetch` so non-search turns abstain with 0 B instead of injecting
+/// unrelated code, docs, or memories.
+pub(crate) fn is_non_search_prompt(query: &str) -> bool {
+    let s = query.trim();
+    if s.is_empty() {
+        return true;
+    }
+    // Any explicit code identifier (snake_case, camelCase, PascalCase, `::`) or
+    // file path/extension indicates a real codebase query.
+    let has_code_cue = s.split_whitespace().any(|tok| {
+        let t = tok.trim_matches(|c: char| {
+            !c.is_ascii_alphanumeric() && c != '_' && c != '/' && c != '.' && c != ':'
+        });
+        if t.contains("::") {
+            return true;
+        }
+        if t.contains('/') && t.len() >= 4 {
+            return true;
+        }
+        if let Some((_, ext)) = t.rsplit_once('.') {
+            if matches!(
+                ext.to_ascii_lowercase().as_str(),
+                "rs" | "py"
+                    | "ts"
+                    | "tsx"
+                    | "js"
+                    | "jsx"
+                    | "go"
+                    | "java"
+                    | "c"
+                    | "cpp"
+                    | "h"
+                    | "md"
+                    | "toml"
+                    | "yaml"
+                    | "yml"
+                    | "json"
+            ) {
+                return true;
+            }
+        }
+        let has_snake = t.len() >= 5
+            && t.contains('_')
+            && t.chars().any(|c| c.is_ascii_alphabetic())
+            && !t.starts_with('_')
+            && !t.ends_with('_');
+        let has_camel = t.len() >= 5
+            && t.as_bytes()
+                .windows(2)
+                .any(|w| w[0].is_ascii_lowercase() && w[1].is_ascii_uppercase());
+        has_snake || has_camel
+    });
+    if has_code_cue {
+        return false;
+    }
+    let words: Vec<String> = s
+        .split(|c: char| !c.is_ascii_alphanumeric())
+        .filter(|w| !w.is_empty())
+        .map(|w| w.to_ascii_lowercase())
+        .collect();
+    if words.is_empty() {
+        return true;
+    }
+    // Pure arithmetic / numeric questions (e.g., "what is 17 * 23?").
+    let non_math = words.iter().any(|w| {
+        !w.chars().all(|c| c.is_ascii_digit())
+            && !matches!(
+                w.as_str(),
+                "what"
+                    | "is"
+                    | "equals"
+                    | "plus"
+                    | "minus"
+                    | "times"
+                    | "divided"
+                    | "by"
+                    | "compute"
+                    | "calculate"
+            )
+    });
+    if !non_math {
+        return true;
+    }
+    if words.len() <= 12 {
+        let joined = words.join(" ");
+        let has_search_intent = words.iter().any(|w| {
+            matches!(
+                w.as_str(),
+                "where"
+                    | "which"
+                    | "explain"
+                    | "find"
+                    | "search"
+                    | "trace"
+                    | "compare"
+                    | "architecture"
+                    | "defined"
+                    | "implemented"
+                    | "implementation"
+                    | "callers"
+            )
+        }) || joined.contains("how does")
+            || joined.contains("how do");
+        let starts_conversational = [
+            "looks good",
+            "thanks",
+            "thank you",
+            "thx",
+            "yes",
+            "yep",
+            "yeah",
+            "ok",
+            "okay",
+            "sure",
+            "sounds good",
+            "sounds great",
+            "great",
+            "nice",
+            "awesome",
+            "cool",
+            "perfect",
+            "go ahead",
+            "proceed",
+            "continue",
+            "please",
+            "lgtm",
+            "approved",
+            "do it",
+        ]
+        .iter()
+        .any(|p| joined == *p || joined.starts_with(&format!("{p} ")));
+        let is_shell_or_edit_action = [
+            "cargo test",
+            "cargo fmt",
+            "cargo clippy",
+            "cargo check",
+            "cargo build",
+            "git status",
+            "git diff",
+            "git log",
+            "git commit",
+            "git push",
+            "git pull",
+            "commit and push",
+            "npm test",
+            "pytest",
+            "format with",
+            "rename that",
+        ]
+        .iter()
+        .any(|p| joined.contains(p));
+        if (starts_conversational || is_shell_or_edit_action) && !has_search_intent {
+            return true;
+        }
+    }
+    false
+}
+
+/// Stage-0 zero-wait progressive fallback: scan the caller's working directory
+/// directly when a prefix has no indexed/cataloged hits yet, guarding against
+/// walking `/` or `$HOME`.
+fn scan_cwd_stage0(query: &str) -> Option<crate::floor::Literal> {
+    let t = crate::floor::literal_terms(query);
+    if t.terms.is_empty() {
+        return None;
+    }
+    let cwd = std::env::current_dir().ok()?;
+    let home = std::env::var_os("HOME").map(std::path::PathBuf::from);
+    if !cwd.is_dir() || cwd.parent().is_none() || home.as_deref() == Some(cwd.as_path()) {
+        return None;
+    }
+    let dir = cwd.to_str()?.to_string();
+    let deadline = Instant::now() + Duration::from_millis(STAGE0_DEADLINE_MS);
+    let mut lit = crate::floor::scan(&[dir], &t, deadline)?;
+    lit.single = crate::floor::single_token(query);
+    lit.keyword =
+        !lit.single && crate::floor::keyword_shaped(query) && crate::floor::rg_page_enabled();
+    Some(lit)
+}
+
+fn url_encode(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for b in s.bytes() {
+        if b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.' | b'~') {
+            out.push(b as char);
+        } else {
+            out.push_str(&format!("%{b:02X}"));
+        }
+    }
+    out
+}
+
+/// Locate the first `─── <loc>` block inside a compact text answer: returns
+/// `(header_line_idx, bare_path, block_end_line_idx)` where `block_end_line_idx`
+/// is the index of the first line after that file's passage.
+fn first_hit_span(lines: &[&str]) -> Option<(usize, String, usize)> {
+    let header_idx = lines.iter().position(|l| l.starts_with("─── "))?;
+    let rest = lines[header_idx].strip_prefix("─── ")?;
+    let loc = rest.split_whitespace().next()?;
+    let loc = loc.split('#').next().unwrap_or(loc);
+    let path = match loc.rsplit_once(':') {
+        Some((p, n)) if !p.is_empty() && n.parse::<u64>().is_ok() => p,
+        _ => loc,
+    };
+    if path.is_empty() {
+        return None;
+    }
+    let mut end_idx = lines.len();
+    for (i, line) in lines.iter().enumerate().skip(header_idx + 1) {
+        if line.starts_with("─── ")
+            || line.starts_with("also: ")
+            || line.contains(" file(s) from '")
+            || line.contains(" result(s) from '")
+            || line.contains(" definition file(s) from '")
+        {
+            end_idx = i;
+            break;
+        }
+    }
+    Some((header_idx, path.to_string(), end_idx))
+}
+
+/// Fetch up to 4 bounded 1-hop high-signal Second Brain links (`mdlink`,
+/// `wikilink`, `pathcite`, `supersedes`) for `top_path`. Fast 404 no-op when
+/// no brain exists for `brain`.
+async fn fetch_brain_links(ctx: &Ctx, brain: &str, top_path: &str) -> Vec<String> {
+    let url = format!(
+        "{}/_graph/{}/ego?path={}&hops=1&direction=out&types=mdlink,wikilink,pathcite,supersedes&include_nodes=true&include_evidence=false&limit=8",
+        ctx.base_url.trim_end_matches('/'),
+        url_encode(brain),
+        url_encode(top_path),
+    );
+    let mut req = ctx.client.get(&url);
+    if let Some(auth) = &ctx.auth {
+        req = req.header("Authorization", auth);
+    }
+    let Ok(resp) = req.send().await else {
+        return Vec::new();
+    };
+    if !resp.status().is_success() {
+        return Vec::new();
+    }
+    let Ok(body) = resp.json::<Value>().await else {
+        return Vec::new();
+    };
+    let mut linked = Vec::new();
+    if let Some(nodes) = body.get("nodes").and_then(Value::as_object) {
+        for (_id, node) in nodes {
+            let p = node
+                .get("ax_path")
+                .or_else(|| node.get("path"))
+                .and_then(Value::as_str)
+                .unwrap_or("");
+            if !p.is_empty() && p != top_path && !linked.iter().any(|x| x == p) {
+                linked.push(p.to_string());
+                if linked.len() >= 4 {
+                    break;
+                }
+            }
+        }
+    }
+    linked.sort();
+    linked
+}
+
+fn clip_line_chars(line: &str, max_chars: usize) -> String {
+    let trimmed = line.trim_end();
+    if trimmed.chars().count() <= max_chars {
+        return trimmed.to_string();
+    }
+    let mut out: String = trimmed.chars().take(max_chars.saturating_sub(1)).collect();
+    out.push('…');
+    out
+}
+
+fn is_declaration_line(trimmed: &str) -> bool {
+    let t = trimmed
+        .strip_prefix("pub(crate) ")
+        .or_else(|| trimmed.strip_prefix("pub(super) "))
+        .or_else(|| trimmed.strip_prefix("pub "))
+        .or_else(|| trimmed.strip_prefix("async "))
+        .or_else(|| trimmed.strip_prefix("export "))
+        .or_else(|| trimmed.strip_prefix("default "))
+        .unwrap_or(trimmed);
+    let t = t.strip_prefix("async ").unwrap_or(t);
+    [
+        "fn ",
+        "struct ",
+        "enum ",
+        "trait ",
+        "impl ",
+        "type ",
+        "const ",
+        "mod ",
+        "def ",
+        "class ",
+        "function ",
+        "interface ",
+        "func ",
+    ]
+    .iter()
+    .any(|kw| t.starts_with(kw))
+}
+
+fn is_comment_line(trimmed: &str) -> bool {
+    trimmed.starts_with("///")
+        || trimmed.starts_with("//")
+        || trimmed.starts_with('#') && !trimmed.starts_with("#[") && !trimmed.starts_with("#![")
+        || trimmed.starts_with("/*")
+        || trimmed.starts_with('*')
+}
+
+/// Extract the best matching unshown lines across chunked sections of a long
+/// file (for example, both the production implementation in section 1 and a
+/// `#[cfg(test)]` unit test in a later section), bounded to
+/// [`LONG_FILE_EXTRA_CAP`] bytes.
+fn pick_section_lines(sections: &[(u64, String)], query: &str, shown_block: &str) -> String {
+    let terms = crate::memory_prefetch::query_terms(query);
+    if terms.is_empty() || sections.is_empty() {
+        return String::new();
+    }
+    let shown_low = shown_block.to_ascii_lowercase();
+    let shown_lines: std::collections::HashSet<&str> = shown_block
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+        .collect();
+    let mut picked: Vec<(u64, String)> = Vec::new();
+    let mut used = 0usize;
+
+    for (start_line, body) in sections {
+        let raw_lines: Vec<&str> = body.lines().collect();
+        let mut best_in_section: Vec<(f64, usize)> = Vec::new();
+        for (idx, raw) in raw_lines.iter().enumerate() {
+            let trimmed = raw.trim();
+            if trimmed.is_empty() || shown_lines.contains(trimmed) {
+                continue;
+            }
+            let low = trimmed.to_ascii_lowercase();
+            let mut matched = 0usize;
+            let mut novel = 0usize;
+            for t in &terms {
+                if low.contains(t.as_str()) {
+                    matched += 1;
+                    if !shown_low.contains(t.as_str()) {
+                        novel += 1;
+                    }
+                }
+            }
+            if matched == 0 {
+                continue;
+            }
+            let mut score = matched as f64 + novel as f64 * 1.5;
+            if is_declaration_line(trimmed) {
+                score += 1.5;
+            }
+            best_in_section.push((score, idx));
+        }
+        best_in_section.sort_by(|a, b| {
+            b.0.partial_cmp(&a.0)
+                .unwrap_or(std::cmp::Ordering::Equal)
+                .then_with(|| a.1.cmp(&b.1))
+        });
+        let mut chosen: Vec<usize> = Vec::new();
+        for (score, idx) in best_in_section {
+            if chosen.len() >= 3 {
+                break;
+            }
+            if !chosen.is_empty() && score < 2.0 {
+                break;
+            }
+            if chosen.iter().any(|&c| c.abs_diff(idx) <= 1) {
+                continue;
+            }
+            chosen.push(idx);
+            // If a doc/comment line matched, also pull its immediately
+            // following declaration line so the function/type signature shows.
+            if is_comment_line(raw_lines[idx].trim()) {
+                for next in (idx + 1)..(idx + 4).min(raw_lines.len()) {
+                    let nt = raw_lines[next].trim();
+                    if nt.is_empty() || nt.starts_with("#[") || nt.starts_with('@') {
+                        continue;
+                    }
+                    if is_declaration_line(nt)
+                        && !shown_lines.contains(nt)
+                        && !chosen.contains(&next)
+                    {
+                        chosen.push(next);
+                    }
+                    break;
+                }
+            }
+        }
+        chosen.sort_unstable();
+        for idx in chosen {
+            let line_no = start_line.saturating_add(idx as u64);
+            let rendered = format!(
+                "{line_no}: {}",
+                clip_line_chars(raw_lines[idx], MAX_EXTRA_LINE_CHARS)
+            );
+            if used + rendered.len() + 1 > LONG_FILE_EXTRA_CAP {
+                continue;
+            }
+            if picked.iter().any(|(n, _)| *n == line_no) {
+                continue;
+            }
+            used += rendered.len() + 1;
+            picked.push((line_no, rendered));
+        }
+    }
+    picked.sort_by_key(|(n, _)| *n);
+    picked
+        .into_iter()
+        .map(|(_, line)| line)
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+/// For a long/chunked top file (`sections >= 2` or `total_lines >= 200`),
+/// fetch its stored `body` sections and return `(total_lines, extra_lines)`
+/// showing both production and test/distant matching lines.
+async fn fetch_long_file_deepen(
+    ctx: &Ctx,
+    pattern: &str,
+    top_path: &str,
+    query: &str,
+    shown_block: &str,
+) -> Option<(u64, String)> {
+    let body = json!({
+        "size": 24,
+        "_source": ["ax_path", "ax_locator", "start_line", "end_line", "body"],
+        "query": {
+            "bool": {
+                "filter": [
+                    {
+                        "bool": {
+                            "should": [
+                                { "term": { "ax_path": top_path } },
+                                { "term": { "path": top_path } }
+                            ],
+                            "minimum_should_match": 1
+                        }
+                    },
+                    { "exists": { "field": "body" } }
+                ]
+            }
+        }
+    });
+    let url = format!(
+        "{}/{pattern}/_search?ignore_unavailable=true",
+        ctx.base_url.trim_end_matches('/'),
+    );
+    let mut req = ctx.client.post(&url).json(&body);
+    if let Some(auth) = &ctx.auth {
+        req = req.header("Authorization", auth);
+    }
+    let resp = req.send().await.ok()?;
+    if !resp.status().is_success() {
+        return None;
+    }
+    let resp: Value = resp.json().await.ok()?;
+    let hits = resp.pointer("/hits/hits").and_then(Value::as_array)?;
+    if hits.is_empty() {
+        return None;
+    }
+    let mut total_lines: u64 = 0;
+    let mut sections: Vec<(u64, String)> = Vec::new();
+    for h in hits {
+        let Some(src) = h.get("_source") else {
+            continue;
+        };
+        let start = src
+            .get("start_line")
+            .and_then(Value::as_u64)
+            .filter(|&n| n > 0)
+            .unwrap_or(1);
+        if let Some(end) = src.get("end_line").and_then(Value::as_u64) {
+            total_lines = total_lines.max(end);
+        }
+        if let Some(text) = src.get("body").and_then(Value::as_str) {
+            let count = text.lines().count() as u64;
+            if count > 0 {
+                total_lines = total_lines.max(start.saturating_add(count).saturating_sub(1));
+                sections.push((start, text.to_string()));
+            }
+        }
+    }
+    if sections.len() < 2 && total_lines < LONG_FILE_MIN_LINES {
+        return None;
+    }
+    sections.sort_by_key(|(start, _)| *start);
+    let extra = pick_section_lines(&sections, query, shown_block);
+    Some((total_lines, extra))
+}
+
+/// Apply `(of N lines)`, cross-section extra lines, and 1-hop `linked:` docs
+/// to the first file block of a compact ranked text answer.
+fn apply_enrichment(
+    text: &str,
+    total_lines: Option<u64>,
+    extra_lines: &str,
+    linked: &[String],
+) -> String {
+    if total_lines.is_none() && extra_lines.is_empty() && linked.is_empty() {
+        return text.to_string();
+    }
+    let lines: Vec<&str> = text.lines().collect();
+    let Some((header_idx, _, end_idx)) = first_hit_span(&lines) else {
+        return text.to_string();
+    };
+    let mut out: Vec<String> = Vec::with_capacity(lines.len() + 8);
+    for (i, &line) in lines.iter().enumerate() {
+        if i == end_idx {
+            if !extra_lines.is_empty() {
+                for l in extra_lines.lines() {
+                    out.push(l.to_string());
+                }
+            }
+            if !linked.is_empty() {
+                out.push(format!("  linked: {}", linked.join(", ")));
+            }
+        }
+        if i == header_idx {
+            if let Some(n) = total_lines.filter(|&n| n > 0) {
+                out.push(format!("{line} (of {n} lines)"));
+                continue;
+            }
+        }
+        out.push(line.to_string());
+    }
+    if end_idx == lines.len() {
+        if !extra_lines.is_empty() {
+            for l in extra_lines.lines() {
+                out.push(l.to_string());
+            }
+        }
+        if !linked.is_empty() {
+            out.push(format!("  linked: {}", linked.join(", ")));
+        }
+    }
+    out.join("\n")
+}
+
+/// Concurrently attach bounded Turn-1 enrichments (1-hop Second Brain links +
+/// long-file extent/cross-section lines) to the top hit of a ranked prefetch.
+async fn enrich_ranked_answer(
+    ctx: &Ctx,
+    o: &Options,
+    pattern: &str,
+    text: String,
+    started: Instant,
+) -> String {
+    let lines: Vec<&str> = text.lines().collect();
+    let Some((header_idx, top_path, end_idx)) = first_hit_span(&lines) else {
+        return text;
+    };
+    let budget_ms = if o.timeout_ms > 0 {
+        let elapsed = started.elapsed().as_millis() as u64;
+        let rem = o.timeout_ms.saturating_sub(elapsed);
+        if rem < 25 {
+            return text;
+        }
+        rem.min(ENRICH_TIMEOUT_MS)
+    } else {
+        ENRICH_TIMEOUT_MS
+    };
+    let shown_block = lines[header_idx..end_idx].join("\n");
+    let brain = prefix_of(o);
+    let brain_fut = async {
+        match brain.as_deref() {
+            Some(b) => fetch_brain_links(ctx, b, &top_path).await,
+            None => Vec::new(),
+        }
+    };
+    let deepen_fut = fetch_long_file_deepen(ctx, pattern, &top_path, &o.query, &shown_block);
+    let joined = tokio::time::timeout(Duration::from_millis(budget_ms), async {
+        tokio::join!(brain_fut, deepen_fut)
+    })
+    .await;
+    let Ok((linked, deepen)) = joined else {
+        return text;
+    };
+    let (total_lines, extra_lines) = match deepen {
+        Some((n, ex)) => (Some(n), ex),
+        None => (None, String::new()),
+    };
+    apply_enrichment(&text, total_lines, &extra_lines, &linked)
+}
+
 /// `xerj prefetch`. `args` are the arguments after the subcommand.
 pub async fn run_prefetch_cli(args: &[String]) -> i32 {
     crate::trace::origin();
@@ -286,9 +887,10 @@ async fn run(args: &[String]) -> i32 {
         print!("{PREFETCH_HELP}");
         return 0;
     }
-    if o.query.is_empty() {
+    if o.query.is_empty() || is_non_search_prompt(&o.query) {
         return 0;
     }
+    let started = Instant::now();
     let base_url = o
         .url
         .clone()
@@ -369,29 +971,44 @@ async fn run(args: &[String]) -> i32 {
         Some(call.await)
     };
     search_span.end();
+    let pattern = pattern_of(&o);
     if let Some(text) = result.as_ref().and_then(ranked_answer) {
-        println!("{}", clip(&format!("{head}\n\n{text}"), o.budget));
+        let enriched = enrich_ranked_answer(&ctx, &o, &pattern, text, started).await;
+        println!("{}", clip(&format!("{head}\n\n{enriched}"), o.budget));
         return 0;
     }
     // The ranked search failed, missed the budget or found nothing: the
     // literal page (started with it, so normally done by now; a short grace
     // keeps the prefetch near its budget) is printed instead of nothing.
-    let Some(pending) = literal else {
-        return 0;
-    };
+    // When the prefix is not indexed/cataloged yet, fall back to a bounded
+    // Stage-0 scan of the caller's working directory (never `/` or `$HOME`).
     let _t = crate::trace::span("literal-fallback");
-    let lit = tokio::time::timeout(Duration::from_millis(LITERAL_GRACE_MS), pending)
-        .await
-        .ok()
-        .flatten();
-    let Some(lit) = lit.filter(|l| !l.files.is_empty()) else {
+    let lit = match literal {
+        Some(pending) => tokio::time::timeout(Duration::from_millis(LITERAL_GRACE_MS), pending)
+            .await
+            .ok()
+            .flatten()
+            .filter(|l| !l.files.is_empty()),
+        None => None,
+    };
+    let lit = match lit {
+        Some(l) => Some(l),
+        None => {
+            let q = o.query.clone();
+            tokio::task::spawn_blocking(move || scan_cwd_stage0(&q))
+                .await
+                .ok()
+                .flatten()
+                .filter(|l| !l.files.is_empty())
+        }
+    };
+    let Some(lit) = lit else {
         return 0;
     };
     let head = label(&scope, true);
     let Some(max_tokens) = answer_tokens(o.budget, &head) else {
         return 0;
     };
-    let pattern = pattern_of(&o);
     let text = crate::answer::render_literal(
         &lit,
         &crate::answer::AnswerRequest {
@@ -521,5 +1138,94 @@ mod tests {
     fn clip_keeps_a_char_boundary() {
         assert_eq!(clip("ab─c", 3), "ab");
         assert_eq!(clip("abc", 10), "abc");
+    }
+
+    #[test]
+    fn non_search_prompt_abstains_on_followups_and_keeps_code_queries() {
+        for q in [
+            "looks good, now run cargo test",
+            "yes please commit and push those changes",
+            "thanks, that worked!",
+            "what is 17 * 23?",
+            "ok proceed with option 2",
+            "can you run git status and git diff?",
+            "sounds great, let's do that",
+            "please format with cargo fmt",
+            "yep, go ahead",
+            "rename that local variable to idx",
+        ] {
+            assert!(is_non_search_prompt(q), "expected abstention for: {q}");
+        }
+        for q in [
+            "how does enforce_cache_watermark check max_bytes in ResponseCacheConfig",
+            "how does NeonAsciiFolder fold Polish barred L characters",
+            "where is compute_midfile_budget implemented",
+            "how does refill_bucket cap token capacity in python",
+            "where is bench_build_hnsw_graph defined",
+            "which callers invoke enforce_cache_watermark",
+            "Atlas Architecture memory and graph subsystem",
+            "what database architecture decision are we using?",
+        ] {
+            assert!(!is_non_search_prompt(q), "unexpected abstention for: {q}");
+        }
+    }
+
+    #[test]
+    fn enrichment_adds_extent_cross_section_lines_and_brain_links() {
+        let base = "─── src/folding_long.rs:5 [struct] (also :1121)\n\
+                    pub struct NeonAsciiFolder {\n\
+                        pub preserve_case: bool,\n\
+                    }\n\
+                    ─── src/cache.rs:6 [struct]\n\
+                    pub struct ResponseCacheConfig;\n\
+                    2 file(s) from 'astbench-*'. Cite path:line.";
+        let sections = vec![
+            (
+                1,
+                "//! doc\n\
+                 pub struct NeonAsciiFolder {\n\
+                     pub preserve_case: bool,\n\
+                 }\n\
+                 /// Fold Polish barred L when preserve_case is true.\n\
+                 pub fn fold_barred_l(&self, input: &str) -> String {\n\
+                     input.to_string()\n\
+                 }"
+                .to_string(),
+            ),
+            (
+                1118,
+                "#[cfg(test)]\n\
+                 mod tests {\n\
+                     #[test]\n\
+                     fn ascii_folding_polish_barred_l_preserves_case_unit_test() {\n\
+                         let _ = NeonAsciiFolder { preserve_case: true };\n\
+                     }\n\
+                 }"
+                .to_string(),
+            ),
+        ];
+        let extra = pick_section_lines(
+            &sections,
+            "how does NeonAsciiFolder handle Polish barred L and how does the unit test check case preservation",
+            base,
+        );
+        assert!(extra.contains("fold_barred_l"), "{extra}");
+        assert!(
+            extra.contains("ascii_folding_polish_barred_l_preserves_case_unit_test"),
+            "{extra}"
+        );
+        let out = apply_enrichment(
+            base,
+            Some(1225),
+            &extra,
+            &["docs/design/BRAIN_SPEC.md".to_string()],
+        );
+        assert!(out.contains("(of 1225 lines)"), "{out}");
+        assert!(out.contains("fold_barred_l"), "{out}");
+        assert!(
+            out.contains("ascii_folding_polish_barred_l_preserves_case_unit_test"),
+            "{out}"
+        );
+        assert!(out.contains("  linked: docs/design/BRAIN_SPEC.md"), "{out}");
     }
 }
