@@ -8,15 +8,15 @@
   {
    "repo": "print-my-mail",
    "url": "https://github.com/sb-child/print-my-mail",
-   "sha": "a6a5decc8609e33eb2e3f0af4866d34e94bf2b85",
-   "licence": "MIT (LICENSE file at pin a6a5decc8609, GitHub licence API 2026-11-13)",
+   "sha": "f37fcb4d35f17cd45fee59f250ebb6b1c4c4901d",
+   "licence": "MIT (LICENSE file at pin f37fcb4d35f1, GitHub licence API 2026-12-12)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-11-13T01:22Z",
     "consent_receipt": "caa6bf9d72c9",
-    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-13T01:22Z (receipt caa6bf9d72c9); pinned to the default-branch head. LICENSE file at pin a6a5decc8609 detected as MIT by the GitHub licence API on 2026-11-13; used under that licence with attribution."
+    "note": "Inclusion consented by the repository owner, signed in with GitHub on hub.xerj.org/add, at 2026-11-13T01:22Z (receipt caa6bf9d72c9); pinned to the default-branch head. LICENSE file at pin f37fcb4d35f1 detected as MIT by the GitHub licence API on 2026-12-12; used under that licence with attribution."
    }
   }
  ]

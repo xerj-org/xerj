@@ -8,15 +8,15 @@
   {
    "repo": "omniscope-web",
    "url": "https://github.com/finnytech/omniscope-web",
-   "sha": "0d9668aab91e2393a1a8d06ef4d5ed955f18ad79",
-   "licence": "MIT (LICENSE file at pin 0d9668aab91e, GitHub licence API 2026-12-02)",
+   "sha": "75267c417628c95ca0a77b36cbbd5726f3de3ce2",
+   "licence": "MIT (LICENSE file at pin 75267c417628, GitHub licence API 2026-12-12)",
    "review": {
     "spdx": "MIT",
     "use": "adapt-with-attribution",
     "by": "author-consent",
     "at": "2026-10-23T14:12Z",
     "consent_receipt": "ac338009d0f6",
-    "note": "Inclusion consented by the commit author by email at 2026-10-23T14:12Z (receipt ac338009d0f6); selected commit 0d9668aab91e: \"fix(cameras,volcano,telemetry): purge fake municipal stock cams, sync\u2026\". LICENSE file at pin 0d9668aab91e detected as MIT by the GitHub licence API on 2026-12-02; used under that licence with attribution. Pinned to head 0d9668aab91e (contains the selected commit): the LICENSE at the selected commit was NONE."
+    "note": "Inclusion consented by the commit author by email at 2026-10-23T14:12Z (receipt ac338009d0f6); selected commit 75267c417628: \"fix(cameras,volcano,telemetry): purge fake municipal stock cams, sync\u2026\". LICENSE file at pin 75267c417628 detected as MIT by the GitHub licence API on 2026-12-12; used under that licence with attribution. Pinned to head 75267c417628 (contains the selected commit): the LICENSE at the selected commit was NONE."
    }
   }
  ]
