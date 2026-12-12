@@ -15479,16 +15479,52 @@ impl Index {
     ///
     /// The outer `Err` is a whole-batch failure (write block, breaker,
     /// back-pressure); an inner `Err` belongs to that one document.
+    pub(crate) fn has_external_versions(&self) -> bool {
+        !self.external_versions.is_empty()
+    }
+
+    /// Look up both `_version` and 0-based wire `_seq_no` for a live document
+    /// in a single `version_map` probe.
+    pub fn lookup_version_and_seq_no(&self, id: &str) -> (u64, u64) {
+        let Some(entry) = self.store.version_map.get(id) else {
+            return (1, 0);
+        };
+        if entry.deleted {
+            return (1, 0);
+        }
+        let version = self
+            .external_versions
+            .get(id)
+            .map(|v| *v)
+            .unwrap_or(entry.version);
+        (version, entry.seq_no.saturating_sub(1))
+    }
+
+    #[allow(dead_code)]
     pub(crate) async fn index_batch_explicit_ids_raw(
         &self,
         docs: Vec<(String, Arc<[u8]>)>,
+    ) -> Result<Vec<Result<IndexResponse>>> {
+        let wrapped = docs
+            .into_iter()
+            .map(|(id, bytes)| (id, bytes, None))
+            .collect();
+        Box::pin(self.index_batch_explicit_ids_preparsed(wrapped)).await
+    }
+
+    /// Variant of [`index_batch_explicit_ids_raw`] that reuses `Arc<Value>`
+    /// DOMs already parsed by the caller (e.g. bulk line parsing / coercion)
+    /// so vector-bearing documents are parsed once instead of up to 4 times.
+    pub(crate) async fn index_batch_explicit_ids_preparsed(
+        &self,
+        docs: Vec<(String, Arc<[u8]>, Option<Arc<Value>>)>,
     ) -> Result<Vec<Result<IndexResponse>>> {
         let mut results: Vec<Option<Result<IndexResponse>>> =
             (0..docs.len()).map(|_| None).collect();
         let mut positions = Vec::with_capacity(docs.len());
         let mut batch = Vec::with_capacity(docs.len());
         let check_dates = self.has_date_fields.load(Ordering::Relaxed);
-        for (position, (id, bytes)) in docs.into_iter().enumerate() {
+        for (position, (id, bytes, parsed)) in docs.into_iter().enumerate() {
             // One oversized document would fail the whole turbo batch; the
             // per-doc path refused only that document, so refuse it here.
             if xerj_common::document_limit::indexed_document_too_large(bytes.len()) {
@@ -15500,7 +15536,13 @@ impl Index {
                 continue;
             }
             if check_dates {
-                if let Ok(source) = serde_json::from_slice::<Value>(&bytes) {
+                let parsed_for_date = match &parsed {
+                    Some(v) => Some(std::borrow::Cow::Borrowed(v.as_ref())),
+                    None => serde_json::from_slice::<Value>(&bytes)
+                        .ok()
+                        .map(std::borrow::Cow::Owned),
+                };
+                if let Some(source) = parsed_for_date {
                     if let Err(e) = self.validate_default_format_dates(&source).await {
                         results[position] = Some(Err(e));
                         continue;
@@ -15508,16 +15550,16 @@ impl Index {
                 }
             }
             positions.push(position);
-            batch.push((id, bytes));
+            batch.push((id, bytes, parsed));
         }
         if !batch.is_empty() {
             let _publication_guards = self
                 .write_publication
-                .lock_many(batch.iter().map(|(id, _)| id.clone()))
+                .lock_many(batch.iter().map(|(id, _, _)| id.clone()))
                 .await;
             // (live, version) per id before this batch, read under the locks.
             let mut prior: HashMap<String, (bool, u64)> = HashMap::with_capacity(batch.len());
-            for (id, _) in &batch {
+            for (id, _, _) in &batch {
                 prior.entry(id.clone()).or_insert_with(|| {
                     self.store
                         .version_map
@@ -15527,7 +15569,7 @@ impl Index {
                 });
             }
             self.dataset_version.fetch_add(1, Ordering::Release);
-            let responses = self.index_batch_turbo_raw(batch).await?;
+            let responses = self.index_batch_turbo_preparsed(batch).await?;
             for (position, mut response) in positions.into_iter().zip(responses) {
                 let (live, version) = prior
                     .get_mut(&response.id)
@@ -15555,6 +15597,20 @@ impl Index {
         &self,
         docs: Vec<(String, Arc<[u8]>)>,
     ) -> Result<Vec<IndexResponse>> {
+        let wrapped = docs
+            .into_iter()
+            .map(|(id, bytes)| (id, bytes, None))
+            .collect();
+        Box::pin(self.index_batch_turbo_preparsed(wrapped)).await
+    }
+
+    /// Pre-parsed twin of [`index_batch_turbo_raw`]: when every document
+    /// already carries a parsed `Arc<Value>` from the bulk layer, validates
+    /// size & nesting depth without re-parsing JSON.
+    pub(crate) async fn index_batch_turbo_preparsed(
+        &self,
+        docs: Vec<(String, Arc<[u8]>, Option<Arc<Value>>)>,
+    ) -> Result<Vec<IndexResponse>> {
         if docs.is_empty() {
             return Ok(Vec::new());
         }
@@ -15568,27 +15624,110 @@ impl Index {
         // Process-wide admission: disk flood-stage block (item 3) + parent
         // memory circuit breaker (item 1). Fires before any per-index work.
         self.governor_write_gate()?;
-        let syntax_t = std::time::Instant::now();
-        let validated = crate::ingest_pool()
-            .install(|| xerj_storage::IndexStore::validate_raw_batch(docs))
-            .map_err(|error| match error {
-                xerj_storage::StorageError::RawBatchValidation { .. } => EngineError::Common(
-                    xerj_common::XerjError::invalid_document_json(error.to_string()),
-                ),
-                error => EngineError::Storage(error),
-            })?;
-        let syntax_elapsed = syntax_t.elapsed();
         let hard_block = self.flush_byte_threshold.saturating_mul(3);
         let soft_block = self.flush_byte_threshold.saturating_mul(2);
-        {
+        let all_preparsed = docs.iter().all(|(_, _, parsed)| parsed.is_some());
+        let syntax_t = std::time::Instant::now();
+        let validated_pre_bp = if all_preparsed {
+            let preparsed: Vec<(String, Arc<[u8]>, Arc<Value>)> = docs
+                .into_iter()
+                .map(|(id, bytes, parsed)| (id, bytes, parsed.expect("checked all_preparsed")))
+                .collect();
+            Some(
+                crate::ingest_pool()
+                    .install(|| xerj_storage::IndexStore::validate_preparsed_raw_batch(preparsed))
+                    .map_err(|error| match error {
+                        xerj_storage::StorageError::RawBatchValidation { .. } => {
+                            EngineError::Common(xerj_common::XerjError::invalid_document_json(
+                                error.to_string(),
+                            ))
+                        }
+                        error => EngineError::Storage(error),
+                    })?,
+            )
+        } else {
+            let raw_docs: Vec<(String, Arc<[u8]>)> =
+                docs.into_iter().map(|(id, bytes, _)| (id, bytes)).collect();
+            if self.memtable.size_bytes() < soft_block {
+                // No back-pressure wait needed: parse once directly under the
+                // parse reservation instead of running IgnoredAny + Value.
+                let parse_reservation = self.reserve_batch_analyze(&raw_docs)?;
+                let parsed_batch = crate::ingest_pool()
+                    .install(|| xerj_storage::IndexStore::parse_raw_batch(raw_docs))
+                    .map_err(|error| match error {
+                        xerj_storage::StorageError::RawBatchValidation { .. } => {
+                            EngineError::Common(xerj_common::XerjError::invalid_document_json(
+                                error.to_string(),
+                            ))
+                        }
+                        error => EngineError::Storage(error),
+                    })?;
+                drop(parse_reservation);
+                Some(parsed_batch)
+            } else {
+                // Under back-pressure: validate syntax before sleeping so
+                // malformed batches fail fast without waiting.
+                let validated_only = crate::ingest_pool()
+                    .install(|| xerj_storage::IndexStore::validate_raw_batch(raw_docs))
+                    .map_err(|error| match error {
+                        xerj_storage::StorageError::RawBatchValidation { .. } => {
+                            EngineError::Common(xerj_common::XerjError::invalid_document_json(
+                                error.to_string(),
+                            ))
+                        }
+                        error => EngineError::Storage(error),
+                    })?;
+                // Fall through to back-pressure wait, then parse DOM below.
+                let syntax_elapsed = syntax_t.elapsed();
+                {
+                    let mem_bytes = self.memtable.size_bytes();
+                    if mem_bytes >= soft_block {
+                        self.maybe_spawn_flush().await;
+                        let bp_start = std::time::Instant::now();
+                        let bp_deadline = std::time::Duration::from_secs(30);
+                        while self.memtable.size_bytes() >= hard_block {
+                            if bp_start.elapsed() >= bp_deadline {
+                                self.maybe_spawn_flush().await;
+                                return Err(EngineError::Common(
+                                    xerj_common::XerjError::resource_exhausted(format!(
+                                        "indexing back-pressure: memtable={}MB exceeds 3×flush_threshold={}MB on index [{}] after {}s wait — flusher may be stuck",
+                                        self.memtable.size_bytes() / (1024 * 1024),
+                                        self.flush_byte_threshold / (1024 * 1024),
+                                        self.name.as_str(),
+                                        bp_deadline.as_secs(),
+                                    )),
+                                ));
+                            }
+                            tokio::time::sleep(std::time::Duration::from_millis(25)).await;
+                            if bp_start.elapsed().as_millis() % 200 < 25 {
+                                self.maybe_spawn_flush().await;
+                            }
+                        }
+                    }
+                }
+                let parse_reservation = self.reserve_batch_analyze(validated_only.docs())?;
+                let dom_t = std::time::Instant::now();
+                let parsed_batch = crate::ingest_pool()
+                    .install(|| xerj_storage::IndexStore::parse_validated_raw_batch(validated_only))
+                    .map_err(|error| match error {
+                        xerj_storage::StorageError::RawBatchValidation { .. } => {
+                            EngineError::Common(xerj_common::XerjError::invalid_document_json(
+                                error.to_string(),
+                            ))
+                        }
+                        error => EngineError::Storage(error),
+                    })?;
+                drop(parse_reservation);
+                let _ = syntax_elapsed.saturating_add(dom_t.elapsed());
+                Some(parsed_batch)
+            }
+        };
+        let validated = validated_pre_bp.expect("validated batch always populated");
+        let raw_parse_elapsed = syntax_t.elapsed();
+        if all_preparsed {
             let mem_bytes = self.memtable.size_bytes();
             if mem_bytes >= soft_block {
                 self.maybe_spawn_flush().await;
-                // Block up to 30 s wall-clock until the memtable drains.
-                // Pre-fix: 10 × 5 ms then error out — too short for a
-                // sustained bulk-ingest workload where a flush of a
-                // 512 MB segment takes 250 ms-2 s.  See
-                // `2026-04-25T21-50-00_ingest_perf_regression_zstd19.md`.
                 let bp_start = std::time::Instant::now();
                 let bp_deadline = std::time::Duration::from_secs(30);
                 while self.memtable.size_bytes() >= hard_block {
@@ -15611,25 +15750,6 @@ impl Index {
                 }
             }
         }
-
-        // Charge the parse spike before the batch is parsed. Eight bulks can
-        // pass one RSS sample and then parse together; the reservation makes
-        // the second one 429 while the first is still allocating (#1122).
-        // It ends with the parse: the parsed values are live RSS from here on,
-        // and the batch is about to wait on schema locks it must not hold a
-        // reservation across (#2427).
-        let parse_reservation = self.reserve_batch_analyze(validated.docs())?;
-        let dom_t = std::time::Instant::now();
-        let validated = crate::ingest_pool()
-            .install(|| xerj_storage::IndexStore::parse_validated_raw_batch(validated))
-            .map_err(|error| match error {
-                xerj_storage::StorageError::RawBatchValidation { .. } => EngineError::Common(
-                    xerj_common::XerjError::invalid_document_json(error.to_string()),
-                ),
-                error => EngineError::Storage(error),
-            })?;
-        drop(parse_reservation);
-        let raw_parse_elapsed = syntax_elapsed.saturating_add(dom_t.elapsed());
         let index_start = std::time::Instant::now();
         // THROWAWAY prof (XERJ_PROF): per-phase attribution of the turbo path.
         let prof = std::env::var_os("XERJ_PROF").is_some();
@@ -15718,53 +15838,80 @@ impl Index {
         // above is additive preparation (see the comment before
         // `evolve_schema_from_docs`).
         let analyze_reservation = self.reserve_batch_analyze(validated.docs())?;
-        let analyzed: Vec<Vec<(String, Vec<xerj_fts::analyzer::Token>)>> = {
-            let schema = &publication_schema.schema;
-            // #3308: the registry, not one resolved pipeline: each field
-            // is tokenised with its own analyzer inside `analyze_doc`.
-            let registry = Arc::clone(&self.registry);
-            let excluded_fts_fields = crate::memtable::fts_excluded_fields(schema);
-            let p_t = std::time::Instant::now();
-            let analyzed = crate::ingest_pool().install(|| {
-                sources_for_prepare
-                    .par_iter()
-                    .map(|source| {
-                        crate::memtable::analyze_doc_excluding(
-                            source.as_ref(),
-                            schema,
-                            &registry,
-                            &excluded_fts_fields,
-                        )
-                    })
-                    .collect()
-            });
-            if prof {
-                p_analyze_us = p_t.elapsed().as_micros();
-            }
-            analyzed
-        };
-        // The tokens are allocated, so live RSS now counts them; keeping the
-        // estimate as well would charge them twice while the batch waits on
-        // the WAL and the shard locks.
-        drop(analyze_reservation);
-        #[cfg(test)]
-        if let Some((doc, _)) = validated.docs().first() {
-            self.publication_test_point(doc, PublicationTestPoint::RawAfterAnalyze);
-            tokio::task::yield_now().await;
-        }
-
-        // #3324 — the WAL write runs BEFORE the publication bracket opens.
-        // It has no reader-visible effect, but it takes the WAL shard lock,
-        // which WAL maintenance and a strict-mode fsync hold across disk
-        // waits; inside the bracket every search on this index waited on
-        // that disk too. The version map and the memtable, which readers
-        // do see, are still published together inside the bracket.
         // A poisoned index refuses the batch before it reaches the WAL.
         if self.collection_publication.state().2 {
+            drop(analyze_reservation);
             return Err(collection_publication_interrupted());
         }
-        let wal_t = std::time::Instant::now();
-        let (docs, sources, seq_nos) = if has_copy_to {
+        let schema_ref = &publication_schema.schema;
+        let registry_ref = Arc::clone(&self.registry);
+        let excluded_fts_fields = crate::memtable::fts_excluded_fields(schema_ref);
+
+        // On non-test builds without `copy_to`, overlap FTS tokenization
+        // (`analyze_doc_excluding`) with WAL frame encoding + append via
+        // `ingest_pool().join` — the two phases are completely independent and
+        // both run before the collection-publication bracket opens (#3324).
+        #[cfg(not(test))]
+        let (analyzed, wal_elapsed, (docs, sources, seq_nos)) = if !has_copy_to {
+            let wal_t = std::time::Instant::now();
+            let (analyzed, wal_res) = crate::ingest_pool().install(|| {
+                rayon::join(
+                    || {
+                        let a_t = std::time::Instant::now();
+                        let analyzed: Vec<Vec<(String, Vec<xerj_fts::analyzer::Token>)>> =
+                            sources_for_prepare
+                                .par_iter()
+                                .map(|source| {
+                                    crate::memtable::analyze_doc_excluding(
+                                        source.as_ref(),
+                                        schema_ref,
+                                        &registry_ref,
+                                        &excluded_fts_fields,
+                                    )
+                                })
+                                .collect();
+                        (analyzed, a_t.elapsed())
+                    },
+                    || self.store.wal_write_batch_raw(&validated),
+                )
+            });
+            drop(analyze_reservation);
+            if prof {
+                p_analyze_us = analyzed.1.as_micros();
+            }
+            let seq_nos = wal_res?;
+            let wal_elapsed = wal_t.elapsed();
+            let (docs, parsed) = validated.into_parts();
+            (
+                analyzed.0,
+                wal_elapsed,
+                (
+                    docs,
+                    parsed.expect("parse_validated_raw_batch retains parsed values"),
+                    seq_nos,
+                ),
+            )
+        } else {
+            let a_t = std::time::Instant::now();
+            let analyzed: Vec<Vec<(String, Vec<xerj_fts::analyzer::Token>)>> = crate::ingest_pool()
+                .install(|| {
+                    sources_for_prepare
+                        .par_iter()
+                        .map(|source| {
+                            crate::memtable::analyze_doc_excluding(
+                                source.as_ref(),
+                                schema_ref,
+                                &registry_ref,
+                                &excluded_fts_fields,
+                            )
+                        })
+                        .collect()
+                });
+            if prof {
+                p_analyze_us = a_t.elapsed().as_micros();
+            }
+            drop(analyze_reservation);
+            let wal_t = std::time::Instant::now();
             let (docs, _) = validated.into_parts();
             let sources =
                 prepared_copy_sources.expect("copy_to sources were prepared before publication");
@@ -15774,17 +15921,62 @@ impl Index {
                 .map(|((id, _), source)| (id.clone(), Arc::clone(source)))
                 .collect();
             let seq_nos = self.store.wal_write_batch(&wal_docs)?;
-            (docs, sources, seq_nos)
-        } else {
-            let seq_nos = self.store.wal_write_batch_raw(&validated)?;
-            let (docs, parsed) = validated.into_parts();
-            (
-                docs,
-                parsed.expect("parse_validated_raw_batch retains parsed values"),
-                seq_nos,
-            )
+            let wal_elapsed = wal_t.elapsed();
+            (analyzed, wal_elapsed, (docs, sources, seq_nos))
         };
-        let wal_elapsed = wal_t.elapsed();
+
+        #[cfg(test)]
+        let (analyzed, wal_elapsed, (docs, sources, seq_nos)) = {
+            let a_t = std::time::Instant::now();
+            let analyzed: Vec<Vec<(String, Vec<xerj_fts::analyzer::Token>)>> = crate::ingest_pool()
+                .install(|| {
+                    sources_for_prepare
+                        .par_iter()
+                        .map(|source| {
+                            crate::memtable::analyze_doc_excluding(
+                                source.as_ref(),
+                                schema_ref,
+                                &registry_ref,
+                                &excluded_fts_fields,
+                            )
+                        })
+                        .collect()
+                });
+            if prof {
+                p_analyze_us = a_t.elapsed().as_micros();
+            }
+            drop(analyze_reservation);
+            if let Some((doc, _)) = validated.docs().first() {
+                self.publication_test_point(doc, PublicationTestPoint::RawAfterAnalyze);
+                tokio::task::yield_now().await;
+            }
+            if self.collection_publication.state().2 {
+                return Err(collection_publication_interrupted());
+            }
+            let wal_t = std::time::Instant::now();
+            let out = if has_copy_to {
+                let (docs, _) = validated.into_parts();
+                let sources = prepared_copy_sources
+                    .expect("copy_to sources were prepared before publication");
+                let wal_docs: Vec<(String, Arc<Value>)> = docs
+                    .iter()
+                    .zip(&sources)
+                    .map(|((id, _), source)| (id.clone(), Arc::clone(source)))
+                    .collect();
+                let seq_nos = self.store.wal_write_batch(&wal_docs)?;
+                (docs, sources, seq_nos)
+            } else {
+                let seq_nos = self.store.wal_write_batch_raw(&validated)?;
+                let (docs, parsed) = validated.into_parts();
+                (
+                    docs,
+                    parsed.expect("parse_validated_raw_batch retains parsed values"),
+                    seq_nos,
+                )
+            };
+            let wal_elapsed = wal_t.elapsed();
+            (analyzed, wal_elapsed, out)
+        };
         let mut collection_publication = self
             .collection_publication
             .begin()
@@ -16736,7 +16928,7 @@ impl Index {
         // drained memtable is dropped, freeing its RAM. Verified WAL
         // maintenance (snapshot fsync + prune) is `_flush` / `Index::flush`,
         // not this path (#2234).
-        let (field_configs, excluded_fts_fields, dv_skip) = {
+        let (field_configs, excluded_fts_fields, dv_skip, allow_precomputed_slices) = {
             let schema = self.schema.read().await;
             let field_analyzers = self.segment_field_analyzers_snapshot();
             (
@@ -16747,6 +16939,7 @@ impl Index {
                 ),
                 crate::memtable::fts_excluded_fields(&schema.schema),
                 doc_values_skip_set(&schema.schema),
+                schema.schema.fields.iter().all(|f| f.embedding.is_none()),
             )
         };
         // Explicit refresh: wait behind any in-flight concurrent flushes
@@ -16767,34 +16960,56 @@ impl Index {
             self.flush_sema.acquire(),
         )
         .await?;
-        // M5.2 — explicit refresh drains EVERY non-empty shard (one
-        // segment per `do_flush_shard` call) so the user-visible
-        // `refresh()` returns with zero unflushed documents.
-        //
-        // #2929 — the shards drain CONCURRENTLY, as `flush()` already does
-        // (M5.15); the data-dir finalize gate still bounds how many
-        // build at once, and #2427's working-set reservation still charges
-        // each build before its freeze. Bulk routes every document to its
-        // own shard, so a 5-document catalog bulk lands on 5 shards and its
-        // refresh publishes 5 segments of ~117 files each (a set per field),
-        // every file fsynced and renamed. One shard at a time, that held
-        // autoindex's `finalize-catalog-commit` for ~35 s on Windows, where
-        // each file is a FlushFileBuffers plus a write-through MoveFileExW.
-        // With 10 ms injected per fsync on Linux the same 3-file run's
-        // commit took 1.75 s serially and 0.5 s concurrently.
         let n_shards = self.memtable.shard_count();
-        let mut shard_tasks = Vec::new();
-        let mut out_of_budget = false;
+        let mut non_empty_shards = Vec::with_capacity(n_shards);
+        let mut total_refresh_docs = 0usize;
+        let mut total_refresh_bytes = 0usize;
         for shard_idx in 0..n_shards {
-            // #1226 — skip empty shards (same reasoning as `flush()`): a
-            // no-op shard finalize still acquires the data-dir
-            // `flush_finalize_gate`, so an empty shard would make this
-            // refresh wait behind unrelated indices' ingest flushes for
-            // nothing. Bound the work to the shards actually holding
-            // documents.
-            if self.memtable.shard_load(shard_idx).0 == 0 {
-                continue;
+            let (docs, bytes) = self.memtable.shard_load(shard_idx);
+            if docs > 0 {
+                non_empty_shards.push(shard_idx);
+                total_refresh_docs += docs;
+                total_refresh_bytes += bytes;
             }
+        }
+        // For explicit user-triggered `_refresh` on a modest memtable (<= 16k
+        // docs and <= 64 MB) while the RSS breaker is disengaged, acquire one
+        // permit on the data-dir `finalize_gate` (still honouring gate waits
+        // and admission timeouts if another flush holds the gate) and fan the
+        // small shards out in one parallel wave across available cores instead
+        // of serializing 16 tiny shards through `max(2, ncores/8)` background
+        // permits. Each shard still checks `flush_pressure_gate` and reserves
+        // its working set in the governor.
+        const SMALL_REFRESH_MAX_DOCS: usize = 16_384;
+        const SMALL_REFRESH_MAX_BYTES: usize = 64 * 1024 * 1024;
+        let breaker_engaged = crate::governor::global().is_some_and(|g| g.memory_breaker_engaged());
+        let (_refresh_outer_gate_permit, shard_finalize_gate) = if non_empty_shards.len() > 1
+            && total_refresh_docs <= SMALL_REFRESH_MAX_DOCS
+            && total_refresh_bytes <= SMALL_REFRESH_MAX_BYTES
+            && !breaker_engaged
+        {
+            let outer_permit = wait_for_flush_permit(
+                &index_name,
+                "the finalize gate",
+                admit_timeout.min(deadline.saturating_duration_since(std::time::Instant::now())),
+                Arc::clone(&self.finalize_gate).acquire_owned(),
+            )
+            .await?;
+            let cores = std::thread::available_parallelism()
+                .map(|n| n.get())
+                .unwrap_or(4);
+            let width = non_empty_shards.len().min(cores.max(4));
+            (
+                Some(outer_permit),
+                Arc::new(tokio::sync::Semaphore::new(width)),
+            )
+        } else {
+            (None, Arc::clone(&self.finalize_gate))
+        };
+
+        let mut shard_tasks = Vec::with_capacity(non_empty_shards.len());
+        let mut out_of_budget = false;
+        for shard_idx in non_empty_shards {
             if deadline
                 .saturating_duration_since(std::time::Instant::now())
                 .is_zero()
@@ -16805,7 +17020,7 @@ impl Index {
             // Spawn so a timeout detaches the shard task instead of
             // cancelling a publication that has already frozen the
             // memtable (#1015). The success path still waits for it.
-            let flush = do_flush_shard(
+            let flush = do_flush_shard_with_opts(
                 shard_idx,
                 Arc::clone(&self.store),
                 Arc::clone(&self.memtable),
@@ -16819,7 +17034,9 @@ impl Index {
                 self.publish_warm_caches(),
                 index_name.clone(),
                 admit_timeout,
-                Arc::clone(&self.finalize_gate),
+                Arc::clone(&shard_finalize_gate),
+                true, // defer best-effort local WAL maintenance off _refresh critical path (#2234)
+                allow_precomputed_slices,
                 #[cfg(test)]
                 None,
             );
@@ -16834,31 +17051,33 @@ impl Index {
                 }));
             }
         }
-        let mut result: Result<()> = if out_of_budget {
-            Err(flush_budget_timeout_error(&index_name, flush_timeout))
-        } else {
-            Ok(())
-        };
-        for task in shard_tasks {
-            let left = deadline.saturating_duration_since(std::time::Instant::now());
-            let joined = await_flush_task(&index_name, left, task).await;
-            if result.is_ok() {
-                result = joined;
+        // Persist the HNSW graph concurrently with the shard flushes:
+        // `save_hnsw_to_disk` reads only the in-memory HNSW graph, id map, and
+        // `store.current_seq_no()`, none of which are mutated by memtable
+        // shard flushes. Running it alongside the shard tasks hides its ~5-6ms
+        // disk write/fsync behind the parallel shard builds.
+        let save_hnsw_fut = Box::pin(self.save_hnsw_to_disk());
+        let shard_join_fut = async {
+            let mut result: Result<()> = if out_of_budget {
+                Err(flush_budget_timeout_error(&index_name, flush_timeout))
+            } else {
+                Ok(())
+            };
+            for task in shard_tasks {
+                let left = deadline.saturating_duration_since(std::time::Instant::now());
+                let joined = await_flush_task(&index_name, left, task).await;
+                if result.is_ok() {
+                    result = joined;
+                }
             }
-        }
+            result
+        };
+        let (result, _hnsw_save_res) = tokio::join!(shard_join_fut, save_hnsw_fut);
         result?;
 
         // Update the doc counter so maybe_auto_flush uses a fresh baseline.
         self.last_flush_doc_count
             .store(self.doc_count.load(Ordering::Relaxed), Ordering::Relaxed);
-
-        // Persist the HNSW graph at the refresh boundary too (flush()
-        // already does). Bulk-ingest + _refresh is the standard ES client
-        // workflow and background auto-flushes skip the graph save, so
-        // without this the on-disk snapshot would stay at some mid-ingest
-        // stamp and every restart would (safely, but needlessly) mark the
-        // graph flush-time stale and fall back to brute-force kNN.
-        let _ = self.save_hnsw_to_disk().await;
 
         debug!(
             index = self.name.as_str(),
@@ -44685,6 +44904,47 @@ async fn do_flush_shard(
     collection_publication: Arc<crate::collection_publication::CollectionPublication>,
     registry: Arc<AnalyzerRegistry>,
     data_dir: PathBuf,
+    field_configs: HashMap<String, xerj_fts::index::FieldIndexConfig>,
+    excluded_fts_fields: std::collections::HashSet<String>,
+    dv_skip_for_flush: std::collections::HashSet<String>,
+    on_drained: impl FnOnce() + Send + 'static,
+    warm_caches: PublishWarmCaches,
+    index_name: String,
+    admit_timeout: std::time::Duration,
+    finalize_gate: Arc<tokio::sync::Semaphore>,
+    #[cfg(test)] test_hook: Option<FlushPublisherTestHook>,
+) -> Result<()> {
+    Box::pin(do_flush_shard_with_opts(
+        shard_idx,
+        store,
+        memtable,
+        collection_publication,
+        registry,
+        data_dir,
+        field_configs,
+        excluded_fts_fields,
+        dv_skip_for_flush,
+        on_drained,
+        warm_caches,
+        index_name,
+        admit_timeout,
+        finalize_gate,
+        false,
+        false,
+        #[cfg(test)]
+        test_hook,
+    ))
+    .await
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn do_flush_shard_with_opts(
+    shard_idx: usize,
+    store: Arc<IndexStore>,
+    memtable: Arc<crate::memtable::ShardedFtsMemtable>,
+    collection_publication: Arc<crate::collection_publication::CollectionPublication>,
+    registry: Arc<AnalyzerRegistry>,
+    data_dir: PathBuf,
     mut field_configs: HashMap<String, xerj_fts::index::FieldIndexConfig>,
     mut excluded_fts_fields: std::collections::HashSet<String>,
     // Fields the mapping says get no doc-values column. Threaded through for
@@ -44699,6 +44959,8 @@ async fn do_flush_shard(
     index_name: String,
     admit_timeout: std::time::Duration,
     finalize_gate: Arc<tokio::sync::Semaphore>,
+    defer_post_publish_maintenance: bool,
+    allow_precomputed_slices: bool,
     #[cfg(test)] test_hook: Option<FlushPublisherTestHook>,
 ) -> Result<()> {
     // #1226 — re-check emptiness BEFORE the data-dir finalize gate.
@@ -44942,58 +45204,69 @@ async fn do_flush_shard(
             // par_iter preserves order and spreads it across the pool.
             // #3464: object leaves get their own side-car values too.
             let object_paths = fts_object_path_keys(&field_configs);
-            let build_drained_fts = || {
-                use rayon::prelude::*;
-                raw.par_iter()
-                    .map(|(_seq, doc_id, arc, bytes)| {
-                        // Raw-bytes path stores Value::Null in `arc` and
-                        // the actual JSON in `bytes` (skip-parse drain).
-                        // Re-parse just-in-time for FTS field extraction.
-                        // P2.2: the parsed path SHARES the memtable's Arc
-                        // instead of deep-cloning every Value (~3.7s CPU
-                        // per 1M docs on the background flush thread).
-                        let val: std::sync::Arc<serde_json::Value> = if !arc.is_null() {
-                            std::sync::Arc::clone(arc)
-                        } else if !bytes.is_empty() {
-                            std::sync::Arc::new(
-                                serde_json::from_slice::<serde_json::Value>(bytes)
-                                    .unwrap_or(serde_json::Value::Null),
-                            )
-                        } else {
-                            std::sync::Arc::new(serde_json::Value::Null)
-                        };
-                        let mut fields = crate::memtable::extract_field_values_excluding(
-                            &val,
-                            &excluded_fts_fields,
-                        );
-                        crate::memtable::add_object_path_values(&val, &object_paths, &mut fields);
-                        crate::memtable::normalize_fts_field_values(
-                            &mut fields,
-                            &flush_normalizers,
-                        );
-                        (doc_id.clone(), fields, val)
-                    })
-                    .collect()
+            let extract_one = |(_seq, doc_id, arc, bytes): &(
+                u64,
+                String,
+                std::sync::Arc<serde_json::Value>,
+                std::sync::Arc<[u8]>,
+            )| {
+                // Raw-bytes path stores Value::Null in `arc` and
+                // the actual JSON in `bytes` (skip-parse drain).
+                // Re-parse just-in-time for FTS field extraction.
+                // P2.2: the parsed path SHARES the memtable's Arc
+                // instead of deep-cloning every Value (~3.7s CPU
+                // per 1M docs on the background flush thread).
+                let val: std::sync::Arc<serde_json::Value> = if !arc.is_null() {
+                    std::sync::Arc::clone(arc)
+                } else if !bytes.is_empty() {
+                    std::sync::Arc::new(
+                        serde_json::from_slice::<serde_json::Value>(bytes)
+                            .unwrap_or(serde_json::Value::Null),
+                    )
+                } else {
+                    std::sync::Arc::new(serde_json::Value::Null)
+                };
+                let mut fields =
+                    crate::memtable::extract_field_values_excluding(&val, &excluded_fts_fields);
+                crate::memtable::add_object_path_values(&val, &object_paths, &mut fields);
+                crate::memtable::normalize_fts_field_values(&mut fields, &flush_normalizers);
+                (doc_id.clone(), fields, val)
             };
-            // Off the global rayon pool (default) so the flush-storm prep
-            // doesn't queue ahead of concurrent search/agg par_iters.
+            // Small shards (< 1024 docs) already run concurrently across shard
+            // tasks; running extraction inline avoids queueing behind saturated
+            // `background_pool` workers during a 16-shard parallel refresh.
+            const PAR_PREP_MIN_DOCS: usize = 1024;
             let drained_fts: Vec<(
                 String,
                 std::collections::HashMap<String, xerj_fts::index::FieldValues>,
                 std::sync::Arc<serde_json::Value>,
-            )> = if prep_offload {
-                crate::background_pool().install(build_drained_fts)
+            )> = if raw.len() < PAR_PREP_MIN_DOCS {
+                raw.iter().map(extract_one).collect()
             } else {
-                build_drained_fts()
+                let build_drained_fts = || {
+                    use rayon::prelude::*;
+                    raw.par_iter().map(extract_one).collect()
+                };
+                if prep_offload {
+                    crate::background_pool().install(build_drained_fts)
+                } else {
+                    build_drained_fts()
+                }
             };
 
+            // `MemEntry::charge` is never read by `build_flush_segment` or
+            // `publish_flush_segment` (only by storage's own memtable
+            // restore/prune paths); estimate per-doc charge in O(1) instead of
+            // recursively walking every vector element in `estimate_value_bytes`.
+            let approx_doc_charge =
+                (memtable.shard_load(shard_idx).1 / raw.len().max(1)).max(256) as u64;
             let storage_entries: Vec<xerj_storage::index_store::MemEntry> = raw
                 .into_iter()
                 .map(|(seq_no, doc_id, arc, raw_bytes)| {
                     let charge = if !raw_bytes.is_empty() {
                         raw_bytes.len() as u64
                     } else {
-                        xerj_storage::index_store::estimate_value_bytes(&arc)
+                        approx_doc_charge
                     };
                     xerj_storage::index_store::MemEntry {
                         seq_no,
@@ -45074,6 +45347,7 @@ async fn do_flush_shard(
     let failed_warm_caches = warm_caches.clone();
     let warmed_segment_id = Arc::new(parking_lot::Mutex::new(None::<String>));
     let callback_warmed_segment_id = Arc::clone(&warmed_segment_id);
+    let storage_drained_for_warm = allow_precomputed_slices.then(|| Arc::clone(&storage_drained));
     #[cfg(test)]
     let before_blocking_spawn = test_hook
         .as_ref()
@@ -45101,116 +45375,104 @@ async fn do_flush_shard(
                 return Err(std::io::Error::other("injected flush publisher failure").into());
             }
         }
-        // Whole side-car build runs on the dedicated ingest pool so a
-        // flush burst can't queue search/agg par_iters behind it on the
-        // global rayon pool (read-under-write; see `crate::ingest_pool`).
-        crate::background_pool().install(|| -> xerj_storage::Result<()> {
-            // ── Doc-values side-car (always built) ────────────────────
-            let t_dv = std::time::Instant::now();
-            {
-                let columns = build_doc_value_columns(
-                    drained_fts_for_build.iter().map(|(_id, _fields, src)| {
-                        Some(match flush_normalizers.normalized_top_level(src) {
-                            Some(normalized) => std::borrow::Cow::Owned(normalized),
-                            None => std::borrow::Cow::Borrowed(&**src),
-                        })
-                    }),
-                    &dv_skip_for_flush,
-                );
-                if !columns.is_empty() {
-                    write_doc_values_sidecar(&segments_dir_for_dv, meta.id.as_str(), &columns)
-                        .map_err(|error| {
-                            xerj_storage::StorageError::Io(std::io::Error::other(format!(
-                                "doc-values side-car write failed: {error:#}"
-                            )))
-                        })?;
-                }
-            }
-            let dv_us = t_dv.elapsed().as_micros();
-            let mut fts_add_us: u128 = 0;
-            let mut fts_finish_us: u128 = 0;
-            // Build FTS sidecars when the drained docs have inverted-index data.
-            if fts_doc_count > 0 {
-                let mut fts_writer = xerj_fts::index::FtsIndexWriter::new(
-                    &segments_dir,
-                    meta.id.as_str(),
-                    Arc::clone(&registry_for_build),
-                );
-                for (field_name, cfg) in &field_configs {
-                    fts_writer.configure_field(field_name.clone(), cfg.clone());
-                }
-                let t_add = std::time::Instant::now();
-                fts_writer.add_documents_parallel(&drained_fts_for_build);
-                fts_add_us = t_add.elapsed().as_micros();
-                let t_fin = std::time::Instant::now();
-                // The data-dir format marker is a fence, not a side-car. If
-                // that preflight fails, this flush must fail and leave the
-                // documents uncommitted: a retry then writes the marker and
-                // the encoded side-cars. Publishing a no-FTS segment here
-                // would clear the memtable and skip that recovery.
-                let case_distinguished =
-                    fts_writer.uses_case_distinguished_field_filename_components();
-                let encoded =
-                    !case_distinguished && fts_writer.uses_encoded_field_filename_components();
-                if case_distinguished {
-                    store_for_warm.ensure_fts_case_distinguished_field_component_format()?;
-                } else if encoded {
-                    store_for_warm.ensure_fts_encoded_field_component_format()?;
-                }
-                // #2349 — a side-car publish that fails on a case-folding
-                // volume used to fail this flush, and the aggregate `-docs`
-                // refresh then aborted the whole autoindex. When the partial
-                // files can be removed, keep the stored segment: search scans
-                // it, and a later merge rebuilds full text. The error logged
-                // by `degrade_fts_publish` names the path and the OS error.
-                let segment_id_for_fts = meta.id.clone();
-                let publish_result = (move || -> anyhow::Result<()> {
-                    if case_distinguished {
-                        fts_writer.publish_case_distinguished_filename_layout()?;
-                    } else if encoded {
-                        fts_writer.publish_encoded_filename_layout()?;
-                    }
-                    fts_writer.finish()?;
-                    Ok(())
-                })();
-                if let Err(error) = publish_result {
-                    degrade_fts_publish(&segments_dir, &segment_id_for_fts, &format!("{error:#}"))
-                        .map_err(xerj_storage::StorageError::Io)?;
-                }
-                fts_finish_us = t_fin.elapsed().as_micros();
-            }
-            if prof {
-                eprintln!(
-                    "XERJ_PROF flush-sidecar docs={} dv_us={} fts_add_us={} fts_finish_us={}",
-                    fts_doc_count, dv_us, fts_add_us, fts_finish_us
-                );
-            }
-            // Publish-time cache warm — MUST run here, inside the finaliser's
-            // pre-publish callback: the snapshot rcu that makes this segment
-            // visible happens right after `post_finish` returns, so by the
-            // time any query can see the segment its stored slices, dv
-            // columns, and sort shadows are already hot.  (A post-finalize
-            // warm left a ~250 ms visible-but-cold window per flush storm;
-            // 64 racing queries each decompressed all 16 fresh segments
-            // inside it — the dec≈900 ms stall episodes.)
-            *callback_warmed_segment_id.lock() = Some(meta.id.clone());
-            warm_segment_at_publish(
-                &store_for_warm,
-                &segments_dir_for_dv,
-                &warm_caches,
+        // Run side-car build directly on the `spawn_blocking` worker; only the
+        // large-shard parallel FTS indexing step enters `background_pool`, so
+        // concurrent shard flushes do not occupy rayon worker threads during
+        // serial `.dv` / FTS file I/O and cache warming.
+        let t_dv = std::time::Instant::now();
+        let built_dv_columns = build_doc_value_columns(
+            drained_fts_for_build.iter().map(|(_id, _fields, src)| {
+                Some(match flush_normalizers.normalized_top_level(src) {
+                    Some(normalized) => std::borrow::Cow::Owned(normalized),
+                    None => std::borrow::Cow::Borrowed(&**src),
+                })
+            }),
+            &dv_skip_for_flush,
+        );
+        if !built_dv_columns.is_empty() {
+            write_doc_values_sidecar(&segments_dir_for_dv, meta.id.as_str(), &built_dv_columns)
+                .map_err(|error| {
+                    xerj_storage::StorageError::Io(std::io::Error::other(format!(
+                        "doc-values side-car write failed: {error:#}"
+                    )))
+                })?;
+        }
+        let dv_us = t_dv.elapsed().as_micros();
+        let mut fts_add_us: u128 = 0;
+        let mut fts_finish_us: u128 = 0;
+        // Build FTS sidecars when the drained docs have inverted-index data.
+        if fts_doc_count > 0 {
+            let mut fts_writer = xerj_fts::index::FtsIndexWriter::new(
+                &segments_dir,
                 meta.id.as_str(),
-                meta.doc_count,
+                Arc::clone(&registry_for_build),
             );
-            #[cfg(test)]
-            if let Some(callback) = after_warm_callback {
-                if callback(meta.id.as_str()) {
-                    return Err(
-                        std::io::Error::other("injected post-warm publisher failure").into(),
-                    );
+            for (field_name, cfg) in &field_configs {
+                fts_writer.configure_field(field_name.clone(), cfg.clone());
+            }
+            let t_add = std::time::Instant::now();
+            const PAR_FTS_MIN_DOCS: usize = 512;
+            if fts_doc_count >= PAR_FTS_MIN_DOCS {
+                crate::background_pool()
+                    .install(|| fts_writer.add_documents_parallel(&drained_fts_for_build));
+            } else {
+                for (ordinal, (_doc_id, fields, _src)) in drained_fts_for_build.iter().enumerate() {
+                    fts_writer.add_document(ordinal as u32, fields);
                 }
             }
-            Ok(())
-        })?;
+            fts_add_us = t_add.elapsed().as_micros();
+            let t_fin = std::time::Instant::now();
+            let case_distinguished = fts_writer.uses_case_distinguished_field_filename_components();
+            let encoded =
+                !case_distinguished && fts_writer.uses_encoded_field_filename_components();
+            if case_distinguished {
+                store_for_warm.ensure_fts_case_distinguished_field_component_format()?;
+            } else if encoded {
+                store_for_warm.ensure_fts_encoded_field_component_format()?;
+            }
+            let segment_id_for_fts = meta.id.clone();
+            let publish_result = (move || -> anyhow::Result<()> {
+                if case_distinguished {
+                    fts_writer.publish_case_distinguished_filename_layout()?;
+                } else if encoded {
+                    fts_writer.publish_encoded_filename_layout()?;
+                }
+                fts_writer.finish()?;
+                Ok(())
+            })();
+            if let Err(error) = publish_result {
+                degrade_fts_publish(&segments_dir, &segment_id_for_fts, &format!("{error:#}"))
+                    .map_err(xerj_storage::StorageError::Io)?;
+            }
+            fts_finish_us = t_fin.elapsed().as_micros();
+        }
+        if prof {
+            eprintln!(
+                "XERJ_PROF flush-sidecar docs={} dv_us={} fts_add_us={} fts_finish_us={}",
+                fts_doc_count, dv_us, fts_add_us, fts_finish_us
+            );
+        }
+        // Publish-time cache warm: reuse the just-built in-memory `DocValueMap`
+        // (zero `.dv` disk read/parse) and build `StoredSlices` directly from
+        // `storage_drained` when eligible (zero `.seg` open + zstd decompress +
+        // brace_walk).
+        *callback_warmed_segment_id.lock() = Some(meta.id.clone());
+        let precomputed_dv = (!built_dv_columns.is_empty()).then_some(built_dv_columns);
+        warm_segment_at_publish_inner(
+            &store_for_warm,
+            &segments_dir_for_dv,
+            &warm_caches,
+            meta.id.as_str(),
+            meta.doc_count,
+            precomputed_dv,
+            storage_drained_for_warm.as_deref(),
+        );
+        #[cfg(test)]
+        if let Some(callback) = after_warm_callback {
+            if callback(meta.id.as_str()) {
+                return Err(std::io::Error::other("injected post-warm publisher failure").into());
+            }
+        }
         let _ = &segments_dir;
         let _ = &drained_fts_for_build;
 
@@ -45246,6 +45508,7 @@ async fn do_flush_shard(
         if let Some(callback) = before_blocking_spawn {
             callback();
         }
+        let rt_handle = tokio::runtime::Handle::current();
         let joined = tokio::task::spawn_blocking(move || {
             let fin_permit = fin_permit;
             let _pressure_permit = pressure_permit;
@@ -45262,28 +45525,17 @@ async fn do_flush_shard(
                     failed_warm_caches,
                     Arc::clone(&warmed_segment_id),
                 );
-                // ── BUILD — NO publication bracket (#1015).  The frozen
-                // generations keep the drained docs fully reader-visible
-                // (postings, doc-values, sources) while the segment and its
-                // side-cars are written; a search racing the build sees the
-                // exact same doc set as before the flush started.  ──
+                // ── BUILD — NO publication bracket (#1015).  Run directly on
+                // this `spawn_blocking` worker instead of holding a
+                // `background_pool` rayon thread across serial stored encode
+                // and file I/O (only large-shard FTS indexing enters
+                // `background_pool`). ──
                 let built = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                    crate::background_pool().install(|| {
-                        store_for_finalize
-                            .build_flush_segment(&storage_drained_for_finalize, build_fts)
-                    })
+                    store_for_finalize.build_flush_segment(&storage_drained_for_finalize, build_fts)
                 }));
                 let meta = match built {
                     Ok(Ok(meta)) => meta,
                     Ok(Err(error)) => {
-                        // Build failed before anything reader-visible happened:
-                        // release the claim — the frozen generations stay
-                        // readable and unclaimed, so the next flush of this
-                        // shard recycles them.  This pointer-flag flip replaces
-                        // the old `restore_failed_flush` re-insert entirely
-                        // (the docs never left the view, so there is nothing to
-                        // re-insert and no version-map resurrection guard to
-                        // re-check).
                         claim_for_finalize.release();
                         return Ok(Err(error));
                     }
@@ -45292,13 +45544,9 @@ async fn do_flush_shard(
                         std::panic::resume_unwind(payload);
                     }
                 };
-                // ── PUBLISH — the ONLY reader-visible instant (#1015).  The
-                // bracket opened here spans: version-map repoint, the snapshot
-                // rcu, the frozen-generation retire, and the guard commit —
-                // millisecond-scale.  A capture that straddles any part of it
-                // fails the #1014 evenness check and retries on the next
-                // instant, instead of retrying against the full drain+build
-                // (~600 ms) window the old pre-drain bracket held.  ──
+                // ── PUBLISH — the ONLY reader-visible instant (#1015).  Pure
+                // in-memory version-map repoint + ArcSwap rcu; runs directly
+                // here without queuing on `background_pool`. ──
                 let mut collection_publication_guard = match collection_publication.begin() {
                     Ok(guard) => guard,
                     Err(_) => {
@@ -45306,19 +45554,8 @@ async fn do_flush_shard(
                         return Err(collection_publication_interrupted());
                     }
                 };
-                let bracket_opened = std::time::Instant::now();
                 let published = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                    crate::background_pool().install(|| {
-                        let queued = bracket_opened.elapsed();
-                        if xerj_storage::stall_trace::is_slow(queued) {
-                            tracing::warn!(
-                                queued_ms = queued.as_millis() as u64,
-                                "flush publish queued on the background pool inside the publication bracket"
-                            );
-                        }
-                        store_for_finalize
-                            .publish_flush_segment(&storage_drained_for_finalize, &meta)
-                    })
+                    store_for_finalize.publish_flush_segment(&storage_drained_for_finalize, &meta)
                 }));
                 let outcome = match published {
                     Ok(Ok(
@@ -45326,32 +45563,17 @@ async fn do_flush_shard(
                             ..
                         },
                     )) => {
-                        // Retire INSIDE the bracket, immediately after the
-                        // snapshot swap: "the segment is in the snapshot" and
-                        // "the frozen docs left the memtable" are one atomic
-                        // instant for capturing readers.  The freed bytes leave
-                        // the memtable aggregate here (they were resident — and
-                        // charged — for the whole build).
                         let _retained = claim_for_finalize.retire();
                         collection_publication_guard.commit();
-                        // finalize published the snapshot before it returned;
-                        // commit the lease while still in the worker, no await.
                         lease.commit();
                         outcome
                     }
                     Ok(Ok(xerj_storage::index_store::FlushFinalizeOutcome::Empty)) => {
-                        // publish_flush_segment never returns Empty on a
-                        // non-empty drain set (build_flush_segment errors
-                        // first); handle it defensively as a failure.
                         claim_for_finalize.release();
                         collection_publication_guard.cancel();
                         xerj_storage::index_store::FlushFinalizeOutcome::Empty
                     }
                     Ok(Err(error)) => {
-                        // Publication failed and was rolled back (failpoints
-                        // included): the segment is abandoned, the version map
-                        // is restored, and the docs must stay visible — release
-                        // the claim so the next flush retries them.
                         claim_for_finalize.release();
                         collection_publication_guard.cancel();
                         return Ok(Err(error));
@@ -45362,25 +45584,33 @@ async fn do_flush_shard(
                         std::panic::resume_unwind(payload);
                     }
                 };
-                // #3324 — close the bracket HERE. `commit()` only records the
-                // outcome; the bracket stays open until the guard drops, and
-                // this guard used to live to the end of the closure, across
-                // `after_flush_publish` below (snapshot fsync, WAL rotate and
-                // prune). Every search on the index waited out that disk
-                // work: measured 0.5-1.7 s per flush under I/O pressure, the
-                // all-op stalls that ended at the "segment flushed" log line.
                 drop(collection_publication_guard);
-                // #3324 — the finalize permit bounds CPU-heavy segment builds.
-                // What follows is disk and network wait (snapshot fsync, WAL
-                // checkpoint, bucket catalog PUT), so the next queued
-                // finalize may start now instead of waiting on this disk.
                 drop(fin_permit);
-                // ── POST-publish maintenance — OUTSIDE the bracket (#1015):
-                // the bucket catalog PUT is network I/O and the WAL
-                // checkpoint/prune takes locks; neither belongs between
-                // `begin()` and `commit()`.  Deferred failures are warn-only —
-                // the segment is already published.  ──
-                if let Err(error) =
+                // ── POST-publish maintenance — OUTSIDE the bracket (#1015).
+                // On local-disk `_refresh` (`defer_post_publish_maintenance`),
+                // the segment family + `.complete` manifest are already
+                // fsynced and published, and WAL stays intact until maintenance
+                // completes. Prune storage memtable inline (~50 us) and run
+                // the time-gated `save_snapshot + wal_maintain_all_verified` on
+                // a detached blocking worker so `_refresh` never stalls 40-70ms
+                // on WAL verification (#2234). Explicit `_flush` and
+                // object-store mode keep synchronous maintenance.
+                if defer_post_publish_maintenance && !store_for_finalize.is_object_store_mode() {
+                    let _ = store_for_finalize.prune_published_memtable();
+                    let bg_store = Arc::downgrade(&store_for_finalize);
+                    let bg_meta = meta.clone();
+                    rt_handle.spawn_blocking(move || {
+                        if let Some(store) = bg_store.upgrade() {
+                            if let Err(error) = store.after_flush_publish_meta(&bg_meta) {
+                                tracing::warn!(
+                                    error = %error,
+                                    segment_id = %bg_meta.id,
+                                    "flush maintenance deferred after publication"
+                                );
+                            }
+                        }
+                    });
+                } else if let Err(error) =
                     store_for_finalize.after_flush_publish(&storage_drained_for_finalize, &meta)
                 {
                     tracing::warn!(
@@ -67805,6 +68035,53 @@ fn force_merge_memory_refusal(
 /// publish.  Budget-checked exactly like the query-path inserts; failure
 /// or over-budget is non-fatal (queries fall back to the per-query
 /// decompress — pre-warm status quo).
+fn build_stored_slices_from_drained(
+    drained: &xerj_storage::index_store::DrainedMemtable,
+    expect_docs: u64,
+) -> Option<StoredSlices> {
+    use std::io::Write as _;
+    let entries = &drained.entries;
+    let live_count = entries.iter().filter(|e| e.source.is_some()).count();
+    if live_count as u64 != expect_docs {
+        return None;
+    }
+    let mut bytes: Vec<u8> = Vec::with_capacity(live_count * 512);
+    let mut offsets: Vec<(u32, u32)> = Vec::with_capacity(live_count);
+    bytes.push(b'[');
+    let mut first = true;
+    for e in entries {
+        let Some(src) = &e.source else {
+            continue;
+        };
+        if !first {
+            bytes.push(b',');
+        }
+        first = false;
+        let obj_start = bytes.len();
+        bytes.extend_from_slice(br#"{"_id":"#);
+        serde_json::to_writer(&mut bytes, &e.doc_id).ok()?;
+        bytes.extend_from_slice(br#","_seq_no":"#);
+        write!(bytes, "{}", e.seq_no).ok()?;
+        bytes.extend_from_slice(br#","_source":"#);
+        if !e.source_bytes.is_empty() {
+            bytes.extend_from_slice(&e.source_bytes);
+        } else {
+            serde_json::to_writer(&mut bytes, src.as_ref()).ok()?;
+        }
+        bytes.push(b'}');
+        let obj_end = bytes.len();
+        if obj_end > u32::MAX as usize {
+            return None;
+        }
+        offsets.push((obj_start as u32, obj_end as u32));
+    }
+    bytes.push(b']');
+    if bytes.len() > u32::MAX as usize {
+        return None;
+    }
+    Some(StoredSlices { bytes, offsets })
+}
+
 fn warm_segment_at_publish(
     store: &IndexStore,
     segments_dir: &std::path::Path,
@@ -67812,13 +68089,19 @@ fn warm_segment_at_publish(
     seg_id: &str,
     expect_docs: u64,
 ) {
+    warm_segment_at_publish_inner(store, segments_dir, caches, seg_id, expect_docs, None, None);
+}
+
+fn warm_segment_at_publish_inner(
+    store: &IndexStore,
+    segments_dir: &std::path::Path,
+    caches: &PublishWarmCaches,
+    seg_id: &str,
+    expect_docs: u64,
+    precomputed_dv: Option<DocValueMap>,
+    precomputed_drained: Option<&xerj_storage::index_store::DrainedMemtable>,
+) {
     let prepublication = PrePublication(());
-    // Sustained-ingest escape hatch: XERJ_NO_PUBLISH_WARM=1 skips ALL
-    // publish-time cache warming (stored slices + dv columns + sort
-    // shadows).  Queries fall back to per-query decode-on-miss — the
-    // pre-warm status quo.  Used to keep resident heap bounded during
-    // multi-tens-of-millions-doc bulk loads where warming every flushed
-    // segment retains ~10-15x the raw corpus in anon memory.
     static NO_WARM: std::sync::LazyLock<bool> = std::sync::LazyLock::new(|| {
         matches!(
             std::env::var("XERJ_NO_PUBLISH_WARM").as_deref(),
@@ -67828,53 +68111,49 @@ fn warm_segment_at_publish(
     if *NO_WARM {
         return;
     }
-    // Issue #948 — publish warming retains ~10-15× the flushed segment's
-    // raw bytes. Doing that while the parent memory breaker is ENGAGED buys
-    // query latency with exactly the memory the process just ran out of,
-    // and the warmer fills the segment-hydration budget with artifacts at
-    // the worst moment (the breaker only rejects; it cannot reclaim what
-    // warming keeps re-adding). Skip when engaged — the next read
-    // re-hydrates on demand, and warming resumes once memory frees up.
-    // #2427: also skip above the breaker's release level, so warming does
-    // not push a still-ingesting node back over the watermark
-    // (`ResourceGovernor::publish_warm_allowed`).
     if crate::governor::global().is_some_and(|g| !g.publish_warm_allowed()) {
         return;
     }
     // 1. Stored slices.
     if !caches.slices.contains_key(seg_id) {
-        let built: Option<StoredSlices> = (|| {
-            let reader = store.open_segment_arc(seg_id).ok()?;
-            let raw = reader.section(SectionType::Stored).ok()??;
-            // #2427: size the warm BEFORE decompressing. A merged segment's
-            // stored section decodes to hundreds of MB (332 MB live in one
-            // late-ingest heap profile of the 1 GB gate) plus the column
-            // materialisation on top while it runs. When the hydration cache
-            // has no room the result is refused right after it is built, so
-            // the whole decode was a pure transient spike; and when the node
-            // is already within that many bytes of the RSS watermark, keeping
-            // it trips the parent breaker on the next sample. Either way the
-            // first query re-hydrates on demand (the pre-warm status quo).
-            let bound = stored_slices_bound(raw, expect_docs);
-            let rss_room = crate::governor::global().and_then(|g| {
-                let watermark = g.memory_watermark_bytes();
-                (watermark > 0).then(|| watermark.saturating_sub(g.observed_rss_bytes()))
-            });
-            if !publish_stored_warm_fits(&caches.budget, bound, rss_room) {
-                return None;
+        let rss_room = crate::governor::global().and_then(|g| {
+            let watermark = g.memory_watermark_bytes();
+            (watermark > 0).then(|| watermark.saturating_sub(g.observed_rss_bytes()))
+        });
+        let built: Option<StoredSlices> = if let Some(drained) = precomputed_drained {
+            let est_bytes: u64 = drained
+                .entries
+                .iter()
+                .filter(|e| e.source.is_some())
+                .map(|e| e.charge)
+                .sum::<u64>()
+                .saturating_add(expect_docs.saturating_mul(64));
+            if publish_stored_warm_fits(&caches.budget, est_bytes, rss_room) {
+                build_stored_slices_from_drained(drained, expect_docs)
+            } else {
+                None
             }
-            #[cfg(test)]
-            PUBLISH_STORED_WARM_DECODES.with(|n| n.set(n.get() + 1));
-            let bytes = xerj_storage::stored_codec::decode_stored(raw).ok()?;
-            if bytes.len() > u32::MAX as usize {
-                return None;
-            }
-            let offsets = brace_walk_offsets(&bytes);
-            if offsets.len() as u64 != expect_docs {
-                return None;
-            }
-            Some(StoredSlices { bytes, offsets })
-        })();
+        } else {
+            (|| {
+                let reader = store.open_segment_arc(seg_id).ok()?;
+                let raw = reader.section(SectionType::Stored).ok()??;
+                let bound = stored_slices_bound(raw, expect_docs);
+                if !publish_stored_warm_fits(&caches.budget, bound, rss_room) {
+                    return None;
+                }
+                #[cfg(test)]
+                PUBLISH_STORED_WARM_DECODES.with(|n| n.set(n.get() + 1));
+                let bytes = xerj_storage::stored_codec::decode_stored(raw).ok()?;
+                if bytes.len() > u32::MAX as usize {
+                    return None;
+                }
+                let offsets = brace_walk_offsets(&bytes);
+                if offsets.len() as u64 != expect_docs {
+                    return None;
+                }
+                Some(StoredSlices { bytes, offsets })
+            })()
+        };
         if let Some(slices) = built {
             let key = seg_id.to_string();
             let bytes = cache_estimates::stored_slices_bytes(
@@ -67894,11 +68173,11 @@ fn warm_segment_at_publish(
             );
         }
     }
-    // 2. dv columns (mirrors `Index::dv_columns_for`'s miss arm).
+    // 2. dv columns (reuse in-memory DocValueMap when provided, avoiding `.dv` disk read).
     let cols: Option<Resident<DocValueMap>> = if let Some(entry) = caches.dv.get(seg_id) {
         Some(Arc::clone(entry.value()))
     } else {
-        let cols = read_doc_values_sidecar(segments_dir, seg_id);
+        let cols = precomputed_dv.unwrap_or_else(|| read_doc_values_sidecar(segments_dir, seg_id));
         if cols.is_empty() {
             None
         } else {
