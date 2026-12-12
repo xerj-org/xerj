@@ -100,10 +100,10 @@ pub fn compute_distance(metric: DistanceMetric, a: &[f32], b: &[f32]) -> f32 {
 // SIMD-accelerated multi-accumulator kernels (approximate f32 reduction order)
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// SIMD-accelerated dot product using 4-wide (NEON) or 8-wide (AVX2)
-/// accumulators. Faster than [`dot_product`] for non-exact callers (such as
-/// quantizer distance scoring); callers that rely on strict single-accumulator
-/// bit-identity must keep calling [`dot_product`].
+/// SIMD-accelerated dot product using 4-wide (NEON), 8-wide (AVX2/FMA), or
+/// 16-wide (AVX-512F) accumulators. Faster than [`dot_product`] for non-exact
+/// callers (such as quantizer distance scoring); callers that rely on strict
+/// single-accumulator bit-identity must keep calling [`dot_product`].
 #[inline]
 pub fn dot_product_simd(a: &[f32], b: &[f32]) -> f32 {
     debug_assert_eq!(a.len(), b.len(), "vectors must have the same dimension");
@@ -115,7 +115,15 @@ pub fn dot_product_simd(a: &[f32], b: &[f32]) -> f32 {
     }
     #[cfg(target_arch = "x86_64")]
     {
+        if std::arch::is_x86_feature_detected!("avx512f") {
+            // SAFETY: runtime check confirmed AVX-512F support.
+            return unsafe { dot_product_avx512(&a[..len], &b[..len]) };
+        }
         if std::arch::is_x86_feature_detected!("avx2") {
+            if std::arch::is_x86_feature_detected!("fma") {
+                // SAFETY: runtime check confirmed AVX2 + FMA support.
+                return unsafe { dot_product_avx2_fma(&a[..len], &b[..len]) };
+            }
             // SAFETY: runtime check confirmed AVX2 support.
             return unsafe { dot_product_avx2(&a[..len], &b[..len]) };
         }
@@ -124,9 +132,10 @@ pub fn dot_product_simd(a: &[f32], b: &[f32]) -> f32 {
     dot_product_unrolled(&a[..len], &b[..len])
 }
 
-/// SIMD-accelerated squared L2 distance using 4-wide (NEON) or 8-wide (AVX2)
-/// accumulators. Faster than [`l2_squared`] for non-exact callers; callers
-/// relying on single-accumulator bit-identity must keep calling [`l2_squared`].
+/// SIMD-accelerated squared L2 distance using 4-wide (NEON), 8-wide (AVX2/FMA),
+/// or 16-wide (AVX-512F) accumulators. Faster than [`l2_squared`] for
+/// non-exact callers; callers relying on single-accumulator bit-identity must
+/// keep calling [`l2_squared`].
 #[inline]
 pub fn l2_squared_simd(a: &[f32], b: &[f32]) -> f32 {
     debug_assert_eq!(a.len(), b.len(), "vectors must have the same dimension");
@@ -138,7 +147,15 @@ pub fn l2_squared_simd(a: &[f32], b: &[f32]) -> f32 {
     }
     #[cfg(target_arch = "x86_64")]
     {
+        if std::arch::is_x86_feature_detected!("avx512f") {
+            // SAFETY: runtime check confirmed AVX-512F support.
+            return unsafe { l2_squared_avx512(&a[..len], &b[..len]) };
+        }
         if std::arch::is_x86_feature_detected!("avx2") {
+            if std::arch::is_x86_feature_detected!("fma") {
+                // SAFETY: runtime check confirmed AVX2 + FMA support.
+                return unsafe { l2_squared_avx2_fma(&a[..len], &b[..len]) };
+            }
             // SAFETY: runtime check confirmed AVX2 support.
             return unsafe { l2_squared_avx2(&a[..len], &b[..len]) };
         }
@@ -386,6 +403,188 @@ unsafe fn l2_squared_avx2(a: &[f32], b: &[f32]) -> f32 {
     sum
 }
 
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx2,fma")]
+unsafe fn dot_product_avx2_fma(a: &[f32], b: &[f32]) -> f32 {
+    use std::arch::x86_64::*;
+    let n = a.len();
+    let pa = a.as_ptr();
+    let pb = b.as_ptr();
+    let mut acc0 = _mm256_setzero_ps();
+    let mut acc1 = _mm256_setzero_ps();
+    let mut acc2 = _mm256_setzero_ps();
+    let mut acc3 = _mm256_setzero_ps();
+    let mut i = 0usize;
+    while i + 32 <= n {
+        acc0 = _mm256_fmadd_ps(_mm256_loadu_ps(pa.add(i)), _mm256_loadu_ps(pb.add(i)), acc0);
+        acc1 = _mm256_fmadd_ps(
+            _mm256_loadu_ps(pa.add(i + 8)),
+            _mm256_loadu_ps(pb.add(i + 8)),
+            acc1,
+        );
+        acc2 = _mm256_fmadd_ps(
+            _mm256_loadu_ps(pa.add(i + 16)),
+            _mm256_loadu_ps(pb.add(i + 16)),
+            acc2,
+        );
+        acc3 = _mm256_fmadd_ps(
+            _mm256_loadu_ps(pa.add(i + 24)),
+            _mm256_loadu_ps(pb.add(i + 24)),
+            acc3,
+        );
+        i += 32;
+    }
+    let mut acc = _mm256_add_ps(_mm256_add_ps(acc0, acc1), _mm256_add_ps(acc2, acc3));
+    while i + 8 <= n {
+        acc = _mm256_fmadd_ps(_mm256_loadu_ps(pa.add(i)), _mm256_loadu_ps(pb.add(i)), acc);
+        i += 8;
+    }
+    let mut sum = hsum256_ps(acc);
+    while i < n {
+        sum += *pa.add(i) * *pb.add(i);
+        i += 1;
+    }
+    sum
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx2,fma")]
+unsafe fn l2_squared_avx2_fma(a: &[f32], b: &[f32]) -> f32 {
+    use std::arch::x86_64::*;
+    let n = a.len();
+    let pa = a.as_ptr();
+    let pb = b.as_ptr();
+    let mut acc0 = _mm256_setzero_ps();
+    let mut acc1 = _mm256_setzero_ps();
+    let mut acc2 = _mm256_setzero_ps();
+    let mut acc3 = _mm256_setzero_ps();
+    let mut i = 0usize;
+    while i + 32 <= n {
+        let d0 = _mm256_sub_ps(_mm256_loadu_ps(pa.add(i)), _mm256_loadu_ps(pb.add(i)));
+        let d1 = _mm256_sub_ps(
+            _mm256_loadu_ps(pa.add(i + 8)),
+            _mm256_loadu_ps(pb.add(i + 8)),
+        );
+        let d2 = _mm256_sub_ps(
+            _mm256_loadu_ps(pa.add(i + 16)),
+            _mm256_loadu_ps(pb.add(i + 16)),
+        );
+        let d3 = _mm256_sub_ps(
+            _mm256_loadu_ps(pa.add(i + 24)),
+            _mm256_loadu_ps(pb.add(i + 24)),
+        );
+        acc0 = _mm256_fmadd_ps(d0, d0, acc0);
+        acc1 = _mm256_fmadd_ps(d1, d1, acc1);
+        acc2 = _mm256_fmadd_ps(d2, d2, acc2);
+        acc3 = _mm256_fmadd_ps(d3, d3, acc3);
+        i += 32;
+    }
+    let mut acc = _mm256_add_ps(_mm256_add_ps(acc0, acc1), _mm256_add_ps(acc2, acc3));
+    while i + 8 <= n {
+        let d = _mm256_sub_ps(_mm256_loadu_ps(pa.add(i)), _mm256_loadu_ps(pb.add(i)));
+        acc = _mm256_fmadd_ps(d, d, acc);
+        i += 8;
+    }
+    let mut sum = hsum256_ps(acc);
+    while i < n {
+        let d = *pa.add(i) - *pb.add(i);
+        sum += d * d;
+        i += 1;
+    }
+    sum
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx512f")]
+unsafe fn dot_product_avx512(a: &[f32], b: &[f32]) -> f32 {
+    use std::arch::x86_64::*;
+    let n = a.len();
+    let pa = a.as_ptr();
+    let pb = b.as_ptr();
+    let mut acc0 = _mm512_setzero_ps();
+    let mut acc1 = _mm512_setzero_ps();
+    let mut acc2 = _mm512_setzero_ps();
+    let mut acc3 = _mm512_setzero_ps();
+    let mut i = 0usize;
+    while i + 64 <= n {
+        acc0 = _mm512_fmadd_ps(_mm512_loadu_ps(pa.add(i)), _mm512_loadu_ps(pb.add(i)), acc0);
+        acc1 = _mm512_fmadd_ps(
+            _mm512_loadu_ps(pa.add(i + 16)),
+            _mm512_loadu_ps(pb.add(i + 16)),
+            acc1,
+        );
+        acc2 = _mm512_fmadd_ps(
+            _mm512_loadu_ps(pa.add(i + 32)),
+            _mm512_loadu_ps(pb.add(i + 32)),
+            acc2,
+        );
+        acc3 = _mm512_fmadd_ps(
+            _mm512_loadu_ps(pa.add(i + 48)),
+            _mm512_loadu_ps(pb.add(i + 48)),
+            acc3,
+        );
+        i += 64;
+    }
+    let mut acc = _mm512_add_ps(_mm512_add_ps(acc0, acc1), _mm512_add_ps(acc2, acc3));
+    while i + 16 <= n {
+        acc = _mm512_fmadd_ps(_mm512_loadu_ps(pa.add(i)), _mm512_loadu_ps(pb.add(i)), acc);
+        i += 16;
+    }
+    let mut sum = _mm512_reduce_add_ps(acc);
+    while i < n {
+        sum += *pa.add(i) * *pb.add(i);
+        i += 1;
+    }
+    sum
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx512f")]
+unsafe fn l2_squared_avx512(a: &[f32], b: &[f32]) -> f32 {
+    use std::arch::x86_64::*;
+    let n = a.len();
+    let pa = a.as_ptr();
+    let pb = b.as_ptr();
+    let mut acc0 = _mm512_setzero_ps();
+    let mut acc1 = _mm512_setzero_ps();
+    let mut acc2 = _mm512_setzero_ps();
+    let mut acc3 = _mm512_setzero_ps();
+    let mut i = 0usize;
+    while i + 64 <= n {
+        let d0 = _mm512_sub_ps(_mm512_loadu_ps(pa.add(i)), _mm512_loadu_ps(pb.add(i)));
+        let d1 = _mm512_sub_ps(
+            _mm512_loadu_ps(pa.add(i + 16)),
+            _mm512_loadu_ps(pb.add(i + 16)),
+        );
+        let d2 = _mm512_sub_ps(
+            _mm512_loadu_ps(pa.add(i + 32)),
+            _mm512_loadu_ps(pb.add(i + 32)),
+        );
+        let d3 = _mm512_sub_ps(
+            _mm512_loadu_ps(pa.add(i + 48)),
+            _mm512_loadu_ps(pb.add(i + 48)),
+        );
+        acc0 = _mm512_fmadd_ps(d0, d0, acc0);
+        acc1 = _mm512_fmadd_ps(d1, d1, acc1);
+        acc2 = _mm512_fmadd_ps(d2, d2, acc2);
+        acc3 = _mm512_fmadd_ps(d3, d3, acc3);
+        i += 64;
+    }
+    let mut acc = _mm512_add_ps(_mm512_add_ps(acc0, acc1), _mm512_add_ps(acc2, acc3));
+    while i + 16 <= n {
+        let d = _mm512_sub_ps(_mm512_loadu_ps(pa.add(i)), _mm512_loadu_ps(pb.add(i)));
+        acc = _mm512_fmadd_ps(d, d, acc);
+        i += 16;
+    }
+    let mut sum = _mm512_reduce_add_ps(acc);
+    while i < n {
+        let d = *pa.add(i) - *pb.add(i);
+        sum += d * d;
+        i += 1;
+    }
+    sum
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Tests
 // ─────────────────────────────────────────────────────────────────────────────
@@ -479,6 +678,23 @@ mod tests {
                 (l2_ref - l2_fast).abs() <= 1e-4 * (1.0 + l2_ref.abs()),
                 "dim={dim}: l2_ref={l2_ref}, l2_fast={l2_fast}"
             );
+            #[cfg(target_arch = "x86_64")]
+            {
+                if std::arch::is_x86_feature_detected!("avx2")
+                    && std::arch::is_x86_feature_detected!("fma")
+                {
+                    let dot_fma = unsafe { dot_product_avx2_fma(&a, &b) };
+                    assert!((dot_ref - dot_fma).abs() <= 1e-4 * (1.0 + dot_ref.abs()));
+                    let l2_fma = unsafe { l2_squared_avx2_fma(&a, &b) };
+                    assert!((l2_ref - l2_fma).abs() <= 1e-4 * (1.0 + l2_ref.abs()));
+                }
+                if std::arch::is_x86_feature_detected!("avx512f") {
+                    let dot_512 = unsafe { dot_product_avx512(&a, &b) };
+                    assert!((dot_ref - dot_512).abs() <= 1e-4 * (1.0 + dot_ref.abs()));
+                    let l2_512 = unsafe { l2_squared_avx512(&a, &b) };
+                    assert!((l2_ref - l2_512).abs() <= 1e-4 * (1.0 + l2_ref.abs()));
+                }
+            }
         }
     }
 

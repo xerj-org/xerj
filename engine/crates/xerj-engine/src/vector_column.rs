@@ -142,6 +142,10 @@ pub(crate) struct SegmentVectorColumn {
     /// parsed stored documents — which, on a passage-chunked corpus, are tens
     /// of kilobytes each and do not fit the hydration budget.
     identities: Vec<Option<DocIdentity>>,
+    /// `Some(dim)` when every document position `p in 0..docs.len()` has an
+    /// identity, holds `DocVectors::Pooled(p)` with `ordinal == 0`, and stores
+    /// its `dim` floats contiguously at `data[p * dim .. (p + 1) * dim]`.
+    uniform_pooled_dim: Option<usize>,
 }
 
 /// A stored document's `_id` and `_seq_no`, as the scan reads them.
@@ -154,8 +158,24 @@ struct DocIdentity {
 impl SegmentVectorColumn {
     /// Number of document positions covered. A column abandoned part-way (the
     /// request's deadline passed) covers a prefix of its segment.
+    #[inline]
     pub(crate) fn len(&self) -> usize {
         self.docs.len()
+    }
+
+    /// `Some(dim)` when every position `p` in `0..self.len()` has a stored
+    /// identity and a single pooled vector of length `dim` at `data[p*dim..]`.
+    #[inline]
+    pub(crate) fn uniform_pooled_dim(&self) -> Option<usize> {
+        self.uniform_pooled_dim
+    }
+
+    /// Direct pooled `(values, norm)` for `position` on a column where
+    /// [`Self::uniform_pooled_dim`] returned `Some(dim)`.
+    #[inline(always)]
+    pub(crate) fn pooled_vector_at(&self, position: usize, dim: usize) -> (&[f32], f64) {
+        let start = position * dim;
+        (&self.data[start..start + dim], self.entries[position].norm)
     }
 
     fn stored(&self, entry: usize) -> StoredVector<'_> {
@@ -245,6 +265,7 @@ impl ColumnBuilder {
                 entries: Vec::with_capacity(doc_capacity),
                 docs: Vec::with_capacity(doc_capacity),
                 identities: Vec::with_capacity(doc_capacity),
+                uniform_pooled_dim: None,
             },
         }
     }
@@ -256,6 +277,7 @@ impl ColumnBuilder {
         self.column.entries.clear();
         self.column.docs.clear();
         self.column.identities.clear();
+        self.column.uniform_pooled_dim = None;
     }
 
     /// The column built so far.
@@ -268,6 +290,7 @@ impl ColumnBuilder {
         self.column.entries.shrink_to_fit();
         self.column.docs.shrink_to_fit();
         self.column.identities.shrink_to_fit();
+        self.column.uniform_pooled_dim = detect_uniform_pooled_dim(&self.column);
         self.column
     }
 
@@ -457,16 +480,365 @@ pub(crate) fn dot_f64(a: &[f32], b: &[f32]) -> f64 {
 /// Strictly sequential `f64` dot product against a query vector widened to
 /// `f64` once up front (`query.iter().map(|&x| x as f64)`).
 ///
-/// Bit-identical to [`dot_f64`] — the exact same `f64` operands are multiplied
-/// and summed in exact index order — while eliminating redundant `f32 -> f64`
-/// conversions of the query vector on every candidate in an exact scan.
+/// Bit-identical to [`dot_f64`] — the exact same `f64` products are computed
+/// (via SIMD widening + vector multiply where available, with zero FMA
+/// contraction) and summed in exact index order `0..n` — while eliminating
+/// redundant `f32 -> f64` conversions of the query vector and scalar load/cvt
+/// overhead on every candidate in an exact scan.
 #[inline]
 pub(crate) fn dot_f64_with_query(query_f64: &[f64], doc: &[f32]) -> f64 {
-    query_f64
-        .iter()
-        .zip(doc.iter())
-        .map(|(&q, &d)| q * (d as f64))
-        .sum()
+    let n = query_f64.len().min(doc.len());
+    #[cfg(target_arch = "aarch64")]
+    {
+        // SAFETY: NEON (`asimd`) is mandatory on all aarch64 targets and slices
+        // have length >= `n`.
+        return unsafe { dot_f64_with_query_neon(query_f64.as_ptr(), doc.as_ptr(), n) };
+    }
+    #[cfg(target_arch = "x86_64")]
+    {
+        // SAFETY: SSE2 is mandatory on x86_64 (within x86-64-v2 baseline) and
+        // slices have length >= `n`.
+        return unsafe { dot_f64_with_query_sse2(query_f64.as_ptr(), doc.as_ptr(), n) };
+    }
+    #[allow(unreachable_code)]
+    {
+        let mut acc = -0.0f64;
+        for i in 0..n {
+            acc += query_f64[i] * (doc[i] as f64);
+        }
+        acc
+    }
+}
+
+#[cfg(target_arch = "aarch64")]
+#[target_feature(enable = "neon")]
+#[inline]
+unsafe fn dot_f64_with_query_neon(pq: *const f64, pd: *const f32, n: usize) -> f64 {
+    use std::arch::aarch64::*;
+    let mut acc = -0.0f64;
+    let mut i = 0usize;
+    while i + 4 <= n {
+        let d4 = vld1q_f32(pd.add(i));
+        let d_lo = vcvt_f64_f32(vget_low_f32(d4));
+        let d_hi = vcvt_high_f64_f32(d4);
+        let p_lo = vmulq_f64(vld1q_f64(pq.add(i)), d_lo);
+        let p_hi = vmulq_f64(vld1q_f64(pq.add(i + 2)), d_hi);
+        // Strictly sequential accumulation in exact index order (no reassociation, no FMA).
+        acc += vgetq_lane_f64::<0>(p_lo);
+        acc += vgetq_lane_f64::<1>(p_lo);
+        acc += vgetq_lane_f64::<0>(p_hi);
+        acc += vgetq_lane_f64::<1>(p_hi);
+        i += 4;
+    }
+    while i < n {
+        acc += *pq.add(i) * (*pd.add(i) as f64);
+        i += 1;
+    }
+    acc
+}
+
+#[cfg(target_arch = "x86_64")]
+#[inline]
+unsafe fn dot_f64_with_query_sse2(pq: *const f64, pd: *const f32, n: usize) -> f64 {
+    use std::arch::x86_64::*;
+    let mut acc = -0.0f64;
+    let mut i = 0usize;
+    while i + 4 <= n {
+        let d4 = _mm_loadu_ps(pd.add(i));
+        let d_lo = _mm_cvtps_pd(d4);
+        let d_hi = _mm_cvtps_pd(_mm_movehl_ps(d4, d4));
+        let p_lo = _mm_mul_pd(_mm_loadu_pd(pq.add(i)), d_lo);
+        let p_hi = _mm_mul_pd(_mm_loadu_pd(pq.add(i + 2)), d_hi);
+        let mut buf = [0.0f64; 4];
+        _mm_storeu_pd(buf.as_mut_ptr(), p_lo);
+        _mm_storeu_pd(buf.as_mut_ptr().add(2), p_hi);
+        acc += buf[0];
+        acc += buf[1];
+        acc += buf[2];
+        acc += buf[3];
+        i += 4;
+    }
+    while i < n {
+        acc += *pq.add(i) * (*pd.add(i) as f64);
+        i += 1;
+    }
+    acc
+}
+
+/// Strictly sequential `f64` dot products of ONE widened query against FOUR
+/// document vectors simultaneously.
+///
+/// Each document's accumulator is summed in exact index order `0..n` with zero
+/// FMA contraction, so every lane is **bit-identical** to [`dot_f64`] while
+/// saturating multi-lane `f64` SIMD pipelines (2×2-wide NEON on `aarch64`,
+/// 4-wide AVX2 or 2×2-wide SSE2 on `x86_64`) for a ~2.5–4× throughput gain on
+/// exact kNN scans.
+#[inline]
+pub(crate) fn dot4_f64_with_query(
+    query_f64: &[f64],
+    d0: &[f32],
+    d1: &[f32],
+    d2: &[f32],
+    d3: &[f32],
+) -> [f64; 4] {
+    let n = query_f64
+        .len()
+        .min(d0.len())
+        .min(d1.len())
+        .min(d2.len())
+        .min(d3.len());
+    #[cfg(target_arch = "aarch64")]
+    {
+        // SAFETY: NEON (`asimd`) is mandatory on aarch64 and all slices have len >= `n`.
+        return unsafe {
+            dot4_f64_with_query_neon(
+                query_f64.as_ptr(),
+                d0.as_ptr(),
+                d1.as_ptr(),
+                d2.as_ptr(),
+                d3.as_ptr(),
+                n,
+            )
+        };
+    }
+    #[cfg(target_arch = "x86_64")]
+    {
+        if std::arch::is_x86_feature_detected!("avx2") {
+            // SAFETY: runtime check confirmed AVX2 and all slices have len >= `n`.
+            return unsafe {
+                dot4_f64_with_query_avx2(
+                    query_f64.as_ptr(),
+                    d0.as_ptr(),
+                    d1.as_ptr(),
+                    d2.as_ptr(),
+                    d3.as_ptr(),
+                    n,
+                )
+            };
+        }
+        // SAFETY: SSE2 is mandatory on x86_64 and all slices have len >= `n`.
+        return unsafe {
+            dot4_f64_with_query_sse2(
+                query_f64.as_ptr(),
+                d0.as_ptr(),
+                d1.as_ptr(),
+                d2.as_ptr(),
+                d3.as_ptr(),
+                n,
+            )
+        };
+    }
+    #[allow(unreachable_code)]
+    {
+        let mut r = [-0.0f64; 4];
+        for i in 0..n {
+            let q = query_f64[i];
+            r[0] += q * (d0[i] as f64);
+            r[1] += q * (d1[i] as f64);
+            r[2] += q * (d2[i] as f64);
+            r[3] += q * (d3[i] as f64);
+        }
+        r
+    }
+}
+
+#[cfg(target_arch = "aarch64")]
+#[target_feature(enable = "neon")]
+#[inline]
+unsafe fn dot4_f64_with_query_neon(
+    pq: *const f64,
+    pd0: *const f32,
+    pd1: *const f32,
+    pd2: *const f32,
+    pd3: *const f32,
+    n: usize,
+) -> [f64; 4] {
+    use std::arch::aarch64::*;
+    let mut acc01 = vdupq_n_f64(-0.0);
+    let mut acc23 = vdupq_n_f64(-0.0);
+    let mut i = 0usize;
+    while i + 4 <= n {
+        let q01 = vld1q_f64(pq.add(i));
+        let q23 = vld1q_f64(pq.add(i + 2));
+
+        let d0 = vld1q_f32(pd0.add(i));
+        let d1 = vld1q_f32(pd1.add(i));
+        let d2 = vld1q_f32(pd2.add(i));
+        let d3 = vld1q_f32(pd3.add(i));
+
+        let p0_lo = vmulq_f64(q01, vcvt_f64_f32(vget_low_f32(d0)));
+        let p0_hi = vmulq_f64(q23, vcvt_high_f64_f32(d0));
+        let p1_lo = vmulq_f64(q01, vcvt_f64_f32(vget_low_f32(d1)));
+        let p1_hi = vmulq_f64(q23, vcvt_high_f64_f32(d1));
+        let p2_lo = vmulq_f64(q01, vcvt_f64_f32(vget_low_f32(d2)));
+        let p2_hi = vmulq_f64(q23, vcvt_high_f64_f32(d2));
+        let p3_lo = vmulq_f64(q01, vcvt_f64_f32(vget_low_f32(d3)));
+        let p3_hi = vmulq_f64(q23, vcvt_high_f64_f32(d3));
+
+        // 2×2 transpose keeps lane 0 = doc0/doc2 and lane 1 = doc1/doc3 in
+        // strictly sequential index order i, i+1, i+2, i+3 (no FMA).
+        acc01 = vaddq_f64(acc01, vzip1q_f64(p0_lo, p1_lo));
+        acc23 = vaddq_f64(acc23, vzip1q_f64(p2_lo, p3_lo));
+        acc01 = vaddq_f64(acc01, vzip2q_f64(p0_lo, p1_lo));
+        acc23 = vaddq_f64(acc23, vzip2q_f64(p2_lo, p3_lo));
+        acc01 = vaddq_f64(acc01, vzip1q_f64(p0_hi, p1_hi));
+        acc23 = vaddq_f64(acc23, vzip1q_f64(p2_hi, p3_hi));
+        acc01 = vaddq_f64(acc01, vzip2q_f64(p0_hi, p1_hi));
+        acc23 = vaddq_f64(acc23, vzip2q_f64(p2_hi, p3_hi));
+
+        i += 4;
+    }
+    let mut r = [
+        vgetq_lane_f64::<0>(acc01),
+        vgetq_lane_f64::<1>(acc01),
+        vgetq_lane_f64::<0>(acc23),
+        vgetq_lane_f64::<1>(acc23),
+    ];
+    while i < n {
+        let q = *pq.add(i);
+        r[0] += q * (*pd0.add(i) as f64);
+        r[1] += q * (*pd1.add(i) as f64);
+        r[2] += q * (*pd2.add(i) as f64);
+        r[3] += q * (*pd3.add(i) as f64);
+        i += 1;
+    }
+    r
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx2")]
+#[inline]
+unsafe fn dot4_f64_with_query_avx2(
+    pq: *const f64,
+    pd0: *const f32,
+    pd1: *const f32,
+    pd2: *const f32,
+    pd3: *const f32,
+    n: usize,
+) -> [f64; 4] {
+    use std::arch::x86_64::*;
+    let mut acc = _mm256_set1_pd(-0.0);
+    let mut i = 0usize;
+    while i + 4 <= n {
+        let r0 = _mm_loadu_ps(pd0.add(i));
+        let r1 = _mm_loadu_ps(pd1.add(i));
+        let r2 = _mm_loadu_ps(pd2.add(i));
+        let r3 = _mm_loadu_ps(pd3.add(i));
+
+        // 4×4 transpose: col_k = [d0[i+k], d1[i+k], d2[i+k], d3[i+k]].
+        let t0 = _mm_unpacklo_ps(r0, r1);
+        let t1 = _mm_unpacklo_ps(r2, r3);
+        let t2 = _mm_unpackhi_ps(r0, r1);
+        let t3 = _mm_unpackhi_ps(r2, r3);
+        let c0 = _mm_movelh_ps(t0, t1);
+        let c1 = _mm_movehl_ps(t1, t0);
+        let c2 = _mm_movelh_ps(t2, t3);
+        let c3 = _mm_movehl_ps(t3, t2);
+
+        acc = _mm256_add_pd(
+            acc,
+            _mm256_mul_pd(_mm256_set1_pd(*pq.add(i)), _mm256_cvtps_pd(c0)),
+        );
+        acc = _mm256_add_pd(
+            acc,
+            _mm256_mul_pd(_mm256_set1_pd(*pq.add(i + 1)), _mm256_cvtps_pd(c1)),
+        );
+        acc = _mm256_add_pd(
+            acc,
+            _mm256_mul_pd(_mm256_set1_pd(*pq.add(i + 2)), _mm256_cvtps_pd(c2)),
+        );
+        acc = _mm256_add_pd(
+            acc,
+            _mm256_mul_pd(_mm256_set1_pd(*pq.add(i + 3)), _mm256_cvtps_pd(c3)),
+        );
+        i += 4;
+    }
+    let mut r = [0.0f64; 4];
+    _mm256_storeu_pd(r.as_mut_ptr(), acc);
+    while i < n {
+        let q = *pq.add(i);
+        r[0] += q * (*pd0.add(i) as f64);
+        r[1] += q * (*pd1.add(i) as f64);
+        r[2] += q * (*pd2.add(i) as f64);
+        r[3] += q * (*pd3.add(i) as f64);
+        i += 1;
+    }
+    r
+}
+
+#[cfg(target_arch = "x86_64")]
+#[inline]
+unsafe fn dot4_f64_with_query_sse2(
+    pq: *const f64,
+    pd0: *const f32,
+    pd1: *const f32,
+    pd2: *const f32,
+    pd3: *const f32,
+    n: usize,
+) -> [f64; 4] {
+    use std::arch::x86_64::*;
+    let mut acc01 = _mm_set1_pd(-0.0);
+    let mut acc23 = _mm_set1_pd(-0.0);
+    let mut i = 0usize;
+    while i + 4 <= n {
+        let r0 = _mm_loadu_ps(pd0.add(i));
+        let r1 = _mm_loadu_ps(pd1.add(i));
+        let r2 = _mm_loadu_ps(pd2.add(i));
+        let r3 = _mm_loadu_ps(pd3.add(i));
+
+        let t0 = _mm_unpacklo_ps(r0, r1);
+        let t1 = _mm_unpacklo_ps(r2, r3);
+        let t2 = _mm_unpackhi_ps(r0, r1);
+        let t3 = _mm_unpackhi_ps(r2, r3);
+        let cols = [
+            _mm_movelh_ps(t0, t1),
+            _mm_movehl_ps(t1, t0),
+            _mm_movelh_ps(t2, t3),
+            _mm_movehl_ps(t3, t2),
+        ];
+        for (k, c) in cols.into_iter().enumerate() {
+            let qv = _mm_set1_pd(*pq.add(i + k));
+            acc01 = _mm_add_pd(acc01, _mm_mul_pd(qv, _mm_cvtps_pd(c)));
+            acc23 = _mm_add_pd(acc23, _mm_mul_pd(qv, _mm_cvtps_pd(_mm_movehl_ps(c, c))));
+        }
+        i += 4;
+    }
+    let mut r = [0.0f64; 4];
+    _mm_storeu_pd(r.as_mut_ptr(), acc01);
+    _mm_storeu_pd(r.as_mut_ptr().add(2), acc23);
+    while i < n {
+        let q = *pq.add(i);
+        r[0] += q * (*pd0.add(i) as f64);
+        r[1] += q * (*pd1.add(i) as f64);
+        r[2] += q * (*pd2.add(i) as f64);
+        r[3] += q * (*pd3.add(i) as f64);
+        i += 1;
+    }
+    r
+}
+
+fn detect_uniform_pooled_dim(column: &SegmentVectorColumn) -> Option<usize> {
+    let n = column.docs.len();
+    if n == 0 || column.entries.len() != n || column.identities.len() != n {
+        return None;
+    }
+    let dim = column.entries[0].len;
+    if column.data.len() != n.checked_mul(dim)? {
+        return None;
+    }
+    for p in 0..n {
+        if column.docs[p] != DocVectors::Pooled(p) {
+            return None;
+        }
+        let e = &column.entries[p];
+        if e.start != p * dim || e.len != dim || e.ordinal != 0 {
+            return None;
+        }
+        if column.identities[p].is_none() {
+            return None;
+        }
+    }
+    Some(dim)
 }
 
 /// Strictly sequential `f64` Euclidean norm. Same warning as [`dot_f64`].
@@ -510,6 +882,20 @@ impl<'a> KnnSourceProjection<'a> {
         request: &'a SearchRequest,
         generated_companion_fields: &'a HashSet<String>,
     ) -> Self {
+        if !matches!(request.savings, SavingsMode::Off) {
+            return Self::All;
+        }
+        Self::for_request_ignoring_savings(request, generated_companion_fields)
+    }
+
+    /// Like [`Self::for_request`], ignoring `request.savings` so callers that
+    /// measure the raw `_source` wire byte length directly from stored compact
+    /// JSON slices can still project out unrequested fields (such as 128–1536-d
+    /// vector arrays) without full JSON float parsing.
+    pub(crate) fn for_request_ignoring_savings(
+        request: &'a SearchRequest,
+        generated_companion_fields: &'a HashSet<String>,
+    ) -> Self {
         if request.aggs.is_some()
             || !request.fields.is_empty()
             || request.highlight.is_some()
@@ -520,7 +906,6 @@ impl<'a> KnnSourceProjection<'a> {
             || request.explain
             || request.leaf_ts_field.is_some()
             || request.defer_source
-            || !matches!(request.savings, SavingsMode::Off)
         {
             return Self::All;
         }
@@ -586,6 +971,11 @@ impl<'a> KnnSourceProjection<'a> {
     }
 
     #[inline]
+    pub(crate) fn is_empty_only(self) -> bool {
+        matches!(self, Self::Empty { extra_kept: None })
+    }
+
+    #[inline]
     pub(crate) fn keeps(self, column: &str) -> bool {
         match self {
             Self::All => true,
@@ -638,6 +1028,152 @@ fn projection_keeps_column(keep: &[String], column: &str) -> bool {
     })
 }
 
+/// Find the exact compact wire byte length of `"_source":{...}` inside a
+/// stored document JSON slice (from `stored_slices_cache`) without parsing
+/// float arrays or allocating a `serde_json::Value`.
+///
+/// Returns `None` if the slice is not a compact stored wrapper, has internal
+/// passage metadata (`PASSAGE_METADATA_PREFIX`), or carries a packed f32
+/// vector string (`PACKED_F32_PREFIX`), so callers can fall back to full
+/// `serde_json::from_slice` measurement.
+pub(crate) fn raw_compact_source_wire_len(slice: &[u8]) -> Option<u64> {
+    if slice.first() != Some(&b'{') || slice.last() != Some(&b'}') {
+        return None;
+    }
+    let mut pos = 1usize;
+    let n = slice.len();
+    loop {
+        if pos >= n || slice[pos] != b'"' {
+            return None;
+        }
+        let key_start = pos + 1;
+        let key_end = scan_raw_json_string_end(slice, pos)?;
+        let key = &slice[key_start..key_end - 1];
+        pos = key_end;
+        if slice.get(pos) != Some(&b':') {
+            return None;
+        }
+        pos += 1;
+        let val_start = pos;
+        let val_end = skip_raw_json_value(slice, val_start)?;
+        if key == b"_source" {
+            let src = &slice[val_start..val_end];
+            if src.first() != Some(&b'{') {
+                return None;
+            }
+            // Bail out if `_source` contains internal passage metadata or
+            // packed f32 strings, whose wire size differs after stripping or
+            // expanding.
+            if contains_subslice(
+                src,
+                xerj_query::executor::PASSAGE_METADATA_PREFIX.as_bytes(),
+            ) || contains_subslice(src, xerj_common::packed_f32::PACKED_F32_PREFIX.as_bytes())
+            {
+                return None;
+            }
+            // Verify compact JSON around the opening brace / first field so
+            // pretty-printed legacy docs fall back safely.
+            if src.len() >= 2 && matches!(src[1], b' ' | b'\t' | b'\r' | b'\n') {
+                return None;
+            }
+            return Some(src.len() as u64);
+        }
+        pos = val_end;
+        match slice.get(pos) {
+            Some(&b',') => pos += 1,
+            Some(&b'}') => return None,
+            _ => return None,
+        }
+    }
+}
+
+#[inline]
+fn contains_subslice(haystack: &[u8], needle: &[u8]) -> bool {
+    if needle.is_empty() || needle.len() > haystack.len() {
+        return false;
+    }
+    let first = needle[0];
+    let mut offset = 0usize;
+    while let Some(rel) = memchr::memchr(first, &haystack[offset..]) {
+        let start = offset + rel;
+        if start + needle.len() > haystack.len() {
+            return false;
+        }
+        if &haystack[start..start + needle.len()] == needle {
+            return true;
+        }
+        offset = start + 1;
+    }
+    false
+}
+
+#[inline]
+fn scan_raw_json_string_end(bytes: &[u8], start: usize) -> Option<usize> {
+    if bytes.get(start) != Some(&b'"') {
+        return None;
+    }
+    let mut pos = start + 1;
+    loop {
+        let rel = memchr::memchr2(b'"', b'\\', &bytes[pos..])?;
+        pos += rel;
+        if bytes[pos] == b'"' {
+            return Some(pos + 1);
+        }
+        pos += 2;
+        if pos > bytes.len() {
+            return None;
+        }
+    }
+}
+
+#[inline]
+fn skip_raw_json_delimited(bytes: &[u8], start: usize, open: u8, close: u8) -> Option<usize> {
+    let mut depth = 1usize;
+    let mut pos = start + 1;
+    loop {
+        let rel = memchr::memchr3(b'"', open, close, &bytes[pos..])?;
+        pos += rel;
+        let b = bytes[pos];
+        if b == b'"' {
+            pos = scan_raw_json_string_end(bytes, pos)?;
+        } else if b == open {
+            depth += 1;
+            pos += 1;
+        } else {
+            depth -= 1;
+            pos += 1;
+            if depth == 0 {
+                return Some(pos);
+            }
+        }
+    }
+}
+
+#[inline]
+fn skip_raw_json_value(bytes: &[u8], start: usize) -> Option<usize> {
+    match *bytes.get(start)? {
+        b'"' => scan_raw_json_string_end(bytes, start),
+        b'[' => skip_raw_json_delimited(bytes, start, b'[', b']'),
+        b'{' => skip_raw_json_delimited(bytes, start, b'{', b'}'),
+        b't' => (bytes.get(start..start + 4) == Some(b"true")).then_some(start + 4),
+        b'f' => (bytes.get(start..start + 5) == Some(b"false")).then_some(start + 5),
+        b'n' => (bytes.get(start..start + 4) == Some(b"null")).then_some(start + 4),
+        b'-' | b'0'..=b'9' => {
+            let mut pos = start + 1;
+            while pos < bytes.len()
+                && !matches!(
+                    bytes[pos],
+                    b',' | b'}' | b']' | b' ' | b'\t' | b'\r' | b'\n'
+                )
+            {
+                pos += 1;
+            }
+            Some(pos)
+        }
+        _ => None,
+    }
+}
+
 /// Resolve a kNN `filter` directly against one segment's `.dv` columns,
 /// returning the ascending list of matching doc positions in `0..doc_count`,
 /// or `None` if any clause cannot be answered authoritatively from `.dv`
@@ -653,15 +1189,40 @@ pub(crate) fn dv_knn_filter_positions(
     schema: &Schema,
     doc_count: usize,
 ) -> Option<Vec<u32>> {
+    let mut out = Vec::new();
+    if dv_knn_filter_positions_into(cols, filter, schema, doc_count, &mut out) {
+        Some(out)
+    } else {
+        None
+    }
+}
+
+/// Reusable-buffer variant of [`dv_knn_filter_positions`]: populates `out`
+/// with ascending matching doc positions in `0..doc_count` and returns `true`,
+/// or leaves `out` cleared and returns `false` if any clause cannot be
+/// answered authoritatively from `.dv`.
+pub(crate) fn dv_knn_filter_positions_into(
+    cols: &BTreeMap<String, Column>,
+    filter: &QueryNode,
+    schema: &Schema,
+    doc_count: usize,
+    out: &mut Vec<u32>,
+) -> bool {
+    out.clear();
     match filter {
         QueryNode::Constant { query, .. } | QueryNode::Boosted { query, .. } => {
-            dv_knn_filter_positions(cols, query, schema, doc_count)
+            dv_knn_filter_positions_into(cols, query, schema, doc_count, out)
         }
-        QueryNode::Term { field, value, .. } => {
-            dv_term_positions_sorted(cols, field, std::slice::from_ref(value), schema, doc_count)
-        }
+        QueryNode::Term { field, value, .. } => dv_term_positions_sorted_into(
+            cols,
+            field,
+            std::slice::from_ref(value),
+            schema,
+            doc_count,
+            out,
+        ),
         QueryNode::Terms { field, values, .. } => {
-            dv_term_positions_sorted(cols, field, values, schema, doc_count)
+            dv_term_positions_sorted_into(cols, field, values, schema, doc_count, out)
         }
         QueryNode::Range {
             field,
@@ -670,16 +1231,22 @@ pub(crate) fn dv_knn_filter_positions(
             lte,
             lt,
             ..
-        } => dv_range_positions_sorted(
-            cols,
-            field,
-            gte.as_ref(),
-            gt.as_ref(),
-            lte.as_ref(),
-            lt.as_ref(),
-            schema,
-            doc_count,
-        ),
+        } => {
+            let Some(pos) = dv_range_positions_sorted(
+                cols,
+                field,
+                gte.as_ref(),
+                gt.as_ref(),
+                lte.as_ref(),
+                lt.as_ref(),
+                schema,
+                doc_count,
+            ) else {
+                return false;
+            };
+            *out = pos;
+            true
+        }
         QueryNode::Bool {
             must,
             should,
@@ -692,9 +1259,12 @@ pub(crate) fn dv_knn_filter_positions(
         {
             let mut sets: Vec<Vec<u32>> = Vec::with_capacity(must.len() + filter.len());
             for clause in must.iter().chain(filter.iter()) {
-                let positions = dv_knn_filter_positions(cols, clause, schema, doc_count)?;
+                let Some(positions) = dv_knn_filter_positions(cols, clause, schema, doc_count)
+                else {
+                    return false;
+                };
                 if positions.is_empty() {
-                    return Some(Vec::new());
+                    return true;
                 }
                 sets.push(positions);
             }
@@ -707,49 +1277,84 @@ pub(crate) fn dv_knn_filter_positions(
                     break;
                 }
             }
-            Some(acc)
+            *out = acc;
+            true
         }
-        _ => None,
+        _ => false,
     }
 }
 
-fn dv_term_positions_sorted(
+fn dv_term_positions_sorted_into(
     cols: &BTreeMap<String, Column>,
     field: &str,
     values: &[Value],
     schema: &Schema,
     doc_count: usize,
-) -> Option<Vec<u32>> {
+    out: &mut Vec<u32>,
+) -> bool {
     if field.starts_with('_') {
-        return None;
+        return false;
     }
-    let fc = schema.field(field)?;
+    let Some(fc) = schema.field(field) else {
+        return false;
+    };
     if values.is_empty() {
-        return Some(Vec::new());
+        return true;
     }
     match fc.field_type {
         FieldType::Keyword if fc.options.normalizer.is_none() => {
-            let Column::Keyword(kw_col) = cols.get(field)? else {
-                return None;
+            let Some(Column::Keyword(kw_col)) = cols.get(field) else {
+                return false;
             };
             if kw_col.doc_count as usize != doc_count {
-                return None;
+                return false;
+            }
+            if values.len() == 1 {
+                let Value::String(s) = &values[0] else {
+                    return false;
+                };
+                if s.contains('/') {
+                    return false;
+                }
+                let Some(target) = kw_col.ord_for_term(s) else {
+                    return true;
+                };
+                let est = kw_col
+                    .per_ord_count
+                    .get(target as usize)
+                    .copied()
+                    .unwrap_or(0) as usize;
+                out.reserve(est);
+                if kw_col.null_bitmap.is_empty() {
+                    for (pos, &ord) in kw_col.ords.iter().enumerate() {
+                        if ord == target {
+                            out.push(pos as u32);
+                        }
+                    }
+                } else {
+                    for (pos, &ord) in kw_col.ords.iter().enumerate() {
+                        if ord == target && !kw_col.null_bitmap.contains(pos as u32) {
+                            out.push(pos as u32);
+                        }
+                    }
+                }
+                return true;
             }
             let mut ords: Vec<u32> = Vec::with_capacity(values.len());
             for v in values {
                 let Value::String(s) = v else {
-                    return None;
+                    return false;
                 };
                 // CIDR subnets expand in source scan, never a single literal ord (#786).
                 if s.contains('/') {
-                    return None;
+                    return false;
                 }
                 if let Some(ord) = kw_col.ord_for_term(s) {
                     ords.push(ord);
                 }
             }
             if ords.is_empty() {
-                return Some(Vec::new());
+                return true;
             }
             ords.sort_unstable();
             ords.dedup();
@@ -757,7 +1362,7 @@ fn dv_term_positions_sorted(
                 .iter()
                 .map(|&o| kw_col.per_ord_count.get(o as usize).copied().unwrap_or(0) as usize)
                 .sum();
-            let mut out = Vec::with_capacity(est);
+            out.reserve(est);
             let no_nulls = kw_col.null_bitmap.is_empty();
             if ords.len() == 1 {
                 let target = ords[0];
@@ -802,44 +1407,44 @@ fn dv_term_positions_sorted(
                     }
                 }
             }
-            Some(out)
+            true
         }
         FieldType::Long | FieldType::Double => {
-            let Column::Numeric(num_col) = cols.get(field)? else {
-                return None;
+            let Some(Column::Numeric(num_col)) = cols.get(field) else {
+                return false;
             };
             if num_col.doc_count as usize != doc_count {
-                return None;
+                return false;
             }
-            let mut out = Vec::new();
             for v in values {
-                let f = v.as_f64()?;
+                let Some(f) = v.as_f64() else {
+                    return false;
+                };
                 out.extend(num_col.range_doc_ids(f, f, true, true));
             }
             out.sort_unstable();
             out.dedup();
-            Some(out)
+            true
         }
         FieldType::Boolean => {
-            let Column::Numeric(num_col) = cols.get(field)? else {
-                return None;
+            let Some(Column::Numeric(num_col)) = cols.get(field) else {
+                return false;
             };
             if num_col.doc_count as usize != doc_count {
-                return None;
+                return false;
             }
-            let mut out = Vec::new();
             for v in values {
                 let Value::Bool(b) = v else {
-                    return None;
+                    return false;
                 };
                 let f = if *b { 1.0f64 } else { 0.0f64 };
                 out.extend(num_col.range_doc_ids(f, f, true, true));
             }
             out.sort_unstable();
             out.dedup();
-            Some(out)
+            true
         }
-        _ => None,
+        _ => false,
     }
 }
 
@@ -1072,13 +1677,19 @@ mod tests {
 
     #[test]
     fn dot_f64_with_query_is_bit_identical_to_dot_f64() {
-        for dim in [0usize, 1, 7, 128, 384] {
-            let q: Vec<f32> = (0..dim)
+        for dim in [0usize, 1, 2, 3, 4, 5, 7, 8, 9, 15, 16, 17, 63, 64, 128, 384] {
+            let mut q: Vec<f32> = (0..dim)
                 .map(|i| ((i as f32 * 0.173).sin()) * 1.7 - 0.3)
                 .collect();
-            let d: Vec<f32> = (0..dim)
+            let mut d: Vec<f32> = (0..dim)
                 .map(|i| ((i as f32 * 0.311).cos()) * 1.3 + 0.2)
                 .collect();
+            if dim >= 4 {
+                q[0] = -0.0;
+                d[1] = 0.0;
+                q[2] = 1e15;
+                d[3] = -1e-15;
+            }
             let q64: Vec<f64> = q.iter().map(|&x| x as f64).collect();
             assert_eq!(
                 dot_f64(&q, &d).to_bits(),
@@ -1086,6 +1697,64 @@ mod tests {
                 "dim={dim} must be bit-identical"
             );
         }
+    }
+
+    #[test]
+    fn uniform_pooled_dim_detected_for_clean_stored_columns() {
+        let mut b = ColumnBuilder::new("v", ColumnMode::BestPassage);
+        b.push_stored_doc(&json!({"_id": "0", "_source": {"v": [1.0, 2.0, 3.0]}}));
+        b.push_stored_doc(&json!({"_id": "1", "_source": {"v": [4.0, 5.0, 6.0]}}));
+        let col = b.finish();
+        assert_eq!(col.uniform_pooled_dim(), Some(3));
+        let (vals, norm) = col.pooled_vector_at(1, 3);
+        assert_eq!(vals, &[4.0, 5.0, 6.0]);
+        assert_eq!(norm.to_bits(), norm_f64(vals).to_bits());
+
+        // Missing vector disables uniform fast path.
+        let mut b2 = ColumnBuilder::new("v", ColumnMode::BestPassage);
+        b2.push_stored_doc(&json!({"_id": "0", "_source": {"v": [1.0, 2.0]}}));
+        b2.push_stored_doc(&json!({"_id": "1", "_source": {"other": 1}}));
+        assert_eq!(b2.finish().uniform_pooled_dim(), None);
+    }
+
+    #[test]
+    fn dot4_f64_with_query_is_bit_identical_to_dot_f64() {
+        for dim in [0usize, 1, 2, 3, 4, 5, 7, 8, 9, 15, 16, 17, 63, 64, 128, 384] {
+            let q: Vec<f32> = (0..dim)
+                .map(|i| ((i as f32 * 0.173).sin()) * 1.7 - 0.3)
+                .collect();
+            let q64: Vec<f64> = q.iter().map(|&x| x as f64).collect();
+            let docs: [Vec<f32>; 4] = std::array::from_fn(|k| {
+                (0..dim)
+                    .map(|i| ((i as f32 * (0.19 + 0.07 * k as f32)).cos()) * 1.3 + 0.2)
+                    .collect()
+            });
+            let got = dot4_f64_with_query(&q64, &docs[0], &docs[1], &docs[2], &docs[3]);
+            for k in 0..4 {
+                assert_eq!(
+                    dot_f64(&q, &docs[k]).to_bits(),
+                    got[k].to_bits(),
+                    "dim={dim} lane={k} must be bit-identical"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn raw_compact_source_wire_len_matches_serde_and_bails_on_special_markers() {
+        let src = json!({"category": "cat_3", "vec": [0.1, -0.2, 0.3], "title": "hello"});
+        let doc = json!({"_id": "42", "_seq_no": 42, "_source": src});
+        let raw = serde_json::to_vec(&doc).unwrap();
+        let expected = serde_json::to_vec(&src).unwrap().len() as u64;
+        assert_eq!(raw_compact_source_wire_len(&raw), Some(expected));
+
+        // Bails on packed f32 string
+        let packed = xerj_common::packed_f32::pack_f32_vector(&[1.0, 2.0]).unwrap();
+        let doc_packed = json!({"_id": "1", "_source": {"v": packed}});
+        assert_eq!(
+            raw_compact_source_wire_len(&serde_json::to_vec(&doc_packed).unwrap()),
+            None
+        );
     }
 
     #[test]

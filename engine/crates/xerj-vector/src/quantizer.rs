@@ -438,6 +438,14 @@ impl Sq8Params {
             }
             #[cfg(target_arch = "x86_64")]
             {
+                if std::arch::is_x86_feature_detected!("avx512f") {
+                    // SAFETY: runtime check confirmed AVX-512F, and all slices
+                    // were checked to have length >= `n`.
+                    unsafe {
+                        sq8_encode_avx512(&mins[..n], &scales[..n], &v[..n], &mut out[..n]);
+                    }
+                    return;
+                }
                 if std::arch::is_x86_feature_detected!("avx2") {
                     // SAFETY: runtime check confirmed AVX2, and all slices
                     // were checked to have length >= `n`.
@@ -475,6 +483,13 @@ impl Sq8Params {
         }
         #[cfg(target_arch = "x86_64")]
         {
+            if std::arch::is_x86_feature_detected!("avx512f") {
+                // SAFETY: runtime check confirmed AVX-512F and slices have len >= `n`.
+                unsafe {
+                    sq8_update_min_max_avx512(&v[..n], &mut mins[..n], &mut maxs[..n]);
+                }
+                return;
+            }
             if std::arch::is_x86_feature_detected!("avx2") {
                 // SAFETY: runtime check confirmed AVX2 and slices have len >= `n`.
                 unsafe {
@@ -526,6 +541,13 @@ impl Sq8Params {
             }
             #[cfg(target_arch = "x86_64")]
             {
+                if std::arch::is_x86_feature_detected!("avx512f") {
+                    // SAFETY: runtime check confirmed AVX-512F and slices have len >= `n`.
+                    unsafe {
+                        sq8_decode_avx512(&mins[..n], &scales[..n], &codes[..n], &mut out[..n]);
+                    }
+                    return;
+                }
                 if std::arch::is_x86_feature_detected!("avx2") {
                     // SAFETY: runtime check confirmed AVX2 and slices have len >= `n`.
                     unsafe {
@@ -805,7 +827,19 @@ fn sq8_l2_squared_simd(query: &[f32], codes: &[u8], mins: &[f32], scales: &[f32]
     }
     #[cfg(target_arch = "x86_64")]
     {
+        if std::arch::is_x86_feature_detected!("avx512f") {
+            // SAFETY: runtime check confirmed AVX-512F and slices have len >= `n`.
+            return unsafe {
+                sq8_l2_squared_avx512(&query[..n], &codes[..n], &mins[..n], &scales[..n])
+            };
+        }
         if std::arch::is_x86_feature_detected!("avx2") {
+            if std::arch::is_x86_feature_detected!("fma") {
+                // SAFETY: runtime check confirmed AVX2 + FMA and slices have len >= `n`.
+                return unsafe {
+                    sq8_l2_squared_avx2_fma(&query[..n], &codes[..n], &mins[..n], &scales[..n])
+                };
+            }
             // SAFETY: runtime check confirmed AVX2 and slices have len >= `n`.
             return unsafe {
                 sq8_l2_squared_avx2(&query[..n], &codes[..n], &mins[..n], &scales[..n])
@@ -838,7 +872,17 @@ fn sq8_dot_simd(query: &[f32], codes: &[u8], mins: &[f32], scales: &[f32]) -> f3
     }
     #[cfg(target_arch = "x86_64")]
     {
+        if std::arch::is_x86_feature_detected!("avx512f") {
+            // SAFETY: runtime check confirmed AVX-512F and slices have len >= `n`.
+            return unsafe { sq8_dot_avx512(&query[..n], &codes[..n], &mins[..n], &scales[..n]) };
+        }
         if std::arch::is_x86_feature_detected!("avx2") {
+            if std::arch::is_x86_feature_detected!("fma") {
+                // SAFETY: runtime check confirmed AVX2 + FMA and slices have len >= `n`.
+                return unsafe {
+                    sq8_dot_avx2_fma(&query[..n], &codes[..n], &mins[..n], &scales[..n])
+                };
+            }
             // SAFETY: runtime check confirmed AVX2 and slices have len >= `n`.
             return unsafe { sq8_dot_avx2(&query[..n], &codes[..n], &mins[..n], &scales[..n]) };
         }
@@ -1006,6 +1050,352 @@ unsafe fn sq8_dot_avx2(query: &[f32], codes: &[u8], mins: &[f32], scales: &[f32]
         i += 8;
     }
     let mut sum = hsum256_sq8(acc);
+    while i < n {
+        let stored = *pmin.add(i) + (*pc.add(i) as f32 / 255.0) * *pscale.add(i);
+        sum += *pq.add(i) * stored;
+        i += 1;
+    }
+    sum
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx2,fma")]
+unsafe fn sq8_l2_squared_avx2_fma(
+    query: &[f32],
+    codes: &[u8],
+    mins: &[f32],
+    scales: &[f32],
+) -> f32 {
+    use std::arch::x86_64::*;
+    let n = query.len();
+    let pq = query.as_ptr();
+    let pc = codes.as_ptr();
+    let pmin = mins.as_ptr();
+    let pscale = scales.as_ptr();
+    let vinv255 = _mm256_set1_ps(1.0 / 255.0);
+    let mut acc0 = _mm256_setzero_ps();
+    let mut acc1 = _mm256_setzero_ps();
+    let mut i = 0usize;
+    while i + 16 <= n {
+        let f0 = _mm256_cvtepi32_ps(_mm256_cvtepu8_epi32(_mm_loadl_epi64(
+            pc.add(i) as *const __m128i
+        )));
+        let f1 = _mm256_cvtepi32_ps(_mm256_cvtepu8_epi32(_mm_loadl_epi64(
+            pc.add(i + 8) as *const __m128i
+        )));
+        let s0 = _mm256_fmadd_ps(
+            _mm256_mul_ps(f0, vinv255),
+            _mm256_loadu_ps(pscale.add(i)),
+            _mm256_loadu_ps(pmin.add(i)),
+        );
+        let s1 = _mm256_fmadd_ps(
+            _mm256_mul_ps(f1, vinv255),
+            _mm256_loadu_ps(pscale.add(i + 8)),
+            _mm256_loadu_ps(pmin.add(i + 8)),
+        );
+        let d0 = _mm256_sub_ps(_mm256_loadu_ps(pq.add(i)), s0);
+        let d1 = _mm256_sub_ps(_mm256_loadu_ps(pq.add(i + 8)), s1);
+        acc0 = _mm256_fmadd_ps(d0, d0, acc0);
+        acc1 = _mm256_fmadd_ps(d1, d1, acc1);
+        i += 16;
+    }
+    let mut acc = _mm256_add_ps(acc0, acc1);
+    while i + 8 <= n {
+        let f = _mm256_cvtepi32_ps(_mm256_cvtepu8_epi32(_mm_loadl_epi64(
+            pc.add(i) as *const __m128i
+        )));
+        let stored = _mm256_fmadd_ps(
+            _mm256_mul_ps(f, vinv255),
+            _mm256_loadu_ps(pscale.add(i)),
+            _mm256_loadu_ps(pmin.add(i)),
+        );
+        let diff = _mm256_sub_ps(_mm256_loadu_ps(pq.add(i)), stored);
+        acc = _mm256_fmadd_ps(diff, diff, acc);
+        i += 8;
+    }
+    let mut sum = hsum256_sq8(acc);
+    while i < n {
+        let stored = *pmin.add(i) + (*pc.add(i) as f32 / 255.0) * *pscale.add(i);
+        let diff = *pq.add(i) - stored;
+        sum += diff * diff;
+        i += 1;
+    }
+    sum
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx2,fma")]
+unsafe fn sq8_dot_avx2_fma(query: &[f32], codes: &[u8], mins: &[f32], scales: &[f32]) -> f32 {
+    use std::arch::x86_64::*;
+    let n = query.len();
+    let pq = query.as_ptr();
+    let pc = codes.as_ptr();
+    let pmin = mins.as_ptr();
+    let pscale = scales.as_ptr();
+    let vinv255 = _mm256_set1_ps(1.0 / 255.0);
+    let mut acc0 = _mm256_setzero_ps();
+    let mut acc1 = _mm256_setzero_ps();
+    let mut i = 0usize;
+    while i + 16 <= n {
+        let f0 = _mm256_cvtepi32_ps(_mm256_cvtepu8_epi32(_mm_loadl_epi64(
+            pc.add(i) as *const __m128i
+        )));
+        let f1 = _mm256_cvtepi32_ps(_mm256_cvtepu8_epi32(_mm_loadl_epi64(
+            pc.add(i + 8) as *const __m128i
+        )));
+        let s0 = _mm256_fmadd_ps(
+            _mm256_mul_ps(f0, vinv255),
+            _mm256_loadu_ps(pscale.add(i)),
+            _mm256_loadu_ps(pmin.add(i)),
+        );
+        let s1 = _mm256_fmadd_ps(
+            _mm256_mul_ps(f1, vinv255),
+            _mm256_loadu_ps(pscale.add(i + 8)),
+            _mm256_loadu_ps(pmin.add(i + 8)),
+        );
+        acc0 = _mm256_fmadd_ps(_mm256_loadu_ps(pq.add(i)), s0, acc0);
+        acc1 = _mm256_fmadd_ps(_mm256_loadu_ps(pq.add(i + 8)), s1, acc1);
+        i += 16;
+    }
+    let mut acc = _mm256_add_ps(acc0, acc1);
+    while i + 8 <= n {
+        let f = _mm256_cvtepi32_ps(_mm256_cvtepu8_epi32(_mm_loadl_epi64(
+            pc.add(i) as *const __m128i
+        )));
+        let stored = _mm256_fmadd_ps(
+            _mm256_mul_ps(f, vinv255),
+            _mm256_loadu_ps(pscale.add(i)),
+            _mm256_loadu_ps(pmin.add(i)),
+        );
+        acc = _mm256_fmadd_ps(_mm256_loadu_ps(pq.add(i)), stored, acc);
+        i += 8;
+    }
+    let mut sum = hsum256_sq8(acc);
+    while i < n {
+        let stored = *pmin.add(i) + (*pc.add(i) as f32 / 255.0) * *pscale.add(i);
+        sum += *pq.add(i) * stored;
+        i += 1;
+    }
+    sum
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx512f")]
+unsafe fn sq8_update_min_max_avx512(v: &[f32], mins: &mut [f32], maxs: &mut [f32]) {
+    use std::arch::x86_64::*;
+    let n = v.len();
+    let pv = v.as_ptr();
+    let pmin = mins.as_mut_ptr();
+    let pmax = maxs.as_mut_ptr();
+    let mut i = 0usize;
+    while i + 16 <= n {
+        let vx = _mm512_loadu_ps(pv.add(i));
+        let vmin = _mm512_loadu_ps(pmin.add(i));
+        let vmax = _mm512_loadu_ps(pmax.add(i));
+        // Exact IEEE `<` / `>` selection: bit-identical to `if x < min / if x > max`
+        // including NaN and -0.0/+0.0 semantics.
+        let lt_mask = _mm512_cmp_ps_mask::<_CMP_LT_OQ>(vx, vmin);
+        let gt_mask = _mm512_cmp_ps_mask::<_CMP_GT_OQ>(vx, vmax);
+        _mm512_storeu_ps(pmin.add(i), _mm512_mask_blend_ps(lt_mask, vmin, vx));
+        _mm512_storeu_ps(pmax.add(i), _mm512_mask_blend_ps(gt_mask, vmax, vx));
+        i += 16;
+    }
+    while i < n {
+        let x = *pv.add(i);
+        if x < *pmin.add(i) {
+            *pmin.add(i) = x;
+        }
+        if x > *pmax.add(i) {
+            *pmax.add(i) = x;
+        }
+        i += 1;
+    }
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx512f")]
+unsafe fn sq8_encode_avx512(mins: &[f32], scales: &[f32], v: &[f32], out: &mut [u8]) {
+    use std::arch::x86_64::*;
+    let n = v.len();
+    let pv = v.as_ptr();
+    let pmin = mins.as_ptr();
+    let pscale = scales.as_ptr();
+    let pout = out.as_mut_ptr();
+    let vzero = _mm512_setzero_ps();
+    let v255 = _mm512_set1_ps(255.0);
+    // `nextafter(0.5f32, 0.0f32)` = 0.49999997f32: for every y in (0, 255),
+    // `trunc(y + 0.49999997)` equals `y.round()` (ties-away-from-zero) bit-for-bit.
+    let vhalf_down = _mm512_set1_ps(f32::from_bits(0x3eff_ffff));
+    let mut i = 0usize;
+    while i + 16 <= n {
+        let vx = _mm512_loadu_ps(pv.add(i));
+        let vmin = _mm512_loadu_ps(pmin.add(i));
+        let vscale = _mm512_loadu_ps(pscale.add(i));
+        let norm = _mm512_div_ps(_mm512_sub_ps(vx, vmin), vscale);
+        let scaled = _mm512_mul_ps(norm, v255);
+        let pos_mask = _mm512_cmp_ps_mask::<_CMP_GT_OQ>(scaled, vzero);
+        let clamped_lo = _mm512_mask_blend_ps(pos_mask, vzero, scaled);
+        let hi_mask = _mm512_cmp_ps_mask::<_CMP_GT_OQ>(clamped_lo, v255);
+        let clamped = _mm512_mask_blend_ps(hi_mask, clamped_lo, v255);
+        let rounded = _mm512_roundscale_ps::<{ _MM_FROUND_TO_ZERO | _MM_FROUND_NO_EXC }>(
+            _mm512_add_ps(clamped, vhalf_down),
+        );
+        let nz_mask = _mm512_cmp_ps_mask::<_CMP_NEQ_OQ>(vscale, vzero);
+        let masked = _mm512_maskz_mov_ps(nz_mask, rounded);
+        let i32s = _mm512_cvttps_epi32(masked);
+        // Pack 16 × i32 in [0, 255] directly to 16 × u8 (`vpmovusdb`).
+        let u8s = _mm512_cvtusepi32_epi8(i32s);
+        _mm_storeu_si128(pout.add(i) as *mut __m128i, u8s);
+        i += 16;
+    }
+    while i < n {
+        let scale = *pscale.add(i);
+        if scale == 0.0 {
+            *pout.add(i) = 0;
+        } else {
+            let normalized = (*pv.add(i) - *pmin.add(i)) / scale;
+            *pout.add(i) = (normalized * 255.0).round().clamp(0.0, 255.0) as u8;
+        }
+        i += 1;
+    }
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx512f")]
+unsafe fn sq8_decode_avx512(mins: &[f32], scales: &[f32], codes: &[u8], out: &mut [f32]) {
+    use std::arch::x86_64::*;
+    let n = codes.len();
+    let pc = codes.as_ptr();
+    let pmin = mins.as_ptr();
+    let pscale = scales.as_ptr();
+    let pout = out.as_mut_ptr();
+    let v255 = _mm512_set1_ps(255.0);
+    let mut i = 0usize;
+    while i + 16 <= n {
+        let u8s = _mm_loadu_si128(pc.add(i) as *const __m128i);
+        let f = _mm512_cvtepi32_ps(_mm512_cvtepu8_epi32(u8s));
+        // Separate div/mul/add (no FMA) so every bit matches `min + (b as f32 / 255.0) * scale`.
+        let d = _mm512_add_ps(
+            _mm512_loadu_ps(pmin.add(i)),
+            _mm512_mul_ps(_mm512_div_ps(f, v255), _mm512_loadu_ps(pscale.add(i))),
+        );
+        _mm512_storeu_ps(pout.add(i), d);
+        i += 16;
+    }
+    while i < n {
+        *pout.add(i) = *pmin.add(i) + (*pc.add(i) as f32 / 255.0) * *pscale.add(i);
+        i += 1;
+    }
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx512f")]
+unsafe fn sq8_l2_squared_avx512(query: &[f32], codes: &[u8], mins: &[f32], scales: &[f32]) -> f32 {
+    use std::arch::x86_64::*;
+    let n = query.len();
+    let pq = query.as_ptr();
+    let pc = codes.as_ptr();
+    let pmin = mins.as_ptr();
+    let pscale = scales.as_ptr();
+    let vinv255 = _mm512_set1_ps(1.0 / 255.0);
+    let mut acc0 = _mm512_setzero_ps();
+    let mut acc1 = _mm512_setzero_ps();
+    let mut i = 0usize;
+    while i + 32 <= n {
+        let f0 = _mm512_cvtepi32_ps(_mm512_cvtepu8_epi32(_mm_loadu_si128(
+            pc.add(i) as *const __m128i
+        )));
+        let f1 = _mm512_cvtepi32_ps(_mm512_cvtepu8_epi32(_mm_loadu_si128(
+            pc.add(i + 16) as *const __m128i
+        )));
+        let s0 = _mm512_fmadd_ps(
+            _mm512_mul_ps(f0, vinv255),
+            _mm512_loadu_ps(pscale.add(i)),
+            _mm512_loadu_ps(pmin.add(i)),
+        );
+        let s1 = _mm512_fmadd_ps(
+            _mm512_mul_ps(f1, vinv255),
+            _mm512_loadu_ps(pscale.add(i + 16)),
+            _mm512_loadu_ps(pmin.add(i + 16)),
+        );
+        let d0 = _mm512_sub_ps(_mm512_loadu_ps(pq.add(i)), s0);
+        let d1 = _mm512_sub_ps(_mm512_loadu_ps(pq.add(i + 16)), s1);
+        acc0 = _mm512_fmadd_ps(d0, d0, acc0);
+        acc1 = _mm512_fmadd_ps(d1, d1, acc1);
+        i += 32;
+    }
+    let mut acc = _mm512_add_ps(acc0, acc1);
+    while i + 16 <= n {
+        let f = _mm512_cvtepi32_ps(_mm512_cvtepu8_epi32(_mm_loadu_si128(
+            pc.add(i) as *const __m128i
+        )));
+        let stored = _mm512_fmadd_ps(
+            _mm512_mul_ps(f, vinv255),
+            _mm512_loadu_ps(pscale.add(i)),
+            _mm512_loadu_ps(pmin.add(i)),
+        );
+        let diff = _mm512_sub_ps(_mm512_loadu_ps(pq.add(i)), stored);
+        acc = _mm512_fmadd_ps(diff, diff, acc);
+        i += 16;
+    }
+    let mut sum = _mm512_reduce_add_ps(acc);
+    while i < n {
+        let stored = *pmin.add(i) + (*pc.add(i) as f32 / 255.0) * *pscale.add(i);
+        let diff = *pq.add(i) - stored;
+        sum += diff * diff;
+        i += 1;
+    }
+    sum
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx512f")]
+unsafe fn sq8_dot_avx512(query: &[f32], codes: &[u8], mins: &[f32], scales: &[f32]) -> f32 {
+    use std::arch::x86_64::*;
+    let n = query.len();
+    let pq = query.as_ptr();
+    let pc = codes.as_ptr();
+    let pmin = mins.as_ptr();
+    let pscale = scales.as_ptr();
+    let vinv255 = _mm512_set1_ps(1.0 / 255.0);
+    let mut acc0 = _mm512_setzero_ps();
+    let mut acc1 = _mm512_setzero_ps();
+    let mut i = 0usize;
+    while i + 32 <= n {
+        let f0 = _mm512_cvtepi32_ps(_mm512_cvtepu8_epi32(_mm_loadu_si128(
+            pc.add(i) as *const __m128i
+        )));
+        let f1 = _mm512_cvtepi32_ps(_mm512_cvtepu8_epi32(_mm_loadu_si128(
+            pc.add(i + 16) as *const __m128i
+        )));
+        let s0 = _mm512_fmadd_ps(
+            _mm512_mul_ps(f0, vinv255),
+            _mm512_loadu_ps(pscale.add(i)),
+            _mm512_loadu_ps(pmin.add(i)),
+        );
+        let s1 = _mm512_fmadd_ps(
+            _mm512_mul_ps(f1, vinv255),
+            _mm512_loadu_ps(pscale.add(i + 16)),
+            _mm512_loadu_ps(pmin.add(i + 16)),
+        );
+        acc0 = _mm512_fmadd_ps(_mm512_loadu_ps(pq.add(i)), s0, acc0);
+        acc1 = _mm512_fmadd_ps(_mm512_loadu_ps(pq.add(i + 16)), s1, acc1);
+        i += 32;
+    }
+    let mut acc = _mm512_add_ps(acc0, acc1);
+    while i + 16 <= n {
+        let f = _mm512_cvtepi32_ps(_mm512_cvtepu8_epi32(_mm_loadu_si128(
+            pc.add(i) as *const __m128i
+        )));
+        let stored = _mm512_fmadd_ps(
+            _mm512_mul_ps(f, vinv255),
+            _mm512_loadu_ps(pscale.add(i)),
+            _mm512_loadu_ps(pmin.add(i)),
+        );
+        acc = _mm512_fmadd_ps(_mm512_loadu_ps(pq.add(i)), stored, acc);
+        i += 16;
+    }
+    let mut sum = _mm512_reduce_add_ps(acc);
     while i < n {
         let stored = *pmin.add(i) + (*pc.add(i) as f32 / 255.0) * *pscale.add(i);
         sum += *pq.add(i) * stored;
@@ -1538,5 +1928,18 @@ mod tests {
             .map(|d| Scalar8Quantizer::encode_dim(edge_v[d], mins[d], scales[d]))
             .collect();
         assert_eq!(got, expected, "edge-case encode must be bit-identical");
+
+        #[cfg(target_arch = "x86_64")]
+        if std::arch::is_x86_feature_detected!("avx512f") {
+            let mut avx512_out = vec![0u8; 16];
+            unsafe { sq8_encode_avx512(&mins, &scales, &edge_v, &mut avx512_out) };
+            assert_eq!(avx512_out, expected, "avx512 edge-case encode mismatch");
+            let mut avx512_dec = vec![0.0f32; 16];
+            unsafe { sq8_decode_avx512(&mins, &scales, &avx512_out, &mut avx512_dec) };
+            for d in 0..16 {
+                let ref_d = Scalar8Quantizer::decode_dim(avx512_out[d], mins[d], scales[d]);
+                assert_eq!(avx512_dec[d].to_bits(), ref_d.to_bits());
+            }
+        }
     }
 }
